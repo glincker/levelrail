@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { certificatesQueryOptions } from '../../queries/certificates'
 import { ingressSettingsQueryOptions } from '../../queries/domains'
@@ -9,37 +10,59 @@ import { IngressSettingsCard } from '../IngressSettingsCard'
 import { ReverseProxyGuideCard } from '../ReverseProxyGuideCard'
 import { PreviewDomainCard, PREVIEW_DOMAIN_ANCHOR } from './PreviewDomainCard'
 import { LanDomainCard, LAN_DOMAIN_ANCHOR } from './LanDomainCard'
-import { PlatformCardSection } from './PlatformCardSection'
+import { AcmeBlockedNotice } from '../AcmeBlockedNotice'
+import {
+  SettingsPage,
+  SettingsPageIndex,
+  SettingsSectionList,
+} from '../settingsKit/settingsPage'
 
 export function PlatformIngressPage() {
+  const { t } = useTranslation('ingressSettings')
   const { data: settings } = useSuspenseQuery(ingressSettingsQueryOptions())
   const { data: certificates } = useSuspenseQuery(certificatesQueryOptions())
   const primaryCert = settings.primary_domain
     ? certificates.find((c) => c.domain === settings.primary_domain)
     : undefined
   return (
-    <>
-      <PlatformCardSection anchor={PLATFORM_ANCHORS.ingressSettings}>
-        <IngressSettingsCard settings={settings} primaryCert={primaryCert} />
-      </PlatformCardSection>
-      <PlatformCardSection anchor={PREVIEW_DOMAIN_ANCHOR}>
-        <PreviewDomainCard />
-      </PlatformCardSection>
-      <PlatformCardSection anchor={LAN_DOMAIN_ANCHOR}>
-        <LanDomainCard />
-      </PlatformCardSection>
-      <PlatformCardSection anchor={PLATFORM_ANCHORS.ddns}>
-        <DdnsSettingsCard />
-      </PlatformCardSection>
-      <PlatformCardSection anchor={PLATFORM_ANCHORS.ingressEdge}>
-        <IngressEdgeCard />
-      </PlatformCardSection>
-      <PlatformCardSection anchor={PLATFORM_ANCHORS.connectivity}>
-        <IngressConnectivityCard />
-      </PlatformCardSection>
-      <PlatformCardSection anchor={PLATFORM_ANCHORS.reverseProxy}>
-        <ReverseProxyGuideCard />
-      </PlatformCardSection>
-    </>
+    <SettingsPage pageKey="platform-ingress">
+      <div className="space-y-3">
+        <AcmeBlockedNotice settings={settings} />
+        <SettingsPageIndex label={t('ingressPage.index')} />
+        <SettingsSectionList>
+          <div id={PLATFORM_ANCHORS.ingressSettings} className="contents">
+            <IngressSettingsCard
+              settings={settings}
+              primaryCert={primaryCert}
+            />
+          </div>
+          <section
+            id={PREVIEW_DOMAIN_ANCHOR}
+            className="scroll-mt-28 border-t border-border p-2"
+          >
+            <PreviewDomainCard />
+          </section>
+          <div id={LAN_DOMAIN_ANCHOR} className="contents">
+            <LanDomainCard id={`${LAN_DOMAIN_ANCHOR}-section`} />
+          </div>
+          <div id={PLATFORM_ANCHORS.ddns} className="contents">
+            <DdnsSettingsCard id={`${PLATFORM_ANCHORS.ddns}-section`} />
+          </div>
+          <div id={PLATFORM_ANCHORS.ingressEdge} className="contents">
+            <IngressEdgeCard id={`${PLATFORM_ANCHORS.ingressEdge}-section`} />
+          </div>
+          <div id={PLATFORM_ANCHORS.connectivity} className="contents">
+            <IngressConnectivityCard
+              id={`${PLATFORM_ANCHORS.connectivity}-section`}
+            />
+          </div>
+          <div id={PLATFORM_ANCHORS.reverseProxy} className="contents">
+            <ReverseProxyGuideCard
+              id={`${PLATFORM_ANCHORS.reverseProxy}-section`}
+            />
+          </div>
+        </SettingsSectionList>
+      </div>
+    </SettingsPage>
   )
 }

@@ -216,11 +216,13 @@ func (rt *Router) writeAppImportView(w http.ResponseWriter, r *http.Request, sta
 type appImportCreateRequest struct {
 	platformImportRequest
 	Mappings []appimport.Mapping `json:"mappings,omitempty"`
+	// Databases is "skip" (default) or "managed", for compose database services.
+	Databases string `json:"databases,omitempty"`
 }
 
 func (rt *Router) decodeAppImportCreate(w http.ResponseWriter, r *http.Request) (appImportCreateRequest, platformimport.Source, bool) {
 	var req appImportCreateRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxAppImportBody)).Decode(&req); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, rt.importBodyLimit(r.Context(), maxAppImportBody))).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return req, nil, false
 	}
@@ -230,6 +232,11 @@ func (rt *Router) decodeAppImportCreate(w http.ResponseWriter, r *http.Request) 
 			writeError(w, http.StatusBadRequest, err.Error())
 			return req, nil, false
 		}
+	}
+	if req.Databases != "" && req.Databases != appImportDatabasesManaged && req.Databases != appImportDatabasesSkip {
+		req.wipeSecrets()
+		writeError(w, http.StatusBadRequest, "databases must be managed or skip")
+		return req, nil, false
 	}
 	if err := req.normalizeSSH(); err != nil {
 		req.wipeSecrets()
@@ -292,7 +299,13 @@ func (rt *Router) handleAppImportPlan(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: app import: read targets failed", err)
 		return
 	}
-	inv := appimport.BuildInventory(disc, ictx)
+	live := &appImportLive{req: req.platformImportRequest, disc: disc, expires: time.Now().Add(time.Minute),
+		skipAllDBs: req.Databases != appImportDatabasesManaged}
+	inv, err := rt.composeInventory(r.Context(), sess, disc, ictx, live)
+	if err != nil {
+		rt.internalError(w, "api: app import: plan failed", err)
+		return
+	}
 	items := itemsFromInventory(inv, nil, nil)
 	if len(req.Only) > 0 {
 		for i := range items {
@@ -304,7 +317,6 @@ func (rt *Router) handleAppImportPlan(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	live := &appImportLive{req: req.platformImportRequest, disc: disc, expires: time.Now().Add(time.Minute)}
 	calc, err := rt.calcAppImport(r.Context(), sess, items, live)
 	if err != nil {
 		rt.internalError(w, "api: app import: plan failed", err)
@@ -356,12 +368,18 @@ func (rt *Router) handleCreateAppImportSession(w http.ResponseWriter, r *http.Re
 		rt.internalError(w, "api: app import: read targets failed", err)
 		return
 	}
-	items := itemsFromInventory(appimport.BuildInventory(disc, ictx), nil, nil)
+	inv, err := rt.composeInventory(r.Context(), sess, disc, ictx, &appImportLive{disc: disc, skipAllDBs: req.Databases != appImportDatabasesManaged})
+	if err != nil {
+		rt.internalError(w, "api: app import: read databases failed", err)
+		return
+	}
+	items := itemsFromInventory(inv, nil, nil)
 	if err := rt.appImports.CreateAppImportSession(r.Context(), sess, items); err != nil {
 		rt.internalError(w, "api: app import: create session failed", err, slog.String("session_id", id))
 		return
 	}
 	rt.appImportLive.set(id, req.platformImportRequest, disc)
+	rt.appImportLive.chooseDatabases(id, req.Databases)
 	kept = true
 	rt.logger.Info("api: app import session created", slog.String("session_id", id), slog.String("platform", req.Platform), slog.Int("items", len(items)))
 	stored, err := rt.appImports.ListAppImportItems(r.Context(), id)
@@ -443,13 +461,19 @@ func (rt *Router) handleConnectAppImportSession(w http.ResponseWriter, r *http.R
 		return
 	}
 	rt.appImportLive.set(sess.ID, req.platformImportRequest, disc)
+	rt.appImportLive.chooseDatabases(sess.ID, req.Databases)
 	kept = true
 	ictx, _, err := rt.appImportContext(r.Context())
 	if err != nil {
 		rt.internalError(w, "api: app import: read targets failed", err)
 		return
 	}
-	merged := itemsFromInventory(appimport.BuildInventory(disc, ictx), items, nil)
+	inv, err := rt.composeInventory(r.Context(), sess, disc, ictx, rt.appImportLive.get(sess.ID))
+	if err != nil {
+		rt.internalError(w, "api: app import: read databases failed", err)
+		return
+	}
+	merged := itemsFromInventory(inv, items, nil)
 	for _, it := range merged {
 		if err := rt.appImports.SaveAppImportItem(r.Context(), it, time.Now()); err != nil {
 			rt.internalError(w, "api: app import: save item failed", err, slog.String("session_id", sess.ID))
@@ -464,6 +488,8 @@ type putAppImportPlanRequest struct {
 	Selected  *[]string            `json:"selected,omitempty"`
 	Collision string               `json:"collision,omitempty"`
 	Step      string               `json:"step,omitempty"`
+	// SkipDatabases lists compose database services that are not to be created.
+	SkipDatabases *[]string `json:"skip_databases,omitempty"`
 }
 
 // handlePutAppImportPlan handles PUT .../sessions/{id}/plan: the mapping
@@ -475,7 +501,7 @@ func (rt *Router) handlePutAppImportPlan(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	var req putAppImportPlanRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxAppImportBody)).Decode(&req); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, rt.importBodyLimit(r.Context(), maxAppImportBody))).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
@@ -502,6 +528,9 @@ func (rt *Router) handlePutAppImportPlan(w http.ResponseWriter, r *http.Request)
 			return
 		}
 		sess.Step = req.Step
+	}
+	if req.SkipDatabases != nil {
+		rt.appImportLive.setSkippedDatabases(sess.ID, false, *req.SkipDatabases)
 	}
 	if req.Selected != nil {
 		pick := map[string]bool{}

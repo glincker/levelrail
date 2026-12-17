@@ -1,5 +1,6 @@
-import { lazy, Suspense, useState } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
+import { Summary } from '@/components/ui/summary'
+import { lazy, Suspense, useCallback, useMemo, useState } from 'react'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { LinkGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -14,6 +15,11 @@ import {
 import { DeployLinkDialog } from '../../components/newapp/DeployLinkDialog'
 import { useDeployLinkPrefill } from '../../hooks/useDeployLinkPrefill'
 import { stringifySearch } from '../../lib/deployLink'
+import {
+  applyNewAppView,
+  parseNewAppView,
+  type SetNewAppView,
+} from '../../lib/newAppView'
 
 const DeployButtonBuilder = lazy(
   () => import('../../components/newapp/DeployButtonBuilder'),
@@ -37,6 +43,20 @@ function NewAppPage() {
   const { t } = useTranslation('newApp')
   const search = Route.useSearch()
   const prefill = useDeployLinkPrefill(search)
+  const navigate = useNavigate({ from: '/apps/new' })
+  const searchKey = JSON.stringify(search)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const view = useMemo(() => parseNewAppView(search), [searchKey])
+  const setView = useCallback<SetNewAppView>(
+    (patch, opts) => {
+      void navigate({
+        search: (prev) => applyNewAppView(prev, patch),
+        replace: opts?.replace ?? false,
+        resetScroll: false,
+      })
+    },
+    [navigate],
+  )
   const [linkOpen, setLinkOpen] = useState(false)
   const [slot, setSlot] = useState<HTMLDivElement | null>(null)
 
@@ -80,9 +100,9 @@ function NewAppPage() {
               </Button>
             </div>
             <details className="group w-full">
-              <summary className="inline-flex min-h-8 cursor-pointer list-none items-center text-sm font-medium text-muted-foreground hover:text-foreground">
+              <Summary className="inline-flex min-h-8 items-center text-sm font-medium text-muted-foreground hover:text-foreground">
                 {t('deployButton.title')}
-              </summary>
+              </Summary>
               <div className="pt-3">
                 <Suspense fallback={null}>
                   <DeployButtonBuilder />
@@ -102,7 +122,10 @@ function NewAppPage() {
           </p>
         </div>
       ) : null}
-      <NewAppWizard connectSlot={slot} />
+      <NewAppWizard
+        connectSlot={slot}
+        {...(prefill.active ? {} : { view, onView: setView })}
+      />
       {linkOpen && !prefill.active ? (
         <DeployLinkDialog open onOpenChange={setLinkOpen} />
       ) : null}

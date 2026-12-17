@@ -43,7 +43,12 @@
     "resetLayout": "レイアウトをリセット",
     "infra": "インフラ",
     "zoomLevel": "ズーム {{percent}}パーセント",
-    "hidden": "{{count}}件のリソースが画面外にあります。移動するまで描画されません。"
+    "hidden": "{{count}}件のリソースが画面外にあります。移動するまで描画されません。",
+    "zoomBar": "ズーム",
+    "zoomReset": "ズームを100%に戻す",
+    "zoomPercent": "{{percent}}%",
+    "fullscreen": "全画面",
+    "exitFullscreen": "全画面を終了"
   },
   "tray": {
     "label": "{{name}} がマウントしているボリューム",
@@ -72,5 +77,64 @@
     "copied": "トポロジーをコピーしました。",
     "failed": "トポロジーをエクスポートできませんでした。"
   },
-  "connectHandle": "データベースにドラッグして {{name}} を接続"
+  "connectHandle": "データベースにドラッグして {{name}} を接続",
+  "band": {
+    "edge": "ドメイン",
+    "service": "サービス",
+    "data": "データ",
+    "host": "ホスト"
+  },
+  "facts": {
+    "appKind": {
+      "web": "Web",
+      "api": "API",
+      "worker": "ワーカー",
+      "cron": "Cron",
+      "database": "データベース",
+      "static": "静的"
+    },
+    "replicas": "レプリカ: {{count}}",
+    "build": "ビルド {{time}}",
+    "noBackups": "バックアップなし",
+    "backups": "バックアップ {{schedule}}",
+    "volume": "ボリューム {{name}}",
+    "routesTo": "{{name}} へルーティング",
+    "rate": "{{rate}} req/s",
+    "backupsDaily": "毎日 {{time}} にバックアップ",
+    "backupsDays": "{{days}} {{time}} にバックアップ"
+  },
+  "menu": {
+    "label": "{{name}} の操作",
+    "open": "開く",
+    "logs": "ログ",
+    "deploy": "デプロイ",
+    "restart": "再起動",
+    "settings": "設定",
+    "restarted": "{{name}} を再起動中",
+    "restartFailed": "再起動に失敗しました"
+  },
+  "minimap": {
+    "label": "キャンバスの全体図",
+    "toggle": "全体マップを表示"
+  },
+  "inspector": {
+    "move": "パネルを移動",
+    "moveHint": "ヘッダーをドラッグするか矢印キーを使用",
+    "pin": "パネルを固定",
+    "dock": "右にドッキング",
+    "expand": "パネルを広げる",
+    "narrow": "パネルを狭める"
+  },
+  "create": {
+    "button": "作成",
+    "add": "キャンバスに追加"
+  },
+  "mini": {
+    "label": "クイックナビゲーション",
+    "dashboard": "ダッシュボード",
+    "projects": "プロジェクト",
+    "apps": "アプリ",
+    "databases": "データベース"
+  },
+  "hint": "ボックスをクリックで詳細、右クリックで操作、Ctrl または Cmd を押しながらスクロールでズーム。"
 }

@@ -22,7 +22,9 @@ describe.each(['api-reference.md', 'cli-reference.md'])(
     })
 
     it('splits into 3 parts, each at most the part size plus one line, cut on line ends', () => {
-      expect(parts).toHaveLength(3)
+      expect(parts).toHaveLength(
+        Math.ceil(Buffer.byteLength(original) / PART_BYTES),
+      )
       for (const [i, part] of parts.entries()) {
         expect(Buffer.byteLength(part)).toBeLessThanOrEqual(
           PART_BYTES + MAX_LINE_BYTES,

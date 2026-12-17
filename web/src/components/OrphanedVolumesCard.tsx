@@ -1,16 +1,6 @@
 import { useState } from 'react'
-import {
-  ServerGlassIcon,
-  TrashGlassIcon,
-  TriangleAlertGlassIcon,
-} from '@thesvg/ui-react'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from '@/components/ui/card'
+import { useTranslation } from 'react-i18next'
+import { TrashGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
@@ -41,6 +31,7 @@ import {
 // equally real leak: list what's actually orphaned, let the operator
 // pick which ones, confirm, then delete exactly those.
 export function OrphanedVolumesCard() {
+  const { t } = useTranslation()
   const { data: volumes, isLoading } = useOrphanedVolumes()
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [confirmOpen, setConfirmOpen] = useState(false)
@@ -77,25 +68,11 @@ export function OrphanedVolumesCard() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-              <ServerGlassIcon className="size-5" />
-            </div>
-            <div>
-              <CardTitle>Orphaned volumes</CardTitle>
-              <CardDescription>
-                Named volumes whose app or database was deleted. Never touched
-                by &ldquo;Clean up now&rdquo; above; review and remove them
-                here.
-              </CardDescription>
-            </div>
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-1 divide-y divide-border">
+    <div className="space-y-3">
+      <p className="text-xs text-muted-foreground">
+        {t('general.sections.volumes.description', { ns: 'settingsSections' })}
+      </p>
+      <div className="space-y-1 divide-y divide-border">
         {volumes.map((v) => (
           <Label
             key={v.name}
@@ -117,8 +94,8 @@ export function OrphanedVolumesCard() {
             </span>
           </Label>
         ))}
-      </CardContent>
-      <CardContent className="flex flex-wrap items-center justify-between gap-3 pt-0">
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-muted-foreground">
           {selectedNames.length > 0
             ? `${selectedNames.length} selected`
@@ -211,7 +188,7 @@ export function OrphanedVolumesCard() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   )
 }

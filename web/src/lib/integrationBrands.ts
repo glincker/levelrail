@@ -69,6 +69,8 @@ export const INTEGRATION_GLYPHS: Record<
     infisical: b('infisical'),
     onepassword: b('onepassword'),
     aws_secrets_manager: b('aws'),
+    aws_parameter_store: b('aws'),
+    azure_key_vault: b('azure'),
   },
   dns: {
     cloudflare: b('cloudflare'),

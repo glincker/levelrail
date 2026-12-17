@@ -79,9 +79,47 @@ const COLUMNS: ResponsiveColumn<TokenResource>[] = [
   },
 ]
 
-export function AgentTokensCard({ tokens }: { tokens: TokenResource[] }) {
+export function AgentTokensCard({
+  tokens,
+  embedded = false,
+}: {
+  tokens: TokenResource[]
+  /** Drops the card chrome, header and create button; the section header carries the button. */
+  embedded?: boolean
+}) {
   const { t } = useTranslation('common')
   const agentTokens = tokens.filter((tok) => tok.agent)
+  const content = (
+    <>
+      {agentTokens.length === 0 ? (
+        <EmptyState
+          className="gap-2 border-0 bg-transparent py-4"
+          icon={<BotGlassIcon size="1.4em" />}
+          title="No agent tokens yet"
+          description="Create one with a preset scope, then give it to your agent through the connect snippet above."
+        />
+      ) : (
+        <ResponsiveTable
+          rows={agentTokens}
+          columns={COLUMNS}
+          getRowId={(token) => token.id}
+          ariaLabel={t('tableLabels.agentTokens')}
+          getRowProps={(token) => ({
+            className: token.revoked_at ? 'opacity-60' : undefined,
+          })}
+          renderActions={(token) =>
+            token.revoked_at ? null : <RevokeTokenDialog token={token} />
+          }
+        />
+      )}
+    </>
+  )
+  if (embedded) {
+    return (
+      <div className="space-y-3 px-4 py-3">{content}</div>
+    )
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -94,29 +132,7 @@ export function AgentTokensCard({ tokens }: { tokens: TokenResource[] }) {
           <CreateAgentTokenDialog />
         </CardAction>
       </CardHeader>
-      <CardContent>
-        {agentTokens.length === 0 ? (
-          <EmptyState
-            className="gap-2 border-0 bg-transparent py-4"
-            icon={<BotGlassIcon size="1.4em" />}
-            title="No agent tokens yet"
-            description="Create one with a preset scope, then give it to your agent through the connect snippet above."
-          />
-        ) : (
-          <ResponsiveTable
-            rows={agentTokens}
-            columns={COLUMNS}
-            getRowId={(token) => token.id}
-            ariaLabel={t('tableLabels.agentTokens')}
-            getRowProps={(token) => ({
-              className: token.revoked_at ? 'opacity-60' : undefined,
-            })}
-            renderActions={(token) =>
-              token.revoked_at ? null : <RevokeTokenDialog token={token} />
-            }
-          />
-        )}
-      </CardContent>
+      <CardContent>{content}</CardContent>
     </Card>
   )
 }

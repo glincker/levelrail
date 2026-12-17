@@ -58,6 +58,9 @@ type appImportLive struct {
 	req     platformImportRequest
 	disc    *platformimport.Discovery
 	expires time.Time
+	// Compose database services the caller does not want created, kept with the source.
+	skipAllDBs bool
+	skipDBs    map[string]bool
 }
 
 type appImportState struct {
@@ -86,7 +89,14 @@ func (s *appImportState) set(id string, req platformImportRequest, disc *platfor
 	if old, ok := s.live[id]; ok && old.req.SSH != req.SSH {
 		old.req.wipeSecrets()
 	}
-	s.live[id] = &appImportLive{req: req, disc: disc, expires: time.Now().Add(envDuration(envHubPasswordTTL, 2*time.Hour))}
+	next := &appImportLive{req: req, disc: disc, expires: time.Now().Add(envDuration(envHubPasswordTTL, 2*time.Hour))}
+	if old, ok := s.live[id]; ok {
+		next.skipAllDBs, next.skipDBs = old.skipAllDBs, old.skipDBs
+	} else {
+		// Databases are created only when a caller asks for them.
+		next.skipAllDBs = true
+	}
+	s.live[id] = next
 }
 
 func (s *appImportState) get(id string) *appImportLive {
@@ -227,6 +237,8 @@ type appImportCalc struct {
 	names     map[string]string
 	rewritten map[string][]appimport.AppliedChange
 	connect   map[string][]string
+	links     map[string][]appimport.EnvLink
+	existing  []string
 	suggested []appimport.Mapping
 }
 
@@ -251,6 +263,11 @@ func (rt *Router) calcAppImport(ctx context.Context, sess store.AppImportSession
 	}
 	maps := toMappings(sess.Mappings)
 	inv := appimport.BuildInventory(live.disc, ictx)
+	managed, err := rt.planManagedDatabases(ctx, sess, live, inv)
+	if err != nil {
+		return nil, err
+	}
+	appimport.ApplyManaged(&inv, managed.refs)
 	selected := map[string]bool{}
 	var only []string
 	for _, it := range items {
@@ -266,7 +283,10 @@ func (rt *Router) calcAppImport(ctx context.Context, sess store.AppImportSession
 	mod := &platformimport.Discovery{Platform: live.disc.Platform, Projects: live.disc.Projects}
 	envBefore := map[string][]platformimport.Env{}
 	rewritten := map[string][]appimport.AppliedChange{}
+	links := map[string][]appimport.EnvLink{}
+	maps = append(maps, managed.maps...)
 	for _, a := range live.disc.Apps {
+		a.Env, links[a.SourceID] = appimport.SplitManaged(a.Env, managed.hosts)
 		envBefore[a.SourceID] = a.Env
 		env, changes := appimport.RewriteEnv(a.Name, a.Env, maps)
 		a.Env = env
@@ -307,7 +327,14 @@ func (rt *Router) calcAppImport(ctx context.Context, sess store.AppImportSession
 		}
 	}
 
-	calc := &appImportCalc{inv: inv, plan: plan, names: names, rewritten: rewritten, connect: map[string][]string{}}
+	plan.Databases = managed.plan
+	calc := &appImportCalc{inv: inv, plan: plan, names: names, rewritten: rewritten, connect: map[string][]string{},
+		links: map[string][]appimport.EnvLink{}, existing: managed.existing}
+	for src, l := range links {
+		if selected[src] && len(l) > 0 {
+			calc.links[names[src]] = l
+		}
+	}
 	calc.pre = appimport.Preflight(appimport.PreflightInput{
 		Inventory: inv, Selected: selected, Names: names, DomainOwners: owners, Mappings: maps, Env: envBefore,
 		FreeBytes: rt.targetFreeBytes(), DiskMargin: envFloat(envHubDiskMargin, appimport.DefaultDiskMargin),

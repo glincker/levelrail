@@ -213,6 +213,33 @@ export function NextStepsView({
   onRun: (step: SingleStep) => void
 }) {
   const { t } = useTranslation('dashboard')
+  // All clear: one slim row instead of a tall empty card, and the board lets neighbours use the width.
+  if (!loading && steps.length === 0 && percent === undefined) {
+    return (
+      <section
+        aria-label={t('nextSteps.title')}
+        data-quiet=""
+        className={cn(
+          'flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5',
+          FLOATING_CARD,
+        )}
+      >
+        <CircleCheckGlassIcon
+          aria-hidden="true"
+          className="size-5 shrink-0 text-tone-success"
+        />
+        <p className="min-w-0 flex-1 text-sm text-muted-foreground">
+          {t('nextSteps.quiet', quiet)}
+        </p>
+        <Link
+          to="/status"
+          className="text-xs text-muted-foreground hover:text-foreground"
+        >
+          {t('nextSteps.seeAll')}
+        </Link>
+      </section>
+    )
+  }
   return (
     <section
       aria-label={t('nextSteps.title')}

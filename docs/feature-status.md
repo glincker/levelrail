@@ -254,7 +254,7 @@ Rows are grouped by product; see [products](/products).
 
 | Area | Label | One-line justification |
 | --- | --- | --- |
-| AI assistant (MCP server) | beta | 271 tools in toolsets an agent enables on demand (exact, generated numbers on the [MCP tool surface](/mcp-tool-surface) page), 31 test files in `internal/mcptools`. One local end-to-end run on 2026-11-29 (see the AI assistant section), no run on a real host. Kept beta (2026-12-12): server and mode gating were verified on a real server (read only lists 15 tools and refuses write tools, standard adds 4 write tools), but the refusal of a write by a read token was not proven and no real MCP client app was tested. |
+| AI assistant (MCP server) | beta | 276 tools in toolsets an agent enables on demand (exact, generated numbers on the [MCP tool surface](/mcp-tool-surface) page), 31 test files in `internal/mcptools`. One local end-to-end run on 2026-11-29 (see the AI assistant section), no run on a real host. Kept beta (2026-12-12): server and mode gating were verified on a real server (read only lists 15 tools and refuses write tools, standard adds 4 write tools), but the refusal of a write by a read token was not proven and no real MCP client app was tested. |
 | AI assistant (in-app chat) | beta (behind the `ai-chat` toggle) | Tested against fake Anthropic responses only (unit, plus a real-HTTP e2e session lifecycle test with a fake provider); `docs/ai-assistant-chat.md` now documents it. |
 | AI models (GPU) | hide-behind-flag | Needs NVIDIA hardware, every test uses fakes, docs state v1 scope is NVIDIA on Linux only. |
 | Canvas | beta | Visual project editor behind the `canvas` toggle, off by default. Unit and component tests only (`web/src/lib/canvasDraft.test.ts`, `web/src/components/canvas/canvas.test.tsx`); it reuses the platform-as-code plan and apply, so it also needs `iac` on. An e2e (`test/e2e/canvas_test.go`) drives draft files, plan, apply, audit and the viewer and flag-off refusals over real HTTP with no container engine; not yet run against a real instance. [Canvas](/canvas) Kept beta (2026-12-12): it needs a browser and was not run on a real server. |
@@ -511,7 +511,7 @@ These counts appear in the README, the landing page, and several guides. Re-chec
 
 | Number | Value | Source |
 | --- | --- | --- |
-| MCP tools | 271, grouped into on-demand toolsets | The generated [MCP tool surface](/mcp-tool-surface) |
+| MCP tools | 276, grouped into on-demand toolsets | The generated [MCP tool surface](/mcp-tool-surface) |
 | Notification channel kinds | 18 | `NotifyKind` constants in `internal/alerting/rules.go` |
 | Alert rule kinds | 25 | `Kind` constants in `internal/alerting` |
 | Managed database engines | 9 supported; 4 more built but not yet live-verified | `internal/store/database.go`, [Managing databases](/managing-databases) |

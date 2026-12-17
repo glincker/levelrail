@@ -41,7 +41,14 @@
     "manual": "Manuell",
     "schedule": "Zeitplan",
     "api": "API",
-    "webhook": "Webhook"
+    "webhook": "Webhook",
+    "pipeline": "Pipeline",
+    "alert": "Alarm",
+    "cert_renewed": "Zertifikat erneuert"
+  },
+  "upstream": {
+    "startedBy": "Gestartet von <run>{{name}}</run>",
+    "alert": "Gestartet durch Alarm {{rule}}"
   },
   "meta": {
     "title": "Auslöser und Parameter",
@@ -354,12 +361,104 @@
     }
   },
   "definitionGraph": {
-    "title": "Job-Graph",
-    "description": "Schreibgeschuetzte Ansicht der Jobs in dieser Datei und ihrer Abhaengigkeiten. Aendere das YAML oben, um sie zu bearbeiten.",
+    "title": "Entwurf",
+    "description": "Jobs, Schritte und Abhängigkeiten aus dem YAML.",
     "needs": "Benoetigt",
     "noDeps": "Keine Abhaengigkeiten",
     "stage": "Stage",
     "steps": "Schritte",
-    "empty": "Fuege einen Job hinzu, um den Graphen zu sehen."
+    "empty": "Fuege einen Job hinzu, um den Graphen zu sehen.",
+    "stageOrder": "Jede Stufe wartet auf die vorherigen.",
+    "stale": "Das YAML ist gerade nicht lesbar. Der letzte lesbare Entwurf wird angezeigt.",
+    "canvas": "Pipeline-Jobs und ihre Abhängigkeiten",
+    "moreSteps_one": "+{{count}} weiterer Schritt",
+    "moreSteps_other": "+{{count}} weitere Schritte",
+    "yaml": "Pipeline-YAML"
+  },
+  "page": {
+    "title": "Pipelines",
+    "description": "Automatisierung für diesen Server, ein Projekt oder eine App.",
+    "scopeLabel": "Pipeline-Bereich",
+    "scope": {
+      "all": "Alle",
+      "instance": "Instanz",
+      "project": "Projekt",
+      "app": "App"
+    },
+    "start": "Mit einer Vorlage starten",
+    "badgeShared": "Instanz oder Projekt",
+    "badgeApp": "App",
+    "shared": "Instanz- und Projekt-Pipelines",
+    "noShared": "Noch keine Instanz- oder Projekt-Pipelines. Wählen Sie oben eine Vorlage.",
+    "recentRuns": "Letzte Läufe",
+    "appRuns": "App-Läufe",
+    "noAppRuns": "Noch keine App-Pipeline-Läufe.",
+    "noMatches": "Keine Läufe passen zu diesen Filtern.",
+    "createShared": "Läuft ohne App auf Ihren Knoten. Nur run-, test-, Freigabe- und Artefakt-Schritte.",
+    "createApp": "Wird in der gewählten App gespeichert und im Editor geöffnet.",
+    "owner": "Besitzer",
+    "projectOption": "Projekt: {{name}}",
+    "needProject": "Erstellen Sie zuerst ein Projekt.",
+    "needApp": "Erstellen Sie zuerst eine App.",
+    "editYaml": "YAML bearbeiten",
+    "createOnly": "Nur erstellen",
+    "createAndRun": "Erstellen und ausführen",
+    "run": "Lauf",
+    "runNamed": "{{name}} ausführen",
+    "deleteNamed": "{{name}} löschen",
+    "delete": "Löschen",
+    "deleteBody": "Die Pipeline und ihr Laufverlauf werden entfernt.",
+    "templates": {
+      "health-check": {
+        "title": "Geplanter Zustandstest",
+        "description": "Ruft alle 15 Minuten eine URL auf und schlägt fehl, wenn keine Antwort kommt."
+      },
+      "approved-task": {
+        "title": "Freigegebene Aufgabe",
+        "description": "Wartet auf eine Freigabe und führt dann einen Wartungsbefehl aus."
+      },
+      "repo-tests": {
+        "title": "Nächtliche Repository-Tests",
+        "description": "Klont jede Nacht ein Repository und führt seine Tests aus."
+      },
+      "build-artifact": {
+        "title": "Artefakt bauen und prüfen",
+        "description": "Ein Job erzeugt eine Datei, der nächste prüft sie."
+      }
+    },
+    "design": "Entwurf",
+    "designNamed": "Entwurf von {{name}} anzeigen"
+  },
+  "designer": {
+    "edit": "Bearbeiten",
+    "hint": "Wähle einen Job zum Ändern, oder ziehe von seinem Punkt auf einen anderen Job, um eine Abhängigkeit anzulegen.",
+    "addJob": "Job hinzufügen",
+    "addToStage": "Job zur Stufe {{name}} hinzufügen",
+    "panel": "Job {{name}}",
+    "jobName": "Jobname",
+    "rename": "Umbenennen",
+    "close": "Jobbereich schließen",
+    "noStage": "Keine Stufe",
+    "addNeed": "Abhängigkeit hinzufügen",
+    "removeNeed": "Nicht mehr auf {{name}} warten",
+    "moveUp": "Schritt {{number}} nach oben",
+    "moveDown": "Schritt {{number}} nach unten",
+    "removeStep": "Schritt {{number}} entfernen",
+    "stepKind": "Schritttyp",
+    "command": "Befehl",
+    "channel": "Benachrichtigungskanal",
+    "channelHint": "Projekt-Pipelines können nur Kanäle des eigenen Teams verwenden.",
+    "notifyWhen": "Wann benachrichtigen",
+    "notifyFailure": "Bei Fehlschlag",
+    "notifyAlways": "Immer",
+    "message": "Nachricht",
+    "addStep": "Schritt hinzufügen",
+    "removeJob": "Job entfernen",
+    "removeTitle": "Job {{name}} entfernen?",
+    "removeBody": "Der Job und seine Schritte werden aus dem YAML entfernt, andere Jobs warten nicht mehr auf ihn.",
+    "save": "Pipeline speichern",
+    "saved": "Pipeline gespeichert.",
+    "changes_one": "{{count}} Änderung",
+    "changes_other": "{{count}} Änderungen"
   }
 }

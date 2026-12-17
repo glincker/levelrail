@@ -100,6 +100,22 @@
       "title": "Borde de ingreso",
       "description": "El proxy integrado y los puertos en los que escucha."
     },
+    "ingressDomain": {
+      "title": "Dirección del panel",
+      "description": "Un dominio real para este panel."
+    },
+    "ingressCerts": {
+      "title": "Emisión de certificados",
+      "description": "Quién firma los certificados de tus dominios."
+    },
+    "ingressVisitors": {
+      "title": "Direcciones de visitantes y proxy",
+      "description": "Cómo llegan la dirección real del cliente y HTTPS a este servidor."
+    },
+    "ingressHeaders": {
+      "title": "Cabeceras de seguridad",
+      "description": "Cabeceras enviadas con las respuestas del panel."
+    },
     "connectivity": {
       "title": "Conectividad de ingreso",
       "description": "Si los puertos 80 y 443 responden en la dirección de este servidor."

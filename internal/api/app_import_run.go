@@ -111,6 +111,7 @@ func (rt *Router) handleStageAppImport(w http.ResponseWriter, r *http.Request) {
 	for _, dbs := range calc.connect {
 		connectDBs = append(connectDBs, dbs...)
 	}
+	connectDBs = append(connectDBs, calc.existing...)
 	if !rt.authorizeDatabaseRefs(w, r, connectDBs...) {
 		return
 	}
@@ -127,13 +128,18 @@ func (rt *Router) handleStageAppImport(w http.ResponseWriter, r *http.Request) {
 	defer rt.appImportLive.end(sess.ID)
 
 	ctx := r.Context()
-	applier := &importApplier{rt: rt, sessionID: sess.ID, connect: calc.connect, providerRefs: rt.callerHasAbility(r, AbilityRoot)}
+	applier := &importApplier{rt: rt, sessionID: sess.ID, connect: calc.connect, links: calc.links, providerRefs: rt.callerHasAbility(r, AbilityRoot)}
+	failedDBs := applier.createImportDatabases(ctx, calc.plan.Databases)
 	for _, planned := range calc.plan.Apps {
 		i := itemByPlan(items, planned.SourceID)
 		if i < 0 || !items[i].Selected || !stageable(items[i].State) || !wantedItem(req.Items, items[i]) {
 			continue
 		}
-		warnings, err := applier.CreateApp(ctx, planned)
+		var warnings []string
+		err := failedLink(calc.links[planned.Name], failedDBs)
+		if err == nil {
+			warnings, err = applier.CreateApp(ctx, planned)
+		}
 		it := &items[i]
 		it.TargetName, it.Domains = planned.Name, planned.Domains
 		if err != nil {

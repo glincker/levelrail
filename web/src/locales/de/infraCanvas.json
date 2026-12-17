@@ -43,7 +43,12 @@
     "resetLayout": "Layout zurücksetzen",
     "infra": "Infra",
     "zoomLevel": "Zoom {{percent}} Prozent",
-    "hidden": "{{count}} Ressourcen liegen außerhalb des Bildes und werden erst gezeichnet, wenn Sie dorthin verschieben."
+    "hidden": "{{count}} Ressourcen liegen außerhalb des Bildes und werden erst gezeichnet, wenn Sie dorthin verschieben.",
+    "zoomBar": "Zoom",
+    "zoomReset": "Zoom auf 100 Prozent zurücksetzen",
+    "zoomPercent": "{{percent}} %",
+    "fullscreen": "Vollbild",
+    "exitFullscreen": "Vollbild beenden"
   },
   "tray": {
     "label": "Von {{name}} eingehängte Volumes",
@@ -72,5 +77,64 @@
     "copied": "Topologie kopiert.",
     "failed": "Topologie konnte nicht exportiert werden."
   },
-  "connectHandle": "Auf eine Datenbank ziehen, um {{name}} zu verbinden"
+  "connectHandle": "Auf eine Datenbank ziehen, um {{name}} zu verbinden",
+  "band": {
+    "edge": "Domains",
+    "service": "Dienste",
+    "data": "Daten",
+    "host": "Hosts"
+  },
+  "facts": {
+    "appKind": {
+      "web": "Web",
+      "api": "API",
+      "worker": "Worker",
+      "cron": "Cron",
+      "database": "Datenbank",
+      "static": "Statisch"
+    },
+    "replicas": "Replikate: {{count}}",
+    "build": "Build {{time}}",
+    "noBackups": "Keine Backups",
+    "backups": "Backups {{schedule}}",
+    "volume": "Volume {{name}}",
+    "routesTo": "Leitet zu {{name}}",
+    "rate": "{{rate}} Anfr./s",
+    "backupsDaily": "Backups täglich {{time}}",
+    "backupsDays": "Backups {{days}} {{time}}"
+  },
+  "menu": {
+    "label": "Aktionen für {{name}}",
+    "open": "Öffnen",
+    "logs": "Logs",
+    "deploy": "Bereitstellen",
+    "restart": "Neu starten",
+    "settings": "Einstellungen",
+    "restarted": "{{name}} wird neu gestartet",
+    "restartFailed": "Neustart fehlgeschlagen"
+  },
+  "minimap": {
+    "label": "Canvas-Übersicht",
+    "toggle": "Übersichtskarte anzeigen"
+  },
+  "inspector": {
+    "move": "Panel verschieben",
+    "moveHint": "Kopfzeile ziehen oder Pfeiltasten nutzen",
+    "pin": "Panel anheften",
+    "dock": "Rechts andocken",
+    "expand": "Panel verbreitern",
+    "narrow": "Panel verschmälern"
+  },
+  "create": {
+    "button": "Erstellen",
+    "add": "Zum Canvas hinzufügen"
+  },
+  "mini": {
+    "label": "Schnellnavigation",
+    "dashboard": "Dashboard",
+    "projects": "Projekte",
+    "apps": "Apps",
+    "databases": "Datenbanken"
+  },
+  "hint": "Box anklicken für Details. Rechtsklick für Aktionen. Strg oder Cmd halten und scrollen zum Zoomen."
 }

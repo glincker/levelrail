@@ -117,6 +117,30 @@ export function useInfraCanvas(
     [size],
   )
 
+  const zoomTo = useCallback(
+    (scale: number) => {
+      setTouched(true)
+      setView((v) => ({
+        ...v,
+        ...zoomAt(v, scale, { x: size.width / 2, y: size.height / 2 }),
+      }))
+    },
+    [size],
+  )
+
+  // Puts a world point (from the minimap) in the middle of the screen.
+  const centerOn = useCallback(
+    (p: Point) => {
+      setTouched(true)
+      setView((v) => ({
+        ...v,
+        x: size.width / 2 - p.x * v.scale,
+        y: size.height / 2 - p.y * v.scale,
+      }))
+    },
+    [size],
+  )
+
   const fit = useCallback(() => {
     setView(fitViewport(positions, size))
   }, [positions, size])
@@ -156,6 +180,8 @@ export function useInfraCanvas(
     worldRect,
     panBy,
     zoomBy,
+    zoomTo,
+    centerOn,
     fit,
     moveNode,
     persist,

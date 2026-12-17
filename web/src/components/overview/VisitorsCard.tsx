@@ -1,7 +1,8 @@
+import { Summary } from '@/components/ui/summary'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { ChevronRightGlassIcon, UsersGlassIcon } from '@thesvg/ui-react'
+import { UsersGlassIcon } from '@thesvg/ui-react'
 import { Sparkline } from '@/components/kit'
 import { Button } from '@/components/ui/button'
 import { formatDate } from '../../lib/format'
@@ -199,14 +200,9 @@ export function VisitorsBody({ data }: { data: AppVisitors }) {
         </div>
       ) : null}
       <details className="group">
-        <summary className="flex cursor-pointer list-none items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
-          <ChevronRightGlassIcon
-            size="1.2em"
-            aria-hidden="true"
-            className="transition-transform group-open:rotate-90 motion-reduce:transition-none"
-          />
+        <Summary className="flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
           {t('visitors.details')}
-        </summary>
+        </Summary>
         <div className="mt-2 grid gap-4 sm:grid-cols-2">
           <TopList
             title={t('visitors.topPaths')}

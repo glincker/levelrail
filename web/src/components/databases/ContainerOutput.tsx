@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { ProvisionAttempt } from '../../queries/databaseProvision'
+import { Summary } from '@/components/ui/summary'
 
 type Failure = NonNullable<ProvisionAttempt['failure']>
 
@@ -24,9 +25,9 @@ export function ContainerOutput({ failure }: { failure: Failure }) {
       ) : null}
       {tail ? (
         <details className="text-xs">
-          <summary className="cursor-pointer text-muted-foreground">
+          <Summary className="text-muted-foreground">
             {t('provision.containerOutput')}
-          </summary>
+          </Summary>
           <pre className="mt-1 max-h-64 overflow-auto rounded-md border border-glinr-code-border bg-glinr-code-bg p-2 font-mono whitespace-pre-wrap break-words text-glinr-code-fg">
             {tail}
           </pre>

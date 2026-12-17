@@ -24,6 +24,7 @@ import (
 // PipelineStore is the store surface the pipeline handlers need.
 type PipelineStore interface {
 	SavePipeline(ctx context.Context, p store.Pipeline) (store.Pipeline, error)
+	CreatePipeline(ctx context.Context, p store.Pipeline) (store.Pipeline, error)
 	GetPipelineByName(ctx context.Context, app, name string) (store.Pipeline, error)
 	ListPipelines(ctx context.Context, app string) ([]store.Pipeline, error)
 	DeletePipeline(ctx context.Context, id string) error
@@ -57,6 +58,8 @@ const pipelineBodyLimit = 256 * 1024
 type pipelineResource struct {
 	ID       string   `json:"id"`
 	App      string   `json:"app"`
+	Scope    string   `json:"scope"`
+	Project  string   `json:"project,omitempty"`
 	Name     string   `json:"name"`
 	Source   string   `json:"source"`
 	Enabled  bool     `json:"enabled"`
@@ -82,11 +85,26 @@ type runBrief struct {
 	Status string `json:"status"`
 }
 
+// pipelineAlert is the alert that started an alert triggered run.
+type pipelineAlert struct {
+	Rule     string `json:"rule"`
+	Severity string `json:"severity"`
+	App      string `json:"app,omitempty"`
+}
+
+// pipelineUpstream is the run that started a pipeline triggered run.
+type pipelineUpstream struct {
+	RunID    string `json:"run_id"`
+	Pipeline string `json:"pipeline"`
+}
+
 type pipelineRunResource struct {
 	ID           string            `json:"id"`
 	PipelineID   string            `json:"pipeline_id"`
 	PipelineName string            `json:"pipeline_name"`
 	App          string            `json:"app"`
+	Scope        string            `json:"scope"`
+	Project      string            `json:"project,omitempty"`
 	Number       int               `json:"number"`
 	Trigger      string            `json:"trigger"`
 	Actor        string            `json:"actor,omitempty"`
@@ -98,6 +116,8 @@ type pipelineRunResource struct {
 	RerunNote    string            `json:"rerun_note,omitempty"`
 	PayloadBytes int               `json:"payload_bytes,omitempty"`
 	PayloadType  string            `json:"payload_type,omitempty"`
+	Upstream     *pipelineUpstream `json:"upstream,omitempty"`
+	Alert        *pipelineAlert    `json:"alert,omitempty"`
 	Status       string            `json:"status"`
 	Reason       string            `json:"reason,omitempty"`
 	CreatedAt    time.Time         `json:"created_at"`
@@ -237,7 +257,8 @@ func (rt *Router) pipelineActor(r *http.Request) string {
 }
 
 func toPipelineResource(p store.Pipeline, withYAML bool) pipelineResource {
-	res := pipelineResource{ID: p.ID, App: p.AppName, Name: p.Name, Source: p.Source, Enabled: p.Enabled, CreatedAt: p.CreatedAt, UpdatedAt: p.UpdatedAt,
+	scope, project := store.ParsePipelineOwner(p.AppName)
+	res := pipelineResource{ID: p.ID, App: store.PipelineOwnerApp(p.AppName), Scope: scope, Project: project, Name: p.Name, Source: p.Source, Enabled: p.Enabled, CreatedAt: p.CreatedAt, UpdatedAt: p.UpdatedAt,
 		SourceSHA: p.SourceSHA, Diverged: pipeline.Diverged(p)}
 	if withYAML {
 		res.YAML = p.YAML
@@ -279,18 +300,35 @@ func triggerNames(t pipeline.Triggers) []string {
 	if t.Webhook != nil {
 		out = append(out, pipeline.TriggerWebhook)
 	}
+	if t.Pipeline != nil {
+		out = append(out, pipeline.TriggerPipeline)
+	}
+	if t.Alert != nil {
+		out = append(out, pipeline.TriggerAlert)
+	}
+	if t.CertRenewed != nil {
+		out = append(out, pipeline.TriggerCertRenewed)
+	}
 	return out
 }
 
 func toRunResource(r store.PipelineRun, pipelineName string) pipelineRunResource {
+	scope, project := store.ParsePipelineOwner(r.AppName)
 	res := pipelineRunResource{
-		ID: r.ID, PipelineID: r.PipelineID, PipelineName: pipelineName, App: r.AppName, Number: r.Number, Trigger: r.TriggerKind,
+		Scope: scope, Project: project,
+		ID: r.ID, PipelineID: r.PipelineID, PipelineName: pipelineName, App: store.PipelineOwnerApp(r.AppName), Number: r.Number, Trigger: r.TriggerKind,
 		Actor: r.TriggerActor, Ref: r.Ref, CommitSHA: r.CommitSHA, Status: r.Status, Reason: r.Reason,
 		CreatedAt: r.CreatedAt, StartedAt: r.StartedAt, FinishedAt: r.FinishedAt,
 		Isolation: r.Isolation, PRNumber: r.PRNumber, RerunNote: r.RerunNote,
 	}
 	_ = json.Unmarshal([]byte(r.InputsJSON), &res.Inputs)
-	res.PayloadBytes, res.PayloadType = len(r.TriggerPayload), r.TriggerContentType
+	if u, ok := pipeline.UpstreamOf(r); ok {
+		res.Upstream = &pipelineUpstream{RunID: u.RunID, Pipeline: u.Pipeline}
+	} else if a, ok := pipeline.AlertOf(r); ok {
+		res.Alert = &pipelineAlert{Rule: a.Rule, Severity: a.Severity, App: a.App}
+	} else {
+		res.PayloadBytes, res.PayloadType = len(r.TriggerPayload), r.TriggerContentType
+	}
 	if r.HoldState != "" {
 		res.Hold = &pipelineHold{State: r.HoldState, Reason: r.HoldReason, By: r.HoldBy, At: r.HoldAt}
 	}
@@ -375,6 +413,9 @@ func (rt *Router) decodePipelineSave(w http.ResponseWriter, r *http.Request) (pi
 		return req, nil, false
 	}
 	def, issues := pipeline.Validate([]byte(req.YAML))
+	if len(issues) == 0 {
+		issues = pipeline.AppIssues(def)
+	}
 	if len(issues) > 0 {
 		rt.writePipelineIssues(w, issues)
 		return req, nil, false
@@ -411,20 +452,17 @@ func (rt *Router) handleCreatePipeline(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	app := r.PathValue("name")
-	if _, err := rt.pipelineStore.GetPipelineByName(r.Context(), app, name); err == nil {
-		writeError(w, http.StatusConflict, "a pipeline with this name already exists")
-		return
-	} else if !errors.Is(err, store.ErrPipelineNotFound) {
-		rt.internalError(w, "api: create pipeline: lookup failed", err)
-		return
-	}
 	enabled := req.Enabled == nil || *req.Enabled
 	now := time.Now().UTC()
 	p := store.Pipeline{ID: newPipelineID(), AppName: app, Name: name, YAML: req.YAML, Enabled: enabled, CreatedAt: now, UpdatedAt: now}
 	if !rt.stampPipelineGrant(w, r, def, &p) {
 		return
 	}
-	saved, err := rt.pipelineStore.SavePipeline(r.Context(), p)
+	saved, err := rt.pipelineStore.CreatePipeline(r.Context(), p)
+	if errors.Is(err, store.ErrPipelineExists) {
+		writeError(w, http.StatusConflict, "a pipeline with this name already exists")
+		return
+	}
 	if err != nil {
 		rt.internalError(w, "api: create pipeline failed", err)
 		return
@@ -466,7 +504,11 @@ func (rt *Router) handleListPipelines(w http.ResponseWriter, r *http.Request) {
 	if !rt.pipelinesReady(w) || !rt.requireApp(w, r) {
 		return
 	}
-	app := r.PathValue("name")
+	rt.writePipelineList(w, r, r.PathValue("name"))
+}
+
+// writePipelineList writes one owner's pipelines with their latest run.
+func (rt *Router) writePipelineList(w http.ResponseWriter, r *http.Request, app string) {
 	pipes, err := rt.pipelineStore.ListPipelines(r.Context(), app)
 	if err != nil {
 		rt.internalError(w, "api: list pipelines failed", err)
@@ -492,7 +534,7 @@ func (rt *Router) handleListPipelines(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, out)
 }
 
-// handleGetPipeline handles GET /api/v1/apps/{name}/pipelines/{pname}.
+// handleGetPipeline returns one pipeline with its YAML.
 func (rt *Router) handleGetPipeline(w http.ResponseWriter, r *http.Request) {
 	if !rt.pipelinesReady(w) {
 		return
@@ -502,7 +544,7 @@ func (rt *Router) handleGetPipeline(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// handleDeletePipeline handles DELETE /api/v1/apps/{name}/pipelines/{pname}.
+// handleDeletePipeline removes a pipeline definition and its run history.
 func (rt *Router) handleDeletePipeline(w http.ResponseWriter, r *http.Request) {
 	if !rt.pipelinesReady(w) {
 		return
@@ -518,15 +560,42 @@ func (rt *Router) handleDeletePipeline(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusNoContent, nil)
 }
 
+// pipelineValidateRequest is the YAML to check and, optionally, the app whose
+// pipeline names on.pipeline may refer to.
+type pipelineValidateRequest struct {
+	YAML string `json:"yaml"`
+	App  string `json:"app,omitempty"`
+}
+
+func (rt *Router) unknownUpstreamWarnings(r *http.Request, req pipelineValidateRequest, def *pipeline.Definition) []pipeline.Issue {
+	if rt.pipelineStore == nil || def.On.Pipeline == nil {
+		return nil
+	}
+	pipes, err := rt.pipelineStore.ListPipelines(r.Context(), req.App)
+	if err != nil {
+		rt.logger.Warn("api: validate pipeline: list pipelines failed", "error", err)
+		return nil
+	}
+	names := make([]string, 0, len(pipes))
+	for _, p := range pipes {
+		names = append(names, p.Name)
+	}
+	return pipeline.UnknownUpstreams([]byte(req.YAML), def, names)
+}
+
 // handleValidatePipeline handles POST /api/v1/pipelines/validate.
 func (rt *Router) handleValidatePipeline(w http.ResponseWriter, r *http.Request) {
-	var req pipelineSaveRequest
+	var req pipelineValidateRequest
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, pipelineBodyLimit)).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
 	def, issues := pipeline.Validate([]byte(req.YAML))
-	resp := map[string]any{"valid": len(issues) == 0, "issues": issues}
+	valid := len(issues) == 0
+	if req.App != "" && valid {
+		issues = rt.unknownUpstreamWarnings(r, req, def)
+	}
+	resp := map[string]any{"valid": valid, "issues": issues}
 	if issues == nil {
 		resp["issues"] = []pipeline.Issue{}
 	}
@@ -585,7 +654,7 @@ type startPipelineRequest struct {
 	Inputs map[string]string `json:"inputs"`
 }
 
-// handleStartPipelineRun handles POST /api/v1/apps/{name}/pipelines/{pname}/runs.
+// handleStartPipelineRun queues a run of a saved pipeline.
 func (rt *Router) handleStartPipelineRun(w http.ResponseWriter, r *http.Request) {
 	if !rt.runnerReady(w) {
 		return
@@ -630,7 +699,11 @@ func (rt *Router) handleListPipelineRuns(w http.ResponseWriter, r *http.Request)
 	if !rt.pipelinesReady(w) || !rt.requireApp(w, r) {
 		return
 	}
-	app := r.PathValue("name")
+	rt.writePipelineRunList(w, r, r.PathValue("name"))
+}
+
+// writePipelineRunList writes one owner's runs, newest first.
+func (rt *Router) writePipelineRunList(w http.ResponseWriter, r *http.Request, app string) {
 	pipes, err := rt.pipelineStore.ListPipelines(r.Context(), app)
 	if err != nil {
 		rt.internalError(w, "api: list pipelines failed", err)
@@ -661,7 +734,7 @@ func (rt *Router) handleListPipelineRuns(w http.ResponseWriter, r *http.Request)
 	writeJSON(w, http.StatusOK, out)
 }
 
-// handleGetPipelineRun handles GET /api/v1/apps/{name}/pipeline-runs/{id}.
+// handleGetPipelineRun returns one run with its jobs, steps and approvals.
 func (rt *Router) handleGetPipelineRun(w http.ResponseWriter, r *http.Request) {
 	if !rt.pipelinesReady(w) {
 		return

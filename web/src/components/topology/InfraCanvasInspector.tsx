@@ -1,0 +1,188 @@
+import { useRef, useState, type ComponentProps, type PointerEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+  GripGlassIcon,
+  Maximize2GlassIcon,
+  Minimize2GlassIcon,
+  PanelLeftGlassIcon,
+  PinGlassIcon,
+} from '@thesvg/ui-react'
+import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
+import { InfraCanvasPanel } from './InfraCanvasPanel'
+
+type PanelProps = Omit<
+  ComponentProps<typeof InfraCanvasPanel>,
+  'embedded' | 'chrome' | 'headerProps'
+>
+
+const NUDGE = 16
+
+// Floating window over the canvas: drag by its header, dock to the right
+// edge, pin so background clicks keep it open, widen for logs and metrics.
+export function InfraCanvasInspector({
+  belowOverlay = false,
+  pinned,
+  onPinnedChange,
+  ...panel
+}: PanelProps & {
+  // Starts under the host's floating Create button instead of over it.
+  belowOverlay?: boolean
+  pinned: boolean
+  onPinnedChange: (pinned: boolean) => void
+}) {
+  const { t } = useTranslation('infraCanvas')
+  const [docked, setDocked] = useState(false)
+  const [wide, setWide] = useState(false)
+  const offset = useRef({ x: 0, y: 0 })
+  const boxRef = useRef<HTMLDivElement>(null)
+  const drag = useRef<{
+    px: number
+    py: number
+    ox: number
+    oy: number
+  } | null>(null)
+
+  // Applied straight to the element so dragging never re-renders the tab bodies.
+  const apply = () => {
+    const el = boxRef.current
+    if (!el) return
+    el.style.transform = docked
+      ? ''
+      : `translate3d(${offset.current.x}px, ${offset.current.y}px, 0)`
+  }
+
+  const onDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (docked || e.button !== 0) return
+    if ((e.target as HTMLElement).closest('button:not([data-grip])')) return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    drag.current = {
+      px: e.clientX,
+      py: e.clientY,
+      ox: offset.current.x,
+      oy: offset.current.y,
+    }
+  }
+  const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    const d = drag.current
+    if (!d) return
+    offset.current = { x: d.ox + e.clientX - d.px, y: d.oy + e.clientY - d.py }
+    apply()
+  }
+  const onUp = () => {
+    drag.current = null
+  }
+
+  const toggleDock = () => {
+    setDocked((v) => !v)
+    offset.current = { x: 0, y: 0 }
+    if (boxRef.current) boxRef.current.style.transform = ''
+  }
+
+  return (
+    <div
+      ref={boxRef}
+      role="dialog"
+      aria-modal="false"
+      aria-label={t('panel.label', { name: panel.node.label })}
+      onPointerDown={(e) => e.stopPropagation()}
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape') return
+        e.preventDefault()
+        if (!pinned) panel.onClose()
+      }}
+      className={cn(
+        'z-20 flex flex-col overflow-hidden bg-card text-card-foreground',
+        docked
+          ? 'absolute inset-y-0 right-0 border-l border-border'
+          : belowOverlay
+            ? 'absolute right-3 top-14 max-h-[calc(100%-4.5rem)] rounded-2xl border border-border shadow-xl ring-1 ring-foreground/5'
+            : 'absolute right-3 top-3 max-h-[calc(100%-1.5rem)] rounded-2xl border border-border shadow-xl ring-1 ring-foreground/5',
+        wide
+          ? 'w-[min(52rem,calc(100%-1.5rem))]'
+          : 'w-[min(30rem,calc(100%-1.5rem))]',
+      )}
+    >
+      <InfraCanvasPanel
+        {...panel}
+        embedded
+        headerProps={{
+          onPointerDown: onDown,
+          onPointerMove: onMove,
+          onPointerUp: onUp,
+          className: docked ? undefined : 'cursor-grab active:cursor-grabbing',
+        }}
+        chrome={
+          <div className="flex shrink-0 items-center">
+            {docked ? null : (
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                data-grip=""
+                aria-label={t('inspector.move')}
+                title={t('inspector.moveHint')}
+                onKeyDown={(e) => {
+                  const d: Record<string, [number, number]> = {
+                    ArrowLeft: [-NUDGE, 0],
+                    ArrowRight: [NUDGE, 0],
+                    ArrowUp: [0, -NUDGE],
+                    ArrowDown: [0, NUDGE],
+                  }
+                  const step = d[e.key]
+                  if (!step) return
+                  e.preventDefault()
+                  offset.current = {
+                    x: offset.current.x + step[0],
+                    y: offset.current.y + step[1],
+                  }
+                  apply()
+                }}
+              >
+                <GripGlassIcon className="size-4" aria-hidden="true" />
+              </Button>
+            )}
+            <Button
+              variant={pinned ? 'secondary' : 'ghost'}
+              size="icon-sm"
+              aria-pressed={pinned}
+              aria-label={t('inspector.pin')}
+              title={t('inspector.pin')}
+              onClick={() => onPinnedChange(!pinned)}
+            >
+              <PinGlassIcon className="size-4" aria-hidden="true" />
+            </Button>
+            <Button
+              variant={docked ? 'secondary' : 'ghost'}
+              size="icon-sm"
+              aria-pressed={docked}
+              aria-label={t('inspector.dock')}
+              title={t('inspector.dock')}
+              onClick={toggleDock}
+            >
+              <PanelLeftGlassIcon
+                className="size-4 -scale-x-100"
+                aria-hidden="true"
+              />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-pressed={wide}
+              aria-label={wide ? t('inspector.narrow') : t('inspector.expand')}
+              title={wide ? t('inspector.narrow') : t('inspector.expand')}
+              onClick={() => setWide((v) => !v)}
+            >
+              {wide ? (
+                <Minimize2GlassIcon className="size-4" aria-hidden="true" />
+              ) : (
+                <Maximize2GlassIcon className="size-4" aria-hidden="true" />
+              )}
+            </Button>
+          </div>
+        }
+      />
+    </div>
+  )
+}
+
+// ref: ce3c3488a4fc

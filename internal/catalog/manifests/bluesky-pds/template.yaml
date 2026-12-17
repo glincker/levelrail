@@ -1,0 +1,45 @@
+id: bluesky-pds
+name: Bluesky PDS
+description: A personal data server that hosts your own account and data on the AT Protocol network.
+icon: globe
+category: Communication
+documentation_url: https://github.com/bluesky-social/pds#readme
+source_repo: https://github.com/bluesky-social/pds
+license: MIT
+license_class: permissive
+license_url: https://github.com/bluesky-social/pds/blob/main/LICENSE-MIT
+hosted_use: allowed
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 1073741824
+first_run:
+  - Use a domain of its own. Handles under it also need a wildcard DNS record and certificate.
+  - Create accounts with the admin password through the pdsadmin tool or an invite code.
+env:
+  - key: ADMIN_PASSWORD
+    label: Admin password
+    description: Password for the server admin interface.
+    generate: password
+    length: 32
+    secret: true
+  - key: JWT_SECRET
+    label: Token secret
+    description: Signs login tokens.
+    generate: password
+    length: 32
+    secret: true
+  - key: PLC_ROTATION_KEY
+    label: Rotation key
+    description: Private key that controls your account identities. Back it up.
+    generate: hex
+    length: 64
+    secret: true
+domains:
+  - service: bluesky-pds
+    port: 3000
+    description: Public address of your data server.
+healthcheck:
+  service: bluesky-pds
+  port: 3000
+  path: /xrpc/_health

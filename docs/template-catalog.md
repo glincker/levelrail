@@ -6,6 +6,8 @@ description: Every service in Levelrail's one-click template catalog, grouped by
 
 Every entry in `internal/catalog.Templates` as of this build, grouped by category. This page exists so you can browse the full breadth of what's deployable in one click without opening the dashboard.
 
+<img src="/assets/screenshots/new-app-template-light.png" alt="New app page with the Template source selected and popular templates" className="block dark:hidden" /><img src="/assets/screenshots/new-app-template.png" alt="New app page with the Template source selected and popular templates" className="hidden dark:block" />
+
 <img src="/assets/screenshots/templates-catalog-light.png" alt="Levelrail service templates page: search box, category list with counts, and Deploy now cards" className="block dark:hidden" />
 <img src="/assets/screenshots/templates-catalog.png" alt="Levelrail service templates page: search box, category list with counts, and Deploy now cards" className="hidden dark:block" />
 
@@ -25,19 +27,19 @@ Set the optional `Description` field on a Go template (manifest templates reuse 
 
 {/* BEGIN GENERATED CATALOG TABLE */}
 
-Generated from `internal/catalog.Templates` plus registry-only templates (689 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
+Generated from `internal/catalog.Templates` plus registry-only templates (697 entries as of this build). Run `go run ./scripts/gen-template-catalog-docs` after changing a `templates_*.go` file to refresh this section.
 
 | Category | Templates |
 | --- | --- |
-| [AI](#ai) | 54 |
+| [AI](#ai) | 55 |
 | [Analytics](#analytics) | 11 |
-| [Applications](#applications) | 51 |
-| [Automation](#automation) | 13 |
-| [Communication](#communication) | 34 |
+| [Applications](#applications) | 52 |
+| [Automation](#automation) | 14 |
+| [Communication](#communication) | 35 |
 | [Dashboard](#dashboard) | 9 |
 | [Database Tools](#database-tools) | 51 |
-| [Developer Tools](#developer-tools) | 92 |
-| [Finance](#finance) | 15 |
+| [Developer Tools](#developer-tools) | 95 |
+| [Finance](#finance) | 16 |
 | [Games](#games) | 5 |
 | [Infrastructure](#infrastructure) | 37 |
 | [IoT](#iot) | 3 |
@@ -58,6 +60,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (689 en
 
 | Template | Slogan | ID | Tags | Notes |
 | --- | --- | --- | --- | --- |
+| [Agent Zero](https://github.com/agent0ai/agent-zero/tree/main/docs) | A general purpose AI agent with a web interface that writes and runs code inside its own container. Bring your own model provider key. | `agent-zero` |  |  |
 | [Agentgateway](https://agentgateway.dev/docs/) | Proxy built for agent traffic that routes MCP, A2A and LLM requests. The install form carries config.yaml as an editable file, so it starts with a listener that answers on port 3000. | `agentgateway` |  |  |
 | [AnythingLLM](https://docs.anythingllm.com) | A private chat workspace over your documents, with built-in RAG and support for local or hosted models. | `anythingllm` |  |  |
 | [Argilla](https://docs.argilla.io/) | A collaboration tool for labelling and curating datasets for language model work. | `argilla` |  |  |
@@ -177,6 +180,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (689 en
 | [Spoolman](https://github.com/Donkie/Spoolman) | A filament spool inventory manager for 3D printers with usage tracking and printer firmware integrations. MIT licensed. On first open, add your filaments and vendors; there is no login, so keep it behind a private network or an auth proxy. | `spoolman` |  |  |
 | [TasmoAdmin](https://github.com/TasmoAdmin/TasmoAdmin) | A web panel to manage and update many Tasmota smart home devices from one place. | `tasmoadmin` |  |  |
 | [ThingsBoard](https://thingsboard.io/docs/) | An IoT platform to collect, store and visualise device data, in one container with its own PostgreSQL. | `thingsboard` |  |  |
+| [Typebot](https://docs.typebot.io/self-hosting/get-started) | A visual chatbot builder with a separate viewer that serves your published bots, backed by Postgres. | `typebot` |  |  |
 | [Vvveb CMS](https://docs.vvveb.com) | A CMS for building websites, blogs, and ecommerce stores. | `vvveb` |  |  |
 | [Webtop](https://docs.linuxserver.io/images/docker-webtop/) | A full Linux desktop in your browser, running as a container with a login. | `webtop` |  |  |
 | [Wishlist](https://github.com/cmintey/wishlist) | A self-hosted wishlist app for families and friends. Users add items with links and prices, and others can reserve gifts without the owner seeing. Runs in one container with SQLite and stores image uploads in a volume. The first account becomes the admin. | `wishlist` |  |  |
@@ -197,6 +201,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (689 en
 | [Kestra](https://kestra.io/docs) | An event driven workflow orchestrator where flows are defined in YAML. | `kestra` |  |  |
 | [n8n](https://docs.n8n.io) | Build automations and connect your tools with a visual, node-based workflow editor. | `n8n` |  |  |
 | [n8n (Postgres)](https://docs.n8n.io/hosting/installation/server-setups/postgresql/) | n8n backed by Postgres instead of its default SQLite file, for production workflow volumes. | `n8n-postgres` |  |  |
+| [n8n (queue mode)](https://docs.n8n.io/hosting/scaling/queue-mode/) | Workflow automation with runs handed to a separate worker through Redis, backed by Postgres. | `n8n-queue` |  |  |
 | [Node-RED](https://nodered.org/docs/getting-started/docker) | A flow-based visual editor for wiring together hardware, APIs, and online services. | `node-red` |  |  |
 | [Prefect](https://docs.prefect.io) | Python-native workflow orchestration with scheduling, retries, and a dashboard for every flow run. | `prefect` |  |  |
 | [Smart home bundle](https://www.home-assistant.io/docs/) | Home Assistant, Mosquitto and Node-RED sharing one media folder. | `smart-home-bundle` |  |  |
@@ -209,6 +214,7 @@ Generated from `internal/catalog.Templates` plus registry-only templates (689 en
 | --- | --- | --- | --- | --- |
 | [Apache Answer](https://answer.apache.org/docs/) | A Q&A platform for building a community knowledge base, in the style of a self-hosted Stack Overflow. | `answer` |  |  |
 | [Apprise API](https://github.com/caronc/apprise-api) | A single HTTP endpoint that fans a notification out to 100+ services such as Slack, Discord, and email. | `apprise-api` |  |  |
+| [Bluesky PDS](https://github.com/bluesky-social/pds#readme) | A personal data server that hosts your own account and data on the AT Protocol network. | `bluesky-pds` |  |  |
 | [Campfire](https://github.com/basecamp/once-campfire) | Basecamp's open-source group chat app: rooms, direct messages, and file sharing, self-hosted as one container. | `campfire` |  |  |
 | [Chatwoot](https://www.chatwoot.com/docs/self-hosted/) | An open-source customer support platform for live chat, email, and social messaging. | `chatwoot` |  |  |
 | [Cinny](https://github.com/cinnyapp/cinny#self-hosting) | A simple, elegant Matrix client for the web. | `cinny` |  |  |
@@ -346,6 +352,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [GitBucket](https://github.com/gitbucket/gitbucket/wiki) | A Git hosting platform with issues, pull requests and a wiki, on a data volume. The first account is root with the password root, so change it right after the first sign in. | `gitbucket` |  |  |
 | [Gitea](https://docs.gitea.com) | A lightweight, self-hosted Git service with issues, pull requests, and a package registry. | `gitea` |  |  |
 | [Gitea (Postgres)](https://docs.gitea.com) | Gitea backed by Postgres instead of its default MySQL, for operators standardizing on one database engine. | `gitea-postgres` |  |  |
+| [Gitea Mirror](https://github.com/RayLabsHQ/gitea-mirror#readme) | Mirrors repositories from GitHub into your own Gitea server on a schedule, with a web dashboard. | `gitea-mirror` |  |  |
 | [GitLab](https://docs.gitlab.com/ee/install/docker.html) | GitLab Community Edition: Git hosting, CI/CD, issues, and a container registry in one Omnibus image. | `gitlab` |  |  |
 | [GitLab CE](https://docs.gitlab.com/install/docker/installation/) | A complete DevOps platform for source control, code review, issues, and CI/CD in one place. | `gitlab-ce` |  |  |
 | [Gitness](https://docs.harness.io/open-source) | Harness Open Source, a Git host with code review, pipelines and an artifact registry in one binary. Apache-2.0 licensed. Uses an embedded SQLite database on the data volume. The first user to register becomes the admin, then turn off sign-ups. Pipelines that run containers need Docker access, which this template does not grant. | `gitness` |  |  |
@@ -353,6 +360,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Gogs](https://gogs.io/docs) | A painless self-hosted Git service written in Go, light enough to run on a small VPS. | `gogs` | git, source-control, self-hosted-git |  |
 | [Gotenberg](https://gotenberg.dev/docs/getting-started/introduction) | A stateless API for converting HTML, Markdown, Office, and PDF documents in the background. | `gotenberg` |  |  |
 | [Hasura](https://hasura.io/docs/2.0/deployment/docker/) | An instant GraphQL and REST API on top of Postgres with permissions, subscriptions and an admin console. | `hasura` |  |  |
+| [Hatchet](https://docs.hatchet.run/self-hosting/hatchet-lite) | A queue for background tasks and durable workflows with a dashboard, in one server backed by Postgres. | `hatchet` |  |  |
 | [Hoppscotch](https://docs.hoppscotch.io) | An open-source API development platform, a self-hosted alternative to Postman, backed by Postgres. | `hoppscotch` |  |  |
 | [ImgCompress](https://imgcompress.karimzouine.com) | An offline image compression, format conversion, and background-removal API for self-hosted pipelines. | `imgcompress` |  |  |
 | [Inbucket](https://www.inbucket.org/) | Disposable mail server that catches mail for any address and shows it in a web inbox, for testing apps without sending real email. | `inbucket` |  |  |
@@ -375,6 +383,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [MAZANOKE](https://github.com/civilblur/mazanoke) | A private image optimizer that compresses and converts photos in the browser. Images are processed on the visitor device and never uploaded to the server. | `mazanoke` |  |  |
 | [MCP Inspector](https://github.com/modelcontextprotocol/inspector) | The official visual tester for Model Context Protocol servers: connect, list tools and resources and call them from the browser. MIT licensed. Open the logs to copy the session token. | `mcp-inspector` |  |  |
 | [Meilisearch](https://www.meilisearch.com/docs) | A fast, typo-tolerant search engine API you can drop into any app's search bar. | `meilisearch` |  |  |
+| [Nakama](https://heroiclabs.com/docs/nakama/) | A game server for accounts, matchmaking, chat and leaderboards, backed by Postgres. | `nakama` |  |  |
 | [Nginx UI](https://nginxui.com/guide/getting-started.html) | A web interface to edit nginx configuration, certificates and sites. This runs its own nginx inside the container and stores its config in volumes. | `nginx-ui` |  |  |
 | [NocoBase](https://docs.nocobase.com/) | An extensible no-code/low-code platform for building internal tools and databases. | `nocobase` |  |  |
 | [Novu](https://docs.novu.co/community/self-hosting-novu/overview) | An open source notification infrastructure for email, SMS, push and in-app messages. | `novu` |  |  |
@@ -430,6 +439,7 @@ Deliverability depends on reverse DNS, SPF, DKIM and a clean IP; see the mail te
 | [Hammond](https://github.com/alfhou/hammond) | A vehicle expense tracker for fuel, service and other costs with charts. | `hammond` |  |  |
 | [I hate money](https://ihatemoney.readthedocs.io/) | A shared expense tracker for groups, with no account needed. | `ihatemoney` |  |  |
 | [Invoice Ninja](https://invoiceninja.github.io) | Self-hosted invoicing, quotes, and payments for freelancers and small businesses. | `invoice-ninja` |  |  |
+| [InvoiceShelf](https://docs.invoiceshelf.com) | Invoicing, estimates, expenses and payments for small businesses, backed by Postgres. | `invoiceshelf` |  |  |
 | [Paymenter](https://paymenter.org/docs/guides/docker) | Open-source billing and client management for hosting providers, with invoices, subscriptions and provisioning extensions. | `paymenter` |  |  |
 | [Spliit](https://github.com/spliit-app/spliit) | A free way to split expenses with friends and groups, no accounts needed. Share a group link and everyone adds expenses. MIT licensed, backed by Postgres. | `spliit` |  |  |
 | [Sure](https://github.com/we-promise/sure) | A privacy-first personal finance app for tracking net worth, budgets, and investments across every account. | `sure` |  |  |

@@ -11,13 +11,7 @@ import {
 } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { SettingsSection } from './settingsKit/SettingsSection'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
@@ -209,6 +203,7 @@ function BundleList({
 
 export function ArchivesCard() {
   const { t } = useTranslation('archives')
+  const { t: ts } = useTranslation('settingsSections')
   const { data, isLoading, isError, refetch } = useArchives()
   const run = useRunArchive()
   const restore = useRestoreArchive()
@@ -218,48 +213,47 @@ export function ArchivesCard() {
   const [deleting, setDeleting] = useState<ArchiveBundle | null>(null)
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-              <ArchiveGlassIcon className="size-5" />
-            </div>
-            <div>
-              <CardTitle>{t('title')}</CardTitle>
-              <CardDescription>{t('description')}</CardDescription>
-            </div>
-          </div>
-          <Button
-            size="sm"
-            disabled={run.isPending}
-            onClick={() => {
-              run.mutate(undefined, {
-                onSuccess: (r) => {
-                  const rows = r.created.reduce((n, b) => n + b.total_rows, 0)
-                  toast.add(
-                    r.created.length === 0
-                      ? { title: t('nothingToArchive'), type: 'info' }
-                      : {
-                          title: t('archivedToast', {
-                            count: rows,
-                            bundles: r.created.length,
-                          }),
-                          type: 'success',
-                        },
-                  )
-                },
-                onError: (e) => {
-                  toast.add({ title: e.message, type: 'error' })
-                },
-              })
-            }}
-          >
-            {run.isPending ? t('archiving') : t('archiveNow')}
-          </Button>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-6">
+    <SettingsSection
+      id="archives"
+      icon={<ArchiveGlassIcon size="1.4em" aria-hidden="true" />}
+      title={t('title')}
+      description={t('description')}
+      summary={ts('controlPlaneBackupPage.sections.archives.summary', {
+        count: data?.bundles.length ?? 0,
+      })}
+      keywords={ts('controlPlaneBackupPage.sections.archives.keywords')}
+      persistentActions
+      actions={
+        <Button
+          size="sm"
+          disabled={run.isPending}
+          onClick={() => {
+            run.mutate(undefined, {
+              onSuccess: (r) => {
+                const rows = r.created.reduce((n, b) => n + b.total_rows, 0)
+                toast.add(
+                  r.created.length === 0
+                    ? { title: t('nothingToArchive'), type: 'info' }
+                    : {
+                        title: t('archivedToast', {
+                          count: rows,
+                          bundles: r.created.length,
+                        }),
+                        type: 'success',
+                      },
+                )
+              },
+              onError: (e) => {
+                toast.add({ title: e.message, type: 'error' })
+              },
+            })
+          }}
+        >
+          {run.isPending ? t('archiving') : t('archiveNow')}
+        </Button>
+      }
+    >
+      <div className="space-y-6 p-4">
         {isLoading ? <ListSkeleton /> : null}
         {isError ? (
           <Alert variant="destructive">
@@ -308,7 +302,7 @@ export function ArchivesCard() {
             </p>
           </>
         ) : null}
-      </CardContent>
+      </div>
       <ArchiveBrowseDialog
         bundle={browsing}
         onClose={() => {
@@ -368,6 +362,6 @@ export function ArchivesCard() {
           })
         }}
       />
-    </Card>
+    </SettingsSection>
   )
 }

@@ -13,6 +13,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import { useQuery } from '@tanstack/react-query'
+import { cn } from '@/lib/utils'
 import { useTranslation } from 'react-i18next'
 import { displayVersion } from '../lib/updateBehind'
 import { updatesQueryOptions } from '../queries/updates'
@@ -116,35 +117,50 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon" variant="floating">
-      <SidebarHeader className="min-h-14 justify-center gap-0.5 px-2 py-2 group-data-[collapsible=icon]:items-center">
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              size="lg"
-              render={<Link to="/" />}
-              tooltip={logoTooltip}
-              className="h-8 cursor-pointer gap-2 rounded-md transition-colors duration-150 ease-out hover:bg-sidebar-accent/70 active:bg-sidebar-accent motion-reduce:transition-none data-[slot=sidebar-menu-button]:!p-1"
-            >
-              <span className="relative flex size-7 shrink-0 items-center justify-center text-sm font-bold text-foreground">
+      {/* The sheet's close controls float over the top right, so the header sits below them. */}
+      <SidebarHeader
+        className={cn(
+          'gap-1 px-2 py-2 group-data-[collapsible=icon]:items-center',
+          isMobile && 'pt-11',
+        )}
+      >
+        <div className="flex min-h-11 items-center gap-2 px-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
+          <SidebarMenu className="w-auto shrink-0">
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                render={<Link to="/" />}
+                tooltip={logoTooltip}
+                aria-label={brand.ShortName || brand.Name}
+                className="size-8 cursor-pointer justify-center text-sm font-bold text-foreground data-[slot=sidebar-menu-button]:!p-0"
+              >
                 {stockWordmark ? (
                   <img
                     src="/favicon.svg"
                     alt=""
-                    width={28}
-                    height={28}
-                    className="size-7"
+                    width={32}
+                    height={32}
+                    className="size-8"
                   />
                 ) : (
-                  <BrandMarkGlyph svgWrapperClassName="flex size-7 items-center justify-center [&_svg]:size-full" />
+                  <BrandMarkGlyph svgWrapperClassName="flex size-8 items-center justify-center [&_svg]:!size-full" />
                 )}
-              </span>
-              <span className="truncate text-base leading-none font-semibold tracking-tight group-data-[collapsible=icon]:hidden">
-                {brand.ShortName || brand.Name}
-              </span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-        <VersionFooter />
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+          <div className="flex min-w-0 flex-1 flex-col group-data-[collapsible=icon]:hidden">
+            {/* Mouse shortcut only: the logo is the keyboard and screen reader home link. */}
+            <Link
+              to="/"
+              tabIndex={-1}
+              aria-hidden="true"
+              title={brand.ShortName || brand.Name}
+              className="truncate text-base leading-5 font-semibold tracking-tight"
+            >
+              {brand.ShortName || brand.Name}
+            </Link>
+            <VersionFooter />
+          </div>
+        </div>
         <SidebarTrigger
           aria-label={t('shell.toggleSidebar')}
           className="hidden size-9 group-data-[collapsible=icon]:inline-flex"
@@ -183,7 +199,7 @@ export function AppSidebar() {
         )}
       </SidebarContent>
 
-      <SidebarFooter className="gap-0.5 px-2 pb-2 pt-1 group-data-[collapsible=icon]:items-center">
+      <SidebarFooter className="gap-0 px-2 pt-1 group-data-[collapsible=icon]:items-center">
         <SidebarMenu>
           <SidebarMenuItem>
             <AccountMenu

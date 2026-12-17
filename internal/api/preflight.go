@@ -11,6 +11,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/gitprovider"
 	"github.com/glincker/levelrail/internal/gpu"
 	"github.com/glincker/levelrail/internal/policy"
 	"github.com/glincker/levelrail/internal/preflight"
@@ -33,7 +34,7 @@ var (
 
 func preflightImageInspector() *preflight.RegistryInspector {
 	preflightImagesOnce.Do(func() {
-		preflightImages = &preflight.RegistryInspector{Client: netguard.NewClient(), TTL: preflight.LimitsFromEnv().ImageCacheTTL}
+		preflightImages = &preflight.RegistryInspector{Client: netguard.DefaultTrust.Wrap(netguard.NewClient()), TTL: preflight.LimitsFromEnv().ImageCacheTTL}
 	})
 	return preflightImages
 }
@@ -175,7 +176,7 @@ func (rt *Router) preflightEnv(req preflight.Request, existing bool) preflight.E
 	env := preflight.Env{
 		Limits: lim,
 		Image:  preflightImageInspector(),
-		Git:    &preflight.SmartHTTPChecker{Client: netguard.NewClient()},
+		Git:    &preflight.SmartHTTPChecker{Client: gitprovider.NewGuardedClient()},
 		LookupHost: func(ctx context.Context, host string) ([]string, error) {
 			return net.DefaultResolver.LookupHost(ctx, host)
 		},

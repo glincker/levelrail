@@ -37,6 +37,7 @@ import { formatDateTime } from '@/lib/formatDate'
 const KIND_KEYS = {
   logs_http: 'kinds.logs_http',
   logs_loki: 'kinds.logs_loki',
+  logs_opensearch: 'kinds.logs_opensearch',
   logs_otlp: 'kinds.logs_otlp',
   logs_syslog: 'kinds.logs_syslog',
   logs_newrelic: 'kinds.logs_newrelic',

@@ -245,6 +245,7 @@
       "submit": "读取清单",
       "submitting": "读取中...",
       "dockerTitle": "从 Docker 主机接管容器",
+      "project": "项目（可选，不存在时会创建）",
       "snapshotHelp": "包含环境变量，其中有密钥。仅在此会话期间保存在内存中，并通过请求体发送。从不存储或记录日志。",
       "snapshotFile": "或从文件加载",
       "mode": {
@@ -257,7 +258,7 @@
       },
       "fileDescription": {
         "docker": "不需要 API 令牌。粘贴在旧服务器上运行下方命令的输出。它会读取容器设置和环境变量，不会在那里更改任何内容。",
-        "compose": "粘贴 docker-compose 文件。每个带镜像的服务会成为一个应用，数据库镜像会成为托管数据库。不会连接任何外部系统。",
+        "compose": "粘贴 docker-compose 文件。每个带镜像的服务会成为一个应用，postgres、mysql、mariadb、redis 或 mongo 服务会成为托管数据库（可取消勾选）。不会复制数据。不会连接任何外部系统。",
         "dokku": "粘贴一个 Dokku 应用的环境。只会读取其变量，因此请在规划后设置镜像、端口和域名。不会连接任何外部系统。"
       },
       "fileCommand": {
@@ -301,7 +302,6 @@
       "empty": "在源端没有发现应用。",
       "noProject": "无项目",
       "showMore": "再显示 {{count}} 个",
-      "continue": "继续处理 {{count}} 个应用",
       "pickOne": "请至少选择一个应用以继续。",
       "stale": "令牌已不再保存，因此这些结论来自上一次读取。请再次输入以刷新。",
       "maps": {
@@ -319,6 +319,11 @@
       "volume": "卷 {{path}}（{{size}}）",
       "sizeUnknown": "源端未报告大小",
       "dbMoved": "使用 {{name}}，已迁移到 {{target}}",
+      "createDatabase": "为 {{name}} 创建托管数据库",
+      "managedDatabase": "托管数据库",
+      "databaseCreate": "将以 {{name}} 创建空数据库，并关联到使用它的应用。不会复制数据。",
+      "databaseSkip": "不会创建。请自行连接：databases link {{name}} <app>",
+      "dbCreated": "{{name}} 在此创建为 {{target}}",
       "dbNotMoved": "使用 {{name}}，尚未迁移到此处",
       "next": "下一步：{{action}}",
       "source": {
@@ -328,7 +333,11 @@
         "service": "一键服务",
         "unknown": "未知"
       },
-      "crons": "{{count}} 个 cron 任务"
+      "crons": "{{count}} 个 cron 任务",
+      "continue": "继续处理 {{apps}}",
+      "continueBoth": "继续处理 {{apps}} 和 {{databases}}",
+      "appCount_other": "{{count}} 个应用",
+      "databaseCount_other": "{{count}} 个数据库"
     },
     "preflight": {
       "title": "预检与映射",
@@ -362,6 +371,10 @@
       "diff": "映射会改写的值",
       "diffHelp": "连接字符串中的密码已被遮盖。只有主机名会改变，因此如果新数据库使用不同的凭据，请更新用户和密码。",
       "secret": "密钥",
+      "status": {
+        "warn": "警告",
+        "fail": "失败"
+      },
       "continue": "继续到暂存",
       "blocked": "{{count}} 项检查被阻止"
     },
@@ -724,6 +737,7 @@
       "noKeys": "源端无密钥",
       "hasSecret": "源端有令牌",
       "noSecret": "源端无令牌",
+      "retain_one": "保留 {{count}}",
       "retain_other": "保留 {{count}} 份",
       "paused": "已暂停",
       "running": "运行中",
@@ -736,6 +750,7 @@
       "enableChannels": "以启用状态创建告警渠道",
       "enableChannelsWarning": "关闭：导入的渠道会以禁用状态创建。开启：已启用的渠道会立即收到广播通知。",
       "importOnly": "仅导入备份和渠道",
+      "undoButton_one": "撤销导入的 {{count}} 项",
       "undoButton_other": "撤销 {{count}} 个已导入的项目",
       "undoFailed": "撤销失败",
       "undoItem": "{{name}}：{{action}}",

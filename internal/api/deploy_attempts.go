@@ -164,14 +164,11 @@ func (rt *Router) beginBuildDeployAttempt(ctx context.Context, req deploy.Reques
 		// A failure that is being retried is not announced; the last attempt's outcome is.
 		retrying := deployErr != nil && rt.scheduleAutoRetry(finishCtx, id, errMsg)
 		// Fires only after FinishDeployAttempt persists the terminal status.
-		if rt.deployNotifier != nil && !retrying {
-			outcome := alerting.DeployOutcome{
-				AppName: req.ServiceName, Image: image, Succeeded: deployErr == nil, Error: errMsg, AttemptID: id,
-			}
-			if deployErr == nil {
-				outcome.ReleaseNotes = joinReleaseNotes(rt.releaseNotesForDeploy(finishCtx, req.ServiceName, ""), rt.changeSummaryFor(finishCtx, req.ServiceName, id))
-			}
-			rt.deployNotifier.Dispatch(finishCtx, resourceIDForApp(req.ServiceName), outcome)
+		// Success is announced by the rollout result, never by the build.
+		if rt.deployNotifier != nil && !retrying && deployErr != nil {
+			rt.deployNotifier.Dispatch(finishCtx, resourceIDForApp(req.ServiceName), alerting.DeployOutcome{
+				AppName: req.ServiceName, Image: image, Error: errMsg, AttemptID: id,
+			})
 		}
 	}
 

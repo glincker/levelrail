@@ -8,6 +8,8 @@ import {
 } from '@thesvg/ui-react'
 import { BrandIcon, type BrandIconName } from '@/components/BrandIcon'
 import type { ProjectTopologyNodeKind } from '../../types/projectTopology'
+import { brandSurfaceClass } from '../../lib/engineBrand'
+import { cn } from '@/lib/utils'
 
 const KIND_ICON = {
   app: LayersGlassIcon,
@@ -25,7 +27,14 @@ export function NodeGlyph({
   kind: ProjectTopologyNodeKind
   brand?: BrandIconName | null
 }) {
-  if (brand) return <BrandIcon name={brand} className="size-5 shrink-0" />
+  if (brand) {
+    return (
+      <BrandIcon
+        name={brand}
+        className={cn('size-5 shrink-0', brandSurfaceClass(brand))}
+      />
+    )
+  }
   const Icon = KIND_ICON[kind]
   return (
     <Icon

@@ -34,6 +34,12 @@ func (rt *Router) registerNodeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/nodes/{id}/uncordon", rt.requireAbility(AbilityRoot, rt.handleUncordonNode))
 	mux.HandleFunc("POST /api/v1/nodes/{id}/drain", rt.requireAbility(AbilityRoot, rt.handleDrainNode))
 	// Maintenance windows: reads for anyone who can read, changes at the same boundary as cordon.
+	// SSH guard: blocks sources of repeated SSH login failures on one node.
+	mux.HandleFunc("GET /api/v1/nodes/{id}/ssh-guard", rt.requireAbilityForResource(AbilityRead, nodeResourceFromPath, rt.handleGetSSHGuard))
+	mux.HandleFunc("PUT /api/v1/nodes/{id}/ssh-guard", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleSetSSHGuard))
+	mux.HandleFunc("POST /api/v1/nodes/{id}/ssh-guard/unblock", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleSSHGuardUnblock))
+	mux.HandleFunc("POST /api/v1/nodes/{id}/ssh-guard/allow", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleSSHGuardAllow))
+	mux.HandleFunc("DELETE /api/v1/nodes/{id}/ssh-guard/allow", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleSSHGuardDisallow))
 	mux.HandleFunc("GET /api/v1/nodes/{id}/maintenance", rt.requireAbility(AbilityRead, rt.handleListNodeMaintenance))
 	mux.HandleFunc("POST /api/v1/nodes/{id}/maintenance", rt.requireAbility(AbilityRoot, rt.handleCreateNodeMaintenance))
 	mux.HandleFunc("DELETE /api/v1/nodes/{id}/maintenance/{window}", rt.requireAbility(AbilityRoot, rt.handleDeleteNodeMaintenance))

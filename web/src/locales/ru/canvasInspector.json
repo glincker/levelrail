@@ -6,6 +6,8 @@
     "deploys": "Развертывания",
     "logs": "Журналы",
     "environment": "Окружение",
-    "domains": "Домены"
+    "domains": "Домены",
+    "metrics": "Метрики",
+    "deploy-settings": "Настройки"
   }
 }

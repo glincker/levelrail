@@ -6,8 +6,6 @@ import (
 	"strconv"
 	"strings"
 
-	"gopkg.in/yaml.v3"
-
 	"github.com/glincker/levelrail/internal/compose"
 )
 
@@ -27,12 +25,7 @@ type PlannedResource struct {
 }
 
 // Unsupported is a compose feature the import cannot carry over.
-type Unsupported struct {
-	Service     string `json:"service,omitempty"`
-	Feature     string `json:"feature"`
-	Reason      string `json:"reason"`
-	Alternative string `json:"alternative,omitempty"`
-}
+type Unsupported = compose.ImportUnsupported
 
 // Conflict is a planned resource whose name is already taken.
 type Conflict struct {
@@ -46,20 +39,8 @@ var databaseImages = map[string]bool{
 }
 
 var (
-	hostRuleRe      = regexp.MustCompile("Host\\(`([^`]+)`\\)")
-	hostNameRe      = regexp.MustCompile(`^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$`)
-	unsupportedKeys = []struct{ key, reason, alt string }{
-		{"privileged", "privileged containers are not run", "grant only the specific capabilities the service needs"},
-		{"cap_add", "extra Linux capabilities are not applied", "use an image that runs without added capabilities"},
-		{"devices", "host device passthrough is not available", "run the service on a node that exposes the device, outside this import"},
-		{"pid", "sharing the host process namespace is not allowed", "remove it, or run the service outside the stack"},
-		{"ipc", "sharing the host IPC namespace is not allowed", "remove it, or set shm_size instead"},
-		{"security_opt", "custom security options are not applied", "rely on the platform defaults"},
-		{"sysctls", "kernel parameter overrides are not applied", "tune the host or use an image default"},
-		{"env_file", "env files on disk are not read by a pasted stack", "pass the values with --env or add them as environment entries"},
-		{"extends", "extends needs the referenced files", "inline the extended service"},
-		{"network_mode", "this network mode is not supported", "publish the required ports and use the stack network"},
-	}
+	hostRuleRe = regexp.MustCompile("Host\\(`([^`]+)`\\)")
+	hostNameRe = regexp.MustCompile(`^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$`)
 )
 
 // enrichStack fills the resource, secret reference and unsupported lists of a
@@ -105,7 +86,7 @@ func enrichStack(p *DeploymentPlan, data []byte) {
 			}
 		}
 	}
-	p.Unsupported = append(p.Unsupported, scanUnsupported(data)...)
+	p.Unsupported = append(p.Unsupported, compose.ScanUnsupported(data)...)
 }
 
 func (p *DeploymentPlan) serviceEnv(name string) []EnvVar {
@@ -140,44 +121,6 @@ func serviceDomains(s compose.Service) []string {
 		}
 	}
 	sort.Strings(out)
-	return out
-}
-
-// scanUnsupported reads the raw document, because the typed parser drops or
-// rejects keys the import cannot honor.
-func scanUnsupported(data []byte) []Unsupported {
-	var doc map[string]any
-	if yaml.Unmarshal(data, &doc) != nil {
-		return nil
-	}
-	var out []Unsupported
-	for _, top := range []string{"secrets", "configs"} {
-		if _, ok := doc[top]; ok {
-			out = append(out, Unsupported{Feature: top, Reason: "file based " + top + " are not read from a pasted stack", Alternative: "create Levelrail secrets and reference them as environment entries"})
-		}
-	}
-	services, _ := doc["services"].(map[string]any)
-	names := make([]string, 0, len(services))
-	for n := range services {
-		names = append(names, n)
-	}
-	sort.Strings(names)
-	for _, n := range names {
-		svc, _ := services[n].(map[string]any)
-		for _, u := range unsupportedKeys {
-			v, ok := svc[u.key]
-			if !ok || (u.key == "privileged" && v != true) {
-				continue
-			}
-			if u.key == "network_mode" && v != "host" {
-				continue
-			}
-			out = append(out, Unsupported{Service: n, Feature: u.key, Reason: u.reason, Alternative: u.alt})
-		}
-		if _, ok := svc["build"]; ok {
-			out = append(out, Unsupported{Service: n, Feature: "build", Reason: "a pasted stack has no source to build from", Alternative: "import the repository instead, or push the image and reference it"})
-		}
-	}
 	return out
 }
 

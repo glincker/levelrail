@@ -389,6 +389,8 @@ type RoutesOptions struct {
 	LazyCertHosts []string
 	// InternalTLSHosts get the internal issuer only: their public TLS ends upstream (a tunnel).
 	InternalTLSHosts []string
+	// InternalSuffixes are operator-private zones that, like the reserved ones, never go to a public CA.
+	InternalSuffixes []string
 	// PlainHTTP serves the same routes over unencrypted HTTP on HTTPPort,
 	// for a proxy in front that terminates TLS and dials this port.
 	PlainHTTP bool
@@ -495,6 +497,13 @@ type RoutesOptions struct {
 	// host gets Caddy's automatic ACME/internal issuance as before this
 	// field existed.
 	TLSCertificates []TLSCertificateOverride
+	// TLSLibrary is every served own library certificate; hosts are matched by SAN
+	// unless the host has its own TLSCertificates entry.
+	TLSLibrary []LibraryCert
+	// TLSLibrarySkipACME stops automatic issuance for hosts the library serves.
+	TLSLibrarySkipACME bool
+	// TLSLibraryOCSPStapling keeps OCSP stapling on for loaded certificates.
+	TLSLibraryOCSPStapling bool
 	// CertStorage, if non-nil, overrides StorageDir with an arbitrary
 	// Caddy storage module reference (e.g. NewSQLiteStorageRef()),
 	// letting the caller point Caddy's certificate/ACME-account storage
@@ -836,7 +845,11 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 		}
 
 		deferHostCerts(cfg.Apps.TLS, opts.LazyCertHosts)
-		internalIssuerHosts(cfg.Apps.TLS, opts.InternalTLSHosts)
+		internalOnly := opts.InternalTLSHosts
+		if opts.ACMEEnabled {
+			internalOnly = slices.Concat(internalOnly, internalSubjects(cfg.Apps.TLS, opts.InternalSuffixes))
+		}
+		internalIssuerHosts(cfg.Apps.TLS, internalOnly)
 
 		if opts.Inherited.Active() {
 			disableHTTPChallenge(cfg.Apps.TLS)
@@ -849,6 +862,7 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 			}
 			cfg.Apps.TLS.Certificates = CertificatesConfig{"load_pem": pairs}
 		}
+		applyTLSLibrary(cfg, server, opts, allHosts)
 	}
 
 	// With inherited sockets port 80 is already held by systemd, so the plain

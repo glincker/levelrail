@@ -23,6 +23,85 @@ Levelrail is a self-hosted deployment platform. You drive it with the CLI (`leve
 
 For MCP, pick the smallest mode that does the job: `agent-core` (default), `read-only`, `standard`, or `full`.
 
+## Task to command
+
+Replace `<...>` with real names. Add `--json` to parse output, `-h` for every flag.
+
+### Deploy
+
+| Task | Command |
+| --- | --- |
+| Inspect a project offline | `levelrail-cli apps detect --json` |
+| Create an app from a repo or image | `levelrail-cli apps create --repo <url>` or `levelrail-cli apps create --name <app> --image <image>` |
+| Deploy, then block on the result | `levelrail-cli apps deploy <app>`, `levelrail-cli apps deploys wait <app>` |
+| Explain a failed deploy | `levelrail-cli apps diagnose <app>` |
+| Roll back | `levelrail-cli apps rollback <app>` |
+| Promote to another environment | `levelrail-cli apps promote <app> --to <environment-id> --preview` |
+| Auto-promote after a healthy soak | `levelrail-cli apps auto-promote <app> on` |
+| Automatic repair, probe history | `levelrail-cli apps self-heal <app> status`, `levelrail-cli apps deploys probes <app> <deploy-id>` |
+| Edit files in a running container | `levelrail-cli apps container-files put <app> <path> --from <file>` (also `mkdir`, `rm`) |
+| Import a compose file, databases become managed | `levelrail-cli import compose --file <file> --project <project> --dry-run` |
+| Move a project to another team | `levelrail-cli apps organizations set-project <project-id> <team-id> --dry-run` |
+
+### Domains and TLS
+
+| Task | Command |
+| --- | --- |
+| Add a domain and get the DNS records | `levelrail-cli domains add <app> <domain>` |
+| Fix a domain that does not work | `levelrail-cli domains doctor <app> <domain>` |
+| Issue a certificate | `levelrail-cli domains cert <domain> --wait` |
+| Upload your own certificate | `levelrail-cli domains tls-cert set <app> <domain> --cert-file <file> --key-file <file>` |
+| Inspect the served chain | `levelrail-cli domains tls-check <domain>` |
+
+### Databases
+
+| Task | Command |
+| --- | --- |
+| Create a managed database | `levelrail-cli databases create --name <db> --engine <engine>` |
+| Connect it to an app | `levelrail-cli databases link <db> <app>` |
+
+### Pipelines
+
+| Task | Command |
+| --- | --- |
+| Check a file, then save it to an app | `levelrail-cli pipelines validate <file>`, `levelrail-cli pipelines save <app> <file>` |
+| Run and follow | `levelrail-cli pipelines run <app> <name> --follow` |
+| Project or instance pipeline (no app) | `levelrail-cli pipelines scoped save <file> --project <id>` (or `--instance`) |
+| Its runs, logs, cancel, retry, approve | `levelrail-cli pipelines scoped runs --project <id>` (also `logs`, `cancel`, `retry`, `approve`) |
+
+Triggers (another pipeline, an alert, cron), notify steps and project variables are set in the pipeline YAML, see https://docs.levelrail.com/pipelines. The dashboard designer edits the same YAML.
+
+### Secrets
+
+| Task | Command |
+| --- | --- |
+| Import a `.env` file, preview first | `levelrail-cli apps env import <app> --file <file> --dry-run` |
+| Set secrets without shell history | `levelrail-cli apps secrets set <app> --env-file <file>` |
+| Read secrets live from AWS or Azure | `levelrail-cli secrets provider add <name> --type aws_parameter_store` (also `aws_secrets_manager`, `azure_key_vault`), then set a value to `awsps://`, `awssm://` or `azkv://` |
+
+### Nodes
+
+| Task | Command |
+| --- | --- |
+| Add a server | `levelrail-cli nodes add --name <node> --preflight` |
+| Check or empty one | `levelrail-cli nodes doctor <node>`, `levelrail-cli nodes drain <node> --wait` |
+| Block repeated SSH login failures | `levelrail-cli nodes ssh-guard <node> on` |
+
+### Observability
+
+| Task | Command |
+| --- | --- |
+| Search or follow logs | `levelrail-cli apps logs <app> --follow`, `levelrail-cli logs search <app> --q <text>` |
+| Export logs or metrics (OpenSearch and others) | `levelrail-cli observability presets`, `levelrail-cli observability add <preset> --name <name> --field <key=value>` |
+| Send notifications | `levelrail-cli channels create --name <name> --kind <kind>`, `levelrail-cli channels test <id>` |
+
+### Backups
+
+| Task | Command |
+| --- | --- |
+| Back up now or on a schedule | `levelrail-cli backups trigger <db> --target <id>`, `levelrail-cli backups schedule set <db> --target <id> --cron <expr>` |
+| Verify, then restore (destructive) | `levelrail-cli backups verify <db> --backup <id>`, `levelrail-cli backups restore <db> --backup <id> --confirm <db>` |
+
 ## Which skill
 
 - Ship or redeploy an app: `levelrail-deploy`.

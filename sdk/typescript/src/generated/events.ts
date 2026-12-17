@@ -7,6 +7,7 @@ export const EventType = {
   AppsDeploy: "apps.deploy",
   AppsRollback: "apps.rollback",
   AppsUpdate: "apps.update",
+  CertRenewed: "cert.renewed",
   CleanupFailed: "cleanup.failed",
   CleanupRun: "cleanup.run",
   CloudflareDrift: "cloudflare.drift",

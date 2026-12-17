@@ -6,6 +6,8 @@
     "deploys": "Deploys",
     "logs": "Logs",
     "environment": "Environment",
-    "domains": "Domains"
+    "domains": "Domains",
+    "metrics": "Metrics",
+    "deploy-settings": "Settings"
   }
 }

@@ -1,7 +1,7 @@
+import { Summary } from '@/components/ui/summary'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronDownGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { BrandTile } from '../BrandLogoBadge'
 import { ingressSettingsQueryOptions } from '../../queries/domains'
@@ -21,13 +21,9 @@ export function GitProviderCards() {
   return (
     <div className="@container space-y-2">
       <details className="group rounded-lg border border-border bg-card">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm font-medium text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+        <Summary className="flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm font-medium text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
           {t('source.git.connectTitle')}
-          <ChevronDownGlassIcon
-            className="size-5 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none"
-            aria-hidden="true"
-          />
-        </summary>
+        </Summary>
         <div className="space-y-2 px-3 pb-3">
           <p className="text-sm text-muted-foreground">
             {t('source.git.connectBody')}

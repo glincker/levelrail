@@ -65,5 +65,15 @@
     "drill_overdue": "Проверка восстановления управляющего сервера просрочена"
   },
   "resilience": "Учение по отказу не пройдено",
-  "rehydrate": "Последнее восстановление сервера: ошибок {{failed}}, заблокировано {{blocked}}"
+  "rehydrate": "Последнее восстановление сервера: ошибок {{failed}}, заблокировано {{blocked}}",
+  "showMore_one": "Показать ещё {{count}}",
+  "showMore_few": "Показать ещё {{count}}",
+  "showMore_many": "Показать ещё {{count}}",
+  "showMore_other": "Показать ещё {{count}}",
+  "gapsShort_one": "{{count}} пробел",
+  "gapsShort_few": "{{count}} пробела",
+  "gapsShort_many": "{{count}} пробелов",
+  "gapsShort_other": "{{count}} пробела",
+  "expand": "Показать пробелы",
+  "collapse": "Скрыть пробелы"
 }

@@ -1,13 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { PlayGlassIcon, ShieldCheckGlassIcon } from '@thesvg/ui-react'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { SettingsSection } from './settingsKit/SettingsSection'
 import { Banner } from '@/components/ui/banner'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
@@ -101,6 +95,7 @@ function replicaSummary(
 export function ControlPlaneDrCard() {
   const { t } = useTranslation('settings')
   const { t: tr } = useTranslation('controlPlaneReplica')
+  const { t: ts } = useTranslation('settingsSections')
   const { data: status, isLoading, isError } = useControlPlaneDr()
   const run = useRunControlPlaneDrBackup()
   const drill = useRunControlPlaneDrDrill()
@@ -125,51 +120,57 @@ export function ControlPlaneDrCard() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-              <ShieldCheckGlassIcon className="size-5 text-tone-success" />
-            </div>
-            <div>
-              <CardTitle>{t('drCard.title')}</CardTitle>
-              <CardDescription>{t('drCard.description')}</CardDescription>
-            </div>
-          </div>
-          <div className="flex gap-2">
-            <Button
-              size="sm"
-              disabled={
-                run.isPending || status.backup_running || !status.configured
-              }
-              onClick={() => {
-                start(run.mutate, t('drCard.labelBackup'))
-              }}
-            >
-              <PlayGlassIcon className="size-5" aria-hidden="true" />
-              {status.backup_running
-                ? t('drCard.backingUp')
-                : t('drCard.runNow')}
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={
-                drill.isPending || status.drill_running || !status.configured
-              }
-              onClick={() => {
-                start(drill.mutate, t('drCard.labelDrill'))
-              }}
-            >
-              {status.drill_running
-                ? t('drCard.runningDrill')
-                : t('drCard.runDrill')}
-            </Button>
-          </div>
+    <SettingsSection
+      id="offbox"
+      icon={
+        <ShieldCheckGlassIcon
+          size="1.4em"
+          aria-hidden="true"
+          className="text-tone-success"
+        />
+      }
+      title={t('drCard.title')}
+      description={t('drCard.description')}
+      summary={ts(
+        status.enabled
+          ? 'controlPlaneBackupPage.sections.offbox.summaryOn'
+          : 'controlPlaneBackupPage.sections.offbox.summaryOff',
+      )}
+      keywords={ts('controlPlaneBackupPage.sections.offbox.keywords')}
+      modified={status.enabled}
+      persistentActions
+      actions={
+        <div className="flex gap-2">
+          <Button
+            size="sm"
+            disabled={
+              run.isPending || status.backup_running || !status.configured
+            }
+            onClick={() => {
+              start(run.mutate, t('drCard.labelBackup'))
+            }}
+          >
+            <PlayGlassIcon className="size-5" aria-hidden="true" />
+            {status.backup_running ? t('drCard.backingUp') : t('drCard.runNow')}
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={
+              drill.isPending || status.drill_running || !status.configured
+            }
+            onClick={() => {
+              start(drill.mutate, t('drCard.labelDrill'))
+            }}
+          >
+            {status.drill_running
+              ? t('drCard.runningDrill')
+              : t('drCard.runDrill')}
+          </Button>
         </div>
-      </CardHeader>
-      <CardContent className="space-y-5">
+      }
+    >
+      <div className="space-y-5 p-4">
         {status.warnings.length > 0 ? (
           <div className="space-y-2" aria-label={t('drCard.warnings')}>
             {status.warnings.map((w) => (
@@ -230,7 +231,7 @@ export function ControlPlaneDrCard() {
             status={status}
           />
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </SettingsSection>
   )
 }

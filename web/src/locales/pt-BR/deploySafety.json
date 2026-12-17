@@ -197,5 +197,18 @@
     "reasonLabel": "Motivo para ignorar o congelamento",
     "reasonPlaceholder": "ex.: hotfix para um problema de segurança"
   },
-  "pullFresh": "Exigir uma consulta nova ao registry: falhar em vez de fazer deploy da image em cache se o registry estiver inacessível."
+  "pullFresh": "Exigir uma consulta nova ao registry: falhar em vez de fazer deploy da image em cache se o registry estiver inacessível.",
+  "aiSummary": {
+    "title": "Resumo por IA",
+    "badge": "Escrito por IA, confira antes de agir",
+    "cause": "Causa:",
+    "next": "Próximo passo:",
+    "by": "Escrito por {{provider}}/{{model}}",
+    "failed": "Não foi possível resumir este deploy: {{error}}",
+    "none": "Ainda não há resumo. O final do log, com dados sensíveis ocultados, é enviado ao seu provedor de IA.",
+    "generate": "Resumir com IA",
+    "regenerate": "Resumir novamente",
+    "generating": "Resumindo",
+    "requestFailed": "A solicitação de resumo falhou. Tente novamente."
+  }
 }

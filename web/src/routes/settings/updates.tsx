@@ -6,7 +6,14 @@ import { DemoInstallState } from '@/components/demo/DemoInstallState'
 import { isDemoFinalError } from '@/lib/apiError'
 import { useTranslation } from 'react-i18next'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { ArrowUpGlassIcon } from '@thesvg/ui-react'
+import {
+  ArchiveRestoreGlassIcon,
+  ArrowUpGlassIcon,
+  CalendarClockGlassIcon,
+  ClockGlassIcon,
+  GitTagGlassIcon,
+  HealthCheckGlassIcon,
+} from '@thesvg/ui-react'
 import { Alert, AlertDescription, AlertTitle } from '../../components/ui/alert'
 import { Button } from '../../components/ui/button'
 import {
@@ -14,25 +21,43 @@ import {
   updateSettingsQueryOptions,
 } from '../../queries/updates'
 import { policyQueryOptions } from '../../queries/upgradeSchedule'
-import { UpgradePreflight } from '../../components/settings/UpgradePreflight'
-import { UpgradeAttempts } from '../../components/settings/UpgradeAttempts'
-import { RestorePoints } from '../../components/settings/RestorePoints'
-import { ServerReadiness } from '../../components/settings/ServerReadiness'
-import { ReleaseHistory } from '../../components/settings/ReleaseHistory'
-import { UpgradeHistory } from '../../components/settings/UpgradeHistory'
-import { PostUpgradeVerify } from '../../components/settings/PostUpgradeVerify'
-import { MirrorHealthPanel } from '../../components/settings/updates/MirrorHealthPanel'
 import { UpdateStatusHeader } from '../../components/settings/updates/UpdateStatusHeader'
 import { AnnouncementsCard } from '../../components/announcements/AnnouncementsCard'
 import { AutoUpdatesCard } from '../../components/settings/updates/AutoUpdatesCard'
-import { SkippedNotes } from '../../components/settings/updates/SkippedNotes'
-import { LazySection } from '../../components/settings/updates/LazySection'
+import { Suspense, lazy } from 'react'
+import { OpenedBody } from '../../components/settings/updates/OpenedBody'
 import {
   ATTEMPTS_SECTION_ID,
   ROLLBACK_SECTION_ID,
   UPDATE_STATUS_ID,
 } from '../../lib/updatesAnchors'
+const HistoryBody = lazy(() =>
+  import('../../components/settings/updates/UpdatesSectionBodies').then(
+    (m) => ({ default: m.HistoryBody }),
+  ),
+)
+const SkippedBody = lazy(() =>
+  import('../../components/settings/updates/UpdatesSectionBodies').then(
+    (m) => ({ default: m.SkippedBody }),
+  ),
+)
+const ChecksBody = lazy(() =>
+  import('../../components/settings/updates/UpdatesSectionBodies').then(
+    (m) => ({ default: m.ChecksBody }),
+  ),
+)
+const RestoreBody = lazy(() =>
+  import('../../components/settings/updates/UpdatesSectionBodies').then(
+    (m) => ({ default: m.RestoreBody }),
+  ),
+)
 import { PageTemplate } from '@/components/shell/PageTemplate'
+import {
+  SettingsPage,
+  SettingsPageIndex,
+  SettingsSectionList,
+} from '../../components/settingsKit/settingsPage'
+import { SettingsSection } from '../../components/settingsKit/SettingsSection'
 import {
   SettingsCardSkeleton,
   SettingsHeaderSkeleton,
@@ -63,7 +88,7 @@ function UpdatesSettingsSkeleton() {
 }
 
 function UpdatesSettingsError({ error, reset }: ErrorComponentProps) {
-  const { t } = useTranslation('updates')
+  const { t } = useTranslation(['updates', 'settingsSections'])
   if (isDemoFinalError(error)) return <DemoInstallState />
   return (
     <PageTemplate
@@ -95,7 +120,7 @@ function UpdatesSettingsError({ error, reset }: ErrorComponentProps) {
 
 function UpdatesSettingsPage() {
   const { data: status } = useSuspenseQuery(updatesQueryOptions())
-  const { t } = useTranslation('updates')
+  const { t } = useTranslation(['updates', 'settingsSections'])
 
   return (
     <PageTemplate
@@ -103,30 +128,78 @@ function UpdatesSettingsPage() {
       title={t('page.title')}
       description={t('page.description')}
     >
-      <AutoUpdatesCard />
-      <AnnouncementsCard />
-      <div id={UPDATE_STATUS_ID}>
-        <UpdateStatusHeader initial={status} />
-      </div>
-      <div className="divide-y divide-border rounded-lg border border-border bg-card">
-        <LazySection id={ATTEMPTS_SECTION_ID} title={t('quick.more.history')}>
-          <UpgradeAttempts currentVersion={status.current_version} />
-          <UpgradeHistory />
-          <PostUpgradeVerify />
-        </LazySection>
-        <LazySection title={t('skipped.title')}>
-          <SkippedNotes />
-        </LazySection>
-        <LazySection title={t('quick.more.checks')}>
-          <UpgradePreflight hideEdgeGuidance />
-          <ServerReadiness />
-          <MirrorHealthPanel />
-        </LazySection>
-        <LazySection id={ROLLBACK_SECTION_ID} title={t('quick.more.restore')}>
-          <ReleaseHistory />
-          <RestorePoints />
-        </LazySection>
-      </div>
+      <SettingsPage pageKey="settings-updates">
+        <div className="space-y-3">
+          <AnnouncementsCard />
+          <div id={UPDATE_STATUS_ID}>
+            <UpdateStatusHeader initial={status} />
+          </div>
+          <SettingsPageIndex
+            label={t('page.index', { ns: 'settingsSections' })}
+          />
+          <SettingsSectionList>
+            <SettingsSection
+              id="auto-updates"
+              icon={<CalendarClockGlassIcon className="size-4" />}
+              title={t('quick.title')}
+            >
+              <AutoUpdatesCard />
+            </SettingsSection>
+            <SettingsSection
+              id={ATTEMPTS_SECTION_ID}
+              icon={<ClockGlassIcon className="size-4" />}
+              title={t('quick.more.history')}
+              description={t('upgradeHistory.description')}
+              summary={t('upgradeHistory.description')}
+            >
+              <OpenedBody>
+                <Suspense fallback={<SettingsCardSkeleton />}>
+                  <HistoryBody currentVersion={status.current_version} />
+                </Suspense>
+              </OpenedBody>
+            </SettingsSection>
+            <SettingsSection
+              id="skipped-releases"
+              icon={<GitTagGlassIcon className="size-4" />}
+              title={t('skipped.title')}
+              description={t('notes.title')}
+              summary={t('notes.title')}
+            >
+              <OpenedBody>
+                <Suspense fallback={<SettingsCardSkeleton />}>
+                  <SkippedBody />
+                </Suspense>
+              </OpenedBody>
+            </SettingsSection>
+            <SettingsSection
+              id="safety-checks"
+              icon={<HealthCheckGlassIcon className="size-4" />}
+              title={t('quick.more.checks')}
+              description={t('preflight.cardDescription')}
+              summary={t('preflight.cardDescription')}
+            >
+              <OpenedBody>
+                <Suspense fallback={<SettingsCardSkeleton />}>
+                  <ChecksBody />
+                </Suspense>
+              </OpenedBody>
+            </SettingsSection>
+            <SettingsSection
+              id={ROLLBACK_SECTION_ID}
+              icon={<ArchiveRestoreGlassIcon className="size-4" />}
+              title={t('quick.more.restore')}
+              description={t('restorePoints.description')}
+              summary={t('restorePoints.description')}
+            >
+              <OpenedBody>
+                <Suspense fallback={<SettingsCardSkeleton />}>
+                  <RestoreBody />
+                </Suspense>
+              </OpenedBody>
+            </SettingsSection>
+          </SettingsSectionList>
+        </div>
+      </SettingsPage>
     </PageTemplate>
   )
 }

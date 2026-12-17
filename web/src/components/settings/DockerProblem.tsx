@@ -1,3 +1,4 @@
+import { Summary } from '@/components/ui/summary'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ChevronDownGlassIcon } from '@thesvg/ui-react'
@@ -136,9 +137,9 @@ export function DockerProblem({
             />
             {info.decoded ? (
               <details className="text-xs">
-                <summary className="cursor-pointer text-muted-foreground">
+                <Summary className="text-muted-foreground">
                   {t('dockerProblem.details')}
-                </summary>
+                </Summary>
                 <pre className="mt-1 font-mono break-all whitespace-pre-wrap text-foreground/80">
                   {info.decoded}
                 </pre>

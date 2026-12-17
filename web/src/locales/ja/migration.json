@@ -245,6 +245,7 @@
       "submit": "一覧を読み取る",
       "submitting": "読み取り中...",
       "dockerTitle": "Dockerホストからコンテナを取り込む",
+      "project": "プロジェクト（任意、存在しない場合は作成されます）",
       "snapshotHelp": "シークレットを含む環境変数が入っています。このセッションの間だけメモリに保持され、リクエストボディで送信されます。保存もログ出力もされません。",
       "snapshotFile": "またはファイルから読み込む",
       "mode": {
@@ -257,7 +258,7 @@
       },
       "fileDescription": {
         "docker": "APIトークンは不要です。旧サーバーで実行した下のコマンドの出力を貼り付けてください。コンテナの設定と環境変数を読み取るだけで、旧サーバー側は何も変更されません。",
-        "compose": "docker-composeファイルを貼り付けてください。イメージを持つ各サービスがアプリになり、データベースイメージは管理対象データベースになります。どこにも接続しません。",
+        "compose": "docker-composeファイルを貼り付けてください。イメージを持つ各サービスがアプリになり、postgres、mysql、mariadb、redis、mongo のサービスはチェックを外さない限り管理対象データベースになります。データはコピーされません。どこにも接続しません。",
         "dokku": "Dokkuアプリ1つ分の環境を貼り付けてください。変数だけを読み取るため、イメージ、ポート、ドメインは計画後に設定してください。どこにも接続しません。"
       },
       "fileCommand": {
@@ -301,7 +302,6 @@
       "empty": "移行元にアプリケーションが見つかりませんでした。",
       "noProject": "プロジェクトなし",
       "showMore": "さらに{{count}}件を表示",
-      "continue": "{{count}}件のアプリで続行",
       "pickOne": "続行するには、アプリを1つ以上選択してください。",
       "stale": "トークンはもう保持されていないため、これらの判定は前回の読み取り時点のものです。更新するにはトークンを再入力してください。",
       "maps": {
@@ -319,6 +319,11 @@
       "volume": "ボリューム {{path}} ({{size}})",
       "sizeUnknown": "移行元からサイズが報告されていません",
       "dbMoved": "{{name}}を使用、すでに{{target}}へ移動済み",
+      "createDatabase": "{{name}} のマネージドデータベースを作成",
+      "managedDatabase": "マネージドデータベース",
+      "databaseCreate": "空の状態で {{name}} として作成し、利用するアプリに接続します。データはコピーされません。",
+      "databaseSkip": "作成しません。次のコマンドで手動接続してください: databases link {{name}} <app>",
+      "dbCreated": "{{name}} はここで {{target}} として作成されます",
       "dbNotMoved": "{{name}}を使用、まだここへ移動していません",
       "next": "次: {{action}}",
       "source": {
@@ -328,7 +333,11 @@
         "service": "ワンクリックサービス",
         "unknown": "不明"
       },
-      "crons": "cronジョブ{{count}}件"
+      "crons": "cronジョブ{{count}}件",
+      "continue": "{{apps}}で続行",
+      "continueBoth": "{{apps}}と{{databases}}で続行",
+      "appCount_other": "{{count}} 個のアプリ",
+      "databaseCount_other": "{{count}} 個のデータベース"
     },
     "preflight": {
       "title": "事前チェックとマッピング",
@@ -362,6 +371,10 @@
       "diff": "マッピングで書き換えられる値",
       "diffHelp": "接続文字列内のパスワードはマスクされます。変わるのはホスト名だけなので、新しいデータベースで認証情報が異なる場合はユーザーとパスワードを更新してください。",
       "secret": "シークレット",
+      "status": {
+        "warn": "警告",
+        "fail": "失敗"
+      },
       "continue": "ステージへ進む",
       "blocked": "ブロックされたチェックが{{count}}件あります"
     },
@@ -724,6 +737,7 @@
       "noKeys": "移行元にキーなし",
       "hasSecret": "移行元にトークンあり",
       "noSecret": "移行元にトークンなし",
+      "retain_one": "{{count}} 件を保持",
       "retain_other": "{{count}}件を保持",
       "paused": "一時停止中",
       "running": "実行中",
@@ -736,6 +750,7 @@
       "enableChannels": "アラートチャンネルを有効にして作成",
       "enableChannelsWarning": "オフ: インポートされたチャンネルは無効状態で作成されます。オン: 有効なチャンネルは、ただちに一斉通知を受信します。",
       "importOnly": "バックアップとチャンネルのみインポート",
+      "undoButton_one": "インポートした {{count}} 件を元に戻す",
       "undoButton_other": "インポートした{{count}}件を元に戻す",
       "undoFailed": "元に戻せませんでした",
       "undoItem": "{{name}}: {{action}}",

@@ -2,14 +2,14 @@
   "generated_at": "2026-12-10T03:16:46Z",
   "note": "yes means every image manifest lists the architecture. It is a manifest fact, not a tested claim. unknown means no readable manifest or an install-time image tag.",
   "counts": {
-    "templates": 689,
-    "images": 742,
+    "templates": 697,
+    "images": 752,
     "arm64_yes": 411,
     "arm64_no": 15,
-    "arm64_unknown": 263,
+    "arm64_unknown": 271,
     "image_arm64_yes": 453,
     "image_arm64_no": 15,
-    "image_arm64_unknown": 274
+    "image_arm64_unknown": 284
   },
   "templates": [
     {
@@ -249,6 +249,20 @@
           "arm64": "yes",
           "source": "manifest",
           "checked_at": "2026-12-10T03:16:46Z"
+        }
+      ]
+    },
+    {
+      "id": "agent-zero",
+      "amd64": "unknown",
+      "arm64": "unknown",
+      "images": [
+        {
+          "ref": "agent0ai/agent-zero:v2.16@sha256:0490714bf25bf481ea50d59ead21acec04344cee410a86b4e159908cb92ed8a2",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
         }
       ]
     },
@@ -995,6 +1009,20 @@
       "images": [
         {
           "ref": "ghcr.io/0xerr0r/blocky:v0.36.0",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "bluesky-pds",
+      "amd64": "unknown",
+      "arm64": "unknown",
+      "images": [
+        {
+          "ref": "ghcr.io/bluesky-social/pds:0.4.5069",
           "platforms": [],
           "amd64": "unknown",
           "arm64": "unknown",
@@ -4004,6 +4032,20 @@
       ]
     },
     {
+      "id": "gitea-mirror",
+      "amd64": "unknown",
+      "arm64": "unknown",
+      "images": [
+        {
+          "ref": "ghcr.io/raylabshq/gitea-mirror:v3.85.0",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
+        }
+      ]
+    },
+    {
       "id": "gitea-postgres",
       "amd64": "yes",
       "arm64": "yes",
@@ -4659,6 +4701,27 @@
           "arm64": "yes",
           "source": "manifest",
           "checked_at": "2026-12-10T03:16:46Z"
+        }
+      ]
+    },
+    {
+      "id": "hatchet",
+      "amd64": "unknown",
+      "arm64": "unknown",
+      "images": [
+        {
+          "ref": "ghcr.io/hatchet-dev/hatchet/hatchet-lite:v0.125.6",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
+        },
+        {
+          "ref": "postgres:16.16-alpine",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
         }
       ]
     },
@@ -5363,6 +5426,27 @@
           "arm64": "yes",
           "source": "cache",
           "checked_at": "2026-10-31T23:54:42Z"
+        }
+      ]
+    },
+    {
+      "id": "invoiceshelf",
+      "amd64": "unknown",
+      "arm64": "unknown",
+      "images": [
+        {
+          "ref": "invoiceshelf/invoiceshelf:2.4.9",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
+        },
+        {
+          "ref": "postgres:16.16-alpine",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
         }
       ]
     },
@@ -8425,6 +8509,55 @@
           "arm64": "yes",
           "source": "manifest",
           "checked_at": "2026-12-10T03:16:46Z"
+        }
+      ]
+    },
+    {
+      "id": "n8n-queue",
+      "amd64": "unknown",
+      "arm64": "unknown",
+      "images": [
+        {
+          "ref": "ghcr.io/n8n-io/n8n:2.50.14",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
+        },
+        {
+          "ref": "postgres:16.16-alpine",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
+        },
+        {
+          "ref": "redis:7.4.2-alpine",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "nakama",
+      "amd64": "unknown",
+      "arm64": "unknown",
+      "images": [
+        {
+          "ref": "heroiclabs/nakama:3.43.0",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
+        },
+        {
+          "ref": "postgres:16.16-alpine",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
         }
       ]
     },
@@ -14114,6 +14247,34 @@
           "arm64": "yes",
           "source": "cache",
           "checked_at": "2026-10-31T23:54:42Z"
+        }
+      ]
+    },
+    {
+      "id": "typebot",
+      "amd64": "unknown",
+      "arm64": "unknown",
+      "images": [
+        {
+          "ref": "baptistearno/typebot-builder:3.19.1",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
+        },
+        {
+          "ref": "baptistearno/typebot-viewer:3.19.1",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
+        },
+        {
+          "ref": "postgres:16.16-alpine",
+          "platforms": [],
+          "amd64": "unknown",
+          "arm64": "unknown",
+          "source": "unknown"
         }
       ]
     },

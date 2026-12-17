@@ -329,7 +329,16 @@ func TestRecordPlainDeployAttempt_DispatchesSucceededNotification(t *testing.T) 
 		t.Fatalf("status = %d, want %d; body = %s", rec.Code, http.StatusAccepted, rec.Body.String())
 	}
 
-	calls := notifier.snapshot()
+	// Accepting the deploy announces nothing: the rollout has not happened yet.
+	if calls := notifier.snapshot(); len(calls) != 0 {
+		t.Fatalf("Dispatch before rollout = %+v, want none", calls)
+	}
+	for range 2 {
+		if err := db.RecordRollout(context.Background(), "web", "levelrail/web:2", store.RolloutStateServing, "sha256:x"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	calls := notifier.settledCalls(t, 1)
 	if len(calls) != 1 {
 		t.Fatalf("Dispatch called %d times, want 1", len(calls))
 	}
@@ -338,6 +347,29 @@ func TestRecordPlainDeployAttempt_DispatchesSucceededNotification(t *testing.T) 
 	}
 	if calls[0].ev.AppName != "web" || calls[0].ev.Image != "levelrail/web:2" || !calls[0].ev.Succeeded {
 		t.Errorf("ev = %+v, want AppName=web Image=levelrail/web:2 Succeeded=true", calls[0].ev)
+	}
+}
+
+func TestRolloutFailure_DispatchesFailedOnce(t *testing.T) {
+	db := openTestDB(t)
+	notifier := &fakeDeployNotifier{}
+	rt := NewRouter(nil, testBrand(), db, WithDeployNotifier(notifier))
+	cookie := loginTestSession(t, rt, db)
+	seedApp(t, db, "web")
+
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/deploys", `{"image":"levelrail/web:2"}`))
+	if rec.Code != http.StatusAccepted {
+		t.Fatalf("status = %d; body = %s", rec.Code, rec.Body.String())
+	}
+	for range 2 {
+		if err := db.RecordRolloutFailure(context.Background(), "web", "levelrail/web:2", "image pull failed"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	calls := notifier.settledCalls(t, 1)
+	if len(calls) != 1 || calls[0].ev.Succeeded || calls[0].ev.Error != "image pull failed" {
+		t.Fatalf("Dispatch calls = %+v, want one failure with the reason", calls)
 	}
 }
 
@@ -370,6 +402,7 @@ func TestBeginBuildDeployAttempt_DispatchesSucceededNotification(t *testing.T) {
 		t.Fatalf("status = %d, want %d; body = %s", rec.Code, http.StatusAccepted, rec.Body.String())
 	}
 
+	waitForRollout(t, db, "web")
 	calls := notifier.awaitCalls(t, 1)
 	if len(calls) != 1 {
 		t.Fatalf("Dispatch called %d times, want 1", len(calls))
@@ -405,5 +438,47 @@ func TestBeginBuildDeployAttempt_DispatchesFailedNotification(t *testing.T) {
 	}
 	if calls[0].ev.Error != "buildkit: boom" {
 		t.Errorf("ev.Error = %q, want %q", calls[0].ev.Error, "buildkit: boom")
+	}
+}
+
+// waitForRollout records app's newest build as serving once it has finished.
+func waitForRollout(t *testing.T, db *store.DB, app string) {
+	t.Helper()
+	deadline := time.Now().Add(3 * time.Second)
+	var image string
+	for {
+		attempts, err := db.ListDeployAttempts(context.Background(), app)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(attempts) > 0 && attempts[0].Status == store.DeployAttemptStatusSucceeded {
+			image = attempts[0].Image
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("build attempt never succeeded")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if err := db.RecordRollout(context.Background(), app, image, store.RolloutStateServing, "sha256:x"); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// settledCalls waits for n calls, then a short window so a late duplicate shows up.
+func (f *fakeDeployNotifier) settledCalls(t *testing.T, n int) []fakeDeployNotifierCall {
+	t.Helper()
+	f.awaitCalls(t, n)
+	time.Sleep(200 * time.Millisecond)
+	return f.snapshot()
+}
+
+func TestDeployNotifyTarget_EnabledDefault(t *testing.T) {
+	off := false
+	for body, want := range map[*createDeployTargetRequest]bool{{ChannelID: "c"}: true, {ChannelID: "c", Enabled: &off}: false} {
+		got, err := body.toDeployTarget("id", "app/web")
+		if err != nil || got.Enabled != want {
+			t.Errorf("enabled = %v, %v, want %v", got.Enabled, err, want)
+		}
 	}
 }

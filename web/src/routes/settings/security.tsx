@@ -1,11 +1,18 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { SettingRow, SettingRows } from '@/components/ui/setting-row'
-import { ShieldCheckGlassIcon, UserGlassIcon } from '@thesvg/ui-react'
+import {
+  KeyGlassIcon,
+  ShieldCheckGlassIcon,
+  UserGlassIcon,
+} from '@thesvg/ui-react'
 import { sessionQueryOptions, useSession } from '../../queries/security'
 import { formatAbsolute } from '../../lib/dateFormat'
-import { twoFactorStatusQueryOptions } from '../../queries/twoFactor'
-import { passkeysQueryOptions } from '../../queries/passkeys'
+import {
+  twoFactorStatusQueryOptions,
+  useTwoFactorStatus,
+} from '../../queries/twoFactor'
+import { passkeysQueryOptions, usePasskeys } from '../../queries/passkeys'
 import { CheckFix } from '../../components/fixit/FixAction'
 import { AuthEngineCard } from '../../components/AuthEngineCard'
 import { DockerGuardCard } from '../../components/DockerGuardCard'
@@ -13,19 +20,18 @@ import { PrivateAccessCard } from '../../components/settings/PrivateAccessCard'
 import { PendingPairingsCard } from '../../components/settings/PendingPairingsCard'
 import { SignInSecurityCards } from '../../components/SignInSecurityCards'
 import { SignInAccessCard } from '../../components/settings/SignInAccessCard'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
 import { buttonVariants } from '@/components/ui/button'
 import {
   SettingsCardSkeleton,
   SettingsHeaderSkeleton,
 } from '@/components/settings/SettingsSkeletons'
 import { SecurityPageShell } from '../../components/settings/SecurityPageShell'
+import {
+  SettingsPage,
+  SettingsPageIndex,
+  SettingsSectionList,
+} from '../../components/settingsKit/settingsPage'
+import { SettingsSection } from '../../components/settingsKit/SettingsSection'
 
 // Loader-primed the same way routes/settings/tokens.tsx primes
 // tokenListQueryOptions: the component below only ever reads that warm
@@ -54,87 +60,109 @@ function SecuritySettingsSkeleton() {
 }
 
 function SecuritySettingsPage() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'settingsSections'])
   const { data: session } = useSession()
+  const { data: twoFactor } = useTwoFactorStatus()
+  const { data: passkeys } = usePasskeys()
+  const hasSecondFactor = twoFactor.enabled || passkeys.length > 0
 
   return (
     <SecurityPageShell>
-      <div className="space-y-6">
-        <CheckFix checkId="dashboard_url_https" />
-
-        <Card id="sessions">
-          <CardHeader>
-            <CardTitle>{t('securityPage.session.title')}</CardTitle>
-            <CardDescription>
-              {t('securityPage.session.description')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <SettingRows>
-              <SettingRow
-                title={t('securityPage.session.account')}
-                description={t('securityPage.session.accountHelp')}
-              >
-                <span className="text-sm font-medium text-foreground">
-                  {session.username}
-                </span>
-              </SettingRow>
-              <SettingRow
-                title={t('securityPage.session.until')}
-                description={t('securityPage.session.untilHelp')}
-              >
-                <span className="text-sm font-medium text-foreground">
-                  {formatAbsolute(session.expires_at)}
-                </span>
-              </SettingRow>
-            </SettingRows>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('securityPage.account.title')}</CardTitle>
-            <CardDescription>
-              {t('securityPage.account.description')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Link
-              to="/settings/account"
-              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+      <SettingsPage pageKey="settings-security">
+        <div className="space-y-3">
+          <CheckFix checkId="dashboard_url_https" />
+          <SettingsPageIndex
+            label={t('securityPage.sections.index', { ns: 'settingsSections' })}
+          />
+          <SettingsSectionList>
+            <SettingsSection
+              id="sessions"
+              icon={<KeyGlassIcon size="1.4em" aria-hidden="true" />}
+              title={t('securityPage.session.title')}
+              description={t('securityPage.session.description')}
+              summary={t('securityPage.sections.sessionSummary', {
+                ns: 'settingsSections',
+                username: session.username,
+                until: formatAbsolute(session.expires_at),
+              })}
+              keywords={t('securityPage.sections.sessionKeywords', {
+                ns: 'settingsSections',
+              })}
             >
-              <UserGlassIcon size="1.4em" aria-hidden="true" />
-              {t('securityPage.account.open')}
-            </Link>
-          </CardContent>
-        </Card>
+              <SettingRows>
+                <SettingRow
+                  title={t('securityPage.session.account')}
+                  description={t('securityPage.session.accountHelp')}
+                >
+                  <span className="text-sm font-medium text-foreground">
+                    {session.username}
+                  </span>
+                </SettingRow>
+                <SettingRow
+                  title={t('securityPage.session.until')}
+                  description={t('securityPage.session.untilHelp')}
+                >
+                  <span className="text-sm font-medium text-foreground">
+                    {formatAbsolute(session.expires_at)}
+                  </span>
+                </SettingRow>
+              </SettingRows>
+            </SettingsSection>
 
-        <SignInAccessCard />
+            <SettingsSection
+              id="account"
+              icon={<UserGlassIcon size="1.4em" aria-hidden="true" />}
+              title={t('securityPage.account.title')}
+              description={t('securityPage.account.description')}
+              keywords={t('securityPage.sections.accountKeywords', {
+                ns: 'settingsSections',
+              })}
+            >
+              <Link
+                to="/settings/account"
+                className={buttonVariants({ variant: 'outline', size: 'sm' })}
+              >
+                {t('securityPage.account.open')}
+              </Link>
+            </SettingsSection>
 
-        <SignInSecurityCards />
+            <SignInAccessCard />
+            <SignInSecurityCards />
+            <PendingPairingsCard />
+            <AuthEngineCard />
+            <DockerGuardCard />
+            <PrivateAccessCard />
 
-        <PendingPairingsCard />
-
-        <AuthEngineCard />
-
-        <DockerGuardCard />
-
-        <PrivateAccessCard />
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <ShieldCheckGlassIcon className="size-5 text-muted-foreground" />
-              {t('securityPage.loginProtection.title')}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">
-              {t('securityPage.loginProtection.body')}
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+            <SettingsSection
+              id="login-protection"
+              icon={
+                <ShieldCheckGlassIcon
+                  size="1.4em"
+                  aria-hidden="true"
+                  className="text-muted-foreground"
+                />
+              }
+              title={t('securityPage.loginProtection.title')}
+              summary={
+                hasSecondFactor
+                  ? t('securityPage.sections.loginProtected', {
+                      ns: 'settingsSections',
+                    })
+                  : t('securityPage.sections.loginOpen', {
+                      ns: 'settingsSections',
+                    })
+              }
+              keywords={t('securityPage.sections.loginKeywords', {
+                ns: 'settingsSections',
+              })}
+            >
+              <p className="text-sm text-muted-foreground">
+                {t('securityPage.loginProtection.body')}
+              </p>
+            </SettingsSection>
+          </SettingsSectionList>
+        </div>
+      </SettingsPage>
     </SecurityPageShell>
   )
 }

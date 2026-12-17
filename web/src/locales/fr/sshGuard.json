@@ -1,0 +1,17 @@
+{
+  "title": "Protection SSH",
+  "description": "Bloque temporairement les adresses dont la connexion SSH échoue trop souvent.",
+  "policy": "Blocage après {{failures}} échecs en {{window}} min, pendant {{block}} min.",
+  "loading": "Chargement de la protection SSH",
+  "enable": "Bloquer les échecs répétés de connexion SSH",
+  "unsupported": "Indisponible sur ce nœud : {{reason}}",
+  "noBlocks": "Aucune adresse n'est bloquée.",
+  "remaining": "{{minutes}} min restantes",
+  "unblock": "Débloquer",
+  "allowlist": "Ne jamais bloquer",
+  "allowlistHint": "Les réseaux privés, les nœuds du cluster, votre adresse actuelle et les connexions récentes réussies sont toujours autorisés.",
+  "cidr": "Adresse ou CIDR",
+  "allow": "Autoriser",
+  "remove": "Retirer {{entry}}",
+  "unblockAll": "Tout débloquer"
+}

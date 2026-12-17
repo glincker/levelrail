@@ -678,7 +678,8 @@
       "automatic": "自動 TLS",
       "add": "証明書を追加",
       "replace": "置き換え",
-      "close": "閉じる"
+      "close": "閉じる",
+      "warnings": "警告ありでアップロードしました"
     }
   },
   "ingressUpstream": {
@@ -690,7 +691,9 @@
     "acmeSkipped": "プロキシが HTTPS を処理している間、証明書の発行は保存されますがスキップされます。",
     "portLabel": "公開 HTTPS ポート",
     "portHelp": "Traefik や nginx などのプロキシがこの ingress に転送する場合は、リンクが正しく動くように、クライアントが使うポート(通常は 443)を入力してください。",
-    "portInvalid": "0 から 65535 のポートを入力するか、空欄にしてください。"
+    "portInvalid": "0 から 65535 のポートを入力するか、空欄にしてください。",
+    "switchHint": "Traefik、nginx、Caddy がポート 80 と 443 を使う場合にオンにします。",
+    "portHint": "プロキシの背後では、クライアントが使うポートを入力します (通常 443)。"
   },
   "acmeBlocked": {
     "title": "ここでは正規の証明書を発行できません",

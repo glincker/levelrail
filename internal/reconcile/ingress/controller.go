@@ -327,7 +327,8 @@ type Controller struct {
 	// lanDomain is read every pass; nil or empty means off.
 	lanDomain func(context.Context) string
 	// fallbackCerts returns the ingress.fallback_certs mode; nil means eager.
-	fallbackCerts func(context.Context) string
+	fallbackCerts    func(context.Context) string
+	internalSuffixes func(context.Context) []string
 	// issueWildcardDNS reports whether a fallback host may order its certificate at creation; nil means yes.
 	issueWildcardDNS func(context.Context) bool
 
@@ -363,6 +364,8 @@ type Controller struct {
 	// ever gets a BYO certificate loaded, unchanged from this
 	// controller's behavior before this feature existed.
 	tlsCertSecrets DomainTLSCertPEMResolver
+	// tlsLibrarySettings reads the live own certificates library switches; nil uses the defaults.
+	tlsLibrarySettings func(context.Context) TLSLibrarySettings
 
 	// publicHost is APP_PUBLIC_HOST (see WithPublicHost): this control
 	// plane's own advertised address, the same value internal/api's
@@ -690,6 +693,18 @@ func (c *Controller) lanDomainFor(ctx context.Context, hasDNS bool) string {
 			"DNS provider credential missing: names under the LAN domain need DNS-01 for a trusted certificate")
 	}
 	return domain
+}
+
+// WithInternalSuffixes supplies the live ingress.internal_suffixes value, resolved on each pass.
+func WithInternalSuffixes(fn func(context.Context) []string) Option {
+	return func(c *Controller) { c.internalSuffixes = fn }
+}
+
+func (c *Controller) internalSuffixesNow(ctx context.Context) []string {
+	if c.internalSuffixes == nil {
+		return nil
+	}
+	return c.internalSuffixes(ctx)
 }
 
 // WithFallbackCerts supplies the live ingress.fallback_certs mode, resolved on each pass.
@@ -1412,10 +1427,17 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		Streams:              streamRoutes,
 	}
 	routesOpts.InternalTLSHosts = c.upstreamTLSHosts(ctx, settings.PrimaryDomain)
+	routesOpts.InternalSuffixes = c.internalSuffixesNow(ctx)
+	libSettings := c.tlsLibrarySettingsNow(ctx)
+	routesOpts.TLSLibrary = c.tlsLibraryCerts(ctx, libSettings)
+	routesOpts.TLSLibrarySkipACME, routesOpts.TLSLibraryOCSPStapling = libSettings.SkipACME, libSettings.OCSPStapling
 	cfg, err := ingress.BuildRoutesConfig(routesOpts)
 	if err != nil {
 		return notReady("BuildConfigFailed", err), fmt.Errorf("ingress: build config: %w", err)
 	}
+	// One publish per pass, after the build, so uploads and this pass's library
+	// hosts share one keep set and neither prunes the other.
+	c.publishCustomCerts(ctx, append(slices.Clone(tlsCertOverrides), cfg.LibraryServed()...))
 
 	c.publishRequestHostOwners(claimedHosts)
 	// Merged before the apply so new switch routes find their state; exact after it.
@@ -2172,7 +2194,6 @@ func (c *Controller) domainTLSCertOverrides(ctx context.Context) ([]ingress.TLSC
 		return nil, err
 	}
 	if len(rows) == 0 {
-		c.publishCustomCerts(ctx, nil)
 		return nil, nil
 	}
 	if c.tlsCertSecrets == nil {
@@ -2180,7 +2201,6 @@ func (c *Controller) domainTLSCertOverrides(ctx context.Context) ([]ingress.TLSC
 			c.issues.note(row.Domain, store.DomainCondCustomCertUnresolved, store.DomainConditionDegraded,
 				"a custom certificate is uploaded but no master key is set, so automatic issuance is used instead")
 		}
-		c.publishCustomCerts(ctx, nil)
 		return nil, nil
 	}
 
@@ -2204,7 +2224,6 @@ func (c *Controller) domainTLSCertOverrides(ctx context.Context) ([]ingress.TLSC
 		}
 		overrides = append(overrides, ingress.TLSCertificateOverride{Host: row.Domain, CertPEM: certPEM, KeyPEM: keyPEM})
 	}
-	c.publishCustomCerts(ctx, overrides)
 	return overrides, nil
 }
 

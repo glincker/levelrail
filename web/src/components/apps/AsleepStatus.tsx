@@ -7,6 +7,7 @@ import { isAsleepStatus } from '../../lib/appStatus'
 import { statusTone } from '../../lib/dashboardApps'
 import type { AppListEntry } from '../../types/appDetail'
 import { AsleepFor } from '../AsleepFor'
+import { RolloutPill } from './RolloutPill'
 
 /** AsleepStatus is the one way a list shows a sleeping app: moon, info tone, and since when. */
 export function AsleepStatus({
@@ -58,6 +59,7 @@ export function AppStatusText({
         className={cn('size-2 rounded-full', tone.solid)}
       />
       {app.status.label}
+      <RolloutPill rollout={app.summary?.rollout} />
     </span>
   )
 }

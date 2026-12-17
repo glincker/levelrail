@@ -1,5 +1,5 @@
 import { EmptyState } from '@/components/ui/empty-state'
-import { selectableCardClass } from '@/components/ui/selectable-card'
+import { LiftCheck } from '@/components/ui/lift-check'
 import { useState } from 'react'
 import {
   CircleCheckGlassIcon,
@@ -192,14 +192,13 @@ export function AppExposurePanel({ appName }: { appName: string }) {
           {(['proxied', 'direct'] as const).map((m) => (
             <label
               key={m}
+              data-selected={modeValue === m}
               className={cn(
-                selectableCardClass(
-                  modeValue === m,
-                  'flex cursor-pointer items-start gap-3 rounded-lg p-3 pr-7 text-sm has-focus-visible:ring-2 has-focus-visible:ring-state-accent',
-                ),
+                'glinr-lift flex cursor-pointer items-start gap-3 p-3 pr-9 text-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--glinr-accent-ring)',
                 m === 'direct' && remoteOnly && 'cursor-not-allowed opacity-60',
               )}
             >
+              {modeValue === m ? <LiftCheck /> : null}
               <input
                 type="radio"
                 name="exposure-mode"

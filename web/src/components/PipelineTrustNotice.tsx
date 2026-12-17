@@ -2,6 +2,7 @@ import { GitForkGlassIcon, ShieldAlertGlassIcon } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import type { PipelineRun } from '../types/pipelines'
+import { Summary } from '@/components/ui/summary'
 
 const ISOLATED_REASONS = ['noSecrets', 'noSteps', 'hardened'] as const
 const FORK_REASONS = ['noCache', 'offControlPlane'] as const
@@ -41,9 +42,7 @@ export function PipelineTrustNotice({ run }: { run: PipelineRun }) {
         )}
       </div>
       <details className="mt-2 text-xs" open={Boolean(run.isolation)}>
-        <summary className="cursor-pointer text-muted-foreground">
-          {t('trust.why')}
-        </summary>
+        <Summary className="text-muted-foreground">{t('trust.why')}</Summary>
         <ul className="mt-1 grid list-disc gap-x-8 gap-y-1 pl-4 text-foreground lg:grid-cols-2">
           {reasons.map((key) => (
             <li key={key}>{t(`trust.${key}`)}</li>

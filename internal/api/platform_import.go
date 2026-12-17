@@ -14,8 +14,10 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/appimport"
 	"github.com/glincker/levelrail/internal/platformimport"
 	"github.com/glincker/levelrail/internal/platformimport/dokployextras"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -31,7 +33,9 @@ type platformImportRequest struct {
 	// dokku env dump) used in place of a URL and token. It holds env, so treat it like Token.
 	Snapshot string `json:"snapshot,omitempty"`
 	// AppName names the one app a dokku env dump describes.
-	AppName       string   `json:"dokku_app_name,omitempty"`
+	AppName string `json:"dokku_app_name,omitempty"`
+	// Project is the target project of a compose import.
+	Project       string   `json:"project,omitempty"`
 	InsecureTLS   bool     `json:"insecure_tls,omitempty"`
 	AllowPrivate  bool     `json:"allow_private,omitempty"`
 	AllowLoopback bool     `json:"allow_loopback,omitempty"`
@@ -77,7 +81,7 @@ func platformImportPolicy(req platformImportRequest) (platformimport.NetworkPoli
 
 func (rt *Router) decodePlatformImport(w http.ResponseWriter, r *http.Request) (platformImportRequest, platformimport.Source, bool) {
 	var req platformImportRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxPlatformImportBody)).Decode(&req); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, rt.importBodyLimit(r.Context(), maxPlatformImportBody))).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return req, nil, false
 	}
@@ -99,7 +103,7 @@ func openFileImportSource(w http.ResponseWriter, platform platformimport.Platfor
 	}
 	switch platform {
 	case platformimport.Compose:
-		return platformimport.ComposeSource{Data: []byte(req.Snapshot)}, true
+		return platformimport.ComposeSource{Data: []byte(req.Snapshot), Project: strings.TrimSpace(req.Project)}, true
 	case platformimport.Dokku:
 		if strings.TrimSpace(req.AppName) == "" && !platformimport.IsDokkuReportDump(req.Snapshot) {
 			writeError(w, http.StatusBadRequest, "dokku_app_name is required for the dokku platform")
@@ -127,6 +131,14 @@ func (rt *Router) openImportSource(w http.ResponseWriter, req platformImportRequ
 		writeError(w, http.StatusBadRequest, "team_id is only supported for the vercel platform")
 		return nil, false
 	}
+	if req.Project != "" && platform != platformimport.Compose {
+		writeError(w, http.StatusBadRequest, "project is only supported for the compose platform")
+		return nil, false
+	}
+	if limit := rt.composeImportMaxBytes(context.Background()); platform == platformimport.Compose && len(req.Snapshot) > limit {
+		writeError(w, http.StatusRequestEntityTooLarge, fmt.Sprintf("compose file is larger than %d bytes, raise %s to allow it", limit, runtimesettings.KeyComposeImportMaxBytes))
+		return nil, false
+	}
 	if platform == platformimport.DockerSSH {
 		return rt.openDockerSSHSource(w, req)
 	}
@@ -150,6 +162,18 @@ func (rt *Router) openImportSource(w http.ResponseWriter, req platformImportRequ
 		return nil, false
 	}
 	return src, true
+}
+
+func (rt *Router) composeImportMaxBytes(ctx context.Context) int {
+	if rt.runtimeSettings == nil {
+		return runtimesettings.ClampLimit(runtimesettings.KeyComposeImportMaxBytes, 0)
+	}
+	return rt.runtimeSettings.Limit(ctx, runtimesettings.KeyComposeImportMaxBytes)
+}
+
+// importBodyLimit leaves room for a compose file at its configured cap, JSON escaping included.
+func (rt *Router) importBodyLimit(ctx context.Context, base int64) int64 {
+	return max(base, 2*int64(rt.composeImportMaxBytes(ctx)))
 }
 
 func (rt *Router) buildImportPlan(ctx context.Context, req platformImportRequest, src platformimport.Source) (*platformimport.Plan, *platformimport.Discovery, error) {
@@ -349,6 +373,7 @@ type importApplier struct {
 	connect map[string][]string
 	// providerRefs lets imported secrets hold provider references; only a root caller sets it.
 	providerRefs bool
+	links        map[string][]appimport.EnvLink
 }
 
 func (a *importApplier) projectID(ctx context.Context, name string) (string, error) {

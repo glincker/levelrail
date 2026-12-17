@@ -25,7 +25,8 @@
     "dashboardUrlFailed": "Impossible d'enregistrer l'URL du tableau de bord.",
     "failedTitle": "Impossible d'obtenir un certificat",
     "enableFailed": "Impossible d'activer HTTPS.",
-    "noHostnameKnownIp": "L'adresse IP publique de ce serveur est {{ip}}, mais il n'a pas encore de nom d'hôte sans DNS. Définissez APP_PUBLIC_HOST sur cette IP et redémarrez, ou utilisez votre propre domaine ci-dessous."
+    "noHostnameKnownIp": "L'adresse IP publique de ce serveur est {{ip}}, mais il n'a pas encore de nom d'hôte sans DNS. Définissez APP_PUBLIC_HOST sur cette IP et redémarrez, ou utilisez votre propre domaine ci-dessous.",
+    "issuedDetailOwn": "Émis par {{issuer}}, expire le {{date}}. Il provient du certificat de la bibliothèque {{name}} : importez une nouvelle version avant son expiration."
   },
   "hint": {
     "unreachable": "Let's Encrypt n'a pas pu joindre ce serveur sur le port 80. Ouvrez les ports 80 et 443 dans votre pare-feu et dans le groupe de sécurité de votre fournisseur cloud, puis réessayez.",
@@ -236,5 +237,237 @@
     },
     "dnsFix": "Faites pointer le nom vers l'adresse IP publique de ce serveur, puis relancez la vérification.",
     "portFix": "Ouvrez le TCP {{port}} dans le pare-feu de l'hôte et dans le groupe de sécurité de votre fournisseur cloud. Certains routeurs bloquent cette auto-vérification."
+  },
+  "internalCa": {
+    "title": "AC interne",
+    "download": "Télécharger {{file}}",
+    "loading": "Chargement de l’AC interne",
+    "none": "Pas encore d’AC interne. Elle est créée quand le premier nom interne est servi en HTTPS.",
+    "expires": "Signe le HTTPS des noms internes. Valide jusqu’au {{date}}.",
+    "fingerprint": "Empreinte SHA-256",
+    "trust": "L’approuver sur votre ordinateur",
+    "os": {
+      "macos": "macOS",
+      "debian": "Debian ou Ubuntu",
+      "fedora": "Fedora ou RHEL",
+      "windows": "Windows (en tant qu’administrateur)"
+    },
+    "firefox": "Firefox a son propre magasin : importez le fichier dans Paramètres, Certificats, Afficher les certificats, Autorités."
+  },
+  "httpsFix": {
+    "title": "Réparer mon HTTPS",
+    "checking": "Vérification du HTTPS",
+    "summary_one": "{{count}} problème trouvé, {{passed}} vérifications réussies",
+    "summary_other": "{{count}} problèmes trouvés, {{passed}} vérifications réussies",
+    "severity": {
+      "ok": "Réussi",
+      "warn": "Avertissement",
+      "error": "Problème"
+    },
+    "applied": "Terminé. La vérification a été relancée."
+  },
+  "certHub": {
+    "cli": {
+      "fixHttps": "Trouver ce qui casse le HTTPS de cet hôte",
+      "libraryReplace": "Prévisualiser le remplacement (retirez --dry-run pour enregistrer)",
+      "libraryRollback": "Prévisualiser le retour à une version antérieure",
+      "requestCreate": "Créer une demande de signature pour l’AC de l’entreprise",
+      "requestComplete": "Importer le certificat signé par votre AC",
+      "budget": "Certificats émis cette semaine",
+      "ctList": "Certificats dans les journaux CT publics que vous n'avez pas émis",
+      "ctRun": "Lancer maintenant la vérification des journaux CT",
+      "domainsList": "Lister les domaines et l'état de leurs certificats",
+      "libraryAdd": "Prévisualiser l'ajout d'un certificat (retirez --dry-run pour enregistrer)",
+      "libraryCoverage": "Quel hôte utilise quel certificat",
+      "libraryList": "Lister vos propres certificats",
+      "libraryValidate": "Vérifier un certificat et sa clé avant l'enregistrement",
+      "renew": "Renouveler le premier certificat à risque",
+      "title": "Faites-le depuis la CLI",
+      "tlsClear": "Revenir aux certificats automatiques",
+      "tlsGet": "Afficher l'état du certificat envoyé pour ce domaine",
+      "tlsSet": "Servir ici votre propre certificat",
+      "trustAdd": "Vérifier un certificat d'AC avant de lui faire confiance",
+      "trustBundle": "Télécharger le bundle d'AC",
+      "trustList": "Lister les AC de confiance"
+    },
+    "autoRenewed": "Renouvelé automatiquement",
+    "badge": {
+      "expired": "Expiré",
+      "expiredHint": "Les visiteurs voient un avertissement du navigateur. Renouvelez ou remplacez-le maintenant.",
+      "expiring": "Bientôt expiré",
+      "expiringHint": "Il expire bientôt. Le renouvellement devrait se faire seul. Renouvelez-le maintenant sinon.",
+      "failed": "Échec du renouvellement",
+      "failedHint": "L'AC a rejeté la dernière tentative. Ouvrez les détails pour connaître la raison.",
+      "internal": "AC interne",
+      "internalHint": "Signé par l'AC intégrée. De confiance uniquement là où sa racine est installée.",
+      "own": "Envoi personnel",
+      "ownHint": "Un certificat que vous avez envoyé. Vous le renouvelez vous-même.",
+      "pending": "Non émis",
+      "pendingHint": "Aucun certificat n'a encore été émis pour ce nom d'hôte.",
+      "proxy": "Géré par un proxy",
+      "proxyHint": "Un proxy en façade émet et renouvelle ce certificat.",
+      "public": "Public",
+      "publicHint": "Émis par une AC publique via ACME et renouvelé automatiquement.",
+      "revoked": "Révoqué",
+      "revokedHint": "L'AC a révoqué ce certificat.",
+      "staging": "Test",
+      "stagingHint": "Émis par une AC de test. Les navigateurs ne lui font pas confiance.",
+      "stalled": "Renouvellement bloqué",
+      "stalledHint": "Les dernières tentatives de renouvellement ne se sont pas terminées.",
+      "unused": "Aucune appli",
+      "unusedHint": "Aucune application ni aucun site n'utilise plus ce nom d'hôte.",
+      "wildcard": "Joker",
+      "wildcardHint": "Couvre chaque sous-domaine d'un même niveau."
+    },
+    "description": "Tous les certificats servis par vos domaines, vos envois personnels et les AC auxquelles vous faites confiance, au même endroit.",
+    "detail": {
+      "alerts": "Alertes d'expiration",
+      "alertsCount_one": "Les alertes d'expiration sont envoyées à {{count}} canal",
+      "alertsCount_other": "Les alertes d'expiration sont envoyées à {{count}} canaux",
+      "app": "Application {{name}}",
+      "connected": "Connecté dans Levelrail",
+      "description": "Ce que couvre ce certificat, qui l'a émis et ce qui l'utilise.",
+      "dnsSource": "Source DNS",
+      "facts": "Informations sur le certificat",
+      "issuer": "Émetteur",
+      "lastRenewal": "Dernier renouvellement",
+      "manageAlerts": "Gérer",
+      "names": "Noms couverts",
+      "namesCount_one": "{{count}} nom couvert",
+      "namesCount_other": "{{count}} noms couverts",
+      "nextRetry": "Prochaine tentative",
+      "noApps": "Aucune application n'utilise ce certificat.",
+      "notIssued": "Pas encore émis",
+      "ocsp": "Révocation",
+      "openDomain": "Ouvrir le domaine",
+      "source": "Source",
+      "validFrom": "Valide à partir du",
+      "validTo": "Valide jusqu'au",
+      "libraryServed": "Servi par le certificat de la bibliothèque {{name}}"
+    },
+    "filter": {
+      "all": "Tous",
+      "internal": "Interne",
+      "own": "Propres",
+      "public": "Public",
+      "risk": "À risque",
+      "wildcard": "Joker"
+    },
+    "filterLabel": "Filtrer les certificats",
+    "info": {
+      "domains": "Cliquez sur une ligne pour les détails. Renouveler corrige la plupart des certificats à risque sur place.",
+      "library": "Les certificats joker et internes que vous envoyez sont servis à chaque hôte qu'ils couvrent.",
+      "settings": "Valeurs par défaut HTTPS, budget d'émission et surveillance Certificate Transparency.",
+      "trust": "Les AC racines ajoutées ici sont approuvées par les builds et les agents, en plus des racines du système."
+    },
+    "listLabel": "Certificats",
+    "noApp": "Aucune appli",
+    "noMatch": "Aucun certificat ne correspond à ce filtre. Effacez la recherche ou choisissez Tous.",
+    "openDetail": "Ouvrir les détails du certificat pour {{domain}}",
+    "renewal": {
+      "failed": "échoué",
+      "ok": "réussi"
+    },
+    "search": "Rechercher des certificats",
+    "searchPlaceholder": "Rechercher un domaine, une application ou un émetteur",
+    "source": {
+      "acme": "Automatique (ACME ou interne)",
+      "custom": "Envoyé par vous",
+      "proxy": "Proxy en façade"
+    },
+    "tab": {
+      "domains": "Utilisés",
+      "library": "Certificats propres",
+      "settings": "Réglages",
+      "trust": "AC de confiance"
+    },
+    "tabsLabel": "Vues des certificats",
+    "title": "Certificats",
+    "unknownIssuer": "Émetteur inconnu",
+    "uploadOwn": "Envoyer un certificat",
+    "ocsp": {
+      "good": "Valide",
+      "revoked": "Révoqué",
+      "unknown": "Inconnu",
+      "no_staple": "Non agrafé",
+      "stale": "Périmé",
+      "no_responder": "Aucun répondeur (l'AC n'en publie pas)"
+    },
+    "offlineHint": "Fonctionne sans internet : les noms couverts ici évitent Let's Encrypt.",
+    "daysLeft_one": "{{count}} jour restant",
+    "daysLeft_other": "{{count}} jours restants",
+    "timeline": {
+      "label": "Chronologie des expirations",
+      "filterLabel": "Filtrer par état",
+      "expired": "Expirés",
+      "later": "Plus tard",
+      "marker": "{{name}}, expire en {{when}}",
+      "urgentExpired": "{{name}} a expiré",
+      "urgentSoon_one": "{{name}} : {{count}} jour restant",
+      "urgentSoon_other": "{{name}} : {{count}} jours restants",
+      "health": {
+        "expired": "Expirés",
+        "expiring": "Bientôt expirés",
+        "healthy": "Valides",
+        "unused": "Inutilisés"
+      }
+    },
+    "yearsLeft_one": "{{count}} an restant",
+    "yearsLeft_other": "{{count}} ans restants"
+  },
+  "served": {
+    "title": "Certificats servis",
+    "allOk": "Tout est conforme",
+    "problems_one": "{{count}} hôte diffère",
+    "problems_other": "{{count}} hôtes diffèrent",
+    "checkedAt": "Vérifié le {{when}}.",
+    "never": "Aucune vérification pour le moment.",
+    "loading": "Chargement de la dernière vérification",
+    "every_one": "S’exécute toutes les {{count}} minute.",
+    "every_other": "S’exécute toutes les {{count}} minutes.",
+    "scheduleOff": "La planification est désactivée.",
+    "settings": "Réglages",
+    "save": "Enregistrer",
+    "checkNow": "Vérifier maintenant",
+    "checking": "Vérification",
+    "cooldown": "Une vérification a eu lieu il y a moins d’une minute. Réessayez bientôt.",
+    "skipped_one": "{{count}} hôte au-delà de la limite a été ignoré.",
+    "skipped_other": "{{count}} hôtes au-delà de la limite ont été ignorés.",
+    "expected": "Attendu",
+    "served": "Servi",
+    "detail": "Détail",
+    "nothing": "Rien n’a été servi",
+    "hostUnchecked": "Cet hôte ne faisait pas partie de la dernière vérification.",
+    "status": {
+      "ok": "OK",
+      "mismatch": "Divergence",
+      "expiring": "Expire bientôt",
+      "handshake_error": "Échec du handshake",
+      "not_covered": "Non couvert"
+    },
+    "source": {
+      "app_upload": "Import de l’application",
+      "library": "Certificat personnel",
+      "automatic": "Automatique"
+    },
+    "expiringCount_one": "{{count}} hôte expire bientôt",
+    "expiringCount_other": "{{count}} hôtes expirent bientôt"
+  },
+  "renewHooks": {
+    "title": "Au renouvellement",
+    "howTo": "Comment le configurer",
+    "empty": "Rien ne s’exécute encore. Abonnez un webhook à cert.renewed ou ajoutez on: cert_renewed à un pipeline.",
+    "rootOnly": "Seul l’utilisateur root peut voir cette liste.",
+    "kind": {
+      "webhook": "Webhook",
+      "pipeline": "Pipeline"
+    },
+    "allHosts": "Tous les hôtes",
+    "disabled": "Désactivé",
+    "host": "Hôte à tester",
+    "test": "Envoyer un test",
+    "sent": "Événement de test envoyé.",
+    "cooldown": "Un test vient d’être envoyé. Réessayez dans une minute.",
+    "channels": "Webhooks d’événements"
   }
 }

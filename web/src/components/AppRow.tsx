@@ -9,6 +9,7 @@ import {
   isAsleepStatus,
 } from '../lib/appStatus'
 import { AsleepStatus } from './apps/AsleepStatus'
+import { RolloutPill } from './apps/RolloutPill'
 import { TONE } from '@/components/kit/tone'
 import { cn } from '@/lib/utils'
 import { statusBucket } from '../lib/appsListView'
@@ -68,6 +69,7 @@ export function AppRow({
         <AppDescription text={app.description} />
         <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           <StatusLabel status={app.status} since={app.sleep?.since} />
+          <RolloutPill rollout={app.summary?.rollout} />
           <FailureReason status={app.status} name={app.name} />
           <AppMetaChips app={app} />
           <ManagedByStackTag stack={app.managed_by_stack} />

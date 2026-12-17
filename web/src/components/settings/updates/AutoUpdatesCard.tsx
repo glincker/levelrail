@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { ChevronRightGlassIcon } from '@thesvg/ui-react'
 import { ApiErrorAlert } from '@/components/ApiErrorAlert'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
+import { CardContent } from '@/components/ui/card'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import {
@@ -384,7 +384,7 @@ function AutoUpdatesBody({
     sentence = t('quick.onBlocked')
   }
   return (
-    <Card>
+    <div>
       <CardContent className="space-y-3">
         <div className="flex items-start gap-3">
           <Switch
@@ -455,7 +455,7 @@ function AutoUpdatesBody({
           </div>
         ) : null}
       </CardContent>
-    </Card>
+    </div>
   )
 }
 
@@ -467,7 +467,7 @@ export function AutoUpdatesCard() {
   const update = useQuery(updatesQueryOptions())
   if (policy.isError) {
     return (
-      <Card>
+      <div>
         <CardContent className="space-y-3">
           <ApiErrorAlert error={policy.error} />
           <Button
@@ -479,16 +479,16 @@ export function AutoUpdatesCard() {
             {t('page.retry')}
           </Button>
         </CardContent>
-      </Card>
+      </div>
     )
   }
   if (!policy.data || !settings.data) {
     return (
-      <Card aria-hidden="true">
+      <div aria-hidden="true">
         <CardContent>
           <div className="h-10 animate-pulse rounded-md bg-muted motion-reduce:animate-none" />
         </CardContent>
-      </Card>
+      </div>
     )
   }
   return (

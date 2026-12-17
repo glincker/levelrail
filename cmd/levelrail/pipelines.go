@@ -41,6 +41,9 @@ import (
 
 const gitSourceTokenKey = "deploy_token"
 
+// defaultPipelineAlertQueue is how many fired alerts may wait to start pipelines.
+const defaultPipelineAlertQueue = 64
+
 func envInt(name string, def int) int {
 	if v, err := strconv.Atoi(os.Getenv(name)); err == nil && v > 0 {
 		return v
@@ -80,10 +83,11 @@ func pipelineInstanceID(ctx context.Context, db *store.DB, logger *slog.Logger) 
 // startPipelines builds the pipeline engine and scheduler, attaches them to
 // the API router and git webhook path, and runs both until ctx is done.
 func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db *store.DB, secretsManager *secrets.Manager, client *docker.Client,
-	registry *agent.Registry, placer pipeline.Placer, builder *deploy.Pipeline, nudger *reconcile.Engine, dispatcher *alerting.DeployDispatcher, apiRouter *api.Router, agentDataDir string) {
+	registry *agent.Registry, placer pipeline.Placer, builder *deploy.Pipeline, nudger *reconcile.Engine, dispatcher *alerting.DeployDispatcher, apiRouter *api.Router, agentDataDir string) *pipeline.Engine {
 	acts := &pipelineActions{db: db, builder: builder, nudger: nudger, notifier: dispatcher, secrets: secretsManager, logger: logger, resolver: client, appToken: apiRouter.GitSourceCloneToken, settings: runtimesettings.New(db, nil)}
 	cfg := pipeline.Config{
 		Store:                db,
+		ProjectEnv:           db,
 		Actions:              acts,
 		Ops:                  apiRouter,
 		Source:               acts,
@@ -123,6 +127,12 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 		},
 		MaxParallel: func(ctx context.Context) int {
 			return acts.settings.Limit(ctx, runtimesettings.KeyPipelineMaxParallel)
+		},
+		MaxChainDepth: func(ctx context.Context) int {
+			return acts.settings.Limit(ctx, runtimesettings.KeyPipelineMaxChainDepth)
+		},
+		AlertCooldown: func(ctx context.Context) time.Duration {
+			return acts.settings.Duration(ctx, runtimesettings.KeyPipelineAlertCooldown)
 		},
 		ServiceLimits: func(ctx context.Context) pipeline.ServiceLimits {
 			return pipelineServiceLimits(ctx, acts.settings)
@@ -197,6 +207,40 @@ func startPipelines(ctx context.Context, logger *slog.Logger, b *brand.Brand, db
 			logger.Error("pipeline scheduler stopped", slog.String("error", err.Error()))
 		}
 	}()
+	return engine
+}
+
+// startPipelinesOnAlert hands each newly firing rule to the pipeline engine.
+// The project is only trusted when the target app exists.
+func startPipelinesOnAlert(db *store.DB, engine *pipeline.Engine, logger *slog.Logger) func(context.Context, alerting.Rule) {
+	return func(ctx context.Context, r alerting.Rule) {
+		fired := pipeline.FiredAlert{RuleID: r.ID, Rule: r.Name, Severity: r.Severity,
+			Platform: r.ResourceID == alerting.DefaultRuleResource || strings.HasPrefix(r.ResourceID, "node:")}
+		if r.LastValue != nil {
+			fired.Value = strconv.FormatFloat(*r.LastValue, 'f', -1, 64)
+		}
+		if r.FiringSince != nil {
+			fired.FiredAt = r.FiringSince.UTC().Format(time.RFC3339)
+		}
+		app := r.App()
+		if host, ok := strings.CutPrefix(app, "domain:"); ok {
+			owner, _, err := db.DomainAppOwnerOf(ctx, host)
+			if err != nil {
+				logger.Warn("alert domain owner lookup failed", slog.String("rule_id", r.ID), slog.String("error", err.Error()))
+			}
+			app = owner
+		}
+		if app != "" && !alerting.IsDatabaseKind(r.Kind) && !alerting.IsDatabaseHealthKind(r.Kind) {
+			svc, err := db.GetDesiredService(ctx, app)
+			switch {
+			case err != nil:
+				logger.Debug("alert target is not an app", slog.String("rule_id", r.ID), slog.String("error", err.Error()))
+			case svc != nil:
+				fired.App, fired.ProjectID = app, svc.ProjectID
+			}
+		}
+		engine.AlertFired(ctx, fired)
+	}
 }
 
 // pipelineActions adapts the existing build, deploy, and alerting code to the

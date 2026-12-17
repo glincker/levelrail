@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { FieldDescription, FieldLabel } from '@/components/ui/field'
 import {
   Select,
   SelectContent,
@@ -16,6 +15,7 @@ import {
   useRuntimeSettings,
   useSetRuntimeSetting,
 } from '../queries/runtimeSettings'
+import { SettingRow } from './settingsKit/SettingRow'
 
 export const FALLBACK_CERTS_SETTING = 'ingress.fallback_certs'
 
@@ -40,28 +40,58 @@ export function IngressFallbackCertsCard() {
   }
 
   return (
-    <div
+    <SettingRow
       id="fallback-certs"
-      className="scroll-mt-20 rounded-md border border-border p-3"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <FieldLabel htmlFor="fallback-certs-select">
-            {t('fallbackCerts.label')}
-          </FieldLabel>
-          <Badge
-            variant={
-              setting.source === 'saved'
-                ? 'info'
-                : setting.source === 'env'
-                  ? 'accent'
-                  : 'muted'
-            }
-          >
-            {t(`fallbackCerts.source.${setting.source}`)}
-          </Badge>
+      label={t('fallbackCerts.label')}
+      htmlFor="fallback-certs-select"
+      hint={t('fallbackCerts.hint')}
+      info={
+        <div className="space-y-1.5">
+          <p>{t('fallbackCerts.helper')}</p>
+          {setting.source === 'env' ? (
+            <p>{t('fallbackCerts.envHint', { env: setting.env })}</p>
+          ) : null}
         </div>
-        <div className="flex items-center gap-2">
+      }
+      status={
+        <Badge
+          variant={
+            setting.source === 'saved'
+              ? 'info'
+              : setting.source === 'env'
+                ? 'accent'
+                : 'muted'
+          }
+        >
+          {t(`fallbackCerts.source.${setting.source}`)}
+        </Badge>
+      }
+      control={
+        <>
+          {isRoot && setting.source === 'saved' ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              disabled={busy}
+              onClick={() => {
+                reset.mutate(
+                  { key: setting.key },
+                  {
+                    onSuccess: () => {
+                      toast.add({
+                        title: t('fallbackCerts.resetDone'),
+                        type: 'success',
+                      })
+                    },
+                    onError: failed,
+                  },
+                )
+              }}
+            >
+              {t('fallbackCerts.reset')}
+            </Button>
+          ) : null}
           <Select
             value={value}
             disabled={!isRoot || busy}
@@ -96,40 +126,8 @@ export function IngressFallbackCertsCard() {
               ))}
             </SelectContent>
           </Select>
-          {isRoot && setting.source === 'saved' ? (
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={busy}
-              onClick={() => {
-                reset.mutate(
-                  { key: setting.key },
-                  {
-                    onSuccess: () => {
-                      toast.add({
-                        title: t('fallbackCerts.resetDone'),
-                        type: 'success',
-                      })
-                    },
-                    onError: failed,
-                  },
-                )
-              }}
-            >
-              {t('fallbackCerts.reset')}
-            </Button>
-          ) : null}
-        </div>
-      </div>
-      <FieldDescription className="mt-1">
-        {t('fallbackCerts.helper')}
-      </FieldDescription>
-      {setting.source === 'env' ? (
-        <FieldDescription className="mt-1">
-          {t('fallbackCerts.envHint', { env: setting.env })}
-        </FieldDescription>
-      ) : null}
-    </div>
+        </>
+      }
+    />
   )
 }

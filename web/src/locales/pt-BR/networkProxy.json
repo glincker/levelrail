@@ -40,5 +40,24 @@
   },
   "banner": {
     "description": "Os domínios roteados por este control plane aparecerão aqui, com o node que atende cada um e se ele está acessível."
+  },
+  "config": {
+    "title": "Configuração de proxy gerada",
+    "description": "Visão somente leitura das rotas servidas pelo ingress e das portas publicadas pelos apps. Valores de ambiente e segredos nunca são exibidos.",
+    "filter": "Filtrar por app ou domínio",
+    "routes": "Rotas do Caddy",
+    "noRoutes": "Nenhuma rota",
+    "ports": "Portas publicadas",
+    "noPorts": "Nenhuma porta publicada",
+    "kind": "Tipo",
+    "container": "Porta do container",
+    "host": "Porta do host",
+    "protocol": "Protocolo",
+    "bind": "Bind",
+    "auto": "automática",
+    "kinds": {
+      "routed": "Roteada",
+      "published": "Publicada"
+    }
   }
 }

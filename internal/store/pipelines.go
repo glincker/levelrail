@@ -40,10 +40,14 @@ var (
 	ErrPipelineRunNotFound = errors.New("store: pipeline run not found")
 )
 
-// Pipeline is one saved pipeline definition scoped to an app.
+// Pipeline is one saved pipeline definition owned by an app, a project or the instance.
 type Pipeline struct {
-	ID        string
-	AppName   string
+	ID string
+	// AppName is the app, or a reserved owner key for the other scopes.
+	AppName string
+	// Scope and ProjectID are derived from AppName when saved.
+	Scope     string
+	ProjectID string
 	Name      string
 	Source    string
 	YAML      string
@@ -62,12 +66,12 @@ type Pipeline struct {
 	GrantPins string
 }
 
-const pipelineCols = `id, app_name, name, source, yaml, enabled, created_at, updated_at, source_sha, synced_hash, grant_type, grant_id, grant_pins`
+const pipelineCols = `id, app_name, name, source, yaml, enabled, created_at, updated_at, source_sha, synced_hash, grant_type, grant_id, grant_pins, scope, project_id`
 
 func scanPipeline(scan func(...any) error) (Pipeline, error) {
 	var p Pipeline
 	var created, updated string
-	if err := scan(&p.ID, &p.AppName, &p.Name, &p.Source, &p.YAML, &p.Enabled, &created, &updated, &p.SourceSHA, &p.SyncedHash, &p.GrantType, &p.GrantID, &p.GrantPins); err != nil {
+	if err := scan(&p.ID, &p.AppName, &p.Name, &p.Source, &p.YAML, &p.Enabled, &created, &updated, &p.SourceSHA, &p.SyncedHash, &p.GrantType, &p.GrantID, &p.GrantPins, &p.Scope, &p.ProjectID); err != nil {
 		return Pipeline{}, err
 	}
 	var err error
@@ -80,20 +84,43 @@ func scanPipeline(scan func(...any) error) (Pipeline, error) {
 	return p, nil
 }
 
+// ErrPipelineExists means the owner already has a pipeline with this name.
+var ErrPipelineExists = errors.New("store: pipeline already exists")
+
+// CreatePipeline inserts p and never replaces an existing pipeline.
+func (db *DB) CreatePipeline(ctx context.Context, p Pipeline) (Pipeline, error) {
+	if p.Source == "" {
+		p.Source = "ui"
+	}
+	p.Scope, p.ProjectID = ParsePipelineOwner(p.AppName)
+	_, err := db.ExecContext(ctx, `
+		INSERT INTO pipelines (id, app_name, name, source, yaml, enabled, created_at, updated_at, source_sha, synced_hash, grant_type, grant_id, grant_pins, scope, project_id)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+	`, p.ID, p.AppName, p.Name, p.Source, p.YAML, p.Enabled, formatTime(p.CreatedAt), formatTime(p.UpdatedAt), p.SourceSHA, p.SyncedHash, p.GrantType, p.GrantID, p.GrantPins, p.Scope, p.ProjectID)
+	if isUniqueViolation(err) {
+		return Pipeline{}, ErrPipelineExists
+	}
+	if err != nil {
+		return Pipeline{}, fmt.Errorf("store: create pipeline %q: %w", p.Name, err)
+	}
+	return db.GetPipelineByName(ctx, p.AppName, p.Name)
+}
+
 // SavePipeline inserts p, or replaces the YAML, enabled flag, and sync
 // bookkeeping of the existing pipeline with the same app and name. The stored row is returned.
 func (db *DB) SavePipeline(ctx context.Context, p Pipeline) (Pipeline, error) {
 	if p.Source == "" {
 		p.Source = "ui"
 	}
+	p.Scope, p.ProjectID = ParsePipelineOwner(p.AppName)
 	_, err := db.ExecContext(ctx, `
-		INSERT INTO pipelines (id, app_name, name, source, yaml, enabled, created_at, updated_at, source_sha, synced_hash, grant_type, grant_id, grant_pins)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		INSERT INTO pipelines (id, app_name, name, source, yaml, enabled, created_at, updated_at, source_sha, synced_hash, grant_type, grant_id, grant_pins, scope, project_id)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT (app_name, name) DO UPDATE SET
 			source = excluded.source, yaml = excluded.yaml, enabled = excluded.enabled, updated_at = excluded.updated_at,
 			source_sha = excluded.source_sha, synced_hash = excluded.synced_hash,
 			grant_type = excluded.grant_type, grant_id = excluded.grant_id, grant_pins = excluded.grant_pins
-	`, p.ID, p.AppName, p.Name, p.Source, p.YAML, p.Enabled, formatTime(p.CreatedAt), formatTime(p.UpdatedAt), p.SourceSHA, p.SyncedHash, p.GrantType, p.GrantID, p.GrantPins)
+	`, p.ID, p.AppName, p.Name, p.Source, p.YAML, p.Enabled, formatTime(p.CreatedAt), formatTime(p.UpdatedAt), p.SourceSHA, p.SyncedHash, p.GrantType, p.GrantID, p.GrantPins, p.Scope, p.ProjectID)
 	if err != nil {
 		return Pipeline{}, fmt.Errorf("store: save pipeline %q: %w", p.Name, err)
 	}

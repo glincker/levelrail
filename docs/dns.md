@@ -6,6 +6,8 @@ description: "Manage DNS zones and records at Cloudflare, Route53 or Google Clou
 
 The **DNS** page (Infrastructure, DNS) manages whole zones (a zone is all the DNS records for one domain) at the DNS provider you already connected for certificates: Cloudflare, Amazon Route53 or Google Cloud DNS. From here you can create a zone, move a domain's name servers to it, import what the domain serves today, edit records, and check that the world sees your changes. The CLI has the same surface under `levelrail-cli dns`, and the API lives under `/api/v1/dns`.
 
+<img src="/assets/screenshots/dns-empty-light.png" alt="The DNS page before a provider is connected, with the supported DNS hosts" className="block dark:hidden" /><img src="/assets/screenshots/dns-empty.png" alt="The DNS page before a provider is connected, with the supported DNS hosts" className="hidden dark:block" />
+
 Nothing here is a DNS server of its own. Zones and records live at the provider; the control plane calls its API with the credentials stored under Domains, DNS provider.
 ## Connect a provider
 

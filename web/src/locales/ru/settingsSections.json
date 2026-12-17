@@ -1,0 +1,450 @@
+{
+  "securityPage": {
+    "sections": {
+      "index": "Перейти к разделу безопасности",
+      "sessionSummary": "{{username}}, вход выполнен до {{until}}",
+      "sessionKeywords": "сессия вход срок действия учетная запись текущая",
+      "accountKeywords": "учетная запись пароль профиль способы входа",
+      "loginProtected": "Второй фактор включен",
+      "loginOpen": "Второй фактор не настроен",
+      "loginKeywords": "защита входа ограничение попыток перебор два фактора passkey",
+      "pairingsSummary": "В ожидании: {{count}}",
+      "pairingsKeywords": "сопряжение ожидание устройство агент отозвать код",
+      "authEngineSummary": "Доступно функций: {{count}} из 3",
+      "authEngineKeywords": "движок аутентификации totp passkeys oauth версия",
+      "dockerGuardKeywords": "docker guard сокет принудительно аудит запрет правила режим"
+    }
+  },
+  "general": {
+    "sections": {
+      "index": "Перейти к разделу",
+      "health": {
+        "title": "Состояние"
+      },
+      "platform": {
+        "title": "Платформа"
+      },
+      "features": {
+        "title": "Настройка функций",
+        "description": "Необязательные функции бэкенда и настроены ли они на этом экземпляре.",
+        "summary": "настроено: {{configured}} из {{total}}",
+        "keywords": "функции секреты метрики логи оповещения docker",
+        "secrets": "Секреты (зашифрованные переменные окружения)",
+        "telemetry": "Метрики и логи",
+        "alerts": "Правила оповещений",
+        "docker": "Демон Docker",
+        "configured": "Настроено",
+        "notConfigured": "Не настроено",
+        "connected": "Подключён",
+        "notConnected": "Не подключён"
+      },
+      "mode": {
+        "title": "Режим"
+      },
+      "appearance": {
+        "title": "Оформление"
+      },
+      "storage": {
+        "title": "Использование диска",
+        "summary": "Занято {{used}} из {{total}}"
+      },
+      "docker": {
+        "title": "Хранилище Docker",
+        "description": "Место, занятое образами, контейнерами, томами и кэшем сборки на этом демоне.",
+        "summary": "Занято {{total}}, можно освободить {{reclaimable}}",
+        "keywords": "docker образы контейнеры тома кэш сборки очистка диск",
+        "fallback": "Сведения об использовании недоступны, но очистка по-прежнему работает.",
+        "cleanup": "Очистить Docker"
+      },
+      "branding": {
+        "title": "Брендинг",
+        "summaryCustom": "Свой: {{name}}",
+        "summaryDefault": "Бренд по умолчанию",
+        "keywords": "бренд название логотип цвет поддержка документация ссылки"
+      },
+      "deploy": {
+        "title": "URL деплоя",
+        "keywords": "deploy url копии публичный приватный предпросмотр"
+      },
+      "volumes": {
+        "title": "Потерянные тома",
+        "summary": "Тома, которые не использует ни один контейнер",
+        "description": "Именованные тома, приложение или база данных которых удалены. «Очистить сейчас» выше их не трогает; проверьте и удалите их здесь."
+      },
+      "certificates": {
+        "title": "Сертификаты",
+        "none": "Сертификаты ещё не выпущены",
+        "summary": "{{healthy}} из {{total}} в порядке",
+        "attention": "Истекают или истекли: {{count}}"
+      },
+      "secrets": {
+        "title": "Секреты и ключи",
+        "summary": "Мастер-ключ, ключи шифрования и привязки секретов",
+        "keywords": "секреты мастер-ключ ротация шифрование ключи привязки"
+      }
+    }
+  },
+  "notificationsPage": {
+    "sections": {
+      "index": "Разделы уведомлений",
+      "channels": {
+        "title": "Каналы",
+        "summary_one": "{{count}} канал, включен: {{enabled}}",
+        "summary_few": "{{count}} канала, включены: {{enabled}}",
+        "summary_many": "{{count}} каналов, включены: {{enabled}}",
+        "summary_other": "{{count}} канала, включены: {{enabled}}",
+        "keywords": "webhook почта email slack discord telegram уведомление оповещение"
+      },
+      "heartbeat": {
+        "summary": "Внешний пинг на выбранный монитор",
+        "keywords": "heartbeat пинг монитор доступность оповещение"
+      }
+    }
+  },
+  "registriesPage": {
+    "sections": {
+      "pageIndex": "Разделы реестра",
+      "logins": {
+        "title": "Сохранённые логины",
+        "description": "Учётные данные, с которыми сборки и приложения получают образы из приватных реестров.",
+        "summary_one": "{{count}} сохранённый логин",
+        "summary_other": "{{count}} сохранённых логинов",
+        "attention_one": "{{count}} логин истёк или скоро истечёт",
+        "attention_other": "{{count}} логинов истекли или скоро истекут",
+        "summary_few": "{{count}} сохранённых логина",
+        "summary_many": "{{count}} сохранённых логинов",
+        "attention_few": "{{count}} логина истекли или скоро истекут",
+        "attention_many": "{{count}} логинов истекли или скоро истекут"
+      },
+      "packages": {
+        "summary_one": "{{count}} реестр пакетов",
+        "summary_other": "{{count}} реестров пакетов",
+        "summary_few": "{{count}} реестра пакетов",
+        "summary_many": "{{count}} реестров пакетов"
+      }
+    }
+  },
+  "gitPage": {
+    "sections": {
+      "pageIndex": "Разделы Git",
+      "description": "Аккаунты, подключённые через {{host}}.",
+      "summary_one": "{{count}} аккаунт",
+      "summary_other": "{{count}} аккаунтов",
+      "attention_one": "{{count}} нужно переподключить",
+      "attention_other": "{{count}} нужно переподключить",
+      "summary_few": "{{count}} аккаунта",
+      "summary_many": "{{count}} аккаунтов",
+      "attention_few": "{{count}} нужно переподключить",
+      "attention_many": "{{count}} нужно переподключить"
+    }
+  },
+  "systemPage": {
+    "sections": {
+      "index": "Перейти к разделу",
+      "groupSummary": "{{pass}} пройдено, {{fix}} к исправлению",
+      "resilienceSummary": "{{passed}} из {{total}} пройдено",
+      "loading": "Загрузка",
+      "keywords": {
+        "group": "доктор проверка диагностика состояние",
+        "reachability": "порты файрвол доступность интернет",
+        "ups": "батарея nut питание выключение ибп",
+        "disk": "диск место том docker свободно",
+        "resilience": "хаос восстановление устойчивость отчет"
+      }
+    }
+  },
+  "page": {
+    "index": "Разделы обновлений"
+  },
+  "agentsPage": {
+    "sections": {
+      "index": "Разделы агентов",
+      "signIn": {
+        "summary_one": "{{count}} вход ожидает",
+        "summary_few": "{{count}} входа ожидают",
+        "summary_many": "{{count}} входов ожидают",
+        "summary_other": "{{count}} входа ожидают"
+      },
+      "identities": {
+        "summary_one": "{{count}} агент",
+        "summary_few": "{{count}} агента",
+        "summary_many": "{{count}} агентов",
+        "summary_other": "{{count}} агента"
+      },
+      "connect": {
+        "summary": "Настройка клиента, токен и проверка подключения"
+      },
+      "tokens": {
+        "title": "Токены агентов",
+        "description": "Токены, выданные ИИ-агенту. Каждое изменение, сделанное с их помощью, записывается в журнал аудита под именем агента.",
+        "summary_one": "{{count}} токен",
+        "summary_few": "{{count}} токена",
+        "summary_many": "{{count}} токенов",
+        "summary_other": "{{count}} токена"
+      }
+    }
+  },
+  "aiControlPage": {
+    "sections": {
+      "index": "Разделы управления ИИ",
+      "mode": {
+        "title": "Режим доступа агентов",
+        "description": "Выберите, что могут делать ИИ-агенты и в каких средах."
+      }
+    }
+  },
+  "aiAssistantPage": {
+    "sections": {
+      "index": "Разделы ИИ-ассистента",
+      "providers": {
+        "title": "Провайдеры",
+        "description": "Подключите провайдера и выберите активную модель."
+      },
+      "fallback": {
+        "summary_one": "{{count}} резервная модель",
+        "summary_few": "{{count}} резервные модели",
+        "summary_many": "{{count}} резервных моделей",
+        "summary_other": "{{count}} резервной модели"
+      },
+      "usage": {
+        "summary": "Месячный бюджет и расход токенов"
+      }
+    }
+  },
+  "cliAccessPage": {
+    "sections": {
+      "index": "Разделы доступа к CLI",
+      "server": {
+        "summary": "Идентичность, которую CLI закрепляет при входе"
+      },
+      "endpoints": {
+        "summary": "Доступные конечные точки API"
+      },
+      "requests": {
+        "title": "Запросы на вход",
+        "description": "Одобрите или отклоните CLI, ожидающий доступа.",
+        "summary_one": "{{count}} запрос ожидает",
+        "summary_few": "{{count}} запроса ожидают",
+        "summary_many": "{{count}} запросов ожидают",
+        "summary_other": "{{count}} запроса ожидают"
+      },
+      "setup": {
+        "summary": "Установка, адрес и вход"
+      },
+      "clients": {
+        "summary": "Зарегистрированные ИИ-клиенты"
+      },
+      "tokens": {
+        "summary_one": "{{count}} токен",
+        "summary_few": "{{count}} токена",
+        "summary_many": "{{count}} токенов",
+        "summary_other": "{{count}} токена"
+      }
+    }
+  },
+  "controlPlaneBackupPage": {
+    "sections": {
+      "index": "Разделы резервной копии плана управления",
+      "snapshots": {
+        "summary": "Снимков: {{count}}",
+        "keywords": "снимок резервная копия база данных восстановление скачать проверка учения мастер-ключ",
+        "title": "Резервные копии плоскости управления",
+        "description": "Согласованные снимки собственной базы данных этого экземпляра."
+      },
+      "offbox": {
+        "summaryOn": "Внешние копии включены",
+        "summaryOff": "Внешние копии выключены",
+        "keywords": "аварийное восстановление шифрование депонирование ключ восстановление учения получатели реплика"
+      },
+      "runbook": {
+        "keywords": "руководство восстановление шаги копировать markdown авария"
+      },
+      "archives": {
+        "summary": "Архивных пакетов: {{count}}",
+        "keywords": "архив старые строки история восстановление скачать хранение пакеты"
+      },
+      "standby": {
+        "keywords": "резерв реплика синхронизация переключение второй сервер"
+      }
+    },
+    "title": "Резервные копии плоскости управления",
+    "description": "Снимки собственной базы данных этого экземпляра, зашифрованные внешние копии, депонирование ключей и учения по восстановлению.",
+    "helpLabel": "Руководство по аварийному восстановлению",
+    "backup": {
+      "neverVerified": "не проверялась",
+      "verified": "проверена",
+      "verificationFailed": "проверка не пройдена",
+      "sha256": "sha256",
+      "verifiedToast": "Резервная копия проверена.",
+      "verifyFailedToast": "Проверка не пройдена: {{detail}}",
+      "verifying": "Проверка...",
+      "verify": "Проверить",
+      "download": "Скачать",
+      "delete": "Удалить",
+      "deleteTitle": "Удалить резервную копию?",
+      "deleteBody": "<name>{{name}}</name> будет безвозвратно удалена с этого сервера. Это действие нельзя отменить.",
+      "cancel": "Отмена",
+      "deletedToast": "Резервная копия удалена.",
+      "deleting": "Удаление...",
+      "createdToast": "Резервная копия {{name}} создана.",
+      "backingUp": "Создание копии...",
+      "backUpNow": "Создать копию сейчас",
+      "masterKeyTitle": "Мастер-ключ не входит в резервную копию",
+      "masterKeyBody": "Секреты в снимке зашифрованы им, поэтому восстановление без того же мастер-ключа делает их нечитаемыми. Храните ключ отдельно.",
+      "empty": "Резервных копий пока нет. Нажмите «Создать копию сейчас», чтобы создать первую."
+    }
+  },
+  "backupTargetsPage": {
+    "sections": {
+      "index": "Разделы мест резервного копирования",
+      "targets": {
+        "title": "Места хранения",
+        "description": "Где хранятся и проверяются копии.",
+        "keywords": "место резервного копирования s3 r2 бакет sftp локальный диск проверка добавить удалить"
+      },
+      "local": {
+        "summary": "Последняя успешная копия: {{when}}",
+        "keywords": "локальный диск статус мало места пропуск хранить свободное место"
+      },
+      "copies": {
+        "summaryOff": "Копии выключены",
+        "keywords": "вторая копия репликация внешний зеркало назначение"
+      },
+      "peer": {
+        "summary": "Связать другой сервер для копий",
+        "keywords": "пиринг сервер связать код отозвать клиент сервер к серверу"
+      }
+    },
+    "rail": {
+      "overview": "Обзор"
+    }
+  },
+  "storagePage": {
+    "sections": {
+      "index": "Разделы хранилища",
+      "builtin": {
+        "keywords": "встроенное объектное хранилище s3 minio бакеты локальный бета"
+      },
+      "destinations": {
+        "title": "Назначения",
+        "description": "Куда можно отправлять копии и дампы.",
+        "summary": "Назначений: {{count}}",
+        "keywords": "назначение s3 узел диск объектное хранилище проверка удалить добавить"
+      },
+      "defaults": {
+        "summary": "Задано классов данных: {{set}} из {{total}}",
+        "keywords": "назначение по умолчанию копии дампы класс данных"
+      },
+      "logArchive": {
+        "summary": "Отправка логов в архив",
+        "keywords": "архив логов хранение расписание область объекты политика"
+      }
+    }
+  },
+  "drReportPage": {
+    "sections": {
+      "index": "Разделы отчёта о восстановлении",
+      "rehydrate": {
+        "summaryIdle": "Планирование или запуск полного восстановления сервера",
+        "keywords": "регидратация полное восстановление сервера пробный запуск план старые копии"
+      },
+      "report": {
+        "title": "Последний отчёт",
+        "keywords": "отчёт элементы статус восстановимо сбой заблокировано пропущено"
+      }
+    }
+  },
+  "databaseUpgradesPage": {
+    "sections": {
+      "policy": {
+        "keywords": "политика обновления базы данных авто окно cron часовой пояс проверка откат уведомление",
+        "summaryDefault": "Используется значение платформы по умолчанию",
+        "summaryCustom": "Своя политика сохранена",
+        "summaryLoading": "Загрузка политики"
+      },
+      "index": "Перейти к настройке обновлений"
+    }
+  },
+  "betaFeaturesPage": {
+    "sections": {
+      "index": "Перейти к группе функций",
+      "groupSummary": "Включено {{on}} из {{total}}"
+    }
+  },
+  "ssoPage": {
+    "sections": {
+      "index": "Перейти к разделу единого входа",
+      "samlSummary": "Подключено {{on}} из {{total}}",
+      "enforceOn": "Для входа требуется SSO",
+      "enforceOff": "Вход по паролю разрешён",
+      "certReady": "Сертификат доступен",
+      "certNone": "Сертификата пока нет",
+      "samlKeywords": "saml подключение провайдер идентификации idp метаданные okta entra",
+      "oidcKeywords": "oidc openid connect политика издатель домен",
+      "mappingsKeywords": "сопоставление групп роль команда claim",
+      "enforceKeywords": "обязательный sso пароль аварийный root",
+      "scimKeywords": "scim провизионирование каталог токен роль по умолчанию",
+      "certKeywords": "сертификат поставщика услуг sp saml подпись",
+      "oidcSummary_one": "{{count}} политика",
+      "oidcSummary_few": "{{count}} политики",
+      "oidcSummary_many": "{{count}} политик",
+      "oidcSummary_other": "{{count}} политики",
+      "mappingsSummary_one": "{{count}} сопоставление",
+      "mappingsSummary_few": "{{count}} сопоставления",
+      "mappingsSummary_many": "{{count}} сопоставлений",
+      "mappingsSummary_other": "{{count}} сопоставления",
+      "scimSummary_one": "{{count}} токен",
+      "scimSummary_few": "{{count}} токена",
+      "scimSummary_many": "{{count}} токенов",
+      "scimSummary_other": "{{count}} токена"
+    }
+  },
+  "sessionPolicyPage": {
+    "sections": {
+      "index": "Перейти к разделу политики сессий",
+      "recoverySummary": "Ваш адрес: {{address}}",
+      "addressBlocked": "Ваш адрес {{address}} не разрешён",
+      "recoveryKeywords": "восстановление блокировка адрес список разрешённых ip root",
+      "teamsTitle": "Политики команд",
+      "teamsSummary": "Политика есть у {{with}} из {{total}} команд"
+    }
+  },
+  "oauthPage": {
+    "sections": {
+      "index": "Перейти к провайдеру входа",
+      "providerKeywords": "{{provider}} oauth вход client id секрет callback"
+    }
+  },
+  "mobileDevicesPage": {
+    "sections": {
+      "index": "Перейти к мобильному разделу",
+      "pairingSummary": "Код действует до {{time}}",
+      "pairingKeywords": "сопряжение код ссылка qr телефон",
+      "devicesKeywords": "сопряжённые устройства телефон отозвать истёк"
+    }
+  },
+  "pluginsPage": {
+    "sections": {
+      "index": "Перейти к разделу плагинов",
+      "keysKeywords": "доверенные ключи подпись издатель открытый ключ",
+      "marketplaceSummary": "Просмотр и установка плагинов",
+      "marketplaceKeywords": "каталог маркетплейс установка источник поиск",
+      "keysSummary_one": "{{count}} доверенный ключ",
+      "keysSummary_few": "{{count}} доверенных ключа",
+      "keysSummary_many": "{{count}} доверенных ключей",
+      "keysSummary_other": "{{count}} доверенного ключа",
+      "panelsSummary_one": "{{count}} панель",
+      "panelsSummary_few": "{{count}} панели",
+      "panelsSummary_many": "{{count}} панелей",
+      "panelsSummary_other": "{{count}} панели",
+      "installedSummary_one": "Установлен {{count}} плагин",
+      "installedSummary_few": "Установлено {{count}} плагина",
+      "installedSummary_many": "Установлено {{count}} плагинов",
+      "installedSummary_other": "Установлено {{count}} плагина",
+      "needsReview_one": "{{count}} плагин требует проверки",
+      "needsReview_few": "{{count}} плагина требуют проверки",
+      "needsReview_many": "{{count}} плагинов требуют проверки",
+      "needsReview_other": "{{count}} плагина требуют проверки"
+    }
+  }
+}

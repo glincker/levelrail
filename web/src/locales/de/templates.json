@@ -355,6 +355,8 @@
       "arch": "Architektur",
       "anyArch": "Beliebige Architektur",
       "access": "Erreichbarkeit",
+      "tag": "Tag",
+      "anyTag": "Beliebiges Tag",
       "anyAccess": "Beliebige Erreichbarkeit",
       "worksOnIp": "Funktioniert über eine IP (keine Domain nötig)"
     },

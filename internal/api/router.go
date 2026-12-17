@@ -173,6 +173,9 @@ type Router struct {
 	hubScopeOnce sync.Once
 	hubScope     string
 
+	containerUploads containerUploadGate
+	sshGuard         sshGuardState
+
 	doctorEdge *DoctorIngressEdge // set via SetDoctorIngressEdge
 	// nil is valid: the resilience check reports the route snapshot as off.
 	ingressResilience *IngressResilience
@@ -380,6 +383,7 @@ type Router struct {
 	imageTagLister          imageupdate.TagLister    // nil reads tags straight from the registry over HTTP
 	databaseLatest          dbupgrade.LatestResolver // caches the newest stable version per database engine
 	imageResolver           docker.ImageResolver     // nil deploys image tags unresolved, see WithDeploySafety
+	imageManifests          ImageManifestChecker     // nil saves image changes unverified, see WithImageCheck
 	deployGate              DeployGateStore          // nil disables the gate timeline and rollback pins, see WithDeployGate
 	deployGateDefaults      deploysafety.Effective
 	reconcileNudger         ReconcileNudger      // nil is valid: a desired-state-changing handler just waits for the next resync tick instead of nudging, same "absence degrades, never errors" shape as dockerPinger above
@@ -747,6 +751,7 @@ type Router struct {
 	volumeCloneRestoreRunner     VolumeCloneRestoreRunner                                                            // nil is valid: POST /api/v1/apps/{name}/volumes/{volume}/restore-as-new returns 501, same shape as cloneRestoreRunner above
 	deployAttempts               DeployAttemptStore                                                                  // always set, same "core Store interface" shape as certs/staticSites above
 	probeAttempts                ProbeAttemptStore                                                                   // always set, same "core Store interface" shape as deployAttempts above
+	probeHistory                 probeHistorySource                                                                  // nil serves an empty probe history
 	reaper                       deployReaper                                                                        // ownership and age of running deploy attempts
 	buildStartMu                 sync.Mutex                                                                          // serializes the running-attempt check and row insert in handleTriggerBuild
 	templateUpgrades             templateUpgradeRuns                                                                 // bound to the store by NewRouter: in-flight and recorded template upgrade runs
@@ -1430,5 +1435,6 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 	// Set here, not in Handler: requests read these while another Handler call builds.
 	rt.devLoginToken, _ = rt.devLoginEnabled()
 	rt.slowRequests.stats.bound = rt.liveRouteStatBound
+	rt.watchRollouts()
 	return rt
 }

@@ -17,6 +17,12 @@ import { PackageRegistriesCard } from '../../components/registry/PackageRegistri
 import { useRegistryStatus } from '../../queries/registry'
 import { usePackageRegistries } from '../../queries/registryVendors'
 import { showRegistryExtras } from '../../lib/settingsPageState'
+import { SettingsSection } from '../../components/settingsKit/SettingsSection'
+import {
+  SettingsPage,
+  SettingsPageIndex,
+  SettingsSectionList,
+} from '../../components/settingsKit/settingsPage'
 import { SettingsPageTitle } from '../../components/settings/SettingsPageTitle'
 
 const CloudRegistryCards = lazy(
@@ -43,7 +49,7 @@ export const Route = createFileRoute('/settings/registry-credentials')({
 })
 
 function RegistryCredentialsPage() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'settingsSections'])
   const { data: credentials } = useSuspenseQuery(
     registryCredentialListQueryOptions(),
   )
@@ -55,6 +61,9 @@ function RegistryCredentialsPage() {
     builtInEnabled: builtIn.data?.enabled ?? false,
     packageRegistryCount: packages.data?.length ?? 0,
   })
+  const attentionCount = credentials.filter(
+    (c) => c.expiry_status === 'expired' || c.expiry_status === 'expiring_soon',
+  ).length
   const expired = credentials.filter((c) => c.expiry_status === 'expired')
   const expiring = credentials.filter(
     (c) => c.expiry_status === 'expiring_soon',
@@ -97,21 +106,56 @@ function RegistryCredentialsPage() {
       actions={<CreateRegistryCredentialDialog />}
       banners={banner}
     >
-      <div className="space-y-8">
-        {extras ? <BuiltInRegistryCard /> : null}
-        <Suspense fallback={null}>
-          <CloudRegistryCards credentials={credentials} />
-        </Suspense>
-        <Suspense fallback={null}>
-          <DockerHubConnectionCard credentials={credentials} />
-        </Suspense>
-        <RegistryVendorGrid />
-        <RegistryCredentialTable
-          credentials={credentials}
-          action={<CreateRegistryCredentialDialog />}
-        />
-        {extras ? <PackageRegistriesCard /> : null}
-      </div>
+      <SettingsPage pageKey="settings-registry-credentials">
+        <div className="space-y-3">
+          <SettingsPageIndex
+            label={t('registriesPage.sections.pageIndex', {
+              ns: 'settingsSections',
+            })}
+          />
+          <SettingsSectionList>
+            {extras ? <BuiltInRegistryCard /> : null}
+            <SettingsSection
+              id="saved-logins"
+              icon={<KeyGlassIcon className="size-5" />}
+              title={t('registriesPage.sections.logins.title', {
+                ns: 'settingsSections',
+              })}
+              description={t('registriesPage.sections.logins.description', {
+                ns: 'settingsSections',
+              })}
+              summary={t('registriesPage.sections.logins.summary', {
+                ns: 'settingsSections',
+                count: credentials.length,
+              })}
+              keywords="docker ghcr ecr gcr acr docker hub login credentials pull private images vendors"
+              attention={
+                attentionCount > 0
+                  ? {
+                      label: t('registriesPage.sections.logins.attention', {
+                        ns: 'settingsSections',
+                        count: attentionCount,
+                      }),
+                    }
+                  : undefined
+              }
+              modified={credentials.length === 0}
+            >
+              <div className="space-y-6 p-4">
+                <Suspense fallback={null}>
+                  <CloudRegistryCards credentials={credentials} />
+                </Suspense>
+                <Suspense fallback={null}>
+                  <DockerHubConnectionCard credentials={credentials} />
+                </Suspense>
+                <RegistryCredentialTable credentials={credentials} />
+                <RegistryVendorGrid />
+              </div>
+            </SettingsSection>
+            {extras ? <PackageRegistriesCard /> : null}
+          </SettingsSectionList>
+        </div>
+      </SettingsPage>
     </PageTemplate>
   )
 }

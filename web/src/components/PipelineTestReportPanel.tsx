@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import type { PipelineTestReport } from '../types/pipelines'
+import { Summary } from '@/components/ui/summary'
 
 // All report text comes from the code under test, so it is rendered as plain text only.
 export function PipelineTestReportPanel({
@@ -87,9 +88,9 @@ export function PipelineTestReportPanel({
           {report.failures.map((f, i) => (
             <li key={i} className="py-1.5">
               <details>
-                <summary className="cursor-pointer break-words text-foreground">
+                <Summary className="break-words text-foreground">
                   {[f.class, f.name].filter(Boolean).join(' ')}
-                </summary>
+                </Summary>
                 <pre className="mt-1 max-h-64 overflow-auto rounded bg-muted p-2 text-xs break-words whitespace-pre-wrap">
                   {[f.message, f.detail].filter(Boolean).join('\n') ||
                     t('testReport.noDetail')}

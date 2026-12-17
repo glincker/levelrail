@@ -12,7 +12,11 @@
     "lastError": "前回の更新エラー: {{error}}",
     "saved": "CloudflareのクライアントIPをオンにしました",
     "savedOff": "CloudflareのクライアントIPをオフにしました",
-    "failed": "CloudflareのクライアントIP設定を変更できませんでした"
+    "failed": "CloudflareのクライアントIP設定を変更できませんでした",
+    "hint": "Cloudflare の範囲からのみ CF-Connecting-IP の実 IP を使用。",
+    "rangesChip": "{{count}} 範囲、{{refreshed}}",
+    "refreshedAgo": "{{when}}に更新",
+    "notRefreshed": "同梱リスト"
   },
   "fallbackCerts": {
     "label": "自動アドレスの証明書",
@@ -30,6 +34,7 @@
     "reset": "デフォルトに戻す",
     "resetDone": "フォールバック証明書をデフォルトに戻しました",
     "saved": "フォールバック証明書のモードを保存しました",
-    "failed": "フォールバック証明書のモードを変更できませんでした"
+    "failed": "フォールバック証明書のモードを変更できませんでした",
+    "hint": "eager はすぐ発行、lazy は最初のアクセスまで待ちます。"
   }
 }

@@ -55,5 +55,42 @@
     "toastPendingDescription": "目标环境受保护：需要另一位权限足够的用户批准后才会执行。",
     "toastDoneTitle": "已将“{{app}}”提升到“{{target}}”。",
     "toastDoneDescription": "现在运行 {{image}}。"
+  },
+  "autoPromote": {
+    "title": "观察期后自动晋级",
+    "hint": "新版本持续健康运行 {{minutes}} 分钟后进入下一个环境。",
+    "targetApproval": "下一步: {{target}}，需人工批准。",
+    "targetDirect": "下一步: {{target}}。",
+    "soak": "观察进度",
+    "waiting": {
+      "no_digest": "该镜像没有摘要或版本 ID，无法区分版本。请部署固定摘要或构建生成的镜像。",
+      "gave_up": "多次失败后已停止尝试该版本。",
+      "no_release": "还没有可晋级的版本。",
+      "already_promoted": "该版本已晋级过。",
+      "deploy_running": "等待部署完成。",
+      "unhealthy": "等待应用恢复健康。",
+      "soaking": "观察中，已完成 {{percent}}%。",
+      "blocked": "已阻止。",
+      "frozen": "等待中，当前处于部署冻结期。",
+      "not_allowed": "已停止: 开启者已无权部署这两个应用。请关闭后重新开启。",
+      "no_target": "已停止: 下一个环境或目标应用已更改。请关闭后重新开启。"
+    },
+    "last": "上次: {{time}} 到 {{target}}: {{result}}。",
+    "result": {
+      "claimed": "进行中",
+      "promoted": "已晋级",
+      "approval_pending": "等待批准",
+      "approval_decided": "批准状态 {{status}}",
+      "up_to_date": "已是最新",
+      "failed": "失败"
+    },
+    "refusal": {
+      "promote_no_next_environment": "没有下一个环境。请添加一个环境，或为此应用指定环境。",
+      "promote_no_target_app": "{{environment}} 中没有可作为目标的应用。请在那里创建一个，或指定目标应用。",
+      "promote_multiple_targets": "{{environment}} 中有多个应用可作为目标，请指定一个。",
+      "auto_promote_target_wrong_environment": "目标应用不在下一个环境 {{environment}} 中。",
+      "auto_promote_production_source": "自动晋级仅适用于非生产环境的应用。",
+      "auto_promote_credential": "当前凭据无法自动持续晋级。请使用用户账户，或使用可部署这两个应用的令牌。"
+    }
   }
 }

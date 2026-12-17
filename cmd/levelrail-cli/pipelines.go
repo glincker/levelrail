@@ -37,6 +37,9 @@ func pipelinesUsage(prog string) string {
   %[1]s pipelines list <app> [flags]                       list an app's pipelines
   %[1]s pipelines get <app> <name> [flags]                 show one pipeline and its definition
   %[1]s pipelines validate <file> [--json]                 validate a pipeline file locally (no API call); lint is the same command
+  %[1]s pipelines lint <file> --app A | --project ID | --instance   also warn about unknown on.pipeline names
+  %[1]s pipelines edit --file F --op JSON [--op JSON]... [flags]   apply structural edits and print the new YAML, keeping comments; ops: add_job, remove_job, rename_job, add_need, remove_need, set_stage, add_step, remove_step, move_step
+  %[1]s pipelines scoped <verb> --instance|--project <id>   pipelines without an app: list, get, save <file>, delete, run, runs, run-get, logs, cancel [--job KEY], rerun, approve, retry [--job KEY], release [--reject], artifacts [--download JOB] [--out FILE]
   %[1]s pipelines project list|apply|delete <project> ...  pipelines kept at project level; apply copies one onto an app of the project
   %[1]s pipelines project retention <project> [--keep-runs N] [--keep-days N] [--clear]   show or set how many runs and days of artifacts the project keeps
   %[1]s pipelines run-local <file> [job] [--dir D] [--env-file F] [--secret NAME[=V]]... [--param k=v]...   run jobs in local Docker (no API call)
@@ -46,12 +49,12 @@ func pipelinesUsage(prog string) string {
   %[1]s pipelines run <app> <name> [--ref R] [--sha S] [--param k=v]... [--follow | --watch] [flags]   --watch prints each job and step status change; --input is the older spelling of --param
   %[1]s pipelines runs <app> [<run-id>] [--pipeline N] [--limit N] [flags]   list runs, or show one run's jobs and steps
   %[1]s pipelines runs --all [--status S] [--app A] [--trigger T] [--pipeline N] [--limit N] [flags]   list runs across every app
-  %[1]s pipelines logs <app> <run-id> [--job KEY] [--follow] [flags]
-  %[1]s pipelines cancel <app> <run-id> [--job KEY] [flags]   cancel the run, or one job and what depends on it
-  %[1]s pipelines retry <app> <run-id> [--failed | --job KEY] [--follow] [flags]   re-run failed jobs, or one job, and what depends on them
-  %[1]s pipelines approve <app> <run-id> [--reject] [--comment TEXT] [--approval ID] [flags]   decide approval gates, or release a run held for approval
+  %[1]s pipelines logs <app>|--instance|--project ID <run-id> [--job KEY] [--follow] [flags]
+  %[1]s pipelines cancel <app>|--instance|--project ID <run-id> [--job KEY] [flags]   cancel the run, or one job and what depends on it
+  %[1]s pipelines retry <app>|--instance|--project ID <run-id> [--failed | --job KEY] [--follow] [flags]   re-run failed jobs, or one job, and what depends on them
+  %[1]s pipelines approve <app>|--instance|--project ID <run-id> [--reject] [--comment TEXT] [--approval ID] [flags]   decide approval gates, or release a run held for approval
   %[1]s pipelines sync <app> [--repo-truth=true|false] [flags]   sync pipeline files from the repository now, or set repository as source of truth
-  %[1]s pipelines artifacts <app> <run-id> [--download JOB] [--out FILE] [flags]   list a run's stored artifacts, or download one job's archive
+  %[1]s pipelines artifacts <app>|--instance|--project ID <run-id> [--download JOB] [--out FILE] [flags]   list a run's stored artifacts, or download one job's archive
   %[1]s pipelines cache <app> [--clear] [flags]            show the step cache entries of an app, or clear them
   %[1]s pipelines cache-volumes [--prune [--apply]] [flags]  list job cache volumes, or evict down to the cap (dry run unless --apply)
   %[1]s pipelines triggers <app> [flags]                   why recent git events did or did not start runs
@@ -84,7 +87,11 @@ func runPipelines(prog string, args []string, stdout, stderr io.Writer, lookupEn
 	case "get":
 		return runPipelinesGet(prog, rest, stdout, stderr, lookupEnv)
 	case "validate", "lint":
-		return runPipelinesValidate(prog, rest, stdout, stderr)
+		return runPipelinesValidate(prog, rest, stdout, stderr, lookupEnv)
+	case "edit":
+		return runPipelinesEdit(prog, rest, stdout, stderr, lookupEnv)
+	case "scoped":
+		return runPipelinesScoped(prog, rest, stdout, stderr, lookupEnv)
 	case "project":
 		return runPipelinesProject(prog, rest, stdout, stderr, lookupEnv)
 	case "run-local":
@@ -203,42 +210,67 @@ func runPipelinesList(prog string, args []string, stdout, stderr io.Writer, look
 	})
 }
 
-func runPipelinesValidate(prog string, args []string, stdout, stderr io.Writer) int {
-	fs := flag.NewFlagSet(prog+" pipelines validate", flag.ContinueOnError)
-	fs.SetOutput(stderr)
-	jsonOut := fs.Bool("json", false, "print the validation result as JSON")
-	if err := fs.Parse(reorderArgsFlagsFirst(fs, args)); err != nil {
-		if errors.Is(err, flag.ErrHelp) {
-			return exitOK
-		}
-		return exitUsage
+func runPipelinesValidate(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	c := newPipelineCmd(prog, "pipelines validate", "print the validation result as JSON", stdout, stderr)
+	app := c.fs.String("app", "", "also warn when on.pipeline names no pipeline of this app")
+	project := c.fs.String("project", "", "like --app, against the pipelines of this project id")
+	instance := c.fs.Bool("instance", false, "like --app, against the instance pipelines")
+	token, apiURL, profile, jsonOut, _, code, ok := parseAPIFlags(c.fs, args, c.ptrs, c.prog, c.stderr)
+	if !ok {
+		return code
 	}
-	if fs.NArg() != 1 {
+	if c.fs.NArg() != 1 {
 		_, _ = fmt.Fprintf(stderr, "%s: pipelines validate requires exactly one file\n", prog)
 		return exitUsage
 	}
-	data, err := os.ReadFile(fs.Arg(0))
+	file := c.fs.Arg(0)
+	data, err := os.ReadFile(file) //nolint:gosec // the operator names their own local file
 	if err != nil {
-		return reportError(stdout, stderr, *jsonOut, fmt.Errorf("read %s: %w", fs.Arg(0), err))
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("read %s: %w", file, err))
 	}
-	_, issues := pipeline.Lint(data)
+	def, issues := pipeline.Lint(data)
+	// Only a named owner needs the server; a plain lint stays offline.
+	if def != nil && def.On.Pipeline != nil && (*app != "" || *project != "" || *instance) {
+		client := apiClientFromFlags(prog, apiURL, token, profile, lookupEnv)
+		known, err := pipelineNames(context.Background(), client, *app, *project)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("list pipelines: %w", err))
+		}
+		issues = append(issues, pipeline.UnknownUpstreams(data, def, known)...)
+	}
 	failed := pipeline.HasErrors(issues)
-	if *jsonOut {
+	if jsonOut {
 		if issues == nil {
 			issues = []pipeline.Issue{}
 		}
 		_ = writeJSONValue(stdout, map[string]any{"valid": !failed, "issues": issues})
 	} else if len(issues) == 0 {
-		_, _ = fmt.Fprintf(stdout, "%s is valid\n", fs.Arg(0))
+		_, _ = fmt.Fprintf(stdout, "%s is valid\n", file)
 	} else {
 		for _, i := range issues {
-			_, _ = fmt.Fprintf(stderr, "%s:%s [%s %s]\n", fs.Arg(0), i, i.Severity, i.Rule)
+			_, _ = fmt.Fprintf(stderr, "%s:%s [%s %s]\n", file, i, i.Severity, i.Rule)
 		}
 	}
 	if failed {
 		return exitValidation
 	}
 	return exitOK
+}
+
+// pipelineNames lists the saved pipeline names of one owner; no app and no project means the instance.
+func pipelineNames(ctx context.Context, client *Client, app, project string) ([]string, error) {
+	var list []apiclient.PipelineResource
+	var err error
+	if app != "" {
+		list, err = client.ListPipelines(ctx, app)
+	} else {
+		list, err = client.ListScopedPipelines(ctx, apiclient.PipelineScope{Project: project})
+	}
+	names := make([]string, 0, len(list))
+	for _, p := range list {
+		names = append(names, p.Name)
+	}
+	return names, err
 }
 
 func runPipelinesSave(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
@@ -433,7 +465,7 @@ func followPipelineRun(prog string, client *Client, app, runID, job string, stdo
 	}
 	if ctx.Err() != nil {
 		if !jsonOut {
-			_, _ = fmt.Fprintf(stdout, "stopped following, the run keeps going. cancel it with: %s pipelines cancel %s %s\n", prog, app, runID)
+			_, _ = fmt.Fprintf(stdout, "stopped following, the run keeps going. cancel it with: %s pipelines cancel %s %s\n", prog, runRefArgs(app), runID)
 		}
 		return exitOK
 	}
@@ -491,10 +523,20 @@ func runPipelinesRuns(prog string, args []string, stdout, stderr io.Writer, look
 		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "ID\tPIPELINE\t#\tSTATUS\tTRIGGER\tREF\tSTARTED\tREPORTED\tREASON")
 		for _, r := range runs {
-			_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%s\t%s\t%s\t%s\t%s\t%s\n", r.ID, r.PipelineName, r.Number, r.Status, r.Trigger, r.Ref, r.CreatedAt.Local().Format(time.DateTime), reportSummary(r.Report), r.Reason)
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%d\t%s\t%s\t%s\t%s\t%s\t%s\n", r.ID, r.PipelineName, r.Number, r.Status, triggerSummary(r), r.Ref, r.CreatedAt.Local().Format(time.DateTime), reportSummary(r.Report), r.Reason)
 		}
 		_ = tw.Flush()
 	})
+}
+
+func triggerSummary(r apiclient.PipelineRunResource) string {
+	if r.Upstream != nil {
+		return r.Trigger + " (" + r.Upstream.Pipeline + ")"
+	}
+	if r.Alert != nil {
+		return r.Trigger + " (" + r.Alert.Rule + ")"
+	}
+	return r.Trigger
 }
 
 // reportSummary is the one-word outcome of a run's forge status post.
@@ -513,6 +555,12 @@ func reportSummary(r *apiclient.PipelineReport) string {
 func printPipelineRun(out io.Writer, r apiclient.PipelineRunResource) {
 	_, _ = fmt.Fprintf(out, "run #%d of %s: %s (%s)\n", r.Number, r.PipelineName, r.Status, r.Reason)
 	_, _ = fmt.Fprintf(out, "  trigger: %s %s\n", r.Trigger, r.Actor)
+	if r.Upstream != nil {
+		_, _ = fmt.Fprintf(out, "  started by: %s (run %s)\n", r.Upstream.Pipeline, r.Upstream.RunID)
+	}
+	if r.Alert != nil {
+		_, _ = fmt.Fprintf(out, "  started by alert: %s (%s)\n", r.Alert.Rule, r.Alert.Severity)
+	}
 	if r.CostMicros > 0 {
 		_, _ = fmt.Fprintf(out, "  est. cost: %s (%.1f compute min)\n", formatCostMicros(r.CostMicros), float64(r.ComputeSeconds)/60)
 	}
@@ -543,7 +591,7 @@ func runPipelinesLogs(prog string, args []string, stdout, stderr io.Writer, look
 	c := newPipelineCmd(prog, "pipelines logs", "print log lines as JSON", stdout, stderr)
 	job := c.fs.String("job", "", "only this job key")
 	follow := c.fs.Bool("follow", false, "keep streaming until the run finishes")
-	client, pos, of, jsonOut, code, ok := c.parse(args, 2, 2, lookupEnv)
+	client, pos, of, jsonOut, code, ok := c.parseRun(args, lookupEnv)
 	if !ok {
 		return code
 	}
@@ -566,7 +614,7 @@ func runPipelinesApprove(prog string, args []string, stdout, stderr io.Writer, l
 	reject := c.fs.Bool("reject", false, "reject the gate instead of approving it")
 	comment := c.fs.String("comment", "", "comment recorded with the decision")
 	only := c.fs.Int64("approval", 0, "decide only this approval id (default: every pending gate of the run)")
-	client, pos, of, jsonOut, code, ok := c.parse(args, 2, 2, lookupEnv)
+	client, pos, of, jsonOut, code, ok := c.parseRun(args, lookupEnv)
 	if !ok {
 		return code
 	}

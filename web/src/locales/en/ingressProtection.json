@@ -12,7 +12,11 @@
     "lastError": "Last refresh error: {{error}}",
     "saved": "Cloudflare client IP is on",
     "savedOff": "Cloudflare client IP is off",
-    "failed": "Could not change the Cloudflare client IP setting"
+    "failed": "Could not change the Cloudflare client IP setting",
+    "hint": "Real visitor IP from CF-Connecting-IP, only from Cloudflare ranges.",
+    "rangesChip": "{{count}} ranges, {{refreshed}}",
+    "refreshedAgo": "refreshed {{when}}",
+    "notRefreshed": "shipped list"
   },
   "fallbackCerts": {
     "label": "Certificates for automatic addresses",
@@ -30,6 +34,7 @@
     "reset": "Reset to default",
     "resetDone": "Fallback certificates reset to default",
     "saved": "Fallback certificate mode saved",
-    "failed": "Could not change the fallback certificate mode"
+    "failed": "Could not change the fallback certificate mode",
+    "hint": "Eager orders at once; lazy waits for the first visit to the automatic address."
   }
 }

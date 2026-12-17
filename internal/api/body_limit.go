@@ -20,7 +20,7 @@ func (rt *Router) bodyLimitMiddleware(next http.Handler) http.Handler {
 		enginePrefix = rt.authEngine.Prefix()
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if isGitPushUpload(r.URL.Path) || isSourceUpload(r) || isAssetObjectUpload(r) || isVolumeImport(r) || isDatabaseImport(r) || isSourceMapUpload(r) || isPeerBackupUpload(r) {
+		if isGitPushUpload(r.URL.Path) || isSourceUpload(r) || isAssetObjectUpload(r) || isVolumeImport(r) || isDatabaseImport(r) || isSourceMapUpload(r) || isPeerBackupUpload(r) || isContainerFileWrite(r) {
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -33,6 +33,16 @@ func (rt *Router) bodyLimitMiddleware(next http.Handler) http.Handler {
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+// isContainerFileWrite bodies are bounded by container_files.upload_max_mb in the handler, after auth.
+func isContainerFileWrite(r *http.Request) bool {
+	rest, ok := strings.CutPrefix(r.URL.Path, "/api/v1/apps/")
+	if !ok || r.Method != http.MethodPut {
+		return false
+	}
+	app, tail, ok := strings.Cut(rest, "/")
+	return ok && app != "" && tail == "container-files"
 }
 
 // isPeerBackupUpload bodies are backup files, bounded by free disk after the peer's credential check.

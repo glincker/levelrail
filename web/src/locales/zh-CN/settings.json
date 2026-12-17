@@ -80,11 +80,15 @@
       "due": "已到期",
       "grace": "宽限期内"
     },
+    "more_one": "还有 {{count}} 项未显示。",
     "more_other": "另有 {{count}} 项未显示。",
     "dryRun": "试运行",
+    "reapNow_one": "立即移除 {{count}} 项到期资源",
     "reapNow_other": "立即移除 {{count}} 个已到期项",
     "toast": {
+      "dryRun_one": "试运行：将移除 {{count}} 项资源。",
       "dryRun_other": "试运行：将移除 {{count}} 个资源。",
+      "reaped_one": "已移除 {{count}} 项残留资源。",
       "reaped_other": "已移除 {{count}} 个遗留资源。"
     }
   },
@@ -164,6 +168,7 @@
     "pause": "暂停所有 agent",
     "paused": "所有 agent 已暂停。",
     "agentTokens": "Agent 令牌",
+    "agentTokensCount_one": "存在 {{count}} 个代理令牌。",
     "agentTokensCount_other": "存在 {{count}} 个 agent 令牌。",
     "updatedBy": "最后由 {{name}} 更改。",
     "viewAudit": "在审计日志中查看 agent 活动",
@@ -174,6 +179,7 @@
       "cancel": "取消",
       "confirm": "撤销令牌",
       "revoking": "撤销中...",
+      "done_one": "已撤销 {{count}} 个代理令牌。",
       "done_other": "已撤销 {{count}} 个 agent 令牌。"
     },
     "loadFailed": "无法加载 AI 控制设置。"
@@ -221,6 +227,7 @@
       "nameRequired": "名称为必填项",
       "expiration": "过期时间",
       "never": "永不",
+      "days_one": "{{count}} 天",
       "days_other": "{{count}} 天",
       "minutes_one": "{{count}} minute",
       "minutes_other": "{{count}} minutes",
@@ -248,6 +255,7 @@
     "devFixtureBadge": "开发固件，仅限本地",
     "devFixtureRootWarning": "使用公开已知密钥的完全访问权限。绝不要将此服务器暴露到网络上。",
     "devFixtureGroup": "开发固件令牌",
+    "devFixtureGroupCount_one": "{{count}} 个令牌",
     "devFixtureGroupCount_other": "{{count}} 个令牌",
     "devFixtureGroupBody": "为本地测试预置，使用公开的密钥。绝不会在发布构建中创建。可以放心忽略。",
     "rotate": "轮换",
@@ -740,6 +748,18 @@
       "azure-devops-app": {
         "title": "Azure DevOps",
         "description": "使用个人访问令牌访问 Azure DevOps 仓库。"
+      },
+      "ssh-keys": {
+        "title": "SSH 密钥",
+        "description": "此账户保存的公钥：列出、添加和移除。"
+      },
+      "trusted-cas": {
+        "title": "受信任的 CA",
+        "description": "本服务器在系统根证书之外额外信任的根 CA 证书。"
+      },
+      "own-certificates": {
+        "title": "自有证书",
+        "description": "您的通配符证书和内部 CA 证书，用于其覆盖的所有主机。"
       }
     },
     "search": "搜索设置",
@@ -799,6 +819,7 @@
     "eyebrow": "登录",
     "title": "OAuth 登录",
     "description": "让用户使用 Google、GitHub、Microsoft 或自托管的身份提供商登录，而不是使用密码。每个人可以做什么，由其团队角色和任何 IAM 策略决定。",
+    "connectedCount_one": "已连接 {{count}} 个提供方",
     "connectedCount_other": "已连接 {{count}} 个提供商",
     "rail": {
       "label": "登录概览",
@@ -1221,6 +1242,7 @@
     "errorTitle": "无法读取控制平面健康状况",
     "retry": "重试",
     "findingsTitle": "需要关注",
+    "findingsCount_one": "{{count}} 项发现",
     "findingsCount_other": "{{count}} 项发现",
     "metricsTitle": "运行时与数据库",
     "readingChip": "当前 {{value}} / 上限 {{limit}}",
@@ -1286,7 +1308,9 @@
       "dockerStorage": "Docker storage",
       "dockerStorageValue": "{{total}}, {{reclaimable}} reclaimable",
       "certificates": "Certificates",
+      "certsAtRisk_one": "{{total}} 个中的 {{count}} 个需要处理",
       "certsAtRisk_other": "{{count}} of {{total}} need attention",
+      "certsOk_one": "{{count}} 个有效",
       "certsOk_other": "{{count}} valid"
     },
     "eyebrow": "平台",
@@ -1572,6 +1596,7 @@
     "title": "通知渠道",
     "description": "只需连接一次 Slack、Discord、Telegram、通用 Webhook 或邮件，之后即可在任何应用的部署通知中附加它。",
     "help": "通知指南",
+    "enabledCount_one": "已启用 {{count}} 个渠道",
     "enabledCount_other": "已启用 {{count}} 个渠道",
     "empty": {
       "title": "未连接通知渠道",
@@ -1581,6 +1606,7 @@
       "none": "没有人会得知部署失败",
       "noneBody": "没有连接通知渠道，因此部署结果和告警只会显示在仪表盘中。请连接一个，让它们送达你日常所在的地方。",
       "allOff": "所有渠道均已停用",
+      "allOffBody_one": "您连接的 {{count}} 个渠道已关闭，因此不会投递任何通知。请在其编辑对话框中启用。",
       "allOffBody_other": "你已连接的 {{count}} 个渠道都已关闭，因此不会投递任何内容。请在其编辑对话框中启用一个。"
     },
     "table": {
@@ -1604,14 +1630,17 @@
     "title": "镜像仓库凭据",
     "description": "通过 build.type: image 拉取私有镜像所用的用户名和密码，在 app.yaml 中按名称引用。",
     "help": "镜像仓库指南",
+    "count_one": "{{count}} 个凭据",
     "count_other": "{{count}} 个凭据",
     "empty": {
       "title": "没有镜像仓库凭据",
       "body": "添加用户名和密码（或访问令牌），以便从容器镜像仓库拉取私有镜像，并在 app.yaml 的 build.registryCredential 字段中按名称引用。"
     },
     "banner": {
+      "expired_one": "{{count}} 个镜像仓库凭据已过期",
       "expired_other": "有 {{count}} 个镜像仓库凭据已过期",
       "expiredBody": "使用已过期凭据拉取私有镜像会在下次部署时失败。请在此之前替换它。",
+      "expiring_one": "{{count}} 个镜像仓库凭据即将过期",
       "expiring_other": "有 {{count}} 个镜像仓库凭据即将过期",
       "expiringBody": "请在镜像仓库处轮换它，并在表格中显示的日期之前在这里更新。"
     },
@@ -1636,6 +1665,7 @@
       "testFailed": "“{{name}}”认证失败。",
       "usedBy": "使用方",
       "unused": "暂无",
+      "usedByMany_one": "{{count}} 个服务",
       "usedByMany_other": "{{count}} 个服务"
     },
     "cloud": {
@@ -1725,6 +1755,7 @@
     "title": "备份目标",
     "description": "作为托管数据库备份目标位置而连接的兼容 S3 的存储桶。可以是 AWS S3、Cloudflare R2 或任何其他兼容 S3 的端点。",
     "help": "备份指南",
+    "count_one": "{{count}} 个目标",
     "count_other": "{{count}} 个目标",
     "empty": {
       "title": "未连接备份目标",
@@ -1800,14 +1831,17 @@
     "title": "TLS 证书",
     "description": "每个域名的证书，无论是自动的还是自定义的，包含到期时间和续期操作。使用“立即续期”可强制立即重新签发，而不是等待下一次计划检查。",
     "help": "域名与入口指南",
+    "count_one": "{{count}} 个域名",
     "count_other": "{{count}} 个域名",
     "empty": {
       "title": "尚未配置域名",
       "body": "为应用添加域名，即可在这里查看其证书，无论是自动的还是自定义的。"
     },
     "banner": {
+      "expired_one": "{{count}} 个证书已过期",
       "expired_other": "有 {{count}} 个证书已过期",
       "expiredBody": "访问这些域名的访客会看到浏览器警告。请使用该行上的“立即续期”，或检查该域名是否仍指向此服务器。",
+      "expiring_one": "{{count}} 个证书即将过期",
       "expiring_other": "有 {{count}} 个证书即将过期",
       "expiringBody": "自动证书会自行续期。如果某个证书一直处于此状态，请在其所在行强制续期。"
     },
@@ -1823,12 +1857,15 @@
     "description": "用于 CLI、CI 和 MCP 集成的范围受限、可撤销的凭据。会话登录只负责生成令牌：令牌自己永远不能代表自己生成或撤销另一个令牌。",
     "help": "API 参考",
     "docsLink": "查看 API 文档",
+    "activeCount_one": "{{count}} 个有效令牌",
     "activeCount_other": "{{count}} 个有效令牌",
     "expiring": {
+      "title_one": "{{count}} 个令牌将在 14 天内过期",
       "title_other": "有 {{count}} 个令牌将在 14 天内过期",
       "body": "请创建具有相同访问权限的替代令牌，切换你的集成，然后撤销旧令牌。"
     },
     "banner": {
+      "title_one": "{{count}} 个根令牌永不过期",
       "title_other": "有 {{count}} 个 root 令牌永不过期",
       "body": "泄露的 root 令牌可以更改此实例上的任何内容。请撤销它，并生成一个范围更窄、带有过期时间的令牌。"
     },
@@ -1841,12 +1878,15 @@
       "empty": "没有已撤销的令牌。你撤销的令牌会显示在这里，直到被删除。",
       "revokedAt": "撤销时间",
       "confirmTitle": "删除已撤销的令牌？",
+      "confirmBody_one": "{{count}} 个已撤销的令牌将被永久删除。",
       "confirmBody_other": "{{count}} 个已撤销的令牌将被永久删除。",
       "confirmConsequence": "有效令牌不受影响。审计历史会保留使用过它们的人的名称。",
       "confirmAction": "删除已撤销的令牌",
+      "cleaned_one": "已删除 {{count}} 个已撤销的令牌。",
       "cleaned_other": "已删除 {{count}} 个已撤销的令牌。"
     },
     "attention": {
+      "title_one": "1 个令牌需要处理",
       "title_other": "有 {{count}} 个令牌问题需要关注"
     }
   },
@@ -1855,6 +1895,7 @@
     "title": "用户",
     "description": "所有有权访问此平台的人，以及每个账户可以做什么。",
     "help": "团队与角色指南",
+    "count_one": "{{count}} 个用户",
     "count_other": "{{count}} 位用户",
     "pendingInvites": "待处理的邀请",
     "empty": {
@@ -1862,6 +1903,7 @@
       "body": "请通过上方的操作邀请队友或创建用户。"
     },
     "banner": {
+      "title_one": "{{count}} 个邀请等待接受",
       "title_other": "有 {{count}} 个邀请正在等待被接受",
       "body": "被邀请者在打开其链接之前没有任何访问权限。如果链接丢失，请在下方待处理的邀请列表中再次复制它。"
     },
@@ -1947,6 +1989,7 @@
       "title": "CLI 令牌",
       "body": "每次 CLI 登录都是绑定到此服务器的令牌。撤销其中一个即可切断那台机器。"
     },
+    "waitingCount_one": "{{count}} 个登录等待中",
     "waitingCount_other": "有 {{count}} 个登录在等待",
     "rail": {
       "label": "CLI 概览",
@@ -1959,6 +2002,7 @@
     "ciHint": "是在 CI 或脚本中运行，而不是有人在键盘前操作？请使用 API 令牌，无需手动批准。",
     "ciLink": "创建 API 令牌",
     "banner": {
+      "title_one": "{{count}} 个 CLI 登录等待批准",
       "title_other": "有 {{count}} 个 CLI 登录正在等待批准",
       "body": "只有在你自己发起时才在下方批准它。如果请求方的 IP 看起来不对，请拒绝它。"
     },
@@ -2019,6 +2063,7 @@
       "revoke": "退出登录",
       "revoked": "会话已结束",
       "revokeOthers": "退出所有其他会话",
+      "revokedOthers_one": "已结束 {{count}} 个其他会话",
       "revokedOthers_other": "已结束 {{count}} 个其他会话",
       "devices": "受信任的设备",
       "devicesEmpty": "没有受信任的设备。",
@@ -2033,6 +2078,7 @@
         "cli": "CLI",
         "api": "API"
       },
+      "networks_one": "{{count}} 个网络",
       "networks_other": "{{count}} 个网络",
       "tone": {
         "live": "正在活跃",
@@ -2145,6 +2191,7 @@
     "twoFactor": {
       "title": "双重验证",
       "description": "登录时，除密码之外，还需要验证器应用中的代码。",
+      "enabled_one": "已启用。剩余 {{count}} 个恢复代码。",
       "enabled_other": "已启用。还剩 {{count}} 个恢复码。",
       "disabledHint": "未启用。添加第二步验证，使被盗的密码无法单独登录。",
       "enable": "启用双重验证",
@@ -2205,6 +2252,7 @@
     "filterPlaceholder": "按路径、方法、权限或描述筛选",
     "filterLabel": "筛选路由",
     "summary": "{{count}} 个路由，其中 {{examples}} 个带有可用示例（{{percent}}%）。没有描述的路由只是表示其注册处上方还没有文档注释，并不表示它不受支持。",
+    "routeCount_one": "{{count}} 个路由",
     "routeCount_other": "{{count}} 个路由",
     "noMatch": "没有路由匹配“{{filter}}”。"
   },
@@ -2461,6 +2509,7 @@
     "workloads": "应用和数据库",
     "apps": "个应用",
     "databases": "个数据库",
+    "failing_one": "{{count}} 个应用失败",
     "failing_other": "{{count}} 个应用失败",
     "activity": "最近活动",
     "showMore": "显示更多",
@@ -2821,19 +2870,25 @@
     "noMatches": "没有符合此筛选条件的检查。",
     "allPassedTitle": "所有检查均已通过",
     "allPassedBody": "目前没有需要处理的内容。",
+    "failedTitle_one": "{{count}} 项检查失败",
     "failedTitle_other": "{{count}} 项检查失败",
+    "warnTitle_one": "{{count}} 项检查需要关注",
     "warnTitle_other": "{{count}} 项检查需要关注",
     "reviewBelow": "下方每个问题都附有修复方法或后续步骤，并提供“重新检查”按钮。",
     "progress": "已完成 {{total}} 项检查中的 {{done}} 项",
     "streamErrorTitle": "检查流被中断",
     "streamErrorBody": "已显示目前的结果。请使用“重新运行检查”重新开始。",
     "counts": {
+      "fail_one": "{{count}} 项失败",
       "fail_other": "{{count}} 项失败",
+      "warn_one": "{{count}} 项警告",
       "warn_other": "{{count}} 项警告",
       "ok": "{{count}} 项通过",
       "unknown": "{{count}} 项未检查"
     },
+    "fixAll_one": "修复 {{count}} 个安全问题",
     "fixAll_other": "修复全部 {{count}} 个安全问题",
+    "fixAllTitle_one": "应用 {{count}} 个安全修复？",
     "fixAllTitle_other": "应用 {{count}} 个安全修复？",
     "fixAllBody": "仅包含可一键修复且安全的项目。任何会重启服务或开放访问的操作都需要单独、明确地执行。以下是这些更改：",
     "fixAllConfirm": "应用修复",
@@ -3130,6 +3185,7 @@
     },
     "optionsTitle": "选项",
     "optionsDescription": "控制执行时如何处理已知的应用。",
+    "filesChosen_one": "{{count}} 个文件已就绪",
     "filesChosen_other": "已准备 {{count}} 个文件",
     "noFiles": "在下方粘贴 YAML，或上传文件以生成计划。",
     "planAgain": "重新生成计划",
@@ -3253,6 +3309,7 @@
     "default": "默认",
     "account": "已登录为 {{name}}",
     "accountUnknown": "尚未读取账户",
+    "sources_one": "{{count}} 个 Git 源",
     "sources_other": "{{count}} 个 Git 来源",
     "scopeNote": "连接属于此控制平面，由管理员管理。任何有权读取仓库的人都可以浏览某个账户可见的内容。",
     "state": {
@@ -3275,6 +3332,7 @@
       "pending": "正在断开",
       "title": "断开 {{label}}？",
       "description": "此控制平面将停止使用该账户，并在支持的提供商处撤销其令牌。其他已连接的账户不受影响。",
+      "sources_one": "{{count}} 个 Git 源使用此账户。它会保留并显示需要重新连接，在您于同一主机上连接账户后即可恢复使用。",
       "sources_other": "{{count}} 个 Git 来源使用此账户。它们会保留并显示“需要重新连接”，在同一主机上连接账户后即可再次工作。"
     },
     "add": {
@@ -3386,6 +3444,7 @@
       "check": "检查令牌",
       "scopesFound": "权限范围：{{scopes}}",
       "scopesUnknown": "此主机不报告令牌的权限范围，系统会改为检查仓库访问权限。",
+      "repos_one": "可访问 {{count}}{{plus}} 个仓库。",
       "repos_other": "可以访问 {{count}}{{plus}} 个仓库。",
       "noRepos": "目前无法访问任何仓库。请勾选仓库相关的权限范围，或确认该账户是某个项目的成员。",
       "connected": "账户已连接",
@@ -3404,6 +3463,7 @@
     "title": "Git 连接",
     "description": "连接到此服务器的每个 Git 账户，涵盖所有主机。",
     "loadFailed": "无法加载你的 Git 账户，请稍后再试。",
+    "attention_one": "{{count}} 个账户需要处理。请重新连接，以便其应用继续部署。",
     "attention_other": "有 {{count}} 个账户需要处理。请重新连接它们，以便其应用继续部署。",
     "openSettings": "提供商设置",
     "scopes": "权限范围：{{scopes}}",
@@ -4354,7 +4414,12 @@
     "loading": "正在加载提供方...",
     "empty": "还没有密钥提供方。",
     "removeTitle": "移除 {{name}}？",
-    "removeConsequence": "在重新添加此提供方之前，引用它的应用将无法启动。"
+    "removeConsequence": "在重新添加此提供方之前，引用它的应用将无法启动。",
+    "vaultName": "密钥保管库名称",
+    "tenantId": "租户 ID",
+    "errVaultName": "请输入 3 到 24 个字母、数字或连字符组成的密钥保管库名称。",
+    "errAzureCreds": "请输入租户 ID、客户端 ID 和客户端密钥 (ID 不能包含冒号或空格)。",
+    "azureHint": "凭据为只写。三项全部留空可保留已保存的值。引用格式:"
   },
   "secretBackend": {
     "warningsTitle": "连接警告"
@@ -4453,6 +4518,7 @@
     },
     "list": {
       "label": "活动导出",
+      "sent_one": "已发送 {{count}} 条",
       "sent_other": "已发送 {{count}} 条",
       "delete": "删除",
       "deleteTitle": "删除 {{name}} 导出？",
@@ -4631,6 +4697,7 @@
     "lastSkip": "上次跳过",
     "lowDisk": "磁盘空间不足",
     "keep": "保留数量",
+    "keepValue_one": "{{count}} 个备份",
     "keepValue_other": "{{count}} 个备份",
     "floor": "最低可用空间",
     "floorValue": "{{mb}} MB",
@@ -4704,26 +4771,5 @@
       "disconnectTitle": "要断开 {{account}} 吗？",
       "disconnectEffect": "从此账户选择的应用在重新登录前将无法克隆。"
     }
-  },
-  "privateAccess": {
-    "title": "私有访问",
-    "description": "通过本机的 Tailscale 或 WireGuard 地址访问仪表盘和所选应用,并确认没有公开内容发生变化。不会存储任何密钥或令牌。",
-    "none": "此主机上未找到 Tailscale 或 WireGuard 接口。不会更改任何内容。",
-    "address": "私有地址:",
-    "dashboard": "仪表盘:",
-    "dashboardOff": "仪表盘未监听此地址。",
-    "publicNow": "当前可从互联网访问:{{count}}",
-    "moveTitle": "仅将这些应用绑定到私有地址",
-    "disabled": "移动应用已关闭。",
-    "openSettings": "打开运行时设置",
-    "apply": "绑定到私有地址",
-    "applied": "应用已绑定到私有地址",
-    "nothingNew": "没有新的内容变为公开。",
-    "newPublic": "有新的内容变为公开,请检查列表。",
-    "removed": "不再公开:{{count}}",
-    "reboundTitle": "已移至私有地址",
-    "stale": "地址已消失",
-    "revert": "还原",
-    "reverted": "已恢复之前的绑定"
   }
 }

@@ -41,7 +41,14 @@
     "manual": "Manual",
     "schedule": "Schedule",
     "api": "API",
-    "webhook": "Webhook"
+    "webhook": "Webhook",
+    "pipeline": "Pipeline",
+    "alert": "Alert",
+    "cert_renewed": "Certificate renewed"
+  },
+  "upstream": {
+    "startedBy": "Started by <run>{{name}}</run>",
+    "alert": "Started by alert {{rule}}"
   },
   "meta": {
     "title": "Trigger and parameters",
@@ -354,12 +361,104 @@
     }
   },
   "definitionGraph": {
-    "title": "Job graph",
-    "description": "Read only view of the jobs in this file and what each one needs. Edit the YAML above to change it.",
+    "title": "Design",
+    "description": "Jobs, steps and dependencies read from the YAML.",
     "needs": "Needs",
     "noDeps": "No dependencies",
     "stage": "Stage",
     "steps": "Steps",
-    "empty": "Add a job to see the graph."
+    "empty": "Add a job to see the graph.",
+    "stageOrder": "Each stage waits for the ones before it.",
+    "stale": "The YAML cannot be read right now. Showing the last readable design.",
+    "canvas": "Pipeline jobs and their dependencies",
+    "moreSteps_one": "+{{count}} more step",
+    "moreSteps_other": "+{{count}} more steps",
+    "yaml": "Pipeline YAML"
+  },
+  "page": {
+    "title": "Pipelines",
+    "description": "Automation for this server, a project or one app.",
+    "scopeLabel": "Pipeline scope",
+    "scope": {
+      "all": "All",
+      "instance": "Instance",
+      "project": "Project",
+      "app": "App"
+    },
+    "start": "Start from a template",
+    "badgeShared": "Instance or project",
+    "badgeApp": "App",
+    "shared": "Instance and project pipelines",
+    "noShared": "No instance or project pipelines yet. Pick a template above.",
+    "recentRuns": "Recent runs",
+    "appRuns": "App runs",
+    "noAppRuns": "No app pipeline runs yet.",
+    "noMatches": "No runs match these filters.",
+    "createShared": "Runs on your own nodes without an app. Run, test, approval and artifact steps only.",
+    "createApp": "Saved to the app you pick, then opened in the editor.",
+    "owner": "Owner",
+    "projectOption": "Project: {{name}}",
+    "needProject": "Create a project first.",
+    "needApp": "Create an app first.",
+    "editYaml": "Edit YAML",
+    "createOnly": "Create only",
+    "createAndRun": "Create and run",
+    "run": "Run",
+    "runNamed": "Run {{name}}",
+    "deleteNamed": "Delete {{name}}",
+    "delete": "Delete",
+    "deleteBody": "The pipeline and its run history are removed.",
+    "templates": {
+      "health-check": {
+        "title": "Scheduled health check",
+        "description": "Request a URL every 15 minutes and fail when it does not answer."
+      },
+      "approved-task": {
+        "title": "Approved task",
+        "description": "Wait for an approval, then run a maintenance command."
+      },
+      "repo-tests": {
+        "title": "Nightly repository tests",
+        "description": "Clone a repository and run its tests every night."
+      },
+      "build-artifact": {
+        "title": "Build and check an artifact",
+        "description": "Produce a file in one job, verify it in the next."
+      }
+    },
+    "design": "Design",
+    "designNamed": "Show the design of {{name}}"
+  },
+  "designer": {
+    "edit": "Edit",
+    "hint": "Select a job to change it, or drag from its dot onto another job to add a dependency.",
+    "addJob": "Add job",
+    "addToStage": "Add job to stage {{name}}",
+    "panel": "Job {{name}}",
+    "jobName": "Job name",
+    "rename": "Rename",
+    "close": "Close job panel",
+    "noStage": "No stage",
+    "addNeed": "Add need",
+    "removeNeed": "Stop needing {{name}}",
+    "moveUp": "Move step {{number}} up",
+    "moveDown": "Move step {{number}} down",
+    "removeStep": "Remove step {{number}}",
+    "stepKind": "Step type",
+    "command": "Command",
+    "channel": "Notification channel",
+    "channelHint": "Project pipelines can only use channels of their own team.",
+    "notifyWhen": "When to notify",
+    "notifyFailure": "On failure",
+    "notifyAlways": "Always",
+    "message": "Message",
+    "addStep": "Add step",
+    "removeJob": "Remove job",
+    "removeTitle": "Remove job {{name}}?",
+    "removeBody": "The job and its steps leave the YAML, and other jobs stop waiting for it.",
+    "save": "Save pipeline",
+    "saved": "Pipeline saved.",
+    "changes_one": "{{count}} change",
+    "changes_other": "{{count}} changes"
   }
 }

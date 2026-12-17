@@ -107,6 +107,7 @@ func (rt *Router) certPreflightFromReport(r *http.Request, domain, email string,
 		Existing: existingCerts(rows),
 		Domain:   domain, Email: typed, DefaultEmail: def, Staging: staging, TLSUpstream: s.TLSTerminatedUpstream,
 		Report: rep, History: rt.certLedger.Snapshot(domain), Limits: certflow.LimitsFromEnv(), Now: time.Now(),
+		InternalSuffixes: rt.internalSuffixes(r.Context()),
 	}
 	if f, ok := ingress.DefaultACMEFailures().Get(domain); ok {
 		in.LastCAError, in.LastCAErrorTime = f.Error, f.At

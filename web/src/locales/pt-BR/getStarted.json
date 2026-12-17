@@ -346,5 +346,8 @@
     "shownAgain": "O início rápido voltou ao painel.",
     "showAgainFailed": "Não foi possível restaurar o início rápido.",
     "showAgainHint": "Traz de volta a lista do primeiro deploy no painel."
+  },
+  "bubble": {
+    "show": "Mostrar progresso da configuração"
   }
 }

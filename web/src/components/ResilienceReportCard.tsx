@@ -3,13 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { RefreshCwGlassIcon, ShieldCheckGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { SettingsSection } from '@/components/settingsKit/SettingsSection'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
 import { useBrand } from '../hooks/useBrand'
@@ -17,6 +11,7 @@ import { cliCommand } from '../lib/cliCommand'
 import { useResilienceReport } from '../queries/resilience'
 import type { ChaosResult } from '../queries/resilience'
 import { formatDateTime } from '@/lib/formatDate'
+import { Summary } from '@/components/ui/summary'
 
 const STATUS_VARIANT = {
   passed: 'success',
@@ -29,7 +24,7 @@ function formatMs(ms: number): string {
 }
 
 function ResultRow({ result }: { result: ChaosResult }) {
-  const { t } = useTranslation('resilience')
+  const { t } = useTranslation(['resilience', 'settingsSections'])
   return (
     <li className="space-y-1 py-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -65,38 +60,44 @@ function ResultRow({ result }: { result: ChaosResult }) {
 
 /** ResilienceReportCard shows the last recorded chaos result per scenario, read only. */
 export function ResilienceReportCard() {
-  const { t } = useTranslation('resilience')
+  const { t } = useTranslation(['resilience', 'settingsSections'])
   const brand = useBrand()
   const { data, isLoading, isError, isFetching, refetch } =
     useResilienceReport()
 
+  const failed = data?.latest.filter((r) => r.status === 'failed').length ?? 0
+  const summary = data
+    ? t('systemPage.sections.resilienceSummary', {
+        ns: 'settingsSections',
+        passed: data.latest.filter((r) => r.status === 'passed').length,
+        total: data.latest.length,
+      })
+    : t('systemPage.sections.loading', { ns: 'settingsSections' })
+
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-start justify-between gap-3">
-          <div className="space-y-1">
-            <CardTitle className="flex items-center gap-2">
-              <ShieldCheckGlassIcon
-                className="text-tone-success"
-                size="1.4em"
-                aria-hidden="true"
-              />
-              {t('title')}
-            </CardTitle>
-            <CardDescription>{t('description')}</CardDescription>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void refetch()}
-            disabled={isFetching}
-          >
-            <RefreshCwGlassIcon size="1.4em" aria-hidden="true" />
-            {t('retry')}
-          </Button>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-3">
+    <SettingsSection
+      id="resilience-report"
+      icon={<ShieldCheckGlassIcon className="size-5" />}
+      title={t('title')}
+      description={t('description')}
+      summary={summary}
+      attention={failed > 0 ? { label: summary } : undefined}
+      actions={
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => void refetch()}
+          disabled={isFetching}
+        >
+          <RefreshCwGlassIcon size="1.4em" aria-hidden="true" />
+          {t('retry')}
+        </Button>
+      }
+      keywords={t('systemPage.sections.keywords.resilience', {
+        ns: 'settingsSections',
+      })}
+    >
+      <div className="space-y-3 p-4">
         {isLoading && <ListSkeleton rows={3} />}
         {isError && (
           <Alert variant="destructive">
@@ -134,13 +135,13 @@ export function ResilienceReportCard() {
           </ul>
         )}
         <details className="text-xs text-muted-foreground">
-          <summary className="cursor-pointer">{t('cli.summary')}</summary>
+          <Summary>{t('cli.summary')}</Summary>
           <p className="mt-2">
             <code>{cliCommand(brand, 'bench chaos run all --record')}</code>
           </p>
           <p>{t('cli.note')}</p>
         </details>
-      </CardContent>
-    </Card>
+      </div>
+    </SettingsSection>
   )
 }

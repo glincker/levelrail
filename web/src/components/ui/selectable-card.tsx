@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { CheckGlassIcon } from '@thesvg/ui-react'
 import { cn } from '@/lib/utils'
+import { LiftCheck } from './lift-check'
 
 // Keyboard-only focus ring so a mouse click never leaves a bright outline.
 const FOCUS =
@@ -47,18 +48,16 @@ export function SelectableCard({
     <button
       type="button"
       aria-pressed={selected}
+      data-selected={selected}
       disabled={disabled}
       onClick={onSelect}
-      className={selectableCardClass(
-        selected,
-        cn(
-          'banner-edge rounded-glinr-card p-4 text-left disabled:opacity-50',
-          className,
-        ),
+      className={cn(
+        'glinr-lift p-4 text-left outline-none disabled:opacity-50',
+        className,
       )}
     >
       {children}
-      <SelectedMark selected={selected} />
+      {selected ? <LiftCheck className="top-1.5 right-1.5 size-4" /> : null}
     </button>
   )
 }

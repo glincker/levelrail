@@ -21,6 +21,12 @@ const sampleValue = "sample-value"
 // Apps enforce password rules on first boot, so secret prompts need a mixed value.
 const sampleSecret = "Sample-value-1"
 
+// sampleHost stands in for an assigned domain: apps such as a PDS reject a
+// single-label hostname, and a real install always has a dotted one.
+func sampleHost(key string) string {
+	return strings.ReplaceAll(strings.ToLower(key), "_", "-") + ".localhost"
+}
+
 func main() {
 	id := flag.String("id", "", "template id under registry/templates")
 	dir := flag.String("dir", "", "template folder (overrides -id)")
@@ -70,6 +76,9 @@ func renderFolder(folder string) (string, error) {
 		for _, p := range m.Env {
 			if p.Required && p.Default == "" && p.Generate == "" {
 				in.Env[p.Key] = sampleValue
+				if base, ok := strings.CutSuffix(p.Key, "_URL"); ok {
+					in.Env[p.Key] = "https://" + sampleHost(base)
+				}
 				if p.Secret {
 					in.Env[p.Key] = sampleSecret
 				}
@@ -99,7 +108,7 @@ func render(body string) (string, error) {
 		return "", fmt.Errorf("unresolved variable %s", unresolved[0].String())
 	}
 	// Secrets are random per run at the right length; the engine owns generation.
-	tr, err := compose.TranslateMagicVars(body, func(key string) string { return strings.ToLower(key) })
+	tr, err := compose.TranslateMagicVars(body, sampleHost)
 	if err != nil {
 		return "", err
 	}

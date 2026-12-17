@@ -1,0 +1,50 @@
+{
+  "title": "Exportieren",
+  "description": "{{name}} im Format laden, das Ihr System braucht.",
+  "formatLabel": "Format",
+  "format": {
+    "pem-bundle": {
+      "name": "PEM-Bundle",
+      "hint": "Vollständige Kette als PEM-Datei, bei Schlüsselexport zusätzlich der Schlüssel in einer ZIP-Datei."
+    },
+    "pfx": {
+      "name": "PFX (PKCS#12)",
+      "hint": "Eine passwortgeschützte Datei mit Schlüssel und Kette, für Windows, IIS und Appliances."
+    },
+    "jks": {
+      "name": "Java-Keystore (PKCS#12)",
+      "hint": "Ein .p12-Keystore, den Java 9 und neuer direkt lesen."
+    },
+    "k8s-secret": {
+      "name": "Kubernetes-Secret",
+      "hint": "Ein Secret-Manifest vom Typ kubernetes.io/tls."
+    }
+  },
+  "k8s": {
+    "name": "Secret-Name",
+    "namePlaceholder": "Vom Host abgeleitet",
+    "namespace": "Namespace"
+  },
+  "key": {
+    "toggle": "Privaten Schlüssel einschließen",
+    "warning": "Wer diesen Schlüssel hat, kann sich als Ihre Website ausgeben. Der Export wird protokolliert und begrenzt. Halten Sie die Datei privat und löschen Sie sie danach.",
+    "confirm": "Zur Bestätigung {{name}} eingeben",
+    "off": "Es werden nur das Zertifikat und seine Kette exportiert, kein Schlüssel."
+  },
+  "cancel": "Abbrechen",
+  "download": "Herunterladen",
+  "preparing": "Wird vorbereitet...",
+  "done": "{{file}} exportiert",
+  "button": "Exportieren",
+  "password": {
+    "label": "Passwort",
+    "again": "Passwort wiederholen",
+    "short": "Mindestens {{count}} Zeichen verwenden.",
+    "mismatch": "Die Passwörter stimmen nicht überein.",
+    "hint": {
+      "pfx": "Wird zum Öffnen der Datei gebraucht. Es wird nicht gespeichert.",
+      "jks": "Wird zum Öffnen des Keystores gebraucht. Es wird nicht gespeichert."
+    }
+  },
+  "legacy": "Ältere Verschlüsselung für Java 8 und alte Appliances. Sie nutzt schwaches RC2 oder 3DES mit SHA1-MAC, daher nur für Java 8 oder ältere Werkzeuge verwenden."
+}

@@ -25,8 +25,20 @@ const (
 	PipelineFinallyTimeoutDefault = 10 * time.Minute
 )
 
+// KeyPipelineAlertCooldown spaces the runs one alert rule may start.
+const KeyPipelineAlertCooldown = "pipelines.alert_trigger_cooldown"
+
+// KeyPipelineAlertTimeout bounds starting the pipelines of one fired alert.
+const KeyPipelineAlertTimeout = "pipelines.alert_trigger_timeout"
+
+// KeyPipelineNotifyMaxPerRun caps the channel messages one run may send.
+const KeyPipelineNotifyMaxPerRun = "pipelines.notify_max_per_run"
+
 // KeyPipelineMaxParallel caps the shards one job may declare with parallel.
 const KeyPipelineMaxParallel = "pipelines.max_parallel"
+
+// KeyPipelineMaxChainDepth caps how many pipelines may start one another in a row.
+const KeyPipelineMaxChainDepth = "pipelines.max_chain_depth"
 
 // KeyPipelineServiceHealthTimeout is the longest wait for one job service to become healthy.
 const KeyPipelineServiceHealthTimeout = "pipelines.service_health_timeout"
@@ -47,6 +59,10 @@ func init() {
 	}
 	limit(KeyPipelineMaxParallel, "APP_PIPELINE_MAX_PARALLEL", "16", "Pipeline jobs: most parallel shards",
 		"Most shards one job may declare with parallel, from 1 to 256. A run asking for more fails. A change applies to the next run.", 1, 256)
+	limit(KeyPipelineNotifyMaxPerRun, "", "20", "Pipeline notify: most messages per run",
+		"Most messages one pipeline run may send to notification channels, from 1 to 1000. Further notify steps fail. A change applies to the next send.", 1, 1000)
+	limit(KeyPipelineMaxChainDepth, "APP_PIPELINE_MAX_CHAIN_DEPTH", "5", "Pipeline triggers: longest chain",
+		"Most pipelines that may start one another in a row through on.pipeline, from 1 to 50. A longer chain stops there, which also ends loops. A change applies to the next finished run.", 1, 50)
 	limit(KeyPipelineServiceMaxPerJob, "APP_PIPELINE_SERVICE_MAX_PER_JOB", "5", "Pipeline services: most per job",
 		"Most service containers one job may declare, from 1 to 20. A job with more fails. A change applies to the next job.", 1, 20)
 	limit(KeyPipelineServiceMemory, "APP_PIPELINE_SERVICE_MEMORY_MIB", "1024", "Pipeline services: default memory",
@@ -93,6 +109,16 @@ func init() {
 		Key: KeyPipelineFinallyTimeout, Category: CategoryDeploys, Kind: KindDuration, Default: PipelineFinallyTimeoutDefault.String(), Env: "APP_PIPELINE_FINALLY_TIMEOUT", Apply: ApplyLive,
 		CheckValue: durationRangeCheck(PipelineFinallyTimeoutFloor, PipelineFinallyTimeoutCeil),
 		Title:      "Pipeline finally block: longest run", Description: "The most a job's finally block may take, from 1s to 1h, and the limit used when a job sets no finally_timeout. A longer finally_timeout is cut to this. A change applies to the next finally block.",
+	})
+	Register(Definition{
+		Key: KeyPipelineAlertCooldown, Category: CategoryDeploys, Kind: KindDuration, Default: "10m0s", Apply: ApplyLive,
+		CheckValue: durationRangeCheck(time.Minute, 24*time.Hour),
+		Title:      "Pipeline alert trigger: cooldown", Description: "Shortest gap between two runs one alert rule may start in one pipeline, from 1m to 24h. A change applies to the next firing alert.",
+	})
+	Register(Definition{
+		Key: KeyPipelineAlertTimeout, Category: CategoryDeploys, Kind: KindDuration, Default: "30s", Apply: ApplyLive,
+		CheckValue: durationRangeCheck(time.Second, 5*time.Minute),
+		Title:      "Pipeline alert trigger: start timeout", Description: "Longest time starting the pipelines of one fired alert may take, from 1s to 5m. A change applies to the next firing alert.",
 	})
 	Register(Definition{
 		Key: KeyPipelineServiceHealthTimeout, Category: CategoryDeploys, Kind: KindDuration, Default: "2m0s", Env: "APP_PIPELINE_SERVICE_HEALTH_TIMEOUT", Apply: ApplyLive,

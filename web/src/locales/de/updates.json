@@ -728,54 +728,54 @@
     }
   },
   "quick": {
-    "channel": "Release channel",
+    "channel": "Release-Kanal",
     "dayOption": {
-      "custom": "Custom (keep current)",
-      "daily": "Every day",
-      "weekdays": "Weekdays",
-      "weekends": "Weekends"
+      "custom": "Benutzerdefiniert (aktuell beibehalten)",
+      "daily": "Jeden Tag",
+      "weekdays": "Werktags",
+      "weekends": "Am Wochenende"
     },
     "days": {
-      "custom": "on your custom schedule",
-      "daily": "every night",
-      "weekdays": "on weekdays",
-      "weekends": "on weekends"
+      "custom": "nach Ihrem eigenen Zeitplan",
+      "daily": "jede Nacht",
+      "weekdays": "werktags",
+      "weekends": "am Wochenende"
     },
     "daysLabel": "Days",
-    "error": "Could not save: {{message}}",
-    "hours": "{{hours}} h",
+    "error": "Speichern fehlgeschlagen: {{message}}",
+    "hours": "{{hours}} Std.",
     "length": "Length",
     "level": {
-      "any": "Minor and patch",
-      "label": "What to install",
-      "patch": "Patch releases"
+      "any": "Neben- und Patch-Releases",
+      "label": "Was installiert wird",
+      "patch": "Patch-Releases"
     },
-    "loadError": "Could not load automatic update settings.",
+    "loadError": "Die Einstellungen für automatische Updates konnten nicht geladen werden.",
     "more": {
-      "checks": "Safety checks",
-      "history": "Update history",
-      "restore": "Restore points"
+      "checks": "Sicherheitsprüfungen",
+      "history": "Update-Verlauf",
+      "restore": "Wiederherstellungspunkte"
     },
-    "off": "Updates are never installed on their own. You choose when to update.",
-    "paused": "Automatic updates are paused until {{date}}.",
-    "released": "Released {{date}}",
+    "off": "Updates werden nie von selbst installiert. Sie entscheiden, wann aktualisiert wird.",
+    "paused": "Automatische Updates sind bis {{date}} pausiert.",
+    "released": "Veröffentlicht am {{date}}",
     "rows": {
-      "migrations": "Database changes",
-      "notes": "Release notes",
-      "plan": "Backup and scheduling"
+      "migrations": "Datenbankänderungen",
+      "notes": "Release-Hinweise",
+      "plan": "Backup und Zeitplan"
     },
-    "save": "Save schedule",
-    "savedOff": "Automatic updates turned off.",
-    "savedOn": "Automatic updates turned on.",
-    "scheduleSaved": "Schedule saved.",
+    "save": "Zeitplan speichern",
+    "savedOff": "Automatische Updates ausgeschaltet.",
+    "savedOn": "Automatische Updates eingeschaltet.",
+    "scheduleSaved": "Zeitplan gespeichert.",
     "scheduleSummary": "{{start}} bis {{end}} {{zone}}, {{days}}",
-    "scheduleToggle": "Schedule",
+    "scheduleToggle": "Zeitplan",
     "start": "Start",
-    "title": "Automatic updates",
+    "title": "Automatische Updates",
     "undo": "Undo",
-    "zone": "Time zone",
-    "zoneHelp": "Server time zone is {{zone}}. Backups and safety checks still run first.",
-    "zoneInvalid": "Enter a valid time zone, for example Europe/Berlin.",
+    "zone": "Zeitzone",
+    "zoneHelp": "Die Serverzeitzone ist {{zone}}. Backups und Sicherheitsprüfungen laufen weiterhin zuerst.",
+    "zoneInvalid": "Geben Sie eine gültige Zeitzone ein, zum Beispiel Europe/Berlin.",
     "checkOn": "Die Hintergrundprüfung auf neue Releases ist an. Sie sucht nur; die Installation steuert der Schalter oben.",
     "checkOff": "Die Hintergrundprüfung auf neue Releases ist aus. Automatische Updates einzuschalten aktiviert sie ebenfalls.",
     "onBlocked": "Automatische Updates sind eingeschaltet, können auf diesem Server aber nicht laufen. Details im Status unten.",

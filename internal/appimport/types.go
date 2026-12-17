@@ -76,6 +76,12 @@ type DBRef struct {
 	Target string `json:"target,omitempty"`
 	// TargetHost is the connection host of Target here.
 	TargetHost string `json:"target_host,omitempty"`
+	Engine     string `json:"engine,omitempty"`
+	Version    string `json:"version,omitempty"`
+	// Managed marks a service the import can create here, Create that it will.
+	Managed bool   `json:"managed,omitempty"`
+	Create  bool   `json:"create,omitempty"`
+	NewName string `json:"new_name,omitempty"`
 }
 
 // Entry is one row of the inventory.
@@ -105,6 +111,8 @@ type Entry struct {
 	Databases   []DBRef       `json:"databases,omitempty"`
 	Verdict     string        `json:"verdict"`
 	Findings    []Finding     `json:"findings,omitempty"`
+	// attention marks which finding reasons need action; it is not stored.
+	attention map[string]bool
 }
 
 // Group is the entries of one project environment.

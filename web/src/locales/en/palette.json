@@ -232,7 +232,9 @@
       "nav-hubs-cloudflare-drift": "Opens this tab of the Cloudflare hub.",
       "nav-hubs-cloudflare-grants": "Opens this tab of the Cloudflare hub.",
       "nav-hubs-cloudflare-activity": "Opens this tab of the Cloudflare hub.",
-      "nav-hubs-cloudflare-registrar": "Opens this tab of the Cloudflare hub."
+      "nav-hubs-cloudflare-registrar": "Opens this tab of the Cloudflare hub.",
+      "settings-trusted-cas": "Manage the root CA certificates this server trusts.",
+      "settings-own-certificates": "Upload your own wildcard or internal CA certificates."
     },
     "logs": "Logs",
     "deploys": "Deploys",

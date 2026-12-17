@@ -29,7 +29,9 @@ import { failedOutcomes, type OptionOutcome } from '../../lib/deployOptions'
 import { clearDraftsByPrefix } from '../../hooks/useDraft'
 import { useIsDemo } from '../../hooks/useDemo'
 import { DemoSampleAppResult } from '../demo/DemoSampleResults'
+import type { NewAppView, SetNewAppView } from '../../lib/newAppView'
 import { SourceStep } from './SourceStep'
+import { CopyViewLink } from './CopyViewLink'
 import { FindingsStep } from './FindingsStep'
 import { ReviewStep } from './ReviewStep'
 
@@ -73,9 +75,14 @@ export interface WizardInitial {
 export function NewAppWizard({
   initial,
   connectSlot,
+  view,
+  onView,
 }: {
   initial?: WizardInitial
   connectSlot?: HTMLElement | null
+  /** URL-held state for deep links; without it the wizard keeps its own. */
+  view?: NewAppView
+  onView?: SetNewAppView
 } = {}) {
   const { t } = useTranslation('newApp')
   const navigate = useNavigate()
@@ -85,7 +92,7 @@ export function NewAppWizard({
   const linkEdits = useRef(
     initial ? { name: initial.name, port: initial.port } : null,
   )
-  const [step, setStep] = useState<StepId>('source')
+  const [localStep, setLocalStep] = useState<StepId>('source')
   const [source, setSource] = useState<GitRepoSourceValue | null>(
     draft && draft.step !== 'source' ? draft.source : (initial?.source ?? null),
   )
@@ -97,6 +104,17 @@ export function NewAppWizard({
   const createdApp = useRef<string | null>(null)
   const [sampleDone, setSampleDone] = useState(false)
   const resumeStep = useRef<StepId | null>(draft?.step ?? null)
+  // A linked later step only shows once its analysis exists; until then step 1 does.
+  const wanted = onView && view ? view.step : localStep
+  const step: StepId =
+    wanted === 'source' || (analysis && edits) ? wanted : 'source'
+  const setStep = useCallback(
+    (s: StepId) => {
+      if (onView) onView({ step: s })
+      else setLocalStep(s)
+    },
+    [onView],
+  )
 
   const analyze = useMutation({
     meta: { errorToast: false },
@@ -219,6 +237,12 @@ export function NewAppWizard({
     })
   }, [source, step, edits?.baseDirectory])
 
+  useEffect(() => {
+    if (!onView || wanted === step) return
+    if (analyze.isPending || resumeStep.current !== null) return
+    onView({ step }, { replace: true })
+  }, [onView, wanted, step, analyze.isPending])
+
   const setProject = useCallback((projectId: string) => {
     setEdits((prev) => (prev ? { ...prev, projectId } : prev))
   }, [])
@@ -227,45 +251,54 @@ export function NewAppWizard({
   const last = STEPS.length - 1
 
   return (
-    <div className="w-full max-w-4xl space-y-6">
-      <ol className="flex items-center gap-3" aria-label={t('steps.label')}>
-        {STEPS.map((s, i) => (
-          <li
-            key={s}
-            aria-current={i === current ? 'step' : undefined}
-            className={cn('flex items-center gap-3', i < last && 'flex-1')}
-          >
-            <span
-              className={cn(
-                'flex size-8 shrink-0 items-center justify-center rounded-full border text-sm font-semibold',
-                i === current
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : i < current
-                    ? 'border-primary/50 bg-muted text-foreground'
-                    : 'border-border text-muted-foreground',
-              )}
+    <div className="w-full max-w-4xl space-y-5">
+      <div className="flex items-center gap-3">
+        <ol
+          className="flex min-w-0 flex-1 items-center gap-2"
+          aria-label={t('steps.label')}
+        >
+          {STEPS.map((s, i) => (
+            <li
+              key={s}
+              aria-current={i === current ? 'step' : undefined}
+              className={cn('flex items-center gap-2', i < last && 'flex-1')}
             >
-              {i + 1}
-            </span>
-            <span
-              className={cn(
-                'text-sm whitespace-nowrap',
-                i === current
-                  ? 'font-semibold text-foreground'
-                  : 'hidden text-muted-foreground sm:inline',
-              )}
-            >
-              {t(`steps.${s}`)}
-            </span>
-            {i < last ? (
               <span
-                aria-hidden="true"
-                className="h-px min-w-4 flex-1 bg-border"
-              />
-            ) : null}
-          </li>
-        ))}
-      </ol>
+                className={cn(
+                  'flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums',
+                  i === current
+                    ? 'bg-tone-accent-solid text-background shadow-sm'
+                    : i < current
+                      ? 'bg-tone-accent-soft text-tone-accent'
+                      : 'text-muted-foreground ring-1 ring-border ring-inset',
+                )}
+              >
+                {i + 1}
+              </span>
+              <span
+                className={cn(
+                  'text-sm whitespace-nowrap',
+                  i === current
+                    ? 'font-semibold text-foreground'
+                    : 'hidden text-muted-foreground sm:inline',
+                )}
+              >
+                {t(`steps.${s}`)}
+              </span>
+              {i < last ? (
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'h-px min-w-3 flex-1',
+                    i < current ? 'bg-tone-accent-solid/50' : 'bg-border',
+                  )}
+                />
+              ) : null}
+            </li>
+          ))}
+        </ol>
+        {onView ? <CopyViewLink /> : null}
+      </div>
 
       {step === 'source' ? (
         <>
@@ -279,6 +312,8 @@ export function NewAppWizard({
               error={analyze.isError ? analyze.error.message : null}
               deploying={deploy.isPending}
               failure={failure?.message ?? null}
+              view={view}
+              onView={onView}
               onSource={(src) => {
                 run(src)
               }}

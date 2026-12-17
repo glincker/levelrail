@@ -480,6 +480,9 @@
         },
         "restarts_increasing": {
           "type": "boolean"
+        },
+        "rollout": {
+          "type": "string"
         }
       },
       "type": "object"
@@ -2347,6 +2350,12 @@
         },
         "self_heal_off": {
           "type": "boolean"
+        },
+        "self_heal_on": {
+          "type": "boolean"
+        },
+        "self_heal_override": {
+          "type": "string"
         },
         "startup": {
           "$ref": "#/components/schemas/ServiceProbe"

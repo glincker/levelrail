@@ -55,5 +55,42 @@
     "toastPendingDescription": "対象環境は保護されています。実行前に、十分な権限を持つ別のユーザーの承認が必要です。",
     "toastDoneTitle": "「{{app}}」を「{{target}}」に昇格しました。",
     "toastDoneDescription": "現在 {{image}} を実行中です。"
+  },
+  "autoPromote": {
+    "title": "監視期間後に自動昇格",
+    "hint": "新しいリリースは {{minutes}} 分間正常に稼働すると次の環境へ移ります。",
+    "targetApproval": "次: {{target}} (担当者の承認後)",
+    "targetDirect": "次: {{target}}",
+    "soak": "監視の進捗",
+    "waiting": {
+      "no_digest": "このイメージにはダイジェストもリリース ID もないため、リリースを区別できません。固定されたイメージかビルドしたイメージをデプロイしてください。",
+      "gave_up": "失敗が続いたため、このリリースの再試行を停止しました。",
+      "no_release": "昇格するリリースはまだありません。",
+      "already_promoted": "このリリースは昇格済みです。",
+      "deploy_running": "デプロイの完了を待っています。",
+      "unhealthy": "アプリが正常になるのを待っています。",
+      "soaking": "監視中です ({{percent}}% 完了)。",
+      "blocked": "ブロックされています。",
+      "frozen": "デプロイ凍結中のため待機しています。",
+      "not_allowed": "停止中: 有効にしたユーザーが両方のアプリをデプロイできなくなりました。一度オフにして再度オンにしてください。",
+      "no_target": "停止中: 次の環境または対象アプリが変更されました。一度オフにして再度オンにしてください。"
+    },
+    "last": "直近: {{time}} に {{target}} へ: {{result}}",
+    "result": {
+      "claimed": "実行中",
+      "promoted": "昇格しました",
+      "approval_pending": "承認待ち",
+      "approval_decided": "承認の状態 {{status}}",
+      "up_to_date": "すでに最新",
+      "failed": "失敗"
+    },
+    "refusal": {
+      "promote_no_next_environment": "次の環境がありません。環境を追加するか、このアプリに環境を設定してください。",
+      "promote_no_target_app": "{{environment}} に昇格先のアプリがありません。そこに作成するか、対象アプリを指定してください。",
+      "promote_multiple_targets": "{{environment}} に対象となるアプリが複数あります。1 つ指定してください。",
+      "auto_promote_target_wrong_environment": "対象アプリは次の環境 {{environment}} にありません。",
+      "auto_promote_production_source": "自動昇格は本番以外のアプリでのみ使用できます。",
+      "auto_promote_credential": "この認証情報では自動で昇格を続けられません。ユーザーアカウントか、両方のアプリをデプロイできるトークンを使用してください。"
+    }
   }
 }

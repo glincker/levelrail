@@ -722,7 +722,13 @@
       "repo": "Saisissez une URL git https ou ssh sans nom d'utilisateur ni mot de passe.",
       "branch": "Utilisez un simple nom de branche ou de tag.",
       "name": "Utilisez des lettres minuscules, des chiffres et des tirets."
-    }
+    },
+    "lead": "Une ligne pour un README. Ouvre ce tableau de bord avec le dépôt prérempli.",
+    "info": "À propos des liens de déploiement",
+    "preview": "Aperçu",
+    "format": "Format de l'extrait",
+    "url": "URL",
+    "empty": "Saisissez l'URL d'un dépôt pour obtenir un lien."
   },
   "aside": {
     "title": "Ce que vous obtiendrez",
@@ -752,5 +758,10 @@
     "more": "D'autres tags existent. Saisissez le début d'un tag pour réduire la liste.",
     "limit": "Il reste {{remaining}} téléchargements d'images sur {{limit}} dans cette fenêtre.",
     "limitLow": "Il ne reste que {{remaining}} téléchargements d'images sur {{limit}}. Connectez un jeton Docker Hub pour relever la limite."
+  },
+  "viewLink": {
+    "short": "Copier le lien",
+    "copy": "Copier un lien vers cette vue",
+    "copied": "Lien copié"
   }
 }

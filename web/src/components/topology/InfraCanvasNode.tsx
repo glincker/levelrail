@@ -14,6 +14,8 @@ import {
 } from '../../lib/infraCanvasLayout'
 import { HEALTH_DOT, HEALTH_TEXT } from '../../lib/infraCanvasTone'
 import { NodeGlyph } from './InfraCanvasGlyph'
+import { NodeFactsLine } from './InfraCanvasNodeFacts'
+import type { CanvasNodeFacts } from '../../lib/canvasNodeFacts'
 
 // Shape and icon carry the kind too, so it never relies on color alone.
 const KIND_CLASS: Partial<Record<ProjectTopologyNode['kind'], string>> = {
@@ -38,6 +40,7 @@ interface Props {
   onSelect: (id: string) => void
   onMove: (id: string, to: Point) => void
   onMoveEnd: () => void
+  facts?: CanvasNodeFacts
 }
 
 function InfraCanvasNodeBase({
@@ -52,6 +55,7 @@ function InfraCanvasNodeBase({
   onSelect,
   onMove,
   onMoveEnd,
+  facts,
 }: Props) {
   const { t } = useTranslation(['infraCanvas', 'canvas'])
   const drag = useRef<{
@@ -126,6 +130,7 @@ function InfraCanvasNodeBase({
       <button
         type="button"
         data-node-id={node.id}
+        title={node.label}
         aria-label={`${t(`kind.${node.kind}`)} ${node.label}, ${healthLabel}`}
         aria-pressed={selected}
         onPointerDown={onPointerDown}
@@ -140,7 +145,7 @@ function InfraCanvasNodeBase({
           transform: `translate3d(${position.x}px, ${position.y}px, 0)`,
         }}
         className={cn(
-          'absolute left-0 top-0 flex touch-none cursor-grab select-none items-center gap-2 rounded-lg border bg-card px-3 text-left text-sm active:cursor-grabbing',
+          'absolute left-0 top-0 flex touch-none cursor-grab select-none items-center gap-2.5 rounded-xl border bg-card px-3 text-left text-sm shadow-sm active:cursor-grabbing',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           selected ? 'border-ring' : 'border-border hover:border-ring',
           node.draft && 'border-dashed',
@@ -175,6 +180,7 @@ function InfraCanvasNodeBase({
               t(`kind.${node.kind}`)
             )}
           </span>
+          {facts ? <NodeFactsLine kind={node.kind} facts={facts} /> : null}
         </span>
         {health === 'asleep' ? (
           <span

@@ -8,7 +8,9 @@
     "web/src/routes/__root.tsx",
     "scripts/screenshots/shots-demo.yml",
     "scripts/screenshots/capture-demo.sh",
-    "internal/demo/**"
+    "internal/demo/**",
+    "scripts/screenshots/theme_plan.py",
+    "web/src/components/ThemeProvider.tsx"
   ],
   "shots": [
     {
@@ -22,6 +24,15 @@
         "web/src/components/dashboard/**",
         "web/src/components/dashboards/**",
         "web/src/routes/dashboards.tsx"
+      ],
+      "usedIn": [
+        "docs/demo.md",
+        "docs/getting-started.md",
+        "docs/product-tour.mdx",
+        "levelrail-site/src/layouts/Base.astro",
+        "levelrail-site/src/pages/index.astro",
+        "scripts/screenshots/site-names.txt",
+        "docs/assets/readme (carousel)"
       ]
     },
     {
@@ -34,6 +45,17 @@
         "web/src/routes/apps/index.tsx",
         "web/src/components/App*Row*.tsx",
         "web/src/components/NewAppMenu.tsx"
+      ],
+      "usedIn": [
+        "docs/coolify-alternative.md",
+        "docs/demo.md",
+        "docs/dokploy-alternative.md",
+        "docs/managing-apps-at-scale.md",
+        "docs/product-tour.mdx",
+        "docs/railway-alternative.md",
+        "levelrail-site/src/flow/flow-stage.tsx",
+        "levelrail-site/src/pages/index.astro",
+        "scripts/screenshots/site-names.txt"
       ]
     },
     {
@@ -46,6 +68,14 @@
         "web/src/routes/apps/$name.tsx",
         "web/src/routes/apps/$name/metrics.tsx",
         "web/src/components/Metric*.tsx"
+      ],
+      "usedIn": [
+        "docs/demo.md",
+        "docs/getting-started.md",
+        "docs/how-to/deploy-a-docker-app.md",
+        "docs/product-tour.mdx",
+        "docs/screenshots.md",
+        "docs/tutorials/debug-an-app-with-logs-and-metrics.md"
       ]
     },
     {
@@ -57,6 +87,10 @@
       "globs": [
         "web/src/routes/apps/$name/metrics.tsx",
         "web/src/components/Metric*.tsx"
+      ],
+      "usedIn": [
+        "docs/features.md",
+        "scripts/screenshots/site-names.txt"
       ]
     },
     {
@@ -69,6 +103,14 @@
         "web/src/routes/apps/$name/deploys/**",
         "web/src/components/Deploy*.tsx",
         "web/src/components/deploy*/**"
+      ],
+      "usedIn": [
+        "docs/demo.md",
+        "docs/deploying-apps-deploy-and-roll-back.md",
+        "docs/how-to/roll-back-a-deploy.md",
+        "docs/product-tour.mdx",
+        "levelrail-site/src/pages/deploys.astro",
+        "scripts/screenshots/site-names.txt"
       ]
     },
     {
@@ -81,6 +123,12 @@
         "web/src/routes/deployments.tsx",
         "web/src/components/deployments/**",
         "web/src/components/Deploy*.tsx"
+      ],
+      "usedIn": [
+        "docs/deployments-page.md",
+        "docs/how-to/roll-back-a-deploy.md",
+        "docs/product-tour.mdx",
+        "docs/tutorials/deploy-a-docker-app.md"
       ]
     },
     {
@@ -93,6 +141,15 @@
         "web/src/routes/nodes/**",
         "web/src/components/Node*.tsx",
         "web/src/components/nodes/**"
+      ],
+      "usedIn": [
+        "docs/demo.md",
+        "docs/features.md",
+        "docs/how-to/add-another-server.md",
+        "docs/multi-node.md",
+        "docs/product-tour.mdx",
+        "levelrail-site/src/pages/architecture.astro",
+        "scripts/screenshots/site-names.txt"
       ]
     },
     {
@@ -106,6 +163,9 @@
         "web/src/components/Alert*.tsx",
         "web/src/components/alertKindCopy.ts",
         "web/src/locales/en/alert*.json"
+      ],
+      "usedIn": [
+        "docs/how-to/set-up-alerts.md"
       ]
     },
     {
@@ -117,7 +177,8 @@
       "globs": [
         "web/src/routes/inbox.tsx",
         "web/src/components/inbox/**"
-      ]
+      ],
+      "usedIn": []
     },
     {
       "id": "app-releases",
@@ -129,7 +190,8 @@
         "web/src/routes/apps/$name/overview.tsx",
         "web/src/components/*Release*.tsx",
         "scripts/screenshots/demo-extra-seed.sql"
-      ]
+      ],
+      "usedIn": []
     },
     {
       "id": "app-analysis",
@@ -140,6 +202,9 @@
       "globs": [
         "web/src/routes/apps/$name/overview.tsx",
         "web/src/components/*Analysis*.tsx"
+      ],
+      "usedIn": [
+        "scripts/screenshots/site-names.txt"
       ]
     },
     {
@@ -151,6 +216,9 @@
       "globs": [
         "web/src/routes/status.tsx",
         "web/src/components/StatusPage*.tsx"
+      ],
+      "usedIn": [
+        "docs/how-to/publish-a-status-page.md"
       ]
     },
     {
@@ -163,6 +231,9 @@
         "web/src/routes/settings/status-page.tsx",
         "web/src/components/StatusPage*.tsx",
         "web/src/components/settings/**"
+      ],
+      "usedIn": [
+        "docs/how-to/publish-a-status-page.md"
       ]
     },
     {
@@ -174,6 +245,9 @@
       "globs": [
         "web/src/routes/apps/new.tsx",
         "web/src/components/newapp/**"
+      ],
+      "usedIn": [
+        "docs/how-to/deploy-a-docker-app.md"
       ]
     },
     {
@@ -187,7 +261,8 @@
         "web/src/components/SettingsCard.tsx",
         "web/src/components/SettingsScopedSidebar.tsx",
         "web/src/components/settings/**"
-      ]
+      ],
+      "usedIn": []
     },
     {
       "id": "app-runtime-options",
@@ -199,7 +274,8 @@
         "web/src/routes/apps/$name/services.tsx",
         "web/src/components/apps/RuntimeOptionsCard.tsx",
         "web/src/locales/en/runtimeOptions.json"
-      ]
+      ],
+      "usedIn": []
     },
     {
       "id": "dashboard-import",
@@ -210,7 +286,8 @@
       "globs": [
         "web/src/components/dashboard/ImportBoardDialog.tsx",
         "web/src/components/dashboard/DashboardViews.tsx"
-      ]
+      ],
+      "usedIn": []
     },
     {
       "id": "app-requests",
@@ -222,6 +299,9 @@
         "web/src/routes/apps/$name/requests.tsx",
         "web/src/components/apps/Request*.tsx",
         "web/src/components/edgeAccess/**"
+      ],
+      "usedIn": [
+        "docs/request-inspector.md"
       ]
     },
     {
@@ -234,6 +314,9 @@
         "web/src/routes/apps/$name/requests.tsx",
         "web/src/components/apps/Request*.tsx",
         "scripts/screenshots/stub_shots.py"
+      ],
+      "usedIn": [
+        "docs/request-inspector.md"
       ]
     },
     {
@@ -247,6 +330,9 @@
         "web/src/components/env/EnvHealthCard.tsx",
         "web/src/components/env/EnvRevisionsSection.tsx",
         "scripts/screenshots/stub_shots.py"
+      ],
+      "usedIn": [
+        "docs/environment-and-secrets.md"
       ]
     },
     {
@@ -260,6 +346,18 @@
         "web/src/components/databases/home/BranchesPage.tsx",
         "web/src/components/databases/home/MaskingRulesCard.tsx",
         "scripts/screenshots/stub_shots.py"
+      ],
+      "usedIn": [
+        "README.md",
+        "docs/database-backup-and-restore.md",
+        "docs/i18n/README.de.md",
+        "docs/i18n/README.es.md",
+        "docs/i18n/README.fr.md",
+        "docs/i18n/README.ja.md",
+        "docs/i18n/README.pt-BR.md",
+        "docs/i18n/README.ru.md",
+        "docs/i18n/README.zh-Hans.md",
+        "docs/assets/readme (carousel)"
       ]
     },
     {
@@ -271,6 +369,9 @@
       "globs": [
         "web/src/routes/apps/$name/services.tsx",
         "web/src/components/AppProcessesCard.tsx"
+      ],
+      "usedIn": [
+        "docs/app-spec-reference.md"
       ]
     },
     {
@@ -284,6 +385,13 @@
         "web/src/components/env/**",
         "web/src/components/*EnvOverridesEditor.tsx",
         "web/src/components/PreviewEnvExcludeRow.tsx"
+      ],
+      "usedIn": [
+        "docs/deploying-apps-configure.md",
+        "docs/environment-and-secrets.md",
+        "docs/how-to/set-environment-variables-and-secrets.md",
+        "docs/product-tour.mdx",
+        "scripts/screenshots/site-names.txt"
       ]
     },
     {
@@ -295,6 +403,9 @@
       "globs": [
         "web/src/routes/apps/$name/volumes.tsx",
         "web/src/components/AppVolume*.tsx"
+      ],
+      "usedIn": [
+        "docs/volume-files.md"
       ]
     },
     {
@@ -307,6 +418,9 @@
         "web/src/routes/accept-invite.tsx",
         "web/src/components/AcceptInviteForm.tsx",
         "web/src/lib/linkToken.ts"
+      ],
+      "usedIn": [
+        "docs/identity-and-access.md"
       ]
     },
     {
@@ -319,7 +433,109 @@
         "web/src/routes/reset-password.tsx",
         "web/src/components/ResetPasswordForm.tsx",
         "web/src/lib/linkToken.ts"
+      ],
+      "usedIn": [
+        "docs/identity-and-access.md"
+      ]
+    },
+    {
+      "id": "certificate-hub",
+      "route": "/domains/certificates",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/certificate-hub.png",
+      "globs": [
+        "web/src/routes/domains/certificates.tsx",
+        "web/src/components/certificates/**",
+        "web/src/components/Cert*.tsx"
+      ],
+      "usedIn": [
+        "docs/domain-certificates.md"
+      ]
+    },
+    {
+      "id": "certificate-hub-library",
+      "route": "/domains/certificates?view=library",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/certificate-hub-library.png",
+      "globs": [
+        "web/src/routes/domains/certificates.tsx",
+        "web/src/components/certificates/**",
+        "web/src/components/Cert*.tsx"
+      ],
+      "usedIn": [
+        "docs/domain-certificates.md"
+      ]
+    },
+    {
+      "id": "ingress-settings",
+      "route": "/settings/platform/ingress",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/ingress-settings.png",
+      "globs": [
+        "web/src/routes/settings/platform/ingress.tsx",
+        "web/src/routes/settings/platform/route.tsx",
+        "web/src/components/*Ingress*.tsx"
+      ],
+      "usedIn": [
+        "docs/domains-and-ingress.md"
+      ]
+    },
+    {
+      "id": "dns-empty",
+      "route": "/dns",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/dns-empty.png",
+      "globs": [
+        "web/src/routes/dns/index.tsx",
+        "web/src/components/Dns*.tsx",
+        "web/src/components/Cloudflare*.tsx"
+      ],
+      "usedIn": [
+        "docs/dns.md"
+      ]
+    },
+    {
+      "id": "new-app-template",
+      "route": "/apps/new?from=template",
+      "viewport": "1440x640",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/new-app-template.png",
+      "globs": [
+        "web/src/routes/apps/new.tsx",
+        "web/src/components/BrowseTemplates*.tsx",
+        "web/src/components/NewApp*.tsx"
+      ],
+      "usedIn": [
+        "docs/template-catalog.md"
+      ]
+    },
+    {
+      "id": "deploy-live-log",
+      "route": "/apps/storefront-api/deploys/dep_storefront-api_009/logs",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/deploy-live-log.png",
+      "globs": [
+        "web/src/routes/apps/$name/deploys/*.tsx",
+        "web/src/components/deploys/**"
+      ],
+      "usedIn": [
+        "docs/features.md"
       ]
     }
+  ],
+  "defaultThemes": [
+    "oled",
+    "light"
+  ],
+  "darkAlso": [
+    "dashboard-home",
+    "deploy-live-log",
+    "certificate-hub",
+    "ingress-settings"
   ]
 }

@@ -1196,6 +1196,10 @@ func TestNodeRoutes_RootToken_Succeeds(t *testing.T) {
 	}
 }
 
+func (f *fakeDrainAppStore) SetServiceSelfHealOverride(context.Context, string, string) error {
+	return nil
+}
+
 func (f *fakeDrainAppStore) UpdateServiceHealth(context.Context, string, *store.ServiceHealth) error {
 	return nil
 }

@@ -36,6 +36,7 @@
     "generic": "generic",
     "colName": "Name",
     "disabled": "Disabled",
+    "autoDisabled": "Turned off by Levelrail",
     "colState": "State",
     "stateFiring": "Firing",
     "statePending": "Pending",

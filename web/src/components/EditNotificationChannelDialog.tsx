@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { LiftCheck } from '@/components/ui/lift-check'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -129,6 +130,7 @@ export function EditNotificationChannelDialog({
   const { t } = useTranslation('attention')
   const [open, setOpen] = useState(false)
   const [verified, setVerified] = useState(false)
+  const kindRefs = useRef<(HTMLButtonElement | null)[]>([])
   const updateChannel = useUpdateNotificationChannel()
   const testChannel = useTestNotificationChannel()
   const testExisting = useTestExistingNotificationChannel()
@@ -257,25 +259,51 @@ export function EditNotificationChannelDialog({
               control={control}
               name="kind"
               render={({ field }) => (
-                <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-                  {NOTIFICATION_CHANNEL_KIND_ORDER.map((option) => {
+                <div
+                  role="radiogroup"
+                  aria-label="Channel type"
+                  className="grid grid-cols-3 gap-2 sm:grid-cols-6"
+                >
+                  {NOTIFICATION_CHANNEL_KIND_ORDER.map((option, index) => {
                     const brandIcon = CHANNEL_KIND_BRAND_ICON[option]
                     const selected = field.value === option
                     return (
                       <button
                         key={option}
                         type="button"
-                        aria-pressed={selected}
+                        role="radio"
+                        aria-checked={selected}
+                        tabIndex={selected ? 0 : -1}
+                        ref={(el) => {
+                          kindRefs.current[index] = el
+                        }}
+                        onKeyDown={(e) => {
+                          const step =
+                            e.key === 'ArrowRight' || e.key === 'ArrowDown'
+                              ? 1
+                              : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
+                                ? -1
+                                : 0
+                          if (step === 0) return
+                          e.preventDefault()
+                          const count = NOTIFICATION_CHANNEL_KIND_ORDER.length
+                          const next = (index + step + count) % count
+                          const target = NOTIFICATION_CHANNEL_KIND_ORDER[next]
+                          if (!target) return
+                          field.onChange(target)
+                          setVerified(false)
+                          kindRefs.current[next]?.focus()
+                        }}
                         onClick={() => {
                           field.onChange(option)
                           setVerified(false)
                         }}
-                        className={`flex flex-col items-center gap-1.5 rounded-lg border p-2.5 text-xs font-medium transition-colors ${
-                          selected
-                            ? 'border-primary bg-primary/5 text-foreground'
-                            : 'border-border text-muted-foreground hover:bg-muted'
-                        }`}
+                        data-selected={selected}
+                        className="glinr-lift flex flex-col items-center gap-1.5 p-2.5 text-xs font-medium outline-none"
                       >
+                        {selected ? (
+                          <LiftCheck className="top-1 right-1 size-4" />
+                        ) : null}
                         {brandIcon ? (
                           <BrandTile
                             name={brandIcon}

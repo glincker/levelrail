@@ -315,6 +315,11 @@
       "label": "Kostenanomalie",
       "description": "Wird ausgelöst, wenn eine App oder die Summe heute deutlich mehr kostet als üblich.",
       "action": "Öffne die Kostenseite, um den Haupttreiber zu sehen, und prüfe aktuelle Deploys, Skalierung und Traffic dieser App."
+    },
+    "cert_served_mismatch": {
+      "label": "Ausgeliefertes Zertifikat weicht ab",
+      "description": "Löst aus, solange ein Host ein anderes als das erwartete Zertifikat ausliefert.",
+      "action": "Öffnen Sie Zertifikate, prüfen Sie den Status des Hosts und starten Sie dann HTTPS reparieren."
     }
   },
   "budgetThreshold": {

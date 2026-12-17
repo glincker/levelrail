@@ -304,6 +304,9 @@ func (s *bootState) wireRouter() {
 	startStackDrift(ctx, logger, db, apiRouter)
 	apiRouter.StartStackSync(ctx)
 	apiRouter.StartIaCDriftCheck(ctx)
+	apiRouter.StartTLSServedCheck(ctx)
+	apiRouter.StartTLSDigest(ctx)
+	apiRouter.StartTLSLibraryRequestExpiry(ctx)
 	apiRouter.StartBranchExpiry(ctx)
 	apiRouter.StartProviderCapabilityRecheck(ctx)
 	apiRouter.StartSplitTesting(ctx)
@@ -319,7 +322,7 @@ func (s *bootState) wireRouter() {
 		return derivedBuildLimits().MaxConcurrent
 	}
 	placer := pipelinePlacer(db, agentRegistry, hostReports, runtimesettings.New(db, os.LookupEnv), pipelineLoads, pipelineSlots)
-	startPipelines(ctx, logger, b, db, secretsManager, client, agentRegistry, placer, builder, engine, deployDispatcher, apiRouter, agentDataDir)
+	s.pipelineEngine = startPipelines(ctx, logger, b, db, secretsManager, client, agentRegistry, placer, builder, engine, deployDispatcher, apiRouter, agentDataDir)
 	startExternalDatabaseMonitor(ctx, logger, db, secretsManager, client, agentRegistry)
 	httpServer := &http.Server{
 		Addr:              httpAddr(),
@@ -335,6 +338,7 @@ func (s *bootState) wireRouter() {
 	s.apiRouter = apiRouter
 	liveRouter.Store(apiRouter)
 	useSharedGitSettings(apiRouter.RuntimeSettings())
+	s.startTrustAnchors()
 	s.gateSecret = gateSecret
 	s.cpDR = cpDR
 	s.httpServer = httpServer
@@ -576,6 +580,9 @@ func (s *bootState) startReconciler() {
 		lanDomain: func(c context.Context) string {
 			return s.apiRouter.RuntimeSettings().String(c, runtimesettings.KeyIngressLANDomain)
 		},
+		internalSuffixes: func(c context.Context) []string {
+			return s.apiRouter.RuntimeSettings().List(c, runtimesettings.KeyIngressInternalSuffixes)
+		},
 		fallbackCerts: func(c context.Context) string {
 			return s.apiRouter.RuntimeSettings().String(c, runtimesettings.KeyIngressFallbackCerts)
 		},
@@ -709,6 +716,11 @@ func (s *bootState) crashBackoff(logger *slog.Logger) *application.RestartBackof
 func (s *bootState) liveness() *application.LivenessTracker {
 	if s.livenessTracker == nil {
 		s.livenessTracker = application.NewLivenessTracker()
+		if s.db != nil {
+			if err := s.livenessTracker.SetProbeStore(context.Background(), s.db, runtimesettings.MaxProbeHistory); err != nil {
+				slog.Warn("boot: probe history not restored", slog.String("error", err.Error()))
+			}
+		}
 	}
 	return s.livenessTracker
 }

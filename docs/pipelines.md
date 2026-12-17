@@ -173,6 +173,9 @@ on:
 | `manual` | someone starts it from the dashboard or a CLI login session, with the declared parameters. API tokens and CI need `api: true` |
 | `api` | an API token starts it |
 | `webhook` | another system POSTs to the pipeline's secret webhook URL |
+| `pipeline` | another pipeline of the same owner finishes (see [Start after another pipeline](/pipelines-chaining#start-after-another-pipeline)) |
+| `alert` | a named alert rule starts firing (see [Start when an alert fires](/pipelines-chaining#start-when-an-alert-fires)) |
+| `cert_renewed` | a host gets a new certificate, optionally limited by `hosts` globs (see [Do something when a certificate renews](/domain-certificates#do-something-when-a-certificate-renews)) |
 
 A trigger key with no value (`push:`) means "on, any branch". A file with no `on` block is manual and API only. Branch and tag filters accept `*` (within one path segment) and `**`. A `pull_request` trigger's `branches` filter matches the pull request's target branch.
 
@@ -360,12 +363,27 @@ Steps that run in the container: `run` (a shell script), `test` (`with.command`)
 | `deploy` | `service`, `image`, `strategy`, `wait` | Points a service at an image and waits for it to become ready. `image` defaults to the `image` output of a needed job. `strategy` is `rolling`, `recreate`, or `blue-green`. |
 | `promote` | `from`, `to` | Deploys the image currently running in `from` to `to`. |
 | `rollback` | `service` | Redeploys the previous known-good image. |
-| `notify` | `message`, `app`, `on` (`always`, `success`, `failure`) | Sends a message to the app's deploy notification targets. |
+| `notify` | `message`, `app` or `channel`, `on` (`always`, `success`, `failure`) | Sends a message to the app's deploy notification targets, or to one notification channel in project and instance pipelines. |
 | `approval` | `message`, `approvers` (`deploy`, `write`, `root`), `timeout` | Pauses the job until someone with that ability decides. |
 | `backup` | `database`, `target`, `label` | Backs up a managed database to a backup target (by ID) and waits for it. Sets the output `backup_id`. |
 | `run-job` | `command`, `app` | Runs `command` with `sh -c` as a one-off job on `app` (default: the pipeline's app) and waits for it to succeed. Needs exec access enabled on the app. Output stays in the app's job run history. |
 | `artifact-upload` | `name`, `path` | Copies files from the workspace into a run-wide artifact. |
 | `artifact-download` | `name`, `path` | Copies an artifact into the workspace. |
+
+### Notify a channel from a shared pipeline
+
+Project and instance pipelines have no app, so `notify` takes `with.channel`, a channel name or ID. With `on: failure` or `on: always` and no `if`, the step also runs after an earlier step in the job has failed.
+
+```yaml
+      - run: ./nightly.sh
+      - uses: notify
+        with:
+          channel: ops
+          on: failure
+          message: nightly job failed
+```
+
+An instance pipeline may use any channel. A project pipeline may use only channels of its own project, so not channels with no project or of another project. Channels with chat approvals or login notices are never available to it. This is checked each time the step runs. A channel that is missing or not allowed fails the step with the same message. An app pipeline that sets `with.channel` is rejected when saved. The message is cut at 1000 characters, group mentions are neutralised, and one run sends at most `pipelines.notify_max_per_run` messages (default 20).
 
 Approval steps must come before any step that uses the container, because the container is not started while a job waits. `service`, `from`, `to`, and `app` must be literal names. Steps that target a different app than the pipeline's own can only be saved by a caller with the `root` ability.
 
@@ -744,6 +762,12 @@ A step can publish an output by printing a line of the form `::set-output name=k
 Secrets come from the app's existing secrets (`PUT /api/v1/apps/{name}/secrets/{key}`, or **Environment** in the dashboard). Use <span v-pre>`${{ secrets.NAME }}`</span> in a step, or list names under a step's `secrets:` to export them as environment variables. Values are sent to the container through standard input, not command arguments, and are masked (`***`) in stored logs. A missing secret fails the step before it runs.
 
 Pipeline steps can read every secret of their own app, so treat write access to a pipeline as write access to those secrets.
+
+### Project pipelines
+
+A project pipeline reads the project's own shared env. Use <span v-pre>`${{ secrets.NAME }}`</span> for a secret variable (or list it under a step's `secrets:`), and <span v-pre>`${{ vars.NAME }}`</span> for a plain one. Secret values are masked in logs. Vars are not masked, and `if` conditions cannot read them. A name that is not in the project's env fails the step.
+
+Saving a pipeline that reads project secrets needs the `write:sensitive` ability, and reading vars needs `read`. A grant on the project alone is not enough. Every run checks that whoever saved the pipeline still has `write:sensitive`, and fails the step otherwise: save it again to fix it. Untrusted runs get neither secrets nor vars. Instance pipelines have no secrets or vars.
 
 ### Environments, approval and secret scope
 

@@ -35,7 +35,7 @@ type wizardRequest struct {
 
 func (rt *Router) decodeWizard(w http.ResponseWriter, r *http.Request) (wizardRequest, *platformimport.Discovery, bool) {
 	var req wizardRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxWizardBody)).Decode(&req); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, rt.importBodyLimit(r.Context(), maxWizardBody))).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return req, nil, false
 	}
@@ -294,7 +294,7 @@ func (rt *Router) handleMigrationChecklistStep(w http.ResponseWriter, r *http.Re
 		return
 	}
 	var req checklistStepRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxWizardBody)).Decode(&req); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, rt.importBodyLimit(r.Context(), maxWizardBody))).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}

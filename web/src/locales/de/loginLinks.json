@@ -28,6 +28,8 @@
     }
   },
   "settings": {
+    "hostMinter": "Server-Host",
+    "hostMinterUser": "Server-Host, ausgeführt als {{user}}",
     "title": "Anmeldung und Zugriff",
     "description": "Einmalige Anmeldelinks melden eine Person ohne Passwort oder Passkey an. Jeder funktioniert einmal und läuft schnell ab.",
     "adminOnly": "Nur ein Instanzadministrator kann Anmeldelinks erstellen oder widerrufen.",
@@ -44,7 +46,10 @@
     "outstanding": "Offene Links",
     "none": "Keine offenen Links.",
     "row": "{{email}}, läuft ab {{time}}",
-    "revoke": "Widerrufen"
+    "revoke": "Widerrufen",
+    "summaryOn": "Aktiv, {{count}} offen",
+    "summaryOff": "Deaktiviert",
+    "keywords": "anmeldelink einmal magischer link einladung"
   },
   "ways": {
     "title": "Andere Zugänge",
@@ -70,6 +75,8 @@
     "tokens": "API-Token",
     "tokensStatus": "Zugangsdaten für Skripte und CI",
     "cli": "CLI-Anmeldung",
-    "cliStatus": "Eine Kommandozeile mit dieser Instanz koppeln"
+    "cliStatus": "Eine Kommandozeile mit dieser Instanz koppeln",
+    "summary": "Passwort, Passkeys, Zwei-Faktor, OAuth, SSO, Tokens, CLI",
+    "keywords": "andere wege anmeldung passwort passkey oauth sso token cli"
   }
 }

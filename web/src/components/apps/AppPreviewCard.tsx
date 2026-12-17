@@ -19,6 +19,7 @@ import { AppKindCard } from './AppKindCard'
 import { isBackendKind } from '../../lib/appKind'
 import { AppLogo } from './AppMetaChips'
 import { AsleepStatus } from './AsleepStatus'
+import { RolloutPill } from './RolloutPill'
 import { isAsleepStatus } from '../../lib/appStatus'
 import { LastDeployCell } from './AppMetricCells'
 import { useAppRowMetrics } from './useAppRowMetrics'
@@ -199,6 +200,7 @@ export function AppPreviewCard({
                 : app.status.label}
             </span>
           )}
+          <RolloutPill rollout={app.summary?.rollout} />
         </div>
         <ManagedByStackTag stack={app.managed_by_stack} />
         <p className="flex items-center gap-1 text-xs text-muted-foreground">

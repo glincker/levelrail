@@ -12,8 +12,13 @@ import (
 )
 
 type fakeOps struct {
-	jobs  []string
-	grant error
+	secretsDenied error
+	jobs          []string
+	grant         error
+}
+
+func (f *fakeOps) AuthorizeSecretRefs(context.Context, store.Pipeline) error {
+	return f.secretsDenied
 }
 
 func (f *fakeOps) AuthorizeSaved(context.Context, store.Pipeline, []string, []string) error {

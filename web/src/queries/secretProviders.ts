@@ -10,7 +10,12 @@ import {
 import { ApiError, readErrorMessage } from '../lib/apiError'
 
 export type SecretProviderType =
-  'doppler' | 'infisical' | 'onepassword' | 'aws_secrets_manager'
+  | 'doppler'
+  | 'infisical'
+  | 'onepassword'
+  | 'aws_secrets_manager'
+  | 'aws_parameter_store'
+  | 'azure_key_vault'
 
 export interface SecretProvider {
   name: string

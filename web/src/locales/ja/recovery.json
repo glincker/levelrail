@@ -56,5 +56,11 @@
     "drill_overdue": "コントロールプレーンの復元テストが期限を過ぎています"
   },
   "resilience": "障害訓練に失敗しました",
-  "rehydrate": "前回のサーバー復旧: 失敗 {{failed}} 件、ブロック {{blocked}} 件"
+  "rehydrate": "前回のサーバー復旧: 失敗 {{failed}} 件、ブロック {{blocked}} 件",
+  "showMore_one": "さらに {{count}} 件を表示",
+  "showMore_other": "さらに {{count}} 件を表示",
+  "gapsShort_one": "{{count}} 件の不足",
+  "gapsShort_other": "{{count}} 件の不足",
+  "expand": "不足を表示",
+  "collapse": "不足を隠す"
 }

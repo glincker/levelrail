@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"time"
 )
 
 func newTestProject() Project {
@@ -184,5 +185,30 @@ func TestDeleteProject_DatabaseBecomesProjectLess(t *testing.T) {
 	}
 	if got.ProjectID != "" {
 		t.Errorf("ProjectID = %q after owning project was deleted, want empty (project-less, not deleted)", got.ProjectID)
+	}
+}
+
+func TestDeleteProject_RemovesScopedPipelinesAndRuns(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	proj := newTestProject()
+	if err := db.SaveProject(ctx, proj); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().UTC()
+	owner := ProjectPipelineOwner(proj.ID)
+	p, err := db.CreatePipeline(ctx, Pipeline{ID: "pl", AppName: owner, Name: "ci", YAML: "{}", CreatedAt: now, UpdatedAt: now})
+	if err != nil {
+		t.Fatal(err)
+	}
+	run, err := db.CreatePipelineRun(ctx, PipelineRun{ID: "r1", PipelineID: p.ID, AppName: owner, TriggerKind: "manual", Definition: "{}", CreatedAt: now})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := db.DeleteProject(ctx, proj.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.GetPipelineRun(ctx, run.ID); !errors.Is(err, ErrPipelineRunNotFound) {
+		t.Fatalf("run after project delete: %v, want ErrPipelineRunNotFound", err)
 	}
 }

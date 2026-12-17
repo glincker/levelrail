@@ -14,6 +14,7 @@ import {
   type AppImportSource,
 } from '../queries/appImport'
 import type { WizardSource } from '../lib/migrateSources'
+import { Summary } from '@/components/ui/summary'
 
 type Mode = 'api' | 'docker' | 'compose' | 'dokku' | 'ssh' | 'dokku-ssh'
 const API_PLATFORMS = ['coolify', 'dokploy', 'caprover'] as const
@@ -68,6 +69,7 @@ export function AppImportConnect({ reconnect, source, onCreated }: Props) {
   const picked = !!reconnect || !!source
   const [appName, setAppName] = useState('')
   const [snapshot, setSnapshot] = useState('')
+  const [project, setProject] = useState('')
   const [loopback, setLoopback] = useState(false)
   const [priv, setPriv] = useState(false)
   const [insecure, setInsecure] = useState(false)
@@ -82,6 +84,8 @@ export function AppImportConnect({ reconnect, source, onCreated }: Props) {
       token: fileMode ? '' : token,
       snapshot: fileMode ? snapshot : undefined,
       dokku_app_name: mode === 'dokku' ? appName.trim() : undefined,
+      project: mode === 'compose' ? project.trim() || undefined : undefined,
+      databases: mode === 'compose' ? 'managed' : undefined,
       allow_loopback: loopback || undefined,
       allow_private: priv || undefined,
       insecure_tls: insecure || undefined,
@@ -119,9 +123,11 @@ export function AppImportConnect({ reconnect, source, onCreated }: Props) {
                 })
               : t(`appImport.connect.mode.${mode}`)}
         </h3>
-        <p className="text-sm text-muted-foreground">
-          {t('appImport.connect.description')}
-        </p>
+        {isFileMode(mode) ? null : (
+          <p className="text-sm text-muted-foreground">
+            {t('appImport.connect.description')}
+          </p>
+        )}
       </div>
       {picked && source !== 'dokku' ? null : (
         <div className="flex flex-wrap gap-2" role="group">
@@ -175,6 +181,19 @@ export function AppImportConnect({ reconnect, source, onCreated }: Props) {
                 autoComplete="off"
                 value={appName}
                 onChange={(e) => setAppName(e.target.value)}
+              />
+            </div>
+          ) : null}
+          {mode === 'compose' ? (
+            <div className="space-y-1.5">
+              <Label htmlFor="appimport-project">
+                {t('appImport.connect.project')}
+              </Label>
+              <Input
+                id="appimport-project"
+                autoComplete="off"
+                value={project}
+                onChange={(e) => setProject(e.target.value)}
               />
             </div>
           ) : null}
@@ -260,11 +279,11 @@ export function AppImportConnect({ reconnect, source, onCreated }: Props) {
           </div>
         </div>
       )}
-      {isSSHMode(mode) ? null : (
+      {isSSHMode(mode) || isFileMode(mode) ? null : (
         <details>
-          <summary className="cursor-pointer text-sm text-muted-foreground">
+          <Summary className="text-sm text-muted-foreground">
             {t('appImport.connect.network')}
-          </summary>
+          </Summary>
           <div className="mt-2 space-y-2">
             <Label className="flex items-center gap-2 font-normal">
               <Checkbox

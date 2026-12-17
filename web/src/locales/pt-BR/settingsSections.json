@@ -1,0 +1,412 @@
+{
+  "securityPage": {
+    "sections": {
+      "index": "Ir para uma seção de segurança",
+      "sessionSummary": "{{username}}, conectado até {{until}}",
+      "sessionKeywords": "sessão login expiração conta atual",
+      "accountKeywords": "conta senha perfil métodos de login",
+      "loginProtected": "O segundo fator está ativo",
+      "loginOpen": "Nenhum segundo fator configurado",
+      "loginKeywords": "proteção de login limite de tentativas força bruta dois fatores passkey",
+      "pairingsSummary": "{{count}} pendentes",
+      "pairingsKeywords": "pareamento pendente dispositivo agente revogar código",
+      "authEngineSummary": "{{count}} de 3 recursos disponíveis",
+      "authEngineKeywords": "motor de autenticação totp passkeys oauth biblioteca versão",
+      "dockerGuardKeywords": "docker guard socket aplicar auditar negar regras modo"
+    }
+  },
+  "general": {
+    "sections": {
+      "index": "Ir para uma seção",
+      "health": {
+        "title": "Saúde"
+      },
+      "platform": {
+        "title": "Plataforma"
+      },
+      "features": {
+        "title": "Configuração de recursos",
+        "description": "Recursos opcionais do backend e se esta instância os configurou.",
+        "summary": "{{configured}} de {{total}} configurados",
+        "keywords": "recursos segredos métricas logs alertas docker",
+        "secrets": "Segredos (variáveis de ambiente criptografadas)",
+        "telemetry": "Métricas e logs",
+        "alerts": "Regras de alerta",
+        "docker": "Daemon do Docker",
+        "configured": "Configurado",
+        "notConfigured": "Não configurado",
+        "connected": "Conectado",
+        "notConnected": "Não conectado"
+      },
+      "mode": {
+        "title": "Modo"
+      },
+      "appearance": {
+        "title": "Aparência"
+      },
+      "storage": {
+        "title": "Uso de disco",
+        "summary": "{{used}} de {{total}} usados"
+      },
+      "docker": {
+        "title": "Armazenamento do Docker",
+        "description": "Espaço usado por imagens, contêineres, volumes e cache de build neste daemon.",
+        "summary": "{{total}} usados, {{reclaimable}} recuperáveis",
+        "keywords": "docker imagens contêineres volumes cache build limpar disco",
+        "fallback": "Os detalhes de uso não estão disponíveis, mas a limpeza continua funcionando.",
+        "cleanup": "Limpar o Docker"
+      },
+      "branding": {
+        "title": "Identidade visual",
+        "summaryCustom": "Personalizada: {{name}}",
+        "summaryDefault": "Marca padrão",
+        "keywords": "marca nome logo cor suporte documentação links"
+      },
+      "deploy": {
+        "title": "URLs de deploy",
+        "keywords": "deploy url cópias pública privada pré-visualização"
+      },
+      "volumes": {
+        "title": "Volumes órfãos",
+        "summary": "Volumes que nenhum contêiner usa",
+        "description": "Volumes nomeados cuja aplicação ou banco de dados foi excluído. \"Limpar agora\" acima nunca os toca; revise e remova-os aqui."
+      },
+      "certificates": {
+        "title": "Certificados",
+        "none": "Nenhum certificado emitido ainda",
+        "summary": "{{healthy}} de {{total}} saudáveis",
+        "attention": "{{count}} expirando ou expirados"
+      },
+      "secrets": {
+        "title": "Segredos e chaves",
+        "summary": "Chave mestra, chaves de criptografia e vínculos de segredos",
+        "keywords": "segredos chave mestra rotacionar criptografia chaves vínculos"
+      }
+    }
+  },
+  "notificationsPage": {
+    "sections": {
+      "index": "Seções de notificação",
+      "channels": {
+        "title": "Canais",
+        "summary_one": "{{count}} canal, {{enabled}} ativo",
+        "summary_other": "{{count}} canais, {{enabled}} ativos",
+        "keywords": "webhook email e-mail slack discord telegram notificação alerta"
+      },
+      "heartbeat": {
+        "summary": "Ping externo para um monitor escolhido",
+        "keywords": "heartbeat ping monitor disponibilidade alerta"
+      }
+    }
+  },
+  "registriesPage": {
+    "sections": {
+      "pageIndex": "Seções do registro",
+      "logins": {
+        "title": "Logins salvos",
+        "description": "Credenciais que seus builds e apps usam para baixar de registros privados.",
+        "summary_one": "{{count}} login salvo",
+        "summary_other": "{{count}} logins salvos",
+        "attention_one": "{{count}} login expirado ou expirando",
+        "attention_other": "{{count}} logins expirados ou expirando"
+      },
+      "packages": {
+        "summary_one": "{{count}} registro de pacotes",
+        "summary_other": "{{count}} registros de pacotes"
+      }
+    }
+  },
+  "gitPage": {
+    "sections": {
+      "pageIndex": "Seções do Git",
+      "description": "Contas conectadas por {{host}}.",
+      "summary_one": "{{count}} conta",
+      "summary_other": "{{count}} contas",
+      "attention_one": "{{count}} precisa reconectar",
+      "attention_other": "{{count}} precisam reconectar"
+    }
+  },
+  "systemPage": {
+    "sections": {
+      "index": "Ir para uma seção",
+      "groupSummary": "{{pass}} aprovadas, {{fix}} a corrigir",
+      "resilienceSummary": "{{passed}} de {{total}} aprovados",
+      "loading": "Carregando",
+      "keywords": {
+        "group": "doctor verificação diagnóstico saúde",
+        "reachability": "portas firewall acessível internet retorno",
+        "ups": "bateria nut energia desligamento nobreak",
+        "disk": "disco espaço volume docker livre",
+        "resilience": "caos recuperação resiliência relatório"
+      }
+    }
+  },
+  "page": {
+    "index": "Seções de atualização"
+  },
+  "agentsPage": {
+    "sections": {
+      "index": "Seções de agentes",
+      "signIn": {
+        "summary_one": "{{count}} login aguardando",
+        "summary_other": "{{count}} logins aguardando"
+      },
+      "identities": {
+        "summary_one": "{{count}} agente",
+        "summary_other": "{{count}} agentes"
+      },
+      "connect": {
+        "summary": "Configuração do cliente, token e teste de conexão"
+      },
+      "tokens": {
+        "title": "Tokens de agente",
+        "description": "Tokens emitidos para um agente de IA. Toda alteração feita com um deles é registrada com o nome do agente no log de auditoria.",
+        "summary_one": "{{count}} token",
+        "summary_other": "{{count}} tokens"
+      }
+    }
+  },
+  "aiControlPage": {
+    "sections": {
+      "index": "Seções do controle de IA",
+      "mode": {
+        "title": "Modo de acesso dos agentes",
+        "description": "Escolha o que os agentes de IA podem fazer e em quais ambientes."
+      }
+    }
+  },
+  "aiAssistantPage": {
+    "sections": {
+      "index": "Seções do assistente de IA",
+      "providers": {
+        "title": "Provedores",
+        "description": "Conecte um provedor e escolha o modelo ativo."
+      },
+      "fallback": {
+        "summary_one": "{{count}} modelo de fallback",
+        "summary_other": "{{count}} modelos de fallback"
+      },
+      "usage": {
+        "summary": "Orçamento e uso mensal de tokens"
+      }
+    }
+  },
+  "cliAccessPage": {
+    "sections": {
+      "index": "Seções do acesso à CLI",
+      "server": {
+        "summary": "Identidade que a CLI fixa no login"
+      },
+      "endpoints": {
+        "summary": "Endpoints de API acessíveis"
+      },
+      "requests": {
+        "title": "Solicitações de login",
+        "description": "Aprove ou negue uma CLI que aguarda acesso.",
+        "summary_one": "{{count}} solicitação aguardando",
+        "summary_other": "{{count}} solicitações aguardando"
+      },
+      "setup": {
+        "summary": "Instalar, apontar e entrar"
+      },
+      "clients": {
+        "summary": "Clientes de IA registrados"
+      },
+      "tokens": {
+        "summary_one": "{{count}} token",
+        "summary_other": "{{count}} tokens"
+      }
+    }
+  },
+  "controlPlaneBackupPage": {
+    "sections": {
+      "index": "Seções do backup do plano de controle",
+      "snapshots": {
+        "summary": "{{count}} instantâneos salvos",
+        "keywords": "instantâneo backup banco de dados restaurar baixar verificar simulação chave mestra",
+        "title": "Backups do plano de controle",
+        "description": "Snapshots consistentes do banco de dados desta instância."
+      },
+      "offbox": {
+        "summaryOn": "Backups externos ativados",
+        "summaryOff": "Backups externos desativados",
+        "keywords": "recuperação de desastres criptografado custódia chave restauração simulação destinatários réplica"
+      },
+      "runbook": {
+        "keywords": "runbook recuperação passos copiar markdown desastre"
+      },
+      "archives": {
+        "summary": "{{count}} pacotes de arquivo",
+        "keywords": "arquivo linhas antigas histórico restaurar baixar retenção pacotes"
+      },
+      "standby": {
+        "keywords": "standby réplica sincronizar failover segundo servidor"
+      }
+    },
+    "title": "Backup do plano de controle",
+    "description": "Snapshots do banco de dados desta instância, backups criptografados fora da máquina, custódia de chaves e simulações de restauração.",
+    "helpLabel": "Guia de recuperação de desastres",
+    "backup": {
+      "neverVerified": "nunca verificado",
+      "verified": "verificado",
+      "verificationFailed": "falha na verificação",
+      "sha256": "sha256",
+      "verifiedToast": "Backup verificado.",
+      "verifyFailedToast": "Falha na verificação: {{detail}}",
+      "verifying": "Verificando...",
+      "verify": "Verificar",
+      "download": "Baixar",
+      "delete": "Excluir",
+      "deleteTitle": "Excluir backup?",
+      "deleteBody": "<name>{{name}}</name> será removido permanentemente deste servidor. Isso não pode ser desfeito.",
+      "cancel": "Cancelar",
+      "deletedToast": "Backup excluído.",
+      "deleting": "Excluindo...",
+      "createdToast": "Backup {{name}} criado.",
+      "backingUp": "Fazendo backup...",
+      "backUpNow": "Fazer backup agora",
+      "masterKeyTitle": "A chave mestra não está incluída em um backup",
+      "masterKeyBody": "Os segredos do snapshot são criptografados com ela, então restaurar sem a mesma chave mestra os deixa ilegíveis. Guarde a chave separadamente.",
+      "empty": "Ainda não há backups. Use “Fazer backup agora” para criar o primeiro."
+    }
+  },
+  "backupTargetsPage": {
+    "sections": {
+      "index": "Seções dos destinos de backup",
+      "targets": {
+        "title": "Destinos",
+        "description": "Onde os backups são guardados e testados.",
+        "keywords": "destino de backup s3 r2 bucket sftp disco local testar adicionar excluir"
+      },
+      "local": {
+        "summary": "Último backup bom: {{when}}",
+        "keywords": "disco local status pouco espaço ignorado manter espaço livre"
+      },
+      "copies": {
+        "summaryOff": "Cópias desativadas",
+        "keywords": "segunda cópia replicar externo espelho destino"
+      },
+      "peer": {
+        "summary": "Pareie outro servidor para cópias",
+        "keywords": "servidor par parear código revogar cliente servidor para servidor"
+      }
+    },
+    "rail": {
+      "overview": "Visão geral"
+    }
+  },
+  "storagePage": {
+    "sections": {
+      "index": "Seções de armazenamento",
+      "builtin": {
+        "keywords": "armazenamento de objetos integrado s3 minio buckets local beta"
+      },
+      "destinations": {
+        "title": "Destinos",
+        "description": "Para onde backups e dumps podem ser enviados.",
+        "summary": "{{count}} destinos",
+        "keywords": "destino s3 nó disco armazenamento de objetos testar excluir adicionar"
+      },
+      "defaults": {
+        "summary": "{{set}} de {{total}} classes de dados definidas",
+        "keywords": "destino padrão backups dumps classe de dados"
+      },
+      "logArchive": {
+        "summary": "Enviar logs para um arquivo",
+        "keywords": "arquivo de logs retenção agenda escopo objetos política"
+      }
+    }
+  },
+  "drReportPage": {
+    "sections": {
+      "index": "Seções do relatório de recuperação",
+      "rehydrate": {
+        "summaryIdle": "Planeje ou execute uma recuperação completa do servidor",
+        "keywords": "reidratar recuperação completa do servidor simulação plano backups antigos restaurar"
+      },
+      "report": {
+        "title": "Último relatório",
+        "keywords": "relatório itens status restaurável falhou bloqueado ignorado"
+      }
+    }
+  },
+  "databaseUpgradesPage": {
+    "sections": {
+      "policy": {
+        "keywords": "política de atualização de banco de dados automática janela cron fuso horário verificar reverter notificar",
+        "summaryDefault": "Usando o padrão da plataforma",
+        "summaryCustom": "Política personalizada salva",
+        "summaryLoading": "Carregando política"
+      },
+      "index": "Ir para uma configuração de atualização"
+    }
+  },
+  "betaFeaturesPage": {
+    "sections": {
+      "index": "Ir para um grupo de recursos",
+      "groupSummary": "{{on}} de {{total}} ativados"
+    }
+  },
+  "ssoPage": {
+    "sections": {
+      "index": "Ir para uma seção de login único",
+      "samlSummary": "{{on}} de {{total}} conectadas",
+      "enforceOn": "SSO obrigatório para entrar",
+      "enforceOff": "Login por senha ainda permitido",
+      "certReady": "Certificado disponível",
+      "certNone": "Ainda sem certificado",
+      "samlKeywords": "saml conexão provedor de identidade idp metadados okta entra",
+      "oidcKeywords": "oidc openid connect política emissor domínio",
+      "mappingsKeywords": "mapeamento de grupos função equipe claim",
+      "enforceKeywords": "exigir sso obrigatório senha emergência root",
+      "scimKeywords": "scim provisionamento diretório token função padrão",
+      "certKeywords": "certificado do provedor de serviço sp saml assinatura",
+      "oidcSummary_one": "{{count}} política",
+      "oidcSummary_other": "{{count}} políticas",
+      "mappingsSummary_one": "{{count}} mapeamento",
+      "mappingsSummary_other": "{{count}} mapeamentos",
+      "scimSummary_one": "{{count}} token",
+      "scimSummary_other": "{{count}} tokens"
+    }
+  },
+  "sessionPolicyPage": {
+    "sections": {
+      "index": "Ir para uma seção da política de sessão",
+      "recoverySummary": "Seu endereço é {{address}}",
+      "addressBlocked": "Seu endereço {{address}} não é permitido",
+      "recoveryKeywords": "recuperação bloqueio endereço lista de permissões ip root",
+      "teamsTitle": "Políticas de equipe",
+      "teamsSummary": "{{with}} de {{total}} equipes têm política"
+    }
+  },
+  "oauthPage": {
+    "sections": {
+      "index": "Ir para um provedor de login",
+      "providerKeywords": "{{provider}} oauth login client id segredo callback"
+    }
+  },
+  "mobileDevicesPage": {
+    "sections": {
+      "index": "Ir para uma seção móvel",
+      "pairingSummary": "Código válido até {{time}}",
+      "pairingKeywords": "parear código link qr celular",
+      "devicesKeywords": "dispositivos pareados celular revogar expirado"
+    }
+  },
+  "pluginsPage": {
+    "sections": {
+      "index": "Ir para uma seção de plugins",
+      "keysKeywords": "chaves confiáveis assinatura editor chave pública",
+      "marketplaceSummary": "Navegue e instale plugins",
+      "marketplaceKeywords": "marketplace catálogo instalar fonte busca",
+      "keysSummary_one": "{{count}} chave confiável",
+      "keysSummary_other": "{{count}} chaves confiáveis",
+      "panelsSummary_one": "{{count}} painel",
+      "panelsSummary_other": "{{count}} painéis",
+      "installedSummary_one": "{{count}} plugin instalado",
+      "installedSummary_other": "{{count}} plugins instalados",
+      "needsReview_one": "{{count}} plugin precisa de revisão",
+      "needsReview_other": "{{count}} plugins precisam de revisão"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "title": "Chaves SSH",
+  "description": "Chaves públicas salvas nesta conta. Somente a parte pública é armazenada.",
+  "empty": "Ainda não há chaves SSH.",
+  "add": "Adicionar chave",
+  "adding": "Adicionando...",
+  "cancel": "Cancelar",
+  "close": "Fechar",
+  "addTitle": "Adicionar uma chave SSH",
+  "addDescription": "Cole uma chave pública no formato authorized_keys. Uma chave privada é recusada.",
+  "fields": {
+    "name": "Nome",
+    "publicKey": "Chave pública"
+  },
+  "publicKeyPlaceholder": "ssh-ed25519 AAAA...",
+  "columns": {
+    "name": "Nome",
+    "type": "Tipo",
+    "fingerprint": "Impressão digital"
+  },
+  "remove": "Remover",
+  "removeTitle": "Remover esta chave?",
+  "removeDescription": "{{name}} não será mais listada. Nada é excluído dos servidores que já confiam nela.",
+  "removing": "Removendo...",
+  "added": "Chave SSH adicionada.",
+  "removed": "Chave SSH removida.",
+  "copy": "Copiar impressão digital",
+  "copied": "Impressão digital copiada."
+}

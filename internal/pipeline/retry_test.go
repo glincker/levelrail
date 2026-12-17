@@ -3,9 +3,12 @@ package pipeline
 import (
 	"context"
 	"errors"
+	"github.com/glincker/levelrail/internal/docker"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -139,4 +142,42 @@ func sortedCopy(in []string) []string {
 		}
 	}
 	return out
+}
+
+func TestRetryAfterRunEndKeepsArtifactVolume(t *testing.T) {
+	t.Parallel()
+	var downloads atomic.Int32
+	h := newHarnessWithArtifacts(t, func(s string) execResult {
+		if strings.Contains(s, "/artifacts/out/.") && downloads.Add(1) == 1 {
+			return execResult{Exit: 1}
+		}
+		return execResult{Output: "ok\n"}
+	}, newArtifactStoreT(t, ArtifactLimits{Retention: time.Hour}))
+	rt := &orphanRuntime{fakeRuntime: h.rt}
+	h.e.cfg.InstanceID = "me"
+	h.e.cfg.Runtime = func(string) (Runtime, error) { return rt, nil }
+	run := h.start(h.save("version: 1\njobs:\n"+
+		"  a:\n    image: x\n    steps:\n      - uses: artifact-upload\n        with: {name: out, path: out}\n"+
+		"  b:\n    image: x\n    needs: [a]\n    steps:\n      - uses: artifact-download\n        with: {name: out}\n"), StartOptions{})
+	if got := h.done(run.ID); got.Status != store.PipelineStatusFailed {
+		t.Fatalf("first run = %s\n%s", got.Status, h.dump(run.ID))
+	}
+	vol := h.e.artifactsVolume(run.ID)
+	if slices.Contains(rt.dropped, vol) {
+		t.Fatal("artifact volume removed while the failed job can be retried")
+	}
+	rt.vols = []docker.NamedVolume{{Name: vol}}
+	h.e.sweepRetryVolumes(context.Background())
+	if slices.Contains(rt.dropped, vol) {
+		t.Fatal("sweep removed a volume inside retention")
+	}
+	if _, err := h.e.RetryJob(context.Background(), run.ID, "b"); err != nil {
+		t.Fatal(err)
+	}
+	if got := h.done(run.ID); got.Status != store.PipelineStatusSucceeded {
+		t.Fatalf("retried run = %s (%s)\n%s", got.Status, got.Reason, h.dump(run.ID))
+	}
+	if !slices.Contains(rt.dropped, vol) {
+		t.Fatal("artifact volume kept after the run succeeded")
+	}
 }

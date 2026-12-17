@@ -25,7 +25,8 @@
     "dashboardUrlFailed": "No se pudo guardar la URL del panel.",
     "failedTitle": "No se pudo obtener un certificado",
     "enableFailed": "No se pudo activar HTTPS.",
-    "noHostnameKnownIp": "La dirección IP pública de este servidor es {{ip}}, pero aún no tiene un nombre de host sin DNS. Define APP_PUBLIC_HOST con esa IP y reinicia, o usa tu propio dominio abajo."
+    "noHostnameKnownIp": "La dirección IP pública de este servidor es {{ip}}, pero aún no tiene un nombre de host sin DNS. Define APP_PUBLIC_HOST con esa IP y reinicia, o usa tu propio dominio abajo.",
+    "issuedDetailOwn": "Emitido por {{issuer}}, caduca el {{date}}. Viene del certificado de la biblioteca {{name}}: sube una versión nueva antes de que caduque."
   },
   "hint": {
     "unreachable": "Let's Encrypt no pudo llegar a este servidor en el puerto 80. Abre los puertos 80 y 443 en tu firewall y en el grupo de seguridad de tu proveedor de nube, y vuelve a intentarlo.",
@@ -235,5 +236,237 @@
     },
     "dnsFix": "Apunta el nombre a la IP pública de este servidor y vuelve a comprobarlo.",
     "portFix": "Abre TCP {{port}} en el firewall del host y en el grupo de seguridad de tu proveedor de nube. Algunos routers bloquean esta autocomprobación."
+  },
+  "internalCa": {
+    "title": "CA interna",
+    "download": "Descargar {{file}}",
+    "loading": "Cargando la CA interna",
+    "none": "Aún no hay CA interna. Se crea cuando se sirve el primer nombre interno por HTTPS.",
+    "expires": "Firma HTTPS para nombres internos. Válida hasta {{date}}.",
+    "fingerprint": "Huella SHA-256",
+    "trust": "Confiar en ella en su equipo",
+    "os": {
+      "macos": "macOS",
+      "debian": "Debian o Ubuntu",
+      "fedora": "Fedora o RHEL",
+      "windows": "Windows (como administrador)"
+    },
+    "firefox": "Firefox usa su propio almacén: importe el archivo en Ajustes, Certificados, Ver certificados, Autoridades."
+  },
+  "httpsFix": {
+    "title": "Arreglar mi HTTPS",
+    "checking": "Comprobando HTTPS",
+    "summary_one": "{{count}} problema encontrado, {{passed}} comprobaciones correctas",
+    "summary_other": "{{count}} problemas encontrados, {{passed}} comprobaciones correctas",
+    "severity": {
+      "ok": "Correcto",
+      "warn": "Advertencia",
+      "error": "Problema"
+    },
+    "applied": "Hecho. La comprobación se repitió."
+  },
+  "certHub": {
+    "cli": {
+      "fixHttps": "Buscar qué rompe HTTPS en este host",
+      "libraryReplace": "Previsualizar el reemplazo (quite --dry-run para guardar)",
+      "libraryRollback": "Previsualizar la vuelta a una versión anterior",
+      "requestCreate": "Crear una solicitud de firma para la CA de la empresa",
+      "requestComplete": "Subir el certificado firmado por su CA",
+      "budget": "Certificados emitidos esta semana",
+      "ctList": "Certificados en registros CT públicos que usted no emitió",
+      "ctRun": "Ejecutar ahora la comprobación del registro CT",
+      "domainsList": "Listar dominios y el estado de sus certificados",
+      "libraryAdd": "Previsualizar la adición de un certificado (quite --dry-run para guardar)",
+      "libraryCoverage": "Qué host usa qué certificado",
+      "libraryList": "Listar sus propios certificados",
+      "libraryValidate": "Comprobar un certificado y su clave antes de guardar",
+      "renew": "Renovar el primer certificado en riesgo",
+      "title": "Hágalo desde la CLI",
+      "tlsClear": "Volver a los certificados automáticos",
+      "tlsGet": "Mostrar el estado del certificado subido de este dominio",
+      "tlsSet": "Servir aquí su propio certificado",
+      "trustAdd": "Comprobar un certificado de CA antes de confiar en él",
+      "trustBundle": "Descargar el paquete de CA",
+      "trustList": "Listar las CA de confianza"
+    },
+    "autoRenewed": "Renovado automáticamente",
+    "badge": {
+      "expired": "Caducado",
+      "expiredHint": "Los visitantes ven una advertencia del navegador. Renueve o reemplace el certificado ahora.",
+      "expiring": "Por caducar",
+      "expiringHint": "Caduca pronto. La renovación debería ejecutarse sola; renuévelo ahora si no lo hace.",
+      "failed": "Renovación fallida",
+      "failedHint": "La CA rechazó el último intento. Abra los detalles para ver el motivo.",
+      "internal": "CA interna",
+      "internalHint": "Firmado por la CA integrada. Solo es de confianza donde está instalada su raíz.",
+      "own": "Subido por usted",
+      "ownHint": "Un certificado que usted subió. Lo renueva usted mismo.",
+      "pending": "No emitido",
+      "pendingHint": "Todavía no se ha emitido ningún certificado para este nombre de host.",
+      "proxy": "Gestionado por proxy",
+      "proxyHint": "Un proxy delante emite y renueva este certificado.",
+      "public": "Público",
+      "publicHint": "Emitido por una CA pública mediante ACME y renovado automáticamente.",
+      "revoked": "Revocado",
+      "revokedHint": "La CA revocó este certificado.",
+      "staging": "De pruebas",
+      "stagingHint": "Emitido por una CA de pruebas. Los navegadores no confían en él.",
+      "stalled": "Renovación detenida",
+      "stalledHint": "Los últimos intentos de renovación no terminaron.",
+      "unused": "Sin aplicación",
+      "unusedHint": "Ninguna aplicación ni sitio usa ya este nombre de host.",
+      "wildcard": "Comodín",
+      "wildcardHint": "Cubre todos los subdominios de un nivel."
+    },
+    "description": "Todos los certificados que sirven sus dominios, sus subidas propias y las CA en las que confía, en un solo lugar.",
+    "detail": {
+      "alerts": "Alertas de caducidad",
+      "alertsCount_one": "Las alertas de caducidad van a {{count}} canal",
+      "alertsCount_other": "Las alertas de caducidad van a {{count}} canales",
+      "app": "Aplicación {{name}}",
+      "connected": "Conectado en Levelrail",
+      "description": "Qué cubre este certificado, quién lo emitió y qué lo usa.",
+      "dnsSource": "Fuente DNS",
+      "facts": "Datos del certificado",
+      "issuer": "Emisor",
+      "lastRenewal": "Última renovación",
+      "manageAlerts": "Gestionar",
+      "names": "Nombres cubiertos",
+      "namesCount_one": "{{count}} nombre cubierto",
+      "namesCount_other": "{{count}} nombres cubiertos",
+      "nextRetry": "Próximo reintento",
+      "noApps": "Ninguna aplicación usa este certificado.",
+      "notIssued": "Aún no emitido",
+      "ocsp": "Revocación",
+      "openDomain": "Abrir dominio",
+      "source": "Origen",
+      "validFrom": "Válido desde",
+      "validTo": "Válido hasta",
+      "libraryServed": "Servido por el certificado de la biblioteca {{name}}"
+    },
+    "filter": {
+      "all": "Todos",
+      "internal": "Interno",
+      "own": "Propios",
+      "public": "Público",
+      "risk": "En riesgo",
+      "wildcard": "Comodín"
+    },
+    "filterLabel": "Filtrar certificados",
+    "info": {
+      "domains": "Haga clic en una fila para ver los detalles. Renovar corrige la mayoría de los certificados en riesgo en su lugar.",
+      "library": "Los certificados comodín e internos que sube se sirven a todos los hosts que cubren.",
+      "settings": "Valores predeterminados de HTTPS, presupuesto de emisión y vigilancia de Certificate Transparency.",
+      "trust": "Las CA raíz añadidas aquí son de confianza para los builds y los agentes, además de las raíces del sistema."
+    },
+    "listLabel": "Certificados",
+    "noApp": "Sin aplicación",
+    "noMatch": "Ningún certificado coincide con este filtro. Borre la búsqueda o elija Todos.",
+    "openDetail": "Abrir los detalles del certificado de {{domain}}",
+    "renewal": {
+      "failed": "fallida",
+      "ok": "exitosa"
+    },
+    "search": "Buscar certificados",
+    "searchPlaceholder": "Buscar dominio, aplicación o emisor",
+    "source": {
+      "acme": "Automático (ACME o interno)",
+      "custom": "Subido por usted",
+      "proxy": "Proxy delante"
+    },
+    "tab": {
+      "domains": "En uso",
+      "library": "Certificados propios",
+      "settings": "Configuración",
+      "trust": "CA de confianza"
+    },
+    "tabsLabel": "Vistas de certificados",
+    "title": "Certificados",
+    "unknownIssuer": "Emisor desconocido",
+    "uploadOwn": "Subir certificado",
+    "ocsp": {
+      "good": "Válido",
+      "revoked": "Revocado",
+      "unknown": "Desconocido",
+      "no_staple": "Sin grapar",
+      "stale": "Desactualizado",
+      "no_responder": "Sin respondedor (la CA no publica ninguno)"
+    },
+    "offlineHint": "Funciona sin internet: los nombres cubiertos aquí omiten Let's Encrypt.",
+    "daysLeft_one": "Queda {{count}} día",
+    "daysLeft_other": "Quedan {{count}} días",
+    "timeline": {
+      "label": "Cronología de caducidad",
+      "filterLabel": "Filtrar por estado",
+      "expired": "Caducados",
+      "later": "Después",
+      "marker": "{{name}}, caduca en {{when}}",
+      "urgentExpired": "{{name}} ha caducado",
+      "urgentSoon_one": "{{name}}: queda {{count}} día",
+      "urgentSoon_other": "{{name}}: quedan {{count}} días",
+      "health": {
+        "expired": "Caducados",
+        "expiring": "Por caducar",
+        "healthy": "Válidos",
+        "unused": "Sin uso"
+      }
+    },
+    "yearsLeft_one": "Queda {{count}} año",
+    "yearsLeft_other": "Quedan {{count}} años"
+  },
+  "served": {
+    "title": "Certificados servidos",
+    "allOk": "Todo como se espera",
+    "problems_one": "{{count}} host difiere",
+    "problems_other": "{{count}} hosts difieren",
+    "checkedAt": "Comprobado {{when}}.",
+    "never": "Aún no se ha comprobado.",
+    "loading": "Cargando la última comprobación",
+    "every_one": "Se ejecuta cada {{count}} minuto.",
+    "every_other": "Se ejecuta cada {{count}} minutos.",
+    "scheduleOff": "La programación está desactivada.",
+    "settings": "Ajustes",
+    "save": "Guardar",
+    "checkNow": "Comprobar ahora",
+    "checking": "Comprobando",
+    "cooldown": "Se comprobó hace menos de un minuto. Vuelva a intentarlo en breve.",
+    "skipped_one": "Se omitió {{count}} host por superar el límite.",
+    "skipped_other": "Se omitieron {{count}} hosts por superar el límite.",
+    "expected": "Esperado",
+    "served": "Servido",
+    "detail": "Detalle",
+    "nothing": "No se sirvió nada",
+    "hostUnchecked": "Este host no entró en la última comprobación.",
+    "status": {
+      "ok": "Correcto",
+      "mismatch": "No coincide",
+      "expiring": "Por caducar",
+      "handshake_error": "Falló el handshake",
+      "not_covered": "Sin cobertura"
+    },
+    "source": {
+      "app_upload": "Subido a la app",
+      "library": "Certificado propio",
+      "automatic": "Automático"
+    },
+    "expiringCount_one": "{{count}} host caduca pronto",
+    "expiringCount_other": "{{count}} hosts caducan pronto"
+  },
+  "renewHooks": {
+    "title": "Al renovar",
+    "howTo": "Cómo configurarlo",
+    "empty": "Aún no se ejecuta nada. Suscriba un webhook a cert.renewed o añada on: cert_renewed a un pipeline.",
+    "rootOnly": "Solo el usuario root puede ver esta lista.",
+    "kind": {
+      "webhook": "Webhook",
+      "pipeline": "Pipeline"
+    },
+    "allHosts": "Todos los hosts",
+    "disabled": "Desactivado",
+    "host": "Host de prueba",
+    "test": "Enviar prueba",
+    "sent": "Evento de prueba enviado.",
+    "cooldown": "Se acaba de enviar una prueba. Vuelva a intentarlo en un minuto.",
+    "channels": "Webhooks de eventos"
   }
 }

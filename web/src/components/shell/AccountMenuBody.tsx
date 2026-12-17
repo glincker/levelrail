@@ -4,6 +4,7 @@ import {
   BookOpenGlassIcon,
   ChevronRightGlassIcon,
   CircleQuestionMarkGlassIcon,
+  ListChecksGlassIcon,
   LogOutGlassIcon,
   MessageCircleGlassIcon,
   MonitorGlassIcon,
@@ -25,6 +26,7 @@ import { TeamRoleBadge } from '../teams/TeamRoleBadge'
 import type { TeamRole } from '../../queries/teams'
 import { useTheme, type Theme } from '../ThemeProvider'
 import { useQuickstartRestore } from '../../queries/meQuickstart'
+import { useCanShowGuideBubble } from '../../lib/getStartedBubble'
 import { useAttentionSummary } from './useAttentionSummary'
 import type { ReactNode } from 'react'
 
@@ -136,6 +138,7 @@ export default function AccountMenuBody({
     done: tg('quickstart.shownAgain'),
     failed: tg('quickstart.showAgainFailed'),
   })
+  const bubble = useCanShowGuideBubble()
   return (
     <>
       <div className="flex items-center gap-3 border-b border-foreground/10 px-3 py-3">
@@ -200,6 +203,12 @@ export default function AccountMenuBody({
           >
             <RocketGlassIcon size="1.4em" />
             {tg('quickstart.showAgain')}
+          </DropdownMenuItem>
+        ) : null}
+        {bubble.can ? (
+          <DropdownMenuItem onClick={bubble.show}>
+            <ListChecksGlassIcon size="1.4em" />
+            {tg('bubble.show')}
           </DropdownMenuItem>
         ) : null}
         <DropdownMenuLinkItem render={<Link to="/help" />}>

@@ -1,3 +1,4 @@
+import { Summary } from '@/components/ui/summary'
 import { useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
@@ -67,14 +68,14 @@ export function PresetPicker({
       </div>
       {preview}
       <details open={selected === null ? true : undefined} className="group">
-        <summary className="cursor-pointer text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+        <Summary className="text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
           {t('presets.customValues')}
           {selected === null ? (
             <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-xs text-foreground">
               {t('presets.custom')}
             </span>
           ) : null}
-        </summary>
+        </Summary>
         <div className="pt-3">{children}</div>
       </details>
     </div>

@@ -12,7 +12,7 @@ import (
 const explainLogTail = 60
 
 type listPipelineRunsInput struct {
-	Name     string `json:"name" jsonschema:"the app's name"`
+	Name     string `json:"name" jsonschema:"app name, @instance or @project:<id>"`
 	Pipeline string `json:"pipeline,omitempty" jsonschema:"only runs of this pipeline name"`
 	Limit    int    `json:"limit,omitempty" jsonschema:"maximum runs to return, newest first (default 20)"`
 }
@@ -24,6 +24,8 @@ type pipelineRunInput struct {
 
 type pipelineRunsOutput struct {
 	Runs []apiclient.PipelineRunResource `json:"runs"`
+	// Pipelines lists shared pipelines, typed any to keep the tool schema small.
+	Pipelines any `json:"pipelines,omitempty"`
 }
 
 // pipelineRunExplanation is the facts an agent needs to reason about a run;
@@ -46,7 +48,7 @@ func registerPipelineTools(server *mcp.Server, client *apiclient.Client) {
 	registerPipelineOverviewTools(server, client)
 	addTool(server, &mcp.Tool{
 		Name:        "list_pipeline_runs",
-		Description: "List an app's CI/CD pipeline runs, newest first, with status, trigger, ref and reason. Filter by pipeline name.",
+		Description: "List CI/CD pipeline runs of an app or shared scope, newest first. @ names also list its pipelines.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in listPipelineRunsInput) (*mcp.CallToolResult, pipelineRunsOutput, error) {
 		runs, err := client.ListPipelineRuns(ctx, in.Name, in.Pipeline, in.Limit)
 		if err != nil {
@@ -55,7 +57,15 @@ func registerPipelineTools(server *mcp.Server, client *apiclient.Client) {
 		if runs == nil {
 			runs = []apiclient.PipelineRunResource{}
 		}
-		return nil, pipelineRunsOutput{Runs: runs}, nil
+		out := pipelineRunsOutput{Runs: runs}
+		if scope, ok := apiclient.ScopeOfRunRef(in.Name); ok {
+			list, err := client.ListScopedPipelines(ctx, scope)
+			if err != nil {
+				return nil, pipelineRunsOutput{}, fmt.Errorf("list shared pipelines of %q: %w", in.Name, err)
+			}
+			out.Pipelines = list
+		}
+		return nil, out, nil
 	})
 
 	addTool(server, &mcp.Tool{

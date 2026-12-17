@@ -20,6 +20,9 @@ export type PipelineTrigger =
   | 'schedule'
   | 'api'
   | 'webhook'
+  | 'pipeline'
+  | 'alert'
+  | 'cert_renewed'
 
 export interface PipelineRunBrief {
   id: string
@@ -30,6 +33,9 @@ export interface PipelineRunBrief {
 export interface Pipeline {
   id: string
   app: string
+  // scope and project say who owns it; app is empty outside the app scope.
+  scope?: 'app' | 'project' | 'instance'
+  project?: string
   name: string
   source: string
   enabled: boolean
@@ -125,6 +131,9 @@ export interface PipelineRun {
   pipeline_id: string
   pipeline_name: string
   app: string
+  // Set for project and instance runs, whose app is empty.
+  scope?: 'app' | 'project' | 'instance'
+  project?: string
   number: number
   trigger: PipelineTrigger
   actor?: string
@@ -134,6 +143,8 @@ export interface PipelineRun {
   rerun_note?: string
   payload_bytes?: number
   payload_type?: string
+  upstream?: { run_id: string; pipeline: string }
+  alert?: { rule: string; severity: string; app?: string }
   status: PipelineStatus
   reason?: string
   created_at: string
@@ -367,6 +378,29 @@ export interface PipelineGraphNode {
   depth: number
   needs: string[]
   steps: string[]
+  /** Steps as written in the file, the indexes edit operations use. */
+  source_steps?: string[]
+}
+
+export type PipelineEditOp =
+  | { op: 'add_job'; job: string; stage?: string }
+  | { op: 'remove_job'; job: string }
+  | { op: 'rename_job'; job: string; to: string }
+  | { op: 'add_need' | 'remove_need'; job: string; need: string }
+  | { op: 'set_stage'; job: string; stage: string }
+  | {
+      op: 'add_step'
+      job: string
+      run?: string
+      uses?: string
+      with?: Record<string, string>
+    }
+  | { op: 'remove_step'; job: string; index: number }
+  | { op: 'move_step'; job: string; index: number; dest: number }
+
+export interface PipelineEditResult {
+  yaml: string
+  graph: PipelineDefinitionGraphData
 }
 
 export interface PipelineDefinitionGraphData {

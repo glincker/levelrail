@@ -252,6 +252,13 @@ func printDomainTLSCertHuman(out io.Writer, c domainTLSCertResource) {
 	}
 	_, _ = fmt.Fprintf(out, "domain:      %s\nstatus:      %s\n", c.Domain, status)
 	if c.Enabled {
-		_, _ = fmt.Fprintf(out, "uploaded_at: %s\nexpires_at:  %s\n", c.UploadedAt, c.ExpiresAt)
+		expires := c.ExpiresAt
+		if expires == "" || strings.HasPrefix(expires, "0001-") {
+			expires = "unreadable"
+		}
+		_, _ = fmt.Fprintf(out, "uploaded_at: %s\nexpires_at:  %s\n", c.UploadedAt, expires)
+	}
+	for _, w := range c.Warnings {
+		_, _ = fmt.Fprintf(out, "warning: %s\n", w)
 	}
 }

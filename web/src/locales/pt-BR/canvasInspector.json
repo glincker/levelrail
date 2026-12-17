@@ -6,6 +6,8 @@
     "deploys": "Implantações",
     "logs": "Logs",
     "environment": "Ambiente",
-    "domains": "Domínios"
+    "domains": "Domínios",
+    "metrics": "Métricas",
+    "deploy-settings": "Configurações"
   }
 }

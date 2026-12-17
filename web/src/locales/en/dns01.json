@@ -6,5 +6,7 @@
   "enableFailed": "Could not enable DNS challenge",
   "disableFailed": "Could not disable DNS challenge",
   "saved": "DNS challenge for every host is on",
-  "savedOff": "DNS challenge for every host is off"
+  "savedOff": "DNS challenge for every host is off",
+  "providerConnected": "Provider connected",
+  "providerMissing": "No provider"
 }

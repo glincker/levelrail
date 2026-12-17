@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/caddyserver/caddy/v2"
+	"golang.org/x/net/idna"
 )
 
 // fallbackKeyInternal is certmagic's issuer key for Caddy's internal issuer.
@@ -22,31 +23,75 @@ var acmeUnissuableSuffixes = []string{
 	"localhost", "test", "example", "invalid", "local", "internal",
 }
 
+// privateZoneSuffixes are never ordered from a public CA, but stay valid as
+// contact domains and primary domains so existing installs keep saving settings.
+var privateZoneSuffixes = []string{"lan", "home.arpa", "corp", "intranet", "private"}
+
 // acmeUnissuableDomains are second-level names RFC 2606 reserves.
 var acmeUnissuableDomains = []string{"example.com", "example.net", "example.org"}
 
 // ACMEIssuable reports whether a public CA can plausibly issue for host.
-// Wildcards are judged by their base name.
-func ACMEIssuable(host string) bool {
-	h := strings.ToLower(strings.TrimSuffix(strings.TrimPrefix(strings.TrimSpace(host), "*."), "."))
-	if h == "" || net.ParseIP(h) != nil || !strings.Contains(h, ".") {
-		return false
-	}
-	return !reservedName(h)
+// Wildcards are judged by their base name; extra adds operator-private suffixes.
+func ACMEIssuable(host string, extra ...string) bool {
+	return !internalName(host, extra) && !reservedName(baseName(host))
 }
 
-func reservedName(h string) bool {
-	for _, s := range acmeUnissuableSuffixes {
-		if h == s || strings.HasSuffix(h, "."+s) {
-			return true
-		}
+// PrimaryDomainAllowed is the looser check for saving a primary domain: a
+// private zone is accepted and served by the internal issuer.
+func PrimaryDomainAllowed(host string) bool {
+	h := baseName(host)
+	return h != "" && net.ParseIP(h) == nil && strings.Contains(h, ".") && !reservedName(h)
+}
+
+func baseName(host string) string {
+	h := strings.ToLower(strings.TrimSuffix(strings.TrimPrefix(strings.TrimSpace(host), "*."), "."))
+	if a, err := idna.Lookup.ToASCII(h); err == nil {
+		return a
 	}
-	for _, d := range acmeUnissuableDomains {
-		if h == d || strings.HasSuffix(h, "."+d) {
+	return h
+}
+
+// internalName reports whether host only means something on a private network.
+func internalName(host string, extra []string) bool {
+	h := baseName(host)
+	if h == "" || net.ParseIP(h) != nil || !strings.Contains(h, ".") || hasSuffixIn(h, acmeUnissuableSuffixes) || hasSuffixIn(h, privateZoneSuffixes) {
+		return true
+	}
+	for _, s := range extra {
+		if s = strings.Trim(baseName(s), "."); s != "" && hasSuffixIn(h, []string{s}) {
 			return true
 		}
 	}
 	return false
+}
+
+func hasSuffixIn(h string, suffixes []string) bool {
+	for _, s := range suffixes {
+		if h == s || strings.HasSuffix(h, "."+s) {
+			return true
+		}
+	}
+	return false
+}
+
+func reservedName(h string) bool {
+	return hasSuffixIn(h, acmeUnissuableSuffixes) || hasSuffixIn(h, acmeUnissuableDomains)
+}
+
+// internalSubjects lists the automation subjects that only get the internal issuer.
+func internalSubjects(app *TLSApp, extra []string) []string {
+	if app == nil || app.Automation == nil {
+		return nil
+	}
+	var out []string
+	for _, p := range app.Automation.Policies {
+		for _, s := range p.Subjects {
+			if internalName(s, extra) {
+				out = append(out, s)
+			}
+		}
+	}
+	return out
 }
 
 // Reasons ValidateACMEContact rejects an address, so callers can tell them apart.

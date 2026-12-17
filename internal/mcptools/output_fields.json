@@ -404,6 +404,13 @@
   "records",
   "status"
  ],
+ "domain_https_check": [
+  "app",
+  "checked_at",
+  "domain",
+  "findings",
+  "status"
+ ],
  "expire_alert_silence": [
   "created_at",
   "created_by",
@@ -1107,6 +1114,13 @@
  "get_image_inventory": [
   "inventory",
   "layers"
+ ],
+ "get_internal_ca": [
+  "fingerprint_sha256",
+  "hosts",
+  "not_after",
+  "pem",
+  "subject"
  ],
  "get_janitor": [
   "free_percent",
@@ -2241,6 +2255,7 @@
   "project_count"
  ],
  "list_pipeline_runs": [
+  "pipelines",
   "runs"
  ],
  "list_plugins": [

@@ -9,14 +9,17 @@ import (
 	"github.com/glincker/levelrail/internal/spec"
 	"maps"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 var (
 	secretRefRe = regexp.MustCompile(`secrets\.([A-Za-z_][A-Za-z0-9_]*)`)
+	varRefRe    = regexp.MustCompile(`^vars\.([A-Za-z_][A-Za-z0-9_]*)$`)
 	outputRe    = regexp.MustCompile(`^::set-output name=([A-Za-z0-9_.-]+)::(.*)$`)
 )
 
@@ -35,6 +38,8 @@ func (jr *jobRun) execStep(ctx context.Context, k int, p plannedStep, step Step)
 	}
 	return nil, jr.execControlStep(ctx, k, p, step)
 }
+
+var errScopedSecrets = errors.New("instance pipelines cannot use secrets or vars")
 
 // stepScope resolves the scope for a step, fetching every secret it
 // references and registering the values for log masking.
@@ -58,17 +63,27 @@ func (jr *jobRun) stepScope(ctx context.Context, step Step, texts ...string) (Sc
 			names[m[1]] = true
 		}
 	}
-	if len(names) > 0 && jr.run.Isolation != "" {
+	scope, projectID := store.ParsePipelineOwner(jr.run.AppName)
+	vars := varRefs(all...)
+	if jr.run.Isolation != "" && (len(names) > 0 || (scope == store.PipelineScopeProject && len(vars) > 0)) {
 		return sc, errIsolatedSecrets
 	}
+	// Save and Start already refuse this; nothing may resolve under the instance owner key.
+	if scope == store.PipelineScopeInstance && (len(names) > 0 || len(vars) > 0) {
+		return sc, errScopedSecrets
+	}
+	if scope == store.PipelineScopeProject {
+		if err := jr.addProjectVars(ctx, &sc, projectID, vars); err != nil {
+			return sc, err
+		}
+		if len(names) > 0 {
+			if err := jr.checkSecretGrant(ctx); err != nil {
+				return sc, err
+			}
+		}
+	}
 	for n := range names {
-		if jr.e.cfg.Secrets == nil {
-			return sc, errors.New("secrets are not configured on this control plane")
-		}
-		if err := spec.AppNamespace(jr.run.AppName); err != nil {
-			return sc, fmt.Errorf("secret %q: %w", n, err)
-		}
-		v, err := jr.e.cfg.Secrets.Resolve(ctx, jr.run.AppName, n)
+		v, err := jr.resolveSecret(ctx, scope, projectID, n)
 		if err != nil {
 			return sc, fmt.Errorf("secret %q: %w", n, err)
 		}
@@ -76,6 +91,70 @@ func (jr *jobRun) stepScope(ctx context.Context, step Step, texts ...string) (Sc
 		jr.mask.add(v)
 	}
 	return sc, nil
+}
+
+var errNotInProjectEnv = errors.New("not set in this project's env")
+
+func (jr *jobRun) addProjectVars(ctx context.Context, sc *Scope, projectID string, names []string) error {
+	if len(names) == 0 {
+		return nil
+	}
+	if jr.e.cfg.ProjectEnv == nil {
+		return errors.New("project env is not configured on this control plane")
+	}
+	vars, err := jr.e.cfg.ProjectEnv.ListProjectEnvVars(ctx, projectID)
+	if err != nil {
+		return fmt.Errorf("read project vars: %w", err)
+	}
+	for _, n := range names {
+		v, ok := vars[n]
+		if !ok {
+			return fmt.Errorf("variable %q: %w", n, errNotInProjectEnv)
+		}
+		sc.Vars["vars."+n] = v
+	}
+	return nil
+}
+
+// checkSecretGrant re-checks on every read that whoever saved the secret
+// references may still read them, whatever triggered the run.
+func (jr *jobRun) checkSecretGrant(ctx context.Context) error {
+	if jr.e.cfg.Ops == nil {
+		return errors.New("project secrets cannot be authorized on this control plane")
+	}
+	p, err := jr.e.cfg.Store.GetPipeline(ctx, jr.run.PipelineID)
+	if err != nil {
+		return fmt.Errorf("load pipeline: %w", err)
+	}
+	if p.AppName != jr.run.AppName {
+		return errors.New("the run does not belong to this pipeline's owner")
+	}
+	return jr.e.cfg.Ops.AuthorizeSecretRefs(ctx, p)
+}
+
+// resolveSecret reads from the run owner's own namespace only.
+func (jr *jobRun) resolveSecret(ctx context.Context, scope, projectID, name string) (string, error) {
+	if jr.e.cfg.Secrets == nil {
+		return "", errors.New("secrets are not configured on this control plane")
+	}
+	if scope != store.PipelineScopeProject {
+		if err := spec.AppNamespace(jr.run.AppName); err != nil {
+			return "", err
+		}
+		return jr.e.cfg.Secrets.Resolve(ctx, jr.run.AppName, name)
+	}
+	if jr.e.cfg.ProjectEnv == nil {
+		return "", errors.New("project env is not configured on this control plane")
+	}
+	// A deleted secret can leave ciphertext behind, so the key list is authoritative.
+	keys, err := jr.e.cfg.ProjectEnv.ListProjectSecretEnvKeys(ctx, projectID)
+	if err != nil {
+		return "", fmt.Errorf("read project secrets: %w", err)
+	}
+	if !slices.Contains(keys, name) {
+		return "", errNotInProjectEnv
+	}
+	return jr.e.cfg.Secrets.Resolve(ctx, store.ProjectEnvSecretsKey(projectID), name)
 }
 
 func mapText(m map[string]string) []string {
@@ -89,7 +168,7 @@ func mapText(m map[string]string) []string {
 func (jr *jobRun) stepEnv(ctx context.Context, step Step, sc Scope) (map[string]string, error) {
 	env := map[string]string{
 		"CI": "true", "PIPELINE_RUN_ID": jr.run.ID, "PIPELINE_RUN_NUMBER": fmt.Sprint(jr.run.Number), "PIPELINE_JOB": jr.row.Key,
-		"PIPELINE_SHA": jr.run.CommitSHA, "PIPELINE_REF": jr.run.Ref, "PIPELINE_APP": jr.run.AppName,
+		"PIPELINE_SHA": jr.run.CommitSHA, "PIPELINE_REF": jr.run.Ref, "PIPELINE_APP": store.PipelineOwnerApp(jr.run.AppName),
 		"PIPELINE_TRIGGER": jr.run.TriggerKind,
 	}
 	jr.triggerEnv(env)
@@ -110,7 +189,7 @@ func (jr *jobRun) stepEnv(ctx context.Context, step Step, sc Scope) (map[string]
 	for _, n := range step.Secrets {
 		env[n] = sc.Vars["secrets."+n]
 	}
-	if jr.jd.OIDC != nil && jr.run.Isolation == "" {
+	if jr.jd.OIDC != nil && jr.run.Isolation == "" && !store.IsReservedPipelineOwner(jr.run.AppName) {
 		if jr.jd.OIDC.Audience != "" {
 			token, err := jr.oidcToken(ctx, jr.jd.OIDC.Audience)
 			if err != nil {
@@ -247,9 +326,13 @@ func (jr *jobRun) stepScript(kind string, step Step) (string, error) {
 		if !safeArtifactName(name) {
 			return "", fmt.Errorf("invalid artifact name %q", name)
 		}
-		dest, err := cleanVolumePath(firstNonEmpty(step.With["path"], "."))
-		if err != nil {
-			return "", err
+		// No path means the workspace root, which the literal check would refuse.
+		dest := "."
+		if p := step.With["path"]; p != "" {
+			var err error
+			if dest, err = cleanVolumePath(p); err != nil {
+				return "", err
+			}
 		}
 		return fmt.Sprintf("test -d /artifacts/%s || { echo 'artifact %s not found' >&2; exit 1; }\nmkdir -p %s && cp -a /artifacts/%s/. %s/", name, name, shellQuote(dest), name, shellQuote(dest)), nil
 	}
@@ -335,7 +418,7 @@ func (jr *jobRun) setup(ctx context.Context, k int) error {
 		jr.sink.Line(k, "stdout", "no repository source configured, skipping checkout")
 		return nil
 	}
-	url, token, err := jr.e.cfg.Source.RepoInfo(ctx, jr.run.AppName)
+	repo, ok, err := jr.repoInfo(ctx)
 	if errors.Is(err, ErrNoRepo) {
 		jr.sink.Line(k, "stdout", "app has no connected repository, skipping checkout")
 		return nil
@@ -343,7 +426,24 @@ func (jr *jobRun) setup(ctx context.Context, k int) error {
 	if err != nil {
 		return fmt.Errorf("resolve repository: %w", err)
 	}
-	return jr.checkout(ctx, k, url, token)
+	if !ok {
+		return nil
+	}
+	return jr.checkout(ctx, k, repo.url, repo.token)
+}
+
+type repoRef struct{ url, token string }
+
+// repoInfo returns ok=false for project and instance pipelines, which have no repository.
+func (jr *jobRun) repoInfo(ctx context.Context) (repoRef, bool, error) {
+	if store.IsReservedPipelineOwner(jr.run.AppName) {
+		return repoRef{}, false, nil
+	}
+	url, token, err := jr.e.cfg.Source.RepoInfo(ctx, jr.run.AppName)
+	if err != nil {
+		return repoRef{}, false, err
+	}
+	return repoRef{url, token}, true, nil
 }
 
 func (jr *jobRun) checkout(ctx context.Context, k int, url, token string) error {
@@ -480,6 +580,17 @@ func (jr *jobRun) execControlStep(ctx context.Context, k int, p plannedStep, ste
 				return nil
 			}
 		}
+		if ch := with["channel"]; ch != "" {
+			// An untrusted run must not choose where a message goes.
+			if jr.run.Isolation != "" {
+				return errIsolatedStep
+			}
+			if err := act.NotifyChannel(ctx, jr.run.AppName, ch, ok, jr.mask.mask(with["message"])); err != nil {
+				return fmt.Errorf("notify: %w", err)
+			}
+			logf("notification sent")
+			return nil
+		}
 		target := firstNonEmpty(with["app"], app)
 		if jr.run.Isolation != "" {
 			target = app
@@ -545,4 +656,5 @@ func (jr *jobRun) triggerEnv(env map[string]string) {
 		env["PIPELINE_WEBHOOK_PAYLOAD"] = jr.run.TriggerPayload
 		env["PIPELINE_WEBHOOK_CONTENT_TYPE"] = jr.run.TriggerContentType
 	}
+	certEnv(env, jr.run)
 }

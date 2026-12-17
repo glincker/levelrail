@@ -65,5 +65,42 @@
     "toastPendingDescription": "O ambiente de destino é protegido: outra pessoa com permissão suficiente deve aprová-la antes da execução.",
     "toastDoneTitle": "“{{app}}” promovido para “{{target}}”.",
     "toastDoneDescription": "Agora executando {{image}}."
+  },
+  "autoPromote": {
+    "title": "Promover automaticamente após observação",
+    "hint": "Uma nova versão passa para o próximo ambiente depois de {{minutes}} min saudável.",
+    "targetApproval": "Próximo: {{target}}, após a aprovação de uma pessoa.",
+    "targetDirect": "Próximo: {{target}}.",
+    "soak": "Progresso da observação",
+    "waiting": {
+      "no_digest": "Esta imagem não tem digest nem id de versão, então não dá para distinguir versões. Faça deploy de uma imagem fixada ou compilada.",
+      "gave_up": "Paramos de tentar esta versão após falhas repetidas.",
+      "no_release": "Ainda não há versão para promover.",
+      "already_promoted": "Esta versão já foi promovida.",
+      "deploy_running": "Aguardando um deploy terminar.",
+      "unhealthy": "Aguardando o app ficar saudável.",
+      "soaking": "Em observação, {{percent}}% concluído.",
+      "blocked": "Bloqueado.",
+      "frozen": "Aguardando, há um congelamento de deploys ativo.",
+      "not_allowed": "Parado: quem ativou não pode mais fazer deploy nos dois apps. Desligue e ligue novamente.",
+      "no_target": "Parado: o próximo ambiente ou o app de destino mudou. Desligue e ligue novamente."
+    },
+    "last": "Última: {{time}} para {{target}}: {{result}}.",
+    "result": {
+      "claimed": "em andamento",
+      "promoted": "promovida",
+      "approval_pending": "aprovação pendente",
+      "approval_decided": "aprovação {{status}}",
+      "up_to_date": "já estava atualizado",
+      "failed": "falhou"
+    },
+    "refusal": {
+      "promote_no_next_environment": "Não há próximo ambiente. Adicione um ou defina um ambiente para este app.",
+      "promote_no_target_app": "Nenhum app em {{environment}} para receber a promoção. Crie um lá ou informe um app de destino.",
+      "promote_multiple_targets": "Vários apps em {{environment}} podem ser o destino. Informe um.",
+      "auto_promote_target_wrong_environment": "O app de destino não está em {{environment}}, o próximo ambiente.",
+      "auto_promote_production_source": "A promoção automática funciona apenas para apps fora de produção.",
+      "auto_promote_credential": "Este acesso não pode promover sozinho. Use uma conta de usuário ou um token que possa implantar os dois apps."
+    }
   }
 }

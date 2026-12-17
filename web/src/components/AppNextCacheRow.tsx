@@ -10,6 +10,7 @@ import { useGitSource } from '../queries/gitSources'
 import { useRebuildApp } from '../queries/rebuildApp'
 import { InfoTip } from '@/components/kit'
 import type { AppDetail } from '../types/appDetail'
+import { Summary } from '@/components/ui/summary'
 
 const REDIS_ENGINE = 'redis'
 
@@ -44,9 +45,9 @@ export function AppNextCacheRow({ app }: { app: AppDetail }) {
       className="rounded-md border border-border px-3 py-2"
       open={Boolean(app.next_cache)}
     >
-      <summary className="cursor-pointer text-sm font-medium text-foreground">
+      <Summary className="text-sm font-medium text-foreground">
         {t('title')}
-      </summary>
+      </Summary>
       <div className="mt-3 space-y-3">
         <div className="flex items-center gap-3">
           <InfoTip>{t('hint')}</InfoTip>

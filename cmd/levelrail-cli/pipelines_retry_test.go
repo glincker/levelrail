@@ -43,3 +43,11 @@ func TestRun_PipelinesRetryAndJobCancel(t *testing.T) {
 		t.Errorf("both flags: exit %d", got)
 	}
 }
+
+func TestRunRefArgs(t *testing.T) {
+	for ref, want := range map[string]string{"web": "web", "@instance": "--instance", "@project:p1": "--project p1"} {
+		if got := runRefArgs(ref); got != want {
+			t.Errorf("runRefArgs(%q) = %q, want %q", ref, got, want)
+		}
+	}
+}

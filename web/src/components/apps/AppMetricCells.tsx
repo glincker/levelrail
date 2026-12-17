@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { RelativeTime, Sparkline, type Tone } from '@/components/kit'
 import { TONE } from '@/components/kit/tone'
 import { cn } from '@/lib/utils'
@@ -22,6 +23,7 @@ export function TrafficSpark({
   name: string
   width?: number
 }) {
+  const { t } = useTranslation('common')
   if (metrics.loading) {
     return (
       <span
@@ -31,7 +33,11 @@ export function TrafficSpark({
     )
   }
   if (!metrics.hasTraffic || metrics.spark.length < 2) {
-    return <span className="text-xs text-muted-foreground/60">No traffic</span>
+    return (
+      <span className="text-xs text-muted-foreground/60">
+        {t('appsList.noTraffic')}
+      </span>
+    )
   }
   return (
     <Sparkline

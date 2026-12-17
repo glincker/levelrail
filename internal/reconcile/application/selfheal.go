@@ -19,15 +19,21 @@ const (
 	healImageDrift       = "image_drift"
 	healConfigDrift      = "config_drift"
 	healLivenessFailed   = "liveness_failed"
+	healStartupFailed    = "startup_failed"
 )
 
 // reasonDriftRepairDisabled is the condition reason while selfHeal is off and a repair was due.
 const reasonDriftRepairDisabled = "DriftRepairDisabled"
 
-// selfHealOff is true when the app opted out of reconciler repairs (spec health.selfHeal: false).
-func selfHealOff(desired *store.DesiredService) bool {
+// selfHealOff is true when the app, its operator or the instance default turned repairs off.
+func (c *Controller) selfHealOff(desired *store.DesiredService) bool {
 	// ref: 6c5d8cab6509
-	return desired != nil && desired.Health != nil && desired.Health.SelfHealOff
+	var h *store.ServiceHealth
+	if desired != nil {
+		h = desired.Health
+	}
+	enabled, _ := store.ResolveSelfHeal(h, !c.health().SelfHealOffByDefault)
+	return !enabled
 }
 
 // selfHealState keeps the in-memory loop guards and opt-out transition marks.
@@ -97,7 +103,7 @@ func (c *Controller) addHealEvent(ctx context.Context, title, detail string) {
 // holdRepair stops a repair when the app turned selfHeal off. A non-nil error carries the
 // DriftRepairDisabled outcome the caller returns as is.
 func (c *Controller) holdRepair(ctx context.Context, target string, desired *store.DesiredService, reason, would string) (replicaOutcome, error) {
-	if !selfHealOff(desired) {
+	if !c.selfHealOff(desired) {
 		return replicaOutcome{}, nil
 	}
 	c.noteRepairDisabled(ctx, target, reason, would)

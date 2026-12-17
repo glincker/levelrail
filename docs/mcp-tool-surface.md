@@ -13,19 +13,20 @@ Regenerate with `go test ./internal/mcptools -run TestToolSurfaceDoc -update-sur
 | --- | ---: | ---: |
 | account | 5 | 315 |
 | alerts | 12 | 1150 |
-| apps | 22 | 2713 |
-| audit | 3 | 479 |
-| backups | 15 | 1074 |
+| apps | 23 | 2781 |
+| audit | 3 | 502 |
+| backups | 16 | 1150 |
 | builds | 5 | 454 |
 | canary | 4 | 450 |
 | dashboards | 2 | 133 |
 | databases | 11 | 743 |
 | deploys | 26 | 2995 |
 | diagnostics | 5 | 470 |
-| domains | 12 | 852 |
+| domains | 14 | 965 |
 | environments | 3 | 351 |
 | flags | 2 | 139 |
 | functions | 1 | 92 |
+| git | 1 | 88 |
 | global-environments | 2 | 182 |
 | iac | 2 | 652 |
 | iam | 8 | 515 |
@@ -41,7 +42,7 @@ Regenerate with `go test ./internal/mcptools -run TestToolSurfaceDoc -update-sur
 | nodes | 7 | 540 |
 | notifications | 3 | 213 |
 | orgs | 2 | 81 |
-| pipelines | 4 | 428 |
+| pipelines | 4 | 432 |
 | plugins | 3 | 158 |
 | previews | 2 | 114 |
 | registry | 3 | 206 |
@@ -55,7 +56,7 @@ Regenerate with `go test ./internal/mcptools -run TestToolSurfaceDoc -update-sur
 | teams | 2 | 88 |
 | templates | 2 | 118 |
 | webhooks | 1 | 124 |
-| **total** | **271** | **25032** |
+| **total** | **276** | **25404** |
 
 ## Default session (progressive disclosure)
 

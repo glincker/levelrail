@@ -23,7 +23,9 @@
     "route53": "Amazon Route 53",
     "googleclouddns": "Google Cloud DNS",
     "godaddy": "GoDaddy",
-    "namecheap": "Namecheap"
+    "namecheap": "Namecheap",
+    "ovh": "OVHcloud",
+    "infomaniak": "Infomaniak"
   },
   "attention": {
     "noCredential": "Включён, но учётные данные не сохранены.",
@@ -50,7 +52,9 @@
     "route53": "Нужна пара ключей IAM только с правами ListHostedZones, ListResourceRecordSets, ChangeResourceRecordSets и GetChange.",
     "googleclouddns": "Нужен ключ сервисного аккаунта с ролью DNS Administrator в проекте.",
     "godaddy": "Нужны API-ключ и секрет GoDaddy с доступом к управляемым доменам.",
-    "namecheap": "Нужны API-пользователь Namecheap, API-ключ и разрешённый IP-адрес, с которого этот сервер обращается к API."
+    "namecheap": "Нужны API-пользователь Namecheap, API-ключ и разрешённый IP-адрес, с которого этот сервер обращается к API.",
+    "ovh": "Нужны ключ и секрет приложения OVHcloud, а также ключ потребителя с доступом к маршрутам DNS-зон.",
+    "infomaniak": "Нужен API-токен Infomaniak с областями domain:read, dns:read и dns:write."
   },
   "field": {
     "cloudflareToken": "API-токен Cloudflare",
@@ -65,7 +69,11 @@
     "godaddySecret": "API-секрет GoDaddy",
     "namecheapUser": "API-пользователь Namecheap",
     "namecheapKey": "API-ключ Namecheap",
-    "namecheapIp": "Разрешённый IP клиента"
+    "namecheapIp": "Разрешённый IP клиента",
+    "ovhKey": "Ключ приложения OVHcloud",
+    "ovhSecret": "Секрет приложения OVHcloud",
+    "ovhConsumer": "Ключ потребителя OVHcloud",
+    "infomaniakToken": "API-токен Infomaniak"
   },
   "test": {
     "button": "Проверить подключение",

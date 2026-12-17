@@ -71,9 +71,12 @@ if mode == "list":
     for s in man["shots"]:
         st, _ = state(s["id"], files)
         ok = "" if "/%s.png" % s["id"] in cfg else " MISSING-IN-YML"
-        print("%-20s %-34s %s %s %s%s" % (s["id"], s["route"], s["viewport"], s["scenario"], st, ok))
+        used = "" if s.get("usedIn") else " UNUSED"
+        print("%-24s %-38s %s %s %s%s%s" % (s["id"], s["route"], s["viewport"], s["scenario"], st, ok, used))
 elif mode == "select-files":
     for sid in shots:
+        if not shots[sid].get("usedIn") and os.environ.get("ALL_SHOTS") != "1":
+            continue  # nobody references it, capture only with --all
         hit = [f for f in args if any(r.match(f) for r in globs(sid))]
         if hit:
             print("%s\t%s" % (sid, hit[0]))

@@ -245,6 +245,7 @@
       "submit": "Bestand lesen",
       "submitting": "Wird gelesen...",
       "dockerTitle": "Container von einem Docker-Host übernehmen",
+      "project": "Projekt (optional, wird angelegt, falls es nicht existiert)",
       "snapshotHelp": "Enthält Umgebungsvariablen, auch Secrets. Wird nur für diese Sitzung im Speicher gehalten und im Anfrage-Body gesendet. Nie gespeichert oder protokolliert.",
       "snapshotFile": "Oder aus einer Datei laden",
       "mode": {
@@ -257,7 +258,7 @@
       },
       "fileDescription": {
         "docker": "Kein API-Token nötig. Fügen Sie die Ausgabe des Befehls unten ein, der auf dem alten Server ausgeführt wurde. Er liest Container-Einstellungen und Umgebungsvariablen und ändert dort nichts.",
-        "compose": "Fügen Sie eine docker-compose-Datei ein. Jeder Dienst mit einem Image wird zu einer App, und Datenbank-Images werden zu verwalteten Datenbanken. Es wird nichts kontaktiert.",
+        "compose": "Fügen Sie eine docker-compose-Datei ein. Jeder Dienst mit einem Image wird zu einer App, und postgres-, mysql-, mariadb-, redis- oder mongo-Dienste werden zu verwalteten Datenbanken, sofern Sie das nicht abwählen. Daten werden nicht kopiert. Es wird nichts kontaktiert.",
         "dokku": "Fügen Sie die Umgebung einer Dokku-App ein. Es werden nur ihre Variablen gelesen, legen Sie daher Image, Port und Domains nach der Planung fest. Es wird nichts kontaktiert."
       },
       "fileCommand": {
@@ -301,7 +302,6 @@
       "empty": "Auf der Quelle wurden keine Anwendungen gefunden.",
       "noProject": "Kein Projekt",
       "showMore": "{{count}} weitere anzeigen",
-      "continue": "Mit {{count}} App(s) fortfahren",
       "pickOne": "Wählen Sie mindestens eine App, um fortzufahren.",
       "stale": "Das Token wird nicht mehr gehalten, daher stammen diese Urteile vom letzten Lesen. Geben Sie es erneut ein, um sie zu aktualisieren.",
       "maps": {
@@ -319,6 +319,11 @@
       "volume": "Volume {{path}} ({{size}})",
       "sizeUnknown": "Größe von der Quelle nicht gemeldet",
       "dbMoved": "verwendet {{name}}, bereits nach {{target}} verschoben",
+      "createDatabase": "Verwaltete Datenbank für {{name}} anlegen",
+      "managedDatabase": "Verwaltete Datenbank",
+      "databaseCreate": "Wird leer als {{name}} angelegt und mit den Apps verknüpft, die sie nutzen. Daten werden nicht kopiert.",
+      "databaseSkip": "Wird nicht angelegt. Verbinden Sie selbst eine mit: databases link {{name}} <app>",
+      "dbCreated": "{{name}} wird hier als {{target}} angelegt",
       "dbNotMoved": "verwendet {{name}}, noch nicht hierher verschoben",
       "next": "Als Nächstes: {{action}}",
       "source": {
@@ -328,7 +333,13 @@
         "service": "One-Click-Dienst",
         "unknown": "Unbekannt"
       },
-      "crons": "{{count}} Cron-Job(s)"
+      "crons": "{{count}} Cron-Job(s)",
+      "continue": "Weiter mit {{apps}}",
+      "continueBoth": "Weiter mit {{apps}} und {{databases}}",
+      "appCount_one": "{{count}} App",
+      "appCount_other": "{{count}} Apps",
+      "databaseCount_one": "{{count}} Datenbank",
+      "databaseCount_other": "{{count}} Datenbanken"
     },
     "preflight": {
       "title": "Vorabprüfung und Zuordnung",
@@ -362,6 +373,10 @@
       "diff": "Werte, die eine Zuordnung umschreibt",
       "diffHelp": "Passwörter in Verbindungszeichenfolgen werden maskiert. Nur der Hostname ändert sich, aktualisieren Sie also Benutzer und Passwort, wenn die neue Datenbank andere Zugangsdaten verwendet.",
       "secret": "Secret",
+      "status": {
+        "warn": "Warnung",
+        "fail": "Fehler"
+      },
       "continue": "Weiter zur Bereitstellung",
       "blocked": "{{count}} blockierende Prüfung(en)"
     },

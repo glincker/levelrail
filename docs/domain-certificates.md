@@ -7,6 +7,8 @@ description: "Get trusted HTTPS certificates with Let's Encrypt or your own CA, 
 
 Levelrail serves every domain over HTTPS. Start with [a real certificate in one step](#get-a-real-certificate-in-one-step). The rest of this page covers your own certificates, HSTS and wildcards.
 
+<img src="/assets/screenshots/certificate-hub-light.png" alt="The certificate hub listing every served certificate with days left and a served check result" className="block dark:hidden" /><img src="/assets/screenshots/certificate-hub.png" alt="The certificate hub listing every served certificate with days left and a served check result" className="hidden dark:block" /><img src="/assets/screenshots/certificate-hub-library-light.png" alt="Own certificates in the library with a company CA request waiting for a signed certificate" className="block dark:hidden" /><img src="/assets/screenshots/certificate-hub-library.png" alt="Own certificates in the library with a company CA request waiting for a signed certificate" className="hidden dark:block" />
+
 ## TLS: what's actually shipped today
 
 ### Default: self-signed certificates
@@ -88,6 +90,85 @@ An upload is all or nothing: if saving the key or the record fails, the previous
 ### Domains that are dropped or downgraded
 
 The ingress pass never degrades a domain silently. Each pass records a per-domain issue, shown on the domain list (and by `levelrail-cli domains list`): an uploaded certificate that cannot be read (automatic issuance is used instead), a basic auth password that cannot be read (the domain is not routed rather than served open), a wildcard with no DNS-01 provider, or a standalone target that is unavailable. A dropped domain also turns the ingress Ready condition False with the domain names; fixing the cause clears it on the next pass. Each issue on the domain list has a Fix button: **Use automatic certificate** (root only, clears the uploaded certificate) or **Upload again** for a certificate, **Set password** for basic auth, **Connect DNS provider** for a wildcard, **Open app** or **Check target** for an unavailable target.
+
+Internal names (`.internal`, `.lan`, `.home.arpa`, `.corp` and similar) never go to Let's Encrypt and get an internal certificate; add more suffixes with the `ingress.internal_suffixes` setting. A host under a newly added suffix switches from its public certificate to the internal one unless an own certificate covers it.
+
+## Your own certificates (wildcard, internal CA)
+
+Upload a wildcard or internal CA certificate once, and it serves the dashboard and every app whose host it covers. It works with no internet: covered names are not sent to Let's Encrypt. A certificate uploaded for a single app still wins for that domain.
+
+OCSP stapling is one global switch (`tls.library.ocsp_stapling`): turning it off also covers per app uploads, and it takes effect while the library holds a certificate.
+
+On the dashboard, open **Domains** and then **Own certificates**. **Upload certificate** takes the certificate, key and optional chain as pasted text or files. The first step only checks them (key match, chain order, expiry, names covered, hosts that would change) and the second step saves. The **Coverage** card shows which certificate serves every host and lists the uncovered ones. Uploading needs the control plane master key and the root ability.
+
+### Offline walkthrough
+
+Create a CA and a wildcard for `lab.example.internal` with OpenSSL:
+
+```bash
+openssl req -x509 -newkey rsa:3072 -nodes -days 3650 -subj "/CN=Lab root" \
+  -keyout ca.key -out ca.pem
+openssl req -newkey rsa:2048 -nodes -subj "/CN=*.lab.example.internal" \
+  -keyout wildcard.key -out wildcard.csr
+printf 'subjectAltName=DNS:*.lab.example.internal,DNS:lab.example.internal\nextendedKeyUsage=serverAuth\n' > ext.cnf
+openssl x509 -req -in wildcard.csr -CA ca.pem -CAkey ca.key -CAcreateserial \
+  -days 397 -extfile ext.cnf -out wildcard.pem
+```
+
+Check it, upload it, then look at coverage:
+
+```bash
+levelrail-cli certs library validate --cert-file wildcard.pem --key-file wildcard.key --chain-file ca.pem
+levelrail-cli certs library add --name "Lab wildcard" --cert-file wildcard.pem --key-file wildcard.key --chain-file ca.pem
+levelrail-cli certs library coverage
+```
+
+Keep `ca.key` offline: the server never needs it. Trust `ca.pem` on the machines that visit these hosts, and add it under [Trust your own root CA](#trust-your-own-root-ca) so the server trusts it too.
+
+To renew, sign a new certificate and replace the old one. Kept versions can be served again until they expire:
+
+```bash
+levelrail-cli certs library replace <id> --cert-file wildcard-new.pem --key-file wildcard-new.key --chain-file ca.pem
+levelrail-cli certs library versions <id>
+levelrail-cli certs library rollback <id> --version 1
+levelrail-cli certs library remove <id>
+```
+
+The API is `GET` and `POST /api/v1/tls/library`, `POST /api/v1/tls/library/validate`, `GET /api/v1/tls/library/coverage`, `GET`, `PUT` and `DELETE /api/v1/tls/library/{id}`, `GET /api/v1/tls/library/{id}/versions` and `POST /api/v1/tls/library/{id}/rollback`.
+
+## Trust your own root CA
+
+If your Git server, health check targets or internal services use certificates from a private certificate authority, add its root certificate so the server trusts it alongside the system roots. This works fully offline: nothing is downloaded and no public CA is contacted.
+
+On the dashboard, open **Domains** and then **Trusted CAs**. **Add CA** checks the certificate (subject, expiry, CA flag) before anything is saved. From the CLI:
+
+```bash
+levelrail-cli certs trust add --file root-ca.pem --name "Lab root" --dry-run
+levelrail-cli certs trust add --file root-ca.pem --name "Lab root"
+levelrail-cli certs trust list
+levelrail-cli certs trust remove <id>
+levelrail-cli certs trust bundle --out ca-bundle.pem
+```
+
+The API is `GET` and `POST /api/v1/tls/trust`, `DELETE /api/v1/tls/trust/{id}` and `GET /api/v1/tls/trust/bundle.pem`. Listing, adding and removing need the root ability. Downloading the bundle needs `read:sensitive`. Each entry is one CA certificate, and expired certificates are refused. A CA without name constraints can sign any name, and the check step warns you about it.
+
+Git clones and health checks use the trusted roots. Two runtime settings, both on by default, apply without a restart:
+
+| Setting | What it does |
+| --- | --- |
+| `tls.trust.inject_into_builds` | Points `SSL_CERT_FILE` and `GIT_SSL_CAINFO` of build and git child processes at a bundle of the system roots plus yours |
+| `tls.trust.push_to_agents` | Sends your root CAs to connected agents for their outbound HTTPS. The agent link to this server keeps its own enrollment CA |
+
+### Private Docker registries
+
+The Docker daemon pulls images with its own trust store and does not read this list. For a registry signed by your CA, copy the certificate to every node that pulls from it:
+
+```bash
+sudo mkdir -p /etc/docker/certs.d/registry.example.internal:5000
+sudo cp root-ca.pem /etc/docker/certs.d/registry.example.internal:5000/ca.crt
+```
+
+The directory name is the registry host and port, exactly as written in the image reference.
 
 ## DNS-01 for single hosts
 
@@ -184,6 +265,18 @@ serve those on your network. Pass `--address` if the detected address is wrong
 Some routers drop public DNS answers that contain private addresses (DNS
 rebinding protection). Allow your domain in the router if names do not resolve.
 
+## Fix my HTTPS
+
+One check covers the common causes of broken HTTPS for a domain: DNS records, ports 80 and 443, CAA records, a proxy such as Cloudflare, certificate authority errors and rate limits, internal names, own certificates and the chain actually served.
+
+```bash
+levelrail-cli domains fix-https shop.example.com
+```
+
+Each finding is `ok`, `warn` or `error`. Where a fix exists it names it and prints the command, or the exact record to enter. The check changes nothing. The API is `GET /api/v1/domains/{domain}/https-check`.
+
+Ports are probed from this server. To check them from the internet, set `doctor.reachability_dialback_url`; without it, reachability from outside is reported as unknown.
+
 ## Next steps
 
 <CardGroup cols={2}>
@@ -205,3 +298,201 @@ OVHcloud is a token-style DNS provider. Store the credential as `appkey:appsecre
 ## Infomaniak DNS
 
 Infomaniak is a token-style DNS provider. Create an API token on the Infomaniak API token page with the `domain:read`, `dns:read` and `dns:write` scopes and store it as the credential. Every domain of the account is listed as a zone. It manages records and DNS-01 challenge records; record TTLs are held between 60 seconds and one day, as the API requires. Creating or deleting zones is not available through this provider.
+
+## Trust internal certificates on your laptop
+
+Names on your private network get certificates from Levelrail's built-in authority, so browsers warn until your computer trusts its root certificate. The root is public and safe to share. The authority exists once the first internal name is served over HTTPS.
+
+```sh
+levelrail-cli certs internal-ca trust
+```
+
+This saves `root.pem` and prints the commands for your operating system. It does not run them. Compare the printed SHA-256 fingerprint before you trust the file, especially if you reach the server over plain HTTP.
+
+| System | Commands |
+| --- | --- |
+| macOS | `sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain root.pem` |
+| Debian or Ubuntu | `sudo cp root.pem /usr/local/share/ca-certificates/levelrail-internal.crt` then `sudo update-ca-certificates` |
+| Fedora or RHEL | `sudo cp root.pem /etc/pki/ca-trust/source/anchors/levelrail-internal.crt` then `sudo update-ca-trust` |
+| Windows (as administrator) | `certutil -addstore -f ROOT root.pem` |
+
+Firefox keeps its own store (NSS): import the file under Settings, Certificates, View Certificates, Authorities.
+
+To only download the certificate, run `levelrail-cli certs internal-ca get --out root.pem`, or call `GET /api/v1/tls/internal-ca`.
+
+## Request a certificate from your company CA
+
+If your company's certificate authority signs certificates for you, Levelrail can
+make the signing request (CSR). The private key is generated on the server,
+stored encrypted like other library keys, and never shown or downloaded. You need
+the root ability.
+
+1. Create the request. `--key` is `ecdsa-p256` (default), `rsa2048` or `rsa3072`;
+   `--org` and `--org-unit` are optional.
+
+   ```bash
+   levelrail-cli certs library request create --san '*.corp.example.com' --san corp.example.com
+   ```
+
+2. Download the CSR and send it to your CA team.
+
+   ```bash
+   levelrail-cli certs library request csr <id> --out req.csr
+   ```
+
+3. Upload the signed certificate, with any intermediate certificates.
+
+   ```bash
+   levelrail-cli certs library request complete <id> --cert-file signed.pem --chain-file chain.pem
+   ```
+
+The certificate joins your own certificates library and serves every host it
+covers. It must be signed over this request's CSR, otherwise it is refused.
+
+`certs library request list` shows every request. `certs library request cancel <id>`
+cancels a pending one and erases its private key.
+
+A pending request expires after `tls.library.request_ttl_days` (default 30, 0 keeps
+it forever): it is marked `expired`, its private key is erased, and it can no longer
+be completed. `certs library request delete <id>` removes a cancelled or expired
+request from the list. A pending one must be cancelled first.
+Database backups taken before the wipe still hold the encrypted key.
+
+The API is `POST` and `GET /api/v1/tls/library-requests`, `GET .../{id}`,
+`GET .../{id}/csr`, `POST .../{id}/complete`, `DELETE .../{id}` (cancel) and
+`DELETE .../{id}/record` (delete).
+
+## Served certificate check
+
+Levelrail regularly connects to its own HTTPS listener as each routed host and compares
+the certificate it gets with the one that host should serve:
+
+| Source | What is expected |
+| --- | --- |
+| library | the active version of the library certificate |
+| app_upload | the certificate uploaded for that domain |
+| automatic | a valid certificate, and not an internal or self-signed one for a public name |
+
+A host is flagged on a mismatch, a handshake error, names that do not cover it, or a
+certificate close to expiry (`tls.library.expiry_warn_days`, for automatic certificates
+only in the last quarter of their lifetime). Flagged hosts raise the
+`cert_served_mismatch` alert, which clears when they are fine again.
+
+```bash
+levelrail-cli certs served          # last result
+levelrail-cli certs served --run    # check now (root ability, once a minute)
+```
+
+The API is `GET /api/v1/tls/served` and `POST /api/v1/tls/served/check`.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `tls.served_check.interval_minutes` | 360 | time between checks, 0 turns the schedule off |
+| `tls.served_check.timeout_seconds` | 10 | wait for one handshake |
+| `tls.served_check.max_hosts` | 500 | most hosts checked in one cycle |
+
+The last result is stored, so it is still shown after a restart.
+
+## Safe replace
+
+Replacing or rolling back a certificate in your own library is checked before and after, so it cannot silently break hosts.
+
+Before anything changes, a preview lists the hosts that would lose coverage, the ones that would move to automatic issuance, and the ones that would get a different issuer or chain. A swap that stops serving a host is refused unless you confirm it.
+
+```bash
+levelrail-cli certs library replace <id> --cert-file new.pem --key-file new.key --dry-run
+levelrail-cli certs library replace <id> --cert-file new.pem --key-file new.key --confirm-lost-hosts
+levelrail-cli certs library rollback <id> --version 1 --dry-run
+```
+
+After the swap, the server makes a TLS handshake with its own ingress for each served host and compares the served certificate with the new one. If a host serves something else or the handshake fails, the previous version is restored, the event is recorded in the audit log, and the request answers 502 with the result per host. `tls.library.swap_check_hosts` caps how many hosts are checked and `tls.library.swap_check_timeout_seconds` how long the ingress has to pick up the change.
+
+On an offline or air-gapped setup whose ingress the server cannot dial, pass `--no-swap-check`. The swap then happens with a warning and no automatic rollback.
+
+In the API, `PUT /api/v1/tls/library/{id}` and `POST .../{id}/rollback` take `confirm_lost_hosts` and `swap_check` (send `false` to skip). The rollback also takes `dry_run`.
+
+## Do something when a certificate renews
+
+When a host starts serving a new certificate for the same names, Levelrail emits `cert.renewed`. That covers automatic renewals, replacing or rolling back a certificate in your library, and uploading a new one for an app. The event carries the host, the source (`automatic`, `library` or `app_upload`), the old and new SHA-256 fingerprint, the expiry, the issuer and the public certificate chain. It never carries a private key.
+
+The first certificate seen for a host is not a renewal. `tls.renewal_watch.interval_seconds` (default 300, 0 turns it off) sets how often certificates are compared. Internal CA and self-signed rotations are skipped unless `tls.renewal_watch.include_internal` is on. One check sends at most `tls.renewal_watch.max_events_per_scan` events (default 50), the rest follow in later checks.
+
+### Webhook
+
+Subscribe an [event webhook](event-webhooks.md) to `cert.renewed`. Deliveries are signed like any other. The `data` object holds `host`, `source`, `old_fingerprint`, `new_fingerprint`, `not_after`, `issuer` and `chain_pem`.
+
+### Pipeline
+
+Add `on: cert_renewed`, optionally limited to hosts with globs, where `*` matches exactly one label (`*.example.com` matches `nas.example.com`, not `a.b.example.com`). An instance pipeline sees every host. A project or app pipeline sees only hosts its own apps serve. The job gets `CERT_HOST`, `CERT_SOURCE`, `CERT_FINGERPRINT`, `CERT_OLD_FINGERPRINT`, `CERT_NOT_AFTER`, `CERT_ISSUER`, `CERT_CHAIN_PEM` and `CERT_TEST`.
+
+This project pipeline copies the chain to a NAS over SSH. `NAS_SSH_KEY`, `NAS_KNOWN_HOSTS` and `NAS_TARGET` (for example `admin@nas.local`) are project secrets.
+
+```yaml
+version: 1
+name: send-chain-to-nas
+on:
+  cert_renewed:
+    hosts: "*.example.com"
+jobs:
+  copy:
+    image: alpine:3
+    steps:
+      - name: copy
+        secrets: [NAS_SSH_KEY, NAS_KNOWN_HOSTS, NAS_TARGET]
+        run: |
+          apk add --no-cache openssh-client
+          umask 077
+          printf '%s\n' "$NAS_SSH_KEY" > id
+          printf '%s\n' "$NAS_KNOWN_HOSTS" > known_hosts
+          printf '%s' "$CERT_CHAIN_PEM" > chain.pem
+          scp -i id -o UserKnownHostsFile=known_hosts chain.pem "$NAS_TARGET:/volume1/certs/fullchain.pem"
+```
+
+Only the public chain is sent, so the target must already hold the matching key. Reload commands go in the same step, over `ssh`.
+
+### List and test
+
+```bash
+levelrail-cli certs hooks                              # what runs on renewal
+levelrail-cli certs hooks test --host nas.example.com  # send a test event
+```
+
+Both need the root ability. The test sends the host's current certificate with `test` set (`CERT_TEST=true` in pipelines), so subscribed webhooks receive it and pipelines that set `hosts` run. Each caller can send one test a minute. It is recorded in the audit log. The API is `GET /api/v1/tls/renewal-hooks` and `POST /api/v1/tls/renewal-hooks/test`.
+
+## Export a certificate
+
+Take a certificate out of Levelrail for another server, a load balancer or a Kubernetes cluster. Open a certificate in Domains > Certificates and press Export, or use the CLI:
+
+```bash
+levelrail-cli certs export --library <id> -o site.pem                       # chain only
+levelrail-cli certs export --host nas.example.com --include-key --yes       # zip with fullchain.pem and privkey.pem
+levelrail-cli certs export --library <id> --format pfx --include-key --yes --password-file pw.txt -o site.pfx
+levelrail-cli certs export --library <id> --format k8s-secret --name site-tls --namespace web --include-key --yes -o secret.yaml
+```
+
+Formats are `pem-bundle`, `pfx` (PKCS#12), `jks` and `k8s-secret` (a `kubernetes.io/tls` Secret). `pfx` and `jks` always carry the private key, so they need `--include-key --yes` and a password of 8 or more characters, read from `--password-file` or the `LEVELRAIL_EXPORT_PASSWORD` environment variable (never a flag value). The password is not stored or audited. `jks` is the same PKCS#12 file named `.p12`: Java 9 and later read it as a keystore directly, and the alias is chosen by Java. Add `--legacy` (API `legacy: true`) for the older encryption that Java 8 and old appliances accept. It uses weak RC2 or 3DES with a SHA1 MAC, so use it only for Java 8 or older tools. The private key is only included when you ask for it and confirm, which needs the root ability, is rate limited by `tls.export.key_per_minute` and is written to the audit log with the certificate fingerprint (never the key). Per-app access rules apply: a denied app's certificates are not found. The CLI writes files readable by you only and does not overwrite an existing file unless `--force` is given with `-o`. The API is `POST /api/v1/tls/export`.
+
+## Import a folder of certificates
+
+Moving from another server usually means a folder of mixed files. In Domains > Certificates > Library, press Import certificates and drop the folder (or pick files). Levelrail reads PEM, DER and PKCS#7 files in the browser, pairs each certificate with its private key by public key, and attaches intermediates by issuer. Each row shows the names it covers, its expiry, and whether the key and chain were found. Rename rows, press Validate all, then Import. Certificates without a matching key cannot be imported, and stray keys are ignored. Keys stay in the browser until you import and are dropped when the dialog closes. Encrypted keys and PFX files are not read here: convert them to PEM first.
+
+## Rotate many certificates at once
+
+Use this when a private key leaked or a CA is no longer trusted. Pick the certificates, review the plan, then run it. Needs the root ability.
+
+- Dashboard: in Domains > Certificates, press Select, tick hosts and press Rotate. In Own certificates, use the row menu: Rotate this certificate, or Rotate all from this issuer. In the dialog, "Also everything using this key" and "Also everything from this issuer" widen the selection.
+- CLI: `levelrail-cli certs rotate plan --issuer "Old CA"`, then `certs rotate apply --issuer "Old CA" --wait`. Flags: `--library`, `--domain`, `--issuer`, `--key-fingerprint`, `--all`, `--dry-run`, `--continue-on-error`, `--confirm-lost-hosts`, `--cert-file` and `--key-file` (one `--library` only).
+- API: `POST /api/v1/tls/rotate/plan`, `POST /api/v1/tls/rotate/apply`, `GET /api/v1/tls/rotate/{job}`.
+
+What each certificate gets: automatic hosts request a new certificate now; library certificates with new files are swapped with the handshake check and rolled back on failure; library certificates without files get a new key and a signing request for your CA (a pending task); hand uploaded host certificates wait for a new upload (a pending task). The job stops at the first failure unless continue on error is set. Each step is audited without key material.
+
+Runtime settings: `tls.rotate.max_items`, `tls.rotate.item_timeout_seconds`, `tls.rotate.jobs_kept`.
+
+## Expiry calendar and weekly digest
+
+Subscribe a calendar app to every certificate expiry (library, uploaded, automatic, internal CA root).
+
+- Make a feed: `levelrail-cli certs calendar token create --name "Work" --scope counts|names`. The address is shown once; only a hash is stored. `names` lists hosts, `counts` keeps titles generic.
+- `levelrail-cli certs calendar token list|revoke <id>`, `levelrail-cli certs calendar url --feed-token T`.
+- Feed: `GET /api/v1/hooks/tls-calendar/T` (no other login, rate limited per client, unknown or revoked tokens get 404). Reminders come from `tls.calendar.alarm_days` (default 14:3).
+- Weekly digest: off by default. Settings `tls.digest.enabled`, `weekday`, `hour`, `days_ahead`, `channel_ids`. Test with `levelrail-cli certs digest test` or `POST /api/v1/tls/digest/test`.

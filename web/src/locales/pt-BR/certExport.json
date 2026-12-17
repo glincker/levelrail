@@ -1,0 +1,50 @@
+{
+  "title": "Exportar",
+  "description": "Baixe {{name}} no formato que seu sistema precisa.",
+  "formatLabel": "Formato",
+  "format": {
+    "pem-bundle": {
+      "name": "Pacote PEM",
+      "hint": "Cadeia completa em um arquivo PEM, mais a chave em um zip quando incluída."
+    },
+    "pfx": {
+      "name": "PFX (PKCS#12)",
+      "hint": "Um arquivo protegido por senha com chave e cadeia, para Windows, IIS e appliances."
+    },
+    "jks": {
+      "name": "Keystore Java (PKCS#12)",
+      "hint": "Um keystore .p12 que o Java 9 e posteriores leem diretamente."
+    },
+    "k8s-secret": {
+      "name": "Secret do Kubernetes",
+      "hint": "Um manifesto Secret do tipo kubernetes.io/tls."
+    }
+  },
+  "k8s": {
+    "name": "Nome do Secret",
+    "namePlaceholder": "Derivado do host",
+    "namespace": "Namespace"
+  },
+  "key": {
+    "toggle": "Incluir a chave privada",
+    "warning": "Quem tiver esta chave pode se passar pelo seu site. A exportação é registrada e tem limite de frequência. Mantenha o arquivo privado e apague-o ao terminar.",
+    "confirm": "Digite {{name}} para confirmar",
+    "off": "Apenas o certificado e sua cadeia são exportados, sem chave."
+  },
+  "cancel": "Cancelar",
+  "download": "Baixar",
+  "preparing": "Preparando...",
+  "done": "{{file}} exportado",
+  "button": "Exportar",
+  "password": {
+    "label": "Senha",
+    "again": "Repita a senha",
+    "short": "Use pelo menos {{count}} caracteres.",
+    "mismatch": "As senhas não coincidem.",
+    "hint": {
+      "pfx": "Necessária para abrir o arquivo. Não é armazenada.",
+      "jks": "Necessária para abrir o keystore. Não é armazenada."
+    }
+  },
+  "legacy": "Criptografia antiga para Java 8 e appliances antigos. Usa RC2 ou 3DES, que são fracos, com MAC SHA1; use apenas com Java 8 ou ferramentas antigas."
+}

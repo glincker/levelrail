@@ -142,6 +142,30 @@
     "showAll": "Show all stages"
   },
   "healthPage": {
+    "selfHeal": {
+      "title": "Self-heal",
+      "enabled": "Failed containers are repaired automatically.",
+      "disabled": "Containers are left alone when they fail.",
+      "source": {
+        "override": "Set for this app here.",
+        "app_spec": "Set in the app spec.",
+        "instance_default": "Follows the instance default."
+      },
+      "inherit": "Inherit",
+      "on": "On",
+      "off": "Off"
+    },
+    "probeStrip": {
+      "title": "Probe history",
+      "empty": "No probe results yet. They appear once a liveness or startup probe runs.",
+      "sample": "{{outcome}} at {{time}}, {{latency}} ms",
+      "outcome": {
+        "pass": "Passed",
+        "fail": "Failed",
+        "timeout": "Timed out"
+      },
+      "restartSkipped": "A restart was skipped because self-heal is off."
+    },
     "state": {
       "asleep": "Asleep",
       "stopped": "Stopped",
@@ -309,5 +333,14 @@
   "presets": {
     "customValues": "Custom values",
     "custom": "Custom"
+  },
+  "page": {
+    "attention": "Needs attention",
+    "fix": "Fix",
+    "filter": "Filter this page",
+    "copyLink": "Copy link to {{title}}",
+    "linkCopied": "Link copied",
+    "pin": "Pin {{title}}",
+    "unpin": "Unpin {{title}}"
   }
 }

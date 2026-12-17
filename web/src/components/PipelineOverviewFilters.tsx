@@ -33,6 +33,9 @@ const TRIGGER_OPTIONS: PipelineTrigger[] = [
   'manual',
   'schedule',
   'api',
+  'pipeline',
+  'alert',
+  'cert_renewed',
 ]
 
 export function PipelineOverviewFilters({

@@ -8,13 +8,7 @@ import {
   KeyGlassIcon,
   TrashGlassIcon,
 } from '@thesvg/ui-react'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { SettingsSection } from './settingsKit/SettingsSection'
 import { Banner } from '@/components/ui/banner'
 import { Button } from '@/components/ui/button'
 import {
@@ -279,6 +273,7 @@ function DeleteBackupDialog({
 }
 
 export function ControlPlaneBackupsCard() {
+  const { t: ts } = useTranslation('settingsSections')
   const { data: backups, isLoading, isError } = useControlPlaneBackups()
   const create = useCreateControlPlaneBackup()
   const [deleting, setDeleting] = useState<string | null>(null)
@@ -289,45 +284,42 @@ export function ControlPlaneBackupsCard() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-              <DatabaseGlassIcon className="size-5" />
-            </div>
-            <div>
-              <CardTitle>Control plane backups</CardTitle>
-              <CardDescription>
-                Consistent snapshots of this instance&apos;s own database.
-              </CardDescription>
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {backups.length > 0 ? <ControlPlaneDrillButton /> : null}
-            <Button
-              size="sm"
-              disabled={create.isPending}
-              onClick={() => {
-                create.mutate(undefined, {
-                  onSuccess: (b) => {
-                    toast.add({
-                      title: `Backup ${b.name} created.`,
-                      type: 'success',
-                    })
-                  },
-                  onError: (e) => {
-                    toast.add({ title: e.message, type: 'error' })
-                  },
-                })
-              }}
-            >
-              {create.isPending ? 'Backing up...' : 'Back up now'}
-            </Button>
-          </div>
+    <SettingsSection
+      id="snapshots"
+      icon={<DatabaseGlassIcon size="1.4em" aria-hidden="true" />}
+      title={ts('controlPlaneBackupPage.sections.snapshots.title')}
+      description={ts('controlPlaneBackupPage.sections.snapshots.description')}
+      summary={ts('controlPlaneBackupPage.sections.snapshots.summary', {
+        count: backups.length,
+      })}
+      keywords={ts('controlPlaneBackupPage.sections.snapshots.keywords')}
+      persistentActions
+      actions={
+        <div className="flex flex-wrap gap-2">
+          {backups.length > 0 ? <ControlPlaneDrillButton /> : null}
+          <Button
+            size="sm"
+            disabled={create.isPending}
+            onClick={() => {
+              create.mutate(undefined, {
+                onSuccess: (b) => {
+                  toast.add({
+                    title: `Backup ${b.name} created.`,
+                    type: 'success',
+                  })
+                },
+                onError: (e) => {
+                  toast.add({ title: e.message, type: 'error' })
+                },
+              })
+            }}
+          >
+            {create.isPending ? 'Backing up...' : 'Back up now'}
+          </Button>
         </div>
-      </CardHeader>
-      <CardContent className="space-y-3">
+      }
+    >
+      <div className="space-y-3 p-4">
         <BackupStatusStrip />
         <ControlPlaneRotationStatus />
         <Banner
@@ -350,13 +342,13 @@ export function ControlPlaneBackupsCard() {
           </div>
         )}
         <ScheduleFooter />
-      </CardContent>
+      </div>
       <DeleteBackupDialog
         name={deleting}
         onClose={() => {
           setDeleting(null)
         }}
       />
-    </Card>
+    </SettingsSection>
   )
 }

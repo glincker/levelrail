@@ -198,6 +198,7 @@
       "settings-heartbeat": "按计划 ping 某个监控，使沉默触发告警。",
       "settings-deploy-policies": "部署之前要求通过 CI 检查和审批。",
       "settings-deploy-freezes": "在发布窗口或周末阻止部署。",
+      "settings-ssh-keys": "列出、添加和移除账户的 SSH 公钥。",
       "settings-cloudflare-tunnel": "通过隧道访问应用，无需开放端口。",
       "action-status": "平台和你的应用的健康状况。",
       "action-create-app": "通过仓库、镜像或模板创建新应用。",
@@ -231,7 +232,9 @@
       "nav-hubs-cloudflare-drift": "打开 Cloudflare 中心的此标签页。",
       "nav-hubs-cloudflare-grants": "打开 Cloudflare 中心的此标签页。",
       "nav-hubs-cloudflare-activity": "打开 Cloudflare 中心的此标签页。",
-      "nav-hubs-cloudflare-registrar": "打开 Cloudflare 中心的此标签页。"
+      "nav-hubs-cloudflare-registrar": "打开 Cloudflare 中心的此标签页。",
+      "settings-trusted-cas": "管理本服务器信任的根 CA 证书。",
+      "settings-own-certificates": "上传自己的通配符证书或内部 CA 证书。"
     },
     "logs": "日志",
     "deploys": "部署",

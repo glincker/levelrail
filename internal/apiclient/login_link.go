@@ -22,12 +22,14 @@ type LoginLinkResource struct {
 
 // LoginLinkSummary is an outstanding login link without its token.
 type LoginLinkSummary struct {
-	ID        string    `json:"id"`
-	UserID    string    `json:"user_id"`
-	Email     string    `json:"email"`
-	MintedBy  string    `json:"minted_by"`
-	CreatedAt time.Time `json:"created_at"`
-	ExpiresAt time.Time `json:"expires_at"`
+	ID           string    `json:"id"`
+	UserID       string    `json:"user_id"`
+	Email        string    `json:"email"`
+	MintedBy     string    `json:"minted_by"`
+	MintedOnHost bool      `json:"minted_on_host"`
+	HostUser     string    `json:"host_user,omitempty"`
+	CreatedAt    time.Time `json:"created_at"`
+	ExpiresAt    time.Time `json:"expires_at"`
 }
 
 // MintLoginLinkRequest asks for a link; both fields are optional.

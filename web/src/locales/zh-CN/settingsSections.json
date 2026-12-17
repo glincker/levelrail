@@ -1,0 +1,398 @@
+{
+  "securityPage": {
+    "sections": {
+      "index": "跳转到安全设置分区",
+      "sessionSummary": "{{username}}，登录有效至 {{until}}",
+      "sessionKeywords": "会话 登录 过期 账户 当前",
+      "accountKeywords": "账户 密码 个人资料 登录方式",
+      "loginProtected": "已开启第二因素",
+      "loginOpen": "未设置第二因素",
+      "loginKeywords": "登录保护 速率限制 暴力破解 双因素 通行密钥",
+      "pairingsSummary": "待处理 {{count}} 个",
+      "pairingsKeywords": "配对 待处理 设备 代理 撤销",
+      "authEngineSummary": "3 项功能中 {{count}} 项可用",
+      "authEngineKeywords": "认证引擎 totp 通行密钥 oauth 版本",
+      "dockerGuardKeywords": "docker 守卫 套接字 强制 审计 拒绝 规则"
+    }
+  },
+  "general": {
+    "sections": {
+      "index": "跳转到章节",
+      "health": {
+        "title": "健康状况"
+      },
+      "platform": {
+        "title": "平台"
+      },
+      "features": {
+        "title": "功能配置",
+        "description": "可选的后端功能，以及此实例是否已完成配置。",
+        "summary": "已配置 {{configured}} / {{total}}",
+        "keywords": "功能 密钥 指标 日志 告警 docker",
+        "secrets": "密钥(加密的环境变量)",
+        "telemetry": "指标与日志",
+        "alerts": "告警规则",
+        "docker": "Docker 守护进程",
+        "configured": "已配置",
+        "notConfigured": "未配置",
+        "connected": "已连接",
+        "notConnected": "未连接"
+      },
+      "mode": {
+        "title": "模式"
+      },
+      "appearance": {
+        "title": "外观"
+      },
+      "storage": {
+        "title": "磁盘用量",
+        "summary": "已用 {{used}} / {{total}}"
+      },
+      "docker": {
+        "title": "Docker 存储",
+        "description": "此守护进程上镜像、容器、卷和构建缓存占用的空间。",
+        "summary": "已用 {{total}},可回收 {{reclaimable}}",
+        "keywords": "docker 镜像 容器 卷 构建缓存 清理 磁盘",
+        "fallback": "无法获取用量详情,但仍可执行清理。",
+        "cleanup": "清理 Docker"
+      },
+      "branding": {
+        "title": "品牌",
+        "summaryCustom": "自定义:{{name}}",
+        "summaryDefault": "默认品牌",
+        "keywords": "品牌 名称 标志 颜色 支持 文档 链接"
+      },
+      "deploy": {
+        "title": "部署 URL",
+        "keywords": "部署 url 副本 公开 私有 预览"
+      },
+      "volumes": {
+        "title": "孤立卷",
+        "summary": "没有容器使用的卷",
+        "description": "所属应用或数据库已被删除的命名卷。上方的“立即清理”不会处理它们,请在此查看并移除。"
+      },
+      "certificates": {
+        "title": "证书",
+        "none": "尚未签发证书",
+        "summary": "{{total}} 个中 {{healthy}} 个正常",
+        "attention": "{{count}} 个即将过期或已过期"
+      },
+      "secrets": {
+        "title": "密钥与密钥对",
+        "summary": "主密钥、加密密钥和密钥绑定",
+        "keywords": "密钥 主密钥 轮换 加密 绑定"
+      }
+    }
+  },
+  "notificationsPage": {
+    "sections": {
+      "index": "通知分区",
+      "channels": {
+        "title": "渠道",
+        "summary_other": "{{count}} 个渠道，{{enabled}} 个已启用",
+        "keywords": "webhook 邮件 email slack discord telegram 通知 告警"
+      },
+      "heartbeat": {
+        "summary": "向你选择的监控发送服务器外心跳",
+        "keywords": "heartbeat 心跳 监控 可用性 告警"
+      }
+    }
+  },
+  "registriesPage": {
+    "sections": {
+      "pageIndex": "镜像仓库分区",
+      "logins": {
+        "title": "已保存的登录",
+        "description": "构建和应用从私有镜像仓库拉取时使用的凭据。",
+        "summary_one": "{{count}} 个已保存的登录",
+        "summary_other": "{{count}} 个已保存的登录",
+        "attention_one": "{{count}} 个登录已过期或即将过期",
+        "attention_other": "{{count}} 个登录已过期或即将过期"
+      },
+      "packages": {
+        "summary_one": "{{count}} 个包仓库",
+        "summary_other": "{{count}} 个包仓库"
+      }
+    }
+  },
+  "gitPage": {
+    "sections": {
+      "pageIndex": "Git 分区",
+      "description": "通过 {{host}} 连接的账户。",
+      "summary_one": "{{count}} 个账户",
+      "summary_other": "{{count}} 个账户",
+      "attention_one": "{{count}} 个需要重新连接",
+      "attention_other": "{{count}} 个需要重新连接"
+    }
+  },
+  "systemPage": {
+    "sections": {
+      "index": "跳转到某个部分",
+      "groupSummary": "{{pass}} 项通过，{{fix}} 项待修复",
+      "resilienceSummary": "{{total}} 项中 {{passed}} 项通过",
+      "loading": "加载中",
+      "keywords": {
+        "group": "医生 检查 诊断 健康",
+        "reachability": "端口 防火墙 可达 互联网 回拨",
+        "ups": "电池 NUT 电源 关机 UPS",
+        "disk": "磁盘 空间 卷 Docker 可用",
+        "resilience": "混沌 恢复 韧性 报告"
+      }
+    }
+  },
+  "page": {
+    "index": "更新分区"
+  },
+  "agentsPage": {
+    "sections": {
+      "index": "智能体分区",
+      "signIn": {
+        "summary_other": "{{count}} 个登录请求等待中"
+      },
+      "identities": {
+        "summary_other": "{{count}} 个智能体"
+      },
+      "connect": {
+        "summary": "客户端配置、令牌和连接检查"
+      },
+      "tokens": {
+        "title": "智能体令牌",
+        "description": "颁发给 AI 智能体的令牌。使用它所做的每次更改都会以智能体名称记录在审计日志中。",
+        "summary_other": "{{count}} 个令牌"
+      }
+    }
+  },
+  "aiControlPage": {
+    "sections": {
+      "index": "AI 控制分区",
+      "mode": {
+        "title": "智能体访问模式",
+        "description": "选择 AI 智能体可执行的操作及其可用环境。"
+      }
+    }
+  },
+  "aiAssistantPage": {
+    "sections": {
+      "index": "AI 助手分区",
+      "providers": {
+        "title": "提供商",
+        "description": "连接提供商并选择当前使用的模型。"
+      },
+      "fallback": {
+        "summary_other": "{{count}} 个备用模型"
+      },
+      "usage": {
+        "summary": "每月令牌预算与用量"
+      }
+    }
+  },
+  "cliAccessPage": {
+    "sections": {
+      "index": "CLI 访问分区",
+      "server": {
+        "summary": "CLI 在登录时固定的身份"
+      },
+      "endpoints": {
+        "summary": "可访问的 API 端点"
+      },
+      "requests": {
+        "title": "登录请求",
+        "description": "批准或拒绝正在等待访问的 CLI。",
+        "summary_other": "{{count}} 个请求等待中"
+      },
+      "setup": {
+        "summary": "安装、指向并登录"
+      },
+      "clients": {
+        "summary": "已注册的 AI 客户端"
+      },
+      "tokens": {
+        "summary_other": "{{count}} 个令牌"
+      }
+    }
+  },
+  "controlPlaneBackupPage": {
+    "sections": {
+      "index": "控制平面备份分区",
+      "snapshots": {
+        "summary": "已保存 {{count}} 个快照",
+        "keywords": "快照 备份 数据库 恢复 下载 验证 演练 主密钥",
+        "title": "控制平面备份",
+        "description": "此实例自身数据库的一致性快照。"
+      },
+      "offbox": {
+        "summaryOn": "异地备份已启用",
+        "summaryOff": "异地备份已关闭",
+        "keywords": "灾难恢复 加密 托管 密钥 恢复 演练 接收方 副本"
+      },
+      "runbook": {
+        "keywords": "运行手册 恢复 步骤 复制 markdown 灾难"
+      },
+      "archives": {
+        "summary": "{{count}} 个归档包",
+        "keywords": "归档 旧数据 历史 恢复 下载 保留 包"
+      },
+      "standby": {
+        "keywords": "备用 副本 同步 故障转移 第二台服务器"
+      }
+    },
+    "title": "控制平面备份",
+    "description": "此实例自身数据库的快照、加密的异地备份、密钥托管和恢复演练。",
+    "helpLabel": "灾难恢复指南",
+    "backup": {
+      "neverVerified": "从未验证",
+      "verified": "已验证",
+      "verificationFailed": "验证失败",
+      "sha256": "sha256",
+      "verifiedToast": "备份已验证。",
+      "verifyFailedToast": "验证失败:{{detail}}",
+      "verifying": "正在验证...",
+      "verify": "验证",
+      "download": "下载",
+      "delete": "删除",
+      "deleteTitle": "删除备份?",
+      "deleteBody": "<name>{{name}}</name> 将从此服务器永久移除,此操作无法撤销。",
+      "cancel": "取消",
+      "deletedToast": "备份已删除。",
+      "deleting": "正在删除...",
+      "createdToast": "备份 {{name}} 已创建。",
+      "backingUp": "正在备份...",
+      "backUpNow": "立即备份",
+      "masterKeyTitle": "主密钥不包含在备份中",
+      "masterKeyBody": "快照中的密钥由它加密,因此没有相同主密钥的恢复将无法读取这些内容。请单独保存该密钥。",
+      "empty": "还没有备份。使用“立即备份”创建第一个。"
+    }
+  },
+  "backupTargetsPage": {
+    "sections": {
+      "index": "备份目标分区",
+      "targets": {
+        "title": "目标",
+        "description": "备份的存储与测试位置。",
+        "keywords": "备份目标 s3 r2 存储桶 sftp 本地磁盘 测试 添加 删除"
+      },
+      "local": {
+        "summary": "最近一次成功备份：{{when}}",
+        "keywords": "本地磁盘 状态 空间不足 跳过 保留 可用空间"
+      },
+      "copies": {
+        "summaryOff": "副本已关闭",
+        "keywords": "第二份副本 复制 异地 镜像 目的地"
+      },
+      "peer": {
+        "summary": "配对另一台服务器存放副本",
+        "keywords": "对等 服务器 配对 代码 撤销 客户端"
+      }
+    },
+    "rail": {
+      "overview": "概览"
+    }
+  },
+  "storagePage": {
+    "sections": {
+      "index": "存储分区",
+      "builtin": {
+        "keywords": "内置对象存储 s3 minio 存储桶 本地 测试版"
+      },
+      "destinations": {
+        "title": "目的地",
+        "description": "备份和转储可发送的位置。",
+        "summary": "{{count}} 个目的地",
+        "keywords": "目的地 s3 节点 磁盘 对象存储 测试 删除 添加"
+      },
+      "defaults": {
+        "summary": "已设置 {{set}} / {{total}} 个数据类别",
+        "keywords": "默认目的地 备份 转储 数据类别"
+      },
+      "logArchive": {
+        "summary": "将日志归档",
+        "keywords": "日志归档 保留 计划 范围 对象 策略"
+      }
+    }
+  },
+  "drReportPage": {
+    "sections": {
+      "index": "恢复报告分区",
+      "rehydrate": {
+        "summaryIdle": "规划或运行整机恢复",
+        "keywords": "重新注入 整机恢复 试运行 计划 过期备份 恢复"
+      },
+      "report": {
+        "title": "最近报告",
+        "keywords": "报告 项目 状态 可恢复 失败 阻止 跳过"
+      }
+    }
+  },
+  "databaseUpgradesPage": {
+    "sections": {
+      "policy": {
+        "keywords": "数据库 升级 策略 自动 窗口 cron 时区 验证 回滚 通知",
+        "summaryDefault": "正在使用平台默认值",
+        "summaryCustom": "已保存自定义策略",
+        "summaryLoading": "正在加载策略"
+      },
+      "index": "跳转到升级设置"
+    }
+  },
+  "betaFeaturesPage": {
+    "sections": {
+      "index": "跳转到功能分组",
+      "groupSummary": "{{total}} 项中已开启 {{on}} 项"
+    }
+  },
+  "ssoPage": {
+    "sections": {
+      "index": "跳转到单点登录分区",
+      "samlSummary": "{{total}} 个中已连接 {{on}} 个",
+      "enforceOn": "登录必须使用 SSO",
+      "enforceOff": "仍允许密码登录",
+      "certReady": "证书可用",
+      "certNone": "暂无证书",
+      "samlKeywords": "saml 连接 身份提供方 idp 元数据 okta entra",
+      "oidcKeywords": "oidc openid connect 策略 颁发者 域名",
+      "mappingsKeywords": "组映射 角色 团队 声明",
+      "enforceKeywords": "强制 sso 必须 密码 应急 root",
+      "scimKeywords": "scim 供应 目录 令牌 默认角色",
+      "certKeywords": "服务提供方证书 sp saml 签名",
+      "oidcSummary_other": "{{count}} 条策略",
+      "mappingsSummary_other": "{{count}} 个映射",
+      "scimSummary_other": "{{count}} 个令牌"
+    }
+  },
+  "sessionPolicyPage": {
+    "sections": {
+      "index": "跳转到会话策略分区",
+      "recoverySummary": "你的地址为 {{address}}",
+      "addressBlocked": "你的地址 {{address}} 不被允许",
+      "recoveryKeywords": "恢复 锁定 地址 允许列表 ip root",
+      "teamsTitle": "团队策略",
+      "teamsSummary": "{{total}} 个团队中 {{with}} 个有策略"
+    }
+  },
+  "oauthPage": {
+    "sections": {
+      "index": "跳转到登录提供方",
+      "providerKeywords": "{{provider}} oauth 登录 客户端 id 密钥 回调"
+    }
+  },
+  "mobileDevicesPage": {
+    "sections": {
+      "index": "跳转到移动设备分区",
+      "pairingSummary": "代码有效期至 {{time}}",
+      "pairingKeywords": "配对 代码 链接 二维码 手机",
+      "devicesKeywords": "已配对设备 手机 撤销 过期"
+    }
+  },
+  "pluginsPage": {
+    "sections": {
+      "index": "跳转到插件分区",
+      "keysKeywords": "受信任密钥 签名 发布者 公钥",
+      "marketplaceSummary": "浏览并安装插件",
+      "marketplaceKeywords": "市场 目录 安装 来源 搜索",
+      "keysSummary_other": "{{count}} 个受信任密钥",
+      "panelsSummary_other": "{{count}} 个面板",
+      "installedSummary_other": "已安装 {{count}} 个插件",
+      "needsReview_other": "{{count}} 个插件需要审核"
+    }
+  }
+}

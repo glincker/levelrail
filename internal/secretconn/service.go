@@ -25,6 +25,8 @@ const (
 	TypeInfisical   = secretprovider.TypeInfisical
 	TypeOnePassword = secretprovider.TypeOnePassword
 	TypeAWSSM       = secretprovider.TypeAWSSM
+	TypeAWSSSM      = secretprovider.TypeAWSSSM
+	TypeAzureKV     = secretprovider.TypeAzureKV
 )
 
 // LegacyVaultName is the implicit connection backed by the single Vault settings row.
@@ -240,7 +242,7 @@ func validateConfig(typ string, c Config) (Config, error) {
 			c.Mount = "secret"
 		}
 		return Config{Address: c.Address, Namespace: c.Namespace, Mount: c.Mount, AuthMethod: c.AuthMethod, RoleID: c.RoleID}, nil
-	case TypeDoppler, TypeInfisical, TypeOnePassword, TypeAWSSM:
+	case TypeDoppler, TypeInfisical, TypeOnePassword, TypeAWSSM, TypeAWSSSM, TypeAzureKV:
 		// The provider rules need a legal provider name, which a connection name may not be.
 		pc := secretprovider.Config{Name: "conn", Type: typ, Project: c.Project, Environment: c.Environment, Path: c.Path, BaseURL: c.BaseURL, Region: c.Region}
 		if err := pc.Validate(); err != nil {
@@ -253,12 +255,12 @@ func validateConfig(typ string, c Config) (Config, error) {
 		}
 		return Config{Project: c.Project, Environment: c.Environment, Path: c.Path, BaseURL: c.BaseURL, Region: c.Region}, nil
 	}
-	return c, invalid("type must be vault, doppler, infisical, onepassword or aws_secrets_manager")
+	return c, invalid("type must be vault, doppler, infisical, onepassword, aws_secrets_manager, aws_parameter_store or azure_key_vault")
 }
 
 func validateCredential(typ, cred string) error {
-	if typ == TypeAWSSM && cred != "" {
-		if _, err := secretprovider.ParseAWSCredentials(cred); err != nil {
+	if cred != "" {
+		if err := secretprovider.ValidateCredential(typ, cred); err != nil {
 			return invalid("%s", err.Error())
 		}
 	}
@@ -582,8 +584,8 @@ func (s *Service) rowCredential(ctx context.Context, r store.SecretConnection) (
 	return s.Secrets.Resolve(ctx, SecretsOwner, tokenKey(r.Name))
 }
 
-// savedPolicy validates a policy for storage: Doppler cannot delegate by prefix, and env names
-// are resolved to ids now. resolve forces a fresh resolution; otherwise stored ids are kept.
+// savedPolicy validates a policy for storage: flat namespaces cannot delegate by prefix, and env
+// names are resolved to ids now. resolve forces a fresh resolution; otherwise stored ids are kept.
 func (s *Service) savedPolicy(ctx context.Context, typ string, p Policy, resolve bool) (Policy, error) {
 	pol, err := NormalizePolicy(p)
 	if err != nil {
@@ -591,6 +593,16 @@ func (s *Service) savedPolicy(ctx context.Context, typ string, p Policy, resolve
 	}
 	if typ == TypeDoppler && len(pol.AllowedPrefixes) > 0 {
 		return Policy{}, invalid("allowed_prefixes cannot narrow a Doppler connection, which is scoped by project and config; use a Vault, Infisical or 1Password connection to delegate")
+	}
+	if typ == TypeAzureKV && len(pol.AllowedPrefixes) > 0 {
+		return Policy{}, invalid("allowed_prefixes cannot narrow an Azure Key Vault connection, whose secret names are flat; use a separate vault per team to delegate")
+	}
+	if typ == TypeAWSSSM {
+		for _, p := range pol.AllowedPrefixes {
+			if first, _, _ := strings.Cut(p, "/"); strings.EqualFold(first, "aws") {
+				return Policy{}, invalid("allowed_prefixes cannot include the reserved AWS parameter paths under /aws")
+			}
+		}
 	}
 	if len(pol.AllowedEnvs) > 0 && (resolve || len(pol.AllowedEnvIDs) == 0) {
 		if pol.AllowedEnvIDs, err = s.resolveEnvIDs(ctx, pol.AllowedEnvs); err != nil {

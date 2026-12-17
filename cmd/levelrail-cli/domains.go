@@ -64,6 +64,8 @@ func runDomains(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runDomainsCutover(prog, args[1:], stdout, stderr, lookupEnv)
 	case "diagnose":
 		return runDomainsDiagnose(prog, args[1:], stdout, stderr, lookupEnv)
+	case "fix-https":
+		return runDomainsFixHTTPS(prog, args[1:], stdout, stderr, lookupEnv)
 	case "add":
 		return runDomainsAdd(prog, args[1:], stdout, stderr, lookupEnv)
 	case "summary":
@@ -164,6 +166,7 @@ func domainsUsage(prog string) string {
   %[1]s domains tls-check <domain> [flags]      handshake TLS 1.0 to 1.3 and show the chain
   %[1]s domains www-plan <app> <domain> [--mode both|apex_only|www_only] [--canonical apex|www]   preview apex and www DNS records
   %[1]s domains diagnose <domain> [flags]       why isn't my domain working: every check with the exact fix, optionally applied with --fix
+  %[1]s domains fix-https <domain> [flags]      every cause of broken HTTPS, each with the command that fixes it
   %[1]s domains cutover <domain> [flags]        test before you switch: app, certificate, DNS and downtime risk
   %[1]s domains add <app> <domain>... [flags]   add domains and print the exact DNS records to create
   %[1]s domains summary [flags]                count domains by status and certificates needing attention

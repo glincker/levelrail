@@ -6,5 +6,7 @@
   "enableFailed": "DNS-Challenge konnte nicht aktiviert werden",
   "disableFailed": "DNS-Challenge konnte nicht deaktiviert werden",
   "saved": "DNS-Challenge für jeden Host ist aktiviert",
-  "savedOff": "DNS-Challenge für jeden Host ist deaktiviert"
+  "savedOff": "DNS-Challenge für jeden Host ist deaktiviert",
+  "providerConnected": "Anbieter verbunden",
+  "providerMissing": "Kein Anbieter"
 }

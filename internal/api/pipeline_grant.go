@@ -158,3 +158,55 @@ func (rt *Router) AuthorizeSaved(ctx context.Context, p store.Pipeline, jobApps,
 	}
 	return nil
 }
+
+// projectSecretsAllowed holds pipeline secret references to write:sensitive,
+// the bar for exporting a project with secrets. A project deny still wins.
+func projectSecretsAllowed(abilities []string, policies []store.Policy, projectID string) bool {
+	matched, allowed := evaluatePolicies(policies, AbilityWriteSensitive, "project:"+projectID)
+	return hasAbility(abilities, AbilityWriteSensitive) && (!matched || allowed)
+}
+
+// AuthorizeSecretRefs implements pipeline.OpsActions.
+func (rt *Router) AuthorizeSecretRefs(ctx context.Context, p store.Pipeline) error {
+	scope, projectID := store.ParsePipelineOwner(p.AppName)
+	if scope != store.PipelineScopeProject || p.GrantType == "" || p.GrantID == "" {
+		return errors.New("this pipeline has no recorded author for its secrets, re-save it")
+	}
+	abilities, err := rt.grantAbilities(ctx, p.GrantType, p.GrantID)
+	if err != nil {
+		return err
+	}
+	if p.GrantType != store.PrincipalTypeUser {
+		restricted, err := rt.agentTokenRestricted(ctx, p.GrantID)
+		if err != nil {
+			return err
+		}
+		if restricted {
+			return errors.New("an agent token without production reach cannot vouch for project secrets, re-save this pipeline")
+		}
+	}
+	policies, err := rt.policies.ListPoliciesForPrincipal(ctx, p.GrantType, p.GrantID)
+	if err != nil {
+		return fmt.Errorf("list policies: %w", err)
+	}
+	vis, err := rt.principalVisibility(ctx, p.GrantType, p.GrantID)
+	if err != nil {
+		return fmt.Errorf("resolve pipeline author visibility: %w", err)
+	}
+	if vis.Restricted || !projectSecretsAllowed(abilities, policies, projectID) {
+		return errors.New("whoever saved this pipeline no longer has write:sensitive on this project, re-save it")
+	}
+	return nil
+}
+
+// agentTokenRestricted is restrictedAgent for a saved token, with no request.
+func (rt *Router) agentTokenRestricted(ctx context.Context, tokenID string) (bool, error) {
+	rec, err := rt.tokens.GetAPITokenByID(ctx, tokenID)
+	if err != nil {
+		return false, fmt.Errorf("load pipeline author token: %w", err)
+	}
+	if err := rt.bindAgent(ctx, rec); err != nil {
+		return false, err
+	}
+	return rec.AgentID != "" && !rec.AgentProduction, nil
+}

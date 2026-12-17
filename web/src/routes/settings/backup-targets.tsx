@@ -16,6 +16,12 @@ import { Banner } from '@/components/ui/banner'
 import { SetupStepHint } from '@/components/getStarted/SetupStepHint'
 import { BackupTargetsRail } from '../../components/settings/SettingsRails'
 import { SettingsPageTitle } from '../../components/settings/SettingsPageTitle'
+import {
+  SettingsPage,
+  SettingsPageIndex,
+  SettingsSectionList,
+} from '../../components/settingsKit/settingsPage'
+import { SettingsSection } from '../../components/settingsKit/SettingsSection'
 
 // Account-level: a backup target can back up more than one database, so
 // it lives here. Triggering a backup and its history live on the owning
@@ -29,6 +35,7 @@ export const Route = createFileRoute('/settings/backup-targets')({
 
 function BackupTargetsPage() {
   const { t } = useTranslation('settings')
+  const { t: ts } = useTranslation('settingsSections')
   const { data: targets } = useSuspenseQuery(backupTargetListQueryOptions())
 
   return (
@@ -61,13 +68,39 @@ function BackupTargetsPage() {
       }
     >
       <SetupStepHint step="backup_target" />
-      <LocalBackupStatusStrip />
-      <BackupTargetTable
-        targets={targets}
-        action={<CreateBackupTargetDialog />}
-      />
-      {targets.length > 1 ? <BackupCopiesSection targets={targets} /> : null}
-      <PeerBackupCard />
+      <SettingsPage pageKey="settings-backup-targets">
+        <div className="space-y-3">
+          <SettingsPageIndex label={ts('backupTargetsPage.sections.index')} />
+          <SettingsSectionList>
+            <SettingsSection
+              id="targets"
+              icon={<UploadGlassIcon size="1.4em" aria-hidden="true" />}
+              title={ts('backupTargetsPage.sections.targets.title')}
+              description={ts('backupTargetsPage.sections.targets.description')}
+              summary={t('backupTargetsPage.count', { count: targets.length })}
+              keywords={ts('backupTargetsPage.sections.targets.keywords')}
+              modified={targets.length > 0}
+              attention={
+                targets.length === 0
+                  ? { label: t('backupTargetsPage.banner.title') }
+                  : undefined
+              }
+            >
+              <div className="p-2">
+                <BackupTargetTable
+                  targets={targets}
+                  action={<CreateBackupTargetDialog />}
+                />
+              </div>
+            </SettingsSection>
+            <LocalBackupStatusStrip />
+            {targets.length > 1 ? (
+              <BackupCopiesSection targets={targets} />
+            ) : null}
+            <PeerBackupCard />
+          </SettingsSectionList>
+        </div>
+      </SettingsPage>
     </PageTemplate>
   )
 }

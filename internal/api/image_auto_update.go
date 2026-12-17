@@ -14,7 +14,6 @@ import (
 
 	"github.com/distribution/reference"
 
-	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/imageupdate"
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -198,11 +197,11 @@ func (rt *Router) checkImageUpdate(ctx context.Context, serviceName string, manu
 	tagRef := docker.UnpinImageRef(svc.Image)
 	trigger := rt.imageTrigger(ctx, *svc, true, "image auto-update")
 	if u, uerr := rt.imageAutoUpdates.GetImageAutoUpdate(ctx, serviceName); uerr == nil && u.VersionRange != "" {
-		if tagRef, err = rt.newestTagInRange(ctx, tagRef, u.VersionRange, trigger.Auth); err != nil {
+		if tagRef, err = rt.newestTagInRange(ctx, tagRef, u.VersionRange, trigger.AuthFor(ctx, tagRef)); err != nil {
 			return "", err
 		}
 	}
-	remote, err := rt.imageResolver.ResolveImage(ctx, tagRef, trigger.Auth, true)
+	remote, err := rt.imageResolver.ResolveImage(ctx, tagRef, trigger.AuthFor(ctx, tagRef), true)
 	if err != nil {
 		return "", fmt.Errorf("resolve %s: %w", tagRef, err)
 	}
@@ -220,12 +219,8 @@ func (rt *Router) checkImageUpdate(ctx context.Context, serviceName string, manu
 	trigger.Source = store.DeployAttemptSourceImage
 	trigger.Locks = rt.deployPublishLocks()
 	trigger.Ordered, trigger.Sequencer = nil, nil
-	updated, err := trigger.Deploy(ctx, *svc, tagRef)
-	if err != nil {
+	if _, err := trigger.Deploy(ctx, *svc, tagRef); err != nil {
 		return "", err
-	}
-	if rt.deployNotifier != nil {
-		rt.deployNotifier.Dispatch(ctx, resourceIDForApp(svc.Name), alerting.DeployOutcome{AppName: svc.Name, Image: updated.Image, Succeeded: true})
 	}
 	return imageUpdateRedeployed, nil
 }

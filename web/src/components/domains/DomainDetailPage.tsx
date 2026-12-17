@@ -1,3 +1,4 @@
+import { Summary } from '@/components/ui/summary'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -214,9 +215,9 @@ export function DomainDetailPage({
             <DomainRollbackStrip domain={domain} />
             <ProxyDomainStatus appName={appName} domain={domain} />
             <details open={!dnsOk} className="text-sm">
-              <summary className="cursor-pointer rounded-sm font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+              <Summary className="rounded-sm font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
                 {t('detail.dnsDetails')}
-              </summary>
+              </Summary>
               <div className="mt-2 space-y-3">
                 {data && !dnsOk ? <ResolverChips data={data} /> : null}
                 <CompactSettingsProvider value>

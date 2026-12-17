@@ -245,6 +245,7 @@
       "submit": "Ler inventário",
       "submitting": "Lendo...",
       "dockerTitle": "Assumir containers de um host Docker",
+      "project": "Projeto (opcional, criado se não existir)",
       "snapshotHelp": "Contém variáveis de ambiente, incluindo segredos. Mantido em memória somente durante esta sessão e enviado no corpo da requisição. Nunca armazenado nem registrado em log.",
       "snapshotFile": "Ou carregue-o de um arquivo",
       "mode": {
@@ -257,7 +258,7 @@
       },
       "fileDescription": {
         "docker": "Nenhum token de API é necessário. Cole a saída do comando abaixo, executado no servidor antigo. Ele lê as configurações dos containers e as variáveis de ambiente, e não altera nada lá.",
-        "compose": "Cole um arquivo docker-compose. Cada serviço com uma imagem vira um app, e as imagens de banco de dados viram bancos de dados gerenciados. Nada é contatado.",
+        "compose": "Cole um arquivo docker-compose. Cada serviço com uma imagem vira um app, e serviços postgres, mysql, mariadb, redis ou mongo viram bancos de dados gerenciados, a menos que você os desmarque. Os dados não são copiados. Nada é contatado.",
         "dokku": "Cole o ambiente de um app do Dokku. Somente as variáveis dele são lidas, então defina a imagem, a porta e os domínios depois do planejamento. Nada é contatado."
       },
       "fileCommand": {
@@ -301,7 +302,6 @@
       "empty": "Nenhuma aplicação foi encontrada na origem.",
       "noProject": "Sem projeto",
       "showMore": "Mostrar mais {{count}}",
-      "continue": "Continuar com {{count}} app(s)",
       "pickOne": "Selecione pelo menos um app para continuar.",
       "stale": "O token não é mais mantido, então estes veredictos datam da última leitura. Informe-o novamente para atualizá-los.",
       "maps": {
@@ -319,6 +319,11 @@
       "volume": "Volume {{path}} ({{size}})",
       "sizeUnknown": "tamanho não informado pela origem",
       "dbMoved": "usa {{name}}, já movido para {{target}}",
+      "createDatabase": "Criar um banco de dados gerenciado para {{name}}",
+      "managedDatabase": "Banco de dados gerenciado",
+      "databaseCreate": "Criado vazio como {{name}} e vinculado aos apps que o usam. Os dados não são copiados.",
+      "databaseSkip": "Não será criado. Conecte um você mesmo com: databases link {{name}} <app>",
+      "dbCreated": "{{name}} é criado aqui como {{target}}",
       "dbNotMoved": "usa {{name}}, ainda não movido para cá",
       "next": "Próximo: {{action}}",
       "source": {
@@ -328,7 +333,15 @@
         "service": "Serviço de um clique",
         "unknown": "Desconhecida"
       },
-      "crons": "{{count}} job(s) cron"
+      "crons": "{{count}} job(s) cron",
+      "continue": "Continuar com {{apps}}",
+      "continueBoth": "Continuar com {{apps}} e {{databases}}",
+      "appCount_one": "{{count}} app",
+      "appCount_other": "{{count}} apps",
+      "appCount_many": "{{count}} apps",
+      "databaseCount_one": "{{count}} banco de dados",
+      "databaseCount_other": "{{count}} bancos de dados",
+      "databaseCount_many": "{{count}} bancos de dados"
     },
     "preflight": {
       "title": "Preflight e mapeamento",
@@ -362,6 +375,10 @@
       "diff": "Valores que um mapeamento reescreve",
       "diffHelp": "As senhas dentro de strings de conexão são mascaradas. Somente o hostname muda, então atualize o usuário e a senha se o novo banco de dados usar credenciais diferentes.",
       "secret": "segredo",
+      "status": {
+        "warn": "aviso",
+        "fail": "falha"
+      },
       "continue": "Continuar para a preparação",
       "blocked": "{{count}} verificação(ões) bloqueando"
     },

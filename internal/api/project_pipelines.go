@@ -241,5 +241,32 @@ func (rt *Router) handlePipelineGraph(w http.ResponseWriter, r *http.Request) {
 	if issues == nil {
 		issues = []pipeline.Issue{}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"graph": pipeline.BuildGraph(def), "issues": issues})
+	writeJSON(w, http.StatusOK, map[string]any{"graph": pipeline.BuildGraph(def).WithSourceSteps([]byte(req.YAML)), "issues": issues})
+}
+
+type pipelineEditRequest struct {
+	YAML string            `json:"yaml"`
+	Ops  []pipeline.EditOp `json:"ops"`
+}
+
+// handleEditPipeline applies structural edits to a posted definition and returns the new YAML, its graph and warnings without saving.
+func (rt *Router) handleEditPipeline(w http.ResponseWriter, r *http.Request) {
+	req, ok := decodeJSON[pipelineEditRequest](w, r, pipelineBodyLimit)
+	if !ok {
+		return
+	}
+	out, err := pipeline.ApplyEdits([]byte(req.YAML), req.Ops)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	def, issues := pipeline.Lint(out)
+	if def == nil {
+		rt.writePipelineIssues(w, issues)
+		return
+	}
+	if issues == nil {
+		issues = []pipeline.Issue{}
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"yaml": string(out), "graph": pipeline.BuildGraph(def).WithSourceSteps(out), "diagnostics": issues})
 }

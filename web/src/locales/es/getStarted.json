@@ -346,5 +346,8 @@
     "shownAgain": "El inicio rápido vuelve a estar en el panel.",
     "showAgainFailed": "No se pudo restaurar el inicio rápido.",
     "showAgainHint": "Recupera la lista del primer despliegue en el panel."
+  },
+  "bubble": {
+    "show": "Mostrar progreso de configuración"
   }
 }

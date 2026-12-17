@@ -524,7 +524,7 @@ func (rt *Router) resolvePushedDigest(ctx context.Context, svc store.DesiredServ
 		return "", errors.New("no image resolver is configured on this control plane")
 	}
 	trigger := rt.imageTrigger(ctx, svc, true, "registry push")
-	remote, err := rt.imageResolver.ResolveImage(ctx, spelledRepo+":"+tag, trigger.Auth, true)
+	remote, err := rt.imageResolver.ResolveImage(ctx, spelledRepo+":"+tag, trigger.AuthFor(ctx, spelledRepo+":"+tag), true)
 	if err != nil {
 		rt.logger.Warn("api: registry push: resolve failed", slog.String("name", svc.Name), slog.String("error", err.Error()))
 		return "", errors.New("could not resolve the pushed tag from its registry")

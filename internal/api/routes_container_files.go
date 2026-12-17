@@ -2,6 +2,7 @@ package api
 
 import (
 	"archive/tar"
+	"bufio"
 	"context"
 	"encoding/json"
 	"errors"
@@ -24,18 +25,21 @@ const (
 	defaultContainerFilesDownloadMB = 100
 	defaultContainerFilesListScanMB = 32
 	containerFilesMaxPathLen        = 4096
-	containerFilesMaxEntries        = 5000
+	defaultContainerFilesMaxEntries = 5000
 	containerFilesCopyTimeout       = 5 * time.Minute
 	// Tar framing around one file: header block plus end-of-archive padding.
 	containerFilesTarOverhead = 64 << 10
 )
 
-// registerContainerFileRoutes wires the read-only file browser. Both routes sit at
-// AbilityRoot like exec, since a file read can expose the same secrets.
+// registerContainerFileRoutes wires the container file manager. Every route sits at
+// AbilityRoot like exec, since reading or changing files gives the same access.
 func (rt *Router) registerContainerFileRoutes(mux *http.ServeMux) {
 	// ref: c5b416f88db4
 	mux.HandleFunc("GET /api/v1/apps/{name}/container-files", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleContainerFilesList))
 	mux.HandleFunc("GET /api/v1/apps/{name}/container-files/download", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleContainerFilesDownload))
+	mux.HandleFunc("PUT /api/v1/apps/{name}/container-files", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleContainerFilesWrite))
+	mux.HandleFunc("POST /api/v1/apps/{name}/container-files/mkdir", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleContainerFilesMkdir))
+	mux.HandleFunc("DELETE /api/v1/apps/{name}/container-files", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleContainerFilesDelete))
 }
 
 type containerFileEntry struct {
@@ -72,6 +76,7 @@ func cleanContainerPath(raw string) (string, error) {
 	return path.Clean(raw), nil
 }
 
+// containerFilesMB reads a positive int setting; the listing cap uses it as a plain count.
 func (rt *Router) containerFilesMB(r *http.Request, key string, fallback int) int64 {
 	if n := rt.runtimeSettings.Int(r.Context(), key); n > 0 {
 		return int64(n)
@@ -149,10 +154,18 @@ func (rt *Router) handleContainerFilesList(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusBadRequest, "path is not a directory")
 		return
 	}
-	entries, truncated, err := parseDirArchive(rc, st.Name)
+	limit := int(rt.containerFilesMB(r, runtimesettings.KeyContainerFilesListMaxEntries, defaultContainerFilesMaxEntries))
+	entries, truncated, err := parseDirArchive(rc, st.Name, limit)
 	if err != nil {
 		rt.writeContainerFilesErr(w, err, r.PathValue("name"))
 		return
+	}
+	if truncated {
+		if runner, ok := ar.(containerCommandRunner); ok {
+			if listed, more, ok := listDirByExec(ctx, runner, id, p, limit); ok {
+				entries, truncated = listed, more
+			}
+		}
 	}
 	writeJSON(w, http.StatusOK, containerFilesResponse{Path: p, Entries: entries, Truncated: truncated})
 }
@@ -160,7 +173,7 @@ func (rt *Router) handleContainerFilesList(w http.ResponseWriter, r *http.Reques
 // parseDirArchive keeps only direct children of the archived directory. Docker archives the
 // whole subtree, so a deep directory can hit the scan cap before every child is seen; that
 // list is flagged truncated, as is one over the entry cap.
-func parseDirArchive(rc io.Reader, base string) ([]containerFileEntry, bool, error) {
+func parseDirArchive(rc io.Reader, base string, limit int) ([]containerFileEntry, bool, error) {
 	base = strings.Trim(base, "/")
 	tr := tar.NewReader(rc)
 	entries := []containerFileEntry{}
@@ -188,7 +201,7 @@ func parseDirArchive(rc io.Reader, base string) ([]containerFileEntry, bool, err
 		if rel == "" || rel == "." || rel == ".." || strings.Contains(rel, "/") || seen[rel] {
 			continue
 		}
-		if len(entries) >= containerFilesMaxEntries {
+		if len(entries) >= limit {
 			truncated = true
 			break
 		}
@@ -198,13 +211,91 @@ func parseDirArchive(rc io.Reader, base string) ([]containerFileEntry, bool, err
 			Mode: strconv.FormatUint(uint64(h.FileInfo().Mode().Perm()), 8), ModTime: h.ModTime.UTC().Format(time.RFC3339),
 		})
 	}
+	sortContainerEntries(entries)
+	return entries, truncated, nil
+}
+
+func sortContainerEntries(entries []containerFileEntry) {
 	sort.Slice(entries, func(i, j int) bool {
 		if (entries[i].Type == "dir") != (entries[j].Type == "dir") {
 			return entries[i].Type == "dir"
 		}
 		return entries[i].Name < entries[j].Name
 	})
-	return entries, truncated, nil
+}
+
+// listDirByExec lists only direct children, so a deep tree cannot hide any of them. busybox
+// find has no -printf, hence the stat form; ok is false when the image can run neither.
+func listDirByExec(ctx context.Context, runner containerCommandRunner, id, dir string, limit int) ([]containerFileEntry, bool, bool) {
+	base := []string{"find", dir, "-mindepth", "1", "-maxdepth", "1"}
+	gnu := append(append([]string{}, base...), "-printf", `%y|%s|%m|%T@|%f\0`)
+	busybox := append(append([]string{}, base...), "-exec", "stat", "-c", "%F|%s|%a|%Y|%n", "{}", "+")
+	for _, c := range []struct {
+		argv []string
+		sep  byte
+	}{{gnu, 0}, {busybox, '\n'}} {
+		entries, more, err := readDirListing(ctx, runner, id, c.argv, c.sep, limit)
+		// find exits non-zero on one unreadable child while still listing the rest.
+		if err == nil || len(entries) > 0 {
+			sortContainerEntries(entries)
+			return entries, more, true
+		}
+	}
+	return nil, false, false
+}
+
+// readDirListing stops at the entry cap so a huge directory is not read to the end.
+func readDirListing(ctx context.Context, runner containerCommandRunner, id string, argv []string, sep byte, limit int) ([]containerFileEntry, bool, error) {
+	rc, err := runner.Exec(ctx, id, argv)
+	if err != nil {
+		return nil, false, err
+	}
+	defer func() { _ = rc.Close() }()
+	br := bufio.NewReader(rc)
+	entries := []containerFileEntry{}
+	for {
+		rec, err := br.ReadString(sep)
+		if e, ok := parseListingRecord(strings.TrimSuffix(rec, string(rune(sep)))); ok {
+			if len(entries) >= limit {
+				return entries, true, nil
+			}
+			entries = append(entries, e)
+		}
+		if errors.Is(err, io.EOF) {
+			return entries, false, nil
+		}
+		if err != nil {
+			return entries, true, err
+		}
+	}
+}
+
+// parseListingRecord reads "type|size|mode|mtime|name", the name last so it may hold "|".
+func parseListingRecord(rec string) (containerFileEntry, bool) {
+	f := strings.SplitN(rec, "|", 5)
+	if len(f) != 5 {
+		return containerFileEntry{}, false
+	}
+	size, sizeErr := strconv.ParseInt(f[1], 10, 64)
+	mode, modeErr := strconv.ParseUint(f[2], 8, 32)
+	mtime, timeErr := strconv.ParseFloat(f[3], 64)
+	name := path.Base(f[4])
+	if sizeErr != nil || modeErr != nil || timeErr != nil || name == "." || name == ".." || name == "/" {
+		return containerFileEntry{}, false
+	}
+	typ := "other"
+	switch f[0] {
+	case "d", "directory":
+		typ = "dir"
+	case "l", "symbolic link":
+		typ = "symlink"
+	case "f", "regular file", "regular empty file":
+		typ = "file"
+	}
+	return containerFileEntry{
+		Name: name, Type: typ, Size: size, Mode: strconv.FormatUint(mode&0o777, 8),
+		ModTime: time.Unix(int64(mtime), 0).UTC().Format(time.RFC3339),
+	}, true
 }
 
 // handleContainerFilesDownload streams one regular file, refusing directories, links and
@@ -263,6 +354,11 @@ func safeDownloadName(name string) string {
 // auditContainerFileDownload records which file left the container, since a download can
 // carry the same secrets an exec session could read.
 func (rt *Router) auditContainerFileDownload(r *http.Request, p string, size int64) {
+	rt.auditContainerFile(r, "app.container_file.downloaded", http.StatusOK, map[string]any{"path": p, "size": size})
+}
+
+// auditContainerFile writes a named audit row. detail never carries file content.
+func (rt *Router) auditContainerFile(r *http.Request, action string, status int, detail map[string]any) {
 	if rt.auditLog == nil {
 		return
 	}
@@ -274,11 +370,12 @@ func (rt *Router) auditContainerFileDownload(r *http.Request, p string, size int
 	if typ == store.PrincipalTypeUser {
 		typ = auditActorSession
 	}
-	detail, _ := json.Marshal(map[string]any{"app": r.PathValue("name"), "path": p, "size": size})
+	detail["app"] = r.PathValue("name")
+	raw, _ := json.Marshal(detail)
 	entry := store.AuditEntry{
 		ID: id, ActorType: typ, ActorID: actorID, ActorName: actorName, Ability: AbilityRoot, Method: r.Method,
-		Path: auditRequestPath(r.URL.Path), StatusCode: http.StatusOK, RemoteAddr: clientIP(r), CreatedAt: store.FormatAuditTime(time.Now()),
-		ClientKind: clientKindFromUserAgent(r.Header.Get("User-Agent")), Action: "app.container_file.downloaded", Detail: string(detail),
+		Path: auditRequestPath(r.URL.Path), StatusCode: status, RemoteAddr: clientIP(r), CreatedAt: store.FormatAuditTime(time.Now()),
+		ClientKind: clientKindFromUserAgent(r.Header.Get("User-Agent")), Action: action, Detail: string(raw),
 	}
 	if err := rt.auditLog.SaveAuditEntry(context.WithoutCancel(r.Context()), entry); err != nil {
 		rt.logger.Warn("api: save container file audit failed", slog.String("error", err.Error()))

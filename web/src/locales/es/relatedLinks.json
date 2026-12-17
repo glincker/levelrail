@@ -23,6 +23,8 @@
     "sessionPolicy": "Política de sesiones",
     "tokens": "Tokens de API",
     "traffic": "Tráfico",
-    "vault": "Bóveda"
+    "vault": "Bóveda",
+    "trustedCas": "CA de confianza",
+    "ownCertificates": "Certificados propios"
   }
 }

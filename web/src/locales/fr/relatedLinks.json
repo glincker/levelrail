@@ -23,6 +23,8 @@
     "sessionPolicy": "Politique de session",
     "tokens": "Tokens d'API",
     "traffic": "Trafic",
-    "vault": "Coffre-fort"
+    "vault": "Coffre-fort",
+    "trustedCas": "AC de confiance",
+    "ownCertificates": "Certificats personnels"
   }
 }

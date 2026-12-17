@@ -86,6 +86,14 @@ func TestEnvironmentLadderAndPromoteNext(t *testing.T) {
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"target_app":"web-stg"`) {
 		t.Fatalf("next preview: %d %s", rec.Code, rec.Body.String())
 	}
+	// An app given only an environment takes that environment's project.
+	if err := db.UpdateServiceProject(ctx, "web-dev", ""); err != nil {
+		t.Fatal(err)
+	}
+	rec = call(http.MethodGet, "/api/v1/apps/web-dev/promote/preview?to=next", "")
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"target_app":"web-stg"`) {
+		t.Fatalf("no project on the source: %d %s", rec.Code, rec.Body.String())
+	}
 	// The last step has nowhere to go.
 	if err := db.SetServiceEnvironment(ctx, "web-dev", prod.ID); err != nil {
 		t.Fatal(err)

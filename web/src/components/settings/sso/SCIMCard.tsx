@@ -33,7 +33,7 @@ import {
   FieldGroup,
   FieldLabel,
 } from '@/components/ui/field'
-import { FormSection } from '@/components/ui/form-section'
+import { SSOBlock } from './SSOBlock'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -49,10 +49,12 @@ export function SCIMCard({
   settings,
   tokens,
   roles,
+  embedded = false,
 }: {
   settings: SSOSettings
   tokens: SCIMToken[]
   roles: RoleResource[]
+  embedded?: boolean
 }) {
   const { t, i18n } = useTranslation('sso')
   const create = useCreateSCIMToken()
@@ -69,7 +71,8 @@ export function SCIMCard({
   const error = create.error ?? rotate.error ?? setRole.error
 
   return (
-    <FormSection
+    <SSOBlock
+      embedded={embedded}
       title={t('scim.title')}
       description={t('scim.description')}
       error={error?.message}
@@ -240,6 +243,6 @@ export function SCIMCard({
           })
         }}
       />
-    </FormSection>
+    </SSOBlock>
   )
 }

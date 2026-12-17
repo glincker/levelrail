@@ -26,6 +26,16 @@ const EnvironmentTab = lazy(() =>
     default: m.EnvironmentTab,
   })),
 )
+const MetricsTab = lazy(() =>
+  import('./InspectorMetricsTab').then((m) => ({
+    default: m.InspectorMetricsTab,
+  })),
+)
+const SettingsTab = lazy(() =>
+  import('./InspectorSettingsTab').then((m) => ({
+    default: m.InspectorSettingsTab,
+  })),
+)
 const DomainsTab = lazy(() =>
   import('../../apps/tabs/DomainsTab').then((m) => ({ default: m.DomainsTab })),
 )
@@ -47,7 +57,7 @@ export function NodeInspectorStrip({ tab, onTabChange }: StripProps) {
         )
       }}
     >
-      <TabsList aria-label={t('label')}>
+      <TabsList aria-label={t('label')} className="max-w-full">
         <TabsTrigger value="summary">{t('summary')}</TabsTrigger>
         {INSPECTOR_TABS.map((id) => (
           <TabsTrigger key={id} value={id}>
@@ -82,6 +92,8 @@ export function NodeInspectorBody({ appName, tab }: BodyProps) {
         />
       ) : null}
       {tab === 'environment' ? <EnvironmentTab name={appName} /> : null}
+      {tab === 'metrics' ? <MetricsTab appName={appName} /> : null}
+      {tab === 'deploy-settings' ? <SettingsTab appName={appName} /> : null}
       {tab === 'domains' ? <DomainsTab name={appName} /> : null}
     </Suspense>
   )

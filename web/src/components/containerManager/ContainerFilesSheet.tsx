@@ -5,8 +5,12 @@ import {
   DownloadGlassIcon,
   FileGlassIcon,
   FolderGlassIcon,
+  PencilGlassIcon,
+  TrashGlassIcon,
 } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
 import {
   Sheet,
@@ -23,6 +27,8 @@ import {
   useContainerFiles,
   type ContainerFileEntry,
 } from '@/queries/containerFiles'
+import { DeletePathDialog, EditFileDialog } from './ContainerFileDialogs'
+import { ContainerFileToolbar } from './ContainerFileToolbar'
 
 function joinPath(dir: string, name: string): string {
   return dir === '/' ? `/${name}` : `${dir}/${name}`
@@ -68,6 +74,35 @@ function Breadcrumb({
   )
 }
 
+// A partial list can hide a folder, so it must still be reachable by name.
+function PathJump({ onOpen }: { onOpen: (p: string) => void }) {
+  const t = useUntypedNamespaceT('containerManager')
+  const [value, setValue] = useState('')
+  return (
+    <form
+      className="flex items-center gap-2"
+      onSubmit={(e) => {
+        e.preventDefault()
+        const parts = value
+          .split('/')
+          .filter((p) => p && p !== '.' && p !== '..')
+        if (parts.length > 0) onOpen(`/${parts.join('/')}`)
+      }}
+    >
+      <Input
+        aria-label={t('files.goToPath')}
+        placeholder={t('files.goToPath')}
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        className="font-mono"
+      />
+      <Button type="submit" variant="outline" disabled={!value.trim()}>
+        {t('files.go')}
+      </Button>
+    </form>
+  )
+}
+
 function FileRow({
   app,
   dir,
@@ -81,6 +116,7 @@ function FileRow({
 }) {
   const t = useUntypedNamespaceT('containerManager')
   const full = joinPath(dir, entry.name)
+  const [dialog, setDialog] = useState<'edit' | 'delete' | null>(null)
   return (
     <li className="flex items-center gap-3 px-3 py-2 text-sm">
       {entry.type === 'dir' ? (
@@ -117,7 +153,90 @@ function FileRow({
       ) : (
         <span className="w-7" />
       )}
+      {entry.type === 'file' ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          writeAction
+          aria-label={t('files.editFile', { name: entry.name })}
+          onClick={() => setDialog('edit')}
+        >
+          <PencilGlassIcon size="1.4em" />
+        </Button>
+      ) : (
+        <span className="w-7" />
+      )}
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        writeAction
+        aria-label={t('files.deleteEntry', { name: entry.name })}
+        onClick={() => setDialog('delete')}
+      >
+        <TrashGlassIcon size="1.4em" />
+      </Button>
+      {dialog === 'edit' ? (
+        <EditFileDialog app={app} path={full} onClose={() => setDialog(null)} />
+      ) : null}
+      {dialog === 'delete' ? (
+        <DeletePathDialog
+          app={app}
+          path={full}
+          name={entry.name}
+          isDir={entry.type === 'dir'}
+          onClose={() => setDialog(null)}
+        />
+      ) : null}
     </li>
+  )
+}
+
+function FileList({
+  app,
+  dir,
+  entries,
+  onOpen,
+}: {
+  app: string
+  dir: string
+  entries: ContainerFileEntry[]
+  onOpen: (p: string) => void
+}) {
+  const t = useUntypedNamespaceT('containerManager')
+  const [filter, setFilter] = useState('')
+  const needle = filter.trim().toLowerCase()
+  const shown = needle
+    ? entries.filter((e) => e.name.toLowerCase().includes(needle))
+    : entries
+  return (
+    <>
+      <Input
+        type="search"
+        aria-label={t('files.filter')}
+        placeholder={t('files.filter')}
+        value={filter}
+        onChange={(e) => setFilter(e.target.value)}
+      />
+      {shown.length === 0 ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          {t('files.noMatch')}
+        </p>
+      ) : (
+        <ul className="divide-y divide-border rounded-md border border-border">
+          {shown.map((entry) => (
+            <FileRow
+              key={entry.name}
+              app={app}
+              dir={dir}
+              entry={entry}
+              onOpen={onOpen}
+            />
+          ))}
+        </ul>
+      )}
+    </>
   )
 }
 
@@ -154,7 +273,7 @@ export function ContainerFilesSheet({
               </SheetTitle>
               <SheetDescription>{t('files.description')}</SheetDescription>
             </SheetHeader>
-            <SheetBody className="space-y-3">
+            <SheetBody className="space-y-3 px-4 pb-4">
               <Breadcrumb path={path} onNavigate={setPath} />
               {isLoading ? <ListSkeleton rows={5} /> : null}
               {isError ? (
@@ -168,27 +287,34 @@ export function ContainerFilesSheet({
               ) : null}
               {data ? (
                 <>
+                  <ContainerFileToolbar
+                    key={data.path}
+                    app={app}
+                    dir={data.path}
+                    names={data.entries.map((entry) => entry.name)}
+                  />
                   {data.entries.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
                       {t('files.empty')}
                     </p>
                   ) : (
-                    <ul className="divide-y divide-border rounded-md border border-border">
-                      {data.entries.map((entry) => (
-                        <FileRow
-                          key={entry.name}
-                          app={app}
-                          dir={data.path}
-                          entry={entry}
-                          onOpen={setPath}
-                        />
-                      ))}
-                    </ul>
+                    <FileList
+                      key={data.path}
+                      app={app}
+                      dir={data.path}
+                      entries={data.entries}
+                      onOpen={setPath}
+                    />
                   )}
                   {data.truncated ? (
-                    <Alert>
-                      <AlertDescription>{t('files.partial')}</AlertDescription>
-                    </Alert>
+                    <>
+                      <Alert>
+                        <AlertDescription>
+                          {t('files.partial', { count: data.entries.length })}
+                        </AlertDescription>
+                      </Alert>
+                      <PathJump key={data.path} onOpen={setPath} />
+                    </>
                   ) : null}
                 </>
               ) : null}

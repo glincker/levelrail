@@ -50,6 +50,9 @@ export function formatCondition(rule: AlertRule): string {
     const forPart = rule.for_duration ? ` for ${rule.for_duration}` : ''
     return `${rule.metric ?? '?'} ${rule.comparator ?? '?'} ${rule.threshold}${forPart}`
   }
+  if (rule.kind === 'cert_served_mismatch') {
+    return 'any host serving an unexpected certificate (platform-wide)'
+  }
   if (rule.kind === 'cert_expiry') {
     return 'any certificate expiring soon or expired (platform-wide)'
   }
@@ -156,6 +159,9 @@ export function formatLastValue(rule: AlertRule): string {
   }
   if (rule.kind === 'oom_killed') {
     return `${rule.last_value} OOM kills`
+  }
+  if (rule.kind === 'cert_served_mismatch') {
+    return `${String(rule.last_value)} hosts failing the check`
   }
   if (rule.kind === 'cert_expiry') {
     return `${rule.last_value.toFixed(1)} days to earliest expiry`

@@ -33,6 +33,27 @@ const NAME_RE = /^[a-z][a-z0-9_]{0,39}$/
 // Stored credential format the server parses for Infisical machine identities.
 const IDENTITY_PREFIX = 'infisical-identity:'
 
+// Same shape the server validates for key vault names.
+const VAULT_RE = /^[A-Za-z][A-Za-z0-9-]{1,22}[A-Za-z0-9]$/
+
+const SCHEMES: Record<SecretProviderType, string> = {
+  doppler: 'doppler',
+  infisical: 'infisical',
+  onepassword: 'op',
+  aws_secrets_manager: 'awssm',
+  aws_parameter_store: 'awsps',
+  azure_key_vault: 'azkv',
+}
+
+const REF_SUFFIX: Record<SecretProviderType, string> = {
+  doppler: 'SECRET',
+  infisical: 'SECRET',
+  onepassword: 'ITEM/FIELD',
+  aws_secrets_manager: 'SECRET-ID#key',
+  aws_parameter_store: 'PARAMETER',
+  azure_key_vault: 'SECRET',
+}
+
 // Same shape the server validates for AWS regions, so a typo fails before the round trip.
 const REGION_RE = /^[a-z]{2}(-[a-z]+)+-[0-9]{1,2}$/
 
@@ -41,6 +62,8 @@ const TYPE_OPTIONS: { value: SecretProviderType; label: string }[] = [
   { value: 'infisical', label: 'Infisical' },
   { value: 'onepassword', label: '1Password' },
   { value: 'aws_secrets_manager', label: 'AWS Secrets Manager' },
+  { value: 'aws_parameter_store', label: 'AWS Parameter Store' },
+  { value: 'azure_key_vault', label: 'Azure Key Vault' },
 ]
 
 function ProviderForm({
@@ -71,8 +94,11 @@ function ProviderForm({
   const [awsKeyId, setAwsKeyId] = useState('')
   const [awsSecret, setAwsSecret] = useState('')
   const [awsSession, setAwsSession] = useState('')
+  const [tenantId, setTenantId] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const isAws = type === 'aws_secrets_manager'
+  const isAws =
+    type === 'aws_secrets_manager' || type === 'aws_parameter_store'
+  const isAzure = type === 'azure_key_vault'
   const isDoppler = type === 'doppler'
   const isOnePassword = type === 'onepassword'
   const isInfisical = type === 'infisical'
@@ -86,6 +112,10 @@ function ProviderForm({
     }
     if (isAws) {
       submitAws()
+      return
+    }
+    if (isAzure) {
+      submitAzure()
       return
     }
     if (isOnePassword) {
@@ -180,7 +210,10 @@ function ProviderForm({
           type,
           project: '',
           region: region.trim(),
-          base_url: baseUrl.trim() || undefined,
+          base_url:
+            type === 'aws_secrets_manager'
+              ? baseUrl.trim() || undefined
+              : undefined,
           token: credential,
         },
       },
@@ -189,6 +222,45 @@ function ProviderForm({
           setAwsKeyId('')
           setAwsSecret('')
           setAwsSession('')
+          onDone()
+        },
+      },
+    )
+  }
+
+  function submitAzure() {
+    const tenant = tenantId.trim()
+    const id = clientId.trim()
+    const secret = clientSecret.trim()
+    const entered = tenant !== '' || id !== '' || secret !== ''
+    if (!VAULT_RE.test(project.trim())) {
+      setError(t('secretProviders.errVaultName'))
+      return
+    }
+    if (entered && (!tenant || !id || !secret || /[:\s]/.test(tenant + id))) {
+      setError(t('secretProviders.errAzureCreds'))
+      return
+    }
+    if (!entered && !initial?.has_token) {
+      setError(t('secretProviders.errAzureCreds'))
+      return
+    }
+    setError(null)
+    put.mutate(
+      {
+        name,
+        body: {
+          type,
+          project: project.trim(),
+          // An empty credential keeps the stored one.
+          token: entered ? `${tenant}:${id}:${secret}` : undefined,
+        },
+      },
+      {
+        onSuccess: () => {
+          setTenantId('')
+          setClientId('')
+          setClientSecret('')
           onDone()
         },
       },
@@ -262,6 +334,8 @@ function ProviderForm({
                 ? t('secretProviders.projectDoppler')
                 : isOnePassword
                   ? t('secretProviders.projectOnePassword')
+                  : isAzure
+                    ? t('secretProviders.vaultName')
                   : t('secretProviders.projectInfisical')}
             </FieldLabel>
             <Input
@@ -275,7 +349,7 @@ function ProviderForm({
             />
           </Field>
         ) : null}
-        {!isOnePassword && !isAws ? (
+        {!isOnePassword && !isAws && !isAzure ? (
           <Field>
             <FieldLabel htmlFor="sp-env">
               {isDoppler
@@ -293,7 +367,7 @@ function ProviderForm({
             />
           </Field>
         ) : null}
-        {!isOnePassword && !isAws ? (
+        {!isOnePassword && !isAws && !isAzure ? (
           <Field>
             <FieldLabel htmlFor="sp-path">
               {t('secretProviders.path')}
@@ -310,7 +384,7 @@ function ProviderForm({
             />
           </Field>
         ) : null}
-        {!isDoppler ? (
+        {!isDoppler && !isAzure && type !== 'aws_parameter_store' ? (
           <Field>
             <FieldLabel htmlFor="sp-base">
               {isOnePassword
@@ -337,7 +411,23 @@ function ProviderForm({
             />
           </Field>
         ) : null}
-        {isInfisical ? (
+        {isAzure ? (
+          <Field>
+            <FieldLabel htmlFor="sp-tenant">
+              {t('secretProviders.tenantId')}
+            </FieldLabel>
+            <Input
+              id="sp-tenant"
+              value={tenantId}
+              disabled={locked}
+              autoComplete="off"
+              onChange={(e) => {
+                setTenantId(e.target.value)
+              }}
+            />
+          </Field>
+        ) : null}
+        {isInfisical || isAzure ? (
           <>
             <Field>
               <FieldLabel htmlFor="sp-client-id">
@@ -412,7 +502,7 @@ function ProviderForm({
               />
             </Field>
           </>
-        ) : (
+        ) : isAzure ? null : (
           <Field className="sm:col-span-2">
             <FieldLabel htmlFor="sp-token">
               {isInfisical
@@ -434,7 +524,15 @@ function ProviderForm({
       {isAws ? (
         <p className="text-muted-foreground text-xs">
           {tc('aws.keepHint')}{' '}
-          <code>awssm://{name || 'NAME'}/SECRET-ID#key</code>
+          <code>
+            {SCHEMES[type]}://{name || 'NAME'}/{REF_SUFFIX[type]}
+          </code>
+        </p>
+      ) : null}
+      {isAzure ? (
+        <p className="text-muted-foreground text-xs">
+          {t('secretProviders.azureHint')}{' '}
+          <code>azkv://{name || 'NAME'}/SECRET</code>
         </p>
       ) : null}
       {message ? (
@@ -481,15 +579,17 @@ function ProviderRow({
   const { t } = useTranslation('settings')
   const test = useTestSecretProvider()
   const del = useDeleteSecretProvider()
-  const isAws = provider.type === 'aws_secrets_manager'
-  const scheme =
-    provider.type === 'onepassword' ? 'op' : isAws ? 'awssm' : provider.type
+  const isAws =
+    provider.type === 'aws_secrets_manager' ||
+    provider.type === 'aws_parameter_store'
+  const isAzure = provider.type === 'azure_key_vault'
 
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           {isAws ? <BrandIcon name="aws" className="size-4" /> : null}
+          {isAzure ? <BrandIcon name="azure" className="size-4" /> : null}
           <span className="font-medium">{provider.name}</span>
           <Badge variant="muted">{provider.type}</Badge>
           {provider.self_hosted ? (
@@ -502,19 +602,17 @@ function ProviderRow({
         <p className="text-muted-foreground truncate text-xs">
           {isAws
             ? provider.region
-            : provider.type === 'onepassword'
-              ? [connectOrigin(provider.base_url), provider.project]
-                  .filter(Boolean)
-                  .join(' / ')
-              : `${provider.project} / ${provider.environment}`}
+            : isAzure
+              ? provider.project
+              : provider.type === 'onepassword'
+                ? [connectOrigin(provider.base_url), provider.project]
+                    .filter(Boolean)
+                    .join(' / ')
+                : `${provider.project} / ${provider.environment}`}
           {provider.path ? ` ${provider.path}` : ''}
           {' · '}
           <code>
-            {provider.type === 'onepassword'
-              ? `${scheme}://${provider.name}/ITEM/FIELD`
-              : isAws
-                ? `${scheme}://${provider.name}/SECRET-ID#key`
-                : `${scheme}://${provider.name}/SECRET`}
+            {`${SCHEMES[provider.type]}://${provider.name}/${REF_SUFFIX[provider.type]}`}
           </code>
         </p>
         {test.data ? (
@@ -597,7 +695,9 @@ export default function SecretProvidersSection() {
               {t('secretProviders.hint')} <code>doppler://NAME/SECRET</code>{' '}
               <code>infisical://NAME/[dir/]SECRET</code>{' '}
               <code>op://NAME/[VAULT/]ITEM/FIELD</code>{' '}
-              <code>awssm://NAME/SECRET-ID#key</code>
+              <code>awssm://NAME/SECRET-ID#key</code>{' '}
+              <code>awsps://NAME/PARAMETER</code>{' '}
+              <code>azkv://NAME/SECRET</code>
             </p>
           </div>
           {editing === null ? (

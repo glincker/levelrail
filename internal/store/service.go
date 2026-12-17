@@ -122,6 +122,10 @@ type ServiceHealth struct {
 	DependsOnCompleted []string `json:"depends_on_completed,omitempty"`
 	// SelfHealOff stops the reconciler from recreating or restarting this app on its own (spec health.selfHeal: false).
 	SelfHealOff bool `json:"self_heal_off,omitempty"`
+	// SelfHealOn is an explicit spec health.selfHeal: true, which beats an instance default of off.
+	SelfHealOn bool `json:"self_heal_on,omitempty"`
+	// SelfHealOverride is "on" or "off" when an operator set it; it survives redeploys and beats the spec.
+	SelfHealOverride string `json:"self_heal_override,omitempty"`
 }
 
 // ServiceHooks holds a service's pre/post-deploy hook commands

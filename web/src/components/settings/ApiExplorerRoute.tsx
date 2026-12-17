@@ -4,6 +4,7 @@
 // fires a real fetch against this same origin using the browser's own
 // session cookie, exactly like every other settings page's own queries.
 
+import { Summary } from '@/components/ui/summary'
 import { useMemo, useState } from 'react'
 import { ChevronDownGlassIcon } from '@thesvg/ui-react'
 import { cn } from '@/lib/utils'
@@ -178,9 +179,7 @@ export function ApiExplorerRoute({ route }: { route: OpenAPIRoute }) {
 
           {route.responseBody !== undefined && (
             <details className="text-xs text-muted-foreground">
-              <summary className="cursor-pointer select-none">
-                Example response
-              </summary>
+              <Summary className="select-none">Example response</Summary>
               <CodeBlock
                 className="mt-1"
                 code={JSON.stringify(route.responseBody, null, 2)}

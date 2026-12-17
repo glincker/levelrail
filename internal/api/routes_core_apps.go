@@ -313,6 +313,8 @@ func (rt *Router) registerAppRoutes(mux *http.ServeMux) {
 	// AbilityRead like the comparison view above; the trigger itself is
 	// AbilityDeploy, matching POST .../deploys.
 	mux.HandleFunc("GET /api/v1/apps/{name}/drift", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleAppDrift))
+	mux.HandleFunc("GET /api/v1/apps/{name}/auto-promote", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetAutoPromote))
+	mux.HandleFunc("PUT /api/v1/apps/{name}/auto-promote", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.handlePutAutoPromote))
 	mux.HandleFunc("GET /api/v1/apps/{name}/promote/preview", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handlePromotePreview))
 	mux.HandleFunc("POST /api/v1/apps/{name}/advisory-refresh", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.idempotent(rt.handleAdvisoryRefresh)))
 	mux.HandleFunc("POST /api/v1/apps/{name}/promote", rt.requireAbilityForResource(AbilityDeploy, appResourceFromPath, rt.idempotent(rt.handlePromoteApp)))

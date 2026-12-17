@@ -3,19 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { PaletteGlassIcon, SaveGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-} from '@/components/ui/field'
+import { FieldError } from '@/components/ui/field'
+import { SettingRow } from '../settingsKit/SettingRow'
+import { SettingsSection } from '../settingsKit/SettingsSection'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
@@ -51,19 +41,20 @@ function BrandSettingsForm({
   saved: BrandFields
   base: BrandFields
 }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('brandSettings')
+  const { t: ts } = useTranslation(['settings', 'settingsSections'])
   const [edits, setEdits] = useState<BrandFields | null>(null)
   const update = useUpdateBrandSettings()
   const draft = edits ?? saved
   const set = (patch: Partial<BrandFields>) => setEdits({ ...draft, ...patch })
   const labels = {
-    name: t('brandSettings.fields.name'),
-    support_url: t('brandSettings.fields.supportUrl'),
-    support_email: t('brandSettings.fields.supportEmail'),
-    docs_url: t('brandSettings.fields.docsUrl'),
-    discussions_url: t('brandSettings.fields.discussionsUrl'),
-    primary_color: t('brandSettings.fields.primaryColor'),
-    primary_color_dark: t('brandSettings.fields.primaryColorDark'),
+    name: t('fields.name'),
+    support_url: t('fields.supportUrl'),
+    support_email: t('fields.supportEmail'),
+    docs_url: t('fields.docsUrl'),
+    discussions_url: t('fields.discussionsUrl'),
+    primary_color: t('fields.primaryColor'),
+    primary_color_dark: t('fields.primaryColorDark'),
   }
   const colorInvalid = (v: string) => v.trim() !== '' && !HEX.test(v.trim())
   const invalid = COLOR_FIELDS.some((k) => colorInvalid(draft[k]))
@@ -73,89 +64,109 @@ function BrandSettingsForm({
     update.mutate(next, {
       onSuccess: () => {
         setEdits(null)
-        toast.add({ title: t('brandSettings.saved'), type: 'success' })
+        toast.add({ title: t('saved'), type: 'success' })
       },
     })
 
+  const customName = saved.name.trim()
+  const modified = (Object.keys(EMPTY) as (keyof BrandFields)[]).some(
+    (k) => saved[k].trim() !== '',
+  )
+  const summary = modified
+    ? ts('general.sections.branding.summaryCustom', {
+        ns: 'settingsSections',
+        name: customName || base.name,
+      })
+    : ts('general.sections.branding.summaryDefault', { ns: 'settingsSections' })
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <PaletteGlassIcon className="size-5" aria-hidden="true" />
-          {t('brandSettings.title')}
-        </CardTitle>
-        <CardDescription>{t('brandSettings.description')}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {update.error ? (
+    <SettingsSection
+      id="branding"
+      icon={<PaletteGlassIcon size="1.4em" />}
+      title={ts('general.sections.branding.title', { ns: 'settingsSections' })}
+      description={t('description')}
+      summary={summary}
+      modified={modified}
+      keywords={ts('general.sections.branding.keywords', {
+        ns: 'settingsSections',
+      })}
+    >
+      {update.error ? (
+        <div className="px-4 py-3">
           <Alert variant="destructive">
             <AlertDescription>{update.error.message}</AlertDescription>
           </Alert>
-        ) : null}
-        <div className="grid gap-4 sm:grid-cols-2">
-          {TEXT_FIELDS.map((k) => (
-            <Field key={k}>
-              <FieldLabel htmlFor={`brand-${k}`}>{labels[k]}</FieldLabel>
-              <Input
-                id={`brand-${k}`}
-                value={draft[k]}
-                onChange={(e) => set({ [k]: e.target.value })}
-                placeholder={base[k]}
-              />
-            </Field>
-          ))}
-          {COLOR_FIELDS.map((k) => (
-            <Field key={k}>
-              <FieldLabel htmlFor={`brand-${k}`}>{labels[k]}</FieldLabel>
-              <Input
-                id={`brand-${k}`}
-                value={draft[k]}
-                onChange={(e) => set({ [k]: e.target.value })}
-                placeholder={base[k]}
-                aria-invalid={colorInvalid(draft[k])}
-                className="sm:max-w-40"
-              />
-              {colorInvalid(draft[k]) ? (
-                <FieldError>{t('brandSettings.invalidColor')}</FieldError>
-              ) : null}
-            </Field>
-          ))}
         </div>
-        <Field>
-          <FieldLabel htmlFor="brand-logo_svg">
-            {t('brandSettings.fields.logoSvg')}
-          </FieldLabel>
-          <Textarea
-            id="brand-logo_svg"
-            rows={4}
-            className="font-mono text-xs"
-            value={draft.logo_svg}
-            onChange={(e) => set({ logo_svg: e.target.value })}
-          />
-          <FieldDescription>{t('brandSettings.logoHint')}</FieldDescription>
-        </Field>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            disabled={!dirty || invalid || update.isPending}
-            onClick={() => save(draft)}
-          >
-            <SaveGlassIcon size="1.4em" />
-            {update.isPending
-              ? t('brandSettings.saving')
-              : t('brandSettings.save')}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={update.isPending}
-            onClick={() => save(EMPTY)}
-          >
-            {t('brandSettings.reset')}
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+      ) : null}
+      {TEXT_FIELDS.map((k) => (
+        <SettingRow
+          key={k}
+          label={labels[k]}
+          htmlFor={`brand-${k}`}
+          control={
+            <Input
+              id={`brand-${k}`}
+              value={draft[k]}
+              onChange={(e) => set({ [k]: e.target.value })}
+              placeholder={base[k]}
+              className="sm:w-72"
+            />
+          }
+        />
+      ))}
+      {COLOR_FIELDS.map((k) => (
+        <SettingRow
+          key={k}
+          label={labels[k]}
+          htmlFor={`brand-${k}`}
+          control={
+            <Input
+              id={`brand-${k}`}
+              value={draft[k]}
+              onChange={(e) => set({ [k]: e.target.value })}
+              placeholder={base[k]}
+              aria-invalid={colorInvalid(draft[k])}
+              className="sm:w-40"
+            />
+          }
+        >
+          {colorInvalid(draft[k]) ? (
+            <FieldError>{t('invalidColor')}</FieldError>
+          ) : null}
+        </SettingRow>
+      ))}
+      <SettingRow
+        label={t('fields.logoSvg')}
+        htmlFor="brand-logo_svg"
+        hint={t('logoHint')}
+      >
+        <Textarea
+          id="brand-logo_svg"
+          rows={4}
+          className="font-mono text-xs"
+          value={draft.logo_svg}
+          onChange={(e) => set({ logo_svg: e.target.value })}
+        />
+      </SettingRow>
+      <div className="flex flex-wrap gap-2 px-4 py-3">
+        <Button
+          type="button"
+          disabled={!dirty || invalid || update.isPending}
+          onClick={() => save(draft)}
+        >
+          <SaveGlassIcon size="1.4em" />
+          {update.isPending ? t('saving') : t('save')}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={update.isPending}
+          onClick={() => save(EMPTY)}
+        >
+          {t('reset')}
+        </Button>
+      </div>
+    </SettingsSection>
   )
 }
 

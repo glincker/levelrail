@@ -18,7 +18,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { SectionCard } from '@/components/ui/section-card'
+import {
+  SettingsPage,
+  SettingsPageIndex,
+  SettingsSectionList,
+} from '../../components/settingsKit/settingsPage'
+import { SettingsSection } from '../../components/settingsKit/SettingsSection'
 import { Badge } from '@/components/ui/badge'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -83,7 +88,7 @@ function formatTime(value?: string): string {
 }
 
 function MobileDevicesPage() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'settingsSections'])
   const { data: devices = [], isLoading } = useMobileDevices()
   const revoke = useRevokeMobileDevice()
   const [pairing, setPairing] = useState<MobilePairingCode | null>(null)
@@ -121,115 +126,151 @@ function MobileDevicesPage() {
         </Button>
       }
     >
-      {pairing ? (
-        <SectionCard
-          icon={<QrCodeGlassIcon className="size-5" />}
-          title={t('mobileDevices.pairingTitle')}
-          description={t('mobileDevices.pairingHint', {
-            time: formatTime(pairing.expires_at),
-          })}
-          actions={
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setPairing(null)}
+      <SettingsPage pageKey="settings-mobile-devices">
+        <div className="space-y-3">
+          <SettingsPageIndex
+            label={t('mobileDevicesPage.sections.index', {
+              ns: 'settingsSections',
+            })}
+          />
+          <SettingsSectionList>
+            {pairing ? (
+              <SettingsSection
+                id="pairing"
+                icon={<QrCodeGlassIcon size="1.4em" aria-hidden="true" />}
+                title={t('mobileDevices.pairingTitle')}
+                description={t('mobileDevices.pairingHint', {
+                  time: formatTime(pairing.expires_at),
+                })}
+                summary={t('mobileDevicesPage.sections.pairingSummary', {
+                  ns: 'settingsSections',
+                  time: formatTime(pairing.expires_at),
+                })}
+                modified
+                persistentActions
+                actions={
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPairing(null)}
+                  >
+                    {t('mobileDevices.done')}
+                  </Button>
+                }
+                keywords={t('mobileDevicesPage.sections.pairingKeywords', {
+                  ns: 'settingsSections',
+                })}
+              >
+                <div className="space-y-3 p-4">
+                  <CopyRow
+                    value={pairing.code}
+                    label={t('mobileDevices.codeLabel')}
+                  />
+                  <CopyRow
+                    value={pairing.pair_url}
+                    label={t('mobileDevices.linkLabel')}
+                  />
+                  <CopyRow
+                    value={pairing.server_url}
+                    label={t('mobileDevices.serverLabel')}
+                  />
+                </div>
+              </SettingsSection>
+            ) : null}
+            <SettingsSection
+              id="devices"
+              icon={<SmartphoneGlassIcon size="1.4em" aria-hidden="true" />}
+              title={t('mobileDevices.devicesTitle')}
+              summary={t('mobileDevices.devicesCount', {
+                count: devices.length,
+              })}
+              modified={devices.length > 0}
+              keywords={[
+                t('mobileDevicesPage.sections.devicesKeywords', {
+                  ns: 'settingsSections',
+                }),
+                ...devices.map((d) => d.name),
+              ].join(' ')}
             >
-              {t('mobileDevices.done')}
-            </Button>
-          }
-        >
-          <div className="space-y-3">
-            <CopyRow
-              value={pairing.code}
-              label={t('mobileDevices.codeLabel')}
-            />
-            <CopyRow
-              value={pairing.pair_url}
-              label={t('mobileDevices.linkLabel')}
-            />
-            <CopyRow
-              value={pairing.server_url}
-              label={t('mobileDevices.serverLabel')}
-            />
-          </div>
-        </SectionCard>
-      ) : null}
-      {isLoading ? (
-        <TableSkeleton columnCount={6} rowCount={3} />
-      ) : devices.length === 0 ? (
-        <EmptyState
-          className="gap-2 border-0 bg-transparent py-4"
-          icon={<SmartphoneGlassIcon className="size-6" />}
-          title={t('mobileDevices.emptyTitle')}
-          description={t('mobileDevices.emptyDescription')}
-        />
-      ) : (
-        <SectionCard
-          icon={<SmartphoneGlassIcon className="size-5" />}
-          title={t('mobileDevices.devicesTitle')}
-          description={t('mobileDevices.devicesCount', {
-            count: devices.length,
-          })}
-        >
-          <ul aria-label={t('a11y.tables.mobileDevices', { ns: 'common' })}>
-            {devices.map((d) => (
-              <DataListRow
-                key={d.id}
-                leading={<SmartphoneGlassIcon className="size-5" />}
-                title={d.name}
-                subtitle={[
-                  d.platform,
-                  `${t('mobileDevices.colLastSeen')}: ${
-                    d.last_seen_at
-                      ? formatTime(d.last_seen_at)
-                      : t('mobileDevices.never')
-                  }`,
-                  `${t('mobileDevices.colCreated')}: ${formatTime(d.created_at)}`,
-                ].join(' · ')}
-                status={
-                  d.expired ? (
-                    <Badge variant="destructive">
-                      {t('mobileDevices.expired')}
-                    </Badge>
-                  ) : (
-                    <Badge variant="muted">
-                      {t('mobileDevices.colExpires')} {formatTime(d.expires_at)}
-                    </Badge>
-                  )
-                }
-                menu={
-                  <DropdownMenu>
-                    <DropdownMenuTrigger
-                      render={
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-sm"
-                          aria-label={t('mobileDevices.rowActions', {
-                            name: d.name,
-                          })}
-                        />
-                      }
-                    >
-                      <EllipsisGlassIcon size="1.4em" />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem
-                        className="text-destructive"
-                        onClick={() => setTarget(d)}
-                      >
-                        <TrashGlassIcon size="1.4em" />
-                        {t('mobileDevices.revoke')}
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                }
-              />
-            ))}
-          </ul>
-        </SectionCard>
-      )}
+              {isLoading ? (
+                <TableSkeleton columnCount={6} rowCount={3} />
+              ) : devices.length === 0 ? (
+                <EmptyState
+                  className="gap-2 border-0 bg-transparent py-4"
+                  icon={<SmartphoneGlassIcon className="size-6" />}
+                  title={t('mobileDevices.emptyTitle')}
+                  description={t('mobileDevices.emptyDescription')}
+                />
+              ) : (
+                <div className="px-4">
+                  <ul
+                    aria-label={t('a11y.tables.mobileDevices', {
+                      ns: 'common',
+                    })}
+                  >
+                    {devices.map((d) => (
+                      <DataListRow
+                        key={d.id}
+                        leading={<SmartphoneGlassIcon className="size-5" />}
+                        title={d.name}
+                        subtitle={[
+                          d.platform,
+                          `${t('mobileDevices.colLastSeen')}: ${
+                            d.last_seen_at
+                              ? formatTime(d.last_seen_at)
+                              : t('mobileDevices.never')
+                          }`,
+                          `${t('mobileDevices.colCreated')}: ${formatTime(d.created_at)}`,
+                        ].join(' · ')}
+                        status={
+                          d.expired ? (
+                            <Badge variant="destructive">
+                              {t('mobileDevices.expired')}
+                            </Badge>
+                          ) : (
+                            <Badge variant="muted">
+                              {t('mobileDevices.colExpires')}{' '}
+                              {formatTime(d.expires_at)}
+                            </Badge>
+                          )
+                        }
+                        menu={
+                          <DropdownMenu>
+                            <DropdownMenuTrigger
+                              render={
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon-sm"
+                                  aria-label={t('mobileDevices.rowActions', {
+                                    name: d.name,
+                                  })}
+                                />
+                              }
+                            >
+                              <EllipsisGlassIcon size="1.4em" />
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem
+                                className="text-destructive"
+                                onClick={() => setTarget(d)}
+                              >
+                                <TrashGlassIcon size="1.4em" />
+                                {t('mobileDevices.revoke')}
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        }
+                      />
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </SettingsSection>
+          </SettingsSectionList>
+        </div>
+      </SettingsPage>
       <ConfirmDialog
         open={target !== null}
         onOpenChange={(open) => {

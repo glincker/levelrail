@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { selectableCardClass } from './ui/selectable-card'
+import { LiftCheck } from './ui/lift-check'
 import { RadioGroup, RadioGroupItem } from './ui/radio-group'
 import { cn } from '@/lib/utils'
 import { InfoTip } from './kit'
@@ -42,12 +42,13 @@ export function PreviewModeSelector({
         return (
           <div
             key={mode}
+            data-selected={selected}
             className={cn(
-              'flex items-start gap-3 rounded-md p-3',
-              selectableCardClass(selected),
+              'glinr-lift flex items-start gap-3 p-3',
               disabled && 'opacity-60',
             )}
           >
+            {selected ? <LiftCheck /> : null}
             <label
               className={cn(
                 'grid min-w-0 flex-1 cursor-pointer grid-cols-[auto_1fr] items-start gap-x-3 gap-y-0.5 text-sm font-medium text-foreground',

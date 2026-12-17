@@ -20,7 +20,9 @@
     "route53": "Amazon Route 53",
     "googleclouddns": "Google Cloud DNS",
     "godaddy": "GoDaddy",
-    "namecheap": "Namecheap"
+    "namecheap": "Namecheap",
+    "ovh": "OVHcloud",
+    "infomaniak": "Infomaniak"
   },
   "attention": {
     "noCredential": "已启用,但未存储凭据。",
@@ -47,7 +49,9 @@
     "route53": "需要一个仅限于 ListHostedZones、ListResourceRecordSets、ChangeResourceRecordSets 和 GetChange 的 IAM 密钥对。",
     "googleclouddns": "需要一个在该项目上具有 DNS Administrator 角色的服务账号密钥。",
     "godaddy": "需要一个有权访问待管理域名的 GoDaddy API 密钥和密钥密文。",
-    "namecheap": "需要 Namecheap API 用户、API 密钥,以及此服务器调用时使用的已加入白名单的 IP。"
+    "namecheap": "需要 Namecheap API 用户、API 密钥,以及此服务器调用时使用的已加入白名单的 IP。",
+    "ovh": "需要 OVHcloud 应用密钥和机密，以及可访问 DNS 区域接口的使用者密钥。",
+    "infomaniak": "需要具有 domain:read、dns:read 和 dns:write 范围的 Infomaniak API 令牌。"
   },
   "field": {
     "cloudflareToken": "Cloudflare API 令牌",
@@ -62,7 +66,11 @@
     "godaddySecret": "GoDaddy API 密钥密文",
     "namecheapUser": "Namecheap API 用户",
     "namecheapKey": "Namecheap API 密钥",
-    "namecheapIp": "已加入白名单的客户端 IP"
+    "namecheapIp": "已加入白名单的客户端 IP",
+    "ovhKey": "OVHcloud 应用密钥",
+    "ovhSecret": "OVHcloud 应用机密",
+    "ovhConsumer": "OVHcloud 使用者密钥",
+    "infomaniakToken": "Infomaniak API 令牌"
   },
   "test": {
     "button": "测试连接",

@@ -32,6 +32,8 @@ type Engine struct {
 
 	mu     sync.Mutex
 	active map[string]context.CancelCauseFunc
+	// runJobs remembers launched jobs, so a run deleted underneath them can still be cleaned up.
+	runJobs map[string]*runTrace
 	// nodeJobs counts running jobs per node for placement.
 	nodeJobs map[string]int
 	ticks    int
@@ -54,7 +56,7 @@ func New(cfg Config) *Engine {
 	base, cancel := context.WithCancel(context.Background())
 	return &Engine{
 		cfg: cfg, base: base, baseCancel: cancel, nudge: make(chan struct{}, 1),
-		active: map[string]context.CancelCauseFunc{}, oidcRequests: newOIDCRequestRegistry(),
+		active: map[string]context.CancelCauseFunc{}, runJobs: map[string]*runTrace{}, oidcRequests: newOIDCRequestRegistry(),
 	}
 }
 
@@ -121,6 +123,9 @@ func (e *Engine) Tick(ctx context.Context) error {
 	}
 	e.waitSeq = 0
 	var errs []error
+	if err := e.reapDeletedRuns(ctx, runs); err != nil {
+		errs = append(errs, err)
+	}
 	for _, r := range runs {
 		if err := e.advance(ctx, r); err != nil {
 			errs = append(errs, fmt.Errorf("run %s: %w", r.ID, err))
@@ -128,6 +133,9 @@ func (e *Engine) Tick(ctx context.Context) error {
 	}
 	e.ticks++
 	// The first tick clears what a crashed process left behind.
+	if e.ticks == 1 {
+		e.reapOrphans(ctx)
+	}
 	if e.ticks == 1 || e.ticks%60 == 0 {
 		e.reapServices(ctx)
 	}
@@ -135,11 +143,98 @@ func (e *Engine) Tick(ctx context.Context) error {
 		if _, err := e.cfg.Store.PrunePipelineRuns(ctx, e.cfg.KeepRuns); err != nil {
 			errs = append(errs, err)
 		}
+		e.sweepRetryVolumes(ctx)
 		if err := e.sweepArtifacts(ctx); err != nil {
 			errs = append(errs, err)
 		}
 	}
 	return errors.Join(errs...)
+}
+
+type runTrace struct {
+	run  store.PipelineRun
+	jobs map[string]store.PipelineJob
+}
+
+// traceJob records a launched job. The caller holds mu.
+func (e *Engine) traceJob(run store.PipelineRun, j store.PipelineJob) {
+	t := e.runJobs[run.ID]
+	if t == nil {
+		t = &runTrace{run: run, jobs: map[string]store.PipelineJob{}}
+		e.runJobs[run.ID] = t
+	}
+	t.jobs[j.ID] = j
+}
+
+// reapDeletedRuns stops and cleans up work whose run row no longer exists, such
+// as after a project delete. Volumes go once the job goroutines have exited,
+// since a live one still mounts them and could recreate them.
+func (e *Engine) reapDeletedRuns(ctx context.Context, active []store.PipelineRun) error {
+	listed := make(map[string]bool, len(active))
+	for _, r := range active {
+		listed[r.ID] = true
+	}
+	var unlisted []string
+	e.mu.Lock()
+	for id := range e.runJobs {
+		if !listed[id] {
+			unlisted = append(unlisted, id)
+		}
+	}
+	e.mu.Unlock()
+
+	var errs []error
+	for _, id := range unlisted {
+		run, err := e.cfg.Store.GetPipelineRun(ctx, id)
+		if err == nil {
+			// A finished run has nothing left to trace.
+			if store.IsPipelineTerminal(run.Status) {
+				e.mu.Lock()
+				delete(e.runJobs, id)
+				e.mu.Unlock()
+			}
+			continue
+		}
+		if !errors.Is(err, store.ErrPipelineRunNotFound) {
+			errs = append(errs, fmt.Errorf("pipeline: check run %s: %w", id, err))
+			continue
+		}
+		e.reapRun(ctx, id)
+	}
+	return errors.Join(errs...)
+}
+
+func (e *Engine) reapRun(ctx context.Context, runID string) {
+	e.mu.Lock()
+	t := e.runJobs[runID]
+	if t == nil {
+		e.mu.Unlock()
+		return
+	}
+	jobs := make([]store.PipelineJob, 0, len(t.jobs))
+	live := map[string]context.CancelCauseFunc{}
+	for id, j := range t.jobs {
+		jobs = append(jobs, j)
+		if cancel, ok := e.active[id]; ok {
+			live[id] = cancel
+		}
+	}
+	e.mu.Unlock()
+
+	// A finally block ignores job cancellation, so it is aborted on its own.
+	for id, cancel := range live {
+		e.abortFinally(id)
+		cancel(errRunCancelled)
+	}
+	if len(live) > 0 {
+		return
+	}
+	for _, j := range jobs {
+		e.removeJobContainers(ctx, t.run, j)
+		e.forgetFinally(j.ID)
+	}
+	e.cfg.Logger.Info("pipeline: cleaned up deleted run", slog.String("run_id", runID))
+	e.cleanupRun(ctx, t.run, jobs)
 }
 
 func (e *Engine) advance(ctx context.Context, run store.PipelineRun) error {
@@ -276,6 +371,7 @@ func (e *Engine) finishRun(ctx context.Context, run store.PipelineRun, status, r
 		e.reportRun(ctx, run, def, reportStateFor(status), fmt.Sprintf("Run #%d %s", run.Number, status))
 	}
 	e.progress(run.ID)
+	e.startDownstream(ctx, run, status)
 	return nil
 }
 
@@ -288,7 +384,11 @@ func (e *Engine) maybeFinish(ctx context.Context, run store.PipelineRun, def *De
 			return nil
 		}
 	}
-	e.cleanupRun(ctx, run, jobs)
+	if e.keepVolumeForRetry(jobs) {
+		e.forgetRun(run.ID)
+	} else {
+		e.cleanupRun(ctx, run, jobs)
+	}
 	e.enforceCacheCap(ctx)
 	if run.CancelRequested {
 		if run.Reason == reasonTimeout {

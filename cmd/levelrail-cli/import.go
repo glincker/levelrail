@@ -78,6 +78,8 @@ func runImport(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 			return runImportCutover(prog, args[1:], stdout, stderr, lookupEnv)
 		case "vercel":
 			return runImportVercel(prog, args[1:], os.Stdin, stdout, stderr, lookupEnv)
+		case "compose":
+			return runImportCompose(prog, args[1:], os.Stdin, stdout, stderr, lookupEnv)
 		case "compose-ref":
 			return runImportComposeRef(prog, args[1:], stdout, stderr, lookupEnv)
 		case "deploy-yml", "portainer", "railway", "render", "do-app", "cloud-run", "fly", "netlify", "quadlet", "swarm":
@@ -416,6 +418,7 @@ func importUsage(prog string) string {
   %[1]s import apps --from coolify|dokploy|caprover ...        move apps from another platform (start here), see "%[1]s import apps -h"
   %[1]s import <repo-url|image> [flags]
   %[1]s import -f compose.yaml|Dockerfile [flags]
+  %[1]s import compose --file F --project P [--dry-run]        one app or managed database per service, see "%[1]s import compose -h"
   %[1]s import plan <compose.yaml|dir> [--json]               dry run: what would be created, what is unsupported, name conflicts
   %[1]s import --docker-run "docker run -p 80:80 nginx:1" [flags]
   %[1]s import fly fly.toml|netlify netlify.toml [--write DIR]  offline: emit documents from a fly.toml or netlify.toml, see "%[1]s import fly -h"

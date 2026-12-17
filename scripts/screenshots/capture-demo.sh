@@ -3,14 +3,14 @@
 # capture-demo.sh: populated hero screenshots from demo mode (see
 # docs/screenshots.md). Seeds 14 days of fictional history into a scratch data
 # dir, serves it with `levelrail demo serve` (loopback, no Docker), logs in as
-# the read-only demo account and shoots the pages in shots-demo.yml, dark and
-# -light. The demo banner, tour and blocked-write toast are hidden per shot.
+# the read-only demo account and shoots the pages in shots-demo.yml, oled,
+# -light and -dark. The demo banner, tour and blocked-write toast are hidden per shot.
 # Everything lives under a throwaway scratch dir removed on exit.
 #
 # Requires: Go, sqlite3 (optional, release rows), Node/npm, Python 3 with playwright, and shot-scraper on PATH.
 # Env: OUT_DIR (default docs/assets/screenshots), SCALE_FACTOR (device pixel ratio, default 1), NO_OPTIMIZE=1, KEEP_SCRATCH=1, SHOT_WORKERS (parallel
 # shot-scraper processes per theme, default 4), ONLY="name1,name2" (output names),
-# THEMES="dark,light", FORCE_BUILD=1 (ignore the build cache), WAIT_FLOOR_MS (default 800),
+# THEMES="oled,light,dark" (subset, default all three; the manifest picks per shot), ALL_SHOTS=1 (also shots with an empty usedIn), FORCE_BUILD=1 (ignore the build cache), WAIT_FLOOR_MS (default 800),
 # SHOTS_FILE (another shot list; the stubbed views are skipped then),
 # EXTRA_STORAGE_JSON (localStorage entries, such as appearance settings, to capture with),
 # SEED_SQL (a file applied to the scratch demo database after seeding),
@@ -29,7 +29,8 @@ STORAGE_STATE="$SCRATCH_DIR/storage_state.json"
 CAPTURE_START="$(date +%s)"
 T_START="$CAPTURE_START"
 SHOT_WORKERS="${SHOT_WORKERS:-4}"
-THEMES="${THEMES:-dark,light}"
+# oled has no file suffix, light is -light, dark is -dark (see theme_plan.py; manifest.json picks per shot).
+THEMES="${THEMES:-oled,light,dark}"
 ONLY="${ONLY:-}"
 WAIT_FLOOR_MS="${WAIT_FLOOR_MS:-800}"
 CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/levelrail-screenshots"
@@ -139,6 +140,12 @@ else
   log "sqlite3 not found, skipping extra release seed"
 fi
 
+# Settled, full estate for the hero shots (marketing rows, then fictional polish).
+if command -v sqlite3 >/dev/null 2>&1 && [ "${DEMO_POLISH:-1}" = "1" ]; then
+  sqlite3 "$DATA_DIR/levelrail.db" <"$SCRIPT_DIR/demo-showcase-seed.sql" || log "showcase seed failed"
+  python3 "$SCRIPT_DIR/demo-polish.py" "$DATA_DIR" || log "demo polish failed, shots may show empty or warning states"
+fi
+
 if [ -n "${SEED_SQL:-}" ]; then
   sqlite3 "$DATA_DIR/levelrail.db" <"$SEED_SQL" || fail "SEED_SQL failed"
 fi
@@ -183,13 +190,14 @@ LEVELRAIL_URL="$BASE_URL" LEVELRAIL_USER=demo LEVELRAIL_PASS=demo-readonly \
 # is pinned through levelrail-theme (ThemeProvider.tsx).
 STATE_DARK="$SCRATCH_DIR/storage_state_dark.json"
 STATE_LIGHT="$SCRATCH_DIR/storage_state_light.json"
-python3 - "$STORAGE_STATE" "$STATE_DARK" "$STATE_LIGHT" "$BASE_URL" <<'PY' || fail "could not write storage states"
+STATE_OLED="$SCRATCH_DIR/storage_state_oled.json"
+python3 - "$STORAGE_STATE" "$STATE_DARK" "$STATE_LIGHT" "$STATE_OLED" "$BASE_URL" <<'PY' || fail "could not write storage states"
 import json, os, sys
-src, dark, light, origin = sys.argv[1:5]
+src, dark, light, oled, origin = sys.argv[1:6]
 base = json.load(open(src))
-stored = json.loads(os.environ.get("EXTRA_STORAGE_JSON") or "{}")
+stored = {"shell.mode.dismissed": "1", "apps.viewMode.v1": "table", **json.loads(os.environ.get("EXTRA_STORAGE_JSON") or "{}")}
 managed = {"levelrail-theme", "demo.tour.dismissed.v1", *stored}
-for path, theme in ((dark, "dark"), (light, "light")):
+for path, theme in ((dark, "dark"), (light, "light"), (oled, "oled")):
     state = dict(base)
     origins = []
     found = False
@@ -213,7 +221,7 @@ PY
 # The banner is a role=status strip; the blocked-write toast lives in the
 # toast portal; the floating help bubble is the small fixed element in the
 # bottom-right corner. All are hidden with display:none so React keeps its nodes.
-CHROME_JS="(() => { const s = document.createElement('style'); s.textContent = '[data-slot=toast-portal],[data-slot=toast-viewport]{display:none !important}'; document.head.appendChild(s); document.querySelectorAll('[role=status]').forEach(e => { if (/read-only demo|live demo, fictional data/i.test(e.textContent || '')) e.style.display = 'none'; }); document.querySelectorAll('button,a,div').forEach(e => { const r = e.getBoundingClientRect(); if (getComputedStyle(e).position === 'fixed' && r.width < 90 && r.height < 90 && r.right > innerWidth - 100 && r.bottom > innerHeight - 100) e.style.display = 'none'; }); })()"
+CHROME_JS="(() => { const s = document.createElement('style'); s.textContent = '[data-slot=toast-portal],[data-slot=toast-viewport]{display:none !important}'; document.head.appendChild(s); document.querySelectorAll('section,div').forEach(e => { if (e.children.length < 12 && /Could you recover today/.test(e.textContent || '') && e.getBoundingClientRect().height < 260) e.style.display = 'none'; }); document.querySelectorAll('[data-state=none]').forEach(e => { if (e.parentElement && /command line/i.test(e.parentElement.getAttribute('aria-label') || '')) e.style.display = 'none'; }); document.querySelectorAll('[role=status]').forEach(e => { if (/read-only demo|live demo, fictional data/i.test(e.textContent || '')) e.style.display = 'none'; }); document.querySelectorAll('button,a,div').forEach(e => { const r = e.getBoundingClientRect(); if (getComputedStyle(e).position === 'fixed' && r.width < 90 && r.height < 90 && r.right > innerWidth - 100 && r.bottom > innerHeight - 100) e.style.display = 'none'; }); })()"
 
 # Escape the sed replacement metacharacters that appear in the snippet.
 CHROME_JS_SED="${CHROME_JS//\\/\\\\}"
@@ -251,6 +259,7 @@ for cfg in $CHUNKS; do
   theme="$(echo "$name" | cut -d. -f2)"
   state="$STATE_DARK"
   [ "$theme" = "light" ] && state="$STATE_LIGHT"
+  [ "$theme" = "oled" ] && state="$STATE_OLED"
   (cd "$REPO_ROOT" && shot-scraper multi "$cfg" --auth "$state" --timeout 90000 --scale-factor "${SCALE_FACTOR:-1}") >"$SCRATCH_DIR/$name.log" 2>&1 &
   PIDS+=($!)
   NAMES+=("$name")
@@ -266,7 +275,7 @@ for ((idx = 0; idx < ${#PIDS[@]}; idx++)); do
   fi
 done
 [ "$failed" = "0" ] || fail "shot-scraper run failed"
-[ -n "${SHOTS_FILE:-}" ] || python3 "$SCRIPT_DIR/stub_shots.py" run "$BASE_URL" "$OUT_DIR" "$CHROME_JS" "$WAIT_FOR_JS" "$THEMES" "$ONLY" "$STATE_DARK" "$STATE_LIGHT" \
+[ -n "${SHOTS_FILE:-}" ] || python3 "$SCRIPT_DIR/stub_shots.py" run "$BASE_URL" "$OUT_DIR" "$CHROME_JS" "$WAIT_FOR_JS" "$THEMES" "$ONLY" "$STATE_DARK" "$STATE_LIGHT" "$STATE_OLED" \
   || fail "stubbed shot run failed"
 T_CAP="$(( $(date +%s) - T_CAP0 ))"
 
@@ -275,5 +284,5 @@ T_OPT0="$(date +%s)"
 if [ "${NO_OPTIMIZE:-0}" = "1" ]; then log "optimizer skipped (NO_OPTIMIZE=1)"; else python3 "$SCRIPT_DIR/optimize.py" "$OUT_DIR" "$CAPTURE_START" || log "optimizer step skipped (Pillow unavailable)"; fi
 T_OPT="$(( $(date +%s) - T_OPT0 ))"
 
-log "done: screenshots written to $OUT_DIR (dark and -light)"
+log "done: screenshots written to $OUT_DIR (oled, -light and -dark)"
 log "timing (s): build=$T_BUILD seed=$T_SEED capture=$T_CAP optimize=$T_OPT total=$(( $(date +%s) - T_START ))"

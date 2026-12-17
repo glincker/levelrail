@@ -9,7 +9,7 @@ import { BrandTile } from '@/components/BrandLogoBadge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
-import { FormSection } from '@/components/ui/form-section'
+import { SSOBlock } from './SSOBlock'
 import {
   Sheet,
   SheetContent,
@@ -47,9 +47,11 @@ function useReturnedTest(): { provider: string | null; clear: () => void } {
 export function OIDCPolicyList({
   policies,
   roles,
+  embedded = false,
 }: {
   policies: OAuthSSOPolicy[]
   roles: RoleResource[]
+  embedded?: boolean
 }) {
   const { t } = useTranslation('sso')
   const returned = useReturnedTest()
@@ -76,7 +78,11 @@ export function OIDCPolicyList({
   }, [])
 
   return (
-    <FormSection title={t('oidc.title')} description={t('oidc.description')}>
+    <SSOBlock
+      embedded={embedded}
+      title={t('oidc.title')}
+      description={t('oidc.description')}
+    >
       {policies.length === 0 ? (
         <EmptyState
           icon={<KeyGlassIcon className="size-6" />}
@@ -158,6 +164,6 @@ export function OIDCPolicyList({
           </div>
         </SheetContent>
       </Sheet>
-    </FormSection>
+    </SSOBlock>
   )
 }

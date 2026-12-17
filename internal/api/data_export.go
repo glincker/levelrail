@@ -61,6 +61,7 @@ type exportOptionsResource struct {
 	Site            string            `json:"site,omitempty"`
 	Dataset         string            `json:"dataset,omitempty"`
 	Username        string            `json:"username,omitempty"`
+	Auth            string            `json:"auth,omitempty"`
 	// Audit stream sink settings (audit_splunk, audit_syslog, audit_otlp).
 	Index              string `json:"index,omitempty"`
 	Source             string `json:"source,omitempty"`
@@ -92,12 +93,12 @@ type exportDestinationResource struct {
 }
 
 func toExportOptions(o store.ExportOptions) exportOptionsResource {
-	return exportOptionsResource{StorageTargetID: o.StorageTargetID, Prefix: o.Prefix, Labels: o.Labels, IntervalSeconds: o.IntervalSeconds, Backfill: o.Backfill, Region: o.Region, Site: o.Site, Dataset: o.Dataset, Username: o.Username,
+	return exportOptionsResource{StorageTargetID: o.StorageTargetID, Prefix: o.Prefix, Labels: o.Labels, IntervalSeconds: o.IntervalSeconds, Backfill: o.Backfill, Region: o.Region, Site: o.Site, Dataset: o.Dataset, Username: o.Username, Auth: o.Auth,
 		Index: o.Index, Source: o.Source, SourceType: o.SourceType, Gzip: o.Gzip, InsecureSkipVerify: o.InsecureSkipVerify, Facility: o.Facility, AppName: o.AppName}
 }
 
 func (o exportOptionsResource) toStore() store.ExportOptions {
-	return store.ExportOptions{StorageTargetID: o.StorageTargetID, Prefix: o.Prefix, Labels: o.Labels, IntervalSeconds: o.IntervalSeconds, Backfill: o.Backfill, Region: o.Region, Site: o.Site, Dataset: o.Dataset, Username: o.Username,
+	return store.ExportOptions{StorageTargetID: o.StorageTargetID, Prefix: o.Prefix, Labels: o.Labels, IntervalSeconds: o.IntervalSeconds, Backfill: o.Backfill, Region: o.Region, Site: o.Site, Dataset: o.Dataset, Username: o.Username, Auth: o.Auth,
 		Index: o.Index, Source: o.Source, SourceType: o.SourceType, Gzip: o.Gzip, InsecureSkipVerify: o.InsecureSkipVerify, Facility: o.Facility, AppName: o.AppName}
 }
 
@@ -112,7 +113,7 @@ func toExportDestinationResource(d store.ExportDestination, st store.ExportStatu
 	return exportDestinationResource{
 		ID: d.ID, Name: d.Name, Kind: d.Kind, Endpoint: d.Endpoint, Enabled: d.Enabled, Apps: apps, MinLevel: d.MinLevel,
 		Options: toExportOptions(d.Options), HeaderNames: names, HasHMACKey: d.Options.HasHMACKey,
-		HasAPIKey: (dataexport.IsVendorLogKind(d.Kind) || d.Kind == store.ExportKindMetricsRemoteWrite || d.Kind == store.ExportKindAuditSplunk) && len(names) > 0,
+		HasAPIKey: (dataexport.IsVendorLogKind(d.Kind) || d.Kind == store.ExportKindMetricsRemoteWrite || d.Kind == store.ExportKindAuditSplunk || d.Kind == store.ExportKindLogsOpenSearch) && len(names) > 0,
 		Status: exportStatusResource{
 			LastSuccessAt: st.LastSuccessAt, LastError: st.LastError, LastErrorAt: st.LastErrorAt, SentTotal: st.SentTotal,
 			DroppedTotal: st.DroppedTotal, FailuresTotal: st.FailuresTotal, QueueDepth: st.QueueDepth,

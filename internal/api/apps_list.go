@@ -390,6 +390,7 @@ func (rt *Router) handleListApps(w http.ResponseWriter, r *http.Request) {
 		}
 		out = append(out, item)
 	}
+	rt.applyRolloutStates(r.Context(), out, svcs, conditionsByController)
 	if err := rt.redactProductionApps(r, out); err != nil {
 		rt.internalError(w, "api: list apps: place agent listing failed", err)
 		return

@@ -714,7 +714,13 @@
       "repo": "Geben Sie eine HTTPS- oder SSH-Git-URL ohne Benutzername oder Passwort ein.",
       "branch": "Verwenden Sie einen einfachen Branch- oder Tag-Namen.",
       "name": "Verwenden Sie Kleinbuchstaben, Ziffern und Bindestriche."
-    }
+    },
+    "lead": "Eine Zeile für ein README. Öffnet dieses Dashboard mit dem Repository.",
+    "info": "Über Deploy-Links",
+    "preview": "Vorschau",
+    "format": "Snippet-Format",
+    "url": "URL",
+    "empty": "Gib eine Repository-URL ein, um einen Link zu erhalten."
   },
   "aside": {
     "title": "Was Sie erhalten",
@@ -744,5 +750,10 @@
     "more": "Es gibt weitere Tags. Geben Sie den Anfang eines Tags ein, um die Liste einzugrenzen.",
     "limit": "Noch {{remaining}} von {{limit}} Image-Pulls in diesem Zeitfenster.",
     "limitLow": "Nur noch {{remaining}} von {{limit}} Image-Pulls. Verbinden Sie ein Docker-Hub-Token, um das Limit zu erhöhen."
+  },
+  "viewLink": {
+    "short": "Link kopieren",
+    "copy": "Link zu dieser Ansicht kopieren",
+    "copied": "Link kopiert"
   }
 }

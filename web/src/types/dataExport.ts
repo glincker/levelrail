@@ -10,6 +10,7 @@ export type DataExportKind =
   | 'logs_datadog'
   | 'logs_axiom'
   | 'logs_betterstack'
+  | 'logs_opensearch'
   | 'audit_webhook'
   | 'audit_s3'
   | 'audit_splunk'
@@ -18,6 +19,8 @@ export type DataExportKind =
   | 'traces_otlp'
   | 'metrics_otlp'
   | 'metrics_remote_write'
+
+export type DataExportAuth = 'basic' | 'apikey' | 'bearer'
 
 export interface DataExportOptions {
   storage_target_id?: string
@@ -29,6 +32,7 @@ export interface DataExportOptions {
   site?: string
   dataset?: string
   username?: string
+  auth?: DataExportAuth
   index?: string
   source?: string
   source_type?: string

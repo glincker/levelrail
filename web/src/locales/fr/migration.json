@@ -245,6 +245,7 @@
       "submit": "Lire l'inventaire",
       "submitting": "Lecture...",
       "dockerTitle": "Reprendre les containers d'un hôte Docker",
+      "project": "Projet (facultatif, créé s’il n’existe pas)",
       "snapshotHelp": "Contient des variables d'environnement, dont des secrets. Conservé en mémoire pour cette session uniquement et envoyé dans le corps de la requête. Jamais stocké ni journalisé.",
       "snapshotFile": "Ou chargez-le depuis un fichier",
       "mode": {
@@ -257,7 +258,7 @@
       },
       "fileDescription": {
         "docker": "Aucun token d'API nécessaire. Collez la sortie de la commande ci-dessous, exécutée sur l'ancien serveur. Elle lit les réglages des containers et les variables d'environnement, et ne change rien là-bas.",
-        "compose": "Collez un fichier docker-compose. Chaque service avec une image devient une app, et les images de bases de données deviennent des bases de données gérées. Rien n'est contacté.",
+        "compose": "Collez un fichier docker-compose. Chaque service avec une image devient une app, et les services postgres, mysql, mariadb, redis ou mongo deviennent des bases de données gérées sauf si vous les décochez. Les données ne sont pas copiées. Rien n'est contacté.",
         "dokku": "Collez l'environnement d'une app Dokku. Seules ses variables sont lues, donc définissez l'image, le port et les domaines après la planification. Rien n'est contacté."
       },
       "fileCommand": {
@@ -301,7 +302,6 @@
       "empty": "Aucune application n'a été trouvée sur la source.",
       "noProject": "Aucun projet",
       "showMore": "Afficher {{count}} de plus",
-      "continue": "Continuer avec {{count}} app(s)",
       "pickOne": "Sélectionnez au moins une app pour continuer.",
       "stale": "Le token n'est plus conservé, donc ces verdicts datent de la dernière lecture. Saisissez-le à nouveau pour les actualiser.",
       "maps": {
@@ -319,6 +319,11 @@
       "volume": "Volume {{path}} ({{size}})",
       "sizeUnknown": "taille non communiquée par la source",
       "dbMoved": "utilise {{name}}, déjà déplacée vers {{target}}",
+      "createDatabase": "Créer une base de données gérée pour {{name}}",
+      "managedDatabase": "Base de données gérée",
+      "databaseCreate": "Créée vide sous le nom {{name}} et liée aux apps qui l'utilisent. Les données ne sont pas copiées.",
+      "databaseSkip": "Non créée. Connectez-en une vous-même avec : databases link {{name}} <app>",
+      "dbCreated": "{{name}} est créée ici sous le nom {{target}}",
       "dbNotMoved": "utilise {{name}}, pas encore déplacée ici",
       "next": "Ensuite : {{action}}",
       "source": {
@@ -328,7 +333,15 @@
         "service": "Service en un clic",
         "unknown": "Inconnue"
       },
-      "crons": "{{count}} tâche(s) cron"
+      "crons": "{{count}} tâche(s) cron",
+      "continue": "Continuer avec {{apps}}",
+      "continueBoth": "Continuer avec {{apps}} et {{databases}}",
+      "appCount_one": "{{count}} application",
+      "appCount_other": "{{count}} applications",
+      "appCount_many": "{{count}} applications",
+      "databaseCount_one": "{{count}} base de données",
+      "databaseCount_other": "{{count}} bases de données",
+      "databaseCount_many": "{{count}} bases de données"
     },
     "preflight": {
       "title": "Contrôles préalables et correspondances",
@@ -362,6 +375,10 @@
       "diff": "Valeurs qu'une correspondance réécrit",
       "diffHelp": "Les mots de passe dans les chaînes de connexion sont masqués. Seul le nom d'hôte change, donc mettez à jour l'utilisateur et le mot de passe si la nouvelle base de données utilise d'autres identifiants.",
       "secret": "secret",
+      "status": {
+        "warn": "alerte",
+        "fail": "échec"
+      },
       "continue": "Continuer vers la préparation",
       "blocked": "{{count}} contrôle(s) bloquant(s)"
     },

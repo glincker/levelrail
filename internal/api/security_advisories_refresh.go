@@ -91,7 +91,7 @@ func (rt *Router) advisoryPinnedImage(r *http.Request, svc store.DesiredService)
 		return "", http.StatusConflict, "no image resolver is available to look up a newer digest"
 	}
 	tagRef := docker.UnpinImageRef(svc.Image)
-	got, err := rt.imageResolver.ResolveImage(r.Context(), tagRef, rt.imageTrigger(r.Context(), svc, true, "advisory refresh").Auth, true)
+	got, err := rt.imageResolver.ResolveImage(r.Context(), tagRef, rt.imageTrigger(r.Context(), svc, true, "advisory refresh").AuthFor(r.Context(), tagRef), true)
 	if err != nil || got.Digest == "" {
 		return "", http.StatusBadGateway, "could not resolve a registry digest for " + tagRef
 	}

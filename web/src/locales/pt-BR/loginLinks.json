@@ -28,6 +28,8 @@
     }
   },
   "settings": {
+    "hostMinter": "Host do servidor",
+    "hostMinterUser": "Host do servidor, executado como {{user}}",
     "title": "Login e acesso",
     "description": "Links de acesso de uso único conectam uma pessoa sem senha ou passkey. Cada um funciona uma vez e expira rápido.",
     "adminOnly": "Somente um administrador da instância pode criar ou revogar links de acesso.",
@@ -44,7 +46,10 @@
     "outstanding": "Links pendentes",
     "none": "Nenhum link pendente.",
     "row": "{{email}}, expira {{time}}",
-    "revoke": "Revogar"
+    "revoke": "Revogar",
+    "summaryOn": "Ativado, {{count}} pendentes",
+    "summaryOff": "Desativado",
+    "keywords": "link de login uso único convite"
   },
   "ways": {
     "title": "Outras formas de entrar",
@@ -70,6 +75,8 @@
     "tokens": "Tokens de API",
     "tokensStatus": "Credenciais para scripts e CI",
     "cli": "Login pela CLI",
-    "cliStatus": "Parear uma linha de comando com esta instância"
+    "cliStatus": "Parear uma linha de comando com esta instância",
+    "summary": "Senha, passkeys, dois fatores, OAuth, SSO, tokens, CLI",
+    "keywords": "outras formas login senha passkey oauth sso token cli"
   }
 }

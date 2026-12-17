@@ -1,3 +1,4 @@
+import { Summary } from '@/components/ui/summary'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
@@ -61,7 +62,7 @@ function ServerStep({
 }) {
   return (
     <details className="rounded-md border p-2 text-sm">
-      <summary className="cursor-pointer font-medium">{title}</summary>
+      <Summary className="font-medium">{title}</Summary>
       <div className="mt-2 space-y-2">
         {lines.map((l) => (
           <CopyLine key={l.line} line={l.line} label={l.label} />

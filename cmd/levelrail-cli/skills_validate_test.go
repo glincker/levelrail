@@ -151,8 +151,13 @@ func lintText(t *testing.T, path, text string) {
 	}
 }
 
-func commandLines(text string) map[int]string {
-	out := map[int]string{}
+type docCommand struct {
+	line int
+	cmd  string
+}
+
+func commandLines(text string) []docCommand {
+	var out []docCommand
 	inFence := false
 	for i, line := range strings.Split(text, "\n") {
 		if strings.HasPrefix(strings.TrimSpace(line), "```") {
@@ -161,13 +166,35 @@ func commandLines(text string) map[int]string {
 		}
 		s := strings.TrimPrefix(strings.TrimSpace(line), "$ ")
 		if inFence && strings.HasPrefix(s, "levelrail-cli ") {
-			out[i+1] = s
+			out = append(out, docCommand{i + 1, s})
 		}
 		for _, m := range inlineCmdRe.FindAllStringSubmatch(line, -1) {
-			out[i+1] = m[1]
+			out = append(out, docCommand{i + 1, m[1]})
 		}
 	}
 	return out
+}
+
+// Every command an MCP doc names must exist, so the docs cannot drift.
+func TestSkillsAndMCPDocsCommandsExist(t *testing.T) {
+	docs, err := filepath.Glob(filepath.Join("..", "..", "docs", "mcp*.md"))
+	if err != nil || len(docs) == 0 {
+		t.Fatalf("no MCP docs found: %v", err)
+	}
+	for _, dir := range skillDirs(t) {
+		docs = append(docs, filepath.Join(dir, "SKILL.md"))
+	}
+	for _, path := range docs {
+		raw, err := os.ReadFile(path) //nolint:gosec // fixed repo path
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, c := range commandLines(string(raw)) {
+			if err := resolveCommand(c.cmd, true); err != nil {
+				t.Errorf("%s:%d: %v", path, c.line, err)
+			}
+		}
+	}
 }
 
 func TestSkillsValidate(t *testing.T) {
@@ -232,13 +259,6 @@ func TestSkillsValidate(t *testing.T) {
 					target, _, _ = strings.Cut(target, "#")
 					if _, err := os.Stat(filepath.Join(filepath.Dir(f), target)); err != nil { //nolint:gosec // repo-local skill files
 						t.Errorf("%s:%d: dead link %s", f, i+1, m[1])
-					}
-				}
-			}
-			if f == skillPath {
-				for ln, cmd := range commandLines(string(data)) {
-					if err := resolveCommand(cmd, false); err != nil {
-						t.Errorf("%s:%d: %v", f, ln, err)
 					}
 				}
 			}

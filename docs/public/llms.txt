@@ -119,6 +119,7 @@ There is no hosted public API. Every instance exposes its own REST API at `/api/
 - [Use any CI](https://docs.levelrail.com/use-any-ci): build in GitLab CI, CircleCI, Jenkins or Buildkite and let Levelrail host; templates, exit codes, safe retries.
 - [Pipelines](https://docs.levelrail.com/pipelines): define CI/CD pipelines as YAML with triggers, jobs, matrix builds, and approvals.
 - [Pipelines: OIDC federation](https://docs.levelrail.com/pipelines-oidc): mint short-lived OIDC tokens for pipeline jobs instead of long-lived cloud credentials.
+- [Pipelines: start from another pipeline or an alert](https://docs.levelrail.com/pipelines-chaining): start a run when another pipeline finishes or an alert rule fires.
 - [IaC quickstart](https://docs.levelrail.com/iac/index): experimental; describe an app and a database as YAML, preview, apply and export in five minutes.
 - [IaC templates](https://docs.levelrail.com/iac/templates): copyable starting files for a single app, app plus database, several environments and local development.
 - [How IaC apply works](https://docs.levelrail.com/iac/how-it-works): plan, approve, apply, ledger, prune and drift on one page.

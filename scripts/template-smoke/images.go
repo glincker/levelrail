@@ -179,6 +179,9 @@ func promptValue(p catalog.EnvPrompt) string {
 	case p.Secret:
 		// Some apps enforce password rules on first boot.
 		return "Smoke!Value-1234"
+	case strings.HasSuffix(p.Key, "_URL"):
+		// Apps validate address inputs as URLs at boot.
+		return "https://" + strings.ReplaceAll(strings.ToLower(strings.TrimSuffix(p.Key, "_URL")), "_", "-") + ".localhost"
 	default:
 		return "smoke"
 	}

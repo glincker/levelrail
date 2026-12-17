@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"sort"
+	"strings"
 	"text/tabwriter"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -253,6 +254,8 @@ func runAppsOrganizationsSetProject(prog string, args []string, stdout, stderr i
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "apps organizations set-project", "print the updated project as JSON to stdout and nothing else", stderr)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, appsOrganizationsSetProjectUsage(prog)) }
 
+	dryRun := fs.Bool("dry-run", false, "list what would move and what blocks it, changing nothing")
+
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
 		return exitCode
@@ -265,6 +268,13 @@ func runAppsOrganizationsSetProject(prog string, args []string, stdout, stderr i
 	projectID, orgID := rest[0], rest[1]
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	if *dryRun {
+		plan, err := client.PreviewProjectMove(context.Background(), projectID, orgID)
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("preview move of project %q: %w", projectID, err))
+		}
+		return writeScheduledTaskResult(stdout, stderr, of, plan, func() { printProjectMovePlan(stdout, plan) })
+	}
 	updated, err := client.SetProjectOrganization(context.Background(), projectID, orgID)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("set organization for project %q: %w", projectID, err))
@@ -279,9 +289,10 @@ func appsOrganizationsSetProjectUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s apps organizations set-project <project-id> <org-id> [flags]
 
-Files an existing project under an organization.
+Moves an existing project to a team (organization). Needs admin in both teams.
 
 Flags:
+  --dry-run                 list what would move and what blocks it, changing nothing
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string       named credentials profile to read (overrides APP_PROFILE, default "default")
@@ -290,6 +301,27 @@ Flags:
   --query string           JMESPath expression to filter the result before printing
   -h, --help               show this help
 `, prog, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL)
+}
+
+func printProjectMovePlan(w io.Writer, p apiclient.ProjectMovePlan) {
+	_, _ = fmt.Fprintf(w, "project %q: %s to %s (dry run)\n", p.ProjectName, p.FromTeamID, p.ToTeamID)
+	row := func(label string, items []string) {
+		if len(items) > 0 {
+			_, _ = fmt.Fprintf(w, "  %s: %s\n", label, strings.Join(items, ", "))
+		}
+	}
+	row("apps", p.Apps)
+	row("databases", p.Databases)
+	row("environments", p.Environments)
+	row("pipelines", p.Pipelines)
+	row("project variables", p.EnvVarKeys)
+	row("domains", p.Domains)
+	for _, issue := range p.Warnings {
+		row("warning "+issue.Code, issue.Items)
+	}
+	for _, issue := range p.Blockers {
+		row("blocker "+issue.Code, issue.Items)
+	}
 }
 
 func runAppsOrganizationsClearProject(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

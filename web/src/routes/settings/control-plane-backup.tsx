@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import { DatabaseGlassIcon } from '@thesvg/ui-react'
 import { ControlPlaneBackupsCard } from '../../components/ControlPlaneBackupsCard'
 import { ControlPlaneDrCard } from '../../components/ControlPlaneDrCard'
@@ -6,6 +7,11 @@ import { ControlPlaneRunbookCard } from '../../components/controlPlaneRunbook/Co
 import { ArchivesCard } from '../../components/ArchivesCard'
 import { ControlPlaneStandbyCard } from '../../components/ControlPlaneStandbyCard'
 import { PageHeader } from '@/components/shell/PageHeader'
+import {
+  SettingsPage,
+  SettingsPageIndex,
+  SettingsSectionList,
+} from '../../components/settingsKit/settingsPage'
 
 // This instance's own database, distinct from routes/backups/index.tsx's
 // history of the databases and volumes it manages for deployed apps. Its
@@ -17,6 +23,7 @@ export const Route = createFileRoute('/settings/control-plane-backup')({
 })
 
 function ControlPlaneBackupPage() {
+  const { t } = useTranslation('settingsSections')
   return (
     <div className="space-y-6">
       <div className="flex items-start gap-3">
@@ -24,17 +31,26 @@ function ControlPlaneBackupPage() {
           <DatabaseGlassIcon className="size-5" />
         </div>
         <PageHeader
-          title="Control plane backup"
-          description="Snapshots of this instance's own database, off-box encrypted backups, key escrow, and restore drills."
+          title={t('controlPlaneBackupPage.title')}
+          description={t('controlPlaneBackupPage.description')}
           helpPath="/disaster-recovery"
-          helpLabel="Disaster recovery guide"
+          helpLabel={t('controlPlaneBackupPage.helpLabel')}
         />
       </div>
-      <ControlPlaneBackupsCard />
-      <ControlPlaneDrCard />
-      <ControlPlaneRunbookCard />
-      <ControlPlaneStandbyCard />
-      <ArchivesCard />
+      <SettingsPage pageKey="settings-control-plane-backup">
+        <div className="space-y-3">
+          <SettingsPageIndex
+            label={t('controlPlaneBackupPage.sections.index')}
+          />
+          <SettingsSectionList>
+            <ControlPlaneBackupsCard />
+            <ControlPlaneDrCard />
+            <ControlPlaneRunbookCard />
+            <ControlPlaneStandbyCard />
+            <ArchivesCard />
+          </SettingsSectionList>
+        </div>
+      </SettingsPage>
     </div>
   )
 }

@@ -53,30 +53,33 @@ describe('VersionFooterView', () => {
     expect(screen.getByTestId('health-dot').getAttribute('data-status')).toBe(
       'degraded',
     )
-    expect(screen.queryByTestId('version-update')).toBeNull()
+    expect(screen.getByTestId('version-status').textContent).toBe('Degraded')
   })
 
-  it('says an update is available while the dot stays a health signal', () => {
+  it('labels a pending update and keeps the version in the title', () => {
     show({
       current: '0.9.0',
       latest: '0.9.1',
       updateAvailable: true,
       status: 'update',
     })
-    expect(screen.getByTestId('version-update').textContent).toContain('v0.9.1')
+    expect(screen.getByTestId('version-status').textContent).toBe(
+      'Update available',
+    )
+    expect(screen.getByRole('link').getAttribute('title')).toContain('v0.9.1')
     expect(screen.getByTestId('health-dot').getAttribute('data-status')).toBe(
       'update',
     )
   })
 
-  it('hides the dot when healthy and up to date', () => {
+  it('labels a healthy current version as up to date', () => {
     show({
       current: '0.9.1',
       latest: '0.9.1',
       updateAvailable: false,
       status: 'healthy',
     })
-    expect(screen.queryByTestId('health-dot')).toBeNull()
+    expect(screen.getByTestId('version-status').textContent).toBe('Up to date')
   })
 
   it('still says an update is available when the latest version is unknown', () => {
@@ -86,7 +89,7 @@ describe('VersionFooterView', () => {
       updateAvailable: true,
       status: 'healthy',
     })
-    expect(screen.getByTestId('version-update').textContent).toContain(
+    expect(screen.getByTestId('version-status').textContent).toBe(
       'Update available',
     )
   })

@@ -43,10 +43,25 @@ func staticFingerprint(imageID string, desired *store.DesiredService) string {
 	d.ImageID, d.ImageIDRef, d.MaintenanceHold, d.ProjectID, d.EnvironmentID = "", "", "", "", ""
 	d.LogDrain, d.PreviewEnvOverrides = nil, nil
 	d.AutoRollbackOnCrashloop, d.AutoRollbackOnSLOBurn = false, ""
+	d.Health = withoutSelfHealToggle(d.Health)
 	return hashJSON(struct {
 		Desired store.DesiredService
 		ImageID string
 	}{d, imageID})
+}
+
+// withoutSelfHealToggle keeps flipping the self-heal switch from looking like a new release.
+func withoutSelfHealToggle(h *store.ServiceHealth) *store.ServiceHealth {
+	if h == nil || (h.SelfHealOverride == "" && !h.SelfHealOn) {
+		return h
+	}
+	out := *h
+	out.SelfHealOverride, out.SelfHealOn = "", false
+	if out.Readiness == nil && out.Liveness == nil && out.Startup == nil && out.ReadyTimeout == 0 &&
+		out.Restart == "" && len(out.DependsOnCompleted) == 0 && !out.SelfHealOff {
+		return nil
+	}
+	return &out
 }
 
 func hashJSON(v any) string {

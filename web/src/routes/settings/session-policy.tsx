@@ -2,11 +2,22 @@ import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { ClockGlassIcon, SettingsGlassIcon } from '@thesvg/ui-react'
+import {
+  ClockGlassIcon,
+  SettingsGlassIcon,
+  ShieldCheckGlassIcon,
+  UsersGlassIcon,
+} from '@thesvg/ui-react'
 import { PageTemplate } from '@/components/shell/PageTemplate'
-import { Banner } from '@/components/ui/banner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import {
+  SettingsPage,
+  SettingsPageIndex,
+  SettingsSectionList,
+} from '../../components/settingsKit/settingsPage'
+import { SettingsSection } from '../../components/settingsKit/SettingsSection'
+import { SettingRow } from '../../components/settingsKit/SettingRow'
 import {
   Sheet,
   SheetContent,
@@ -84,7 +95,7 @@ function Summary({ policy }: { policy?: SessionPolicy }) {
 }
 
 function SessionPolicyPage() {
-  const { t } = useTranslation('sso')
+  const { t } = useTranslation(['sso', 'settingsSections'])
   const { data: policies } = useSuspenseQuery(sessionPoliciesQueryOptions())
   const { data: effective } = useSuspenseQuery(
     effectiveSessionPolicyQueryOptions(),
@@ -105,37 +116,78 @@ function SessionPolicyPage() {
           {t('policy.yourAddress', { address: effective.your_address })}
         </Badge>
       }
-      banners={
-        <Banner variant="info" title={t('policy.recoveryTitle')}>
-          {t('policy.recoveryBody')}
-        </Banner>
-      }
     >
-      <ul
-        data-slot="grouped-list"
-        className="rounded-lg border border-border bg-card px-4"
-      >
-        {teams.map((team) => (
-          <li
-            key={team.id}
-            className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3"
-          >
-            <span className="min-w-0 flex-1 truncate text-sm font-medium">
-              {team.name}
-            </span>
-            <Summary policy={byTeam.get(team.id)} />
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setEditing(team)}
+      <SettingsPage pageKey="settings-session-policy">
+        <div className="space-y-3">
+          <SettingsPageIndex
+            label={t('sessionPolicyPage.sections.index', {
+              ns: 'settingsSections',
+            })}
+          />
+          <SettingsSectionList>
+            <SettingsSection
+              id="recovery"
+              icon={<ShieldCheckGlassIcon size="1.4em" aria-hidden="true" />}
+              title={t('policy.recoveryTitle')}
+              summary={t('sessionPolicyPage.sections.recoverySummary', {
+                ns: 'settingsSections',
+                address: effective.your_address,
+              })}
+              attention={
+                effective.address_allowed
+                  ? undefined
+                  : {
+                      label: t('sessionPolicyPage.sections.addressBlocked', {
+                        ns: 'settingsSections',
+                        address: effective.your_address,
+                      }),
+                    }
+              }
+              keywords={t('sessionPolicyPage.sections.recoveryKeywords', {
+                ns: 'settingsSections',
+              })}
             >
-              <SettingsGlassIcon size="1.4em" aria-hidden="true" />
-              {t('policy.edit')}
-            </Button>
-          </li>
-        ))}
-      </ul>
+              <p className="p-4 text-sm text-muted-foreground">
+                {t('policy.recoveryBody')}
+              </p>
+            </SettingsSection>
+            <SettingsSection
+              id="teams"
+              icon={<UsersGlassIcon size="1.4em" aria-hidden="true" />}
+              title={t('sessionPolicyPage.sections.teamsTitle', {
+                ns: 'settingsSections',
+              })}
+              summary={t('sessionPolicyPage.sections.teamsSummary', {
+                ns: 'settingsSections',
+                with: policies.length,
+                total: teams.length,
+              })}
+              modified={policies.length > 0}
+              keywords={teams.map((team) => team.name).join(' ')}
+            >
+              {teams.map((team) => (
+                <SettingRow
+                  key={team.id}
+                  id={`team-${team.id}`}
+                  label={team.name}
+                  status={<Summary policy={byTeam.get(team.id)} />}
+                  control={
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setEditing(team)}
+                    >
+                      <SettingsGlassIcon size="1.4em" aria-hidden="true" />
+                      {t('policy.edit')}
+                    </Button>
+                  }
+                />
+              ))}
+            </SettingsSection>
+          </SettingsSectionList>
+        </div>
+      </SettingsPage>
       <Sheet
         open={editing !== null}
         onOpenChange={(open) => {

@@ -30,5 +30,15 @@
   "done": "项目已克隆。",
   "lifecycleHintLabel": "项目权限",
   "moreActions": "更多项目操作",
-  "deleteAction": "删除"
+  "deleteAction": "删除",
+  "lifecycle": {
+    "stop": "停止项目",
+    "start": "启动项目",
+    "stopping": "正在停止...",
+    "starting": "正在启动...",
+    "stoppingToast": "正在停止“{{name}}”：{{apps}}、{{databases}}。",
+    "startingToast": "正在启动“{{name}}”：{{apps}}、{{databases}}。",
+    "apps_other": "{{count}} 个应用",
+    "databases_other": "{{count}} 个数据库"
+  }
 }

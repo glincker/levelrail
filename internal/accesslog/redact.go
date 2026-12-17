@@ -15,7 +15,7 @@ const ShareLinkPathPrefix = "/s/"
 
 // secretHooks maps a hook kind to how many segments after it are safe to keep.
 var secretHooks = map[string]int{
-	"calendar": 0, "deploy-log-share": 0, "pipeline-status": 0,
+	"calendar": 0, "deploy-log-share": 0, "pipeline-status": 0, "tls-calendar": 0,
 	"deploy": 1, "image-update": 1, "pages": 1, "pipeline": 1,
 }
 

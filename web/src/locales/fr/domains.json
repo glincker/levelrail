@@ -684,7 +684,8 @@
       "automatic": "TLS automatique",
       "add": "Ajouter un certificat",
       "replace": "Remplacer",
-      "close": "Fermer"
+      "close": "Fermer",
+      "warnings": "Importé avec des avertissements"
     }
   },
   "ingressUpstream": {
@@ -696,7 +697,9 @@
     "acmeSkipped": "L'émission de certificat est enregistrée mais ignorée tant qu'un proxy gère HTTPS.",
     "portLabel": "Port HTTPS public",
     "portHelp": "Si un proxy comme Traefik ou nginx transmet à cette entrée, saisissez le port utilisé par les clients (en général 443) pour que les liens fonctionnent.",
-    "portInvalid": "Saisissez un port entre 0 et 65535, ou laissez vide."
+    "portInvalid": "Saisissez un port entre 0 et 65535, ou laissez vide.",
+    "switchHint": "Activez si Traefik, nginx ou Caddy occupe les ports 80 et 443.",
+    "portHint": "Derrière un proxy, indiquez le port des clients (souvent 443)."
   },
   "acmeBlocked": {
     "title": "Les vrais certificats ne peuvent pas être émis depuis ici",

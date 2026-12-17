@@ -60,6 +60,9 @@ const TwoFactorNudge = React.lazy(
   () => import('../components/security/TwoFactorNudge'),
 )
 const DockPanel = React.lazy(() => import('../components/dock/DockPanel'))
+const GetStartedBubble = React.lazy(
+  () => import('../components/getStarted/GetStartedBubble'),
+)
 // The not-found page pulls in the full nav registry, so it loads only when needed.
 // Demo bar, tour and install dialog only matter in demo mode, so keep them out of first load.
 const DemoChrome = React.lazy(() =>
@@ -286,7 +289,7 @@ function AppShell() {
         <main
           id={MAIN_CONTENT_ID}
           tabIndex={-1}
-          className="relative mr-[var(--dock-push-r,0px)] mb-[var(--dock-push-b,0px)] min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-24 outline-none [view-transition-name:page-content] md:px-(--glinr-page-pad-x) md:pt-6 md:pb-18"
+          className="relative mr-[var(--dock-push-r,0px)] mb-[var(--dock-push-b,0px)] min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-32 outline-none [view-transition-name:page-content] md:px-(--glinr-page-pad-x) md:pt-6 md:pb-18"
         >
           <div
             aria-hidden="true"
@@ -307,6 +310,7 @@ function AppShell() {
         </main>
         <React.Suspense fallback={null}>
           <DockPanel />
+          <GetStartedBubble />
         </React.Suspense>
         <BottomTabBar />
       </SidebarInset>

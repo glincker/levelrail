@@ -18,10 +18,7 @@ import { SettingsLayout, SettingsSection } from '@/components/kit'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import {
-  SelectedMark,
-  selectableCardClass,
-} from '@/components/ui/selectable-card'
+import { LiftCheck } from '@/components/ui/lift-check'
 import {
   Card,
   CardAction,
@@ -682,15 +679,10 @@ export function AppearanceSettings() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => onPreset(id)}
-                    className={cn(
-                      selectableCardClass(
-                        active,
-                        'flex min-w-0 flex-col items-start gap-2 rounded-lg p-3 text-left',
-                      ),
-                      active && 'ring-1 ring-state-accent',
-                    )}
+                    data-selected={active}
+                    className="glinr-lift flex min-w-0 flex-col items-start gap-2 p-3 text-left outline-none"
                   >
-                    <SelectedMark selected={active} />
+                    {active ? <LiftCheck /> : null}
                     <span className="flex items-center gap-2 text-sm font-medium">
                       <Icon
                         aria-hidden="true"

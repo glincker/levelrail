@@ -30,5 +30,17 @@
   "done": "Projekt geklont.",
   "lifecycleHintLabel": "Berechtigungen des Projekts",
   "moreActions": "Weitere Projektaktionen",
-  "deleteAction": "Löschen"
+  "deleteAction": "Löschen",
+  "lifecycle": {
+    "stop": "Projekt stoppen",
+    "start": "Projekt starten",
+    "stopping": "Wird gestoppt...",
+    "starting": "Wird gestartet...",
+    "stoppingToast": "\"{{name}}\" wird gestoppt: {{apps}}, {{databases}}.",
+    "startingToast": "\"{{name}}\" wird gestartet: {{apps}}, {{databases}}.",
+    "apps_one": "{{count}} App",
+    "apps_other": "{{count}} Apps",
+    "databases_one": "{{count}} Datenbank",
+    "databases_other": "{{count}} Datenbanken"
+  }
 }

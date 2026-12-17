@@ -5,7 +5,10 @@
 // queries/deployCompare.ts's own doc comment already gives for deploys.ts.
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { PromotePreviewResource } from '../types/promote'
+import type {
+  AutoPromoteResource,
+  PromotePreviewResource,
+} from '../types/promote'
 import type { DeployApprovalResource } from '../types/deployApproval'
 import { appKeys } from './apps'
 import { deployKeys } from './deploys'
@@ -147,6 +150,56 @@ export function usePromoteApp(appName: string) {
       void queryClient.invalidateQueries({
         queryKey: deployAttemptKeys.list(result.name),
       })
+    },
+  })
+}
+
+export const autoPromoteKey = (appName: string) =>
+  [...promoteKeys.all, 'auto', appName] as const
+
+async function autoPromoteRequest(
+  appName: string,
+  init?: RequestInit,
+): Promise<AutoPromoteResource> {
+  const res = await fetch(
+    `/api/v1/apps/${encodeURIComponent(appName)}/auto-promote`,
+    init,
+  )
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `auto-promote failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as AutoPromoteResource
+}
+
+export function useAutoPromote(appName: string, enabled: boolean) {
+  return useQuery({
+    queryKey: autoPromoteKey(appName),
+    queryFn: () => autoPromoteRequest(appName),
+    enabled,
+    retry: false,
+    // Only a switched-on app has a soak that moves.
+    refetchInterval: (q) => (q.state.data?.enabled ? 5000 : false),
+  })
+}
+
+export function useSetAutoPromote(appName: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { errorToast: false },
+    mutationFn: (input: { enabled: boolean; target: string }) =>
+      autoPromoteRequest(appName, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          enabled: input.enabled,
+          target: input.target || undefined,
+        }),
+      }),
+    onSuccess: (result) => {
+      queryClient.setQueryData(autoPromoteKey(appName), result)
     },
   })
 }

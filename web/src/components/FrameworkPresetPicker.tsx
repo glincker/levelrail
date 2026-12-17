@@ -1,8 +1,7 @@
-import { selectableCardClass } from './ui/selectable-card'
+import { LiftCheck } from './ui/lift-check'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  CircleCheckGlassIcon,
   CopyGlassIcon,
   SparklesGlassIcon,
   TriangleAlertGlassIcon,
@@ -12,7 +11,6 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { FieldSectionLabel } from '@/components/ui/field'
-import { cn } from '@/lib/utils'
 import {
   fetchFrameworkDockerfile,
   useFrameworks,
@@ -79,10 +77,8 @@ export function FrameworkPresetPicker({
               setPicked(p.id)
               onApply(p)
             }}
-            className={cn(
-              'flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm disabled:opacity-50',
-              selectableCardClass(p.id === activeId),
-            )}
+            data-selected={p.id === activeId}
+            className="glinr-lift flex items-center gap-2 px-3 py-2 text-left text-sm outline-none disabled:opacity-50"
           >
             <BrandIcon name={p.icon} className="size-4 shrink-0" />
             <span className="min-w-0 flex-1 truncate">{p.name}</span>
@@ -91,11 +87,9 @@ export function FrameworkPresetPicker({
                 <SparklesGlassIcon className="size-4" aria-hidden="true" />
                 {t('detectedShort')}
               </Badge>
-            ) : p.id === activeId ? (
-              <CircleCheckGlassIcon
-                className="size-5 shrink-0 text-primary"
-                aria-hidden="true"
-              />
+            ) : null}
+            {p.id === activeId ? (
+              <LiftCheck className="top-1.5 right-1.5" />
             ) : null}
           </button>
         ))}

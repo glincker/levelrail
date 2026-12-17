@@ -446,6 +446,8 @@ func serveSession(ctx context.Context, stream agentClientStream, rt docker.Runti
 			if w := silenceFrom(ctx); w != nil {
 				w.SetURL(p.SilenceConfig.GetUrl())
 			}
+		case *agentpb.ControlMessage_TrustBundle:
+			applyTrustBundle(logger, p.TrustBundle.GetPem())
 		case *agentpb.ControlMessage_GoAway:
 			return errControlPlaneGoAway
 		}

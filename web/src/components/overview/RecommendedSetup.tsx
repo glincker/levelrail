@@ -1,7 +1,7 @@
+import { Summary } from '@/components/ui/summary'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
-  ChevronDownGlassIcon,
   CircleCheckGlassIcon,
   CircleGlassIcon,
   XGlassIcon,
@@ -40,16 +40,12 @@ export function RecommendedSetup({
   const { items, done } = computeSetup({ app, hasGitSource, imageDeployed })
   return (
     <details className="group rounded-xl border border-border bg-card">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm">
+      <Summary className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
         <span className="font-medium">{t('setup.title')}</span>
         <span className="flex items-center gap-2 text-muted-foreground">
           {t('setup.progress', { done, total: items.length })}
-          <ChevronDownGlassIcon
-            className="size-5 transition-transform group-open:rotate-180 motion-reduce:transition-none"
-            aria-hidden="true"
-          />
         </span>
-      </summary>
+      </Summary>
       <div className="space-y-3 border-t border-border px-4 py-3">
         <ul className="grid gap-1 sm:grid-cols-2">
           {items.map((i) => (

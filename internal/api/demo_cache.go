@@ -292,3 +292,6 @@ func (c *demoCapture) Flush() {
 
 // Unwrap lets http.ResponseController reach the connection deadlines.
 func (c *demoCapture) Unwrap() http.ResponseWriter { return c.ResponseWriter }
+
+// RestoreDemoTLSServed loads the stored served certificate check for a seeded demo, without dialing any host.
+func (rt *Router) RestoreDemoTLSServed(ctx context.Context) { rt.loadTLSServedResult(ctx) }

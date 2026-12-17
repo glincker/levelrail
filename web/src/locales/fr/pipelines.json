@@ -41,7 +41,14 @@
     "manual": "Manuel",
     "schedule": "Planification",
     "api": "API",
-    "webhook": "Webhook"
+    "webhook": "Webhook",
+    "pipeline": "Pipeline",
+    "alert": "Alerte",
+    "cert_renewed": "Certificat renouvelé"
+  },
+  "upstream": {
+    "startedBy": "Démarré par <run>{{name}}</run>",
+    "alert": "Démarrée par l’alerte {{rule}}"
   },
   "meta": {
     "title": "Déclencheur et paramètres",
@@ -354,12 +361,105 @@
     }
   },
   "definitionGraph": {
-    "title": "Graphe des jobs",
-    "description": "Vue en lecture seule des jobs de ce fichier et de leurs dependances. Modifiez le YAML ci-dessus pour le changer.",
+    "title": "Conception",
+    "description": "Jobs, actions et dépendances lus depuis le YAML.",
     "needs": "Necessite",
     "noDeps": "Aucune dependance",
     "stage": "Etape",
     "steps": "Etapes",
-    "empty": "Ajoutez un job pour voir le graphe."
+    "empty": "Ajoutez un job pour voir le graphe.",
+    "stageOrder": "Chaque phase attend les précédentes.",
+    "stale": "Le YAML est illisible pour le moment. La dernière conception lisible est affichée.",
+    "canvas": "Jobs du pipeline et leurs dépendances",
+    "moreSteps_one": "+{{count}} autre étape",
+    "moreSteps_other": "+{{count}} autres étapes",
+    "yaml": "YAML du pipeline"
+  },
+  "page": {
+    "title": "Pipelines",
+    "description": "Automatisation pour ce serveur, un projet ou une application.",
+    "scopeLabel": "Portée du pipeline",
+    "scope": {
+      "all": "Tous",
+      "instance": "Instance",
+      "project": "Projet",
+      "app": "Application"
+    },
+    "start": "Démarrer avec un modèle",
+    "badgeShared": "Instance ou projet",
+    "badgeApp": "Application",
+    "shared": "Pipelines d'instance et de projet",
+    "noShared": "Aucun pipeline d'instance ou de projet. Choisissez un modèle ci-dessus.",
+    "recentRuns": "Exécutions récentes",
+    "appRuns": "Exécutions des applications",
+    "noAppRuns": "Aucune exécution de pipeline d'application.",
+    "noMatches": "Aucune exécution ne correspond à ces filtres.",
+    "createShared": "S'exécute sur vos nœuds sans application. Étapes run, test, approbation et artefacts uniquement.",
+    "createApp": "Enregistré dans l'application choisie, puis ouvert dans l'éditeur.",
+    "owner": "Propriétaire",
+    "projectOption": "Projet : {{name}}",
+    "needProject": "Créez d'abord un projet.",
+    "needApp": "Créez d'abord une application.",
+    "editYaml": "Modifier le YAML",
+    "createOnly": "Créer seulement",
+    "createAndRun": "Créer et exécuter",
+    "run": "Exécution",
+    "runNamed": "Exécuter {{name}}",
+    "deleteNamed": "Supprimer {{name}}",
+    "delete": "Supprimer",
+    "deleteBody": "Le pipeline et son historique d'exécutions sont supprimés.",
+    "templates": {
+      "health-check": {
+        "title": "Contrôle de santé planifié",
+        "description": "Appelle une URL toutes les 15 minutes et échoue sans réponse."
+      },
+      "approved-task": {
+        "title": "Tâche approuvée",
+        "description": "Attend une approbation puis lance une commande de maintenance."
+      },
+      "repo-tests": {
+        "title": "Tests nocturnes du dépôt",
+        "description": "Clone un dépôt et lance ses tests chaque nuit."
+      },
+      "build-artifact": {
+        "title": "Construire et vérifier un artefact",
+        "description": "Un job produit un fichier, le suivant le vérifie."
+      }
+    },
+    "design": "Conception",
+    "designNamed": "Afficher la conception de {{name}}"
+  },
+  "designer": {
+    "edit": "Modifier",
+    "hint": "Sélectionnez un job pour le modifier, ou faites glisser son point vers un autre job pour ajouter une dépendance.",
+    "addJob": "Ajouter un job",
+    "addToStage": "Ajouter un job à l’étape {{name}}",
+    "panel": "Job {{name}}",
+    "jobName": "Nom du job",
+    "rename": "Renommer",
+    "close": "Fermer le panneau du job",
+    "noStage": "Aucune étape",
+    "addNeed": "Ajouter une dépendance",
+    "removeNeed": "Ne plus dépendre de {{name}}",
+    "moveUp": "Monter l’action {{number}}",
+    "moveDown": "Descendre l’action {{number}}",
+    "removeStep": "Supprimer l’action {{number}}",
+    "stepKind": "Type d’action",
+    "command": "Commande",
+    "channel": "Canal de notification",
+    "channelHint": "Les pipelines de projet ne peuvent utiliser que les canaux de leur propre équipe.",
+    "notifyWhen": "Quand notifier",
+    "notifyFailure": "En cas d’échec",
+    "notifyAlways": "Toujours",
+    "message": "Message",
+    "addStep": "Ajouter une action",
+    "removeJob": "Supprimer le job",
+    "removeTitle": "Supprimer le job {{name}} ?",
+    "removeBody": "Le job et ses actions sont retirés du YAML et les autres jobs ne l’attendent plus.",
+    "save": "Enregistrer le pipeline",
+    "saved": "Pipeline enregistré.",
+    "changes_one": "{{count}} modification",
+    "changes_many": "{{count}} de modifications",
+    "changes_other": "{{count}} modifications"
   }
 }

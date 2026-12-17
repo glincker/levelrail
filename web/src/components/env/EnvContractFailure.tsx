@@ -1,3 +1,4 @@
+import { Summary } from '@/components/ui/summary'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { parseBlockedViolations } from '../../lib/envContract'
@@ -62,7 +63,7 @@ function BlockedPanel({
         />
       ) : null}
       <details className="text-xs text-muted-foreground">
-        <summary className="cursor-pointer">{t('cli.summary')}</summary>
+        <Summary>{t('cli.summary')}</Summary>
         <code className="mt-1 block font-mono">
           {`${clientName(brand)} apps env contract check ${appName}`}
         </code>

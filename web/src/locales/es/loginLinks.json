@@ -28,6 +28,8 @@
     }
   },
   "settings": {
+    "hostMinter": "Host del servidor",
+    "hostMinterUser": "Host del servidor, ejecutado como {{user}}",
     "title": "Inicio de sesión y acceso",
     "description": "Los enlaces de acceso de un solo uso permiten entrar sin contraseña ni passkey. Cada uno sirve una vez y caduca pronto.",
     "adminOnly": "Solo un administrador de la instancia puede crear o revocar enlaces de acceso.",
@@ -44,7 +46,10 @@
     "outstanding": "Enlaces pendientes",
     "none": "No hay enlaces pendientes.",
     "row": "{{email}}, caduca {{time}}",
-    "revoke": "Revocar"
+    "revoke": "Revocar",
+    "summaryOn": "Activado, {{count}} pendientes",
+    "summaryOff": "Desactivado",
+    "keywords": "enlace de acceso un solo uso invitación"
   },
   "ways": {
     "title": "Otras formas de entrar",
@@ -70,6 +75,8 @@
     "tokens": "Tokens de API",
     "tokensStatus": "Credenciales para scripts y CI",
     "cli": "Acceso desde la CLI",
-    "cliStatus": "Vincula una línea de comandos con esta instancia"
+    "cliStatus": "Vincula una línea de comandos con esta instancia",
+    "summary": "Contraseña, passkeys, doble factor, OAuth, SSO, tokens, CLI",
+    "keywords": "otras formas inicio de sesión contraseña passkey oauth sso token cli"
   }
 }

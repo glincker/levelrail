@@ -139,7 +139,10 @@ func pipelineQueueOrder(db *store.DB) func(context.Context, []store.PipelineRun)
 		byID := make(map[string]store.PipelineRun, len(runs))
 		for i, r := range runs {
 			g, seen := projects[r.AppName]
-			if !seen {
+			if !seen && store.IsReservedPipelineOwner(r.AppName) {
+				_, g = store.ParsePipelineOwner(r.AppName)
+				projects[r.AppName] = g
+			} else if !seen {
 				if svc, err := db.GetDesiredService(ctx, r.AppName); err == nil && svc != nil {
 					g = svc.ProjectID
 				}

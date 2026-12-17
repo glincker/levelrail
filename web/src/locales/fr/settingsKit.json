@@ -146,6 +146,30 @@
     "showAll": "Afficher toutes les étapes"
   },
   "healthPage": {
+    "selfHeal": {
+      "title": "Autoréparation",
+      "enabled": "Les conteneurs en échec sont réparés automatiquement.",
+      "disabled": "Les conteneurs en échec sont laissés tels quels.",
+      "source": {
+        "override": "Défini ici pour cette application.",
+        "app_spec": "Défini dans la spécification de l’application.",
+        "instance_default": "Suit la valeur par défaut de l’instance."
+      },
+      "inherit": "Hériter",
+      "on": "Activée",
+      "off": "Désactivée"
+    },
+    "probeStrip": {
+      "title": "Historique des sondes",
+      "empty": "Aucun résultat pour l’instant. Ils apparaissent dès qu’une sonde de vivacité ou de démarrage s’exécute.",
+      "sample": "{{outcome}} à {{time}}, {{latency}} ms",
+      "outcome": {
+        "pass": "Réussie",
+        "fail": "Échouée",
+        "timeout": "Délai dépassé"
+      },
+      "restartSkipped": "Un redémarrage a été ignoré, car l’autoréparation est désactivée."
+    },
     "state": {
       "asleep": "En veille",
       "stopped": "Arrêtée",
@@ -316,5 +340,14 @@
   "presets": {
     "customValues": "Valeurs personnalisées",
     "custom": "Personnalisé"
+  },
+  "page": {
+    "attention": "À corriger",
+    "fix": "Corriger",
+    "filter": "Filtrer cette page",
+    "copyLink": "Copier le lien vers {{title}}",
+    "linkCopied": "Lien copié",
+    "pin": "Épingler {{title}}",
+    "unpin": "Désépingler {{title}}"
   }
 }

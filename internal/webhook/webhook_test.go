@@ -840,11 +840,9 @@ func TestServeHTTP_WrongBranch_DoesNotRecordDeployAttempt(t *testing.T) {
 	}
 }
 
-// TestServeHTTP_TargetBranch_DispatchesSucceededNotification: a
-// successful push-triggered deploy fires exactly one deploy-outcome
-// notification, after the deploy_attempts row is already recorded as
-// succeeded (wave-2 roadmap item #5).
-func TestServeHTTP_TargetBranch_DispatchesSucceededNotification(t *testing.T) {
+// TestServeHTTP_TargetBranch_DoesNotAnnounceSuccessAtBuild: success is
+// announced by the rollout result, not when the build finishes.
+func TestServeHTTP_TargetBranch_DoesNotAnnounceSuccessAtBuild(t *testing.T) {
 	cfg := testConfig()
 	deployer := &fakeDeployer{tag: "levelrail/web:sha1"}
 	attempts := &fakeAttemptStore{}
@@ -857,25 +855,8 @@ func TestServeHTTP_TargetBranch_DispatchesSucceededNotification(t *testing.T) {
 	body := pushBody(t, "refs/heads/main", "sha1")
 	doPush(t, h, cfg.Secret, body, sign(cfg.Secret, body))
 
-	calls := notifier.snapshot()
-	if len(calls) != 1 {
-		t.Fatalf("Dispatch called %d times, want 1", len(calls))
-	}
-	call := calls[0]
-	if call.resourceID != "service:"+cfg.ServiceName {
-		t.Errorf("resourceID = %q, want %q", call.resourceID, "service:"+cfg.ServiceName)
-	}
-	if call.ev.AppName != cfg.ServiceName {
-		t.Errorf("ev.AppName = %q, want %q", call.ev.AppName, cfg.ServiceName)
-	}
-	if call.ev.Image != cfg.ImageRepo+":sha1" {
-		t.Errorf("ev.Image = %q, want %q", call.ev.Image, cfg.ImageRepo+":sha1")
-	}
-	if !call.ev.Succeeded {
-		t.Error("ev.Succeeded = false, want true for a successful deploy")
-	}
-	if call.ev.Error != "" {
-		t.Errorf("ev.Error = %q, want empty for a succeeded attempt", call.ev.Error)
+	if calls := notifier.snapshot(); len(calls) != 0 {
+		t.Fatalf("Dispatch = %+v, want none until the rollout result", calls)
 	}
 }
 

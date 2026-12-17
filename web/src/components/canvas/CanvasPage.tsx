@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from '@tanstack/react-router'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { LayoutGridGlassIcon } from '@thesvg/ui-react'
@@ -7,7 +8,6 @@ import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { toast } from '@/components/ui/toast'
-import { PageTemplate } from '@/components/shell/PageTemplate'
 import { cn } from '@/lib/utils'
 import { Breadcrumbs } from '../Breadcrumbs'
 import { ViewModeSwitch } from '../viewMode/ViewModeSwitch'
@@ -57,6 +57,9 @@ import { useCanvasDraft, useSaveCanvasDraft } from '../../queries/canvasDraft'
 import { useLiveProjectTopology } from '../../queries/projectTopology'
 import { useProject } from '../../queries/projects'
 import { CanvasDraftPanel } from './CanvasDraftPanel'
+import { CanvasCreateMenu } from './CanvasCreateMenu'
+import { CanvasMiniSidebar } from './CanvasMiniSidebar'
+import { useCanvasFullscreen } from '../../hooks/useCanvasFullscreen'
 import { CanvasReviewDialog } from './CanvasReviewDialog'
 import { AddAppDialog, AddDatabaseDialog } from './CanvasForms'
 
@@ -130,7 +133,10 @@ export function CanvasPage({
   const baseHash = useRef('')
   const synced = useRef<string | null>(null)
   const [conflict, setConflict] = useState(false)
+  // A refused save keeps the local copy but must not look saved.
+  const [saveError, setSaveError] = useState<string | null>(null)
   const selection = canvasSelection(context)
+  const [fullscreen, setFullscreen] = useCanvasFullscreen()
 
   const graph = useMemo(() => effectiveGraph(live, ops), [live, ops])
   const review = useCanvasReview(projectId, project.name, ops)
@@ -178,9 +184,13 @@ export function CanvasPage({
           onSuccess: (saved) => {
             baseHash.current = saved.hash
             synced.current = draftKey(ops, placements)
+            setSaveError(null)
           },
           onError: (err) => {
-            if (!(err instanceof ApiError) || err.status !== 409) return
+            if (!(err instanceof ApiError) || err.status !== 409) {
+              setSaveError(err.message)
+              return
+            }
             setConflict(true)
             void serverDraft.refetch().then((r) => {
               if (r.data) adopt(r.data)
@@ -275,37 +285,65 @@ export function CanvasPage({
     if (result.ok) discard()
   }
 
-  return (
-    <PageTemplate
-      breadcrumb={<Breadcrumbs projectId={projectId} />}
-      title={t('title', { name: project.name })}
-      description={t('description')}
-      icon={<LayoutGridGlassIcon size="1.4em" />}
-      status={<Badge variant="info">{t('beta')}</Badge>}
-      actions={
-        <>
+  const palette = (
+    <CanvasPalette
+      draggable={!isMobile}
+      onAdd={startAdd}
+      template={{
+        suggest: (base) => suggestName(base, graph, 'app'),
+        validate: (name) => validateNewName(name, graph, 'app'),
+        onAdd: (templateId, name) =>
+          setOps((cur) => [
+            ...cur,
+            { id: nextId(), type: 'add-template', templateId, name },
+          ]),
+      }}
+    />
+  )
+  const connections = (
+    <CanvasDraftPanel
+      graph={graph}
+      onConnect={connect}
+      onDisconnect={disconnect}
+    />
+  )
+
+  const workspace = (
+    <div
+      data-canvas-workspace=""
+      className={cn(
+        'flex min-h-0 flex-col gap-2',
+        fullscreen
+          ? 'fixed inset-0 z-50 bg-background'
+          : 'h-[calc(100dvh-6.5rem)] min-h-[34rem]',
+      )}
+    >
+      {fullscreen ? (
+        <CanvasMiniSidebar onExit={() => setFullscreen(false)} />
+      ) : (
+        <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <div className="min-w-0 flex-1">
+            <Breadcrumbs projectId={projectId} />
+            <div className="flex min-w-0 items-center gap-2">
+              <h1 className="truncate text-lg font-semibold text-foreground">
+                {project.name}
+              </h1>
+              <Badge variant="info">{t('beta')}</Badge>
+            </div>
+          </div>
           <ViewModeSwitch surface="project" />
           <ProjectViewActions
             projectId={projectId}
             projectName={project.name}
           />
-        </>
-      }
-      width="full"
-      aside={
-        <CanvasDraftPanel
-          graph={graph}
-          onConnect={connect}
-          onDisconnect={disconnect}
-        />
-      }
-      asideLabel={t('asideLabel')}
-    >
+        </header>
+      )}
+
       {iacOn ? null : (
-        <Alert className="mb-4">
-          <AlertDescription className="space-y-2">
-            <p className="font-medium">{t('iacOff.title')}</p>
-            <p>{t('iacOff.description')}</p>
+        <Alert>
+          <AlertDescription className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="font-medium">{t('iacOff.title')}</span>
+            <span className="min-w-0 flex-1">{t('iacOff.description')}</span>
             <Link
               to={BETA_FEATURES_PATH}
               search={lockedSearch('iac', `/projects/${projectId}/canvas`)}
@@ -317,37 +355,29 @@ export function CanvasPage({
         </Alert>
       )}
 
-      <div className="mb-3 space-y-2">
-        <CanvasPalette
-          draggable={!isMobile}
-          onAdd={startAdd}
-          template={{
-            suggest: (base) => suggestName(base, graph, 'app'),
-            validate: (name) => validateNewName(name, graph, 'app'),
-            onAdd: (templateId, name) =>
-              setOps((cur) => [
-                ...cur,
-                { id: nextId(), type: 'add-template', templateId, name },
-              ]),
-          }}
-        />
-        <CanvasChangeBar
-          ops={ops}
-          canReview={iacOn}
-          onRemoveOp={(id) => setOps((cur) => removeOp(cur, id))}
-          onDiscard={discard}
-          restored={showRestored}
-          onReview={review.review}
-        />
-        {conflict ? (
-          <p role="status" className="px-1 text-xs text-muted-foreground">
-            {t('draft.conflict')}
-          </p>
-        ) : null}
-      </div>
+      {isMobile ? palette : null}
+      <CanvasChangeBar
+        ops={ops}
+        canReview={iacOn}
+        onRemoveOp={(id) => setOps((cur) => removeOp(cur, id))}
+        onDiscard={discard}
+        restored={showRestored}
+        onReview={review.review}
+      />
+      {conflict ? (
+        <p role="status" className="px-1 text-xs text-muted-foreground">
+          {t('draft.conflict')}
+        </p>
+      ) : null}
+      {saveError ? (
+        <p role="alert" className="px-1 text-xs text-destructive">
+          {t('draft.saveFailed', { reason: saveError })}
+        </p>
+      ) : null}
 
       {graph.nodes.length === 0 ? (
         <div
+          className="space-y-4"
           onDragOver={(e) => {
             if (e.dataTransfer.types.includes(PALETTE_MIME)) e.preventDefault()
           }}
@@ -358,6 +388,7 @@ export function CanvasPage({
             startAdd(item)
           }}
         >
+          {isMobile ? null : palette}
           <EmptyState
             icon={<LayoutGridGlassIcon className="size-6" />}
             title={t('empty.title')}
@@ -365,24 +396,40 @@ export function CanvasPage({
           />
         </div>
       ) : isMobile ? (
-        <CanvasMobileList
-          graph={graph}
-          onDisconnect={disconnect}
-          nodeActions={nodeActions}
-        />
+        <>
+          <CanvasMobileList
+            graph={graph}
+            onDisconnect={disconnect}
+            nodeActions={nodeActions}
+          />
+          {connections}
+        </>
       ) : (
-        <InfraCanvas
-          projectId={projectId}
-          graph={graph}
-          placements={placements}
-          onDropItem={(item, at) => {
-            if (isPaletteItem(item)) startAdd(item, at)
-          }}
-          onConnectNodes={connectNodes}
-          nodeActions={nodeActions}
-          initialSelectedId={selection?.nodeId}
-          viewContext={context}
-        />
+        <div
+          className={cn(
+            'min-h-0 flex-1 overflow-hidden',
+            !fullscreen && 'rounded-2xl border border-border',
+          )}
+        >
+          <InfraCanvas
+            fullBleed
+            fullscreen={fullscreen}
+            onFullscreenChange={setFullscreen}
+            overlay={
+              <CanvasCreateMenu palette={palette} connections={connections} />
+            }
+            projectId={projectId}
+            graph={graph}
+            placements={placements}
+            onDropItem={(item, at) => {
+              if (isPaletteItem(item)) startAdd(item, at)
+            }}
+            onConnectNodes={connectNodes}
+            nodeActions={nodeActions}
+            initialSelectedId={selection?.nodeId}
+            viewContext={context}
+          />
+        </div>
       )}
 
       <AddAppDialog
@@ -436,6 +483,8 @@ export function CanvasPage({
         onVerified={() => void review.stepUp.onVerified()}
         onCancel={review.stepUp.cancel}
       />
-    </PageTemplate>
+    </div>
   )
+  // Portaled so it sits above the app shell, which has its own stacking.
+  return fullscreen ? createPortal(workspace, document.body) : workspace
 }

@@ -133,6 +133,12 @@ func (t Triggers) Matches(ev Event) bool {
 		return t.Webhook != nil
 	case TriggerSchedule:
 		return len(t.Schedule) > 0
+	case TriggerPipeline:
+		return t.Pipeline != nil
+	case TriggerAlert:
+		return t.Alert != nil
+	case TriggerCertRenewed:
+		return t.CertRenewed != nil
 	}
 	return false
 }

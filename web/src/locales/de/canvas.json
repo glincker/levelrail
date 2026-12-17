@@ -28,7 +28,8 @@
     "discard": "Entwurf verwerfen",
     "restored": "Dein nicht gespeicherter Entwurf wurde wiederhergestellt",
     "details": "Details",
-    "conflict": "Dieser Entwurf wurde anderswo geändert, die neueste Version wird angezeigt."
+    "conflict": "Dieser Entwurf wurde anderswo geändert, die neueste Version wird angezeigt.",
+    "saveFailed": "Nicht gespeichert: {{reason}}. Ihre Änderungen bleiben auf diesem Gerät erhalten."
   },
   "appForm": {
     "title": "App hinzufügen",

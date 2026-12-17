@@ -46,7 +46,6 @@ DELETE /api/v1/apps/{name}/log-drain
 DELETE /api/v1/apps/{name}/log-pipeline
 DELETE /api/v1/apps/{name}/maintenance
 DELETE /api/v1/apps/{name}/open-network
-DELETE /api/v1/apps/{name}/pipelines/{pname}
 DELETE /api/v1/apps/{name}/preview-env/{key}
 DELETE /api/v1/apps/{name}/protection
 DELETE /api/v1/apps/{name}/publish-lock
@@ -356,11 +355,9 @@ GET /api/v1/apps/{name}/notes
 GET /api/v1/apps/{name}/pending-changes
 GET /api/v1/apps/{name}/pipeline-checks
 GET /api/v1/apps/{name}/pipeline-runs
-GET /api/v1/apps/{name}/pipeline-runs/{id}
 GET /api/v1/apps/{name}/pipeline-sync
 GET /api/v1/apps/{name}/pipeline-triggers
 GET /api/v1/apps/{name}/pipelines
-GET /api/v1/apps/{name}/pipelines/{pname}
 GET /api/v1/apps/{name}/placement
 GET /api/v1/apps/{name}/placement/decision
 GET /api/v1/apps/{name}/preview
@@ -1132,7 +1129,6 @@ POST /api/v1/apps/{name}/log-pipeline/preview
 POST /api/v1/apps/{name}/open-network
 POST /api/v1/apps/{name}/pipeline-sync
 POST /api/v1/apps/{name}/pipelines
-POST /api/v1/apps/{name}/pipelines/{pname}/runs
 POST /api/v1/apps/{name}/preview/capture
 POST /api/v1/apps/{name}/preview/prune
 POST /api/v1/apps/{name}/previews

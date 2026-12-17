@@ -8,6 +8,8 @@ import (
 	"os/exec"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/kit/netguard"
 )
 
 // childEnvPrefixes and childEnvNames are the only variables a buildah child inherits, so no control plane secret reaches it.
@@ -31,7 +33,8 @@ func childEnv() []string {
 			out = append(out, kv)
 		}
 	}
-	return out
+	// Exec keeps the last duplicate, so the operator's trust bundle wins when injection is on.
+	return append(out, netguard.DefaultTrust.BuildEnv()...)
 }
 
 // runProcess runs binary with an explicit argv in its own process group and returns only after it exited.

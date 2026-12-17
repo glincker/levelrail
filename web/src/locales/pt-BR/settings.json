@@ -756,6 +756,18 @@
       "azure-devops-app": {
         "title": "Azure DevOps",
         "description": "Acesso a repositórios do Azure DevOps com um token de acesso pessoal."
+      },
+      "ssh-keys": {
+        "title": "Chaves SSH",
+        "description": "Chaves públicas salvas nesta conta: listar, adicionar e remover."
+      },
+      "trusted-cas": {
+        "title": "CAs confiáveis",
+        "description": "Certificados de CA raiz em que este servidor confia além das raízes do sistema."
+      },
+      "own-certificates": {
+        "title": "Certificados próprios",
+        "description": "Seus certificados curinga e de CA interna, servidos a todos os hosts cobertos."
       }
     },
     "search": "Buscar configurações",
@@ -4448,7 +4460,12 @@
     "loading": "Carregando provedores...",
     "empty": "Nenhum provedor de segredos ainda.",
     "removeTitle": "Remover {{name}}?",
-    "removeConsequence": "Apps que referenciam este provedor falharão ao iniciar até que ele seja adicionado novamente."
+    "removeConsequence": "Apps que referenciam este provedor falharão ao iniciar até que ele seja adicionado novamente.",
+    "vaultName": "Nome do cofre de chaves",
+    "tenantId": "ID do locatário",
+    "errVaultName": "Informe um nome de cofre de chaves com 3 a 24 letras, dígitos ou hifens.",
+    "errAzureCreds": "Informe o ID do locatário, o ID do cliente e o segredo do cliente (os IDs não podem conter dois-pontos nem espaços).",
+    "azureHint": "As credenciais são somente de escrita. Deixe os três campos vazios para manter as salvas. Formato da referência:"
   },
   "secretBackend": {
     "warningsTitle": "Avisos de conexão"
@@ -4800,26 +4817,5 @@
       "disconnectTitle": "Desconectar {{account}}?",
       "disconnectEffect": "Os apps escolhidos desta conta param de clonar até que ela entre novamente."
     }
-  },
-  "privateAccess": {
-    "title": "Acesso privado",
-    "description": "Acesse o painel e apps escolhidos por um endereço local do Tailscale ou WireGuard e confirme que nada público mudou. Nenhuma chave ou token é armazenado.",
-    "none": "Nenhuma interface Tailscale ou WireGuard foi encontrada neste host. Nada é alterado.",
-    "address": "Endereço privado:",
-    "dashboard": "Painel:",
-    "dashboardOff": "O painel não escuta neste endereço.",
-    "publicNow": "Acessíveis pela internet agora: {{count}}",
-    "moveTitle": "Vincular estes apps apenas ao endereço privado",
-    "disabled": "Mover apps está desativado.",
-    "openSettings": "Abrir configurações de execução",
-    "apply": "Vincular ao endereço privado",
-    "applied": "Apps vinculados ao endereço privado",
-    "nothingNew": "Nada novo ficou público.",
-    "newPublic": "Algo novo ficou público, revise a lista.",
-    "removed": "Não são mais públicos: {{count}}",
-    "reboundTitle": "Movidos para o endereço privado",
-    "stale": "Endereço ausente",
-    "revert": "Reverter",
-    "reverted": "Vínculo anterior restaurado"
   }
 }

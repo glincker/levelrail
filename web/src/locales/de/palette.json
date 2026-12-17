@@ -198,6 +198,7 @@
       "settings-heartbeat": "Einen Monitor nach Zeitplan anpingen, damit Stille einen Alarm auslöst.",
       "settings-deploy-policies": "CI-Prüfungen und Freigaben vor einem Deployment verlangen.",
       "settings-deploy-freezes": "Deploys in einem Release-Fenster oder am Wochenende blockieren.",
+      "settings-ssh-keys": "Öffentliche SSH-Schlüssel des Kontos auflisten, hinzufügen und entfernen.",
       "settings-cloudflare-tunnel": "Apps über einen Tunnel ohne offene Ports erreichen.",
       "action-status": "Zustand der Plattform und Ihrer Apps.",
       "action-create-app": "Eine neue App aus einem Repository, einem Image oder einer Vorlage erstellen.",
@@ -231,7 +232,9 @@
       "nav-hubs-cloudflare-drift": "Öffnet diesen Tab des Cloudflare-Hubs.",
       "nav-hubs-cloudflare-grants": "Öffnet diesen Tab des Cloudflare-Hubs.",
       "nav-hubs-cloudflare-activity": "Öffnet diesen Tab des Cloudflare-Hubs.",
-      "nav-hubs-cloudflare-registrar": "Öffnet diesen Tab des Cloudflare-Hubs."
+      "nav-hubs-cloudflare-registrar": "Öffnet diesen Tab des Cloudflare-Hubs.",
+      "settings-trusted-cas": "Verwalten Sie die Stamm-CA-Zertifikate, denen dieser Server vertraut.",
+      "settings-own-certificates": "Eigene Wildcard- oder interne CA-Zertifikate hochladen."
     },
     "logs": "Logs",
     "deploys": "Deploys",

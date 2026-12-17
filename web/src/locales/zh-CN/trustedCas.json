@@ -1,0 +1,57 @@
+{
+  "title": "受信任的 CA",
+  "description": "除系统根证书外额外信任的自有根证书颁发机构。",
+  "loading": "正在加载受信任的 CA",
+  "loadError": "无法加载受信任的 CA。",
+  "retry": "重试",
+  "empty": "尚未添加自有 CA。添加根 CA 后即可使用私有 HTTPS 服务。",
+  "readOnly": "只有 root 用户可以查看和修改此列表。",
+  "download": "下载证书包",
+  "expired": "已过期",
+  "daysLeft_other": "剩余 {{count}} 天",
+  "columns": {
+    "name": "名称",
+    "subject": "主体",
+    "fingerprint": "指纹 (SHA-256)",
+    "expires": "到期时间",
+    "addedBy": "添加者",
+    "actions": "操作"
+  },
+  "add": {
+    "open": "添加 CA",
+    "title": "信任根 CA",
+    "description": "粘贴一个 CA 证书或选择文件。保存前会先进行检查。",
+    "name": "名称（可选）",
+    "namePlaceholder": "默认使用证书名称",
+    "pem": "证书 (PEM)",
+    "check": "检查结果",
+    "isCa": "有效的 CA 证书",
+    "cancel": "取消",
+    "preview": "检查证书",
+    "save": "信任此 CA",
+    "saved": "已信任 {{name}}",
+    "warning": "警告",
+    "drop": "将 CA 证书拖到此处或浏览",
+    "dropHint": "一个 PEM 证书文件。",
+    "browse": "选择 CA 证书文件"
+  },
+  "remove": {
+    "action": "移除",
+    "label": "移除 {{name}}",
+    "title": "移除 {{name}}？",
+    "description": "依赖此 CA 的连接将无法通过证书校验。",
+    "done": "已移除 CA"
+  },
+  "applies": {
+    "title": "受信任 CA 的适用范围",
+    "body": "Git 克隆和健康检查会使用它们。构建和代理在下方开启后使用。",
+    "builds": "在构建中使用",
+    "agents": "下发到代理",
+    "saved": "设置已保存",
+    "saveFailed": "无法保存设置。"
+  },
+  "emptyTitle": "尚无受信任的 CA",
+  "rowMore": "{{name}} 的更多操作",
+  "noMatch": "没有 CA 匹配此筛选。",
+  "listLabel": "受信任的 CA"
+}

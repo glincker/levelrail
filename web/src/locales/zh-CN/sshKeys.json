@@ -1,0 +1,29 @@
+{
+  "title": "SSH 密钥",
+  "description": "此账户保存的公钥。仅存储公钥部分。",
+  "empty": "尚无 SSH 密钥。",
+  "add": "添加密钥",
+  "adding": "正在添加...",
+  "cancel": "取消",
+  "close": "关闭",
+  "addTitle": "添加 SSH 密钥",
+  "addDescription": "粘贴 authorized_keys 格式的公钥。私钥会被拒绝。",
+  "fields": {
+    "name": "名称",
+    "publicKey": "公钥"
+  },
+  "publicKeyPlaceholder": "ssh-ed25519 AAAA...",
+  "columns": {
+    "name": "名称",
+    "type": "类型",
+    "fingerprint": "指纹"
+  },
+  "remove": "移除",
+  "removeTitle": "移除此密钥？",
+  "removeDescription": "{{name}} 将不再列出。已信任它的服务器上不会删除任何内容。",
+  "removing": "正在移除...",
+  "added": "SSH 密钥已添加。",
+  "removed": "SSH 密钥已移除。",
+  "copy": "复制指纹",
+  "copied": "指纹已复制。"
+}

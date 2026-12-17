@@ -19,7 +19,9 @@ import (
 	"github.com/glincker/levelrail/internal/api"
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/brand"
+	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/demo"
+	"github.com/glincker/levelrail/internal/deploylog"
 	"github.com/glincker/levelrail/internal/statuspage"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
@@ -214,6 +216,8 @@ func buildDemoHandler(ctx context.Context, logger *slog.Logger, b *brand.Brand, 
 		api.WithContainerLister(fakes),
 		api.WithDockerDiskUsager(fakes),
 		api.WithDataDir(dataDirFromEnv()),
+		api.WithBuildPerformance(db),
+		api.WithDeployRecorder(deploylog.NewRecorder(telemetryDB, logger)),
 	}
 	authOpts, err := authEngineOptions(ctx, logger, b, db.DB, nil)
 	if err != nil {
@@ -223,6 +227,9 @@ func buildDemoHandler(ctx context.Context, logger *slog.Logger, b *brand.Brand, 
 	rt := api.NewRouter(logger, b, db, opts...)
 	// Without a sampler the public status page reads Unknown for every component.
 	go func() { _ = rt.RunDemoStatusSampler(ctx) }()
+	// Settled install: the last served certificate check and fictional online builders, no live dials.
+	rt.RestoreDemoTLSServed(ctx)
+	rt.SetBuildRunnerNodes(demoBuildRunnerNodes(db))
 	if err := startDemoGenerator(ctx, logger, db, telemetryDB, broadcaster, rt); err != nil {
 		return nil, err
 	}
@@ -411,4 +418,29 @@ func runDemoCheck(ctx context.Context, stdout io.Writer) error {
 	}
 	_, _ = fmt.Fprintln(stdout, "demo check: seed data is clean")
 	return nil
+}
+
+// demoBuildRunnerNodes lists the seeded nodes that accept builds as online builders with idle slots.
+func demoBuildRunnerNodes(db *store.DB) build.NodeSource {
+	return func(ctx context.Context) ([]build.NodeInfo, error) {
+		nodes, err := db.ListNodes(ctx)
+		if err != nil {
+			return nil, fmt.Errorf("demo: list nodes: %w", err)
+		}
+		var out []build.NodeInfo
+		for _, n := range nodes {
+			if !n.AcceptsBuildWorkloads {
+				continue
+			}
+			info := build.NodeInfo{
+				ID: n.ID, Name: n.Name, AcceptsBuildWorkloads: true, Online: true,
+				Pressure: "ok", CPUCores: 4, SlotsTotal: 2, Arch: "linux/amd64", LastSeen: time.Now(),
+			}
+			if n.AgentOS != "" && n.AgentArch != "" {
+				info.Arch = n.AgentOS + "/" + n.AgentArch
+			}
+			out = append(out, info)
+		}
+		return out, nil
+	}
 }

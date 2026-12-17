@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
+import type { RunTarget } from '../lib/pipelineScope'
 import { useDecidePipelineRunHold } from '../queries/pipelines'
 import type { PipelineHold } from '../types/pipelines'
 
@@ -13,7 +14,7 @@ export function PipelineHoldGate({
   runId,
   hold,
 }: {
-  app: string
+  app: RunTarget
   runId: string
   hold: PipelineHold
 }) {

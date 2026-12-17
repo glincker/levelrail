@@ -6,5 +6,7 @@
   "enableFailed": "Não foi possível ativar o desafio DNS",
   "disableFailed": "Não foi possível desativar o desafio DNS",
   "saved": "O desafio DNS para todos os hosts está ativado",
-  "savedOff": "O desafio DNS para todos os hosts está desativado"
+  "savedOff": "O desafio DNS para todos os hosts está desativado",
+  "providerConnected": "Provedor conectado",
+  "providerMissing": "Sem provedor"
 }

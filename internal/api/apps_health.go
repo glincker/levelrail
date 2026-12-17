@@ -76,6 +76,7 @@ func (rt *Router) handleClearAppHealth(w http.ResponseWriter, r *http.Request) {
 func (rt *Router) saveAppHealth(w http.ResponseWriter, r *http.Request, name string, health *store.ServiceHealth) {
 	existing, err := rt.apps.GetDesiredService(r.Context(), name)
 	if err == nil {
+		health = keepSelfHeal(health, existing.Health)
 		health = store.KeepComposeHealth(health, existing.Health)
 		err = rt.apps.UpdateServiceHealth(r.Context(), name, health)
 	}

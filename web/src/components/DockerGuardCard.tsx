@@ -2,13 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { ShieldAlertGlassIcon } from '@thesvg/ui-react'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { SettingsSection } from './settingsKit/SettingsSection'
 import { Banner } from '@/components/ui/banner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -31,7 +25,7 @@ export function DockerGuardCard() {
 }
 
 function DockerGuardForm({ status }: { status: DockerGuardStatus }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'settingsSections'])
   const update = useUpdateDockerGuard()
   const [mode, setMode] = useState<DockerGuardMode>(status.mode)
   const pinned = status.source === 'env'
@@ -47,23 +41,33 @@ function DockerGuardForm({ status }: { status: DockerGuardStatus }) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <ShieldAlertGlassIcon
-            className="size-5 text-tone-warning"
-            aria-hidden="true"
-          />
-          {t('dockerGuard.title')}
-          <Badge
-            variant={status.effective === 'enforce' ? 'default' : 'outline'}
-          >
-            {t(`dockerGuard.modes.${status.effective}.label`)}
-          </Badge>
-        </CardTitle>
-        <CardDescription>{t('dockerGuard.description')}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <SettingsSection
+      id="docker-guard"
+      icon={
+        <ShieldAlertGlassIcon
+          className="text-tone-warning"
+          size="1.4em"
+          aria-hidden="true"
+        />
+      }
+      title={t('dockerGuard.title')}
+      description={t('dockerGuard.description')}
+      status={
+        <Badge variant={status.effective === 'enforce' ? 'default' : 'outline'}>
+          {t(`dockerGuard.modes.${status.effective}.label`)}
+        </Badge>
+      }
+      summary={t(`dockerGuard.modes.${status.effective}.label`)}
+      attention={
+        status.restart_required
+          ? { label: t('dockerGuard.restartRequired') }
+          : undefined
+      }
+      keywords={t('securityPage.sections.dockerGuardKeywords', {
+        ns: 'settingsSections',
+      })}
+    >
+      <div className="space-y-4">
         {!status.configured ? (
           <p className="text-sm text-muted-foreground">
             {t('dockerGuard.notConfigured')}
@@ -177,7 +181,7 @@ function DockerGuardForm({ status }: { status: DockerGuardStatus }) {
             {t('dockerGuard.viewAudit')}
           </Link>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </SettingsSection>
   )
 }

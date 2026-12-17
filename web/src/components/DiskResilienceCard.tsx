@@ -3,13 +3,7 @@ import { BroomGlassIcon, ServerGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { SettingsSection } from '@/components/settingsKit/SettingsSection'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
 import { toast } from '@/components/ui/toast'
 import { useIsRoot } from '../hooks/useIsRoot'
@@ -60,6 +54,7 @@ function VolumeRow({ volume }: { volume: DiskVolume }) {
 /** DiskResilienceCard shows free space on the data and Docker volumes, with the Fix when it runs low. */
 export function DiskResilienceCard() {
   const { t } = useTranslation('resilience')
+  const { t: tSettings } = useTranslation(['settings', 'settingsSections'])
   const isRoot = useIsRoot()
   const { data, isLoading, isError } = useDiskResilience()
   const free = useFreeDiskSpace()
@@ -81,31 +76,34 @@ export function DiskResilienceCard() {
     })
   }
 
+  const summary = data ? t(`disk.level.${data.worst}`) : t('disk.title')
+
   return (
-    <Card id="disk-resilience">
-      <CardHeader>
-        <div className="flex items-start justify-between gap-3">
-          <div className="space-y-1">
-            <CardTitle className="flex items-center gap-2">
-              <ServerGlassIcon size="1.4em" aria-hidden="true" />
-              {t('disk.title')}
-            </CardTitle>
-            <CardDescription>{t('disk.description')}</CardDescription>
-          </div>
-          {isRoot && data?.free_space_available && (
-            <Button
-              variant={needsFix ? 'default' : 'outline'}
-              size="sm"
-              onClick={freeSpace}
-              disabled={free.isPending}
-            >
-              <BroomGlassIcon size="1.4em" aria-hidden="true" />
-              {free.isPending ? t('disk.freeing') : t('disk.freeAction')}
-            </Button>
-          )}
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-3">
+    <SettingsSection
+      id="disk-resilience"
+      icon={<ServerGlassIcon className="size-5" />}
+      title={t('disk.title')}
+      description={t('disk.description')}
+      summary={summary}
+      attention={needsFix ? { label: summary } : undefined}
+      actions={
+        isRoot && data?.free_space_available ? (
+          <Button
+            variant={needsFix ? 'default' : 'outline'}
+            size="sm"
+            onClick={freeSpace}
+            disabled={free.isPending}
+          >
+            <BroomGlassIcon size="1.4em" aria-hidden="true" />
+            {free.isPending ? t('disk.freeing') : t('disk.freeAction')}
+          </Button>
+        ) : null
+      }
+      keywords={tSettings('systemPage.sections.keywords.disk', {
+        ns: 'settingsSections',
+      })}
+    >
+      <div className="space-y-3 p-4">
         {isLoading && <ListSkeleton rows={2} />}
         {isError && (
           <Alert variant="destructive">
@@ -132,7 +130,7 @@ export function DiskResilienceCard() {
             })}
           </p>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </SettingsSection>
   )
 }

@@ -28,6 +28,8 @@
     }
   },
   "settings": {
+    "hostMinter": "服务器主机",
+    "hostMinterUser": "服务器主机，运行用户：{{user}}",
     "title": "登录与访问",
     "description": "一次性登录链接无需密码或通行密钥即可登录。每个链接只能使用一次，并很快过期。",
     "adminOnly": "只有实例管理员可以创建或撤销登录链接。",
@@ -44,7 +46,10 @@
     "outstanding": "未使用的链接",
     "none": "没有未使用的链接。",
     "row": "{{email}}，{{time}} 过期",
-    "revoke": "撤销"
+    "revoke": "撤销",
+    "summaryOn": "已启用,待使用 {{count}} 个",
+    "summaryOff": "已禁用",
+    "keywords": "登录链接 一次性 邀请"
   },
   "ways": {
     "title": "其他登录方式",
@@ -68,6 +73,8 @@
     "tokens": "API 令牌",
     "tokensStatus": "用于脚本和 CI 的凭据",
     "cli": "CLI 登录",
-    "cliStatus": "将命令行与此实例配对"
+    "cliStatus": "将命令行与此实例配对",
+    "summary": "密码、通行密钥、双重验证、OAuth、SSO、令牌、CLI",
+    "keywords": "其他方式 登录 密码 通行密钥 oauth sso 令牌 cli"
   }
 }

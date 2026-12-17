@@ -19,7 +19,8 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'settings-backup-targets': 'backup s3 bucket storage restore destination',
   'settings-storage': 's3 bucket object storage volume disk',
   'nav-domains': 'domain dns ssl tls cert certificate https hostname url',
-  'settings-certificates': 'certificate cert tls ssl expiry renew issue domain',
+  'settings-certificates':
+    'certificate cert tls ssl expiry renew issue domain own upload wildcard pem trusted ca root authority private internal offline',
   'nav-dns': 'dns domain nameserver record zone cname',
   'nav-firewall': 'firewall ports security network ingress rules',
   'nav-private-networks': 'network vpc subnet wireguard mesh private',
@@ -61,7 +62,8 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'nav-costs': 'cost billing spend money price budget',
   'action-nodes': 'server host machine vps node',
   'nav-projects': 'project group workspace environment',
-  'nav-pipelines': 'pipeline ci workflow stages promote',
+  'nav-pipelines':
+    'pipeline ci workflow stages promote templates instance project scope',
   'nav-update-center': 'update upgrade pending patch version undo',
   'nav-build-server':
     'build server ci repository pipelines only runner jenkins import',
@@ -174,7 +176,12 @@ export const SYNONYM_GROUPS: readonly SynonymGroup[] = [
   },
   {
     terms: ['domain', 'dns', 'ssl', 'tls', 'cert', 'certificate'],
-    keys: ['nav-domains', 'settings-certificates', 'nav-dns', 'nav-firewall'],
+    keys: [
+      'nav-domains',
+      'settings-certificates',
+      'nav-dns',
+      'nav-firewall',
+    ],
   },
   {
     terms: ['node', 'server', 'host', 'vps', 'cordon', 'drain'],

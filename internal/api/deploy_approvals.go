@@ -106,6 +106,11 @@ func (rt *Router) currentActor(r *http.Request) (actorType, actorID, actorName s
 	return store.PrincipalTypeToken, rec.ID, rec.Name, true
 }
 
+type coRequesterStore interface {
+	AddDeployApprovalCoRequesters(ctx context.Context, approvalID string, userIDs []string) error
+	IsDeployApprovalCoRequester(ctx context.Context, approvalID, userID string) (bool, error)
+}
+
 // deployApprovalOptions are the request options an approval applies later.
 type deployApprovalOptions struct {
 	freezeOverride string
@@ -114,6 +119,8 @@ type deployApprovalOptions struct {
 	promoteEnv     string
 	releaseID      string
 	batchID        string
+	// coRequesters are users barred from deciding besides the requester.
+	coRequesters []string
 }
 
 // requestDeployApproval creates and saves a pending deploy_approvals row
@@ -129,15 +136,23 @@ func (rt *Router) requestDeployApproval(w http.ResponseWriter, r *http.Request, 
 		writeError(w, http.StatusUnauthorized, "authentication required")
 		return deployApprovalResource{}, false
 	}
-	id, err := store.NewDeployApprovalID()
+	a, err := rt.fileDeployApproval(r.Context(), actorType, actorID, actorName, env, serviceName, sourceServiceName, action, image, opts)
 	if err != nil {
-		rt.internalError(w, "api: request deploy approval: mint id failed", err)
+		rt.internalError(w, "api: request deploy approval failed", err, slog.String("service", serviceName))
 		return deployApprovalResource{}, false
 	}
-	human, err := rt.approvalHuman(r.Context(), actorType, actorID)
+	return toDeployApprovalResource(a), true
+}
+
+// fileDeployApproval saves and announces a pending approval for an explicit requester.
+func (rt *Router) fileDeployApproval(ctx context.Context, actorType, actorID, actorName string, env store.Environment, serviceName, sourceServiceName, action, image string, opts deployApprovalOptions) (store.DeployApproval, error) {
+	id, err := store.NewDeployApprovalID()
 	if err != nil {
-		rt.internalError(w, "api: request deploy approval: resolve requester failed", err)
-		return deployApprovalResource{}, false
+		return store.DeployApproval{}, fmt.Errorf("mint approval id: %w", err)
+	}
+	human, err := rt.approvalHuman(ctx, actorType, actorID)
+	if err != nil {
+		return store.DeployApproval{}, fmt.Errorf("resolve requester: %w", err)
 	}
 	now := time.Now().UTC()
 	a := store.DeployApproval{
@@ -151,12 +166,21 @@ func (rt *Router) requestDeployApproval(w http.ResponseWriter, r *http.Request, 
 		FreezeOverride: opts.freezeOverride, Pull: opts.pull, IncludeEnv: opts.includeEnv,
 		PromoteEnv: opts.promoteEnv, ReleaseID: opts.releaseID, BatchID: opts.batchID,
 	}
-	if err := rt.deployApprovals.SaveDeployApproval(r.Context(), a); err != nil {
-		rt.internalError(w, "api: request deploy approval failed", err, slog.String("service", serviceName))
-		return deployApprovalResource{}, false
+	// Barred people are saved first, so no approval exists without them.
+	if len(opts.coRequesters) > 0 {
+		st, ok := rt.deployApprovals.(coRequesterStore)
+		if !ok {
+			return store.DeployApproval{}, errors.New("this store cannot bar additional requesters")
+		}
+		if err := st.AddDeployApprovalCoRequesters(ctx, id, opts.coRequesters); err != nil {
+			return store.DeployApproval{}, fmt.Errorf("save co-requesters: %w", err)
+		}
 	}
-	rt.notifyApprovalRequested(r.Context(), a)
-	return toDeployApprovalResource(a), true
+	if err := rt.deployApprovals.SaveDeployApproval(ctx, a); err != nil {
+		return store.DeployApproval{}, fmt.Errorf("save approval: %w", err)
+	}
+	rt.notifyApprovalRequested(ctx, a)
+	return a, nil
 }
 
 // expireIfStale reports a's status as DeployApprovalStatusExpired,
@@ -335,6 +359,15 @@ func (rt *Router) loadDecidableApprovalAs(ctx context.Context, id, deciderType, 
 	}
 	if reqHuman != "" && reqHuman == decHuman {
 		return store.DeployApproval{}, errSameApprover
+	}
+	if st, ok := rt.deployApprovals.(coRequesterStore); ok && decHuman != "" {
+		barred, err := st.IsDeployApprovalCoRequester(ctx, a.ID, decHuman)
+		if err != nil {
+			return store.DeployApproval{}, fmt.Errorf("api: check co-requesters: %w", err)
+		}
+		if barred {
+			return store.DeployApproval{}, errSameApprover
+		}
 	}
 	return a, nil
 }

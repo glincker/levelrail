@@ -245,6 +245,7 @@
       "submit": "Read inventory",
       "submitting": "Reading...",
       "dockerTitle": "Claim containers from a Docker host",
+      "project": "Project (optional, created if it does not exist)",
       "snapshotHelp": "Contains environment variables, including secrets. Held in memory for this session only and sent in the request body. Never stored or logged.",
       "snapshotFile": "Or load it from a file",
       "mode": {
@@ -257,7 +258,7 @@
       },
       "fileDescription": {
         "docker": "No API token needed. Paste the output of the command below, run on the old server. It reads container settings and environment variables, and changes nothing there.",
-        "compose": "Paste a docker-compose file. Each service with an image becomes an app, and database images become managed databases. Nothing is contacted.",
+        "compose": "Paste a docker-compose file. Each service with an image becomes an app, and postgres, mysql, mariadb, redis or mongo services become managed databases unless you untick them. Data is not copied. Nothing is contacted.",
         "dokku": "Paste the environment of one Dokku app. Only its variables are read, so set the image, port and domains after planning. Nothing is contacted."
       },
       "fileCommand": {
@@ -301,7 +302,6 @@
       "empty": "No applications were found on the source.",
       "noProject": "No project",
       "showMore": "Show {{count}} more",
-      "continue": "Continue with {{count}} app(s)",
       "pickOne": "Select at least one app to continue.",
       "stale": "The token is no longer held, so these verdicts date from the last read. Enter it again to refresh them.",
       "maps": {
@@ -319,6 +319,11 @@
       "volume": "Volume {{path}} ({{size}})",
       "sizeUnknown": "size not reported by the source",
       "dbMoved": "uses {{name}}, already moved to {{target}}",
+      "createDatabase": "Create a managed database for {{name}}",
+      "managedDatabase": "Managed database",
+      "databaseCreate": "Created empty as {{name}} and linked to the apps that use it. Data is not copied.",
+      "databaseSkip": "Not created. Connect one yourself with: databases link {{name}} <app>",
+      "dbCreated": "{{name}} is created here as {{target}}",
       "dbNotMoved": "uses {{name}}, not moved here yet",
       "next": "Next: {{action}}",
       "source": {
@@ -328,7 +333,13 @@
         "service": "One-click service",
         "unknown": "Unknown"
       },
-      "crons": "{{count}} cron job(s)"
+      "crons": "{{count}} cron job(s)",
+      "continue": "Continue with {{apps}}",
+      "continueBoth": "Continue with {{apps}} and {{databases}}",
+      "appCount_one": "{{count}} app",
+      "appCount_other": "{{count}} apps",
+      "databaseCount_one": "{{count}} database",
+      "databaseCount_other": "{{count}} databases"
     },
     "preflight": {
       "title": "Preflight and mapping",
@@ -362,6 +373,10 @@
       "diff": "Values a mapping rewrites",
       "diffHelp": "Passwords inside connection strings are masked. Only the hostname changes, so update the user and password if the new database uses different credentials.",
       "secret": "secret",
+      "status": {
+        "warn": "warning",
+        "fail": "failed"
+      },
       "continue": "Continue to staging",
       "blocked": "{{count}} blocking check(s)"
     },

@@ -265,6 +265,9 @@ func (s *Syncer) syncFile(ctx context.Context, app, file string, data []byte, sh
 		return item
 	}
 	def, issues := Validate(data)
+	if len(issues) == 0 {
+		issues = AppIssues(def)
+	}
 	if len(issues) > 0 {
 		item.Outcome, item.Message = SyncInvalid, issues[0].String()
 		return item

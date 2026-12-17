@@ -10,6 +10,12 @@ type HealthDefaults struct {
 	LivenessFailures int
 	StartupInterval  time.Duration
 	StartupFailures  int
+	// SelfHealOffByDefault is inverted so the zero value keeps repairs on.
+	SelfHealOffByDefault bool
+	// ProbeHistory is how many probe results are kept per app.
+	ProbeHistory int
+	// ProbePersistInterval is how often an unchanged probe result is written again.
+	ProbePersistInterval time.Duration
 }
 
 // WithHealthDefaults reads the platform probe defaults live on every use, so
@@ -37,6 +43,12 @@ func (c *Controller) health() HealthDefaults {
 	}
 	if d.StartupFailures <= 0 {
 		d.StartupFailures = defaultStartupFailures
+	}
+	if d.ProbeHistory <= 0 {
+		d.ProbeHistory = defaultProbeHistory
+	}
+	if d.ProbePersistInterval <= 0 {
+		d.ProbePersistInterval = defaultProbePersistInterval
 	}
 	if c.readyBudgetPinned || d.ReadyBudget <= 0 {
 		d.ReadyBudget = c.readyBudget

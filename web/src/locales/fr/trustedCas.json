@@ -1,0 +1,59 @@
+{
+  "title": "AC de confiance",
+  "description": "Vos propres autorités racines, approuvées en plus des racines du système.",
+  "loading": "Chargement des AC de confiance",
+  "loadError": "Impossible de charger les AC de confiance.",
+  "retry": "Réessayer",
+  "empty": "Aucune AC propre pour le moment. Ajoutez votre AC racine pour utiliser des services HTTPS privés.",
+  "readOnly": "Seul l'utilisateur root peut voir et modifier cette liste.",
+  "download": "Télécharger le paquet",
+  "expired": "Expirée",
+  "daysLeft_one": "{{count}} jour restant",
+  "daysLeft_other": "{{count}} jours restants",
+  "daysLeft_many": "{{count}} jours restants",
+  "columns": {
+    "name": "Nom",
+    "subject": "Sujet",
+    "fingerprint": "Empreinte (SHA-256)",
+    "expires": "Expire le",
+    "addedBy": "Ajoutée par",
+    "actions": "Actions"
+  },
+  "add": {
+    "open": "Ajouter une AC",
+    "title": "Approuver une AC racine",
+    "description": "Collez un certificat d'AC ou choisissez un fichier. Il est vérifié avant tout enregistrement.",
+    "name": "Nom (facultatif)",
+    "namePlaceholder": "Par défaut, le nom du certificat",
+    "pem": "Certificat (PEM)",
+    "check": "Vérification",
+    "isCa": "Certificat d'AC valide",
+    "cancel": "Annuler",
+    "preview": "Vérifier le certificat",
+    "save": "Approuver cette AC",
+    "saved": "{{name}} est désormais approuvée",
+    "warning": "Avertissement",
+    "drop": "Déposez ici le certificat de l’AC ou parcourez",
+    "dropHint": "Un fichier de certificat PEM.",
+    "browse": "Choisir le fichier de certificat de l’AC"
+  },
+  "remove": {
+    "action": "Retirer",
+    "label": "Retirer {{name}}",
+    "title": "Retirer {{name}} ?",
+    "description": "Les connexions qui dépendent de cette AC échoueront à la vérification du certificat.",
+    "done": "AC retirée"
+  },
+  "applies": {
+    "title": "Portée des AC de confiance",
+    "body": "Les clonages Git et les contrôles d'état les utilisent. Les builds et les agents les utilisent si l'option est activée ci-dessous.",
+    "builds": "Utiliser dans les builds",
+    "agents": "Envoyer aux agents",
+    "saved": "Réglage enregistré",
+    "saveFailed": "Impossible d'enregistrer le réglage."
+  },
+  "emptyTitle": "Aucune CA de confiance",
+  "rowMore": "Plus d'actions pour {{name}}",
+  "noMatch": "Aucune CA ne correspond à ce filtre.",
+  "listLabel": "CA de confiance"
+}

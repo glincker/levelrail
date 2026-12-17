@@ -1,0 +1,20 @@
+{
+  "title": "Marke",
+  "description": "Name, Akzentfarben, Logo und Links, die dieses Dashboard anzeigt. Ein leeres Feld verwendet die Markendatei.",
+  "fields": {
+    "name": "Produktname",
+    "supportUrl": "Support-Link",
+    "supportEmail": "Support-E-Mail",
+    "docsUrl": "Dokumentationslink",
+    "discussionsUrl": "Community-Link",
+    "primaryColor": "Akzentfarbe",
+    "primaryColorDark": "Akzentfarbe im Dunkelmodus",
+    "logoSvg": "Logo (SVG)"
+  },
+  "logoHint": "Ein einfaches <svg>-Element. Skripte werden abgelehnt.",
+  "invalidColor": "Verwenden Sie sechs Hex-Ziffern, zum Beispiel #107292.",
+  "save": "Marke speichern",
+  "saving": "Wird gespeichert...",
+  "reset": "Auf Markendatei zurücksetzen",
+  "saved": "Marke gespeichert."
+}

@@ -146,6 +146,30 @@
     "showAll": "Mostrar todas as etapas"
   },
   "healthPage": {
+    "selfHeal": {
+      "title": "Autorreparo",
+      "enabled": "Contêineres com falha são reparados automaticamente.",
+      "disabled": "Contêineres com falha não são alterados.",
+      "source": {
+        "override": "Definido aqui para este app.",
+        "app_spec": "Definido na especificação do app.",
+        "instance_default": "Segue o padrão da instância."
+      },
+      "inherit": "Herdar",
+      "on": "Ligado",
+      "off": "Desligado"
+    },
+    "probeStrip": {
+      "title": "Histórico de sondas",
+      "empty": "Ainda não há resultados. Eles aparecem quando uma sonda de atividade ou de inicialização é executada.",
+      "sample": "{{outcome}} às {{time}}, {{latency}} ms",
+      "outcome": {
+        "pass": "Passou",
+        "fail": "Falhou",
+        "timeout": "Tempo esgotado"
+      },
+      "restartSkipped": "Um reinício foi ignorado porque a autorrecuperação está desativada."
+    },
     "state": {
       "asleep": "Dormindo",
       "stopped": "Parado",
@@ -316,5 +340,14 @@
   "presets": {
     "customValues": "Valores personalizados",
     "custom": "Personalizado"
+  },
+  "page": {
+    "attention": "Precisa de atenção",
+    "fix": "Corrigir",
+    "filter": "Filtrar esta página",
+    "copyLink": "Copiar link para {{title}}",
+    "linkCopied": "Link copiado",
+    "pin": "Fixar {{title}}",
+    "unpin": "Desafixar {{title}}"
   }
 }

@@ -13,6 +13,7 @@ import {
   type MeQuickstart,
   type QuickstartStepId,
 } from '../../queries/meQuickstart'
+import { Summary } from '@/components/ui/summary'
 
 const ghost =
   'rounded px-1.5 py-0.5 text-xs text-muted-foreground hover:text-foreground pointer-coarse:min-h-10'
@@ -116,9 +117,9 @@ export function QuickstartCardView({
       </ul>
       {skipped.length > 0 ? (
         <details className="text-xs text-muted-foreground">
-          <summary className="cursor-pointer hover:text-foreground">
+          <Summary className="hover:text-foreground">
             {t('quickstart.skippedCount', { count: skipped.length })}
-          </summary>
+          </Summary>
           <ul className="mt-1 space-y-1">
             {skipped.map((s) => (
               <li key={s.id} className="flex items-center gap-2">

@@ -989,6 +989,14 @@ Endpoints for:
 | GET | /api/v1/apps/{name}/container-files/download | AbilityRoot | handleContainerFilesDownload |
 | GET | /api/v1/deploys/{id}/ai-summary | AbilityRead | handleGetDeployAISummary |
 | POST | /api/v1/deploys/{id}/ai-summary | AbilityDeploy | handleCreateDeployAISummary |
+| GET | /api/v1/apps/{name}/health/self-heal | AbilityRead | handleGetAppSelfHeal |
+| PATCH | /api/v1/apps/{name}/health/self-heal | AbilityWrite | handlePatchAppSelfHeal |
+| GET | /api/v1/apps/{name}/health/probes | AbilityRead | handleListAppProbes |
+| PUT | /api/v1/apps/{name}/container-files | AbilityRoot | handleContainerFilesWrite |
+| POST | /api/v1/apps/{name}/container-files/mkdir | AbilityRoot | handleContainerFilesMkdir |
+| DELETE | /api/v1/apps/{name}/container-files | AbilityRoot | handleContainerFilesDelete |
+| GET | /api/v1/apps/{name}/auto-promote | AbilityRead | handleGetAutoPromote |
+| PUT | /api/v1/apps/{name}/auto-promote | AbilityDeploy | handlePutAutoPromote |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
@@ -1393,6 +1401,24 @@ Endpoints for:
 | GET | /api/v1/projects/{id}/canvas-draft | AbilityRead | handleGetCanvasDraft |
 | PUT | /api/v1/projects/{id}/canvas-draft | AbilityWrite | handlePutCanvasDraft |
 | DELETE | /api/v1/projects/{id}/canvas-draft | AbilityWrite | handleDeleteCanvasDraft |
+| GET | /api/v1/projects/{id}/scoped-pipelines | AbilityRead | handleListScopedPipelines |
+| POST | /api/v1/projects/{id}/scoped-pipelines | AbilityWrite | handleCreateScopedPipeline |
+| GET | /api/v1/projects/{id}/scoped-pipelines/{pname} | AbilityRead | handleGetPipeline |
+| PUT | /api/v1/projects/{id}/scoped-pipelines/{pname} | AbilityWrite | handleUpdateScopedPipeline |
+| DELETE | /api/v1/projects/{id}/scoped-pipelines/{pname} | AbilityWrite | handleDeletePipeline |
+| POST | /api/v1/projects/{id}/scoped-pipelines/{pname}/runs | AbilityDeploy | handleStartPipelineRun |
+| GET | /api/v1/projects/{id}/scoped-pipeline-runs | AbilityRead | handleListScopedPipelineRuns |
+| GET | /api/v1/projects/{id}/scoped-pipeline-runs/{rid} | AbilityRead | handleGetPipelineRun |
+| GET | /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/logs | AbilityRead | handleListPipelineRunLogs |
+| POST | /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/cancel | AbilityDeploy | handleCancelPipelineRun |
+| POST | /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/rerun | AbilityDeploy | handleRerunPipelineRun |
+| POST | /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/approvals/{approval} | AbilityDeploy | handleDecidePipelineApproval |
+| GET | /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/logs/stream | AbilityRead | handleStreamPipelineRunLogs |
+| POST | /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/jobs/{key}/retry | AbilityDeploy | handleRetryPipelineJob |
+| POST | /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/jobs/{key}/cancel | AbilityDeploy | handleCancelPipelineJob |
+| POST | /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/hold | AbilityDeploy | handleDecidePipelineRunHold |
+| GET | /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/artifacts | AbilityRead | handleListPipelineRunArtifacts |
+| GET | /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/artifacts/{aid}/download | AbilityRead | handleDownloadPipelineArtifact |
 
 ## Nodes
 
@@ -1484,6 +1510,11 @@ Endpoints for:
 | POST | /api/v1/nodes/{id}/maintenance | AbilityRoot | handleCreateNodeMaintenance |
 | DELETE | /api/v1/nodes/{id}/maintenance/{window} | AbilityRoot | handleDeleteNodeMaintenance |
 | GET | /api/v1/nodes/{id}/failure/timeline | AbilityRoot | handleNodeFailureTimeline |
+| GET | /api/v1/nodes/{id}/ssh-guard | AbilityRead | handleGetSSHGuard |
+| PUT | /api/v1/nodes/{id}/ssh-guard | AbilityRoot | handleSetSSHGuard |
+| POST | /api/v1/nodes/{id}/ssh-guard/unblock | AbilityRoot | handleSSHGuardUnblock |
+| POST | /api/v1/nodes/{id}/ssh-guard/allow | AbilityRoot | handleSSHGuardAllow |
+| DELETE | /api/v1/nodes/{id}/ssh-guard/allow | AbilityRoot | handleSSHGuardDisallow |
 
 ## Ingress / Certificates / Domains / Email / Cloudflare
 
@@ -3308,6 +3339,29 @@ Routes that do not fit an existing group.
 | POST | /api/v1/sleep/schedules/{id}/resume | AbilityDeploy | handleResumeSleepSchedule |
 | POST | /api/v1/sleep/schedules/{id}/run | AbilityDeploy | handleRunSleepSchedule |
 | POST | /api/v1/imports/config/plan | AbilityWrite | handleImportConfigPlan |
+| GET | /api/v1/instance/pipelines | AbilityRoot | handleListScopedPipelines |
+| POST | /api/v1/instance/pipelines | AbilityRoot | handleCreateScopedPipeline |
+| GET | /api/v1/instance/pipelines/{pname} | AbilityRoot | handleGetPipeline |
+| PUT | /api/v1/instance/pipelines/{pname} | AbilityRoot | handleUpdateScopedPipeline |
+| DELETE | /api/v1/instance/pipelines/{pname} | AbilityRoot | handleDeletePipeline |
+| POST | /api/v1/instance/pipelines/{pname}/runs | AbilityRoot | handleStartPipelineRun |
+| GET | /api/v1/instance/pipeline-runs | AbilityRoot | handleListScopedPipelineRuns |
+| GET | /api/v1/instance/pipeline-runs/{rid} | AbilityRoot | handleGetPipelineRun |
+| GET | /api/v1/instance/pipeline-runs/{rid}/logs | AbilityRoot | handleListPipelineRunLogs |
+| POST | /api/v1/instance/pipeline-runs/{rid}/cancel | AbilityRoot | handleCancelPipelineRun |
+| POST | /api/v1/instance/pipeline-runs/{rid}/rerun | AbilityRoot | handleRerunPipelineRun |
+| POST | /api/v1/instance/pipeline-runs/{rid}/approvals/{approval} | AbilityRoot | handleDecidePipelineApproval |
+| POST | /api/v1/pipelines/edit | AbilityRead | handleEditPipeline |
+| GET | /api/v1/instance/pipeline-runs/{rid}/logs/stream | AbilityRoot | handleStreamPipelineRunLogs |
+| POST | /api/v1/instance/pipeline-runs/{rid}/jobs/{key}/retry | AbilityRoot | handleRetryPipelineJob |
+| POST | /api/v1/instance/pipeline-runs/{rid}/jobs/{key}/cancel | AbilityRoot | handleCancelPipelineJob |
+| POST | /api/v1/instance/pipeline-runs/{rid}/hold | AbilityRoot | handleDecidePipelineRunHold |
+| GET | /api/v1/instance/pipeline-runs/{rid}/artifacts | AbilityRoot | handleListPipelineRunArtifacts |
+| GET | /api/v1/instance/pipeline-runs/{rid}/artifacts/{aid}/download | AbilityRoot | handleDownloadPipelineArtifact |
+| GET | /api/v1/tls/trust | AbilityRoot | handleListTLSTrust |
+| POST | /api/v1/tls/trust | AbilityRoot | handleAddTLSTrust |
+| DELETE | /api/v1/tls/trust/{id} | AbilityRoot | handleDeleteTLSTrust |
+| GET | /api/v1/tls/trust/bundle.pem | AbilityReadSensitive | handleTLSTrustBundle |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

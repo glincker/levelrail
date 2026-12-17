@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
 import { BetaBadge } from './BetaBadge'
 import { isEksDisabled, useConnectCluster } from '../../queries/clusters'
+import { Summary } from '@/components/ui/summary'
 
 // These mirror the server patterns so a typo is caught before the secret is sent.
 const NAME_RE = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/
@@ -311,9 +312,7 @@ export function EksConnectForm({
       <p className="text-xs text-muted-foreground">{t('eks.sessionHint')}</p>
 
       <details className="rounded-md border border-border px-2 py-1 text-xs">
-        <summary className="cursor-pointer py-1 font-medium">
-          {t('eks.iamSummary')}
-        </summary>
+        <Summary className="py-1 font-medium">{t('eks.iamSummary')}</Summary>
         <ul className="flex list-disc flex-col gap-1 py-1 pl-4 text-muted-foreground">
           <li>{t('eks.iamToken')}</li>
           <li>{t('eks.iamMap')}</li>

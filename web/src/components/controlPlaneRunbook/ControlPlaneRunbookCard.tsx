@@ -1,13 +1,11 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+  CheckGlassIcon,
+  ClipboardListGlassIcon,
+  CopyGlassIcon,
+} from '@thesvg/ui-react'
+import { SettingsSection } from '../settingsKit/SettingsSection'
 import { Button } from '@/components/ui/button'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { formatDateTime } from '@/lib/formatDate'
@@ -16,52 +14,54 @@ import { useControlPlaneRunbook } from './useControlPlaneRunbook'
 // The runbook is built from this install's own state, so it loads on demand and shows as plain text.
 export function ControlPlaneRunbookCard() {
   const { t } = useTranslation('controlPlaneRunbook')
+  const { t: ts } = useTranslation('settingsSections')
   const [open, setOpen] = useState(false)
   const runbook = useControlPlaneRunbook(open)
   const { copied, copy } = useCopyToClipboard()
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <CardTitle>{t('title')}</CardTitle>
-            <CardDescription>{t('description')}</CardDescription>
-          </div>
-          <div className="flex gap-2">
+    <SettingsSection
+      id="runbook"
+      icon={<ClipboardListGlassIcon size="1.4em" aria-hidden="true" />}
+      title={t('title')}
+      description={t('description')}
+      keywords={ts('controlPlaneBackupPage.sections.runbook.keywords')}
+      persistentActions
+      actions={
+        <div className="flex gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            aria-expanded={open}
+            onClick={() => {
+              setOpen((v) => !v)
+            }}
+          >
+            {open ? t('hide') : t('show')}
+          </Button>
+          {runbook.data ? (
             <Button
               type="button"
               size="sm"
               variant="outline"
-              aria-expanded={open}
               onClick={() => {
-                setOpen((v) => !v)
+                copy(runbook.data.markdown)
               }}
             >
-              {open ? t('hide') : t('show')}
+              {copied ? (
+                <CheckGlassIcon className="size-5" aria-hidden="true" />
+              ) : (
+                <CopyGlassIcon className="size-5" aria-hidden="true" />
+              )}
+              {copied ? t('copied') : t('copy')}
             </Button>
-            {runbook.data ? (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  copy(runbook.data.markdown)
-                }}
-              >
-                {copied ? (
-                  <CheckGlassIcon className="size-5" aria-hidden="true" />
-                ) : (
-                  <CopyGlassIcon className="size-5" aria-hidden="true" />
-                )}
-                {copied ? t('copied') : t('copy')}
-              </Button>
-            ) : null}
-          </div>
+          ) : null}
         </div>
-      </CardHeader>
+      }
+    >
       {open ? (
-        <CardContent className="space-y-2">
+        <div className="space-y-2 p-4">
           {runbook.isPending ? (
             <p className="text-sm text-muted-foreground">{t('loading')}</p>
           ) : runbook.isError ? (
@@ -84,9 +84,9 @@ export function ControlPlaneRunbookCard() {
               </pre>
             </>
           )}
-        </CardContent>
+        </div>
       ) : null}
-    </Card>
+    </SettingsSection>
   )
 }
 

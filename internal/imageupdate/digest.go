@@ -18,6 +18,10 @@ var ErrRateLimited = errors.New("imageupdate: registry rate limit reached")
 // ErrCredentialsRequired means the repository is not readable with the given credentials.
 var ErrCredentialsRequired = errors.New("imageupdate: registry refused access to this image")
 
+// ErrImageNotFound means the registry answered that the repository has no such tag.
+// It wraps ErrRegistryRequest so callers that only know the broader error keep working.
+var ErrImageNotFound = fmt.Errorf("%w: image or tag not found", ErrRegistryRequest)
+
 var manifestAccept = strings.Join([]string{
 	"application/vnd.oci.image.index.v1+json",
 	"application/vnd.docker.distribution.manifest.list.v2+json",
@@ -79,6 +83,8 @@ func (l HTTPTagLister) ManifestDigest(ctx context.Context, ref string, auth *doc
 			}
 		case resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden:
 			return "", ErrCredentialsRequired
+		case resp.StatusCode == http.StatusNotFound:
+			return "", ErrImageNotFound
 		default:
 			return "", ErrRegistryRequest
 		}

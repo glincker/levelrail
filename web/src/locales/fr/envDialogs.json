@@ -65,5 +65,42 @@
     "toastPendingDescription": "L'environnement cible est protégé : une autre personne disposant des droits suffisants doit l'approuver avant l'exécution.",
     "toastDoneTitle": "« {{app}} » promue vers « {{target}} ».",
     "toastDoneDescription": "Exécute maintenant {{image}}."
+  },
+  "autoPromote": {
+    "title": "Promotion automatique après observation",
+    "hint": "Une nouvelle version passe à l’environnement suivant après {{minutes}} min sans problème.",
+    "targetApproval": "Ensuite : {{target}}, après approbation d’une personne.",
+    "targetDirect": "Ensuite : {{target}}.",
+    "soak": "Progression de l’observation",
+    "waiting": {
+      "no_digest": "Cette image n’a ni digest ni identifiant de version, les versions ne peuvent donc pas être distinguées. Déployez une image épinglée ou construite.",
+      "gave_up": "Cette version n’est plus tentée après des échecs répétés.",
+      "no_release": "Aucune version à promouvoir pour l’instant.",
+      "already_promoted": "Cette version a déjà été promue.",
+      "deploy_running": "En attente de la fin d’un déploiement.",
+      "unhealthy": "En attente que l’application soit saine.",
+      "soaking": "Observation en cours, {{percent}} % effectués.",
+      "blocked": "Bloqué.",
+      "frozen": "En attente, un gel des déploiements est actif.",
+      "not_allowed": "Arrêté : la personne qui l’a activé ne peut plus déployer les deux applications. Désactivez puis réactivez.",
+      "no_target": "Arrêté : l’environnement suivant ou l’application cible a changé. Désactivez puis réactivez."
+    },
+    "last": "Dernière : {{time}} vers {{target}} : {{result}}.",
+    "result": {
+      "claimed": "en cours",
+      "promoted": "promue",
+      "approval_pending": "approbation en attente",
+      "approval_decided": "approbation {{status}}",
+      "up_to_date": "déjà à jour",
+      "failed": "échec"
+    },
+    "refusal": {
+      "promote_no_next_environment": "Il n'y a pas d'environnement suivant. Ajoutez-en un ou associez un environnement à cette application.",
+      "promote_no_target_app": "Aucune application dans {{environment}} comme cible. Créez-en une ou indiquez une application cible.",
+      "promote_multiple_targets": "Plusieurs applications de {{environment}} peuvent être la cible. Indiquez-en une.",
+      "auto_promote_target_wrong_environment": "L'application cible n'est pas dans {{environment}}, l'environnement suivant.",
+      "auto_promote_production_source": "La promotion automatique ne fonctionne que pour les applications hors production.",
+      "auto_promote_credential": "Cette connexion ne peut pas promouvoir seule. Utilisez un compte utilisateur ou un jeton autorisé à déployer les deux applications."
+    }
   }
 }

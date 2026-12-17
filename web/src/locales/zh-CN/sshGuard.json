@@ -1,0 +1,17 @@
+{
+  "title": "SSH 防护",
+  "description": "临时封禁 SSH 登录失败次数过多的地址。",
+  "policy": "{{window}} 分钟内失败 {{failures}} 次后封禁 {{block}} 分钟。",
+  "loading": "正在加载 SSH 防护",
+  "enable": "封禁反复失败的 SSH 登录",
+  "unsupported": "此节点不可用:{{reason}}",
+  "noBlocks": "当前没有被封禁的地址。",
+  "remaining": "剩余 {{minutes}} 分钟",
+  "unblock": "解除封禁",
+  "allowlist": "永不封禁",
+  "allowlistHint": "私有网段、集群节点、您当前的地址以及近期成功登录的地址始终放行。",
+  "cidr": "地址或 CIDR",
+  "allow": "放行",
+  "remove": "移除 {{entry}}",
+  "unblockAll": "全部解除封禁"
+}

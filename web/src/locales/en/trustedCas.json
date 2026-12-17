@@ -1,0 +1,58 @@
+{
+  "title": "Trusted CAs",
+  "description": "Your own root certificate authorities, trusted in addition to the system roots.",
+  "loading": "Loading trusted CAs",
+  "loadError": "The trusted CAs could not be loaded.",
+  "retry": "Try again",
+  "empty": "No own CA is trusted yet. Add your root CA to use private HTTPS services.",
+  "readOnly": "Only the root user can see and change this list.",
+  "download": "Download bundle",
+  "expired": "Expired",
+  "daysLeft_one": "{{count}} day left",
+  "daysLeft_other": "{{count}} days left",
+  "columns": {
+    "name": "Name",
+    "subject": "Subject",
+    "fingerprint": "Fingerprint (SHA-256)",
+    "expires": "Expires",
+    "addedBy": "Added by",
+    "actions": "Actions"
+  },
+  "add": {
+    "open": "Add CA",
+    "title": "Trust a root CA",
+    "description": "Paste one CA certificate or choose a file. It is checked before anything is saved.",
+    "name": "Name (optional)",
+    "namePlaceholder": "Defaults to the certificate name",
+    "pem": "Certificate (PEM)",
+    "check": "Check",
+    "isCa": "Valid CA certificate",
+    "cancel": "Cancel",
+    "preview": "Check certificate",
+    "save": "Trust this CA",
+    "saved": "{{name}} is now trusted",
+    "warning": "Warning",
+    "drop": "Drop the CA certificate here or browse",
+    "dropHint": "One PEM certificate file.",
+    "browse": "Choose CA certificate file"
+  },
+  "remove": {
+    "action": "Remove",
+    "label": "Remove {{name}}",
+    "title": "Remove {{name}}?",
+    "description": "Connections that depend on this CA will fail certificate checks.",
+    "done": "CA removed"
+  },
+  "applies": {
+    "title": "What the trusted CAs apply to",
+    "body": "Git clones and health checks use them. Builds and agents use them when switched on below.",
+    "builds": "Use in builds",
+    "agents": "Send to agents",
+    "saved": "Setting saved",
+    "saveFailed": "The setting could not be saved."
+  },
+  "emptyTitle": "No trusted CAs yet",
+  "rowMore": "More actions for {{name}}",
+  "noMatch": "No CA matches this filter.",
+  "listLabel": "Trusted CAs"
+}

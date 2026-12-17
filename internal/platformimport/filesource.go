@@ -13,6 +13,8 @@ import (
 // ComposeSource maps a plain compose file, one app per service.
 type ComposeSource struct {
 	Data []byte
+	// Project puts everything in this project, created on apply when missing.
+	Project string
 }
 
 // Discover parses the compose file. Services with build: blocks are
@@ -28,6 +30,12 @@ func (s ComposeSource) Discover(_ context.Context) (*Discovery, error) {
 		keys = append(keys, k)
 	}
 	sort.Strings(keys)
+	unsupported := compose.ScanUnsupported(s.Data)
+	for _, u := range unsupported {
+		if u.Service == "" {
+			d.Warnings = append(d.Warnings, u.Feature+": "+u.Reason+". "+u.Alternative)
+		}
+	}
 	for _, k := range keys {
 		svc := f.Services[k]
 		if svc.Image == "" {
@@ -35,11 +43,12 @@ func (s ComposeSource) Discover(_ context.Context) (*Discovery, error) {
 				Reason: "service has no image (build: only)", Manual: "build and push an image, or create the app from its git repository"})
 			continue
 		}
-		if engine, ver := engineFromImage(svc.Image); engine != "" {
-			d.Databases = append(d.Databases, Database{SourceID: k, Name: k, Engine: engine, Version: ver})
+		if engine, ver := composeEngine(svc.Image); engine != "" {
+			d.Databases = append(d.Databases, Database{SourceID: k, Name: k, Engine: engine, Version: ver, Project: s.Project})
 			continue
 		}
-		app := App{SourceID: k, Name: k, Kind: SourceImage, Image: svc.Image, Replicas: 1}
+		app := App{SourceID: k, Name: k, Kind: SourceImage, Image: svc.Image, Replicas: 1,
+			Project: s.Project, Health: composeHealth(svc.Healthcheck), Notes: composeNotes(k, svc, unsupported)}
 		for _, p := range svc.Ports {
 			if app.Port == 0 {
 				app.Port = p.ContainerPort
@@ -51,7 +60,11 @@ func (s ComposeSource) Discover(_ context.Context) (*Discovery, error) {
 		}
 		sort.Strings(envKeys)
 		for _, ek := range envKeys {
-			app.Env = append(app.Env, Env{Key: ek, Value: svc.Environment[ek], Secret: LooksSecret(ek)})
+			e, note := composeEnv(ek, svc.Environment[ek])
+			app.Env = append(app.Env, e)
+			if note != nil {
+				app.Notes = append(app.Notes, *note)
+			}
 		}
 		for _, v := range svc.Volumes {
 			app.Volumes = append(app.Volumes, Volume{Name: v.Name, HostPath: v.HostPath, ContainerPath: v.ContainerPath, ReadOnly: v.ReadOnly})
@@ -60,6 +73,9 @@ func (s ComposeSource) Discover(_ context.Context) (*Discovery, error) {
 			app.Domains = append(app.Domains, hostFromURL(dom))
 		}
 		d.Apps = append(d.Apps, app)
+	}
+	for i := range d.Apps {
+		databaseEnvNotes(&d.Apps[i], d.Databases)
 	}
 	return d, nil
 }

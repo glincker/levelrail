@@ -143,6 +143,10 @@ func (p *Prober) clientFor(cfg Config) *http.Client {
 		return &c
 	}
 	base, ok := c.Transport.(*http.Transport)
+	// A trust store wrapper hands over its current transport, so the overrides below still apply.
+	if u, isWrapped := c.Transport.(interface{ Current() *http.Transport }); isWrapped {
+		base, ok = u.Current(), true
+	}
 	if c.Transport == nil {
 		base, ok = http.DefaultTransport.(*http.Transport)
 	}

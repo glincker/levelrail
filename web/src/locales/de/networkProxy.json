@@ -39,5 +39,24 @@
   },
   "banner": {
     "description": "Domains, die über diese Control Plane geroutet werden, erscheinen hier, zusammen mit dem Node, der sie bedient, und ob sie erreichbar sind."
+  },
+  "config": {
+    "title": "Erzeugte Proxy-Konfiguration",
+    "description": "Schreibgeschützte Ansicht der Routen, die der Ingress bedient, und der Ports, die Apps veröffentlichen. Env-Werte und Secrets werden nie angezeigt.",
+    "filter": "Nach App oder Domain filtern",
+    "routes": "Caddy-Routen",
+    "noRoutes": "Keine Routen",
+    "ports": "Veröffentlichte Ports",
+    "noPorts": "Keine veröffentlichten Ports",
+    "kind": "Art",
+    "container": "Container-Port",
+    "host": "Host-Port",
+    "protocol": "Protokoll",
+    "bind": "Bindung",
+    "auto": "automatisch",
+    "kinds": {
+      "routed": "Geroutet",
+      "published": "Veröffentlicht"
+    }
   }
 }

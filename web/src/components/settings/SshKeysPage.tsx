@@ -32,7 +32,7 @@ import {
 
 /** SshKeysPage lists, adds and removes account SSH public keys. */
 export function SshKeysPage() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('sshKeys')
   const { data: keys } = useSshKeys()
   const [adding, setAdding] = useState(false)
   const [removing, setRemoving] = useState<SshKey | null>(null)
@@ -42,18 +42,18 @@ export function SshKeysPage() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <KeyGlassIcon className="size-5" aria-hidden="true" />
-          {t('sshKeys.title')}
+          {t('title')}
         </CardTitle>
-        <CardDescription>{t('sshKeys.description')}</CardDescription>
+        <CardDescription>{t('description')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <RoleGate ability="root">
           <Button type="button" onClick={() => setAdding(true)}>
-            {t('sshKeys.add')}
+            {t('add')}
           </Button>
         </RoleGate>
         {keys && keys.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t('sshKeys.empty')}</p>
+          <p className="text-sm text-muted-foreground">{t('empty')}</p>
         ) : (
           <ul className="divide-y rounded-md border">
             {(keys ?? []).map((k) => (
@@ -75,7 +75,7 @@ export function SshKeysPage() {
                     onClick={() => setRemoving(k)}
                   >
                     <TrashGlassIcon className="size-4" aria-hidden="true" />
-                    {t('sshKeys.remove')}
+                    {t('remove')}
                   </Button>
                 </RoleGate>
               </li>
@@ -96,7 +96,7 @@ function AddKeyDialog({
   open: boolean
   onClose: () => void
 }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('sshKeys')
   const add = useAddSshKey()
   const [name, setName] = useState('')
   const [publicKey, setPublicKey] = useState('')
@@ -111,7 +111,7 @@ function AddKeyDialog({
       { name: name.trim(), public_key: publicKey.trim() },
       {
         onSuccess: () => {
-          toast.add({ title: t('sshKeys.added'), type: 'success' })
+          toast.add({ title: t('added'), type: 'success' })
           close()
         },
       },
@@ -120,8 +120,8 @@ function AddKeyDialog({
     <Dialog open={open} onOpenChange={(o) => (o ? undefined : close())}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t('sshKeys.addTitle')}</DialogTitle>
-          <DialogDescription>{t('sshKeys.addDescription')}</DialogDescription>
+          <DialogTitle>{t('addTitle')}</DialogTitle>
+          <DialogDescription>{t('addDescription')}</DialogDescription>
         </DialogHeader>
         {add.error ? (
           <Alert variant="destructive">
@@ -129,9 +129,7 @@ function AddKeyDialog({
           </Alert>
         ) : null}
         <Field>
-          <FieldLabel htmlFor="ssh-key-name">
-            {t('sshKeys.fields.name')}
-          </FieldLabel>
+          <FieldLabel htmlFor="ssh-key-name">{t('fields.name')}</FieldLabel>
           <Input
             id="ssh-key-name"
             value={name}
@@ -141,27 +139,27 @@ function AddKeyDialog({
         </Field>
         <Field>
           <FieldLabel htmlFor="ssh-key-public">
-            {t('sshKeys.fields.publicKey')}
+            {t('fields.publicKey')}
           </FieldLabel>
           <Textarea
             id="ssh-key-public"
             rows={4}
             className="font-mono text-xs"
-            placeholder={t('sshKeys.publicKeyPlaceholder')}
+            placeholder={t('publicKeyPlaceholder')}
             value={publicKey}
             onChange={(e) => setPublicKey(e.target.value)}
           />
         </Field>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={close}>
-            {t('sshKeys.cancel')}
+            {t('cancel')}
           </Button>
           <Button
             type="button"
             disabled={!name.trim() || !publicKey.trim() || add.isPending}
             onClick={submit}
           >
-            {add.isPending ? t('sshKeys.adding') : t('sshKeys.add')}
+            {add.isPending ? t('adding') : t('add')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -176,7 +174,7 @@ function RemoveKeyDialog({
   target: SshKey | null
   onClose: () => void
 }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('sshKeys')
   const del = useDeleteSshKey()
   const close = () => {
     del.reset()
@@ -189,9 +187,9 @@ function RemoveKeyDialog({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t('sshKeys.removeTitle')}</DialogTitle>
+          <DialogTitle>{t('removeTitle')}</DialogTitle>
           <DialogDescription>
-            {t('sshKeys.removeDescription', { name: target?.name ?? '' })}
+            {t('removeDescription', { name: target?.name ?? '' })}
           </DialogDescription>
         </DialogHeader>
         {del.error ? (
@@ -201,7 +199,7 @@ function RemoveKeyDialog({
         ) : null}
         <DialogFooter>
           <Button type="button" variant="outline" onClick={close}>
-            {t('sshKeys.cancel')}
+            {t('cancel')}
           </Button>
           <Button
             type="button"
@@ -211,13 +209,13 @@ function RemoveKeyDialog({
               target &&
               del.mutate(target.id, {
                 onSuccess: () => {
-                  toast.add({ title: t('sshKeys.removed'), type: 'success' })
+                  toast.add({ title: t('removed'), type: 'success' })
                   close()
                 },
               })
             }
           >
-            {del.isPending ? t('sshKeys.removing') : t('sshKeys.remove')}
+            {del.isPending ? t('removing') : t('remove')}
           </Button>
         </DialogFooter>
       </DialogContent>

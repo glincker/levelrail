@@ -113,7 +113,8 @@
     "deselect": "Deseleccionar grupo"
   },
   "status": {
-    "asleep": "Dormida"
+    "asleep": "Dormida",
+    "updating": "Actualizando"
   },
   "icon": {
     "title": "Icono",
@@ -123,5 +124,6 @@
     "errorTitle": "No se pudo guardar el icono",
     "choose": "Elegir el icono {{name}}",
     "label": "Icono de la app"
-  }
+  },
+  "imageUnverified": "Imagen sin verificar"
 }

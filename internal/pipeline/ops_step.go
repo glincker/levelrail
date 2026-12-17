@@ -20,6 +20,8 @@ type OpsActions interface {
 	// whoever saved p still holds the abilities its privileged steps need, on
 	// the same resources.
 	AuthorizeSaved(ctx context.Context, p store.Pipeline, jobApps, databases []string) error
+	// AuthorizeSecretRefs refuses project secrets unless whoever saved p may still read them.
+	AuthorizeSecretRefs(ctx context.Context, p store.Pipeline) error
 }
 
 // checkGrant re-checks saved authority for triggers with no caller behind them.

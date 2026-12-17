@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -207,10 +208,7 @@ func (rt *Router) handlePromoteApp(w http.ResponseWriter, r *http.Request) {
 			rt.internalError(w, "api: promote app: snapshot env failed", err, slog.String("name", name))
 			return
 		}
-		pinned, releaseID := rt.promotionPinnedImage(r.Context(), res.source), ""
-		if rel != nil {
-			pinned, releaseID = rel.ImageRef, rel.ID
-		}
+		pinned, releaseID := rt.promotionHoldImage(r.Context(), res.source, rel)
 		approval, ok := rt.requestDeployApproval(w, r, res.env, res.target.Name, res.source.Name, store.DeployApprovalActionPromote, pinned, deployApprovalOptions{includeEnv: req.IncludeEnv, promoteEnv: snapshot, freezeOverride: freezeNote, releaseID: releaseID})
 		if !ok {
 			return
@@ -223,39 +221,23 @@ func (rt *Router) handlePromoteApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	target := res.target
-	if req.IncludeEnv {
-		applyPromoteEnv(&target, res.source, buildPromoteDiff(res.source, res.target))
-	}
 	image := promoteImageRef(res.source)
 	if rel != nil {
 		image = rel.ImageRef
 	}
-	// Same registry check the approval path runs; inconclusive checks pass.
-	if rt.verifyPromotionDigest(r.Context(), image) != nil {
-		writeError(w, http.StatusGone, "image "+image+" is no longer in its registry; rebuild or promote another release")
-		return
-	}
-	undo := func() {}
-	if rel != nil {
-		var err error
-		if undo, err = rt.retargetBinding(r.Context(), target, rel.ID, bindingReasonPromote, rt.actorLabel(r), ""); err != nil {
-			rt.internalError(w, "api: promote app: retarget binding failed", err, slog.String("target", res.target.Name))
-			return
-		}
-	}
-	updated, err := rt.setDesiredImage(r.Context(), target, image)
+	updated, err := rt.applyPromotion(r.Context(), res, rel, image, req.IncludeEnv, rt.actorLabel(r))
 	if err != nil {
-		undo()
-		if errors.Is(err, store.ErrDesiredImageRefused) {
+		switch {
+		case errors.Is(err, errPromoteImageGone):
+			writeError(w, http.StatusGone, "image "+image+" is no longer in its registry; rebuild or promote another release")
+		case errors.Is(err, store.ErrDesiredImageRefused):
 			writeError(w, http.StatusForbidden, imageRefusedMessage)
-			return
+		default:
+			rt.internalError(w, "api: promote app failed", err, slog.String("source", name), slog.String("target", res.target.Name))
 		}
-		rt.internalError(w, "api: promote app failed", err, slog.String("source", name), slog.String("target", res.target.Name))
 		return
 	}
 
-	rt.recordInstantDeployAttempt(r.Context(), updated, image, store.DeployAttemptSourcePromote)
 	rt.recordPromoteAudit(r.Context(), r, res.source.Name, res.target.Name)
 	rt.recordPromotion(r.Context(), r, res.env.ProjectID, res.source.EnvironmentID, res.env.ID, "", []store.PromotionApp{promotionApp(res.source, res.target, updated, promotionResultPromoted)})
 	if soakUnmet {
@@ -266,6 +248,61 @@ func (rt *Router) handlePromoteApp(w http.ResponseWriter, r *http.Request) {
 	contractDone()
 	res2 := toAppResource(updated)
 	writeJSON(w, http.StatusAccepted, deployTriggerResult{appResource: &res2})
+}
+
+var errPromoteImageGone = errors.New("api: promoted image is no longer in its registry")
+
+// promotionHoldImage is the image and release an approval hold pins.
+func (rt *Router) promotionHoldImage(ctx context.Context, source store.DesiredService, rel *store.Release) (string, string) {
+	if rel != nil {
+		return rel.ImageRef, rel.ID
+	}
+	return rt.promotionPinnedImage(ctx, source), ""
+}
+
+// applyPromotion moves image onto the unprotected target; shared by the
+// manual handler and the auto-promote sweep, which gate it first.
+func (rt *Router) applyPromotion(ctx context.Context, res promoteResolution, rel *store.Release, image string, includeEnv bool, by string) (store.DesiredService, error) {
+	target := res.target
+	if includeEnv {
+		applyPromoteEnv(&target, res.source, buildPromoteDiff(res.source, res.target))
+	}
+	// Same registry check the approval path runs; inconclusive checks pass.
+	if rt.verifyPromotionDigest(ctx, image) != nil {
+		return store.DesiredService{}, errPromoteImageGone
+	}
+	undo := func() {}
+	if rel != nil {
+		var err error
+		if undo, err = rt.retargetBinding(ctx, target, rel.ID, bindingReasonPromote, by, ""); err != nil {
+			return store.DesiredService{}, fmt.Errorf("retarget binding: %w", err)
+		}
+	}
+	updated, err := rt.setDesiredImage(ctx, target, image)
+	if err != nil {
+		undo()
+		return store.DesiredService{}, err
+	}
+	rt.recordInstantDeployAttempt(ctx, updated, image, store.DeployAttemptSourcePromote)
+	return updated, nil
+}
+
+// Stable refusal codes the dashboard translates; the message stays for API and CLI callers.
+const (
+	codePromoteNoNextEnvironment = "promote_no_next_environment"
+	codePromoteNoTargetApp       = "promote_no_target_app"
+	codePromoteMultipleTargets   = "promote_multiple_targets"
+)
+
+type promoteRefusal struct {
+	Error       string `json:"error"`
+	Code        string `json:"code"`
+	Message     string `json:"message"`
+	Environment string `json:"environment,omitempty"`
+}
+
+func writePromoteRefusal(w http.ResponseWriter, status int, code, environment, msg string) {
+	writeJSON(w, status, promoteRefusal{Error: msg, Code: code, Message: msg, Environment: environment})
 }
 
 // promoteResolution is what resolvePromotion found: the source app, the
@@ -303,13 +340,13 @@ func (rt *Router) resolvePromotion(w http.ResponseWriter, r *http.Request, sourc
 		return promoteResolution{}, false
 	}
 	if envID == promoteNextEnvironment {
-		next, msg := rt.nextEnvironment(r, *source)
+		next, msg := rt.nextEnvironment(r.Context(), *source)
 		if next == "" {
 			if msg == "" {
 				rt.internalError(w, "api: resolve promotion: list environments failed", errors.New("list failed"), slog.String("name", sourceName))
 				return promoteResolution{}, false
 			}
-			writeError(w, http.StatusBadRequest, msg)
+			writePromoteRefusal(w, http.StatusBadRequest, codePromoteNoNextEnvironment, "", msg)
 			return promoteResolution{}, false
 		}
 		envID = next
@@ -327,8 +364,13 @@ func (rt *Router) resolvePromotion(w http.ResponseWriter, r *http.Request, sourc
 		return promoteResolution{}, false
 	}
 
-	if source.ProjectID == "" || source.ProjectID != env.ProjectID {
-		writeError(w, http.StatusBadRequest, "app "+sourceName+" is not in the same project as environment "+envID+"; promotion only moves an image within one project")
+	sourceProject, err := rt.appProject(r.Context(), *source)
+	if err != nil {
+		rt.internalError(w, "api: resolve promotion: load source project failed", err, slog.String("name", sourceName))
+		return promoteResolution{}, false
+	}
+	if sourceProject == "" || sourceProject != env.ProjectID {
+		writeError(w, http.StatusBadRequest, "app "+sourceName+" is not in the same project as environment "+envID+"; promotion only moves an image within one project. Move the app into that project, or pick an environment of the app's own project")
 		return promoteResolution{}, false
 	}
 
@@ -349,7 +391,12 @@ func (rt *Router) resolvePromotion(w http.ResponseWriter, r *http.Request, sourc
 			rt.internalError(w, "api: resolve promotion: load target failed", err, slog.String("name", targetName))
 			return promoteResolution{}, false
 		}
-		if target.ProjectID != env.ProjectID {
+		targetProject, err := rt.appProject(r.Context(), *target)
+		if err != nil {
+			rt.internalError(w, "api: resolve promotion: load target project failed", err, slog.String("name", targetName))
+			return promoteResolution{}, false
+		}
+		if targetProject != env.ProjectID {
 			writeError(w, http.StatusBadRequest, "target app "+targetName+" is not in the same project as environment "+envID)
 			return promoteResolution{}, false
 		}
@@ -367,7 +414,7 @@ func (rt *Router) resolvePromotion(w http.ResponseWriter, r *http.Request, sourc
 	switch len(candidates) {
 	case 0:
 		skipIdempotencyRecord(r)
-		writeError(w, http.StatusNotFound, "no app tagged with environment "+envID+" found in this project; specify ?target=<app-name>")
+		writePromoteRefusal(w, http.StatusNotFound, codePromoteNoTargetApp, env.Name, "no app tagged with environment "+env.Name+" found in this project; name a target app")
 		return promoteResolution{}, false
 	case 1:
 		return promoteResolution{source: *source, target: candidates[0], env: env}, true
@@ -376,7 +423,7 @@ func (rt *Router) resolvePromotion(w http.ResponseWriter, r *http.Request, sourc
 		for i, c := range candidates {
 			names[i] = c.Name
 		}
-		writeError(w, http.StatusBadRequest, "multiple apps tagged with environment "+envID+" in this project ("+strings.Join(names, ", ")+"); specify ?target=<app-name>")
+		writePromoteRefusal(w, http.StatusBadRequest, codePromoteMultipleTargets, env.Name, "multiple apps tagged with environment "+env.Name+" in this project ("+strings.Join(names, ", ")+"); name a target app")
 		return promoteResolution{}, false
 	}
 }
@@ -399,7 +446,8 @@ func (rt *Router) findPromotionCandidates(ctx context.Context, sourceName string
 		if s.Name == sourceName {
 			continue
 		}
-		if s.ProjectID == env.ProjectID && s.EnvironmentID == env.ID {
+		// An app tagged with env but given no project belongs to env's project.
+		if (s.ProjectID == env.ProjectID || s.ProjectID == "") && s.EnvironmentID == env.ID {
 			out = append(out, s)
 		}
 	}

@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { CodeBlock } from '@/components/ui/code-block'
 import type { RedisEntry, RedisValue } from '../../types/databaseViewer'
+import { Summary } from '@/components/ui/summary'
 
 type StringView = 'text' | 'json' | 'hex'
 
@@ -40,10 +41,10 @@ function JsonNode({ label, value }: { label?: string; value: unknown }) {
       : Object.entries(value)
     return (
       <details open className="ml-3">
-        <summary className="cursor-pointer font-mono text-xs">
+        <Summary className="font-mono text-xs">
           {prefix}
           {Array.isArray(value) ? `[${entries.length}]` : `{${entries.length}}`}
-        </summary>
+        </Summary>
         {entries.map(([k, v]) => (
           <JsonNode key={k} label={k} value={v} />
         ))}
@@ -62,7 +63,7 @@ function EntryRow({ type, e }: { type: string; e: RedisEntry }) {
   if (type === 'stream') {
     return (
       <details className="ml-1 py-0.5">
-        <summary className="cursor-pointer font-mono text-xs">{e.id}</summary>
+        <Summary className="font-mono text-xs">{e.id}</Summary>
         <div className="ml-4">
           {(e.pairs ?? []).map((p, i) => (
             <div key={i} className="break-all font-mono text-xs">

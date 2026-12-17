@@ -14,6 +14,11 @@ import { BrandTile } from '../../components/BrandLogoBadge'
 import { aiProviderBrand } from '../../lib/providerBrands'
 import { useAiConfig } from '../../queries/aiAssistantSettings'
 import { useAiProviders } from '../../queries/aiProviders'
+import {
+  SettingsPage,
+  SettingsPageIndex,
+  SettingsSectionList,
+} from '../../components/settingsKit/settingsPage'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { StatusBadge } from '@/components/ui/status-badge'
 
@@ -69,7 +74,7 @@ function HeaderStatus() {
 }
 
 function AiAssistantSettingsPage() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'settingsSections'])
   return (
     <PageTemplate
       icon={<BotGlassIcon size="1.4em" />}
@@ -85,7 +90,18 @@ function AiAssistantSettingsPage() {
       }
       status={<HeaderStatus />}
     >
-      <AiAssistantSettings />
+      <SettingsPage pageKey="settings-ai-assistant">
+        <div className="space-y-3">
+          <SettingsPageIndex
+            label={t('aiAssistantPage.sections.index', {
+              ns: 'settingsSections',
+            })}
+          />
+          <SettingsSectionList>
+            <AiAssistantSettings />
+          </SettingsSectionList>
+        </div>
+      </SettingsPage>
     </PageTemplate>
   )
 }

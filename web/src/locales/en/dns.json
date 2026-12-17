@@ -378,5 +378,42 @@
     "failedTitle": "The saved token cannot manage DNS yet",
     "missing": "Missing permissions:",
     "fix": "Fix the token: edit it in your provider dashboard, add the permissions above, then paste it here and save again."
+  },
+  "emptyState": {
+    "noProvider": {
+      "title": "Connect a DNS host",
+      "body": "Manage zones and records here with your provider's own API.",
+      "action": "Connect {{provider}}"
+    },
+    "noDomains": {
+      "title": "Add a domain first",
+      "body": "DNS starts with a domain. Add one, then connect its host.",
+      "action": "Add a domain"
+    },
+    "noZones": {
+      "title": "No zones yet",
+      "body": "Your provider is connected. Add a zone to start managing records."
+    },
+    "benefits": {
+      "records": "Edit records in one place",
+      "propagation": "See when name servers propagate",
+      "goLive": "Records added when apps go live"
+    },
+    "providersLabel": "DNS providers",
+    "connectProvider": "Connect {{provider}}",
+    "elsewhere": {
+      "title": "I manage DNS elsewhere",
+      "domainLabel": "Domain",
+      "show": "Show records",
+      "invalid": "Enter a domain such as example.com.",
+      "loading": "Loading records",
+      "failed": "Could not load the records.",
+      "none": "No public address is known yet, so there is nothing to add.",
+      "listLabel": "Records to add for {{domain}}",
+      "alternative": "or",
+      "copy": "Copy {{type}} record for {{name}}",
+      "copied": "Copied",
+      "placeholder": "example.com"
+    }
   }
 }

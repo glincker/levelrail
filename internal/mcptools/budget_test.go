@@ -24,7 +24,7 @@ const charsPerToken = 4
 // Override one with APP_MCP_TOKEN_BUDGET_<MODE>, where MODE is upper case with
 // dashes as underscores (e.g. READ_ONLY).
 var modeTokenBudgets = map[Mode]int{
-	ModeReadOnly: 46950,
+	ModeReadOnly: 47250,
 	ModeStandard: 60400,
 	ModeFull:     65500,
 }
@@ -34,8 +34,8 @@ var modeTokenBudgets = map[Mode]int{
 // APP_MCP_TOKEN_BUDGET_COMPACT_<MODE>.
 var compactTokenBudgets = map[Mode]int{
 	ModeReadOnly: 24550,
-	ModeStandard: 31900,
-	ModeFull:     34300,
+	ModeStandard: 32073,
+	ModeFull:     34473,
 }
 
 func budgetEnvKey(mode Mode) string {

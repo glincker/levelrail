@@ -1,18 +1,13 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { LinkGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { useIsRoot } from '@/hooks/useIsRoot'
 import { useStoredRaw, writeRaw } from '@/lib/usage/localStore'
 import { useUiMode } from '@/hooks/useUiMode'
 import { modeSuggestionQueryOptions } from '@/queries/modeSuggestion'
+import { SettingsSection } from '../settingsKit/SettingsSection'
 import { ModePicker } from './ModePicker'
 import { PackSuggestion } from './PackSuggestion'
 
@@ -21,22 +16,24 @@ const LEGACY_DISMISSED_KEY = 'shell.mode.legacyDismissed'
 /** ModeSettingsCard changes the mode any time, with the same diff view as first run. */
 export function ModeSettingsCard() {
   const { t } = useTranslation('dashboard')
+  const { t: ts } = useTranslation(['settings', 'settingsSections'])
   const { mode, legacy } = useUiMode()
   const asked = useStoredRaw(LEGACY_DISMISSED_KEY) !== null
   const [key, setKey] = useState(0)
   const isRoot = useIsRoot()
   const detected = useQuery(modeSuggestionQueryOptions(isRoot)).data?.mode
+  const summary = mode
+    ? t('mode.current', { mode: t(`mode.modes.${mode}.name`) })
+    : t('mode.none')
   return (
-    <Card size="sm">
-      <CardHeader>
-        <CardTitle>{t('mode.title')}</CardTitle>
-        <CardDescription>
-          {mode
-            ? t('mode.current', { mode: t(`mode.modes.${mode}.name`) })
-            : t('mode.none')}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+    <SettingsSection
+      id="mode"
+      icon={<LinkGlassIcon size="1.4em" />}
+      title={ts('general.sections.mode.title', { ns: 'settingsSections' })}
+      summary={summary}
+      description={summary}
+    >
+      <div className="px-4 py-3">
         {legacy && !asked ? (
           <div
             role="note"
@@ -64,7 +61,7 @@ export function ModeSettingsCard() {
           }}
         />
         {mode ? <PackSuggestion mode={mode} /> : null}
-      </CardContent>
-    </Card>
+      </div>
+    </SettingsSection>
   )
 }

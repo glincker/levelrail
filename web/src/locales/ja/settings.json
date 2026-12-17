@@ -1,4 +1,406 @@
 {
+  "email": {
+    "title": "メール",
+    "description": "バックエンドのアラート通知とパスワード再設定メールの送信に使われます。既定ではオフです。APP_SMTP_* 環境変数で起動したコントロールプレーンは、この設定を保存するまで引き続き動作します。",
+    "helpLabel": "メール通知のヘルプ",
+    "backendLabel": "バックエンド",
+    "backendNotConfigured": "未設定",
+    "smtp": {
+      "label": "SMTP",
+      "presetsLabel": "既知のプロバイダーをクイック入力",
+      "host": "ホスト",
+      "port": "ポート",
+      "username": "ユーザー名",
+      "from": "送信元アドレス",
+      "password": "パスワード",
+      "passwordSet": "パスワードは設定済みです。そのまま残す場合は空欄のままにしてください。",
+      "passwordUnset": "パスワードはまだ設定されていません。"
+    },
+    "ses": {
+      "label": "AWS SES",
+      "region": "リージョン",
+      "accessKeyId": "アクセスキー ID",
+      "from": "送信元アドレス",
+      "secretAccessKey": "シークレットアクセスキー",
+      "secretSet": "シークレットキーは設定済みです。そのまま残す場合は空欄のままにしてください。",
+      "secretUnset": "シークレットキーはまだ設定されていません。"
+    },
+    "resend": {
+      "label": "Resend",
+      "from": "送信元アドレス",
+      "apiKey": "API キー",
+      "apiKeySet": "API キーは設定済みです。そのまま残す場合は空欄のままにしてください。",
+      "apiKeyUnset": "API キーはまだ設定されていません。"
+    },
+    "save": "保存",
+    "saving": "保存中...",
+    "saveSuccess": "メール設定を保存しました。",
+    "test": {
+      "title": "テストメールを送信",
+      "description": "上で保存したバックエンドを使って実際のメールを 1 通送信します。アラート通知やパスワード再設定と同じ経路を使います。",
+      "placeholder": "you@yourdomain.com",
+      "send": "テストメールを送信",
+      "sending": "送信中...",
+      "success": "{{to}} にテストメールを送信しました。"
+    },
+    "comingSoon": "通知の選択肢は今後追加予定です。カスタムメールテンプレート、送信レート制限、アラートごとの頻度設定などを検討しています。",
+    "channelsCta": "代わりに Slack、Discord、Webhook の通知をお探しですか？",
+    "channelsLink": "通知チャネル",
+    "wizard": {
+      "intro": "パスワード再設定とアラートメールは SMTP サーバー経由で送信されます。サーバー情報を入力して保存し、次に進む前に実際の受信トレイへテストメールを送信してください。",
+      "configured": "保存済みのバックエンド: {{backend}}。",
+      "others": "代わりに AWS SES や Resend を使いますか？",
+      "othersLink": "メール設定の全体を開きます。"
+    }
+  },
+  "orphans": {
+    "title": "残存リソース",
+    "description": "どのアプリやデータベースにも紐づいていないコンテナ、ボリューム、証明書です。猶予期間を過ぎて紐づきがないままだと自動的に削除されます。データベースのデータボリュームは削除されません。",
+    "empty": "残存リソースはありません。すべてのコンテナとボリュームが稼働中のアプリまたはデータベースに紐づいています。",
+    "emptyTitle": "孤立したリソースはありません",
+    "localNode": "このノード",
+    "kind": {
+      "container": "コンテナ",
+      "volume": "ボリューム",
+      "certificate": "証明書"
+    },
+    "reason": {
+      "service_deleted": "アプリが削除されました",
+      "database_deleted": "データベースが削除されました",
+      "misplaced": "アプリが別のノードに移動しました",
+      "stale_generation": "稼働中のアプリの古いリリース",
+      "unmanaged": "ここで作成されていません",
+      "foreign_instance": "別のコントロールプレーンのもの",
+      "unrecognized_name": "認識されない名前",
+      "unreferenced_volume": "もう参照されていません",
+      "unserved_certificate": "もう配信されていません"
+    },
+    "status": {
+      "kept": "保持中",
+      "due": "削除予定",
+      "grace": "猶予期間中"
+    },
+    "more_one": "ほか {{count}} 件は表示されていません。",
+    "more_other": "ほか {{count}} 件は表示されていません。",
+    "dryRun": "ドライラン",
+    "reapNow_one": "削除予定の {{count}} 件を今すぐ削除",
+    "reapNow_other": "削除予定の {{count}} 件を今すぐ削除",
+    "toast": {
+      "dryRun_one": "ドライラン: {{count}} 件のリソースが削除される予定です。",
+      "dryRun_other": "ドライラン: {{count}} 件のリソースが削除される予定です。",
+      "reaped_one": "残存リソースを {{count}} 件削除しました。",
+      "reaped_other": "残存リソースを {{count}} 件削除しました。"
+    }
+  },
+  "authEngine": {
+    "title": "サインインエンジン",
+    "description": "サインイン、セッション、API トークン、二要素認証、パスキーは認証ライブラリ {{version}} で動作しています。",
+    "available": "利用可能",
+    "unavailable": "利用不可",
+    "totp": "二要素認証 (TOTP)",
+    "passkeys": "パスキー",
+    "oauth": "OAuth サインイン"
+  },
+  "iamTemplates": {
+    "trigger": "テンプレートから追加",
+    "title": "テンプレートからポリシーを追加",
+    "description": "既製のポリシーを選択します。今すぐユーザーやトークンに割り当てることも、後でポリシー一覧から割り当てることもできます。",
+    "loading": "テンプレートを読み込んでいます。",
+    "loadError": "ポリシーテンプレートを読み込めませんでした。",
+    "templateLabel": "テンプレート",
+    "paramLabel": "{{name}}",
+    "paramPlaceholder": "例: env_dev",
+    "effectTitle": "このポリシーの効果",
+    "effectLine": "{{resources}} に対して {{actions}} を {{effect}}",
+    "allow": "許可",
+    "deny": "拒否",
+    "previewTitle": "ポリシードキュメント",
+    "attachTitle": "割り当て先",
+    "attachNone": "まだ割り当てない",
+    "attachUser": "ユーザー",
+    "attachToken": "トークン",
+    "attachIdLabel": "ユーザーまたはトークンの ID",
+    "attachIdRequired": "割り当て先の ID を入力するか、「まだ割り当てない」を選んでください。",
+    "paramRequired": "{{name}} は必須です。",
+    "apply": "ポリシーを作成",
+    "applying": "作成中です。",
+    "cancel": "キャンセル",
+    "toastCreated": "ポリシー「{{name}}」を作成しました。",
+    "toastCreatedAttached": "ポリシー「{{name}}」を作成して割り当てました。"
+  },
+  "aiControl": {
+    "title": "AI の制御",
+    "description": "エージェントと組み込みアシスタントがこのインスタンスで何をできるかを決めます。トークンの権限に関係なく、サーバーがすべてのリクエストでこの設定を適用します。",
+    "navDescription": "エージェントのアクセスをオフ、読み取り専用、または許可に設定し、選んだ環境に限定します。",
+    "modeLabel": "エージェントのアクセス",
+    "modes": {
+      "off": {
+        "label": "オフ",
+        "description": "エージェントのリクエストはすべて拒否されます。人の操作には影響しません。"
+      },
+      "observe": {
+        "label": "閲覧",
+        "description": "エージェントはアプリ、ログ、メトリクスを読み取れますが、シークレットは読み取れず、何も変更できません。"
+      },
+      "operate": {
+        "label": "操作",
+        "description": "エージェントは下の環境で読み取り、書き込み、デプロイができます。root の使用、シークレット、バックアップ、インスタンス設定の変更はできません。"
+      },
+      "admin": {
+        "label": "管理",
+        "description": "エージェントは下の環境で、トークンが持つすべての権限を使えます。保護されたデプロイは、引き続き人による承認が必要です。"
+      }
+    },
+    "adminUnavailable": "管理モードには、サーバーで実験的機能 ai-control を有効にする必要があります。",
+    "envKindsLabel": "エージェントが操作できる環境",
+    "envKindsDescription": "操作と管理に適用されます。環境のないアプリは「カスタム」として扱われます。",
+    "kinds": {
+      "dev": "開発",
+      "test": "テスト",
+      "uat": "UAT",
+      "production": "本番",
+      "preview": "プレビュー",
+      "custom": "カスタム"
+    },
+    "save": "変更を保存",
+    "saving": "保存中...",
+    "saved": "AI の制御設定を保存しました。",
+    "pause": "すべてのエージェントを一時停止",
+    "paused": "すべてのエージェントを一時停止しました。",
+    "agentTokens": "エージェントトークン",
+    "agentTokensCount_one": "エージェントトークンが {{count}} 件あります。",
+    "agentTokensCount_other": "エージェントトークンが {{count}} 件あります。",
+    "updatedBy": "最終変更: {{name}}",
+    "viewAudit": "監査ログでエージェントの操作を確認",
+    "revoke": {
+      "button": "すべてのエージェントトークンを失効",
+      "title": "すべてのエージェントトークンを失効しますか？",
+      "description": "エージェントのラベルが付いたトークンはすべてすぐに使えなくなります。この操作は取り消せません。組み込みアシスタントは引き続き動作します。",
+      "cancel": "キャンセル",
+      "confirm": "トークンを失効",
+      "revoking": "失効中...",
+      "done_one": "エージェントトークンを {{count}} 件失効しました。",
+      "done_other": "エージェントトークンを {{count}} 件失効しました。"
+    },
+    "loadFailed": "AI の制御設定を読み込めませんでした。"
+  },
+  "tables": {
+    "users": "ユーザー",
+    "invites": "保留中の招待",
+    "organizations": "組織",
+    "backupTargets": "バックアップ先",
+    "storageDestinations": "ストレージの保存先",
+    "notificationChannels": "通知チャネル",
+    "alertHistory": "アラート履歴"
+  },
+  "tokens": {
+    "scopeChip": {
+      "platform": "プラットフォーム",
+      "team": "チーム: {{name}}",
+      "project": "プロジェクト: {{name}}"
+    },
+    "tableLabel": "API トークン",
+    "lastIp": "最終 IP",
+    "server": "サーバー",
+    "emptyTitle": "トークンはまだありません",
+    "emptyBody": "CLI、CI、または MCP 連携用に、範囲を限定して取り消し可能な認証情報を作成します。",
+    "name": "名前",
+    "agent": "エージェント",
+    "abilities": "権限",
+    "created": "作成日",
+    "lastUsed": "最終使用",
+    "expires": "有効期限",
+    "status": "状態",
+    "actions": "操作",
+    "none": "なし",
+    "never": "なし",
+    "active": "有効",
+    "activeNow": "現在有効",
+    "revoked": "失効済み",
+    "create": {
+      "title": "トークンを作成",
+      "description": "CLI、CI、または MCP 連携用に、範囲を限定して取り消し可能な認証情報を作成します。",
+      "submit": "トークンを作成",
+      "submitting": "作成中...",
+      "name": "名前",
+      "namePlaceholder": "例: ci-deploy",
+      "nameRequired": "名前は必須です",
+      "expiration": "有効期限",
+      "never": "無期限",
+      "days_one": "{{count}} 日",
+      "days_other": "{{count}} 日",
+      "minutes_one": "{{count}} 分",
+      "minutes_other": "{{count}} 分",
+      "hours_one": "{{count}} 時間",
+      "hours_other": "{{count}} 時間",
+      "agent": "エージェント名（任意）",
+      "agentPlaceholder": "例: Claude Code",
+      "agentTooLong": "64 文字以内で入力してください",
+      "agentTipLabel": "エージェント名について",
+      "agentTip": "AI エージェントに発行したトークンには、「Claude Code」などのラベルを付けてください。この名前はここと、トークンが行うすべての監査ログに表示されるため、エージェントによる変更と人による変更を区別できます。",
+      "abilityRequired": "権限を 1 つ以上選択してください",
+      "rootExclusive": "root は他の権限と組み合わせられません",
+      "signInApprove": "サインインを承認",
+      "signInApproveHint": "このトークンで、サインイン用のコードを表示し、CLI から新しいブラウザーを承認できるようになります。root には含まれず、デバイスログインでは付与されません。30 日以内に失効する必要があり、パスワードを変更またはリセットしたとき、または他のセッションをサインアウトしたときに取り消されます。",
+      "signInApproveExpiry": "サインインを承認するトークンは 30 日以内に失効する必要があります",
+      "signInApproveAgent": "サインインを承認するトークンはエージェントに発行できません",
+      "secretsReveal": "シークレットの値を表示",
+      "secretsRevealHint": "このトークンでシークレットの値を読み取れるようになります。ただし、サーバーがトークンによる表示を許可している場合（APP_SECRET_REVEAL_TOKENS=on）に限り、リクエストにあなたのパスワードが含まれている必要があります。表示のたびに監査されます。root には含まれません。",
+      "secretsRevealNeedsSensitive": "シークレットの表示には read:sensitive も必要です",
+      "allowChanges": "変更を許可",
+      "readOnlyNote": "読み取り専用: このトークンはアプリ、デプロイ、ログを表示できますが、何も変更できません。",
+      "allowChangesOn": "このトークンは設定を変更できます。変更できる内容を下で正確に選んでください。",
+      "allowChangesWarning": "変更できるトークンは、それを持つ者に悪用される可能性があります。ログや環境変数の文字列にだまされた AI アシスタントも含まれます。連携に必要なものだけを許可してください。"
+    },
+    "devFixtureBadge": "開発用フィクスチャ、ローカルのみ",
+    "devFixtureRootWarning": "公開されているシークレットによる完全なアクセス権です。このサーバーをネットワークに公開しないでください。",
+    "devFixtureGroup": "開発用フィクスチャのトークン",
+    "devFixtureGroupCount_one": "{{count}} 件のトークン",
+    "devFixtureGroupCount_other": "{{count}} 件のトークン",
+    "devFixtureGroupBody": "公開されているシークレットを使い、ローカルテスト用に作成されています。リリースビルドでは作成されません。無視して問題ありません。",
+    "rotate": "ローテーション",
+    "rotateLabel": "{{name}} をローテーション",
+    "access": {
+      "read_only": "読み取り専用",
+      "can_change": "変更可能"
+    },
+    "revoke": "Revoke",
+    "rowActions": "Actions for {{name}}"
+  },
+  "hostFirewall": {
+    "title": "ホストファイアウォール",
+    "description": "このサーバーの ufw ファイアウォールをオンまたはオフにします。オンにする前に SSH、コントロールプレーンのポート、HTTP/3 を許可するため、締め出されることはありません。",
+    "statusOn": "オン",
+    "statusOff": "オフ",
+    "defaultIncoming": "受信トラフィックの既定値: {{policy}}",
+    "required": "開いたままにするポート",
+    "turnOn": "ファイアウォールをオンにする",
+    "turnOff": "ファイアウォールをオフにする",
+    "confirmOnTitle": "ファイアウォールをオンにしますか？",
+    "confirmOnBody": "このサーバーで以下のコマンドが順番に実行されます。ファイアウォールをオンにする前に SSH が許可されます。",
+    "confirmOffTitle": "ファイアウォールをオフにしますか？",
+    "confirmOffBody": "このサーバーのすべてのポートに再び到達できるようになります。実行されるコマンド:",
+    "cancel": "キャンセル",
+    "confirm": "確認",
+    "enabledToast": "ファイアウォールはオンです",
+    "disabledToast": "ファイアウォールはオフです",
+    "failedToast": "ファイアウォールを変更できませんでした",
+    "missingHelp": "このサーバーのファイアウォールをここから管理するには ufw をインストールしてください。または、クラウドプロバイダーのファイアウォールを使用してください。",
+    "sshNote": "SSH が別のポートで動いていますか？この機能をオンにする前に、コントロールプレーンで APP_FIREWALL_SSH_PORTS を設定してください。",
+    "published": "公開ポート",
+    "allowed": "許可",
+    "notAllowed": "許可しない",
+    "localOnly": "ローカルのみ",
+    "notFiltered": "フィルタリングなし",
+    "notChecked": "未確認",
+    "statusUnmanaged": "{{backend}}（読み取り専用）",
+    "statusNone": "ファイアウォールなし",
+    "guidance": "このサーバーで自分で確認して実行するコマンドです。Levelrail は実行しません。",
+    "unmanagedHelp": "Levelrail が管理するのは ufw のみのため、このファイアウォールは変更されません。以下のポートは、ルールで許可が必要なものです。",
+    "noneHelp": "このプロセスが読み取れるファイアウォールツールが見つからなかったため、クラウドプロバイダーがフィルタリングしない限り、公開されたすべてのポートに到達できます。このページから管理するには、ここに ufw をインストールしてください。"
+  },
+  "setupNext": {
+    "heading": "次のステップ",
+    "email": {
+      "title": "送信メールを設定",
+      "description": "パスワード再設定とアラートメールには SMTP サーバーが必要です。プロバイダーを選んでテストメールを送信してください。"
+    },
+    "alerts": {
+      "title": "アラートを設定",
+      "description": "デプロイが失敗したときに、Slack、Discord、メール、または Webhook でメッセージを受け取ります。"
+    },
+    "backups": {
+      "title": "バックアップ先を追加",
+      "description": "データベースとボリュームのバックアップを S3 互換ストレージに向けます。"
+    },
+    "team": {
+      "title": "チームを招待",
+      "description": "共有アカウントを使う代わりに、チームメンバーごとに個別のアカウントを用意します。"
+    }
+  },
+  "databaseUpgrades": {
+    "title": "データベースのアップグレード",
+    "description": "独自の設定を持たないすべてのデータベースに適用される既定のアップグレードポリシーです。",
+    "loadFailed": "プラットフォームのアップグレードポリシーを読み込めませんでした: {{error}}",
+    "formTitle": "プラットフォームの既定ポリシー",
+    "formDescription": "データベースは、アップグレードタブで個別に上書きするまでこの設定を引き継ぎます。変更できるのはプラットフォームの所有者だけです。"
+  },
+  "githubApp": {
+    "manageAccess": "リポジトリへのアクセスを管理",
+    "manageAccessHint": "リポジトリが見つかりませんか？GitHub で、このアプリに見せるリポジトリを選んでから戻ってください。",
+    "personal": "個人アカウント",
+    "organization": "組織",
+    "connected": "接続済み",
+    "owner": {
+      "legend": "GitHub でアプリを所有するアカウント",
+      "personal": "自分の個人アカウント",
+      "organization": "組織",
+      "orgLogin": "組織のログイン名",
+      "orgPlaceholder": "acme-inc",
+      "orgHelp": "デプロイ元にする組織です。その組織で GitHub アプリを作成する権限が必要です。",
+      "orgInvalid": "組織のログイン名を使用してください。英数字とハイフンで、39 文字以内です。",
+      "allowOthers": "他のアカウントと組織にもインストールを許可",
+      "publicHelp": "どの GitHub アカウントや組織でもこのアプリをインストールできます。複数の組織からデプロイする場合に選んでください。",
+      "privatePersonalHelp": "非公開: このアプリは個人アカウントにだけインストールできます。組織からデプロイするには、上で組織を選ぶか、他のアカウントを許可してください。",
+      "privateOrgHelp": "非公開: このアプリはこの組織にだけインストールできます。個人アカウントや他の組織にもインストールするには、他のアカウントを許可してください。"
+    },
+    "preview": {
+      "title": "GitHub に接続する前に確認",
+      "description": "GitHub の確認ページでは、アプリ名だけを変更できます。それ以外の下記の項目は、ブラウザーがこのページを離れる前に確定します。",
+      "loadError": "プレビューを読み込めませんでした。",
+      "instance": "GitHub のインスタンス",
+      "instanceHelp": "github.com を使う場合は空欄にしてください。セルフホストの GitHub Enterprise Server も使えます。例: https://github.example.com",
+      "appName": "アプリ名",
+      "appNameHelp": "GitHub の確認ページでも変更できる唯一の項目です。",
+      "homepage": "ホームページ",
+      "callback": "コールバック",
+      "setup": "セットアップ",
+      "webhook": "Webhook",
+      "webhookInactive": "宣言済み、まだ有効ではありません",
+      "permissions": "要求する権限",
+      "continue": "GitHub に進む"
+    },
+    "notInstalled": "アプリは作成されましたが、まだアカウントや組織にインストールされていません。GitHub でインストールを完了すると、リポジトリを選べます。非公開のアプリは、それを所有するアカウントや組織にだけインストールできます。"
+  },
+  "dockerGuard": {
+    "title": "Docker API ガード",
+    "description": "このコントロールプレーンが送るすべての Docker リクエストは、特権コンテナ、ホストの名前空間、保護されたホストマウントをブロックする許可リストを通ります。",
+    "modeLabel": "ガードのモード",
+    "modes": {
+      "enforce": {
+        "label": "適用",
+        "description": "ルールで拒否されるリクエストを、Docker に届く前に拒否します。"
+      },
+      "audit": {
+        "label": "監査",
+        "description": "すべて許可し、適用モードなら拒否されていたものを記録します。"
+      },
+      "off": {
+        "label": "オフ",
+        "description": "ガードは動作しません。再起動後に反映されます。"
+      }
+    },
+    "notConfigured": "このコントロールプレーンはガードなしで起動されました。",
+    "restartRequired": "保存されたモードと実行中のモードが異なります。反映するにはコントロールプレーンを再起動してください。",
+    "readyToEnforce": "監査モードでは、過去 {{days}} 日間に拒否されるはずのリクエストはありませんでした。頻度の低いジョブは対象外です。適用モードにしても安全と考えられます。",
+    "pinned": "モードはサーバーの APP_DOCKER_GUARD で設定されています。ここで変更するには、その設定を解除してください。",
+    "windowTitle": "フラグが付いたリクエスト（過去 {{days}} 日）",
+    "windowEmpty": "フラグが付いたものはありません。",
+    "windowUnknown": "不明: 監査ログを読み取れなかったため、ガードが何を検出したかは判断できません。",
+    "ruleCounts": "拒否されるはずが {{wouldDeny}} 件、拒否済みが {{denied}} 件",
+    "save": "モードを保存",
+    "saving": "保存中...",
+    "saved": "Docker ガードのモードを保存しました",
+    "viewAudit": "監査ログで確認"
+  },
+  "githubAppOrg": {
+    "addOrg": "組織を追加",
+    "addOrgHelp": "GitHub には、インストールできるアカウントが表示されます。組織を選んでください。オーナーでない場合、リクエストは GitHub によってオーナーに送られます。",
+    "privateTitle": "この GitHub アプリは非公開のため、所有するアカウントにしかインストールできません。",
+    "privateBody": "組織を追加するには、アプリの詳細設定を開き、「公開にする（任意のアカウント）」を選んでからこのタブに戻ってください。「組織を追加」が表示されます。または、組織が所有する新しいアプリを登録してください。",
+    "makePublic": "GitHub でアプリを公開する",
+    "noSlug": "この接続は、Levelrail がアプリのインストールリンクを記憶する前に登録されたものです。ここで組織を追加するには、上でアプリを再接続するか（または手動セットアップを使って）ください。"
+  },
   "nav": {
     "areas": {
       "general": {
@@ -56,14 +458,16 @@
         "description": "プロフィールとパスワード。"
       },
       "iam-policies": {
-        "title": "IAM ポリシー"
+        "title": "IAM ポリシー",
+        "description": "トークン自体の権限の上に重ねる、リソース単位の許可と拒否のアクセス制御です。"
       },
       "security": {
         "title": "セキュリティ",
         "description": "セッションとログイン保護。"
       },
       "security-runtime": {
-        "title": "セキュリティとランタイム"
+        "title": "セキュリティとランタイム",
+        "description": "Webhook のリプレイ防止、バインドマウントの制限などの保護機能です。既定でオンです。"
       },
       "security-center": {
         "title": "セキュリティセンター",
@@ -78,17 +482,20 @@
         "description": "QR コードでスマートフォンをペアリングし、ペアリング済みの端末を取り消します。"
       },
       "plugins": {
-        "title": "プラグイン"
+        "title": "プラグイン",
+        "description": "署名済みプラグインをインストールし、できることを承認して、公開者の鍵を信頼します。"
       },
       "agents": {
         "title": "エージェント",
         "description": "MCP 経由で AI エージェントを接続し、そのトークンを管理します。"
       },
       "ai-control": {
-        "title": "AI 制御"
+        "title": "AI 制御",
+        "description": "エージェントのアクセスをオフ、読み取り専用、または許可に設定し、選んだ環境に限定します。"
       },
       "cli-access": {
-        "title": "CLI アクセス"
+        "title": "CLI アクセス",
+        "description": "{{cliName}} auth login で開始されたログインを承認または拒否します。"
       },
       "api-explorer": {
         "title": "API エクスプローラー",
@@ -115,14 +522,16 @@
         "description": "SAML ID プロバイダー、ディレクトリ同期、グループロール。"
       },
       "session-policy": {
-        "title": "セッションポリシー"
+        "title": "セッションポリシー",
+        "description": "チームごとのアイドルタイムアウト、セッションの有効期間、許可するネットワーク、必須の MFA です。"
       },
       "organizations": {
         "title": "組織",
         "description": "関連するプロジェクトを組織にまとめます。"
       },
       "environments": {
-        "title": "環境"
+        "title": "環境",
+        "description": "開発、テスト、UAT、本番の環境と、保護する環境を設定します。"
       },
       "stacks": {
         "title": "スタック",
@@ -137,7 +546,8 @@
         "description": "Git ベースの deploy 用のプライベートリポジトリアクセス。"
       },
       "gitlab-app": {
-        "title": "GitLab App"
+        "title": "GitLab App",
+        "description": "Git ベースのデプロイ用に、gitlab.com またはセルフホストのプロジェクトへのアクセスを設定します。"
       },
       "bitbucket-app": {
         "title": "Bitbucket App",
@@ -152,14 +562,16 @@
         "description": "Git ベースの deploy 用のセルフホスト Forgejo リポジトリアクセス。"
       },
       "bitbucket-server-app": {
-        "title": "Bitbucket Server"
+        "title": "Bitbucket Server",
+        "description": "個人アクセストークンを使って、Bitbucket Server と Data Center のリポジトリにアクセスします。"
       },
       "notification-channels": {
         "title": "通知チャンネル",
         "description": "Slack、Discord、Telegram、Webhook、メールのアラート。"
       },
       "deploy-policies": {
-        "title": "deploy ポリシー"
+        "title": "deploy ポリシー",
+        "description": "すべてのデプロイの前にチェックされるガードレールです。レジストリ、プローブ、制限、マウント、ラベルを対象にします。"
       },
       "deploy-freezes": {
         "title": "デプロイ凍結",
@@ -170,24 +582,28 @@
         "description": "ビルドのタイムアウトと同時実行数。"
       },
       "maintenance": {
-        "title": "計画メンテナンス"
+        "title": "計画メンテナンス",
+        "description": "停止を計画し、ダッシュボードとステータスページに表示して、デプロイを保留します。"
       },
       "status-page": {
-        "title": "ステータスページ"
+        "title": "ステータスページ",
+        "description": "コンポーネントの状態、稼働率、インシデントを表示する、任意の公開ページです。"
       },
       "backup-targets": {
         "title": "バックアップ先",
         "description": "マネージドデータベースのバックアップ用の S3 互換バケット。"
       },
       "storage": {
-        "title": "ストレージの保存先"
+        "title": "ストレージの保存先",
+        "description": "ログのアーカイブとバックアップ用の AWS S3、R2、B2、MinIO、Wasabi のバケットです。"
       },
       "registry-credentials": {
         "title": "レジストリ認証情報",
         "description": "build.type: image でプライベートイメージを取得します。"
       },
       "node-providers": {
-        "title": "クラウドノードプロバイダー"
+        "title": "クラウドノードプロバイダー",
+        "description": "ノードを自動でプロビジョニングするための Hetzner と DigitalOcean のトークンです。"
       },
       "registry": {
         "title": "コンテナレジストリ",
@@ -214,19 +630,24 @@
         "description": "受信ポートを開けずにこのコントロールプレーンを公開します。"
       },
       "vault": {
-        "title": "Vault"
+        "title": "Vault",
+        "description": "外部の HashiCorp Vault インスタンスから、アプリのシークレットをその場で解決します。"
       },
       "data-export": {
-        "title": "データエクスポート"
+        "title": "データエクスポート",
+        "description": "ログ、監査イベント、メトリクスを Loki、syslog、Webhook、バケット、または OTLP コレクターに送信します。"
       },
       "event-webhooks": {
-        "title": "イベント Webhook"
+        "title": "イベント Webhook",
+        "description": "プラットフォームイベントの署名済み HTTPS コールバックです。再試行と配信ログがあります。"
       },
       "traffic-export": {
-        "title": "トラフィックエクスポート"
+        "title": "トラフィックエクスポート",
+        "description": "リクエストの記録を PostHog、OpenTelemetry、または Webhook にストリーミングします。既定では訪問者の情報は含みません。"
       },
       "observability": {
-        "title": "オブザーバビリティ"
+        "title": "オブザーバビリティ",
+        "description": "リモート読み取りの接続情報と、お使いの Grafana へのリンクです。"
       },
       "ai-assistant": {
         "title": "AI アシスタント",
@@ -241,39 +662,48 @@
         "description": "システムの状態と設定。"
       },
       "control-plane-backup": {
-        "title": "コントロールプレーンのバックアップ"
+        "title": "コントロールプレーンのバックアップ",
+        "description": "このインスタンスのスナップショット、サーバー外へのバックアップ、鍵の預託、復元訓練です。"
       },
       "dr-report": {
-        "title": "復旧レポート"
+        "title": "復旧レポート",
+        "description": "サーバー全体のリカバリを計画して実行し、復元された内容を確認します。"
       },
       "control-plane-health": {
-        "title": "コントロールプレーンの状態"
+        "title": "コントロールプレーンの状態",
+        "description": "ゴルーチン、データベースの遅延、再調整の遅れ、ストリームの負荷を修正案とともに表示します。"
       },
       "system-status": {
-        "title": "Doctor"
+        "title": "Doctor",
+        "description": "修正案付きのヘルスチェックです。Docker、ディスク、ポート、証明書、バックアップ、ノードを確認します。"
       },
       "firewall": {
-        "title": "ファイアウォール"
+        "title": "ファイアウォール",
+        "description": "ポート、プロトコル、送信元による許可または拒否のルールで、このノードに反映されます。"
       },
       "containers": {
-        "title": "コンテナ"
+        "title": "コンテナ",
+        "description": "このノード上のすべてのコンテナです。このプラットフォームで管理されているかどうかは問いません。"
       },
       "cleanup": {
-        "title": "クリーンアップ"
+        "title": "クリーンアップ",
+        "description": "保存データの保持期間、プレビュー、実行履歴に加え、ディスクと Docker のクリーンアップです。"
       },
       "addons": {
         "title": "アドオン",
         "description": "追加の表示言語など、インストール済みのアドオンパックです。"
       },
       "platform": {
-        "title": "プラットフォーム"
+        "title": "プラットフォーム",
+        "description": "HTTPS、イングレス、アドレス、DNS プロバイダーの状態です。すべてのプラットフォーム設定を検索できます。"
       },
       "domains": {
         "title": "ドメイン",
         "description": "プラットフォームの ingress: ダッシュボードのドメインと ACME 証明書。"
       },
       "certificates": {
-        "title": "TLS 証明書"
+        "title": "TLS 証明書",
+        "description": "すべてのドメインの証明書を 1 か所で管理します。有効期限、発行元、今すぐ更新、カスタム証明書のアップロード、発行の上限を確認できます。"
       },
       "infrastructure": {
         "title": "Infrastructure as Code",
@@ -300,13 +730,16 @@
         "description": "すべてのセッションと API トークンについて、誰が何を変更したか。"
       },
       "integrations": {
-        "title": "連携"
+        "title": "連携",
+        "description": "接続されているすべてのサービス、その状態と有効期限、追加できる場所です。"
       },
       "git-connections": {
-        "title": "Git 接続"
+        "title": "Git 接続",
+        "description": "GitHub、GitLab、Bitbucket、Gitea、Forgejo のアカウントを 1 か所で管理します。"
       },
       "benchmarks": {
-        "title": "ベンチマーク"
+        "title": "ベンチマーク",
+        "description": "保存されたベンチマーク実行結果です。ホスト、ビルド、制限、比較ビューを確認できます。"
       },
       "appearance": {
         "title": "外観",
@@ -315,6 +748,18 @@
       "azure-devops-app": {
         "title": "Azure DevOps",
         "description": "個人用アクセストークンによる Azure DevOps リポジトリアクセス。"
+      },
+      "ssh-keys": {
+        "title": "SSH 鍵",
+        "description": "このアカウントに保存した公開鍵の一覧表示、追加、削除。"
+      },
+      "trusted-cas": {
+        "title": "信頼するCA",
+        "description": "システムのルート証明書に加えてこのサーバーが信頼するルートCA証明書です。"
+      },
+      "own-certificates": {
+        "title": "独自の証明書",
+        "description": "独自のワイルドカード証明書と社内 CA 証明書を対象の全ホストに配信します。"
       }
     },
     "search": "設定を検索",
@@ -333,10 +778,235 @@
     "noMatchDescription": "別の言葉を試すか、検索をクリアしてすべての領域を表示してください。",
     "searchLoading": "設定を検索しています",
     "searchFailedTitle": "検索を完了できませんでした",
+    "searchFailedDescription": "メニュー内で見つかった候補を表示しています。もう一度全体検索を試してください。",
     "retry": "再試行",
     "title": "設定",
     "description": "アカウント、チーム、プラットフォームの設定。",
     "jumpTo": "領域へ移動"
+  },
+  "mobileDevices": {
+    "title": "モバイル端末",
+    "description": "このサーバーとペアリングされたスマートフォンです。それぞれが有効期限付きのトークンを持ち、状態の確認、アプリの再起動、デプロイ、ロールバックができます。root として動作したり、シークレットを表示したり、サインインを承認したりすることはできません。",
+    "pair": "端末をペアリング",
+    "pairFailed": "ペアリングコードを作成できませんでした",
+    "pairingTitle": "ペアリングコード",
+    "pairingHint": "モバイルアプリにこのコードを入力するか、スマートフォンでリンクを開いてください。1 回だけ使えて、{{time}} に期限切れになります。",
+    "codeLabel": "コード",
+    "linkLabel": "ペアリングリンク",
+    "serverLabel": "サーバーのアドレス",
+    "copy": "コピー",
+    "copied": "コピーしました",
+    "done": "完了",
+    "emptyTitle": "ペアリングされた端末はありません",
+    "emptyDescription": "端末をペアリングすると、スマートフォンから状態を確認し、アプリの再起動、デプロイ、ロールバックができます。",
+    "colName": "名前",
+    "colPlatform": "プラットフォーム",
+    "colCreated": "ペアリング日",
+    "colLastSeen": "最終確認",
+    "colExpires": "有効期限",
+    "never": "なし",
+    "expired": "期限切れ",
+    "revoke": "失効",
+    "revokeTitle": "{{name}} を失効しますか？",
+    "revokeDescription": "このスマートフォンはすぐにアクセスできなくなり、再びペアリングが必要になります。",
+    "revoked": "{{name}} を失効しました",
+    "devicesTitle": "Paired devices",
+    "devicesCount_one": "{{count}} device",
+    "devicesCount_other": "{{count}} devices",
+    "rowActions": "Actions for {{name}}"
+  },
+  "oauthPage": {
+    "eyebrow": "サインイン",
+    "title": "OAuth サインイン",
+    "description": "パスワードの代わりに、Google、GitHub、Microsoft、またはセルフホストの ID プロバイダーでサインインできるようにします。各ユーザーにできることは、チームのロールと IAM ポリシーで決まります。",
+    "connectedCount_one": "{{count}} 件のプロバイダーが接続済み",
+    "connectedCount_other": "{{count}} 件のプロバイダーが接続済み",
+    "rail": {
+      "label": "サインインの概要",
+      "summary": "プロバイダー",
+      "connected": "接続済み",
+      "connectedOf": "{{total}} 件中 {{connected}} 件",
+      "callbacks": "コールバック URL",
+      "copyFor": "{{provider}} のコールバック URL をコピー",
+      "docs": "ドキュメント",
+      "docsLink": "ID とアクセスのガイド"
+    },
+    "banner": {
+      "title": "まず各プロバイダーにコールバック URL を登録してください",
+      "body": "各プロバイダーは、OAuth アプリを作成するときにリダイレクト（コールバック）URL を求めます。各行に表示された URL を、スキームを含めて正確にコピーしてください。そうしないと、リダイレクトの不一致でサインインに失敗します。"
+    },
+    "providers": {
+      "google": "Google",
+      "github": "GitHub",
+      "microsoft": "Microsoft",
+      "oidc": "OIDC / SSO",
+      "gitlab": "GitLab",
+      "bitbucket": "Bitbucket",
+      "discord": "Discord",
+      "slack": "Slack",
+      "linkedin": "LinkedIn",
+      "twitch": "Twitch",
+      "facebook": "Facebook",
+      "linear": "Linear",
+      "vercel": "Vercel",
+      "huggingface": "Hugging Face",
+      "figma": "Figma",
+      "salesforce": "Salesforce",
+      "codeberg": "Codeberg",
+      "cognito": "Amazon Cognito",
+      "dropbox": "Dropbox",
+      "kakao": "Kakao",
+      "patreon": "Patreon"
+    },
+    "state": {
+      "connected": "接続済み",
+      "disabled": "無効",
+      "unconfigured": "未設定"
+    },
+    "enable": "サインインを許可",
+    "saved": "{{provider}} の設定を保存しました。",
+    "callbackCopied": "コールバック URL をコピーしました。",
+    "callbackCopyFailed": "コピーできませんでした。URL を選択して手動でコピーしてください。",
+    "callbackLabel": "コールバック URL",
+    "copyCallback": "コールバック URL をコピー",
+    "copyCallbackFor": "{{provider}} のコールバック URL をコピー",
+    "configure": "設定",
+    "sheet": {
+      "title": "{{provider}} を設定",
+      "description": "このプロバイダーの認証情報と、サインインできるユーザーを設定します。"
+    },
+    "clientId": "クライアント ID",
+    "credentials": {
+      "title": "認証情報",
+      "description": "{{provider}} で OAuth アプリを作成し、そのクライアント ID とシークレットをここに貼り付けてください。"
+    },
+    "restrict": {
+      "title": "参加できるユーザー",
+      "description": "このメールドメインからの新しいサインインだけアカウントが自動作成されます。空欄にすると、どのメールアドレスでも許可されます。",
+      "label": "メールドメインに限定（任意）"
+    },
+    "issuerUrl": {
+      "label": "発行者 URL",
+      "hint": "ID プロバイダーの OIDC 発行者です。/.well-known/openid-configuration が配信されているアドレスです。"
+    },
+    "instanceUrl": {
+      "label": "インスタンスの URL（任意）",
+      "hint": "gitlab.com を使う場合は空欄にしてください。セルフホストの GitLab は https のアドレスを入力してください。",
+      "invalid": "インスタンスの URL は https:// で始めてください"
+    },
+    "tenantId": {
+      "label": "ディレクトリ（テナント）ID",
+      "hint": "Microsoft サインインから新しいアカウントを作成するには必要です。ない場合、すでに紐づいている ID だけがサインインできます。",
+      "invalid": "テナント ID は GUID である必要があります"
+    },
+    "userPoolId": {
+      "label": "ユーザープール ID",
+      "hint": "Cognito のユーザープールの概要に表示されます（例: us-east-1_AbC123）。リージョンはこの ID から読み取られます。",
+      "invalid": "ユーザープール ID は us-east-1_AbC123 のような形式である必要があります"
+    },
+    "displayName": {
+      "label": "表示名（任意）",
+      "hint": "サインインボタンに「...で続行」と表示されます。既定値は「SSO」です。"
+    },
+    "clientSecret": {
+      "label": "クライアントシークレット",
+      "unchanged": "変更なし",
+      "stored": "シークレットはすでに保存されています。そのまま残す場合は空欄のままにしてください。",
+      "neverShown": "保存後は再表示されません。"
+    },
+    "errors": {
+      "clientId": "このプロバイダーを有効にするには、クライアント ID が必要です",
+      "clientSecret": "このプロバイダーを初めて有効にする場合は、クライアントシークレットが必要です",
+      "issuerUrl": "OIDC を有効にするには、発行者 URL が必要です"
+    }
+  },
+  "gitProviders": {
+    "eyebrow": "Git プロバイダー",
+    "github": {
+      "title": "GitHub アプリ",
+      "description": "Git からアプリを作成するときに、非公開リポジトリへのアクセスと、インストールに基づくリポジトリの参照を行うため、GitHub アプリを接続します。",
+      "banner": "アプリがインストールされると、アプリを作成するときにそのリポジトリを選べるようになります。"
+    },
+    "gitlab": {
+      "title": "GitLab アプリ",
+      "description": "プロジェクトの参照と Webhook によるデプロイのために、gitlab.com またはセルフホストの GitLab OAuth アプリケーションを接続します。",
+      "banner": "アプリケーションが承認されると、アプリを作成するときにそのプロジェクトを選べるようになります。"
+    },
+    "gitea": {
+      "title": "Gitea アプリ",
+      "description": "リポジトリの参照と Webhook によるデプロイのために、セルフホストの Gitea OAuth2 アプリケーションを接続します。",
+      "banner": "アプリケーションが承認されると、アプリを作成するときにそのリポジトリを選べるようになります。"
+    },
+    "bitbucket": {
+      "title": "Bitbucket アプリ",
+      "description": "リポジトリの参照と Webhook によるデプロイのために、Bitbucket Cloud の OAuth コンシューマーを接続します。",
+      "banner": "コンシューマーが承認されると、アプリを作成するときにそのリポジトリを選べるようになります。"
+    },
+    "rail": {
+      "label": "接続の概要",
+      "connection": "接続",
+      "status": "状態",
+      "connected": "接続済み",
+      "notConnected": "未接続",
+      "account": "アカウント",
+      "accounts": "接続済みアカウント",
+      "instance": "インスタンス",
+      "accessTitle": "アクセスできる範囲",
+      "docs": "ドキュメント",
+      "docsLink": "Git 連携ガイド",
+      "access": {
+        "github": [
+          "アプリがインストールされているリポジトリ",
+          "デプロイ用のブランチとコミット",
+          "push イベントの Webhook 配信"
+        ],
+        "gitlab": [
+          "承認されたアカウントが読み取れるプロジェクト",
+          "デプロイ用のブランチとコミット",
+          "push イベントの Webhook 配信"
+        ],
+        "gitea": [
+          "承認されたアカウントが読み取れるリポジトリ",
+          "デプロイ用のブランチとコミット",
+          "push イベントの Webhook 配信"
+        ],
+        "bitbucket": [
+          "承認されたアカウントが読み取れるリポジトリ",
+          "デプロイ用のブランチとコミット",
+          "push イベントの Webhook 配信"
+        ],
+        "forgejo": [
+          "承認されたアカウントが読み取れるリポジトリ",
+          "デプロイ用のブランチとコミット",
+          "push イベントの Webhook 配信"
+        ],
+        "bitbucket_server": [
+          "トークン所有者が読み取れるリポジトリ",
+          "デプロイ用のブランチとコミット",
+          "push イベントの Webhook 配信"
+        ],
+        "azure_devops": [
+          "トークン所有者が読み取れるリポジトリ",
+          "デプロイ用のブランチとコミット",
+          "push イベントの Webhook 配信"
+        ]
+      }
+    },
+    "forgejo": {
+      "title": "Forgejo アプリ",
+      "description": "リポジトリの参照と Webhook によるデプロイのために、Codeberg またはセルフホストの Forgejo OAuth2 アプリケーションを接続します。",
+      "banner": "アプリケーションが承認されると、アプリを作成するときにそのリポジトリを選べるようになります。"
+    },
+    "bitbucket_server": {
+      "title": "Bitbucket Server",
+      "description": "リポジトリの参照と Webhook によるデプロイのために、個人アクセストークンで Bitbucket Server または Data Center を接続します。",
+      "banner": "トークンが確認されると、アプリを作成するときにそのリポジトリを選べるようになります。"
+    },
+    "azure_devops": {
+      "title": "Azure DevOps",
+      "description": "リポジトリの参照と push によるデプロイのために、個人アクセストークンで Azure DevOps の組織を接続します。リポジトリは PROJECT/repo と表示されます。",
+      "banner": "デプロイは push 時に実行されます。Azure DevOps では、プルリクエストのプレビューとコミットのステータスは利用できません。"
+    }
   },
   "pendingPairings": {
     "title": "Pending pairings",
@@ -375,20 +1045,236 @@
     },
     "eyebrow": "アカウント",
     "title": "セキュリティ",
+    "description": "このアカウントのセッション、二要素認証、パスキー、ログイン保護です。",
     "help": "セキュリティガイド",
     "status": {
       "protected": "第 2 要素が有効",
       "open": "パスワードのみ"
     },
     "banner": {
-      "title": "サインインがパスワードのみに依存しています"
+      "title": "サインインがパスワードのみに依存しています",
+      "body": "二要素認証を有効にするか、パスキーを登録してください。そうすれば、漏えいしたパスワードだけではこのダッシュボードにサインインできなくなります。"
     },
     "account": {
       "title": "サインイン方法",
+      "description": "二要素認証、パスキー、パスワード、アクティブなセッションは、アカウントページで管理します。",
       "open": "アカウントを開く"
     },
     "loginProtection": {
-      "title": "ログイン保護"
+      "title": "ログイン保護",
+      "body": "サインインの失敗は、IP アドレスとユーザー名ごとに回数制限されます。失敗するたびに、次の試行までの待ち時間が長くなります。パスワードを数回打ち間違えてもロックされることはありませんが、自動化された繰り返しの推測は、試行のたびに遅くなります。"
+    }
+  },
+  "controlPlaneHealth": {
+    "title": "コントロールプレーンの状態",
+    "description": "このインスタンスの稼働状況です。プロセス、データベース、再調整ループ、開いているストリームを表示します。",
+    "status": {
+      "ok": "正常",
+      "warn": "低下",
+      "crit": "飽和"
+    },
+    "severity": {
+      "warn": "警告",
+      "crit": "重大"
+    },
+    "allClear": "すべての測定値が上限を下回っています。",
+    "reading": "現在 {{value}}、上限 {{limit}}。",
+    "fixApplied": "修正を適用しました",
+    "fixFailed": "修正に失敗しました",
+    "fixViaCli": "CLI で修正",
+    "slowQueries": "遅いクエリ: {{ms}} ms 以上が {{count}} 件",
+    "noSlowQueries": "起動後に記録された遅いクエリはありません。",
+    "fixes": {
+      "wal_checkpoint": "今すぐチェックポイント",
+      "db_optimize": "クエリ統計を更新",
+      "reset_slow_log": "遅いクエリのログを消去",
+      "telemetry_prune": "メトリクスを整理して圧縮",
+      "reset_reconcile_guard": "保護をリセットして再開",
+      "integrity_check": "完全チェックを実行",
+      "integrity_restore": "検証済みの最新スナップショットを復元"
+    },
+    "integrity": {
+      "title": "データベースの整合性",
+      "ok": "正常",
+      "damaged": "破損",
+      "notYet": "このプロセスの起動後、まだチェックは実行されていません。まもなく最初のチェックが実行されます。",
+      "last": "前回のチェック {{when}}（{{mode}}）。",
+      "mode": {
+        "quick": "簡易",
+        "full": "完全"
+      },
+      "checkQuick": "今すぐ簡易チェック",
+      "checkFull": "今すぐ完全チェック",
+      "checkOk": "データベースはチェックに合格しました",
+      "checkBad": "データベースはチェックに失敗しました",
+      "snapshots": "復元できるスナップショット",
+      "noSnapshots": "まだスナップショットがありません。バックアップのページで作成してください。",
+      "verified": "検証済み",
+      "unverified": "まだ検証されていません",
+      "restore": "復元",
+      "pending": "スナップショット {{name}} は、次回の起動時にデータベースを置き換えます。",
+      "restartNow": "今すぐ再起動",
+      "cancelRestore": "キャンセル",
+      "staged": "復元を準備しました。反映するにはコントロールプレーンを再起動してください。",
+      "confirmTitle": "{{name}} を復元しますか？",
+      "confirmDescription": "スナップショットは、準備される前にもう一度検証されます。データベースが開く前に、次回の起動時に適用されます。",
+      "consequenceKept": "現在のデータベースファイルは削除されず、その横に残されます。",
+      "consequenceRestart": "スナップショットの取得後に行われた変更は、復元されません。"
+    },
+    "guard": {
+      "title": "再調整の保護",
+      "summary": "保留された実行 {{deferred}} 件、直近 5 分で制限された {{recent}} 件、開いているブレーカー {{open}} 件。",
+      "none": "ブレーカーが作動したり、レート制限に達したりしたコントローラーはありません。",
+      "counts": "ブレーカー作動 {{trips}} 回、パニック {{panics}} 回、スロットル {{throttled}} 回",
+      "state": {
+        "closed": "閉じている",
+        "open": "一時停止中",
+        "half_open": "試行中"
+      }
+    },
+    "metrics": {
+      "goroutines": "ゴルーチン",
+      "heap": "使用中のヒープ",
+      "dbLatency": "データベースの p95",
+      "dbLatencyHint": "p50 {{p50}} ms、p99 {{p99}} ms",
+      "dbQueue": "待機した書き込み",
+      "dbQueueHint": "合計 {{ms}} ms 待機",
+      "readQueue": "待機した読み取り",
+      "readQueueHint": "合計 {{ms}} ms 待機、接続 {{size}} 件のうち {{inUse}} 件が使用中",
+      "readPoolDisabled": "読み取りプールはオフです。読み取りは書き込み側を使います",
+      "wal": "先行書き込みログ",
+      "walHint": "データベースファイル {{size}} MiB",
+      "reconcile": "直近の再調整の実行",
+      "reconcileHint": "コントローラー {{n}} 件、p95 {{p95}} ms",
+      "reconcileQueue": "再調整のキュー",
+      "reconcileQueueValue": "ワーカー {{workers}} 件のうち {{inFlight}} 件が使用中",
+      "reconcileQueueHint": "待機 {{depth}} 件、最も古いものは {{wait}} 秒",
+      "eventLag": "前回の再調整からの経過",
+      "streams": "ライブストリーム",
+      "rss": "使用中のメモリ（RSS）",
+      "rssHint": "ソフト上限 {{limit}} MiB",
+      "rssNoLimit": "ソフト上限は設定されていません",
+      "threads": "OS スレッド",
+      "cpu": "前回のチェック以降の CPU",
+      "telemetry": "メトリクスのデータベース"
+    },
+    "loops": {
+      "title": "バックグラウンドのループ",
+      "empty": "まだ報告しているバックグラウンドループはありません。",
+      "row": "{{every}} 秒ごと、実行 {{runs}} 回、前回 {{ms}} ms、1 コアの {{cost}} %"
+    },
+    "findings": {
+      "reconcile_breakers": {
+        "title": "コントローラーが失敗を繰り返したため一時停止しました",
+        "hint": "ブレーカーは徐々に遅くなる間隔で再試行します。下に示す原因を修正してから、保護をリセットすると今すぐ再試行されます。"
+      },
+      "reconcile_storm": {
+        "title": "イベントが急増してレート制限に達しました",
+        "hint": "ホストの応答性を保つため、実行をまとめました。保護をリセットすると、上限が回復します。"
+      },
+      "db_integrity": {
+        "title": "コントロールプレーンのデータベースが破損しています",
+        "hint": "検証済みの最新スナップショットを復元してください。次回の起動時に適用され、破損したファイルは保持されます。"
+      },
+      "rss": {
+        "title": "メモリ使用量が多い",
+        "hint": "プロセスが多くの RAM を使用しています。APP_GOMEMLIMIT_PERCENT を下げるか、下のループを確認してください。"
+      },
+      "threads": {
+        "title": "OS スレッドが多い",
+        "hint": "通常は、ディスクやネットワークの呼び出しで止まっている状態です。増え続ける場合はコントロールプレーンを再起動してください。"
+      },
+      "telemetry_size": {
+        "title": "メトリクスのデータベースが大きい",
+        "hint": "整理すると、保持期間とサイズの上限が適用され、空き容量がディスクに返されます。"
+      },
+      "goroutines": {
+        "title": "ゴルーチンが多い",
+        "hint": "通常は、開いたままのストリームや止まったジョブが原因です。増え続ける場合はコントロールプレーンを再起動してください。"
+      },
+      "heap": {
+        "title": "メモリ使用量が多い",
+        "hint": "メモリ上に保持された非常に大きなログやビルド出力がないか確認してください。"
+      },
+      "db_latency": {
+        "title": "データベースのクエリが遅い",
+        "hint": "クエリ統計を更新すると、適切な実行計画に戻ることがよくあります。"
+      },
+      "db_queue": {
+        "title": "書き込みが待機しています",
+        "hint": "単一の SQLite 書き込み担当が混み合っています。下の遅いクエリの一覧を確認してください。"
+      },
+      "wal_size": {
+        "title": "先行書き込みログが大きい",
+        "hint": "チェックポイントを実行すると、データベースファイルに取り込まれます。"
+      },
+      "slow_queries": {
+        "title": "遅いクエリが多い",
+        "hint": "下の一覧を確認し、対応が済んだらカウンターを消去してください。"
+      },
+      "reconcile_pass": {
+        "title": "再調整の実行が遅い",
+        "hint": "コントローラーの処理に時間がかかっています。最も遅いものはメトリクスに表示されます。"
+      },
+      "event_lag": {
+        "title": "再調整ループが遅れています",
+        "hint": "最近完了した実行がありません。これが続く場合はコントロールプレーンを再起動してください。"
+      },
+      "reconciler_lagging": {
+        "title": "再調整処理が遅れています",
+        "hint": "変更の待ち時間が遅延の警告値を超えた再調整処理があります。コントローラーのログを確認するか、想定どおりであれば実行時設定で警告値を上げてください。"
+      },
+      "streams": {
+        "title": "ライブストリームが上限に近づいています",
+        "hint": "上限に達すると、新しいログとイベントのストリームは拒否されます。ホストに余裕がある場合は、実行時設定でライブストリームの上限を上げてください。"
+      }
+    },
+    "banner": {
+      "description": "このインスタンスの稼働状況です。検出された各項目には、ワンクリックの修正があります。",
+      "diagram": {
+        "database": "データベース",
+        "disk": "ディスク",
+        "certificates": "証明書"
+      }
+    },
+    "recheck": "今すぐ再確認",
+    "rechecking": "確認中",
+    "errorTitle": "コントロールプレーンの状態を読み取れませんでした",
+    "retry": "再試行",
+    "findingsTitle": "対応が必要",
+    "findingsCount_one": "{{count}} 件の検出",
+    "findingsCount_other": "{{count}} 件の検出",
+    "metricsTitle": "ランタイムとデータベース",
+    "readingChip": "現在 {{value}} / 上限 {{limit}}",
+    "footprint": {
+      "title": "リソース使用量",
+      "status": {
+        "within_tolerance": "許容範囲内",
+        "over_tolerance": "許容範囲を超過",
+        "tolerance_unset": "許容値が未設定",
+        "no_baseline": "基準値なし"
+      },
+      "basis": "{{platform}} 上のコントロールプレーンのプロセスを、コミット済みのアイドル時の基準値（アプリ {{apps}} 件、現在のアプリ {{liveApps}} 件）と比較しています。",
+      "noBaseline": "{{platform}} のコミット済みのアイドル時の基準値はないため、現在の測定値のみを表示しています。",
+      "metric": {
+        "rss": "常駐メモリ",
+        "cpu": "CPU",
+        "goroutines": "ゴルーチン",
+        "open_fds": "開いているファイルディスクリプター"
+      },
+      "vs": "（基準値 {{baseline}}、上限 {{limit}}）",
+      "meterLabel": "{{metric}}（上限に対する割合）",
+      "footnote": "CPU は直近 {{seconds}} 秒で平均しています。メモリは基準値のピークに抑えられます。上限は IDLE_TOL_* 設定によります。ここではノードエージェントは測定していません。"
+    },
+    "statementTiming": {
+      "title": "ステートメントの所要時間",
+      "on": "記録中",
+      "off": "オフ",
+      "basis": "{{threshold}} ms 以上のステートメントを、最大 {{size}} 件の異なるステートメントまで保持します。保存されるのはテキストだけで、値は保存されません。",
+      "offHint": "遅いステートメントを記録し、管理者に Server-Timing ヘッダーを送るには、データベースのステートメント時間の記録設定をオンにしてください。",
+      "empty": "まだ上限を超えたステートメントはありません。",
+      "loadError": "遅いステートメントを読み込めませんでした。",
+      "row": "最長 {{max}} ms、前回 {{last}} ms、{{count}} 回確認"
     }
   },
   "generalPage": {
@@ -422,14 +1308,18 @@
       "dockerStorage": "Docker storage",
       "dockerStorageValue": "{{total}}, {{reclaimable}} reclaimable",
       "certificates": "Certificates",
+      "certsAtRisk_one": "{{total}} 件中 {{count}} 件が対応を必要としています",
       "certsAtRisk_other": "{{count}} of {{total}} need attention",
+      "certsOk_one": "有効 {{count}} 件",
       "certsOk_other": "{{count}} valid"
     },
     "eyebrow": "プラットフォーム",
     "title": "一般",
+    "description": "このインスタンスが動作している環境、残りのディスク容量、設定済みの主な機能です。",
     "help": "トラブルシューティングガイド",
     "density": {
       "title": "インターフェースの密度",
+      "description": "コンパクトにすると、画面により多くの情報が収まります。ゆったりにすると余白が増えます。この設定はこのブラウザーにのみ保存されます。",
       "compact": "コンパクト",
       "comfortable": "ゆったり"
     },
@@ -439,10 +1329,13 @@
     },
     "banner": {
       "docker": "Docker に接続できません",
-      "secrets": "シークレットの暗号化が設定されていません"
+      "dockerBody": "コントロールプレーンが Docker エンジンと通信できないため、復旧するまでデプロイや再調整はできません。",
+      "secrets": "シークレットの暗号化が設定されていません",
+      "secretsBody": "このインスタンスにマスターキーが設定されるまで、環境のシークレットは保存できません。"
     },
     "width": {
       "title": "ページ幅",
+      "description": "大きな画面でページの内容をどこまで広げるかを設定します。1024px 未満の画面には影響しません。この設定はこのブラウザーにのみ保存されます。",
       "comfortable": "ゆったり",
       "comfortableHint": "余白の広い中央寄せの 1 カラム",
       "wide": "ワイド",
@@ -467,30 +1360,527 @@
       "email": "Email"
     }
   },
+  "emailPage": {
+    "eyebrow": "通知",
+    "title": "メール",
+    "description": "アラート通知、招待、パスワード再設定のリンクを送信するプロバイダーです。",
+    "help": "メール通知のガイド",
+    "status": {
+      "none": "未設定"
+    }
+  },
+  "emailDelivery": {
+    "title": "メールの配信",
+    "validation": {
+      "fromRequired": "送信元アドレスは必須です",
+      "hostRequired": "ホストは必須です",
+      "portRequired": "ポートは必須です",
+      "regionRequired": "AWS のリージョンを選んでください",
+      "accessKeyRequired": "アクセスキー ID は必須です",
+      "smtpUsernameRequired": "SMTP のユーザー名は必須です",
+      "domainRequired": "送信ドメインは必須です",
+      "emailInvalid": "有効なメールアドレスを入力してください"
+    },
+    "secretSet": "設定済みです。そのまま残す場合は空欄のままにしてください。",
+    "secretUnset": "まだ設定されていません。",
+    "username": "ユーザー名",
+    "password": "パスワード",
+    "apiKey": "API キー",
+    "providers": {
+      "smtp": "SMTP",
+      "ses": "AWS SES（API）",
+      "ses_smtp": "AWS SES（SMTP）",
+      "resend": "Resend",
+      "postmark": "Postmark",
+      "sendgrid": "SendGrid",
+      "mailgun": "Mailgun"
+    },
+    "sender": {
+      "title": "送信者",
+      "description": "メールの送信元です。すべてのプロバイダーで使われます。",
+      "fromName": "送信者名",
+      "fromAddress": "送信元アドレス",
+      "replyTo": "返信先アドレス",
+      "envelopeFrom": "エンベロープ送信者",
+      "envelopeHelp": "バウンスの送り先です。空欄にすると送信元アドレスを使います。",
+      "optional": "任意です。"
+    },
+    "provider": {
+      "title": "プロバイダー",
+      "description": "メールの配信方法です。1 つ選んで詳細を入力してください。"
+    },
+    "smtp": {
+      "presets": "既知のリレーをクイック入力",
+      "host": "ホスト",
+      "hostPlaceholder": "smtp.example.com",
+      "port": "ポート"
+    },
+    "ses": {
+      "region": "リージョン",
+      "regionHelp": "送信者 ID が検証されている AWS のリージョンです。",
+      "regionPlaceholder": "リージョンを選択",
+      "accessKeyId": "アクセスキー ID",
+      "secretAccessKey": "シークレットアクセスキー"
+    },
+    "sesSmtp": {
+      "credentialsTitle": "SES の SMTP 認証情報は IAM のキーではありません",
+      "credentialsBody": "SES コンソール（SMTP 設定）で SMTP 認証情報を作成し、そのユーザー名とパスワードをここに入力してください。IAM のアクセスキーは拒否されます。",
+      "derivedHost": "email-smtp.{{region}}.amazonaws.com に接続します。",
+      "port587": "587（STARTTLS）",
+      "port465": "465（TLS）"
+    },
+    "mailgun": {
+      "domain": "送信ドメイン",
+      "domainPlaceholder": "mg.example.com",
+      "region": "リージョン",
+      "us": "米国",
+      "eu": "欧州"
+    },
+    "postmark": {
+      "token": "サーバートークン"
+    },
+    "limits": {
+      "title": "配信の上限",
+      "description": "暴走したループからプロバイダーのアカウントを守るための上限です。上限を超えた送信は即座に失敗し、ログに表示されます。",
+      "perMinute": "1 分あたりの送信数",
+      "perDay": "1 日あたりの送信数",
+      "zeroHelp": "0 はサーバーの既定値を使います。設定されていなければ無制限です。"
+    },
+    "security": {
+      "title": "セキュリティ",
+      "description": "メールサーバーへの接続をどのように保護するかです。",
+      "tlsMode": "TLS モード",
+      "modes": {
+        "auto": "自動（提供されていれば STARTTLS）",
+        "starttls": "STARTTLS を必須にする",
+        "tls": "最初から TLS（ポート 465）",
+        "none": "暗号化なし"
+      },
+      "verify": "サーバー証明書を検証する",
+      "verifyOff": "証明書の検証はオフです。このサーバーとメールサーバーの間にいる誰でも、メールを読んだり変更したりできます。信頼できるプライベートネットワークでのみ行ってください。",
+      "apiNote": "このプロバイダーには、検証済み証明書を使う HTTPS で接続します。ここで設定するものはありません。"
+    },
+    "status": {
+      "configured": "設定済み",
+      "fromEnv": "SMTP はサーバーの環境変数から",
+      "openLog": "配信ログ",
+      "lastSuccess": "直近の送信成功",
+      "lastFailure": "直近の失敗",
+      "never": "なし",
+      "sent24h": "24 時間以内の送信",
+      "failed24h": "24 時間以内の失敗"
+    },
+    "test": {
+      "title": "テストメールを送信",
+      "description": "保存済みのプロバイダーを使って実際のメッセージを 1 通送信します。アラートやパスワード再設定と同じ経路です。アドレスを空欄にすると、自分宛てに送信されます。",
+      "placeholder": "自分のアドレス",
+      "send": "テストメールを送信",
+      "sending": "送信中...",
+      "success": "{{to}} にテストメールを送信しました。",
+      "response": "プロバイダー: {{provider}}。メッセージ ID: {{id}}。",
+      "noId": "返された ID はありません",
+      "fix": "対処:"
+    },
+    "failure": {
+      "auth_failed": {
+        "title": "プロバイダーが認証情報を拒否しました",
+        "fix": "パスワードまたは API キーを入力し直して、もう一度保存してください。ユーザー名が同じアカウントのものか確認してください。",
+        "fixSesSmtp": "SES の SMTP 認証情報は SES コンソールで生成されるもので、IAM のアクセスキーとは異なります。そこで SMTP 認証情報を作成し、ユーザー名とパスワードをここに貼り付けてください。"
+      },
+      "sender_not_verified": {
+        "title": "送信元アドレスが検証されていません",
+        "fix": "プロバイダーのコンソールで送信元アドレス、またはドメイン全体を検証してから、テスト送信をやり直してください。"
+      },
+      "region_mismatch": {
+        "title": "送信者は別のリージョンで検証されています",
+        "fix": "送信者 ID が検証されているリージョンを選ぶか、選択したリージョンで検証してください。"
+      },
+      "port_blocked": {
+        "title": "メールサーバーに接続できませんでした",
+        "fix": "ホストとポートを確認してください。多くのクラウドはポート 25 をブロックするため、587 または 465 を試してください。このサーバーの前にあるファイアウォールも確認してください。"
+      },
+      "tls_error": {
+        "title": "セキュアな接続に失敗しました",
+        "fix": "TLS モードをポートに合わせてください（587 では STARTTLS、465 では TLS）。独自の証明書を持つプライベートサーバーの場合は、セキュリティの項目で証明書の検証をオフにしてください。"
+      },
+      "rate_limited": {
+        "title": "送信がレート制限されています",
+        "fix": "プロバイダー、またはここで設定した送信上限によって制限されています。1 分待ってから再試行するか、配信の上限で上限を上げてください。"
+      },
+      "not_configured": {
+        "title": "プロバイダーが設定されていません",
+        "fix": "テスト送信の前に、プロバイダーを選び、詳細を入力して保存してください。"
+      },
+      "other": {
+        "title": "送信に失敗しました",
+        "fix": "下のプロバイダーの応答を確認してください。内容がわからない場合は、拒否されたメッセージがプロバイダーのダッシュボードにないか確認してください。"
+      }
+    },
+    "domain": {
+      "title": "送信ドメインの確認",
+      "description": "送信元アドレスのドメインの SPF、DKIM、DMARC を調べて、メールが迷惑メールではなく受信トレイに届くようにします。",
+      "run": "ドメインを確認",
+      "recheck": "もう一度確認",
+      "checking": "確認中...",
+      "checked": "{{domain}} のレコードが見つかりました。",
+      "pass": "合格",
+      "warn": "対応が必要",
+      "types": {
+        "spf": "SPF",
+        "dkim": "DKIM",
+        "dmarc": "DMARC"
+      },
+      "codes": {
+        "spf_ok": "SPF レコードが公開されています。",
+        "spf_missing": "SPF レコードがありません。プロバイダーを許可する、v=spf1 で始まる TXT レコードを公開してください。",
+        "spf_multiple": "SPF レコードが複数あります。1 つにまとめてください。受信側は重複を拒否します。",
+        "spf_permissive": "SPF が +all で終わっているため、どの送信者も許可されています。~all または -all を使ってください。",
+        "spf_no_include": "SPF に {{include}} が含まれていません。プロバイダーが独自の Return-Path ドメインを使う場合を除き、include:{{include}} を追加してください。",
+        "dkim_found": "DKIM キーが公開されています。",
+        "dkim_not_found": "一般的なセレクターに DKIM キーが見つかりません。プロバイダーのドメイン検証ページに表示される DKIM レコードを追加してください。",
+        "dmarc_ok": "隔離または拒否を行う DMARC ポリシーが公開されています。",
+        "dmarc_monitor_only": "DMARC は監視モード（p=none）です。SPF と DKIM が合格したら、隔離または拒否に変更してください。",
+        "dmarc_missing": "DMARC レコードがありません。監視を始めるには、_dmarc に v=DMARC1; p=none を含む TXT レコードを公開してください。"
+      },
+      "providerHints": {
+        "ses": "SES: 「検証済みの ID」でドメインを検証し、示された 3 つの DKIM の CNAME レコードを公開してください。",
+        "ses_smtp": "SES: 「検証済みの ID」でドメインを検証し、示された 3 つの DKIM の CNAME レコードを公開してください。",
+        "resend": "Resend: 「Domains」でドメインを追加し、表示された SPF と DKIM のレコードを公開してから、「Verified」と表示されるまで待ってください。",
+        "postmark": "Postmark: 「Sender Signatures」でドメインを追加し、表示された DKIM と Return-Path のレコードを公開してください。",
+        "sendgrid": "SendGrid: 「Domain Authentication」を実行し、生成された CNAME レコードを公開してください。",
+        "mailgun": "Mailgun: 送信ドメインを追加し、その DNS ページにある SPF、DKIM、トラッキングのレコードを公開してください。"
+      }
+    },
+    "log": {
+      "title": "メール配信ログ",
+      "description": "送信の試行とその結果をすべて表示します。サーバーがフルアドレスを保持する設定でない限り、宛先は短縮されます。",
+      "back": "メールの設定",
+      "searchPlaceholder": "宛先、メッセージ ID、またはエラーで検索",
+      "allStatuses": "すべての状態",
+      "allProviders": "すべてのプロバイダー",
+      "columns": {
+        "time": "時刻",
+        "status": "状態",
+        "to": "宛先",
+        "provider": "プロバイダー",
+        "kind": "種類"
+      },
+      "statuses": {
+        "sent": "送信済み",
+        "failed": "失敗",
+        "bounced": "バウンス"
+      },
+      "noKind": "一般",
+      "emptyTitle": "配信はまだありません",
+      "emptyBody": "アラート、パスワード再設定、テストメールが送信されると、ここに表示されます。最初の行を見るには、設定ページからテストメールを送信してください。",
+      "retry": "再試行",
+      "detailTitle": "配信の詳細",
+      "attempts": "試行回数",
+      "messageId": "プロバイダーのメッセージ ID",
+      "failureKind": "失敗の理由",
+      "error": "プロバイダーの応答"
+    },
+    "reveal": {
+      "show": "表示",
+      "hide": "隠す",
+      "copy": "コピー",
+      "copied": "コピーしました",
+      "autoHide": "30 秒後に自動的に隠れます。表示のたびに監査ログに記録されます。",
+      "stepUp": "この認証情報を表示するには、パスワードと認証アプリのコードで本人確認をしてください。",
+      "needsTwoFactor": "認証情報の表示には二要素認証が必要です。先にアカウントのセキュリティで設定してください。",
+      "failed": "認証情報を表示できませんでした。"
+    }
+  },
+  "channelsPage": {
+    "eyebrow": "通知",
+    "title": "通知チャネル",
+    "description": "Slack、Discord、Telegram、汎用 Webhook、またはメールを一度接続すると、どのアプリのデプロイ通知からでも割り当てられます。",
+    "help": "通知のガイド",
+    "enabledCount_one": "有効なチャネルは {{count}} 件です",
+    "enabledCount_other": "有効なチャネルは {{count}} 件です",
+    "empty": {
+      "title": "接続された通知チャネルはありません",
+      "body": "Slack、Discord、Telegram、汎用 Webhook、またはメールを一度ここで接続すると、URL を入力し直さなくても、どのアプリからでも割り当てられます。"
+    },
+    "banner": {
+      "none": "デプロイの失敗が誰にも通知されません",
+      "noneBody": "通知チャネルが接続されていないため、デプロイの結果とアラートはダッシュボードにしか表示されません。1 つ接続すると、普段使っている場所で通知を受け取れます。",
+      "allOff": "すべてのチャネルが無効です",
+      "allOffBody_one": "接続された {{count}} 件のチャネルがオフのため、何も配信されていません。編集ダイアログから有効にしてください。",
+      "allOffBody_other": "接続された {{count}} 件のチャネルがオフのため、何も配信されていません。編集ダイアログから 1 つ有効にしてください。"
+    },
+    "table": {
+      "label": "通知チャネル",
+      "name": "名前",
+      "type": "種類",
+      "destination": "送信先",
+      "status": "状態",
+      "connected": "接続済み",
+      "enabled": "有効",
+      "disabled": "無効",
+      "failing": "失敗 ({{streak}})",
+      "test": "テスト",
+      "sending": "送信中...",
+      "testOk": "テスト通知を送信しました。",
+      "testFailed": "テスト通知の送信に失敗しました。"
+    }
+  },
+  "registryPage": {
+    "eyebrow": "ビルド",
+    "title": "レジストリの認証情報",
+    "description": "build.type: image で使うプライベートイメージを取得するためのユーザー名とパスワードです。app.yaml から名前で参照します。",
+    "help": "レジストリのガイド",
+    "count_one": "認証情報 {{count}} 件",
+    "count_other": "認証情報 {{count}} 件",
+    "empty": {
+      "title": "レジストリの認証情報はありません",
+      "body": "コンテナレジストリからプライベートイメージを取得するには、ユーザー名とパスワード（またはアクセストークン）を追加してください。app.yaml の build.registryCredential フィールドから名前で参照されます。"
+    },
+    "banner": {
+      "expired_one": "レジストリの認証情報 {{count}} 件の有効期限が切れました",
+      "expired_other": "レジストリの認証情報 {{count}} 件の有効期限が切れました",
+      "expiredBody": "期限切れの認証情報を使うプライベートイメージの取得は、次回のデプロイで失敗します。それまでに差し替えてください。",
+      "expiring_one": "レジストリの認証情報 {{count}} 件がまもなく期限切れになります",
+      "expiring_other": "レジストリの認証情報 {{count}} 件がまもなく期限切れになります",
+      "expiringBody": "レジストリ側でローテーションし、表に表示された日付より前にここで更新してください。"
+    },
+    "table": {
+      "label": "レジストリの認証情報",
+      "name": "名前",
+      "host": "レジストリのホスト",
+      "username": "ユーザー名",
+      "added": "追加日",
+      "expiryHeader": "有効期限",
+      "noExpiry": "有効期限は設定されていません",
+      "expiry": {
+        "healthy": "正常",
+        "expiring_soon": "まもなく期限切れ",
+        "expired": "期限切れ"
+      },
+      "expiredOn": "{{date}} に期限切れ",
+      "expiresOn": "{{date}} に期限切れ予定",
+      "test": "接続をテスト",
+      "testing": "テスト中...",
+      "testOk": "「{{name}}」の認証に成功しました。",
+      "testFailed": "「{{name}}」の認証に失敗しました。",
+      "usedBy": "使用元",
+      "unused": "まだありません",
+      "usedByMany_one": "サービス {{count}} 件",
+      "usedByMany_other": "サービス {{count}} 件"
+    },
+    "cloud": {
+      "title": "自動で更新されるクラウドレジストリ",
+      "description": "追加済みのクラウドアカウントを使って、ECR、Artifact Registry、ACR に接続します。ログインは有効期限が切れる前に自動で発行・更新されます。",
+      "nameLabel": "認証情報の名前",
+      "regionLabel": "リージョン",
+      "hostLabel": "レジストリのホスト",
+      "hostPlaceholder": "myregistry.azurecr.io",
+      "test": "テスト",
+      "connect": "接続",
+      "testOk": "{{host}} へのログインは成功しました。{{when}} に期限切れになります。",
+      "refreshNow": "今すぐ更新",
+      "refreshHealthy": "更新中",
+      "refreshFailing": "更新に失敗",
+      "expires": "{{when}} に期限切れ",
+      "lastRefresh": "前回の更新 {{when}}",
+      "nextRefresh": "次回の更新 {{when}}",
+      "ecr": {
+        "title": "ECR に接続",
+        "body": "AWS の接続を使用します。レジストリのホストはアカウントから自動入力されます。"
+      },
+      "artifact_registry": {
+        "title": "Artifact Registry に接続",
+        "body": "Google Cloud のサービスアカウントを使用します。ホストの既定値は <region>-docker.pkg.dev です。"
+      },
+      "acr": {
+        "title": "ACR に接続",
+        "body": "Azure の接続を使用します。レジストリのホストを入力してください（例: myregistry.azurecr.io）。"
+      }
+    }
+  },
+  "backupCopies": {
+    "title": "2 つ目の保存先",
+    "description": "新しいバックアップは、主な保存先に保存された後、別の保存先にもコピーされます。この設定をオンにした後に完了したバックアップだけがコピーされます。",
+    "destination": "バックアップのコピー先",
+    "choose": "保存先を選択",
+    "enable": "コピーをオンにする",
+    "update": "保存先を変更",
+    "toggle": "2 つ目の保存先にバックアップをコピー",
+    "on": "{{name}} にコピーしています",
+    "saved": "バックアップのコピー設定を保存しました",
+    "saveFailed": "バックアップのコピー設定を保存できませんでした",
+    "manifest": "マニフェスト",
+    "manifestTip": "チェックサムを確認し、コピーの横にマニフェストのサイドカーファイルを書き出しました",
+    "empty": "コピー待ちのバックアップはまだありません。",
+    "status": {
+      "pending": "待機中",
+      "copying": "コピー中",
+      "succeeded": "コピー済み",
+      "failed": "失敗、再試行中"
+    },
+    "table": {
+      "label": "バックアップのコピー",
+      "resource": "リソース",
+      "status": "状態",
+      "lag": "遅延",
+      "finished": "バックアップ完了",
+      "error": "直近のエラー"
+    }
+  },
+  "backupTargetLocal": {
+    "path": "ディレクトリ",
+    "placeholder": "nightly",
+    "hint": "許可されたルート（コントロールプレーンの APP_BACKUP_LOCAL_ROOT、既定は APP_DATA_DIR/backups）からの相対パスです。サーバーは、その外のパスを拒否します。バックアップはこのサーバー上に残るため、サーバーを失うと保護されません。実際のデータには、サーバー外の保存先を使ってください。"
+  },
+  "backupTargetsPage": {
+    "rail": {
+      "label": "バックアップ先の概要",
+      "targets": "バックアップ先",
+      "count": "接続済みの宛先",
+      "providers": "プロバイダー",
+      "provider": {
+        "aws": "AWS S3",
+        "r2": "Cloudflare R2",
+        "custom": "S3 互換",
+        "local": "ローカルディレクトリ",
+        "sftp": "SFTP",
+        "share": "NAS 共有"
+      },
+      "status": "バックアップの状態",
+      "statusBody": "実行履歴、カバレッジ、復元訓練はバックアップページで確認できます。",
+      "statusLink": "バックアップを開く",
+      "docs": "ドキュメント"
+    },
+    "eyebrow": "ストレージ",
+    "title": "バックアップ先",
+    "description": "管理対象のデータベースのバックアップ先として接続された S3 互換バケットです。AWS S3、Cloudflare R2、または他の S3 互換エンドポイントを使えます。",
+    "help": "バックアップのガイド",
+    "count_one": "保存先 {{count}} 件",
+    "count_other": "保存先 {{count}} 件",
+    "empty": {
+      "title": "接続されたバックアップ先はありません",
+      "body": "管理対象のデータベースのバックアップ先として、S3 互換バケット（AWS S3、Cloudflare R2、または他の S3 互換エンドポイント）を接続してください。"
+    },
+    "banner": {
+      "title": "バックアップ先が設定されていません",
+      "body": "S3 互換バケットを接続するまで、管理対象のデータベースはバックアップを送る先がありません。復元が必要になる前に追加してください。"
+    },
+    "table": {
+      "label": "バックアップ先",
+      "name": "名前",
+      "provider": "プロバイダー",
+      "bucket": "バケット",
+      "region": "リージョン / エンドポイント",
+      "connected": "接続済み",
+      "test": "接続をテスト",
+      "testing": "テスト中...",
+      "testOk": "「{{name}}」への接続に成功しました。",
+      "testFailed": "「{{name}}」への接続に失敗しました。",
+      "encryption": "ダンプの暗号化",
+      "drill": "復元ドリル",
+      "drilling": "ドリル実行中...",
+      "drillOk": "「{{name}}」は復元ドリルに合格しました。",
+      "drillFailed": "「{{name}}」は復元ドリルに失敗しました。",
+      "drillDeleteAllowed": "この認証情報はオブジェクトを削除できるため、鍵が漏れるとバックアップが消される恐れがあります。オブジェクトロックまたは削除を拒否するポリシーを有効にしてください。",
+      "drillDeleteAllowedTitle": "「{{name}}」: この認証情報はバックアップを削除できます",
+      "drillDeleteDenied": "テスト用サンプルを削除できなかったため、この認証情報ではバックアップを削除できない可能性があります。",
+      "incremental": "ボリュームバックアップ"
+    },
+    "encryption": {
+      "on": "暗号化済み",
+      "off": "暗号化されていません",
+      "enable": "暗号化を有効にする",
+      "title": "「{{name}}」に送るデータベースのダンプを暗号化しますか？",
+      "consequenceNew": "この保存先への新しいデータベースのダンプは、アップロードの前に age で暗号化されるため、バケットが平文を見ることはありません。",
+      "consequenceOld": "そこにすでに保存されているダンプはそのままです（暗号化されていないものは、通常どおり復元できます）。",
+      "consequenceKey": "鍵の紛失に関する警告: バックアップの暗号化鍵（データディレクトリの backup-encryption.key）を失うと、暗号化されたバックアップは復元できません。鍵のコピーをこのサーバーの外に保管してください。",
+      "confirm": "暗号化を有効にする",
+      "pending": "有効にしています...",
+      "enabled": "「{{name}}」へのデータベースのダンプは暗号化されるようになりました。"
+    },
+    "incremental": {
+      "on": "増分",
+      "off": "完全コピー",
+      "enable": "増分を有効にする",
+      "disable": "増分を無効にする",
+      "enabled": "\"{{name}}\" へのボリュームバックアップは増分になりました。",
+      "disabled": "\"{{name}}\" へのボリュームバックアップは完全コピーになりました。",
+      "createLabel": "ボリュームの増分バックアップ (暗号化と重複排除)"
+    },
+    "peer": {
+      "title": "別の Levelrail にバックアップ",
+      "description": "暗号化したバックアップのコピーを、自分で管理する 2 台目のサーバーにも送れます。",
+      "sendTitle": "別のサーバーにバックアップを送る",
+      "name": "保存先の名前",
+      "code": "相手サーバーのペアリングコード",
+      "add": "ペアリングして追加",
+      "added": "ペアリングしました。バックアップ保存先として使えます。",
+      "receiveTitle": "別のサーバーからバックアップを受け取る",
+      "url": "相手サーバーがこのサーバーに接続するアドレス",
+      "createCode": "ペアリングコードを作成",
+      "expires": "1 回限り有効です。有効期限: {{time}}",
+      "revoke": "取り消す",
+      "revokeTitle": "{{name}} を取り消しますか？",
+      "revokeConsequence": "このサーバーは読み書きできなくなります。保存済みのファイルは残ります。",
+      "revokeDelete": "取り消してファイルを削除",
+      "revokeDeleteConsequence": "このサーバーは読み書きできなくなり、ここに保存されたすべてのバックアップが削除されます。"
+    }
+  },
+  "certificatesPage": {
+    "eyebrow": "イングレス",
+    "title": "TLS 証明書",
+    "description": "すべてのドメインの証明書を、自動か手動かを問わず、有効期限と更新操作とともに表示します。次回の定期チェックを待たずに再発行したい場合は、「今すぐ更新」を使ってください。",
+    "help": "ドメインとイングレスのガイド",
+    "count_one": "ドメイン {{count}} 件",
+    "count_other": "ドメイン {{count}} 件",
+    "empty": {
+      "title": "ドメインはまだ設定されていません",
+      "body": "アプリにドメインを追加すると、自動または手動の証明書がここに表示されます。"
+    },
+    "banner": {
+      "expired_one": "証明書 {{count}} 件の有効期限が切れました",
+      "expired_other": "証明書 {{count}} 件の有効期限が切れました",
+      "expiredBody": "それらのドメインを開いた訪問者には、ブラウザーの警告が表示されます。その行の「今すぐ更新」を使うか、ドメインがまだこのサーバーを指しているか確認してください。",
+      "expiring_one": "証明書 {{count}} 件がまもなく期限切れになります",
+      "expiring_other": "証明書 {{count}} 件がまもなく期限切れになります",
+      "expiringBody": "自動の証明書は自動で更新されます。この状態のままの場合は、その行から更新を強制してください。"
+    },
+    "table": {
+      "noApp": "アプリなし",
+      "notIssued": "まだ発行されていません",
+      "orphaned": "どのアプリにも設定されていないドメインの証明書が残っています"
+    }
+  },
   "tokensPage": {
     "eyebrow": "アクセス",
     "title": "API トークン",
+    "description": "CLI、CI、MCP 連携用の、範囲を限定して取り消し可能な認証情報です。セッションログインはトークンを発行するだけです。トークンが、自分の代わりに別のトークンを発行したり失効させたりすることはできません。",
     "help": "API リファレンス",
     "docsLink": "API ドキュメントを見る",
     "activeCount_one": "有効なトークン {{count}} 件",
     "activeCount_other": "有効なトークン {{count}} 件",
     "expiring": {
       "title_one": "14 日以内に期限が切れるトークン {{count}} 件",
-      "title_other": "14 日以内に期限が切れるトークン {{count}} 件"
+      "title_other": "14 日以内に期限が切れるトークン {{count}} 件",
+      "body": "同じアクセス権を持つ代わりのトークンを作成し、連携先を切り替えてから、古いトークンを失効させてください。"
     },
     "banner": {
       "title_one": "期限のない root トークン {{count}} 件",
-      "title_other": "期限のない root トークン {{count}} 件"
+      "title_other": "期限のない root トークン {{count}} 件",
+      "body": "漏えいした root トークンは、このインスタンス上のあらゆるものを変更できます。失効させ、有効期限付きでより狭い権限のトークンを発行してください。"
     },
     "revoked": {
       "title": "取り消されたトークン",
       "autoDelete": "取り消されたトークンを削除するまでの期間",
+      "schedule": "削除は、オンになっていて、プレビューモードでない定期クリーンアップで実行されます。",
       "janitorLink": "クリーンアップ設定",
       "cleanNow": "今すぐクリーンアップ",
+      "empty": "失効したトークンはありません。失効させたトークンは、削除されるまでここに表示されます。",
       "revokedAt": "取り消し日時",
       "confirmTitle": "取り消されたトークンを削除しますか?",
       "confirmBody_one": "取り消されたトークン {{count}} 件が完全に削除されます。",
       "confirmBody_other": "取り消されたトークン {{count}} 件が完全に削除されます。",
+      "confirmConsequence": "有効なトークンには影響しません。監査履歴には、それを使った人の名前が残ります。",
       "confirmAction": "取り消されたトークンを削除",
       "cleaned_one": "取り消されたトークン {{count}} 件を削除しました。",
       "cleaned_other": "取り消されたトークン {{count}} 件を削除しました。"
@@ -503,6 +1893,7 @@
   "usersPage": {
     "eyebrow": "アクセス",
     "title": "ユーザー",
+    "description": "このプラットフォームにアクセスできるすべてのユーザーと、各アカウントができることです。",
     "help": "チームとロールのガイド",
     "count_one": "{{count}} 人のユーザー",
     "count_other": "{{count}} 人のユーザー",
@@ -513,7 +1904,8 @@
     },
     "banner": {
       "title_one": "承認待ちの招待が {{count}} 件あります",
-      "title_other": "承認待ちの招待が {{count}} 件あります"
+      "title_other": "承認待ちの招待が {{count}} 件あります",
+      "body": "招待された人は、招待リンクを開くまでアクセスできません。紛失した場合は、下の保留中の招待一覧から再度コピーしてください。"
     },
     "table": {
       "label": "ユーザー",
@@ -540,6 +1932,7 @@
       "require": "パスワードの変更を必須にする",
       "clear": "パスワードの要件を解除",
       "requireTitle": "{{email}} にパスワードの変更を求めますか?",
+      "requireBody": "そのユーザーのセッションは今すぐ終了します。サインインページの「パスワードを忘れた場合」から新しいパスワードを設定するまで、すべてのサインインは拒否されます。",
       "clearTitle": "{{email}} のパスワード要件を解除しますか?",
       "clearBody": "現在のパスワードで再びサインインできるようになります。",
       "cancel": "キャンセル",
@@ -570,10 +1963,76 @@
       "revoke": "取り消し"
     }
   },
+  "cliAccessPage": {
+    "eyebrow": "アクセス",
+    "title": "CLI のアクセス",
+    "description": "SSH ではなく、aws や gh のように、お使いのコンピューターからこのインスタンスを操作します。",
+    "help": "CLI のリファレンス",
+    "copy": "コピー",
+    "copied": "コピーしました",
+    "server": {
+      "title": "このサーバー",
+      "body": "CLIはログイン時にこのIDを固定し、ほかのサーバーにはトークンを送りません。フィンガープリントをCLIの表示と照合してください。",
+      "name": "名前",
+      "id": "インスタンスID",
+      "fingerprint": "フィンガープリント",
+      "backupSetId": "バックアップセットID",
+      "copy": "コピー",
+      "copied": "インスタンスIDをコピーしました",
+      "movedTitle": "このインスタンスは新しいホストに復元されました",
+      "movedBody": "IDが変わったため、移行前に発行されたCLIトークンは拒否されます。同じインスタンス(ご自身で行った復元または移行)であれば、確認してそれらのトークンを再び受け付けてください。移動していない場合はそのままにして、CLIにもう一度ログインしてください。",
+      "confirmLabel": "確認のため「{{phrase}}」と入力してください",
+      "confirmAction": "同じインスタンスであることを確認",
+      "confirmed": "インスタンスIDを復元しました。CLIトークンが再び使えます。"
+    },
+    "tokens": {
+      "title": "CLI のトークン",
+      "body": "CLI のログインごとに、このサーバーに紐づくトークンが発行されます。その 1 つを失効させると、そのマシンのアクセスを遮断できます。"
+    },
+    "waitingCount_one": "{{count}} 件のログインが待機中です",
+    "waitingCount_other": "{{count}} 件のログインが待機中です",
+    "rail": {
+      "label": "CLI の概要",
+      "status": "状態",
+      "pending": "待機中のログイン",
+      "apiUrl": "API の URL",
+      "ci": "CI とスクリプト",
+      "docs": "ドキュメント"
+    },
+    "ciHint": "キーボードの前にいる人ではなく、CI やスクリプトから実行しますか？API トークンを使ってください。手作業で承認する必要はありません。",
+    "ciLink": "API トークンを作成",
+    "banner": {
+      "title_one": "{{count}} 件の CLI ログインが承認を待っています",
+      "title_other": "{{count}} 件の CLI ログインが承認を待っています",
+      "body": "自分で開始したものだけ、下で承認してください。リクエスト元の IP が誤って見える場合は、拒否してください。"
+    },
+    "steps": {
+      "install": {
+        "title": "お使いのコンピューターに CLI をインストール",
+        "body": "サーバーではありません。ノートパソコンや CI ランナー用の小さなクライアントのバイナリで、コントロールプレーンのインストールとは別です。",
+        "note": "root 権限は不要で、~/.local/bin にインストールされます。現時点では macOS と Linux のみ対応です。Windows では WSL から実行してください。",
+        "alias": "{{cliName}} は短縮名です。{{cliLongName}} も使えます。"
+      },
+      "point": {
+        "title": "このサーバーを指定",
+        "body": "シェルごと、またはシェルのプロファイルで一度だけ設定してください。すべてのコマンドがそのアドレスに接続します。未設定の場合は localhost が使われます。"
+      },
+      "login": {
+        "title": "ログイン",
+        "body": "ここで承認するコードが表示されます。gh auth login や aws sso login と同じ流れです。SSH キーも、開放するサーバーのポートも不要です。承認にはサインイン済みのダッシュボードのセッションが必要なため、そのセッションの二要素認証またはパスキーを引き継ぎます。"
+      }
+    },
+    "setup": {
+      "toggle": "新しいマシンに CLI をセットアップ",
+      "hint": "すでに CLI をお持ちですか？そこでデバイスログインを開始し、上のコードを承認してください。これらの手順は、新しいマシンでのみ必要です。"
+    }
+  },
   "accountPage": {
     "title": "アカウント",
+    "description": "プロフィール、サインインのセキュリティ、セッション、管理できる内容です。",
     "profile": {
       "title": "プロフィール",
+      "description": "ご自身の情報です。管理できる内容は、下の「自分のアクセス権」に表示されます。",
       "email": "メール",
       "emailVerified": "確認済み",
       "emailUnverified": "未確認",
@@ -586,6 +2045,7 @@
       "saved": "表示名を更新しました",
       "saving": "保存中...",
       "counter": "{{used}} / {{max}} 文字",
+      "saveError": "表示名を保存できませんでした。接続を確認して、もう一度お試しください。",
       "emailVerifiedTip": "This email address is confirmed.",
       "emailUnverifiedTip": "This email address is not confirmed yet.",
       "authPassword": "Password",
@@ -597,6 +2057,7 @@
     "loadError": "このセクションを読み込めませんでした。",
     "sessions": {
       "title": "アクティブなセッションと信頼済みデバイス",
+      "description": "現在サインインしている場所です。セッションを終了すると、そのブラウザーからサインアウトされます。",
       "current": "このセッション",
       "lastSeen": "最終確認",
       "revoke": "サインアウト",
@@ -628,6 +2089,7 @@
       "revokeLabel": "{{device}}({{ip}})をサインアウト",
       "revokeConfirmTitle": "{{device}} をサインアウトしますか?",
       "revokeConsequence": "そのブラウザは直ちにサインアウトされます。",
+      "revokeApproverConsequence": "現在、新しいサインインを承認できるため、その承認者を失います。",
       "revokeReloginConsequence": "使用している人は再度サインインが必要です。",
       "revokeOthersConfirmTitle": "他のすべてのセッションをサインアウトしますか?",
       "revokeOthersConsequence": "他のすべてのブラウザとデバイスが直ちにサインアウトされます。",
@@ -637,6 +2099,7 @@
       "deviceRemoving": "削除しています...",
       "deviceRemoveLabel": "信頼済みデバイス {{device}} を削除",
       "deviceConfirmTitle": "信頼済みデバイス {{device}} を削除しますか?",
+      "deviceConsequence": "その端末は、次回サインインするときに再び承認が必要になります。",
       "changedNetwork": "Changed network",
       "bindingReason": {
         "network_changed": "The network changed since this session signed in.",
@@ -646,6 +2109,7 @@
     },
     "providers": {
       "title": "連携済みのサインインプロバイダー",
+      "description": "ID プロバイダーを接続すると、それでサインインできます。接続には、このログイン中のセッションが必要です。",
       "none": "このインスタンスで有効なサインインプロバイダーはありません。",
       "linked": "連携済み",
       "link": "連携",
@@ -655,10 +2119,12 @@
       "title": "自分の API トークン",
       "description": "CLI、CI、エージェント用に作成したトークン。",
       "manage": "すべてのトークンと履歴",
-      "emptyTitle": "有効な API トークンはありません"
+      "emptyTitle": "有効な API トークンはありません",
+      "emptyBody": "CLI、CI、またはエージェント用のトークンを作成します。シークレットは一度だけ表示されます。"
     },
     "access": {
       "title": "自分のアクセス",
+      "description": "このアカウントが管理できることとできないこと、できない場合に不足している権限です。",
       "tier": "アクセスレベル",
       "tiers": {
         "admin": "管理者",
@@ -691,6 +2157,8 @@
     "password": {
       "titleChange": "パスワードを変更",
       "titleSet": "パスワードを設定",
+      "descChange": "パスワードを変更すると、このアカウントの他のアクティブなセッションはすべてサインアウトされます。このブラウザーはサインインしたままです。",
+      "descSet": "このアカウントは現在、OAuth でのみサインインします。パスワードを設定すると、サインイン方法がもう 1 つ増えます。",
       "current": "現在のパスワード",
       "currentRequired": "現在のパスワードは必須です",
       "new": "新しいパスワード",
@@ -699,6 +2167,7 @@
       "mismatch": "パスワードが一致しません",
       "minHint": "{{min}} 文字以上。",
       "changed": "パスワードを変更しました",
+      "changedBody": "他のセッションはサインアウトされました。このセッションはサインインしたままです。",
       "saving": "保存中...",
       "submitChange": "パスワードを変更",
       "submitSet": "パスワードを設定",
@@ -721,10 +2190,13 @@
     },
     "twoFactor": {
       "title": "二要素認証",
+      "description": "サインイン時にパスワードに加えて、認証アプリのコードを求めます。",
       "enabled_one": "有効です。残りのリカバリーコードは {{count}} 個です。",
       "enabled_other": "有効です。残りのリカバリーコードは {{count}} 個です。",
+      "disabledHint": "有効になっていません。2 段階目を追加すると、盗まれたパスワードだけではサインインできなくなります。",
       "enable": "二要素認証を有効にする",
       "setupTitle": "二要素認証を設定",
+      "setupBody": "認証アプリ（1Password、Google Authenticator、Authy など）に追加し、表示される 6 桁のコードを入力して確定してください。",
       "qrFallback": "スキャンできませんか? このキーを入力してください",
       "qrLabel": "認証アプリ用の QR コード",
       "qrLoading": "QR コードを読み込み中",
@@ -737,17 +2209,21 @@
       "verify": "確認して有効にする",
       "verifying": "確認しています...",
       "enabledTitle": "二要素認証を有効にしました",
+      "recoveryBody": "このリカバリーコードは安全な場所に保存してください。認証アプリにアクセスできなくなった場合、各コードは 1 回だけサインインに使えます。再び表示されることはありません。",
       "saved": "これらのコードを保存しました",
       "copy": "コピー",
       "copied": "コピーしました",
       "copyAll": "すべてコピー",
       "regenerate": "リカバリーコードを再生成",
+      "regenerateBody": "新しいコードを生成すると、既存のリカバリーコードはすべてすぐに使えなくなります。確認のため、認証アプリの現在のコードを入力してください。",
       "regenerateAction": "再生成",
       "regenerating": "再生成しています...",
       "regeneratedTitle": "新しいリカバリーコードを生成しました",
+      "regeneratedBody": "安全な場所に保存してください。古いコードは使えなくなり、これらは再び表示されません。",
       "done": "完了",
       "disable": "二要素認証を無効にする",
       "disableTitle": "二要素認証を無効にしますか?",
+      "disableBody": "この後のサインインには、パスワードだけが必要になります。確認のため、現在のコードを入力してください。",
       "recoveryCodeLabel": "リカバリーコード",
       "authCodeLabel": "認証コード",
       "useAuthCode": "認証コードを使用",
@@ -770,8 +2246,1887 @@
       "gravatarOff": "Stop using Gravatar"
     }
   },
+  "apiExplorerPage": {
+    "title": "API エクスプローラー",
+    "description": "現在のセッションを使って、このインスタンスに登録されているすべての HTTP ルートを参照し、試せます。リクエストは実際に送信されます。curl でエンドポイントを叩くのと同じです。",
+    "filterPlaceholder": "パス、メソッド、権限、説明で絞り込み",
+    "filterLabel": "ルートを絞り込む",
+    "summary": "ルート {{count}} 件のうち {{examples}} 件（{{percent}} %）に動作例があります。説明のないルートは、その登録の上にドキュメントコメントがまだないことを意味するだけで、サポートされていないという意味ではありません。",
+    "routeCount_one": "ルート {{count}} 件",
+    "routeCount_other": "ルート {{count}} 件",
+    "noMatch": "「{{filter}}」に一致するルートはありません。"
+  },
+  "builtInRegistryPage": {
+    "title": "コンテナレジストリ",
+    "description": "内蔵のイメージレジストリです。複数ノードでのデプロイのためのビルドキャッシュと配布の仕組みで、外部のレジストリに登録する必要はありません。組み込みのイングレスを通じて TLS で提供され、公開ポートに直接アクセスされた場合でも、独自のログインを要求します。",
+    "banner": {
+      "description": "内蔵のイメージレジストリをオンにすると、外部のレジストリに登録せずに、ノード間でビルドを共有できます。",
+      "diagram": {
+        "push": "プッシュ",
+        "pull": "プル",
+        "registry": "レジストリ"
+      }
+    }
+  },
+  "vaultPage": {
+    "title": "Vault",
+    "description": "このプラットフォーム独自の封筒暗号化されたシークレット保存の代わりに、app.yaml の環境変数の値を、外部の HashiCorp Vault インスタンスからその場で解決します。"
+  },
+  "aiAssistantPage": {
+    "title": "AI アシスタント",
+    "description": "お使いの LLM API キーを持ち込むと、ログ、メトリクス、デプロイ履歴を読み取るアシスタントとチャットできます。変更の前には必ずお客様の承認を待ちます。",
+    "configured": "設定済み",
+    "notConfigured": "未設定",
+    "reassurance": "キーがこのサーバーの外に出ることはなく、保存後に再表示されることもありません。",
+    "rootOnly": "プロバイダーの接続、キーの変更、モデルの選択ができるのは root アカウントだけです。接続されているものは確認できます。",
+    "loadError": "AI プロバイダーを読み込めませんでした。",
+    "retry": "再試行",
+    "header": {
+      "ready": "準備完了",
+      "attention": "対応が必要"
+    },
+    "pill": {
+      "not_connected": "未接続",
+      "connected": "接続済み",
+      "invalid_key": "無効なキー",
+      "unreachable": "到達できません",
+      "quota_exhausted": "クレジット切れ"
+    },
+    "groups": {
+      "hosted": "ホスト型プロバイダー",
+      "selfHosted": "セルフホスト"
+    },
+    "card": {
+      "open": "{{name}} の設定を開く",
+      "active": "有効",
+      "manage": "管理",
+      "connect": "キーを追加して接続"
+    },
+    "model": {
+      "loading": "モデルを読み込んでいます...",
+      "context": "コンテキスト {{size}}"
+    },
+    "fallback": {
+      "title": "フォールバックの順序",
+      "hint": "有効なモデルがレート制限または障害に達すると、このリストの次のモデルが代わりに使われます。無効なキーではフォールバックは発生しません。",
+      "empty": "フォールバックのモデルはまだありません。接続済みのプロバイダーを開き、「フォールバックに追加」を選んでください。",
+      "moveUp": "{{name}} を上に移動",
+      "moveDown": "{{name}} を下に移動",
+      "remove": "{{name}} をフォールバックから削除"
+    },
+    "usage": {
+      "title": "使用量（過去 30 日）",
+      "emptyTitle": "まだ使用量はありません",
+      "emptyBody": "アシスタントが最初の質問に答えると、トークン数がここに表示されます。",
+      "unavailable": "このサーバーのバージョンでは、まだ使用量を表示できません。",
+      "ofBudget": "今月は {{budget}} トークンのうち {{used}} トークン使用（{{pct}} %）",
+      "total": "{{used}} トークン",
+      "last30": "過去 30 日",
+      "sparkline": "過去 30 日間の 1 日あたりのトークン数",
+      "model": "モデル",
+      "tokens": "トークン",
+      "requests": "リクエスト",
+      "errors": "エラー"
+    },
+    "test": {
+      "ok": "接続は正常です",
+      "untested": "まだテストしていません",
+      "invalid_key": "プロバイダーがこのキーを拒否しました",
+      "unreachable": "プロバイダーに接続できませんでした",
+      "quota_exhausted": "アカウントのクレジットが切れています",
+      "latency": "{{ms}} ms"
+    },
+    "drawer": {
+      "description": "キーはこのサーバー上で暗号化され、このプロバイダーを呼び出す場合にのみ使われます。",
+      "apiKey": "API キー",
+      "keyPlaceholder": "API キーを貼り付け",
+      "keySavedPlaceholder": "保存済みです。置き換えるには新しいキーを貼り付けてください",
+      "keyKept": "キーは保存済みで、非表示になっています。そのまま残す場合は空欄のままにしてください。",
+      "keyNever": "暗号化して保存されます。保存後に再表示されることはありません。",
+      "showKey": "キーを表示",
+      "hideKey": "キーを隠す",
+      "getKey": "キーを取得",
+      "baseUrl": "ベース URL",
+      "baseUrlNote": "セルフホストのエンドポイントでは、プライベートアドレスとローカルアドレスが許可されます。変更は監査ログに記録されます。",
+      "baseUrlInvalid": "完全な http または https の URL を入力してください。",
+      "model": "モデル",
+      "modelHelp": "一覧から選ぶか、任意のモデル ID を入力してください。",
+      "modelFree": "使用するモデル ID を入力してください。",
+      "test": "接続をテスト",
+      "testing": "テスト中...",
+      "save": "保存",
+      "saving": "保存中...",
+      "savedShort": "保存済み",
+      "saved": "{{name}} を保存しました。",
+      "disconnect": "接続を解除",
+      "disconnected": "{{name}} の接続を解除しました。",
+      "disconnectTitle": "{{name}} の接続を解除しますか？",
+      "disconnectBody": "保存されたキーはこのサーバーから削除されます。このプロバイダーが有効な場合、別のプロバイダーを選ぶまでアシスタントは応答しなくなります。",
+      "useModel": "このモデルを使う",
+      "addFallback": "フォールバックに追加",
+      "nowActive": "{{name}} が有効なプロバイダーになりました。"
+    }
+  },
+  "observabilityPage": {
+    "title": "オブザーバビリティ",
+    "description": "このコントロールプレーンのメトリクスを、お使いの Grafana に接続します。"
+  },
+  "nodeProvidersPage": {
+    "title": "クラウドのノードプロバイダー",
+    "description": "ノードページからサーバーを自動で作成するための API トークンです。仮想マシンの作成と確認にのみ使われ、日常の操作で SSH が使われることはありません。",
+    "banner": {
+      "description": "API トークンでクラウドプロバイダーを接続すると、ノードページからサーバーを作成できます。日常の操作で SSH が使われることはありません。",
+      "diagram": {
+        "cloud": "クラウド",
+        "node": "ノード"
+      }
+    }
+  },
+  "containersPage": {
+    "title": "コンテナ",
+    "description": "このノード上のすべてのコンテナです。このプラットフォームで管理されているかどうかは問いません。",
+    "notAvailable": "利用できません",
+    "listFailed": "コンテナを一覧表示できませんでした",
+    "emptyTitle": "コンテナはありません",
+    "emptyDescription": "このノードの Docker デーモンでは、今は何も実行されていません。"
+  },
+  "networkSharesPage": {
+    "title": "ネットワーク共有",
+    "description": "NFS と CIFS/SMB のエクスポートを、Docker 自身のローカルドライバーのネットワーク転送を使って Docker ボリュームとしてマウントします。アプリのボリュームを設定するときに、ボリュームのソースとして 1 つ割り当ててください。",
+    "banner": {
+      "description": "NAS またはファイルサーバーのストレージを、アプリが使える Docker ボリュームとしてマウントします。",
+      "whatFor": "共有を使うと、アプリは別のマシン上にあるファイルを読み書きできます。例として、NAS のメディアや、ファイルサーバー上のバックアップがあります。追加してから、アプリのボリュームに割り当ててください。",
+      "diagram": {
+        "app": "アプリ",
+        "nfs": "NFS",
+        "smb": "SMB / CIFS",
+        "volume": "Docker ボリュームとしてマウント"
+      }
+    },
+    "dialog": {
+      "open": "ネットワーク共有を追加",
+      "title": "ネットワーク共有を追加",
+      "description": "NAS またはファイルサーバーのストレージを接続すると、アプリが Docker ボリュームとしてマウントできます。",
+      "protocol": "プロトコル",
+      "nfs": {
+        "title": "NFS",
+        "body": "Linux と NAS 向け、パスワード不要"
+      },
+      "smb": {
+        "title": "SMB / CIFS",
+        "body": "Windows、macOS、多くの NAS 向け、ユーザー名が必要"
+      },
+      "host": "ホスト",
+      "hostPlaceholder": "nas.lan または 192.168.1.50",
+      "hostHint": "サーバーのホスト名または IP アドレス（IPv4 または IPv6）です。",
+      "path": {
+        "nfs": "エクスポートのパス",
+        "smb": "共有名"
+      },
+      "pathPlaceholder": {
+        "nfs": "/export/media",
+        "smb": "media"
+      },
+      "pathHint": {
+        "nfs": "サーバーがエクスポートするフォルダーです。スラッシュで始めてください。",
+        "smb": "サーバー上の共有フォルダーの名前です。スラッシュは含めないでください。"
+      },
+      "name": "名前",
+      "namePlaceholder": "media-nas",
+      "nameHint": "ボリューム名として使われます。小文字の英字、数字、ダッシュを使ってください。",
+      "nameFree": "この名前は使用できます。",
+      "username": "ユーザー名",
+      "password": "パスワード",
+      "passwordHint": "暗号化して保存されます。再表示されることはありません。",
+      "showPassword": "パスワードを表示",
+      "hidePassword": "パスワードを隠す",
+      "advanced": "詳細設定",
+      "options": "マウントのオプション",
+      "optionsOptional": "任意",
+      "optionsHint": "カンマ区切りのオプションを、Docker のローカルドライバーにそのまま渡します。よく使うものを選ぶか、自分で入力してください。",
+      "optionsPlaceholder": "ro,nfsvers=4",
+      "chips": {
+        "label": "よく使うオプション",
+        "ro": "読み取り専用",
+        "nfsvers4": "NFSv4",
+        "nfsvers3": "NFSv3",
+        "soft": "ソフトマウント",
+        "ids": "uid と gid を設定",
+        "smbvers": "SMB 3.0"
+      },
+      "summary": "{{remote}} を、Docker ボリューム {{name}} として {{mode}} でマウントします",
+      "summaryEmpty": "サーバーとパスを入力すると、マウントされる内容が表示されます。",
+      "readOnly": "読み取り専用",
+      "readWrite": "読み書き",
+      "cancel": "キャンセル",
+      "submit": "ネットワーク共有を追加",
+      "submitting": "追加中...",
+      "added": "ネットワーク共有「{{name}}」を追加しました。",
+      "errors": {
+        "nameRequired": "共有に名前を付けてください。",
+        "nameFormat": "小文字の英字、数字、ダッシュを使ってください。先頭と末尾は英字か数字にしてください。",
+        "nameTaken": "この名前の共有はすでにあります。",
+        "hostRequired": "サーバーのホスト名または IP アドレスを入力してください。",
+        "hostFormat": "有効なホスト名または IP アドレスではありません。",
+        "pathRequired": "サーバー上のパスを入力してください。",
+        "nfsPathFormat": "NFS のエクスポートパスはスラッシュで始まります。例: /export/media",
+        "smbPathFormat": "共有名だけを入力してください。スラッシュやスペースは使えません。",
+        "usernameRequired": "SMB の共有にはユーザー名が必要です。",
+        "passwordRequired": "SMB の共有にはパスワードが必要です。"
+      }
+    },
+    "discover": {
+      "betaHint": "新機能：実際の NAS ハードウェアではまだ検証していません。",
+      "title": "ネットワーク上のホストを探す",
+      "description": "サーバーのプライベートネットワークで NAS と Docker ホストを探します。実行するまで何も動きません。",
+      "scope": "{{subnets}} だけをスキャンします。",
+      "find": "NAS を探す",
+      "scanning": "スキャン中",
+      "none": "ホストが見つかりません。アドレスを手入力してください。",
+      "partial": "ネットワークの一部は確認されていません。",
+      "openDocker": "Docker API がパスワードなしで公開されています。このネットワーク上の誰でも操作できます。",
+      "sshOnly": "確認が必要な SSH ホストです。ファイル共有は見つかりません。",
+      "addShare": "共有を追加",
+      "addNode": "ノードとして追加"
+    }
+  },
+  "organizationsPage": {
+    "title": "組織",
+    "description": "関連するプロジェクトを組織にまとめます。プロジェクトの詳細ページから、どれかの組織に登録できます。"
+  },
+  "organizationHome": {
+    "loadFailed": "このタイルを読み込めませんでした。",
+    "copySlug": "スラッグをコピー",
+    "copied": "コピーしました",
+    "noSlug": "スラッグは設定されていません",
+    "members": "メンバー",
+    "viewMembers": "メンバーを表示",
+    "projects": "プロジェクト",
+    "viewProjects": "プロジェクトを表示",
+    "environments": "環境",
+    "pendingInvites": "保留中の招待",
+    "viewInvites": "招待を管理",
+    "workloads": "アプリとデータベース",
+    "apps": "アプリ",
+    "databases": "データベース",
+    "failing_one": "失敗しているアプリ {{count}} 件",
+    "failing_other": "失敗しているアプリ {{count}} 件",
+    "activity": "最近のアクティビティ",
+    "showMore": "もっと見る",
+    "actions": {
+      "org_updated": "プロフィールを更新しました",
+      "org_avatar_updated": "アバターを変更しました",
+      "org_avatar_removed": "アバターを削除しました",
+      "org_slug_changed": "スラッグを変更しました"
+    },
+    "profile": {
+      "title": "プロフィール",
+      "readOnly": "プロフィールを編集できるのは組織の管理者だけです。",
+      "name": "名前",
+      "slug": "スラッグ",
+      "slugPlaceholder": "my-organization",
+      "slugHint": "小文字の英字、数字、単一のハイフンを使って 3〜40 文字です。",
+      "slugDefault": "既定の組織にはスラッグを設定できません。",
+      "slugLength": "{{min}} 文字以上、{{max}} 文字以内にしてください。",
+      "slugChars": "小文字の英字、数字、単一のハイフンを使ってください。先頭と末尾にハイフンは使えません。",
+      "slugTaken": "そのスラッグはすでに使われています。",
+      "description": "説明",
+      "save": "変更を保存",
+      "saving": "保存中...",
+      "saved": "保存しました"
+    },
+    "avatar": {
+      "input": "組織のアバターファイル",
+      "upload": "アバターをアップロード",
+      "remove": "アバターを削除",
+      "hint": "PNG または JPEG、{{max}} KB まで。",
+      "badType": "PNG または JPEG の画像のみ受け付けます。",
+      "tooLarge": "画像のサイズが {{max}} KB を超えています。",
+      "uploading": "アバターをアップロードしています",
+      "removeTitle": "アバターを削除しますか？",
+      "removeBody": "組織は、イニシャル表示に戻ります。"
+    },
+    "banner": {
+      "upload": "Upload image",
+      "remove": "Remove image",
+      "input": "Banner image file",
+      "uploading": "Uploading banner",
+      "hint": "PNG or JPEG, up to {{max}} KB."
+    }
+  },
+  "agentsPage": {
+    "title": "エージェント",
+    "description": "MCP を通じて AI エージェントをこのインスタンスに接続し、そのエージェントが使うトークンを管理します。",
+    "connector": {
+      "title": "AI エージェントを接続",
+      "description": "3 つの手順: ツールを選び、制限付きトークンを作成し、接続を確認します。",
+      "client": "クライアントを選ぶ",
+      "token": "制限付きトークンを作成",
+      "connected": "接続を確認",
+      "mode": "ツールモード",
+      "tools": "ツール",
+      "cost": "推定トークン数",
+      "use": "用途",
+      "config": "MCP 設定",
+      "command": "CLI コマンド",
+      "orCli": "または CLI でファイルを作成:",
+      "compare": "モードを比較",
+      "agentName": "エージェント名",
+      "scope": "トークンの権限",
+      "create": "トークンを作成",
+      "creating": "作成中...",
+      "once": "今すぐコピーしてください。トークンは一度だけ表示されます。",
+      "exportLabel": "トークン変数を設定",
+      "createFirst": "先に手順 2 でトークンを作成してください。",
+      "waiting": "このトークンの最初のリクエストを待っています。クライアントを起動してアプリ一覧を依頼してください。",
+      "seen": "接続しました。トークンの最終使用",
+      "revoked": "このトークンは失効しました。"
+    },
+    "access": {
+      "level": "AI 制御: {{level}}。",
+      "off": "AI 制御を有効にするまで、エージェントのリクエストは拒否されます。",
+      "observeOnly": "このレベルは読み取りのみのため、このトークンの変更は拒否されます。",
+      "change": "レベルを変更"
+    }
+  },
+  "firewallPage": {
+    "title": "ファイアウォール",
+    "description": "このノードのファイアウォール（ufw）に反映される、宣言的なホストのファイアウォールルールです。"
+  },
+  "gitConnection": {
+    "fields": {
+      "status": "接続",
+      "statusHelp": "このコントロールプレーンが今この App を使えるかどうかです。",
+      "instance": "インスタンスの URL",
+      "instanceHelp": "この接続が通信するサーバーです。"
+    },
+    "notConnected": "未接続",
+    "primaryDomain": {
+      "title": "先にメインドメインを設定してください",
+      "body": "Git プロバイダーは、OAuth のコールバックとマニフェストの URL で、このインスタンスのメインドメインにリダイレクトして戻します。",
+      "domainLink": "ドメインの設定を開く",
+      "label": "メインドメイン",
+      "placeholder": "deploy.example.com",
+      "helper": "イングレスの設定に保存されます。ACME とメールの設定はドメインの設定に残ります。",
+      "save": "保存",
+      "saving": "保存中...",
+      "saved": "メインドメインを設定しました。",
+      "saveFailed": "メインドメインを設定できませんでした。"
+    },
+    "githubCallback": {
+      "title": "コールバックのアドレス",
+      "body": "自動セットアップでは、{{url}} にコールバックが登録されます。GitHub は App が存在する間ずっとそこへリダイレクトするため、先に続けるには、このインスタンスがそのアドレスで公開アクセス可能である必要があります。",
+      "change": "ドメインの設定で変更",
+      "docs": "マニフェストフローのドキュメント",
+      "manualHint": "公開アドレスがありませんか？代わりに手動セットアップを使ってください。"
+    },
+    "permissions": {
+      "title": "新しい権限の承認が必要です",
+      "body": "パイプラインのチェック実行には checks、プルリクエストのコメントには pull requests の書き込み権限が必要です。以前に登録した App では GitHub で追加し、各インストールで承認してください。",
+      "docs": "承認方法"
+    }
+  },
+  "nodeProviders": {
+    "names": {
+      "hetzner": "Hetzner",
+      "digitalocean": "DigitalOcean",
+      "vultr": "Vultr",
+      "aws": "AWS",
+      "azure": "Azure",
+      "gcp": "Google Cloud",
+      "custom": "カスタムのデータセンター"
+    },
+    "methods": {
+      "api_token": {
+        "title": "API トークン",
+        "description": "プロバイダーのコンソールで発行される、単一のベアラートークンです。"
+      },
+      "access_key": {
+        "title": "アクセスキー",
+        "description": "長期間有効な IAM のアクセスキー ID とシークレットです。"
+      },
+      "assume_role": {
+        "title": "ロールを引き受ける",
+        "description": "ARN で IAM ロールを引き受けるため、基本の ID には sts:AssumeRole だけが必要です。"
+      },
+      "ambient": {
+        "title": "コントロールプレーンの ID",
+        "description": "EC2 のインスタンスプロファイルなど、このコントロールプレーンがすでに実行されている ID を使います。"
+      },
+      "workload_identity_federation": {
+        "title": "ワークロード ID フェデレーション",
+        "description": "フェデレーショントークンのファイルを、短期間有効なトークンと交換します。クライアントシークレットは保存しません。"
+      },
+      "service_account_json": {
+        "title": "サービスアカウントの JSON",
+        "description": "JSON ドキュメントとしての、サービスプリンシパルまたはサービスアカウントのキーです。"
+      },
+      "manual": {
+        "title": "手動",
+        "description": "クラウド API は使いません。ベアメタル、オンプレミス、または参加トークンで登録する任意の VM に使います。"
+      }
+    },
+    "permissions": {
+      "hetzner": "読み取りと書き込みのアクセス権があるプロジェクトの API トークンです。Hetzner には細かい範囲の設定がないため、専用のプロジェクトを使ってください。",
+      "digitalocean": "読み取りと書き込みの範囲を持つ個人アクセストークンです。または、droplet と ssh_key の作成、読み取り、削除だけに限定したカスタムの範囲です。",
+      "vultr": "Vultr の API キーです。キーには範囲の設定がないため、専用のサブユーザーを使い、このサーバーのアドレスをキーのアクセス制御リストに追加してください。",
+      "aws": "ec2:DescribeRegions、ec2:DescribeInstanceTypes、ec2:DescribeInstances、ec2:DescribeImages、ec2:RunInstances、ec2:TerminateInstances、ec2:CreateTags、およびノードのグループを作成するためのセキュリティグループと VPC の操作です。",
+      "awsRole": "ロールを使う場合、基本の ID には、そのロール ARN に対する sts:AssumeRole だけが必要です。上記の操作はロールに付与してください。",
+      "azure": "サブスクリプションの閲覧者（Reader）、および対象のリソースグループに対する仮想マシン共同作成者（Virtual Machine Contributor）とネットワーク共同作成者（Network Contributor）です。",
+      "gcp": "プロジェクトに対する compute.regions.list、compute.machineTypes.list、compute.instances.create、compute.instances.get、compute.instances.delete です。",
+      "custom": "認証情報は保存されません。ノードは、一度だけ使える参加トークンを使って、このコントロールプレーンに外向きに接続します。"
+    },
+    "permissionsTitle": "最小権限",
+    "methodLegend": "接続方法",
+    "credentialJson": "認証情報（JSON）",
+    "roleArnRequired": "ロール ARN",
+    "storedPlaceholder": "保存済みです。置き換えるには新しい値を貼り付けてください。",
+    "dcName": "データセンター名",
+    "dcLocation": "所在地（任意）",
+    "dcNotes": "メモ（任意）",
+    "saveManual": "データセンターを保存",
+    "testAndConnect": "テストして接続",
+    "testConnection": "接続をテスト",
+    "testing": "テスト中...",
+    "testStored": "保存済みの接続をテスト",
+    "testFailed": "テストに失敗しました",
+    "disconnect": "接続を解除",
+    "confirmDisconnect": "接続解除を確定",
+    "disconnected": "{{provider}} の接続を解除しました。",
+    "connectedBy": "接続者: {{name}}",
+    "lastTested": "前回のテスト",
+    "addNode": "ノードを追加",
+    "addNodeTitle": "{{provider}} にノードを追加",
+    "addNodeDescription": "マシンでインストールコマンドを実行してください。このコントロールプレーンに外向きに接続するため、受信ポートは不要です。",
+    "firewallGuidance": "このコントロールプレーンのエージェントのポート（既定は 9443）への外向き TCP と、イメージ取得のための外向き HTTPS を許可してください。エージェントに受信ルールは不要です。",
+    "hints": {
+      "custom": "ベアメタル、オンプレミス、またはクラウド API のない任意の VM です。",
+      "hetzner": "読み取りと書き込みのアクセス権があるプロジェクトの API トークンです。",
+      "digitalocean": "読み取りと書き込みの範囲を持つ個人アクセストークンです。",
+      "vultr": "このサーバーのアドレスがアクセス制御リストに入っている API キーです。",
+      "aws": "アクセスキー、またはこのコントロールプレーン自身の AWS ID です。",
+      "azure": "サービスプリンシパルの JSON、またはワークロード ID フェデレーションです。",
+      "gcp": "サービスアカウントのキーの JSON です。"
+    },
+    "connected": "接続済み",
+    "notConnected": "未接続",
+    "connect": "接続",
+    "update": "更新",
+    "configureFor": "{{provider}} を設定",
+    "sheetTitle": "{{provider}} の認証情報",
+    "sheetDescription": "ノードページからサーバーを作成して確認するためだけに使われます。日常の操作でクラウドアカウントが使われることはありません。",
+    "apiToken": "API トークン",
+    "azureCredential": "サービスプリンシパル（JSON）",
+    "gcpCredential": "サービスアカウントのキー（JSON）",
+    "accessKeyId": "アクセスキー ID",
+    "secretAccessKey": "シークレットアクセスキー",
+    "sessionToken": "セッショントークン（任意）",
+    "region": "リージョン（任意）",
+    "roleArn": "ロール ARN（任意）",
+    "roleArnHelp": "設定すると、使用前に STS でロールを引き受けます。その場合、上の認証情報はこのロールに対する sts:AssumeRole だけが必要で、EC2 の直接の権限は不要です。",
+    "useAmbient": "保存されたキーの代わりに、このコントロールプレーン自身の AWS ID（環境変数、共有設定、または EC2 のインスタンスプロファイル）を使う",
+    "storedReplace": "認証情報はすでに保存されています。置き換えるには新しいものを貼り付けてください。",
+    "neverEchoed": "保存後は再表示されません。",
+    "azureFederation": "長期間有効なクライアントシークレットより、ワークロード ID フェデレーションを使いたいですか？代わりに「federated_token_file」キーを使ってください。詳細は",
+    "azureFederationLink": "Azure のワークロード ID フェデレーション",
+    "saved": "{{provider}} の認証情報を保存しました。",
+    "saving": "保存中...",
+    "save": "保存",
+    "empty": "このコントロールプレーンにはクラウドプロバイダーが設定されていません。",
+    "addNodeDialog": {
+      "cloud": "クラウドプロバイダーにサーバーを作成",
+      "own": "お持ちのマシンを使う",
+      "connectFirst": "そこにサーバーを作成するには、{{provider}} を接続してください。",
+      "sshTitle": "SSH で接続",
+      "sshHint": "VPS、自宅のサーバー、Raspberry Pi などです。エージェントはこちらでインストールします。",
+      "manualTitle": "参加トークンで登録",
+      "manualHint": "マシンで 1 つのコマンドを自分で実行してください。受信ポートは開きません。"
+    }
+  },
+  "builtInRegistry": {
+    "title": "外部のレジストリがない場合は自前で用意",
+    "titleActive": "内蔵のレジストリ",
+    "body": "Levelrail は、このサーバー上でプライベートなレジストリを動かせます。ビルドとリモートノードは、外部のアカウントなしでこのレジストリにイメージを push と pull します。",
+    "activeBody": "{{host}} でイメージを配信しています。アプリは、ここで認証情報がなくても取得できます。",
+    "setUp": "内蔵のレジストリをセットアップ",
+    "manage": "管理"
+  },
+  "registryVendors": {
+    "heading": "レジストリを接続",
+    "subheading": "ベンダーを選ぶと、ホストが自動入力され、その認証情報に必要なトークンの範囲が表示されます。",
+    "connect": "接続",
+    "connectFor": "{{vendor}} を接続",
+    "dialogTitle": "{{vendor}} を接続",
+    "dialogDescription": "パスワードは保存時に暗号化され、再表示されることはありません。",
+    "name": "名前",
+    "nameHelp": "app.yaml の build.registryCredential から名前で参照されます。",
+    "host": "レジストリのホスト",
+    "username": "ユーザー名",
+    "password": "パスワードまたはトークン",
+    "neverShown": "保存後は再表示されません。",
+    "expires": "有効期限（任意）",
+    "shortLived": "このベンダーは約 {{hours}} 時間有効なトークンを発行します。表示された日付より前に再発行して認証情報を更新してください。自動更新は実装されていません。",
+    "scopesTitle": "必要な範囲",
+    "test": "接続をテスト",
+    "testing": "テスト中...",
+    "save": "認証情報を保存",
+    "saving": "保存中...",
+    "saved": "レジストリの認証情報「{{name}}」を追加しました。",
+    "auth": {
+      "dockerhub": "アカウントのパスワードではなく、Docker Hub のユーザー名と個人アクセストークンを使ってください。",
+      "ghcr": "GitHub のユーザー名と、個人アクセストークン（クラシック）を使ってください。",
+      "gitlab": "パスワードとして、デプロイトークンまたは個人アクセストークンを使ってください。",
+      "ecr": "ユーザー名は常に AWS です。パスワードは aws ecr get-login-password の出力で、12 時間有効です。",
+      "gar": "ユーザー名は _json_key で、パスワードはサービスアカウントのキーの JSON です。",
+      "acr": "リポジトリに範囲を限定したトークン、またはサービスプリンシパルを使ってください。ユーザー名はトークン名またはアプリ ID、パスワードはそのシークレットです。",
+      "harbor": "ロボットアカウントを使ってください。ユーザー名は robot$name の形式で、パスワードはそのシークレットです。",
+      "quay": "ロボットアカウントを使ってください。ユーザー名は org+robotname で、パスワードはそのトークンです。",
+      "jfrog": "ユーザー名はご自身のユーザーで、パスワードはアカウントのパスワードではなく ID トークンです。",
+      "nexus": "Docker リポジトリにアクセスできるユーザーのユーザー名とパスワードを使ってください。",
+      "generic": "ベーシック認証を使う Docker Registry HTTP API v2 に対応した任意のレジストリです。"
+    },
+    "scopes": {
+      "dockerhub": "取得だけなら読み取り専用のアクセスで十分です。ビルドで push する場合のみ、読み取りと書き込みを選んでください。",
+      "ghcr": "取得には read:packages、push には write:packages が必要です。SSO を強制する組織では、トークンに SSO の承認も行ってください。",
+      "gitlab": "取得には read_registry、push には write_registry が必要です。デプロイトークンは 1 つのプロジェクトまたはグループに限定されます。",
+      "ecr": "キーまたはロールから、ecr:GetAuthorizationToken、ecr:BatchGetImage、ecr:GetDownloadUrlForLayer、ecr:BatchCheckLayerAvailability が必要です。",
+      "gar": "取得には roles/artifactregistry.reader、push には roles/artifactregistry.writer が必要です。",
+      "acr": "取得には AcrPull ロール（または content/read を持つトークン）、push には AcrPush が必要です。",
+      "harbor": "イメージを置いているプロジェクトに対する pull の権限が必要です。",
+      "quay": "リポジトリに対する読み取りの権限が必要です。",
+      "jfrog": "Docker リポジトリに対する読み取りの権限が必要です。",
+      "nexus": "取得には nx-repository-view-docker-*-read が必要です。",
+      "generic": "デプロイするリポジトリへの取得のアクセス権です。"
+    }
+  },
+  "packageRegistries": {
+    "heading": "ビルド用のパッケージレジストリ",
+    "subheading": "プライベートの npm、PyPI、Maven、NuGet、Cargo、Go、RubyGems のレジストリです。シークレットとして Dockerfile のビルドにマウントされます。",
+    "add": "パッケージレジストリを追加",
+    "empty": "パッケージレジストリはまだありません。ビルドでプライベートパッケージをインストールできるよう、1 つ追加してください。",
+    "dialogTitle": "パッケージレジストリを追加",
+    "dialogDescription": "トークンは暗号化され、BuildKit のシークレットとしてビルドにマウントされます。",
+    "ecosystems": {
+      "npm": "npm",
+      "pypi": "PyPI",
+      "maven": "Maven",
+      "nuget": "NuGet",
+      "cargo": "Cargo",
+      "go": "Go プロキシ",
+      "rubygems": "RubyGems"
+    },
+    "scopes": {
+      "instance": "すべてのビルド",
+      "project": "1 つのプロジェクト",
+      "app": "1 つのアプリ"
+    },
+    "name": "名前",
+    "url": "レジストリの URL",
+    "urlHelp": "URL に認証情報は含めないでください。ユーザー名とトークンの欄を使ってください。",
+    "username": "ユーザー名（任意）",
+    "usernameHelp": "ベアラートークンのレジストリの場合は空欄にしてください。",
+    "secret": "トークンまたはパスワード",
+    "secretHelp": "保存後は再表示されず、ビルド引数、イメージのレイヤー、ビルドログに含まれることもありません。",
+    "patterns": "GOPRIVATE のパターン",
+    "scope": "適用先",
+    "scopeRef": "プロジェクト ID またはアプリ名",
+    "scopeRefPlaceholder": "プロジェクト ID またはアプリ名",
+    "buildNote": "生成された設定は、Dockerfile の RUN --mount=type=secret,id=<secret id> で参照します。例: id=npmrc、target=/root/.npmrc です。リモートのビルドノードでのビルドには、まだ渡されません。",
+    "save": "レジストリを保存",
+    "saving": "保存中...",
+    "saved": "パッケージレジストリ「{{name}}」を追加しました。",
+    "test": "テスト",
+    "remove": "{{name}} を削除",
+    "mountAs": "シークレット ID {{id}}"
+  },
+  "storagePage": {
+    "gcsHmacHint": "サービスアカウントの JSON ではなく、HMAC キーを使ってください。Google Cloud で、Cloud Storage、設定、相互運用性を開き、バケットに書き込めるサービスアカウント用のキーを作成してください。",
+    "title": "ストレージの保存先",
+    "description": "ログのアーカイブとバックアップ用の S3 互換オブジェクトストレージです。AWS S3、Cloudflare R2、Backblaze B2、MinIO、Wasabi、Google Cloud Storage、または任意のカスタムエンドポイントを使えます。",
+    "notConfiguredTitle": "このサーバーではストレージが設定されていません",
+    "notConfiguredBody": "バケットの認証情報を暗号化できるように、APP_MASTER_KEY を設定してコントロールプレーンを再起動してください。",
+    "loadErrorTitle": "ストレージの保存先を読み込めませんでした",
+    "retry": "再試行",
+    "logArchiveTitle": "すべてのアプリのログアーカイブ",
+    "logArchiveBody": "ノードのローカルログを、スケジュールに従って保存先に送ります。独自のポリシー（アプリのログ、アーカイブタブ）があるアプリは、別々に管理されます。",
+    "buildCacheTitle": "すべてのアプリのビルドキャッシュ"
+  },
+  "doctorPage": {
+    "title": "Doctor",
+    "description": "このサーバーの総合的なヘルスチェックです。Docker、ディスク、ポート、証明書、バックアップ、ノードなどを確認します。CLI の doctor コマンドも同じチェックを実行します。",
+    "guide": "Doctor のガイド",
+    "rerun": "チェックを再実行",
+    "download": "診断情報をダウンロード",
+    "downloadFailed": "診断情報のバンドルを作成できませんでした: {{error}}",
+    "filterLabel": "状態でチェックを絞り込む",
+    "filter": {
+      "all": "すべて",
+      "fail": "失敗",
+      "warn": "警告"
+    },
+    "lastChecked": "前回のチェック {{time}}",
+    "checking": "チェック中...",
+    "copyDiagnostics": "診断情報をコピー",
+    "copyDone": "診断情報をコピーしました",
+    "copyFailed": "クリップボードにコピーできませんでした",
+    "noMatches": "この絞り込みに一致するチェックはありません。",
+    "allPassedTitle": "すべてのチェックに合格しました",
+    "allPassedBody": "現在、対応が必要なものはありません。",
+    "failedTitle_one": "{{count}} 件のチェックが失敗しました",
+    "failedTitle_other": "{{count}} 件のチェックが失敗しました",
+    "warnTitle_one": "{{count}} 件のチェックで確認が必要です",
+    "warnTitle_other": "{{count}} 件のチェックで確認が必要です",
+    "reviewBelow": "下の各問題には、修正方法または次の手順と、「再チェック」ボタンがあります。",
+    "progress": "{{total}} 件中 {{done}} 件のチェックが完了しました",
+    "streamErrorTitle": "チェックのストリームが中断されました",
+    "streamErrorBody": "ここまでの結果を表示しています。もう一度始めるには、「チェックを再実行」を使ってください。",
+    "counts": {
+      "fail_one": "{{count}} 件が失敗",
+      "fail_other": "{{count}} 件が失敗",
+      "warn_one": "{{count}} 件の警告",
+      "warn_other": "{{count}} 件の警告",
+      "ok": "{{count}} 件が合格",
+      "unknown": "{{count}} 件が未確認"
+    },
+    "fixAll_one": "安全な問題 {{count}} 件を修正",
+    "fixAll_other": "安全な問題 {{count}} 件をすべて修正",
+    "fixAllTitle_one": "安全な修正 {{count}} 件を適用しますか？",
+    "fixAllTitle_other": "安全な修正 {{count}} 件を適用しますか？",
+    "fixAllBody": "含まれるのは、安全なワンクリックの修正のみです。サービスの再起動やアクセスの開放を伴うものは、別途、意図的に行う手順として残ります。変更内容は次のとおりです:",
+    "fixAllConfirm": "修正を適用",
+    "fixAllPending": "適用中...",
+    "fixAllCli": "ターミナルを使いますか？サーバーでこのコマンドを実行すると、同じ計画が表示され、先に確認を求めます。",
+    "ingressTitle": "イングレスが単一障害点になっています",
+    "ingressBody": "ドメインベースの HTTPS ルーティングは、このコントロールプレーンのプロセス内で動作します。クラッシュや再起動が起きると、復旧するまでルーティングが止まります。実行中のコンテナは、その間もそれぞれのポートでトラフィックを処理し続けます。",
+    "survivesCrash": "コントロールプレーンがクラッシュしても残るもの",
+    "groups": {
+      "runtime": {
+        "title": "コンテナのランタイム",
+        "description": "Docker への到達性、バージョン、権限、残存データです。"
+      },
+      "host": {
+        "title": "このサーバー",
+        "description": "ディスク、inode、メモリ、CPU、データベースです。"
+      },
+      "network": {
+        "title": "ネットワークと到達性",
+        "description": "ポート、ファイアウォール、DNS、証明書、このマシンがインターネットから到達可能かどうかです。"
+      },
+      "security": {
+        "title": "セキュリティ",
+        "description": "シークレットのローテーション、トークン、リリース署名の確認です。"
+      },
+      "backups": {
+        "title": "バックアップ",
+        "description": "コントロールプレーンのスナップショット、データベースのスケジュール、復元訓練です。"
+      },
+      "nodes": {
+        "title": "ノードとメッシュ",
+        "description": "エージェントの接続、エージェントのバージョン、WireGuard メッシュです。"
+      },
+      "hardware": {
+        "title": "ハードウェア",
+        "description": "GPU とネットワーク共有のクライアントツールです。"
+      },
+      "other": {
+        "title": "その他のチェック",
+        "description": "このコントロールプレーンが報告する追加のチェックです。"
+      }
+    }
+  },
+  "firewallRules": {
+    "liveStatus": "ファイアウォールの現在の状態",
+    "liveStatusNote": "このホスト自身の事前チェックによる結果です。ハードニングの完全なチェックリストは、設定の Doctor を確認してください。",
+    "emptyTitle": "ファイアウォールのルールは設定されていません",
+    "emptyBody": "特定のポートへのトラフィックを許可または拒否するルールを追加します。必要に応じて送信元の CIDR で制限できます。",
+    "cols": {
+      "action": "動作",
+      "port": "ポート",
+      "protocol": "プロトコル",
+      "source": "送信元",
+      "label": "ラベル",
+      "added": "追加日",
+      "actions": "操作"
+    },
+    "anywhere": "すべて",
+    "none": "なし",
+    "allow": "許可",
+    "deny": "拒否",
+    "closeTitle": "このルールはポートを閉じます",
+    "restrictTitle": "このルールはポートを 1 つの送信元に制限します",
+    "closeBody": "このポートへのトラフィックは破棄されます。管理 API、エージェントの接続、またはイングレスを対象とするルールは、自動的に拒否されます。",
+    "restrictBody": "この CIDR の外からのトラフィックは、このポートに届かなくなります。管理 API、エージェントの接続、またはイングレスを対象とするルールは、自動的に拒否されます。",
+    "addRule": "ルールを追加",
+    "addDeny": "拒否ルールを追加",
+    "adding": "追加中...",
+    "addTitle": "ファイアウォールのルールを追加",
+    "addBody": "ポートへのトラフィックを許可または拒否します。必要に応じて送信元の CIDR で制限できます。次回の再調整で適用されます。",
+    "createdToast": "ポート {{port}} のファイアウォールルールを作成しました。",
+    "sourceCidr": "送信元の CIDR（任意）",
+    "sourceCidrPlaceholder": "10.0.0.0/24（すべての送信元は空欄）",
+    "labelOptional": "ラベル（任意）",
+    "labelPlaceholder": "このルールの用途",
+    "cancel": "キャンセル",
+    "remove": "削除",
+    "removing": "削除中...",
+    "removeTitle": "このルールを削除しますか？",
+    "removeAllowBody": "次回の再調整でこのルールが削除されると、ポート {{port}}/{{protocol}} へのトラフィックは許可されなくなります。このホストの他の設定で許可されている場合を除きます。",
+    "removeDenyBody": "次回の再調整でこのルールが削除されると、ポート {{port}}/{{protocol}} へのトラフィックの拒否は行われなくなります。",
+    "removedToast": "ファイアウォールのルールを削除しました。",
+    "rulesTitle": "Rules",
+    "rulesCount": "{{count}} rules, applied on the next reconcile pass",
+    "rowActions": "Actions for rule {{target}}"
+  },
+  "storageDestinations": {
+    "accountLabel": {
+      "r2": "Cloudflare のアカウント ID",
+      "oracle": "ネームスペース",
+      "default": "アカウントまたはネームスペースの ID"
+    },
+    "usage": {
+      "header": "使用量",
+      "none": "空",
+      "ofQuota": "{{quota}} のうち {{used}}",
+      "overQuota": "上限を超過",
+      "cost": "月額の概算費用",
+      "free": "無料",
+      "defaultFor": "既定の用途",
+      "noDefault": "なし"
+    },
+    "kind": {
+      "agent": "ノードのディレクトリ",
+      "agentLocation": "{{node}}:{{directory}}"
+    },
+    "classes": {
+      "backups": "バックアップ",
+      "archives": "ログのアーカイブ",
+      "artifacts": "パイプラインの成果物",
+      "cache": "ビルドキャッシュ",
+      "dumps": "データのダンプ"
+    },
+    "defaults": {
+      "title": "データの種類ごとの既定の保存先",
+      "description": "保存先を選ばなかった場合に、各種類のデータが保存される場所です。ノードのディレクトリに保存できるのは、バックアップとダンプだけです。",
+      "unset": "未設定",
+      "clear": "クリア",
+      "saved": "{{class}} は {{name}} に保存されるようになりました。",
+      "cleared": "{{class}} の既定値をクリアしました。",
+      "pick": "保存先を選択"
+    },
+    "node": {
+      "add": "ノードのディレクトリを追加",
+      "title": "ノードのディレクトリの保存先を追加",
+      "description": "登録済みノードの既存のエージェント接続を通じて、制限されたディレクトリにバックアップをストリーミングします。SSH、シェル、認証情報は使いません。",
+      "name": "名前",
+      "node": "ノード",
+      "nodePlaceholder": "ノードを選択",
+      "directory": "ディレクトリ",
+      "directoryHint": "ノードのストレージルート（エージェントの APP_AGENT_STORAGE_DIR）からの相対パスです。既定は backups です。",
+      "quota": "ソフト上限（GB）",
+      "quotaHint": "バックアップがこれを超えると、フラグが立てられます。0 は無制限を意味します。",
+      "verify": "保存前に接続をテストする（プローブファイルを書き込み、削除します）",
+      "connect": "接続",
+      "connecting": "接続中...",
+      "connected": "ノードのディレクトリ「{{name}}」を接続しました。",
+      "noNodes": "そのノードにデータを保存するには、先にノードを登録してください。"
+    },
+    "test": {
+      "title": "「{{name}}」の接続テスト",
+      "passed": "「{{name}}」は正常に動作しています。",
+      "failedTitle": "「{{name}}」は接続テストに失敗しました",
+      "recheck": "再チェック",
+      "checking": "チェック中...",
+      "close": "閉じる",
+      "step": "{{name}}: {{status}}",
+      "ok": "正常",
+      "failed": "失敗"
+    },
+    "fix": {
+      "enable_path_style": {
+        "title": "パススタイルのアドレス指定をオンにする",
+        "description": "このエンドポイントは、仮想ホスト形式のバケット URL に応答しません。ワンクリックで https://host/bucket/key の形式に切り替え、再チェックします。",
+        "action": "パススタイルを有効にして再チェック"
+      },
+      "edit_credentials": {
+        "title": "新しい認証情報を入力",
+        "description": "エンドポイントがアクセスキーを拒否しました。動作するキーのペアを貼り付けてください。暗号化され、再表示されることはありません。",
+        "action": "認証情報を保存して再チェック"
+      },
+      "edit_policy": {
+        "title": "キーにバケットへのアクセスを許可",
+        "description": "キーは有効ですが、このバケットへの書き込み、読み取り、削除はできません。プロバイダーのポリシーでそれらの操作を許可するか、別のキーのペアを使ってください。",
+        "action": "別のキーを使って再チェック"
+      },
+      "edit_bucket": {
+        "title": "バケット名を修正",
+        "description": "このエンドポイントに、この名前のバケットは存在しません。",
+        "action": "バケットを保存して再チェック"
+      },
+      "edit_region": {
+        "title": "リージョンを修正",
+        "description": "バケットは別のリージョンにあります。",
+        "action": "リージョンを保存して再チェック"
+      },
+      "edit_endpoint": {
+        "title": "エンドポイントを修正",
+        "description": "エンドポイントに到達できないか、証明書の検証に失敗しました。プライベートネットワークのエンドポイントには、APP_NOTIFY_ALLOW_PRIVATE_NETWORKS=true も必要です。",
+        "action": "エンドポイントを保存して再チェック"
+      },
+      "sync_clock": {
+        "title": "このサーバーの時刻を同期",
+        "description": "ストレージのエンドポイントが大きな時刻のずれを報告しています。コントロールプレーンのホストで NTP を有効にしてから、再チェックしてください。",
+        "action": "再チェック"
+      },
+      "reconnect_node": {
+        "title": "ノードをオンラインにする",
+        "description": "ノードがコントロールプレーンに接続されていません。そのエージェントを起動してから、再チェックしてください。",
+        "action": "ノードを開く",
+        "recheck": "再チェック"
+      },
+      "enable_node_storage": {
+        "title": "ノードにストレージディレクトリを割り当てる",
+        "description": "エージェントの APP_AGENT_STORAGE_DIR に、書き込みを許可するディレクトリを設定し、エージェントを再起動してから、再チェックしてください。",
+        "action": "再チェック"
+      },
+      "fields": {
+        "accessKeyId": "アクセスキー ID",
+        "secretAccessKey": "シークレットアクセスキー",
+        "bucket": "バケット",
+        "region": "リージョン",
+        "endpoint": "エンドポイント"
+      }
+    },
+    "empty": {
+      "title": "ストレージの保存先はありません",
+      "description": "バックアップ、アーカイブ、ダンプを保存するには、AWS S3、Cloudflare R2、Backblaze B2、MinIO、Wasabi、任意の S3 互換バケット、または登録済みノードを接続してください。"
+    }
+  },
+  "controlPlaneDrKeygen": {
+    "trigger": "鍵ペアを生成",
+    "title": "新しいバックアップの受信者キー",
+    "description": "公開鍵はバックアップの受信者に追加されます。秘密鍵は一度だけ表示され、このサーバーに保存されることはありません。",
+    "warning": "今すぐ秘密鍵をオフラインで保存してください（パスワードマネージャーや金庫など）。秘密鍵がないと、バックアップを復号できません。",
+    "copy": "秘密鍵をコピー",
+    "download": "秘密鍵をダウンロード",
+    "use": "保存しました。公開鍵を追加します"
+  },
+  "controlPlaneDrRestore": {
+    "title": "復元の計画",
+    "description": "復旧ではコントロールプレーンのデータベースを置き換えるため、コントロールプレーンを停止した状態でホスト上で実行します。以下は、このインストールの手順です。",
+    "noBackup": "サーバー外の完全なバックアップはまだありません。復旧に頼る前に、バックアップを実行してください。",
+    "newest": "最新のバックアップ: {{key}}（{{when}}）",
+    "viaCli": "ホストで実行する復元コマンド",
+    "copy": "コマンドをコピー",
+    "copied": "コピーしました",
+    "warnings": {
+      "escrow_not_acknowledged": "マスターキーの預託が確認されていません。マスターキーがないと、復元では保存されたシークレットを読み取れません。",
+      "drill_not_passed": "復元訓練にまだ合格していないため、この計画は未検証です。"
+    },
+    "steps": {
+      "backup_available": {
+        "title": "完全なバックアップがあります",
+        "body": "保存先にある最新の暗号化されたバックアップには、データとマニフェストの両方があります。"
+      },
+      "identity_ready": {
+        "title": "秘密鍵を用意",
+        "body": "バックアップの受信者のいずれかに対応する秘密鍵が必要です。"
+      },
+      "master_key_escrow": {
+        "title": "マスターキーの預託を用意",
+        "body": "バックアップにはマスターキーが含まれていません。預託バンドルから復元してください。"
+      },
+      "stop_control_plane": {
+        "title": "コントロールプレーンを停止",
+        "body": "データベースが使用中の間、復元は実行されません。"
+      },
+      "run_restore": {
+        "title": "ホストで復元を実行",
+        "body": "現在のデータベースは、復元前のコピーとして、復元されたデータベースの横に残されます。"
+      },
+      "start_and_verify": {
+        "title": "コントロールプレーンを起動して確認",
+        "body": "アプリ、ドメイン、ノードが戻っているか確認してから、新しいバックアップを実行してください。"
+      }
+    }
+  },
+  "iacPage": {
+    "title": "Infrastructure as Code",
+    "description": "プロジェクト、環境、アプリ、ドメイン、データベースを YAML で記述し、計画を確認してから適用します。",
+    "filesTitle": "リソースファイル",
+    "filesDescription": "--- で区切られた 1 つ以上の YAML ドキュメントです。ドキュメントにシークレットの値は含めず、secretRef で参照してください。",
+    "yamlLabel": "YAML",
+    "upload": "ファイルをアップロード",
+    "sourceLabel": "ソース",
+    "sourcePlaceholder": "infra-repo",
+    "sourceHint": "この適用で作成されたアプリにタグを付け、後で prune で見つけられるようにします。",
+    "projectLabel": "対象のプロジェクトのみ",
+    "projectPlaceholder": "shop",
+    "prune": "Prune: このソースが作成し、ファイルにもはや宣言されていないアプリを削除する",
+    "pruneNeedsSource": "Prune にはソース名が必要です。",
+    "noDeploy": "環境の変更を適用するために、実行中のアプリを再起動しない",
+    "planning": "計画中...",
+    "plan": "計画",
+    "apply": "適用",
+    "confirmTitle": "これらの変更を適用しますか？",
+    "confirmSummary": "作成 {{create}} 件、更新 {{update}} 件、削除 {{delete}} 件です。",
+    "confirmNote": "適用は、現在の状態が確認した計画と一致している場合にのみ進みます。",
+    "confirmDeletes": "{{count}} 件のリソースを削除します。",
+    "cancel": "キャンセル",
+    "planTitle": "計画",
+    "resultTitle": "結果",
+    "resultCounts": "適用 {{applied}} 件、失敗 {{failed}} 件、スキップ {{skipped}} 件",
+    "banner": {
+      "description": "プロジェクト、アプリ、ドメイン、データベースを YAML で記述し、計画を確認してから適用します。",
+      "diagram": {
+        "host": "ホスト",
+        "docker": "Docker",
+        "ingress": "イングレス"
+      }
+    },
+    "optionsTitle": "オプション",
+    "optionsDescription": "適用が既知のアプリをどう扱うかを設定します。",
+    "filesChosen_one": "{{count}} 件のファイルを準備済み",
+    "filesChosen_other": "{{count}} 件のファイルを準備済み",
+    "noFiles": "計画するには、下に YAML を貼り付けるか、ファイルをアップロードしてください。",
+    "planAgain": "計画をやり直す",
+    "planFailed": "計画を作成できませんでした。ファイルを修正してから、もう一度計画してください。",
+    "applyFailed": "適用は完了しませんでした。現在の状態を確認するため、もう一度計画してください。"
+  },
+  "githubManualDialog": {
+    "title": "GitHub アプリを手動で接続",
+    "descPrefix": "次の場所で自分でアプリを作成してください:",
+    "descSuffix": "（または、GitHub Enterprise Server インスタンスの /settings/apps/new）。その後、得られた認証情報をここに貼り付けてください。これらを保存するのにメインドメインは不要です。必要なのは自動セットアップの場合だけです。",
+    "instanceLabel": "GitHub のインスタンス（任意）",
+    "instanceHint": "github.com を使う場合は空欄にしてください。セルフホストのインスタンスも使えます。例: https://github.example.com",
+    "appId": "アプリ ID",
+    "clientId": "クライアント ID",
+    "clientSecret": "クライアントシークレット",
+    "webhookSecret": "Webhook のシークレット",
+    "webhookHint": "GitHub でアプリ自体の Webhook シークレットとして設定した値です。ここでは生成されません。",
+    "privateKey": "秘密鍵（.pem）",
+    "privateKeyHint": "GitHub のアプリの General ページで一度だけ生成され、.pem ファイルとしてダウンロードされます。内容をすべて貼り付けてください。",
+    "installationId": "インストール ID（任意）",
+    "accountLogin": "アカウントのログイン名（任意）",
+    "connect": "接続",
+    "connecting": "接続中...",
+    "connected": "GitHub アプリを接続しました。",
+    "connectFailed": "GitHub アプリを接続できませんでした。"
+  },
+  "drCard": {
+    "neverRun": "未実行",
+    "failed": "{{when}} に失敗: {{detail}}",
+    "passedPartial": "{{when}} に合格（一部のみ: チェックサムのみ、復号は未検証）",
+    "passed": "{{when}} に {{seconds}} 秒で合格",
+    "started": "{{label}} を開始しました。",
+    "labelBackup": "バックアップ",
+    "labelDrill": "復元訓練",
+    "title": "災害復旧",
+    "description": "サーバー外に暗号化して保存されるバックアップ、鍵の預託、復元訓練です。",
+    "backingUp": "バックアップ中...",
+    "runNow": "今すぐ実行",
+    "runningDrill": "訓練を実行中...",
+    "runDrill": "訓練を実行",
+    "warnings": "警告",
+    "lastBackup": "前回のバックアップ",
+    "never": "未実行",
+    "nextBackup": "次回 {{when}}",
+    "lastDrill": "前回の復元訓練",
+    "drillIdentity": "訓練の ID",
+    "identityConfigured": "設定済み、訓練は完全に復号して復元します",
+    "identityMissing": "未設定、訓練はチェックサムの検証のみ行います（APP_CONTROL_PLANE_DRILL_IDENTITY_FILE）",
+    "lastGameDay": "前回のゲームデー",
+    "gameDayNever": "未実行（levelrail-cli control-plane gameday）",
+    "gameDaySummary": "{{when}}、{{state}}、復旧 {{rto}}、データ損失の許容時間 {{rpo}}{{note}}",
+    "gameDayOver": "、目標を超過",
+    "gameDayPassed": "合格",
+    "gameDayFailed": "失敗",
+    "gameDayNoRpo": "未計測",
+    "secondCopy": "2 つ目の保存先",
+    "copySummary": "{{name}}、前回のコピー {{when}}",
+    "copyNever": "{{name}}、まだコピーはありません",
+    "copyBehind": "{{name}}、{{lag}} 遅れています"
+  },
+  "buildCache": {
+    "modeMax": "max（すべてのレイヤーをキャッシュ、再ビルドが最も速い）",
+    "modeMin": "min（最終レイヤーのみキャッシュ、バケットは小さい）",
+    "checking": "バケットを確認中...",
+    "readFailed": "バケットを読み取れませんでした: {{message}}",
+    "objects": "オブジェクト {{count}}{{plus}} 件、{{size}}",
+    "lastExport": "、前回のエクスポート {{when}}",
+    "clearedMore": "オブジェクト {{deleted}} 件を削除しました。まだ残っているため、もう一度クリアしてください。",
+    "cleared": "キャッシュをクリアしました（オブジェクト {{deleted}} 件）。",
+    "deleteLayers": "キャッシュされたレイヤーを削除",
+    "cancel": "キャンセル",
+    "clear": "キャッシュをクリア",
+    "saved": "ビルドキャッシュを保存しました。",
+    "destination": "保存先",
+    "chooseDestination": "保存先を選択",
+    "exportMode": "エクスポートのモード",
+    "useRemote": "リモートのキャッシュを使う",
+    "storedUnder": "レイヤーは {{prefix}} の下に保存されます。このアプリを既定の設定から外すには、オフにしてください。",
+    "globalHint": "独自の設定がないすべてのアプリに適用されます。各アプリは build-cache/<app>/ の下にキャッシュします。",
+    "update": "更新",
+    "save": "保存",
+    "removed": "ビルドキャッシュの設定を削除しました。",
+    "removeSetting": "設定を削除",
+    "notConfiguredTitle": "このサーバーではビルドキャッシュが設定されていません",
+    "loadFailedTitle": "ビルドキャッシュの設定を読み込めませんでした",
+    "notConfiguredBody": "オブジェクトストレージに接続するには、APP_MASTER_KEY を設定してコントロールプレーンを再起動してください。",
+    "unknownError": "不明なエラー",
+    "loading": "読み込み中...",
+    "noDestinationTitle": "ストレージの保存先はまだありません",
+    "noDestinationBody": "設定の「ストレージの保存先」でバケットを接続してから、ここでビルドキャッシュとして使ってください。",
+    "usingDefault": "すべてのアプリで既定のビルドキャッシュを使用しています。このアプリだけ上書きするには、下で設定を保存してください。",
+    "ranWithout": "前回のビルドはキャッシュなしで実行されました",
+    "lastBuild": "キャッシュを使った前回のビルド: {{when}}",
+    "title": "ビルドキャッシュ",
+    "titleAll": "すべてのアプリのビルドキャッシュ",
+    "description": "BuildKit のレイヤーをストレージの保存先に保持し、再ビルドで変更のない手順をスキップします。キャッシュの問題がビルドを失敗させることはなく、警告として報告されます。",
+    "pruneTitle": "経過時間で整理",
+    "pruneHint": "キャッシュの {{size}} は使われていないため、解放できます。実行中のビルドが保持しているキャッシュは削除されません。",
+    "pruneNode": "ビルドノード",
+    "pruneOlder": "{{days}} 日より古いもの",
+    "pruneUnused": "未使用のものすべて",
+    "prunePreview": "{{count}} 件のレコード、{{size}} を解放できます。",
+    "pruneApply": "この領域を解放",
+    "pruneDone": "{{count}} 件のレコードを削除し、{{size}} を解放しました"
+  },
+  "gitConnections": {
+    "presets": {
+      "codeberg": "Codeberg"
+    },
+    "empty": {
+      "title": "接続されたアカウントはありません",
+      "description": {
+        "gitlab": "GitLab の OAuth アプリケーションを登録してから、認可してください。gitlab.com とセルフマネージドのインスタンスは、並べて接続できます。",
+        "bitbucket": "Bitbucket の OAuth コンシューマーを登録してから、認可してください。別のワークスペース用には、後からコンシューマーを追加できます。",
+        "gitea": "Gitea の OAuth アプリケーションを登録してから、認可してください。Gitea や Forgejo のサーバーはそれぞれ個別の接続になります。",
+        "forgejo": "Forgejo の OAuth アプリケーションを登録してから、認可してください。Codeberg とセルフホストのサーバーは、それぞれ個別の接続になります。",
+        "bitbucket_server": "Bitbucket Server で個人アクセストークンを作成し、ここに追加してください。サーバーやアカウントごとに個別の接続になります。",
+        "azure_devops": "Azure DevOps の組織で個人アクセストークンを作成し、ここに追加してください。"
+      }
+    },
+    "default": "既定",
+    "account": "{{name}} としてサインイン中",
+    "accountUnknown": "アカウントはまだ読み取られていません",
+    "sources_one": "Git ソース {{count}} 件",
+    "sources_other": "Git ソース {{count}} 件",
+    "scopeNote": "接続はこのコントロールプレーンに属し、管理者が管理します。リポジトリを読み取れる人は、アカウントから見えるものを参照できます。",
+    "state": {
+      "ok": "接続済み",
+      "notAuthorized": "未認可",
+      "needsReconnect": "再接続が必要",
+      "rateLimited": "レート制限中"
+    },
+    "authorize": "認可",
+    "reconnect": "再接続",
+    "setDefault": "既定に設定",
+    "rename": {
+      "action": "名前を変更",
+      "label": "接続のラベル",
+      "save": "保存",
+      "cancel": "キャンセル"
+    },
+    "disconnect": {
+      "action": "接続を解除",
+      "pending": "接続を解除中",
+      "title": "{{label}} の接続を解除しますか？",
+      "description": "このコントロールプレーンは、このアカウントの使用を停止し、対応しているプロバイダーではトークンを無効にします。他の接続済みアカウントには影響しません。",
+      "sources_one": "Git ソース {{count}} 件がこのアカウントを使用しています。ソースは残り、「再接続が必要」と表示されます。同じホストでアカウントを接続すると、再び動作します。",
+      "sources_other": "Git ソース {{count}} 件がこのアカウントを使用しています。ソースは残り、「再接続が必要」と表示されます。同じホストでアカウントを接続すると、再び動作します。"
+    },
+    "add": {
+      "first": "アカウントを追加",
+      "another": "別のアカウントを追加",
+      "title": {
+        "gitlab": "GitLab のアカウントを追加",
+        "bitbucket": "Bitbucket のアカウントを追加",
+        "gitea": "Gitea のアカウントを追加",
+        "forgejo": "Forgejo のアカウントを追加",
+        "bitbucket_server": "Bitbucket Server のアカウントを追加",
+        "azure_devops": "Azure DevOps の組織を追加"
+      },
+      "description": "プロバイダーで、リダイレクト URI {{callback}} を指定して OAuth アプリケーションを作成し、その情報をここに入力してください。認可のためにプロバイダーに移動します。",
+      "application": "OAuth アプリケーション",
+      "newApplication": "新しい OAuth アプリケーションを登録",
+      "reuse": "{{label}} のアプリケーションを再利用",
+      "applicationHelp": "同じインスタンスで別のアカウントを使ってサインインするには、同じアプリケーションを再利用します。",
+      "instanceUrl": "インスタンスの URL",
+      "instanceHelp": "gitlab.com またはセルフマネージドのアドレスです。例: https://git.example.com",
+      "clientId": {
+        "gitlab": "アプリケーション ID",
+        "bitbucket": "コンシューマーキー",
+        "gitea": "クライアント ID",
+        "forgejo": "クライアント ID",
+        "bitbucket_server": "クライアント ID",
+        "azure_devops": "クライアント ID"
+      },
+      "clientSecret": "シークレット",
+      "label": "ラベル（任意）",
+      "labelHelp": "認可すると、既定ではアカウント名になります。後から変更できます。",
+      "cancel": "キャンセル",
+      "submit": "保存して認可",
+      "saving": "保存中",
+      "tokenDescription": "サーバーで、リポジトリの読み取りと書き込みの権限を持つ個人アクセストークンを作成し、ここに貼り付けてください。検証されたうえで、暗号化して保存されます。",
+      "token": "個人アクセストークン",
+      "tokenHelp": "アカウントの管理で、個人アクセストークンを開きます。トークンは再表示されません。",
+      "instanceHelpServer": "サーバーのベースアドレスです。例: https://bitbucket.example.com",
+      "connect": "検証して接続",
+      "verifying": "検証中",
+      "test": "接続をテスト",
+      "testing": "テスト中",
+      "testOk": "接続しました。サーバーから応答があり、詳細も正しいようです。",
+      "testOkAccount": "{{account}} として接続しました。",
+      "fixLabel": "修正",
+      "testKind": {
+        "bad_url": {
+          "message": "このアドレスは、この種類のサーバーではないようです。",
+          "fix": "リポジトリのパスを付けず、インスタンスのルートアドレスを使ってください。例: https://git.example.com"
+        },
+        "bad_token": {
+          "message": "サーバーがトークンを拒否しました。",
+          "fix": "リポジトリの読み取りアクセスを持つ新しい個人アクセストークンを作成し、もう一度貼り付けてください。"
+        },
+        "tls": {
+          "message": "サーバーの TLS 証明書が拒否されました。",
+          "fix": "サーバーに信頼された証明書をインストールするか、お使いのプライベート CA をこのコントロールプレーンの信頼ストアに追加してください。"
+        },
+        "unreachable": {
+          "message": "このコントロールプレーンからサーバーに到達できませんでした。",
+          "fix": "ホスト名とポートを確認し、ネットワークやファイアウォールがそこへの外向きのアクセスを許可しているか確認してください。"
+        },
+        "bad_scope": {
+          "message": "トークンに、このコントロールプレーンが必要とする範囲が不足しています。",
+          "fix": "上の手順に挙げたすべての範囲にチェックを入れて、トークンを作成し直し、新しいトークンを貼り付けてください。"
+        }
+      },
+      "callbackLabel": "コールバック URL",
+      "callbackCopy": "コピー",
+      "callbackCopied": "コピーしました",
+      "instanceHelpAzure": "組織のアドレスです。例: https://dev.azure.com/ORG",
+      "tokenHelpAzure": "ユーザー設定の個人アクセストークンで、Code（読み取りと書き込み）の範囲を選んでください。トークンは再表示されません。"
+    },
+    "token": {
+      "title": "トークンで接続",
+      "description": "OAuth アプリケーションを登録する代わりに、アクセストークンを貼り付けます。公開ドメインがない、単純な http のインストールでも動作します。",
+      "host": "ホスト",
+      "guideLabel": "トークンの作成方法",
+      "server": "サーバー:",
+      "serverEmpty": "上でサーバーの URL を入力してください",
+      "serverHelp": "ブラウザーで開くアドレスです。例: http://git.lan:3000。http と https のどちらも使えます。",
+      "tick": "次の範囲にチェックを入れてください:",
+      "scopes": "チェックを入れる範囲",
+      "noDomain": "トークンは暗号化して保存され、再表示されません。公開ドメインやコールバック URL は不要です。",
+      "steps": {
+        "gitlab": {
+          "open": "GitLab のアクセストークンのページを開いてください:",
+          "create": "「Add new token」を選び、{{name}} という名前を付け、問題のない有効期限を選んでください。",
+          "copy": "「Create personal access token」を選び、glpat- で始まるトークンをコピーしてください。"
+        },
+        "bitbucket": {
+          "open": "Atlassian の API トークンを開いてください:",
+          "create": "「Create API token with scopes」を選び、{{name}} という名前を付け、アプリとして Bitbucket を選んで、ワークスペースを選んでください。",
+          "copy": "トークンを作成したら、Atlassian のメール、コロン、トークンの順に（メール:トークン）、下に貼り付けてください。"
+        },
+        "gitea": {
+          "open": "Gitea のアプリケーションのページを開いてください:",
+          "create": "「Generate New Token」の下で、{{name}} という名前を付けてください。",
+          "copy": "「Generate Token」を選び、今すぐコピーしてください。Gitea はトークンを一度しか表示しません。"
+        },
+        "forgejo": {
+          "open": "Forgejo のアプリケーションのページを開いてください:",
+          "create": "「Generate New Token」の下で、{{name}} という名前を付けてください。",
+          "copy": "「Generate Token」を選び、今すぐコピーしてください。Forgejo はトークンを一度しか表示しません。"
+        }
+      },
+      "field": "アクセストークン",
+      "fieldEmailToken": "メールと API トークン（メール:トークン）",
+      "check": "トークンを確認",
+      "scopesFound": "範囲: {{scopes}}",
+      "scopesUnknown": "このホストはトークンの範囲を報告しません。代わりにリポジトリへのアクセスを確認します。",
+      "repos_one": "{{count}}{{plus}} 件のリポジトリに到達できます。",
+      "repos_other": "{{count}}{{plus}} 件のリポジトリに到達できます。",
+      "noRepos": "まだ到達できるリポジトリはありません。リポジトリの範囲にチェックを入れるか、アカウントがプロジェクトのメンバーであることを確認してください。",
+      "connected": "アカウントを接続しました",
+      "connectedBody": "トークンを確認し、暗号化して保存しました。"
+    },
+    "toast": {
+      "added": "アカウントを保存しました",
+      "addedBody": "完了するには、プロバイダーで認可してください。",
+      "disconnected": "アカウントの接続を解除しました",
+      "renameFailed": "アカウントの名前を変更できませんでした",
+      "authorized": "アカウントを認可しました",
+      "authorizedBody": "リポジトリを選べるようになりました。"
+    }
+  },
+  "gitConnectionsHub": {
+    "title": "Git の接続",
+    "description": "すべてのホストにわたって、このサーバーに接続されているすべての Git アカウントです。",
+    "loadFailed": "Git アカウントを読み込めませんでした。しばらくしてから、もう一度お試しください。",
+    "attention_one": "{{count}} 件のアカウントが対応を必要としています。そのアプリがデプロイを続けられるように、再接続してください。",
+    "attention_other": "{{count}} 件のアカウントが対応を必要としています。そのアプリがデプロイを続けられるように、再接続してください。",
+    "openSettings": "プロバイダーの設定",
+    "scopes": "範囲: {{scopes}}",
+    "banner": {
+      "description": "GitHub、GitLab、Bitbucket、Azure DevOps、Gitea、Forgejo のアカウントを、必要な数だけ接続できます。どれからでもリポジトリを選べます。",
+      "whatFor": "1 人、1 チーム、または 1 つの組織につき 1 アカウントを接続してください。アプリは作成元のアカウントに紐づいたままなので、アプリに触れずにアカウントを追加または削除できます。",
+      "diagram": {
+        "repos": "リポジトリ",
+        "server": "サーバー",
+        "branches": "ブランチ"
+      }
+    },
+    "add": {
+      "action": "アカウントを追加",
+      "withToken": "トークンで接続",
+      "withTokenAsks": "GitLab、Bitbucket、Gitea、Forgejo です。トークンを貼り付けるだけで、OAuth アプリケーションや公開ドメインは不要です。",
+      "domainTitle": "先にメインドメインを設定してください",
+      "domainBody": "このホストは、サインイン後にサーバーへ戻すため、サーバーには公開ドメインが必要です。",
+      "continue": "続ける"
+    },
+    "stats": {
+      "repos": "リポジトリ",
+      "apps": "アプリ"
+    },
+    "health": {
+      "connected": "接続済み",
+      "needsReconnect": "再接続が必要",
+      "notAuthorized": "未認可",
+      "rateLimited": "レート制限中"
+    },
+    "disconnect": {
+      "description": "アプリが削除されることはありません。このアカウントを使っていたアプリは実行を続けますが、次回のデプロイの前に別のアカウントを接続する必要があります。",
+      "affected": "次のアプリには別のアカウントが必要です: {{apps}}"
+    },
+    "hosts": {
+      "github": {
+        "name": "GitHub",
+        "asks": "GitHub アプリを作成するか選択し、アカウントまたは組織にインストールします。",
+        "access": "アクセスは、アプリがインストールされているリポジトリに従います。"
+      },
+      "gitlab": {
+        "name": "GitLab",
+        "asks": "OAuth アプリケーションの ID とシークレットを貼り付けてから、サインインします。",
+        "access": "アクセスは、付与した OAuth のスコープに従います。"
+      },
+      "bitbucket": {
+        "name": "Bitbucket",
+        "asks": "OAuth コンシューマーキーとシークレットを貼り付けてから、サインインします。",
+        "access": "アクセスは、付与した OAuth の権限に従います。"
+      },
+      "bitbucket_server": {
+        "name": "Bitbucket Server",
+        "asks": "サーバーの URL と個人アクセストークンを貼り付けてください。",
+        "access": "アクセスは、トークンの権限に従います。"
+      },
+      "gitea": {
+        "name": "Gitea",
+        "asks": "Gitea の URL と、OAuth アプリケーションの ID およびシークレットを入力してから、サインインします。",
+        "access": "アクセスは、付与した OAuth のスコープに従います。"
+      },
+      "forgejo": {
+        "name": "Forgejo と Codeberg",
+        "asks": "サーバーの URL（codeberg.org も使えます）と、OAuth アプリケーションの ID およびシークレットを入力してから、サインインします。",
+        "access": "アクセスは、付与した OAuth のスコープに従います。"
+      },
+      "azure_devops": {
+        "name": "Azure DevOps",
+        "asks": "組織の URL と個人アクセストークンを貼り付けてください。",
+        "access": "アクセスは、トークンの権限に従います。"
+      }
+    }
+  },
+  "emailBranding": {
+    "title": "ブランディング",
+    "description": "パスワード再設定、招待、アラート、お知らせなど、リッチなメールすべてで共有されるロゴ、アクセントカラー、フッターです。",
+    "logo": "ロゴの URL",
+    "logoHint": "https の画像 URL です。サーバーはこれを取得しないため、リモートのロゴはメッセージが開かれたことをそのホストに伝えます。",
+    "color": "アクセントカラー",
+    "colorHint": "#107292 のような 6 桁の 16 進数です。ブランドカラーを使う場合は空欄にしてください。",
+    "footerText": "フッターのテキスト",
+    "footerHint": "プレーンテキストのみです。変数: {{variables}}。",
+    "address": "郵便番号と住所",
+    "links": "フッターのリンク",
+    "linkLabel": "ラベル",
+    "linkUrl": "https のリンク",
+    "addLink": "リンクを追加",
+    "removeLink": "リンクを削除",
+    "poweredBy": "「Powered by」の行を表示する",
+    "save": "ブランディングを保存",
+    "saving": "保存中...",
+    "saved": "メールのブランディングを保存しました。",
+    "preview": "プレビュー",
+    "previewTitle": "メールのブランディングのプレビュー",
+    "invalidHttps": "https:// で始まる完全なアドレスを使ってください。http などのプレーンなスキームは拒否されます。",
+    "invalidColor": "#107292 のような 6 桁の 16 進数のカラーを使ってください。",
+    "templates": {
+      "label": "テンプレートから始める",
+      "dashboardLink": "ダッシュボードを開く",
+      "minimal": {
+        "name": "シンプル",
+        "text": "送信元: {{brand_name}}"
+      },
+      "standard": {
+        "name": "標準",
+        "text": "{{instance_name}} から {{brand_name}} が送信。ご質問は {{support_email}} まで。{{year}}"
+      },
+      "compliance": {
+        "name": "コンプライアンス",
+        "text": "このメッセージは {{instance_name}} での操作に基づいて送信されています。ご質問は {{support_email}} まで。{{year}} {{brand_name}}",
+        "address": "{{brand_name}}、この行を郵便の住所に置き換えてください"
+      }
+    }
+  },
+  "emailProviders": {
+    "title": "プロバイダー",
+    "description": "メインのプロバイダーがすべてのメールを送信します。失敗した場合、メインが復旧するまでバックアップが引き継ぎます。",
+    "loadError": "プロバイダーを読み込めませんでした: {{message}}",
+    "retry": "再試行",
+    "roles": {
+      "primary": "メイン",
+      "backup": "バックアップ"
+    },
+    "health": {
+      "healthy": "正常",
+      "failing": "失敗",
+      "paused": "一時停止中",
+      "untested": "まだテストしていません",
+      "none": "未設定"
+    },
+    "runningOnBackup": "バックアップで実行中",
+    "status": {
+      "lastError": "直近のエラー",
+      "noError": "なし"
+    },
+    "row": {
+      "noFrom": "送信元アドレスはまだありません",
+      "lastOk": "{{when}} に送信",
+      "neverOk": "まだ送信していません",
+      "enabledLabel": "{{name}} を有効にする",
+      "edit": "編集",
+      "editLabel": "{{name}} を編集",
+      "test": "テスト",
+      "testLabel": "{{name}} でテストを送信",
+      "promote": "メインに設定",
+      "promoteLabel": "{{name}} をメインに設定",
+      "promoted": "{{name}} がメインになりました",
+      "remove": "削除",
+      "removeLabel": "{{name}} を削除",
+      "lastError": "直近のエラー: {{kind}}。修正方法を確認するには、テストを実行してください。"
+    },
+    "secret": {
+      "set": "設定済み",
+      "replace": "置き換え",
+      "replaceLabel": "{{label}} を置き換え",
+      "replaceHint": "新しい値を入力してください。保存すると、保存されていた値は上書きされます。",
+      "keep": "保存されている値を維持"
+    },
+    "panel": {
+      "editTitle": "{{role}} プロバイダーを編集",
+      "addTitle": "{{role}} プロバイダーを追加",
+      "backend": "プロバイダー",
+      "name": "ラベル",
+      "fromOverride": "このプロバイダーの送信元アドレス",
+      "fromOverrideHelp": "任意です。空欄の場合は {{from}} として送信されます。",
+      "fromOverrideNoShared": "下で送信元アドレスを設定しない限り必要です。",
+      "sesSmtpNote": "SES の SMTP 認証情報は、SES コンソール（SMTP 設定）で取得します。IAM のキーではありません。",
+      "needsSender": "このプロバイダーにはまだ送信元アドレスがありません。保存する前に設定してください。",
+      "needsSenderLink": "送信者の ID に移動",
+      "save": "プロバイダーを保存",
+      "add": "プロバイダーを追加",
+      "cancel": "キャンセル"
+    },
+    "remove": {
+      "title": "{{name}} を削除しますか？",
+      "description": "プロバイダーと、保存された認証情報が削除されます。",
+      "primaryWithBackup": "バックアップがある間は、メインを削除できません。先にバックアップをメインに設定するか、バックアップを削除してください。",
+      "consequenceCredentials": "認証情報は削除され、復元できません。",
+      "consequenceNoFailover": "メインが失敗した場合、メールにはもう代替がありません。",
+      "consequenceNoMail": "プロバイダーを追加するまで、アラート、招待、パスワード再設定は送信されなくなります。",
+      "confirm": "プロバイダーを削除",
+      "removing": "削除中...",
+      "done": "{{name}} を削除しました"
+    },
+    "add": {
+      "primary": {
+        "title": "プロバイダーを追加",
+        "body": "アラート、招待、パスワード再設定の送信元を選んでください。",
+        "action": "プロバイダーを追加"
+      },
+      "backup": {
+        "title": "バックアップのプロバイダーを追加",
+        "body": "メインが失敗し始めると、メールは自動的にこちらへ切り替わります。",
+        "action": "バックアップを追加"
+      }
+    }
+  },
+  "emailSender": {
+    "title": "送信者の ID と上限",
+    "optional": "任意",
+    "fromPlaceholder": "noreply@your-domain.com",
+    "envelopePlaceholder": "任意です。既定では送信元アドレスになります",
+    "capsHelp": "送信の上限: 0 はサーバーの既定値を使います。設定されていなければ無制限です。",
+    "useSuggestion": "候補: {{value}}",
+    "useSuggestionLabel": "候補の値 {{value}} を使う",
+    "domainHint": "{{domain}} がプロバイダーで検証済みであることを確認してください。",
+    "mailgunMismatch": "{{domain}} は Mailgun のドメイン {{mailgun}} の配下にないため、Mailgun に拒否される可能性が高いです。",
+    "domainHintLink": "SPF、DKIM、DMARC を確認"
+  },
+  "emailTest": {
+    "title": "配信の確認",
+    "description": "フェイルオーバーなしで、1 つのプロバイダーだけを使って実際のメッセージを送信し、その送信ドメインが SPF、DKIM、DMARC を公開しているか確認します。",
+    "noProviders": "テストの送信とドメインの確認を行うには、上でプロバイダーを追加してください。",
+    "provider": "送信に使うプロバイダー",
+    "to": "送信先",
+    "domainFor": "{{name}} のドメイン"
+  },
+  "emailPresets": {
+    "intro": "プロバイダーを選んでください。接続情報は自動で入力されるため、認証情報と送信元を追加するだけです。",
+    "docs": "プロバイダーのドキュメント",
+    "items": {
+      "resend": {
+        "name": "Resend",
+        "bestFor": "確認済みのドメインを使った、シンプルな API 送信です。",
+        "credentialHint": "Resend のダッシュボードの「API Keys」で API キーを作成してください。"
+      },
+      "ses": {
+        "name": "Amazon SES（API）",
+        "bestFor": "IAM キーで SES API を使いたい AWS アカウントです。",
+        "credentialHint": "SES で送信することを許可された IAM アクセスキーのシークレットを使ってください。"
+      },
+      "ses_smtp": {
+        "name": "Amazon SES（SMTP）",
+        "bestFor": "SMTP の認証情報を使いたい AWS アカウントです。",
+        "credentialHint": "SES コンソールの「SMTP settings」で SMTP 認証情報を作成してください。IAM のキーではありません。"
+      },
+      "postmark": {
+        "name": "Postmark",
+        "bestFor": "確認済みの送信者署名を使ったトランザクションメールです。",
+        "credentialHint": "Postmark のサーバーから Server API token をコピーしてください。"
+      },
+      "sendgrid": {
+        "name": "SendGrid",
+        "bestFor": "ドメイン認証を使っている既存の SendGrid アカウントです。",
+        "credentialHint": "Settings、API Keys で、Mail Send のアクセス権を持つ API キーを作成してください。"
+      },
+      "mailgun": {
+        "name": "Mailgun",
+        "bestFor": "Mailgun で確認済みのドメインからの送信です。",
+        "credentialHint": "Mailgun のダッシュボードから送信用の API キーをコピーし、送信ドメインを入力してください。"
+      },
+      "gmail": {
+        "name": "Google Workspace または Gmail",
+        "bestFor": "Google アカウントからの少量のメール送信です。",
+        "credentialHint": "アカウントのアプリパスワードを使ってください。ユーザー名はアカウントの完全なアドレスにしてください。"
+      },
+      "microsoft365": {
+        "name": "Microsoft 365",
+        "bestFor": "Microsoft 365 のメールボックスからの少量のメール送信です。",
+        "credentialHint": "メールボックスのパスワードまたはアプリパスワードを使ってください。ユーザー名はメールボックスの完全なアドレスにしてください。"
+      },
+      "brevo": {
+        "name": "Brevo",
+        "bestFor": "SMTP リレーを使って送信する Brevo アカウントです。",
+        "credentialHint": "Brevo アカウントで SMTP キーを作成してください。ユーザー名は Brevo のログインです。"
+      },
+      "smtp": {
+        "name": "その他の SMTP サーバー",
+        "bestFor": "SMTP に対応した任意のメールサーバーまたはリレーです。",
+        "credentialHint": "メールサーバーから受け取ったパスワードを使ってください。"
+      }
+    },
+    "ownMailServer": {
+      "name": "自分のメールサーバーを使う",
+      "bestFor": "メールページから、自分のドメインの noreply として送信します。"
+    }
+  },
+  "heartbeat": {
+    "title": "ホスト外のハートビート",
+    "description": "このサーバーが正常な間、選んだモニターにpingを送ります。サーバー全体が停止していても、pingが止まるとアラートを受け取れます。",
+    "url": "Ping の URL",
+    "urlPlaceholder": "https://hc-ping.com/your-uuid",
+    "urlHint": "Healthchecks、Uptime Kuma の push などから取得してください。暗号化して保存され、再表示されることはありません。",
+    "urlSet": "{{host}} に ping を送信しています。置き換えるには新しい URL を貼り付けてください。",
+    "failUrl": "失敗時の URL（任意）",
+    "failUrlHint": "このサーバーが異常を検知したときに、代わりに呼び出されます。",
+    "agentSilenceUrl": "エージェントの無応答時の URL（任意）",
+    "agentSilenceHint": "各ノードは、しばらくコントロールプレーンに接続できないとき、この失敗時の URL に ping を送ります。サーバーが稼働していても、停止したコントロールプレーンに気づけます。暗号化して保存されます。",
+    "agentSilenceSet": "ノードは、コントロールプレーンを見失うと {{host}} に ping を送ります。置き換えるには新しい URL を貼り付けてください。",
+    "clearAgentSilence": "エージェントの URL を削除",
+    "body": "ステータスの詳細（バージョン、稼働時間）を送信",
+    "save": "保存",
+    "clear": "オフにする",
+    "saved": "ハートビートを保存しました",
+    "envManaged": "サーバーの APP_HEARTBEAT_URL で設定されています。ここでハートビートを管理するには、その設定を解除してください。",
+    "noKey": "URL を保存するには、マスターキーの設定が必要です。",
+    "result": {
+      "none": "まだ ping はありません",
+      "ok": "前回の ping を送信",
+      "fail_reported": "失敗を報告",
+      "unhealthy": "保留中、異常あり",
+      "error": "前回の ping は失敗"
+    }
+  },
+  "rehydrate": {
+    "title": "復旧レポート",
+    "description": "コントロールプレーンを復元した後、すべてのデータベースとアプリのボリュームを、最新のバックアップから戻します。",
+    "helpLabel": "サーバー全体の復旧ガイド",
+    "actionsTitle": "データを復旧",
+    "actionsDescription": "計画はドライランです。実行すると、稼働中のデータベースとボリュームが、最新のバックアップで上書きされます。",
+    "allowStale": "経過時間の上限を超えたバックアップも許可する",
+    "plan": "計画（ドライラン）",
+    "run": "復旧を実行",
+    "confirmTitle": "稼働中のデータを上書きしますか？",
+    "confirmBody": "利用可能なバックアップがあるデータベースとボリュームは、そのバックアップで置き換えられます。先に計画を確認してください。",
+    "confirm": "今すぐ復元",
+    "cancel": "キャンセル",
+    "started": "復旧を開始しました",
+    "empty": "計画も実行もまだありません。まずはドライランから始めてください。",
+    "estimate": "過去の復元訓練に基づく、復元にかかる予想時間は約 {{time}} です。",
+    "noItems": "復元するデータベースやアプリのボリュームはありません。",
+    "summary": "復元対象 {{restorable}} 件、完了 {{succeeded}} 件、失敗 {{failed}} 件、ブロック {{blocked}} 件、スキップ {{skipped}} 件。データ損失の許容時間: {{window}}。",
+    "backupAge": "バックアップの経過 {{age}}",
+    "mode": {
+      "plan": "計画",
+      "run": "実行"
+    },
+    "state": {
+      "planned": "実行可能",
+      "running": "実行中",
+      "succeeded": "成功",
+      "partial": "一部復元",
+      "failed": "失敗"
+    },
+    "kind": {
+      "database": "データベース",
+      "volume": "アプリのボリューム"
+    },
+    "itemStatus": {
+      "planned": "予定",
+      "running": "実行中",
+      "succeeded": "復元済み",
+      "failed": "失敗",
+      "skipped": "スキップ",
+      "blocked": "ブロック"
+    },
+    "reason": {
+      "no_backup": "成功したバックアップが見つかりません",
+      "backup_too_old": "最新のバックアップが経過時間の上限より古いです",
+      "engine_keeps_no_data": "ディスク上にデータを保持しません"
+    }
+  },
+  "iacExport": {
+    "title": "エクスポート",
+    "description": "稼働中の状態をリソースファイルとして書き出します。読み取れるすべてを対象にするには、両方の欄を空欄のままにしてください。",
+    "project": "プロジェクト",
+    "projectPlaceholder": "shop",
+    "app": "アプリ",
+    "appPlaceholder": "web",
+    "includeValues": "プレーンな環境変数の値を含める",
+    "run": "エクスポート",
+    "running": "エクスポート中...",
+    "download": "ダウンロード",
+    "copy": "コピー",
+    "copied": "コピーしました",
+    "warning": "警告: {{message}}",
+    "textLabel": "エクスポートしたリソースファイル",
+    "button": "コードとしてエクスポート",
+    "dialogTitle": "{{name}} をコードとしてエクスポート",
+    "dialogDescription": "この 1 つのリソースのリソースファイルです。シークレットの値は含まれません。",
+    "loading": "エクスポート中...",
+    "empty": "エクスポートするものはありません。",
+    "studioButton": "現在の状態をテンプレートとしてエクスポート"
+  },
+  "iacPlan": {
+    "summary": "作成 {{create}} 件、更新 {{update}} 件、削除 {{delete}} 件、変更なし {{noop}} 件",
+    "summaryErrors": "作成 {{create}} 件、更新 {{update}} 件、削除 {{delete}} 件、変更なし {{noop}} 件、エラー {{error}} 件",
+    "keptNote": "保持、ファイルには含まれていません",
+    "denied": "拒否",
+    "warning": "警告: {{message}}",
+    "matches": "稼働中の状態はすでにファイルと一致しています。",
+    "status": {
+      "applied": "適用済み",
+      "failed": "失敗",
+      "denied": "拒否",
+      "skipped": "スキップ",
+      "noop": "変更なし"
+    },
+    "fix": "修正: {{hint}}",
+    "codes": {
+      "item_failed": {
+        "message": "この項目は失敗しました。",
+        "fix": "計画の行に表示されたメッセージを確認してください。"
+      },
+      "permission_denied": {
+        "message": "このトークンは、このリソースを変更できません。",
+        "fix": "必要な権限を持つトークンを使うか、ファイルからそのリソースを削除してください。"
+      },
+      "protected_resource": {
+        "message": "このリソースは、この変更から保護されています。",
+        "fix": "保護を解除するか、ファイルに宣言してください。"
+      },
+      "immutable_field": {
+        "message": "フィールドはその場では変更できません。",
+        "fix": "意図的にリソースを作り直すか、フィールドを稼働中の値に戻してください。"
+      },
+      "synced_externally": {
+        "message": "このリソースは外部のソースが管理しています。",
+        "fix": "元のソースで変更してください。"
+      },
+      "ref_project_missing": {
+        "message": "プロジェクトが存在せず、宣言もされていません。",
+        "fix": "Project のドキュメントを追加するか、名前を修正してください。"
+      },
+      "ref_environment_missing": {
+        "message": "環境が存在せず、宣言もされていません。",
+        "fix": "Environment のドキュメントを追加するか、名前を修正してください。"
+      },
+      "ref_app_missing": {
+        "message": "アプリが存在せず、宣言もされていません。",
+        "fix": "App のドキュメントを追加するか、名前を修正してください。"
+      },
+      "ref_secret_missing": {
+        "message": "参照先のシークレットがありません。",
+        "fix": "先にシークレットを作成するか、existing: true を外してください。"
+      },
+      "schema_unknown_field": {
+        "message": "このフィールドは、この種類のスキーマに含まれていません。",
+        "fix": "参照と綴りを照合するか、フィールドを削除してください。"
+      },
+      "plan_stale": {
+        "message": "計画を作成した後に、稼働中の状態が変わりました。",
+        "fix": "計画をやり直し、新しい計画を適用してください。"
+      },
+      "stack_locked": {
+        "message": "スタックは手動での変更からロックされています。",
+        "fix": "マニフェストを変更して適用するか、管理者に依頼してください。"
+      },
+      "prune_guard": {
+        "message": "Prune が、ガードで許可された数を超えて削除しようとしています。",
+        "fix": "計画を確認し、意図したものであれば大量の prune を確定してください。"
+      },
+      "invalid_document": {
+        "message": "ドキュメントの検証に失敗しました。",
+        "fix": "ファイル、行、フィールドについて、問題の行を確認してください。"
+      },
+      "invalid_name": {
+        "message": "リソース名が命名規則に違反しています。",
+        "fix": "metadata.name には、小文字の英字、数字、ハイフンを使ってください。"
+      },
+      "cron_schedule_invalid": {
+        "message": "cron のスケジュールが無効です。",
+        "fix": "spec.schedule を修正してください。例: 0 3 * * *"
+      },
+      "cron_job_invalid": {
+        "message": "cron ジョブの名前、コマンド、タイムゾーン、または上限が無効です。",
+        "fix": "そのフィールドの問題の行を確認して修正してください。"
+      },
+      "cron_http_invalid": {
+        "message": "cron ジョブの http 呼び出しが無効です。",
+        "fix": "パスはアプリ上に保ち、各ヘッダーには値か secretRef を指定してください。"
+      },
+      "alert_rule_invalid": {
+        "message": "アラートのルールに、メトリクス、比較演算子、またはしきい値がありません。",
+        "fix": "3 つすべてを設定し、比較演算子は >、<、>=、<= のいずれかにしてください。"
+      },
+      "dns_name_invalid": {
+        "message": "アプリの DNS 名が単純な名前ではないか、ワイルドカードか、上限を超えています。",
+        "fix": "dns.internal_* の上限内で、shop のような小文字の英字、数字、ハイフンを使ってください。"
+      },
+      "dns_name_reserved": {
+        "message": "アプリの DNS 名は予約済みの一覧に含まれています。",
+        "fix": "別の名前を選んでください。"
+      },
+      "dns_name_conflict": {
+        "message": "別のアプリがすでにこの DNS 名を使っています。",
+        "fix": "他のアプリが使っていない名前を選んでください。"
+      },
+      "registry_credential_not_found": {
+        "message": "ビルドが、コントロールプレーンに存在しないレジストリの認証情報を指定しています。",
+        "fix": "先に registry-credentials create で認証情報を作成するか、名前を修正してください。"
+      },
+      "environment_protected": {
+        "message": "アプリが保護された環境に割り当てられようとしています。",
+        "fix": "環境の保護を解除するか、通常の承認の流れでデプロイしてください。"
+      },
+      "unavailable": {
+        "message": "コントロールプレーンは、この種類のリソースを提供していません。",
+        "fix": "コントロールプレーンが、この種類を認識するバージョンで動作しているか確認してください。"
+      },
+      "read_failed": {
+        "message": "リソースの稼働中の状態を読み取れなかったため、比較できません。",
+        "fix": "再試行してください。繰り返す場合は、コントロールプレーンのログを確認してください。"
+      },
+      "schema_version_unsupported": {
+        "message": "ドキュメントのバージョンは、このコントロールプレーンが読み取れるものではありません。",
+        "fix": "version: 1 を設定してください。"
+      },
+      "ownership_conflict": {
+        "message": "このリソースは、すでに別のスタックまたはソースが所有しています。",
+        "fix": "所有しているスタックまたはソースから適用するか、先にそこで所有権を解放してください。"
+      },
+      "plan_hash_version": {
+        "message": "送信された計画のハッシュは古い形式（キーなし）で、このコントロールプレーンはもう受け付けません。",
+        "fix": "計画をやり直して、最新のハッシュを取得してください。"
+      },
+      "stack_source_sync": {
+        "message": "スタックはソースから同期されているため、直接の適用は拒否されます。",
+        "fix": "スタックではなく、ソースを変更してください。"
+      },
+      "apply_disabled": {
+        "message": "このコントロールプレーンまたはスタックでは、適用が無効になっています。",
+        "fix": "管理者に有効にしてもらってください。"
+      },
+      "invalid_request": {
+        "message": "リクエスト自体が不正です。たとえば、フィールドがないか、読み取れません。",
+        "fix": "リクエストを修正して、もう一度送信してください。"
+      },
+      "approval_pending": {
+        "message": "クラウドの計画は、承認待ちのリビジョンの保存済みエンジン計画を置き換えようとしています。",
+        "fix": "指定されたリビジョンを先に承認または却下するか、supersede=true を付けて計画し、そのリビジョンを廃止してください。"
+      },
+      "plan_superseded": {
+        "message": "その承認が指定していた保存済みのエンジン計画は、後の計画に置き換えられました。",
+        "fix": "計画をやり直して、新しい承認を依頼してください。"
+      },
+      "interrupted": {
+        "message": "計画のジョブの実行中に、コントロールプレーンが停止しました。",
+        "fix": "計画をやり直してください。"
+      },
+      "plan_job_not_found": {
+        "message": "このスタックにこの ID の計画ジョブは存在しないか、保持期間の後に削除されました。",
+        "fix": "ジョブ ID を確認するか、計画をやり直してください。"
+      },
+      "plan_timeout": {
+        "message": "計画ジョブが cloud.engine_timeout_seconds を超えて実行されました。",
+        "fix": "計画をやり直すか、cloud.engine_timeout_seconds を上げてください。"
+      },
+      "sync_repo_unreachable": {
+        "message": "同期されたスタックの Git リポジトリを取得できないか、その認証情報を使えませんでした。",
+        "fix": "リポジトリの URL、ブランチ、credential_ref を確認してから、同期の更新を実行してください。"
+      },
+      "sync_path_invalid": {
+        "message": "同期のパスがチェックアウトの外に出ているか、.git を指しているか、シンボリックリンクを含んでいます。",
+        "fix": ".. とシンボリックリンクを含まない相対パスを使ってください。"
+      },
+      "sync_limits_exceeded": {
+        "message": "リポジトリ、または同期パス配下のファイルが、サイズまたはファイル数の上限を超えました。",
+        "fix": "パスを絞るか、stacks.sync_max_repo_mb、stacks.sync_max_files、stacks.sync_max_file_kb を上げてください。"
+      },
+      "sync_plan_failed": {
+        "message": "同期パスのドキュメントが検証されなかったか、計画できませんでした。",
+        "fix": "同じコミットで CLI の計画を実行し、各問題を確認してください。"
+      },
+      "compose_path_invalid": {
+        "message": "spec.compose.path が絶対パスか、.. やバックスラッシュ、NUL バイトを含むか、シンボリックリンクを経由しています。",
+        "fix": "適用するフォルダー内の相対パスを使ってください。例: compose/shop.yaml"
+      },
+      "compose_ref_missing": {
+        "message": "アプリが、リクエストと一緒に送られなかった compose ファイルを参照しています。",
+        "fix": "そのファイルを含むフォルダーから、最新の CLI で適用し、パスを確認してください。"
+      },
+      "compose_too_large": {
+        "message": "compose ファイル、またはすべての compose ファイルの合計が、サイズ上限を超えています。",
+        "fix": "プロジェクトを分割するか、iac.compose_max_file_kb または iac.compose_max_total_kb を上げてください。"
+      },
+      "compose_too_many_files": {
+        "message": "リクエストに含まれる compose ファイルが上限より多いです。",
+        "fix": "一度に適用する compose アプリを減らすか、iac.compose_max_files を上げてください。"
+      },
+      "compose_mode_conflict": {
+        "message": "アプリが spec.compose と spec.service の両方を設定しています。",
+        "fix": "どちらか一方を残してください。compose プロジェクトなら spec.compose、単一のサービスなら spec.service です。"
+      },
+      "compose_unsupported_key": {
+        "message": "参照されている compose ファイルが、厳格モードで拒否されるキーを使っています。例: build、env_file、include、extends.file、または未知のトップレベルキーです。",
+        "fix": "そのキーを削除し、適用する前に値を spec.compose.env に入れ、イメージをビルドしてください。"
+      },
+      "compose_rejected": {
+        "message": "参照されている compose ファイルが、ガードのルールに違反しています。例: privileged、ホストのネットワーク、バインドマウント、ソケットのマウント、危険な extra_hosts のエントリです。メッセージにルールの名前が示されます。",
+        "fix": "ルールに挙げられた設定を削除してください。IaC の compose アプリがホストへのアクセス権を持つことはありません。"
+      },
+      "compose_secret_literal": {
+        "message": "参照されている compose ファイルに、リテラルのシークレットらしき値があります。メッセージにはサービスとキーの名前が示され、値は示されません。",
+        "fix": "値を ${NAME} に置き換え、spec.compose.env で NAME を secretRef と共に宣言してください。"
+      },
+      "compose_var_missing": {
+        "message": "参照されている compose ファイルの ${VAR} が、spec.compose.env で宣言されていません。ホストの環境変数は読み取られません。",
+        "fix": "spec.compose.env で変数を宣言するか、${VAR:-value} で既定値を設定してください。"
+      },
+      "compose_no_deploy_unsupported": {
+        "message": "compose アプリを含む計画に no_deploy が指定されましたが、compose のエンドポイントは保存のたびにデプロイします。",
+        "fix": "no_deploy なしで適用するか、この適用から compose アプリを外してください。"
+      },
+      "compose_apply_failed": {
+        "message": "compose アプリはデプロイされましたが、その後のプロジェクト、環境、タグの設定、またはスタックの台帳への記録が失敗しました。初回のデプロイは、compose の削除の経路で再度削除されます（名前付きボリュームは残ります）。再デプロイの場合は、実行中のまま残ります。",
+        "fix": "エラーに示された原因を修正してから、計画と適用をやり直してください。再デプロイが失敗した後は、次の計画で差分が表示されます。"
+      },
+      "sync_secret_in_repo": {
+        "message": "同期されたドキュメントに、リテラルのシークレットの値が含まれています。ステータスにはファイルと行が示されますが、値は示されません。",
+        "fix": "リテラルを secretRef に置き換え、シークレット API で値を設定してから、漏えいした認証情報をローテーションしてください。"
+      },
+      "sync_disk_low": {
+        "message": "空きディスクが stacks.sync_min_free_mb を下回っていたため、同期は何も取得しませんでした。",
+        "fix": "コントロールプレーンのデータボリュームの空き容量を確保するか、その設定を下げてください。"
+      },
+      "sync_apply_failed": {
+        "message": "同期による適用は拒否されたか失敗し、スタックは変更されませんでした。",
+        "fix": "同じコミットでスタックの計画を実行してください。スタックのロック、保護されたアプリ、適用の設定を確認してください。"
+      }
+    }
+  },
+  "iacImport": {
+    "button": "YAML をインポート",
+    "dialogTitle": "{{name}} の YAML をインポート",
+    "dialogDescription": "リソースの YAML を貼り付けるかアップロードして、変更される内容をプレビューします。ここでは何も適用されません。",
+    "textLabel": "プレビューする YAML",
+    "placeholder": "kind: App",
+    "preview": "プレビュー",
+    "previewing": "計画中...",
+    "upload": "ファイルをアップロード",
+    "uploadLabel": "YAML ファイルをアップロード",
+    "cliNote": "適用するには、次を実行してください:"
+  },
+  "iacHelp": {
+    "hint": "キーをクリックすると、その働きが表示されます。",
+    "default": "既定値: {{value}}。"
+  },
+  "deployUrlCopies": {
+    "title": "デプロイ URL のコピー",
+    "description": "最近のデプロイで保持されるコピーがあるかどうか、そのコピーに到達できるかどうかです。変更は再起動なしで、次の同期の際に適用されます。",
+    "modeLabel": "コピーのモード",
+    "modes": {
+      "off": {
+        "label": "オフ",
+        "description": "コピーは保持されません。"
+      },
+      "private": {
+        "label": "プライベート",
+        "description": "コピーは停止状態で保持され、公開ホストや証明書はありません。"
+      },
+      "public": {
+        "label": "公開",
+        "description": "コピーはそれぞれ独自のホスト名と証明書を持ち、インターネットから到達できます。"
+      }
+    },
+    "source": {
+      "stored": "ここに保存済み",
+      "env": "環境変数から",
+      "default": "既定"
+    },
+    "reset": "既定値（{{mode}}）に戻す",
+    "saved": "デプロイ URL のコピーを更新しました。",
+    "saving": "保存中...",
+    "confirm": {
+      "title": "デプロイのコピーを公開しますか？",
+      "description": "保持されるコピーはそれぞれ、独自の公開ホスト名と証明書を持ちます。そのアドレスを知っている人は、アプリの古いバージョンに到達できるようになります。",
+      "confirm": "公開にする"
+    }
+  },
   "appearancePage": {
     "title": "外観",
+    "description": "テーマの基調、アクセント、フォント、文字サイズ、ページの幅、左右の余白、表示密度です。選ぶとすぐに反映されます。",
+    "savedHere": "このブラウザーに保存されます。同期がオンの場合は、アカウントにも反映されます。",
     "reset": "既定値に戻す",
     "defaultBadge": "既定",
     "recommendedBadge": "おすすめ",
@@ -841,6 +4196,7 @@
     },
     "font": {
       "title": "フォント",
+      "description": "Geist はアプリに同梱されています。それ以外は、お使いの端末にすでにあるフォントを使います。",
       "system": "Geist",
       "systemHint": "既定、アプリに同梱",
       "device": "システム",
@@ -864,11 +4220,13 @@
     },
     "width": {
       "title": "ページ幅",
+      "description": "大きな画面で、ページの内容をどこまで広げるかです。1024px 未満の画面には影響しません。",
       "slider": "コンテンツ幅",
       "reset": "幅をリセット"
     },
     "gutter": {
       "title": "左右の余白",
+      "description": "タブレットサイズ以上で、ページの内容の左右に空けるスペースです。",
       "tight": "狭い",
       "tightHint": "コンテンツの領域を広く",
       "normal": "標準",
@@ -915,6 +4273,7 @@
     },
     "look": {
       "title": "スタイル",
+      "description": "ガラス風は、柔らかい背景、より丸い角、カプセル型のボタンを加えます。抑えめは、よりフラットで密度の高い表示です。",
       "glass": "ガラス調",
       "glassHint": "やわらかな色味、カプセル型",
       "restrained": "控えめ",
@@ -922,6 +4281,7 @@
     },
     "backdrop": {
       "title": "背景",
+      "description": "ブランドは、アプリの背後に柔らかい色のグラデーションを加えます。プレーンは、背景を完全に暗いまたは明るいままにします。",
       "branded": "ブランドカラー",
       "brandedHint": "やわらかな色の重なり",
       "plain": "シンプル",
@@ -950,6 +4310,7 @@
     },
     "codeFont": {
       "title": "コードのフォント",
+      "description": "コード、ログ、ターミナル、差分に使われます。Geist Mono はアプリに同梱されています。それ以外は、お使いの端末にすでにあるフォントを使います。",
       "system-mono": "Geist Mono",
       "system-monoHint": "既定、アプリに同梱",
       "device-mono": "システム等幅",
@@ -1003,36 +4364,166 @@
     },
     "listKeys": {
       "title": "リストのキーボードショートカット",
+      "description": "一覧はキーボードで移動できます。j と k で移動、x で選択、Enter で開く、/ でフィルターにフォーカス、? でキーの一覧を表示します。スクリーンリーダーや音声入力と競合する場合はオフにしてください。",
       "on": "有効",
       "onHint": "j, k, x, Enter, /, ?",
       "off": "無効",
       "offHint": "マウスと Tab のみ"
     }
   },
-  "cliAccessPage": {
-    "steps": {
-      "install": {
-        "alias": "{{cliName}} は短縮名です。{{cliLongName}} も使えます。"
-      }
-    },
-    "server": {
-      "title": "このサーバー",
-      "body": "CLIはログイン時にこのIDを固定し、ほかのサーバーにはトークンを送りません。フィンガープリントをCLIの表示と照合してください。",
-      "name": "名前",
-      "id": "インスタンスID",
-      "fingerprint": "フィンガープリント",
-      "backupSetId": "バックアップセットID",
-      "copy": "コピー",
-      "copied": "インスタンスIDをコピーしました",
-      "movedTitle": "このインスタンスは新しいホストに復元されました",
-      "movedBody": "IDが変わったため、移行前に発行されたCLIトークンは拒否されます。同じインスタンス(ご自身で行った復元または移行)であれば、確認してそれらのトークンを再び受け付けてください。移動していない場合はそのままにして、CLIにもう一度ログインしてください。",
-      "confirmLabel": "確認のため「{{phrase}}」と入力してください",
-      "confirmAction": "同じインスタンスであることを確認",
-      "confirmed": "インスタンスIDを復元しました。CLIトークンが再び使えます。"
-    }
+  "secretProviders": {
+    "title": "シークレットプロバイダー",
+    "hint": "コンテナーの起動時に解決される読み取り専用の参照です。解決できない場合は起動を止めます。アプリの環境変数の値として使用します:",
+    "namePlaceholder": "prod",
+    "formLabel": "シークレットプロバイダー",
+    "name": "名前",
+    "type": "プロバイダー",
+    "projectDoppler": "プロジェクト",
+    "projectInfisical": "ワークスペース ID",
+    "envDoppler": "設定",
+    "envInfisical": "環境スラッグ",
+    "path": "パス (任意)",
+    "baseUrl": "ベース URL (セルフホスト)",
+    "projectOnePassword": "既定の保管庫",
+    "baseUrlConnect": "Connect サーバーの URL",
+    "errBaseUrl": "Connect サーバーの URL が必要です。",
+    "readOnly": "シークレットプロバイダーを変更できるのは管理者だけです。",
+    "clientId": "クライアント ID",
+    "clientSecret": "クライアントシークレット",
+    "tokenOrIdentity": "アクセストークン (またはクライアント ID とクライアントシークレット)",
+    "errIdentity": "クライアント ID とクライアントシークレットの両方を入力してください (ID にコロンや空白は使えません)。",
+    "errIdentityReenter": "クライアント ID を変更したら、クライアントシークレットを再入力してください。",
+    "errVault": "既定の保管庫が必要です。",
+    "errIdentityOrToken": "アクセストークン、またはクライアント ID とクライアントシークレットのどちらか一方だけを使用してください。",
+    "token": "トークン",
+    "errName": "名前は英小文字で始め、英小文字、数字、アンダースコアのみを使用してください (最大 40 文字)。",
+    "errScope": "プロジェクトと環境は必須です。",
+    "errToken": "初回はトークンが必要です。",
+    "save": "保存",
+    "saving": "保存しています...",
+    "cancel": "キャンセル",
+    "add": "プロバイダーを追加",
+    "edit": "編集",
+    "remove": "削除",
+    "test": "テスト",
+    "testing": "テスト中...",
+    "testOk": "接続できました。",
+    "testFail": "テストに失敗しました。",
+    "selfHosted": "セルフホスト",
+    "noToken": "トークンなし",
+    "loading": "プロバイダーを読み込んでいます...",
+    "empty": "シークレットプロバイダーはまだありません。",
+    "removeTitle": "{{name}} を削除しますか？",
+    "removeConsequence": "このプロバイダーを再度追加するまで、これを参照するアプリは起動に失敗します。",
+    "vaultName": "キー コンテナー名",
+    "tenantId": "テナント ID",
+    "errVaultName": "3 から 24 文字の英数字またはハイフンでキー コンテナー名を入力してください。",
+    "errAzureCreds": "テナント ID、クライアント ID、クライアント シークレットを入力してください (ID にコロンや空白は使えません)。",
+    "azureHint": "認証情報は書き込み専用です。保存済みの値を維持するには 3 つとも空欄にしてください。参照の形式:"
   },
   "secretBackend": {
     "warningsTitle": "接続に関する警告"
+  },
+  "iacStudio": {
+    "tabFiles": "ファイル",
+    "tabStudio": "スタジオ",
+    "templates": "テンプレート",
+    "use": "使う",
+    "copy": "コピー",
+    "useNamed": "テンプレート {{name}} を使う",
+    "copyNamed": "テンプレート {{name}} をコピー",
+    "editor": "リソースの YAML",
+    "placeholder": "version: 1\nkind: App\nmetadata:\n  name: web",
+    "cloudNote": "クラウドの種類は、クラウド機能がオンの場合にのみ受け付けられます。ここではクラウドの認証情報は入力しません。",
+    "planHash": "計画",
+    "beta": "ベータ",
+    "codeDoc": "エラーコード {{code}}。リファレンスを開く",
+    "applyDisabled": "このインスタンスでは適用が無効です。計画は引き続き使えます。",
+    "replan": "計画をやり直す",
+    "viewLabel": "エディターの表示",
+    "resultLabel": "計画の結果",
+    "copyFailed": "クリップボードにコピーできませんでした",
+    "viewYaml": "YAML",
+    "viewForm": "フォーム",
+    "formLoading": "フォームを読み込んでいます",
+    "stack": {
+      "title": "スタックの履歴",
+      "pick": "スタック",
+      "none": "スタックはまだありません。スタックが適用されると、ここにリビジョンが表示されます。",
+      "timeline": "リビジョンのタイムライン",
+      "noRevisions": "リビジョンはまだありません。",
+      "loadFailed": "リビジョンを読み込めませんでした。",
+      "driftNone": "最後に適用されたリビジョンからの差分はありません。",
+      "diffLive": "稼働中の状態と比較"
+    },
+    "planAction": {
+      "create": "作成",
+      "update": "更新",
+      "delete": "削除",
+      "noop": "変更なし",
+      "error": "エラー"
+    },
+    "multiDoc": "このテキストには複数のドキュメントがあります。フォームには、最初のドキュメントが読み取り専用で表示されます。どれかを変更するには、YAML で編集してください。",
+    "parseLine": "このドキュメントは解析できません（行 {{line}}）。",
+    "editAsYaml": "YAML で編集",
+    "exportedNote": "稼働中の状態からエクスポートしました。シークレットは含まれず、参照としてエクスポートされます。",
+    "copyYaml": "YAML をコピー",
+    "copied": "コピーしました",
+    "localTemplates": {
+      "cron-job": {
+        "title": "Cron ジョブ",
+        "description": "スケジュールに従って、アプリ上でコマンドを実行するか、パスを呼び出します。"
+      }
+    }
+  },
+  "obsExport": {
+    "title": "エクスポート先",
+    "rootRequired": {
+      "title": "エクスポートには root トークンが必要です",
+      "why": "エクスポートは、すべてのアプリのログとメトリクスを読み取れるため、管理できるのは root トークンだけです。"
+    },
+    "about": "このコントロールプレーンのログとメトリクスを、ホスト型のオブザーバビリティサービスに送信します。サービスを選び、詳細を入力して、接続をテストしてください。",
+    "signal": {
+      "logs": "ログ",
+      "metrics": "メトリクス"
+    },
+    "dialog": {
+      "title": "{{name}} へのエクスポート",
+      "name": "名前",
+      "create": "作成",
+      "creating": "作成中",
+      "cancel": "キャンセル",
+      "done": "完了",
+      "help": "{{field}} について"
+    },
+    "test": {
+      "title": "テストの結果",
+      "run": "テスト",
+      "running": "テスト中",
+      "retry": "もう一度テスト",
+      "pass": "配信済み",
+      "failed": "テストに失敗"
+    },
+    "fix": {
+      "bad_token": "トークンを置き換える",
+      "tls_error": "証明書を修正する",
+      "unreachable": "アドレスを確認する",
+      "rejected": "エンドポイントのパスを確認する",
+      "private_blocked": "内部アドレスを許可する"
+    },
+    "health": {
+      "ok": "配信中",
+      "error": "失敗中",
+      "pending": "最初の配信を待っています"
+    },
+    "list": {
+      "label": "有効なエクスポート",
+      "sent_one": "{{count}} 件送信済み",
+      "sent_other": "{{count}} 件送信済み",
+      "delete": "削除",
+      "deleteTitle": "{{name}} のエクスポートを削除しますか？",
+      "deleteConsequence": "このサービスへのログとメトリクスの送信が停止します。"
+    }
   },
   "organizationsList": {
     "intro": "Group related projects under an organization.",
@@ -1142,15 +4633,6 @@
     "import": "Import",
     "cancel": "Cancel"
   },
-  "organizationHome": {
-    "banner": {
-      "upload": "Upload image",
-      "remove": "Remove image",
-      "input": "Banner image file",
-      "uploading": "Uploading banner",
-      "hint": "PNG or JPEG, up to {{max}} KB."
-    }
-  },
   "avatarPicker": {
     "title": "Profile photo",
     "showingPhoto": "Showing: uploaded photo",
@@ -1181,26 +4663,6 @@
     "gravatarShort": "Use the picture linked to your email.",
     "gravatarStop": "Turn off Gravatar"
   },
-  "tokens": {
-    "scopeChip": {
-      "platform": "プラットフォーム",
-      "team": "チーム: {{name}}",
-      "project": "プロジェクト: {{name}}"
-    },
-    "revoke": "Revoke",
-    "rowActions": "Actions for {{name}}"
-  },
-  "mobileDevices": {
-    "devicesTitle": "Paired devices",
-    "devicesCount_one": "{{count}} device",
-    "devicesCount_other": "{{count}} devices",
-    "rowActions": "Actions for {{name}}"
-  },
-  "firewallRules": {
-    "rulesTitle": "Rules",
-    "rulesCount": "{{count}} rules, applied on the next reconcile pass",
-    "rowActions": "Actions for rule {{target}}"
-  },
   "cpBackupStatus": {
     "title": "スケジュールの状態",
     "lastOk": "最後のバックアップ",
@@ -1229,107 +4691,18 @@
     "footerKept": "保持するスケジュール済みスナップショット数: {{retain}}。",
     "footer": "手動バックアップが自動的に削除されることはありません。"
   },
-  "backupTargetsPage": {
-    "table": {
-      "drill": "復元ドリル",
-      "drilling": "ドリル実行中...",
-      "drillOk": "「{{name}}」は復元ドリルに合格しました。",
-      "drillFailed": "「{{name}}」は復元ドリルに失敗しました。",
-      "drillDeleteAllowed": "この認証情報はオブジェクトを削除できるため、鍵が漏れるとバックアップが消される恐れがあります。オブジェクトロックまたは削除を拒否するポリシーを有効にしてください。",
-      "drillDeleteAllowedTitle": "「{{name}}」: この認証情報はバックアップを削除できます",
-      "drillDeleteDenied": "テスト用サンプルを削除できなかったため、この認証情報ではバックアップを削除できない可能性があります。",
-      "incremental": "ボリュームバックアップ"
-    },
-    "incremental": {
-      "on": "増分",
-      "off": "完全コピー",
-      "enable": "増分を有効にする",
-      "disable": "増分を無効にする",
-      "enabled": "\"{{name}}\" へのボリュームバックアップは増分になりました。",
-      "disabled": "\"{{name}}\" へのボリュームバックアップは完全コピーになりました。",
-      "createLabel": "ボリュームの増分バックアップ (暗号化と重複排除)"
-    },
-    "rail": {
-      "label": "バックアップ先の概要",
-      "targets": "バックアップ先",
-      "count": "接続済みの宛先",
-      "providers": "プロバイダー",
-      "provider": {
-        "aws": "AWS S3",
-        "r2": "Cloudflare R2",
-        "custom": "S3 互換",
-        "local": "ローカルディレクトリ",
-        "sftp": "SFTP",
-        "share": "NAS 共有"
-      },
-      "status": "バックアップの状態",
-      "statusBody": "実行履歴、カバレッジ、復元訓練はバックアップページで確認できます。",
-      "statusLink": "バックアップを開く",
-      "docs": "ドキュメント"
-    },
-    "peer": {
-      "title": "別の Levelrail にバックアップ",
-      "description": "暗号化したバックアップのコピーを、自分で管理する 2 台目のサーバーにも送れます。",
-      "sendTitle": "別のサーバーにバックアップを送る",
-      "name": "保存先の名前",
-      "code": "相手サーバーのペアリングコード",
-      "add": "ペアリングして追加",
-      "added": "ペアリングしました。バックアップ保存先として使えます。",
-      "receiveTitle": "別のサーバーからバックアップを受け取る",
-      "url": "相手サーバーがこのサーバーに接続するアドレス",
-      "createCode": "ペアリングコードを作成",
-      "expires": "1 回限り有効です。有効期限: {{time}}",
-      "revoke": "取り消す",
-      "revokeTitle": "{{name}} を取り消しますか？",
-      "revokeConsequence": "このサーバーは読み書きできなくなります。保存済みのファイルは残ります。",
-      "revokeDelete": "取り消してファイルを削除",
-      "revokeDeleteConsequence": "このサーバーは読み書きできなくなり、ここに保存されたすべてのバックアップが削除されます。"
-    }
-  },
   "localBackupStatus": {
     "title": "ローカルバックアップ",
     "lastOk": "最後のローカルバックアップ",
     "lastSkip": "最後のスキップ",
     "lowDisk": "ディスク残量不足",
     "keep": "保持数",
+    "keepValue_one": "バックアップ {{count}} 件",
     "keepValue_other": "{{count}} 件",
     "floor": "最低空き容量",
     "floorValue": "{{mb}} MB",
     "never": "なし",
     "none": "なし"
-  },
-  "agentsPage": {
-    "connector": {
-      "title": "AI エージェントを接続",
-      "description": "3 つの手順: ツールを選び、制限付きトークンを作成し、接続を確認します。",
-      "client": "クライアントを選ぶ",
-      "token": "制限付きトークンを作成",
-      "connected": "接続を確認",
-      "mode": "ツールモード",
-      "tools": "ツール",
-      "cost": "推定トークン数",
-      "use": "用途",
-      "config": "MCP 設定",
-      "command": "CLI コマンド",
-      "orCli": "または CLI でファイルを作成:",
-      "compare": "モードを比較",
-      "agentName": "エージェント名",
-      "scope": "トークンの権限",
-      "create": "トークンを作成",
-      "creating": "作成中...",
-      "once": "今すぐコピーしてください。トークンは一度だけ表示されます。",
-      "exportLabel": "トークン変数を設定",
-      "createFirst": "先に手順 2 でトークンを作成してください。",
-      "waiting": "このトークンの最初のリクエストを待っています。クライアントを起動してアプリ一覧を依頼してください。",
-      "seen": "接続しました。トークンの最終使用",
-      "revoked": "このトークンは失効しました。"
-    },
-    "access": {
-      "level": "AI 制御: {{level}}。",
-      "off": "AI 制御を有効にするまで、エージェントのリクエストは拒否されます。",
-      "observeOnly": "このレベルは読み取りのみのため、このトークンの変更は拒否されます。",
-      "change": "レベルを変更"
-    }
   },
   "iacEstimate": {
     "title": "見積もり",
@@ -1345,23 +4718,11 @@
     "unsized": "サイズ未定 (CPU とメモリの上限なし): {{names}}",
     "note": "請求額ではなく見積もりです。宣言された上限と参考料金、簡易的な容量確認に基づきます。"
   },
-  "gitConnection": {
-    "permissions": {
-      "title": "新しい権限の承認が必要です",
-      "body": "パイプラインのチェック実行には checks、プルリクエストのコメントには pull requests の書き込み権限が必要です。以前に登録した App では GitHub で追加し、各インストールで承認してください。",
-      "docs": "承認方法"
-    }
-  },
   "alertHistoryLabel": "Alert history",
   "alertHistoryEmptyTitle": "No alert history yet",
   "alertHistoryEmptyDescription": "Every firing, resolution and suppressed notification is recorded here.",
   "alertHistoryFilterOutcome": "Filter by outcome",
   "alertHistoryFilterEvent": "Filter by event",
-  "channelsPage": {
-    "table": {
-      "failing": "失敗 ({{streak}})"
-    }
-  },
   "githubConnect": {
     "confirm": {
       "title": "{{account}} を接続しますか?",
@@ -1409,48 +4770,6 @@
       "disconnect": "接続を解除",
       "disconnectTitle": "{{account}} の接続を解除しますか？",
       "disconnectEffect": "このアカウントから選んだアプリは、再度サインインするまでクローンできません。"
-    }
-  },
-  "networkSharesPage": {
-    "discover": {
-      "betaHint": "新機能：実際の NAS ハードウェアではまだ検証していません。",
-      "title": "ネットワーク上のホストを探す",
-      "description": "サーバーのプライベートネットワークで NAS と Docker ホストを探します。実行するまで何も動きません。",
-      "scope": "{{subnets}} だけをスキャンします。",
-      "find": "NAS を探す",
-      "scanning": "スキャン中",
-      "none": "ホストが見つかりません。アドレスを手入力してください。",
-      "partial": "ネットワークの一部は確認されていません。",
-      "openDocker": "Docker API がパスワードなしで公開されています。このネットワーク上の誰でも操作できます。",
-      "sshOnly": "確認が必要な SSH ホストです。ファイル共有は見つかりません。",
-      "addShare": "共有を追加",
-      "addNode": "ノードとして追加"
-    }
-  },
-  "privateAccess": {
-    "title": "プライベートアクセス",
-    "description": "ローカルの Tailscale または WireGuard アドレスでダッシュボードと選んだアプリに接続し、公開状態が変わっていないことを確認します。鍵やトークンは保存しません。",
-    "none": "このホストに Tailscale または WireGuard のインターフェースが見つかりません。何も変更されません。",
-    "address": "プライベートアドレス:",
-    "dashboard": "ダッシュボード:",
-    "dashboardOff": "ダッシュボードはこのアドレスで待ち受けていません。",
-    "publicNow": "現在インターネットから到達可能: {{count}}",
-    "moveTitle": "これらのアプリをプライベートアドレスのみにバインド",
-    "disabled": "アプリの移動はオフです。",
-    "openSettings": "ランタイム設定を開く",
-    "apply": "プライベートアドレスにバインド",
-    "applied": "アプリをプライベートアドレスにバインドしました",
-    "nothingNew": "新たに公開されたものはありません。",
-    "newPublic": "新たに公開されたものがあります。一覧を確認してください。",
-    "removed": "公開されなくなった数: {{count}}",
-    "reboundTitle": "プライベートアドレスへ移動済み",
-    "stale": "アドレスなし",
-    "revert": "元に戻す",
-    "reverted": "以前のバインドを復元しました"
-  },
-  "gitConnections": {
-    "presets": {
-      "codeberg": "Codeberg"
     }
   }
 }

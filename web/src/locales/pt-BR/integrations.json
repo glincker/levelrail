@@ -354,7 +354,11 @@
     }
   },
   "logDrain": {
-    "advanced": "Avançado"
+    "advanced": "Avançado",
+    "typeSplunk": "Splunk HEC",
+    "splunkHint": "Cada lote de linhas de log é enviado como eventos do Splunk HEC.",
+    "typeElasticsearch": "Elasticsearch ou OpenSearch",
+    "elasticsearchHint": "Cada lote de linhas de log é enviado pela API bulk, com novas tentativas e backoff em caso de erro."
   },
   "agentListing": {
     "title": "Adicionar ao seu agente de código",

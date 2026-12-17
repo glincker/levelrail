@@ -350,7 +350,11 @@
     }
   },
   "logDrain": {
-    "advanced": "Erweitert"
+    "advanced": "Erweitert",
+    "typeSplunk": "Splunk HEC",
+    "splunkHint": "Jeder Stapel von Logzeilen wird als Splunk-HEC-Ereignisse gesendet.",
+    "typeElasticsearch": "Elasticsearch oder OpenSearch",
+    "elasticsearchHint": "Jeder Stapel von Logzeilen wird über die Bulk-API gesendet und bei Fehlern mit Backoff erneut versucht."
   },
   "agentListing": {
     "title": "Zum Coding-Agenten hinzufügen",

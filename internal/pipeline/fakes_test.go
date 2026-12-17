@@ -225,6 +225,13 @@ func (a *fakeActions) Notify(_ context.Context, app string, ok bool, msg string)
 	return nil
 }
 
+func (a *fakeActions) NotifyChannel(_ context.Context, owner, channel string, ok bool, msg string) error {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.notifies = append(a.notifies, fmt.Sprintf("%s|%s|%v|%s", owner, channel, ok, msg))
+	return nil
+}
+
 type fakeSecrets map[string]string
 
 func (f fakeSecrets) Resolve(_ context.Context, _, key string) (string, error) {

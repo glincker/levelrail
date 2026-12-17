@@ -34,6 +34,7 @@ import { PresetCards } from './schedule/PresetCards'
 import { RecommendFirstShell } from './schedule/RecommendFirstShell'
 import { ProtectedEnvironmentNotice } from './ProtectedEnvironmentNotice'
 import { PromotePlan } from './PromotePlan'
+import { AutoPromoteCard } from './AutoPromoteCard'
 import {
   EMPTY_PROMOTE_OPTIONS,
   promoteOptionsReady,
@@ -147,8 +148,15 @@ export function PromoteAppDialog({
     )
   }
 
+  // With nothing to promote into, the server's text names an env id and a query parameter.
+  const noTargetApp =
+    !target && appList.data !== undefined && candidateApps.length === 0
   const previewErrorMessage =
-    preview.error instanceof ApiError ? preview.error.message : undefined
+    preview.error instanceof ApiError
+      ? noTargetApp
+        ? tx('promote.noCandidates')
+        : preview.error.message
+      : undefined
   const isNoop = preview.data ? preview.data.changes.length === 0 : false
   const needsOverride = preview.data
     ? !promoteOptionsReady(preview.data, options)
@@ -308,6 +316,10 @@ export function PromoteAppDialog({
             }
           />
         )}
+
+        {projectId && environments.length > 0 ? (
+          <AutoPromoteCard appName={appName} target={target} open={open} />
+        ) : null}
 
         {promote.isError ? (
           <Alert variant="destructive">

@@ -1,0 +1,68 @@
+{
+  "title": "Zertifikate rotieren",
+  "description": "Viele Zertifikate in einem Durchlauf mit Vorschau ersetzen. Jedes wird einzeln geprüft und bei einem Fehler zurückgesetzt.",
+  "planning": "Plan wird erstellt",
+  "select": "Auswählen",
+  "cancelSelect": "Abbrechen",
+  "selectShown": "{{count}} angezeigte auswählen",
+  "rotateSelected": "{{count}} rotieren",
+  "pick": "{{domain}} auswählen",
+  "menu": {
+    "rotate": "Dieses Zertifikat rotieren",
+    "rotateIssuer": "Alle dieses Ausstellers rotieren"
+  },
+  "alsoKey": "Auch alles mit diesem Schlüssel",
+  "alsoIssuer": "Auch alles von diesem Aussteller",
+  "group": {
+    "reissue_acme": {
+      "title": "Neues automatisches Zertifikat ({{count}})",
+      "body": "Das gespeicherte Zertifikat wird entfernt und sofort ein neues angefordert."
+    },
+    "replace_upload": {
+      "title": "Aus neuen Dateien ersetzen ({{count}})",
+      "body": "Wird mit Handshake-Prüfung auf jedem Host getauscht und bei einem Fehler zurückgesetzt."
+    },
+    "company_ca_request": {
+      "title": "Ihre CA fragen ({{count}})",
+      "body": "Es werden ein neuer Schlüssel und eine Signieranfrage erstellt. Es ändert sich nichts, bis Sie jede abschließen."
+    },
+    "upload_needed": {
+      "title": "Upload nötig ({{count}})",
+      "body": "Diese Host-Zertifikate wurden von Hand hochgeladen. Laden Sie für jedes ein neues hoch."
+    }
+  },
+  "risk": {
+    "low": "Geringes Risiko",
+    "medium": "Wechselt sofort"
+  },
+  "haveFiles": "Ich habe neue Dateien",
+  "askCa": "Stattdessen meine CA fragen",
+  "certFile": "Neues Zertifikat",
+  "keyFile": "Neuer privater Schlüssel",
+  "filesMissing": "Zuerst Dateien hinzufügen",
+  "hostsAtRisk": "Hosts, die das Zertifikat wechseln ({{count}})",
+  "keepGoing": "Bei einem Fehler weitermachen",
+  "confirmLost": "Hosts dürfen nicht mehr bedient werden",
+  "start": "{{count}} rotieren",
+  "close": "Schließen",
+  "jobStatus": {
+    "running": "Rotation läuft",
+    "done": "Alles erledigt",
+    "needs_action": "Fertig, einige Schritte warten auf Sie",
+    "failed": "Nach einem Fehler gestoppt"
+  },
+  "status": {
+    "planned": "Wartet",
+    "running": "Läuft",
+    "done": "Fertig",
+    "pending": "Wartet auf Sie",
+    "failed": "Fehlgeschlagen",
+    "rolled_back": "Zurückgesetzt",
+    "skipped": "Nicht ausgeführt"
+  },
+  "rolledBack": "das vorherige Zertifikat wird wieder ausgeliefert",
+  "task": {
+    "complete_request": "Anfrage an Ihre CA senden und dann abschließen",
+    "upload_certificate": "neues Zertifikat für diesen Host hochladen"
+  }
+}

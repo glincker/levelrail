@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { UploadGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -10,6 +11,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { RoleGate } from '@/components/ui/RoleGate'
 import { toast } from '@/components/ui/toast'
 import { ApiError } from '../../lib/apiError'
+import { SettingsSection } from '../settingsKit/SettingsSection'
 import { useAppListOptional } from '../../queries/apps'
 import {
   useObjectStorageSettings,
@@ -126,6 +128,7 @@ function CreateForm({
 /** BuiltinStorageSection turns built-in object storage on and manages its buckets. */
 export function BuiltinStorageSection() {
   const { t } = useTranslation('storageBuckets')
+  const { t: ts } = useTranslation('settingsSections')
   const settings = useObjectStorageSettings()
   const toggle = useSetObjectStorageEnabled()
   const buckets = useAllStorageBuckets()
@@ -153,96 +156,102 @@ export function BuiltinStorageSection() {
   }
 
   return (
-    <section aria-labelledby="builtin-storage-title" className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <h2
-          id="builtin-storage-title"
-          className="text-base font-semibold text-foreground"
-        >
-          {t('builtin.title')}
-        </h2>
-        <Badge variant="outline">{t('builtin.beta')}</Badge>
-        {data ? (
-          <Badge
-            role="status"
-            variant={data.status === 'error' ? 'destructive' : 'outline'}
-          >
-            {t(statusKey(data))}
-          </Badge>
+    <SettingsSection
+      id="builtin-storage"
+      icon={<UploadGlassIcon size="1.4em" aria-hidden="true" />}
+      title={t('builtin.title')}
+      description={t('builtin.localOnly')}
+      summary={data ? t(statusKey(data)) : t('builtin.beta')}
+      keywords={ts('storagePage.sections.builtin.keywords')}
+      modified={Boolean(data?.enabled)}
+      persistentActions
+      status={
+        <>
+          <Badge variant="outline">{t('builtin.beta')}</Badge>
+          {data ? (
+            <Badge
+              role="status"
+              variant={data.status === 'error' ? 'destructive' : 'outline'}
+            >
+              {t(statusKey(data))}
+            </Badge>
+          ) : null}
+        </>
+      }
+      actions={
+        data ? (
+          <RoleGate ability="write:sensitive">
+            <Button
+              type="button"
+              size="sm"
+              variant={data.enabled ? 'outline' : 'default'}
+              disabled={toggle.isPending}
+              onClick={() => {
+                if (data.enabled) setTurningOff(true)
+                else setEnabled(true)
+              }}
+            >
+              {data.enabled ? t('builtin.off') : t('builtin.on')}
+            </Button>
+          </RoleGate>
+        ) : null
+      }
+    >
+      <div className="space-y-3 p-4">
+        {settings.isError ? (
+          <Alert variant={unavailable ? 'default' : 'destructive'}>
+            <AlertDescription className="flex flex-wrap items-center gap-3">
+              {unavailable ? settings.error.message : t('builtin.loadFailed')}
+              {unavailable ? null : (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void settings.refetch()}
+                >
+                  {t('builtin.retry')}
+                </Button>
+              )}
+            </AlertDescription>
+          </Alert>
         ) : null}
-        {data ? (
-          <div className="ml-auto">
-            <RoleGate ability="write:sensitive">
-              <Button
-                type="button"
-                size="sm"
-                variant={data.enabled ? 'outline' : 'default'}
-                disabled={toggle.isPending}
-                onClick={() => {
-                  if (data.enabled) setTurningOff(true)
-                  else setEnabled(true)
-                }}
-              >
-                {data.enabled ? t('builtin.off') : t('builtin.on')}
-              </Button>
-            </RoleGate>
-          </div>
+        {data?.enabled && data.status !== 'running' ? (
+          <Alert variant={data.status === 'error' ? 'destructive' : 'default'}>
+            <AlertTitle>{t('builtin.notReady')}</AlertTitle>
+            <AlertDescription>
+              {data.message || t('builtin.starting')}
+            </AlertDescription>
+          </Alert>
         ) : null}
-      </div>
-      <p className="text-sm text-muted-foreground">{t('builtin.localOnly')}</p>
-      {settings.isError ? (
-        <Alert variant={unavailable ? 'default' : 'destructive'}>
-          <AlertDescription className="flex flex-wrap items-center gap-3">
-            {unavailable ? settings.error.message : t('builtin.loadFailed')}
-            {unavailable ? null : (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => void settings.refetch()}
-              >
-                {t('builtin.retry')}
-              </Button>
-            )}
-          </AlertDescription>
-        </Alert>
-      ) : null}
-      {data?.enabled && data.status !== 'running' ? (
-        <Alert variant={data.status === 'error' ? 'destructive' : 'default'}>
-          <AlertTitle>{t('builtin.notReady')}</AlertTitle>
-          <AlertDescription>
-            {data.message || t('builtin.starting')}
-          </AlertDescription>
-        </Alert>
-      ) : null}
-      {data?.enabled ? (
-        <CreateForm
-          taken={new Set((buckets.data ?? []).map((b) => b.name))}
-          appNames={appNames}
+        {data?.enabled ? (
+          <CreateForm
+            taken={new Set((buckets.data ?? []).map((b) => b.name))}
+            appNames={appNames}
+          />
+        ) : null}
+        {builtin.length > 0 ? (
+          <ul className="divide-y divide-border rounded-lg border border-border">
+            {builtin.map((b) => (
+              <BuiltinBucketRow key={b.id} bucket={b} appNames={appNames} />
+            ))}
+          </ul>
+        ) : data?.enabled && !buckets.isPending ? (
+          <p className="text-sm text-muted-foreground">{t('builtin.empty')}</p>
+        ) : null}
+        <ConfirmDialog
+          open={turningOff}
+          onOpenChange={setTurningOff}
+          title={t('builtin.offTitle')}
+          description={t('builtin.offDescription')}
+          confirmLabel={t('builtin.off')}
+          tone="destructive"
+          pending={toggle.isPending}
+          onConfirm={() => {
+            setEnabled(false)
+          }}
         />
-      ) : null}
-      {builtin.length > 0 ? (
-        <ul className="divide-y divide-border rounded-lg border border-border">
-          {builtin.map((b) => (
-            <BuiltinBucketRow key={b.id} bucket={b} appNames={appNames} />
-          ))}
-        </ul>
-      ) : data?.enabled && !buckets.isPending ? (
-        <p className="text-sm text-muted-foreground">{t('builtin.empty')}</p>
-      ) : null}
-      <ConfirmDialog
-        open={turningOff}
-        onOpenChange={setTurningOff}
-        title={t('builtin.offTitle')}
-        description={t('builtin.offDescription')}
-        confirmLabel={t('builtin.off')}
-        tone="destructive"
-        pending={toggle.isPending}
-        onConfirm={() => {
-          setEnabled(false)
-        }}
-      />
-    </section>
+      </div>
+    </SettingsSection>
   )
 }
 

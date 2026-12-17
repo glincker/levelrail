@@ -345,6 +345,8 @@
       "arch": "架构",
       "anyArch": "任何架构",
       "access": "访问方式",
+      "tag": "标签",
+      "anyTag": "任意标签",
       "anyAccess": "任意访问方式",
       "worksOnIp": "可通过 IP 使用（无需域名）"
     },

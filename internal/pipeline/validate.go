@@ -12,6 +12,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
+	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/cronexpr"
 )
 
@@ -100,6 +101,43 @@ func semanticIssues(def *Definition, root *yaml.Node) []Issue {
 			add(fmt.Sprintf("on.schedule.%d", i), err.Error())
 		}
 	}
+	if pt := def.On.Pipeline; pt != nil {
+		if len(pt.Pipelines) == 0 {
+			add("on.pipeline", "name at least one upstream pipeline in pipelines")
+		}
+		if slices.Contains(pt.Pipelines, def.Name) {
+			add("on.pipeline.pipelines", fmt.Sprintf("pipeline %q cannot start itself", def.Name))
+		}
+		for _, st := range pt.Status {
+			if st != store.PipelineStatusSucceeded && st != store.PipelineStatusFailed {
+				add("on.pipeline.status", fmt.Sprintf("unknown status %q (use succeeded, failed)", st))
+			}
+		}
+	}
+	if at := def.On.Alert; at != nil {
+		if len(at.Rules) == 0 {
+			add("on.alert", "name at least one alert rule in rules")
+		}
+		for _, sv := range at.Severity {
+			if !slices.Contains(alertSeverities, sv) {
+				add("on.alert.severity", fmt.Sprintf("unknown severity %q (use %s)", sv, strings.Join(alertSeverities, ", ")))
+			}
+		}
+	}
+	if def.On.Alert != nil {
+		for _, prm := range def.DeclaredParameters() {
+			if prm.Required && prm.Default == "" {
+				add("on.alert", fmt.Sprintf("parameter %q is required and has no default, so an alert cannot start this pipeline: add a default or drop required", prm.Name))
+			}
+		}
+	}
+	if def.On.CertRenewed != nil {
+		for _, prm := range def.DeclaredParameters() {
+			if prm.Required && prm.Default == "" {
+				add("on.cert_renewed", fmt.Sprintf("parameter %q is required and has no default, so a renewal cannot start this pipeline: add a default or drop required", prm.Name))
+			}
+		}
+	}
 	seen := map[string]bool{}
 	for i, prm := range def.Parameters {
 		if seen[prm.Name] {
@@ -184,6 +222,7 @@ func semanticIssues(def *Definition, root *yaml.Node) []Issue {
 	if cyc := findCycle(def, names); cyc != "" {
 		add("jobs", "dependency cycle: "+cyc)
 	}
+	issues = append(issues, alertRefIssues(root)...)
 	return issues
 }
 
@@ -251,6 +290,19 @@ func stepIssues(root *yaml.Node, jp string, job *Job) []Issue {
 	return issues
 }
 
+// AppIssues lists what an app pipeline may not do; app saves apply it on top of Validate.
+func AppIssues(def *Definition) []Issue {
+	var out []Issue
+	for name, job := range def.Jobs {
+		for _, s := range job.AllSteps() {
+			if s.Kind() == KindNotify && s.With["channel"] != "" {
+				out = append(out, Issue{Message: fmt.Sprintf("job %q: notify with.channel is only for project and instance pipelines", name), Severity: SeverityError})
+			}
+		}
+	}
+	return out
+}
+
 var knownKinds = []string{KindRun, KindTest, KindBuild, KindDeploy, KindPromote, KindRollback, KindNotify, KindApproval, KindArtifactUpload, KindArtifactDownload, KindBackup, KindRunJob}
 
 func checkWith(s Step, kind string) string {
@@ -266,7 +318,7 @@ func checkWith(s Step, kind string) string {
 		return ""
 	}
 	if slices.Contains([]string{KindDeploy, KindPromote, KindRollback, KindNotify, KindRunJob, KindBackup}, kind) {
-		for _, k := range []string{"service", "from", "to", "app", "database", "target", "label", "command"} {
+		for _, k := range []string{"service", "from", "to", "app", "database", "target", "label", "command", "channel"} {
 			if k == "command" && kind != KindRunJob {
 				continue
 			}
@@ -285,6 +337,9 @@ func checkWith(s Step, kind string) string {
 	case KindPromote:
 		return need("from", "to")
 	case KindNotify:
+		if s.With["channel"] != "" && s.With["app"] != "" {
+			return "notify takes with.channel or with.app, not both"
+		}
 		return need("message")
 	case KindArtifactUpload:
 		return need("name", "path")

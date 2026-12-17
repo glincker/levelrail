@@ -345,7 +345,11 @@
     }
   },
   "logDrain": {
-    "advanced": "詳細設定"
+    "advanced": "詳細設定",
+    "typeSplunk": "Splunk HEC",
+    "splunkHint": "ログ行のバッチは Splunk HEC イベントとして送信されます。",
+    "typeElasticsearch": "Elasticsearch または OpenSearch",
+    "elasticsearchHint": "ログ行のバッチは bulk API で送信され、エラー時はバックオフして再試行します。"
   },
   "agentListing": {
     "title": "コーディングエージェントに追加",

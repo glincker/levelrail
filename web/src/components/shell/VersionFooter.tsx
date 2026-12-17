@@ -1,7 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { ArrowUpGlassIcon } from '@thesvg/ui-react'
 import { TONE, type Tone } from '@/components/kit/tone'
 import { cn } from '@/lib/utils'
 import type { ShellStatus } from '@/lib/shellStatus'
@@ -30,10 +29,9 @@ export function VersionFooterView({
   status: ShellStatus
 }) {
   const { t } = useTranslation()
-  // The update is its own line; the dot stays a health signal.
+  // The visible word follows health first; a pending update shows when healthy.
   const health = status === 'update' ? 'healthy' : status
   const version = current ? displayVersion(current) : null
-  // A missing latest version must not hide the update line.
   const update = updateAvailable
     ? latest
       ? t('shell.account.updateAvailable', { version: displayVersion(latest) })
@@ -44,40 +42,41 @@ export function VersionFooterView({
     .filter(Boolean)
     .join(' ')
   const label = [name, healthLabel, update].filter(Boolean).join('. ')
-  // The dot is a signal, so it only shows when something needs a look.
-  const showDot = health !== 'healthy' || update !== null
-  const dotStatus = health !== 'healthy' ? health : 'update'
-  const dotTone = health !== 'healthy' ? STATUS_TONE[health] : 'warning'
+  // Never claim "up to date" before a latest version has been seen.
+  const shown: ShellStatus | null =
+    health !== 'healthy'
+      ? health
+      : update
+        ? 'update'
+        : latest
+          ? 'healthy'
+          : null
   return (
     <Link
       to="/settings/updates"
       aria-label={label}
       title={label}
-      className="ml-10 flex h-5 w-fit max-w-[calc(100%-2.5rem)] cursor-pointer items-center gap-1.5 truncate rounded-sm font-mono text-xs leading-none text-muted-foreground transition-colors duration-150 ease-out hover:text-sidebar-foreground motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none group-data-[collapsible=icon]:hidden"
+      className="flex h-4 w-fit max-w-full cursor-pointer items-center gap-1.5 rounded-sm text-xs leading-4 text-muted-foreground transition-colors duration-150 ease-out hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none motion-reduce:transition-none"
     >
-      {version ? <span className="shrink-0">{version}</span> : null}
-      {showDot ? (
-        <span
-          data-testid="health-dot"
-          data-status={dotStatus}
-          aria-hidden="true"
-          className={cn('size-1.5 shrink-0 rounded-full', TONE[dotTone].solid)}
-        />
-      ) : null}
-      {update ? (
-        <span
-          data-testid="version-update"
-          className="flex min-w-0 flex-1 items-center gap-1 font-sans"
-        >
-          <ArrowUpGlassIcon
-            size="1.4em"
+      {version ? <span className="min-w-0 truncate font-mono">{version}</span> : null}
+      {shown ? (
+        <>
+          <span
+            data-testid="health-dot"
+            data-status={shown}
             aria-hidden="true"
-            className={cn('size-3 shrink-0', TONE.warning.text)}
+            className={cn(
+              'size-1.5 shrink-0 rounded-full',
+              TONE[STATUS_TONE[shown]].solid,
+            )}
           />
-          <span title={update} className="min-w-0 truncate">
-            {update}
+          <span
+            data-testid="version-status"
+            className="max-w-2/3 shrink-0 truncate"
+          >
+            {t(`shell.versionStatus.${shown}`)}
           </span>
-        </span>
+        </>
       ) : null}
     </Link>
   )

@@ -209,6 +209,8 @@ type calendarViewer struct {
 	instance   bool
 	restricted bool
 	scope      *resourceScope
+	// principal is the feed owner with its clamped abilities and policies.
+	principal scheduleViewer
 }
 
 var errCalendarViewerGone = errors.New("api: calendar feed owner has no access")
@@ -249,8 +251,10 @@ func (rt *Router) calendarViewerFor(ctx context.Context, feed store.CalendarFeed
 	if err != nil {
 		return v, fmt.Errorf("scope feed owner: %w", err)
 	}
+	canRead := rt.authorizeAppAccess(ctx, abilities, policies, scope, AbilityRead)
 	return calendarViewer{
-		canRead:    rt.authorizeAppAccess(ctx, abilities, policies, scope, AbilityRead),
+		principal:  scheduleViewer{store.PrincipalTypeUser, user.ID, abilities, policies, scope.teams, canRead},
+		canRead:    canRead,
 		instance:   scope.teams == nil || scope.teams.instance,
 		restricted: len(policies) > 0 || scope.restricted(),
 		scope:      scope,
@@ -315,6 +319,7 @@ func (rt *Router) calendarEvents(ctx context.Context, v calendarViewer, now time
 	var out []calendarEvent
 	for _, source := range []func(context.Context, calendarViewer, time.Time) ([]calendarEvent, error){
 		rt.calendarScheduledEvents, rt.calendarRecurringEvents, rt.calendarCertificateEvents,
+		rt.calendarPipelineEvents,
 	} {
 		events, err := source(ctx, v, now)
 		if err != nil {
@@ -447,6 +452,25 @@ func (rt *Router) calendarCertificateEvents(ctx context.Context, v calendarViewe
 		out = append(out, calendarEvent{
 			UID: "cert-" + calendarFeedHash(info.Domain)[:32], Summary: "Certificate expires: " + info.Domain,
 			Description: "Issuer: " + info.Issuer, Start: info.NotAfter, End: info.NotAfter.Add(calendarFeedCertDuration),
+		})
+	}
+	return out, nil
+}
+
+func (rt *Router) calendarPipelineEvents(ctx context.Context, v calendarViewer, now time.Time) ([]calendarEvent, error) {
+	b := &scheduleBuilder{now: now, end: now.Add(calendarFeedHorizon), perItem: calendarFeedMaxPerWindow}
+	if err := rt.addPipelineSchedules(ctx, b, v.principal); err != nil {
+		return nil, err
+	}
+	out := make([]calendarEvent, 0, len(b.items))
+	for _, e := range b.items {
+		detail := e.ResourceType
+		if len(e.Targets) > 0 {
+			detail += ": " + strings.Join(e.Targets, ", ")
+		}
+		out = append(out, calendarEvent{
+			UID: "pipeline-" + e.id + "-" + e.at.UTC().Format(icsTimeLayout), Summary: "Pipeline: " + e.Label,
+			Description: detail, Start: e.at, End: e.at.Add(calendarFeedCertDuration),
 		})
 	}
 	return out, nil

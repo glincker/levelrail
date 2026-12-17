@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useQuery } from '@tanstack/react-query'
 import {
   BotGlassIcon,
   PlusGlassIcon,
@@ -14,8 +13,7 @@ import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
 import { CopyCommand } from '@/components/settings/CopyCommand'
-import { useIsRoot } from '@/hooks/useIsRoot'
-import { devModeQueryOptions } from '../../queries/devMode'
+import { useConnectedClientsEnabled } from './useConnectedClientsEnabled'
 import {
   useCreateMcpClient,
   useDeleteMcpClient,
@@ -23,8 +21,6 @@ import {
   type McpClient,
 } from '../../queries/mcpOauth'
 import { formatDate } from '@/lib/formatDate'
-
-const MCP_FEATURE = 'mcp-http'
 
 function splitUris(raw: string): string[] {
   return raw
@@ -34,15 +30,18 @@ function splitUris(raw: string): string[] {
 }
 
 /** ConnectedClientsCard lists pre-registered AI clients; root only, hidden while mcp-http is off. */
-export function ConnectedClientsCard() {
-  const isRoot = useIsRoot()
-  const { data: dev } = useQuery(devModeQueryOptions())
-  const on = isRoot && !!dev?.experimental.includes(MCP_FEATURE)
+export function ConnectedClientsCard({
+  embedded = false,
+}: {
+  /** Drops the border and title when a settings section supplies them. */
+  embedded?: boolean
+}) {
+  const on = useConnectedClientsEnabled()
   if (!on) return null
-  return <ClientsBody />
+  return <ClientsBody embedded={embedded} />
 }
 
-function ClientsBody() {
+function ClientsBody({ embedded }: { embedded: boolean }) {
   const { t } = useTranslation('mcpConsent')
   const clients = useMcpClients(true)
   const create = useCreateMcpClient()
@@ -69,15 +68,29 @@ function ClientsBody() {
   }
 
   return (
-    <section className="space-y-3 rounded-lg border border-border p-4">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h2 className="flex items-center gap-2 text-sm font-medium">
-            <BotGlassIcon className="size-5" aria-hidden="true" />
-            {t('clients.title')}
-          </h2>
-          <p className="text-sm text-muted-foreground">{t('clients.body')}</p>
-        </div>
+    <section
+      className={
+        embedded
+          ? 'space-y-3 px-4 py-3'
+          : 'space-y-3 rounded-lg border border-border p-4'
+      }
+    >
+      <div
+        className={
+          embedded
+            ? 'flex justify-end'
+            : 'flex flex-wrap items-start justify-between gap-2'
+        }
+      >
+        {embedded ? null : (
+          <div>
+            <h2 className="flex items-center gap-2 text-sm font-medium">
+              <BotGlassIcon className="size-5" aria-hidden="true" />
+              {t('clients.title')}
+            </h2>
+            <p className="text-sm text-muted-foreground">{t('clients.body')}</p>
+          </div>
+        )}
         {adding ? null : (
           <Button size="sm" variant="outline" onClick={() => setAdding(true)}>
             <PlusGlassIcon aria-hidden="true" />

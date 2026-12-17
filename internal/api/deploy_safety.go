@@ -156,7 +156,7 @@ func (rt *Router) freezeCheck(ctx context.Context, name string) (bool, string, e
 
 // imageTrigger builds the manual image deploy path: digest resolution plus
 // ordering, exempt from the stale guard.
-func (rt *Router) imageTrigger(ctx context.Context, existing store.DesiredService, pull bool, reason string) deploy.ImageTrigger {
+func (rt *Router) imageTrigger(_ context.Context, existing store.DesiredService, pull bool, reason string) deploy.ImageTrigger {
 	t := deploy.ImageTrigger{
 		Store: deployTriggerImageStore{rt}, Nudger: rt.reconcileNudger, Resolver: rt.imageResolver,
 		Logger: rt.logger, Source: store.DeployAttemptSourceImage, RequireFresh: pull, Reason: reason,
@@ -166,13 +166,16 @@ func (rt *Router) imageTrigger(ctx context.Context, existing store.DesiredServic
 		t.Ordered, t.Sequencer = rt.deploySafety, rt.deploySafety
 	}
 	if existing.RegistryCredentialID != "" && rt.imageResolver != nil {
-		if auth, err := rt.registryAuthFor(ctx, existing.RegistryCredentialID, existing.Image); err == nil {
-			t.Auth = auth
-		} else {
-			rt.logger.Warn("api: resolve registry auth for digest lookup failed", slog.String("error", err.Error()), slog.String("name", existing.Name))
-		}
+		t.AuthSource, t.CredentialID = routerRegistryAuth{rt}, existing.RegistryCredentialID
 	}
 	return t
+}
+
+// routerRegistryAuth lets an ImageTrigger ask for the login of the image it is resolving.
+type routerRegistryAuth struct{ rt *Router }
+
+func (a routerRegistryAuth) RegistryAuth(ctx context.Context, credentialID, image string) (*docker.RegistryAuth, error) {
+	return a.rt.registryAuthFor(ctx, credentialID, image)
 }
 
 func (rt *Router) registryAuthFor(ctx context.Context, credentialID, image string) (*docker.RegistryAuth, error) {
@@ -192,6 +195,10 @@ func (rt *Router) registryAuthFor(ctx context.Context, credentialID, image strin
 	cred, err := rt.registryCredentials.GetRegistryCredential(ctx, credentialID)
 	if err != nil {
 		return nil, fmt.Errorf("get registry credential: %w", err)
+	}
+	if !docker.CredentialFitsImage(cred.RegistryHost, image) {
+		// Never sent to another registry: that request goes out anonymous.
+		return nil, nil
 	}
 	password, err := rt.registryCredentialSecrets.Resolve(ctx, store.RegistryCredentialSecretsKey(credentialID), "password")
 	if err != nil {

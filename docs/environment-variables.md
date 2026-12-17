@@ -274,6 +274,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BUNDLE_IMPORT_MAX_BYTES` | [`apps.bundle_import_max_bytes`](/runtime-settings#networking) | `4194304` |
 | `APP_BUNDLE_IMPORT_MAX_ENTRIES` | [`apps.bundle_import_max_entries`](/runtime-settings#networking) | `16` |
 | `APP_BUNDLE_IMPORT_MAX_ENTRY_BYTES` | [`apps.bundle_import_max_entry_bytes`](/runtime-settings#networking) | `1048576` |
+| `APP_COMPOSE_IMPORT_MAX_BYTES` | [`apps.compose_import_max_bytes`](/runtime-settings#networking) | `524288` |
 | `APP_ASSETS_UPLOAD_MAX_BYTES` | [`assets.upload_max_bytes`](/runtime-settings#networking) | `1073741824` |
 | `APP_CLOUDFLARE_ACTIVITY_EXPORT_MAX_ROWS` | [`cloudflare.activity_export_max_rows`](/runtime-settings#networking) | `10000` |
 | `APP_CLOUDFLARE_ACTIVITY_PAGE_MAX` | [`cloudflare.activity_page_max`](/runtime-settings#networking) | `100` |
@@ -460,6 +461,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_IMAGE_KEEP` | [`app.image_keep`](/runtime-settings#deploys) | `0` |
 | `APP_APPROVALS_RISKY_PROJECTS` | [`approvals.risky_projects`](/runtime-settings#deploys) | empty |
 | `APP_ENV_APPLY_ON_SET` | [`apps.env_apply_on_set`](/runtime-settings#deploys) | `false` |
+| `APP_IMAGE_CHECK_TIMEOUT_SECONDS` | [`apps.image_check_timeout_seconds`](/runtime-settings#deploys) | `5` |
 | `APP_MAX_REPLICAS_PER_SERVICE` | [`apps.max_replicas_per_service`](/runtime-settings#deploys) | `100` |
 | `APP_RESOURCES_MAX_IO_BPS` | [`apps.resources_max_io_bps`](/runtime-settings#deploys) | `0` |
 | `APP_RESOURCES_MAX_NET_MBIT` | [`apps.resources_max_net_mbit`](/runtime-settings#deploys) | `0` |
@@ -771,6 +773,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PIPELINE_CHECK_RUNS` | [`pipelines.check_runs`](/runtime-settings#deploys) | `true` |
 | `APP_PIPELINE_FINALLY_TIMEOUT` | [`pipelines.finally_timeout`](/runtime-settings#deploys) | `10m0s` |
 | `APP_PIPELINE_FORK_RUNS_ON_CONTROL_PLANE` | [`pipelines.fork_runs_on_control_plane`](/runtime-settings#deploys) | `false` |
+| `APP_PIPELINE_MAX_CHAIN_DEPTH` | [`pipelines.max_chain_depth`](/runtime-settings#deploys) | `5` |
 | `APP_PIPELINE_MAX_PARALLEL` | [`pipelines.max_parallel`](/runtime-settings#deploys) | `16` |
 | `APP_PIPELINE_PLACEMENT_SHARED_SLOTS` | [`pipelines.placement.shared_slots`](/runtime-settings#deploys) | `true` |
 | `APP_PIPELINE_POST_COMMIT_STATUS` | [`pipelines.post_commit_status`](/runtime-settings#deploys) | `true` |

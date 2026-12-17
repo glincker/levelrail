@@ -160,7 +160,7 @@ export function AppImportRun({
           >
             {busy ? t('appImport.run.working') : t('appImport.run.verifyAll')}
           </Button>
-        ) : (
+        ) : items.length > 0 && stagedCount === items.length ? null : (
           <Button
             disabled={busy || !session.connected}
             onClick={() => stage.mutate({ id: session.id })}

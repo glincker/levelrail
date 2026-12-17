@@ -6,5 +6,7 @@
   "enableFailed": "DNSチャレンジを有効にできませんでした",
   "disableFailed": "DNSチャレンジを無効にできませんでした",
   "saved": "すべてのホストでDNSチャレンジをオンにしました",
-  "savedOff": "すべてのホストでDNSチャレンジをオフにしました"
+  "savedOff": "すべてのホストでDNSチャレンジをオフにしました",
+  "providerConnected": "プロバイダー接続済み",
+  "providerMissing": "プロバイダーなし"
 }

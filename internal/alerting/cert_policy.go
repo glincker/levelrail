@@ -120,6 +120,11 @@ func (p CertExpiryPolicy) assess(info CertInfo, now time.Time, grace time.Durati
 		fact.Reason = "This origin certificate is not renewed automatically. Issue a new one in the CDN dashboard and import it before it expires"
 		return fact, true
 	}
+	if info.Custom {
+		fact.Action = CertActionReplace
+		fact.Reason = "This certificate was uploaded by an operator and is not renewed automatically. Upload a replacement before it expires"
+		return fact, true
+	}
 	if p.ACME != nil {
 		if msg, failing := p.ACME.ACMEFailing(info.Domain); failing {
 			fact.Reason = "Renewal is failing: " + msg

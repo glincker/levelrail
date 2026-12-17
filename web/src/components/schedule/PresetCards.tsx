@@ -1,5 +1,7 @@
+import { useRef } from 'react'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import { LiftCheck } from '@/components/ui/lift-check'
 
 export interface PresetCard {
   id: string
@@ -24,6 +26,25 @@ export function PresetCards({
   ariaLabel: string
   className?: string
 }) {
+  const refs = useRef<(HTMLButtonElement | null)[]>([])
+  // Roving tabindex: only the selected card (or the first when none) is a tab stop.
+  const selectedIndex = cards.findIndex((c) => c.id === value)
+  const stopIndex = selectedIndex >= 0 ? selectedIndex : 0
+  const move = (index: number, key: string) => {
+    const count = cards.length
+    let next = -1
+    if (key === 'ArrowRight' || key === 'ArrowDown') next = (index + 1) % count
+    else if (key === 'ArrowLeft' || key === 'ArrowUp')
+      next = (index - 1 + count) % count
+    else if (key === 'Home') next = 0
+    else if (key === 'End') next = count - 1
+    if (next < 0) return false
+    const target = cards[next]
+    if (!target) return false
+    onChange(target.id)
+    refs.current[next]?.focus()
+    return true
+  }
   return (
     <div
       role="radiogroup"
@@ -33,22 +54,28 @@ export function PresetCards({
         className,
       )}
     >
-      {cards.map((card) => (
+      {cards.map((card, index) => (
         <button
           key={card.id}
           type="button"
           role="radio"
           aria-checked={value === card.id}
+          tabIndex={index === stopIndex ? 0 : -1}
+          ref={(el) => {
+            refs.current[index] = el
+          }}
+          onKeyDown={(e) => {
+            if (move(index, e.key)) e.preventDefault()
+          }}
           onClick={() => {
             onChange(card.id)
           }}
-          className={cn(
-            'flex min-w-0 flex-col gap-1.5 rounded-md border bg-card p-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-state-accent',
-            value === card.id
-              ? 'border-primary bg-primary/5'
-              : 'border-border hover:bg-muted/50',
-          )}
+          data-selected={value === card.id}
+          className="glinr-lift flex min-w-0 flex-col gap-1.5 p-2 text-left outline-none"
         >
+          {value === card.id ? (
+            <LiftCheck className="top-1.5 right-1.5" />
+          ) : null}
           {card.bar && card.bar.length > 0 ? (
             <span
               aria-hidden="true"
@@ -59,7 +86,7 @@ export function PresetCards({
                   key={hour}
                   className={cn(
                     'h-2 rounded-xs',
-                    on ? 'bg-primary/70' : 'bg-muted',
+                    on ? 'bg-tone-accent-solid/70' : 'bg-muted',
                   )}
                 />
               ))}

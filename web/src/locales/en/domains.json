@@ -684,7 +684,8 @@
       "automatic": "Automatic TLS",
       "add": "Add certificate",
       "replace": "Replace",
-      "close": "Close"
+      "close": "Close",
+      "warnings": "Uploaded with warnings"
     }
   },
   "ingressUpstream": {
@@ -696,7 +697,9 @@
     "acmeSkipped": "Certificate issuance is stored but skipped while a proxy handles HTTPS.",
     "portLabel": "Public HTTPS port",
     "portHelp": "If a proxy such as Traefik or nginx forwards to this ingress, enter the port clients use (usually 443) so links work.",
-    "portInvalid": "Enter a port between 0 and 65535, or leave it blank."
+    "portInvalid": "Enter a port between 0 and 65535, or leave it blank.",
+    "switchHint": "On when Traefik, nginx or Caddy owns ports 80 and 443.",
+    "portHint": "Behind a proxy, enter the port clients use (usually 443)."
   },
   "acmeBlocked": {
     "title": "Real certificates cannot be issued from here",

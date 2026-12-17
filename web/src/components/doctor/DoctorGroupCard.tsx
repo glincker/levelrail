@@ -1,13 +1,8 @@
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { ActivityGlassIcon } from '@thesvg/ui-react'
+import { SettingsSection } from '@/components/settingsKit/SettingsSection'
 import { DoctorCheckRow } from '@/components/DoctorCheckRow'
 import type { DoctorGroup } from '../../lib/doctorModel'
 
@@ -67,32 +62,44 @@ export function DoctorGroupCard({
   group: DoctorGroup
   recheck: (checkId: string) => Promise<void>
 }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'settingsSections'])
+  const toFix = group.checks.filter(
+    (c) => c.status === 'fail' || c.status === 'warn',
+  ).length
+  const failing = group.checks.some((c) => c.status === 'fail')
+  const title = t(`doctorPage.groups.${group.id}.title`)
+  const summary = t('systemPage.sections.groupSummary', {
+    ns: 'settingsSections',
+    pass: group.checks.filter((c) => c.status === 'ok').length,
+    fix: toFix,
+  })
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t(`doctorPage.groups.${group.id}.title`)}</CardTitle>
-        <CardDescription>
-          {t(`doctorPage.groups.${group.id}.description`)}
-        </CardDescription>
-      </CardHeader>
+    <SettingsSection
+      id={group.id}
+      icon={<ActivityGlassIcon className="size-5" />}
+      title={title}
+      description={t(`doctorPage.groups.${group.id}.description`)}
+      summary={summary}
+      attention={failing ? { label: summary } : undefined}
+      keywords={t('systemPage.sections.keywords.group', {
+        ns: 'settingsSections',
+      })}
+    >
       {group.checks.length > DOCTOR_VIRTUALIZE_AFTER ? (
-        <CardContent>
+        <div className="p-2">
           <VirtualRows group={group} recheck={recheck} />
-        </CardContent>
+        </div>
       ) : (
-        <CardContent className="divide-y divide-border">
-          {group.checks.map((check) => (
-            <DoctorCheckRow
-              key={check.code}
-              check={check}
-              onRecheck={
-                check.check_id ? () => recheck(check.check_id ?? '') : undefined
-              }
-            />
-          ))}
-        </CardContent>
+        group.checks.map((check) => (
+          <DoctorCheckRow
+            key={check.code}
+            check={check}
+            onRecheck={
+              check.check_id ? () => recheck(check.check_id ?? '') : undefined
+            }
+          />
+        ))
       )}
-    </Card>
+    </SettingsSection>
   )
 }

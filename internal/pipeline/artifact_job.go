@@ -196,6 +196,82 @@ func (jr *jobRun) restoreOne(ctx context.Context, k int, cid string, meta store.
 	return nil
 }
 
+// keepVolumeForRetry keeps the upload steps' files while a job can still be retried. Only
+// a volume the sweep can list again (this instance's local node) is kept, so none leak.
+func (e *Engine) keepVolumeForRetry(jobs []store.PipelineJob) bool {
+	if e.cfg.Artifacts == nil || e.cfg.InstanceID == "" {
+		return false
+	}
+	retryable, uploaded := false, false
+	for _, j := range jobs {
+		retryable = retryable || j.Status == store.PipelineStatusFailed || j.Status == store.PipelineStatusCancelled
+		for _, s := range j.Steps {
+			if s.Kind != KindArtifactUpload {
+				continue
+			}
+			if j.NodeID != "" {
+				return false
+			}
+			uploaded = true
+		}
+	}
+	if !retryable || !uploaded {
+		return false
+	}
+	rt, err := e.cfg.Runtime("")
+	if err != nil {
+		return false
+	}
+	_, listable := rt.(CacheVolumeRuntime)
+	return listable
+}
+
+// sweepRetryVolumes drops kept volumes once artifact retention has passed since the run ended.
+func (e *Engine) sweepRetryVolumes(ctx context.Context) {
+	finder, ok := e.cfg.Store.(runPrefixFinder)
+	if e.cfg.Artifacts == nil || e.cfg.InstanceID == "" || !ok {
+		return
+	}
+	rt, err := e.cfg.Runtime("")
+	if err != nil {
+		return
+	}
+	cv, ok := rt.(CacheVolumeRuntime)
+	if !ok {
+		return
+	}
+	prefix := e.cfg.NamePrefix + "-pl-"
+	vols, err := cv.ListVolumesByPrefix(ctx, prefix)
+	if err != nil {
+		if !errors.Is(err, ErrCacheVolumesUnsupported) {
+			e.cfg.Logger.Warn("pipeline: list artifact volumes failed", slog.String("error", err.Error()))
+		}
+		return
+	}
+	cutoff := e.cfg.Now().Add(-e.cfg.Artifacts.Limits().Retention)
+	for _, v := range vols {
+		short, isArt := strings.CutSuffix(strings.TrimPrefix(v.Name, prefix), "-art")
+		if !isArt || v.Mounted || len(short) != 8 {
+			continue
+		}
+		id, err := finder.GetPipelineRunIDByPrefix(ctx, short)
+		if err == nil {
+			var run store.PipelineRun
+			run, err = e.cfg.Store.GetPipelineRun(ctx, id)
+			if err == nil && (!store.IsPipelineTerminal(run.Status) || run.FinishedAt == nil || run.FinishedAt.After(cutoff)) {
+				continue
+			}
+		}
+		// Only a definite answer removes: a store error keeps the volume.
+		if err != nil && !errors.Is(err, store.ErrPipelineRunNotFound) {
+			continue
+		}
+		if err := cv.RemoveVolume(ctx, v.Name); err != nil {
+			e.cfg.Logger.Warn("pipeline: remove artifact volume failed", slog.String("volume", v.Name), slog.String("error", err.Error()))
+		}
+	}
+}
+
 // sweepArtifacts removes expired archives and orphaned run directories.
 func (e *Engine) sweepArtifacts(ctx context.Context) error {
 	idx := e.artifactIndex()

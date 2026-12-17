@@ -1,0 +1,68 @@
+{
+  "title": "証明書のローテーション",
+  "description": "多数の証明書をプレビュー付きで一度に置き換えます。失敗した証明書は個別に確認され、元に戻されます。",
+  "planning": "計画を作成中",
+  "select": "選択",
+  "cancelSelect": "キャンセル",
+  "selectShown": "表示中の{{count}}件を選択",
+  "rotateSelected": "{{count}}件をローテーション",
+  "pick": "{{domain}}を選択",
+  "menu": {
+    "rotate": "この証明書をローテーション",
+    "rotateIssuer": "この発行者のすべてをローテーション"
+  },
+  "alsoKey": "この鍵を使うものもすべて",
+  "alsoIssuer": "この発行者のものもすべて",
+  "group": {
+    "reissue_acme": {
+      "title": "新しい自動証明書 ({{count}})",
+      "body": "保存済みの証明書を削除し、すぐに新しいものを要求します。"
+    },
+    "replace_upload": {
+      "title": "新しいファイルで置き換え ({{count}})",
+      "body": "各ホストでハンドシェイクを確認して入れ替え、1つでも失敗すれば元に戻します。"
+    },
+    "company_ca_request": {
+      "title": "社内CAに依頼 ({{count}})",
+      "body": "新しい鍵と署名要求を作成します。1件ずつ完了するまで何も変わりません。"
+    },
+    "upload_needed": {
+      "title": "アップロードが必要 ({{count}})",
+      "body": "これらのホスト証明書は手動でアップロードされたものです。それぞれ新しいものをアップロードしてください。"
+    }
+  },
+  "risk": {
+    "low": "低リスク",
+    "medium": "すぐに切り替わる"
+  },
+  "haveFiles": "新しいファイルがある",
+  "askCa": "代わりにCAに依頼",
+  "certFile": "新しい証明書",
+  "keyFile": "新しい秘密鍵",
+  "filesMissing": "先にファイルを追加してください",
+  "hostsAtRisk": "証明書が切り替わるホスト ({{count}})",
+  "keepGoing": "失敗しても続行",
+  "confirmLost": "ホストの提供停止を許可",
+  "start": "{{count}}件をローテーション",
+  "close": "閉じる",
+  "jobStatus": {
+    "running": "ローテーション中",
+    "done": "すべて完了",
+    "needs_action": "完了、一部はあなたの操作待ち",
+    "failed": "失敗のため停止"
+  },
+  "status": {
+    "planned": "待機中",
+    "running": "処理中",
+    "done": "完了",
+    "pending": "操作待ち",
+    "failed": "失敗",
+    "rolled_back": "元に戻しました",
+    "skipped": "未実行"
+  },
+  "rolledBack": "前の証明書が再び提供されています",
+  "task": {
+    "complete_request": "要求をCAに送り、完了させてください",
+    "upload_certificate": "このホストの新しい証明書をアップロードしてください"
+  }
+}

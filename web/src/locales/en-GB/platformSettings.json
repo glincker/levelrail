@@ -2,6 +2,22 @@
   "index": {
     "certificates": {
       "description": "Expiry and issuer of every certificate, with a link to the certificate centre."
+    },
+    "ingressDomain": {
+      "title": "Dashboard address",
+      "description": "A real domain for this dashboard."
+    },
+    "ingressCerts": {
+      "title": "Certificate issuing",
+      "description": "Who signs the certificates your domains serve."
+    },
+    "ingressVisitors": {
+      "title": "Visitor addresses and proxy",
+      "description": "How the real client address and HTTPS reach this server."
+    },
+    "ingressHeaders": {
+      "title": "Security headers",
+      "description": "Headers sent with the dashboard's responses."
     }
   }
 }

@@ -1,44 +1,74 @@
 {
-  "hubs": {
-    "title": "Hubs",
-    "description": "Connectez un fournisseur une fois et gérez son DNS, ses tunnels, son stockage et plus depuis un seul endroit.",
-    "listLabel": "Hubs disponibles",
-    "inventoryLink": "Inventaire de tous les hubs",
-    "connected": "Connecté",
-    "notConnected": "Non connecté",
-    "comingSoon": "Bientôt disponible",
-    "error": "Statut indisponible",
-    "summary": {
-      "cloudflare": "DNS, tunnels, R2, Pages, Workers, certificats et Access.",
-      "aws": "Instances EC2, groupes de sécurité, VPC et zones Route 53, en lecture seule.",
-      "hetzner": "Serveurs cloud, pare-feu, volumes et IP, avec des actions d’alimentation planifiées.",
-      "digitalocean": "Droplets, domaines et enregistrements DNS, volumes, pare-feu, répartiteurs de charge et Kubernetes, avec des changements planifiés."
-    },
-    "degraded": "Dégradé",
-    "connect": "Connecter",
-    "features": "Fonctions : {{count}}",
-    "checked": "Vérifié {{when}}",
-    "counters": {
-      "zones": "Zones : {{count}}",
-      "dnsRecords": "Enregistrements DNS : {{count}}",
-      "tunnels": "Tunnels : {{count}}",
-      "tunnelsHealthy": "Tunnels : {{healthy}} sur {{count}} sains",
-      "instances": "Instances : {{count}}",
-      "securityGroups": "Groupes de sécurité : {{count}}",
-      "vpcs": "VPC : {{count}}",
-      "hostedZones": "Zones hébergées : {{count}}",
-      "drift": "Dérives ouvertes : {{count}}"
-    },
-    "loadError": "Impossible de charger le statut des hubs. Seule la liste est affichée."
+  "inlineEdit": {
+    "failed": "Échec du renommage"
   },
-  "shell": {
-    "nav": {
-      "sandboxes": "Sandboxes",
-      "hubs-aws": "AWS",
-      "hubs-inventory": "Inventaire"
+  "deployNote": {
+    "queueLabel": "À propos de la file d'attente",
+    "queueBody": "Les déploiements d'une même application s'exécutent un à la fois. Celui-ci démarre automatiquement lorsque le déploiement qui le précède se termine ou est annulé."
+  },
+  "statusReasons": {
+    "about": "Ce que signifie ce motif",
+    "next": "Étape suivante :"
+  },
+  "nodeSelect": {
+    "auto": "Automatique (le moins chargé)",
+    "autoHint": "Automatique le place sur le nœud éligible le moins chargé. Choisissez un nœud pour l'y fixer.",
+    "picker": {
+      "choose": "Choisir un nœud",
+      "cost": "{{amount}}/mois",
+      "freeCpu": "{{value}} CPU libres",
+      "freeMemory": "{{value}} libres",
+      "search": "Rechercher des nœuds",
+      "empty": "Aucun nœud correspondant",
+      "local": "Ce serveur",
+      "unmanaged": "Non géré",
+      "health": {
+        "healthy": "Opérationnel",
+        "offline": "Hors ligne",
+        "cordoned": "Isolé",
+        "pending": "En attente"
+      }
     }
   },
+  "draft": {
+    "message": "Vous avez un brouillon non enregistré datant de {{time}}.",
+    "continue": "Reprendre là où vous en étiez",
+    "startOver": "Recommencer",
+    "dismiss": "Ignorer"
+  },
   "deployHistory": {
+    "filters": {
+      "search": "Rechercher un message, un commit, un auteur",
+      "branch": "Branche",
+      "author": "Auteur",
+      "status": "Statut",
+      "all": "Tous ({{label}})",
+      "clear": "Effacer les filtres",
+      "noMatch": "Aucun déploiement ne correspond à ces filtres",
+      "noMatchHint": "Effacez les filtres pour voir tous les déploiements."
+    },
+    "visit": "Visiter",
+    "visitLabel": "Visiter {{url}}",
+    "promote": "Promouvoir en production",
+    "promoteHint": "Fait de ce build exact la version en production, épinglée par empreinte",
+    "promoted": "Promotion lancée.",
+    "promotedPending": "La promotion attend une approbation.",
+    "promoteFailed": "Impossible de promouvoir.",
+    "deployNow": "Déployer maintenant",
+    "loadOlder": "Charger les déploiements plus anciens",
+    "latest": "Dernier déploiement",
+    "earlier": "Déploiements précédents",
+    "failedLog": "Voir le journal de l'étape en échec",
+    "watchLog": "Suivre",
+    "viewLogs": "Journaux",
+    "settingsLink": "Paramètres de déploiement",
+    "settingsLinkHint": "Les options de build, d'exécution, de sécurité et d'automatisation de cette application sont regroupées au même endroit.",
+    "settingsLinkCta": "Ouvrir les paramètres de déploiement",
+    "rerunOf": "Nouvelle tentative de {{id}}",
+    "rerunOfLabel": "Ouvrir les journaux de {{id}}, le déploiement que celui-ci a relancé",
+    "current": "En cours",
+    "rollbackBadge": "Retour arrière",
+    "outcomeFailed": "Ne sert pas le trafic",
     "rollBack": "Revenir",
     "selectToCompare": "Sélectionner pour comparer",
     "compareWith": "Comparer {{title}} à la version en ligne",
@@ -92,5 +122,1798 @@
       "analyze": "Analyser les versions",
       "analyzeAgain": "Analyser à nouveau"
     }
+  },
+  "actions": {
+    "copy": "Copier",
+    "copied": "Copié",
+    "retry": "Réessayer",
+    "backToApps": "Retour aux applications",
+    "viewOverview": "Voir l'aperçu",
+    "viewApp": "Voir l'application",
+    "viewDatabase": "Voir la base de données",
+    "closeToast": "Fermer la notification"
+  },
+  "deployApprovalStatus": {
+    "all": "Tous",
+    "pending": "En attente",
+    "approving": "Application en cours",
+    "approved": "Approuvé",
+    "rejected": "Rejeté",
+    "expired": "Expiré"
+  },
+  "tableLabels": {
+    "appServices": "Services d'application",
+    "bindMounts": "Montages bind",
+    "modelKeys": "Clés API",
+    "agentTokens": "Jetons d'agent",
+    "approvals": "Approbations de déploiement",
+    "registryCredentials": "Identifiants de registre",
+    "networkShares": "Partages réseau",
+    "deployNotifyTargets": "Cibles de notification de déploiement",
+    "statusComponents": "Composants de la page d'état",
+    "alertRules": "Règles d'alerte",
+    "alertSilences": "Silences d'alerte",
+    "maintenanceWindows": "Fenêtres de maintenance",
+    "featureFlags": "Indicateurs de fonctionnalité"
+  },
+  "healthScore": {
+    "title": "Santé et disponibilité",
+    "notFound": "« {{appName}} » est introuvable. Elle a peut-être été supprimée, ou appartient à une autre instance que celle à laquelle vous êtes connecté.",
+    "loadFailed": "Impossible de charger la santé et la disponibilité. {{message}}",
+    "status": {
+      "pass": "Prête",
+      "warn": "À vérifier",
+      "fail": "Demande votre attention"
+    },
+    "summary": "{{pass}} vérifications sur {{total}} réussies",
+    "allClear": "Toutes les vérifications sont réussies. Rien ne demande votre attention.",
+    "needsAction": "Corriger"
+  },
+  "healthExplain": {
+    "label": "Pourquoi",
+    "failingCheck": "Vérification {{target}} en échec depuis {{since}}",
+    "restarts": "Redémarrages : {{n}}",
+    "crashloop": "Boucle de plantage",
+    "backoff": "Redémarrée {{n}} fois, prochain redémarrage dans {{seconds}} s (à {{at}})",
+    "stopRetrying": "Arrêter les nouvelles tentatives",
+    "lastDeploy": "Dernier déploiement : {{status}}",
+    "logError": "Dernière erreur : {{line}}",
+    "next": {
+      "apply_preset": "Essayer le préréglage de santé {{preset}}",
+      "rollback": "Revenir au déploiement précédent",
+      "view_logs": "Consulter les journaux"
+    }
+  },
+  "logs": {
+    "previousContainerEnded": "L'instance précédente du conteneur s'est terminée",
+    "copyLineAria": "Copier cette ligne de journal",
+    "copyLine": "Copier la ligne",
+    "copied": "Copié",
+    "lineCopied": "Ligne copiée",
+    "expandJson": "Développer le JSON",
+    "collapseJson": "Réduire le JSON",
+    "step": {
+      "matches_one": "{{count}} correspondance",
+      "matches_other": "{{count}} correspondances",
+      "status": {
+        "running": "En cours",
+        "done": "Terminé",
+        "cached": "Mis en cache",
+        "failed": "Échec",
+        "canceled": "Annulé"
+      },
+      "copyLineLink": "Copier le lien vers la ligne {{line}}",
+      "linkCopied": "Lien copié",
+      "copyFailed": "Impossible de copier le lien",
+      "lineGone": "La ligne {{line}} est plus ancienne que les lignes conservées sur cette page. Téléchargez le journal pour la lire."
+    }
+  },
+  "sessionLink": {
+    "signingIn": "Connexion en cours...",
+    "invalid": "Ce lien de connexion est invalide ou a expiré. Demandez-en un nouveau.",
+    "backToSignIn": "Retour à la connexion"
+  },
+  "ssoAutoRedirect": {
+    "redirecting": "Redirection vers {{provider}}...",
+    "cancel": "Annuler",
+    "cancelled": "Redirection automatique annulée.",
+    "passwordInstead": "Se connecter avec un mot de passe"
+  },
+  "insecureBanner": {
+    "title": "Cette connexion n'est pas chiffrée",
+    "body": "Votre mot de passe et votre session circulent en clair. Utilisez votre propre domaine, ou l'adresse HTTPS gratuite si ce serveur est joignable depuis Internet sur les ports 80 et 443.",
+    "action": "Configurer HTTPS"
+  },
+  "sessionEnded": {
+    "notice": "Vous avez été déconnecté car votre session a pris fin, par exemple après une mise à niveau ou un redémarrage. Reconnectez-vous pour continuer. Les jetons d'API ne sont pas affectés."
+  },
+  "loadMore": {
+    "showing": "{{loaded}} sur {{total}} affichés",
+    "button": "Charger plus"
+  },
+  "appsList": {
+    "quick": {
+      "open": "Ouvrir {{domain}}",
+      "redeploy": "Redéployer {{name}}",
+      "logs": "Journaux de {{name}}"
+    },
+    "title": "Applications",
+    "tableLabel": "Applications",
+    "colName": "Nom",
+    "colNode": "Nœud",
+    "colTraffic": "Trafic 1 h",
+    "colP95": "p95",
+    "colErrors": "Erreurs",
+    "colDeployed": "Déployée",
+    "colTls": "TLS",
+    "tlsNone": "Aucun domaine",
+    "selectApp": "Sélectionner {{name}}",
+    "count_one": "{{count}} application",
+    "count_other": "{{count}} applications",
+    "count_filtered_one": "{{count}} application sur {{total}}",
+    "count_filtered_other": "{{count}} applications sur {{total}}",
+    "selectAll": "Tout sélectionner",
+    "deselectAll": "Tout désélectionner",
+    "newDatabase": "Nouvelle base de données",
+    "newApp": "Nouvelle application",
+    "import": "Importer",
+    "connectGit": "Connecter Git",
+    "firstRun": {
+      "title": "Déployez votre première application",
+      "subtitle": "Choisissez un point de départ. Vous obtenez une application en cours d'exécution et un lien en quelques minutes.",
+      "template": {
+        "title": "Depuis un modèle",
+        "body": "Installations en un clic comme Postgres, n8n ou Ghost."
+      },
+      "git": {
+        "title": "Depuis un dépôt Git",
+        "body": "Construisez et déployez un dépôt contenant un Dockerfile."
+      },
+      "image": {
+        "title": "Depuis une image de conteneur",
+        "body": "Lancez n'importe quelle image d'un registre."
+      }
+    },
+    "emptyTitle": "Aucune application pour l'instant",
+    "emptyBody": "Déployez depuis un dépôt Git ou une image de conteneur, ou importez des applications depuis une autre plateforme.",
+    "noMatchTitle": "Aucune application ne correspond",
+    "noMatchBody": "Aucune application ne correspond au statut et à la recherche actuels. Effacez les filtres pour voir les {{total}}.",
+    "clearFilters": "Effacer les filtres",
+    "errorBody": "La liste des applications n'a pas pu être chargée. {{message}}",
+    "retry": "Réessayer",
+    "banner": {
+      "description": "Déployez depuis un lien Git, une image de conteneur ou un modèle, puis ouvrez-la dans votre navigateur.",
+      "compactDescription": "Tout ce qui tourne sur ce serveur.",
+      "diagram": {
+        "git": "branche git",
+        "app": "application",
+        "browser": "navigateur"
+      }
+    },
+    "noTraffic": "Aucun trafic"
+  },
+  "appAnalysis": {
+    "confidence": "Confiance {{level}}",
+    "causes": "Causes suspectées",
+    "hide": "Masquer le rapport",
+    "loadFailed": "Impossible de charger ce rapport.",
+    "loading": "Chargement du rapport",
+    "recommendations": "Recommandations",
+    "status": {
+      "complete": "Complet",
+      "insufficient_data": "Données insuffisantes"
+    },
+    "saving": "Économie d'environ ${{amount}}/mois",
+    "timeline": "Chronologie",
+    "title": "Analyse",
+    "view": "Voir le rapport",
+    "evidence": {
+      "title": "Preuves",
+      "metric": "Métrique",
+      "trend": "Tendance",
+      "anomalies_one": "{{count}} anomalie",
+      "anomalies_other": "{{count}} anomalies",
+      "sizingChange": "{{current}} vers {{suggested}}",
+      "logLevel": "{{level}} : {{lines}} lignes, {{groups}} groupes",
+      "restarts_one": "{{count}} redémarrage",
+      "restarts_other": "{{count}} redémarrages",
+      "dimension": {
+        "memory": "Mémoire",
+        "cpu": "CPU"
+      },
+      "trends": {
+        "flat": "stable",
+        "none": "pas de données",
+        "rising": "en hausse",
+        "falling": "en baisse"
+      }
+    }
+  },
+  "appReleases": {
+    "title": "Versions",
+    "current": "En cours"
+  },
+  "appResourceTree": {
+    "title": "Ressources",
+    "groups": {
+      "databases": "Bases de données",
+      "deployment": "Déploiement",
+      "domains": "Domaines",
+      "env": "Clés d'environnement",
+      "replicas": "Réplicas",
+      "volumes": "Volumes"
+    }
+  },
+  "appSectionHelp": "Lire le guide de cette page",
+  "appActions": {
+    "deploy": "Déployer",
+    "restart": "Redémarrer",
+    "restarting": "Redémarrage...",
+    "more": "Plus d'actions",
+    "redeploy": "Redéployer la version actuelle",
+    "manageInPages": "Gérer dans Pages",
+    "redeploying": "Redéploiement...",
+    "start": "Démarrer",
+    "stop": "Arrêter",
+    "promote": "Promouvoir...",
+    "clone": "Cloner...",
+    "delete": "Supprimer...",
+    "wake": "Réveiller maintenant"
+  },
+  "paletteAction": {
+    "restartTitle": "Redémarrer {{name}} ?",
+    "restartDescription": "Les conteneurs en cours sont remplacés par de nouveaux.",
+    "restartConsequence": "Des requêtes peuvent échouer brièvement pendant le retour de l'application.",
+    "restartConfirm": "Redémarrer",
+    "stopTitle": "Arrêter {{name}} ?",
+    "stopDescription": "L'application cesse de servir le trafic jusqu'à son redémarrage.",
+    "stopConsequence": "La configuration, l'environnement et les domaines sont conservés.",
+    "stopConfirm": "Arrêter",
+    "rollbackTitle": "Revenir en arrière sur {{name}} ?",
+    "rollbackDescription": "Redéploie la version précédente : {{image}}.",
+    "rollbackConsequence": "La version actuelle cesse de servir une fois la précédente en bonne santé.",
+    "rollbackConfirm": "Revenir en arrière",
+    "rollbackNone": "{{name}} n'a pas de version précédente vers laquelle revenir.",
+    "rollbackFailed": "Échec du retour arrière",
+    "rollbackStarted": "Retour arrière de « {{name}} ».",
+    "pending": "Traitement...",
+    "alreadyStopped": "{{name}} est déjà arrêtée."
+  },
+  "unsavedGuard": {
+    "title": "Abandonner les modifications non enregistrées ?",
+    "description": "Vous avez des modifications non enregistrées. Quitter maintenant les fera perdre.",
+    "keep": "Continuer à modifier",
+    "discard": "Abandonner"
+  },
+  "confirmDialog": {
+    "cancel": "Annuler",
+    "typePrompt": "Saisissez {{value}} pour confirmer",
+    "impactLead": "Vous perdez : {{items}}.",
+    "impactVolumes_one": "{{count}} volume",
+    "impactVolumes_other": "{{count}} volumes",
+    "impactDomains_one": "{{count}} domaine",
+    "impactDomains_other": "{{count}} domaines",
+    "impactBackups_one": "les sauvegardes restent {{count}} jour",
+    "impactBackups_other": "les sauvegardes restent {{count}} jours"
+  },
+  "deleteApp": {
+    "trigger": "Supprimer",
+    "title": "Supprimer « {{name}} » ?",
+    "description": "Cela arrête et supprime les conteneurs de l'application, puis supprime l'application. Si son nœud est injoignable, l'application est tout de même supprimée et le nettoyage réessaie jusqu'à réussir. Cette action est irréversible.",
+    "cancel": "Annuler",
+    "confirm": "Supprimer {{name}}",
+    "deleting": "Suppression...",
+    "deleted": "Application « {{name}} » supprimée.",
+    "pendingTitle": "Application « {{name}} » supprimée, nettoyage en attente.",
+    "pendingDescription": "Ses conteneurs ne sont pas encore retirés ({{reason}}). Le nettoyage réessaie automatiquement."
+  },
+  "cascadeDelete": {
+    "label": "Supprimer aussi tout ce qu'il contient",
+    "hint": "Supprime chaque application et base de données qu'il contient, ainsi que leurs conteneurs. Les volumes sont conservés. Si un élément ne peut pas être supprimé, rien d'autre n'est perdu et vous pouvez relancer l'opération."
+  },
+  "loginHelp": {
+    "lockedOut": "Bloqué ? Sur le serveur, lancez",
+    "emergencyDocs": "Accès d'urgence"
+  },
+  "appTabs": {
+    "sections": "Sections de l'application",
+    "pages": "Pages dans {{section}}",
+    "showAll": "Afficher tous les onglets ({{count}} masqués)",
+    "showLess": "Masquer les onglets non applicables",
+    "groups": {
+      "deploy": "Déploiement",
+      "traffic": "Trafic",
+      "config": "Configuration",
+      "observe": "Observer"
+    },
+    "items": {
+      "containers": "Conteneurs"
+    },
+    "more": "Plus",
+    "overview": "Aperçu"
+  },
+  "recommended": {
+    "title": "Suite recommandée",
+    "dismiss": "Ignorer : {{title}}",
+    "more": "+{{count}} de plus",
+    "less": "Afficher moins",
+    "failed_deploy": {
+      "title": "Le dernier déploiement a échoué",
+      "button": "Voir le journal de build"
+    },
+    "add_domain": {
+      "title": "Aucun domaine pour l'instant",
+      "button": "Ajouter un domaine"
+    },
+    "enable_backups": {
+      "title": "Une base de données n'a pas de planification de sauvegarde",
+      "button": "Activer les sauvegardes"
+    },
+    "add_health_check": {
+      "title": "Aucune vérification de santé",
+      "button": "Ajouter une vérification de santé"
+    },
+    "enable_previews": {
+      "title": "Les aperçus sont désactivés pour vos pull requests",
+      "button": "Activer les aperçus"
+    }
+  },
+  "shell": {
+    "versionStatus": {
+      "healthy": "À jour",
+      "update": "Mise à jour disponible",
+      "degraded": "Dégradé",
+      "incident": "Incident",
+      "busy": "Redémarrage",
+      "unknown": "État inconnu"
+    },
+    "sectionTabs": {
+      "deployments": {
+        "label": "Sections de déploiement",
+        "deploys": "Déploiements",
+        "timeline": "Chronologie",
+        "builds": "Builds",
+        "hub": "Hub"
+      },
+      "platform": {
+        "label": "Sections de la plateforme",
+        "overview": "Aperçu",
+        "https": "HTTPS",
+        "ingress": "Entrée",
+        "addresses": "Adresses",
+        "dnsProviders": "Fournisseurs DNS"
+      },
+      "cost": {
+        "label": "Sections d'utilisation et de coûts",
+        "usage": "Utilisation",
+        "costs": "Explorateur de coûts"
+      }
+    },
+    "navTabs": {
+      "group": {
+        "apps": "Sections des applications",
+        "pipelines": "Sections des pipelines",
+        "databases": "Sections des bases de données",
+        "storage": "Sections du stockage",
+        "domains": "Sections des domaines",
+        "traffic": "Sections du trafic",
+        "servers": "Sections des serveurs",
+        "registry": "Sections du registre",
+        "cost": "Sections d'utilisation et de coûts",
+        "alerts": "Sections des alertes",
+        "security": "Sections de sécurité"
+      },
+      "tab": {
+        "apps": "Applications",
+        "projects": "Projets",
+        "templates": "Modèles",
+        "tags": "Étiquettes",
+        "variables": "Variables",
+        "sources": "Sources",
+        "gitWriteback": "Écriture dans Git",
+        "updates": "Mises à jour",
+        "buildServer": "Serveur de build",
+        "pipelines": "Pipelines",
+        "approvals": "Approbations",
+        "databases": "Bases de données",
+        "backups": "Sauvegardes",
+        "storage": "Aperçu",
+        "assets": "Ressources",
+        "networkShares": "Partages réseau",
+        "domains": "Domaines",
+        "dns": "DNS",
+        "mail": "E-mail",
+        "proxy": "Proxy",
+        "loadBalancers": "Répartiteurs de charge",
+        "cdn": "CDN",
+        "firewall": "Pare-feu",
+        "nodes": "Serveurs",
+        "privateNetworks": "Réseau privé",
+        "topology": "Topologie",
+        "certificates": "Certificats",
+        "channels": "Canaux",
+        "status": "Statut",
+        "alerts": "Alertes",
+        "providers": "Fournisseurs cloud",
+        "images": "Images",
+        "registry": "Registre",
+        "credentials": "Identifiants",
+        "usage": "Utilisation",
+        "costs": "Coûts",
+        "advisor": "Conseiller de ressources",
+        "resources": "Ressources",
+        "security": "Centre de sécurité",
+        "iam": "Politiques IAM",
+        "imageScanning": "Analyse des images",
+        "bootstrapScripts": "Scripts d'amorçage",
+        "clusters": "Kubernetes",
+        "keys": "Clés et jetons",
+        "team": "Équipe",
+        "auditLog": "Journal d'audit",
+        "incidents": "Incidents"
+      }
+    },
+    "pins": {
+      "group": "Épinglés",
+      "pin": "Épingler {{label}}",
+      "limit": "Limite d'épingles atteinte ({{max}}). Retirez-en une d'abord."
+    },
+    "customize": {
+      "open": "Personnaliser la barre latérale"
+    },
+    "locked": {
+      "badge": "Bêta",
+      "description": "Cette fonction bêta est désactivée. Ouvrez-la pour accéder aux fonctions bêta et l'activer.",
+      "paletteSubtitle": "Fonction bêta verrouillée. Activez-la dans Fonctions bêta"
+    },
+    "skipToContent": "Aller au contenu",
+    "routeAnnounced": "{{title}} ouvert",
+    "topBar": "Barre supérieure",
+    "toggleSidebar": "Afficher ou masquer la barre latérale",
+    "search": {
+      "label": "Rechercher ou lancer une commande",
+      "placeholder": "Rechercher ou aller à..."
+    },
+    "dashboardTitle": "Tableau de bord",
+    "status": {
+      "ok": "Tout va bien",
+      "issues_one": "{{count}} problème",
+      "issues_other": "{{count}} problèmes",
+      "triggerLabel": "État de la plateforme : {{label}}",
+      "title": "État de la plateforme",
+      "healthy": "Docker, disque, nœuds et certificats sont en bon état.",
+      "view": "Voir",
+      "snooze": "Reporter",
+      "snoozeItem": "Reporter {{title}}",
+      "snoozedCount": "{{count}} reporté(s)",
+      "showAgain": "Afficher à nouveau",
+      "insecureTitle": "Le tableau de bord n'est pas en HTTPS",
+      "insecureDetail": "Les sessions circulent sans chiffrement",
+      "issues_many": "{{count}} problèmes"
+    },
+    "snoozeFor": {
+      "1h": "1 heure",
+      "1d": "1 jour",
+      "forever": "Indéfiniment"
+    },
+    "theme": {
+      "label": "Thème : {{theme}}",
+      "menu": "Choisir le thème",
+      "heading": "Thème",
+      "light": "Clair",
+      "dark": "Sombre",
+      "oled": "Noir OLED",
+      "system": "Système"
+    },
+    "help": {
+      "label": "Aide",
+      "forPage": "Aide pour cette page",
+      "getStarted": "Démarrer",
+      "docs": "Documentation",
+      "troubleshooting": "Dépannage",
+      "systemStatus": "Diagnostic",
+      "report": "Signaler un problème",
+      "community": "Demander à la communauté",
+      "suggest": "Proposer une fonctionnalité",
+      "copyDetails": "Copier les détails pour le support",
+      "detailsHeader": "Détails de support Levelrail"
+    },
+    "account": {
+      "controlPlane": "Plan de contrôle",
+      "updateAvailable": "Mise à jour disponible : {{version}}",
+      "updateAvailableShort": "Mise à jour disponible",
+      "signOut": "Se déconnecter"
+    },
+    "breadcrumb": {
+      "label": "Fil d'Ariane",
+      "home": "Accueil",
+      "settings": "Paramètres",
+      "organizations": "Organisations"
+    },
+    "navGroup": {
+      "home": "Accueil",
+      "primary": "Accueil",
+      "build": "Build",
+      "data": "Données",
+      "traffic": "Réseau",
+      "infrastructure": "Infrastructure",
+      "platform": "Plateforme",
+      "access": "Sécurité",
+      "ai": "IA",
+      "more": "Plus",
+      "hubs": "Hubs"
+    },
+    "nav": {
+      "launch": "Lanceur",
+      "dashboard": "Tableau de bord",
+      "incidents": "Incidents",
+      "status": "Statut",
+      "apps": "Applications",
+      "deployments": "Déploiements",
+      "schedules": "Planifications",
+      "fleet": "Parc",
+      "oncall": "Astreinte",
+      "projects": "Projets",
+      "templates": "Modèles",
+      "tags": "Étiquettes",
+      "get-started": "Démarrer",
+      "welcome": "Configuration initiale",
+      "migrate": "Migrer",
+      "databases": "Bases de données",
+      "backups": "Sauvegardes",
+      "domains": "Domaines",
+      "dns": "DNS",
+      "proxy": "Trafic",
+      "loadbalancers": "Répartiteurs de charge",
+      "firewall": "Pare-feu",
+      "private-networks": "Réseau privé",
+      "nodes": "Serveurs",
+      "clusters": "Kubernetes",
+      "network": "Topologie",
+      "cdn": "CDN et caches",
+      "registry": "Registre",
+      "registry-credentials": "Identifiants",
+      "network-shares": "Partages réseau",
+      "node-providers": "Fournisseurs cloud",
+      "iam-policies": "Politiques IAM",
+      "models": "Modèles d'IA",
+      "update-center": "Centre de mises à jour",
+      "build-server": "Serveur de build",
+      "pipelines": "Pipelines",
+      "approvals": "Approbations de déploiement",
+      "inbox": "Boîte de réception",
+      "alerts": "Alertes",
+      "assistant": "Assistant IA",
+      "settings": "Paramètres",
+      "help": "Aide",
+      "functions": "Fonctions",
+      "pages": "Pages",
+      "storage": "Stockage",
+      "assets": "Ressources",
+      "sandboxes": "Sandboxes",
+      "mail": "E-mail",
+      "resource-advisor": "Conseiller de ressources",
+      "usage": "Utilisation et coûts",
+      "resources": "Ressources",
+      "security": "Sécurité",
+      "console": "Console",
+      "integrations": "Intégrations",
+      "integrations-aws-link": "Lier un compte AWS",
+      "service-map": "Carte des services",
+      "hubs": "Tous les hubs",
+      "hubs-cloudflare": "Cloudflare",
+      "hubs-hetzner": "Hetzner",
+      "hubs-aws": "AWS",
+      "hubs-inventory": "Inventaire",
+      "hubs-digitalocean": "DigitalOcean"
+    },
+    "quickNav": {
+      "label": "Navigation rapide (maintenez L)"
+    },
+    "newApp": "Nouvelle application",
+    "pageWidth": {
+      "compact": "Largeur compacte",
+      "comfortable": "Largeur confortable",
+      "wide": "Large",
+      "full": "Pleine largeur",
+      "custom": "Largeur exacte"
+    },
+    "logoStatus": {
+      "healthy": "Tout est en bonne santé",
+      "update": "Une mise à jour est disponible",
+      "degraded": "Dégradé : certaines vérifications demandent votre attention",
+      "incident": "Incident : une vérification de santé échoue",
+      "busy": "Une mise à niveau ou un redémarrage est en cours",
+      "unknown": "Statut inconnu"
+    },
+    "accountMenu": {
+      "account": "Paramètres du compte",
+      "feedback": "Commentaires",
+      "theme": "Thème",
+      "changelog": "Journal des modifications",
+      "help": "Aide",
+      "docs": "Documentation",
+      "allNormal": "Tout fonctionne",
+      "issues_one": "{{count}} problème demande votre attention",
+      "issues_other": "{{count}} problèmes demandent votre attention",
+      "settings": "Paramètres",
+      "customize": "Personnaliser la barre latérale",
+      "issues_many": "{{count}} problèmes demandent votre attention"
+    },
+    "banner": {
+      "dismiss": "Fermer",
+      "retryNow": "Réessayer maintenant",
+      "offline": "Impossible de joindre le plan de contrôle. Les mises à jour en direct sont en pause.",
+      "dockerDown": "Docker est injoignable. Les déploiements et les redémarrages échoueront.",
+      "viewNode": "Voir le nœud",
+      "diskFull": "Disque presque plein.",
+      "diskFullDetail": "Disque presque plein, {{detail}}."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "unread": "Notifications : {{count}} non lues",
+      "allRead": "Notifications : tout est lu"
+    },
+    "whatsNew": {
+      "title": "Nouveautés",
+      "unread": "Nouveautés : {{count}} non lues",
+      "allCaughtUp": "Nouveautés : tout est lu",
+      "empty": "Aucune note de version disponible pour l'instant.",
+      "loading": "Chargement des notes de version...",
+      "error": "Impossible de charger les notes de version.",
+      "retry": "Réessayer",
+      "markSeen": "Tout marquer comme vu",
+      "updateAvailable": "Mise à jour disponible : {{version}}",
+      "onLatest": "Vous utilisez la dernière version",
+      "versionUnknown": "Statut de version inconnu",
+      "allChangesGrouped": "Toutes les modifications",
+      "openFullNotes": "Ouvrir les notes de version complètes",
+      "update": "Mettre à jour maintenant",
+      "releaseNotes": "Notes de version",
+      "highlights": "Points forts",
+      "allChanges": "Toutes les modifications ({{count}})",
+      "toast": {
+        "title": "Mis à jour vers {{version}}",
+        "body": "Découvrez les nouveautés",
+        "open": "Découvrir les nouveautés"
+      },
+      "groups": {
+        "apps": "Applications",
+        "domains": "Domaines",
+        "storage": "Stockage",
+        "nextjs": "Next.js",
+        "other": "Autres"
+      },
+      "cta": {
+        "domains": "Ouvrir Domaines",
+        "storage": "Ouvrir Stockage",
+        "apps": "Ouvrir Applications",
+        "deployments": "Ouvrir Déploiements",
+        "settings": "Ouvrir Paramètres"
+      }
+    },
+    "navAttention": "{{count}} demandent votre attention",
+    "headerMore": "Autres commandes de l'en-tête",
+    "headerUtilities": "Plus : nouveautés, discussion, aide et thème",
+    "chat": "Discussion",
+    "appsLoadError": "Impossible de charger les applications"
+  },
+  "cliConsole": {
+    "title": "Console",
+    "description": "Exécute la CLI en votre nom. Chaque commande est consignée dans l'audit.",
+    "navLabel": "Console",
+    "terminalLabel": "Terminal de la console CLI",
+    "pressEnter": "Appuyez sur Entrée pour vous connecter. Une nouvelle confirmation est requise.",
+    "connecting": "Connexion...",
+    "connected": "Connecté à {{server}}. Tapez help pour lister les commandes.",
+    "disconnected": "Déconnecté, appuyez sur Entrée pour vous reconnecter",
+    "connectFailed": "Connexion impossible, appuyez sur Entrée pour réessayer",
+    "connectFailedWith": "Connexion impossible : {{message}}",
+    "reconnectHint": "Appuyez sur Entrée pour réessayer",
+    "stepUpCancelled": "Confirmation annulée.",
+    "exitCode": "code de sortie {{code}}",
+    "genericError": "Une erreur est survenue. Réessayez.",
+    "unknownCommand": "Commande inconnue : {{name}}",
+    "helpIntro": "Commandes disponibles (Tab complète, help <command> liste les sous-commandes) :",
+    "helpLocal": "Aussi : help, clear. Ctrl+C annule une commande en cours, Ctrl+L efface l'écran.",
+    "state": {
+      "idle": "Non connecté",
+      "connecting": "Connexion",
+      "open": "Connecté",
+      "closed": "Déconnecté"
+    },
+    "quick": {
+      "title": "Actions rapides",
+      "connectFirst": "Connectez la console pour voir les actions rapides.",
+      "groups": {
+        "overview": "Aperçu",
+        "apps": "Applications",
+        "platform": "Plateforme"
+      },
+      "params": {
+        "app": "Application",
+        "node": "Nœud",
+        "image": "Image de retour arrière"
+      },
+      "pick": "Choisir...",
+      "willRun": "Sera exécuté",
+      "incomplete": "Remplissez les champs ci-dessus",
+      "run": "Lancer",
+      "review": "Vérifier",
+      "stop": "Arrêter",
+      "selectedApp": "Application sélectionnée",
+      "clearSelected": "Désélectionner l'application",
+      "confirmTitle": "Lancer cette commande ?",
+      "actions": {
+        "status": {
+          "label": "Statut"
+        },
+        "version": {
+          "label": "Version"
+        },
+        "appsList": {
+          "label": "Lister les applications"
+        },
+        "deploysList": {
+          "label": "Lister les déploiements"
+        },
+        "nodesList": {
+          "label": "Lister les nœuds"
+        },
+        "databasesList": {
+          "label": "Lister les bases de données"
+        },
+        "appStatus": {
+          "label": "Statut de l'application"
+        },
+        "appLogs": {
+          "label": "Journaux de l'application"
+        },
+        "appDeploys": {
+          "label": "Déploiements de l'application"
+        },
+        "nodeGet": {
+          "label": "Détails du nœud"
+        },
+        "appRestart": {
+          "label": "Redémarrer l'application"
+        },
+        "appRedeploy": {
+          "label": "Redéployer l'application"
+        },
+        "appRollback": {
+          "label": "Revenir en arrière sur l'application",
+          "consequence": "L'application est ramenée à une image plus ancienne et son conteneur est remplacé."
+        },
+        "systemRestart": {
+          "label": "Redémarrer la plateforme",
+          "consequence": "Le plan de contrôle redémarre et le tableau de bord est indisponible jusqu'à son retour."
+        }
+      }
+    },
+    "dock": {
+      "offTitle": "La console est désactivée",
+      "offDescription": "La console CLI est une fonction bêta, désactivée par défaut. Un administrateur peut l'activer dans Paramètres, Fonctions bêta."
+    }
+  },
+  "dock": {
+    "region": "Dock de l'assistant",
+    "regionSide": "Panneau latéral du dock de l'assistant",
+    "header": "En-tête du dock",
+    "moveHint": "Les flèches déplacent le dock, Maj pour des pas plus grands, Début réinitialise sa position.",
+    "toggle": "Afficher ou masquer le dock de l'assistant",
+    "toggleHint": "Dock de l'assistant (Ctrl+J, Ctrl+Maj+M change la disposition)",
+    "launcher": "Ouvrir le dock de l'assistant",
+    "launcherUnread": "Ouvrir le dock de l'assistant, nouvelle réponse",
+    "unread": "Nouvelle réponse",
+    "close": "Fermer le dock",
+    "minimize": "Réduire au lanceur",
+    "maximize": "Agrandir le dock",
+    "restore": "Restaurer la taille du dock",
+    "menu": "Disposition et options du dock",
+    "tabsLabel": "Onglets du dock",
+    "resizeWidth": "Redimensionner la largeur du dock",
+    "resizeHeight": "Redimensionner la hauteur du dock",
+    "sheetHandle": "Glissez vers le bas pour réduire",
+    "mode": {
+      "float": "Fenêtre flottante",
+      "bottom": "Panneau du bas",
+      "side": "Panneau latéral droit"
+    },
+    "push": "Décaler le contenu de la page",
+    "reset": "Réinitialiser la position et la taille",
+    "tabs": {
+      "aiChat": "Chat IA",
+      "console": "Console"
+    },
+    "ai": {
+      "notConfiguredTitle": "Aucun fournisseur d'IA configuré",
+      "notConfiguredDescription": "Ajoutez une clé API (BYOK) dans les paramètres pour commencer à discuter.",
+      "configure": "Configurer l'assistant IA",
+      "experimentalOffTitle": "Le chat IA est désactivé",
+      "experimentalOffDescription": "Le chat IA est une fonction bêta, désactivée par défaut. Un administrateur peut l'activer dans Paramètres, Fonctions bêta. Aucun accès serveur requis.",
+      "enableInSettings": "Activer dans les paramètres"
+    }
+  },
+  "login": {
+    "signInTitle": "Connexion",
+    "signInHint": "Saisissez vos identifiants pour continuer.",
+    "setupTitle": "Configurer le compte administrateur",
+    "setupHint": "Créez le premier compte de cette instance. L'inscription ne concerne que le premier compte.",
+    "signInTab": "Connexion",
+    "setupTab": "Configurer le compte administrateur"
+  },
+  "localMode": {
+    "title": "Fonctionne sur cet ordinateur",
+    "body": "Vos applications et données restent sur cet ordinateur, et seul cet ordinateur peut y accéder.",
+    "resetUnavailable": "La réinitialisation est disponible lorsque l'instance a été lancée avec la commande dev.",
+    "reset": "Réinitialiser",
+    "failed": "La réinitialisation n'a pas pu démarrer.",
+    "dialog": {
+      "title": "Réinitialiser cette instance locale ?",
+      "description": "Toutes les applications, enregistrements de bases de données, secrets et réglages sont supprimés, et l'instance repart de zéro.",
+      "consequence1": "Les conteneurs déjà créés continuent de tourner jusqu'à leur suppression.",
+      "consequence2": "Un nouveau lien de configuration s'affiche dans le terminal où la commande dev est lancée.",
+      "confirm": "Réinitialiser l'instance",
+      "resetting": "Réinitialisation...",
+      "cancel": "Annuler"
+    },
+    "titleHost": "Fonctionne sur ce {{host}}",
+    "details": "Détails",
+    "dataDir": "Dossier de données :",
+    "dataDirVm": "Dossier de données dans la machine virtuelle privée :"
+  },
+  "controlPlaneRestart": {
+    "action": "Redémarrer le plan de contrôle",
+    "title": "Redémarrer le plan de contrôle ?",
+    "description": "Le tableau de bord et l'API sont hors ligne pendant quelques secondes le temps que le processus redémarre. Les applications et bases de données en cours continuent de tourner.",
+    "consequence1": "Les déploiements et flux de journaux ouverts sont interrompus, puis reprennent ensuite.",
+    "consequence2": "Les nœuds connectés se reconnectent d'eux-mêmes.",
+    "unsupported": "Le redémarrage automatique n'est pas disponible ici : rien ne relancerait le processus.",
+    "stopping": "Redémarrage : le plan de contrôle s'arrête...",
+    "waiting": "Redémarrage : attente du retour du plan de contrôle...",
+    "back": "Le plan de contrôle est de nouveau en ligne.",
+    "timeout": "Le plan de contrôle n'est pas revenu après deux minutes. Vérifiez le service sur le serveur.",
+    "keepWaiting": "Continuer d'attendre",
+    "dismiss": "Ignorer"
+  },
+  "foundation": {
+    "signIn": {
+      "eyebrowSignIn": "Connexion",
+      "eyebrowSetup": "Premier lancement",
+      "titleSignIn": "Connexion",
+      "titleSetup": "Configurer le compte administrateur",
+      "subtitleSignIn": "Saisissez vos identifiants pour continuer.",
+      "subtitleSetup": "Créez le premier compte de cette instance. L'inscription ne concerne que le premier compte.",
+      "tabSignIn": "Connexion",
+      "tabSetup": "Configurer le compte administrateur",
+      "restoreLostServer": "Je restaure un serveur perdu",
+      "or": "ou",
+      "continueWith": "Continuer avec {{provider}}",
+      "sso": "SSO",
+      "errors": {
+        "generic": "Échec de la connexion. Réessayez.",
+        "provider_denied": "La connexion a été annulée.",
+        "invalid_state": "Ce lien de connexion a expiré ou a déjà été utilisé. Réessayez.",
+        "exchange_failed": "La connexion avec le fournisseur a échoué. Réessayez.",
+        "userinfo_failed": "Impossible de lire les informations de votre compte chez le fournisseur.",
+        "domain_not_allowed": "La connexion est limitée à certains domaines e-mail, et votre compte ne correspond pas.",
+        "email_in_use": "Un compte avec cet e-mail existe déjà. Connectez-vous avec votre mot de passe, puis liez ce fournisseur depuis les paramètres.",
+        "already_linked": "Cette identité est déjà liée à un autre utilisateur.",
+        "rate_limited": "Trop de tentatives de connexion. Attendez une minute et réessayez.",
+        "saml_unavailable": "L'authentification unique n'est pas disponible pour le moment. Demandez à un administrateur de vérifier la connexion SAML.",
+        "saml_invalid": "La réponse de votre fournisseur d'identité n'a pas pu être vérifiée. Réessayez, ou demandez à un administrateur de vérifier les paramètres SAML.",
+        "saml_replayed": "Cette réponse de connexion a déjà été utilisée. Relancez la connexion.",
+        "sso_not_provisioned": "Votre compte n'a pas encore été créé ici. Demandez à un administrateur de vous inviter ou d'activer la création automatique des comptes.",
+        "sso_no_role": "Les groupes de votre fournisseur d'identité n'accordent pas l'accès ici. Demandez à un administrateur d'associer un de vos groupes à un rôle.",
+        "sso_no_email": "Votre fournisseur d'identité n'a pas envoyé d'adresse e-mail, aucun compte n'a donc pu être associé.",
+        "account_disabled": "Ce compte est désactivé. Demandez à un administrateur de rétablir l'accès."
+      },
+      "ssoEmail": "E-mail professionnel",
+      "ssoContinue": "Continuer avec le SSO",
+      "ssoCheck": "Continuer",
+      "ssoContinueWith": "Continuer avec le SSO ({{name}})",
+      "ssoRouted": "Votre organisation se connecte via {{provider}}.",
+      "ssoNoRoute": "Aucune authentification unique n'est configurée pour cette adresse. Connectez-vous avec votre mot de passe ou une autre option."
+    },
+    "banner": {
+      "dismiss": "Ignorer"
+    },
+    "saveBar": {
+      "label": "Modifications non enregistrées",
+      "unsaved": "Vous avez des modifications non enregistrées.",
+      "save": "Enregistrer les modifications",
+      "saving": "Enregistrement...",
+      "discard": "Abandonner"
+    },
+    "table": {
+      "actions": "Actions",
+      "select": "Sélectionner",
+      "columns": "Colonnes",
+      "rowActions": "Actions pour {{name}}"
+    }
+  },
+  "confirmAction": {
+    "token": {
+      "trigger": "Révoquer",
+      "title": "Révoquer « {{name}} » ?",
+      "consequence0": "Tout ce qui utilise ce jeton perd l'accès immédiatement.",
+      "consequence1": "Cette action est irréversible.",
+      "abilities": "Capacités : {{abilities}}",
+      "confirm": "Révoquer le jeton",
+      "pending": "Révocation...",
+      "success": "Jeton « {{name}} » révoqué.",
+      "devFixture": "Les jetons de test de développement sont recréés au prochain démarrage du mode dev, sauf si vous les retirez du fichier de test."
+    },
+    "alertRule": {
+      "trigger": "Supprimer",
+      "title": "Supprimer « {{name}} » ?",
+      "confirm": "Supprimer la règle",
+      "pending": "Suppression...",
+      "success": "Règle d'alerte « {{name}} » supprimée.",
+      "consequence0": "La règle cesse immédiatement d'être évaluée et de notifier.",
+      "consequence1": "Cette action est irréversible."
+    },
+    "backupTarget": {
+      "trigger": "Supprimer",
+      "title": "Supprimer « {{name}} » ?",
+      "confirm": "Supprimer",
+      "pending": "Suppression...",
+      "success": "Cible de sauvegarde « {{name}} » supprimée.",
+      "consequence0": "La connexion à ce compartiment est supprimée.",
+      "consequence1": "Rien de ce qui y a déjà été sauvegardé n'est supprimé.",
+      "consequence2": "Cette action est irréversible.",
+      "error": "Impossible de supprimer « {{name}} »."
+    },
+    "networkShare": {
+      "trigger": "Supprimer",
+      "title": "Supprimer « {{name}} » ?",
+      "confirm": "Supprimer",
+      "pending": "Suppression...",
+      "success": "Partage réseau « {{name}} » supprimé.",
+      "consequence0": "Tout volume d'application encore monté sur ce partage ne démarrera plus lors de son prochain déploiement.",
+      "consequence1": "Cette action est irréversible.",
+      "error": "Impossible de supprimer « {{name}} »."
+    },
+    "registryCredential": {
+      "trigger": "Supprimer",
+      "title": "Supprimer « {{name}} » ?",
+      "confirm": "Supprimer",
+      "pending": "Suppression...",
+      "success": "Identifiant de registre « {{name}} » supprimé.",
+      "consequence0": "Tout service qui référence cet identifiant ne pourra plus récupérer d'image privée lors de son prochain déploiement.",
+      "consequence1": "Cette action est irréversible.",
+      "error": "Impossible de supprimer « {{name}} »."
+    },
+    "model": {
+      "trigger": "Supprimer",
+      "title": "Supprimer « {{name}} » ?",
+      "confirm": "Supprimer",
+      "pending": "Suppression...",
+      "success": "Modèle « {{name}} » supprimé.",
+      "consequence0": "Le conteneur du moteur est supprimé et la clé API cesse de fonctionner.",
+      "consequence1": "Les poids téléchargés sont conservés, donc redéployer le même modèle ne les télécharge pas une seconde fois."
+    },
+    "featureFlag": {
+      "trigger": "Supprimer",
+      "title": "Supprimer « {{name}} » ?",
+      "confirm": "Supprimer l'indicateur",
+      "pending": "Suppression...",
+      "success": "Indicateur de fonctionnalité supprimé.",
+      "consequence0": "L'indicateur cesse d'être résolu immédiatement.",
+      "consequence1": "Toute application qui appelle encore le point d'évaluation pour lui reçoit une erreur 404.",
+      "consequence2": "Cette action est irréversible."
+    }
+  },
+  "lockedOut": {
+    "link": "Bloqué ?",
+    "title": "Revenez depuis le serveur",
+    "description": "Ces commandes s'exécutent sur la machine qui héberge le plan de contrôle, avec un utilisateur qui peut lire son dossier de données. Rien ici ne nécessite un e-mail ni un autre navigateur connecté.",
+    "copy": "Copier la commande",
+    "vm": {
+      "title": "Revenir sur cette instance Mac",
+      "description": "Ce serveur tourne dans une machine virtuelle gérée par l'application Mac, les commandes de l'hôte ne peuvent donc pas être lancées directement dans le terminal Mac."
+    },
+    "routes": {
+      "vm": {
+        "app": {
+          "title": "Réinitialiser depuis l'application Mac",
+          "body": "Dans l'application Mac, appuyez sur Cmd+K et choisissez « Réinitialiser le mot de passe du tableau de bord »."
+        },
+        "terminal": {
+          "title": "Réinitialiser depuis un terminal",
+          "body": "Ouvrez un shell dans la machine virtuelle avec la première commande, puis lancez la seconde à l'intérieur."
+        }
+      },
+      "password": {
+        "title": "Réinitialiser le mot de passe administrateur",
+        "body": "Affiche un nouveau mot de passe une seule fois, déconnecte ce compte partout et lève le verrouillage."
+      },
+      "token": {
+        "title": "Obtenir un jeton root de courte durée",
+        "body": "Pour corriger les paramètres depuis la CLI quand le tableau de bord est inutilisable. Il expire tout seul."
+      },
+      "twofactor": {
+        "title": "Authentificateur perdu",
+        "body": "Réinitialise le mot de passe et supprime la double authentification de ce compte."
+      }
+    },
+    "approvalNote": "Pour une connexion en attente d'approbation, l'écran d'approbation affiche la commande exacte."
+  },
+  "pages": {
+    "title": "Pages",
+    "count_one": "{{count}} page",
+    "count_other": "{{count}} pages",
+    "noDomain": "aucun domaine"
+  },
+  "gitAccess": {
+    "validate": "Valider l'accès",
+    "validating": "Validation...",
+    "recheck": "Vérifier à nouveau",
+    "ok": "L'accès fonctionne.",
+    "fix": "Corriger",
+    "checks": {
+      "repo_url": "URL du dépôt",
+      "credential": "Identifiant",
+      "access": "Accès au dépôt",
+      "connection": "Connexion",
+      "installation": "Installation",
+      "credentials": "Identifiants de l'App"
+    }
+  },
+  "replicaNotice": {
+    "sameServer": "Les {{replicas}} réplicas tournent tous sur le même serveur. Les réplicas supplémentaires ajoutent de la capacité et répartissent la charge, mais ne protègent pas l'application si ce serveur tombe.",
+    "autoscaleOwned": "L'autoscaler définit le nombre de réplicas de cette application. Modifiez la politique d'autoscaling, ou supprimez-la, pour définir les réplicas à la main."
+  },
+  "templateDefaults": {
+    "strategyReason": "Défini par le modèle : {{reason}}",
+    "recreateDowntime": "Recréer arrête l'ancien conteneur avant de lancer le nouveau, chaque déploiement provoque donc une courte interruption. Un déploiement qui échoue à sa vérification de disponibilité revient à l'image précédente.",
+    "memoryNote": "Cette limite est le double de la mémoire recommandée par le modèle, pour garder une marge. Modifiez-la ici pour la changer."
+  },
+  "boot": {
+    "unreachableTitle": "Impossible de joindre le serveur",
+    "unreachableBody": "Votre connexion n'a pas pu être vérifiée. Assurez-vous que le serveur tourne, puis réessayez.",
+    "retry": "Réessayer",
+    "retrying": "Nouvelle tentative..."
+  },
+  "pageLoading": {
+    "label": "Chargement de la page"
+  },
+  "deployRetry": {
+    "retry": "Relancer le déploiement",
+    "more": "Autres façons de relancer",
+    "rebuild": "Reconstruire depuis la source",
+    "rebuildNoCache": "Reconstruire sans cache"
+  },
+  "deploySettings": {
+    "recommended": "Les champs laissés vides utilisent la valeur par défaut de la plateforme, affichée en gris dans le champ.",
+    "groups": {
+      "build": {
+        "title": "Build",
+        "description": "Comment votre source devient une image : hooks, cache et ce qui est analysé."
+      },
+      "run": {
+        "title": "Exécution",
+        "description": "Comment la nouvelle version démarre : port, stratégie de déploiement et commandes de pré-déploiement."
+      },
+      "safety": {
+        "title": "Sécurité",
+        "description": "Ce qui protège le trafic en production : vérifications de santé, retour arrière, canari et gels."
+      },
+      "automation": {
+        "title": "Automatisation",
+        "description": "Ce qui déploie pour vous : planifications, aperçus, mises à jour d'images et CI."
+      }
+    },
+    "cards": {
+      "buildHooks": "Exécute vos propres commandes à des moments précis du build, par exemple avant ou après l'étape de build.",
+      "buildCache": "Réutilise les couches inchangées entre les builds pour que les builds répétés finissent plus vite.",
+      "supplyChain": "Analyse chaque image construite à la recherche de vulnérabilités connues et peut bloquer les versions risquées.",
+      "secretScan": "Recherche les identifiants exposés dans votre source avant la mise en production.",
+      "port": "Définit le port sur lequel écoute votre application pour que le trafic arrive au bon endroit.",
+      "strategy": "Choisit comment une nouvelle version remplace l'ancienne, et combien de réplicas tournent.",
+      "hooks": "Exécute une commande, comme une migration de base de données, avant le démarrage d'une nouvelle version.",
+      "safety": "Définit combien de temps une nouvelle version doit rester saine avant que l'ancienne ne soit retirée.",
+      "watch": "Continue de surveiller une version après sa mise en ligne et revient en arrière si elle se dégrade.",
+      "autoRollback": "Redéploie la dernière image fonctionnelle lorsqu'une alerte de boucle de plantage se déclenche.",
+      "predeploySnapshot": "Sauvegarde les bases de données liées avant chaque déploiement pour qu'un retour arrière restaure aussi les données.",
+      "sloBurn": "Revient automatiquement en arrière lorsque le budget d'erreurs se consume trop vite après un déploiement.",
+      "canary": "Envoie une petite part du trafic vers une nouvelle image avant que tout le monde ne la reçoive.",
+      "freeze": "Bloque les déploiements automatiques pendant les fenêtres que vous choisissez, par exemple un jour férié.",
+      "scheduled": "Met en file d'attente un déploiement à l'heure ultérieure que vous choisissez.",
+      "cancelSuperseded": "Annule les déploiements en attente plus anciens lorsqu'un plus récent arrive.",
+      "preview": "Prend une miniature de chaque déploiement, affichée dans l'historique des déploiements.",
+      "imageAutoUpdate": "Redéploie automatiquement lorsqu'une image plus récente pour votre tag est publiée.",
+      "badge": "Affiche un badge d'état de déploiement en direct que vous pouvez intégrer dans un README.",
+      "githubActions": "Permet à un workflow GitHub Actions de déployer cette application.",
+      "ciDeploy": "Donne à votre système de CI un jeton et une commande pour déployer cette application.",
+      "rolloutPolicy": "Limite le nombre de réplicas autorisés à dépasser ou à être indisponibles pendant un déploiement progressif.",
+      "buildRunner": "Choisit le nœud de build sur lequel cette application est construite, ou laisse la stratégie globale décider.",
+      "imageRetention": "Supprime les anciennes images de cette application, en gardant le nombre que vous choisissez.",
+      "appExpiry": "Arrête l'application à une date choisie, puis la supprime après un délai de grâce.",
+      "restartSchedule": "Redémarre l'application selon une planification cron ou à intervalle.",
+      "startAfter": "Attend que d'autres applications ou bases de données soient prêtes avant le démarrage de celle-ci.",
+      "identity": "Fournit à cette application des jetons signés pour prouver son identité auprès d’AWS, GCP, Azure ou Vault.",
+      "devices": "Donne à cette application une radio USB, une caméra ou un nœud de rendu GPU.",
+      "ciTemplates": "Vous fournit un fichier de pipeline prêt à l'emploi pour votre système de CI."
+    }
+  },
+  "cardSkeleton": {
+    "loading": "Chargement"
+  },
+  "cancelSuperseded": {
+    "title": "Remplacer les déploiements en file d'attente devenus obsolètes",
+    "infoLabel": "À propos du remplacement des déploiements en file d'attente",
+    "infoBody": "Seuls les déploiements encore en attente dans la file sont remplacés, et seulement par un plus récent pour la même branche. Un déploiement déjà en cours de build n'est jamais annulé automatiquement.",
+    "enabled": "Activé",
+    "enabledHint": "Lorsqu'un commit plus récent pour une branche se met en file derrière un déploiement en cours, les déploiements plus anciens en attente pour cette branche sont marqués comme remplacés au lieu d'être construits les uns après les autres.",
+    "on": "Les déploiements en attente remplacés seront remplacés.",
+    "off": "Les déploiements en attente sont conservés.",
+    "saveFailed": "Impossible de mettre à jour le réglage."
+  },
+  "codeBlock": {
+    "copy": "Copier",
+    "copied": "Copié",
+    "copyFailed": "Échec de la copie",
+    "wrap": "Retour à la ligne",
+    "reveal": "Afficher",
+    "hide": "Masquer",
+    "region": "Code",
+    "commandRegion": "Commande"
+  },
+  "banners": {
+    "loadBalancers": {
+      "title": "Répartiteurs de charge",
+      "description": "Répartissez le trafic d'une application entre ses réplicas, avec des vérifications de santé et des bascules sans coupure.",
+      "compactDescription": "Chaque application qui répartit le trafic, avec la santé des backends en direct.",
+      "diagram": {
+        "browser": "navigateur",
+        "balancer": "répartiteur",
+        "server": "serveur"
+      }
+    },
+    "projects": {
+      "title": "Projets",
+      "description": "Étiquettes facultatives pour regrouper une application avec sa base de données et son cache. Leur fonctionnement ne change pas.",
+      "compactDescription": "Étiquettes qui regroupent les applications et bases de données liées.",
+      "count_one": "{{count}} projet",
+      "count_other": "{{count}} projets",
+      "diagram": {
+        "project": "projet",
+        "members": "applications et bases de données"
+      }
+    }
+  },
+  "projectsPage": {
+    "list": {
+      "name": "Nom",
+      "created": "Créé",
+      "pin": "Épingler {{name}}",
+      "unpin": "Désépingler {{name}}"
+    },
+    "sort": {
+      "label": "Trier par",
+      "name": "Nom",
+      "newest": "Plus récents d'abord",
+      "oldest": "Plus anciens d'abord"
+    },
+    "empty": {
+      "title": "Aucun projet pour l'instant",
+      "description": "Les projets regroupent une application avec sa base de données et son cache. Créez-en un pour commencer à organiser."
+    },
+    "error": {
+      "title": "Impossible de charger les projets",
+      "description": "{{error}}",
+      "retry": "Réessayer"
+    },
+    "card": {
+      "rename": "Renommer {{name}}",
+      "actions": "Actions pour {{name}}",
+      "pinned": "Épinglé",
+      "clone": "Cloner",
+      "delete": "Supprimer",
+      "created": "Créé {{when}}"
+    }
+  },
+  "apiError": {
+    "recheckDocker": "Revérifier Docker",
+    "rechecking": "Vérification...",
+    "fixing": "Correction...",
+    "fixFailed": "La correction n'a pas fonctionné.",
+    "requestId": "ID de requête : {{id}}",
+    "copyRequestId": "Copier l'ID de requête",
+    "copied": "Copié",
+    "generic": "Le serveur a rencontré une erreur. Réessayez.",
+    "toastTitle": "Cela n'a pas fonctionné",
+    "whatThisMeans": "Ce que cela signifie :",
+    "friendly": {
+      "generic": {
+        "action": "Réessayez, et indiquez l'ID de requête si l'erreur persiste.",
+        "title": "Une erreur est survenue"
+      },
+      "docker": {
+        "message": "Docker n'est pas joignable sur cet hôte.",
+        "action": "Démarrez Docker, puis vérifiez à nouveau.",
+        "title": "Docker ne tourne pas"
+      },
+      "unauthorized": {
+        "message": "Votre session a pris fin.",
+        "action": "Reconnectez-vous pour continuer.",
+        "title": "Vous êtes déconnecté"
+      },
+      "forbidden": {
+        "message": "Votre compte n'est pas autorisé à faire cela.",
+        "action": "Demandez à un propriétaire ou un administrateur de vous accorder l'accès.",
+        "title": "Non autorisé"
+      },
+      "conflict": {
+        "message": "Cela entre en conflit avec un élément qui existe déjà.",
+        "action": "Renommez-le ou supprimez l'élément existant, puis réessayez.",
+        "title": "Existe déjà"
+      },
+      "validation": {
+        "message": "Certaines valeurs ne sont pas valides.",
+        "action": "Vérifiez les champs et réessayez.",
+        "title": "Vérifiez les détails"
+      },
+      "rateLimited": {
+        "message": "Trop de requêtes en peu de temps.",
+        "action": "Attendez un instant et réessayez.",
+        "title": "Trop de requêtes"
+      },
+      "diskFull": {
+        "message": "Le serveur n'a plus d'espace disque.",
+        "action": "Libérez de l'espace dans Paramètres, Nettoyage, puis réessayez.",
+        "title": "Disque plein"
+      },
+      "unreachable": {
+        "message": "Le plan de contrôle ne répond pas.",
+        "action": "Attendez quelques secondes et réessayez.",
+        "title": "Serveur ne répond pas"
+      },
+      "network": {
+        "message": "Impossible de joindre le serveur.",
+        "action": "Vérifiez votre connexion et réessayez.",
+        "title": "Impossible de joindre le serveur"
+      },
+      "missingAbility": {
+        "title": "Autorisation manquante",
+        "message": "Cela nécessite la capacité {{ability}}.",
+        "action": "Utilisez un jeton ou un rôle qui la possède, ou demandez à un administrateur."
+      },
+      "timeout": {
+        "title": "La requête a expiré",
+        "message": "Le serveur a mis trop de temps à répondre.",
+        "action": "Attendez un instant et réessayez."
+      },
+      "notFound": {
+        "title": "Introuvable",
+        "message": "Cet élément n'existe plus.",
+        "action": "Actualisez la page. Il a peut-être été renommé ou supprimé."
+      },
+      "tooLarge": {
+        "title": "Trop volumineux",
+        "message": "Le fichier envoyé est plus grand que ce que le serveur accepte.",
+        "action": "Utilisez un fichier plus petit et réessayez."
+      },
+      "serverError": {
+        "title": "Erreur du serveur",
+        "message": "Le serveur a rencontré une erreur. Réessayez.",
+        "action": "Réessayez dans un instant, et indiquez l'ID de requête si l'erreur persiste."
+      },
+      "needsConfirmation": {
+        "title": "Confirmation nécessaire",
+        "message": "Cette modification nécessite d'abord votre confirmation.",
+        "action": "Lisez l'avertissement, confirmez, puis réessayez."
+      },
+      "domainTaken": {
+        "title": "Domaine déjà utilisé",
+        "message": "Une autre application utilise déjà ce domaine.",
+        "action": "Choisissez un autre domaine ou retirez-le de l'autre application."
+      },
+      "emailTaken": {
+        "title": "E-mail déjà utilisé",
+        "message": "Cette adresse appartient à un autre compte.",
+        "action": "Utilisez une autre adresse e-mail."
+      },
+      "stepUp": {
+        "title": "Confirmez votre identité",
+        "message": "Cette action nécessite une nouvelle vérification d'identité.",
+        "action": "Saisissez votre code ou votre clé d'accès quand on vous le demande, puis réessayez."
+      },
+      "portConflict": {
+        "title": "Port déjà publié",
+        "message": "Un autre service publie déjà ce port.",
+        "action": "Choisissez un port libre, puis réessayez."
+      },
+      "emailNotConfigured": {
+        "title": "L'e-mail n'est pas configuré",
+        "message": "Aucun fournisseur d'e-mail n'est encore configuré.",
+        "action": "Ajoutez-en un dans Paramètres, E-mail, puis réessayez."
+      },
+      "badToken": {
+        "title": "Jeton refusé",
+        "message": "Le jeton ou les identifiants ont été refusés ou ont expiré.",
+        "action": "Créez un nouveau jeton avec les bons accès et réessayez."
+      },
+      "emergencyLocked": {
+        "title": "Les déploiements sont verrouillés",
+        "message": "Un verrou d'urgence gèle les déploiements sur cette instance.",
+        "action": "Un utilisateur root peut le lever dans Sécurité, Politique. Les retours arrière et les redémarrages de santé fonctionnent toujours."
+      },
+      "tokenIpNotAllowed": {
+        "title": "Adresse non autorisée",
+        "message": "Ce jeton est limité à certains réseaux, et la requête vient d'une autre adresse.",
+        "action": "Utilisez le jeton depuis un réseau autorisé, ou demandez à son propriétaire de modifier les réseaux autorisés dans Paramètres, Jetons."
+      }
+    }
+  },
+  "notFound": {
+    "requested": "Demandé : {{name}}",
+    "causes": "Il a peut-être été renommé ou supprimé, ou il appartient à un autre projet ou environnement que celui sélectionné dans le sélecteur de l'en-tête.",
+    "didYouMean": "Vouliez-vous dire",
+    "resources": {
+      "app": {
+        "title": "Application introuvable",
+        "list": "Retour aux applications",
+        "create": "Déployer une nouvelle application"
+      },
+      "database": {
+        "title": "Base de données introuvable",
+        "list": "Retour aux bases de données"
+      },
+      "domain": {
+        "title": "Domaine introuvable",
+        "list": "Retour aux domaines"
+      },
+      "template": {
+        "title": "Modèle introuvable",
+        "list": "Retour aux modèles"
+      },
+      "project": {
+        "title": "Projet introuvable",
+        "list": "Retour aux projets"
+      },
+      "generic": {
+        "title": "Page introuvable",
+        "list": "Retour au tableau de bord"
+      }
+    }
+  },
+  "routeError": {
+    "generic": {
+      "title": "Une erreur est survenue",
+      "body": "Cette page a rencontré une erreur inattendue. Réessayer règle souvent le problème. Si cela se reproduit, copiez les détails et signalez-le.",
+      "retry": "Réessayer",
+      "home": "Retour au tableau de bord"
+    },
+    "unreachable": {
+      "title": "Impossible de joindre le plan de contrôle",
+      "body": "Le serveur n'a pas répondu ou a renvoyé une erreur. Vos applications continuent de tourner. Vérifiez que le plan de contrôle est démarré, puis réessayez.",
+      "retry": "Réessayer"
+    },
+    "details": "Détails",
+    "copy": "Copier les détails",
+    "copied": "Copié",
+    "report": "Signaler un problème",
+    "requestId": "ID de requête : {{id}}",
+    "detailsHeader": "Rapport d'erreur"
+  },
+  "secretInput": {
+    "show": "Afficher la valeur",
+    "hide": "Masquer la valeur",
+    "existing": "Défini. Laissez vide pour conserver la valeur actuelle."
+  },
+  "lbTraffic": {
+    "title": "Trafic",
+    "empty": "Aucune donnée de trafic pour l'instant",
+    "emptyHint": "Les débits apparaissent une fois que des requêtes ont traversé l'entrée.",
+    "rps": "{{value}} req/s",
+    "errors": "{{value}} erreurs",
+    "p50": "p50 {{value}} ms",
+    "p95": "p95 {{value}} ms",
+    "sparkline": "Requêtes par seconde sur les {{minutes}} dernières minutes pour {{dial}}"
+  },
+  "formErrorSummary": {
+    "title_one": "{{count}} champ demande votre attention",
+    "title_other": "{{count}} champs demandent votre attention",
+    "name": "Nom",
+    "engine": "Moteur",
+    "version": "Version",
+    "envKey": "Nom de la variable, ligne {{row}}",
+    "envValue": "Valeur de la variable, ligne {{row}}"
+  },
+  "appPower": {
+    "restartTitle": "Redémarrer {{name}} ?",
+    "restartDescription": "Les conteneurs sont remplacés par de nouveaux, l'application est donc brièvement indisponible.",
+    "restartConsequenceRequests": "Les requêtes en cours peuvent échouer pendant son retour.",
+    "restartConsequencePolicy": "La politique de redémarrage la relance d'elle-même si elle s'arrête.",
+    "restartConfirm": "Redémarrer",
+    "restartSkip": "Ne plus demander pour le redémarrage",
+    "stopTitle": "Arrêter {{name}} ?",
+    "stopDescription": "L'application cesse de servir le trafic jusqu'à ce que vous la redémarriez.",
+    "stopConsequenceRequests": "Les requêtes en cours sont abandonnées.",
+    "stopConsequencePolicy": "La politique de redémarrage ne la relancera pas. La configuration, l'environnement et les domaines sont conservés.",
+    "stopConfirm": "Arrêter",
+    "pending": "Traitement...",
+    "applying": "Application des modifications.",
+    "restarting": "Redémarrage...",
+    "stillRestarting": "Toujours en redémarrage...",
+    "stopping": "Arrêt...",
+    "restarted": "« {{name}} » redémarrée.",
+    "stopped": "« {{name}} » arrêtée.",
+    "restartFailed": "« {{name}} » n'est pas revenue",
+    "stillRestartingToast": "« {{name}} » est toujours en redémarrage",
+    "stillRestartingHint": "Elle n'a pas encore signalé un bon état. Consultez les journaux.",
+    "stillStoppingToast": "« {{name}} » est toujours en cours d'arrêt",
+    "viewLogs": "Voir les journaux",
+    "starting": "Démarrage de « {{name}} »."
+  },
+  "resourceLabels": {
+    "title": "Étiquettes",
+    "description": "Paires clé et valeur libres pour regrouper et filtrer. Elles ne modifient pas le fonctionnement de la ressource.",
+    "empty": "Aucune étiquette pour l'instant.",
+    "edit": "Modifier les étiquettes",
+    "save": "Enregistrer les étiquettes",
+    "saving": "Enregistrement...",
+    "cancel": "Annuler",
+    "saved": "Étiquettes enregistrées",
+    "keyPlaceholder": "clé",
+    "valuePlaceholder": "valeur",
+    "add": "Ajouter une étiquette",
+    "remove": "Supprimer l'étiquette {{key}}",
+    "duplicate": "Chaque clé ne peut être utilisée qu'une fois.",
+    "incomplete": "Renseignez la clé et la valeur, ou supprimez la ligne.",
+    "filterLabel": "Filtrer par étiquette",
+    "filterButton": "Étiquettes",
+    "filterPlaceholder": "env=prod,tier!=db",
+    "filterInvalid": "Ce sélecteur n'a pas pu être lu."
+  },
+  "pinnedDigest": {
+    "tip": "L'approbation déploie exactement cette image, même si le tag se déplace.",
+    "copy": "Copier l'empreinte complète de l'image",
+    "copied": "Empreinte de l'image copiée"
+  },
+  "visitors": {
+    "title": "Visiteurs",
+    "windowLabel": "Période",
+    "window": {
+      "1h": "1 h",
+      "24h": "24 h",
+      "7d": "7 j",
+      "30d": "30 j"
+    },
+    "requests": "Requêtes",
+    "visitorsLabel": "Visiteurs uniques",
+    "visitorsHint": "Personnes uniquement : vues de pages par de vrais visiteurs, sans les robots, les sondes, les appels API ni les ressources. Compté par période de confidentialité de {{period}} ; la période la plus chargée de cette fenêtre est affichée. Ce ne sont pas des visiteurs uniques sur toute la durée.",
+    "trend": "Requêtes sur la période sélectionnée",
+    "statusLabel": "Réponses par classe",
+    "details": "Pages et référents principaux",
+    "topPaths": "Pages principales",
+    "topReferrers": "Référents principaux",
+    "none": "Aucun enregistré",
+    "byDomain": "Par domaine",
+    "domainRow": "{{requests}} requêtes, {{visitors}} visiteurs",
+    "partial": "Les données commencent {{when}}, après le début de cette période, les chiffres peuvent donc être partiels.",
+    "empty": "Aucune requête sur cette période pour l'instant.",
+    "loadError": "Les chiffres des visiteurs sont indisponibles pour le moment.",
+    "retry": "Réessayer",
+    "viewTraffic": "Détails du trafic",
+    "section": "Visiteurs",
+    "domainLabel": "Domaine",
+    "allDomains": "Tous les domaines",
+    "statusSplit": "Répartition des statuts",
+    "pathHeader": "Page",
+    "referrerHeader": "Référent",
+    "countHeader": "Requêtes",
+    "topPathsCaption": "10 pages principales sur cette période",
+    "topReferrersCaption": "10 référents principaux sur cette période",
+    "unavailable": "Les chiffres des visiteurs nécessitent le journal d'accès de la périphérie, qui n'est pas activé sur cette installation.",
+    "chartHeading": "Requêtes dans le temps",
+    "exportCsv": "Télécharger le CSV",
+    "exportEmpty": "Rien à exporter sur cette période.",
+    "topPagesCaption": "10 pages principales par vues sur cette période",
+    "viewsHeader": "Vues de pages",
+    "classSplit": "Requêtes par type",
+    "classLabel": "Requêtes par classe de trafic",
+    "classes": {
+      "page": "Pages",
+      "api": "API",
+      "asset": "Ressources",
+      "bot": "Robots",
+      "prefetch": "Préchargement",
+      "other": "Autres"
+    },
+    "noPageViews": "Aucune vue de page pour l'instant. {{total}} requêtes API, de ressources et de robots ont été vues.",
+    "people": "Personnes",
+    "sessions": "Visites (estimation)",
+    "sessionsHint": "Estimé à partir des vues de pages : les vues d'une personne sont découpées en visites après une période d'inactivité, réglable dans les paramètres. Ce ne sont pas des sessions suivies.",
+    "trendHumans": "Chargements de pages humains sur la période sélectionnée",
+    "showAll": "Afficher toutes les requêtes",
+    "showHumans": "Afficher les chargements de pages humains",
+    "pageLoads": "Chargements de pages",
+    "allRequests": "Toutes les requêtes",
+    "otherTraffic": "Autre trafic",
+    "footer": "Mesuré à l'entrée, visiteurs comptés par jour",
+    "other": {
+      "bots": "Robots",
+      "monitors": "Sondes",
+      "api": "API",
+      "assets": "Ressources",
+      "errors": "Erreurs"
+    }
+  },
+  "overviewHero": {
+    "addressInfo": "À propos de cette adresse",
+    "addTag": "Ajouter une étiquette...",
+    "addTagTitle": "Ajouter une étiquette",
+    "tagName": "Nom de l'étiquette",
+    "tagAdd": "Ajouter l'étiquette",
+    "tagAdding": "Ajout...",
+    "removeTag": "Supprimer l'étiquette {{name}}",
+    "retryDeploy": "Relancer le déploiement",
+    "deploy": "Déployer",
+    "restart": "Redémarrer",
+    "openApp": "Ouvrir l'application",
+    "stickyLabel": "En-tête de l'application"
+  },
+  "reportIssue": {
+    "title": "Vérifiez avant de signaler",
+    "description": "Ouvre un formulaire « {{template}} » prérempli sur GitHub. Rien n'est envoyé tant que vous ne le soumettez pas là-bas.",
+    "issueTitle": "Titre",
+    "include": "Inclure {{field}}",
+    "privacy": "Seuls les détails listés ici sont envoyés. Aucun jeton, cookie, valeur d'environnement, e-mail ni paramètre d'URL.",
+    "count": "{{used}} caractères, limite {{max}}",
+    "cancel": "Annuler",
+    "open": "Ouvrir sur GitHub",
+    "templates": {
+      "bug_report": "Rapport de bogue",
+      "docs_problem": "Problème de documentation",
+      "migration_problem": "Problème de migration",
+      "feature_request": "Demande de fonctionnalité",
+      "template_request": "Demande de modèle"
+    },
+    "fields": {
+      "version": "Version du tableau de bord",
+      "component": "Composant",
+      "actual": "Ce qui s'est passé",
+      "context": "Environnement",
+      "page": "Page de documentation",
+      "problem": "Ce qui ne va pas ou manque",
+      "failed": "Ce qui a échoué",
+      "config": "Configuration source",
+      "solution": "Comportement proposé",
+      "service": "Nom du service",
+      "upstream": "Lien amont",
+      "ports": "Ports"
+    }
+  },
+  "kit": {
+    "jumpTo": "Aller à",
+    "onThisPage": "Sur cette page",
+    "retry": "Réessayer"
+  },
+  "roleGate": {
+    "needsAdmin": "Réservé aux administrateurs",
+    "needsOperator": "Réservé aux opérateurs"
+  },
+  "overview": {
+    "connectGitSource": "Connecter une source Git"
+  },
+  "a11y": {
+    "routeNotFound": {
+      "title": "Page introuvable",
+      "body": "Cette adresse ne correspond à aucune page. Elle a peut-être été déplacée, ou le lien n'est plus à jour.",
+      "suggestions": "Pages au nom similaire",
+      "home": "Retour au tableau de bord"
+    },
+    "tables": {
+      "alertHistory": "Historique des alertes",
+      "appExposure": "Ports exposés",
+      "appReplicas": "Réplicas de l'application",
+      "archiveFiles": "Fichiers d'archive",
+      "dnsRecords": "Enregistrements DNS",
+      "importEnv": "Variables d'environnement importées",
+      "investigationMetrics": "Métriques d'investigation",
+      "investigationEvents": "Événements d'investigation",
+      "modelUsage": "Utilisation des modèles",
+      "pipelineInsights": "Analyses des pipelines",
+      "pipelineSlowSteps": "Étapes de pipeline les plus lentes",
+      "splitTests": "Variantes des tests A/B",
+      "statusWebhooks": "Webhooks de la page d'état",
+      "myAccess": "Mon accès",
+      "agentConnect": "Connexions des agents",
+      "aiUsage": "Utilisation de l'IA",
+      "appAnalysis": "Analyse de l'application",
+      "vitalsRoutes": "Web vitals par route",
+      "cleanupHistory": "Historique du nettoyage",
+      "engineStats": "Statistiques du moteur de base de données",
+      "buildReport": "Rapport de build",
+      "dnsDelegation": "Délégation DNS",
+      "dnsPropagation": "Résultats de propagation DNS",
+      "redirects": "Redirections",
+      "serverAddresses": "Adresses du serveur",
+      "exposure": "Exposition",
+      "firewallPorts": "Ports ouverts",
+      "functionKv": "Entrées clé-valeur des fonctions",
+      "mailQueue": "File d'attente des e-mails",
+      "importPlan": "Plan d'import",
+      "importPlanServices": "Services du plan d'import",
+      "nodePatches": "Correctifs des nœuds",
+      "pluginPanel": "Données du plugin",
+      "plugins": "Plugins",
+      "trustedKeys": "Clés de signature de confiance",
+      "findingChanges": "Modifications proposées",
+      "benchmarkCompare": "Comparaison des benchmarks",
+      "benchmarkResults": "Résultats des benchmarks",
+      "benchmarkSteps": "Étapes du benchmark",
+      "benchmarkSamples": "Échantillons du benchmark",
+      "benchmarkRuns": "Exécutions du benchmark",
+      "trafficDiff": "Aperçu du changement de trafic",
+      "trafficTopPaths": "Chemins principaux",
+      "trafficBreakdown": "Répartition du trafic",
+      "trafficErrors": "Erreurs de trafic",
+      "firewallRules": "Règles de pare-feu",
+      "mobileDevices": "Appareils mobiles"
+    }
+  },
+  "resourceNotes": {
+    "title": "Description et notes",
+    "hint": "Notez le propriétaire, l'objectif et les liens vers les procédures. Le Markdown est pris en charge.",
+    "empty": "Aucune description ni note pour l'instant.",
+    "edit": "Modifier les notes",
+    "descriptionLabel": "Description",
+    "descriptionPlaceholder": "Résumé d'une ligne affiché dans la liste",
+    "notesLabel": "Notes",
+    "notesPlaceholder": "Propriétaire, objectif, liens vers les procédures",
+    "preview": "Aperçu",
+    "write": "Rédiger",
+    "noSecrets": "Toute personne pouvant lire cette ressource peut lire ses notes. N'y mettez jamais de secrets.",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "saved": "Notes enregistrées"
+  },
+  "copyCommand": {
+    "trigger": "Copier {{name}} comme commande",
+    "title": "Copier comme commande",
+    "cli": "{{action}} : commande CLI",
+    "api": "{{action}} : appel API",
+    "copiedCli": "Commande CLI copiée",
+    "copiedApi": "Appel API copié, définissez d'abord la variable du jeton",
+    "actions": {
+      "app_restart": "Redémarrer",
+      "app_stop": "Arrêter",
+      "app_start": "Démarrer",
+      "app_scale": "Mettre à l'échelle",
+      "app_rollback": "Revenir en arrière",
+      "deploy_rollback": "Revenir à ce déploiement",
+      "database_start": "Démarrer",
+      "database_stop": "Arrêter",
+      "database_backup": "Sauvegarder maintenant",
+      "domain_check": "Vérifier",
+      "domain_remove": "Supprimer",
+      "cert_renew": "Renouveler le certificat",
+      "job_run": "Lancer maintenant",
+      "node_cordon": "Isoler",
+      "node_uncordon": "Réintégrer"
+    }
+  },
+  "language": {
+    "label": "Langue",
+    "change": "Changer de langue, actuelle : {{language}}",
+    "browserDefault": "Langue du navigateur",
+    "saveFailed": "Impossible d'enregistrer votre langue.",
+    "menuTitle": "Langue",
+    "useBrowser": "Utiliser la langue du navigateur",
+    "addon": "module complémentaire"
+  },
+  "copyView": {
+    "trigger": "Copier cette vue",
+    "link": "Copier comme lien",
+    "cli": "Copier comme commande CLI",
+    "copiedLink": "Lien copié",
+    "copiedCli": "Commande CLI copiée",
+    "partial": "Les filtres que la CLI ne prend pas en charge ont été omis.",
+    "csv": "Télécharger le CSV",
+    "csvNone": "Aucun tableau à exporter dans cette vue."
+  },
+  "slowLoad": {
+    "message": "Toujours en chargement, {{what}} est lent",
+    "page": "cette page",
+    "retry": "Réessayer",
+    "cancel": "Annuler",
+    "health": "Vérifier la santé du système"
+  },
+  "stickySaveBar": {
+    "label": "Modifications non enregistrées",
+    "changed_one": "{{count}} modification",
+    "changed_other": "{{count}} modifications",
+    "save": "Enregistrer",
+    "saving": "Enregistrement...",
+    "discard": "Abandonner"
+  },
+  "undo": {
+    "action": "Annuler",
+    "tagRemoved": "Étiquette {{name}} supprimée.",
+    "envRemoved": "Variable supprimée.",
+    "pinRemoved": "Page désépinglée."
+  },
+  "decisionEngine": {
+    "label": "Moteur de décision",
+    "version": "v{{version}}",
+    "protocol": "Version du protocole {{version}}",
+    "state": {
+      "builtin": "Intégré",
+      "starting": "Moteur externe en démarrage",
+      "active": "Moteur externe actif",
+      "frozen": "En pause",
+      "incompatible": "Version non prise en charge, moteur intégré utilisé",
+      "verification_failed": "Échec de la vérification, moteur intégré utilisé"
+    },
+    "usage": {
+      "label": "Utilisation du moteur de décision depuis le démarrage",
+      "engine": "{{count}} par le moteur",
+      "fellBack": "{{count}} par le moteur intégré",
+      "refused": "{{count}} refusées",
+      "last": "dernière {{time}}"
+    },
+    "warnings": {
+      "title": "Certains réglages n'ont pas encore d'effet"
+    },
+    "frozen": {
+      "title": "Décisions en pause, moteur en redémarrage",
+      "body": "Les placements existants restent en place. Aucun nœud n'est évacué et aucun nouveau placement distant n'est effectué tant que le moteur externe n'est pas revenu."
+    }
+  },
+  "calendarFeed": {
+    "title": "Flux de calendrier",
+    "description": "Fenêtres de maintenance et expiration des certificats dans n'importe quelle application de calendrier.",
+    "create": "Créer un lien",
+    "replace": "Nouveau lien",
+    "revoke": "Révoquer",
+    "linkLabel": "Lien du flux de calendrier",
+    "shownOnce": "Copiez-le maintenant, il n'est affiché qu'une fois. Toute personne disposant de ce lien peut lire votre flux."
+  },
+  "sheet": {
+    "minimize": "Réduire",
+    "restore": "Restaurer",
+    "expand": "Agrandir",
+    "shrink": "Réduire la taille",
+    "close": "Fermer",
+    "esc": "échap",
+    "resize": "Redimensionner le panneau. Glissez, ou utilisez les flèches. Un double-clic réinitialise.",
+    "swipe": "Glissez vers le bas pour fermer"
+  },
+  "hubs": {
+    "title": "Hubs",
+    "description": "Connectez un fournisseur une fois et gérez son DNS, ses tunnels, son stockage et plus depuis un seul endroit.",
+    "listLabel": "Hubs disponibles",
+    "inventoryLink": "Inventaire de tous les hubs",
+    "connected": "Connecté",
+    "notConnected": "Non connecté",
+    "comingSoon": "Bientôt disponible",
+    "error": "Statut indisponible",
+    "summary": {
+      "cloudflare": "DNS, tunnels, R2, Pages, Workers, certificats et Access.",
+      "aws": "Instances EC2, groupes de sécurité, VPC et zones Route 53, en lecture seule.",
+      "hetzner": "Serveurs cloud, pare-feu, volumes et IP, avec des actions d’alimentation planifiées.",
+      "digitalocean": "Droplets, domaines et enregistrements DNS, volumes, pare-feu, répartiteurs de charge et Kubernetes, avec des changements planifiés."
+    },
+    "degraded": "Dégradé",
+    "connect": "Connecter",
+    "features": "Fonctions : {{count}}",
+    "checked": "Vérifié {{when}}",
+    "counters": {
+      "zones": "Zones : {{count}}",
+      "dnsRecords": "Enregistrements DNS : {{count}}",
+      "tunnels": "Tunnels : {{count}}",
+      "tunnelsHealthy": "Tunnels : {{healthy}} sur {{count}} sains",
+      "instances": "Instances : {{count}}",
+      "securityGroups": "Groupes de sécurité : {{count}}",
+      "vpcs": "VPC : {{count}}",
+      "hostedZones": "Zones hébergées : {{count}}",
+      "drift": "Dérives ouvertes : {{count}}"
+    },
+    "loadError": "Impossible de charger le statut des hubs. Seule la liste est affichée."
   }
 }

@@ -113,7 +113,8 @@
     "deselect": "Deselect group"
   },
   "status": {
-    "asleep": "Asleep"
+    "asleep": "Asleep",
+    "updating": "Updating"
   },
   "icon": {
     "title": "Icon",
@@ -123,5 +124,6 @@
     "errorTitle": "Could not save the icon",
     "choose": "Choose the {{name}} icon",
     "label": "App icon"
-  }
+  },
+  "imageUnverified": "Image not verified"
 }

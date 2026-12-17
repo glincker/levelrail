@@ -45,6 +45,8 @@
     "leave": "Quitter l'équipe",
     "left": "Vous avez quitté l'équipe",
     "transfer": "Nommer propriétaire",
+    "transferTitle": "Transférer la propriété",
+    "transferConfirm": "Transférer la propriété de cette équipe à {{email}} ? Vous devenez admin et ne pourrez pas annuler cela vous-même.",
     "transferred": "Propriété transférée. Vous êtes maintenant admin.",
     "roleLabel": "Rôle pour {{email}}"
   },

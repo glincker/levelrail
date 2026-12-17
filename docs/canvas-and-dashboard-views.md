@@ -8,7 +8,7 @@ Project pages and the project topology page can show the same data two ways: as 
 
 ## Turn it on
 
-Settings, Beta features, **Canvas view available**. Once it is on, a **Dashboard | Canvas** switch appears in the header of the project page and the topology page. With it off, every page shows the dashboard (the topology page keeps its graph) and any saved canvas choice is ignored.
+Settings, Beta features, **Canvas view**. Once it is on, a **Dashboard | Canvas** switch appears in the header of the project page and the topology page. With it off, every page shows the dashboard (the topology page keeps its graph) and any saved canvas choice is ignored.
 
 ## Switch
 

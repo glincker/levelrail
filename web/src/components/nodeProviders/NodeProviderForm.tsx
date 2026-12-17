@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { toast } from '@/components/ui/toast'
 import { HelpLink } from '@/components/HelpLink'
-import { cn } from '@/lib/utils'
+import { LiftCheck } from '@/components/ui/lift-check'
 import { useDialogParam } from '../kit/useUrlDialog'
 import {
   useDisconnectNodeProvider,
@@ -234,17 +234,14 @@ export function NodeProviderForm({
                 type="button"
                 role="radio"
                 aria-checked={m === method}
+                data-selected={m === method}
                 onClick={() => {
                   setResult(null)
                   setRawMethod(m)
                 }}
-                className={cn(
-                  'rounded-lg border p-2.5 text-left text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
-                  m === method
-                    ? 'border-primary bg-primary/5'
-                    : 'border-border hover:bg-muted/50',
-                )}
+                className="glinr-lift p-2.5 pr-9 text-left text-sm outline-none"
               >
+                {m === method ? <LiftCheck /> : null}
                 <span className="block font-medium">
                   {t(methodKeys(m).title)}
                 </span>

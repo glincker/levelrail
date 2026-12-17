@@ -1,0 +1,44 @@
+services:
+  invoiceshelf:
+    image: invoiceshelf/invoiceshelf:2.4.9
+    ports: ["8080"]
+    environment:
+      APP_NAME: InvoiceShelf
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: ${SERVICE_URL_INVOICESHELF:-http://localhost:8080}
+      SESSION_DOMAIN: ${SERVICE_FQDN_INVOICESHELF:-localhost}
+      SANCTUM_STATEFUL_DOMAINS: ${SERVICE_FQDN_INVOICESHELF:-localhost}
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_DATABASE: invoiceshelf
+      DB_USERNAME: invoiceshelf
+      DB_PASSWORD: ${DB_PASSWORD}
+      CACHE_STORE: file
+      SESSION_DRIVER: file
+    volumes:
+      - storage:/var/www/html/storage
+      - modules:/var/www/html/Modules
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:8080/up"]
+      interval: 20s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+  db:
+    image: postgres:16.16-alpine
+    environment:
+      POSTGRES_USER: invoiceshelf
+      POSTGRES_DB: invoiceshelf
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U invoiceshelf -d invoiceshelf"]
+      interval: 10s
+      timeout: 5s
+      retries: 10

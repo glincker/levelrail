@@ -30,5 +30,19 @@
   "done": "Proyecto clonado.",
   "lifecycleHintLabel": "Permisos del proyecto",
   "moreActions": "Más acciones del proyecto",
-  "deleteAction": "Eliminar"
+  "deleteAction": "Eliminar",
+  "lifecycle": {
+    "stop": "Detener proyecto",
+    "start": "Iniciar proyecto",
+    "stopping": "Deteniendo...",
+    "starting": "Iniciando...",
+    "stoppingToast": "Deteniendo \"{{name}}\": {{apps}}, {{databases}}.",
+    "startingToast": "Iniciando \"{{name}}\": {{apps}}, {{databases}}.",
+    "apps_one": "{{count}} app",
+    "apps_other": "{{count}} apps",
+    "apps_many": "{{count}} apps",
+    "databases_one": "{{count}} base de datos",
+    "databases_other": "{{count}} bases de datos",
+    "databases_many": "{{count}} bases de datos"
+  }
 }

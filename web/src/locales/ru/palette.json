@@ -198,6 +198,7 @@
       "settings-heartbeat": "Пингуйте монитор по расписанию, чтобы тишина поднимала тревогу.",
       "settings-deploy-policies": "Требовать проверки CI и одобрения перед деплоем.",
       "settings-deploy-freezes": "Блокируйте деплои в окне релиза или на выходных.",
+      "settings-ssh-keys": "Просмотр, добавление и удаление открытых SSH-ключей аккаунта.",
       "settings-cloudflare-tunnel": "Доступ к приложениям через туннель без открытых портов.",
       "action-status": "Состояние платформы и ваших приложений.",
       "action-create-app": "Создать приложение из репозитория, образа или шаблона.",
@@ -231,7 +232,9 @@
       "nav-hubs-cloudflare-drift": "Открывает эту вкладку хаба Cloudflare.",
       "nav-hubs-cloudflare-grants": "Открывает эту вкладку хаба Cloudflare.",
       "nav-hubs-cloudflare-activity": "Открывает эту вкладку хаба Cloudflare.",
-      "nav-hubs-cloudflare-registrar": "Открывает эту вкладку хаба Cloudflare."
+      "nav-hubs-cloudflare-registrar": "Открывает эту вкладку хаба Cloudflare.",
+      "settings-trusted-cas": "Управляйте корневыми сертификатами ЦС, которым доверяет этот сервер.",
+      "settings-own-certificates": "Загрузите свои wildcard-сертификаты или сертификаты внутреннего CA."
     },
     "logs": "Логи",
     "deploys": "Деплои",

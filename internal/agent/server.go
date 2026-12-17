@@ -56,6 +56,7 @@ type Server struct {
 	logger         *slog.Logger
 	gpuSink        GPUSink // nil is valid: GPU reports are ignored
 	silenceSrc     atomic.Pointer[SilenceSource]
+	trustSrc       atomic.Pointer[TrustBundleSource]
 	updateDecider  atomic.Pointer[UpdateDecider]
 	updateMu       sync.Mutex
 	updateCache    map[string]cachedUpdate
@@ -342,6 +343,7 @@ func (s *Server) Session(stream agentpb.AgentService_SessionServer) error {
 	heartbeatDone := make(chan struct{})
 	go s.heartbeatLoop(nodeID, heartbeats, heartbeatDone)
 	go s.silenceLoop(ctx, nodeID, m, silencePushEveryFromEnv(), heartbeatDone)
+	go s.trustLoop(ctx, nodeID, m, silencePushEveryFromEnv(), heartbeatDone)
 
 	defer func() {
 		close(heartbeatDone)

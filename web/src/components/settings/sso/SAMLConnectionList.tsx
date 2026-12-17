@@ -12,7 +12,7 @@ import type { RoleResource } from '@/queries/roles'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
-import { FormSection } from '@/components/ui/form-section'
+import { SSOBlock } from './SSOBlock'
 import {
   Sheet,
   SheetContent,
@@ -59,9 +59,11 @@ const STATE_BADGE = {
 export function SAMLConnectionList({
   connections,
   roles,
+  embedded = false,
 }: {
   connections: SAMLConnection[]
   roles: RoleResource[]
+  embedded?: boolean
 }) {
   const { t, i18n } = useTranslation('sso')
   const [returnedID] = useState(returnedConnectionID)
@@ -104,7 +106,11 @@ export function SAMLConnectionList({
   )
 
   return (
-    <FormSection title={t('list.title')} description={t('list.description')}>
+    <SSOBlock
+      embedded={embedded}
+      title={t('list.title')}
+      description={t('list.description')}
+    >
       {connections.length === 0 ? (
         <EmptyState
           icon={<UniversityGlassIcon className="size-6" />}
@@ -200,6 +206,6 @@ export function SAMLConnectionList({
           </div>
         </SheetContent>
       </Sheet>
-    </FormSection>
+    </SSOBlock>
   )
 }

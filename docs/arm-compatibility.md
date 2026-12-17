@@ -22,7 +22,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 
 ## Results by template
 
-464 listed, 15 amd64 only, 210 unknown, of 689 templates.
+464 listed, 15 amd64 only, 218 unknown, of 697 templates.
 
 | Template | arm64 in manifest | Smoke run on Arm host |
 | --- | --- | --- |
@@ -35,6 +35,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `adguard-home` | listed | not tested |
 | `adminer` | listed | pass |
 | `affine` | listed | not tested |
+| `agent-zero` | unknown | not tested |
 | `agentgateway` | unknown | not tested |
 | `airsonic-advanced` | listed | not tested |
 | `alertmanager` | listed | pass |
@@ -68,6 +69,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `big-agi` | unknown | not tested |
 | `blackbox-exporter` | unknown | not tested |
 | `blocky` | unknown | not tested |
+| `bluesky-pds` | unknown | not tested |
 | `bolt-diy` | unknown | not tested |
 | `bookstack` | listed | pass |
 | `browserless` | listed | not tested |
@@ -204,6 +206,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `ghostfolio` | listed | not tested |
 | `gitbucket` | unknown | not tested |
 | `gitea` | listed | pass |
+| `gitea-mirror` | unknown | not tested |
 | `gitea-postgres` | listed | not tested |
 | `gitlab` | amd64 only | not tested |
 | `gitlab-ce` | listed | not tested |
@@ -234,6 +237,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `hammond` | listed | not tested |
 | `haproxy` | unknown | not tested |
 | `hasura` | listed | not tested |
+| `hatchet` | unknown | not tested |
 | `headscale` | listed | pass |
 | `healthchecks` | listed | not tested |
 | `hedgedoc` | listed | not tested |
@@ -262,6 +266,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `influxdb` | listed | pass |
 | `inngest` | listed | not tested |
 | `invoice-ninja` | listed | not tested |
+| `invoiceshelf` | unknown | not tested |
 | `isso` | unknown | not tested |
 | `it-tools` | listed | pass |
 | `jackett` | listed | not tested |
@@ -399,6 +404,8 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `n8n-ai-starter` | listed | not tested |
 | `n8n-mcp` | unknown | not tested |
 | `n8n-postgres` | listed | not tested |
+| `n8n-queue` | unknown | not tested |
+| `nakama` | unknown | not tested |
 | `nats` | listed | pass |
 | `navidrome` | listed | pass |
 | `neo4j` | listed | not tested |
@@ -656,6 +663,7 @@ The smoke column is the result recorded on the Arm test host in [Template status
 | `tuwunel` | listed | not tested |
 | `tvheadend` | listed | not tested |
 | `twenty` | listed | not tested |
+| `typebot` | unknown | not tested |
 | `typesense` | listed | pass |
 | `ubooquity` | unknown | not tested |
 | `umami` | listed | pass |

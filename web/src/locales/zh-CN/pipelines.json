@@ -41,7 +41,14 @@
     "manual": "手动",
     "schedule": "计划",
     "api": "API",
-    "webhook": "Webhook"
+    "webhook": "Webhook",
+    "pipeline": "流水线",
+    "alert": "告警",
+    "cert_renewed": "证书已续期"
+  },
+  "upstream": {
+    "startedBy": "由 <run>{{name}}</run> 启动",
+    "alert": "由告警 {{rule}} 启动"
   },
   "meta": {
     "title": "触发与参数",
@@ -354,12 +361,103 @@
     }
   },
   "definitionGraph": {
-    "title": "任务图",
-    "description": "只读显示此文件中的任务及其依赖。如需修改,请编辑上方的 YAML。",
+    "title": "设计",
+    "description": "从 YAML 读取的任务、步骤和依赖关系。",
     "needs": "依赖",
     "noDeps": "无依赖",
     "stage": "阶段",
     "steps": "步骤",
-    "empty": "添加任务后即可查看图。"
+    "empty": "添加任务后即可查看图。",
+    "stageOrder": "每个阶段都会等待之前的阶段完成。",
+    "stale": "当前无法读取 YAML。正在显示上一次可读取的设计。",
+    "canvas": "流水线作业及其依赖关系",
+    "moreSteps_one": "另外 {{count}} 个步骤",
+    "moreSteps_other": "另外 {{count}} 个步骤",
+    "yaml": "流水线 YAML"
+  },
+  "page": {
+    "title": "流水线",
+    "description": "面向本服务器、项目或应用的自动化。",
+    "scopeLabel": "流水线范围",
+    "scope": {
+      "all": "全部",
+      "instance": "实例",
+      "project": "项目",
+      "app": "应用"
+    },
+    "start": "从模板开始",
+    "badgeShared": "实例或项目",
+    "badgeApp": "应用",
+    "shared": "实例和项目流水线",
+    "noShared": "还没有实例或项目流水线。请在上方选择一个模板。",
+    "recentRuns": "最近运行",
+    "appRuns": "应用运行",
+    "noAppRuns": "还没有应用流水线运行。",
+    "noMatches": "没有符合筛选条件的运行。",
+    "createShared": "无需应用，直接在你的节点上运行。仅支持 run、test、审批和制品步骤。",
+    "createApp": "保存到所选应用，并在编辑器中打开。",
+    "owner": "所有者",
+    "projectOption": "项目：{{name}}",
+    "needProject": "请先创建项目。",
+    "needApp": "请先创建应用。",
+    "editYaml": "编辑 YAML",
+    "createOnly": "仅创建",
+    "createAndRun": "创建并运行",
+    "run": "运行",
+    "runNamed": "运行 {{name}}",
+    "deleteNamed": "删除 {{name}}",
+    "delete": "删除",
+    "deleteBody": "流水线及其运行历史将被删除。",
+    "templates": {
+      "health-check": {
+        "title": "定时健康检查",
+        "description": "每 15 分钟请求一个 URL，无响应则失败。"
+      },
+      "approved-task": {
+        "title": "审批任务",
+        "description": "等待审批后运行维护命令。"
+      },
+      "repo-tests": {
+        "title": "每晚仓库测试",
+        "description": "每晚克隆仓库并运行测试。"
+      },
+      "build-artifact": {
+        "title": "构建并校验制品",
+        "description": "一个作业生成文件，下一个作业进行校验。"
+      }
+    },
+    "design": "设计",
+    "designNamed": "查看 {{name}} 的设计"
+  },
+  "designer": {
+    "edit": "编辑",
+    "hint": "选择任务进行修改，或从任务的圆点拖到另一个任务以添加依赖。",
+    "addJob": "添加任务",
+    "addToStage": "向阶段 {{name}} 添加任务",
+    "panel": "任务 {{name}}",
+    "jobName": "任务名称",
+    "rename": "重命名",
+    "close": "关闭任务面板",
+    "noStage": "无阶段",
+    "addNeed": "添加依赖",
+    "removeNeed": "移除对 {{name}} 的依赖",
+    "moveUp": "上移步骤 {{number}}",
+    "moveDown": "下移步骤 {{number}}",
+    "removeStep": "删除步骤 {{number}}",
+    "stepKind": "步骤类型",
+    "command": "命令",
+    "channel": "通知渠道",
+    "channelHint": "项目流水线只能使用本团队的渠道。",
+    "notifyWhen": "通知时机",
+    "notifyFailure": "失败时",
+    "notifyAlways": "始终",
+    "message": "消息",
+    "addStep": "添加步骤",
+    "removeJob": "删除任务",
+    "removeTitle": "删除任务 {{name}}？",
+    "removeBody": "该任务及其步骤将从 YAML 中移除，其他任务不再等待它。",
+    "save": "保存流水线",
+    "saved": "流水线已保存。",
+    "changes_other": "{{count}} 处更改"
   }
 }

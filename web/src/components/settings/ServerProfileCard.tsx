@@ -5,7 +5,8 @@ import { SlidersHorizontalGlassIcon } from '@thesvg/ui-react'
 import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { LiftCheck } from '@/components/ui/lift-check'
+import { SettingsSection } from '@/components/settingsKit/SettingsSection'
 import { toast } from '@/components/ui/toast'
 import { RestartNeeded } from '@/components/settings/BetaFeatureCard'
 import { useIsRoot } from '@/hooks/useIsRoot'
@@ -78,23 +79,24 @@ export function ServerProfileCard() {
   }
 
   return (
-    <Card id="server-profile">
-      <CardHeader>
-        <CardTitle className="flex flex-wrap items-center gap-2">
-          <SlidersHorizontalGlassIcon aria-hidden="true" className="size-6" />
-          {t('profile.title')}
+    <SettingsSection
+      id="server-profile"
+      icon={<SlidersHorizontalGlassIcon aria-hidden="true" size="1.4em" />}
+      title={t('profile.title')}
+      description={t('profile.description')}
+      keywords={data.profiles.map((p) => t(`profile.names.${p.id}`)).join(' ')}
+      status={
+        <>
           <Badge variant="success">
             {t(`profile.names.${data.configured}`)}
           </Badge>
           {data.pinned_by_env ? (
             <Badge variant="outline">{t('profile.pinned')}</Badge>
           ) : null}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <p className="text-sm text-muted-foreground">
-          {t('profile.description')}
-        </p>
+        </>
+      }
+    >
+      <div className="space-y-4 p-4">
         {data.recommended && data.recommended !== data.configured ? (
           <Alert>
             {t('profile.recommended', {
@@ -113,11 +115,10 @@ export function ServerProfileCard() {
             return (
               <li
                 key={p.id}
-                className={cn(
-                  'space-y-2 rounded-md border p-3',
-                  selected && 'border-state-selected-border bg-state-selected',
-                )}
+                data-selected={selected ? 'true' : undefined}
+                className={cn('glinr-lift relative space-y-2 p-3')}
               >
+                {selected ? <LiftCheck /> : null}
                 <p className="text-sm font-medium">
                   {t(`profile.names.${p.id}`)}
                 </p>
@@ -177,7 +178,7 @@ export function ServerProfileCard() {
           </p>
         ) : null}
         {data.restart_required ? <RestartNeeded /> : null}
-      </CardContent>
-    </Card>
+      </div>
+    </SettingsSection>
   )
 }

@@ -34,6 +34,7 @@ import (
 	appspec "github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/vault"
+	"github.com/glincker/levelrail/kit/netguard"
 	"github.com/glincker/levelrail/kit/probe"
 )
 
@@ -683,7 +684,7 @@ func New(serviceName string, svcStore ServiceStore, runtime docker.Runtime, opts
 		serviceName: serviceName,
 		store:       svcStore,
 		runtime:     runtime,
-		httpClient:  &http.Client{Timeout: defaultHookTimeout},
+		httpClient:  &http.Client{Timeout: defaultHookTimeout, Transport: netguard.DefaultTrust.Transport(nil)},
 		readyBudget: defaultReadyBudget,
 		hookTimeout: defaultHookTimeout,
 		liveness:    NewLivenessTracker(),
@@ -2729,6 +2730,11 @@ func (c *Controller) resolveRegistryAuth(ctx context.Context, credentialID, imag
 	cred, err := c.registryCreds.GetRegistryCredential(ctx, credentialID)
 	if err != nil {
 		return nil, fmt.Errorf("get registry credential %q: %w", credentialID, err)
+	}
+
+	if !docker.CredentialFitsImage(cred.RegistryHost, image) {
+		// The login belongs to another registry: pull anonymously rather than send it there.
+		return nil, nil
 	}
 
 	if c.secretResolver == nil {

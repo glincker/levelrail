@@ -70,8 +70,9 @@ func (rt *Router) hstsProbeHosts(ctx context.Context) ([]string, int, error) {
 	if err != nil {
 		return nil, 0, fmt.Errorf("api: hsts probe: list domains: %w", err)
 	}
+	suffixes := rt.internalSuffixes(ctx)
 	for _, d := range domains {
-		if h := strings.ToLower(strings.TrimSpace(d.Domain)); ingress.ACMEIssuable(h) && !strings.HasPrefix(h, "*.") {
+		if h := strings.ToLower(strings.TrimSpace(d.Domain)); ingress.ACMEIssuable(h, suffixes...) && !strings.HasPrefix(h, "*.") {
 			set[h] = true
 		}
 	}

@@ -21,6 +21,7 @@ interface TypedDetails {
   capability?: string
   zones?: string[]
   retryAfterMs?: number
+  environment?: string
 }
 
 // readErrorMessage records typed bodies here, keyed by their message, so the
@@ -37,6 +38,7 @@ export class ApiError extends Error {
   readonly capability?: string
   readonly zones?: string[]
   readonly retryAfterMs?: number
+  readonly environment?: string
 
   constructor(status: number, message: string, details?: TypedDetails) {
     super(message)
@@ -51,6 +53,7 @@ export class ApiError extends Error {
       this.capability = d.capability
       this.zones = d.zones
       this.retryAfterMs = d.retryAfterMs
+      this.environment = d.environment
     }
   }
 }
@@ -118,6 +121,7 @@ export async function readErrorMessage(
     needs?: string
     capability?: string
     zones?: string[]
+    environment?: string
   } | null
   // Plain writeError bodies carry error plus code, typed ones message plus code.
   const text = body?.message ?? body?.error
@@ -128,6 +132,7 @@ export async function readErrorMessage(
       fix: body.fix,
       requestId: body.request_id,
       needs: body.needs,
+      environment: body.environment,
       capability: body.capability,
       zones: body.zones,
       retryAfterMs: retryAfterMs(res),

@@ -315,6 +315,11 @@
       "label": "成本异常",
       "description": "当某个应用或总计今天的成本远高于平时的每日成本时触发。",
       "action": "打开成本页面查看主要来源，并检查该应用最近的部署、扩缩容和流量。"
+    },
+    "cert_served_mismatch": {
+      "label": "实际证书不匹配",
+      "description": "当某个主机提供的证书与预期不符时触发。",
+      "action": "打开证书页面查看该主机的状态，然后运行“修复我的 HTTPS”。"
     }
   },
   "budgetThreshold": {

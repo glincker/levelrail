@@ -1362,6 +1362,146 @@
    }
   },
   {
+   "id": "agent-zero",
+   "aliases": [],
+   "name": "Agent Zero",
+   "slogan": "A general purpose AI agent with a web interface that writes and runs code inside its own container. Bring your own model provider key.",
+   "description": "A general purpose AI agent with a web interface that writes and runs code inside its own container. Bring your own model provider key.",
+   "first_run": [
+    "Sign in with the login and password you chose, then add a model provider and its key in Settings.",
+    "The agent runs commands inside this container. Only give it access to what you would give a person with a shell."
+   ],
+   "category": "AI",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/agent0ai/agent-zero",
+   "documentation_url": "https://github.com/agent0ai/agent-zero/tree/main/docs",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/agent0ai/agent-zero/blob/main/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "agent-zero",
+     "image": "agent0ai/agent-zero:v2.16@sha256:0490714bf25bf481ea50d59ead21acec04344cee410a86b4e159908cb92ed8a2",
+     "tag": "",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 4096,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "AUTH_LOGIN",
+      "label": "Login name",
+      "required": false,
+      "default_kind": "preset"
+     },
+     {
+      "key": "AUTH_PASSWORD",
+      "label": "Login password",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "agent-zero",
+     "image": "agent0ai/agent-zero:v2.16@sha256:0490714bf25bf481ea50d59ead21acec04344cee410a86b4e159908cb92ed8a2",
+     "ports": [
+      80
+     ],
+     "volumes": [
+      "usr -> /a0/usr"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "agent-zero",
+     "name": "AUTH_LOGIN",
+     "kind": "preset"
+    },
+    {
+     "service": "agent-zero",
+     "name": "AUTH_PASSWORD",
+     "kind": "generated"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "agent-zero"
+      ],
+      "detail": "AUTH_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "agent-zero"
+      ],
+      "detail": "usr",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "agentgateway",
    "aliases": [],
    "name": "Agentgateway",
@@ -6414,6 +6554,212 @@
      {
       "code": "https_ingress",
       "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "bluesky-pds",
+   "aliases": [],
+   "name": "Bluesky PDS",
+   "slogan": "A personal data server that hosts your own account and data on the AT Protocol network.",
+   "description": "A personal data server that hosts your own account and data on the AT Protocol network.",
+   "first_run": [
+    "Use a domain of its own. Handles under it also need a wildcard DNS record and certificate.",
+    "Create accounts with the admin password through the pdsadmin tool or an invite code."
+   ],
+   "category": "Communication",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/bluesky-social/pds",
+   "documentation_url": "https://github.com/bluesky-social/pds#readme",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/bluesky-social/pds/blob/main/LICENSE-MIT"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "bluesky-pds",
+     "image": "ghcr.io/bluesky-social/pds",
+     "tag": "0.4.5069",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 1024,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "ADMIN_PASSWORD",
+      "label": "Admin password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "JWT_SECRET",
+      "label": "Token secret",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "PLC_ROTATION_KEY",
+      "label": "Rotation key",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "bluesky-pds",
+     "image": "ghcr.io/bluesky-social/pds:0.4.5069",
+     "ports": [
+      3000
+     ],
+     "volumes": [
+      "data -> /pds"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "bluesky-pds",
+     "name": "PDS_ADMIN_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "bluesky-pds",
+     "name": "PDS_BLOBSTORE_DISK_LOCATION",
+     "kind": "preset"
+    },
+    {
+     "service": "bluesky-pds",
+     "name": "PDS_BSKY_APP_VIEW_DID",
+     "kind": "preset"
+    },
+    {
+     "service": "bluesky-pds",
+     "name": "PDS_BSKY_APP_VIEW_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "bluesky-pds",
+     "name": "PDS_CRAWLERS",
+     "kind": "preset"
+    },
+    {
+     "service": "bluesky-pds",
+     "name": "PDS_DATA_DIRECTORY",
+     "kind": "preset"
+    },
+    {
+     "service": "bluesky-pds",
+     "name": "PDS_DID_PLC_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "bluesky-pds",
+     "name": "PDS_HOSTNAME",
+     "kind": "preset"
+    },
+    {
+     "service": "bluesky-pds",
+     "name": "PDS_INVITE_REQUIRED",
+     "kind": "preset"
+    },
+    {
+     "service": "bluesky-pds",
+     "name": "PDS_JWT_SECRET",
+     "kind": "generated"
+    },
+    {
+     "service": "bluesky-pds",
+     "name": "PDS_PLC_ROTATION_KEY_K256_PRIVATE_KEY_HEX",
+     "kind": "generated"
+    },
+    {
+     "service": "bluesky-pds",
+     "name": "PDS_PORT",
+     "kind": "preset"
+    },
+    {
+     "service": "bluesky-pds",
+     "name": "PDS_REPORT_SERVICE_DID",
+     "kind": "preset"
+    },
+    {
+     "service": "bluesky-pds",
+     "name": "PDS_REPORT_SERVICE_URL",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "bluesky-pds"
+      ],
+      "detail": "PDS_ADMIN_PASSWORD, PDS_JWT_SECRET, PDS_PLC_ROTATION_KEY_K256_PRIVATE_KEY_HEX",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "bluesky-pds"
+      ],
+      "detail": "data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
      },
      {
       "code": "rollback",
@@ -26570,6 +26916,144 @@
    }
   },
   {
+   "id": "gitea-mirror",
+   "aliases": [],
+   "name": "Gitea Mirror",
+   "slogan": "Mirrors repositories from GitHub into your own Gitea server on a schedule, with a web dashboard.",
+   "description": "Mirrors repositories from GitHub into your own Gitea server on a schedule, with a web dashboard.",
+   "first_run": [
+    "Create the first account on the sign up page, then add your GitHub and Gitea tokens."
+   ],
+   "category": "Developer Tools",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/RayLabsHQ/gitea-mirror",
+   "documentation_url": "https://github.com/RayLabsHQ/gitea-mirror#readme",
+   "license": {
+    "spdx": "AGPL-3.0",
+    "class": "network-copyleft",
+    "url": "https://github.com/RayLabsHQ/gitea-mirror/blob/main/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "gitea-mirror",
+     "image": "ghcr.io/raylabshq/gitea-mirror",
+     "tag": "v3.85.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 512,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "AUTH_SECRET",
+      "label": "Auth secret",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "gitea-mirror",
+     "image": "ghcr.io/raylabshq/gitea-mirror:v3.85.0",
+     "ports": [
+      4321
+     ],
+     "volumes": [
+      "data -> /app/data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "gitea-mirror",
+     "name": "BETTER_AUTH_SECRET",
+     "kind": "generated"
+    },
+    {
+     "service": "gitea-mirror",
+     "name": "BETTER_AUTH_TRUSTED_ORIGINS",
+     "kind": "preset"
+    },
+    {
+     "service": "gitea-mirror",
+     "name": "BETTER_AUTH_URL",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "gitea-mirror"
+      ],
+      "detail": "BETTER_AUTH_SECRET",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "gitea-mirror"
+      ],
+      "detail": "data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
    "id": "gitea-postgres",
    "aliases": [],
    "name": "Gitea (Postgres)",
@@ -30766,6 +31250,242 @@
        "db"
       ],
       "detail": "pgdata",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "hatchet",
+   "aliases": [],
+   "name": "Hatchet",
+   "slogan": "A queue for background tasks and durable workflows with a dashboard, in one server backed by Postgres.",
+   "description": "A queue for background tasks and durable workflows with a dashboard, in one server backed by Postgres.",
+   "first_run": [
+    "Sign in with the admin email and the generated password, then create an API token for your workers.",
+    "Workers on the same network connect to the hatchet service on port 7077 without TLS."
+   ],
+   "category": "Developer Tools",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/hatchet-dev/hatchet",
+   "documentation_url": "https://docs.hatchet.run/self-hosting/hatchet-lite",
+   "license": {
+    "spdx": "MIT",
+    "class": "permissive",
+    "url": "https://github.com/hatchet-dev/hatchet/blob/main/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "db",
+     "image": "postgres",
+     "tag": "16.16-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "hatchet",
+     "image": "ghcr.io/hatchet-dev/hatchet/hatchet-lite",
+     "tag": "v0.125.6",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 1024,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "ADMIN_EMAIL",
+      "label": "Admin email",
+      "required": false,
+      "default_kind": "preset"
+     },
+     {
+      "key": "ADMIN_PASSWORD",
+      "label": "Admin password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "DB_PASSWORD",
+      "label": "Database password",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "db",
+     "image": "postgres:16.16-alpine",
+     "ports": [],
+     "volumes": [
+      "pgdata -> /var/lib/postgresql/data"
+     ]
+    },
+    {
+     "name": "hatchet",
+     "image": "ghcr.io/hatchet-dev/hatchet/hatchet-lite:v0.125.6",
+     "ports": [
+      8888
+     ],
+     "volumes": [
+      "config -> /config"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "db",
+     "name": "POSTGRES_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "hatchet",
+     "name": "ADMIN_EMAIL",
+     "kind": "preset"
+    },
+    {
+     "service": "hatchet",
+     "name": "ADMIN_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "hatchet",
+     "name": "DATABASE_URL",
+     "kind": "generated"
+    },
+    {
+     "service": "hatchet",
+     "name": "SERVER_ALLOW_SIGNUP",
+     "kind": "preset"
+    },
+    {
+     "service": "hatchet",
+     "name": "SERVER_AUTH_COOKIE_DOMAIN",
+     "kind": "preset"
+    },
+    {
+     "service": "hatchet",
+     "name": "SERVER_AUTH_COOKIE_INSECURE",
+     "kind": "preset"
+    },
+    {
+     "service": "hatchet",
+     "name": "SERVER_AUTH_SET_EMAIL_VERIFIED",
+     "kind": "preset"
+    },
+    {
+     "service": "hatchet",
+     "name": "SERVER_GRPC_BIND_ADDRESS",
+     "kind": "preset"
+    },
+    {
+     "service": "hatchet",
+     "name": "SERVER_GRPC_BROADCAST_ADDRESS",
+     "kind": "preset"
+    },
+    {
+     "service": "hatchet",
+     "name": "SERVER_GRPC_INSECURE",
+     "kind": "preset"
+    },
+    {
+     "service": "hatchet",
+     "name": "SERVER_GRPC_PORT",
+     "kind": "preset"
+    },
+    {
+     "service": "hatchet",
+     "name": "SERVER_INTERNAL_CLIENT_INTERNAL_GRPC_BROADCAST_ADDRESS",
+     "kind": "preset"
+    },
+    {
+     "service": "hatchet",
+     "name": "SERVER_URL",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "db",
+       "hatchet"
+      ],
+      "detail": "ADMIN_PASSWORD, DATABASE_URL, POSTGRES_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "db",
+       "hatchet"
+      ],
+      "detail": "config, pgdata",
       "message": "Stores data in named volumes"
      }
     ],
@@ -35146,6 +35866,235 @@
        "redis"
       ],
       "detail": "invoiceninja_data, invoiceninja_db_data, invoiceninja_redis_data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "invoiceshelf",
+   "aliases": [],
+   "name": "InvoiceShelf",
+   "slogan": "Invoicing, estimates, expenses and payments for small businesses, backed by Postgres.",
+   "description": "Invoicing, estimates, expenses and payments for small businesses, backed by Postgres.",
+   "first_run": [
+    "Open the address and follow the setup wizard. The database is already filled in."
+   ],
+   "category": "Finance",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/InvoiceShelf/InvoiceShelf",
+   "documentation_url": "https://docs.invoiceshelf.com",
+   "license": {
+    "spdx": "AGPL-3.0",
+    "class": "network-copyleft",
+    "url": "https://github.com/InvoiceShelf/InvoiceShelf/blob/master/LICENSE"
+   },
+   "hosted_use": "unknown",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "db",
+     "image": "postgres",
+     "tag": "16.16-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "invoiceshelf",
+     "image": "invoiceshelf/invoiceshelf",
+     "tag": "2.4.9",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 512,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "DB_PASSWORD",
+      "label": "Database password",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "db",
+     "image": "postgres:16.16-alpine",
+     "ports": [],
+     "volumes": [
+      "pgdata -> /var/lib/postgresql/data"
+     ]
+    },
+    {
+     "name": "invoiceshelf",
+     "image": "invoiceshelf/invoiceshelf:2.4.9",
+     "ports": [
+      8080
+     ],
+     "volumes": [
+      "storage -> /var/www/html/storage",
+      "modules -> /var/www/html/Modules"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "db",
+     "name": "POSTGRES_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "invoiceshelf",
+     "name": "APP_DEBUG",
+     "kind": "preset"
+    },
+    {
+     "service": "invoiceshelf",
+     "name": "APP_ENV",
+     "kind": "preset"
+    },
+    {
+     "service": "invoiceshelf",
+     "name": "APP_NAME",
+     "kind": "preset"
+    },
+    {
+     "service": "invoiceshelf",
+     "name": "APP_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "invoiceshelf",
+     "name": "CACHE_STORE",
+     "kind": "preset"
+    },
+    {
+     "service": "invoiceshelf",
+     "name": "DB_CONNECTION",
+     "kind": "preset"
+    },
+    {
+     "service": "invoiceshelf",
+     "name": "DB_DATABASE",
+     "kind": "preset"
+    },
+    {
+     "service": "invoiceshelf",
+     "name": "DB_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "invoiceshelf",
+     "name": "DB_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "invoiceshelf",
+     "name": "DB_PORT",
+     "kind": "preset"
+    },
+    {
+     "service": "invoiceshelf",
+     "name": "DB_USERNAME",
+     "kind": "preset"
+    },
+    {
+     "service": "invoiceshelf",
+     "name": "SANCTUM_STATEFUL_DOMAINS",
+     "kind": "preset"
+    },
+    {
+     "service": "invoiceshelf",
+     "name": "SESSION_DOMAIN",
+     "kind": "preset"
+    },
+    {
+     "service": "invoiceshelf",
+     "name": "SESSION_DRIVER",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "db",
+       "invoiceshelf"
+      ],
+      "detail": "DB_PASSWORD, POSTGRES_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "db",
+       "invoiceshelf"
+      ],
+      "detail": "modules, pgdata, storage",
       "message": "Stores data in named volumes"
      }
     ],
@@ -56289,6 +57238,539 @@
        "postgres"
       ],
       "detail": "n8n_postgres_data, n8n_postgres_db_data",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "n8n-queue",
+   "aliases": [],
+   "name": "n8n (queue mode)",
+   "slogan": "Workflow automation with runs handed to a separate worker through Redis, backed by Postgres.",
+   "description": "Workflow automation with runs handed to a separate worker through Redis, backed by Postgres.",
+   "first_run": [
+    "Create the owner account on the first visit."
+   ],
+   "category": "Automation",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/n8n-io/n8n",
+   "documentation_url": "https://docs.n8n.io/hosting/scaling/queue-mode/",
+   "license": {
+    "spdx": "LicenseRef-n8n-SUL",
+    "class": "source-available",
+    "url": "https://github.com/n8n-io/n8n/blob/master/LICENSE.md"
+   },
+   "hosted_use": "restricted",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "db",
+     "image": "postgres",
+     "tag": "16.16-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "n8n",
+     "image": "ghcr.io/n8n-io/n8n",
+     "tag": "2.50.14",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "redis",
+     "image": "redis",
+     "tag": "7.4.2-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "worker",
+     "image": "ghcr.io/n8n-io/n8n",
+     "tag": "2.50.14",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 2048,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "ENCRYPTION_KEY",
+      "label": "Encryption key",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "REDIS_PASSWORD",
+      "label": "Redis password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "DB_PASSWORD",
+      "label": "Database password",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "db",
+     "image": "postgres:16.16-alpine",
+     "ports": [],
+     "volumes": [
+      "pgdata -> /var/lib/postgresql/data"
+     ]
+    },
+    {
+     "name": "n8n",
+     "image": "ghcr.io/n8n-io/n8n:2.50.14",
+     "ports": [
+      5678
+     ],
+     "volumes": [
+      "data -> /home/node/.n8n"
+     ]
+    },
+    {
+     "name": "redis",
+     "image": "redis:7.4.2-alpine",
+     "ports": [],
+     "volumes": [
+      "redis -> /data"
+     ]
+    },
+    {
+     "name": "worker",
+     "image": "ghcr.io/n8n-io/n8n:2.50.14",
+     "ports": [],
+     "volumes": [
+      "worker -> /home/node/.n8n"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "db",
+     "name": "POSTGRES_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "n8n",
+     "name": "DB_POSTGRESDB_DATABASE",
+     "kind": "preset"
+    },
+    {
+     "service": "n8n",
+     "name": "DB_POSTGRESDB_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "n8n",
+     "name": "DB_POSTGRESDB_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "n8n",
+     "name": "DB_POSTGRESDB_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "n8n",
+     "name": "DB_TYPE",
+     "kind": "preset"
+    },
+    {
+     "service": "n8n",
+     "name": "EXECUTIONS_MODE",
+     "kind": "preset"
+    },
+    {
+     "service": "n8n",
+     "name": "N8N_ENCRYPTION_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "n8n",
+     "name": "N8N_PROTOCOL",
+     "kind": "preset"
+    },
+    {
+     "service": "n8n",
+     "name": "QUEUE_BULL_REDIS_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "n8n",
+     "name": "QUEUE_BULL_REDIS_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "n8n",
+     "name": "WEBHOOK_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "redis",
+     "name": "REDISCLI_AUTH",
+     "kind": "generated"
+    },
+    {
+     "service": "redis",
+     "name": "REDIS_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "worker",
+     "name": "DB_POSTGRESDB_DATABASE",
+     "kind": "preset"
+    },
+    {
+     "service": "worker",
+     "name": "DB_POSTGRESDB_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "worker",
+     "name": "DB_POSTGRESDB_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "worker",
+     "name": "DB_POSTGRESDB_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "worker",
+     "name": "DB_TYPE",
+     "kind": "preset"
+    },
+    {
+     "service": "worker",
+     "name": "EXECUTIONS_MODE",
+     "kind": "preset"
+    },
+    {
+     "service": "worker",
+     "name": "N8N_ENCRYPTION_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "worker",
+     "name": "QUEUE_BULL_REDIS_HOST",
+     "kind": "preset"
+    },
+    {
+     "service": "worker",
+     "name": "QUEUE_BULL_REDIS_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "worker",
+     "name": "QUEUE_HEALTH_CHECK_ACTIVE",
+     "kind": "preset"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "db",
+       "n8n",
+       "redis",
+       "worker"
+      ],
+      "detail": "DB_POSTGRESDB_PASSWORD, N8N_ENCRYPTION_KEY, QUEUE_BULL_REDIS_PASSWORD, POSTGRES_PASSWORD, REDISCLI_AUTH, REDIS_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "db",
+       "n8n",
+       "redis",
+       "worker"
+      ],
+      "detail": "data, pgdata, redis, worker",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "nakama",
+   "aliases": [],
+   "name": "Nakama",
+   "slogan": "A game server for accounts, matchmaking, chat and leaderboards, backed by Postgres.",
+   "description": "A game server for accounts, matchmaking, chat and leaderboards, backed by Postgres.",
+   "first_run": [
+    "The domain serves the game API on port 7350. The admin console listens on port 7351, user admin."
+   ],
+   "category": "Developer Tools",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/heroiclabs/nakama",
+   "documentation_url": "https://heroiclabs.com/docs/nakama/",
+   "license": {
+    "spdx": "Apache-2.0",
+    "class": "permissive",
+    "url": "https://github.com/heroiclabs/nakama/blob/master/LICENSE"
+   },
+   "hosted_use": "allowed",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "db",
+     "image": "postgres",
+     "tag": "16.16-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "nakama",
+     "image": "heroiclabs/nakama",
+     "tag": "3.43.0",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 1024,
+   "needs_config": false,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "DB_PASSWORD",
+      "label": "Database password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "CONSOLE_PASSWORD",
+      "label": "Console password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "SERVER_KEY",
+      "label": "Server key",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "SESSION_KEY",
+      "label": "Session key",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "HTTP_KEY",
+      "label": "Runtime HTTP key",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "db",
+     "image": "postgres:16.16-alpine",
+     "ports": [],
+     "volumes": [
+      "pgdata -> /var/lib/postgresql/data"
+     ]
+    },
+    {
+     "name": "nakama",
+     "image": "heroiclabs/nakama:3.43.0",
+     "ports": [
+      7350,
+      7351
+     ],
+     "volumes": [
+      "data -> /nakama/data"
+     ]
+    }
+   ],
+   "env": [
+    {
+     "service": "db",
+     "name": "POSTGRES_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "nakama",
+     "name": "CONSOLE_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "nakama",
+     "name": "DB_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "nakama",
+     "name": "HTTP_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "nakama",
+     "name": "SERVER_KEY",
+     "kind": "generated"
+    },
+    {
+     "service": "nakama",
+     "name": "SESSION_KEY",
+     "kind": "generated"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "db",
+       "nakama"
+      ],
+      "detail": "CONSOLE_PASSWORD, DB_PASSWORD, HTTP_KEY, SERVER_KEY, SESSION_KEY, POSTGRES_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "db",
+       "nakama"
+      ],
+      "detail": "data, pgdata",
       "message": "Stores data in named volumes"
      }
     ],
@@ -94605,6 +96087,350 @@
        "twenty"
       ],
       "detail": "twenty_postgres_data, twenty_redis_data, twenty_storage",
+      "message": "Stores data in named volumes"
+     }
+    ],
+    "protections": [
+     {
+      "code": "https_ingress",
+      "label": "Automatic HTTPS and an ingress shield in front of every domain"
+     },
+     {
+      "code": "secret_masking",
+      "label": "Secrets are generated, stored encrypted and masked in logs and the UI"
+     },
+     {
+      "code": "volume_backups",
+      "label": "Named volumes can be backed up and restored"
+     },
+     {
+      "code": "health_gated_deploy",
+      "label": "Deploys are gated on the health check before traffic switches"
+     },
+     {
+      "code": "rollback",
+      "label": "One-step rollback to the previous revision"
+     },
+     {
+      "code": "exposure_report",
+      "label": "Exposure report shows what is reachable from outside"
+     },
+     {
+      "code": "firewall",
+      "label": "Host firewall rules managed for published ports"
+     }
+    ]
+   }
+  },
+  {
+   "id": "typebot",
+   "aliases": [],
+   "name": "Typebot",
+   "slogan": "A visual chatbot builder with a separate viewer that serves your published bots, backed by Postgres.",
+   "description": "A visual chatbot builder with a separate viewer that serves your published bots, backed by Postgres.",
+   "first_run": [
+    "Give the builder and the viewer their own domains, and set the two address inputs to match them.",
+    "Sign in on the builder with your email address. The sign in link is sent through your SMTP server."
+   ],
+   "category": "Applications",
+   "tags": [],
+   "status": "active",
+   "source_repo": "https://github.com/baptisteArno/typebot.io",
+   "documentation_url": "https://docs.typebot.io/self-hosting/get-started",
+   "license": {
+    "spdx": "LicenseRef-FSL-1.1-Apache-2.0",
+    "class": "source-available",
+    "url": "https://github.com/baptisteArno/typebot.io/blob/main/LICENSE"
+   },
+   "hosted_use": "restricted",
+   "listing": {
+    "by": "community"
+   },
+   "trust": {
+    "level": "listed"
+   },
+   "arch": {
+    "amd64": "unknown",
+    "arm64": "unknown"
+   },
+   "images": [
+    {
+     "service": "builder",
+     "image": "baptistearno/typebot-builder",
+     "tag": "3.19.1",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "db",
+     "image": "postgres",
+     "tag": "16.16-alpine",
+     "source_class": "official",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
+     "service": "viewer",
+     "image": "baptistearno/typebot-viewer",
+     "tag": "3.19.1",
+     "source_class": "upstream",
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    }
+   ],
+   "memory_mib": 2048,
+   "needs_config": true,
+   "install": {
+    "kind": "install",
+    "fields": [
+     {
+      "key": "BUILDER_URL",
+      "label": "Builder address",
+      "required": true,
+      "default_kind": "none"
+     },
+     {
+      "key": "VIEWER_URL",
+      "label": "Viewer address",
+      "required": true,
+      "default_kind": "none"
+     },
+     {
+      "key": "ADMIN_EMAIL",
+      "label": "Admin email",
+      "required": true,
+      "default_kind": "none"
+     },
+     {
+      "key": "SMTP_HOST",
+      "label": "SMTP host",
+      "required": true,
+      "default_kind": "none"
+     },
+     {
+      "key": "SMTP_PORT",
+      "label": "SMTP port",
+      "required": false,
+      "default_kind": "preset"
+     },
+     {
+      "key": "SMTP_USERNAME",
+      "label": "SMTP username",
+      "required": true,
+      "default_kind": "none"
+     },
+     {
+      "key": "SMTP_PASSWORD",
+      "label": "SMTP password",
+      "required": true,
+      "default_kind": "none"
+     },
+     {
+      "key": "SMTP_FROM",
+      "label": "Sender address",
+      "required": true,
+      "default_kind": "none"
+     },
+     {
+      "key": "DB_PASSWORD",
+      "label": "Database password",
+      "required": false,
+      "default_kind": "generated"
+     },
+     {
+      "key": "ENCRYPTION_SECRET",
+      "label": "Encryption secret",
+      "required": false,
+      "default_kind": "generated"
+     }
+    ]
+   },
+   "services": [
+    {
+     "name": "builder",
+     "image": "baptistearno/typebot-builder:3.19.1",
+     "ports": [
+      3000
+     ],
+     "volumes": []
+    },
+    {
+     "name": "db",
+     "image": "postgres:16.16-alpine",
+     "ports": [],
+     "volumes": [
+      "pgdata -> /var/lib/postgresql/data"
+     ]
+    },
+    {
+     "name": "viewer",
+     "image": "baptistearno/typebot-viewer:3.19.1",
+     "ports": [
+      3000
+     ],
+     "volumes": []
+    }
+   ],
+   "env": [
+    {
+     "service": "builder",
+     "name": "ADMIN_EMAIL",
+     "kind": "required"
+    },
+    {
+     "service": "builder",
+     "name": "DATABASE_URL",
+     "kind": "generated"
+    },
+    {
+     "service": "builder",
+     "name": "ENCRYPTION_SECRET",
+     "kind": "generated"
+    },
+    {
+     "service": "builder",
+     "name": "HOSTNAME",
+     "kind": "preset"
+    },
+    {
+     "service": "builder",
+     "name": "NEXTAUTH_URL",
+     "kind": "preset"
+    },
+    {
+     "service": "builder",
+     "name": "NEXT_PUBLIC_SMTP_FROM",
+     "kind": "required"
+    },
+    {
+     "service": "builder",
+     "name": "NEXT_PUBLIC_VIEWER_URL",
+     "kind": "required"
+    },
+    {
+     "service": "builder",
+     "name": "SMTP_HOST",
+     "kind": "required"
+    },
+    {
+     "service": "builder",
+     "name": "SMTP_PASSWORD",
+     "kind": "required"
+    },
+    {
+     "service": "builder",
+     "name": "SMTP_PORT",
+     "kind": "preset"
+    },
+    {
+     "service": "builder",
+     "name": "SMTP_USERNAME",
+     "kind": "required"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_DB",
+     "kind": "preset"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_PASSWORD",
+     "kind": "generated"
+    },
+    {
+     "service": "db",
+     "name": "POSTGRES_USER",
+     "kind": "preset"
+    },
+    {
+     "service": "viewer",
+     "name": "DATABASE_URL",
+     "kind": "generated"
+    },
+    {
+     "service": "viewer",
+     "name": "ENCRYPTION_SECRET",
+     "kind": "generated"
+    },
+    {
+     "service": "viewer",
+     "name": "HOSTNAME",
+     "kind": "preset"
+    },
+    {
+     "service": "viewer",
+     "name": "NEXTAUTH_URL",
+     "kind": "required"
+    },
+    {
+     "service": "viewer",
+     "name": "NEXT_PUBLIC_SMTP_FROM",
+     "kind": "required"
+    },
+    {
+     "service": "viewer",
+     "name": "NEXT_PUBLIC_VIEWER_URL",
+     "kind": "required"
+    },
+    {
+     "service": "viewer",
+     "name": "SMTP_HOST",
+     "kind": "required"
+    },
+    {
+     "service": "viewer",
+     "name": "SMTP_PASSWORD",
+     "kind": "required"
+    },
+    {
+     "service": "viewer",
+     "name": "SMTP_PORT",
+     "kind": "preset"
+    },
+    {
+     "service": "viewer",
+     "name": "SMTP_USERNAME",
+     "kind": "required"
+    }
+   ],
+   "requirements": {
+    "level": "standard",
+    "findings": [
+     {
+      "code": "required_secrets",
+      "severity": "info",
+      "services": [
+       "builder",
+       "viewer"
+      ],
+      "detail": "ADMIN_EMAIL, NEXTAUTH_URL, NEXT_PUBLIC_SMTP_FROM, NEXT_PUBLIC_VIEWER_URL, SMTP_HOST, SMTP_PASSWORD, SMTP_USERNAME",
+      "message": "You must provide one or more secrets before it can deploy"
+     },
+     {
+      "code": "generated_secrets",
+      "severity": "info",
+      "services": [
+       "builder",
+       "db",
+       "viewer"
+      ],
+      "detail": "DATABASE_URL, ENCRYPTION_SECRET, POSTGRES_PASSWORD",
+      "message": "Passwords and keys are generated at deploy time"
+     },
+     {
+      "code": "persistent_data",
+      "severity": "info",
+      "services": [
+       "db"
+      ],
+      "detail": "pgdata",
       "message": "Stores data in named volumes"
      }
     ],

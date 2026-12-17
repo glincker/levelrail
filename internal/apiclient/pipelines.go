@@ -2,6 +2,7 @@ package apiclient
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -13,6 +14,8 @@ import (
 type PipelineResource struct {
 	ID       string   `json:"id"`
 	App      string   `json:"app"`
+	Scope    string   `json:"scope,omitempty"`
+	Project  string   `json:"project,omitempty"`
 	Name     string   `json:"name"`
 	Source   string   `json:"source"`
 	Enabled  bool     `json:"enabled"`
@@ -50,12 +53,20 @@ type PipelineValidation struct {
 	Jobs     int             `json:"jobs,omitempty"`
 }
 
+// PipelineUpstream is the run that started a pipeline triggered run.
+type PipelineUpstream struct {
+	RunID    string `json:"run_id"`
+	Pipeline string `json:"pipeline"`
+}
+
 // PipelineRunResource mirrors internal/api's pipelineRunResource.
 type PipelineRunResource struct {
 	ID           string            `json:"id"`
 	PipelineID   string            `json:"pipeline_id"`
 	PipelineName string            `json:"pipeline_name"`
 	App          string            `json:"app"`
+	Scope        string            `json:"scope,omitempty"`
+	Project      string            `json:"project,omitempty"`
 	Number       int               `json:"number"`
 	Trigger      string            `json:"trigger"`
 	Actor        string            `json:"actor,omitempty"`
@@ -65,6 +76,8 @@ type PipelineRunResource struct {
 	RerunNote    string            `json:"rerun_note,omitempty"`
 	PayloadBytes int               `json:"payload_bytes,omitempty"`
 	PayloadType  string            `json:"payload_type,omitempty"`
+	Upstream     *PipelineUpstream `json:"upstream,omitempty"`
+	Alert        *PipelineAlert    `json:"alert,omitempty"`
 	Status       string            `json:"status"`
 	Reason       string            `json:"reason,omitempty"`
 	CreatedAt    time.Time         `json:"created_at"`
@@ -206,6 +219,9 @@ func (c *Client) BrandShortName(ctx context.Context) (string, error) {
 
 func pipelinePath(app string, parts ...string) string {
 	p := "/api/v1/apps/" + PathEscape(app)
+	if scope, ok := scopeOfRunRef(app); ok && len(parts) > 0 {
+		p, parts = scope.path(parts[0]), parts[1:]
+	}
 	for _, s := range parts {
 		p += "/" + PathEscape(s)
 	}
@@ -245,6 +261,22 @@ func (c *Client) DeletePipeline(ctx context.Context, app, name string) error {
 func (c *Client) ValidatePipeline(ctx context.Context, yamlText string) (PipelineValidation, error) {
 	var out PipelineValidation
 	return out, c.do(ctx, http.MethodPost, "/api/v1/pipelines/validate", PipelineSaveRequest{YAML: yamlText}, &out)
+}
+
+// PipelineEdit is the result of POST /api/v1/pipelines/edit.
+type PipelineEdit struct {
+	YAML        string          `json:"yaml"`
+	Diagnostics []PipelineIssue `json:"diagnostics"`
+}
+
+// EditPipeline calls POST /api/v1/pipelines/edit; each op is one JSON object.
+func (c *Client) EditPipeline(ctx context.Context, yamlText string, ops []json.RawMessage) (PipelineEdit, error) {
+	var out PipelineEdit
+	req := struct {
+		YAML string            `json:"yaml"`
+		Ops  []json.RawMessage `json:"ops"`
+	}{yamlText, ops}
+	return out, c.do(ctx, http.MethodPost, "/api/v1/pipelines/edit", req, &out)
 }
 
 // StartPipelineRun calls POST /api/v1/apps/{app}/pipelines/{name}/runs.
@@ -399,4 +431,11 @@ func (c *Client) SetArtifactRetention(ctx context.Context, project string, keepR
 // ClearArtifactRetention calls DELETE /api/v1/projects/{project}/artifact-retention.
 func (c *Client) ClearArtifactRetention(ctx context.Context, project string) error {
 	return c.del(ctx, artifactRetentionPath(project))
+}
+
+// PipelineAlert is the alert that started a run.
+type PipelineAlert struct {
+	Rule     string `json:"rule"`
+	Severity string `json:"severity"`
+	App      string `json:"app,omitempty"`
 }

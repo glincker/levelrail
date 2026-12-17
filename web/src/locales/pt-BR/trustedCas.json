@@ -1,0 +1,59 @@
+{
+  "title": "CAs confiáveis",
+  "description": "Suas próprias autoridades raiz, confiáveis além das raízes do sistema.",
+  "loading": "Carregando as CAs confiáveis",
+  "loadError": "Não foi possível carregar as CAs confiáveis.",
+  "retry": "Tentar novamente",
+  "empty": "Nenhuma CA própria ainda. Adicione sua CA raiz para usar serviços HTTPS privados.",
+  "readOnly": "Somente o usuário root pode ver e alterar esta lista.",
+  "download": "Baixar pacote",
+  "expired": "Expirada",
+  "daysLeft_one": "falta {{count}} dia",
+  "daysLeft_other": "faltam {{count}} dias",
+  "daysLeft_many": "faltam {{count}} dias",
+  "columns": {
+    "name": "Nome",
+    "subject": "Titular",
+    "fingerprint": "Impressão digital (SHA-256)",
+    "expires": "Expira em",
+    "addedBy": "Adicionada por",
+    "actions": "Ações"
+  },
+  "add": {
+    "open": "Adicionar CA",
+    "title": "Confiar em uma CA raiz",
+    "description": "Cole um certificado de CA ou escolha um arquivo. Ele é verificado antes de qualquer gravação.",
+    "name": "Nome (opcional)",
+    "namePlaceholder": "Por padrão, o nome do certificado",
+    "pem": "Certificado (PEM)",
+    "check": "Verificação",
+    "isCa": "Certificado de CA válido",
+    "cancel": "Cancelar",
+    "preview": "Verificar certificado",
+    "save": "Confiar nesta CA",
+    "saved": "{{name}} agora é confiável",
+    "warning": "Aviso",
+    "drop": "Solte o certificado da AC aqui ou procure",
+    "dropHint": "Um arquivo de certificado PEM.",
+    "browse": "Escolher o arquivo de certificado da AC"
+  },
+  "remove": {
+    "action": "Remover",
+    "label": "Remover {{name}}",
+    "title": "Remover {{name}}?",
+    "description": "Conexões que dependem desta CA falharão na verificação do certificado.",
+    "done": "CA removida"
+  },
+  "applies": {
+    "title": "Onde as CAs confiáveis se aplicam",
+    "body": "Clones Git e verificações de saúde as usam. Builds e agentes as usam quando ativado abaixo.",
+    "builds": "Usar em builds",
+    "agents": "Enviar aos agentes",
+    "saved": "Configuração salva",
+    "saveFailed": "Não foi possível salvar a configuração."
+  },
+  "emptyTitle": "Nenhuma CA confiável ainda",
+  "rowMore": "Mais ações para {{name}}",
+  "noMatch": "Nenhuma CA corresponde a este filtro.",
+  "listLabel": "CAs confiáveis"
+}

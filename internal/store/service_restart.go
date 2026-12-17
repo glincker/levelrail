@@ -33,13 +33,18 @@ func (s DesiredService) DependsOnCompleted() []string {
 // DependsOnCompleted) where next left them unset. Writers that cannot express
 // those fields use it so a probe edit or rollback never reruns a finished one-shot.
 func KeepComposeHealth(next, prev *ServiceHealth) *ServiceHealth {
-	if prev == nil || (prev.Restart == "" && len(prev.DependsOnCompleted) == 0) {
+	if prev == nil {
+		return next
+	}
+	if prev.Restart == "" && len(prev.DependsOnCompleted) == 0 && prev.SelfHealOverride == "" && (next == nil || next.SelfHealOverride == "") {
 		return next
 	}
 	out := ServiceHealth{}
 	if next != nil {
 		out = *next
 	}
+	// The self-heal override is an operator switch: the stored row wins over a spec or snapshot.
+	out.SelfHealOverride = prev.SelfHealOverride
 	if out.Restart == "" {
 		out.Restart = prev.Restart
 	}

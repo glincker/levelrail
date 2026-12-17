@@ -25,6 +25,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { errorReport } from '@/lib/errorReport'
 import { updatesQueryOptions } from '@/queries/updates'
+import { Summary } from '@/components/ui/summary'
 
 const DEFAULT_SUPPORT_URL = 'https://github.com/glincker/levelrail/issues'
 
@@ -264,9 +265,9 @@ export function RouteErrorFallback({
         {t('routeError.generic.body')}
       </p>
       <details className="text-sm">
-        <summary className="cursor-pointer text-muted-foreground">
+        <Summary className="text-muted-foreground">
           {t('routeError.details')}
-        </summary>
+        </Summary>
         <p className="mt-2 break-words font-mono text-xs text-foreground">
           {routeErrorMessage(error)}
         </p>

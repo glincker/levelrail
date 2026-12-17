@@ -1,3 +1,4 @@
+import { Summary } from '@/components/ui/summary'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { XGlassIcon } from '@thesvg/ui-react'
@@ -151,9 +152,9 @@ export function RevisionView({
                   key={f.name}
                   className="rounded-lg border border-border"
                 >
-                  <summary className="cursor-pointer px-3 py-1.5 font-mono text-xs">
+                  <Summary className="px-3 py-1.5 font-mono text-xs">
                     {f.name}
-                  </summary>
+                  </Summary>
                   <CodeBlock
                     code={f.content}
                     language="yaml"

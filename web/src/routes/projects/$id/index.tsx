@@ -37,6 +37,7 @@ import { CanvasLink } from '../../../components/canvas/CanvasLink'
 import { ProjectViewActions } from '../../../components/viewMode/ProjectViewActions'
 import { ViewModeSwitch } from '../../../components/viewMode/ViewModeSwitch'
 import { useViewMode } from '../../../hooks/useViewMode'
+import { pickStringSearch } from '../../../lib/urlDialog'
 import { parseViewMode, VIEW_PARAM } from '../../../lib/viewMode'
 import {
   dashboardPathFor,
@@ -87,9 +88,14 @@ const CanvasPage = lazy(() =>
 export const Route = createFileRoute('/projects/$id/')({
   validateSearch: (
     search: Record<string, unknown>,
-  ): { view?: string; node?: string; tab?: string } => {
+  ): { view?: string; node?: string; tab?: string; panel?: string } => {
     const view = parseViewMode(search[VIEW_PARAM])
-    return { ...(view ? { view } : {}), ...normalizeViewContext(search) }
+    // panel: a deploy setting sheet opened from the canvas inspector.
+    return {
+      ...(view ? { view } : {}),
+      ...normalizeViewContext(search),
+      ...pickStringSearch(search, ['panel']),
+    }
   },
   loader: ({ context: { queryClient }, params: { id } }) =>
     Promise.all([
@@ -125,6 +131,7 @@ function ProjectDetailPage() {
   const { data: project } = useProject(id)
   const { apps: projectApps, databases: projectDatabases } = useProjectModel(id)
   const tc = useUntypedNamespaceT('canvas')
+  const tm = useUntypedNamespaceT('projectMove')
   const search = Route.useSearch()
   const focus = parseNode(search.node)
   const focusPath = dashboardPathFor(search)
@@ -190,7 +197,7 @@ function ProjectDetailPage() {
         }
       >
         <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
-          <span>Organization:</span>
+          <span>{tm('teamLabel')}</span>
           {project.org_id ? (
             <Link
               to="/organizations/$id"
@@ -200,7 +207,7 @@ function ProjectDetailPage() {
               {organizationName ?? project.org_id}
             </Link>
           ) : (
-            <span className="italic">none</span>
+            <span className="italic">{tm('teamNone')}</span>
           )}
           <MoveToOrganizationDialog
             projectId={project.id}

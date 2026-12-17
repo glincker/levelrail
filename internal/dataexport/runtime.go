@@ -126,6 +126,9 @@ func (s *Service) build(ctx context.Context, d store.ExportDestination) (sender,
 	case store.ExportKindLogsLoki:
 		l := &lokiSender{url: LokiPushURL(d.Endpoint), client: s.client, headers: blob.Headers, static: d.Options.Labels, job: s.prefix[:len(s.prefix)-1]}
 		return sender{logs: l.send}, nil
+	case store.ExportKindLogsOpenSearch:
+		o := &openSearchSender{url: OpenSearchBulkURL(d.Endpoint), client: s.client, headers: blob.Headers, index: d.Options.Index, static: d.Options.Labels, source: s.prefix[:len(s.prefix)-1]}
+		return sender{logs: o.send}, nil
 	case store.ExportKindLogsOTLP:
 		o := &otlpLogSender{url: OTLPLogsURL(d.Endpoint), client: s.client, headers: blob.Headers, static: d.Options.Labels, scope: s.prefix[:len(s.prefix)-1]}
 		return sender{logs: o.send}, nil

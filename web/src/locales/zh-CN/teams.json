@@ -43,6 +43,8 @@
     "leave": "退出团队",
     "left": "你已退出团队",
     "transfer": "设为所有者",
+    "transferTitle": "转让所有权",
+    "transferConfirm": "将此团队的所有权转让给 {{email}}？您将成为管理员，且无法自行撤销。",
     "transferred": "所有权已转让。你现在是管理员。",
     "roleLabel": "{{email}} 的角色"
   },

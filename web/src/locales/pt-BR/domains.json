@@ -684,7 +684,8 @@
       "automatic": "TLS automático",
       "add": "Adicionar certificado",
       "replace": "Substituir",
-      "close": "Fechar"
+      "close": "Fechar",
+      "warnings": "Enviado com avisos"
     }
   },
   "ingressUpstream": {
@@ -696,7 +697,9 @@
     "acmeSkipped": "A emissão de certificados é salva, mas ignorada enquanto um proxy trata o HTTPS.",
     "portLabel": "Porta HTTPS pública",
     "portHelp": "Se um proxy como Traefik ou nginx encaminha para este ingress, informe a porta que os clientes usam (geralmente 443) para que os links funcionem.",
-    "portInvalid": "Informe uma porta entre 0 e 65535, ou deixe em branco."
+    "portInvalid": "Informe uma porta entre 0 e 65535, ou deixe em branco.",
+    "switchHint": "Ative quando Traefik, nginx ou Caddy usa as portas 80 e 443.",
+    "portHint": "Atrás de um proxy, informe a porta dos clientes (geralmente 443)."
   },
   "acmeBlocked": {
     "title": "Certificados reais não podem ser emitidos daqui",

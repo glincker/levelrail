@@ -1,11 +1,10 @@
-import { SelectedMark, selectableCardClass } from './ui/selectable-card'
+import { LiftCheck } from './ui/lift-check'
 import { SectionTitle } from '@/components/ui/typography'
 import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SearchGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
 import {
   DATABASE_FAMILIES,
   type DatabaseFamily,
@@ -192,12 +191,10 @@ export function DatabasePicker({
         onClick={() => {
           onSelect(entry)
         }}
-        className={cn(
-          'flex h-full flex-col items-start gap-3 rounded-lg p-3 text-left',
-          selectableCardClass(selected, !selected ? 'bg-card' : undefined),
-        )}
+        data-selected={selected}
+        className="glinr-lift flex h-full flex-col items-start gap-3 p-3 text-left outline-none"
       >
-        <SelectedMark selected={selected} />
+        {selected ? <LiftCheck /> : null}
         <span className="flex w-full items-center gap-3">
           <EngineTile entry={entry} />
           <span className="text-sm font-medium text-foreground">

@@ -87,6 +87,18 @@ func (s Store) Get(ctx context.Context, name string) (Config, bool, error) {
 	return cfg, true, nil
 }
 
+// ValidateCredential checks the shape of a composite credential for typ; the error never echoes it.
+func ValidateCredential(typ, token string) error {
+	var err error
+	switch typ {
+	case TypeAWSSM, TypeAWSSSM:
+		_, err = ParseAWSCredentials(token)
+	case TypeAzureKV:
+		_, err = ParseAzureCredentials(token)
+	}
+	return err
+}
+
 // HasToken reports whether a token is stored for name.
 func (s Store) HasToken(ctx context.Context, name string) bool {
 	ok, err := s.Secrets.Exists(ctx, OwnerKey, tokenPrefix+suffix(name))
@@ -122,8 +134,8 @@ func (s Store) Put(ctx context.Context, cfg Config, token string, grace time.Dur
 			return Config{}, fmt.Errorf("machine identity credential must be %s<clientId>:<clientSecret>", IdentityPrefix)
 		}
 	}
-	if cfg.Type == TypeAWSSM && token != "" {
-		if _, err := ParseAWSCredentials(token); err != nil {
+	if token != "" {
+		if err := ValidateCredential(cfg.Type, token); err != nil {
 			return Config{}, err
 		}
 	}

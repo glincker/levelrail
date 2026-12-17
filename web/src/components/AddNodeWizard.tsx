@@ -1,7 +1,4 @@
-import {
-  SelectedMark,
-  selectableCardClass,
-} from '@/components/ui/selectable-card'
+import { LiftCheck } from '@/components/ui/lift-check'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '../lib/apiError'
@@ -307,12 +304,10 @@ function WizardBody({
                 type="button"
                 onClick={() => setSize(s.id)}
                 aria-pressed={size === s.id}
-                className={selectableCardClass(
-                  size === s.id,
-                  'flex w-full items-center justify-between rounded-lg p-3 pr-7 text-left text-sm',
-                )}
+                data-selected={size === s.id}
+                className="glinr-lift flex w-full items-center justify-between p-3 pr-9 text-left text-sm outline-none"
               >
-                <SelectedMark selected={size === s.id} />
+                {size === s.id ? <LiftCheck /> : null}
                 <span>
                   {s.name} &middot; {s.vcpus} vCPU &middot;{' '}
                   {(s.memory_mb / 1024).toFixed(0)} GB RAM &middot; {s.disk_gb}{' '}

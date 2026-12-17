@@ -18,6 +18,8 @@ type appUpdateResponse struct {
 	appResource
 	RebuildRequired bool     `json:"rebuild_required,omitempty"`
 	RebuildKeys     []string `json:"rebuild_keys,omitempty"`
+	// Warning says a new image could not be verified; the change is saved anyway.
+	Warning string `json:"warning,omitempty"`
 }
 
 // handleUpdateApp changes an app's settings such as image, port, resources and project.
@@ -158,6 +160,25 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	// Looked up before ports and quota are reserved, so a slow registry holds neither.
+	credentialID := existing.RegistryCredentialID
+	if sent["registry_credential"] {
+		id, credOK := rt.resolveCreateRegistryCredential(w, r, req.RegistryCredential)
+		if !credOK {
+			return
+		}
+		credentialID = id
+	}
+	imageWarning := ""
+	if imageChanged {
+		candidate := desired
+		candidate.RegistryCredentialID = credentialID
+		var found bool
+		if imageWarning, found = rt.checkImageExists(r.Context(), *existing, candidate); !found {
+			writeImageNotFound(w, desired.Image)
+			return
+		}
+	}
 	portsRelease, portsOK := rt.admitPublishedPorts(w, r, appID, []store.DesiredService{*existing}, []store.DesiredService{desired})
 	if !portsOK {
 		return
@@ -175,10 +196,6 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 	desired.Egress = existing.Egress
 	preserveUnsentAppFields(&desired, *existing, req, imageChanged)
 	if sent["registry_credential"] {
-		credentialID, credOK := rt.resolveCreateRegistryCredential(w, r, req.RegistryCredential)
-		if !credOK {
-			return
-		}
 		desired.RegistryCredentialID = credentialID
 	}
 	contractDone, contractOK := rt.envContractWriteGuardService(w, r, existing, &desired)
@@ -261,7 +278,7 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 	rt.attachSecretPolicy(r.Context(), &req, desired)
 	keys := buildTimeEnvChanges(existing.Env, desired.Env)
 	rt.changes.Publish(changeApps, name)
-	writeJSON(w, http.StatusOK, appUpdateResponse{appResource: req, RebuildRequired: len(keys) > 0, RebuildKeys: keys})
+	writeJSON(w, http.StatusOK, appUpdateResponse{appResource: req, RebuildRequired: len(keys) > 0, RebuildKeys: keys, Warning: imageWarning})
 }
 
 // addedEnvNames lists the env names req introduces; names the app already holds never block a save.

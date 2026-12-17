@@ -49,6 +49,8 @@ type Config struct {
 	ownedPorts []int
 	// reloadDrain is how long a load waits for just accepted connections.
 	reloadDrain time.Duration
+	// libraryServed is every host an own library certificate serves in this config.
+	libraryServed map[string]LibraryCert
 }
 
 // AdminConfig configures Caddy's admin API endpoint. Leaving Listen empty
@@ -146,8 +148,20 @@ type Server struct {
 
 // TLSConnectionPolicy mirrors the Caddy fields of a catch-all TLS connection policy that this package sets.
 type TLSConnectionPolicy struct {
-	ProtocolMin  string   `json:"protocol_min,omitempty"`
-	CipherSuites []string `json:"cipher_suites,omitempty"`
+	Match         *TLSPolicyMatch   `json:"match,omitempty"`
+	CertSelection *TLSCertSelection `json:"certificate_selection,omitempty"`
+	ProtocolMin   string            `json:"protocol_min,omitempty"`
+	CipherSuites  []string          `json:"cipher_suites,omitempty"`
+}
+
+// TLSPolicyMatch is the tls.handshake_match map; only the sni matcher is used.
+type TLSPolicyMatch struct {
+	SNI []string `json:"sni,omitempty"`
+}
+
+// TLSCertSelection pins a policy to loaded certificates carrying one of the tags.
+type TLSCertSelection struct {
+	AnyTag []string `json:"any_tag,omitempty"`
 }
 
 // AutoHTTPSConfig mirrors Caddy's automatic_https server field. See the
@@ -155,6 +169,8 @@ type TLSConnectionPolicy struct {
 type AutoHTTPSConfig struct {
 	Disabled     bool `json:"disable,omitempty"`
 	DisableRedir bool `json:"disable_redirects,omitempty"`
+	// SkipCerts lists hosts an own library certificate serves, so no automatic one is requested.
+	SkipCerts []string `json:"skip_certificates,omitempty"`
 }
 
 // Route is one matcher-set-plus-handlers pair, in Caddy's route shape.
@@ -439,6 +455,8 @@ type TLSApp struct {
 	// tls.certificates namespace). This package only ever sets the
 	// "load_pem" key (see CertKeyPEMPair), for BYO TLS certificates.
 	Certificates CertificatesConfig `json:"certificates,omitempty"`
+	// DisableOCSPStapling turns stapling off for loaded (not automated) certificates.
+	DisableOCSPStapling bool `json:"disable_ocsp_stapling,omitempty"`
 }
 
 // CertificatesConfig is the wire shape for TLSApp.Certificates: each key

@@ -33,6 +33,7 @@ import (
 	"github.com/glincker/levelrail/internal/gpu"
 	"github.com/glincker/levelrail/internal/hetznerhub"
 	"github.com/glincker/levelrail/internal/hostdiag"
+	"github.com/glincker/levelrail/internal/imageupdate"
 	ingressdriver "github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/nodefailure"
 	"github.com/glincker/levelrail/internal/reconcile"
@@ -238,6 +239,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		api.WithDeployLogQuerier(telemetryDB),
 		api.WithDeployRecorder(deployRecorder),
 		api.WithDeploySafety(db, client),
+		api.WithImageCheck(imageupdate.HTTPTagLister{}),
 		api.WithPublishLocks(db),
 		api.WithDeployMaxConcurrent(deployMaxConcurrent(logger)),
 		api.WithWakeToken(appWakeToken()),

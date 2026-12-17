@@ -28,6 +28,8 @@ const (
 
 // accessFacts is everything the domain suggestion is derived from.
 type accessFacts struct {
+	// internalSuffixes is the live ingress.internal_suffixes list.
+	internalSuffixes []string
 	// requestHost is set only for a root caller; it is the host they reached the dashboard on.
 	requestHost string
 	viaTunnel   bool
@@ -60,10 +62,10 @@ type accessSuggestion struct {
 }
 
 // publicName reports a real domain name: not an IP, local name or wildcard DNS service host.
-func publicName(h string) bool {
+func publicName(h string, internal ...string) bool {
 	// ref: d5d8e7f55bdf
 	h = strings.ToLower(h)
-	if !ingress.ACMEIssuable(h) || strings.Contains(h, "*") {
+	if !ingress.ACMEIssuable(h, internal...) || strings.Contains(h, "*") {
 		return false
 	}
 	for _, p := range ingress.DNSProviders() {
@@ -84,7 +86,7 @@ func urlHost(raw string) string {
 
 // dashboardHostCandidate prefers the host the operator is on, else the only tunnel hostname that no app claims.
 func dashboardHostCandidate(f accessFacts) (host, why string) {
-	if f.requestHostServed && publicName(f.requestHost) && !f.claimed[f.requestHost] {
+	if f.requestHostServed && publicName(f.requestHost, f.internalSuffixes...) && !f.claimed[f.requestHost] {
 		if f.viaTunnel {
 			return f.requestHost, "you are signed in to the dashboard at this host through the Cloudflare tunnel"
 		}
@@ -92,7 +94,7 @@ func dashboardHostCandidate(f accessFacts) (host, why string) {
 	}
 	var free []string
 	for _, h := range f.tunnelHosts {
-		if publicName(h) && !f.claimed[h] {
+		if publicName(h, f.internalSuffixes...) && !f.claimed[h] {
 			free = append(free, h)
 		}
 	}
@@ -103,12 +105,12 @@ func dashboardHostCandidate(f accessFacts) (host, why string) {
 }
 
 // commonAppsBase is the parent domain most apps already share.
-func commonAppsBase(domains []store.ServiceDomain) (base string, apps int) {
+func commonAppsBase(domains []store.ServiceDomain, internal ...string) (base string, apps int) {
 	byParent := map[string]map[string]bool{}
 	for _, d := range domains {
 		host := comparableHost(d.Domain)
 		_, parent, found := strings.Cut(host, ".")
-		if !found || !publicName(host) || !publicName(parent) {
+		if !found || !publicName(host, internal...) || !publicName(parent, internal...) {
 			continue
 		}
 		if _, err := publicsuffix.EffectiveTLDPlusOne(parent); err != nil {
@@ -133,7 +135,7 @@ func suggestAccess(f accessFacts) accessSuggestion {
 	s := accessSuggestion{Changes: []accessChange{}, Notes: []string{}}
 	host, why := dashboardHostCandidate(f)
 	if host != "" {
-		if cur := urlHost(f.dashboardURL); cur == "" || !publicName(cur) {
+		if cur := urlHost(f.dashboardURL); cur == "" || !publicName(cur, f.internalSuffixes...) {
 			// The saved URL turns on refusal of plain HTTP sign-in, so https must already work.
 			if f.httpsOK {
 				s.Changes = append(s.Changes, accessChange{Field: accessFieldDashboardURL, From: f.dashboardURL, To: "https://" + host, Why: why})
@@ -145,12 +147,12 @@ func suggestAccess(f accessFacts) accessSuggestion {
 			}
 		}
 		onCurrentPrimary := f.primary != "" && f.requestHost == comparableHost(f.primary)
-		if !publicName(f.primary) && !onCurrentPrimary {
+		if !publicName(f.primary, f.internalSuffixes...) && !onCurrentPrimary {
 			s.Changes = append(s.Changes, accessChange{Field: accessFieldPrimary, From: f.primary, To: host, Why: why})
 		}
 	}
 	if f.appsBase == "" {
-		if base, n := commonAppsBase(f.appDomains); base != "" && !f.claimed[base] {
+		if base, n := commonAppsBase(f.appDomains, f.internalSuffixes...); base != "" && !f.claimed[base] {
 			s.Changes = append(s.Changes, accessChange{
 				Field: accessFieldAppsBase, From: "", To: base,
 				Why: strconv.Itoa(n) + " apps already use hostnames under this domain, new apps would get one too",

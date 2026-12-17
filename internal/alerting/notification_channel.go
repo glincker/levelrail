@@ -315,6 +315,9 @@ func (d *DeployDispatcher) SendNotice(ctx context.Context, c NotificationChannel
 	return d.sendSystemNotice(ctx, c, text)
 }
 
+// Store is the alerting database the dispatcher sends from.
+func (d *DeployDispatcher) Store() *DB { return d.db }
+
 // SendSystemNotice skips the audience check for notices about the channels themselves; the caller must only pick channels of the failing channel's own project.
 func (d *DeployDispatcher) SendSystemNotice(ctx context.Context, c NotificationChannel, text string) error {
 	return d.sendSystemNotice(ctx, c, text)

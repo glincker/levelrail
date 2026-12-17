@@ -345,7 +345,11 @@
     }
   },
   "logDrain": {
-    "advanced": "高级"
+    "advanced": "高级",
+    "typeSplunk": "Splunk HEC",
+    "splunkHint": "每批日志行以 Splunk HEC 事件形式发送。",
+    "typeElasticsearch": "Elasticsearch 或 OpenSearch",
+    "elasticsearchHint": "每批日志行通过 bulk API 发送，出错时按退避策略重试。"
   },
   "agentListing": {
     "title": "添加到你的编码代理",

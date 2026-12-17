@@ -30,7 +30,6 @@ import {
   useSelfAvatarVersion,
 } from '../../queries/accountAvatar'
 import { teamListQueryOptions } from '../../queries/teams'
-import { TeamRoleBadge } from '../teams/TeamRoleBadge'
 
 // The dialog chunk loads on first open so it never weighs on the first paint.
 const SidebarCustomizeDialog = lazy(() =>
@@ -42,19 +41,21 @@ const SidebarCustomizeDialog = lazy(() =>
 const AccountMenuBody = lazy(() => import('./AccountMenuBody'))
 
 const FOOTER_BUTTON =
-  'inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-sidebar-foreground/70 outline-hidden transition-colors duration-150 hover:bg-state-accent/10 hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring motion-reduce:transition-none pointer-coarse:size-9 [&_svg]:size-4 [&_svg]:shrink-0'
+  'inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-sidebar-foreground/70 outline-hidden transition-colors duration-150 hover:bg-state-accent/10 hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring motion-reduce:transition-none pointer-coarse:size-9 [&_svg]:size-4 [&_svg]:shrink-0'
 
 function FooterTip({
   label,
+  side,
   children,
 }: {
   label: string
+  side: 'top' | 'right'
   children: ReactElement
 }) {
   return (
     <Tooltip>
       <TooltipTrigger render={children} />
-      <TooltipContent side="top">{label}</TooltipContent>
+      <TooltipContent side={side}>{label}</TooltipContent>
     </Tooltip>
   )
 }
@@ -66,7 +67,8 @@ export function AccountMenu({
   showCustomize?: boolean
 }) {
   const { t } = useTranslation()
-  const { state } = useSidebar()
+  const { t: tTeams } = useTranslation('teams')
+  const { state, isMobile } = useSidebar()
   const [customizeOpen, setCustomizeOpen] = useState(false)
   const settingsActive = useRouterState({
     select: (r) => r.location.pathname.startsWith('/settings'),
@@ -90,27 +92,36 @@ export function AccountMenu({
       size="sm"
     />
   )
-  const subline = role ? (
-    <TeamRoleBadge role={role} />
-  ) : email ? (
-    <span className="truncate text-xs text-sidebar-foreground/60">{email}</span>
-  ) : null
+  const subline = role ? tTeams(`roles.${role}`) : email
+  const tipSide = state === 'collapsed' && !isMobile ? 'right' : 'top'
   return (
-    <div className="flex items-center gap-0.5">
+    <div className="flex items-center gap-1 group-data-[collapsible=icon]:flex-col">
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
             <SidebarMenuButton
               size="lg"
-              tooltip={name}
-              className="h-9 min-w-0 flex-1 gap-2 !p-1.5"
+              tooltip={[name, subline].filter(Boolean).join(' · ')}
+              className="h-11 min-w-0 flex-1 gap-2 !p-2 group-data-[collapsible=icon]:flex-none group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:!p-1.5"
             />
           }
         >
           {avatar}
           <span className="flex min-w-0 flex-col items-start text-left group-data-[collapsible=icon]:hidden">
-            <span className="truncate text-sm font-medium">{name}</span>
-            {subline}
+            <span
+              title={name}
+              className="max-w-full truncate text-sm leading-4 font-medium"
+            >
+              {name}
+            </span>
+            {subline ? (
+              <span
+                title={role ? tTeams(`roles.${role}Hint`) : subline}
+                className="max-w-full truncate text-xs leading-4 text-sidebar-foreground/60"
+              >
+                {subline}
+              </span>
+            ) : null}
           </span>
         </DropdownMenuTrigger>
         <DropdownMenuContent
@@ -139,8 +150,8 @@ export function AccountMenu({
           </Suspense>
         </DropdownMenuContent>
       </DropdownMenu>
-      <div className="flex shrink-0 items-center group-data-[collapsible=icon]:hidden">
-        <FooterTip label={t('shell.accountMenu.settings')}>
+      <div className="flex shrink-0 items-center gap-0.5 group-data-[collapsible=icon]:flex-col">
+        <FooterTip side={tipSide} label={t('shell.accountMenu.settings')}>
           <Link
             to="/settings"
             aria-label={t('shell.accountMenu.settings')}
@@ -153,7 +164,7 @@ export function AccountMenu({
             <SettingsGlassIcon aria-hidden="true" />
           </Link>
         </FooterTip>
-        <FooterTip label={t('shell.accountMenu.help')}>
+        <FooterTip side={tipSide} label={t('shell.accountMenu.help')}>
           <Link
             to="/help"
             aria-label={t('shell.accountMenu.help')}
@@ -163,7 +174,7 @@ export function AccountMenu({
           </Link>
         </FooterTip>
         {showCustomize ? (
-          <FooterTip label={t('shell.accountMenu.customize')}>
+          <FooterTip side={tipSide} label={t('shell.accountMenu.customize')}>
             <button
               type="button"
               aria-haspopup="dialog"

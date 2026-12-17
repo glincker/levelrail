@@ -1,9 +1,16 @@
 import { useEffect } from 'react'
 import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { FlaskConicalGlassIcon } from '@thesvg/ui-react'
+import { FlaskConicalGlassIcon, ServerGlassIcon } from '@thesvg/ui-react'
 import { Banner } from '@/components/ui/banner'
 import { Button } from '@/components/ui/button'
+import {
+  SettingsPage,
+  SettingsPageIndex,
+  SettingsSectionList,
+} from '../../components/settingsKit/settingsPage'
+import { SettingsSection } from '../../components/settingsKit/SettingsSection'
+import { holdInView } from '../../components/settingsKit/holdInView'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { toast } from '@/components/ui/toast'
 import { BetaFeatureCard } from '@/components/settings/BetaFeatureCard'
@@ -53,7 +60,7 @@ const DETAIL_KEYS: Partial<Record<string, DetailKey>> = {
 }
 
 function BetaFeaturesPage() {
-  const { t } = useTranslation('betaFeatures')
+  const { t } = useTranslation(['betaFeatures', 'settingsSections'])
   const { t: tAdvisor } = useTranslation('resourceAdvisor')
   const router = useRouter()
   const { feature: focus, from } = Route.useSearch()
@@ -64,9 +71,14 @@ function BetaFeaturesPage() {
 
   useEffect(() => {
     if (!focus) return
-    document
-      .getElementById(`feature-${focus}`)
-      ?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
+    const el = document.getElementById(`feature-${focus}`)
+    if (!el) return
+    // Holds the row in view while sections above it finish laying out; plain scroll where observers are missing.
+    if (typeof ResizeObserver === 'undefined' || !window.matchMedia) {
+      el.scrollIntoView?.({ block: 'center' })
+      return
+    }
+    return holdInView(el)
   }, [focus, features.length])
 
   function toggle(id: string, name: string, enabled: boolean) {
@@ -129,36 +141,49 @@ function BetaFeaturesPage() {
         </>
       }
     >
-      <ServerProfileCard />
-      {groupByMaturity(features).map((group) => (
-        <section
-          key={group.maturity}
-          aria-labelledby={`beta-group-${group.maturity}`}
-          className="space-y-3"
-        >
-          <h2
-            id={`beta-group-${group.maturity}`}
-            className="text-sm font-medium text-foreground"
-          >
-            {t(`groups.${group.maturity}`)}
-          </h2>
-          {group.items.map((f) => {
-            const detailKey = DETAIL_KEYS[f.id]
-            return (
-              <BetaFeatureCard
-                key={f.id}
-                feature={f}
-                highlighted={f.id === focus}
-                pending={setFeature.isPending}
-                onToggle={(enabled) => {
-                  toggle(f.id, f.name, enabled)
-                }}
-                detail={detailKey ? tAdvisor(detailKey) : undefined}
-              />
-            )
-          })}
-        </section>
-      ))}
+      <SettingsPage pageKey="settings-beta-features">
+        <div className="space-y-3">
+          <SettingsPageIndex
+            label={t('betaFeaturesPage.sections.index', {
+              ns: 'settingsSections',
+            })}
+          />
+          <SettingsSectionList>
+            <ServerProfileCard />
+            {groupByMaturity(features).map((group) => (
+              <SettingsSection
+                key={group.maturity}
+                id={`group-${group.maturity}`}
+                icon={<ServerGlassIcon size="1.4em" aria-hidden="true" />}
+                title={t(`groups.${group.maturity}`)}
+                summary={t('betaFeaturesPage.sections.groupSummary', {
+                  ns: 'settingsSections',
+                  on: group.items.filter((f) => f.enabled).length,
+                  total: group.items.length,
+                })}
+                modified={group.items.some((f) => f.id === focus)}
+                keywords={group.items.map((f) => f.name).join(' ')}
+              >
+                {group.items.map((f) => {
+                  const detailKey = DETAIL_KEYS[f.id]
+                  return (
+                    <BetaFeatureCard
+                      key={f.id}
+                      feature={f}
+                      highlighted={f.id === focus}
+                      pending={setFeature.isPending}
+                      onToggle={(enabled) => {
+                        toggle(f.id, f.name, enabled)
+                      }}
+                      detail={detailKey ? tAdvisor(detailKey) : undefined}
+                    />
+                  )
+                })}
+              </SettingsSection>
+            ))}
+          </SettingsSectionList>
+        </div>
+      </SettingsPage>
     </PageTemplate>
   )
 }

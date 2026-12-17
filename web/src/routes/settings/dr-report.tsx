@@ -11,12 +11,11 @@ import {
 } from '@thesvg/ui-react'
 import { PageHeader } from '@/components/shell/PageHeader'
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+  SettingsPage,
+  SettingsPageIndex,
+  SettingsSectionList,
+} from '../../components/settingsKit/settingsPage'
+import { SettingsSection } from '../../components/settingsKit/SettingsSection'
 import { Banner } from '@/components/ui/banner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -64,6 +63,7 @@ function reasonLabel(reason: string, t: TFunction<'settings'>): string {
 
 function DrReportPage() {
   const { t } = useTranslation('settings')
+  const { t: ts } = useTranslation('settingsSections')
   const { data: saved, isLoading } = useRehydrateReport()
   const plan = useRehydratePlan()
   const run = useRehydrateRun()
@@ -99,105 +99,132 @@ function DrReportPage() {
         />
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t('rehydrate.actionsTitle')}</CardTitle>
-          <CardDescription>{t('rehydrate.actionsDescription')}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={allowStale}
-              onChange={(e) => setAllowStale(e.target.checked)}
-            />
-            {t('rehydrate.allowStale')}
-          </label>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant="outline"
-              disabled={plan.isPending || running}
-              onClick={() =>
-                plan.mutate(allowStale, {
-                  onError: (err) =>
-                    toast.add({ title: err.message, type: 'error' }),
-                })
+      <SettingsPage pageKey="settings-dr-report">
+        <div className="space-y-3">
+          <SettingsPageIndex label={ts('drReportPage.sections.index')} />
+          <SettingsSectionList>
+            <SettingsSection
+              id="rehydrate"
+              icon={<PlayGlassIcon size="1.4em" aria-hidden="true" />}
+              title={t('rehydrate.actionsTitle')}
+              description={t('rehydrate.actionsDescription')}
+              summary={
+                running
+                  ? t('rehydrate.state.running')
+                  : ts('drReportPage.sections.rehydrate.summaryIdle')
+              }
+              keywords={ts('drReportPage.sections.rehydrate.keywords')}
+              attention={
+                running ? { label: t('rehydrate.state.running') } : undefined
               }
             >
-              <RotateCcwGlassIcon size="1.4em" data-icon="inline-start" />
-              {t('rehydrate.plan')}
-            </Button>
-            {!confirming ? (
-              <Button disabled={running} onClick={() => setConfirming(true)}>
-                <PlayGlassIcon size="1.4em" data-icon="inline-start" />
-                {t('rehydrate.run')}
-              </Button>
-            ) : null}
-          </div>
-          {confirming ? (
-            <Banner variant="warning" title={t('rehydrate.confirmTitle')}>
-              <p className="text-sm">{t('rehydrate.confirmBody')}</p>
-              <div className="mt-3 flex gap-2">
-                <Button
-                  variant="destructive"
-                  disabled={run.isPending}
-                  onClick={onRun}
-                >
-                  {t('rehydrate.confirm')}
-                </Button>
-                <Button variant="ghost" onClick={() => setConfirming(false)}>
-                  {t('rehydrate.cancel')}
-                </Button>
+              <div className="space-y-4 p-4">
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={allowStale}
+                    onChange={(e) => setAllowStale(e.target.checked)}
+                  />
+                  {t('rehydrate.allowStale')}
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    variant="outline"
+                    disabled={plan.isPending || running}
+                    onClick={() =>
+                      plan.mutate(allowStale, {
+                        onError: (err) =>
+                          toast.add({ title: err.message, type: 'error' }),
+                      })
+                    }
+                  >
+                    <RotateCcwGlassIcon size="1.4em" data-icon="inline-start" />
+                    {t('rehydrate.plan')}
+                  </Button>
+                  {!confirming ? (
+                    <Button
+                      disabled={running}
+                      onClick={() => setConfirming(true)}
+                    >
+                      <PlayGlassIcon size="1.4em" data-icon="inline-start" />
+                      {t('rehydrate.run')}
+                    </Button>
+                  ) : null}
+                </div>
+                {confirming ? (
+                  <Banner variant="warning" title={t('rehydrate.confirmTitle')}>
+                    <p className="text-sm">{t('rehydrate.confirmBody')}</p>
+                    <div className="mt-3 flex gap-2">
+                      <Button
+                        variant="destructive"
+                        disabled={run.isPending}
+                        onClick={onRun}
+                      >
+                        {t('rehydrate.confirm')}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => setConfirming(false)}
+                      >
+                        {t('rehydrate.cancel')}
+                      </Button>
+                    </div>
+                  </Banner>
+                ) : null}
               </div>
-            </Banner>
-          ) : null}
-        </CardContent>
-      </Card>
+            </SettingsSection>
 
-      {isLoading ? null : report ? (
-        <ReportCard report={report} />
-      ) : (
-        <EmptyState
-          compact
-          icon={<InboxGlassIcon className="size-5" />}
-          title={t('rehydrate.empty')}
-        />
-      )}
+            {isLoading ? null : report ? (
+              <ReportCard report={report} />
+            ) : (
+              <SettingsSection
+                id="report"
+                icon={
+                  <ClipboardListGlassIcon size="1.4em" aria-hidden="true" />
+                }
+                title={ts('drReportPage.sections.report.title')}
+                summary={t('rehydrate.empty')}
+                keywords={ts('drReportPage.sections.report.keywords')}
+              >
+                <EmptyState
+                  compact
+                  icon={<InboxGlassIcon className="size-5" />}
+                  title={t('rehydrate.empty')}
+                />
+              </SettingsSection>
+            )}
+          </SettingsSectionList>
+        </div>
+      </SettingsPage>
     </div>
   )
 }
 
 function ReportCard({ report }: { report: RehydrateReport }) {
   const { t } = useTranslation('settings')
+  const { t: ts } = useTranslation('settingsSections')
   const s = report.summary
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          {t(`rehydrate.mode.${report.mode}`)}
-          {': '}
-          {t(`rehydrate.state.${report.state}`)}
-        </CardTitle>
-        <CardDescription>
-          {t('rehydrate.summary', {
-            restorable: s.restorable,
-            succeeded: s.succeeded,
-            failed: s.failed,
-            blocked: s.blocked,
-            skipped: s.skipped,
-            window: formatDuration(s.worst_backup_age_seconds),
-          })}
-          {s.estimate_seconds ? (
-            <>
-              {' '}
-              {t('rehydrate.estimate', {
-                time: formatDuration(s.estimate_seconds),
-              })}
-            </>
-          ) : null}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+    <SettingsSection
+      id="report"
+      icon={<ClipboardListGlassIcon size="1.4em" aria-hidden="true" />}
+      title={`${t(`rehydrate.mode.${report.mode}`)}: ${t(`rehydrate.state.${report.state}`)}`}
+      keywords={ts('drReportPage.sections.report.keywords')}
+      modified
+      description={`${t('rehydrate.summary', {
+        restorable: s.restorable,
+        succeeded: s.succeeded,
+        failed: s.failed,
+        blocked: s.blocked,
+        skipped: s.skipped,
+        window: formatDuration(s.worst_backup_age_seconds),
+      })}${
+        s.estimate_seconds
+          ? ` ${t('rehydrate.estimate', { time: formatDuration(s.estimate_seconds) })}`
+          : ''
+      }`}
+    >
+      <div className="p-4">
         {report.items.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             {t('rehydrate.noItems')}
@@ -227,7 +254,7 @@ function ReportCard({ report }: { report: RehydrateReport }) {
             ))}
           </ul>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </SettingsSection>
   )
 }

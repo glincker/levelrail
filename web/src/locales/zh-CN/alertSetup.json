@@ -36,6 +36,7 @@
     "generic": "通用",
     "colName": "名称",
     "disabled": "已禁用",
+    "autoDisabled": "已由 Levelrail 关闭",
     "colState": "状态",
     "stateFiring": "触发中",
     "statePending": "待定",

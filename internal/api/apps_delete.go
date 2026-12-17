@@ -246,6 +246,10 @@ func (rt *Router) deleteAppGuarded(ctx context.Context, name string, guard func(
 	for _, a := range attached {
 		rt.deleteAttachedSecret(context.WithoutCancel(ctx), a)
 	}
+	// A deleted app must not keep deploy_failed firing.
+	if f, ok := rt.deployNotifier.(interface{ ForgetApp(app string) }); ok {
+		f.ForgetApp(name)
+	}
 	credErr := rt.removeAppCredentials(ctx, name, integrationNS)
 	if soft == nil && rt.secrets != nil {
 		if err := rt.secrets.DeleteAll(ctx, store.TraceIngestSecretsKey(name)); err != nil {

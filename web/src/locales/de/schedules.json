@@ -5,7 +5,7 @@
   "error": "Zeitpläne konnten nicht geladen werden.",
   "retry": "Erneut versuchen",
   "emptyTitle": "Nichts geplant",
-  "emptyDescription": "Backups, Jobs, Neustarts, Deployments, Ruhezeiten und Wartungsfenster erscheinen hier.",
+  "emptyDescription": "Backups, Jobs, Neustarts, Deployments, Pipeline-Läufe, Ruhezeiten und Wartungsfenster erscheinen hier.",
   "truncated": "Einige Zeitpläne haben mehr Läufe als angezeigt.",
   "kinds": {
     "backup": "Backup",
@@ -14,6 +14,7 @@
     "deploy": "Deployment",
     "sleep": "Ruhezustand",
     "wake": "Aufwecken",
-    "maintenance": "Wartung"
+    "maintenance": "Wartung",
+    "pipeline": "Pipeline"
   }
 }

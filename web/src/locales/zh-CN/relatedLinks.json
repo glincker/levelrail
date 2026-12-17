@@ -23,6 +23,8 @@
     "sessionPolicy": "会话策略",
     "tokens": "API 令牌",
     "traffic": "流量",
-    "vault": "密钥库"
+    "vault": "密钥库",
+    "trustedCas": "受信任的 CA",
+    "ownCertificates": "自有证书"
   }
 }

@@ -47,6 +47,11 @@ export interface AppImportVolumeEntry {
 }
 
 export interface AppImportDatabase {
+  engine?: string
+  version?: string
+  managed?: boolean
+  create?: boolean
+  new_name?: string
   source_id: string
   name: string
   host: string
@@ -147,12 +152,7 @@ export interface AppImportSession {
   connected: boolean
   running: boolean
   items: AppImportItem[]
-  databases: {
-    source_id: string
-    name: string
-    host: string
-    target?: string
-  }[]
+  databases: AppImportDatabase[]
   preflight?: AppImportPreflight
   counts: Record<string, number>
   states: Record<string, number>
@@ -169,6 +169,10 @@ export interface AppImportSource {
   snapshot?: string
   // dokku: the app the env dump belongs to.
   dokku_app_name?: string
+  // compose: the project everything is created in.
+  project?: string
+  // compose: database services are only created when this is "managed".
+  databases?: 'managed' | 'skip'
   allow_loopback?: boolean
   allow_private?: boolean
   insecure_tls?: boolean
@@ -325,6 +329,7 @@ export interface AppImportPlanUpdate {
   selected?: string[]
   collision?: 'suffix' | 'skip'
   step?: AppImportStep
+  skip_databases?: string[]
 }
 
 export function usePutAppImportPlan() {

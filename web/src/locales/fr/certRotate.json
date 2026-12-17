@@ -1,0 +1,68 @@
+{
+  "title": "Renouveler les certificats",
+  "description": "Remplacez plusieurs certificats en une seule exécution avec aperçu. Chacun est vérifié et annulé séparément en cas d'échec.",
+  "planning": "Préparation du plan",
+  "select": "Sélectionner",
+  "cancelSelect": "Annuler",
+  "selectShown": "Sélectionner les {{count}} affichés",
+  "rotateSelected": "Renouveler {{count}}",
+  "pick": "Sélectionner {{domain}}",
+  "menu": {
+    "rotate": "Renouveler ce certificat",
+    "rotateIssuer": "Renouveler tous ceux de cet émetteur"
+  },
+  "alsoKey": "Aussi tout ce qui utilise cette clé",
+  "alsoIssuer": "Aussi tout ce qui vient de cet émetteur",
+  "group": {
+    "reissue_acme": {
+      "title": "Nouveau certificat automatique ({{count}})",
+      "body": "Le certificat stocké est supprimé et un nouveau est demandé aussitôt."
+    },
+    "replace_upload": {
+      "title": "Remplacer par de nouveaux fichiers ({{count}})",
+      "body": "Échange avec un contrôle de handshake sur chaque hôte, annulé si l'un échoue."
+    },
+    "company_ca_request": {
+      "title": "Demander à votre AC ({{count}})",
+      "body": "Une nouvelle clé et une demande de signature sont créées. Rien ne change tant que vous ne terminez pas chacune."
+    },
+    "upload_needed": {
+      "title": "Envoi nécessaire ({{count}})",
+      "body": "Ces certificats d'hôte ont été envoyés à la main. Envoyez-en un nouveau pour chacun."
+    }
+  },
+  "risk": {
+    "low": "Risque faible",
+    "medium": "Bascule tout de suite"
+  },
+  "haveFiles": "J'ai de nouveaux fichiers",
+  "askCa": "Demander à mon AC",
+  "certFile": "Nouveau certificat",
+  "keyFile": "Nouvelle clé privée",
+  "filesMissing": "Ajoutez d'abord les fichiers",
+  "hostsAtRisk": "Hôtes qui changent de certificat ({{count}})",
+  "keepGoing": "Continuer si l'un échoue",
+  "confirmLost": "Autoriser des hôtes à ne plus être servis",
+  "start": "Renouveler {{count}}",
+  "close": "Fermer",
+  "jobStatus": {
+    "running": "Renouvellement en cours",
+    "done": "Tout est fait",
+    "needs_action": "Terminé, certaines étapes vous attendent",
+    "failed": "Arrêté après un échec"
+  },
+  "status": {
+    "planned": "En attente",
+    "running": "En cours",
+    "done": "Terminé",
+    "pending": "Vous attend",
+    "failed": "Échec",
+    "rolled_back": "Annulé",
+    "skipped": "Non exécuté"
+  },
+  "rolledBack": "le certificat précédent est de nouveau servi",
+  "task": {
+    "complete_request": "envoyez la demande à votre AC puis terminez-la",
+    "upload_certificate": "envoyez un nouveau certificat pour cet hôte"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "title": "SSH-Schlüssel",
+  "description": "Auf diesem Konto gespeicherte öffentliche Schlüssel. Nur der öffentliche Teil wird gespeichert.",
+  "empty": "Noch keine SSH-Schlüssel.",
+  "add": "Schlüssel hinzufügen",
+  "adding": "Wird hinzugefügt...",
+  "cancel": "Abbrechen",
+  "close": "Schließen",
+  "addTitle": "SSH-Schlüssel hinzufügen",
+  "addDescription": "Fügen Sie einen öffentlichen Schlüssel im Format authorized_keys ein. Ein privater Schlüssel wird abgelehnt.",
+  "fields": {
+    "name": "Name",
+    "publicKey": "Öffentlicher Schlüssel"
+  },
+  "publicKeyPlaceholder": "ssh-ed25519 AAAA...",
+  "columns": {
+    "name": "Name",
+    "type": "Typ",
+    "fingerprint": "Fingerabdruck"
+  },
+  "remove": "Entfernen",
+  "removeTitle": "Diesen Schlüssel entfernen?",
+  "removeDescription": "{{name}} wird nicht mehr aufgeführt. Auf Servern, die dem Schlüssel bereits vertrauen, wird nichts gelöscht.",
+  "removing": "Wird entfernt...",
+  "added": "SSH-Schlüssel hinzugefügt.",
+  "removed": "SSH-Schlüssel entfernt.",
+  "copy": "Fingerabdruck kopieren",
+  "copied": "Fingerabdruck kopiert."
+}

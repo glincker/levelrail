@@ -1,0 +1,20 @@
+{
+  "title": "品牌",
+  "description": "此控制台显示的名称、强调色、徽标和链接。字段留空时使用品牌文件。",
+  "fields": {
+    "name": "产品名称",
+    "supportUrl": "支持链接",
+    "supportEmail": "支持邮箱",
+    "docsUrl": "文档链接",
+    "discussionsUrl": "社区链接",
+    "primaryColor": "强调色",
+    "primaryColorDark": "深色模式强调色",
+    "logoSvg": "徽标 (SVG)"
+  },
+  "logoHint": "纯 <svg> 元素。脚本会被拒绝。",
+  "invalidColor": "请使用六位十六进制数字，例如 #107292。",
+  "save": "保存品牌",
+  "saving": "正在保存...",
+  "reset": "重置为品牌文件",
+  "saved": "品牌已保存。"
+}

@@ -49,6 +49,10 @@ type domainDoctorInput struct {
 	Domain string `json:"domain" jsonschema:"hostname attached to the app"`
 }
 
+type domainHTTPSCheckInput struct {
+	Domain string `json:"domain" jsonschema:"hostname to check"`
+}
+
 type teamIDInput struct {
 	ID string `json:"id" jsonschema:"team id from list_teams"`
 }
@@ -216,6 +220,17 @@ func registerExpansionReadTools(server *mcp.Server, client *apiclient.Client) {
 		r, err := client.DomainDoctor(ctx, in.Name, in.Domain)
 		if err != nil {
 			return nil, apiclient.DomainDoctorReport{}, fmt.Errorf("domain doctor for %q on app %q: %w", in.Domain, in.Name, err)
+		}
+		return nil, r, nil
+	})
+
+	addTool(server, &mcp.Tool{
+		Name:        "domain_https_check",
+		Description: "Why HTTPS is broken for a domain: findings with severity and a suggested fix. Read only.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in domainHTTPSCheckInput) (*mcp.CallToolResult, apiclient.HTTPSCheck, error) {
+		r, err := client.DomainHTTPSCheck(ctx, in.Domain)
+		if err != nil {
+			return nil, apiclient.HTTPSCheck{}, fmt.Errorf("https check for %q: %w", in.Domain, err)
 		}
 		return nil, r, nil
 	})

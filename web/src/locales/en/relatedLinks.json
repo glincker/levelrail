@@ -23,6 +23,8 @@
     "sessionPolicy": "Session policy",
     "tokens": "API tokens",
     "traffic": "Traffic",
-    "vault": "Vault"
+    "vault": "Vault",
+    "trustedCas": "Trusted CAs",
+    "ownCertificates": "Own certificates"
   }
 }

@@ -1,3 +1,4 @@
+import { Summary } from '@/components/ui/summary'
 import { useTranslation } from 'react-i18next'
 import { CircleAlertGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
@@ -62,7 +63,7 @@ export function DeployExplainPanel({
       ) : null}
       {data.evidence && data.evidence.length > 0 ? (
         <details className="text-xs text-muted-foreground">
-          <summary className="cursor-pointer">{t('explain.evidence')}</summary>
+          <Summary>{t('explain.evidence')}</Summary>
           <ul className="space-y-1 pt-2">
             {data.evidence.map((e) => (
               <li key={e.id}>
@@ -75,7 +76,7 @@ export function DeployExplainPanel({
       ) : null}
       {data.last_logs && data.last_logs.length > 0 ? (
         <details className="text-xs text-muted-foreground">
-          <summary className="cursor-pointer">{t('explain.lastLogs')}</summary>
+          <Summary>{t('explain.lastLogs')}</Summary>
           <pre className="mt-2 max-h-48 overflow-auto rounded-md bg-background/60 p-2 font-mono break-words whitespace-pre-wrap">
             {data.last_logs.join('\n')}
           </pre>

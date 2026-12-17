@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { WebhookGlassIcon } from '@thesvg/ui-react'
+import { ActivityGlassIcon, WebhookGlassIcon } from '@thesvg/ui-react'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { Badge } from '@/components/ui/badge'
 import { Banner } from '@/components/ui/banner'
@@ -13,6 +13,12 @@ import { SetupStepHint } from '@/components/getStarted/SetupStepHint'
 import { HeartbeatCard } from '../../components/settings/HeartbeatCard'
 import { showHeartbeat } from '../../lib/settingsPageState'
 import { SettingsPageTitle } from '../../components/settings/SettingsPageTitle'
+import {
+  SettingsPage,
+  SettingsPageIndex,
+  SettingsSectionList,
+} from '../../components/settingsKit/settingsPage'
+import { SettingsSection } from '../../components/settingsKit/SettingsSection'
 
 // Account-level, mirroring routes/settings/backup-targets.tsx: connect
 // once here, apps attach a channel by ID instead of retyping a URL.
@@ -24,7 +30,7 @@ export const Route = createFileRoute('/settings/notification-channels')({
 })
 
 function NotificationChannelsPage() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'settingsSections'])
   const { data: channels } = useSuspenseQuery(
     notificationChannelListQueryOptions(),
   )
@@ -59,15 +65,55 @@ function NotificationChannelsPage() {
           {t('channelsPage.enabledCount', { count: enabled })}
         </Badge>
       }
-      actions={<CreateNotificationChannelDialog />}
       banners={banner}
     >
-      <SetupStepHint step="notifications" />
-      <NotificationChannelTable
-        channels={channels}
-        action={<CreateNotificationChannelDialog />}
-      />
-      {showHeartbeat(channels.length) ? <HeartbeatCard /> : null}
+      <SettingsPage pageKey="settings-notification-channels">
+        <div className="space-y-3">
+          <SetupStepHint step="notifications" />
+          <SettingsPageIndex
+            label={t('notificationsPage.sections.index', {
+              ns: 'settingsSections',
+            })}
+          />
+          <SettingsSectionList>
+            <SettingsSection
+              id="channels"
+              icon={<WebhookGlassIcon className="size-4" />}
+              title={t('notificationsPage.sections.channels.title', {
+                ns: 'settingsSections',
+              })}
+              summary={t('notificationsPage.sections.channels.summary', {
+                ns: 'settingsSections',
+                count: channels.length,
+                enabled,
+              })}
+              keywords={t('notificationsPage.sections.channels.keywords', {
+                ns: 'settingsSections',
+              })}
+              actions={<CreateNotificationChannelDialog />}
+              persistentActions
+            >
+              <NotificationChannelTable channels={channels} />
+            </SettingsSection>
+            {showHeartbeat(channels.length) ? (
+              <SettingsSection
+                id="heartbeat"
+                icon={<ActivityGlassIcon className="size-4" />}
+                title={t('heartbeat.title')}
+                description={t('heartbeat.description')}
+                summary={t('notificationsPage.sections.heartbeat.summary', {
+                  ns: 'settingsSections',
+                })}
+                keywords={t('notificationsPage.sections.heartbeat.keywords', {
+                  ns: 'settingsSections',
+                })}
+              >
+                <HeartbeatCard />
+              </SettingsSection>
+            ) : null}
+          </SettingsSectionList>
+        </div>
+      </SettingsPage>
     </PageTemplate>
   )
 }

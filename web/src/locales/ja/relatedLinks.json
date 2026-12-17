@@ -23,6 +23,8 @@
     "sessionPolicy": "セッションポリシー",
     "tokens": "APIトークン",
     "traffic": "トラフィック",
-    "vault": "Vault"
+    "vault": "Vault",
+    "trustedCas": "信頼するCA",
+    "ownCertificates": "独自の証明書"
   }
 }

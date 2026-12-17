@@ -62,5 +62,11 @@
     "drill_overdue": "Le test de restauration du plan de contrôle est en retard"
   },
   "resilience": "Exercice de panne échoué",
-  "rehydrate": "Dernière reprise du serveur : {{failed}} en échec, {{blocked}} bloqués"
+  "rehydrate": "Dernière reprise du serveur : {{failed}} en échec, {{blocked}} bloqués",
+  "showMore_one": "Afficher {{count}} de plus",
+  "showMore_other": "Afficher {{count}} de plus",
+  "gapsShort_one": "{{count}} lacune",
+  "gapsShort_other": "{{count}} lacunes",
+  "expand": "Afficher les lacunes",
+  "collapse": "Masquer les lacunes"
 }

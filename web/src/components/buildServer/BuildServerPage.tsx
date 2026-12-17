@@ -10,6 +10,7 @@ import { PageHeader } from '@/components/shell/PageHeader'
 import { useCIRepos } from '../../queries/ciRepos'
 import { AddRepoDialog } from './AddRepoDialog'
 import { RepoRow } from './RepoRow'
+import { Summary } from '@/components/ui/summary'
 
 const IMPORT_COMMAND =
   'lrail pipelines import github .github/workflows --out pipelines'
@@ -54,9 +55,9 @@ export function BuildServerPage() {
         </ul>
       )}
       <details className="text-sm">
-        <summary className="cursor-pointer text-muted-foreground">
+        <Summary className="text-muted-foreground">
           {t('buildServer.importHint')}
-        </summary>
+        </Summary>
         <CodeBlock
           className="mt-2 max-w-2xl"
           code={IMPORT_COMMAND}

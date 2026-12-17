@@ -648,6 +648,8 @@ Usage:
   %[1]s models list|get|deploy|logs|delete|restart|rotate-key|gpus [flags]   AI models on GPU nodes
   %[1]s certs budget [flags]           certificates issued in the last 7 days against the warning level
   %[1]s certs ct [--run] [flags]       certificates in public Certificate Transparency logs that this server did not issue
+  %[1]s certs trust list|add|remove|bundle   your own root CAs, trusted beside the system roots
+  %[1]s certs library list|get|coverage|validate|add|replace|versions|rollback|remove   your own wildcard and internal CA certificates
   %[1]s domains list [flags]           list every app's domains in one call
   %[1]s dns zones|records|check|health-checks ...   DNS zones, records, delegation and propagation at Cloudflare or Route53
   %[1]s preview status|enable|disable|capture|prune <app> [flags]   deploy preview screenshots (opt-in per app)
@@ -838,6 +840,7 @@ Usage:
   %[1]s import record PLATFORM --url URL --out DIR [flags]   write redacted response fixtures from a source platform, see "%[1]s import record -h"
   %[1]s import gap DIR [--json]   offline: compare a recording with what the importer reads, see "%[1]s import gap -h"
   %[1]s import config [dir] [--out FILE] [--strict] [--json]   offline: propose an app.yaml from Procfile, app.json and vercel.json, see "%[1]s import config -h"
+  %[1]s import compose --file F --project P [--dry-run]   one app or managed database per compose service, see "%[1]s import compose -h"
   %[1]s import compose-ref [dir] [--write DIR] [--json]   offline: emit documents for the image services of compose files, see "%[1]s import compose-ref -h"
   %[1]s import deploy-yml|portainer|railway|do-app|cloud-run|fly|netlify|quadlet|swarm FILE [--write DIR] [--json]   offline: emit documents from a deploy.yml, a Portainer stack, a railway.json/railway.toml, a .do/app.yaml, a Cloud Run service YAML, a fly.toml, a netlify.toml, Podman Quadlet units or a Swarm stack file, see "%[1]s import railway -h"
   %[1]s import adopt discover [name] [flags]   read-only preview of containers on this host that are not managed here, see "%[1]s import adopt -h"

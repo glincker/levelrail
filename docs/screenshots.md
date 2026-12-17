@@ -28,7 +28,7 @@ The web bundle is built with demo disk-pressure thresholds (`VITE_DISK_*`), and 
 
 Before any shot is taken, `scripts/screenshots/leak_check.py` loads every page in the config and fails the run if it shows a public IP, an email, a sslip.io host, this machine's hostname, or an app error page. Private and loopback addresses are allowed. The pipeline pins demo addresses (documentation ranges) for the public host, advertise host, mesh, and app network pool so no real address reaches a shot.
 
-Each run writes every entry in `shots.yml` twice: the dark theme under the listed filename, and the light theme with a `-light` suffix (for example `app-overview-light.png`). Only the pages it can reach are captured, and output is optimized to stay under about 400 KB per image.
+Each run writes every entry in `shots.yml` twice: the OLED theme under the listed filename, the light theme with a `-light` suffix, and the regular dark theme with `-dark` for the shots listed in `darkAlso` (for example `app-overview-light.png`). Only the pages it can reach are captured, and output is optimized to stay under about 400 KB per image.
 The script runs the whole pipeline, from building binaries to capturing screenshots:
 
 ```mermaid
@@ -91,6 +91,10 @@ Use `capture.sh` for settings, setup and anything that needs real containers (lo
 
 ## Targeted refresh
 
+### Themes and file names
+
+Screens are captured in the OLED theme by default (`levelrail-theme` = `oled`, root classes `dark oled`). Names: `name.png` is OLED, `name-light.png` is light, `name-dark.png` is the regular dark theme. Existing light names are unchanged. `manifest.json` holds `defaultThemes` (oled, light) and `darkAlso`, the ids that also get `-dark` (dashboard-home, deploy-live-log, certificate-hub, ingress-settings); a shot can override with its own `themes` list. Each manifest shot has a `usedIn` list of the docs, README or site files that show it. A shot with an empty `usedIn` is skipped by default: add `--all` to `refresh.sh` or set `ALL_SHOTS=1` for `capture.sh` and `capture-demo.sh` (an explicit `ONLY` or `--ids` always captures). `THEMES=oled` limits a run to one theme. To capture only the used shots in OLED: `THEMES=oled scripts/screenshots/refresh.sh --changed --force`, or `THEMES=oled scripts/screenshots/capture-demo.sh`.
+
 `scripts/screenshots/refresh.sh` recaptures only the demo screens a change affects, instead of the whole set. `scripts/screenshots/manifest.json` maps each screenshot id to its route, viewport, scenario, output path and the source globs that affect it (plus a `shared` list such as global CSS). `manifest.hashes.json` stores a hash of each id's inputs from its last capture, so an unchanged screen costs nothing.
 
 ```
@@ -111,6 +115,19 @@ scripts/screenshots/refresh.sh --check origin/release/x     # explicit base
 ```
 
 It is `--changed --dry-run` with an exit code: 1 when a screen's sources changed since its last capture (the ids are printed), 0 otherwise. Recapture with `refresh.sh --ids <ids>` and commit the images with `manifest.hashes.json`. A screen with no stored hash counts as stale once its sources change. There is no CI job for this.
+
+## One source of truth
+
+`docs/assets/screenshots/` plus `scripts/screenshots/manifest.json` is the only place a screenshot is captured, edited or stored. The README and its translations, the docs and the scripts reference those paths and no others. Everything else is derived, never hand copied:
+
+```
+scripts/screenshots/publish.sh /path/to/out    # site WebPs (names from site-names.txt), README art inputs, canonical PNGs
+scripts/screenshots/check-single-source.sh     # read-only: lists duplicate images and references that point elsewhere
+```
+
+`publish.sh` writes only into the directory you pass (it refuses a path inside this repo), so point it at a checkout of the site or any scratch folder and copy from there. It never edits another repo. Run the check before a release next to `check-refs.sh`.
+
+The demo captures get a settled, full estate from `scripts/screenshots/demo-polish.py` (applied by `capture-demo.sh` to the scratch database only): healthy status everywhere, read and calm alerts, a served certificate check, builders, delivery metrics and build history. It never runs against a real instance.
 
 ## Files
 

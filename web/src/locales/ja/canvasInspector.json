@@ -6,6 +6,8 @@
     "deploys": "デプロイ",
     "logs": "ログ",
     "environment": "環境",
-    "domains": "ドメイン"
+    "domains": "ドメイン",
+    "metrics": "メトリクス",
+    "deploy-settings": "設定"
   }
 }

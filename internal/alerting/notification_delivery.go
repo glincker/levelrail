@@ -57,6 +57,15 @@ func (db *DB) RecordNotificationDelivery(ctx context.Context, d NotificationDeli
 	return nil
 }
 
+// CountDeliveriesByTrigger counts the records, across channels, that carry this trigger.
+func (db *DB) CountDeliveriesByTrigger(ctx context.Context, trigger string) (int, error) {
+	var n int
+	if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM notification_deliveries WHERE trigger_reason = ?`, trigger).Scan(&n); err != nil {
+		return 0, fmt.Errorf("alerting: count notification deliveries: %w", err)
+	}
+	return n, nil
+}
+
 // ChannelFailStreak counts the newest deliveries that failed in a row, looking at most limit records back, and returns the latest error.
 func (db *DB) ChannelFailStreak(ctx context.Context, channelID string, limit int) (int, string, error) {
 	rows, err := db.ListNotificationDeliveries(ctx, channelID, limit, nil)

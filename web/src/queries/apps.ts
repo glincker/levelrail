@@ -3,7 +3,9 @@
 // action can target the right keys precisely. Every route that needs app
 // data imports these instead of writing its own fetch call or query key.
 
+import { toast } from '@/components/ui/toast'
 import { inlineErrorMeta, type InlineErrorOptions } from '@/lib/inlineError'
+import { useTranslation } from 'react-i18next'
 import {
   queryOptions,
   type QueryClient,
@@ -133,7 +135,22 @@ export function useApp(name: string) {
 // there is no partial-patch endpoint. Callers (DomainEditor, EnvEditor)
 // are responsible for spreading the current app and only swapping the
 // field they actually edited.
-export async function updateApp(app: AppDetail): Promise<AppDetail> {
+export type UpdatedApp = AppDetail & { warning?: string }
+
+/** A save can go through while the registry could not confirm the new image. */
+export function useImageWarningToast() {
+  const { t } = useTranslation('appRows')
+  return ({ warning }: UpdatedApp) => {
+    if (!warning) return
+    toast.add({
+      title: t('imageUnverified'),
+      description: warning,
+      type: 'warning',
+    })
+  }
+}
+
+export async function updateApp(app: AppDetail): Promise<UpdatedApp> {
   const res = await fetch(`/api/v1/apps/${encodeURIComponent(app.name)}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
@@ -145,7 +162,7 @@ export async function updateApp(app: AppDetail): Promise<AppDetail> {
       await readErrorMessage(res, `update app failed: ${res.status}`),
     )
   }
-  return (await res.json()) as AppDetail
+  return (await res.json()) as UpdatedApp
 }
 
 // Shared mutation hook for both DomainEditor and EnvEditor: same
@@ -156,10 +173,12 @@ export async function updateApp(app: AppDetail): Promise<AppDetail> {
 // new canonical AppDetail.
 export function useUpdateApp(name: string, opts?: InlineErrorOptions) {
   const queryClient = useQueryClient()
+  const warnImage = useImageWarningToast()
   return useMutation({
     meta: inlineErrorMeta(opts),
     mutationFn: updateApp,
     onSuccess: (updated) => {
+      warnImage(updated)
       queryClient.setQueryData(appKeys.detail(name), updated)
       // The list route renders each app's domains too (AppRow), so an
       // edit here must not leave a stale copy sitting in that cache.

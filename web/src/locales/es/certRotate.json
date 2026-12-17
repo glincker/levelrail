@@ -1,0 +1,68 @@
+{
+  "title": "Rotar certificados",
+  "description": "Sustituye muchos certificados en una sola ejecución con vista previa. Cada uno se comprueba y se revierte por separado si falla.",
+  "planning": "Preparando el plan",
+  "select": "Seleccionar",
+  "cancelSelect": "Cancelar",
+  "selectShown": "Seleccionar {{count}} mostrados",
+  "rotateSelected": "Rotar {{count}}",
+  "pick": "Seleccionar {{domain}}",
+  "menu": {
+    "rotate": "Rotar este certificado",
+    "rotateIssuer": "Rotar todos de este emisor"
+  },
+  "alsoKey": "También todo lo que use esta clave",
+  "alsoIssuer": "También todo de este emisor",
+  "group": {
+    "reissue_acme": {
+      "title": "Nuevo certificado automático ({{count}})",
+      "body": "Se elimina el certificado guardado y se pide uno nuevo de inmediato."
+    },
+    "replace_upload": {
+      "title": "Sustituir con archivos nuevos ({{count}})",
+      "body": "Se cambia con una comprobación de handshake en cada host y se revierte si uno falla."
+    },
+    "company_ca_request": {
+      "title": "Pedir a su CA ({{count}})",
+      "body": "Se crean una clave nueva y una solicitud de firma. Nada cambia hasta que complete cada una."
+    },
+    "upload_needed": {
+      "title": "Falta subir ({{count}})",
+      "body": "Estos certificados de host se subieron a mano. Suba uno nuevo para cada uno."
+    }
+  },
+  "risk": {
+    "low": "Riesgo bajo",
+    "medium": "Cambia ahora"
+  },
+  "haveFiles": "Tengo archivos nuevos",
+  "askCa": "Pedir a mi CA",
+  "certFile": "Certificado nuevo",
+  "keyFile": "Clave privada nueva",
+  "filesMissing": "Añada primero los archivos",
+  "hostsAtRisk": "Hosts que cambian de certificado ({{count}})",
+  "keepGoing": "Seguir si uno falla",
+  "confirmLost": "Permitir que hosts dejen de servirse",
+  "start": "Rotar {{count}}",
+  "close": "Cerrar",
+  "jobStatus": {
+    "running": "Rotando",
+    "done": "Todo listo",
+    "needs_action": "Listo, algunos pasos esperan por usted",
+    "failed": "Detenido tras un fallo"
+  },
+  "status": {
+    "planned": "En espera",
+    "running": "En curso",
+    "done": "Hecho",
+    "pending": "Espera por usted",
+    "failed": "Falló",
+    "rolled_back": "Revertido",
+    "skipped": "No ejecutado"
+  },
+  "rolledBack": "el certificado anterior vuelve a servirse",
+  "task": {
+    "complete_request": "envíe la solicitud a su CA y complétela",
+    "upload_certificate": "suba un certificado nuevo para este host"
+  }
+}

@@ -77,6 +77,8 @@ type AppListSummary struct {
 	RestartsIncreasing bool `json:"restarts_increasing,omitempty"`
 	// DBSizeBytes is the database size for database apps Levelrail runs.
 	DBSizeBytes *int64 `json:"db_size_bytes,omitempty"`
+	// Rollout is "updating" while a new release starts and the previous one still serves.
+	Rollout string `json:"rollout,omitempty"`
 }
 
 // AppTarget is where a cluster app runs; Kind is kubernetes.
@@ -989,6 +991,8 @@ type DomainTLSCertResource struct {
 	Enabled    bool   `json:"enabled"`
 	UploadedAt string `json:"uploaded_at,omitempty"`
 	ExpiresAt  string `json:"expires_at,omitempty"`
+	// Warnings are set by an upload that was accepted with reservations.
+	Warnings []string `json:"warnings,omitempty"`
 }
 
 // SetDomainTLSCertRequest mirrors internal/api's

@@ -25,7 +25,8 @@
     "dashboardUrlFailed": "Could not save the dashboard URL.",
     "failedTitle": "Could not get a certificate",
     "enableFailed": "Could not enable HTTPS.",
-    "noHostnameKnownIp": "This server's public IP address is {{ip}}, but it has no zero-DNS hostname yet. Set APP_PUBLIC_HOST to the IP and restart, or use your own domain below."
+    "noHostnameKnownIp": "This server's public IP address is {{ip}}, but it has no zero-DNS hostname yet. Set APP_PUBLIC_HOST to the IP and restart, or use your own domain below.",
+    "issuedDetailOwn": "Issued by {{issuer}}, expires {{date}}. It comes from the library certificate {{name}}: upload a new version before it expires."
   },
   "preflight": {
     "title": "Checks before a certificate",
@@ -235,5 +236,237 @@
       "range": "\"{{entry}}\": ports must be between 1 and 65535",
       "duplicate": "\"{{entry}}\" is listed twice"
     }
+  },
+  "certHub": {
+    "title": "Certificates",
+    "description": "Every certificate your domains serve, your own uploads and the CAs you trust, in one place.",
+    "tabsLabel": "Certificate views",
+    "tab": {
+      "domains": "In use",
+      "library": "Own certificates",
+      "trust": "Trusted CAs",
+      "settings": "Settings"
+    },
+    "uploadOwn": "Upload certificate",
+    "filterLabel": "Filter certificates",
+    "filter": {
+      "all": "All",
+      "risk": "At risk",
+      "public": "Public",
+      "internal": "Internal",
+      "own": "Own",
+      "wildcard": "Wildcard"
+    },
+    "search": "Search certificates",
+    "searchPlaceholder": "Search domain, app or issuer",
+    "listLabel": "Certificates",
+    "noMatch": "No certificate matches this filter. Clear the search or pick All.",
+    "noApp": "No app",
+    "openDetail": "Open certificate details for {{domain}}",
+    "autoRenewed": "Auto renewed",
+    "unknownIssuer": "Unknown issuer",
+    "badge": {
+      "public": "Public",
+      "publicHint": "Issued by a public CA over ACME and renewed automatically.",
+      "staging": "Staging",
+      "stagingHint": "Issued by a staging CA. Browsers do not trust it.",
+      "internal": "Internal CA",
+      "internalHint": "Signed by the built-in CA. Trusted only where its root is installed.",
+      "own": "Own upload",
+      "ownHint": "A certificate you uploaded. You renew it yourself.",
+      "proxy": "Proxy managed",
+      "proxyHint": "A fronting proxy issues and renews this certificate.",
+      "wildcard": "Wildcard",
+      "wildcardHint": "Covers every subdomain at one level.",
+      "expired": "Expired",
+      "expiredHint": "Visitors see a browser warning. Renew or replace it now.",
+      "expiring": "Expiring",
+      "expiringHint": "Expires soon. Renewal should run on its own; renew now if it does not.",
+      "stalled": "Renewal stalled",
+      "stalledHint": "The last renewal attempts did not finish.",
+      "failed": "Renewal failed",
+      "failedHint": "The CA rejected the last attempt. Open details for the reason.",
+      "revoked": "Revoked",
+      "revokedHint": "The CA revoked this certificate.",
+      "unused": "No app",
+      "unusedHint": "No app or site uses this hostname any more.",
+      "pending": "Not issued",
+      "pendingHint": "No certificate has been issued for this hostname yet."
+    },
+    "source": {
+      "acme": "Automatic (ACME or internal)",
+      "custom": "Uploaded by you",
+      "proxy": "Fronting proxy"
+    },
+    "renewal": {
+      "ok": "succeeded",
+      "failed": "failed"
+    },
+    "detail": {
+      "description": "What this certificate covers, who issued it and what uses it.",
+      "facts": "Certificate facts",
+      "issuer": "Issuer",
+      "source": "Source",
+      "notIssued": "Not issued yet",
+      "validFrom": "Valid from",
+      "validTo": "Valid until",
+      "lastRenewal": "Last renewal",
+      "nextRetry": "Next retry",
+      "ocsp": "Revocation",
+      "names": "Names covered",
+      "namesCount_one": "{{count}} name covered",
+      "namesCount_other": "{{count}} names covered",
+      "connected": "Connected in Levelrail",
+      "app": "App {{name}}",
+      "openDomain": "Open domain",
+      "noApps": "No app uses this certificate.",
+      "dnsSource": "DNS source",
+      "alerts": "Expiry alerts",
+      "alertsCount_one": "Expiry alerts go to {{count}} channel",
+      "alertsCount_other": "Expiry alerts go to {{count}} channels",
+      "manageAlerts": "Manage",
+      "libraryServed": "Served by the library certificate {{name}}"
+    },
+    "cli": {
+      "title": "Do it from the CLI",
+      "domainsList": "List domains and their certificate state",
+      "ctList": "Certificates in public CT logs you did not issue",
+      "renew": "Renew the first certificate at risk",
+      "libraryList": "List your own certificates",
+      "libraryCoverage": "Which host uses which certificate",
+      "libraryValidate": "Check a certificate and key before saving",
+      "libraryAdd": "Preview adding a certificate (drop --dry-run to save)",
+      "trustList": "List trusted CAs",
+      "trustAdd": "Check a CA certificate before trusting it",
+      "trustBundle": "Download the CA bundle",
+      "budget": "Certificates issued this week",
+      "ctRun": "Run the CT log check now",
+      "tlsGet": "Show this domain's uploaded certificate state",
+      "tlsClear": "Go back to automatic certificates",
+      "tlsSet": "Serve your own certificate here",
+      "fixHttps": "Find what breaks HTTPS for this host",
+      "libraryReplace": "Preview replacing a certificate (drop --dry-run to save)",
+      "libraryRollback": "Preview serving an earlier version again",
+      "requestCreate": "Create a signing request for your company CA",
+      "requestComplete": "Upload the certificate your CA signed"
+    },
+    "info": {
+      "domains": "Click a row for details. Renew fixes most at-risk certificates in place.",
+      "library": "Wildcard and internal certificates you upload are served to every host they cover.",
+      "trust": "Root CAs added here are trusted by builds and agents in addition to the system roots.",
+      "settings": "HTTPS defaults, issuance budget and Certificate Transparency watch."
+    },
+    "ocsp": {
+      "good": "Good",
+      "revoked": "Revoked",
+      "unknown": "Unknown",
+      "no_staple": "Not stapled",
+      "stale": "Stale",
+      "no_responder": "No responder (the CA publishes none)"
+    },
+    "offlineHint": "Works with no internet: names covered here skip Let's Encrypt.",
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "timeline": {
+      "label": "Expiry timeline",
+      "filterLabel": "Filter by health",
+      "expired": "Expired",
+      "later": "Later",
+      "marker": "{{name}}, expires {{when}}",
+      "urgentExpired": "{{name}} has expired",
+      "urgentSoon_one": "{{name}}: {{count}} day left",
+      "urgentSoon_other": "{{name}}: {{count}} days left",
+      "health": {
+        "expired": "Expired",
+        "expiring": "Expiring",
+        "healthy": "Healthy",
+        "unused": "Unused"
+      }
+    },
+    "yearsLeft_one": "{{count}} year left",
+    "yearsLeft_other": "{{count}} years left"
+  },
+  "internalCa": {
+    "title": "Internal CA",
+    "download": "Download {{file}}",
+    "loading": "Loading the internal CA",
+    "none": "No internal CA yet. It is created when the first internal name is served over HTTPS.",
+    "expires": "Signs HTTPS for internal names. Valid until {{date}}.",
+    "fingerprint": "SHA-256 fingerprint",
+    "trust": "Trust it on your computer",
+    "os": {
+      "macos": "macOS",
+      "debian": "Debian or Ubuntu",
+      "fedora": "Fedora or RHEL",
+      "windows": "Windows (as administrator)"
+    },
+    "firefox": "Firefox keeps its own store: import the file under Settings, Certificates, View Certificates, Authorities."
+  },
+  "httpsFix": {
+    "title": "Fix my HTTPS",
+    "checking": "Checking HTTPS",
+    "summary_one": "{{count}} problem found, {{passed}} checks passed",
+    "summary_other": "{{count}} problems found, {{passed}} checks passed",
+    "severity": {
+      "ok": "Passed",
+      "warn": "Warning",
+      "error": "Problem"
+    },
+    "applied": "Done. The check ran again."
+  },
+  "served": {
+    "title": "Served certificates",
+    "allOk": "All as expected",
+    "problems_one": "{{count}} host differs",
+    "problems_other": "{{count}} hosts differ",
+    "checkedAt": "Checked {{when}}.",
+    "never": "No check has run yet.",
+    "loading": "Loading the last check",
+    "every_one": "Runs every {{count}} minute.",
+    "every_other": "Runs every {{count}} minutes.",
+    "scheduleOff": "The schedule is off.",
+    "settings": "Settings",
+    "save": "Save",
+    "checkNow": "Check now",
+    "checking": "Checking",
+    "cooldown": "A check ran less than a minute ago. Try again shortly.",
+    "skipped_one": "{{count}} host over the limit was skipped.",
+    "skipped_other": "{{count}} hosts over the limit were skipped.",
+    "expected": "Expected",
+    "served": "Served",
+    "detail": "Detail",
+    "nothing": "Nothing was served",
+    "hostUnchecked": "This host was not part of the last check.",
+    "status": {
+      "ok": "OK",
+      "mismatch": "Mismatch",
+      "expiring": "Expiring",
+      "handshake_error": "Handshake failed",
+      "not_covered": "Not covered"
+    },
+    "source": {
+      "app_upload": "App upload",
+      "library": "Own certificate",
+      "automatic": "Automatic"
+    },
+    "expiringCount_one": "{{count}} host expires soon",
+    "expiringCount_other": "{{count}} hosts expire soon"
+  },
+  "renewHooks": {
+    "title": "On renewal",
+    "howTo": "How to set this up",
+    "empty": "Nothing runs yet. Subscribe a webhook to cert.renewed or add on: cert_renewed to a pipeline.",
+    "rootOnly": "Only the root user can see this list.",
+    "kind": {
+      "webhook": "Webhook",
+      "pipeline": "Pipeline"
+    },
+    "allHosts": "All hosts",
+    "disabled": "Disabled",
+    "host": "Host to test",
+    "test": "Send test",
+    "sent": "Test event sent.",
+    "cooldown": "A test was just sent. Try again in a minute.",
+    "channels": "Event webhooks"
   }
 }

@@ -1,0 +1,38 @@
+{
+  "title": "Calendário de expiração",
+  "save": "Salvar",
+  "feed": {
+    "heading": "Feed de calendário",
+    "name": "Nome do feed",
+    "namePlaceholder": "Agenda de trabalho",
+    "scope": "Nível de detalhe",
+    "scopes": {
+      "counts": "Somente títulos",
+      "names": "Com nomes de host"
+    },
+    "scopeHelp": {
+      "counts": "Os eventos mostram só o tipo de certificado, sem nomes.",
+      "names": "Os eventos nomeiam cada certificado e listam seus hosts."
+    },
+    "create": "Criar feed",
+    "shownOnce": "Copie este endereço agora. Ele aparece apenas uma vez.",
+    "url": "Endereço do feed",
+    "copy": "Copiar",
+    "none": "Ainda não há feeds. Crie um para assinar em um app de calendário.",
+    "lastUsed": "Usado {{when}}",
+    "neverUsed": "Ainda não usado",
+    "revoke": "Revogar o feed {{name}}"
+  },
+  "alarms": {
+    "label": "Lembretes (dias antes do vencimento)",
+    "help": "Separados por vírgula, por exemplo 14, 3."
+  },
+  "digest": {
+    "heading": "Resumo semanal",
+    "enabled": "Enviar um resumo semanal",
+    "channels": "Enviar para",
+    "noChannels": "Nenhum canal de notificação ativo. Adicione um em Alertas.",
+    "test": "Enviar um resumo de teste",
+    "tested": "Enviado para {{sent}} canais, {{failed}} com falha"
+  }
+}

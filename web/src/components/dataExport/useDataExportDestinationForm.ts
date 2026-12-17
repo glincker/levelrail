@@ -17,6 +17,7 @@ import {
 import { useCreateDataExportDestination } from '../../queries/dataExport'
 import type {
   CreateDataExportDestinationRequest,
+  DataExportAuth,
   DataExportKind,
 } from '../../types/dataExport'
 
@@ -43,6 +44,8 @@ export function useDataExportDestinationForm(
   const [dataset, setDataset] = useState('')
   const [username, setUsername] = useState('')
   const [tenant, setTenant] = useState('')
+  const [index, setIndex] = useState('')
+  const [auth, setAuth] = useState<DataExportAuth>('basic')
   const [sink, setSink] = useState<AuditSinkValues>(EMPTY_AUDIT_SINK)
 
   function reset() {
@@ -60,6 +63,8 @@ export function useDataExportDestinationForm(
     setApiKey('')
     setUsername('')
     setTenant('')
+    setIndex('')
+    setAuth('basic')
     setRegion('us')
     setSite('')
     setDataset('')
@@ -78,7 +83,8 @@ export function useDataExportDestinationForm(
     }
     if (
       isVendorKind(kind) ||
-      (kind === 'metrics_remote_write' && apiKey.trim())
+      ((kind === 'metrics_remote_write' || kind === 'logs_opensearch') &&
+        apiKey.trim())
     )
       req.api_key = apiKey.trim()
     if (hasAppFilter(kind)) {
@@ -107,7 +113,15 @@ export function useDataExportDestinationForm(
       options.storage_target_id = target
       if (prefix.trim()) options.prefix = prefix.trim()
     }
-    if (kind === 'metrics_remote_write' && username.trim()) {
+    if (kind === 'logs_opensearch') {
+      options.index = index.trim()
+      if (apiKey.trim()) options.auth = auth
+    }
+    if (
+      (kind === 'metrics_remote_write' ||
+        (kind === 'logs_opensearch' && auth === 'basic')) &&
+      username.trim()
+    ) {
       options.username = username.trim()
     }
     if (isMetricsKind(kind) && interval) {
@@ -139,6 +153,7 @@ export function useDataExportDestinationForm(
   const endpointPlaceholder = {
     logs_http: t('form.endpointHttp'),
     logs_loki: t('form.endpointLoki'),
+    logs_opensearch: t('form.endpointOpenSearch'),
     logs_otlp: t('form.endpointOtlp'),
     logs_syslog: t('form.endpointSyslog'),
     logs_newrelic: t('form.endpointOverride'),
@@ -164,7 +179,13 @@ export function useDataExportDestinationForm(
         : isVendorKind(kind)
           ? apiKey.trim() !== '' &&
             (kind !== 'logs_axiom' || dataset.trim() !== '')
-          : endpoint !== '')
+          : kind === 'logs_opensearch'
+            ? endpoint !== '' &&
+              index.trim() !== '' &&
+              (auth === 'basic'
+                ? (username.trim() === '') === (apiKey.trim() === '')
+                : apiKey.trim() !== '')
+            : endpoint !== '')
 
   return {
     name,
@@ -201,6 +222,10 @@ export function useDataExportDestinationForm(
     setUsername,
     tenant,
     setTenant,
+    index,
+    setIndex,
+    auth,
+    setAuth,
     sink,
     setSink,
     reset,

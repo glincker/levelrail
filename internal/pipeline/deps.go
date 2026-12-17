@@ -33,6 +33,7 @@ type Store interface {
 	PrunePipelineRuns(ctx context.Context, keep int) (int64, error)
 	AddPipelineTriggerLog(ctx context.Context, e store.PipelineTriggerLog) error
 	DecidePipelineRunHold(ctx context.Context, id string, approved bool, by string, now time.Time) (bool, error)
+	LastAlertPipelineRunAt(ctx context.Context, pipelineID, ruleID string) (time.Time, bool, error)
 }
 
 // Runtime is the slice of docker.Runtime a job needs, so tests can fake it
@@ -59,6 +60,12 @@ type RuntimeResolver func(nodeID string) (Runtime, error)
 // SecretResolver reads an app's secret value. *secrets.Manager satisfies it.
 type SecretResolver interface {
 	Resolve(ctx context.Context, app, key string) (string, error)
+}
+
+// ProjectEnvReader reads a project's shared env for its project pipelines.
+type ProjectEnvReader interface {
+	ListProjectEnvVars(ctx context.Context, projectID string) (map[string]string, error)
+	ListProjectSecretEnvKeys(ctx context.Context, projectID string) ([]string, error)
 }
 
 // ErrNoRepo is returned by Source when an app has no connected repository.
@@ -118,6 +125,8 @@ type Actions interface {
 	Promote(ctx context.Context, from, to string, log func(line string)) (image string, err error)
 	Rollback(ctx context.Context, service string, log func(line string)) (image string, err error)
 	Notify(ctx context.Context, app string, succeeded bool, message string) error
+	// NotifyChannel sends to one channel, after checking that the pipeline owner may use it.
+	NotifyChannel(ctx context.Context, owner, channel string, succeeded bool, message string) error
 }
 
 // Config wires an Engine. Zero limits fall back to the defaults below;
@@ -129,7 +138,9 @@ type Config struct {
 	// Ops backs the backup and run-job steps; nil makes them fail clearly.
 	Ops     OpsActions
 	Secrets SecretResolver
-	Source  Source
+	// ProjectEnv is nil where project pipelines cannot read project env.
+	ProjectEnv ProjectEnvReader
+	Source     Source
 	// RunEnv returns extra environment variables for a run's steps, for
 	// example the preview environment a pull request run belongs to. Optional.
 	RunEnv func(ctx context.Context, run store.PipelineRun) map[string]string
@@ -150,6 +161,10 @@ type Config struct {
 	ServiceHealthTimeout func(ctx context.Context) time.Duration
 	// MaxParallel, when set, reads the most shards one job may declare; nil uses DefaultMaxParallel.
 	MaxParallel func(ctx context.Context) int
+	// MaxChainDepth, when set, reads how many pipelines may start one another in a row.
+	MaxChainDepth func(ctx context.Context) int
+	// AlertCooldown, when set, reads the shortest gap between runs one alert rule may start.
+	AlertCooldown func(ctx context.Context) time.Duration
 	// ServiceLimits, when set, reads the service caps live; nil uses DefaultServiceLimits.
 	ServiceLimits func(ctx context.Context) ServiceLimits
 	// InstanceID marks service objects as this control plane's, so leftovers of pruned runs can be removed.

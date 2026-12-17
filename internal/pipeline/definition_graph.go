@@ -10,12 +10,23 @@ type GraphNode struct {
 	Depth int      `json:"depth"`
 	Needs []string `json:"needs"`
 	Steps []string `json:"steps"`
+	// SourceSteps are the steps as written, set only for graphs of a YAML file.
+	SourceSteps []string `json:"source_steps,omitempty"`
 }
 
 // DefinitionGraph is a definition's jobs and the needs edges between them.
 type DefinitionGraph struct {
 	Stages []string    `json:"stages"`
 	Nodes  []GraphNode `json:"nodes"`
+}
+
+// WithSourceSteps fills each node's as written steps from the file.
+func (g DefinitionGraph) WithSourceSteps(data []byte) DefinitionGraph {
+	steps := SourceSteps(data)
+	for i := range g.Nodes {
+		g.Nodes[i].SourceSteps = steps[g.Nodes[i].Key]
+	}
+	return g
 }
 
 // BuildGraph lays a validated definition out by dependency depth. Unknown

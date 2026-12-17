@@ -7,6 +7,7 @@ import { RelativeTime } from '@/components/kit'
 import { TONE, type Tone } from '@/components/kit/tone'
 import { cn } from '@/lib/utils'
 import { humanizeCondition, type ConditionOutcome } from '../lib/conditionCopy'
+import { Summary } from '@/components/ui/summary'
 
 const OUTCOME_TONE: Record<ConditionOutcome, Tone> = {
   ok: 'success',
@@ -101,9 +102,9 @@ export function ConditionsPanel({
                     <RelativeTime at={c.LastTransitionTime} />
                   </p>
                   <details className="mt-1 text-xs text-muted-foreground">
-                    <summary className="cursor-pointer select-none">
+                    <Summary className="select-none">
                       {t('conditions.details')}
-                    </summary>
+                    </Summary>
                     <p className="mt-1 font-mono break-words">{human.raw}</p>
                     {c.Message ? (
                       <p className="mt-1 break-words">{c.Message}</p>

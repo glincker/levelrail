@@ -1,0 +1,45 @@
+{
+  "open": "批量导入",
+  "title": "导入证书",
+  "description": "拖入文件夹或多个文件。每个私钥会自动匹配对应证书，并附上证书链。",
+  "reading": "正在读取文件",
+  "drop": {
+    "title": "将文件夹或多个文件拖到此处",
+    "hint": "支持 PEM、DER、PKCS#7 和合并文件。导入前密钥只保留在此标签页中。",
+    "folder": "选择文件夹",
+    "files": "选择文件"
+  },
+  "table": "建议导入的证书",
+  "col": {
+    "use": "导入",
+    "name": "名称",
+    "covers": "覆盖",
+    "expires": "到期",
+    "key": "密钥匹配",
+    "chain": "证书链完整"
+  },
+  "use": "导入 {{name}}",
+  "rename": "{{name}} 的名称",
+  "yes": "是",
+  "no": "否",
+  "none": "这些文件中未找到证书。",
+  "hint": {
+    "noKey": "没有与此证书匹配的私钥。请添加其密钥文件。",
+    "noIssuer": "缺少签发证书。请添加中间证书。",
+    "expired": "此证书已过期。"
+  },
+  "problem": {
+    "encrypted": "{{file}}：密钥有密码保护。请先去除密码。",
+    "unsupported": "{{file}}：不支持此密钥类型。",
+    "unreadable": "{{file}}：不是可读取的证书或密钥。",
+    "empty": "{{file}}：没有可导入的内容。"
+  },
+  "loneKeys_other": "有 {{count}} 个密钥没有对应证书，已忽略。",
+  "validateAll": "全部验证",
+  "importN_other": "导入 {{count}} 个",
+  "importing": "正在导入 {{done}} / {{total}}",
+  "imported": "已导入",
+  "failed": "无法导入",
+  "summary": "{{ok}} 个已导入，{{failed}} 个失败",
+  "close": "关闭"
+}

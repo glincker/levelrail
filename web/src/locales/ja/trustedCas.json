@@ -1,0 +1,57 @@
+{
+  "title": "信頼するCA",
+  "description": "システムのルート証明書に加えて信頼する、独自のルート認証局です。",
+  "loading": "信頼するCAを読み込んでいます",
+  "loadError": "信頼するCAを読み込めませんでした。",
+  "retry": "再試行",
+  "empty": "独自のCAはまだありません。プライベートなHTTPSサービスを使うにはルートCAを追加してください。",
+  "readOnly": "この一覧の表示と変更ができるのはrootユーザーのみです。",
+  "download": "バンドルをダウンロード",
+  "expired": "期限切れ",
+  "daysLeft_other": "残り{{count}}日",
+  "columns": {
+    "name": "名前",
+    "subject": "サブジェクト",
+    "fingerprint": "フィンガープリント (SHA-256)",
+    "expires": "有効期限",
+    "addedBy": "追加者",
+    "actions": "操作"
+  },
+  "add": {
+    "open": "CAを追加",
+    "title": "ルートCAを信頼する",
+    "description": "CA証明書を1つ貼り付けるか、ファイルを選択してください。保存前に検証します。",
+    "name": "名前 (任意)",
+    "namePlaceholder": "未入力の場合は証明書の名前",
+    "pem": "証明書 (PEM)",
+    "check": "検証",
+    "isCa": "有効なCA証明書",
+    "cancel": "キャンセル",
+    "preview": "証明書を確認",
+    "save": "このCAを信頼する",
+    "saved": "{{name}}を信頼しました",
+    "warning": "警告",
+    "drop": "CA 証明書をここにドロップするか参照",
+    "dropHint": "PEM 証明書ファイル 1 つ。",
+    "browse": "CA 証明書ファイルを選択"
+  },
+  "remove": {
+    "action": "削除",
+    "label": "{{name}}を削除",
+    "title": "{{name}}を削除しますか？",
+    "description": "このCAに依存する接続は証明書の検証に失敗します。",
+    "done": "CAを削除しました"
+  },
+  "applies": {
+    "title": "信頼するCAの適用範囲",
+    "body": "Gitのクローンとヘルスチェックで使われます。ビルドとエージェントは下で有効にした場合に使います。",
+    "builds": "ビルドで使う",
+    "agents": "エージェントに送る",
+    "saved": "設定を保存しました",
+    "saveFailed": "設定を保存できませんでした。"
+  },
+  "emptyTitle": "信頼済み CA はまだありません",
+  "rowMore": "{{name}} のその他の操作",
+  "noMatch": "このフィルターに一致する CA はありません。",
+  "listLabel": "信頼済み CA"
+}

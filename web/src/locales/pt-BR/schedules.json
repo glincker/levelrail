@@ -5,7 +5,7 @@
   "error": "Não foi possível carregar os agendamentos.",
   "retry": "Tentar novamente",
   "emptyTitle": "Nada agendado",
-  "emptyDescription": "Backups, tarefas, reinícios, implantações, suspensões e manutenções aparecem aqui.",
+  "emptyDescription": "Backups, tarefas, reinícios, implantações, execuções de pipelines, suspensões e manutenções aparecem aqui.",
   "truncated": "Alguns agendamentos têm mais execuções do que as exibidas.",
   "kinds": {
     "backup": "Backup",
@@ -14,6 +14,7 @@
     "deploy": "Implantação",
     "sleep": "Suspensão",
     "wake": "Reativação",
-    "maintenance": "Manutenção"
+    "maintenance": "Manutenção",
+    "pipeline": "Pipeline"
   }
 }

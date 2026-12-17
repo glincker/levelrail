@@ -196,9 +196,17 @@ func (s *bootState) startAlerting() {
 		return db.GetConditions(c, application.ControllerName(service))
 	}, diagnose.AlertCause))
 	canary.SetDefaultSignals(alerting.NewCanarySignals(appHealth, alertingDB))
+	apiRouter.SetProbeHistory(s.liveness())
 	s.liveness().SetObserver(func(container, service string, unhealthy bool, failures int, at time.Time) {
 		appHealth.Record(container, service, unhealthy, failures, at)
 	})
+	if s.pipelineEngine != nil {
+		// Off the alert tick, so a slow pipeline start never delays alerting.
+		alertingEngine.SetOnFiring(alerting.OffTick(ctx, defaultPipelineAlertQueue,
+			func(c context.Context) time.Duration {
+				return apiRouter.RuntimeSettings().Duration(c, runtimesettings.KeyPipelineAlertTimeout)
+			}, startPipelinesOnAlert(db, s.pipelineEngine, logger), logger))
+	}
 	alertingEngine.SetRuleActions(apiRouter, apiRouter.RuleActionsEnabled, apiRouter.RuleActionCooldown)
 	alertingEngine.SetAdvisoryWatch(apiRouter,
 		func(c context.Context) bool {
@@ -267,6 +275,8 @@ func (s *bootState) startAlerting() {
 		}
 	}, db)
 	alertingEngine.SetDomainTraffic(apiRouter)
+	alertingEngine.SetDomainOwners(db, alertingDB)
+	alertingEngine.SetOnAutoDisabled(auditRuleAutoDisabled(db, logger))
 	alertingEngine.SetCPUAlerts(cpuAlertPolicy(apiRouter.RuntimeSettings))
 	alertingEngine.SetLogHazards(apiRouter.HostLogHazards)
 	docker.SetLogReadLimits(liveLogReadLimits(apiRouter.RuntimeSettings))
@@ -629,6 +639,7 @@ func (s *bootState) startSchedulers() {
 	}()
 	apiRouter.StartPreviewSweeper(ctx, previewSweepInterval(logger))
 	apiRouter.StartCloudflareSync(ctx)
+	apiRouter.StartCertRenewalWatch(ctx)
 	apiRouter.StartCloudflareProtectRevert(ctx)
 	go func() {
 		if err := apiRouter.RunAppRestartScheduler(ctx, api.RestartScheduleTick()); err != nil && !errors.Is(err, context.Canceled) {
@@ -688,6 +699,8 @@ func (s *bootState) startSchedulers() {
 	// Dead man's switch: pings an operator URL so an external monitor pages when the control plane goes silent. Empty URL means off.
 	go selfheartbeat.New(selfheartbeat.ConfigFromEnv(os.LookupEnv), apiRouter.RuntimeSettings(), logger).Run(ctx)
 
+	go apiRouter.RunSSHGuard(ctx)
+
 	// Moves cold audit, deploy and pipeline rows into archive bundles when the policy is on.
 	go func() {
 		if err := apiRouter.RunArchiveSweeper(ctx, 0); err != nil && !errors.Is(err, context.Canceled) {
@@ -740,6 +753,8 @@ func (s *bootState) startSchedulers() {
 
 	// The per-request expiry check already blocks stale approvals; this sweep only updates UI state.
 	apiRouter.StartDeployApprovalExpirySweep(ctx, deployApprovalSweepInterval(logger))
+
+	apiRouter.StartAutoPromoteSweep(ctx)
 }
 
 // serve serves HTTP and runs the reconcile engine until shutdown.

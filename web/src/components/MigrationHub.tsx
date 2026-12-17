@@ -18,6 +18,7 @@ import { MigrationHubCutover } from './MigrationHubCutover'
 import { MigrationHubInventory } from './MigrationHubInventory'
 import { MigrationHubPreflight } from './MigrationHubPreflight'
 import { HUB_STEPS, type HubViewStep } from './migrationHubFormat'
+import { Summary } from '@/components/ui/summary'
 
 function Stepper({
   current,
@@ -200,9 +201,9 @@ export function MigrationHub() {
           </Button>
         ) : (
           <details>
-            <summary className="cursor-pointer text-sm text-muted-foreground">
+            <Summary className="text-sm text-muted-foreground">
               {t('hub.connect.advanced')}
-            </summary>
+            </Summary>
             <div className="mt-3">
               <MigrationDataCard />
             </div>

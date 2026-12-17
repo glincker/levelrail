@@ -2,23 +2,17 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { useState } from 'react'
 import { CodeBlock } from '@/components/ui/code-block'
 import { useTranslation } from 'react-i18next'
+import { SettingsSection } from './settingsKit/SettingsSection'
 import { PlugGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useReverseProxyGuide } from '../queries/reverseProxyGuide'
 
 const PROXIES = ['traefik', 'nginx', 'caddy'] as const
 
-export function ReverseProxyGuideCard() {
+export function ReverseProxyGuideCard({ id }: { id?: string } = {}) {
   const { t } = useTranslation('domains')
   const guide = useReverseProxyGuide()
   const [domain, setDomain] = useState('')
@@ -31,15 +25,14 @@ export function ReverseProxyGuideCard() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <PlugGlassIcon className="size-5" />
-          {t('reverseProxy.title')}
-        </CardTitle>
-        <CardDescription>{t('reverseProxy.description')}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <SettingsSection
+      id={id}
+      icon={<PlugGlassIcon size="1.2em" />}
+      title={t('reverseProxy.title')}
+      description={t('reverseProxy.description')}
+      summary={t('reverseProxy.description')}
+    >
+      <div className="px-4 py-3 space-y-4">
         <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
           <div className="space-y-1.5">
             <Label htmlFor="rp-domain">{t('reverseProxy.domain')}</Label>
@@ -127,7 +120,7 @@ export function ReverseProxyGuideCard() {
             </AlertDescription>
           </Alert>
         ) : null}
-      </CardContent>
-    </Card>
+      </div>
+    </SettingsSection>
   )
 }

@@ -69,3 +69,32 @@ export interface PromotePreviewResource {
   frozen?: boolean
   freeze_reason?: string
 }
+
+export interface AutoPromoteSoak {
+  required_seconds: number
+  healthy_seconds: number
+  remaining_seconds: number
+  healthy: boolean
+}
+
+export interface AutoPromoteLast {
+  at: string
+  target_app: string
+  result: 'promoted' | 'approval_pending' | 'up_to_date' | 'failed' | 'claimed'
+  detail?: string
+  approval_id?: string
+  approval_status?: string
+}
+
+export interface AutoPromoteResource {
+  app: string
+  enabled: boolean
+  target_app?: string
+  environment?: string
+  needs_approval: boolean
+  required_seconds: number
+  soak?: AutoPromoteSoak
+  waiting?: string
+  detail?: string
+  last?: AutoPromoteLast
+}

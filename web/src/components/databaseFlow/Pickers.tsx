@@ -13,12 +13,12 @@ import {
   type PresetCard,
 } from '../schedule/PresetCards'
 import { cn } from '@/lib/utils'
+import { LiftCheck } from '@/components/ui/lift-check'
 import { BrandTile } from '../BrandLogoBadge'
 import type { DatabaseEngineInfo } from '../../queries/databaseEngines'
 import { PRESETS, commonEngineIds, type PresetId } from './logic'
 
-const CARD =
-  'rounded-lg border border-input text-left transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none'
+const CARD = 'glinr-lift text-left outline-none'
 
 const MORE_ID = '__more__'
 
@@ -111,15 +111,13 @@ export function PresetCards({
           type="button"
           role="radio"
           aria-checked={value === p.id}
+          data-selected={value === p.id}
           onClick={() => {
             onChange(p.id)
           }}
-          className={cn(
-            CARD,
-            'min-w-0 space-y-0.5 p-3',
-            value === p.id && 'border-primary bg-muted',
-          )}
+          className={cn(CARD, 'min-w-0 space-y-0.5 p-3')}
         >
+          {value === p.id ? <LiftCheck /> : null}
           <span className="block text-sm font-medium">
             {t(`flow.presets.${p.id}`)}
           </span>

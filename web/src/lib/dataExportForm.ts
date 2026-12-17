@@ -6,6 +6,7 @@ export const KINDS: DataExportKind[] = [
   'logs_axiom',
   'logs_betterstack',
   'logs_loki',
+  'logs_opensearch',
   'logs_otlp',
   'logs_http',
   'logs_syslog',
@@ -22,6 +23,7 @@ export const KINDS: DataExportKind[] = [
 export const KIND_KEYS = {
   logs_http: 'kinds.logs_http',
   logs_loki: 'kinds.logs_loki',
+  logs_opensearch: 'kinds.logs_opensearch',
   logs_otlp: 'kinds.logs_otlp',
   logs_syslog: 'kinds.logs_syslog',
   logs_newrelic: 'kinds.logs_newrelic',

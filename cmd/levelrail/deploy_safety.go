@@ -189,6 +189,9 @@ func (s registryAuthSource) RegistryAuth(ctx context.Context, credentialID, imag
 	if err != nil {
 		return nil, fmt.Errorf("get registry credential: %w", err)
 	}
+	if !docker.CredentialFitsImage(cred.RegistryHost, image) {
+		return nil, nil
+	}
 	password, err := s.secrets.Resolve(ctx, store.RegistryCredentialSecretsKey(credentialID), "password")
 	if err != nil {
 		return nil, fmt.Errorf("resolve registry credential password: %w", err)
@@ -258,11 +261,14 @@ func healthDefaultsLive(get func() *runtimesettings.Service) func() application.
 		}
 		ctx := context.Background()
 		return application.HealthDefaults{
-			ReadyBudget:      svc.Duration(ctx, runtimesettings.KeyHealthReadyBudget),
-			LivenessInterval: svc.Duration(ctx, runtimesettings.KeyHealthLivenessInterval),
-			LivenessFailures: svc.Int(ctx, runtimesettings.KeyHealthLivenessFailures),
-			StartupInterval:  svc.Duration(ctx, runtimesettings.KeyHealthStartupInterval),
-			StartupFailures:  svc.Int(ctx, runtimesettings.KeyHealthStartupFailures),
+			SelfHealOffByDefault: !svc.Bool(ctx, runtimesettings.KeyHealthSelfHeal),
+			ProbeHistory:         svc.Int(ctx, runtimesettings.KeyHealthProbeHistory),
+			ProbePersistInterval: svc.Duration(ctx, runtimesettings.KeyHealthProbePersist),
+			ReadyBudget:          svc.Duration(ctx, runtimesettings.KeyHealthReadyBudget),
+			LivenessInterval:     svc.Duration(ctx, runtimesettings.KeyHealthLivenessInterval),
+			LivenessFailures:     svc.Int(ctx, runtimesettings.KeyHealthLivenessFailures),
+			StartupInterval:      svc.Duration(ctx, runtimesettings.KeyHealthStartupInterval),
+			StartupFailures:      svc.Int(ctx, runtimesettings.KeyHealthStartupFailures),
 		}
 	}
 }

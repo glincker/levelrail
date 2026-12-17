@@ -161,6 +161,8 @@ type AppStore interface {
 	UpdateServiceEgressPolicy(ctx context.Context, name string, policy *store.ServiceEgressPolicy) error
 	// UpdateServiceHealth backs PUT /api/v1/apps/{name}/health (apps_health.go).
 	UpdateServiceHealth(ctx context.Context, name string, health *store.ServiceHealth) error
+	// SetServiceSelfHealOverride backs PATCH /api/v1/apps/{name}/health/self-heal.
+	SetServiceSelfHealOverride(ctx context.Context, name, override string) error
 	// UpdateServiceVolumes backs PUT /api/v1/apps/{name}/volumes
 	// (apps_volumes_attach.go): the UI/CLI-facing way to attach or
 	// remove a named Docker volume outside a redeploy, mirroring

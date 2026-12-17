@@ -1,3 +1,4 @@
+import { Summary } from '@/components/ui/summary'
 import { useTranslation } from 'react-i18next'
 import { RotateCwGlassIcon, ServerGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
@@ -47,9 +48,7 @@ function ContainerRow({ container }: { container: AdoptContainer }) {
       </dl>
       {container.env.length > 0 && (
         <details>
-          <summary className="cursor-pointer">
-            {t('adopt.envNames', { n: container.env.length })}
-          </summary>
+          <Summary>{t('adopt.envNames', { n: container.env.length })}</Summary>
           <ul className="mt-1 flex flex-wrap gap-1">
             {container.env.map((e) => (
               <li key={e.name}>

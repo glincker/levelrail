@@ -264,12 +264,17 @@ func TestSourceErrorRedactsToken(t *testing.T) {
 
 func TestComposeAndDokku(t *testing.T) {
 	yml := "services:\n  web:\n    image: nginx:1.27\n    ports: ['8080:80']\n    environment:\n      API_KEY: abc\n      MODE: prod\n    volumes: ['data:/var/data']\n  db:\n    image: postgres:16\n  builder:\n    image: ''\n"
+	yml += "  me:\n    image: mongo-express:1\n  rc:\n    image: ghcr.io/joeferner/redis-commander\n  ad:\n    image: adminer\n"
 	d, err := ComposeSource{Data: []byte(yml)}.Discover(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(d.Apps) != 1 || d.Apps[0].Port != 80 || !envOf(d.Apps[0], "API_KEY").Secret || len(d.Apps[0].Volumes) != 1 {
-		t.Errorf("compose app: %+v", d.Apps)
+	// ad, me, rc are tools named after engines, so they are apps next to web.
+	if len(d.Apps) != 4 {
+		t.Fatalf("compose apps: %+v", d.Apps)
+	}
+	if web := d.Apps[3]; web.Port != 80 || !envOf(web, "API_KEY").Secret || len(web.Volumes) != 1 {
+		t.Errorf("compose app: %+v", web)
 	}
 	if len(d.Databases) != 1 || d.Databases[0].Engine != "postgres" || len(d.Unsupported) != 1 {
 		t.Errorf("compose db/unsupported: %+v %+v", d.Databases, d.Unsupported)

@@ -292,7 +292,8 @@
         "app": "app",
         "browser": "navegador"
       }
-    }
+    },
+    "noTraffic": "Sem tráfego"
   },
   "appAnalysis": {
     "confidence": "Confiança {{level}}",
@@ -463,6 +464,14 @@
     }
   },
   "shell": {
+    "versionStatus": {
+      "healthy": "Atualizado",
+      "update": "Atualização disponível",
+      "degraded": "Degradado",
+      "incident": "Incidente",
+      "busy": "Reiniciando",
+      "unknown": "Status desconhecido"
+    },
     "sectionTabs": {
       "deployments": {
         "label": "Seções de deploys",

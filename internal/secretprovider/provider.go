@@ -1,5 +1,5 @@
-// Package secretprovider reads app secrets live from Doppler, Infisical, 1Password Connect or AWS Secrets Manager,
-// read only, as a sibling of internal/vault. A provider value is never
+// Package secretprovider reads app secrets live from Doppler, Infisical, 1Password Connect, AWS Secrets Manager,
+// AWS Parameter Store or Azure Key Vault, read only, as a sibling of internal/vault. A provider value is never
 // persisted: it is read at container create time, kept only in a short
 // in-memory cache, and registered with the output masker.
 package secretprovider
@@ -33,10 +33,14 @@ const (
 	TypeInfisical   = "infisical"
 	TypeOnePassword = "onepassword"
 	TypeAWSSM       = "aws_secrets_manager"
+	TypeAWSSSM      = "aws_parameter_store"
+	TypeAzureKV     = "azure_key_vault"
 	SchemeDoppler   = "doppler://"
 	SchemeInfisical = "infisical://"
 	SchemeOnePass   = "op://"
 	SchemeAWSSM     = "awssm://"
+	SchemeAWSSSM    = "awsps://"
+	SchemeAzureKV   = "azkv://"
 )
 
 // Errors a caller may match to explain a failed read.
@@ -75,20 +79,29 @@ func (c Config) Validate() error {
 	if !namePattern.MatchString(c.Name) {
 		return fmt.Errorf("name must be 1 to 40 lowercase letters, digits or underscores, starting with a letter")
 	}
-	if c.Type != TypeDoppler && c.Type != TypeInfisical && c.Type != TypeOnePassword && c.Type != TypeAWSSM {
-		return fmt.Errorf("type must be %q, %q, %q or %q", TypeDoppler, TypeInfisical, TypeOnePassword, TypeAWSSM)
+	switch c.Type {
+	case TypeDoppler, TypeInfisical, TypeOnePassword, TypeAWSSM, TypeAWSSSM, TypeAzureKV:
+	default:
+		return fmt.Errorf("type must be %q, %q, %q, %q, %q or %q", TypeDoppler, TypeInfisical, TypeOnePassword, TypeAWSSM, TypeAWSSSM, TypeAzureKV)
 	}
-	if c.Type == TypeAWSSM {
+	if c.Type == TypeAWSSM || c.Type == TypeAWSSSM {
 		if !regionPattern.MatchString(c.Region) {
-			return fmt.Errorf("region is required for %s and must look like us-east-1", TypeAWSSM)
+			return fmt.Errorf("region is required for %s and must look like us-east-1", c.Type)
 		}
 	} else if c.Region != "" {
-		return fmt.Errorf("region is only supported for %s", TypeAWSSM)
+		return fmt.Errorf("region is only supported for %s and %s", TypeAWSSM, TypeAWSSSM)
+	}
+	if c.Type == TypeAzureKV && !azureVaultPattern.MatchString(c.Project) {
+		return fmt.Errorf("project must be the key vault name: 3 to 24 letters, digits or dashes, starting with a letter")
+	}
+	// The host is derived from the region or vault name only.
+	if c.BaseURL != "" && (c.Type == TypeAWSSSM || c.Type == TypeAzureKV) {
+		return fmt.Errorf("base_url is not supported for %s", c.Type)
 	}
 	if c.Type == TypeOnePassword && c.BaseURL == "" {
 		return fmt.Errorf("base_url is required for onepassword (the URL of your Connect server)")
 	}
-	if c.Type != TypeOnePassword && c.Type != TypeAWSSM && (c.Project == "" || c.Environment == "") {
+	if (c.Type == TypeDoppler || c.Type == TypeInfisical) && (c.Project == "" || c.Environment == "") {
 		return fmt.Errorf("project and environment are required (Doppler project and config, Infisical workspace ID and environment slug)")
 	}
 	if c.BaseURL != "" {
@@ -127,6 +140,12 @@ func (r Ref) String() string {
 	if r.Type == TypeAWSSM {
 		return r.awsString()
 	}
+	if r.Type == TypeAWSSSM {
+		return SchemeAWSSSM + r.Provider + "/" + strings.TrimPrefix(r.Name, "/")
+	}
+	if r.Type == TypeAzureKV {
+		return strings.TrimSuffix(SchemeAzureKV+r.Provider+"/"+r.Name+"/"+r.VersionID, "/")
+	}
 	if r.Type == TypeOnePassword {
 		if r.Vault == "" {
 			return fmt.Sprintf("%s%s/%s/%s", SchemeOnePass, r.Provider, r.Item, r.Name)
@@ -151,6 +170,10 @@ func ParseRef(v string) (Ref, bool, error) {
 		return parseOnePassword(strings.TrimPrefix(v, SchemeOnePass))
 	case strings.HasPrefix(v, SchemeAWSSM):
 		return parseAWSSM(strings.TrimPrefix(v, SchemeAWSSM))
+	case strings.HasPrefix(v, SchemeAWSSSM):
+		return parseSSM(strings.TrimPrefix(v, SchemeAWSSSM))
+	case strings.HasPrefix(v, SchemeAzureKV):
+		return parseAzureKV(strings.TrimPrefix(v, SchemeAzureKV))
 	default:
 		return Ref{}, false, nil
 	}
@@ -212,9 +235,10 @@ type Resolver struct {
 	// idents holds one short-lived Infisical login per provider name; loginMu serializes relogins.
 	loginMu sync.Mutex
 	idents  map[string]identEntry
-	// defaultBase overrides the public API hosts, for tests only.
-	defaultBase map[string]string
-	limiter     rateLimiter
+	// defaultBase overrides the public API hosts, for tests only; trustDefaultBase lets them be loopback.
+	defaultBase      map[string]string
+	trustDefaultBase bool
+	limiter          rateLimiter
 }
 
 // shared backs Default: app controllers are rebuilt each pass, so the cache must outlive them.
@@ -232,11 +256,12 @@ func (r *Resolver) endpoint(cfg Config) (*url.URL, bool, error) {
 	raw, selfHosted := cfg.BaseURL, cfg.BaseURL != ""
 	if !selfHosted {
 		raw = defaultBaseURLs[cfg.Type]
-		if cfg.Type == TypeAWSSM {
-			raw = "https://secretsmanager." + cfg.Region + ".amazonaws.com"
+		var err error
+		if raw, err = derivedBase(cfg, raw); err != nil {
+			return nil, false, err
 		}
 		if v, ok := r.defaultBase[cfg.Type]; ok {
-			raw = v
+			raw, selfHosted = v, r.trustDefaultBase
 		}
 	}
 	u, err := url.Parse(strings.TrimSuffix(raw, "/"))
@@ -251,6 +276,28 @@ func (r *Resolver) endpoint(cfg Config) (*url.URL, bool, error) {
 		vault.LogPlainHTTP("secretprovider", u.String())
 	}
 	return u, selfHosted, nil
+}
+
+// derivedBase builds the hosts that depend on a validated region or vault name, rechecking both.
+func derivedBase(cfg Config, fallback string) (string, error) {
+	switch cfg.Type {
+	case TypeAWSSM, TypeAWSSSM:
+		if !regionPattern.MatchString(cfg.Region) {
+			return "", fmt.Errorf("%s: invalid region", cfg.Type)
+		}
+		if cfg.Type == TypeAWSSSM {
+			return "https://ssm." + cfg.Region + ".amazonaws.com", nil
+		}
+		return "https://secretsmanager." + cfg.Region + ".amazonaws.com", nil
+	case TypeAzureKV:
+		if !azureVaultPattern.MatchString(cfg.Project) {
+			return "", fmt.Errorf("%s: invalid vault name", cfg.Type)
+		}
+		return "https://" + cfg.Project + ".vault.azure.net", nil
+	case azureLoginType:
+		return "https://login.microsoftonline.com", nil
+	}
+	return fallback, nil
 }
 
 // blockedIP rejects metadata and link-local always, private and loopback unless self-hosted.
@@ -342,7 +389,11 @@ func (r *Resolver) call(ctx context.Context, cfg Config, method, token, path str
 		return fmt.Errorf("%s: build request: %w", cfg.Type, err)
 	}
 	if payload != nil {
-		req.Header.Set("Content-Type", "application/json")
+		contentType := "application/json"
+		if cfg.Type == azureLoginType {
+			contentType = "application/x-www-form-urlencoded"
+		}
+		req.Header.Set("Content-Type", contentType)
 	}
 	if token != "" {
 		req.Header.Set("Authorization", "Bearer "+token)
@@ -360,7 +411,8 @@ func (r *Resolver) call(ctx context.Context, cfg Config, method, token, path str
 	}
 	defer func() { _ = resp.Body.Close() }()
 	switch {
-	case resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden:
+	case resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden ||
+		(cfg.Type == azureLoginType && resp.StatusCode == http.StatusBadRequest):
 		return fmt.Errorf("%s: %w (HTTP %d)", cfg.Type, ErrUnauthorized, resp.StatusCode)
 	case resp.StatusCode == http.StatusNotFound:
 		return fmt.Errorf("%s: %w (HTTP 404)", cfg.Type, ErrNotFound)
@@ -571,6 +623,12 @@ func (r *Resolver) fetch(ctx context.Context, cfg Config, token string, ref Ref,
 	if cfg.Type == TypeAWSSM {
 		return r.fetchAWSSM(ctx, cfg, token, ref, t)
 	}
+	if cfg.Type == TypeAWSSSM {
+		return r.fetchSSM(ctx, cfg, token, ref, t)
+	}
+	if cfg.Type == TypeAzureKV {
+		return r.fetchAzureKV(ctx, cfg, token, ref, t)
+	}
 	if cfg.Type == TypeOnePassword {
 		return r.fetchOnePassword(ctx, cfg, token, ref, t)
 	}
@@ -637,6 +695,12 @@ func (c Config) Warnings() []string {
 func (r *Resolver) Test(ctx context.Context, cfg Config, token string, t Tunables) error {
 	if cfg.Type == TypeAWSSM {
 		return r.testAWSSM(ctx, cfg, token, t)
+	}
+	if cfg.Type == TypeAWSSSM {
+		return r.testSSM(ctx, cfg, token, t)
+	}
+	if cfg.Type == TypeAzureKV {
+		return r.testAzureKV(ctx, cfg, token, t)
 	}
 	if cfg.Type == TypeOnePassword {
 		return r.get(ctx, cfg, token, "/v1/vaults", nil, t, nil)

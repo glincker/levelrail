@@ -13,6 +13,8 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import {
   Select,
   SelectContent,
@@ -23,8 +25,55 @@ import {
 import { toast } from '@/components/ui/toast'
 import {
   useOrganizationListOptional,
+  useProjectMovePreview,
   useSetProjectOrganization,
 } from '../queries/organizations'
+import type { ProjectMovePlan } from '../queries/organizations'
+
+const LISTS = [
+  ['apps', 'apps'],
+  ['databases', 'databases'],
+  ['environments', 'environments'],
+  ['pipelines', 'pipelines'],
+  ['envVarKeys', 'env_var_keys'],
+  ['domains', 'domains'],
+] as const
+
+function PlanSummary({ plan }: { plan: ProjectMovePlan }) {
+  const t = useUntypedNamespaceT('projectMove')
+  return (
+    <div className="max-h-60 space-y-2 overflow-y-auto text-sm">
+      {LISTS.map(([label, field]) =>
+        plan[field].length > 0 ? (
+          <p key={field} className="break-words">
+            <span className="font-medium">{t(label)}:</span>{' '}
+            {plan[field].join(', ')}
+          </p>
+        ) : null,
+      )}
+      {(['blockers', 'warnings'] as const).map((kind) =>
+        plan[kind].length > 0 ? (
+          <div
+            key={kind}
+            role={kind === 'blockers' ? 'alert' : undefined}
+            className={
+              kind === 'blockers' ? 'text-destructive' : 'text-muted-foreground'
+            }
+          >
+            <p className="font-medium">{t(kind)}</p>
+            <ul className="list-disc pl-5">
+              {plan[kind].map((issue) => (
+                <li key={issue.code} className="break-words">
+                  {t(issue.code)}: {issue.items.join(', ')}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null,
+      )}
+    </div>
+  )
+}
 
 // No-organization sentinel, mirrors MoveToProjectDialog's own
 // NO_PROJECT_VALUE exactly and for the identical reason: base-ui's
@@ -41,7 +90,9 @@ export function MoveToOrganizationDialog({
   projectName: string
   currentOrgId?: string
 }) {
+  const t = useUntypedNamespaceT('projectMove')
   const [open, setOpen] = useState(false)
+  const [confirmName, setConfirmName] = useState('')
   const [targetOrgId, setTargetOrgId] = useState(NO_ORGANIZATION_VALUE)
   const setProjectOrganization = useSetProjectOrganization()
   // Optional convenience only, see useOrganizationListOptional's own doc
@@ -53,6 +104,7 @@ export function MoveToOrganizationDialog({
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
+    setConfirmName('')
     if (next) {
       setTargetOrgId(currentOrgId || NO_ORGANIZATION_VALUE)
     } else {
@@ -63,6 +115,16 @@ export function MoveToOrganizationDialog({
   const resolvedTarget =
     targetOrgId === NO_ORGANIZATION_VALUE ? '' : targetOrgId
   const isNoop = (currentOrgId ?? '') === resolvedTarget
+  const preview = useProjectMovePreview(
+    projectId,
+    resolvedTarget,
+    open && !isNoop,
+  )
+  const ready =
+    !isNoop &&
+    preview.data !== undefined &&
+    preview.data.blockers.length === 0 &&
+    confirmName === projectName
 
   function handleMove() {
     setProjectOrganization.mutate(
@@ -71,7 +133,7 @@ export function MoveToOrganizationDialog({
         onSuccess: () => {
           setOpen(false)
           toast.add({
-            title: `Project "${projectName}" moved.`,
+            title: t('moved', { name: projectName }),
             type: 'success',
           })
         },
@@ -85,36 +147,30 @@ export function MoveToOrganizationDialog({
         render={<Button type="button" variant="outline" size="sm" />}
       >
         <ArrowLeftRightGlassIcon className="size-5" aria-hidden="true" />
-        Move
+        {t('trigger')}
       </DialogTrigger>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle>
-            Move &ldquo;{projectName}&rdquo; to an organization
-          </DialogTitle>
-          <DialogDescription>
-            Purely organizational: this doesn&apos;t change how {projectName}
-            &apos;s apps or databases run.
-          </DialogDescription>
+          <DialogTitle>{t('title', { name: projectName })}</DialogTitle>
+          <DialogDescription>{t('description')}</DialogDescription>
         </DialogHeader>
 
         {organizations.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No organizations yet. Create one from Settings first.
-          </p>
+          <p className="text-sm text-muted-foreground">{t('noTeams')}</p>
         ) : (
           <div className="space-y-1.5">
             <label
               htmlFor="move-target-organization"
               className="text-sm font-medium text-foreground"
             >
-              Move to
+              {t('target')}
             </label>
             <Select
               value={targetOrgId}
               onValueChange={(value) => {
                 if (value) {
                   setTargetOrgId(value)
+                  setConfirmName('')
                 }
               }}
             >
@@ -123,8 +179,8 @@ export function MoveToOrganizationDialog({
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={NO_ORGANIZATION_VALUE}>
-                  No organization
-                  {currentOrgId ? '' : ' (current)'}
+                  {t('noTeam')}
+                  {currentOrgId ? '' : ` ${t('current')}`}
                 </SelectItem>
                 {organizations.map((o) => (
                   <SelectItem key={o.id} value={o.id}>
@@ -135,6 +191,33 @@ export function MoveToOrganizationDialog({
             </Select>
           </div>
         )}
+
+        {preview.isFetching ? (
+          <p className="text-sm text-muted-foreground" role="status">
+            {t('checking')}
+          </p>
+        ) : null}
+        {preview.data ? <PlanSummary plan={preview.data} /> : null}
+        {preview.isError ? (
+          <p className="text-sm text-destructive" role="alert">
+            {preview.error.message}
+          </p>
+        ) : null}
+        {!isNoop && preview.data?.blockers.length === 0 ? (
+          <div className="space-y-1.5">
+            <label htmlFor="move-confirm-name" className="text-sm font-medium">
+              {t('confirmLabel', { name: projectName })}
+            </label>
+            <Input
+              id="move-confirm-name"
+              autoComplete="off"
+              value={confirmName}
+              onChange={(e) => {
+                setConfirmName(e.target.value)
+              }}
+            />
+          </div>
+        ) : null}
 
         {setProjectOrganization.isError ? (
           <p className="flex items-start gap-1.5 text-sm text-destructive">
@@ -154,18 +237,14 @@ export function MoveToOrganizationDialog({
               handleOpenChange(false)
             }}
           >
-            Cancel
+            {t('cancel')}
           </Button>
           <Button
             type="button"
-            disabled={
-              setProjectOrganization.isPending ||
-              organizations.length === 0 ||
-              isNoop
-            }
+            disabled={setProjectOrganization.isPending || !ready}
             onClick={handleMove}
           >
-            {setProjectOrganization.isPending ? 'Moving...' : 'Move'}
+            {setProjectOrganization.isPending ? t('moving') : t('move')}
           </Button>
         </DialogFooter>
       </DialogContent>

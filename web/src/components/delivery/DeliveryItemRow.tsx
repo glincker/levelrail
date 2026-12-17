@@ -10,6 +10,7 @@ import { formatAbsoluteTime, formatRelativeTime } from '../../lib/relativeTime'
 import type { TimelineItem } from '../../types/appDelivery'
 import { statusKey, statusLook } from '../../lib/deliveryStatus'
 import { StatusIcon } from './deliveryStatus'
+import { Summary } from '@/components/ui/summary'
 
 function ExternalLink({ url, label }: { url: string; label: string }) {
   return (
@@ -61,12 +62,14 @@ function CommitStatusBody({ item }: { item: TimelineItem }) {
       </div>
       {postFailed ? (
         <details className="group text-xs">
-          <summary
-            className={`inline-flex cursor-pointer items-center gap-1 rounded-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${TONE.danger.text}`}
+          <Summary
+            className={`rounded-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${TONE.danger.text}`}
           >
-            <TriangleAlertGlassIcon aria-hidden="true" className="size-3.5" />
-            {t('row.postFailed')}
-          </summary>
+            <span className="inline-flex items-center gap-1">
+              <TriangleAlertGlassIcon aria-hidden="true" className="size-3.5" />
+              {t('row.postFailed')}
+            </span>
+          </Summary>
           <p
             className={`mt-1 rounded-md border px-2 py-1.5 font-mono break-words ${TONE.danger.soft} ${TONE.danger.border}`}
           >

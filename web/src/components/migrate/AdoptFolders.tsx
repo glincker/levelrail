@@ -1,3 +1,4 @@
+import { Summary } from '@/components/ui/summary'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
@@ -85,9 +86,9 @@ function ProjectCard({
       )}
       {project.env.length > 0 && (
         <details className="text-sm">
-          <summary className="cursor-pointer">
+          <Summary>
             {t('adopt.folders.envNames', { n: project.env.length })}
-          </summary>
+          </Summary>
           <ul className="mt-1 flex flex-wrap gap-1">
             {project.env.map((e) => (
               <li key={e.name}>

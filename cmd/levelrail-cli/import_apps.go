@@ -22,9 +22,11 @@ const (
 
 type importAppsFlags struct {
 	from, url, token, only, collision, apiURL, profile, session, snapshot, appName string
+	project                                                                        string
 	tokenStdin, plan, apply, verify, receipt, rollback, exitReport, test           bool
 	acceptSuggested, insecure, allowPrivate, allowLoopback                         bool
 	jsonOut                                                                        bool
+	databases                                                                      string
 	images                                                                         imageMoveFlags
 	ssh                                                                            importSSHFlags
 	maps                                                                           mapPairs
@@ -70,6 +72,8 @@ func runImportApps(prog string, args []string, stdin io.Reader, stdout, stderr i
 	fs.StringVar(&f.appName, "app-name", "", "the one app to read (--from dokku-ssh) or the app an env-only dokku dump belongs to (--from dokku); a report dump names its own apps")
 	fs.StringVar(&f.token, "token", "", "source token (prefer "+envImportSourceToken+" or --token-stdin)")
 	fs.BoolVar(&f.tokenStdin, "token-stdin", false, "read the source token from the first line of stdin")
+	fs.StringVar(&f.project, "project", "", "target project for --from compose, created when missing")
+	fs.StringVar(&f.databases, "databases", "managed", "with --from compose: managed creates database services and links them, skip leaves them out")
 	fs.BoolVar(&f.plan, "plan", false, "print the inventory, verdicts and preflight, create nothing")
 	fs.BoolVar(&f.plan, "dry-run", false, "alias of --plan")
 	fs.BoolVar(&f.test, "test", false, "connect to the source once and report what it holds, store nothing")
@@ -162,8 +166,11 @@ func runImportApps(prog string, args []string, stdin io.Reader, stdout, stderr i
 			return code
 		}
 	}
-	req := apiclient.AppImportRequest{Platform: f.from, URL: srcURL, Token: token, Snapshot: snapshot, SSH: conn, AppName: f.appName, InsecureTLS: f.insecure, AllowPrivate: f.allowPrivate,
+	req := apiclient.AppImportRequest{Platform: f.from, URL: srcURL, Token: token, Snapshot: snapshot, SSH: conn, AppName: f.appName, Project: f.project, InsecureTLS: f.insecure, AllowPrivate: f.allowPrivate,
 		AllowLoopback: f.allowLoopback, Collision: f.collision, Mappings: f.maps, Only: f.onlyList()}
+	if f.from == "compose" {
+		req.Databases = f.databases
+	}
 	if f.test {
 		return runImportAppsTest(ctx, client, f, req, stdout, stderr)
 	}
@@ -301,8 +308,20 @@ func printAppImportView(stdout, stderr io.Writer, jsonOut bool, v apiclient.AppI
 			_, _ = fmt.Fprintf(stdout, "  result: %s\n", it.Reason)
 		}
 	}
+	printAppImportDatabases(stdout, v.Databases)
 	printAppImportPreflight(stdout, v)
 	return exitOK
+}
+
+func printAppImportDatabases(w io.Writer, dbs []apiclient.AppImportDatabase) {
+	for _, d := range dbs {
+		switch {
+		case d.Managed && d.Create:
+			_, _ = fmt.Fprintf(w, "\nManaged database %s (%s): created empty as %s and linked to the apps that use it\n", d.Name, d.Engine, d.NewName)
+		case d.Managed:
+			_, _ = fmt.Fprintf(w, "\nDatabase service %s (%s): not created\n", d.Name, d.Engine)
+		}
+	}
 }
 
 func printAppImportPreflight(w io.Writer, v apiclient.AppImportView) {
@@ -341,7 +360,7 @@ Usage:
   %[1]s import apps --from coolify|dokploy|caprover --url URL --token-stdin --plan
   %[1]s import apps --from coolify --url URL --token-stdin --plan [--only NAME] [--map OLD=NEW] [--json]
   %[1]s import apps --from docker --snapshot inspect.json --plan
-  %[1]s import apps --from compose --snapshot docker-compose.yml --plan
+  %[1]s import apps --from compose --snapshot docker-compose.yml --plan [--databases managed|skip]
   %[1]s import apps --from docker-ssh --ssh user@host[:port] --ssh-key FILE|- [--fingerprint SHA256:... | --insecure-host-key] [--ssh-socket PATH] [--allow-private] --test-connection|--plan|--apply
   %[1]s import apps --session ID --copy-volumes [--only NAME]
   %[1]s import apps --from dokku --app-name web --snapshot dokku-env.txt --plan
@@ -358,6 +377,9 @@ ever read (GET requests). --apply creates the apps stopped and not routed,
 with env and secrets imported encrypted and domains held back. --verify
 builds or pulls them, waits for readiness and stops them again. DNS, volume
 copies and routing stay with you: see the dashboard's Import apps flow.
+
+With --from compose, --databases=managed (default) creates each database service
+as an empty managed database and links the apps to it; skip leaves them out.
 
 --transfer-images moves images built on the source host into this node with
 "docker save" over SSH (the only command run there) and checks each loaded
@@ -381,6 +403,7 @@ It is sent to this control plane in the request body only and never stored.
 
 Other flags:
   --collision MODE     name collision handling: suffix (default) or skip
+  --project NAME       target project for --from compose, created when missing
   --insecure-tls       skip TLS verification of the source
   --allow-loopback     allow a loopback source (the control plane also needs APP_IMPORT_ALLOW_LOOPBACK=true)
   --wait DURATION      how long --verify and --transfer-images wait (default 15m)

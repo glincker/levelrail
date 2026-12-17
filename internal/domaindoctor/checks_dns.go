@@ -73,7 +73,11 @@ func (rn *run) checkResolves(ctx context.Context) Check {
 		c.State = StateFail
 		c.Title = rn.facts.Domain + " does not resolve"
 		if recs := PlanRecords(rn.facts.Domain, rn.facts.ServerIPs, rn.facts.ServerHost); len(recs) > 0 {
-			c.Fix = rn.recordFix(fmt.Sprintf("Add a %s record for %s pointing at %s.", recs[0].Type, rn.facts.Domain, recs[0].Value), recs[0])
+			article := "a"
+			if strings.HasPrefix(recs[0].Type, "A") {
+				article = "an"
+			}
+			c.Fix = rn.recordFix(fmt.Sprintf("Add %s %s record for %s pointing at %s.", article, recs[0].Type, rn.facts.Domain, recs[0].Value), recs[0])
 		} else {
 			c.Fix = &Fix{Summary: fmt.Sprintf("Add an A record for %s pointing at this server's public address; set APP_PUBLIC_HOST so the exact value can be shown.", rn.facts.Domain)}
 		}

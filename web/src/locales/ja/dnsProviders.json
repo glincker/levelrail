@@ -20,7 +20,9 @@
     "route53": "Amazon Route 53",
     "googleclouddns": "Google Cloud DNS",
     "godaddy": "GoDaddy",
-    "namecheap": "Namecheap"
+    "namecheap": "Namecheap",
+    "ovh": "OVHcloud",
+    "infomaniak": "Infomaniak"
   },
   "attention": {
     "noCredential": "有効ですが、認証情報が保存されていません。",
@@ -47,7 +49,9 @@
     "route53": "ListHostedZones、ListResourceRecordSets、ChangeResourceRecordSets、GetChange のみに制限されたIAMキーペアが必要です。",
     "googleclouddns": "プロジェクトに対するDNS管理者ロールを持つサービスアカウントキーが必要です。",
     "godaddy": "管理したいドメインにアクセスできる GoDaddy の API キーとシークレットが必要です。",
-    "namecheap": "Namecheap の API ユーザー、API キー、およびこのサーバーが接続元として許可済みの IP が必要です。"
+    "namecheap": "Namecheap の API ユーザー、API キー、およびこのサーバーが接続元として許可済みの IP が必要です。",
+    "ovh": "OVHcloud のアプリケーションキーとシークレット、および DNS ゾーンのルートにアクセスできるコンシューマーキーが必要です。",
+    "infomaniak": "domain:read、dns:read、dns:write スコープを持つ Infomaniak API トークンが必要です。"
   },
   "field": {
     "cloudflareToken": "CloudflareのAPIトークン",
@@ -62,7 +66,11 @@
     "godaddySecret": "GoDaddy API シークレット",
     "namecheapUser": "Namecheap API ユーザー",
     "namecheapKey": "Namecheap API キー",
-    "namecheapIp": "許可済みクライアント IP"
+    "namecheapIp": "許可済みクライアント IP",
+    "ovhKey": "OVHcloud アプリケーションキー",
+    "ovhSecret": "OVHcloud アプリケーションシークレット",
+    "ovhConsumer": "OVHcloud コンシューマーキー",
+    "infomaniakToken": "Infomaniak API トークン"
   },
   "test": {
     "button": "接続をテスト",

@@ -25,8 +25,8 @@ const graph: ProjectTopologyGraph = {
 describe('infra canvas layout', () => {
   it('places each kind in its own column, domains left of apps', () => {
     const p = defaultPositions(graph)
-    expect(p['domain:a.example.com']!.x).toBeLessThan(p['app:web']!.x)
-    expect(p['app:web']!.x).toBeLessThan(p['database:main']!.x)
+    expect(p['domain:a.example.com']!.y).toBeLessThan(p['app:web']!.y)
+    expect(p['app:web']!.y).toBeLessThan(p['database:main']!.y)
   })
 
   it('keeps saved positions and defaults the rest', () => {
@@ -139,5 +139,21 @@ describe('buildCanvasView', () => {
     expect(v.graph.nodes).toHaveLength(3)
     expect(v.graph.edges).toHaveLength(1)
     expect(v.infraHidden).toBe(0)
+  })
+})
+
+describe('mergePositions with hand placed nodes', () => {
+  it('moves a new node off a saved one', () => {
+    const graph: Parameters<typeof mergePositions>[0] = {
+      nodes: [
+        { id: 'app:web', kind: 'app', label: 'web' },
+        { id: 'database:db', kind: 'database', label: 'db' },
+      ],
+      edges: [],
+    }
+    const slot = defaultPositions(graph)['database:db']!
+    const merged = mergePositions(graph, { 'app:web': { ...slot } })
+    expect(merged['database:db']!.y).toBe(slot.y)
+    expect(merged['database:db']!.x).toBeGreaterThanOrEqual(slot.x + 232)
   })
 })

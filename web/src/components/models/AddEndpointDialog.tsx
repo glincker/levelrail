@@ -1,7 +1,4 @@
-import {
-  SelectedMark,
-  selectableCardClass,
-} from '@/components/ui/selectable-card'
+import { LiftCheck } from '@/components/ui/lift-check'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PlugGlassIcon } from '@thesvg/ui-react'
@@ -147,12 +144,10 @@ export function AddEndpointDialog({
               {API_TYPES.map((type) => (
                 <label
                   key={type}
-                  className={selectableCardClass(
-                    effectiveApi === type,
-                    'flex cursor-pointer items-start gap-2 rounded-lg p-3 pr-7 text-sm has-focus-visible:ring-2 has-focus-visible:ring-state-accent',
-                  )}
+                  data-selected={effectiveApi === type}
+                  className="glinr-lift flex cursor-pointer items-start gap-2 p-3 pr-9 text-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--glinr-accent-ring)"
                 >
-                  <SelectedMark selected={effectiveApi === type} />
+                  {effectiveApi === type ? <LiftCheck /> : null}
                   <input
                     type="radio"
                     name="endpoint-api-type"

@@ -159,6 +159,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsAttestation(prog, args[1:], stdout, stderr, lookupEnv)
 	case "deploys":
 		return runAppsDeploys(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
+	case "auto-promote":
+		return runAppsAutoPromote(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as below
 	case "promote":
 		return runAppsPromote(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin) //nolint:gosec // same guard as below
 	case "drift":
@@ -374,6 +376,8 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsTag(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "untag":
 		return runAppsUntag(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "container-files":
+		return runAppsContainerFiles(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "files":
 		return runAppsFiles(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "alert-history":
@@ -396,6 +400,10 @@ func runApps(prog string, args []string, stdout, stderr io.Writer, lookupEnv fun
 		return runAppsContainerChanges(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "containers":
 		return runAppsContainers(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "self-heal":
+		return runAppsSelfHeal(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
+	case "probes":
+		return runAppsProbes(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "health-score":
 		return runAppsHealthScore(prog, args[1:], stdout, stderr, lookupEnv) //nolint:gosec // same guard as above
 	case "skew":
@@ -605,6 +613,7 @@ func appsUsage(prog string) string {
   %[1]s apps tag <name> <tag> [flags]     attach a tag (by name) to an app, creating it first if new
   %[1]s apps untag <name> <tag> [flags]   detach a tag (by name) from an app
   %[1]s apps files <ls|set|rm> <name> [flags]   manage an app's inline config files
+  %[1]s apps container-files <name> | put|mkdir|rm <name> <path>   list and change files in the running container
   %[1]s apps alert-history|buckets|badge <name> [flags]   read the app's alert history, bound buckets or badge settings
   %[1]s apps broker <verb> [flags]        list/set/remove an app's credential broker routes
   %[1]s apps egress <verb> [flags]        get/set/clear an app's outbound network allowlist
@@ -613,6 +622,9 @@ func appsUsage(prog string) string {
   %[1]s apps health <verb> [flags]        get/set/clear an app's readiness and liveness probes
   %[1]s apps containers <name> [flags]    per replica container: state, image, ports, usage
   %[1]s apps container-changes <name> [flags]  files changed inside the running containers, suspicious ones flagged
+  %[1]s apps auto-promote <app> [on|off|status]  promote to the next environment after a soak
+  %[1]s apps self-heal <name> [on|off|inherit]  show or set automatic repair for an app
+  %[1]s apps probes <name> [flags]        recent liveness and startup probe results
   %[1]s apps health-score <name> [flags]  pass/warn/fail readiness verdict: deploy, security, resilience, observability
   %[1]s apps vitals <name> [flags]        p75 web vitals (LCP, INP, CLS, TTFB, FCP) overall and per route
   %[1]s apps volumes <verb> [flags]       get/attach/detach a named Docker volume outside a redeploy

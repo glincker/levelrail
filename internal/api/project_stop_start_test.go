@@ -484,6 +484,10 @@ func TestHandleStopProject_DatabasePartialFailure(t *testing.T) {
 	}
 }
 
+func (f *fakeProjectLifecycleAppStore) SetServiceSelfHealOverride(context.Context, string, string) error {
+	return nil
+}
+
 func (f *fakeProjectLifecycleAppStore) UpdateServiceHealth(context.Context, string, *store.ServiceHealth) error {
 	return nil
 }

@@ -101,13 +101,7 @@ export function StatusStrip({
         : t('strip.issues', { count })
   return (
     <div className="flex flex-col gap-2">
-      <div
-        className={cn(
-          'rounded-lg border px-4 py-2',
-          TONE[tone].soft,
-          TONE[tone].border,
-        )}
-      >
+      <div className={cn('rounded-xl px-4 py-1.5', TONE[tone].soft)}>
         <div
           role="status"
           className="flex flex-wrap items-center gap-x-3 gap-y-2"

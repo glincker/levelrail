@@ -211,7 +211,7 @@ func TestController_DomainTLSCert_StatusReportsTheServedUpload(t *testing.T) {
 
 	check := func(want time.Time) {
 		t.Helper()
-		if _, err := c.domainTLSCertOverrides(ctx); err != nil {
+		if _, err := c.Reconcile(ctx); err != nil {
 			t.Fatal(err)
 		}
 		got, err := alerting.ListCertificates(ctx, db, 0, time.Now(), nil)

@@ -226,7 +226,7 @@ func validateIngressSettingsRequest(req ingressSettingsResource) error {
 		}
 		return errACMEEmailInvalid
 	}
-	if d := strings.TrimSpace(req.PrimaryDomain); d != "" && !ingress.ACMEIssuable(d) {
+	if d := strings.TrimSpace(req.PrimaryDomain); d != "" && !ingress.PrimaryDomainAllowed(d) {
 		return errACMEDomainReserved
 	}
 	return nil

@@ -44,6 +44,9 @@ const (
 	TriggerSchedule    = "schedule"
 	TriggerAPI         = "api"
 	TriggerWebhook     = "webhook"
+	TriggerPipeline    = "pipeline"
+	TriggerAlert       = "alert"
+	TriggerCertRenewed = "cert_renewed"
 )
 
 // Duration is a time.Duration that unmarshals from a Go duration string.
@@ -118,6 +121,31 @@ type Triggers struct {
 	API         bool               `yaml:"api,omitempty" json:"api,omitempty"`
 	// Webhook accepts runs from the pipeline's inbound webhook trigger.
 	Webhook *WebhookTrigger `yaml:"webhook,omitempty" json:"webhook,omitempty"`
+	// Pipeline starts a run when another pipeline of the same owner finishes.
+	Pipeline *UpstreamTrigger `yaml:"pipeline,omitempty" json:"pipeline,omitempty"`
+	// Alert starts a run when a named alert rule starts firing.
+	Alert *AlertTrigger `yaml:"alert,omitempty" json:"alert,omitempty"`
+	// CertRenewed starts a run when a host gets a new certificate.
+	CertRenewed *CertRenewedTrigger `yaml:"cert_renewed,omitempty" json:"cert_renewed,omitempty"`
+}
+
+// CertRenewedTrigger limits the renewed hosts that start a run; empty means any.
+type CertRenewedTrigger struct {
+	Hosts StringList `yaml:"hosts,omitempty" json:"hosts,omitempty"`
+}
+
+// AlertTrigger names the alert rules that start a run.
+type AlertTrigger struct {
+	Rules StringList `yaml:"rules" json:"rules"`
+	// Severity limits the trigger to rules of these severities; empty means any.
+	Severity StringList `yaml:"severity,omitempty" json:"severity,omitempty"`
+}
+
+// UpstreamTrigger names the upstream pipelines and the results that start a run.
+type UpstreamTrigger struct {
+	Pipelines StringList `yaml:"pipelines" json:"pipelines"`
+	// Status is succeeded (the default), failed, or both.
+	Status StringList `yaml:"status,omitempty" json:"status,omitempty"`
 }
 
 // WebhookTrigger opts the pipeline into inbound webhook runs. The URL token

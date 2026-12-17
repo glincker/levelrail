@@ -102,7 +102,14 @@ function Session({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-sm text-muted-foreground">
-          {t('appImport.resume', { url: session.source_url })}
+          {t('appImport.resume', {
+            // A pasted file has no real address, so name the source type instead.
+            url: session.source_url.startsWith('file://')
+              ? t(`appImport.connect.mode.${session.platform}`, {
+                  defaultValue: session.platform,
+                })
+              : session.source_url,
+          })}
         </p>
         <Button
           size="sm"

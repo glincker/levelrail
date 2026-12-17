@@ -8,6 +8,7 @@ import type {
   PipelineStepCacheCleared,
 } from '../types/pipelines'
 import { ApiError } from '../lib/apiError'
+import { runUrl, type RunTarget } from '../lib/pipelineScope'
 import { jsonInit, pipelineKeys, requestJson } from './pipelines'
 import { useApiMutation } from './useApiMutation'
 
@@ -31,15 +32,15 @@ export const pipelineCacheKey = (app: string) =>
 // replay, so this connection carries status, stage, cache and end events.
 const NO_LOG_REPLAY_AFTER = Number.MAX_SAFE_INTEGER
 
-export function pipelineEventsUrl(app: string, id: string): string {
-  return `${runPath(app, id)}/logs/stream?after=${NO_LOG_REPLAY_AFTER}`
+export function pipelineEventsUrl(app: RunTarget, id: string): string {
+  return `${runUrl(app, id)}/logs/stream?after=${NO_LOG_REPLAY_AFTER}`
 }
 
-export function useRetryPipelineJob(app: string, runId: string) {
+export function useRetryPipelineJob(app: RunTarget, runId: string) {
   return useApiMutation({
     fn: (key: string) =>
       requestJson<PipelineJobsResult>(
-        `${runPath(app, runId)}/jobs/${encodeURIComponent(key)}/retry`,
+        `${runUrl(app, runId)}/jobs/${encodeURIComponent(key)}/retry`,
         'retry pipeline job',
         jsonInit('POST'),
       ),
@@ -47,11 +48,11 @@ export function useRetryPipelineJob(app: string, runId: string) {
   })
 }
 
-export function useCancelPipelineJob(app: string, runId: string) {
+export function useCancelPipelineJob(app: RunTarget, runId: string) {
   return useApiMutation({
     fn: (key: string) =>
       requestJson<PipelineJobsResult>(
-        `${runPath(app, runId)}/jobs/${encodeURIComponent(key)}/cancel`,
+        `${runUrl(app, runId)}/jobs/${encodeURIComponent(key)}/cancel`,
         'cancel pipeline job',
         jsonInit('POST'),
       ),

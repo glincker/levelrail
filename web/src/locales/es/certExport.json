@@ -1,0 +1,50 @@
+{
+  "title": "Exportar",
+  "description": "Descarga {{name}} en el formato que necesita tu sistema.",
+  "formatLabel": "Formato",
+  "format": {
+    "pem-bundle": {
+      "name": "Paquete PEM",
+      "hint": "Cadena completa en un archivo PEM, y la clave en un zip si se incluye."
+    },
+    "pfx": {
+      "name": "PFX (PKCS#12)",
+      "hint": "Un archivo protegido con contraseña con clave y cadena, para Windows, IIS y appliances."
+    },
+    "jks": {
+      "name": "Almacén de claves Java (PKCS#12)",
+      "hint": "Un almacén .p12 que Java 9 y posteriores leen directamente."
+    },
+    "k8s-secret": {
+      "name": "Secret de Kubernetes",
+      "hint": "Un manifiesto Secret de tipo kubernetes.io/tls."
+    }
+  },
+  "k8s": {
+    "name": "Nombre del Secret",
+    "namePlaceholder": "Derivado del host",
+    "namespace": "Namespace"
+  },
+  "key": {
+    "toggle": "Incluir la clave privada",
+    "warning": "Quien tenga esta clave puede suplantar tu sitio. La exportación se registra y tiene límite de frecuencia. Mantén el archivo privado y bórralo al terminar.",
+    "confirm": "Escribe {{name}} para confirmar",
+    "off": "Solo se exportan el certificado y su cadena, sin clave."
+  },
+  "cancel": "Cancelar",
+  "download": "Descargar",
+  "preparing": "Preparando...",
+  "done": "{{file}} exportado",
+  "button": "Exportar",
+  "password": {
+    "label": "Contraseña",
+    "again": "Repite la contraseña",
+    "short": "Usa al menos {{count}} caracteres.",
+    "mismatch": "Las contraseñas no coinciden.",
+    "hint": {
+      "pfx": "Hace falta para abrir el archivo. No se guarda.",
+      "jks": "Hace falta para abrir el almacén. No se guarda."
+    }
+  },
+  "legacy": "Cifrado antiguo para Java 8 y appliances viejos. Usa RC2 o 3DES, que son débiles, con un MAC SHA1, así que úsalo solo con Java 8 o herramientas antiguas."
+}

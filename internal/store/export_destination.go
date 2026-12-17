@@ -38,6 +38,9 @@ const (
 	ExportKindLogsDatadog     ExportKind = "logs_datadog"
 	ExportKindLogsAxiom       ExportKind = "logs_axiom"
 	ExportKindLogsBetterStack ExportKind = "logs_betterstack"
+
+	// ExportKindLogsOpenSearch uses the _bulk API of OpenSearch or Elasticsearch.
+	ExportKindLogsOpenSearch ExportKind = "logs_opensearch"
 )
 
 // ErrExportDestinationNotFound is returned when no destination has the given id.
@@ -58,8 +61,8 @@ type ExportOptions struct {
 	Region string `json:"region,omitempty"`
 	// Site is the Datadog site, for example datadoghq.eu.
 	Site string `json:"site,omitempty"`
-	// Username is the basic auth user for metrics_remote_write; the password
-	// or API key is a secret and lives in the secret blob.
+	// Username is the basic auth user for metrics_remote_write and
+	// logs_opensearch; the password or API key lives in the secret blob.
 	Username string `json:"username,omitempty"`
 	// Dataset is the Axiom dataset.
 	Dataset string `json:"dataset,omitempty"`
@@ -72,7 +75,11 @@ type ExportOptions struct {
 	HeaderNames []string `json:"header_names,omitempty"`
 	// HasHMACKey reports that a signing key is stored.
 	HasHMACKey bool `json:"has_hmac_key,omitempty"`
-	// Index, Source and SourceType are the Splunk HEC event metadata.
+	// Auth is the logs_opensearch scheme: basic, apikey or bearer. Empty
+	// means basic with a username and apikey without one.
+	Auth string `json:"auth,omitempty"`
+	// Index, Source and SourceType are the Splunk HEC event metadata. Index
+	// also names the logs_opensearch index or data stream.
 	Index      string `json:"index,omitempty"`
 	Source     string `json:"source,omitempty"`
 	SourceType string `json:"source_type,omitempty"`

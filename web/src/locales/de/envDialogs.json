@@ -60,5 +60,42 @@
     "toastPendingDescription": "Die Zielumgebung ist geschützt: Eine andere, ausreichend berechtigte Person muss zustimmen, bevor sie läuft.",
     "toastDoneTitle": "„{{app}}“ auf „{{target}}“ befördert.",
     "toastDoneDescription": "Läuft jetzt mit {{image}}."
+  },
+  "autoPromote": {
+    "title": "Nach Beobachtungszeit automatisch übernehmen",
+    "hint": "Ein neues Release wandert in die nächste Umgebung, sobald es {{minutes}} Min. fehlerfrei lief.",
+    "targetApproval": "Als Nächstes: {{target}}, nach Freigabe durch eine Person.",
+    "targetDirect": "Als Nächstes: {{target}}.",
+    "soak": "Fortschritt der Beobachtungszeit",
+    "waiting": {
+      "no_digest": "Dieses Image hat weder Digest noch Release-ID, daher kann Auto-Übernahme Releases nicht unterscheiden. Deployen Sie ein fixiertes oder gebautes Image.",
+      "gave_up": "Nach wiederholten Fehlern wird dieses Release nicht mehr versucht.",
+      "no_release": "Noch kein Release zum Übernehmen.",
+      "already_promoted": "Dieses Release wurde bereits übernommen.",
+      "deploy_running": "Wartet auf das Ende eines Deployments.",
+      "unhealthy": "Wartet, bis die App fehlerfrei ist.",
+      "soaking": "Beobachtung läuft, {{percent}}% abgeschlossen.",
+      "blocked": "Blockiert.",
+      "frozen": "Wartet, eine Deploy-Sperre ist aktiv.",
+      "not_allowed": "Angehalten: Wer dies aktiviert hat, darf nicht mehr beide Apps deployen. Aus- und wieder einschalten.",
+      "no_target": "Angehalten: Nächste Umgebung oder Ziel-App wurde geändert. Aus- und wieder einschalten."
+    },
+    "last": "Zuletzt: {{time}} nach {{target}}: {{result}}.",
+    "result": {
+      "claimed": "läuft",
+      "promoted": "übernommen",
+      "approval_pending": "Freigabe ausstehend",
+      "approval_decided": "Freigabe {{status}}",
+      "up_to_date": "bereits aktuell",
+      "failed": "fehlgeschlagen"
+    },
+    "refusal": {
+      "promote_no_next_environment": "Es gibt keine nächste Umgebung. Lege eine an oder ordne dieser App eine Umgebung zu.",
+      "promote_no_target_app": "In {{environment}} gibt es keine App als Ziel. Lege dort eine an oder nenne eine Ziel-App.",
+      "promote_multiple_targets": "Mehrere Apps in {{environment}} kommen als Ziel infrage. Nenne eine davon.",
+      "auto_promote_target_wrong_environment": "Die Ziel-App liegt nicht in {{environment}}, der nächsten Umgebung.",
+      "auto_promote_production_source": "Auto-Promotion funktioniert nur für Apps außerhalb der Produktion.",
+      "auto_promote_credential": "Mit dieser Anmeldung kann nicht selbstständig promotet werden. Nutze ein Benutzerkonto oder ein Token, das beide Apps deployen darf."
+    }
   }
 }

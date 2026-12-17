@@ -31,6 +31,7 @@
   "search": {
     "deployLabel": "デプロイ設定を検索",
     "placeholder": "{{label}}（/ キー）",
+    "count_one": "{{count}} 件の設定が見つかりました",
     "count_other": "{{count}} 件の設定",
     "empty": "一致する設定はありません。全体を検索:",
     "results": "一致する設定"
@@ -112,8 +113,11 @@
     "recreate": "再作成",
     "blueGreen": "ブルーグリーン",
     "replicas": "{{strategy}} x{{count}}",
+    "hooks_one": "{{count}} 件のフック",
     "hooks_other": "フック {{count}} 件",
+    "windows_one": "{{count}} 件の時間帯",
     "windows_other": "期間 {{count}} 件",
+    "trusts_one": "{{count}} 件の信頼設定",
     "trusts_other": "信頼設定 {{count}} 件"
   },
   "posture": {
@@ -138,6 +142,30 @@
     "showAll": "すべての段階を表示"
   },
   "healthPage": {
+    "selfHeal": {
+      "title": "自動修復",
+      "enabled": "障害が起きたコンテナは自動で修復されます。",
+      "disabled": "障害が起きたコンテナはそのままになります。",
+      "source": {
+        "override": "このアプリ用にここで設定されています。",
+        "app_spec": "アプリ仕様で設定されています。",
+        "instance_default": "インスタンスの既定値に従います。"
+      },
+      "inherit": "継承",
+      "on": "オン",
+      "off": "オフ"
+    },
+    "probeStrip": {
+      "title": "プローブ履歴",
+      "empty": "プローブ結果はまだありません。死活または起動プローブが実行されると表示されます。",
+      "sample": "{{outcome}}（{{time}}、{{latency}} ms）",
+      "outcome": {
+        "pass": "成功",
+        "fail": "失敗",
+        "timeout": "タイムアウト"
+      },
+      "restartSkipped": "自己修復がオフのため、再起動はスキップされました。"
+    },
     "state": {
       "asleep": "スリープ中",
       "stopped": "停止中",
@@ -305,5 +333,14 @@
   "presets": {
     "customValues": "カスタム値",
     "custom": "カスタム"
+  },
+  "page": {
+    "attention": "要対応",
+    "fix": "修正",
+    "filter": "このページを絞り込む",
+    "copyLink": "{{title}} へのリンクをコピー",
+    "linkCopied": "リンクをコピーしました",
+    "pin": "{{title}} をピン留め",
+    "unpin": "{{title}} のピンを外す"
   }
 }

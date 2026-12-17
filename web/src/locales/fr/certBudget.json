@@ -41,19 +41,19 @@
     "more": "Afficher plus"
   },
   "ctWatch": {
-    "title": "Certificate Transparency watch",
-    "on": "On",
-    "off": "Off",
-    "offHelp": "Off. Turning it on sends your managed domain names to a public search service.",
-    "lastRun": "Last run {{when}}, {{n}} domains checked",
-    "neverRun": "Waiting for the first run",
-    "lastError": "Last error: {{error}}",
-    "run": "Check now",
-    "running": "Checking",
-    "settings": "Settings",
-    "none": "No certificates found that this server did not issue.",
-    "unknown": "Not issued here",
-    "detail": "{{issuer}}, serial {{serial}}, from {{date}}",
-    "loadError": "Could not load the watch."
+    "title": "Surveillance Certificate Transparency",
+    "on": "Activée",
+    "off": "Désactivée",
+    "offHelp": "Désactivée. L'activer envoie les noms de vos domaines gérés à un service de recherche public.",
+    "lastRun": "Dernière exécution {{when}}, {{n}} domaines vérifiés",
+    "neverRun": "En attente de la première exécution",
+    "lastError": "Dernière erreur : {{error}}",
+    "run": "Vérifier maintenant",
+    "running": "Vérification en cours",
+    "settings": "Paramètres",
+    "none": "Aucun certificat trouvé que ce serveur n'a pas émis.",
+    "unknown": "Non émis ici",
+    "detail": "{{issuer}}, série {{serial}}, à partir du {{date}}",
+    "loadError": "Impossible de charger la surveillance."
   }
 }

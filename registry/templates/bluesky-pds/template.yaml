@@ -1,0 +1,85 @@
+id: bluesky-pds
+name: Bluesky PDS
+slogan: A personal data server that hosts your own account and data on the AT Protocol network.
+description: A personal data server that hosts your own account and data on the AT Protocol network.
+category: Communication
+documentation_url: https://github.com/bluesky-social/pds#readme
+recommended_memory_bytes: 1073741824
+requires_gpu: false
+manifest:
+    id: bluesky-pds
+    name: Bluesky PDS
+    description: A personal data server that hosts your own account and data on the AT Protocol network.
+    icon: globe
+    category: Communication
+    documentation_url: https://github.com/bluesky-social/pds#readme
+    source_repo: https://github.com/bluesky-social/pds
+    license: MIT
+    license_class: permissive
+    license_url: https://github.com/bluesky-social/pds/blob/main/LICENSE-MIT
+    hosted_use: allowed
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Use a domain of its own. Handles under it also need a wildcard DNS record and certificate.
+        - Create accounts with the admin password through the pdsadmin tool or an invite code.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 1073741824
+    env:
+        - key: ADMIN_PASSWORD
+          label: Admin password
+          description: Password for the server admin interface.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: JWT_SECRET
+          label: Token secret
+          description: Signs login tokens.
+          default: ""
+          generate: password
+          length: 32
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: PLC_ROTATION_KEY
+          label: Rotation key
+          description: Private key that controls your account identities. Back it up.
+          default: ""
+          generate: hex
+          length: 64
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: bluesky-pds
+          port: 3000
+          description: Public address of your data server.
+    healthcheck:
+        service: bluesky-pds
+        port: 3000
+        path: /xrpc/_health
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 0
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

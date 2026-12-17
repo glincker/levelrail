@@ -23,6 +23,7 @@ import {
   useRecheckProviderCapabilities,
 } from '../../queries/providerCapabilities'
 import type { SectionProps } from './sections'
+import { Summary } from '@/components/ui/summary'
 
 const CAPABILITIES_ANCHOR = 'cp-capabilities'
 
@@ -97,9 +98,9 @@ function CapabilityDetails({ caps }: Readonly<{ caps: ProviderCapability[] }>) {
   const { t } = useTranslation('cloudProvider')
   return (
     <details className="group text-xs">
-      <summary className="cursor-pointer rounded-sm text-muted-foreground select-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+      <Summary className="rounded-sm text-muted-foreground select-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
         {t('capabilities.details')}
-      </summary>
+      </Summary>
       <ul className="mt-1.5 divide-y divide-border">
         {caps.map((cap) => {
           const label = t(`cap.${cap.id}` as 'cap.instances.read', {

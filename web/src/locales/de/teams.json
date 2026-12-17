@@ -44,6 +44,8 @@
     "leave": "Team verlassen",
     "left": "Sie haben das Team verlassen",
     "transfer": "Zum Inhaber machen",
+    "transferTitle": "Inhaberschaft übertragen",
+    "transferConfirm": "Inhaberschaft dieses Teams an {{email}} übertragen? Sie werden Admin und können dies nicht selbst rückgängig machen.",
     "transferred": "Inhaberschaft übertragen. Sie sind jetzt Admin.",
     "roleLabel": "Rolle für {{email}}"
   },

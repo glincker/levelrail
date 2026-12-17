@@ -1,0 +1,32 @@
+id: invoiceshelf
+name: InvoiceShelf
+description: Invoicing, estimates, expenses and payments for small businesses, backed by Postgres.
+icon: receipt
+category: Finance
+documentation_url: https://docs.invoiceshelf.com
+source_repo: https://github.com/InvoiceShelf/InvoiceShelf
+license: AGPL-3.0
+license_class: network-copyleft
+license_url: https://github.com/InvoiceShelf/InvoiceShelf/blob/master/LICENSE
+hosted_use: unknown
+listing:
+  by: community
+status: active
+recommended_memory_bytes: 536870912
+first_run:
+  - Open the address and follow the setup wizard. The database is already filled in.
+env:
+  - key: DB_PASSWORD
+    label: Database password
+    description: Password for the bundled Postgres database.
+    generate: password
+    length: 32
+    secret: true
+domains:
+  - service: invoiceshelf
+    port: 8080
+    description: Public address of InvoiceShelf.
+healthcheck:
+  service: invoiceshelf
+  port: 8080
+  path: /up

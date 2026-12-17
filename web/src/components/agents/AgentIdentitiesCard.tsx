@@ -31,7 +31,14 @@ export function AgentIdentitiesCard({
   tokens,
   cli,
   apiURL,
-}: Readonly<{ tokens: TokenResource[]; cli: string; apiURL: string }>) {
+  embedded = false,
+}: Readonly<{
+  tokens: TokenResource[]
+  cli: string
+  apiURL: string
+  /** Drops the card chrome and header when a settings section supplies them. */
+  embedded?: boolean
+}>) {
   const { t } = useTranslation('agentIdentities')
   const list = useQuery(agentIdentityListQueryOptions())
   const { data: users } = useQuery(userListQueryOptions())
@@ -49,6 +56,109 @@ export function AgentIdentitiesCard({
   const agents = list.data?.agents ?? []
   const unenrolled = list.data?.unenrolled_tokens ?? []
 
+  const content = (
+    <>
+      {unenrolled.length > 0 ? (
+        <section
+          aria-labelledby="unenrolled-agent-tokens"
+          className="space-y-2 rounded-lg border border-border p-3"
+        >
+          <h3 id="unenrolled-agent-tokens" className="text-sm font-semibold">
+            {t('unenrolled.title', { count: unenrolled.length })}
+          </h3>
+          <p className="text-xs text-muted-foreground">
+            {t('unenrolled.description')}
+          </p>
+          <ul className="space-y-2">
+            {unenrolled.map((u) => {
+              const token = tokens.find((x) => x.id === u.id)
+              return (
+                <li key={u.id} className="flex flex-wrap items-center gap-2">
+                  <Badge variant="warning">{t('unenrolled.badge')}</Badge>
+                  <span className="min-w-0 text-sm break-all">
+                    {u.agent_name} ({u.name})
+                  </span>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    aria-label={t('unenrolled.enrolFor', {
+                      name: u.agent_name,
+                    })}
+                    onClick={() => {
+                      setDialog({ prefill: { name: u.agent_name } })
+                    }}
+                  >
+                    {t('unenrolled.enrol')}
+                  </Button>
+                  {token ? <RevokeTokenDialog token={token} /> : null}
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      ) : null}
+      {list.isPending ? <ListSkeleton /> : null}
+      {list.isError ? (
+        <Alert variant="destructive">
+          <AlertDescription>{list.error.message}</AlertDescription>
+        </Alert>
+      ) : null}
+      {list.isSuccess && agents.length === 0 ? (
+        <EmptyState
+          className="gap-2 border-0 bg-transparent py-4"
+          icon={<BotGlassIcon size="1.4em" />}
+          title={t('card.emptyTitle')}
+          description={t('card.emptyDescription')}
+        />
+      ) : null}
+      {agents.length > 0 ? (
+        <ul aria-label={t('card.title')} className="divide-y divide-border">
+          {agents.map((a) => (
+            <AgentIdentityRow
+              key={a.id}
+              agent={a}
+              ownerName={ownerName(a.owner_user_id)}
+              viewer={viewer}
+              cli={cli}
+              apiURL={apiURL}
+            />
+          ))}
+        </ul>
+      ) : null}
+    </>
+  )
+  const dialogEl = (
+    <>
+      <CreateAgentIdentityDialog
+        key={dialog?.prefill?.name ?? 'new'}
+        open={dialog !== null}
+        prefill={dialog?.prefill ?? null}
+        cli={cli}
+        apiURL={apiURL}
+        onClose={() => {
+          setDialog(null)
+        }}
+      />
+    </>
+  )
+  if (embedded) {
+    return (
+      <div className="space-y-3 px-4 py-3">
+        <div className="flex justify-end">
+          <Button
+            onClick={() => {
+              setDialog({ prefill: null })
+            }}
+          >
+            {t('card.create')}
+          </Button>
+        </div>
+        {content}
+        {dialogEl}
+      </div>
+    )
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -64,85 +174,8 @@ export function AgentIdentitiesCard({
           </Button>
         </CardAction>
       </CardHeader>
-      <CardContent className="space-y-3">
-        {unenrolled.length > 0 ? (
-          <section
-            aria-labelledby="unenrolled-agent-tokens"
-            className="space-y-2 rounded-lg border border-border p-3"
-          >
-            <h3 id="unenrolled-agent-tokens" className="text-sm font-semibold">
-              {t('unenrolled.title', { count: unenrolled.length })}
-            </h3>
-            <p className="text-xs text-muted-foreground">
-              {t('unenrolled.description')}
-            </p>
-            <ul className="space-y-2">
-              {unenrolled.map((u) => {
-                const token = tokens.find((x) => x.id === u.id)
-                return (
-                  <li key={u.id} className="flex flex-wrap items-center gap-2">
-                    <Badge variant="warning">{t('unenrolled.badge')}</Badge>
-                    <span className="min-w-0 text-sm break-all">
-                      {u.agent_name} ({u.name})
-                    </span>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      aria-label={t('unenrolled.enrolFor', {
-                        name: u.agent_name,
-                      })}
-                      onClick={() => {
-                        setDialog({ prefill: { name: u.agent_name } })
-                      }}
-                    >
-                      {t('unenrolled.enrol')}
-                    </Button>
-                    {token ? <RevokeTokenDialog token={token} /> : null}
-                  </li>
-                )
-              })}
-            </ul>
-          </section>
-        ) : null}
-        {list.isPending ? <ListSkeleton /> : null}
-        {list.isError ? (
-          <Alert variant="destructive">
-            <AlertDescription>{list.error.message}</AlertDescription>
-          </Alert>
-        ) : null}
-        {list.isSuccess && agents.length === 0 ? (
-          <EmptyState
-            className="gap-2 border-0 bg-transparent py-4"
-            icon={<BotGlassIcon size="1.4em" />}
-            title={t('card.emptyTitle')}
-            description={t('card.emptyDescription')}
-          />
-        ) : null}
-        {agents.length > 0 ? (
-          <ul aria-label={t('card.title')} className="divide-y divide-border">
-            {agents.map((a) => (
-              <AgentIdentityRow
-                key={a.id}
-                agent={a}
-                ownerName={ownerName(a.owner_user_id)}
-                viewer={viewer}
-                cli={cli}
-                apiURL={apiURL}
-              />
-            ))}
-          </ul>
-        ) : null}
-      </CardContent>
-      <CreateAgentIdentityDialog
-        key={dialog?.prefill?.name ?? 'new'}
-        open={dialog !== null}
-        prefill={dialog?.prefill ?? null}
-        cli={cli}
-        apiURL={apiURL}
-        onClose={() => {
-          setDialog(null)
-        }}
-      />
+      <CardContent className="space-y-3">{content}</CardContent>
+      {dialogEl}
     </Card>
   )
 }

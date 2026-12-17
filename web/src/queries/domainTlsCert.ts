@@ -26,6 +26,8 @@ export interface DomainTLSCert {
   applied: boolean
   /** Why the last ingress pass could not use the certificate, when it could not. */
   apply_issue?: string
+  /** Set by an upload that was accepted with reservations. */
+  warnings?: string[]
 }
 
 export interface SetDomainTLSCertRequest {

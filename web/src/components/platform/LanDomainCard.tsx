@@ -1,15 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { SettingsSection } from '../settingsKit/SettingsSection'
 import { GlobeGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useIsRoot } from '@/hooks/useIsRoot'
@@ -25,20 +19,19 @@ import {
 export const LAN_DOMAIN_ANCHOR = 'lan-domain'
 const POLL_MS = Number(import.meta.env.VITE_LAN_DOMAIN_POLL_MS ?? 10_000)
 
-export function LanDomainCard() {
+export function LanDomainCard({ id }: { id?: string } = {}) {
   const { t } = useTranslation('lanDomain')
   const status = useLanDomainStatus(POLL_MS)
   const isRoot = useIsRoot()
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <GlobeGlassIcon className="size-5" aria-hidden="true" />
-          {t('title')}
-        </CardTitle>
-        <CardDescription>{t('description')}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-3">
+    <SettingsSection
+      id={id}
+      icon={<GlobeGlassIcon size="1.2em" />}
+      title={t('title')}
+      description={t('description')}
+      summary={t('description')}
+    >
+      <div className="px-4 py-3 space-y-3">
         {isRoot ? null : (
           <p className="text-sm text-muted-foreground">{t('readOnly')}</p>
         )}
@@ -58,8 +51,8 @@ export function LanDomainCard() {
             canEdit={isRoot}
           />
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </SettingsSection>
   )
 }
 

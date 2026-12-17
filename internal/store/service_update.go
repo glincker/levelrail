@@ -115,6 +115,22 @@ func (db *DB) UpdateServiceHealth(ctx context.Context, name string, health *Serv
 	`, health)
 }
 
+// SetServiceSelfHealOverride writes only the operator switch, so a concurrent probe edit is never lost.
+func (db *DB) SetServiceSelfHealOverride(ctx context.Context, name, override string) error {
+	const object = `CASE WHEN json_valid(health) AND json_type(health) = 'object' THEN health ELSE '{}' END`
+	const removed = `json_remove(` + object + `, '$.self_heal_override')`
+	// An emptied object is stored as null so clearing the switch leaves the release fingerprint as it was.
+	query := `UPDATE desired_services SET health = CASE WHEN ` + removed + ` = '{}' THEN 'null' ELSE ` + removed + ` END,
+		updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?`
+	args := []any{name}
+	if override != "" {
+		query = `UPDATE desired_services SET health = json_set(` + object + `, '$.self_heal_override', ?),
+			updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?`
+		args = []any{override, name}
+	}
+	return db.updateServiceRow(ctx, "set self-heal override", name, query, args...)
+}
+
 func (db *DB) updateServiceJSONColumn(ctx context.Context, name, what, query string, value any) error {
 	encoded, err := json.Marshal(value)
 	if err != nil {

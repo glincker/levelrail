@@ -215,7 +215,9 @@ export function BackupTargetsRail({ targets }: { targets: BackupTarget[] }) {
 
   return (
     <PageRail>
-      <PageRailSection title={t('backupTargetsPage.rail.targets')}>
+      <PageRailSection
+        title={t('backupTargetsPage.rail.overview', { ns: 'settingsSections' })}
+      >
         <PageRailRow label={t('backupTargetsPage.rail.count')}>
           {targets.length}
         </PageRailRow>

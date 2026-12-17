@@ -5,7 +5,7 @@
   "error": "Could not load schedules.",
   "retry": "Retry",
   "emptyTitle": "Nothing scheduled",
-  "emptyDescription": "Backups, jobs, restarts, deploys, sleep and maintenance windows show up here.",
+  "emptyDescription": "Backups, jobs, restarts, deploys, pipeline runs, sleep and maintenance windows show up here.",
   "truncated": "Some schedules have more runs than shown.",
   "kinds": {
     "backup": "Backup",
@@ -14,6 +14,7 @@
     "deploy": "Deploy",
     "sleep": "Sleep",
     "wake": "Wake",
-    "maintenance": "Maintenance"
+    "maintenance": "Maintenance",
+    "pipeline": "Pipeline"
   }
 }

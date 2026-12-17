@@ -60,5 +60,42 @@
     "toastPendingDescription": "The target environment is protected: a different, sufficiently privileged user must approve it before it runs.",
     "toastDoneTitle": "Promoted “{{app}}” onto “{{target}}”.",
     "toastDoneDescription": "Now running {{image}}."
+  },
+  "autoPromote": {
+    "title": "Auto-promote after soak",
+    "hint": "A new release moves to the next environment once it has been healthy for {{minutes}} min.",
+    "targetApproval": "Next: {{target}}, after a person approves.",
+    "targetDirect": "Next: {{target}}.",
+    "soak": "Soak progress",
+    "waiting": {
+      "no_digest": "This image has no digest or release id, so auto-promote cannot tell releases apart. Deploy a pinned or built image.",
+      "gave_up": "Stopped trying this release after repeated failures.",
+      "no_release": "No release to promote yet.",
+      "already_promoted": "This release was already promoted.",
+      "deploy_running": "Waiting for a deploy to finish.",
+      "unhealthy": "Waiting for the app to be healthy.",
+      "soaking": "Soaking, {{percent}}% done.",
+      "blocked": "Blocked.",
+      "frozen": "Waiting, a deploy freeze is active.",
+      "not_allowed": "Stopped: whoever turned this on can no longer deploy both apps. Switch it off and on again.",
+      "no_target": "Stopped: the next environment or target app changed. Switch it off and on again."
+    },
+    "last": "Last: {{time}} to {{target}}: {{result}}.",
+    "result": {
+      "claimed": "in progress",
+      "promoted": "promoted",
+      "approval_pending": "approval pending",
+      "approval_decided": "approval {{status}}",
+      "up_to_date": "already up to date",
+      "failed": "failed"
+    },
+    "refusal": {
+      "promote_no_next_environment": "There is no next environment. Add one, or tag this app with an environment.",
+      "promote_no_target_app": "No app in {{environment}} to promote to. Create one there, or name a target app.",
+      "promote_multiple_targets": "Several apps in {{environment}} could be the target. Name one.",
+      "auto_promote_target_wrong_environment": "The target app is not in {{environment}}, the next environment.",
+      "auto_promote_production_source": "Auto-promote only works for apps outside production.",
+      "auto_promote_credential": "This sign-in cannot keep promoting on its own. Use a user account or a token that can deploy both apps."
+    }
   }
 }

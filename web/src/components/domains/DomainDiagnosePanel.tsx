@@ -33,6 +33,7 @@ import {
 } from '../../queries/domainDiagnose'
 import { useDomainTlsCheck } from '../../queries/domainTlsCheck'
 import { BrandIcon } from '../BrandIcon'
+import { HttpsFixCheck } from '../certificates/HttpsFixCheck'
 
 const STATE_ICON: Record<DiagnoseState, { icon: UiIcon; className: string }> = {
   pass: { icon: CircleCheckGlassIcon, className: 'text-emerald-600' },
@@ -412,6 +413,7 @@ export function DomainDiagnosePanel({ domain }: { domain: string }) {
         </Button>
       </div>
       <TlsVersionsRow domain={domain} />
+      <HttpsFixCheck domain={domain} />
       {report?.go_live ? <GoLiveLink href={report.go_live} /> : null}
 
       {report?.propagation ? (

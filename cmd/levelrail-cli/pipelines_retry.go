@@ -14,7 +14,7 @@ func runPipelinesRetry(prog string, args []string, stdout, stderr io.Writer, loo
 	failed := c.fs.Bool("failed", false, "re-run every job that did not succeed, and what depends on them (the default)")
 	job := c.fs.String("job", "", "re-run only this job and what depends on it")
 	follow := c.fs.Bool("follow", false, "stream the run until it finishes again")
-	client, pos, of, jsonOut, code, ok := c.parse(args, 2, 2, lookupEnv)
+	client, pos, of, jsonOut, code, ok := c.parseRun(args, lookupEnv)
 	if !ok {
 		return code
 	}
@@ -44,7 +44,7 @@ func runPipelinesRetry(prog string, args []string, stdout, stderr io.Writer, loo
 func runPipelinesCancel(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	c := newPipelineCmd(prog, "pipelines cancel", "print the result as JSON", stdout, stderr)
 	job := c.fs.String("job", "", "cancel only this job and what depends on it")
-	client, pos, of, jsonOut, code, ok := c.parse(args, 2, 2, lookupEnv)
+	client, pos, of, jsonOut, code, ok := c.parseRun(args, lookupEnv)
 	if !ok {
 		return code
 	}

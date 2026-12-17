@@ -255,7 +255,8 @@
         "git": "rama de git"
       }
     },
-    "colNode": "Nodo"
+    "colNode": "Nodo",
+    "noTraffic": "Sin tráfico"
   },
   "appAnalysis": {
     "confidence": "Confianza {{level}}",
@@ -366,6 +367,14 @@
     "emergencyDocs": "Acceso de emergencia"
   },
   "shell": {
+    "versionStatus": {
+      "healthy": "Al día",
+      "update": "Actualización disponible",
+      "degraded": "Degradado",
+      "incident": "Incidente",
+      "busy": "Reiniciando",
+      "unknown": "Estado desconocido"
+    },
     "sectionTabs": {
       "deployments": {
         "label": "Secciones de despliegues",

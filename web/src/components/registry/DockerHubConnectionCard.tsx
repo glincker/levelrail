@@ -1,3 +1,4 @@
+import { Summary } from '@/components/ui/summary'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PlugGlassIcon, RefreshCwGlassIcon } from '@thesvg/ui-react'
@@ -317,7 +318,7 @@ export function DockerHubCredentialRow({
 
       {problem || failed ? (
         <details className="text-xs text-muted-foreground">
-          <summary className="cursor-pointer">{t('cli.summary')}</summary>
+          <Summary>{t('cli.summary')}</Summary>
           <p className="mt-1">{t('cli.hint')}</p>
           <code className="mt-1 block rounded bg-muted px-2 py-1 font-mono">
             {`${clientName(brand)} registry-credentials status ${credential.id} --refresh`}

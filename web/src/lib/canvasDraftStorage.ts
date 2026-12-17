@@ -23,7 +23,8 @@ export function isOp(v: unknown): v is DraftOp {
     case 'add-database':
       return (
         str(v.name) &&
-        str(v.version) &&
+        // Blank means the default image tag, and the server keeps it blank.
+        typeof v.version === 'string' &&
         DRAFT_ENGINES.some((e) => e === v.engine)
       )
     case 'connect':

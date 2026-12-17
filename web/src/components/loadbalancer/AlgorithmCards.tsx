@@ -1,4 +1,4 @@
-import { selectableCardClass } from '@/components/ui/selectable-card'
+import { LiftCheck } from '@/components/ui/lift-check'
 import type { ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -11,7 +11,6 @@ import {
   ScaleGlassIcon,
 } from '@thesvg/ui-react'
 import { InfoTip } from '@/components/kit'
-import { cn } from '@/lib/utils'
 import { ALGORITHM_OPTIONS } from '../../lib/loadBalancer'
 import type { LoadBalancerAlgorithm } from '../../queries/appLoadBalancer'
 
@@ -128,13 +127,12 @@ export function AlgorithmCards({
               role="radio"
               aria-checked={selected}
               onClick={() => onChange(o.value)}
-              className={cn(
-                'flex w-full items-start gap-3 rounded-xl p-3 text-left',
-                selectableCardClass(selected),
-              )}
+              data-selected={selected}
+              className="glinr-lift flex w-full items-start gap-3 p-3 text-left outline-none"
             >
+              {selected ? <LiftCheck className="top-2 right-9" /> : null}
               <MiniDiagram lines={meta.lines} />
-              <span className="min-w-0 pr-5">
+              <span className="min-w-0 pr-12">
                 <span className="flex items-center gap-1.5 text-sm font-medium">
                   <Icon className="size-5" aria-hidden />
                   {o.label}

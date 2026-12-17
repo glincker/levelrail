@@ -1,3 +1,4 @@
+import { Summary } from '@/components/ui/summary'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
@@ -229,9 +230,9 @@ export function IacSchemaForm({
       />
       {advancedCount > 0 && (
         <details className="group rounded-md border bg-muted/20 px-2.5 py-1.5">
-          <summary className="cursor-pointer rounded text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-(--glinr-accent-solid)">
+          <Summary className="rounded text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-(--glinr-accent-solid)">
             {t('advanced', { count: advancedCount })}
-          </summary>
+          </Summary>
           <div className="pt-2.5 pb-1">
             <FieldGrid
               fields={advanced}

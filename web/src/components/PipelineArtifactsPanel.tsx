@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { DownloadGlassIcon, PackageGlassIcon } from '@thesvg/ui-react'
 import { buttonVariants } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import type { RunTarget } from '../lib/pipelineScope'
 import { formatSize } from '../lib/format'
 import {
   artifactDownloadUrl,
@@ -13,12 +14,14 @@ import { formatDate } from '@/lib/formatDate'
 export function PipelineArtifactsPanel({
   app,
   runId,
+  revision,
 }: {
-  app: string
+  app: RunTarget
   runId: string
+  revision?: string
 }) {
   const { t } = useTranslation('pipelines')
-  const { data, isLoading, error } = usePipelineArtifacts(app, runId)
+  const { data, isLoading, error } = usePipelineArtifacts(app, runId, revision)
   const list = data ?? []
   return (
     <section aria-labelledby="run-artifacts" className="space-y-2">

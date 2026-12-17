@@ -383,9 +383,10 @@ func (h *Handler) beginDeployAttempt(ctx context.Context, req deploy.Request) (a
 			go h.afterFinish(req.ServiceName)
 		}
 		// Fires only after FinishDeployAttempt persists the terminal status.
-		if h.notifier != nil {
+		// Success is announced by the rollout result (internal/api), never by the build.
+		if h.notifier != nil && deployErr != nil {
 			h.notifier.Dispatch(finishCtx, resourceIDForService(req.ServiceName), alerting.DeployOutcome{
-				AppName: req.ServiceName, Image: image, Succeeded: deployErr == nil, Error: errMsg, AttemptID: id,
+				AppName: req.ServiceName, Image: image, Error: errMsg, AttemptID: id,
 			})
 		}
 	}

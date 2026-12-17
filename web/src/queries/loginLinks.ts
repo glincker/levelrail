@@ -30,6 +30,8 @@ export interface LoginLinkSummary {
   id: string
   email: string
   minted_by: string
+  minted_on_host?: boolean
+  host_user?: string
   created_at: string
   expires_at: string
 }

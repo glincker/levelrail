@@ -1,7 +1,4 @@
-import {
-  SelectedMark,
-  selectableCardClass,
-} from '@/components/ui/selectable-card'
+import { LiftCheck } from '@/components/ui/lift-check'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -54,12 +51,10 @@ export function SSHHostKeyVerify({
         {keys.map((k) => (
           <label
             key={k.fingerprint}
-            className={selectableCardClass(
-              selected === k.fingerprint,
-              'flex items-center gap-3 rounded-lg p-3 pr-7 has-focus-visible:ring-2 has-focus-visible:ring-state-accent',
-            )}
+            data-selected={selected === k.fingerprint}
+            className="glinr-lift flex cursor-pointer items-center gap-3 p-3 pr-9 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--glinr-accent-ring)"
           >
-            <SelectedMark selected={selected === k.fingerprint} />
+            {selected === k.fingerprint ? <LiftCheck /> : null}
             <input
               type="radio"
               name="ssh-host-key"

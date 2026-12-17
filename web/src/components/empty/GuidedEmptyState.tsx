@@ -1,3 +1,4 @@
+import { Summary } from '@/components/ui/summary'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CodeBlock } from '@/components/ui/code-block'
@@ -38,9 +39,9 @@ export function GuidedEmptyState({
         helpPath={helpPath}
       />
       <details className="group rounded-glinr-group border border-border px-3 py-2 text-sm">
-        <summary className="cursor-pointer text-muted-foreground select-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-state-accent focus-visible:outline-none">
+        <Summary className="text-muted-foreground select-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-state-accent focus-visible:outline-none">
           {t('guidedEmpty.viaCli')}
-        </summary>
+        </Summary>
         <CodeBlock
           className="mt-2 w-full text-left"
           code={cliCommand(brand, cliArgs)}

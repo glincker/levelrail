@@ -247,6 +247,8 @@ export function EditAlertRuleDialog({
             <AlertKindGuidance kind="email_delivery_failing" />
           ) : kind === 'cleanup_failing' ? (
             <AlertKindGuidance kind="cleanup_failing" />
+          ) : kind === 'cert_served_mismatch' ? (
+            <AlertKindGuidance kind="cert_served_mismatch" />
           ) : kind === 'ups_on_battery' ? (
             <AlertKindGuidance kind="ups_on_battery" />
           ) : kind === 'deploy_duration_regression' ? (

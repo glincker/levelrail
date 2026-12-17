@@ -12,6 +12,8 @@ import {
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
+import { LiftCheck } from '@/components/ui/lift-check'
+import type { MoreWay } from '../../lib/newAppView'
 import { ImportFrontDoor } from '../ImportFrontDoor'
 import { SitePublisher } from '../dropdeploy/SitePublisher'
 import type { ImportPlan, ImportPlanRequest } from '../../queries/imports'
@@ -36,16 +38,30 @@ export function MoreWays({
   onPlan,
   embedded = false,
   defaultOpen = null,
+  open: openProp,
+  onOpenChange,
 }: {
   onPlan: (plan: ImportPlan, request: ImportPlanRequest) => void
   /** Drop the card chrome when the parent already frames it. */
   embedded?: boolean
   /** Form to show on first render, so a parent tile needs no second click. */
   defaultOpen?: WayKey | null
+  /** Controlled form, e.g. from the URL; undefined falls back to defaultOpen. */
+  open?: MoreWay
+  onOpenChange?: (way: MoreWay) => void
 }) {
   const { t } = useTranslation('newApp')
   const navigate = useNavigate()
-  const [open, setOpen] = useState<WayKey | null>(defaultOpen)
+  const [localOpen, setLocalOpen] = useState<WayKey | null>(defaultOpen)
+  const open: WayKey | null = onOpenChange
+    ? openProp === 'none'
+      ? null
+      : (openProp ?? defaultOpen)
+    : localOpen
+  const setOpen = (way: WayKey | null) => {
+    if (onOpenChange) onOpenChange(way ?? 'none')
+    else setLocalOpen(way)
+  }
 
   return (
     <section
@@ -73,15 +89,17 @@ export function MoreWays({
               onClick={() => {
                 setOpen(open === key ? null : key)
               }}
-              className={cn(
-                'flex h-full w-full items-start gap-2.5 rounded-lg border border-border p-2.5 text-left transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
-                open === key && 'border-primary/50 bg-muted/50',
-              )}
+              data-selected={open === key}
+              className="glinr-lift flex h-full w-full items-start gap-2.5 p-2.5 pr-8 text-left outline-none"
             >
               <WayIcon
-                className="mt-0.5 size-6 shrink-0 text-muted-foreground"
+                className={cn(
+                  'mt-0.5 size-6 shrink-0',
+                  open === key ? 'text-tone-accent' : 'text-muted-foreground',
+                )}
                 aria-hidden="true"
               />
+              {open === key ? <LiftCheck className="top-2 right-2" /> : null}
               <span className="min-w-0">
                 <span className="block text-sm font-medium text-foreground">
                   {t(`more.${key}.title`)}
@@ -97,7 +115,7 @@ export function MoreWays({
       {open ? (
         <div
           id="new-app-more-panel"
-          className="space-y-2 rounded-lg border border-border p-3"
+          className="space-y-2 rounded-container border border-border bg-card p-3 shadow-card"
         >
           {open === 'site' ? (
             <SitePublisher

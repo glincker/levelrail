@@ -68,7 +68,9 @@
     "actionFailed": "Não foi possível atualizar a solicitação de acesso",
     "empty": "Nenhum acesso está esperando por você.",
     "matchGroup": "Número de dois dígitos",
-    "matchDigit": "Dígito {{n}} de 2"
+    "matchDigit": "Dígito {{n}} de 2",
+    "summary": "Aguardando: {{count}}",
+    "keywords": "pedidos de login códigos aprovações espera dispositivo"
   },
   "devices": {
     "title": "Navegadores confiáveis",
@@ -79,7 +81,9 @@
     "lastUsed": "Último uso {{time}} de {{ip}}",
     "revoke": "Revogar",
     "revoked": "Confiança no navegador revogada",
-    "revokeFailed": "Não foi possível revogar o navegador"
+    "revokeFailed": "Não foi possível revogar o navegador",
+    "summary": "Navegadores confiáveis: {{count}}",
+    "keywords": "dispositivos confiáveis navegadores lembrar revogar"
   },
   "settings": {
     "approvalTitle": "Aprovação de novo dispositivo",
@@ -93,7 +97,8 @@
     "saved": "Configuração salva",
     "saveFailed": "Não foi possível salvar a configuração",
     "approvalOn": "A aprovação de novo navegador está ligada para o login com senha.",
-    "approvalOff": "A aprovação de novo navegador está desligada neste plano de controle."
+    "approvalOff": "A aprovação de novo navegador está desligada neste plano de controle.",
+    "keywords": "login por código aprovação novo dispositivo admins outros"
   },
   "attribution": {
     "poweredBy": "Desenvolvido com {{name}}",

@@ -17,6 +17,11 @@ export function engineBrand(engine: string): BrandIconName | null {
   return isBrandIconName(id) ? id : null
 }
 
+// MySQL's mark is dark navy, so it is flattened to white on dark surfaces.
+export function brandSurfaceClass(brand: BrandIconName): string {
+  return brand === 'mysql' ? 'dark:brightness-0 dark:invert' : ''
+}
+
 /** Two-letter initials for the fallback tile. */
 export function engineInitials(engine: string): string {
   return engine

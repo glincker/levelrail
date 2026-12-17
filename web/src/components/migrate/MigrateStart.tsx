@@ -1,3 +1,4 @@
+import { Summary } from '@/components/ui/summary'
 import { lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -52,9 +53,9 @@ function SourceTool({ source }: { source: MigrateSource }) {
       <AppImportWizard key={source} source={source} />
       {api === 'coolify' || api === 'dokploy' || api === 'caprover' ? (
         <details className="space-y-4">
-          <summary className="cursor-pointer text-sm text-muted-foreground">
+          <Summary className="text-sm text-muted-foreground">
             {t('start.otherWays')}
-          </summary>
+          </Summary>
           <div className="mt-4 space-y-6">
             <PlatformImportCard key={api} initialPlatform={api} />
             <Databases />

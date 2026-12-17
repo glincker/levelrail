@@ -35,7 +35,7 @@ func TestRegistryAuthForBearerOnlyInTokenMode(t *testing.T) {
 		t.Fatalf("token mode must give a bearer only: %+v err=%v", auth, err)
 	}
 	auth, err = rt.registryAuthFor(ctx, "rc1", "other.example/team/web:1")
-	if err != nil || auth.Bearer != "" || auth.Password != "pw" {
-		t.Fatalf("a foreign host keeps the stored login: %+v err=%v", auth, err)
+	if err != nil || auth != nil {
+		t.Fatalf("a foreign host gets no login: %+v err=%v", auth, err)
 	}
 }

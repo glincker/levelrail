@@ -684,7 +684,8 @@
       "automatic": "Automatisches TLS",
       "add": "Zertifikat hinzufügen",
       "replace": "Ersetzen",
-      "close": "Schließen"
+      "close": "Schließen",
+      "warnings": "Mit Warnungen hochgeladen"
     }
   },
   "ingressUpstream": {
@@ -696,7 +697,9 @@
     "acmeSkipped": "Die Zertifikatsausstellung wird gespeichert, aber übersprungen, solange ein Proxy HTTPS übernimmt.",
     "portLabel": "Öffentlicher HTTPS-Port",
     "portHelp": "Leitet ein Proxy wie Traefik oder nginx an diesen Ingress weiter, gib den Port ein, den Clients verwenden (meist 443), damit Links funktionieren.",
-    "portInvalid": "Gib einen Port zwischen 0 und 65535 ein oder lass das Feld leer."
+    "portInvalid": "Gib einen Port zwischen 0 und 65535 ein oder lass das Feld leer.",
+    "switchHint": "An, wenn Traefik, nginx oder Caddy die Ports 80 und 443 belegt.",
+    "portHint": "Hinter einem Proxy den Port der Clients eintragen (meist 443)."
   },
   "acmeBlocked": {
     "title": "Echte Zertifikate können von hier aus nicht ausgestellt werden",

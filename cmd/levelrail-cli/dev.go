@@ -44,6 +44,8 @@ type devOptions struct {
 	bin       string
 	jsonOut   bool
 	helpOnly  bool
+	user      string
+	ttl       time.Duration
 }
 
 func parseDevArgs(prog string, args []string, stderr io.Writer) (devOptions, error) {
@@ -52,9 +54,9 @@ func parseDevArgs(prog string, args []string, stderr io.Writer) (devOptions, err
 		o.sub, args = args[0], args[1:]
 	}
 	switch o.sub {
-	case "", "start", "stop", "status":
+	case "", "start", "stop", "status", "login-link":
 	default:
-		return o, fmt.Errorf("unknown dev command %q (use stop or status)", o.sub)
+		return o, fmt.Errorf("unknown dev command %q (use stop, status or login-link)", o.sub)
 	}
 	fs := flag.NewFlagSet(prog+" dev", flag.ContinueOnError)
 	fs.SetOutput(stderr)
@@ -65,7 +67,9 @@ func parseDevArgs(prog string, args []string, stderr io.Writer) (devOptions, err
 	fs.BoolVar(&o.noOpen, "no-open", false, "do not open the dashboard in a browser")
 	fs.BoolVar(&o.reset, "reset", false, "delete the local instance's data and start fresh")
 	fs.StringVar(&o.bin, "bin", "", "control plane binary to run (default: next to this binary, then PATH, env "+envDevControlPlan+")")
-	fs.BoolVar(&o.jsonOut, "json", false, "status: print the result as JSON")
+	fs.BoolVar(&o.jsonOut, "json", false, "status and login-link: print the result as JSON")
+	fs.StringVar(&o.user, "user", "", "login-link: email or user id to sign in as (default: the setup admin)")
+	fs.DurationVar(&o.ttl, "ttl", 0, "login-link: how long the link stays usable (at most 15m)")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, devUsage(prog)) }
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
@@ -90,6 +94,7 @@ func devUsage(prog string) string {
   %[1]s dev [flags]       run a private instance on this machine, open its dashboard
   %[1]s dev status        show whether it is running and where
   %[1]s dev stop          shut it down
+  %[1]s dev login-link    print a single-use sign-in link for the local dashboard
 
 Runs the control plane bound to 127.0.0.1 with its own data directory, generates
 an admin sign-in (printed once, kept in the data directory with mode 0600) and
@@ -107,7 +112,9 @@ Flags:
   --no-open         do not open the dashboard in a browser
   --reset           delete the local instance's data first
   --bin PATH        control plane binary (default: next to this binary, then PATH, env %[3]s)
-  --json            status: print JSON
+  --json            status and login-link: print JSON
+  --user EMAIL      login-link: account to sign in as (default: the setup admin)
+  --ttl DURATION    login-link: lifetime, at most 15m (default: the server setting)
 `, prog, envDevDataDir, envDevControlPlan)
 }
 
@@ -212,7 +219,7 @@ func runDev(prog string, args []string, stdout, stderr io.Writer, lookupEnv func
 			_, _ = fmt.Fprintf(stderr, "%s dev: %v\n", prog, err)
 			return exitValidation
 		}
-		if o.sub == "stop" || o.sub == "status" {
+		if o.sub == "stop" || o.sub == "status" || o.sub == "login-link" {
 			if dir, ok := followCustomDevDir(o.dataDir); ok {
 				o.dataDir = dir
 			}
@@ -223,6 +230,8 @@ func runDev(prog string, args []string, stdout, stderr io.Writer, lookupEnv func
 		return devStop(prog, o, stdout, stderr)
 	case "status":
 		return devStatus(prog, o, stdout, stderr)
+	case "login-link":
+		return devLoginLink(prog, o, stdout, stderr, lookupEnv)
 	}
 	return devStart(prog, o, stdout, stderr, lookupEnv)
 }

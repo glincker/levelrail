@@ -32,6 +32,7 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
   return {
     ...actual,
     useNavigate: () => vi.fn(),
+    useSearch: () => ({}),
     Link: ({ to, children }: { to?: string; children?: ReactNode }) => (
       <a href={to}>{children}</a>
     ),
@@ -98,10 +99,22 @@ function stubApi(fx: Fixture) {
         Promise.resolve(new Response(JSON.stringify(body), { status: 200 }))
       if (init?.method === 'POST') {
         fx.posts.push(url)
-        return json({})
+        return json({ id: 'new', name: 'health-check' })
       }
       if (url.startsWith('/api/v1/pipelines/summary')) {
         return json(SUMMARY)
+      }
+      if (url === '/api/v1/projects') {
+        return json([{ id: 'p1', name: 'shop' }])
+      }
+      if (url.startsWith('/api/v1/projects/')) {
+        return json([])
+      }
+      if (url.startsWith('/api/v1/pipelines/templates')) {
+        return json([])
+      }
+      if (url.startsWith('/api/v1/users')) {
+        return json([])
       }
       if (url.startsWith('/api/v1/apps')) {
         return json([{ name: 'web' }, { name: 'api' }])
@@ -135,18 +148,33 @@ afterEach(() => {
 })
 
 describe('Pipelines page', () => {
-  it('shows the empty state with a YAML example and an app picker', async () => {
+  it('offers templates that fit the scope and no app runs', async () => {
     stubApi({ runs: [], requests: [], posts: [] })
     renderPage()
-    expect(await screen.findByText('No pipeline runs yet')).toBeTruthy()
-    expect(screen.getByLabelText('Example pipeline').textContent).toContain(
-      'version: 1',
-    )
+    expect(await screen.findByText('page.noAppRuns')).toBeTruthy()
+    expect(screen.getByText('page.templates.health-check.title')).toBeTruthy()
+    await userEvent.click(screen.getByRole('radio', { name: 'page.scope.app' }))
+    expect(screen.queryByText('page.templates.health-check.title')).toBeNull()
+  })
+
+  it('creates a project pipeline from a template and runs it', async () => {
+    const fx: Fixture = { runs: [], requests: [], posts: [] }
+    stubApi(fx)
+    renderPage()
     await userEvent.click(
-      screen.getByRole('button', { name: /create a pipeline/i }),
+      await screen.findByText('page.templates.health-check.title'),
     )
-    expect(await screen.findByText('Choose an app')).toBeTruthy()
-    expect(await screen.findByRole('button', { name: 'web' })).toBeTruthy()
+    const submit = await screen.findByRole('button', {
+      name: 'page.createAndRun',
+    })
+    await waitFor(() => expect(submit).toHaveProperty('disabled', false))
+    await userEvent.click(submit)
+    await waitFor(() =>
+      expect(fx.posts).toEqual([
+        '/api/v1/projects/p1/scoped-pipelines',
+        '/api/v1/projects/p1/scoped-pipelines/health-check/runs',
+      ]),
+    )
   })
 
   it('renders summary tiles and runs when populated', async () => {
@@ -191,7 +219,9 @@ describe('Pipelines page', () => {
     renderPage()
     expect(await screen.findByText('attention.title')).toBeTruthy()
     expect(screen.getByText('job test failed')).toBeTruthy()
-    await userEvent.click(screen.getByRole('button', { name: /approve/i }))
+    await userEvent.click(
+      screen.getByRole('button', { name: 'attention.approve' }),
+    )
     await waitFor(() =>
       expect(fx.posts).toContain(
         '/api/v1/apps/web/pipeline-runs/gate/approvals/9',
@@ -214,7 +244,9 @@ describe('Pipelines page', () => {
     })
     renderPage()
     expect(await screen.findByText('attention.title')).toBeTruthy()
-    expect(screen.queryByRole('button', { name: /approve/i })).toBeNull()
+    expect(
+      screen.queryByRole('button', { name: 'attention.approve' }),
+    ).toBeNull()
   })
 
   it('sends the pipeline filter to the API', async () => {

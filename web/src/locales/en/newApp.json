@@ -714,7 +714,13 @@
       "repo": "Enter an https or ssh git URL without a username or password.",
       "branch": "Use a plain branch or tag name.",
       "name": "Use lowercase letters, digits and hyphens."
-    }
+    },
+    "lead": "One line for a README. Opens this dashboard with the repo filled in.",
+    "info": "About deploy links",
+    "preview": "Preview",
+    "format": "Snippet format",
+    "url": "URL",
+    "empty": "Enter a repository URL to get a link."
   },
   "aside": {
     "title": "What you will get",
@@ -744,5 +750,10 @@
     "more": "More tags exist. Type the start of a tag to narrow the list.",
     "limit": "{{remaining}} of {{limit}} image pulls left in this window.",
     "limitLow": "Only {{remaining}} of {{limit}} image pulls left. Connect a Docker Hub token to raise the limit."
+  },
+  "viewLink": {
+    "short": "Copy link",
+    "copy": "Copy a link to this view",
+    "copied": "Link copied"
   }
 }

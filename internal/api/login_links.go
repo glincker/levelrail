@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -66,12 +67,15 @@ type loginLinkResponse struct {
 }
 
 type loginLinkSummary struct {
-	ID        string    `json:"id"`
-	UserID    string    `json:"user_id"`
-	Email     string    `json:"email"`
-	MintedBy  string    `json:"minted_by"`
-	CreatedAt time.Time `json:"created_at"`
-	ExpiresAt time.Time `json:"expires_at"`
+	ID     string `json:"id"`
+	UserID string `json:"user_id"`
+	Email  string `json:"email"`
+	// MintedBy is an account email, or "host"; only MintedOnHost tells the two apart.
+	MintedBy     string    `json:"minted_by"`
+	MintedOnHost bool      `json:"minted_on_host"`
+	HostUser     string    `json:"host_user,omitempty"`
+	CreatedAt    time.Time `json:"created_at"`
+	ExpiresAt    time.Time `json:"expires_at"`
 }
 
 type redeemLoginLinkRequest struct {
@@ -348,8 +352,12 @@ func (rt *Router) handleListLoginLinks(w http.ResponseWriter, r *http.Request) {
 		emails[u.ID] = u.Email
 	}
 	for _, l := range links {
+		minter := emails[l.MintedBy]
+		if l.MintedOnHost {
+			minter = HostLoginLinkActor
+		}
 		out = append(out, loginLinkSummary{
-			ID: l.ID, UserID: l.UserID, Email: emails[l.UserID], MintedBy: emails[l.MintedBy],
+			ID: l.ID, UserID: l.UserID, Email: emails[l.UserID], MintedBy: minter, MintedOnHost: l.MintedOnHost, HostUser: l.HostOSUser,
 			CreatedAt: l.CreatedAt, ExpiresAt: l.ExpiresAt,
 		})
 	}
@@ -468,6 +476,18 @@ func (rt *Router) refuseLoginLink(ctx context.Context, w http.ResponseWriter, r 
 	writeError(w, http.StatusUnauthorized, msgLoginLinkInvalid)
 }
 
+// loginLinkHostDetail names a host creator on the use row; empty for account-made links.
+func loginLinkHostDetail(link store.LoginLink) string {
+	if !link.MintedOnHost {
+		return ""
+	}
+	detail, err := json.Marshal(map[string]string{"minted_by": hostMinterName(link.HostOSUser)})
+	if err != nil {
+		return ""
+	}
+	return string(detail)
+}
+
 // handleRedeemLoginLink signs in with a one-time login link. With preview set it
 // only names the account, so a click is needed to consume it.
 func (rt *Router) handleRedeemLoginLink(w http.ResponseWriter, r *http.Request) {
@@ -520,7 +540,7 @@ func (rt *Router) handleRedeemLoginLink(w http.ResponseWriter, r *http.Request) 
 		rt.refuseLoginLink(ctx, w, r, link, err)
 		return
 	}
-	rt.auditSignIn(ctx, r, anonymousSignIn(user.ID), store.AuditActionLoginLinkRedeem, loginLinkAuditPrefix+link.ID, http.StatusOK)
+	rt.auditSignInDetail(ctx, r, anonymousSignIn(user.ID), store.AuditActionLoginLinkRedeem, loginLinkAuditPrefix+link.ID, http.StatusOK, loginLinkHostDetail(link))
 	if signedIn && different {
 		rt.sessions.revoke(current.cookie)
 	}

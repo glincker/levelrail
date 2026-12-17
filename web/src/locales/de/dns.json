@@ -378,5 +378,42 @@
     "failedTitle": "Das gespeicherte Token kann DNS noch nicht verwalten",
     "missing": "Fehlende Berechtigungen:",
     "fix": "Token korrigieren: Bearbeiten Sie es im Dashboard Ihres Anbieters, fügen Sie die oben genannten Berechtigungen hinzu, fügen Sie es dann hier ein und speichern Sie erneut."
+  },
+  "emptyState": {
+    "noProvider": {
+      "title": "DNS-Host verbinden",
+      "body": "Zonen und Einträge hier über die API deines Anbieters verwalten.",
+      "action": "{{provider}} verbinden"
+    },
+    "noDomains": {
+      "title": "Zuerst eine Domain hinzufügen",
+      "body": "DNS beginnt mit einer Domain. Füge eine hinzu und verbinde dann ihren Host.",
+      "action": "Domain hinzufügen"
+    },
+    "noZones": {
+      "title": "Noch keine Zonen",
+      "body": "Dein Anbieter ist verbunden. Füge eine Zone hinzu, um Einträge zu verwalten."
+    },
+    "benefits": {
+      "records": "Einträge an einem Ort bearbeiten",
+      "propagation": "Sehen, wann Nameserver propagiert sind",
+      "goLive": "Einträge beim Livegang von Apps"
+    },
+    "providersLabel": "DNS-Anbieter",
+    "connectProvider": "{{provider}} verbinden",
+    "elsewhere": {
+      "title": "Ich verwalte DNS woanders",
+      "domainLabel": "Domain",
+      "show": "Einträge anzeigen",
+      "invalid": "Gib eine Domain wie example.com ein.",
+      "loading": "Einträge werden geladen",
+      "failed": "Die Einträge konnten nicht geladen werden.",
+      "none": "Noch keine öffentliche Adresse bekannt, daher gibt es nichts hinzuzufügen.",
+      "listLabel": "Einträge für {{domain}}",
+      "alternative": "oder",
+      "copy": "{{type}}-Eintrag für {{name}} kopieren",
+      "copied": "Kopiert",
+      "placeholder": "example.com"
+    }
   }
 }

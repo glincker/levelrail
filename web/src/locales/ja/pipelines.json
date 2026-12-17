@@ -41,7 +41,14 @@
     "manual": "手動",
     "schedule": "スケジュール",
     "api": "API",
-    "webhook": "Webhook"
+    "webhook": "Webhook",
+    "pipeline": "パイプライン",
+    "alert": "アラート",
+    "cert_renewed": "証明書の更新"
+  },
+  "upstream": {
+    "startedBy": "<run>{{name}}</run> により開始",
+    "alert": "アラート {{rule}} により開始"
   },
   "meta": {
     "title": "トリガーとパラメーター",
@@ -354,12 +361,103 @@
     }
   },
   "definitionGraph": {
-    "title": "ジョブグラフ",
-    "description": "このファイルのジョブと依存関係を読み取り専用で表示します。変更するには上の YAML を編集してください。",
+    "title": "設計",
+    "description": "YAML から読み取ったジョブ、ステップ、依存関係です。",
     "needs": "依存",
     "noDeps": "依存なし",
     "stage": "ステージ",
     "steps": "ステップ",
-    "empty": "ジョブを追加するとグラフが表示されます。"
+    "empty": "ジョブを追加するとグラフが表示されます。",
+    "stageOrder": "各ステージは前のステージの完了を待ちます。",
+    "stale": "現在 YAML を読み取れません。最後に読み取れた設計を表示しています。",
+    "canvas": "パイプラインのジョブと依存関係",
+    "moreSteps_one": "他 {{count}} ステップ",
+    "moreSteps_other": "他 {{count}} ステップ",
+    "yaml": "パイプライン YAML"
+  },
+  "page": {
+    "title": "パイプライン",
+    "description": "このサーバー、プロジェクト、アプリ向けの自動化です。",
+    "scopeLabel": "パイプラインの範囲",
+    "scope": {
+      "all": "すべて",
+      "instance": "インスタンス",
+      "project": "プロジェクト",
+      "app": "アプリ"
+    },
+    "start": "テンプレートから始める",
+    "badgeShared": "インスタンスまたはプロジェクト",
+    "badgeApp": "アプリ",
+    "shared": "インスタンスとプロジェクトのパイプライン",
+    "noShared": "インスタンスやプロジェクトのパイプラインはまだありません。上のテンプレートを選んでください。",
+    "recentRuns": "最近の実行",
+    "appRuns": "アプリの実行",
+    "noAppRuns": "アプリのパイプライン実行はまだありません。",
+    "noMatches": "このフィルターに一致する実行はありません。",
+    "createShared": "アプリなしで自分のノード上で実行します。run、test、承認、成果物のステップのみ使えます。",
+    "createApp": "選んだアプリに保存し、エディターで開きます。",
+    "owner": "所有者",
+    "projectOption": "プロジェクト: {{name}}",
+    "needProject": "先にプロジェクトを作成してください。",
+    "needApp": "先にアプリを作成してください。",
+    "editYaml": "YAML を編集",
+    "createOnly": "作成のみ",
+    "createAndRun": "作成して実行",
+    "run": "実行",
+    "runNamed": "{{name}} を実行",
+    "deleteNamed": "{{name}} を削除",
+    "delete": "削除",
+    "deleteBody": "パイプラインと実行履歴が削除されます。",
+    "templates": {
+      "health-check": {
+        "title": "定期ヘルスチェック",
+        "description": "15分ごとに URL を呼び出し、応答がなければ失敗します。"
+      },
+      "approved-task": {
+        "title": "承認付きタスク",
+        "description": "承認を待ってから保守コマンドを実行します。"
+      },
+      "repo-tests": {
+        "title": "夜間リポジトリテスト",
+        "description": "毎晩リポジトリを複製してテストを実行します。"
+      },
+      "build-artifact": {
+        "title": "成果物の作成と確認",
+        "description": "1つ目のジョブでファイルを作り、次のジョブで検証します。"
+      }
+    },
+    "design": "設計",
+    "designNamed": "{{name}} の設計を表示"
+  },
+  "designer": {
+    "edit": "編集",
+    "hint": "ジョブを選択して変更するか、点から別のジョブへドラッグして依存関係を追加します。",
+    "addJob": "ジョブを追加",
+    "addToStage": "ステージ {{name}} にジョブを追加",
+    "panel": "ジョブ {{name}}",
+    "jobName": "ジョブ名",
+    "rename": "名前を変更",
+    "close": "ジョブパネルを閉じる",
+    "noStage": "ステージなし",
+    "addNeed": "依存先を追加",
+    "removeNeed": "{{name}} への依存を解除",
+    "moveUp": "ステップ {{number}} を上へ",
+    "moveDown": "ステップ {{number}} を下へ",
+    "removeStep": "ステップ {{number}} を削除",
+    "stepKind": "ステップの種類",
+    "command": "コマンド",
+    "channel": "通知チャンネル",
+    "channelHint": "プロジェクトのパイプラインは自チームのチャンネルのみ使用できます。",
+    "notifyWhen": "通知するタイミング",
+    "notifyFailure": "失敗したとき",
+    "notifyAlways": "常に",
+    "message": "メッセージ",
+    "addStep": "ステップを追加",
+    "removeJob": "ジョブを削除",
+    "removeTitle": "ジョブ {{name}} を削除しますか？",
+    "removeBody": "ジョブとそのステップは YAML から削除され、他のジョブはこのジョブを待たなくなります。",
+    "save": "パイプラインを保存",
+    "saved": "パイプラインを保存しました。",
+    "changes_other": "{{count}} 件の変更"
   }
 }

@@ -25,7 +25,8 @@
     "dashboardUrlFailed": "ダッシュボードのURLを保存できませんでした。",
     "failedTitle": "証明書を取得できませんでした",
     "enableFailed": "HTTPSを有効にできませんでした。",
-    "noHostnameKnownIp": "このサーバーのパブリックIPアドレスは{{ip}}ですが、DNS不要のホスト名はまだありません。APP_PUBLIC_HOSTにそのIPを設定して再起動するか、下で独自のドメインを使ってください。"
+    "noHostnameKnownIp": "このサーバーのパブリックIPアドレスは{{ip}}ですが、DNS不要のホスト名はまだありません。APP_PUBLIC_HOSTにそのIPを設定して再起動するか、下で独自のドメインを使ってください。",
+    "issuedDetailOwn": "{{issuer}} が発行、有効期限は {{date}}。ライブラリ証明書 {{name}} から提供されています。期限切れの前に新しいバージョンをアップロードしてください。"
   },
   "hint": {
     "unreachable": "Let's Encryptが、このサーバーの80番ポートに到達できませんでした。ファイアウォールとクラウドプロバイダーのセキュリティグループで、80番と443番ポートを開放してから、もう一度お試しください。",
@@ -234,5 +235,232 @@
     },
     "dnsFix": "名前をこのサーバーのパブリックIPアドレスに向けてから、再確認してください。",
     "portFix": "ホストのファイアウォールとクラウドのセキュリティグループで TCP {{port}} を開放してください。ルーターによってはこの自己確認をブロックします。"
+  },
+  "internalCa": {
+    "title": "内部 CA",
+    "download": "{{file}} をダウンロード",
+    "loading": "内部 CA を読み込み中",
+    "none": "内部 CA はまだありません。最初の内部名が HTTPS で配信されると作成されます。",
+    "expires": "内部名の HTTPS を署名します。有効期限: {{date}}。",
+    "fingerprint": "SHA-256 フィンガープリント",
+    "trust": "お使いのコンピューターで信頼する",
+    "os": {
+      "macos": "macOS",
+      "debian": "Debian または Ubuntu",
+      "fedora": "Fedora または RHEL",
+      "windows": "Windows (管理者として)"
+    },
+    "firefox": "Firefox は独自のストアを使います。設定の「証明書」から「証明書を表示」の「認証局証明書」でファイルをインポートしてください。"
+  },
+  "httpsFix": {
+    "title": "HTTPS を修復",
+    "checking": "HTTPS を確認中",
+    "summary_one": "{{count}} 件の問題、{{passed}} 件は正常",
+    "summary_other": "{{count}} 件の問題、{{passed}} 件は正常",
+    "severity": {
+      "ok": "正常",
+      "warn": "警告",
+      "error": "問題"
+    },
+    "applied": "完了しました。確認を再実行しました。"
+  },
+  "certHub": {
+    "cli": {
+      "fixHttps": "このホストの HTTPS 不具合を調べる",
+      "libraryReplace": "置き換えをプレビュー (保存は --dry-run を外す)",
+      "libraryRollback": "以前のバージョンへの切り戻しをプレビュー",
+      "requestCreate": "社内 CA 向けの署名リクエストを作成",
+      "requestComplete": "CA が署名した証明書をアップロード",
+      "budget": "今週発行された証明書",
+      "ctList": "発行していない、公開CTログ内の証明書",
+      "ctRun": "CTログのチェックを今すぐ実行",
+      "domainsList": "ドメインと証明書の状態を一覧表示",
+      "libraryAdd": "証明書の追加をプレビュー(保存するには --dry-run を外す)",
+      "libraryCoverage": "どのホストがどの証明書を使っているか",
+      "libraryList": "独自の証明書を一覧表示",
+      "libraryValidate": "保存前に証明書と鍵を検証",
+      "renew": "リスクのある最初の証明書を更新",
+      "title": "CLIから操作する",
+      "tlsClear": "自動証明書に戻す",
+      "tlsGet": "このドメインでアップロードされた証明書の状態を表示",
+      "tlsSet": "ここで独自の証明書を配信",
+      "trustAdd": "信頼する前にCA証明書を確認",
+      "trustBundle": "CAバンドルをダウンロード",
+      "trustList": "信頼されたCAを一覧表示"
+    },
+    "autoRenewed": "自動更新済み",
+    "badge": {
+      "expired": "期限切れ",
+      "expiredHint": "訪問者にブラウザの警告が表示されます。今すぐ更新するか差し替えてください。",
+      "expiring": "期限切れ間近",
+      "expiringHint": "まもなく期限が切れます。更新は自動で行われるはずです。行われない場合は今すぐ更新してください。",
+      "failed": "更新に失敗",
+      "failedHint": "CAが直近の試行を拒否しました。理由は詳細を開いて確認してください。",
+      "internal": "内部CA",
+      "internalHint": "組み込みCAで署名されています。そのルートがインストールされた場所でのみ信頼されます。",
+      "own": "独自アップロード",
+      "ownHint": "アップロードされた証明書です。更新はご自身で行います。",
+      "pending": "未発行",
+      "pendingHint": "このホスト名にはまだ証明書が発行されていません。",
+      "proxy": "プロキシ管理",
+      "proxyHint": "前段のプロキシがこの証明書を発行し、更新します。",
+      "public": "公開",
+      "publicHint": "ACME経由で公開CAが発行し、自動更新されます。",
+      "revoked": "失効済み",
+      "revokedHint": "CAがこの証明書を失効させました。",
+      "staging": "ステージング",
+      "stagingHint": "ステージングCAが発行したものです。ブラウザはこれを信頼しません。",
+      "stalled": "更新が停止",
+      "stalledHint": "直近の更新試行が完了しませんでした。",
+      "unused": "アプリなし",
+      "unusedHint": "このホスト名を使用しているアプリやサイトはもうありません。",
+      "wildcard": "ワイルドカード",
+      "wildcardHint": "1階層のすべてのサブドメインを対象とします。"
+    },
+    "description": "ドメインが配信するすべての証明書、独自のアップロード、信頼するCAを1か所にまとめて表示します。",
+    "detail": {
+      "alerts": "期限切れアラート",
+      "alertsCount_other": "期限切れアラートは{{count}}件のチャンネルに送信されます",
+      "app": "アプリ {{name}}",
+      "connected": "Levelrailに接続済み",
+      "description": "この証明書が対象とするもの、発行元、使用先です。",
+      "dnsSource": "DNSソース",
+      "facts": "証明書の情報",
+      "issuer": "発行元",
+      "lastRenewal": "前回の更新",
+      "manageAlerts": "管理",
+      "names": "対象の名前",
+      "namesCount_other": "対象の名前 {{count}}件",
+      "nextRetry": "次の再試行",
+      "noApps": "この証明書を使用しているアプリはありません。",
+      "notIssued": "まだ発行されていません",
+      "ocsp": "失効確認",
+      "openDomain": "ドメインを開く",
+      "source": "ソース",
+      "validFrom": "有効開始日",
+      "validTo": "有効期限",
+      "libraryServed": "ライブラリ証明書 {{name}} で提供"
+    },
+    "filter": {
+      "all": "すべて",
+      "internal": "内部",
+      "own": "独自",
+      "public": "公開",
+      "risk": "リスクあり",
+      "wildcard": "ワイルドカード"
+    },
+    "filterLabel": "証明書を絞り込む",
+    "info": {
+      "domains": "行をクリックすると詳細を表示します。更新を実行すると、リスクのある証明書のほとんどをその場で修正できます。",
+      "library": "アップロードしたワイルドカードと内部の証明書は、対象となるすべてのホストに配信されます。",
+      "settings": "HTTPSの既定値、発行上限、Certificate Transparencyの監視。",
+      "trust": "ここで追加したルートCAは、システムのルートに加えてビルドとエージェントで信頼されます。"
+    },
+    "listLabel": "証明書",
+    "noApp": "アプリなし",
+    "noMatch": "このフィルターに一致する証明書はありません。検索をクリアするか、すべてを選択してください。",
+    "openDetail": "{{domain}} の証明書の詳細を開く",
+    "renewal": {
+      "failed": "失敗",
+      "ok": "成功"
+    },
+    "search": "証明書を検索",
+    "searchPlaceholder": "ドメイン、アプリ、発行元で検索",
+    "source": {
+      "acme": "自動(ACMEまたは内部)",
+      "custom": "ユーザーがアップロード",
+      "proxy": "前段のプロキシ"
+    },
+    "tab": {
+      "domains": "使用中",
+      "library": "独自の証明書",
+      "settings": "設定",
+      "trust": "信頼されたCA"
+    },
+    "tabsLabel": "証明書の表示",
+    "title": "証明書",
+    "unknownIssuer": "不明な発行元",
+    "uploadOwn": "証明書をアップロード",
+    "ocsp": {
+      "good": "有効",
+      "revoked": "失効",
+      "unknown": "不明",
+      "no_staple": "ステープルなし",
+      "stale": "古い",
+      "no_responder": "レスポンダーなし (CA が公開していません)"
+    },
+    "offlineHint": "インターネットなしで動作します。ここで対象の名前は Let's Encrypt を使いません。",
+    "daysLeft_other": "残り {{count}} 日",
+    "timeline": {
+      "label": "有効期限タイムライン",
+      "filterLabel": "状態で絞り込む",
+      "expired": "期限切れ",
+      "later": "以降",
+      "marker": "{{name}}、{{when}} に期限切れ",
+      "urgentExpired": "{{name}} は期限切れです",
+      "urgentSoon_other": "{{name}}: 残り {{count}} 日",
+      "health": {
+        "expired": "期限切れ",
+        "expiring": "期限間近",
+        "healthy": "正常",
+        "unused": "未使用"
+      }
+    },
+    "yearsLeft_other": "残り {{count}} 年"
+  },
+  "served": {
+    "title": "配信中の証明書",
+    "allOk": "すべて想定どおり",
+    "problems_one": "{{count}} ホストに相違",
+    "problems_other": "{{count}} ホストに相違",
+    "checkedAt": "確認日時: {{when}}。",
+    "never": "まだ確認していません。",
+    "loading": "前回の確認を読み込み中",
+    "every_one": "{{count}} 分ごとに実行。",
+    "every_other": "{{count}} 分ごとに実行。",
+    "scheduleOff": "スケジュールはオフです。",
+    "settings": "設定",
+    "save": "保存",
+    "checkNow": "今すぐ確認",
+    "checking": "確認中",
+    "cooldown": "1 分以内に確認済みです。少し待ってから再試行してください。",
+    "skipped_one": "上限を超えた {{count}} ホストは省略されました。",
+    "skipped_other": "上限を超えた {{count}} ホストは省略されました。",
+    "expected": "想定",
+    "served": "配信中",
+    "detail": "詳細",
+    "nothing": "何も配信されていません",
+    "hostUnchecked": "このホストは前回の確認対象に含まれていません。",
+    "status": {
+      "ok": "正常",
+      "mismatch": "不一致",
+      "expiring": "期限間近",
+      "handshake_error": "ハンドシェイク失敗",
+      "not_covered": "対象外"
+    },
+    "source": {
+      "app_upload": "アプリのアップロード",
+      "library": "独自証明書",
+      "automatic": "自動"
+    },
+    "expiringCount_one": "{{count}} ホストがまもなく期限切れ",
+    "expiringCount_other": "{{count}} ホストがまもなく期限切れ"
+  },
+  "renewHooks": {
+    "title": "更新時",
+    "howTo": "設定方法",
+    "empty": "まだ何も実行されません。Webhook で cert.renewed を購読するか、パイプラインに on: cert_renewed を追加してください。",
+    "rootOnly": "この一覧は root ユーザーのみ表示できます。",
+    "kind": {
+      "webhook": "Webhook",
+      "pipeline": "パイプライン"
+    },
+    "allHosts": "すべてのホスト",
+    "disabled": "無効",
+    "host": "テストするホスト",
+    "test": "テスト送信",
+    "sent": "テストイベントを送信しました。",
+    "cooldown": "テストを送信したばかりです。1 分後に再試行してください。",
+    "channels": "イベント Webhook"
   }
 }

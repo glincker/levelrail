@@ -41,19 +41,19 @@
     "more": "显示更多"
   },
   "ctWatch": {
-    "title": "Certificate Transparency watch",
-    "on": "On",
-    "off": "Off",
-    "offHelp": "Off. Turning it on sends your managed domain names to a public search service.",
-    "lastRun": "Last run {{when}}, {{n}} domains checked",
-    "neverRun": "Waiting for the first run",
-    "lastError": "Last error: {{error}}",
-    "run": "Check now",
-    "running": "Checking",
-    "settings": "Settings",
-    "none": "No certificates found that this server did not issue.",
-    "unknown": "Not issued here",
-    "detail": "{{issuer}}, serial {{serial}}, from {{date}}",
-    "loadError": "Could not load the watch."
+    "title": "Certificate Transparency 监控",
+    "on": "开",
+    "off": "关",
+    "offHelp": "已关闭。开启后,您托管的域名将被发送到公共搜索服务。",
+    "lastRun": "上次运行 {{when}},已检查 {{n}} 个域名",
+    "neverRun": "等待首次运行",
+    "lastError": "上次错误:{{error}}",
+    "run": "立即检查",
+    "running": "检查中",
+    "settings": "设置",
+    "none": "未发现不是由此服务器签发的证书。",
+    "unknown": "非本处签发",
+    "detail": "{{issuer}},序列号 {{serial}},自 {{date}} 起",
+    "loadError": "无法加载监控。"
   }
 }

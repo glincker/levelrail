@@ -1,12 +1,12 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActivityGlassIcon, ChevronDownGlassIcon } from '@thesvg/ui-react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { TelemetryLed } from '@/components/ui/TelemetryPanel'
 import { cn } from '@/lib/utils'
 import { FixAction } from '../fixit/FixAction'
 import { useSettingsFixes } from '../../queries/fixit'
+import { SettingsSection } from '../settingsKit/SettingsSection'
 
 /** Segmented score bar: one segment per check, lit when the check passes. */
 function ScoreBar({ passing, total }: { passing: number; total: number }) {
@@ -26,38 +26,47 @@ function ScoreBar({ passing, total }: { passing: number; total: number }) {
 }
 
 /** Every misconfiguration the control plane can detect itself: failing rows first, passing checks folded away. */
-export function SettingsHealthCard() {
+export function SettingsHealthCard({ children }: { children?: ReactNode }) {
   const { t } = useTranslation('fixit')
+  const { t: ts } = useTranslation(['settings', 'settingsSections'])
   const { data, isPending } = useSettingsFixes()
   const [showPassing, setShowPassing] = useState(false)
   const fixes = data ?? []
   const failing = fixes.filter((f) => f.failing)
   const healthy = fixes.filter((f) => !f.failing)
 
+  const summary = isPending
+    ? t('settingsHealth.loading')
+    : failing.length > 0
+      ? t('settingsHealth.summary', {
+          failing: failing.length,
+          total: fixes.length,
+        })
+      : t('settingsHealth.allGood')
+
   return (
-    <Card id="settings-health" size="sm">
-      <CardHeader>
-        <div className="flex items-center gap-3">
-          <ActivityGlassIcon className="size-5 shrink-0" aria-hidden="true" />
-          <CardTitle className="flex-1">{t('settingsHealth.title')}</CardTitle>
-          {isPending ? (
-            <span className="text-xs text-muted-foreground">
-              {t('settingsHealth.loading')}
+    <SettingsSection
+      id="health"
+      icon={<ActivityGlassIcon size="1.4em" />}
+      title={ts('general.sections.health.title', { ns: 'settingsSections' })}
+      summary={summary}
+      attention={failing.length > 0 ? { label: summary } : undefined}
+      status={
+        isPending ? null : (
+          <>
+            <ScoreBar passing={healthy.length} total={fixes.length} />
+            <span className="font-mono text-xs text-foreground tabular-nums">
+              {t('settingsHealth.score', {
+                passing: healthy.length,
+                total: fixes.length,
+              })}
             </span>
-          ) : (
-            <>
-              <ScoreBar passing={healthy.length} total={fixes.length} />
-              <span className="font-mono text-xs text-foreground tabular-nums">
-                {t('settingsHealth.score', {
-                  passing: healthy.length,
-                  total: fixes.length,
-                })}
-              </span>
-            </>
-          )}
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-2">
+          </>
+        )
+      }
+    >
+      <div id="settings-health" className="space-y-2 px-4 py-3">
+        {children}
         {failing.map((f) => (
           <FixAction key={f.id} fix={f} compact />
         ))}
@@ -104,7 +113,7 @@ export function SettingsHealthCard() {
             ) : null}
           </div>
         ) : null}
-      </CardContent>
-    </Card>
+      </div>
+    </SettingsSection>
   )
 }

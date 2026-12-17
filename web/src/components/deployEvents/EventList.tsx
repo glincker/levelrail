@@ -1,3 +1,4 @@
+import { Summary } from '@/components/ui/summary'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -57,9 +58,9 @@ function LogGroup({ lines }: { lines: DeployEvent[] }) {
   const { t } = useTranslation('deployEvents')
   return (
     <details className="group rounded-lg border bg-muted/20">
-      <summary className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium outline-none select-none focus-visible:ring-2 focus-visible:ring-ring/60">
+      <Summary className="rounded-lg px-3 py-2 text-sm font-medium outline-none select-none focus-visible:ring-2 focus-visible:ring-ring/60">
         {t('logs.summary', { count: lines.length })}
-      </summary>
+      </Summary>
       <pre
         tabIndex={0}
         aria-label={t('logs.region')}

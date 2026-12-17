@@ -209,6 +209,7 @@ function Sidebar({
     openMobile,
     setOpenMobile,
   } = useSidebar()
+  const sheetRef = React.useRef<HTMLDivElement>(null)
 
   if (collapsible === 'none') {
     return (
@@ -233,6 +234,9 @@ function Sidebar({
           data-sidebar="sidebar"
           data-slot="sidebar"
           data-mobile="true"
+          ref={sheetRef}
+          // Only keyboard opening lands on a link; otherwise no ring shows until Tab.
+          initialFocus={(type) => type === 'keyboard' || sheetRef.current}
           className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
           style={
             {

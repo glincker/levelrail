@@ -208,6 +208,8 @@ func configDetail(desired *store.DesiredService, env map[string]string) string {
 func traceRegistryAuth(ctx context.Context, tr *deploytrace.Tracer, desired *store.DesiredService, auth *docker.RegistryAuth) {
 	switch {
 	case tr == nil:
+	case auth == nil && desired.RegistryCredentialID != "":
+		tr.Note(ctx, deploytrace.StepRegistryAuth, store.TraceStatusSkipped, "CredentialForOtherRegistry", "the attached credential is for another registry than "+docker.RegistryHost(desired.Image)+", pulling anonymously")
 	case auth == nil:
 		tr.Note(ctx, deploytrace.StepRegistryAuth, store.TraceStatusSkipped, "NoCredential", "no registry credential configured, pulling anonymously")
 	case auth.Bearer != "":

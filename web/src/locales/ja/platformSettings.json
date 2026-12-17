@@ -99,6 +99,22 @@
       "title": "イングレスエッジ",
       "description": "組み込みプロキシと、待ち受けるポート。"
     },
+    "ingressDomain": {
+      "title": "ダッシュボードのアドレス",
+      "description": "このダッシュボード用の独自ドメイン。"
+    },
+    "ingressCerts": {
+      "title": "証明書の発行",
+      "description": "ドメインの証明書を誰が署名するか。"
+    },
+    "ingressVisitors": {
+      "title": "訪問者アドレスとプロキシ",
+      "description": "実際のクライアントアドレスと HTTPS がこのサーバーに届く経路。"
+    },
+    "ingressHeaders": {
+      "title": "セキュリティヘッダー",
+      "description": "ダッシュボードの応答に付けるヘッダー。"
+    },
     "connectivity": {
       "title": "イングレスの接続性",
       "description": "このサーバーのアドレスでポート80と443が応答しているかどうか。"

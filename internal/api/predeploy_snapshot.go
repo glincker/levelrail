@@ -34,6 +34,7 @@ type predeploySnapshotPager interface {
 	ListPredeploySnapshotsPage(ctx context.Context, app string, limit, offset int) ([]store.PredeploySnapshot, int, error)
 }
 
+// PredeploySnapshotStore keeps per-app snapshot settings and the snapshots taken before a deploy.
 type PredeploySnapshotStore interface {
 	GetPredeploySnapshotSettings(ctx context.Context, app string) (store.PredeploySnapshotSettings, error)
 	SetPredeploySnapshotSettings(ctx context.Context, app string, s store.PredeploySnapshotSettings) error

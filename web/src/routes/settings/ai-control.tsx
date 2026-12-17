@@ -7,6 +7,12 @@ import {
   SettingsCardSkeleton,
   SettingsHeaderSkeleton,
 } from '../../components/settings/SettingsSkeletons'
+import {
+  SettingsPage,
+  SettingsPageIndex,
+  SettingsSectionList,
+} from '../../components/settingsKit/settingsPage'
+import { SettingsSection } from '../../components/settingsKit/SettingsSection'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 
 export const Route = createFileRoute('/settings/ai-control')({
@@ -26,7 +32,7 @@ function AiControlSkeleton() {
 }
 
 function AiControlPage() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'settingsSections'])
   const { data: settings } = useAiControl()
 
   return (
@@ -35,7 +41,36 @@ function AiControlPage() {
       title={t('aiControl.title')}
       description={t('aiControl.description')}
     >
-      <AiControlCard key={settings.updated_at} settings={settings} />
+      <SettingsPage pageKey="settings-ai-control">
+        <div className="space-y-3">
+          <SettingsPageIndex
+            label={t('aiControlPage.sections.index', {
+              ns: 'settingsSections',
+            })}
+          />
+          <SettingsSectionList>
+            <SettingsSection
+              id="mode"
+              icon={<ShieldCheckGlassIcon size="1.4em" aria-hidden="true" />}
+              title={t('aiControlPage.sections.mode.title', {
+                ns: 'settingsSections',
+              })}
+              description={t('aiControlPage.sections.mode.description', {
+                ns: 'settingsSections',
+              })}
+              summary={t(`aiControl.modes.${settings.mode}.label`)}
+              modified={settings.mode !== 'off'}
+              keywords="ai agent mode off observe operate environment kinds revoke tokens"
+            >
+              <AiControlCard
+                key={settings.updated_at}
+                settings={settings}
+                embedded
+              />
+            </SettingsSection>
+          </SettingsSectionList>
+        </div>
+      </SettingsPage>
     </PageTemplate>
   )
 }

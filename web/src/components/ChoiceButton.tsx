@@ -16,7 +16,7 @@ export function ChoiceButton({
       selected={selected}
       onSelect={onClick}
       className={cn(
-        'rounded-md py-1 pr-6 pl-2.5 text-sm',
+        'py-1 pr-7 pl-2.5 text-sm',
         !selected && 'text-muted-foreground',
       )}
     >

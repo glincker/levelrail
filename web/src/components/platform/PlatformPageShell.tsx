@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { PageTemplate } from '../shell/PageTemplate'
 
 // Shared header for the platform pages: breadcrumb, title, description, tabs
-// in the page template's tabs slot, and a single column capped at 960px.
+// in the page template's tabs slot, and a single column capped at 80rem.
 export function PlatformPageShell({
   title,
   description,
@@ -46,7 +46,7 @@ export function PlatformPageShell({
         </nav>
       }
     >
-      <div className="mx-auto w-full max-w-[60rem] space-y-4">{children}</div>
+      <div className="mx-auto w-full max-w-[80rem] space-y-4">{children}</div>
     </PageTemplate>
   )
 }

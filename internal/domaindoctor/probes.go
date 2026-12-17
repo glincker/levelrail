@@ -275,6 +275,10 @@ func (d NetDNS) CAA(ctx context.Context, host string) ([]CAARecord, error) {
 // NetTLS dials and handshakes for real.
 type NetTLS struct{}
 
+// TrustRoots returns the roots TLS probes verify against (nil means system
+// roots). The server sets it to the operator's trust store at start.
+var TrustRoots = func() *x509.CertPool { return nil }
+
 // Handshake implements TLSProbe. Verification runs separately so an
 // untrusted certificate is still described rather than just rejected.
 func (NetTLS) Handshake(ctx context.Context, addr, sni string) (PeerCert, error) {
@@ -298,7 +302,7 @@ func (NetTLS) Handshake(ctx context.Context, addr, sni string) (PeerCert, error)
 	for _, c := range certs[1:] {
 		inter.AddCert(c)
 	}
-	if _, verr := leaf.Verify(x509.VerifyOptions{DNSName: sni, Intermediates: inter}); verr != nil {
+	if _, verr := leaf.Verify(x509.VerifyOptions{DNSName: sni, Intermediates: inter, Roots: TrustRoots()}); verr != nil {
 		pc.VerifyError = verr.Error()
 	} else {
 		pc.Verified = true

@@ -11,6 +11,7 @@
 #   refresh.sh --ids a,b [--dry-run] [--preview DIR]
 #   refresh.sh --files f1,f2 --dry-run        (pretend these files changed)
 #   refresh.sh --check [BASE]                 (exit 1 when a screenshot is stale)
+#   add --all to include shots with an empty usedIn (default: skipped)
 #
 # Env: PREVIEW_WIDTH (default 800), PREVIEW_MAX_KB (default 180), MIN_FREE_PERCENT
 # (default 7, mirrors the demo control plane disk guard; never lowered here).
@@ -36,7 +37,8 @@ while [ $# -gt 0 ]; do
     --preview) PREVIEW="${2:-}"; shift ;;
     --dry-run) DRY=1 ;;
     --force) FORCE=1 ;;
-    -h|--help) sed -n '2,18p' "$0"; exit 0 ;;
+    --all) export ALL_SHOTS=1 ;;
+    -h|--help) sed -n '2,19p' "$0"; exit 0 ;;
     *) die "unknown argument: $1" ;;
   esac
   shift

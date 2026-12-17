@@ -8,6 +8,7 @@ import {
   type CacheReasonCode,
 } from '../../queries/cdnCache'
 import { formatCount } from './format'
+import { Summary } from '@/components/ui/summary'
 
 const KNOWN: CacheReasonCode[] = [
   'vary_header',
@@ -64,9 +65,9 @@ export function CacheReasons({
     nextjs && nextHeaders.has((r.detail ?? '').toLowerCase())
   return (
     <details className="group max-w-md">
-      <summary className="cursor-pointer text-sm underline-offset-4 hover:underline">
+      <Summary className="text-sm underline-offset-4 hover:underline">
         <DominantReason reasons={reasons} />
-      </summary>
+      </Summary>
       <ul className="mt-2 space-y-2">
         {reasons.map((r) => {
           const key = `${r.code}:${r.detail ?? ''}`

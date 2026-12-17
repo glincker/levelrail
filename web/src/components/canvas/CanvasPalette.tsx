@@ -3,7 +3,8 @@ import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { LayersGlassIcon, PackageGlassIcon } from '@thesvg/ui-react'
 import { BrandIcon } from '@/components/BrandIcon'
 import { Button } from '@/components/ui/button'
-import { engineBrand } from '../../lib/engineBrand'
+import { cn } from '@/lib/utils'
+import { brandSurfaceClass, engineBrand } from '../../lib/engineBrand'
 import { PALETTE_MIME } from '../topology/InfraCanvas'
 import { PALETTE_ITEMS, type PaletteItem } from './paletteItems'
 import type { TemplatePickerHandlers } from './TemplatePicker'
@@ -47,7 +48,10 @@ export function CanvasPalette({
             }}
           >
             {brand ? (
-              <BrandIcon name={brand} className="size-4" />
+              <BrandIcon
+                name={brand}
+                className={cn('size-4', brandSurfaceClass(brand))}
+              />
             ) : (
               <LayersGlassIcon size="1.4em" aria-hidden="true" />
             )}

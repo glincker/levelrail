@@ -1,0 +1,73 @@
+id: agent-zero
+name: Agent Zero
+slogan: A general purpose AI agent with a web interface that writes and runs code inside its own container. Bring your own model provider key.
+description: A general purpose AI agent with a web interface that writes and runs code inside its own container. Bring your own model provider key.
+category: AI
+documentation_url: https://github.com/agent0ai/agent-zero/tree/main/docs
+recommended_memory_bytes: 4294967296
+requires_gpu: false
+manifest:
+    id: agent-zero
+    name: Agent Zero
+    description: A general purpose AI agent with a web interface that writes and runs code inside its own container. Bring your own model provider key.
+    icon: robot
+    category: AI
+    documentation_url: https://github.com/agent0ai/agent-zero/tree/main/docs
+    source_repo: https://github.com/agent0ai/agent-zero
+    license: MIT
+    license_class: permissive
+    license_url: https://github.com/agent0ai/agent-zero/blob/main/LICENSE
+    hosted_use: allowed
+    listing:
+        by: community
+        vendor_org: ""
+        proof: ""
+    status: active
+    status_reason: ""
+    replaced_by: ""
+    aliases: []
+    first_run:
+        - Sign in with the login and password you chose, then add a model provider and its key in Settings.
+        - The agent runs commands inside this container. Only give it access to what you would give a person with a shell.
+    compose_file: compose.yaml
+    recommended_memory_bytes: 4294967296
+    env:
+        - key: AUTH_LOGIN
+          label: Login name
+          description: User name for the web interface.
+          default: admin
+          generate: ""
+          length: 0
+          required: false
+          secret: false
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+        - key: AUTH_PASSWORD
+          label: Login password
+          description: Password for the web interface.
+          default: ""
+          generate: password
+          length: 24
+          required: false
+          secret: true
+          type: ""
+          service: ""
+          path: ""
+          mode: ""
+    domains:
+        - service: agent-zero
+          port: 80
+          description: Public address of Agent Zero.
+    healthcheck:
+        service: agent-zero
+        port: 80
+        path: /api/health
+        expect: 0
+        kind: ""
+        reason: ""
+    first_boot_seconds: 300
+    console_command: []
+    capabilities: []
+    requires_kernel_modules: []

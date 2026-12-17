@@ -1,3 +1,4 @@
+import { Summary } from '@/components/ui/summary'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { useIsRoot } from '@/hooks/useIsRoot'
@@ -79,9 +80,7 @@ export function FailureActions({ attempt }: { attempt: SelfUpgradeAttempt }) {
       ) : null}
       {f.cli ? (
         <details className="text-xs text-muted-foreground">
-          <summary className="cursor-pointer">
-            {t('selfUpgrade.failure.cliSummary')}
-          </summary>
+          <Summary>{t('selfUpgrade.failure.cliSummary')}</Summary>
           <p className="mt-1">{t('selfUpgrade.failure.cliHint')}</p>
           <code className="mt-1 block break-all rounded bg-muted px-2 py-1 font-mono">
             {`${activeClient()} ${f.cli} ${attempt.id}`}

@@ -1,3 +1,4 @@
+import { Summary } from '@/components/ui/summary'
 import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -188,9 +189,7 @@ export default function SleepSchedulesSection() {
         setOpen(e.currentTarget.open)
       }}
     >
-      <summary className="cursor-pointer py-1 text-sm font-semibold">
-        {t('title')}
-      </summary>
+      <Summary className="py-1 text-sm font-semibold">{t('title')}</Summary>
       {open ? (
         <div className="space-y-3 pb-2">
           <p className="text-xs text-muted-foreground">{t('rules')}</p>

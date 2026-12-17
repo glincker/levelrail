@@ -105,3 +105,21 @@ func TestPipelineApprovalDecidedOnce(t *testing.T) {
 		t.Fatal("second decision should not apply")
 	}
 }
+
+func TestCreatePipelineNeverReplaces(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	now := time.Now().UTC()
+	p := Pipeline{ID: "a", AppName: InstancePipelineOwner(), Name: "ci", YAML: "first", CreatedAt: now, UpdatedAt: now}
+	if _, err := db.CreatePipeline(ctx, p); err != nil {
+		t.Fatal(err)
+	}
+	p.ID, p.YAML = "b", "second"
+	if _, err := db.CreatePipeline(ctx, p); !errors.Is(err, ErrPipelineExists) {
+		t.Fatalf("duplicate create error = %v, want ErrPipelineExists", err)
+	}
+	got, err := db.GetPipelineByName(ctx, p.AppName, p.Name)
+	if err != nil || got.ID != "a" || got.YAML != "first" {
+		t.Fatalf("stored pipeline = %+v, %v", got, err)
+	}
+}

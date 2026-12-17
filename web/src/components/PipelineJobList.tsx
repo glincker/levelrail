@@ -14,6 +14,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
+import type { RunTarget } from '../lib/pipelineScope'
 import { cancelJobState, retryJobState } from '../lib/pipelineRunActions'
 import { jobEnvironment } from '../lib/pipelineEnvironment'
 import { jobMeta, type LiveRunState } from '../lib/pipelineRunEvents'
@@ -34,7 +35,7 @@ export function PipelineJobList({
   selected,
   onSelect,
 }: {
-  app: string
+  app: RunTarget
   run: PipelineRun
   live: LiveRunState
   selected: string

@@ -12,7 +12,11 @@
     "lastError": "Fehler bei der letzten Aktualisierung: {{error}}",
     "saved": "Cloudflare-Client-IP ist aktiviert",
     "savedOff": "Cloudflare-Client-IP ist deaktiviert",
-    "failed": "Die Einstellung für die Cloudflare-Client-IP konnte nicht geändert werden"
+    "failed": "Die Einstellung für die Cloudflare-Client-IP konnte nicht geändert werden",
+    "hint": "Echte Besucher-IP aus CF-Connecting-IP, nur aus Cloudflare-Netzen.",
+    "rangesChip": "{{count}} Netze, {{refreshed}}",
+    "refreshedAgo": "aktualisiert {{when}}",
+    "notRefreshed": "mitgelieferte Liste"
   },
   "fallbackCerts": {
     "label": "Zertifikate für automatische Adressen",
@@ -30,6 +34,7 @@
     "reset": "Auf Standard zurücksetzen",
     "resetDone": "Fallback-Zertifikate auf Standard zurückgesetzt",
     "saved": "Modus für Fallback-Zertifikate gespeichert",
-    "failed": "Der Modus für Fallback-Zertifikate konnte nicht geändert werden"
+    "failed": "Der Modus für Fallback-Zertifikate konnte nicht geändert werden",
+    "hint": "Eager bestellt sofort; lazy wartet auf den ersten Besuch."
   }
 }

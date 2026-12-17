@@ -101,6 +101,22 @@
       "title": "Edge de l'ingress",
       "description": "Le proxy intégré et les ports sur lesquels il écoute."
     },
+    "ingressDomain": {
+      "title": "Adresse du tableau de bord",
+      "description": "Un vrai domaine pour ce tableau de bord."
+    },
+    "ingressCerts": {
+      "title": "Émission des certificats",
+      "description": "Qui signe les certificats de vos domaines."
+    },
+    "ingressVisitors": {
+      "title": "Adresses des visiteurs et proxy",
+      "description": "Comment l'adresse réelle du client et HTTPS atteignent ce serveur."
+    },
+    "ingressHeaders": {
+      "title": "En-têtes de sécurité",
+      "description": "En-têtes envoyés avec les réponses du tableau de bord."
+    },
     "connectivity": {
       "title": "Connectivité de l'ingress",
       "description": "Si les ports 80 et 443 répondent sur l'adresse de ce serveur."
