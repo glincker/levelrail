@@ -77,7 +77,7 @@ function ResolveCheck({
   expected: string[]
   publicHost?: string
 }) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('ingressSettings')
   const { copied, copy } = useCopyToClipboard()
   const check = useDnsCheck(domain, 'A', '')
   if (check.isError) return null
@@ -154,7 +154,7 @@ export function PrimaryDomainField({
   settings,
   invalid,
 }: PrimaryDomainFieldProps) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('ingressSettings')
   const inputRef = useRef<HTMLInputElement>(null)
   const zones = useQuery({ ...dnsZonesQueryOptions(), retry: false })
   const routed = useQuery({ ...domainsQueryOptions(), retry: false })

@@ -115,7 +115,7 @@ const certTone: Record<CertificateStatus['status'], Tone> = {
 // Shows which host the server advertises and whether it was configured or
 // guessed, since that decides whether the DNS check below can be trusted.
 function IngressDomainCheck({ domain }: { domain: string }) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('ingressSettings')
   const { data, isFetching, refetch } = useIngressDomainCheck()
   const { copied, copy } = useCopyToClipboard()
   if (!data?.configured) return null
@@ -163,7 +163,7 @@ function IngressDomainCheck({ domain }: { domain: string }) {
 }
 
 function DomainStatus({ cert }: { cert?: CertificateStatus }) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('ingressSettings')
   const { data } = useIngressDomainCheck()
   return (
     <>
@@ -189,7 +189,7 @@ function DomainStatus({ cert }: { cert?: CertificateStatus }) {
 
 // The signed-in account and the first admin, the two addresses the server knows.
 function useEmailSuggestions(settings: IngressSettings): SuggestItem[] {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('ingressSettings')
   const username = useAuthUsername()
   const users = useQuery({ ...userListQueryOptions(), retry: false })
   const me = users.data?.find(
@@ -282,7 +282,7 @@ export function IngressSettingsCard({
   settings: IngressSettings
   primaryCert?: CertificateStatus
 }) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('ingressSettings')
   const updateSettings = useUpdateIngressSettings({ inlineError: true })
   const { control, register, handleSubmit, formState, watch, setValue, reset } =
     useForm<IngressSettingsFormValues>({

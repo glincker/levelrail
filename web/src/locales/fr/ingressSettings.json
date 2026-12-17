@@ -1,0 +1,118 @@
+{
+  "ingressPage": {
+    "formLabel": "Réglages d'ingress",
+    "saved": "Réglages d'ingress enregistrés.",
+    "errors": {
+      "domainInvalid": "Saisissez un domaine valide, par ex. dashboard.example.com",
+      "emailRequired": "Une adresse e-mail est requise pour ACME",
+      "emailInvalid": "Saisissez une adresse e-mail valide"
+    },
+    "domain": {
+      "title": "Adresse du tableau de bord",
+      "description": "Un vrai domaine pour ce tableau de bord.",
+      "label": "Domaine principal",
+      "hint": "S'ajoute à l'adresse actuelle sans la remplacer.",
+      "info": "Sert le tableau de bord sur un vrai domaine. Pointez son DNS vers ce serveur ; la vérification indique s'il y résout.",
+      "details": "Détails de la vérification DNS",
+      "advertised": "Annoncé comme :",
+      "copy": "Copier l'hôte annoncé",
+      "copied": "Hôte copié",
+      "inferred": "Déduit de votre connexion",
+      "configured": "Défini par APP_PUBLIC_HOST",
+      "status": {
+        "connected": "Résout ici",
+        "propagating": "Propagation",
+        "not_resolving": "Ne résout pas",
+        "resolves_elsewhere": "Pointe ailleurs",
+        "unconfigured": "Non vérifié"
+      },
+      "cert": {
+        "healthy": "Certificat valide",
+        "expiring_soon": "Certificat bientôt expiré",
+        "expired": "Certificat expiré"
+      }
+    },
+    "certs": {
+      "title": "Émission des certificats",
+      "description": "Qui signe les certificats de vos domaines.",
+      "modeAcme": "Let's Encrypt",
+      "modeSelf": "Auto-signé",
+      "modeProxy": "Le proxy gère HTTPS",
+      "acmeLabel": "Émettre de vrais certificats",
+      "acmeOn": "Chaque domaine routé reçoit un certificat reconnu.",
+      "acmeOff": "Les domaines utilisent l'émetteur auto-signé ; les navigateurs avertissent.",
+      "acmeInfo": "Activé, chaque domaine reçoit un certificat de Let's Encrypt (ou de l'annuaire défini). Le domaine doit résoudre vers ce serveur sur les ports 80 et 443, ou utiliser le défi DNS.",
+      "emailLabel": "E-mail de contact",
+      "directoryLabel": "URL de l'annuaire (facultatif)",
+      "directoryHint": "Vide utilise la production Let's Encrypt. Staging évite les limites en test.",
+      "useStaging": "Utiliser staging",
+      "useProduction": "Utiliser la production"
+    },
+    "visitors": {
+      "title": "Adresses des visiteurs et proxy",
+      "description": "Comment l'adresse réelle du client et HTTPS arrivent ici."
+    },
+    "headers": {
+      "title": "En-têtes de sécurité",
+      "description": "En-têtes envoyés avec les réponses du tableau de bord.",
+      "hstsLabel": "Activer HSTS",
+      "hstsHint": "Les navigateurs restent en HTTPS pendant 180 jours.",
+      "hstsInfo": "Demande aux navigateurs d'utiliser toujours HTTPS, même pour un lien http://. N'activez qu'une fois domaine et certificat stables : en cas de panne, les navigateurs vous bloquent jusqu'à expiration.",
+      "needsCert": "Nécessite de vrais certificats ou un proxy HTTPS.",
+      "turnOnCerts": "Activer les vrais certificats"
+    },
+    "bar": {
+      "label": "Modifications non enregistrées",
+      "unsaved": "Vous avez des modifications non enregistrées.",
+      "discard": "Annuler",
+      "save": "Enregistrer",
+      "saving": "Enregistrement..."
+    },
+    "cli": {
+      "title": "Ingress en CLI",
+      "get": "Afficher les réglages",
+      "domain": "Définir le domaine principal",
+      "acme": "Activer les vrais certificats",
+      "dns01": "État du défi DNS",
+      "cloudflare": "Adresses via Cloudflare",
+      "hsts": "Activer HSTS"
+    },
+    "suggest": {
+      "placeholder": "Choisissez ou saisissez un domaine",
+      "list": "Domaines suggérés",
+      "emailList": "Adresses suggérées",
+      "checking": "Vérification DNS",
+      "live": "Actif",
+      "addName": "Ajoutez un nom",
+      "create": "Créez :",
+      "copy": "Copier l'enregistrement DNS",
+      "copied": "Enregistrement DNS copié",
+      "verdict": {
+        "here": "Pointe ici",
+        "elsewhere": "Pointe ailleurs",
+        "missing": "Aucun enregistrement DNS",
+        "unknown": "Résout"
+      },
+      "reason": {
+        "visiting": "Vous l'utilisez",
+        "serverHost": "Adresse du serveur",
+        "automatic": "Adresse automatique",
+        "zone": "Zone {{provider}}",
+        "appsBase": "Domaine de base des apps",
+        "previewZone": "Zone d'aperçu",
+        "routed": "Utilisé par vos apps",
+        "account": "Votre compte",
+        "firstAdmin": "Premier admin"
+      }
+    },
+    "summary": {
+      "notSet": "Non défini",
+      "proxy": "Derrière un proxy",
+      "direct": "Direct",
+      "proxiesMissing": "Proxys de confiance manquants",
+      "hstsOn": "HSTS activé",
+      "hstsOff": "HSTS désactivé"
+    },
+    "index": "Sections d'ingress"
+  }
+}

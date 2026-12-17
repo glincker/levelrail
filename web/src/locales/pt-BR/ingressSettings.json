@@ -1,0 +1,118 @@
+{
+  "ingressPage": {
+    "formLabel": "Configurações de ingress",
+    "saved": "Configurações de ingress salvas.",
+    "errors": {
+      "domainInvalid": "Informe um domínio válido, ex.: dashboard.example.com",
+      "emailRequired": "É preciso um e-mail para ativar o ACME",
+      "emailInvalid": "Informe um e-mail válido"
+    },
+    "domain": {
+      "title": "Endereço do painel",
+      "description": "Um domínio real para este painel.",
+      "label": "Domínio principal",
+      "hint": "Somado ao endereço atual, sem substituí-lo.",
+      "info": "Serve o painel em um domínio real. Aponte o DNS do domínio para este servidor; a verificação mostra se ele resolve aqui.",
+      "details": "Detalhes da verificação de DNS",
+      "advertised": "Anunciado como:",
+      "copy": "Copiar host anunciado",
+      "copied": "Host copiado",
+      "inferred": "Deduzido da sua conexão",
+      "configured": "Definido por APP_PUBLIC_HOST",
+      "status": {
+        "connected": "Resolve aqui",
+        "propagating": "Propagando",
+        "not_resolving": "Não resolve",
+        "resolves_elsewhere": "Aponta para outro lugar",
+        "unconfigured": "Não verificado"
+      },
+      "cert": {
+        "healthy": "Certificado válido",
+        "expiring_soon": "Certificado expirando",
+        "expired": "Certificado expirado"
+      }
+    },
+    "certs": {
+      "title": "Emissão de certificados",
+      "description": "Quem assina os certificados dos seus domínios.",
+      "modeAcme": "Let's Encrypt",
+      "modeSelf": "Autoassinado",
+      "modeProxy": "O proxy cuida do HTTPS",
+      "acmeLabel": "Emitir certificados reais",
+      "acmeOn": "Cada domínio roteado recebe um certificado confiável.",
+      "acmeOff": "Os domínios usam o emissor autoassinado; os navegadores avisam.",
+      "acmeInfo": "Ligado, cada domínio recebe um certificado do Let's Encrypt (ou do diretório definido). O domínio deve resolver para este servidor nas portas 80 e 443, ou usar o desafio DNS.",
+      "emailLabel": "E-mail de contato",
+      "directoryLabel": "URL do diretório (opcional)",
+      "directoryHint": "Vazio usa a produção do Let's Encrypt. Staging evita limites em testes.",
+      "useStaging": "Usar staging",
+      "useProduction": "Usar produção"
+    },
+    "visitors": {
+      "title": "Endereços de visitantes e proxy",
+      "description": "Como o endereço real do cliente e o HTTPS chegam aqui."
+    },
+    "headers": {
+      "title": "Cabeçalhos de segurança",
+      "description": "Cabeçalhos enviados nas respostas do painel.",
+      "hstsLabel": "Ativar HSTS",
+      "hstsHint": "Os navegadores ficam em HTTPS por 180 dias.",
+      "hstsInfo": "Faz os navegadores usarem sempre HTTPS, mesmo em links http://. Ative só com domínio e certificado estáveis: se quebrarem depois, os navegadores bloqueiam o acesso até expirar.",
+      "needsCert": "Requer certificados reais ou um proxy com HTTPS.",
+      "turnOnCerts": "Ativar certificados reais"
+    },
+    "bar": {
+      "label": "Alterações não salvas",
+      "unsaved": "Você tem alterações não salvas.",
+      "discard": "Descartar",
+      "save": "Salvar",
+      "saving": "Salvando..."
+    },
+    "cli": {
+      "title": "Ingress pela CLI",
+      "get": "Mostrar as configurações",
+      "domain": "Definir o domínio principal",
+      "acme": "Ativar certificados reais",
+      "dns01": "Estado do desafio DNS",
+      "cloudflare": "Endereços via Cloudflare",
+      "hsts": "Ativar HSTS"
+    },
+    "suggest": {
+      "placeholder": "Escolha ou digite um domínio",
+      "list": "Domínios sugeridos",
+      "emailList": "Endereços sugeridos",
+      "checking": "Verificando DNS",
+      "live": "Ativo",
+      "addName": "Adicione um nome",
+      "create": "Crie:",
+      "copy": "Copiar registro DNS",
+      "copied": "Registro DNS copiado",
+      "verdict": {
+        "here": "Aponta para cá",
+        "elsewhere": "Aponta para outro lugar",
+        "missing": "Sem registro DNS",
+        "unknown": "Resolve"
+      },
+      "reason": {
+        "visiting": "Você está nele agora",
+        "serverHost": "Endereço do servidor",
+        "automatic": "Endereço automático",
+        "zone": "Zona {{provider}}",
+        "appsBase": "Domínio base dos apps",
+        "previewZone": "Zona de prévias",
+        "routed": "Usado pelos seus apps",
+        "account": "Sua conta",
+        "firstAdmin": "Primeiro admin"
+      }
+    },
+    "summary": {
+      "notSet": "Não definido",
+      "proxy": "Atrás de um proxy",
+      "direct": "Direto",
+      "proxiesMissing": "Proxies confiáveis ausentes",
+      "hstsOn": "HSTS ligado",
+      "hstsOff": "HSTS desligado"
+    },
+    "index": "Seções de ingress"
+  }
+}
