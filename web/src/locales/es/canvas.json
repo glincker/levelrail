@@ -248,5 +248,32 @@
       "description": "Prueba con otro nombre.",
       "clear": "Borrar búsqueda"
     }
+  },
+  "sheet": {
+    "tabsLabel": "Pestañas del recurso",
+    "openClassic": "Abrir en la página clásica",
+    "tab": {
+      "deployments": "Despliegues",
+      "variables": "Variables",
+      "metrics": "Métricas",
+      "console": "Consola",
+      "settings": "Ajustes",
+      "data": "Datos",
+      "credentials": "Credenciales",
+      "backups": "Copias de seguridad",
+      "extensions": "Extensiones"
+    },
+    "reason": {
+      "app": {
+        "console": "La consola aún no está en el panel. Ábrela en la página clásica."
+      },
+      "database": {
+        "data": "El explorador de datos aún no está en el panel. Ábrelo en la página clásica.",
+        "credentials": "Las credenciales aún no están en el panel. Ábrelas en la página clásica.",
+        "backups": "Las copias están en los ajustes de la base de datos. Ábrelas en la página clásica.",
+        "metrics": "Las métricas de la base de datos aún no están en el panel. Ábrelas en la página clásica.",
+        "settings": "Los ajustes de la base de datos aún no están en el panel. Ábrelos en la página clásica."
+      }
+    }
   }
 }

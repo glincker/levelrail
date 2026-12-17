@@ -30,6 +30,22 @@ Every edge is derived from one specific field on the project's apps and database
 | Runs on | The fleet node an app or database is placed on. The app or database box points at the node box | `main` runs on `edge-1` |
 | Egress allow-rule | An entry in an app's [egress policy](/api-reference) allowlist, but only when that entry's host matches a domain another app in the same project actually owns. An allow-listed third-party host (the common case, e.g. `api.stripe.com`) has nothing to point at in this project and is left off the diagram rather than drawn as a guess | `web` is allowed to reach `admin` over its `admin.example.com` domain |
 
+## Ingress and domain facts
+
+When the project has domains, an **ingress** box (kind `ingress`) points at each domain box with a `routing` edge. Nodes carry an optional `facts` object, filled only from data Levelrail already stores, with no new probes:
+
+| Node | Fact | Meaning |
+| --- | --- | --- |
+| Domain | `cert_source` | `own` (uploaded), `acme`, `internal` or `proxy`, from the [certificate](/domain-certificates) on file |
+| Domain | `cert_status`, `days_left` | The certificate's expiry status and whole days to expiry |
+| Domain | `dns_ok`, `dns_records` | Whether Levelrail created DNS records for the domain, and how many. Omitted when DNS tracking is unavailable |
+| Ingress | `state` | The most urgent certificate status across the domains (`healthy`, `expiring_soon`, `expired`), or `no_certificate` |
+| Ingress | `days_left` | The fewest days to expiry across the domains |
+
+A fact is left out when nothing is stored for it, never guessed. Only domains and certificates you can read appear.
+
+The projects list (`GET /api/v1/projects`) also returns a `summary` per project: `environments` (names), `last_deploy_at` (latest deploy across its apps) and up to three `stack` kinds (app kinds or database engines), limited to the apps and databases you can read. `LEVELRAIL_PROJECT_SUMMARY_STACK_MAX` changes the cap of three.
+
 [Network shares](/network-shares) (`/api/v1/network-shares`) are left off this diagram: nothing in a project's stored configuration links a share to an app, so an edge would be a guess.
 
 ## CLI and API
@@ -38,7 +54,7 @@ Every edge is derived from one specific field on the project's apps and database
 levelrail-cli apps projects topology <project-id>
 ```
 
-This prints the graph as nodes and edges (kinds `app`, `database`, `volume`, `domain`, `load_balancer`, `node`; edge kinds `database_binding`, `depends_on`, `volume_attachment`, `egress_allow`, `routing`, `load_balances`, `placed_on`); add `--json` for the raw response, the same JSON the canvas draws. The API is `GET /api/v1/projects/{id}/topology` (`read` ability). Whole-mesh data comes from `levelrail-cli nodes topology`, covered on [Network topology](/network-topology).
+This prints the graph as nodes and edges (kinds `app`, `database`, `volume`, `domain`, `load_balancer`, `node`, `ingress`; edge kinds `database_binding`, `depends_on`, `volume_attachment`, `egress_allow`, `routing`, `load_balances`, `placed_on`); add `--json` for the raw response, the same JSON the canvas draws. The API is `GET /api/v1/projects/{id}/topology` (`read` ability). Whole-mesh data comes from `levelrail-cli nodes topology`, covered on [Network topology](/network-topology).
 
 For a text diagram, run `lrail apps projects topology <id>|--all --format mermaid|dot`.
 

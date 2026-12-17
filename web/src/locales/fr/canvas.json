@@ -249,5 +249,32 @@
       "description": "Essayez un autre nom.",
       "clear": "Effacer la recherche"
     }
+  },
+  "sheet": {
+    "tabsLabel": "Onglets de la ressource",
+    "openClassic": "Ouvrir dans la page classique",
+    "tab": {
+      "deployments": "Déploiements",
+      "variables": "Variables",
+      "metrics": "Métriques",
+      "console": "Console",
+      "settings": "Paramètres",
+      "data": "Données",
+      "credentials": "Identifiants",
+      "backups": "Sauvegardes",
+      "extensions": "Extensions"
+    },
+    "reason": {
+      "app": {
+        "console": "La console n'est pas encore dans le panneau. Ouvrez-la dans la page classique."
+      },
+      "database": {
+        "data": "L'explorateur de données n'est pas encore dans le panneau. Ouvrez-le dans la page classique.",
+        "credentials": "Les identifiants ne sont pas encore dans le panneau. Ouvrez-les dans la page classique.",
+        "backups": "Les sauvegardes sont dans les paramètres de la base. Ouvrez-les dans la page classique.",
+        "metrics": "Les métriques de la base ne sont pas encore dans le panneau. Ouvrez-les dans la page classique.",
+        "settings": "Les paramètres de la base ne sont pas encore dans le panneau. Ouvrez-les dans la page classique."
+      }
+    }
   }
 }

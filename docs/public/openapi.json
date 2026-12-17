@@ -178329,7 +178329,7 @@
         ]
       },
       "put": {
-        "description": "Saves {\"surface\":\"project|infra\",\"mode\":\"dashboard|canvas\"}, keeping the other surface.\n\nNo authentication required.",
+        "description": "Saves {\"surface\":\"project|infra|shell\",\"mode\":\"dashboard|canvas\"} (shell takes classic|canvas), keeping the other surface.\n\nNo authentication required.",
         "operationId": "handlePutMeViewMode",
         "requestBody": {
           "content": {
@@ -178383,7 +178383,7 @@
           }
         },
         "security": [],
-        "summary": "Saves {\"surface\":\"project|infra\",\"mode\":\"dashboard|canvas\"}, keeping the other surface.",
+        "summary": "Saves {\"surface\":\"project|infra|shell\",\"mode\":\"dashboard|canvas\"} (shell takes classic|canvas), keeping the other surface.",
         "tags": [
           "Other"
         ]

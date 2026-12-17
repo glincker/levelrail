@@ -38,6 +38,7 @@ type topologyNode struct {
 	Kind   string            `json:"kind"`
 	Label  string            `json:"label"`
 	Status *appStatusSummary `json:"status,omitempty"`
+	Facts  *topologyFacts    `json:"facts,omitempty"`
 }
 
 // topologyEdge is one real, derived relationship between two

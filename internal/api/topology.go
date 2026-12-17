@@ -145,6 +145,8 @@ func (rt *Router) respondTopology(w http.ResponseWriter, r *http.Request, allSer
 		}
 	}
 	addInfraNodes(&graph, services, databases, lbServices, nodesByID, rt.localNodeID)
+	certs, dnsCounts := rt.topologyFactSources(r, graph)
+	applyTopologyFacts(&graph, certs, dnsCounts)
 
 	writeTopology(w, graph, format)
 }

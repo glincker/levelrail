@@ -41,6 +41,8 @@ type projectResource struct {
 	OrgID     string `json:"org_id,omitempty"`
 	// DefaultEnvironmentID is the environment a create in this project joins when it names none.
 	DefaultEnvironmentID string `json:"default_environment_id,omitempty"`
+	// Summary is set on the list only: environments, last deploy and stack kinds of what the caller can read.
+	Summary *projectSummary `json:"summary,omitempty"`
 }
 
 func toProjectResource(p store.Project) projectResource {
@@ -78,6 +80,7 @@ func (rt *Router) handleListProjects(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
+	rt.attachProjectSummaries(r, out)
 	sortQuery(r, out, map[string]func(a, b projectResource) int{
 		"name": func(a, b projectResource) int {
 			return strings.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name))

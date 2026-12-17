@@ -248,5 +248,32 @@
       "description": "Try another name.",
       "clear": "Clear search"
     }
+  },
+  "sheet": {
+    "tabsLabel": "Resource tabs",
+    "openClassic": "Open in classic page",
+    "tab": {
+      "deployments": "Deployments",
+      "variables": "Variables",
+      "metrics": "Metrics",
+      "console": "Console",
+      "settings": "Settings",
+      "data": "Data",
+      "credentials": "Credentials",
+      "backups": "Backups",
+      "extensions": "Extensions"
+    },
+    "reason": {
+      "app": {
+        "console": "The console is not in the sheet yet. Open it on the classic page."
+      },
+      "database": {
+        "data": "The data explorer is not in the sheet yet. Open it on the classic page.",
+        "credentials": "Credentials are not in the sheet yet. Open them on the classic page.",
+        "backups": "Backups live in the database settings. Open them on the classic page.",
+        "metrics": "Database metrics are not in the sheet yet. Open them on the classic page.",
+        "settings": "Database settings are not in the sheet yet. Open them on the classic page."
+      }
+    }
   }
 }

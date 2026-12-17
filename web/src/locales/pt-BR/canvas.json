@@ -249,5 +249,32 @@
       "description": "Tente outro nome.",
       "clear": "Limpar busca"
     }
+  },
+  "sheet": {
+    "tabsLabel": "Abas do recurso",
+    "openClassic": "Abrir na página clássica",
+    "tab": {
+      "deployments": "Deploys",
+      "variables": "Variáveis",
+      "metrics": "Métricas",
+      "console": "Console",
+      "settings": "Configurações",
+      "data": "Dados",
+      "credentials": "Credenciais",
+      "backups": "Backups",
+      "extensions": "Extensões"
+    },
+    "reason": {
+      "app": {
+        "console": "O console ainda não está no painel. Abra-o na página clássica."
+      },
+      "database": {
+        "data": "O explorador de dados ainda não está no painel. Abra-o na página clássica.",
+        "credentials": "As credenciais ainda não estão no painel. Abra-as na página clássica.",
+        "backups": "Os backups ficam nas configurações do banco. Abra-os na página clássica.",
+        "metrics": "As métricas do banco ainda não estão no painel. Abra-as na página clássica.",
+        "settings": "As configurações do banco ainda não estão no painel. Abra-as na página clássica."
+      }
+    }
   }
 }

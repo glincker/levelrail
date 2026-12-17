@@ -247,5 +247,32 @@
       "description": "换个名称试试。",
       "clear": "清除搜索"
     }
+  },
+  "sheet": {
+    "tabsLabel": "资源标签页",
+    "openClassic": "在经典页面中打开",
+    "tab": {
+      "deployments": "部署",
+      "variables": "变量",
+      "metrics": "指标",
+      "console": "控制台",
+      "settings": "设置",
+      "data": "数据",
+      "credentials": "凭据",
+      "backups": "备份",
+      "extensions": "扩展"
+    },
+    "reason": {
+      "app": {
+        "console": "控制台尚未放入此面板,请在经典页面中打开。"
+      },
+      "database": {
+        "data": "数据浏览器尚未放入此面板,请在经典页面中打开。",
+        "credentials": "凭据尚未放入此面板,请在经典页面中打开。",
+        "backups": "备份位于数据库设置中,请在经典页面中打开。",
+        "metrics": "数据库指标尚未放入此面板,请在经典页面中打开。",
+        "settings": "数据库设置尚未放入此面板,请在经典页面中打开。"
+      }
+    }
   }
 }
