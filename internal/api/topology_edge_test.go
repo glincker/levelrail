@@ -216,3 +216,23 @@ func TestTopologyFirewallUsesCountQuery(t *testing.T) {
 	}
 	t.Fatal("firewall node missing")
 }
+
+func TestTopologyExternalHostSchemeAndNumericNames(t *testing.T) {
+	accepted := []string{"https://api.example.com/x", "http://api.example.com:8080", "HTTPS://api.example.com/x"}
+	for _, in := range accepted {
+		if _, ok := externalHost(in); !ok {
+			t.Errorf("want accepted: %q", in)
+		}
+	}
+	rejected := []string{
+		"redis://cache.example.com:6379", "ftp://files.example.com", "ldap://dir.example.com", "x://a.example.com",
+		"FTP://files.example.com", "Redis://cache.example.com",
+		"http://10.0.0.0x5", "http://0x7f.0x1", "http://1.2.3.4.nip.io", "http://a.1.2.3.4.nip.io",
+		"http://abcdefghijklmnop.onion", "http://svc.alt",
+	}
+	for _, in := range rejected {
+		if h, ok := externalHost(in); ok {
+			t.Errorf("want rejected: %q got %q", in, h)
+		}
+	}
+}

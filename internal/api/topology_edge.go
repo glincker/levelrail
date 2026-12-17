@@ -136,11 +136,8 @@ func (rt *Router) firewallSummary(ctx context.Context, portMax int) (int, []int)
 		}
 		return 0, nil
 	}
-	rows, err := rt.firewallRules.ListFirewallRules(ctx)
-	if err != nil {
-		return 0, nil
-	}
-	return len(rows), allowedPorts(rows)
+	// No bounded summary available: show no firewall node rather than list every rule.
+	return 0, nil
 }
 
 // topologyPrivateSuffixes are names that never point at an outside service:
@@ -148,6 +145,7 @@ func (rt *Router) firewallSummary(ctx context.Context, portMax int) (int, []int)
 var topologyPrivateSuffixes = []string{
 	".local", ".internal", ".localhost", ".test", ".example", ".invalid", ".arpa",
 	".svc", ".lan", ".corp", ".localdomain", ".home", ".intranet", ".private",
+	".onion", ".alt",
 }
 
 // normalizeTopologyHost lowercases, drops a trailing dot and converts to
@@ -183,7 +181,8 @@ func externalHost(raw string) (string, bool) {
 		return "", false
 	}
 	u, err := url.Parse(raw)
-	if err != nil || u.User != nil || u.Fragment != "" || strings.Contains(raw, "#") {
+	if err != nil || (!strings.EqualFold(u.Scheme, "http") && !strings.EqualFold(u.Scheme, "https")) ||
+		u.User != nil || u.Fragment != "" || strings.Contains(raw, "#") {
 		return "", false
 	}
 	if !strings.EqualFold(naiveAuthority(raw), u.Host) {
@@ -196,9 +195,21 @@ func externalHost(raw string) (string, bool) {
 	if !ok || !strings.Contains(h, ".") || net.ParseIP(h) != nil {
 		return "", false
 	}
-	// A numeric last label is an IP shorthand such as 10.1, never a public name.
-	if _, err := strconv.Atoi(h[strings.LastIndex(h, ".")+1:]); err == nil {
-		return "", false
+	// Any numeric label (decimal, hex or octal) is an IP shorthand; four in a row
+	// is a wildcard-DNS name such as 1.2.3.4.nip.io.
+	run := 0
+	for _, l := range strings.Split(h, ".") {
+		if _, err := strconv.ParseUint(l, 0, 32); err == nil {
+			return "", false
+		}
+		if isDigits(l) {
+			run++
+		} else {
+			run = 0
+		}
+		if run >= 4 {
+			return "", false
+		}
 	}
 	for _, suf := range topologyPrivateSuffixes {
 		if strings.HasSuffix(h, suf) {
@@ -327,4 +338,16 @@ func (rt *Router) addBoundaryNodes(r *http.Request, g *topologyGraph, services [
 		addFirewallNode(g, hostCount, ports, edgeCount, portMax)
 	}
 	addExternalNodes(g, rt.externalEnvSources(r, services), topologyEnvScanMax(), topologyExternalMax())
+}
+
+func isDigits(l string) bool {
+	if l == "" {
+		return false
+	}
+	for _, c := range l {
+		if c < '0' || c > '9' {
+			return false
+		}
+	}
+	return true
 }
