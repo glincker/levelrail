@@ -3,21 +3,12 @@ import { useTranslation } from 'react-i18next'
 import {
   type BandSlot,
   type CanvasPositions,
-  NODE_WIDTH,
 } from '../../lib/infraCanvasLayout'
-import { cn } from '@/lib/utils'
 
 const PAD_X = 40
-const PAD_Y = 28
+const LABEL_GAP = 12
 
-const BAND_FILL: Record<BandSlot['band'], string> = {
-  edge: 'fill-primary/[0.05]',
-  service: 'fill-foreground/[0.03]',
-  data: 'fill-primary/[0.03]',
-  host: 'fill-foreground/[0.02]',
-}
-
-// The three levels drawn as soft strips behind the nodes, wide enough to hold dragged ones.
+// Level names as quiet text in the left margin, no boxes: the map stays light.
 function InfraCanvasBandsBase({
   bands,
   positions,
@@ -29,7 +20,6 @@ function InfraCanvasBandsBase({
   const xs = Object.values(positions).map((p) => p.x)
   if (bands.length === 0 || xs.length === 0) return null
   const x = Math.min(...xs) - PAD_X
-  const width = Math.max(...xs) + NODE_WIDTH + PAD_X - x
   return (
     <svg
       className="pointer-events-none absolute left-0 top-0 overflow-visible"
@@ -38,24 +28,16 @@ function InfraCanvasBandsBase({
       aria-hidden="true"
     >
       {bands.map((b) => (
-        <g key={b.band}>
-          <rect
-            x={x}
-            y={b.y - PAD_Y}
-            width={width}
-            height={b.height + PAD_Y * 2}
-            rx={20}
-            className={cn(BAND_FILL[b.band], 'stroke-border/60')}
-            strokeWidth={1}
-          />
-          <text
-            x={x + 16}
-            y={b.y - PAD_Y + 18}
-            className="fill-muted-foreground text-xs font-medium"
-          >
-            {t(`band.${b.band}`)}
-          </text>
-        </g>
+        <text
+          key={b.band}
+          x={x - LABEL_GAP}
+          y={b.y + b.height / 2}
+          textAnchor="end"
+          dominantBaseline="middle"
+          className="fill-muted-foreground text-xs font-medium"
+        >
+          {t(`band.${b.band}`)}
+        </text>
       ))}
     </svg>
   )

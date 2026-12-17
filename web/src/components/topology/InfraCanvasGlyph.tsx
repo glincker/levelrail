@@ -1,10 +1,13 @@
 import {
+  CalendarClockGlassIcon,
+  CertificateGlassIcon,
   CpuGlassIcon,
   DatabaseGlassIcon,
   GlobeGlassIcon,
   LayersGlassIcon,
   ServerGlassIcon,
   SplitGlassIcon,
+  WorkflowGlassIcon,
 } from '@thesvg/ui-react'
 import { BrandIcon, type BrandIconName } from '@/components/BrandIcon'
 import type { ProjectTopologyNodeKind } from '../../types/projectTopology'
@@ -18,6 +21,9 @@ const KIND_ICON = {
   domain: GlobeGlassIcon,
   load_balancer: SplitGlassIcon,
   node: CpuGlassIcon,
+  ingress: CertificateGlassIcon,
+  cron: CalendarClockGlassIcon,
+  pipeline: WorkflowGlassIcon,
 } as const
 
 export function NodeGlyph({

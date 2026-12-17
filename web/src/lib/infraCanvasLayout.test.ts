@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  NODE_WIDTH,
   brandOfNode,
   buildCanvasView,
   defaultPositions,
@@ -154,6 +155,6 @@ describe('mergePositions with hand placed nodes', () => {
     const slot = defaultPositions(graph)['database:db']!
     const merged = mergePositions(graph, { 'app:web': { ...slot } })
     expect(merged['database:db']!.y).toBe(slot.y)
-    expect(merged['database:db']!.x).toBeGreaterThanOrEqual(slot.x + 232)
+    expect(merged['database:db']!.x).toBeGreaterThanOrEqual(slot.x + NODE_WIDTH)
   })
 })

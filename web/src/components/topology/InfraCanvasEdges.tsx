@@ -9,7 +9,6 @@ import {
   MAX_PULSES_VISIBLE,
 } from '../../lib/infraCanvasLayout'
 import { railTraffic, type CanvasFactsMap } from '../../lib/canvasNodeFacts'
-import { cn } from '@/lib/utils'
 
 const DASH: Record<ProjectTopologyEdge['kind'], string | undefined> = {
   database_binding: undefined,
@@ -19,6 +18,7 @@ const DASH: Record<ProjectTopologyEdge['kind'], string | undefined> = {
   routing: undefined,
   load_balances: '8 3 2 3',
   placed_on: '1 5',
+  runs_for: '2 4',
 }
 
 const STROKE: Record<ProjectTopologyEdge['kind'], string> = {
@@ -29,6 +29,7 @@ const STROKE: Record<ProjectTopologyEdge['kind'], string> = {
   routing: 'stroke-ring',
   load_balances: 'stroke-ring',
   placed_on: 'stroke-muted-foreground/50',
+  runs_for: 'stroke-muted-foreground/60',
 }
 
 // Pulse tuning is a build-time knob, read from env with the shipped defaults.
@@ -154,16 +155,7 @@ function InfraCanvasEdgesBase({
             <path
               d={d}
               fill="none"
-              strokeWidth={7}
-              strokeLinecap="round"
-              className={cn(
-                failing ? 'stroke-destructive/15' : 'stroke-foreground/[0.04]',
-              )}
-            />
-            <path
-              d={d}
-              fill="none"
-              strokeWidth={active || traffic ? 2 : 1.5}
+              strokeWidth={active || traffic ? 1.5 : 1}
               strokeDasharray={DASH[e.kind]}
               className={
                 failing

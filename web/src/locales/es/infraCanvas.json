@@ -16,7 +16,10 @@
     "volume": "Volumen",
     "domain": "Dominio",
     "load_balancer": "Balanceador de carga",
-    "node": "Nodo"
+    "node": "Nodo",
+    "ingress": "Ingress",
+    "cron": "Cron",
+    "pipeline": "Pipeline"
   },
   "edge": {
     "database_binding": "Conexión de base de datos",
@@ -25,7 +28,8 @@
     "egress_allow": "Regla de salida permitida",
     "routing": "Enrutamiento",
     "load_balances": "Balancea el tráfico hacia",
-    "placed_on": "Se ejecuta en"
+    "placed_on": "Se ejecuta en",
+    "runs_for": "Se ejecuta para"
   },
   "status": {
     "healthy": "Saludable",
@@ -33,7 +37,14 @@
     "failed": "Fallido",
     "idle": "Sin estado",
     "asleep": "En reposo",
-    "draft": "Borrador, aún sin aplicar"
+    "draft": "Borrador, aún sin aplicar",
+    "cert": {
+      "healthy": "Certificado válido",
+      "expiring_soon": "Certificado por caducar",
+      "expired": "Certificado caducado",
+      "no_certificate": "Sin certificado"
+    },
+    "lastRun": "Última ejecución: {{result}}"
   },
   "toolbar": {
     "label": "Controles del lienzo",
@@ -79,7 +90,7 @@
   },
   "connectHandle": "Arrastra a una base de datos para conectar {{name}}",
   "band": {
-    "edge": "Dominios",
+    "edge": "Borde",
     "service": "Servicios",
     "data": "Datos",
     "host": "Hosts"
@@ -101,7 +112,17 @@
     "routesTo": "Dirige a {{name}}",
     "rate": "{{rate}} sol./s",
     "backupsDaily": "Copias diarias {{time}}",
-    "backupsDays": "Copias {{days}} {{time}}"
+    "backupsDays": "Copias {{days}} {{time}}",
+    "certSource": {
+      "own": "Certificado propio",
+      "acme": "ACME",
+      "internal": "CA interna",
+      "proxy": "Proxy"
+    },
+    "daysLeft_one": "Queda {{count}} día",
+    "daysLeft_other": "Quedan {{count}} días",
+    "nextRun": "Siguiente {{time}}",
+    "lastRunAt": "Última ejecución {{time}}"
   },
   "menu": {
     "label": "Acciones para {{name}}",

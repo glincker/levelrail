@@ -23,6 +23,9 @@ const KINDS: readonly ProjectTopologyNodeKind[] = [
   'domain',
   'load_balancer',
   'node',
+  'ingress',
+  'cron',
+  'pipeline',
 ]
 
 // Phone view of the same graph: a grouped list, no pan or zoom.

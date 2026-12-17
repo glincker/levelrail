@@ -16,7 +16,10 @@
     "volume": "Том",
     "domain": "Домен",
     "load_balancer": "Балансировщик",
-    "node": "Узел"
+    "node": "Узел",
+    "ingress": "Ingress",
+    "cron": "Cron",
+    "pipeline": "Пайплайн"
   },
   "edge": {
     "database_binding": "Подключение к базе данных",
@@ -25,7 +28,8 @@
     "egress_allow": "Правило разрешения исходящего трафика",
     "routing": "Маршрутизация",
     "load_balances": "Распределяет трафик на",
-    "placed_on": "Работает на"
+    "placed_on": "Работает на",
+    "runs_for": "Работает для"
   },
   "status": {
     "healthy": "Работает",
@@ -33,7 +37,14 @@
     "failed": "Ошибка",
     "idle": "Нет статуса",
     "asleep": "Спит",
-    "draft": "Черновик, еще не применен"
+    "draft": "Черновик, еще не применен",
+    "cert": {
+      "healthy": "Сертификат действителен",
+      "expiring_soon": "Сертификат скоро истечёт",
+      "expired": "Сертификат истёк",
+      "no_certificate": "Нет сертификата"
+    },
+    "lastRun": "Последний запуск: {{result}}"
   },
   "toolbar": {
     "label": "Управление холстом",
@@ -79,7 +90,7 @@
   },
   "connectHandle": "Перетащите на базу данных, чтобы подключить {{name}}",
   "band": {
-    "edge": "Домены",
+    "edge": "Периметр",
     "service": "Сервисы",
     "data": "Данные",
     "host": "Хосты"
@@ -101,7 +112,17 @@
     "routesTo": "Ведёт на {{name}}",
     "rate": "{{rate}} запр./с",
     "backupsDaily": "Копии ежедневно {{time}}",
-    "backupsDays": "Копии {{days}} {{time}}"
+    "backupsDays": "Копии {{days}} {{time}}",
+    "certSource": {
+      "own": "Свой сертификат",
+      "acme": "ACME",
+      "internal": "Внутренний УЦ",
+      "proxy": "Прокси"
+    },
+    "daysLeft_one": "Остался {{count}} день",
+    "daysLeft_other": "Осталось {{count}} дн.",
+    "nextRun": "Следующий {{time}}",
+    "lastRunAt": "Последний запуск {{time}}"
   },
   "menu": {
     "label": "Действия для {{name}}",

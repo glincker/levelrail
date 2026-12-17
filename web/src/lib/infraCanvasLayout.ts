@@ -30,8 +30,8 @@ export type CanvasPositions = Record<string, Point>
 export type CanvasHealth =
   'healthy' | 'deploying' | 'failed' | 'idle' | 'asleep'
 
-export const NODE_WIDTH = 232
-export const NODE_HEIGHT = 76
+export const NODE_WIDTH = 220
+export const NODE_HEIGHT = 72
 export const MIN_SCALE = 0.15
 export const MAX_SCALE = 2.5
 
@@ -68,6 +68,9 @@ export type CanvasBand = (typeof CANVAS_BANDS)[number]
 const BAND_OF: Record<ProjectTopologyNodeKind, CanvasBand> = {
   domain: 'edge',
   load_balancer: 'edge',
+  ingress: 'edge',
+  cron: 'service',
+  pipeline: 'service',
   app: 'service',
   database: 'data',
   volume: 'data',

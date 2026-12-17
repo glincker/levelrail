@@ -16,11 +16,10 @@ import {
 import { HEALTH_DOT, HEALTH_TEXT } from '../../lib/infraCanvasTone'
 import { NodeGlyph } from './InfraCanvasGlyph'
 import { NodeFactsLine } from './InfraCanvasNodeFacts'
-import type { CanvasNodeFacts } from '../../lib/canvasNodeFacts'
+import { topologyStatus, type CanvasNodeFacts } from '../../lib/canvasNodeFacts'
 
 // Shape and icon carry the kind too, so it never relies on color alone.
 const KIND_CLASS: Partial<Record<ProjectTopologyNode['kind'], string>> = {
-  load_balancer: 'border-l-4 border-l-ring',
   node: 'border-dashed bg-muted/40',
 }
 
@@ -85,6 +84,9 @@ function InfraCanvasNodeBase({
   } | null>(null)
   const hasStatus =
     node.kind === 'app' || node.kind === 'database' || node.draft
+  const topoStatusLine = hasStatus
+    ? null
+    : topologyStatus(node.kind, node.facts, t)
   const healthLabel = node.removed
     ? t('canvas:removed.status')
     : node.draft
@@ -173,9 +175,11 @@ function InfraCanvasNodeBase({
           transform: `translate3d(${position.x}px, ${position.y}px, 0)`,
         }}
         className={cn(
-          'absolute left-0 top-0 flex touch-none cursor-grab select-none items-center gap-2.5 rounded-xl border bg-card px-3 text-left text-sm shadow-sm active:cursor-grabbing',
+          'absolute left-0 top-0 flex touch-none cursor-grab select-none items-center gap-2.5 rounded-lg border bg-card px-3 text-left text-sm active:cursor-grabbing',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-          selected ? 'border-ring' : 'border-border hover:border-ring',
+          selected
+            ? 'border-ring ring-1 ring-ring'
+            : 'border-border hover:border-muted-foreground/60',
           node.draft && 'border-dashed',
           node.removed && [
             'border-dashed',
@@ -194,25 +198,36 @@ function InfraCanvasNodeBase({
           <>
             <NodeGlyph kind={node.kind} brand={brand} />
             <span className="min-w-0 flex-1">
-              <span
-                className={cn(
-                  'block truncate font-medium text-foreground',
-                  node.removed && 'line-through',
-                )}
-              >
-                {node.label}
+              <span className="flex min-w-0 items-center gap-1.5">
+                <span
+                  className={cn(
+                    'truncate font-medium text-foreground',
+                    node.removed && 'line-through',
+                  )}
+                >
+                  {node.label}
+                </span>
+                <span className="shrink-0 rounded border border-border px-1 text-xs text-muted-foreground">
+                  {t(`kind.${node.kind}`)}
+                </span>
               </span>
               <span className="block truncate text-xs text-muted-foreground">
                 {node.removed ? (
                   <span className={TONE.warning.text}>{healthLabel}</span>
                 ) : hasStatus ? (
                   <span className={HEALTH_TEXT[health]}>{healthLabel}</span>
-                ) : (
-                  t(`kind.${node.kind}`)
-                )}
+                ) : topoStatusLine ? (
+                  <span className={TONE[topoStatusLine.tone].text}>
+                    {topoStatusLine.text}
+                  </span>
+                ) : null}
               </span>
-              {facts && lod === 'full' ? (
-                <NodeFactsLine kind={node.kind} facts={facts} />
+              {(facts || node.facts) && lod === 'full' ? (
+                <NodeFactsLine
+                  kind={node.kind}
+                  facts={facts ?? {}}
+                  topo={node.facts}
+                />
               ) : null}
             </span>
             {health === 'asleep' ? (

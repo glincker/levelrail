@@ -16,7 +16,10 @@
     "volume": "Volume",
     "domain": "Domain",
     "load_balancer": "Load Balancer",
-    "node": "Node"
+    "node": "Node",
+    "ingress": "Ingress",
+    "cron": "Cron",
+    "pipeline": "Pipeline"
   },
   "edge": {
     "database_binding": "Datenbankverbindung",
@@ -25,7 +28,8 @@
     "egress_allow": "Egress-Freigaberegel",
     "routing": "Routing",
     "load_balances": "Verteilt Traffic auf",
-    "placed_on": "Läuft auf"
+    "placed_on": "Läuft auf",
+    "runs_for": "Läuft für"
   },
   "status": {
     "healthy": "Fehlerfrei",
@@ -33,7 +37,14 @@
     "failed": "Fehlgeschlagen",
     "idle": "Kein Status",
     "asleep": "Schläft",
-    "draft": "Entwurf, noch nicht angewendet"
+    "draft": "Entwurf, noch nicht angewendet",
+    "cert": {
+      "healthy": "Zertifikat gültig",
+      "expiring_soon": "Zertifikat läuft bald ab",
+      "expired": "Zertifikat abgelaufen",
+      "no_certificate": "Kein Zertifikat"
+    },
+    "lastRun": "Letzter Lauf: {{result}}"
   },
   "toolbar": {
     "label": "Canvas-Steuerung",
@@ -79,7 +90,7 @@
   },
   "connectHandle": "Auf eine Datenbank ziehen, um {{name}} zu verbinden",
   "band": {
-    "edge": "Domains",
+    "edge": "Edge",
     "service": "Dienste",
     "data": "Daten",
     "host": "Hosts"
@@ -101,7 +112,17 @@
     "routesTo": "Leitet zu {{name}}",
     "rate": "{{rate}} Anfr./s",
     "backupsDaily": "Backups täglich {{time}}",
-    "backupsDays": "Backups {{days}} {{time}}"
+    "backupsDays": "Backups {{days}} {{time}}",
+    "certSource": {
+      "own": "Eigenes Zertifikat",
+      "acme": "ACME",
+      "internal": "Interne CA",
+      "proxy": "Proxy"
+    },
+    "daysLeft_one": "Noch {{count}} Tag",
+    "daysLeft_other": "Noch {{count}} Tage",
+    "nextRun": "Nächster {{time}}",
+    "lastRunAt": "Letzter Lauf {{time}}"
   },
   "menu": {
     "label": "Aktionen für {{name}}",

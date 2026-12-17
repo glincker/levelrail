@@ -10,7 +10,15 @@
 // app in the same project.
 
 export type ProjectTopologyNodeKind =
-  'app' | 'database' | 'volume' | 'domain' | 'load_balancer' | 'node'
+  | 'app'
+  | 'database'
+  | 'volume'
+  | 'domain'
+  | 'load_balancer'
+  | 'node'
+  | 'ingress'
+  | 'cron'
+  | 'pipeline'
 
 export type ProjectTopologyEdgeKind =
   | 'database_binding'
@@ -20,6 +28,7 @@ export type ProjectTopologyEdgeKind =
   | 'routing'
   | 'load_balances'
   | 'placed_on'
+  | 'runs_for'
 
 // Mirrors internal/api/app_status.go's appStatusSummary exactly, the
 // same wire shape GET /api/v1/apps and GET /api/v1/databases already
@@ -30,11 +39,27 @@ export interface ProjectTopologyStatus {
   variant: 'muted' | 'destructive' | 'success'
 }
 
+// Mirrors topologyFacts in internal/api/topology_facts.go; every field is optional.
+export interface ProjectTopologyNodeFacts {
+  state?: string
+  cert_source?: string
+  cert_status?: string
+  days_left?: number
+  dns_ok?: boolean
+  dns_records?: number
+  schedule?: string
+  last_result?: string
+  last_run_at?: string
+  next_run_at?: string
+  branch?: string
+}
+
 export interface ProjectTopologyNode {
   id: string
   kind: ProjectTopologyNodeKind
   label: string
   status?: ProjectTopologyStatus
+  facts?: ProjectTopologyNodeFacts
   // Client-only: set by the Canvas beta on nodes that exist only in the draft.
   draft?: boolean
   // Client-only: set by the Canvas beta on applied nodes queued for removal.

@@ -16,7 +16,10 @@
     "volume": "Volume",
     "domain": "Domain",
     "load_balancer": "Load balancer",
-    "node": "Node"
+    "node": "Node",
+    "ingress": "Ingress",
+    "cron": "Cron",
+    "pipeline": "Pipeline"
   },
   "edge": {
     "database_binding": "Database connection",
@@ -25,7 +28,8 @@
     "egress_allow": "Egress allow-rule",
     "routing": "Routing",
     "load_balances": "Balances traffic to",
-    "placed_on": "Runs on"
+    "placed_on": "Runs on",
+    "runs_for": "Runs for"
   },
   "status": {
     "healthy": "Healthy",
@@ -33,7 +37,14 @@
     "failed": "Failed",
     "idle": "No status",
     "asleep": "Asleep",
-    "draft": "Draft, not applied yet"
+    "draft": "Draft, not applied yet",
+    "cert": {
+      "healthy": "Certificate valid",
+      "expiring_soon": "Certificate expiring",
+      "expired": "Certificate expired",
+      "no_certificate": "No certificate"
+    },
+    "lastRun": "Last run: {{result}}"
   },
   "toolbar": {
     "label": "Canvas controls",
@@ -79,7 +90,7 @@
   },
   "connectHandle": "Drag to a database to connect {{name}}",
   "band": {
-    "edge": "Domains",
+    "edge": "Edge",
     "service": "Services",
     "data": "Data",
     "host": "Hosts"
@@ -101,7 +112,17 @@
     "routesTo": "Routes to {{name}}",
     "rate": "{{rate}} req/s",
     "backupsDaily": "Backups daily {{time}}",
-    "backupsDays": "Backups {{days}} {{time}}"
+    "backupsDays": "Backups {{days}} {{time}}",
+    "certSource": {
+      "own": "Own certificate",
+      "acme": "ACME",
+      "internal": "Internal CA",
+      "proxy": "Proxy"
+    },
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "nextRun": "Next {{time}}",
+    "lastRunAt": "Last run {{time}}"
   },
   "menu": {
     "label": "Actions for {{name}}",

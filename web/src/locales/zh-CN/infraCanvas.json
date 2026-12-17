@@ -16,7 +16,10 @@
     "volume": "卷",
     "domain": "域名",
     "load_balancer": "负载均衡器",
-    "node": "节点"
+    "node": "节点",
+    "ingress": "入口",
+    "cron": "定时任务",
+    "pipeline": "流水线"
   },
   "edge": {
     "database_binding": "数据库连接",
@@ -25,7 +28,8 @@
     "egress_allow": "出站放行规则",
     "routing": "路由",
     "load_balances": "将流量均衡到",
-    "placed_on": "运行于"
+    "placed_on": "运行于",
+    "runs_for": "服务于"
   },
   "status": {
     "healthy": "健康",
@@ -33,7 +37,14 @@
     "failed": "失败",
     "idle": "无状态",
     "asleep": "休眠中",
-    "draft": "草稿，尚未应用"
+    "draft": "草稿，尚未应用",
+    "cert": {
+      "healthy": "证书有效",
+      "expiring_soon": "证书即将到期",
+      "expired": "证书已过期",
+      "no_certificate": "无证书"
+    },
+    "lastRun": "上次运行：{{result}}"
   },
   "toolbar": {
     "label": "画布控制",
@@ -79,7 +90,7 @@
   },
   "connectHandle": "拖到数据库以连接 {{name}}",
   "band": {
-    "edge": "域名",
+    "edge": "边缘",
     "service": "服务",
     "data": "数据",
     "host": "主机"
@@ -101,7 +112,17 @@
     "routesTo": "路由到 {{name}}",
     "rate": "{{rate}} 请求/秒",
     "backupsDaily": "每天 {{time}} 备份",
-    "backupsDays": "{{days}} {{time}} 备份"
+    "backupsDays": "{{days}} {{time}} 备份",
+    "certSource": {
+      "own": "自有证书",
+      "acme": "ACME",
+      "internal": "内部 CA",
+      "proxy": "代理"
+    },
+    "daysLeft_one": "剩余 {{count}} 天",
+    "daysLeft_other": "剩余 {{count}} 天",
+    "nextRun": "下次 {{time}}",
+    "lastRunAt": "上次 {{time}}"
   },
   "menu": {
     "label": "{{name}} 的操作",

@@ -16,7 +16,10 @@
     "volume": "ボリューム",
     "domain": "ドメイン",
     "load_balancer": "ロードバランサー",
-    "node": "ノード"
+    "node": "ノード",
+    "ingress": "Ingress",
+    "cron": "Cron",
+    "pipeline": "パイプライン"
   },
   "edge": {
     "database_binding": "データベース接続",
@@ -25,7 +28,8 @@
     "egress_allow": "エグレス許可ルール",
     "routing": "ルーティング",
     "load_balances": "トラフィックの振り分け先",
-    "placed_on": "実行先"
+    "placed_on": "実行先",
+    "runs_for": "実行対象"
   },
   "status": {
     "healthy": "正常",
@@ -33,7 +37,14 @@
     "failed": "失敗",
     "idle": "状態なし",
     "asleep": "スリープ中",
-    "draft": "下書き(未適用)"
+    "draft": "下書き(未適用)",
+    "cert": {
+      "healthy": "証明書は有効",
+      "expiring_soon": "証明書の期限が近い",
+      "expired": "証明書の期限切れ",
+      "no_certificate": "証明書なし"
+    },
+    "lastRun": "前回の実行: {{result}}"
   },
   "toolbar": {
     "label": "キャンバスの操作",
@@ -79,7 +90,7 @@
   },
   "connectHandle": "データベースにドラッグして {{name}} を接続",
   "band": {
-    "edge": "ドメイン",
+    "edge": "エッジ",
     "service": "サービス",
     "data": "データ",
     "host": "ホスト"
@@ -101,7 +112,17 @@
     "routesTo": "{{name}} へルーティング",
     "rate": "{{rate}} req/s",
     "backupsDaily": "毎日 {{time}} にバックアップ",
-    "backupsDays": "{{days}} {{time}} にバックアップ"
+    "backupsDays": "{{days}} {{time}} にバックアップ",
+    "certSource": {
+      "own": "独自の証明書",
+      "acme": "ACME",
+      "internal": "内部CA",
+      "proxy": "プロキシ"
+    },
+    "daysLeft_one": "残り{{count}}日",
+    "daysLeft_other": "残り{{count}}日",
+    "nextRun": "次回 {{time}}",
+    "lastRunAt": "前回 {{time}}"
   },
   "menu": {
     "label": "{{name}} の操作",

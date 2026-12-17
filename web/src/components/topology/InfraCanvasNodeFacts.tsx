@@ -2,7 +2,10 @@ import { useTranslation } from 'react-i18next'
 import { describeCron } from '../schedule/scheduleGrid'
 import { cn } from '@/lib/utils'
 import { TONE } from '@/components/kit/tone'
-import type { ProjectTopologyNodeKind } from '../../types/projectTopology'
+import type {
+  ProjectTopologyNodeFacts,
+  ProjectTopologyNodeKind,
+} from '../../types/projectTopology'
 import {
   formatDuration,
   formatRate,
@@ -13,12 +16,21 @@ import {
 export function NodeFactsLine({
   kind,
   facts,
+  topo,
 }: {
   kind: ProjectTopologyNodeKind
   facts: CanvasNodeFacts
+  topo?: ProjectTopologyNodeFacts
 }) {
   const { t, i18n } = useTranslation('infraCanvas')
   const parts: string[] = []
+  const when = (iso: string) =>
+    new Intl.DateTimeFormat(i18n.language, {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date(iso))
   if (kind === 'app') {
     if (facts.appKind) parts.push(t(`facts.appKind.${facts.appKind}`))
     if (facts.replicas !== undefined)
@@ -46,14 +58,25 @@ export function NodeFactsLine({
   } else if (kind === 'domain' && facts.routesTo) {
     parts.push(t('facts.routesTo', { name: facts.routesTo }))
   }
+  if ((kind === 'domain' || kind === 'ingress') && topo) {
+    if (topo.cert_source) parts.push(t(`facts.certSource.${topo.cert_source}`))
+    if (topo.days_left !== undefined)
+      parts.push(t('facts.daysLeft', { count: topo.days_left }))
+  } else if (kind === 'cron' && topo) {
+    if (topo.schedule) parts.push(topo.schedule)
+    if (topo.next_run_at)
+      parts.push(t('facts.nextRun', { time: when(topo.next_run_at) }))
+  } else if (kind === 'pipeline' && topo) {
+    if (topo.branch) parts.push(topo.branch)
+    if (topo.last_run_at)
+      parts.push(t('facts.lastRunAt', { time: when(topo.last_run_at) }))
+  }
   const rate = facts.ratePerSec
   if (parts.length === 0 && rate === undefined) return null
   return (
     <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
       {parts.length > 0 ? (
-        <span className="line-clamp-2 min-w-0 whitespace-normal leading-tight">
-          {parts.join(' · ')}
-        </span>
+        <span className="min-w-0 truncate">{parts.join(' · ')}</span>
       ) : null}
       {rate !== undefined ? (
         <span
