@@ -31,10 +31,10 @@ function ControlPlaneBackupPage() {
           <DatabaseGlassIcon className="size-5" />
         </div>
         <PageHeader
-          title="Control plane backup"
-          description="Snapshots of this instance's own database, off-box encrypted backups, key escrow, and restore drills."
+          title={t('controlPlaneBackupPage.title')}
+          description={t('controlPlaneBackupPage.description')}
           helpPath="/disaster-recovery"
-          helpLabel="Disaster recovery guide"
+          helpLabel={t('controlPlaneBackupPage.helpLabel')}
         />
       </div>
       <SettingsPage pageKey="settings-control-plane-backup">

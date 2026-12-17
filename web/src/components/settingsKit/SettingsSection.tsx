@@ -303,7 +303,7 @@ export function SettingsSection({
           ) : null}
         </div>
         <div
-          className="flex shrink-0 items-center gap-1"
+          className="flex min-w-0 shrink flex-wrap items-center justify-end gap-1 sm:shrink-0 sm:flex-nowrap"
           onClick={(e) => {
             e.stopPropagation()
           }}

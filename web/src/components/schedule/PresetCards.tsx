@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { LiftCheck } from '@/components/ui/lift-check'
@@ -25,6 +26,25 @@ export function PresetCards({
   ariaLabel: string
   className?: string
 }) {
+  const refs = useRef<(HTMLButtonElement | null)[]>([])
+  // Roving tabindex: only the selected card (or the first when none) is a tab stop.
+  const selectedIndex = cards.findIndex((c) => c.id === value)
+  const stopIndex = selectedIndex >= 0 ? selectedIndex : 0
+  const move = (index: number, key: string) => {
+    const count = cards.length
+    let next = -1
+    if (key === 'ArrowRight' || key === 'ArrowDown') next = (index + 1) % count
+    else if (key === 'ArrowLeft' || key === 'ArrowUp')
+      next = (index - 1 + count) % count
+    else if (key === 'Home') next = 0
+    else if (key === 'End') next = count - 1
+    if (next < 0) return false
+    const target = cards[next]
+    if (!target) return false
+    onChange(target.id)
+    refs.current[next]?.focus()
+    return true
+  }
   return (
     <div
       role="radiogroup"
@@ -34,12 +54,19 @@ export function PresetCards({
         className,
       )}
     >
-      {cards.map((card) => (
+      {cards.map((card, index) => (
         <button
           key={card.id}
           type="button"
           role="radio"
           aria-checked={value === card.id}
+          tabIndex={index === stopIndex ? 0 : -1}
+          ref={(el) => {
+            refs.current[index] = el
+          }}
+          onKeyDown={(e) => {
+            if (move(index, e.key)) e.preventDefault()
+          }}
           onClick={() => {
             onChange(card.id)
           }}
