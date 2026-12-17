@@ -2,13 +2,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { BatteryGlassIcon } from '@thesvg/ui-react'
+import { SettingsSection } from '@/components/settingsKit/SettingsSection'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 import { RuntimeSettingRow } from './RuntimeSettingRow'
@@ -34,6 +29,7 @@ const UPS_SETTINGS = [
 // Battery state from a NUT server and the ordered stop it drives.
 export function UpsCard() {
   const { t } = useTranslation('ups')
+  const { t: tSettings } = useTranslation('settings')
   const status = useUpsStatus()
   const settings = useRuntimeSettings(UPS_SETTINGS)
   const savePassword = useSetUpsPassword()
@@ -45,18 +41,31 @@ export function UpsCard() {
   const fail = (err: Error) =>
     toast.add({ title: t('failed'), description: err.message, type: 'error' })
 
+  const summary = [
+    t(`phase.${data.phase}`),
+    data.charge_percent !== undefined
+      ? t('charge', { value: data.charge_percent })
+      : null,
+  ]
+    .filter(Boolean)
+    .join(', ')
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex flex-wrap items-center gap-2">
-          {t('title')}
-          <Badge variant={data.phase === 'online' ? 'success' : 'outline'}>
-            {t(`phase.${data.phase}`)}
-          </Badge>
-        </CardTitle>
-        <CardDescription>{t('description')}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-3">
+    <SettingsSection
+      id="ups"
+      icon={<BatteryGlassIcon className="size-5" />}
+      title={t('title')}
+      description={t('description')}
+      summary={summary}
+      attention={data.error ? { label: data.error } : undefined}
+      status={
+        <Badge variant={data.phase === 'online' ? 'success' : 'outline'}>
+          {t(`phase.${data.phase}`)}
+        </Badge>
+      }
+      keywords={tSettings('systemPage.sections.keywords.ups')}
+    >
+      <div className="space-y-3 p-4">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
           {data.model ? <span>{data.model}</span> : null}
           {data.charge_percent !== undefined ? (
@@ -115,8 +124,8 @@ export function UpsCard() {
             {t('save')}
           </Button>
         </form>
-      </CardContent>
-    </Card>
+      </div>
+    </SettingsSection>
   )
 }
 

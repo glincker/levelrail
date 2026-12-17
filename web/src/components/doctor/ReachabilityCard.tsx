@@ -6,12 +6,13 @@ import {
   CircleCheckGlassIcon,
   CircleXGlassIcon,
   CopyGlassIcon,
+  GlobeGlassIcon,
   RefreshCwGlassIcon,
 } from '@thesvg/ui-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { SettingsSection } from '@/components/settingsKit/SettingsSection'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ApiError } from '../../lib/apiError'
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard'
@@ -107,34 +108,43 @@ function PortRow({ port }: { port: ReachabilityPort }) {
 // internet, with the exact next step for each blocked one.
 export function ReachabilityCard() {
   const { t } = useTranslation('domains')
+  const { t: tSettings } = useTranslation('settings')
   const { data, error, isPending, isFetching, refetch } =
     useDoctorReachability()
   const ports = data?.ports ?? []
   const forbidden = error instanceof ApiError && error.status === 403
 
+  const blocked = ports.some((p) => !p.listening)
+  const summary = data?.message ?? t('reachability.loading')
+  const recheck = (
+    <Button
+      type="button"
+      size="sm"
+      variant="outline"
+      disabled={isFetching}
+      onClick={() => {
+        void refetch()
+      }}
+    >
+      <RefreshCwGlassIcon
+        size="1.4em"
+        className={isFetching ? 'animate-spin motion-reduce:animate-none' : ''}
+      />
+      {t('reachability.recheck')}
+    </Button>
+  )
+
   return (
-    <Card>
-      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-        <CardTitle>{t('reachability.title')}</CardTitle>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          disabled={isFetching}
-          onClick={() => {
-            void refetch()
-          }}
-        >
-          <RefreshCwGlassIcon
-            size="1.4em"
-            className={
-              isFetching ? 'animate-spin motion-reduce:animate-none' : ''
-            }
-          />
-          {t('reachability.recheck')}
-        </Button>
-      </CardHeader>
-      <CardContent className="space-y-3">
+    <SettingsSection
+      id="reachability"
+      icon={<GlobeGlassIcon className="size-5" />}
+      title={t('reachability.title')}
+      summary={summary}
+      attention={blocked ? { label: summary } : undefined}
+      actions={recheck}
+      keywords={tSettings('systemPage.sections.keywords.reachability')}
+    >
+      <div className="space-y-3 p-4">
         {isPending ? (
           <Skeleton
             className="h-24 w-full"
@@ -189,7 +199,7 @@ export function ReachabilityCard() {
             </p>
           </>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </SettingsSection>
   )
 }

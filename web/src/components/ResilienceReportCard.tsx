@@ -3,13 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { RefreshCwGlassIcon, ShieldCheckGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { SettingsSection } from '@/components/settingsKit/SettingsSection'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
 import { useBrand } from '../hooks/useBrand'
@@ -71,33 +65,39 @@ export function ResilienceReportCard() {
   const { data, isLoading, isError, isFetching, refetch } =
     useResilienceReport()
 
+  const failed = data?.latest.filter((r) => r.status === 'failed').length ?? 0
+  const summary = data
+    ? t('systemPage.sections.resilienceSummary', {
+        ns: 'settings',
+        passed: data.latest.filter((r) => r.status === 'passed').length,
+        total: data.latest.length,
+      })
+    : t('systemPage.sections.loading', { ns: 'settings' })
+
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-start justify-between gap-3">
-          <div className="space-y-1">
-            <CardTitle className="flex items-center gap-2">
-              <ShieldCheckGlassIcon
-                className="text-tone-success"
-                size="1.4em"
-                aria-hidden="true"
-              />
-              {t('title')}
-            </CardTitle>
-            <CardDescription>{t('description')}</CardDescription>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void refetch()}
-            disabled={isFetching}
-          >
-            <RefreshCwGlassIcon size="1.4em" aria-hidden="true" />
-            {t('retry')}
-          </Button>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-3">
+    <SettingsSection
+      id="resilience-report"
+      icon={<ShieldCheckGlassIcon className="size-5" />}
+      title={t('title')}
+      description={t('description')}
+      summary={summary}
+      attention={failed > 0 ? { label: summary } : undefined}
+      actions={
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => void refetch()}
+          disabled={isFetching}
+        >
+          <RefreshCwGlassIcon size="1.4em" aria-hidden="true" />
+          {t('retry')}
+        </Button>
+      }
+      keywords={t('systemPage.sections.keywords.resilience', {
+        ns: 'settings',
+      })}
+    >
+      <div className="space-y-3 p-4">
         {isLoading && <ListSkeleton rows={3} />}
         {isError && (
           <Alert variant="destructive">
@@ -141,7 +141,7 @@ export function ResilienceReportCard() {
           </p>
           <p>{t('cli.note')}</p>
         </details>
-      </CardContent>
-    </Card>
+      </div>
+    </SettingsSection>
   )
 }
