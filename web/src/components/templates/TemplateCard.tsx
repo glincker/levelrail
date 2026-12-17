@@ -169,8 +169,7 @@ function Chips({ template }: { template: ServiceTemplateListItem }) {
   )
 }
 
-const CARD_SHELL =
-  'group/card relative flex rounded-xl border border-border bg-card transition-[opacity,border-color] hover:border-primary/50 focus-within:border-primary/50'
+const CARD_SHELL = 'group/card glinr-lift flex'
 
 /** TemplateCard is one catalog entry as a card (comfortable) or a row (compact). */
 export function TemplateCard(props: TemplateCardProps & { compact?: boolean }) {

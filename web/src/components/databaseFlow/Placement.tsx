@@ -6,6 +6,7 @@ import {
   TerminalGlassIcon,
 } from '@thesvg/ui-react'
 import { cn } from '@/lib/utils'
+import { LiftCheck } from '@/components/ui/lift-check'
 import { formatBytes } from '../../lib/format'
 import { usePlacementNodes } from './usePlacementNodes'
 import {
@@ -29,8 +30,7 @@ const AddNodeWizard = lazy(() =>
   import('../AddNodeWizard').then((m) => ({ default: m.AddNodeWizard })),
 )
 
-const CARD =
-  'rounded-lg border border-input text-left transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none'
+const CARD = 'glinr-lift text-left outline-none'
 
 const KINDS: readonly {
   id: PlacementKind
@@ -91,15 +91,13 @@ export function Placement({
             type="button"
             role="radio"
             aria-checked={kind === id}
+            data-selected={kind === id}
             onClick={() => {
               onKind(id)
             }}
-            className={cn(
-              CARD,
-              'flex min-w-0 items-center gap-3 p-2.5',
-              kind === id && 'border-primary bg-muted',
-            )}
+            className={cn(CARD, 'flex min-w-0 items-center gap-3 p-2.5')}
           >
+            {kind === id ? <LiftCheck /> : null}
             <Icon aria-hidden="true" className="size-6 shrink-0" />
             <span className="min-w-0">
               <span className="block truncate text-sm font-medium">
@@ -251,14 +249,15 @@ function NodeRow({
       type="button"
       role="radio"
       aria-checked={selected}
+      data-selected={selected}
       disabled={disabled}
       onClick={onSelect}
       className={cn(
         CARD,
         'flex w-full min-w-0 items-center justify-between gap-3 px-3 py-2 disabled:cursor-not-allowed disabled:opacity-60',
-        selected && 'border-primary bg-muted',
       )}
     >
+      {selected ? <LiftCheck /> : null}
       <span className="truncate text-sm font-medium">{title}</span>
       <span className="min-w-0 truncate text-xs text-muted-foreground">
         {reason ?? detail}

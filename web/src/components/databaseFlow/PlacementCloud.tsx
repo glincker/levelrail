@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
+import { LiftCheck } from '@/components/ui/lift-check'
 import { Label } from '@/components/ui/label'
 import {
   Select,
@@ -108,13 +109,13 @@ function ProviderChip({
     </>
   )
   const base =
-    'flex min-w-0 items-center gap-2 rounded-lg border border-input p-2 text-left focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none'
+    'glinr-lift flex min-w-0 items-center gap-2 p-2 text-left outline-none'
   if (choice.wired && !choice.connected) {
     return (
       <Link
         to="/integrations/cloud/$provider"
         params={{ provider: choice.id }}
-        className={cn(base, 'hover:bg-muted')}
+        className={base}
       >
         {body}
       </Link>
@@ -125,15 +126,13 @@ function ProviderChip({
       type="button"
       role="radio"
       aria-checked={selected}
+      data-selected={selected}
       disabled={!choice.wired}
       onClick={onSelect}
-      className={cn(
-        base,
-        'hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60',
-        selected && 'border-primary bg-muted',
-      )}
+      className={cn(base, 'disabled:cursor-not-allowed disabled:opacity-60')}
     >
       {body}
+      {selected ? <LiftCheck /> : null}
     </button>
   )
 }

@@ -77,7 +77,7 @@ export function DatabasesEnginePicker({
               onClick={() => {
                 onPick(entry.engineId)
               }}
-              className="flex min-h-20 w-full items-center gap-3 rounded-container border border-border bg-card p-3 text-left shadow-card transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+              className="glinr-lift flex min-h-20 w-full items-center gap-3 p-3 text-left outline-none"
             >
               <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-background">
                 <EngineMark

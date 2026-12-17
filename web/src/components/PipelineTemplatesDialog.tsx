@@ -1,7 +1,4 @@
-import {
-  SelectedMark,
-  selectableCardClass,
-} from '@/components/ui/selectable-card'
+import { LiftCheck } from '@/components/ui/lift-check'
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -91,12 +88,9 @@ export function PipelineTemplatesDialog({ appName }: { appName: string }) {
                   type="button"
                   aria-pressed={pickedId === tpl.id}
                   onClick={() => pick(tpl)}
-                  className={selectableCardClass(
-                    pickedId === tpl.id,
-                    'h-full w-full rounded-lg p-3 pr-7 text-left text-sm',
-                  )}
+                  className="glinr-lift h-full w-full p-3 pr-9 text-left text-sm outline-none"
                 >
-                  <SelectedMark selected={pickedId === tpl.id} />
+                  {pickedId === tpl.id ? <LiftCheck /> : null}
                   <span className="flex items-center justify-between gap-2">
                     <span className="font-medium text-foreground">
                       {tpl.name}
