@@ -142,5 +142,218 @@
   },
   "page": {
     "index": "アップデートの項目"
+  },
+  "agentsPage": {
+    "sections": {
+      "index": "エージェントのセクション",
+      "signIn": {
+        "summary_other": "サインイン待ち {{count}} 件"
+      },
+      "identities": {
+        "summary_other": "エージェント {{count}} 件"
+      },
+      "connect": {
+        "summary": "クライアント設定、トークン、接続確認"
+      },
+      "tokens": {
+        "title": "エージェントトークン",
+        "description": "AI エージェントに発行されたトークンです。トークンで行った変更はすべて、エージェント名で監査ログに記録されます。",
+        "summary_other": "トークン {{count}} 件"
+      }
+    }
+  },
+  "aiControlPage": {
+    "sections": {
+      "index": "AI コントロールのセクション"
+    }
+  },
+  "aiAssistantPage": {
+    "sections": {
+      "index": "AI アシスタントのセクション",
+      "providers": {
+        "title": "プロバイダー",
+        "description": "プロバイダーを接続し、使用するモデルを選びます。"
+      },
+      "fallback": {
+        "summary_other": "フォールバックモデル {{count}} 件"
+      },
+      "usage": {
+        "summary": "月間トークン予算と使用量"
+      }
+    }
+  },
+  "cliAccessPage": {
+    "sections": {
+      "index": "CLI アクセスのセクション",
+      "server": {
+        "summary": "サインイン時に CLI が固定する ID"
+      },
+      "endpoints": {
+        "summary": "到達可能な API エンドポイント"
+      },
+      "requests": {
+        "title": "サインインリクエスト",
+        "description": "アクセスを待っている CLI を承認または拒否します。",
+        "summary_other": "待機中のリクエスト {{count}} 件"
+      },
+      "setup": {
+        "summary": "インストール、接続先指定、サインイン"
+      },
+      "clients": {
+        "summary": "登録済みの AI クライアント"
+      },
+      "tokens": {
+        "summary_other": "トークン {{count}} 件"
+      }
+    }
+  },
+  "controlPlaneBackupPage": {
+    "sections": {
+      "index": "コントロールプレーンのバックアップのセクション",
+      "snapshots": {
+        "summary": "{{count}} 件のスナップショット",
+        "keywords": "スナップショット バックアップ データベース 復元 ダウンロード 検証 訓練 マスターキー"
+      },
+      "offbox": {
+        "summaryOn": "外部バックアップ: 有効",
+        "summaryOff": "外部バックアップ: 無効",
+        "keywords": "災害復旧 暗号化 エスクロー 鍵 復元 訓練 受信者 レプリカ"
+      },
+      "runbook": {
+        "keywords": "ランブック 復旧 手順 コピー markdown 災害"
+      },
+      "archives": {
+        "summary": "{{count}} 件のアーカイブバンドル",
+        "keywords": "アーカイブ 古い行 履歴 復元 ダウンロード 保持 バンドル"
+      },
+      "standby": {
+        "keywords": "スタンバイ レプリカ 同期 フェイルオーバー 2台目のサーバー"
+      }
+    }
+  },
+  "backupTargetsPage": {
+    "sections": {
+      "index": "バックアップ先のセクション",
+      "targets": {
+        "title": "バックアップ先",
+        "description": "バックアップの保存先とテスト。",
+        "keywords": "バックアップ先 s3 r2 バケット sftp ローカルディスク テスト 追加 削除"
+      },
+      "local": {
+        "summary": "最後の成功バックアップ: {{when}}",
+        "keywords": "ローカルディスク 状態 空き容量不足 スキップ 保持 空き"
+      },
+      "copies": {
+        "summaryOff": "コピー: 無効",
+        "keywords": "2つ目のコピー 複製 オフサイト ミラー 宛先"
+      },
+      "peer": {
+        "summary": "コピー用に別のサーバーをペアリング",
+        "keywords": "ピア サーバー ペアリング コード 取り消し クライアント"
+      }
+    }
+  },
+  "storagePage": {
+    "sections": {
+      "index": "ストレージのセクション",
+      "builtin": {
+        "keywords": "組み込みオブジェクトストレージ s3 minio バケット ローカル ベータ"
+      },
+      "destinations": {
+        "title": "保存先",
+        "description": "バックアップとダンプの送信先。",
+        "summary": "{{count}} 件の保存先",
+        "keywords": "保存先 s3 ノード ディスク オブジェクトストレージ テスト 削除 追加"
+      },
+      "defaults": {
+        "summary": "{{total}} 件中 {{set}} 件のデータクラスを設定済み",
+        "keywords": "既定の保存先 バックアップ ダンプ データクラス"
+      },
+      "logArchive": {
+        "summary": "ログをアーカイブへ送信",
+        "keywords": "ログアーカイブ 保持 スケジュール 範囲 オブジェクト ポリシー"
+      }
+    }
+  },
+  "drReportPage": {
+    "sections": {
+      "index": "復旧レポートのセクション",
+      "rehydrate": {
+        "summaryIdle": "サーバー全体の復旧を計画または実行",
+        "keywords": "リハイドレート サーバー全体 復旧 ドライラン 計画 古いバックアップ 復元"
+      },
+      "report": {
+        "title": "最新のレポート",
+        "keywords": "レポート 項目 状態 復元可能 失敗 ブロック スキップ"
+      }
+    }
+  },
+  "databaseUpgradesPage": {
+    "sections": {
+      "policy": {
+        "keywords": "データベース アップグレード ポリシー 自動 ウィンドウ cron タイムゾーン 検証 巻き戻し 通知"
+      }
+    }
+  },
+  "betaFeaturesPage": {
+    "sections": {
+      "index": "機能グループへ移動",
+      "groupSummary": "{{total}} 件中 {{on}} 件がオン"
+    }
+  },
+  "ssoPage": {
+    "sections": {
+      "index": "シングルサインオンのセクションへ移動",
+      "samlSummary": "{{total}} 件中 {{on}} 件が接続済み",
+      "enforceOn": "サインインに SSO が必須",
+      "enforceOff": "パスワードでのサインインも可能",
+      "certReady": "証明書あり",
+      "certNone": "証明書はまだありません",
+      "samlKeywords": "saml 接続 idp メタデータ okta entra",
+      "oidcKeywords": "oidc openid connect ポリシー 発行者 ドメイン",
+      "mappingsKeywords": "グループマッピング ロール チーム クレーム",
+      "enforceKeywords": "sso 強制 必須 パスワード 緊急 root",
+      "scimKeywords": "scim プロビジョニング ディレクトリ トークン 既定ロール",
+      "certKeywords": "サービスプロバイダー証明書 sp saml 署名",
+      "oidcSummary_other": "{{count}} 件のポリシー",
+      "mappingsSummary_other": "{{count}} 件のマッピング",
+      "scimSummary_other": "{{count}} 件のトークン"
+    }
+  },
+  "sessionPolicyPage": {
+    "sections": {
+      "index": "セッションポリシーのセクションへ移動",
+      "recoverySummary": "現在のアドレスは {{address}} です",
+      "addressBlocked": "アドレス {{address}} は許可されていません",
+      "recoveryKeywords": "復旧 ロックアウト アドレス 許可リスト ip root",
+      "teamsTitle": "チームポリシー",
+      "teamsSummary": "{{total}} チーム中 {{with}} チームにポリシーあり"
+    }
+  },
+  "oauthPage": {
+    "sections": {
+      "index": "サインインプロバイダーへ移動",
+      "providerKeywords": "{{provider}} oauth サインイン クライアント id シークレット コールバック"
+    }
+  },
+  "mobileDevicesPage": {
+    "sections": {
+      "index": "モバイルのセクションへ移動",
+      "pairingSummary": "コードの有効期限は {{time}}",
+      "pairingKeywords": "ペアリング コード リンク qr スマートフォン",
+      "devicesKeywords": "ペアリング済みデバイス スマートフォン 取り消し 期限切れ"
+    }
+  },
+  "pluginsPage": {
+    "sections": {
+      "index": "プラグインのセクションへ移動",
+      "keysKeywords": "信頼済みキー 署名 発行元 公開鍵",
+      "marketplaceSummary": "プラグインを探してインストール",
+      "marketplaceKeywords": "マーケットプレイス カタログ インストール ソース 検索",
+      "keysSummary_other": "{{count}} 件の信頼済みキー",
+      "panelsSummary_other": "{{count}} 件のパネル",
+      "installedSummary_other": "{{count}} 件のプラグインをインストール済み",
+      "needsReview_other": "{{count}} 件のプラグインに確認が必要"
+    }
   }
 }

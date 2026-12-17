@@ -143,5 +143,231 @@
   },
   "page": {
     "index": "Update sections"
+  },
+  "agentsPage": {
+    "sections": {
+      "index": "Agent sections",
+      "signIn": {
+        "summary_one": "{{count}} sign-in waiting",
+        "summary_other": "{{count}} sign-ins waiting"
+      },
+      "identities": {
+        "summary_one": "{{count}} agent",
+        "summary_other": "{{count}} agents"
+      },
+      "connect": {
+        "summary": "Client config, token and connection check"
+      },
+      "tokens": {
+        "title": "Agent tokens",
+        "description": "Tokens issued to an AI agent. Every change made with one is recorded under the agent's name in the audit log.",
+        "summary_one": "{{count}} token",
+        "summary_other": "{{count}} tokens"
+      }
+    }
+  },
+  "aiControlPage": {
+    "sections": {
+      "index": "AI control sections"
+    }
+  },
+  "aiAssistantPage": {
+    "sections": {
+      "index": "AI assistant sections",
+      "providers": {
+        "title": "Providers",
+        "description": "Connect a provider and choose the active model."
+      },
+      "fallback": {
+        "summary_one": "{{count}} fallback model",
+        "summary_other": "{{count}} fallback models"
+      },
+      "usage": {
+        "summary": "Monthly token budget and use"
+      }
+    }
+  },
+  "cliAccessPage": {
+    "sections": {
+      "index": "CLI access sections",
+      "server": {
+        "summary": "Identity the CLI pins at sign-in"
+      },
+      "endpoints": {
+        "summary": "Reachable API endpoints"
+      },
+      "requests": {
+        "title": "Sign-in requests",
+        "description": "Approve or deny a CLI that is waiting for access.",
+        "summary_one": "{{count}} request waiting",
+        "summary_other": "{{count}} requests waiting"
+      },
+      "setup": {
+        "summary": "Install, point and sign in"
+      },
+      "clients": {
+        "summary": "Registered AI clients"
+      },
+      "tokens": {
+        "summary_one": "{{count}} token",
+        "summary_other": "{{count}} tokens"
+      }
+    }
+  },
+  "controlPlaneBackupPage": {
+    "sections": {
+      "index": "Control plane backup sections",
+      "snapshots": {
+        "summary": "{{count}} snapshots on file",
+        "keywords": "snapshot backup database restore download verify drill master key"
+      },
+      "offbox": {
+        "summaryOn": "Off-box backups on",
+        "summaryOff": "Off-box backups off",
+        "keywords": "disaster recovery encrypted escrow key restore drill game day recipients replica"
+      },
+      "runbook": {
+        "keywords": "runbook recovery steps copy markdown disaster"
+      },
+      "archives": {
+        "summary": "{{count}} archive bundles",
+        "keywords": "archive old rows history restore download retention bundles"
+      },
+      "standby": {
+        "keywords": "standby replica sync failover second server"
+      }
+    }
+  },
+  "backupTargetsPage": {
+    "sections": {
+      "index": "Backup target sections",
+      "targets": {
+        "title": "Targets",
+        "description": "Where backups are stored and tested.",
+        "keywords": "backup target s3 r2 bucket sftp local disk test add delete"
+      },
+      "local": {
+        "summary": "Last good backup: {{when}}",
+        "keywords": "local disk status low disk skip keep floor free space"
+      },
+      "copies": {
+        "summaryOff": "Copies off",
+        "keywords": "second copy replicate offsite mirror destination"
+      },
+      "peer": {
+        "summary": "Pair another server for copies",
+        "keywords": "peer server pair code revoke client server to server"
+      }
+    }
+  },
+  "storagePage": {
+    "sections": {
+      "index": "Storage sections",
+      "builtin": {
+        "keywords": "built-in object storage s3 minio buckets local beta"
+      },
+      "destinations": {
+        "title": "Destinations",
+        "description": "Where backups and dumps can be sent.",
+        "summary": "{{count}} destinations",
+        "keywords": "destination s3 node disk object storage test delete add"
+      },
+      "defaults": {
+        "summary": "{{set}} of {{total}} data classes set",
+        "keywords": "default destination backups dumps data class"
+      },
+      "logArchive": {
+        "summary": "Ship logs to an archive",
+        "keywords": "log archive retention schedule scope objects policy"
+      }
+    }
+  },
+  "drReportPage": {
+    "sections": {
+      "index": "Recovery report sections",
+      "rehydrate": {
+        "summaryIdle": "Plan or run a whole-server recovery",
+        "keywords": "rehydrate whole server recovery dry run plan stale backups restore"
+      },
+      "report": {
+        "title": "Last report",
+        "keywords": "report items status restorable failed blocked skipped"
+      }
+    }
+  },
+  "databaseUpgradesPage": {
+    "sections": {
+      "policy": {
+        "keywords": "database upgrade policy auto upgrade window cron timezone verify revert notify"
+      }
+    }
+  },
+  "betaFeaturesPage": {
+    "sections": {
+      "index": "Jump to a feature group",
+      "groupSummary": "{{on}} of {{total}} on"
+    }
+  },
+  "ssoPage": {
+    "sections": {
+      "index": "Jump to a single sign-on section",
+      "samlSummary": "{{on}} of {{total}} connected",
+      "enforceOn": "SSO required for sign-in",
+      "enforceOff": "Password sign-in still allowed",
+      "certReady": "Certificate available",
+      "certNone": "No certificate yet",
+      "samlKeywords": "saml connection identity provider idp metadata okta entra",
+      "oidcKeywords": "oidc openid connect policy issuer domain",
+      "mappingsKeywords": "group mapping role team claim",
+      "enforceKeywords": "enforce sso required password break glass root",
+      "scimKeywords": "scim provisioning directory token default role",
+      "certKeywords": "service provider certificate sp certificate saml signing",
+      "oidcSummary_one": "{{count}} policy",
+      "oidcSummary_other": "{{count}} policies",
+      "mappingsSummary_one": "{{count}} mapping",
+      "mappingsSummary_other": "{{count}} mappings",
+      "scimSummary_one": "{{count}} token",
+      "scimSummary_other": "{{count}} tokens"
+    }
+  },
+  "sessionPolicyPage": {
+    "sections": {
+      "index": "Jump to a session policy section",
+      "recoverySummary": "Your address is {{address}}",
+      "addressBlocked": "Your address {{address}} is not allowed",
+      "recoveryKeywords": "recovery lockout address allowlist ip root",
+      "teamsTitle": "Team policies",
+      "teamsSummary": "{{with}} of {{total}} teams have a policy"
+    }
+  },
+  "oauthPage": {
+    "sections": {
+      "index": "Jump to a sign-in provider",
+      "providerKeywords": "{{provider}} oauth sign in client id secret callback"
+    }
+  },
+  "mobileDevicesPage": {
+    "sections": {
+      "index": "Jump to a mobile section",
+      "pairingSummary": "Code valid until {{time}}",
+      "pairingKeywords": "pair code link qr phone",
+      "devicesKeywords": "paired devices phone revoke expired"
+    }
+  },
+  "pluginsPage": {
+    "sections": {
+      "index": "Jump to a plugin section",
+      "keysKeywords": "trusted keys signing signature publisher public key",
+      "marketplaceSummary": "Browse and install plugins",
+      "marketplaceKeywords": "marketplace catalog install source search",
+      "keysSummary_one": "{{count}} trusted key",
+      "keysSummary_other": "{{count}} trusted keys",
+      "panelsSummary_one": "{{count}} panel",
+      "panelsSummary_other": "{{count}} panels",
+      "installedSummary_one": "{{count}} plugin installed",
+      "installedSummary_other": "{{count}} plugins installed",
+      "needsReview_one": "{{count}} plugin needs review",
+      "needsReview_other": "{{count}} plugins need review"
+    }
   }
 }

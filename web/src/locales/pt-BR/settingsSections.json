@@ -143,5 +143,231 @@
   },
   "page": {
     "index": "Seções de atualização"
+  },
+  "agentsPage": {
+    "sections": {
+      "index": "Seções de agentes",
+      "signIn": {
+        "summary_one": "{{count}} login aguardando",
+        "summary_other": "{{count}} logins aguardando"
+      },
+      "identities": {
+        "summary_one": "{{count}} agente",
+        "summary_other": "{{count}} agentes"
+      },
+      "connect": {
+        "summary": "Configuração do cliente, token e teste de conexão"
+      },
+      "tokens": {
+        "title": "Tokens de agente",
+        "description": "Tokens emitidos para um agente de IA. Toda alteração feita com um deles é registrada com o nome do agente no log de auditoria.",
+        "summary_one": "{{count}} token",
+        "summary_other": "{{count}} tokens"
+      }
+    }
+  },
+  "aiControlPage": {
+    "sections": {
+      "index": "Seções do controle de IA"
+    }
+  },
+  "aiAssistantPage": {
+    "sections": {
+      "index": "Seções do assistente de IA",
+      "providers": {
+        "title": "Provedores",
+        "description": "Conecte um provedor e escolha o modelo ativo."
+      },
+      "fallback": {
+        "summary_one": "{{count}} modelo de fallback",
+        "summary_other": "{{count}} modelos de fallback"
+      },
+      "usage": {
+        "summary": "Orçamento e uso mensal de tokens"
+      }
+    }
+  },
+  "cliAccessPage": {
+    "sections": {
+      "index": "Seções do acesso à CLI",
+      "server": {
+        "summary": "Identidade que a CLI fixa no login"
+      },
+      "endpoints": {
+        "summary": "Endpoints de API acessíveis"
+      },
+      "requests": {
+        "title": "Solicitações de login",
+        "description": "Aprove ou negue uma CLI que aguarda acesso.",
+        "summary_one": "{{count}} solicitação aguardando",
+        "summary_other": "{{count}} solicitações aguardando"
+      },
+      "setup": {
+        "summary": "Instalar, apontar e entrar"
+      },
+      "clients": {
+        "summary": "Clientes de IA registrados"
+      },
+      "tokens": {
+        "summary_one": "{{count}} token",
+        "summary_other": "{{count}} tokens"
+      }
+    }
+  },
+  "controlPlaneBackupPage": {
+    "sections": {
+      "index": "Seções do backup do plano de controle",
+      "snapshots": {
+        "summary": "{{count}} instantâneos salvos",
+        "keywords": "instantâneo backup banco de dados restaurar baixar verificar simulação chave mestra"
+      },
+      "offbox": {
+        "summaryOn": "Backups externos ativados",
+        "summaryOff": "Backups externos desativados",
+        "keywords": "recuperação de desastres criptografado custódia chave restauração simulação destinatários réplica"
+      },
+      "runbook": {
+        "keywords": "runbook recuperação passos copiar markdown desastre"
+      },
+      "archives": {
+        "summary": "{{count}} pacotes de arquivo",
+        "keywords": "arquivo linhas antigas histórico restaurar baixar retenção pacotes"
+      },
+      "standby": {
+        "keywords": "standby réplica sincronizar failover segundo servidor"
+      }
+    }
+  },
+  "backupTargetsPage": {
+    "sections": {
+      "index": "Seções dos destinos de backup",
+      "targets": {
+        "title": "Destinos",
+        "description": "Onde os backups são guardados e testados.",
+        "keywords": "destino de backup s3 r2 bucket sftp disco local testar adicionar excluir"
+      },
+      "local": {
+        "summary": "Último backup bom: {{when}}",
+        "keywords": "disco local status pouco espaço ignorado manter espaço livre"
+      },
+      "copies": {
+        "summaryOff": "Cópias desativadas",
+        "keywords": "segunda cópia replicar externo espelho destino"
+      },
+      "peer": {
+        "summary": "Pareie outro servidor para cópias",
+        "keywords": "servidor par parear código revogar cliente servidor para servidor"
+      }
+    }
+  },
+  "storagePage": {
+    "sections": {
+      "index": "Seções de armazenamento",
+      "builtin": {
+        "keywords": "armazenamento de objetos integrado s3 minio buckets local beta"
+      },
+      "destinations": {
+        "title": "Destinos",
+        "description": "Para onde backups e dumps podem ser enviados.",
+        "summary": "{{count}} destinos",
+        "keywords": "destino s3 nó disco armazenamento de objetos testar excluir adicionar"
+      },
+      "defaults": {
+        "summary": "{{set}} de {{total}} classes de dados definidas",
+        "keywords": "destino padrão backups dumps classe de dados"
+      },
+      "logArchive": {
+        "summary": "Enviar logs para um arquivo",
+        "keywords": "arquivo de logs retenção agenda escopo objetos política"
+      }
+    }
+  },
+  "drReportPage": {
+    "sections": {
+      "index": "Seções do relatório de recuperação",
+      "rehydrate": {
+        "summaryIdle": "Planeje ou execute uma recuperação completa do servidor",
+        "keywords": "reidratar recuperação completa do servidor simulação plano backups antigos restaurar"
+      },
+      "report": {
+        "title": "Último relatório",
+        "keywords": "relatório itens status restaurável falhou bloqueado ignorado"
+      }
+    }
+  },
+  "databaseUpgradesPage": {
+    "sections": {
+      "policy": {
+        "keywords": "política de atualização de banco de dados automática janela cron fuso horário verificar reverter notificar"
+      }
+    }
+  },
+  "betaFeaturesPage": {
+    "sections": {
+      "index": "Ir para um grupo de recursos",
+      "groupSummary": "{{on}} de {{total}} ativados"
+    }
+  },
+  "ssoPage": {
+    "sections": {
+      "index": "Ir para uma seção de login único",
+      "samlSummary": "{{on}} de {{total}} conectadas",
+      "enforceOn": "SSO obrigatório para entrar",
+      "enforceOff": "Login por senha ainda permitido",
+      "certReady": "Certificado disponível",
+      "certNone": "Ainda sem certificado",
+      "samlKeywords": "saml conexão provedor de identidade idp metadados okta entra",
+      "oidcKeywords": "oidc openid connect política emissor domínio",
+      "mappingsKeywords": "mapeamento de grupos função equipe claim",
+      "enforceKeywords": "exigir sso obrigatório senha emergência root",
+      "scimKeywords": "scim provisionamento diretório token função padrão",
+      "certKeywords": "certificado do provedor de serviço sp saml assinatura",
+      "oidcSummary_one": "{{count}} política",
+      "oidcSummary_other": "{{count}} políticas",
+      "mappingsSummary_one": "{{count}} mapeamento",
+      "mappingsSummary_other": "{{count}} mapeamentos",
+      "scimSummary_one": "{{count}} token",
+      "scimSummary_other": "{{count}} tokens"
+    }
+  },
+  "sessionPolicyPage": {
+    "sections": {
+      "index": "Ir para uma seção da política de sessão",
+      "recoverySummary": "Seu endereço é {{address}}",
+      "addressBlocked": "Seu endereço {{address}} não é permitido",
+      "recoveryKeywords": "recuperação bloqueio endereço lista de permissões ip root",
+      "teamsTitle": "Políticas de equipe",
+      "teamsSummary": "{{with}} de {{total}} equipes têm política"
+    }
+  },
+  "oauthPage": {
+    "sections": {
+      "index": "Ir para um provedor de login",
+      "providerKeywords": "{{provider}} oauth login client id segredo callback"
+    }
+  },
+  "mobileDevicesPage": {
+    "sections": {
+      "index": "Ir para uma seção móvel",
+      "pairingSummary": "Código válido até {{time}}",
+      "pairingKeywords": "parear código link qr celular",
+      "devicesKeywords": "dispositivos pareados celular revogar expirado"
+    }
+  },
+  "pluginsPage": {
+    "sections": {
+      "index": "Ir para uma seção de plugins",
+      "keysKeywords": "chaves confiáveis assinatura editor chave pública",
+      "marketplaceSummary": "Navegue e instale plugins",
+      "marketplaceKeywords": "marketplace catálogo instalar fonte busca",
+      "keysSummary_one": "{{count}} chave confiável",
+      "keysSummary_other": "{{count}} chaves confiáveis",
+      "panelsSummary_one": "{{count}} painel",
+      "panelsSummary_other": "{{count}} painéis",
+      "installedSummary_one": "{{count}} plugin instalado",
+      "installedSummary_other": "{{count}} plugins instalados",
+      "needsReview_one": "{{count}} plugin precisa de revisão",
+      "needsReview_other": "{{count}} plugins precisam de revisão"
+    }
   }
 }
