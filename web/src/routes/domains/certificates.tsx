@@ -119,7 +119,7 @@ function HubTabs({
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       const ul = list.current
-      const tab = ul?.querySelector<HTMLElement>('[aria-current="page"]')
+      const tab = ul?.querySelector<HTMLElement>('[data-hub-tab-active]')
       if (!ul || !tab) return
       const left = Math.max(
         0,
@@ -138,8 +138,11 @@ function HubTabs({
           <li key={v} className="shrink-0">
             <Link
               to="/domains/certificates"
-              search={v === 'domains' ? {} : { view: v }}
+              search={{ view: v === 'domains' ? undefined : v }}
+              // An empty search matches every view, so only the open tab may count as current.
+              activeOptions={{ includeSearch: true, explicitUndefined: true }}
               aria-current={v === view ? 'page' : undefined}
+              data-hub-tab-active={v === view ? '' : undefined}
               className={cn(
                 'inline-flex h-9 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 v === view
