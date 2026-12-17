@@ -64,6 +64,7 @@ export function InfraCanvas({
   nodeActions,
   initialSelectedId,
   viewContext,
+  onOpenResource,
   fullBleed = false,
   overlay,
   fullscreen = false,
@@ -80,6 +81,8 @@ export function InfraCanvas({
   initialSelectedId?: string
   // Lets ?tab= open the matching inspector tab.
   viewContext?: ViewContext
+  // Canvas shell: an app or database click opens the resource sheet instead.
+  onOpenResource?: (node: ProjectTopologyNode) => void
   // Workspace view: fills its parent instead of sizing to the graph.
   fullBleed?: boolean
   // Floating controls the host places top left (Create, full screen).
@@ -138,6 +141,20 @@ export function InfraCanvas({
   )
   const hidden = graph.nodes.length - visibleNodes.length
   const selected = selectedId ? nodesById.get(selectedId) : undefined
+
+  const selectNode = (id: string) => {
+    const n = nodesById.get(id)
+    if (
+      onOpenResource &&
+      n &&
+      !n.draft &&
+      (n.kind === 'app' || n.kind === 'database')
+    ) {
+      onOpenResource(n)
+      return
+    }
+    setSelectedId(id)
+  }
 
   const open = (id: string, nextTab?: InspectorTab) => {
     setSelectedId(id)
@@ -260,7 +277,7 @@ export function InfraCanvas({
                 tray={canvasView.trays.get(n.id)}
                 selected={n.id === selectedId}
                 selectedTrayId={selectedId}
-                onSelect={setSelectedId}
+                onSelect={selectNode}
                 onMove={c.moveNode}
                 onMoveEnd={c.persist}
                 facts={facts.get(n.id)}

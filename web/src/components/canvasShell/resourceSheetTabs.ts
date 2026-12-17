@@ -4,8 +4,10 @@ export const SHEET_PARAM = 'sheet'
 export { NODE_PARAM }
 
 export const APP_SHEET_TABS = [
+  'overview',
   'deployments',
   'variables',
+  'domains',
   'metrics',
   'console',
   'settings',

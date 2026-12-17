@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
-import { useNavigate, useSearch } from '@tanstack/react-router'
+import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import {
   Sheet,
   SheetContent,
@@ -25,6 +25,12 @@ import {
 // Every body is its own chunk, so the canvas route does not grow.
 const DeploysTab = lazy(() =>
   import('../apps/tabs/DeploysTab').then((m) => ({ default: m.DeploysTab })),
+)
+const OverviewTab = lazy(() =>
+  import('../apps/tabs/OverviewTab').then((m) => ({ default: m.OverviewTab })),
+)
+const DomainsTab = lazy(() =>
+  import('../apps/tabs/DomainsTab').then((m) => ({ default: m.DomainsTab })),
 )
 const LogsTab = lazy(() =>
   import('../apps/tabs/LogsTab').then((m) => ({ default: m.LogsTab })),
@@ -65,12 +71,12 @@ function ClassicLink({ node, tab }: { node: ContextNode; tab: SheetTab }) {
       <p className="text-sm text-muted-foreground">
         {t(`sheet.reason.${node.kind}.${tab}`)}
       </p>
-      <a
-        href={path}
+      <Link
+        to={path}
         className="rounded-md text-sm font-medium text-primary underline-offset-4 outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-ring"
       >
         {t('sheet.openClassic')}
-      </a>
+      </Link>
     </div>
   )
 }
@@ -89,6 +95,8 @@ function AppBody({ name, tab }: { name: string; tab: SheetTab }) {
       </div>
     )
   }
+  if (tab === 'overview') return <OverviewTab name={name} />
+  if (tab === 'domains') return <DomainsTab name={name} />
   if (tab === 'variables') return <EnvironmentTab name={name} />
   if (tab === 'metrics') return <MetricsTab appName={name} />
   if (tab === 'settings') return <SettingsTab appName={name} />

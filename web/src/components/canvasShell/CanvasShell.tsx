@@ -1,4 +1,4 @@
-import { Suspense } from 'react'
+import { lazy, Suspense } from 'react'
 import { Link, Outlet, useRouterState } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { ChevronDownGlassIcon, SearchGlassIcon } from '@thesvg/ui-react'
@@ -18,6 +18,11 @@ import { BrandWordmark } from '../BrandWordmark'
 import { projectListQueryOptions } from '../../queries/projects'
 import { CanvasAccountMenu } from './CanvasAccountMenu'
 import { CanvasDock } from './CanvasDock'
+
+// The sheet chunk loads only once a node is opened.
+const ResourceSheetHost = lazy(() =>
+  import('./ResourceSheet').then((m) => ({ default: m.ResourceSheetHost })),
+)
 
 const TABS = ['architecture', 'observability', 'logs', 'settings'] as const
 
@@ -128,6 +133,9 @@ export function CanvasShell({ onSearch }: { onSearch: () => void }) {
           <Outlet />
         </Suspense>
       </main>
+      <Suspense fallback={null}>
+        <ResourceSheetHost />
+      </Suspense>
       <CanvasDock />
     </div>
   )

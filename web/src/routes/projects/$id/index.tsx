@@ -88,13 +88,19 @@ const CanvasPage = lazy(() =>
 export const Route = createFileRoute('/projects/$id/')({
   validateSearch: (
     search: Record<string, unknown>,
-  ): { view?: string; node?: string; tab?: string; panel?: string } => {
+  ): {
+    view?: string
+    node?: string
+    tab?: string
+    panel?: string
+    sheet?: string
+  } => {
     const view = parseViewMode(search[VIEW_PARAM])
     // panel: a deploy setting sheet opened from the canvas inspector.
     return {
       ...(view ? { view } : {}),
       ...normalizeViewContext(search),
-      ...pickStringSearch(search, ['panel']),
+      ...pickStringSearch(search, ['panel', 'sheet']),
     }
   },
   loader: ({ context: { queryClient }, params: { id } }) =>

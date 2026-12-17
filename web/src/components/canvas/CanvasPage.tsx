@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { LayoutGridGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -52,13 +52,20 @@ import {
   type StoredDraft,
 } from '../../lib/canvasDraftStorage'
 import { ApiError } from '../../lib/apiError'
-import { canvasSelection, type ViewContext } from '../../lib/viewContext'
+import {
+  canvasSelection,
+  formatNode,
+  NODE_PARAM,
+  type ViewContext,
+} from '../../lib/viewContext'
+import { SHEET_PARAM, sheetTabsFor } from '../canvasShell/resourceSheetTabs'
 import { useCanvasDraft, useSaveCanvasDraft } from '../../queries/canvasDraft'
 import { useLiveProjectTopology } from '../../queries/projectTopology'
 import { useProject } from '../../queries/projects'
 import { CanvasDraftPanel } from './CanvasDraftPanel'
 import { CanvasCreateMenu } from './CanvasCreateMenu'
 import { CanvasMiniSidebar } from './CanvasMiniSidebar'
+import { useShellMode } from '../../hooks/useViewMode'
 import { useCanvasFullscreen } from '../../hooks/useCanvasFullscreen'
 import { CanvasReviewDialog } from './CanvasReviewDialog'
 import { AddAppDialog, AddDatabaseDialog } from './CanvasForms'
@@ -136,6 +143,21 @@ export function CanvasPage({
   // A refused save keeps the local copy but must not look saved.
   const [saveError, setSaveError] = useState<string | null>(null)
   const selection = canvasSelection(context)
+  const navigate = useNavigate()
+  // The sheet host lives in the canvas shell, so classic shell keeps the inspector.
+  const sheetMode = useShellMode().mode === 'canvas'
+  const openResource = (n: ProjectTopologyNode) => {
+    if (n.kind !== 'app' && n.kind !== 'database') return
+    const node = { kind: n.kind, name: n.label }
+    void navigate({
+      to: '.',
+      search: (prev: Record<string, unknown>) => ({
+        ...prev,
+        [NODE_PARAM]: formatNode(node),
+        [SHEET_PARAM]: sheetTabsFor(node)[0],
+      }),
+    })
+  }
   const [fullscreen, setFullscreen] = useCanvasFullscreen()
 
   const graph = useMemo(() => effectiveGraph(live, ops), [live, ops])
@@ -426,8 +448,9 @@ export function CanvasPage({
             }}
             onConnectNodes={connectNodes}
             nodeActions={nodeActions}
-            initialSelectedId={selection?.nodeId}
+            initialSelectedId={sheetMode ? undefined : selection?.nodeId}
             viewContext={context}
+            onOpenResource={sheetMode ? openResource : undefined}
           />
         </div>
       )}

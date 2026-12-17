@@ -8,6 +8,18 @@ vi.mock('../../queries/databases', () => ({
   useDatabase: () => ({ data: { engine: 'mysql' } }),
 }))
 vi.mock('@tanstack/react-router', () => ({
+  Link: ({
+    to,
+    children,
+    ...rest
+  }: {
+    to: string
+    children: React.ReactNode
+  }) => (
+    <a href={to} {...rest}>
+      {children}
+    </a>
+  ),
   useNavigate: () => vi.fn(),
   useSearch: () => ({}),
 }))
@@ -27,7 +39,7 @@ describe('resourceSheetTabs', () => {
   })
   it('falls back to the first tab and builds classic paths', () => {
     const app = { kind: 'app', name: 'web' } as const
-    expect(parseSheetTab(app, 'nope')).toBe('deployments')
+    expect(parseSheetTab(app, 'nope')).toBe('overview')
     expect(classicPathFor(app, 'console')).toBe('/apps/web/exec')
     expect(classicPathFor(app, 'variables')).toBeUndefined()
   })
