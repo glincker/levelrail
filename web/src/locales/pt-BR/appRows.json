@@ -113,7 +113,8 @@
     "deselect": "Desmarcar grupo"
   },
   "status": {
-    "asleep": "Suspenso"
+    "asleep": "Suspenso",
+    "updating": "Atualizando"
   },
   "icon": {
     "title": "Ícone",
@@ -123,5 +124,6 @@
     "errorTitle": "Não foi possível salvar o ícone",
     "choose": "Escolher o ícone de {{name}}",
     "label": "Ícone do app"
-  }
+  },
+  "imageUnverified": "Imagem não verificada"
 }

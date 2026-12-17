@@ -113,7 +113,8 @@
     "deselect": "Désélectionner le groupe"
   },
   "status": {
-    "asleep": "En veille"
+    "asleep": "En veille",
+    "updating": "Mise à jour"
   },
   "icon": {
     "title": "Icône",
@@ -123,5 +124,6 @@
     "errorTitle": "Impossible d’enregistrer l’icône",
     "choose": "Choisir l’icône de {{name}}",
     "label": "Icône de l’application"
-  }
+  },
+  "imageUnverified": "Image non vérifiée"
 }

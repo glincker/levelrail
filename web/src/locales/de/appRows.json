@@ -113,7 +113,8 @@
     "deselect": "Gruppe abwählen"
   },
   "status": {
-    "asleep": "Schläft"
+    "asleep": "Schläft",
+    "updating": "Wird aktualisiert"
   },
   "icon": {
     "title": "Symbol",
@@ -123,5 +124,6 @@
     "errorTitle": "Symbol konnte nicht gespeichert werden",
     "choose": "Symbol für {{name}} wählen",
     "label": "App-Symbol"
-  }
+  },
+  "imageUnverified": "Image nicht geprüft"
 }

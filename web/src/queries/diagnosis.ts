@@ -15,7 +15,7 @@ import {
 } from '@tanstack/react-query'
 import type { Diagnosis, DiagnosisFix } from '../types/diagnosis'
 import { StaleFixError, patchApp } from '../lib/diagnosisFix'
-import { appKeys, fetchApp, updateApp } from './apps'
+import { appKeys, fetchApp, updateApp, useImageWarningToast } from './apps'
 import { triggerBuild } from './builds'
 import { applyTriggerDeployResult, triggerDeploy } from './deploys'
 import { setGitBuild } from './gitBuildSettings'
@@ -103,6 +103,7 @@ export interface ApplyDiagnosisFixInput {
 // own permissions, then optionally redeploy.
 export function useApplyDiagnosisFix(appName: string) {
   const queryClient = useQueryClient()
+  const warnImage = useImageWarningToast()
   return useMutation({
     mutationFn: async ({ fix, inputs, redeploy }: ApplyDiagnosisFixInput) => {
       const pathChange = fix.changes.find((c) => c.field === GIT_BUILD_PATH)
@@ -118,6 +119,7 @@ export function useApplyDiagnosisFix(appName: string) {
       }
       const current = await fetchApp(appName)
       const saved = await updateApp(patchApp(current, fix.changes, inputs))
+      warnImage(saved)
       queryClient.setQueryData(appKeys.detail(appName), saved)
       if (redeploy) {
         const result = await triggerDeploy(appName, { image: saved.image })

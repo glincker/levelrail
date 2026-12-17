@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/responsive-table'
 import type { AppListEntry } from '../../types/appDetail'
 import { CertTruthBadge } from '../CertTruthBadge'
+import { RolloutPill } from './RolloutPill'
 import type { CertificateStatus } from '../../queries/certificates'
 import { PlacementLabel } from '../PlacementLabel'
 import { AppRowActions } from '../AppRowActions'
@@ -83,6 +84,7 @@ export function AppsTable({
                 </Link>
               )}
               <StatusLabel status={app.status} since={app.sleep?.since} />
+              <RolloutPill rollout={app.summary?.rollout} />
             </span>
             <span className="flex min-w-0 items-center gap-x-2 overflow-hidden">
               <FailureReason

@@ -12,6 +12,8 @@ import type { ReactNode } from 'react'
 import { RelativeTime } from '../kit/RelativeTime'
 import { useQuery } from '@tanstack/react-query'
 import { appSleepQueryOptions } from '../../queries/appSleep'
+import { appListQueryOptions } from '../../queries/apps'
+import { RolloutPill } from './RolloutPill'
 import { AsleepFor } from '../AsleepFor'
 import { useAppNetwork } from '../../queries/appNetwork'
 import { useDeployAttempts } from '../../queries/deployAttempts'
@@ -65,6 +67,12 @@ export function AppHeaderBadges({
     retry: false,
   })
   const asleepSince = sleep?.sleeping ? sleep.since : undefined
+  // Rollout state is only reported on the list, not on the app itself.
+  const { data: rollout } = useQuery({
+    ...appListQueryOptions(),
+    retry: false,
+    select: (apps) => apps.find((a) => a.name === app.name)?.summary?.rollout,
+  })
   const { data: hostNode } = useQuery({
     ...nodeDetailQueryOptions(app.node_id ?? ''),
     enabled: Boolean(app.node_offline && app.node_id),
@@ -115,6 +123,7 @@ export function AppHeaderBadges({
           </Badge>
         </Link>
       ) : null}
+      <RolloutPill rollout={rollout} />
       {asleepSince ? (
         <Link to="/apps/$name/deploys" params={{ name: app.name }}>
           <Chip

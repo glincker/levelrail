@@ -352,6 +352,8 @@ export interface AppListSummary {
   restarts?: number
   restarts_increasing?: boolean
   db_size_bytes?: number
+  // Set while a new release starts and the previous one still serves.
+  rollout?: 'updating'
 }
 
 export interface AppListEntry extends AppDetail {

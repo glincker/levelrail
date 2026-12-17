@@ -110,7 +110,8 @@
     "deselect": "グループの選択を解除"
   },
   "status": {
-    "asleep": "スリープ中"
+    "asleep": "スリープ中",
+    "updating": "更新中"
   },
   "icon": {
     "title": "アイコン",
@@ -120,5 +121,6 @@
     "errorTitle": "アイコンを保存できませんでした",
     "choose": "{{name}} のアイコンを選択",
     "label": "アプリのアイコン"
-  }
+  },
+  "imageUnverified": "イメージを確認できません"
 }

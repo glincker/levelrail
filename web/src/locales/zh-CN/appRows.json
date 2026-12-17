@@ -110,7 +110,8 @@
     "deselect": "取消选择分组"
   },
   "status": {
-    "asleep": "休眠中"
+    "asleep": "休眠中",
+    "updating": "更新中"
   },
   "icon": {
     "title": "图标",
@@ -120,5 +121,6 @@
     "errorTitle": "无法保存图标",
     "choose": "选择 {{name}} 的图标",
     "label": "应用图标"
-  }
+  },
+  "imageUnverified": "镜像未验证"
 }

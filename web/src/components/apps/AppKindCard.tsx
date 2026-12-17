@@ -11,6 +11,7 @@ import { TONE } from '@/components/kit/tone'
 import { cn } from '@/lib/utils'
 import type { BackendKind } from '../../lib/appKind'
 import { isAsleepStatus } from '../../lib/appStatus'
+import { RolloutPill } from './RolloutPill'
 import { logoIdForImage } from '../../lib/imageLogo'
 import type { AppListEntry, AppListSummary } from '../../types/appDetail'
 import { formatBytes } from '../migrationHubFormat'
@@ -107,9 +108,12 @@ function Readiness({
   if (isAsleepStatus(app.status)) return null
   const key = failing || ready === 'false' ? 'false' : (ready ?? 'unknown')
   return (
-    <span className={cn('font-medium', readyTone(ready, failing))}>
-      {t(`kind.ready.${key}`)}
-    </span>
+    <>
+      <span className={cn('font-medium', readyTone(ready, failing))}>
+        {t(`kind.ready.${key}`)}
+      </span>
+      <RolloutPill rollout={app.summary?.rollout} />
+    </>
   )
 }
 
