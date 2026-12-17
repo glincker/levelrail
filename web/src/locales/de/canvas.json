@@ -222,5 +222,31 @@
       "later": "Nicht jetzt",
       "dismiss": "Schließen"
     }
+  },
+  "wall": {
+    "title": "Projekte",
+    "search": "Projekte suchen",
+    "sort": "Projekte sortieren",
+    "sorts": {
+      "name": "Name",
+      "newest": "Neueste",
+      "oldest": "Älteste"
+    },
+    "layoutGrid": "Raster",
+    "layoutList": "Liste",
+    "mapLabel": "Projektkarte nach Ebene: Rand, Dienste, Daten",
+    "mapError": "Karte nicht verfügbar",
+    "loading": "Lädt",
+    "online": "{{online}} von {{total}} online",
+    "created": "Erstellt {{when}}",
+    "empty": {
+      "title": "Noch keine Projekte",
+      "description": "Erstelle dein erstes Projekt, um Apps und Datenbanken hier zu sehen."
+    },
+    "noMatch": {
+      "title": "Kein Projekt gefunden",
+      "description": "Versuche einen anderen Namen.",
+      "clear": "Suche löschen"
+    }
   }
 }

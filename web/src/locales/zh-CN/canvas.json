@@ -221,5 +221,31 @@
       "later": "暂不",
       "dismiss": "关闭"
     }
+  },
+  "wall": {
+    "title": "项目",
+    "search": "搜索项目",
+    "sort": "项目排序",
+    "sorts": {
+      "name": "名称",
+      "newest": "最新",
+      "oldest": "最早"
+    },
+    "layoutGrid": "网格",
+    "layoutList": "列表",
+    "mapLabel": "按层级的项目地图:边缘、服务、数据",
+    "mapError": "地图不可用",
+    "loading": "加载中",
+    "online": "{{total}} 个中 {{online}} 个在线",
+    "created": "创建于 {{when}}",
+    "empty": {
+      "title": "还没有项目",
+      "description": "创建第一个项目,即可在这里看到它的应用和数据库。"
+    },
+    "noMatch": {
+      "title": "没有匹配的项目",
+      "description": "换个名称试试。",
+      "clear": "清除搜索"
+    }
   }
 }

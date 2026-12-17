@@ -19,6 +19,9 @@ vi.mock('../../queries/projects', () => ({
   projectListQueryOptions: () => ({}),
   useProjects: () => ({ data: projects.list }),
 }))
+vi.mock('../../hooks/useViewMode', () => ({
+  useShellMode: () => ({ mode: 'classic' }),
+}))
 vi.mock('../../components/CreateProjectDialog', () => ({
   CreateProjectDialog: () => <button type="button">New project</button>,
 }))

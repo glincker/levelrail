@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { pollMs } from '../lib/pollTier'
 import { useQuery } from '@tanstack/react-query'
@@ -10,8 +11,11 @@ import { useEnvironmentScope } from '../lib/environmentScope'
 import { DashboardHome } from '../components/dashboard/DashboardHome'
 import { DashboardSiteDrop } from '../components/dashboard/DashboardSiteDrop'
 import { StaleDataNotice } from '../components/dashboard/StaleDataNotice'
+import { useShellMode } from '../hooks/useViewMode'
 import { PanelHost } from '../components/plugins/PanelHost'
 import { DashboardPending } from '@/components/dashboard/DashboardPending'
+
+const ProjectWall = lazy(() => import('../components/projectWall/ProjectWall'))
 
 // The loader only starts the fetches: both are full-fleet scans on the server,
 // and awaiting them held the whole page on a skeleton. Sections render as data lands.
@@ -49,6 +53,13 @@ function DashboardPage() {
   const summary = summaryQuery.data
   const sample = sampleQuery.data
   const { board } = Route.useSearch()
+  const { mode } = useShellMode()
+  if (mode === 'canvas')
+    return (
+      <Suspense fallback={null}>
+        <ProjectWall />
+      </Suspense>
+    )
   return (
     <div className="space-y-8">
       <StaleDataNotice queries={[summaryQuery, sampleQuery]} />

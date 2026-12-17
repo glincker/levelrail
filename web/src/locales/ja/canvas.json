@@ -221,5 +221,31 @@
       "later": "今はしない",
       "dismiss": "閉じる"
     }
+  },
+  "wall": {
+    "title": "プロジェクト",
+    "search": "プロジェクトを検索",
+    "sort": "プロジェクトを並べ替え",
+    "sorts": {
+      "name": "名前",
+      "newest": "新しい順",
+      "oldest": "古い順"
+    },
+    "layoutGrid": "グリッド",
+    "layoutList": "リスト",
+    "mapLabel": "レベル別のプロジェクトマップ: エッジ、サービス、データ",
+    "mapError": "マップを表示できません",
+    "loading": "読み込み中",
+    "online": "{{total}} 件中 {{online}} 件オンライン",
+    "created": "作成 {{when}}",
+    "empty": {
+      "title": "プロジェクトがありません",
+      "description": "最初のプロジェクトを作成すると、アプリとデータベースがここに表示されます。"
+    },
+    "noMatch": {
+      "title": "一致するプロジェクトがありません",
+      "description": "別の名前を試してください。",
+      "clear": "検索をクリア"
+    }
   }
 }

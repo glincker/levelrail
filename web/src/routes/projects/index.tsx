@@ -3,7 +3,7 @@ import {
   useRouter,
   type ErrorComponentProps,
 } from '@tanstack/react-router'
-import { useMemo, useState } from 'react'
+import { Suspense, lazy, useMemo, useState } from 'react'
 import { TriangleAlertGlassIcon, FolderGlassIcon } from '@thesvg/ui-react'
 import { projectListQueryOptions, useProjects } from '../../queries/projects'
 import { ProjectCard, ProjectCardSkeleton } from '../../components/ProjectCard'
@@ -11,6 +11,7 @@ import { ListKeyboardHint } from '../../components/ListKeyboardHint'
 import { useListKeyboard } from '../../hooks/useListKeyboard'
 import { CreateProjectDialog } from '../../components/CreateProjectDialog'
 import { useTranslation } from 'react-i18next'
+import { useShellMode } from '../../hooks/useViewMode'
 import { PageBanner } from '../../components/PageBanner'
 import { LazyProjectsDiagram } from '../../components/banners/LazyDiagrams'
 import { PageTemplate } from '../../components/shell/PageTemplate'
@@ -28,6 +29,10 @@ import {
   type ProjectSort,
 } from '../../lib/projectSort'
 
+const ProjectWall = lazy(
+  () => import('../../components/projectWall/ProjectWall'),
+)
+
 // Loader primes the Query cache; the component reads it via useProjects().
 export const Route = createFileRoute('/projects/')({
   loader: ({ context: { queryClient } }) =>
@@ -38,6 +43,17 @@ export const Route = createFileRoute('/projects/')({
 })
 
 function ProjectListPage() {
+  const { mode } = useShellMode()
+  return mode === 'canvas' ? (
+    <Suspense fallback={null}>
+      <ProjectWall />
+    </Suspense>
+  ) : (
+    <ClassicProjectList />
+  )
+}
+
+function ClassicProjectList() {
   const { data: unsorted } = useProjects()
   const [sort, setSort] = useState<ProjectSort>(loadProjectSort)
   const [pins, setPins] = useState<string[]>(loadProjectPins)

@@ -222,5 +222,31 @@
       "later": "Ahora no",
       "dismiss": "Descartar"
     }
+  },
+  "wall": {
+    "title": "Proyectos",
+    "search": "Buscar proyectos",
+    "sort": "Ordenar proyectos",
+    "sorts": {
+      "name": "Nombre",
+      "newest": "Más recientes",
+      "oldest": "Más antiguos"
+    },
+    "layoutGrid": "Cuadrícula",
+    "layoutList": "Lista",
+    "mapLabel": "Mapa del proyecto por nivel: borde, servicios, datos",
+    "mapError": "Mapa no disponible",
+    "loading": "Cargando",
+    "online": "{{online}} de {{total}} en línea",
+    "created": "Creado {{when}}",
+    "empty": {
+      "title": "Aún no hay proyectos",
+      "description": "Crea tu primer proyecto para ver sus apps y bases de datos aquí."
+    },
+    "noMatch": {
+      "title": "Ningún proyecto coincide",
+      "description": "Prueba con otro nombre.",
+      "clear": "Borrar búsqueda"
+    }
   }
 }

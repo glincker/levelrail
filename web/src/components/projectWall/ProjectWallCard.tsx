@@ -1,0 +1,98 @@
+import { Link } from '@tanstack/react-router'
+import { FolderGlassIcon } from '@thesvg/ui-react'
+import { BrandIcon } from '../BrandIcon'
+import { engineBrand } from '../../lib/engineBrand'
+import { formatRelativeTime } from '../../lib/relativeTime'
+import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
+import type { ProjectResource } from '../../types/projectDetail'
+import { cn } from '@/lib/utils'
+import { MiniMap } from './MiniMap'
+import { summarize, useWallTopology } from './wallTopology'
+import { useInViewOnce } from './useInViewOnce'
+
+const MAX_LOGOS = 3
+
+export function ProjectWallCard({
+  project,
+  list,
+  engineByName,
+}: {
+  project: ProjectResource
+  list: boolean
+  engineByName: ReadonlyMap<string, string>
+}) {
+  const t = useUntypedNamespaceT('canvas')
+  const { ref, seen } = useInViewOnce<HTMLAnchorElement>()
+  const topo = useWallTopology(project.id, seen)
+  const graph = topo.data
+  const summary = graph ? summarize(graph) : null
+  const brands = summary
+    ? [
+        ...new Set(
+          summary.databases
+            .map((n) => engineByName.get(n))
+            .map((e) => (e ? engineBrand(e) : null))
+            .filter((b): b is NonNullable<typeof b> => b !== null),
+        ),
+      ].slice(0, MAX_LOGOS)
+    : []
+  return (
+    <Link
+      ref={ref}
+      to="/projects/$id"
+      params={{ id: project.id }}
+      className={cn(
+        'group flex min-w-0 gap-3 rounded-lg border border-border bg-card p-3 outline-hidden hover:border-foreground/30 focus-visible:ring-2 focus-visible:ring-ring motion-safe:transition-colors',
+        list ? 'items-center' : 'flex-col',
+      )}
+    >
+      <div
+        className={cn(
+          'overflow-hidden rounded-md bg-muted/40 p-2',
+          list ? 'h-14 w-28 shrink-0' : 'h-24 w-full',
+        )}
+      >
+        {graph && summary && summary.total > 0 ? (
+          <MiniMap graph={graph} label={t('wall.mapLabel')} />
+        ) : (
+          <div
+            className="flex h-full items-center justify-center text-muted-foreground"
+            aria-busy={topo.isLoading || undefined}
+          >
+            <FolderGlassIcon aria-hidden="true" className="size-5" />
+            {topo.isError ? (
+              <span className="ms-2 text-xs">{t('wall.mapError')}</span>
+            ) : null}
+          </div>
+        )}
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2">
+          <span className="truncate text-sm font-medium">{project.name}</span>
+          <span className="ms-auto flex shrink-0 items-center gap-1">
+            {brands.map((b) => (
+              <BrandIcon key={b} name={b} className="size-4" />
+            ))}
+          </span>
+        </div>
+        <p className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-muted-foreground">
+          <span>
+            {summary
+              ? t('wall.online', {
+                  online: summary.online,
+                  total: summary.total,
+                })
+              : t('wall.loading')}
+          </span>
+          <span>
+            {t('wall.created', {
+              when: formatRelativeTime(project.created_at),
+            })}
+          </span>
+        </p>
+      </div>
+    </Link>
+  )
+}
+
+// ref: 4dc6ea5c6d90
