@@ -37,3 +37,5 @@ export async function filesFromDrop(dt: DataTransfer): Promise<File[]> {
   const nested = await Promise.all(entries.map((e) => entryFiles(e, 0)))
   return nested.flat()
 }
+
+// ref: a33a9733d072

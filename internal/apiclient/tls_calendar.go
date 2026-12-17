@@ -27,6 +27,7 @@ type TLSDigestTest struct {
 
 // ListTLSCalendarTokens lists the live feed tokens.
 func (c *Client) ListTLSCalendarTokens(ctx context.Context) ([]TLSCalendarToken, error) {
+	// ref: 1c3322ed5b4f
 	out, err := getJSON[struct {
 		Tokens []TLSCalendarToken `json:"tokens"`
 	}](ctx, c, "/api/v1/tls/calendar/tokens")

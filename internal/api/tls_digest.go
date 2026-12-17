@@ -43,6 +43,7 @@ type tlsDigestInput struct {
 
 // renderTLSDigest writes the plain text summary sent to the channels.
 func renderTLSDigest(in tlsDigestInput) string {
+	// ref: e2567f439920
 	var b strings.Builder
 	fmt.Fprintf(&b, "Levelrail certificate digest: next %d days\n", in.DaysOut)
 	fmt.Fprintf(&b, "Expiring: %d\n", len(in.Expiring))

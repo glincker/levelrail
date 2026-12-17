@@ -9,6 +9,7 @@ import (
 )
 
 func runCertsCalendar(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 58badf9838d6
 	// ref: 8c14e7d0b6a3
 	if len(args) > 0 {
 		switch args[0] {

@@ -143,6 +143,7 @@ type tlsRotateJobResource struct {
 }
 
 func (j *tlsRotateJob) resource() tlsRotateJobResource {
+	// ref: b23dc75df9b7
 	j.mu.Lock()
 	defer j.mu.Unlock()
 	out := tlsRotateJobResource{ID: j.id, Status: j.status, CreatedAt: j.createdAt.UTC().Format(time.RFC3339),

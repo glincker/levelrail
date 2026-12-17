@@ -23,6 +23,7 @@ type TLSCalendarToken struct {
 
 // CreateTLSCalendarToken stores a new feed token by its hash.
 func (db *DB) CreateTLSCalendarToken(ctx context.Context, t TLSCalendarToken) error {
+	// ref: 487a9b2321ba
 	if _, err := db.ExecContext(ctx, `
 		INSERT INTO tls_calendar_tokens (id, name, token_hash, scope, created_at, created_by)
 		VALUES (?, ?, ?, ?, ?, ?)

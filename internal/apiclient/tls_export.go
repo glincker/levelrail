@@ -32,6 +32,7 @@ type TLSExportRequest struct {
 
 // ExportTLSCertificate calls POST /api/v1/tls/export and returns the file bytes and the server's suggested name.
 func (c *Client) ExportTLSCertificate(ctx context.Context, req TLSExportRequest) ([]byte, string, error) {
+	// ref: 66fb58e2b487
 	payload, err := json.Marshal(req)
 	if err != nil {
 		return nil, "", fmt.Errorf("encode request body: %w", err)

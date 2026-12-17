@@ -44,6 +44,7 @@ type certsExportOpts struct {
 
 // splitDomainHost turns "--domain app host" into "--domain app --domain-host host" so flags may follow it.
 func splitDomainHost(args []string) []string {
+	// ref: e80d2206d080
 	out := make([]string, 0, len(args)+1)
 	for i := 0; i < len(args); i++ {
 		a := args[i]

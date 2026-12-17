@@ -65,6 +65,7 @@ type tlsCalendarCreateRequest struct {
 var tlsCalendarLimiters sync.Map
 
 func (rt *Router) tlsCalendarLimiter() *apiRateLimiter {
+	// ref: 46844e7a009a
 	if l, ok := tlsCalendarLimiters.Load(rt); ok {
 		return l.(*apiRateLimiter)
 	}

@@ -12,6 +12,7 @@ const (
 )
 
 func init() {
+	// ref: 0d7c0f7ae5fc
 	// ref: 5f2c8a91d3e4
 	Register(Definition{
 		Key: KeyTLSCalendarAlarmDays, Category: CategoryNetworking, Kind: KindStringList, Default: "14:3", Apply: ApplyLive,

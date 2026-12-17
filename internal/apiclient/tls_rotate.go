@@ -80,6 +80,7 @@ type TLSRotateJob struct {
 
 // PlanTLSRotate calls POST /api/v1/tls/rotate/plan. Nothing changes.
 func (c *Client) PlanTLSRotate(ctx context.Context, req TLSRotatePlanRequest) (TLSRotatePlan, error) {
+	// ref: 19edee82a003
 	var out TLSRotatePlan
 	err := c.do(ctx, http.MethodPost, tlsRotatePath+"/plan", req, &out)
 	return out, err

@@ -8,6 +8,7 @@ const (
 )
 
 func init() {
+	// ref: ac09628a6532
 	Register(Definition{
 		Key: KeyTLSRotateMaxItems, Category: CategoryNetworking, Kind: KindInt, Default: "50", Apply: ApplyLive,
 		CheckValue:  intRangeCheck(1, 500),

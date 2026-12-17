@@ -38,6 +38,7 @@ type certsRotateOpts struct {
 }
 
 func (o certsRotateOpts) selection() apiclient.TLSRotateSelection {
+	// ref: d85b6dd24013
 	return apiclient.TLSRotateSelection{Library: o.library, Domains: o.domains, Issuer: o.issuer, KeyFingerprint: o.keyFP, All: o.all}
 }
 

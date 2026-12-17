@@ -31,6 +31,7 @@ type tlsExpiryEvent struct {
 
 // uid is keyed with a server secret, so a feed holder cannot test whether a host has a certificate.
 func (e tlsExpiryEvent) uid(key []byte) string {
+	// ref: 2351ee309965
 	m := hmac.New(sha256.New, key)
 	m.Write([]byte(e.Kind + "|" + e.Key))
 	return hex.EncodeToString(m.Sum(nil)[:12]) + "@levelrail-tls"

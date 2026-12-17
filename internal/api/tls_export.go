@@ -96,6 +96,7 @@ var (
 
 // tlsExportLimiter reads its capacity from the runtime setting on every call.
 func (rt *Router) tlsExportLimiter() *apiRateLimiter {
+	// ref: fa43341f7f00
 	tlsExportLimitersMu.Lock()
 	defer tlsExportLimitersMu.Unlock()
 	l, ok := tlsExportLimiters[rt]
