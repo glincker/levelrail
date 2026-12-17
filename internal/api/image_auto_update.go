@@ -197,11 +197,11 @@ func (rt *Router) checkImageUpdate(ctx context.Context, serviceName string, manu
 	tagRef := docker.UnpinImageRef(svc.Image)
 	trigger := rt.imageTrigger(ctx, *svc, true, "image auto-update")
 	if u, uerr := rt.imageAutoUpdates.GetImageAutoUpdate(ctx, serviceName); uerr == nil && u.VersionRange != "" {
-		if tagRef, err = rt.newestTagInRange(ctx, tagRef, u.VersionRange, trigger.Auth); err != nil {
+		if tagRef, err = rt.newestTagInRange(ctx, tagRef, u.VersionRange, trigger.AuthFor(ctx, tagRef)); err != nil {
 			return "", err
 		}
 	}
-	remote, err := rt.imageResolver.ResolveImage(ctx, tagRef, trigger.Auth, true)
+	remote, err := rt.imageResolver.ResolveImage(ctx, tagRef, trigger.AuthFor(ctx, tagRef), true)
 	if err != nil {
 		return "", fmt.Errorf("resolve %s: %w", tagRef, err)
 	}

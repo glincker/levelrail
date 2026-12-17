@@ -230,7 +230,7 @@ func (rt *Router) handleStartCanary(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if rt.imageResolver != nil {
-		auth := rt.imageTrigger(r.Context(), *source, true, "canary start").Auth
+		auth := rt.imageTrigger(r.Context(), *source, true, "canary start").AuthFor(r.Context(), req.Image)
 		if _, err := rt.imageResolver.ResolveImage(r.Context(), req.Image, auth, true); err != nil {
 			writeError(w, http.StatusBadRequest, "cannot resolve image "+req.Image+": "+err.Error())
 			return

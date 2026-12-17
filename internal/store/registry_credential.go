@@ -5,8 +5,9 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/registryhost"
 )
 
 // ErrRegistryCredentialNotFound is returned by GetRegistryCredential and
@@ -112,7 +113,7 @@ func (db *DB) GetRegistryCredentialByName(ctx context.Context, name string) (Reg
 // GetRegistryCredentialByHost returns the oldest credential saved for this registry host,
 // or ErrRegistryCredentialNotFound. Both sides are normalized, so older rows match too.
 func (db *DB) GetRegistryCredentialByHost(ctx context.Context, host string) (RegistryCredential, error) {
-	want := normalizeRegistryHost(host)
+	want := registryhost.Normalize(host)
 	if want == "" {
 		return RegistryCredential{}, ErrRegistryCredentialNotFound
 	}
@@ -121,25 +122,11 @@ func (db *DB) GetRegistryCredentialByHost(ctx context.Context, host string) (Reg
 		return RegistryCredential{}, fmt.Errorf("store: get registry credential by host %q: %w", host, err)
 	}
 	for _, c := range creds {
-		if normalizeRegistryHost(c.RegistryHost) == want {
+		if registryhost.Normalize(c.RegistryHost) == want {
 			return c, nil
 		}
 	}
 	return RegistryCredential{}, ErrRegistryCredentialNotFound
-}
-
-// normalizeRegistryHost reduces a saved registry address to host[:port], folding Docker Hub aliases.
-func normalizeRegistryHost(address string) string {
-	h := strings.ToLower(strings.TrimSpace(address))
-	if _, rest, ok := strings.Cut(h, "://"); ok {
-		h = rest
-	}
-	h, _, _ = strings.Cut(h, "/")
-	switch h {
-	case "index.docker.io", "registry-1.docker.io":
-		return "docker.io"
-	}
-	return h
 }
 
 // ListRegistryCredentials returns every registry credential, oldest

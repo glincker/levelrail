@@ -83,7 +83,7 @@ func (rt *Router) pinnedImage(ctx context.Context, a store.DeployApproval) (ref,
 	if got, gerr := rt.apps.GetDesiredService(ctx, a.ServiceName); gerr == nil {
 		svc = *got
 	}
-	res, err := rt.imageResolver.ResolveImage(ctx, a.Image, rt.imageTrigger(ctx, svc, true, "approval").Auth, true)
+	res, err := rt.imageResolver.ResolveImage(ctx, a.Image, rt.imageTrigger(ctx, svc, true, "approval").AuthFor(ctx, a.Image), true)
 	if err != nil || res.Digest == "" {
 		return "", "", errUnpinnedImage
 	}

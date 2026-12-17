@@ -12,6 +12,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/imageupdate"
+	"github.com/glincker/levelrail/internal/registryhost"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -77,7 +78,7 @@ func (rt *Router) imageCheckContext(ctx context.Context) (context.Context, conte
 // named the registry, so an app writer cannot use an image name to probe internal hosts.
 func (rt *Router) manifestCheckerFor(ctx context.Context, image string) ImageManifestChecker {
 	lister, ok := rt.imageManifests.(imageupdate.HTTPTagLister)
-	if !ok || lister.Client != nil || rt.registryHostKnown(ctx, docker.NormalizeRegistryHost(docker.RegistryHost(image))) {
+	if !ok || lister.Client != nil || rt.registryHostKnown(ctx, registryhost.Normalize(docker.RegistryHost(image))) {
 		return rt.imageManifests
 	}
 	lister.Client = netguard.NewClient()
@@ -87,7 +88,7 @@ func (rt *Router) manifestCheckerFor(ctx context.Context, image string) ImageMan
 // registryHostKnown reports a host named by a stored credential or the built-in registry.
 func (rt *Router) registryHostKnown(ctx context.Context, host string) bool {
 	if rt.registry != nil {
-		if s, err := rt.registry.GetRegistrySettings(ctx); err == nil && s.Enabled && docker.NormalizeRegistryHost(s.Host) == host {
+		if s, err := rt.registry.GetRegistrySettings(ctx); err == nil && s.Enabled && registryhost.Normalize(s.Host) == host {
 			return true
 		}
 	}
@@ -96,7 +97,7 @@ func (rt *Router) registryHostKnown(ctx context.Context, host string) bool {
 	}
 	creds, err := rt.registryCredentials.ListRegistryCredentials(ctx)
 	return err == nil && slices.ContainsFunc(creds, func(c store.RegistryCredential) bool {
-		return docker.NormalizeRegistryHost(c.RegistryHost) == host
+		return registryhost.Normalize(c.RegistryHost) == host
 	})
 }
 

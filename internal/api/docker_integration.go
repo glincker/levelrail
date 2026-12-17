@@ -205,7 +205,7 @@ func (rt *Router) handleImageStatus(w http.ResponseWriter, r *http.Request) {
 	}
 	if rt.imageResolver != nil {
 		tagRef := docker.UnpinImageRef(svc.Image)
-		remote, err := rt.imageResolver.ResolveImage(ctx, tagRef, rt.imageTrigger(ctx, *svc, true, "image status").Auth, true)
+		remote, err := rt.imageResolver.ResolveImage(ctx, tagRef, rt.imageTrigger(ctx, *svc, true, "image status").AuthFor(ctx, tagRef), true)
 		switch {
 		case err != nil:
 			res.Message = "The registry could not be reached, so update status is unknown."

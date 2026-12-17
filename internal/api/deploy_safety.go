@@ -166,13 +166,16 @@ func (rt *Router) imageTrigger(ctx context.Context, existing store.DesiredServic
 		t.Ordered, t.Sequencer = rt.deploySafety, rt.deploySafety
 	}
 	if existing.RegistryCredentialID != "" && rt.imageResolver != nil {
-		if auth, err := rt.registryAuthFor(ctx, existing.RegistryCredentialID, existing.Image); err == nil {
-			t.Auth = auth
-		} else {
-			rt.logger.Warn("api: resolve registry auth for digest lookup failed", slog.String("error", err.Error()), slog.String("name", existing.Name))
-		}
+		t.AuthSource, t.CredentialID = routerRegistryAuth{rt}, existing.RegistryCredentialID
 	}
 	return t
+}
+
+// routerRegistryAuth lets an ImageTrigger ask for the login of the image it is resolving.
+type routerRegistryAuth struct{ rt *Router }
+
+func (a routerRegistryAuth) RegistryAuth(ctx context.Context, credentialID, image string) (*docker.RegistryAuth, error) {
+	return a.rt.registryAuthFor(ctx, credentialID, image)
 }
 
 func (rt *Router) registryAuthFor(ctx context.Context, credentialID, image string) (*docker.RegistryAuth, error) {

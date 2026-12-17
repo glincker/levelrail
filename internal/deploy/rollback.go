@@ -46,8 +46,11 @@ type ImageTrigger struct {
 	RequireFresh bool
 	// Automatic subjects the deploy to the stale guard; manual ones are exempt.
 	Automatic bool
-	// Auth authenticates digest resolution against a private registry.
+	// Auth is a fixed registry login, only for a caller that already knows it fits the image.
 	Auth *docker.RegistryAuth
+	// AuthSource and CredentialID resolve the login for each image resolved, and win over Auth.
+	AuthSource   RegistryAuthSource
+	CredentialID string
 	// Reason is recorded on the attempt, e.g. a freeze override.
 	Reason string
 	// RerunOf links the recorded attempt to the one it retries.
@@ -57,6 +60,24 @@ type ImageTrigger struct {
 	// Locks, when set, holds the deploy instead of making it live while the
 	// app's publish lock is on. Set it on automatic triggers only.
 	Locks PublishLocks
+}
+
+// AuthFor returns the registry login for resolving image, nil for an anonymous lookup.
+// The login is built per image, so it never follows a caller's image to another registry.
+func (t ImageTrigger) AuthFor(ctx context.Context, image string) *docker.RegistryAuth {
+	if t.AuthSource == nil || t.CredentialID == "" {
+		return t.Auth
+	}
+	auth, err := t.AuthSource.RegistryAuth(ctx, t.CredentialID, image)
+	if err != nil {
+		logger := t.Logger
+		if logger == nil {
+			logger = slog.Default()
+		}
+		logger.Warn("deploy: resolve registry auth for digest lookup failed", slog.String("error", err.Error()), slog.String("image", image))
+		return nil
+	}
+	return auth
 }
 
 // Deploy resolves image, writes it as existing's desired image, records a
@@ -71,13 +92,14 @@ func (t ImageTrigger) Deploy(ctx context.Context, existing store.DesiredService,
 		return store.DesiredService{}, fmt.Errorf("deploy: trigger image deploy for %q: %w", existing.Name, store.ErrBuildOnly)
 	}
 	tr := deploytrace.NewBuffered()
-	resolution, err := ResolveImageTraced(ctx, tr, t.Resolver, image, t.Auth, t.RequireFresh, existing.Image)
+	auth := t.AuthFor(ctx, image)
+	resolution, err := ResolveImageTraced(ctx, tr, t.Resolver, image, auth, t.RequireFresh, existing.Image)
 	if err != nil {
 		return store.DesiredService{}, fmt.Errorf("deploy: trigger image deploy for %q: %w", existing.Name, err)
 	}
 
 	if hook := t.signatureHook(); hook != nil {
-		if err := checkResolvedImage(ctx, hook, existing.Name, "", resolution, t.Auth, t.Source == store.DeployAttemptSourceAutoRollback); err != nil {
+		if err := checkResolvedImage(ctx, hook, existing.Name, "", resolution, auth, t.Source == store.DeployAttemptSourceAutoRollback); err != nil {
 			return store.DesiredService{}, err
 		}
 	}
