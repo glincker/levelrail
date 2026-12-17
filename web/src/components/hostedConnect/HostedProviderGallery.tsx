@@ -39,7 +39,7 @@ export function HostedProviderGallery({
                 onSelect={() => {
                   onPick(p.id)
                 }}
-                className="flex w-full items-center gap-2.5 rounded-lg p-2.5 text-left"
+                className="flex w-full items-center gap-2.5 p-2.5 text-left"
               >
                 <ProviderMark brand={p.brand} label={p.label} />
                 <span className="min-w-0">
@@ -57,7 +57,7 @@ export function HostedProviderGallery({
             onSelect={() => {
               onPick(GENERIC_PROVIDER)
             }}
-            className="flex w-full items-center gap-2.5 rounded-lg p-2.5 text-left"
+            className="flex w-full items-center gap-2.5 p-2.5 text-left"
           >
             <DatabaseGlassIcon
               className="size-6 text-muted-foreground"

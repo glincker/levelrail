@@ -1,9 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  SelectedMark,
-  selectableCardClass,
-} from '@/components/ui/selectable-card'
+import { LiftCheck } from '@/components/ui/lift-check'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import {
@@ -38,12 +35,10 @@ function FlexCard({
 
   return (
     <div
-      className={selectableCardClass(
-        selectedHere,
-        'space-y-2 rounded-lg p-3 pr-7 text-sm',
-      )}
+      data-selected={selectedHere}
+      className="glinr-lift space-y-2 p-3 pr-9 text-sm"
     >
-      <SelectedMark selected={selectedHere} />
+      {selectedHere ? <LiftCheck /> : null}
       <p className="font-medium">
         {flex.shape}{' '}
         <span className="text-xs font-normal text-muted-foreground">
@@ -61,10 +56,8 @@ function FlexCard({
               setMemory(String(p.memoryGb))
               onChange(p.id)
             }}
-            className={selectableCardClass(
-              value === p.id,
-              'rounded-md px-2 py-1 text-xs',
-            )}
+            data-selected={value === p.id}
+            className="glinr-lift px-2 py-1 text-xs outline-none"
           >
             {t('oracle.sizes.preset', { ocpus: p.ocpus, memory: p.memoryGb })}
           </button>

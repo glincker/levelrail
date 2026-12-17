@@ -1,7 +1,4 @@
-import {
-  SelectedMark,
-  selectableCardClass,
-} from '@/components/ui/selectable-card'
+import { LiftCheck } from '@/components/ui/lift-check'
 import { CpuGlassIcon, ZapGlassIcon } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
 import type { ModelCompute } from '../../types/modelsCpu'
@@ -41,12 +38,10 @@ export function DeployComputeSwitch({
         {options.map((o) => (
           <label
             key={o.id}
-            className={selectableCardClass(
-              value === o.id,
-              'flex cursor-pointer items-start gap-3 rounded-lg p-3 pr-7 text-sm has-focus-visible:ring-2 has-focus-visible:ring-state-accent',
-            )}
+            data-selected={value === o.id}
+            className="glinr-lift flex cursor-pointer items-start gap-3 p-3 pr-9 text-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--glinr-accent-ring)"
           >
-            <SelectedMark selected={value === o.id} />
+            {value === o.id ? <LiftCheck /> : null}
             <input
               type="radio"
               name="model-compute"
