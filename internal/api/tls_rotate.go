@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"encoding/pem"
+	"errors"
 	"io"
 	"log/slog"
 	"net/http"
@@ -334,14 +335,14 @@ func (rt *Router) tlsRotateUnknown(domains, matched map[string]bool) error {
 	return tlsRotateUnknownError{hosts: missing}
 }
 
-func (rt *Router) tlsRotateBuildPlan(w http.ResponseWriter, r *http.Request, sel tlsRotateSelection, uploads map[string]bool) ([]tlsRotateItem, tlsLibraryStore, bool) {
+func (rt *Router) tlsRotateBuildPlan(w http.ResponseWriter, r *http.Request, sel tlsRotateSelection, uploads map[string]bool) ([]tlsRotateItem, bool) {
 	s, ok := rt.tlsLibrary(w)
 	if !ok {
-		return nil, nil, false
+		return nil, false
 	}
 	if sel.empty() {
 		writeCodedError(w, http.StatusBadRequest, errCodeTLSRotateEmpty, "pick certificates, hosts, an issuer, a key fingerprint or all")
-		return nil, nil, false
+		return nil, false
 	}
 	items, err := rt.tlsRotatePlan(r.Context(), s, sel, uploads)
 	var unknown tlsRotateUnknownError
@@ -349,36 +350,32 @@ func (rt *Router) tlsRotateBuildPlan(w http.ResponseWriter, r *http.Request, sel
 	case err == nil:
 	case asTLSRotateUnknown(err, &unknown):
 		writeCodedError(w, http.StatusBadRequest, errCodeTLSRotateUnknown, err.Error())
-		return nil, nil, false
+		return nil, false
 	default:
 		rt.internalError(w, "api: tls rotate plan failed", err)
-		return nil, nil, false
+		return nil, false
 	}
 	if len(items) == 0 {
 		writeCodedError(w, http.StatusBadRequest, errCodeTLSRotateEmpty, "the selection matches no certificate")
-		return nil, nil, false
+		return nil, false
 	}
 	var hosts []string
 	for _, it := range items {
 		hosts = append(hosts, it.Hosts...)
 	}
 	if !rt.guardTLSHosts(w, r, hosts, nil) {
-		return nil, nil, false
+		return nil, false
 	}
 	if limit := max(rt.runtimeSettings.Int(r.Context(), runtimesettings.KeyTLSRotateMaxItems), 1); len(items) > limit {
 		writeCodedError(w, http.StatusBadRequest, errCodeTLSRotateTooMany,
 			"the selection holds "+strconv.Itoa(len(items))+" certificates, over the limit of "+strconv.Itoa(limit)+" per job")
-		return nil, nil, false
+		return nil, false
 	}
-	return items, s, true
+	return items, true
 }
 
 func asTLSRotateUnknown(err error, out *tlsRotateUnknownError) bool {
-	e, ok := err.(tlsRotateUnknownError)
-	if ok {
-		*out = e
-	}
-	return ok
+	return errors.As(err, out)
 }
 
 func tlsRotateSummary(items []tlsRotateItem) tlsRotatePlanSummary {
@@ -411,7 +408,7 @@ func (rt *Router) handleTLSRotatePlan(w http.ResponseWriter, r *http.Request) {
 	for _, id := range req.Uploads {
 		uploads[strings.TrimSpace(id)] = true
 	}
-	items, _, ok := rt.tlsRotateBuildPlan(w, r, req.tlsRotateSelection, uploads)
+	items, ok := rt.tlsRotateBuildPlan(w, r, req.tlsRotateSelection, uploads)
 	if !ok {
 		return
 	}
@@ -427,7 +424,7 @@ func (rt *Router) handleTLSRotateApply(w http.ResponseWriter, r *http.Request) {
 	for id := range req.Replacements {
 		uploads[id] = true
 	}
-	items, _, ok := rt.tlsRotateBuildPlan(w, r, req.tlsRotateSelection, uploads)
+	items, ok := rt.tlsRotateBuildPlan(w, r, req.tlsRotateSelection, uploads)
 	if !ok {
 		return
 	}

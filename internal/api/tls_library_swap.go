@@ -203,7 +203,7 @@ func (rt *Router) tlsLibraryRollbackPreview(ctx context.Context, s tlsLibrarySto
 // dialTLSLeafFingerprint handshakes with SNI and returns the served leaf's SHA-256.
 func dialTLSLeafFingerprint(ctx context.Context, addr, sni string) (string, error) {
 	// Trust is not the question here: the leaf is compared byte for byte.
-	d := tls.Dialer{Config: &tls.Config{ServerName: sni, InsecureSkipVerify: true, MinVersion: tls.VersionTLS12}} //nolint:gosec
+	d := tls.Dialer{Config: &tls.Config{ServerName: sni, InsecureSkipVerify: true, MinVersion: tls.VersionTLS12}} //nolint:gosec // only the leaf bytes are compared, so chain trust does not apply
 	conn, err := d.DialContext(ctx, "tcp", addr)
 	if err != nil {
 		return "", err

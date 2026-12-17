@@ -103,7 +103,7 @@ func TestScopedPipelineNotifyCapPerRun(t *testing.T) {
 	send := func(run string) error {
 		return p.send(pipeline.WithRunID(context.Background(), run), owner, "ops", false, "x")
 	}
-	if send("r1") != nil || send("r1") != nil || send("r1") == nil || send("r2") != nil {
+	if send("r1") != nil || send("r1") != nil || send("r1") == nil || send("r2") != nil { //nolint:staticcheck // each send has side effects: the third r1 send is the one over the cap
 		t.Fatalf("cap not applied per run: %+v", records)
 	}
 	if want := "pipeline owner=@instance run=r1"; records[0].Trigger != want {

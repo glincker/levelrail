@@ -83,7 +83,8 @@ func runAuthUI(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	var out any
 	var text string
 	var err error
-	if what == "mode" {
+	switch what {
+	case "mode":
 		call := client.GetMeUIMode
 		switch verb {
 		case "set":
@@ -96,7 +97,7 @@ func runAuthUI(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		if r.Mode != nil {
 			text = *r.Mode
 		}
-	} else if what == "view-mode" {
+	case "view-mode":
 		call := client.GetMeViewMode
 		switch verb {
 		case "set":
@@ -109,7 +110,7 @@ func runAuthUI(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 		r, e := call(ctx)
 		out, err = r, e
 		text = "project: " + orDefaultView(r.Project) + "\ninfra: " + orDefaultView(r.Infra)
-	} else {
+	default:
 		call := client.GetMeLayout
 		switch verb {
 		case "set":

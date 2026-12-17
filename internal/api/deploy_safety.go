@@ -156,7 +156,7 @@ func (rt *Router) freezeCheck(ctx context.Context, name string) (bool, string, e
 
 // imageTrigger builds the manual image deploy path: digest resolution plus
 // ordering, exempt from the stale guard.
-func (rt *Router) imageTrigger(ctx context.Context, existing store.DesiredService, pull bool, reason string) deploy.ImageTrigger {
+func (rt *Router) imageTrigger(_ context.Context, existing store.DesiredService, pull bool, reason string) deploy.ImageTrigger {
 	t := deploy.ImageTrigger{
 		Store: deployTriggerImageStore{rt}, Nudger: rt.reconcileNudger, Resolver: rt.imageResolver,
 		Logger: rt.logger, Source: store.DeployAttemptSourceImage, RequireFresh: pull, Reason: reason,

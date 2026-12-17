@@ -72,7 +72,7 @@ type actorCooldown struct {
 }
 
 // take reports how long key still has to wait, and starts a new window when it is zero.
-func (c *actorCooldown) take(key string, window time.Duration, now time.Time) time.Duration {
+func (c *actorCooldown) take(key string, window time.Duration, now time.Time) time.Duration { //nolint:unparam // the window is per caller; tests pass their own
 	// ref: 277040bb584f
 	c.mu.Lock()
 	defer c.mu.Unlock()

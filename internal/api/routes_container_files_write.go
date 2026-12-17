@@ -290,10 +290,10 @@ func (rt *Router) handleContainerFilesDelete(rw http.ResponseWriter, r *http.Req
 		if !ok {
 			return
 		}
-		real := strings.TrimSuffix(parent, "\n")
+		resolved := strings.TrimSuffix(parent, "\n")
 		// rm gets the resolved path, so the check and the delete act on the same place.
-		target := path.Join(real, path.Base(p))
-		if !path.IsAbs(real) || containerPathProtected(target, true) {
+		target := path.Join(resolved, path.Base(p))
+		if !path.IsAbs(resolved) || containerPathProtected(target, true) {
 			writeError(w, http.StatusBadRequest, "refusing to delete a system directory")
 			return
 		}

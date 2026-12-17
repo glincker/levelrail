@@ -139,7 +139,7 @@ func TestFlatAndReservedNamespacesRefuseDelegation(t *testing.T) {
 	if _, err := p.providerRef(secretsource.Ref{Path: "team-a", Key: "other"}); !errors.Is(err, secretsource.ErrInvalidRef) {
 		t.Fatalf("azure ref with a path = %v", err)
 	}
-	ssm := Input{Type: TypeAWSSSM, Credential: "AKIAFAKE:fake", Config: Config{Region: "us-east-1"}, AllowedPrefixes: &reserved}
+	ssm := Input{Type: TypeAWSSSM, Credential: "AKIAFAKE:fake", Config: Config{Region: "us-east-1"}, AllowedPrefixes: &reserved} //nolint:gosec // fake test credential
 	if _, err := svc.Create(ctx, "root", "ps", ssm); !errors.Is(err, ErrInvalid) {
 		t.Fatalf("reserved ssm prefix = %v", err)
 	}

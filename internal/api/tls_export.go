@@ -22,8 +22,8 @@ import (
 	"sync"
 	"time"
 
-	pkcs12 "software.sslmate.com/src/go-pkcs12"
 	"gopkg.in/yaml.v3"
+	pkcs12 "software.sslmate.com/src/go-pkcs12"
 
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -44,7 +44,7 @@ const (
 	auditActionTLSExport = "tls_export"
 
 	errCodeTLSExportKeyNeeded = "tls_export_key_required"
-	errCodeTLSExportPassword  = "tls_export_password_invalid"
+	errCodeTLSExportPassword  = "tls_export_password_invalid" //nolint:gosec // an error code name, not a credential
 	errCodeTLSExportConfirm   = "tls_export_confirm_required"
 	errCodeTLSExportRateLimit = "tls_export_rate_limited"
 	errCodeTLSExportNoSource  = "tls_export_source_not_found"

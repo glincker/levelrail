@@ -213,7 +213,7 @@ func (rt *Router) checkServedHost(ctx context.Context, p tlsServedPlan, addr str
 }
 
 // CheckTLSServed runs one cycle over every routed host and records the result.
-func (rt *Router) CheckTLSServed(ctx context.Context) (tlsServedResponse, error) {
+func (rt *Router) CheckTLSServed(ctx context.Context) (tlsServedResponse, error) { //nolint:revive // called inside the package and its tests; the response type is an API body
 	st := rt.tlsServed()
 	st.run.Lock()
 	defer st.run.Unlock()
@@ -293,7 +293,7 @@ func (rt *Router) StartTLSServedCheck(ctx context.Context) {
 			if _, err := rt.CheckTLSServed(ctx); err != nil {
 				rt.logger.Warn("api: served certificate check failed", slog.String("error", err.Error()))
 			}
-			wait = every + rand.N(every/10+1) //nolint:gosec // schedule jitter, not a secret
+			wait = every + rand.N(every/10+1) //nolint:gosec,forbidigo // schedule jitter, not a secret
 		}
 	}()
 }
