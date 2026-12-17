@@ -59,5 +59,11 @@
     "drill_overdue": "Der Wiederherstellungstest der Steuerungsebene ist überfällig"
   },
   "resilience": "Ausfallübung fehlgeschlagen",
-  "rehydrate": "Letzte Serverwiederherstellung: {{failed}} fehlgeschlagen, {{blocked}} blockiert"
+  "rehydrate": "Letzte Serverwiederherstellung: {{failed}} fehlgeschlagen, {{blocked}} blockiert",
+  "showMore_one": "{{count}} weitere anzeigen",
+  "showMore_other": "{{count}} weitere anzeigen",
+  "gapsShort_one": "{{count}} Lücke",
+  "gapsShort_other": "{{count}} Lücken",
+  "expand": "Lücken anzeigen",
+  "collapse": "Lücken ausblenden"
 }

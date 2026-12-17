@@ -62,5 +62,11 @@
     "drill_overdue": "O teste de restauração do plano de controle está atrasado"
   },
   "resilience": "Simulação de falha reprovada",
-  "rehydrate": "Última recuperação do servidor: {{failed}} com falha, {{blocked}} bloqueados"
+  "rehydrate": "Última recuperação do servidor: {{failed}} com falha, {{blocked}} bloqueados",
+  "showMore_one": "Mostrar mais {{count}}",
+  "showMore_other": "Mostrar mais {{count}}",
+  "gapsShort_one": "{{count}} lacuna",
+  "gapsShort_other": "{{count}} lacunas",
+  "expand": "Mostrar lacunas",
+  "collapse": "Ocultar lacunas"
 }

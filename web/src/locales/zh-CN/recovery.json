@@ -56,5 +56,11 @@
     "drill_overdue": "控制平面恢复测试已逾期"
   },
   "resilience": "故障演练失败",
-  "rehydrate": "上次服务器恢复：{{failed}} 个失败，{{blocked}} 个受阻"
+  "rehydrate": "上次服务器恢复：{{failed}} 个失败，{{blocked}} 个受阻",
+  "showMore_one": "再显示 {{count}} 项",
+  "showMore_other": "再显示 {{count}} 项",
+  "gapsShort_one": "{{count}} 个缺口",
+  "gapsShort_other": "{{count}} 个缺口",
+  "expand": "显示缺口",
+  "collapse": "隐藏缺口"
 }
