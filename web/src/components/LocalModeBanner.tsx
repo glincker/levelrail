@@ -4,6 +4,7 @@ import { ComputerGlassIcon, RotateCcwGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { useLocalMode, useResetLocalInstance } from '../queries/localMode'
+import { Summary } from '@/components/ui/summary'
 
 // Shown on every page of a local instance (the dev command), never on a real server.
 export function LocalModeBanner() {
@@ -33,9 +34,9 @@ export function LocalModeBanner() {
           <p className="text-foreground/80">{t('localMode.body')}</p>
           {data.data_dir ? (
             <details className="mt-1 text-foreground/80">
-              <summary className="cursor-pointer pointer-coarse:min-h-10">
+              <Summary className="pointer-coarse:min-h-10">
                 {t('localMode.details')}
-              </summary>
+              </Summary>
               <p>
                 {data.managed_vm
                   ? t('localMode.dataDirVm')

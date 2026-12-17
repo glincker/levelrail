@@ -10,6 +10,7 @@ import {
 } from '../../queries/silences'
 import { unsnoozeNow } from '../shell/snoozeStore'
 import { formatDateTime } from '@/lib/formatDate'
+import { Summary } from '@/components/ui/summary'
 
 // Muted issues stay listed here, collapsed, with who silenced them and until
 // when. A silenced critical issue keeps its destructive tone, only softer.
@@ -36,10 +37,10 @@ export function SilencedSection({
 
   return (
     <details className="rounded-lg border border-border bg-card/50 p-3">
-      <summary className="flex cursor-pointer items-center gap-2 text-sm font-medium text-muted-foreground">
+      <Summary className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
         <BellOffGlassIcon className="size-5" aria-hidden="true" />
         {t('silence.sectionTitle', { count })}
-      </summary>
+      </Summary>
       <ul className="mt-2 space-y-2">
         {active.map((s) => {
           const item = itemById.get(s.issue_key)

@@ -1,3 +1,4 @@
+import { Summary } from '@/components/ui/summary'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { QueryKey } from '@tanstack/react-query'
@@ -131,9 +132,9 @@ function WhereUsed({
         setOpen(e.currentTarget.open)
       }}
     >
-      <summary className="cursor-pointer text-muted-foreground">
+      <Summary className="text-muted-foreground">
         {t('sharedUsage.title')}
-      </summary>
+      </Summary>
       {query.isLoading ? <p>{t('sharedUsage.loading')}</p> : null}
       {query.error ? (
         <p role="alert" className="text-destructive">

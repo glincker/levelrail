@@ -1,3 +1,4 @@
+import { Summary } from '@/components/ui/summary'
 import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
@@ -36,7 +37,7 @@ export function DriftSummary({
   if (drift?.status !== 'drifted') return null
   return (
     <details className="rounded-lg border border-border bg-card text-sm">
-      <summary className="flex cursor-pointer flex-wrap items-center gap-x-2 px-3 py-1.5 font-medium">
+      <Summary className="flex flex-wrap items-center gap-x-2 px-3 py-1.5 font-medium">
         {t('drift.title', { count: drift.summary.length })}
         <span className="text-xs font-normal text-muted-foreground">
           {drift.revision
@@ -47,7 +48,7 @@ export function DriftSummary({
             ? t('drift.checkedAt', { when: formatAbsolute(drift.checked_at) })
             : null}
         </span>
-      </summary>
+      </Summary>
       <ul className="divide-y divide-border border-t border-border">
         {drift.summary.map((item) => (
           <li

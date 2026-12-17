@@ -23,6 +23,7 @@ import {
   KEY_URL,
 } from '@/queries/announcementKeys'
 import type { RuntimeSetting } from '@/types/runtimeSettings'
+import { Summary } from '@/components/ui/summary'
 
 export const ANNOUNCEMENTS_CARD_ID = 'announcements'
 
@@ -125,9 +126,9 @@ export function AnnouncementsCard() {
         </p>
 
         <details className="group">
-          <summary className="cursor-pointer text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Summary className="text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring">
             {t('card.advanced')}
-          </summary>
+          </Summary>
           <form
             className="mt-3 grid items-center gap-3 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]"
             onSubmit={(e) => {

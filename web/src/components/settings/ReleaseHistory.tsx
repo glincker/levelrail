@@ -1,3 +1,4 @@
+import { Summary } from '@/components/ui/summary'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -187,9 +188,9 @@ export function ReleaseHistory() {
               </ul>
               {older.length > 0 ? (
                 <details className="rounded-md border px-3 py-2">
-                  <summary className="cursor-pointer text-sm font-medium">
+                  <Summary className="text-sm font-medium">
                     {t('history.olderSummary', { count: older.length })}
-                  </summary>
+                  </Summary>
                   <p className="pt-2 text-xs text-muted-foreground">
                     {t('history.olderWhy')}
                   </p>

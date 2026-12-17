@@ -1,3 +1,4 @@
+import { Summary } from '@/components/ui/summary'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { CircleCheckGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
@@ -115,9 +116,9 @@ export function SiteChecksCard({ name }: Readonly<{ name: string }>) {
       ) : null}
       {passing.length > 0 ? (
         <details className="text-sm">
-          <summary className="cursor-pointer text-xs text-muted-foreground focus-visible:underline">
+          <Summary className="text-xs text-muted-foreground focus-visible:underline">
             {t('checks.passing', { count: passing.length })}
-          </summary>
+          </Summary>
           <ul className="mt-2 space-y-2">
             {passing.map((c) => (
               <CheckRow key={c.id} check={c} />

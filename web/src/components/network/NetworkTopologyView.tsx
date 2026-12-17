@@ -1,3 +1,4 @@
+import { Summary } from '@/components/ui/summary'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { Share2GlassIcon } from '@thesvg/ui-react'
@@ -43,9 +44,9 @@ function Legend() {
   const { t } = useTranslation('network')
   return (
     <details className="rounded-lg border border-border bg-card/50 px-3 py-2 text-xs text-muted-foreground">
-      <summary className="cursor-pointer font-medium text-foreground">
+      <Summary className="font-medium text-foreground">
         {t('legend.title')}
-      </summary>
+      </Summary>
       <ul className="mt-2 list-disc space-y-1 pl-4">
         <li>{t('legend.server')}</li>
         <li>{t('legend.internalName')}</li>

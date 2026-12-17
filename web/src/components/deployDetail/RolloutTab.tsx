@@ -1,3 +1,4 @@
+import { Summary } from '@/components/ui/summary'
 import {
   CircleAlertGlassIcon,
   CircleCheckGlassIcon,
@@ -123,7 +124,7 @@ function RolloutRow({
       ) : null}
       {hasDetails || (reason && !open) ? (
         <details className="text-xs text-muted-foreground">
-          <summary className="cursor-pointer">{t('rollout.details')}</summary>
+          <Summary>{t('rollout.details')}</Summary>
           <div className="space-y-1 pt-1">
             {reason && !open ? <p>{reason}</p> : null}
             {started ? <p>{t('rollout.started', { at: started })}</p> : null}
@@ -197,9 +198,9 @@ export function RolloutTab({
       </section>
 
       <details className="rounded-lg border border-border px-3 py-2">
-        <summary className="cursor-pointer text-sm font-medium text-foreground">
+        <Summary className="text-sm font-medium text-foreground">
           {t('rollout.technical')}
-        </summary>
+        </Summary>
         <div className="space-y-5 pt-3">
           <ConditionsPanel conditions={conditions} />
           {state.isStatic ? null : (

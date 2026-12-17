@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
 import { BetaBadge } from './BetaBadge'
 import { isGkeDisabled, useConnectCluster } from '../../queries/clusters'
+import { Summary } from '@/components/ui/summary'
 
 // Mirrors the server name pattern so a typo is caught before the key is sent.
 const NAME_RE = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/
@@ -288,9 +289,7 @@ export function GkeConnectForm({
       </div>
 
       <details className="rounded-md border border-border px-2 py-1 text-xs">
-        <summary className="cursor-pointer py-1 font-medium">
-          {t('gke.iamSummary')}
-        </summary>
+        <Summary className="py-1 font-medium">{t('gke.iamSummary')}</Summary>
         <ul className="flex list-disc flex-col gap-1 py-1 pl-4 text-muted-foreground">
           <li>{t('gke.iamRole')}</li>
           <li>{t('gke.iamBind')}</li>

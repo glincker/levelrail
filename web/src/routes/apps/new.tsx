@@ -1,3 +1,4 @@
+import { Summary } from '@/components/ui/summary'
 import { lazy, Suspense, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -80,9 +81,9 @@ function NewAppPage() {
               </Button>
             </div>
             <details className="group w-full">
-              <summary className="inline-flex min-h-8 cursor-pointer list-none items-center text-sm font-medium text-muted-foreground hover:text-foreground">
+              <Summary className="inline-flex min-h-8 items-center text-sm font-medium text-muted-foreground hover:text-foreground">
                 {t('deployButton.title')}
-              </summary>
+              </Summary>
               <div className="pt-3">
                 <Suspense fallback={null}>
                   <DeployButtonBuilder />

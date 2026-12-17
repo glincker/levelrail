@@ -17,6 +17,7 @@ import { cliCommand } from '../lib/cliCommand'
 import { useResilienceReport } from '../queries/resilience'
 import type { ChaosResult } from '../queries/resilience'
 import { formatDateTime } from '@/lib/formatDate'
+import { Summary } from '@/components/ui/summary'
 
 const STATUS_VARIANT = {
   passed: 'success',
@@ -134,7 +135,7 @@ export function ResilienceReportCard() {
           </ul>
         )}
         <details className="text-xs text-muted-foreground">
-          <summary className="cursor-pointer">{t('cli.summary')}</summary>
+          <Summary>{t('cli.summary')}</Summary>
           <p className="mt-2">
             <code>{cliCommand(brand, 'bench chaos run all --record')}</code>
           </p>

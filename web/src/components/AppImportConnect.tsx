@@ -14,6 +14,7 @@ import {
   type AppImportSource,
 } from '../queries/appImport'
 import type { WizardSource } from '../lib/migrateSources'
+import { Summary } from '@/components/ui/summary'
 
 type Mode = 'api' | 'docker' | 'compose' | 'dokku' | 'ssh' | 'dokku-ssh'
 const API_PLATFORMS = ['coolify', 'dokploy', 'caprover'] as const
@@ -280,9 +281,9 @@ export function AppImportConnect({ reconnect, source, onCreated }: Props) {
       )}
       {isSSHMode(mode) || isFileMode(mode) ? null : (
         <details>
-          <summary className="cursor-pointer text-sm text-muted-foreground">
+          <Summary className="text-sm text-muted-foreground">
             {t('appImport.connect.network')}
-          </summary>
+          </Summary>
           <div className="mt-2 space-y-2">
             <Label className="flex items-center gap-2 font-normal">
               <Checkbox

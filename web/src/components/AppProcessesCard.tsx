@@ -16,6 +16,7 @@ import {
   useScaleProcess,
   type ReleaseStatus,
 } from '../queries/appProcesses'
+import { Summary } from '@/components/ui/summary'
 
 const RELEASE_VARIANT = {
   pending: 'muted',
@@ -102,9 +103,9 @@ export function AppProcessesCard({ appName }: { appName: string }) {
             </div>
             {release.output ? (
               <details open={release.status === 'failed'}>
-                <summary className="cursor-pointer text-xs text-muted-foreground">
+                <Summary className="text-xs text-muted-foreground">
                   {t('output')}
-                </summary>
+                </Summary>
                 <pre className="mt-1 max-h-48 overflow-auto rounded-md bg-muted p-2 font-mono text-xs whitespace-pre-wrap">
                   {release.output}
                 </pre>

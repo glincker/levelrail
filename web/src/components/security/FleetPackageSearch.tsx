@@ -1,3 +1,4 @@
+import { Summary } from '@/components/ui/summary'
 import { useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
@@ -111,9 +112,9 @@ function Results({ result }: { result: SupplyChainSearchResult }) {
       </p>
       {coverage.unsearched.length > 0 ? (
         <details>
-          <summary className="cursor-pointer text-muted-foreground">
+          <Summary className="text-muted-foreground">
             {t('unsearched', { total: coverage.unsearched_total })}
-          </summary>
+          </Summary>
           <ul className="mt-1 space-y-0.5">
             {coverage.unsearched.map((u) => (
               <li key={u.app}>

@@ -15,6 +15,7 @@ import { BuildPhaseChips, type PhaseFilter } from './BuildPhaseChips'
 import { BuildStepList } from './BuildStepList'
 import { deployLogLineURL } from '../../lib/logPermalink'
 import { useDeployDetailT } from './useDeployDetailT'
+import { Summary } from '@/components/ui/summary'
 
 function heightFor(count: number): string {
   if (count <= 12) return 'h-80'
@@ -203,9 +204,9 @@ export function BuildTab({
       )}
       {part !== 'logs' ? (
         <details className="rounded-lg border border-border p-3">
-          <summary className="cursor-pointer text-sm font-medium text-foreground">
+          <Summary className="text-sm font-medium text-foreground">
             {tc('effective.title')}
-          </summary>
+          </Summary>
           <div className="pt-3">
             <EffectiveConfigPanel appName={appName} />
           </div>

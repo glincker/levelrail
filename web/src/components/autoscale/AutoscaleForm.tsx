@@ -15,6 +15,7 @@ import {
   toScheduleDrafts,
   type ScheduleDraft,
 } from './scheduleDrafts'
+import { Summary } from '@/components/ui/summary'
 
 type MetricKind =
   'cpu_percent' | 'memory_percent' | 'requests_per_replica' | 'gauge'
@@ -306,9 +307,7 @@ export function AutoscaleForm({
         />
       </div>
       <details className="rounded-lg border border-border p-3">
-        <summary className="cursor-pointer text-sm font-medium">
-          {t('form.advanced')}
-        </summary>
+        <Summary className="text-sm font-medium">{t('form.advanced')}</Summary>
         <p className="mt-2 text-xs text-muted-foreground">
           {t('form.advancedHelp')}
         </p>

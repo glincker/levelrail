@@ -1,4 +1,4 @@
-import { ChevronRightGlassIcon } from '@thesvg/ui-react'
+import { Summary } from '@/components/ui/summary'
 import { ProgressBar } from '@/components/ui/progress-ring'
 import { cn } from '@/lib/utils'
 import type { DeployStepEvent } from '../../../hooks/useDeployStepStream'
@@ -92,14 +92,10 @@ function StepLine({
     <li className="py-0.5 text-sm text-foreground">
       {technical.length > 0 ? (
         <details className="group/step">
-          <summary className="flex cursor-pointer list-none items-center gap-2 rounded-sm py-0.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+          <Summary className="flex items-center gap-2 rounded-sm py-0.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
             <RailStatusIcon status={status} />
             {line}
-            <ChevronRightGlassIcon
-              className="size-4 shrink-0 text-muted-foreground group-open/step:rotate-90"
-              aria-hidden="true"
-            />
-          </summary>
+          </Summary>
           <ul className="space-y-0.5 pt-1 pl-6 text-xs break-all text-muted-foreground">
             {technical.map((row) => (
               <li key={row}>{row}</li>
@@ -165,9 +161,9 @@ export function StepLines({
         return (
           <li key={step} className="py-0.5 pl-6">
             <details>
-              <summary className="cursor-pointer text-xs text-muted-foreground">
+              <Summary className="text-xs text-muted-foreground">
                 {t(`trace.folded.${step}`, { count: items.length })}
-              </summary>
+              </Summary>
               <ol>{items.map(row)}</ol>
             </details>
           </li>

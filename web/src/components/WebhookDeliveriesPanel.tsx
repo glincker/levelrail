@@ -11,6 +11,7 @@ import {
 import type { WebhookDelivery } from '../types/webhookDelivery'
 import type { AppDetail } from '../types/appDetail'
 import { formatDateTime } from '@/lib/formatDate'
+import { Summary } from '@/components/ui/summary'
 
 // Recent inbound webhook deliveries (internal/api/webhook_deliveries.go):
 // what a git provider actually sent to this app's webhook URL, whether
@@ -99,9 +100,9 @@ function DeliveryRow({
         <p className="mt-1.5 text-xs text-muted-foreground">{delivery.note}</p>
       ) : null}
       <details className="mt-1.5 text-xs">
-        <summary className="cursor-pointer text-muted-foreground underline underline-offset-2">
+        <Summary className="text-muted-foreground underline underline-offset-2">
           Payload{delivery.payload_truncated ? ' (truncated)' : ''}
-        </summary>
+        </Summary>
         <CodeBlock
           className="mt-1"
           code={delivery.payload || '(empty)'}

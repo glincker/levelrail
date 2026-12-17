@@ -1,3 +1,4 @@
+import { Summary } from '@/components/ui/summary'
 import { useState } from 'react'
 import { useNavigate, Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -193,9 +194,9 @@ export default function CreatePipelineDialog({
           ) : null}
           {scoped ? (
             <details>
-              <summary className="cursor-pointer text-sm font-medium text-muted-foreground">
+              <Summary className="text-sm font-medium text-muted-foreground">
                 {t('page.editYaml')}
-              </summary>
+              </Summary>
               <Textarea
                 aria-label={t('page.editYaml')}
                 className="mt-2 h-56 font-mono text-xs"

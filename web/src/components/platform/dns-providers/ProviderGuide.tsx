@@ -1,3 +1,4 @@
+import { Summary } from '@/components/ui/summary'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { Badge } from '@/components/ui/badge'
@@ -23,9 +24,9 @@ export function ProviderGuide({ id }: Readonly<{ id: string }>) {
   if (!help || help.steps.length === 0) return null
   return (
     <details className="group rounded-lg bg-muted/40 p-3 text-sm">
-      <summary className="cursor-pointer font-medium focus-visible:outline-2 focus-visible:outline-ring">
+      <Summary className="font-medium focus-visible:outline-2 focus-visible:outline-ring">
         {t('guide.title')}
-      </summary>
+      </Summary>
       <div className="mt-2 grid gap-2">
         {help.status === 'beta' && help.status_note ? (
           <p className="text-xs text-muted-foreground">{help.status_note}</p>

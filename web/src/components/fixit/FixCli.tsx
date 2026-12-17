@@ -1,10 +1,7 @@
+import { Summary } from '@/components/ui/summary'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  CheckGlassIcon,
-  ChevronRightGlassIcon,
-  CopyGlassIcon,
-} from '@thesvg/ui-react'
+import { CheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 
 export interface CliStep {
@@ -53,13 +50,9 @@ export function FixCli({ steps }: { steps: CliStep[] }) {
   if (steps.length === 0) return null
   return (
     <details className="group rounded-md border border-border/60">
-      <summary className="flex cursor-pointer list-none items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-muted-foreground select-none">
-        <ChevronRightGlassIcon
-          className="size-4.5 transition-transform group-open:rotate-90"
-          aria-hidden="true"
-        />
+      <Summary className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-muted-foreground select-none">
         {t('cli.summary')}
-      </summary>
+      </Summary>
       <div className="space-y-2 border-t border-border/60 p-2.5">
         <p className="text-xs text-muted-foreground">{t('cli.hint')}</p>
         {steps.map((step) => (

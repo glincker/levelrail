@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CommandBlock } from '@/components/ui/code-block'
 import type { CloudflareTunnelSettings } from '@/queries/cloudflareTunnel'
+import { Summary } from '@/components/ui/summary'
 
 const DASHBOARD_URL = 'https://dash.cloudflare.com/?to=/:account/tunnels'
 const INGRESS_SERVICE_URL = 'https://host.docker.internal:443'
@@ -45,9 +46,9 @@ function Disclosure({
 }: Readonly<{ title: string; defaultOpen: boolean; children: ReactNode }>) {
   return (
     <details open={defaultOpen} className="rounded-lg border border-border">
-      <summary className="cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+      <Summary className="rounded-lg px-3 py-2 text-sm font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
         {title}
-      </summary>
+      </Summary>
       <div className="space-y-3 px-3 pb-3 text-sm text-muted-foreground">
         {children}
       </div>

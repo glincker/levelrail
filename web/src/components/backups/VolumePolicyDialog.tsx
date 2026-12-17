@@ -20,6 +20,7 @@ import {
 } from '../../queries/backupProtection'
 import { formatBytes } from '../../lib/format'
 import type { VolumeBackupPolicy } from '../../types/backupProtection'
+import { Summary } from '@/components/ui/summary'
 
 function toCount(value: string): number {
   const n = Number.parseInt(value, 10)
@@ -53,12 +54,12 @@ function RetentionPreviewList({
   if (!data) return null
   return (
     <details className="rounded-md border border-border px-3 py-2 text-sm">
-      <summary className="cursor-pointer">
+      <Summary>
         {t('policy.preview.summary', {
           count: data.delete_count,
           size: formatBytes(data.freed_bytes),
         })}
-      </summary>
+      </Summary>
       <ul className="mt-2 max-h-48 space-y-1 overflow-y-auto text-xs">
         {data.items.map((it) => (
           <li key={it.id} className="flex justify-between gap-2">

@@ -12,6 +12,7 @@ import {
   type ControlPlaneRestoreStep,
 } from '../queries/controlPlaneDr'
 import { formatDateTime } from '@/lib/formatDate'
+import { Summary } from '@/components/ui/summary'
 
 function StepIcon({ state }: { state: ControlPlaneRestoreStep['state'] }) {
   if (state === 'done') {
@@ -96,9 +97,9 @@ export function ControlPlaneDrRestore({ configured }: { configured: boolean }) {
       ))}
       {data.command !== undefined ? (
         <details className="text-sm">
-          <summary className="cursor-pointer text-muted-foreground">
+          <Summary className="text-muted-foreground">
             {t('controlPlaneDrRestore.viaCli')}
-          </summary>
+          </Summary>
           <pre className="mt-2 overflow-auto rounded-md bg-muted p-3 font-mono text-xs break-all whitespace-pre-wrap">
             {data.command}
           </pre>

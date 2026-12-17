@@ -22,6 +22,7 @@ import {
   type SSHProbeResult,
 } from '../queries/appImportSSH'
 import { AppImportSSHFix } from './AppImportSSHFix'
+import { Summary } from '@/components/ui/summary'
 
 interface Props {
   reconnect?: { id: string; url: string }
@@ -239,9 +240,9 @@ export function AppImportSSHConnect({
         </p>
       </div>
       <details>
-        <summary className="cursor-pointer text-sm text-muted-foreground">
+        <Summary className="text-sm text-muted-foreground">
           {t('appImport.ssh.advanced')}
-        </summary>
+        </Summary>
         <div className="mt-2 space-y-3">
           <div className="space-y-1.5">
             <Label htmlFor="appimport-ssh-password">
@@ -375,9 +376,9 @@ export function AppImportSSHConnect({
           {t('appImport.ssh.hostKey.confirm')}
         </Label>
         <details>
-          <summary className="cursor-pointer text-xs text-muted-foreground">
+          <Summary className="text-xs text-muted-foreground">
             {t('appImport.ssh.hostKey.compare')}
-          </summary>
+          </Summary>
           <code className="mt-1 block rounded-md bg-muted px-2 py-1 text-xs">
             {t('appImport.ssh.hostKey.compareCommand')}
           </code>

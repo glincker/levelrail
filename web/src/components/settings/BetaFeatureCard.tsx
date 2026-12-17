@@ -1,3 +1,4 @@
+import { Summary } from '@/components/ui/summary'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RefreshCwGlassIcon } from '@thesvg/ui-react'
@@ -45,9 +46,7 @@ export function RestartNeeded() {
           </Button>
           {info?.hint ? (
             <details className="text-xs text-muted-foreground">
-              <summary className="cursor-pointer">
-                {t('restart.manual')}
-              </summary>
+              <Summary>{t('restart.manual')}</Summary>
               <code className="mt-1 block rounded-md bg-muted px-2 py-1 font-mono">
                 {info.hint}
               </code>

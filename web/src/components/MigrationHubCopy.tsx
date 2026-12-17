@@ -15,6 +15,7 @@ import {
   type HubSession,
 } from '../queries/migrationHub'
 import { formatBytes } from './migrationHubFormat'
+import { Summary } from '@/components/ui/summary'
 
 const statusVariant: Record<
   HubItemStatus,
@@ -107,9 +108,9 @@ export function MigrationHubCopy({
               ))}
               {verifyView && i.status === 'verified' && i.table_counts ? (
                 <details className="mt-2">
-                  <summary className="cursor-pointer text-xs text-muted-foreground">
+                  <Summary className="text-xs text-muted-foreground">
                     {t('hub.verify.tables', { count: i.table_counts.length })}
-                  </summary>
+                  </Summary>
                   <ul className="mt-1 space-y-0.5 font-mono text-xs">
                     {i.table_counts.map((x) => (
                       <li key={x.name}>

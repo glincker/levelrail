@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { CommandBlock } from '@/components/ui/code-block'
 import type { ConnectMode } from './ConnectGuide'
 import { activeClient } from '../../lib/cliCommand'
+import { Summary } from '@/components/ui/summary'
 
 type Group = 'eks' | 'gke' | 'aks' | 'any' | 'agent'
 
@@ -82,9 +83,9 @@ export function ConnectPathGuide({ mode }: Readonly<{ mode: ConnectMode }>) {
       open
       className="rounded-lg border border-border bg-card p-3 text-sm"
     >
-      <summary className="cursor-pointer rounded text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+      <Summary className="rounded text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
         {t('pathGuide.title')}
-      </summary>
+      </Summary>
       <ol className="mt-3 flex list-decimal flex-col gap-2 pl-5">
         {STEPS[group].map((s) => (
           <li key={s.key} className="flex flex-col gap-1">

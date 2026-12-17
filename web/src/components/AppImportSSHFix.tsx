@@ -3,6 +3,7 @@ import { WrenchGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import type { SSHProbeResult } from '../queries/appImportSSH'
+import { Summary } from '@/components/ui/summary'
 
 const SOCKET_CANDIDATES = ['/var/run/docker.sock', '/run/docker.sock']
 
@@ -90,9 +91,9 @@ export function AppImportSSHFix({
         </div>
         {kind === 'socket_permission' ? (
           <details>
-            <summary className="cursor-pointer text-xs">
+            <Summary className="text-xs">
               {t('appImport.ssh.fix.viaCli')}
-            </summary>
+            </Summary>
             <code className="mt-1 block rounded-md bg-muted px-2 py-1 text-xs text-foreground">
               {t('appImport.ssh.fix.socket_permission.command')}
             </code>

@@ -18,6 +18,7 @@ import type { ExplorerErrorInfo } from '../../../lib/explorerError'
 import type { DataCopyInfo } from '../../../queries/databaseDataCopy'
 import type { DbEvidence } from '../../../types/databaseViewer'
 import { formatDateTime } from '@/lib/formatDate'
+import { Summary } from '@/components/ui/summary'
 
 const COPY_STATUS_TONE: Record<string, string> = {
   verified: 'text-tone-success',
@@ -160,9 +161,9 @@ export function ExplorerReadError({
         </div>
         {databaseName ? <StuckLinks databaseName={databaseName} /> : null}
         <details className="text-xs">
-          <summary className="cursor-pointer text-muted-foreground">
+          <Summary className="text-muted-foreground">
             {t('viewer.states.details')}
-          </summary>
+          </Summary>
           <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-all rounded-md bg-muted p-2 font-mono">
             {info.raw}
           </pre>

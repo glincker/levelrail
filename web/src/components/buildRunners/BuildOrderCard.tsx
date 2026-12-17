@@ -31,6 +31,7 @@ import {
   type PlacementStatus,
 } from '../../queries/buildRunners'
 import { activeClient } from '../../lib/cliCommand'
+import { Summary } from '@/components/ui/summary'
 
 // Past this many rows the list defers rendering of off-screen rows.
 const LONG_LIST = 50
@@ -386,9 +387,9 @@ function PlacementForm({ data }: Readonly<{ data: BuildPlacement }>) {
       </div>
 
       <details className="text-sm">
-        <summary className="cursor-pointer text-muted-foreground">
+        <Summary className="text-muted-foreground">
           {t('buildPlacement.cliSummary')}
-        </summary>
+        </Summary>
         <p className="mt-1.5 text-xs text-muted-foreground">
           {t('buildPlacement.cliHelp')}
         </p>

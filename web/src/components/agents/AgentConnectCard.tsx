@@ -35,6 +35,7 @@ import type { CreateTokenResponse } from '../../types/token'
 import { AgentAccessNotice } from './AgentAccessNotice'
 import { AgentTokenStep } from './AgentTokenStep'
 import { AgentWaitingStep, type IssuedAgentToken } from './AgentWaitingStep'
+import { Summary } from '@/components/ui/summary'
 
 function StepTitle({ n, title }: Readonly<{ n: number; title: string }>) {
   return (
@@ -167,9 +168,9 @@ export function AgentConnectCard({
             label={t('agentsPage.connector.command')}
           />
           <details>
-            <summary className="cursor-pointer text-sm text-muted-foreground">
+            <Summary className="text-sm text-muted-foreground">
               {t('agentsPage.connector.compare')}
-            </summary>
+            </Summary>
             <Table aria-label={tc('a11y.tables.agentConnect')}>
               <TableHeader>
                 <TableRow>
