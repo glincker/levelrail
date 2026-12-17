@@ -113,7 +113,7 @@ func (db *DB) GetRegistryCredentialByName(ctx context.Context, name string) (Reg
 // GetRegistryCredentialByHost returns the oldest credential saved for this registry host,
 // or ErrRegistryCredentialNotFound. Both sides are normalized, so older rows match too.
 func (db *DB) GetRegistryCredentialByHost(ctx context.Context, host string) (RegistryCredential, error) {
-	want := registryhost.Normalize(host)
+	want := registryhost.NormalizeImage(host)
 	if want == "" {
 		return RegistryCredential{}, ErrRegistryCredentialNotFound
 	}

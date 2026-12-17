@@ -38,12 +38,15 @@ func (rt *Router) checkImageExists(ctx context.Context, existing, desired store.
 	}
 	ctx, cancel := rt.imageCheckContext(ctx)
 	defer cancel()
-	// A missing or unusable credential means an anonymous check, which can only warn or confirm.
-	auth, err := rt.registryAuthFor(ctx, desired.RegistryCredentialID, image)
-	if err != nil {
-		auth = nil
+	// Without an attached credential the check is anonymous: a minted built-in token
+	// would tell an app writer which tags other teams' repositories hold.
+	var auth *docker.RegistryAuth
+	if desired.RegistryCredentialID != "" {
+		if a, aerr := rt.registryAuthFor(ctx, desired.RegistryCredentialID, image); aerr == nil {
+			auth = a
+		}
 	}
-	_, err = rt.manifestCheckerFor(ctx, image).ManifestDigest(ctx, image, auth)
+	_, err := rt.manifestCheckerFor(ctx, image).ManifestDigest(ctx, image, auth)
 	switch {
 	case err == nil:
 		return "", true
@@ -78,7 +81,7 @@ func (rt *Router) imageCheckContext(ctx context.Context) (context.Context, conte
 // named the registry, so an app writer cannot use an image name to probe internal hosts.
 func (rt *Router) manifestCheckerFor(ctx context.Context, image string) ImageManifestChecker {
 	lister, ok := rt.imageManifests.(imageupdate.HTTPTagLister)
-	if !ok || lister.Client != nil || rt.registryHostKnown(ctx, registryhost.Normalize(docker.RegistryHost(image))) {
+	if !ok || lister.Client != nil || rt.registryHostKnown(ctx, registryhost.NormalizeImage(docker.RegistryHost(image))) {
 		return rt.imageManifests
 	}
 	lister.Client = netguard.NewClient()

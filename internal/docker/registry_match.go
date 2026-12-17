@@ -6,5 +6,5 @@ import "github.com/glincker/levelrail/internal/registryhost"
 // pulling or querying image. A credential saved without a host is not restricted.
 func CredentialFitsImage(registryHost, image string) bool {
 	want := registryhost.Normalize(registryHost)
-	return want == "" || want == registryhost.Normalize(RegistryHost(image))
+	return want == "" || want == registryhost.NormalizeImage(RegistryHost(image))
 }

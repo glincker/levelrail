@@ -3,9 +3,9 @@ package registryhost
 
 import "strings"
 
-// Normalize reduces a registry address to host[:port]. Case, path, the https default
-// port and the Docker Hub aliases are dropped; an http address keeps its port (80
-// when unwritten), so a login saved for plain http never matches an https call.
+// Normalize reduces a saved registry address to host[:port]. Case, path, the https
+// default port and the Docker Hub aliases are dropped; an http address keeps its port
+// (80 when unwritten), so a login saved for plain http never matches an https call.
 func Normalize(address string) string {
 	h := strings.ToLower(strings.TrimSpace(address))
 	scheme := ""
@@ -21,9 +21,31 @@ func Normalize(address string) string {
 	} else if strings.LastIndex(h, ":") <= strings.LastIndex(h, "]") {
 		h += ":80"
 	}
-	switch strings.TrimSuffix(h, ":80") {
-	case "docker.io", "index.docker.io", "registry-1.docker.io", "registry.hub.docker.com", "hub.docker.com":
+	name := h
+	if scheme == "http" {
+		name = strings.TrimSuffix(h, ":80")
+	}
+	switch name {
+	// The two web names are what people type when saving a Hub login; no image pulls from them.
+	case "registry.hub.docker.com", "hub.docker.com":
+		return "docker.io"
+	}
+	if isHubRegistry(name) {
 		return "docker.io"
 	}
 	return h
+}
+
+// NormalizeImage is Normalize for the host an image reference names. Only the hosts
+// Docker itself treats as Hub are folded, so no other host receives a Hub login.
+func NormalizeImage(host string) string {
+	h := strings.TrimSuffix(strings.ToLower(strings.TrimSpace(host)), ":443")
+	if isHubRegistry(h) {
+		return "docker.io"
+	}
+	return h
+}
+
+func isHubRegistry(h string) bool {
+	return h == "docker.io" || h == "index.docker.io" || h == "registry-1.docker.io"
 }
