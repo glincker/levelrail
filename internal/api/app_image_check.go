@@ -28,6 +28,7 @@ type ImageManifestChecker interface {
 
 // WithImageCheck makes an app update refuse an image tag its registry does not have.
 func WithImageCheck(c ImageManifestChecker) Option {
+	// ref: 6cb50f2bfb7e
 	return func(rt *Router) { rt.imageManifests = c }
 }
 

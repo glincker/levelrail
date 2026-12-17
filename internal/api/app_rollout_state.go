@@ -29,6 +29,7 @@ func (rt *Router) applyRolloutStates(ctx context.Context, out []appListResource,
 // applyRolloutState keeps an app ready while the previous release still serves
 // and the new one is inside its readiness window. Read only.
 func (rt *Router) applyRolloutState(ctx context.Context, s *appListSummary, svc store.DesiredService, conditions []reconcile.Condition) {
+	// ref: e9b9455bc3d7
 	if s == nil || s.Ready != "false" || svc.Suspended || !readinessPending(conditions) || !rt.previousReleaseServing(ctx, svc) {
 		return
 	}
