@@ -178,3 +178,38 @@
   height: 900
   wait: 3500
   javascript: "__CHROME_JS__"
+
+- output: __OUT_DIR__/certificate-hub.png
+  url: __BASE_URL__/domains/certificates
+  width: 1440
+  height: 900
+  wait: 3500
+  javascript: "__CHROME_JS__"
+
+- output: __OUT_DIR__/certificate-hub-library.png
+  url: __BASE_URL__/domains/certificates?view=library
+  width: 1440
+  height: 900
+  wait: 3500
+  javascript: "__CHROME_JS__"
+
+- output: __OUT_DIR__/ingress-settings.png
+  url: __BASE_URL__/settings/platform/ingress
+  width: 1440
+  height: 900
+  wait: 3000
+  javascript: "__CHROME_JS__"
+
+- output: __OUT_DIR__/dns-empty.png
+  url: __BASE_URL__/dns
+  width: 1440
+  height: 900
+  wait: 3000
+  javascript: "__CHROME_JS__"
+
+- output: __OUT_DIR__/new-app-template.png
+  url: __BASE_URL__/apps/new?from=template
+  width: 1440
+  height: 900
+  wait: 3500
+  javascript: "__CHROME_JS__"

@@ -8,6 +8,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import theme_plan
+
 cfg, prefix, workers, only, floor_ms, wait_for, themes = sys.argv[1:8]
 workers = max(1, int(workers))
 wanted = {s.strip() for s in only.split(",") if s.strip()}
@@ -52,8 +55,9 @@ for theme in [t.strip() for t in themes.split(",") if t.strip()]:
     chunks = [[] for _ in range(workers)]
     for i, b in enumerate(blocks):
         b = tune(b)
-        if theme == "light":
-            b = re.sub(r"(?m)^(- output:.*)\.png$", r"\1-light.png", b)
+        if not theme_plan.wants(stem(b), theme):
+            continue
+        b = re.sub(r"(?m)^(- output:.*)\.png$", r"\1" + theme_plan.SUFFIX[theme] + ".png", b)
         chunks[i % workers].append(b)
     for n, chunk in enumerate(chunks):
         if chunk:

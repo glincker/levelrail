@@ -408,16 +408,18 @@ sleep 75
 
 # --- capture ----------------------------------------------------------------
 #
-# Dark shots keep the shots.yml output names; light shots add a -light
-# suffix. The theme is pinned through the levelrail-theme localStorage key
-# (ThemeProvider.tsx) by writing it into a copy of the login storage state.
+# Theme naming: OLED keeps the plain shots.yml output name, light adds -light,
+# the regular dark theme adds -dark (see theme_plan.py; manifest.json picks the
+# themes per shot). The theme is pinned through the levelrail-theme localStorage
+# key (ThemeProvider.tsx: oled, dark or light) in a copy of the login storage state.
+STATE_OLED="$SCRATCH_DIR/storage_state_oled.json"
 STATE_DARK="$SCRATCH_DIR/storage_state_dark.json"
 STATE_LIGHT="$SCRATCH_DIR/storage_state_light.json"
-python3 - "$STORAGE_STATE" "$STATE_DARK" "$STATE_LIGHT" "$BASE_URL" <<'PY' || fail "could not write theme storage states"
+python3 - "$STORAGE_STATE" "$STATE_OLED" "$STATE_DARK" "$STATE_LIGHT" "$BASE_URL" <<'PY' || fail "could not write theme storage states"
 import json, sys
-src, dark, light, origin = sys.argv[1:5]
+src, oled, dark, light, origin = sys.argv[1:6]
 base = json.load(open(src))
-for path, theme in ((dark, "dark"), (light, "light")):
+for path, theme in ((oled, "oled"), (dark, "dark"), (light, "light")):
     state = dict(base)
     origins = []
     for o in base.get("origins", []):
@@ -434,30 +436,31 @@ for path, theme in ((dark, "dark"), (light, "light")):
     json.dump(state, open(path, "w"))
 PY
 
-DARK_CFG="$SCRATCH_DIR/shots.dark.yml"
-LIGHT_CFG="$SCRATCH_DIR/shots.light.yml"
+BASE_CFG="$SCRATCH_DIR/shots.base.yml"
 sed -e "s#__BASE_URL__#${BASE_URL}#g" -e "s#__DEPLOY_ID__#${deploy_id}#g" -e "s#__RUN_ID__#${run_id}#g" \
-  "$SCRIPT_DIR/shots.yml" >"$DARK_CFG"
-sed -E '/^- output:/ s#\.png$#-light.png#' "$DARK_CFG" >"$LIGHT_CFG"
+  "$SCRIPT_DIR/shots.yml" >"$BASE_CFG"
 
-log "checking every shot page for real identifiers (IPs, emails, sslip hosts, hostname)"
-python3 "$SCRIPT_DIR/leak_check.py" "$DARK_CFG" "$STATE_DARK" || fail "a shot page shows a real identifier; fix the demo data first"
-
-log "capturing dark screenshots"
-# Pages that never reach the load event are captured by slow_shots.py instead.
-DARK_FAST="$SCRATCH_DIR/shots.dark.fast.yml"
-LIGHT_FAST="$SCRATCH_DIR/shots.light.fast.yml"
+# THEMES="oled,light,dark" (default all three) limits the run; ALL_SHOTS=1 also shoots unreferenced shots.
+THEMES="${THEMES:-oled,light,dark}"
 SLOW_LOG="$SCRATCH_DIR/slow-shots.log"
-python3 "$SCRIPT_DIR/slow_shots.py" split "$DARK_CFG" "$DARK_FAST" || fail "could not split the shot config"
-python3 "$SCRIPT_DIR/slow_shots.py" split "$LIGHT_CFG" "$LIGHT_FAST" || fail "could not split the shot config"
-
-(cd "$REPO_ROOT" && shot-scraper multi "$DARK_FAST" --auth "$STATE_DARK" --timeout 90000) || fail "dark shot-scraper run failed"
-log "capturing light screenshots"
-(cd "$REPO_ROOT" && shot-scraper multi "$LIGHT_FAST" --auth "$STATE_LIGHT" --timeout 90000) || fail "light shot-scraper run failed"
-
-log "capturing slow pages (domcontentloaded, then networkidle); log at $SLOW_LOG"
-(cd "$REPO_ROOT" && python3 "$SCRIPT_DIR/slow_shots.py" run "$DARK_CFG" "$STATE_DARK" "$SLOW_LOG") || fail "dark slow-page capture failed"
-(cd "$REPO_ROOT" && python3 "$SCRIPT_DIR/slow_shots.py" run "$LIGHT_CFG" "$STATE_LIGHT" "$SLOW_LOG") || fail "light slow-page capture failed"
+FIRST=1
+for theme in ${THEMES//,/ }; do
+  case "$theme" in oled) state="$STATE_OLED" ;; dark) state="$STATE_DARK" ;; light) state="$STATE_LIGHT" ;; *) fail "unknown theme: $theme" ;; esac
+  cfg="$SCRATCH_DIR/shots.$theme.yml"
+  fast="$SCRATCH_DIR/shots.$theme.fast.yml"
+  count="$(python3 "$SCRIPT_DIR/theme_plan.py" filter "$BASE_CFG" "$cfg" "$theme")" || fail "could not build the $theme shot config"
+  [ "$count" -gt 0 ] || { log "no shots wanted in $theme, skipping"; continue; }
+  if [ "$FIRST" = 1 ]; then
+    log "checking every shot page for real identifiers (IPs, emails, sslip hosts, hostname)"
+    python3 "$SCRIPT_DIR/leak_check.py" "$cfg" "$state" || fail "a shot page shows a real identifier; fix the demo data first"
+    FIRST=0
+  fi
+  log "capturing $theme screenshots ($count shots)"
+  # Pages that never reach the load event are captured by slow_shots.py instead.
+  python3 "$SCRIPT_DIR/slow_shots.py" split "$cfg" "$fast" || fail "could not split the shot config"
+  (cd "$REPO_ROOT" && shot-scraper multi "$fast" --auth "$state" --timeout 90000) || fail "$theme shot-scraper run failed"
+  (cd "$REPO_ROOT" && python3 "$SCRIPT_DIR/slow_shots.py" run "$cfg" "$state" "$SLOW_LOG") || fail "$theme slow-page capture failed"
+done
 
 # --- optimize ------------------------------------------------------------------
 #
@@ -486,4 +489,4 @@ for name in sorted(os.listdir(out_dir)):
     print(f"wrote {name} ({len(buf.getvalue()) // 1024} KB)")
 PY
 
-log "done: docs/assets/screenshots/*.png written (dark and -light)"
+log "done: docs/assets/screenshots/*.png written (oled, -light and -dark)"

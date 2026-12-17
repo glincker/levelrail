@@ -6,11 +6,14 @@ browser with fictional data, so no server permission changes.
 
 Usage:
     stub_shots.py names
-    stub_shots.py run BASE_URL OUT_DIR CHROME_JS READY_JS THEMES ONLY STATE_DARK STATE_LIGHT
+    stub_shots.py run BASE_URL OUT_DIR CHROME_JS READY_JS THEMES ONLY STATE_DARK STATE_LIGHT STATE_OLED
 """
 import json
 import os
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import theme_plan
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
@@ -184,24 +187,26 @@ def shoot(context, name, shot, base_url, output, chrome_js, ready_js):
     page.close()
 
 
-def run(base_url, out_dir, chrome_js, ready_js, themes, only, state_dark, state_light):
+def run(base_url, out_dir, chrome_js, ready_js, themes, only, state_dark, state_light, state_oled):
     from playwright.sync_api import sync_playwright
 
     wanted = {s.strip() for s in only.split(",") if s.strip()}
     names = [n for n in SHOTS if not wanted or n in wanted]
     if not names:
         return 0
-    states = {"dark": state_dark, "light": state_light}
+    states = {"dark": state_dark, "light": state_light, "oled": state_oled}
     with sync_playwright() as p:
         browser = p.chromium.launch()
         for theme in [t.strip() for t in themes.split(",") if t.strip()]:
             context = browser.new_context(
                 storage_state=states[theme],
-                color_scheme=theme,
+                color_scheme="light" if theme == "light" else "dark",
                 device_scale_factor=float(os.environ.get("SCALE_FACTOR") or 1),
             )
-            suffix = "-light" if theme == "light" else ""
+            suffix = theme_plan.SUFFIX[theme]
             for name in names:
+                if not theme_plan.wants(name, theme):
+                    continue
                 output = os.path.join(out_dir, f"{name}{suffix}.png")
                 shoot(context, name, SHOTS[name], base_url, output, chrome_js, ready_js)
                 print(output)
@@ -214,7 +219,7 @@ def main(argv):
     if argv[1:] == ["names"]:
         print(" ".join(SHOTS))
         return 0
-    if len(argv) == 10 and argv[1] == "run":
+    if len(argv) == 11 and argv[1] == "run":
         return run(*argv[2:])
     print(__doc__)
     return 2
