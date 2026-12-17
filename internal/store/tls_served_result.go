@@ -9,6 +9,7 @@ import (
 
 // SaveTLSServedResult replaces the stored served certificate check result.
 func (db *DB) SaveTLSServedResult(ctx context.Context, result []byte) error {
+	// ref: b5bcc9894fd1
 	if _, err := db.ExecContext(ctx, `
 		INSERT INTO tls_served_result (id, result) VALUES (1, ?)
 		ON CONFLICT (id) DO UPDATE SET result = excluded.result

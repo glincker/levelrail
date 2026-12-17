@@ -15,6 +15,7 @@ type tlsServedResultStore interface {
 }
 
 func (rt *Router) saveTLSServedResult(ctx context.Context, res tlsServedResponse) {
+	// ref: bd2aad5db51f
 	s, ok := rt.domainTLSCert.(tlsServedResultStore)
 	if !ok {
 		return

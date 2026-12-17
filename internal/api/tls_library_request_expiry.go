@@ -17,6 +17,7 @@ const tlsRequestSweepEvery = time.Hour
 // sweepTLSLibraryRequests expires old pending requests and erases their private keys.
 // Expired rows are erased again each pass, so a failed erase is retried.
 func (rt *Router) sweepTLSLibraryRequests(ctx context.Context, now time.Time) error {
+	// ref: e5b8781c0f44
 	s, ok := rt.domainTLSCert.(tlsLibraryRequestStore)
 	if !ok || rt.domainTLSCertSecrets == nil {
 		return nil
