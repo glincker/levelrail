@@ -1,3 +1,31 @@
 {
-  "title": "Exportieren"
+  "title": "Exportieren",
+  "description": "{{name}} im Format laden, das Ihr System braucht.",
+  "formatLabel": "Format",
+  "format": {
+    "pem-bundle": {
+      "name": "PEM-Bundle",
+      "hint": "Vollständige Kette als PEM-Datei, bei Schlüsselexport zusätzlich der Schlüssel in einer ZIP-Datei."
+    },
+    "k8s-secret": {
+      "name": "Kubernetes-Secret",
+      "hint": "Ein Secret-Manifest vom Typ kubernetes.io/tls."
+    }
+  },
+  "k8s": {
+    "name": "Secret-Name",
+    "namePlaceholder": "Vom Host abgeleitet",
+    "namespace": "Namespace"
+  },
+  "key": {
+    "toggle": "Privaten Schlüssel einschließen",
+    "warning": "Wer diesen Schlüssel hat, kann sich als Ihre Website ausgeben. Der Export wird protokolliert und begrenzt. Halten Sie die Datei privat und löschen Sie sie danach.",
+    "confirm": "Zur Bestätigung {{name}} eingeben",
+    "off": "Es werden nur das Zertifikat und seine Kette exportiert, kein Schlüssel."
+  },
+  "cancel": "Abbrechen",
+  "download": "Herunterladen",
+  "preparing": "Wird vorbereitet...",
+  "done": "{{file}} exportiert",
+  "button": "Exportieren"
 }

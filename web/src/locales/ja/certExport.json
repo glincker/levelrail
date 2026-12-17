@@ -1,3 +1,31 @@
 {
-  "title": "エクスポート"
+  "title": "エクスポート",
+  "description": "{{name}} をお使いのシステムに必要な形式でダウンロードします。",
+  "formatLabel": "形式",
+  "format": {
+    "pem-bundle": {
+      "name": "PEM バンドル",
+      "hint": "完全なチェーンを PEM ファイルで出力します。キーを含める場合は zip に入ります。"
+    },
+    "k8s-secret": {
+      "name": "Kubernetes シークレット",
+      "hint": "kubernetes.io/tls 型の Secret マニフェストです。"
+    }
+  },
+  "k8s": {
+    "name": "シークレット名",
+    "namePlaceholder": "ホスト名から自動設定",
+    "namespace": "ネームスペース"
+  },
+  "key": {
+    "toggle": "秘密鍵を含める",
+    "warning": "この鍵を持つ人は、あなたのサイトになりすませます。エクスポートは記録され、回数も制限されます。ファイルは非公開に保ち、使い終えたら削除してください。",
+    "confirm": "確認のため {{name}} を入力してください",
+    "off": "証明書とそのチェーンのみをエクスポートします。鍵は含まれません。"
+  },
+  "cancel": "キャンセル",
+  "download": "ダウンロード",
+  "preparing": "準備中...",
+  "done": "{{file}} をエクスポートしました",
+  "button": "エクスポート"
 }

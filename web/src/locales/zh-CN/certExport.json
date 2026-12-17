@@ -1,3 +1,31 @@
 {
-  "title": "导出"
+  "title": "导出",
+  "description": "以系统所需的格式下载 {{name}}。",
+  "formatLabel": "格式",
+  "format": {
+    "pem-bundle": {
+      "name": "PEM 包",
+      "hint": "完整证书链为 PEM 文件,包含私钥时另附在 zip 中。"
+    },
+    "k8s-secret": {
+      "name": "Kubernetes 密钥",
+      "hint": "kubernetes.io/tls 类型的 Secret 清单。"
+    }
+  },
+  "k8s": {
+    "name": "Secret 名称",
+    "namePlaceholder": "由主机名生成",
+    "namespace": "命名空间"
+  },
+  "key": {
+    "toggle": "包含私钥",
+    "warning": "任何持有此私钥的人都可以冒充你的站点。导出会被记录并限制频率。请妥善保管文件,用完后删除。",
+    "confirm": "输入 {{name}} 以确认",
+    "off": "仅导出证书及其证书链,不含私钥。"
+  },
+  "cancel": "取消",
+  "download": "下载",
+  "preparing": "准备中...",
+  "done": "已导出 {{file}}",
+  "button": "导出"
 }

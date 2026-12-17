@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
+import { DownloadGlassIcon } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
@@ -21,12 +22,14 @@ import { activeClient } from '../../lib/cliCommand'
 import { isInternalCert, isProxyManagedCert } from '../../lib/certStatus'
 import type { CertificateCenterRow } from '../../lib/certificateCenter'
 import { certBadgesFor, certDetailCommands } from '../../lib/certHub'
+import type { CertExportSource } from '../../queries/certExport'
 import { useNotificationChannelsOptional } from '../../queries/notificationChannels'
 import {
   libraryCertForHost,
   ownCertsQueryOptions,
 } from '../../queries/tlsLibrary'
 import { CertHubBadges, IssuerLogo } from './CertHubBadges'
+import { CertExportDialog } from './CertExportDialog'
 import { HttpsFixCheck } from './HttpsFixCheck'
 import { ServedHostRow } from './ServedCheck'
 
@@ -53,7 +56,9 @@ function Fact({
 
 function DetailBody({ row }: { row: CertificateCenterRow }) {
   const { t } = useTranslation('https')
+  const { t: tExport } = useTranslation('certExport')
   const [ownOpen, setOwnOpen] = useState(false)
+  const [exportOpen, setExportOpen] = useState(false)
   const channels = useNotificationChannelsOptional()
   const { cert, appName, domain } = row
   const library = libraryCertForHost(
@@ -67,6 +72,15 @@ function DetailBody({ row }: { row: CertificateCenterRow }) {
   const apps = cert?.apps?.length ? cert.apps : appName ? [appName] : []
   const sans = cert?.sans?.length ? cert.sans : [domain]
   const channelCount = channels.data?.length
+  const exportSource: CertExportSource | null = library
+    ? { kind: 'library', id: library.id }
+    : proxy || !cert
+      ? null
+      : cert.source === 'custom' && appName
+        ? { kind: 'domain', app: appName, host: domain }
+        : cert.source === 'acme'
+          ? { kind: 'acme', host: domain }
+          : null
 
   return (
     <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pb-4 text-sm">
@@ -104,12 +118,32 @@ function DetailBody({ row }: { row: CertificateCenterRow }) {
             {t('certTable.useOwn')}
           </Button>
         ) : null}
+        {exportSource ? (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setExportOpen(true)
+            }}
+          >
+            <DownloadGlassIcon className="size-4" />
+            {tExport('button')}
+          </Button>
+        ) : null}
         {proxy ? (
           <Link to="/network/proxy" className="text-xs underline">
             {t('certTable.proxyLink')}
           </Link>
         ) : null}
       </div>
+      {exportSource ? (
+        <CertExportDialog
+          open={exportOpen}
+          onOpenChange={setExportOpen}
+          source={exportSource}
+          label={library?.name ?? domain}
+        />
+      ) : null}
       {ownOpen && appName && !library ? (
         <DomainTLSCertControl appName={appName} domain={domain} />
       ) : null}
