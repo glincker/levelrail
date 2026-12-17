@@ -3,7 +3,9 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
+	"net/http"
 	"slices"
 	"strings"
 	"time"
@@ -53,8 +55,23 @@ func (rt *Router) checkImageExists(ctx context.Context, existing, desired store.
 	case errors.Is(err, imageupdate.ErrImageNotFound):
 		return "", false
 	}
-	rt.logger.Warn("api: update app: image not verified", slog.String("error", err.Error()), slog.String("name", desired.Name))
-	return "the image could not be verified in its registry, saved as given", true
+	rt.logger.Warn("api: image not verified", slog.String("error", err.Error()), slog.String("name", desired.Name))
+	return "the image could not be verified in its registry, used as given", true
+}
+
+// checkDeployImage runs checkImageExists for an image named on a deploy; cluster apps skip it, as on update.
+func (rt *Router) checkDeployImage(ctx context.Context, existing store.DesiredService, image string) (warning string, found bool) {
+	if _, ok := rt.appK8sTargetOf(ctx, existing.Name); ok {
+		return "", true
+	}
+	candidate := existing
+	candidate.Image = image
+	return rt.checkImageExists(ctx, existing, candidate)
+}
+
+func writeImageNotFound(w http.ResponseWriter, image string) {
+	writeCodedError(w, http.StatusUnprocessableEntity, "image_not_found",
+		fmt.Sprintf("image %q was not found in its registry: check the name and tag", image))
 }
 
 // imageIsLocal reports an image this server built or already holds, which no registry has to know.

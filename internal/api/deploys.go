@@ -60,6 +60,8 @@ type deployTriggerRequest struct {
 	contractDone func()
 	// release drops the caller's app lock once the desired row is saved, before notifications.
 	release func()
+	// imageWarning carries an unverified-image note into the response.
+	imageWarning string
 	// bindingReason overrides the history reason for a release deploy.
 	bindingReason string
 	// keepConfig records a rollback that keeps current settings, so a held one stays that way on approval.
@@ -91,6 +93,8 @@ type deployTriggerResult struct {
 	// CDNWarning is set when a publish, deploy or rollback could not purge the
 	// CDN cache. The publish itself succeeded.
 	CDNWarning string `json:"cdn_warning,omitempty"`
+	// Warning says the new image could not be verified; the deploy goes ahead anyway.
+	Warning string `json:"warning,omitempty"`
 	// Serving is "live" or "pending" for a Pages promote or rollback: whether the ingress
 	// already serves the new files when the call returns.
 	Serving string `json:"serving,omitempty"`
@@ -162,6 +166,15 @@ func (rt *Router) handleTriggerDeploy(w http.ResponseWriter, r *http.Request) {
 	target := *existing
 	if req.Rollback {
 		target = rt.withRollbackProcesses(r.Context(), target, "", req.Image)
+	}
+	// Rollbacks and releases restore known images, so only a newly named one is checked.
+	if !req.Rollback && req.ReleaseID == "" && req.Image != existing.Image {
+		warning, found := rt.checkDeployImage(r.Context(), *existing, req.Image)
+		if !found {
+			writeImageNotFound(w, req.Image)
+			return
+		}
+		req.imageWarning = warning
 	}
 	rt.applyDeploy(w, r, target, req, "")
 }
@@ -260,7 +273,7 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 		if lintNote != "" {
 			rt.recordAppEvent(r, store.AppEvent{AppName: name, Kind: store.AppEventMigrationCheck, Title: "Migration safety warning", Detail: lintNote})
 		}
-		writeJSON(w, http.StatusAccepted, deployTriggerResult{PendingApproval: &approval})
+		writeJSON(w, http.StatusAccepted, deployTriggerResult{PendingApproval: &approval, Warning: req.imageWarning})
 		return
 	}
 
@@ -280,7 +293,7 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 		}
 		res := toAppResource(updated)
 		rt.attachSecretPolicy(r.Context(), &res, updated)
-		writeJSON(w, http.StatusAccepted, deployTriggerResult{appResource: &res})
+		writeJSON(w, http.StatusAccepted, deployTriggerResult{appResource: &res, Warning: req.imageWarning})
 		return
 	}
 
@@ -337,7 +350,7 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 		trigger = cdn.TriggerRollback
 	}
 	// Purged on accept so the edge stops serving the old release's pages as the swap starts.
-	writeJSON(w, http.StatusAccepted, deployTriggerResult{appResource: &res, DeployID: attemptID, CDNWarning: rt.deployPurgeWarning(r.Context(), name, trigger)})
+	writeJSON(w, http.StatusAccepted, deployTriggerResult{appResource: &res, DeployID: attemptID, CDNWarning: rt.deployPurgeWarning(r.Context(), name, trigger), Warning: req.imageWarning})
 }
 
 // recordOperatorRollback marks the newest attempt as an operator's choice so

@@ -2,7 +2,6 @@ package api
 
 import (
 	"errors"
-	"fmt"
 	"log/slog"
 	"maps"
 	"net/http"
@@ -176,8 +175,7 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 		candidate.RegistryCredentialID = credentialID
 		var found bool
 		if imageWarning, found = rt.checkImageExists(r.Context(), *existing, candidate); !found {
-			writeCodedError(w, http.StatusUnprocessableEntity, "image_not_found",
-				fmt.Sprintf("image %q was not found in its registry: check the name and tag", desired.Image))
+			writeImageNotFound(w, desired.Image)
 			return
 		}
 	}
