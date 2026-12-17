@@ -456,3 +456,40 @@ levelrail-cli certs hooks test --host nas.example.com  # send a test event
 ```
 
 Both need the root ability. The test sends the host's current certificate with `test` set (`CERT_TEST=true` in pipelines), so subscribed webhooks receive it and pipelines that set `hosts` run. Each caller can send one test a minute. It is recorded in the audit log. The API is `GET /api/v1/tls/renewal-hooks` and `POST /api/v1/tls/renewal-hooks/test`.
+
+## Export a certificate
+
+Take a certificate out of Levelrail for another server, a load balancer or a Kubernetes cluster. Open a certificate in Domains > Certificates and press Export, or use the CLI:
+
+```bash
+levelrail-cli certs export --library <id> -o site.pem                       # chain only
+levelrail-cli certs export --host nas.example.com --include-key --yes       # zip with fullchain.pem and privkey.pem
+levelrail-cli certs export --library <id> --format k8s-secret --name site-tls --namespace web --include-key --yes -o secret.yaml
+```
+
+Formats are `pem-bundle` and `k8s-secret` (a `kubernetes.io/tls` Secret). The private key is only included when you ask for it and confirm, which needs the root ability, is rate limited by `tls.export.key_per_minute` and is written to the audit log with the certificate fingerprint (never the key). Per-app access rules apply: a denied app's certificates are not found. The CLI writes files readable by you only and does not overwrite an existing file unless `--force` is given with `-o`. The API is `POST /api/v1/tls/export`.
+
+## Import a folder of certificates
+
+Moving from another server usually means a folder of mixed files. In Domains > Certificates > Library, press Import certificates and drop the folder (or pick files). Levelrail reads PEM, DER and PKCS#7 files in the browser, pairs each certificate with its private key by public key, and attaches intermediates by issuer. Each row shows the names it covers, its expiry, and whether the key and chain were found. Rename rows, press Validate all, then Import. Certificates without a matching key cannot be imported, and stray keys are ignored. Keys stay in the browser until you import and are dropped when the dialog closes. Encrypted keys and PFX files are not read here: convert them to PEM first.
+
+## Rotate many certificates at once
+
+Use this when a private key leaked or a CA is no longer trusted. Pick the certificates, review the plan, then run it. Needs the root ability.
+
+- Dashboard: in Domains > Certificates, press Select, tick hosts and press Rotate. In Own certificates, use the row menu: Rotate this certificate, or Rotate all from this issuer. In the dialog, "Also everything using this key" and "Also everything from this issuer" widen the selection.
+- CLI: `levelrail-cli certs rotate plan --issuer "Old CA"`, then `certs rotate apply --issuer "Old CA" --wait`. Flags: `--library`, `--domain`, `--issuer`, `--key-fingerprint`, `--all`, `--dry-run`, `--continue-on-error`, `--confirm-lost-hosts`, `--cert-file` and `--key-file` (one `--library` only).
+- API: `POST /api/v1/tls/rotate/plan`, `POST /api/v1/tls/rotate/apply`, `GET /api/v1/tls/rotate/{job}`.
+
+What each certificate gets: automatic hosts request a new certificate now; library certificates with new files are swapped with the handshake check and rolled back on failure; library certificates without files get a new key and a signing request for your CA (a pending task); hand uploaded host certificates wait for a new upload (a pending task). The job stops at the first failure unless continue on error is set. Each step is audited without key material.
+
+Runtime settings: `tls.rotate.max_items`, `tls.rotate.item_timeout_seconds`, `tls.rotate.jobs_kept`.
+
+## Expiry calendar and weekly digest
+
+Subscribe a calendar app to every certificate expiry (library, uploaded, automatic, internal CA root).
+
+- Make a feed: `levelrail-cli certs calendar token create --name "Work" --scope counts|names`. The address is shown once; only a hash is stored. `names` lists hosts, `counts` keeps titles generic.
+- `levelrail-cli certs calendar token list|revoke <id>`, `levelrail-cli certs calendar url --feed-token T`.
+- Feed: `GET /api/v1/tls/calendar.ics?token=T` (no other login, rate limited per client, unknown or revoked tokens get 404). Reminders come from `tls.calendar.alarm_days` (default 14:3).
+- Weekly digest: off by default. Settings `tls.digest.enabled`, `weekday`, `hour`, `days_ahead`, `channel_ids`. Test with `levelrail-cli certs digest test` or `POST /api/v1/tls/digest/test`.
