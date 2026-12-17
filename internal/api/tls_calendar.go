@@ -24,6 +24,7 @@ const (
 	auditActionTLSCalendarTokenCreate = "tls_calendar.token_create"
 	auditActionTLSCalendarTokenRevoke = "tls_calendar.token_revoke"
 
+	tlsCalendarFeedPrefix  = "/api/v1/hooks/tls-calendar/"
 	tlsCalendarTokenPrefix = "lrcal_"
 	maxTLSCalendarBody     = 4 << 10
 	maxTLSCalendarName     = 80
@@ -79,7 +80,7 @@ func (rt *Router) tlsCalendarLimiter() *apiRateLimiter {
 
 func (rt *Router) registerTLSCalendarRoutes(mux *http.ServeMux) {
 	// ref: 3b7d1e04a9c2
-	mux.HandleFunc("GET /api/v1/tls/calendar.ics", rt.handleTLSCalendarFeed)
+	mux.HandleFunc("GET /api/v1/hooks/tls-calendar/{token}", rt.handleTLSCalendarFeed)
 	mux.HandleFunc("GET /api/v1/tls/calendar/tokens", rt.requireAbility(AbilityRoot, rt.handleListTLSCalendarTokens))
 	mux.HandleFunc("POST /api/v1/tls/calendar/tokens", rt.requireAbility(AbilityRoot, rt.writeBudget(rt.handleCreateTLSCalendarToken)))
 	mux.HandleFunc("DELETE /api/v1/tls/calendar/tokens/{id}", rt.requireAbility(AbilityRoot, rt.writeBudget(rt.handleRevokeTLSCalendarToken)))
@@ -156,7 +157,7 @@ func (rt *Router) handleCreateTLSCalendarToken(w http.ResponseWriter, r *http.Re
 	}
 	rt.auditTLSCalendar(r, auditActionTLSCalendarTokenCreate, t, http.StatusCreated)
 	writeJSON(w, http.StatusCreated, tlsCalendarTokenCreated{
-		tlsCalendarTokenResource: tlsCalendarResource(t), Token: plain, Path: "/api/v1/tls/calendar.ics?token=" + plain,
+		tlsCalendarTokenResource: tlsCalendarResource(t), Token: plain, Path: tlsCalendarFeedPrefix + plain,
 	})
 }
 
@@ -244,7 +245,7 @@ func (rt *Router) handleTLSCalendarFeed(w http.ResponseWriter, r *http.Request) 
 		writeError(w, http.StatusNotFound, "not found")
 		return
 	}
-	presented := r.URL.Query().Get("token")
+	presented := r.PathValue("token")
 	tokens, err := s.ListTLSCalendarTokens(r.Context())
 	if err != nil {
 		rt.internalError(w, "api: calendar feed: list tokens failed", err)

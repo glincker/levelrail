@@ -48,7 +48,7 @@ func (c *Client) RevokeTLSCalendarToken(ctx context.Context, id string) error {
 
 // TLSCalendarURL builds the feed URL for a token.
 func (c *Client) TLSCalendarURL(token string) string {
-	return c.baseURL + "/api/v1/tls/calendar.ics?token=" + url.QueryEscape(token)
+	return c.baseURL + "/api/v1/hooks/tls-calendar/" + url.PathEscape(token)
 }
 
 // TestTLSDigest sends the certificate digest to the chosen channels now.

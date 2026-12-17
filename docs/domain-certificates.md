@@ -491,5 +491,5 @@ Subscribe a calendar app to every certificate expiry (library, uploaded, automat
 
 - Make a feed: `levelrail-cli certs calendar token create --name "Work" --scope counts|names`. The address is shown once; only a hash is stored. `names` lists hosts, `counts` keeps titles generic.
 - `levelrail-cli certs calendar token list|revoke <id>`, `levelrail-cli certs calendar url --feed-token T`.
-- Feed: `GET /api/v1/tls/calendar.ics?token=T` (no other login, rate limited per client, unknown or revoked tokens get 404). Reminders come from `tls.calendar.alarm_days` (default 14:3).
+- Feed: `GET /api/v1/hooks/tls-calendar/T` (no other login, rate limited per client, unknown or revoked tokens get 404). Reminders come from `tls.calendar.alarm_days` (default 14:3).
 - Weekly digest: off by default. Settings `tls.digest.enabled`, `weekday`, `hour`, `days_ahead`, `channel_ids`. Test with `levelrail-cli certs digest test` or `POST /api/v1/tls/digest/test`.
