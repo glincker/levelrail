@@ -120,6 +120,8 @@
       "proxy": "Прокси"
     },
     "daysLeft_one": "Остался {{count}} день",
+    "daysLeft_few": "Осталось {{count}} дня",
+    "daysLeft_many": "Осталось {{count}} дней",
     "daysLeft_other": "Осталось {{count}} дн.",
     "nextRun": "Следующий {{time}}",
     "lastRunAt": "Последний запуск {{time}}"
