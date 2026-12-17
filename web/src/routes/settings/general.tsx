@@ -6,17 +6,13 @@ import { BrandMarkGlyph } from '../../components/BrandMarkGlyph'
 import { Badge } from '@/components/ui/badge'
 import { updatesQueryOptions } from '../../queries/updates'
 import {
-  ActivityGlassIcon,
   ArrowRightGlassIcon,
   BookOpenGlassIcon,
   CircleCheckGlassIcon,
   CircleXGlassIcon,
-  GlobeGlassIcon,
-  KeyGlassIcon,
   LayersGlassIcon,
   LinkGlassIcon,
   MailGlassIcon,
-  PaletteGlassIcon,
   ServerGlassIcon,
 } from '@thesvg/ui-react'
 import { CircleQuestionMarkGlassIcon } from '@thesvg/ui-react'
@@ -35,7 +31,11 @@ import {
   systemStatusQueryOptions,
   useSystemStatus,
 } from '../../queries/systemStatus'
-import { certificatesQueryOptions } from '../../queries/certificates'
+import {
+  certificatesQueryOptions,
+  useCertificates,
+} from '../../queries/certificates'
+import { formatBytes } from '@/lib/format'
 import { GeneralPageShell } from '../../components/settings/GeneralPageShell'
 import { DockerCleanupFallbackCard } from '../../components/DockerCleanupFallbackCard'
 import { DeployUrlCopiesCard } from '../../components/DeployUrlCopiesCard'
@@ -114,25 +114,26 @@ function GeneralSettingsSkeleton() {
 function ConfiguredRow({
   label,
   configured,
-  trueLabel = 'Configured',
-  falseLabel = 'Not configured',
+  trueLabel,
+  falseLabel,
 }: {
   label: string
   configured: boolean
   trueLabel?: string
   falseLabel?: string
 }) {
+  const { t } = useTranslation('settings')
   return (
     <SettingRow label={label}>
       {configured ? (
         <span className="inline-flex items-center gap-1.5 text-sm text-green-700 dark:text-green-400">
           <CircleCheckGlassIcon className="size-5 text-tone-success" />
-          {trueLabel}
+          {trueLabel ?? t('general.sections.features.configured')}
         </span>
       ) : (
         <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
           <CircleXGlassIcon className="size-5 text-tone-danger" />
-          {falseLabel}
+          {falseLabel ?? t('general.sections.features.notConfigured')}
         </span>
       )}
     </SettingRow>
@@ -216,6 +217,30 @@ function GeneralSettingsPage() {
     status.docker_connected,
   ]
   const configuredCount = featureFlags.filter(Boolean).length
+  const brand = useBrand()
+  const updates = useQuery(updatesQueryOptions())
+  const { data: certificates } = useCertificates()
+  const platformName = brand.ShortName || brand.Name
+  const platformSummary = updates.data
+    ? `${platformName} ${updates.data.current_version}`
+    : platformName
+  const certAtRisk = certificates.filter((c) => c.status !== 'healthy').length
+  const certSummary =
+    certificates.length === 0
+      ? t('general.sections.certificates.none')
+      : t('general.sections.certificates.summary', {
+          healthy: certificates.length - certAtRisk,
+          total: certificates.length,
+        })
+  const total = status.data_dir_total_bytes
+  const free = status.data_dir_free_bytes
+  const diskSummary =
+    total && free
+      ? t('general.sections.storage.summary', {
+          used: formatBytes(total - free),
+          total: formatBytes(total),
+        })
+      : null
 
   return (
     <GeneralPageShell>
@@ -223,21 +248,15 @@ function GeneralSettingsPage() {
         <div className="space-y-3">
           <SettingsPageIndex label={t('general.sections.index')} />
           <SettingsSectionList>
-            <SettingsSection
-              id="health"
-              icon={<ActivityGlassIcon size="1.4em" />}
-              title={t('general.sections.health.title')}
-            >
-              <div className="space-y-(--glinr-page-gap)">
-                <DecisionEngineChip />
-                <SettingsHealthCard />
-              </div>
-            </SettingsSection>
+            <SettingsHealthCard>
+              <DecisionEngineChip />
+            </SettingsHealthCard>
 
             <SettingsSection
               id="platform"
               icon={<BrandMarkGlyph />}
               title={t('general.sections.platform.title')}
+              summary={platformSummary}
             >
               <PlatformCard />
             </SettingsSection>
@@ -255,22 +274,22 @@ function GeneralSettingsPage() {
             >
               <SettingRows>
                 <ConfiguredRow
-                  label="Secrets (encrypted env vars)"
+                  label={t('general.sections.features.secrets')}
                   configured={status.secrets_configured}
                 />
                 <ConfiguredRow
-                  label="Metrics and logs"
+                  label={t('general.sections.features.telemetry')}
                   configured={status.telemetry_configured}
                 />
                 <ConfiguredRow
-                  label="Alert rules"
+                  label={t('general.sections.features.alerts')}
                   configured={status.alerts_configured}
                 />
                 <ConfiguredRow
-                  label="Docker daemon"
+                  label={t('general.sections.features.docker')}
                   configured={status.docker_connected}
-                  trueLabel="Connected"
-                  falseLabel="Not connected"
+                  trueLabel={t('general.sections.features.connected')}
+                  falseLabel={t('general.sections.features.notConnected')}
                 />
                 {!status.docker_connected && status.docker_error ? (
                   <p className="py-3 text-xs text-muted-foreground">
@@ -280,62 +299,43 @@ function GeneralSettingsPage() {
               </SettingRows>
             </SettingsSection>
 
-            <SettingsSection
-              id="mode"
-              icon={<LinkGlassIcon size="1.4em" />}
-              title={t('general.sections.mode.title')}
-            >
-              <ModeSettingsCard />
-            </SettingsSection>
+            <ModeSettingsCard />
 
             <SettingsSection
               id="appearance"
               icon={<ArrowRightGlassIcon size="1.4em" />}
               title={t('general.sections.appearance.title')}
+              summary={t('generalPage.appearanceLink.description')}
             >
-              <AppearanceLinkCard />
+              <AppearanceLinkCard embedded />
             </SettingsSection>
 
-            <SettingsSection
-              id="storage"
-              icon={<ServerGlassIcon size="1.4em" />}
-              title={t('general.sections.storage.title')}
-            >
-              <DiskUsageCard status={status} />
-            </SettingsSection>
+            {diskSummary ? (
+              <SettingsSection
+                id="storage"
+                icon={<ServerGlassIcon size="1.4em" />}
+                title={t('general.sections.storage.title')}
+                summary={diskSummary}
+              >
+                <DiskUsageCard status={status} />
+              </SettingsSection>
+            ) : null}
 
-            <SettingsSection
-              id="docker"
-              icon={<LayersGlassIcon size="1.4em" />}
-              title={t('general.sections.docker.title')}
-            >
-              {status.docker_disk_usage ? (
-                <DockerDiskUsageCard usage={status.docker_disk_usage} />
-              ) : (
-                <DockerCleanupFallbackCard />
-              )}
-            </SettingsSection>
+            {status.docker_disk_usage ? (
+              <DockerDiskUsageCard usage={status.docker_disk_usage} />
+            ) : (
+              <DockerCleanupFallbackCard />
+            )}
 
-            <SettingsSection
-              id="branding"
-              icon={<PaletteGlassIcon size="1.4em" />}
-              title={t('general.sections.branding.title')}
-            >
-              <BrandSettingsCard />
-            </SettingsSection>
+            <BrandSettingsCard />
 
-            <SettingsSection
-              id="deploy"
-              icon={<GlobeGlassIcon size="1.4em" />}
-              title={t('general.sections.deploy.title')}
-            >
-              <DeployUrlCopiesCard />
-            </SettingsSection>
+            <DeployUrlCopiesCard />
 
             <SettingsSection
               id="volumes"
               icon={<LayersGlassIcon size="1.4em" />}
               title={t('general.sections.volumes.title')}
+              summary={t('general.sections.volumes.summary')}
             >
               <Suspense fallback={null}>
                 <OrphanedVolumesCard />
@@ -346,22 +346,27 @@ function GeneralSettingsPage() {
               id="certificates"
               icon={<LinkGlassIcon size="1.4em" />}
               title={t('general.sections.certificates.title')}
+              summary={certSummary}
+              attention={
+                certAtRisk > 0
+                  ? {
+                      label: t('general.sections.certificates.attention', {
+                        count: certAtRisk,
+                      }),
+                    }
+                  : undefined
+              }
             >
-              <CertificatesCard />
+              <CertificatesCard embedded />
             </SettingsSection>
 
             {status.secrets_configured ? (
-              <SettingsSection
-                id="secrets"
-                icon={<KeyGlassIcon size="1.4em" />}
-                title={t('general.sections.secrets.title')}
-              >
-                <MasterKeyCard />
+              <MasterKeyCard>
                 <Suspense fallback={null}>
                   <EncryptionKeysCard />
                   <SecretBindingCard />
                 </Suspense>
-              </SettingsSection>
+              </MasterKeyCard>
             ) : null}
           </SettingsSectionList>
           <PanelHost slot="settings" />

@@ -1,13 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { GlobeGlassIcon } from '@thesvg/ui-react'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -19,6 +12,7 @@ import {
   type DeployUrlCopies,
   type DeployUrlCopiesMode,
 } from '../queries/deployUrlCopies'
+import { SettingsSection } from './settingsKit/SettingsSection'
 import { SettingsFormAlerts } from './SettingsCard'
 
 export function DeployUrlCopiesCard() {
@@ -51,18 +45,21 @@ function DeployUrlCopiesForm({ settings }: { settings: DeployUrlCopies }) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <GlobeGlassIcon className="size-5" aria-hidden="true" />
-          {t('deployUrlCopies.title')}
-          <Badge variant="outline">
-            {t(`deployUrlCopies.source.${settings.source}`)}
-          </Badge>
-        </CardTitle>
-        <CardDescription>{t('deployUrlCopies.description')}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <SettingsSection
+      id="deploy"
+      icon={<GlobeGlassIcon size="1.4em" />}
+      title={t('general.sections.deploy.title')}
+      description={t('deployUrlCopies.description')}
+      summary={t(`deployUrlCopies.modes.${settings.mode}.label`)}
+      modified={settings.source === 'stored'}
+      keywords={t('general.sections.deploy.keywords')}
+      status={
+        <Badge variant="outline">
+          {t(`deployUrlCopies.source.${settings.source}`)}
+        </Badge>
+      }
+    >
+      <div className="space-y-4 px-4 py-3">
         <div
           role="radiogroup"
           aria-label={t('deployUrlCopies.modeLabel')}
@@ -114,7 +111,7 @@ function DeployUrlCopiesForm({ settings }: { settings: DeployUrlCopies }) {
             })}
           </Button>
         </div>
-      </CardContent>
+      </div>
       <ConfirmDialog
         open={confirmPublic}
         onOpenChange={setConfirmPublic}
@@ -126,6 +123,6 @@ function DeployUrlCopiesForm({ settings }: { settings: DeployUrlCopies }) {
         error={update.error?.message ?? null}
         onConfirm={() => apply('public')}
       />
-    </Card>
+    </SettingsSection>
   )
 }

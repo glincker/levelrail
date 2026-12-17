@@ -1,11 +1,7 @@
 import { LayersGlassIcon } from '@thesvg/ui-react'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from '@/components/ui/card'
+import { useTranslation } from 'react-i18next'
+import { SettingRow } from '../settingsKit/SettingRow'
+import { SettingsSection } from '../settingsKit/SettingsSection'
 import { formatBytes } from '@/lib/format'
 import type { DockerDiskUsage } from '@/queries/systemStatus'
 import { CleanUpDockerDialog } from '@/components/CleanUpDockerDialog'
@@ -21,71 +17,74 @@ function DockerUsageRow({
   reclaimableBytes: number
 }) {
   return (
-    <div className="flex items-center justify-between py-1.5 text-sm">
-      <span className="text-foreground">{label}</span>
-      <span className="text-muted-foreground">
-        {formatBytes(totalBytes)}
-        {reclaimableBytes > 0 ? (
-          <span className="ml-1.5 text-xs">
-            ({formatBytes(reclaimableBytes)} reclaimable)
-          </span>
-        ) : null}
-      </span>
-    </div>
+    <SettingRow
+      label={label}
+      control={
+        <span className="text-sm text-muted-foreground">
+          {formatBytes(totalBytes)}
+          {reclaimableBytes > 0 ? (
+            <span className="ml-1.5 text-xs">
+              ({formatBytes(reclaimableBytes)} reclaimable)
+            </span>
+          ) : null}
+        </span>
+      }
+    />
   )
 }
 
 export function DockerDiskUsageCard({ usage }: { usage: DockerDiskUsage }) {
+  const { t } = useTranslation('settings')
+  const total =
+    usage.images_total_bytes +
+    usage.containers_total_bytes +
+    usage.volumes_total_bytes +
+    usage.build_cache_total_bytes
+  const reclaimable =
+    usage.images_reclaimable_bytes +
+    usage.containers_reclaimable_bytes +
+    usage.volumes_reclaimable_bytes +
+    usage.build_cache_reclaimable_bytes
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-              <LayersGlassIcon className="size-5" />
-            </div>
-            <div>
-              <CardTitle>Docker storage</CardTitle>
-              <CardDescription>
-                Space claimed by images, containers, volumes, and build cache on
-                this daemon.
-              </CardDescription>
-            </div>
-          </div>
-          <CleanUpDockerDialog />
-        </div>
-      </CardHeader>
-      <CardContent className="divide-y divide-border">
-        <DockerUsageRow
-          label="Images"
-          totalBytes={usage.images_total_bytes}
-          reclaimableBytes={usage.images_reclaimable_bytes}
-        />
-        <DockerUsageRow
-          label="Containers"
-          totalBytes={usage.containers_total_bytes}
-          reclaimableBytes={usage.containers_reclaimable_bytes}
-        />
-        <DockerUsageRow
-          label="Volumes"
-          totalBytes={usage.volumes_total_bytes}
-          reclaimableBytes={usage.volumes_reclaimable_bytes}
-        />
-        <DockerUsageRow
-          label="Build cache"
-          totalBytes={usage.build_cache_total_bytes}
-          reclaimableBytes={usage.build_cache_reclaimable_bytes}
-        />
-      </CardContent>
-      <CardContent className="pt-0">
-        <p className="text-xs text-muted-foreground">
-          &ldquo;Reclaimable&rdquo; includes every currently unused resource,
-          Docker&apos;s own accounting. Clean up now is more conservative: it
-          only removes dangling images and anonymous volumes, never a tagged
-          image kept for rollback or a named database volume, so the amount
-          actually freed can be less than the reclaimable figure above.
-        </p>
-      </CardContent>
-    </Card>
+    <SettingsSection
+      id="docker"
+      icon={<LayersGlassIcon size="1.4em" />}
+      title={t('general.sections.docker.title')}
+      description={t('general.sections.docker.description')}
+      summary={t('general.sections.docker.summary', {
+        total: formatBytes(total),
+        reclaimable: formatBytes(reclaimable),
+      })}
+      keywords={t('general.sections.docker.keywords')}
+      actions={<CleanUpDockerDialog />}
+    >
+      <DockerUsageRow
+        label="Images"
+        totalBytes={usage.images_total_bytes}
+        reclaimableBytes={usage.images_reclaimable_bytes}
+      />
+      <DockerUsageRow
+        label="Containers"
+        totalBytes={usage.containers_total_bytes}
+        reclaimableBytes={usage.containers_reclaimable_bytes}
+      />
+      <DockerUsageRow
+        label="Volumes"
+        totalBytes={usage.volumes_total_bytes}
+        reclaimableBytes={usage.volumes_reclaimable_bytes}
+      />
+      <DockerUsageRow
+        label="Build cache"
+        totalBytes={usage.build_cache_total_bytes}
+        reclaimableBytes={usage.build_cache_reclaimable_bytes}
+      />
+      <p className="px-4 py-3 text-xs text-muted-foreground">
+        &ldquo;Reclaimable&rdquo; includes every currently unused resource,
+        Docker&apos;s own accounting. Clean up now is more conservative: it only
+        removes dangling images and anonymous volumes, never a tagged image kept
+        for rollback or a named database volume, so the amount actually freed
+        can be less than the reclaimable figure above.
+      </p>
+    </SettingsSection>
   )
 }

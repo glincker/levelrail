@@ -72,8 +72,47 @@ function CertificateRow({ cert }: { cert: CertificateStatus }) {
 // treats "a cert renewal fails silently at 3am" as its central risk;
 // this card is the glanceable surface that makes an at-risk certificate
 // visible before that happens.
-export function CertificatesCard() {
+export function CertificatesCard({
+  embedded = false,
+}: {
+  /** Drops the card chrome and header when a settings section already supplies them. */
+  embedded?: boolean
+}) {
   const { data: certificates } = useCertificates()
+
+  const manage = (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      render={<Link to="/domains/certificates" />}
+    >
+      Manage
+    </Button>
+  )
+  const list =
+    certificates.length === 0 ? (
+      <p className="text-sm text-muted-foreground">
+        No certificates issued yet.
+      </p>
+    ) : (
+      certificates.map((cert) => (
+        <CertificateRow key={cert.domain} cert={cert} />
+      ))
+    )
+
+  if (embedded) {
+    return (
+      <div className="space-y-1 px-4 py-3">
+        <div className="flex justify-end">{manage}</div>
+        <div
+          className={certificates.length > 0 ? 'divide-y divide-border' : ''}
+        >
+          {list}
+        </div>
+      </div>
+    )
+  }
 
   return (
     <Card>
@@ -92,29 +131,12 @@ export function CertificatesCard() {
             </CardDescription>
           </div>
         </div>
-        <CardAction>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            render={<Link to="/domains/certificates" />}
-          >
-            Manage
-          </Button>
-        </CardAction>
+        <CardAction>{manage}</CardAction>
       </CardHeader>
       <CardContent
         className={certificates.length > 0 ? 'divide-y divide-border' : ''}
       >
-        {certificates.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No certificates issued yet.
-          </p>
-        ) : (
-          certificates.map((cert) => (
-            <CertificateRow key={cert.domain} cert={cert} />
-          ))
-        )}
+        {list}
       </CardContent>
     </Card>
   )
