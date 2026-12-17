@@ -63,7 +63,11 @@ function useLocationHash(): string {
   return useSyncExternalStore(
     (cb) => {
       window.addEventListener('hashchange', cb)
-      const off = router?.subscribe('onResolved', cb)
+      // Partial router mocks in tests have no subscribe.
+      const off =
+        typeof router?.subscribe === 'function'
+          ? router.subscribe('onResolved', cb)
+          : undefined
       return () => {
         window.removeEventListener('hashchange', cb)
         off?.()
