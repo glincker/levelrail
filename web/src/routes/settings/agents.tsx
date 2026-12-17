@@ -12,6 +12,7 @@ import { useBrand } from '../../hooks/useBrand'
 import { AgentIdentitiesCard } from '../../components/agents/AgentIdentitiesCard'
 import { AgentConnectCard } from '../../components/agents/AgentConnectCard'
 import { AgentSignInRequestsCard } from '../../components/agents/AgentSignInRequestsCard'
+import { CreateAgentTokenDialog } from '../../components/agents/CreateAgentTokenDialog'
 import { AgentTokensCard } from '../../components/agents/AgentTokensCard'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { useTranslation } from 'react-i18next'
@@ -132,6 +133,8 @@ function AgentsPage() {
                 ns: 'settingsSections',
                 count: agentTokenCount,
               })}
+              persistentActions
+              actions={<CreateAgentTokenDialog />}
               keywords="token revoke scope audit"
             >
               <AgentTokensCard embedded tokens={tokens} />

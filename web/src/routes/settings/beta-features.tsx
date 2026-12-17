@@ -10,6 +10,7 @@ import {
   SettingsSectionList,
 } from '../../components/settingsKit/settingsPage'
 import { SettingsSection } from '../../components/settingsKit/SettingsSection'
+import { holdInView } from '../../components/settingsKit/holdInView'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { toast } from '@/components/ui/toast'
 import { BetaFeatureCard } from '@/components/settings/BetaFeatureCard'
@@ -70,9 +71,14 @@ function BetaFeaturesPage() {
 
   useEffect(() => {
     if (!focus) return
-    document
-      .getElementById(`feature-${focus}`)
-      ?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
+    const el = document.getElementById(`feature-${focus}`)
+    if (!el) return
+    // Holds the row in view while sections above it finish laying out; plain scroll where observers are missing.
+    if (typeof ResizeObserver === 'undefined' || !window.matchMedia) {
+      el.scrollIntoView?.({ block: 'center' })
+      return
+    }
+    return holdInView(el)
   }, [focus, features.length])
 
   function toggle(id: string, name: string, enabled: boolean) {

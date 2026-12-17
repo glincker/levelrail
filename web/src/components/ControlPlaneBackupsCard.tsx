@@ -287,8 +287,8 @@ export function ControlPlaneBackupsCard() {
     <SettingsSection
       id="snapshots"
       icon={<DatabaseGlassIcon size="1.4em" aria-hidden="true" />}
-      title="Control plane backups"
-      description="Consistent snapshots of this instance's own database."
+      title={ts('controlPlaneBackupPage.sections.snapshots.title')}
+      description={ts('controlPlaneBackupPage.sections.snapshots.description')}
       summary={ts('controlPlaneBackupPage.sections.snapshots.summary', {
         count: backups.length,
       })}

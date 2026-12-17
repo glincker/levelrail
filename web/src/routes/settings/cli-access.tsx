@@ -168,6 +168,7 @@ function CliAccessPage() {
                     }
                   : undefined
               }
+              modified={Boolean(highlightUserCode)}
               keywords="device code approve deny login"
             >
               <div className="px-4 py-3">

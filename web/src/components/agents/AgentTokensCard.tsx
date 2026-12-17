@@ -84,7 +84,7 @@ export function AgentTokensCard({
   embedded = false,
 }: {
   tokens: TokenResource[]
-  /** Drops the card chrome and header when a settings section supplies them. */
+  /** Drops the card chrome, header and create button; the section header carries the button. */
   embedded?: boolean
 }) {
   const { t } = useTranslation('common')
@@ -116,12 +116,7 @@ export function AgentTokensCard({
   )
   if (embedded) {
     return (
-      <div className="space-y-3 px-4 py-3">
-        <div className="flex justify-end">
-          <CreateAgentTokenDialog />
-        </div>
-        {content}
-      </div>
+      <div className="space-y-3 px-4 py-3">{content}</div>
     )
   }
 
