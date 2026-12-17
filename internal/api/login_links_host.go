@@ -96,9 +96,13 @@ func LoginLinkPath(token string) string {
 
 // MintHostLoginLink mints a single-use login link with host authority: the
 // caller proved it by opening the data directory. userRef empty means the setup admin.
-// hostUser is the OS account that ran the command, recorded as the creator when known.
 // eng may be nil, as for a router without an auth engine.
-func MintHostLoginLink(ctx context.Context, db HostLoginLinkStore, eng *authengine.Engine, settings HostLoginLinkSettings, userRef string, ttl time.Duration, now time.Time, hostUser ...string) (HostLoginLink, error) {
+func MintHostLoginLink(ctx context.Context, db HostLoginLinkStore, eng *authengine.Engine, settings HostLoginLinkSettings, userRef string, ttl time.Duration, now time.Time) (HostLoginLink, error) {
+	return MintHostLoginLinkAs(ctx, db, eng, settings, userRef, "", ttl, now)
+}
+
+// MintHostLoginLinkAs also records hostUser, the OS account the host reports ran the command.
+func MintHostLoginLinkAs(ctx context.Context, db HostLoginLinkStore, eng *authengine.Engine, settings HostLoginLinkSettings, userRef, hostUser string, ttl time.Duration, now time.Time) (HostLoginLink, error) {
 	if ttl < 0 || (ttl > 0 && ttl < time.Second) || ttl > HostLoginLinkMaxTTL {
 		return HostLoginLink{}, ErrHostLoginLinkTTL
 	}
@@ -165,7 +169,7 @@ func MintHostLoginLink(ctx context.Context, db HostLoginLinkStore, eng *authengi
 	if err != nil {
 		return HostLoginLink{}, err
 	}
-	osUser := cleanHostOSUser(strings.Join(hostUser, ""))
+	osUser := cleanHostOSUser(hostUser)
 	now = now.UTC()
 	link := store.LoginLink{
 		ID: id, TokenHash: hashToken(plaintext), UserID: target.ID, MintedBy: minter,

@@ -70,11 +70,12 @@ type loginLinkSummary struct {
 	ID     string `json:"id"`
 	UserID string `json:"user_id"`
 	Email  string `json:"email"`
-	// MintedBy is an account email, or "host" for a link made on the server host.
-	MintedBy  string    `json:"minted_by"`
-	HostUser  string    `json:"host_user,omitempty"`
-	CreatedAt time.Time `json:"created_at"`
-	ExpiresAt time.Time `json:"expires_at"`
+	// MintedBy is an account email, or "host"; only MintedOnHost tells the two apart.
+	MintedBy     string    `json:"minted_by"`
+	MintedOnHost bool      `json:"minted_on_host"`
+	HostUser     string    `json:"host_user,omitempty"`
+	CreatedAt    time.Time `json:"created_at"`
+	ExpiresAt    time.Time `json:"expires_at"`
 }
 
 type redeemLoginLinkRequest struct {
@@ -356,7 +357,7 @@ func (rt *Router) handleListLoginLinks(w http.ResponseWriter, r *http.Request) {
 			minter = HostLoginLinkActor
 		}
 		out = append(out, loginLinkSummary{
-			ID: l.ID, UserID: l.UserID, Email: emails[l.UserID], MintedBy: minter, HostUser: l.HostOSUser,
+			ID: l.ID, UserID: l.UserID, Email: emails[l.UserID], MintedBy: minter, MintedOnHost: l.MintedOnHost, HostUser: l.HostOSUser,
 			CreatedAt: l.CreatedAt, ExpiresAt: l.ExpiresAt,
 		})
 	}

@@ -21,7 +21,7 @@ func TestMintHostLoginLinkRecordsHostAsMinter(t *testing.T) {
 	if err := db.CreateUser(ctx, store.User{ID: "u1", Email: "admin@example.test", Abilities: []string{AbilityRoot}, IsFirstUser: true, CreatedAt: time.Now()}); err != nil {
 		t.Fatal(err)
 	}
-	minted, err := MintHostLoginLink(ctx, db, nil, runtimesettings.New(db, nil), "", 0, time.Now(), "alice\n")
+	minted, err := MintHostLoginLinkAs(ctx, db, nil, runtimesettings.New(db, nil), "", "alice\n", 0, time.Now())
 	if err != nil {
 		t.Fatal(err)
 	}

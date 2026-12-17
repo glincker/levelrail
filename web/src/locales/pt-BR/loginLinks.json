@@ -29,7 +29,7 @@
   },
   "settings": {
     "hostMinter": "Host do servidor",
-    "hostMinterUser": "Host do servidor ({{user}})",
+    "hostMinterUser": "Host do servidor, executado como {{user}}",
     "title": "Login e acesso",
     "description": "Links de acesso de uso único conectam uma pessoa sem senha ou passkey. Cada um funciona uma vez e expira rápido.",
     "adminOnly": "Somente um administrador da instância pode criar ou revogar links de acesso.",

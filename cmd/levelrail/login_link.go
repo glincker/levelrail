@@ -98,7 +98,7 @@ func runLoginLink(ctx context.Context, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return fmt.Errorf("start auth engine: %w", err)
 	}
-	link, err := api.MintHostLoginLink(ctx, db, eng, runtimesettings.New(db, nil), *user, *ttl, time.Now(), hostOSUser())
+	link, err := api.MintHostLoginLinkAs(ctx, db, eng, runtimesettings.New(db, nil), *user, hostOSUser(), *ttl, time.Now())
 	if err != nil {
 		return err
 	}
