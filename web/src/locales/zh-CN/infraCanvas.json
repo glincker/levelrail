@@ -198,5 +198,20 @@
     "route": "路由",
     "domainAdded": "{{host}} 现在路由到 {{app}}",
     "domainFailed": "无法路由该域名"
+  },
+  "mapMode": {
+    "label": "地图模式",
+    "edit": "编辑",
+    "locked": "锁定",
+    "wall": "大屏",
+    "editHint": "编辑:修改地图",
+    "lockedHint": "锁定:仅查看",
+    "wallHint": "大屏:全屏显示",
+    "readOnly": "你的角色无法编辑此地图"
+  },
+  "wall": {
+    "healthy": "{{total}} 个中 {{healthy}} 个正常",
+    "failing": "故障:{{names}}",
+    "exit": "退出大屏"
   }
 }

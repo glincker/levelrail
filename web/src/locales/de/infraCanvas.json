@@ -198,5 +198,20 @@
     "route": "Leiten",
     "domainAdded": "{{host}} leitet jetzt an {{app}}",
     "domainFailed": "Domain konnte nicht geleitet werden"
+  },
+  "mapMode": {
+    "label": "Kartenmodus",
+    "edit": "Bearbeiten",
+    "locked": "Gesperrt",
+    "wall": "Wand",
+    "editHint": "Bearbeiten: Karte ändern",
+    "lockedHint": "Gesperrt: nur ansehen",
+    "wallHint": "Wand: Vollbildanzeige",
+    "readOnly": "Ihre Rolle darf diese Karte nicht bearbeiten"
+  },
+  "wall": {
+    "healthy": "{{healthy}} von {{total}} gesund",
+    "failing": "Ausfall: {{names}}",
+    "exit": "Wand verlassen"
   }
 }

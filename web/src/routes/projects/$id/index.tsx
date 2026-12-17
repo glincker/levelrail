@@ -1,3 +1,4 @@
+import { parseMapParam } from '../../../hooks/useMapMode'
 import { lazy, Suspense, useEffect } from 'react'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { createFileRoute, Link } from '@tanstack/react-router'
@@ -94,6 +95,7 @@ export const Route = createFileRoute('/projects/$id/')({
     tab?: string
     panel?: string
     sheet?: string
+    map?: 'locked' | 'wall'
   } => {
     const view = parseViewMode(search[VIEW_PARAM])
     // panel: a deploy setting sheet opened from the canvas inspector.
@@ -101,6 +103,7 @@ export const Route = createFileRoute('/projects/$id/')({
       ...(view ? { view } : {}),
       ...normalizeViewContext(search),
       ...pickStringSearch(search, ['panel', 'sheet']),
+      ...(parseMapParam(search.map) ? { map: parseMapParam(search.map) } : {}),
     }
   },
   loader: ({ context: { queryClient }, params: { id } }) =>

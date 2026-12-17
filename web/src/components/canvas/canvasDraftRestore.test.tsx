@@ -15,7 +15,9 @@ const live = {
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
   useNavigate: () => vi.fn(),
+  useSearch: () => ({}),
 }))
+vi.mock('../../hooks/useCanDeploy', () => ({ useCanDeploy: () => true }))
 vi.mock('../../hooks/useViewMode', () => ({
   useShellMode: () => ({ mode: 'classic', available: false, setMode: vi.fn() }),
 }))

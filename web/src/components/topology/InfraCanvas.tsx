@@ -1,4 +1,12 @@
-import { Fragment, lazy, Suspense, useMemo, useRef, useState } from 'react'
+import {
+  Fragment,
+  lazy,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import type { PointerEvent, ReactNode } from 'react'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import {
@@ -23,6 +31,7 @@ import { failingPath } from '../../lib/canvasFlows'
 import { InfraCanvasDeployStrip } from './InfraCanvasDeployStrip'
 import { useCanvasNodeFacts } from '../../hooks/useCanvasNodeFacts'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
+import { useScreenWakeLock, type MapMode } from '../../hooks/useMapMode'
 import {
   bandLayout,
   brandOfNode,
@@ -43,6 +52,7 @@ import { InfraCanvasConnectHandle } from './InfraCanvasConnectHandle'
 import { InfraCanvasEdges } from './InfraCanvasEdges'
 import { InfraCanvasInspector } from './InfraCanvasInspector'
 import { InfraCanvasMinimap } from './InfraCanvasMinimap'
+import { InfraCanvasModeControl } from './InfraCanvasModeControl'
 import { InfraCanvasNode } from './InfraCanvasNode'
 import { InfraCanvasNodeMenu } from './InfraCanvasNodeMenu'
 import {
@@ -63,6 +73,9 @@ export const DOMAIN_MIME = 'application/x-levelrail-canvas-domain'
 const INSET: Insets = { top: 64, right: 48, bottom: 72, left: 48 }
 const INSET_FULLSCREEN: Insets = { ...INSET, left: 88 }
 
+const noop = () => undefined
+const noopMove: (id: string, to: Point) => void = () => undefined
+
 const TopologyExportMenu = lazy(() => import('./TopologyExportMenu'))
 
 export function InfraCanvas({
@@ -80,6 +93,9 @@ export function InfraCanvas({
   overlay,
   fullscreen = false,
   onFullscreenChange,
+  mapMode = 'edit',
+  mapReadOnly = false,
+  onMapModeChange,
 }: {
   projectId: string
   graph: ProjectTopologyGraph
@@ -103,6 +119,11 @@ export function InfraCanvas({
   // Omit to hide the full screen button (topology page).
   fullscreen?: boolean
   onFullscreenChange?: (on: boolean) => void
+  // Edit, Locked or Wall. The host strips the edit props for Locked and Wall.
+  mapMode?: MapMode
+  // Caller cannot edit: the control offers no Edit.
+  mapReadOnly?: boolean
+  onMapModeChange?: (next: MapMode) => void
 }) {
   const t = useUntypedNamespaceT('infraCanvas')
   const containerRef = useRef<HTMLDivElement>(null)
@@ -129,6 +150,40 @@ export function InfraCanvas({
     placements,
     fullscreen ? INSET_FULLSCREEN : INSET,
   )
+  const wall = mapMode === 'wall'
+  const locked = mapMode !== 'edit'
+  const [awake, setAwake] = useState(false)
+  useScreenWakeLock(wall)
+  const { refit, centerOn, positions } = c
+  const failedIds = useMemo(
+    () => graph.nodes.filter((n) => healthOf(n) === 'failed').map((n) => n.id),
+    [graph.nodes],
+  )
+  const seenFailed = useRef<Set<string>>(new Set())
+  // Wall follows failures: centre on a newly failing node, refit when all recover.
+  useEffect(() => {
+    const seen = seenFailed.current
+    seenFailed.current = new Set(failedIds)
+    if (!wall) return
+    const fresh = failedIds.find((id) => !seen.has(id))
+    const pos = fresh ? positions[fresh] : undefined
+    if (pos) centerOn({ x: pos.x + NODE_WIDTH / 2, y: pos.y + NODE_HEIGHT / 2 })
+    else if (seen.size > 0 && failedIds.length === 0) refit()
+  }, [failedIds, wall, centerOn, refit, positions])
+  // Refit on every graph change while on the wall.
+  useEffect(() => {
+    if (wall) refit()
+  }, [wall, graph.nodes.length, c.size.width, c.size.height, refit])
+  useEffect(() => {
+    if (!wall) return
+    const exit = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if (document.fullscreenElement) void document.exitFullscreen()
+      onMapModeChange?.('locked')
+    }
+    window.addEventListener('keydown', exit)
+    return () => window.removeEventListener('keydown', exit)
+  }, [wall, onMapModeChange])
   const [fsSeen, setFsSeen] = useState(fullscreen)
   if (fsSeen !== fullscreen) {
     setFsSeen(fullscreen)
@@ -245,8 +300,21 @@ export function InfraCanvas({
         onPointerMove={onBgMove}
         onPointerUp={onBgUp}
         onPointerCancel={onBgUp}
+        onPointerMoveCapture={wall && !awake ? () => setAwake(true) : undefined}
         onKeyDown={(e) => {
           if (e.target !== e.currentTarget) return
+          if (wall && !awake) setAwake(true)
+          if (
+            (e.key === 'l' || e.key === 'L') &&
+            !mapReadOnly &&
+            !wall &&
+            !e.metaKey &&
+            !e.ctrlKey &&
+            !e.altKey
+          ) {
+            onMapModeChange?.(locked ? 'edit' : 'locked')
+            return
+          }
           if (e.key === 'Escape' && selectedId && !pinned) {
             // Marks Escape used, so full screen stays on while a panel closes.
             e.preventDefault()
@@ -338,8 +406,8 @@ export function InfraCanvas({
                 selected={n.id === selectedId}
                 selectedTrayId={selectedId}
                 onSelect={selectNode}
-                onMove={c.moveNode}
-                onMoveEnd={c.persist}
+                onMove={locked ? noopMove : c.moveNode}
+                onMoveEnd={locked ? noop : c.persist}
                 facts={facts.get(n.id)}
                 alert={failing.has(n.id)}
                 onDropOn={
@@ -376,133 +444,154 @@ export function InfraCanvas({
         </div>
       </div>
 
-      {overlay ? (
+      {wall ? (
+        <WallStrip
+          nodes={graph.nodes}
+          onExit={() => {
+            if (document.fullscreenElement) void document.exitFullscreen()
+            onMapModeChange?.('locked')
+          }}
+          showExit={awake}
+        />
+      ) : null}
+
+      {overlay && !wall ? (
         <div className="pointer-events-none absolute right-3 top-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center justify-end gap-2 [&>*]:pointer-events-auto">
           {overlay}
         </div>
       ) : null}
 
-      <div className="absolute bottom-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-2">
-        <div
-          role="toolbar"
-          aria-label={t('toolbar.zoomBar')}
-          className={FLOAT_BAR}
-        >
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className="max-sm:size-11"
-            onClick={() => c.zoomBy(1 / 1.2)}
-            aria-label={t('toolbar.zoomOut')}
+      {wall ? null : (
+        <div className="absolute bottom-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-2">
+          <div
+            role="toolbar"
+            aria-label={t('toolbar.zoomBar')}
+            className={FLOAT_BAR}
           >
-            <MinusGlassIcon className="size-4" aria-hidden="true" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="min-w-14 tabular-nums max-sm:h-11"
-            onClick={() => c.zoomTo(1)}
-            aria-label={t('toolbar.zoomReset')}
-            title={t('toolbar.zoomReset')}
-          >
-            <span aria-live="polite">
-              {t('toolbar.zoomPercent', {
-                percent: Math.round(c.view.scale * 100),
-              })}
-            </span>
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className="max-sm:size-11"
-            onClick={() => c.zoomBy(1.2)}
-            aria-label={t('toolbar.zoomIn')}
-          >
-            <PlusGlassIcon className="size-4" aria-hidden="true" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className="max-sm:size-11"
-            onClick={c.fit}
-            aria-label={t('toolbar.fit')}
-            title={t('toolbar.fit')}
-          >
-            <MinimizeGlassIcon className="size-4" aria-hidden="true" />
-          </Button>
-          {onFullscreenChange ? (
             <Button
-              variant={fullscreen ? 'secondary' : 'ghost'}
+              variant="ghost"
               size="icon-sm"
               className="max-sm:size-11"
-              aria-pressed={fullscreen}
-              onClick={() => onFullscreenChange(!fullscreen)}
-              aria-label={
-                fullscreen
-                  ? t('toolbar.exitFullscreen')
-                  : t('toolbar.fullscreen')
-              }
-              title={
-                fullscreen
-                  ? t('toolbar.exitFullscreen')
-                  : t('toolbar.fullscreen')
-              }
+              onClick={() => c.zoomBy(1 / 1.2)}
+              aria-label={t('toolbar.zoomOut')}
             >
-              {fullscreen ? (
-                <Minimize2GlassIcon className="size-4" aria-hidden="true" />
-              ) : (
-                <Maximize2GlassIcon className="size-4" aria-hidden="true" />
-              )}
+              <MinusGlassIcon className="size-4" aria-hidden="true" />
             </Button>
-          ) : null}
-        </div>
-        <div
-          role="toolbar"
-          aria-label={t('toolbar.label')}
-          className={FLOAT_BAR}
-        >
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className="max-sm:size-11"
-            onClick={c.resetLayout}
-            aria-label={t('toolbar.resetLayout')}
-            title={t('toolbar.resetLayout')}
-          >
-            <RotateCcwGlassIcon className="size-4" aria-hidden="true" />
-          </Button>
-          <Button
-            variant={showMap ? 'secondary' : 'ghost'}
-            size="icon-sm"
-            className="max-sm:size-11"
-            aria-pressed={showMap}
-            onClick={() => setShowMap((v) => !v)}
-            aria-label={t('minimap.toggle')}
-            title={t('minimap.toggle')}
-          >
-            <MapGlassIcon className="size-4" aria-hidden="true" />
-          </Button>
-          {fullGraph.nodes.some(
-            (n) => n.kind === 'load_balancer' || n.kind === 'node',
-          ) ? (
             <Button
-              variant={showInfra ? 'secondary' : 'ghost'}
+              variant="ghost"
               size="sm"
-              className="max-sm:h-11"
-              aria-pressed={showInfra}
-              onClick={() => setShowInfra((v) => !v)}
+              className="min-w-14 tabular-nums max-sm:h-11"
+              onClick={() => c.zoomTo(1)}
+              aria-label={t('toolbar.zoomReset')}
+              title={t('toolbar.zoomReset')}
             >
-              <ServerGlassIcon className="size-4" aria-hidden="true" />
-              {t('toolbar.infra')}
+              <span aria-live="polite">
+                {t('toolbar.zoomPercent', {
+                  percent: Math.round(c.view.scale * 100),
+                })}
+              </span>
             </Button>
-          ) : null}
-          <Suspense fallback={null}>
-            <TopologyExportMenu projectId={projectId} />
-          </Suspense>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="max-sm:size-11"
+              onClick={() => c.zoomBy(1.2)}
+              aria-label={t('toolbar.zoomIn')}
+            >
+              <PlusGlassIcon className="size-4" aria-hidden="true" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="max-sm:size-11"
+              onClick={c.fit}
+              aria-label={t('toolbar.fit')}
+              title={t('toolbar.fit')}
+            >
+              <MinimizeGlassIcon className="size-4" aria-hidden="true" />
+            </Button>
+            {onFullscreenChange ? (
+              <Button
+                variant={fullscreen ? 'secondary' : 'ghost'}
+                size="icon-sm"
+                className="max-sm:size-11"
+                aria-pressed={fullscreen}
+                onClick={() => onFullscreenChange(!fullscreen)}
+                aria-label={
+                  fullscreen
+                    ? t('toolbar.exitFullscreen')
+                    : t('toolbar.fullscreen')
+                }
+                title={
+                  fullscreen
+                    ? t('toolbar.exitFullscreen')
+                    : t('toolbar.fullscreen')
+                }
+              >
+                {fullscreen ? (
+                  <Minimize2GlassIcon className="size-4" aria-hidden="true" />
+                ) : (
+                  <Maximize2GlassIcon className="size-4" aria-hidden="true" />
+                )}
+              </Button>
+            ) : null}
+          </div>
+          <div
+            role="toolbar"
+            aria-label={t('toolbar.label')}
+            className={FLOAT_BAR}
+          >
+            {onMapModeChange ? (
+              <InfraCanvasModeControl
+                mode={mapMode}
+                readOnly={mapReadOnly}
+                onChange={onMapModeChange}
+              />
+            ) : null}
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="max-sm:size-11"
+              disabled={locked}
+              onClick={c.resetLayout}
+              aria-label={t('toolbar.resetLayout')}
+              title={t('toolbar.resetLayout')}
+            >
+              <RotateCcwGlassIcon className="size-4" aria-hidden="true" />
+            </Button>
+            <Button
+              variant={showMap ? 'secondary' : 'ghost'}
+              size="icon-sm"
+              className="max-sm:size-11"
+              aria-pressed={showMap}
+              onClick={() => setShowMap((v) => !v)}
+              aria-label={t('minimap.toggle')}
+              title={t('minimap.toggle')}
+            >
+              <MapGlassIcon className="size-4" aria-hidden="true" />
+            </Button>
+            {fullGraph.nodes.some(
+              (n) => n.kind === 'load_balancer' || n.kind === 'node',
+            ) ? (
+              <Button
+                variant={showInfra ? 'secondary' : 'ghost'}
+                size="sm"
+                className="max-sm:h-11"
+                aria-pressed={showInfra}
+                onClick={() => setShowInfra((v) => !v)}
+              >
+                <ServerGlassIcon className="size-4" aria-hidden="true" />
+                {t('toolbar.infra')}
+              </Button>
+            ) : null}
+            <Suspense fallback={null}>
+              <TopologyExportMenu projectId={projectId} />
+            </Suspense>
+          </div>
         </div>
-      </div>
+      )}
 
-      {showMap ? (
+      {showMap && !wall ? (
         <div className="absolute bottom-3 right-3 z-10 overflow-hidden rounded-xl border border-border bg-card/95 p-1 shadow-md max-sm:hidden">
           <InfraCanvasMinimap
             nodes={graph.nodes}
@@ -516,7 +605,7 @@ export function InfraCanvas({
         </div>
       ) : null}
 
-      {fullBleed ? (
+      {fullBleed && !wall ? (
         <p
           className={cn(
             'pointer-events-none absolute top-4 z-0 whitespace-nowrap rounded-full bg-card/80 px-3 py-1 text-xs text-muted-foreground max-2xl:hidden',
@@ -527,13 +616,13 @@ export function InfraCanvas({
         </p>
       ) : null}
 
-      {hidden > 0 ? (
+      {hidden > 0 && !wall ? (
         <p className="absolute bottom-16 left-3 rounded-md bg-card px-2 py-1 text-xs text-muted-foreground">
           {t('toolbar.hidden', { count: hidden })}
         </p>
       ) : null}
 
-      {selected ? (
+      {selected && !wall ? (
         <InfraCanvasInspector
           belowOverlay={overlay !== undefined}
           pinned={pinned}
@@ -553,5 +642,48 @@ export function InfraCanvas({
         />
       ) : null}
     </InfraCanvasNodeMenu>
+  )
+}
+
+function WallStrip({
+  nodes,
+  showExit,
+  onExit,
+}: {
+  nodes: ProjectTopologyNode[]
+  showExit: boolean
+  onExit: () => void
+}) {
+  const t = useUntypedNamespaceT('infraCanvas')
+  const items = nodes.filter((n) => n.kind === 'app' || n.kind === 'database')
+  const healthy = items.filter((n) => healthOf(n) === 'healthy').length
+  const failing = items.filter((n) => healthOf(n) === 'failed')
+  return (
+    <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex items-center gap-2">
+      <p
+        role="status"
+        className={cn(
+          'min-w-0 flex-1 truncate rounded-xl border bg-card/95 px-3 py-1.5 text-xs shadow-md',
+          failing.length > 0
+            ? 'border-destructive text-destructive'
+            : 'border-border text-foreground',
+        )}
+      >
+        {t('wall.healthy', { healthy, total: items.length })}
+        {failing.length > 0
+          ? ` · ${t('wall.failing', { names: failing.map((n) => n.label).join(', ') })}`
+          : ''}
+      </p>
+      {showExit ? (
+        <Button
+          variant="secondary"
+          size="sm"
+          className="pointer-events-auto"
+          onClick={onExit}
+        >
+          {t('wall.exit')}
+        </Button>
+      ) : null}
+    </div>
   )
 }

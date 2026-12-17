@@ -198,5 +198,20 @@
     "route": "Dirigir",
     "domainAdded": "{{host}} ahora apunta a {{app}}",
     "domainFailed": "No se pudo dirigir el dominio"
+  },
+  "mapMode": {
+    "label": "Modo del mapa",
+    "edit": "Editar",
+    "locked": "Bloqueado",
+    "wall": "Pantalla",
+    "editHint": "Editar: cambiar el mapa",
+    "lockedHint": "Bloqueado: solo lectura",
+    "wallHint": "Pantalla: vista a pantalla completa",
+    "readOnly": "Tu rol no puede editar este mapa"
+  },
+  "wall": {
+    "healthy": "{{healthy}} de {{total}} en buen estado",
+    "failing": "Con fallos: {{names}}",
+    "exit": "Salir de pantalla"
   }
 }

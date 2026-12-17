@@ -198,5 +198,20 @@
     "route": "Route",
     "domainAdded": "{{host}} now routes to {{app}}",
     "domainFailed": "Could not route the domain"
+  },
+  "mapMode": {
+    "label": "Map mode",
+    "edit": "Edit",
+    "locked": "Locked",
+    "wall": "Wall",
+    "editHint": "Edit: change the map",
+    "lockedHint": "Locked: view only",
+    "wallHint": "Wall: full screen display",
+    "readOnly": "Your role cannot edit this map"
+  },
+  "wall": {
+    "healthy": "{{healthy}} of {{total}} healthy",
+    "failing": "Failing: {{names}}",
+    "exit": "Exit wall"
   }
 }

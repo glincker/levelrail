@@ -198,5 +198,20 @@
     "route": "Rotear",
     "domainAdded": "{{host}} agora aponta para {{app}}",
     "domainFailed": "Não foi possível rotear o domínio"
+  },
+  "mapMode": {
+    "label": "Modo do mapa",
+    "edit": "Editar",
+    "locked": "Bloqueado",
+    "wall": "Painel",
+    "editHint": "Editar: alterar o mapa",
+    "lockedHint": "Bloqueado: somente leitura",
+    "wallHint": "Painel: exibição em tela cheia",
+    "readOnly": "Seu papel não pode editar este mapa"
+  },
+  "wall": {
+    "healthy": "{{healthy}} de {{total}} saudáveis",
+    "failing": "Com falha: {{names}}",
+    "exit": "Sair do painel"
   }
 }

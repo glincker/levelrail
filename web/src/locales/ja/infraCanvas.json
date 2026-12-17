@@ -198,5 +198,20 @@
     "route": "ルーティング",
     "domainAdded": "{{host}} は {{app}} にルーティングされます",
     "domainFailed": "ドメインをルーティングできませんでした"
+  },
+  "mapMode": {
+    "label": "マップモード",
+    "edit": "編集",
+    "locked": "ロック",
+    "wall": "ウォール",
+    "editHint": "編集: マップを変更",
+    "lockedHint": "ロック: 閲覧のみ",
+    "wallHint": "ウォール: 全画面表示",
+    "readOnly": "あなたのロールではこのマップを編集できません"
+  },
+  "wall": {
+    "healthy": "{{total}} 件中 {{healthy}} 件が正常",
+    "failing": "障害: {{names}}",
+    "exit": "ウォールを終了"
   }
 }

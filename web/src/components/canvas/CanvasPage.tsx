@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Link, useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { LayoutGridGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -80,6 +80,13 @@ import { CanvasCreateMenu } from './CanvasCreateMenu'
 import { CanvasMiniSidebar } from './CanvasMiniSidebar'
 import { useShellMode } from '../../hooks/useViewMode'
 import { useCanvasFullscreen } from '../../hooks/useCanvasFullscreen'
+import { useCanDeploy } from '../../hooks/useCanDeploy'
+import {
+  MAP_MODE_PARAM,
+  parseMapParam,
+  useMapMode,
+  type MapMode,
+} from '../../hooks/useMapMode'
 import { CanvasReviewDialog } from './CanvasReviewDialog'
 import { AddAppDialog, AddDatabaseDialog } from './CanvasForms'
 
@@ -168,7 +175,29 @@ export function CanvasPage({
       }),
     })
   }
-  const [fullscreen, setFullscreen] = useCanvasFullscreen()
+  const [fullscreenPref, setFullscreen] = useCanvasFullscreen()
+  const canEdit = useCanDeploy()
+  const search = useSearch({ strict: false })
+  const { mode: mapMode, store: storeMapMode } = useMapMode(
+    parseMapParam(search[MAP_MODE_PARAM]),
+    canEdit,
+  )
+  const wall = mapMode === 'wall'
+  const locked = mapMode !== 'edit'
+  const fullscreen = fullscreenPref || wall
+  const changeMapMode = (next: MapMode) => {
+    if (next === 'wall') {
+      // Needs the click gesture, so it is requested here and never from the URL.
+      void document.documentElement.requestFullscreen?.().catch(() => undefined)
+    } else storeMapMode(next)
+    void navigate({
+      to: '.',
+      search: (prev: Record<string, unknown>) => ({
+        ...prev,
+        [MAP_MODE_PARAM]: next === 'wall' ? 'wall' : undefined,
+      }),
+    })
+  }
 
   const graph = useMemo(() => effectiveGraph(live, ops), [live, ops])
   const review = useCanvasReview(projectId, project.name, ops)
@@ -390,7 +419,7 @@ export function CanvasPage({
           : 'h-[calc(100dvh-6.5rem)] min-h-[34rem]',
       )}
     >
-      {fullscreen ? (
+      {wall ? null : fullscreen ? (
         <CanvasMiniSidebar onExit={() => setFullscreen(false)} />
       ) : (
         <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -411,7 +440,7 @@ export function CanvasPage({
         </header>
       )}
 
-      {iacOn ? null : (
+      {iacOn || wall ? null : (
         <Alert>
           <AlertDescription className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="font-medium">{t('iacOff.title')}</span>
@@ -428,14 +457,16 @@ export function CanvasPage({
       )}
 
       {isMobile ? palette : null}
-      <CanvasChangeBar
-        ops={ops}
-        canReview={iacOn}
-        onRemoveOp={(id) => setOps((cur) => removeOp(cur, id))}
-        onDiscard={discard}
-        restored={showRestored}
-        onReview={review.review}
-      />
+      {wall ? null : (
+        <CanvasChangeBar
+          ops={ops}
+          canReview={iacOn}
+          onRemoveOp={(id) => setOps((cur) => removeOp(cur, id))}
+          onDiscard={discard}
+          restored={showRestored}
+          onReview={review.review}
+        />
+      )}
       {conflict ? (
         <p role="status" className="px-1 text-xs text-muted-foreground">
           {t('draft.conflict')}
@@ -486,26 +517,35 @@ export function CanvasPage({
           <InfraCanvas
             fullBleed
             fullscreen={fullscreen}
-            onFullscreenChange={setFullscreen}
+            onFullscreenChange={wall ? undefined : setFullscreen}
+            mapMode={mapMode}
+            mapReadOnly={!canEdit}
+            onMapModeChange={changeMapMode}
             overlay={
-              <CanvasCreateMenu
-                palette={palette}
-                connections={connections}
-                apps={graph.nodes.filter(
-                  (n) => n.kind === 'app' && !n.draft && !n.removed,
-                )}
-                onAddDomain={routeDomain}
-              />
+              locked ? undefined : (
+                <CanvasCreateMenu
+                  palette={palette}
+                  connections={connections}
+                  apps={graph.nodes.filter(
+                    (n) => n.kind === 'app' && !n.draft && !n.removed,
+                  )}
+                  onAddDomain={routeDomain}
+                />
+              )
             }
             projectId={projectId}
             graph={graph}
             placements={placements}
-            onDropItem={(item, at) => {
-              if (isPaletteItem(item)) startAdd(item, at)
-            }}
-            onConnectNodes={connectNodes}
-            onRouteDomain={routeDomain}
-            nodeActions={nodeActions}
+            onDropItem={
+              locked
+                ? undefined
+                : (item, at) => {
+                    if (isPaletteItem(item)) startAdd(item, at)
+                  }
+            }
+            onConnectNodes={locked ? undefined : connectNodes}
+            onRouteDomain={locked ? undefined : routeDomain}
+            nodeActions={locked ? undefined : nodeActions}
             initialSelectedId={sheetMode ? undefined : selection?.nodeId}
             viewContext={context}
             onOpenResource={sheetMode ? openResource : undefined}

@@ -198,5 +198,20 @@
     "route": "Router",
     "domainAdded": "{{host}} route maintenant vers {{app}}",
     "domainFailed": "Impossible de router le domaine"
+  },
+  "mapMode": {
+    "label": "Mode de la carte",
+    "edit": "Modifier",
+    "locked": "Verrouillé",
+    "wall": "Mur",
+    "editHint": "Modifier : changer la carte",
+    "lockedHint": "Verrouillé : lecture seule",
+    "wallHint": "Mur : affichage plein écran",
+    "readOnly": "Votre rôle ne peut pas modifier cette carte"
+  },
+  "wall": {
+    "healthy": "{{healthy}} sur {{total}} en bonne santé",
+    "failing": "En échec : {{names}}",
+    "exit": "Quitter le mur"
   }
 }
