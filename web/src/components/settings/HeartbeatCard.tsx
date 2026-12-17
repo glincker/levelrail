@@ -1,16 +1,8 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { ActivityGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '../ui/card'
 import { Field, FieldDescription, FieldLabel } from '../ui/field'
 import { SecretInput } from '../ui/secret-input'
 import { Switch } from '../ui/switch'
@@ -179,37 +171,28 @@ export function HeartbeatCard() {
   const { data } = useQuery(heartbeatQueryOptions())
   if (!data) return null
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <ActivityGlassIcon size="1.4em" aria-hidden="true" />
-          {t('heartbeat.title')}
-        </CardTitle>
-        <CardDescription>{t('heartbeat.description')}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {data.configured ? (
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            <Badge variant={resultVariant(data.last_result)}>
-              {data.last_result
-                ? t(`heartbeat.result.${data.last_result}`)
-                : t('heartbeat.result.none')}
-            </Badge>
-            {data.last_ping_at ? (
-              <time
-                dateTime={data.last_ping_at}
-                className="text-muted-foreground"
-              >
-                {formatDateTime(new Date(data.last_ping_at))}
-              </time>
-            ) : null}
-            {data.last_error ? (
-              <span className="text-muted-foreground">{data.last_error}</span>
-            ) : null}
-          </div>
-        ) : null}
-        <HeartbeatForm status={data} />
-      </CardContent>
-    </Card>
+    <div className="space-y-4">
+      {data.configured ? (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <Badge variant={resultVariant(data.last_result)}>
+            {data.last_result
+              ? t(`heartbeat.result.${data.last_result}`)
+              : t('heartbeat.result.none')}
+          </Badge>
+          {data.last_ping_at ? (
+            <time
+              dateTime={data.last_ping_at}
+              className="text-muted-foreground"
+            >
+              {formatDateTime(new Date(data.last_ping_at))}
+            </time>
+          ) : null}
+          {data.last_error ? (
+            <span className="text-muted-foreground">{data.last_error}</span>
+          ) : null}
+        </div>
+      ) : null}
+      <HeartbeatForm status={data} />
+    </div>
   )
 }
