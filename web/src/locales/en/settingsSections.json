@@ -168,7 +168,11 @@
   },
   "aiControlPage": {
     "sections": {
-      "index": "AI control sections"
+      "index": "AI control sections",
+      "mode": {
+        "title": "Agent access mode",
+        "description": "Choose what AI agents may do and in which environments."
+      }
     }
   },
   "aiAssistantPage": {
@@ -219,7 +223,9 @@
       "index": "Control plane backup sections",
       "snapshots": {
         "summary": "{{count}} snapshots on file",
-        "keywords": "snapshot backup database restore download verify drill master key"
+        "keywords": "snapshot backup database restore download verify drill master key",
+        "title": "Control plane backups",
+        "description": "Consistent snapshots of this instance's own database."
       },
       "offbox": {
         "summaryOn": "Off-box backups on",
@@ -258,6 +264,9 @@
         "summary": "Pair another server for copies",
         "keywords": "peer server pair code revoke client server to server"
       }
+    },
+    "rail": {
+      "overview": "Overview"
     }
   },
   "storagePage": {
@@ -298,8 +307,12 @@
   "databaseUpgradesPage": {
     "sections": {
       "policy": {
-        "keywords": "database upgrade policy auto upgrade window cron timezone verify revert notify"
-      }
+        "keywords": "database upgrade policy auto upgrade window cron timezone verify revert notify",
+        "summaryDefault": "Using the platform default",
+        "summaryCustom": "Custom policy saved",
+        "summaryLoading": "Loading policy"
+      },
+      "index": "Jump to an upgrade setting"
     }
   },
   "betaFeaturesPage": {

@@ -164,7 +164,11 @@
   },
   "aiControlPage": {
     "sections": {
-      "index": "AI コントロールのセクション"
+      "index": "AI コントロールのセクション",
+      "mode": {
+        "title": "エージェントのアクセスモード",
+        "description": "AIエージェントが何を、どの環境で実行できるかを選びます。"
+      }
     }
   },
   "aiAssistantPage": {
@@ -212,7 +216,9 @@
       "index": "コントロールプレーンのバックアップのセクション",
       "snapshots": {
         "summary": "{{count}} 件のスナップショット",
-        "keywords": "スナップショット バックアップ データベース 復元 ダウンロード 検証 訓練 マスターキー"
+        "keywords": "スナップショット バックアップ データベース 復元 ダウンロード 検証 訓練 マスターキー",
+        "title": "コントロールプレーンのバックアップ",
+        "description": "このインスタンス自身のデータベースの整合性のあるスナップショット。"
       },
       "offbox": {
         "summaryOn": "外部バックアップ: 有効",
@@ -251,6 +257,9 @@
         "summary": "コピー用に別のサーバーをペアリング",
         "keywords": "ピア サーバー ペアリング コード 取り消し クライアント"
       }
+    },
+    "rail": {
+      "overview": "概要"
     }
   },
   "storagePage": {
@@ -291,8 +300,12 @@
   "databaseUpgradesPage": {
     "sections": {
       "policy": {
-        "keywords": "データベース アップグレード ポリシー 自動 ウィンドウ cron タイムゾーン 検証 巻き戻し 通知"
-      }
+        "keywords": "データベース アップグレード ポリシー 自動 ウィンドウ cron タイムゾーン 検証 巻き戻し 通知",
+        "summaryDefault": "プラットフォームの既定値を使用中",
+        "summaryCustom": "カスタムポリシーを保存済み",
+        "summaryLoading": "ポリシーを読み込み中"
+      },
+      "index": "アップグレード設定へ移動"
     }
   },
   "betaFeaturesPage": {

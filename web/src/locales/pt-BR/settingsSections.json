@@ -168,7 +168,11 @@
   },
   "aiControlPage": {
     "sections": {
-      "index": "Seções do controle de IA"
+      "index": "Seções do controle de IA",
+      "mode": {
+        "title": "Modo de acesso dos agentes",
+        "description": "Escolha o que os agentes de IA podem fazer e em quais ambientes."
+      }
     }
   },
   "aiAssistantPage": {
@@ -219,7 +223,9 @@
       "index": "Seções do backup do plano de controle",
       "snapshots": {
         "summary": "{{count}} instantâneos salvos",
-        "keywords": "instantâneo backup banco de dados restaurar baixar verificar simulação chave mestra"
+        "keywords": "instantâneo backup banco de dados restaurar baixar verificar simulação chave mestra",
+        "title": "Backups do plano de controle",
+        "description": "Snapshots consistentes do banco de dados desta instância."
       },
       "offbox": {
         "summaryOn": "Backups externos ativados",
@@ -258,6 +264,9 @@
         "summary": "Pareie outro servidor para cópias",
         "keywords": "servidor par parear código revogar cliente servidor para servidor"
       }
+    },
+    "rail": {
+      "overview": "Visão geral"
     }
   },
   "storagePage": {
@@ -298,8 +307,12 @@
   "databaseUpgradesPage": {
     "sections": {
       "policy": {
-        "keywords": "política de atualização de banco de dados automática janela cron fuso horário verificar reverter notificar"
-      }
+        "keywords": "política de atualização de banco de dados automática janela cron fuso horário verificar reverter notificar",
+        "summaryDefault": "Usando o padrão da plataforma",
+        "summaryCustom": "Política personalizada salva",
+        "summaryLoading": "Carregando política"
+      },
+      "index": "Ir para uma configuração de atualização"
     }
   },
   "betaFeaturesPage": {

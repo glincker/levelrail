@@ -168,7 +168,11 @@
   },
   "aiControlPage": {
     "sections": {
-      "index": "Sections du contrôle IA"
+      "index": "Sections du contrôle IA",
+      "mode": {
+        "title": "Mode d'accès des agents",
+        "description": "Choisissez ce que les agents IA peuvent faire et dans quels environnements."
+      }
     }
   },
   "aiAssistantPage": {
@@ -219,7 +223,9 @@
       "index": "Sections de la sauvegarde du plan de contrôle",
       "snapshots": {
         "summary": "{{count}} instantanés enregistrés",
-        "keywords": "instantané sauvegarde base de données restaurer télécharger vérifier exercice clé maître"
+        "keywords": "instantané sauvegarde base de données restaurer télécharger vérifier exercice clé maître",
+        "title": "Sauvegardes du plan de contrôle",
+        "description": "Instantanés cohérents de la base de données de cette instance."
       },
       "offbox": {
         "summaryOn": "Sauvegardes externes activées",
@@ -258,6 +264,9 @@
         "summary": "Associer un autre serveur pour les copies",
         "keywords": "serveur pair associer code révoquer client serveur à serveur"
       }
+    },
+    "rail": {
+      "overview": "Aperçu"
     }
   },
   "storagePage": {
@@ -298,8 +307,12 @@
   "databaseUpgradesPage": {
     "sections": {
       "policy": {
-        "keywords": "politique de mise à niveau base de données automatique fenêtre cron fuseau horaire vérifier annuler notifier"
-      }
+        "keywords": "politique de mise à niveau base de données automatique fenêtre cron fuseau horaire vérifier annuler notifier",
+        "summaryDefault": "Valeur par défaut de la plateforme utilisée",
+        "summaryCustom": "Politique personnalisée enregistrée",
+        "summaryLoading": "Chargement de la politique"
+      },
+      "index": "Aller à un réglage de mise à niveau"
     }
   },
   "betaFeaturesPage": {

@@ -168,7 +168,11 @@
   },
   "aiControlPage": {
     "sections": {
-      "index": "Bereiche der KI-Steuerung"
+      "index": "Bereiche der KI-Steuerung",
+      "mode": {
+        "title": "Zugriffsmodus für Agenten",
+        "description": "Legen Sie fest, was KI-Agenten tun dürfen und in welchen Umgebungen."
+      }
     }
   },
   "aiAssistantPage": {
@@ -219,7 +223,9 @@
       "index": "Abschnitte der Control-Plane-Sicherung",
       "snapshots": {
         "summary": "{{count}} Snapshots vorhanden",
-        "keywords": "snapshot sicherung datenbank wiederherstellen herunterladen prüfen übung hauptschlüssel"
+        "keywords": "snapshot sicherung datenbank wiederherstellen herunterladen prüfen übung hauptschlüssel",
+        "title": "Backups der Steuerungsebene",
+        "description": "Konsistente Snapshots der eigenen Datenbank dieser Instanz."
       },
       "offbox": {
         "summaryOn": "Externe Sicherungen an",
@@ -258,6 +264,9 @@
         "summary": "Weiteren Server für Kopien koppeln",
         "keywords": "peer server koppeln code widerrufen client server zu server"
       }
+    },
+    "rail": {
+      "overview": "Übersicht"
     }
   },
   "storagePage": {
@@ -298,8 +307,12 @@
   "databaseUpgradesPage": {
     "sections": {
       "policy": {
-        "keywords": "datenbank upgrade richtlinie automatisch fenster cron zeitzone prüfen zurücksetzen benachrichtigen"
-      }
+        "keywords": "datenbank upgrade richtlinie automatisch fenster cron zeitzone prüfen zurücksetzen benachrichtigen",
+        "summaryDefault": "Plattform-Standard in Verwendung",
+        "summaryCustom": "Eigene Richtlinie gespeichert",
+        "summaryLoading": "Richtlinie wird geladen"
+      },
+      "index": "Zu einer Upgrade-Einstellung springen"
     }
   },
   "betaFeaturesPage": {

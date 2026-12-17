@@ -164,7 +164,11 @@
   },
   "aiControlPage": {
     "sections": {
-      "index": "AI 控制分区"
+      "index": "AI 控制分区",
+      "mode": {
+        "title": "智能体访问模式",
+        "description": "选择 AI 智能体可执行的操作及其可用环境。"
+      }
     }
   },
   "aiAssistantPage": {
@@ -212,7 +216,9 @@
       "index": "控制平面备份分区",
       "snapshots": {
         "summary": "已保存 {{count}} 个快照",
-        "keywords": "快照 备份 数据库 恢复 下载 验证 演练 主密钥"
+        "keywords": "快照 备份 数据库 恢复 下载 验证 演练 主密钥",
+        "title": "控制平面备份",
+        "description": "此实例自身数据库的一致性快照。"
       },
       "offbox": {
         "summaryOn": "异地备份已启用",
@@ -251,6 +257,9 @@
         "summary": "配对另一台服务器存放副本",
         "keywords": "对等 服务器 配对 代码 撤销 客户端"
       }
+    },
+    "rail": {
+      "overview": "概览"
     }
   },
   "storagePage": {
@@ -291,8 +300,12 @@
   "databaseUpgradesPage": {
     "sections": {
       "policy": {
-        "keywords": "数据库 升级 策略 自动 窗口 cron 时区 验证 回滚 通知"
-      }
+        "keywords": "数据库 升级 策略 自动 窗口 cron 时区 验证 回滚 通知",
+        "summaryDefault": "正在使用平台默认值",
+        "summaryCustom": "已保存自定义策略",
+        "summaryLoading": "正在加载策略"
+      },
+      "index": "跳转到升级设置"
     }
   },
   "betaFeaturesPage": {

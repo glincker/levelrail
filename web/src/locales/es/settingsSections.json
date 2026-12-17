@@ -168,7 +168,11 @@
   },
   "aiControlPage": {
     "sections": {
-      "index": "Secciones de control de IA"
+      "index": "Secciones de control de IA",
+      "mode": {
+        "title": "Modo de acceso de agentes",
+        "description": "Elige qué pueden hacer los agentes de IA y en qué entornos."
+      }
     }
   },
   "aiAssistantPage": {
@@ -219,7 +223,9 @@
       "index": "Secciones de la copia del plano de control",
       "snapshots": {
         "summary": "{{count}} instantáneas guardadas",
-        "keywords": "instantánea copia base de datos restaurar descargar verificar simulacro clave maestra"
+        "keywords": "instantánea copia base de datos restaurar descargar verificar simulacro clave maestra",
+        "title": "Copias de seguridad del plano de control",
+        "description": "Instantáneas consistentes de la propia base de datos de esta instancia."
       },
       "offbox": {
         "summaryOn": "Copias externas activadas",
@@ -258,6 +264,9 @@
         "summary": "Vincula otro servidor para copias",
         "keywords": "servidor par vincular código revocar cliente servidor a servidor"
       }
+    },
+    "rail": {
+      "overview": "Resumen"
     }
   },
   "storagePage": {
@@ -298,8 +307,12 @@
   "databaseUpgradesPage": {
     "sections": {
       "policy": {
-        "keywords": "política de actualización de base de datos automática ventana cron zona horaria verificar revertir notificar"
-      }
+        "keywords": "política de actualización de base de datos automática ventana cron zona horaria verificar revertir notificar",
+        "summaryDefault": "Se usa el valor predeterminado de la plataforma",
+        "summaryCustom": "Política personalizada guardada",
+        "summaryLoading": "Cargando política"
+      },
+      "index": "Ir a un ajuste de actualización"
     }
   },
   "betaFeaturesPage": {
