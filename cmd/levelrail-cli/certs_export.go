@@ -32,13 +32,14 @@ Flags:
   --yes                confirm the private key export
   --namespace string   k8s-secret namespace (default: default)
   --name string        k8s-secret name (default: derived from the host)
-  -o string            output file (default: the name the server suggests); written with mode 600
+  -o string            output file (default: the name the server suggests, never overwritten); written with mode 600
+  --force              overwrite the -o file if it already exists
 `
 
 type certsExportOpts struct {
 	library, domain, domainHost, host, format, namespace, name, out string
 	version                                                         int
-	includeKey, yes                                                 bool
+	includeKey, yes, force                                          bool
 }
 
 // splitDomainHost turns "--domain app host" into "--domain app --domain-host host" so flags may follow it.
@@ -70,6 +71,7 @@ func runCertsExport(prog string, args []string, stdout, stderr io.Writer, lookup
 		fs.StringVar(&o.namespace, "namespace", "", "k8s-secret namespace")
 		fs.StringVar(&o.name, "name", "", "k8s-secret name")
 		fs.StringVar(&o.out, "o", "", "output file")
+		fs.BoolVar(&o.force, "force", false, "overwrite the -o file if it exists")
 	})
 	if !ok {
 		return code
@@ -98,7 +100,7 @@ func runCertsExport(prog string, args []string, stdout, stderr io.Writer, lookup
 	if path == "" || path == "." {
 		return c.invalid("-o is required: the server suggested no file name")
 	}
-	if err := writeCertExportFile(path, data); err != nil {
+	if err := writeCertExportFile(path, data, o.force && o.out != ""); err != nil {
 		return c.fail(fmt.Errorf("write %s: %w", path, err))
 	}
 	return c.render(map[string]any{"file": path, "bytes": len(data), "include_key": o.includeKey}, func() {
@@ -128,10 +130,20 @@ func (o certsExportOpts) source() (apiclient.TLSExportSource, error) {
 	}
 }
 
-// writeCertExportFile keeps the file private even when it replaces an older, wider one.
-func writeCertExportFile(path string, data []byte) error {
-	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600) //nolint:gosec // operator-supplied output path
+// writeCertExportFile refuses symlinks and, unless overwrite is set, existing files; the file ends up mode 600.
+func writeCertExportFile(path string, data []byte, overwrite bool) error {
+	if fi, err := os.Lstat(path); err == nil && fi.Mode()&os.ModeSymlink != 0 {
+		return fmt.Errorf("%s is a symbolic link", path)
+	}
+	flags := os.O_WRONLY | os.O_CREATE | os.O_EXCL
+	if overwrite {
+		flags = os.O_WRONLY | os.O_CREATE | os.O_TRUNC
+	}
+	f, err := os.OpenFile(path, flags, 0o600) //nolint:gosec // operator-supplied output path
 	if err != nil {
+		if os.IsExist(err) {
+			return fmt.Errorf("%s already exists (use -o with --force to replace it)", path)
+		}
 		return err
 	}
 	if err := f.Chmod(0o600); err != nil {

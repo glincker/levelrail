@@ -139,7 +139,7 @@ func TestTLSExportKeyNeedsConfirmAndIsAuditedWithoutKey(t *testing.T) {
 	}
 	found := false
 	for _, e := range entries {
-		if e.Action != auditActionTLSExport {
+		if e.Action != auditActionTLSExport || !strings.Contains(e.Detail, `"outcome":"ok"`) {
 			continue
 		}
 		found = true
@@ -196,5 +196,41 @@ func TestTLSExportDomainAndACMESources(t *testing.T) {
 	src["app"] = "other"
 	if rec = f.post(t, map[string]any{"source": src, "format": "pem-bundle"}); rec.Code != http.StatusNotFound {
 		t.Fatalf("wrong app = %d", rec.Code)
+	}
+}
+
+func TestTLSExportHonoursPerAppDeny(t *testing.T) {
+	f := newTLSExportFixture(t)
+	now := time.Now()
+	cert, key := genLibraryPair(t, []string{"app.example.com"}, now.Add(-time.Hour), now.AddDate(0, 3, 0))
+	ctx := context.Background()
+	for k, v := range map[string]string{
+		"certificates/acme-v02/x/app.example.com/app.example.com.crt": cert,
+		"certificates/acme-v02/x/app.example.com/app.example.com.key": key,
+	} {
+		if err := f.db.SaveCertStorageValue(ctx, k, []byte(v)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	body := map[string]any{"source": map[string]any{"kind": "acme", "host": "app.example.com"}, "format": "pem-bundle"}
+	if rec := f.post(t, body); rec.Code != http.StatusOK {
+		t.Fatalf("before deny = %d %s", rec.Code, rec.Body.String())
+	}
+	_, uid, _, known := f.rt.currentActor(authedRequest(t, f.cookie, http.MethodGet, "/", ""))
+	if !known {
+		t.Fatal("no actor")
+	}
+	if err := f.db.SavePolicy(ctx, store.Policy{ID: "pol_deny_web", Name: "deny-web", Document: `{"Statement":[{"Effect":"Deny","Action":["*"],"Resource":["app:web"]}]}`}); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.db.AttachPolicy(ctx, "att_deny_web", "pol_deny_web", store.PrincipalTypeUser, uid); err != nil {
+		t.Fatal(err)
+	}
+	if rec := f.post(t, body); rec.Code != http.StatusNotFound {
+		t.Fatalf("after deny = %d %s", rec.Code, rec.Body.String())
+	}
+	body["source"] = map[string]any{"kind": "domain", "app": "web", "host": "app.example.com"}
+	if rec := f.post(t, body); rec.Code != http.StatusNotFound {
+		t.Fatalf("domain after deny = %d", rec.Code)
 	}
 }

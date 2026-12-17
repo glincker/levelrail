@@ -123,32 +123,43 @@ func (rt *Router) handleTLSExport(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	req.Format = strings.ToLower(strings.TrimSpace(req.Format))
+	refuse := func(status int, code, msg string) {
+		_ = rt.auditTLSExport(r, req, tlsExportMaterial{}, "refused:"+code)
+		writeCodedError(w, status, code, msg)
+	}
 	switch req.Format {
 	case tlsExportPEMBundle, tlsExportK8sSecret:
 	case tlsExportPFX, tlsExportJKS:
-		writeCodedError(w, http.StatusBadRequest, errCodeTLSExportFormat, "this build cannot encode PKCS#12 or Java keystores yet, export a PEM bundle and convert it with openssl or keytool")
+		refuse(http.StatusBadRequest, errCodeTLSExportFormat, "this build cannot encode PKCS#12 or Java keystores yet, export a PEM bundle and convert it with openssl or keytool")
 		return
 	default:
-		writeCodedError(w, http.StatusBadRequest, errCodeTLSExportInvalid, "format must be pem-bundle or k8s-secret")
+		refuse(http.StatusBadRequest, errCodeTLSExportInvalid, "format must be pem-bundle or k8s-secret")
 		return
 	}
 	if req.IncludeKey && !req.ConfirmPrivateKey {
-		writeCodedError(w, http.StatusBadRequest, errCodeTLSExportConfirm, "exporting the private key needs confirm_private_key=true")
+		refuse(http.StatusBadRequest, errCodeTLSExportConfirm, "exporting the private key needs confirm_private_key=true")
 		return
 	}
 	if req.Format == tlsExportK8sSecret {
 		if err := normalizeK8sExport(&req); err != nil {
-			writeCodedError(w, http.StatusBadRequest, errCodeTLSExportInvalid, err.Error())
+			refuse(http.StatusBadRequest, errCodeTLSExportInvalid, err.Error())
 			return
 		}
 	}
 	if req.IncludeKey {
-		_, actorID, _, _ := rt.currentActor(r)
-		if allowed, retry := rt.tlsExportLimiter().allow("export:" + actorID); !allowed {
-			w.Header().Set("Retry-After", strconv.Itoa(int(retry.Seconds())+1))
-			writeCodedError(w, http.StatusTooManyRequests, errCodeTLSExportRateLimit, "too many private key exports, try again shortly")
+		_, actorID, _, known := rt.currentActor(r)
+		if !known || actorID == "" {
+			refuse(http.StatusForbidden, errCodeTLSExportInvalid, "the caller could not be identified")
 			return
 		}
+		if allowed, retry := rt.tlsExportLimiter().allow("export:" + actorID); !allowed {
+			w.Header().Set("Retry-After", strconv.Itoa(int(retry.Seconds())+1))
+			refuse(http.StatusTooManyRequests, errCodeTLSExportRateLimit, "too many private key exports, try again shortly")
+			return
+		}
+	}
+	if !rt.exportAppsAllowed(w, r, req) {
+		return
 	}
 
 	mat, err := rt.loadTLSExportMaterial(r.Context(), req)
@@ -158,7 +169,7 @@ func (rt *Router) handleTLSExport(w http.ResponseWriter, r *http.Request) {
 			if ee.cause != nil {
 				rt.logger.Error("api: tls export failed", slog.String("error", ee.cause.Error()))
 			}
-			writeCodedError(w, ee.status, ee.code, ee.msg)
+			refuse(ee.status, ee.code, ee.msg)
 			return
 		}
 		rt.internalError(w, "api: tls export failed", err)
@@ -169,13 +180,60 @@ func (rt *Router) handleTLSExport(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: build tls export failed", err)
 		return
 	}
-	rt.auditTLSExport(r, req, mat)
+	// The row is written before any byte leaves, so a key never goes out unrecorded.
+	if err := rt.auditTLSExport(r, req, mat, "ok"); err != nil {
+		rt.internalError(w, "api: tls export audit failed", err)
+		return
+	}
 	w.Header().Set("Content-Type", ctype)
 	w.Header().Set("Content-Disposition", `attachment; filename="`+filename+`"`)
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(body)
+}
+
+// exportAppsAllowed applies per-app deny policies and environment scoping to the apps that own the
+// exported host; a denied or hidden app answers 404 like the per-app routes do.
+func (rt *Router) exportAppsAllowed(w http.ResponseWriter, r *http.Request, req tlsExportRequest) bool {
+	var apps []string
+	switch req.Source.Kind {
+	case tlsExportSourceDomain:
+		apps = []string{strings.TrimSpace(req.Source.App)}
+	case tlsExportSourceACME:
+		owners, err := rt.domainOwners(r.Context())
+		if err != nil {
+			rt.internalError(w, "api: tls export owners failed", err)
+			return false
+		}
+		apps = owners[strings.ToLower(strings.TrimSpace(req.Source.Host))]
+	}
+	if len(apps) == 0 {
+		return true
+	}
+	ptype, pid, abilities, err := rt.callerPrincipal(r)
+	if err != nil {
+		rt.internalError(w, "api: tls export resolve caller failed", err)
+		return false
+	}
+	policies, err := rt.policies.ListPoliciesForPrincipal(r.Context(), ptype, pid)
+	if err != nil {
+		rt.internalError(w, "api: tls export policy lookup failed", err)
+		return false
+	}
+	for _, app := range apps {
+		allowed, hidden, err := rt.authorizeResourceInEnvironment(r.Context(), ptype, pid, abilities, policies, AbilityRoot, resourcePrefixApp+app)
+		if err != nil {
+			rt.internalError(w, "api: tls export authorize failed", err)
+			return false
+		}
+		if !allowed || hidden {
+			_ = rt.auditTLSExport(r, req, tlsExportMaterial{}, "refused:app_access")
+			writeCodedError(w, http.StatusNotFound, errCodeTLSExportNoSource, "certificate not found")
+			return false
+		}
+	}
+	return true
 }
 
 func normalizeK8sExport(req *tlsExportRequest) error {
@@ -304,6 +362,9 @@ func (rt *Router) exportFromDomain(ctx context.Context, req tlsExportRequest) (t
 	if !slices.Contains(owners[host], app) {
 		return m, notFoundExport("that app does not own this domain")
 	}
+	if rt.domainTLSCert == nil {
+		return m, notFoundExport("this domain has no custom certificate")
+	}
 	if _, found, err := rt.domainTLSCert.GetDomainTLSCert(ctx, host); err != nil {
 		return m, err
 	} else if !found {
@@ -413,12 +474,11 @@ func buildTLSExport(req tlsExportRequest, m tlsExportMaterial) ([]byte, string, 
 	}
 }
 
-// auditTLSExport records format and source only, never any PEM.
-func (rt *Router) auditTLSExport(r *http.Request, req tlsExportRequest, m tlsExportMaterial) {
+// auditTLSExport records format, source and outcome only, never any PEM.
+func (rt *Router) auditTLSExport(r *http.Request, req tlsExportRequest, m tlsExportMaterial, outcome string) error {
 	id, err := store.NewAuditEntryID()
 	if err != nil {
-		rt.logger.Warn("api: tls export audit id failed", slog.String("error", err.Error()))
-		return
+		return err
 	}
 	fp := ""
 	if block, _ := pem.Decode([]byte(m.chainPEM)); block != nil {
@@ -430,7 +490,7 @@ func (rt *Router) auditTLSExport(r *http.Request, req tlsExportRequest, m tlsExp
 	actorType, actorID, actorName, _ := rt.currentActor(r)
 	detail, _ := json.Marshal(map[string]string{
 		"format": req.Format, "source": req.Source.Kind, "ref": m.ref, "version": strconv.Itoa(m.version),
-		"include_key": strconv.FormatBool(req.IncludeKey), "fingerprint": fp,
+		"include_key": strconv.FormatBool(req.IncludeKey), "fingerprint": fp, "outcome": outcome,
 	})
 	entry := store.AuditEntry{
 		ID: id, ActorType: actorType, ActorID: actorID, ActorName: actorName, Ability: AbilityRoot,
@@ -438,7 +498,12 @@ func (rt *Router) auditTLSExport(r *http.Request, req tlsExportRequest, m tlsExp
 		CreatedAt: store.FormatAuditTime(time.Now()), ClientKind: clientKindFromUserAgent(r.Header.Get("User-Agent")),
 		Action: auditActionTLSExport, Detail: string(detail),
 	}
+	if !strings.HasPrefix(outcome, "ok") {
+		entry.StatusCode = http.StatusForbidden
+	}
 	if err := rt.auditLog.SaveAuditEntry(context.WithoutCancel(r.Context()), entry); err != nil {
 		rt.logger.Warn("api: save tls export audit entry failed", slog.String("error", err.Error()))
+		return err
 	}
+	return nil
 }
