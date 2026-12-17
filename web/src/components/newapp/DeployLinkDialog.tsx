@@ -17,7 +17,6 @@ import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { InfoTip } from '@/components/ui/info-tip'
-import { SegmentedControl } from '@/components/ui/segmented-control'
 import { cn } from '@/lib/utils'
 import { BrandTile } from '../BrandLogoBadge'
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard'
@@ -29,7 +28,39 @@ import {
   repoLinkMarkdown,
 } from '../../lib/deployRepoLink'
 
-type Format = 'markdown' | 'html' | 'link'
+function OutputRow({ label, value }: { label: string; value: string }) {
+  const { t } = useTranslation('newApp')
+  const { copied, copy } = useCopyToClipboard()
+  return (
+    <div className="flex items-center gap-2">
+      <span className="w-20 shrink-0 text-xs font-medium text-muted-foreground">
+        {label}
+      </span>
+      <pre
+        aria-label={label}
+        className="min-w-0 flex-1 truncate rounded-md bg-muted px-2.5 py-1.5 font-mono text-xs text-foreground"
+        title={value}
+      >
+        {value}
+      </pre>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        aria-label={`${copied ? t('deployLinkDialog.copied') : t('deployLinkDialog.copy')} ${label}`}
+        onClick={() => {
+          copy(value)
+        }}
+      >
+        {copied ? (
+          <CheckGlassIcon size="1.2em" aria-hidden />
+        ) : (
+          <CopyGlassIcon size="1.2em" aria-hidden />
+        )}
+      </Button>
+    </div>
+  )
+}
 
 const PROVIDERS: [RegExp, string][] = [
   [/github\.com/i, 'github'],
@@ -76,19 +107,9 @@ export function DeployLinkDialog({
   )
   const alt = t('deployLinkDialog.alt', { brand: brand.Name })
   const bad = (k: string) => built.invalid.includes(k)
-  const [format, setFormat] = useState<Format>('markdown')
   const [badgeFailed, setBadgeFailed] = useState(false)
-  const { copied, copy } = useCopyToClipboard()
   const provider = providerOf(repoIn)
   const repoOk = repoIn !== '' && !bad('repo')
-  const output =
-    built.url === null
-      ? ''
-      : format === 'markdown'
-        ? repoLinkMarkdown(alt, built.url)
-        : format === 'html'
-          ? repoLinkHtml(alt, built.url)
-          : built.url
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -186,21 +207,9 @@ export function DeployLinkDialog({
           </div>
 
           <div className="glinr-lift space-y-3 p-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-medium text-muted-foreground">
-                {t('deployLinkDialog.preview')}
-              </span>
-              <SegmentedControl
-                aria-label={t('deployLinkDialog.format')}
-                value={format}
-                onValueChange={setFormat}
-                options={[
-                  { value: 'markdown', label: t('deployLinkDialog.markdown') },
-                  { value: 'html', label: t('deployLinkDialog.html') },
-                  { value: 'link', label: t('deployLinkDialog.url') },
-                ]}
-              />
-            </div>
+            <span className="block text-xs font-medium text-muted-foreground">
+              {t('deployLinkDialog.preview')}
+            </span>
             <div
               className={cn(
                 'flex min-h-14 items-center justify-center rounded-lg bg-muted/40 p-3',
@@ -223,32 +232,28 @@ export function DeployLinkDialog({
                 />
               )}
             </div>
-            <div className="flex items-stretch gap-2">
-              <pre
-                aria-label={t(`deployLinkDialog.${format}`)}
-                className="min-w-0 flex-1 overflow-x-auto rounded-lg bg-muted p-2.5 font-mono text-xs break-all whitespace-pre-wrap text-foreground"
-              >
-                {output || t('deployLinkDialog.empty')}
-              </pre>
-              <Button
-                type="button"
-                size="sm"
-                className="h-auto self-stretch"
-                disabled={output === ''}
-                onClick={() => {
-                  copy(output)
-                }}
-              >
-                {copied ? (
-                  <CheckGlassIcon size="1.4em" aria-hidden />
-                ) : (
-                  <CopyGlassIcon size="1.4em" aria-hidden />
-                )}
-                {copied
-                  ? t('deployLinkDialog.copied')
-                  : t('deployLinkDialog.copy')}
-              </Button>
-            </div>
+            {built.url !== null ? (
+              <ul className="space-y-1.5">
+                {(
+                  [
+                    ['link', built.url],
+                    ['markdown', repoLinkMarkdown(alt, built.url)],
+                    ['html', repoLinkHtml(alt, built.url)],
+                  ] as const
+                ).map(([key, value]) => (
+                  <li key={key}>
+                    <OutputRow
+                      label={t(`deployLinkDialog.${key}`)}
+                      value={value}
+                    />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                {t('deployLinkDialog.empty')}
+              </p>
+            )}
           </div>
         </div>
       </DialogContent>
