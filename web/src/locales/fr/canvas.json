@@ -268,9 +268,6 @@
       "extensions": "Extensions"
     },
     "reason": {
-      "app": {
-        "console": "La console n'est pas encore dans le panneau. Ouvrez-la dans la page classique."
-      },
       "database": {
         "data": "L'explorateur de données n'est pas encore dans le panneau. Ouvrez-le dans la page classique.",
         "credentials": "Les identifiants ne sont pas encore dans le panneau. Ouvrez-les dans la page classique.",

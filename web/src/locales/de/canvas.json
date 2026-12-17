@@ -267,9 +267,6 @@
       "extensions": "Erweiterungen"
     },
     "reason": {
-      "app": {
-        "console": "Die Konsole ist noch nicht im Panel. Öffne sie auf der klassischen Seite."
-      },
       "database": {
         "data": "Der Daten-Explorer ist noch nicht im Panel. Öffne ihn auf der klassischen Seite.",
         "credentials": "Die Zugangsdaten sind noch nicht im Panel. Öffne sie auf der klassischen Seite.",

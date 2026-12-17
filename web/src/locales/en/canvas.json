@@ -267,9 +267,6 @@
       "extensions": "Extensions"
     },
     "reason": {
-      "app": {
-        "console": "The console is not in the sheet yet. Open it on the classic page."
-      },
       "database": {
         "data": "The data explorer is not in the sheet yet. Open it on the classic page.",
         "credentials": "Credentials are not in the sheet yet. Open them on the classic page.",

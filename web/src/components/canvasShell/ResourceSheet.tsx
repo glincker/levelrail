@@ -11,7 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import { useDatabase } from '../../queries/databases'
 import type { ContextNode } from '../../lib/viewContext'
-import type { LogsSearch } from '../../lib/observabilitySearch'
+import type { LogsSearch, MetricsSearch } from '../../lib/observabilitySearch'
 import {
   NODE_PARAM,
   SHEET_PARAM,
@@ -40,10 +40,11 @@ const EnvironmentTab = lazy(() =>
     default: m.EnvironmentTab,
   })),
 )
+const ExecTab = lazy(() =>
+  import('../apps/tabs/ExecTab').then((m) => ({ default: m.ExecTab })),
+)
 const MetricsTab = lazy(() =>
-  import('../canvas/inspector/InspectorMetricsTab').then((m) => ({
-    default: m.InspectorMetricsTab,
-  })),
+  import('../apps/tabs/MetricsTab').then((m) => ({ default: m.MetricsTab })),
 )
 const SettingsTab = lazy(() =>
   import('../canvas/inspector/InspectorSettingsTab').then((m) => ({
@@ -83,6 +84,7 @@ function ClassicLink({ node, tab }: { node: ContextNode; tab: SheetTab }) {
 
 function AppBody({ name, tab }: { name: string; tab: SheetTab }) {
   const [logsSearch, setLogsSearch] = useState<LogsSearch>({})
+  const [metricsSearch, setMetricsSearch] = useState<MetricsSearch>({})
   if (tab === 'deployments') {
     return (
       <div className="flex flex-col gap-6">
@@ -98,7 +100,16 @@ function AppBody({ name, tab }: { name: string; tab: SheetTab }) {
   if (tab === 'overview') return <OverviewTab name={name} />
   if (tab === 'domains') return <DomainsTab name={name} />
   if (tab === 'variables') return <EnvironmentTab name={name} />
-  if (tab === 'metrics') return <MetricsTab appName={name} />
+  if (tab === 'metrics') {
+    return (
+      <MetricsTab
+        name={name}
+        search={metricsSearch}
+        onSearchChange={setMetricsSearch}
+      />
+    )
+  }
+  if (tab === 'console') return <ExecTab name={name} />
   if (tab === 'settings') return <SettingsTab appName={name} />
   return <ClassicLink node={{ kind: 'app', name }} tab={tab} />
 }

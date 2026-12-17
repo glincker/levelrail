@@ -267,9 +267,6 @@
       "extensions": "Extensiones"
     },
     "reason": {
-      "app": {
-        "console": "La consola aún no está en el panel. Ábrela en la página clásica."
-      },
       "database": {
         "data": "El explorador de datos aún no está en el panel. Ábrelo en la página clásica.",
         "credentials": "Las credenciales aún no están en el panel. Ábrelas en la página clásica.",

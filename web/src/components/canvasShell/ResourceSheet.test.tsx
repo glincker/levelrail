@@ -40,7 +40,7 @@ describe('resourceSheetTabs', () => {
   it('falls back to the first tab and builds classic paths', () => {
     const app = { kind: 'app', name: 'web' } as const
     expect(parseSheetTab(app, 'nope')).toBe('overview')
-    expect(classicPathFor(app, 'console')).toBe('/apps/web/exec')
+    expect(classicPathFor(app, 'console')).toBeUndefined()
     expect(classicPathFor(app, 'variables')).toBeUndefined()
   })
 })

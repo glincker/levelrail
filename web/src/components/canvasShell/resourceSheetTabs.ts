@@ -24,7 +24,7 @@ export type SheetTab =
   (typeof APP_SHEET_TABS)[number] | (typeof DB_SHEET_TABS)[number]
 
 // Tabs without a mounted body yet open their classic route instead.
-const APP_LINK_PATH: Partial<Record<SheetTab, string>> = { console: 'exec' }
+const APP_LINK_PATH: Partial<Record<SheetTab, string>> = {}
 const DB_LINK_PATH: Partial<Record<SheetTab, string>> = {
   data: 'explorer',
   credentials: 'credentials',
