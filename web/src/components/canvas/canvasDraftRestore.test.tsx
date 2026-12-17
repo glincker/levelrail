@@ -14,6 +14,10 @@ const live = {
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
+  useNavigate: () => vi.fn(),
+}))
+vi.mock('../../hooks/useViewMode', () => ({
+  useShellMode: () => ({ mode: 'classic', available: false, setMode: vi.fn() }),
 }))
 vi.mock('@/components/shell/PageTemplate', () => ({
   PageTemplate: ({ children }: { children: React.ReactNode }) => (
