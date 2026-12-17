@@ -154,6 +154,22 @@ for app, tag, started in db.execute("SELECT service_name, commit_sha, started_at
     cached = rnd.randint(3, 8)
     db.execute("INSERT INTO build_runs (app_name,tag,started_at,duration_ms,queue_wait_ms,status,cached_steps,total_steps,platform,image_bytes,peak_memory_mb) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                (app, (tag or "main")[:7], started, rnd.randint(22, 140) * 1000, rnd.randint(0, 3) * 1000, "success", cached, steps, "linux/amd64", rnd.randint(80, 420) << 20, rnd.randint(180, 900)))
+# Settled estate: backups scheduled everywhere, the security-notices prompt answered, calm worker disk,
+# and apps placed across the fleet so every node shows usage.
+db.execute("UPDATE desired_databases SET backup_schedule='0 3 * * *', backup_target_id='bt_demo_archive', backup_retain=7 WHERE backup_schedule=''")
+db.execute("INSERT OR REPLACE INTO service_volume_backups (service_name, volume_name, backup_target_id, backup_schedule, backup_retain) VALUES ('n8n','n8n-data','bt_demo_archive','0 4 * * *',7)")
+db.execute("INSERT OR REPLACE INTO runtime_settings (key,value,actor,updated_at) VALUES ('updates.announcements','off','demo',?)", (iso(NOW),))
+tdb.execute("""UPDATE metric_samples SET value = value * 0.5 / (SELECT 0.82)
+    WHERE resource_id='node:node_worker_sgp_1' AND metric='disk_used_bytes'""")
+placement = {"kiosk-ui-pi-site-a-1": "node_pi_site_a_1", "kiosk-ui-pi-site-a-2": "node_pi_site_a_2", "kiosk-ui-pi-site-b-1": "node_pi_site_b_1"}
+fleet = [r[0] for r in db.execute("SELECT id FROM nodes WHERE accepts_app_workloads=1 AND id NOT LIKE 'node_pi_site%' ORDER BY id")]
+for i, (name,) in enumerate(db.execute("SELECT name FROM desired_services WHERE kind='service' AND name NOT LIKE 'kiosk-ui-%' ORDER BY name").fetchall()):
+    placement[name] = fleet[i % len(fleet)]
+# Apps the hero shots open stay on the control plane: a remote placement reads as degraded in the fake runtime.
+for keep in ("marketing-site", "storefront-web", "storefront-api", "checkout-worker", "n8n"):
+    placement.pop(keep, None)
+for name, node in placement.items():
+    db.execute("UPDATE desired_services SET node_id=? WHERE name=?", (node, name))
 db.execute("UPDATE environments SET protected=0 WHERE id='env_platform_production'")
 db.commit(); tdb.commit()
 print("demo polish applied")
