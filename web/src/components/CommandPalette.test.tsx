@@ -66,6 +66,9 @@ vi.mock('@tanstack/react-virtual', () => ({
 vi.mock('../hooks/useExperimental', () => ({
   useExperimentalFeatures: () => experimentalOn,
 }))
+vi.mock('../hooks/useViewMode', () => ({
+  useShellMode: () => ({ mode: 'classic', available: false, setMode: vi.fn() }),
+}))
 vi.mock('./ThemeProvider', () => ({
   useTheme: () => ({ theme: 'light', setTheme }),
 }))
