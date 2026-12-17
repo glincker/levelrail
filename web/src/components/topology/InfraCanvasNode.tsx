@@ -8,6 +8,7 @@ import { TONE } from '@/components/kit/tone'
 import type { ProjectTopologyNode } from '../../types/projectTopology'
 import {
   type CanvasHealth,
+  type CanvasLod,
   type Point,
   NODE_HEIGHT,
   NODE_WIDTH,
@@ -23,6 +24,15 @@ const KIND_CLASS: Partial<Record<ProjectTopologyNode['kind'], string>> = {
   node: 'border-dashed bg-muted/40',
 }
 
+// Zoomed far out a card is a plain status rect: nothing readable to paint.
+const DOT_CLASS: Record<CanvasHealth, string> = {
+  healthy: TONE.success.solid,
+  deploying: TONE.warning.solid,
+  failed: TONE.danger.solid,
+  idle: TONE.neutral.solid,
+  asleep: TONE.neutral.solid,
+}
+
 const NUDGE = 16
 const NUDGE_FAST = 64
 const DRAG_THRESHOLD = 3
@@ -34,6 +44,7 @@ interface Props {
   health: CanvasHealth
   brand?: BrandIconName | null
   scale: number
+  lod?: CanvasLod
   tray?: ProjectTopologyNode[]
   selected: boolean
   selectedTrayId?: string | null
@@ -49,6 +60,7 @@ function InfraCanvasNodeBase({
   health,
   brand,
   scale,
+  lod = 'full',
   tray,
   selected,
   selectedTrayId,
@@ -159,50 +171,63 @@ function InfraCanvasNodeBase({
             !node.removed &&
             'border-destructive ring-1 ring-destructive/40',
           KIND_CLASS[node.kind],
+          lod === 'dot' && DOT_CLASS[health],
         )}
       >
-        <NodeGlyph kind={node.kind} brand={brand} />
-        <span className="min-w-0 flex-1">
-          <span
-            className={cn(
-              'block truncate font-medium text-foreground',
-              node.removed && 'line-through',
-            )}
-          >
-            {node.label}
-          </span>
-          <span className="block truncate text-xs text-muted-foreground">
-            {node.removed ? (
-              <span className={TONE.warning.text}>{healthLabel}</span>
-            ) : hasStatus ? (
-              <span className={HEALTH_TEXT[health]}>{healthLabel}</span>
-            ) : (
-              t(`kind.${node.kind}`)
-            )}
-          </span>
-          {facts ? <NodeFactsLine kind={node.kind} facts={facts} /> : null}
-        </span>
-        {health === 'asleep' ? (
-          <span
-            className={cn('shrink-0', TONE.info.text)}
-            role="img"
-            aria-label={healthLabel}
-          >
-            <MoonGlassIcon className="size-4" aria-hidden="true" />
-          </span>
-        ) : node.removed ? (
-          <span
-            className={cn('size-2.5 shrink-0 rounded-full', TONE.warning.solid)}
-            role="img"
-            aria-label={healthLabel}
-          />
-        ) : node.kind === 'app' || node.kind === 'database' ? (
-          <span
-            className={cn('size-2.5 shrink-0 rounded-full', HEALTH_DOT[health])}
-            role="img"
-            aria-label={healthLabel}
-          />
-        ) : null}
+        {lod === 'dot' ? null : (
+          <>
+            <NodeGlyph kind={node.kind} brand={brand} />
+            <span className="min-w-0 flex-1">
+              <span
+                className={cn(
+                  'block truncate font-medium text-foreground',
+                  node.removed && 'line-through',
+                )}
+              >
+                {node.label}
+              </span>
+              <span className="block truncate text-xs text-muted-foreground">
+                {node.removed ? (
+                  <span className={TONE.warning.text}>{healthLabel}</span>
+                ) : hasStatus ? (
+                  <span className={HEALTH_TEXT[health]}>{healthLabel}</span>
+                ) : (
+                  t(`kind.${node.kind}`)
+                )}
+              </span>
+              {facts && lod === 'full' ? (
+                <NodeFactsLine kind={node.kind} facts={facts} />
+              ) : null}
+            </span>
+            {health === 'asleep' ? (
+              <span
+                className={cn('shrink-0', TONE.info.text)}
+                role="img"
+                aria-label={healthLabel}
+              >
+                <MoonGlassIcon className="size-4" aria-hidden="true" />
+              </span>
+            ) : node.removed ? (
+              <span
+                className={cn(
+                  'size-2.5 shrink-0 rounded-full',
+                  TONE.warning.solid,
+                )}
+                role="img"
+                aria-label={healthLabel}
+              />
+            ) : node.kind === 'app' || node.kind === 'database' ? (
+              <span
+                className={cn(
+                  'size-2.5 shrink-0 rounded-full',
+                  HEALTH_DOT[health],
+                )}
+                role="img"
+                aria-label={healthLabel}
+              />
+            ) : null}
+          </>
+        )}
       </button>
       {tray && tray.length > 0 ? (
         <ul

@@ -26,6 +26,7 @@ import {
   buildCanvasView,
   canvasHeightClass,
   healthOf,
+  lodOf,
   nodeIntersects,
   visibleWorldRect,
   NODE_HEIGHT,
@@ -93,6 +94,7 @@ export function InfraCanvas({
 }) {
   const t = useUntypedNamespaceT('infraCanvas')
   const containerRef = useRef<HTMLDivElement>(null)
+  const layerRef = useRef<HTMLDivElement>(null)
   const [showInfra, setShowInfra] = useState(false)
   const [showMap, setShowMap] = useState(true)
   const [pinned, setPinned] = useState(false)
@@ -107,7 +109,7 @@ export function InfraCanvas({
   const graph = canvasView.graph
   const bands = useMemo(() => bandLayout(graph).bands, [graph])
   const facts = useCanvasNodeFacts(fullGraph)
-  const c = useInfraCanvas(projectId, graph, containerRef, placements)
+  const c = useInfraCanvas(projectId, graph, containerRef, layerRef, placements)
   const [link, setLink] = useState<{ from: Point; to: Point } | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(
     initialSelectedId ?? null,
@@ -139,6 +141,7 @@ export function InfraCanvas({
     () => visibleWorldRect(c.view, c.size, 0),
     [c.view, c.size],
   )
+  const lod = lodOf(c.view.scale)
   const hidden = graph.nodes.length - visibleNodes.length
   const selected = selectedId ? nodesById.get(selectedId) : undefined
 
@@ -165,6 +168,7 @@ export function InfraCanvas({
     if (e.button !== 0) return
     e.currentTarget.setPointerCapture(e.pointerId)
     pan.current = { x: e.clientX, y: e.clientY }
+    c.beginPan()
     if (!pinned) setSelectedId(null)
   }
   const onBgMove = (e: PointerEvent<HTMLDivElement>) => {
@@ -174,6 +178,7 @@ export function InfraCanvas({
     pan.current = { x: e.clientX, y: e.clientY }
   }
   const onBgUp = () => {
+    if (pan.current) c.endPan()
     pan.current = null
   }
 
@@ -198,6 +203,7 @@ export function InfraCanvas({
         onPointerDown={onBgDown}
         onPointerMove={onBgMove}
         onPointerUp={onBgUp}
+        onPointerCancel={onBgUp}
         onKeyDown={(e) => {
           if (e.target !== e.currentTarget) return
           if (e.key === 'Escape' && selectedId && !pinned) {
@@ -232,12 +238,9 @@ export function InfraCanvas({
         className="absolute inset-0 touch-none cursor-grab bg-[radial-gradient(circle,var(--color-border)_1px,transparent_1px)] bg-[size:24px_24px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:cursor-grabbing"
       >
         <div
-          // Compositor-only: one transform on the layer, never per node.
-          style={{
-            transform: `translate3d(${c.view.x}px, ${c.view.y}px, 0) scale(${c.view.scale})`,
-            transformOrigin: '0 0',
-          }}
-          className="absolute left-0 top-0 will-change-transform"
+          // Compositor-only: the hook writes the transform through this ref.
+          ref={layerRef}
+          className="absolute left-0 top-0 origin-top-left will-change-transform"
         >
           <InfraCanvasBands bands={bands} positions={c.positions} />
           <InfraCanvasEdges
@@ -247,6 +250,7 @@ export function InfraCanvas({
             highlighted={selectedId}
             facts={facts}
             reducedMotion={reducedMotion}
+            scale={c.view.scale}
           />
           {link ? (
             <svg
@@ -274,6 +278,7 @@ export function InfraCanvas({
                 health={healthOf(n)}
                 brand={brandOfNode(n, engineByName)}
                 scale={c.view.scale}
+                lod={lod}
                 tray={canvasView.trays.get(n.id)}
                 selected={n.id === selectedId}
                 selectedTrayId={selectedId}

@@ -1,10 +1,12 @@
-import { memo } from 'react'
+import { memo, useEffect, useMemo, useRef } from 'react'
 import type { ProjectTopologyEdge } from '../../types/projectTopology'
 import {
   type CanvasPositions,
   type Point,
   NODE_HEIGHT,
   NODE_WIDTH,
+  LOD_COMPACT_SCALE,
+  MAX_PULSES_VISIBLE,
 } from '../../lib/infraCanvasLayout'
 import { railTraffic, type CanvasFactsMap } from '../../lib/canvasNodeFacts'
 import { cn } from '@/lib/utils'
@@ -31,7 +33,7 @@ const STROKE: Record<ProjectTopologyEdge['kind'], string> = {
 
 // Pulse tuning is a build-time knob, read from env with the shipped defaults.
 const ERROR_RATE = Number(import.meta.env.VITE_CANVAS_RAIL_ERROR_RATE ?? 0.02)
-const MAX_PULSES = Number(import.meta.env.VITE_CANVAS_RAIL_MAX_PULSES ?? 4)
+const MAX_PULSES = Number(import.meta.env.VITE_CANVAS_RAIL_MAX_PULSES ?? 3)
 
 // Log scale: 0.1 req/s is one slow pulse, hundreds are several fast ones.
 function pulsePlan(rate: number): { count: number; seconds: number } {
@@ -69,6 +71,7 @@ interface Props {
   highlighted: string | null
   facts?: CanvasFactsMap
   reducedMotion?: boolean
+  scale?: number
 }
 
 // One SVG inside the transformed layer. Pulses are SMIL, so traffic animates
@@ -80,9 +83,45 @@ function InfraCanvasEdgesBase({
   highlighted,
   facts,
   reducedMotion = false,
+  scale = 1,
 }: Props) {
+  const svgRef = useRef<SVGSVGElement>(null)
+
+  // Hidden tabs keep painting SMIL otherwise.
+  useEffect(() => {
+    let paused = false
+    const sync = () => {
+      const svg = svgRef.current
+      if (!svg || document.hidden === paused) return
+      paused = document.hidden
+      if (paused) svg.pauseAnimations()
+      else svg.unpauseAnimations()
+    }
+    sync()
+    document.addEventListener('visibilitychange', sync)
+    return () => document.removeEventListener('visibilitychange', sync)
+  }, [])
+
+  // Pulses are capped across the visible set and off when zoomed far out.
+  const pulseCounts = useMemo(() => {
+    const out = new Map<string, number>()
+    if (!facts || reducedMotion || scale < LOD_COMPACT_SCALE) return out
+    let budget = MAX_PULSES_VISIBLE
+    for (const e of edges) {
+      if (budget <= 0) break
+      if (!visible.has(e.from) && !visible.has(e.to)) continue
+      const traffic = railTraffic(e, facts)
+      if (!traffic) continue
+      const count = Math.min(pulsePlan(traffic.rate).count, budget)
+      budget -= count
+      out.set(`${e.from}>${e.to}:${e.kind}`, count)
+    }
+    return out
+  }, [edges, visible, facts, reducedMotion, scale])
+
   return (
     <svg
+      ref={svgRef}
       className="pointer-events-none absolute left-0 top-0 overflow-visible"
       width="1"
       height="1"
@@ -97,9 +136,12 @@ function InfraCanvasEdgesBase({
         const active = highlighted === e.from || highlighted === e.to
         const traffic = facts ? railTraffic(e, facts) : null
         const failing = traffic !== null && traffic.errorRate >= ERROR_RATE
-        const plan = traffic ? pulsePlan(traffic.rate) : null
+        const key = `${e.from}>${e.to}:${e.kind}`
+        const count = pulseCounts.get(key) ?? 0
+        const plan =
+          traffic && count > 0 ? { ...pulsePlan(traffic.rate), count } : null
         return (
-          <g key={`${e.from}>${e.to}:${e.kind}`} data-rail={e.kind}>
+          <g key={key} data-rail={e.kind}>
             <path
               d={d}
               fill="none"

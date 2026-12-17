@@ -35,6 +35,27 @@ export const NODE_HEIGHT = 76
 export const MIN_SCALE = 0.15
 export const MAX_SCALE = 2.5
 
+// Level of detail and pulse limits: build-time knobs with shipped defaults.
+export const LOD_COMPACT_SCALE = Number(
+  import.meta.env.VITE_CANVAS_LOD_COMPACT_SCALE ?? 0.5,
+)
+export const LOD_DOT_SCALE = Number(
+  import.meta.env.VITE_CANVAS_LOD_DOT_SCALE ?? 0.25,
+)
+export const MAX_PULSES_VISIBLE = Number(
+  import.meta.env.VITE_CANVAS_MAX_PULSES_VISIBLE ?? 60,
+)
+// Wheel zoom commits to React this long after the last event.
+export const SETTLE_MS = Number(import.meta.env.VITE_CANVAS_SETTLE_MS ?? 120)
+
+export type CanvasLod = 'full' | 'compact' | 'dot'
+
+export function lodOf(scale: number): CanvasLod {
+  if (scale < LOD_DOT_SCALE) return 'dot'
+  if (scale < LOD_COMPACT_SCALE) return 'compact'
+  return 'full'
+}
+
 const COL_GAP = 40
 const ROW_GAP = 32
 const BAND_GAP = 112
@@ -69,15 +90,20 @@ function bandOrder(graph: ProjectTopologyGraph): Map<CanvasBand, string[]> {
   graph.nodes.forEach((n) => {
     if (n.kind === 'app') appIndex.set(n.id, appIndex.size)
   })
-  const anchor = (id: string): number => {
-    let best = Number.MAX_SAFE_INTEGER
-    for (const e of graph.edges) {
-      const other = e.from === id ? e.to : e.to === id ? e.from : null
-      const i = other ? appIndex.get(other) : undefined
-      if (i !== undefined && i < best) best = i
-    }
-    return best
+  // One pass over the edges: lowest app index each node touches.
+  const anchors = new Map<string, number>()
+  const note = (id: string, other: string) => {
+    const i = appIndex.get(other)
+    if (i === undefined) return
+    const cur = anchors.get(id)
+    if (cur === undefined || i < cur) anchors.set(id, i)
   }
+  for (const e of graph.edges) {
+    note(e.from, e.to)
+    note(e.to, e.from)
+  }
+  const anchor = (id: string): number =>
+    anchors.get(id) ?? Number.MAX_SAFE_INTEGER
   const out = new Map<CanvasBand, string[]>()
   for (const band of CANVAS_BANDS) {
     const ids = graph.nodes.filter((n) => BAND_OF[n.kind] === band)

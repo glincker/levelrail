@@ -1,5 +1,12 @@
 import type { RefObject } from 'react'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import type { ProjectTopologyGraph } from '../types/projectTopology'
 import {
   type CanvasPositions,
@@ -9,11 +16,16 @@ import {
   defaultPositions,
   fitViewport,
   mergePositions,
+  nodeIntersects,
+  SETTLE_MS,
   parseSavedPositions,
   positionsStorageKey,
   visibleWorldRect,
   zoomAt,
 } from '../lib/infraCanvasLayout'
+
+// Matches the culling margin of visibleWorldRect, so a settle covers a pan.
+const CULL_MARGIN = 120
 
 function readSaved(projectId: string): CanvasPositions {
   try {
@@ -36,13 +48,15 @@ function writeSaved(projectId: string, positions: CanvasPositions) {
   }
 }
 
-// Owns pan/zoom, node positions and their per-project persistence. View
-// changes are plain state applied as one CSS transform on the canvas
-// layer, so panning never re-lays-out any node.
+// Owns pan/zoom, node positions and their per-project persistence. Live
+// pan and wheel zoom write the layer transform in one rAF per frame and
+// commit `view` to React only when movement settles, so a pan never
+// re-renders the map.
 export function useInfraCanvas(
   projectId: string,
   graph: ProjectTopologyGraph,
   containerRef: RefObject<HTMLDivElement | null>,
+  layerRef: RefObject<HTMLDivElement | null>,
   placements?: CanvasPositions,
 ) {
   const [size, setSize] = useState({ width: 0, height: 0 })
@@ -53,11 +67,103 @@ export function useInfraCanvas(
   // Auto-fit follows the graph until the user pans, zooms or drags a node.
   const [touched, setTouched] = useState(false)
   const [fitInputs, setFitInputs] = useState<unknown[]>([])
+  const live = useRef<Viewport>(view)
+  const settled = useRef<Viewport>(view)
+  const touchedRef = useRef(false)
+  const gesture = useRef(false)
+  const raf = useRef(0)
+  const timer = useRef(0)
+  const culled = useRef(false)
 
   const positions = useMemo(
     () => mergePositions(graph, { ...placements, ...saved }),
     [graph, saved, placements],
   )
+
+  const writeLayer = useCallback(
+    (v: Viewport) => {
+      const el = layerRef.current
+      if (el) {
+        el.style.transform = `translate3d(${v.x}px, ${v.y}px, 0) scale(${v.scale})`
+      }
+    },
+    [layerRef],
+  )
+
+  // Settled state is the source of truth after any commit.
+  useLayoutEffect(() => {
+    live.current = view
+    settled.current = view
+    writeLayer(view)
+  }, [view, writeLayer])
+
+  const settle = useCallback(() => {
+    window.clearTimeout(timer.current)
+    timer.current = 0
+    const v = live.current
+    if (v === settled.current) return
+    settled.current = v
+    setView(v)
+    if (!touchedRef.current) {
+      touchedRef.current = true
+      setTouched(true)
+    }
+  }, [])
+
+  useEffect(
+    () => () => {
+      window.cancelAnimationFrame(raf.current)
+      window.clearTimeout(timer.current)
+    },
+    [],
+  )
+
+  const moveLive = useCallback(
+    (next: Viewport) => {
+      live.current = next
+      touchedRef.current = true
+      if (!raf.current) {
+        raf.current = window.requestAnimationFrame(() => {
+          raf.current = 0
+          writeLayer(live.current)
+        })
+      }
+      if (gesture.current) {
+        // Only re-cull mid drag when the screen left the culled margin and
+        // something is actually hidden.
+        const s = settled.current
+        const dx = Math.abs(next.x - s.x)
+        const dy = Math.abs(next.y - s.y)
+        if (culled.current && Math.max(dx, dy) > CULL_MARGIN * s.scale * 0.75) {
+          settle()
+        }
+        return
+      }
+      window.clearTimeout(timer.current)
+      timer.current = window.setTimeout(settle, SETTLE_MS)
+    },
+    [settle, writeLayer],
+  )
+
+  // Immediate path for buttons and keys: no gesture in flight.
+  const commitNow = useCallback((next: Viewport) => {
+    window.clearTimeout(timer.current)
+    live.current = next
+    settled.current = next
+    touchedRef.current = true
+    setTouched(true)
+    setView(next)
+  }, [])
+
+  const beginPan = useCallback(() => {
+    gesture.current = true
+    window.clearTimeout(timer.current)
+  }, [])
+
+  const endPan = useCallback(() => {
+    gesture.current = false
+    settle()
+  }, [settle])
 
   useEffect(() => {
     const el = containerRef.current
@@ -82,63 +188,68 @@ export function useInfraCanvas(
     if (!el) return
     const onWheel = (e: WheelEvent) => {
       e.preventDefault()
-      setTouched(true)
+      const v = live.current
       const rect = el.getBoundingClientRect()
       if (e.ctrlKey || e.metaKey) {
         const anchor = { x: e.clientX - rect.left, y: e.clientY - rect.top }
-        setView((v) => ({
+        moveLive({
           ...v,
           ...zoomAt(v, v.scale * Math.exp(-e.deltaY * 0.01), anchor),
-        }))
+        })
       } else {
-        setView((v) => ({ ...v, x: v.x - e.deltaX, y: v.y - e.deltaY }))
+        moveLive({ ...v, x: v.x - e.deltaX, y: v.y - e.deltaY })
       }
     }
     el.addEventListener('wheel', onWheel, { passive: false })
     return () => el.removeEventListener('wheel', onWheel)
-  }, [containerRef])
+  }, [containerRef, moveLive])
 
-  const panBy = useCallback((dx: number, dy: number) => {
-    setTouched(true)
-    setView((v) => ({ ...v, x: v.x + dx, y: v.y + dy }))
-  }, [])
+  const panBy = useCallback(
+    (dx: number, dy: number) => {
+      const v = live.current
+      const next = { ...v, x: v.x + dx, y: v.y + dy }
+      if (gesture.current) moveLive(next)
+      else commitNow(next)
+    },
+    [moveLive, commitNow],
+  )
 
   const zoomBy = useCallback(
     (factor: number) => {
-      setTouched(true)
-      setView((v) => ({
+      const v = live.current
+      commitNow({
         ...v,
         ...zoomAt(v, clampScale(v.scale * factor), {
           x: size.width / 2,
           y: size.height / 2,
         }),
-      }))
+      })
     },
-    [size],
+    [size, commitNow],
   )
 
   const zoomTo = useCallback(
     (scale: number) => {
-      setTouched(true)
-      setView((v) => ({
+      const v = live.current
+      commitNow({
         ...v,
         ...zoomAt(v, scale, { x: size.width / 2, y: size.height / 2 }),
-      }))
+      })
     },
-    [size],
+    [size, commitNow],
   )
 
   // Puts a world point (from the minimap) in the middle of the screen.
   const centerOn = useCallback(
     (p: Point) => {
-      setTouched(true)
-      setView((v) => ({
+      const v = live.current
+      commitNow({
         ...v,
         x: size.width / 2 - p.x * v.scale,
         y: size.height / 2 - p.y * v.scale,
-      }))
+      })
     },
-    [size],
+    [size, commitNow],
   )
 
   const fit = useCallback(() => {
@@ -154,6 +265,7 @@ export function useInfraCanvas(
   )
 
   const moveNode = useCallback((id: string, to: Point) => {
+    touchedRef.current = true
     setTouched(true)
     setSaved((prev) => ({ ...prev, [id]: to }))
   }, [])
@@ -171,7 +283,17 @@ export function useInfraCanvas(
     setView(fitViewport(base, size))
   }, [graph, size, commit])
 
-  const worldRect = useMemo(() => visibleWorldRect(view, size), [view, size])
+  const worldRect = useMemo(
+    () => visibleWorldRect(view, size, CULL_MARGIN),
+    [view, size],
+  )
+
+  // Tells a live pan whether anything is hidden, so it only re-culls then.
+  useEffect(() => {
+    culled.current = Object.values(positions).some(
+      (p) => !nodeIntersects(p, worldRect),
+    )
+  }, [positions, worldRect])
 
   return {
     size,
@@ -186,5 +308,7 @@ export function useInfraCanvas(
     moveNode,
     persist,
     resetLayout,
+    beginPan,
+    endPan,
   }
 }
