@@ -28,7 +28,7 @@ function ScoreBar({ passing, total }: { passing: number; total: number }) {
 /** Every misconfiguration the control plane can detect itself: failing rows first, passing checks folded away. */
 export function SettingsHealthCard({ children }: { children?: ReactNode }) {
   const { t } = useTranslation('fixit')
-  const { t: ts } = useTranslation('settings')
+  const { t: ts } = useTranslation(['settings', 'settingsSections'])
   const { data, isPending } = useSettingsFixes()
   const [showPassing, setShowPassing] = useState(false)
   const fixes = data ?? []
@@ -48,7 +48,7 @@ export function SettingsHealthCard({ children }: { children?: ReactNode }) {
     <SettingsSection
       id="health"
       icon={<ActivityGlassIcon size="1.4em" />}
-      title={ts('general.sections.health.title')}
+      title={ts('general.sections.health.title', { ns: 'settingsSections' })}
       summary={summary}
       attention={failing.length > 0 ? { label: summary } : undefined}
       status={

@@ -10,7 +10,7 @@ import { routeErrorMessage } from '../../lib/apiError'
 import { usePairings, useRevokePairing } from '../../queries/pairings'
 
 export function PendingPairingsCard() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'settingsSections'])
   const { data } = usePairings()
   const revoke = useRevokePairing()
   if (!data || data.length === 0) return null
@@ -22,9 +22,12 @@ export function PendingPairingsCard() {
       title={t('pendingPairings.title')}
       description={t('pendingPairings.description')}
       summary={t('securityPage.sections.pairingsSummary', {
+        ns: 'settingsSections',
         count: data.length,
       })}
-      keywords={t('securityPage.sections.pairingsKeywords')}
+      keywords={t('securityPage.sections.pairingsKeywords', {
+        ns: 'settingsSections',
+      })}
       modified
     >
       <SettingRows>

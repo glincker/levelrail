@@ -122,18 +122,24 @@ function ConfiguredRow({
   trueLabel?: string
   falseLabel?: string
 }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'settingsSections'])
   return (
     <SettingRow label={label}>
       {configured ? (
         <span className="inline-flex items-center gap-1.5 text-sm text-green-700 dark:text-green-400">
           <CircleCheckGlassIcon className="size-5 text-tone-success" />
-          {trueLabel ?? t('general.sections.features.configured')}
+          {trueLabel ??
+            t('general.sections.features.configured', {
+              ns: 'settingsSections',
+            })}
         </span>
       ) : (
         <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
           <CircleXGlassIcon className="size-5 text-tone-danger" />
-          {falseLabel ?? t('general.sections.features.notConfigured')}
+          {falseLabel ??
+            t('general.sections.features.notConfigured', {
+              ns: 'settingsSections',
+            })}
         </span>
       )}
     </SettingRow>
@@ -141,7 +147,7 @@ function ConfiguredRow({
 }
 
 function PlatformCard() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'settingsSections'])
   const brand = useBrand()
   const updates = useQuery(updatesQueryOptions())
   const name = brand.ShortName || brand.Name
@@ -208,7 +214,7 @@ function PlatformCard() {
 }
 
 function GeneralSettingsPage() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'settingsSections'])
   const { data: status } = useSystemStatus()
   const featureFlags = [
     status.secrets_configured,
@@ -227,8 +233,9 @@ function GeneralSettingsPage() {
   const certAtRisk = certificates.filter((c) => c.status !== 'healthy').length
   const certSummary =
     certificates.length === 0
-      ? t('general.sections.certificates.none')
+      ? t('general.sections.certificates.none', { ns: 'settingsSections' })
       : t('general.sections.certificates.summary', {
+          ns: 'settingsSections',
           healthy: certificates.length - certAtRisk,
           total: certificates.length,
         })
@@ -237,6 +244,7 @@ function GeneralSettingsPage() {
   const diskSummary =
     total && free
       ? t('general.sections.storage.summary', {
+          ns: 'settingsSections',
           used: formatBytes(total - free),
           total: formatBytes(total),
         })
@@ -246,7 +254,9 @@ function GeneralSettingsPage() {
     <GeneralPageShell>
       <SettingsPage pageKey="settings-general">
         <div className="space-y-3">
-          <SettingsPageIndex label={t('general.sections.index')} />
+          <SettingsPageIndex
+            label={t('general.sections.index', { ns: 'settingsSections' })}
+          />
           <SettingsSectionList>
             <SettingsHealthCard>
               <DecisionEngineChip />
@@ -255,7 +265,9 @@ function GeneralSettingsPage() {
             <SettingsSection
               id="platform"
               icon={<BrandMarkGlyph />}
-              title={t('general.sections.platform.title')}
+              title={t('general.sections.platform.title', {
+                ns: 'settingsSections',
+              })}
               summary={platformSummary}
             >
               <PlatformCard />
@@ -264,32 +276,51 @@ function GeneralSettingsPage() {
             <SettingsSection
               id="features"
               icon={<CircleCheckGlassIcon size="1.4em" />}
-              title={t('general.sections.features.title')}
-              description={t('general.sections.features.description')}
+              title={t('general.sections.features.title', {
+                ns: 'settingsSections',
+              })}
+              description={t('general.sections.features.description', {
+                ns: 'settingsSections',
+              })}
               summary={t('general.sections.features.summary', {
+                ns: 'settingsSections',
                 configured: configuredCount,
                 total: featureFlags.length,
               })}
-              keywords={t('general.sections.features.keywords')}
+              keywords={t('general.sections.features.keywords', {
+                ns: 'settingsSections',
+              })}
             >
               <SettingRows>
                 <ConfiguredRow
-                  label={t('general.sections.features.secrets')}
+                  label={t('general.sections.features.secrets', {
+                    ns: 'settingsSections',
+                  })}
                   configured={status.secrets_configured}
                 />
                 <ConfiguredRow
-                  label={t('general.sections.features.telemetry')}
+                  label={t('general.sections.features.telemetry', {
+                    ns: 'settingsSections',
+                  })}
                   configured={status.telemetry_configured}
                 />
                 <ConfiguredRow
-                  label={t('general.sections.features.alerts')}
+                  label={t('general.sections.features.alerts', {
+                    ns: 'settingsSections',
+                  })}
                   configured={status.alerts_configured}
                 />
                 <ConfiguredRow
-                  label={t('general.sections.features.docker')}
+                  label={t('general.sections.features.docker', {
+                    ns: 'settingsSections',
+                  })}
                   configured={status.docker_connected}
-                  trueLabel={t('general.sections.features.connected')}
-                  falseLabel={t('general.sections.features.notConnected')}
+                  trueLabel={t('general.sections.features.connected', {
+                    ns: 'settingsSections',
+                  })}
+                  falseLabel={t('general.sections.features.notConnected', {
+                    ns: 'settingsSections',
+                  })}
                 />
                 {!status.docker_connected && status.docker_error ? (
                   <p className="py-3 text-xs text-muted-foreground">
@@ -304,7 +335,9 @@ function GeneralSettingsPage() {
             <SettingsSection
               id="appearance"
               icon={<ArrowRightGlassIcon size="1.4em" />}
-              title={t('general.sections.appearance.title')}
+              title={t('general.sections.appearance.title', {
+                ns: 'settingsSections',
+              })}
               summary={t('generalPage.appearanceLink.description')}
             >
               <AppearanceLinkCard embedded />
@@ -314,7 +347,9 @@ function GeneralSettingsPage() {
               <SettingsSection
                 id="storage"
                 icon={<ServerGlassIcon size="1.4em" />}
-                title={t('general.sections.storage.title')}
+                title={t('general.sections.storage.title', {
+                  ns: 'settingsSections',
+                })}
                 summary={diskSummary}
               >
                 <DiskUsageCard status={status} />
@@ -334,8 +369,12 @@ function GeneralSettingsPage() {
             <SettingsSection
               id="volumes"
               icon={<LayersGlassIcon size="1.4em" />}
-              title={t('general.sections.volumes.title')}
-              summary={t('general.sections.volumes.summary')}
+              title={t('general.sections.volumes.title', {
+                ns: 'settingsSections',
+              })}
+              summary={t('general.sections.volumes.summary', {
+                ns: 'settingsSections',
+              })}
             >
               <Suspense fallback={null}>
                 <OrphanedVolumesCard />
@@ -345,12 +384,15 @@ function GeneralSettingsPage() {
             <SettingsSection
               id="certificates"
               icon={<LinkGlassIcon size="1.4em" />}
-              title={t('general.sections.certificates.title')}
+              title={t('general.sections.certificates.title', {
+                ns: 'settingsSections',
+              })}
               summary={certSummary}
               attention={
                 certAtRisk > 0
                   ? {
                       label: t('general.sections.certificates.attention', {
+                        ns: 'settingsSections',
                         count: certAtRisk,
                       }),
                     }

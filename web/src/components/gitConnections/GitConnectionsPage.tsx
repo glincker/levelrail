@@ -30,7 +30,7 @@ const BRAND = {
 } as const
 
 export function GitConnectionsPage() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'settingsSections'])
   const { accounts, isLoading, isError } = useGitAccounts()
   const size = bannerSize(accounts)
   const attention = countNeedingAttention(accounts)
@@ -59,7 +59,9 @@ export function GitConnectionsPage() {
             {t('gitConnectionsHub.attention', { count: attention })}
           </p>
         ) : null}
-        <SettingsPageIndex label={t('gitPage.sections.pageIndex')} />
+        <SettingsPageIndex
+          label={t('gitPage.sections.pageIndex', { ns: 'settingsSections' })}
+        />
         <SettingsSectionList>
           {groupByHost(accounts).map((group) => {
             const needs = countNeedingAttention(group.accounts)
@@ -72,8 +74,12 @@ export function GitConnectionsPage() {
                   <BrandIcon name={BRAND[group.provider]} className="size-5" />
                 }
                 title={host}
-                description={t('gitPage.sections.description', { host })}
+                description={t('gitPage.sections.description', {
+                  ns: 'settingsSections',
+                  host,
+                })}
                 summary={t('gitPage.sections.summary', {
+                  ns: 'settingsSections',
                   count: group.accounts.length,
                 })}
                 keywords={`${group.provider} git account connect repository oauth token`}
@@ -81,6 +87,7 @@ export function GitConnectionsPage() {
                   needs > 0
                     ? {
                         label: t('gitPage.sections.attention', {
+                          ns: 'settingsSections',
                           count: needs,
                         }),
                       }

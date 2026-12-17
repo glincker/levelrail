@@ -108,7 +108,7 @@ function PortRow({ port }: { port: ReachabilityPort }) {
 // internet, with the exact next step for each blocked one.
 export function ReachabilityCard() {
   const { t } = useTranslation('domains')
-  const { t: tSettings } = useTranslation('settings')
+  const { t: tSettings } = useTranslation(['settings', 'settingsSections'])
   const { data, error, isPending, isFetching, refetch } =
     useDoctorReachability()
   const ports = data?.ports ?? []
@@ -142,7 +142,9 @@ export function ReachabilityCard() {
       summary={summary}
       attention={blocked ? { label: summary } : undefined}
       actions={recheck}
-      keywords={tSettings('systemPage.sections.keywords.reachability')}
+      keywords={tSettings('systemPage.sections.keywords.reachability', {
+        ns: 'settingsSections',
+      })}
     >
       <div className="space-y-3 p-4">
         {isPending ? (

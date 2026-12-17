@@ -10,14 +10,18 @@ import { RotateMasterKeyDialog } from '@/components/RotateMasterKeyDialog'
 // master key, so the action would always fail without one. Children are the
 // other key cards that share this section.
 export function MasterKeyCard({ children }: { children?: ReactNode }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'settingsSections'])
   return (
     <SettingsSection
       id="secrets"
       icon={<KeyGlassIcon size="1.4em" />}
-      title={t('general.sections.secrets.title')}
-      summary={t('general.sections.secrets.summary')}
-      keywords={t('general.sections.secrets.keywords')}
+      title={t('general.sections.secrets.title', { ns: 'settingsSections' })}
+      summary={t('general.sections.secrets.summary', {
+        ns: 'settingsSections',
+      })}
+      keywords={t('general.sections.secrets.keywords', {
+        ns: 'settingsSections',
+      })}
     >
       <SettingRow
         label={

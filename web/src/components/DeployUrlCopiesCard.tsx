@@ -22,7 +22,7 @@ export function DeployUrlCopiesCard() {
 }
 
 function DeployUrlCopiesForm({ settings }: { settings: DeployUrlCopies }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'settingsSections'])
   const update = useUpdateDeployUrlCopies()
   const [confirmPublic, setConfirmPublic] = useState(false)
 
@@ -48,11 +48,13 @@ function DeployUrlCopiesForm({ settings }: { settings: DeployUrlCopies }) {
     <SettingsSection
       id="deploy"
       icon={<GlobeGlassIcon size="1.4em" />}
-      title={t('general.sections.deploy.title')}
+      title={t('general.sections.deploy.title', { ns: 'settingsSections' })}
       description={t('deployUrlCopies.description')}
       summary={t(`deployUrlCopies.modes.${settings.mode}.label`)}
       modified={settings.source === 'stored'}
-      keywords={t('general.sections.deploy.keywords')}
+      keywords={t('general.sections.deploy.keywords', {
+        ns: 'settingsSections',
+      })}
       status={
         <Badge variant="outline">
           {t(`deployUrlCopies.source.${settings.source}`)}

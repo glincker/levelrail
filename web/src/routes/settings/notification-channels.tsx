@@ -30,7 +30,7 @@ export const Route = createFileRoute('/settings/notification-channels')({
 })
 
 function NotificationChannelsPage() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'settingsSections'])
   const { data: channels } = useSuspenseQuery(
     notificationChannelListQueryOptions(),
   )
@@ -70,17 +70,26 @@ function NotificationChannelsPage() {
       <SettingsPage pageKey="settings-notification-channels">
         <div className="space-y-3">
           <SetupStepHint step="notifications" />
-          <SettingsPageIndex label={t('notificationsPage.sections.index')} />
+          <SettingsPageIndex
+            label={t('notificationsPage.sections.index', {
+              ns: 'settingsSections',
+            })}
+          />
           <SettingsSectionList>
             <SettingsSection
               id="channels"
               icon={<WebhookGlassIcon className="size-4" />}
-              title={t('notificationsPage.sections.channels.title')}
+              title={t('notificationsPage.sections.channels.title', {
+                ns: 'settingsSections',
+              })}
               summary={t('notificationsPage.sections.channels.summary', {
+                ns: 'settingsSections',
                 count: channels.length,
                 enabled,
               })}
-              keywords={t('notificationsPage.sections.channels.keywords')}
+              keywords={t('notificationsPage.sections.channels.keywords', {
+                ns: 'settingsSections',
+              })}
               actions={<CreateNotificationChannelDialog />}
               persistentActions
             >
@@ -92,8 +101,12 @@ function NotificationChannelsPage() {
                 icon={<ActivityGlassIcon className="size-4" />}
                 title={t('heartbeat.title')}
                 description={t('heartbeat.description')}
-                summary={t('notificationsPage.sections.heartbeat.summary')}
-                keywords={t('notificationsPage.sections.heartbeat.keywords')}
+                summary={t('notificationsPage.sections.heartbeat.summary', {
+                  ns: 'settingsSections',
+                })}
+                keywords={t('notificationsPage.sections.heartbeat.keywords', {
+                  ns: 'settingsSections',
+                })}
               >
                 <HeartbeatCard />
               </SettingsSection>

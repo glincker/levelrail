@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { useAuthEngineStatus } from '../queries/authEngine'
 
 function Feature({ label, on }: { label: string; on: boolean }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'settingsSections'])
   return (
     <SettingRow title={label}>
       <Badge variant={on ? 'default' : 'outline'}>
@@ -17,7 +17,7 @@ function Feature({ label, on }: { label: string; on: boolean }) {
 }
 
 export function AuthEngineCard() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'settingsSections'])
   const { data: status, isLoading } = useAuthEngineStatus()
 
   if (isLoading || !status) return null
@@ -41,9 +41,12 @@ export function AuthEngineCard() {
         version: status.library_version,
       })}
       summary={t('securityPage.sections.authEngineSummary', {
+        ns: 'settingsSections',
         count: available,
       })}
-      keywords={t('securityPage.sections.authEngineKeywords')}
+      keywords={t('securityPage.sections.authEngineKeywords', {
+        ns: 'settingsSections',
+      })}
     >
       <SettingRows>
         <Feature label={t('authEngine.totp')} on={status.totp} />

@@ -16,7 +16,7 @@ const LEGACY_DISMISSED_KEY = 'shell.mode.legacyDismissed'
 /** ModeSettingsCard changes the mode any time, with the same diff view as first run. */
 export function ModeSettingsCard() {
   const { t } = useTranslation('dashboard')
-  const { t: ts } = useTranslation('settings')
+  const { t: ts } = useTranslation(['settings', 'settingsSections'])
   const { mode, legacy } = useUiMode()
   const asked = useStoredRaw(LEGACY_DISMISSED_KEY) !== null
   const [key, setKey] = useState(0)
@@ -29,7 +29,7 @@ export function ModeSettingsCard() {
     <SettingsSection
       id="mode"
       icon={<LinkGlassIcon size="1.4em" />}
-      title={ts('general.sections.mode.title')}
+      title={ts('general.sections.mode.title', { ns: 'settingsSections' })}
       summary={summary}
       description={summary}
     >

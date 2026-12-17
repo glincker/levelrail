@@ -42,7 +42,7 @@ function BrandSettingsForm({
   base: BrandFields
 }) {
   const { t } = useTranslation('brandSettings')
-  const { t: ts } = useTranslation('settings')
+  const { t: ts } = useTranslation(['settings', 'settingsSections'])
   const [edits, setEdits] = useState<BrandFields | null>(null)
   const update = useUpdateBrandSettings()
   const draft = edits ?? saved
@@ -74,19 +74,22 @@ function BrandSettingsForm({
   )
   const summary = modified
     ? ts('general.sections.branding.summaryCustom', {
+        ns: 'settingsSections',
         name: customName || base.name,
       })
-    : ts('general.sections.branding.summaryDefault')
+    : ts('general.sections.branding.summaryDefault', { ns: 'settingsSections' })
 
   return (
     <SettingsSection
       id="branding"
       icon={<PaletteGlassIcon size="1.4em" />}
-      title={ts('general.sections.branding.title')}
+      title={ts('general.sections.branding.title', { ns: 'settingsSections' })}
       description={t('description')}
       summary={summary}
       modified={modified}
-      keywords={ts('general.sections.branding.keywords')}
+      keywords={ts('general.sections.branding.keywords', {
+        ns: 'settingsSections',
+      })}
     >
       {update.error ? (
         <div className="px-4 py-3">

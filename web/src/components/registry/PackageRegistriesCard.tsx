@@ -80,7 +80,7 @@ function isEcosystem(v: string | undefined): v is PackageEcosystem {
 }
 
 function AddForm({ onDone }: { onDone: () => void }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'settingsSections'])
   const [rawEcosystem, setEcosystem] = useDialogParam('ecosystem')
   const ecosystem: PackageEcosystem = isEcosystem(rawEcosystem)
     ? rawEcosystem
@@ -269,7 +269,7 @@ function AddForm({ onDone }: { onDone: () => void }) {
 }
 
 function Row({ registry }: { registry: PackageRegistry }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'settingsSections'])
   const test = useTestPackageRegistry()
   const remove = useDeletePackageRegistry()
   const [result, setResult] = useState<ConnectionTestResult | null>(null)
@@ -339,7 +339,7 @@ function Row({ registry }: { registry: PackageRegistry }) {
 // Private package registries for builds: credentials mounted into
 // Dockerfile builds as BuildKit secrets, never as build args or layers.
 export function PackageRegistriesCard() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'settingsSections'])
   const list = usePackageRegistries()
   const triggerRef = useRef<HTMLButtonElement>(null)
   const dialog = useUrlDialog(PACKAGE_DIALOG_VALUE, 'connect', DIALOG_PARAMS)
@@ -350,7 +350,10 @@ export function PackageRegistriesCard() {
       icon={<PackageGlassIcon className="size-5" />}
       title={t('packageRegistries.heading')}
       description={t('packageRegistries.subheading')}
-      summary={t('registriesPage.sections.packages.summary', { count })}
+      summary={t('registriesPage.sections.packages.summary', {
+        ns: 'settingsSections',
+        count,
+      })}
       keywords="npm pypi maven nuget cargo go rubygems private packages build secrets"
       actions={
         <Button

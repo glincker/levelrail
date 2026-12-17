@@ -5,19 +5,25 @@ import { SettingsSection } from './settingsKit/SettingsSection'
 import { CleanUpDockerDialog } from './CleanUpDockerDialog'
 
 export function DockerCleanupFallbackCard() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'settingsSections'])
   return (
     <SettingsSection
       id="docker"
       icon={<LayersGlassIcon size="1.4em" />}
-      title={t('general.sections.docker.title')}
-      description={t('general.sections.docker.fallback')}
-      summary={t('general.sections.docker.fallback')}
-      keywords={t('general.sections.docker.keywords')}
+      title={t('general.sections.docker.title', { ns: 'settingsSections' })}
+      description={t('general.sections.docker.fallback', {
+        ns: 'settingsSections',
+      })}
+      summary={t('general.sections.docker.fallback', {
+        ns: 'settingsSections',
+      })}
+      keywords={t('general.sections.docker.keywords', {
+        ns: 'settingsSections',
+      })}
     >
       <SettingRow
-        label={t('general.sections.docker.cleanup')}
-        hint={t('general.sections.docker.fallback')}
+        label={t('general.sections.docker.cleanup', { ns: 'settingsSections' })}
+        hint={t('general.sections.docker.fallback', { ns: 'settingsSections' })}
         control={<CleanUpDockerDialog />}
       />
     </SettingsSection>

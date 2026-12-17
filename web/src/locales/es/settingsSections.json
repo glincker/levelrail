@@ -1,0 +1,146 @@
+{
+  "securityPage": {
+    "sections": {
+      "index": "Ir a una sección de seguridad",
+      "sessionSummary": "{{username}}, sesión iniciada hasta {{until}}",
+      "sessionKeywords": "sesión inicio de sesión caducidad cuenta actual",
+      "accountKeywords": "cuenta contraseña perfil métodos de inicio de sesión",
+      "loginProtected": "El segundo factor está activado",
+      "loginOpen": "No hay segundo factor configurado",
+      "loginKeywords": "protección de inicio de sesión límite de intentos fuerza bruta dos factores passkey",
+      "pairingsSummary": "{{count}} pendientes",
+      "pairingsKeywords": "emparejamiento pendiente dispositivo agente revocar código",
+      "authEngineSummary": "{{count}} de 3 funciones disponibles",
+      "authEngineKeywords": "motor de autenticación totp passkeys oauth biblioteca versión",
+      "dockerGuardKeywords": "docker guard socket aplicar auditar denegar reglas modo"
+    }
+  },
+  "general": {
+    "sections": {
+      "index": "Ir a una sección",
+      "health": {
+        "title": "Estado"
+      },
+      "platform": {
+        "title": "Plataforma"
+      },
+      "features": {
+        "title": "Configuración de funciones",
+        "description": "Funciones opcionales del backend y si esta instancia las tiene configuradas.",
+        "summary": "{{configured}} de {{total}} configuradas",
+        "keywords": "funciones secretos métricas logs alertas docker",
+        "secrets": "Secretos (variables de entorno cifradas)",
+        "telemetry": "Métricas y logs",
+        "alerts": "Reglas de alerta",
+        "docker": "Demonio de Docker",
+        "configured": "Configurado",
+        "notConfigured": "No configurado",
+        "connected": "Conectado",
+        "notConnected": "No conectado"
+      },
+      "mode": {
+        "title": "Modo"
+      },
+      "appearance": {
+        "title": "Apariencia"
+      },
+      "storage": {
+        "title": "Uso de disco",
+        "summary": "{{used}} de {{total}} usados"
+      },
+      "docker": {
+        "title": "Almacenamiento de Docker",
+        "description": "Espacio ocupado por imágenes, contenedores, volúmenes y caché de compilación en este demonio.",
+        "summary": "{{total}} usados, {{reclaimable}} recuperables",
+        "keywords": "docker imágenes contenedores volúmenes caché compilación limpiar disco",
+        "fallback": "Los detalles de uso no están disponibles, pero la limpieza sigue funcionando.",
+        "cleanup": "Limpiar Docker"
+      },
+      "branding": {
+        "title": "Marca",
+        "summaryCustom": "Personalizada: {{name}}",
+        "summaryDefault": "Marca predeterminada",
+        "keywords": "marca nombre logo color soporte documentación enlaces"
+      },
+      "deploy": {
+        "title": "URL de despliegue",
+        "keywords": "deploy url copias pública privada vista previa"
+      },
+      "volumes": {
+        "title": "Volúmenes huérfanos",
+        "summary": "Volúmenes que ningún contenedor usa"
+      },
+      "certificates": {
+        "title": "Certificados",
+        "none": "Aún no se han emitido certificados",
+        "summary": "{{healthy}} de {{total}} en buen estado",
+        "attention": "{{count}} por caducar o caducados"
+      },
+      "secrets": {
+        "title": "Secretos y claves",
+        "summary": "Clave maestra, claves de cifrado y vínculos de secretos",
+        "keywords": "secretos clave maestra rotar cifrado claves vínculos"
+      }
+    }
+  },
+  "notificationsPage": {
+    "sections": {
+      "index": "Secciones de notificación",
+      "channels": {
+        "title": "Canales",
+        "summary_one": "{{count}} canal, {{enabled}} activo",
+        "summary_other": "{{count}} canales, {{enabled}} activos",
+        "keywords": "webhook correo email slack discord telegram notificación alerta"
+      },
+      "heartbeat": {
+        "summary": "Ping externo a un monitor que elijas",
+        "keywords": "heartbeat latido monitor disponibilidad alerta"
+      }
+    }
+  },
+  "registriesPage": {
+    "sections": {
+      "pageIndex": "Secciones del registro",
+      "logins": {
+        "title": "Inicios de sesión guardados",
+        "description": "Credenciales que usan tus compilaciones y apps para descargar de registros privados.",
+        "summary_one": "{{count}} inicio de sesión guardado",
+        "summary_other": "{{count}} inicios de sesión guardados",
+        "attention_one": "{{count}} inicio de sesión caducado o por caducar",
+        "attention_other": "{{count}} inicios de sesión caducados o por caducar"
+      },
+      "packages": {
+        "summary_one": "{{count}} registro de paquetes",
+        "summary_other": "{{count}} registros de paquetes"
+      }
+    }
+  },
+  "gitPage": {
+    "sections": {
+      "pageIndex": "Secciones de Git",
+      "description": "Cuentas conectadas mediante {{host}}.",
+      "summary_one": "{{count}} cuenta",
+      "summary_other": "{{count}} cuentas",
+      "attention_one": "{{count}} necesita reconectarse",
+      "attention_other": "{{count}} necesitan reconectarse"
+    }
+  },
+  "systemPage": {
+    "sections": {
+      "index": "Ir a una sección",
+      "groupSummary": "{{pass}} correctas, {{fix}} por corregir",
+      "resilienceSummary": "{{passed}} de {{total}} superadas",
+      "loading": "Cargando",
+      "keywords": {
+        "group": "doctor comprobación diagnóstico salud",
+        "reachability": "puertos cortafuegos alcanzable internet",
+        "ups": "batería nut energía apagado sai",
+        "disk": "disco espacio volumen docker libre",
+        "resilience": "caos recuperación resiliencia informe"
+      }
+    }
+  },
+  "page": {
+    "index": "Secciones de actualización"
+  }
+}

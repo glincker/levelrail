@@ -34,7 +34,7 @@ function DockerUsageRow({
 }
 
 export function DockerDiskUsageCard({ usage }: { usage: DockerDiskUsage }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'settingsSections'])
   const total =
     usage.images_total_bytes +
     usage.containers_total_bytes +
@@ -49,13 +49,18 @@ export function DockerDiskUsageCard({ usage }: { usage: DockerDiskUsage }) {
     <SettingsSection
       id="docker"
       icon={<LayersGlassIcon size="1.4em" />}
-      title={t('general.sections.docker.title')}
-      description={t('general.sections.docker.description')}
+      title={t('general.sections.docker.title', { ns: 'settingsSections' })}
+      description={t('general.sections.docker.description', {
+        ns: 'settingsSections',
+      })}
       summary={t('general.sections.docker.summary', {
+        ns: 'settingsSections',
         total: formatBytes(total),
         reclaimable: formatBytes(reclaimable),
       })}
-      keywords={t('general.sections.docker.keywords')}
+      keywords={t('general.sections.docker.keywords', {
+        ns: 'settingsSections',
+      })}
       actions={<CleanUpDockerDialog />}
     >
       <DockerUsageRow

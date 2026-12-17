@@ -62,13 +62,14 @@ export function DoctorGroupCard({
   group: DoctorGroup
   recheck: (checkId: string) => Promise<void>
 }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'settingsSections'])
   const toFix = group.checks.filter(
     (c) => c.status === 'fail' || c.status === 'warn',
   ).length
   const failing = group.checks.some((c) => c.status === 'fail')
   const title = t(`doctorPage.groups.${group.id}.title`)
   const summary = t('systemPage.sections.groupSummary', {
+    ns: 'settingsSections',
     pass: group.checks.filter((c) => c.status === 'ok').length,
     fix: toFix,
   })
@@ -80,7 +81,9 @@ export function DoctorGroupCard({
       description={t(`doctorPage.groups.${group.id}.description`)}
       summary={summary}
       attention={failing ? { label: summary } : undefined}
-      keywords={t('systemPage.sections.keywords.group')}
+      keywords={t('systemPage.sections.keywords.group', {
+        ns: 'settingsSections',
+      })}
     >
       {group.checks.length > DOCTOR_VIRTUALIZE_AFTER ? (
         <div className="p-2">

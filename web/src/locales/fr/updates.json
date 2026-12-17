@@ -540,7 +540,6 @@
     "errorTitle": "Impossible de charger les paramètres de mise à jour",
     "errorBody": "La page des mises à jour n'a pas pu se charger : {{message}}. Votre serveur continue de fonctionner. Réessayez dans un instant.",
     "retry": "Réessayer",
-    "index": "Sections des mises à jour",
     "sourceNote": "Comparé aux versions publiées sur GitHub."
   },
   "status": {

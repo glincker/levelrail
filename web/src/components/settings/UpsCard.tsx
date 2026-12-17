@@ -29,7 +29,7 @@ const UPS_SETTINGS = [
 // Battery state from a NUT server and the ordered stop it drives.
 export function UpsCard() {
   const { t } = useTranslation('ups')
-  const { t: tSettings } = useTranslation('settings')
+  const { t: tSettings } = useTranslation(['settings', 'settingsSections'])
   const status = useUpsStatus()
   const settings = useRuntimeSettings(UPS_SETTINGS)
   const savePassword = useSetUpsPassword()
@@ -63,7 +63,9 @@ export function UpsCard() {
           {t(`phase.${data.phase}`)}
         </Badge>
       }
-      keywords={tSettings('systemPage.sections.keywords.ups')}
+      keywords={tSettings('systemPage.sections.keywords.ups', {
+        ns: 'settingsSections',
+      })}
     >
       <div className="space-y-3 p-4">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">

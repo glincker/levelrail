@@ -534,7 +534,6 @@
     "errorTitle": "Update-Einstellungen konnten nicht geladen werden",
     "errorBody": "Die Updates-Seite konnte nicht geladen werden: {{message}}. Ihr Server läuft weiter. Versuchen Sie es gleich noch einmal.",
     "retry": "Erneut versuchen",
-    "index": "Update-Bereiche",
     "sourceNote": "Verglichen mit den auf GitHub veröffentlichten Releases."
   },
   "status": {

@@ -49,7 +49,7 @@ export const Route = createFileRoute('/settings/registry-credentials')({
 })
 
 function RegistryCredentialsPage() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'settingsSections'])
   const { data: credentials } = useSuspenseQuery(
     registryCredentialListQueryOptions(),
   )
@@ -108,15 +108,24 @@ function RegistryCredentialsPage() {
     >
       <SettingsPage pageKey="settings-registry-credentials">
         <div className="space-y-3">
-          <SettingsPageIndex label={t('registriesPage.sections.pageIndex')} />
+          <SettingsPageIndex
+            label={t('registriesPage.sections.pageIndex', {
+              ns: 'settingsSections',
+            })}
+          />
           <SettingsSectionList>
             {extras ? <BuiltInRegistryCard /> : null}
             <SettingsSection
               id="saved-logins"
               icon={<KeyGlassIcon className="size-5" />}
-              title={t('registriesPage.sections.logins.title')}
-              description={t('registriesPage.sections.logins.description')}
+              title={t('registriesPage.sections.logins.title', {
+                ns: 'settingsSections',
+              })}
+              description={t('registriesPage.sections.logins.description', {
+                ns: 'settingsSections',
+              })}
               summary={t('registriesPage.sections.logins.summary', {
+                ns: 'settingsSections',
                 count: credentials.length,
               })}
               keywords="docker ghcr ecr gcr acr docker hub login credentials pull private images vendors"
@@ -124,6 +133,7 @@ function RegistryCredentialsPage() {
                 attentionCount > 0
                   ? {
                       label: t('registriesPage.sections.logins.attention', {
+                        ns: 'settingsSections',
                         count: attentionCount,
                       }),
                     }

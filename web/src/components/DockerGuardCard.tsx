@@ -25,7 +25,7 @@ export function DockerGuardCard() {
 }
 
 function DockerGuardForm({ status }: { status: DockerGuardStatus }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'settingsSections'])
   const update = useUpdateDockerGuard()
   const [mode, setMode] = useState<DockerGuardMode>(status.mode)
   const pinned = status.source === 'env'
@@ -63,7 +63,9 @@ function DockerGuardForm({ status }: { status: DockerGuardStatus }) {
           ? { label: t('dockerGuard.restartRequired') }
           : undefined
       }
-      keywords={t('securityPage.sections.dockerGuardKeywords')}
+      keywords={t('securityPage.sections.dockerGuardKeywords', {
+        ns: 'settingsSections',
+      })}
     >
       <div className="space-y-4">
         {!status.configured ? (

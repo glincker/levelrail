@@ -1,0 +1,146 @@
+{
+  "securityPage": {
+    "sections": {
+      "index": "Zu einem Sicherheitsabschnitt springen",
+      "sessionSummary": "{{username}}, angemeldet bis {{until}}",
+      "sessionKeywords": "sitzung anmeldung ablauf konto aktuell",
+      "accountKeywords": "konto passwort profil anmeldemethoden",
+      "loginProtected": "Zweiter Faktor ist aktiv",
+      "loginOpen": "Kein zweiter Faktor eingerichtet",
+      "loginKeywords": "anmeldeschutz ratenbegrenzung brute force zwei faktor passkey",
+      "pairingsSummary": "{{count}} ausstehend",
+      "pairingsKeywords": "kopplung ausstehend gerät agent widerrufen code",
+      "authEngineSummary": "{{count}} von 3 Funktionen verfügbar",
+      "authEngineKeywords": "auth engine totp passkeys oauth bibliothek version",
+      "dockerGuardKeywords": "docker guard socket durchsetzen audit ablehnen regeln modus"
+    }
+  },
+  "general": {
+    "sections": {
+      "index": "Zu einem Abschnitt springen",
+      "health": {
+        "title": "Zustand"
+      },
+      "platform": {
+        "title": "Plattform"
+      },
+      "features": {
+        "title": "Funktionskonfiguration",
+        "description": "Optionale Backend-Funktionen und ob diese Instanz sie eingerichtet hat.",
+        "summary": "{{configured}} von {{total}} eingerichtet",
+        "keywords": "funktionen geheimnisse metriken logs alarme docker",
+        "secrets": "Geheimnisse (verschlüsselte Umgebungsvariablen)",
+        "telemetry": "Metriken und Logs",
+        "alerts": "Alarmregeln",
+        "docker": "Docker-Daemon",
+        "configured": "Eingerichtet",
+        "notConfigured": "Nicht eingerichtet",
+        "connected": "Verbunden",
+        "notConnected": "Nicht verbunden"
+      },
+      "mode": {
+        "title": "Modus"
+      },
+      "appearance": {
+        "title": "Darstellung"
+      },
+      "storage": {
+        "title": "Speicherplatz",
+        "summary": "{{used}} von {{total}} belegt"
+      },
+      "docker": {
+        "title": "Docker-Speicher",
+        "description": "Von Images, Containern, Volumes und Build-Cache belegter Speicher auf diesem Daemon.",
+        "summary": "{{total}} belegt, {{reclaimable}} freigebbar",
+        "keywords": "docker images container volumes build cache bereinigen aufräumen speicher",
+        "fallback": "Nutzungsdetails sind nicht verfügbar, die Bereinigung funktioniert aber weiterhin.",
+        "cleanup": "Docker bereinigen"
+      },
+      "branding": {
+        "title": "Branding",
+        "summaryCustom": "Angepasst: {{name}}",
+        "summaryDefault": "Standard-Branding",
+        "keywords": "branding marke name logo farbe support dokumentation links"
+      },
+      "deploy": {
+        "title": "Deploy-URLs",
+        "keywords": "deploy url kopien öffentlich privat vorschau"
+      },
+      "volumes": {
+        "title": "Verwaiste Volumes",
+        "summary": "Volumes, die kein Container nutzt"
+      },
+      "certificates": {
+        "title": "Zertifikate",
+        "none": "Noch keine Zertifikate ausgestellt",
+        "summary": "{{healthy}} von {{total}} in Ordnung",
+        "attention": "{{count}} laufen ab oder sind abgelaufen"
+      },
+      "secrets": {
+        "title": "Geheimnisse und Schlüssel",
+        "summary": "Hauptschlüssel, Verschlüsselungsschlüssel und Secret-Bindungen",
+        "keywords": "geheimnisse hauptschlüssel rotieren verschlüsselung schlüssel bindungen"
+      }
+    }
+  },
+  "notificationsPage": {
+    "sections": {
+      "index": "Benachrichtigungsbereiche",
+      "channels": {
+        "title": "Kanäle",
+        "summary_one": "{{count}} Kanal, {{enabled}} aktiv",
+        "summary_other": "{{count}} Kanäle, {{enabled}} aktiv",
+        "keywords": "webhook e-mail slack discord telegram benachrichtigung alarm"
+      },
+      "heartbeat": {
+        "summary": "Ping an einen Monitor Ihrer Wahl außerhalb des Servers",
+        "keywords": "heartbeat ping monitor verfügbarkeit alarm"
+      }
+    }
+  },
+  "registriesPage": {
+    "sections": {
+      "pageIndex": "Registry-Abschnitte",
+      "logins": {
+        "title": "Gespeicherte Logins",
+        "description": "Zugangsdaten, mit denen Builds und Apps aus privaten Registries ziehen.",
+        "summary_one": "{{count}} gespeicherter Login",
+        "summary_other": "{{count}} gespeicherte Logins",
+        "attention_one": "{{count}} Login abgelaufen oder läuft ab",
+        "attention_other": "{{count}} Logins abgelaufen oder laufen ab"
+      },
+      "packages": {
+        "summary_one": "{{count}} Paket-Registry",
+        "summary_other": "{{count}} Paket-Registries"
+      }
+    }
+  },
+  "gitPage": {
+    "sections": {
+      "pageIndex": "Git-Abschnitte",
+      "description": "Über {{host}} verbundene Konten.",
+      "summary_one": "{{count}} Konto",
+      "summary_other": "{{count}} Konten",
+      "attention_one": "{{count}} muss neu verbunden werden",
+      "attention_other": "{{count}} müssen neu verbunden werden"
+    }
+  },
+  "systemPage": {
+    "sections": {
+      "index": "Zu einem Abschnitt springen",
+      "groupSummary": "{{pass}} bestanden, {{fix}} zu beheben",
+      "resilienceSummary": "{{passed}} von {{total}} bestanden",
+      "loading": "Wird geladen",
+      "keywords": {
+        "group": "Doctor Prüfung Diagnose Zustand",
+        "reachability": "Ports Firewall erreichbar Internet Rückruf",
+        "ups": "Batterie NUT Strom Herunterfahren USV",
+        "disk": "Festplatte Speicherplatz Volume Docker frei",
+        "resilience": "Chaos Wiederherstellung Resilienz Bericht"
+      }
+    }
+  },
+  "page": {
+    "index": "Update-Bereiche"
+  }
+}

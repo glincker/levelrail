@@ -50,7 +50,7 @@ function SummaryBanner({
   warn: number
   running: boolean
 }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'settingsSections'])
   if (running) return null
   if (fail === 0 && warn === 0) {
     return (
@@ -75,7 +75,7 @@ function SummaryBanner({
 }
 
 function DoctorPage() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'settingsSections'])
   const { state, rerun, recheck } = useDoctorStream()
   const bundle = useDiagnosticsBundle()
   const download = () =>
@@ -206,7 +206,9 @@ function DoctorPage() {
             {t('doctorPage.noMatches')}
           </p>
         ) : null}
-        <SettingsPageIndex label={t('systemPage.sections.index')} />
+        <SettingsPageIndex
+          label={t('systemPage.sections.index', { ns: 'settingsSections' })}
+        />
         <SettingsSectionList>
           {groups.map((g) => (
             <DoctorGroupCard key={g.id} group={g} recheck={recheck} />

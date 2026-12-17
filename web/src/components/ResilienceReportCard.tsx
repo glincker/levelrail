@@ -24,7 +24,7 @@ function formatMs(ms: number): string {
 }
 
 function ResultRow({ result }: { result: ChaosResult }) {
-  const { t } = useTranslation('resilience')
+  const { t } = useTranslation(['resilience', 'settingsSections'])
   return (
     <li className="space-y-1 py-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -60,7 +60,7 @@ function ResultRow({ result }: { result: ChaosResult }) {
 
 /** ResilienceReportCard shows the last recorded chaos result per scenario, read only. */
 export function ResilienceReportCard() {
-  const { t } = useTranslation('resilience')
+  const { t } = useTranslation(['resilience', 'settingsSections'])
   const brand = useBrand()
   const { data, isLoading, isError, isFetching, refetch } =
     useResilienceReport()
@@ -68,11 +68,11 @@ export function ResilienceReportCard() {
   const failed = data?.latest.filter((r) => r.status === 'failed').length ?? 0
   const summary = data
     ? t('systemPage.sections.resilienceSummary', {
-        ns: 'settings',
+        ns: 'settingsSections',
         passed: data.latest.filter((r) => r.status === 'passed').length,
         total: data.latest.length,
       })
-    : t('systemPage.sections.loading', { ns: 'settings' })
+    : t('systemPage.sections.loading', { ns: 'settingsSections' })
 
   return (
     <SettingsSection
@@ -94,7 +94,7 @@ export function ResilienceReportCard() {
         </Button>
       }
       keywords={t('systemPage.sections.keywords.resilience', {
-        ns: 'settings',
+        ns: 'settingsSections',
       })}
     >
       <div className="space-y-3 p-4">

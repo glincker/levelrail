@@ -21,24 +21,36 @@ import {
   updateSettingsQueryOptions,
 } from '../../queries/updates'
 import { policyQueryOptions } from '../../queries/upgradeSchedule'
-import { UpgradePreflight } from '../../components/settings/UpgradePreflight'
-import { UpgradeAttempts } from '../../components/settings/UpgradeAttempts'
-import { RestorePoints } from '../../components/settings/RestorePoints'
-import { ServerReadiness } from '../../components/settings/ServerReadiness'
-import { ReleaseHistory } from '../../components/settings/ReleaseHistory'
-import { UpgradeHistory } from '../../components/settings/UpgradeHistory'
-import { PostUpgradeVerify } from '../../components/settings/PostUpgradeVerify'
-import { MirrorHealthPanel } from '../../components/settings/updates/MirrorHealthPanel'
 import { UpdateStatusHeader } from '../../components/settings/updates/UpdateStatusHeader'
 import { AnnouncementsCard } from '../../components/announcements/AnnouncementsCard'
 import { AutoUpdatesCard } from '../../components/settings/updates/AutoUpdatesCard'
-import { SkippedNotes } from '../../components/settings/updates/SkippedNotes'
+import { Suspense, lazy } from 'react'
 import { OpenedBody } from '../../components/settings/updates/OpenedBody'
 import {
   ATTEMPTS_SECTION_ID,
   ROLLBACK_SECTION_ID,
   UPDATE_STATUS_ID,
 } from '../../lib/updatesAnchors'
+const HistoryBody = lazy(() =>
+  import('../../components/settings/updates/UpdatesSectionBodies').then(
+    (m) => ({ default: m.HistoryBody }),
+  ),
+)
+const SkippedBody = lazy(() =>
+  import('../../components/settings/updates/UpdatesSectionBodies').then(
+    (m) => ({ default: m.SkippedBody }),
+  ),
+)
+const ChecksBody = lazy(() =>
+  import('../../components/settings/updates/UpdatesSectionBodies').then(
+    (m) => ({ default: m.ChecksBody }),
+  ),
+)
+const RestoreBody = lazy(() =>
+  import('../../components/settings/updates/UpdatesSectionBodies').then(
+    (m) => ({ default: m.RestoreBody }),
+  ),
+)
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import {
   SettingsPage,
@@ -76,7 +88,7 @@ function UpdatesSettingsSkeleton() {
 }
 
 function UpdatesSettingsError({ error, reset }: ErrorComponentProps) {
-  const { t } = useTranslation('updates')
+  const { t } = useTranslation(['updates', 'settingsSections'])
   if (isDemoFinalError(error)) return <DemoInstallState />
   return (
     <PageTemplate
@@ -108,7 +120,7 @@ function UpdatesSettingsError({ error, reset }: ErrorComponentProps) {
 
 function UpdatesSettingsPage() {
   const { data: status } = useSuspenseQuery(updatesQueryOptions())
-  const { t } = useTranslation('updates')
+  const { t } = useTranslation(['updates', 'settingsSections'])
 
   return (
     <PageTemplate
@@ -122,7 +134,9 @@ function UpdatesSettingsPage() {
           <div id={UPDATE_STATUS_ID}>
             <UpdateStatusHeader initial={status} />
           </div>
-          <SettingsPageIndex label={t('page.index')} />
+          <SettingsPageIndex
+            label={t('page.index', { ns: 'settingsSections' })}
+          />
           <SettingsSectionList>
             <SettingsSection
               id="auto-updates"
@@ -139,9 +153,9 @@ function UpdatesSettingsPage() {
               summary={t('upgradeHistory.description')}
             >
               <OpenedBody>
-                <UpgradeAttempts currentVersion={status.current_version} />
-                <UpgradeHistory />
-                <PostUpgradeVerify />
+                <Suspense fallback={<SettingsCardSkeleton />}>
+                  <HistoryBody currentVersion={status.current_version} />
+                </Suspense>
               </OpenedBody>
             </SettingsSection>
             <SettingsSection
@@ -152,7 +166,9 @@ function UpdatesSettingsPage() {
               summary={t('notes.title')}
             >
               <OpenedBody>
-                <SkippedNotes />
+                <Suspense fallback={<SettingsCardSkeleton />}>
+                  <SkippedBody />
+                </Suspense>
               </OpenedBody>
             </SettingsSection>
             <SettingsSection
@@ -163,9 +179,9 @@ function UpdatesSettingsPage() {
               summary={t('preflight.cardDescription')}
             >
               <OpenedBody>
-                <UpgradePreflight hideEdgeGuidance />
-                <ServerReadiness />
-                <MirrorHealthPanel />
+                <Suspense fallback={<SettingsCardSkeleton />}>
+                  <ChecksBody />
+                </Suspense>
               </OpenedBody>
             </SettingsSection>
             <SettingsSection
@@ -176,8 +192,9 @@ function UpdatesSettingsPage() {
               summary={t('restorePoints.description')}
             >
               <OpenedBody>
-                <ReleaseHistory />
-                <RestorePoints />
+                <Suspense fallback={<SettingsCardSkeleton />}>
+                  <RestoreBody />
+                </Suspense>
               </OpenedBody>
             </SettingsSection>
           </SettingsSectionList>

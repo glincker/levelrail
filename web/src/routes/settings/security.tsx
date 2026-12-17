@@ -60,7 +60,7 @@ function SecuritySettingsSkeleton() {
 }
 
 function SecuritySettingsPage() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'settingsSections'])
   const { data: session } = useSession()
   const { data: twoFactor } = useTwoFactorStatus()
   const { data: passkeys } = usePasskeys()
@@ -71,7 +71,9 @@ function SecuritySettingsPage() {
       <SettingsPage pageKey="settings-security">
         <div className="space-y-3">
           <CheckFix checkId="dashboard_url_https" />
-          <SettingsPageIndex label={t('securityPage.sections.index')} />
+          <SettingsPageIndex
+            label={t('securityPage.sections.index', { ns: 'settingsSections' })}
+          />
           <SettingsSectionList>
             <SettingsSection
               id="sessions"
@@ -79,10 +81,13 @@ function SecuritySettingsPage() {
               title={t('securityPage.session.title')}
               description={t('securityPage.session.description')}
               summary={t('securityPage.sections.sessionSummary', {
+                ns: 'settingsSections',
                 username: session.username,
                 until: formatAbsolute(session.expires_at),
               })}
-              keywords={t('securityPage.sections.sessionKeywords')}
+              keywords={t('securityPage.sections.sessionKeywords', {
+                ns: 'settingsSections',
+              })}
             >
               <SettingRows>
                 <SettingRow
@@ -109,7 +114,9 @@ function SecuritySettingsPage() {
               icon={<UserGlassIcon size="1.4em" aria-hidden="true" />}
               title={t('securityPage.account.title')}
               description={t('securityPage.account.description')}
-              keywords={t('securityPage.sections.accountKeywords')}
+              keywords={t('securityPage.sections.accountKeywords', {
+                ns: 'settingsSections',
+              })}
             >
               <Link
                 to="/settings/account"
@@ -138,10 +145,16 @@ function SecuritySettingsPage() {
               title={t('securityPage.loginProtection.title')}
               summary={
                 hasSecondFactor
-                  ? t('securityPage.sections.loginProtected')
-                  : t('securityPage.sections.loginOpen')
+                  ? t('securityPage.sections.loginProtected', {
+                      ns: 'settingsSections',
+                    })
+                  : t('securityPage.sections.loginOpen', {
+                      ns: 'settingsSections',
+                    })
               }
-              keywords={t('securityPage.sections.loginKeywords')}
+              keywords={t('securityPage.sections.loginKeywords', {
+                ns: 'settingsSections',
+              })}
             >
               <p className="text-sm text-muted-foreground">
                 {t('securityPage.loginProtection.body')}

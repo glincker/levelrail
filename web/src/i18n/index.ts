@@ -322,6 +322,7 @@ export const NAMESPACES = [
   'brandSettings',
   'sshKeys',
   'privateAccess',
+  'settingsSections',
 ] as const
 
 void i18n

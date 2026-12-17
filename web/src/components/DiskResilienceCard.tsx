@@ -54,7 +54,7 @@ function VolumeRow({ volume }: { volume: DiskVolume }) {
 /** DiskResilienceCard shows free space on the data and Docker volumes, with the Fix when it runs low. */
 export function DiskResilienceCard() {
   const { t } = useTranslation('resilience')
-  const { t: tSettings } = useTranslation('settings')
+  const { t: tSettings } = useTranslation(['settings', 'settingsSections'])
   const isRoot = useIsRoot()
   const { data, isLoading, isError } = useDiskResilience()
   const free = useFreeDiskSpace()
@@ -99,7 +99,9 @@ export function DiskResilienceCard() {
           </Button>
         ) : null
       }
-      keywords={tSettings('systemPage.sections.keywords.disk')}
+      keywords={tSettings('systemPage.sections.keywords.disk', {
+        ns: 'settingsSections',
+      })}
     >
       <div className="space-y-3 p-4">
         {isLoading && <ListSkeleton rows={2} />}
