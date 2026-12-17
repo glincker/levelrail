@@ -17,7 +17,7 @@ const UpgradesPanel = lazy(() =>
   })),
 )
 
-function GeneralSection({ name }: { name: string }) {
+export function GeneralSection({ name }: { name: string }) {
   const { t } = useTranslation('databases')
   const { data: database } = useDatabase(name)
   return (
@@ -63,7 +63,7 @@ function GeneralSection({ name }: { name: string }) {
   )
 }
 
-function DangerSection({ name }: { name: string }) {
+export function DangerSection({ name }: { name: string }) {
   const { t } = useTranslation('databases')
   const [open, setOpen] = useState(false)
   return (

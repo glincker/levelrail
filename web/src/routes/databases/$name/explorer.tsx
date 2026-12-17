@@ -1,6 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { DatabaseExplorerPanel } from '../../../components/dbviewer/DatabaseExplorerPanel'
-import { DemoGate } from '../../../components/demo/DemoUnavailable'
+import { DataTab } from '../../../components/databases/tabs/DataTab'
 
 export const Route = createFileRoute('/databases/$name/explorer')({
   component: ExplorerSection,
@@ -8,9 +7,5 @@ export const Route = createFileRoute('/databases/$name/explorer')({
 
 function ExplorerSection() {
   const { name } = Route.useParams()
-  return (
-    <DemoGate reason="database">
-      <DatabaseExplorerPanel databaseName={name} />
-    </DemoGate>
-  )
+  return <DataTab name={name} />
 }

@@ -56,6 +56,29 @@ const ExtensionsPanel = lazy(() =>
     default: m.DatabaseExtensionsPanel,
   })),
 )
+const DbDataTab = lazy(() =>
+  import('../databases/tabs/DataTab').then((m) => ({ default: m.DataTab })),
+)
+const DbCredentialsTab = lazy(() =>
+  import('../databases/tabs/CredentialsTab').then((m) => ({
+    default: m.CredentialsTab,
+  })),
+)
+const DbBackupsTab = lazy(() =>
+  import('../databases/tabs/BackupsTab').then((m) => ({
+    default: m.BackupsTab,
+  })),
+)
+const DbMetricsTab = lazy(() =>
+  import('../databases/tabs/MetricsTab').then((m) => ({
+    default: m.MetricsTab,
+  })),
+)
+const DbSettingsTab = lazy(() =>
+  import('../databases/tabs/SettingsTab').then((m) => ({
+    default: m.SettingsTab,
+  })),
+)
 
 interface SheetProps {
   tab: string | undefined
@@ -192,6 +215,16 @@ function DatabaseSheet({
     >
       {active === 'extensions' ? (
         <ExtensionsPanel database={node.name} engine={database.engine} />
+      ) : active === 'data' ? (
+        <DbDataTab name={node.name} />
+      ) : active === 'credentials' ? (
+        <DbCredentialsTab name={node.name} />
+      ) : active === 'backups' ? (
+        <DbBackupsTab name={node.name} />
+      ) : active === 'metrics' ? (
+        <DbMetricsTab name={node.name} />
+      ) : active === 'settings' ? (
+        <DbSettingsTab name={node.name} />
       ) : (
         <ClassicLink node={node} tab={active} />
       )}

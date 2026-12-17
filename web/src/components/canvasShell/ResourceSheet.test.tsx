@@ -45,8 +45,12 @@ describe('resourceSheetTabs', () => {
   })
 })
 
+vi.mock('../databases/tabs/DataTab', () => ({
+  DataTab: ({ name }: { name: string }) => <div>data body {name}</div>,
+}))
+
 describe('ResourceSheet', () => {
-  it('shows a classic link with the reason for a database data tab', () => {
+  it('mounts the data explorer body for a database data tab', async () => {
     render(
       <ResourceSheet
         node={{ kind: 'database', name: 'db1' }}
@@ -55,7 +59,7 @@ describe('ResourceSheet', () => {
         onClose={vi.fn()}
       />,
     )
-    const link = screen.getByRole('link', { name: 'sheet.openClassic' })
-    expect(link.getAttribute('href')).toBe('/databases/db1/explorer')
+    expect(await screen.findByText('data body db1')).toBeTruthy()
+    expect(screen.queryByRole('link', { name: 'sheet.openClassic' })).toBeNull()
   })
 })

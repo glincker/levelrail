@@ -23,15 +23,9 @@ export const DB_SHEET_TABS = [
 export type SheetTab =
   (typeof APP_SHEET_TABS)[number] | (typeof DB_SHEET_TABS)[number]
 
-// Tabs without a mounted body yet open their classic route instead.
+// Tabs without a mounted body open their classic route instead; none are left.
 const APP_LINK_PATH: Partial<Record<SheetTab, string>> = {}
-const DB_LINK_PATH: Partial<Record<SheetTab, string>> = {
-  data: 'explorer',
-  credentials: 'credentials',
-  backups: 'settings',
-  metrics: 'metrics',
-  settings: 'settings',
-}
+const DB_LINK_PATH: Partial<Record<SheetTab, string>> = {}
 
 // Extensions only exist for engines that have them; today that is postgres.
 export function sheetTabsFor(node: ContextNode, engine?: string): SheetTab[] {

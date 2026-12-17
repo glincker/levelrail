@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { MonitoringTabs } from '../../../components/databases/home/MonitoringTabs'
-import { DatabaseMonitoringPage } from '../../../components/databases/monitoring/DatabaseMonitoringPage'
+import { MetricsTab } from '../../../components/databases/tabs/MetricsTab'
 
 // Database-scoped metrics section, the database-kind counterpart to
 // routes/apps/$name/metrics.tsx. No loader needed: unlike the app route
@@ -16,7 +16,7 @@ function MetricsSection() {
   return (
     <>
       <MonitoringTabs name={name} />
-      <DatabaseMonitoringPage databaseName={name} />
+      <MetricsTab name={name} />
     </>
   )
 }
