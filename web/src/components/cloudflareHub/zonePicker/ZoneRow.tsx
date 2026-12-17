@@ -62,7 +62,7 @@ export function ZoneRow({
         title={t(`zonePicker.status.${tone}`)}
         className={cn('ml-auto size-2 shrink-0 rounded-full', DOT[tone])}
       />
-      {badge ? (
+      {typeof badge === 'string' ? (
         <span className="shrink-0 rounded-glinr-pill bg-tone-warning-soft px-1.5 text-xs text-tone-warning-fg">
           {badge}
         </span>
