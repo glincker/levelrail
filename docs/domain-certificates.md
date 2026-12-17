@@ -354,6 +354,7 @@ A pending request expires after `tls.library.request_ttl_days` (default 30, 0 ke
 it forever): it is marked `expired`, its private key is erased, and it can no longer
 be completed. `certs library request delete <id>` removes a cancelled or expired
 request from the list. A pending one must be cancelled first.
+Database backups taken before the wipe still hold the encrypted key.
 
 The API is `POST` and `GET /api/v1/tls/library-requests`, `GET .../{id}`,
 `GET .../{id}/csr`, `POST .../{id}/complete`, `DELETE .../{id}` (cancel) and

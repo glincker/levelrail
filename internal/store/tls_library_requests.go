@@ -105,10 +105,44 @@ func scanTLSLibraryRequest(row interface{ Scan(...any) error }) (TLSLibraryReque
 	return r, nil
 }
 
-// CancelTLSLibraryRequest marks a request cancelled; a completed one is refused.
+// ListTLSLibraryRequestsToExpire returns pending and expired requests that still have a key.
+// A row that cannot be read is reported in the error and the rest are still returned.
+func (db *DB) ListTLSLibraryRequestsToExpire(ctx context.Context) ([]TLSLibraryRequest, error) {
+	rows, err := db.QueryContext(ctx, tlsLibraryRequestSelect+` WHERE status IN (?, ?) AND secret_ref <> '' ORDER BY created_at, id`,
+		TLSLibraryRequestPending, TLSLibraryRequestExpired)
+	if err != nil {
+		return nil, fmt.Errorf("store: list tls library requests to expire: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out []TLSLibraryRequest
+	var bad []error
+	for rows.Next() {
+		r, err := scanTLSLibraryRequest(rows)
+		if err != nil {
+			bad = append(bad, fmt.Errorf("store: scan tls library request %q: %w", r.ID, err))
+			continue
+		}
+		out = append(out, r)
+	}
+	if err := rows.Err(); err != nil {
+		bad = append(bad, fmt.Errorf("store: iterate tls library requests: %w", err))
+	}
+	return out, errors.Join(bad...)
+}
+
+// ClearTLSLibraryRequestSecretRef records that a request's key has been erased.
+func (db *DB) ClearTLSLibraryRequestSecretRef(ctx context.Context, id string) error {
+	if _, err := db.ExecContext(ctx, `UPDATE tls_library_requests SET secret_ref = '' WHERE id = ? AND status = ?`,
+		id, TLSLibraryRequestExpired); err != nil {
+		return fmt.Errorf("store: clear tls library request secret ref: %w", err)
+	}
+	return nil
+}
+
+// CancelTLSLibraryRequest marks a pending request cancelled; any other is refused.
 func (db *DB) CancelTLSLibraryRequest(ctx context.Context, id string) error {
-	res, err := db.ExecContext(ctx, `UPDATE tls_library_requests SET status = ? WHERE id = ? AND status <> ?`,
-		TLSLibraryRequestCancelled, id, TLSLibraryRequestCompleted)
+	res, err := db.ExecContext(ctx, `UPDATE tls_library_requests SET status = ? WHERE id = ? AND status = ?`,
+		TLSLibraryRequestCancelled, id, TLSLibraryRequestPending)
 	if err != nil {
 		return fmt.Errorf("store: cancel tls library request: %w", err)
 	}

@@ -34,6 +34,8 @@ type tlsLibraryRequestStore interface {
 	CancelTLSLibraryRequest(ctx context.Context, id string) error
 	ExpireTLSLibraryRequest(ctx context.Context, id string) error
 	DeleteTLSLibraryRequest(ctx context.Context, id string) error
+	ListTLSLibraryRequestsToExpire(ctx context.Context) ([]store.TLSLibraryRequest, error)
+	ClearTLSLibraryRequestSecretRef(ctx context.Context, id string) error
 	CompleteTLSLibraryRequest(ctx context.Context, id string, c store.TLSLibraryCert, v store.TLSLibraryVersion) error
 }
 
@@ -490,14 +492,21 @@ func (rt *Router) cancelTLSLibraryRequest(w http.ResponseWriter, r *http.Request
 		return
 	}
 	*info = req
-	// The row changes first, so only a request that is not completed ever loses its key.
-	// A cancelled one matches again, which lets a failed erase be retried.
-	if err := s.CancelTLSLibraryRequest(ctx, req.ID); errors.Is(err, store.ErrTLSLibraryRequestNotPending) {
+	switch req.Status {
+	case store.TLSLibraryRequestCompleted:
 		writeCodedError(w, http.StatusConflict, errCodeTLSRequestClosed, "this request is completed: remove the certificate from the library instead")
 		return
-	} else if err != nil {
-		rt.internalError(w, "api: cancel tls request failed", err)
+	case store.TLSLibraryRequestExpired:
+		writeCodedError(w, http.StatusConflict, errCodeTLSRequestClosed, "this request is already expired: delete it instead")
 		return
+	case store.TLSLibraryRequestCancelled:
+		// Falls through to the erase, so a failed one can be retried.
+	default:
+		// The row changes first, so only a request that is no longer pending loses its key.
+		if err := s.CancelTLSLibraryRequest(ctx, req.ID); err != nil {
+			rt.internalError(w, "api: cancel tls request failed", err)
+			return
+		}
 	}
 	if !rt.eraseTLSLibrarySecrets(ctx, req.ID, req.SecretRef) {
 		writeCodedError(w, http.StatusInternalServerError, errCodeTLSCertDeleteStoredKey, "the request is cancelled but the stored key could not be erased: send the cancel again")

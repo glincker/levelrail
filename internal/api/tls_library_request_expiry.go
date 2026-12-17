@@ -14,10 +14,9 @@ import (
 // The lifetime is counted in days, so the sweep needs no setting of its own.
 const tlsRequestSweepEvery = time.Hour
 
-// sweepTLSLibraryRequests expires old pending requests and erases their private keys.
-// Expired rows are erased again each pass, so a failed erase is retried.
+// sweepTLSLibraryRequests expires old pending requests and erases each key once.
+// A bad row is reported and skipped; a failed erase keeps the reference for the next pass.
 func (rt *Router) sweepTLSLibraryRequests(ctx context.Context, now time.Time) error {
-	// ref: e5b8781c0f44
 	s, ok := rt.domainTLSCert.(tlsLibraryRequestStore)
 	if !ok || rt.domainTLSCertSecrets == nil {
 		return nil
@@ -25,25 +24,25 @@ func (rt *Router) sweepTLSLibraryRequests(ctx context.Context, now time.Time) er
 	ttl := time.Duration(rt.runtimeSettings.Int(ctx, runtimesettings.KeyTLSLibraryRequestTTLDays)) * 24 * time.Hour
 	tlsLibraryMu.Lock()
 	defer tlsLibraryMu.Unlock()
-	reqs, err := s.ListTLSLibraryRequests(ctx)
-	if err != nil {
-		return err
-	}
+	reqs, err := s.ListTLSLibraryRequestsToExpire(ctx)
+	errs := []error{err}
 	for _, req := range reqs {
-		switch {
-		case req.Status == store.TLSLibraryRequestExpired:
-		case req.Status == store.TLSLibraryRequestPending && ttl > 0 && now.Sub(req.CreatedAt) > ttl:
+		if req.Status == store.TLSLibraryRequestPending {
+			if ttl <= 0 || now.Sub(req.CreatedAt) <= ttl {
+				continue
+			}
 			// The row changes first, so only a request that is no longer pending loses its key.
 			if err := s.ExpireTLSLibraryRequest(ctx, req.ID); err != nil {
-				return err
+				errs = append(errs, err)
+				continue
 			}
 			rt.logger.Info("api: certificate request expired", slog.String("request_id", req.ID))
-		default:
-			continue
 		}
-		rt.eraseTLSLibrarySecrets(ctx, req.ID, req.SecretRef)
+		if rt.eraseTLSLibrarySecrets(ctx, req.ID, req.SecretRef) {
+			errs = append(errs, s.ClearTLSLibraryRequestSecretRef(ctx, req.ID))
+		}
 	}
-	return nil
+	return errors.Join(errs...)
 }
 
 // StartTLSLibraryRequestExpiry sweeps old certificate requests at start and then hourly.
@@ -91,7 +90,7 @@ func (rt *Router) deleteTLSLibraryRequest(w http.ResponseWriter, r *http.Request
 		return
 	}
 	// The key is erased before the row goes, so a failure leaves something to retry.
-	if !rt.eraseTLSLibrarySecrets(ctx, req.ID, req.SecretRef) {
+	if req.SecretRef != "" && !rt.eraseTLSLibrarySecrets(ctx, req.ID, req.SecretRef) {
 		writeCodedError(w, http.StatusInternalServerError, errCodeTLSCertDeleteStoredKey, "the stored key could not be erased: send the delete again")
 		return
 	}

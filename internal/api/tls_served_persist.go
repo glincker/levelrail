@@ -4,8 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"log/slog"
+	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 )
 
 // tlsServedResultStore is reached by type assertion so the Store interface does not grow.
@@ -29,7 +31,10 @@ func (rt *Router) saveTLSServedResult(ctx context.Context, res tlsServedResponse
 	}
 }
 
-// loadTLSServedResult restores the last cycle and its alert findings after a restart.
+// Findings older than this many check intervals are too stale to alert on.
+const tlsServedStaleIntervals = 3
+
+// loadTLSServedResult restores the last cycle, and its alert findings while still fresh.
 func (rt *Router) loadTLSServedResult(ctx context.Context) {
 	s, ok := rt.domainTLSCert.(tlsServedResultStore)
 	if !ok {
@@ -47,14 +52,17 @@ func (rt *Router) loadTLSServedResult(ctx context.Context) {
 	if res.CheckedAt == nil {
 		return
 	}
-	var findings []alerting.CertServedFinding
-	for _, h := range res.Hosts {
-		if h.Status != tlsServedOK {
-			findings = append(findings, alerting.CertServedFinding{Host: h.Host, Status: h.Status, Detail: h.Detail})
-		}
-	}
 	st := rt.tlsServed()
-	st.health.Set(findings)
+	every := time.Duration(rt.runtimeSettings.Int(ctx, runtimesettings.KeyTLSServedCheckIntervalMinutes)) * time.Minute
+	if every > 0 && time.Since(*res.CheckedAt) <= tlsServedStaleIntervals*every {
+		var findings []alerting.CertServedFinding
+		for _, h := range res.Hosts {
+			if h.Status != tlsServedOK {
+				findings = append(findings, alerting.CertServedFinding{Host: h.Host, Status: h.Status, Detail: h.Detail})
+			}
+		}
+		st.health.Set(findings)
+	}
 	st.mu.Lock()
 	st.last = res
 	st.mu.Unlock()
