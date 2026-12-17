@@ -442,7 +442,9 @@
       "app_upload": "应用上传",
       "library": "自有证书",
       "automatic": "自动"
-    }
+    },
+    "expiringCount_one": "{{count}} 个主机即将过期",
+    "expiringCount_other": "{{count}} 个主机即将过期"
   },
   "renewHooks": {
     "title": "续期时",

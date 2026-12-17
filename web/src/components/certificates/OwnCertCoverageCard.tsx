@@ -27,7 +27,7 @@ export function OwnCertCoverageCard() {
   return (
     <section
       aria-labelledby="own-cert-coverage"
-      className="space-y-3 rounded-lg border border-border bg-card p-4"
+      className="min-w-0 space-y-3 rounded-lg border border-border bg-card p-4"
     >
       <h2 id="own-cert-coverage" className="text-sm font-semibold">
         {t('coverage.title')}

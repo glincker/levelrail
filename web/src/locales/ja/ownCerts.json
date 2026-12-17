@@ -36,11 +36,8 @@
     "name": "名前（任意）",
     "namePlaceholder": "省略時は最初の対象名",
     "cert": "証明書（PEM）",
-    "certFile": "証明書ファイル",
     "key": "秘密鍵（PEM）",
-    "keyFile": "秘密鍵ファイル",
     "chain": "証明書チェーン（PEM、任意）",
-    "chainFile": "チェーンファイル",
     "cancel": "キャンセル",
     "check": "証明書を確認",
     "save": "証明書を保存",
@@ -73,9 +70,10 @@
     "warnings": "警告",
     "leaf": "あなたの証明書",
     "intermediate": "中間証明書",
-    "trusted": "公開ルートで信頼済み",
-    "untrusted": "公開ルートで信頼されていません",
-    "wildcard": "ワイルドカード"
+    "trusted": "信頼されたチェーン",
+    "untrusted": "信頼されていないチェーン",
+    "wildcard": "ワイルドカード",
+    "root": "ルート"
   },
   "versions": {
     "title": "{{name}} のバージョン",
@@ -147,7 +145,8 @@
     "cancel": "リクエストを取り消す",
     "cancelLabel": "リクエスト {{name}} を取り消す",
     "cancelDescription": "このリクエストの秘密鍵は消去されます。署名された証明書は使えなくなります。",
-    "empty": "署名済み証明書を待つリクエストはありません。"
+    "empty": "署名済み証明書を待つリクエストはありません。",
+    "dropHint": "署名済み証明書とチェーン。PEM、DER、PFX に対応。"
   },
   "emptyTitle": "証明書はまだアップロードされていません",
   "row": {

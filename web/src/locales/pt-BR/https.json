@@ -449,7 +449,9 @@
       "app_upload": "Envio do app",
       "library": "Certificado próprio",
       "automatic": "Automático"
-    }
+    },
+    "expiringCount_one": "{{count}} host expira em breve",
+    "expiringCount_other": "{{count}} hosts expiram em breve"
   },
   "renewHooks": {
     "title": "Na renovação",

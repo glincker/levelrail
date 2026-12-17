@@ -449,7 +449,9 @@
       "app_upload": "Import de l’application",
       "library": "Certificat personnel",
       "automatic": "Automatique"
-    }
+    },
+    "expiringCount_one": "{{count}} hôte expire bientôt",
+    "expiringCount_other": "{{count}} hôtes expirent bientôt"
   },
   "renewHooks": {
     "title": "Au renouvellement",

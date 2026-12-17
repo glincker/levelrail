@@ -33,21 +33,29 @@ function ChainSteps({
   length,
   issuer,
   trusted,
+  hasRoot,
 }: {
   leaf: string
   length: number
   issuer?: string
   trusted: boolean
+  hasRoot: boolean
 }) {
   const { t } = useTranslation('ownCerts')
   const middle = Math.max(0, length - 1)
   const steps = [
     { id: 'leaf', label: leaf, hint: t('report.leaf') },
-    ...Array.from({ length: middle }, (_, i) => ({
-      id: `mid-${String(i)}`,
-      label: i === middle - 1 && issuer ? issuer : t('report.intermediate'),
-      hint: t('report.intermediate'),
-    })),
+    ...Array.from({ length: middle }, (_, i) => {
+      const kind = t(
+        hasRoot && i === middle - 1 ? 'report.root' : 'report.intermediate',
+      )
+      return {
+        id: `mid-${String(i)}`,
+        // The issuer named in the report signed the leaf, so it is the first step up.
+        label: i === 0 && issuer ? issuer : kind,
+        hint: kind,
+      }
+    }),
   ]
   return (
     <ol aria-label={t('report.chain')} className="space-y-0">
@@ -104,10 +112,13 @@ function ChainSteps({
 export function OwnCertReport({
   result,
   hideErrors = false,
+  hasRoot = false,
 }: {
   result: OwnCertValidation
   /** Set when errors are already shown beside the file that caused them. */
   hideErrors?: boolean
+  /** Set when the pasted chain ends in a self signed certificate. */
+  hasRoot?: boolean
 }) {
   const { t, i18n } = useTranslation('ownCerts')
   const { report, impact } = result
@@ -116,6 +127,8 @@ export function OwnCertReport({
   const names = wildcardFirst(report.sans ?? [])
   const covered = impact.newly_covered ?? []
   const shadowed = impact.shadowed_by_app_upload ?? []
+  // An unreadable file reports the zero time: show only what is wrong with it.
+  const parsed = Date.parse(report.not_after ?? '') > 0
   const tone = report.expired
     ? HEALTH_TONE.expired
     : result.valid
@@ -130,59 +143,62 @@ export function OwnCertReport({
           messages={errors}
         />
       )}
-      <div className="grid gap-3 rounded-lg border border-border bg-card p-3 sm:grid-cols-[minmax(0,1fr)_auto]">
-        <div className="min-w-0 space-y-2">
-          <div className="flex flex-wrap gap-1.5">
-            <span
-              className={cn(
-                'inline-flex h-5 items-center gap-1 rounded-full border border-border px-2 text-[0.6875rem] font-medium',
-                report.key_matches ? 'text-tone-success' : 'text-tone-danger',
-              )}
-              title={t('report.key')}
-            >
-              {report.key_matches ? (
-                <CircleCheckGlassIcon size="1em" aria-hidden="true" />
-              ) : (
-                <CircleXGlassIcon size="1em" aria-hidden="true" />
-              )}
-              {report.key_matches
-                ? t('report.keyMatches')
-                : t('report.keyMismatch')}
-            </span>
-            <span
-              title={t('report.chain')}
-              className="inline-flex h-5 items-center rounded-full border border-border px-2 text-[0.6875rem] font-medium text-muted-foreground"
-            >
-              {report.chain_reordered
-                ? t('report.chainRepaired')
-                : t('report.chainOk')}
-            </span>
-            {names.some((n) => n.startsWith('*.')) ? (
-              <Pill tone="muted">{t('report.wildcard')}</Pill>
+      {parsed ? (
+        <div className="grid gap-3 rounded-lg border border-border bg-card p-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="min-w-0 space-y-2">
+            <div className="flex flex-wrap gap-1.5">
+              <span
+                className={cn(
+                  'inline-flex h-5 items-center gap-1 rounded-full border border-border px-2 text-[0.6875rem] font-medium',
+                  report.key_matches ? 'text-tone-success' : 'text-tone-danger',
+                )}
+                title={t('report.key')}
+              >
+                {report.key_matches ? (
+                  <CircleCheckGlassIcon size="1em" aria-hidden="true" />
+                ) : (
+                  <CircleXGlassIcon size="1em" aria-hidden="true" />
+                )}
+                {report.key_matches
+                  ? t('report.keyMatches')
+                  : t('report.keyMismatch')}
+              </span>
+              <span
+                title={t('report.chain')}
+                className="inline-flex h-5 items-center rounded-full border border-border px-2 text-[0.6875rem] font-medium text-muted-foreground"
+              >
+                {report.chain_reordered
+                  ? t('report.chainRepaired')
+                  : t('report.chainOk')}
+              </span>
+              {names.some((n) => n.startsWith('*.')) ? (
+                <Pill tone="muted">{t('report.wildcard')}</Pill>
+              ) : null}
+            </div>
+            {names.length > 0 ? (
+              <div className="space-y-1">
+                <p className="text-xs font-medium text-muted-foreground">
+                  {t('report.names')}
+                </p>
+                <span aria-hidden="true">
+                  <NameChips names={names} max={4} className="flex-wrap" />
+                </span>
+                <span className="sr-only">{names.join(', ')}</span>
+              </div>
+            ) : null}
+            <ChainSteps
+              leaf={names[0] ?? t('report.leaf')}
+              length={report.chain_length}
+              issuer={report.issuer}
+              trusted={report.trusted}
+              hasRoot={hasRoot}
+            />
+            {report.trust_problem ? (
+              <p className="text-xs text-tone-warning">
+                {report.trust_problem}
+              </p>
             ) : null}
           </div>
-          {names.length > 0 ? (
-            <div className="space-y-1">
-              <p className="text-xs font-medium text-muted-foreground">
-                {t('report.names')}
-              </p>
-              <span aria-hidden="true">
-                <NameChips names={names} max={4} className="flex-wrap" />
-              </span>
-              <span className="sr-only">{names.join(', ')}</span>
-            </div>
-          ) : null}
-          <ChainSteps
-            leaf={names[0] ?? t('report.leaf')}
-            length={report.chain_length}
-            issuer={report.issuer}
-            trusted={report.trusted}
-          />
-          {report.trust_problem ? (
-            <p className="text-xs text-tone-warning">{report.trust_problem}</p>
-          ) : null}
-        </div>
-        {report.not_after ? (
           <div className="flex items-start sm:flex-col sm:items-end">
             <ExpiryRing
               notAfter={report.not_after}
@@ -196,49 +212,51 @@ export function OwnCertReport({
               date={formatDay(report.not_after, i18n.language)}
             />
           </div>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
       <CertMessages
         tone="warning"
         title={t('report.warnings')}
         messages={warnings}
       />
-      <div className="space-y-1.5 rounded-lg border border-border bg-card p-3">
-        <p className="text-xs font-medium text-muted-foreground">
-          {t('report.newlyCovered')}
-        </p>
-        {covered.length > 0 ? (
-          <ul className="flex flex-wrap gap-1">
-            {covered.map((h) => (
-              <li
-                key={h}
-                className="rounded-full bg-tone-success-soft px-2 py-px font-mono text-[0.6875rem] text-tone-success"
-              >
-                {h}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-xs text-muted-foreground">{t('report.none')}</p>
-        )}
-        {shadowed.length > 0 ? (
-          <>
-            <p className="pt-1 text-xs font-medium text-tone-warning">
-              {t('report.shadowed')}
-            </p>
+      {parsed ? (
+        <div className="space-y-1.5 rounded-lg border border-border bg-card p-3">
+          <p className="text-xs font-medium text-muted-foreground">
+            {t('report.newlyCovered')}
+          </p>
+          {covered.length > 0 ? (
             <ul className="flex flex-wrap gap-1">
-              {shadowed.map((h) => (
+              {covered.map((h) => (
                 <li
                   key={h}
-                  className="rounded-full bg-tone-warning-soft px-2 py-px font-mono text-[0.6875rem] text-tone-warning"
+                  className="rounded-full bg-tone-success-soft px-2 py-px font-mono text-[0.6875rem] text-tone-success"
                 >
                   {h}
                 </li>
               ))}
             </ul>
-          </>
-        ) : null}
-      </div>
+          ) : (
+            <p className="text-xs text-muted-foreground">{t('report.none')}</p>
+          )}
+          {shadowed.length > 0 ? (
+            <>
+              <p className="pt-1 text-xs font-medium text-tone-warning">
+                {t('report.shadowed')}
+              </p>
+              <ul className="flex flex-wrap gap-1">
+                {shadowed.map((h) => (
+                  <li
+                    key={h}
+                    className="rounded-full bg-tone-warning-soft px-2 py-px font-mono text-[0.6875rem] text-tone-warning"
+                  >
+                    {h}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   )
 }

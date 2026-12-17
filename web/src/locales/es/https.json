@@ -448,7 +448,9 @@
       "app_upload": "Subido a la app",
       "library": "Certificado propio",
       "automatic": "Automático"
-    }
+    },
+    "expiringCount_one": "{{count}} host caduca pronto",
+    "expiringCount_other": "{{count}} hosts caducan pronto"
   },
   "renewHooks": {
     "title": "Al renovar",

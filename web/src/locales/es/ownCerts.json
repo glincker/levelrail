@@ -37,11 +37,8 @@
     "name": "Nombre (opcional)",
     "namePlaceholder": "Por defecto, el primer nombre cubierto",
     "cert": "Certificado (PEM)",
-    "certFile": "Archivo del certificado",
     "key": "Clave privada (PEM)",
-    "keyFile": "Archivo de la clave privada",
     "chain": "Cadena (PEM, opcional)",
-    "chainFile": "Archivo de la cadena",
     "cancel": "Cancelar",
     "check": "Comprobar certificado",
     "save": "Guardar certificado",
@@ -74,9 +71,10 @@
     "warnings": "Advertencias",
     "leaf": "Tu certificado",
     "intermediate": "Intermedio",
-    "trusted": "De confianza para las raíces públicas",
-    "untrusted": "No es de confianza para las raíces públicas",
-    "wildcard": "Comodín"
+    "trusted": "Cadena de confianza",
+    "untrusted": "Cadena no confiable",
+    "wildcard": "Comodín",
+    "root": "Raíz"
   },
   "versions": {
     "title": "Versiones de {{name}}",
@@ -149,7 +147,8 @@
     "cancel": "Cancelar solicitud",
     "cancelLabel": "Cancelar la solicitud {{name}}",
     "cancelDescription": "La clave privada de esta solicitud se borra. Un certificado firmado para ella ya no servirá.",
-    "empty": "Ninguna solicitud espera un certificado firmado."
+    "empty": "Ninguna solicitud espera un certificado firmado.",
+    "dropHint": "Certificado firmado y cadena. PEM, DER o PFX."
   },
   "emptyTitle": "Aún no hay certificados subidos",
   "row": {

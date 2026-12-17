@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -23,6 +23,7 @@ import {
 } from '../../components/certificates/certHealth'
 import { certLifecycle } from '../../components/brand/certLifecycle'
 import { RenewCertificateButton } from '../../components/RenewCertificateButton'
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import { useAbilities } from '../../hooks/useAbilities'
 import { TRUST_BUNDLE_URL } from '../../queries/trustedCas'
 import { CTWatchCard } from '../../components/certificates/CTWatchCard'
@@ -103,9 +104,21 @@ function HubTabs({
   counts: Partial<Record<CertHubView, number>>
 }) {
   const { t } = useTranslation('https')
+  const reduced = usePrefersReducedMotion()
+  const list = useRef<HTMLUListElement>(null)
+  // On a phone the strip scrolls sideways, so bring the open tab into sight.
+  useEffect(() => {
+    const tab = list.current?.querySelector('[aria-current="page"]')
+    if (!tab || typeof tab.scrollIntoView !== 'function') return
+    tab.scrollIntoView({
+      block: 'nearest',
+      inline: 'center',
+      behavior: reduced ? 'auto' : 'smooth',
+    })
+  }, [view, reduced])
   return (
     <nav aria-label={t('certHub.tabsLabel')}>
-      <ul className="-mb-px flex gap-1 overflow-x-auto">
+      <ul ref={list} className="-mb-px flex gap-1 overflow-x-auto">
         {CERT_HUB_VIEWS.map((v) => (
           <li key={v} className="shrink-0">
             <Link

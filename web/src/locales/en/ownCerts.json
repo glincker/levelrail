@@ -37,11 +37,8 @@
     "name": "Name (optional)",
     "namePlaceholder": "Defaults to the first name covered",
     "cert": "Certificate (PEM)",
-    "certFile": "Certificate file",
     "key": "Private key (PEM)",
-    "keyFile": "Private key file",
     "chain": "Chain (PEM, optional)",
-    "chainFile": "Chain file",
     "cancel": "Cancel",
     "check": "Check certificate",
     "save": "Save certificate",
@@ -74,9 +71,10 @@
     "warnings": "Warnings",
     "leaf": "Your certificate",
     "intermediate": "Intermediate",
-    "trusted": "Trusted by public roots",
-    "untrusted": "Not trusted by public roots",
-    "wildcard": "Wildcard"
+    "trusted": "Trusted chain",
+    "untrusted": "Chain not trusted",
+    "wildcard": "Wildcard",
+    "root": "Root"
   },
   "versions": {
     "title": "Versions of {{name}}",
@@ -148,7 +146,8 @@
     "cancel": "Cancel request",
     "cancelLabel": "Cancel request {{name}}",
     "cancelDescription": "The private key of this request is erased. A certificate signed for it can no longer be used.",
-    "empty": "No request is waiting for a signed certificate."
+    "empty": "No request is waiting for a signed certificate.",
+    "dropHint": "Signed certificate and chain. PEM, DER or PFX."
   },
   "emptyTitle": "No certificates uploaded yet",
   "row": {

@@ -37,11 +37,8 @@
     "name": "Nom (facultatif)",
     "namePlaceholder": "Par défaut, le premier nom couvert",
     "cert": "Certificat (PEM)",
-    "certFile": "Fichier du certificat",
     "key": "Clé privée (PEM)",
-    "keyFile": "Fichier de la clé privée",
     "chain": "Chaîne (PEM, facultative)",
-    "chainFile": "Fichier de la chaîne",
     "cancel": "Annuler",
     "check": "Vérifier le certificat",
     "save": "Enregistrer le certificat",
@@ -74,9 +71,10 @@
     "warnings": "Avertissements",
     "leaf": "Votre certificat",
     "intermediate": "Intermédiaire",
-    "trusted": "Approuvé par les racines publiques",
-    "untrusted": "Non approuvé par les racines publiques",
-    "wildcard": "Générique"
+    "trusted": "Chaîne approuvée",
+    "untrusted": "Chaîne non approuvée",
+    "wildcard": "Générique",
+    "root": "Racine"
   },
   "versions": {
     "title": "Versions de {{name}}",
@@ -149,7 +147,8 @@
     "cancel": "Annuler la demande",
     "cancelLabel": "Annuler la demande {{name}}",
     "cancelDescription": "La clé privée de cette demande est effacée. Un certificat signé pour elle ne pourra plus être utilisé.",
-    "empty": "Aucune demande n’attend de certificat signé."
+    "empty": "Aucune demande n’attend de certificat signé.",
+    "dropHint": "Certificat signé et chaîne. PEM, DER ou PFX."
   },
   "emptyTitle": "Aucun certificat téléversé",
   "row": {

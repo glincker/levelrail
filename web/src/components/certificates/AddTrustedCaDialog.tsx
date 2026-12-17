@@ -1,4 +1,5 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
+import { CertificateGlassIcon } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
@@ -11,9 +12,9 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
 import { useAddTrustedCa, type TrustedCa } from '../../queries/trustedCas'
+import { DropZone, FileTile, PasteField, PasteToggle } from './CertDropZone'
 import { daysLeft, formatDay } from './trustedCaDates'
 
 function AddForm({ onDone }: { onDone: () => void }) {
@@ -21,6 +22,7 @@ function AddForm({ onDone }: { onDone: () => void }) {
   const add = useAddTrustedCa()
   const [name, setName] = useState('')
   const [pem, setPem] = useState('')
+  const [fileName, setFileName] = useState<string>()
   const [preview, setPreview] = useState<TrustedCa | null>(null)
   const [warnings, setWarnings] = useState<string[]>([])
 
@@ -31,10 +33,10 @@ function AddForm({ onDone }: { onDone: () => void }) {
     add.reset()
   }
 
-  const readFile = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
+  const takeFile = async (file: File | undefined) => {
     if (!file) return
     const text = await file.text()
+    setFileName(file.name)
     edit(() => {
       setPem(text)
     })
@@ -78,33 +80,43 @@ function AddForm({ onDone }: { onDone: () => void }) {
           }}
         />
       </div>
-      <div className="space-y-1">
-        <Label htmlFor="ca-pem">{t('add.pem')}</Label>
-        <Textarea
-          id="ca-pem"
-          value={pem}
-          rows={6}
-          spellCheck={false}
-          className="max-h-48 font-mono text-xs"
-          placeholder="-----BEGIN CERTIFICATE-----"
-          onChange={(e) => {
+      <DropZone
+        multiple={false}
+        title={t('add.drop')}
+        hint={t('add.dropHint')}
+        browseLabel={t('add.browse')}
+        onFiles={(files) => {
+          void takeFile(files[0])
+        }}
+      />
+      <ul>
+        <FileTile
+          icon={CertificateGlassIcon}
+          label={t('add.pem')}
+          fileName={fileName}
+          filled={pem.trim() !== ''}
+          errors={[]}
+          onRemove={() => {
+            setFileName(undefined)
             edit(() => {
-              setPem(e.target.value)
+              setPem('')
             })
           }}
         />
-      </div>
-      <div className="space-y-1">
-        <Label htmlFor="ca-file">{t('add.file')}</Label>
-        <Input
-          id="ca-file"
-          type="file"
-          accept=".pem,.crt,.cer"
-          onChange={(e) => {
-            void readFile(e)
+      </ul>
+      <PasteToggle>
+        <PasteField
+          id="ca-pem"
+          label={t('add.pem')}
+          value={pem}
+          onChange={(next) => {
+            setFileName(undefined)
+            edit(() => {
+              setPem(next)
+            })
           }}
         />
-      </div>
+      </PasteToggle>
       {add.isError ? (
         <p role="alert" className="text-sm text-tone-danger">
           {add.error.message}
@@ -160,7 +172,7 @@ export function AddTrustedCaDialog({
   const { t } = useTranslation('trustedCas')
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t('add.title')}</DialogTitle>
           <DialogDescription>{t('add.description')}</DialogDescription>

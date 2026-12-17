@@ -25,14 +25,16 @@
     "name": "Name (optional)",
     "namePlaceholder": "Defaults to the certificate name",
     "pem": "Certificate (PEM)",
-    "file": "Or upload a file",
     "check": "Check",
     "isCa": "Valid CA certificate",
     "cancel": "Cancel",
     "preview": "Check certificate",
     "save": "Trust this CA",
     "saved": "{{name}} is now trusted",
-    "warning": "Warning"
+    "warning": "Warning",
+    "drop": "Drop the CA certificate here or browse",
+    "dropHint": "One PEM certificate file.",
+    "browse": "Choose CA certificate file"
   },
   "remove": {
     "action": "Remove",

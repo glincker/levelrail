@@ -58,6 +58,14 @@ export function CertTimeline({
       : i === MONTHS + 1
         ? t('certHub.timeline.later')
         : month.format(new Date(now.getFullYear(), now.getMonth() + i - 1, 1))
+  // Phones give each of the 14 columns about 20px: one letter or a sign.
+  const narrow = new Intl.DateTimeFormat(i18n.language, { month: 'narrow' })
+  const shortLabelOf = (i: number) =>
+    i === 0
+      ? '!'
+      : i === MONTHS + 1
+        ? '+'
+        : narrow.format(new Date(now.getFullYear(), now.getMonth() + i - 1, 1))
   const counts: Record<HealthFilter, number> = {
     expired: items.filter((i) => i.health === 'expired').length,
     expiring: items.filter((i) => i.health === 'expiring').length,
@@ -181,7 +189,8 @@ export function CertTimeline({
                 i === 0 ? 'text-tone-danger' : 'text-muted-foreground',
               )}
             >
-              {labelOf(i)}
+              <span className="sm:hidden">{shortLabelOf(i)}</span>
+              <span className="hidden sm:inline">{labelOf(i)}</span>
             </span>
           </li>
         ))}

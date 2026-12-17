@@ -26,14 +26,16 @@
     "name": "Nombre (opcional)",
     "namePlaceholder": "Por defecto, el nombre del certificado",
     "pem": "Certificado (PEM)",
-    "file": "O suba un archivo",
     "check": "Comprobación",
     "isCa": "Certificado de CA válido",
     "cancel": "Cancelar",
     "preview": "Comprobar certificado",
     "save": "Confiar en esta CA",
     "saved": "{{name}} ya es de confianza",
-    "warning": "Advertencia"
+    "warning": "Advertencia",
+    "drop": "Suelta aquí el certificado de la CA o búscalo",
+    "dropHint": "Un archivo de certificado PEM.",
+    "browse": "Elegir el archivo de certificado de la CA"
   },
   "remove": {
     "action": "Quitar",

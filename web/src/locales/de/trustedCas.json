@@ -25,14 +25,16 @@
     "name": "Name (optional)",
     "namePlaceholder": "Standard ist der Zertifikatsname",
     "pem": "Zertifikat (PEM)",
-    "file": "Oder Datei hochladen",
     "check": "Prüfung",
     "isCa": "Gültiges CA-Zertifikat",
     "cancel": "Abbrechen",
     "preview": "Zertifikat prüfen",
     "save": "Dieser CA vertrauen",
     "saved": "{{name}} ist jetzt vertrauenswürdig",
-    "warning": "Warnung"
+    "warning": "Warnung",
+    "drop": "CA-Zertifikat hier ablegen oder durchsuchen",
+    "dropHint": "Eine PEM-Zertifikatdatei.",
+    "browse": "CA-Zertifikatdatei wählen"
   },
   "remove": {
     "action": "Entfernen",

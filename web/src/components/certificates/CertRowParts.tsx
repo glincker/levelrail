@@ -100,7 +100,7 @@ export function ExpiryRing({
           className={cn('absolute', TONE_TEXT[tone])}
         />
       </span>
-      <span className="hidden w-24 min-w-0 flex-col leading-tight sm:flex">
+      <span className="flex w-20 min-w-0 flex-col leading-tight sm:w-24">
         <span className={cn('truncate text-xs font-medium', TONE_TEXT[tone])}>
           {shown}
         </span>
@@ -110,7 +110,6 @@ export function ExpiryRing({
           </span>
         ) : null}
       </span>
-      <span className="sr-only sm:hidden">{shown}</span>
     </span>
   )
 }

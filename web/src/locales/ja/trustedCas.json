@@ -24,14 +24,16 @@
     "name": "名前 (任意)",
     "namePlaceholder": "未入力の場合は証明書の名前",
     "pem": "証明書 (PEM)",
-    "file": "またはファイルをアップロード",
     "check": "検証",
     "isCa": "有効なCA証明書",
     "cancel": "キャンセル",
     "preview": "証明書を確認",
     "save": "このCAを信頼する",
     "saved": "{{name}}を信頼しました",
-    "warning": "警告"
+    "warning": "警告",
+    "drop": "CA 証明書をここにドロップするか参照",
+    "dropHint": "PEM 証明書ファイル 1 つ。",
+    "browse": "CA 証明書ファイルを選択"
   },
   "remove": {
     "action": "削除",

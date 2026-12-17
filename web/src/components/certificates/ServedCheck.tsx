@@ -30,6 +30,13 @@ const VARIANT: Record<ServedStatus, 'success' | 'warning' | 'destructive'> = {
   not_covered: 'destructive',
 }
 
+const ISO_TIME =
+  /\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)/g
+
+// The server writes times into the detail text in ISO form.
+const readableDetail = (detail = '') =>
+  detail.replace(ISO_TIME, (iso) => formatDateTime(iso, undefined, iso))
+
 function StatusBadge({ status }: { status: ServedStatus }) {
   const { t } = useTranslation('https')
   return <Badge variant={VARIANT[status]}>{t(`served.status.${status}`)}</Badge>
@@ -74,6 +81,8 @@ export function ServedCheckCard({
   const data = report.data
   const hosts = data?.hosts ?? []
   const problems = hosts.filter((h) => h.status !== 'ok')
+  const expiring = problems.filter((h) => h.status === 'expiring').length
+  const differs = problems.length - expiring
   return (
     <section
       aria-labelledby="served-check-title"
@@ -84,10 +93,16 @@ export function ServedCheckCard({
           {t('served.title')}
         </h2>
         {data?.checked_at ? (
-          <Badge variant={problems.length > 0 ? 'destructive' : 'success'}>
-            {problems.length > 0
-              ? t('served.problems', { count: problems.length })
-              : t('served.allOk')}
+          <Badge
+            variant={
+              differs > 0 ? 'destructive' : expiring > 0 ? 'warning' : 'success'
+            }
+          >
+            {differs > 0
+              ? t('served.problems', { count: differs })
+              : expiring > 0
+                ? t('served.expiringCount', { count: expiring })
+                : t('served.allOk')}
           </Badge>
         ) : null}
         <p className="text-xs text-muted-foreground">
@@ -129,13 +144,13 @@ export function ServedCheckCard({
         </p>
       ) : null}
       {problems.length > 0 ? (
-        <ul className="mt-1 max-h-28 divide-y divide-border overflow-y-auto text-xs">
+        <ul className="mt-1 max-h-40 divide-y divide-border overflow-y-auto text-xs">
           {problems.map((h) => (
-            <li key={h.host} className="flex items-center gap-2 py-1">
+            <li key={h.host} className="flex flex-wrap items-center gap-2 py-1">
               <Button
                 variant="ghost"
                 size="sm"
-                className="font-mono"
+                className="h-auto max-w-full font-mono break-all whitespace-normal"
                 onClick={() => {
                   onOpenHost(h.host)
                 }}
@@ -143,8 +158,8 @@ export function ServedCheckCard({
                 {h.host}
               </Button>
               <StatusBadge status={h.status} />
-              <span className="min-w-0 flex-1 break-words text-muted-foreground">
-                {h.detail}
+              <span className="min-w-0 basis-full break-words text-muted-foreground sm:flex-1 sm:basis-0">
+                {readableDetail(h.detail)}
               </span>
             </li>
           ))}
@@ -182,15 +197,15 @@ function HostFacts({ host }: { host: ServedHost }) {
         .join(', ')
     : t('served.nothing')
   return (
-    <dl className="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-1 text-xs">
+    <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs">
       <dt className="text-muted-foreground">{t('served.expected')}</dt>
-      <dd>{expected}</dd>
+      <dd className="min-w-0 break-words">{expected}</dd>
       <dt className="text-muted-foreground">{t('served.served')}</dt>
       <dd className="min-w-0 break-words">{served}</dd>
       {host.detail ? (
         <>
           <dt className="text-muted-foreground">{t('served.detail')}</dt>
-          <dd className="min-w-0 break-words">{host.detail}</dd>
+          <dd className="min-w-0 break-words">{readableDetail(host.detail)}</dd>
         </>
       ) : null}
     </dl>

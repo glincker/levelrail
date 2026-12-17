@@ -37,11 +37,8 @@
     "name": "Name (optional)",
     "namePlaceholder": "Standard ist der erste abgedeckte Name",
     "cert": "Zertifikat (PEM)",
-    "certFile": "Zertifikatsdatei",
     "key": "Privater Schlüssel (PEM)",
-    "keyFile": "Datei mit privatem Schlüssel",
     "chain": "Kette (PEM, optional)",
-    "chainFile": "Kettendatei",
     "cancel": "Abbrechen",
     "check": "Zertifikat prüfen",
     "save": "Zertifikat speichern",
@@ -74,9 +71,10 @@
     "warnings": "Warnungen",
     "leaf": "Ihr Zertifikat",
     "intermediate": "Zwischenzertifikat",
-    "trusted": "Von öffentlichen Wurzeln vertraut",
-    "untrusted": "Nicht von öffentlichen Wurzeln vertraut",
-    "wildcard": "Wildcard"
+    "trusted": "Vertrauenswürdige Kette",
+    "untrusted": "Kette nicht vertrauenswürdig",
+    "wildcard": "Wildcard",
+    "root": "Stammzertifikat"
   },
   "versions": {
     "title": "Versionen von {{name}}",
@@ -148,7 +146,8 @@
     "cancel": "Anfrage abbrechen",
     "cancelLabel": "Anfrage {{name}} abbrechen",
     "cancelDescription": "Der private Schlüssel dieser Anfrage wird gelöscht. Ein dafür signiertes Zertifikat ist dann unbrauchbar.",
-    "empty": "Keine Anfrage wartet auf ein signiertes Zertifikat."
+    "empty": "Keine Anfrage wartet auf ein signiertes Zertifikat.",
+    "dropHint": "Signiertes Zertifikat und Kette. PEM, DER oder PFX."
   },
   "emptyTitle": "Noch keine Zertifikate hochgeladen",
   "row": {

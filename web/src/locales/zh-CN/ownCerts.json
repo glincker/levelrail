@@ -36,11 +36,8 @@
     "name": "名称（可选）",
     "namePlaceholder": "默认为第一个覆盖的名称",
     "cert": "证书（PEM）",
-    "certFile": "证书文件",
     "key": "私钥（PEM）",
-    "keyFile": "私钥文件",
     "chain": "证书链（PEM，可选）",
-    "chainFile": "证书链文件",
     "cancel": "取消",
     "check": "检查证书",
     "save": "保存证书",
@@ -73,9 +70,10 @@
     "warnings": "警告",
     "leaf": "您的证书",
     "intermediate": "中间证书",
-    "trusted": "受公共根证书信任",
-    "untrusted": "不受公共根证书信任",
-    "wildcard": "通配符"
+    "trusted": "受信任的证书链",
+    "untrusted": "证书链不受信任",
+    "wildcard": "通配符",
+    "root": "根证书"
   },
   "versions": {
     "title": "{{name}} 的版本",
@@ -147,7 +145,8 @@
     "cancel": "取消申请",
     "cancelLabel": "取消申请 {{name}}",
     "cancelDescription": "此申请的私钥将被删除。为其签发的证书将无法再使用。",
-    "empty": "没有等待签发证书的申请。"
+    "empty": "没有等待签发证书的申请。",
+    "dropHint": "已签名的证书和证书链。支持 PEM、DER 或 PFX。"
   },
   "emptyTitle": "尚未上传证书",
   "row": {

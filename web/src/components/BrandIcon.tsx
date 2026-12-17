@@ -228,6 +228,8 @@ const DEFAULT_VARIANT: Partial<Record<BrandIconName, string>> = {
   cargo: 'light',
   mattermost: 'light',
   openrouter: 'light',
+  // White fill by default; the mono mark follows the theme's text colour.
+  godaddy: 'mono',
 }
 
 // Brands with a single-colour variant that follows currentColor.

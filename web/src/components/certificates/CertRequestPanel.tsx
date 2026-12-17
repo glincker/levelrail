@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { CertificateGlassIcon, LinkGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import {
@@ -28,7 +29,8 @@ import {
 } from '../../queries/tlsLibraryRequests'
 import { CodeBlock } from '../ui/code-block'
 import { CertMessages } from './CertMessages'
-import { PemField } from './OwnCertUploadDialog'
+import { DropZone, FileTile, PasteField, PasteToggle } from './CertDropZone'
+import { sortCertFiles, type CertValues } from './certFiles'
 
 const downloadCsr = (r: CertRequest) => {
   const file = r.name.replace(/[^a-z0-9.-]+/gi, '_')
@@ -181,6 +183,17 @@ function CompleteForm({
   const complete = useCompleteCertRequest(request.id)
   const [cert, setCert] = useState('')
   const [chain, setChain] = useState('')
+  const [fileNames, setFileNames] = useState<CertValues>({})
+
+  const takeFiles = async (files: File[]) => {
+    const { values, names } = await sortCertFiles(files, {
+      cert: complete.error ? undefined : cert,
+    })
+    if (values.cert !== undefined) setCert(values.cert)
+    if (values.chain !== undefined) setChain(values.chain)
+    setFileNames((prev) => ({ ...prev, ...names }))
+    complete.reset()
+  }
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -201,20 +214,53 @@ function CompleteForm({
 
   return (
     <form onSubmit={submit} className="space-y-3">
-      <PemField
-        id="csr-signed"
-        label={t('upload.cert')}
-        fileLabel={t('upload.certFile')}
-        value={cert}
-        onChange={setCert}
+      <DropZone
+        title={t('upload.drop')}
+        hint={t('request.dropHint')}
+        browseLabel={t('upload.browse')}
+        onFiles={(files) => {
+          void takeFiles(files)
+        }}
       />
-      <PemField
-        id="csr-chain"
-        label={t('upload.chain')}
-        fileLabel={t('upload.chainFile')}
-        value={chain}
-        onChange={setChain}
-      />
+      <ul className="grid items-start gap-2 sm:grid-cols-2">
+        <FileTile
+          icon={CertificateGlassIcon}
+          label={t('upload.cert')}
+          fileName={fileNames.cert}
+          filled={cert.trim() !== ''}
+          errors={[]}
+          onRemove={() => {
+            setCert('')
+            setFileNames((prev) => ({ ...prev, cert: undefined }))
+          }}
+        />
+        <FileTile
+          icon={LinkGlassIcon}
+          optional
+          label={t('upload.chain')}
+          fileName={fileNames.chain}
+          filled={chain.trim() !== ''}
+          errors={[]}
+          onRemove={() => {
+            setChain('')
+            setFileNames((prev) => ({ ...prev, chain: undefined }))
+          }}
+        />
+      </ul>
+      <PasteToggle>
+        <PasteField
+          id="csr-signed"
+          label={t('upload.cert')}
+          value={cert}
+          onChange={setCert}
+        />
+        <PasteField
+          id="csr-chain"
+          label={t('upload.chain')}
+          value={chain}
+          onChange={setChain}
+        />
+      </PasteToggle>
       {complete.error ? (
         <CertMessages
           tone="danger"
@@ -256,7 +302,7 @@ export function CertRequestPanel() {
   return (
     <section
       aria-labelledby="cert-requests-title"
-      className="space-y-2 rounded-lg border border-border bg-card p-3"
+      className="min-w-0 space-y-2 rounded-lg border border-border bg-card p-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="cert-requests-title" className="text-sm font-semibold">
@@ -286,13 +332,13 @@ export function CertRequestPanel() {
               key={r.id}
               className="flex flex-wrap items-center justify-between gap-2 py-1.5 text-sm"
             >
-              <span className="min-w-0">
+              <span className="min-w-0 break-all">
                 <span className="font-medium">{r.name}</span>{' '}
                 <span className="text-xs text-muted-foreground">
                   {(r.sans ?? []).join(', ')}
                 </span>
               </span>
-              <span className="flex gap-1">
+              <span className="flex flex-wrap gap-1">
                 <Button
                   size="sm"
                   variant="outline"

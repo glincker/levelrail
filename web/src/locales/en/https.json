@@ -448,7 +448,9 @@
       "app_upload": "App upload",
       "library": "Own certificate",
       "automatic": "Automatic"
-    }
+    },
+    "expiringCount_one": "{{count}} host expires soon",
+    "expiringCount_other": "{{count}} hosts expire soon"
   },
   "renewHooks": {
     "title": "On renewal",

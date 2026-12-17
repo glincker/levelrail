@@ -442,7 +442,9 @@
       "app_upload": "アプリのアップロード",
       "library": "独自証明書",
       "automatic": "自動"
-    }
+    },
+    "expiringCount_one": "{{count}} ホストがまもなく期限切れ",
+    "expiringCount_other": "{{count}} ホストがまもなく期限切れ"
   },
   "renewHooks": {
     "title": "更新時",

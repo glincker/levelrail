@@ -468,7 +468,11 @@
       "app_upload": "Загрузка приложения",
       "library": "Свой сертификат",
       "automatic": "Автоматический"
-    }
+    },
+    "expiringCount_one": "Скоро истекает {{count}} хост",
+    "expiringCount_other": "Скоро истекают хостов: {{count}}",
+    "expiringCount_few": "Скоро истекают хостов: {{count}}",
+    "expiringCount_many": "Скоро истекают хостов: {{count}}"
   },
   "renewHooks": {
     "title": "При продлении",

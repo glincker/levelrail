@@ -1,21 +1,9 @@
-import {
-  useId,
-  useState,
-  type ChangeEvent,
-  type DragEvent,
-  type FormEvent,
-} from 'react'
+import { useState, type FormEvent } from 'react'
 import {
   CertificateGlassIcon,
-  CircleAlertGlassIcon,
-  CircleCheckGlassIcon,
-  FileTextGlassIcon,
   KeyGlassIcon,
   LinkGlassIcon,
-  UploadGlassIcon,
-  XGlassIcon,
 } from '@thesvg/ui-react'
-import { cn } from '@/lib/utils'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
@@ -28,7 +16,6 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
 import {
   LOST_HOSTS_CODE,
@@ -39,6 +26,8 @@ import {
   type OwnCert,
   type OwnCertValidation,
 } from '../../queries/tlsLibrary'
+import { DropZone, FileTile, PasteField, PasteToggle } from './CertDropZone'
+import { hasSelfSignedRoot, sortCertFiles } from './certFiles'
 import { OwnCertReport } from './OwnCertReport'
 import {
   LostHostsConfirm,
@@ -48,52 +37,6 @@ import {
   SwapPreview,
 } from './SwapReview'
 
-export function PemField({
-  id,
-  label,
-  fileLabel,
-  value,
-  onChange,
-}: {
-  id: string
-  label: string
-  fileLabel: string
-  value: string
-  onChange: (next: string) => void
-}) {
-  const readFile = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (file) onChange(await file.text())
-  }
-  return (
-    <div className="grid gap-1 sm:grid-cols-[1fr_12rem] sm:items-end sm:gap-2">
-      <div className="space-y-1">
-        <Label htmlFor={id}>{label}</Label>
-        <Textarea
-          id={id}
-          value={value}
-          rows={3}
-          spellCheck={false}
-          autoComplete="off"
-          className="max-h-32 font-mono text-xs"
-          placeholder="-----BEGIN"
-          onChange={(e) => {
-            onChange(e.target.value)
-          }}
-        />
-      </div>
-      <Input
-        type="file"
-        aria-label={fileLabel}
-        accept=".pem,.crt,.cer,.key"
-        onChange={(e) => {
-          void readFile(e)
-        }}
-      />
-    </div>
-  )
-}
-
 type Slot = 'cert' | 'key' | 'chain'
 const SLOTS: readonly Slot[] = ['cert', 'key', 'chain']
 const SLOT_ICON = {
@@ -102,188 +45,12 @@ const SLOT_ICON = {
   chain: LinkGlassIcon,
 } as const
 
-// Sorts a dropped file by its PEM header. Anything else (DER, PFX) goes to the
-// certificate slot so the server check returns its convert message.
-function slotOf(text: string, taken: Partial<Record<Slot, string>>): Slot {
-  if (/-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(text)) return 'key'
-  if (text.includes('-----BEGIN CERTIFICATE-----') && taken.cert) return 'chain'
-  return 'cert'
-}
-
 // Server messages name the part they are about; anything unclear stays on the certificate.
 function slotOfMessage(msg: string): Slot {
   const m = msg.toLowerCase()
   if (m.includes('private key') || /\bkey\b/.test(m)) return 'key'
   if (m.includes('chain') || m.includes('intermediate')) return 'chain'
   return 'cert'
-}
-
-function SlotTile({
-  slot,
-  label,
-  fileName,
-  filled,
-  errors,
-  onRemove,
-}: {
-  slot: Slot
-  label: string
-  fileName?: string
-  filled: boolean
-  errors: readonly string[]
-  onRemove: () => void
-}) {
-  const { t } = useTranslation('ownCerts')
-  const Icon = SLOT_ICON[slot]
-  const optional = slot === 'chain'
-  return (
-    <li
-      className={cn(
-        'flex min-w-0 flex-wrap items-center gap-2 rounded-md border px-2.5 py-2',
-        errors.length > 0
-          ? 'border-tone-danger-border bg-tone-danger-soft'
-          : filled
-            ? 'border-tone-success-border bg-tone-success-soft'
-            : 'border-border bg-card',
-      )}
-    >
-      <Icon
-        size="1.2em"
-        aria-hidden="true"
-        className={filled ? 'text-tone-success' : 'text-muted-foreground'}
-      />
-      <span className="flex min-w-0 flex-1 flex-col leading-tight">
-        <span className="truncate text-xs font-medium text-foreground">
-          {label}
-        </span>
-        <span
-          className={cn(
-            'flex items-center gap-1 truncate text-[0.6875rem]',
-            filled
-              ? 'text-tone-success'
-              : optional
-                ? 'text-muted-foreground'
-                : 'text-tone-warning',
-          )}
-        >
-          {filled ? (
-            <CircleCheckGlassIcon size="1em" aria-hidden="true" />
-          ) : optional ? null : (
-            <CircleAlertGlassIcon size="1em" aria-hidden="true" />
-          )}
-          <span className="truncate" title={fileName}>
-            {filled
-              ? (fileName ?? t('upload.tile.pasted'))
-              : optional
-                ? t('upload.tile.optional')
-                : t('upload.tile.missing')}
-          </span>
-        </span>
-      </span>
-      {filled ? (
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-xs"
-          aria-label={t('upload.tile.remove', { what: label })}
-          onClick={onRemove}
-        >
-          <XGlassIcon size="1em" aria-hidden="true" />
-        </Button>
-      ) : null}
-      {errors.length > 0 ? (
-        <ul role="alert" className="basis-full space-y-0.5">
-          {errors.map((m) => (
-            <li key={m} className="text-[0.6875rem] text-tone-danger">
-              {m}
-            </li>
-          ))}
-        </ul>
-      ) : null}
-    </li>
-  )
-}
-
-function DropZone({ onFiles }: { onFiles: (files: File[]) => void }) {
-  const { t } = useTranslation('ownCerts')
-  const inputId = useId()
-  const [over, setOver] = useState(false)
-  const drop = (e: DragEvent<HTMLLabelElement>) => {
-    e.preventDefault()
-    setOver(false)
-    onFiles(Array.from(e.dataTransfer.files))
-  }
-  return (
-    <label
-      htmlFor={inputId}
-      onDragOver={(e) => {
-        e.preventDefault()
-        setOver(true)
-      }}
-      onDragLeave={() => {
-        setOver(false)
-      }}
-      onDrop={drop}
-      className={cn(
-        'flex cursor-pointer flex-col items-center gap-1.5 rounded-lg border-2 border-dashed px-4 py-6 text-center transition-colors focus-within:ring-2 focus-within:ring-ring motion-reduce:transition-none',
-        over
-          ? 'border-primary bg-primary/5'
-          : 'border-border hover:border-muted-foreground/50 hover:bg-muted/40',
-      )}
-    >
-      <span className="inline-flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
-        <UploadGlassIcon size="1.3em" aria-hidden="true" />
-      </span>
-      <span className="text-sm font-medium text-foreground">
-        {t('upload.drop')}
-      </span>
-      <span className="text-xs text-muted-foreground">
-        {t('upload.dropHint')}
-      </span>
-      <input
-        id={inputId}
-        type="file"
-        multiple
-        accept=".pem,.crt,.cer,.key,.der,.pfx,.p12"
-        aria-label={t('upload.browse')}
-        className="sr-only"
-        onChange={(e: ChangeEvent<HTMLInputElement>) => {
-          onFiles(Array.from(e.target.files ?? []))
-          e.target.value = ''
-        }}
-      />
-    </label>
-  )
-}
-
-function PasteField({
-  id,
-  label,
-  value,
-  onChange,
-}: {
-  id: string
-  label: string
-  value: string
-  onChange: (next: string) => void
-}) {
-  return (
-    <div className="space-y-1">
-      <Label htmlFor={id}>{label}</Label>
-      <Textarea
-        id={id}
-        value={value}
-        rows={3}
-        spellCheck={false}
-        autoComplete="off"
-        className="max-h-32 font-mono text-xs"
-        placeholder="-----BEGIN"
-        onChange={(e) => {
-          onChange(e.target.value)
-        }}
-      />
-    </div>
-  )
 }
 
 function UploadForm({
@@ -304,9 +71,7 @@ function UploadForm({
   const [confirmLost, setConfirmLost] = useState(false)
   const [skipCheck, setSkipCheck] = useState(false)
   const [saved, setSaved] = useState<OwnCert | null>(null)
-  const [paste, setPaste] = useState(false)
   const [fileNames, setFileNames] = useState<Partial<Record<Slot, string>>>({})
-  const pasteId = useId()
   const pending = validate.isPending || save.isPending
   const ready = cert.trim() !== '' && key.trim() !== ''
   const checked = result?.valid === true
@@ -390,21 +155,17 @@ function UploadForm({
     slotErrors[slotOfMessage(m)].push(m)
   }
   const takeFiles = async (files: File[]) => {
-    const taken: Partial<Record<Slot, string>> = { cert: cert || undefined }
-    const names: Partial<Record<Slot, string>> = {}
-    for (const file of files) {
-      const text = await file.text()
-      const slot = slotOf(text, taken)
-      // Extra intermediates append to the chain instead of replacing it.
-      taken[slot] =
-        slot === 'chain' && taken.chain ? `${taken.chain}\n${text}` : text
-      names[slot] = names[slot] ? `${names[slot]}, ${file.name}` : file.name
-    }
+    const bad = (result?.report.errors ?? []).some(
+      (m) => slotOfMessage(m) === 'cert',
+    )
+    const sorted = await sortCertFiles(files, {
+      cert: bad || slotErrors.cert.length > 0 ? undefined : cert,
+    })
     for (const slot of SLOTS) {
-      const next = taken[slot]
+      const next = sorted.values[slot]
       if (next !== undefined && next !== values[slot]) setters[slot](next)
     }
-    setFileNames((prev) => ({ ...prev, ...names }))
+    setFileNames((prev) => ({ ...prev, ...sorted.names }))
   }
 
   if (saved) {
@@ -448,15 +209,19 @@ function UploadForm({
         </div>
       )}
       <DropZone
+        title={t('upload.drop')}
+        hint={t('upload.dropHint')}
+        browseLabel={t('upload.browse')}
         onFiles={(files) => {
           void takeFiles(files)
         }}
       />
       <ul className="grid items-start gap-2 sm:grid-cols-3">
         {SLOTS.map((slot) => (
-          <SlotTile
+          <FileTile
             key={slot}
-            slot={slot}
+            icon={SLOT_ICON[slot]}
+            optional={slot === 'chain'}
             label={slotLabel[slot]}
             fileName={fileNames[slot]}
             filled={values[slot].trim() !== ''}
@@ -468,20 +233,7 @@ function UploadForm({
           />
         ))}
       </ul>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        aria-expanded={paste}
-        aria-controls={pasteId}
-        onClick={() => {
-          setPaste((v) => !v)
-        }}
-      >
-        <FileTextGlassIcon size="1.1em" aria-hidden="true" />
-        {paste ? t('upload.pasteHide') : t('upload.pasteShow')}
-      </Button>
-      <div id={pasteId} hidden={!paste} className="space-y-3">
+      <PasteToggle>
         <PasteField
           id="own-cert-pem"
           label={slotLabel.cert}
@@ -500,9 +252,15 @@ function UploadForm({
           value={chain}
           onChange={setters.chain}
         />
-      </div>
+      </PasteToggle>
       <SwapFailure error={save.error} />
-      {result ? <OwnCertReport result={result} hideErrors /> : null}
+      {result ? (
+        <OwnCertReport
+          result={result}
+          hideErrors
+          hasRoot={hasSelfSignedRoot(`${cert}\n${chain}`)}
+        />
+      ) : null}
       {target && checked && result ? (
         <>
           <SwapPreview preview={result} />

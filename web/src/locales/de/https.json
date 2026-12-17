@@ -448,7 +448,9 @@
       "app_upload": "App-Upload",
       "library": "Eigenes Zertifikat",
       "automatic": "Automatisch"
-    }
+    },
+    "expiringCount_one": "{{count}} Host läuft bald ab",
+    "expiringCount_other": "{{count}} Hosts laufen bald ab"
   },
   "renewHooks": {
     "title": "Bei Erneuerung",
