@@ -4,8 +4,24 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AllI18n } from '../../test/allI18n'
 import { CertExportDialog } from './CertExportDialog'
 
+// Replacing the URL global breaks the test runner itself, so only the blob helpers are swapped.
+const blobUrl = {
+  create: Object.getOwnPropertyDescriptor(URL, 'createObjectURL'),
+  revoke: Object.getOwnPropertyDescriptor(URL, 'revokeObjectURL'),
+}
+
+function restoreBlobHelper(
+  key: 'createObjectURL' | 'revokeObjectURL',
+  desc: PropertyDescriptor | undefined,
+) {
+  if (desc) Object.defineProperty(URL, key, desc)
+  else Reflect.deleteProperty(URL, key)
+}
+
 afterEach(() => {
   vi.unstubAllGlobals()
+  restoreBlobHelper('createObjectURL', blobUrl.create)
+  restoreBlobHelper('revokeObjectURL', blobUrl.revoke)
 })
 
 function mount() {
@@ -30,7 +46,7 @@ describe('CertExportDialog', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn((_url: string, init?: RequestInit) => {
-        bodies.push(JSON.parse(String(init?.body)))
+        bodies.push(JSON.parse(typeof init?.body === 'string' ? init.body : ''))
         return Promise.resolve(
           new Response('x', {
             status: 200,
@@ -39,7 +55,8 @@ describe('CertExportDialog', () => {
         )
       }),
     )
-    vi.stubGlobal('URL', { createObjectURL: () => 'blob:x', revokeObjectURL: () => undefined })
+    URL.createObjectURL = () => 'blob:x'
+    URL.revokeObjectURL = () => undefined
     mount()
     fireEvent.click(screen.getByRole('switch'))
     const button = screen.getByRole('button', { name: 'Download' })
