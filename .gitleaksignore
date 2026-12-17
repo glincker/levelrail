@@ -1,0 +1,7 @@
+# Exact findings only. Throwaway test keys for a self-signed "Test Root" (the file was later replaced by fixtures generated at test time).
+47ace32981cf90adb5e93c733d0424516e04309f:web/src/components/certificates/certImportFixtures.ts:private-key:49
+47ace32981cf90adb5e93c733d0424516e04309f:web/src/components/certificates/certImportFixtures.ts:private-key:55
+47ace32981cf90adb5e93c733d0424516e04309f:web/src/components/certificates/certImportFixtures.ts:private-key:83
+# Environment variable names in template docs, not values.
+6b8cb71a1856b23e4c32811edc60b28d7610e459:docs/self-host/bluesky-pds.mdx:generic-api-key:47
+e4d844a83675bd19a72d2e3700f9f86cf4e69159:scripts/gen-template-gallery/catalog-index.json:generic-api-key:6734
