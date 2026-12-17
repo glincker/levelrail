@@ -28,6 +28,8 @@
     }
   },
   "settings": {
+    "hostMinter": "Server-Host",
+    "hostMinterUser": "Server-Host ({{user}})",
     "title": "Anmeldung und Zugriff",
     "description": "Einmalige Anmeldelinks melden eine Person ohne Passwort oder Passkey an. Jeder funktioniert einmal und läuft schnell ab.",
     "adminOnly": "Nur ein Instanzadministrator kann Anmeldelinks erstellen oder widerrufen.",

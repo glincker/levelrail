@@ -28,6 +28,8 @@
     }
   },
   "settings": {
+    "hostMinter": "Hôte du serveur",
+    "hostMinterUser": "Hôte du serveur ({{user}})",
     "title": "Connexion et accès",
     "description": "Les liens de connexion à usage unique connectent une personne sans mot de passe ni passkey. Chacun sert une fois et expire vite.",
     "adminOnly": "Seul un administrateur de l’instance peut créer ou révoquer des liens de connexion.",

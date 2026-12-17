@@ -29,7 +29,9 @@ export interface MintedLoginLink {
 export interface LoginLinkSummary {
   id: string
   email: string
+  // An account email, or 'host' for a link made on the server host.
   minted_by: string
+  host_user?: string
   created_at: string
   expires_at: string
 }

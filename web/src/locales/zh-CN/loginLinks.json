@@ -28,6 +28,8 @@
     }
   },
   "settings": {
+    "hostMinter": "服务器主机",
+    "hostMinterUser": "服务器主机（{{user}}）",
     "title": "登录与访问",
     "description": "一次性登录链接无需密码或通行密钥即可登录。每个链接只能使用一次，并很快过期。",
     "adminOnly": "只有实例管理员可以创建或撤销登录链接。",

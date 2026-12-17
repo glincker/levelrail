@@ -30,6 +30,11 @@ func anonymousSignIn(userID string) signInActor {
 // auditSignIn writes one audit row. path carries a challenge, approval or
 // device id, never a code or cookie value. r may be nil for a sweep.
 func (rt *Router) auditSignIn(ctx context.Context, r *http.Request, actor signInActor, action, path string, status int) {
+	rt.auditSignInDetail(ctx, r, actor, action, path, status, "")
+}
+
+// auditSignInDetail is auditSignIn with a JSON detail, which must not hold a secret.
+func (rt *Router) auditSignInDetail(ctx context.Context, r *http.Request, actor signInActor, action, path string, status int, detail string) {
 	id, err := store.NewAuditEntryID()
 	if err != nil {
 		rt.logger.Warn("api: sign-in audit id failed", slog.String("error", err.Error()))
@@ -38,7 +43,7 @@ func (rt *Router) auditSignIn(ctx context.Context, r *http.Request, actor signIn
 	entry := store.AuditEntry{
 		ID: id, ActorType: actor.kind, ActorID: actor.id, ActorName: actor.name,
 		Ability: action, Method: auditMethodEvent, Path: path, StatusCode: status,
-		CreatedAt: store.FormatAuditTime(time.Now()), ClientKind: auditClientKindSystem, Action: action,
+		CreatedAt: store.FormatAuditTime(time.Now()), ClientKind: auditClientKindSystem, Action: action, Detail: detail,
 	}
 	if r != nil {
 		entry.Method = r.Method

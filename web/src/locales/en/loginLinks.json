@@ -28,6 +28,8 @@
     }
   },
   "settings": {
+    "hostMinter": "Server host",
+    "hostMinterUser": "Server host ({{user}})",
     "title": "Sign-in and access",
     "description": "One-time login links sign a person in without a password or passkey. Each works once and expires quickly.",
     "adminOnly": "Only an instance admin can make or revoke login links.",

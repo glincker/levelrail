@@ -26,6 +26,7 @@ type LoginLinkSummary struct {
 	UserID    string    `json:"user_id"`
 	Email     string    `json:"email"`
 	MintedBy  string    `json:"minted_by"`
+	HostUser  string    `json:"host_user,omitempty"`
 	CreatedAt time.Time `json:"created_at"`
 	ExpiresAt time.Time `json:"expires_at"`
 }

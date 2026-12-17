@@ -10,6 +10,7 @@ import (
 	"net"
 	"net/url"
 	"os"
+	osuser "os/user"
 	"path/filepath"
 	"strings"
 	"time"
@@ -97,7 +98,7 @@ func runLoginLink(ctx context.Context, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return fmt.Errorf("start auth engine: %w", err)
 	}
-	link, err := api.MintHostLoginLink(ctx, db, eng, runtimesettings.New(db, nil), *user, *ttl, time.Now())
+	link, err := api.MintHostLoginLink(ctx, db, eng, runtimesettings.New(db, nil), *user, *ttl, time.Now(), hostOSUser())
 	if err != nil {
 		return err
 	}
@@ -126,6 +127,18 @@ func runLoginLink(ctx context.Context, args []string, stdout, stderr io.Writer, 
 		_, _ = fmt.Fprintln(stderr, insecureLoginLinkWarning)
 	}
 	return nil
+}
+
+// hostOSUser names who ran the command: the sudo caller, else the process account.
+func hostOSUser() string {
+	if name := os.Getenv("SUDO_USER"); name != "" {
+		return name
+	}
+	current, err := osuser.Current()
+	if err != nil {
+		return ""
+	}
+	return current.Username
 }
 
 type loginLinkBaseInput struct {

@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/glincker/levelrail/internal/authengine"
 	"github.com/glincker/levelrail/internal/runtimesettings"
@@ -17,6 +18,30 @@ import (
 
 // HostLoginLinkActor is the audit actor for links minted on the server host.
 const HostLoginLinkActor = "host"
+
+const hostOSUserMaxLen = 64
+
+// hostMinterName is the audit name of a host-made link's creator.
+func hostMinterName(osUser string) string {
+	if osUser == "" {
+		return HostLoginLinkActor
+	}
+	return HostLoginLinkActor + " (" + osUser + ")"
+}
+
+// cleanHostOSUser keeps an environment-supplied account name printable and short.
+func cleanHostOSUser(name string) string {
+	name = strings.TrimSpace(strings.Map(func(r rune) rune {
+		if !unicode.IsPrint(r) {
+			return -1
+		}
+		return r
+	}, name))
+	if runes := []rune(name); len(runes) > hostOSUserMaxLen {
+		return string(runes[:hostOSUserMaxLen])
+	}
+	return name
+}
 
 // HostLoginLinkMaxTTL is the hard ceiling for a host-minted link, whatever the setting says.
 const HostLoginLinkMaxTTL = 15 * time.Minute
@@ -71,8 +96,9 @@ func LoginLinkPath(token string) string {
 
 // MintHostLoginLink mints a single-use login link with host authority: the
 // caller proved it by opening the data directory. userRef empty means the setup admin.
+// hostUser is the OS account that ran the command, recorded as the creator when known.
 // eng may be nil, as for a router without an auth engine.
-func MintHostLoginLink(ctx context.Context, db HostLoginLinkStore, eng *authengine.Engine, settings HostLoginLinkSettings, userRef string, ttl time.Duration, now time.Time) (HostLoginLink, error) {
+func MintHostLoginLink(ctx context.Context, db HostLoginLinkStore, eng *authengine.Engine, settings HostLoginLinkSettings, userRef string, ttl time.Duration, now time.Time, hostUser ...string) (HostLoginLink, error) {
 	if ttl < 0 || (ttl > 0 && ttl < time.Second) || ttl > HostLoginLinkMaxTTL {
 		return HostLoginLink{}, ErrHostLoginLinkTTL
 	}
@@ -139,9 +165,11 @@ func MintHostLoginLink(ctx context.Context, db HostLoginLinkStore, eng *authengi
 	if err != nil {
 		return HostLoginLink{}, err
 	}
+	osUser := cleanHostOSUser(strings.Join(hostUser, ""))
 	now = now.UTC()
 	link := store.LoginLink{
 		ID: id, TokenHash: hashToken(plaintext), UserID: target.ID, MintedBy: minter,
+		MintedOnHost: true, HostOSUser: osUser,
 		CreatedAt: now, ExpiresAt: now.Add(ttl),
 	}
 	if err := db.CreateLoginLink(ctx, link); err != nil {
@@ -155,7 +183,7 @@ func MintHostLoginLink(ctx context.Context, db HostLoginLinkStore, eng *authengi
 		}
 		return HostLoginLink{}, ErrHostLoginLinkLocked
 	}
-	if err := auditHostLoginLink(ctx, db, id, target.ID, now); err != nil {
+	if err := auditHostLoginLink(ctx, db, link); err != nil {
 		// An unaudited capability must not survive.
 		_ = db.RevokeLoginLink(ctx, id, now)
 		return HostLoginLink{}, err
@@ -180,20 +208,20 @@ func hostLoginLinkAdmin(users []store.User) *store.User {
 	return oldest
 }
 
-func auditHostLoginLink(ctx context.Context, db HostLoginLinkStore, linkID, userID string, now time.Time) error {
+func auditHostLoginLink(ctx context.Context, db HostLoginLinkStore, link store.LoginLink) error {
 	auditID, err := store.NewAuditEntryID()
 	if err != nil {
 		return fmt.Errorf("audit id: %w", err)
 	}
-	detail, err := json.Marshal(map[string]string{"user_id": userID})
+	detail, err := json.Marshal(map[string]string{"user_id": link.UserID})
 	if err != nil {
 		return fmt.Errorf("audit detail: %w", err)
 	}
 	if err := db.SaveAuditEntry(ctx, store.AuditEntry{
-		ID: auditID, ActorType: "system", ActorID: HostLoginLinkActor, ActorName: "login-link",
+		ID: auditID, ActorType: "system", ActorID: HostLoginLinkActor, ActorName: hostMinterName(link.HostOSUser),
 		Ability: store.AuditActionLoginLinkMint, Action: store.AuditActionLoginLinkMint,
-		Method: "CLI", Path: loginLinkAuditPrefix + linkID, StatusCode: 201, RemoteAddr: HostLoginLinkActor,
-		CreatedAt: store.FormatAuditTime(now), ClientKind: auditClientKindSystem, Detail: string(detail),
+		Method: "CLI", Path: loginLinkAuditPrefix + link.ID, StatusCode: 201, RemoteAddr: HostLoginLinkActor,
+		CreatedAt: store.FormatAuditTime(link.CreatedAt), ClientKind: auditClientKindSystem, Detail: string(detail),
 	}); err != nil {
 		return fmt.Errorf("save audit entry: %w", err)
 	}

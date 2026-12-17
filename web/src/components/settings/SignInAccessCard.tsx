@@ -180,6 +180,13 @@ function LoginLinkControls() {
                   email: link.email,
                   time: formatAbsolute(link.expires_at),
                 })}
+                {link.minted_by === 'host' ? (
+                  <span className="block text-muted-foreground">
+                    {link.host_user
+                      ? t('settings.hostMinterUser', { user: link.host_user })
+                      : t('settings.hostMinter')}
+                  </span>
+                ) : null}
               </span>
               <Button
                 type="button"

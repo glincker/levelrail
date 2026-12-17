@@ -28,6 +28,8 @@
     }
   },
   "settings": {
+    "hostMinter": "Host del servidor",
+    "hostMinterUser": "Host del servidor ({{user}})",
     "title": "Inicio de sesión y acceso",
     "description": "Los enlaces de acceso de un solo uso permiten entrar sin contraseña ni passkey. Cada uno sirve una vez y caduca pronto.",
     "adminOnly": "Solo un administrador de la instancia puede crear o revocar enlaces de acceso.",
