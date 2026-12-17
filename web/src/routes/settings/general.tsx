@@ -6,21 +6,30 @@ import { BrandMarkGlyph } from '../../components/BrandMarkGlyph'
 import { Badge } from '@/components/ui/badge'
 import { updatesQueryOptions } from '../../queries/updates'
 import {
+  ActivityGlassIcon,
+  ArrowRightGlassIcon,
   BookOpenGlassIcon,
   CircleCheckGlassIcon,
   CircleXGlassIcon,
+  GlobeGlassIcon,
+  KeyGlassIcon,
+  LayersGlassIcon,
+  LinkGlassIcon,
   MailGlassIcon,
+  PaletteGlassIcon,
+  ServerGlassIcon,
 } from '@thesvg/ui-react'
 import { CircleQuestionMarkGlassIcon } from '@thesvg/ui-react'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { SettingRow, SettingRows } from '@/components/ui/setting-row'
+import { SettingRows } from '@/components/ui/setting-row'
+import { SettingRow } from '../../components/settingsKit/SettingRow'
+import { SettingsSection } from '../../components/settingsKit/SettingsSection'
+import {
+  SettingsPage,
+  SettingsPageIndex,
+  SettingsSectionList,
+} from '../../components/settingsKit/settingsPage'
 import { useBrand } from '../../hooks/useBrand'
 import {
   systemStatusQueryOptions,
@@ -78,12 +87,8 @@ export const Route = createFileRoute('/settings/general')({
   pendingComponent: GeneralSettingsSkeleton,
 })
 
-// Approximates this page's own card sequence (platform info, feature
-// configuration, disk usage, Docker storage, orphaned volumes,
-// certificates, master key, secret binding, more settings) closely
-// enough to avoid a layout jump, without pixel-matching every card:
-// several of these only render once a particular backend feature is
-// configured, which isn't known yet at loading time.
+// Approximates this page's own card sequence closely enough to avoid a
+// layout jump; several cards only render once a backend feature is configured.
 function GeneralSettingsSkeleton() {
   return (
     <div className="space-y-6" aria-hidden="true">
@@ -118,7 +123,7 @@ function ConfiguredRow({
   falseLabel?: string
 }) {
   return (
-    <SettingRow title={label}>
+    <SettingRow label={label}>
       {configured ? (
         <span className="inline-flex items-center gap-1.5 text-sm text-green-700 dark:text-green-400">
           <CircleCheckGlassIcon className="size-5 text-tone-success" />
@@ -202,84 +207,166 @@ function PlatformCard() {
 }
 
 function GeneralSettingsPage() {
+  const { t } = useTranslation('settings')
   const { data: status } = useSystemStatus()
+  const featureFlags = [
+    status.secrets_configured,
+    status.telemetry_configured,
+    status.alerts_configured,
+    status.docker_connected,
+  ]
+  const configuredCount = featureFlags.filter(Boolean).length
 
   return (
     <GeneralPageShell>
-      <div className="space-y-(--glinr-page-gap)">
-        <DecisionEngineChip />
+      <SettingsPage pageKey="settings-general">
+        <div className="space-y-3">
+          <SettingsPageIndex label={t('general.sections.index')} />
+          <SettingsSectionList>
+            <SettingsSection
+              id="health"
+              icon={<ActivityGlassIcon size="1.4em" />}
+              title={t('general.sections.health.title')}
+            >
+              <div className="space-y-(--glinr-page-gap)">
+                <DecisionEngineChip />
+                <SettingsHealthCard />
+              </div>
+            </SettingsSection>
 
-        <SettingsHealthCard />
+            <SettingsSection
+              id="platform"
+              icon={<BrandMarkGlyph />}
+              title={t('general.sections.platform.title')}
+            >
+              <PlatformCard />
+            </SettingsSection>
 
-        <PlatformCard />
+            <SettingsSection
+              id="features"
+              icon={<CircleCheckGlassIcon size="1.4em" />}
+              title={t('general.sections.features.title')}
+              description={t('general.sections.features.description')}
+              summary={t('general.sections.features.summary', {
+                configured: configuredCount,
+                total: featureFlags.length,
+              })}
+              keywords={t('general.sections.features.keywords')}
+            >
+              <SettingRows>
+                <ConfiguredRow
+                  label="Secrets (encrypted env vars)"
+                  configured={status.secrets_configured}
+                />
+                <ConfiguredRow
+                  label="Metrics and logs"
+                  configured={status.telemetry_configured}
+                />
+                <ConfiguredRow
+                  label="Alert rules"
+                  configured={status.alerts_configured}
+                />
+                <ConfiguredRow
+                  label="Docker daemon"
+                  configured={status.docker_connected}
+                  trueLabel="Connected"
+                  falseLabel="Not connected"
+                />
+                {!status.docker_connected && status.docker_error ? (
+                  <p className="py-3 text-xs text-muted-foreground">
+                    {status.docker_error}
+                  </p>
+                ) : null}
+              </SettingRows>
+            </SettingsSection>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Feature configuration</CardTitle>
-            <CardDescription>
-              Optional backend features and whether this instance has them wired
-              up.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <SettingRows>
-              <ConfiguredRow
-                label="Secrets (encrypted env vars)"
-                configured={status.secrets_configured}
-              />
-              <ConfiguredRow
-                label="Metrics and logs"
-                configured={status.telemetry_configured}
-              />
-              <ConfiguredRow
-                label="Alert rules"
-                configured={status.alerts_configured}
-              />
-              <ConfiguredRow
-                label="Docker daemon"
-                configured={status.docker_connected}
-                trueLabel="Connected"
-                falseLabel="Not connected"
-              />
-              {!status.docker_connected && status.docker_error ? (
-                <p className="py-3 text-xs text-muted-foreground">
-                  {status.docker_error}
-                </p>
-              ) : null}
-            </SettingRows>
-          </CardContent>
-        </Card>
+            <SettingsSection
+              id="mode"
+              icon={<LinkGlassIcon size="1.4em" />}
+              title={t('general.sections.mode.title')}
+            >
+              <ModeSettingsCard />
+            </SettingsSection>
 
-        <ModeSettingsCard />
+            <SettingsSection
+              id="appearance"
+              icon={<ArrowRightGlassIcon size="1.4em" />}
+              title={t('general.sections.appearance.title')}
+            >
+              <AppearanceLinkCard />
+            </SettingsSection>
 
-        <AppearanceLinkCard />
+            <SettingsSection
+              id="storage"
+              icon={<ServerGlassIcon size="1.4em" />}
+              title={t('general.sections.storage.title')}
+            >
+              <DiskUsageCard status={status} />
+            </SettingsSection>
 
-        <DiskUsageCard status={status} />
+            <SettingsSection
+              id="docker"
+              icon={<LayersGlassIcon size="1.4em" />}
+              title={t('general.sections.docker.title')}
+            >
+              {status.docker_disk_usage ? (
+                <DockerDiskUsageCard usage={status.docker_disk_usage} />
+              ) : (
+                <DockerCleanupFallbackCard />
+              )}
+            </SettingsSection>
 
-        {status.docker_disk_usage ? (
-          <DockerDiskUsageCard usage={status.docker_disk_usage} />
-        ) : (
-          <DockerCleanupFallbackCard />
-        )}
+            <SettingsSection
+              id="branding"
+              icon={<PaletteGlassIcon size="1.4em" />}
+              title={t('general.sections.branding.title')}
+            >
+              <BrandSettingsCard />
+            </SettingsSection>
 
-        <BrandSettingsCard />
-        <DeployUrlCopiesCard />
+            <SettingsSection
+              id="deploy"
+              icon={<GlobeGlassIcon size="1.4em" />}
+              title={t('general.sections.deploy.title')}
+            >
+              <DeployUrlCopiesCard />
+            </SettingsSection>
 
-        <Suspense fallback={null}>
-          <OrphanedVolumesCard />
-        </Suspense>
+            <SettingsSection
+              id="volumes"
+              icon={<LayersGlassIcon size="1.4em" />}
+              title={t('general.sections.volumes.title')}
+            >
+              <Suspense fallback={null}>
+                <OrphanedVolumesCard />
+              </Suspense>
+            </SettingsSection>
 
-        <CertificatesCard />
+            <SettingsSection
+              id="certificates"
+              icon={<LinkGlassIcon size="1.4em" />}
+              title={t('general.sections.certificates.title')}
+            >
+              <CertificatesCard />
+            </SettingsSection>
 
-        {status.secrets_configured ? <MasterKeyCard /> : null}
-        {status.secrets_configured ? (
-          <Suspense fallback={null}>
-            <EncryptionKeysCard />
-            <SecretBindingCard />
-          </Suspense>
-        ) : null}
-        <PanelHost slot="settings" />
-      </div>
+            {status.secrets_configured ? (
+              <SettingsSection
+                id="secrets"
+                icon={<KeyGlassIcon size="1.4em" />}
+                title={t('general.sections.secrets.title')}
+              >
+                <MasterKeyCard />
+                <Suspense fallback={null}>
+                  <EncryptionKeysCard />
+                  <SecretBindingCard />
+                </Suspense>
+              </SettingsSection>
+            ) : null}
+          </SettingsSectionList>
+          <PanelHost slot="settings" />
+        </div>
+      </SettingsPage>
     </GeneralPageShell>
   )
 }
