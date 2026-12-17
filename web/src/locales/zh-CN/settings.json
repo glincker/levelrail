@@ -1063,6 +1063,20 @@
     "loginProtection": {
       "title": "登录保护",
       "body": "失败的登录尝试会按 IP 地址和用户名进行限流，每多一次失败，下一次被允许的尝试就要等待更久。偶尔输错几次密码绝不会把你锁在外面，但重复的自动猜测会越来越慢。"
+    },
+    "sections": {
+      "index": "跳转到安全设置分区",
+      "sessionSummary": "{{username}}，登录有效至 {{until}}",
+      "sessionKeywords": "会话 登录 过期 账户 当前",
+      "accountKeywords": "账户 密码 个人资料 登录方式",
+      "loginProtected": "已开启第二因素",
+      "loginOpen": "未设置第二因素",
+      "loginKeywords": "登录保护 速率限制 暴力破解 双因素 通行密钥",
+      "pairingsSummary": "待处理 {{count}} 个",
+      "pairingsKeywords": "配对 待处理 设备 代理 撤销",
+      "authEngineSummary": "3 项功能中 {{count}} 项可用",
+      "authEngineKeywords": "认证引擎 totp 通行密钥 oauth 版本",
+      "dockerGuardKeywords": "docker 守卫 套接字 强制 审计 拒绝 规则"
     }
   },
   "controlPlaneHealth": {
@@ -4770,6 +4784,88 @@
       "disconnect": "断开连接",
       "disconnectTitle": "要断开 {{account}} 吗？",
       "disconnectEffect": "从此账户选择的应用在重新登录前将无法克隆。"
+    }
+  },
+  "general": {
+    "sections": {
+      "index": "跳转到章节",
+      "health": {
+        "title": "健康状况"
+      },
+      "platform": {
+        "title": "平台"
+      },
+      "features": {
+        "title": "功能配置",
+        "description": "可选的后端功能，以及此实例是否已完成配置。",
+        "summary": "已配置 {{configured}} / {{total}}",
+        "keywords": "功能 密钥 指标 日志 告警 docker",
+        "secrets": "密钥(加密的环境变量)",
+        "telemetry": "指标与日志",
+        "alerts": "告警规则",
+        "docker": "Docker 守护进程",
+        "configured": "已配置",
+        "notConfigured": "未配置",
+        "connected": "已连接",
+        "notConnected": "未连接"
+      },
+      "mode": {
+        "title": "模式"
+      },
+      "appearance": {
+        "title": "外观"
+      },
+      "storage": {
+        "title": "磁盘用量",
+        "summary": "已用 {{used}} / {{total}}"
+      },
+      "docker": {
+        "title": "Docker 存储",
+        "description": "此守护进程上镜像、容器、卷和构建缓存占用的空间。",
+        "summary": "已用 {{total}},可回收 {{reclaimable}}",
+        "keywords": "docker 镜像 容器 卷 构建缓存 清理 磁盘",
+        "fallback": "无法获取用量详情,但仍可执行清理。",
+        "cleanup": "清理 Docker"
+      },
+      "branding": {
+        "title": "品牌",
+        "summaryCustom": "自定义:{{name}}",
+        "summaryDefault": "默认品牌",
+        "keywords": "品牌 名称 标志 颜色 支持 文档 链接"
+      },
+      "deploy": {
+        "title": "部署 URL",
+        "keywords": "部署 url 副本 公开 私有 预览"
+      },
+      "volumes": {
+        "title": "孤立卷",
+        "summary": "没有容器使用的卷"
+      },
+      "certificates": {
+        "title": "证书",
+        "none": "尚未签发证书",
+        "summary": "{{total}} 个中 {{healthy}} 个正常",
+        "attention": "{{count}} 个即将过期或已过期"
+      },
+      "secrets": {
+        "title": "密钥与密钥对",
+        "summary": "主密钥、加密密钥和密钥绑定",
+        "keywords": "密钥 主密钥 轮换 加密 绑定"
+      }
+    }
+  },
+  "notificationsPage": {
+    "sections": {
+      "index": "通知分区",
+      "channels": {
+        "title": "渠道",
+        "summary_other": "{{count}} 个渠道，{{enabled}} 个已启用",
+        "keywords": "webhook 邮件 email slack discord telegram 通知 告警"
+      },
+      "heartbeat": {
+        "summary": "向你选择的监控发送服务器外心跳",
+        "keywords": "heartbeat 心跳 监控 可用性 告警"
+      }
     }
   }
 }

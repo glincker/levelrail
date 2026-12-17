@@ -1063,6 +1063,20 @@
     "loginProtection": {
       "title": "Protection de la connexion",
       "body": "Les tentatives de connexion échouées sont limitées par adresse IP et par nom d'utilisateur, chaque échec supplémentaire faisant attendre plus longtemps la tentative suivante. Quelques mots de passe mal saisis ne vous bloqueront jamais, mais les essais automatisés répétés ralentissent à chaque tentative."
+    },
+    "sections": {
+      "index": "Aller à une section de sécurité",
+      "sessionSummary": "{{username}}, connecté jusqu'à {{until}}",
+      "sessionKeywords": "session connexion expiration compte actuel",
+      "accountKeywords": "compte mot de passe profil méthodes de connexion",
+      "loginProtected": "Le second facteur est activé",
+      "loginOpen": "Aucun second facteur configuré",
+      "loginKeywords": "protection de connexion limite de tentatives force brute deux facteurs passkey",
+      "pairingsSummary": "{{count}} en attente",
+      "pairingsKeywords": "appairage en attente appareil agent révoquer code",
+      "authEngineSummary": "{{count}} fonctions sur 3 disponibles",
+      "authEngineKeywords": "moteur d'authentification totp passkeys oauth bibliothèque version",
+      "dockerGuardKeywords": "docker guard socket appliquer audit refuser règles mode"
     }
   },
   "controlPlaneHealth": {
@@ -4781,6 +4795,89 @@
       "disconnect": "Déconnecter",
       "disconnectTitle": "Déconnecter {{account}} ?",
       "disconnectEffect": "Les applications choisies depuis ce compte ne clonent plus tant qu'il n'est pas reconnecté."
+    }
+  },
+  "general": {
+    "sections": {
+      "index": "Aller à une section",
+      "health": {
+        "title": "Santé"
+      },
+      "platform": {
+        "title": "Plateforme"
+      },
+      "features": {
+        "title": "Configuration des fonctionnalités",
+        "description": "Fonctionnalités backend facultatives et leur configuration sur cette instance.",
+        "summary": "{{configured}} sur {{total}} configurées",
+        "keywords": "fonctionnalités secrets métriques journaux alertes docker",
+        "secrets": "Secrets (variables d'environnement chiffrées)",
+        "telemetry": "Métriques et journaux",
+        "alerts": "Règles d'alerte",
+        "docker": "Démon Docker",
+        "configured": "Configuré",
+        "notConfigured": "Non configuré",
+        "connected": "Connecté",
+        "notConnected": "Non connecté"
+      },
+      "mode": {
+        "title": "Mode"
+      },
+      "appearance": {
+        "title": "Apparence"
+      },
+      "storage": {
+        "title": "Utilisation du disque",
+        "summary": "{{used}} sur {{total}} utilisés"
+      },
+      "docker": {
+        "title": "Stockage Docker",
+        "description": "Espace occupé par les images, conteneurs, volumes et cache de build sur ce démon.",
+        "summary": "{{total}} utilisés, {{reclaimable}} récupérables",
+        "keywords": "docker images conteneurs volumes cache build nettoyer disque",
+        "fallback": "Les détails d'utilisation sont indisponibles, mais le nettoyage fonctionne toujours.",
+        "cleanup": "Nettoyer Docker"
+      },
+      "branding": {
+        "title": "Image de marque",
+        "summaryCustom": "Personnalisée : {{name}}",
+        "summaryDefault": "Marque par défaut",
+        "keywords": "marque nom logo couleur support documentation liens"
+      },
+      "deploy": {
+        "title": "URL de déploiement",
+        "keywords": "deploy url copies publique privée aperçu"
+      },
+      "volumes": {
+        "title": "Volumes orphelins",
+        "summary": "Volumes qu'aucun conteneur n'utilise"
+      },
+      "certificates": {
+        "title": "Certificats",
+        "none": "Aucun certificat émis pour l'instant",
+        "summary": "{{healthy}} sur {{total}} en bon état",
+        "attention": "{{count}} expirent bientôt ou ont expiré"
+      },
+      "secrets": {
+        "title": "Secrets et clés",
+        "summary": "Clé maître, clés de chiffrement et liaisons de secrets",
+        "keywords": "secrets clé maître rotation chiffrement clés liaisons"
+      }
+    }
+  },
+  "notificationsPage": {
+    "sections": {
+      "index": "Sections de notification",
+      "channels": {
+        "title": "Canaux",
+        "summary_one": "{{count}} canal, {{enabled}} activé",
+        "summary_other": "{{count}} canaux, {{enabled}} activés",
+        "keywords": "webhook courriel email slack discord telegram notification alerte"
+      },
+      "heartbeat": {
+        "summary": "Ping externe vers un moniteur de votre choix",
+        "keywords": "heartbeat pulsation moniteur disponibilité alerte"
+      }
     }
   }
 }

@@ -1063,6 +1063,20 @@
     "loginProtection": {
       "title": "ログイン保護",
       "body": "サインインの失敗は、IP アドレスとユーザー名ごとに回数制限されます。失敗するたびに、次の試行までの待ち時間が長くなります。パスワードを数回打ち間違えてもロックされることはありませんが、自動化された繰り返しの推測は、試行のたびに遅くなります。"
+    },
+    "sections": {
+      "index": "セキュリティのセクションへ移動",
+      "sessionSummary": "{{username}}、{{until}} までサインイン中",
+      "sessionKeywords": "セッション サインイン 有効期限 アカウント 現在",
+      "accountKeywords": "アカウント パスワード プロフィール サインイン方法",
+      "loginProtected": "セカンドファクターが有効です",
+      "loginOpen": "セカンドファクターが未設定です",
+      "loginKeywords": "ログイン保護 レート制限 総当たり 二要素 パスキー",
+      "pairingsSummary": "保留中 {{count}} 件",
+      "pairingsKeywords": "ペアリング 保留 デバイス エージェント 取り消し",
+      "authEngineSummary": "3 機能中 {{count}} 件が利用可能",
+      "authEngineKeywords": "認証エンジン totp パスキー oauth バージョン",
+      "dockerGuardKeywords": "docker ガード ソケット 強制 監査 拒否 ルール"
     }
   },
   "controlPlaneHealth": {
@@ -4770,6 +4784,88 @@
       "disconnect": "接続を解除",
       "disconnectTitle": "{{account}} の接続を解除しますか？",
       "disconnectEffect": "このアカウントから選んだアプリは、再度サインインするまでクローンできません。"
+    }
+  },
+  "general": {
+    "sections": {
+      "index": "セクションへ移動",
+      "health": {
+        "title": "ヘルス"
+      },
+      "platform": {
+        "title": "プラットフォーム"
+      },
+      "features": {
+        "title": "機能の設定",
+        "description": "任意のバックエンド機能と、このインスタンスで有効になっているかどうか。",
+        "summary": "{{total}} 件中 {{configured}} 件を設定済み",
+        "keywords": "機能 シークレット メトリクス ログ アラート docker",
+        "secrets": "シークレット(暗号化された環境変数)",
+        "telemetry": "メトリクスとログ",
+        "alerts": "アラートルール",
+        "docker": "Docker デーモン",
+        "configured": "設定済み",
+        "notConfigured": "未設定",
+        "connected": "接続済み",
+        "notConnected": "未接続"
+      },
+      "mode": {
+        "title": "モード"
+      },
+      "appearance": {
+        "title": "外観"
+      },
+      "storage": {
+        "title": "ディスク使用量",
+        "summary": "{{total}} 中 {{used}} 使用"
+      },
+      "docker": {
+        "title": "Docker ストレージ",
+        "description": "このデーモン上のイメージ、コンテナ、ボリューム、ビルドキャッシュが使用している容量。",
+        "summary": "{{total}} 使用中、{{reclaimable}} 回収可能",
+        "keywords": "docker イメージ コンテナ ボリューム ビルドキャッシュ クリーンアップ ディスク",
+        "fallback": "使用状況の詳細は利用できませんが、クリーンアップは引き続き使えます。",
+        "cleanup": "Docker をクリーンアップ"
+      },
+      "branding": {
+        "title": "ブランディング",
+        "summaryCustom": "カスタム: {{name}}",
+        "summaryDefault": "既定のブランド",
+        "keywords": "ブランド 名前 ロゴ 色 サポート ドキュメント リンク"
+      },
+      "deploy": {
+        "title": "デプロイ URL",
+        "keywords": "デプロイ url コピー 公開 非公開 プレビュー"
+      },
+      "volumes": {
+        "title": "孤立したボリューム",
+        "summary": "どのコンテナも使っていないボリューム"
+      },
+      "certificates": {
+        "title": "証明書",
+        "none": "証明書はまだ発行されていません",
+        "summary": "{{total}} 件中 {{healthy}} 件が正常",
+        "attention": "{{count}} 件が期限間近または期限切れ"
+      },
+      "secrets": {
+        "title": "シークレットと鍵",
+        "summary": "マスターキー、暗号化キー、シークレットのバインディング",
+        "keywords": "シークレット マスターキー ローテーション 暗号化 キー バインディング"
+      }
+    }
+  },
+  "notificationsPage": {
+    "sections": {
+      "index": "通知セクション",
+      "channels": {
+        "title": "チャンネル",
+        "summary_other": "{{count}} 件のチャンネル、{{enabled}} 件が有効",
+        "keywords": "webhook メール slack discord telegram 通知 アラート"
+      },
+      "heartbeat": {
+        "summary": "選択したモニターへサーバー外から送信",
+        "keywords": "heartbeat 死活 監視 モニター アラート"
+      }
     }
   }
 }
