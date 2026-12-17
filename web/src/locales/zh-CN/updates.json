@@ -764,7 +764,7 @@
     "scheduleSummary": "{{start}} 至 {{end}} {{zone}},{{days}}",
     "scheduleToggle": "计划",
     "start": "开始",
-    "title": "Automatic updates",
+    "title": "自动更新",
     "undo": "撤销",
     "zone": "时区",
     "zoneHelp": "服务器时区为 {{zone}}。备份和安全检查仍会先运行。",

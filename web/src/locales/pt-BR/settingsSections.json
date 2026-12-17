@@ -68,7 +68,8 @@
       },
       "volumes": {
         "title": "Volumes órfãos",
-        "summary": "Volumes que nenhum contêiner usa"
+        "summary": "Volumes que nenhum contêiner usa",
+        "description": "Volumes nomeados cuja aplicação ou banco de dados foi excluído. \"Limpar agora\" acima nunca os toca; revise e remova-os aqui."
       },
       "certificates": {
         "title": "Certificados",

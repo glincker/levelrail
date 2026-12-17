@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import { LiftCheck } from '@/components/ui/lift-check'
 
 export interface PresetCard {
   id: string
@@ -42,13 +43,12 @@ export function PresetCards({
           onClick={() => {
             onChange(card.id)
           }}
-          className={cn(
-            'flex min-w-0 flex-col gap-1.5 rounded-md border bg-card p-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-state-accent',
-            value === card.id
-              ? 'border-primary bg-primary/5'
-              : 'border-border hover:bg-muted/50',
-          )}
+          data-selected={value === card.id}
+          className="glinr-lift flex min-w-0 flex-col gap-1.5 p-2 text-left outline-none"
         >
+          {value === card.id ? (
+            <LiftCheck className="top-1.5 right-1.5" />
+          ) : null}
           {card.bar && card.bar.length > 0 ? (
             <span
               aria-hidden="true"
@@ -59,7 +59,7 @@ export function PresetCards({
                   key={hour}
                   className={cn(
                     'h-2 rounded-xs',
-                    on ? 'bg-primary/70' : 'bg-muted',
+                    on ? 'bg-tone-accent-solid/70' : 'bg-muted',
                   )}
                 />
               ))}

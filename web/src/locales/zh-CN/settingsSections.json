@@ -68,7 +68,8 @@
       },
       "volumes": {
         "title": "孤立卷",
-        "summary": "没有容器使用的卷"
+        "summary": "没有容器使用的卷",
+        "description": "所属应用或数据库已被删除的命名卷。上方的“立即清理”不会处理它们,请在此查看并移除。"
       },
       "certificates": {
         "title": "证书",

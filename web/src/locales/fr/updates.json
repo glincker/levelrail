@@ -735,54 +735,54 @@
     }
   },
   "quick": {
-    "channel": "Release channel",
+    "channel": "Canal de versions",
     "dayOption": {
-      "custom": "Custom (keep current)",
-      "daily": "Every day",
-      "weekdays": "Weekdays",
-      "weekends": "Weekends"
+      "custom": "Personnalisé (conserver l'actuel)",
+      "daily": "Tous les jours",
+      "weekdays": "En semaine",
+      "weekends": "Le week-end"
     },
     "days": {
-      "custom": "on your custom schedule",
-      "daily": "every night",
-      "weekdays": "on weekdays",
-      "weekends": "on weekends"
+      "custom": "selon votre planning personnalisé",
+      "daily": "chaque nuit",
+      "weekdays": "en semaine",
+      "weekends": "le week-end"
     },
     "daysLabel": "Days",
-    "error": "Could not save: {{message}}",
+    "error": "Enregistrement impossible : {{message}}",
     "hours": "{{hours}} h",
     "length": "Length",
     "level": {
-      "any": "Minor and patch",
-      "label": "What to install",
-      "patch": "Patch releases"
+      "any": "Mineures et correctifs",
+      "label": "Quoi installer",
+      "patch": "Versions correctives"
     },
-    "loadError": "Could not load automatic update settings.",
+    "loadError": "Impossible de charger les réglages des mises à jour automatiques.",
     "more": {
-      "checks": "Safety checks",
-      "history": "Update history",
-      "restore": "Restore points"
+      "checks": "Contrôles de sécurité",
+      "history": "Historique des mises à jour",
+      "restore": "Points de restauration"
     },
-    "off": "Updates are never installed on their own. You choose when to update.",
-    "paused": "Automatic updates are paused until {{date}}.",
-    "released": "Released {{date}}",
+    "off": "Les mises à jour ne s'installent jamais seules. Vous choisissez quand mettre à jour.",
+    "paused": "Les mises à jour automatiques sont en pause jusqu'au {{date}}.",
+    "released": "Publiée le {{date}}",
     "rows": {
-      "migrations": "Database changes",
-      "notes": "Release notes",
-      "plan": "Backup and scheduling"
+      "migrations": "Changements de base de données",
+      "notes": "Notes de version",
+      "plan": "Sauvegarde et planification"
     },
-    "save": "Save schedule",
-    "savedOff": "Automatic updates turned off.",
-    "savedOn": "Automatic updates turned on.",
-    "scheduleSaved": "Schedule saved.",
+    "save": "Enregistrer le planning",
+    "savedOff": "Mises à jour automatiques désactivées.",
+    "savedOn": "Mises à jour automatiques activées.",
+    "scheduleSaved": "Planning enregistré.",
     "scheduleSummary": "{{start}} à {{end}} {{zone}}, {{days}}",
-    "scheduleToggle": "Schedule",
+    "scheduleToggle": "Planning",
     "start": "Start",
-    "title": "Automatic updates",
+    "title": "Mises à jour automatiques",
     "undo": "Undo",
-    "zone": "Time zone",
-    "zoneHelp": "Server time zone is {{zone}}. Backups and safety checks still run first.",
-    "zoneInvalid": "Enter a valid time zone, for example Europe/Berlin.",
+    "zone": "Fuseau horaire",
+    "zoneHelp": "Le fuseau horaire du serveur est {{zone}}. Les sauvegardes et contrôles de sécurité s'exécutent toujours en premier.",
+    "zoneInvalid": "Saisissez un fuseau horaire valide, par exemple Europe/Paris.",
     "checkOn": "La vérification en arrière-plan des nouvelles versions est activée. Elle ne fait que chercher; l'installation dépend de l'interrupteur ci-dessus.",
     "checkOff": "La vérification en arrière-plan des nouvelles versions est désactivée. Activer les mises à jour automatiques l'active aussi.",
     "onBlocked": "Les mises à jour automatiques sont activées mais ne peuvent pas s'exécuter sur ce serveur. Voir l'état ci-dessous.",

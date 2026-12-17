@@ -68,7 +68,8 @@
       },
       "volumes": {
         "title": "Volumes orphelins",
-        "summary": "Volumes qu'aucun conteneur n'utilise"
+        "summary": "Volumes qu'aucun conteneur n'utilise",
+        "description": "Volumes nommés dont l'application ou la base a été supprimée. \"Nettoyer maintenant\" ci-dessus n'y touche jamais ; examinez-les et supprimez-les ici."
       },
       "certificates": {
         "title": "Certificats",

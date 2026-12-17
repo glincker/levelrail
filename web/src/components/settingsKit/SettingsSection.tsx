@@ -19,6 +19,7 @@ import {
   useSettingsPage,
   type SectionAttention,
 } from './settingsPageContext'
+import { holdInView } from './holdInView'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
@@ -73,10 +74,12 @@ function useLocationHash(): string {
   )
 }
 
+let stopHold: () => void = () => undefined
+
 function flash(el: Element | null) {
   if (!el) return
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  el.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' })
+  stopHold()
+  stopHold = holdInView(el)
   el.classList.add(
     'ring-2',
     'ring-ring',
@@ -137,17 +140,36 @@ export function SettingsSection({
   // Arrival on #section or #row-inside: open, then scroll and highlight.
   useEffect(() => {
     if (!hash || !ref.current) return
+    let cancelled = false
+    let raf = 0
+    let watch: MutationObserver | null = null
+    const arrive = (target: HTMLElement): boolean => {
+      // An anchor wrapper around the section counts for its first section only.
+      const own = ref.current?.contains(target) ?? false
+      if (!own && target.querySelector('section') !== ref.current) return false
+      const el = own ? target : ref.current
+      raf = requestAnimationFrame(() => {
+        if (cancelled) return
+        setUserOpen(true)
+        flash(el)
+      })
+      return true
+    }
     const target = document.getElementById(hash)
-    if (!target) return
-    // An anchor wrapper around the section counts for its first section only.
-    const own = ref.current.contains(target)
-    if (!own && target.querySelector('section') !== ref.current) return
-    const el = own ? target : ref.current
-    const raf = requestAnimationFrame(() => {
-      setUserOpen(true)
-      flash(el)
-    })
+    if (target) {
+      arrive(target)
+    } else {
+      // Lazy content may render the target after this effect first runs.
+      watch = new MutationObserver(() => {
+        const late = document.getElementById(hash)
+        if (late && arrive(late)) watch?.disconnect()
+      })
+      watch.observe(document.body, { childList: true, subtree: true })
+      window.setTimeout(() => watch?.disconnect(), 3000)
+    }
     return () => {
+      cancelled = true
+      watch?.disconnect()
       cancelAnimationFrame(raf)
     }
   }, [hash])

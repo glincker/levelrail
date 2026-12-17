@@ -148,10 +148,7 @@ function RegistryCredentialsPage() {
                 <Suspense fallback={null}>
                   <DockerHubConnectionCard credentials={credentials} />
                 </Suspense>
-                <RegistryCredentialTable
-                  credentials={credentials}
-                  action={<CreateRegistryCredentialDialog />}
-                />
+                <RegistryCredentialTable credentials={credentials} />
                 <RegistryVendorGrid />
               </div>
             </SettingsSection>

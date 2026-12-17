@@ -68,7 +68,8 @@
       },
       "volumes": {
         "title": "Orphaned volumes",
-        "summary": "Volumes no container uses"
+        "summary": "Volumes no container uses",
+        "description": "Named volumes whose app or database was deleted. Never touched by \"Clean up now\" above; review and remove them here."
       },
       "certificates": {
         "title": "Certificates",

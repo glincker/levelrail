@@ -68,7 +68,8 @@
       },
       "volumes": {
         "title": "Volúmenes huérfanos",
-        "summary": "Volúmenes que ningún contenedor usa"
+        "summary": "Volúmenes que ningún contenedor usa",
+        "description": "Volúmenes con nombre cuya aplicación o base de datos fue eliminada. \"Limpiar ahora\" de arriba nunca los toca; revíselos y elimínelos aquí."
       },
       "certificates": {
         "title": "Certificados",

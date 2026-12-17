@@ -134,7 +134,7 @@ func (rt *Router) handleTLSExport(w http.ResponseWriter, r *http.Request) {
 	}
 	req.Format = strings.ToLower(strings.TrimSpace(req.Format))
 	refuse := func(status int, code, msg string) {
-		_ = rt.auditTLSExport(r, req, tlsExportMaterial{}, "refused:"+code)
+		_ = rt.auditTLSExport(r, req, tlsExportMaterial{}, "refused:"+code, status)
 		writeCodedError(w, status, code, msg)
 	}
 	switch req.Format {
@@ -197,7 +197,7 @@ func (rt *Router) handleTLSExport(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// The row is written before any byte leaves, so a key never goes out unrecorded.
-	if err := rt.auditTLSExport(r, req, mat, "ok"); err != nil {
+	if err := rt.auditTLSExport(r, req, mat, "ok", http.StatusOK); err != nil {
 		rt.internalError(w, "api: tls export audit failed", err)
 		return
 	}
@@ -244,7 +244,7 @@ func (rt *Router) exportAppsAllowed(w http.ResponseWriter, r *http.Request, req 
 			return false
 		}
 		if !allowed || hidden {
-			_ = rt.auditTLSExport(r, req, tlsExportMaterial{}, "refused:app_access")
+			_ = rt.auditTLSExport(r, req, tlsExportMaterial{}, "refused:app_access", http.StatusNotFound)
 			writeCodedError(w, http.StatusNotFound, errCodeTLSExportNoSource, "certificate not found")
 			return false
 		}
@@ -493,7 +493,7 @@ func buildTLSExport(req tlsExportRequest, m tlsExportMaterial) ([]byte, string, 
 }
 
 // auditTLSExport records format, source and outcome only, never any PEM.
-func (rt *Router) auditTLSExport(r *http.Request, req tlsExportRequest, m tlsExportMaterial, outcome string) error {
+func (rt *Router) auditTLSExport(r *http.Request, req tlsExportRequest, m tlsExportMaterial, outcome string, status int) error {
 	id, err := store.NewAuditEntryID()
 	if err != nil {
 		return err
@@ -513,12 +513,9 @@ func (rt *Router) auditTLSExport(r *http.Request, req tlsExportRequest, m tlsExp
 	})
 	entry := store.AuditEntry{
 		ID: id, ActorType: actorType, ActorID: actorID, ActorName: actorName, Ability: AbilityRoot,
-		Method: r.Method, Path: r.URL.Path, StatusCode: http.StatusOK, RemoteAddr: clientIP(r),
+		Method: r.Method, Path: r.URL.Path, StatusCode: status, RemoteAddr: clientIP(r),
 		CreatedAt: store.FormatAuditTime(time.Now()), ClientKind: clientKindFromUserAgent(r.Header.Get("User-Agent")),
 		Action: auditActionTLSExport, Detail: string(detail),
-	}
-	if !strings.HasPrefix(outcome, "ok") {
-		entry.StatusCode = http.StatusForbidden
 	}
 	if err := rt.auditLog.SaveAuditEntry(context.WithoutCancel(r.Context()), entry); err != nil {
 		rt.logger.Warn("api: save tls export audit entry failed", slog.String("error", err.Error()))

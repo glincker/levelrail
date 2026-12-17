@@ -65,10 +65,6 @@ export function RestorePoints() {
 
   return (
     <div className="space-y-2">
-      <h3 className="text-sm font-medium">{t('restorePoints.title')}</h3>
-      <p className="text-xs text-muted-foreground">
-        {t('restorePoints.description')}
-      </p>
       {points.isError ? (
         <p className="text-sm text-destructive">{points.error.message}</p>
       ) : list.length === 0 ? (

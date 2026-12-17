@@ -68,7 +68,8 @@
       },
       "volumes": {
         "title": "Verwaiste Volumes",
-        "summary": "Volumes, die kein Container nutzt"
+        "summary": "Volumes, die kein Container nutzt",
+        "description": "Benannte Volumes, deren App oder Datenbank gelöscht wurde. \"Jetzt bereinigen\" oben berührt sie nie; prüfen und entfernen Sie sie hier."
       },
       "certificates": {
         "title": "Zertifikate",
