@@ -345,5 +345,8 @@
     "shownAgain": "快速入门已回到仪表板。",
     "showAgainFailed": "无法恢复快速入门。",
     "showAgainHint": "在仪表板上重新显示首次部署清单。"
+  },
+  "bubble": {
+    "show": "显示设置进度"
   }
 }

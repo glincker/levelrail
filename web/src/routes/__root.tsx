@@ -60,6 +60,9 @@ const TwoFactorNudge = React.lazy(
   () => import('../components/security/TwoFactorNudge'),
 )
 const DockPanel = React.lazy(() => import('../components/dock/DockPanel'))
+const GetStartedBubble = React.lazy(
+  () => import('../components/getStarted/GetStartedBubble'),
+)
 // The not-found page pulls in the full nav registry, so it loads only when needed.
 // Demo bar, tour and install dialog only matter in demo mode, so keep them out of first load.
 const DemoChrome = React.lazy(() =>
@@ -307,6 +310,7 @@ function AppShell() {
         </main>
         <React.Suspense fallback={null}>
           <DockPanel />
+          <GetStartedBubble />
         </React.Suspense>
         <BottomTabBar />
       </SidebarInset>

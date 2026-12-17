@@ -55,7 +55,6 @@ import { useRouteAvailable } from '@/lib/routeAvailability'
 import { ProjectsNavItem } from './ProjectsNavTree'
 import { useNavCounts } from './useNavCounts'
 import { usePersistedToggles } from './usePersistedToggles'
-import { GetStartedNavItem } from './GetStartedNavItem'
 import { useNavPins } from './useNavPins'
 
 const GLOBAL_NAV_STORAGE_KEY = 'shell.nav.global.open'
@@ -348,7 +347,6 @@ export function GlobalNav() {
         data-sidebar-scroll=""
         className="nav-scroll flex min-h-0 flex-col gap-0 overflow-x-hidden overflow-y-auto p-2 pt-0 group-data-[collapsible=icon]:items-center"
       >
-        <GetStartedNavItem />
         {pinned.length > 0 ? (
           <CollapsibleSection
             id="global-pinned"
