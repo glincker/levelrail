@@ -10,7 +10,7 @@
 version: "2"
 
 run:
-  timeout: 12m
+  timeout: 20m
   tests: true
 
 linters:

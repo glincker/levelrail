@@ -636,7 +636,8 @@ jobs:
       ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.lint != 'none'
       || needs.changes.outputs.workflows == 'true') }}
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
-    timeout-minutes: 20
+    # Room for setup plus the 20m golangci-lint run timeout in .golangci.yml.
+    timeout-minutes: 30
     env:
       LINT: ${{ needs.changes.outputs.lint }}
       WORKFLOWS: ${{ needs.changes.outputs.workflows }}
