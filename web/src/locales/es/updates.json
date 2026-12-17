@@ -762,7 +762,8 @@
     "rows": {
       "migrations": "Cambios en la base de datos",
       "notes": "Notas de la versión",
-      "plan": "Copia de seguridad y programación"
+      "plan": "Copia de seguridad y programación",
+      "planEmpty": "Nada que programar. Se crea un punto de restauración automáticamente cuando hay una nueva versión lista para instalar."
     },
     "save": "Guardar horario",
     "savedOff": "Actualizaciones automáticas desactivadas.",

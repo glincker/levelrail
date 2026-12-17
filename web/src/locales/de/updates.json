@@ -762,7 +762,8 @@
     "rows": {
       "migrations": "Datenbankänderungen",
       "notes": "Release-Hinweise",
-      "plan": "Backup und Zeitplan"
+      "plan": "Backup und Zeitplan",
+      "planEmpty": "Nichts zu planen. Ein Wiederherstellungspunkt wird automatisch erstellt, sobald eine neue Version zur Installation bereitsteht."
     },
     "save": "Zeitplan speichern",
     "savedOff": "Automatische Updates ausgeschaltet.",

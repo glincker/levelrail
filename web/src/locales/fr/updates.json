@@ -769,7 +769,8 @@
     "rows": {
       "migrations": "Changements de base de données",
       "notes": "Notes de version",
-      "plan": "Sauvegarde et planification"
+      "plan": "Sauvegarde et planification",
+      "planEmpty": "Rien à planifier. Un point de restauration est créé automatiquement quand une nouvelle version est prête à être installée."
     },
     "save": "Enregistrer le planning",
     "savedOff": "Mises à jour automatiques désactivées.",

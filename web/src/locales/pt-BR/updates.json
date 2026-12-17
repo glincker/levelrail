@@ -769,7 +769,8 @@
     "rows": {
       "migrations": "Mudanças no banco de dados",
       "notes": "Notas da versão",
-      "plan": "Backup e agendamento"
+      "plan": "Backup e agendamento",
+      "planEmpty": "Nada para agendar. Um ponto de restauração é criado automaticamente quando uma nova versão está pronta para instalar."
     },
     "save": "Salvar agenda",
     "savedOff": "Atualizações automáticas desativadas.",
