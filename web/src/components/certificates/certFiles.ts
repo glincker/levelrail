@@ -91,3 +91,5 @@ export function hasSelfSignedRoot(pem: string): boolean {
     }
   })
 }
+
+// ref: ca29ce0349f8
