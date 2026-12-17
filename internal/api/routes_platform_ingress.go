@@ -111,6 +111,8 @@ func (rt *Router) registerIngressRoutes(mux *http.ServeMux) {
 	rt.registerDomainHTTPSFixRoutes(mux)
 	rt.registerTLSServedRoutes(mux)
 	rt.registerTLSRenewHookRoutes(mux)
+	rt.registerTLSCalendarRoutes(mux)
+	rt.registerTLSExportRoutes(mux)
 
 	// Force re-issuance of domain's automatic certificate (domain_tls_cert.go's
 	// handleRenewDomainCertificate): deletes the stored certmagic entry

@@ -126,7 +126,13 @@ func runCertsCalendarURL(prog string, args []string, stdout, stderr io.Writer, l
 }
 
 func runCertsDigest(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	if len(args) == 0 || args[0] != "test" {
+	verb := ""
+	if len(args) > 0 {
+		verb = args[0]
+	}
+	switch verb {
+	case "test":
+	default:
 		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s certs digest test [flags]\n", prog)
 		return exitUsage
 	}

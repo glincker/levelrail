@@ -25,7 +25,7 @@ export interface CertExportFile {
 
 function filenameFrom(header: string | null): string {
   const m = header ? /filename="([^"]+)"/.exec(header) : null
-  return m ? m[1] : 'certificate.pem'
+  return m?.[1] ?? 'certificate.pem'
 }
 
 export async function exportCertificate(
