@@ -3,7 +3,9 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { AllI18n } from '../../test/allI18n'
 import { CertImportWizard } from './CertImportWizard'
-import { A_KEY, A_PEM, I_PEM } from './certImportFixtures'
+import { makeFixtures } from './certImportFixtures.test-helpers'
+
+const f = makeFixtures()
 
 describe('CertImportWizard', () => {
   it('shows a proposal and imports only the paired certificate', async () => {
@@ -26,7 +28,7 @@ describe('CertImportWizard', () => {
     )
     const file = (name: string, body: string) => new File([body], name)
     fireEvent.change(screen.getByLabelText('Choose files'), {
-      target: { files: [file('a.pem', A_PEM + I_PEM), file('a.key', A_KEY)] },
+      target: { files: [file('a.pem', f.a + f.i), file('a.key', f.aKey)] },
     })
     expect(await screen.findByLabelText('Name for a.lab.test')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Import 1' }))
