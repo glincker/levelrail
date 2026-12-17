@@ -381,7 +381,11 @@ func (rt *Router) tlsCalendarCreatorValid(ctx context.Context, t store.TLSCalend
 		return hasAbility(u.Abilities, AbilityRoot)
 	}
 	if rec, err := rt.tokens.GetAPITokenByID(ctx, t.CreatedBy); err == nil {
-		return hasAbility(rec.Abilities, AbilityRoot)
+		now := time.Now()
+		if rec.RevokedAt != nil || (rec.ExpiresAt != nil && !rec.ExpiresAt.After(now)) {
+			return false
+		}
+		return hasAbility(rt.clampToOwnerAbilities(ctx, rec.OwnerUserID, rec.Abilities), AbilityRoot)
 	}
 	return false
 }

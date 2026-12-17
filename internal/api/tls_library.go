@@ -540,6 +540,9 @@ func (rt *Router) uploadTLSLibraryCert(w http.ResponseWriter, r *http.Request, i
 		rt.internalError(w, "api: check tls library cert failed", err)
 		return
 	}
+	if !rt.guardTLSLibraryCert(w, r, "", v.Report.SANs...) {
+		return
+	}
 	info.cert.Active.Fingerprint, info.cert.Active.SANs = v.Report.Fingerprint, v.Report.SANs
 	if !v.OK() {
 		resp.Error, resp.Code = "the certificate cannot be used: "+strings.Join(v.Report.Errors, "; "), errCodeTLSLibraryInvalid
@@ -712,6 +715,9 @@ func (rt *Router) rollbackTLSLibraryCert(w http.ResponseWriter, r *http.Request,
 	}
 	if target == nil {
 		writeError(w, http.StatusNotFound, "version "+strconv.Itoa(req.Version)+" of this certificate is not kept")
+		return
+	}
+	if !rt.guardTLSLibraryCert(w, r, "", target.SANs...) {
 		return
 	}
 	info.cert.Active = *target

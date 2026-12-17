@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -84,5 +85,78 @@ func TestRegistryCredentialRejectsEmptyHost(t *testing.T) {
 		if err == nil {
 			t.Fatalf("update accepted host %q", host)
 		}
+	}
+}
+
+func denyAppForCaller(t *testing.T, rt *Router, db *store.DB, cookie *http.Cookie, app, tag string) {
+	t.Helper()
+	ctx := context.Background()
+	_, uid, _, _ := rt.currentActor(authedRequest(t, cookie, http.MethodGet, "/", ""))
+	doc := `{"Statement":[{"Effect":"Deny","Action":["*"],"Resource":["app:` + app + `"]}]}`
+	if err := db.SavePolicy(ctx, store.Policy{ID: "pol_" + tag, Name: tag, Document: doc}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.AttachPolicy(ctx, "att_"+tag, "pol_"+tag, store.PrincipalTypeUser, uid); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestTLSCalendarCreatorTokenMustBeLive(t *testing.T) {
+	rt, db := newTestRouter(t)
+	ctx := context.Background()
+	if err := db.SaveAPIToken(ctx, store.APIToken{ID: "tok-cal", Name: "cal", TokenHash: hashToken("tok-cal-plain"), Abilities: []string{AbilityRoot}}); err != nil {
+		t.Fatal(err)
+	}
+	row := store.TLSCalendarToken{ID: "cal_x", CreatedBy: "tok-cal"}
+	if !rt.tlsCalendarCreatorValid(ctx, row) {
+		t.Fatal("live root token creator refused")
+	}
+	if err := db.RevokeAPIToken(ctx, "tok-cal"); err != nil {
+		t.Fatal(err)
+	}
+	if rt.tlsCalendarCreatorValid(ctx, row) {
+		t.Fatal("revoked token creator still accepted")
+	}
+}
+
+func TestTLSLibraryUploadAndReplaceHonourDeniedAppSANs(t *testing.T) {
+	f := newTLSExportFixture(t)
+	now := time.Now()
+	otherCert, otherKey := genLibraryPair(t, []string{"other.example.com"}, now.Add(-time.Hour), now.AddDate(0, 6, 0))
+	rec := tlsLibraryDo(t, f.rt, f.cookie, http.MethodPost, "/api/v1/tls/library", libraryBody(t, map[string]any{"cert": otherCert, "key": otherKey}))
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("add other = %d %s", rec.Code, rec.Body.String())
+	}
+	var other tlsLibraryCertResource
+	_ = json.Unmarshal(rec.Body.Bytes(), &other)
+	denyAppForCaller(t, f.rt, f.db, f.cookie, "web", "deny_san")
+
+	cert, key := genLibraryPair(t, []string{"app.example.com"}, now.Add(-time.Hour), now.AddDate(0, 6, 0))
+	body := libraryBody(t, map[string]any{"cert": cert, "key": key})
+	if rec := tlsLibraryDo(t, f.rt, f.cookie, http.MethodPost, "/api/v1/tls/library", body); rec.Code != http.StatusNotFound {
+		t.Fatalf("upload = %d %s", rec.Code, rec.Body.String())
+	}
+	if rec := tlsLibraryDo(t, f.rt, f.cookie, http.MethodPut, "/api/v1/tls/library/"+other.ID, body); rec.Code != http.StatusNotFound {
+		t.Fatalf("replace = %d %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestTLSExportDomainChecksEveryOwnerOfHost(t *testing.T) {
+	owners := map[string][]string{"a.example.com": {"web", "shared"}, "b.example.com": {"other"}}
+	got := tlsHostApps(owners, []string{"a.example.com", "*.example.com"})
+	if len(got) != 3 {
+		t.Fatalf("apps = %v, want web, shared and other", got)
+	}
+
+	f := newTLSExportFixture(t)
+	if err := f.db.SaveDesiredService(context.Background(), store.DesiredService{
+		Name: "other", Image: "img:v1", Port: 8080, Domains: []string{"other.example.com"},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	denyAppForCaller(t, f.rt, f.db, f.cookie, "other", "deny_other")
+	body := map[string]any{"source": map[string]any{"kind": "domain", "app": "web", "host": "other.example.com"}, "format": "pem-bundle"}
+	if rec := f.post(t, body); rec.Code != http.StatusNotFound {
+		t.Fatalf("domain export = %d %s", rec.Code, rec.Body.String())
 	}
 }

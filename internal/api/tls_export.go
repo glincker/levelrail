@@ -221,10 +221,13 @@ func (rt *Router) exportAppsAllowed(w http.ResponseWriter, r *http.Request, req 
 			return true
 		}
 		ok, err = rt.tlsAppsAllowed(r, []string{app}, nil)
+		if host := strings.ToLower(strings.TrimSpace(req.Source.Host)); err == nil && ok && host != "" {
+			ok, err = rt.tlsHostsAllowed(r, []string{host}, nil)
+		}
 	case tlsExportSourceACME:
 		ok, err = rt.tlsHostsAllowed(r, []string{strings.TrimSpace(req.Source.Host)}, nil)
 	case tlsExportSourceLibrary:
-		hosts, rerr := rt.tlsLibraryCertHosts(r.Context(), strings.TrimSpace(req.Source.ID))
+		hosts, rerr := rt.tlsLibraryCertHosts(r.Context(), strings.TrimSpace(req.Source.ID), req.Source.Version)
 		ok, err = rt.tlsHostsAllowed(r, hosts, rerr)
 	default:
 		return true

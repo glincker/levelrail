@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"net/http"
+	"slices"
 	"sort"
 	"strings"
 
@@ -89,8 +90,9 @@ func (rt *Router) tlsAppsAllowed(r *http.Request, apps []string, resolveErr erro
 	return true, nil
 }
 
-// tlsLibraryCertHosts is the hosts a library certificate serves now.
-func (rt *Router) tlsLibraryCertHosts(ctx context.Context, id string) ([]string, error) {
+// tlsLibraryCertHosts is the hosts a library certificate serves now plus every name its
+// active version and the given versions cover.
+func (rt *Router) tlsLibraryCertHosts(ctx context.Context, id string, versions ...int) ([]string, error) {
 	s, ok := rt.domainTLSCert.(tlsLibraryStore)
 	if !ok {
 		return nil, nil
@@ -99,13 +101,38 @@ func (rt *Router) tlsLibraryCertHosts(ctx context.Context, id string) ([]string,
 	if err != nil {
 		return nil, err
 	}
-	return served[id], nil
+	hosts := slices.Clone(served[id])
+	c, found, err := s.GetTLSLibraryCert(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if found {
+		hosts = append(hosts, c.Active.SANs...)
+	}
+	if len(versions) == 0 {
+		return hosts, nil
+	}
+	vs, err := s.ListTLSLibraryVersions(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	for _, v := range vs {
+		if slices.Contains(versions, v.Version) {
+			hosts = append(hosts, v.SANs...)
+		}
+	}
+	return hosts, nil
 }
 
-// guardTLSLibraryCert answers 404 and returns false when the caller cannot see an app the certificate serves.
-func (rt *Router) guardTLSLibraryCert(w http.ResponseWriter, r *http.Request, id string) bool {
-	hosts, rerr := rt.tlsLibraryCertHosts(r.Context(), id)
-	return rt.guardTLSHosts(w, r, hosts, rerr)
+// guardTLSLibraryCert answers 404 and returns false when the caller cannot see an app the certificate covers.
+// extra names are SANs of an incoming or target version.
+func (rt *Router) guardTLSLibraryCert(w http.ResponseWriter, r *http.Request, id string, extra ...string) bool {
+	var hosts []string
+	var rerr error
+	if id != "" {
+		hosts, rerr = rt.tlsLibraryCertHosts(r.Context(), id)
+	}
+	return rt.guardTLSHosts(w, r, append(hosts, extra...), rerr)
 }
 
 func (rt *Router) guardTLSHosts(w http.ResponseWriter, r *http.Request, hosts []string, resolveErr error) bool {
