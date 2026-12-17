@@ -76,6 +76,7 @@ export function useInfraCanvas(
   const raf = useRef(0)
   const timer = useRef(0)
   const culled = useRef(false)
+  const watchers = useRef(new Set<(v: Viewport) => void>())
 
   const positions = useMemo(
     () => mergePositions(graph, { ...placements, ...saved }),
@@ -88,6 +89,7 @@ export function useInfraCanvas(
       if (el) {
         el.style.transform = `translate3d(${v.x}px, ${v.y}px, 0) scale(${v.scale})`
       }
+      watchers.current.forEach((fn) => fn(v))
     },
     [layerRef],
   )
@@ -98,6 +100,14 @@ export function useInfraCanvas(
     settled.current = view
     writeLayer(view)
   }, [view, writeLayer])
+
+  // Lets the minimap follow a pan frame by frame without a React commit.
+  const watchView = useCallback((fn: (v: Viewport) => void) => {
+    watchers.current.add(fn)
+    return () => {
+      watchers.current.delete(fn)
+    }
+  }, [])
 
   const settle = useCallback(() => {
     window.clearTimeout(timer.current)
@@ -306,6 +316,7 @@ export function useInfraCanvas(
   return {
     size,
     view,
+    watchView,
     positions,
     worldRect,
     panBy,

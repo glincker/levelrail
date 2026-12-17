@@ -84,7 +84,8 @@
     "removeApp": "アプリ {{name}} を削除",
     "removeDatabase": "データベース {{name}} を削除",
     "addTemplate": "テンプレート {{template}} から {{name}} を追加",
-    "addServiceRef": "{{app}} を {{target}} に接続"
+    "addServiceRef": "{{app}} を {{target}} に接続",
+    "routeDomain": "{{host}} を {{app}} にルーティング"
   },
   "review": {
     "title": "変更を確認",
@@ -107,7 +108,9 @@
       "unsupported": "{{app}}は、接続ではなくapp.yamlを通して{{database}}に到達しているため、キャンバスでは削除できません。代わりにapp.yamlを編集してください。",
       "loading": "現在の接続を確認中...",
       "template": "テンプレート {{templateId}} を {{name}} としてインストール",
-      "serviceRef": "{{app}} の {{envVar}} を {{target}} の内部 URL に設定"
+      "serviceRef": "{{app}} の {{envVar}} を {{target}} の内部 URL に設定",
+      "domain": "{{host}} を {{app}} にルーティング",
+      "domainMove": "{{host}} を {{fromApp}} から {{app}} に移動"
     },
     "nothing": "適用するものはありません。",
     "apply": "適用",

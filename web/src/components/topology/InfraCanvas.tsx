@@ -509,6 +509,8 @@ export function InfraCanvas({
             positions={c.positions}
             health={healthOf}
             viewRect={screenRect}
+            size={c.size}
+            watchView={c.watchView}
             onCenter={c.centerOn}
           />
         </div>

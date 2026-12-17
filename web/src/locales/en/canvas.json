@@ -85,7 +85,8 @@
     "removeApp": "Remove app {{name}}",
     "removeDatabase": "Remove database {{name}}",
     "addTemplate": "Add {{name}} from template {{template}}",
-    "addServiceRef": "Wire {{app}} to {{target}}"
+    "addServiceRef": "Wire {{app}} to {{target}}",
+    "routeDomain": "Route {{host}} to {{app}}"
   },
   "review": {
     "title": "Review changes",
@@ -108,7 +109,9 @@
       "unsupported": "{{app}} reaches {{database}} through its app.yaml, not a connection, so Canvas cannot remove it. Edit app.yaml instead.",
       "loading": "Looking up current connections...",
       "template": "Install template {{templateId}} as {{name}}",
-      "serviceRef": "Set {{envVar}} on {{app}} to the internal URL of {{target}}"
+      "serviceRef": "Set {{envVar}} on {{app}} to the internal URL of {{target}}",
+      "domain": "Route {{host}} to {{app}}",
+      "domainMove": "Move {{host}} from {{fromApp}} to {{app}}"
     },
     "nothing": "Nothing to apply.",
     "apply": "Apply",

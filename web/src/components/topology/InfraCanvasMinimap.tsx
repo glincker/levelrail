@@ -1,4 +1,4 @@
-import { memo, type PointerEvent } from 'react'
+import { memo, useEffect, useRef, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ProjectTopologyNode } from '../../types/projectTopology'
 import {
@@ -6,6 +6,8 @@ import {
   type CanvasPositions,
   type Point,
   type Rect,
+  type Viewport,
+  visibleWorldRect,
   NODE_HEIGHT,
   NODE_WIDTH,
 } from '../../lib/infraCanvasLayout'
@@ -29,15 +31,34 @@ function InfraCanvasMinimapBase({
   positions,
   health,
   viewRect,
+  size,
+  watchView,
   onCenter,
 }: {
   nodes: ProjectTopologyNode[]
   positions: CanvasPositions
   health: (n: ProjectTopologyNode) => CanvasHealth
   viewRect: Rect
+  size: { width: number; height: number }
+  watchView: (fn: (v: Viewport) => void) => () => void
   onCenter: (world: Point) => void
 }) {
   const { t } = useTranslation('infraCanvas')
+  const rectRef = useRef<SVGRectElement>(null)
+  // A pan only moves the layer, so the window rect is written here per frame.
+  useEffect(
+    () =>
+      watchView((v) => {
+        const el = rectRef.current
+        if (!el || v.scale <= 0) return
+        const r = visibleWorldRect(v, size, 0)
+        el.setAttribute('x', String(r.x))
+        el.setAttribute('y', String(r.y))
+        el.setAttribute('width', String(r.width))
+        el.setAttribute('height', String(r.height))
+      }),
+    [watchView, size],
+  )
   const pts = Object.values(positions)
   if (pts.length === 0) return null
   const minX = Math.min(...pts.map((p) => p.x)) - PAD
@@ -86,6 +107,7 @@ function InfraCanvasMinimapBase({
           )
         })}
         <rect
+          ref={rectRef}
           x={viewRect.x}
           y={viewRect.y}
           width={viewRect.width}

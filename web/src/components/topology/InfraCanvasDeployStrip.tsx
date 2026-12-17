@@ -1,4 +1,4 @@
-import { memo, useState } from 'react'
+import { memo, useLayoutEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { RotateCcwGlassIcon } from '@thesvg/ui-react'
@@ -104,19 +104,24 @@ function InfraCanvasDeployStripBase({
   state: CanvasDeployState
 }) {
   const { t } = useTranslation('infraCanvas')
-  if (!state.runningId && !state.failed) return null
+  const ref = useRef<HTMLDivElement>(null)
+  const shown = !!state.runningId || !!state.failed
+  // World coordinates are dynamic per node, so the transform goes through the ref.
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (el) {
+      el.style.width = `${NODE_WIDTH}px`
+      el.style.transform = `translate3d(${position.x}px, ${position.y - STRIP_H - 4}px, 0)`
+    }
+  }, [position.x, position.y, shown])
+  if (!shown) return null
   return (
     <div
+      ref={ref}
       role="status"
       onPointerDown={(e) => e.stopPropagation()}
-      // World coordinates are dynamic per node, same as the card.
-      style={{
-        width: NODE_WIDTH,
-        height: STRIP_H,
-        transform: `translate3d(${position.x}px, ${position.y - STRIP_H - 4}px, 0)`,
-      }}
       className={cn(
-        'absolute left-0 top-0 flex items-center gap-2 rounded-lg border bg-card/95 px-2 shadow-sm',
+        'absolute left-0 top-0 flex h-6 items-center gap-2 rounded-lg border bg-card/95 px-2 shadow-sm',
         state.runningId ? 'border-primary/40' : TONE.danger.border,
       )}
     >

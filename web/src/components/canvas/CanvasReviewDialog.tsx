@@ -362,12 +362,18 @@ function statusText(
 function stepKey(s: ConnectionStep): string {
   if (s.kind === 'template') return `template:${s.name}`
   if (s.kind === 'service-ref') return `ref:${s.app}:${s.envVar}`
+  if (s.kind === 'domain') return `domain:${s.host}`
   return `${s.kind}:${s.app}:${s.database}:${s.envVar}`
 }
 
 function stepText(t: UntypedT, s: ConnectionStep): string {
   if (s.kind === 'template') return t('review.steps.template', s)
   if (s.kind === 'service-ref') return t('review.steps.serviceRef', s)
+  if (s.kind === 'domain') {
+    return s.fromApp
+      ? t('review.steps.domainMove', s)
+      : t('review.steps.domain', s)
+  }
   if (s.kind === 'disconnect') return t('review.steps.disconnect', s)
   return s.envVar
     ? t('review.steps.connect', s)

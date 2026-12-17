@@ -86,7 +86,8 @@
     "removeApp": "Remover o app {{name}}",
     "removeDatabase": "Remover o banco de dados {{name}}",
     "addTemplate": "Adicionar {{name}} do modelo {{template}}",
-    "addServiceRef": "Conectar {{app}} a {{target}}"
+    "addServiceRef": "Conectar {{app}} a {{target}}",
+    "routeDomain": "Rotear {{host}} para {{app}}"
   },
   "review": {
     "title": "Revisar alterações",
@@ -109,7 +110,9 @@
       "unsupported": "{{app}} acessa {{database}} pelo seu app.yaml, não por uma conexão, então o Canvas não pode removê-la. Edite o app.yaml.",
       "loading": "Buscando as conexões atuais...",
       "template": "Instalar o modelo {{templateId}} como {{name}}",
-      "serviceRef": "Definir {{envVar}} em {{app}} com a URL interna de {{target}}"
+      "serviceRef": "Definir {{envVar}} em {{app}} com a URL interna de {{target}}",
+      "domain": "Rotear {{host}} para {{app}}",
+      "domainMove": "Mover {{host}} de {{fromApp}} para {{app}}"
     },
     "nothing": "Nada a aplicar.",
     "apply": "Aplicar",

@@ -85,7 +85,8 @@
     "removeApp": "App {{name}} entfernen",
     "removeDatabase": "Datenbank {{name}} entfernen",
     "addTemplate": "{{name}} aus Vorlage {{template}} hinzufügen",
-    "addServiceRef": "{{app}} mit {{target}} verbinden"
+    "addServiceRef": "{{app}} mit {{target}} verbinden",
+    "routeDomain": "{{host}} auf {{app}} leiten"
   },
   "review": {
     "title": "Änderungen prüfen",
@@ -108,7 +109,9 @@
       "unsupported": "{{app}} erreicht {{database}} über seine app.yaml, nicht über eine Verbindung, daher kann Canvas sie nicht entfernen. Bearbeiten Sie stattdessen die app.yaml.",
       "loading": "Aktuelle Verbindungen werden abgefragt...",
       "template": "Vorlage {{templateId}} als {{name}} installieren",
-      "serviceRef": "{{envVar}} auf {{app}} auf die interne URL von {{target}} setzen"
+      "serviceRef": "{{envVar}} auf {{app}} auf die interne URL von {{target}} setzen",
+      "domain": "{{host}} auf {{app}} leiten",
+      "domainMove": "{{host}} von {{fromApp}} zu {{app}} verschieben"
     },
     "nothing": "Nichts anzuwenden.",
     "apply": "Anwenden",

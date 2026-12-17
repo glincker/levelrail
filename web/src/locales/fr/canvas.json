@@ -86,7 +86,8 @@
     "removeApp": "Supprimer l'app {{name}}",
     "removeDatabase": "Supprimer la base de données {{name}}",
     "addTemplate": "Ajouter {{name}} depuis le modèle {{template}}",
-    "addServiceRef": "Relier {{app}} à {{target}}"
+    "addServiceRef": "Relier {{app}} à {{target}}",
+    "routeDomain": "Router {{host}} vers {{app}}"
   },
   "review": {
     "title": "Examiner les changements",
@@ -109,7 +110,9 @@
       "unsupported": "{{app}} joint {{database}} via son app.yaml, et non via une connexion, le canevas ne peut donc pas la supprimer. Modifiez app.yaml à la place.",
       "loading": "Recherche des connexions actuelles...",
       "template": "Installer le modèle {{templateId}} sous le nom {{name}}",
-      "serviceRef": "Définir {{envVar}} sur {{app}} avec l'URL interne de {{target}}"
+      "serviceRef": "Définir {{envVar}} sur {{app}} avec l'URL interne de {{target}}",
+      "domain": "Router {{host}} vers {{app}}",
+      "domainMove": "Déplacer {{host}} de {{fromApp}} vers {{app}}"
     },
     "nothing": "Rien à appliquer.",
     "apply": "Appliquer",

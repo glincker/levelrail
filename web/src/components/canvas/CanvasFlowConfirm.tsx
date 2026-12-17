@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -25,10 +25,17 @@ function Shell({
 }) {
   const { t } = useTranslation('infraCanvas')
   const id = useId()
-  const x = Math.max(12, Math.min(at.x + 12, window.innerWidth - W - 12))
-  const y = Math.max(12, Math.min(at.y + 12, window.innerHeight - 240))
+  const ref = useRef<HTMLDivElement>(null)
+  // The drop point only exists at runtime, so it is written through the ref.
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    el.style.left = `${Math.max(12, Math.min(at.x + 12, window.innerWidth - W - 12))}px`
+    el.style.top = `${Math.max(12, Math.min(at.y + 12, window.innerHeight - 240))}px`
+  }, [at.x, at.y])
   return (
     <div
+      ref={ref}
       role="dialog"
       aria-modal="false"
       aria-labelledby={id}
@@ -40,9 +47,7 @@ function Shell({
           onClose()
         }
       }}
-      // Follows the drop point, which only exists at runtime.
-      style={{ left: x, top: y, width: W }}
-      className="fixed z-50 space-y-3 rounded-2xl border border-border bg-card p-3 text-sm text-card-foreground shadow-xl ring-1 ring-foreground/5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95"
+      className="fixed z-50 w-80 space-y-3 rounded-2xl border border-border bg-card p-3 text-sm text-card-foreground shadow-xl ring-1 ring-foreground/5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95"
     >
       <div className="flex items-center gap-2">
         <h2 id={id} className="min-w-0 flex-1 truncate font-medium">
@@ -156,9 +161,14 @@ export interface PendingDomain {
 // Route a host to an app through the app domains endpoint; a move removes it from the old app first.
 export function CanvasDomainConfirm({
   pending,
+  canQueue = false,
+  onQueue,
   onClose,
 }: {
   pending: PendingDomain
+  // With IaC on the route joins the draft and the review shows the plan.
+  canQueue?: boolean
+  onQueue?: (host: string) => void
   onClose: () => void
 }) {
   const { t } = useTranslation('infraCanvas')
@@ -210,6 +220,10 @@ export function CanvasDomainConfirm({
         onSubmit={(e) => {
           e.preventDefault()
           if (!valid || busy) return
+          if (canQueue && onQueue) {
+            onQueue(value)
+            return
+          }
           if (pending.fromApp) {
             source.mutate(
               { remove: [value] },
@@ -242,6 +256,11 @@ export function CanvasDomainConfirm({
             {t('flows.moveHint', { from: pending.fromApp, to: pending.app })}
           </p>
         ) : null}
+        {canQueue ? (
+          <p className="text-xs text-muted-foreground">
+            {t('flows.connectReview')}
+          </p>
+        ) : null}
         <div className="flex justify-end gap-2">
           <Button type="button" variant="ghost" size="sm" onClick={onClose}>
             {t('flows.cancel')}
@@ -252,7 +271,7 @@ export function CanvasDomainConfirm({
             disabled={!valid || busy}
             autoFocus={pending.fromApp !== undefined}
           >
-            {t('flows.route')}
+            {canQueue ? t('flows.apply') : t('flows.route')}
           </Button>
         </div>
       </form>

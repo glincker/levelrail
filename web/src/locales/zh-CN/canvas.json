@@ -84,7 +84,8 @@
     "removeApp": "移除应用 {{name}}",
     "removeDatabase": "移除数据库 {{name}}",
     "addTemplate": "从模板 {{template}} 添加 {{name}}",
-    "addServiceRef": "将 {{app}} 连接到 {{target}}"
+    "addServiceRef": "将 {{app}} 连接到 {{target}}",
+    "routeDomain": "将 {{host}} 路由到 {{app}}"
   },
   "review": {
     "title": "审阅更改",
@@ -107,7 +108,9 @@
       "unsupported": "{{app}} 是通过其 app.yaml 而不是通过连接来访问 {{database}} 的，因此画布无法移除它。请改为编辑 app.yaml。",
       "loading": "正在查找当前连接...",
       "template": "将模板 {{templateId}} 安装为 {{name}}",
-      "serviceRef": "将 {{app}} 的 {{envVar}} 设为 {{target}} 的内部 URL"
+      "serviceRef": "将 {{app}} 的 {{envVar}} 设为 {{target}} 的内部 URL",
+      "domain": "将 {{host}} 路由到 {{app}}",
+      "domainMove": "将 {{host}} 从 {{fromApp}} 移到 {{app}}"
     },
     "nothing": "没有可应用的内容。",
     "apply": "应用",

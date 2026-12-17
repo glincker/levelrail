@@ -20,6 +20,8 @@ function opLabel(t: UntypedT, op: DraftOp): string {
       return t('ops.addTemplate', { name: op.name, template: op.templateId })
     case 'add-service-ref':
       return t('ops.addServiceRef', { app: op.app, target: op.target })
+    case 'route-domain':
+      return t('ops.routeDomain', { host: op.host, app: op.app })
     case 'remove-app':
       return t('ops.removeApp', { name: op.name })
     case 'remove-database':

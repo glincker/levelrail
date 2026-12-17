@@ -42,6 +42,14 @@ export type DraftOp =
     }
   | { id: string; type: 'remove-app'; name: string }
   | { id: string; type: 'remove-database'; name: string }
+  // A host routed to an app; fromApp is set when it moves off another app.
+  | {
+      id: string
+      type: 'route-domain'
+      app: string
+      host: string
+      fromApp?: string
+    }
 
 export type RemovalStep = { kind: 'app' | 'database'; name: string }
 
@@ -49,6 +57,7 @@ export type ConnectionStep =
   | { kind: 'connect'; app: string; database: string; envVar: string }
   | { kind: 'disconnect'; app: string; database: string; envVar: string }
   | { kind: 'template'; name: string; templateId: string }
+  | { kind: 'domain'; app: string; host: string; fromApp?: string }
   // port is the target's known port, or null when only the apply can tell.
   | {
       kind: 'service-ref'
@@ -258,6 +267,8 @@ export function effectiveGraph(
         to: databaseNodeId(op.database),
         kind: 'database_binding',
       })
+    } else if (op.type === 'route-domain') {
+      continue
     } else if (op.type === 'remove-app' || op.type === 'remove-database') {
       const id =
         op.type === 'remove-app' ? appNodeId(op.name) : databaseNodeId(op.name)
@@ -345,6 +356,20 @@ export function addServiceRef(
   return [...ops, { id, type: 'add-service-ref', app, target, envVar }]
 }
 
+// Queues one route per host; a later drop of the same host replaces the earlier one.
+export function addDomainRoute(
+  ops: readonly DraftOp[],
+  app: string,
+  host: string,
+  fromApp: string | undefined,
+  id: string,
+): DraftOp[] {
+  const kept = ops.filter(
+    (o) => !(o.type === 'route-domain' && o.host === host),
+  )
+  return [...kept, { id, type: 'route-domain', app, host, fromApp }]
+}
+
 export const serviceRefUrl = (target: string, port: number | null) =>
   port ? `http://${target}:${port}` : `http://${target}`
 
@@ -381,6 +406,13 @@ export function resolveConnectionSteps(
         kind: 'template',
         name: op.name,
         templateId: op.templateId,
+      })
+    } else if (op.type === 'route-domain') {
+      steps.push({
+        kind: 'domain',
+        app: op.app,
+        host: op.host,
+        fromApp: op.fromApp,
       })
     } else if (op.type === 'add-service-ref') {
       steps.push({

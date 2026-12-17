@@ -11,6 +11,7 @@ export interface StepRunner {
   connect: (app: string, database: string, envVar: string) => Promise<void>
   disconnect: (app: string, envVar: string) => Promise<void>
   template: (name: string, templateId: string) => Promise<void>
+  domain: (app: string, host: string, fromApp?: string) => Promise<void>
   serviceRef: (
     app: string,
     envVar: string,
@@ -36,6 +37,8 @@ export async function runConnectionSteps(
         await runner.connect(step.app, step.database, step.envVar)
       } else if (step.kind === 'template') {
         await runner.template(step.name, step.templateId)
+      } else if (step.kind === 'domain') {
+        await runner.domain(step.app, step.host, step.fromApp)
       } else if (step.kind === 'service-ref') {
         await runner.serviceRef(step.app, step.envVar, step.target, step.port)
       } else {

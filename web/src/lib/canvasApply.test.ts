@@ -17,6 +17,7 @@ describe('runConnectionSteps', () => {
       disconnect,
       template: vi.fn(),
       serviceRef: vi.fn(),
+      domain: vi.fn(),
     })
     expect(out.map((r) => r.status)).toEqual(['applied', 'applied', 'applied'])
     expect(connect).toHaveBeenCalledWith('a', 'd', 'X')
@@ -31,9 +32,26 @@ describe('runConnectionSteps', () => {
       disconnect,
       template: vi.fn(),
       serviceRef: vi.fn(),
+      domain: vi.fn(),
     })
     expect(out.map((r) => r.status)).toEqual(['applied', 'failed', 'skipped'])
     expect(out[1]?.error).toBe('unknown database')
     expect(connect).toHaveBeenCalledTimes(1)
+  })
+
+  it('routes a domain step through the domain runner', async () => {
+    const domain = vi.fn().mockResolvedValue(undefined)
+    const out = await runConnectionSteps(
+      [{ kind: 'domain', app: 'web', host: 'a.example.com', fromApp: 'old' }],
+      {
+        connect: vi.fn(),
+        disconnect: vi.fn(),
+        template: vi.fn(),
+        serviceRef: vi.fn(),
+        domain,
+      },
+    )
+    expect(out[0]?.status).toBe('applied')
+    expect(domain).toHaveBeenCalledWith('web', 'a.example.com', 'old')
   })
 })

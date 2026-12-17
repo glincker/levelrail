@@ -16,6 +16,7 @@ import {
 import { canvasDraftKeys } from '../queries/canvasDraft'
 import { projectTopologyKeys } from '../queries/projectTopology'
 import { appDetailQueryOptions, appKeys, deleteApp } from '../queries/apps'
+import { editAppDomains } from '../queries/appEnvironmentDomains'
 import { databaseKeys, deleteDatabase } from '../queries/databases'
 import { serviceTemplatesQueryOptions } from '../queries/serviceTemplates'
 import { installCanvasTemplate, setAppEnvVar } from '../lib/canvasWire'
@@ -231,6 +232,20 @@ export function useCanvasReview(
                 (x) => x.id === templateId,
               )?.installable
               await installCanvasTemplate(templateId, name, !!installable)
+            },
+            domain: async (app, host, fromApp) => {
+              if (!fromApp) {
+                await editAppDomains(app, { add: [host] })
+                return
+              }
+              await editAppDomains(fromApp, { remove: [host] })
+              try {
+                await editAppDomains(app, { add: [host] })
+              } catch (e) {
+                // Puts a moved host back where it was.
+                await editAppDomains(fromApp, { add: [host] }).catch(() => {})
+                throw e
+              }
             },
             serviceRef: (app, envVar, target, port) =>
               setAppEnvVar(app, envVar, serviceRefUrl(target, port)),

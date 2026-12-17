@@ -87,7 +87,8 @@
     "removeApp": "Удалить приложение {{name}}",
     "removeDatabase": "Удалить базу данных {{name}}",
     "addTemplate": "Добавить {{name}} из шаблона {{template}}",
-    "addServiceRef": "Связать {{app}} с {{target}}"
+    "addServiceRef": "Связать {{app}} с {{target}}",
+    "routeDomain": "Направить {{host}} на {{app}}"
   },
   "review": {
     "title": "Просмотр изменений",
@@ -110,7 +111,9 @@
       "unsupported": "{{app}} обращается к {{database}} через свой app.yaml, а не через подключение, поэтому Canvas не может его удалить. Отредактируйте app.yaml.",
       "loading": "Поиск текущих подключений...",
       "template": "Установить шаблон {{templateId}} как {{name}}",
-      "serviceRef": "Задать {{envVar}} в {{app}} как внутренний URL {{target}}"
+      "serviceRef": "Задать {{envVar}} в {{app}} как внутренний URL {{target}}",
+      "domain": "Направить {{host}} на {{app}}",
+      "domainMove": "Перенести {{host}} с {{fromApp}} на {{app}}"
     },
     "nothing": "Нечего применять.",
     "apply": "Применить",

@@ -85,7 +85,8 @@
     "removeApp": "Eliminar la app {{name}}",
     "removeDatabase": "Eliminar la base de datos {{name}}",
     "addTemplate": "Añadir {{name}} desde la plantilla {{template}}",
-    "addServiceRef": "Conectar {{app}} con {{target}}"
+    "addServiceRef": "Conectar {{app}} con {{target}}",
+    "routeDomain": "Dirigir {{host}} a {{app}}"
   },
   "review": {
     "title": "Revisar los cambios",
@@ -108,7 +109,9 @@
       "unsupported": "{{app}} llega a {{database}} mediante su app.yaml, no mediante una conexión, así que el lienzo no puede quitarla. Edita app.yaml en su lugar.",
       "loading": "Buscando las conexiones actuales...",
       "template": "Instalar la plantilla {{templateId}} como {{name}}",
-      "serviceRef": "Definir {{envVar}} en {{app}} con la URL interna de {{target}}"
+      "serviceRef": "Definir {{envVar}} en {{app}} con la URL interna de {{target}}",
+      "domain": "Dirigir {{host}} a {{app}}",
+      "domainMove": "Mover {{host}} de {{fromApp}} a {{app}}"
     },
     "nothing": "No hay nada que aplicar.",
     "apply": "Aplicar",

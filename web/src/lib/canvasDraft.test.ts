@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { ProjectTopologyGraph } from '../types/projectTopology'
 import type { AppConnection } from '../queries/appConnections'
 import {
+  addDomainRoute,
   addConnection,
   draftFiles,
   effectiveGraph,
@@ -210,5 +211,16 @@ describe('resolveConnectionSteps', () => {
     )
     expect(steps).toEqual([])
     expect(unsupported).toEqual([{ app: 'worker', database: 'main' }])
+  })
+})
+
+describe('domain routes', () => {
+  it('queues a route step and keeps one op per host', () => {
+    const first = addDomainRoute([], 'web', 'a.example.com', undefined, 'op1')
+    const moved = addDomainRoute(first, 'api', 'a.example.com', 'web', 'op2')
+    expect(moved).toHaveLength(1)
+    expect(resolveConnectionSteps(moved, {}).steps).toEqual([
+      { kind: 'domain', app: 'api', host: 'a.example.com', fromApp: 'web' },
+    ])
   })
 })

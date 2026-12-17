@@ -42,6 +42,7 @@ import { useExperimentalFeatures } from '../../hooks/useExperimental'
 import { BETA_FEATURES_PATH, lockedSearch } from '../../lib/experimental'
 import {
   addConnection,
+  addDomainRoute,
   addServiceRef,
   validateNewName,
   appNodeId,
@@ -316,6 +317,11 @@ export function CanvasPage({
     setPendingConnect(null)
     if (iacOn) setReviewSoon(true)
   }
+  function applyDomain(p: PendingDomain, host: string) {
+    setOps((cur) => addDomainRoute(cur, p.app, host, p.fromApp, nextId()))
+    setPendingDomain(null)
+    setReviewSoon(true)
+  }
   function routeDomain(appId: string, domainId: string | null, at: Point) {
     const app = graph.nodes.find((n) => n.id === appId)
     if (app?.kind !== 'app' || app.draft || app.removed) return
@@ -549,6 +555,8 @@ export function CanvasPage({
         <CanvasDomainConfirm
           key={`${pendingDomain.app}>${pendingDomain.host}`}
           pending={pendingDomain}
+          canQueue={iacOn}
+          onQueue={(host) => applyDomain(pendingDomain, host)}
           onClose={() => setPendingDomain(null)}
         />
       ) : null}
