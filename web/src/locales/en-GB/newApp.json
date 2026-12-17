@@ -27,5 +27,10 @@
     "nameTaken": "{{name}} is already taken. Pick another name.",
     "portRange": "Enter a port from 1 to 65535.",
     "createMissing": "Add {{missing}}"
+  },
+  "viewLink": {
+    "short": "Copy link",
+    "copy": "Copy a link to this view",
+    "copied": "Link copied"
   }
 }

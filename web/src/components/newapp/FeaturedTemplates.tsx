@@ -27,10 +27,19 @@ function matches(tpl: ServiceTemplateListItem, q: string): boolean {
 }
 
 /** A compact row of popular template chips with a search that reaches the whole catalog. */
-export function FeaturedTemplates() {
+export function FeaturedTemplates({
+  query: queryProp,
+  onQuery,
+}: {
+  /** Controlled search, e.g. from the URL. */
+  query?: string
+  onQuery?: (q: string) => void
+} = {}) {
   const { t } = useTranslation('newApp')
   const { data, isPending, isError, refetch } = useServiceTemplates()
-  const [query, setQuery] = useState('')
+  const [localQuery, setLocalQuery] = useState(queryProp ?? '')
+  const query = onQuery ? (queryProp ?? '') : localQuery
+  const setQuery = onQuery ?? setLocalQuery
   const list = useMemo(() => (Array.isArray(data) ? data : []), [data])
   const featured = useMemo(
     () => pickFeatured(list).slice(0, POPULAR_COUNT),
@@ -81,7 +90,9 @@ export function FeaturedTemplates() {
             }}
             placeholder={t('source.templates.search')}
             aria-label={t('source.templates.search')}
-            className="h-11 pl-10 text-base"
+            type="search"
+            maxLength={80}
+            className="h-10 pl-10"
           />
         </div>
       ) : null}
@@ -126,7 +137,7 @@ export function FeaturedTemplates() {
                 to="/templates/$id"
                 params={{ id: tpl.id }}
                 title={tpl.category}
-                className="flex items-center gap-2 rounded-full border border-border py-1 pr-3 pl-1 text-sm font-medium text-foreground transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                className="flex items-center gap-2 rounded-full bg-card py-1 pr-3.5 pl-1 text-sm font-medium text-foreground shadow-xs ring-1 ring-border transition-[box-shadow,background-color] duration-200 outline-none hover:bg-muted/40 hover:shadow-sm focus-visible:ring-2 focus-visible:ring-ring active:shadow-none motion-reduce:transition-none"
               >
                 <TemplateLogoTile id={tpl.id} name={tpl.name} size="sm" />
                 {tpl.name}

@@ -16,6 +16,12 @@ import {
   type UiIcon,
 } from '@thesvg/ui-react'
 import { cn } from '@/lib/utils'
+import { LiftCheck } from '@/components/ui/lift-check'
+import type {
+  MoreWay,
+  SetNewAppView,
+  SourceChoice as ViewChoice,
+} from '../../lib/newAppView'
 import { useConnectedRepos } from '../../hooks/useConnectedRepos'
 import { useRefreshGitRepos } from '../../queries/gitRepos'
 import { sourceFromRepo, type NewAppEdits } from '../../lib/newApp'
@@ -38,8 +44,7 @@ const RepoImportFlow = lazy(() =>
   })),
 )
 
-type SourceChoice =
-  'git' | 'template' | 'image' | 'import' | 'sample' | 'static'
+type SourceChoice = ViewChoice | 'static'
 
 const PRIMARY: { key: SourceChoice; icon: UiIcon }[] = [
   { key: 'git', icon: GitBranchGlassIcon },
@@ -55,12 +60,12 @@ const MORE: { key: SourceChoice; icon: UiIcon }[] = [
 ]
 
 /** Recommend Git when a provider is connected, otherwise a template. */
-function defaultSourceChoice(hasProvider: boolean): SourceChoice {
+function defaultSourceChoice(hasProvider: boolean): ViewChoice {
   return hasProvider ? 'git' : 'template'
 }
 
 const TILE_CLASS =
-  'flex h-full w-full flex-col items-start gap-2 rounded-container border border-border bg-card p-3 text-left shadow-card transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:transition-none'
+  'glinr-lift flex h-full w-full flex-col items-start gap-1.5 p-3.5 text-left outline-none'
 
 const PRIVATE_HINT = /not found|refused access|cannot see it|token/i
 
@@ -77,7 +82,12 @@ export function SourceStep({
   onSource,
   onImport,
   connectSlot,
+  view,
+  onView,
 }: {
+  /** URL-held choices; without them the step keeps its own state. */
+  view?: { from?: ViewChoice; way?: MoreWay; q?: string }
+  onView?: SetNewAppView
   busy: boolean
   error: string | null
   deploying: boolean
@@ -99,11 +109,24 @@ export function SourceStep({
   // Without a provider the page leads with what works anyway; connecting is a side note.
   const noProvider = providersReady && !hasProvider
   const refresh = useRefreshGitRepos('')
-  const [picked, setPicked] = useState<SourceChoice | null>(null)
+  const [localPick, setLocalPick] = useState<ViewChoice | null>(null)
+  const picked = onView ? (view?.from ?? null) : localPick
   const [showMore, setShowMore] = useState(false)
   // The recommendation waits for the provider lookup so the form never flips.
-  const choice: SourceChoice | null =
+  const choice: ViewChoice | null =
     picked ?? (providersReady ? defaultSourceChoice(hasProvider) : null)
+  const pick = (key: ViewChoice) => {
+    if (onView) onView({ from: key, way: undefined, q: undefined })
+    else setLocalPick(key)
+  }
+  const wayProps = onView
+    ? {
+        open: view?.way,
+        onOpenChange: (way: MoreWay) => {
+          onView({ way }, { replace: true })
+        },
+      }
+    : {}
   const [otherPlan, setOtherPlan] = useState<{
     plan: ImportPlan
     request: ImportPlanRequest
@@ -135,6 +158,9 @@ export function SourceStep({
       />
     )
   }
+
+  const inMore = choice !== null && MORE.some((m) => m.key === choice)
+  const moreOpen = showMore || inMore
 
   const connectCard = noProvider
     ? (() => {
@@ -198,29 +224,39 @@ export function SourceStep({
               icon={icon}
               selected={choice === key}
               recommended={choice === key && picked === null}
-              onPick={setPicked}
+              onPick={pick}
             />
           </li>
         ))}
         <li>
           <button
             type="button"
-            aria-expanded={showMore}
+            aria-expanded={moreOpen}
             aria-controls="new-app-more-sources"
             onClick={() => {
-              setShowMore(!showMore)
+              setShowMore(!moreOpen)
             }}
-            className={cn(TILE_CLASS, 'justify-center')}
+            className="flex h-full w-full flex-col items-start gap-1.5 rounded-container border border-dashed border-border p-3.5 text-left transition-colors outline-none hover:border-solid hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring aria-expanded:border-solid aria-expanded:bg-muted/40 motion-reduce:transition-none"
           >
-            <ChevronDownGlassIcon
-              className={cn(
-                'size-6 text-muted-foreground transition-transform motion-reduce:transition-none',
-                showMore && 'rotate-180',
-              )}
-              aria-hidden="true"
-            />
-            <span className="block text-sm font-semibold text-foreground">
+            <span className="flex -space-x-1.5" aria-hidden="true">
+              {MORE.map(({ key, icon: MoreIcon }) => (
+                <span
+                  key={key}
+                  className="flex size-7 items-center justify-center rounded-full bg-card ring-2 ring-background"
+                >
+                  <MoreIcon className="size-4 text-muted-foreground" />
+                </span>
+              ))}
+            </span>
+            <span className="flex w-full items-center justify-between gap-2 text-sm font-semibold text-foreground">
               {t('source.choose.more.title')}
+              <ChevronDownGlassIcon
+                className={cn(
+                  'size-5 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none',
+                  moreOpen && 'rotate-180',
+                )}
+                aria-hidden="true"
+              />
             </span>
             <span className="block text-xs text-muted-foreground">
               {t('source.choose.more.hint')}
@@ -228,7 +264,7 @@ export function SourceStep({
           </button>
         </li>
       </ul>
-      {showMore || (choice && MORE.some((m) => m.key === choice)) ? (
+      {moreOpen ? (
         <ul
           id="new-app-more-sources"
           aria-label={t('source.choose.more.title')}
@@ -241,7 +277,7 @@ export function SourceStep({
                 icon={icon}
                 selected={choice === key}
                 recommended={false}
-                onPick={setPicked}
+                onPick={pick}
               />
             </li>
           ))}
@@ -317,14 +353,30 @@ export function SourceStep({
         </div>
       ) : null}
 
-      {choice === 'template' ? <FeaturedTemplates /> : null}
+      {choice === 'template' ? (
+        <FeaturedTemplates
+          {...(onView
+            ? {
+                query: view?.q ?? '',
+                onQuery: (q: string) => {
+                  onView({ q }, { replace: true })
+                },
+              }
+            : {})}
+        />
+      ) : null}
 
       {choice === 'image' ? (
-        <MoreWays onPlan={onPlan} embedded defaultOpen="image" />
+        <MoreWays onPlan={onPlan} embedded defaultOpen="image" {...wayProps} />
       ) : null}
 
       {choice === 'import' ? (
-        <MoreWays onPlan={onPlan} embedded defaultOpen="compose" />
+        <MoreWays
+          onPlan={onPlan}
+          embedded
+          defaultOpen="compose"
+          {...wayProps}
+        />
       ) : null}
 
       {choice === 'sample' ? (
@@ -354,29 +406,37 @@ function ChoiceTile({
   icon: UiIcon
   selected: boolean
   recommended: boolean
-  onPick: (key: SourceChoice) => void
+  onPick: (key: ViewChoice) => void
 }) {
   const { t } = useTranslation('newApp')
   const body = (
     <>
-      <ChoiceIcon
+      <span
         className={cn(
-          'size-7',
-          selected ? 'text-foreground' : 'text-muted-foreground',
+          'flex size-9 items-center justify-center rounded-lg ring-1 ring-border ring-inset',
+          selected ? 'bg-tone-accent-soft' : 'bg-muted/60',
         )}
-        aria-hidden="true"
-      />
-      <span className="block text-sm font-semibold text-foreground">
+      >
+        <ChoiceIcon
+          className={cn(
+            'size-6',
+            selected ? 'text-tone-accent' : 'text-muted-foreground',
+          )}
+          aria-hidden="true"
+        />
+      </span>
+      <span className="mt-1 block text-sm font-semibold text-foreground">
         {t(`source.choose.${choiceKey}.title`)}
       </span>
       <span className="block text-xs text-muted-foreground">
         {t(`source.choose.${choiceKey}.hint`)}
       </span>
       {recommended ? (
-        <span className="text-xs font-medium text-primary">
+        <span className="mt-auto rounded-full bg-tone-accent-soft px-2 py-0.5 text-xs font-medium text-tone-accent">
           {t('source.choose.recommended')}
         </span>
       ) : null}
+      {selected ? <LiftCheck /> : null}
     </>
   )
   if (choiceKey === 'static') {
@@ -393,10 +453,7 @@ function ChoiceTile({
       onClick={() => {
         onPick(choiceKey)
       }}
-      className={cn(
-        TILE_CLASS,
-        selected && 'border-primary bg-muted/60 ring-1 ring-primary',
-      )}
+      className={TILE_CLASS}
     >
       {body}
     </button>

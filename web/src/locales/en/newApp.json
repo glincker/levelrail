@@ -744,5 +744,10 @@
     "more": "More tags exist. Type the start of a tag to narrow the list.",
     "limit": "{{remaining}} of {{limit}} image pulls left in this window.",
     "limitLow": "Only {{remaining}} of {{limit}} image pulls left. Connect a Docker Hub token to raise the limit."
+  },
+  "viewLink": {
+    "short": "Copy link",
+    "copy": "Copy a link to this view",
+    "copied": "Link copied"
   }
 }

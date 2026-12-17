@@ -752,5 +752,10 @@
     "more": "D'autres tags existent. Saisissez le début d'un tag pour réduire la liste.",
     "limit": "Il reste {{remaining}} téléchargements d'images sur {{limit}} dans cette fenêtre.",
     "limitLow": "Il ne reste que {{remaining}} téléchargements d'images sur {{limit}}. Connectez un jeton Docker Hub pour relever la limite."
+  },
+  "viewLink": {
+    "short": "Copier le lien",
+    "copy": "Copier un lien vers cette vue",
+    "copied": "Lien copié"
   }
 }

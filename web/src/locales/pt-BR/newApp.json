@@ -752,5 +752,10 @@
     "more": "Existem mais tags. Digite o início de uma tag para reduzir a lista.",
     "limit": "Restam {{remaining}} de {{limit}} downloads de imagem nesta janela.",
     "limitLow": "Restam só {{remaining}} de {{limit}} downloads de imagem. Conecte um token do Docker Hub para aumentar o limite."
+  },
+  "viewLink": {
+    "short": "Copiar link",
+    "copy": "Copiar um link para esta visualização",
+    "copied": "Link copiado"
   }
 }

@@ -744,5 +744,10 @@
     "more": "Hay más etiquetas. Escriba el inicio de una etiqueta para acotar la lista.",
     "limit": "Quedan {{remaining}} de {{limit}} descargas de imágenes en esta ventana.",
     "limitLow": "Solo quedan {{remaining}} de {{limit}} descargas de imágenes. Conecte un token de Docker Hub para subir el límite."
+  },
+  "viewLink": {
+    "short": "Copiar enlace",
+    "copy": "Copiar un enlace a esta vista",
+    "copied": "Enlace copiado"
   }
 }
