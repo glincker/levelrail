@@ -1,3 +1,38 @@
 {
-  "title": "Expiry calendar"
+  "title": "Expiry calendar",
+  "save": "Save",
+  "feed": {
+    "heading": "Calendar feed",
+    "name": "Feed name",
+    "namePlaceholder": "Work calendar",
+    "scope": "Feed detail",
+    "scopes": {
+      "counts": "Titles only",
+      "names": "With hostnames"
+    },
+    "scopeHelp": {
+      "counts": "Events show the kind of certificate only, no names.",
+      "names": "Events name each certificate and list its hosts."
+    },
+    "create": "Create feed",
+    "shownOnce": "Copy this address now. It is shown only once.",
+    "url": "Feed address",
+    "copy": "Copy",
+    "none": "No feeds yet. Create one to subscribe from a calendar app.",
+    "lastUsed": "Used {{when}}",
+    "neverUsed": "Not used yet",
+    "revoke": "Revoke feed {{name}}"
+  },
+  "alarms": {
+    "label": "Reminders (days before expiry)",
+    "help": "Comma separated, for example 14, 3."
+  },
+  "digest": {
+    "heading": "Weekly digest",
+    "enabled": "Send a weekly digest",
+    "channels": "Send to",
+    "noChannels": "No enabled notification channels. Add one under Alerts.",
+    "test": "Send a test digest",
+    "tested": "Sent to {{sent}} channels, {{failed}} failed"
+  }
 }

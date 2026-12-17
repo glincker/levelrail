@@ -1,3 +1,38 @@
 {
-  "title": "Ablaufkalender"
+  "title": "Ablaufkalender",
+  "save": "Speichern",
+  "feed": {
+    "heading": "Kalender-Feed",
+    "name": "Name des Feeds",
+    "namePlaceholder": "Arbeitskalender",
+    "scope": "Detailgrad",
+    "scopes": {
+      "counts": "Nur Titel",
+      "names": "Mit Hostnamen"
+    },
+    "scopeHelp": {
+      "counts": "Termine zeigen nur die Zertifikatsart, keine Namen.",
+      "names": "Termine nennen jedes Zertifikat und seine Hosts."
+    },
+    "create": "Feed erstellen",
+    "shownOnce": "Adresse jetzt kopieren. Sie wird nur einmal angezeigt.",
+    "url": "Feed-Adresse",
+    "copy": "Kopieren",
+    "none": "Noch keine Feeds. Erstelle einen, um ihn in einer Kalender-App zu abonnieren.",
+    "lastUsed": "Genutzt {{when}}",
+    "neverUsed": "Noch nicht genutzt",
+    "revoke": "Feed {{name}} widerrufen"
+  },
+  "alarms": {
+    "label": "Erinnerungen (Tage vor Ablauf)",
+    "help": "Kommagetrennt, zum Beispiel 14, 3."
+  },
+  "digest": {
+    "heading": "Wöchentliche Übersicht",
+    "enabled": "Wöchentliche Übersicht senden",
+    "channels": "Senden an",
+    "noChannels": "Keine aktiven Benachrichtigungskanäle. Lege einen unter Alarme an.",
+    "test": "Test-Übersicht senden",
+    "tested": "An {{sent}} Kanäle gesendet, {{failed}} fehlgeschlagen"
+  }
 }

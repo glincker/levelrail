@@ -1,3 +1,38 @@
 {
-  "title": "Calendario de caducidad"
+  "title": "Calendario de caducidad",
+  "save": "Guardar",
+  "feed": {
+    "heading": "Feed de calendario",
+    "name": "Nombre del feed",
+    "namePlaceholder": "Calendario de trabajo",
+    "scope": "Nivel de detalle",
+    "scopes": {
+      "counts": "Solo títulos",
+      "names": "Con nombres de host"
+    },
+    "scopeHelp": {
+      "counts": "Los eventos solo muestran el tipo de certificado, sin nombres.",
+      "names": "Los eventos nombran cada certificado y listan sus hosts."
+    },
+    "create": "Crear feed",
+    "shownOnce": "Copia esta dirección ahora. Solo se muestra una vez.",
+    "url": "Dirección del feed",
+    "copy": "Copiar",
+    "none": "Aún no hay feeds. Crea uno para suscribirte desde una app de calendario.",
+    "lastUsed": "Usado {{when}}",
+    "neverUsed": "Sin usar todavía",
+    "revoke": "Revocar el feed {{name}}"
+  },
+  "alarms": {
+    "label": "Recordatorios (días antes del vencimiento)",
+    "help": "Separados por comas, por ejemplo 14, 3."
+  },
+  "digest": {
+    "heading": "Resumen semanal",
+    "enabled": "Enviar un resumen semanal",
+    "channels": "Enviar a",
+    "noChannels": "No hay canales de notificación activos. Añade uno en Alertas.",
+    "test": "Enviar un resumen de prueba",
+    "tested": "Enviado a {{sent}} canales, {{failed}} con error"
+  }
 }

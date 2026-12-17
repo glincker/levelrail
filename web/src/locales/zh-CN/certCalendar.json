@@ -1,3 +1,38 @@
 {
-  "title": "到期日历"
+  "title": "到期日历",
+  "save": "保存",
+  "feed": {
+    "heading": "日历订阅",
+    "name": "订阅名称",
+    "namePlaceholder": "工作日历",
+    "scope": "详细程度",
+    "scopes": {
+      "counts": "仅标题",
+      "names": "包含主机名"
+    },
+    "scopeHelp": {
+      "counts": "事件只显示证书类型,不含名称。",
+      "names": "事件会写明每个证书及其主机。"
+    },
+    "create": "创建订阅",
+    "shownOnce": "请立即复制此地址,它只显示一次。",
+    "url": "订阅地址",
+    "copy": "复制",
+    "none": "还没有订阅。创建一个,即可在日历应用中订阅。",
+    "lastUsed": "使用于 {{when}}",
+    "neverUsed": "尚未使用",
+    "revoke": "撤销订阅 {{name}}"
+  },
+  "alarms": {
+    "label": "提醒(到期前的天数)",
+    "help": "用逗号分隔,例如 14, 3。"
+  },
+  "digest": {
+    "heading": "每周摘要",
+    "enabled": "发送每周摘要",
+    "channels": "发送到",
+    "noChannels": "没有已启用的通知渠道。请先在告警中添加。",
+    "test": "发送测试摘要",
+    "tested": "已发送到 {{sent}} 个渠道,{{failed}} 个失败"
+  }
 }

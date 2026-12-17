@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { AddTrustedCaDialog } from '../../components/certificates/AddTrustedCaDialog'
 import { AutoHostList } from '../../components/certificates/AutoHostList'
+import { CertCalendarCard } from '../../components/certificates/CertCalendarCard'
 import { CertBudgetCard } from '../../components/certificates/CertBudgetCard'
 import { CertDetailSheet } from '../../components/certificates/CertDetailSheet'
 import { CertHubList } from '../../components/certificates/CertHubList'
@@ -106,19 +107,25 @@ function HubTabs({
   const { t } = useTranslation('https')
   const reduced = usePrefersReducedMotion()
   const list = useRef<HTMLUListElement>(null)
-  // On a phone the strip scrolls sideways, so bring the open tab into sight.
+  // On a phone the strip scrolls sideways, so centre the open tab once layout is done.
   useEffect(() => {
-    const tab = list.current?.querySelector('[aria-current="page"]')
-    if (!tab || typeof tab.scrollIntoView !== 'function') return
-    tab.scrollIntoView({
-      block: 'nearest',
-      inline: 'center',
-      behavior: reduced ? 'auto' : 'smooth',
+    const frame = requestAnimationFrame(() => {
+      const ul = list.current
+      const tab = ul?.querySelector<HTMLElement>('[aria-current="page"]')
+      if (!ul || !tab) return
+      const left = Math.max(
+        0,
+        tab.offsetLeft - (ul.clientWidth - tab.offsetWidth) / 2,
+      )
+      ul.scrollTo({ left, behavior: reduced ? 'auto' : 'smooth' })
     })
+    return () => {
+      cancelAnimationFrame(frame)
+    }
   }, [view, reduced])
   return (
     <nav aria-label={t('certHub.tabsLabel')}>
-      <ul ref={list} className="-mb-px flex gap-1 overflow-x-auto">
+      <ul ref={list} className="relative -mb-px flex gap-1 overflow-x-auto">
         {CERT_HUB_VIEWS.map((v) => (
           <li key={v} className="shrink-0">
             <Link
@@ -259,6 +266,7 @@ function SettingsView() {
       <CTWatchCard />
       <AutoHostList />
       <RenewHooksCard hosts={hosts} />
+      <CertCalendarCard />
     </div>
   )
 }

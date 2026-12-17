@@ -1,3 +1,38 @@
 {
-  "title": "Calendrier d'expiration"
+  "title": "Calendrier d'expiration",
+  "save": "Enregistrer",
+  "feed": {
+    "heading": "Flux de calendrier",
+    "name": "Nom du flux",
+    "namePlaceholder": "Agenda de travail",
+    "scope": "Niveau de détail",
+    "scopes": {
+      "counts": "Titres seulement",
+      "names": "Avec noms d'hôte"
+    },
+    "scopeHelp": {
+      "counts": "Les événements n'indiquent que le type de certificat, sans noms.",
+      "names": "Les événements nomment chaque certificat et listent ses hôtes."
+    },
+    "create": "Créer le flux",
+    "shownOnce": "Copiez cette adresse maintenant. Elle n'est affichée qu'une fois.",
+    "url": "Adresse du flux",
+    "copy": "Copier",
+    "none": "Aucun flux pour l'instant. Créez-en un pour vous abonner depuis une application de calendrier.",
+    "lastUsed": "Utilisé {{when}}",
+    "neverUsed": "Pas encore utilisé",
+    "revoke": "Révoquer le flux {{name}}"
+  },
+  "alarms": {
+    "label": "Rappels (jours avant l'expiration)",
+    "help": "Séparés par des virgules, par exemple 14, 3."
+  },
+  "digest": {
+    "heading": "Résumé hebdomadaire",
+    "enabled": "Envoyer un résumé hebdomadaire",
+    "channels": "Envoyer à",
+    "noChannels": "Aucun canal de notification actif. Ajoutez-en un dans Alertes.",
+    "test": "Envoyer un résumé de test",
+    "tested": "Envoyé à {{sent}} canaux, {{failed}} en échec"
+  }
 }
