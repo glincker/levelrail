@@ -42,7 +42,7 @@ export function AppHeader({ onSearch }: { onSearch: () => void }) {
         <div
           aria-hidden="true"
           data-slot="bar-surface"
-          className="absolute inset-0 origin-top border-b border-border bg-background transition-transform duration-150 group-data-[scrolled=true]/bar:@6xl:scale-y-90 motion-reduce:transition-none"
+          className="absolute inset-0 border-b border-border bg-background transition-shadow duration-150 group-data-[scrolled=true]/bar:shadow-sm motion-reduce:transition-none"
         />
         <div
           aria-hidden="true"

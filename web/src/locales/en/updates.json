@@ -792,7 +792,8 @@
     "rows": {
       "notes": "Release notes",
       "migrations": "Database changes",
-      "plan": "Backup and scheduling"
+      "plan": "Backup and scheduling",
+      "planEmpty": "Nothing to schedule. A restore point is taken automatically when a new release is ready to install."
     },
     "checkOn": "Checking for new releases in the background is on. It only looks; installing is controlled by the switch above.",
     "checkOff": "Background checks for new releases are off. Turning on automatic updates also turns them on.",
