@@ -72,7 +72,7 @@ type tlsServedState struct {
 	health  *alerting.CertServedHealth
 }
 
-// tlsServedStates holds each router's last cycle in memory.
+// tlsServedStates holds each router's last cycle, restored from the store at start.
 var tlsServedStates sync.Map
 
 func (rt *Router) tlsServed() *tlsServedState {
@@ -263,6 +263,7 @@ func (rt *Router) CheckTLSServed(ctx context.Context) (tlsServedResponse, error)
 	st.mu.Lock()
 	st.last = res
 	st.mu.Unlock()
+	rt.saveTLSServedResult(ctx, res)
 	res.IntervalMinutes = rt.runtimeSettings.Int(ctx, runtimesettings.KeyTLSServedCheckIntervalMinutes)
 	return res, nil
 }
@@ -272,6 +273,7 @@ func (rt *Router) StartTLSServedCheck(ctx context.Context) {
 	interval := func() time.Duration {
 		return time.Duration(rt.runtimeSettings.Int(ctx, runtimesettings.KeyTLSServedCheckIntervalMinutes)) * time.Minute
 	}
+	rt.loadTLSServedResult(ctx)
 	go func() {
 		wait := tlsServedStartDelay
 		if every := interval(); every > 0 {

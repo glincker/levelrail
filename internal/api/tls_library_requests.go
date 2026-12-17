@@ -32,6 +32,8 @@ type tlsLibraryRequestStore interface {
 	GetTLSLibraryRequest(ctx context.Context, id string) (store.TLSLibraryRequest, bool, error)
 	ListTLSLibraryRequests(ctx context.Context) ([]store.TLSLibraryRequest, error)
 	CancelTLSLibraryRequest(ctx context.Context, id string) error
+	ExpireTLSLibraryRequest(ctx context.Context, id string) error
+	DeleteTLSLibraryRequest(ctx context.Context, id string) error
 	CompleteTLSLibraryRequest(ctx context.Context, id string, c store.TLSLibraryCert, v store.TLSLibraryVersion) error
 }
 
@@ -44,6 +46,7 @@ const (
 	auditActionTLSRequestCreate   = "tls_library_request.create"
 	auditActionTLSRequestComplete = "tls_library_request.complete"
 	auditActionTLSRequestCancel   = "tls_library_request.cancel"
+	auditActionTLSRequestDelete   = "tls_library_request.delete"
 
 	errCodeTLSRequestClosed = "tls_library_request_closed"
 
@@ -99,6 +102,7 @@ func (rt *Router) registerTLSLibraryRequestRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/tls/library-requests/{id}/csr", rt.requireAbility(AbilityRoot, rt.handleGetTLSLibraryRequestCSR))
 	mux.HandleFunc("POST /api/v1/tls/library-requests/{id}/complete", rt.requireAbility(AbilityRoot, rt.handleCompleteTLSLibraryRequest))
 	mux.HandleFunc("DELETE /api/v1/tls/library-requests/{id}", rt.requireAbility(AbilityRoot, rt.handleCancelTLSLibraryRequest))
+	mux.HandleFunc("DELETE /api/v1/tls/library-requests/{id}/record", rt.requireAbility(AbilityRoot, rt.handleDeleteTLSLibraryRequest))
 }
 
 func (rt *Router) tlsLibraryRequests(w http.ResponseWriter) (tlsLibraryRequestStore, bool) {

@@ -14,6 +14,7 @@ const (
 	TLSLibraryRequestPending   = "pending"
 	TLSLibraryRequestCompleted = "completed"
 	TLSLibraryRequestCancelled = "cancelled"
+	TLSLibraryRequestExpired   = "expired"
 )
 
 // ErrTLSLibraryRequestNotPending reports a request that was already completed or cancelled.
@@ -110,6 +111,32 @@ func (db *DB) CancelTLSLibraryRequest(ctx context.Context, id string) error {
 		TLSLibraryRequestCancelled, id, TLSLibraryRequestCompleted)
 	if err != nil {
 		return fmt.Errorf("store: cancel tls library request: %w", err)
+	}
+	if n, err := res.RowsAffected(); err != nil || n == 0 {
+		return errors.Join(ErrTLSLibraryRequestNotPending, err)
+	}
+	return nil
+}
+
+// ExpireTLSLibraryRequest marks a still pending request expired.
+func (db *DB) ExpireTLSLibraryRequest(ctx context.Context, id string) error {
+	res, err := db.ExecContext(ctx, `UPDATE tls_library_requests SET status = ? WHERE id = ? AND status = ?`,
+		TLSLibraryRequestExpired, id, TLSLibraryRequestPending)
+	if err != nil {
+		return fmt.Errorf("store: expire tls library request: %w", err)
+	}
+	if n, err := res.RowsAffected(); err != nil || n == 0 {
+		return errors.Join(ErrTLSLibraryRequestNotPending, err)
+	}
+	return nil
+}
+
+// DeleteTLSLibraryRequest removes a cancelled or expired request; any other is refused.
+func (db *DB) DeleteTLSLibraryRequest(ctx context.Context, id string) error {
+	res, err := db.ExecContext(ctx, `DELETE FROM tls_library_requests WHERE id = ? AND status IN (?, ?)`,
+		id, TLSLibraryRequestCancelled, TLSLibraryRequestExpired)
+	if err != nil {
+		return fmt.Errorf("store: delete tls library request: %w", err)
 	}
 	if n, err := res.RowsAffected(); err != nil || n == 0 {
 		return errors.Join(ErrTLSLibraryRequestNotPending, err)

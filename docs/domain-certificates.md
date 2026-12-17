@@ -350,8 +350,14 @@ covers. It must be signed over this request's CSR, otherwise it is refused.
 `certs library request list` shows every request. `certs library request cancel <id>`
 cancels a pending one and erases its private key.
 
+A pending request expires after `tls.library.request_ttl_days` (default 30, 0 keeps
+it forever): it is marked `expired`, its private key is erased, and it can no longer
+be completed. `certs library request delete <id>` removes a cancelled or expired
+request from the list. A pending one must be cancelled first.
+
 The API is `POST` and `GET /api/v1/tls/library-requests`, `GET .../{id}`,
-`GET .../{id}/csr`, `POST .../{id}/complete` and `DELETE .../{id}`.
+`GET .../{id}/csr`, `POST .../{id}/complete`, `DELETE .../{id}` (cancel) and
+`DELETE .../{id}/record` (delete).
 
 ## Served certificate check
 
@@ -381,6 +387,8 @@ The API is `GET /api/v1/tls/served` and `POST /api/v1/tls/served/check`.
 | `tls.served_check.interval_minutes` | 360 | time between checks, 0 turns the schedule off |
 | `tls.served_check.timeout_seconds` | 10 | wait for one handshake |
 | `tls.served_check.max_hosts` | 500 | most hosts checked in one cycle |
+
+The last result is stored, so it is still shown after a restart.
 
 ## Safe replace
 

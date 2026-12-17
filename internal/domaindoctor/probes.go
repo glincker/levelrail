@@ -14,6 +14,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/dnsinspect"
 	"github.com/glincker/levelrail/internal/probemark"
+	"github.com/glincker/levelrail/kit/netguard"
 	"github.com/miekg/dns"
 )
 
@@ -298,7 +299,7 @@ func (NetTLS) Handshake(ctx context.Context, addr, sni string) (PeerCert, error)
 	for _, c := range certs[1:] {
 		inter.AddCert(c)
 	}
-	if _, verr := leaf.Verify(x509.VerifyOptions{DNSName: sni, Intermediates: inter}); verr != nil {
+	if _, verr := leaf.Verify(x509.VerifyOptions{DNSName: sni, Intermediates: inter, Roots: netguard.DefaultTrust.Roots()}); verr != nil {
 		pc.VerifyError = verr.Error()
 	} else {
 		pc.Verified = true

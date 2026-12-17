@@ -68,3 +68,8 @@ func (c *Client) CompleteTLSLibraryRequest(ctx context.Context, id, cert, chain 
 func (c *Client) CancelTLSLibraryRequest(ctx context.Context, id string) error {
 	return c.del(ctx, tlsLibraryRequestPath(id))
 }
+
+// DeleteTLSLibraryRequest calls DELETE /api/v1/tls/library-requests/{id}/record.
+func (c *Client) DeleteTLSLibraryRequest(ctx context.Context, id string) error {
+	return c.del(ctx, tlsLibraryRequestPath(id)+"/record")
+}

@@ -17,9 +17,12 @@ const certsLibraryRequestUsage = `Usage:
   %[1]s certs library request csr <id> [--out <file>] [flags]
   %[1]s certs library request complete <id> --cert-file <pem> [--chain-file <pem>] [flags]
   %[1]s certs library request cancel <id> [flags]
+  %[1]s certs library request delete <id> [flags]
 
 Ask your company CA for a certificate. The private key is generated on the server and stays
 there; you send the CA the CSR and upload the certificate it signs. Needs the root ability.
+A pending request expires after tls.library.request_ttl_days; delete removes a cancelled or
+expired one.
 `
 
 type certsLibraryRequestOpts struct {
@@ -35,7 +38,7 @@ func runCertsLibraryRequest(prog string, args []string, stdout, stderr io.Writer
 		return exitUsage
 	}
 	switch args[0] {
-	case "create", "list", "csr", "complete", "cancel":
+	case "create", "list", "csr", "complete", "cancel", "delete":
 	default:
 		_, _ = fmt.Fprintf(stderr, certsLibraryRequestUsage, prog)
 		return exitUsage
@@ -87,6 +90,8 @@ func runCertsLibraryRequest(prog string, args []string, stdout, stderr io.Writer
 		return certsLibraryRequestCSR(ctx, c, id, o.out)
 	case "complete":
 		return certsLibraryRequestComplete(ctx, c, id, o)
+	case "delete":
+		return certsLibraryRequestDelete(ctx, c, id)
 	}
 	if err := c.client.CancelTLSLibraryRequest(ctx, id); err != nil {
 		return c.fail(fmt.Errorf("cancel request: %w", err))
@@ -94,6 +99,13 @@ func runCertsLibraryRequest(prog string, args []string, stdout, stderr io.Writer
 	return c.render(map[string]string{"cancelled": id}, func() {
 		_, _ = fmt.Fprintf(c.stdout, "cancelled %s and erased its private key\n", id)
 	})
+}
+
+func certsLibraryRequestDelete(ctx context.Context, c cliCall, id string) int {
+	if err := c.client.DeleteTLSLibraryRequest(ctx, id); err != nil {
+		return c.fail(fmt.Errorf("delete request: %w", err))
+	}
+	return c.render(map[string]string{"deleted": id}, func() { _, _ = fmt.Fprintf(c.stdout, "deleted %s\n", id) })
 }
 
 func certsLibraryRequestCreate(ctx context.Context, c cliCall, o certsLibraryRequestOpts) int {

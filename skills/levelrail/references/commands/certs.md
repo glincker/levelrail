@@ -83,9 +83,12 @@ Usage:
   levelrail-cli certs library request csr <id> [--out <file>] [flags]
   levelrail-cli certs library request complete <id> --cert-file <pem> [--chain-file <pem>] [flags]
   levelrail-cli certs library request cancel <id> [flags]
+  levelrail-cli certs library request delete <id> [flags]
 
 Ask your company CA for a certificate. The private key is generated on the server and stays
 there; you send the CA the CSR and upload the certificate it signs. Needs the root ability.
+A pending request expires after tls.library.request_ttl_days; delete removes a cancelled or
+expired one.
 ```
 
 ## levelrail-cli certs trust

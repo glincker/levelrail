@@ -10,6 +10,7 @@ const (
 	KeyTLSLibraryMaxChainCerts      = "tls.library.max_chain_certs"
 	KeyTLSLibrarySwapCheckHosts     = "tls.library.swap_check_hosts"
 	KeyTLSLibrarySwapCheckTimeout   = "tls.library.swap_check_timeout_seconds"
+	KeyTLSLibraryRequestTTLDays     = "tls.library.request_ttl_days"
 )
 
 func init() {
@@ -34,6 +35,12 @@ func init() {
 		CheckValue:  intRangeCheck(1, 365),
 		Title:       "Own certificate expiry warning",
 		Description: "Days before expiry that validation warns about a library certificate. From 1 to 365.",
+	})
+	Register(Definition{
+		Key: KeyTLSLibraryRequestTTLDays, Category: CategoryNetworking, Kind: KindInt, Default: "30", Apply: ApplyLive,
+		CheckValue:  intRangeCheck(0, 3650),
+		Title:       "Certificate request lifetime",
+		Description: "Days a pending company CA request waits before it expires and its private key is erased. 0 keeps requests forever.",
 	})
 	Register(Definition{
 		Key: KeyTLSLibraryVersionsKept, Category: CategoryNetworking, Kind: KindInt, Default: "3", Apply: ApplyLive,
