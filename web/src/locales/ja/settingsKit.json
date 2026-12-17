@@ -333,5 +333,14 @@
   "presets": {
     "customValues": "カスタム値",
     "custom": "カスタム"
+  },
+  "page": {
+    "attention": "要対応",
+    "fix": "修正",
+    "filter": "このページを絞り込む",
+    "copyLink": "{{title}} へのリンクをコピー",
+    "linkCopied": "リンクをコピーしました",
+    "pin": "{{title}} をピン留め",
+    "unpin": "{{title}} のピンを外す"
   }
 }

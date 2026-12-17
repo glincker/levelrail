@@ -2013,6 +2013,15 @@
         "account": "你的账户",
         "firstAdmin": "首位管理员"
       }
-    }
+    },
+    "summary": {
+      "notSet": "未设置",
+      "proxy": "位于代理之后",
+      "direct": "直连",
+      "proxiesMissing": "缺少可信代理",
+      "hstsOn": "HSTS 已开启",
+      "hstsOff": "HSTS 已关闭"
+    },
+    "index": "Ingress 分区"
   }
 }

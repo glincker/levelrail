@@ -2013,6 +2013,15 @@
         "account": "あなたのアカウント",
         "firstAdmin": "最初の管理者"
       }
-    }
+    },
+    "summary": {
+      "notSet": "未設定",
+      "proxy": "プロキシ経由",
+      "direct": "直接",
+      "proxiesMissing": "信頼済みプロキシが未設定",
+      "hstsOn": "HSTS オン",
+      "hstsOff": "HSTS オフ"
+    },
+    "index": "Ingress のセクション"
   }
 }

@@ -2085,6 +2085,15 @@
         "account": "Ваш аккаунт",
         "firstAdmin": "Первый админ"
       }
-    }
+    },
+    "summary": {
+      "notSet": "Не задано",
+      "proxy": "За прокси",
+      "direct": "Напрямую",
+      "proxiesMissing": "Нет доверенных прокси",
+      "hstsOn": "HSTS вкл.",
+      "hstsOff": "HSTS выкл."
+    },
+    "index": "Разделы ingress"
   }
 }

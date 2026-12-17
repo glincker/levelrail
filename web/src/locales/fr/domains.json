@@ -2037,6 +2037,15 @@
         "account": "Votre compte",
         "firstAdmin": "Premier admin"
       }
-    }
+    },
+    "summary": {
+      "notSet": "Non défini",
+      "proxy": "Derrière un proxy",
+      "direct": "Direct",
+      "proxiesMissing": "Proxys de confiance manquants",
+      "hstsOn": "HSTS activé",
+      "hstsOff": "HSTS désactivé"
+    },
+    "index": "Sections d'ingress"
   }
 }

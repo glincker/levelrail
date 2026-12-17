@@ -2037,6 +2037,15 @@
         "account": "Dein Konto",
         "firstAdmin": "Erster Admin"
       }
-    }
+    },
+    "summary": {
+      "notSet": "Nicht gesetzt",
+      "proxy": "Hinter einem Proxy",
+      "direct": "Direkt",
+      "proxiesMissing": "Vertrauenswürdige Proxys fehlen",
+      "hstsOn": "HSTS an",
+      "hstsOff": "HSTS aus"
+    },
+    "index": "Ingress-Bereiche"
   }
 }

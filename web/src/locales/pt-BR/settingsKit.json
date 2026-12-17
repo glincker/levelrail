@@ -340,5 +340,14 @@
   "presets": {
     "customValues": "Valores personalizados",
     "custom": "Personalizado"
+  },
+  "page": {
+    "attention": "Precisa de atenção",
+    "fix": "Corrigir",
+    "filter": "Filtrar esta página",
+    "copyLink": "Copiar link para {{title}}",
+    "linkCopied": "Link copiado",
+    "pin": "Fixar {{title}}",
+    "unpin": "Desafixar {{title}}"
   }
 }

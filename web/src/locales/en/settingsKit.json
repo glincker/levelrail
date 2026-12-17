@@ -333,5 +333,14 @@
   "presets": {
     "customValues": "Custom values",
     "custom": "Custom"
+  },
+  "page": {
+    "attention": "Needs attention",
+    "fix": "Fix",
+    "filter": "Filter this page",
+    "copyLink": "Copy link to {{title}}",
+    "linkCopied": "Link copied",
+    "pin": "Pin {{title}}",
+    "unpin": "Unpin {{title}}"
   }
 }

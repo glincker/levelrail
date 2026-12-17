@@ -1,5 +1,22 @@
-import { useId, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useRouterState } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
+import {
+  CheckGlassIcon,
+  ChevronDownGlassIcon,
+  LinkGlassIcon,
+  PinGlassIcon,
+} from '@thesvg/ui-react'
+import { useCopyToClipboard } from '../../hooks/useCopyToClipboard'
+import {
+  matchesQuery,
+  useSettingsPage,
+  type SectionAttention,
+} from './settingsPageContext'
+import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+
+const FLASH_MS = 2000
 
 export interface SettingsSectionProps {
   id?: string
@@ -9,11 +26,39 @@ export interface SettingsSectionProps {
   /** Live state for the whole group, such as a StatusPill. */
   status?: ReactNode
   actions?: ReactNode
+  /** One-line state shown while collapsed; giving it makes the section collapsible. */
+  summary?: ReactNode
+  /** Opens the section by default and lists it in the needs-attention strip. */
+  attention?: SectionAttention
+  /** True when a value differs from the default, so the section starts open. */
+  modified?: boolean
+  /** Extra words for the page filter and palette. */
+  keywords?: string
   className?: string
   children: ReactNode
 }
 
-/** A titled group of SettingRow items in one bordered list, icon and live state in the header. */
+function flash(el: Element | null) {
+  if (!el) return
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  el.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' })
+  el.classList.add(
+    'ring-2',
+    'ring-ring',
+    'ring-offset-2',
+    'ring-offset-background',
+  )
+  window.setTimeout(() => {
+    el.classList.remove(
+      'ring-2',
+      'ring-ring',
+      'ring-offset-2',
+      'ring-offset-background',
+    )
+  }, FLASH_MS)
+}
+
+/** A titled group of SettingRow items; collapses to a one-line summary, deep linkable, pinnable. */
 export function SettingsSection({
   id,
   icon,
@@ -21,44 +66,184 @@ export function SettingsSection({
   description,
   status,
   actions,
+  summary,
+  attention,
+  modified = false,
+  keywords = '',
   className,
   children,
 }: SettingsSectionProps) {
+  const { t } = useTranslation('settingsKit')
   const headingId = useId()
+  const bodyId = useId()
+  const ref = useRef<HTMLElement>(null)
+  const page = useSettingsPage()
+  const hash = useRouterState({ select: (s) => s.location.hash }).replace(
+    /^#/,
+    '',
+  )
+  const { copied, copy } = useCopyToClipboard()
+  const collapsible = summary !== undefined
+  const pinned = id ? (page?.pinned.includes(id) ?? false) : false
+  const [userOpen, setUserOpen] = useState<boolean>()
+  const query = page?.query ?? ''
+  const matched = matchesQuery({ id: id ?? '', title, keywords }, query)
+  const open =
+    !collapsible ||
+    (query.trim() !== '' && matched) ||
+    (userOpen ?? (Boolean(attention) || modified || pinned))
+
+  const register = page?.register
+  const attentionLabel = attention?.label
+  useEffect(() => {
+    if (!register || !id) return
+    return register({ id, title, keywords, attention })
+    // attention is compared by its label so a new object each render does not loop.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [register, id, title, keywords, attentionLabel])
+
+  // Arrival on #section or #row-inside: open, then scroll and highlight.
+  useEffect(() => {
+    if (!hash || !ref.current) return
+    const target = document.getElementById(hash)
+    if (!target || !ref.current.contains(target)) return
+    const raf = requestAnimationFrame(() => {
+      setUserOpen(true)
+      flash(target)
+    })
+    return () => {
+      cancelAnimationFrame(raf)
+    }
+  }, [hash])
+
+  const revealed = page?.revealed
+  useEffect(() => {
+    if (!revealed || revealed.id !== id) return
+    const raf = requestAnimationFrame(() => {
+      setUserOpen(true)
+      flash(ref.current)
+    })
+    return () => {
+      cancelAnimationFrame(raf)
+    }
+  }, [revealed, id])
+
+  if (query.trim() !== '' && !matched) return null
+
   return (
     <section
+      ref={ref}
       id={id}
       aria-labelledby={headingId}
-      className={cn('scroll-mt-20 space-y-2', className)}
+      className={cn(
+        'group/section scroll-mt-28 space-y-2 rounded-xl',
+        className,
+      )}
     >
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span
           aria-hidden="true"
-          className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/50 text-foreground"
+          className={cn(
+            'relative inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/50 text-foreground',
+          )}
         >
           {icon}
+          {attention ? (
+            <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-warning" />
+          ) : null}
         </span>
         <div className="min-w-0 flex-1">
           <h2
             id={headingId}
-            className="text-sm font-semibold leading-tight text-foreground"
+            className="text-sm leading-tight font-semibold text-foreground"
           >
-            {title}
+            {collapsible ? (
+              <button
+                type="button"
+                aria-expanded={open}
+                aria-controls={bodyId}
+                onClick={() => {
+                  setUserOpen(!open)
+                }}
+                className="inline-flex items-center gap-1.5 rounded-md text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                <ChevronDownGlassIcon
+                  aria-hidden="true"
+                  className={cn(
+                    'size-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none',
+                    !open && '-rotate-90',
+                  )}
+                />
+                {title}
+              </button>
+            ) : (
+              title
+            )}
           </h2>
-          {description ? (
-            <p className="truncate text-xs text-muted-foreground">
+          {!open && summary ? (
+            <div className="text-xs text-muted-foreground sm:truncate">
+              {summary}
+            </div>
+          ) : description ? (
+            <p className="text-xs text-muted-foreground sm:truncate">
               {description}
             </p>
           ) : null}
         </div>
-        {status || actions ? (
-          <div className="flex shrink-0 items-center gap-2">
-            {status}
-            {actions}
-          </div>
-        ) : null}
+        <div className="flex shrink-0 items-center gap-1">
+          {status}
+          {open ? actions : null}
+          {id ? (
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              className="opacity-0 group-hover/section:opacity-100 focus-visible:opacity-100"
+              aria-label={
+                copied ? t('page.linkCopied') : t('page.copyLink', { title })
+              }
+              onClick={() => {
+                copy(
+                  `${window.location.origin}${window.location.pathname}#${id}`,
+                )
+              }}
+            >
+              {copied ? (
+                <CheckGlassIcon className="size-4" />
+              ) : (
+                <LinkGlassIcon className="size-4" />
+              )}
+            </Button>
+          ) : null}
+          {id && page ? (
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              aria-pressed={pinned}
+              aria-label={
+                pinned ? t('page.unpin', { title }) : t('page.pin', { title })
+              }
+              className={cn(
+                !pinned &&
+                  'opacity-0 group-hover/section:opacity-100 focus-visible:opacity-100',
+              )}
+              onClick={() => {
+                page.togglePin(id)
+              }}
+            >
+              <PinGlassIcon
+                className={cn('size-4', pinned && 'text-primary')}
+              />
+            </Button>
+          ) : null}
+        </div>
       </header>
-      <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+      <div
+        id={bodyId}
+        hidden={!open}
+        className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card"
+      >
         {children}
       </div>
     </section>

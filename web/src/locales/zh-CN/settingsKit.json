@@ -333,5 +333,14 @@
   "presets": {
     "customValues": "自定义值",
     "custom": "自定义"
+  },
+  "page": {
+    "attention": "需要处理",
+    "fix": "修复",
+    "filter": "筛选本页",
+    "copyLink": "复制 {{title}} 的链接",
+    "linkCopied": "链接已复制",
+    "pin": "固定 {{title}}",
+    "unpin": "取消固定 {{title}}"
   }
 }
