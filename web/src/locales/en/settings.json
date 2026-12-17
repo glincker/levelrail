@@ -4868,5 +4868,47 @@
         "keywords": "heartbeat ping monitor uptime dead man alert"
       }
     }
+  },
+  "registriesPage": {
+    "sections": {
+      "pageIndex": "Registry sections",
+      "logins": {
+        "title": "Saved logins",
+        "description": "Credentials your builds and apps use to pull from private registries.",
+        "summary_one": "{{count}} saved login",
+        "summary_other": "{{count}} saved logins",
+        "attention_one": "{{count}} login expired or expiring",
+        "attention_other": "{{count}} logins expired or expiring"
+      },
+      "packages": {
+        "summary_one": "{{count}} package registry",
+        "summary_other": "{{count}} package registries"
+      }
+    }
+  },
+  "gitPage": {
+    "sections": {
+      "pageIndex": "Git sections",
+      "description": "Accounts connected through {{host}}.",
+      "summary_one": "{{count}} account",
+      "summary_other": "{{count}} accounts",
+      "attention_one": "{{count}} needs reconnecting",
+      "attention_other": "{{count}} need reconnecting"
+    }
+  },
+  "systemPage": {
+    "sections": {
+      "index": "Jump to a section",
+      "groupSummary": "{{pass}} passing, {{fix}} to fix",
+      "resilienceSummary": "{{passed}} of {{total}} passed",
+      "loading": "Loading",
+      "keywords": {
+        "group": "doctor check diagnostics health",
+        "reachability": "ports firewall reachable internet dialback",
+        "ups": "battery nut power shutdown",
+        "disk": "disk space volume docker free",
+        "resilience": "chaos recovery resilience report"
+      }
+    }
   }
 }

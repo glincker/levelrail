@@ -130,7 +130,6 @@ function RegistryCredentialsPage() {
                   : undefined
               }
               modified={credentials.length === 0}
-              actions={<CreateRegistryCredentialDialog />}
             >
               <div className="space-y-6 p-4">
                 <Suspense fallback={null}>

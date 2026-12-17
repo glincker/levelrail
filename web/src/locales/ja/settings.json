@@ -4867,5 +4867,47 @@
         "keywords": "heartbeat 死活 監視 モニター アラート"
       }
     }
+  },
+  "registriesPage": {
+    "sections": {
+      "pageIndex": "レジストリのセクション",
+      "logins": {
+        "title": "保存済みログイン",
+        "description": "ビルドとアプリがプライベートレジストリから取得するための認証情報です。",
+        "summary_one": "保存済みログイン {{count}} 件",
+        "summary_other": "保存済みログイン {{count}} 件",
+        "attention_one": "期限切れまたは期限間近のログイン {{count}} 件",
+        "attention_other": "期限切れまたは期限間近のログイン {{count}} 件"
+      },
+      "packages": {
+        "summary_one": "パッケージレジストリ {{count}} 件",
+        "summary_other": "パッケージレジストリ {{count}} 件"
+      }
+    }
+  },
+  "gitPage": {
+    "sections": {
+      "pageIndex": "Git のセクション",
+      "description": "{{host}} 経由で接続されたアカウントです。",
+      "summary_one": "アカウント {{count}} 件",
+      "summary_other": "アカウント {{count}} 件",
+      "attention_one": "{{count}} 件は再接続が必要",
+      "attention_other": "{{count}} 件は再接続が必要"
+    }
+  },
+  "systemPage": {
+    "sections": {
+      "index": "セクションへ移動",
+      "groupSummary": "{{pass}}件合格、{{fix}}件要対応",
+      "resilienceSummary": "{{total}}件中{{passed}}件が合格",
+      "loading": "読み込み中",
+      "keywords": {
+        "group": "ドクター チェック 診断 状態",
+        "reachability": "ポート ファイアウォール 到達 インターネット",
+        "ups": "バッテリー NUT 電源 シャットダウン UPS",
+        "disk": "ディスク 空き容量 ボリューム Docker",
+        "resilience": "カオス 復旧 耐障害性 レポート"
+      }
+    }
   }
 }

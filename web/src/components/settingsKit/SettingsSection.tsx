@@ -32,6 +32,8 @@ export interface SettingsSectionProps {
   /** Live state for the whole group, such as a StatusPill. */
   status?: ReactNode
   actions?: ReactNode
+  /** Keeps actions in the header while collapsed, for a section's main create button. */
+  persistentActions?: boolean
   /** One-line state shown while collapsed; giving it makes the section collapsible. */
   summary?: ReactNode
   /** Opens the section by default and lists it in the needs-attention strip. */
@@ -99,6 +101,7 @@ export function SettingsSection({
   description,
   status,
   actions,
+  persistentActions = false,
   summary,
   attention,
   modified = false,
@@ -280,7 +283,7 @@ export function SettingsSection({
           }}
         >
           {open ? status : null}
-          {open ? actions : null}
+          {open || persistentActions ? actions : null}
           {copyLink}
           {pin}
         </div>

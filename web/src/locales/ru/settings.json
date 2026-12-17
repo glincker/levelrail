@@ -4986,5 +4986,57 @@
         "keywords": "heartbeat пинг монитор доступность оповещение"
       }
     }
+  },
+  "registriesPage": {
+    "sections": {
+      "pageIndex": "Разделы реестра",
+      "logins": {
+        "title": "Сохранённые логины",
+        "description": "Учётные данные, с которыми сборки и приложения получают образы из приватных реестров.",
+        "summary_one": "{{count}} сохранённый логин",
+        "summary_other": "{{count}} сохранённых логинов",
+        "attention_one": "{{count}} логин истёк или скоро истечёт",
+        "attention_other": "{{count}} логинов истекли или скоро истекут",
+        "summary_few": "{{count}} сохранённых логина",
+        "summary_many": "{{count}} сохранённых логинов",
+        "attention_few": "{{count}} логина истекли или скоро истекут",
+        "attention_many": "{{count}} логинов истекли или скоро истекут"
+      },
+      "packages": {
+        "summary_one": "{{count}} реестр пакетов",
+        "summary_other": "{{count}} реестров пакетов",
+        "summary_few": "{{count}} реестра пакетов",
+        "summary_many": "{{count}} реестров пакетов"
+      }
+    }
+  },
+  "gitPage": {
+    "sections": {
+      "pageIndex": "Разделы Git",
+      "description": "Аккаунты, подключённые через {{host}}.",
+      "summary_one": "{{count}} аккаунт",
+      "summary_other": "{{count}} аккаунтов",
+      "attention_one": "{{count}} нужно переподключить",
+      "attention_other": "{{count}} нужно переподключить",
+      "summary_few": "{{count}} аккаунта",
+      "summary_many": "{{count}} аккаунтов",
+      "attention_few": "{{count}} нужно переподключить",
+      "attention_many": "{{count}} нужно переподключить"
+    }
+  },
+  "systemPage": {
+    "sections": {
+      "index": "Перейти к разделу",
+      "groupSummary": "{{pass}} пройдено, {{fix}} к исправлению",
+      "resilienceSummary": "{{passed}} из {{total}} пройдено",
+      "loading": "Загрузка",
+      "keywords": {
+        "group": "доктор проверка диагностика состояние",
+        "reachability": "порты файрвол доступность интернет",
+        "ups": "батарея nut питание выключение ибп",
+        "disk": "диск место том docker свободно",
+        "resilience": "хаос восстановление устойчивость отчет"
+      }
+    }
   }
 }

@@ -4868,5 +4868,47 @@
         "keywords": "heartbeat latido monitor disponibilidad alerta"
       }
     }
+  },
+  "registriesPage": {
+    "sections": {
+      "pageIndex": "Secciones del registro",
+      "logins": {
+        "title": "Inicios de sesión guardados",
+        "description": "Credenciales que usan tus compilaciones y apps para descargar de registros privados.",
+        "summary_one": "{{count}} inicio de sesión guardado",
+        "summary_other": "{{count}} inicios de sesión guardados",
+        "attention_one": "{{count}} inicio de sesión caducado o por caducar",
+        "attention_other": "{{count}} inicios de sesión caducados o por caducar"
+      },
+      "packages": {
+        "summary_one": "{{count}} registro de paquetes",
+        "summary_other": "{{count}} registros de paquetes"
+      }
+    }
+  },
+  "gitPage": {
+    "sections": {
+      "pageIndex": "Secciones de Git",
+      "description": "Cuentas conectadas mediante {{host}}.",
+      "summary_one": "{{count}} cuenta",
+      "summary_other": "{{count}} cuentas",
+      "attention_one": "{{count}} necesita reconectarse",
+      "attention_other": "{{count}} necesitan reconectarse"
+    }
+  },
+  "systemPage": {
+    "sections": {
+      "index": "Ir a una sección",
+      "groupSummary": "{{pass}} correctas, {{fix}} por corregir",
+      "resilienceSummary": "{{passed}} de {{total}} superadas",
+      "loading": "Cargando",
+      "keywords": {
+        "group": "doctor comprobación diagnóstico salud",
+        "reachability": "puertos cortafuegos alcanzable internet",
+        "ups": "batería nut energía apagado sai",
+        "disk": "disco espacio volumen docker libre",
+        "resilience": "caos recuperación resiliencia informe"
+      }
+    }
   }
 }

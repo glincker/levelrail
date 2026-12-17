@@ -4879,5 +4879,47 @@
         "keywords": "heartbeat pulsation moniteur disponibilité alerte"
       }
     }
+  },
+  "registriesPage": {
+    "sections": {
+      "pageIndex": "Sections du registre",
+      "logins": {
+        "title": "Identifiants enregistrés",
+        "description": "Identifiants utilisés par vos builds et apps pour tirer depuis des registres privés.",
+        "summary_one": "{{count}} identifiant enregistré",
+        "summary_other": "{{count}} identifiants enregistrés",
+        "attention_one": "{{count}} identifiant expiré ou bientôt expiré",
+        "attention_other": "{{count}} identifiants expirés ou bientôt expirés"
+      },
+      "packages": {
+        "summary_one": "{{count}} registre de paquets",
+        "summary_other": "{{count}} registres de paquets"
+      }
+    }
+  },
+  "gitPage": {
+    "sections": {
+      "pageIndex": "Sections Git",
+      "description": "Comptes connectés via {{host}}.",
+      "summary_one": "{{count}} compte",
+      "summary_other": "{{count}} comptes",
+      "attention_one": "{{count}} à reconnecter",
+      "attention_other": "{{count}} à reconnecter"
+    }
+  },
+  "systemPage": {
+    "sections": {
+      "index": "Aller à une section",
+      "groupSummary": "{{pass}} réussies, {{fix}} à corriger",
+      "resilienceSummary": "{{passed}} sur {{total}} réussis",
+      "loading": "Chargement",
+      "keywords": {
+        "group": "doctor vérification diagnostic santé",
+        "reachability": "ports pare-feu joignable internet rappel",
+        "ups": "batterie nut alimentation arrêt onduleur",
+        "disk": "disque espace volume docker libre",
+        "resilience": "chaos récupération résilience rapport"
+      }
+    }
   }
 }

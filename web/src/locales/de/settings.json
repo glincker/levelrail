@@ -4868,5 +4868,47 @@
         "keywords": "heartbeat ping monitor verfügbarkeit alarm"
       }
     }
+  },
+  "registriesPage": {
+    "sections": {
+      "pageIndex": "Registry-Abschnitte",
+      "logins": {
+        "title": "Gespeicherte Logins",
+        "description": "Zugangsdaten, mit denen Builds und Apps aus privaten Registries ziehen.",
+        "summary_one": "{{count}} gespeicherter Login",
+        "summary_other": "{{count}} gespeicherte Logins",
+        "attention_one": "{{count}} Login abgelaufen oder läuft ab",
+        "attention_other": "{{count}} Logins abgelaufen oder laufen ab"
+      },
+      "packages": {
+        "summary_one": "{{count}} Paket-Registry",
+        "summary_other": "{{count}} Paket-Registries"
+      }
+    }
+  },
+  "gitPage": {
+    "sections": {
+      "pageIndex": "Git-Abschnitte",
+      "description": "Über {{host}} verbundene Konten.",
+      "summary_one": "{{count}} Konto",
+      "summary_other": "{{count}} Konten",
+      "attention_one": "{{count}} muss neu verbunden werden",
+      "attention_other": "{{count}} müssen neu verbunden werden"
+    }
+  },
+  "systemPage": {
+    "sections": {
+      "index": "Zu einem Abschnitt springen",
+      "groupSummary": "{{pass}} bestanden, {{fix}} zu beheben",
+      "resilienceSummary": "{{passed}} von {{total}} bestanden",
+      "loading": "Wird geladen",
+      "keywords": {
+        "group": "Doctor Prüfung Diagnose Zustand",
+        "reachability": "Ports Firewall erreichbar Internet Rückruf",
+        "ups": "Batterie NUT Strom Herunterfahren USV",
+        "disk": "Festplatte Speicherplatz Volume Docker frei",
+        "resilience": "Chaos Wiederherstellung Resilienz Bericht"
+      }
+    }
   }
 }

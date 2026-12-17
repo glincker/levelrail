@@ -4867,5 +4867,47 @@
         "keywords": "heartbeat 心跳 监控 可用性 告警"
       }
     }
+  },
+  "registriesPage": {
+    "sections": {
+      "pageIndex": "镜像仓库分区",
+      "logins": {
+        "title": "已保存的登录",
+        "description": "构建和应用从私有镜像仓库拉取时使用的凭据。",
+        "summary_one": "{{count}} 个已保存的登录",
+        "summary_other": "{{count}} 个已保存的登录",
+        "attention_one": "{{count}} 个登录已过期或即将过期",
+        "attention_other": "{{count}} 个登录已过期或即将过期"
+      },
+      "packages": {
+        "summary_one": "{{count}} 个包仓库",
+        "summary_other": "{{count}} 个包仓库"
+      }
+    }
+  },
+  "gitPage": {
+    "sections": {
+      "pageIndex": "Git 分区",
+      "description": "通过 {{host}} 连接的账户。",
+      "summary_one": "{{count}} 个账户",
+      "summary_other": "{{count}} 个账户",
+      "attention_one": "{{count}} 个需要重新连接",
+      "attention_other": "{{count}} 个需要重新连接"
+    }
+  },
+  "systemPage": {
+    "sections": {
+      "index": "跳转到某个部分",
+      "groupSummary": "{{pass}} 项通过，{{fix}} 项待修复",
+      "resilienceSummary": "{{total}} 项中 {{passed}} 项通过",
+      "loading": "加载中",
+      "keywords": {
+        "group": "医生 检查 诊断 健康",
+        "reachability": "端口 防火墙 可达 互联网 回拨",
+        "ups": "电池 NUT 电源 关机 UPS",
+        "disk": "磁盘 空间 卷 Docker 可用",
+        "resilience": "混沌 恢复 韧性 报告"
+      }
+    }
   }
 }

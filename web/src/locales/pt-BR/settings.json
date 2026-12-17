@@ -4914,5 +4914,47 @@
         "keywords": "heartbeat ping monitor disponibilidade alerta"
       }
     }
+  },
+  "registriesPage": {
+    "sections": {
+      "pageIndex": "Seções do registro",
+      "logins": {
+        "title": "Logins salvos",
+        "description": "Credenciais que seus builds e apps usam para baixar de registros privados.",
+        "summary_one": "{{count}} login salvo",
+        "summary_other": "{{count}} logins salvos",
+        "attention_one": "{{count}} login expirado ou expirando",
+        "attention_other": "{{count}} logins expirados ou expirando"
+      },
+      "packages": {
+        "summary_one": "{{count}} registro de pacotes",
+        "summary_other": "{{count}} registros de pacotes"
+      }
+    }
+  },
+  "gitPage": {
+    "sections": {
+      "pageIndex": "Seções do Git",
+      "description": "Contas conectadas por {{host}}.",
+      "summary_one": "{{count}} conta",
+      "summary_other": "{{count}} contas",
+      "attention_one": "{{count}} precisa reconectar",
+      "attention_other": "{{count}} precisam reconectar"
+    }
+  },
+  "systemPage": {
+    "sections": {
+      "index": "Ir para uma seção",
+      "groupSummary": "{{pass}} aprovadas, {{fix}} a corrigir",
+      "resilienceSummary": "{{passed}} de {{total}} aprovados",
+      "loading": "Carregando",
+      "keywords": {
+        "group": "doctor verificação diagnóstico saúde",
+        "reachability": "portas firewall acessível internet retorno",
+        "ups": "bateria nut energia desligamento nobreak",
+        "disk": "disco espaço volume docker livre",
+        "resilience": "caos recuperação resiliência relatório"
+      }
+    }
   }
 }

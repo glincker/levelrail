@@ -82,6 +82,7 @@ function NotificationChannelsPage() {
               })}
               keywords={t('notificationsPage.sections.channels.keywords')}
               actions={<CreateNotificationChannelDialog />}
+              persistentActions
             >
               <NotificationChannelTable channels={channels} />
             </SettingsSection>
