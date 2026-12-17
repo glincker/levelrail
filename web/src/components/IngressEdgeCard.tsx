@@ -1,16 +1,10 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { SettingsSection } from './settingsKit/SettingsSection'
 import { GaugeGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -197,20 +191,19 @@ function EdgeForm({ settings }: { settings: EdgeSettings }) {
   )
 }
 
-export function IngressEdgeCard() {
+export function IngressEdgeCard({ id }: { id?: string } = {}) {
   const { t } = useTranslation('domains')
   const { data, isPending, isError } = useQuery(edgeSettingsQueryOptions())
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <GaugeGlassIcon className="size-5" aria-hidden="true" />
-          {t('edge.title')}
-        </CardTitle>
-        <CardDescription>{t('edge.description')}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <SettingsSection
+      id={id}
+      icon={<GaugeGlassIcon size="1.2em" />}
+      title={t('edge.title')}
+      description={t('edge.description')}
+      summary={t('edge.description')}
+    >
+      <div className="px-4 py-3 space-y-4">
         <TrustedProxyFix />
         {isPending ? <Skeleton className="h-32 w-full" /> : null}
         {isError ? (
@@ -219,7 +212,7 @@ export function IngressEdgeCard() {
           </Alert>
         ) : null}
         {data ? <EdgeForm key={JSON.stringify(data)} settings={data} /> : null}
-      </CardContent>
-    </Card>
+      </div>
+    </SettingsSection>
   )
 }

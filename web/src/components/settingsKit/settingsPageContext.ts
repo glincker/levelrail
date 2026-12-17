@@ -14,7 +14,15 @@ export interface SectionEntry {
   attention?: SectionAttention
 }
 
+export interface PageLabels {
+  linkCopied: string
+  copyLink: (title: string) => string
+  pin: (title: string) => string
+  unpin: (title: string) => string
+}
+
 interface PageState {
+  labels: PageLabels
   sections: SectionEntry[]
   register: (entry: SectionEntry) => () => void
   query: string

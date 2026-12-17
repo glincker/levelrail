@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { SettingsSection } from './settingsKit/SettingsSection'
 import { ChevronDownGlassIcon, GlobeGlassIcon } from '@thesvg/ui-react'
 import type { DdnsProvider, DdnsSettings, DdnsStatus } from '../queries/ddns'
 import {
@@ -11,13 +12,6 @@ import {
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
 import {
   Collapsible,
   CollapsiblePanel,
@@ -120,18 +114,23 @@ function LastCheckLine({ status }: { status: DdnsStatus | undefined }) {
   )
 }
 
-export function DdnsSettingsCard() {
+export function DdnsSettingsCard({ id }: { id?: string } = {}) {
   const settingsQuery = useDdnsSettings()
   const statusQuery = useDdnsStatus()
-  // 501 means the updater is not wired on this instance: hide the card.
-  if (settingsQuery.isError || !settingsQuery.data) return null
-  return <DdnsForm settings={settingsQuery.data} status={statusQuery.data} />
+  // 501 means the updater is not wired on this instance: hide the card, keep its anchor.
+  if (settingsQuery.isError || !settingsQuery.data)
+    return id ? <section id={id} hidden /> : null
+  return (
+    <DdnsForm id={id} settings={settingsQuery.data} status={statusQuery.data} />
+  )
 }
 
 function DdnsForm({
+  id,
   settings,
   status,
 }: {
+  id?: string
   settings: DdnsSettings
   status: DdnsStatus | undefined
 }) {
@@ -226,21 +225,24 @@ function DdnsForm({
   )
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex flex-wrap items-center gap-2">
-          <GlobeGlassIcon className="size-5" />
-          {t('title')}
+    <SettingsSection
+      id={id}
+      icon={<GlobeGlassIcon size="1.2em" />}
+      title={t('title')}
+      description={t('description')}
+      summary={t('description')}
+      status={
+        <>
           <Badge variant={CHIP_VARIANT[kind]} aria-label={t('status.label')}>
             {t(`status.${kind}`)}
           </Badge>
           <span className="ml-auto text-xs font-normal text-muted-foreground">
             {t(`source.${settings.source}`)}
           </span>
-        </CardTitle>
-        <CardDescription>{t('description')}</CardDescription>
-      </CardHeader>
-      <CardContent>
+        </>
+      }
+    >
+      <div className="px-4 py-3">
         <form
           onSubmit={(e) => {
             void onSubmit(e)
@@ -406,8 +408,8 @@ function DdnsForm({
             </Alert>
           ) : null}
         </form>
-      </CardContent>
-    </Card>
+      </div>
+    </SettingsSection>
   )
 }
 

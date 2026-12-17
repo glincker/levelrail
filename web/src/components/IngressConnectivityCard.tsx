@@ -1,14 +1,8 @@
 import { useTranslation } from 'react-i18next'
+import { SettingsSection } from './settingsKit/SettingsSection'
 import { PlugGlassIcon, RefreshCwGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useIngressConnectivity } from '../queries/domainWizard'
 import { DnsProviderBadge } from './DnsProviderBadge'
@@ -16,7 +10,7 @@ import { ProxyManagedCertNote } from './ProxyManagedCertNote'
 
 // Whether ports 80 and 443 answer on this server's address, and which
 // DNS-01 provider is connected: the two facts that decide HTTP-01 vs DNS-01.
-export function IngressConnectivityCard() {
+export function IngressConnectivityCard({ id }: { id?: string } = {}) {
   const { t } = useTranslation('domains')
   const { data, isFetching, refetch } = useIngressConnectivity()
   const guidanceKey = {
@@ -27,15 +21,14 @@ export function IngressConnectivityCard() {
   } as const
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <PlugGlassIcon className="size-5" aria-hidden="true" />
-          {t('connectivityCard.title')}
-        </CardTitle>
-        <CardDescription>{t('connectivityCard.description')}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-3">
+    <SettingsSection
+      id={id}
+      icon={<PlugGlassIcon size="1.2em" />}
+      title={t('connectivityCard.title')}
+      description={t('connectivityCard.description')}
+      summary={t('connectivityCard.description')}
+    >
+      <div className="px-4 py-3 space-y-3">
         {data ? (
           <>
             <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -89,7 +82,7 @@ export function IngressConnectivityCard() {
           />
           {t('connectivityCard.check')}
         </Button>
-      </CardContent>
-    </Card>
+      </div>
+    </SettingsSection>
   )
 }

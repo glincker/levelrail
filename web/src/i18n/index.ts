@@ -307,6 +307,7 @@ export const NAMESPACES = [
   'dbOverview',
   'previewDomain',
   'lanDomain',
+  'ingressSettings',
   'accessSetup',
   'appEmail',
   'domainAttach',

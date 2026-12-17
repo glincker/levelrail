@@ -26,7 +26,6 @@ import { useCopyToClipboard } from '../hooks/useCopyToClipboard'
 import { DOMAIN_PATTERN } from '../lib/domainSuggestions'
 import { activeClient } from '../lib/cliCommand'
 import { shellArg } from '../lib/certHub'
-import { AcmeBlockedNotice } from './AcmeBlockedNotice'
 import { CliHints, type CliHintItem } from './cli/CliHints'
 import { DomainCheckPanel } from './DomainDnsCheck'
 import { IngressDns01Switch } from './IngressDns01Switch'
@@ -39,11 +38,6 @@ import { PrimaryDomainField } from './PrimaryDomainField'
 import { SettingRow } from './settingsKit/SettingRow'
 import { SuggestInput, type SuggestItem } from './settingsKit/SuggestInput'
 import { SettingsSection } from './settingsKit/SettingsSection'
-import {
-  SettingsPage,
-  SettingsPageIndex,
-  SettingsSectionList,
-} from './settingsKit/settingsPage'
 import { isValidPublicPort, publicPortError } from '../lib/publicPort'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -276,9 +270,11 @@ function ingressCommands(
 // grouped rows. Switches that apply at once (DNS-01, Cloudflare, fallback
 // certificates) sit beside the form fields but save on their own.
 export function IngressSettingsCard({
+  id,
   settings,
   primaryCert,
 }: {
+  id?: string
   settings: IngressSettings
   primaryCert?: CertificateStatus
 }) {
@@ -324,351 +320,338 @@ export function IngressSettingsCard({
     formState.isDirty || updateSettings.isPending || updateSettings.isError
 
   return (
-    <form
-      onSubmit={(e) => {
-        void onSubmit(e)
-      }}
-      className="space-y-6"
-      aria-label={t('ingressPage.formLabel')}
-    >
-      <AcmeBlockedNotice settings={settings} />
-      <SettingsPage pageKey="platform-ingress">
-        <SettingsPageIndex label={t('ingressPage.index')} />
-
-        <SettingsSectionList>
-          <SettingsSection
-            icon={<GlobeGlassIcon size="1.2em" />}
-            id="ingress-domain"
-            title={t('ingressPage.domain.title')}
-            description={t('ingressPage.domain.description')}
-            keywords="primary domain dns address"
-            summary={settings.primary_domain ?? t('ingressPage.summary.notSet')}
-            modified={Boolean(settings.primary_domain)}
-            attention={
-              domainCheck.data?.configured &&
-              (domainCheck.data.status === 'not_resolving' ||
-                domainCheck.data.status === 'resolves_elsewhere')
-                ? {
-                    label: t(
-                      `ingressPage.domain.status.${domainCheck.data.status}`,
-                    ),
-                  }
-                : undefined
-            }
-            actions={
-              <CliHints
-                title={t('ingressPage.cli.title')}
-                items={ingressCommands(settings).map((c) => ({
-                  ...c,
-                  label: t(`ingressPage.cli.${c.id}`),
-                }))}
-              />
-            }
-          >
-            <SettingRow
-              label={t('ingressPage.domain.label')}
-              htmlFor="primary-domain"
-              hint={t('ingressPage.domain.hint')}
-              info={t('ingressPage.domain.info')}
-              status={
-                settings.primary_domain ? (
-                  <DomainStatus cert={primaryCert} />
-                ) : null
+    <>
+      <SettingsSection
+        icon={<GlobeGlassIcon size="1.2em" />}
+        id={id ?? 'ingress-domain'}
+        title={t('ingressPage.domain.title')}
+        description={t('ingressPage.domain.description')}
+        keywords="primary domain dns address"
+        summary={settings.primary_domain ?? t('ingressPage.summary.notSet')}
+        modified={Boolean(settings.primary_domain)}
+        attention={
+          domainCheck.data?.configured &&
+          (domainCheck.data.status === 'not_resolving' ||
+            domainCheck.data.status === 'resolves_elsewhere')
+            ? {
+                label: t(
+                  `ingressPage.domain.status.${domainCheck.data.status}`,
+                ),
               }
-              control={
+            : undefined
+        }
+        actions={
+          <CliHints
+            title={t('ingressPage.cli.title')}
+            items={ingressCommands(settings).map((c) => ({
+              ...c,
+              label: t(`ingressPage.cli.${c.id}`),
+            }))}
+          />
+        }
+      >
+        <SettingRow
+          label={t('ingressPage.domain.label')}
+          htmlFor="primary-domain"
+          hint={t('ingressPage.domain.hint')}
+          info={t('ingressPage.domain.info')}
+          status={
+            settings.primary_domain ? <DomainStatus cert={primaryCert} /> : null
+          }
+          control={
+            <Controller
+              control={control}
+              name="primaryDomain"
+              render={({ field }) => (
+                <PrimaryDomainField
+                  id="primary-domain"
+                  value={field.value}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  settings={settings}
+                  invalid={Boolean(formState.errors.primaryDomain)}
+                />
+              )}
+            />
+          }
+        >
+          {formState.errors.primaryDomain || settings.primary_domain ? (
+            <div className="space-y-2">
+              <FieldError
+                errors={[errorText(formState.errors.primaryDomain?.message)]}
+              />
+              {settings.primary_domain ? (
+                <details className="group">
+                  <Summary className="text-xs font-medium text-muted-foreground hover:text-foreground">
+                    {t('ingressPage.domain.details')}
+                  </Summary>
+                  <div className="mt-2">
+                    <IngressDomainCheck domain={settings.primary_domain} />
+                  </div>
+                </details>
+              ) : null}
+            </div>
+          ) : null}
+        </SettingRow>
+      </SettingsSection>
+
+      <SettingsSection
+        icon={<LockGlassIcon size="1.2em" />}
+        id="ingress-certs"
+        title={t('ingressPage.certs.title')}
+        description={t('ingressPage.certs.description')}
+        keywords="acme lets encrypt email staging dns-01 fallback certificate"
+        summary={mode.label}
+        modified={settings.acme_enabled || Boolean(settings.acme_directory_url)}
+        status={<StatusPill size="sm" tone={mode.tone} label={mode.label} />}
+      >
+        <SettingRow
+          label={t('ingressPage.certs.acmeLabel')}
+          htmlFor="acme-enabled"
+          hint={
+            acmeOn
+              ? t('ingressPage.certs.acmeOn')
+              : t('ingressPage.certs.acmeOff')
+          }
+          info={t('ingressPage.certs.acmeInfo')}
+          control={
+            <Controller
+              control={control}
+              name="acmeEnabled"
+              render={({ field }) => (
+                <Switch
+                  id="acme-enabled"
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
+              )}
+            />
+          }
+        >
+          {acmeOn ? (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1">
+                <label
+                  htmlFor="acme-email"
+                  className="text-xs font-medium text-foreground"
+                >
+                  {t('ingressPage.certs.emailLabel')}
+                </label>
                 <Controller
                   control={control}
-                  name="primaryDomain"
+                  name="acmeEmail"
                   render={({ field }) => (
-                    <PrimaryDomainField
-                      id="primary-domain"
+                    <SuggestInput
+                      id="acme-email"
+                      ref={field.ref}
+                      name={field.name}
                       value={field.value}
                       onChange={field.onChange}
                       onBlur={field.onBlur}
-                      settings={settings}
-                      invalid={Boolean(formState.errors.primaryDomain)}
-                    />
-                  )}
-                />
-              }
-            >
-              {formState.errors.primaryDomain || settings.primary_domain ? (
-                <div className="space-y-2">
-                  <FieldError
-                    errors={[
-                      errorText(formState.errors.primaryDomain?.message),
-                    ]}
-                  />
-                  {settings.primary_domain ? (
-                    <details className="group">
-                      <Summary className="text-xs font-medium text-muted-foreground hover:text-foreground">
-                        {t('ingressPage.domain.details')}
-                      </Summary>
-                      <div className="mt-2">
-                        <IngressDomainCheck domain={settings.primary_domain} />
-                      </div>
-                    </details>
-                  ) : null}
-                </div>
-              ) : null}
-            </SettingRow>
-          </SettingsSection>
-
-          <SettingsSection
-            icon={<LockGlassIcon size="1.2em" />}
-            id="ingress-certs"
-            title={t('ingressPage.certs.title')}
-            description={t('ingressPage.certs.description')}
-            keywords="acme lets encrypt email staging dns-01 fallback certificate"
-            summary={mode.label}
-            modified={
-              settings.acme_enabled || Boolean(settings.acme_directory_url)
-            }
-            status={
-              <StatusPill size="sm" tone={mode.tone} label={mode.label} />
-            }
-          >
-            <SettingRow
-              label={t('ingressPage.certs.acmeLabel')}
-              htmlFor="acme-enabled"
-              hint={
-                acmeOn
-                  ? t('ingressPage.certs.acmeOn')
-                  : t('ingressPage.certs.acmeOff')
-              }
-              info={t('ingressPage.certs.acmeInfo')}
-              control={
-                <Controller
-                  control={control}
-                  name="acmeEnabled"
-                  render={({ field }) => (
-                    <Switch
-                      id="acme-enabled"
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
-                  )}
-                />
-              }
-            >
-              {acmeOn ? (
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="space-y-1">
-                    <label
-                      htmlFor="acme-email"
-                      className="text-xs font-medium text-foreground"
-                    >
-                      {t('ingressPage.certs.emailLabel')}
-                    </label>
-                    <Controller
-                      control={control}
-                      name="acmeEmail"
-                      render={({ field }) => (
-                        <SuggestInput
-                          id="acme-email"
-                          ref={field.ref}
-                          name={field.name}
-                          value={field.value}
-                          onChange={field.onChange}
-                          onBlur={field.onBlur}
-                          onPick={(item) => {
-                            field.onChange(item.value)
-                          }}
-                          items={emailItems.filter(
-                            (i) =>
-                              i.value !== field.value &&
-                              i.value.includes(
-                                field.value.trim().toLowerCase(),
-                              ),
-                          )}
-                          listLabel={t('ingressPage.suggest.emailList')}
-                          type="email"
-                          placeholder="ops@example.com"
-                          aria-invalid={
-                            Boolean(formState.errors.acmeEmail) || undefined
-                          }
-                        />
-                      )}
-                    />
-                    <FieldError
-                      errors={[errorText(formState.errors.acmeEmail?.message)]}
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <label
-                        htmlFor="acme-directory-url"
-                        className="text-xs font-medium text-foreground"
-                      >
-                        {t('ingressPage.certs.directoryLabel')}
-                      </label>
-                      <Button
-                        type="button"
-                        size="xs"
-                        variant="ghost"
-                        onClick={() => {
-                          setValue(
-                            'acmeDirectoryUrl',
-                            directory === STAGING_DIRECTORY
-                              ? ''
-                              : STAGING_DIRECTORY,
-                            { shouldDirty: true },
-                          )
-                        }}
-                      >
-                        {directory === STAGING_DIRECTORY
-                          ? t('ingressPage.certs.useProduction')
-                          : t('ingressPage.certs.useStaging')}
-                      </Button>
-                    </div>
-                    <Input
-                      id="acme-directory-url"
-                      {...register('acmeDirectoryUrl')}
-                      className="font-mono"
-                      placeholder="https://acme-v02.api.letsencrypt.org/directory"
-                    />
-                    <p className="text-xs text-muted-foreground">
-                      {t('ingressPage.certs.directoryHint')}
-                    </p>
-                  </div>
-                </div>
-              ) : null}
-            </SettingRow>
-            <IngressDns01Switch />
-            <IngressFallbackCertsCard />
-          </SettingsSection>
-
-          <SettingsSection
-            icon={<NetworkGlassIcon size="1.2em" />}
-            id="ingress-visitors"
-            title={t('ingressPage.visitors.title')}
-            description={t('ingressPage.visitors.description')}
-            keywords="cloudflare proxy upstream port"
-            summary={
-              settings.tls_terminated_upstream
-                ? t('ingressPage.summary.proxy')
-                : t('ingressPage.summary.direct')
-            }
-            modified={
-              Boolean(settings.tls_terminated_upstream) ||
-              Boolean(settings.public_https_port)
-            }
-            attention={
-              settings.trusted_proxies_missing
-                ? { label: t('ingressPage.summary.proxiesMissing') }
-                : undefined
-            }
-          >
-            <IngressCloudflareSwitch />
-            <IngressUpstreamFields
-              settings={settings}
-              upstream={upstream}
-              onUpstreamChange={(next) => {
-                setValue('tlsTerminatedUpstream', next, { shouldDirty: true })
-              }}
-              port={watch('publicHttpsPort')}
-              onPortChange={(next) => {
-                setValue('publicHttpsPort', next, {
-                  shouldDirty: true,
-                  shouldValidate: true,
-                })
-              }}
-              invalid={Boolean(formState.errors.publicHttpsPort)}
-            />
-          </SettingsSection>
-
-          <SettingsSection
-            icon={<ShieldCheckGlassIcon size="1.2em" />}
-            id="ingress-headers"
-            title={t('ingressPage.headers.title')}
-            description={t('ingressPage.headers.description')}
-            keywords="hsts security headers"
-            summary={
-              settings.hsts_enabled
-                ? t('ingressPage.summary.hstsOn')
-                : t('ingressPage.summary.hstsOff')
-            }
-            modified={settings.hsts_enabled}
-          >
-            <SettingRow
-              label={t('ingressPage.headers.hstsLabel')}
-              htmlFor="hsts-enabled"
-              hint={t('ingressPage.headers.hstsHint')}
-              info={t('ingressPage.headers.hstsInfo')}
-              disabled={hstsBlocked}
-              fix={
-                hstsBlocked ? (
-                  <>
-                    <span className="text-muted-foreground">
-                      {t('ingressPage.headers.needsCert')}
-                    </span>
-                    <Button
-                      type="button"
-                      size="xs"
-                      variant="outline"
-                      onClick={() => {
-                        setValue('acmeEnabled', true, { shouldDirty: true })
-                        document.getElementById('acme-enabled')?.focus()
+                      onPick={(item) => {
+                        field.onChange(item.value)
                       }}
-                    >
-                      {t('ingressPage.headers.turnOnCerts')}
-                    </Button>
-                  </>
-                ) : null
-              }
-              control={
-                <Controller
-                  control={control}
-                  name="hstsEnabled"
-                  render={({ field }) => (
-                    <Switch
-                      id="hsts-enabled"
-                      checked={field.value}
-                      disabled={hstsBlocked}
-                      onCheckedChange={field.onChange}
+                      items={emailItems.filter(
+                        (i) =>
+                          i.value !== field.value &&
+                          i.value.includes(field.value.trim().toLowerCase()),
+                      )}
+                      listLabel={t('ingressPage.suggest.emailList')}
+                      type="email"
+                      placeholder="ops@example.com"
+                      aria-invalid={
+                        Boolean(formState.errors.acmeEmail) || undefined
+                      }
                     />
                   )}
                 />
-              }
-            />
-          </SettingsSection>
-        </SettingsSectionList>
-      </SettingsPage>
+                <FieldError
+                  errors={[errorText(formState.errors.acmeEmail?.message)]}
+                />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="acme-directory-url"
+                    className="text-xs font-medium text-foreground"
+                  >
+                    {t('ingressPage.certs.directoryLabel')}
+                  </label>
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="ghost"
+                    onClick={() => {
+                      setValue(
+                        'acmeDirectoryUrl',
+                        directory === STAGING_DIRECTORY
+                          ? ''
+                          : STAGING_DIRECTORY,
+                        { shouldDirty: true },
+                      )
+                    }}
+                  >
+                    {directory === STAGING_DIRECTORY
+                      ? t('ingressPage.certs.useProduction')
+                      : t('ingressPage.certs.useStaging')}
+                  </Button>
+                </div>
+                <Input
+                  id="acme-directory-url"
+                  {...register('acmeDirectoryUrl')}
+                  className="font-mono"
+                  placeholder="https://acme-v02.api.letsencrypt.org/directory"
+                />
+                <p className="text-xs text-muted-foreground">
+                  {t('ingressPage.certs.directoryHint')}
+                </p>
+              </div>
+            </div>
+          ) : null}
+        </SettingRow>
+        <IngressDns01Switch />
+        <IngressFallbackCertsCard />
+      </SettingsSection>
 
+      <SettingsSection
+        icon={<NetworkGlassIcon size="1.2em" />}
+        id="ingress-visitors"
+        title={t('ingressPage.visitors.title')}
+        description={t('ingressPage.visitors.description')}
+        keywords="cloudflare proxy upstream port"
+        summary={
+          settings.tls_terminated_upstream
+            ? t('ingressPage.summary.proxy')
+            : t('ingressPage.summary.direct')
+        }
+        modified={
+          Boolean(settings.tls_terminated_upstream) ||
+          Boolean(settings.public_https_port)
+        }
+        attention={
+          settings.trusted_proxies_missing
+            ? { label: t('ingressPage.summary.proxiesMissing') }
+            : undefined
+        }
+      >
+        <IngressCloudflareSwitch />
+        <IngressUpstreamFields
+          settings={settings}
+          upstream={upstream}
+          onUpstreamChange={(next) => {
+            setValue('tlsTerminatedUpstream', next, { shouldDirty: true })
+          }}
+          port={watch('publicHttpsPort')}
+          onPortChange={(next) => {
+            setValue('publicHttpsPort', next, {
+              shouldDirty: true,
+              shouldValidate: true,
+            })
+          }}
+          invalid={Boolean(formState.errors.publicHttpsPort)}
+        />
+      </SettingsSection>
+
+      <SettingsSection
+        icon={<ShieldCheckGlassIcon size="1.2em" />}
+        id="ingress-headers"
+        title={t('ingressPage.headers.title')}
+        description={t('ingressPage.headers.description')}
+        keywords="hsts security headers"
+        summary={
+          settings.hsts_enabled
+            ? t('ingressPage.summary.hstsOn')
+            : t('ingressPage.summary.hstsOff')
+        }
+        modified={settings.hsts_enabled}
+      >
+        <SettingRow
+          label={t('ingressPage.headers.hstsLabel')}
+          htmlFor="hsts-enabled"
+          hint={t('ingressPage.headers.hstsHint')}
+          info={t('ingressPage.headers.hstsInfo')}
+          disabled={hstsBlocked}
+          fix={
+            hstsBlocked ? (
+              <>
+                <span className="text-muted-foreground">
+                  {t('ingressPage.headers.needsCert')}
+                </span>
+                <Button
+                  type="button"
+                  size="xs"
+                  variant="outline"
+                  onClick={() => {
+                    setValue('acmeEnabled', true, { shouldDirty: true })
+                    document.getElementById('acme-enabled')?.focus()
+                  }}
+                >
+                  {t('ingressPage.headers.turnOnCerts')}
+                </Button>
+              </>
+            ) : null
+          }
+          control={
+            <Controller
+              control={control}
+              name="hstsEnabled"
+              render={({ field }) => (
+                <Switch
+                  id="hsts-enabled"
+                  checked={field.value}
+                  disabled={hstsBlocked}
+                  onCheckedChange={field.onChange}
+                />
+              )}
+            />
+          }
+        />
+      </SettingsSection>
       {showBar ? (
-        <div
-          role="region"
-          aria-label={t('ingressPage.bar.label')}
-          className="sticky bottom-3 z-10 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-popover/95 px-4 py-2.5 shadow-floating backdrop-blur"
+        <form
+          onSubmit={(e) => {
+            void onSubmit(e)
+          }}
+          aria-label={t('ingressPage.formLabel')}
+          className="contents"
         >
-          {updateSettings.isError ? (
-            <p role="alert" className="min-w-0 flex-1 text-sm text-destructive">
-              {updateSettings.error.message}
-            </p>
-          ) : (
-            <p className="min-w-0 flex-1 text-sm text-muted-foreground">
-              {t('ingressPage.bar.unsaved')}
-            </p>
-          )}
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            disabled={updateSettings.isPending || !formState.isDirty}
-            onClick={() => {
-              reset(toFieldValues(settings), { keepDirtyValues: false })
-              updateSettings.reset()
-            }}
+          <div
+            role="region"
+            aria-label={t('ingressPage.bar.label')}
+            className="sticky bottom-3 z-10 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-popover/95 px-4 py-2.5 shadow-floating backdrop-blur"
           >
-            {t('ingressPage.bar.discard')}
-          </Button>
-          <Button type="submit" size="sm" disabled={updateSettings.isPending}>
-            {updateSettings.isPending
-              ? t('ingressPage.bar.saving')
-              : t('ingressPage.bar.save')}
-          </Button>
-        </div>
+            {updateSettings.isError ? (
+              <p
+                role="alert"
+                className="min-w-0 flex-1 text-sm text-destructive"
+              >
+                {updateSettings.error.message}
+              </p>
+            ) : (
+              <p className="min-w-0 flex-1 text-sm text-muted-foreground">
+                {t('ingressPage.bar.unsaved')}
+              </p>
+            )}
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              disabled={updateSettings.isPending || !formState.isDirty}
+              onClick={() => {
+                reset(toFieldValues(settings), { keepDirtyValues: false })
+                updateSettings.reset()
+              }}
+            >
+              {t('ingressPage.bar.discard')}
+            </Button>
+            <Button type="submit" size="sm" disabled={updateSettings.isPending}>
+              {updateSettings.isPending
+                ? t('ingressPage.bar.saving')
+                : t('ingressPage.bar.save')}
+            </Button>
+          </div>
+        </form>
       ) : null}
-    </form>
+    </>
   )
 }

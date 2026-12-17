@@ -1,6 +1,12 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { useRouterState } from '@tanstack/react-router'
-import { useTranslation } from 'react-i18next'
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react'
+import { useRouter } from '@tanstack/react-router'
 import {
   CheckGlassIcon,
   ChevronDownGlassIcon,
@@ -38,6 +44,25 @@ export interface SettingsSectionProps {
   children: ReactNode
 }
 
+// Works with or without a router: hash links, router navigation and tests.
+function useLocationHash(): string {
+  const router = useRouter({ warn: false }) as ReturnType<
+    typeof useRouter
+  > | null
+  return useSyncExternalStore(
+    (cb) => {
+      window.addEventListener('hashchange', cb)
+      const off = router?.subscribe('onResolved', cb)
+      return () => {
+        window.removeEventListener('hashchange', cb)
+        off?.()
+      }
+    },
+    () => window.location.hash.replace(/^#/, ''),
+    () => '',
+  )
+}
+
 function flash(el: Element | null) {
   if (!el) return
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -73,17 +98,13 @@ export function SettingsSection({
   className,
   children,
 }: SettingsSectionProps) {
-  const { t } = useTranslation('settingsKit')
   const headingId = useId()
   const bodyId = useId()
   const ref = useRef<HTMLElement>(null)
   const page = useSettingsPage()
-  const hash = useRouterState({ select: (s) => s.location.hash }).replace(
-    /^#/,
-    '',
-  )
+  const hash = useLocationHash()
   const { copied, copy } = useCopyToClipboard()
-  const collapsible = summary !== undefined
+  const collapsible = summary !== undefined && page !== null
   const pinned = id ? (page?.pinned.includes(id) ?? false) : false
   const [userOpen, setUserOpen] = useState<boolean>()
   const query = page?.query ?? ''
@@ -106,10 +127,14 @@ export function SettingsSection({
   useEffect(() => {
     if (!hash || !ref.current) return
     const target = document.getElementById(hash)
-    if (!target || !ref.current.contains(target)) return
+    if (!target) return
+    // An anchor wrapper around the section counts for its first section only.
+    const own = ref.current.contains(target)
+    if (!own && target.querySelector('section') !== ref.current) return
+    const el = own ? target : ref.current
     const raf = requestAnimationFrame(() => {
       setUserOpen(true)
-      flash(target)
+      flash(el)
     })
     return () => {
       cancelAnimationFrame(raf)
@@ -131,25 +156,28 @@ export function SettingsSection({
   if (query.trim() !== '' && !matched) return null
 
   const list = Boolean(page)
-  const copyLink = id ? (
-    <Button
-      type="button"
-      size="icon-sm"
-      variant="ghost"
-      className="opacity-0 group-hover/section:opacity-100 focus-visible:opacity-100"
-      aria-label={copied ? t('page.linkCopied') : t('page.copyLink', { title })}
-      onClick={(e) => {
-        e.stopPropagation()
-        copy(`${window.location.origin}${window.location.pathname}#${id}`)
-      }}
-    >
-      {copied ? (
-        <CheckGlassIcon className="size-4" />
-      ) : (
-        <LinkGlassIcon className="size-4" />
-      )}
-    </Button>
-  ) : null
+  const copyLink =
+    id && page ? (
+      <Button
+        type="button"
+        size="icon-sm"
+        variant="ghost"
+        className="opacity-0 group-hover/section:opacity-100 focus-visible:opacity-100"
+        aria-label={
+          copied ? page.labels.linkCopied : page.labels.copyLink(title)
+        }
+        onClick={(e) => {
+          e.stopPropagation()
+          copy(`${window.location.origin}${window.location.pathname}#${id}`)
+        }}
+      >
+        {copied ? (
+          <CheckGlassIcon className="size-4" />
+        ) : (
+          <LinkGlassIcon className="size-4" />
+        )}
+      </Button>
+    ) : null
   const pin =
     id && page ? (
       <Button
@@ -157,9 +185,7 @@ export function SettingsSection({
         size="icon-sm"
         variant="ghost"
         aria-pressed={pinned}
-        aria-label={
-          pinned ? t('page.unpin', { title }) : t('page.pin', { title })
-        }
+        aria-label={pinned ? page.labels.unpin(title) : page.labels.pin(title)}
         className={cn(
           !pinned &&
             'opacity-0 group-hover/section:opacity-100 focus-visible:opacity-100',
@@ -198,7 +224,7 @@ export function SettingsSection({
       aria-labelledby={headingId}
       className={cn(
         'group/section scroll-mt-28 transition-shadow motion-reduce:transition-none',
-        list ? 'first:rounded-t-xl last:rounded-b-xl' : 'space-y-2 rounded-xl',
+        list ? 'border-t border-border' : 'space-y-2 rounded-xl',
         className,
       )}
     >

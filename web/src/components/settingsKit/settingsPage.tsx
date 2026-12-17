@@ -88,8 +88,19 @@ export function SettingsPage({
     setRevealed((prev) => ({ id, n: (prev?.n ?? 0) + 1 }))
   }, [])
 
+  const { t } = useTranslation('settingsKit')
+  const labels = useMemo(
+    () => ({
+      linkCopied: t('page.linkCopied'),
+      copyLink: (title: string) => t('page.copyLink', { title }),
+      pin: (title: string) => t('page.pin', { title }),
+      unpin: (title: string) => t('page.unpin', { title }),
+    }),
+    [t],
+  )
   const value = useMemo(
     () => ({
+      labels,
       sections,
       register,
       query,
@@ -99,7 +110,7 @@ export function SettingsPage({
       reveal,
       revealed,
     }),
-    [sections, register, query, pinned, togglePin, reveal, revealed],
+    [labels, sections, register, query, pinned, togglePin, reveal, revealed],
   )
   return <PageContext.Provider value={value}>{children}</PageContext.Provider>
 }
@@ -107,7 +118,7 @@ export function SettingsPage({
 /** One bordered list holding a page's sections, divided evenly. */
 export function SettingsSectionList({ children }: { children: ReactNode }) {
   return (
-    <div className="divide-y divide-border rounded-xl border border-border bg-card">
+    <div className="rounded-xl border border-border bg-card [&>*:first-child]:border-t-0 [&>*:first-child>section:first-child]:border-t-0">
       {children}
     </div>
   )
