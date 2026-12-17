@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { LiftCheck } from '@/components/ui/lift-check'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -270,12 +271,12 @@ export function EditNotificationChannelDialog({
                           field.onChange(option)
                           setVerified(false)
                         }}
-                        className={`flex flex-col items-center gap-1.5 rounded-lg border p-2.5 text-xs font-medium transition-colors ${
-                          selected
-                            ? 'border-primary bg-primary/5 text-foreground'
-                            : 'border-border text-muted-foreground hover:bg-muted'
-                        }`}
+                        data-selected={selected}
+                        className="glinr-lift flex flex-col items-center gap-1.5 p-2.5 text-xs font-medium outline-none"
                       >
+                        {selected ? (
+                          <LiftCheck className="top-1 right-1 size-4" />
+                        ) : null}
                         {brandIcon ? (
                           <BrandTile
                             name={brandIcon}

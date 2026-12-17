@@ -1,9 +1,6 @@
 import { useRef, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  SelectedMark,
-  selectableCardClass,
-} from '@/components/ui/selectable-card'
+import { LiftCheck } from '@/components/ui/lift-check'
 import type { Theme } from '@/components/ThemeProvider'
 import { cn } from '@/lib/utils'
 
@@ -107,16 +104,10 @@ export function ThemeCards({
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(v)}
             onKeyDown={(e) => onKeyDown(e, i)}
-            className={cn(
-              selectableCardClass(
-                selected,
-                'flex min-w-0 flex-col gap-2 rounded-xl p-2 text-left forced-colors:border-[ButtonText]',
-              ),
-              selected &&
-                'ring-1 ring-state-accent forced-colors:ring-[Highlight]',
-            )}
+            data-selected={selected}
+            className="glinr-lift flex min-w-0 flex-col gap-2 p-2 text-left outline-none forced-colors:border forced-colors:border-[ButtonText] forced-colors:data-[selected=true]:border-[Highlight]"
           >
-            <SelectedMark selected={selected} />
+            {selected ? <LiftCheck className="top-1.5 right-1.5" /> : null}
             <Thumb value={v} />
             <span className="px-0.5">
               <span className="block text-sm font-medium">

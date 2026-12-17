@@ -1,7 +1,4 @@
-import {
-  SelectedMark,
-  selectableCardClass,
-} from '@/components/ui/selectable-card'
+import { LiftCheck } from '@/components/ui/lift-check'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -286,27 +283,27 @@ export function SSHEnrollFields({
             type="button"
             onClick={() => setAuthMethod('key')}
             aria-pressed={authMethod === 'key'}
-            className={selectableCardClass(
-              authMethod === 'key',
-              'flex flex-1 items-center justify-center gap-2 rounded-lg p-2 text-sm',
-            )}
+            data-selected={authMethod === 'key'}
+            className="glinr-lift flex flex-1 items-center justify-center gap-2 p-2 text-sm outline-none"
           >
             <KeyGlassIcon className="size-5" />
             Private key
-            <SelectedMark selected={authMethod === 'key'} />
+            {authMethod === 'key' ? (
+              <LiftCheck className="top-1.5 right-1.5" />
+            ) : null}
           </button>
           <button
             type="button"
             onClick={() => setAuthMethod('password')}
             aria-pressed={authMethod === 'password'}
-            className={selectableCardClass(
-              authMethod === 'password',
-              'flex flex-1 items-center justify-center gap-2 rounded-lg p-2 text-sm',
-            )}
+            data-selected={authMethod === 'password'}
+            className="glinr-lift flex flex-1 items-center justify-center gap-2 p-2 text-sm outline-none"
           >
             <KeyGlassIcon className="size-5" />
             Password
-            <SelectedMark selected={authMethod === 'password'} />
+            {authMethod === 'password' ? (
+              <LiftCheck className="top-1.5 right-1.5" />
+            ) : null}
           </button>
         </div>
         {authMethod === 'key' ? (

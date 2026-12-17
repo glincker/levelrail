@@ -1,7 +1,7 @@
 import { useRef, type KeyboardEvent } from 'react'
 import { BrandIcon, hasMonoVariant } from '@/components/BrandIcon'
 import { brandForCIProvider } from '@/lib/ciProviderBrand'
-import { cn } from '@/lib/utils'
+import { LiftCheck } from '@/components/ui/lift-check'
 
 export interface CIProviderOption {
   id: string
@@ -51,7 +51,7 @@ export function CIProviderPicker({
     <div
       role="radiogroup"
       aria-label={label}
-      className="flex flex-wrap gap-1.5 rounded-lg bg-muted p-1"
+      className="flex flex-wrap gap-2 p-1"
     >
       {options.map((opt, i) => {
         const checked = opt.id === value
@@ -72,13 +72,10 @@ export function CIProviderPicker({
             onKeyDown={(e) => {
               onKeyDown(e, i)
             }}
-            className={cn(
-              'inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md border px-3 text-sm font-medium whitespace-nowrap transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100',
-              checked
-                ? 'border-border bg-card text-foreground shadow-sm'
-                : 'border-transparent text-muted-foreground hover:text-foreground',
-            )}
+            data-selected={checked}
+            className="glinr-lift inline-flex min-h-11 flex-1 items-center justify-center gap-2 px-3 text-sm font-medium whitespace-nowrap outline-none"
           >
+            {checked ? <LiftCheck className="top-1 right-1 size-4" /> : null}
             {brand ? (
               <BrandIcon
                 name={brand}

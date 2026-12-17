@@ -1,9 +1,6 @@
 import { useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { Badge } from '@/components/ui/badge'
-import {
-  SelectedMark,
-  selectableCardClass,
-} from '@/components/ui/selectable-card'
+import { LiftCheck } from '@/components/ui/lift-check'
 import { cn } from '@/lib/utils'
 
 export interface Choice<T extends string> {
@@ -84,12 +81,10 @@ export function ChoiceGroup<T extends string>({
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(o.value)}
             onKeyDown={(e) => onKeyDown(e, i)}
-            className={selectableCardClass(
-              selected,
-              'flex min-w-0 flex-col gap-1.5 rounded-lg px-2.5 py-2 text-left',
-            )}
+            data-selected={selected}
+            className="glinr-lift flex min-w-0 flex-col gap-1.5 px-2.5 py-2 text-left outline-none"
           >
-            <SelectedMark selected={selected} />
+            {selected ? <LiftCheck className="top-1.5 right-1.5" /> : null}
             {o.block ? o.sample : null}
             <span className="flex min-w-0 items-start gap-2">
               {o.block ? null : o.sample ? (

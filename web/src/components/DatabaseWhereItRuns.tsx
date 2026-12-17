@@ -1,12 +1,12 @@
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CloudGlassIcon, ServerGlassIcon } from '@thesvg/ui-react'
-import { cn } from '@/lib/utils'
+import { LiftCheck } from './ui/lift-check'
 import { useNodeListOptional } from '../queries/nodes'
 import { ConnectHostedDialog } from './ConnectHostedDialog'
 
 const OPTION =
-  'flex min-h-14 flex-1 flex-col items-start justify-center gap-0.5 rounded-lg border px-3 py-2 text-left text-sm transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60'
+  'glinr-lift flex min-h-14 flex-1 flex-col items-start justify-center gap-0.5 px-3 py-2 text-left text-sm disabled:cursor-not-allowed disabled:opacity-60'
 
 // First step of the create flow: where the database runs. Only real choices
 // are enabled; cloud stays disabled until a cloud connection can provision.
@@ -16,15 +16,6 @@ export function DatabaseWhereItRuns() {
   const multiNode = nodes.length > 1
   const [where, setWhere] = useState<'local' | 'node'>('local')
   const groupId = useId()
-  const pick = (id: 'local' | 'node', disabled = false) =>
-    cn(
-      OPTION,
-      disabled
-        ? 'border-border'
-        : where === id
-          ? 'choice-active'
-          : 'border-border hover:bg-muted/60',
-    )
   return (
     <div className="flex flex-col gap-2">
       <h3 id={groupId} className="text-sm font-medium">
@@ -39,11 +30,13 @@ export function DatabaseWhereItRuns() {
           type="button"
           role="radio"
           aria-checked={where === 'local'}
-          className={pick('local')}
+          className={OPTION}
+          data-selected={where === 'local'}
           onClick={() => {
             setWhere('local')
           }}
         >
+          {where === 'local' ? <LiftCheck /> : null}
           <span className="flex items-center gap-1.5 font-medium">
             <ServerGlassIcon size="1.2em" aria-hidden="true" />
             {t('where.local')}
@@ -57,11 +50,13 @@ export function DatabaseWhereItRuns() {
           role="radio"
           aria-checked={where === 'node'}
           disabled={!multiNode}
-          className={pick('node', !multiNode)}
+          className={OPTION}
+          data-selected={where === 'node'}
           onClick={() => {
             setWhere('node')
           }}
         >
+          {where === 'node' ? <LiftCheck /> : null}
           <span className="flex items-center gap-1.5 font-medium">
             <ServerGlassIcon size="1.2em" aria-hidden="true" />
             {t('where.node')}
@@ -77,7 +72,7 @@ export function DatabaseWhereItRuns() {
           role="radio"
           aria-checked={false}
           disabled
-          className={pick('local', true)}
+          className={OPTION}
         >
           <span className="flex items-center gap-1.5 font-medium">
             <CloudGlassIcon size="1.2em" aria-hidden="true" />
@@ -87,7 +82,7 @@ export function DatabaseWhereItRuns() {
             {t('where.cloudSoon')}
           </span>
         </button>
-        <div className={cn(OPTION, 'border-border')}>
+        <div className={OPTION}>
           <span className="flex items-center gap-1.5 font-medium">
             <CloudGlassIcon size="1.2em" aria-hidden="true" />
             {t('where.hosted')}
