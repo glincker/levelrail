@@ -116,6 +116,19 @@ scripts/screenshots/refresh.sh --check origin/release/x     # explicit base
 
 It is `--changed --dry-run` with an exit code: 1 when a screen's sources changed since its last capture (the ids are printed), 0 otherwise. Recapture with `refresh.sh --ids <ids>` and commit the images with `manifest.hashes.json`. A screen with no stored hash counts as stale once its sources change. There is no CI job for this.
 
+## One source of truth
+
+`docs/assets/screenshots/` plus `scripts/screenshots/manifest.json` is the only place a screenshot is captured, edited or stored. The README and its translations, the docs and the scripts reference those paths and no others. Everything else is derived, never hand copied:
+
+```
+scripts/screenshots/publish.sh /path/to/out    # site WebPs (names from site-names.txt), README art inputs, canonical PNGs
+scripts/screenshots/check-single-source.sh     # read-only: lists duplicate images and references that point elsewhere
+```
+
+`publish.sh` writes only into the directory you pass (it refuses a path inside this repo), so point it at a checkout of the site or any scratch folder and copy from there. It never edits another repo. Run the check before a release next to `check-refs.sh`.
+
+The demo captures get a settled, full estate from `scripts/screenshots/demo-polish.py` (applied by `capture-demo.sh` to the scratch database only): healthy status everywhere, read and calm alerts, a served certificate check, builders, delivery metrics and build history. It never runs against a real instance.
+
 ## Files
 
 - `scripts/screenshots/shots.yml`: the `shot-scraper multi` config, one entry per PNG.

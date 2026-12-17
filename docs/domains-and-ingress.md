@@ -10,6 +10,8 @@ description: Automatic TLS, domain routing, WAF, rate limiting, and redirects, a
 
 <div className="flex flex-wrap items-center gap-2 not-prose"><span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white p-1.5 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/caddy/default.svg" alt="Caddy" title="Caddy" width="24" height="24" /></span><span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white p-1.5 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/letsencrypt/default.svg" alt="Let's Encrypt" title="Let's Encrypt" width="24" height="24" /></span><span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white p-1.5 ring-1 ring-black/10"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/cloudflare/default.svg" alt="Cloudflare" title="Cloudflare" width="24" height="24" /></span></div>
 
+<img src="/assets/screenshots/ingress-settings-light.png" alt="Ingress settings with the primary domain and Let's Encrypt certificate issuing" className="block dark:hidden" /><img src="/assets/screenshots/ingress-settings.png" alt="Ingress settings with the primary domain and Let's Encrypt certificate issuing" className="hidden dark:block" />
+
 Put an app on your own domain with HTTPS, redirects and access controls. No separate proxy to install. The shortest path, once a DNS A record points at your server and ports 80 and 443 are open:
 
 ```bash

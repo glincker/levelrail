@@ -6,6 +6,8 @@ description: Every service in Levelrail's one-click template catalog, grouped by
 
 Every entry in `internal/catalog.Templates` as of this build, grouped by category. This page exists so you can browse the full breadth of what's deployable in one click without opening the dashboard.
 
+<img src="/assets/screenshots/new-app-template-light.png" alt="New app page with the Template source selected and popular templates" className="block dark:hidden" /><img src="/assets/screenshots/new-app-template.png" alt="New app page with the Template source selected and popular templates" className="hidden dark:block" />
+
 <img src="/assets/screenshots/templates-catalog-light.png" alt="Levelrail service templates page: search box, category list with counts, and Deploy now cards" className="block dark:hidden" />
 <img src="/assets/screenshots/templates-catalog.png" alt="Levelrail service templates page: search box, category list with counts, and Deploy now cards" className="hidden dark:block" />
 

@@ -52,7 +52,7 @@
   width: 1440
   height: 900
   wait: 2500
-  javascript: "__CHROME_JS__; new Promise((done) => setTimeout(() => { window.scrollTo({top: 0, behavior: 'instant'}); setTimeout(done, 600); }, 1500))"
+  javascript: "__CHROME_JS__; new Promise((done) => setTimeout(() => { const box = [...document.querySelectorAll('div,section,table')].filter((e) => /203\\.0\\.113\\.21:9443/.test(e.textContent || '') && /198\\.51\\.100\\.34:9443/.test(e.textContent || '')).pop(); if (box) { box.scrollIntoView({block: 'start'}); } setTimeout(done, 700); }, 3500))"
 
 - output: __OUT_DIR__/alerts.png
   url: __BASE_URL__/alerts
@@ -209,6 +209,13 @@
 
 - output: __OUT_DIR__/new-app-template.png
   url: __BASE_URL__/apps/new?from=template
+  width: 1440
+  height: 640
+  wait: 3500
+  javascript: "__CHROME_JS__"
+
+- output: __OUT_DIR__/deploy-live-log.png
+  url: __BASE_URL__/apps/storefront-api/deploys/dep_storefront-api_009/logs
   width: 1440
   height: 900
   wait: 3500

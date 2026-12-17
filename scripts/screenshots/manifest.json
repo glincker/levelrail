@@ -450,7 +450,7 @@
         "web/src/components/Cert*.tsx"
       ],
       "usedIn": [
-        "pending: new screen, add the doc or site reference when it lands"
+        "docs/domain-certificates.md"
       ]
     },
     {
@@ -465,7 +465,7 @@
         "web/src/components/Cert*.tsx"
       ],
       "usedIn": [
-        "pending: new screen, add the doc or site reference when it lands"
+        "docs/domain-certificates.md"
       ]
     },
     {
@@ -480,7 +480,7 @@
         "web/src/components/*Ingress*.tsx"
       ],
       "usedIn": [
-        "pending: new screen, add the doc or site reference when it lands"
+        "docs/domains-and-ingress.md"
       ]
     },
     {
@@ -495,13 +495,13 @@
         "web/src/components/Cloudflare*.tsx"
       ],
       "usedIn": [
-        "pending: new screen, add the doc or site reference when it lands"
+        "docs/dns.md"
       ]
     },
     {
       "id": "new-app-template",
       "route": "/apps/new?from=template",
-      "viewport": "1440x900",
+      "viewport": "1440x640",
       "scenario": "calm",
       "out": "docs/assets/screenshots/new-app-template.png",
       "globs": [
@@ -510,7 +510,21 @@
         "web/src/components/NewApp*.tsx"
       ],
       "usedIn": [
-        "pending: new screen, add the doc or site reference when it lands"
+        "docs/template-catalog.md"
+      ]
+    },
+    {
+      "id": "deploy-live-log",
+      "route": "/apps/storefront-api/deploys/dep_storefront-api_009/logs",
+      "viewport": "1440x900",
+      "scenario": "calm",
+      "out": "docs/assets/screenshots/deploy-live-log.png",
+      "globs": [
+        "web/src/routes/apps/$name/deploys/*.tsx",
+        "web/src/components/deploys/**"
+      ],
+      "usedIn": [
+        "docs/features.md"
       ]
     }
   ],

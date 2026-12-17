@@ -140,6 +140,12 @@ else
   log "sqlite3 not found, skipping extra release seed"
 fi
 
+# Settled, full estate for the hero shots (marketing rows, then fictional polish).
+if command -v sqlite3 >/dev/null 2>&1 && [ "${DEMO_POLISH:-1}" = "1" ]; then
+  sqlite3 "$DATA_DIR/levelrail.db" <"$SCRIPT_DIR/demo-showcase-seed.sql" || log "showcase seed failed"
+  python3 "$SCRIPT_DIR/demo-polish.py" "$DATA_DIR" || log "demo polish failed, shots may show empty or warning states"
+fi
+
 if [ -n "${SEED_SQL:-}" ]; then
   sqlite3 "$DATA_DIR/levelrail.db" <"$SEED_SQL" || fail "SEED_SQL failed"
 fi
@@ -189,7 +195,7 @@ python3 - "$STORAGE_STATE" "$STATE_DARK" "$STATE_LIGHT" "$STATE_OLED" "$BASE_URL
 import json, os, sys
 src, dark, light, oled, origin = sys.argv[1:6]
 base = json.load(open(src))
-stored = json.loads(os.environ.get("EXTRA_STORAGE_JSON") or "{}")
+stored = {"shell.mode.dismissed": "1", "apps.viewMode.v1": "table", **json.loads(os.environ.get("EXTRA_STORAGE_JSON") or "{}")}
 managed = {"levelrail-theme", "demo.tour.dismissed.v1", *stored}
 for path, theme in ((dark, "dark"), (light, "light"), (oled, "oled")):
     state = dict(base)
@@ -215,7 +221,7 @@ PY
 # The banner is a role=status strip; the blocked-write toast lives in the
 # toast portal; the floating help bubble is the small fixed element in the
 # bottom-right corner. All are hidden with display:none so React keeps its nodes.
-CHROME_JS="(() => { const s = document.createElement('style'); s.textContent = '[data-slot=toast-portal],[data-slot=toast-viewport]{display:none !important}'; document.head.appendChild(s); document.querySelectorAll('[role=status]').forEach(e => { if (/read-only demo|live demo, fictional data/i.test(e.textContent || '')) e.style.display = 'none'; }); document.querySelectorAll('button,a,div').forEach(e => { const r = e.getBoundingClientRect(); if (getComputedStyle(e).position === 'fixed' && r.width < 90 && r.height < 90 && r.right > innerWidth - 100 && r.bottom > innerHeight - 100) e.style.display = 'none'; }); })()"
+CHROME_JS="(() => { const s = document.createElement('style'); s.textContent = '[data-slot=toast-portal],[data-slot=toast-viewport]{display:none !important}'; document.head.appendChild(s); document.querySelectorAll('section,div').forEach(e => { if (e.children.length < 12 && /Could you recover today/.test(e.textContent || '') && e.getBoundingClientRect().height < 260) e.style.display = 'none'; }); document.querySelectorAll('[role=status]').forEach(e => { if (/read-only demo|live demo, fictional data/i.test(e.textContent || '')) e.style.display = 'none'; }); document.querySelectorAll('button,a,div').forEach(e => { const r = e.getBoundingClientRect(); if (getComputedStyle(e).position === 'fixed' && r.width < 90 && r.height < 90 && r.right > innerWidth - 100 && r.bottom > innerHeight - 100) e.style.display = 'none'; }); })()"
 
 # Escape the sed replacement metacharacters that appear in the snippet.
 CHROME_JS_SED="${CHROME_JS//\\/\\\\}"

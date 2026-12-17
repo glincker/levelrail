@@ -200,7 +200,7 @@ function StartView({
             key={id}
             className={cn(
               'min-w-0 space-y-2 empty:hidden',
-              !HALF_WIDTH.includes(id) && '@4xl:col-span-2',
+              HALF_WIDTH.includes(id) ? '@4xl:*:h-full' : '@4xl:col-span-2',
             )}
           >
             <WidgetFrame
