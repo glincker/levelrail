@@ -1,3 +1,47 @@
 {
-  "title": "Importar"
+  "open": "Importar vários",
+  "title": "Importar certificados",
+  "description": "Solte uma pasta ou vários arquivos. Cada chave é pareada com seu certificado e a cadeia é anexada.",
+  "reading": "Lendo arquivos",
+  "drop": {
+    "title": "Solte aqui uma pasta ou vários arquivos",
+    "hint": "PEM, DER, PKCS#7 e arquivos combinados. As chaves ficam nesta aba até a importação.",
+    "folder": "Escolher pasta",
+    "files": "Escolher arquivos"
+  },
+  "table": "Certificados propostos",
+  "col": {
+    "use": "Importar",
+    "name": "Nome",
+    "covers": "Cobre",
+    "expires": "Expira",
+    "key": "Chave confere",
+    "chain": "Cadeia completa"
+  },
+  "use": "Importar {{name}}",
+  "rename": "Nome de {{name}}",
+  "yes": "Sim",
+  "no": "Não",
+  "none": "Nenhum certificado encontrado nesses arquivos.",
+  "hint": {
+    "noKey": "Nenhuma chave privada confere com este certificado. Adicione o arquivo da chave.",
+    "noIssuer": "Falta o certificado emissor. Adicione o intermediário.",
+    "expired": "Este certificado expirou."
+  },
+  "problem": {
+    "encrypted": "{{file}}: a chave tem senha. Remova a senha primeiro.",
+    "unsupported": "{{file}}: este tipo de chave não é suportado.",
+    "unreadable": "{{file}}: certificado ou chave ilegível.",
+    "empty": "{{file}}: nada para importar."
+  },
+  "loneKeys_one": "{{count}} chave sem certificado foi ignorada.",
+  "loneKeys_other": "{{count}} chaves sem certificado foram ignoradas.",
+  "validateAll": "Validar tudo",
+  "importN_one": "Importar {{count}}",
+  "importN_other": "Importar {{count}}",
+  "importing": "Importando {{done}} de {{total}}",
+  "imported": "Importado",
+  "failed": "Não foi possivel importar",
+  "summary": "{{ok}} importados, {{failed}} com falha",
+  "close": "Fechar"
 }

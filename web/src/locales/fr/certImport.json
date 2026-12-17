@@ -1,3 +1,47 @@
 {
-  "title": "Importer"
+  "open": "Importer plusieurs",
+  "title": "Importer des certificats",
+  "description": "Déposez un dossier ou plusieurs fichiers. Chaque clé est associée a son certificat et la chaîne est jointe.",
+  "reading": "Lecture des fichiers",
+  "drop": {
+    "title": "Déposez ici un dossier ou plusieurs fichiers",
+    "hint": "PEM, DER, PKCS#7 et fichiers combines. Les clés restent dans cet onglet jusqu'à l'import.",
+    "folder": "Choisir un dossier",
+    "files": "Choisir des fichiers"
+  },
+  "table": "Certificats proposés",
+  "col": {
+    "use": "Importer",
+    "name": "Nom",
+    "covers": "Couvre",
+    "expires": "Expire",
+    "key": "Clé associée",
+    "chain": "Chaîne complete"
+  },
+  "use": "Importer {{name}}",
+  "rename": "Nom de {{name}}",
+  "yes": "Oui",
+  "no": "Non",
+  "none": "Aucun certificat trouvé dans ces fichiers.",
+  "hint": {
+    "noKey": "Aucune clé privée ne correspond à ce certificat. Ajoutez son fichier de clé.",
+    "noIssuer": "Le certificat émetteur manque. Ajoutez l'intermédiaire.",
+    "expired": "Ce certificat a expiré."
+  },
+  "problem": {
+    "encrypted": "{{file}} : la clé est protégée par mot de passe. Retirez-le d'abord.",
+    "unsupported": "{{file}} : ce type de clé n'est pas pris en charge.",
+    "unreadable": "{{file}} : certificat ou clé illisible.",
+    "empty": "{{file}} : rien à importer."
+  },
+  "loneKeys_one": "{{count}} clé n'a pas de certificat et est ignoree.",
+  "loneKeys_other": "{{count}} clés n'ont pas de certificat et sont ignorees.",
+  "validateAll": "Tout valider",
+  "importN_one": "Importer {{count}}",
+  "importN_other": "Importer {{count}}",
+  "importing": "Import {{done}} sur {{total}}",
+  "imported": "Importé",
+  "failed": "Import impossible",
+  "summary": "{{ok}} importés, {{failed}} en échec",
+  "close": "Fermer"
 }

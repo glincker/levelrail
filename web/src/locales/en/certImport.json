@@ -1,3 +1,47 @@
 {
-  "title": "Import"
+  "open": "Import many",
+  "title": "Import certificates",
+  "description": "Drop a folder or many files. Each key is paired with its certificate and the chain is attached for you.",
+  "reading": "Reading files",
+  "drop": {
+    "title": "Drop a folder or many files here",
+    "hint": "PEM, DER, PKCS#7 and combined files. Keys stay in this browser tab until you import.",
+    "folder": "Choose a folder",
+    "files": "Choose files"
+  },
+  "table": "Proposed certificates",
+  "col": {
+    "use": "Import",
+    "name": "Name",
+    "covers": "Covers",
+    "expires": "Expires",
+    "key": "Key matched",
+    "chain": "Chain complete"
+  },
+  "use": "Import {{name}}",
+  "rename": "Name for {{name}}",
+  "yes": "Yes",
+  "no": "No",
+  "none": "No certificate was found in these files.",
+  "hint": {
+    "noKey": "No private key matches this certificate. Add its key file to import it.",
+    "noIssuer": "The issuing certificate is missing. Add the intermediate file.",
+    "expired": "This certificate has expired."
+  },
+  "problem": {
+    "encrypted": "{{file}}: the key is password protected. Remove the password first.",
+    "unsupported": "{{file}}: this key type is not supported.",
+    "unreadable": "{{file}}: not a readable certificate or key.",
+    "empty": "{{file}}: nothing to import."
+  },
+  "loneKeys_one": "{{count}} key has no certificate and is ignored.",
+  "loneKeys_other": "{{count}} keys have no certificate and are ignored.",
+  "validateAll": "Validate all",
+  "importN_one": "Import {{count}}",
+  "importN_other": "Import {{count}}",
+  "importing": "Importing {{done}} of {{total}}",
+  "imported": "Imported",
+  "failed": "Could not import",
+  "summary": "{{ok}} imported, {{failed}} failed",
+  "close": "Close"
 }

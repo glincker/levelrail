@@ -1,3 +1,47 @@
 {
-  "title": "Importar"
+  "open": "Importar varios",
+  "title": "Importar certificados",
+  "description": "Suelta una carpeta o muchos archivos. Cada clavese empareja con su certificado y se adjunta la cadena.",
+  "reading": "Leyendo archivos",
+  "drop": {
+    "title": "Suelta aquí una carpeta o muchos archivos",
+    "hint": "PEM, DER, PKCS#7 y archivos combinados. Las claves se quedan en esta pestaña hasta importar.",
+    "folder": "Elegir carpeta",
+    "files": "Elegir archivos"
+  },
+  "table": "Certificados propuestos",
+  "col": {
+    "use": "Importar",
+    "name": "Nombre",
+    "covers": "Cubre",
+    "expires": "Caduca",
+    "key": "Clave coincide",
+    "chain": "Cadena completa"
+  },
+  "use": "Importar {{name}}",
+  "rename": "Nombre de {{name}}",
+  "yes": "Sí",
+  "no": "No",
+  "none": "No se encontró ningun certificado en estos archivos.",
+  "hint": {
+    "noKey": "Ninguna clave privada coincide con este certificado. Añadesu archivo de clave.",
+    "noIssuer": "Falta el certificado emisor. Añade el intermedio.",
+    "expired": "Este certificado ha caducado."
+  },
+  "problem": {
+    "encrypted": "{{file}}: la clave tiene contraseña. Quítala primero.",
+    "unsupported": "{{file}}: este tipo de clave no es compatible.",
+    "unreadable": "{{file}}: no es un certificado ni una clave legible.",
+    "empty": "{{file}}: nada que importar."
+  },
+  "loneKeys_one": "{{count}} clave no tiene certificado y se ignora.",
+  "loneKeys_other": "{{count}} claves no tienen certificado y se ignoran.",
+  "validateAll": "Validar todo",
+  "importN_one": "Importar {{count}}",
+  "importN_other": "Importar {{count}}",
+  "importing": "Importando {{done}} de {{total}}",
+  "imported": "Importado",
+  "failed": "No se pudo importar",
+  "summary": "{{ok}} importados, {{failed}} con error",
+  "close": "Cerrar"
 }

@@ -1,3 +1,47 @@
 {
-  "title": "Importieren"
+  "open": "Viele importieren",
+  "title": "Zertifikate importieren",
+  "description": "Ordner oder viele Dateien ablegen. Jeder Schlüssel wird seinem Zertifikat zugeordnet und die Kette angehängt.",
+  "reading": "Dateien werden gelesen",
+  "drop": {
+    "title": "Ordner oder viele Dateien hier ablegen",
+    "hint": "PEM, DER, PKCS#7 und kombinierte Dateien. Schlüssel bleiben bis zum Import in diesem Browser-Tab.",
+    "folder": "Ordner wählen",
+    "files": "Dateien wählen"
+  },
+  "table": "Vorgeschlagene Zertifikate",
+  "col": {
+    "use": "Import",
+    "name": "Name",
+    "covers": "Deckt ab",
+    "expires": "Läuft ab",
+    "key": "Schlüssel passt",
+    "chain": "Kette komplett"
+  },
+  "use": "{{name}} importieren",
+  "rename": "Name für {{name}}",
+  "yes": "Ja",
+  "no": "Nein",
+  "none": "In diesen Dateien wurde kein Zertifikat gefunden.",
+  "hint": {
+    "noKey": "Kein privater Schlüssel passt zu diesem Zertifikat. Schlüsseldatei hinzufügen.",
+    "noIssuer": "Das ausstellende Zertifikat fehlt. Zwischenzertifikat hinzufügen.",
+    "expired": "Dieses Zertifikat ist abgelaufen."
+  },
+  "problem": {
+    "encrypted": "{{file}}: Der Schlüssel ist passwortgeschützt. Passwort zuerst entfernen.",
+    "unsupported": "{{file}}: Dieser Schlüsseltyp wird nicht unterstützt.",
+    "unreadable": "{{file}}: Kein lesbares Zertifikat oder Schlüssel.",
+    "empty": "{{file}}: Nichts zu importieren."
+  },
+  "loneKeys_one": "{{count}} Schlüssel hat kein Zertifikat und wird ignoriert.",
+  "loneKeys_other": "{{count}} Schlüssel haben kein Zertifikat und werden ignoriert.",
+  "validateAll": "Alle prüfen",
+  "importN_one": "{{count}} importieren",
+  "importN_other": "{{count}} importieren",
+  "importing": "Import {{done}} von {{total}}",
+  "imported": "Importiert",
+  "failed": "Import nicht möglich",
+  "summary": "{{ok}} importiert, {{failed}} fehlgeschlagen",
+  "close": "Schließen"
 }
