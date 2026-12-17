@@ -1,6 +1,8 @@
 package api
 
 import (
+	"context"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -8,6 +10,9 @@ import (
 	"strconv"
 	"strings"
 
+	"golang.org/x/net/idna"
+
+	"github.com/glincker/levelrail/internal/envredact"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -79,19 +84,12 @@ func addTunnelNode(g *topologyGraph, enabled bool) {
 
 // addFirewallNode summarizes stored host and edge rules: a total count and
 // the distinct allowed ports, capped at portMax.
-func addFirewallNode(g *topologyGraph, host []store.FirewallRule, edgeCount, portMax int) {
-	total := len(host) + edgeCount
+func addFirewallNode(g *topologyGraph, hostCount int, ports []int, edgeCount, portMax int) {
+	total := hostCount + edgeCount
 	if total == 0 {
 		return
 	}
-	seen := map[int]bool{}
-	var ports []int
-	for _, r := range host {
-		if r.Action == store.FirewallRuleActionAllow && r.Port > 0 && !seen[r.Port] {
-			seen[r.Port] = true
-			ports = append(ports, r.Port)
-		}
-	}
+	ports = append([]int(nil), ports...)
 	sort.Ints(ports)
 	if len(ports) > portMax {
 		ports = ports[:portMax]
@@ -110,20 +108,102 @@ func addFirewallNode(g *topologyGraph, host []store.FirewallRule, edgeCount, por
 	sortTopologyGraph(g)
 }
 
-// externalHost returns only the lowercase hostname of a URL-shaped env
-// value. Userinfo, path, query and port are dropped; anything that is not a
-// URL with an outside multi-label host yields false.
+// firewallRuleSummarizer is the bounded count the store offers, so the
+// topology never loads every rule row just to count them.
+type firewallRuleSummarizer interface {
+	FirewallRuleSummary(ctx context.Context, portMax int) (int, []int, error)
+}
+
+func allowedPorts(rules []store.FirewallRule) []int {
+	seen := map[int]bool{}
+	var ports []int
+	for _, r := range rules {
+		if r.Action == store.FirewallRuleActionAllow && r.Port > 0 && !seen[r.Port] {
+			seen[r.Port] = true
+			ports = append(ports, r.Port)
+		}
+	}
+	return ports
+}
+
+func (rt *Router) firewallSummary(ctx context.Context, portMax int) (int, []int) {
+	if rt.firewallRules == nil {
+		return 0, nil
+	}
+	if s, ok := rt.firewallRules.(firewallRuleSummarizer); ok {
+		if n, ports, err := s.FirewallRuleSummary(ctx, portMax); err == nil {
+			return n, ports
+		}
+		return 0, nil
+	}
+	rows, err := rt.firewallRules.ListFirewallRules(ctx)
+	if err != nil {
+		return 0, nil
+	}
+	return len(rows), allowedPorts(rows)
+}
+
+// topologyPrivateSuffixes are names that never point at an outside service:
+// RFC 6761 and RFC 8375 special-use zones plus common private DNS zones.
+var topologyPrivateSuffixes = []string{
+	".local", ".internal", ".localhost", ".test", ".example", ".invalid", ".arpa",
+	".svc", ".lan", ".corp", ".localdomain", ".home", ".intranet", ".private",
+}
+
+// normalizeTopologyHost lowercases, drops a trailing dot and converts to
+// punycode so equal names compare equal; false for names that cannot convert.
+func normalizeTopologyHost(h string) (string, bool) {
+	h = strings.TrimSuffix(strings.ToLower(strings.TrimSpace(h)), ".")
+	if h == "" {
+		return "", false
+	}
+	a, err := idna.Lookup.ToASCII(h)
+	if err != nil || a == "" {
+		return "", false
+	}
+	return strings.ToLower(a), true
+}
+
+// naiveAuthority is the text between "://" and the first path, query or
+// fragment mark, used to catch values url.Parse reads differently.
+func naiveAuthority(raw string) string {
+	rest := raw[strings.Index(raw, "://")+3:]
+	if i := strings.IndexAny(rest, "/?#"); i >= 0 {
+		rest = rest[:i]
+	}
+	return rest
+}
+
+// externalHost returns only the hostname of a URL-shaped env value. Values
+// with userinfo or a fragment, IP literals, and private or special-use
+// names yield false, as does anything url.Parse reads ambiguously.
 func externalHost(raw string) (string, bool) {
+	raw = strings.TrimSpace(raw)
 	if !strings.Contains(raw, "://") {
 		return "", false
 	}
-	u, err := url.Parse(strings.TrimSpace(raw))
-	if err != nil {
+	u, err := url.Parse(raw)
+	if err != nil || u.User != nil || u.Fragment != "" || strings.Contains(raw, "#") {
 		return "", false
 	}
-	h := strings.ToLower(u.Hostname())
-	if h == "" || !strings.Contains(h, ".") || strings.HasSuffix(h, ".local") || strings.HasSuffix(h, ".internal") {
+	if !strings.EqualFold(naiveAuthority(raw), u.Host) {
 		return "", false
+	}
+	if net.ParseIP(u.Hostname()) != nil {
+		return "", false
+	}
+	h, ok := normalizeTopologyHost(u.Hostname())
+	if !ok || !strings.Contains(h, ".") || net.ParseIP(h) != nil {
+		return "", false
+	}
+	// A numeric last label is an IP shorthand such as 10.1, never a public name.
+	if _, err := strconv.Atoi(h[strings.LastIndex(h, ".")+1:]); err == nil {
+		return "", false
+	}
+	for _, suf := range topologyPrivateSuffixes {
+		if strings.HasSuffix(h, suf) {
+			return "", false
+		}
 	}
 	return h, true
 }
@@ -139,7 +219,9 @@ func addExternalNodes(g *topologyGraph, services []store.DesiredService, scanMax
 		case TopologyKindApp:
 			visible[n.Label] = true
 		case TopologyKindDomain:
-			own[strings.ToLower(n.Label)] = true
+			if d, ok := normalizeTopologyHost(n.Label); ok {
+				own[d] = true
+			}
 		}
 	}
 	refs := map[string]map[string]bool{}
@@ -184,6 +266,46 @@ func addExternalNodes(g *topologyGraph, services []store.DesiredService, scanMax
 	sortTopologyGraph(g)
 }
 
+// externalEnvSources keeps only env values a read surface would show this
+// caller: masked keys never become hosts, an unreadable settings row hides
+// that app, and a restricted agent sees no production app env.
+func (rt *Router) externalEnvSources(r *http.Request, services []store.DesiredService) []store.DesiredService {
+	settings, settingsOK := rt.appOverridesForList(r.Context())
+	if !settingsOK {
+		return nil
+	}
+	_, restricted := rt.restrictedAgent(r)
+	var kinds map[string]string
+	if restricted {
+		apps := make([]appListResource, len(services))
+		for i, s := range services {
+			apps[i].Name = s.Name
+		}
+		k, err := rt.agentAppEnvironmentKinds(r.Context(), apps)
+		if err != nil {
+			return nil
+		}
+		kinds = k
+	}
+	out := make([]store.DesiredService, 0, len(services))
+	for _, s := range services {
+		if restricted {
+			if kind, ok := kinds[s.Name]; !ok || kind == agentProductionEnvKind {
+				continue
+			}
+		}
+		overrides := settings[s.Name].SensitiveOverrides
+		env := make(map[string]string, len(s.Env))
+		for k, v := range s.Env {
+			if _, m := envredact.Value(k, v, overrides); !m.ValueRedacted {
+				env[k] = v
+			}
+		}
+		out = append(out, store.DesiredService{Name: s.Name, Env: env})
+	}
+	return out
+}
+
 // addBoundaryNodes wires the three kinds in. Tunnel and firewall read
 // settings only a root caller may see, so for anyone else they are skipped
 // without a placeholder or count.
@@ -194,19 +316,15 @@ func (rt *Router) addBoundaryNodes(r *http.Request, g *topologyGraph, services [
 				addTunnelNode(g, s.Enabled)
 			}
 		}
-		var rules []store.FirewallRule
-		if rt.firewallRules != nil {
-			if rows, err := rt.firewallRules.ListFirewallRules(r.Context()); err == nil {
-				rules = rows
-			}
-		}
+		portMax := topologyFirewallPortMax()
+		hostCount, ports := rt.firewallSummary(r.Context(), portMax)
 		edgeCount := 0
 		if rt.edgeFW.store != nil {
 			if c, err := rt.edgeFW.store.CountEdgeFirewallRules(r.Context()); err == nil {
 				edgeCount = c
 			}
 		}
-		addFirewallNode(g, rules, edgeCount, topologyFirewallPortMax())
+		addFirewallNode(g, hostCount, ports, edgeCount, portMax)
 	}
-	addExternalNodes(g, services, topologyEnvScanMax(), topologyExternalMax())
+	addExternalNodes(g, rt.externalEnvSources(r, services), topologyEnvScanMax(), topologyExternalMax())
 }

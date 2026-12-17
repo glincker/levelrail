@@ -100,6 +100,42 @@ func (db *DB) ListFirewallRules(ctx context.Context) ([]FirewallRule, error) {
 	return out, nil
 }
 
+// FirewallRuleSummary returns the total rule count and up to portMax
+// distinct allowed ports, ascending, without loading every row.
+func (db *DB) FirewallRuleSummary(ctx context.Context, portMax int) (int, []int, error) {
+	var total int
+	if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM firewall_rules`).Scan(&total); err != nil {
+		return 0, nil, fmt.Errorf("store: count firewall rules: %w", err)
+	}
+	if portMax <= 0 {
+		return total, nil, nil
+	}
+	rows, err := db.QueryContext(ctx, `
+		SELECT DISTINCT port FROM firewall_rules
+		WHERE action = ? AND port > 0
+		ORDER BY port
+		LIMIT ?
+	`, string(FirewallRuleActionAllow), portMax)
+	if err != nil {
+		return 0, nil, fmt.Errorf("store: list firewall rule ports: %w", err)
+	}
+	defer func() {
+		_ = rows.Close()
+	}()
+	var ports []int
+	for rows.Next() {
+		var p int
+		if err := rows.Scan(&p); err != nil {
+			return 0, nil, fmt.Errorf("store: scan firewall rule port: %w", err)
+		}
+		ports = append(ports, p)
+	}
+	if err := rows.Err(); err != nil {
+		return 0, nil, fmt.Errorf("store: iterate firewall rule ports: %w", err)
+	}
+	return total, ports, nil
+}
+
 // DeleteFirewallRule removes a firewall rule row. It does not itself
 // touch the host's ufw state: internal/reconcile/firewall's next pass
 // removes the matching rule from ufw once it sees it's no longer

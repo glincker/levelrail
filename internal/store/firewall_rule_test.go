@@ -94,3 +94,27 @@ func TestDeleteFirewallRule_NotFound(t *testing.T) {
 		t.Fatalf("DeleteFirewallRule() error = %v, want ErrFirewallRuleNotFound", err)
 	}
 }
+
+func TestFirewallRuleSummary_CountAndCappedPorts(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	rules := []FirewallRule{
+		{ID: "fw1", Port: 443, Protocol: "tcp", Action: FirewallRuleActionAllow, CreatedAt: "2026-10-01T00:00:01Z"},
+		{ID: "fw2", Port: 22, Protocol: "tcp", Action: FirewallRuleActionAllow, CreatedAt: "2026-10-01T00:00:02Z"},
+		{ID: "fw3", Port: 22, Protocol: "udp", Action: FirewallRuleActionAllow, CreatedAt: "2026-10-01T00:00:03Z"},
+		{ID: "fw4", Port: 80, Protocol: "tcp", Action: FirewallRuleActionAllow, CreatedAt: "2026-10-01T00:00:04Z"},
+		{ID: "fw5", Port: 9, Protocol: "tcp", Action: FirewallRuleActionDeny, CreatedAt: "2026-10-01T00:00:05Z"},
+	}
+	for _, r := range rules {
+		if err := db.SaveFirewallRule(ctx, r); err != nil {
+			t.Fatalf("SaveFirewallRule(%s) error = %v", r.ID, err)
+		}
+	}
+	total, ports, err := db.FirewallRuleSummary(ctx, 2)
+	if err != nil {
+		t.Fatalf("FirewallRuleSummary() error = %v", err)
+	}
+	if total != 5 || len(ports) != 2 || ports[0] != 22 || ports[1] != 80 {
+		t.Fatalf("FirewallRuleSummary() = %d %v, want 5 [22 80]", total, ports)
+	}
+}
