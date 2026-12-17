@@ -5,8 +5,8 @@ services:
         entrypoint: ["/bin/sh", "-ec"]
         command:
             - |
-              /nakama/nakama migrate up --database.address "nakama:$DB_PASSWORD@db:5432/nakama"
-              exec /nakama/nakama --database.address "nakama:$DB_PASSWORD@db:5432/nakama" --socket.server_key "$SERVER_KEY" --session.encryption_key "$SESSION_KEY" --runtime.http_key "$HTTP_KEY" --console.username admin --console.password "$CONSOLE_PASSWORD"
+              /nakama/nakama migrate up --database.address "nakama:`printenv DB_PASSWORD`@db:5432/nakama"
+              exec /nakama/nakama --database.address "nakama:`printenv DB_PASSWORD`@db:5432/nakama" --socket.server_key "`printenv SERVER_KEY`" --session.encryption_key "`printenv SESSION_KEY`" --runtime.http_key "`printenv HTTP_KEY`" --console.username admin --console.password "`printenv CONSOLE_PASSWORD`"
         environment:
             DB_PASSWORD: ${SERVICE_PASSWORD_32_DB_PASSWORD}
             SERVER_KEY: ${SERVICE_PASSWORD_32_SERVER_KEY}
