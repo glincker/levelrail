@@ -148,7 +148,19 @@
     "cancelLabel": "Annuler la demande {{name}}",
     "cancelDescription": "La clé privée de cette demande est effacée. Un certificat signé pour elle ne pourra plus être utilisé.",
     "empty": "Aucune demande n’attend de certificat signé.",
-    "dropHint": "Certificat signé et chaîne. PEM, DER ou PFX."
+    "dropHint": "Certificat signé et chaîne. PEM, DER ou PFX.",
+    "status": {
+      "expired": "Expirée",
+      "cancelled": "Annulée"
+    },
+    "expiredHint": "La clé privée a été effacée. Créez une nouvelle demande pour obtenir un certificat.",
+    "remove": "Retirer",
+    "removeLabel": "Retirer la demande {{name}}",
+    "removeDescription": "La demande est retirée de la liste. Cette action est irréversible.",
+    "hidePast": "Masquer les anciennes demandes",
+    "showPast_one": "Afficher {{count}} ancienne demande",
+    "showPast_many": "Afficher {{count}} anciennes demandes",
+    "showPast_other": "Afficher {{count}} anciennes demandes"
   },
   "emptyTitle": "Aucun certificat téléversé",
   "row": {

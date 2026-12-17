@@ -147,7 +147,18 @@
     "cancelLabel": "Cancel request {{name}}",
     "cancelDescription": "The private key of this request is erased. A certificate signed for it can no longer be used.",
     "empty": "No request is waiting for a signed certificate.",
-    "dropHint": "Signed certificate and chain. PEM, DER or PFX."
+    "dropHint": "Signed certificate and chain. PEM, DER or PFX.",
+    "status": {
+      "expired": "Expired",
+      "cancelled": "Cancelled"
+    },
+    "expiredHint": "The private key was wiped. Create a new request to get a certificate.",
+    "remove": "Remove",
+    "removeLabel": "Remove request {{name}}",
+    "removeDescription": "This removes the request from the list. It cannot be undone.",
+    "hidePast": "Hide past requests",
+    "showPast_one": "Show {{count}} past request",
+    "showPast_other": "Show {{count}} past requests"
   },
   "emptyTitle": "No certificates uploaded yet",
   "row": {

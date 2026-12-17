@@ -147,7 +147,18 @@
     "cancelLabel": "Anfrage {{name}} abbrechen",
     "cancelDescription": "Der private Schlüssel dieser Anfrage wird gelöscht. Ein dafür signiertes Zertifikat ist dann unbrauchbar.",
     "empty": "Keine Anfrage wartet auf ein signiertes Zertifikat.",
-    "dropHint": "Signiertes Zertifikat und Kette. PEM, DER oder PFX."
+    "dropHint": "Signiertes Zertifikat und Kette. PEM, DER oder PFX.",
+    "status": {
+      "expired": "Abgelaufen",
+      "cancelled": "Abgebrochen"
+    },
+    "expiredHint": "Der private Schlüssel wurde gelöscht. Erstellen Sie eine neue Anfrage, um ein Zertifikat zu erhalten.",
+    "remove": "Entfernen",
+    "removeLabel": "Anfrage {{name}} entfernen",
+    "removeDescription": "Dadurch wird die Anfrage aus der Liste entfernt. Dies kann nicht rückgängig gemacht werden.",
+    "hidePast": "Frühere Anfragen ausblenden",
+    "showPast_one": "{{count}} frühere Anfrage anzeigen",
+    "showPast_other": "{{count}} frühere Anfragen anzeigen"
   },
   "emptyTitle": "Noch keine Zertifikate hochgeladen",
   "row": {

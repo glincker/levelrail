@@ -146,7 +146,17 @@
     "cancelLabel": "取消申请 {{name}}",
     "cancelDescription": "此申请的私钥将被删除。为其签发的证书将无法再使用。",
     "empty": "没有等待签发证书的申请。",
-    "dropHint": "已签名的证书和证书链。支持 PEM、DER 或 PFX。"
+    "dropHint": "已签名的证书和证书链。支持 PEM、DER 或 PFX。",
+    "status": {
+      "expired": "已过期",
+      "cancelled": "已取消"
+    },
+    "expiredHint": "私钥已清除。请创建新的请求以获取证书。",
+    "remove": "移除",
+    "removeLabel": "移除请求 {{name}}",
+    "removeDescription": "这会将该请求从列表中移除，且无法撤销。",
+    "hidePast": "隐藏历史请求",
+    "showPast_other": "显示 {{count}} 个历史请求"
   },
   "emptyTitle": "尚未上传证书",
   "row": {

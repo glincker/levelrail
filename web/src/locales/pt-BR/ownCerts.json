@@ -148,7 +148,19 @@
     "cancelLabel": "Cancelar a solicitação {{name}}",
     "cancelDescription": "A chave privada desta solicitação é apagada. Um certificado assinado para ela não poderá mais ser usado.",
     "empty": "Nenhuma solicitação aguarda certificado assinado.",
-    "dropHint": "Certificado assinado e cadeia. PEM, DER ou PFX."
+    "dropHint": "Certificado assinado e cadeia. PEM, DER ou PFX.",
+    "status": {
+      "expired": "Expirada",
+      "cancelled": "Cancelada"
+    },
+    "expiredHint": "A chave privada foi apagada. Crie uma nova solicitação para obter um certificado.",
+    "remove": "Remover",
+    "removeLabel": "Remover a solicitação {{name}}",
+    "removeDescription": "Isso remove a solicitação da lista. Não é possível desfazer.",
+    "hidePast": "Ocultar solicitações anteriores",
+    "showPast_one": "Mostrar {{count}} solicitação anterior",
+    "showPast_many": "Mostrar {{count}} solicitações anteriores",
+    "showPast_other": "Mostrar {{count}} solicitações anteriores"
   },
   "emptyTitle": "Nenhum certificado enviado ainda",
   "row": {

@@ -148,7 +148,19 @@
     "cancelLabel": "Cancelar la solicitud {{name}}",
     "cancelDescription": "La clave privada de esta solicitud se borra. Un certificado firmado para ella ya no servirá.",
     "empty": "Ninguna solicitud espera un certificado firmado.",
-    "dropHint": "Certificado firmado y cadena. PEM, DER o PFX."
+    "dropHint": "Certificado firmado y cadena. PEM, DER o PFX.",
+    "status": {
+      "expired": "Caducada",
+      "cancelled": "Cancelada"
+    },
+    "expiredHint": "La clave privada se borró. Cree una nueva solicitud para obtener un certificado.",
+    "remove": "Quitar",
+    "removeLabel": "Quitar la solicitud {{name}}",
+    "removeDescription": "Esto quita la solicitud de la lista. No se puede deshacer.",
+    "hidePast": "Ocultar solicitudes anteriores",
+    "showPast_one": "Mostrar {{count}} solicitud anterior",
+    "showPast_many": "Mostrar {{count}} solicitudes anteriores",
+    "showPast_other": "Mostrar {{count}} solicitudes anteriores"
   },
   "emptyTitle": "Aún no hay certificados subidos",
   "row": {

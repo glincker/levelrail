@@ -146,7 +146,17 @@
     "cancelLabel": "リクエスト {{name}} を取り消す",
     "cancelDescription": "このリクエストの秘密鍵は消去されます。署名された証明書は使えなくなります。",
     "empty": "署名済み証明書を待つリクエストはありません。",
-    "dropHint": "署名済み証明書とチェーン。PEM、DER、PFX に対応。"
+    "dropHint": "署名済み証明書とチェーン。PEM、DER、PFX に対応。",
+    "status": {
+      "expired": "期限切れ",
+      "cancelled": "キャンセル済み"
+    },
+    "expiredHint": "秘密鍵は消去されました。証明書を取得するには新しいリクエストを作成してください。",
+    "remove": "削除",
+    "removeLabel": "リクエスト {{name}} を削除",
+    "removeDescription": "このリクエストを一覧から削除します。元に戻せません。",
+    "hidePast": "過去のリクエストを隠す",
+    "showPast_other": "過去のリクエストを {{count}} 件表示"
   },
   "emptyTitle": "証明書はまだアップロードされていません",
   "row": {

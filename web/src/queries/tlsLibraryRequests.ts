@@ -87,4 +87,18 @@ export function useCancelCertRequest() {
   })
 }
 
+/** Removes a cancelled or expired row. The server refuses any other status. */
+export function useRemoveCertRequest() {
+  return useApiMutation({
+    meta: { errorToast: false },
+    fn: async (id: string) => {
+      await ensureOk(
+        await fetch(`${requestPath(id)}/record`, { method: 'DELETE' }),
+        'remove request',
+      )
+    },
+    invalidate: [requestsKey],
+  })
+}
+
 // ref: 774bde187656

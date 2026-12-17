@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { CertificateGlassIcon, LinkGlassIcon } from '@thesvg/ui-react'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import {
@@ -24,6 +25,7 @@ import {
   useCancelCertRequest,
   useCompleteCertRequest,
   useCreateCertRequest,
+  useRemoveCertRequest,
   type CertRequest,
   type KeyAlgorithm,
 } from '../../queries/tlsLibraryRequests'
@@ -284,19 +286,100 @@ function CompleteForm({
   )
 }
 
+function RequestLabel({ request }: { request: CertRequest }) {
+  return (
+    <>
+      <span className="font-medium">{request.name}</span>{' '}
+      <span className="text-xs text-muted-foreground">
+        {(request.sans ?? []).join(', ')}
+      </span>
+    </>
+  )
+}
+
+function PastRequests({
+  items,
+  onRemove,
+}: {
+  items: CertRequest[]
+  onRemove: (r: CertRequest) => void
+}) {
+  const { t } = useTranslation('ownCerts')
+  const [shown, setShown] = useState(false)
+  return (
+    <div className="space-y-1">
+      <Button
+        type="button"
+        size="sm"
+        variant="ghost"
+        aria-expanded={shown}
+        aria-controls="cert-requests-past"
+        onClick={() => {
+          setShown(!shown)
+        }}
+      >
+        {shown
+          ? t('request.hidePast')
+          : t('request.showPast', { count: items.length })}
+      </Button>
+      <ul
+        id="cert-requests-past"
+        hidden={!shown}
+        className="max-h-48 divide-y divide-border overflow-y-auto"
+      >
+        {items.map((r) => (
+          <li
+            key={r.id}
+            className="flex flex-wrap items-center justify-between gap-2 py-1.5 text-sm"
+          >
+            <span className="min-w-0 flex-1 break-all">
+              <RequestLabel request={r} />{' '}
+              <Badge variant="muted">{t(`request.status.${r.status}`)}</Badge>
+              {r.status === 'expired' ? (
+                <span className="block text-xs text-muted-foreground">
+                  {t('request.expiredHint')}
+                </span>
+              ) : null}
+            </span>
+            <Button
+              size="sm"
+              variant="outline"
+              writeAction
+              aria-label={t('request.removeLabel', { name: r.name })}
+              onClick={() => {
+                onRemove(r)
+              }}
+            >
+              {t('request.remove')}
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 type Open =
-  { kind: 'new' } | { kind: 'complete' | 'cancel'; request: CertRequest } | null
+  | { kind: 'new' }
+  | { kind: 'complete' | 'cancel' | 'remove'; request: CertRequest }
+  | null
 
 /** Ask a company CA for a certificate: the private key never leaves the server. */
 export function CertRequestPanel() {
   const { t } = useTranslation('ownCerts')
   const list = useQuery(certRequestsQueryOptions())
   const cancel = useCancelCertRequest()
+  const remove = useRemoveCertRequest()
   const [open, setOpen] = useState<Open>(null)
-  const pending = (list.data?.items ?? []).filter((r) => r.status === 'pending')
+  const items = list.data?.items ?? []
+  const pending = items.filter((r) => r.status === 'pending')
+  const past = items.filter(
+    (r) => r.status === 'cancelled' || r.status === 'expired',
+  )
   const close = () => {
     setOpen(null)
     cancel.reset()
+    remove.reset()
   }
 
   return (
@@ -333,10 +416,7 @@ export function CertRequestPanel() {
               className="flex flex-wrap items-center justify-between gap-2 py-1.5 text-sm"
             >
               <span className="min-w-0 break-all">
-                <span className="font-medium">{r.name}</span>{' '}
-                <span className="text-xs text-muted-foreground">
-                  {(r.sans ?? []).join(', ')}
-                </span>
+                <RequestLabel request={r} />
               </span>
               <span className="flex flex-wrap gap-1">
                 <Button
@@ -375,6 +455,14 @@ export function CertRequestPanel() {
           ))}
         </ul>
       )}
+      {!list.isError && past.length > 0 ? (
+        <PastRequests
+          items={past}
+          onRemove={(request) => {
+            setOpen({ kind: 'remove', request })
+          }}
+        />
+      ) : null}
       <Dialog
         open={open?.kind === 'new' || open?.kind === 'complete'}
         onOpenChange={(next) => {
@@ -412,6 +500,24 @@ export function CertRequestPanel() {
         onConfirm={() => {
           if (open?.kind !== 'cancel') return
           cancel.mutate(open.request.id, { onSuccess: close })
+        }}
+      />
+      <ConfirmDialog
+        open={open?.kind === 'remove'}
+        onOpenChange={(next) => {
+          if (!next) close()
+        }}
+        tone="destructive"
+        title={t('request.removeLabel', {
+          name: open?.kind === 'remove' ? open.request.name : '',
+        })}
+        description={t('request.removeDescription')}
+        confirmLabel={t('request.remove')}
+        pending={remove.isPending}
+        error={remove.error?.message}
+        onConfirm={() => {
+          if (open?.kind !== 'remove') return
+          remove.mutate(open.request.id, { onSuccess: close })
         }}
       />
     </section>
