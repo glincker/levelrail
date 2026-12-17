@@ -11,6 +11,7 @@ import (
 
 // tlsHostApps maps certificate hosts to the apps serving them; a wildcard covers every owned host under it.
 func tlsHostApps(owners map[string][]string, hosts []string) []string {
+	// ref: 16be22b71291
 	seen := map[string]bool{}
 	for _, h := range hosts {
 		h = strings.ToLower(strings.TrimSpace(h))
