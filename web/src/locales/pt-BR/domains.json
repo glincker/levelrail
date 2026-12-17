@@ -2009,6 +2009,34 @@
       "dns01": "Estado do desafio DNS",
       "cloudflare": "Endereços via Cloudflare",
       "hsts": "Ativar HSTS"
+    },
+    "suggest": {
+      "placeholder": "Escolha ou digite um domínio",
+      "list": "Domínios sugeridos",
+      "emailList": "Endereços sugeridos",
+      "checking": "Verificando DNS",
+      "live": "Ativo",
+      "addName": "Adicione um nome",
+      "create": "Crie:",
+      "copy": "Copiar registro DNS",
+      "copied": "Registro DNS copiado",
+      "verdict": {
+        "here": "Aponta para cá",
+        "elsewhere": "Aponta para outro lugar",
+        "missing": "Sem registro DNS",
+        "unknown": "Resolve"
+      },
+      "reason": {
+        "visiting": "Você está nele agora",
+        "serverHost": "Endereço do servidor",
+        "automatic": "Endereço automático",
+        "zone": "Zona {{provider}}",
+        "appsBase": "Domínio base dos apps",
+        "previewZone": "Zona de prévias",
+        "routed": "Usado pelos seus apps",
+        "account": "Sua conta",
+        "firstAdmin": "Primeiro admin"
+      }
     }
   }
 }

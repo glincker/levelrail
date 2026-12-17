@@ -1985,6 +1985,34 @@
       "dns01": "DNS チャレンジの状態",
       "cloudflare": "Cloudflare の訪問者アドレス",
       "hsts": "HSTS をオン"
+    },
+    "suggest": {
+      "placeholder": "ドメインを選択または入力",
+      "list": "ドメインの候補",
+      "emailList": "アドレスの候補",
+      "checking": "DNS を確認中",
+      "live": "稼働中",
+      "addName": "名前を追加",
+      "create": "作成:",
+      "copy": "DNS レコードをコピー",
+      "copied": "DNS レコードをコピーしました",
+      "verdict": {
+        "here": "このサーバーを指しています",
+        "elsewhere": "別の場所を指しています",
+        "missing": "DNS レコードなし",
+        "unknown": "解決済み"
+      },
+      "reason": {
+        "visiting": "現在アクセス中",
+        "serverHost": "サーバーのアドレス",
+        "automatic": "自動アドレス",
+        "zone": "{{provider}} ゾーン",
+        "appsBase": "アプリのベースドメイン",
+        "previewZone": "プレビューゾーン",
+        "routed": "アプリで使用中",
+        "account": "あなたのアカウント",
+        "firstAdmin": "最初の管理者"
+      }
     }
   }
 }

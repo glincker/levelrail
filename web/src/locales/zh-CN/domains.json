@@ -1985,6 +1985,34 @@
       "dns01": "DNS 验证状态",
       "cloudflare": "Cloudflare 访客地址",
       "hsts": "开启 HSTS"
+    },
+    "suggest": {
+      "placeholder": "选择或输入域名",
+      "list": "推荐的域名",
+      "emailList": "推荐的地址",
+      "checking": "正在检查 DNS",
+      "live": "在用",
+      "addName": "补充名称",
+      "create": "创建：",
+      "copy": "复制 DNS 记录",
+      "copied": "已复制 DNS 记录",
+      "verdict": {
+        "here": "已指向此处",
+        "elsewhere": "指向其他地方",
+        "missing": "没有 DNS 记录",
+        "unknown": "可解析"
+      },
+      "reason": {
+        "visiting": "当前正在访问",
+        "serverHost": "服务器地址",
+        "automatic": "自动地址",
+        "zone": "{{provider}} 区域",
+        "appsBase": "应用基础域名",
+        "previewZone": "预览区域",
+        "routed": "应用正在使用",
+        "account": "你的账户",
+        "firstAdmin": "首位管理员"
+      }
     }
   }
 }

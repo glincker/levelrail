@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useQuery } from '@tanstack/react-query'
 import { Controller, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
@@ -7,8 +8,10 @@ import {
   CopyGlassIcon,
   GlobeGlassIcon,
   LockGlassIcon,
+  MailGlassIcon,
   NetworkGlassIcon,
   ShieldCheckGlassIcon,
+  UserGlassIcon,
 } from '@thesvg/ui-react'
 import type { CertificateStatus } from '../queries/certificates'
 import type { DomainCheckStatus } from '../queries/domainCheck'
@@ -17,7 +20,10 @@ import {
   useIngressDomainCheck,
   useUpdateIngressSettings,
 } from '../queries/domains'
+import { userListQueryOptions } from '../queries/users'
+import { useAuthUsername } from '../hooks/useAuthUsername'
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard'
+import { DOMAIN_PATTERN } from '../lib/domainSuggestions'
 import { activeClient } from '../lib/cliCommand'
 import { shellArg } from '../lib/certHub'
 import { AcmeBlockedNotice } from './AcmeBlockedNotice'
@@ -29,7 +35,9 @@ import { IngressFallbackCertsCard } from './IngressFallbackCertsCard'
 import { IngressUpstreamFields } from './IngressUpstreamFields'
 import { StatusPill } from './kit/StatusPill'
 import type { Tone } from './kit/tone'
+import { PrimaryDomainField } from './PrimaryDomainField'
 import { SettingRow } from './settingsKit/SettingRow'
+import { SuggestInput, type SuggestItem } from './settingsKit/SuggestInput'
 import { SettingsSection } from './settingsKit/SettingsSection'
 import { isValidPublicPort, publicPortError } from '../lib/publicPort'
 import { Badge } from '@/components/ui/badge'
@@ -39,9 +47,6 @@ import { Input } from '@/components/ui/input'
 import { Summary } from '@/components/ui/summary'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
-
-const domainPattern =
-  /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/i
 
 const STAGING_DIRECTORY =
   'https://acme-staging-v02.api.letsencrypt.org/directory'
@@ -62,7 +67,7 @@ const ingressSettingsSchema = z
       .refine(isValidPublicPort, { message: publicPortError }),
   })
   .superRefine((data, ctx) => {
-    if (data.primaryDomain && !domainPattern.test(data.primaryDomain)) {
+    if (data.primaryDomain && !DOMAIN_PATTERN.test(data.primaryDomain)) {
       ctx.addIssue({
         code: 'custom',
         message: 'domainInvalid',
@@ -177,6 +182,36 @@ function DomainStatus({ cert }: { cert?: CertificateStatus }) {
   )
 }
 
+// The signed-in account and the first admin, the two addresses the server knows.
+function useEmailSuggestions(settings: IngressSettings): SuggestItem[] {
+  const { t } = useTranslation('domains')
+  const username = useAuthUsername()
+  const users = useQuery({ ...userListQueryOptions(), retry: false })
+  const me = users.data?.find(
+    (u) => u.email === username || u.display_name === username,
+  )?.email
+  const out: SuggestItem[] = []
+  const icon = <UserGlassIcon size="1em" />
+  if (me) {
+    out.push({
+      key: 'me',
+      value: me.toLowerCase(),
+      reason: t('ingressPage.suggest.reason.account'),
+      icon,
+    })
+  }
+  const admin = settings.suggested_acme_email?.toLowerCase()
+  if (admin && admin !== me?.toLowerCase()) {
+    out.push({
+      key: 'admin',
+      value: admin,
+      reason: t('ingressPage.suggest.reason.firstAdmin'),
+      icon: <MailGlassIcon size="1em" />,
+    })
+  }
+  return out
+}
+
 function toFieldValues(settings: IngressSettings): IngressSettingsFormValues {
   return {
     primaryDomain: settings.primary_domain ?? '',
@@ -267,6 +302,7 @@ export function IngressSettingsCard({
     })
   })
 
+  const emailItems = useEmailSuggestions(settings)
   const acmeOn = watch('acmeEnabled')
   const upstream = watch('tlsTerminatedUpstream')
   const hstsOn = watch('hstsEnabled')
@@ -314,14 +350,19 @@ export function IngressSettingsCard({
             settings.primary_domain ? <DomainStatus cert={primaryCert} /> : null
           }
           control={
-            <Input
-              id="primary-domain"
-              {...register('primaryDomain')}
-              className="w-full font-mono sm:w-72"
-              placeholder="dashboard.example.com"
-              aria-invalid={
-                Boolean(formState.errors.primaryDomain) || undefined
-              }
+            <Controller
+              control={control}
+              name="primaryDomain"
+              render={({ field }) => (
+                <PrimaryDomainField
+                  id="primary-domain"
+                  value={field.value}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  settings={settings}
+                  invalid={Boolean(formState.errors.primaryDomain)}
+                />
+              )}
             />
           }
         >
@@ -383,14 +424,33 @@ export function IngressSettingsCard({
                 >
                   {t('ingressPage.certs.emailLabel')}
                 </label>
-                <Input
-                  id="acme-email"
-                  {...register('acmeEmail')}
-                  type="email"
-                  placeholder="ops@example.com"
-                  aria-invalid={
-                    Boolean(formState.errors.acmeEmail) || undefined
-                  }
+                <Controller
+                  control={control}
+                  name="acmeEmail"
+                  render={({ field }) => (
+                    <SuggestInput
+                      id="acme-email"
+                      ref={field.ref}
+                      name={field.name}
+                      value={field.value}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                      onPick={(item) => {
+                        field.onChange(item.value)
+                      }}
+                      items={emailItems.filter(
+                        (i) =>
+                          i.value !== field.value &&
+                          i.value.includes(field.value.trim().toLowerCase()),
+                      )}
+                      listLabel={t('ingressPage.suggest.emailList')}
+                      type="email"
+                      placeholder="ops@example.com"
+                      aria-invalid={
+                        Boolean(formState.errors.acmeEmail) || undefined
+                      }
+                    />
+                  )}
                 />
                 <FieldError
                   errors={[errorText(formState.errors.acmeEmail?.message)]}

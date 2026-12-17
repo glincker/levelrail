@@ -2009,6 +2009,34 @@
       "dns01": "Status der DNS-Challenge",
       "cloudflare": "Cloudflare-Besucheradressen",
       "hsts": "HSTS einschalten"
+    },
+    "suggest": {
+      "placeholder": "Domain wählen oder eingeben",
+      "list": "Vorgeschlagene Domains",
+      "emailList": "Vorgeschlagene Adressen",
+      "checking": "DNS wird geprüft",
+      "live": "Aktiv",
+      "addName": "Namen ergänzen",
+      "create": "Anlegen:",
+      "copy": "DNS-Eintrag kopieren",
+      "copied": "DNS-Eintrag kopiert",
+      "verdict": {
+        "here": "Zeigt hierher",
+        "elsewhere": "Zeigt woanders hin",
+        "missing": "Kein DNS-Eintrag",
+        "unknown": "Löst auf"
+      },
+      "reason": {
+        "visiting": "Gerade geöffnet",
+        "serverHost": "Serveradresse",
+        "automatic": "Automatische Adresse",
+        "zone": "{{provider}}-Zone",
+        "appsBase": "Basisdomain der Apps",
+        "previewZone": "Vorschau-Zone",
+        "routed": "Von deinen Apps genutzt",
+        "account": "Dein Konto",
+        "firstAdmin": "Erster Admin"
+      }
     }
   }
 }

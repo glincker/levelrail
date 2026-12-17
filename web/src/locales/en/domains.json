@@ -2009,6 +2009,34 @@
       "dns01": "DNS challenge state",
       "cloudflare": "Cloudflare visitor addresses",
       "hsts": "Turn on HSTS"
+    },
+    "suggest": {
+      "placeholder": "Pick or type a domain",
+      "list": "Suggested domains",
+      "emailList": "Suggested addresses",
+      "checking": "Checking DNS",
+      "live": "Live",
+      "addName": "Add a name",
+      "create": "Create:",
+      "copy": "Copy DNS record",
+      "copied": "DNS record copied",
+      "verdict": {
+        "here": "Resolves here",
+        "elsewhere": "Points elsewhere",
+        "missing": "No DNS record",
+        "unknown": "Resolves"
+      },
+      "reason": {
+        "visiting": "You are on it now",
+        "serverHost": "Server address",
+        "automatic": "Automatic address",
+        "zone": "{{provider}} zone",
+        "appsBase": "App base domain",
+        "previewZone": "Preview zone",
+        "routed": "Used by your apps",
+        "account": "Your account",
+        "firstAdmin": "First admin"
+      }
     }
   }
 }
