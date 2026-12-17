@@ -14,7 +14,11 @@ import (
 	"github.com/glincker/levelrail/internal/domaindoctor"
 	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/kit/netguard"
 )
+
+// Domain TLS probes verify against the operator's trusted CAs too.
+func init() { domaindoctor.TrustRoots = netguard.DefaultTrust.Roots }
 
 // Bounds each lookup so a blackholed resolver cannot hang the Check now button.
 const domainCheckLookupTimeout = 4 * time.Second

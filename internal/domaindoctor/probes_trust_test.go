@@ -2,19 +2,19 @@ package domaindoctor
 
 import (
 	"context"
+	"crypto/x509"
 	"encoding/pem"
 	"net/http"
 	"net/http/httptest"
 	"testing"
-
-	"github.com/glincker/levelrail/kit/netguard"
 )
 
 func TestNetTLSHonorsTrustedCAs(t *testing.T) {
 	srv := httptest.NewTLSServer(http.NotFoundHandler())
 	defer srv.Close()
 	ca := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: srv.Certificate().Raw})
-	t.Cleanup(func() { _, _ = netguard.DefaultTrust.Set(nil) })
+	prev := TrustRoots
+	t.Cleanup(func() { TrustRoots = prev })
 	handshake := func() PeerCert {
 		t.Helper()
 		pc, err := NetTLS{}.Handshake(context.Background(), srv.Listener.Addr().String(), "example.com")
@@ -26,9 +26,11 @@ func TestNetTLSHonorsTrustedCAs(t *testing.T) {
 	if handshake().Verified {
 		t.Fatal("untrusted certificate verified")
 	}
-	if _, err := netguard.DefaultTrust.Set(ca); err != nil {
-		t.Fatal(err)
+	pool := x509.NewCertPool()
+	if !pool.AppendCertsFromPEM(ca) {
+		t.Fatal("bad CA PEM")
 	}
+	TrustRoots = func() *x509.CertPool { return pool }
 	if pc := handshake(); !pc.Verified {
 		t.Fatalf("trusted CA ignored: %s", pc.VerifyError)
 	}
