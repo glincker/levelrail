@@ -1,3 +1,68 @@
 {
-  "title": "轮换"
+  "title": "轮换证书",
+  "description": "一次带预览地替换多个证书。每个证书单独检查，失败时单独回滚。",
+  "planning": "正在生成计划",
+  "select": "选择",
+  "cancelSelect": "取消",
+  "selectShown": "选择显示的 {{count}} 个",
+  "rotateSelected": "轮换 {{count}} 个",
+  "pick": "选择 {{domain}}",
+  "menu": {
+    "rotate": "轮换此证书",
+    "rotateIssuer": "轮换此颁发者的全部证书"
+  },
+  "alsoKey": "同时包含使用此密钥的全部",
+  "alsoIssuer": "同时包含此颁发者的全部",
+  "group": {
+    "reissue_acme": {
+      "title": "新的自动证书（{{count}}）",
+      "body": "删除已存储的证书，并立即申请新的。"
+    },
+    "replace_upload": {
+      "title": "用新文件替换（{{count}}）",
+      "body": "在每个主机上做握手检查后切换，任一失败即回滚。"
+    },
+    "company_ca_request": {
+      "title": "向你的 CA 申请（{{count}}）",
+      "body": "生成新密钥和签名请求。在你逐个完成之前不会有任何变化。"
+    },
+    "upload_needed": {
+      "title": "需要上传（{{count}}）",
+      "body": "这些主机证书是手动上传的。请为每个上传新证书。"
+    }
+  },
+  "risk": {
+    "low": "低风险",
+    "medium": "立即切换"
+  },
+  "haveFiles": "我有新文件",
+  "askCa": "改为向我的 CA 申请",
+  "certFile": "新证书",
+  "keyFile": "新私钥",
+  "filesMissing": "请先添加文件",
+  "hostsAtRisk": "将切换证书的主机（{{count}}）",
+  "keepGoing": "某个失败时继续",
+  "confirmLost": "允许部分主机停止提供服务",
+  "start": "轮换 {{count}} 个",
+  "close": "关闭",
+  "jobStatus": {
+    "running": "正在轮换",
+    "done": "全部完成",
+    "needs_action": "已完成，部分步骤等你处理",
+    "failed": "失败后已停止"
+  },
+  "status": {
+    "planned": "等待中",
+    "running": "处理中",
+    "done": "完成",
+    "pending": "等你处理",
+    "failed": "失败",
+    "rolled_back": "已回滚",
+    "skipped": "未执行"
+  },
+  "rolledBack": "已重新使用之前的证书",
+  "task": {
+    "complete_request": "把请求发给你的 CA，然后完成它",
+    "upload_certificate": "为此主机上传新证书"
+  }
 }

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import {
   ClockGlassIcon,
   ReplaceGlassIcon,
+  RotateCwGlassIcon,
   TrashGlassIcon,
   UploadGlassIcon,
 } from '@thesvg/ui-react'
@@ -20,6 +21,7 @@ import {
 } from '../../queries/tlsLibrary'
 import { IssuerLogo } from './CertHubBadges'
 import { CertRequestPanel } from './CertRequestPanel'
+import { CertRotateDialog } from './CertRotateDialog'
 import {
   CertEmpty,
   ExpiryRing,
@@ -41,7 +43,7 @@ import { OwnCertUploadDialog } from './OwnCertUploadDialog'
 import { OwnCertVersionsDialog } from './OwnCertVersionsDialog'
 import { formatDay } from './trustedCaDates'
 
-type Action = 'replace' | 'versions' | 'remove'
+type Action = 'replace' | 'versions' | 'remove' | 'rotate' | 'rotateIssuer'
 
 const rowId = (id: string) => `own-cert-${id}`
 
@@ -55,6 +57,7 @@ function CertRow({
   onAction: (action: Action, cert: OwnCert) => void
 }) {
   const { t, i18n } = useTranslation('ownCerts')
+  const { t: tRotate } = useTranslation('certRotate')
   const hosts = cert.served_hosts ?? []
   const health = healthOf(cert.expired ? -1 : cert.days_left, warnDays)
   return (
@@ -109,6 +112,22 @@ function CertRow({
           >
             <ClockGlassIcon size="1.3em" aria-hidden="true" />
             {t('actions.versions')}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() => {
+              onAction('rotate', cert)
+            }}
+          >
+            <RotateCwGlassIcon size="1.3em" aria-hidden="true" />
+            {tRotate('menu.rotate')}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() => {
+              onAction('rotateIssuer', cert)
+            }}
+          >
+            <RotateCwGlassIcon size="1.3em" aria-hidden="true" />
+            {tRotate('menu.rotateIssuer')}
           </DropdownMenuItem>
           <DropdownMenuItem
             className="text-tone-danger"
@@ -267,6 +286,16 @@ export function OwnCertPanel({
       />
       <OwnCertVersionsDialog
         cert={open?.action === 'versions' ? open.cert : null}
+        onClose={close}
+      />
+      <CertRotateDialog
+        selection={
+          open?.action === 'rotate'
+            ? { library: [open.cert.id] }
+            : open?.action === 'rotateIssuer' && open.cert.issuer
+              ? { issuer: open.cert.issuer }
+              : null
+        }
         onClose={close}
       />
       <ConfirmDialog

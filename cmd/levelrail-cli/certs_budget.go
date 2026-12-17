@@ -21,6 +21,8 @@ func runCerts(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 			return runCertsServed(prog, args[1:], stdout, stderr, lookupEnv)
 		case "library":
 			return runCertsLibrary(prog, args[1:], stdout, stderr, lookupEnv)
+		case "rotate":
+			return runCertsRotate(prog, args[1:], stdout, stderr, lookupEnv)
 		case "export":
 			return runCertsExport(prog, args[1:], stdout, stderr, lookupEnv)
 		case "calendar":

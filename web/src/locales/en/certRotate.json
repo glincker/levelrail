@@ -1,3 +1,68 @@
 {
-  "title": "Rotate"
+  "title": "Rotate certificates",
+  "description": "Replace many certificates in one previewed run. Each one is checked and rolled back on its own if it fails.",
+  "planning": "Building the plan",
+  "select": "Select",
+  "cancelSelect": "Cancel",
+  "selectShown": "Select {{count}} shown",
+  "rotateSelected": "Rotate {{count}}",
+  "pick": "Select {{domain}}",
+  "menu": {
+    "rotate": "Rotate this certificate",
+    "rotateIssuer": "Rotate all from this issuer"
+  },
+  "alsoKey": "Also everything using this key",
+  "alsoIssuer": "Also everything from this issuer",
+  "group": {
+    "reissue_acme": {
+      "title": "New automatic certificate ({{count}})",
+      "body": "The stored certificate is removed and a new one is requested right away."
+    },
+    "replace_upload": {
+      "title": "Replace from new files ({{count}})",
+      "body": "Swapped with a handshake check on every host, and rolled back if one fails."
+    },
+    "company_ca_request": {
+      "title": "Ask your CA ({{count}})",
+      "body": "A new key and signing request are made. Nothing changes until you complete each one."
+    },
+    "upload_needed": {
+      "title": "Upload needed ({{count}})",
+      "body": "These host certificates were uploaded by hand. Upload a new one for each."
+    }
+  },
+  "risk": {
+    "low": "Low risk",
+    "medium": "Switches now"
+  },
+  "haveFiles": "I have new files",
+  "askCa": "Ask my CA instead",
+  "certFile": "New certificate",
+  "keyFile": "New private key",
+  "filesMissing": "Add the files first",
+  "hostsAtRisk": "Hosts that switch certificate ({{count}})",
+  "keepGoing": "Keep going when one fails",
+  "confirmLost": "Allow hosts to stop being served",
+  "start": "Rotate {{count}}",
+  "close": "Close",
+  "jobStatus": {
+    "running": "Rotating",
+    "done": "All done",
+    "needs_action": "Done, some steps wait for you",
+    "failed": "Stopped after a failure"
+  },
+  "status": {
+    "planned": "Waiting",
+    "running": "Working",
+    "done": "Done",
+    "pending": "Waiting for you",
+    "failed": "Failed",
+    "rolled_back": "Rolled back",
+    "skipped": "Not run"
+  },
+  "rolledBack": "the previous certificate is serving again",
+  "task": {
+    "complete_request": "send the request to your CA, then complete it",
+    "upload_certificate": "upload a new certificate for this host"
+  }
 }

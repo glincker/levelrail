@@ -1,5 +1,12 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronRightGlassIcon, SearchGlassIcon } from '@thesvg/ui-react'
+import {
+  ChevronRightGlassIcon,
+  RotateCwGlassIcon,
+  SearchGlassIcon,
+} from '@thesvg/ui-react'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import { certLifecycle } from '../brand/certLifecycle'
@@ -19,6 +26,7 @@ import {
   type CertHubFilter,
 } from '../../lib/certHub'
 import { CertHubBadges, IssuerLogo } from './CertHubBadges'
+import { CertRotateDialog } from './CertRotateDialog'
 import { ExpiryRing } from './CertRowParts'
 import {
   HEALTH_TONE,
@@ -32,12 +40,19 @@ function HubRow({
   row,
   selected,
   onOpen,
+  picking,
+  picked,
+  onPick,
 }: {
   row: CertificateCenterRow
   selected: boolean
   onOpen: (domain: string) => void
+  picking: boolean
+  picked: boolean
+  onPick: (domain: string, on: boolean) => void
 }) {
   const { t } = useTranslation('https')
+  const { t: tRotate } = useTranslation('certRotate')
   const { cert, appName, domain } = row
   const internal = cert ? isInternalCert(cert) : false
   const proxy = cert ? isProxyManagedCert(cert) : row.tlsOwner === 'proxy'
@@ -51,6 +66,15 @@ function HubRow({
       tabIndex={-1}
       className={cn(ROW_CLASS, selected && 'bg-muted/60')}
     >
+      {picking ? (
+        <Checkbox
+          checked={picked}
+          aria-label={tRotate('pick', { domain })}
+          onCheckedChange={(on) => {
+            onPick(domain, on)
+          }}
+        />
+      ) : null}
       <IssuerLogo issuer={cert?.issuer} kind={cert?.kind} />
       <button
         type="button"
@@ -131,6 +155,10 @@ export function CertHubList({
   onOpen: (domain: string) => void
 }) {
   const { t } = useTranslation('https')
+  const { t: tRotate } = useTranslation('certRotate')
+  const [picking, setPicking] = useState(false)
+  const [picked, setPicked] = useState<string[]>([])
+  const [rotating, setRotating] = useState<string[] | null>(null)
   const visible = rows.filter(
     (r) =>
       matchesFilter(r, filter) &&
@@ -177,6 +205,41 @@ export function CertHubList({
             ),
           )}
         </div>
+        <Button
+          size="sm"
+          variant={picking ? 'default' : 'outline'}
+          aria-pressed={picking}
+          onClick={() => {
+            setPicking(!picking)
+            setPicked([])
+          }}
+        >
+          <RotateCwGlassIcon size="1.1em" aria-hidden="true" />
+          {picking ? tRotate('cancelSelect') : tRotate('select')}
+        </Button>
+        {picking ? (
+          <>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setPicked(visible.map((r) => r.domain))
+              }}
+            >
+              {tRotate('selectShown', { count: visible.length })}
+            </Button>
+            <Button
+              size="sm"
+              writeAction
+              disabled={picked.length === 0}
+              onClick={() => {
+                setRotating(picked)
+              }}
+            >
+              {tRotate('rotateSelected', { count: picked.length })}
+            </Button>
+          </>
+        ) : null}
         <label className="relative ml-auto w-full sm:w-56">
           <span className="sr-only">{t('certHub.search')}</span>
           <SearchGlassIcon
@@ -210,10 +273,25 @@ export function CertHubList({
               row={row}
               selected={row.domain === selected}
               onOpen={onOpen}
+              picking={picking}
+              picked={picked.includes(row.domain)}
+              onPick={(domain, on) => {
+                setPicked(
+                  on ? [...picked, domain] : picked.filter((d) => d !== domain),
+                )
+              }}
             />
           ))}
         </ul>
       )}
+      <CertRotateDialog
+        selection={rotating ? { domains: rotating } : null}
+        onClose={() => {
+          setRotating(null)
+          setPicking(false)
+          setPicked([])
+        }}
+      />
     </div>
   )
 }

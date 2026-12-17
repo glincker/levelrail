@@ -1611,3 +1611,6 @@ tls.served_check.max_hosts
 tls.renewal_watch.interval_seconds
 tls.renewal_watch.include_internal
 tls.renewal_watch.max_events_per_scan
+tls.rotate.item_timeout_seconds
+tls.rotate.jobs_kept
+tls.rotate.max_items

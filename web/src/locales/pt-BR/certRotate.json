@@ -1,3 +1,68 @@
 {
-  "title": "Rotacionar"
+  "title": "Rotacionar certificados",
+  "description": "Substitua vários certificados em uma execução com pré-visualização. Cada um é verificado e revertido separadamente se falhar.",
+  "planning": "Montando o plano",
+  "select": "Selecionar",
+  "cancelSelect": "Cancelar",
+  "selectShown": "Selecionar {{count}} exibidos",
+  "rotateSelected": "Rotacionar {{count}}",
+  "pick": "Selecionar {{domain}}",
+  "menu": {
+    "rotate": "Rotacionar este certificado",
+    "rotateIssuer": "Rotacionar todos deste emissor"
+  },
+  "alsoKey": "Também tudo que usa esta chave",
+  "alsoIssuer": "Também tudo deste emissor",
+  "group": {
+    "reissue_acme": {
+      "title": "Novo certificado automático ({{count}})",
+      "body": "O certificado salvo é removido e um novo é solicitado na hora."
+    },
+    "replace_upload": {
+      "title": "Substituir por novos arquivos ({{count}})",
+      "body": "Trocado com verificação de handshake em cada host e revertido se um falhar."
+    },
+    "company_ca_request": {
+      "title": "Pedir à sua CA ({{count}})",
+      "body": "Uma nova chave e uma solicitação de assinatura são criadas. Nada muda até você concluir cada uma."
+    },
+    "upload_needed": {
+      "title": "Envio necessário ({{count}})",
+      "body": "Estes certificados de host foram enviados manualmente. Envie um novo para cada um."
+    }
+  },
+  "risk": {
+    "low": "Risco baixo",
+    "medium": "Troca agora"
+  },
+  "haveFiles": "Tenho novos arquivos",
+  "askCa": "Pedir à minha CA",
+  "certFile": "Novo certificado",
+  "keyFile": "Nova chave privada",
+  "filesMissing": "Adicione os arquivos primeiro",
+  "hostsAtRisk": "Hosts que trocam de certificado ({{count}})",
+  "keepGoing": "Continuar se um falhar",
+  "confirmLost": "Permitir que hosts deixem de ser atendidos",
+  "start": "Rotacionar {{count}}",
+  "close": "Fechar",
+  "jobStatus": {
+    "running": "Rotacionando",
+    "done": "Tudo pronto",
+    "needs_action": "Pronto, alguns passos aguardam você",
+    "failed": "Parou após uma falha"
+  },
+  "status": {
+    "planned": "Aguardando",
+    "running": "Em andamento",
+    "done": "Concluído",
+    "pending": "Aguarda você",
+    "failed": "Falhou",
+    "rolled_back": "Revertido",
+    "skipped": "Não executado"
+  },
+  "rolledBack": "o certificado anterior voltou a ser servido",
+  "task": {
+    "complete_request": "envie a solicitação à sua CA e conclua-a",
+    "upload_certificate": "envie um novo certificado para este host"
+  }
 }
