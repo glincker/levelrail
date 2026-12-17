@@ -76,7 +76,7 @@ fi
 
 hook_step "UI tells ratchet"
 if [ -n "$(git diff --cached --name-only --diff-filter=ACMR -- web/src)" ]; then
-	if ! LEVELRAIL_UI_TELLS_MODE=ratchet sh scripts/check-ui-tells.sh; then
+	if ! LEVELRAIL_UI_TELLS_MODE=ratchet LEVELRAIL_UI_TELLS_SCOPE=staged sh scripts/check-ui-tells.sh; then
 		mark_fail "UI tells"
 	fi
 fi

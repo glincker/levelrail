@@ -24,24 +24,31 @@ ratchet | strict) ;;
 	;;
 esac
 
-# Counts matching lines, minus any file path matching the exclusion regex.
-scan() {
-	pattern=$1
-	exclude=${2:-^$}
-	{ grep -rnE --include='*.tsx' --include='*.ts' --include='*.css' -e "$pattern" web/src 2>/dev/null || true; } |
-		cut -d: -f1 | { grep -vE "$exclude" || true; } | wc -l | tr -d ' '
+# Pattern and path-exclusion regex per rule (single source for both scopes).
+spec() {
+	exclude='^$'
+	case "$1" in
+	uppercase_tracking) pattern='uppercase.*tracking-|tracking-.*uppercase' ;;
+	tiny_text) pattern='text-\[(9|10|11|12)px\]' ;;
+	raw_palette)
+		pattern='(text|bg|border|ring)-(red|amber|yellow|green|emerald|blue|sky|orange)-[0-9]'
+		exclude='^web/src/components/kit/tone\.ts$|^web/src/components/ui/badge\.tsx$'
+		;;
+	color_literal)
+		pattern='#[0-9a-fA-F]{3,8}\b|rgb\('
+		exclude='^web/src/index\.css$|^web/src/styles/[^/]*-tokens\.css$'
+		;;
+	arbitrary_rounded) pattern='rounded-\[' ;;
+	# Cards and rows must not jump on hover: no translate or scale on hover, group hover included.
+	hover_motion) pattern='hover:-?(translate|scale)|hover:\[(transform|translate|scale)' ;;
+	esac
 }
 
+# Counts matching lines, minus any file path matching the exclusion regex.
 count_for() {
-	case "$1" in
-	uppercase_tracking) scan 'uppercase.*tracking-|tracking-.*uppercase' ;;
-	tiny_text) scan 'text-\[(9|10|11|12)px\]' ;;
-	raw_palette) scan '(text|bg|border|ring)-(red|amber|yellow|green|emerald|blue|sky|orange)-[0-9]' '^web/src/components/kit/tone\.ts$|^web/src/components/ui/badge\.tsx$' ;;
-	color_literal) scan '#[0-9a-fA-F]{3,8}\b|rgb\(' '^web/src/index\.css$|^web/src/styles/[^/]*-tokens\.css$' ;;
-	arbitrary_rounded) scan 'rounded-\[' ;;
-	# Cards and rows must not jump on hover: no translate or scale on hover, group hover included.
-	hover_motion) scan 'hover:-?(translate|scale)|hover:\[(transform|translate|scale)' ;;
-	esac
+	spec "$1"
+	{ grep -rnE --include='*.tsx' --include='*.ts' --include='*.css' -e "$pattern" web/src 2>/dev/null || true; } |
+		cut -d: -f1 | { grep -vE "$exclude" || true; } | wc -l | tr -d ' '
 }
 
 rules="uppercase_tracking tiny_text raw_palette color_literal arbitrary_rounded hover_motion"
@@ -53,6 +60,30 @@ if [ "$write" = 1 ]; then
 	done
 	echo "ui-tells: baseline written to $baseline"
 	exit 0
+fi
+
+# Staged scope (pre-commit): a rule fails only when a staged file has more hits
+# than its HEAD version. Reads only the commit's files, so unrelated dirty files
+# in a shared tree never block it and the cost does not grow with the codebase.
+if [ "${LEVELRAIL_UI_TELLS_SCOPE:-}" = "staged" ]; then
+	status=0
+	files=$(git diff --cached --name-only --diff-filter=ACMR -- web/src | grep -E '\.(tsx|ts|css)$' || true)
+	for r in $rules; do
+		spec "$r"
+		worse=""
+		for f in $files; do
+			printf '%s\n' "$f" | grep -qE "$exclude" && continue
+			new=$(git show ":$f" | grep -cE -e "$pattern" || true)
+			old=$(git show "HEAD:$f" 2>/dev/null | grep -cE -e "$pattern" || true)
+			[ "$new" -gt "$old" ] && worse="$worse $f"
+		done
+		if [ -n "$worse" ] && [ "$mode" != "off" ]; then
+			echo "ui-tells: $r rises in:$worse"
+			status=1
+		fi
+	done
+	[ "$status" = 0 ] && echo "ui-tells: staged files add no new tells"
+	exit "$status"
 fi
 
 status=0
