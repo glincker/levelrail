@@ -4,6 +4,7 @@ import {
   BookOpenGlassIcon,
   ChevronRightGlassIcon,
   CircleQuestionMarkGlassIcon,
+  LayoutGridGlassIcon,
   ListChecksGlassIcon,
   LogOutGlassIcon,
   MessageCircleGlassIcon,
@@ -26,6 +27,8 @@ import { TeamRoleBadge } from '../teams/TeamRoleBadge'
 import type { TeamRole } from '../../queries/teams'
 import { useTheme, type Theme } from '../ThemeProvider'
 import { useQuickstartRestore } from '../../queries/meQuickstart'
+import { useShellMode } from '../../hooks/useViewMode'
+import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import { useCanShowGuideBubble } from '../../lib/getStartedBubble'
 import { useAttentionSummary } from './useAttentionSummary'
 import type { ReactNode } from 'react'
@@ -139,6 +142,8 @@ export default function AccountMenuBody({
     failed: tg('quickstart.showAgainFailed'),
   })
   const bubble = useCanShowGuideBubble()
+  const tc = useUntypedNamespaceT('canvas')
+  const shell = useShellMode()
   return (
     <>
       <div className="flex items-center gap-3 border-b border-foreground/10 px-3 py-3">
@@ -190,6 +195,18 @@ export default function AccountMenuBody({
             <MessageCircleGlassIcon size="1.4em" />
             {t('shell.accountMenu.feedback')}
           </DropdownMenuLinkItem>
+        ) : null}
+        {shell.available ? (
+          <DropdownMenuItem
+            onClick={() => {
+              shell.setMode(shell.mode === 'canvas' ? 'classic' : 'canvas')
+            }}
+          >
+            <LayoutGridGlassIcon size="1.4em" />
+            {shell.mode === 'canvas'
+              ? tc('shell.switchToClassic')
+              : tc('shell.switchToCanvas')}
+          </DropdownMenuItem>
         ) : null}
         <ThemeRow />
         <DropdownMenuLinkItem render={<Link to="/settings/updates" />}>

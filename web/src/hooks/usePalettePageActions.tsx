@@ -22,6 +22,8 @@ import type { AppDetail } from '../types/appDetail'
 import type { NodeResource } from '../types/nodeDetail'
 import { usePaletteAppActions } from './usePaletteAppActions'
 import { useExperimentalFeatures } from './useExperimental'
+import { useShellMode } from './useViewMode'
+import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import { putViewMode } from '../queries/viewMode'
 import {
   surfaceOfPath,
@@ -34,10 +36,35 @@ import {
 export function usePalettePageActions(): PaletteItem[] {
   const viewItems = useViewModeItems()
   const pageItems = usePageResourceActions()
+  const shellItems = useShellModeItems()
   return React.useMemo(
-    () => [...viewItems, ...pageItems],
-    [viewItems, pageItems],
+    () => [...shellItems, ...viewItems, ...pageItems],
+    [shellItems, viewItems, pageItems],
   )
+}
+
+// Whole-site switch between Classic and Canvas, shown on every page.
+function useShellModeItems(): PaletteItem[] {
+  const t = useUntypedNamespaceT('canvas')
+  const { mode, setMode, available } = useShellMode()
+  return React.useMemo<PaletteItem[]>(() => {
+    if (!available) return []
+    const next = mode === 'canvas' ? 'classic' : 'canvas'
+    return [
+      {
+        key: `page-action-shell-${next}`,
+        label: t(
+          next === 'canvas' ? 'shell.switchToCanvas' : 'shell.switchToClassic',
+        ),
+        group: 'Page actions',
+        icon: <ZapGlassIcon size="1.4em" />,
+        noHistory: true,
+        run: () => {
+          setMode(next)
+        },
+      },
+    ]
+  }, [available, mode, setMode, t])
 }
 
 // "See in canvas mode" and "See in dashboard mode" on project and topology pages.

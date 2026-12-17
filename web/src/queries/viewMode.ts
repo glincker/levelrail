@@ -1,7 +1,9 @@
 import { queryOptions } from '@tanstack/react-query'
 import { ApiError } from '../lib/apiError'
 import {
+  parseShellMode,
   parseViewMode,
+  type ShellMode,
   type ViewMode,
   type ViewModes,
   type ViewSurface,
@@ -11,7 +13,8 @@ const ENDPOINT = '/api/v1/me/preferences/view-mode'
 
 // available is false when the server has no store or refuses the caller.
 export type ServerViewModes =
-  { available: false } | { available: true; modes: ViewModes }
+  | { available: false }
+  | { available: true; modes: ViewModes; shell?: ShellMode }
 
 export async function fetchViewModes(): Promise<ServerViewModes> {
   const res = await fetch(ENDPOINT, { cache: 'no-store' })
@@ -31,6 +34,7 @@ export async function fetchViewModes(): Promise<ServerViewModes> {
       project: parseViewMode(body?.project),
       infra: parseViewMode(body?.infra),
     },
+    shell: parseShellMode(body?.shell),
   }
 }
 
@@ -47,6 +51,20 @@ export async function putViewMode(
     throw new ApiError(
       res.status,
       `view mode sync failed: ${String(res.status)}`,
+    )
+  }
+}
+
+export async function putShellMode(mode: ShellMode): Promise<void> {
+  const res = await fetch(ENDPOINT, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ surface: 'shell', mode }),
+  })
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      `shell mode sync failed: ${String(res.status)}`,
     )
   }
 }

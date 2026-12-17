@@ -189,5 +189,37 @@
     "empty": "一致するテンプレートはありません。",
     "name": "名前",
     "submit": "下書きに追加"
+  },
+  "shell": {
+    "switchToCanvas": "Canvasモードに切り替え",
+    "switchToClassic": "クラシックモードに切り替え",
+    "dock": {
+      "label": "クイックナビゲーション",
+      "projects": "プロジェクト",
+      "servers": "サーバー",
+      "domains": "ドメイン",
+      "account": "アカウント",
+      "classic": "クラシックモード"
+    },
+    "top": {
+      "projects": "プロジェクト",
+      "home": "ホーム",
+      "search": "検索",
+      "switchProject": "プロジェクトを切り替え",
+      "tabs": "プロジェクトのセクション"
+    },
+    "tabs": {
+      "architecture": "アーキテクチャ",
+      "observability": "オブザーバビリティ",
+      "logs": "ログ",
+      "settings": "設定"
+    },
+    "offer": {
+      "title": "Canvasモードを試す",
+      "body": "サイドバーの代わりに、プロジェクト一覧とライブマップを表示します。いつでもドックから戻せます。",
+      "try": "Canvasを試す",
+      "later": "今はしない",
+      "dismiss": "閉じる"
+    }
   }
 }

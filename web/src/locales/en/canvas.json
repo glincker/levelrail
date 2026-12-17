@@ -190,5 +190,37 @@
     "empty": "No template matches.",
     "name": "Name",
     "submit": "Add to draft"
+  },
+  "shell": {
+    "switchToCanvas": "Switch to Canvas mode",
+    "switchToClassic": "Switch to Classic mode",
+    "dock": {
+      "label": "Quick navigation",
+      "projects": "Projects",
+      "servers": "Servers",
+      "domains": "Domains",
+      "account": "Account",
+      "classic": "Classic mode"
+    },
+    "top": {
+      "projects": "Projects",
+      "home": "Home",
+      "search": "Search",
+      "switchProject": "Switch project",
+      "tabs": "Project sections"
+    },
+    "tabs": {
+      "architecture": "Architecture",
+      "observability": "Observability",
+      "logs": "Logs",
+      "settings": "Settings"
+    },
+    "offer": {
+      "title": "Try Canvas mode",
+      "body": "A project wall and a live map instead of the sidebar. Switch back any time from the dock.",
+      "try": "Try Canvas",
+      "later": "Not now",
+      "dismiss": "Dismiss"
+    }
   }
 }

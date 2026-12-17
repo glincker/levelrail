@@ -190,5 +190,37 @@
     "empty": "Ninguna plantilla coincide.",
     "name": "Nombre",
     "submit": "Añadir al borrador"
+  },
+  "shell": {
+    "switchToCanvas": "Cambiar al modo Canvas",
+    "switchToClassic": "Cambiar al modo Clásico",
+    "dock": {
+      "label": "Navegación rápida",
+      "projects": "Proyectos",
+      "servers": "Servidores",
+      "domains": "Dominios",
+      "account": "Cuenta",
+      "classic": "Modo Clásico"
+    },
+    "top": {
+      "projects": "Proyectos",
+      "home": "Inicio",
+      "search": "Buscar",
+      "switchProject": "Cambiar de proyecto",
+      "tabs": "Secciones del proyecto"
+    },
+    "tabs": {
+      "architecture": "Arquitectura",
+      "observability": "Observabilidad",
+      "logs": "Registros",
+      "settings": "Ajustes"
+    },
+    "offer": {
+      "title": "Prueba el modo Canvas",
+      "body": "Un muro de proyectos y un mapa en vivo en lugar de la barra lateral. Vuelve cuando quieras desde el dock.",
+      "try": "Probar Canvas",
+      "later": "Ahora no",
+      "dismiss": "Descartar"
+    }
   }
 }

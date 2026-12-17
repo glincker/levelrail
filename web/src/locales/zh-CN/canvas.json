@@ -189,5 +189,37 @@
     "empty": "没有匹配的模板。",
     "name": "名称",
     "submit": "添加到草稿"
+  },
+  "shell": {
+    "switchToCanvas": "切换到 Canvas 模式",
+    "switchToClassic": "切换到经典模式",
+    "dock": {
+      "label": "快速导航",
+      "projects": "项目",
+      "servers": "服务器",
+      "domains": "域名",
+      "account": "账户",
+      "classic": "经典模式"
+    },
+    "top": {
+      "projects": "项目",
+      "home": "首页",
+      "search": "搜索",
+      "switchProject": "切换项目",
+      "tabs": "项目分区"
+    },
+    "tabs": {
+      "architecture": "架构",
+      "observability": "可观测性",
+      "logs": "日志",
+      "settings": "设置"
+    },
+    "offer": {
+      "title": "试试 Canvas 模式",
+      "body": "用项目墙和实时地图取代侧边栏。随时可从底部坞切换回来。",
+      "try": "试用 Canvas",
+      "later": "暂不",
+      "dismiss": "关闭"
+    }
   }
 }

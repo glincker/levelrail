@@ -191,5 +191,37 @@
     "empty": "Nenhum modelo corresponde.",
     "name": "Nome",
     "submit": "Adicionar ao rascunho"
+  },
+  "shell": {
+    "switchToCanvas": "Mudar para o modo Canvas",
+    "switchToClassic": "Mudar para o modo Clássico",
+    "dock": {
+      "label": "Navegação rápida",
+      "projects": "Projetos",
+      "servers": "Servidores",
+      "domains": "Domínios",
+      "account": "Conta",
+      "classic": "Modo Clássico"
+    },
+    "top": {
+      "projects": "Projetos",
+      "home": "Início",
+      "search": "Buscar",
+      "switchProject": "Trocar de projeto",
+      "tabs": "Seções do projeto"
+    },
+    "tabs": {
+      "architecture": "Arquitetura",
+      "observability": "Observabilidade",
+      "logs": "Logs",
+      "settings": "Configurações"
+    },
+    "offer": {
+      "title": "Experimente o modo Canvas",
+      "body": "Um mural de projetos e um mapa ao vivo no lugar da barra lateral. Volte quando quiser pelo dock.",
+      "try": "Experimentar Canvas",
+      "later": "Agora não",
+      "dismiss": "Dispensar"
+    }
   }
 }

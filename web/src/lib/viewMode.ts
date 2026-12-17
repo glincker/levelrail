@@ -65,4 +65,46 @@ export function surfaceOfPath(pathname: string): ViewSurface | null {
   return null
 }
 
+// Whole-site shell: Classic keeps the sidebar, Canvas swaps in the floating dock shell.
+export const SHELL_MODES = ['classic', 'canvas'] as const
+export type ShellMode = (typeof SHELL_MODES)[number]
+export const SHELL_PARAM = 'shell'
+export const SHELL_DEVICE_KEY = 'levelrail-shell-mode'
+export const SHELL_CHANGE_EVENT = 'levelrail-shell-mode-change'
+export const SHELL_OFFER_KEY = 'levelrail-shell-offer-seen'
+
+export function parseShellMode(v: unknown): ShellMode | undefined {
+  return SHELL_MODES.find((m) => m === v)
+}
+
+export interface ShellModeInputs {
+  url?: ShellMode
+  account?: ShellMode
+  device?: ShellMode
+  canvasAvailable: boolean
+}
+
+// URL beats account beats device beats Classic; canvas off forces Classic.
+export function resolveShellMode(i: ShellModeInputs): ShellMode {
+  if (!i.canvasAvailable) return 'classic'
+  return i.url ?? i.account ?? i.device ?? 'classic'
+}
+
+export function readDeviceShellMode(): ShellMode | undefined {
+  try {
+    return parseShellMode(window.localStorage.getItem(SHELL_DEVICE_KEY))
+  } catch {
+    return undefined
+  }
+}
+
+export function writeDeviceShellMode(mode: ShellMode) {
+  try {
+    window.localStorage.setItem(SHELL_DEVICE_KEY, mode)
+  } catch {
+    // Storage can be blocked; the account copy still applies.
+  }
+  window.dispatchEvent(new Event(SHELL_CHANGE_EVENT))
+}
+
 // ref: 84ad2318afd4

@@ -1,0 +1,136 @@
+import { Suspense } from 'react'
+import { Link, Outlet, useRouterState } from '@tanstack/react-router'
+import { useQuery } from '@tanstack/react-query'
+import { ChevronDownGlassIcon, SearchGlassIcon } from '@thesvg/ui-react'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLinkItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { cn } from '@/lib/utils'
+import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
+import { DelayedFallback } from '../ui/delayed-fallback'
+import { MAIN_CONTENT_ID } from '../shell/SkipLink'
+import { NotificationCenter } from '../shell/NotificationCenter'
+import { BrandWordmark } from '../BrandWordmark'
+import { projectListQueryOptions } from '../../queries/projects'
+import { CanvasAccountMenu } from './CanvasAccountMenu'
+import { CanvasDock } from './CanvasDock'
+
+const TABS = ['architecture', 'observability', 'logs', 'settings'] as const
+
+function projectIdOf(pathname: string): string | undefined {
+  return /^\/projects\/([^/]+)/.exec(pathname)?.[1]
+}
+
+function ProjectSwitcher({ id }: { id: string }) {
+  const t = useUntypedNamespaceT('canvas')
+  const projects = useQuery(projectListQueryOptions()).data ?? []
+  const current = projects.find((p) => p.id === id)
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label={t('shell.top.switchProject')}
+        className="inline-flex h-9 max-w-48 items-center gap-1.5 rounded-md px-2 text-sm font-medium outline-hidden hover:bg-foreground/[0.06] focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <span className="truncate">{current?.name ?? id}</span>
+        <ChevronDownGlassIcon aria-hidden="true" className="size-4 shrink-0" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="start"
+        className="max-h-80 w-56 overflow-y-auto"
+      >
+        {projects.map((p) => (
+          <DropdownMenuLinkItem
+            key={p.id}
+            render={<Link to="/projects/$id" params={{ id: p.id }} />}
+          >
+            {p.name}
+          </DropdownMenuLinkItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+function ProjectTabs({ id }: { id: string }) {
+  const t = useUntypedNamespaceT('canvas')
+  const active = useRouterState({
+    select: (s) =>
+      ((s.location.search as Record<string, unknown>).tab as string) ||
+      'architecture',
+  })
+  return (
+    <nav aria-label={t('shell.top.tabs')} className="flex items-center gap-0.5">
+      {TABS.map((tab) => (
+        <Link
+          key={tab}
+          to="/projects/$id"
+          params={{ id }}
+          search={{ tab } as never}
+          aria-current={active === tab ? 'page' : undefined}
+          className={cn(
+            'rounded-md px-2.5 py-1.5 text-sm text-muted-foreground outline-hidden hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
+            active === tab && 'bg-state-accent/10 text-foreground',
+          )}
+        >
+          {t(`shell.tabs.${tab}`)}
+        </Link>
+      ))}
+    </nav>
+  )
+}
+
+// Canvas mode shell: slim top bar and a floating dock; classic pages render in the Outlet unchanged.
+export function CanvasShell({ onSearch }: { onSearch: () => void }) {
+  const t = useUntypedNamespaceT('canvas')
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const projectId = projectIdOf(pathname)
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <header className="flex h-12 shrink-0 items-center gap-3 overflow-x-auto border-b border-border bg-background px-3">
+        <Link
+          to="/projects"
+          aria-label={t('shell.top.home')}
+          className="shrink-0 rounded-md outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <BrandWordmark width={84} height={28} />
+        </Link>
+        {projectId ? (
+          <>
+            <ProjectSwitcher id={projectId} />
+            <ProjectTabs id={projectId} />
+          </>
+        ) : (
+          <span className="text-sm font-medium">{t('shell.top.projects')}</span>
+        )}
+        <div className="ml-auto flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t('shell.top.search')}
+            onClick={onSearch}
+          >
+            <SearchGlassIcon aria-hidden="true" />
+          </Button>
+          <NotificationCenter />
+          <CanvasAccountMenu />
+        </div>
+      </header>
+      <main
+        id={MAIN_CONTENT_ID}
+        tabIndex={-1}
+        className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-24 outline-none md:px-6 md:pb-6 md:pl-20"
+      >
+        <Suspense fallback={<DelayedFallback />}>
+          <Outlet />
+        </Suspense>
+      </main>
+      <CanvasDock />
+    </div>
+  )
+}
+
+// ref: db29902528b9

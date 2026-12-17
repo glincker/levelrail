@@ -191,5 +191,37 @@
     "empty": "Aucun modèle ne correspond.",
     "name": "Nom",
     "submit": "Ajouter au brouillon"
+  },
+  "shell": {
+    "switchToCanvas": "Passer en mode Canvas",
+    "switchToClassic": "Passer en mode Classique",
+    "dock": {
+      "label": "Navigation rapide",
+      "projects": "Projets",
+      "servers": "Serveurs",
+      "domains": "Domaines",
+      "account": "Compte",
+      "classic": "Mode Classique"
+    },
+    "top": {
+      "projects": "Projets",
+      "home": "Accueil",
+      "search": "Rechercher",
+      "switchProject": "Changer de projet",
+      "tabs": "Sections du projet"
+    },
+    "tabs": {
+      "architecture": "Architecture",
+      "observability": "Observabilité",
+      "logs": "Journaux",
+      "settings": "Paramètres"
+    },
+    "offer": {
+      "title": "Essayez le mode Canvas",
+      "body": "Un mur de projets et une carte en direct à la place de la barre latérale. Revenez à tout moment depuis le dock.",
+      "try": "Essayer Canvas",
+      "later": "Plus tard",
+      "dismiss": "Fermer"
+    }
   }
 }

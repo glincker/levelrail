@@ -1,0 +1,69 @@
+import { useState } from 'react'
+import { XGlassIcon } from '@thesvg/ui-react'
+import { Button } from '@/components/ui/button'
+import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
+import { useShellMode } from '../../hooks/useViewMode'
+import { SHELL_OFFER_KEY } from '../../lib/viewMode'
+
+function offerSeen(): boolean {
+  try {
+    return window.localStorage.getItem(SHELL_OFFER_KEY) === '1'
+  } catch {
+    return true
+  }
+}
+
+function markOfferSeen() {
+  try {
+    window.localStorage.setItem(SHELL_OFFER_KEY, '1')
+  } catch {
+    // Storage can be blocked; the card then shows once per load.
+  }
+}
+
+// One-time card offering Canvas to people who have not chosen a mode.
+export function CanvasOfferCard() {
+  const t = useUntypedNamespaceT('canvas')
+  const { mode, setMode, available } = useShellMode()
+  const [hidden, setHidden] = useState(offerSeen)
+  if (!available || mode !== 'classic' || hidden) return null
+  const close = () => {
+    markOfferSeen()
+    setHidden(true)
+  }
+  return (
+    <section
+      aria-label={t('shell.offer.title')}
+      className="fixed right-4 bottom-20 z-40 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2 rounded-xl border border-border bg-card p-4 shadow-lg md:bottom-4"
+    >
+      <div className="flex items-start justify-between gap-2">
+        <h2 className="text-sm font-semibold">{t('shell.offer.title')}</h2>
+        <button
+          type="button"
+          aria-label={t('shell.offer.dismiss')}
+          onClick={close}
+          className="rounded-md p-1 text-muted-foreground outline-hidden hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <XGlassIcon aria-hidden="true" className="size-4" />
+        </button>
+      </div>
+      <p className="text-sm text-muted-foreground">{t('shell.offer.body')}</p>
+      <div className="flex gap-2">
+        <Button
+          size="sm"
+          onClick={() => {
+            setMode('canvas')
+            close()
+          }}
+        >
+          {t('shell.offer.try')}
+        </Button>
+        <Button size="sm" variant="ghost" onClick={close}>
+          {t('shell.offer.later')}
+        </Button>
+      </div>
+    </section>
+  )
+}
+
+// ref: 2f1e37ddcbe4

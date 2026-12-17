@@ -190,5 +190,37 @@
     "empty": "Keine Vorlage passt.",
     "name": "Name",
     "submit": "Zum Entwurf hinzufügen"
+  },
+  "shell": {
+    "switchToCanvas": "Zum Canvas-Modus wechseln",
+    "switchToClassic": "Zum klassischen Modus wechseln",
+    "dock": {
+      "label": "Schnellnavigation",
+      "projects": "Projekte",
+      "servers": "Server",
+      "domains": "Domains",
+      "account": "Konto",
+      "classic": "Klassischer Modus"
+    },
+    "top": {
+      "projects": "Projekte",
+      "home": "Startseite",
+      "search": "Suchen",
+      "switchProject": "Projekt wechseln",
+      "tabs": "Projektbereiche"
+    },
+    "tabs": {
+      "architecture": "Architektur",
+      "observability": "Observability",
+      "logs": "Logs",
+      "settings": "Einstellungen"
+    },
+    "offer": {
+      "title": "Canvas-Modus testen",
+      "body": "Eine Projektwand und eine Live-Karte statt der Seitenleiste. Jederzeit über das Dock zurückwechseln.",
+      "try": "Canvas testen",
+      "later": "Nicht jetzt",
+      "dismiss": "Schließen"
+    }
   }
 }
