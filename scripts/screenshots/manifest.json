@@ -28,6 +28,7 @@
       "usedIn": [
         "docs/demo.md",
         "docs/getting-started.md",
+        "docs/product-tour.mdx",
         "levelrail-site/src/layouts/Base.astro",
         "levelrail-site/src/pages/index.astro",
         "scripts/screenshots/site-names.txt",
@@ -50,6 +51,7 @@
         "docs/demo.md",
         "docs/dokploy-alternative.md",
         "docs/managing-apps-at-scale.md",
+        "docs/product-tour.mdx",
         "docs/railway-alternative.md",
         "levelrail-site/src/flow/flow-stage.tsx",
         "levelrail-site/src/pages/index.astro",
@@ -71,6 +73,8 @@
         "docs/demo.md",
         "docs/getting-started.md",
         "docs/how-to/deploy-a-docker-app.md",
+        "docs/product-tour.mdx",
+        "docs/screenshots.md",
         "docs/tutorials/debug-an-app-with-logs-and-metrics.md"
       ]
     },
@@ -104,6 +108,7 @@
         "docs/demo.md",
         "docs/deploying-apps-deploy-and-roll-back.md",
         "docs/how-to/roll-back-a-deploy.md",
+        "docs/product-tour.mdx",
         "levelrail-site/src/pages/deploys.astro",
         "scripts/screenshots/site-names.txt"
       ]
@@ -122,6 +127,7 @@
       "usedIn": [
         "docs/deployments-page.md",
         "docs/how-to/roll-back-a-deploy.md",
+        "docs/product-tour.mdx",
         "docs/tutorials/deploy-a-docker-app.md"
       ]
     },
@@ -141,6 +147,7 @@
         "docs/features.md",
         "docs/how-to/add-another-server.md",
         "docs/multi-node.md",
+        "docs/product-tour.mdx",
         "levelrail-site/src/pages/architecture.astro",
         "scripts/screenshots/site-names.txt"
       ]
@@ -383,6 +390,7 @@
         "docs/deploying-apps-configure.md",
         "docs/environment-and-secrets.md",
         "docs/how-to/set-environment-variables-and-secrets.md",
+        "docs/product-tour.mdx",
         "scripts/screenshots/site-names.txt"
       ]
     },
