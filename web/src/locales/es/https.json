@@ -410,7 +410,9 @@
         "healthy": "Válidos",
         "unused": "Sin uso"
       }
-    }
+    },
+    "yearsLeft_one": "Queda {{count}} año",
+    "yearsLeft_other": "Quedan {{count}} años"
   },
   "served": {
     "title": "Certificados servidos",

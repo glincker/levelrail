@@ -411,7 +411,9 @@
         "healthy": "Valides",
         "unused": "Inutilisés"
       }
-    }
+    },
+    "yearsLeft_one": "{{count}} an restant",
+    "yearsLeft_other": "{{count}} ans restants"
   },
   "served": {
     "title": "Certificats servis",

@@ -422,7 +422,11 @@
         "healthy": "В порядке",
         "unused": "Не используются"
       }
-    }
+    },
+    "yearsLeft_one": "Остался {{count}} год",
+    "yearsLeft_other": "Осталось {{count}} г.",
+    "yearsLeft_few": "Осталось {{count}} года",
+    "yearsLeft_many": "Осталось {{count}} лет"
   },
   "served": {
     "title": "Отдаваемые сертификаты",

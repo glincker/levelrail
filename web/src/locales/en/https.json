@@ -382,7 +382,9 @@
         "healthy": "Healthy",
         "unused": "Unused"
       }
-    }
+    },
+    "yearsLeft_one": "{{count}} year left",
+    "yearsLeft_other": "{{count}} years left"
   },
   "internalCa": {
     "title": "Internal CA",

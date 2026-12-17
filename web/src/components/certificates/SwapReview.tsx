@@ -10,6 +10,7 @@ import {
   type OwnCertValidation,
   type SwapHostResult,
 } from '../../queries/tlsLibrary'
+import { Summary } from '@/components/ui/summary'
 
 /** What a replace or rollback would change for the hosts served today. */
 export function SwapPreview({ preview }: { preview: OwnCertValidation }) {
@@ -94,9 +95,7 @@ export function SkipCheckToggle({
   const { t } = useTranslation('ownCerts')
   return (
     <details className="text-xs">
-      <summary className="cursor-pointer text-muted-foreground">
-        {t('swap.advanced')}
-      </summary>
+      <Summary className="text-muted-foreground">{t('swap.advanced')}</Summary>
       <div className="mt-2 space-y-1">
         <Label className="flex items-center gap-2 text-xs font-normal">
           <Checkbox

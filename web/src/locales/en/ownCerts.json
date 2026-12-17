@@ -71,7 +71,12 @@
     "newlyCovered": "Newly covered hosts",
     "none": "None",
     "shadowed": "Kept by per-app uploads",
-    "warnings": "Warnings"
+    "warnings": "Warnings",
+    "leaf": "Your certificate",
+    "intermediate": "Intermediate",
+    "trusted": "Trusted by public roots",
+    "untrusted": "Not trusted by public roots",
+    "wildcard": "Wildcard"
   },
   "versions": {
     "title": "Versions of {{name}}",

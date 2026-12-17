@@ -71,7 +71,12 @@
     "newlyCovered": "Hosts que passam a ser cobertos",
     "none": "Nenhum",
     "shadowed": "Mantidos pelo envio de cada app",
-    "warnings": "Avisos"
+    "warnings": "Avisos",
+    "leaf": "Seu certificado",
+    "intermediate": "Intermediário",
+    "trusted": "Confiável pelas raízes públicas",
+    "untrusted": "Não confiável pelas raízes públicas",
+    "wildcard": "Curinga"
   },
   "versions": {
     "title": "Versões de {{name}}",

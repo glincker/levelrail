@@ -12,6 +12,7 @@ import { downloadText } from '../../lib/sqlConsole/export'
 import { internalCaQueryOptions } from '../../queries/internalCa'
 import { CommandBlock } from '../ui/code-block'
 import { formatDay } from './trustedCaDates'
+import { Summary } from '@/components/ui/summary'
 
 /** The built-in CA's root: fingerprint, download and how to trust it. */
 export function InternalCaCard() {
@@ -70,9 +71,9 @@ export function InternalCaCard() {
             className="p-1.5 text-xs"
           />
           <details>
-            <summary className="cursor-pointer text-xs font-medium">
+            <Summary className="text-xs font-medium">
               {t('internalCa.trust')}
-            </summary>
+            </Summary>
             <div className="mt-2 space-y-2">
               {INTERNAL_CA_TRUST_STEPS.map((s) => (
                 <div key={s.os} className="space-y-1">

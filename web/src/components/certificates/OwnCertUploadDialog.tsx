@@ -39,7 +39,6 @@ import {
   type OwnCert,
   type OwnCertValidation,
 } from '../../queries/tlsLibrary'
-import { CertMessages } from './CertMessages'
 import { OwnCertReport } from './OwnCertReport'
 import {
   LostHostsConfirm,
@@ -111,17 +110,27 @@ function slotOf(text: string, taken: Partial<Record<Slot, string>>): Slot {
   return 'cert'
 }
 
+// Server messages name the part they are about; anything unclear stays on the certificate.
+function slotOfMessage(msg: string): Slot {
+  const m = msg.toLowerCase()
+  if (m.includes('private key') || /\bkey\b/.test(m)) return 'key'
+  if (m.includes('chain') || m.includes('intermediate')) return 'chain'
+  return 'cert'
+}
+
 function SlotTile({
   slot,
   label,
   fileName,
   filled,
+  errors,
   onRemove,
 }: {
   slot: Slot
   label: string
   fileName?: string
   filled: boolean
+  errors: readonly string[]
   onRemove: () => void
 }) {
   const { t } = useTranslation('ownCerts')
@@ -130,10 +139,12 @@ function SlotTile({
   return (
     <li
       className={cn(
-        'flex min-w-0 items-center gap-2 rounded-md border px-2.5 py-2',
-        filled
-          ? 'border-tone-success-border bg-tone-success-soft'
-          : 'border-border bg-card',
+        'flex min-w-0 flex-wrap items-center gap-2 rounded-md border px-2.5 py-2',
+        errors.length > 0
+          ? 'border-tone-danger-border bg-tone-danger-soft'
+          : filled
+            ? 'border-tone-success-border bg-tone-success-soft'
+            : 'border-border bg-card',
       )}
     >
       <Icon
@@ -179,6 +190,15 @@ function SlotTile({
         >
           <XGlassIcon size="1em" aria-hidden="true" />
         </Button>
+      ) : null}
+      {errors.length > 0 ? (
+        <ul role="alert" className="basis-full space-y-0.5">
+          {errors.map((m) => (
+            <li key={m} className="text-[0.6875rem] text-tone-danger">
+              {m}
+            </li>
+          ))}
+        </ul>
       ) : null}
     </li>
   )
@@ -362,6 +382,13 @@ function UploadForm({
     key: t('upload.key'),
     chain: t('upload.chain'),
   }
+  const slotErrors: Record<Slot, string[]> = { cert: [], key: [], chain: [] }
+  for (const m of [
+    ...(error ? [error.message] : []),
+    ...(result?.report.errors ?? []),
+  ]) {
+    slotErrors[slotOfMessage(m)].push(m)
+  }
   const takeFiles = async (files: File[]) => {
     const taken: Partial<Record<Slot, string>> = { cert: cert || undefined }
     const names: Partial<Record<Slot, string>> = {}
@@ -425,7 +452,7 @@ function UploadForm({
           void takeFiles(files)
         }}
       />
-      <ul className="grid gap-2 sm:grid-cols-3">
+      <ul className="grid items-start gap-2 sm:grid-cols-3">
         {SLOTS.map((slot) => (
           <SlotTile
             key={slot}
@@ -433,6 +460,7 @@ function UploadForm({
             label={slotLabel[slot]}
             fileName={fileNames[slot]}
             filled={values[slot].trim() !== ''}
+            errors={slotErrors[slot]}
             onRemove={() => {
               setters[slot]('')
               setFileNames((prev) => ({ ...prev, [slot]: undefined }))
@@ -473,15 +501,8 @@ function UploadForm({
           onChange={setters.chain}
         />
       </div>
-      {error ? (
-        <CertMessages
-          tone="danger"
-          title={t('report.problems')}
-          messages={[error.message]}
-        />
-      ) : null}
       <SwapFailure error={save.error} />
-      {result ? <OwnCertReport result={result} /> : null}
+      {result ? <OwnCertReport result={result} hideErrors /> : null}
       {target && checked && result ? (
         <>
           <SwapPreview preview={result} />

@@ -71,7 +71,12 @@
     "newlyCovered": "Hôtes nouvellement couverts",
     "none": "Aucun",
     "shadowed": "Conservent l'import propre à l'app",
-    "warnings": "Avertissements"
+    "warnings": "Avertissements",
+    "leaf": "Votre certificat",
+    "intermediate": "Intermédiaire",
+    "trusted": "Approuvé par les racines publiques",
+    "untrusted": "Non approuvé par les racines publiques",
+    "wildcard": "Générique"
   },
   "versions": {
     "title": "Versions de {{name}}",

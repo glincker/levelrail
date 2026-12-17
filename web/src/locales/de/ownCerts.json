@@ -71,7 +71,12 @@
     "newlyCovered": "Neu abgedeckte Hosts",
     "none": "Keine",
     "shadowed": "Durch App-Uploads verdeckt",
-    "warnings": "Warnungen"
+    "warnings": "Warnungen",
+    "leaf": "Ihr Zertifikat",
+    "intermediate": "Zwischenzertifikat",
+    "trusted": "Von öffentlichen Wurzeln vertraut",
+    "untrusted": "Nicht von öffentlichen Wurzeln vertraut",
+    "wildcard": "Wildcard"
   },
   "versions": {
     "title": "Versionen von {{name}}",

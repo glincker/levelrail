@@ -70,7 +70,12 @@
     "newlyCovered": "新しく対象になるホスト",
     "none": "なし",
     "shadowed": "アプリ個別の証明書を優先",
-    "warnings": "警告"
+    "warnings": "警告",
+    "leaf": "あなたの証明書",
+    "intermediate": "中間証明書",
+    "trusted": "公開ルートで信頼済み",
+    "untrusted": "公開ルートで信頼されていません",
+    "wildcard": "ワイルドカード"
   },
   "versions": {
     "title": "{{name}} のバージョン",

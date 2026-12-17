@@ -70,7 +70,12 @@
     "newlyCovered": "新覆盖的主机",
     "none": "无",
     "shadowed": "仍使用应用单独上传的证书",
-    "warnings": "警告"
+    "warnings": "警告",
+    "leaf": "您的证书",
+    "intermediate": "中间证书",
+    "trusted": "受公共根证书信任",
+    "untrusted": "不受公共根证书信任",
+    "wildcard": "通配符"
   },
   "versions": {
     "title": "{{name}} 的版本",

@@ -405,7 +405,8 @@
         "healthy": "正常",
         "unused": "未使用"
       }
-    }
+    },
+    "yearsLeft_other": "剩余 {{count}} 年"
   },
   "served": {
     "title": "实际提供的证书",

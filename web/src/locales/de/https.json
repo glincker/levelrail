@@ -410,7 +410,9 @@
         "healthy": "Gültig",
         "unused": "Unbenutzt"
       }
-    }
+    },
+    "yearsLeft_one": "Noch {{count}} Jahr",
+    "yearsLeft_other": "Noch {{count}} Jahre"
   },
   "served": {
     "title": "Ausgelieferte Zertifikate",

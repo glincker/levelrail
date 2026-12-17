@@ -405,7 +405,8 @@
         "healthy": "正常",
         "unused": "未使用"
       }
-    }
+    },
+    "yearsLeft_other": "残り {{count}} 年"
   },
   "served": {
     "title": "配信中の証明書",

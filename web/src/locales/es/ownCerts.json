@@ -71,7 +71,12 @@
     "newlyCovered": "Hosts que pasan a estar cubiertos",
     "none": "Ninguno",
     "shadowed": "Siguen con la subida de cada app",
-    "warnings": "Advertencias"
+    "warnings": "Advertencias",
+    "leaf": "Tu certificado",
+    "intermediate": "Intermedio",
+    "trusted": "De confianza para las raíces públicas",
+    "untrusted": "No es de confianza para las raíces públicas",
+    "wildcard": "Comodín"
   },
   "versions": {
     "title": "Versiones de {{name}}",

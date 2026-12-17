@@ -1,6 +1,13 @@
 import type { ReactNode } from 'react'
 import { useState } from 'react'
-import { EllipsisGlassIcon } from '@thesvg/ui-react'
+import {
+  CircleCheckGlassIcon,
+  CircleXGlassIcon,
+  ClockGlassIcon,
+  EllipsisGlassIcon,
+  TriangleAlertGlassIcon,
+} from '@thesvg/ui-react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -9,6 +16,16 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
 import { TONE_TEXT, type ExpiryTone } from './certHealth'
+
+const RING_ICON = {
+  ok: CircleCheckGlassIcon,
+  warn: TriangleAlertGlassIcon,
+  danger: CircleXGlassIcon,
+  muted: ClockGlassIcon,
+} as const
+
+// Display rule only: past about two years whole years read better than raw days.
+const YEARS_AFTER_DAYS = 730
 
 // Circumference of 100 so the dash length equals the share of validity left.
 const RADIUS = 15.9155
@@ -31,7 +48,13 @@ export function ExpiryRing({
   date?: string
   className?: string
 }) {
+  const { t } = useTranslation('https')
   const [now] = useState(() => Date.now())
+  const Icon = RING_ICON[tone]
+  const shown =
+    days > YEARS_AFTER_DAYS
+      ? t('certHub.yearsLeft', { count: Math.floor(days / 365) })
+      : label
   const from = notBefore ? Date.parse(notBefore) : Number.NaN
   const to = Date.parse(notAfter)
   const span = to - from
@@ -71,19 +94,15 @@ export function ExpiryRing({
             className="stroke-current"
           />
         </svg>
-        <span
+        <Icon
+          size="0.85em"
           aria-hidden="true"
-          className={cn(
-            'absolute text-[0.625rem] font-semibold tabular-nums',
-            TONE_TEXT[tone],
-          )}
-        >
-          {days < 0 ? '!' : days > 999 ? '999+' : days}
-        </span>
+          className={cn('absolute', TONE_TEXT[tone])}
+        />
       </span>
       <span className="hidden w-24 min-w-0 flex-col leading-tight sm:flex">
         <span className={cn('truncate text-xs font-medium', TONE_TEXT[tone])}>
-          {label}
+          {shown}
         </span>
         {date ? (
           <span className="truncate text-xs text-muted-foreground tabular-nums">
@@ -91,7 +110,7 @@ export function ExpiryRing({
           </span>
         ) : null}
       </span>
-      <span className="sr-only sm:hidden">{label}</span>
+      <span className="sr-only sm:hidden">{shown}</span>
     </span>
   )
 }
