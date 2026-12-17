@@ -161,6 +161,26 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	// Looked up before ports and quota are reserved, so a slow registry holds neither.
+	credentialID := existing.RegistryCredentialID
+	if sent["registry_credential"] {
+		id, credOK := rt.resolveCreateRegistryCredential(w, r, req.RegistryCredential)
+		if !credOK {
+			return
+		}
+		credentialID = id
+	}
+	imageWarning := ""
+	if imageChanged {
+		candidate := desired
+		candidate.RegistryCredentialID = credentialID
+		var found bool
+		if imageWarning, found = rt.checkImageExists(r.Context(), *existing, candidate); !found {
+			writeCodedError(w, http.StatusUnprocessableEntity, "image_not_found",
+				fmt.Sprintf("image %q was not found in its registry: check the name and tag", desired.Image))
+			return
+		}
+	}
 	portsRelease, portsOK := rt.admitPublishedPorts(w, r, appID, []store.DesiredService{*existing}, []store.DesiredService{desired})
 	if !portsOK {
 		return
@@ -178,20 +198,7 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 	desired.Egress = existing.Egress
 	preserveUnsentAppFields(&desired, *existing, req, imageChanged)
 	if sent["registry_credential"] {
-		credentialID, credOK := rt.resolveCreateRegistryCredential(w, r, req.RegistryCredential)
-		if !credOK {
-			return
-		}
 		desired.RegistryCredentialID = credentialID
-	}
-	imageWarning := ""
-	if imageChanged {
-		var found bool
-		if imageWarning, found = rt.checkImageExists(r.Context(), *existing, desired); !found {
-			writeCodedError(w, http.StatusUnprocessableEntity, "image_not_found",
-				fmt.Sprintf("image %q was not found in its registry: check the name and tag", desired.Image))
-			return
-		}
 	}
 	contractDone, contractOK := rt.envContractWriteGuardService(w, r, existing, &desired)
 	if !contractOK {

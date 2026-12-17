@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"slices"
 	"strings"
 	"time"
 
@@ -14,6 +15,7 @@ import (
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/kit/netguard"
 )
 
 // ImageManifestChecker asks a registry what a tag points at without pulling it.
@@ -33,15 +35,14 @@ func (rt *Router) checkImageExists(ctx context.Context, existing, desired store.
 	if rt.imageManifests == nil || spec.IsPendingImage(image) || strings.Contains(image, "@") || rt.imageIsLocal(ctx, existing, image) {
 		return "", true
 	}
-	seconds := rt.runtimeSettings.Int(ctx, runtimesettings.KeyAppsImageCheckTimeout)
-	ctx, cancel := context.WithTimeout(ctx, time.Duration(seconds)*time.Second)
+	ctx, cancel := rt.imageCheckContext(ctx)
 	defer cancel()
 	// A missing or unusable credential means an anonymous check, which can only warn or confirm.
 	auth, err := rt.registryAuthFor(ctx, desired.RegistryCredentialID, image)
 	if err != nil {
 		auth = nil
 	}
-	_, err = rt.imageManifests.ManifestDigest(ctx, image, auth)
+	_, err = rt.manifestCheckerFor(ctx, image).ManifestDigest(ctx, image, auth)
 	switch {
 	case err == nil:
 		return "", true
@@ -61,8 +62,42 @@ func (rt *Router) imageIsLocal(ctx context.Context, existing store.DesiredServic
 	if !ok {
 		return false
 	}
+	ctx, cancel := rt.imageCheckContext(ctx)
+	defer cancel()
 	id, err := inspector.InspectImageID(ctx, image)
 	return err == nil && id != ""
+}
+
+func (rt *Router) imageCheckContext(ctx context.Context) (context.Context, context.CancelFunc) {
+	seconds := rt.runtimeSettings.Int(ctx, runtimesettings.KeyAppsImageCheckTimeout)
+	return context.WithTimeout(ctx, time.Duration(seconds)*time.Second)
+}
+
+// manifestCheckerFor keeps the lookup off private networks unless an operator already
+// named the registry, so an app writer cannot use an image name to probe internal hosts.
+func (rt *Router) manifestCheckerFor(ctx context.Context, image string) ImageManifestChecker {
+	lister, ok := rt.imageManifests.(imageupdate.HTTPTagLister)
+	if !ok || lister.Client != nil || rt.registryHostKnown(ctx, docker.NormalizeRegistryHost(docker.RegistryHost(image))) {
+		return rt.imageManifests
+	}
+	lister.Client = netguard.NewClient()
+	return lister
+}
+
+// registryHostKnown reports a host named by a stored credential or the built-in registry.
+func (rt *Router) registryHostKnown(ctx context.Context, host string) bool {
+	if rt.registry != nil {
+		if s, err := rt.registry.GetRegistrySettings(ctx); err == nil && s.Enabled && docker.NormalizeRegistryHost(s.Host) == host {
+			return true
+		}
+	}
+	if rt.registryCredentials == nil {
+		return false
+	}
+	creds, err := rt.registryCredentials.ListRegistryCredentials(ctx)
+	return err == nil && slices.ContainsFunc(creds, func(c store.RegistryCredential) bool {
+		return docker.NormalizeRegistryHost(c.RegistryHost) == host
+	})
 }
 
 func sameImageRepo(a, b string) bool {

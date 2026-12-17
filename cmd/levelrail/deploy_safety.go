@@ -189,6 +189,9 @@ func (s registryAuthSource) RegistryAuth(ctx context.Context, credentialID, imag
 	if err != nil {
 		return nil, fmt.Errorf("get registry credential: %w", err)
 	}
+	if !docker.CredentialFitsImage(cred.RegistryHost, image) {
+		return nil, nil
+	}
 	password, err := s.secrets.Resolve(ctx, store.RegistryCredentialSecretsKey(credentialID), "password")
 	if err != nil {
 		return nil, fmt.Errorf("resolve registry credential password: %w", err)

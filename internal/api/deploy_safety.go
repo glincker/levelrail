@@ -193,6 +193,10 @@ func (rt *Router) registryAuthFor(ctx context.Context, credentialID, image strin
 	if err != nil {
 		return nil, fmt.Errorf("get registry credential: %w", err)
 	}
+	if !docker.CredentialFitsImage(cred.RegistryHost, image) {
+		// Never sent to another registry: that request goes out anonymous.
+		return nil, nil
+	}
 	password, err := rt.registryCredentialSecrets.Resolve(ctx, store.RegistryCredentialSecretsKey(credentialID), "password")
 	if err != nil {
 		return nil, fmt.Errorf("resolve registry credential password: %w", err)

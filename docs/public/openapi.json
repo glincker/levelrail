@@ -514,6 +514,9 @@
           },
           "restarts_increasing": {
             "type": "boolean"
+          },
+          "rollout": {
+            "type": "string"
           }
         },
         "type": "object"

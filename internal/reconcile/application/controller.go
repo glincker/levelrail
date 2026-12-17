@@ -2732,6 +2732,11 @@ func (c *Controller) resolveRegistryAuth(ctx context.Context, credentialID, imag
 		return nil, fmt.Errorf("get registry credential %q: %w", credentialID, err)
 	}
 
+	if !docker.CredentialFitsImage(cred.RegistryHost, image) {
+		// The login belongs to another registry: pull anonymously rather than send it there.
+		return nil, nil
+	}
+
 	if c.secretResolver == nil {
 		return nil, fmt.Errorf("service declares a registry credential but no secret resolver is configured")
 	}

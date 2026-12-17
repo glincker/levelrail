@@ -13,6 +13,19 @@ import (
 
 const rolloutUpdating = "updating"
 
+// applyRolloutStates runs the check over a whole list page under one deadline, so
+// slow nodes cost the request one timeout and not one per app.
+func (rt *Router) applyRolloutStates(ctx context.Context, out []appListResource, svcs []store.DesiredService, conditions map[string][]reconcile.Condition) {
+	ctx, cancel := context.WithTimeout(ctx, rt.tunableDuration(ctx, runtimesettings.KeyAppsSummaryTimeout, envAppsSummaryTimeout, defaultAppsSummaryTimeout))
+	defer cancel()
+	for i := range out {
+		if ctx.Err() != nil {
+			return
+		}
+		rt.applyRolloutState(ctx, out[i].Summary, svcs[i], conditions[applicationControllerName(svcs[i].Name)])
+	}
+}
+
 // applyRolloutState keeps an app ready while the previous release still serves
 // and the new one is inside its readiness window. Read only.
 func (rt *Router) applyRolloutState(ctx context.Context, s *appListSummary, svc store.DesiredService, conditions []reconcile.Condition) {

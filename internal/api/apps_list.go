@@ -385,12 +385,12 @@ func (rt *Router) handleListApps(w http.ResponseWriter, r *http.Request) {
 		}
 		item.Summary = buildAppSummary(item.AppKind, s, conditions, deployedAt, js)
 		applyLiveSignals(item.Summary, live[s.Name])
-		rt.applyRolloutState(r.Context(), item.Summary, s, conditions)
 		if item.Summary != nil && !canDBSize {
 			item.Summary.DBSizeBytes = nil
 		}
 		out = append(out, item)
 	}
+	rt.applyRolloutStates(r.Context(), out, svcs, conditionsByController)
 	if err := rt.redactProductionApps(r, out); err != nil {
 		rt.internalError(w, "api: list apps: place agent listing failed", err)
 		return
