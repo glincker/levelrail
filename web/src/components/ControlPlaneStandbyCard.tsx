@@ -1,13 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ShieldCheckGlassIcon } from '@thesvg/ui-react'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { SettingsSection } from './settingsKit/SettingsSection'
 import { Button } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -117,6 +111,7 @@ function StandbyForm({ status }: { status: ControlPlaneStandby }) {
 
 export function ControlPlaneStandbyCard() {
   const { t } = useTranslation('controlPlaneStandby')
+  const { t: ts } = useTranslation('settingsSections')
   const { data: status } = useControlPlaneStandby()
 
   // 501 without a master key and 403 for a non-root session.
@@ -124,15 +119,16 @@ export function ControlPlaneStandbyCard() {
 
   const bad = status.state === 'failed' || status.state === 'stale'
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <ShieldCheckGlassIcon className="size-5" />
-          {t('title')}
-        </CardTitle>
-        <CardDescription>{t('description')}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-3">
+    <SettingsSection
+      id="standby"
+      icon={<ShieldCheckGlassIcon size="1.4em" aria-hidden="true" />}
+      title={t('title')}
+      description={t('description')}
+      summary={t(status.state)}
+      keywords={ts('controlPlaneBackupPage.sections.standby.keywords')}
+      attention={bad ? { label: t(status.state) } : undefined}
+    >
+      <div className="space-y-3 p-4">
         <p
           role="status"
           className={
@@ -166,8 +162,8 @@ export function ControlPlaneStandbyCard() {
         )}
         <StandbyForm key={status.target_id} status={status} />
         <p className="text-xs text-muted-foreground">{t('oldCopies')}</p>
-      </CardContent>
-    </Card>
+      </div>
+    </SettingsSection>
   )
 }
 

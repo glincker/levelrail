@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ServerGlassIcon } from '@thesvg/ui-react'
 import { formatAge } from '../lib/format'
 import { useLocalBackupStatus } from '../queries/backupTargets'
+import { SettingsSection } from './settingsKit/SettingsSection'
 
 function Item({
   label,
@@ -24,11 +26,25 @@ function Item({
 // visible without reading logs. Hidden when the call fails.
 export function LocalBackupStatusStrip() {
   const { t } = useTranslation('settings')
+  const { t: ts } = useTranslation('settingsSections')
   const { data: st } = useLocalBackupStatus()
   if (!st) return null
   return (
-    <section aria-label={t('localBackupStatus.title')}>
-      <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+    <SettingsSection
+      id="local-backups"
+      icon={<ServerGlassIcon size="1.4em" aria-hidden="true" />}
+      title={t('localBackupStatus.title')}
+      summary={ts('backupTargetsPage.sections.local.summary', {
+        when: st.last_ok_at
+          ? formatAge(st.last_ok_at)
+          : t('localBackupStatus.never'),
+      })}
+      keywords={ts('backupTargetsPage.sections.local.keywords')}
+      attention={
+        st.last_skip ? { label: t('localBackupStatus.lowDisk') } : undefined
+      }
+    >
+      <dl className="grid gap-2 p-4 sm:grid-cols-2 lg:grid-cols-4">
         <Item label={t('localBackupStatus.lastOk')} tone="bg-tone-success-soft">
           {st.last_ok_at
             ? formatAge(st.last_ok_at)
@@ -63,6 +79,6 @@ export function LocalBackupStatusStrip() {
             : t('localBackupStatus.none')}
         </Item>
       </dl>
-    </section>
+    </SettingsSection>
   )
 }

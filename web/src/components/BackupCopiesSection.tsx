@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
+import { SettingsSection } from './settingsKit/SettingsSection'
 import {
   ResponsiveTable,
   type ResponsiveColumn,
@@ -48,6 +49,7 @@ function formatLag(seconds: number): string {
 
 export function BackupCopiesSection({ targets }: { targets: BackupTarget[] }) {
   const { t } = useTranslation('settings')
+  const { t: ts } = useTranslation('settingsSections')
   const settings = useQuery(backupCopySettingsQueryOptions())
   const copies = useQuery(backupCopyListQueryOptions())
   const save = useSetBackupCopySettings()
@@ -139,82 +141,84 @@ export function BackupCopiesSection({ targets }: { targets: BackupTarget[] }) {
   ]
 
   return (
-    <section
-      className="mt-8 space-y-4"
-      aria-label={t('backupCopies.title')}
-      data-testid="backup-copies"
-    >
-      <div className="flex items-center gap-2">
-        <CopyGlassIcon
-          className="size-5 text-muted-foreground"
-          aria-hidden="true"
-        />
-        <h2 className="text-base font-semibold">{t('backupCopies.title')}</h2>
-      </div>
-      <p className="text-sm text-muted-foreground">
-        {t('backupCopies.description')}
-      </p>
-      <div className="flex flex-wrap items-end gap-4">
-        <Field>
-          <FieldLabel htmlFor="backup-copy-target">
-            {t('backupCopies.destination')}
-          </FieldLabel>
-          <Select
-            value={target}
-            onValueChange={(v) => {
-              setDraft(v)
-            }}
-          >
-            <SelectTrigger id="backup-copy-target" className="min-w-56">
-              <SelectValue placeholder={t('backupCopies.choose')} />
-            </SelectTrigger>
-            <SelectContent>
-              {targets.map((tg) => (
-                <SelectItem key={tg.id} value={tg.id}>
-                  {tg.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-        <Button
-          type="button"
-          size="sm"
-          disabled={save.isPending || target === ''}
-          onClick={() => {
-            apply(true, target)
-          }}
-        >
-          {enabled && draft === null
-            ? t('backupCopies.update')
-            : t('backupCopies.enable')}
-        </Button>
-        {enabled ? (
-          <label className="flex items-center gap-2 text-sm">
-            <Switch
-              checked={enabled}
-              disabled={save.isPending}
-              onCheckedChange={(on) => {
-                apply(on, target)
+    <div data-testid="backup-copies" className="contents">
+      <SettingsSection
+        id="backup-copies"
+        icon={<CopyGlassIcon size="1.4em" aria-hidden="true" />}
+        title={t('backupCopies.title')}
+        description={t('backupCopies.description')}
+        summary={
+          enabled
+            ? t('backupCopies.on', { name: saved?.target_name ?? '' })
+            : ts('backupTargetsPage.sections.copies.summaryOff')
+        }
+        keywords={ts('backupTargetsPage.sections.copies.keywords')}
+        modified={enabled}
+      >
+        <div className="space-y-4 p-4">
+          <div className="flex flex-wrap items-end gap-4">
+            <Field>
+              <FieldLabel htmlFor="backup-copy-target">
+                {t('backupCopies.destination')}
+              </FieldLabel>
+              <Select
+                value={target}
+                onValueChange={(v) => {
+                  setDraft(v)
+                }}
+              >
+                <SelectTrigger id="backup-copy-target" className="min-w-56">
+                  <SelectValue placeholder={t('backupCopies.choose')} />
+                </SelectTrigger>
+                <SelectContent>
+                  {targets.map((tg) => (
+                    <SelectItem key={tg.id} value={tg.id}>
+                      {tg.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+            <Button
+              type="button"
+              size="sm"
+              disabled={save.isPending || target === ''}
+              onClick={() => {
+                apply(true, target)
               }}
-              aria-label={t('backupCopies.toggle')}
+            >
+              {enabled && draft === null
+                ? t('backupCopies.update')
+                : t('backupCopies.enable')}
+            </Button>
+            {enabled ? (
+              <label className="flex items-center gap-2 text-sm">
+                <Switch
+                  checked={enabled}
+                  disabled={save.isPending}
+                  onCheckedChange={(on) => {
+                    apply(on, target)
+                  }}
+                  aria-label={t('backupCopies.toggle')}
+                />
+                {t('backupCopies.on', { name: saved?.target_name ?? '' })}
+              </label>
+            ) : null}
+          </div>
+          {(copies.data ?? []).length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              {t('backupCopies.empty')}
+            </p>
+          ) : (
+            <ResponsiveTable
+              rows={copies.data ?? []}
+              columns={columns}
+              getRowId={(row) => row.backup_id}
+              ariaLabel={t('backupCopies.table.label')}
             />
-            {t('backupCopies.on', { name: saved?.target_name ?? '' })}
-          </label>
-        ) : null}
-      </div>
-      {(copies.data ?? []).length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          {t('backupCopies.empty')}
-        </p>
-      ) : (
-        <ResponsiveTable
-          rows={copies.data ?? []}
-          columns={columns}
-          getRowId={(row) => row.backup_id}
-          ariaLabel={t('backupCopies.table.label')}
-        />
-      )}
-    </section>
+          )}
+        </div>
+      </SettingsSection>
+    </div>
   )
 }

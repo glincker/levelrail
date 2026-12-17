@@ -1,14 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ServerGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { SettingsSection } from './settingsKit/SettingsSection'
 import { ConfirmAction } from '@/components/ui/confirm-action'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -27,6 +22,7 @@ import {
 // target, or hand out a code so another server can store its copies here.
 export function PeerBackupCard() {
   const { t } = useTranslation('settings')
+  const { t: ts } = useTranslation('settingsSections')
   const { can } = useAbilities()
   const isRoot = can('root')
   const pair = usePairPeerBackupTarget()
@@ -55,14 +51,15 @@ export function PeerBackupCard() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t('backupTargetsPage.peer.title')}</CardTitle>
-        <CardDescription>
-          {t('backupTargetsPage.peer.description')}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="grid gap-6 md:grid-cols-2">
+    <SettingsSection
+      id="peer-backup"
+      icon={<ServerGlassIcon size="1.4em" aria-hidden="true" />}
+      title={t('backupTargetsPage.peer.title')}
+      description={t('backupTargetsPage.peer.description')}
+      summary={ts('backupTargetsPage.sections.peer.summary')}
+      keywords={ts('backupTargetsPage.sections.peer.keywords')}
+    >
+      <div className="grid gap-6 p-4 md:grid-cols-2">
         <form className="space-y-3" onSubmit={submit}>
           <h3 className="font-medium">
             {t('backupTargetsPage.peer.sendTitle')}
@@ -198,8 +195,8 @@ export function PeerBackupCard() {
             </ul>
           </div>
         ) : null}
-      </CardContent>
-    </Card>
+      </div>
+    </SettingsSection>
   )
 }
 
