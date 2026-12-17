@@ -76,11 +76,11 @@ function InfraCanvasMinimapBase({
           return (
             <rect
               key={n.id}
-              x={p.x}
-              y={p.y}
-              width={NODE_WIDTH}
-              height={NODE_HEIGHT}
-              rx={14}
+              x={p.x + NODE_WIDTH * 0.2}
+              y={p.y + NODE_HEIGHT * 0.2}
+              width={NODE_WIDTH * 0.6}
+              height={NODE_HEIGHT * 0.6}
+              rx={10}
               className={FILL[health(n)]}
             />
           )

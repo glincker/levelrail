@@ -111,7 +111,8 @@
     "restart": "重启",
     "settings": "设置",
     "restarted": "正在重启 {{name}}",
-    "restartFailed": "重启失败"
+    "restartFailed": "重启失败",
+    "logsAtFailure": "打开故障时的日志"
   },
   "minimap": {
     "label": "画布概览",
@@ -127,7 +128,10 @@
   },
   "create": {
     "button": "创建",
-    "add": "添加到画布"
+    "add": "添加到画布",
+    "domain": "路由域名",
+    "domainDrag": "拖到应用上",
+    "domainFor": "或选择应用"
   },
   "mini": {
     "label": "快速导航",
@@ -136,5 +140,42 @@
     "apps": "应用",
     "databases": "数据库"
   },
-  "hint": "点击方块查看详情，右键查看操作，按住 Ctrl 或 Cmd 滚动以缩放。"
+  "hint": "点击方块查看详情，右键查看操作，按住 Ctrl 或 Cmd 滚动以缩放。",
+  "stages": {
+    "label": "部署步骤",
+    "build": "构建",
+    "health": "健康检查",
+    "live": "上线",
+    "status": {
+      "pending": "等待中",
+      "running": "进行中",
+      "done": "完成",
+      "failed": "失败",
+      "skipped": "已跳过"
+    },
+    "failed": "上次部署失败",
+    "rollback": "回滚",
+    "confirmRollback": "确认回滚",
+    "rolledBack": "正在回滚 {{name}}",
+    "rollbackFailed": "回滚失败"
+  },
+  "flows": {
+    "cancel": "取消",
+    "connectTitle": "将 {{app}} 连接到 {{target}}",
+    "envAdded": "添加到 {{app}} 的变量",
+    "masked": "值已隐藏",
+    "envInvalid": "使用字母、数字和下划线，不能以数字开头。",
+    "connectReview": "应用会打开计划审核。",
+    "connectDraft": "将连接加入草稿。",
+    "apply": "应用",
+    "addToDraft": "加入草稿",
+    "domainTitle": "将域名路由到 {{app}}",
+    "moveDomainTitle": "将域名移到 {{app}}",
+    "host": "主机名",
+    "hostInvalid": "请输入完整主机名，例如 app.example.com。",
+    "moveHint": "从 {{from}} 移除，再路由到 {{to}}。",
+    "route": "路由",
+    "domainAdded": "{{host}} 现在路由到 {{app}}",
+    "domainFailed": "无法路由该域名"
+  }
 }

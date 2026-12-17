@@ -208,9 +208,25 @@ export function zoomAt(view: Viewport, nextScale: number, anchor: Point) {
   }
 }
 
+export interface Insets {
+  top: number
+  right: number
+  bottom: number
+  left: number
+}
+
+const FIT_PAD = 48
+
+// Centres the graph in the area the floating toolbars and sidebar leave free.
 export function fitViewport(
   positions: CanvasPositions,
   size: { width: number; height: number },
+  inset: Insets = {
+    top: FIT_PAD,
+    right: FIT_PAD,
+    bottom: FIT_PAD,
+    left: FIT_PAD,
+  },
 ): Viewport {
   const pts = Object.values(positions)
   if (pts.length === 0 || size.width === 0 || size.height === 0) {
@@ -220,16 +236,16 @@ export function fitViewport(
   const minY = Math.min(...pts.map((p) => p.y))
   const maxX = Math.max(...pts.map((p) => p.x)) + NODE_WIDTH
   const maxY = Math.max(...pts.map((p) => p.y)) + NODE_HEIGHT
-  const pad = 48
+  const freeW = Math.max(1, size.width - inset.left - inset.right)
+  const freeH = Math.max(1, size.height - inset.top - inset.bottom)
   const scale = clampScale(
-    Math.min(
-      (size.width - pad * 2) / (maxX - minX),
-      (size.height - pad * 2) / (maxY - minY),
-      1,
-    ),
+    Math.min(freeW / (maxX - minX), freeH / (maxY - minY), 1),
   )
-  // Anchored top left, so a few nodes sit next to the toolbar, not mid canvas.
-  return { scale, x: pad - minX * scale, y: pad - minY * scale }
+  return {
+    scale,
+    x: inset.left + (freeW - (maxX - minX) * scale) / 2 - minX * scale,
+    y: inset.top + (freeH - (maxY - minY) * scale) / 2 - minY * scale,
+  }
 }
 
 // Static classes (no inline height): the canvas is only as tall as its nodes

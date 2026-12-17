@@ -52,6 +52,10 @@ interface Props {
   onMove: (id: string, to: Point) => void
   onMoveEnd: () => void
   facts?: CanvasNodeFacts
+  // On a failing path: a failed node or a domain that routes to one.
+  alert?: boolean
+  // Dropping this card on another node (a domain onto an app).
+  onDropOn?: (id: string, targetId: string, at: Point) => void
 }
 
 function InfraCanvasNodeBase({
@@ -68,6 +72,8 @@ function InfraCanvasNodeBase({
   onMove,
   onMoveEnd,
   facts,
+  alert = false,
+  onDropOn,
 }: Props) {
   const { t } = useTranslation(['infraCanvas', 'canvas'])
   const drag = useRef<{
@@ -114,8 +120,18 @@ function InfraCanvasNodeBase({
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId)
     }
-    if (d?.moved) onMoveEnd()
-    else onSelect(node.id)
+    if (d?.moved) {
+      onMoveEnd()
+      const target = onDropOn
+        ? document
+            .elementsFromPoint(e.clientX, e.clientY)
+            .map((el) =>
+              el.closest('[data-node-id]')?.getAttribute('data-node-id'),
+            )
+            .find((id) => id && id !== node.id)
+        : undefined
+      if (target) onDropOn?.(node.id, target, { x: e.clientX, y: e.clientY })
+    } else onSelect(node.id)
   }
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
@@ -166,7 +182,7 @@ function InfraCanvasNodeBase({
             TONE.warning.border,
             TONE.warning.soft,
           ],
-          health === 'failed' &&
+          (alert || health === 'failed') &&
             !node.draft &&
             !node.removed &&
             'border-destructive ring-1 ring-destructive/40',

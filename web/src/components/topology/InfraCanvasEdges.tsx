@@ -72,6 +72,8 @@ interface Props {
   facts?: CanvasFactsMap
   reducedMotion?: boolean
   scale?: number
+  // Node ids on a failing path; their rails draw red.
+  failingPath?: ReadonlySet<string>
 }
 
 // One SVG inside the transformed layer. Pulses are SMIL, so traffic animates
@@ -84,6 +86,7 @@ function InfraCanvasEdgesBase({
   facts,
   reducedMotion = false,
   scale = 1,
+  failingPath,
 }: Props) {
   const svgRef = useRef<SVGSVGElement>(null)
 
@@ -135,7 +138,13 @@ function InfraCanvasEdgesBase({
         const d = railPath(a, b)
         const active = highlighted === e.from || highlighted === e.to
         const traffic = facts ? railTraffic(e, facts) : null
-        const failing = traffic !== null && traffic.errorRate >= ERROR_RATE
+        // A domain routing to a healthy app stays calm even if it also serves a failing one.
+        const onPath =
+          failingPath !== undefined &&
+          (failingPath.has(e.to) ||
+            (failingPath.has(e.from) && e.kind !== 'routing'))
+        const failing =
+          onPath || (traffic !== null && traffic.errorRate >= ERROR_RATE)
         const key = `${e.from}>${e.to}:${e.kind}`
         const count = pulseCounts.get(key) ?? 0
         const plan =

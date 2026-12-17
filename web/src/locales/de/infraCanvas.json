@@ -111,7 +111,8 @@
     "restart": "Neu starten",
     "settings": "Einstellungen",
     "restarted": "{{name}} wird neu gestartet",
-    "restartFailed": "Neustart fehlgeschlagen"
+    "restartFailed": "Neustart fehlgeschlagen",
+    "logsAtFailure": "Logs zum Fehlerzeitpunkt"
   },
   "minimap": {
     "label": "Canvas-Übersicht",
@@ -127,7 +128,10 @@
   },
   "create": {
     "button": "Erstellen",
-    "add": "Zum Canvas hinzufügen"
+    "add": "Zum Canvas hinzufügen",
+    "domain": "Domain leiten",
+    "domainDrag": "Auf eine App ziehen",
+    "domainFor": "Oder App wählen"
   },
   "mini": {
     "label": "Schnellnavigation",
@@ -136,5 +140,42 @@
     "apps": "Apps",
     "databases": "Datenbanken"
   },
-  "hint": "Box anklicken für Details. Rechtsklick für Aktionen. Strg oder Cmd halten und scrollen zum Zoomen."
+  "hint": "Box anklicken für Details. Rechtsklick für Aktionen. Strg oder Cmd halten und scrollen zum Zoomen.",
+  "stages": {
+    "label": "Deploy-Schritte",
+    "build": "Build",
+    "health": "Healthcheck",
+    "live": "Live",
+    "status": {
+      "pending": "wartet",
+      "running": "läuft",
+      "done": "fertig",
+      "failed": "fehlgeschlagen",
+      "skipped": "übersprungen"
+    },
+    "failed": "Letztes Deploy fehlgeschlagen",
+    "rollback": "Zurückrollen",
+    "confirmRollback": "Zurückrollen bestätigen",
+    "rolledBack": "{{name}} wird zurückgerollt",
+    "rollbackFailed": "Zurückrollen fehlgeschlagen"
+  },
+  "flows": {
+    "cancel": "Abbrechen",
+    "connectTitle": "{{app}} mit {{target}} verbinden",
+    "envAdded": "Variable für {{app}}",
+    "masked": "Wert verborgen",
+    "envInvalid": "Buchstaben, Ziffern und Unterstriche, nicht mit einer Ziffer beginnend.",
+    "connectReview": "Anwenden öffnet die Prüfung mit dem Plan.",
+    "connectDraft": "Fügt die Verbindung dem Entwurf hinzu.",
+    "apply": "Anwenden",
+    "addToDraft": "Zum Entwurf",
+    "domainTitle": "Domain an {{app}} leiten",
+    "moveDomainTitle": "Domain zu {{app}} verschieben",
+    "host": "Hostname",
+    "hostInvalid": "Vollständigen Hostnamen eingeben, etwa app.example.com.",
+    "moveHint": "Entfernt sie von {{from}} und leitet sie an {{to}}.",
+    "route": "Leiten",
+    "domainAdded": "{{host}} leitet jetzt an {{app}}",
+    "domainFailed": "Domain konnte nicht geleitet werden"
+  }
 }

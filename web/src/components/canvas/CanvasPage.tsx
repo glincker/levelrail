@@ -13,6 +13,18 @@ import { Breadcrumbs } from '../Breadcrumbs'
 import { ViewModeSwitch } from '../viewMode/ViewModeSwitch'
 import { ProjectViewActions } from '../viewMode/ProjectViewActions'
 import { InfraCanvas, PALETTE_MIME } from '../topology/InfraCanvas'
+import {
+  CanvasConnectConfirm,
+  CanvasDomainConfirm,
+  type PendingConnect,
+  type PendingDomain,
+} from './CanvasFlowConfirm'
+import {
+  connectEnvVar,
+  serviceRefEnvVar,
+  suggestHost,
+} from '../../lib/canvasFlows'
+import { useDatabases } from '@/queries/databases'
 import { useIsMobile } from '@/hooks/use-mobile'
 import type { CanvasPositions, Point } from '../../lib/infraCanvasLayout'
 import type {
@@ -72,9 +84,6 @@ import { AddAppDialog, AddDatabaseDialog } from './CanvasForms'
 
 let opCounter = 0
 const nextId = () => `op-${++opCounter}`
-// App-to-app wires carry the target's internal URL in an env var like WIKI_URL.
-const serviceRefEnvVar = (target: string) =>
-  `${target.toUpperCase().replace(/[^A-Z0-9]/g, '_')}_URL`
 
 // Restored ids must not collide with ids handed out later in this session.
 function restoreDraft(
@@ -162,6 +171,20 @@ export function CanvasPage({
 
   const graph = useMemo(() => effectiveGraph(live, ops), [live, ops])
   const review = useCanvasReview(projectId, project.name, ops)
+  const databases = useDatabases()
+  const [pendingConnect, setPendingConnect] = useState<PendingConnect | null>(
+    null,
+  )
+  const [pendingDomain, setPendingDomain] = useState<PendingDomain | null>(null)
+  // Apply from the drag confirm queues the op, then opens review once it is in ops.
+  const [reviewSoon, setReviewSoon] = useState(false)
+  useEffect(() => {
+    if (!reviewSoon) return
+    // The review reads ops from this render, so it runs after the queue lands.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setReviewSoon(false)
+    review.review()
+  }, [reviewSoon, ops]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const draftKey = (o: readonly DraftOp[], p: CanvasPositions) =>
     JSON.stringify({ ops: o, placements: p })
@@ -265,35 +288,56 @@ export function CanvasPage({
       className="max-sm:h-11"
     />
   )
-  function connectNodes(appId: string, targetId: string) {
+  function connectNodes(appId: string, targetId: string, at: Point) {
     const app = graph.nodes.find((n) => n.id === appId)
-    const db = graph.nodes.find((n) => n.id === targetId)
-    if (
-      app?.kind === 'app' &&
-      db?.kind === 'app' &&
-      !app.removed &&
-      !db.removed
-    ) {
-      setOps((cur) =>
-        addServiceRef(
-          cur,
-          live,
+    const target = graph.nodes.find((n) => n.id === targetId)
+    if (app?.kind !== 'app' || !target || app.removed || target.removed) return
+    if (target.kind !== 'app' && target.kind !== 'database') return
+    const engine =
+      target.engine ??
+      databases.data?.find((d) => d.name === target.label)?.engine
+    setPendingConnect({
+      app: app.label,
+      target: target.label,
+      kind: target.kind,
+      envVar:
+        target.kind === 'app'
+          ? serviceRefEnvVar(target.label)
+          : connectEnvVar(engine),
+      at,
+    })
+  }
+  function applyConnect(p: PendingConnect, envVar: string) {
+    setOps((cur) =>
+      p.kind === 'app'
+        ? addServiceRef(cur, live, p.app, p.target, envVar, nextId())
+        : addConnection(cur, live, p.app, p.target, envVar, nextId()),
+    )
+    setPendingConnect(null)
+    if (iacOn) setReviewSoon(true)
+  }
+  function routeDomain(appId: string, domainId: string | null, at: Point) {
+    const app = graph.nodes.find((n) => n.id === appId)
+    if (app?.kind !== 'app' || app.draft || app.removed) return
+    const domains = graph.nodes.filter((n) => n.kind === 'domain')
+    if (domainId === null) {
+      setPendingDomain({
+        app: app.label,
+        host: suggestHost(
           app.label,
-          db.label,
-          serviceRefEnvVar(db.label),
-          nextId(),
+          domains.map((d) => d.label),
         ),
-      )
+        at,
+      })
       return
     }
-    if (
-      app?.kind === 'app' &&
-      db?.kind === 'database' &&
-      !app.removed &&
-      !db.removed
-    ) {
-      connect(app.label, db.label, '')
-    }
+    const domain = domains.find((d) => d.id === domainId)
+    const fromId = graph.edges.find(
+      (e) => e.kind === 'routing' && e.from === domainId,
+    )?.to
+    if (!domain || fromId === appId) return
+    const fromApp = graph.nodes.find((n) => n.id === fromId)?.label
+    setPendingDomain({ app: app.label, host: domain.label, fromApp, at })
   }
 
   async function onApply() {
@@ -438,7 +482,14 @@ export function CanvasPage({
             fullscreen={fullscreen}
             onFullscreenChange={setFullscreen}
             overlay={
-              <CanvasCreateMenu palette={palette} connections={connections} />
+              <CanvasCreateMenu
+                palette={palette}
+                connections={connections}
+                apps={graph.nodes.filter(
+                  (n) => n.kind === 'app' && !n.draft && !n.removed,
+                )}
+                onAddDomain={routeDomain}
+              />
             }
             projectId={projectId}
             graph={graph}
@@ -447,6 +498,7 @@ export function CanvasPage({
               if (isPaletteItem(item)) startAdd(item, at)
             }}
             onConnectNodes={connectNodes}
+            onRouteDomain={routeDomain}
             nodeActions={nodeActions}
             initialSelectedId={sheetMode ? undefined : selection?.nodeId}
             viewContext={context}
@@ -484,6 +536,22 @@ export function CanvasPage({
           place(databaseNodeId(name))
         }}
       />
+      {pendingConnect ? (
+        <CanvasConnectConfirm
+          key={`${pendingConnect.app}>${pendingConnect.target}`}
+          pending={pendingConnect}
+          canApply={iacOn}
+          onApply={(envVar) => applyConnect(pendingConnect, envVar)}
+          onClose={() => setPendingConnect(null)}
+        />
+      ) : null}
+      {pendingDomain ? (
+        <CanvasDomainConfirm
+          key={`${pendingDomain.app}>${pendingDomain.host}`}
+          pending={pendingDomain}
+          onClose={() => setPendingDomain(null)}
+        />
+      ) : null}
       <CanvasReviewDialog
         open={review.open}
         hasServerPlan={hasPlanOps(ops)}

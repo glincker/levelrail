@@ -1,4 +1,10 @@
-import { useRef, useState, type ComponentProps, type PointerEvent } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type PointerEvent,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   GripGlassIcon,
@@ -17,6 +23,8 @@ type PanelProps = Omit<
 >
 
 const NUDGE = 16
+// Stacking per panel rank; the focused panel takes the top one.
+const LAYER = ['z-20', 'z-[21]', 'z-[22]'] as const
 
 // Floating window over the canvas: drag by its header, dock to the right
 // edge, pin so background clicks keep it open, widen for logs and metrics.
@@ -24,8 +32,15 @@ export function InfraCanvasInspector({
   belowOverlay = false,
   pinned,
   onPinnedChange,
+  stagger = 0,
+  layer = 0,
+  onRaise,
   ...panel
 }: PanelProps & {
+  // Offset of a second or third panel, so they open side by side, not stacked.
+  stagger?: number
+  layer?: number
+  onRaise?: () => void
   // Starts under the host's floating Create button instead of over it.
   belowOverlay?: boolean
   pinned: boolean
@@ -34,7 +49,7 @@ export function InfraCanvasInspector({
   const { t } = useTranslation('infraCanvas')
   const [docked, setDocked] = useState(false)
   const [wide, setWide] = useState(false)
-  const offset = useRef({ x: 0, y: 0 })
+  const offset = useRef({ x: -stagger, y: stagger })
   const boxRef = useRef<HTMLDivElement>(null)
   const drag = useRef<{
     px: number
@@ -51,6 +66,12 @@ export function InfraCanvasInspector({
       ? ''
       : `translate3d(${offset.current.x}px, ${offset.current.y}px, 0)`
   }
+
+  useEffect(() => {
+    apply()
+    // Only the opening offset; later moves come from the pointer.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
     if (docked || e.button !== 0) return
@@ -85,14 +106,19 @@ export function InfraCanvasInspector({
       role="dialog"
       aria-modal="false"
       aria-label={t('panel.label', { name: panel.node.label })}
-      onPointerDown={(e) => e.stopPropagation()}
+      onPointerDown={(e) => {
+        e.stopPropagation()
+        onRaise?.()
+      }}
+      onFocusCapture={onRaise}
       onKeyDown={(e) => {
         if (e.key !== 'Escape') return
         e.preventDefault()
         if (!pinned) panel.onClose()
       }}
       className={cn(
-        'z-20 flex flex-col overflow-hidden bg-card text-card-foreground',
+        LAYER[Math.min(layer, LAYER.length - 1)],
+        'flex flex-col overflow-hidden bg-card text-card-foreground',
         docked
           ? 'absolute inset-y-0 right-0 border-l border-border'
           : belowOverlay

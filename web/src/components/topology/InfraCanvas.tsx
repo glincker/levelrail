@@ -18,6 +18,9 @@ import type {
 } from '../../types/projectTopology'
 import { useDatabases } from '@/queries/databases'
 import { useInfraCanvas } from '../../hooks/useInfraCanvas'
+import { useCanvasDeployState } from '../../hooks/useCanvasDeployState'
+import { failingPath } from '../../lib/canvasFlows'
+import { InfraCanvasDeployStrip } from './InfraCanvasDeployStrip'
 import { useCanvasNodeFacts } from '../../hooks/useCanvasNodeFacts'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import {
@@ -32,6 +35,7 @@ import {
   NODE_HEIGHT,
   NODE_WIDTH,
   type CanvasPositions,
+  type Insets,
   type Point,
 } from '../../lib/infraCanvasLayout'
 import { InfraCanvasBands } from './InfraCanvasBands'
@@ -53,6 +57,11 @@ const FLOAT_BAR =
   'flex items-center gap-0.5 rounded-xl border border-border bg-card/95 p-1 shadow-md backdrop-blur supports-[backdrop-filter]:bg-card/80'
 
 export const PALETTE_MIME = 'application/x-levelrail-canvas'
+export const DOMAIN_MIME = 'application/x-levelrail-canvas-domain'
+
+// Room for the Create row on top and the toolbars below; full screen adds the mini sidebar.
+const INSET: Insets = { top: 64, right: 48, bottom: 72, left: 48 }
+const INSET_FULLSCREEN: Insets = { ...INSET, left: 88 }
 
 const TopologyExportMenu = lazy(() => import('./TopologyExportMenu'))
 
@@ -62,6 +71,7 @@ export function InfraCanvas({
   placements,
   onDropItem,
   onConnectNodes,
+  onRouteDomain,
   nodeActions,
   initialSelectedId,
   viewContext,
@@ -76,7 +86,9 @@ export function InfraCanvas({
   // Editing hooks, only the Canvas beta passes them.
   placements?: CanvasPositions
   onDropItem?: (item: string, at: Point) => void
-  onConnectNodes?: (appId: string, targetId: string) => void
+  onConnectNodes?: (appId: string, targetId: string, at: Point) => void
+  // Routes a host to an app: a dropped domain node, or null for a new one from Create.
+  onRouteDomain?: (appId: string, domainId: string | null, at: Point) => void
   nodeActions?: (node: ProjectTopologyNode) => ReactNode
   // Opens with this node selected, for links from the dashboard.
   initialSelectedId?: string
@@ -109,7 +121,20 @@ export function InfraCanvas({
   const graph = canvasView.graph
   const bands = useMemo(() => bandLayout(graph).bands, [graph])
   const facts = useCanvasNodeFacts(fullGraph)
-  const c = useInfraCanvas(projectId, graph, containerRef, layerRef, placements)
+  const c = useInfraCanvas(
+    projectId,
+    graph,
+    containerRef,
+    layerRef,
+    placements,
+    fullscreen ? INSET_FULLSCREEN : INSET,
+  )
+  const [fsSeen, setFsSeen] = useState(fullscreen)
+  if (fsSeen !== fullscreen) {
+    setFsSeen(fullscreen)
+    c.refit()
+  }
+  const deployStates = useCanvasDeployState(fullGraph)
   const [link, setLink] = useState<{ from: Point; to: Point } | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(
     initialSelectedId ?? null,
@@ -124,6 +149,11 @@ export function InfraCanvas({
   const nodesById = useMemo(
     () => new Map(fullGraph.nodes.map((n) => [n.id, n])),
     [fullGraph.nodes],
+  )
+  const failing = useMemo(
+    () =>
+      failingPath(graph.nodes, graph.edges, (n) => healthOf(n) === 'failed'),
+    [graph],
   )
   const visibleNodes = useMemo(
     () =>
@@ -164,6 +194,16 @@ export function InfraCanvas({
     if (nextTab) setTab(nextTab)
   }
 
+  const failure = (id: string): string | undefined => {
+    const d = deployStates.get(id)
+    if (d?.failed) return d.failedAt ?? ''
+    return failing.has(id) ? '' : undefined
+  }
+  const routeDomainOn = (id: string, targetId: string, at: Point) => {
+    if (nodesById.get(targetId)?.kind === 'app')
+      onRouteDomain?.(targetId, id, at)
+  }
+
   const onBgDown = (e: PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return
     e.currentTarget.setPointerCapture(e.pointerId)
@@ -186,6 +226,7 @@ export function InfraCanvas({
     <InfraCanvasNodeMenu
       nodes={nodesById}
       onOpen={open}
+      failure={failure}
       className={cn(
         'relative block overflow-hidden',
         fullBleed
@@ -219,12 +260,25 @@ export function InfraCanvas({
         }}
         tabIndex={0}
         onDragOver={(e) => {
-          if (!onDropItem) return
-          if (!e.dataTransfer.types.includes(PALETTE_MIME)) return
+          const domain =
+            onRouteDomain && e.dataTransfer.types.includes(DOMAIN_MIME)
+          if (!domain && !onDropItem) return
+          if (!domain && !e.dataTransfer.types.includes(PALETTE_MIME)) return
           e.preventDefault()
-          e.dataTransfer.dropEffect = 'copy'
+          e.dataTransfer.dropEffect = domain ? 'link' : 'copy'
         }}
         onDrop={(e) => {
+          if (onRouteDomain && e.dataTransfer.types.includes(DOMAIN_MIME)) {
+            e.preventDefault()
+            const id = document
+              .elementFromPoint(e.clientX, e.clientY)
+              ?.closest('[data-node-id]')
+              ?.getAttribute('data-node-id')
+            if (id && nodesById.get(id)?.kind === 'app') {
+              onRouteDomain(id, null, { x: e.clientX, y: e.clientY })
+            }
+            return
+          }
           const item = e.dataTransfer.getData(PALETTE_MIME)
           if (!onDropItem || !item) return
           e.preventDefault()
@@ -251,6 +305,7 @@ export function InfraCanvas({
             facts={facts}
             reducedMotion={reducedMotion}
             scale={c.view.scale}
+            failingPath={failing}
           />
           {link ? (
             <svg
@@ -286,11 +341,25 @@ export function InfraCanvas({
                 onMove={c.moveNode}
                 onMoveEnd={c.persist}
                 facts={facts.get(n.id)}
+                alert={failing.has(n.id)}
+                onDropOn={
+                  onRouteDomain && n.kind === 'domain'
+                    ? routeDomainOn
+                    : undefined
+                }
               />
             )
+            const deploy = n.kind === 'app' ? deployStates.get(n.id) : undefined
             return (
               <Fragment key={n.id}>
                 {card}
+                {deploy && !n.draft ? (
+                  <InfraCanvasDeployStrip
+                    app={n.label}
+                    position={pos}
+                    state={deploy}
+                  />
+                ) : null}
                 {onConnectNodes && n.kind === 'app' ? (
                   <InfraCanvasConnectHandle
                     appId={n.id}
@@ -446,7 +515,12 @@ export function InfraCanvas({
       ) : null}
 
       {fullBleed ? (
-        <p className="pointer-events-none absolute bottom-4 left-1/2 z-0 -translate-x-1/2 whitespace-nowrap rounded-full bg-card/80 px-3 py-1 text-xs text-muted-foreground max-xl:hidden">
+        <p
+          className={cn(
+            'pointer-events-none absolute top-4 z-0 whitespace-nowrap rounded-full bg-card/80 px-3 py-1 text-xs text-muted-foreground max-2xl:hidden',
+            fullscreen ? 'left-20' : 'left-3',
+          )}
+        >
           {t('hint')}
         </p>
       ) : null}

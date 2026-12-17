@@ -111,7 +111,8 @@
     "restart": "Redémarrer",
     "settings": "Paramètres",
     "restarted": "Redémarrage de {{name}}",
-    "restartFailed": "Échec du redémarrage"
+    "restartFailed": "Échec du redémarrage",
+    "logsAtFailure": "Logs au moment de l'échec"
   },
   "minimap": {
     "label": "Vue d’ensemble du canevas",
@@ -127,7 +128,10 @@
   },
   "create": {
     "button": "Créer",
-    "add": "Ajouter au canevas"
+    "add": "Ajouter au canevas",
+    "domain": "Router un domaine",
+    "domainDrag": "Glisser sur une app",
+    "domainFor": "Ou choisir une app"
   },
   "mini": {
     "label": "Navigation rapide",
@@ -136,5 +140,42 @@
     "apps": "Apps",
     "databases": "Bases de données"
   },
-  "hint": "Cliquez sur une boîte pour les détails. Clic droit pour les actions. Maintenez Ctrl ou Cmd et faites défiler pour zoomer."
+  "hint": "Cliquez sur une boîte pour les détails. Clic droit pour les actions. Maintenez Ctrl ou Cmd et faites défiler pour zoomer.",
+  "stages": {
+    "label": "Étapes du déploiement",
+    "build": "Build",
+    "health": "Vérification",
+    "live": "En ligne",
+    "status": {
+      "pending": "en attente",
+      "running": "en cours",
+      "done": "terminé",
+      "failed": "échoué",
+      "skipped": "ignoré"
+    },
+    "failed": "Le dernier déploiement a échoué",
+    "rollback": "Revenir",
+    "confirmRollback": "Confirmer le retour",
+    "rolledBack": "Retour arrière de {{name}}",
+    "rollbackFailed": "Le retour arrière a échoué"
+  },
+  "flows": {
+    "cancel": "Annuler",
+    "connectTitle": "Connecter {{app}} à {{target}}",
+    "envAdded": "Variable ajoutée à {{app}}",
+    "masked": "Valeur masquée",
+    "envInvalid": "Lettres, chiffres et tirets bas, sans commencer par un chiffre.",
+    "connectReview": "Appliquer ouvre la revue avec le plan.",
+    "connectDraft": "Ajoute la connexion au brouillon.",
+    "apply": "Appliquer",
+    "addToDraft": "Ajouter au brouillon",
+    "domainTitle": "Router un domaine vers {{app}}",
+    "moveDomainTitle": "Déplacer le domaine vers {{app}}",
+    "host": "Nom d'hôte",
+    "hostInvalid": "Saisissez un nom d'hôte complet, comme app.example.com.",
+    "moveHint": "Le retire de {{from}}, puis le route vers {{to}}.",
+    "route": "Router",
+    "domainAdded": "{{host}} route maintenant vers {{app}}",
+    "domainFailed": "Impossible de router le domaine"
+  }
 }

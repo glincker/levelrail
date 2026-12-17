@@ -51,7 +51,9 @@ export function NodeFactsLine({
   return (
     <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
       {parts.length > 0 ? (
-        <span className="min-w-0 truncate">{parts.join(' · ')}</span>
+        <span className="line-clamp-2 min-w-0 whitespace-normal leading-tight">
+          {parts.join(' · ')}
+        </span>
       ) : null}
       {rate !== undefined ? (
         <span

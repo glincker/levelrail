@@ -120,7 +120,11 @@ describe('InfraCanvasConnectHandle', () => {
     if (!handle) throw new Error('no handle')
     fireEvent.pointerDown(handle, { button: 0, pointerId: 1 })
     fireEvent.pointerUp(handle, { pointerId: 1 })
-    expect(onDrop).toHaveBeenCalledWith('app:web', 'database:main')
+    expect(onDrop).toHaveBeenCalledTimes(1)
+    expect(onDrop.mock.calls[0]?.slice(0, 2)).toEqual([
+      'app:web',
+      'database:main',
+    ])
   })
 })
 

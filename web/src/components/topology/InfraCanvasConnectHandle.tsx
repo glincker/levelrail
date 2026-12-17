@@ -23,7 +23,7 @@ export function InfraCanvasConnectHandle({
   scale: number
   title: string
   onDrag: (line: { from: Point; to: Point } | null) => void
-  onDrop: (appId: string, targetId: string) => void
+  onDrop: (appId: string, targetId: string, at: Point) => void
 }) {
   const start = useRef<Point | null>(null)
   const from = {
@@ -67,7 +67,8 @@ export function InfraCanvasConnectHandle({
           ?.closest('[data-node-id]')
           ?.getAttribute('data-node-id')
         finish()
-        if (target) onDrop(appId, target)
+        if (target && target !== appId)
+          onDrop(appId, target, { x: e.clientX, y: e.clientY })
       }}
       onPointerCancel={finish}
       // World coordinates are dynamic per node, same as the card.

@@ -45,6 +45,9 @@ vi.mock('../../hooks/useCanvasReview', () => ({
     stepUp: { scope: null, onVerified: vi.fn(), cancel: vi.fn() },
   }),
 }))
+vi.mock('@/queries/databases', () => ({
+  useDatabases: () => ({ data: [] }),
+}))
 vi.mock('../../queries/projects', () => ({
   useProject: () => ({ data: { name: 'demo' } }),
 }))

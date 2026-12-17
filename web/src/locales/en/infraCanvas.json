@@ -111,7 +111,8 @@
     "restart": "Restart",
     "settings": "Settings",
     "restarted": "Restarting {{name}}",
-    "restartFailed": "Restart failed"
+    "restartFailed": "Restart failed",
+    "logsAtFailure": "Open logs at failure"
   },
   "minimap": {
     "label": "Canvas overview",
@@ -127,7 +128,10 @@
   },
   "create": {
     "button": "Create",
-    "add": "Add to the canvas"
+    "add": "Add to the canvas",
+    "domain": "Route a domain",
+    "domainDrag": "Drag onto an app",
+    "domainFor": "Or pick an app"
   },
   "mini": {
     "label": "Quick navigation",
@@ -136,5 +140,42 @@
     "apps": "Apps",
     "databases": "Databases"
   },
-  "hint": "Click a box for details. Right click for actions. Hold Ctrl or Cmd and scroll to zoom."
+  "hint": "Click a box for details. Right click for actions. Hold Ctrl or Cmd and scroll to zoom.",
+  "stages": {
+    "label": "Deploy steps",
+    "build": "Build",
+    "health": "Health check",
+    "live": "Live",
+    "status": {
+      "pending": "waiting",
+      "running": "in progress",
+      "done": "done",
+      "failed": "failed",
+      "skipped": "skipped"
+    },
+    "failed": "Last deploy failed",
+    "rollback": "Roll back",
+    "confirmRollback": "Confirm roll back",
+    "rolledBack": "Rolling back {{name}}",
+    "rollbackFailed": "Roll back failed"
+  },
+  "flows": {
+    "cancel": "Cancel",
+    "connectTitle": "Connect {{app}} to {{target}}",
+    "envAdded": "Variable added to {{app}}",
+    "masked": "Value hidden",
+    "envInvalid": "Use letters, numbers and underscores, not starting with a number.",
+    "connectReview": "Apply opens the review with the plan.",
+    "connectDraft": "Adds the connection to the draft.",
+    "apply": "Apply",
+    "addToDraft": "Add to draft",
+    "domainTitle": "Route a domain to {{app}}",
+    "moveDomainTitle": "Move domain to {{app}}",
+    "host": "Hostname",
+    "hostInvalid": "Enter a full hostname, like app.example.com.",
+    "moveHint": "Removes it from {{from}}, then routes it to {{to}}.",
+    "route": "Route",
+    "domainAdded": "{{host}} now routes to {{app}}",
+    "domainFailed": "Could not route the domain"
+  }
 }

@@ -1,0 +1,31 @@
+import { describe, expect, it } from 'vitest'
+import type {
+  ProjectTopologyEdge,
+  ProjectTopologyNode,
+} from '../types/projectTopology'
+import { connectEnvVar, failingPath, suggestHost } from './canvasFlows'
+
+const node = (id: string, kind: string): ProjectTopologyNode =>
+  ({ id, kind, label: id }) as ProjectTopologyNode
+const edge = (from: string, to: string, kind: string): ProjectTopologyEdge =>
+  ({ from, to, kind }) as ProjectTopologyEdge
+
+describe('canvasFlows', () => {
+  it('names the env var a connect will add by engine', () => {
+    expect(connectEnvVar('valkey')).toBe('VALKEY_URL')
+    expect(connectEnvVar(undefined)).toBe('DATABASE_URL')
+  })
+
+  it('marks a failing app and the domains routing to it', () => {
+    const out = failingPath(
+      [node('a', 'app'), node('d', 'domain'), node('b', 'app')],
+      [edge('d', 'a', 'routing'), edge('a', 'b', 'connection')],
+      (n) => n.id === 'a',
+    )
+    expect([...out].sort()).toEqual(['a', 'd'])
+  })
+
+  it('suggests a host under the suffix the project already uses', () => {
+    expect(suggestHost('Wiki', ['www.acme.dev'])).toBe('wiki.acme.dev')
+  })
+})

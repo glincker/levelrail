@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from '@tanstack/react-router'
 import { ContextMenu } from '@base-ui/react/context-menu'
 import {
+  TriangleAlertGlassIcon,
   ArrowUpRightGlassIcon,
   RocketGlassIcon,
   RotateCwGlassIcon,
@@ -13,6 +14,7 @@ import { toast } from '@/components/ui/toast'
 import { useRestartApp } from '@/queries/apps'
 import type { ProjectTopologyNode } from '../../types/projectTopology'
 import type { InspectorTab } from '../canvas/inspector/inspectorTabs'
+import { failureWindow } from '../../lib/canvasFlows'
 
 const ITEM =
   'flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-hidden select-none data-highlighted:bg-foreground/[0.06] data-highlighted:text-foreground [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground'
@@ -22,10 +24,13 @@ const ITEM =
 export function InfraCanvasNodeMenu({
   nodes,
   onOpen,
+  failure,
   className,
   children,
 }: {
   nodes: ReadonlyMap<string, ProjectTopologyNode>
+  // Failure time of a failing node ('' when unknown), undefined when healthy.
+  failure?: (id: string) => string | undefined
   onOpen: (id: string, tab?: InspectorTab) => void
   className?: string
   children: ReactNode
@@ -73,6 +78,24 @@ export function InfraCanvasNodeMenu({
                   <ArrowUpRightGlassIcon aria-hidden="true" />
                   {t('menu.open')}
                 </ContextMenu.Item>
+                {app && failure?.(target.id) !== undefined ? (
+                  <ContextMenu.Item
+                    className={ITEM}
+                    onClick={() =>
+                      void navigate({
+                        to: '/apps/$name/logs',
+                        params: { name: app },
+                        search: {
+                          tab: 'search',
+                          ...failureWindow(failure(target.id) || undefined),
+                        },
+                      })
+                    }
+                  >
+                    <TriangleAlertGlassIcon aria-hidden="true" />
+                    {t('menu.logsAtFailure')}
+                  </ContextMenu.Item>
+                ) : null}
                 {app ? (
                   <>
                     <ContextMenu.Item

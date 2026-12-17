@@ -111,7 +111,8 @@
     "restart": "再起動",
     "settings": "設定",
     "restarted": "{{name}} を再起動中",
-    "restartFailed": "再起動に失敗しました"
+    "restartFailed": "再起動に失敗しました",
+    "logsAtFailure": "失敗時のログを開く"
   },
   "minimap": {
     "label": "キャンバスの全体図",
@@ -127,7 +128,10 @@
   },
   "create": {
     "button": "作成",
-    "add": "キャンバスに追加"
+    "add": "キャンバスに追加",
+    "domain": "ドメインをルーティング",
+    "domainDrag": "アプリにドラッグ",
+    "domainFor": "またはアプリを選択"
   },
   "mini": {
     "label": "クイックナビゲーション",
@@ -136,5 +140,42 @@
     "apps": "アプリ",
     "databases": "データベース"
   },
-  "hint": "ボックスをクリックで詳細、右クリックで操作、Ctrl または Cmd を押しながらスクロールでズーム。"
+  "hint": "ボックスをクリックで詳細、右クリックで操作、Ctrl または Cmd を押しながらスクロールでズーム。",
+  "stages": {
+    "label": "デプロイの手順",
+    "build": "ビルド",
+    "health": "ヘルスチェック",
+    "live": "公開",
+    "status": {
+      "pending": "待機中",
+      "running": "実行中",
+      "done": "完了",
+      "failed": "失敗",
+      "skipped": "スキップ"
+    },
+    "failed": "前回のデプロイに失敗",
+    "rollback": "ロールバック",
+    "confirmRollback": "ロールバックを確定",
+    "rolledBack": "{{name}} をロールバック中",
+    "rollbackFailed": "ロールバックに失敗しました"
+  },
+  "flows": {
+    "cancel": "キャンセル",
+    "connectTitle": "{{app}} を {{target}} に接続",
+    "envAdded": "{{app}} に追加する変数",
+    "masked": "値は非表示",
+    "envInvalid": "英字、数字、アンダースコアを使い、数字で始めないでください。",
+    "connectReview": "適用するとプランの確認が開きます。",
+    "connectDraft": "接続を下書きに追加します。",
+    "apply": "適用",
+    "addToDraft": "下書きに追加",
+    "domainTitle": "ドメインを {{app}} にルーティング",
+    "moveDomainTitle": "ドメインを {{app}} に移動",
+    "host": "ホスト名",
+    "hostInvalid": "app.example.com のような完全なホスト名を入力してください。",
+    "moveHint": "{{from}} から外し、{{to}} にルーティングします。",
+    "route": "ルーティング",
+    "domainAdded": "{{host}} は {{app}} にルーティングされます",
+    "domainFailed": "ドメインをルーティングできませんでした"
+  }
 }

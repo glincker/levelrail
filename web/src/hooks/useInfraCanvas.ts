@@ -15,6 +15,7 @@ import {
   clampScale,
   defaultPositions,
   fitViewport,
+  type Insets,
   mergePositions,
   nodeIntersects,
   SETTLE_MS,
@@ -58,6 +59,7 @@ export function useInfraCanvas(
   containerRef: RefObject<HTMLDivElement | null>,
   layerRef: RefObject<HTMLDivElement | null>,
   placements?: CanvasPositions,
+  inset?: Insets,
 ) {
   const [size, setSize] = useState({ width: 0, height: 0 })
   const [view, setView] = useState<Viewport>({ x: 0, y: 0, scale: 1 })
@@ -179,7 +181,7 @@ export function useInfraCanvas(
   if (fitInputs[0] !== positions || fitInputs[1] !== size) {
     setFitInputs([positions, size])
     if (!touched && size.width > 0 && Object.keys(positions).length > 0) {
-      setView(fitViewport(positions, size))
+      setView(fitViewport(positions, size, inset))
     }
   }
 
@@ -253,8 +255,14 @@ export function useInfraCanvas(
   )
 
   const fit = useCallback(() => {
-    setView(fitViewport(positions, size))
-  }, [positions, size])
+    setView(fitViewport(positions, size, inset))
+  }, [positions, size, inset])
+
+  // Hands the view back to auto-fit, so the next resize (full screen) refits too.
+  const refit = useCallback(() => {
+    setTouched(false)
+    setView(fitViewport(positions, size, inset))
+  }, [positions, size, inset])
 
   const commit = useCallback(
     (next: CanvasPositions) => {
@@ -280,8 +288,8 @@ export function useInfraCanvas(
   const resetLayout = useCallback(() => {
     const base = defaultPositions(graph)
     commit({})
-    setView(fitViewport(base, size))
-  }, [graph, size, commit])
+    setView(fitViewport(base, size, inset))
+  }, [graph, size, commit, inset])
 
   const worldRect = useMemo(
     () => visibleWorldRect(view, size, CULL_MARGIN),
@@ -305,6 +313,7 @@ export function useInfraCanvas(
     zoomTo,
     centerOn,
     fit,
+    refit,
     moveNode,
     persist,
     resetLayout,

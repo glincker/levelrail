@@ -111,7 +111,8 @@
     "restart": "Reiniciar",
     "settings": "Configurações",
     "restarted": "Reiniciando {{name}}",
-    "restartFailed": "Falha ao reiniciar"
+    "restartFailed": "Falha ao reiniciar",
+    "logsAtFailure": "Abrir logs da falha"
   },
   "minimap": {
     "label": "Visão geral do canvas",
@@ -127,7 +128,10 @@
   },
   "create": {
     "button": "Criar",
-    "add": "Adicionar ao canvas"
+    "add": "Adicionar ao canvas",
+    "domain": "Rotear um domínio",
+    "domainDrag": "Arraste para um app",
+    "domainFor": "Ou escolha um app"
   },
   "mini": {
     "label": "Navegação rápida",
@@ -136,5 +140,42 @@
     "apps": "Apps",
     "databases": "Bancos de dados"
   },
-  "hint": "Clique em uma caixa para ver detalhes. Clique direito para ações. Segure Ctrl ou Cmd e role para dar zoom."
+  "hint": "Clique em uma caixa para ver detalhes. Clique direito para ações. Segure Ctrl ou Cmd e role para dar zoom.",
+  "stages": {
+    "label": "Etapas do deploy",
+    "build": "Build",
+    "health": "Verificação",
+    "live": "No ar",
+    "status": {
+      "pending": "aguardando",
+      "running": "em andamento",
+      "done": "concluído",
+      "failed": "falhou",
+      "skipped": "ignorado"
+    },
+    "failed": "O último deploy falhou",
+    "rollback": "Reverter",
+    "confirmRollback": "Confirmar reversão",
+    "rolledBack": "Revertendo {{name}}",
+    "rollbackFailed": "A reversão falhou"
+  },
+  "flows": {
+    "cancel": "Cancelar",
+    "connectTitle": "Conectar {{app}} a {{target}}",
+    "envAdded": "Variável adicionada a {{app}}",
+    "masked": "Valor oculto",
+    "envInvalid": "Use letras, números e sublinhados, sem começar com número.",
+    "connectReview": "Aplicar abre a revisão com o plano.",
+    "connectDraft": "Adiciona a conexão ao rascunho.",
+    "apply": "Aplicar",
+    "addToDraft": "Adicionar ao rascunho",
+    "domainTitle": "Rotear um domínio para {{app}}",
+    "moveDomainTitle": "Mover domínio para {{app}}",
+    "host": "Nome do host",
+    "hostInvalid": "Digite um nome de host completo, como app.example.com.",
+    "moveHint": "Remove de {{from}} e roteia para {{to}}.",
+    "route": "Rotear",
+    "domainAdded": "{{host}} agora aponta para {{app}}",
+    "domainFailed": "Não foi possível rotear o domínio"
+  }
 }

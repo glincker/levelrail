@@ -111,7 +111,8 @@
     "restart": "Reiniciar",
     "settings": "Ajustes",
     "restarted": "Reiniciando {{name}}",
-    "restartFailed": "Error al reiniciar"
+    "restartFailed": "Error al reiniciar",
+    "logsAtFailure": "Abrir logs del fallo"
   },
   "minimap": {
     "label": "Vista general del lienzo",
@@ -127,7 +128,10 @@
   },
   "create": {
     "button": "Crear",
-    "add": "Añadir al lienzo"
+    "add": "Añadir al lienzo",
+    "domain": "Dirigir un dominio",
+    "domainDrag": "Arrastra a una app",
+    "domainFor": "O elige una app"
   },
   "mini": {
     "label": "Navegación rápida",
@@ -136,5 +140,42 @@
     "apps": "Apps",
     "databases": "Bases de datos"
   },
-  "hint": "Haz clic en una caja para ver detalles. Clic derecho para acciones. Mantén Ctrl o Cmd y desplaza para hacer zoom."
+  "hint": "Haz clic en una caja para ver detalles. Clic derecho para acciones. Mantén Ctrl o Cmd y desplaza para hacer zoom.",
+  "stages": {
+    "label": "Pasos del despliegue",
+    "build": "Compilación",
+    "health": "Comprobación",
+    "live": "En vivo",
+    "status": {
+      "pending": "en espera",
+      "running": "en curso",
+      "done": "hecho",
+      "failed": "fallido",
+      "skipped": "omitido"
+    },
+    "failed": "El último despliegue falló",
+    "rollback": "Revertir",
+    "confirmRollback": "Confirmar reversión",
+    "rolledBack": "Revirtiendo {{name}}",
+    "rollbackFailed": "La reversión falló"
+  },
+  "flows": {
+    "cancel": "Cancelar",
+    "connectTitle": "Conectar {{app}} con {{target}}",
+    "envAdded": "Variable añadida a {{app}}",
+    "masked": "Valor oculto",
+    "envInvalid": "Usa letras, números y guiones bajos, sin empezar por un número.",
+    "connectReview": "Aplicar abre la revisión con el plan.",
+    "connectDraft": "Añade la conexión al borrador.",
+    "apply": "Aplicar",
+    "addToDraft": "Añadir al borrador",
+    "domainTitle": "Dirigir un dominio a {{app}}",
+    "moveDomainTitle": "Mover el dominio a {{app}}",
+    "host": "Nombre de host",
+    "hostInvalid": "Escribe un nombre de host completo, como app.example.com.",
+    "moveHint": "Lo quita de {{from}} y lo dirige a {{to}}.",
+    "route": "Dirigir",
+    "domainAdded": "{{host}} ahora apunta a {{app}}",
+    "domainFailed": "No se pudo dirigir el dominio"
+  }
 }
