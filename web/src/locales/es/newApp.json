@@ -714,7 +714,13 @@
       "repo": "Escribe una URL de git https o ssh sin usuario ni contraseña.",
       "branch": "Usa un nombre simple de rama o etiqueta.",
       "name": "Usa letras minúsculas, dígitos y guiones."
-    }
+    },
+    "lead": "Una línea para un README. Abre este panel con el repositorio ya rellenado.",
+    "info": "Sobre los enlaces de despliegue",
+    "preview": "Vista previa",
+    "format": "Formato del fragmento",
+    "url": "URL",
+    "empty": "Introduce la URL de un repositorio para obtener un enlace."
   },
   "aside": {
     "title": "Lo que obtendras",

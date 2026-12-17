@@ -722,7 +722,13 @@
       "repo": "Informe uma URL git https ou ssh sem usuário nem senha.",
       "branch": "Use um nome simples de branch ou tag.",
       "name": "Use letras minúsculas, dígitos e hifens."
-    }
+    },
+    "lead": "Uma linha para um README. Abre este painel com o repositório preenchido.",
+    "info": "Sobre links de deploy",
+    "preview": "Prévia",
+    "format": "Formato do trecho",
+    "url": "URL",
+    "empty": "Informe a URL de um repositório para gerar um link."
   },
   "aside": {
     "title": "O que você vai ter",

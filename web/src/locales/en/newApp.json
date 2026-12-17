@@ -714,7 +714,13 @@
       "repo": "Enter an https or ssh git URL without a username or password.",
       "branch": "Use a plain branch or tag name.",
       "name": "Use lowercase letters, digits and hyphens."
-    }
+    },
+    "lead": "One line for a README. Opens this dashboard with the repo filled in.",
+    "info": "About deploy links",
+    "preview": "Preview",
+    "format": "Snippet format",
+    "url": "URL",
+    "empty": "Enter a repository URL to get a link."
   },
   "aside": {
     "title": "What you will get",

@@ -722,7 +722,13 @@
       "repo": "Saisissez une URL git https ou ssh sans nom d'utilisateur ni mot de passe.",
       "branch": "Utilisez un simple nom de branche ou de tag.",
       "name": "Utilisez des lettres minuscules, des chiffres et des tirets."
-    }
+    },
+    "lead": "Une ligne pour un README. Ouvre ce tableau de bord avec le dépôt prérempli.",
+    "info": "À propos des liens de déploiement",
+    "preview": "Aperçu",
+    "format": "Format de l'extrait",
+    "url": "URL",
+    "empty": "Saisissez l'URL d'un dépôt pour obtenir un lien."
   },
   "aside": {
     "title": "Ce que vous obtiendrez",

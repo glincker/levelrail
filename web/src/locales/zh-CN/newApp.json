@@ -706,7 +706,13 @@
       "repo": "请输入不含用户名或密码的 https 或 ssh git URL。",
       "branch": "请使用普通的分支或标签名称。",
       "name": "请使用小写字母、数字和连字符。"
-    }
+    },
+    "lead": "README 中的一行。打开此控制台并预填仓库。",
+    "info": "关于部署链接",
+    "preview": "预览",
+    "format": "代码片段格式",
+    "url": "URL",
+    "empty": "输入仓库 URL 以生成链接。"
   },
   "aside": {
     "title": "你将得到什么",

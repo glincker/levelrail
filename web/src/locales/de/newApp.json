@@ -714,7 +714,13 @@
       "repo": "Geben Sie eine HTTPS- oder SSH-Git-URL ohne Benutzername oder Passwort ein.",
       "branch": "Verwenden Sie einen einfachen Branch- oder Tag-Namen.",
       "name": "Verwenden Sie Kleinbuchstaben, Ziffern und Bindestriche."
-    }
+    },
+    "lead": "Eine Zeile für ein README. Öffnet dieses Dashboard mit dem Repository.",
+    "info": "Über Deploy-Links",
+    "preview": "Vorschau",
+    "format": "Snippet-Format",
+    "url": "URL",
+    "empty": "Gib eine Repository-URL ein, um einen Link zu erhalten."
   },
   "aside": {
     "title": "Was Sie erhalten",
