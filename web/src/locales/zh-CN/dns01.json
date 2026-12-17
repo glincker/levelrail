@@ -6,5 +6,7 @@
   "enableFailed": "无法启用 DNS 质询",
   "disableFailed": "无法停用 DNS 质询",
   "saved": "已对所有主机开启 DNS 质询",
-  "savedOff": "已对所有主机关闭 DNS 质询"
+  "savedOff": "已对所有主机关闭 DNS 质询",
+  "providerConnected": "已连接提供商",
+  "providerMissing": "无提供商"
 }

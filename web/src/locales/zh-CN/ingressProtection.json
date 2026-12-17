@@ -12,7 +12,11 @@
     "lastError": "上次刷新错误:{{error}}",
     "saved": "Cloudflare 客户端 IP 已开启",
     "savedOff": "Cloudflare 客户端 IP 已关闭",
-    "failed": "无法更改 Cloudflare 客户端 IP 设置"
+    "failed": "无法更改 Cloudflare 客户端 IP 设置",
+    "hint": "仅对 Cloudflare 网段读取 CF-Connecting-IP 中的真实 IP。",
+    "rangesChip": "{{count}} 个网段，{{refreshed}}",
+    "refreshedAgo": "{{when}}更新",
+    "notRefreshed": "内置列表"
   },
   "fallbackCerts": {
     "label": "自动地址的证书",
@@ -30,6 +34,7 @@
     "reset": "恢复默认",
     "resetDone": "备用证书已恢复默认",
     "saved": "备用证书模式已保存",
-    "failed": "无法更改备用证书模式"
+    "failed": "无法更改备用证书模式",
+    "hint": "eager 立即签发，lazy 等到首次访问。"
   }
 }

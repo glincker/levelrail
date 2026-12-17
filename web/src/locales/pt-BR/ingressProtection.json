@@ -12,7 +12,11 @@
     "lastError": "Erro da última atualização: {{error}}",
     "saved": "IP do cliente via Cloudflare ativado",
     "savedOff": "IP do cliente via Cloudflare desativado",
-    "failed": "Não foi possível alterar a configuração de IP do cliente via Cloudflare"
+    "failed": "Não foi possível alterar a configuração de IP do cliente via Cloudflare",
+    "hint": "IP real do CF-Connecting-IP, só das faixas da Cloudflare.",
+    "rangesChip": "{{count}} faixas, {{refreshed}}",
+    "refreshedAgo": "atualizado {{when}}",
+    "notRefreshed": "lista inclusa"
   },
   "fallbackCerts": {
     "label": "Certificados para endereços automáticos",
@@ -30,6 +34,7 @@
     "reset": "Restaurar padrão",
     "resetDone": "Certificados de fallback restaurados ao padrão",
     "saved": "Modo de certificado de fallback salvo",
-    "failed": "Não foi possível alterar o modo de certificado de fallback"
+    "failed": "Não foi possível alterar o modo de certificado de fallback",
+    "hint": "Eager pede na hora; lazy espera a primeira visita."
   }
 }

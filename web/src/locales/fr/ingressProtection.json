@@ -12,7 +12,11 @@
     "lastError": "Erreur de la dernière actualisation : {{error}}",
     "saved": "L'IP client Cloudflare est activée",
     "savedOff": "L'IP client Cloudflare est désactivée",
-    "failed": "Impossible de modifier le réglage de l'IP client Cloudflare"
+    "failed": "Impossible de modifier le réglage de l'IP client Cloudflare",
+    "hint": "IP réelle via CF-Connecting-IP, seulement depuis les plages Cloudflare.",
+    "rangesChip": "{{count}} plages, {{refreshed}}",
+    "refreshedAgo": "mis à jour {{when}}",
+    "notRefreshed": "liste fournie"
   },
   "fallbackCerts": {
     "label": "Certificats pour les adresses automatiques",
@@ -30,6 +34,7 @@
     "reset": "Rétablir par défaut",
     "resetDone": "Certificats de repli rétablis par défaut",
     "saved": "Mode des certificats de repli enregistré",
-    "failed": "Impossible de modifier le mode des certificats de repli"
+    "failed": "Impossible de modifier le mode des certificats de repli",
+    "hint": "Eager commande tout de suite ; lazy attend la première visite."
   }
 }

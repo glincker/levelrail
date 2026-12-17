@@ -691,7 +691,9 @@
     "acmeSkipped": "プロキシが HTTPS を処理している間、証明書の発行は保存されますがスキップされます。",
     "portLabel": "公開 HTTPS ポート",
     "portHelp": "Traefik や nginx などのプロキシがこの ingress に転送する場合は、リンクが正しく動くように、クライアントが使うポート(通常は 443)を入力してください。",
-    "portInvalid": "0 から 65535 のポートを入力するか、空欄にしてください。"
+    "portInvalid": "0 から 65535 のポートを入力するか、空欄にしてください。",
+    "switchHint": "Traefik、nginx、Caddy がポート 80 と 443 を使う場合にオンにします。",
+    "portHint": "プロキシの背後では、クライアントが使うポートを入力します (通常 443)。"
   },
   "acmeBlocked": {
     "title": "ここでは正規の証明書を発行できません",
@@ -1905,5 +1907,84 @@
     "revoke": "取り消す",
     "revokeTitle": "{{label}} のリンクを取り消しますか？",
     "revokeConsequence": "このリンクを使っている人はすぐにサインアウトされます。"
+  },
+  "ingressPage": {
+    "formLabel": "Ingress 設定",
+    "saved": "Ingress 設定を保存しました。",
+    "errors": {
+      "domainInvalid": "有効なドメインを入力してください (例: dashboard.example.com)",
+      "emailRequired": "ACME を有効にするにはメールが必要です",
+      "emailInvalid": "有効なメールアドレスを入力してください"
+    },
+    "domain": {
+      "title": "ダッシュボードのアドレス",
+      "description": "このダッシュボード用の独自ドメイン。",
+      "label": "プライマリドメイン",
+      "hint": "現在のアドレスに追加され、置き換えはしません。",
+      "info": "ダッシュボードを独自ドメインで配信します。ドメインの DNS をこのサーバーに向けてください。下のチェックで解決先を確認できます。",
+      "details": "DNS チェックの詳細",
+      "advertised": "公開ホスト:",
+      "copy": "公開ホストをコピー",
+      "copied": "コピーしました",
+      "inferred": "接続から推定",
+      "configured": "APP_PUBLIC_HOST で設定",
+      "status": {
+        "connected": "ここに解決",
+        "propagating": "反映中",
+        "not_resolving": "未解決",
+        "resolves_elsewhere": "別の場所を指しています",
+        "unconfigured": "未チェック"
+      },
+      "cert": {
+        "healthy": "証明書は有効",
+        "expiring_soon": "証明書の期限間近",
+        "expired": "証明書の期限切れ"
+      }
+    },
+    "certs": {
+      "title": "証明書の発行",
+      "description": "ドメインの証明書を誰が署名するか。",
+      "modeAcme": "Let's Encrypt",
+      "modeSelf": "自己署名",
+      "modeProxy": "プロキシが HTTPS を処理",
+      "acmeLabel": "正式な証明書を発行",
+      "acmeOn": "ルーティングされた全ドメインに信頼された証明書が発行されます。",
+      "acmeOff": "ドメインはオフラインの自己署名を使い、ブラウザが警告します。",
+      "acmeInfo": "オンにすると、各ドメインに Let's Encrypt (または指定ディレクトリ) の証明書が発行されます。ドメインはポート 80 と 443 でこのサーバーに解決されるか、DNS チャレンジを使う必要があります。",
+      "emailLabel": "連絡先メール",
+      "directoryLabel": "ディレクトリ URL (任意)",
+      "directoryHint": "空欄で Let's Encrypt 本番を使用。テスト中はステージングで制限を回避できます。",
+      "useStaging": "ステージングを使う",
+      "useProduction": "本番を使う"
+    },
+    "visitors": {
+      "title": "訪問者アドレスとプロキシ",
+      "description": "実際のクライアントアドレスと HTTPS の届き方。"
+    },
+    "headers": {
+      "title": "セキュリティヘッダー",
+      "description": "ダッシュボードの応答に付けるヘッダー。",
+      "hstsLabel": "HSTS を有効化",
+      "hstsHint": "一度受け取ったブラウザは 180 日間 HTTPS を使います。",
+      "hstsInfo": "http:// のリンクでも常に HTTPS を使うようブラウザに指示します。ドメインと証明書が安定してから有効にしてください。後で壊れると、期限が切れるまでアクセスできなくなります。",
+      "needsCert": "正式な証明書か HTTPS を処理するプロキシが必要です。",
+      "turnOnCerts": "正式な証明書をオン"
+    },
+    "bar": {
+      "label": "未保存の変更",
+      "unsaved": "未保存の変更があります。",
+      "discard": "破棄",
+      "save": "保存",
+      "saving": "保存中..."
+    },
+    "cli": {
+      "title": "CLI で ingress",
+      "get": "設定を表示",
+      "domain": "プライマリドメインを設定",
+      "acme": "正式な証明書をオン",
+      "dns01": "DNS チャレンジの状態",
+      "cloudflare": "Cloudflare の訪問者アドレス",
+      "hsts": "HSTS をオン"
+    }
   }
 }

@@ -697,7 +697,9 @@
     "acmeSkipped": "Certificate issuance is stored but skipped while a proxy handles HTTPS.",
     "portLabel": "Public HTTPS port",
     "portHelp": "If a proxy such as Traefik or nginx forwards to this ingress, enter the port clients use (usually 443) so links work.",
-    "portInvalid": "Enter a port between 0 and 65535, or leave it blank."
+    "portInvalid": "Enter a port between 0 and 65535, or leave it blank.",
+    "switchHint": "On when Traefik, nginx or Caddy owns ports 80 and 443.",
+    "portHint": "Behind a proxy, enter the port clients use (usually 443)."
   },
   "acmeBlocked": {
     "title": "Real certificates cannot be issued from here",
@@ -1929,5 +1931,84 @@
     "revoke": "Revoke",
     "revokeTitle": "Revoke the link for {{label}}?",
     "revokeConsequence": "Anyone using this link is signed out at once."
+  },
+  "ingressPage": {
+    "formLabel": "Ingress settings",
+    "saved": "Ingress settings saved.",
+    "errors": {
+      "domainInvalid": "Enter a valid domain, e.g. dashboard.example.com",
+      "emailRequired": "An email is required to enable ACME",
+      "emailInvalid": "Enter a valid email address"
+    },
+    "domain": {
+      "title": "Dashboard address",
+      "description": "A real domain for this dashboard.",
+      "label": "Primary domain",
+      "hint": "Added next to the current address, not instead of it.",
+      "info": "Routes the dashboard itself through a real domain. Point the domain's DNS at this server; the check below shows whether it resolves here.",
+      "details": "DNS check details",
+      "advertised": "Advertised as:",
+      "copy": "Copy advertised host",
+      "copied": "Advertised host copied",
+      "inferred": "Inferred from your connection",
+      "configured": "Configured via APP_PUBLIC_HOST",
+      "status": {
+        "connected": "Resolves here",
+        "propagating": "Propagating",
+        "not_resolving": "Not resolving",
+        "resolves_elsewhere": "Points elsewhere",
+        "unconfigured": "Not checked"
+      },
+      "cert": {
+        "healthy": "Certificate valid",
+        "expiring_soon": "Certificate expiring",
+        "expired": "Certificate expired"
+      }
+    },
+    "certs": {
+      "title": "Certificate issuing",
+      "description": "Who signs the certificates your domains serve.",
+      "modeAcme": "Let's Encrypt",
+      "modeSelf": "Self-signed",
+      "modeProxy": "Proxy handles HTTPS",
+      "acmeLabel": "Issue real certificates",
+      "acmeOn": "Every routed domain gets a browser-trusted certificate.",
+      "acmeOff": "Domains use the offline self-signed issuer; browsers warn.",
+      "acmeInfo": "When on, every routed domain gets a certificate from Let's Encrypt (or the directory you set). The domain must resolve to this server on ports 80 and 443, or use the DNS challenge.",
+      "emailLabel": "Contact email",
+      "directoryLabel": "Directory URL (optional)",
+      "directoryHint": "Blank uses Let's Encrypt production. Staging avoids rate limits while testing.",
+      "useStaging": "Use staging",
+      "useProduction": "Use production"
+    },
+    "visitors": {
+      "title": "Visitor addresses and proxy",
+      "description": "How the real client address and HTTPS reach this server."
+    },
+    "headers": {
+      "title": "Security headers",
+      "description": "Headers sent with the dashboard's responses.",
+      "hstsLabel": "Enable HSTS",
+      "hstsHint": "Browsers stay on HTTPS for 180 days once they see it.",
+      "hstsInfo": "Tells browsers to always use HTTPS for this dashboard, even for a typed or bookmarked http:// link. Turn it on only once the domain and certificate are stable: if they break later, cached browsers refuse to fall back and lock you out until the cache expires.",
+      "needsCert": "Needs real certificates or a proxy that handles HTTPS.",
+      "turnOnCerts": "Turn on real certificates"
+    },
+    "bar": {
+      "label": "Unsaved ingress changes",
+      "unsaved": "You have unsaved changes.",
+      "discard": "Discard",
+      "save": "Save",
+      "saving": "Saving..."
+    },
+    "cli": {
+      "title": "Ingress from the CLI",
+      "get": "Show the settings",
+      "domain": "Set the primary domain",
+      "acme": "Turn on real certificates",
+      "dns01": "DNS challenge state",
+      "cloudflare": "Cloudflare visitor addresses",
+      "hsts": "Turn on HSTS"
+    }
   }
 }

@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { useIngressDns01, useSetIngressDns01 } from '../queries/ingressDns01'
 import { PLATFORM_ANCHORS } from '../lib/platformSettingsIndex'
-import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
+import { StatusPill } from './kit/StatusPill'
+import { SettingRow } from './settingsKit/SettingRow'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
 
@@ -18,13 +19,39 @@ export function IngressDns01Switch() {
   const blocked = !data.provider_connected && !data.enabled
 
   return (
-    <div
+    <SettingRow
       id={PLATFORM_ANCHORS.dns01}
-      className="scroll-mt-20 rounded-md border border-border p-3"
-    >
-      <Field orientation="horizontal">
+      label={t('label')}
+      htmlFor="dns01-all-hosts-switch"
+      hint={t('helper')}
+      disabled={blocked}
+      fix={
+        blocked ? (
+          <>
+            <span className="text-muted-foreground">{t('noProvider')}</span>
+            <Link
+              to="/settings/platform/dns-providers"
+              className="font-medium text-primary underline-offset-4 hover:underline"
+            >
+              {t('connectProvider')}
+            </Link>
+          </>
+        ) : null
+      }
+      status={
+        <StatusPill
+          size="sm"
+          tone={data.provider_connected ? 'success' : 'warning'}
+          label={
+            data.provider_connected
+              ? t('providerConnected')
+              : t('providerMissing')
+          }
+        />
+      }
+      control={
         <Switch
-          id="dns01-all-hosts"
+          id="dns01-all-hosts-switch"
           checked={data.enabled}
           disabled={blocked}
           onCheckedChange={(next) => {
@@ -45,23 +72,7 @@ export function IngressDns01Switch() {
             })
           }}
         />
-        <FieldLabel htmlFor="dns01-all-hosts">{t('label')}</FieldLabel>
-      </Field>
-      <FieldDescription className="mt-1">
-        {t('helper')}
-        {blocked ? (
-          <>
-            {' '}
-            {t('noProvider')}{' '}
-            <Link
-              to="/settings/platform/dns-providers"
-              className="underline underline-offset-4"
-            >
-              {t('connectProvider')}
-            </Link>
-          </>
-        ) : null}
-      </FieldDescription>
-    </div>
+      }
+    />
   )
 }

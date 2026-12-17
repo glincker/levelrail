@@ -691,7 +691,9 @@
     "acmeSkipped": "证书签发已存储,但在代理处理 HTTPS 期间会被跳过。",
     "portLabel": "公网 HTTPS 端口",
     "portHelp": "如果 Traefik 或 nginx 之类的代理转发到此入口,请输入客户端使用的端口(通常为 443),以便链接正常工作。",
-    "portInvalid": "请输入 0 到 65535 之间的端口,或留空。"
+    "portInvalid": "请输入 0 到 65535 之间的端口,或留空。",
+    "switchHint": "当 Traefik、nginx 或 Caddy 占用 80 和 443 端口时开启。",
+    "portHint": "在代理之后，填写客户端使用的端口 (通常为 443)。"
   },
   "acmeBlocked": {
     "title": "无法从这里签发真实证书",
@@ -1905,5 +1907,84 @@
     "revoke": "撤销",
     "revokeTitle": "撤销给 {{label}} 的链接？",
     "revokeConsequence": "正在使用此链接的人会立即退出登录。"
+  },
+  "ingressPage": {
+    "formLabel": "Ingress 设置",
+    "saved": "Ingress 设置已保存。",
+    "errors": {
+      "domainInvalid": "请输入有效域名，例如 dashboard.example.com",
+      "emailRequired": "启用 ACME 需要邮箱",
+      "emailInvalid": "请输入有效的邮箱地址"
+    },
+    "domain": {
+      "title": "控制台地址",
+      "description": "为此控制台使用真实域名。",
+      "label": "主域名",
+      "hint": "在当前地址之外新增，不会替换。",
+      "info": "通过真实域名访问控制台。请将域名 DNS 指向此服务器，下方检查会显示是否解析到这里。",
+      "details": "DNS 检查详情",
+      "advertised": "对外地址:",
+      "copy": "复制对外地址",
+      "copied": "已复制",
+      "inferred": "根据当前连接推断",
+      "configured": "通过 APP_PUBLIC_HOST 配置",
+      "status": {
+        "connected": "已解析到此处",
+        "propagating": "传播中",
+        "not_resolving": "无法解析",
+        "resolves_elsewhere": "指向其他地址",
+        "unconfigured": "未检查"
+      },
+      "cert": {
+        "healthy": "证书有效",
+        "expiring_soon": "证书即将过期",
+        "expired": "证书已过期"
+      }
+    },
+    "certs": {
+      "title": "证书签发",
+      "description": "由谁为你的域名签发证书。",
+      "modeAcme": "Let's Encrypt",
+      "modeSelf": "自签名",
+      "modeProxy": "由代理处理 HTTPS",
+      "acmeLabel": "签发正式证书",
+      "acmeOn": "每个路由域名都会获得受信任的证书。",
+      "acmeOff": "域名使用离线自签名证书，浏览器会提示警告。",
+      "acmeInfo": "开启后，每个域名都会从 Let's Encrypt (或指定目录) 获取证书。域名需在 80 和 443 端口解析到此服务器，或使用 DNS 验证。",
+      "emailLabel": "联系邮箱",
+      "directoryLabel": "目录 URL (可选)",
+      "directoryHint": "留空使用 Let's Encrypt 正式环境。测试时用 staging 可避免频率限制。",
+      "useStaging": "使用 staging",
+      "useProduction": "使用正式环境"
+    },
+    "visitors": {
+      "title": "访客地址与代理",
+      "description": "真实客户端地址与 HTTPS 如何到达此服务器。"
+    },
+    "headers": {
+      "title": "安全响应头",
+      "description": "控制台响应附带的头。",
+      "hstsLabel": "启用 HSTS",
+      "hstsHint": "浏览器在 180 天内只使用 HTTPS。",
+      "hstsInfo": "让浏览器始终使用 HTTPS，即使是 http:// 链接。请在域名和证书稳定后再开启：之后出问题时，浏览器会在缓存过期前拒绝访问。",
+      "needsCert": "需要正式证书或处理 HTTPS 的代理。",
+      "turnOnCerts": "开启正式证书"
+    },
+    "bar": {
+      "label": "未保存的更改",
+      "unsaved": "你有未保存的更改。",
+      "discard": "放弃",
+      "save": "保存",
+      "saving": "保存中..."
+    },
+    "cli": {
+      "title": "通过 CLI 管理 ingress",
+      "get": "查看设置",
+      "domain": "设置主域名",
+      "acme": "开启正式证书",
+      "dns01": "DNS 验证状态",
+      "cloudflare": "Cloudflare 访客地址",
+      "hsts": "开启 HSTS"
+    }
   }
 }
