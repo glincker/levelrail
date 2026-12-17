@@ -23,3 +23,10 @@ func TestCredentialFitsImage(t *testing.T) {
 		}
 	}
 }
+
+func TestCredentialFitsImageRejectsUnusableHost(t *testing.T) {
+	t.Parallel()
+	if CredentialFitsImage("https:///", "evil.example/web:1") {
+		t.Error("a host that normalizes to nothing matched a registry")
+	}
+}

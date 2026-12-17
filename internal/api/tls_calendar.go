@@ -259,6 +259,10 @@ func (rt *Router) handleTLSCalendarFeed(w http.ResponseWriter, r *http.Request) 
 		writeError(w, http.StatusNotFound, "not found")
 		return
 	}
+	if !rt.tlsCalendarCreatorValid(r.Context(), tok) {
+		writeError(w, http.StatusNotFound, "not found")
+		return
+	}
 	now := time.Now().UTC()
 	// Polling calendars would otherwise write on every fetch.
 	if now.Sub(tok.LastUsedAt) >= tlsCalendarTouchEvery {
@@ -366,4 +370,18 @@ func (rt *Router) tlsCalendarUIDKey(ctx context.Context) ([]byte, error) {
 		return nil, errors.New("this store does not keep a calendar key")
 	}
 	return s.TLSCalendarUIDKey(ctx)
+}
+
+// tlsCalendarCreatorValid ends a feed when its creator is gone or no longer holds root.
+func (rt *Router) tlsCalendarCreatorValid(ctx context.Context, t store.TLSCalendarToken) bool {
+	if t.CreatedBy == "" {
+		return true
+	}
+	if u, err := rt.auth.GetUserByID(ctx, t.CreatedBy); err == nil {
+		return hasAbility(u.Abilities, AbilityRoot)
+	}
+	if rec, err := rt.tokens.GetAPITokenByID(ctx, t.CreatedBy); err == nil {
+		return hasAbility(rec.Abilities, AbilityRoot)
+	}
+	return false
 }

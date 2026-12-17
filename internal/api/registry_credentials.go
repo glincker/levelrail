@@ -17,6 +17,7 @@ import (
 	cerrdefs "github.com/containerd/errdefs"
 
 	"github.com/glincker/levelrail/internal/alerting"
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/registrycatalog"
 	"github.com/glincker/levelrail/internal/registrytoken"
 	"github.com/glincker/levelrail/internal/store"
@@ -139,6 +140,9 @@ func validateCreateRegistryCredentialRequest(req createRegistryCredentialRequest
 	if req.RegistryHost == "" {
 		return errors.New("registry_host is required")
 	}
+	if docker.Normalize(req.RegistryHost) == "" {
+		return errors.New("registry_host is not a valid registry address")
+	}
 	if req.Username == "" {
 		return errors.New("username is required")
 	}
@@ -198,6 +202,9 @@ func validateUpdateRegistryCredentialRequest(req updateRegistryCredentialRequest
 	}
 	if req.RegistryHost == "" {
 		return errors.New("registry_host is required")
+	}
+	if docker.Normalize(req.RegistryHost) == "" {
+		return errors.New("registry_host is not a valid registry address")
 	}
 	if req.Username == "" {
 		return errors.New("username is required")

@@ -521,6 +521,9 @@ func (rt *Router) uploadTLSLibraryCert(w http.ResponseWriter, r *http.Request, i
 	}
 	previous := 0
 	if id != "" {
+		if !rt.guardTLSLibraryCert(w, r, id) {
+			return
+		}
 		c, found, err := s.GetTLSLibraryCert(ctx, id)
 		if err != nil {
 			rt.internalError(w, "api: get tls library cert failed", err)
@@ -690,6 +693,9 @@ func (rt *Router) rollbackTLSLibraryCert(w http.ResponseWriter, r *http.Request,
 	}
 	id := r.PathValue("id")
 	ctx := r.Context()
+	if !rt.guardTLSLibraryCert(w, r, id) {
+		return
+	}
 	info.cert.ActiveVersion, info.dryRun = req.Version, req.DryRun
 	tlsLibraryMu.Lock()
 	defer tlsLibraryMu.Unlock()
@@ -773,6 +779,9 @@ func (rt *Router) deleteTLSLibraryCert(w http.ResponseWriter, r *http.Request, i
 	}
 	id := r.PathValue("id")
 	ctx := r.Context()
+	if !rt.guardTLSLibraryCert(w, r, id) {
+		return
+	}
 	tlsLibraryMu.Lock()
 	defer tlsLibraryMu.Unlock()
 	c, found, err := s.GetTLSLibraryCert(ctx, id)

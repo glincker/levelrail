@@ -212,42 +212,31 @@ func (rt *Router) handleTLSExport(w http.ResponseWriter, r *http.Request) {
 // exportAppsAllowed applies per-app deny policies and environment scoping to the apps that own the
 // exported host; a denied or hidden app answers 404 like the per-app routes do.
 func (rt *Router) exportAppsAllowed(w http.ResponseWriter, r *http.Request, req tlsExportRequest) bool {
-	var apps []string
+	var ok bool
+	var err error
 	switch req.Source.Kind {
 	case tlsExportSourceDomain:
-		apps = []string{strings.TrimSpace(req.Source.App)}
-	case tlsExportSourceACME:
-		owners, err := rt.domainOwners(r.Context())
-		if err != nil {
-			rt.internalError(w, "api: tls export owners failed", err)
-			return false
+		app := strings.TrimSpace(req.Source.App)
+		if app == "" {
+			return true
 		}
-		apps = owners[strings.ToLower(strings.TrimSpace(req.Source.Host))]
-	}
-	if len(apps) == 0 {
+		ok, err = rt.tlsAppsAllowed(r, []string{app}, nil)
+	case tlsExportSourceACME:
+		ok, err = rt.tlsHostsAllowed(r, []string{strings.TrimSpace(req.Source.Host)}, nil)
+	case tlsExportSourceLibrary:
+		hosts, rerr := rt.tlsLibraryCertHosts(r.Context(), strings.TrimSpace(req.Source.ID))
+		ok, err = rt.tlsHostsAllowed(r, hosts, rerr)
+	default:
 		return true
 	}
-	ptype, pid, abilities, err := rt.callerPrincipal(r)
 	if err != nil {
-		rt.internalError(w, "api: tls export resolve caller failed", err)
+		rt.internalError(w, "api: tls export authorize failed", err)
 		return false
 	}
-	policies, err := rt.policies.ListPoliciesForPrincipal(r.Context(), ptype, pid)
-	if err != nil {
-		rt.internalError(w, "api: tls export policy lookup failed", err)
+	if !ok {
+		_ = rt.auditTLSExport(r, req, tlsExportMaterial{}, "refused:app_access", http.StatusNotFound)
+		writeCodedError(w, http.StatusNotFound, errCodeTLSExportNoSource, "certificate not found")
 		return false
-	}
-	for _, app := range apps {
-		allowed, hidden, err := rt.authorizeResourceInEnvironment(r.Context(), ptype, pid, abilities, policies, AbilityRoot, resourcePrefixApp+app)
-		if err != nil {
-			rt.internalError(w, "api: tls export authorize failed", err)
-			return false
-		}
-		if !allowed || hidden {
-			_ = rt.auditTLSExport(r, req, tlsExportMaterial{}, "refused:app_access", http.StatusNotFound)
-			writeCodedError(w, http.StatusNotFound, errCodeTLSExportNoSource, "certificate not found")
-			return false
-		}
 	}
 	return true
 }

@@ -358,6 +358,13 @@ func (rt *Router) tlsRotateBuildPlan(w http.ResponseWriter, r *http.Request, sel
 		writeCodedError(w, http.StatusBadRequest, errCodeTLSRotateEmpty, "the selection matches no certificate")
 		return nil, nil, false
 	}
+	var hosts []string
+	for _, it := range items {
+		hosts = append(hosts, it.Hosts...)
+	}
+	if !rt.guardTLSHosts(w, r, hosts, nil) {
+		return nil, nil, false
+	}
 	if limit := max(rt.runtimeSettings.Int(r.Context(), runtimesettings.KeyTLSRotateMaxItems), 1); len(items) > limit {
 		writeCodedError(w, http.StatusBadRequest, errCodeTLSRotateTooMany,
 			"the selection holds "+strconv.Itoa(len(items))+" certificates, over the limit of "+strconv.Itoa(limit)+" per job")
