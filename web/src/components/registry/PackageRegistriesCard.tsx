@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CircleCheckGlassIcon,
+  PackageGlassIcon,
   PlugGlassIcon,
   PlusGlassIcon,
   TrashGlassIcon,
@@ -9,7 +10,7 @@ import {
 } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
+import { SettingsSection } from '../settingsKit/SettingsSection'
 import { Input } from '@/components/ui/input'
 import {
   Field,
@@ -342,17 +343,16 @@ export function PackageRegistriesCard() {
   const list = usePackageRegistries()
   const triggerRef = useRef<HTMLButtonElement>(null)
   const dialog = useUrlDialog(PACKAGE_DIALOG_VALUE, 'connect', DIALOG_PARAMS)
+  const count = list.data?.length ?? 0
   return (
-    <section aria-labelledby="package-registries-heading" className="space-y-3">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h2 id="package-registries-heading" className="text-sm font-medium">
-            {t('packageRegistries.heading')}
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            {t('packageRegistries.subheading')}
-          </p>
-        </div>
+    <SettingsSection
+      id="package-registries"
+      icon={<PackageGlassIcon className="size-5" />}
+      title={t('packageRegistries.heading')}
+      description={t('packageRegistries.subheading')}
+      summary={t('registriesPage.sections.packages.summary', { count })}
+      keywords="npm pypi maven nuget cargo go rubygems private packages build secrets"
+      actions={
         <Button
           ref={triggerRef}
           type="button"
@@ -362,30 +362,29 @@ export function PackageRegistriesCard() {
           <PlusGlassIcon size="1.4em" aria-hidden="true" />
           {t('packageRegistries.add')}
         </Button>
+      }
+    >
+      <div className="p-4">
+        {list.isError ? (
+          <Alert variant="destructive">
+            <TriangleAlertGlassIcon
+              className="text-tone-warning"
+              size="1.7em"
+            />
+            <AlertDescription>{list.error.message}</AlertDescription>
+          </Alert>
+        ) : !list.data || list.data.length === 0 ? (
+          <p className="py-6 text-center text-sm text-muted-foreground">
+            {t('packageRegistries.empty')}
+          </p>
+        ) : (
+          <ul className="divide-y divide-border">
+            {list.data.map((r) => (
+              <Row key={r.id} registry={r} />
+            ))}
+          </ul>
+        )}
       </div>
-      <Card>
-        <CardContent>
-          {list.isError ? (
-            <Alert variant="destructive">
-              <TriangleAlertGlassIcon
-                className="text-tone-warning"
-                size="1.7em"
-              />
-              <AlertDescription>{list.error.message}</AlertDescription>
-            </Alert>
-          ) : !list.data || list.data.length === 0 ? (
-            <p className="py-6 text-center text-sm text-muted-foreground">
-              {t('packageRegistries.empty')}
-            </p>
-          ) : (
-            <ul className="divide-y divide-border">
-              {list.data.map((r) => (
-                <Row key={r.id} registry={r} />
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
       <UrlDialog
         value={PACKAGE_DIALOG_VALUE}
         ownedParams={DIALOG_PARAMS}
@@ -395,6 +394,6 @@ export function PackageRegistriesCard() {
       >
         <AddForm onDone={dialog.close} />
       </UrlDialog>
-    </section>
+    </SettingsSection>
   )
 }
