@@ -40,6 +40,10 @@ type topologyFacts struct {
 	LastRunAt  *time.Time `json:"last_run_at,omitempty"`
 	NextRunAt  *time.Time `json:"next_run_at,omitempty"`
 	Branch     string     `json:"branch,omitempty"`
+	// Boundary nodes: links to domains or apps, stored rule count, allowed ports.
+	LinkCount *int   `json:"link_count,omitempty"`
+	RuleCount *int   `json:"rule_count,omitempty"`
+	OpenPorts string `json:"open_ports,omitempty"`
 }
 
 // certSourceFact names who issued the certificate in the words the canvas

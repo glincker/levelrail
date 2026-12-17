@@ -150,6 +150,7 @@ func (rt *Router) respondTopology(w http.ResponseWriter, r *http.Request, allSer
 	addJobNodes(&graph, tasks, pipes, lastRun, time.Now(), topologyJobNodeMax())
 	certs, dnsCounts := rt.topologyFactSources(r, graph)
 	applyTopologyFacts(&graph, certs, dnsCounts)
+	rt.addBoundaryNodes(r, &graph, services, rt.callerHasAbility(r, AbilityRoot))
 
 	writeTopology(w, graph, format)
 }

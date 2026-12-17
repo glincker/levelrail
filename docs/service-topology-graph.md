@@ -58,6 +58,14 @@ The projects list (`GET /api/v1/projects`) also returns a `summary` per project:
 
 [Network shares](/network-shares) (`/api/v1/network-shares`) are left off this diagram: nothing in a project's stored configuration links a share to an app, so an edge would be a guess.
 
+## Tunnel, firewall and external nodes
+
+- `tunnel`: shown only to root callers when the Cloudflare tunnel is enabled and the project has domains. Facts: `state` and `link_count` (domains it fronts). Edge `tunnel_for` to each domain.
+- `firewall`: shown only to root callers when host or edge rules are stored. Facts: `rule_count` and `open_ports` (distinct allowed host ports, capped). Edge `filters` to the ingress node.
+- `external`: the host of a URL found in the env of an app you can read. Only the hostname is kept, never userinfo, port, path or query. Hosts the project owns and single-label or local names are skipped. Edge `env_reference` from the app.
+
+For other callers the tunnel and firewall nodes are absent, with no placeholder or count. Caps: `LEVELRAIL_TOPOLOGY_EXTERNAL_MAX`, `LEVELRAIL_TOPOLOGY_ENV_SCAN_MAX`, `LEVELRAIL_TOPOLOGY_FIREWALL_PORT_MAX`.
+
 ## CLI and API
 
 ```bash
