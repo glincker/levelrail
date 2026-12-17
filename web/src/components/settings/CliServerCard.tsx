@@ -15,7 +15,12 @@ import {
 const CONFIRM_PHRASE = 'same instance'
 
 /** CliServerCard shows the identity the CLI pins at login and the Fix for a restored instance. */
-export function CliServerCard() {
+export function CliServerCard({
+  embedded = false,
+}: {
+  /** Drops the border and title when a settings section supplies them. */
+  embedded?: boolean
+}) {
   const { t } = useTranslation('settings')
   const { data } = useInstanceIdentity()
   const { data: backup } = useControlPlaneDr()
@@ -25,15 +30,23 @@ export function CliServerCard() {
   const phrase = CONFIRM_PHRASE
 
   return (
-    <section className="space-y-3 rounded-lg border border-border p-4">
-      <div>
-        <h2 className="text-sm font-medium">
-          {t('cliAccessPage.server.title')}
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          {t('cliAccessPage.server.body')}
-        </p>
-      </div>
+    <section
+      className={
+        embedded
+          ? 'space-y-3 px-4 py-3'
+          : 'space-y-3 rounded-lg border border-border p-4'
+      }
+    >
+      {embedded ? null : (
+        <div>
+          <h2 className="text-sm font-medium">
+            {t('cliAccessPage.server.title')}
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            {t('cliAccessPage.server.body')}
+          </p>
+        </div>
+      )}
       <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
         <dt className="text-muted-foreground">
           {t('cliAccessPage.server.name')}

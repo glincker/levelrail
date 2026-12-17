@@ -5,10 +5,17 @@ import { tokenListQueryOptions } from '../../queries/tokens'
 import { useCliTokenRows } from '../../queries/myCredentials'
 import { TokenTable } from '../../components/TokenTable'
 import { ConnectedClientsCard } from '../../components/mcp/ConnectedClientsCard'
+import { useConnectedClientsEnabled } from '../../components/mcp/useConnectedClientsEnabled'
 import { EndpointsCatalogPanel } from '../../components/endpoints/EndpointsCatalogPanel'
 import { CliServerCard } from '../../components/settings/CliServerCard'
 import { useTranslation } from 'react-i18next'
-import { KeyGlassIcon, TerminalGlassIcon } from '@thesvg/ui-react'
+import {
+  BotGlassIcon,
+  KeyGlassIcon,
+  LinkGlassIcon,
+  ServerGlassIcon,
+  TerminalGlassIcon,
+} from '@thesvg/ui-react'
 import {
   deviceAuthRequestsQueryOptions,
   useDeviceAuthRequests,
@@ -18,14 +25,19 @@ import { HelpLink } from '../../components/HelpLink'
 import { CommandBlock } from '@/components/ui/code-block'
 import { Badge } from '@/components/ui/badge'
 import { Banner } from '@/components/ui/banner'
-import { InfoTip } from '@/components/ui/info-tip'
-import { SectionCard } from '@/components/ui/section-card'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { FormSection } from '@/components/ui/form-section'
 import { CLI_INSTALL_COMMAND } from '../../lib/cliInstall'
 import { CliAccessRail } from '../../components/settings/CliAccessRail'
 import { SettingsPageTitle } from '../../components/settings/SettingsPageTitle'
+import { SettingsSection } from '../../components/settingsKit/SettingsSection'
+import {
+  SettingsPage,
+  SettingsPageIndex,
+  SettingsSectionList,
+} from '../../components/settingsKit/settingsPage'
+import { useInstanceIdentity } from '../../queries/instance'
 import { cliSnippets } from '../../lib/cliSnippets'
 
 interface CliAccessSearch {
@@ -57,10 +69,19 @@ export const Route = createFileRoute('/settings/cli-access')({
 })
 
 function CliAccessPage() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation([
+    'settings',
+    'settingsSections',
+    'endpointsCatalog',
+    'attention',
+    'mcpConsent',
+  ])
   const { data: requests } = useDeviceAuthRequests()
   const { data: tokens } = useQuery(tokenListQueryOptions())
   const { user_code: highlightUserCode } = Route.useSearch()
+  const { data: identity } = useInstanceIdentity()
+  const clientsEnabled = useConnectedClientsEnabled()
+  const ownTokens = (tokens ?? []).filter((tok) => !tok.agent)
   // Only the caller's own CLI tokens can be rotated: the new pairing
   // command signs in the caller, so it cannot replace someone else's.
   const { data: ownCliRows } = useCliTokenRows(true)
@@ -98,68 +119,151 @@ function CliAccessPage() {
         ) : null
       }
     >
-      <CliServerCard />
-      <EndpointsCatalogPanel />
+      <SettingsPage pageKey="settings-cli-access">
+        <div className="space-y-3">
+          <SettingsPageIndex
+            label={t('cliAccessPage.sections.index', {
+              ns: 'settingsSections',
+            })}
+          />
+          <SettingsSectionList>
+            {identity ? (
+              <SettingsSection
+                id="server"
+                icon={<ServerGlassIcon size="1.4em" />}
+                title={t('cliAccessPage.server.title')}
+                description={t('cliAccessPage.server.body')}
+                summary={identity.name}
+                attention={
+                  identity.moved
+                    ? { label: t('cliAccessPage.server.movedTitle') }
+                    : undefined
+                }
+                keywords="instance id fingerprint backup"
+              >
+                <CliServerCard embedded />
+              </SettingsSection>
+            ) : null}
 
-      <DeviceAuthRequestTable
-        requests={requests}
-        highlightUserCode={highlightUserCode}
-      />
+            <SettingsSection
+              id="requests"
+              icon={<TerminalGlassIcon size="1.4em" />}
+              title={t('cliAccessPage.sections.requests.title', {
+                ns: 'settingsSections',
+              })}
+              description={t('cliAccessPage.sections.requests.description', {
+                ns: 'settingsSections',
+              })}
+              summary={t('cliAccessPage.sections.requests.summary', {
+                ns: 'settingsSections',
+                count: requests.length,
+              })}
+              attention={
+                requests.length > 0
+                  ? {
+                      label: t('cliAccessPage.sections.requests.summary', {
+                        ns: 'settingsSections',
+                        count: requests.length,
+                      }),
+                    }
+                  : undefined
+              }
+              keywords="device code approve deny login"
+            >
+              <div className="px-4 py-3">
+                <DeviceAuthRequestTable
+                  requests={requests}
+                  highlightUserCode={highlightUserCode}
+                />
+              </div>
+            </SettingsSection>
 
-      <SectionCard
-        icon={<TerminalGlassIcon className="size-5" />}
-        title={t('cliAccessPage.setup.toggle')}
-        description={t('cliAccessPage.setup.hint')}
-        collapsible
-        defaultOpen={false}
-        persistKey="cli-access-setup"
-        toggleLabel={t('cliAccessPage.setup.toggle')}
-      >
-        <FormSection
-          step={1}
-          title={t('cliAccessPage.steps.install.title')}
-          description={t('cliAccessPage.steps.install.body')}
-        >
-          <CommandBlock code={CLI_INSTALL_COMMAND} />
-          <p className="text-xs text-muted-foreground">
-            {t('cliAccessPage.steps.install.note')}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            {t('cliAccessPage.steps.install.alias')}
-          </p>
-        </FormSection>
-        <FormSection
-          step={2}
-          title={t('cliAccessPage.steps.point.title')}
-          description={t('cliAccessPage.steps.point.body')}
-        >
-          <CommandBlock code={`export APP_API_URL=${apiUrl}`} />
-        </FormSection>
-        <FormSection
-          step={3}
-          title={t('cliAccessPage.steps.login.title')}
-          description={t('cliAccessPage.steps.login.body')}
-        >
-          <CommandBlock code={cliSnippets.deviceLogin()} />
-        </FormSection>
-      </SectionCard>
+            <SettingsSection
+              id="setup"
+              icon={<TerminalGlassIcon size="1.4em" />}
+              title={t('cliAccessPage.setup.toggle')}
+              description={t('cliAccessPage.setup.hint')}
+              summary={t('cliAccessPage.sections.setup.summary', {
+                ns: 'settingsSections',
+              })}
+              keywords="install curl export login"
+            >
+              <div className="space-y-3 px-4 py-3">
+                <FormSection
+                  step={1}
+                  title={t('cliAccessPage.steps.install.title')}
+                  description={t('cliAccessPage.steps.install.body')}
+                >
+                  <CommandBlock code={CLI_INSTALL_COMMAND} />
+                  <p className="text-xs text-muted-foreground">
+                    {t('cliAccessPage.steps.install.note')}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {t('cliAccessPage.steps.install.alias')}
+                  </p>
+                </FormSection>
+                <FormSection
+                  step={2}
+                  title={t('cliAccessPage.steps.point.title')}
+                  description={t('cliAccessPage.steps.point.body')}
+                >
+                  <CommandBlock code={`export APP_API_URL=${apiUrl}`} />
+                </FormSection>
+                <FormSection
+                  step={3}
+                  title={t('cliAccessPage.steps.login.title')}
+                  description={t('cliAccessPage.steps.login.body')}
+                >
+                  <CommandBlock code={cliSnippets.deviceLogin()} />
+                </FormSection>
+              </div>
+            </SettingsSection>
 
-      <ConnectedClientsCard />
+            <SettingsSection
+              id="endpoints"
+              icon={<LinkGlassIcon size="1.4em" />}
+              title={t('title', { ns: 'endpointsCatalog' })}
+              summary={t('cliAccessPage.sections.endpoints.summary', {
+                ns: 'settingsSections',
+              })}
+              keywords="api url health"
+            >
+              <EndpointsCatalogPanel embedded />
+            </SettingsSection>
 
-      <SectionCard
-        icon={<KeyGlassIcon className="size-5" />}
-        title={t('cliAccessPage.tokens.title')}
-        help={
-          <InfoTip label={t('cliAccessPage.tokens.title')}>
-            {t('cliAccessPage.tokens.body')}
-          </InfoTip>
-        }
-      >
-        <TokenTable
-          tokens={(tokens ?? []).filter((tok) => !tok.agent)}
-          rotatableIds={rotatableIds}
-        />
-      </SectionCard>
+            {clientsEnabled ? (
+              <SettingsSection
+                id="clients"
+                icon={<BotGlassIcon size="1.4em" />}
+                title={t('clients.title', { ns: 'mcpConsent' })}
+                description={t('clients.body', { ns: 'mcpConsent' })}
+                summary={t('cliAccessPage.sections.clients.summary', {
+                  ns: 'settingsSections',
+                })}
+                keywords="mcp oauth client redirect"
+              >
+                <ConnectedClientsCard embedded />
+              </SettingsSection>
+            ) : null}
+
+            <SettingsSection
+              id="tokens"
+              icon={<KeyGlassIcon size="1.4em" />}
+              title={t('cliAccessPage.tokens.title')}
+              description={t('cliAccessPage.tokens.body')}
+              summary={t('cliAccessPage.sections.tokens.summary', {
+                ns: 'settingsSections',
+                count: ownTokens.length,
+              })}
+              keywords="token rotate revoke"
+            >
+              <div className="px-4 py-3">
+                <TokenTable tokens={ownTokens} rotatableIds={rotatableIds} />
+              </div>
+            </SettingsSection>
+          </SettingsSectionList>
+        </div>
+      </SettingsPage>
     </PageTemplate>
   )
 }

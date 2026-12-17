@@ -56,11 +56,14 @@ export function AgentConnectCard({
   binary,
   cli,
   apiURL,
+  embedded = false,
 }: Readonly<{
   serverKey: string
   binary: string
   cli: string
   apiURL: string
+  /** Drops the card chrome and header when a settings section supplies them. */
+  embedded?: boolean
 }>) {
   const { t } = useTranslation('settings')
   const { t: tc } = useTranslation('common')
@@ -75,6 +78,132 @@ export function AgentConnectCard({
     setIssued({ created, at: Date.now() })
   }
 
+  const content = (
+    <>
+      <AgentAccessNotice preset={preset.id} />
+
+      <section className="space-y-2">
+        <StepTitle n={1} title={t('agentsPage.connector.client')} />
+        <fieldset className="flex flex-wrap gap-2">
+          <legend className="sr-only">
+            {t('agentsPage.connector.client')}
+          </legend>
+          {AGENT_CLIENTS.map((c) => (
+            <label
+              key={c.id}
+              className="flex cursor-pointer items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-sm has-checked:border-primary has-checked:bg-primary/5 has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+            >
+              <input
+                type="radio"
+                name="agent-client"
+                className="sr-only"
+                checked={client.id === c.id}
+                onChange={() => {
+                  setClient(c)
+                }}
+              />
+              <BrandIcon name={c.icon} mono={c.mono} className="size-4" />
+              {c.label}
+            </label>
+          ))}
+        </fieldset>
+      </section>
+
+      <section className="space-y-2">
+        <StepTitle n={2} title={t('agentsPage.connector.token')} />
+        <AgentTokenStep
+          key={client.id}
+          clientLabel={client.label}
+          preset={preset}
+          onPreset={setPresetId}
+          issued={issued}
+          onCreated={onCreated}
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm text-muted-foreground">
+            {t('agentsPage.connector.mode')}
+          </span>
+          <Select
+            value={mode}
+            onValueChange={(value) => {
+              const next = AGENT_MODES.find((m) => m.id === value)
+              if (next) setMode(next.id)
+            }}
+          >
+            <SelectTrigger
+              aria-label={t('agentsPage.connector.mode')}
+              className="w-44"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {AGENT_MODES.map((m) => (
+                <SelectItem key={m.id} value={m.id}>
+                  {m.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <CodeBlock
+          code={buildClientConfig(client.id, {
+            serverKey,
+            binary,
+            mode,
+            apiURL,
+          })}
+          language={client.language}
+          title={client.file}
+          label={t('agentsPage.connector.config')}
+        />
+        <p className="text-xs text-muted-foreground">
+          {t('agentsPage.connector.orCli')}
+        </p>
+        <CommandBlock
+          code={`${cli} mcp add ${client.id} --mode ${mode}`}
+          label={t('agentsPage.connector.command')}
+        />
+        <details>
+          <Summary className="text-sm text-muted-foreground">
+            {t('agentsPage.connector.compare')}
+          </Summary>
+          <Table aria-label={tc('a11y.tables.agentConnect')}>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('agentsPage.connector.mode')}</TableHead>
+                <TableHead>{t('agentsPage.connector.tools')}</TableHead>
+                <TableHead>{t('agentsPage.connector.cost')}</TableHead>
+                <TableHead>{t('agentsPage.connector.use')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {AGENT_MODES.map((m) => (
+                <TableRow key={m.id}>
+                  <TableCell className="font-medium whitespace-normal text-foreground">
+                    {m.label}
+                  </TableCell>
+                  <TableCell className="whitespace-normal">{m.tools}</TableCell>
+                  <TableCell className="whitespace-normal">
+                    {m.tokens}
+                  </TableCell>
+                  <TableCell className="whitespace-normal text-muted-foreground">
+                    {m.hint}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </details>
+      </section>
+
+      <section className="space-y-2">
+        <StepTitle n={3} title={t('agentsPage.connector.connected')} />
+        <AgentWaitingStep issued={issued} />
+      </section>
+    </>
+  )
+  if (embedded) return <div className="space-y-5 px-4 py-3">{content}</div>
+
   return (
     <Card>
       <CardHeader>
@@ -83,130 +212,7 @@ export function AgentConnectCard({
           {t('agentsPage.connector.description')}
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-5">
-        <AgentAccessNotice preset={preset.id} />
-
-        <section className="space-y-2">
-          <StepTitle n={1} title={t('agentsPage.connector.client')} />
-          <fieldset className="flex flex-wrap gap-2">
-            <legend className="sr-only">
-              {t('agentsPage.connector.client')}
-            </legend>
-            {AGENT_CLIENTS.map((c) => (
-              <label
-                key={c.id}
-                className="flex cursor-pointer items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-sm has-checked:border-primary has-checked:bg-primary/5 has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
-              >
-                <input
-                  type="radio"
-                  name="agent-client"
-                  className="sr-only"
-                  checked={client.id === c.id}
-                  onChange={() => {
-                    setClient(c)
-                  }}
-                />
-                <BrandIcon name={c.icon} mono={c.mono} className="size-4" />
-                {c.label}
-              </label>
-            ))}
-          </fieldset>
-        </section>
-
-        <section className="space-y-2">
-          <StepTitle n={2} title={t('agentsPage.connector.token')} />
-          <AgentTokenStep
-            key={client.id}
-            clientLabel={client.label}
-            preset={preset}
-            onPreset={setPresetId}
-            issued={issued}
-            onCreated={onCreated}
-          />
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm text-muted-foreground">
-              {t('agentsPage.connector.mode')}
-            </span>
-            <Select
-              value={mode}
-              onValueChange={(value) => {
-                const next = AGENT_MODES.find((m) => m.id === value)
-                if (next) setMode(next.id)
-              }}
-            >
-              <SelectTrigger
-                aria-label={t('agentsPage.connector.mode')}
-                className="w-44"
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {AGENT_MODES.map((m) => (
-                  <SelectItem key={m.id} value={m.id}>
-                    {m.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <CodeBlock
-            code={buildClientConfig(client.id, {
-              serverKey,
-              binary,
-              mode,
-              apiURL,
-            })}
-            language={client.language}
-            title={client.file}
-            label={t('agentsPage.connector.config')}
-          />
-          <p className="text-xs text-muted-foreground">
-            {t('agentsPage.connector.orCli')}
-          </p>
-          <CommandBlock
-            code={`${cli} mcp add ${client.id} --mode ${mode}`}
-            label={t('agentsPage.connector.command')}
-          />
-          <details>
-            <Summary className="text-sm text-muted-foreground">
-              {t('agentsPage.connector.compare')}
-            </Summary>
-            <Table aria-label={tc('a11y.tables.agentConnect')}>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('agentsPage.connector.mode')}</TableHead>
-                  <TableHead>{t('agentsPage.connector.tools')}</TableHead>
-                  <TableHead>{t('agentsPage.connector.cost')}</TableHead>
-                  <TableHead>{t('agentsPage.connector.use')}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {AGENT_MODES.map((m) => (
-                  <TableRow key={m.id}>
-                    <TableCell className="font-medium whitespace-normal text-foreground">
-                      {m.label}
-                    </TableCell>
-                    <TableCell className="whitespace-normal">
-                      {m.tools}
-                    </TableCell>
-                    <TableCell className="whitespace-normal">
-                      {m.tokens}
-                    </TableCell>
-                    <TableCell className="whitespace-normal text-muted-foreground">
-                      {m.hint}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </details>
-        </section>
-
-        <section className="space-y-2">
-          <StepTitle n={3} title={t('agentsPage.connector.connected')} />
-          <AgentWaitingStep issued={issued} />
-        </section>
-      </CardContent>
+      <CardContent className="space-y-5">{content}</CardContent>
     </Card>
   )
 }

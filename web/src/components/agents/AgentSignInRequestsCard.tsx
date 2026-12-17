@@ -12,10 +12,46 @@ import { RelativeTime } from '../kit/RelativeTime'
 import { useAgentSignInRequests } from '../../queries/agentSignIn'
 
 /** Waiting AI agent sign-ins. Hidden when the feature is off or the viewer may not approve. */
-export function AgentSignInRequestsCard() {
+export function AgentSignInRequestsCard({
+  embedded = false,
+}: {
+  /** Drops the card chrome and header when a settings section supplies them. */
+  embedded?: boolean
+}) {
   const { t } = useTranslation('agentIdentities')
   const { data } = useAgentSignInRequests()
   if (!data || data.length === 0) return null
+  const body = (
+    <>
+      <ul className="divide-y">
+        {data.map((r) => (
+          <li
+            key={r.id}
+            className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm"
+          >
+            <span className="font-medium break-all">{r.name}</span>
+            <Badge variant="muted">
+              {t(`client.${r.client_kind}`, { defaultValue: r.client_kind })}
+            </Badge>
+            <span className="text-muted-foreground">{r.requester_ip}</span>
+            <span className="text-muted-foreground">
+              <RelativeTime at={r.created_at} />
+            </span>
+            {r.ip_mismatch ? (
+              <Badge variant="warning">{t('signIn.otherNetworkShort')}</Badge>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+      <Link
+        to="/agent-sign-in"
+        className="mt-3 inline-block text-sm underline underline-offset-2"
+      >
+        {t('signIn.enterCode')}
+      </Link>
+    </>
+  )
+  if (embedded) return <div className="px-4 py-3">{body}</div>
   return (
     <Card>
       <CardHeader>
@@ -24,34 +60,7 @@ export function AgentSignInRequestsCard() {
         </CardTitle>
         <CardDescription>{t('signIn.waitingDescription')}</CardDescription>
       </CardHeader>
-      <CardContent>
-        <ul className="divide-y">
-          {data.map((r) => (
-            <li
-              key={r.id}
-              className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm"
-            >
-              <span className="font-medium break-all">{r.name}</span>
-              <Badge variant="muted">
-                {t(`client.${r.client_kind}`, { defaultValue: r.client_kind })}
-              </Badge>
-              <span className="text-muted-foreground">{r.requester_ip}</span>
-              <span className="text-muted-foreground">
-                <RelativeTime at={r.created_at} />
-              </span>
-              {r.ip_mismatch ? (
-                <Badge variant="warning">{t('signIn.otherNetworkShort')}</Badge>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-        <Link
-          to="/agent-sign-in"
-          className="mt-3 inline-block text-sm underline underline-offset-2"
-        >
-          {t('signIn.enterCode')}
-        </Link>
-      </CardContent>
+      <CardContent>{body}</CardContent>
     </Card>
   )
 }
