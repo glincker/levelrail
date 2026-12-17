@@ -3,6 +3,13 @@ import { GitBranchGlassIcon } from '@thesvg/ui-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PageBanner } from '../PageBanner'
 import { GitConnectionsDiagram } from '../banners/GitConnectionsDiagram'
+import { BrandIcon } from '../BrandIcon'
+import { SettingsSection } from '../settingsKit/SettingsSection'
+import {
+  SettingsPage,
+  SettingsPageIndex,
+  SettingsSectionList,
+} from '../settingsKit/settingsPage'
 import { AddAccountMenu } from './AddAccountMenu'
 import { GitAccountRow } from './GitAccountRow'
 import { useGitAccounts } from '../../queries/gitAccounts'
@@ -11,6 +18,16 @@ import {
   countNeedingAttention,
   groupByHost,
 } from '../../lib/gitAccounts'
+
+const BRAND = {
+  github: 'github',
+  gitlab: 'gitlab',
+  bitbucket: 'bitbucket',
+  bitbucket_server: 'bitbucket',
+  gitea: 'gitea',
+  forgejo: 'forgejo',
+  azure_devops: 'azure',
+} as const
 
 export function GitConnectionsPage() {
   const { t } = useTranslation('settings')
@@ -36,31 +53,50 @@ export function GitConnectionsPage() {
     )
   } else {
     body = (
-      <div className="space-y-6">
+      <div className="space-y-3">
         {attention > 0 ? (
           <p className="text-sm text-muted-foreground" role="status">
             {t('gitConnectionsHub.attention', { count: attention })}
           </p>
         ) : null}
-        {groupByHost(accounts).map((group) => (
-          <section
-            key={group.provider}
-            aria-labelledby={`git-host-${group.provider}`}
-            className="rounded-lg border border-border bg-card p-4"
-          >
-            <h2
-              id={`git-host-${group.provider}`}
-              className="mb-3 text-sm font-semibold text-foreground"
-            >
-              {t(`gitConnectionsHub.hosts.${group.provider}.name`)}
-            </h2>
-            <ul className="divide-y divide-border">
-              {group.accounts.map((account) => (
-                <GitAccountRow key={account.key} account={account} />
-              ))}
-            </ul>
-          </section>
-        ))}
+        <SettingsPageIndex label={t('gitPage.sections.pageIndex')} />
+        <SettingsSectionList>
+          {groupByHost(accounts).map((group) => {
+            const needs = countNeedingAttention(group.accounts)
+            const host = t(`gitConnectionsHub.hosts.${group.provider}.name`)
+            return (
+              <SettingsSection
+                key={group.provider}
+                id={`git-host-${group.provider}`}
+                icon={
+                  <BrandIcon name={BRAND[group.provider]} className="size-5" />
+                }
+                title={host}
+                description={t('gitPage.sections.description', { host })}
+                summary={t('gitPage.sections.summary', {
+                  count: group.accounts.length,
+                })}
+                keywords={`${group.provider} git account connect repository oauth token`}
+                attention={
+                  needs > 0
+                    ? {
+                        label: t('gitPage.sections.attention', {
+                          count: needs,
+                        }),
+                      }
+                    : undefined
+                }
+                modified={group.accounts.length > 0}
+              >
+                <ul className="divide-y divide-border px-4">
+                  {group.accounts.map((account) => (
+                    <GitAccountRow key={account.key} account={account} />
+                  ))}
+                </ul>
+              </SettingsSection>
+            )
+          })}
+        </SettingsSectionList>
       </div>
     )
   }
@@ -79,7 +115,7 @@ export function GitConnectionsPage() {
         illustration={<GitConnectionsDiagram size={size} />}
         size={size}
       />
-      {body}
+      <SettingsPage pageKey="settings-git-connections">{body}</SettingsPage>
     </div>
   )
 }
