@@ -451,25 +451,6 @@ export const FOLDED_GLOBAL_PAGES: GlobalNavItem[] = [
     feature: 'load-balancer',
   }),
   folded('cdn', 'CDN and caches', '/cdn', glass('Globe')),
-  // Tabs of the certificates hub now; the palette keeps their settings entries.
-  folded(
-    'own-certificates',
-    'Own certificates',
-    '/domains/own-certificates',
-    glass('ShieldCheck'),
-    {
-      requiresRoute: true,
-    },
-  ),
-  folded(
-    'trusted-cas',
-    'Trusted CAs',
-    '/domains/trusted-cas',
-    glass('ShieldCheck'),
-    {
-      requiresRoute: true,
-    },
-  ),
   folded('network', 'Topology', '/network', glass('Share2'), {
     exact: true,
   }),
