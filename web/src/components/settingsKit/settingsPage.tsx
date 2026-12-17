@@ -166,7 +166,7 @@ export function SettingsPageIndex({ label }: { label: string }) {
   const matching = sections.filter((s) => matchesQuery(s, query))
 
   return (
-    <div className="sticky top-2 z-10 space-y-2">
+    <div className="sticky top-16 z-20 space-y-2">
       {needs.length > 0 ? (
         <ul
           aria-label={t('page.attention')}
