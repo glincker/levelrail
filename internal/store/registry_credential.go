@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/glincker/levelrail/internal/registryhost"
+	"github.com/glincker/levelrail/internal/docker"
 )
 
 // ErrRegistryCredentialNotFound is returned by GetRegistryCredential and
@@ -113,7 +113,7 @@ func (db *DB) GetRegistryCredentialByName(ctx context.Context, name string) (Reg
 // GetRegistryCredentialByHost returns the oldest credential saved for this registry host,
 // or ErrRegistryCredentialNotFound. Both sides are normalized, so older rows match too.
 func (db *DB) GetRegistryCredentialByHost(ctx context.Context, host string) (RegistryCredential, error) {
-	want := registryhost.NormalizeImage(host)
+	want := docker.NormalizeImage(host)
 	if want == "" {
 		return RegistryCredential{}, ErrRegistryCredentialNotFound
 	}
@@ -122,7 +122,7 @@ func (db *DB) GetRegistryCredentialByHost(ctx context.Context, host string) (Reg
 		return RegistryCredential{}, fmt.Errorf("store: get registry credential by host %q: %w", host, err)
 	}
 	for _, c := range creds {
-		if registryhost.Normalize(c.RegistryHost) == want {
+		if docker.Normalize(c.RegistryHost) == want {
 			return c, nil
 		}
 	}

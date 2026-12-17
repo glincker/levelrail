@@ -1,5 +1,4 @@
-// Package registryhost compares registry addresses the one way every credential match uses.
-package registryhost
+package docker
 
 import "strings"
 
@@ -7,6 +6,7 @@ import "strings"
 // default port and the Docker Hub aliases are dropped; an http address keeps its port
 // (80 when unwritten), so a login saved for plain http never matches an https call.
 func Normalize(address string) string {
+	// ref: 841846f3910c
 	h := strings.ToLower(strings.TrimSpace(address))
 	scheme := ""
 	if s, rest, ok := strings.Cut(h, "://"); ok {
