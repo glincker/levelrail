@@ -2,7 +2,9 @@ package store
 
 import (
 	"context"
+	"crypto/rand"
 	"database/sql"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"time"
@@ -124,4 +126,20 @@ func (db *DB) ReleaseTLSDigest(ctx context.Context, claimed, prev time.Time) err
 		return fmt.Errorf("store: release tls digest: %w", err)
 	}
 	return nil
+}
+
+// TLSCalendarUIDKey returns the key for calendar event ids, creating it on first use.
+func (db *DB) TLSCalendarUIDKey(ctx context.Context) ([]byte, error) {
+	buf := make([]byte, 32)
+	if _, err := rand.Read(buf); err != nil {
+		return nil, fmt.Errorf("store: generate calendar key: %w", err)
+	}
+	if _, err := db.ExecContext(ctx, `INSERT INTO tls_calendar_uid_key (id, key) VALUES (1, ?) ON CONFLICT (id) DO NOTHING`, hex.EncodeToString(buf)); err != nil {
+		return nil, fmt.Errorf("store: save calendar key: %w", err)
+	}
+	var stored string
+	if err := db.QueryRowContext(ctx, `SELECT key FROM tls_calendar_uid_key WHERE id = 1`).Scan(&stored); err != nil {
+		return nil, fmt.Errorf("store: read calendar key: %w", err)
+	}
+	return hex.DecodeString(stored)
 }

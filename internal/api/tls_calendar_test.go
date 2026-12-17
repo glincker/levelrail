@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"strings"
 	"testing"
 	"time"
@@ -111,5 +112,22 @@ func TestTLSCalendarUIDIsKeyed(t *testing.T) {
 	}
 	if strings.Contains(e.uid(testCalendarKey), e.Key) {
 		t.Fatal("the UID must not carry the key")
+	}
+}
+
+func TestTLSCalendarUIDsStableAcrossRouters(t *testing.T) {
+	rt1, db := newTestRouter(t)
+	rt2 := &Router{domainTLSCert: db}
+	k1, err := rt1.tlsCalendarUIDKey(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	k2, err := rt2.tlsCalendarUIDKey(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	e := calendarTestEvents()[0]
+	if e.uid(k1) != e.uid(k2) || len(k1) != 32 {
+		t.Fatal("event ids must be equal across routers on one store")
 	}
 }

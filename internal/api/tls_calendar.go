@@ -2,10 +2,9 @@ package api
 
 import (
 	"context"
-	"crypto/hmac"
-	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"net/http"
 	"slices"
@@ -270,7 +269,12 @@ func (rt *Router) handleTLSCalendarFeed(w http.ResponseWriter, r *http.Request) 
 		rt.internalError(w, "api: calendar feed: list expiries failed", err)
 		return
 	}
-	body := renderTLSCalendar(events, tok.Scope, rt.tlsCalendarAlarmDays(r.Context()), now, rt.tlsCalendarUIDKey())
+	key, err := rt.tlsCalendarUIDKey(r.Context())
+	if err != nil {
+		rt.internalError(w, "api: calendar feed: read key failed", err)
+		return
+	}
+	body := renderTLSCalendar(events, tok.Scope, rt.tlsCalendarAlarmDays(r.Context()), now, key)
 	w.Header().Set("Content-Type", "text/calendar; charset=utf-8")
 	w.Header().Set("Cache-Control", "private, no-store")
 	w.Header().Set("Referrer-Policy", "no-referrer")
@@ -351,9 +355,13 @@ func (rt *Router) tlsExpiryEvents(ctx context.Context, now time.Time) ([]tlsExpi
 	return out, nil
 }
 
-// tlsCalendarUIDKey derives the event id key from the control plane's own secret.
-func (rt *Router) tlsCalendarUIDKey() []byte {
-	m := hmac.New(sha256.New, rt.sec.alertKey)
-	m.Write([]byte("tls-calendar-uid-v1"))
-	return m.Sum(nil)
+// tlsCalendarUIDKey is a stored random key, so event ids survive restarts and replicas agree.
+func (rt *Router) tlsCalendarUIDKey(ctx context.Context) ([]byte, error) {
+	s, ok := rt.domainTLSCert.(interface {
+		TLSCalendarUIDKey(ctx context.Context) ([]byte, error)
+	})
+	if !ok {
+		return nil, errors.New("this store does not keep a calendar key")
+	}
+	return s.TLSCalendarUIDKey(ctx)
 }
