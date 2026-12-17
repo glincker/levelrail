@@ -10,3 +10,5 @@ export function useConnectedClientsEnabled(): boolean {
   const { data: dev } = useQuery(devModeQueryOptions())
   return isRoot && !!dev?.experimental.includes(MCP_FEATURE)
 }
+
+// ref: ca3eb6b70c80
