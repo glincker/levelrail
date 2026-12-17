@@ -540,6 +540,7 @@
     "errorTitle": "Não foi possível carregar as configurações de atualização",
     "errorBody": "Não foi possível carregar a página de atualizações: {{message}}. Seu servidor continua rodando. Tente novamente em instantes.",
     "retry": "Tentar novamente",
+    "index": "Seções de atualização",
     "sourceNote": "Comparado com as versões publicadas no GitHub."
   },
   "status": {

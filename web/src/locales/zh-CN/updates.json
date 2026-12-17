@@ -528,6 +528,7 @@
     "errorTitle": "无法加载更新设置",
     "errorBody": "无法加载更新页面：{{message}}。你的服务器仍在运行。请稍后重试。",
     "retry": "重试",
+    "index": "更新分区",
     "sourceNote": "与 GitHub 上已发布的版本进行对比。"
   },
   "status": {

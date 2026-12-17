@@ -552,6 +552,7 @@
     "errorTitle": "Could not load update settings",
     "errorBody": "The updates page could not load: {{message}}. Your server keeps running. Try again in a moment.",
     "retry": "Try again",
+    "index": "Update sections",
     "sourceNote": "Compared against the published releases on GitHub."
   },
   "status": {

@@ -6,7 +6,14 @@ import { DemoInstallState } from '@/components/demo/DemoInstallState'
 import { isDemoFinalError } from '@/lib/apiError'
 import { useTranslation } from 'react-i18next'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { ArrowUpGlassIcon } from '@thesvg/ui-react'
+import {
+  ArchiveRestoreGlassIcon,
+  ArrowUpGlassIcon,
+  CalendarClockGlassIcon,
+  ClockGlassIcon,
+  GitTagGlassIcon,
+  HealthCheckGlassIcon,
+} from '@thesvg/ui-react'
 import { Alert, AlertDescription, AlertTitle } from '../../components/ui/alert'
 import { Button } from '../../components/ui/button'
 import {
@@ -26,13 +33,19 @@ import { UpdateStatusHeader } from '../../components/settings/updates/UpdateStat
 import { AnnouncementsCard } from '../../components/announcements/AnnouncementsCard'
 import { AutoUpdatesCard } from '../../components/settings/updates/AutoUpdatesCard'
 import { SkippedNotes } from '../../components/settings/updates/SkippedNotes'
-import { LazySection } from '../../components/settings/updates/LazySection'
+import { OpenedBody } from '../../components/settings/updates/OpenedBody'
 import {
   ATTEMPTS_SECTION_ID,
   ROLLBACK_SECTION_ID,
   UPDATE_STATUS_ID,
 } from '../../lib/updatesAnchors'
 import { PageTemplate } from '@/components/shell/PageTemplate'
+import {
+  SettingsPage,
+  SettingsPageIndex,
+  SettingsSectionList,
+} from '../../components/settingsKit/settingsPage'
+import { SettingsSection } from '../../components/settingsKit/SettingsSection'
 import {
   SettingsCardSkeleton,
   SettingsHeaderSkeleton,
@@ -103,30 +116,73 @@ function UpdatesSettingsPage() {
       title={t('page.title')}
       description={t('page.description')}
     >
-      <AutoUpdatesCard />
-      <AnnouncementsCard />
-      <div id={UPDATE_STATUS_ID}>
-        <UpdateStatusHeader initial={status} />
-      </div>
-      <div className="divide-y divide-border rounded-lg border border-border bg-card">
-        <LazySection id={ATTEMPTS_SECTION_ID} title={t('quick.more.history')}>
-          <UpgradeAttempts currentVersion={status.current_version} />
-          <UpgradeHistory />
-          <PostUpgradeVerify />
-        </LazySection>
-        <LazySection title={t('skipped.title')}>
-          <SkippedNotes />
-        </LazySection>
-        <LazySection title={t('quick.more.checks')}>
-          <UpgradePreflight hideEdgeGuidance />
-          <ServerReadiness />
-          <MirrorHealthPanel />
-        </LazySection>
-        <LazySection id={ROLLBACK_SECTION_ID} title={t('quick.more.restore')}>
-          <ReleaseHistory />
-          <RestorePoints />
-        </LazySection>
-      </div>
+      <SettingsPage pageKey="settings-updates">
+        <div className="space-y-3">
+          <AnnouncementsCard />
+          <div id={UPDATE_STATUS_ID}>
+            <UpdateStatusHeader initial={status} />
+          </div>
+          <SettingsPageIndex label={t('page.index')} />
+          <SettingsSectionList>
+            <SettingsSection
+              id="auto-updates"
+              icon={<CalendarClockGlassIcon className="size-4" />}
+              title={t('quick.title')}
+            >
+              <AutoUpdatesCard />
+            </SettingsSection>
+            <SettingsSection
+              id={ATTEMPTS_SECTION_ID}
+              icon={<ClockGlassIcon className="size-4" />}
+              title={t('quick.more.history')}
+              description={t('upgradeHistory.description')}
+              summary={t('upgradeHistory.description')}
+            >
+              <OpenedBody>
+                <UpgradeAttempts currentVersion={status.current_version} />
+                <UpgradeHistory />
+                <PostUpgradeVerify />
+              </OpenedBody>
+            </SettingsSection>
+            <SettingsSection
+              id="skipped-releases"
+              icon={<GitTagGlassIcon className="size-4" />}
+              title={t('skipped.title')}
+              description={t('notes.title')}
+              summary={t('notes.title')}
+            >
+              <OpenedBody>
+                <SkippedNotes />
+              </OpenedBody>
+            </SettingsSection>
+            <SettingsSection
+              id="safety-checks"
+              icon={<HealthCheckGlassIcon className="size-4" />}
+              title={t('quick.more.checks')}
+              description={t('preflight.cardDescription')}
+              summary={t('preflight.cardDescription')}
+            >
+              <OpenedBody>
+                <UpgradePreflight hideEdgeGuidance />
+                <ServerReadiness />
+                <MirrorHealthPanel />
+              </OpenedBody>
+            </SettingsSection>
+            <SettingsSection
+              id={ROLLBACK_SECTION_ID}
+              icon={<ArchiveRestoreGlassIcon className="size-4" />}
+              title={t('quick.more.restore')}
+              description={t('restorePoints.description')}
+              summary={t('restorePoints.description')}
+            >
+              <OpenedBody>
+                <ReleaseHistory />
+                <RestorePoints />
+              </OpenedBody>
+            </SettingsSection>
+          </SettingsSectionList>
+        </div>
+      </SettingsPage>
     </PageTemplate>
   )
 }

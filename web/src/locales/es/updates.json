@@ -534,6 +534,7 @@
     "errorTitle": "No se pudo cargar la configuración de actualizaciones",
     "errorBody": "No se pudo cargar la página de actualizaciones: {{message}}. Tu servidor sigue en ejecución. Inténtalo de nuevo en un momento.",
     "retry": "Intentar de nuevo",
+    "index": "Secciones de actualización",
     "sourceNote": "Comparado con las versiones publicadas en GitHub."
   },
   "status": {
