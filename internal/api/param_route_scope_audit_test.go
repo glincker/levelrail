@@ -94,6 +94,22 @@ func TestParamRoutesAreScopedOrAllowlisted(t *testing.T) {
 // paramRouteScopeAllowlist maps routes that check ownership inside the handler
 // (or are public by design) to a short reason. Shrink it, never grow it silently.
 var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names and reasons, no credentials
+	"POST /api/v1/tls/library/{id}/dashboard":                                               "root only; the dashboard certificate is instance wide, not per app or project",
+	"GET /api/v1/tls/library/{id}":                                                          "root only; the certificate library is instance wide",
+	"PUT /api/v1/tls/library/{id}":                                                          "root only; the certificate library is instance wide",
+	"DELETE /api/v1/tls/library/{id}":                                                       "root only; the certificate library is instance wide",
+	"GET /api/v1/tls/library/{id}/versions":                                                 "root only; the certificate library is instance wide",
+	"POST /api/v1/tls/library/{id}/rollback":                                                "root only; the certificate library is instance wide",
+	"GET /api/v1/tls/library-requests/{id}":                                                 "root only; the certificate library is instance wide",
+	"DELETE /api/v1/tls/library-requests/{id}":                                              "root only; the certificate library is instance wide",
+	"GET /api/v1/tls/library-requests/{id}/csr":                                             "root only; the certificate library is instance wide",
+	"POST /api/v1/tls/library-requests/{id}/complete":                                       "root only; the certificate library is instance wide",
+	"DELETE /api/v1/tls/library-requests/{id}/record":                                       "root only; the certificate library is instance wide",
+	"GET /api/v1/tls/rotate/{job}":                                                          "root only; certificate rotation is instance wide",
+	"DELETE /api/v1/tls/trust/{id}":                                                         "root only; the trusted CA list is instance wide",
+	"DELETE /api/v1/tls/calendar/tokens/{id}":                                               "root only; calendar feed tokens are instance wide",
+	"GET /api/v1/hooks/tls-calendar/{token}":                                                "public feed URL, authorised by the calendar token: handleTLSCalendarFeed",
+	"GET /api/v1/domains/{domain}/https-check":                                              "requireAbility, handler checks scope: handleDomainHTTPSCheck",
 	"GET /api/v1/instance/pipelines/{pname}":                                                "root only; an instance pipeline has no per app or project reach",
 	"PUT /api/v1/instance/pipelines/{pname}":                                                "root only; an instance pipeline has no per app or project reach",
 	"DELETE /api/v1/instance/pipelines/{pname}":                                             "root only; an instance pipeline has no per app or project reach",
