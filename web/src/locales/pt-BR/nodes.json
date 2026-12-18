@@ -1495,5 +1495,18 @@
     "macPlaceholder": "aa:bb:cc:dd:ee:ff",
     "lastWake": "Último despertar {{at}}",
     "target": "Vai acordar {{mac}}"
+  },
+  "sshFailure": {
+    "auth": "O servidor recusou a chave SSH ou a senha. Verifique o usuário e se a chave está no authorized_keys dele.",
+    "unreachable": "O plano de controle não conseguiu alcançar o servidor na porta SSH. Verifique o endereço, a porta e o firewall.",
+    "hostKey": "A chave de host do servidor mudou desde que foi verificada. Confirme a nova chave com o responsável pelo servidor antes de tentar de novo.",
+    "os": "Este servidor não roda Linux. Só servidores Linux podem entrar.",
+    "arch": "A CPU deste servidor não é compatível. Use um servidor amd64 ou arm64.",
+    "systemd": "Esta distribuição Linux não tem systemd. Use uma distribuição baseada em systemd, como Ubuntu ou Debian.",
+    "docker": "Não foi possível instalar ou iniciar o Docker no servidor. O log do serviço Docker geralmente diz o motivo.",
+    "sudo": "O usuário SSH não consegue executar sudo sem senha. Use root ou permita sudo sem senha para este usuário.",
+    "enrollTimeout": "O servidor foi configurado, mas o agente nunca se conectou. Verifique se ele alcança o endereço deste plano de controle.",
+    "tryCommand": "Execute isto no seu computador para verificar:",
+    "fallback": "O provisionamento falhou."
   }
 }

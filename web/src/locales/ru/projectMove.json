@@ -30,5 +30,15 @@
   "moved": "Проект «{{name}}» перемещён.",
   "noTeams": "Команд пока нет. Сначала создайте команду в настройках.",
   "teamLabel": "Команда:",
-  "teamNone": "нет"
+  "teamNone": "нет",
+  "activityTitle": "Активность проекта",
+  "activityEmpty": "В этом проекте нет недавних изменений.",
+  "activityEmptyAction": "Открыть приложение",
+  "activityFilter": "Фильтр активности",
+  "activityAll": "Все",
+  "activityDeploys": "Деплои",
+  "activityConfig": "Конфигурация",
+  "activityMore": "Загрузить ещё",
+  "activityError": "Не удалось загрузить активность.",
+  "activityLoading": "Загрузка активности"
 }

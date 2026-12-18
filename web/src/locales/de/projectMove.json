@@ -30,5 +30,15 @@
   "moved": "Projekt \"{{name}}\" wurde verschoben.",
   "noTeams": "Noch keine Teams. Legen Sie zuerst eines in den Einstellungen an.",
   "teamLabel": "Team:",
-  "teamNone": "keines"
+  "teamNone": "keines",
+  "activityTitle": "Projektaktivität",
+  "activityEmpty": "Keine aktuellen Änderungen in diesem Projekt.",
+  "activityEmptyAction": "App öffnen",
+  "activityFilter": "Aktivität filtern",
+  "activityAll": "Alle",
+  "activityDeploys": "Deployments",
+  "activityConfig": "Konfiguration",
+  "activityMore": "Mehr laden",
+  "activityError": "Aktivität konnte nicht geladen werden.",
+  "activityLoading": "Aktivität wird geladen"
 }

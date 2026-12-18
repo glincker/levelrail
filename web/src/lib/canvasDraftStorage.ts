@@ -9,6 +9,8 @@ export const draftStorageKey = (projectId: string) =>
 export interface StoredDraft {
   ops: DraftOp[]
   placements: CanvasPositions
+  // Optional one line note shown with the deploy.
+  note?: string
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> =>
@@ -89,7 +91,7 @@ export function pruneDraft(
   for (const [id, at] of Object.entries(draft.placements)) {
     if (added.has(id)) placements[id] = at
   }
-  return { ops, placements }
+  return { ops, placements, ...(draft.note ? { note: draft.note } : {}) }
 }
 
 export function loadDraft(projectId: string): StoredDraft | null {
@@ -111,6 +113,9 @@ export function loadDraft(projectId: string): StoredDraft | null {
     return {
       ops: parsed.ops,
       placements: parsed.placements as CanvasPositions,
+      ...(typeof parsed.note === 'string' && parsed.note
+        ? { note: parsed.note }
+        : {}),
     }
   } catch {
     clearDraft(projectId)

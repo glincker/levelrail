@@ -7,6 +7,8 @@ import { WidgetBody } from '@/components/dashboards/WidgetBody'
 import { TONE } from '@/components/kit/tone'
 import { formatDateTime } from '@/lib/formatDate'
 import { mergeMetricSeries } from '@/lib/metricChart'
+import { metricAlertPrefill } from '@/lib/queryAlertPrefill'
+import { QueryAlertAction } from './QueryAlertAction'
 import { resolveTimeRange } from '@/lib/timeRange'
 import { cn } from '@/lib/utils'
 import { useAppChanges } from '@/queries/appChanges'
@@ -92,11 +94,33 @@ export function MetricsBlock({
     to: range.to,
     step: range.step,
   })
-  const hasData = mergeMetricSeries(series.data, undefined).length > 0
+  const rows = mergeMetricSeries(series.data, undefined)
+  const hasData = rows.length > 0
+  const prefill = metricAlertPrefill(
+    app,
+    metric,
+    rows.flatMap((r) => (typeof r.primary === 'number' ? [r.primary] : [])),
+  )
   return (
     <BlockShell
       title={t('blocks.metrics', { app })}
-      action={<PinButton block={block} onPin={onPin} disabled={!hasData} />}
+      action={
+        <div className="flex items-center gap-2">
+          <QueryAlertAction
+            target={
+              prefill
+                ? {
+                    kind: 'metric',
+                    appName: prefill.appName,
+                    values: prefill.values,
+                  }
+                : null
+            }
+            disabledReason={t('alert.noMetric')}
+          />
+          <PinButton block={block} onPin={onPin} disabled={!hasData} />
+        </div>
+      }
     >
       <WidgetBody
         w={{ ...block, id: block.key, type: 'metric_chart' }}

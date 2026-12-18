@@ -1481,5 +1481,18 @@
     "macPlaceholder": "aa:bb:cc:dd:ee:ff",
     "lastWake": "Último despertar {{at}}",
     "target": "Despertará {{mac}}"
+  },
+  "sshFailure": {
+    "auth": "El servidor rechazó la clave SSH o la contraseña. Revisa el usuario y que la clave esté en su authorized_keys.",
+    "unreachable": "El plano de control no pudo llegar al servidor por su puerto SSH. Revisa la dirección, el puerto y el firewall.",
+    "hostKey": "La clave de host del servidor cambió desde que se verificó. Confirma la nueva clave con el responsable del servidor antes de volver a intentarlo.",
+    "os": "Este servidor no ejecuta Linux. Solo pueden unirse servidores Linux.",
+    "arch": "La CPU de este servidor no es compatible. Usa un servidor amd64 o arm64.",
+    "systemd": "Esta distribución de Linux no tiene systemd. Usa una distribución basada en systemd, como Ubuntu o Debian.",
+    "docker": "No se pudo instalar o iniciar Docker en el servidor. El log del servicio Docker suele indicar el motivo.",
+    "sudo": "El usuario SSH no puede ejecutar sudo sin contraseña. Usa root o permite sudo sin contraseña para este usuario.",
+    "enrollTimeout": "El servidor se configuró pero su agente nunca se conectó. Comprueba que pueda llegar a la dirección de este plano de control.",
+    "tryCommand": "Ejecuta esto en tu ordenador para comprobarlo:",
+    "fallback": "Falló el aprovisionamiento."
   }
 }

@@ -87,7 +87,7 @@ function HeaderStatus({ onAdd }: { onAdd: () => void }) {
             {t('statusBar.enableHttps')}
           </Link>
         ) : (
-          <Button type="button" size="sm" onClick={onAdd}>
+          <Button type="button" size="sm" variant="outline" onClick={onAdd}>
             <PlusGlassIcon size="1.4em" />
             {t('page.add')}
           </Button>

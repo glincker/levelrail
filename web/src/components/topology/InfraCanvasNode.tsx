@@ -282,11 +282,14 @@ function InfraCanvasNodeBase({
                   </span>
                 ) : null}
                 {(facts || node.facts) && lod === 'full' ? (
-                  <NodeFactsLine
-                    kind={node.kind}
-                    facts={facts ?? {}}
-                    topo={node.facts}
-                  />
+                  // Facts wrap to a second line instead of cutting off mid word.
+                  <span className="block [&_.truncate]:line-clamp-2 [&_.truncate]:whitespace-normal">
+                    <NodeFactsLine
+                      kind={node.kind}
+                      facts={facts ?? {}}
+                      topo={node.facts}
+                    />
+                  </span>
                 ) : null}
               </span>
               {health === 'asleep' ? (
@@ -327,7 +330,7 @@ function InfraCanvasNodeBase({
           <InfraCanvasBackupBadge
             node={node}
             lod={lod}
-            className="absolute -bottom-2 right-2 z-10 bg-card"
+            className="absolute -top-3 right-2 z-10 bg-card"
           />
         ) : null}
         {badges &&
@@ -340,6 +343,8 @@ function InfraCanvasNodeBase({
             activeId={activeBadgeId}
             port={badgePort}
             onOpen={onBadgeOpen}
+            scale={scale}
+            onCard={() => onSelect(node.id)}
           />
         ) : null}
       </div>

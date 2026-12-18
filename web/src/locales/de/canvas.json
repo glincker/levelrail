@@ -29,7 +29,23 @@
     "restored": "Dein nicht gespeicherter Entwurf wurde wiederhergestellt",
     "details": "Details",
     "conflict": "Dieser Entwurf wurde anderswo geändert, die neueste Version wird angezeigt.",
-    "saveFailed": "Nicht gespeichert: {{reason}}. Ihre Änderungen bleiben auf diesem Gerät erhalten."
+    "saveFailed": "Nicht gespeichert: {{reason}}. Ihre Änderungen bleiben auf diesem Gerät erhalten.",
+    "noteLabel": "Hinweis zur Bereitstellung",
+    "notePlaceholder": "Hinweis zu dieser Bereitstellung (optional)",
+    "becomes": "wird zu",
+    "state": {
+      "absent": "Nicht vorhanden",
+      "added": "Hinzugefügt",
+      "running": "Läuft",
+      "removed": "Entfernt",
+      "connected": "Verbunden",
+      "disconnected": "Nicht verbunden",
+      "unlinked": "Nicht verknüpft",
+      "linked": "Verknüpft",
+      "unrouted": "Keine Route",
+      "routedElsewhere": "Zu anderer App geroutet",
+      "routed": "Hierher geroutet"
+    }
   },
   "appForm": {
     "title": "App hinzufügen",

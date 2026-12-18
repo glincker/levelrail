@@ -50,10 +50,18 @@ export interface CanvasDeployState {
   awaitingApproval: boolean
   // When the newest succeeded attempt finished.
   lastDeployAt?: string
+  // One line cause of the failed attempt, so the card says why without opening logs.
+  cause?: string
 }
 
 // Attempts come newest first; lifecycle rows (restart, stop) are not deploys.
 const LIFECYCLE = new Set(['restart', 'start', 'stop'])
+
+const firstLine = (text: string | undefined) =>
+  text
+    ?.split('\n')
+    .find((l) => l.trim() !== '')
+    ?.trim() || undefined
 
 export function deployState(
   attempts: readonly DeployAttempt[] | undefined,
@@ -80,6 +88,9 @@ export function deployState(
       : undefined,
     failed,
     failedAt: failed ? (newest.finished_at ?? newest.started_at) : undefined,
+    cause: failed
+      ? firstLine(newest.failure?.cause ?? newest.error)
+      : undefined,
     rollbackTo: good?.id,
   }
 }

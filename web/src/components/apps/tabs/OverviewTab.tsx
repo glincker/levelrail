@@ -60,15 +60,16 @@ export function OverviewTab({ name }: { name: string }) {
       <ManagedByStackPanel stack={app.managed_by_stack} />
       <PendingChangesNotice appName={name} />
       <TemplateUpgradeBadge appName={name} />
-      <AppDriftBadge appName={name} />
       <OomHintCard appName={name} />
       <AppHelpersCard appName={name} />
       <LaunchSuccessCard app={app} attempts={attempts} />
-      <SleepOverviewRow appName={name} />
+      {/* Identity and Restart lead on phones: the drift check and sleep promo follow the body. */}
       <OverviewPage app={app} conditions={conditions} attempts={attempts} />
       <AppActionsCard appName={name} />
+      <AppDriftBadge appName={name} />
       <AppEdgeCard appName={name} />
       <RestoreProofCard appName={name} />
+      <SleepOverviewRow appName={name} />
       <Suspense fallback={null}>
         <AppResourceTree app={app} conditions={conditions} />
         <NextStatusCard app={app} />

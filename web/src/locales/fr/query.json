@@ -90,6 +90,12 @@
     "network_rx_bytes": "Réseau entrant",
     "network_tx_bytes": "Réseau sortant"
   },
+  "alert": {
+    "create": "Créer une alerte",
+    "noMetric": "Aucune donnée sur cette période pour créer une alerte.",
+    "noLogApp": "Les alertes de logs sont par app. Limitez les résultats à une app pour en créer une.",
+    "logName": "Erreurs dans {{app}}"
+  },
   "blocks": {
     "pin": "Ajouter au tableau de bord",
     "metrics": "Métriques de {{app}}",

@@ -2,7 +2,7 @@ import { createFileRoute, Link, redirect } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { GlobeGlassIcon } from '@thesvg/ui-react'
+import { GlobeGlassIcon, PlusGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { appListQueryOptions } from '../../queries/apps'
 import { certificatesQueryOptions } from '../../queries/certificates'
@@ -149,43 +149,56 @@ function DomainsPage() {
 
   const { httpsOff } = usePlatformStatus()
   const noDomains = domains.length === 0
-  const bannerSize = noDomains ? 'hero' : 'compact'
   return (
     <PageTemplate
       title={t('page.title')}
       description={t('page.description')}
+      helpPath={noDomains ? undefined : '/domains-and-ingress'}
+      helpLabel={noDomains ? undefined : t('page.helpLabel')}
+      actions={
+        noDomains ? undefined : (
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => {
+              setAddOpen(true)
+            }}
+          >
+            <PlusGlassIcon size="1.4em" />
+            {t('page.add')}
+          </Button>
+        )
+      }
       banner={
-        <PageBanner
-          icon={<GlobeGlassIcon size="1.4em" />}
-          titleKey="domains:page.title"
-          descriptionKey={
-            noDomains
-              ? 'domains:banner.description'
-              : 'domains:page.description'
-          }
-          action={
-            <>
-              {noDomains && apps.length === 0 ? (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  render={<Link to="/apps/new" />}
-                  nativeButton={false}
-                >
-                  {t('banner.noAppsAction')}
-                </Button>
-              ) : null}
-              <DomainAttachButton />
-              <HelpLink
-                path="/domains-and-ingress"
-                label={t('page.helpLabel')}
-                labelOnMobile
-              />
-            </>
-          }
-          illustration={<LazyDomainsDiagram size={bannerSize} />}
-          size={bannerSize}
-        />
+        noDomains ? (
+          <PageBanner
+            icon={<GlobeGlassIcon size="1.4em" />}
+            titleKey="domains:page.title"
+            descriptionKey="domains:banner.description"
+            action={
+              <>
+                {apps.length === 0 ? (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    render={<Link to="/apps/new" />}
+                    nativeButton={false}
+                  >
+                    {t('banner.noAppsAction')}
+                  </Button>
+                ) : null}
+                <DomainAttachButton />
+                <HelpLink
+                  path="/domains-and-ingress"
+                  label={t('page.helpLabel')}
+                  labelOnMobile
+                />
+              </>
+            }
+            illustration={<LazyDomainsDiagram size="hero" />}
+            size="hero"
+          />
+        ) : undefined
       }
     >
       <LazySourceFilterBar

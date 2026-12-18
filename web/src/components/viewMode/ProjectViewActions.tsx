@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { useNavigate } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
@@ -6,6 +7,7 @@ import {
   CopyGlassIcon,
   DownloadGlassIcon,
   EllipsisGlassIcon,
+  RotateCwGlassIcon,
   TrashGlassIcon,
 } from '@thesvg/ui-react'
 import {
@@ -19,12 +21,12 @@ import { DeleteProjectDialog } from '../DeleteProjectDialog'
 import { CloneProjectDialog } from '../projects/CloneProjectDialog'
 import { ExportProjectDialog } from '../projects/ExportProjectDialog'
 import { PauseResumeProjectButton } from '../PauseResumeProjectButton'
-import { RestartProjectButton } from '../RestartProjectButton'
+import { useRestartAllProject } from '../projects/useRestartAllProject'
 import { forgetViewedProject } from '../../lib/createProject'
 import { appListQueryOptions } from '../../queries/apps'
 import { databaseListQueryOptions } from '../../queries/databases'
 
-// Same project actions in both views. Stop, start and restart stay inline; the rest sit in one overflow menu.
+// Same project actions in both views. One state aware Stop or Start stays inline; restart and the rest sit in one overflow menu.
 export function ProjectViewActions({
   projectId,
   projectName,
@@ -34,6 +36,8 @@ export function ProjectViewActions({
 }) {
   const navigate = useNavigate()
   const t = useUntypedNamespaceT('projectClone')
+  const { t: tr } = useTranslation('resources')
+  const restartAll = useRestartAllProject(projectId)
   const tExport = useUntypedNamespaceT('projectExport')
   const [dialog, setDialog] = useState<'clone' | 'export' | 'delete' | null>(
     null,
@@ -41,16 +45,21 @@ export function ProjectViewActions({
   const { data: apps } = useSuspenseQuery(appListQueryOptions())
   const { data: databases } = useSuspenseQuery(databaseListQueryOptions())
   const projectApps = apps.filter((a) => a.project_id === projectId)
-  const hasDatabases = databases.some((d) => d.project_id === projectId)
+  const projectDatabases = databases.filter((d) => d.project_id === projectId)
+  const hasDatabases = projectDatabases.length > 0
+  // Running while anything under the project is not suspended; Start only when all of it is stopped.
+  const running =
+    projectApps.some((a) => !a.suspended) ||
+    projectDatabases.some((d) => !d.suspended)
   return (
     <>
       {projectApps.length === 0 && !hasDatabases ? null : (
-        <PauseResumeProjectButton id={projectId} name={projectName} />
+        <PauseResumeProjectButton
+          id={projectId}
+          name={projectName}
+          running={running}
+        />
       )}
-      <RestartProjectButton
-        id={projectId}
-        disabled={projectApps.length === 0}
-      />
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label={t('moreActions')}
@@ -59,6 +68,15 @@ export function ProjectViewActions({
           <EllipsisGlassIcon className="size-5" aria-hidden="true" />
         </DropdownMenuTrigger>
         <DropdownMenuContent>
+          <DropdownMenuItem
+            disabled={projectApps.length === 0 || restartAll.pending}
+            onClick={restartAll.restart}
+          >
+            <RotateCwGlassIcon className="size-5" aria-hidden="true" />
+            {restartAll.pending
+              ? tr('projectRestart.pending')
+              : tr('projectRestart.button')}
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setDialog('clone')}>
             <CopyGlassIcon className="size-5" aria-hidden="true" />
             {t('trigger')}
@@ -80,6 +98,7 @@ export function ProjectViewActions({
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      {restartAll.dialog}
       <CloneProjectDialog
         projectId={projectId}
         projectName={projectName}

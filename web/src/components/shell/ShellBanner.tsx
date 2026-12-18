@@ -37,12 +37,15 @@ function Bar({
       <span aria-hidden="true" className="[&_svg]:size-5">
         {icon}
       </span>
-      <span className="min-w-0 break-words font-medium">{children}</span>
+      <span className="min-w-0 truncate font-medium md:break-words md:whitespace-normal">
+        {children}
+      </span>
       {action}
       <Button
         type="button"
         variant="ghost"
         size="icon-sm"
+        className="shrink-0"
         aria-label={t('shell.banner.dismiss')}
         title={t('shell.banner.dismiss')}
         onClick={onDismiss}
@@ -107,7 +110,12 @@ export function ShellBanner() {
         }
         onDismiss={() => snoozeNow('banner:docker-down', '1h')}
         action={
-          <Button size="sm" variant="outline" render={<Link to="/nodes" />}>
+          <Button
+            size="sm"
+            variant="outline"
+            className="shrink-0"
+            render={<Link to="/nodes" />}
+          >
             {t('shell.banner.viewNode')}
           </Button>
         }

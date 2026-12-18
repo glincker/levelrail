@@ -29,7 +29,23 @@
     "restored": "Se restauró tu borrador sin guardar",
     "details": "Detalles",
     "conflict": "Este borrador cambió en otro lugar, se muestra la versión más reciente.",
-    "saveFailed": "No se ha guardado: {{reason}}. Tus cambios se conservan en este dispositivo."
+    "saveFailed": "No se ha guardado: {{reason}}. Tus cambios se conservan en este dispositivo.",
+    "noteLabel": "Nota del despliegue",
+    "notePlaceholder": "Nota para este despliegue (opcional)",
+    "becomes": "pasa a",
+    "state": {
+      "absent": "No existe",
+      "added": "Añadido",
+      "running": "En ejecución",
+      "removed": "Eliminado",
+      "connected": "Conectado",
+      "disconnected": "Sin conectar",
+      "unlinked": "Sin vincular",
+      "linked": "Vinculado",
+      "unrouted": "Sin ruta",
+      "routedElsewhere": "Enrutado a otra app",
+      "routed": "Enrutado aquí"
+    }
   },
   "appForm": {
     "title": "Añadir una app",

@@ -232,6 +232,14 @@ function InfraCanvasDeployStripBase({
           >
             {t('stages.failed')}
           </span>
+          {state.cause ? (
+            <span
+              title={state.cause}
+              className="order-last min-w-0 basis-full truncate text-xs text-foreground"
+            >
+              {state.cause}
+            </span>
+          ) : null}
           {state.lastDeployAt ? (
             <span className="order-last min-w-0 basis-full truncate text-xs text-muted-foreground">
               {t('stages.lastGood', {

@@ -172,6 +172,7 @@
       "failing": "Failing",
       "degraded": "Degraded",
       "healthy": "Healthy",
+      "deploying": "Deploying",
       "nodeOffline": "Node offline",
       "notDeployed": "Not deployed",
       "reconciling": "Reconciling",

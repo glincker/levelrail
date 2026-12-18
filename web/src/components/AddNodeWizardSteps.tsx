@@ -10,6 +10,9 @@ import { StatusPill } from './kit/StatusPill'
 import { WizardStepFooter } from './kit/WizardStepFooter'
 import type { NodeProvisionStatus } from '../types/nodeProvision'
 import type { SSHNodeProvisionStatus } from '../types/nodeSSHProvision'
+import { useTranslation } from 'react-i18next'
+import { CodeBlock } from '@/components/ui/code-block'
+import { sshFailureHint, type SSHTarget } from '../lib/sshFailureHint'
 
 // Shared step chrome for AddNodeWizard.tsx's own region/size/details/
 // confirm steps: a back arrow in the title, scrollable body, one
@@ -141,22 +144,19 @@ export function SSHProvisionProgress({
   detectedArch,
   log,
   failureReason,
+  target,
 }: {
   status: SSHNodeProvisionStatus | undefined
   detectedOS: string | undefined
   detectedArch: string | undefined
   log: string | undefined
   failureReason: string | undefined
+  target?: SSHTarget
 }) {
   if (status === 'failed') {
     return (
       <div className="space-y-3">
-        <Alert variant="destructive">
-          <CircleXGlassIcon className="text-tone-danger" size="1.4em" />
-          <AlertDescription>
-            {failureReason ?? 'The provision failed.'}
-          </AlertDescription>
-        </Alert>
+        <SSHFailureNotice reason={failureReason} target={target} />
         {log ? <SSHProvisionLog log={log} /> : null}
       </div>
     )
@@ -208,5 +208,40 @@ function SSHProvisionLog({ log }: { log: string }) {
     <pre className="max-h-40 overflow-y-auto rounded-lg border border-border bg-muted/30 p-2 font-mono text-xs whitespace-pre-wrap text-muted-foreground">
       {log}
     </pre>
+  )
+}
+
+// Plain words first, the raw reason underneath, and one command to check it.
+function SSHFailureNotice({
+  reason,
+  target,
+}: {
+  reason: string | undefined
+  target?: SSHTarget
+}) {
+  const { t } = useTranslation('nodes')
+  const hint = sshFailureHint(reason, target)
+  return (
+    <Alert variant="destructive">
+      <CircleXGlassIcon className="text-tone-danger" size="1.4em" />
+      <AlertDescription className="space-y-2">
+        <p>
+          {hint
+            ? t(`sshFailure.${hint.kind}`)
+            : (reason ?? t('sshFailure.fallback'))}
+        </p>
+        {hint && reason ? (
+          <p className="break-words font-mono text-xs text-muted-foreground">
+            {reason}
+          </p>
+        ) : null}
+        {hint?.command ? (
+          <>
+            <p className="text-xs">{t('sshFailure.tryCommand')}</p>
+            <CodeBlock code={hint.command} wrap wrapToggle={false} />
+          </>
+        ) : null}
+      </AlertDescription>
+    </Alert>
   )
 }

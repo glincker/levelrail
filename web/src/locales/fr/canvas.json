@@ -30,7 +30,23 @@
     "restored": "Votre brouillon non enregistré a été restauré",
     "details": "Détails",
     "conflict": "Ce brouillon a été modifié ailleurs, la dernière version est affichée.",
-    "saveFailed": "Non enregistré : {{reason}}. Vos modifications sont conservées sur cet appareil."
+    "saveFailed": "Non enregistré : {{reason}}. Vos modifications sont conservées sur cet appareil.",
+    "noteLabel": "Note du déploiement",
+    "notePlaceholder": "Note pour ce déploiement (facultatif)",
+    "becomes": "devient",
+    "state": {
+      "absent": "Absent",
+      "added": "Ajouté",
+      "running": "En cours",
+      "removed": "Supprimé",
+      "connected": "Connecté",
+      "disconnected": "Non connecté",
+      "unlinked": "Non lié",
+      "linked": "Lié",
+      "unrouted": "Aucune route",
+      "routedElsewhere": "Routé vers une autre app",
+      "routed": "Routé ici"
+    }
   },
   "appForm": {
     "title": "Ajouter une app",

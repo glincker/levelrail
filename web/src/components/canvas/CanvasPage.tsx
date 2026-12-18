@@ -146,6 +146,7 @@ export function CanvasPage({
   const [restored] = useState(() => restoreDraft(projectId, live))
   const [showRestored, setShowRestored] = useState(restored !== null)
   const [ops, setOps] = useState<DraftOp[]>(restored?.ops ?? [])
+  const [note, setNote] = useState(restored?.note ?? '')
   const [adding, setAdding] = useState<Adding>({
     seq: 0,
     open: false,
@@ -225,8 +226,8 @@ export function CanvasPage({
     review.review()
   }, [reviewSoon, ops]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const draftKey = (o: readonly DraftOp[], p: CanvasPositions) =>
-    JSON.stringify({ ops: o, placements: p })
+  const draftKey = (o: readonly DraftOp[], p: CanvasPositions, n: string) =>
+    JSON.stringify({ ops: o, placements: p, note: n })
 
   // Takes the server copy as the base; the server wins over the offline cache.
   function adopt(server: ServerCanvasDraft) {
@@ -235,7 +236,8 @@ export function CanvasPage({
     bumpCounter(next.ops)
     setOps(next.ops)
     setPlacements(next.placements)
-    synced.current = draftKey(next.ops, next.placements)
+    setNote(next.note ?? '')
+    synced.current = draftKey(next.ops, next.placements, next.note ?? '')
   }
 
   const serverReady = serverDraft.isSuccess
@@ -243,7 +245,7 @@ export function CanvasPage({
     if (!serverReady || synced.current !== null) return
     const server = serverDraft.data
     if (server.hash === '') {
-      synced.current = ops.length > 0 ? '' : draftKey(ops, placements)
+      synced.current = ops.length > 0 ? '' : draftKey(ops, placements, note)
       return
     }
     // Adopting the server copy is the sync this effect exists for.
@@ -254,21 +256,22 @@ export function CanvasPage({
 
   useEffect(() => {
     // Local copy first, it is the offline write-behind cache.
-    saveDraft(projectId, { ops, placements })
+    saveDraft(projectId, { ops, placements, ...(note ? { note } : {}) })
     if (synced.current === null) return
-    if (draftKey(ops, placements) === synced.current) return
+    if (draftKey(ops, placements, note) === synced.current) return
     const timer = window.setTimeout(() => {
       saveMut.mutate(
         {
           projectId,
-          draft: { ops, placements },
+          draft: { ops, placements, note },
           baseHash: baseHash.current || undefined,
         },
         {
           onSuccess: (saved) => {
             baseHash.current = saved.hash
-            synced.current = draftKey(ops, placements)
+            synced.current = draftKey(ops, placements, note)
             setSaveError(null)
+            if (ops.length === 0) setNote('')
           },
           onError: (err) => {
             if (!(err instanceof ApiError) || err.status !== 409) {
@@ -284,11 +287,12 @@ export function CanvasPage({
       )
     }, SAVE_DEBOUNCE_MS)
     return () => window.clearTimeout(timer)
-  }, [projectId, ops, placements]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [projectId, ops, placements, note]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function discard() {
     setOps([])
     setPlacements({})
+    setNote('')
     setShowRestored(false)
     clearDraft(projectId)
   }
@@ -484,6 +488,8 @@ export function CanvasPage({
           onRemoveOp={(id) => setOps((cur) => removeOp(cur, id))}
           onDiscard={discard}
           restored={showRestored}
+          note={note}
+          onNote={setNote}
           onReview={review.review}
         />
       )}

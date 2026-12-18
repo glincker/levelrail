@@ -28,7 +28,23 @@
     "restored": "保存されていない下書きを復元しました",
     "details": "詳細",
     "conflict": "この下書きは別の場所で変更されました。最新版を表示しています。",
-    "saveFailed": "保存されませんでした: {{reason}}。変更はこのデバイスに保持されています。"
+    "saveFailed": "保存されませんでした: {{reason}}。変更はこのデバイスに保持されています。",
+    "noteLabel": "デプロイのメモ",
+    "notePlaceholder": "このデプロイのメモ(任意)",
+    "becomes": "変更後",
+    "state": {
+      "absent": "なし",
+      "added": "追加",
+      "running": "稼働中",
+      "removed": "削除",
+      "connected": "接続済み",
+      "disconnected": "未接続",
+      "unlinked": "未リンク",
+      "linked": "リンク済み",
+      "unrouted": "ルートなし",
+      "routedElsewhere": "別のアプリへルーティング",
+      "routed": "ここへルーティング"
+    }
   },
   "appForm": {
     "title": "アプリを追加",

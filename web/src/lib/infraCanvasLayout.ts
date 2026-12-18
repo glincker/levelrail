@@ -45,6 +45,10 @@ export const LOD_DOT_SCALE = Number(
 export const MAX_PULSES_VISIBLE = Number(
   import.meta.env.VITE_CANVAS_MAX_PULSES_VISIBLE ?? 60,
 )
+// Below this zoom a 20px domain pill is under 12px on screen: too small to tap, so it turns into a dot.
+export const BADGE_TAP_MIN_SCALE = Number(
+  import.meta.env.VITE_CANVAS_BADGE_TAP_MIN_SCALE ?? 0.6,
+)
 // Wheel zoom commits to React this long after the last event.
 export const SETTLE_MS = Number(import.meta.env.VITE_CANVAS_SETTLE_MS ?? 120)
 
@@ -297,8 +301,21 @@ export interface FitExtra {
   right: number
   bottom: number
 }
+// Fit may zoom past 100% only on wide screens, so a small graph fills the room
+// instead of sitting in an island; the cap keeps card text from looking blown up.
+export const FIT_MAX_SCALE = Number(
+  import.meta.env.VITE_CANVAS_FIT_MAX_SCALE ?? 1.4,
+)
+export const FIT_UPSCALE_MIN_WIDTH = Number(
+  import.meta.env.VITE_CANVAS_FIT_UPSCALE_MIN_WIDTH ?? 1280,
+)
+
+export function fitCeiling(width: number): number {
+  return width >= FIT_UPSCALE_MIN_WIDTH ? Math.max(1, FIT_MAX_SCALE) : 1
+}
+
 const FIT_EXTRA: FitExtra = {
-  left: 104,
+  left: 112,
   top: BADGE_RISE,
   right: 8,
   bottom: 48,
@@ -327,7 +344,11 @@ export function fitViewport(
   const freeW = Math.max(1, size.width - inset.left - inset.right)
   const freeH = Math.max(1, size.height - inset.top - inset.bottom)
   const scale = clampScale(
-    Math.min(freeW / (maxX - minX), freeH / (maxY - minY), 1),
+    Math.min(
+      freeW / (maxX - minX),
+      freeH / (maxY - minY),
+      fitCeiling(size.width),
+    ),
   )
   return {
     scale,

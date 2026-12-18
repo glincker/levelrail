@@ -30,7 +30,23 @@
     "restored": "Seu rascunho não salvo foi restaurado",
     "details": "Detalhes",
     "conflict": "Este rascunho mudou em outro lugar, mostrando a versão mais recente.",
-    "saveFailed": "Não salvo: {{reason}}. Suas alterações ficam guardadas neste dispositivo."
+    "saveFailed": "Não salvo: {{reason}}. Suas alterações ficam guardadas neste dispositivo.",
+    "noteLabel": "Nota da implantação",
+    "notePlaceholder": "Nota para esta implantação (opcional)",
+    "becomes": "passa a",
+    "state": {
+      "absent": "Não existe",
+      "added": "Adicionado",
+      "running": "Em execução",
+      "removed": "Removido",
+      "connected": "Conectado",
+      "disconnected": "Não conectado",
+      "unlinked": "Não vinculado",
+      "linked": "Vinculado",
+      "unrouted": "Sem rota",
+      "routedElsewhere": "Roteado para outro app",
+      "routed": "Roteado aqui"
+    }
   },
   "appForm": {
     "title": "Adicionar um app",

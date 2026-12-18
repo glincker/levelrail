@@ -28,7 +28,23 @@
     "restored": "已恢复你未保存的草稿",
     "details": "详情",
     "conflict": "此草稿已在别处更改，显示的是最新版本。",
-    "saveFailed": "未保存：{{reason}}。你的更改已保留在此设备上。"
+    "saveFailed": "未保存：{{reason}}。你的更改已保留在此设备上。",
+    "noteLabel": "部署备注",
+    "notePlaceholder": "此次部署的备注(可选)",
+    "becomes": "变为",
+    "state": {
+      "absent": "不存在",
+      "added": "已添加",
+      "running": "运行中",
+      "removed": "已移除",
+      "connected": "已连接",
+      "disconnected": "未连接",
+      "unlinked": "未关联",
+      "linked": "已关联",
+      "unrouted": "无路由",
+      "routedElsewhere": "已路由到其他应用",
+      "routed": "路由到此处"
+    }
   },
   "appForm": {
     "title": "添加应用",

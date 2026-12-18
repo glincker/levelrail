@@ -102,6 +102,7 @@ export function SSHEnrollFields({
           detectedArch={provision.data?.detected_arch}
           log={provision.data?.log}
           failureReason={provision.data?.failure_reason}
+          target={{ host: host.trim(), user: username.trim(), port }}
         />
         <DialogFooter>
           {status === 'ready' ? (

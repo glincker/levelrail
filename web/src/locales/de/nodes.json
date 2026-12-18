@@ -1481,5 +1481,18 @@
     "macPlaceholder": "aa:bb:cc:dd:ee:ff",
     "lastWake": "Zuletzt aufgeweckt {{at}}",
     "target": "Weckt {{mac}}"
+  },
+  "sshFailure": {
+    "auth": "Der Server hat den SSH-Schlüssel oder das Passwort abgelehnt. Prüfe den Benutzernamen und ob der Schlüssel in der authorized_keys steht.",
+    "unreachable": "Die Control Plane konnte den Server auf seinem SSH-Port nicht erreichen. Prüfe Adresse, Port und Firewall.",
+    "hostKey": "Der Host-Schlüssel des Servers hat sich seit der Verifizierung geändert. Bestätige den neuen Schlüssel mit dem Serverbetreiber, bevor du es erneut versuchst.",
+    "os": "Auf diesem Server läuft kein Linux. Nur Linux-Server können beitreten.",
+    "arch": "Die CPU dieses Servers wird nicht unterstützt. Nutze einen amd64- oder arm64-Server.",
+    "systemd": "Diese Linux-Distribution hat kein systemd. Nutze eine systemd-basierte Distribution wie Ubuntu oder Debian.",
+    "docker": "Docker konnte auf dem Server nicht installiert oder gestartet werden. Das Log des Docker-Dienstes nennt meist den Grund.",
+    "sudo": "Der SSH-Benutzer kann sudo nicht ohne Passwort ausführen. Nutze root oder erlaube diesem Benutzer sudo ohne Passwort.",
+    "enrollTimeout": "Der Server wurde eingerichtet, aber sein Agent hat sich nie gemeldet. Prüfe, ob er die Adresse dieser Control Plane erreichen kann.",
+    "tryCommand": "Führe das auf deinem Computer aus, um es zu prüfen:",
+    "fallback": "Die Bereitstellung ist fehlgeschlagen."
   }
 }

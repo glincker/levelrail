@@ -30,5 +30,15 @@
   "moved": "プロジェクト「{{name}}」を移動しました。",
   "noTeams": "チームがまだありません。先に設定で作成してください。",
   "teamLabel": "チーム:",
-  "teamNone": "なし"
+  "teamNone": "なし",
+  "activityTitle": "プロジェクトのアクティビティ",
+  "activityEmpty": "このプロジェクトに最近の変更はありません。",
+  "activityEmptyAction": "アプリを開く",
+  "activityFilter": "アクティビティを絞り込む",
+  "activityAll": "すべて",
+  "activityDeploys": "デプロイ",
+  "activityConfig": "設定",
+  "activityMore": "さらに読み込む",
+  "activityError": "アクティビティを読み込めませんでした。",
+  "activityLoading": "アクティビティを読み込み中"
 }

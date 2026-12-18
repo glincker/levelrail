@@ -90,6 +90,12 @@
     "network_rx_bytes": "Network in",
     "network_tx_bytes": "Network out"
   },
+  "alert": {
+    "create": "Create alert",
+    "noMetric": "No data in this window to base an alert on.",
+    "noLogApp": "Log alerts are per app. Narrow the results to one app to create one.",
+    "logName": "Errors in {{app}}"
+  },
   "blocks": {
     "pin": "Add to dashboard",
     "metrics": "Metrics for {{app}}",

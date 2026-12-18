@@ -510,7 +510,7 @@ export function InfraCanvas({
   const hidden = countOffscreen(
     graph.nodes,
     c.positions,
-    c.worldRect,
+    screenRect,
     c.size,
     foldedIds,
   )
@@ -1264,8 +1264,9 @@ export function InfraCanvas({
         </div>
       )}
 
-      {showMap && !wall ? (
-        <div className="absolute bottom-3 right-3 z-10 overflow-hidden rounded-xl border border-border bg-card/95 p-1 shadow-md max-sm:hidden">
+      {/* Nothing to navigate when every card is on screen, and below lg it covers the map. */}
+      {showMap && !wall && hidden > 0 ? (
+        <div className="absolute bottom-3 right-3 z-10 overflow-hidden rounded-xl border border-border bg-card/95 p-1 shadow-md max-lg:hidden">
           <InfraCanvasMinimap
             nodes={graph.nodes}
             positions={c.positions}

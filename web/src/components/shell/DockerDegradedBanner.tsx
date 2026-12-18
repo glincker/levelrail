@@ -12,7 +12,7 @@ export function FloatingBar({ children }: { children: React.ReactNode }) {
   return (
     <div
       role="alert"
-      className="mx-3 mt-2 flex w-fit max-w-[calc(100%-1.5rem)] shrink-0 flex-wrap items-center gap-2 self-center rounded-(--glinr-radius-card) bg-card py-1 pr-1 pl-3 text-sm text-foreground shadow-floating ring-1 ring-destructive/40 [&>[aria-hidden]]:text-tone-danger"
+      className="mx-3 mt-2 flex w-fit max-w-[calc(100%-1.5rem)] shrink-0 flex-nowrap items-center gap-2 self-center md:flex-wrap rounded-(--glinr-radius-card) bg-card py-1 pr-1 pl-3 text-sm text-foreground shadow-floating ring-1 ring-destructive/40 [&>[aria-hidden]]:text-tone-danger"
     >
       {children}
     </div>
@@ -30,20 +30,28 @@ export function DockerDegradedBanner({
     <FloatingBar>
       <BrandIcon name="docker" className="size-5 shrink-0" />
       <TelemetryLed state="fault" />
-      <span className="min-w-0 truncate">{t('dockerDegraded.message')}</span>
+      <span className="min-w-0 truncate md:whitespace-normal">
+        {t('dockerDegraded.message')}
+      </span>
       <HelpLink
         path="/troubleshooting"
         label={t('dockerDegraded.guide')}
         variant="inline"
-        className="shrink-0 text-xs"
+        className="hidden shrink-0 text-xs md:inline-flex"
       />
-      <Button size="sm" variant="ghost" render={<Link to="/images" />}>
+      <Button
+        size="sm"
+        variant="ghost"
+        className="shrink-0"
+        render={<Link to="/images" />}
+      >
         {t('dockerDegraded.details')}
       </Button>
       <Button
         type="button"
         size="sm"
         variant="outline"
+        className="hidden md:inline-flex"
         disabled={state.checking}
         onClick={state.recheck}
       >
@@ -55,6 +63,7 @@ export function DockerDegradedBanner({
         type="button"
         variant="ghost"
         size="icon-sm"
+        className="shrink-0"
         aria-label={t('dockerDegraded.dismiss')}
         title={t('dockerDegraded.dismiss')}
         onClick={state.dismiss}

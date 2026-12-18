@@ -1495,5 +1495,18 @@
     "macPlaceholder": "aa:bb:cc:dd:ee:ff",
     "lastWake": "Dernier réveil {{at}}",
     "target": "Réveillera {{mac}}"
+  },
+  "sshFailure": {
+    "auth": "Le serveur a refusé la clé SSH ou le mot de passe. Vérifiez le nom d'utilisateur et que la clé figure dans son authorized_keys.",
+    "unreachable": "Le plan de contrôle n'a pas pu joindre le serveur sur son port SSH. Vérifiez l'adresse, le port et le pare-feu.",
+    "hostKey": "La clé d'hôte du serveur a changé depuis sa vérification. Confirmez la nouvelle clé auprès du propriétaire du serveur avant de réessayer.",
+    "os": "Ce serveur ne fonctionne pas sous Linux. Seuls les serveurs Linux peuvent rejoindre.",
+    "arch": "Le CPU de ce serveur n'est pas pris en charge. Utilisez un serveur amd64 ou arm64.",
+    "systemd": "Cette distribution Linux n'a pas systemd. Utilisez une distribution basée sur systemd, comme Ubuntu ou Debian.",
+    "docker": "Docker n'a pas pu être installé ou démarré sur le serveur. Le journal du service Docker en donne généralement la raison.",
+    "sudo": "L'utilisateur SSH ne peut pas exécuter sudo sans mot de passe. Utilisez root ou autorisez sudo sans mot de passe pour cet utilisateur.",
+    "enrollTimeout": "Le serveur a été configuré mais son agent ne s'est jamais manifesté. Vérifiez qu'il peut joindre l'adresse de ce plan de contrôle.",
+    "tryCommand": "Exécutez ceci depuis votre ordinateur pour vérifier :",
+    "fallback": "Le provisionnement a échoué."
   }
 }

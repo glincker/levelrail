@@ -56,6 +56,22 @@ describe('deployState approval and last deploy', () => {
     expect(s?.awaitingApproval).toBe(true)
     expect(s?.lastDeployAt).toBe('2026-12-01T00:05:00Z')
   })
+
+  it('carries the first line of a failed build cause', () => {
+    const rows = [
+      {
+        id: 'c',
+        status: 'failed',
+        started_at: '2026-12-03T00:00:00Z',
+        error: 'exit 1',
+        failure: { cause: '\nnpm ci: lockfile out of date\nmore detail' },
+      },
+    ] as unknown as DeployAttempt[]
+    expect(deployState(rows)?.cause).toBe('npm ci: lockfile out of date')
+    expect(
+      deployState([{ ...rows[0], failure: undefined } as DeployAttempt])?.cause,
+    ).toBe('exit 1')
+  })
 })
 
 describe('stripVisible', () => {

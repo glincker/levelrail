@@ -13,6 +13,7 @@ import { TONE, type Tone } from '@/components/kit/tone'
 import { cn } from '@/lib/utils'
 import { COPY_FEEDBACK_MS } from '../../lib/copyFeedback'
 import { COARSE_HIT_Y } from '../../lib/canvasHitArea'
+import { BADGE_TAP_MIN_SCALE } from '../../lib/infraCanvasLayout'
 import type { ProjectTopologyNode } from '../../types/projectTopology'
 import {
   SATELLITE_MAX,
@@ -20,7 +21,6 @@ import {
   type CertState,
   type SatelliteMode,
 } from '../../lib/canvasSatellites'
-import { middleEllipsis } from './nodeLabel'
 
 const CERT_TONE: Record<CertState, Tone> = {
   valid: 'success',
@@ -45,14 +45,20 @@ export function InfraCanvasBadges({
   activeId,
   port,
   onOpen,
+  scale = 1,
+  onCard,
 }: {
   domains: readonly ProjectTopologyNode[]
   mode: Exclude<SatelliteMode, 'hidden'>
   activeId: string | null
   port?: (domainId: string) => number | undefined
   onOpen: (id: string) => void
+  scale?: number
+  // Too small to tap: a press on a dot selects the card it belongs to.
+  onCard?: () => void
 }) {
   const { t } = useTranslation('infraCanvas')
+  const dots = scale < BADGE_TAP_MIN_SCALE
   const [copiedId, setCopiedId] = useState<string | null>(null)
   // Domain nodes carry no published-port fact, so only the https URL is copied.
   const copyUrl = (d: ProjectTopologyNode) => {
@@ -66,7 +72,8 @@ export function InfraCanvasBadges({
   return (
     <ul
       aria-label={t('badge.list')}
-      className="pointer-events-none absolute -top-7 left-2 right-2 flex flex-nowrap gap-1"
+      // Extra rows stack upward and may use half the column gap, so names show in full.
+      className="pointer-events-none absolute bottom-full left-0 -right-5 mb-2 flex flex-wrap-reverse gap-1"
     >
       {shown.map((d) => {
         const state = certState(d.facts)
@@ -88,24 +95,38 @@ export function InfraCanvasBadges({
               title={label}
               aria-label={label}
               aria-pressed={d.id === activeId}
+              tabIndex={dots ? -1 : undefined}
               onPointerDown={(e) => e.stopPropagation()}
-              onClick={() => onOpen(d.id)}
+              onClick={() => (dots && onCard ? onCard() : onOpen(d.id))}
               className={cn(
-                'pointer-events-auto relative flex h-5 max-w-full items-center gap-1 rounded-full border bg-card px-1.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                COARSE_HIT_Y,
-                tone.border,
-                (state === 'expiring' || state === 'failed') && 'border-2',
+                'pointer-events-auto relative flex max-w-full items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                dots
+                  ? ['size-2.5', tone.solid]
+                  : [
+                      'h-5 gap-1 border bg-card px-1.5 text-xs text-foreground',
+                      COARSE_HIT_Y,
+                      tone.border,
+                      (state === 'expiring' || state === 'failed') &&
+                        'border-2',
+                    ],
                 d.id === activeId && 'ring-2 ring-ring',
               )}
             >
-              <CertIcon
-                className={cn('size-3 shrink-0', tone.text)}
-                aria-hidden="true"
-              />
-              <GlobeGlassIcon className="size-3 shrink-0" aria-hidden="true" />
-              {mode === 'names' ? (
-                <span className="truncate">{middleEllipsis(d.label)}</span>
-              ) : null}
+              {dots ? null : (
+                <>
+                  <CertIcon
+                    className={cn('size-3 shrink-0', tone.text)}
+                    aria-hidden="true"
+                  />
+                  <GlobeGlassIcon
+                    className="size-3 shrink-0"
+                    aria-hidden="true"
+                  />
+                  {mode === 'names' ? (
+                    <span className="truncate">{d.label}</span>
+                  ) : null}
+                </>
+              )}
             </button>
             {mode === 'names' ? (
               <button

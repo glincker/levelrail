@@ -18,6 +18,8 @@ import {
 } from '@/queries/querySurface'
 import { AccessRows, DnsRows, LogRows } from './QueryResults'
 import { QuerySourceOff } from './QuerySourceOff'
+import { QueryAlertAction } from './QueryAlertAction'
+import { logAlertPrefill } from '@/lib/queryAlertPrefill'
 import { ChangesBlock, MetricsBlock, TracesBlock } from './QueryBlocks'
 import { QuerySaved } from './QuerySaved'
 import { QueryTray } from './QueryTray'
@@ -194,7 +196,21 @@ export function QuerySurface({
         />
       )
     } else if (source === 'logs') {
-      body = <LogRows rows={logs.data?.entries ?? []} />
+      const entries = logs.data?.entries ?? []
+      const logRule = logAlertPrefill(entries, run.q, run.level, (app) =>
+        t('alert.logName', { app }),
+      )
+      body = (
+        <div className="flex flex-col gap-2">
+          <div className="flex justify-end">
+            <QueryAlertAction
+              target={logRule ? { kind: 'logs', ...logRule } : null}
+              disabledReason={t('alert.noLogApp')}
+            />
+          </div>
+          <LogRows rows={entries} />
+        </div>
+      )
     } else if (source === 'access') {
       body = <AccessRows rows={access.data?.records ?? []} />
     } else {

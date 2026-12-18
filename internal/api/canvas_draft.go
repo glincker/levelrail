@@ -11,6 +11,8 @@ import (
 	"log/slog"
 	"net/http"
 	"regexp"
+	"strings"
+	"unicode/utf8"
 
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -22,6 +24,8 @@ const (
 	canvasDraftEventDiscarded = "preferences.canvas_draft.discarded"
 	canvasDraftDefaultBytes   = 32768
 	canvasDraftDefaultCount   = 50
+	// canvasDraftNoteMaxRunes keeps the deploy note a short activity line, like a commit subject; the draft byte cap still bounds the whole doc.
+	canvasDraftNoteMaxRunes = 280
 )
 
 var (
@@ -68,17 +72,20 @@ type canvasDraftPoint struct {
 type canvasDraftDoc struct {
 	Ops        []canvasDraftOp             `json:"ops"`
 	Placements map[string]canvasDraftPoint `json:"placements"`
+	Note       string                      `json:"note,omitempty"`
 }
 
 type canvasDraftRequest struct {
 	Ops        []canvasDraftOp             `json:"ops"`
 	Placements map[string]canvasDraftPoint `json:"placements"`
 	BaseHash   string                      `json:"base_hash"`
+	Note       string                      `json:"note,omitempty"`
 }
 
 type canvasDraftResource struct {
 	Ops        []canvasDraftOp             `json:"ops"`
 	Placements map[string]canvasDraftPoint `json:"placements"`
+	Note       string                      `json:"note,omitempty"`
 	Hash       string                      `json:"hash"`
 }
 
@@ -200,6 +207,7 @@ func readCanvasDraft(stored string) canvasDraftResource {
 	if doc.Placements != nil {
 		out.Placements = doc.Placements
 	}
+	out.Note = doc.Note
 	out.Hash = canvasDraftHash([]byte(stored))
 	return out
 }
@@ -260,7 +268,7 @@ func (rt *Router) handlePutCanvasDraft(w http.ResponseWriter, r *http.Request) {
 	dec.DisallowUnknownFields()
 	var req canvasDraftRequest
 	if err := dec.Decode(&req); err != nil || dec.More() {
-		writeError(w, http.StatusBadRequest, "body must be {ops, placements?, base_hash?} with only known op fields (names, images, ports and env var names, never values)")
+		writeError(w, http.StatusBadRequest, "body must be {ops, placements?, note?, base_hash?} with only known op fields (names, images, ports and env var names, never values)")
 		return
 	}
 	for _, op := range req.Ops {
@@ -273,7 +281,11 @@ func (rt *Router) handlePutCanvasDraft(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "placements must be keyed app:<name> or database:<name>")
 		return
 	}
-	doc := canvasDraftDoc{Ops: req.Ops, Placements: req.Placements}
+	if utf8.RuneCountInString(req.Note) > canvasDraftNoteMaxRunes || strings.ContainsAny(req.Note, "\r\n") {
+		writeError(w, http.StatusBadRequest, "note must be one line of at most 280 characters")
+		return
+	}
+	doc := canvasDraftDoc{Ops: req.Ops, Placements: req.Placements, Note: req.Note}
 	if doc.Ops == nil {
 		doc.Ops = []canvasDraftOp{}
 	}

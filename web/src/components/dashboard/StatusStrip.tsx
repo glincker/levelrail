@@ -17,7 +17,7 @@ import { useNodeListOptional } from '../../queries/nodes'
 import { RelativeTime } from '../kit/RelativeTime'
 import { useDashboardAttention } from './useDashboardAttention'
 import { NoticeRows } from './DashboardBanners'
-import { UpdateStrip } from './UpdateStrip'
+import { UpdateChip } from './UpdateChip'
 import { useDashboardNotices } from '../../hooks/useDashboardNotices'
 
 const LEVEL_TONE: Record<AttentionLevel, Tone> = {
@@ -26,7 +26,10 @@ const LEVEL_TONE: Record<AttentionLevel, Tone> = {
   critical: 'danger',
 }
 
-/** Names offline nodes with how long they have been down and links to the first one. */
+// Names beyond this collapse into a "+N" chip so a big outage stays one line.
+const OFFLINE_NAMES_SHOWN = 3
+
+/** Names the first offline nodes with a "+N" chip for the rest; one node keeps its since time. */
 function OfflineNodes({
   nodes,
 }: {
@@ -35,25 +38,64 @@ function OfflineNodes({
   const { t } = useTranslation('dashboard')
   const first = nodes[0]
   if (!first) return null
-  const names = nodes.map((n) => n.name).join(', ')
   const since = nodes.find((n) => n.since)?.since
+  const link = cn('hover:underline', TONE.danger.text)
+  if (nodes.length === 1) {
+    return (
+      <Link
+        to="/nodes/$id"
+        params={{ id: first.id }}
+        className={cn(
+          'flex flex-wrap items-center gap-x-1.5 text-sm font-medium',
+          link,
+        )}
+      >
+        <ServerGlassIcon aria-hidden="true" className="size-5" />
+        {t('strip.nodeOffline', { count: 1, names: first.name })}
+        {since ? (
+          <span className="font-normal">
+            {t('strip.nodeOfflineSince')} <RelativeTime at={since} live />
+          </span>
+        ) : null}
+      </Link>
+    )
+  }
+  const shown = nodes.slice(0, OFFLINE_NAMES_SHOWN)
+  const rest = nodes.length - shown.length
   return (
-    <Link
-      to="/nodes/$id"
-      params={{ id: first.id }}
-      className={cn(
-        'flex flex-wrap items-center gap-x-1.5 text-sm font-medium hover:underline',
-        TONE.danger.text,
-      )}
-    >
-      <ServerGlassIcon aria-hidden="true" className="size-5" />
-      {t('strip.nodeOffline', { count: nodes.length, names })}
-      {since ? (
-        <span className="font-normal">
-          {t('strip.nodeOfflineSince')} <RelativeTime at={since} live />
-        </span>
+    <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-sm">
+      <ServerGlassIcon
+        aria-hidden="true"
+        className={cn('size-5', TONE.danger.text)}
+      />
+      <span className={cn('font-medium', TONE.danger.text)}>
+        {t('strip.nodeOfflineCount', { count: nodes.length })}
+      </span>
+      {shown.map((n) => (
+        <Link
+          key={n.id}
+          to="/nodes/$id"
+          params={{ id: n.id }}
+          className={cn('max-w-40 truncate', link)}
+        >
+          {n.name}
+        </Link>
+      ))}
+      {rest > 0 ? (
+        <Link
+          to="/nodes"
+          aria-label={t('strip.nodeOfflineMoreLabel', { count: rest })}
+          className={cn(
+            'rounded-full border px-2 py-0.5 text-xs font-medium hover:underline',
+            TONE.danger.soft,
+            TONE.danger.border,
+            TONE.danger.text,
+          )}
+        >
+          {t('strip.nodeOfflineMore', { count: rest })}
+        </Link>
       ) : null}
-    </Link>
+    </span>
   )
 }
 
@@ -61,9 +103,12 @@ function OfflineNodes({
 export function StatusStrip({
   apps,
   trailing,
+  chips,
 }: {
   apps?: number
   trailing?: ReactNode
+  // Extra attention items that share the one rail, such as the recovery gaps.
+  chips?: ReactNode
 }) {
   const { t } = useTranslation('dashboard')
   const { level, count, visible, snoozed, isLoading, incomplete } =
@@ -123,6 +168,8 @@ export function StatusStrip({
             </span>
           )}
           <span className="ml-auto flex flex-wrap items-center gap-2">
+            <UpdateChip />
+            {chips}
             {notices.length > 0 ? (
               <button
                 type="button"
@@ -172,7 +219,6 @@ export function StatusStrip({
           </div>
         ) : null}
       </div>
-      <UpdateStrip />
     </div>
   )
 }

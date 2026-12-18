@@ -33,6 +33,7 @@ import { Breadcrumbs } from '../../../components/Breadcrumbs'
 import { ArtifactRetentionCard } from '../../../components/projects/ArtifactRetentionCard'
 import { ImageSigningCard } from '../../../components/projects/ImageSigningCard'
 import { ScanPolicyCard } from '../../../components/projects/ScanPolicyCard'
+import { ProjectActivity } from '../../../components/projects/ProjectActivity'
 import { RestorePointsCard } from '../../../components/projects/RestorePointsCard'
 import { MoveToOrganizationDialog } from '../../../components/MoveToOrganizationDialog'
 import { PendingDraftChip } from '../../../components/canvas/PendingDraftChip'
@@ -56,6 +57,7 @@ import { useCanvasImmersive } from '../../../components/canvasShell/useCanvasImm
 import { ProjectServicesPanel } from '../../../components/projects/ProjectServicesPanel'
 import { ProjectEnvEditor } from '../../../components/ProjectEnvEditor'
 import { SharedEnvSecretsCard } from '../../../components/SharedEnvSecretsCard'
+import { ProjectNewMenu } from '../../../components/projects/ProjectNewMenu'
 import { ProjectCreateActions } from '../../../components/projects/ProjectCreateActions'
 import { rememberViewedProject } from '../../../lib/createProject'
 import { resourceErrorComponent } from '@/components/resourceErrorComponent'
@@ -192,11 +194,34 @@ function ProjectDetailPage() {
   return (
     <div className="space-y-6">
       <PageTemplate
-        breadcrumb={<Breadcrumbs projectId={id} />}
+        breadcrumb={
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <Breadcrumbs projectId={id} />
+            <span className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs text-muted-foreground ring-1 ring-border">
+              <span>{tm('teamLabel')}</span>
+              {project.org_id ? (
+                <Link
+                  to="/organizations/$id"
+                  params={{ id: project.org_id }}
+                  className="text-foreground hover:underline"
+                >
+                  {organizationName ?? project.org_id}
+                </Link>
+              ) : (
+                <span className="italic">{tm('teamNone')}</span>
+              )}
+              <MoveToOrganizationDialog
+                projectId={project.id}
+                projectName={project.name}
+                currentOrgId={project.org_id}
+              />
+            </span>
+          </div>
+        }
         title={project.name}
         actions={
           <>
-            {isEmpty ? null : <ProjectCreateActions projectId={project.id} />}
+            {isEmpty ? null : <ProjectNewMenu projectId={project.id} />}
             {isEmpty ? null : (
               <Link
                 to="/projects/$id/topology"
@@ -218,25 +243,6 @@ function ProjectDetailPage() {
           </>
         }
       >
-        <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
-          <span>{tm('teamLabel')}</span>
-          {project.org_id ? (
-            <Link
-              to="/organizations/$id"
-              params={{ id: project.org_id }}
-              className="text-foreground hover:underline"
-            >
-              {organizationName ?? project.org_id}
-            </Link>
-          ) : (
-            <span className="italic">{tm('teamNone')}</span>
-          )}
-          <MoveToOrganizationDialog
-            projectId={project.id}
-            projectName={project.name}
-            currentOrgId={project.org_id}
-          />
-        </div>
         <div className="mt-2">
           <PendingDraftChip projectId={project.id} projectName={project.name} />
         </div>
@@ -317,6 +323,7 @@ function ProjectDetailPage() {
         </>
       )}
 
+      <ProjectActivity apps={projectApps.map((a) => a.name)} />
       <ProjectEnvironmentsPanel projectId={project.id} />
       <QuotaCard scope="project" scopeId={project.id} />
       <ProjectSpendCard projectId={project.id} projectName={project.name} />

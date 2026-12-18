@@ -76,6 +76,9 @@ export const DRAFT_ENGINES: readonly DraftEngine[] = [
 const NAME_RE = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/
 const ENV_VAR_RE = /^[A-Za-z_][A-Za-z0-9_]*$/
 
+// Mirrors the server cap: a note is one short activity line, not a description.
+export const DRAFT_NOTE_MAX = 280
+
 export const appNodeId = (name: string) => `app:${name}`
 export const databaseNodeId = (name: string) => `database:${name}`
 

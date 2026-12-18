@@ -20,9 +20,12 @@ import { SkippedAppsDialog } from './RestartProjectButton'
 export function PauseResumeProjectButton({
   id,
   name,
+  running,
 }: {
   id: string
   name: string
+  /** When set, only the action that applies now is shown; unset shows both. */
+  running?: boolean
 }) {
   const t = useUntypedNamespaceT('projectClone')
   const stopProject = useStopProject()
@@ -69,42 +72,46 @@ export function PauseResumeProjectButton({
 
   return (
     <div className="flex items-center gap-2">
-      <Button
-        variant="outline"
-        size="sm"
-        disabled={stopProject.isPending}
-        onClick={() => stop(false)}
-      >
-        <PauseGlassIcon className="size-5" aria-hidden="true" />
-        {t(stopProject.isPending ? 'lifecycle.stopping' : 'lifecycle.stop')}
-      </Button>
-      <Button
-        variant="outline"
-        size="sm"
-        disabled={startProject.isPending}
-        onClick={() => {
-          startProject.mutate(
-            { id },
-            {
-              onSuccess: (result) => {
-                toast.add({
-                  title: t('lifecycle.startingToast', {
-                    name,
-                    ...counts(result),
-                  }),
-                  type: 'success',
-                })
+      {running === false ? null : (
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={stopProject.isPending}
+          onClick={() => stop(false)}
+        >
+          <PauseGlassIcon className="size-5" aria-hidden="true" />
+          {t(stopProject.isPending ? 'lifecycle.stopping' : 'lifecycle.stop')}
+        </Button>
+      )}
+      {running === true ? null : (
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={startProject.isPending}
+          onClick={() => {
+            startProject.mutate(
+              { id },
+              {
+                onSuccess: (result) => {
+                  toast.add({
+                    title: t('lifecycle.startingToast', {
+                      name,
+                      ...counts(result),
+                    }),
+                    type: 'success',
+                  })
+                },
+                onError: (error) => {
+                  toast.add({ title: error.message, type: 'error' })
+                },
               },
-              onError: (error) => {
-                toast.add({ title: error.message, type: 'error' })
-              },
-            },
-          )
-        }}
-      >
-        <PlayGlassIcon className="size-5" aria-hidden="true" />
-        {t(startProject.isPending ? 'lifecycle.starting' : 'lifecycle.start')}
-      </Button>
+            )
+          }}
+        >
+          <PlayGlassIcon className="size-5" aria-hidden="true" />
+          {t(startProject.isPending ? 'lifecycle.starting' : 'lifecycle.start')}
+        </Button>
+      )}
       <SkippedAppsDialog
         skipped={skipped}
         title={tr('projectRestart.stopSkippedTitle')}

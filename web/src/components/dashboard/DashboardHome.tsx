@@ -19,7 +19,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { SkeletonLine, SkeletonTile } from '@/components/kit'
 import { cn } from '@/lib/utils'
 import { DashboardHero } from './DashboardHero'
-import { FleetTiles } from './FleetTiles'
+import { FleetKpis } from './FleetKpis'
+import { RecoveryChip } from './RecoveryChip'
 import { ModeCard } from '../mode/ModeCard'
 import { NextSteps } from './NextSteps'
 import { RecentActivity } from './RecentActivity'
@@ -169,7 +170,7 @@ function StartView({
     ),
     fleet:
       summary && sample ? (
-        <FleetTiles summary={summary} sample={sample} />
+        <FleetKpis summary={summary} sample={sample} />
       ) : (
         <SectionPending shape="tiles" />
       ),
@@ -192,7 +193,7 @@ function StartView({
     if (to === 'more') setMoreOpen(true)
     refocus(`[data-place="${id}"]`)
   }
-  const grid = (ids: readonly WidgetId[], movable: boolean) => (
+  const grid = (ids: readonly WidgetId[], movable: boolean, offset = 0) => (
     <div className="@container">
       <div className="group/board grid gap-4 @4xl:grid-cols-2">
         {ids.map((id, index) => (
@@ -207,8 +208,8 @@ function StartView({
           >
             <WidgetFrame
               id={id}
-              index={index}
-              total={ids.length}
+              index={index + offset}
+              total={offset + ids.length}
               editing={editing}
               onMove={movable ? move : undefined}
               onPlace={placeCard}
@@ -221,10 +222,16 @@ function StartView({
     </div>
   )
 
+  // KPIs sit first when the fleet card leads, so numbers show before any notice.
+  const lead = cards.primary[0] === 'fleet' ? (['fleet'] as const) : []
+  const rest = cards.primary.slice(lead.length)
+
   return (
     <div className="flex flex-col gap-(--glinr-page-gap)">
+      {lead.length > 0 ? grid(lead, true) : null}
       <StatusStrip
         apps={summary?.total}
+        chips={<RecoveryChip />}
         trailing={
           <span className="flex items-center gap-1">
             <ScopeIndicator />
@@ -254,15 +261,17 @@ function StartView({
           </span>
         }
       />
+      <Suspense fallback={null}>
+        <DashboardNotices />
+      </Suspense>
+      <DiskChip />
+      <ModeCard compact />
       {isRoot ? (
         <Suspense fallback={null}>
           <QuickstartCard />
         </Suspense>
       ) : null}
-      <Suspense fallback={null}>
-        <RecoveryCard />
-      </Suspense>
-      {grid(cards.primary, true)}
+      {grid(rest, true, lead.length)}
       {cards.more.length > 0 ? (
         <section className="space-y-3">
           <button
@@ -372,11 +381,6 @@ export function DashboardHome({
 
   return (
     <DashboardHero>
-      <Suspense fallback={null}>
-        <DashboardNotices />
-      </Suspense>
-      <DiskChip />
-      <ModeCard />
       <DashboardViews
         start={<StartView summary={summary} sample={sample} />}
         hasApps

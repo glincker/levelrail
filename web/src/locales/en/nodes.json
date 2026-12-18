@@ -1481,5 +1481,18 @@
     "macPlaceholder": "aa:bb:cc:dd:ee:ff",
     "lastWake": "Last woken {{at}}",
     "target": "Will wake {{mac}}"
+  },
+  "sshFailure": {
+    "auth": "The server refused the SSH key or password. Check the username and that the key is in its authorized_keys.",
+    "unreachable": "The control plane could not reach the server on its SSH port. Check the address, port and firewall.",
+    "hostKey": "The server's host key changed since it was verified. Confirm the new key with the server owner before trying again.",
+    "os": "This server is not running Linux. Only Linux servers can join.",
+    "arch": "This server's CPU is not supported. Use an amd64 or arm64 server.",
+    "systemd": "This Linux distribution has no systemd. Use a systemd based distribution such as Ubuntu or Debian.",
+    "docker": "Docker could not be installed or started on the server. The Docker service log usually says why.",
+    "sudo": "The SSH user cannot run sudo without a password. Use root or allow passwordless sudo for this user.",
+    "enrollTimeout": "The server was set up but its agent never checked in. Check that it can reach this control plane's address.",
+    "tryCommand": "Run this from your computer to check:",
+    "fallback": "The provision failed."
   }
 }

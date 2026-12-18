@@ -90,6 +90,12 @@
     "network_rx_bytes": "Netzwerk eingehend",
     "network_tx_bytes": "Netzwerk ausgehend"
   },
+  "alert": {
+    "create": "Alarm erstellen",
+    "noMetric": "In diesem Zeitraum gibt es keine Daten als Grundlage für einen Alarm.",
+    "noLogApp": "Log-Alarme gelten pro App. Grenze die Ergebnisse auf eine App ein, um einen zu erstellen.",
+    "logName": "Fehler in {{app}}"
+  },
   "blocks": {
     "pin": "Zum Dashboard hinzufügen",
     "metrics": "Metriken für {{app}}",

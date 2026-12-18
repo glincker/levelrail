@@ -13,13 +13,109 @@ import {
   modeCardView,
 } from '@/lib/modeDetect'
 import { UI_MODE_DISMISSED_STORAGE_KEY } from '@/lib/uiMode'
+import { MODES, type UsageMode } from '@/lib/usage/modes'
+import { cn } from '@/lib/utils'
 import { useStoredRaw, writeRaw } from '@/lib/usage/localStore'
 import { modeSuggestionQueryOptions } from '@/queries/modeSuggestion'
 import { serverUiModeQueryOptions } from '@/queries/uiModeSync'
 import { ModePicker } from './ModePicker'
 
+/** One line of the four modes; a pick asks for its scope inline before applying. */
+function CompactModes({
+  detected,
+  busy,
+  onApply,
+  onSkip,
+}: {
+  detected: UsageMode | null
+  busy: boolean
+  onApply: (mode: UsageMode, everyone: boolean) => void
+  onSkip: () => void
+}) {
+  const { t } = useTranslation('dashboard')
+  const [picked, setPicked] = useState<UsageMode | null>(null)
+  return (
+    <section
+      aria-label={t('mode.title')}
+      className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border border-border bg-card px-3 py-1.5"
+    >
+      <h2 className="text-sm font-semibold text-foreground">
+        {t('mode.title')}
+      </h2>
+      {picked ? (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-sm font-medium text-foreground">
+            {t(`mode.modes.${picked}.name`)}
+          </span>
+          <Button
+            size="sm"
+            disabled={busy}
+            onClick={() => {
+              onApply(picked, true)
+            }}
+          >
+            {t('mode.applyAll')}
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={busy}
+            onClick={() => {
+              onApply(picked, false)
+            }}
+          >
+            {t('mode.applyMe')}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={busy}
+            onClick={() => {
+              setPicked(null)
+            }}
+          >
+            {t('mode.back')}
+          </Button>
+        </div>
+      ) : (
+        <div
+          role="group"
+          aria-label={t('mode.title')}
+          className="inline-flex flex-wrap rounded-lg border border-border p-0.5"
+        >
+          {MODES.map((m) => (
+            <button
+              key={m}
+              type="button"
+              aria-pressed={m === detected}
+              title={t(`mode.modes.${m}.hint`)}
+              onClick={() => {
+                setPicked(m)
+              }}
+              className={cn(
+                'rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none pointer-coarse:min-h-10',
+                m === detected && 'bg-muted text-foreground',
+              )}
+            >
+              {t(`mode.modes.${m}.name`)}
+            </button>
+          ))}
+        </div>
+      )}
+      <button
+        type="button"
+        aria-label={t('mode.skip')}
+        onClick={onSkip}
+        className="ml-auto rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+      >
+        <XGlassIcon aria-hidden className="size-4.5" />
+      </button>
+    </section>
+  )
+}
+
 /** ModeCard offers the detected mode, or asks root where Levelrail runs; skipping or choosing hides it. */
-export function ModeCard() {
+export function ModeCard({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation('dashboard')
   const isRoot = useIsRoot()
   const { mode, dismissed, loaded } = useUiMode()
@@ -54,6 +150,23 @@ export function ModeCard() {
 
   if (!wanted || view === 'hidden' || view === 'apply-auto') return null
   if (suggestion.isLoading) return null
+
+  const showsPicker = !(
+    view === 'applied' ||
+    (view === 'detected' && found && !choosing)
+  )
+  if (compact && showsPicker) {
+    return (
+      <CompactModes
+        detected={found}
+        busy={busy}
+        onApply={(m, everyone) => {
+          void apply(m, everyone)
+        }}
+        onSkip={done}
+      />
+    )
+  }
 
   const name = found ? t(`mode.modes.${found}.name`) : ''
   const reason = suggestion.data

@@ -4,6 +4,7 @@
     "newApp": "新しいアプリ",
     "newDatabase": "新しいデータベース",
     "template": "テンプレートをデプロイ",
+    "moreOptions": "ほかの作成方法",
     "emptyTitle": "このプロジェクトは空です",
     "emptyDescription": "ここでアプリまたはデータベースを作成します。プロジェクトは選択済みです。"
   },

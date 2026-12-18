@@ -180,6 +180,7 @@
       "failing": "Сбой",
       "degraded": "Ухудшено",
       "healthy": "Исправно",
+      "deploying": "Развёртывание",
       "nodeOffline": "Узел не в сети",
       "notDeployed": "Не развёрнуто",
       "reconciling": "Согласование",

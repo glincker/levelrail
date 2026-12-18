@@ -172,6 +172,7 @@
       "failing": "異常",
       "degraded": "低下",
       "healthy": "正常",
+      "deploying": "デプロイ中",
       "nodeOffline": "ノードがオフライン",
       "notDeployed": "未デプロイ",
       "reconciling": "調整中",

@@ -29,7 +29,23 @@
     "restored": "Restored your unsaved draft",
     "details": "Details",
     "conflict": "This draft changed elsewhere, showing the latest version.",
-    "saveFailed": "Not saved: {{reason}}. Your changes are kept on this device."
+    "saveFailed": "Not saved: {{reason}}. Your changes are kept on this device.",
+    "noteLabel": "Deploy note",
+    "notePlaceholder": "Note for this deploy (optional)",
+    "becomes": "becomes",
+    "state": {
+      "absent": "Not there",
+      "added": "Added",
+      "running": "Running",
+      "removed": "Removed",
+      "connected": "Connected",
+      "disconnected": "Not connected",
+      "unlinked": "Not linked",
+      "linked": "Linked",
+      "unrouted": "No route",
+      "routedElsewhere": "Routed to another app",
+      "routed": "Routed here"
+    }
   },
   "appForm": {
     "title": "Add an app",

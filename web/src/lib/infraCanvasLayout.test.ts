@@ -387,4 +387,25 @@ describe('group foot and offscreen count', () => {
       ),
     ).toBe(0)
   })
+
+  it('counts against the margin free rect so a card just past the edge shows', () => {
+    const size = { width: 800, height: 600 }
+    const none = new Set<string>()
+    const zoomed = { x: 0, y: 0, scale: 8 }
+    const tight = countOffscreen(
+      nodes,
+      positions,
+      visibleWorldRect(zoomed, size, 0),
+      size,
+      none,
+    )
+    const padded = countOffscreen(
+      nodes,
+      positions,
+      visibleWorldRect(zoomed, size, 120),
+      size,
+      none,
+    )
+    expect(tight).toBeGreaterThanOrEqual(padded)
+  })
 })

@@ -90,6 +90,12 @@
     "network_rx_bytes": "网络入站",
     "network_tx_bytes": "网络出站"
   },
+  "alert": {
+    "create": "创建告警",
+    "noMetric": "此时间范围内没有可作为告警依据的数据。",
+    "noLogApp": "日志告警按应用设置。请将结果缩小到一个应用后再创建。",
+    "logName": "{{app}} 中的错误"
+  },
   "blocks": {
     "pin": "添加到仪表板",
     "metrics": "{{app}} 的指标",

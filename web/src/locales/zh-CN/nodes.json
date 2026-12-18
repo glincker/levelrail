@@ -1465,5 +1465,18 @@
     "macPlaceholder": "aa:bb:cc:dd:ee:ff",
     "lastWake": "上次唤醒 {{at}}",
     "target": "将唤醒 {{mac}}"
+  },
+  "sshFailure": {
+    "auth": "服务器拒绝了 SSH 密钥或密码。请检查用户名，并确认密钥在其 authorized_keys 中。",
+    "unreachable": "控制平面无法通过 SSH 端口连接到服务器。请检查地址、端口和防火墙。",
+    "hostKey": "服务器的主机密钥自验证后已发生变化。重试前请先向服务器所有者确认新密钥。",
+    "os": "此服务器未运行 Linux。只有 Linux 服务器可以加入。",
+    "arch": "不支持此服务器的 CPU。请使用 amd64 或 arm64 服务器。",
+    "systemd": "此 Linux 发行版没有 systemd。请使用基于 systemd 的发行版，如 Ubuntu 或 Debian。",
+    "docker": "无法在服务器上安装或启动 Docker。原因通常可在 Docker 服务日志中找到。",
+    "sudo": "该 SSH 用户无法在不输入密码的情况下运行 sudo。请使用 root，或允许该用户免密码使用 sudo。",
+    "enrollTimeout": "服务器已完成设置，但其代理一直没有上线。请检查它能否访问此控制平面的地址。",
+    "tryCommand": "在你的电脑上运行以下命令进行检查：",
+    "fallback": "预配失败。"
   }
 }
