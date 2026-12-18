@@ -13,6 +13,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"os"
 	"slices"
 	"strconv"
 	"strings"
@@ -3059,13 +3060,35 @@ func (c *Controller) waitReady(ctx context.Context, state *docker.ContainerState
 		go watchPortMismatch(probeCtx, c.runtime, state.ID, desired.Port, cfg.Interval, crashErr)
 	}
 	inspector, ok := c.runtime.(docker.ExitStateInspector)
-	if !ok {
-		return c.awaitReady(ctx, desired, state.Name, readyErr, crashErr)
+	if ok {
+		go watchForCrash(probeCtx, inspector, state.Name, cfg.Interval, crashErr)
 	}
 
-	go watchForCrash(probeCtx, inspector, state.Name, cfg.Interval, crashErr)
+	err = c.awaitReady(ctx, desired, state.Name, readyErr, crashErr)
+	return c.withPortHint(ctx, err, state, desired, cfg)
+}
 
-	return c.awaitReady(ctx, desired, state.Name, readyErr, crashErr)
+// withPortHint adds the probed port and the real listeners to a plain
+// readiness timeout. Crashes, superseded waits and confirmed mismatches
+// already carry their own cause.
+func (c *Controller) withPortHint(ctx context.Context, err error, state *docker.ContainerState, desired *store.DesiredService, cfg probe.Config) error {
+	var crash *readinessCrashError
+	var mismatch *portMismatchError
+	if err == nil || desired.Port <= 0 || cfg.IsExec() || errors.Is(err, errSuperseded) || errors.As(err, &crash) || errors.As(err, &mismatch) {
+		return err
+	}
+	// The hint execs into the container after the budget ran out, so it gets the
+	// app's own per-check timeout: a frozen container must not stall the pass.
+	limit := cfg.Timeout
+	if limit <= 0 {
+		limit = probe.LimitsFromEnv(os.LookupEnv).DefaultTimeout
+	}
+	hctx, cancel := context.WithTimeout(ctx, limit)
+	defer cancel()
+	if hint := portFailureHint(hctx, c.runtime, state.ID, desired.Port); hint != "" {
+		return fmt.Errorf("%w: %s", err, hint)
+	}
+	return err
 }
 
 // awaitReady waits for the readiness or crash verdict. On an unpinned port it

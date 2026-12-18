@@ -193,7 +193,7 @@ func (rt *Router) accessPolicyMiddleware(next http.Handler) http.Handler {
 		ctx := r.Context()
 		rules, err := rt.effectiveRules(ctx, sub.userID)
 		if err != nil {
-			rt.logger.Error("api: session policy unavailable, refusing", slog.String("user_id", sub.userID), slog.String("error", err.Error()))
+			rt.policyLog(err)("api: session policy unavailable, refusing", slog.String("user_id", sub.userID), slog.String("error", err.Error()))
 			writePolicyRefusal(w, http.StatusServiceUnavailable, "session_policy_unavailable", "the session policy could not be evaluated")
 			return
 		}
@@ -213,7 +213,7 @@ func (rt *Router) checkSessionRules(w http.ResponseWriter, r *http.Request, sub 
 	now := time.Now()
 	act, err := rt.accessPolicy.GetSessionActivity(ctx, sub.sessionID)
 	if err != nil {
-		rt.logger.Error("api: session activity unavailable, refusing", slog.String("user_id", sub.userID), slog.String("error", err.Error()))
+		rt.policyLog(err)("api: session activity unavailable, refusing", slog.String("user_id", sub.userID), slog.String("error", err.Error()))
 		writePolicyRefusal(w, http.StatusServiceUnavailable, "session_policy_unavailable", "the session policy could not be evaluated")
 		return false
 	}
@@ -242,7 +242,7 @@ func (rt *Router) checkSessionRules(w http.ResponseWriter, r *http.Request, sub 
 	}
 	ok, err := rt.hasSecondFactor(ctx, sub.userID)
 	if err != nil {
-		rt.logger.Error("api: second factor lookup failed, refusing", slog.String("user_id", sub.userID), slog.String("error", err.Error()))
+		rt.policyLog(err)("api: second factor lookup failed, refusing", slog.String("user_id", sub.userID), slog.String("error", err.Error()))
 		writePolicyRefusal(w, http.StatusServiceUnavailable, "session_policy_unavailable", "the session policy could not be evaluated")
 		return false
 	}
@@ -262,7 +262,7 @@ func (rt *Router) enforceSessionCap(w http.ResponseWriter, r *http.Request, sub 
 	ctx := r.Context()
 	list, err := rt.libSessions.ListUserSessions(ctx, sub.userID, sub.token)
 	if err != nil {
-		rt.logger.Error("api: session cap check failed, refusing", slog.String("user_id", sub.userID), slog.String("error", err.Error()))
+		rt.policyLog(err)("api: session cap check failed, refusing", slog.String("user_id", sub.userID), slog.String("error", err.Error()))
 		rt.policyCapChecks.forget(sub.sessionID)
 		writePolicyRefusal(w, http.StatusServiceUnavailable, "session_policy_unavailable", "the session policy could not be evaluated")
 		return false
@@ -306,4 +306,12 @@ func (rt *Router) enforceSessionCap(w http.ResponseWriter, r *http.Request, sub 
 		writePolicyRefusal(w, http.StatusConflict, verdict, "the session limit for your account is reached: end another session, then sign in again")
 	}
 	return false
+}
+
+// policyLog keeps browser aborts out of ERROR: the request is still refused either way.
+func (rt *Router) policyLog(err error) func(string, ...any) {
+	if clientGone(err) {
+		return rt.logger.Debug
+	}
+	return rt.logger.Error
 }
