@@ -168,6 +168,34 @@
     "hosts_other": "{{count}} Hosts",
     "more": "Weitere Aktionen für {{name}}",
     "noMatch": "Kein Zertifikat passt zu diesem Filter.",
-    "listLabel": "Hochgeladene Zertifikate"
+    "listLabel": "Hochgeladene Zertifikate",
+    "usedByDashboard": "Dashboard",
+    "usedByDashboardApps_one": "Dashboard und {{count}} App Host",
+    "usedByApps_one": "{{count}} App Host",
+    "usedByDashboardApps_other": "Dashboard und {{count}} App Hosts",
+    "usedByApps_other": "{{count}} App Hosts"
+  },
+  "dashboard": {
+    "heading": "Dashboard Zertifikat",
+    "assign": "Für Dashboard nutzen",
+    "assignLabel": "{{name}} für das Dashboard nutzen",
+    "title": "{{name}} für das Dashboard verwenden",
+    "description": "Der Dashboard Host muss ein Name sein, den dieses Zertifikat abdeckt. Nach dem Wechsel prüft ein Handshake und setzt bei Fehlern zurück.",
+    "confirm": "Zertifikat nutzen",
+    "pending": "Wird umgestellt",
+    "done": "{{name}} bedient jetzt das Dashboard unter {{domain}}",
+    "hostLabel": "Dashboard Host",
+    "hostPlaceholder": "levelrail.corp.example",
+    "hostHint": "Leer lassen, um einen abgedeckten Namen zu wählen.",
+    "sourceOwnNamed": "Eigenes Zertifikat: {{name}}",
+    "useSuggested": "{{name}} für {{domain}} nutzen",
+    "useMine": "Mein Zertifikat nutzen",
+    "source": {
+      "own_certificate": "Eigenes Zertifikat",
+      "app_upload": "Für diesen Host hochgeladen",
+      "automatic": "Automatisch (Let's Encrypt)",
+      "internal_ca": "Interne CA",
+      "none": "Noch keine Dashboard Domain"
+    }
   }
 }

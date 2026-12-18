@@ -4,6 +4,7 @@ package runtimesettings
 const KeyIngressAllowLocalDomains = "ingress.allow_local_domains"
 
 func init() {
+	// ref: d530f3664302
 	Register(Definition{
 		Key: KeyIngressAllowLocalDomains, Category: CategoryNetworking, Kind: KindBool, Default: "true",
 		Apply:       ApplyLive,

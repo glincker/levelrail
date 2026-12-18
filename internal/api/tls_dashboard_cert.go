@@ -62,6 +62,7 @@ type dashboardCertSuggestion struct {
 // dashboardDomainFor picks the dashboard host a certificate should serve: a
 // current host it already covers, else its first exact name, else a name under its wildcard.
 func dashboardDomainFor(sans []string, current ...string) string {
+	// ref: f62f4c013fff
 	cert := []ingress.LibraryCert{{ID: "c", SANs: sans}}
 	label := ""
 	for _, h := range current {

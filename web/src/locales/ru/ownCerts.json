@@ -174,6 +174,38 @@
     "hosts_many": "{{count}} хостов",
     "more": "Другие действия для {{name}}",
     "noMatch": "Ни один сертификат не подходит под фильтр.",
-    "listLabel": "Загруженные сертификаты"
+    "listLabel": "Загруженные сертификаты",
+    "usedByDashboard": "Панель",
+    "usedByDashboardApps_one": "Панель и {{count}} хост приложения",
+    "usedByApps_one": "{{count}} хост приложения",
+    "usedByDashboardApps_few": "Панель и {{count}} хоста приложений",
+    "usedByApps_few": "{{count}} хоста приложений",
+    "usedByDashboardApps_many": "Панель и {{count}} хостов приложений",
+    "usedByApps_many": "{{count}} хостов приложений",
+    "usedByDashboardApps_other": "Панель и {{count}} хоста приложений",
+    "usedByApps_other": "{{count}} хоста приложений"
+  },
+  "dashboard": {
+    "heading": "Сертификат панели",
+    "assign": "Для панели",
+    "assignLabel": "Использовать {{name}} для панели",
+    "title": "Обслуживать панель с {{name}}",
+    "description": "Хост панели должен входить в имена этого сертификата. После переключения проверяется рукопожатие, при ошибке всё откатывается.",
+    "confirm": "Использовать сертификат",
+    "pending": "Переключение",
+    "done": "{{name}} теперь обслуживает панель на {{domain}}",
+    "hostLabel": "Хост панели",
+    "hostPlaceholder": "levelrail.corp.example",
+    "hostHint": "Оставьте пустым, чтобы выбрать покрытое имя.",
+    "sourceOwnNamed": "Свой сертификат: {{name}}",
+    "useSuggested": "Использовать {{name}} для {{domain}}",
+    "useMine": "Использовать мой сертификат",
+    "source": {
+      "own_certificate": "Свой сертификат",
+      "app_upload": "Загружен для этого хоста",
+      "automatic": "Автоматически (Let's Encrypt)",
+      "internal_ca": "Внутренний CA",
+      "none": "Домен панели не задан"
+    }
   }
 }

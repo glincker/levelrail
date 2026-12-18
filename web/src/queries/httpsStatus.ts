@@ -29,6 +29,18 @@ export interface HttpsStatus {
   // sent by the enable response and by ?preflight=true.
   preflight?: { port: number; reachable: boolean }[]
   dns_ok?: boolean
+  source?: DashboardCertSource
+  own_cert?: DashboardCertRef
+  own_cert_suggestion?: DashboardCertRef
+}
+
+export type DashboardCertSource =
+  'automatic' | 'own_certificate' | 'app_upload' | 'internal_ca'
+
+export interface DashboardCertRef {
+  cert_id: string
+  cert_name: string
+  domain: string
 }
 
 export interface EnableHttpsRequest {

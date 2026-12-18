@@ -27,6 +27,7 @@ type TLSDashboardCert struct {
 
 // UseTLSLibraryForDashboard serves a library certificate on the dashboard host.
 func (c *Client) UseTLSLibraryForDashboard(ctx context.Context, id string, req TLSDashboardCertRequest) (TLSDashboardCert, error) {
+	// ref: 9426e3c9e34a
 	var out TLSDashboardCert
 	err := c.do(ctx, http.MethodPost, tlsLibraryCertPath(id)+"/dashboard", req, &out)
 	return out, err

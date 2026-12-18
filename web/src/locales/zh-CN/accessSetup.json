@@ -152,5 +152,6 @@
       "server": "服务器",
       "app": "应用"
     }
-  }
+  },
+  "localNamesHint": "也可以使用 levelrail.corp 或 app.lan 这类本地名称：它们使用你的证书或内部 CA，绝不会发往公共 CA。"
 }

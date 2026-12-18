@@ -165,6 +165,34 @@
     "hosts_other": "{{count}} ホスト",
     "more": "{{name}} のその他の操作",
     "noMatch": "このフィルターに一致する証明書はありません。",
-    "listLabel": "アップロード済みの証明書"
+    "listLabel": "アップロード済みの証明書",
+    "usedByDashboard": "ダッシュボード",
+    "usedByDashboardApps_one": "ダッシュボードと {{count}} 件のアプリホスト",
+    "usedByApps_one": "{{count}} 件のアプリホスト",
+    "usedByDashboardApps_other": "ダッシュボードと {{count}} 件のアプリホスト",
+    "usedByApps_other": "{{count}} 件のアプリホスト"
+  },
+  "dashboard": {
+    "heading": "ダッシュボードの証明書",
+    "assign": "ダッシュボードに使う",
+    "assignLabel": "{{name}} をダッシュボードに使う",
+    "title": "{{name}} をダッシュボードで配信",
+    "description": "ダッシュボードのホストはこの証明書が対象とする名前である必要があります。切り替え後にハンドシェイクを確認し、失敗すれば元に戻します。",
+    "confirm": "証明書を使う",
+    "pending": "切り替え中",
+    "done": "{{name}} が {{domain}} でダッシュボードを配信しています",
+    "hostLabel": "ダッシュボードのホスト",
+    "hostPlaceholder": "levelrail.corp.example",
+    "hostHint": "空欄なら対象の名前を自動で選びます。",
+    "sourceOwnNamed": "独自の証明書: {{name}}",
+    "useSuggested": "{{name}} を {{domain}} に使う",
+    "useMine": "自分の証明書を使う",
+    "source": {
+      "own_certificate": "独自の証明書",
+      "app_upload": "このホスト用にアップロード済み",
+      "automatic": "自動 (Let's Encrypt)",
+      "internal_ca": "内部 CA",
+      "none": "ダッシュボードのドメイン未設定"
+    }
   }
 }

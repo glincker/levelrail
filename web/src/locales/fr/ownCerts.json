@@ -170,6 +170,34 @@
     "hosts_other": "{{count}} hôtes",
     "more": "Plus d'actions pour {{name}}",
     "noMatch": "Aucun certificat ne correspond à ce filtre.",
-    "listLabel": "Certificats téléversés"
+    "listLabel": "Certificats téléversés",
+    "usedByDashboard": "Tableau de bord",
+    "usedByDashboardApps_one": "Tableau de bord et {{count}} hôte d'app",
+    "usedByApps_one": "{{count}} hôte d'app",
+    "usedByDashboardApps_other": "Tableau de bord et {{count}} hôtes d'apps",
+    "usedByApps_other": "{{count}} hôtes d'apps"
+  },
+  "dashboard": {
+    "heading": "Certificat du tableau de bord",
+    "assign": "Utiliser pour le tableau de bord",
+    "assignLabel": "Utiliser {{name}} pour le tableau de bord",
+    "title": "Servir {{name}} sur le tableau de bord",
+    "description": "L'hôte du tableau de bord doit être un nom couvert par ce certificat. Un test de handshake suit le changement et l'annule en cas d'échec.",
+    "confirm": "Utiliser le certificat",
+    "pending": "Changement",
+    "done": "{{name}} sert maintenant le tableau de bord sur {{domain}}",
+    "hostLabel": "Hôte du tableau de bord",
+    "hostPlaceholder": "levelrail.corp.example",
+    "hostHint": "Laissez vide pour choisir un nom couvert.",
+    "sourceOwnNamed": "Certificat propre : {{name}}",
+    "useSuggested": "Utiliser {{name}} pour {{domain}}",
+    "useMine": "Utiliser mon certificat",
+    "source": {
+      "own_certificate": "Certificat propre",
+      "app_upload": "Téléversé pour cet hôte",
+      "automatic": "Automatique (Let's Encrypt)",
+      "internal_ca": "CA interne",
+      "none": "Pas encore de domaine"
+    }
   }
 }
