@@ -20,5 +20,13 @@
     "deploy": "desplegar",
     "rollback": "revertir",
     "wait": "esperar"
-  }
+  },
+  "previewLabel": "Vista previa del despliegue",
+  "previewChanges_one": "{{count}} se volvería a desplegar",
+  "previewChanges_other": "{{count}} se volverían a desplegar",
+  "previewNone": "No cambiaría nada",
+  "previewMore": "+{{count}} más",
+  "previewChange_image": "imagen",
+  "previewChange_env": "{{count}} env",
+  "previewChange_ports": "puertos"
 }

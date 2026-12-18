@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/projectdeploy"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
@@ -452,5 +453,85 @@ func TestTimelineIncludesForgeStatusesAndBindings(t *testing.T) {
 	}
 	if got[1].Status != "failed" || !strings.Contains(got[1].Title, "abcdef0") || !strings.Contains(got[1].Detail, "rate limited") {
 		t.Fatalf("failed post = %+v", got[1])
+	}
+}
+
+func TestDeployPlanStepChanges(t *testing.T) {
+	const secretVal = "sup3r-s3cret-value"
+	cases := []struct {
+		name   string
+		mutate func(s *store.DesiredService)
+		want   *projectdeploy.StepChanges
+		action string
+	}{
+		{name: "image changed", mutate: func(s *store.DesiredService) { s.Image = "nginx:2" },
+			want: &projectdeploy.StepChanges{Image: &projectdeploy.ValueChange{From: "nginx:1", To: "nginx:2"}}},
+		{name: "env added", mutate: func(s *store.DesiredService) { s.Env["D"] = secretVal },
+			want: &projectdeploy.StepChanges{EnvAdded: []string{"D"}}},
+		{name: "env removed", mutate: func(s *store.DesiredService) { delete(s.Env, "B") },
+			want: &projectdeploy.StepChanges{EnvRemoved: []string{"B"}}},
+		{name: "env changed", mutate: func(s *store.DesiredService) { s.Env["C"] = secretVal },
+			want: &projectdeploy.StepChanges{EnvChanged: []string{"C"}}},
+		{name: "port changed", mutate: func(s *store.DesiredService) { s.Port = 8080 },
+			want: &projectdeploy.StepChanges{Ports: &projectdeploy.ValueChange{From: "80", To: "8080"}}},
+		{name: "nothing changed", mutate: func(*store.DesiredService) {}},
+		{name: "rollback has no changes", action: "rollback", mutate: func(s *store.DesiredService) { s.Image = "nginx:2"; s.Port = 8080 }},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			rt, db, _ := newTimelineRouter(t)
+			ctx := context.Background()
+			base := store.DesiredService{Name: "web", Image: "nginx:1", Port: 80, Env: map[string]string{"A": "1", "B": "2", "C": "3"}}
+			if err := db.SaveDesiredService(ctx, base); err != nil {
+				t.Fatal(err)
+			}
+			snapshotFor(t, db, nil)
+			if err := db.SaveDeployAttempt(ctx, store.DeployAttempt{
+				ID: "da_1", ServiceName: "web", Image: "nginx:1", Status: store.DeployAttemptStatusSucceeded, StartedAt: time.Now().Add(-time.Hour),
+			}); err != nil {
+				t.Fatal(err)
+			}
+			svc, err := db.GetDesiredService(ctx, "web")
+			if err != nil {
+				t.Fatal(err)
+			}
+			tc.mutate(svc)
+			if err := db.SaveDesiredService(ctx, *svc); err != nil {
+				t.Fatal(err)
+			}
+			cur, err := db.GetDesiredService(ctx, "web")
+			if err != nil {
+				t.Fatal(err)
+			}
+			action := tc.action
+			if action == "" {
+				action = "deploy"
+			}
+			steps := []projectdeploy.Step{{Name: "web", Action: action}}
+			rt.annotateStepChanges(ctx, steps, map[string]store.DesiredService{"web": *cur})
+
+			got := steps[0].Changes
+			raw, err := json.Marshal(steps)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.Contains(string(raw), secretVal) {
+				t.Fatalf("env value leaked into plan JSON: %s", raw)
+			}
+			if tc.want == nil {
+				if got != nil || strings.Contains(string(raw), "changes") {
+					t.Fatalf("changes = %+v, json %s, want omitted", got, raw)
+				}
+				return
+			}
+			if got == nil {
+				t.Fatalf("changes = nil, want %+v", tc.want)
+			}
+			wantJSON, _ := json.Marshal(tc.want)
+			gotJSON, _ := json.Marshal(got)
+			if string(wantJSON) != string(gotJSON) {
+				t.Fatalf("changes = %s, want %s", gotJSON, wantJSON)
+			}
+		})
 	}
 }

@@ -26,6 +26,23 @@ type Step struct {
 	Name   string `json:"name"`
 	Level  int    `json:"level"`
 	Action string `json:"action"`
+	// Changes is filled by the API for a dry run; key names only, never values.
+	Changes *StepChanges `json:"changes,omitempty"`
+}
+
+// ValueChange is a before and after of one non secret field.
+type ValueChange struct {
+	From string `json:"from"`
+	To   string `json:"to"`
+}
+
+// StepChanges is what a deploy of one service would change.
+type StepChanges struct {
+	Image      *ValueChange `json:"image,omitempty"`
+	Ports      *ValueChange `json:"ports,omitempty"`
+	EnvAdded   []string     `json:"env_added,omitempty"`
+	EnvRemoved []string     `json:"env_removed,omitempty"`
+	EnvChanged []string     `json:"env_changed,omitempty"`
 }
 
 // Executor does the per service work, so the run logic stays free of HTTP and stores.

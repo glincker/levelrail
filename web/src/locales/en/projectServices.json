@@ -20,5 +20,13 @@
     "deploy": "deploy",
     "rollback": "rollback",
     "wait": "wait"
-  }
+  },
+  "previewLabel": "Deploy preview",
+  "previewChanges_one": "{{count}} would redeploy",
+  "previewChanges_other": "{{count}} would redeploy",
+  "previewNone": "Nothing would change",
+  "previewMore": "+{{count}} more",
+  "previewChange_image": "image",
+  "previewChange_env": "{{count}} env",
+  "previewChange_ports": "ports"
 }

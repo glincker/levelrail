@@ -20,5 +20,13 @@
     "deploy": "デプロイ",
     "rollback": "ロールバック",
     "wait": "待機"
-  }
+  },
+  "previewLabel": "デプロイのプレビュー",
+  "previewChanges_one": "{{count}} 件が再デプロイされます",
+  "previewChanges_other": "{{count}} 件が再デプロイされます",
+  "previewNone": "変更はありません",
+  "previewMore": "他 {{count}} 件",
+  "previewChange_image": "イメージ",
+  "previewChange_env": "環境変数 {{count}}",
+  "previewChange_ports": "ポート"
 }

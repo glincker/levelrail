@@ -20,5 +20,15 @@
     "deploy": "развернуть",
     "rollback": "откатить",
     "wait": "ждать"
-  }
+  },
+  "previewLabel": "Предпросмотр развёртывания",
+  "previewChanges_one": "Будет переразвёрнут {{count}}",
+  "previewChanges_other": "Будет переразвёрнуто: {{count}}",
+  "previewNone": "Ничего не изменится",
+  "previewMore": "ещё {{count}}",
+  "previewChange_image": "образ",
+  "previewChange_env": "{{count}} env",
+  "previewChange_ports": "порты",
+  "previewChanges_few": "Будут переразвёрнуты: {{count}}",
+  "previewChanges_many": "Будут переразвёрнуты: {{count}}"
 }

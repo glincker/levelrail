@@ -20,5 +20,13 @@
     "deploy": "implantar",
     "rollback": "reverter",
     "wait": "aguardar"
-  }
+  },
+  "previewLabel": "Prévia da implantação",
+  "previewChanges_one": "{{count}} seria reimplantado",
+  "previewChanges_other": "{{count}} seriam reimplantados",
+  "previewNone": "Nada mudaria",
+  "previewMore": "+{{count}} a mais",
+  "previewChange_image": "imagem",
+  "previewChange_env": "{{count}} env",
+  "previewChange_ports": "portas"
 }

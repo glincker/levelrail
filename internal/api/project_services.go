@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -43,6 +44,7 @@ type projectServiceSet struct {
 	edges []projectServiceEdge
 	refs  []startorder.Ref
 	graph startorder.Graph
+	apps  map[string]store.DesiredService
 }
 
 // loadProjectServices builds the project's service graph from stored desired state:
@@ -77,7 +79,7 @@ func (rt *Router) loadProjectServices(w http.ResponseWriter, r *http.Request) (*
 		rt.internalError(w, "api: project services: visibility", err)
 		return nil, false
 	}
-	set := &projectServiceSet{graph: startorder.Graph{}}
+	set := &projectServiceSet{graph: startorder.Graph{}, apps: map[string]store.DesiredService{}}
 	var controllers []string
 	var shown []store.DesiredService
 	for _, s := range apps {
@@ -100,6 +102,7 @@ func (rt *Router) loadProjectServices(w http.ResponseWriter, r *http.Request) (*
 	}
 	for _, s := range shown {
 		ref := startorder.App(s.Name)
+		set.apps[s.Name] = s
 		set.refs = append(set.refs, ref)
 		set.nodes = append(set.nodes, projectServiceNode{
 			Ref: ref.String(), Kind: string(ref.Kind), Name: s.Name, Replicas: s.Replicas,
@@ -241,6 +244,9 @@ func (rt *Router) runProjectAction(w http.ResponseWriter, r *http.Request, actio
 		return
 	}
 	if !req.Apply {
+		if action == projectdeploy.ActionDeploy {
+			rt.annotateStepChanges(r.Context(), steps, set.apps)
+		}
 		writeJSON(w, http.StatusOK, projectDeployResponse{Plan: steps, DryRun: true})
 		return
 	}
@@ -343,6 +349,105 @@ func (e *projectExecutor) WaitHealthy(ctx context.Context, ref startorder.Ref, t
 		case <-ctx.Done():
 			return ctx.Err()
 		case <-time.After(e.poll):
+		}
+	}
+}
+
+// annotateStepChanges adds image, env key and port differences to deploy steps; names only, no values.
+func (rt *Router) annotateStepChanges(ctx context.Context, steps []projectdeploy.Step, apps map[string]store.DesiredService) {
+	for i := range steps {
+		svc, ok := apps[steps[i].Name]
+		if !ok || steps[i].Action != "deploy" {
+			continue
+		}
+		steps[i].Changes = rt.stepChanges(ctx, svc)
+	}
+}
+
+func (rt *Router) stepChanges(ctx context.Context, svc store.DesiredService) *projectdeploy.StepChanges {
+	var out projectdeploy.StepChanges
+	if last := rt.lastSucceededImage(ctx, svc.Name); last != "" && unpinnedRef(last) != unpinnedRef(svc.Image) {
+		out.Image = &projectdeploy.ValueChange{From: last, To: svc.Image}
+	}
+	var applied *store.AppliedConfig
+	if events := rt.appEvents(); events != nil {
+		applied, _ = events.GetAppliedConfig(ctx, svc.Name)
+	}
+	if applied != nil {
+		rt.envKeyChanges(ctx, svc, applied, &out)
+		if prev, ok := applied.Fields[store.AppliedFieldPort]; ok && svc.Port != 0 && prev != strconv.Itoa(svc.Port) {
+			out.Ports = &projectdeploy.ValueChange{From: prev, To: strconv.Itoa(svc.Port)}
+		}
+	}
+	if out.Image == nil && out.Ports == nil && len(out.EnvAdded)+len(out.EnvRemoved)+len(out.EnvChanged) == 0 {
+		return nil
+	}
+	return &out
+}
+
+// lastSucceededImage reads one row when the store pages, else the full history.
+func (rt *Router) lastSucceededImage(ctx context.Context, name string) string {
+	if rt.deployAttempts == nil {
+		return ""
+	}
+	if p, ok := rt.deployAttempts.(deployAttemptPager); ok {
+		id, err := p.NewestSucceededDeployAttemptID(ctx, name)
+		if err != nil || id == "" {
+			return ""
+		}
+		a, err := rt.deployAttempts.GetDeployAttempt(ctx, id)
+		if err != nil || a == nil {
+			return ""
+		}
+		return a.Image
+	}
+	list, err := rt.deployAttempts.ListDeployAttempts(ctx, name)
+	if err != nil {
+		return ""
+	}
+	var last *store.DeployAttempt
+	for i := range list {
+		a := &list[i]
+		if a.Status == store.DeployAttemptStatusSucceeded && a.Image != "" && (last == nil || a.StartedAt.After(last.StartedAt)) {
+			last = a
+		}
+	}
+	if last == nil {
+		return ""
+	}
+	return last.Image
+}
+
+// envKeyChanges classifies drifted env and secret keys as added, removed or changed; names only.
+func (rt *Router) envKeyChanges(ctx context.Context, svc store.DesiredService, applied *store.AppliedConfig, out *projectdeploy.StepChanges) {
+	pending, err := rt.computePendingChanges(ctx, svc)
+	if err != nil {
+		return
+	}
+	declared := map[string]bool{}
+	for k := range svc.Env {
+		declared[k] = true
+	}
+	for k := range svc.VaultEnv {
+		declared[k] = true
+	}
+	for _, k := range store.SecretEnvNames(svc.SecretEnv) {
+		declared[k] = true
+	}
+	for _, c := range pending.Changes {
+		if c.Kind != pendingKindEnv && c.Kind != pendingKindSecret {
+			continue
+		}
+		for _, k := range c.Keys {
+			_, was := applied.EnvHashes[k]
+			switch {
+			case !was:
+				out.EnvAdded = append(out.EnvAdded, k)
+			case !declared[k]:
+				out.EnvRemoved = append(out.EnvRemoved, k)
+			default:
+				out.EnvChanged = append(out.EnvChanged, k)
+			}
 		}
 	}
 }

@@ -20,5 +20,13 @@
     "deploy": "bereitstellen",
     "rollback": "zurückrollen",
     "wait": "warten"
-  }
+  },
+  "previewLabel": "Vorschau der Bereitstellung",
+  "previewChanges_one": "{{count}} würde neu bereitgestellt",
+  "previewChanges_other": "{{count}} würden neu bereitgestellt",
+  "previewNone": "Nichts würde sich ändern",
+  "previewMore": "+{{count}} weitere",
+  "previewChange_image": "Image",
+  "previewChange_env": "{{count}} Env",
+  "previewChange_ports": "Ports"
 }
