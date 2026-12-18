@@ -39,10 +39,16 @@ When the project has domains, an **ingress** box (kind `ingress`) points at each
 | Domain | `cert_source` | `own` (uploaded), `acme`, `internal` or `proxy`, from the [certificate](/domain-certificates) on file |
 | Domain | `cert_status`, `days_left` | The certificate's expiry status and whole days to expiry |
 | Domain | `dns_ok`, `dns_records` | Whether Levelrail created DNS records for the domain, and how many. Omitted when DNS tracking is unavailable |
+| Domain | `cert_issuer` | The public CA name (`Let's Encrypt`, or `Let's Encrypt (staging)`). Omitted for internal, uploaded and proxy certificates |
+| Domain | `cert_wildcard`, `cert_shared_count` | Whether the certificate covers a wildcard name, and how many domains you can see that use the same certificate. A wildcard certificate also matches the hosts under it, so a subdomain covered only by a wildcard certificate now gets certificate facts, which it did not before. The certificate id and serial are never returned |
+| App | `deployed`, `last_deploy_at` | Whether the app has at least one succeeded deploy, and when the newest one finished. Lets a client tell never deployed from stopped. Omitted when deploy history is unavailable |
+| App | `replicas_desired` | The replica count saved for the app. Running replicas are not part of the response |
 | Ingress | `state` | The most urgent certificate status across the domains (`healthy`, `expiring_soon`, `expired`), or `no_certificate` |
 | Ingress | `days_left` | The fewest days to expiry across the domains |
 
-Scheduled tasks and app pipelines also appear, each with a `runs_for` edge to its app (nodes of kind `cron` and `pipeline`):
+A `routing` edge from a domain to an app also carries `port` (the app's saved port) and `protocol` (`http`) when the app has a port. Nothing is probed, and other edge kinds carry neither.
+
+Scheduled tasks and pipelines also appear (nodes of kind `cron` and `pipeline`). Each has a `runs_for` edge to its app. A pipeline also gets a `runs_for` edge to every other app its deploy, promote, rollback, notify and run-job steps name, when you can read that app:
 
 | Node | Fact | Meaning |
 | --- | --- | --- |
@@ -50,7 +56,15 @@ Scheduled tasks and app pipelines also appear, each with a `runs_for` edge to it
 | Cron | `last_result`, `last_run_at` | The status and time of the last run |
 | Pipeline | `last_result`, `branch`, `last_run_at` | The status, ref and finish time of the latest run |
 
-At most `LEVELRAIL_TOPOLOGY_JOB_NODE_MAX` (default 200) cron and pipeline nodes are returned per request. Tasks and pipelines of apps you cannot read are left out.
+Which pipelines appear:
+
+| Scope | Shown when |
+| --- | --- |
+| App | You can read its app |
+| Project | On a project's topology, pipelines of that project. On the whole-install topology, only when at least one app it targets is readable by you |
+| Instance | Root callers only. On a project's topology, only when it targets an app in that project |
+
+At most `LEVELRAIL_TOPOLOGY_JOB_NODE_MAX` (default 200) cron and pipeline nodes are returned per request; pipelines are taken in ID order, so the cut is stable. A node carries only the pipeline name and last run state, never its definition, steps, env or secrets. Last runs are read for all shown pipelines in one query. Alert rules are not graph nodes, so no alert edge is drawn; a pipeline's alert trigger is visible on the pipeline itself.
 
 A fact is left out when nothing is stored for it, never guessed. Only domains and certificates you can read appear.
 

@@ -3,7 +3,13 @@ import type {
   ProjectTopologyEdge,
   ProjectTopologyNode,
 } from '../types/projectTopology'
-import { connectEnvVar, failingPath, suggestHost } from './canvasFlows'
+import type { DeployAttempt } from '../types/deployAttempt'
+import {
+  connectEnvVar,
+  deployState,
+  failingPath,
+  suggestHost,
+} from './canvasFlows'
 
 const node = (id: string, kind: string): ProjectTopologyNode =>
   ({ id, kind, label: id }) as ProjectTopologyNode
@@ -27,5 +33,26 @@ describe('canvasFlows', () => {
 
   it('suggests a host under the suffix the project already uses', () => {
     expect(suggestHost('Wiki', ['www.acme.dev'])).toBe('wiki.acme.dev')
+  })
+})
+
+describe('deployState approval and last deploy', () => {
+  it('flags a held deploy and keeps the last good time', () => {
+    const rows = [
+      {
+        id: 'b',
+        status: 'awaiting_approval',
+        started_at: '2026-12-02T00:00:00Z',
+      },
+      {
+        id: 'a',
+        status: 'succeeded',
+        started_at: '2026-12-01T00:00:00Z',
+        finished_at: '2026-12-01T00:05:00Z',
+      },
+    ] as DeployAttempt[]
+    const s = deployState(rows)
+    expect(s?.awaitingApproval).toBe(true)
+    expect(s?.lastDeployAt).toBe('2026-12-01T00:05:00Z')
   })
 })

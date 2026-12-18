@@ -106,7 +106,8 @@
     "pending": "Ожидает",
     "refused": "Отклонён",
     "awaiting_approval": "Ждёт одобрения",
-    "unknown": "Неизвестно"
+    "unknown": "Неизвестно",
+    "deployedDown": "Развернуто, не работает"
   },
   "duration": "{{minutes}} мин {{seconds}} с",
   "wiring": {

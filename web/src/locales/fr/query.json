@@ -48,6 +48,10 @@
     "title": "Lancez une requête",
     "body": "Choisissez une source, réglez les filtres et appuyez sur Lancer la requête."
   },
+  "needApp": {
+    "title": "Choisissez une app à interroger",
+    "body": "Accès, métriques, traces et changements sont propres à chaque app. Choisissez-en une ci-dessus pour lancer la requête."
+  },
   "off": {
     "dns": {
       "title": "Le journal des requêtes DNS est désactivé",
@@ -109,7 +113,8 @@
     "name": "Nom du tableau de bord",
     "save": "Enregistrer le tableau de bord",
     "saved": "Enregistré dans vos tableaux de bord.",
-    "error": "Impossible d'enregistrer le tableau de bord. Réessayez."
+    "error": "Impossible d'enregistrer le tableau de bord. Réessayez.",
+    "view": "Voir le tableau de bord"
   },
   "saved": {
     "title": "Requêtes enregistrées",

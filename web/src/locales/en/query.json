@@ -48,6 +48,10 @@
     "title": "Run a query",
     "body": "Pick a source, set the filters and press Run query."
   },
+  "needApp": {
+    "title": "Pick an app to search",
+    "body": "Access, metrics, traces and changes are per app. Choose one above to run this query."
+  },
   "off": {
     "dns": {
       "title": "DNS query log is off",
@@ -109,7 +113,8 @@
     "name": "Dashboard name",
     "save": "Save dashboard",
     "saved": "Saved to your dashboards.",
-    "error": "Could not save the dashboard. Try again."
+    "error": "Could not save the dashboard. Try again.",
+    "view": "View dashboard"
   },
   "saved": {
     "title": "Saved queries",

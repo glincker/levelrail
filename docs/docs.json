@@ -310,6 +310,7 @@
               "build-patches",
               "time-travel",
               "canvas-and-dashboard-views",
+              "canvas-mode",
               "container-manager",
               "microservices",
               "deploy-contexts"

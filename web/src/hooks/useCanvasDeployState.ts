@@ -16,7 +16,9 @@ export function useCanvasDeployState(
   // byApp is rebuilt every render, so memo on the derived values only.
   const key = states
     .map((s) =>
-      s ? `${s.runningId ?? ''}:${s.failed ? 1 : 0}:${s.rollbackTo ?? ''}` : '',
+      s
+        ? `${s.runningId ?? ''}:${s.failed ? 1 : 0}:${s.rollbackTo ?? ''}:${s.awaitingApproval ? 1 : 0}:${s.lastDeployAt ?? ''}`
+        : '',
     )
     .join(',')
   return useMemo(

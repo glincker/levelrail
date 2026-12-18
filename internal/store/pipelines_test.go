@@ -123,3 +123,23 @@ func TestCreatePipelineNeverReplaces(t *testing.T) {
 		t.Fatalf("stored pipeline = %+v, %v", got, err)
 	}
 }
+
+func TestLatestPipelineRunsBatch(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	now := time.Now().UTC()
+	for _, id := range []string{"a", "b"} {
+		if _, err := db.SavePipeline(ctx, Pipeline{ID: id, AppName: "app-" + id, Name: "ci", YAML: "y", Enabled: true, CreatedAt: now, UpdatedAt: now}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for i, st := range []string{"old", "new"} {
+		if _, err := db.CreatePipelineRun(ctx, PipelineRun{ID: "r" + st, PipelineID: "a", AppName: "app-a", TriggerKind: "manual", Ref: st, Definition: "y", CreatedAt: now.Add(time.Duration(i) * time.Second)}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got, err := db.LatestPipelineRuns(ctx, []string{"a", "b"})
+	if err != nil || len(got) != 1 || got["a"].Ref != "new" {
+		t.Fatalf("latest = %+v err %v", got, err)
+	}
+}

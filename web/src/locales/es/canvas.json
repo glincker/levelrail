@@ -319,6 +319,7 @@
         "metrics": "Las métricas de la base de datos aún no están en el panel. Ábrelas en la página clásica.",
         "settings": "Los ajustes de la base de datos aún no están en el panel. Ábrelos en la página clásica."
       }
-    }
+    },
+    "allTabs": "Todas las pestañas"
   }
 }

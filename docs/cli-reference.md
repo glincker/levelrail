@@ -699,6 +699,13 @@ levelrail-cli apps projects env-set <id> --var KEY=VALUE [--var KEY=VALUE ...] [
 levelrail-cli apps projects topology <id> [flags]
 levelrail-cli apps projects apps <id> [flags]
 levelrail-cli apps projects databases <id> [flags]
+levelrail-cli apps projects groups list <project> [flags]
+levelrail-cli apps projects groups create <project> <name> [flags]
+levelrail-cli apps projects groups rename <project> <group> <new-name> [flags]
+levelrail-cli apps projects groups move <project> <group> <position> [flags]
+levelrail-cli apps projects groups delete <project> <group> [flags]
+levelrail-cli apps projects groups assign <project> <group> <app|database> <name> [flags]
+levelrail-cli apps projects groups unassign <project> <group> <app|database> <name> [flags]
 levelrail-cli apps environments ladder <project-id> [flags]
 levelrail-cli apps environments create <project-id> --name NAME [--protected] [flags]
 levelrail-cli apps environments list <project-id> [flags]
@@ -727,6 +734,7 @@ levelrail-cli apps clear-environment <name> [flags]
 - Shared env vars layer in this order: organization, then project, then environment, then the app's own env, each overriding the one before. `env-set` replaces that scope's shared env vars. For per scope secrets see [Shared env](#shared-env).
 - A protected environment requires `--confirm` (or an interactive yes) on `apps deploy`, `apps rollback` and `apps promote` targeting an app tagged with it, and routes the deploy through [deploy approvals](#deploy-history-approvals-and-automation).
 - `apps environments clone-preview` shows what cloning would create without applying it; `env-diff` diffs two environments' resolved effective env vars.
+- `apps projects groups` manages folders for apps and databases inside one project, used by [Canvas mode](/canvas-mode). `<group>` is a name or an id; a name that matches more than one group is refused, so use the id. Deleting a group keeps its apps and databases.
 - `apps projects topology` prints a diagram ready graph of a project's apps, databases and volumes. See [Projects and organizations](/projects-and-organizations).
 
 ## Tags

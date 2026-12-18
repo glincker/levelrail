@@ -178,7 +178,13 @@
     "rollback": "Revertir",
     "confirmRollback": "Confirmar reversión",
     "rolledBack": "Revirtiendo {{name}}",
-    "rollbackFailed": "La reversión falló"
+    "rollbackFailed": "La reversión falló",
+    "pendingApproval": "Aprobación pendiente",
+    "viewApproval": "Ver aprobación",
+    "noPermission": "No tienes permiso para desplegar",
+    "rollingBack": "Revirtiendo",
+    "retryRollback": "Reintentar reversión",
+    "lastGood": "Último despliegue correcto {{time}}"
   },
   "flows": {
     "cancel": "Cancelar",
@@ -213,5 +219,11 @@
     "healthy": "{{healthy}} de {{total}} en buen estado",
     "failing": "Con fallos: {{names}}",
     "exit": "Salir de pantalla"
+  },
+  "group": {
+    "members_one": "{{count}} miembro",
+    "members_other": "{{count}} miembros",
+    "collapse": "Contraer el grupo {{name}}",
+    "expand": "Expandir el grupo {{name}}, {{members}}, {{status}}"
   }
 }

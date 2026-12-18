@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Outlet, useRouterState } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { ChevronDownGlassIcon, SearchGlassIcon } from '@thesvg/ui-react'
@@ -89,8 +89,19 @@ function ProjectTabs({ id }: { id: string }) {
       ((s.location.search as Record<string, unknown>).tab as string) ||
       'architecture',
   })
+  const nav = useRef<HTMLElement>(null)
+  // A narrow bar scrolls, so keep the current tab in view.
+  useEffect(() => {
+    nav.current
+      ?.querySelector<HTMLElement>('[aria-current="page"]')
+      ?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' })
+  }, [active])
   return (
-    <nav aria-label={t('shell.top.tabs')} className="flex items-center gap-0.5">
+    <nav
+      ref={nav}
+      aria-label={t('shell.top.tabs')}
+      className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
       {TABS.map((tab) => (
         <Link
           key={tab}
@@ -99,7 +110,7 @@ function ProjectTabs({ id }: { id: string }) {
           search={{ tab } as never}
           aria-current={active === tab ? 'page' : undefined}
           className={cn(
-            'rounded-md px-2.5 py-1.5 text-sm text-muted-foreground outline-hidden hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
+            'shrink-0 whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm text-muted-foreground outline-hidden max-md:py-3 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
             active === tab && 'bg-state-accent/10 text-foreground',
           )}
         >
@@ -118,11 +129,11 @@ export function CanvasShell({ onSearch }: { onSearch: () => void }) {
   const immersive = useCanvasImmersive(projectId)
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="flex h-12 shrink-0 items-center gap-3 overflow-x-auto border-b border-border bg-background px-3">
+      <header className="flex h-12 shrink-0 items-center gap-3 overflow-hidden border-b border-border bg-background px-3">
         <Link
           to="/projects"
           aria-label={t('shell.top.home')}
-          className="shrink-0 rounded-md outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+          className="shrink-0 rounded-md outline-hidden focus-visible:ring-2 focus-visible:ring-ring max-sm:hidden"
         >
           <BrandWordmark width={84} height={28} />
         </Link>
@@ -134,7 +145,7 @@ export function CanvasShell({ onSearch }: { onSearch: () => void }) {
         ) : (
           <span className="text-sm font-medium">{t('shell.top.projects')}</span>
         )}
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex shrink-0 items-center gap-1">
           <Button
             variant="ghost"
             size="icon"

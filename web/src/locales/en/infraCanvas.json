@@ -178,7 +178,13 @@
     "rollback": "Roll back",
     "confirmRollback": "Confirm roll back",
     "rolledBack": "Rolling back {{name}}",
-    "rollbackFailed": "Roll back failed"
+    "rollbackFailed": "Roll back failed",
+    "pendingApproval": "Pending approval",
+    "viewApproval": "View approval",
+    "noPermission": "You do not have permission to deploy",
+    "rollingBack": "Rolling back",
+    "retryRollback": "Retry roll back",
+    "lastGood": "Last good deploy {{time}}"
   },
   "flows": {
     "cancel": "Cancel",
@@ -213,5 +219,11 @@
     "healthy": "{{healthy}} of {{total}} healthy",
     "failing": "Failing: {{names}}",
     "exit": "Exit wall"
+  },
+  "group": {
+    "members_one": "{{count}} member",
+    "members_other": "{{count}} members",
+    "collapse": "Collapse group {{name}}",
+    "expand": "Expand group {{name}}, {{members}}, {{status}}"
   }
 }

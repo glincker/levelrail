@@ -25,6 +25,7 @@ import type {
   ProjectTopologyNode,
 } from '../../types/projectTopology'
 import { useDatabases } from '@/queries/databases'
+import { useProjectGroups } from '@/queries/projectGroups'
 import { useInfraCanvas } from '../../hooks/useInfraCanvas'
 import { useCanvasPinch } from '../../hooks/useCanvasPinch'
 import { useCanvasDeployState } from '../../hooks/useCanvasDeployState'
@@ -38,9 +39,14 @@ import {
   brandOfNode,
   buildCanvasView,
   canvasHeightClass,
+  collapseEdges,
+  groupDefs,
+  groupFrames,
+  groupNodeId,
   healthOf,
   lodOf,
   nodeIntersects,
+  orderForGroups,
   visibleWorldRect,
   NODE_HEIGHT,
   NODE_WIDTH,
@@ -52,6 +58,8 @@ import {
 import { InfraCanvasBands } from './InfraCanvasBands'
 import { InfraCanvasConnectHandle } from './InfraCanvasConnectHandle'
 import { InfraCanvasEdges } from './InfraCanvasEdges'
+import { InfraCanvasGroups } from './InfraCanvasGroups'
+import { useCollapsedGroups } from './useCollapsedGroups'
 import { InfraCanvasInspector } from './InfraCanvasInspector'
 import { InfraCanvasMinimap } from './InfraCanvasMinimap'
 import { InfraCanvasModeControl } from './InfraCanvasModeControl'
@@ -63,6 +71,8 @@ import {
 } from '../canvas/inspector/inspectorTabs'
 import type { ViewContext } from '../../lib/viewContext'
 import { cn } from '@/lib/utils'
+import { useIsMobile } from '@/hooks/use-mobile'
+import { narrowFitViewport } from './narrowFit'
 import { SHEET_DOCK_QUERY, panToClearSheet } from '../canvasShell/sheetDock'
 
 const SHEET_PAN_MARGIN = 24
@@ -103,6 +113,7 @@ export function InfraCanvas({
   onMapModeChange,
   leftRail = false,
   dockOpen = false,
+  activeResource,
 }: {
   projectId: string
   graph: ProjectTopologyGraph
@@ -135,6 +146,8 @@ export function InfraCanvas({
   leftRail?: boolean
   // A resource sheet is docked on the right and the host narrows the map.
   dockOpen?: boolean
+  // The open resource sheet as kind:name, so its node is ringed.
+  activeResource?: string
 }) {
   const t = useUntypedNamespaceT('infraCanvas')
   const containerRef = useRef<HTMLDivElement>(null)
@@ -150,9 +163,19 @@ export function InfraCanvas({
     () => buildCanvasView(fullGraph, showInfra),
     [fullGraph, showInfra],
   )
-  const graph = canvasView.graph
+  const groupList = useProjectGroups(projectId).data
+  const defs = useMemo(
+    () => groupDefs(groupList ?? [], canvasView.graph),
+    [groupList, canvasView.graph],
+  )
+  const graph = useMemo(
+    () => orderForGroups(canvasView.graph, defs),
+    [canvasView.graph, defs],
+  )
+  const { collapsed, toggle: toggleGroup } = useCollapsedGroups(projectId)
   const bands = useMemo(() => bandLayout(graph).bands, [graph])
   const facts = useCanvasNodeFacts(fullGraph)
+  const isMobile = useIsMobile()
   const c = useInfraCanvas(
     projectId,
     graph,
@@ -160,6 +183,10 @@ export function InfraCanvas({
     layerRef,
     placements,
     fullscreen || leftRail ? INSET_FULLSCREEN : INSET,
+    {
+      holdFit: dockOpen && !isMobile,
+      fitWith: isMobile ? narrowFitViewport : undefined,
+    },
   )
   const wall = mapMode === 'wall'
   const locked = mapMode !== 'edit'
@@ -221,36 +248,66 @@ export function InfraCanvas({
       failingPath(graph.nodes, graph.edges, (n) => healthOf(n) === 'failed'),
     [graph],
   )
+  const frames = useMemo(
+    () => groupFrames(defs, c.positions, nodesById, collapsed),
+    [defs, c.positions, nodesById, collapsed],
+  )
+  const foldedIds = useMemo(() => {
+    const out = new Set<string>()
+    for (const d of defs)
+      if (collapsed.has(d.id)) for (const id of d.memberIds) out.add(id)
+    return out
+  }, [defs, collapsed])
+  const railEdges = useMemo(
+    () => collapseEdges(graph.edges, defs, collapsed),
+    [graph.edges, defs, collapsed],
+  )
+  // Collapsed cards take part in edge routing like nodes.
+  const railPositions = useMemo(() => {
+    const out: CanvasPositions = { ...c.positions }
+    for (const f of frames)
+      if (f.collapsed) out[groupNodeId(f.id)] = { x: f.rect.x, y: f.rect.y }
+    return out
+  }, [c.positions, frames])
   const visibleNodes = useMemo(
     () =>
       graph.nodes.filter((n) => {
+        if (foldedIds.has(n.id)) return false
         const p = c.positions[n.id]
         return n.id === selectedId || (p && nodeIntersects(p, c.worldRect))
       }),
-    [graph.nodes, c.positions, c.worldRect, selectedId],
+    [graph.nodes, c.positions, c.worldRect, selectedId, foldedIds],
   )
-  const visibleIds = useMemo(
-    () => new Set(visibleNodes.map((n) => n.id)),
-    [visibleNodes],
-  )
+  const visibleIds = useMemo(() => {
+    const out = new Set(visibleNodes.map((n) => n.id))
+    for (const f of frames)
+      if (f.collapsed && nodeIntersects(f.rect, c.worldRect))
+        out.add(groupNodeId(f.id))
+    return out
+  }, [visibleNodes, frames, c.worldRect])
   const screenRect = useMemo(
     () => visibleWorldRect(c.view, c.size, 0),
     [c.view, c.size],
   )
   const lod = lodOf(c.view.scale)
-  const hidden = graph.nodes.length - visibleNodes.length
+  const hidden = graph.nodes.length - foldedIds.size - visibleNodes.length
   const selected = selectedId ? nodesById.get(selectedId) : undefined
 
   // The shell shrinks the map for a docked sheet: refit into what is left, restore on close.
   const before = useRef<Viewport | null>(null)
   const openedId = useRef<string | null>(null)
   const dockWait = useRef<'open' | 'close' | null>(null)
+  const wasAuto = useRef(false)
   const dockPrev = useRef(dockOpen)
   useEffect(() => {
     if (dockPrev.current === dockOpen) return
     dockPrev.current = dockOpen
     if (!window.matchMedia(SHEET_DOCK_QUERY).matches) return
-    dockWait.current = dockOpen ? 'open' : before.current ? 'close' : null
+    dockWait.current = dockOpen
+      ? 'open'
+      : before.current || wasAuto.current
+        ? 'close'
+        : null
   }, [dockOpen])
   const { restoreView, panBy, touched } = c
   const liveView = c.view
@@ -259,11 +316,10 @@ export function InfraCanvas({
     const wait = dockWait.current
     if (!wait || sizeW === 0) return
     dockWait.current = null
-    // Untouched maps follow the auto fit on their own; only a user view needs the round trip.
-    if (!touched) {
-      before.current = null
-    } else if (wait === 'open') {
-      before.current = liveView
+    if (wait === 'open') {
+      // An untouched map keeps its zoom while docked (holdFit) and refits on close.
+      before.current = touched ? liveView : null
+      wasAuto.current = !touched
       // Smallest pan that keeps the opened node in the narrowed map; zoom is untouched.
       const p = openedId.current ? c.positions[openedId.current] : undefined
       if (p) {
@@ -277,6 +333,9 @@ export function InfraCanvas({
         )
         if (dx !== 0) panBy(dx, 0)
       }
+    } else if (wasAuto.current) {
+      refit()
+      wasAuto.current = false
     } else if (before.current) {
       restoreView(before.current)
       before.current = null
@@ -433,9 +492,14 @@ export function InfraCanvas({
           className="absolute left-0 top-0 origin-top-left will-change-transform"
         >
           <InfraCanvasBands bands={bands} positions={c.positions} />
+          <InfraCanvasGroups
+            frames={frames}
+            scale={c.view.scale}
+            onToggle={toggleGroup}
+          />
           <InfraCanvasEdges
-            edges={graph.edges}
-            positions={c.positions}
+            edges={railEdges}
+            positions={railPositions}
             visible={visibleIds}
             highlighted={selectedId}
             facts={facts}
@@ -472,6 +536,7 @@ export function InfraCanvas({
                 lod={lod}
                 tray={canvasView.trays.get(n.id)}
                 selected={n.id === selectedId}
+                active={activeResource === `${n.kind}:${n.label}`}
                 selectedTrayId={selectedId}
                 onSelect={selectNode}
                 onMove={locked ? noopMove : c.moveNode}

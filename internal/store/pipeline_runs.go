@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -187,6 +188,39 @@ func (db *DB) ListPipelineRuns(ctx context.Context, app, pipelineID string, limi
 		args = append(args, pipelineID)
 	}
 	return db.queryPipelineRuns(ctx, where+` ORDER BY created_at DESC, number DESC LIMIT ?`, append(args, limit)...)
+}
+
+// LatestPipelineRuns returns the newest run of each given pipeline in one
+// query (number is monotonic per pipeline and indexed), with only the columns a status view needs (no definition or logs).
+func (db *DB) LatestPipelineRuns(ctx context.Context, ids []string) (map[string]PipelineRun, error) {
+	out := make(map[string]PipelineRun, len(ids))
+	if len(ids) == 0 {
+		return out, nil
+	}
+	args := make([]any, len(ids))
+	marks := make([]string, len(ids))
+	for i, id := range ids {
+		args[i], marks[i] = id, "?"
+	}
+	rows, err := db.QueryContext(ctx, `SELECT pipeline_id, status, ref, finished_at FROM (
+		SELECT pipeline_id, status, ref, finished_at, ROW_NUMBER() OVER (PARTITION BY pipeline_id ORDER BY number DESC) AS rn
+		FROM pipeline_runs WHERE pipeline_id IN (`+strings.Join(marks, ",")+`)) WHERE rn = 1`, args...)
+	if err != nil {
+		return nil, fmt.Errorf("store: latest pipeline runs: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	for rows.Next() {
+		var r PipelineRun
+		var fin sql.NullString
+		if err := rows.Scan(&r.PipelineID, &r.Status, &r.Ref, &fin); err != nil {
+			return nil, fmt.Errorf("store: latest pipeline runs: %w", err)
+		}
+		if r.FinishedAt, err = parseTimePtr(fin); err != nil {
+			return nil, fmt.Errorf("store: latest pipeline runs: %w", err)
+		}
+		out[r.PipelineID] = r
+	}
+	return out, rows.Err()
 }
 
 // LastAlertPipelineRunAt returns when an alert rule last started a run of the pipeline.

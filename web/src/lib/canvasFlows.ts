@@ -42,6 +42,10 @@ export interface CanvasDeployState {
   failedAt?: string
   // Newest succeeded attempt before the failure, the rollback target.
   rollbackTo?: string
+  // A deploy held for approval, so the strip says so instead of looking idle.
+  awaitingApproval: boolean
+  // When the newest succeeded attempt finished.
+  lastDeployAt?: string
 }
 
 // Attempts come newest first; lifecycle rows (restart, stop) are not deploys.
@@ -62,8 +66,14 @@ export function deployState(
   const good = failed
     ? rows.find((a) => a.status === 'succeeded' && a.id !== newest.id)
     : undefined
+  const lastOk = rows.find((a) => a.status === 'succeeded')
   return {
     runningId: running?.id,
+    awaitingApproval:
+      !running && rows.some((a) => a.status === 'awaiting_approval'),
+    lastDeployAt: lastOk
+      ? (lastOk.finished_at ?? lastOk.started_at)
+      : undefined,
     failed,
     failedAt: failed ? (newest.finished_at ?? newest.started_at) : undefined,
     rollbackTo: good?.id,

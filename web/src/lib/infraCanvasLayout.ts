@@ -407,3 +407,169 @@ export function buildCanvasView(
     infraHidden,
   }
 }
+
+export interface GroupInput {
+  id: string
+  name: string
+  members: { kind: string; name: string }[]
+}
+
+export interface GroupDef {
+  id: string
+  name: string
+  memberIds: string[]
+}
+
+export interface GroupFrame {
+  id: string
+  name: string
+  count: number
+  rect: Rect
+  collapsed: boolean
+  health: CanvasHealth
+}
+
+export const GROUP_PAD = 20
+export const GROUP_HEADER = 32
+// Room under the last row for the deploy strip some apps carry.
+export const GROUP_FOOT = 20
+export const groupNodeId = (id: string) => `group:${id}`
+
+// Members map to topology ids (kind:name); stale or hidden ones and empty groups drop out.
+export function groupDefs(
+  groups: readonly GroupInput[],
+  graph: ProjectTopologyGraph,
+): GroupDef[] {
+  const present = new Set(graph.nodes.map((n) => n.id))
+  const out: GroupDef[] = []
+  for (const g of groups) {
+    const memberIds = g.members
+      .map((m) => `${m.kind}:${m.name}`)
+      .filter((id) => present.has(id))
+    if (memberIds.length > 0) out.push({ id: g.id, name: g.name, memberIds })
+  }
+  return out
+}
+
+// Services band order is node order, so listing group members together makes
+// each group contiguous; data nodes still follow their first app.
+export function orderForGroups(
+  graph: ProjectTopologyGraph,
+  defs: readonly GroupDef[],
+): ProjectTopologyGraph {
+  if (defs.length === 0) return graph
+  const rank = new Map<string, number>()
+  let order = 0
+  for (const d of defs) for (const id of d.memberIds) rank.set(id, order++)
+  const none = order
+  const apps = graph.nodes.filter((n) => n.kind === 'app')
+  const sorted = [...apps].sort(
+    (a, b) => (rank.get(a.id) ?? none) - (rank.get(b.id) ?? none),
+  )
+  let next = 0
+  return {
+    ...graph,
+    nodes: graph.nodes.map((n) => (n.kind === 'app' ? sorted[next++]! : n)),
+  }
+}
+
+const HEALTH_BADNESS: Record<CanvasHealth, number> = {
+  healthy: 0,
+  idle: 1,
+  asleep: 2,
+  deploying: 3,
+  failed: 4,
+}
+
+export function worstHealth(healths: readonly CanvasHealth[]): CanvasHealth {
+  let worst: CanvasHealth = 'healthy'
+  for (const h of healths)
+    if (HEALTH_BADNESS[h] > HEALTH_BADNESS[worst]) worst = h
+  return healths.length === 0 ? 'idle' : worst
+}
+
+// Frames come straight from node positions: padded bounding box when open,
+// one node-sized card at the top left member when collapsed.
+export function groupFrames(
+  defs: readonly GroupDef[],
+  positions: CanvasPositions,
+  nodes: ReadonlyMap<string, ProjectTopologyNode>,
+  collapsed: ReadonlySet<string>,
+): GroupFrame[] {
+  const out: GroupFrame[] = []
+  for (const d of defs) {
+    const pts = d.memberIds.flatMap((id) =>
+      positions[id] ? [positions[id]] : [],
+    )
+    if (pts.length === 0) continue
+    const minX = Math.min(...pts.map((p) => p.x))
+    const minY = Math.min(...pts.map((p) => p.y))
+    const maxX = Math.max(...pts.map((p) => p.x)) + NODE_WIDTH
+    const maxY = Math.max(...pts.map((p) => p.y)) + NODE_HEIGHT
+    const isCollapsed = collapsed.has(d.id)
+    const health = worstHealth(
+      d.memberIds.flatMap((id) => {
+        const n = nodes.get(id)
+        return n ? [healthOf(n)] : []
+      }),
+    )
+    out.push({
+      id: d.id,
+      name: d.name,
+      count: d.memberIds.length,
+      collapsed: isCollapsed,
+      health,
+      rect: isCollapsed
+        ? { x: minX, y: minY, width: NODE_WIDTH, height: NODE_HEIGHT }
+        : {
+            x: minX - GROUP_PAD,
+            y: minY - GROUP_PAD - GROUP_HEADER,
+            width: maxX - minX + GROUP_PAD * 2,
+            height: maxY - minY + GROUP_PAD * 2 + GROUP_HEADER + GROUP_FOOT,
+          },
+    })
+  }
+  return out
+}
+
+// Edges into a collapsed member end at its group card; duplicates and
+// edges inside one group disappear.
+export function collapseEdges(
+  edges: readonly ProjectTopologyEdge[],
+  defs: readonly GroupDef[],
+  collapsed: ReadonlySet<string>,
+): ProjectTopologyEdge[] {
+  const to = new Map<string, string>()
+  for (const d of defs)
+    if (collapsed.has(d.id))
+      for (const id of d.memberIds) to.set(id, groupNodeId(d.id))
+  if (to.size === 0) return [...edges]
+  const seen = new Set<string>()
+  const out: ProjectTopologyEdge[] = []
+  for (const e of edges) {
+    const from = to.get(e.from) ?? e.from
+    const dest = to.get(e.to) ?? e.to
+    if (from === dest) continue
+    const key = `${from}>${dest}:${e.kind}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    out.push({ ...e, from, to: dest })
+  }
+  return out
+}
+
+export function parseCollapsedGroups(
+  raw: string | null,
+  projectId: string,
+): Set<string> {
+  if (!raw) return new Set()
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    if (typeof parsed !== 'object' || parsed === null) return new Set()
+    const list = (parsed as Record<string, unknown>)[projectId]
+    if (!Array.isArray(list)) return new Set()
+    return new Set(list.filter((v): v is string => typeof v === 'string'))
+  } catch {
+    return new Set()
+  }
+}

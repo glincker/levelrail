@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import {
   CheckGlassIcon,
   MonitorGlassIcon,
+  ContrastGlassIcon,
   MoonGlassIcon,
   SunGlassIcon,
   type UiIcon,
@@ -20,7 +21,7 @@ import { PAGE_WIDTHS, setPageWidth, usePageWidth } from '@/lib/pageWidth'
 const THEMES: { value: Theme; icon: UiIcon }[] = [
   { value: 'light', icon: SunGlassIcon },
   { value: 'dark', icon: MoonGlassIcon },
-  { value: 'oled', icon: MoonGlassIcon },
+  { value: 'oled', icon: ContrastGlassIcon },
   { value: 'system', icon: MonitorGlassIcon },
 ]
 

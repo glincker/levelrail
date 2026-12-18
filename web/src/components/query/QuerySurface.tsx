@@ -27,6 +27,14 @@ import {
   type PinnedBlock,
 } from '@/queries/queryBlocks'
 
+const SOURCES = [
+  'logs',
+  'access',
+  'dns',
+  'metrics',
+  'traces',
+  'changes',
+] as const satisfies readonly QuerySource[]
 const SINCE = ['15m', '1h', '24h'] as const
 const LEVELS = ['', 'warn', 'error'] as const
 const RCODES = ['', 'noerror', 'nxdomain', 'servfail'] as const
@@ -116,8 +124,20 @@ export function QuerySurface({
   const pin = (b: PinnedBlock) => setPinned((p) => addBlock(p, b))
   const appBound = APP_BOUND_SOURCES.includes(source)
 
+  const needApp = appBound && draft.app === ''
   let body: ReactNode
-  if (applied && source === 'metrics') {
+  if (needApp) {
+    body = (
+      <div id="query-need-app">
+        <EmptyState
+          compact
+          icon={<SearchGlassIcon size="1.4em" />}
+          title={t('needApp.title')}
+          description={t('needApp.body')}
+        />
+      </div>
+    )
+  } else if (applied && source === 'metrics') {
     body = (
       <MetricsBlock
         app={run.app}
@@ -184,18 +204,26 @@ export function QuerySurface({
 
   return (
     <section className="flex flex-col gap-3" aria-label={t('title')}>
+      <div className="sm:hidden">
+        <NativeSelect
+          aria-label={t('source')}
+          value={source}
+          onChange={(e) => setSource(e.target.value as QuerySource)}
+          className="w-full"
+        >
+          {SOURCES.map((s) => (
+            <option key={s} value={s}>
+              {t(`sources.${s}`)}
+            </option>
+          ))}
+        </NativeSelect>
+      </div>
       <SegmentedControl<QuerySource>
         aria-label={t('source')}
         value={source}
         onValueChange={setSource}
-        options={[
-          { value: 'logs', label: t('sources.logs') },
-          { value: 'access', label: t('sources.access') },
-          { value: 'dns', label: t('sources.dns') },
-          { value: 'metrics', label: t('sources.metrics') },
-          { value: 'traces', label: t('sources.traces') },
-          { value: 'changes', label: t('sources.changes') },
-        ]}
+        className="max-sm:hidden"
+        options={SOURCES.map((s) => ({ value: s, label: t(`sources.${s}`) }))}
       />
       <form className="flex flex-wrap items-end gap-3" onSubmit={submit}>
         {source === 'logs' || source === 'access' || source === 'dns' ? (
@@ -289,7 +317,11 @@ export function QuerySurface({
             ))}
           </NativeSelect>
         </Field>
-        <Button type="submit" disabled={appBound && draft.app === ''}>
+        <Button
+          type="submit"
+          disabled={needApp}
+          aria-describedby={needApp ? 'query-need-app' : undefined}
+        >
           <SearchGlassIcon size="1.4em" aria-hidden="true" />
           {t('run')}
         </Button>

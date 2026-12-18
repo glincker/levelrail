@@ -320,6 +320,7 @@
         "metrics": "Les métriques de la base ne sont pas encore dans le panneau. Ouvrez-les dans la page classique.",
         "settings": "Les paramètres de la base ne sont pas encore dans le panneau. Ouvrez-les dans la page classique."
       }
-    }
+    },
+    "allTabs": "Tous les onglets"
   }
 }

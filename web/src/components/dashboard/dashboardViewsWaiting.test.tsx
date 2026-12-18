@@ -24,4 +24,11 @@ describe('DashboardViews while the setup guide is still loading', () => {
     )
     expect(screen.getByText('start panel')).toBeTruthy()
   })
+
+  it('drops the Start tab when the page has no start content', async () => {
+    window.localStorage.setItem('dashboard.tab.v1', 'start')
+    await renderInRouter(<DashboardViews start={null} hasApps appCount={5} />)
+    expect(screen.queryByRole('tab', { name: 'Start' })).toBeNull()
+    expect(screen.getByRole('tab', { name: 'Metrics' })).toBeTruthy()
+  })
 })

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ReconcileCondition } from '../../types/deploy'
-import { deriveHeroStatus, type HeroStatusInput } from './heroStatus'
+import { appIsDown, deriveHeroStatus, type HeroStatusInput } from './heroStatus'
 
 const cond = (over: Partial<ReconcileCondition>): ReconcileCondition => ({
   Type: 'Ready',
@@ -178,5 +178,14 @@ describe('deriveHeroStatus asleep', () => {
   it('is neutral and wins over stopped', () => {
     const s = deriveHeroStatus({ ...base, suspended: true, asleep: true })
     expect(s).toEqual({ tone: 'neutral', label: 'Asleep', live: false })
+  })
+})
+
+describe('appIsDown', () => {
+  it('follows the hero: failing readiness is down, healthy is not', () => {
+    expect(appIsDown([cond({})])).toBe(false)
+    expect(appIsDown([cond({ Status: 'False', Reason: 'ProbeFailing' })])).toBe(
+      true,
+    )
   })
 })

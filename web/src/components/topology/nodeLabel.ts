@@ -1,6 +1,6 @@
 // Card titles are tight; keep the part that tells siblings apart.
-const LABEL_MAX = Number(import.meta.env.VITE_CANVAS_LABEL_MAX ?? 11)
-const HEAD_SHARE = 0.4
+const LABEL_MAX = Number(import.meta.env.VITE_CANVAS_LABEL_MAX ?? 19)
+const HEAD_SHARE = 0.45
 
 export function middleEllipsis(label: string, max = LABEL_MAX): string {
   if (label.length <= max) return label

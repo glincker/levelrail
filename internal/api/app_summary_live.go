@@ -48,8 +48,9 @@ type summaryCache struct {
 // summaryStaleFactor is how many TTLs an old value may still be shown while it refreshes.
 const summaryStaleFactor = 4
 
-// summaryColdWaitDivisor sets the short wait for never read apps as a share of the fetch timeout.
-const summaryColdWaitDivisor = 8
+// summaryColdWaitDivisor sets the wait for never read apps as a share of the fetch timeout; the full
+// timeout keeps restarts from vanishing on the first list after a server restart.
+const summaryColdWaitDivisor = 1
 
 // lookup returns a still showable value and claims the refresh when it is due and nobody else holds it.
 func (c *summaryCache) lookup(key string, now time.Time, ttl time.Duration, maxEntries int) (sig liveSignals, show, claimed bool) {

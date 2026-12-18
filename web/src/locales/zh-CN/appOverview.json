@@ -104,7 +104,8 @@
     "pending": "待处理",
     "refused": "已拒绝",
     "awaiting_approval": "等待审批",
-    "unknown": "未知"
+    "unknown": "未知",
+    "deployedDown": "已部署，未运行"
   },
   "duration": "{{minutes}} 分 {{seconds}} 秒",
   "wiring": {

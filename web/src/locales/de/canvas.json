@@ -317,6 +317,7 @@
         "metrics": "Die Datenbank-Metriken sind noch nicht im Panel. Öffne sie auf der klassischen Seite.",
         "settings": "Die Datenbank-Einstellungen sind noch nicht im Panel. Öffne sie auf der klassischen Seite."
       }
-    }
+    },
+    "allTabs": "Alle Tabs"
   }
 }

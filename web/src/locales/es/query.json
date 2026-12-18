@@ -48,6 +48,10 @@
     "title": "Ejecuta una consulta",
     "body": "Elige una fuente, define los filtros y pulsa Ejecutar consulta."
   },
+  "needApp": {
+    "title": "Elige una app para buscar",
+    "body": "Acceso, métricas, trazas y cambios son por app. Elige una arriba para ejecutar la consulta."
+  },
   "off": {
     "dns": {
       "title": "El log de consultas DNS está desactivado",
@@ -109,7 +113,8 @@
     "name": "Nombre del panel",
     "save": "Guardar panel",
     "saved": "Guardado en tus paneles.",
-    "error": "No se pudo guardar el panel. Inténtalo de nuevo."
+    "error": "No se pudo guardar el panel. Inténtalo de nuevo.",
+    "view": "Ver panel"
   },
   "saved": {
     "title": "Consultas guardadas",

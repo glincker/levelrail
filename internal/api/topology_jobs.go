@@ -1,12 +1,14 @@
 package api
 
 import (
+	"context"
 	"net/http"
 	"os"
 	"sort"
 	"strconv"
 	"time"
 
+	"github.com/glincker/levelrail/internal/pipeline"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/cronexpr"
 )
@@ -63,11 +65,57 @@ func nextCronRun(t store.ScheduledTask, now time.Time) *time.Time {
 	return &n
 }
 
+// topologyJobScope says which pipeline scopes a request may show. ProjectID
+// is set on the project route; Global marks the whole-install route. Sees is
+// the caller's owner check for project and instance pipelines (nil denies).
+type topologyJobScope struct {
+	ProjectID string
+	Global    bool
+	Sees      func(scope, projectID string) bool
+}
+
+// latestRunsFunc returns the newest run per pipeline ID from one batch read.
+type latestRunsFunc func(ids []string) map[string]store.PipelineRun
+
+// pipelineTargets are the visible apps a pipeline definition deploys or
+// touches. A definition that does not parse contributes none.
+func pipelineTargets(p store.Pipeline, visible map[string]bool) []string {
+	def, err := pipeline.Parse([]byte(p.YAML))
+	if err != nil {
+		return nil
+	}
+	own := store.PipelineOwnerApp(p.AppName)
+	var out []string
+	for _, a := range pipeline.TargetApps(def, own) {
+		if visible[a] {
+			out = append(out, a)
+		}
+	}
+	return out
+}
+
+// pipelineOwnerAllowed runs the cheap checks before any YAML is parsed. Project
+// and instance pipelines need the caller's owner access first; the project
+// route then limits to its own project.
+func pipelineOwnerAllowed(p store.Pipeline, visible map[string]bool, sc topologyJobScope) bool {
+	switch p.Scope {
+	case store.PipelineScopeProject:
+		if p.ProjectID == "" || sc.Sees == nil || !sc.Sees(p.Scope, p.ProjectID) {
+			return false
+		}
+		return sc.Global || p.ProjectID == sc.ProjectID
+	case store.PipelineScopeInstance:
+		return sc.Sees != nil && sc.Sees(p.Scope, "")
+	}
+	return visible[p.AppName]
+}
+
 // addJobNodes adds a cron node per scheduled task and a pipeline node per
-// app pipeline, each with a runs_for edge to its app. Only apps already in
-// the graph are considered, so a hidden app contributes nothing. Pipeline
-// last-run reads stay within limit, so work is bounded by the cap.
-func addJobNodes(g *topologyGraph, tasks map[string][]store.ScheduledTask, pipelines []store.Pipeline, lastRun func(app, pipelineID string) (store.PipelineRun, bool), now time.Time, limit int) {
+// app, project or instance pipeline, each with a runs_for edge to the apps it
+// runs for. Only apps already in the graph are considered, so a hidden app
+// contributes nothing. Nodes carry name and last run state only, never the
+// definition. Last runs come from one batch read, bounded by the cap.
+func addJobNodes(g *topologyGraph, tasks map[string][]store.ScheduledTask, pipelines []store.Pipeline, latest latestRunsFunc, sc topologyJobScope, now time.Time, limit int) {
 	visible := make(map[string]bool)
 	for _, n := range g.Nodes {
 		if n.Kind == TopologyKindApp {
@@ -99,60 +147,102 @@ func addJobNodes(g *topologyGraph, tasks map[string][]store.ScheduledTask, pipel
 			g.Edges = append(g.Edges, topologyEdge{From: cronNodeID(app, t.ID), To: appNodeID(app), Kind: TopologyEdgeRunsFor})
 		}
 	}
-	for _, p := range pipelines {
+
+	// ID order keeps the cap deterministic whatever order the store returns.
+	sorted := append([]store.Pipeline(nil), pipelines...)
+	sort.Slice(sorted, func(i, j int) bool { return sorted[i].ID < sorted[j].ID })
+	type chosen struct {
+		p       store.Pipeline
+		targets []string
+	}
+	var picked []chosen
+	for _, p := range sorted {
 		if added >= limit {
 			break
 		}
-		if p.Scope != "" && p.Scope != store.PipelineScopeApp {
+		if p.Scope == "" {
+			p.Scope = store.PipelineScopeApp
+		}
+		if !pipelineOwnerAllowed(p, visible, sc) {
 			continue
 		}
-		if !visible[p.AppName] {
+		targets := pipelineTargets(p, visible)
+		// An instance pipeline on a project route shows only where it reaches.
+		if p.Scope == store.PipelineScopeInstance && !sc.Global && len(targets) == 0 {
 			continue
 		}
 		added++
+		picked = append(picked, chosen{p, targets})
+	}
+	ids := make([]string, len(picked))
+	for i, c := range picked {
+		ids[i] = c.p.ID
+	}
+	var runs map[string]store.PipelineRun
+	if len(ids) > 0 && latest != nil {
+		runs = latest(ids)
+	}
+	for _, c := range picked {
 		f := &topologyFacts{}
-		if run, ok := lastRun(p.AppName, p.ID); ok {
+		if run, ok := runs[c.p.ID]; ok {
 			f.LastResult, f.Branch = run.Status, run.Ref
 			if run.FinishedAt != nil {
 				at := *run.FinishedAt
 				f.LastRunAt = &at
 			}
 		}
-		g.Nodes = append(g.Nodes, topologyNode{ID: pipelineNodeID(p.ID), Kind: TopologyKindPipeline, Label: p.Name, Facts: f})
-		g.Edges = append(g.Edges, topologyEdge{From: pipelineNodeID(p.ID), To: appNodeID(p.AppName), Kind: TopologyEdgeRunsFor})
+		id := pipelineNodeID(c.p.ID)
+		g.Nodes = append(g.Nodes, topologyNode{ID: id, Kind: TopologyKindPipeline, Label: c.p.Name, Facts: f})
+		seen := map[string]bool{}
+		dests := c.targets
+		if c.p.Scope == store.PipelineScopeApp {
+			dests = append([]string{c.p.AppName}, dests...)
+		}
+		for _, a := range dests {
+			if seen[a] {
+				continue
+			}
+			seen[a] = true
+			g.Edges = append(g.Edges, topologyEdge{From: id, To: appNodeID(a), Kind: TopologyEdgeRunsFor})
+		}
 	}
 	sortTopologyGraph(g)
 }
 
-// topologyJobSources loads scheduled tasks in one batch query and the
-// pipeline list in one query; both stay empty when the store is absent.
-func (rt *Router) topologyJobSources(r *http.Request, g topologyGraph) (map[string][]store.ScheduledTask, []store.Pipeline, func(app, pipelineID string) (store.PipelineRun, bool)) {
+// topologyJobSources loads scheduled tasks in one batch query, the pipeline
+// list in one query and the last runs in one batch read; all stay empty when
+// the store is absent.
+func (rt *Router) topologyJobSources(r *http.Request, g topologyGraph) (map[string][]store.ScheduledTask, []store.Pipeline, latestRunsFunc) {
 	var names []string
 	for _, n := range g.Nodes {
 		if n.Kind == TopologyKindApp {
 			names = append(names, n.Label)
 		}
 	}
-	none := func(string, string) (store.PipelineRun, bool) { return store.PipelineRun{}, false }
 	if len(names) == 0 {
-		return nil, nil, none
+		return nil, nil, nil
 	}
 	tasks, err := rt.tasksForServices(r.Context(), names)
 	if err != nil {
 		tasks = nil
 	}
 	if rt.pipelineStore == nil {
-		return tasks, nil, none
+		return tasks, nil, nil
 	}
 	pipes, err := rt.pipelineStore.ListPipelines(r.Context(), "")
 	if err != nil {
-		return tasks, nil, none
+		return tasks, nil, nil
 	}
-	return tasks, pipes, func(app, pipelineID string) (store.PipelineRun, bool) {
-		runs, err := rt.pipelineStore.ListPipelineRuns(r.Context(), app, pipelineID, 1)
-		if err != nil || len(runs) == 0 {
-			return store.PipelineRun{}, false
+	return tasks, pipes, func(ids []string) map[string]store.PipelineRun {
+		if b, ok := rt.pipelineStore.(interface {
+			LatestPipelineRuns(ctx context.Context, ids []string) (map[string]store.PipelineRun, error)
+		}); ok {
+			m, err := b.LatestPipelineRuns(r.Context(), ids)
+			if err != nil {
+				return nil
+			}
+			return m
 		}
-		return runs[0], true
+		return nil
 	}
 }

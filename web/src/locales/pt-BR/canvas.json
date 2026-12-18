@@ -320,6 +320,7 @@
         "metrics": "As métricas do banco ainda não estão no painel. Abra-as na página clássica.",
         "settings": "As configurações do banco ainda não estão no painel. Abra-as na página clássica."
       }
-    }
+    },
+    "allTabs": "Todas as abas"
   }
 }

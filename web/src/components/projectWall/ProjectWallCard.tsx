@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { FolderGlassIcon } from '@thesvg/ui-react'
 import { BrandIcon } from '../BrandIcon'
-import { engineBrand } from '../../lib/engineBrand'
+import { brandSurfaceClass, engineBrand } from '../../lib/engineBrand'
 import { formatRelativeTime } from '../../lib/relativeTime'
 import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import type { ProjectResource } from '../../types/projectDetail'
@@ -73,7 +73,11 @@ export function ProjectWallCard({
             <span className="truncate text-sm font-medium">{project.name}</span>
             <span className="ms-auto flex shrink-0 items-center gap-1">
               {brands.map((b) => (
-                <BrandIcon key={b} name={b} className="size-4" />
+                <BrandIcon
+                  key={b}
+                  name={b}
+                  className={cn('size-4', brandSurfaceClass(b))}
+                />
               ))}
             </span>
           </div>

@@ -416,6 +416,16 @@ export function CanvasPage({
       onDisconnect={disconnect}
     />
   )
+  const createMenu = (
+    <CanvasCreateMenu
+      palette={palette}
+      connections={connections}
+      apps={graph.nodes.filter(
+        (n) => n.kind === 'app' && !n.draft && !n.removed,
+      )}
+      onAddDomain={routeDomain}
+    />
+  )
 
   const workspace = (
     <div
@@ -520,22 +530,18 @@ export function CanvasPage({
             onFullscreenChange={wall || immersive ? undefined : setFullscreen}
             leftRail={immersive}
             dockOpen={sheetMode && typeof search[NODE_PARAM] === 'string'}
+            activeResource={
+              sheetMode && typeof search[NODE_PARAM] === 'string'
+                ? search[NODE_PARAM]
+                : undefined
+            }
             mapMode={mapMode}
             mapReadOnly={!canEdit}
             onMapModeChange={changeMapMode}
             overlay={
               locked && !immersive ? undefined : (
                 <>
-                  {locked ? null : (
-                    <CanvasCreateMenu
-                      palette={palette}
-                      connections={connections}
-                      apps={graph.nodes.filter(
-                        (n) => n.kind === 'app' && !n.draft && !n.removed,
-                      )}
-                      onAddDomain={routeDomain}
-                    />
-                  )}
+                  {locked ? null : createMenu}
                   {immersive ? <CanvasRunPills projectId={projectId} /> : null}
                 </>
               )
@@ -559,6 +565,13 @@ export function CanvasPage({
           />
         </div>
       )}
+
+      {isMobile && !wall && !fullscreen && canEdit ? (
+        <div className="flex shrink-0 items-center justify-center gap-2">
+          {createMenu}
+          <CanvasRunPills projectId={projectId} />
+        </div>
+      ) : null}
 
       <AddAppDialog
         key={`app-${adding.item === 'app' ? adding.seq : 0}`}

@@ -19,7 +19,7 @@ import {
   SHORT_SHA,
   splitDuration,
 } from '../pages/overviewHelpers'
-import { dotClass, stateKey } from './deployState'
+import { rowView } from './deployState'
 
 const SHOWN = 5
 
@@ -46,17 +46,21 @@ function CopySha({ attempt }: Readonly<{ attempt: DeployAttempt }>) {
   )
 }
 
-function StateCell({ attempt }: Readonly<{ attempt: DeployAttempt }>) {
+function StateCell({
+  attempt,
+  appDown,
+}: Readonly<{ attempt: DeployAttempt; appDown: boolean }>) {
   const { t } = useTranslation('appOverview')
+  const view = rowView(attempt, appDown)
   const secs = buildSeconds(attempt.started_at, attempt.finished_at)
   const dur = secs === null ? null : splitDuration(secs)
   return (
     <span className="inline-flex items-center gap-1.5 text-xs">
       <span
         aria-hidden="true"
-        className={`size-2 shrink-0 rounded-full ${dotClass(attempt.status)}`}
+        className={`size-2 shrink-0 rounded-full ${view.dot}`}
       />
-      <span>{t(`state.${stateKey(attempt.status)}`)}</span>
+      <span>{t(`state.${view.state}`)}</span>
       {dur ? (
         <span className="text-muted-foreground tabular-nums">
           {t('duration', dur)}
@@ -70,7 +74,12 @@ function StateCell({ attempt }: Readonly<{ attempt: DeployAttempt }>) {
 export function AppDeploys({
   name,
   attempts,
-}: Readonly<{ name: string; attempts: DeployAttempt[] }>) {
+  appDown = false,
+}: Readonly<{
+  name: string
+  attempts: DeployAttempt[]
+  appDown?: boolean
+}>) {
   const { t } = useTranslation('appOverview')
   const navigate = useNavigate()
   const rows = attempts.slice(0, SHOWN)
@@ -140,7 +149,7 @@ export function AppDeploys({
                     className="block max-w-56 truncate text-xs"
                     title={a.commit_message?.split('\n')[0]}
                   >
-                    {a.live ? (
+                    {rowView(a, appDown).showLive ? (
                       <Badge className="mr-1.5">{t('deploys.live')}</Badge>
                     ) : null}
                     {a.commit_message?.split('\n')[0] ?? (
@@ -151,7 +160,7 @@ export function AppDeploys({
                   </span>
                 </TableCell>
                 <TableCell>
-                  <StateCell attempt={a} />
+                  <StateCell attempt={a} appDown={appDown} />
                 </TableCell>
                 <TableCell>
                   <Link

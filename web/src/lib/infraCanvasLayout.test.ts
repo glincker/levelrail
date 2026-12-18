@@ -1,18 +1,28 @@
 import { describe, expect, it } from 'vitest'
 import {
+  GROUP_HEADER,
+  GROUP_PAD,
   NODE_WIDTH,
   brandOfNode,
   buildCanvasView,
+  collapseEdges,
   defaultPositions,
   fitViewport,
+  groupDefs,
+  groupFrames,
   healthOf,
   mergePositions,
   nodeIntersects,
+  orderForGroups,
+  parseCollapsedGroups,
   parseSavedPositions,
   visibleWorldRect,
   zoomAt,
 } from './infraCanvasLayout'
-import type { ProjectTopologyGraph } from '../types/projectTopology'
+import type {
+  ProjectTopologyGraph,
+  ProjectTopologyNode,
+} from '../types/projectTopology'
 
 const graph: ProjectTopologyGraph = {
   nodes: [
@@ -169,5 +179,88 @@ describe('mergePositions with hand placed nodes', () => {
     const merged = mergePositions(graph, { 'app:web': { ...slot } })
     expect(merged['database:db']!.y).toBe(slot.y)
     expect(merged['database:db']!.x).toBeGreaterThanOrEqual(slot.x + NODE_WIDTH)
+  })
+})
+
+describe('project groups on the map', () => {
+  const node = (
+    id: string,
+    kind: 'app' | 'database',
+    variant?: 'success' | 'destructive',
+  ) =>
+    ({
+      id,
+      kind,
+      label: id,
+      status: variant ? { label: 'x', variant } : undefined,
+    }) as ProjectTopologyNode
+  const graph: ProjectTopologyGraph = {
+    nodes: [
+      node('app:a', 'app', 'success'),
+      node('app:b', 'app', 'success'),
+      node('app:c', 'app', 'destructive'),
+      node('database:d', 'database', 'success'),
+    ],
+    edges: [
+      { from: 'app:a', to: 'database:d', kind: 'database_binding' },
+      { from: 'app:c', to: 'database:d', kind: 'database_binding' },
+      { from: 'app:a', to: 'app:c', kind: 'depends_on' },
+    ],
+  }
+  const defs = groupDefs(
+    [
+      {
+        id: 'g1',
+        name: 'Web',
+        members: [
+          { kind: 'app', name: 'c' },
+          { kind: 'app', name: 'a' },
+          { kind: 'app', name: 'gone' },
+        ],
+      },
+      { id: 'g2', name: 'Empty', members: [{ kind: 'app', name: 'zzz' }] },
+    ],
+    graph,
+  )
+
+  it('drops stale members and empty groups', () => {
+    expect(defs).toEqual([
+      { id: 'g1', name: 'Web', memberIds: ['app:c', 'app:a'] },
+    ])
+  })
+
+  it('keeps members contiguous in the service band', () => {
+    const ordered = orderForGroups(graph, defs)
+    expect(ordered.nodes.map((n) => n.id)).toEqual([
+      'app:c',
+      'app:a',
+      'app:b',
+      'database:d',
+    ])
+  })
+
+  it('frames the member box open and a node card collapsed', () => {
+    const positions = { 'app:c': { x: 0, y: 0 }, 'app:a': { x: 260, y: 0 } }
+    const nodes = new Map(graph.nodes.map((n) => [n.id, n]))
+    const [open] = groupFrames(defs, positions, nodes, new Set())
+    expect(open?.rect.width).toBe(480 + GROUP_PAD * 2)
+    expect(open?.rect.y).toBe(-GROUP_PAD - GROUP_HEADER)
+    const [shut] = groupFrames(defs, positions, nodes, new Set(['g1']))
+    expect(shut?.rect).toEqual({ x: 0, y: 0, width: 220, height: 72 })
+    expect(shut?.health).toBe('failed')
+    expect(shut?.count).toBe(2)
+  })
+
+  it('rolls edges up to the group card without duplicates', () => {
+    const edges = collapseEdges(graph.edges, defs, new Set(['g1']))
+    expect(edges).toEqual([
+      { from: 'group:g1', to: 'database:d', kind: 'database_binding' },
+    ])
+  })
+
+  it('reads collapsed ids per project and ignores bad data', () => {
+    const raw = JSON.stringify({ p1: ['g1', 4], p2: ['g9'] })
+    expect([...parseCollapsedGroups(raw, 'p1')]).toEqual(['g1'])
+    expect(parseCollapsedGroups('nope', 'p1').size).toBe(0)
   })
 })

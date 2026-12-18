@@ -180,7 +180,13 @@
     "rollback": "Откатить",
     "confirmRollback": "Подтвердить откат",
     "rolledBack": "Откат {{name}}",
-    "rollbackFailed": "Откат не удался"
+    "rollbackFailed": "Откат не удался",
+    "pendingApproval": "Ожидает одобрения",
+    "viewApproval": "Открыть одобрение",
+    "noPermission": "Нет прав на деплой",
+    "rollingBack": "Откат выполняется",
+    "retryRollback": "Повторить откат",
+    "lastGood": "Последний успешный деплой {{time}}"
   },
   "flows": {
     "cancel": "Отмена",
@@ -215,5 +221,13 @@
     "healthy": "{{healthy}} из {{total}} исправны",
     "failing": "Сбой: {{names}}",
     "exit": "Выйти из режима экрана"
+  },
+  "group": {
+    "members_one": "{{count}} участник",
+    "members_few": "{{count}} участника",
+    "members_many": "{{count}} участников",
+    "members_other": "{{count}} участника",
+    "collapse": "Свернуть группу {{name}}",
+    "expand": "Развернуть группу {{name}}, {{members}}, {{status}}"
   }
 }

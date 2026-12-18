@@ -1,0 +1,149 @@
+import { memo } from 'react'
+import type { KeyboardEvent, PointerEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { FolderGlassIcon } from '@thesvg/ui-react'
+import { TONE } from '@/components/kit/tone'
+import { cn } from '@/lib/utils'
+import {
+  GROUP_HEADER,
+  LOD_COMPACT_SCALE,
+  type CanvasHealth,
+  type GroupFrame,
+} from '../../lib/infraCanvasLayout'
+
+const DOT: Record<CanvasHealth, string> = {
+  healthy: TONE.success.solid,
+  deploying: TONE.warning.solid,
+  failed: TONE.danger.solid,
+  idle: TONE.neutral.solid,
+  asleep: TONE.neutral.solid,
+}
+
+const stop = (e: PointerEvent) => e.stopPropagation()
+
+interface Props {
+  frames: GroupFrame[]
+  scale: number
+  onToggle: (id: string) => void
+}
+
+// Open groups: a hairline frame behind the nodes with a clickable header.
+// Collapsed groups: one node-sized card. Both live in the transformed layer.
+function InfraCanvasGroupsBase({ frames, scale, onToggle }: Props) {
+  const { t } = useTranslation('infraCanvas')
+  const labels = scale >= LOD_COMPACT_SCALE
+  const open = frames.filter((f) => !f.collapsed)
+  const shut = frames.filter((f) => f.collapsed)
+  const onKey = (id: string) => (e: KeyboardEvent) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return
+    e.preventDefault()
+    onToggle(id)
+  }
+  return (
+    <>
+      <svg
+        className="absolute left-0 top-0 overflow-visible"
+        width="1"
+        height="1"
+      >
+        {open.map((f) => {
+          const members = t('group.members', { count: f.count })
+          return (
+            <g key={f.id}>
+              <rect
+                x={f.rect.x}
+                y={f.rect.y}
+                width={f.rect.width}
+                height={f.rect.height}
+                rx={12}
+                aria-hidden="true"
+                className="pointer-events-none fill-muted/20 stroke-border"
+              />
+              <g
+                role="button"
+                tabIndex={0}
+                aria-expanded="true"
+                aria-label={t('group.collapse', { name: f.name })}
+                onPointerDown={stop}
+                onClick={() => onToggle(f.id)}
+                onKeyDown={onKey(f.id)}
+                className="cursor-pointer outline-none focus-visible:[&>rect]:stroke-ring"
+              >
+                <rect
+                  x={f.rect.x}
+                  y={f.rect.y}
+                  width={f.rect.width}
+                  height={GROUP_HEADER}
+                  rx={12}
+                  className="fill-transparent stroke-transparent"
+                />
+                {labels ? (
+                  <text
+                    x={f.rect.x + 14}
+                    y={f.rect.y + GROUP_HEADER / 2}
+                    dominantBaseline="middle"
+                    className="fill-foreground text-sm font-medium"
+                  >
+                    {f.name}
+                    <tspan className="fill-muted-foreground text-xs font-normal">
+                      {`  ${members}`}
+                    </tspan>
+                  </text>
+                ) : null}
+              </g>
+            </g>
+          )
+        })}
+      </svg>
+      {shut.map((f) => (
+        <button
+          key={f.id}
+          type="button"
+          data-group-id={f.id}
+          aria-expanded="false"
+          aria-label={t('group.expand', {
+            name: f.name,
+            members: t('group.members', { count: f.count }),
+            status: t(`status.${f.health}`),
+          })}
+          onPointerDown={stop}
+          onClick={() => onToggle(f.id)}
+          // World coordinates are dynamic per card, same as the node cards.
+          style={{
+            width: f.rect.width,
+            height: f.rect.height,
+            transform: `translate3d(${f.rect.x}px, ${f.rect.y}px, 0)`,
+          }}
+          className={cn(
+            TONE.neutral.border,
+            TONE.neutral.soft,
+            'absolute left-0 top-0 flex cursor-pointer select-none items-center gap-2.5 rounded-lg border border-dashed shadow-sm px-3 text-left text-sm hover:border-muted-foreground/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          )}
+        >
+          <FolderGlassIcon
+            className="size-5 shrink-0 text-muted-foreground"
+            aria-hidden="true"
+          />
+          {labels ? (
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-medium text-foreground">
+                {f.name}
+              </span>
+              <span className="block truncate text-xs text-muted-foreground">
+                {t('group.members', { count: f.count })}
+              </span>
+            </span>
+          ) : null}
+          <span
+            className={cn('size-2.5 shrink-0 rounded-full', DOT[f.health])}
+            aria-hidden="true"
+          />
+        </button>
+      ))}
+    </>
+  )
+}
+
+export const InfraCanvasGroups = memo(InfraCanvasGroupsBase)
+
+// ref: 92f9b3b55a72

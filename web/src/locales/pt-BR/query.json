@@ -48,6 +48,10 @@
     "title": "Execute uma consulta",
     "body": "Escolha uma fonte, defina os filtros e clique em Executar consulta."
   },
+  "needApp": {
+    "title": "Escolha um app para pesquisar",
+    "body": "Acesso, métricas, traces e mudanças são por app. Escolha um acima para executar a consulta."
+  },
   "off": {
     "dns": {
       "title": "O log de consultas DNS está desligado",
@@ -109,7 +113,8 @@
     "name": "Nome do painel",
     "save": "Salvar painel",
     "saved": "Salvo nos seus painéis.",
-    "error": "Não foi possível salvar o painel. Tente novamente."
+    "error": "Não foi possível salvar o painel. Tente novamente.",
+    "view": "Ver painel"
   },
   "saved": {
     "title": "Consultas salvas",

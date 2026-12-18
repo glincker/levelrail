@@ -25,4 +25,17 @@ describe('query surface', () => {
     )
     expect(screen.getByText('DNS query log is off')).toBeTruthy()
   })
+
+  it('asks for an app on app-bound sources and disables Run', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response(JSON.stringify([])))),
+    )
+    await renderInRouter(<QuerySurface initialSource="access" />)
+    expect(screen.getByText('Pick an app to search')).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Run query/ })).toHaveProperty(
+      'disabled',
+      true,
+    )
+  })
 })

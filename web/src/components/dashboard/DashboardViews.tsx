@@ -64,6 +64,16 @@ export function DashboardViews({
     hasApps,
     onboarding,
   )
+  // A page without Start content (Canvas) drops that tab and lands on Metrics.
+  const noStart = start === null
+  const selected =
+    noStart && tabs.selected === START_TAB ? METRICS_TAB : tabs.selected
+  const shown = noStart
+    ? tabs.shown.filter((id) => id !== START_TAB)
+    : tabs.shown
+  const hidden = noStart
+    ? tabs.hidden.filter((id) => id !== START_TAB)
+    : tabs.hidden
   const [starterOpen, setStarterOpen] = useState(false)
   const [renaming, setRenaming] = useState(false)
   const [importing, setImporting] = useState(false)
@@ -93,14 +103,14 @@ export function DashboardViews({
     // The guide can only move the choice to Start, so Start never waits for it.
     (hasApps &&
       appCount >= MIN_APPS_FOR_BOARDS &&
-      tabs.selected !== START_TAB &&
+      selected !== START_TAB &&
       guide.isLoading)
-  const current = rows.find((d) => d.id === savedDashboardId(tabs.selected))
+  const current = rows.find((d) => d.id === savedDashboardId(selected))
 
   let body: ReactNode = start
   // Only the panel waits: the tab bar above is already live.
   if (waiting) body = <Skeleton aria-busy="true" className="h-64 w-full" />
-  else if (tabs.selected === METRICS_TAB) {
+  else if (selected === METRICS_TAB) {
     body = (
       <MetricsView
         busy={actions.busy}
@@ -127,9 +137,9 @@ export function DashboardViews({
   return (
     <div className="space-y-6">
       <DashboardTabBar
-        shown={tabs.shown}
-        hidden={tabs.hidden}
-        selected={tabs.selected}
+        shown={shown}
+        hidden={hidden}
+        selected={selected}
         labelOf={labelOf}
         onSelect={(id) => {
           setEditing(false)
@@ -180,7 +190,7 @@ export function DashboardViews({
       <div
         role="tabpanel"
         id="dashboard-tabpanel"
-        aria-labelledby={`dashboard-tab-${tabs.selected}`}
+        aria-labelledby={`dashboard-tab-${selected}`}
       >
         <Suspense fallback={<Skeleton className="h-64 w-full" />}>
           {body}

@@ -178,7 +178,13 @@
     "rollback": "Zurückrollen",
     "confirmRollback": "Zurückrollen bestätigen",
     "rolledBack": "{{name}} wird zurückgerollt",
-    "rollbackFailed": "Zurückrollen fehlgeschlagen"
+    "rollbackFailed": "Zurückrollen fehlgeschlagen",
+    "pendingApproval": "Genehmigung ausstehend",
+    "viewApproval": "Genehmigung ansehen",
+    "noPermission": "Dir fehlt die Berechtigung zum Deployen",
+    "rollingBack": "Rollback läuft",
+    "retryRollback": "Rollback erneut versuchen",
+    "lastGood": "Letztes gutes Deploy {{time}}"
   },
   "flows": {
     "cancel": "Abbrechen",
@@ -213,5 +219,11 @@
     "healthy": "{{healthy}} von {{total}} gesund",
     "failing": "Ausfall: {{names}}",
     "exit": "Wand verlassen"
+  },
+  "group": {
+    "members_one": "{{count}} Mitglied",
+    "members_other": "{{count}} Mitglieder",
+    "collapse": "Gruppe {{name}} einklappen",
+    "expand": "Gruppe {{name}} ausklappen, {{members}}, {{status}}"
   }
 }

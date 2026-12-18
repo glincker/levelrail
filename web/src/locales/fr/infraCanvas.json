@@ -178,7 +178,13 @@
     "rollback": "Revenir",
     "confirmRollback": "Confirmer le retour",
     "rolledBack": "Retour arrière de {{name}}",
-    "rollbackFailed": "Le retour arrière a échoué"
+    "rollbackFailed": "Le retour arrière a échoué",
+    "pendingApproval": "Approbation en attente",
+    "viewApproval": "Voir l'approbation",
+    "noPermission": "Vous n'avez pas la permission de déployer",
+    "rollingBack": "Retour en arrière en cours",
+    "retryRollback": "Réessayer le retour en arrière",
+    "lastGood": "Dernier bon déploiement {{time}}"
   },
   "flows": {
     "cancel": "Annuler",
@@ -213,5 +219,12 @@
     "healthy": "{{healthy}} sur {{total}} en bonne santé",
     "failing": "En échec : {{names}}",
     "exit": "Quitter le mur"
+  },
+  "group": {
+    "members_one": "{{count}} membre",
+    "members_many": "{{count}} membres",
+    "members_other": "{{count}} membres",
+    "collapse": "Replier le groupe {{name}}",
+    "expand": "Déplier le groupe {{name}}, {{members}}, {{status}}"
   }
 }

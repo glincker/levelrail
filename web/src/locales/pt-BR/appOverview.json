@@ -104,7 +104,8 @@
     "pending": "Pendente",
     "refused": "Recusado",
     "awaiting_approval": "Aguardando aprovação",
-    "unknown": "Desconhecido"
+    "unknown": "Desconhecido",
+    "deployedDown": "Implantado, não está em execução"
   },
   "duration": "{{minutes}} min {{seconds}} s",
   "wiring": {

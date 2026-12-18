@@ -49,6 +49,12 @@ function writeSaved(projectId: string, positions: CanvasPositions) {
   }
 }
 
+export interface FitOptions {
+  // A docked sheet narrows the map: keep the zoom, the host pans instead.
+  holdFit?: boolean
+  fitWith?: typeof fitViewport
+}
+
 // Owns pan/zoom, node positions and their per-project persistence. Live
 // pan and wheel zoom write the layer transform in one rAF per frame and
 // commit `view` to React only when movement settles, so a pan never
@@ -60,7 +66,9 @@ export function useInfraCanvas(
   layerRef: RefObject<HTMLDivElement | null>,
   placements?: CanvasPositions,
   inset?: Insets,
+  options: FitOptions = {},
 ) {
+  const { holdFit = false, fitWith = fitViewport } = options
   const [size, setSize] = useState({ width: 0, height: 0 })
   const [view, setView] = useState<Viewport>({ x: 0, y: 0, scale: 1 })
   const [saved, setSaved] = useState<CanvasPositions>(() =>
@@ -190,8 +198,13 @@ export function useInfraCanvas(
 
   if (fitInputs[0] !== positions || fitInputs[1] !== size) {
     setFitInputs([positions, size])
-    if (!touched && size.width > 0 && Object.keys(positions).length > 0) {
-      setView(fitViewport(positions, size, inset))
+    if (
+      !touched &&
+      !holdFit &&
+      size.width > 0 &&
+      Object.keys(positions).length > 0
+    ) {
+      setView(fitWith(positions, size, inset))
     }
   }
 
@@ -275,14 +288,14 @@ export function useInfraCanvas(
   )
 
   const fit = useCallback(() => {
-    setView(fitViewport(positions, size, inset))
-  }, [positions, size, inset])
+    setView(fitWith(positions, size, inset))
+  }, [positions, size, inset, fitWith])
 
   // Hands the view back to auto-fit, so the next resize (full screen) refits too.
   const refit = useCallback(() => {
     setTouched(false)
-    setView(fitViewport(positions, size, inset))
-  }, [positions, size, inset])
+    setView(fitWith(positions, size, inset))
+  }, [positions, size, inset, fitWith])
 
   const commit = useCallback(
     (next: CanvasPositions) => {
@@ -308,8 +321,8 @@ export function useInfraCanvas(
   const resetLayout = useCallback(() => {
     const base = defaultPositions(graph)
     commit({})
-    setView(fitViewport(base, size, inset))
-  }, [graph, size, commit, inset])
+    setView(fitWith(base, size, inset))
+  }, [graph, size, commit, inset, fitWith])
 
   const worldRect = useMemo(
     () => visibleWorldRect(view, size, CULL_MARGIN),

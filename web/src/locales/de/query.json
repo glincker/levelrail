@@ -48,6 +48,10 @@
     "title": "Abfrage ausführen",
     "body": "Quelle wählen, Filter setzen und Abfrage ausführen drücken."
   },
+  "needApp": {
+    "title": "App zum Suchen auswählen",
+    "body": "Zugriffe, Metriken, Traces und Änderungen gelten pro App. Wähle oben eine App, um die Abfrage auszuführen."
+  },
   "off": {
     "dns": {
       "title": "DNS-Abfragelog ist aus",
@@ -109,7 +113,8 @@
     "name": "Dashboard-Name",
     "save": "Dashboard speichern",
     "saved": "In deinen Dashboards gespeichert.",
-    "error": "Das Dashboard konnte nicht gespeichert werden. Versuche es erneut."
+    "error": "Das Dashboard konnte nicht gespeichert werden. Versuche es erneut.",
+    "view": "Dashboard ansehen"
   },
   "saved": {
     "title": "Gespeicherte Abfragen",

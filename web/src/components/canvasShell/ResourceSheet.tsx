@@ -1,6 +1,6 @@
 import { lazy, Suspense, useRef, useState } from 'react'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Tabs } from '@/components/ui/tabs'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import { useDatabase } from '../../queries/databases'
@@ -15,6 +15,7 @@ import {
   sheetTabsFor,
   type SheetTab,
 } from './resourceSheetTabs'
+import { SheetTabBar } from './SheetTabBar'
 import { ResourceDock, type DockEntry } from './ResourceDock'
 import { MAX_PINNED_SHEETS } from './sheetDock'
 
@@ -161,7 +162,6 @@ function SheetFrame({
   stack?: SheetStack
   children: React.ReactNode
 }) {
-  const t = useUntypedNamespaceT('canvas')
   const key = formatNode(node)
   return (
     <ResourceDock
@@ -182,17 +182,7 @@ function SheetFrame({
           if (hit) onTab(hit)
         }}
       >
-        {/* Wrapping and left aligned: centred overflow clipped the first tab. */}
-        <TabsList
-          aria-label={t('sheet.tabsLabel')}
-          className="w-full flex-wrap justify-start group-data-horizontal/tabs:h-auto"
-        >
-          {tabs.map((id) => (
-            <TabsTrigger key={id} value={id}>
-              {t(`sheet.tab.${id}`)}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+        <SheetTabBar tabs={tabs} active={active} onTab={onTab} />
       </Tabs>
       <div className="min-h-0 flex-1 overflow-y-auto">
         <Suspense

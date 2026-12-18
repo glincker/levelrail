@@ -9,6 +9,7 @@ import {
   LogOutGlassIcon,
   MessageCircleGlassIcon,
   MonitorGlassIcon,
+  ContrastGlassIcon,
   MoonGlassIcon,
   RocketGlassIcon,
   SettingsGlassIcon,
@@ -37,6 +38,7 @@ const THEMES: { value: Theme; icon: UiIcon }[] = [
   { value: 'system', icon: MonitorGlassIcon },
   { value: 'light', icon: SunGlassIcon },
   { value: 'dark', icon: MoonGlassIcon },
+  { value: 'oled', icon: ContrastGlassIcon },
 ]
 
 function ThemeRow() {

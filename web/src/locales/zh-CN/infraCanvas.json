@@ -178,7 +178,13 @@
     "rollback": "回滚",
     "confirmRollback": "确认回滚",
     "rolledBack": "正在回滚 {{name}}",
-    "rollbackFailed": "回滚失败"
+    "rollbackFailed": "回滚失败",
+    "pendingApproval": "待审批",
+    "viewApproval": "查看审批",
+    "noPermission": "你没有部署权限",
+    "rollingBack": "正在回滚",
+    "retryRollback": "重试回滚",
+    "lastGood": "上次成功部署 {{time}}"
   },
   "flows": {
     "cancel": "取消",
@@ -213,5 +219,10 @@
     "healthy": "{{total}} 个中 {{healthy}} 个正常",
     "failing": "故障:{{names}}",
     "exit": "退出大屏"
+  },
+  "group": {
+    "members_other": "{{count}} 个成员",
+    "collapse": "折叠分组 {{name}}",
+    "expand": "展开分组 {{name}},{{members}},{{status}}"
   }
 }

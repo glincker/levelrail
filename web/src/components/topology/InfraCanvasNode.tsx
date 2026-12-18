@@ -47,6 +47,8 @@ interface Props {
   lod?: CanvasLod
   tray?: ProjectTopologyNode[]
   selected: boolean
+  // Its resource sheet is open: ringed in the accent tone, apart from plain selection.
+  active?: boolean
   selectedTrayId?: string | null
   onSelect: (id: string) => void
   onMove: (id: string, to: Point) => void
@@ -67,6 +69,7 @@ function InfraCanvasNodeBase({
   lod = 'full',
   tray,
   selected,
+  active = false,
   selectedTrayId,
   onSelect,
   onMove,
@@ -181,6 +184,9 @@ function InfraCanvasNodeBase({
           selected
             ? 'border-ring ring-1 ring-ring'
             : 'border-border hover:border-muted-foreground/60',
+          active &&
+            !selected &&
+            cn(TONE.accent.border, 'ring-2 ring-tone-accent-border'),
           node.draft && 'border-dashed',
           node.removed && [
             'border-dashed',

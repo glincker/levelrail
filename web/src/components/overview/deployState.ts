@@ -16,3 +16,16 @@ export function dotClass(status: DeployAttempt['status']): string {
 export function stateKey(status: DeployAttempt['status'] | undefined) {
   return deployStateKey(status)
 }
+
+/** What a deploy row claims; the live deploy of a down app is not called Live or Succeeded. */
+export function rowView(attempt: DeployAttempt, appDown: boolean) {
+  const liveDown = Boolean(attempt.live) && appDown
+  return {
+    showLive: Boolean(attempt.live) && !appDown,
+    state:
+      liveDown && attempt.status === 'succeeded'
+        ? 'deployedDown'
+        : stateKey(attempt.status),
+    dot: liveDown ? 'bg-destructive' : dotClass(attempt.status),
+  }
+}

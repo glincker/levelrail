@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowDownGlassIcon,
@@ -48,18 +49,18 @@ export function QueryTray({
   const update = useUpdateDashboard()
   const [target, setTarget] = useState(NEW)
   const [name, setName] = useState(() => t('tray.defaultName'))
-  const [saved, setSaved] = useState(false)
+  const [saved, setSaved] = useState<string | null>(null)
   const busy = create.isPending || update.isPending
   const failed = create.isError || update.isError
   const existing = dashboards.find((d) => d.id === target)
 
-  function done() {
-    setSaved(true)
+  function done(boardId: string) {
+    setSaved(boardId)
     onChange([])
   }
 
   function save() {
-    setSaved(false)
+    setSaved(null)
     if (existing) {
       update.mutate(
         {
@@ -74,7 +75,7 @@ export function QueryTray({
             },
           },
         },
-        { onSuccess: done },
+        { onSuccess: () => done(existing.id) },
       )
       return
     }
@@ -88,14 +89,21 @@ export function QueryTray({
           widgets: mergeBlocks([], blocks),
         },
       },
-      { onSuccess: done },
+      { onSuccess: (d) => done(d.id) },
     )
   }
 
   if (blocks.length === 0) {
     return saved ? (
       <p role="status" className="text-sm text-muted-foreground">
-        {t('tray.saved')}
+        {t('tray.saved')}{' '}
+        <Link
+          to="/dashboards"
+          search={{ board: saved }}
+          className="font-medium text-foreground underline underline-offset-2"
+        >
+          {t('tray.view')}
+        </Link>
       </p>
     ) : null
   }

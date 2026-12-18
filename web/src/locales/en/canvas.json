@@ -317,6 +317,7 @@
         "metrics": "Database metrics are not in the sheet yet. Open them on the classic page.",
         "settings": "Database settings are not in the sheet yet. Open them on the classic page."
       }
-    }
+    },
+    "allTabs": "All tabs"
   }
 }

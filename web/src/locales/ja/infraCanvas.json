@@ -178,7 +178,13 @@
     "rollback": "ロールバック",
     "confirmRollback": "ロールバックを確定",
     "rolledBack": "{{name}} をロールバック中",
-    "rollbackFailed": "ロールバックに失敗しました"
+    "rollbackFailed": "ロールバックに失敗しました",
+    "pendingApproval": "承認待ち",
+    "viewApproval": "承認を表示",
+    "noPermission": "デプロイの権限がありません",
+    "rollingBack": "ロールバック中",
+    "retryRollback": "ロールバックを再試行",
+    "lastGood": "最後に成功したデプロイ {{time}}"
   },
   "flows": {
     "cancel": "キャンセル",
@@ -213,5 +219,10 @@
     "healthy": "{{total}} 件中 {{healthy}} 件が正常",
     "failing": "障害: {{names}}",
     "exit": "ウォールを終了"
+  },
+  "group": {
+    "members_other": "{{count}} 件",
+    "collapse": "グループ {{name}} を折りたたむ",
+    "expand": "グループ {{name}} を展開、{{members}}、{{status}}"
   }
 }

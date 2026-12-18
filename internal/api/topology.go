@@ -42,7 +42,7 @@ func (rt *Router) handleGetProjectTopology(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	rt.respondTopology(w, r, services, databases, format)
+	rt.respondTopology(w, r, id, services, databases, format)
 }
 
 // handleGetTopology handles GET /api/v1/topology: the same graph across the
@@ -62,12 +62,12 @@ func (rt *Router) handleGetTopology(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: get topology: list databases failed", err)
 		return
 	}
-	rt.respondTopology(w, r, services, databases, format)
+	rt.respondTopology(w, r, "", services, databases, format)
 }
 
 // respondTopology builds the graph from only the resources the caller can
 // read, so no node or edge names anything else.
-func (rt *Router) respondTopology(w http.ResponseWriter, r *http.Request, allServices []store.DesiredService, allDatabases []store.DesiredDatabase, format string) {
+func (rt *Router) respondTopology(w http.ResponseWriter, r *http.Request, projectID string, allServices []store.DesiredService, allDatabases []store.DesiredDatabase, format string) {
 	canSeeApp, err := rt.appVisibilityFilter(r)
 	if err != nil {
 		rt.internalError(w, "api: get topology: visibility", err)
@@ -122,6 +122,7 @@ func (rt *Router) respondTopology(w http.ResponseWriter, r *http.Request, allSer
 	}
 
 	graph := buildTopologyGraph(services, databases, appStatus, dbStatus)
+	applyAppDeployFacts(&graph, services, rt.topologyDeploys(r))
 
 	lbServices := make(map[string]bool)
 	if rt.lb.store != nil {
@@ -147,10 +148,42 @@ func (rt *Router) respondTopology(w http.ResponseWriter, r *http.Request, allSer
 	}
 	addInfraNodes(&graph, services, databases, lbServices, nodesByID, rt.localNodeID)
 	tasks, pipes, lastRun := rt.topologyJobSources(r, graph)
-	addJobNodes(&graph, tasks, pipes, lastRun, time.Now(), topologyJobNodeMax())
+	addJobNodes(&graph, tasks, pipes, lastRun, topologyJobScope{ProjectID: projectID, Global: projectID == "", Sees: rt.topologyPipelineSees(r)}, time.Now(), topologyJobNodeMax())
 	certs, dnsCounts := rt.topologyFactSources(r, graph)
 	applyTopologyFacts(&graph, certs, dnsCounts)
 	rt.addBoundaryNodes(r, &graph, services, rt.callerHasAbility(r, AbilityRoot))
 
 	writeTopology(w, graph, format)
+}
+
+// topologyPipelineSees resolves the caller once and caches each owner check,
+// failing closed on any error.
+func (rt *Router) topologyPipelineSees(r *http.Request) func(scope, projectID string) bool {
+	var v scheduleViewer
+	var resolved, ok bool
+	cache := map[string]bool{}
+	return func(scope, projectID string) bool {
+		if !resolved {
+			resolved = true
+			pt, pid, _, err := rt.callerPrincipal(r)
+			if err != nil {
+				return false
+			}
+			abilities, policies, sc, err := rt.callerScope(r)
+			if err != nil {
+				return false
+			}
+			v, ok = scheduleViewer{pt, pid, abilities, policies, sc.teams, nil}, true
+		}
+		if !ok {
+			return false
+		}
+		key := scope + "|" + projectID
+		if c, hit := cache[key]; hit {
+			return c
+		}
+		allowed, err := rt.seesPipelineOwner(r.Context(), v, scope, projectID)
+		cache[key] = err == nil && allowed
+		return cache[key]
+	}
 }

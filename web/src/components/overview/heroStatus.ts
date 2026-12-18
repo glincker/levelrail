@@ -99,3 +99,19 @@ const STAGE_PHASE: Record<string, string> = {
 export function phaseWords(stageKey: string | undefined): string | undefined {
   return stageKey ? STAGE_PHASE[stageKey] : undefined
 }
+
+/** True when the hero would show a failure, so other chips must not claim healthy. */
+export function appIsDown(
+  conditions: ReconcileCondition[],
+  serverOutcome?: HeroStatusInput['serverOutcome'],
+): boolean {
+  return (
+    deriveHeroStatus({
+      conditions,
+      suspended: false,
+      envDirty: false,
+      deploying: false,
+      serverOutcome,
+    }).tone === 'danger'
+  )
+}

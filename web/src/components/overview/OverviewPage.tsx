@@ -51,6 +51,7 @@ import { TrafficTiles } from './TrafficTiles'
 import { StaticStatStrip } from './StaticStatStrip'
 import { RecentDeploys } from './RecentDeploys'
 import { AppDeploys } from './AppDeploys'
+import { appIsDown } from './heroStatus'
 import { AppStatusStrip } from './AppStatusStrip'
 import { pickFix } from './pickFix'
 import { AppWiring } from './AppWiring'
@@ -366,7 +367,11 @@ export function OverviewPage({
             latest={latest}
             serverOutcome={serverOutcome}
           />
-          <AppDeploys name={app.name} attempts={attempts} />
+          <AppDeploys
+            name={app.name}
+            attempts={attempts}
+            appDown={appIsDown(conditions, serverOutcome)}
+          />
           {main.map((id) => (
             <Fragment key={id}>{sections[id]}</Fragment>
           ))}

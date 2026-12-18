@@ -8,6 +8,7 @@ import {
   EllipsisGlassIcon,
   MessageCircleGlassIcon,
   MonitorGlassIcon,
+  ContrastGlassIcon,
   MoonGlassIcon,
   SparklesGlassIcon,
   SunGlassIcon,
@@ -60,7 +61,7 @@ function LazyWhatsNewPanel() {
 const THEMES: { value: Theme; icon: UiIcon }[] = [
   { value: 'light', icon: SunGlassIcon },
   { value: 'dark', icon: MoonGlassIcon },
-  { value: 'oled', icon: MoonGlassIcon },
+  { value: 'oled', icon: ContrastGlassIcon },
   { value: 'system', icon: MonitorGlassIcon },
 ]
 

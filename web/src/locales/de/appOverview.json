@@ -104,7 +104,8 @@
     "pending": "Ausstehend",
     "refused": "Abgelehnt",
     "awaiting_approval": "Wartet auf Freigabe",
-    "unknown": "Unbekannt"
+    "unknown": "Unbekannt",
+    "deployedDown": "Bereitgestellt, läuft nicht"
   },
   "duration": "{{minutes}} Min. {{seconds}} Sek.",
   "wiring": {

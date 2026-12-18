@@ -6,9 +6,12 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { WidgetBody } from '@/components/dashboards/WidgetBody'
 import { TONE } from '@/components/kit/tone'
 import { formatDateTime } from '@/lib/formatDate'
+import { mergeMetricSeries } from '@/lib/metricChart'
 import { resolveTimeRange } from '@/lib/timeRange'
 import { cn } from '@/lib/utils'
 import { useAppChanges } from '@/queries/appChanges'
+import { useMetricSeries } from '@/queries/metrics'
+import type { MetricName } from '@/types/metrics'
 import { useEnableTracing, useTraces, useTracing } from '@/queries/traces'
 import {
   asRangeKey,
@@ -27,10 +30,19 @@ interface PinProps {
   onPin: (b: PinnedBlock) => void
 }
 
-function PinButton({ block, onPin }: PinProps & { block: PinnedBlock }) {
+function PinButton({
+  block,
+  onPin,
+  disabled,
+}: PinProps & { block: PinnedBlock; disabled?: boolean }) {
   const { t } = useTranslation('query')
   return (
-    <Button size="sm" variant="outline" onClick={() => onPin(block)}>
+    <Button
+      size="sm"
+      variant="outline"
+      disabled={disabled}
+      onClick={() => onPin(block)}
+    >
       <PlusGlassIcon size="1.4em" aria-hidden="true" />
       {t('blocks.pin')}
     </Button>
@@ -74,10 +86,17 @@ export function MetricsBlock({
     [since, at],
   )
   const block = metricBlock(app, metric)
+  // Same params as the chart, so this reads the chart's cached query.
+  const series = useMetricSeries(app, metric as MetricName, {
+    from: range.from,
+    to: range.to,
+    step: range.step,
+  })
+  const hasData = mergeMetricSeries(series.data, undefined).length > 0
   return (
     <BlockShell
       title={t('blocks.metrics', { app })}
-      action={<PinButton block={block} onPin={onPin} />}
+      action={<PinButton block={block} onPin={onPin} disabled={!hasData} />}
     >
       <WidgetBody
         w={{ ...block, id: block.key, type: 'metric_chart' }}
@@ -185,7 +204,13 @@ export function ChangesBlock({ app, onPin }: PinProps & { app: string }) {
   return (
     <BlockShell
       title={t('blocks.changes', { app })}
-      action={<PinButton block={changesBlock(app)} onPin={onPin} />}
+      action={
+        <PinButton
+          block={changesBlock(app)}
+          onPin={onPin}
+          disabled={rows.length === 0}
+        />
+      }
     >
       {q.isError ? (
         <p role="alert" className="text-sm text-tone-danger">

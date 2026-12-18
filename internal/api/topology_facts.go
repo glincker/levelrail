@@ -47,6 +47,15 @@ type topologyFacts struct {
 	OpenPorts string `json:"open_ports,omitempty"`
 	// App nodes: repository name of the image only, for the brand logo.
 	Image string `json:"image,omitempty"`
+	// App nodes: whether a succeeded deploy exists, its time, desired replicas.
+	Deployed        *bool      `json:"deployed,omitempty"`
+	LastDeployAt    *time.Time `json:"last_deploy_at,omitempty"`
+	ReplicasDesired *int       `json:"replicas_desired,omitempty"`
+	// Domain nodes: public CA name, wildcard coverage and how many visible
+	// domains share the certificate. The certificate itself never leaves.
+	CertIssuer      string `json:"cert_issuer,omitempty"`
+	CertWildcard    *bool  `json:"cert_wildcard,omitempty"`
+	CertSharedCount *int   `json:"cert_shared_count,omitempty"`
 }
 
 // imageBrandName reduces an image reference to its last repository segment
@@ -107,6 +116,28 @@ func applyTopologyFacts(g *topologyGraph, certs []certificateStatus, dnsCounts m
 		}
 	}
 
+	// shared counts visible domains per certificate, keyed by its primary
+	// subject so the count never needs the certificate id.
+	shared := map[string]int{}
+	certFor := func(host string) (certificateStatus, bool) {
+		if c, ok := byHost[host]; ok {
+			return c, true
+		}
+		w := wildcardHost(host)
+		if w == "" {
+			return certificateStatus{}, false
+		}
+		c, ok := byHost[w]
+		return c, ok
+	}
+	for _, n := range g.Nodes {
+		if n.Kind == TopologyKindDomain {
+			if c, ok := certFor(strings.ToLower(n.Label)); ok {
+				shared[strings.ToLower(c.Domain)]++
+			}
+		}
+	}
+
 	worst := ""
 	minDays := 0
 	haveDays := false
@@ -118,9 +149,11 @@ func applyTopologyFacts(g *topologyGraph, certs []certificateStatus, dnsCounts m
 		}
 		domains = append(domains, n.ID)
 		facts := topologyFacts{}
-		if c, ok := byHost[strings.ToLower(n.Label)]; ok {
+		if c, ok := certFor(strings.ToLower(n.Label)); ok {
 			days := c.DaysLeft
 			facts.CertSource, facts.CertStatus, facts.DaysLeft = certSourceFact(c), c.Status, &days
+			wild, count := certWildcard(c), shared[strings.ToLower(c.Domain)]
+			facts.CertIssuer, facts.CertWildcard, facts.CertSharedCount = certIssuerFact(c.Kind), &wild, &count
 			worst = worseCertStatus(worst, c.Status)
 			if !haveDays || days < minDays {
 				minDays, haveDays = days, true

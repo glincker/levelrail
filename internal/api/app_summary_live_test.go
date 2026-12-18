@@ -135,3 +135,25 @@ func (f *sizeExecRuntime) ExecWithInput(context.Context, string, []string, io.Re
 	f.execs++
 	return io.NopCloser(strings.NewReader("")), nil
 }
+
+// slowInspectRuntime answers an inspect only after a delay, like a node that is slow after a restart.
+type slowInspectRuntime struct {
+	*inspectingRuntime
+	delay time.Duration
+}
+
+func (f *slowInspectRuntime) InspectContainerDetails(ctx context.Context, q docker.DetailQuery) ([]docker.ContainerDetail, error) {
+	time.Sleep(f.delay)
+	return f.inspectingRuntime.InspectContainerDetails(ctx, q)
+}
+
+func TestLiveSummaryColdCacheWaitsForSlowNode(t *testing.T) {
+	t.Parallel()
+	rt, fake, svc := summaryFixture(t, 1, []int{2})
+	slow := &slowInspectRuntime{inspectingRuntime: fake, delay: 250 * time.Millisecond}
+	rt.execRuntime = func(string) (docker.Runtime, error) { return slow, nil }
+	got := rt.liveSummarySignals(context.Background(), []store.DesiredService{svc}, map[string]string{"web": "web"}, time.Now(), false)
+	if sig := got["web"]; sig.restarts == nil || *sig.restarts != 2 {
+		t.Fatalf("first list after a restart lost restarts: %+v", got)
+	}
+}

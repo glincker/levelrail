@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import {
+  LayoutDashboardGlassIcon,
   LockGlassIcon,
   LockOpenGlassIcon,
   ZapGlassIcon,
@@ -37,9 +38,10 @@ export function usePalettePageActions(): PaletteItem[] {
   const viewItems = useViewModeItems()
   const pageItems = usePageResourceActions()
   const shellItems = useShellModeItems()
+  const boardItems = useCanvasBoardItems()
   return React.useMemo(
-    () => [...shellItems, ...viewItems, ...pageItems],
-    [shellItems, viewItems, pageItems],
+    () => [...shellItems, ...boardItems, ...viewItems, ...pageItems],
+    [shellItems, boardItems, viewItems, pageItems],
   )
 }
 
@@ -65,6 +67,27 @@ function useShellModeItems(): PaletteItem[] {
       },
     ]
   }, [available, mode, setMode, t])
+}
+
+// Canvas has no sidebar, so the dashboards page is reachable from here.
+function useCanvasBoardItems(): PaletteItem[] {
+  const { t } = useTranslation()
+  const { mode } = useShellMode()
+  const navigate = useNavigate()
+  return React.useMemo<PaletteItem[]>(() => {
+    if (mode !== 'canvas') return []
+    return [
+      {
+        key: 'page-action-dashboards',
+        label: t('shell.nav.dashboard'),
+        group: 'Page actions',
+        icon: <LayoutDashboardGlassIcon size="1.4em" />,
+        run: () => {
+          void navigate({ to: '/dashboards' })
+        },
+      },
+    ]
+  }, [mode, navigate, t])
 }
 
 // "See in canvas mode" and "See in dashboard mode" on project and topology pages.
