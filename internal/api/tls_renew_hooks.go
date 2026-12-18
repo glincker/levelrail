@@ -11,6 +11,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/eventhook"
+	"github.com/glincker/levelrail/internal/ingress"
 	"github.com/glincker/levelrail/internal/pipeline"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -63,6 +64,9 @@ type tlsRenewTestResponse struct {
 // tlsRenewWatchers holds one watcher per router, so its lock covers every scan.
 var tlsRenewWatchers sync.Map
 
+// tlsRenewLifetimes holds the server lifetime context per router, so a forced-renew announcer ends on shutdown.
+var tlsRenewLifetimes sync.Map
+
 // tlsRenewTestCooldowns holds when each actor last sent a test event.
 var tlsRenewTestCooldowns = &actorCooldown{last: map[string]time.Time{}}
 
@@ -102,6 +106,7 @@ func (rt *Router) certRenewalWatcher() (*alerting.CertRenewalWatcher, bool) {
 		IncludeInternal: func(ctx context.Context) bool {
 			return rt.runtimeSettings.Bool(ctx, runtimesettings.KeyTLSRenewalWatchInternal)
 		},
+		PendingHosts: ingress.PendingForcedRenews,
 		MaxEvents: func(ctx context.Context) int {
 			return rt.runtimeSettings.Int(ctx, runtimesettings.KeyTLSRenewalWatchMaxEvents)
 		},
@@ -122,6 +127,7 @@ func (rt *Router) StartCertRenewalWatch(ctx context.Context) {
 	if !ok {
 		return
 	}
+	tlsRenewLifetimes.Store(rt, ctx)
 	go func() {
 		for {
 			every := time.Duration(rt.runtimeSettings.Int(ctx, runtimesettings.KeyTLSRenewalWatchIntervalSeconds)) * time.Second

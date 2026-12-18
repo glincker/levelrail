@@ -52,6 +52,8 @@ type CertInfo struct {
 	IssuerOrg string
 	NotBefore time.Time
 	NotAfter  time.Time
+	// StoredAt is when the certificate landed in storage, the real issue or renewal time (NotBefore is backdated by CAs).
+	StoredAt time.Time
 	// Status is "healthy", "expiring_soon", or "expired"; see
 	// CertExpiryStatus.
 	Status string
@@ -132,6 +134,7 @@ func ListCertificates(ctx context.Context, source CertSource, warningWindow time
 			IssuerOrg: strings.Join(cert.Issuer.Organization, " "),
 			NotBefore: cert.NotBefore,
 			NotAfter:  cert.NotAfter,
+			StoredAt:  v.ModifiedAt,
 			Status:    CertExpiryStatus(cert.NotAfter, now, warningWindow),
 			Internal:  isInternalCert(cert, key),
 			OriginCA:  isOriginCACert(cert),
@@ -158,6 +161,15 @@ func ListCertificates(ctx context.Context, source CertSource, warningWindow time
 
 	sort.Slice(out, func(i, j int) bool { return out[i].Domain < out[j].Domain })
 	return out, nil
+}
+
+// IssuedAt is when this certificate was issued or renewed here: the storage time
+// when known and not older than the certificate, else its NotBefore.
+func (i CertInfo) IssuedAt() time.Time {
+	if i.StoredAt.After(i.NotBefore) && i.StoredAt.Before(i.NotAfter) {
+		return i.StoredAt
+	}
+	return i.NotBefore
 }
 
 func isInternalCert(cert *x509.Certificate, key string) bool {

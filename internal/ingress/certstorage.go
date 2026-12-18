@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 	"path"
+	"strings"
 	"sync"
 	"time"
 
@@ -63,6 +64,54 @@ const (
 // same way.
 func certEventPath(domain string) string {
 	return "/api/v1/certificates/" + domain
+}
+
+var forcedRenews = struct {
+	mu     sync.Mutex
+	expiry map[string]time.Time
+}{expiry: map[string]time.Time{}}
+
+func forcedRenewKey(domain string) string {
+	return certmagic.StorageKeys.Safe(strings.ToLower(domain))
+}
+
+// MarkForcedRenew records that domain's stored certificate was deleted on
+// purpose, so the next write within ttl is a renewal and not a first issuance.
+func MarkForcedRenew(domain string, ttl time.Duration) {
+	forcedRenews.mu.Lock()
+	defer forcedRenews.mu.Unlock()
+	forcedRenews.expiry[forcedRenewKey(domain)] = time.Now().Add(ttl)
+}
+
+// ClearForcedRenew drops a mark set ahead of a delete that found nothing to delete.
+func ClearForcedRenew(domain string) {
+	forcedRenews.mu.Lock()
+	defer forcedRenews.mu.Unlock()
+	delete(forcedRenews.expiry, forcedRenewKey(domain))
+}
+
+// PendingForcedRenews lists the storage names whose forced renew has not landed yet.
+func PendingForcedRenews() []string {
+	forcedRenews.mu.Lock()
+	defer forcedRenews.mu.Unlock()
+	var out []string
+	for d, exp := range forcedRenews.expiry {
+		if time.Now().Before(exp) {
+			out = append(out, d)
+		} else {
+			delete(forcedRenews.expiry, d)
+		}
+	}
+	return out
+}
+
+func takeForcedRenew(domain string) bool {
+	forcedRenews.mu.Lock()
+	defer forcedRenews.mu.Unlock()
+	d := forcedRenewKey(domain)
+	exp, ok := forcedRenews.expiry[d]
+	delete(forcedRenews.expiry, d)
+	return ok && time.Now().Before(exp)
 }
 
 const (
@@ -160,7 +209,7 @@ func (s *SQLiteStorage) Store(ctx context.Context, key string, value []byte) err
 func (s *SQLiteStorage) recordCertEvent(ctx context.Context, key string, existedBefore bool) {
 	domain := path.Base(path.Dir(key))
 	ability := CertEventAbilityIssued
-	if existedBefore {
+	if takeForcedRenew(domain) || existedBefore {
 		ability = CertEventAbilityRenewed
 	}
 

@@ -435,6 +435,13 @@ func (rt *Router) renewCertificateFor(w http.ResponseWriter, r *http.Request, do
 		return
 	}
 
+	// Record the old certificate with the watcher first, or a renew soon after
+	// issuance would have nothing to compare against and emit no cert.renewed.
+	watcher, watching := rt.certRenewalWatcher()
+	if watching {
+		rt.scanCertRenewals(context.WithoutCancel(r.Context()), watcher)
+	}
+
 	// A stored local-issuer fallback is dropped on its own so a public-CA
 	// certificate is never removed in its place.
 	dropped, err := certfallback.Drop(r.Context(), rt.certs, domain)
@@ -442,13 +449,19 @@ func (rt *Router) renewCertificateFor(w http.ResponseWriter, r *http.Request, do
 		rt.internalError(w, "api: renew domain certificate: drop fallback failed", err, slog.String("domain", domain))
 		return
 	}
+	// Mark before the delete so a periodic scan in between cannot prune the renewal state.
+	ingress.MarkForcedRenew(domain, rt.forcedRenewTTL(r.Context()))
 	hadCert := dropped > 0
 	if dropped > 0 {
 		a := rt.accessActor(r)
 		rt.AuditCertFallbackDrop(r.Context(), a.kind, a.id, a.name, domain, "manual renewal dropped the local-issuer fallback certificate")
 	} else if hadCert, err = alerting.DeleteCertificateForDomain(r.Context(), rt.certs, rt.certs, domain); err != nil {
+		ingress.ClearForcedRenew(domain)
 		rt.internalError(w, "api: renew domain certificate failed", err, slog.String("domain", domain))
 		return
+	}
+	if !hadCert {
+		ingress.ClearForcedRenew(domain)
 	}
 
 	out := renewCertificateResponse{Domain: domain, HadStoredCertificate: hadCert, DroppedFallback: dropped > 0, Status: "renewal_requested", Reason: req.Reason}
@@ -463,11 +476,73 @@ func (rt *Router) renewCertificateFor(w http.ResponseWriter, r *http.Request, do
 		rt.requestCertCacheReset(r.Context(), domain)
 	}
 	rt.nudgeReconciler()
+	if hadCert && watching {
+		life, _ := tlsRenewLifetimes.Load(rt)
+		ctx, ok := life.(context.Context)
+		if !ok {
+			ctx = context.WithoutCancel(r.Context())
+		}
+		go rt.announceForcedRenewal(ctx, watcher, domain)
+	}
 	rt.logger.Info("api: domain certificate renewal requested", slog.String("domain", domain), slog.Bool("had_stored_certificate", hadCert), slog.String("reason", req.Reason))
 
 	rt.auditCertRenew(r, domain, http.StatusAccepted)
 
 	writeJSON(w, http.StatusAccepted, out)
+}
+
+// forcedRenewScanEvery is how often a forced renew checks for the new certificate.
+const forcedRenewScanEvery = 2 * time.Second
+
+// forcedRenewAnnouncers holds the domains with a running announcer, one each.
+var forcedRenewAnnouncers sync.Map
+
+// forcedRenewTTLWatches is how many watch intervals a forced renew mark lives.
+const forcedRenewTTLWatches = 3
+
+// forcedRenewTTL ties the mark's life to the watch interval, with the idle wait when the watch is off.
+func (rt *Router) forcedRenewTTL(ctx context.Context) time.Duration {
+	every := time.Duration(rt.runtimeSettings.Int(ctx, runtimesettings.KeyTLSRenewalWatchIntervalSeconds)) * time.Second
+	if every <= 0 {
+		return tlsRenewIdleWait
+	}
+	return forcedRenewTTLWatches * every
+}
+
+// announceForcedRenewal scans until the new certificate lands, then publishes
+// cert.renewed once; the periodic watcher then sees no change. It gives up
+// after one watch interval and leaves the rest to that watcher.
+func (rt *Router) announceForcedRenewal(ctx context.Context, w *alerting.CertRenewalWatcher, domain string) {
+	if _, running := forcedRenewAnnouncers.LoadOrStore(strings.ToLower(domain), struct{}{}); running {
+		return
+	}
+	defer forcedRenewAnnouncers.Delete(strings.ToLower(domain))
+	wait := time.Duration(rt.runtimeSettings.Int(ctx, runtimesettings.KeyTLSRenewalWatchIntervalSeconds)) * time.Second
+	if wait <= 0 {
+		return
+	}
+	ctx, cancel := context.WithTimeout(ctx, wait)
+	defer cancel()
+	tick := time.NewTicker(forcedRenewScanEvery)
+	defer tick.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-tick.C:
+		}
+		events, err := w.Scan(ctx)
+		if err != nil {
+			rt.logger.Warn("api: forced renewal scan failed", slog.String("domain", domain), slog.String("error", err.Error()))
+			continue
+		}
+		rt.publishCertRenewed(context.WithoutCancel(ctx), events, false)
+		for _, e := range events {
+			if strings.EqualFold(e.Host, domain) {
+				return
+			}
+		}
+	}
 }
 
 const auditActionCertRenew = "domain.certificate_renew"
