@@ -61,6 +61,20 @@ func TestLoadCA_InvalidPEM(t *testing.T) {
 	}
 }
 
+func TestLoadCA_RejectsMismatchedKey(t *testing.T) {
+	a, err := GenerateCA()
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := GenerateCA()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := LoadCA(a.CertPEM(), b.KeyPEM()); err == nil {
+		t.Error("LoadCA() with another CA's key error = nil, want an error")
+	}
+}
+
 func TestSignClientCSR_SignedByCA(t *testing.T) {
 	ca, err := GenerateCA()
 	if err != nil {

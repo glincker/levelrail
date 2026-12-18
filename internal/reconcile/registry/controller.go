@@ -15,12 +15,13 @@ import (
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile"
+	"github.com/glincker/levelrail/internal/registrypin"
 	"github.com/glincker/levelrail/internal/store"
 )
 
 // image is the official Docker Distribution registry image, run as a
 // container like every other process this codebase manages.
-const image = "registry:2"
+var image = registrypin.Registry
 
 // dataPath is where the registry image itself stores image blobs, its
 // own documented default.

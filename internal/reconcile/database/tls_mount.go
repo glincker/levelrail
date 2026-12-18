@@ -10,6 +10,7 @@ import (
 	"io"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/registrypin"
 )
 
 const (
@@ -37,7 +38,7 @@ const (
 // disposable container with no dump tool of its own running inside a
 // volume, pinned to a specific tag rather than "latest" for the same
 // reason that file's own doc comment gives.
-const certsHelperImage = "alpine:3.20"
+var certsHelperImage = registrypin.Alpine
 
 // certsHelperMountPath is where the target certs volume is mounted
 // inside the helper container itself, distinct from certsMountPath

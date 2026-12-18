@@ -2,8 +2,6 @@ package api
 
 import (
 	"context"
-	"errors"
-	"github.com/glincker/levelrail/kit/netguard"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -101,16 +99,24 @@ func TestInputStoreRedactsAndBounds(t *testing.T) {
 	}
 }
 
-func TestFunctionRouteTransportRefusesMetadataAddresses(t *testing.T) {
+func TestFunctionRouteTransportDialsLocalIngressOnly(t *testing.T) {
 	rt, _ := newTestRouter(t)
-	client := &http.Client{Transport: rt.functionRouteTransport(), Timeout: time.Second}
-	for _, u := range []string{"https://169.254.169.254/", "https://100.100.100.200/"} {
-		resp, err := client.Get(u)
-		if err == nil {
-			_ = resp.Body.Close()
+	var hits int
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		hits++
+		_, _ = w.Write([]byte("ok"))
+	}))
+	t.Cleanup(srv.Close)
+	_, port, _ := strings.Cut(strings.TrimPrefix(srv.URL, "https://"), ":")
+	client := &http.Client{Transport: rt.functionRouteTransport(), Timeout: 2 * time.Second}
+	for _, host := range []string{"169.254.169.254", "app.example.invalid"} {
+		resp, err := client.Get("https://" + host + ":" + port + "/")
+		if err != nil {
+			t.Fatalf("%s: %v", host, err)
 		}
-		if !errors.Is(err, netguard.ErrBlockedAddress) {
-			t.Errorf("%s: err = %v", u, err)
-		}
+		_ = resp.Body.Close()
+	}
+	if hits != 2 {
+		t.Errorf("local ingress hits = %d, want 2", hits)
 	}
 }

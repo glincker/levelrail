@@ -7,6 +7,7 @@ import (
 	"fmt"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/registrypin"
 )
 
 // volumeHelperImage is the image used to back up or restore a named
@@ -16,7 +17,7 @@ import (
 // "latest": a helper image drifting out from under a backup/restore path
 // is exactly the kind of silent behavior change this feature must not
 // risk.
-const volumeHelperImage = "alpine:3.20"
+var volumeHelperImage = registrypin.Alpine
 
 // volumeMountPath is where the target volume is mounted inside the
 // helper container, shared by the archiver and the restorer.

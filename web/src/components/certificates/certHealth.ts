@@ -21,7 +21,7 @@ export const TONE_DOT: Record<ExpiryTone, string> = {
 
 /** Shared row shell: one line on desktop, wraps cleanly on phones. */
 export const ROW_CLASS =
-  'flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-2 outline-none hover:bg-muted/40 focus-within:bg-muted/40 sm:flex-nowrap'
+  'flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-2 outline-none hover:bg-muted/40 focus-within:bg-muted/40 md:flex-nowrap'
 
 export type CertHealth = 'expired' | 'expiring' | 'healthy'
 export type HealthFilter = CertHealth | 'unused'

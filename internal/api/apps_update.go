@@ -137,6 +137,10 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if imageChanged {
+		if err := validateImageReference(req.Image); err != nil {
+			writeCodedError(w, http.StatusBadRequest, errCodeInvalidImageRef, "image: "+err.Error())
+			return
+		}
 		if rt.refuseIfEmergencyLocked(w, r) {
 			return
 		}

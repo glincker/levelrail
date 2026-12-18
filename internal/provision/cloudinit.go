@@ -5,6 +5,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/registrypin"
 	"github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
 )
 
@@ -107,7 +108,11 @@ func RenderCloudInit(p CloudInitParams) (string, error) {
 	}
 
 	image := p.agentImage()
-	unit := fmt.Sprintf(agentUnit, image, meshFlags, p.AgentName, p.DisplayName, registrymirror.PullLine(image, p.MirrorFallbacks))
+	if p.AgentImage == "" {
+		// Only the default image has a release digest; an explicit override is the operator's own pin.
+		image = registrypin.PinAgent(image, p.AgentName)
+	}
+	unit := fmt.Sprintf(agentUnit, registrymirror.RunRef(image), meshFlags, p.AgentName, p.DisplayName, registrymirror.PullLine(image, p.MirrorFallbacks))
 	return fmt.Sprintf(cloudInitTemplate, indentBlock(envLines.String()), indentBlock(unit), p.AgentName, dockerCmd), nil
 }
 

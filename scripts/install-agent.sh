@@ -15,7 +15,7 @@ UNIT_NAME="${LEVELRAIL_AGENT_UNIT_NAME:-levelrail-agent}"
 HTTPS_ONLY="=https"
 PROTO="$HTTPS_ONLY"
 VERIFY_MODE="${APP_INSTALL_VERIFY:-auto}"
-COSIGN_IDENTITY_REGEXP="https://github.com/${REPO}/\\.github/workflows/release\\.yml@.*"
+COSIGN_IDENTITY_REGEXP="^https://github.com/${REPO}/\\.github/workflows/release\\.yml@refs/(tags/v.*|heads/main)\$"
 COSIGN_OIDC_ISSUER="https://token.actions.githubusercontent.com"
 
 SERVER=""

@@ -99,7 +99,8 @@ func (rt *Router) captureEnabled(ctx context.Context, name string) bool {
 	return on
 }
 
-// functionRouteTransport dials the platform's own route: public, private, loopback or the configured public host.
+// functionRouteTransport always dials this host's own ingress (public host or loopback) on the URL's port,
+// whatever the app domain resolves to, so skipping certificate checks only ever applies to the local path.
 func (rt *Router) functionRouteTransport() *http.Transport {
 	dialer := &net.Dialer{Control: func(_, address string, _ syscall.RawConn) error {
 		ap, err := netip.ParseAddrPort(address)
@@ -111,9 +112,19 @@ func (rt *Router) functionRouteTransport() *http.Transport {
 		}
 		return nil
 	}}
+	local := rt.publicHost
+	if local == "" {
+		local = "127.0.0.1"
+	}
 	return &http.Transport{
-		DialContext: dialer.DialContext,
-		// The platform's own route may still carry the default self-signed certificate.
+		DialContext: func(ctx context.Context, network, address string) (net.Conn, error) {
+			_, port, err := net.SplitHostPort(address)
+			if err != nil {
+				return nil, fmt.Errorf("split dial address %q: %w", address, err)
+			}
+			return dialer.DialContext(ctx, network, net.JoinHostPort(local, port))
+		},
+		// The local ingress may still carry the default self-signed certificate.
 		TLSClientConfig:   &tls.Config{InsecureSkipVerify: true}, //nolint:gosec // calls the platform's own route
 		DisableKeepAlives: true,
 	}
