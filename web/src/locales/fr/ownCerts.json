@@ -198,6 +198,15 @@
       "automatic": "Automatique (Let's Encrypt)",
       "internal_ca": "CA interne",
       "none": "Pas encore de domaine"
-    }
+    },
+    "dismiss": "Ignorer la suggestion",
+    "plainHttp": "Servi en HTTP simple : les mots de passe passent en clair.",
+    "internalCa": "Servi par la CA interne : les navigateurs avertissent tant que sa racine n'est pas approuvée.",
+    "addCert": "Téléverser votre certificat"
+  },
+  "usedBy": {
+    "open": "Voir les hôtes de {{label}}",
+    "title": "Hôtes servis",
+    "dashboard": "Tableau de bord"
   }
 }

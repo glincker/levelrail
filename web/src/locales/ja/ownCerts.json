@@ -193,6 +193,15 @@
       "automatic": "自動 (Let's Encrypt)",
       "internal_ca": "内部 CA",
       "none": "ダッシュボードのドメイン未設定"
-    }
+    },
+    "dismiss": "この提案を閉じる",
+    "plainHttp": "プレーン HTTP で配信中: パスワードが暗号化されずに送られます。",
+    "internalCa": "内部 CA で配信中: ルートを信頼するまでブラウザが警告します。",
+    "addCert": "証明書をアップロード"
+  },
+  "usedBy": {
+    "open": "{{label}} のホストを表示",
+    "title": "配信中のホスト",
+    "dashboard": "ダッシュボード"
   }
 }

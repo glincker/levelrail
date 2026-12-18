@@ -196,6 +196,15 @@
       "automatic": "Automatic (Let's Encrypt)",
       "internal_ca": "Internal CA",
       "none": "No dashboard domain yet"
-    }
+    },
+    "dismiss": "Dismiss this suggestion",
+    "plainHttp": "Served over plain HTTP: browsers send passwords unencrypted.",
+    "internalCa": "Served by the internal CA: browsers warn until its root is trusted.",
+    "addCert": "Upload your certificate"
+  },
+  "usedBy": {
+    "open": "Show hosts for {{label}}",
+    "title": "Hosts served",
+    "dashboard": "Dashboard"
   }
 }

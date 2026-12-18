@@ -97,10 +97,37 @@ func (rt *Router) accessDomainProblem(ctx context.Context, d string) string {
 		return "domain must not be a wildcard DNS service host such as nip.io or sslip.io: use your own domain, or the IP access mode"
 	case publicName(d, rt.internalSuffixes(ctx)...):
 		return ""
-	case rt.runtimeSettings.Bool(ctx, runtimesettings.KeyIngressAllowLocalDomains), rt.tlsLibraryCovers(ctx, d):
+	case !rt.localNameRefused(ctx, d):
 		return ""
 	}
+	return localNameRefusedMessage(d)
+}
+
+func localNameRefusedMessage(d string) string {
 	return "domain " + d + " is a local name: turn on the ingress.allow_local_domains setting, or upload an own certificate that covers it"
+}
+
+// localNameRefused reports a private name that ingress.allow_local_domains turns
+// away, unless an active uploaded certificate covers it.
+func (rt *Router) localNameRefused(ctx context.Context, d string) bool {
+	if publicName(d, rt.internalSuffixes(ctx)...) || rt.runtimeSettings.Bool(ctx, runtimesettings.KeyIngressAllowLocalDomains) {
+		return false
+	}
+	return !rt.libraryCoversName(ctx, d)
+}
+
+// libraryCoversName matches any name, known host or not, against the served library.
+func (rt *Router) libraryCoversName(ctx context.Context, d string) bool {
+	s, ok := rt.domainTLSCert.(tlsLibraryStore)
+	if !ok {
+		return false
+	}
+	lib, err := rt.tlsLibraryMatchable(ctx, s)
+	if err != nil {
+		return false
+	}
+	_, covered := ingress.SelectLibraryCert(tlsLibraryHostName(d), false, lib)
+	return covered
 }
 
 func urlHost(raw string) string {

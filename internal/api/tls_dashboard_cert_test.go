@@ -5,7 +5,10 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"strconv"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -129,5 +132,124 @@ func TestAccessSetupLocalDomainNames(t *testing.T) {
 	}
 	if code, body := put("levelrail.acme-corp.dev"); code != http.StatusOK {
 		t.Fatalf("public name = %d %s", code, body)
+	}
+}
+
+func TestSuggestDashboardDomainPrefersWildcardName(t *testing.T) {
+	cases := []struct {
+		sans    []string
+		current []string
+		want    string
+	}{
+		{[]string{"*.home.corp", "home.corp"}, nil, "levelrail.home.corp"},
+		{[]string{"home.corp", "*.home.corp", "*.apps.home.corp"}, nil, "levelrail.apps.home.corp"},
+		{[]string{"*.home.corp"}, []string{"panel.lab.corp"}, "panel.home.corp"},
+		{[]string{"*.home.corp", "home.corp"}, []string{"home.corp"}, "home.corp"},
+		{[]string{"portal.home.corp"}, nil, "portal.home.corp"},
+	}
+	for _, c := range cases {
+		if got := suggestDashboardDomain(c.sans, c.current...); got != c.want {
+			t.Errorf("suggestDashboardDomain(%v, %v) = %q, want %q", c.sans, c.current, got, c.want)
+		}
+	}
+}
+
+func TestDashboardCertSwitchesDoNotInterleave(t *testing.T) {
+	var inFlight, peak atomic.Int32
+	var fingerprint string
+	oldDial, oldUnit, oldPause := tlsSwapDial, tlsSwapTimeUnit, tlsSwapPause
+	tlsSwapDial = func(context.Context, string, string) (string, error) {
+		n := inFlight.Add(1)
+		defer inFlight.Add(-1)
+		if n > peak.Load() {
+			peak.Store(n)
+		}
+		time.Sleep(20 * time.Millisecond)
+		return fingerprint, nil
+	}
+	tlsSwapTimeUnit, tlsSwapPause = 50*time.Millisecond, 5*time.Millisecond
+	t.Cleanup(func() { tlsSwapDial, tlsSwapTimeUnit, tlsSwapPause = oldDial, oldUnit, oldPause })
+
+	rt, db := newTestRouterWithDomainTLSCertSecrets(t, newFakeDomainTLSCertSecrets())
+	rt.doctorHTTPSPort = 8443
+	cookie := loginTestSession(t, rt, db)
+	now := time.Now()
+	certPEM, keyPEM := genLibraryPair(t, []string{"*.home.corp"}, now.Add(-time.Hour), now.AddDate(0, 6, 0))
+	fingerprint = pemFingerprint(t, certPEM)
+	rec := tlsLibraryDo(t, rt, cookie, http.MethodPost, "/api/v1/tls/library", libraryBody(t, map[string]any{"cert": certPEM, "key": keyPEM}))
+	var c tlsLibraryCertResource
+	_ = json.Unmarshal(rec.Body.Bytes(), &c)
+	var wg sync.WaitGroup
+	codes := make([]int, 4)
+	for i := range codes {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			codes[i] = tlsLibraryDo(t, rt, cookie, http.MethodPost, "/api/v1/tls/library/"+c.ID+"/dashboard", `{"domain":"l`+strconv.Itoa(i)+`.home.corp"}`).Code
+		}(i)
+	}
+	wg.Wait()
+	for i, code := range codes {
+		if code != http.StatusOK {
+			t.Fatalf("switch %d = %d", i, code)
+		}
+	}
+	if peak.Load() != 1 {
+		t.Fatalf("handshake checks overlapped: peak %d", peak.Load())
+	}
+	assertTLSLibraryAudit(t, db, auditActionTLSLibraryDashboardPending, http.StatusAccepted)
+}
+
+func TestDashboardCertStatusHidesNamesFromNonRoot(t *testing.T) {
+	rt, db := newTestRouterWithDomainTLSCertSecrets(t, newFakeDomainTLSCertSecrets())
+	cookie := loginTestSession(t, rt, db)
+	now := time.Now()
+	certPEM, keyPEM := genLibraryPair(t, []string{"*.home.corp"}, now.Add(-time.Hour), now.AddDate(0, 6, 0))
+	tlsLibraryDo(t, rt, cookie, http.MethodPost, "/api/v1/tls/library", libraryBody(t, map[string]any{"cert": certPEM, "key": keyPEM}))
+	ctx := context.Background()
+	s, _ := db.GetIngressSettings(ctx)
+	s.PrimaryDomain = "levelrail.home.corp"
+	if err := db.UpdateIngressSettings(ctx, s); err != nil {
+		t.Fatal(err)
+	}
+	reader := storeUserWithAbilitiesForTest(t, db, "reader@example.com", []string{AbilityRead})
+	rec := tlsLibraryDo(t, rt, sessionCookieForTest(t, rt, reader.ID), http.MethodGet, "/api/v1/settings/ingress/https", "")
+	var out httpsStatusResource
+	_ = json.Unmarshal(rec.Body.Bytes(), &out)
+	if rec.Code != http.StatusOK || out.Source != dashboardSourceOwn || out.OwnCert != nil || out.OwnCertSuggestion != nil {
+		t.Fatalf("reader status = %d %s", rec.Code, rec.Body.String())
+	}
+	rec = tlsLibraryDo(t, rt, cookie, http.MethodGet, "/api/v1/settings/ingress/https", "")
+	out = httpsStatusResource{}
+	_ = json.Unmarshal(rec.Body.Bytes(), &out)
+	if out.OwnCert == nil {
+		t.Fatalf("root status = %s", rec.Body.String())
+	}
+}
+
+func TestLocalDomainsOffStillAllowsCoveredNames(t *testing.T) {
+	db := openTestDB(t)
+	rt := NewRouter(discardLogger(), testBrand(), db, WithFixit(db), WithDomainTLSCertSecrets(newFakeDomainTLSCertSecrets()))
+	cookie := loginTestSession(t, rt, db)
+	now := time.Now()
+	certPEM, keyPEM := genLibraryPair(t, []string{"*.home.corp"}, now.Add(-time.Hour), now.AddDate(0, 6, 0))
+	if rec := tlsLibraryDo(t, rt, cookie, http.MethodPost, "/api/v1/tls/library", libraryBody(t, map[string]any{"cert": certPEM, "key": keyPEM})); rec.Code != http.StatusCreated {
+		t.Fatalf("add = %d %s", rec.Code, rec.Body.String())
+	}
+	if _, err := rt.runtimeSettings.Set(context.Background(), runtimesettings.KeyIngressAllowLocalDomains, json.RawMessage(`false`), "test"); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		method, path, body string
+		want               int
+	}{
+		{http.MethodPut, "/api/v1/setup/access", `{"domain":"new.home.corp"}`, http.StatusOK},
+		{http.MethodPut, "/api/v1/setup/access", `{"domain":"app.lab.corp"}`, http.StatusBadRequest},
+		{http.MethodPut, "/api/v1/settings/ingress", `{"primary_domain":"panel.lab.corp"}`, http.StatusBadRequest},
+		{http.MethodPut, "/api/v1/settings/ingress", `{"primary_domain":"panel.home.corp"}`, http.StatusOK},
+	} {
+		if rec := tlsLibraryDo(t, rt, cookie, tc.method, tc.path, tc.body); rec.Code != tc.want {
+			t.Fatalf("%s %s = %d %s", tc.path, tc.body, rec.Code, rec.Body.String())
+		}
 	}
 }

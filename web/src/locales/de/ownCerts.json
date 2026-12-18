@@ -196,6 +196,15 @@
       "automatic": "Automatisch (Let's Encrypt)",
       "internal_ca": "Interne CA",
       "none": "Noch keine Dashboard Domain"
-    }
+    },
+    "dismiss": "Vorschlag ausblenden",
+    "plainHttp": "Über einfaches HTTP ausgeliefert: Passwörter gehen unverschlüsselt.",
+    "internalCa": "Von der internen CA ausgeliefert: Browser warnen, bis ihr Root vertraut wird.",
+    "addCert": "Eigenes Zertifikat hochladen"
+  },
+  "usedBy": {
+    "open": "Hosts für {{label}} anzeigen",
+    "title": "Ausgelieferte Hosts",
+    "dashboard": "Dashboard"
   }
 }

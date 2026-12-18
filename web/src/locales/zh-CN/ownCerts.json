@@ -193,6 +193,15 @@
       "automatic": "自动 (Let's Encrypt)",
       "internal_ca": "内部 CA",
       "none": "尚未设置控制台域名"
-    }
+    },
+    "dismiss": "忽略此建议",
+    "plainHttp": "通过明文 HTTP 提供：密码以未加密方式传输。",
+    "internalCa": "由内部 CA 提供：在信任其根证书前浏览器会发出警告。",
+    "addCert": "上传你的证书"
+  },
+  "usedBy": {
+    "open": "显示 {{label}} 的主机",
+    "title": "已服务的主机",
+    "dashboard": "控制台"
   }
 }

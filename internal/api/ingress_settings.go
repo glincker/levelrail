@@ -305,6 +305,10 @@ func (rt *Router) handleUpdateIngressSettings(w http.ResponseWriter, r *http.Req
 	}
 
 	primaryDomain := strings.TrimSpace(req.PrimaryDomain)
+	if upd.PrimaryDomain != nil && primaryDomain != "" && primaryDomain != prev.PrimaryDomain && rt.localNameRefused(r.Context(), strings.ToLower(primaryDomain)) {
+		writeError(w, http.StatusBadRequest, localNameRefusedMessage(strings.ToLower(primaryDomain)))
+		return
+	}
 	if upd.PrimaryDomain != nil && primaryDomain != "" {
 		owner, err := rt.primaryDomainOwner(r.Context(), primaryDomain)
 		if err != nil {

@@ -272,6 +272,10 @@ func (rt *Router) buildHTTPSStatus(r *http.Request) (httpsStatusResource, error)
 	out.DefaultEmail = rt.defaultACMEEmail(r)
 	out.Notice = rt.caSwitchNoticeOrDefault()
 	out.Source, out.OwnCert, out.OwnCertSuggestion = rt.dashboardCertView(ctx, s, out.DashboardURL)
+	// Certificate names and ids are library metadata, which only root may list.
+	if !rt.callerHasAbility(r, AbilityRoot) {
+		out.OwnCert, out.OwnCertSuggestion = nil, nil
+	}
 	return out, nil
 }
 

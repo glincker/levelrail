@@ -198,6 +198,15 @@
       "automatic": "Automático (Let's Encrypt)",
       "internal_ca": "CA interna",
       "none": "Ainda sem domínio do painel"
-    }
+    },
+    "dismiss": "Dispensar sugestão",
+    "plainHttp": "Servido por HTTP simples: senhas trafegam sem criptografia.",
+    "internalCa": "Servido pela CA interna: navegadores avisam até confiarem na raiz.",
+    "addCert": "Envie seu certificado"
+  },
+  "usedBy": {
+    "open": "Ver hosts de {{label}}",
+    "title": "Hosts servidos",
+    "dashboard": "Painel"
   }
 }

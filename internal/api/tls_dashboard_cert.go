@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/ingress"
@@ -16,6 +17,7 @@ import (
 const (
 	auditActionTLSLibraryDashboard           = "tls_library.dashboard"
 	auditActionTLSLibraryDashboardRolledBack = "tls_library.dashboard_rolled_back"
+	auditActionTLSLibraryDashboardPending    = "tls_library.dashboard_pending"
 	errCodeTLSDashboardCheckFailed           = "tls_dashboard_check_failed"
 
 	dashboardSourceAutomatic  = "automatic"
@@ -26,6 +28,9 @@ const (
 	// dashboardDefaultLabel names the dashboard under a wildcard when no current host hints a better one.
 	dashboardDefaultLabel = "levelrail"
 )
+
+// tlsDashboardMu serializes dashboard certificate switches, check and rollback included.
+var tlsDashboardMu sync.Mutex
 
 // tlsDashboardCertRequest serves one library certificate on the dashboard host.
 type tlsDashboardCertRequest struct {
@@ -93,6 +98,37 @@ func dashboardDomainFor(sans []string, current ...string) string {
 	return ""
 }
 
+// suggestDashboardDomain is the one-click suggestion: a covered current host,
+// else a name under the most specific wildcard, so an apex stays free for apps.
+func suggestDashboardDomain(sans []string, current ...string) string {
+	cert := []ingress.LibraryCert{{ID: "c", SANs: sans}}
+	label := ""
+	for _, h := range current {
+		if h = tlsLibraryHostName(h); h == "" {
+			continue
+		}
+		if _, ok := ingress.SelectLibraryCert(h, false, cert); ok {
+			return h
+		}
+		if label == "" {
+			label, _, _ = strings.Cut(h, ".")
+		}
+	}
+	if label == "" || strings.ContainsAny(label, "*:[") {
+		label = dashboardDefaultLabel
+	}
+	best := ""
+	for _, s := range sans {
+		if base, ok := strings.CutPrefix(strings.ToLower(s), "*."); ok && ingress.PrimaryDomainAllowed(base) && strings.Count(base, ".") >= strings.Count(best, ".") {
+			best = label + "." + base
+		}
+	}
+	if best != "" {
+		return best
+	}
+	return dashboardDomainFor(sans, current...)
+}
+
 // handleUseTLSLibraryForDashboard handles POST /api/v1/tls/library/{id}/dashboard.
 func (rt *Router) handleUseTLSLibraryForDashboard(w http.ResponseWriter, r *http.Request) {
 	rt.auditedTLSLibrary(auditActionTLSLibraryDashboard, rt.useTLSLibraryForDashboard)(w, r)
@@ -127,6 +163,9 @@ func (rt *Router) useTLSLibraryForDashboard(w http.ResponseWriter, r *http.Reque
 		writeError(w, http.StatusConflict, "own certificates are turned off on this server (tls.library.enabled)")
 		return
 	}
+	// Held through the check or rollback so two switches never interleave.
+	tlsDashboardMu.Lock()
+	defer tlsDashboardMu.Unlock()
 	cur, err := rt.ingressSettings.GetIngressSettings(ctx)
 	if err != nil {
 		rt.internalError(w, "api: dashboard certificate: settings", err)
@@ -150,12 +189,15 @@ func (rt *Router) useTLSLibraryForDashboard(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	if domain != cur.PrimaryDomain {
+		// Recorded before the write, so the attempt is audited even if the process stops mid switch.
+		rt.auditTLSLibrary(r, &tlsLibraryAuditInfo{action: auditActionTLSLibraryDashboardPending, cert: c}, http.StatusAccepted)
 		next := cur
 		next.PrimaryDomain = domain
 		if err := rt.ingressSettings.UpdateIngressSettings(ctx, next); err != nil {
 			rt.internalError(w, "api: dashboard certificate: save", err)
 			return
 		}
+		rt.statusHost.invalidate()
 		rt.nudgeReconciler()
 	}
 	hosts, warning, ok := rt.checkDashboardCertOrRollBack(w, r, req.SwapCheck, cur, domain, c)
@@ -173,6 +215,9 @@ func (rt *Router) dashboardCertProblem(ctx context.Context, s tlsLibraryStore, c
 	}
 	if validateHostname(domain) != nil || !ingress.PrimaryDomainAllowed(domain) {
 		return http.StatusBadRequest, "domain " + domain + " is not a host name the dashboard can use, for example levelrail.corp.example"
+	}
+	if domain != current && rt.localNameRefused(ctx, domain) {
+		return http.StatusBadRequest, localNameRefusedMessage(domain)
 	}
 	if _, ok := ingress.SelectLibraryCert(domain, false, []ingress.LibraryCert{{ID: c.ID, SANs: c.Active.SANs}}); !ok {
 		return http.StatusUnprocessableEntity, "certificate " + c.Name + " covers " + strings.Join(c.Active.SANs, ", ") + " but not " + domain
@@ -257,6 +302,7 @@ func (rt *Router) restoreDashboardHost(ctx context.Context, previous, set string
 	if err := rt.ingressSettings.UpdateIngressSettings(ctx, cur); err != nil {
 		return err
 	}
+	rt.statusHost.invalidate()
 	rt.nudgeReconciler()
 	return nil
 }
@@ -288,7 +334,7 @@ func (rt *Router) dashboardCertView(ctx context.Context, s store.IngressSettings
 		}
 	}
 	for _, c := range lib {
-		d := dashboardDomainFor(c.SANs, domain, urlHost(dashboardURL))
+		d := suggestDashboardDomain(c.SANs, domain, urlHost(dashboardURL))
 		if d == "" || perApp[d] {
 			continue
 		}

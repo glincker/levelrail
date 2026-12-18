@@ -31,6 +31,7 @@ import {
   RowMenu,
 } from './CertRowParts'
 import { CertTimeline } from './CertTimeline'
+import { CertUsedBy } from './CertUsedBy'
 import { DashboardCertAction } from './DashboardCertAction'
 import {
   ROW_CLASS,
@@ -78,13 +79,17 @@ function CertRow({
         {hosts.length === 0 ? (
           <RowChip title={t('row.unusedHint')}>{t('row.unused')}</RowChip>
         ) : (
-          <RowChip tone="ok" title={hosts.join(', ')}>
-            {used.dashboard
-              ? used.apps > 0
-                ? t('row.usedByDashboardApps', { count: used.apps })
-                : t('row.usedByDashboard')
-              : t('row.usedByApps', { count: used.apps })}
-          </RowChip>
+          <CertUsedBy
+            hosts={hosts}
+            dashboardHost={dashboardHost}
+            label={
+              used.dashboard
+                ? used.apps > 0
+                  ? t('row.usedByDashboardApps', { count: used.apps })
+                  : t('row.usedByDashboard')
+                : t('row.usedByApps', { count: used.apps })
+            }
+          />
         )}
         {cert.active_version > 1 ? (
           <RowChip title={t('columns.version')}>v{cert.active_version}</RowChip>

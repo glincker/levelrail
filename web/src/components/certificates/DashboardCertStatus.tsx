@@ -1,10 +1,17 @@
 import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { XGlassIcon } from '@thesvg/ui-react'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import { httpsStatusQueryOptions } from '../../queries/httpsStatus'
-import type { DashboardCertSource } from '../../queries/httpsStatus'
+import type {
+  DashboardCertRef,
+  DashboardCertSource,
+} from '../../queries/httpsStatus'
 import { ownCertsQueryOptions } from '../../queries/tlsLibrary'
+import { usePersistedFlag } from '../../hooks/usePersistedFlag'
 import { DashboardCertAction } from './DashboardCertAction'
 
 const SOURCE_TONE: Record<DashboardCertSource, string> = {
@@ -12,6 +19,40 @@ const SOURCE_TONE: Record<DashboardCertSource, string> = {
   app_upload: 'bg-tone-success/15 text-tone-success',
   automatic: 'bg-muted text-foreground',
   internal_ca: 'bg-tone-warning/15 text-tone-warning',
+}
+
+// SuggestedCert is the one-click offer; a dismissal is kept per browser and
+// per offer, so a new certificate or host is offered again.
+function SuggestedCert({ suggestion }: { suggestion: DashboardCertRef }) {
+  const { t } = useTranslation('ownCerts')
+  const [dismissed, setDismissed] = usePersistedFlag(
+    `lr.dashCertOffer.${suggestion.cert_id}.${suggestion.domain}`,
+  )
+  if (dismissed) return null
+  return (
+    <>
+      <DashboardCertAction
+        certId={suggestion.cert_id}
+        certName={suggestion.cert_name}
+        suggestedDomain={suggestion.domain}
+        variant="default"
+        label={t('dashboard.useSuggested', {
+          name: suggestion.cert_name,
+          domain: suggestion.domain,
+        })}
+      />
+      <Button
+        size="icon-sm"
+        variant="ghost"
+        aria-label={t('dashboard.dismiss')}
+        onClick={() => {
+          setDismissed(true)
+        }}
+      >
+        <XGlassIcon size="1em" aria-hidden="true" />
+      </Button>
+    </>
+  )
 }
 
 // DashboardCertStatus shows what serves the dashboard host and offers an
@@ -23,15 +64,24 @@ export function DashboardCertStatus() {
   const certs = (list?.items ?? []).filter(
     (c) => !c.expired && c.status === 'active',
   )
-  if (!status || (certs.length === 0 && !status.own_cert)) return null
+  if (!status) return null
   const source = status.source
+  const plainHTTP =
+    !status.own_cert && (status.dashboard_url ?? '').startsWith('http://')
+  if (
+    certs.length === 0 &&
+    !status.own_cert &&
+    source !== 'internal_ca' &&
+    !plainHTTP
+  )
+    return null
   const suggestion = status.own_cert_suggestion
   const other = suggestion
     ? undefined
     : certs.find((c) => c.id !== status.own_cert?.cert_id)
   return (
-    <Card>
-      <CardContent className="flex flex-wrap items-center gap-3 py-3">
+    <Card size="sm">
+      <CardContent className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <span className="text-sm font-medium">{t('dashboard.heading')}</span>
         {status.domain ? (
           <span className="font-mono text-xs text-muted-foreground">
@@ -58,15 +108,9 @@ export function DashboardCertStatus() {
         )}
         <span className="ml-auto flex items-center gap-2">
           {suggestion ? (
-            <DashboardCertAction
-              certId={suggestion.cert_id}
-              certName={suggestion.cert_name}
-              suggestedDomain={suggestion.domain}
-              variant="default"
-              label={t('dashboard.useSuggested', {
-                name: suggestion.cert_name,
-                domain: suggestion.domain,
-              })}
+            <SuggestedCert
+              key={`${suggestion.cert_id}.${suggestion.domain}`}
+              suggestion={suggestion}
             />
           ) : other ? (
             <DashboardCertAction
@@ -77,6 +121,17 @@ export function DashboardCertStatus() {
             />
           ) : null}
         </span>
+        {!status.own_cert && (source === 'internal_ca' || plainHTTP) ? (
+          <p className="basis-full text-xs text-muted-foreground">
+            {plainHTTP ? t('dashboard.plainHttp') : t('dashboard.internalCa')}{' '}
+            <Link
+              to="/domains/certificates"
+              className="text-primary hover:underline"
+            >
+              {t('dashboard.addCert')}
+            </Link>
+          </p>
+        ) : null}
       </CardContent>
     </Card>
   )
