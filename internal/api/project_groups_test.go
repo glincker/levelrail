@@ -95,9 +95,10 @@ func TestProjectGroupsAPI(t *testing.T) {
 	if list := do("order read", http.MethodGet, base, "", own, 200, ""); strings.Index(list, `"a2"`) > strings.Index(list, `"secret"`) || strings.Index(list, `"secret"`) > strings.Index(list, `"a1"`) {
 		t.Fatalf("kept member moved: %s", list)
 	}
-	// Kept members count toward the cap: 3 requested plus the hidden one is 4.
+	// The cap sees the request only: a full visible list succeeds with a hidden member kept, so no probe is possible.
 	env["LEVELRAIL_PROJECT_GROUP_MEMBERS_MAX"] = "3"
-	do("cap counts kept", http.MethodPut, members, `{"members":[{"kind":"app","name":"a1"},{"kind":"app","name":"a2"},{"kind":"app","name":"web"}]}`, limited, 400, "too many")
+	do("cap ignores hidden", http.MethodPut, members, `{"members":[{"kind":"app","name":"a1"},{"kind":"app","name":"a2"},{"kind":"app","name":"web"}]}`, limited, 200, "")
+	do("cap on request", http.MethodPut, members, `{"members":[{"kind":"app","name":"a1"},{"kind":"app","name":"a2"},{"kind":"app","name":"web"},{"kind":"app","name":"other"}]}`, limited, 400, "too many")
 
 	do("move", http.MethodPatch, base+"/"+gid, `{"position":5}`, own, 200, `"position":1`)
 	do("rename", http.MethodPatch, base+"/"+gid, `{"name":"Money"}`, own, 200, `"Money"`)

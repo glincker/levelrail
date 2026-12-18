@@ -408,10 +408,7 @@ func (rt *Router) handleSetProjectGroupMembers(w http.ResponseWriter, r *http.Re
 				members = insertKept(members, min(idx, len(members)), store.ProjectGroupMember{Kind: m.Kind, Name: m.Name})
 			}
 		}
-		if len(members) > rt.projectGroupLimit(r.Context(), runtimesettings.KeyProjectGroupMembersMax) {
-			writeError(w, http.StatusBadRequest, "too many members for one group")
-			return
-		}
+		// The cap is checked on the request alone above: counting kept hidden members would reveal how many exist.
 		g, err := db.SetProjectGroupMembers(r.Context(), projectID, groupID, members, cur.Members, time.Now().UTC().Format(time.RFC3339))
 		if errors.Is(err, store.ErrProjectGroupChanged) {
 			continue

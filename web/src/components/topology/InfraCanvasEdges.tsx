@@ -18,18 +18,20 @@ const DASH: Record<ProjectTopologyEdge['kind'], string | undefined> = {
   routing: undefined,
   load_balances: '8 3 2 3',
   placed_on: '1 5',
-  runs_for: '2 4',
+  runs_for: '5 2 1 2',
 }
 
+// Full-strength tokens keep every rail above 3:1 on the map in all themes;
+// kinds differ by dash pattern and hue, never by opacity.
 const STROKE: Record<ProjectTopologyEdge['kind'], string> = {
-  database_binding: 'stroke-foreground/50',
+  database_binding: 'stroke-foreground',
   depends_on: 'stroke-muted-foreground',
-  volume_attachment: 'stroke-muted-foreground/70',
-  egress_allow: 'stroke-muted-foreground/70',
+  volume_attachment: 'stroke-muted-foreground',
+  egress_allow: 'stroke-muted-foreground',
   routing: 'stroke-ring',
   load_balances: 'stroke-ring',
-  placed_on: 'stroke-muted-foreground/50',
-  runs_for: 'stroke-muted-foreground/60',
+  placed_on: 'stroke-muted-foreground',
+  runs_for: 'stroke-muted-foreground',
 }
 
 // Pulse tuning is a build-time knob, read from env with the shipped defaults.

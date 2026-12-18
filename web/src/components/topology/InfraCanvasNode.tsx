@@ -259,23 +259,25 @@ function InfraCanvasNodeBase({
                   >
                     {middleEllipsis(node.label)}
                   </span>
-                  {node.label.length <= KIND_CHIP_MAX ? (
+                  {node.label.length <= KIND_CHIP_MAX && lod === 'full' ? (
                     <span className="shrink-0 rounded border border-border px-1 text-xs text-muted-foreground">
                       {t(`kind.${node.kind}`)}
                     </span>
                   ) : null}
                 </span>
-                <span className="block truncate text-xs text-muted-foreground">
-                  {node.removed ? (
-                    <span className={TONE.warning.text}>{healthLabel}</span>
-                  ) : hasStatus ? (
-                    <span className={HEALTH_TEXT[health]}>{healthLabel}</span>
-                  ) : topoStatusLine ? (
-                    <span className={TONE[topoStatusLine.tone].text}>
-                      {topoStatusLine.text}
-                    </span>
-                  ) : null}
-                </span>
+                {lod === 'full' ? (
+                  <span className="block truncate text-xs text-muted-foreground">
+                    {node.removed ? (
+                      <span className={TONE.warning.text}>{healthLabel}</span>
+                    ) : hasStatus ? (
+                      <span className={HEALTH_TEXT[health]}>{healthLabel}</span>
+                    ) : topoStatusLine ? (
+                      <span className={TONE[topoStatusLine.tone].text}>
+                        {topoStatusLine.text}
+                      </span>
+                    ) : null}
+                  </span>
+                ) : null}
                 {(facts || node.facts) && lod === 'full' ? (
                   <NodeFactsLine
                     kind={node.kind}

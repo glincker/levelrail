@@ -2,6 +2,7 @@ package sshprovision
 
 import (
 	"bufio"
+	"cmp"
 	"context"
 	"fmt"
 	"io"
@@ -270,12 +271,10 @@ func (n agentNames) unitPath() string {
 // defaultImage is the fallback for a caller that leaves InstallParams.AgentImage empty.
 func (n agentNames) defaultImage() string { return "ghcr.io/glincker/" + n.name + ":edge" }
 
-// agentImage pins only the default image; an explicit override is the operator's own pin.
+// agentImage pins the chosen image, since the API always passes the mirrored default as the override.
+// PinAgent leaves foreign or already pinned refs alone, so an operator's own pin survives.
 func (n agentNames) agentImage(override string) string {
-	if override != "" {
-		return override
-	}
-	return registrypin.PinAgent(n.defaultImage(), n.name)
+	return registrypin.PinAgent(cmp.Or(override, n.defaultImage()), n.name)
 }
 
 // dataDirCmd creates the identity directory root-owned: the agent container runs as root.

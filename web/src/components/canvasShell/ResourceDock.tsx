@@ -64,6 +64,7 @@ export function ResourceDock({
   const modal = !wide
   const boxRef = useRef<HTMLElement>(null)
   const gripRef = useRef<HTMLDivElement>(null)
+  const openerRef = useRef<HTMLElement | null>(null)
   const width = useRef(0)
   const dragging = useRef(false)
   const closeRef = useRef(onClose)
@@ -91,7 +92,7 @@ export function ResourceDock({
   useLayoutEffect(() => {
     apply(readSheetWidth())
     // The opener gets focus back on close, so a keyboard user keeps their place.
-    const opener = document.activeElement as HTMLElement | null
+    openerRef.current = document.activeElement as HTMLElement | null
     boxRef.current?.focus({ preventScroll: true })
     const onResize = () =>
       apply(clampSheetWidth(width.current, window.innerWidth))
@@ -99,8 +100,6 @@ export function ResourceDock({
     return () => {
       window.removeEventListener('resize', onResize)
       document.documentElement.style.removeProperty(SHEET_DOCK_VAR)
-      if (opener && opener !== document.body && opener.isConnected)
-        opener.focus({ preventScroll: true })
     }
   }, [])
 
@@ -120,6 +119,16 @@ export function ResourceDock({
       for (const el of muted) el.inert = false
     }
   }, [modal])
+
+  // Declared after the inert effect so its cleanup runs once the opener is no longer inert.
+  useEffect(
+    () => () => {
+      const opener = openerRef.current
+      if (opener && opener !== document.body && opener.isConnected)
+        opener.focus({ preventScroll: true })
+    },
+    [],
+  )
 
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {

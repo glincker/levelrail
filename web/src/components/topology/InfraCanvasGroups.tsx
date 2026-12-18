@@ -81,7 +81,7 @@ function InfraCanvasGroupsBase({ frames, scale, onToggle }: Props) {
                 height={f.rect.height}
                 rx={12}
                 aria-hidden="true"
-                className="pointer-events-none fill-muted/50 stroke-foreground/30 dark:fill-muted/20 dark:stroke-border"
+                className="pointer-events-none fill-muted/50 stroke-muted-foreground dark:fill-muted/20"
               />
               <g
                 role="button"

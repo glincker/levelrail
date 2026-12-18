@@ -82,6 +82,8 @@ export function InfraCanvasNodePopover({
   const status = topologyStatus(node.kind, node.facts, t)
   useFocusRestore(true, {
     inside: (el) => el.closest('[data-slot="popover-content"]') !== null,
+    // Pointer opens leave focus on the body, so closing lands on the card itself.
+    fallback: `[data-node-id="${node.id.replace(/["\\]/g, '\\$&')}"]`,
   })
   let owner: ProjectTopologyNode | undefined
   if (node.kind === 'domain') {

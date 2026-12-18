@@ -643,6 +643,20 @@ export function InfraCanvas({
     if (step.effect === 'none') return false
     const restore = focusRef.current.restore
     applyFocus(step.state)
+    // The toolbar holding focus unmounts with the selection, so hand focus to its card.
+    const active = document.activeElement
+    const cardId = selectedId
+    if (
+      cardId &&
+      active instanceof HTMLElement &&
+      !active.hasAttribute('data-node-id') &&
+      containerRef.current?.contains(active)
+    ) {
+      const sel = `[data-node-id="${cardId.replace(/["\\]/g, '\\$&')}"]`
+      requestAnimationFrame(() => {
+        containerRef.current?.querySelector<HTMLElement>(sel)?.focus()
+      })
+    }
     setSelectedId(null)
     setPopoverId(null)
     if (step.effect === 'restore' && restore) c.animateTo(restore)
