@@ -747,7 +747,8 @@ func (s *bootState) startSchedulers() {
 	apiRouter.StartSandboxSweeper(ctx)
 
 	// Keeps the shared security posture warm so the first page after idle is fast.
-	apiRouter.StartSummaryWarmer(ctx)
+	// Only a cache warmer: with no apps the first page computes cold and cheaply.
+	startWhenUsed(ctx, logger, "summary warmer", func(c context.Context) (bool, error) { return db.CountApps(c) > 0, nil }, func() { apiRouter.StartSummaryWarmer(ctx) })
 
 	// Drops undo entries for deleted apps and databases once their window passes.
 	apiRouter.StartRecentlyDeletedSweeper(ctx)

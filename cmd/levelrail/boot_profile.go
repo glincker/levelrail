@@ -170,7 +170,11 @@ func startWhenUsed(ctx context.Context, logger *slog.Logger, name string, hasWor
 }
 
 func settingOn(s *runtimesettings.Service, key string) func(context.Context) (bool, error) {
-	return func(ctx context.Context) (bool, error) { return s.Bool(ctx, key), nil }
+	return func(ctx context.Context) (bool, error) { return s != nil && s.Bool(ctx, key), nil }
+}
+
+func settingPositive(s *runtimesettings.Service, key string) func(context.Context) (bool, error) {
+	return func(ctx context.Context) (bool, error) { return s != nil && s.Int(ctx, key) > 0, nil }
 }
 
 func settingNonEmpty(s *runtimesettings.Service, key string) func(context.Context) (bool, error) {

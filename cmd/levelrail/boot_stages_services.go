@@ -303,9 +303,11 @@ func (s *bootState) wireRouter() {
 	startCanaryReconciler(ctx, logger, db, apiRouter)
 	startStackDrift(ctx, logger, db, apiRouter)
 	apiRouter.StartStackSync(ctx)
-	apiRouter.StartIaCDriftCheck(ctx)
+	// Both default to off, so they cost nothing until the operator turns them on.
+	lazySettings := apiRouter.RuntimeSettings()
+	startWhenUsed(ctx, logger, "iac drift check", settingPositive(lazySettings, runtimesettings.KeyIaCDriftIntervalSecs), func() { apiRouter.StartIaCDriftCheck(ctx) })
 	apiRouter.StartTLSServedCheck(ctx)
-	apiRouter.StartTLSDigest(ctx)
+	startWhenUsed(ctx, logger, "tls digest", settingOn(lazySettings, runtimesettings.KeyTLSDigestEnabled), func() { apiRouter.StartTLSDigest(ctx) })
 	apiRouter.StartTLSLibraryRequestExpiry(ctx)
 	apiRouter.StartBranchExpiry(ctx)
 	apiRouter.StartProviderCapabilityRecheck(ctx)
