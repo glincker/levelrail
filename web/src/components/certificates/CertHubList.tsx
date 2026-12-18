@@ -110,17 +110,9 @@ function HubRow({
             failure={cert?.acme_failure}
           />
         ) : null}
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-hidden="true"
-          onClick={() => {
-            onOpen(domain)
-          }}
-          className="rounded p-1 text-muted-foreground hover:text-foreground"
-        >
+        <span aria-hidden="true" className="p-1 text-muted-foreground">
           <ChevronRightGlassIcon size="1em" />
-        </button>
+        </span>
       </span>
     </li>
   )

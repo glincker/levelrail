@@ -33,7 +33,7 @@ describe('removeSiteDomain', () => {
     )
     const left = await removeSiteDomain('docs', 'a.example.com')
     expect(left).toHaveLength(1)
-    expect(left[0].dns).toBe('left_in_place')
+    expect(left[0]?.dns).toBe('left_in_place')
   })
 
   it('throws on a failed removal', async () => {

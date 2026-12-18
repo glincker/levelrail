@@ -5,6 +5,7 @@
 // queries/deployCompare.ts's own doc comment already gives for deploys.ts.
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { pollMs } from '@/lib/pollTier'
 import type {
   AutoPromoteResource,
   PromotePreviewResource,
@@ -181,7 +182,7 @@ export function useAutoPromote(appName: string, enabled: boolean) {
     enabled,
     retry: false,
     // Only a switched-on app has a soak that moves.
-    refetchInterval: (q) => (q.state.data?.enabled ? 5000 : false),
+    refetchInterval: (q) => (q.state.data?.enabled ? pollMs('active') : false),
   })
 }
 
