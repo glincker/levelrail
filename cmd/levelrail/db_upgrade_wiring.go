@@ -63,7 +63,10 @@ func startDatabaseUpgrades(ctx context.Context, logger *slog.Logger, db *store.D
 	})
 	apiRouter.SetDatabaseVersionCatalog(versions)
 	go versions.Run(ctx)
-	go manager.Run(ctx, dbupgrade.DurationFromEnv(dbupgrade.EnvInterval, dbupgrade.DefaultInterval, logger))
+	// Nothing to upgrade until a database exists.
+	startWhenUsed(ctx, logger, "database upgrades", anyRows(db.ListDesiredDatabases), func() {
+		go manager.Run(ctx, dbupgrade.DurationFromEnv(dbupgrade.EnvInterval, dbupgrade.DefaultInterval, logger))
+	})
 
 	refresher := &dbupgrade.Refresher{Catalog: catalog, Lister: dbupgrade.DockerHubLister{}, Logger: logger,
 		FirstDelay: dbupgrade.DurationFromEnv(envRefreshFirstDelay, defaultRefreshFirstDelay, logger)}

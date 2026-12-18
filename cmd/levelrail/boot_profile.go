@@ -4,10 +4,13 @@ import (
 	"context"
 	"log/slog"
 	"os"
+	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/glincker/levelrail/internal/diskfree"
 	"github.com/glincker/levelrail/internal/profile"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -133,4 +136,43 @@ func startWhenConfigured(ctx context.Context, every time.Duration, configured fu
 		return
 	}
 	time.AfterFunc(max(every, time.Second), func() { startWhenConfigured(ctx, every, configured, start) })
+}
+
+const lazyFailLogEvery = 20
+
+const lazyLoopEnvName = "APP_LAZY_LOOP_WAKE_INTERVAL"
+
+// anyRows adapts a store list call into a has-work check.
+func anyRows[T any](list func(context.Context) ([]T, error)) func(context.Context) (bool, error) {
+	return func(ctx context.Context) (bool, error) {
+		rows, err := list(ctx)
+		return len(rows) > 0, err
+	}
+}
+
+// startWhenUsed starts an idle-by-default loop once its trigger exists. The wait is a timer, not a
+// goroutine, so an unused feature costs nothing and a new resource wakes the loop within one interval.
+func startWhenUsed(ctx context.Context, logger *slog.Logger, name string, hasWork func(context.Context) (bool, error), start func()) {
+	every := envDurationOrDefault(logger, lazyLoopEnvName, 15*time.Second)
+	var fails atomic.Int64
+	startWhenConfigured(ctx, every, func(c context.Context) bool {
+		ok, err := hasWork(c)
+		if err != nil {
+			// Logged on the first failure and every 20th after, so a broken check is visible but not noisy.
+			if fails.Add(1)%lazyFailLogEvery == 1 {
+				logger.Warn("deferred start check failed", slog.String("loop", name), slog.String("error", err.Error()))
+			}
+			return false
+		}
+		fails.Store(0)
+		return ok
+	}, start)
+}
+
+func settingOn(s *runtimesettings.Service, key string) func(context.Context) (bool, error) {
+	return func(ctx context.Context) (bool, error) { return s.Bool(ctx, key), nil }
+}
+
+func settingNonEmpty(s *runtimesettings.Service, key string) func(context.Context) (bool, error) {
+	return func(ctx context.Context) (bool, error) { return strings.TrimSpace(s.String(ctx, key)) != "", nil }
 }
