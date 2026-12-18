@@ -120,5 +120,50 @@
     "deploying": "Implantando...",
     "other": "Repositório Git, imagem ou importação",
     "error": "Não foi possível implantar o app de exemplo: {{message}}"
+  },
+  "first": {
+    "title": "Implante seu primeiro app",
+    "next": "Avançar",
+    "back": "Voltar",
+    "copy": "Copiar endereço",
+    "copied": "Endereço copiado",
+    "unknownError": "Algo deu errado",
+    "steps": {
+      "source": "Origem",
+      "domain": "Domínio",
+      "deploy": "Implantar"
+    },
+    "source": {
+      "title": "De onde vem o seu app?",
+      "kind": "Tipo de origem",
+      "template": "Modelo inicial",
+      "image": "Imagem Docker",
+      "git": "Repositório Git",
+      "templateHint": "Um pequeno servidor web que sobe em cerca de um minuto. Pode ser substituído a qualquer momento.",
+      "imageLabel": "Imagem",
+      "imagePlaceholder": "ghcr.io/org/app:latest",
+      "gitLabel": "URL do repositório público",
+      "gitPlaceholder": "https://github.com/org/app",
+      "port": "Porta",
+      "name": "Nome do app"
+    },
+    "domain": {
+      "title": "Onde ele deve ficar?",
+      "label": "Domínio (opcional)",
+      "placeholder": "Deixe vazio para uma URL com porta",
+      "invalid": "Informe um domínio válido, por exemplo app.example.com",
+      "generated": "Gerado a partir do domínio de apps deste servidor. Edite ou limpe.",
+      "plain": "Nenhum domínio de apps está definido, então ele abrirá na porta deste servidor.",
+      "templateHint": "O modelo abre no endereço deste servidor. Você pode adicionar um domínio depois, no app."
+    },
+    "deploy": {
+      "title": "Pronto para implantar",
+      "summary": "{{name}} vai abrir em {{where}}.",
+      "portUrl": "a URL com porta deste servidor",
+      "cta": "Implantar",
+      "running": "Implantando...",
+      "retry": "Tentar novamente",
+      "failed": "Não foi possível iniciar a implantação: {{message}}"
+    }
   }
 }

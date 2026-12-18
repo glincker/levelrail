@@ -120,5 +120,50 @@
     "deploying": "Deploying...",
     "other": "Git repo, image or import",
     "error": "Could not deploy the sample app: {{message}}"
+  },
+  "first": {
+    "title": "Deploy your first app",
+    "next": "Next",
+    "back": "Back",
+    "copy": "Copy address",
+    "copied": "Address copied",
+    "unknownError": "Something went wrong",
+    "steps": {
+      "source": "Source",
+      "domain": "Domain",
+      "deploy": "Deploy"
+    },
+    "source": {
+      "title": "Where does your app come from?",
+      "kind": "Source type",
+      "template": "Starter",
+      "image": "Docker image",
+      "git": "Git repo",
+      "templateHint": "A small web server that runs in about a minute. Replace it any time.",
+      "imageLabel": "Image",
+      "imagePlaceholder": "ghcr.io/org/app:latest",
+      "gitLabel": "Public repo URL",
+      "gitPlaceholder": "https://github.com/org/app",
+      "port": "Port",
+      "name": "App name"
+    },
+    "domain": {
+      "title": "Where should it live?",
+      "label": "Domain (optional)",
+      "placeholder": "Leave empty for a plain port URL",
+      "invalid": "Enter a valid domain, for example app.example.com",
+      "generated": "Generated from this server's apps domain. Edit or clear it.",
+      "plain": "No apps domain is set, so it opens on this server's port.",
+      "templateHint": "The starter opens on this server's address. Add a domain later from the app."
+    },
+    "deploy": {
+      "title": "Ready to deploy",
+      "summary": "{{name}} will open at {{where}}.",
+      "portUrl": "this server's port URL",
+      "cta": "Deploy",
+      "running": "Deploying...",
+      "retry": "Try again",
+      "failed": "Could not start the deploy: {{message}}"
+    }
   }
 }

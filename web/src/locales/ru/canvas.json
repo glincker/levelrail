@@ -392,5 +392,36 @@
       "deploying": "Деплой",
       "unknown": "Неизвестно"
     }
+  },
+  "compose": {
+    "open": "Вставить compose",
+    "title": "Вставить файл compose",
+    "description": "Сначала посмотрите каждый сервис на карте. Ничего не создается, пока вы не нажмете «Создать».",
+    "name": "Имя стека",
+    "yaml": "Файл Compose",
+    "placeholder": "services:\n  web:\n    image: nginx",
+    "file": "Загрузка файла Compose",
+    "chooseFile": "Выбрать файл",
+    "dropHint": "или перетащите файл .yml или .yaml в поле",
+    "fileType": "Принимаются только файлы .yml и .yaml.",
+    "noServices": "В этом файле нет сервисов для создания.",
+    "preview": "Показать на карте",
+    "previewing": "Чтение...",
+    "cancel": "Отмена",
+    "reviewLabel": "Проверка Compose",
+    "reviewTitle_one": "{{count}} сервис из вашего файла compose",
+    "reviewTitle_few": "{{count}} сервиса из вашего файла compose",
+    "reviewTitle_many": "{{count}} сервисов из вашего файла compose",
+    "reviewTitle_other": "{{count}} сервиса из вашего файла compose",
+    "notCreated": "Еще не создано",
+    "create": "Создать",
+    "creating": "Создание...",
+    "build": "собирается из исходного кода",
+    "port": "порт {{port}}",
+    "dependsOn": "после {{list}}",
+    "created": "Стек создан",
+    "nameTaken": "Стек с именем {{name}} уже существует. Выберите другое имя.",
+    "newName": "Новое имя стека",
+    "fileFailed": "Создано, но некоторые сервисы не удалось разместить в этом проекте."
   }
 }

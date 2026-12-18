@@ -384,5 +384,34 @@
       "deploying": "Déploiement",
       "unknown": "Inconnu"
     }
+  },
+  "compose": {
+    "open": "Coller compose",
+    "title": "Coller un fichier compose",
+    "description": "Voir d'abord chaque service sur la carte. Rien n'est créé tant que vous n'appuyez pas sur Créer.",
+    "name": "Nom de la pile",
+    "yaml": "Fichier Compose",
+    "placeholder": "services:\n  web:\n    image: nginx",
+    "file": "Envoi du fichier Compose",
+    "chooseFile": "Choisir un fichier",
+    "dropHint": "ou déposer un fichier .yml ou .yaml dans la zone",
+    "fileType": "Seuls les fichiers .yml et .yaml sont acceptés.",
+    "noServices": "Ce fichier ne contient aucun service à créer.",
+    "preview": "Aperçu sur la carte",
+    "previewing": "Lecture...",
+    "cancel": "Annuler",
+    "reviewLabel": "Revue du Compose",
+    "reviewTitle_one": "{{count}} service de votre fichier compose",
+    "reviewTitle_other": "{{count}} services de votre fichier compose",
+    "notCreated": "Pas encore créé",
+    "create": "Créer",
+    "creating": "Création...",
+    "build": "compilé à partir du code source",
+    "port": "port {{port}}",
+    "dependsOn": "après {{list}}",
+    "created": "Pile créée",
+    "nameTaken": "Une pile nommée {{name}} existe déjà. Choisissez un autre nom.",
+    "newName": "Nouveau nom de la pile",
+    "fileFailed": "Créé, mais certains services n'ont pas pu être rangés dans ce projet."
   }
 }

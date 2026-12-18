@@ -2,10 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
-import { LayoutGridGlassIcon } from '@thesvg/ui-react'
+import { FileGlassIcon, LayoutGridGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
-import { buttonVariants } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
@@ -80,6 +80,12 @@ import { useLiveProjectTopology } from '../../queries/projectTopology'
 import { useProject } from '../../queries/projects'
 import { CanvasDraftPanel } from './CanvasDraftPanel'
 import { CanvasCreateMenu } from './CanvasCreateMenu'
+import {
+  CanvasComposeDialog,
+  CanvasComposeReview,
+  type ComposeStaged,
+} from './CanvasCompose'
+import { stackNameFrom, withComposeGhosts } from '../../lib/canvasComposeGhosts'
 import { CanvasMiniSidebar } from './CanvasMiniSidebar'
 import { useShellMode } from '../../hooks/useViewMode'
 import { useCanvasFullscreen } from '../../hooks/useCanvasFullscreen'
@@ -216,7 +222,16 @@ export function CanvasPage({
     })
   }
 
-  const graph = useMemo(() => effectiveGraph(live, ops), [live, ops])
+  const [composeOpen, setComposeOpen] = useState(false)
+  const [composeStaged, setComposeStaged] = useState<ComposeStaged | null>(null)
+  const graph = useMemo(
+    () =>
+      withComposeGhosts(
+        effectiveGraph(live, ops),
+        composeStaged?.preview ?? null,
+      ),
+    [live, ops, composeStaged],
+  )
   const review = useCanvasReview(projectId, project.name, ops)
   const databases = useDatabases()
   const [pendingConnect, setPendingConnect] = useState<PendingConnect | null>(
@@ -428,15 +443,30 @@ export function CanvasPage({
       onDisconnect={disconnect}
     />
   )
+  const composeButton = (
+    <Button
+      type="button"
+      size="sm"
+      variant="outline"
+      className="shadow-md max-sm:h-11"
+      onClick={() => setComposeOpen(true)}
+    >
+      <FileGlassIcon className="size-4" aria-hidden="true" />
+      {t('compose.open')}
+    </Button>
+  )
   const createMenu = (
-    <CanvasCreateMenu
-      palette={palette}
-      connections={connections}
-      apps={graph.nodes.filter(
-        (n) => n.kind === 'app' && !n.draft && !n.removed,
-      )}
-      onAddDomain={routeDomain}
-    />
+    <div className="flex items-center gap-2">
+      {composeButton}
+      <CanvasCreateMenu
+        palette={palette}
+        connections={connections}
+        apps={graph.nodes.filter(
+          (n) => n.kind === 'app' && !n.draft && !n.removed,
+        )}
+        onAddDomain={routeDomain}
+      />
+    </div>
   )
 
   const workspace = (
@@ -524,7 +554,10 @@ export function CanvasPage({
             startAdd(item)
           }}
         >
-          {isMobile ? null : palette}
+          <div className="flex flex-wrap items-center gap-2">
+            {isMobile ? null : palette}
+            {canEdit && !wall ? composeButton : null}
+          </div>
           <EmptyState
             icon={<LayoutGridGlassIcon className="size-6" />}
             title={t('empty.title')}
@@ -583,6 +616,23 @@ export function CanvasPage({
         </div>
       ) : null}
 
+      {composeStaged ? (
+        <CanvasComposeReview
+          key={composeStaged.name}
+          staged={composeStaged}
+          projectId={projectId}
+          onClose={() => setComposeStaged(null)}
+        />
+      ) : null}
+      {composeOpen ? (
+        <CanvasComposeDialog
+          key={`compose-${project.name}`}
+          open
+          onOpenChange={setComposeOpen}
+          defaultName={stackNameFrom(project.name)}
+          onStaged={setComposeStaged}
+        />
+      ) : null}
       <AddAppDialog
         key={`app-${adding.item === 'app' ? adding.seq : 0}`}
         open={adding.open && adding.item === 'app'}

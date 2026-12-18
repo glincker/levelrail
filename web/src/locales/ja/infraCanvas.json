@@ -44,7 +44,8 @@
       "expired": "証明書の期限切れ",
       "no_certificate": "証明書なし"
     },
-    "lastRun": "前回の実行: {{result}}"
+    "lastRun": "前回の実行: {{result}}",
+    "ghost": "まだ作成されていません"
   },
   "toolbar": {
     "label": "キャンバスの操作",

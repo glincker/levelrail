@@ -107,6 +107,19 @@ func (rt *Router) handleDeployCompose(w http.ResponseWriter, r *http.Request) {
 	}
 	opts.node = node
 	opts.policyOverride = policyOverrideFromQuery(r)
+	opts.createOnly = r.URL.Query().Get("create_only") == "true"
+	if id := r.URL.Query().Get("project_id"); id != "" {
+		// Same check template install uses, so the project's gates and quota apply to this stack.
+		if err := rt.validateProjectID(r.Context(), id); err != nil {
+			if errors.Is(err, store.ErrProjectNotFound) {
+				writeError(w, http.StatusNotFound, "project not found")
+				return
+			}
+			rt.internalError(w, "api: deploy compose: check project failed", err, slog.String("project_id", id))
+			return
+		}
+		opts.projectID = id
+	}
 	resp, ok := rt.lockedComposeDeploy(w, r, name, body, opts)
 	if !ok {
 		return
@@ -183,6 +196,14 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		rt.internalError(w, "api: deploy compose: list previous services failed", err, slog.String("name", name))
 		return composeDeployResponse{}, false
 	}
+	// A replace never moves an existing stack to another project.
+	if len(previousServices) > 0 {
+		opts.projectID = ""
+	}
+	if opts.createOnly && len(previousServices) > 0 {
+		writeError(w, http.StatusConflict, msgNameUnavailable)
+		return composeDeployResponse{}, false
+	}
 	file.InterpVars = appInterpVars(previousServices)
 	// Prompted command values never join InterpVars, so env, labels, user and
 	// working_dir cannot read them.
@@ -238,6 +259,14 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		return composeDeployResponse{}, false
 	}
 	applyDatabaseLinks(name, services, previousServices, opts.databaseLinks)
+	// New services join the target project before the gates, quota and save see them.
+	if opts.projectID != "" {
+		for i := range services {
+			if services[i].ProjectID == "" && !composeHadService(previousServices, services[i].Name) {
+				services[i].ProjectID = opts.projectID
+			}
+		}
+	}
 	bindMounts := hasBindMount(services)
 	if bindMounts && !opts.allowBindMounts && !rt.callerHasAbility(r, AbilityRoot) {
 		writeError(w, http.StatusForbidden, "this compose file bind-mounts a host directory, which requires the root ability")
@@ -343,6 +372,13 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 			}
 			rt.internalError(w, "api: deploy compose: save service failed", err, slog.String("service", svc.Name))
 			return composeDeployResponse{}, false
+		}
+		// The save does not write the project column, so file a new service here under the same lock.
+		if opts.projectID != "" && svc.ProjectID == opts.projectID && !composeHadService(previousServices, svc.Name) {
+			if err := rt.apps.UpdateServiceProject(r.Context(), svc.Name, opts.projectID); err != nil {
+				rt.internalError(w, "api: deploy compose: assign project failed", err, slog.String("service", svc.Name), slog.String("project_id", opts.projectID))
+				return composeDeployResponse{}, false
+			}
 		}
 		if nodeID, pinned := nodePins[svc.Name]; pinned {
 			if err := rt.apps.UpdateServiceNode(r.Context(), svc.Name, nodeID); err != nil {
@@ -707,7 +743,7 @@ func (rt *Router) admitComposeQuota(w http.ResponseWriter, r *http.Request, prev
 			continue
 		}
 		res := serviceReservation(svc.Resources, svc.Replicas)
-		add("", quota.Amounts{Apps: 1, MemoryBytes: res.MemoryBytes, NanoCPUs: res.NanoCPUs})
+		add(svc.ProjectID, quota.Amounts{Apps: 1, MemoryBytes: res.MemoryBytes, NanoCPUs: res.NanoCPUs})
 	}
 
 	rt.quotaMu.Lock()

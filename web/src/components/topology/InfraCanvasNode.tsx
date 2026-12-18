@@ -128,9 +128,11 @@ function InfraCanvasNodeBase({
     : topologyStatus(node.kind, node.facts, t)
   const healthLabel = node.removed
     ? t('canvas:removed.status')
-    : node.draft
-      ? t('status.draft')
-      : t(`status.${health}`)
+    : node.ghost
+      ? t('status.ghost')
+      : node.draft
+        ? t('status.draft')
+        : t(`status.${health}`)
 
   const onPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0) return
@@ -234,6 +236,7 @@ function InfraCanvasNodeBase({
                 : TONE.warning.border,
             ],
             node.draft && 'border-dashed',
+            node.ghost && 'opacity-70',
             node.removed && [
               'border-dashed',
               TONE.warning.border,

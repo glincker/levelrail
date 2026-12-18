@@ -120,5 +120,50 @@
     "deploying": "Déploiement...",
     "other": "Dépôt Git, image ou import",
     "error": "Impossible de déployer l’application d’exemple : {{message}}"
+  },
+  "first": {
+    "title": "Déployez votre première application",
+    "next": "Suivant",
+    "back": "Retour",
+    "copy": "Copier l’adresse",
+    "copied": "Adresse copiée",
+    "unknownError": "Une erreur est survenue",
+    "steps": {
+      "source": "Source",
+      "domain": "Domaine",
+      "deploy": "Déployer"
+    },
+    "source": {
+      "title": "D’où vient votre application ?",
+      "kind": "Type de source",
+      "template": "Modèle de départ",
+      "image": "Image Docker",
+      "git": "Dépôt Git",
+      "templateHint": "Un petit serveur web qui démarre en une minute environ. Remplaçable à tout moment.",
+      "imageLabel": "Image",
+      "imagePlaceholder": "ghcr.io/org/app:latest",
+      "gitLabel": "URL du dépôt public",
+      "gitPlaceholder": "https://github.com/org/app",
+      "port": "Port",
+      "name": "Nom de l’application"
+    },
+    "domain": {
+      "title": "Où doit-elle être accessible ?",
+      "label": "Domaine (facultatif)",
+      "placeholder": "Laisser vide pour une URL avec port",
+      "invalid": "Saisissez un domaine valide, par exemple app.example.com",
+      "generated": "Généré à partir du domaine des applications de ce serveur. Modifiez-le ou effacez-le.",
+      "plain": "Aucun domaine d’applications n’est défini, elle s’ouvrira sur le port de ce serveur.",
+      "templateHint": "Le modèle s’ouvre à l’adresse de ce serveur. Vous pourrez ajouter un domaine plus tard depuis l’application."
+    },
+    "deploy": {
+      "title": "Prêt à déployer",
+      "summary": "{{name}} sera accessible à {{where}}.",
+      "portUrl": "l’URL avec port de ce serveur",
+      "cta": "Déployer",
+      "running": "Déploiement...",
+      "retry": "Réessayer",
+      "failed": "Impossible de lancer le déploiement : {{message}}"
+    }
   }
 }

@@ -38,6 +38,7 @@
     "idle": "No status",
     "asleep": "Asleep",
     "draft": "Draft, not applied yet",
+    "ghost": "Not created yet",
     "cert": {
       "healthy": "Certificate valid",
       "expiring_soon": "Certificate expiring",

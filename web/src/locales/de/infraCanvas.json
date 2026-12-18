@@ -44,7 +44,8 @@
       "expired": "Zertifikat abgelaufen",
       "no_certificate": "Kein Zertifikat"
     },
-    "lastRun": "Letzter Lauf: {{result}}"
+    "lastRun": "Letzter Lauf: {{result}}",
+    "ghost": "Noch nicht erstellt"
   },
   "toolbar": {
     "label": "Canvas-Steuerung",

@@ -5,6 +5,7 @@ import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import { useShellMode } from '../../hooks/useViewMode'
 import { SHELL_OFFER_KEY, type ShellMode } from '../../lib/viewMode'
 import { shouldShowOffer } from '../../queries/viewMode'
+import { FirstAppSteps } from '../onboarding/FirstAppSteps'
 
 function offerSeen(): boolean {
   try {
@@ -37,7 +38,7 @@ export function CanvasOfferCard() {
       locallyHidden: hidden,
     })
   ) {
-    return null
+    return mode === 'canvas' ? <FirstAppSteps /> : null
   }
   const close = (choice: ShellMode) => {
     markOfferSeen()

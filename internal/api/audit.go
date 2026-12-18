@@ -188,6 +188,10 @@ func (rt *Router) recordAudit(ctx context.Context, r *http.Request, required, ac
 		detail, _ := json.Marshal(map[string]any{"tool": tool, "transport": "stdio", "source": "client_header", "argument_names": mcpArgTags(r)})
 		entry.Detail = string(detail)
 	}
+	if pid := r.URL.Query().Get("project_id"); pid != "" && entry.Detail == "" && r.Method == http.MethodPost && strings.HasSuffix(r.URL.Path, "/compose") {
+		detail, _ := json.Marshal(map[string]string{"project_id": pid})
+		entry.Detail = string(detail)
+	}
 	if actorType == "token" {
 		entry.AgentName = agentNameFrom(ctx)
 		entry.AgentClient = sanitizeAgentClient(r.Header.Get(AgentClientHeader))

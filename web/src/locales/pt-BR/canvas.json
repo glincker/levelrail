@@ -384,5 +384,34 @@
       "deploying": "Implantando",
       "unknown": "Desconhecido"
     }
+  },
+  "compose": {
+    "open": "Colar compose",
+    "title": "Colar um arquivo compose",
+    "description": "Veja primeiro cada serviço no mapa. Nada é criado até você pressionar Criar.",
+    "name": "Nome da stack",
+    "yaml": "Arquivo Compose",
+    "placeholder": "services:\n  web:\n    image: nginx",
+    "file": "Envio do arquivo Compose",
+    "chooseFile": "Escolher arquivo",
+    "dropHint": "ou solte um arquivo .yml ou .yaml na caixa",
+    "fileType": "Só são aceitos arquivos .yml e .yaml.",
+    "noServices": "Este arquivo não tem serviços para criar.",
+    "preview": "Visualizar no mapa",
+    "previewing": "Lendo...",
+    "cancel": "Cancelar",
+    "reviewLabel": "Revisão do Compose",
+    "reviewTitle_one": "{{count}} serviço do seu arquivo compose",
+    "reviewTitle_other": "{{count}} serviços do seu arquivo compose",
+    "notCreated": "Ainda não criado",
+    "create": "Criar",
+    "creating": "Criando...",
+    "build": "compilado a partir do código-fonte",
+    "port": "porta {{port}}",
+    "dependsOn": "depois de {{list}}",
+    "created": "Stack criada",
+    "nameTaken": "Já existe uma stack chamada {{name}}. Escolha um novo nome.",
+    "newName": "Novo nome da stack",
+    "fileFailed": "Criado, mas alguns serviços não puderam ser organizados neste projeto."
   }
 }

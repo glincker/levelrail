@@ -44,7 +44,8 @@
       "expired": "证书已过期",
       "no_certificate": "无证书"
     },
-    "lastRun": "上次运行：{{result}}"
+    "lastRun": "上次运行：{{result}}",
+    "ghost": "尚未创建"
   },
   "toolbar": {
     "label": "画布控制",

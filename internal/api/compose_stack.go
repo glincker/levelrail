@@ -42,6 +42,8 @@ type composeDeployOpts struct {
 	profiles   []string
 	source     string
 	templateID string
+	// createOnly refuses a name that already has services, so a paste never replaces a stack.
+	createOnly bool
 	// projectID scopes the policy gate for services a first deploy adds.
 	projectID string
 	// interpEnv is the install form's env, counted as the app env on a first deploy.

@@ -120,5 +120,50 @@
     "deploying": "Wird bereitgestellt...",
     "other": "Git-Repo, Image oder Import",
     "error": "Die Beispiel-App konnte nicht bereitgestellt werden: {{message}}"
+  },
+  "first": {
+    "title": "Deine erste App bereitstellen",
+    "next": "Weiter",
+    "back": "Zurück",
+    "copy": "Adresse kopieren",
+    "copied": "Adresse kopiert",
+    "unknownError": "Etwas ist schiefgelaufen",
+    "steps": {
+      "source": "Quelle",
+      "domain": "Domain",
+      "deploy": "Bereitstellen"
+    },
+    "source": {
+      "title": "Woher stammt deine App?",
+      "kind": "Quellentyp",
+      "template": "Starter",
+      "image": "Docker-Image",
+      "git": "Git-Repo",
+      "templateHint": "Ein kleiner Webserver, der in etwa einer Minute läuft. Jederzeit ersetzbar.",
+      "imageLabel": "Image",
+      "imagePlaceholder": "ghcr.io/org/app:latest",
+      "gitLabel": "Öffentliche Repo-URL",
+      "gitPlaceholder": "https://github.com/org/app",
+      "port": "Port",
+      "name": "App-Name"
+    },
+    "domain": {
+      "title": "Wo soll sie laufen?",
+      "label": "Domain (optional)",
+      "placeholder": "Leer lassen für eine einfache Port-URL",
+      "invalid": "Gib eine gültige Domain ein, zum Beispiel app.example.com",
+      "generated": "Aus der Apps-Domain dieses Servers erzeugt. Bearbeiten oder leeren.",
+      "plain": "Keine Apps-Domain gesetzt, daher ist sie über den Port dieses Servers erreichbar.",
+      "templateHint": "Der Starter ist über die Adresse dieses Servers erreichbar. Eine Domain kannst du später in der App hinzufügen."
+    },
+    "deploy": {
+      "title": "Bereit zum Bereitstellen",
+      "summary": "{{name}} wird unter {{where}} erreichbar sein.",
+      "portUrl": "der Port-URL dieses Servers",
+      "cta": "Bereitstellen",
+      "running": "Wird bereitgestellt...",
+      "retry": "Erneut versuchen",
+      "failed": "Bereitstellung konnte nicht gestartet werden: {{message}}"
+    }
   }
 }

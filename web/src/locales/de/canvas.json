@@ -380,5 +380,34 @@
       "deploying": "Deployment",
       "unknown": "Unbekannt"
     }
+  },
+  "compose": {
+    "open": "Compose einfügen",
+    "title": "Compose-Datei einfügen",
+    "description": "Sieh dir zuerst jeden Dienst auf der Karte an. Es wird nichts erstellt, bis du auf Erstellen drückst.",
+    "name": "Stack-Name",
+    "yaml": "Compose-Datei",
+    "placeholder": "services:\n  web:\n    image: nginx",
+    "file": "Compose-Datei hochladen",
+    "chooseFile": "Datei auswählen",
+    "dropHint": "oder eine .yml- oder .yaml-Datei auf das Feld ziehen",
+    "fileType": "Nur .yml- und .yaml-Dateien werden akzeptiert.",
+    "noServices": "Diese Datei enthält keine Dienste zum Erstellen.",
+    "preview": "Auf der Karte anzeigen",
+    "previewing": "Wird gelesen...",
+    "cancel": "Abbrechen",
+    "reviewLabel": "Compose-Prüfung",
+    "reviewTitle_one": "{{count}} Dienst aus deiner Compose-Datei",
+    "reviewTitle_other": "{{count}} Dienste aus deiner Compose-Datei",
+    "notCreated": "Noch nicht erstellt",
+    "create": "Erstellen",
+    "creating": "Wird erstellt...",
+    "build": "aus dem Quellcode gebaut",
+    "port": "Port {{port}}",
+    "dependsOn": "nach {{list}}",
+    "created": "Stack erstellt",
+    "nameTaken": "Ein Stack namens {{name}} existiert bereits. Wähle einen neuen Namen.",
+    "newName": "Neuer Stack-Name",
+    "fileFailed": "Erstellt, aber einige Dienste konnten nicht unter diesem Projekt abgelegt werden."
   }
 }

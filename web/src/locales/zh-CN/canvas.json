@@ -374,5 +374,33 @@
       "deploying": "部署中",
       "unknown": "未知"
     }
+  },
+  "compose": {
+    "open": "粘贴 compose",
+    "title": "粘贴 compose 文件",
+    "description": "请先在地图上查看每个服务。点击创建之前不会创建任何内容。",
+    "name": "堆栈名称",
+    "yaml": "Compose 文件",
+    "placeholder": "services:\n  web:\n    image: nginx",
+    "file": "Compose 文件上传",
+    "chooseFile": "选择文件",
+    "dropHint": "或将 .yml 或 .yaml 文件拖放到此框中",
+    "fileType": "仅接受 .yml 和 .yaml 文件。",
+    "noServices": "此文件中没有可创建的服务。",
+    "preview": "在地图上预览",
+    "previewing": "读取中...",
+    "cancel": "取消",
+    "reviewLabel": "Compose 审核",
+    "reviewTitle_other": "compose 文件中的 {{count}} 个服务",
+    "notCreated": "尚未创建",
+    "create": "创建",
+    "creating": "创建中...",
+    "build": "从源代码构建",
+    "port": "端口 {{port}}",
+    "dependsOn": "在 {{list}} 之后",
+    "created": "堆栈已创建",
+    "nameTaken": "已存在名为 {{name}} 的堆栈，请选择新名称。",
+    "newName": "新堆栈名称",
+    "fileFailed": "已创建，但部分服务无法归入此项目。"
   }
 }

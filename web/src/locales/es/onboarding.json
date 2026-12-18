@@ -120,5 +120,50 @@
     "deploying": "Desplegando...",
     "other": "Repo Git, imagen o importar",
     "error": "No se pudo desplegar la app de ejemplo: {{message}}"
+  },
+  "first": {
+    "title": "Despliega tu primera app",
+    "next": "Siguiente",
+    "back": "Atrás",
+    "copy": "Copiar dirección",
+    "copied": "Dirección copiada",
+    "unknownError": "Algo salió mal",
+    "steps": {
+      "source": "Origen",
+      "domain": "Dominio",
+      "deploy": "Desplegar"
+    },
+    "source": {
+      "title": "¿De dónde viene tu app?",
+      "kind": "Tipo de origen",
+      "template": "Plantilla inicial",
+      "image": "Imagen de Docker",
+      "git": "Repo Git",
+      "templateHint": "Un pequeño servidor web que arranca en un minuto. Puedes reemplazarlo en cualquier momento.",
+      "imageLabel": "Imagen",
+      "imagePlaceholder": "ghcr.io/org/app:latest",
+      "gitLabel": "URL del repo público",
+      "gitPlaceholder": "https://github.com/org/app",
+      "port": "Puerto",
+      "name": "Nombre de la app"
+    },
+    "domain": {
+      "title": "¿Dónde debe vivir?",
+      "label": "Dominio (opcional)",
+      "placeholder": "Déjalo vacío para una URL con puerto",
+      "invalid": "Introduce un dominio válido, por ejemplo app.example.com",
+      "generated": "Generado desde el dominio de apps de este servidor. Edítalo o bórralo.",
+      "plain": "No hay dominio de apps configurado, así que se abrirá en el puerto de este servidor.",
+      "templateHint": "La plantilla se abre en la dirección de este servidor. Puedes añadir un dominio después desde la app."
+    },
+    "deploy": {
+      "title": "Listo para desplegar",
+      "summary": "{{name}} se abrirá en {{where}}.",
+      "portUrl": "la URL con puerto de este servidor",
+      "cta": "Desplegar",
+      "running": "Desplegando...",
+      "retry": "Intentar de nuevo",
+      "failed": "No se pudo iniciar el despliegue: {{message}}"
+    }
   }
 }

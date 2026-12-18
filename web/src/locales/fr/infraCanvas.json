@@ -44,7 +44,8 @@
       "expired": "Certificat expiré",
       "no_certificate": "Aucun certificat"
     },
-    "lastRun": "Dernière exécution : {{result}}"
+    "lastRun": "Dernière exécution : {{result}}",
+    "ghost": "Pas encore créé"
   },
   "toolbar": {
     "label": "Commandes du canevas",

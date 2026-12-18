@@ -120,5 +120,50 @@
     "deploying": "デプロイ中...",
     "other": "Gitリポジトリ、イメージ、インポート",
     "error": "サンプルアプリをデプロイできませんでした: {{message}}"
+  },
+  "first": {
+    "title": "最初のアプリをデプロイ",
+    "next": "次へ",
+    "back": "戻る",
+    "copy": "アドレスをコピー",
+    "copied": "アドレスをコピーしました",
+    "unknownError": "問題が発生しました",
+    "steps": {
+      "source": "ソース",
+      "domain": "ドメイン",
+      "deploy": "デプロイ"
+    },
+    "source": {
+      "title": "アプリはどこから来ますか?",
+      "kind": "ソースの種類",
+      "template": "スターター",
+      "image": "Dockerイメージ",
+      "git": "Gitリポジトリ",
+      "templateHint": "約1分で起動する小さなWebサーバーです。いつでも置き換えられます。",
+      "imageLabel": "イメージ",
+      "imagePlaceholder": "ghcr.io/org/app:latest",
+      "gitLabel": "公開リポジトリのURL",
+      "gitPlaceholder": "https://github.com/org/app",
+      "port": "ポート",
+      "name": "アプリ名"
+    },
+    "domain": {
+      "title": "どこで公開しますか?",
+      "label": "ドメイン(任意)",
+      "placeholder": "空欄のままにするとポートのURLになります",
+      "invalid": "有効なドメインを入力してください(例: app.example.com)",
+      "generated": "このサーバーのアプリ用ドメインから生成されました。編集または削除できます。",
+      "plain": "アプリ用ドメインが設定されていないため、このサーバーのポートで開きます。",
+      "templateHint": "スターターはこのサーバーのアドレスで開きます。ドメインはアプリから後で追加できます。"
+    },
+    "deploy": {
+      "title": "デプロイの準備完了",
+      "summary": "{{name}} は {{where}} で開きます。",
+      "portUrl": "このサーバーのポートURL",
+      "cta": "デプロイ",
+      "running": "デプロイ中...",
+      "retry": "再試行",
+      "failed": "デプロイを開始できませんでした: {{message}}"
+    }
   }
 }

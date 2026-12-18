@@ -44,7 +44,8 @@
       "expired": "Certificado expirado",
       "no_certificate": "Sem certificado"
     },
-    "lastRun": "Última execução: {{result}}"
+    "lastRun": "Última execução: {{result}}",
+    "ghost": "Ainda não criado"
   },
   "toolbar": {
     "label": "Controles do canvas",

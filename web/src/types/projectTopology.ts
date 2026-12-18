@@ -72,6 +72,8 @@ export interface ProjectTopologyNode {
   facts?: ProjectTopologyNodeFacts
   // Client-only: set by the Canvas beta on nodes that exist only in the draft.
   draft?: boolean
+  // Client-only: a service from a pasted compose file that is not created yet.
+  ghost?: boolean
   // Client-only: set by the Canvas beta on applied nodes queued for removal.
   removed?: boolean
   // Client-only: engine of a draft database, for its brand logo.

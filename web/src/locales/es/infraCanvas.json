@@ -44,7 +44,8 @@
       "expired": "Certificado caducado",
       "no_certificate": "Sin certificado"
     },
-    "lastRun": "Última ejecución: {{result}}"
+    "lastRun": "Última ejecución: {{result}}",
+    "ghost": "Aún no creado"
   },
   "toolbar": {
     "label": "Controles del lienzo",

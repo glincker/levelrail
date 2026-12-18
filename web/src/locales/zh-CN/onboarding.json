@@ -120,5 +120,50 @@
     "deploying": "正在部署...",
     "other": "Git 仓库、镜像或导入",
     "error": "无法部署示例应用:{{message}}"
+  },
+  "first": {
+    "title": "部署你的第一个应用",
+    "next": "下一步",
+    "back": "返回",
+    "copy": "复制地址",
+    "copied": "地址已复制",
+    "unknownError": "出现了问题",
+    "steps": {
+      "source": "来源",
+      "domain": "域名",
+      "deploy": "部署"
+    },
+    "source": {
+      "title": "应用来自哪里?",
+      "kind": "来源类型",
+      "template": "入门模板",
+      "image": "Docker 镜像",
+      "git": "Git 仓库",
+      "templateHint": "一个小型网页服务器,约一分钟即可运行。随时可以替换。",
+      "imageLabel": "镜像",
+      "imagePlaceholder": "ghcr.io/org/app:latest",
+      "gitLabel": "公开仓库地址",
+      "gitPlaceholder": "https://github.com/org/app",
+      "port": "端口",
+      "name": "应用名称"
+    },
+    "domain": {
+      "title": "应用部署在哪里?",
+      "label": "域名(可选)",
+      "placeholder": "留空则使用端口地址",
+      "invalid": "请输入有效的域名,例如 app.example.com",
+      "generated": "由本服务器的应用域名生成。可编辑或清空。",
+      "plain": "未设置应用域名,将通过本服务器的端口访问。",
+      "templateHint": "模板将在本服务器地址上打开。之后可以在应用中添加域名。"
+    },
+    "deploy": {
+      "title": "准备部署",
+      "summary": "{{name}} 将在 {{where}} 打开。",
+      "portUrl": "本服务器的端口地址",
+      "cta": "部署",
+      "running": "正在部署...",
+      "retry": "重试",
+      "failed": "无法开始部署:{{message}}"
+    }
   }
 }
