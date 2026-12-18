@@ -160,7 +160,8 @@
       "redis": "添加 Redis 数据库",
       "mysql": "添加 MySQL 数据库"
     },
-    "fromTemplate": "从模板添加"
+    "fromTemplate": "从模板添加",
+    "projectsInGroup": "分组内的项目"
   },
   "removed": {
     "status": "将移除",
@@ -202,7 +203,8 @@
       "servers": "服务器",
       "domains": "域名",
       "account": "账户",
-      "classic": "经典模式"
+      "classic": "经典模式",
+      "dashboards": "仪表盘"
     },
     "top": {
       "projects": "项目",
@@ -223,6 +225,14 @@
       "try": "试用 Canvas",
       "later": "暂不",
       "dismiss": "关闭"
+    },
+    "panel": {
+      "app": "应用",
+      "noApps": "此项目还没有应用",
+      "noAppsBody": "在“架构”标签页添加应用后，它的日志和指标会显示在这里。",
+      "team": "团队:",
+      "noTeam": "无",
+      "appSettings": "应用设置"
     }
   },
   "wall": {
@@ -242,7 +252,8 @@
     "online": "{{total}} 个中 {{online}} 个在线",
     "empty": {
       "title": "还没有项目",
-      "description": "创建第一个项目,即可在这里看到它的应用和数据库。"
+      "description": "创建第一个项目,即可在这里看到它的应用和数据库。",
+      "templates": "从模板开始"
     },
     "noMatch": {
       "title": "没有匹配的项目",

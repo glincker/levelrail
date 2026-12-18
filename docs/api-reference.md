@@ -1424,6 +1424,9 @@ Endpoints for:
 | PATCH | /api/v1/projects/{id}/groups/{groupId} | AbilityWrite | handleUpdateProjectGroup |
 | DELETE | /api/v1/projects/{id}/groups/{groupId} | AbilityWrite | handleDeleteProjectGroup |
 | PUT | /api/v1/projects/{id}/groups/{groupId}/members | AbilityWrite | handleSetProjectGroupMembers |
+| GET | /api/v1/projects/{id}/canvas-layout | AbilityRead | handleGetCanvasLayout |
+| PATCH | /api/v1/projects/{id}/canvas-layout | AbilityWrite | handlePatchCanvasLayout |
+| DELETE | /api/v1/projects/{id}/canvas-layout | AbilityWrite | handleDeleteCanvasLayout |
 
 ## Nodes
 

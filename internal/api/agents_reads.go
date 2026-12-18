@@ -88,6 +88,18 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/pages/{site}/deploys/{deployId}/logs",
 	"GET /api/v1/plugins/{name}/panels/{panel}/data",
 	"GET /api/v1/projects/{id}/canvas-draft",
+	"GET /api/v1/projects/{id}/canvas-layout",
+	// Groups reveal project structure and member names.
+	"GET /api/v1/projects/{id}/groups",
+	// Scoped runs carry logs and artifacts like pipeline-runs; scoped definitions return raw YAML, possibly instance wide.
+	"GET /api/v1/projects/{id}/scoped-pipeline-runs",
+	"GET /api/v1/projects/{id}/scoped-pipeline-runs/{rid}",
+	"GET /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/artifacts",
+	"GET /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/artifacts/{aid}/download",
+	"GET /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/logs",
+	"GET /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/logs/stream",
+	"GET /api/v1/projects/{id}/scoped-pipelines",
+	"GET /api/v1/projects/{id}/scoped-pipelines/{pname}",
 	"GET /api/v1/projects/{id}/env",
 	"GET /api/v1/projects/{id}/env/all",
 	"GET /api/v1/projects/{id}/env/secrets",

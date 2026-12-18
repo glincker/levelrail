@@ -197,7 +197,8 @@ export function CanvasPage({
       // Needs the click gesture, so it is requested here and never from the URL.
       void document.documentElement.requestFullscreen?.().catch(() => undefined)
     } else if (isMobile) setTouchEdit(next === 'edit')
-    else storeMapMode(next)
+    // Leaving wall returns to the saved mode; wall never overwrites the choice.
+    else if (!(wall && next === 'locked')) storeMapMode(next)
     void navigate({
       to: '.',
       search: (prev: Record<string, unknown>) => ({

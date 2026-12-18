@@ -14,18 +14,22 @@ import (
 // successfulDeploySource is the optional batch read of each service's newest
 // succeeded deploy, one query instead of a list per app.
 type successfulDeploySource interface {
-	LatestSuccessfulDeploys(ctx context.Context) (map[string]time.Time, error)
+	LatestSuccessfulDeploys(ctx context.Context, services []string) (map[string]time.Time, error)
 }
 
 // topologyDeploys loads successful deploy times once; nil means unknown, so
 // no deployed fact is invented.
-func (rt *Router) topologyDeploys(r *http.Request) map[string]time.Time {
+func (rt *Router) topologyDeploys(r *http.Request, services []store.DesiredService) map[string]time.Time {
 	// ref: 4446757d4f03
 	src, ok := rt.deployAttempts.(successfulDeploySource)
 	if !ok {
 		return nil
 	}
-	m, err := src.LatestSuccessfulDeploys(r.Context())
+	names := make([]string, len(services))
+	for i, s := range services {
+		names[i] = s.Name
+	}
+	m, err := src.LatestSuccessfulDeploys(r.Context(), names)
 	if err != nil {
 		rt.logger.Warn("api: topology: deploy state unavailable", slog.String("error", err.Error()))
 		return nil

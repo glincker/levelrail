@@ -59,11 +59,29 @@
     "zoomReset": "ズームを100%に戻す",
     "zoomPercent": "{{percent}}%",
     "fullscreen": "全画面",
-    "exitFullscreen": "全画面を終了"
+    "exitFullscreen": "全画面を終了",
+    "layoutLocalOnly": "このアカウントではレイアウトを保存できません。位置はこのブラウザーに残ります。",
+    "layoutSaveFailed": "レイアウトをアカウントに保存できませんでした。レイアウトをリセットして再試行してください。"
   },
   "tray": {
     "label": "{{name}} がマウントしているボリューム",
     "more": "+{{count}} 件"
+  },
+  "badge": {
+    "list": "このサービスのドメイン",
+    "label": "{{name}}、証明書: {{cert}}{{port}}。詳細を開く",
+    "cert": {
+      "valid": "有効",
+      "expiring": "まもなく期限切れ",
+      "failed": "期限切れまたは失敗",
+      "none": "証明書なし"
+    },
+    "more": "+{{count}} 件",
+    "popOut": "切り離す",
+    "dockBack": "戻す"
+  },
+  "dock": {
+    "label": "{{name}}、{{app}} に接続されたデータベース、{{status}}"
   },
   "panel": {
     "label": "{{name}}の詳細",
@@ -224,5 +242,28 @@
     "members_other": "{{count}} 件",
     "collapse": "グループ {{name}} を折りたたむ",
     "expand": "グループ {{name}} を展開、{{members}}、{{status}}"
+  },
+  "focus": {
+    "open": "開く",
+    "panel": "{{name}} にフォーカス",
+    "popover": "{{name}} のクイックビュー"
+  },
+  "layers": {
+    "title": "レイヤー",
+    "kind": {
+      "data": "データベースとボリューム",
+      "domains": "ドメインと証明書",
+      "network": "ネットワーク",
+      "jobs": "ジョブ",
+      "pipelines": "パイプライン",
+      "hosts": "ホスト"
+    },
+    "showEmpty": "空を表示",
+    "chip_other": "{{count}} 件非表示",
+    "chipFailing_other": "{{count}} 件非表示、{{failing}} 件に障害",
+    "chipAction": "{{label}}。表示する",
+    "buttonHidden": "レイヤー、{{hidden}} 件非表示",
+    "buttonHiddenFailing": "レイヤー、{{hidden}} 件非表示、{{failing}} 件障害",
+    "showAll": "すべて表示"
   }
 }

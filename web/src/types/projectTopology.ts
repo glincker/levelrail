@@ -47,6 +47,10 @@ export interface ProjectTopologyNodeFacts {
   days_left?: number
   dns_ok?: boolean
   dns_records?: number
+  // Domain nodes: public CA name, wildcard coverage and how many visible domains share the certificate.
+  cert_issuer?: string
+  cert_wildcard?: boolean
+  cert_shared_count?: number
   schedule?: string
   last_result?: string
   last_run_at?: string
@@ -54,6 +58,10 @@ export interface ProjectTopologyNodeFacts {
   branch?: string
   // App nodes: last repository segment of the image, for the brand logo.
   image?: string
+  // App nodes: deploy history facts, absent when history is unavailable.
+  deployed?: boolean
+  last_deploy_at?: string
+  replicas_desired?: number
 }
 
 export interface ProjectTopologyNode {
@@ -74,6 +82,9 @@ export interface ProjectTopologyEdge {
   from: string
   to: string
   kind: ProjectTopologyEdgeKind
+  // Routing edges only: the app's saved port and its protocol.
+  port?: number
+  protocol?: string
 }
 
 export interface ProjectTopologyGraph {

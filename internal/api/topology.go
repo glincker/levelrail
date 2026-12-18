@@ -122,7 +122,7 @@ func (rt *Router) respondTopology(w http.ResponseWriter, r *http.Request, projec
 	}
 
 	graph := buildTopologyGraph(services, databases, appStatus, dbStatus)
-	applyAppDeployFacts(&graph, services, rt.topologyDeploys(r))
+	applyAppDeployFacts(&graph, services, rt.topologyDeploys(r, services))
 
 	lbServices := make(map[string]bool)
 	if rt.lb.store != nil {

@@ -1,7 +1,7 @@
-import { memo } from 'react'
+import { memo, useCallback, useLayoutEffect, useRef } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FolderGlassIcon } from '@thesvg/ui-react'
+import { ChevronDownGlassIcon, FolderGlassIcon } from '@thesvg/ui-react'
 import { TONE } from '@/components/kit/tone'
 import { cn } from '@/lib/utils'
 import {
@@ -34,10 +34,29 @@ function InfraCanvasGroupsBase({ frames, scale, onToggle }: Props) {
   const labels = scale >= LOD_COMPACT_SCALE
   const open = frames.filter((f) => !f.collapsed)
   const shut = frames.filter((f) => f.collapsed)
+  // The control remounts when a group folds or opens, so focus follows its id.
+  const refocus = useRef<string | null>(null)
+  const toggle = useCallback(
+    (id: string) => {
+      refocus.current = id
+      onToggle(id)
+    },
+    [onToggle],
+  )
+  useLayoutEffect(() => {
+    const id = refocus.current
+    if (id === null) return
+    refocus.current = null
+    for (const el of document.querySelectorAll<HTMLElement>('[data-group-id]'))
+      if (el.dataset.groupId === id) {
+        el.focus()
+        return
+      }
+  }, [frames])
   const onKey = (id: string) => (e: KeyboardEvent) => {
     if (e.key !== 'Enter' && e.key !== ' ') return
     e.preventDefault()
-    onToggle(id)
+    toggle(id)
   }
   return (
     <>
@@ -57,17 +76,18 @@ function InfraCanvasGroupsBase({ frames, scale, onToggle }: Props) {
                 height={f.rect.height}
                 rx={12}
                 aria-hidden="true"
-                className="pointer-events-none fill-muted/20 stroke-border"
+                className="pointer-events-none fill-muted/50 stroke-foreground/30 dark:fill-muted/20 dark:stroke-border"
               />
               <g
                 role="button"
+                data-group-id={f.id}
                 tabIndex={0}
                 aria-expanded="true"
                 aria-label={t('group.collapse', { name: f.name })}
                 onPointerDown={stop}
-                onClick={() => onToggle(f.id)}
+                onClick={() => toggle(f.id)}
                 onKeyDown={onKey(f.id)}
-                className="cursor-pointer outline-none focus-visible:[&>rect]:stroke-ring"
+                className="cursor-pointer outline-none hover:[&>svg]:text-foreground focus-visible:[&>rect]:stroke-ring"
               >
                 <rect
                   x={f.rect.x}
@@ -77,9 +97,17 @@ function InfraCanvasGroupsBase({ frames, scale, onToggle }: Props) {
                   rx={12}
                   className="fill-transparent stroke-transparent"
                 />
+                <ChevronDownGlassIcon
+                  x={f.rect.x + 10}
+                  y={f.rect.y + GROUP_HEADER / 2 - 8}
+                  width={16}
+                  height={16}
+                  aria-hidden="true"
+                  className="text-muted-foreground"
+                />
                 {labels ? (
                   <text
-                    x={f.rect.x + 14}
+                    x={f.rect.x + 32}
                     y={f.rect.y + GROUP_HEADER / 2}
                     dominantBaseline="middle"
                     className="fill-foreground text-sm font-medium"
@@ -107,7 +135,7 @@ function InfraCanvasGroupsBase({ frames, scale, onToggle }: Props) {
             status: t(`status.${f.health}`),
           })}
           onPointerDown={stop}
-          onClick={() => onToggle(f.id)}
+          onClick={() => toggle(f.id)}
           // World coordinates are dynamic per card, same as the node cards.
           style={{
             width: f.rect.width,

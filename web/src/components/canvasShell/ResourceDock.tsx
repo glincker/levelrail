@@ -138,7 +138,7 @@ export function ResourceDock({
       ref={boxRef}
       tabIndex={-1}
       aria-label={t('sheet.label', { name: title })}
-      className="fixed z-50 flex flex-col border-border bg-card text-card-foreground shadow-xl outline-hidden max-md:inset-x-0 max-md:bottom-0 max-md:h-[85vh] max-md:rounded-t-2xl max-md:border-t md:top-12 md:right-0 md:bottom-0 md:w-(--sheet-w) md:border-l motion-safe:animate-in motion-safe:duration-200 max-md:motion-safe:slide-in-from-bottom md:motion-safe:slide-in-from-right"
+      className="fixed z-50 flex min-w-0 flex-col border-border bg-card text-card-foreground shadow-xl outline-hidden max-md:inset-x-0 max-md:bottom-0 max-md:h-[85vh] max-md:rounded-t-2xl max-md:border-t md:top-14 md:right-3 md:bottom-3 md:w-[min(var(--sheet-w),calc(100vw-1.5rem))] md:rounded-2xl md:border md:shadow-2xl motion-safe:animate-in motion-safe:duration-200 max-md:motion-safe:slide-in-from-bottom md:motion-safe:slide-in-from-right"
     >
       <div
         ref={gripRef}
@@ -191,7 +191,7 @@ export function ResourceDock({
         <div
           role="group"
           aria-label={t('sheet.stack')}
-          className="flex shrink-0 gap-1 overflow-x-auto border-b border-border px-3 py-1.5"
+          className="flex shrink-0 gap-1 overflow-x-auto border-b border-border px-3 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {entries.map((entry) => (
             <span
@@ -221,7 +221,9 @@ export function ResourceDock({
           ))}
         </div>
       ) : null}
-      <div className="flex min-h-0 flex-1 flex-col gap-3 p-3">{children}</div>
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-x-hidden p-3">
+        {children}
+      </div>
     </aside>
   )
 }

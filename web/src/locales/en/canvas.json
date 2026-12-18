@@ -161,7 +161,8 @@
       "redis": "Add Redis database",
       "mysql": "Add MySQL database"
     },
-    "fromTemplate": "From template"
+    "fromTemplate": "From template",
+    "projectsInGroup": "Projects in group"
   },
   "removed": {
     "status": "Removing",
@@ -203,7 +204,8 @@
       "servers": "Servers",
       "domains": "Domains",
       "account": "Account",
-      "classic": "Classic mode"
+      "classic": "Classic mode",
+      "dashboards": "Dashboards"
     },
     "top": {
       "projects": "Projects",
@@ -224,6 +226,14 @@
       "try": "Try Canvas",
       "later": "Not now",
       "dismiss": "Dismiss"
+    },
+    "panel": {
+      "app": "App",
+      "noApps": "No apps in this project yet",
+      "noAppsBody": "Add an app from the Architecture tab and its logs and metrics show up here.",
+      "team": "Team:",
+      "noTeam": "None",
+      "appSettings": "App settings"
     }
   },
   "wall": {
@@ -243,7 +253,8 @@
     "online": "{{online}} of {{total}} online",
     "empty": {
       "title": "No projects yet",
-      "description": "Create your first project to see its apps and databases on the wall."
+      "description": "Create your first project to see its apps and databases on the wall.",
+      "templates": "Start from a template"
     },
     "noMatch": {
       "title": "No project matches",

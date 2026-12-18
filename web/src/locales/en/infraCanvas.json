@@ -59,11 +59,29 @@
     "zoomReset": "Reset zoom to 100 percent",
     "zoomPercent": "{{percent}}%",
     "fullscreen": "Full screen",
-    "exitFullscreen": "Exit full screen"
+    "exitFullscreen": "Exit full screen",
+    "layoutLocalOnly": "Saved layouts are off for this account. Positions stay in this browser.",
+    "layoutSaveFailed": "Layout not saved to your account. Use Reset layout and try again."
   },
   "tray": {
     "label": "Volumes mounted by {{name}}",
     "more": "+{{count}} more"
+  },
+  "badge": {
+    "list": "Domains on this service",
+    "label": "{{name}}, certificate: {{cert}}{{port}}. Open details",
+    "cert": {
+      "valid": "Valid",
+      "expiring": "Expiring soon",
+      "failed": "Expired or failed",
+      "none": "No certificate"
+    },
+    "more": "+{{count}} more",
+    "popOut": "Pop out",
+    "dockBack": "Dock back"
+  },
+  "dock": {
+    "label": "{{name}}, database docked under {{app}}, {{status}}"
   },
   "panel": {
     "label": "Details for {{name}}",
@@ -225,5 +243,30 @@
     "members_other": "{{count}} members",
     "collapse": "Collapse group {{name}}",
     "expand": "Expand group {{name}}, {{members}}, {{status}}"
+  },
+  "focus": {
+    "open": "Open",
+    "panel": "Focused {{name}}",
+    "popover": "Quick view of {{name}}"
+  },
+  "layers": {
+    "title": "Layers",
+    "kind": {
+      "data": "Databases and volumes",
+      "domains": "Domains and certificates",
+      "network": "Network",
+      "jobs": "Jobs",
+      "pipelines": "Pipelines",
+      "hosts": "Hosts"
+    },
+    "showEmpty": "Show empty",
+    "chip_one": "{{count}} hidden",
+    "chip_other": "{{count}} hidden",
+    "chipFailing_one": "{{count}} hidden, {{failing}} failing",
+    "chipFailing_other": "{{count}} hidden, {{failing}} failing",
+    "chipAction": "{{label}}. Show them",
+    "buttonHidden": "Layers, {{hidden}} hidden",
+    "buttonHiddenFailing": "Layers, {{hidden}} hidden, {{failing}} failing",
+    "showAll": "Show all"
   }
 }

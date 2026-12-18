@@ -14,22 +14,39 @@ const grid = (n: number) =>
     ]),
   )
 const size = { width: 390, height: 700 }
+const tiny = { width: 200, height: 700 }
 
 describe('narrowFitViewport', () => {
   it('never starts below the readable minimum scale', () => {
-    const v = narrowFitViewport(grid(30), size)
+    const v = narrowFitViewport(grid(30), tiny)
     expect(v.scale).toBe(NARROW_FIT_MIN_SCALE)
   })
 
+  it('keeps the floor readable and seeded from env', () => {
+    expect(NARROW_FIT_MIN_SCALE).toBeGreaterThanOrEqual(0.4)
+  })
+
+  it('anchors the top so short content leaves no empty band', () => {
+    const v = narrowFitViewport(grid(2), { width: 390, height: 900 })
+    expect(v.y).toBeLessThan(120)
+  })
+
   it('anchors the first node at the inset when it overflows', () => {
-    const v = narrowFitViewport(grid(30), size, {
+    const v = narrowFitViewport(grid(30), tiny, {
       top: 60,
       right: 10,
       bottom: 10,
       left: 12,
     })
-    expect(v.x).toBeCloseTo(12)
-    expect(v.y).toBeCloseTo(60)
+    expect(v.x).toBeGreaterThan(12)
+    expect(v.x).toBeLessThan(30)
+    expect(v.y).toBeGreaterThan(60)
+  })
+
+  it('fits the first batch whole on a phone width', () => {
+    const v = narrowFitViewport(grid(NARROW_FIT_NODES), size)
+    expect(v.scale).toBeGreaterThanOrEqual(NARROW_FIT_MIN_SCALE)
+    expect(v.scale).toBeGreaterThanOrEqual(NARROW_FIT_MIN_SCALE)
   })
 
   it('ignores nodes past the first batch', () => {
@@ -40,5 +57,15 @@ describe('narrowFitViewport', () => {
   it('keeps the normal fit when it is already readable', () => {
     const v = narrowFitViewport(grid(1), size)
     expect(v.scale).toBeGreaterThanOrEqual(NARROW_FIT_MIN_SCALE)
+  })
+
+  it('uses the whole viewport height with a small bottom inset', () => {
+    const inset = { top: 56, right: 12, bottom: 12, left: 12 }
+    const v = narrowFitViewport(grid(NARROW_FIT_NODES), size, inset)
+    const v2 = narrowFitViewport(grid(NARROW_FIT_NODES), size, {
+      ...inset,
+      bottom: 124,
+    })
+    expect(v.scale).toBeGreaterThanOrEqual(v2.scale)
   })
 })

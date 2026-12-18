@@ -1,3 +1,5 @@
+import { ProjectTabPanel } from '../../../components/projectTabs/ProjectTabPanel'
+import { projectPanelTab } from '../../../components/projectTabs/projectTabs'
 import { parseMapParam } from '../../../hooks/useMapMode'
 import { lazy, Suspense, useEffect } from 'react'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
@@ -170,6 +172,15 @@ function ProjectDetailPage() {
     (search.tab === undefined ||
       search.tab === '' ||
       search.tab === 'architecture')
+  // Canvas shell top bar tabs that have a panel (logs, observability, settings).
+  const panelTab = canvasShell ? projectPanelTab(search.tab) : null
+  if (panelTab) {
+    return (
+      <Suspense fallback={<ProjectDetailPending />}>
+        <ProjectTabPanel projectId={id} tab={panelTab} />
+      </Suspense>
+    )
+  }
   if (view.mode === 'canvas' || immersive || phoneMap) {
     return (
       <Suspense fallback={<ProjectDetailPending />}>

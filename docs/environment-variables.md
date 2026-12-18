@@ -1412,6 +1412,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_BACKUP_UNPROTECTED_INCLUDE_NEVER_RAN` | [`backups.unprotected_alert_include_never_ran`](/runtime-settings#data-retention) | `true` |
 | `LEVELRAIL_CANVAS_DRAFT_MAX_BYTES` | [`canvas.draft_max_bytes`](/runtime-settings#data-retention) | `32768` |
 | `LEVELRAIL_CANVAS_DRAFT_MAX_PROJECTS` | [`canvas.draft_max_projects`](/runtime-settings#data-retention) | `50` |
+| `LEVELRAIL_CANVAS_LAYOUT_COORD_BOUND` | [`canvas.layout_coord_bound`](/runtime-settings#data-retention) | `100000` |
+| `LEVELRAIL_CANVAS_LAYOUT_MAX_BYTES` | [`canvas.layout_max_bytes`](/runtime-settings#data-retention) | `65536` |
+| `LEVELRAIL_CANVAS_LAYOUT_MAX_NODES` | [`canvas.layout_max_nodes`](/runtime-settings#data-retention) | `500` |
 | `APP_CDN_PURGE_HISTORY` | [`cdn.purge_history`](/runtime-settings#data-retention) | `20` |
 | `APP_CLEANUP_ENABLED` | [`cleanup.enabled`](/runtime-settings#data-retention) | `true` |
 | `APP_CLEANUP_FAILING_FLOOR` | [`cleanup.failing_floor`](/runtime-settings#data-retention) | `1` |

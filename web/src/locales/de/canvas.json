@@ -161,7 +161,8 @@
       "redis": "Redis-Datenbank hinzufügen",
       "mysql": "MySQL-Datenbank hinzufügen"
     },
-    "fromTemplate": "Aus Vorlage"
+    "fromTemplate": "Aus Vorlage",
+    "projectsInGroup": "Projekte in Gruppe"
   },
   "removed": {
     "status": "Wird entfernt",
@@ -203,7 +204,8 @@
       "servers": "Server",
       "domains": "Domains",
       "account": "Konto",
-      "classic": "Klassischer Modus"
+      "classic": "Klassischer Modus",
+      "dashboards": "Dashboards"
     },
     "top": {
       "projects": "Projekte",
@@ -224,6 +226,14 @@
       "try": "Canvas testen",
       "later": "Nicht jetzt",
       "dismiss": "Schließen"
+    },
+    "panel": {
+      "app": "App",
+      "noApps": "Noch keine Apps in diesem Projekt",
+      "noAppsBody": "Füge im Tab Architektur eine App hinzu, dann erscheinen hier ihre Logs und Metriken.",
+      "team": "Team:",
+      "noTeam": "Keins",
+      "appSettings": "App-Einstellungen"
     }
   },
   "wall": {
@@ -243,7 +253,8 @@
     "online": "{{online}} von {{total}} online",
     "empty": {
       "title": "Noch keine Projekte",
-      "description": "Erstelle dein erstes Projekt, um Apps und Datenbanken hier zu sehen."
+      "description": "Erstelle dein erstes Projekt, um Apps und Datenbanken hier zu sehen.",
+      "templates": "Mit einer Vorlage starten"
     },
     "noMatch": {
       "title": "Kein Projekt gefunden",

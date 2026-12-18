@@ -69,6 +69,10 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/projects/{id}/canvas-draft", rt.requireAbility(AbilityRead, rt.handleGetCanvasDraft))
 	mux.HandleFunc("PUT /api/v1/projects/{id}/canvas-draft", rt.requireAbility(AbilityWrite, rt.handlePutCanvasDraft))
 	mux.HandleFunc("DELETE /api/v1/projects/{id}/canvas-draft", rt.requireAbility(AbilityWrite, rt.handleDeleteCanvasDraft))
+	// Per-user saved card positions (canvas_layout.go); the handler needs read on the project and writes only the caller's row.
+	mux.HandleFunc("GET /api/v1/projects/{id}/canvas-layout", rt.requireAbility(AbilityRead, rt.handleGetCanvasLayout))
+	mux.HandleFunc("PATCH /api/v1/projects/{id}/canvas-layout", rt.requireAbility(AbilityWrite, rt.handlePatchCanvasLayout))
+	mux.HandleFunc("DELETE /api/v1/projects/{id}/canvas-layout", rt.requireAbility(AbilityWrite, rt.handleDeleteCanvasLayout))
 	// Shared folders of apps and databases (project_groups.go); the handler checks the project ref and filters members by visibility.
 	mux.HandleFunc("GET /api/v1/projects/{id}/groups", rt.requireAbility(AbilityRead, rt.handleListProjectGroups))
 	mux.HandleFunc("POST /api/v1/projects/{id}/groups", rt.requireAbility(AbilityWrite, rt.handleCreateProjectGroup))

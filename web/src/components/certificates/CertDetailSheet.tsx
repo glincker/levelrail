@@ -145,7 +145,11 @@ function DetailBody({ row }: { row: CertificateCenterRow }) {
         />
       ) : null}
       {ownOpen && appName && !library ? (
-        <DomainTLSCertControl appName={appName} domain={domain} />
+        <DomainTLSCertControl
+          appName={appName}
+          domain={domain}
+          autoIssued={Boolean(cert) && !proxy}
+        />
       ) : null}
 
       {appName ? <HttpsFixCheck key={domain} domain={domain} /> : null}

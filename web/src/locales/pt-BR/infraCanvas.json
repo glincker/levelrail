@@ -59,11 +59,29 @@
     "zoomReset": "Voltar o zoom para 100 por cento",
     "zoomPercent": "{{percent}}%",
     "fullscreen": "Tela cheia",
-    "exitFullscreen": "Sair da tela cheia"
+    "exitFullscreen": "Sair da tela cheia",
+    "layoutLocalOnly": "Layouts salvos estão desativados para esta conta. As posições ficam neste navegador.",
+    "layoutSaveFailed": "Layout não salvo na conta. Redefina o layout e tente de novo."
   },
   "tray": {
     "label": "Volumes montados por {{name}}",
     "more": "+{{count}} mais"
+  },
+  "badge": {
+    "list": "Domínios deste serviço",
+    "label": "{{name}}, certificado: {{cert}}{{port}}. Abrir detalhes",
+    "cert": {
+      "valid": "Válido",
+      "expiring": "Expira em breve",
+      "failed": "Expirado ou com falha",
+      "none": "Sem certificado"
+    },
+    "more": "+{{count}} mais",
+    "popOut": "Separar",
+    "dockBack": "Acoplar de volta"
+  },
+  "dock": {
+    "label": "{{name}}, banco de dados acoplado sob {{app}}, {{status}}"
   },
   "panel": {
     "label": "Detalhes de {{name}}",
@@ -226,5 +244,30 @@
     "members_other": "{{count}} membros",
     "collapse": "Recolher o grupo {{name}}",
     "expand": "Expandir o grupo {{name}}, {{members}}, {{status}}"
+  },
+  "focus": {
+    "open": "Abrir",
+    "panel": "{{name}} em foco",
+    "popover": "Visão rápida de {{name}}"
+  },
+  "layers": {
+    "title": "Camadas",
+    "kind": {
+      "data": "Bancos de dados e volumes",
+      "domains": "Domínios e certificados",
+      "network": "Rede",
+      "jobs": "Tarefas",
+      "pipelines": "Pipelines",
+      "hosts": "Hosts"
+    },
+    "showEmpty": "Mostrar vazios",
+    "chip_one": "{{count}} oculto",
+    "chip_other": "{{count}} ocultos",
+    "chipFailing_one": "{{count}} oculto, {{failing}} com falha",
+    "chipFailing_other": "{{count}} ocultos, {{failing}} com falha",
+    "chipAction": "{{label}}. Mostrar",
+    "buttonHidden": "Camadas, {{hidden}} ocultos",
+    "buttonHiddenFailing": "Camadas, {{hidden}} ocultos, {{failing}} com falha",
+    "showAll": "Mostrar tudo"
   }
 }

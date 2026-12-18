@@ -85,7 +85,7 @@ export function SheetTabBar({
     <div ref={wrap} className="flex min-w-0 items-center gap-1">
       <TabsList
         aria-label={t('sheet.tabsLabel')}
-        className="min-w-0 flex-1 justify-start group-data-horizontal/tabs:max-md:h-11"
+        className="min-w-0 flex-1 justify-start group-data-horizontal/tabs:max-md:h-11 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {tabs.map((id) => (
           <TabsTrigger

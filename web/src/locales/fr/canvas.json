@@ -162,7 +162,8 @@
       "redis": "Ajouter une base de données Redis",
       "mysql": "Ajouter une base de données MySQL"
     },
-    "fromTemplate": "Depuis un modèle"
+    "fromTemplate": "Depuis un modèle",
+    "projectsInGroup": "Projets du groupe"
   },
   "removed": {
     "status": "Suppression prévue",
@@ -204,7 +205,8 @@
       "servers": "Serveurs",
       "domains": "Domaines",
       "account": "Compte",
-      "classic": "Mode Classique"
+      "classic": "Mode Classique",
+      "dashboards": "Tableaux de bord"
     },
     "top": {
       "projects": "Projets",
@@ -225,6 +227,14 @@
       "try": "Essayer Canvas",
       "later": "Plus tard",
       "dismiss": "Fermer"
+    },
+    "panel": {
+      "app": "App",
+      "noApps": "Aucune app dans ce projet pour l'instant",
+      "noAppsBody": "Ajoutez une app depuis l'onglet Architecture et ses journaux et métriques apparaîtront ici.",
+      "team": "Équipe :",
+      "noTeam": "Aucune",
+      "appSettings": "Réglages de l'app"
     }
   },
   "wall": {
@@ -244,7 +254,8 @@
     "online": "{{online}} sur {{total}} en ligne",
     "empty": {
       "title": "Aucun projet",
-      "description": "Créez votre premier projet pour voir ses apps et bases de données ici."
+      "description": "Créez votre premier projet pour voir ses apps et bases de données ici.",
+      "templates": "Partir d'un modèle"
     },
     "noMatch": {
       "title": "Aucun projet trouvé",

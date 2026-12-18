@@ -59,11 +59,29 @@
     "zoomReset": "将缩放重置为 100%",
     "zoomPercent": "{{percent}}%",
     "fullscreen": "全屏",
-    "exitFullscreen": "退出全屏"
+    "exitFullscreen": "退出全屏",
+    "layoutLocalOnly": "此账户未启用布局保存。位置仅保留在此浏览器中。",
+    "layoutSaveFailed": "布局未能保存到账户。请重置布局后重试。"
   },
   "tray": {
     "label": "{{name}} 挂载的卷",
     "more": "另外 {{count}} 个"
+  },
+  "badge": {
+    "list": "此服务的域名",
+    "label": "{{name}}，证书：{{cert}}{{port}}。打开详情",
+    "cert": {
+      "valid": "有效",
+      "expiring": "即将过期",
+      "failed": "已过期或失败",
+      "none": "无证书"
+    },
+    "more": "另外 {{count}} 个",
+    "popOut": "弹出",
+    "dockBack": "收回"
+  },
+  "dock": {
+    "label": "{{name}}，停靠在 {{app}} 下的数据库，{{status}}"
   },
   "panel": {
     "label": "{{name}} 的详情",
@@ -224,5 +242,28 @@
     "members_other": "{{count}} 个成员",
     "collapse": "折叠分组 {{name}}",
     "expand": "展开分组 {{name}},{{members}},{{status}}"
+  },
+  "focus": {
+    "open": "打开",
+    "panel": "已聚焦 {{name}}",
+    "popover": "{{name}} 快速查看"
+  },
+  "layers": {
+    "title": "图层",
+    "kind": {
+      "data": "数据库和卷",
+      "domains": "域名和证书",
+      "network": "网络",
+      "jobs": "任务",
+      "pipelines": "流水线",
+      "hosts": "主机"
+    },
+    "showEmpty": "显示空项",
+    "chip_other": "已隐藏 {{count}} 项",
+    "chipFailing_other": "已隐藏 {{count}} 项,其中 {{failing}} 项失败",
+    "chipAction": "{{label}}。点击显示",
+    "buttonHidden": "图层，已隐藏 {{hidden}} 个",
+    "buttonHiddenFailing": "图层，已隐藏 {{hidden}} 个，{{failing}} 个故障",
+    "showAll": "全部显示"
   }
 }

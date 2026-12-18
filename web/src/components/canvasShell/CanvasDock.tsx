@@ -5,6 +5,7 @@ import {
   ServerGlassIcon,
   UserGlassIcon,
   LayoutGridGlassIcon,
+  LayoutDashboardGlassIcon,
   type UiIcon,
 } from '@thesvg/ui-react'
 import {
@@ -32,6 +33,12 @@ const ENTRIES: DockEntry[] = [
     to: '/projects',
     prefix: '/projects',
     icon: FolderKanbanGlassIcon,
+  },
+  {
+    key: 'dashboards',
+    to: '/dashboards',
+    prefix: '/dashboards',
+    icon: LayoutDashboardGlassIcon,
   },
   { key: 'servers', to: '/nodes', prefix: '/nodes', icon: ServerGlassIcon },
   { key: 'domains', to: '/domains', prefix: '/domains', icon: GlobeGlassIcon },

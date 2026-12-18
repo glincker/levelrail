@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useNavigate, useSearch } from '@tanstack/react-router'
+import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { FolderGlassIcon } from '@thesvg/ui-react'
 import { useProjects } from '../../queries/projects'
 import { CreateProjectDialog } from '../CreateProjectDialog'
@@ -45,6 +45,15 @@ export default function ProjectWall() {
       select: (s) => (s as { group?: string }).group,
     }) ?? ''
   const navigate = useNavigate()
+  const setGroup = (name: string) =>
+    void navigate({
+      to: '.',
+      search: ((prev: Record<string, unknown>) => ({
+        ...prev,
+        group: name || undefined,
+      })) as never,
+      replace: true,
+    })
   const byProject = useProjectsGroups(all.map((p) => p.id))
   const names = useMemo(() => groupNames(byProject), [byProject])
   const projects = useMemo(() => {
@@ -63,6 +72,11 @@ export default function ProjectWall() {
         title={t('wall.empty.title')}
         description={t('wall.empty.description')}
         action={<CreateProjectDialog />}
+        secondaryAction={
+          <Button size="sm" variant="outline" render={<Link to="/templates" />}>
+            {t('wall.empty.templates')}
+          </Button>
+        }
       />
     )
   }
@@ -80,20 +94,7 @@ export default function ProjectWall() {
           placeholder={t('wall.search')}
           className="h-8 w-48"
         />
-        <ProjectGroupFilter
-          names={names}
-          value={group}
-          onChange={(name) =>
-            void navigate({
-              to: '.',
-              search: ((prev: Record<string, unknown>) => ({
-                ...prev,
-                group: name || undefined,
-              })) as never,
-              replace: true,
-            })
-          }
-        />
+        <ProjectGroupFilter names={names} value={group} onChange={setGroup} />
         <NativeSelect
           aria-label={t('wall.sort')}
           value={sort}
@@ -135,7 +136,14 @@ export default function ProjectWall() {
           title={t('wall.noMatch.title')}
           description={t('wall.noMatch.description')}
           action={
-            <Button size="sm" variant="outline" onClick={() => setQuery('')}>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setQuery('')
+                setGroup('')
+              }}
+            >
               {t('wall.noMatch.clear')}
             </Button>
           }

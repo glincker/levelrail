@@ -59,11 +59,29 @@
     "zoomReset": "Restablecer zoom al 100 por ciento",
     "zoomPercent": "{{percent}} %",
     "fullscreen": "Pantalla completa",
-    "exitFullscreen": "Salir de pantalla completa"
+    "exitFullscreen": "Salir de pantalla completa",
+    "layoutLocalOnly": "Los diseños guardados están desactivados para esta cuenta. Las posiciones quedan en este navegador.",
+    "layoutSaveFailed": "No se guardó el diseño en tu cuenta. Restablece el diseño e inténtalo de nuevo."
   },
   "tray": {
     "label": "Volúmenes montados por {{name}}",
     "more": "+{{count}} más"
+  },
+  "badge": {
+    "list": "Dominios de este servicio",
+    "label": "{{name}}, certificado: {{cert}}{{port}}. Abrir detalles",
+    "cert": {
+      "valid": "Válido",
+      "expiring": "Caduca pronto",
+      "failed": "Caducado o fallido",
+      "none": "Sin certificado"
+    },
+    "more": "+{{count}} más",
+    "popOut": "Separar",
+    "dockBack": "Acoplar de nuevo"
+  },
+  "dock": {
+    "label": "{{name}}, base de datos acoplada bajo {{app}}, {{status}}"
   },
   "panel": {
     "label": "Detalles de {{name}}",
@@ -225,5 +243,30 @@
     "members_other": "{{count}} miembros",
     "collapse": "Contraer el grupo {{name}}",
     "expand": "Expandir el grupo {{name}}, {{members}}, {{status}}"
+  },
+  "focus": {
+    "open": "Abrir",
+    "panel": "{{name}} en foco",
+    "popover": "Vista rápida de {{name}}"
+  },
+  "layers": {
+    "title": "Capas",
+    "kind": {
+      "data": "Bases de datos y volúmenes",
+      "domains": "Dominios y certificados",
+      "network": "Red",
+      "jobs": "Tareas",
+      "pipelines": "Pipelines",
+      "hosts": "Hosts"
+    },
+    "showEmpty": "Mostrar vacíos",
+    "chip_one": "{{count}} oculto",
+    "chip_other": "{{count}} ocultos",
+    "chipFailing_one": "{{count}} oculto, {{failing}} con fallo",
+    "chipFailing_other": "{{count}} ocultos, {{failing}} con fallo",
+    "chipAction": "{{label}}. Mostrarlos",
+    "buttonHidden": "Capas, {{hidden}} ocultos",
+    "buttonHiddenFailing": "Capas, {{hidden}} ocultos, {{failing}} con fallo",
+    "showAll": "Mostrar todo"
   }
 }

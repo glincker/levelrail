@@ -29,7 +29,7 @@ Use **Classic mode** in the dock, or the same switch labeled **Switch to Classic
 
 ## The dock and the top bar
 
-The dock holds shortcuts to Projects, Servers, Domains and your account. Inside a project, the top bar has a project switcher and four tabs: Architecture, Observability, Logs and Settings. The switcher can be filtered by [project group](#project-groups).
+The dock holds shortcuts to Projects, Dashboards, Servers, Domains and your account. Dashboards opens your saved boards, including anything you saved from the Query page. Inside a project, the top bar has a project switcher and four tabs: Architecture, Observability, Logs and Settings. The switcher can be filtered by [project group](#project-groups).
 
 ## The project wall
 
@@ -40,13 +40,13 @@ The Projects page in Canvas mode is a wall of project cards. You can:
 - show a grid or a list,
 - see how many apps are online, and when the last deploy ran.
 
-Each card carries a small map of the project by level: edge, services and data. If you have no projects yet, the wall says so and points you to create one.
+Each card carries a small map of the project by level: edge, services and data. If you have no projects yet, the wall offers **New project** and **Start from a template**.
 
 ## Project groups
 
 A group is a folder for apps and databases inside one project. Use groups to keep a large project readable. Deleting a group keeps what is inside it. Those apps and databases become ungrouped.
 
-Manage groups from the project card (**Manage groups**): add, rename, delete, and file each app or database into a group. A group filter then appears on the wall and in the project switcher. On the map, a group is drawn as a frame behind its members, with a header you can click to collapse it into one card.
+Manage groups from the project card (**Manage groups**): add, rename, delete, and file each app or database into a group. A group filter then appears on the wall and in the project switcher, and the command palette lists **Projects in group** entries that open the wall filtered to that group. On the map, a group is drawn as a frame behind its members, with a header you can click to collapse it into one card.
 
 From the CLI, use `levelrail-cli apps projects groups` in the [CLI reference](/cli-reference). The API is `GET` and `POST /api/v1/projects/{id}/groups`, `PATCH` and `DELETE /api/v1/projects/{id}/groups/{groupId}`, and a members call under it. Reads need the read ability, changes need write.
 
@@ -61,6 +61,8 @@ The Architecture tab of a project shows the map. A control on the map picks one 
 | Wall | A full screen display for a screen on the wall. It shows how many items are healthy and names the failing ones, and has an **Exit wall** button. The screen is kept awake where the browser allows it. |
 
 Edit and Locked are remembered in this browser. Wall is never remembered. Open it with `?map=wall`, and use `?map=locked` for a locked link. If your role cannot edit, the map is always Locked and Edit is not offered.
+
+Add `?layers=data,domains,empty` to show exactly those layers (`data`, `domains`, `network`, `jobs`, `pipelines`, `hosts`) and, with `empty`, empty items; layers not listed are hidden and counted in the hidden chip, while services are always shown.
 
 ## The docked sheet
 
@@ -77,9 +79,22 @@ Edits on the map are a draft. New items are dashed and marked as not applied yet
 
 Your draft is saved on the server with your own account preferences, one per project, so a refresh does not lose it and other users do not see it. It is size limited: by default 32 KB per draft and 50 projects with drafts. **Discard** removes it.
 
+## Saved positions
+
+When you drag a card on the map in Edit mode, Levelrail saves where you put it, per user and per project, for the Architecture view (`view=architecture`). Your layout follows you across browsers and is never shown to other users.
+
+- **When it saves.** A short moment after you drop a card (600 ms by default), only the cards you moved are sent, in one request.
+- **Reset layout.** The **Reset layout** button on the map deletes your saved positions, and the map lays itself out again.
+- **First time.** If your browser already holds positions from before and the server has none, they are saved once. A layout already on the server is never overwritten by the browser copy.
+- **Read-only accounts and agent tokens.** Moving cards is a write, so read-only accounts cannot save, and agent tokens and session links have no account of their own. The map keeps your positions in this browser only and shows one quiet notice.
+- **Phone rows.** The wrapped rows on a phone are automatic. They are never saved, and they never replace your desktop layout.
+- **What is stored.** Only cards you can see. A card you cannot see is not stored or returned.
+
+The size caps are runtime settings, applied live and changeable under Settings, Security and runtime, in the Data retention card: `canvas.layout_max_bytes` (65536 bytes by default), `canvas.layout_max_nodes` (500 cards) and `canvas.layout_coord_bound` (100000, the largest distance from the origin on either axis). A save past the size caps answers HTTP 413, and a position past the bound answers HTTP 400. They are listed in [Runtime settings](/runtime-settings). The routes are `GET`, `PATCH` and `DELETE /api/v1/projects/{id}/canvas-layout`, documented in the [API reference](/api-reference). There is no CLI command for layouts.
+
 ## On a phone
 
-Phones in Canvas mode get a touch map on the Architecture tab. It opens in Locked mode, and the sheet opens as a bottom sheet. Dragging items to edit is a desktop gesture.
+Phones in Canvas mode get a touch map on the Architecture tab. It opens in Locked mode, and the sheet opens as a bottom sheet. Dragging items to edit is a desktop gesture, and phone rows are not saved.
 
 ## Query
 

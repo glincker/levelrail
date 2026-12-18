@@ -59,11 +59,29 @@
     "zoomReset": "Zoom auf 100 Prozent zurücksetzen",
     "zoomPercent": "{{percent}} %",
     "fullscreen": "Vollbild",
-    "exitFullscreen": "Vollbild beenden"
+    "exitFullscreen": "Vollbild beenden",
+    "layoutLocalOnly": "Gespeicherte Layouts sind für dieses Konto aus. Positionen bleiben in diesem Browser.",
+    "layoutSaveFailed": "Layout nicht im Konto gespeichert. Layout zurücksetzen und erneut versuchen."
   },
   "tray": {
     "label": "Von {{name}} eingehängte Volumes",
     "more": "+{{count}} weitere"
+  },
+  "badge": {
+    "list": "Domains dieses Dienstes",
+    "label": "{{name}}, Zertifikat: {{cert}}{{port}}. Details öffnen",
+    "cert": {
+      "valid": "Gültig",
+      "expiring": "Läuft bald ab",
+      "failed": "Abgelaufen oder fehlgeschlagen",
+      "none": "Kein Zertifikat"
+    },
+    "more": "+{{count}} weitere",
+    "popOut": "Herauslösen",
+    "dockBack": "Zurückdocken"
+  },
+  "dock": {
+    "label": "{{name}}, Datenbank unter {{app}} angedockt, {{status}}"
   },
   "panel": {
     "label": "Details zu {{name}}",
@@ -225,5 +243,30 @@
     "members_other": "{{count}} Mitglieder",
     "collapse": "Gruppe {{name}} einklappen",
     "expand": "Gruppe {{name}} ausklappen, {{members}}, {{status}}"
+  },
+  "focus": {
+    "open": "Öffnen",
+    "panel": "{{name}} im Fokus",
+    "popover": "Kurzansicht von {{name}}"
+  },
+  "layers": {
+    "title": "Ebenen",
+    "kind": {
+      "data": "Datenbanken und Volumes",
+      "domains": "Domains und Zertifikate",
+      "network": "Netzwerk",
+      "jobs": "Jobs",
+      "pipelines": "Pipelines",
+      "hosts": "Hosts"
+    },
+    "showEmpty": "Leere anzeigen",
+    "chip_one": "{{count}} ausgeblendet",
+    "chip_other": "{{count}} ausgeblendet",
+    "chipFailing_one": "{{count}} ausgeblendet, {{failing}} fehlerhaft",
+    "chipFailing_other": "{{count}} ausgeblendet, {{failing}} fehlerhaft",
+    "chipAction": "{{label}}. Anzeigen",
+    "buttonHidden": "Ebenen, {{hidden}} ausgeblendet",
+    "buttonHiddenFailing": "Ebenen, {{hidden}} ausgeblendet, {{failing}} fehlerhaft",
+    "showAll": "Alle anzeigen"
   }
 }

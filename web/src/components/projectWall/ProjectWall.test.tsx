@@ -80,6 +80,7 @@ describe('ProjectWall', () => {
     state.list = []
     render(<ProjectWall />)
     expect(screen.getByText('wall.empty.title')).toBeTruthy()
+    expect(screen.getByText('wall.empty.templates')).toBeTruthy()
     expect(screen.getByText('New')).toBeTruthy()
   })
 

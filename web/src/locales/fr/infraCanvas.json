@@ -59,11 +59,29 @@
     "zoomReset": "Remettre le zoom à 100 pour cent",
     "zoomPercent": "{{percent}} %",
     "fullscreen": "Plein écran",
-    "exitFullscreen": "Quitter le plein écran"
+    "exitFullscreen": "Quitter le plein écran",
+    "layoutLocalOnly": "Les dispositions enregistrées sont désactivées pour ce compte. Les positions restent dans ce navigateur.",
+    "layoutSaveFailed": "Disposition non enregistrée dans votre compte. Réinitialisez-la et réessayez."
   },
   "tray": {
     "label": "Volumes montés par {{name}}",
     "more": "+{{count}} de plus"
+  },
+  "badge": {
+    "list": "Domaines de ce service",
+    "label": "{{name}}, certificat : {{cert}}{{port}}. Ouvrir les détails",
+    "cert": {
+      "valid": "Valide",
+      "expiring": "Expire bientôt",
+      "failed": "Expiré ou en échec",
+      "none": "Aucun certificat"
+    },
+    "more": "+{{count}} de plus",
+    "popOut": "Détacher",
+    "dockBack": "Rattacher"
+  },
+  "dock": {
+    "label": "{{name}}, base de données rattachée sous {{app}}, {{status}}"
   },
   "panel": {
     "label": "Détails de {{name}}",
@@ -226,5 +244,30 @@
     "members_other": "{{count}} membres",
     "collapse": "Replier le groupe {{name}}",
     "expand": "Déplier le groupe {{name}}, {{members}}, {{status}}"
+  },
+  "focus": {
+    "open": "Ouvrir",
+    "panel": "{{name}} au premier plan",
+    "popover": "Aperçu de {{name}}"
+  },
+  "layers": {
+    "title": "Calques",
+    "kind": {
+      "data": "Bases de données et volumes",
+      "domains": "Domaines et certificats",
+      "network": "Réseau",
+      "jobs": "Tâches",
+      "pipelines": "Pipelines",
+      "hosts": "Hôtes"
+    },
+    "showEmpty": "Afficher les vides",
+    "chip_one": "{{count}} masqué",
+    "chip_other": "{{count}} masqués",
+    "chipFailing_one": "{{count}} masqué, {{failing}} en échec",
+    "chipFailing_other": "{{count}} masqués, {{failing}} en échec",
+    "chipAction": "{{label}}. Les afficher",
+    "buttonHidden": "Calques, {{hidden}} masqués",
+    "buttonHiddenFailing": "Calques, {{hidden}} masqués, {{failing}} en échec",
+    "showAll": "Tout afficher"
   }
 }

@@ -17,31 +17,56 @@ import {
   fitViewport,
   type Insets,
   mergePositions,
+  type PhoneLayout,
   nodeIntersects,
   SETTLE_MS,
   parseSavedPositions,
+  PER_ROW,
+  phoneNodesPerRow,
   positionsStorageKey,
   visibleWorldRect,
   zoomAt,
+  type Rect,
 } from '../lib/infraCanvasLayout'
+import {
+  CAMERA_EASE,
+  CAMERA_FOCUS_MS,
+  CAMERA_FOCUS_SCALE,
+} from '../lib/canvasCameraConfig'
+import { cubicBezier, focusViewport, runTween } from '../lib/canvasCamera'
+import { shouldUploadLocal } from '../lib/canvasLayoutSave'
+import type { CanvasLayoutSync } from './useCanvasLayoutSync'
+import { usePrefersReducedMotion } from './usePrefersReducedMotion'
+
+const ease = cubicBezier(...CAMERA_EASE)
 
 // Matches the culling margin of visibleWorldRect, so a settle covers a pan.
 const CULL_MARGIN = 120
 
-function readSaved(projectId: string): CanvasPositions {
+// Phone rows are auto wrapped, so they get their own cache and never touch the desktop one.
+const cacheKey = (projectId: string, phone: boolean) =>
+  phone
+    ? `${positionsStorageKey(projectId)}:phone`
+    : positionsStorageKey(projectId)
+
+function readSaved(projectId: string, phone: boolean): CanvasPositions {
   try {
     return parseSavedPositions(
-      window.localStorage.getItem(positionsStorageKey(projectId)),
+      window.localStorage.getItem(cacheKey(projectId, phone)),
     )
   } catch {
     return {}
   }
 }
 
-function writeSaved(projectId: string, positions: CanvasPositions) {
+function writeSaved(
+  projectId: string,
+  phone: boolean,
+  positions: CanvasPositions,
+) {
   try {
     window.localStorage.setItem(
-      positionsStorageKey(projectId),
+      cacheKey(projectId, phone),
       JSON.stringify(positions),
     )
   } catch {
@@ -53,6 +78,12 @@ export interface FitOptions {
   // A docked sheet narrows the map: keep the zoom, the host pans instead.
   holdFit?: boolean
   fitWith?: typeof fitViewport
+  // Phones wrap wide lanes to the width instead of one long row.
+  phoneRows?: boolean
+  // Open group members by id: phone rows leave room for their frames.
+  phoneGroups?: readonly (readonly string[])[]
+  // Per user server copy of dragged positions; local storage stays the cache.
+  layoutSync?: CanvasLayoutSync
 }
 
 // Owns pan/zoom, node positions and their per-project persistence. Live
@@ -68,12 +99,21 @@ export function useInfraCanvas(
   inset?: Insets,
   options: FitOptions = {},
 ) {
-  const { holdFit = false, fitWith = fitViewport } = options
+  const {
+    holdFit = false,
+    fitWith = fitViewport,
+    phoneRows = false,
+    phoneGroups,
+    layoutSync,
+  } = options
   const [size, setSize] = useState({ width: 0, height: 0 })
   const [view, setView] = useState<Viewport>({ x: 0, y: 0, scale: 1 })
   const [saved, setSaved] = useState<CanvasPositions>(() =>
-    readSaved(projectId),
+    readSaved(projectId, phoneRows),
   )
+  const savedRef = useRef(saved)
+  const movedIds = useRef(new Set<string>())
+  const adopted = useRef('')
   // Auto-fit follows the graph until the user pans, zooms or drags a node.
   const [touched, setTouched] = useState(false)
   const [fitInputs, setFitInputs] = useState<unknown[]>([])
@@ -85,10 +125,20 @@ export function useInfraCanvas(
   const timer = useRef(0)
   const culled = useRef(false)
   const watchers = useRef(new Set<(v: Viewport) => void>())
+  const stopTween = useRef<(() => void) | null>(null)
+  const reduced = usePrefersReducedMotion()
 
+  const perRow = useMemo(
+    () => (phoneRows ? phoneNodesPerRow(size.width) : PER_ROW),
+    [phoneRows, size.width],
+  )
+  const phone = useMemo<PhoneLayout | undefined>(
+    () => (phoneRows ? { groups: phoneGroups ?? [] } : undefined),
+    [phoneRows, phoneGroups],
+  )
   const positions = useMemo(
-    () => mergePositions(graph, { ...placements, ...saved }),
-    [graph, saved, placements],
+    () => mergePositions(graph, { ...placements, ...saved }, perRow, phone),
+    [graph, saved, placements, perRow, phone],
   )
 
   const writeLayer = useCallback(
@@ -101,6 +151,21 @@ export function useInfraCanvas(
     },
     [layerRef],
   )
+
+  // A user gesture or key wins over a running camera move: keep where it got to.
+  const cancelTween = useCallback((commit: boolean) => {
+    const stop = stopTween.current
+    if (!stop) return
+    stopTween.current = null
+    stop()
+    if (commit) {
+      const v = live.current
+      settled.current = v
+      touchedRef.current = true
+      setTouched(true)
+      setView(v)
+    }
+  }, [])
 
   // Settled state is the source of truth after any commit.
   useLayoutEffect(() => {
@@ -134,12 +199,14 @@ export function useInfraCanvas(
     () => () => {
       window.cancelAnimationFrame(raf.current)
       window.clearTimeout(timer.current)
+      stopTween.current?.()
     },
     [],
   )
 
   const moveLive = useCallback(
     (next: Viewport) => {
+      if (stopTween.current) cancelTween(false)
       live.current = next
       touchedRef.current = true
       if (!raf.current) {
@@ -162,12 +229,16 @@ export function useInfraCanvas(
       window.clearTimeout(timer.current)
       timer.current = window.setTimeout(settle, SETTLE_MS)
     },
-    [settle, writeLayer],
+    [settle, writeLayer, cancelTween],
   )
 
   // Immediate path for buttons and keys: no gesture in flight.
   const commitNow = useCallback((next: Viewport) => {
     window.clearTimeout(timer.current)
+    if (stopTween.current) {
+      stopTween.current()
+      stopTween.current = null
+    }
     live.current = next
     settled.current = next
     touchedRef.current = true
@@ -176,9 +247,10 @@ export function useInfraCanvas(
   }, [])
 
   const beginPan = useCallback(() => {
+    cancelTween(true)
     gesture.current = true
     window.clearTimeout(timer.current)
-  }, [])
+  }, [cancelTween])
 
   const endPan = useCallback(() => {
     gesture.current = false
@@ -287,42 +359,104 @@ export function useInfraCanvas(
     [size, commitNow],
   )
 
+  // Eases the camera to a view with no React commit per frame, one commit at the end.
+  const animateTo = useCallback(
+    (target: Viewport, onDone?: () => void) => {
+      cancelTween(false)
+      if (reduced || size.width === 0) {
+        commitNow(target)
+        onDone?.()
+        return
+      }
+      stopTween.current = runTween({
+        from: live.current,
+        to: target,
+        size,
+        ms: CAMERA_FOCUS_MS,
+        ease,
+        onFrame: (v) => {
+          live.current = v
+          writeLayer(v)
+        },
+        onDone: (v) => {
+          stopTween.current = null
+          commitNow(v)
+          onDone?.()
+        },
+      })
+    },
+    [reduced, size, commitNow, writeLayer, cancelTween],
+  )
+
+  const focusOn = useCallback(
+    (rect: Rect, onDone?: () => void) =>
+      animateTo(focusViewport(rect, size, inset, CAMERA_FOCUS_SCALE), onDone),
+    [animateTo, size, inset],
+  )
+
+  const getView = useCallback(() => live.current, [])
+
   const fit = useCallback(() => {
+    cancelTween(false)
     setView(fitWith(positions, size, inset))
-  }, [positions, size, inset, fitWith])
+  }, [positions, size, inset, fitWith, cancelTween])
 
   // Hands the view back to auto-fit, so the next resize (full screen) refits too.
   const refit = useCallback(() => {
+    cancelTween(false)
     setTouched(false)
     setView(fitWith(positions, size, inset))
-  }, [positions, size, inset, fitWith])
+  }, [positions, size, inset, fitWith, cancelTween])
 
   const commit = useCallback(
     (next: CanvasPositions) => {
+      savedRef.current = next
       setSaved(next)
-      writeSaved(projectId, next)
+      writeSaved(projectId, phoneRows, next)
     },
-    [projectId],
+    [projectId, phoneRows],
   )
 
   const moveNode = useCallback((id: string, to: Point) => {
     touchedRef.current = true
     setTouched(true)
-    setSaved((prev) => ({ ...prev, [id]: to }))
+    movedIds.current.add(id)
+    savedRef.current = { ...savedRef.current, [id]: to }
+    setSaved(savedRef.current)
   }, [])
 
+  // Drag end: cache locally and queue only the moved ids for the server.
   const persist = useCallback(() => {
-    setSaved((prev) => {
-      writeSaved(projectId, prev)
-      return prev
-    })
-  }, [projectId])
+    writeSaved(projectId, phoneRows, savedRef.current)
+    for (const id of movedIds.current) {
+      const to = savedRef.current[id]
+      if (to) layoutSync?.queueMove(id, to)
+    }
+    movedIds.current.clear()
+  }, [projectId, phoneRows, layoutSync])
 
+  // The first server answer per project replaces the cache, or seeds an empty row.
+  const serverPositions = layoutSync?.server
+  const uploadLocal = layoutSync?.uploadLocal
+  useEffect(() => {
+    if (!serverPositions || adopted.current === projectId) return
+    adopted.current = projectId
+    if (shouldUploadLocal(serverPositions, savedRef.current)) {
+      uploadLocal?.(savedRef.current)
+      return
+    }
+    // One-shot adoption of the server copy when it first arrives.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (Object.keys(serverPositions).length > 0) commit(serverPositions)
+  }, [serverPositions, projectId, uploadLocal, commit])
+
+  const resetSaved = layoutSync?.reset
   const resetLayout = useCallback(() => {
-    const base = defaultPositions(graph)
+    const base = defaultPositions(graph, perRow, phone)
     commit({})
+    resetSaved?.()
     setView(fitWith(base, size, inset))
-  }, [graph, size, commit, inset, fitWith])
+  }, [graph, size, commit, inset, fitWith, perRow, phone, resetSaved])
 
   const worldRect = useMemo(
     () => visibleWorldRect(view, size, CULL_MARGIN),
@@ -341,6 +475,8 @@ export function useInfraCanvas(
     view,
     watchView,
     positions,
+    perRow,
+    phone,
     worldRect,
     panBy,
     zoomBy,
@@ -349,6 +485,10 @@ export function useInfraCanvas(
     centerOn,
     fit,
     restoreView: setView,
+    animateTo,
+    focusOn,
+    stopCamera: useCallback(() => cancelTween(true), [cancelTween]),
+    getView,
     touched,
     refit,
     moveNode,

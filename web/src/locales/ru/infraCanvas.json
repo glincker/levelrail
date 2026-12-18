@@ -59,11 +59,29 @@
     "zoomReset": "Сбросить масштаб до 100 процентов",
     "zoomPercent": "{{percent}} %",
     "fullscreen": "Во весь экран",
-    "exitFullscreen": "Выйти из полноэкранного режима"
+    "exitFullscreen": "Выйти из полноэкранного режима",
+    "layoutLocalOnly": "Сохранение схемы отключено для этой учётной записи. Позиции остаются в этом браузере.",
+    "layoutSaveFailed": "Схема не сохранена в учётной записи. Сбросьте схему и повторите."
   },
   "tray": {
     "label": "Тома, подключенные через {{name}}",
     "more": "+ещё {{count}}"
+  },
+  "badge": {
+    "list": "Домены этого сервиса",
+    "label": "{{name}}, сертификат: {{cert}}{{port}}. Открыть сведения",
+    "cert": {
+      "valid": "Действителен",
+      "expiring": "Скоро истекает",
+      "failed": "Истёк или с ошибкой",
+      "none": "Нет сертификата"
+    },
+    "more": "+ещё {{count}}",
+    "popOut": "Вынести",
+    "dockBack": "Вернуть"
+  },
+  "dock": {
+    "label": "{{name}}, база данных под {{app}}, {{status}}"
   },
   "panel": {
     "label": "Сведения: {{name}}",
@@ -229,5 +247,34 @@
     "members_other": "{{count}} участника",
     "collapse": "Свернуть группу {{name}}",
     "expand": "Развернуть группу {{name}}, {{members}}, {{status}}"
+  },
+  "focus": {
+    "open": "Открыть",
+    "panel": "{{name}} в фокусе",
+    "popover": "Краткий обзор {{name}}"
+  },
+  "layers": {
+    "title": "Слои",
+    "kind": {
+      "data": "Базы данных и тома",
+      "domains": "Домены и сертификаты",
+      "network": "Сеть",
+      "jobs": "Задания",
+      "pipelines": "Пайплайны",
+      "hosts": "Хосты"
+    },
+    "showEmpty": "Показать пустые",
+    "chip_one": "{{count}} скрыт",
+    "chip_few": "{{count}} скрыты",
+    "chip_many": "{{count}} скрыто",
+    "chip_other": "{{count}} скрыто",
+    "chipFailing_one": "{{count}} скрыт, сбоев: {{failing}}",
+    "chipFailing_few": "{{count}} скрыты, сбоев: {{failing}}",
+    "chipFailing_many": "{{count}} скрыто, сбоев: {{failing}}",
+    "chipFailing_other": "{{count}} скрыто, сбоев: {{failing}}",
+    "chipAction": "{{label}}. Показать",
+    "buttonHidden": "Слои, скрыто: {{hidden}}",
+    "buttonHiddenFailing": "Слои, скрыто: {{hidden}}, сбоев: {{failing}}",
+    "showAll": "Показать все"
   }
 }

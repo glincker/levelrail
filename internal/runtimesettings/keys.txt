@@ -361,6 +361,9 @@ canary.sticky
 canary.tick
 canvas.draft_max_bytes
 canvas.draft_max_projects
+canvas.layout_coord_bound
+canvas.layout_max_bytes
+canvas.layout_max_nodes
 cdn.purge_coalesce_seconds
 cdn.purge_history
 certificates.weekly_issue_warn

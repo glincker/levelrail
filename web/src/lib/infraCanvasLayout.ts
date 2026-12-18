@@ -56,10 +56,20 @@ export function lodOf(scale: number): CanvasLod {
   return 'full'
 }
 
+// A database bound to one app docks as a small tile under the card.
+export const DOCK_GAP = 8
+export const DOCK_HEIGHT = 28
+export const DOCK_INSET = 12
+
+// `below` is what already sits under the card (volume tray, deploy strip).
+export function dockedPosition(app: Point, below: number): Point {
+  return { x: app.x + DOCK_INSET, y: app.y + NODE_HEIGHT + below + DOCK_GAP }
+}
+
 const COL_GAP = 40
 const ROW_GAP = 32
 const BAND_GAP = 112
-const PER_ROW = 8
+export const PER_ROW = 8
 
 // Levels top to bottom: what users hit, what runs, what stores. Hosts only show with infra on.
 export const CANVAS_BANDS = ['edge', 'service', 'data', 'host'] as const
@@ -126,7 +136,16 @@ function bandOrder(graph: ProjectTopologyGraph): Map<CanvasBand, string[]> {
 }
 
 // Rows per band, each row centred on the widest one so a band reads as a level.
-export function bandLayout(graph: ProjectTopologyGraph): {
+// Phone rows carry badge room and clear the group frames that wrap them; desktop passes none.
+export interface PhoneLayout {
+  groups: readonly (readonly string[])[]
+}
+
+export function bandLayout(
+  graph: ProjectTopologyGraph,
+  perRow: number = PER_ROW,
+  phone?: PhoneLayout,
+): {
   positions: CanvasPositions
   bands: BandSlot[]
 } {
@@ -134,32 +153,80 @@ export function bandLayout(graph: ProjectTopologyGraph): {
   const rowWidth = (n: number) => n * NODE_WIDTH + (n - 1) * COL_GAP
   let widest = 0
   for (const ids of order.values())
-    widest = Math.max(widest, rowWidth(Math.min(ids.length, PER_ROW)))
+    widest = Math.max(widest, rowWidth(Math.min(ids.length, perRow)))
   const positions: CanvasPositions = {}
   const bands: BandSlot[] = []
   let y = 0
   for (const band of CANVAS_BANDS) {
     const ids = order.get(band)
     if (!ids) continue
-    const rows = Math.ceil(ids.length / PER_ROW)
+    const rows = Math.ceil(ids.length / perRow)
+    const gaps = rowGaps(ids, rows, perRow, phone)
+    const rowY: number[] = []
+    let acc = 0
+    for (let r = 0; r < rows; r++) {
+      rowY.push(acc)
+      acc += NODE_HEIGHT + (gaps[r] ?? ROW_GAP)
+    }
     ids.forEach((id, i) => {
-      const row = Math.floor(i / PER_ROW)
-      const inRow = Math.min(PER_ROW, ids.length - row * PER_ROW)
+      const row = Math.floor(i / perRow)
+      const inRow = Math.min(perRow, ids.length - row * perRow)
       const offset = (widest - rowWidth(inRow)) / 2
       positions[id] = {
-        x: offset + (i % PER_ROW) * (NODE_WIDTH + COL_GAP),
-        y: y + row * (NODE_HEIGHT + ROW_GAP),
+        x: offset + (i % perRow) * (NODE_WIDTH + COL_GAP),
+        y: y + (rowY[row] ?? 0),
       }
     })
-    const height = rows * NODE_HEIGHT + (rows - 1) * ROW_GAP
+    const height = acc - (gaps[rows - 1] ?? ROW_GAP)
     bands.push({ band, y, height })
     y += height + BAND_GAP
   }
   return { positions, bands }
 }
 
-export function defaultPositions(graph: ProjectTopologyGraph): CanvasPositions {
-  return bandLayout(graph).positions
+// Gap under each row. Phones lift it by the badge rise so a pill reads as its own
+// card's, and a row ending a group frame leaves room for the frame foot.
+function rowGaps(
+  ids: readonly string[],
+  rows: number,
+  perRow: number,
+  phone?: PhoneLayout,
+): number[] {
+  const gaps = Array.from({ length: rows }, () => ROW_GAP)
+  if (!phone) return gaps
+  const base = ROW_GAP + BADGE_RISE
+  const lastRow = new Map<string, number>()
+  ids.forEach((id, i) => lastRow.set(id, Math.floor(i / perRow)))
+  const ends = new Set<number>()
+  for (const g of phone.groups) {
+    const rs = g.flatMap((id) => {
+      const r = lastRow.get(id)
+      return r === undefined ? [] : [r]
+    })
+    if (rs.length > 0) ends.add(Math.max(...rs))
+  }
+  const groupGap = GROUP_PAD + GROUP_FOOT + 8 + BADGE_RISE
+  return gaps.map((_, r) => (ends.has(r) ? groupGap : base))
+}
+
+export function defaultPositions(
+  graph: ProjectTopologyGraph,
+  perRow: number = PER_ROW,
+  phone?: PhoneLayout,
+): CanvasPositions {
+  return bandLayout(graph, perRow, phone).positions
+}
+
+// Phones wrap wide lanes so a lane fits the width at the readable floor scale.
+export const PHONE_MIN_SCALE = Number(
+  import.meta.env.VITE_CANVAS_NARROW_FIT_MIN_SCALE ?? 0.5,
+)
+const PHONE_SIDE_ROOM = 40
+
+export function phoneNodesPerRow(width: number): number {
+  const world = Math.max(0, width - PHONE_SIDE_ROOM) / PHONE_MIN_SCALE
+  const cols = Math.floor((world + COL_GAP) / (NODE_WIDTH + COL_GAP))
+  return Math.min(PER_ROW, Math.max(1, cols))
 }
 
 // Saved positions win per node; nodes added since the last save fall
@@ -167,8 +234,10 @@ export function defaultPositions(graph: ProjectTopologyGraph): CanvasPositions {
 export function mergePositions(
   graph: ProjectTopologyGraph,
   saved: CanvasPositions,
+  perRow: number = PER_ROW,
+  phone?: PhoneLayout,
 ): CanvasPositions {
-  const base = defaultPositions(graph)
+  const base = defaultPositions(graph, perRow, phone)
   const taken: Point[] = []
   for (const n of graph.nodes) {
     const s = saved[n.id]
@@ -219,6 +288,21 @@ export interface Insets {
 }
 
 const FIT_PAD = 48
+// World room that cards do not own: lane labels on the left, badges above, docks below.
+// BADGE_RISE is how far a domain badge row stands above its card (h-5 pill plus 8px).
+export const BADGE_RISE = 28
+export interface FitExtra {
+  left: number
+  top: number
+  right: number
+  bottom: number
+}
+const FIT_EXTRA: FitExtra = {
+  left: 104,
+  top: BADGE_RISE,
+  right: 8,
+  bottom: 48,
+}
 
 // Centres the graph in the area the floating toolbars and sidebar leave free.
 export function fitViewport(
@@ -230,15 +314,16 @@ export function fitViewport(
     bottom: FIT_PAD,
     left: FIT_PAD,
   },
+  extra: FitExtra = FIT_EXTRA,
 ): Viewport {
   const pts = Object.values(positions)
   if (pts.length === 0 || size.width === 0 || size.height === 0) {
     return { x: 0, y: 0, scale: 1 }
   }
-  const minX = Math.min(...pts.map((p) => p.x))
-  const minY = Math.min(...pts.map((p) => p.y))
-  const maxX = Math.max(...pts.map((p) => p.x)) + NODE_WIDTH
-  const maxY = Math.max(...pts.map((p) => p.y)) + NODE_HEIGHT
+  const minX = Math.min(...pts.map((p) => p.x)) - extra.left
+  const minY = Math.min(...pts.map((p) => p.y)) - extra.top
+  const maxX = Math.max(...pts.map((p) => p.x)) + NODE_WIDTH + extra.right
+  const maxY = Math.max(...pts.map((p) => p.y)) + NODE_HEIGHT + extra.bottom
   const freeW = Math.max(1, size.width - inset.left - inset.right)
   const freeH = Math.max(1, size.height - inset.top - inset.bottom)
   const scale = clampScale(
@@ -262,6 +347,22 @@ export function canvasHeightClass(
   if (!inspecting && height <= 160) return 'h-[22rem]'
   if (!inspecting && height <= 360) return 'h-[32rem]'
   return 'h-[70vh] min-h-[32rem]'
+}
+
+// Phones fit at about half scale, so the frame shrinks to the content plus
+// lane label, badge rise and toolbar room instead of the tall desktop frame.
+export function canvasPhoneHeightClass(
+  positions: CanvasPositions,
+  inspecting: boolean,
+): string {
+  const ys = Object.values(positions).map((p) => p.y)
+  if (inspecting || ys.length === 0) return ''
+  const height = Math.max(...ys) - Math.min(...ys) + NODE_HEIGHT
+  if (height <= 160) return 'max-sm:h-[16rem]'
+  if (height <= 360) return 'max-sm:h-[21rem]'
+  if (height <= 520) return 'max-sm:h-[26rem]'
+  if (height <= 820) return 'max-sm:h-[34rem]'
+  return ''
 }
 
 // The world-space rectangle currently on screen, padded so nodes just
@@ -432,7 +533,7 @@ export interface GroupFrame {
 export const GROUP_PAD = 20
 export const GROUP_HEADER = 32
 // Room under the last row for the deploy strip some apps carry.
-export const GROUP_FOOT = 20
+export const GROUP_FOOT = 56
 export const groupNodeId = (id: string) => `group:${id}`
 
 // Members map to topology ids (kind:name); stale or hidden ones and empty groups drop out.

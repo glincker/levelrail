@@ -18,6 +18,8 @@ import { middleEllipsis } from './nodeLabel'
 import { NodeGlyph } from './InfraCanvasGlyph'
 import { NodeFactsLine } from './InfraCanvasNodeFacts'
 import { topologyStatus, type CanvasNodeFacts } from '../../lib/canvasNodeFacts'
+import type { SatelliteMode } from '../../lib/canvasSatellites'
+import { InfraCanvasBadges } from './InfraCanvasBadges'
 
 // Shape and icon carry the kind too, so it never relies on color alone.
 const KIND_CLASS: Partial<Record<ProjectTopologyNode['kind'], string>> = {
@@ -33,6 +35,8 @@ const DOT_CLASS: Record<CanvasHealth, string> = {
   asleep: TONE.neutral.solid,
 }
 
+// Past this length the kind chip yields its room to the name; glyph and title still carry it.
+const KIND_CHIP_MAX = Number(import.meta.env.VITE_CANVAS_KIND_CHIP_MAX ?? 10)
 const NUDGE = 16
 const NUDGE_FAST = 64
 const DRAG_THRESHOLD = 3
@@ -49,6 +53,10 @@ interface Props {
   selected: boolean
   // Its resource sheet is open: ringed in the accent tone, apart from plain selection.
   active?: boolean
+  // Lifted above the focus scrim: larger shadow, ring and a slight scale.
+  focused?: boolean
+  // Most cards fail: outline in a quieter tone so the map still reads.
+  quietAlert?: boolean
   selectedTrayId?: string | null
   onSelect: (id: string) => void
   onMove: (id: string, to: Point) => void
@@ -58,6 +66,12 @@ interface Props {
   alert?: boolean
   // Dropping this card on another node (a domain onto an app).
   onDropOn?: (id: string, targetId: string, at: Point) => void
+  // Domains drawn as badges on this app card, and how much of them to show.
+  badges?: ProjectTopologyNode[]
+  badgeMode?: SatelliteMode
+  activeBadgeId?: string | null
+  badgePort?: (domainId: string) => number | undefined
+  onBadgeOpen?: (domainId: string) => void
 }
 
 function InfraCanvasNodeBase({
@@ -70,6 +84,8 @@ function InfraCanvasNodeBase({
   tray,
   selected,
   active = false,
+  focused = false,
+  quietAlert = false,
   selectedTrayId,
   onSelect,
   onMove,
@@ -77,6 +93,11 @@ function InfraCanvasNodeBase({
   facts,
   alert = false,
   onDropOn,
+  badges,
+  badgeMode = 'hidden',
+  activeBadgeId = null,
+  badgePort,
+  onBadgeOpen,
 }: Props) {
   const { t } = useTranslation(['infraCanvas', 'canvas'])
   const drag = useRef<{
@@ -161,16 +182,9 @@ function InfraCanvasNodeBase({
 
   return (
     <>
-      <button
-        type="button"
-        data-node-id={node.id}
-        title={node.label}
-        aria-label={`${t(`kind.${node.kind}`)} ${node.label}, ${healthLabel}`}
-        aria-pressed={selected}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onKeyDown={onKeyDown}
+      <div
+        role="group"
+        aria-label={`${t(`kind.${node.kind}`)} ${node.label}`}
         // World coordinates are dynamic per node, so a transform is the one
         // thing Tailwind classes cannot express.
         style={{
@@ -178,95 +192,126 @@ function InfraCanvasNodeBase({
           height: NODE_HEIGHT,
           transform: `translate3d(${position.x}px, ${position.y}px, 0)`,
         }}
-        className={cn(
-          'absolute left-0 top-0 flex touch-none cursor-grab select-none items-center gap-2.5 rounded-lg border bg-card px-3 text-left text-sm active:cursor-grabbing',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-          selected
-            ? 'border-ring ring-1 ring-ring'
-            : 'border-border hover:border-muted-foreground/60',
-          active &&
-            !selected &&
-            cn(TONE.accent.border, 'ring-2 ring-tone-accent-border'),
-          node.draft && 'border-dashed',
-          node.removed && [
-            'border-dashed',
-            TONE.warning.border,
-            TONE.warning.soft,
-          ],
-          (alert || health === 'failed') &&
-            !node.draft &&
-            !node.removed &&
-            'border-destructive ring-1 ring-destructive/40',
-          KIND_CLASS[node.kind],
-          lod === 'dot' && DOT_CLASS[health],
-        )}
+        className={cn('absolute left-0 top-0', focused && 'z-20')}
       >
-        {lod === 'dot' ? null : (
-          <>
-            <NodeGlyph kind={node.kind} brand={brand} />
-            <span className="min-w-0 flex-1">
-              <span className="flex min-w-0 items-center gap-1.5">
-                <span
-                  className={cn(
-                    'truncate font-medium text-foreground',
-                    node.removed && 'line-through',
-                  )}
-                >
-                  {middleEllipsis(node.label)}
-                </span>
-                <span className="shrink-0 rounded border border-border px-1 text-xs text-muted-foreground">
-                  {t(`kind.${node.kind}`)}
-                </span>
-              </span>
-              <span className="block truncate text-xs text-muted-foreground">
-                {node.removed ? (
-                  <span className={TONE.warning.text}>{healthLabel}</span>
-                ) : hasStatus ? (
-                  <span className={HEALTH_TEXT[health]}>{healthLabel}</span>
-                ) : topoStatusLine ? (
-                  <span className={TONE[topoStatusLine.tone].text}>
-                    {topoStatusLine.text}
+        <button
+          type="button"
+          data-node-id={node.id}
+          title={node.label}
+          aria-label={`${t(`kind.${node.kind}`)} ${node.label}, ${healthLabel}`}
+          aria-pressed={selected}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onKeyDown={onKeyDown}
+          className={cn(
+            'relative flex size-full touch-none cursor-grab select-none items-center gap-2.5 rounded-lg border bg-card px-3 text-left text-sm active:cursor-grabbing',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            selected
+              ? 'border-ring ring-1 ring-ring'
+              : 'border-border hover:border-muted-foreground/60',
+            active &&
+              !selected &&
+              cn(TONE.accent.border, 'ring-2 ring-tone-accent-border'),
+            node.draft && 'border-dashed',
+            node.removed && [
+              'border-dashed',
+              TONE.warning.border,
+              TONE.warning.soft,
+            ],
+            (alert || health === 'failed') &&
+              !node.draft &&
+              !node.removed &&
+              (quietAlert
+                ? 'border-destructive/40'
+                : 'border-destructive ring-1 ring-destructive/40'),
+            focused &&
+              'shadow-2xl ring-2 ring-ring motion-safe:scale-105 motion-safe:transition-transform',
+            KIND_CLASS[node.kind],
+            lod === 'dot' && DOT_CLASS[health],
+          )}
+        >
+          {lod === 'dot' ? null : (
+            <>
+              <NodeGlyph kind={node.kind} brand={brand} />
+              <span className="min-w-0 flex-1">
+                <span className="flex min-w-0 items-center gap-1.5">
+                  <span
+                    className={cn(
+                      'truncate font-medium text-foreground',
+                      node.removed && 'line-through',
+                    )}
+                  >
+                    {middleEllipsis(node.label)}
                   </span>
+                  {node.label.length <= KIND_CHIP_MAX ? (
+                    <span className="shrink-0 rounded border border-border px-1 text-xs text-muted-foreground">
+                      {t(`kind.${node.kind}`)}
+                    </span>
+                  ) : null}
+                </span>
+                <span className="block truncate text-xs text-muted-foreground">
+                  {node.removed ? (
+                    <span className={TONE.warning.text}>{healthLabel}</span>
+                  ) : hasStatus ? (
+                    <span className={HEALTH_TEXT[health]}>{healthLabel}</span>
+                  ) : topoStatusLine ? (
+                    <span className={TONE[topoStatusLine.tone].text}>
+                      {topoStatusLine.text}
+                    </span>
+                  ) : null}
+                </span>
+                {(facts || node.facts) && lod === 'full' ? (
+                  <NodeFactsLine
+                    kind={node.kind}
+                    facts={facts ?? {}}
+                    topo={node.facts}
+                  />
                 ) : null}
               </span>
-              {(facts || node.facts) && lod === 'full' ? (
-                <NodeFactsLine
-                  kind={node.kind}
-                  facts={facts ?? {}}
-                  topo={node.facts}
+              {health === 'asleep' ? (
+                <span
+                  className={cn('shrink-0', TONE.info.text)}
+                  role="img"
+                  aria-label={healthLabel}
+                >
+                  <MoonGlassIcon className="size-4" aria-hidden="true" />
+                </span>
+              ) : node.removed ? (
+                <span
+                  className={cn(
+                    'size-2.5 shrink-0 rounded-full',
+                    TONE.warning.solid,
+                  )}
+                  role="img"
+                  aria-label={healthLabel}
+                />
+              ) : node.kind === 'app' || node.kind === 'database' ? (
+                <span
+                  className={cn(
+                    'size-2.5 shrink-0 rounded-full',
+                    HEALTH_DOT[health],
+                  )}
+                  role="img"
+                  aria-label={healthLabel}
                 />
               ) : null}
-            </span>
-            {health === 'asleep' ? (
-              <span
-                className={cn('shrink-0', TONE.info.text)}
-                role="img"
-                aria-label={healthLabel}
-              >
-                <MoonGlassIcon className="size-4" aria-hidden="true" />
-              </span>
-            ) : node.removed ? (
-              <span
-                className={cn(
-                  'size-2.5 shrink-0 rounded-full',
-                  TONE.warning.solid,
-                )}
-                role="img"
-                aria-label={healthLabel}
-              />
-            ) : node.kind === 'app' || node.kind === 'database' ? (
-              <span
-                className={cn(
-                  'size-2.5 shrink-0 rounded-full',
-                  HEALTH_DOT[health],
-                )}
-                role="img"
-                aria-label={healthLabel}
-              />
-            ) : null}
-          </>
-        )}
-      </button>
+            </>
+          )}
+        </button>
+        {badges &&
+        badges.length > 0 &&
+        badgeMode !== 'hidden' &&
+        onBadgeOpen ? (
+          <InfraCanvasBadges
+            domains={badges}
+            mode={badgeMode}
+            activeId={activeBadgeId}
+            port={badgePort}
+            onOpen={onBadgeOpen}
+          />
+        ) : null}
+      </div>
       {tray && tray.length > 0 ? (
         <ul
           aria-label={t('tray.label', { name: node.label })}

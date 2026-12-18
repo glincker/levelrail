@@ -160,7 +160,8 @@
       "redis": "Redis データベースを追加",
       "mysql": "MySQL データベースを追加"
     },
-    "fromTemplate": "テンプレートから"
+    "fromTemplate": "テンプレートから",
+    "projectsInGroup": "グループのプロジェクト"
   },
   "removed": {
     "status": "削除予定",
@@ -202,7 +203,8 @@
       "servers": "サーバー",
       "domains": "ドメイン",
       "account": "アカウント",
-      "classic": "クラシックモード"
+      "classic": "クラシックモード",
+      "dashboards": "ダッシュボード"
     },
     "top": {
       "projects": "プロジェクト",
@@ -223,6 +225,14 @@
       "try": "Canvasを試す",
       "later": "今はしない",
       "dismiss": "閉じる"
+    },
+    "panel": {
+      "app": "アプリ",
+      "noApps": "このプロジェクトにはまだアプリがありません",
+      "noAppsBody": "アーキテクチャタブでアプリを追加すると、ログとメトリクスがここに表示されます。",
+      "team": "チーム:",
+      "noTeam": "なし",
+      "appSettings": "アプリの設定"
     }
   },
   "wall": {
@@ -242,7 +252,8 @@
     "online": "{{total}} 件中 {{online}} 件オンライン",
     "empty": {
       "title": "プロジェクトがありません",
-      "description": "最初のプロジェクトを作成すると、アプリとデータベースがここに表示されます。"
+      "description": "最初のプロジェクトを作成すると、アプリとデータベースがここに表示されます。",
+      "templates": "テンプレートから始める"
     },
     "noMatch": {
       "title": "一致するプロジェクトがありません",

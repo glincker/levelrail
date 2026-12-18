@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
+  BADGE_RISE,
+  GROUP_FOOT,
   GROUP_HEADER,
+  NODE_HEIGHT,
   GROUP_PAD,
   NODE_WIDTH,
   brandOfNode,
+  canvasPhoneHeightClass,
   buildCanvasView,
   collapseEdges,
   defaultPositions,
@@ -16,6 +20,7 @@ import {
   orderForGroups,
   parseCollapsedGroups,
   parseSavedPositions,
+  phoneNodesPerRow,
   visibleWorldRect,
   zoomAt,
 } from './infraCanvasLayout'
@@ -262,5 +267,60 @@ describe('project groups on the map', () => {
     const raw = JSON.stringify({ p1: ['g1', 4], p2: ['g9'] })
     expect([...parseCollapsedGroups(raw, 'p1')]).toEqual(['g1'])
     expect(parseCollapsedGroups('nope', 'p1').size).toBe(0)
+  })
+})
+
+describe('canvasPhoneHeightClass', () => {
+  it('shrinks the frame to short content and leaves big maps alone', () => {
+    expect(canvasPhoneHeightClass({ a: { x: 0, y: 0 } }, false)).toBe(
+      'max-sm:h-[16rem]',
+    )
+    expect(
+      canvasPhoneHeightClass({ a: { x: 0, y: 0 }, b: { x: 0, y: 400 } }, false),
+    ).toBe('max-sm:h-[26rem]')
+    expect(canvasPhoneHeightClass({ a: { x: 0, y: 0 } }, true)).toBe('')
+  })
+})
+
+describe('phone lane rows', () => {
+  const apps: ProjectTopologyGraph = {
+    nodes: Array.from({ length: 7 }, (_, i) => ({
+      id: `app:${i}`,
+      kind: 'app' as const,
+      label: `a${i}`,
+    })),
+    edges: [],
+  }
+  it('wraps a wide lane to the phone width and keeps desktop as is', () => {
+    expect(phoneNodesPerRow(390)).toBe(2)
+    const rows = new Set(
+      Object.values(defaultPositions(apps, phoneNodesPerRow(390))).map(
+        (p) => p.y,
+      ),
+    )
+    expect(rows.size).toBe(4)
+    expect(
+      new Set(Object.values(defaultPositions(apps)).map((p) => p.y)).size,
+    ).toBe(1)
+  })
+
+  it('phone rows leave badge room and clear a group frame foot', () => {
+    const four: ProjectTopologyGraph = {
+      edges: [],
+      nodes: ['a', 'b', 'c', 'd'].map((n) => ({
+        id: `app:${n}`,
+        kind: 'app' as const,
+        label: n,
+      })),
+    }
+    const plain = defaultPositions(four, 1, { groups: [] })
+    expect(plain['app:b']!.y - plain['app:a']!.y).toBe(
+      NODE_HEIGHT + 32 + BADGE_RISE,
+    )
+    const grouped = defaultPositions(four, 1, { groups: [['app:a', 'app:b']] })
+    expect(grouped['app:c']!.y - grouped['app:b']!.y).toBeGreaterThanOrEqual(
+      NODE_HEIGHT + GROUP_FOOT + GROUP_PAD,
+    )
+    expect(defaultPositions(four, 1)['app:b']!.y).toBe(NODE_HEIGHT + 32)
   })
 })

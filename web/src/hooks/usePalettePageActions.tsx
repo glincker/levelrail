@@ -1,8 +1,9 @@
 import * as React from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  FolderGlassIcon,
   LayoutDashboardGlassIcon,
   LockGlassIcon,
   LockOpenGlassIcon,
@@ -26,6 +27,9 @@ import { useExperimentalFeatures } from './useExperimental'
 import { useShellMode } from './useViewMode'
 import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import { putViewMode } from '../queries/viewMode'
+import { projectListQueryOptions } from '../queries/projects'
+import { projectGroupKeys, type ProjectGroup } from '../queries/projectGroups'
+import { groupJumps } from '../lib/paletteProjects'
 import {
   surfaceOfPath,
   VIEW_PARAM,
@@ -39,9 +43,16 @@ export function usePalettePageActions(): PaletteItem[] {
   const pageItems = usePageResourceActions()
   const shellItems = useShellModeItems()
   const boardItems = useCanvasBoardItems()
+  const projectItems = useProjectItems()
   return React.useMemo(
-    () => [...shellItems, ...boardItems, ...viewItems, ...pageItems],
-    [shellItems, boardItems, viewItems, pageItems],
+    () => [
+      ...shellItems,
+      ...boardItems,
+      ...projectItems,
+      ...viewItems,
+      ...pageItems,
+    ],
+    [shellItems, boardItems, projectItems, viewItems, pageItems],
   )
 }
 
@@ -67,6 +78,41 @@ function useShellModeItems(): PaletteItem[] {
       },
     ]
   }, [available, mode, setMode, t])
+}
+
+// Filter the wall to a group from anywhere. Groups come from the cache only,
+// so opening the palette never fetches.
+function useProjectItems(): PaletteItem[] {
+  const t = useUntypedNamespaceT('canvas')
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  // Cache only: the palette must not fetch just by opening.
+  const projects = useQuery({
+    ...projectListQueryOptions(),
+    enabled: false,
+  }).data
+  return React.useMemo<PaletteItem[]>(() => {
+    if (!projects) return []
+    const byProject: Record<string, ProjectGroup[]> = {}
+    for (const p of projects) {
+      byProject[p.id] =
+        queryClient.getQueryData<ProjectGroup[]>(projectGroupKeys.list(p.id)) ??
+        []
+    }
+    return groupJumps(byProject, t('palette.projectsInGroup')).map((j) => ({
+      key: j.key,
+      label: j.label,
+      keywords: j.keywords,
+      group: 'Navigate',
+      icon: <FolderGlassIcon size="1.4em" />,
+      run: () => {
+        void navigate({
+          to: '/projects',
+          search: { group: j.group } as never,
+        })
+      },
+    }))
+  }, [projects, queryClient, navigate, t])
 }
 
 // Canvas has no sidebar, so the dashboards page is reachable from here.

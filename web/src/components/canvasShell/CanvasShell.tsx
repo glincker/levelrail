@@ -51,7 +51,7 @@ function ProjectSwitcher({ id }: { id: string }) {
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger
         aria-label={t('shell.top.switchProject')}
-        className="inline-flex h-9 max-w-48 items-center gap-1.5 rounded-md px-2 text-sm font-medium outline-hidden hover:bg-foreground/[0.06] focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex h-9 max-w-48 items-center gap-1 rounded-md px-1.5 max-sm:max-w-24 sm:px-2 sm:gap-1.5 text-sm font-medium outline-hidden hover:bg-foreground/[0.06] focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span className="truncate">{current?.name ?? id}</span>
         <ChevronDownGlassIcon aria-hidden="true" className="size-4 shrink-0" />
@@ -100,7 +100,7 @@ function ProjectTabs({ id }: { id: string }) {
     <nav
       ref={nav}
       aria-label={t('shell.top.tabs')}
-      className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-sm:[mask-image:linear-gradient(to_right,black_calc(100%-1.5rem),transparent)]"
     >
       {TABS.map((tab) => (
         <Link
@@ -110,7 +110,7 @@ function ProjectTabs({ id }: { id: string }) {
           search={{ tab } as never}
           aria-current={active === tab ? 'page' : undefined}
           className={cn(
-            'shrink-0 whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm text-muted-foreground outline-hidden max-md:py-3 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
+            'shrink-0 whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm text-muted-foreground outline-hidden max-sm:px-2 max-md:py-3 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
             active === tab && 'bg-state-accent/10 text-foreground',
           )}
         >
@@ -129,7 +129,7 @@ export function CanvasShell({ onSearch }: { onSearch: () => void }) {
   const immersive = useCanvasImmersive(projectId)
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="flex h-12 shrink-0 items-center gap-3 overflow-hidden border-b border-border bg-background px-3">
+      <header className="flex h-12 shrink-0 items-center gap-3 max-sm:gap-1.5 overflow-hidden border-b border-border bg-background px-3">
         <Link
           to="/projects"
           aria-label={t('shell.top.home')}

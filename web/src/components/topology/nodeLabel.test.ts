@@ -22,3 +22,11 @@ describe('middleEllipsis hostnames', () => {
     )
   })
 })
+
+describe('middleEllipsis long hosts', () => {
+  it('keeps the tail and stays within the limit', () => {
+    const a = middleEllipsis('billing.storefront.demo.levelrail.com', 24)
+    expect(a.length).toBeLessThanOrEqual(24)
+    expect(a.endsWith('levelrail.com')).toBe(true)
+  })
+})
