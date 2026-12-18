@@ -185,7 +185,7 @@ export function CloudflareHubPage({
             tabs={tabs}
             active={current?.id ?? ''}
             onSelect={setTab}
-            badges={{ drift: summary.data?.drift?.total ?? 0 }}
+            badges={{ drift: summary.data?.drift ?? 0 }}
           />
         ) : undefined
       }
