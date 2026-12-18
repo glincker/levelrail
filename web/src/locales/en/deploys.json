@@ -54,6 +54,7 @@
     "warning": "Each linked database is restored into a new database and the app's links are swapped to the copies. The original databases are not changed, but writes made since this deploy stay behind in them.",
     "loading": "Looking for snapshots...",
     "reasonNoSnapshot": "No usable snapshot was taken before this deploy.",
+    "noTarget": "No earlier release to roll back to",
     "reasonProtected": "This app is in a protected environment. Use the plain rollback and restore the data by hand.",
     "reasonLoadFailed": "Could not load the snapshots for this app.",
     "cancel": "Cancel",

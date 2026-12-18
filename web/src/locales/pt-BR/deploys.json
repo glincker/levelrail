@@ -54,6 +54,7 @@
     "warning": "Cada banco de dados vinculado é restaurado em um novo banco de dados e os vínculos do app são trocados para as cópias. Os bancos de dados originais não são alterados, mas as escritas feitas desde este deploy ficam neles.",
     "loading": "Procurando snapshots...",
     "reasonNoSnapshot": "Nenhum snapshot utilizável foi feito antes deste deploy.",
+    "noTarget": "Nenhuma versão anterior para reverter",
     "reasonProtected": "Este app está em um ambiente protegido. Use o rollback simples e restaure os dados manualmente.",
     "reasonLoadFailed": "Não foi possível carregar os snapshots deste app.",
     "cancel": "Cancelar",

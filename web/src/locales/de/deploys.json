@@ -54,6 +54,7 @@
     "warning": "Jede verknüpfte Datenbank wird in eine neue Datenbank wiederhergestellt und die Verknüpfungen der App werden auf die Kopien umgestellt. Die ursprünglichen Datenbanken werden nicht verändert, aber Schreibvorgänge seit diesem Deploy bleiben in ihnen zurück.",
     "loading": "Snapshots werden gesucht...",
     "reasonNoSnapshot": "Vor diesem Deploy wurde kein nutzbarer Snapshot erstellt.",
+    "noTarget": "Keine frühere Version zum Zurückrollen vorhanden",
     "reasonProtected": "Diese App liegt in einer geschützten Umgebung. Verwenden Sie das einfache Rollback und stellen Sie die Daten von Hand wieder her.",
     "reasonLoadFailed": "Die Snapshots für diese App konnten nicht geladen werden.",
     "cancel": "Abbrechen",

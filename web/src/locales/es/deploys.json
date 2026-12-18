@@ -54,6 +54,7 @@
     "warning": "Cada base de datos vinculada se restaura en una base de datos nueva y los enlaces de la aplicación se cambian a las copias. Las bases de datos originales no se modifican, pero las escrituras hechas desde este despliegue se quedan en ellas.",
     "loading": "Buscando snapshots...",
     "reasonNoSnapshot": "No se tomó ningún snapshot utilizable antes de este despliegue.",
+    "noTarget": "No hay una versión anterior a la que volver",
     "reasonProtected": "Esta aplicación está en un entorno protegido. Usa la reversión simple y restaura los datos a mano.",
     "reasonLoadFailed": "No se pudieron cargar los snapshots de esta aplicación.",
     "cancel": "Cancelar",
