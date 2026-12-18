@@ -83,6 +83,9 @@ type Fix struct {
 	// Steps are plain instructions that need no terminal.
 	Steps []string `json:"steps,omitempty"`
 	Link  string   `json:"link,omitempty"`
+	// ZoneManaged is true only when the connected DNS account owns the
+	// domain's zone and this fix offers to create the record there.
+	ZoneManaged bool `json:"zone_managed,omitempty"`
 	// CLIHint is an optional terminal shortcut, never the only content of a fix.
 	CLIHint string `json:"cli_hint,omitempty"`
 }
@@ -191,6 +194,9 @@ type Facts struct {
 	// create records; empty means none.
 	DNSProvider string
 	DNSZone     string
+	// DNSZoneUnmanaged is set when a provider is connected but does not
+	// manage this domain's zone (or the lookup failed), so no create offer.
+	DNSZoneUnmanaged bool
 	// CLIName is the command line tool's name for the secondary CLI hint.
 	CLIName string
 }

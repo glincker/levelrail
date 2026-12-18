@@ -337,6 +337,7 @@
       "open": "Ouvrir {{domain}} dans un nouvel onglet",
       "dnsRecord": "Afficher l'enregistrement DNS",
       "diagnose": "Diagnostiquer",
+      "hideDiagnose": "Masquer le diagnostic",
       "copy": "Copier le domaine",
       "copied": "Domaine copié",
       "recheck": "Revérifier le DNS",
@@ -1120,7 +1121,8 @@
       "refused": "refusé",
       "chain": "Servi : {{subject}}, émis par {{issuer}}, expire le {{date}}",
       "failed": "Échec de la vérification TLS : {{message}}"
-    }
+    },
+    "addAtProvider": "Ajoutez cet enregistrement chez votre fournisseur DNS."
   },
   "appLimits": {
     "title": "Plafond de taille des requêtes",

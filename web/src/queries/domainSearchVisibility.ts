@@ -47,7 +47,7 @@ export function domainSearchVisibilityQueryOptions(
   return queryOptions({
     queryKey: domainSearchVisibilityKeys.detail(appName, domain),
     queryFn: () => fetchDomainSearchVisibility(appName, domain),
-    enabled: domain.length > 0,
+    enabled: appName.length > 0 && domain.length > 0,
     staleTime: 30_000,
   })
 }

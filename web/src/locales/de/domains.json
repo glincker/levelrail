@@ -337,6 +337,7 @@
       "open": "{{domain}} in einem neuen Tab öffnen",
       "dnsRecord": "DNS-Eintrag anzeigen",
       "diagnose": "Diagnose",
+      "hideDiagnose": "Diagnose ausblenden",
       "copy": "Domain kopieren",
       "copied": "Domain kopiert",
       "recheck": "DNS erneut prüfen",
@@ -1120,7 +1121,8 @@
       "refused": "abgelehnt",
       "chain": "Ausgeliefert: {{subject}}, ausgestellt von {{issuer}}, läuft ab am {{date}}",
       "failed": "TLS-Prüfung fehlgeschlagen: {{message}}"
-    }
+    },
+    "addAtProvider": "Diesen Eintrag bei deinem DNS-Anbieter hinzufügen."
   },
   "appLimits": {
     "title": "Obergrenze für Anfragegröße",

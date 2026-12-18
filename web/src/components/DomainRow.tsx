@@ -2,7 +2,7 @@
 
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { lazy, Suspense, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CheckGlassIcon,
@@ -83,6 +83,7 @@ import { DomainIssueFix } from './DomainIssueFix'
 import { DomainDnsStatusBadge } from './DomainDnsStatusBadge'
 import { DomainWatchChip } from './domains/DomainWatchChip'
 import { DomainDiagnoseDialog } from './domains/DomainDiagnoseDialog'
+
 import {
   StandaloneRowActions,
   StandaloneTargetCell,
@@ -92,6 +93,12 @@ import {
   LazyCloudflareApexActions,
   LazyCloudflareBadge,
 } from './cloudflareSource/lazy'
+
+const DomainDiagnosePanel = lazy(() =>
+  import('./domains/DomainDiagnosePanel').then((m) => ({
+    default: m.DomainDiagnosePanel,
+  })),
+)
 
 const FLAGS: {
   key: keyof Pick<
@@ -132,6 +139,28 @@ const FLAGS: {
   },
 ]
 
+function dnsStepWarning(
+  dns: DomainCheckResult | undefined,
+  t: TFunction<'domains'>,
+): { text: string; title: string; dns: true } | null {
+  if (dns?.status === 'not_resolving') {
+    const text = t('page.dns.notResolvingHint')
+    return { text, title: text, dns: true }
+  }
+  if (dns?.status === 'resolves_elsewhere') {
+    const all = dns.resolved_hosts ?? []
+    const full =
+      all.length > 0
+        ? t('page.dns.elsewhereHint', { hosts: all.join(', ') })
+        : t('page.dns.elsewhereHintNoHosts')
+    const first = all[0]
+    const host = first && all.length > 1 ? `${first} +${all.length - 1}` : first
+    const text = host ? t('page.dns.elsewhereShort', { host }) : full
+    return { text, title: full, dns: true }
+  }
+  return null
+}
+
 // First problem wins, so a row carries at most one inline warning.
 function inlineWarning(
   domain: Domain,
@@ -145,6 +174,9 @@ function inlineWarning(
     return { text, title: issue.message }
   }
   const proxyOwned = domain.tls_owner === 'proxy'
+  // ACME cannot pass before DNS points here, so a DNS fix is the first step.
+  const dnsWarning = dnsStepWarning(dns, t)
+  if (dnsWarning) return dnsWarning
   const failure = proxyOwned
     ? undefined
     : (cert?.acme_failure ?? domain.acme_failure)
@@ -153,21 +185,6 @@ function inlineWarning(
     return { text, title: `${failure.error}\n${text}` }
   }
   if (!dns) return null
-  if (dns.status === 'not_resolving') {
-    const text = t('page.dns.notResolvingHint')
-    return { text, title: text, dns: true }
-  }
-  if (dns.status === 'resolves_elsewhere') {
-    const all = dns.resolved_hosts ?? []
-    const full =
-      all.length > 0
-        ? t('page.dns.elsewhereHint', { hosts: all.join(', ') })
-        : t('page.dns.elsewhereHintNoHosts')
-    const first = all[0]
-    const host = first && all.length > 1 ? `${first} +${all.length - 1}` : first
-    const text = host ? t('page.dns.elsewhereShort', { host }) : full
-    return { text, title: full, dns: true }
-  }
   if (dns.expected_private && !proxyOwned) {
     const text = t('page.dns.privateHint')
     return { text, title: text }
@@ -466,6 +483,13 @@ export function DomainNameCell({
   const warning = inlineWarning(domain, cert, dns.data, t)
   const flags = FLAGS.filter((flag) => domain[flag.key])
   const [recordOpen, setRecordOpen] = useState(false)
+  const [diagnoseOpen, setDiagnoseOpen] = useState(false)
+  const diagnoseId = useId()
+  // Only rows with a visible problem get the one-click action.
+  const failing =
+    warning !== null ||
+    Boolean(domain.issues?.length) ||
+    Boolean(domain.acme_failure)
 
   return (
     <div className="min-w-0">
@@ -570,6 +594,29 @@ export function DomainNameCell({
       ) : null}
       {domain.issues?.[0] ? (
         <DomainIssueFix domain={domain} issue={domain.issues[0]} />
+      ) : null}
+      {failing ? (
+        <Button
+          type="button"
+          size="xs"
+          variant="outline"
+          className="mt-1"
+          aria-expanded={diagnoseOpen}
+          aria-controls={diagnoseId}
+          onClick={() => {
+            setDiagnoseOpen((open) => !open)
+          }}
+        >
+          <StethoscopeGlassIcon size="1.4em" aria-hidden="true" />
+          {diagnoseOpen ? t('page.row.hideDiagnose') : t('page.row.diagnose')}
+        </Button>
+      ) : null}
+      {failing && diagnoseOpen ? (
+        <div id={diagnoseId} className="mt-2 min-w-0 whitespace-normal">
+          <Suspense fallback={null}>
+            <DomainDiagnosePanel domain={domain.domain} />
+          </Suspense>
+        </div>
       ) : null}
       {recordOpen ? (
         <DomainDnsRecordDialog

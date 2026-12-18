@@ -333,6 +333,7 @@
       "open": "{{domain}} を新しいタブで開く",
       "dnsRecord": "DNS レコードを表示",
       "diagnose": "診断",
+      "hideDiagnose": "診断を隠す",
       "copy": "ドメインをコピー",
       "copied": "ドメインをコピーしました",
       "recheck": "DNS を再確認",
@@ -1110,7 +1111,8 @@
       "refused": "refused",
       "chain": "Served: {{subject}}, issued by {{issuer}}, expires {{date}}",
       "failed": "TLS check failed: {{message}}"
-    }
+    },
+    "addAtProvider": "DNSプロバイダーでこのレコードを追加してください。"
   },
   "appLimits": {
     "title": "リクエストサイズの上限",

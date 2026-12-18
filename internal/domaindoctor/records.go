@@ -55,10 +55,11 @@ func relativeName(domain, zone string) string {
 }
 
 // recordFix offers rec: created by the connected DNS provider when one is
-// connected, else the exact values to enter at the DNS provider.
+// connected and owns the zone, else the exact values to enter at the DNS provider.
 func (rn *run) recordFix(summary string, rec Record) *Fix {
 	f := &Fix{Summary: summary, Records: []Record{rec}}
-	if rn.facts.DNSProvider != "" && rn.facts.App != "" {
+	if rn.facts.DNSProvider != "" && !rn.facts.DNSZoneUnmanaged && rn.facts.App != "" {
+		f.ZoneManaged = true
 		f.Summary += " Your connected " + providerLabel(rn.facts.DNSProvider) + " account can create it."
 		f.Action = &Action{
 			Kind: ActionRequest, Label: "Create the record",

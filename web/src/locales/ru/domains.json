@@ -345,6 +345,7 @@
       "open": "Открыть {{domain}} в новой вкладке",
       "dnsRecord": "Показать DNS-запись",
       "diagnose": "Диагностика",
+      "hideDiagnose": "Скрыть диагностику",
       "copy": "Копировать домен",
       "copied": "Домен скопирован",
       "recheck": "Перепроверить DNS",
@@ -1140,7 +1141,8 @@
       "refused": "refused",
       "chain": "Served: {{subject}}, issued by {{issuer}}, expires {{date}}",
       "failed": "TLS check failed: {{message}}"
-    }
+    },
+    "addAtProvider": "Добавьте эту запись у вашего DNS-провайдера."
   },
   "appLimits": {
     "title": "Лимит размера запроса",

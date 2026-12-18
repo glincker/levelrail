@@ -333,6 +333,7 @@
       "open": "在新标签页中打开 {{domain}}",
       "dnsRecord": "显示 DNS 记录",
       "diagnose": "诊断",
+      "hideDiagnose": "隐藏诊断",
       "copy": "复制域名",
       "copied": "域名已复制",
       "recheck": "重新检查 DNS",
@@ -1110,7 +1111,8 @@
       "refused": "refused",
       "chain": "Served: {{subject}}, issued by {{issuer}}, expires {{date}}",
       "failed": "TLS check failed: {{message}}"
-    }
+    },
+    "addAtProvider": "请在你的 DNS 服务商处添加此记录。"
   },
   "appLimits": {
     "title": "请求大小上限",

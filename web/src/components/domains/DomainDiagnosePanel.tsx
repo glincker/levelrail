@@ -33,6 +33,7 @@ import {
 } from '../../queries/domainDiagnose'
 import { useDomainTlsCheck } from '../../queries/domainTlsCheck'
 import { BrandIcon } from '../BrandIcon'
+import { fixSummary } from './fixSummary'
 import { HttpsFixCheck } from '../certificates/HttpsFixCheck'
 
 const STATE_ICON: Record<DiagnoseState, { icon: UiIcon; className: string }> = {
@@ -168,7 +169,7 @@ function FixBlock({
   const terminal = fix.cli_hint ?? fix.cli
   return (
     <div className="mt-2 space-y-2 border-l-2 border-border pl-3">
-      <p className="text-sm">{fix.summary}</p>
+      <p className="text-sm">{fixSummary(fix, t('diagnose.addAtProvider'))}</p>
       {fix.records && fix.records.length > 0 ? (
         <ul className="space-y-1">
           {fix.records.map((r) => (

@@ -337,6 +337,7 @@
       "open": "Abrir {{domain}} em uma nova aba",
       "dnsRecord": "Mostrar registro DNS",
       "diagnose": "Diagnosticar",
+      "hideDiagnose": "Ocultar diagnóstico",
       "copy": "Copiar domínio",
       "copied": "Domínio copiado",
       "recheck": "Verificar DNS novamente",
@@ -1120,7 +1121,8 @@
       "refused": "recusada",
       "chain": "Servido: {{subject}}, emitido por {{issuer}}, expira em {{date}}",
       "failed": "Falha na verificação de TLS: {{message}}"
-    }
+    },
+    "addAtProvider": "Adicione este registro no seu provedor de DNS."
   },
   "appLimits": {
     "title": "Limite de tamanho da requisição",

@@ -133,9 +133,11 @@ export async function fetchDomainCheck(
   appName: string,
   domain: string,
 ): Promise<DomainCheckResult> {
-  const res = await fetch(
-    `/api/v1/apps/${encodeURIComponent(appName)}/domains/${encodeURIComponent(domain)}/check?refresh=true`,
-  )
+  // A row with no app uses the app independent read, never an empty segment.
+  const url = appName
+    ? `/api/v1/apps/${encodeURIComponent(appName)}/domains/${encodeURIComponent(domain)}/check?refresh=true`
+    : `/api/v1/domains/${encodeURIComponent(domain)}/dns-check?refresh=true`
+  const res = await fetch(url)
   if (!res.ok) {
     throw new ApiError(
       res.status,
