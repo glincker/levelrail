@@ -5,6 +5,7 @@ import (
 	"errors"
 	"strconv"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -82,5 +83,26 @@ func TestFailedLoadIsNotRetriedPerRequest(t *testing.T) {
 	}
 	if fs.calls != 1 {
 		t.Fatalf("store queried %d times for 50 reads, want 1", fs.calls)
+	}
+}
+
+func TestDurationEnvSeedsClampToRange(t *testing.T) {
+	cases := []struct{ env, want string }{
+		{"1s", "1m0s"},    // below the one minute floor
+		{"48h", "1h0m0s"}, // above the one hour ceiling
+		{"10m", "10m0s"},  // in range, untouched
+	}
+	for _, c := range cases {
+		svc := New(newFakeStore(), envOf(map[string]string{"APP_NODES_PATCH_PREVIEW_TTL": c.env}))
+		if got := svc.Duration(t.Context(), KeyNodesPatchPreviewTTL).String(); got != c.want {
+			t.Errorf("APP_NODES_PATCH_PREVIEW_TTL=%s gives %s, want %s", c.env, got, c.want)
+		}
+	}
+}
+
+func TestRetentionEnvSeedIsNotClamped(t *testing.T) {
+	svc := New(newFakeStore(), envOf(map[string]string{"APP_LOGS_RETENTION": "17520h"}))
+	if got := svc.Duration(t.Context(), KeyLogsRetention); got != 17520*time.Hour {
+		t.Fatalf("a long retention seed must be kept, got %v", got)
 	}
 }

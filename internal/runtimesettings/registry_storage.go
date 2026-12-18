@@ -1,6 +1,7 @@
 package runtimesettings
 
 import (
+	"errors"
 	"fmt"
 	"strconv"
 	"time"
@@ -28,13 +29,37 @@ const (
 	maxTelemetryRetention = 365 * 24 * time.Hour
 )
 
+// rangeError names the nearest in-range value, so an env seed outside the range is clamped like the limit settings.
+type rangeError struct {
+	msg     string
+	nearest string
+}
+
+func (e *rangeError) Error() string { return e.msg }
+
+// retentionRangeCheck rejects API writes but never clamps an env seed: clamping a long retention down would delete data.
+func retentionRangeCheck(canonical string) error {
+	if err := durationRangeCheck(minTelemetryRetention, maxTelemetryRetention)(canonical); err != nil {
+		return errors.New(err.Error())
+	}
+	return nil
+}
+
 func durationRangeCheck(floor, ceil time.Duration) func(string) error {
 	return func(canonical string) error {
 		d, err := time.ParseDuration(canonical)
-		if err != nil || d < floor || d > ceil {
-			return fmt.Errorf("value must be a duration between %s and %s", floor, ceil)
+		if err == nil && d >= floor && d <= ceil {
+			return nil
 		}
-		return nil
+		msg := fmt.Sprintf("value must be a duration between %s and %s", floor, ceil)
+		if err != nil {
+			return errors.New(msg)
+		}
+		nearest := floor
+		if d > ceil {
+			nearest = ceil
+		}
+		return &rangeError{msg: msg, nearest: nearest.String()}
 	}
 }
 
@@ -68,13 +93,13 @@ func init() {
 	})
 	Register(Definition{
 		Key: KeyMetricsRetention, Category: CategoryObservability, Kind: KindDuration, Default: "360h",
-		Env: "APP_METRICS_RETENTION", Apply: ApplyLive, CheckValue: durationRangeCheck(minTelemetryRetention, maxTelemetryRetention),
+		Env: "APP_METRICS_RETENTION", Apply: ApplyLive, CheckValue: retentionRangeCheck,
 		Title:       "Raw metrics retention",
 		Description: "How long raw container metric samples are kept before the prune job deletes them, from 1h to 8760h; older data stays available in the coarser rollup tiers. It must exceed the raw query range plus one minute and stay shorter than the 1 minute tier retention.",
 	})
 	Register(Definition{
 		Key: KeyLogsRetention, Category: CategoryObservability, Kind: KindDuration, Default: "360h",
-		Env: "APP_LOGS_RETENTION", Apply: ApplyLive, CheckValue: durationRangeCheck(minTelemetryRetention, maxTelemetryRetention),
+		Env: "APP_LOGS_RETENTION", Apply: ApplyLive, CheckValue: retentionRangeCheck,
 		Title:       "Log, trace and error retention",
 		Description: "How long stored app logs, traces and error events are kept before the hourly sweep deletes them, from 1h to 8760h; the next sweep uses a changed value.",
 	})
@@ -92,7 +117,7 @@ func init() {
 	})
 	Register(Definition{
 		Key: KeyMonitorRawRetained, Category: CategoryObservability, Kind: KindDuration, Default: "48h",
-		Env: "APP_MONITOR_RAW_RETENTION", Apply: ApplyLive, CheckValue: durationRangeCheck(minTelemetryRetention, maxTelemetryRetention),
+		Env: "APP_MONITOR_RAW_RETENTION", Apply: ApplyLive, CheckValue: retentionRangeCheck,
 		Title:       "Monitor raw result retention",
 		Description: "How long each uptime monitor check result is kept before the prune job deletes it, from 1h to 8760h; hourly rollups are kept on their own window.",
 	})

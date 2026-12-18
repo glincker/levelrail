@@ -268,7 +268,7 @@ func (s *Service) resolve(ctx context.Context, d Definition) (resolved, error) {
 	}
 	if v, ok := s.lookupEnv(d.Env); ok && v != "" {
 		if c, perr := canonicalEnv(d, v); perr == nil && (invalid == "" || !d.FailClosed) {
-			return resolved{def: d, canonical: c, source: SourceEnv}, err
+			return resolved{def: d, canonical: clampEnvSeed(d, c), source: SourceEnv}, err
 		}
 		if invalid == "" {
 			invalid = fmt.Sprintf("the environment variable %s holds an invalid value", d.Env)
@@ -702,6 +702,20 @@ func (s *Service) Int(ctx context.Context, key string) int {
 }
 
 var warnedInvalidEnv sync.Map
+
+var warnedClampedEnv sync.Map
+
+// clampEnvSeed moves an env seed outside a registered duration range to the nearest bound; API writes reject it instead.
+func clampEnvSeed(d Definition, c string) string {
+	var oor *rangeError
+	if d.CheckValue == nil || !errors.As(d.CheckValue(c), &oor) {
+		return c
+	}
+	if _, seen := warnedClampedEnv.LoadOrStore(d.Key, struct{}{}); !seen {
+		slog.Warn("runtime setting env value is out of range, using the nearest bound", slog.String("key", d.Key), slog.String("env", d.Env), slog.String("value", oor.nearest))
+	}
+	return oor.nearest
+}
 
 // warnInvalidEnv logs once per setting; the value itself is never logged because it may be a secret.
 func warnInvalidEnv(d Definition) {
