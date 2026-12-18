@@ -356,5 +356,9 @@
         "fault": "Falhou"
       }
     }
+  },
+  "markers": {
+    "deploy": "Deploy: {{title}} em {{time}}",
+    "change": "Alteração: {{title}} em {{time}}"
   }
 }

@@ -356,5 +356,9 @@
         "fault": "Fehlgeschlagen"
       }
     }
+  },
+  "markers": {
+    "deploy": "Deploy: {{title}} um {{time}}",
+    "change": "Änderung: {{title}} um {{time}}"
   }
 }

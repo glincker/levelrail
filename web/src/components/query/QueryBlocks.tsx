@@ -125,6 +125,7 @@ export function MetricsBlock({
       <WidgetBody
         w={{ ...block, id: block.key, type: 'metric_chart' }}
         range={range}
+        withChanges
       />
     </BlockShell>
   )

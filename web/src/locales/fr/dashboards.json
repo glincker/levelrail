@@ -356,5 +356,9 @@
         "fault": "Échouée"
       }
     }
+  },
+  "markers": {
+    "deploy": "Déploiement : {{title}} à {{time}}",
+    "change": "Modification : {{title}} à {{time}}"
   }
 }

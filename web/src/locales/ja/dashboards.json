@@ -356,5 +356,9 @@
         "fault": "失敗"
       }
     }
+  },
+  "markers": {
+    "deploy": "デプロイ: {{title}} ({{time}})",
+    "change": "変更: {{title}} ({{time}})"
   }
 }

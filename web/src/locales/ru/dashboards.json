@@ -356,5 +356,9 @@
         "fault": "Ошибка"
       }
     }
+  },
+  "markers": {
+    "deploy": "Деплой: {{title}}, {{time}}",
+    "change": "Изменение: {{title}}, {{time}}"
   }
 }

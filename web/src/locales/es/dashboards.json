@@ -356,5 +356,9 @@
         "fault": "Fallida"
       }
     }
+  },
+  "markers": {
+    "deploy": "Despliegue: {{title}} a las {{time}}",
+    "change": "Cambio: {{title}} a las {{time}}"
   }
 }

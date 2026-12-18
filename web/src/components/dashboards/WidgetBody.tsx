@@ -1,4 +1,5 @@
 import { useMemo, type ReactNode } from 'react'
+import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -6,12 +7,14 @@ import { MetricChartCard } from '@/components/MetricChartCard'
 import { ExternalLinkGlassIcon } from '@thesvg/ui-react'
 import { isDashboardMetric, isHttpUrl } from '@/lib/dashboardGrid'
 import { chartPalette } from '@/lib/chartPalette'
+import { changeMarkers } from '@/lib/changeMarkers'
 import { formatMoney } from '@/lib/usageFormat'
 import { mergeMetricSeries, type ChartUnit } from '@/lib/metricChart'
 import type { ResolvedTimeRange } from '@/lib/timeRange'
 import { getProjectScope } from '@/lib/projectScope'
 import { useEnvironmentScope } from '@/lib/environmentScope'
 import { useAlertRules } from '@/queries/alerts'
+import { useAppChanges } from '@/queries/appChanges'
 import { appsSummaryQueryOptions } from '@/queries/appPages'
 import { fetchTimeline } from '@/queries/appTimeline'
 import { useAppTraffic } from '@/queries/appTraffic'
@@ -90,9 +93,11 @@ function Stat({
 function MetricWidget({
   w,
   range,
+  withChanges,
 }: {
   w: DashboardWidget
   range: ResolvedTimeRange
+  withChanges: boolean
 }) {
   const { t } = useTranslation('dashboards')
   const kind = w.target?.kind
@@ -114,6 +119,22 @@ function MetricWidget({
   })
   const q = kind === 'node' ? node : kind === 'database' ? db : app
   const rows = useMemo(() => mergeMetricSeries(q.data, undefined), [q.data])
+  const changes = useAppChanges(name, '', withChanges && kind === 'app')
+  const navigate = useNavigate()
+  const markers = useMemo(
+    () =>
+      changeMarkers(
+        changes.data?.changes ?? [],
+        range.from.getTime(),
+        range.to.getTime(),
+        (c, isDeploy, at) =>
+          t(isDeploy ? 'markers.deploy' : 'markers.change', {
+            title: c.title,
+            time: formatDateTime(new Date(at)),
+          }),
+      ),
+    [changes.data, range, t],
+  )
   const label = isDashboardMetric(metric) ? t(`metric.${metric}`) : metric
   return (
     <MetricChartCard
@@ -125,6 +146,15 @@ function MetricWidget({
       range={range}
       isLoading={q.isLoading}
       error={q.error}
+      markers={markers}
+      onMarkerClick={(m) => {
+        if (m.kind === 'deploy') {
+          void navigate({
+            to: '/apps/$name/deploys/$deployId/logs',
+            params: { name, deployId: m.key },
+          })
+        }
+      }}
     />
   )
 }
@@ -355,14 +385,17 @@ function LinkWidget({ w }: { w: DashboardWidget }) {
 export function WidgetBody({
   w,
   range,
+  withChanges = false,
 }: {
   w: DashboardWidget
   range: ResolvedTimeRange
+  /** Overlay deploy and config change markers (Query blocks only). */
+  withChanges?: boolean
 }) {
   const target = w.target?.name ?? ''
   switch (w.type) {
     case 'metric_chart':
-      return <MetricWidget w={w} range={range} />
+      return <MetricWidget w={w} range={range} withChanges={withChanges} />
     case 'request_percentiles':
       return <TrafficWidget app={target} field="p95" />
     case 'error_rate':

@@ -356,5 +356,9 @@
         "fault": "失败"
       }
     }
+  },
+  "markers": {
+    "deploy": "部署：{{title}}，{{time}}",
+    "change": "变更：{{title}}，{{time}}"
   }
 }
