@@ -168,7 +168,7 @@ func callHook(ctx context.Context, base, method, path string, timeout time.Durat
 	if err != nil {
 		return nil, newValidationError("bad API URL: %v", err)
 	}
-	resp, err := (&http.Client{Timeout: timeout}).Do(req) //nolint:gosec // the operator names their own control plane
+	resp, err := (&http.Client{Timeout: timeout, Transport: apiclient.UserAgentTransport(nil, cliUserAgent())}).Do(req) //nolint:gosec // the operator names their own control plane
 	if err != nil {
 		return nil, err
 	}

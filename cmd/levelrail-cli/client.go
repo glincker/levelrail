@@ -401,7 +401,7 @@ func NewClient(baseURL, token string, extra ...apiclient.Option) *Client {
 	if strings.TrimRight(baseURL, "/") == defaultAPIURL {
 		defaultURLProbe.Do(func() { hintIfNotLevelrail(baseURL, http.DefaultTransport, os.Stderr) })
 	}
-	base := []apiclient.Option{apiclient.WithUserAgent("levelrail-cli/" + version.Version), apiclient.WithRetry(applyRetriesOverride(retryPolicyFromEnv(os.LookupEnv))), apiclient.WithTimeout(requestTimeout), apiclient.WithEnvContractWarning(printEnvContractWarning), apiclient.WithServerVersion(learnServerVersion)}
+	base := []apiclient.Option{apiclient.WithUserAgent(cliUserAgent()), apiclient.WithRetry(applyRetriesOverride(retryPolicyFromEnv(os.LookupEnv))), apiclient.WithTimeout(requestTimeout), apiclient.WithEnvContractWarning(printEnvContractWarning), apiclient.WithServerVersion(learnServerVersion)}
 	if dryRunRequested {
 		base = append(base, apiclient.WithDryRun())
 	}
@@ -417,12 +417,15 @@ func extractErrorMessage(data []byte) string {
 	return apiclient.ExtractErrorMessage(data)
 }
 
+// cliUserAgent names this CLI to the control plane and to any ingress firewall in front of it.
+func cliUserAgent() string { return "levelrail-cli/" + version.Version }
+
 var defaultURLProbe sync.Once
 
 // hintIfNotLevelrail warns once when the zero-config default URL answers but is
 // some other service, so a held port 8080 is not mistaken for a broken login.
 func hintIfNotLevelrail(baseURL string, rt http.RoundTripper, stderr io.Writer) {
-	hc := &http.Client{Transport: rt, Timeout: 700 * time.Millisecond}
+	hc := &http.Client{Transport: apiclient.UserAgentTransport(rt, cliUserAgent()), Timeout: 700 * time.Millisecond}
 	ctx, cancel := context.WithTimeout(context.Background(), 700*time.Millisecond)
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, strings.TrimRight(baseURL, "/")+"/healthz", nil) //nolint:gosec // G704: baseURL is the operator-configured API URL the CLI exists to call

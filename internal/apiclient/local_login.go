@@ -84,7 +84,7 @@ func IssueLocalLogin(ctx context.Context, req LocalLoginRequest) (LocalLogin, er
 		// The session is root: end it as soon as the narrower token exists or the attempt failed.
 		_ = c.do(context.WithoutCancel(ctx), http.MethodPost, logoutPath, nil, nil)
 	}()
-	info, err := FetchInstanceInfo(ctx, &http.Client{Timeout: time.Minute, Transport: LocalPinTransport()}, req.BaseURL)
+	info, err := FetchInstanceInfo(ctx, &http.Client{Timeout: time.Minute, Transport: UserAgentTransport(LocalPinTransport(), req.UserAgent)}, req.BaseURL)
 	if err != nil {
 		return LocalLogin{}, err
 	}

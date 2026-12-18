@@ -163,6 +163,7 @@ func NewClient(baseURL, token string, opts ...Option) *Client {
 	for _, opt := range opts {
 		opt(c)
 	}
+	c.hc.Transport = UserAgentTransport(c.hc.Transport, c.userAgent)
 	return c
 }
 
