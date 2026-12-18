@@ -52,7 +52,7 @@ type CertInfo struct {
 	IssuerOrg string
 	NotBefore time.Time
 	NotAfter  time.Time
-	// StoredAt is when the certificate landed in storage, the real issue or renewal time (NotBefore is backdated by CAs).
+	// StoredAt is when an issuance or renewal wrote the certificate (NotBefore is backdated by CAs); zero for imports.
 	StoredAt time.Time
 	// Status is "healthy", "expiring_soon", or "expired"; see
 	// CertExpiryStatus.
@@ -134,7 +134,7 @@ func ListCertificates(ctx context.Context, source CertSource, warningWindow time
 			IssuerOrg: strings.Join(cert.Issuer.Organization, " "),
 			NotBefore: cert.NotBefore,
 			NotAfter:  cert.NotAfter,
-			StoredAt:  v.ModifiedAt,
+			StoredAt:  issuedMarker(ctx, source, key, v.ModifiedAt),
 			Status:    CertExpiryStatus(cert.NotAfter, now, warningWindow),
 			Internal:  isInternalCert(cert, key),
 			OriginCA:  isOriginCACert(cert),
@@ -161,6 +161,20 @@ func ListCertificates(ctx context.Context, source CertSource, warningWindow time
 
 	sort.Slice(out, func(i, j int) bool { return out[i].Domain < out[j].Domain })
 	return out, nil
+}
+
+// issuedMarker is when a real issuance or renewal wrote key. A certificate stored before markers
+// existed keeps its modified time; an imported one has no known issue time, so it is zero.
+func issuedMarker(ctx context.Context, source CertSource, key string, modified time.Time) time.Time {
+	m, err := source.GetCertStorageValue(ctx, store.CertIssuedMarkerKey(key))
+	if err != nil {
+		return modified
+	}
+	t, err := time.Parse(time.RFC3339Nano, string(m.Value))
+	if err != nil {
+		return time.Time{}
+	}
+	return t
 }
 
 // IssuedAt is when this certificate was issued or renewed here: the storage time

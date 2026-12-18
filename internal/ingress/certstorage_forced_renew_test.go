@@ -2,6 +2,8 @@ package ingress
 
 import (
 	"context"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -39,5 +41,36 @@ func TestSQLiteStorage_Store_ForcedRenewIsRecordedAsRenewed(t *testing.T) {
 	}
 	if entries[0].Ability != CertEventAbilityIssued {
 		t.Errorf("later write after delete: Ability = %q, want %q", entries[0].Ability, CertEventAbilityIssued)
+	}
+}
+
+// Only a real issuance leaves the issue-time marker; an import records the imported sentinel instead.
+func TestSQLiteStorage_Store_IssueMarkerOnlyFromIssuance(t *testing.T) {
+	ctx := context.Background()
+	db := openAuditTestDB(t)
+	storage := NewSQLiteStorage(db, nil)
+	const issued = "certificates/acme-v02.api.letsencrypt.org-directory/a.example.com/a.example.com.crt"
+	const imported = "certificates/acme-v02.api.letsencrypt.org-directory/b.example.com/b.example.com.crt"
+
+	if err := storage.Store(ctx, issued, []byte("leaf")); err != nil {
+		t.Fatalf("Store error = %v", err)
+	}
+	dir := t.TempDir()
+	file := filepath.Join(dir, imported)
+	if err := os.MkdirAll(filepath.Dir(file), 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(file, []byte("leaf"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ImportFileCerts(ctx, db, dir, nil); err != nil {
+		t.Fatalf("ImportFileCerts error = %v", err)
+	}
+	if _, err := db.GetCertStorageValue(ctx, store.CertIssuedMarkerKey(issued)); err != nil {
+		t.Errorf("issued certificate has no marker: %v", err)
+	}
+	m, err := db.GetCertStorageValue(ctx, store.CertIssuedMarkerKey(imported))
+	if err != nil || string(m.Value) != store.CertImportedMarker {
+		t.Errorf("imported certificate marker = %v, %v, want the imported sentinel", m, err)
 	}
 }

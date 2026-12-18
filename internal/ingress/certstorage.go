@@ -192,6 +192,13 @@ func (s *SQLiteStorage) Store(ctx context.Context, key string, value []byte) err
 	}
 	DefaultCertWriteHealth().Record(key, nil, time.Now())
 
+	if path.Ext(key) == ".crt" {
+		// Best effort: a missing marker only makes the last renewal fall back to the certificate start.
+		if err := s.store.SaveCertStorageValue(ctx, store.CertIssuedMarkerKey(key), []byte(time.Now().UTC().Format(time.RFC3339Nano))); err != nil {
+			s.logger.WarnContext(ctx, "ingress: cert storage: record issue time failed", slog.String("key", key), slog.String("error", err.Error()))
+		}
+	}
+
 	if isLeafCert {
 		s.recordCertEvent(ctx, key, existedBefore)
 	}
@@ -253,6 +260,11 @@ func (s *SQLiteStorage) Load(ctx context.Context, key string) ([]byte, error) {
 func (s *SQLiteStorage) Delete(ctx context.Context, key string) error {
 	if err := s.store.DeleteCertStorageValue(ctx, key); err != nil {
 		return fmt.Errorf("ingress: cert storage: delete %q: %w", key, err)
+	}
+	// certmagic's expired cert cleanup deletes files one by one, so a leftover
+	// marker would keep the site folder from ever being empty.
+	if path.Ext(key) == ".crt" {
+		_ = s.store.DeleteCertStorageValue(ctx, store.CertIssuedMarkerKey(key))
 	}
 	return nil
 }

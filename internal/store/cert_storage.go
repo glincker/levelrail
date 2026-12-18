@@ -40,6 +40,14 @@ type CertStorageKeyInfo struct {
 	IsTerminal bool
 }
 
+// CertIssuedMarkerKey is the sibling key holding when a real issuance or renewal
+// wrote crtKey. An import writes CertImportedMarker there so it is never taken for a renewal.
+const CertImportedMarker = "imported"
+
+func CertIssuedMarkerKey(crtKey string) string {
+	return strings.TrimSuffix(crtKey, ".crt") + ".issued"
+}
+
 // SaveCertStorageValue writes value at key, creating or overwriting.
 // Backs certmagic.Storage's Store method (internal/ingress):
 // Caddy's TLS automation calls this to persist ACME account keys,
