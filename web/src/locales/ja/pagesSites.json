@@ -140,6 +140,7 @@
     "tls": "TLS",
     "provisioning": "プロビジョニング中",
     "remove": "{{domain}} を削除",
+    "dnsLeft": "{{domain}} は削除されましたが、DNS レコードは残っています。DNS プロバイダーで削除してください。",
     "progress": "ドメインの進行状況",
     "step": {
       "dns": "DNS",

@@ -141,6 +141,7 @@
     "tls": "TLS",
     "provisioning": "Wird bereitgestellt",
     "remove": "{{domain}} entfernen",
+    "dnsLeft": "{{domain}} wurde entfernt, aber der DNS-Eintrag ist noch vorhanden. Löschen Sie ihn bei Ihrem DNS-Anbieter.",
     "progress": "Fortschritt der Domain",
     "step": {
       "dns": "DNS",
