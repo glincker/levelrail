@@ -62,6 +62,9 @@ func buildNodePressureRows(usage []apiclient.NodeResourceUsageResource, nodes []
 			MemoryPercent: memoryUsedPercent(u),
 			DiskPercent:   usedPercent(u.DiskUsedBytes, u.DiskTotalBytes),
 		}
+		if u.IsLocal && u.NodeID == "local" {
+			row.NodeID = "(this host)"
+		}
 		if n, found := byID[u.NodeID]; found {
 			row.Status = n.Status
 			if n.LastSeenAt != nil {

@@ -71,13 +71,19 @@ export function NodesTable({
         header: t('list.name'),
         cell: (node) => (
           <span className="flex min-w-0 flex-col gap-1">
-            <Link
-              to="/nodes/$id"
-              params={{ id: node.id }}
-              className={`truncate text-sm font-medium text-foreground ${ROW_LINK_OVERLAY}`}
-            >
-              {node.name}
-            </Link>
+            {node.synthetic ? (
+              <span className="truncate text-sm font-medium text-foreground">
+                {node.name}
+              </span>
+            ) : (
+              <Link
+                to="/nodes/$id"
+                params={{ id: node.id }}
+                className={`truncate text-sm font-medium text-foreground ${ROW_LINK_OVERLAY}`}
+              >
+                {node.name}
+              </Link>
+            )}
             <span className="flex flex-wrap items-center gap-1.5">
               <StatusPill
                 size="sm"
@@ -137,7 +143,7 @@ export function NodesTable({
           <span className="grid min-w-0 gap-2">
             <NodeCPUCell usage={usageByNodeId.get(node.id)} />
             <NodePressure node={node} usage={usageByNodeId.get(node.id)} />
-            <NodeTrends nodeId={node.id} />
+            {node.synthetic ? null : <NodeTrends nodeId={node.id} />}
           </span>
         ),
       },
@@ -223,39 +229,43 @@ export function NodesTable({
           ),
         }}
         actionsLabel={(node) => t('row.actions', { name: node.name })}
-        actions={(node) => [
-          {
-            id: 'cordon',
-            label: node.schedulable
-              ? t('cordon.trigger')
-              : t('uncordon.trigger'),
-            icon: node.schedulable ? (
-              <LockGlassIcon size="1.4em" />
-            ) : (
-              <LockOpenGlassIcon size="1.4em" />
-            ),
-            onSelect: () => {
-              setDialog({ kind: 'cordon', node })
-            },
-          },
-          {
-            id: 'drain',
-            label: t('drain.trigger'),
-            icon: <MaximizeGlassIcon size="1.4em" />,
-            onSelect: () => {
-              setDialog({ kind: 'drain', node })
-            },
-          },
-          {
-            id: 'delete',
-            label: t('delete.trigger'),
-            icon: <TrashGlassIcon size="1.4em" />,
-            tone: 'danger',
-            onSelect: () => {
-              setDialog({ kind: 'delete', node })
-            },
-          },
-        ]}
+        actions={(node) =>
+          node.synthetic
+            ? []
+            : [
+                {
+                  id: 'cordon',
+                  label: node.schedulable
+                    ? t('cordon.trigger')
+                    : t('uncordon.trigger'),
+                  icon: node.schedulable ? (
+                    <LockGlassIcon size="1.4em" />
+                  ) : (
+                    <LockOpenGlassIcon size="1.4em" />
+                  ),
+                  onSelect: () => {
+                    setDialog({ kind: 'cordon', node })
+                  },
+                },
+                {
+                  id: 'drain',
+                  label: t('drain.trigger'),
+                  icon: <MaximizeGlassIcon size="1.4em" />,
+                  onSelect: () => {
+                    setDialog({ kind: 'drain', node })
+                  },
+                },
+                {
+                  id: 'delete',
+                  label: t('delete.trigger'),
+                  icon: <TrashGlassIcon size="1.4em" />,
+                  tone: 'danger',
+                  onSelect: () => {
+                    setDialog({ kind: 'delete', node })
+                  },
+                },
+              ]
+        }
       />
       {dialog?.kind === 'cordon' ? (
         <CordonNodeDialog

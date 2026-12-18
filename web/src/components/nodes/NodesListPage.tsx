@@ -19,6 +19,7 @@ import { LazyNodeDomainsCard } from '../../components/nodes/LazyNodeOnboarding'
 import { PageBanner } from '../PageBanner'
 import { HelpLink } from '../HelpLink'
 import { LazyNodesDiagram } from '../banners/LazyInfraDiagrams'
+import { withLocalNodeRow } from './localNodeRow'
 import type { NodeResource } from '../../types/nodeDetail'
 import type { NodeResourceUsage } from '../../types/fleetResourceUsage'
 import { ListKeyboardHint } from '../ListKeyboardHint'
@@ -127,14 +128,18 @@ export function NodeListView({
 
 export function NodeListPage() {
   const pages = useSuspenseInfiniteQuery(nodePagesQueryOptions())
-  const nodes = useMemo(
+  const listed = useMemo(
     () => pages.data.pages.flatMap((p) => p.items),
     [pages.data],
   )
-  const total = pages.data.pages.at(-1)?.total ?? nodes.length
+  const total = pages.data.pages.at(-1)?.total ?? listed.length
   // Plain query: a 501 (telemetry not configured) is a real state, and the
   // list must render either way with the usage cells falling back to "-".
   const { data: usage } = useFleetResourceUsage()
+  const nodes = useMemo(
+    () => withLocalNodeRow(listed, usage?.nodes ?? []),
+    [listed, usage],
+  )
   const usageByNodeId = new Map((usage?.nodes ?? []).map((n) => [n.node_id, n]))
   const counts = new Map(nodes.map((n) => [n.id, n.resource_count ?? 0]))
   return (
@@ -145,7 +150,7 @@ export function NodeListPage() {
       counts={counts}
       footer={
         <LoadMore
-          loaded={nodes.length}
+          loaded={listed.length}
           total={total}
           loading={pages.isFetchingNextPage}
           onLoadMore={() => {
