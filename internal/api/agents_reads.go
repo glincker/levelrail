@@ -136,6 +136,7 @@ var agentRefusedReads = routeSet(
 
 // agentOpenReads are reviewed plain reads that stay open to an agent without production reach.
 var agentOpenReads = routeSet(
+	"GET /api/v1/tls/trust/bundle.pem",
 	"GET /api/v1/fleet-audit",
 	"GET /api/v1/audit-log/anchor-key",
 	"GET /api/v1/deploy-policies/signers",

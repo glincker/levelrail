@@ -786,8 +786,9 @@ jobs:
 
   build-image-levelrail:
     name: Build levelrail image (${{ matrix.platform }})
-    if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
-    needs: release-gate
+    # The agent image digest is baked into the control plane; a dry run skips the merge job, so it builds without one.
+    if: (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag') && !cancelled() && needs.release-gate.result == 'success' && (inputs.dry_run || needs.merge-image-levelrail-agent.result == 'success')
+    needs: [release-gate, merge-image-levelrail-agent]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     permissions:
@@ -855,6 +856,16 @@ jobs:
             echo 'EOF_LABELS'
           } >> "$GITHUB_OUTPUT"
 
+      - name: Require agent image digest
+        if: ${{ !inputs.dry_run }}
+        env:
+          AGENT_DIGEST: ${{ needs.merge-image-levelrail-agent.outputs.digest }}
+        run: |
+          if [ -z "$AGENT_DIGEST" ]; then
+            echo "::error::the agent image digest is empty, refusing to build a control plane without its pin"
+            exit 1
+          fi
+
       - name: Build and push by digest
         id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
@@ -864,7 +875,9 @@ jobs:
           labels: ${{ steps.labels.outputs.labels }}
           platforms: ${{ matrix.platform }}
           outputs: type=image,name=ghcr.io/glincker/levelrail,push-by-digest=true,name-canonical=true,push=${{ !inputs.dry_run }}
-          build-args: VERSION=${{ env.IMAGE_VERSION }}
+          build-args: |
+            VERSION=${{ env.IMAGE_VERSION }}
+            AGENT_IMAGE_DIGEST=${{ needs.merge-image-levelrail-agent.outputs.digest }}
           provenance: mode=max
           sbom: true
           cache-from: type=gha,scope=levelrail-${{ matrix.artifact }}

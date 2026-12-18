@@ -79,6 +79,7 @@ internal/probemark 219
 internal/quota 216
 internal/reconcile 218
 internal/reconcile/database 47
+internal/registrypin 271
 internal/rolloutpolicy 228
 internal/runtimesettings 94
 internal/runtimesettings/registrymirror 103
