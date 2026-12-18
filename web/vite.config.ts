@@ -7,6 +7,7 @@ import { visualizer } from 'rollup-plugin-visualizer'
 import { docsManifestPlugin } from './vite-plugins/docsManifest.js'
 import { docsAssetsPlugin } from './vite-plugins/docsAssets.js'
 import { docsRawSplitPlugin } from './vite-plugins/docsRawSplit.js'
+import { foldColorMixFallbackPlugin } from './vite-plugins/foldColorMixFallback.js'
 import { precompressPlugin } from './vite-plugins/precompress.js'
 
 // https://vite.dev/config/
@@ -129,6 +130,7 @@ export default defineConfig({
     docsManifestPlugin(),
     docsAssetsPlugin(),
     docsRawSplitPlugin(),
+    foldColorMixFallbackPlugin(),
     precompressPlugin(),
     // Emits web/dist/stats.html, a treemap of final chunk sizes. Gated
     // behind ANALYZE so it doesn't run on every plain `npm run build`, only
