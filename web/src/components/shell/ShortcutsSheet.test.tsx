@@ -38,6 +38,15 @@ describe('ShortcutsSheet', () => {
     expect(screen.queryByText('DNS')).toBeNull()
   })
 
+  it('lists the canvas map group', () => {
+    render(<Harness />)
+    fireEvent.keyDown(window, { key: '?' })
+    expect(
+      screen.getByRole('region', { name: 'shortcutsSheet.groups.canvas' }),
+    ).toBeTruthy()
+    expect(screen.getByText('shortcutsSheet.canvasPan')).toBeTruthy()
+  })
+
   it('ignores ? typed inside an input', () => {
     render(<Harness />)
     fireEvent.keyDown(screen.getByLabelText('name'), { key: '?' })

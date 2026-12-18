@@ -359,8 +359,17 @@
       "global": "Everywhere",
       "goTo": "Go to a page",
       "lists": "Lists",
-      "deployments": "Deployments page"
-    }
+      "deployments": "Deployments page",
+      "canvas": "Canvas map"
+    },
+    "canvasPan": "Pan the map",
+    "canvasZoom": "Zoom in or out",
+    "canvasOpen": "Open the focused card",
+    "canvasClose": "Close the open panel",
+    "canvasLock": "Lock or unlock editing",
+    "canvasNudge": "Nudge the focused card (Shift for more)",
+    "canvasFind": "Find a node",
+    "keyArrows": "Arrows"
   },
   "viewMode": {
     "canvas": "See in canvas mode",
@@ -383,5 +392,13 @@
     "open": "Open",
     "restart": "Restart app",
     "keywords": "problem issue alert error fix"
+  },
+  "nodeActions": {
+    "restart": "Restart {{name}}",
+    "redeploy": "Redeploy {{name}}",
+    "logs": "Open logs of {{name}}",
+    "copyUrl": "Copy the URL of {{name}}",
+    "classic": "Open {{name}} in Classic",
+    "copied": "URL copied."
   }
 }

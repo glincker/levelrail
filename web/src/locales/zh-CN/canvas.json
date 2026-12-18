@@ -291,6 +291,17 @@
       },
       "count_other": "{{count}} 项",
       "more_other": "另有 {{count}} 项"
+    },
+    "changes": {
+      "deploys_other": "{{count}} 次部署",
+      "configs_other": "{{count}} 项配置变更",
+      "win": "24 小时内",
+      "none": "24 小时内无变更",
+      "tip": "{{time}}，{{app}}，{{kind}}",
+      "strip": "过去 24 小时的变更",
+      "deploy": "部署",
+      "config": "配置变更",
+      "capped": "仅前 {{count}} 个应用"
     }
   },
   "sheet": {
@@ -327,5 +338,25 @@
       }
     },
     "allTabs": "所有标签页"
+  },
+  "snapshot": {
+    "svg": "将地图保存为 SVG",
+    "png": "将地图保存为 PNG",
+    "failed": "无法导出地图。"
+  },
+  "health": {
+    "title": "健康状况(过去24小时)",
+    "bucket": "{{time}}:{{state}}",
+    "uptime": "可用率 {{percent}}%",
+    "noData": "暂无探测数据",
+    "summary_other": "过去24小时可用率 {{percent}}%,事件 {{count}} 起",
+    "summaryNone": "过去24小时没有健康数据",
+    "state": {
+      "up": "正常",
+      "degraded": "降级",
+      "down": "宕机",
+      "deploying": "部署中",
+      "unknown": "未知"
+    }
   }
 }

@@ -99,6 +99,7 @@ import {
   InfraCanvasNodeExpand,
   InfraCanvasNodePopover,
 } from './InfraCanvasFocus'
+import { InfraCanvasFind } from './InfraCanvasFind'
 import {
   CAMERA_ENTER_MS,
   EXPAND_PANEL_HEIGHT,
@@ -425,6 +426,12 @@ export function InfraCanvas({
     [graph],
   )
   const spotlightId = focusMode ? (focus.id ?? popoverId) : null
+  const [finding, setFinding] = useState(false)
+  const flyTo = (id: string) => {
+    const pos = posOf(id)
+    if (pos)
+      c.focusOn({ x: pos.x, y: pos.y, width: NODE_WIDTH, height: NODE_HEIGHT })
+  }
   const denseFail = useMemo(() => failDenseNodes(graph.nodes), [graph])
   // Members with a deploy strip, tray or docked database need the tall foot.
   const footIds = useMemo(
@@ -748,7 +755,7 @@ export function InfraCanvas({
       failure={failure}
       className={cn(
         // Phones stack the map and the toolbar so nothing sits under the bar.
-        'relative block overflow-hidden max-sm:flex max-sm:flex-col',
+        'relative block overflow-hidden max-sm:flex max-sm:flex-col [&_[data-find=dim]]:opacity-30 [&_[data-find=match]]:ring-2 [&_[data-find=match]]:ring-ring',
         fullBleed
           ? 'h-full bg-muted/20'
           : [
@@ -780,6 +787,20 @@ export function InfraCanvas({
           pinch.handlers.onPointerMoveCapture(e)
         }}
         onKeyDown={(e) => {
+          const tag = e.target instanceof HTMLElement ? e.target.tagName : ''
+          if (
+            e.key === '/' &&
+            !wall &&
+            !e.metaKey &&
+            !e.ctrlKey &&
+            !e.altKey &&
+            tag !== 'INPUT' &&
+            tag !== 'TEXTAREA'
+          ) {
+            e.preventDefault()
+            setFinding(true)
+            return
+          }
           // Arrows bubbled from a card the card did not use (Locked) still pan.
           const fromCard =
             e.key.startsWith('Arrow') &&
@@ -1006,6 +1027,7 @@ export function InfraCanvas({
                         appLabel={app.label}
                         selected={d.id === selectedId}
                         active={activeResource === `${d.kind}:${d.label}`}
+                        lod={lod}
                         onSelect={selectNode}
                       />
                       {focusMode && focus.id === d.id && opensSheet(d) ? (
@@ -1072,6 +1094,16 @@ export function InfraCanvas({
         <div className="pointer-events-none absolute right-3 top-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center justify-end gap-2 [&>*]:pointer-events-auto">
           {overlay}
         </div>
+      ) : null}
+
+      {finding && !wall ? (
+        <InfraCanvasFind
+          nodes={graph.nodes}
+          rootRef={containerRef}
+          onFly={flyTo}
+          onClose={() => setFinding(false)}
+          leftRail={leftRail}
+        />
       ) : null}
 
       {wall ? null : (
@@ -1223,7 +1255,10 @@ export function InfraCanvas({
               />
             ) : null}
             <Suspense fallback={null}>
-              <TopologyExportMenu projectId={projectId} />
+              <TopologyExportMenu
+                projectId={projectId}
+                getMapElement={() => containerRef.current}
+              />
             </Suspense>
           </div>
         </div>

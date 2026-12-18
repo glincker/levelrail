@@ -296,6 +296,19 @@
       "more_one": "+{{count}} más",
       "more_many": "+{{count}} más",
       "more_other": "+{{count}} más"
+    },
+    "changes": {
+      "deploys_one": "{{count}} despliegue",
+      "deploys_other": "{{count}} despliegues",
+      "configs_one": "{{count}} cambio de configuración",
+      "configs_other": "{{count}} cambios de configuración",
+      "win": "en 24 h",
+      "none": "Sin cambios en 24 h",
+      "tip": "{{time}}, {{app}}, {{kind}}",
+      "strip": "Cambios de las últimas 24 horas",
+      "deploy": "despliegue",
+      "config": "cambio de configuración",
+      "capped": "Solo las primeras {{count}} apps"
     }
   },
   "sheet": {
@@ -332,5 +345,27 @@
       }
     },
     "allTabs": "Todas las pestañas"
+  },
+  "snapshot": {
+    "svg": "Guardar el mapa como SVG",
+    "png": "Guardar el mapa como PNG",
+    "failed": "No se pudo exportar el mapa."
+  },
+  "health": {
+    "title": "Salud, últimas 24 horas",
+    "bucket": "{{time}}: {{state}}",
+    "uptime": "{{percent}}% activo",
+    "noData": "Aún sin datos de sondeo",
+    "summary_one": "Activo el {{percent}} por ciento en las últimas 24 horas, {{count}} incidente",
+    "summary_many": "Activo el {{percent}} por ciento en las últimas 24 horas, {{count}} de incidentes",
+    "summary_other": "Activo el {{percent}} por ciento en las últimas 24 horas, {{count}} incidentes",
+    "summaryNone": "Sin datos de salud en las últimas 24 horas",
+    "state": {
+      "up": "Activo",
+      "degraded": "Degradado",
+      "down": "Caído",
+      "deploying": "Desplegando",
+      "unknown": "Desconocido"
+    }
   }
 }

@@ -68,6 +68,10 @@
     "label": "Volumes mounted by {{name}}",
     "more": "+{{count}} more"
   },
+  "copy": {
+    "url": "Copy URL for {{name}}",
+    "done": "Copied URL for {{name}}"
+  },
   "badge": {
     "list": "Domains on this service",
     "label": "{{name}}, certificate: {{cert}}{{port}}. Open details",
@@ -275,5 +279,40 @@
     "recovered": "Recovered: {{names}}",
     "more_one": "{{names}} and {{count}} more",
     "more_other": "{{names}} and {{count}} more"
+  },
+  "find": {
+    "label": "Find a node",
+    "placeholder": "Find a node",
+    "count": "{{current}} of {{total}}",
+    "none": "No match"
+  },
+  "alerts": {
+    "firing_one": "{{count}} firing alert on {{name}}, open alerts",
+    "firing_other": "{{count}} firing alerts on {{name}}, open alerts"
+  },
+  "pressure": {
+    "label": "Resource pressure on {{name}}",
+    "disk": "Disk {{value}}",
+    "memory": "Memory {{value}}",
+    "heartbeat": "Seen {{value}}",
+    "diskTip": "Disk is {{value}} full.",
+    "memoryTip": "Memory is {{value}} used.",
+    "heartbeatTip": "No heartbeat since {{at}} ({{age}}).",
+    "setup": "{{label}}, set up an alert",
+    "setupHint": "Select to set up an alert."
+  },
+  "backup": {
+    "age": "Backup {{age}}",
+    "none": "No backups",
+    "failed": "Backup failed",
+    "open": "{{name}}: {{detail}}, open backups",
+    "tipLast": "Last backup {{time}}",
+    "tipSchedule": "Schedule {{schedule}}",
+    "tipNoSchedule": "No schedule",
+    "tipResult": "Last result: {{result}}",
+    "resultOk": "succeeded",
+    "resultFailed": "failed",
+    "tipVerified": "Restore verified {{time}}",
+    "tipNotVerified": "Restore not verified"
   }
 }

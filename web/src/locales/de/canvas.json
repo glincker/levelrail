@@ -294,6 +294,19 @@
       "count_other": "{{count}} Einträge",
       "more_one": "+{{count}} weitere",
       "more_other": "+{{count}} weitere"
+    },
+    "changes": {
+      "deploys_one": "{{count}} Deployment",
+      "deploys_other": "{{count}} Deployments",
+      "configs_one": "{{count}} Konfigurationsänderung",
+      "configs_other": "{{count}} Konfigurationsänderungen",
+      "win": "in 24 Std.",
+      "none": "Keine Änderungen in 24 Std.",
+      "tip": "{{time}}, {{app}}, {{kind}}",
+      "strip": "Änderungen der letzten 24 Stunden",
+      "deploy": "Deployment",
+      "config": "Konfigurationsänderung",
+      "capped": "Nur die ersten {{count}} Apps"
     }
   },
   "sheet": {
@@ -330,5 +343,26 @@
       }
     },
     "allTabs": "Alle Tabs"
+  },
+  "snapshot": {
+    "svg": "Karte als SVG speichern",
+    "png": "Karte als PNG speichern",
+    "failed": "Die Karte konnte nicht exportiert werden."
+  },
+  "health": {
+    "title": "Zustand, letzte 24 Stunden",
+    "bucket": "{{time}}: {{state}}",
+    "uptime": "{{percent}} % verfügbar",
+    "noData": "Noch keine Probe-Daten",
+    "summary_one": "{{percent}} Prozent verfügbar in den letzten 24 Stunden, {{count}} Vorfall",
+    "summary_other": "{{percent}} Prozent verfügbar in den letzten 24 Stunden, {{count}} Vorfälle",
+    "summaryNone": "Keine Zustandsdaten in den letzten 24 Stunden",
+    "state": {
+      "up": "Aktiv",
+      "degraded": "Eingeschränkt",
+      "down": "Ausgefallen",
+      "deploying": "Deployment",
+      "unknown": "Unbekannt"
+    }
   }
 }

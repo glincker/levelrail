@@ -68,6 +68,10 @@
     "label": "Volumes montados por {{name}}",
     "more": "+{{count}} mais"
   },
+  "copy": {
+    "url": "Copiar URL de {{name}}",
+    "done": "URL de {{name}} copiada"
+  },
   "badge": {
     "list": "Domínios deste serviço",
     "label": "{{name}}, certificado: {{cert}}{{port}}. Abrir detalhes",
@@ -276,5 +280,40 @@
     "recovered": "Recuperado: {{names}}",
     "more_one": "{{names}} e mais {{count}}",
     "more_other": "{{names}} e mais {{count}}"
+  },
+  "find": {
+    "label": "Buscar um nó",
+    "placeholder": "Buscar um nó",
+    "count": "{{current}} de {{total}}",
+    "none": "Nenhum resultado"
+  },
+  "alerts": {
+    "firing_one": "{{count}} alerta ativo em {{name}}, abrir alertas",
+    "firing_other": "{{count}} alertas ativos em {{name}}, abrir alertas"
+  },
+  "pressure": {
+    "label": "Pressão de recursos em {{name}}",
+    "disk": "Disco {{value}}",
+    "memory": "Memória {{value}}",
+    "heartbeat": "Visto {{value}}",
+    "diskTip": "O disco está {{value}} cheio.",
+    "memoryTip": "A memória está {{value}} em uso.",
+    "heartbeatTip": "Sem heartbeat desde {{at}} ({{age}}).",
+    "setup": "{{label}}, configurar um alerta",
+    "setupHint": "Selecione para configurar um alerta."
+  },
+  "backup": {
+    "age": "Backup {{age}}",
+    "none": "Sem backups",
+    "failed": "Backup falhou",
+    "open": "{{name}}: {{detail}}, abrir backups",
+    "tipLast": "Último backup {{time}}",
+    "tipSchedule": "Agenda {{schedule}}",
+    "tipNoSchedule": "Sem agenda",
+    "tipResult": "Último resultado: {{result}}",
+    "resultOk": "concluído",
+    "resultFailed": "falhou",
+    "tipVerified": "Restauração verificada {{time}}",
+    "tipNotVerified": "Restauração não verificada"
   }
 }

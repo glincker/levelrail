@@ -297,6 +297,19 @@
       "more_one": "+{{count}} de plus",
       "more_many": "+{{count}} de plus",
       "more_other": "+{{count}} de plus"
+    },
+    "changes": {
+      "deploys_one": "{{count}} déploiement",
+      "deploys_other": "{{count}} déploiements",
+      "configs_one": "{{count}} changement de configuration",
+      "configs_other": "{{count}} changements de configuration",
+      "win": "en 24 h",
+      "none": "Aucun changement en 24 h",
+      "tip": "{{time}}, {{app}}, {{kind}}",
+      "strip": "Changements des dernières 24 heures",
+      "deploy": "déploiement",
+      "config": "changement de configuration",
+      "capped": "Seulement les {{count}} premières apps"
     }
   },
   "sheet": {
@@ -333,5 +346,27 @@
       }
     },
     "allTabs": "Tous les onglets"
+  },
+  "snapshot": {
+    "svg": "Enregistrer la carte en SVG",
+    "png": "Enregistrer la carte en PNG",
+    "failed": "Impossible d'exporter la carte."
+  },
+  "health": {
+    "title": "Santé, dernières 24 heures",
+    "bucket": "{{time}} : {{state}}",
+    "uptime": "{{percent}} % disponible",
+    "noData": "Pas encore de données de sonde",
+    "summary_one": "Disponible à {{percent}} pour cent sur les dernières 24 heures, {{count}} incident",
+    "summary_many": "Disponible à {{percent}} pour cent sur les dernières 24 heures, {{count}} d'incidents",
+    "summary_other": "Disponible à {{percent}} pour cent sur les dernières 24 heures, {{count}} incidents",
+    "summaryNone": "Aucune donnée de santé sur les dernières 24 heures",
+    "state": {
+      "up": "Actif",
+      "degraded": "Dégradé",
+      "down": "Hors service",
+      "deploying": "Déploiement",
+      "unknown": "Inconnu"
+    }
   }
 }

@@ -68,6 +68,10 @@
     "label": "Von {{name}} eingehängte Volumes",
     "more": "+{{count}} weitere"
   },
+  "copy": {
+    "url": "URL für {{name}} kopieren",
+    "done": "URL für {{name}} kopiert"
+  },
   "badge": {
     "list": "Domains dieses Dienstes",
     "label": "{{name}}, Zertifikat: {{cert}}{{port}}. Details öffnen",
@@ -275,5 +279,40 @@
     "recovered": "Wieder gesund: {{names}}",
     "more_one": "{{names}} und {{count}} weiterer",
     "more_other": "{{names}} und {{count}} weitere"
+  },
+  "find": {
+    "label": "Knoten suchen",
+    "placeholder": "Knoten suchen",
+    "count": "{{current}} von {{total}}",
+    "none": "Kein Treffer"
+  },
+  "alerts": {
+    "firing_one": "{{count}} aktiver Alarm bei {{name}}, Alarme öffnen",
+    "firing_other": "{{count}} aktive Alarme bei {{name}}, Alarme öffnen"
+  },
+  "pressure": {
+    "label": "Ressourcendruck auf {{name}}",
+    "disk": "Datentr. {{value}}",
+    "memory": "Speicher {{value}}",
+    "heartbeat": "Gesehen {{value}}",
+    "diskTip": "Datenträger zu {{value}} belegt.",
+    "memoryTip": "Arbeitsspeicher zu {{value}} belegt.",
+    "heartbeatTip": "Kein Heartbeat seit {{at}} ({{age}}).",
+    "setup": "{{label}}, Alarm einrichten",
+    "setupHint": "Auswählen, um einen Alarm einzurichten."
+  },
+  "backup": {
+    "age": "Backup {{age}}",
+    "none": "Keine Backups",
+    "failed": "Backup fehlgeschlagen",
+    "open": "{{name}}: {{detail}}, Backups öffnen",
+    "tipLast": "Letztes Backup {{time}}",
+    "tipSchedule": "Zeitplan {{schedule}}",
+    "tipNoSchedule": "Kein Zeitplan",
+    "tipResult": "Letztes Ergebnis: {{result}}",
+    "resultOk": "erfolgreich",
+    "resultFailed": "fehlgeschlagen",
+    "tipVerified": "Wiederherstellung geprüft {{time}}",
+    "tipNotVerified": "Wiederherstellung nicht geprüft"
   }
 }

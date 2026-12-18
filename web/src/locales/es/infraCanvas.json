@@ -68,6 +68,10 @@
     "label": "Volúmenes montados por {{name}}",
     "more": "+{{count}} más"
   },
+  "copy": {
+    "url": "Copiar URL de {{name}}",
+    "done": "URL de {{name}} copiada"
+  },
   "badge": {
     "list": "Dominios de este servicio",
     "label": "{{name}}, certificado: {{cert}}{{port}}. Abrir detalles",
@@ -275,5 +279,40 @@
     "recovered": "Recuperado: {{names}}",
     "more_one": "{{names}} y {{count}} más",
     "more_other": "{{names}} y {{count}} más"
+  },
+  "find": {
+    "label": "Buscar un nodo",
+    "placeholder": "Buscar un nodo",
+    "count": "{{current}} de {{total}}",
+    "none": "Sin resultados"
+  },
+  "alerts": {
+    "firing_one": "{{count}} alerta activa en {{name}}, abrir alertas",
+    "firing_other": "{{count}} alertas activas en {{name}}, abrir alertas"
+  },
+  "pressure": {
+    "label": "Presión de recursos en {{name}}",
+    "disk": "Disco {{value}}",
+    "memory": "Memoria {{value}}",
+    "heartbeat": "Visto {{value}}",
+    "diskTip": "El disco está al {{value}}.",
+    "memoryTip": "La memoria está al {{value}}.",
+    "heartbeatTip": "Sin latido desde {{at}} ({{age}}).",
+    "setup": "{{label}}, configurar una alerta",
+    "setupHint": "Selecciona para configurar una alerta."
+  },
+  "backup": {
+    "age": "Copia {{age}}",
+    "none": "Sin copias",
+    "failed": "Copia fallida",
+    "open": "{{name}}: {{detail}}, abrir copias",
+    "tipLast": "Última copia {{time}}",
+    "tipSchedule": "Programación {{schedule}}",
+    "tipNoSchedule": "Sin programación",
+    "tipResult": "Último resultado: {{result}}",
+    "resultOk": "correcto",
+    "resultFailed": "fallido",
+    "tipVerified": "Restauración verificada {{time}}",
+    "tipNotVerified": "Restauración sin verificar"
   }
 }

@@ -70,6 +70,10 @@
     "label": "Тома, подключенные через {{name}}",
     "more": "+ещё {{count}}"
   },
+  "copy": {
+    "url": "Копировать URL для {{name}}",
+    "done": "URL для {{name}} скопирован"
+  },
   "badge": {
     "list": "Домены этого сервиса",
     "label": "{{name}}, сертификат: {{cert}}{{port}}. Открыть сведения",
@@ -287,5 +291,42 @@
     "more_few": "{{names}} и еще {{count}}",
     "more_many": "{{names}} и еще {{count}}",
     "more_other": "{{names}} и еще {{count}}"
+  },
+  "find": {
+    "label": "Найти узел",
+    "placeholder": "Найти узел",
+    "count": "{{current}} из {{total}}",
+    "none": "Нет совпадений"
+  },
+  "alerts": {
+    "firing_one": "{{count}} активный алерт у {{name}}, открыть алерты",
+    "firing_few": "{{count}} активных алерта у {{name}}, открыть алерты",
+    "firing_many": "{{count}} активных алертов у {{name}}, открыть алерты",
+    "firing_other": "{{count}} активного алерта у {{name}}, открыть алерты"
+  },
+  "pressure": {
+    "label": "Нагрузка на ресурсы {{name}}",
+    "disk": "Диск {{value}}",
+    "memory": "Память {{value}}",
+    "heartbeat": "Замечен {{value}}",
+    "diskTip": "Диск заполнен на {{value}}.",
+    "memoryTip": "Память занята на {{value}}.",
+    "heartbeatTip": "Нет сигнала с {{at}} ({{age}}).",
+    "setup": "{{label}}, настроить оповещение",
+    "setupHint": "Выберите, чтобы настроить оповещение."
+  },
+  "backup": {
+    "age": "Бэкап {{age}}",
+    "none": "Нет бэкапов",
+    "failed": "Бэкап не удался",
+    "open": "{{name}}: {{detail}}, открыть бэкапы",
+    "tipLast": "Последний бэкап {{time}}",
+    "tipSchedule": "Расписание {{schedule}}",
+    "tipNoSchedule": "Нет расписания",
+    "tipResult": "Последний результат: {{result}}",
+    "resultOk": "успешно",
+    "resultFailed": "ошибка",
+    "tipVerified": "Восстановление проверено {{time}}",
+    "tipNotVerified": "Восстановление не проверено"
   }
 }

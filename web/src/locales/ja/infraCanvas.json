@@ -67,6 +67,10 @@
     "label": "{{name}} がマウントしているボリューム",
     "more": "+{{count}} 件"
   },
+  "copy": {
+    "url": "{{name}} のURLをコピー",
+    "done": "{{name}} のURLをコピーしました"
+  },
   "badge": {
     "list": "このサービスのドメイン",
     "label": "{{name}}、証明書: {{cert}}{{port}}。詳細を開く",
@@ -270,5 +274,40 @@
     "failed": "失敗: {{names}}",
     "recovered": "復旧: {{names}}",
     "more_other": "{{names}} ほか{{count}}件"
+  },
+  "find": {
+    "label": "ノードを検索",
+    "placeholder": "ノードを検索",
+    "count": "{{current}} / {{total}}",
+    "none": "一致なし"
+  },
+  "alerts": {
+    "firing_one": "{{name}} で発生中のアラート {{count}} 件、アラートを開く",
+    "firing_other": "{{name}} で発生中のアラート {{count}} 件、アラートを開く"
+  },
+  "pressure": {
+    "label": "{{name}} のリソース逼迫",
+    "disk": "ディスク {{value}}",
+    "memory": "メモリ {{value}}",
+    "heartbeat": "最終確認 {{value}}",
+    "diskTip": "ディスク使用率は {{value}} です。",
+    "memoryTip": "メモリ使用率は {{value}} です。",
+    "heartbeatTip": "{{at}} からハートビートがありません ({{age}})。",
+    "setup": "{{label}}、アラートを設定",
+    "setupHint": "選択するとアラートを設定できます。"
+  },
+  "backup": {
+    "age": "バックアップ {{age}}",
+    "none": "バックアップなし",
+    "failed": "バックアップ失敗",
+    "open": "{{name}}: {{detail}}、バックアップを開く",
+    "tipLast": "最終バックアップ {{time}}",
+    "tipSchedule": "スケジュール {{schedule}}",
+    "tipNoSchedule": "スケジュールなし",
+    "tipResult": "最終結果: {{result}}",
+    "resultOk": "成功",
+    "resultFailed": "失敗",
+    "tipVerified": "リストア検証済み {{time}}",
+    "tipNotVerified": "リストア未検証"
   }
 }

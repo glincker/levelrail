@@ -360,8 +360,17 @@
       "global": "Everywhere",
       "goTo": "Go to a page",
       "lists": "Lists",
-      "deployments": "Deployments page"
-    }
+      "deployments": "Deployments page",
+      "canvas": "Carte canevas"
+    },
+    "canvasPan": "Déplacer la carte",
+    "canvasZoom": "Zoomer ou dézoomer",
+    "canvasOpen": "Ouvrir la carte ciblée",
+    "canvasClose": "Fermer le panneau ouvert",
+    "canvasLock": "Verrouiller ou déverrouiller l'édition",
+    "canvasNudge": "Déplacer la carte ciblée (Shift pour plus)",
+    "canvasFind": "Rechercher un nœud",
+    "keyArrows": "Flèches"
   },
   "viewMode": {
     "canvas": "Voir en mode canvas",
@@ -384,5 +393,13 @@
     "open": "Ouvrir",
     "restart": "Redémarrer l’application",
     "keywords": "problème erreur alerte corriger"
+  },
+  "nodeActions": {
+    "restart": "Redémarrer {{name}}",
+    "redeploy": "Redéployer {{name}}",
+    "logs": "Ouvrir les journaux de {{name}}",
+    "copyUrl": "Copier l'URL de {{name}}",
+    "classic": "Ouvrir {{name}} dans Classic",
+    "copied": "URL copiée."
   }
 }

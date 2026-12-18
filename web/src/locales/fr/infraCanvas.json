@@ -68,6 +68,10 @@
     "label": "Volumes montés par {{name}}",
     "more": "+{{count}} de plus"
   },
+  "copy": {
+    "url": "Copier l'URL de {{name}}",
+    "done": "URL de {{name}} copiée"
+  },
   "badge": {
     "list": "Domaines de ce service",
     "label": "{{name}}, certificat : {{cert}}{{port}}. Ouvrir les détails",
@@ -276,5 +280,40 @@
     "recovered": "Rétabli : {{names}}",
     "more_one": "{{names}} et {{count}} autre",
     "more_other": "{{names}} et {{count}} autres"
+  },
+  "find": {
+    "label": "Rechercher un noeud",
+    "placeholder": "Rechercher un noeud",
+    "count": "{{current}} sur {{total}}",
+    "none": "Aucun résultat"
+  },
+  "alerts": {
+    "firing_one": "{{count}} alerte active sur {{name}}, ouvrir les alertes",
+    "firing_other": "{{count}} alertes actives sur {{name}}, ouvrir les alertes"
+  },
+  "pressure": {
+    "label": "Pression des ressources sur {{name}}",
+    "disk": "Disque {{value}}",
+    "memory": "Mémoire {{value}}",
+    "heartbeat": "Vu {{value}}",
+    "diskTip": "Le disque est plein à {{value}}.",
+    "memoryTip": "La mémoire est utilisée à {{value}}.",
+    "heartbeatTip": "Aucun battement depuis {{at}} ({{age}}).",
+    "setup": "{{label}}, configurer une alerte",
+    "setupHint": "Sélectionnez pour configurer une alerte."
+  },
+  "backup": {
+    "age": "Sauvegarde {{age}}",
+    "none": "Aucune sauvegarde",
+    "failed": "Sauvegarde échouée",
+    "open": "{{name}} : {{detail}}, ouvrir les sauvegardes",
+    "tipLast": "Dernière sauvegarde {{time}}",
+    "tipSchedule": "Planification {{schedule}}",
+    "tipNoSchedule": "Aucune planification",
+    "tipResult": "Dernier résultat : {{result}}",
+    "resultOk": "réussie",
+    "resultFailed": "échouée",
+    "tipVerified": "Restauration vérifiée {{time}}",
+    "tipNotVerified": "Restauration non vérifiée"
   }
 }

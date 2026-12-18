@@ -23,6 +23,8 @@ import { domainKeys, type Domain } from '../queries/domains'
 import type { AppDetail } from '../types/appDetail'
 import type { NodeResource } from '../types/nodeDetail'
 import { usePaletteAppActions } from './usePaletteAppActions'
+import { useCanDeploy } from './useCanDeploy'
+import { dashboardPathFor, normalizeViewContext } from '../lib/viewContext'
 import { useExperimentalFeatures } from './useExperimental'
 import { useShellMode } from './useViewMode'
 import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
@@ -44,6 +46,7 @@ export function usePalettePageActions(): PaletteItem[] {
   const shellItems = useShellModeItems()
   const boardItems = useCanvasBoardItems()
   const projectItems = useProjectItems()
+  const nodeItems = useCanvasNodeActions()
   return React.useMemo(
     () => [
       ...shellItems,
@@ -51,8 +54,9 @@ export function usePalettePageActions(): PaletteItem[] {
       ...projectItems,
       ...viewItems,
       ...pageItems,
+      ...nodeItems,
     ],
-    [shellItems, boardItems, projectItems, viewItems, pageItems],
+    [shellItems, boardItems, projectItems, viewItems, pageItems, nodeItems],
   )
 }
 
@@ -168,6 +172,140 @@ function useViewModeItems(): PaletteItem[] {
       run: to(mode),
     }))
   }, [surface, canvasOn, navigate, t])
+}
+
+// The palette input steals focus on open, so remember the last focused map card.
+let focusedCanvasNode: string | null = null
+const focusListeners = new Set<() => void>()
+function onDocFocusIn(e: FocusEvent) {
+  const el = e.target instanceof Element ? e.target : null
+  const id = el?.closest('[data-node-id]')?.getAttribute('data-node-id') ?? null
+  if (
+    id === null &&
+    el?.closest('[role="dialog"],[role="combobox"],[role="listbox"]')
+  )
+    return
+  if (id === focusedCanvasNode) return
+  focusedCanvasNode = id
+  focusListeners.forEach((l) => l())
+}
+function subscribeFocusedNode(l: () => void) {
+  if (focusListeners.size === 0) {
+    document.addEventListener('focusin', onDocFocusIn)
+  }
+  focusListeners.add(l)
+  return () => {
+    focusListeners.delete(l)
+    if (focusListeners.size === 0) {
+      document.removeEventListener('focusin', onDocFocusIn)
+    }
+  }
+}
+const getFocusedNode = () => focusedCanvasNode
+
+// Actions for the Canvas node in the `node` search param, else the focused map card.
+function useCanvasNodeActions(): PaletteItem[] {
+  const { t } = useTranslation('palette')
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const { restartApp, redeployApp } = usePaletteAppActions()
+  const canDeploy = useCanDeploy()
+  const search = useRouterState({ select: (s) => s.location.search })
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const focusedNode = React.useSyncExternalStore(
+    subscribeFocusedNode,
+    getFocusedNode,
+    () => null,
+  )
+  const nodeParam = (search as Record<string, unknown>).node ?? focusedNode
+  const onResourcePage = pageResource(pathname) !== null
+
+  return React.useMemo<PaletteItem[]>(() => {
+    const ctx = normalizeViewContext({ node: nodeParam })
+    const base = dashboardPathFor({ node: ctx.node })
+    const [kind, ...rest] = (ctx.node ?? '').split(':')
+    const name = rest.join(':')
+    if (!base || !name || onResourcePage) return []
+    const isApp = kind === 'app'
+    const app = isApp
+      ? queryClient.getQueryData<AppDetail>(appKeys.detail(name))
+      : undefined
+    const domain = app?.domains?.[0]
+    const group = 'Page actions'
+    const icon = <ZapGlassIcon size="1.4em" />
+    const item = (
+      id: string,
+      cli: string,
+      run: () => void,
+      confirm?: boolean,
+    ): PaletteItem => ({
+      key: `node-action-${id}`,
+      label: t(`nodeActions.${id}` as 'nodeActions.logs', { name }),
+      subtitle: cli,
+      group,
+      icon,
+      confirm,
+      noHistory: true,
+      run,
+    })
+    const out: PaletteItem[] = []
+    if (isApp && canDeploy) {
+      out.push(
+        item(
+          'restart',
+          `lrail apps restart ${name}`,
+          () => {
+            restartApp(name)
+          },
+          true,
+        ),
+      )
+      if (app?.image) {
+        const image = app.image
+        out.push(
+          item(
+            'redeploy',
+            `lrail apps deploy ${name}`,
+            () => {
+              redeployApp(name, image)
+            },
+            true,
+          ),
+        )
+      }
+    }
+    out.push(
+      item('logs', `lrail ${isApp ? 'apps' : 'databases'} logs ${name}`, () => {
+        void navigate({ to: `${base}/logs` as never })
+      }),
+    )
+    if (domain) {
+      out.push(
+        item('copyUrl', domain, () => {
+          void navigator.clipboard
+            .writeText(`https://${domain}`)
+            .then(() =>
+              toast.add({ title: t('nodeActions.copied'), type: 'success' }),
+            )
+        }),
+      )
+    }
+    out.push(
+      item('classic', base, () => {
+        void navigate({ to: base as never })
+      }),
+    )
+    return out
+  }, [
+    nodeParam,
+    onResourcePage,
+    queryClient,
+    canDeploy,
+    t,
+    navigate,
+    restartApp,
+    redeployApp,
+  ])
 }
 
 function usePageResourceActions(): PaletteItem[] {

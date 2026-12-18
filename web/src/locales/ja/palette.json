@@ -358,8 +358,17 @@
       "global": "Everywhere",
       "goTo": "Go to a page",
       "lists": "Lists",
-      "deployments": "Deployments page"
-    }
+      "deployments": "Deployments page",
+      "canvas": "キャンバスマップ"
+    },
+    "canvasPan": "マップを移動",
+    "canvasZoom": "拡大または縮小",
+    "canvasOpen": "フォーカス中のカードを開く",
+    "canvasClose": "開いているパネルを閉じる",
+    "canvasLock": "編集のロックと解除",
+    "canvasNudge": "フォーカス中のカードを移動 (Shiftで大きく)",
+    "canvasFind": "ノードを検索",
+    "keyArrows": "矢印キー"
   },
   "viewMode": {
     "canvas": "キャンバスモードで見る",
@@ -382,5 +391,13 @@
     "open": "開く",
     "restart": "アプリを再起動",
     "keywords": "問題 エラー 警告 修正"
+  },
+  "nodeActions": {
+    "restart": "{{name}} を再起動",
+    "redeploy": "{{name}} を再デプロイ",
+    "logs": "{{name}} のログを開く",
+    "copyUrl": "{{name}} の URL をコピー",
+    "classic": "{{name}} を Classic で開く",
+    "copied": "URL をコピーしました。"
   }
 }

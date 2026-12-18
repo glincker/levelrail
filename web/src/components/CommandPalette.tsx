@@ -20,8 +20,12 @@ import {
 } from '@/lib/recentItems'
 import { chipLabel } from '@/lib/paletteQuery'
 import { loadRecentSearches, pushRecentSearch } from '@/lib/paletteSearches'
+import { useShellMode } from '../hooks/useViewMode'
 import { usePaletteBaseItems } from '../hooks/usePaletteBaseItems'
-import { usePaletteEntries } from '../hooks/usePaletteEntries'
+import {
+  NODE_ACTION_PREFIX,
+  usePaletteEntries,
+} from '../hooks/usePaletteEntries'
 import { usePaletteSearch } from '../hooks/usePaletteSearch'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { recordSearchUse } from '../queries/search'
@@ -272,8 +276,17 @@ export function CommandPalette({
     ghostRef,
     onPin: (entry, index) => layout.pinAt(entry, index, bubbles),
   })
+  // A focused Canvas node has actions worth showing without pressing Down first.
+  const hasNodeActions = baseItems.some((i) =>
+    i.key.startsWith(NODE_ACTION_PREFIX),
+  )
+  // On the Canvas shell the idle list is the page actions, so show it without a keypress.
+  const shell = useShellMode()
+  const onCanvas = shell.available && shell.mode === 'canvas'
   const panelOpen =
     panelForced ||
+    hasNodeActions ||
+    onCanvas ||
     step !== null ||
     pending !== null ||
     saving ||

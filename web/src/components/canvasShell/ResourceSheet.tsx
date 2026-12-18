@@ -2,6 +2,7 @@ import { lazy, Suspense, useRef, useState } from 'react'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { Tabs } from '@/components/ui/tabs'
 import { Skeleton } from '@/components/ui/skeleton'
+import { HealthTimeline } from './HealthTimeline'
 import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import { useDatabase } from '../../queries/databases'
 import { formatNode, type ContextNode } from '../../lib/viewContext'
@@ -128,7 +129,14 @@ function AppBody({ name, tab }: { name: string; tab: SheetTab }) {
       </div>
     )
   }
-  if (tab === 'overview') return <OverviewTab name={name} />
+  if (tab === 'overview') {
+    return (
+      <div className="flex flex-col gap-4">
+        <HealthTimeline name={name} />
+        <OverviewTab name={name} />
+      </div>
+    )
+  }
   if (tab === 'domains') return <DomainsTab name={name} />
   if (tab === 'variables') return <EnvironmentTab name={name} />
   if (tab === 'metrics') {

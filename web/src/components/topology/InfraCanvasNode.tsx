@@ -25,6 +25,9 @@ import { NodeFactsLine } from './InfraCanvasNodeFacts'
 import { topologyStatus, type CanvasNodeFacts } from '../../lib/canvasNodeFacts'
 import type { SatelliteMode } from '../../lib/canvasSatellites'
 import { InfraCanvasBadges } from './InfraCanvasBadges'
+import { InfraCanvasHostPressure } from './InfraCanvasHostPressure'
+import { InfraCanvasAlertBadge } from './InfraCanvasAlertBadge'
+import { InfraCanvasBackupBadge } from './InfraCanvasBackupBadge'
 
 // Shape and icon carry the kind too, so it never relies on color alone.
 const KIND_CLASS: Partial<Record<ProjectTopologyNode['kind'], string>> = {
@@ -316,6 +319,17 @@ function InfraCanvasNodeBase({
             </>
           )}
         </button>
+        <InfraCanvasAlertBadge node={node} lod={lod} />
+        {node.kind === 'node' && lod === 'full' ? (
+          <InfraCanvasHostPressure node={node} />
+        ) : null}
+        {node.kind === 'database' ? (
+          <InfraCanvasBackupBadge
+            node={node}
+            lod={lod}
+            className="absolute -bottom-2 right-2 z-10 bg-card"
+          />
+        ) : null}
         {badges &&
         badges.length > 0 &&
         badgeMode !== 'hidden' &&

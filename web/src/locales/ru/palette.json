@@ -361,8 +361,17 @@
       "global": "Everywhere",
       "goTo": "Go to a page",
       "lists": "Lists",
-      "deployments": "Deployments page"
-    }
+      "deployments": "Deployments page",
+      "canvas": "Карта-холст"
+    },
+    "canvasPan": "Сдвинуть карту",
+    "canvasZoom": "Увеличить или уменьшить",
+    "canvasOpen": "Открыть выбранную карточку",
+    "canvasClose": "Закрыть открытую панель",
+    "canvasLock": "Заблокировать или разблокировать правку",
+    "canvasNudge": "Сдвинуть выбранную карточку (Shift для большего шага)",
+    "canvasFind": "Найти узел",
+    "keyArrows": "Стрелки"
   },
   "viewMode": {
     "canvas": "Показать в режиме холста",
@@ -385,5 +394,13 @@
     "open": "Открыть",
     "restart": "Перезапустить приложение",
     "keywords": "проблема ошибка предупреждение исправить"
+  },
+  "nodeActions": {
+    "restart": "Перезапустить {{name}}",
+    "redeploy": "Повторно развернуть {{name}}",
+    "logs": "Открыть логи {{name}}",
+    "copyUrl": "Скопировать URL {{name}}",
+    "classic": "Открыть {{name}} в Classic",
+    "copied": "URL скопирован."
   }
 }

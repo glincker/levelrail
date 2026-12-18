@@ -67,6 +67,10 @@
     "label": "{{name}} 挂载的卷",
     "more": "另外 {{count}} 个"
   },
+  "copy": {
+    "url": "复制 {{name}} 的网址",
+    "done": "已复制 {{name}} 的网址"
+  },
   "badge": {
     "list": "此服务的域名",
     "label": "{{name}}，证书：{{cert}}{{port}}。打开详情",
@@ -270,5 +274,40 @@
     "failed": "失败:{{names}}",
     "recovered": "已恢复:{{names}}",
     "more_other": "{{names}} 等另外 {{count}} 项"
+  },
+  "find": {
+    "label": "查找节点",
+    "placeholder": "查找节点",
+    "count": "第 {{current}} 个,共 {{total}} 个",
+    "none": "无匹配"
+  },
+  "alerts": {
+    "firing_one": "{{name}} 有 {{count}} 条触发中的告警，打开告警",
+    "firing_other": "{{name}} 有 {{count}} 条触发中的告警，打开告警"
+  },
+  "pressure": {
+    "label": "{{name}} 的资源压力",
+    "disk": "磁盘 {{value}}",
+    "memory": "内存 {{value}}",
+    "heartbeat": "最后在线 {{value}}",
+    "diskTip": "磁盘已用 {{value}}。",
+    "memoryTip": "内存已用 {{value}}。",
+    "heartbeatTip": "自 {{at}} 起无心跳 ({{age}})。",
+    "setup": "{{label}}，设置告警",
+    "setupHint": "选择以设置告警。"
+  },
+  "backup": {
+    "age": "备份 {{age}}",
+    "none": "无备份",
+    "failed": "备份失败",
+    "open": "{{name}}:{{detail}},打开备份",
+    "tipLast": "上次备份 {{time}}",
+    "tipSchedule": "计划 {{schedule}}",
+    "tipNoSchedule": "无计划",
+    "tipResult": "上次结果:{{result}}",
+    "resultOk": "成功",
+    "resultFailed": "失败",
+    "tipVerified": "恢复已验证 {{time}}",
+    "tipNotVerified": "恢复未验证"
   }
 }

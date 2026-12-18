@@ -359,8 +359,17 @@
       "global": "Everywhere",
       "goTo": "Go to a page",
       "lists": "Lists",
-      "deployments": "Deployments page"
-    }
+      "deployments": "Deployments page",
+      "canvas": "Canvas-Karte"
+    },
+    "canvasPan": "Karte verschieben",
+    "canvasZoom": "Hinein- oder herauszoomen",
+    "canvasOpen": "Fokussierte Karte öffnen",
+    "canvasClose": "Offenes Panel schließen",
+    "canvasLock": "Bearbeiten sperren oder entsperren",
+    "canvasNudge": "Fokussierte Karte verschieben (Shift für mehr)",
+    "canvasFind": "Knoten suchen",
+    "keyArrows": "Pfeiltasten"
   },
   "viewMode": {
     "canvas": "Im Canvas-Modus ansehen",
@@ -383,5 +392,13 @@
     "open": "Öffnen",
     "restart": "App neu starten",
     "keywords": "Problem Fehler Warnung beheben"
+  },
+  "nodeActions": {
+    "restart": "{{name}} neu starten",
+    "redeploy": "{{name}} neu bereitstellen",
+    "logs": "Logs von {{name}} öffnen",
+    "copyUrl": "URL von {{name}} kopieren",
+    "classic": "{{name}} in Classic öffnen",
+    "copied": "URL kopiert."
   }
 }

@@ -12,6 +12,7 @@ import { useProjectGroups } from '../../queries/projectGroups'
 import { MiniMap } from './MiniMap'
 import { summarize, useWallTopology } from './wallTopology'
 import { useInViewOnce } from './useInViewOnce'
+import { ProjectCardChanges } from './ProjectCardChanges'
 
 const MAX_LOGOS = 3
 
@@ -37,14 +38,17 @@ export function ProjectWallCard({
     ),
   ].slice(0, MAX_LOGOS)
   const envs = facts?.environments ?? []
+  const appNames = (graph?.nodes ?? [])
+    .filter((n) => n.kind === 'app')
+    .map((n) => n.label)
   return (
-    <div className="flex min-w-0 flex-col gap-1">
+    <div className="flex min-w-0 flex-col gap-1 rounded-lg border border-border bg-card pb-2 hover:border-foreground/30">
       <Link
         ref={ref}
         to="/projects/$id"
         params={{ id: project.id }}
         className={cn(
-          'group flex min-w-0 gap-3 rounded-lg border border-border bg-card p-3 outline-hidden hover:border-foreground/30 focus-visible:ring-2 focus-visible:ring-ring motion-safe:transition-colors',
+          'group flex min-w-0 gap-3 rounded-lg p-3 outline-hidden focus-visible:ring-2 focus-visible:ring-ring motion-safe:transition-colors',
           list ? 'items-center' : 'flex-col',
         )}
       >
@@ -101,7 +105,10 @@ export function ProjectWallCard({
           </p>
         </div>
       </Link>
-      <div className="flex items-center gap-2 px-1">
+      {appNames.length > 0 ? (
+        <ProjectCardChanges apps={appNames} enabled={seen} />
+      ) : null}
+      <div className="flex items-center gap-2 px-3">
         <div className="min-w-0 flex-1">
           <ProjectGroupFolders groups={groups} />
         </div>

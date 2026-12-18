@@ -40,8 +40,8 @@ export interface AppChanges {
 }
 
 export const appChangesKeys = {
-  one: (app: string, until: string) =>
-    ['app-changes', app, until || 'now'] as const,
+  one: (app: string, until: string, window = '') =>
+    ['app-changes', app, until || 'now', window] as const,
 }
 
 const NOW_REFETCH_MS = pollMs('steady')
@@ -49,8 +49,13 @@ const NOW_REFETCH_MS = pollMs('steady')
 export async function fetchAppChanges(
   app: string,
   until: string,
+  window = '',
 ): Promise<AppChanges | null> {
-  const qs = until ? `?until=${encodeURIComponent(until)}` : ''
+  const params = new URLSearchParams()
+  if (until) params.set('until', until)
+  if (window) params.set('window', window)
+  const q = params.toString()
+  const qs = q ? `?${q}` : ''
   const res = await fetch(
     `/api/v1/apps/${encodeURIComponent(app)}/changes${qs}`,
   )

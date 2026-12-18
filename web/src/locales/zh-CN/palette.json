@@ -358,8 +358,17 @@
       "global": "Everywhere",
       "goTo": "Go to a page",
       "lists": "Lists",
-      "deployments": "Deployments page"
-    }
+      "deployments": "Deployments page",
+      "canvas": "画布地图"
+    },
+    "canvasPan": "平移地图",
+    "canvasZoom": "放大或缩小",
+    "canvasOpen": "打开聚焦的卡片",
+    "canvasClose": "关闭打开的面板",
+    "canvasLock": "锁定或解锁编辑",
+    "canvasNudge": "移动聚焦的卡片 (Shift 移动更多)",
+    "canvasFind": "查找节点",
+    "keyArrows": "方向键"
   },
   "viewMode": {
     "canvas": "以画布模式查看",
@@ -382,5 +391,13 @@
     "open": "打开",
     "restart": "重启应用",
     "keywords": "问题 错误 告警 修复"
+  },
+  "nodeActions": {
+    "restart": "重启 {{name}}",
+    "redeploy": "重新部署 {{name}}",
+    "logs": "打开 {{name}} 的日志",
+    "copyUrl": "复制 {{name}} 的 URL",
+    "classic": "在 Classic 中打开 {{name}}",
+    "copied": "URL 已复制。"
   }
 }

@@ -294,6 +294,19 @@
       "count_other": "{{count}} items",
       "more_one": "+{{count}} more",
       "more_other": "+{{count}} more"
+    },
+    "changes": {
+      "deploys_one": "{{count}} deploy",
+      "deploys_other": "{{count}} deploys",
+      "configs_one": "{{count}} config change",
+      "configs_other": "{{count}} config changes",
+      "win": "in 24h",
+      "none": "No changes in 24h",
+      "tip": "{{time}}, {{app}}, {{kind}}",
+      "strip": "Changes in the last 24 hours",
+      "deploy": "deploy",
+      "config": "config change",
+      "capped": "First {{count}} apps only"
     }
   },
   "sheet": {
@@ -330,5 +343,26 @@
       }
     },
     "allTabs": "All tabs"
+  },
+  "snapshot": {
+    "svg": "Save map as SVG",
+    "png": "Save map as PNG",
+    "failed": "Could not export the map."
+  },
+  "health": {
+    "title": "Health, last 24 hours",
+    "bucket": "{{time}}: {{state}}",
+    "uptime": "{{percent}}% up",
+    "noData": "No probe data yet",
+    "summary_one": "Up {{percent}} percent in the last 24 hours, {{count}} incident",
+    "summary_other": "Up {{percent}} percent in the last 24 hours, {{count}} incidents",
+    "summaryNone": "No health data in the last 24 hours",
+    "state": {
+      "up": "Up",
+      "degraded": "Degraded",
+      "down": "Down",
+      "deploying": "Deploying",
+      "unknown": "Unknown"
+    }
   }
 }

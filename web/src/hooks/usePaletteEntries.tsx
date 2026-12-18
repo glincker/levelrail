@@ -52,6 +52,7 @@ const CREATE_KEYS = [
   'action-create-domain',
   'action-create-project',
 ] as const
+export const NODE_ACTION_PREFIX = 'node-action-'
 const MAX_STATIC_MATCHES = 5
 const MAX_VALUE_SUGGESTIONS = 5
 
@@ -276,6 +277,12 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
         groupLabel('Problems'),
         baseItemsIdle.filter((i) => i.group === 'Problems'),
       )
+      // Node actions sit first so they are visible without scrolling the idle list.
+      push(
+        'nodeActions',
+        groupLabel('Page actions'),
+        baseItemsIdle.filter((i) => i.key.startsWith(NODE_ACTION_PREFIX)),
+      )
       push('Suggested', groupLabel('Suggested'), [...suggested, ...quick])
       push(
         'savedSearches',
@@ -316,7 +323,12 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
           run: () => applyQuery?.(q2),
         })),
       )
-      pushStatic(baseItemsIdle.filter((i) => i.group !== 'Problems'))
+      pushStatic(
+        baseItemsIdle.filter(
+          (i) =>
+            i.group !== 'Problems' && !i.key.startsWith(NODE_ACTION_PREFIX),
+        ),
+      )
       return out
     }
 
@@ -331,6 +343,16 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
               : []
           })
     const relatedKeys = new Set(related.keys)
+    // Matching node actions lead, so "restart" finds the focused node before generic rows.
+    const nodeMatches =
+      ps.chips.length > 0 || q === ''
+        ? []
+        : rankItems(
+            baseItems.filter((i) => i.key.startsWith(NODE_ACTION_PREFIX)),
+            q,
+            (i) => i.keywords,
+          )
+    push('nodeMatches', groupLabel('Page actions'), nodeMatches)
     push('related', groupLabel('Suggested'), relatedItems)
 
     // Client-only matches: the built-in fallback when search fails, and a
@@ -353,6 +375,7 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
       return rankItems(baseItems, q, (i) => i.keywords).filter((i) => {
         if (!STATIC_SEARCH_GROUPS.has(i.group)) return false
         if (relatedKeys.has(i.key)) return false
+        if (i.key.startsWith(NODE_ACTION_PREFIX)) return false
         if (createItems.length > 0 && createKeys.has(i.key)) return false
         if (hideSettings && i.group === 'Settings') return false
         const n = (counts.get(i.group) ?? 0) + 1
@@ -361,7 +384,23 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
       })
     }
 
-    const hitTitles = new Set(hits.map((h) => h.title.toLowerCase()))
+    // A matched node action replaces the generic server row for the same app.
+    const nodeHitKeys = new Map(
+      nodeMatches.map((i) => [i.key, i.subtitle ?? ''] as const),
+    )
+    const duplicatesNodeAction = (h: SearchHit) => {
+      const key =
+        h.action?.id === 'app.restart'
+          ? 'node-action-restart'
+          : h.action?.id === 'app.redeploy'
+            ? 'node-action-redeploy'
+            : ''
+      const sub = nodeHitKeys.get(key)
+      return sub !== undefined && sub.endsWith(` ${h.app_name ?? ''}`)
+    }
+    const shownHits = hits.filter((h) => !duplicatesNodeAction(h))
+
+    const hitTitles = new Set(shownHits.map((h) => h.title.toLowerCase()))
     push(
       'jump',
       t('groups.Jump'),
@@ -384,7 +423,7 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
     )
     if (staticEarly)
       pushStatic(clientItems(hits.some((h) => h.kind === 'setting')))
-    for (const g of groupHits(hits, expanded)) {
+    for (const g of groupHits(shownHits, expanded)) {
       const items = g.hits.map((h) => ({
         ...hitToItem(h, {
           t,

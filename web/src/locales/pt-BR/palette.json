@@ -359,8 +359,17 @@
       "global": "Everywhere",
       "goTo": "Go to a page",
       "lists": "Lists",
-      "deployments": "Deployments page"
-    }
+      "deployments": "Deployments page",
+      "canvas": "Mapa em canvas"
+    },
+    "canvasPan": "Mover o mapa",
+    "canvasZoom": "Aumentar ou diminuir o zoom",
+    "canvasOpen": "Abrir o cartão em foco",
+    "canvasClose": "Fechar o painel aberto",
+    "canvasLock": "Bloquear ou desbloquear a edição",
+    "canvasNudge": "Mover o cartão em foco (Shift para mais)",
+    "canvasFind": "Encontrar um nó",
+    "keyArrows": "Setas"
   },
   "viewMode": {
     "canvas": "Ver no modo canvas",
@@ -383,5 +392,13 @@
     "open": "Abrir",
     "restart": "Reiniciar o app",
     "keywords": "problema erro alerta corrigir"
+  },
+  "nodeActions": {
+    "restart": "Reiniciar {{name}}",
+    "redeploy": "Reimplantar {{name}}",
+    "logs": "Abrir os logs de {{name}}",
+    "copyUrl": "Copiar a URL de {{name}}",
+    "classic": "Abrir {{name}} no Classic",
+    "copied": "URL copiada."
   }
 }

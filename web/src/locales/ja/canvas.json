@@ -291,6 +291,17 @@
       },
       "count_other": "{{count}} 件",
       "more_other": "ほか {{count}} 件"
+    },
+    "changes": {
+      "deploys_other": "デプロイ{{count}}件",
+      "configs_other": "設定変更{{count}}件",
+      "win": "24時間以内",
+      "none": "24時間以内の変更なし",
+      "tip": "{{time}}、{{app}}、{{kind}}",
+      "strip": "過去24時間の変更",
+      "deploy": "デプロイ",
+      "config": "設定変更",
+      "capped": "先頭の{{count}}アプリのみ"
     }
   },
   "sheet": {
@@ -327,5 +338,25 @@
       }
     },
     "allTabs": "すべてのタブ"
+  },
+  "snapshot": {
+    "svg": "マップを SVG で保存",
+    "png": "マップを PNG で保存",
+    "failed": "マップを書き出せませんでした。"
+  },
+  "health": {
+    "title": "ヘルス(過去24時間)",
+    "bucket": "{{time}}: {{state}}",
+    "uptime": "稼働率 {{percent}}%",
+    "noData": "プローブデータはまだありません",
+    "summary_other": "過去24時間の稼働率は {{percent}} パーセント、インシデント {{count}} 件",
+    "summaryNone": "過去24時間のヘルスデータはありません",
+    "state": {
+      "up": "稼働中",
+      "degraded": "低下",
+      "down": "停止",
+      "deploying": "デプロイ中",
+      "unknown": "不明"
+    }
   }
 }
