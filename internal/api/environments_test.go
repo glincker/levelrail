@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -285,5 +286,48 @@ func TestHandleSetAppEnvironment_UnknownApp_NotFound(t *testing.T) {
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/ghost/environment", `{"environment_id":""}`))
 	if rec.Code != http.StatusNotFound {
 		t.Fatalf("status = %d, want %d", rec.Code, http.StatusNotFound)
+	}
+}
+
+// A writer that cannot see a project gets the same 404 as for a missing one,
+// and nothing is written into the hidden project.
+func TestProjectEnvironments_HiddenProjectAnswersNotFound(t *testing.T) {
+	f := newTeamFixture(t)
+	ctx := context.Background()
+	countEnvs := func(proj string) int {
+		t.Helper()
+		envs, err := f.db.ListEnvironmentsByProject(ctx, proj)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return len(envs)
+	}
+	before := countEnvs(projB)
+	dev := withCookie(f.cookies[store.TeamRoleDeveloper])
+	if code, body := teamDo(t, f.rt, http.MethodPost, "/api/v1/projects/"+projB+"/environments", `{"name":"sneaky"}`, dev); code != http.StatusNotFound {
+		t.Fatalf("other team create = %d %s, want 404", code, body)
+	}
+	if got := countEnvs(projB); got != before {
+		t.Fatalf("other team project environments = %d, want %d", got, before)
+	}
+	if code, _ := teamDo(t, f.rt, http.MethodPost, "/api/v1/projects/"+projA+"/environments", `{"name":"staging"}`, withCookie(f.cookies[store.TeamRoleOwner])); code != http.StatusCreated {
+		t.Fatalf("own team create = %d, want 201", code)
+	}
+
+	denied := storeUserWithAbilitiesForTest(t, f.db, "denied-writer@example.com", []string{AbilityRead, AbilityWrite})
+	attachTestPolicy(t, f.db, "deny-proj-a", "Deny", "*", "project:"+projA, store.PrincipalTypeUser, denied.ID)
+	cookie := withCookie(sessionCookieForTest(t, f.rt, denied.ID))
+	beforeA := countEnvs(projA)
+	for _, c := range []struct{ method, path, body string }{
+		{http.MethodPost, "/api/v1/projects/" + projA + "/environments", `{"name":"sneaky"}`},
+		{http.MethodGet, "/api/v1/projects/" + projA + "/environments", ""},
+		{http.MethodGet, "/api/v1/projects/proj_missing/environments", ""},
+	} {
+		if code, body := teamDo(t, f.rt, c.method, c.path, c.body, cookie); code != http.StatusNotFound || !strings.Contains(body, "project not found") {
+			t.Fatalf("%s %s = %d %s, want 404 project not found", c.method, c.path, code, body)
+		}
+	}
+	if got := countEnvs(projA); got != beforeA {
+		t.Fatalf("denied project environments = %d, want %d", got, beforeA)
 	}
 }

@@ -146,6 +146,7 @@ type refCaller struct {
 	teams                      *teamScope
 	visLoaded                  bool
 	vis                        store.Visibility
+	grantedProjects            map[string]bool
 }
 
 func (rt *Router) refAllowed(ctx context.Context, c *refCaller, ability string, ref resourceRef) (bool, error) {
@@ -251,6 +252,26 @@ func (rt *Router) projectRefAllowed(ctx context.Context, c *refCaller, ability, 
 			return false, nil
 		}
 		abilities = capAbilities(abilities, owner.TeamID, role)
+	}
+	if !c.visLoaded {
+		vis, err := rt.principalVisibility(ctx, c.principalType, c.principalID)
+		if err != nil {
+			return false, err
+		}
+		c.vis, c.visLoaded = vis, true
+	}
+	// A restricted caller sees a project only through an environment granted to it.
+	if c.vis.Restricted {
+		if c.grantedProjects == nil {
+			granted, err := rt.grantedProjects(ctx, c.vis)
+			if err != nil {
+				return false, err
+			}
+			c.grantedProjects = granted
+		}
+		if !c.grantedProjects[id] {
+			return false, nil
+		}
 	}
 	return authorizeResource(abilities, c.policies, ability, "project:"+id), nil
 }

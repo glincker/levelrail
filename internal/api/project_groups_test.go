@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -107,5 +108,38 @@ func TestProjectGroupsAPI(t *testing.T) {
 	do("gone", http.MethodDelete, base+"/"+gid, "", own, 404, "")
 	if _, err := h.db.GetDesiredService(ctx, "secret"); err != nil {
 		t.Fatalf("delete group removed the app: %v", err)
+	}
+}
+
+func TestGuestProjectGroups_FollowGrantedEnvironments(t *testing.T) {
+	rt, db, cookie, guestID := guestProjectFixture(t)
+	ctx := context.Background()
+	now := time.Now().UTC().Format(time.RFC3339)
+	for _, p := range []string{"p_open", "p_closed"} {
+		if _, err := db.CreateProjectGroup(ctx, p, "grp_"+p, "G", now, 10); err != nil {
+			t.Fatal(err)
+		}
+	}
+	send := func(method, path, body string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, method, path, body))
+		return rec
+	}
+	for _, p := range []string{"p_open", "p_closed"} {
+		if rec := send(http.MethodGet, "/api/v1/projects/"+p+"/groups", ""); rec.Code != http.StatusNotFound {
+			t.Fatalf("no grants: groups of %s = %d %s, want 404", p, rec.Code, rec.Body.String())
+		}
+	}
+	if err := db.SetUserEnvironmentGrants(ctx, guestID, []string{"env_open"}); err != nil {
+		t.Fatal(err)
+	}
+	if rec := send(http.MethodGet, "/api/v1/projects/p_open/groups", ""); rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "grp_p_open") {
+		t.Fatalf("granted groups = %d %s", rec.Code, rec.Body.String())
+	}
+	if rec := send(http.MethodGet, "/api/v1/projects/p_closed/groups", ""); rec.Code != http.StatusNotFound {
+		t.Fatalf("other groups = %d, want 404", rec.Code)
+	}
+	if rec := send(http.MethodPost, "/api/v1/projects/p_open/groups", `{"name":"New"}`); rec.Code != http.StatusForbidden {
+		t.Fatalf("guest POST group = %d %s, want 403", rec.Code, rec.Body.String())
 	}
 }
