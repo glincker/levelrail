@@ -350,7 +350,14 @@
     "nameHint": "Agrupa todos os serviços que este template define sob um único nome de app.",
     "composeHint": "Preenchido a partir do template. Edite antes do deploy se precisar.",
     "deploying": "Fazendo deploy...",
-    "deploy": "Fazer deploy"
+    "deploy": "Fazer deploy",
+    "variables": {
+      "title": "Valores desta instalação",
+      "commandSecret": "Segredo usado no comando de início de {{service}}",
+      "entrypointSecret": "Segredo usado no entrypoint de {{service}}",
+      "generated": "Gerado na instalação: {{names}}",
+      "missing": "Preencha os valores obrigatórios antes de implantar: {{keys}}"
+    }
   },
   "facts": {
     "license": {

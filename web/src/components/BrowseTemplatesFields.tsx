@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -27,6 +27,8 @@ import { TemplateRequirementsCard } from './templates/TemplateRequirementsCard'
 import { needsAcknowledgement } from '../lib/templateRequirements'
 import { useDeployTemplateNow } from '../hooks/useDeployTemplateNow'
 import { useDeployCompose } from '../queries/compose'
+import { findGeneratedNames, findSecretPrompts } from '../lib/composeVariables'
+import { TemplateComposeVariables } from './templates/TemplateComposeVariables'
 import {
   useServiceTemplate,
   type ServiceTemplateListItem,
@@ -50,6 +52,15 @@ const deployTemplateSchema = z.object({
 
 type FormInput = z.input<typeof deployTemplateSchema>
 type FormOutput = z.output<typeof deployTemplateSchema>
+
+// A 400 naming unset variables reads as a prompt to fill, not a raw server line.
+function composeErrorText(
+  error: Error,
+  t: (key: string, opts?: Record<string, string>) => string,
+): string {
+  const m = /required variable\(s\) not set: (.+)$/.exec(error.message)
+  return m ? t('wizard.variables.missing', { keys: m[1] ?? '' }) : error.message
+}
 
 const DEFAULT_VALUES: FormInput = { name: '', compose: '' }
 
@@ -106,12 +117,13 @@ export function BrowseTemplatesFields({
   const templateDetail = useServiceTemplate(templateId ?? '')
   const { t } = useTranslation('templates')
   const [acknowledged, setAcknowledged] = useState(false)
+  const [promptValues, setPromptValues] = useState<Record<string, string>>({})
   const deployCompose = useDeployCompose()
   const deployTemplateNow = useDeployTemplateNow(undefined, {
     showResult: true,
   })
 
-  const { register, handleSubmit, formState, reset, setValue } = useForm<
+  const { register, handleSubmit, formState, reset, setValue, watch } = useForm<
     FormInput,
     unknown,
     FormOutput
@@ -150,14 +162,29 @@ export function BrowseTemplatesFields({
   }, [templateDetail.data])
 
   const onSubmit = handleSubmit((values) => {
+    const prompts = findSecretPrompts(values.compose)
+    const env: Record<string, string> = {}
+    for (const p of prompts) env[p.key] = promptValues[p.key] ?? ''
     deployCompose.mutate({
       name: values.name.trim(),
       composeYaml: values.compose,
+      env: prompts.length > 0 ? env : undefined,
     })
   })
 
+  const composeText = watch('compose')
+  const composePrompts = useMemo(
+    () => findSecretPrompts(composeText),
+    [composeText],
+  )
+  const composeGenerated = useMemo(
+    () => findGeneratedNames(composeText),
+    [composeText],
+  )
+
   function backToGrid() {
     setAcknowledged(false)
+    setPromptValues({})
     setTemplateId(null)
     deployCompose.reset()
   }
@@ -324,6 +351,15 @@ export function BrowseTemplatesFields({
               <FieldError errors={[formState.errors.name]} />
             </Field>
 
+            <TemplateComposeVariables
+              prompts={composePrompts}
+              generated={composeGenerated}
+              values={promptValues}
+              onChange={(key, value) =>
+                setPromptValues((prev) => ({ ...prev, [key]: value }))
+              }
+            />
+
             <Field>
               <FieldLabel htmlFor="template-compose">compose.yaml</FieldLabel>
               <Textarea
@@ -343,7 +379,7 @@ export function BrowseTemplatesFields({
                   size="1.7em"
                 />
                 <AlertDescription>
-                  {deployCompose.error.message}
+                  {composeErrorText(deployCompose.error, t)}
                 </AlertDescription>
               </Alert>
             ) : null}
@@ -353,6 +389,7 @@ export function BrowseTemplatesFields({
                 type="submit"
                 disabled={
                   deployCompose.isPending ||
+                  composePrompts.some((p) => !promptValues[p.key]) ||
                   (needsAcknowledgement(templateDetail.data.requirements) &&
                     !acknowledged)
                 }

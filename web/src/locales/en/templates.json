@@ -340,7 +340,14 @@
     "nameHint": "Groups every service this template defines under one app name.",
     "composeHint": "Prefilled from the template. Edit it before deploying if you need to.",
     "deploying": "Deploying...",
-    "deploy": "Deploy"
+    "deploy": "Deploy",
+    "variables": {
+      "title": "Values for this install",
+      "commandSecret": "Secret used in the {{service}} start command",
+      "entrypointSecret": "Secret used in the {{service}} entrypoint",
+      "generated": "Generated on install: {{names}}",
+      "missing": "Fill in the required values before deploying: {{keys}}"
+    }
   },
   "facts": {
     "license": {

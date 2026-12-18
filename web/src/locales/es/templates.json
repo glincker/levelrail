@@ -340,7 +340,14 @@
     "nameHint": "Agrupa todos los servicios que define esta plantilla bajo un solo nombre de aplicación.",
     "composeHint": "Rellenado desde la plantilla. Edítalo si lo necesitas antes de desplegar.",
     "deploying": "Desplegando...",
-    "deploy": "Desplegar"
+    "deploy": "Desplegar",
+    "variables": {
+      "title": "Valores para esta instalación",
+      "commandSecret": "Secreto usado en el comando de inicio de {{service}}",
+      "entrypointSecret": "Secreto usado en el entrypoint de {{service}}",
+      "generated": "Se genera al instalar: {{names}}",
+      "missing": "Completa los valores obligatorios antes de desplegar: {{keys}}"
+    }
   },
   "facts": {
     "license": {

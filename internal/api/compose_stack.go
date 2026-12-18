@@ -46,6 +46,8 @@ type composeDeployOpts struct {
 	projectID string
 	// interpEnv is the install form's env, counted as the app env on a first deploy.
 	interpEnv map[string]string
+	// promptedArgs are install-form values for command placeholders; sealed per app, never interpolated.
+	promptedArgs map[string]string
 	// suspended saves every service stopped, so an import never runs until asked.
 	suspended bool
 	// actor names a deploy with no request caller, such as git:<sha> for a push.

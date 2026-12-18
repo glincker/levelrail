@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"path"
 	"regexp"
+	"strconv"
 	"strings"
 	"unicode"
 
@@ -65,8 +66,9 @@ func templateSafeArgv(service, kind string, in []string) []string {
 	if len(in) == 0 {
 		return in
 	}
-	n := 0
 	prefix := placeholderKeyPart(service) + "_" + kind + "_SECRET_"
+	// Start above any placeholder already present so a new literal never reuses its key.
+	n := highestPlaceholder(in, prefix)
 	mint := func() string {
 		n++
 		return compose.SecretPlaceholder(fmt.Sprintf("%s%d", prefix, n))
@@ -85,6 +87,21 @@ func templateSafeArgv(service, kind string, in []string) []string {
 		}
 	}
 	return out
+}
+
+func highestPlaceholder(in []string, prefix string) int {
+	top := 0
+	for _, e := range in {
+		for _, m := range placeholderRe.FindAllString(e, -1) {
+			key := strings.TrimSuffix(strings.TrimPrefix(m, "${SERVICE_SECRET_"), "}")
+			if num, ok := strings.CutPrefix(key, prefix); ok {
+				if v, err := strconv.Atoi(num); err == nil && v > top {
+					top = v
+				}
+			}
+		}
+	}
+	return top
 }
 
 func redactList(in []string, next func(i int) string) []string {

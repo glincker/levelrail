@@ -330,7 +330,14 @@
     "nameHint": "将此模板定义的所有服务归入同一个应用名称之下。",
     "composeHint": "已根据模板预填。如有需要，可在部署前编辑。",
     "deploying": "部署中...",
-    "deploy": "部署"
+    "deploy": "部署",
+    "variables": {
+      "title": "本次安装的值",
+      "commandSecret": "{{service}} 启动命令中使用的密钥",
+      "entrypointSecret": "{{service}} 入口点中使用的密钥",
+      "generated": "安装时生成:{{names}}",
+      "missing": "部署前请填写必填值:{{keys}}"
+    }
   },
   "facts": {
     "license": {

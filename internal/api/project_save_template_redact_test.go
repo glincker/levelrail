@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/compose"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -105,6 +106,7 @@ func TestSaveProjectAsTemplate_DeniedAppRefusesWholeSave(t *testing.T) {
 
 func TestSaveAsTemplate_InstallFillsCommandSecret(t *testing.T) {
 	rt, db := newTestRouter(t)
+	rt.composeSecrets = memComposeSecrets{}
 	cookie := loginTestSession(t, rt, db)
 	ctx := context.Background()
 	const value = "CANARYinstall-pass"
@@ -142,10 +144,19 @@ func TestSaveAsTemplate_InstallFillsCommandSecret(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if svc.Command[2] != value || svc.Entrypoint[1] != "--token="+value {
-		t.Fatalf("deployed command %q entrypoint %q", svc.Command, svc.Entrypoint)
+	// Desired state keeps placeholders; the values sit sealed per app.
+	if strings.Contains(strings.Join(svc.Command, " ")+strings.Join(svc.Entrypoint, " "), value) {
+		t.Fatalf("desired state holds the value: %q %q", svc.Command, svc.Entrypoint)
 	}
-	if got := svc.Command[5]; !strings.Contains(got, value+" two") {
-		t.Fatalf("script not filled: %q", got)
+	if !strings.Contains(svc.Command[2], "SERVICE_SECRET_WEB_COMMAND_SECRET_1") || !strings.Contains(svc.Command[5], "SERVICE_SECRET_WEB_COMMAND_SECRET_2") {
+		t.Fatalf("placeholders missing: %q", svc.Command)
+	}
+	// A redeploy of the stored compose without env resolves from the sealed values.
+	rec = httptest.NewRecorder()
+	if _, ok := rt.deployComposeBody(rec, req, "inst", []byte(list[0].Compose), composeDeployOpts{source: store.ComposeRevisionSourceRollback}); !ok {
+		t.Fatalf("redeploy without env failed: %d %s", rec.Code, rec.Body.String())
+	}
+	if v, err := rt.composeSecrets.Resolve(ctx, svc.Name, compose.PromptedArgSecretKey("WEB_COMMAND_SECRET_1")); err != nil || v != value {
+		t.Fatalf("sealed value = %q, %v", v, err)
 	}
 }

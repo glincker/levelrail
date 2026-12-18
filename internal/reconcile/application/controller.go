@@ -1812,6 +1812,12 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 	if err != nil {
 		return fmt.Errorf("container spec: %w", err)
 	}
+	if err := c.fillPromptedArgs(ctx, &spec); err != nil {
+		argSpan := tr.Begin(ctx, deploytrace.StepConfigValidate, "filling prompted command values")
+		err = fmt.Errorf("%w: redeploy and fill the install prompt again", err)
+		argSpan.Fail(ctx, "PromptedValueMissing", err)
+		return err
+	}
 	spec.Volumes = append(spec.Volumes, shareMounts...)
 	spec.RestartPolicy = c.restartPolicyFor(ctx, desired)
 	c.applyMeshBind(ctx, desired, &spec)

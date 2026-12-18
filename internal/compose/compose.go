@@ -59,6 +59,12 @@ type File struct {
 	// InterpVars are the variables ${VAR:-default} forms in env values read
 	// (app env and saved env keys); nil means every variable is unset.
 	InterpVars map[string]string
+	// PromptedValues are install-form values for saved-template command
+	// placeholders. Kept apart from InterpVars so no other field can read them.
+	PromptedValues map[string]string
+	// PromptedSealed reports whether a placeholder already has a sealed value,
+	// so a redeploy or rollback needs no new input.
+	PromptedSealed func(serviceKey, key string) bool
 	// InterpWarnings collects names-only notes about unset variables.
 	InterpWarnings []string
 }

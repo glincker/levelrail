@@ -2,12 +2,15 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"log/slog"
 	"maps"
+	"mime"
 	"net/http"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -77,6 +80,11 @@ func (rt *Router) handleDeployCompose(w http.ResponseWriter, r *http.Request) {
 	}
 
 	opts := composeDeployOpts{profiles: splitProfiles(r.URL.Query().Get("profiles")), source: store.ComposeRevisionSourceAPI}
+	body, promptedEnv, ok := splitComposeEnvelope(w, r, body)
+	if !ok {
+		return
+	}
+	opts.promptedArgs = promptedEnv
 	if in, ok := r.Context().Value(iacComposeKey{}).(iacComposeInput); ok {
 		if !strictIaCCompose(w, body, in.env) {
 			return
@@ -176,9 +184,20 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		return composeDeployResponse{}, false
 	}
 	file.InterpVars = appInterpVars(previousServices)
+	// Prompted command values never join InterpVars, so env, labels, user and
+	// working_dir cannot read them.
+	file.PromptedValues = maps.Clone(opts.promptedArgs)
+	if file.PromptedValues == nil {
+		file.PromptedValues = map[string]string{}
+	}
 	for k, v := range opts.interpEnv {
+		if promptedSecretKeyRe.MatchString(k) {
+			file.PromptedValues[k] = v
+			continue
+		}
 		file.InterpVars[k] = v
 	}
+	file.PromptedSealed = rt.promptedArgSealed(r.Context(), name)
 	if missing := compose.MissingRequired(file, file.InterpVars); len(missing) > 0 {
 		names := make([]string, len(missing))
 		for i, m := range missing {
@@ -334,7 +353,7 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		svcTrace := trace.Clone()
 		svcTrace.Note(r.Context(), deploytrace.StepComposeService, store.TraceStatusDone, "", composeServiceLine(svc))
 		rt.recordResolvedDeployAttempt(r.Context(), svc, svc.Image, store.DeployAttemptSourceCompose, deploy.ImageResolution{}, svcTrace)
-		rt.recreateIfConfigChanged(r.Context(), previousServices, svc)
+		rt.recreateIfConfigChanged(r.Context(), previousServices, svc, pending.changed[svc.Name])
 		out = append(out, toAppResource(svc))
 	}
 
@@ -412,12 +431,12 @@ func ptrIntEqual(a, b *int) bool {
 // recreateIfConfigChanged makes a redeploy apply its own edits: an existing
 // member whose config changed is recreated now, since the pending-changes
 // snapshot only exists for releases that went live and a broken one never did.
-func (rt *Router) recreateIfConfigChanged(ctx context.Context, previous []store.DesiredService, next store.DesiredService) {
+func (rt *Router) recreateIfConfigChanged(ctx context.Context, previous []store.DesiredService, next store.DesiredService, forced bool) {
 	if rt.apps == nil {
 		return
 	}
 	for _, prev := range previous {
-		if prev.Name != next.Name || !composeConfigChanged(prev, next) {
+		if prev.Name != next.Name || (!forced && !composeConfigChanged(prev, next)) {
 			continue
 		}
 		if err := rt.apps.RestartService(ctx, next.Name); err != nil {
@@ -522,6 +541,9 @@ type pendingComposeSecret struct{ namespace, key, value string }
 type pendingComposeSecrets struct {
 	rt    *Router
 	items []pendingComposeSecret
+	// changed marks namespaces whose prompted argv value differs from the sealed one,
+	// since the placeholder in desired state does not move when the value does.
+	changed map[string]bool
 }
 
 func (p *pendingComposeSecrets) add(ns, key, value string) {
@@ -575,6 +597,12 @@ func (p *pendingComposeSecrets) flush(ctx context.Context) error {
 			return err
 		}
 		done = append(done, writtenComposeSecret{item: it, prior: prior, existed: perr == nil && prior != ""})
+		if strings.HasPrefix(it.key, compose.PromptedArgSecretKey("")) && prior != it.value {
+			if p.changed == nil {
+				p.changed = map[string]bool{}
+			}
+			p.changed[it.namespace] = true
+		}
 	}
 	return nil
 }
@@ -818,4 +846,59 @@ func composeHadService(previous []store.DesiredService, name string) bool {
 		}
 	}
 	return false
+}
+
+// promptedArgSealed tells the resolver whether a command placeholder already
+// has a sealed value, which is what lets a redeploy or rollback skip the prompt.
+func (rt *Router) promptedArgSealed(ctx context.Context, app string) func(serviceKey, key string) bool {
+	return func(serviceKey, key string) bool {
+		if rt.composeSecrets == nil {
+			return false
+		}
+		ns, sk := app+"-"+serviceKey, compose.PromptedArgSecretKey(key)
+		if ex, has := rt.composeSecrets.(interface {
+			Exists(ctx context.Context, serviceName, envKey string) (bool, error)
+		}); has {
+			ok, err := ex.Exists(ctx, ns, sk)
+			return err == nil && ok
+		}
+		v, err := rt.composeSecrets.Resolve(ctx, ns, sk)
+		return err == nil && v != ""
+	}
+}
+
+// composeEnvelope is the optional JSON form of the compose deploy body: the
+// install form sends prompted secret values beside the YAML, never inside it.
+type composeEnvelope struct {
+	ComposeYAML string            `json:"compose_yaml"`
+	Env         map[string]string `json:"env"`
+}
+
+// promptedSecretKeyRe limits the envelope env to the keys a saved template
+// prompts for, so it cannot override other interpolation variables.
+var promptedSecretKeyRe = regexp.MustCompile(`^[A-Z0-9_]+_(COMMAND|ENTRYPOINT)_SECRET_[0-9]+$`)
+
+// splitComposeEnvelope returns the YAML and the prompted values. A non JSON
+// body is plain YAML and passes through untouched; values are never logged.
+func splitComposeEnvelope(w http.ResponseWriter, r *http.Request, body []byte) ([]byte, map[string]string, bool) {
+	mt, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	if mt != "application/json" {
+		return body, nil, true
+	}
+	var env composeEnvelope
+	if err := json.Unmarshal(body, &env); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid compose request body")
+		return nil, nil, false
+	}
+	// A JSON compose body from an SDK has no envelope key, so it stays raw YAML.
+	if env.ComposeYAML == "" {
+		return body, nil, true
+	}
+	for k := range env.Env {
+		if !promptedSecretKeyRe.MatchString(k) {
+			writeError(w, http.StatusBadRequest, "env key is not an install prompt: "+k)
+			return nil, nil, false
+		}
+	}
+	return []byte(env.ComposeYAML), env.Env, true
 }

@@ -330,7 +330,14 @@
     "nameHint": "このテンプレートが定義するすべてのサービスを、1つのアプリ名の下にまとめます。",
     "composeHint": "テンプレートから入力済みです。必要に応じて、デプロイする前に編集してください。",
     "deploying": "デプロイ中...",
-    "deploy": "デプロイ"
+    "deploy": "デプロイ",
+    "variables": {
+      "title": "このインストールの値",
+      "commandSecret": "{{service}} の起動コマンドで使うシークレット",
+      "entrypointSecret": "{{service}} のエントリポイントで使うシークレット",
+      "generated": "インストール時に生成: {{names}}",
+      "missing": "デプロイ前に必須の値を入力してください: {{keys}}"
+    }
   },
   "facts": {
     "license": {

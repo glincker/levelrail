@@ -340,7 +340,14 @@
     "nameHint": "Fasst jeden von dieser Vorlage definierten Dienst unter einem App-Namen zusammen.",
     "composeHint": "Aus der Vorlage vorausgefüllt. Bearbeiten Sie sie vor dem Deployen, falls nötig.",
     "deploying": "Wird deployt...",
-    "deploy": "Deployen"
+    "deploy": "Deployen",
+    "variables": {
+      "title": "Werte für diese Installation",
+      "commandSecret": "Geheimnis im Startbefehl von {{service}}",
+      "entrypointSecret": "Geheimnis im Entrypoint von {{service}}",
+      "generated": "Bei der Installation erzeugt: {{names}}",
+      "missing": "Fülle vor dem Deployen die erforderlichen Werte aus: {{keys}}"
+    }
   },
   "facts": {
     "license": {

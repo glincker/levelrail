@@ -56,7 +56,10 @@ func resolveMagicVars(
 		if len(svc.Command) > 0 {
 			newCommand := make(Command, len(svc.Command))
 			for i, entry := range svc.Command {
-				resolved, entryUnresolved := resolveCommandEntry(f, svcKey, fmt.Sprintf("command[%d]", i), entry, false)
+				resolved, entryUnresolved, perr := resolveCommandEntry(f, svcKey, fmt.Sprintf("command[%d]", i), entry, false, persist)
+				if perr != nil {
+					return nil, nil, perr
+				}
 				newCommand[i] = resolved
 				unresolved = append(unresolved, entryUnresolved...)
 			}
@@ -71,7 +74,10 @@ func resolveMagicVars(
 					newEntry[i] = unescapeEntries([]string{entry})[0]
 					continue
 				}
-				resolved, entryUnresolved := resolveCommandEntry(f, svcKey, fmt.Sprintf("entrypoint[%d]", i), entry, true)
+				resolved, entryUnresolved, perr := resolveCommandEntry(f, svcKey, fmt.Sprintf("entrypoint[%d]", i), entry, true, persist)
+				if perr != nil {
+					return nil, nil, perr
+				}
 				newEntry[i] = resolved
 				unresolved = append(unresolved, entryUnresolved...)
 			}
@@ -224,27 +230,32 @@ func resolveDomainVar(f *File, svcKey string, v MagicVar) (string, bool) {
 // token: Command has no secret-storage indirection to land a generated
 // value in (see ResolveMagicVars), so it's reported as unresolved
 // instead of generated.
-func resolveCommandEntry(f *File, svcKey, location, entry string, promptedOnly bool) (string, []UnresolvedVar) {
+func resolveCommandEntry(f *File, svcKey, location, entry string, promptedOnly bool, persist func(serviceKey, envKey, value string) error) (string, []UnresolvedVar, error) {
 	// "$$" is held as a sentinel while tokens resolve, so "$$SERVICE_X" stays
 	// a literal for the container shell and is never read as a magic var.
 	entry = strings.ReplaceAll(strings.ReplaceAll(entry, "\x00", ""), "$$", dollarSentinel)
 	vars := FindMagicVars(entry)
 	if len(vars) == 0 {
-		return unescapeDollar(entry), nil
+		return unescapeDollar(entry), nil, nil
 	}
 
 	resolved := entry
 	var unresolved []UnresolvedVar
 	for _, v := range vars {
-		// A saved template's prompted secret: filled from the install form,
-		// never generated, and only ever written into this argv entry.
+		// A saved template's prompted secret keeps its placeholder in desired
+		// state; the value is sealed per app and filled in at container create.
 		if isSavedSecretVar(v) {
-			if val, ok := f.InterpVars[v.Key]; ok && val != "" {
-				resolved = strings.Replace(resolved, v.Token, val, 1)
-			} else if !v.HasDefault {
-				unresolved = append(unresolved, UnresolvedVar{Service: svcKey, EnvKey: v.Key, Token: v.Token})
-			} else {
+			val := f.PromptedValues[v.Key]
+			switch {
+			case val != "":
+				if err := persist(svcKey, PromptedArgSecretKey(v.Key), val); err != nil {
+					return "", nil, fmt.Errorf("service %q: %s: persist prompted value: %w", svcKey, location, err)
+				}
+			case f.PromptedSealed != nil && f.PromptedSealed(svcKey, v.Key):
+			case v.HasDefault:
 				resolved = strings.Replace(resolved, v.Token, v.Default, 1)
+			default:
+				unresolved = append(unresolved, UnresolvedVar{Service: svcKey, EnvKey: v.Key, Token: v.Token})
 			}
 			continue
 		}
@@ -265,7 +276,7 @@ func resolveCommandEntry(f *File, svcKey, location, entry string, promptedOnly b
 		}
 		unresolved = append(unresolved, UnresolvedVar{Service: svcKey, EnvKey: location, Token: v.Token})
 	}
-	return unescapeDollar(resolved), unresolved
+	return unescapeDollar(resolved), unresolved, nil
 }
 
 // savedSecretKeyRe is the key shape a saved template gives a prompted

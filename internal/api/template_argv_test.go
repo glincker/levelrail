@@ -98,3 +98,17 @@ func TestPlaceholderKeyPartUnique(t *testing.T) {
 		t.Error("plain names keep a plain key")
 	}
 }
+
+func TestTemplateSafeArgvSecondSaveGetsNewKey(t *testing.T) {
+	const leak = "Zq8vN3kLp2Xr9TbW"
+	in := []string{"serve", "--token", "${SERVICE_SECRET_WEB_COMMAND_SECRET_1}", "--password", leak}
+	out := strings.Join(templateSafeArgv("web", "COMMAND", in), " ")
+	if strings.Contains(out, leak) || strings.Count(out, "WEB_COMMAND_SECRET_1}") != 1 || !strings.Contains(out, "WEB_COMMAND_SECRET_2}") {
+		t.Fatalf("second literal reused a key: %s", out)
+	}
+	sh := []string{"sh", "-c", "run ${SERVICE_SECRET_WEB_COMMAND_SECRET_1} && mysql -p" + leak + " db"}
+	out = strings.Join(templateSafeArgv("web", "COMMAND", sh), " ")
+	if strings.Contains(out, leak) || strings.Contains(out, "WEB_COMMAND_SECRET_1}") {
+		t.Fatalf("sh form reused a key: %s", out)
+	}
+}
