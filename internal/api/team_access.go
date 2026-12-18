@@ -201,3 +201,89 @@ func (rt *Router) filterProjects(r *http.Request, projects []store.Project) ([]s
 func visibleOrganization(r *http.Request, id string) bool {
 	return requestTeamScope(r).allowsTeam(id)
 }
+
+// requestVisibility resolves the caller's environment visibility.
+func (rt *Router) requestVisibility(r *http.Request) (store.Visibility, error) {
+	principalType, principalID, _, err := rt.callerPrincipal(r)
+	if err != nil {
+		return store.Visibility{}, err
+	}
+	return rt.principalVisibility(r.Context(), principalType, principalID)
+}
+
+// grantedProjects lists the projects a restricted caller may see: owners of a
+// granted environment, or holders of an app or database in one. A missing
+// store yields fewer projects, never more.
+func (rt *Router) grantedProjects(ctx context.Context, vis store.Visibility) (map[string]bool, error) {
+	out := map[string]bool{}
+	if len(vis.EnvironmentIDs) == 0 || rt.environments == nil {
+		return out, nil
+	}
+	ids := make([]string, 0, len(vis.EnvironmentIDs))
+	for id, ok := range vis.EnvironmentIDs {
+		if ok {
+			ids = append(ids, id)
+		}
+	}
+	envs, err := rt.environments.GetEnvironmentsByIDs(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
+	for _, e := range envs {
+		if e.Scope != store.EnvironmentScopeGlobal && e.ProjectID != store.GlobalProjectID && e.ProjectID != "" {
+			out[e.ProjectID] = true
+		}
+	}
+	acc, teams := rt.accessDB(), rt.teamDB()
+	if acc == nil || teams == nil {
+		return out, nil
+	}
+	for _, pair := range []struct {
+		envs   func(context.Context) (map[string]*store.EnvironmentRef, error)
+		owners func(context.Context) (map[string]*store.ResourceOwner, error)
+	}{{acc.EnvironmentsOfApps, teams.OwnersOfApps}, {acc.EnvironmentsOfDatabases, teams.OwnersOfDatabases}} {
+		envOf, err := pair.envs(ctx)
+		if err != nil {
+			return nil, err
+		}
+		owners, err := pair.owners(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for name, env := range envOf {
+			if env == nil || !vis.EnvironmentIDs[env.ID] {
+				continue
+			}
+			if o := owners[name]; o != nil && o.ProjectID != "" && o.ProjectID != store.GlobalProjectID {
+				out[o.ProjectID] = true
+			}
+		}
+	}
+	return out, nil
+}
+
+// keepGrantedProjects narrows a project list for a restricted caller.
+func (rt *Router) keepGrantedProjects(ctx context.Context, vis store.Visibility, projects []store.Project) ([]store.Project, error) {
+	if !vis.Restricted {
+		return projects, nil
+	}
+	granted, err := rt.grantedProjects(ctx, vis)
+	if err != nil {
+		return nil, err
+	}
+	out := projects[:0:0]
+	for _, p := range projects {
+		if granted[p.ID] {
+			out = append(out, p)
+		}
+	}
+	return out, nil
+}
+
+// visibleDefaultEnvironment blanks a default environment the caller is not granted.
+func visibleDefaultEnvironment(vis store.Visibility, id string) string {
+	if vis.Restricted && !vis.EnvironmentIDs[id] {
+		return ""
+	}
+	return id
+}

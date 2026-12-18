@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -492,5 +493,97 @@ func TestHandleRenameProject(t *testing.T) {
 	}
 	if got := patch("missing", `{"name":"x"}`); got != http.StatusNotFound {
 		t.Fatalf("unknown project = %d, want 404", got)
+	}
+}
+
+// guestProjectFixture seeds p_open (own environment env_open), p_app (an app
+// in the global dev environment) and p_closed, plus a guest with no grants.
+func guestProjectFixture(t *testing.T) (*Router, *store.DB, *http.Cookie, string) {
+	t.Helper()
+	rt, db := newTestRouter(t)
+	bootstrapTestAdmin(t, db)
+	ctx := context.Background()
+	for _, id := range []string{"p_open", "p_app", "p_closed"} {
+		if err := db.SaveProject(ctx, store.Project{ID: id, Name: id, CreatedAt: "2026-12-18T00:00:00Z"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := db.SaveEnvironment(ctx, store.Environment{ID: "env_open", ProjectID: "p_open", Name: "open", CreatedAt: "2026-12-18T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web", Image: "nginx:1", ProjectID: "p_app"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.UpdateServiceProject(ctx, "web", "p_app"); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SetServiceEnvironment(ctx, "web", "env_dev"); err != nil {
+		t.Fatal(err)
+	}
+	guest := storeUserWithAbilitiesForTest(t, db, "guest@example.com", []string{AbilityRead})
+	if err := db.SetUserRole(ctx, guest.ID, "role_guest"); err != nil {
+		t.Fatal(err)
+	}
+	return rt, db, sessionCookieForTest(t, rt, guest.ID), guest.ID
+}
+
+func guestProjectIDs(t *testing.T, rt *Router, cookie *http.Cookie) []string {
+	t.Helper()
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/projects", ""))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("list = %d %s", rec.Code, rec.Body.String())
+	}
+	var got []projectResource
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	ids := make([]string, 0, len(got))
+	for _, p := range got {
+		ids = append(ids, p.ID)
+	}
+	slices.Sort(ids)
+	return ids
+}
+
+func TestGuestProjects_FollowGrantedEnvironments(t *testing.T) {
+	rt, db, cookie, guestID := guestProjectFixture(t)
+	ctx := context.Background()
+	status := func(method, path, body string) int {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, method, path, body))
+		return rec.Code
+	}
+
+	if got := guestProjectIDs(t, rt, cookie); len(got) != 0 {
+		t.Fatalf("no grants: projects = %v, want none", got)
+	}
+	for _, id := range []string{"p_open", "p_app", "p_closed"} {
+		if got := status(http.MethodGet, "/api/v1/projects/"+id, ""); got != http.StatusNotFound {
+			t.Fatalf("no grants: GET %s = %d, want 404", id, got)
+		}
+	}
+
+	if err := db.SetUserEnvironmentGrants(ctx, guestID, []string{"env_open"}); err != nil {
+		t.Fatal(err)
+	}
+	if got := guestProjectIDs(t, rt, cookie); !slices.Equal(got, []string{"p_open"}) {
+		t.Fatalf("env_open grant: projects = %v, want [p_open]", got)
+	}
+	if got := status(http.MethodGet, "/api/v1/projects/p_open", ""); got != http.StatusOK {
+		t.Fatalf("GET granted project = %d, want 200", got)
+	}
+	if got := status(http.MethodGet, "/api/v1/projects/p_closed", ""); got != http.StatusNotFound {
+		t.Fatalf("GET other project = %d, want 404", got)
+	}
+
+	if err := db.SetUserEnvironmentGrants(ctx, guestID, []string{"env_dev"}); err != nil {
+		t.Fatal(err)
+	}
+	if got := guestProjectIDs(t, rt, cookie); !slices.Equal(got, []string{"p_app"}) {
+		t.Fatalf("env_dev grant: projects = %v, want [p_app]", got)
+	}
+	if got := status(http.MethodPost, "/api/v1/projects", `{"name":"x"}`); got != http.StatusForbidden {
+		t.Fatalf("guest POST project = %d, want 403", got)
 	}
 }

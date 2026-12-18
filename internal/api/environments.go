@@ -62,9 +62,13 @@ func (rt *Router) handleListEnvironments(w http.ResponseWriter, r *http.Request)
 		rt.internalError(w, "api: list environments failed", err, slog.String("project_id", projectID))
 		return
 	}
-	envs, err = rt.filterProjectEnvironmentGrants(r, envs)
+	envs, visible, err := rt.visibleProjectEnvironments(r, projectID, envs)
 	if err != nil {
-		rt.internalError(w, "api: list environments: grant filter failed", err, slog.String("project_id", projectID))
+		rt.internalError(w, "api: list environments: access check failed", err, slog.String("project_id", projectID))
+		return
+	}
+	if !visible {
+		writeError(w, http.StatusNotFound, "project not found")
 		return
 	}
 	owners := rt.loadStackOwners(r.Context())
@@ -79,9 +83,37 @@ func (rt *Router) handleListEnvironments(w http.ResponseWriter, r *http.Request)
 	writeJSON(w, http.StatusOK, out)
 }
 
+// visibleProjectEnvironments filters envs to the caller's grants. A project the
+// caller cannot read stays visible only through explicit environment grants,
+// otherwise it answers like a missing project, not as an empty list.
+func (rt *Router) visibleProjectEnvironments(r *http.Request, projectID string, envs []store.Environment) ([]store.Environment, bool, error) {
+	denied, err := rt.firstDeniedRef(r, AbilityRead, []resourceRef{projectRef(projectID)})
+	if err != nil {
+		return nil, false, err
+	}
+	if denied != nil {
+		c, err := rt.newRefCaller(r)
+		if err != nil {
+			return nil, false, err
+		}
+		vis, err := rt.principalVisibility(r.Context(), c.principalType, c.principalID)
+		if err != nil || !vis.Restricted {
+			return nil, false, err
+		}
+	}
+	envs, err = rt.filterProjectEnvironmentGrants(r, envs)
+	if err != nil {
+		return nil, false, err
+	}
+	return envs, denied == nil || len(envs) > 0, nil
+}
+
 // handleCreateEnvironment handles POST /api/v1/projects/{id}/environments.
 func (rt *Router) handleCreateEnvironment(w http.ResponseWriter, r *http.Request) {
 	projectID := r.PathValue("id")
+	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "project not found"), projectRef(projectID)) {
+		return
+	}
 	if _, err := rt.projects.GetProject(r.Context(), projectID); errors.Is(err, store.ErrProjectNotFound) {
 		writeError(w, http.StatusNotFound, "project not found")
 		return

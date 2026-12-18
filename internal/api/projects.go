@@ -63,6 +63,13 @@ func (rt *Router) handleListProjects(w http.ResponseWriter, r *http.Request) {
 	if err == nil {
 		projects, err = rt.filterProjects(r, projects)
 	}
+	var vis store.Visibility
+	if err == nil {
+		vis, err = rt.requestVisibility(r)
+	}
+	if err == nil {
+		projects, err = rt.keepGrantedProjects(r.Context(), vis, projects)
+	}
 	if err != nil {
 		rt.internalError(w, "api: list projects failed", err)
 		return
@@ -74,7 +81,7 @@ func (rt *Router) handleListProjects(w http.ResponseWriter, r *http.Request) {
 	if s, ok := rt.defaultEnvStore(); ok {
 		if defaults, derr := s.DefaultEnvironmentIDs(r.Context()); derr == nil {
 			for i := range out {
-				out[i].DefaultEnvironmentID = defaults[out[i].ID]
+				out[i].DefaultEnvironmentID = visibleDefaultEnvironment(vis, defaults[out[i].ID])
 			}
 		}
 	}
@@ -97,6 +104,9 @@ func (rt *Router) handleListProjects(w http.ResponseWriter, r *http.Request) {
 // server-side filtered route).
 func (rt *Router) handleGetProject(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
+	if !rt.authorizeRefs(w, r, AbilityRead, notFoundAs(http.StatusNotFound, "project not found"), projectRef(id)) {
+		return
+	}
 
 	p, err := rt.projects.GetProject(r.Context(), id)
 	if errors.Is(err, store.ErrProjectNotFound) {
@@ -107,7 +117,14 @@ func (rt *Router) handleGetProject(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: get project failed", err, slog.String("id", id))
 		return
 	}
-	writeJSON(w, http.StatusOK, rt.projectResourceWithDefault(r.Context(), p))
+	vis, err := rt.requestVisibility(r)
+	if err != nil {
+		rt.internalError(w, "api: get project: visibility", err, slog.String("id", id))
+		return
+	}
+	res := rt.projectResourceWithDefault(r.Context(), p)
+	res.DefaultEnvironmentID = visibleDefaultEnvironment(vis, res.DefaultEnvironmentID)
+	writeJSON(w, http.StatusOK, res)
 }
 
 // handleCreateProject creates a project that groups apps and databases.
