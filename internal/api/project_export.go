@@ -127,21 +127,22 @@ func (rt *Router) authorizeProjectSecrets(w http.ResponseWriter, r *http.Request
 	return true
 }
 
-// exportProject resolves an id, or failing that a unique project name.
-func (rt *Router) exportProject(w http.ResponseWriter, r *http.Request, ref string) (store.Project, bool) {
-	ctx := r.Context()
+// errProjectAmbiguous marks a name shared by several projects.
+var errProjectAmbiguous = errors.New("several projects share that name")
+
+// lookupProjectRef resolves an id, or failing that a unique project name.
+// Authorization and the handlers share it so both act on the same project.
+func (rt *Router) lookupProjectRef(ctx context.Context, ref string) (store.Project, error) {
 	p, err := rt.projects.GetProject(ctx, ref)
 	if err == nil {
-		return p, true
+		return p, nil
 	}
 	if !errors.Is(err, store.ErrProjectNotFound) {
-		rt.internalError(w, "api: export project: get project failed", err, slog.String("id", ref))
-		return store.Project{}, false
+		return store.Project{}, fmt.Errorf("get project: %w", err)
 	}
 	all, lerr := rt.projects.ListProjects(ctx)
 	if lerr != nil {
-		rt.internalError(w, "api: export project: list projects failed", lerr)
-		return store.Project{}, false
+		return store.Project{}, fmt.Errorf("list projects: %w", lerr)
 	}
 	var match []store.Project
 	for _, c := range all {
@@ -151,11 +152,25 @@ func (rt *Router) exportProject(w http.ResponseWriter, r *http.Request, ref stri
 	}
 	switch len(match) {
 	case 0:
-		writeError(w, http.StatusNotFound, "project not found")
+		return store.Project{}, store.ErrProjectNotFound
 	case 1:
-		return match[0], true
-	default:
+		return match[0], nil
+	}
+	return store.Project{}, errProjectAmbiguous
+}
+
+// exportProject resolves an id, or failing that a unique project name.
+func (rt *Router) exportProject(w http.ResponseWriter, r *http.Request, ref string) (store.Project, bool) {
+	p, err := rt.lookupProjectRef(r.Context(), ref)
+	switch {
+	case err == nil:
+		return p, true
+	case errors.Is(err, store.ErrProjectNotFound):
+		writeError(w, http.StatusNotFound, "project not found")
+	case errors.Is(err, errProjectAmbiguous):
 		writeError(w, http.StatusConflict, "several projects share that name, use the project id")
+	default:
+		rt.internalError(w, "api: export project: lookup failed", err, slog.String("id", ref))
 	}
 	return store.Project{}, false
 }
