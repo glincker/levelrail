@@ -37,6 +37,12 @@ vi.mock('../CreateProjectDialog', () => ({
 vi.mock('../../i18n/untypedNamespaceT', () => ({
   useUntypedNamespaceT: () => (k: string) => k,
 }))
+vi.mock('../projectGroups/ProjectGroupsDialog', () => ({
+  ProjectGroupsDialog: () => null,
+}))
+vi.mock('../../queries/projectGroups', () => ({
+  useProjectGroups: () => ({ data: [] }),
+}))
 vi.mock('./wallTopology', () => ({
   summarize: () => ({ online: 0, total: 0, databases: [] }),
   useWallTopology: (id: string, enabled: boolean) => {

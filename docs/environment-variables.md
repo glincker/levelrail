@@ -1441,6 +1441,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PAGES_BUILD_CACHE_MAX_BYTES` | [`pages.build_cache_max_bytes`](/runtime-settings#data-retention) | `1073741824` |
 | `APP_PAGES_BUILD_LOG_MAX_BYTES` | [`pages.build_log_max_bytes`](/runtime-settings#data-retention) | `5242880` |
 | `APP_PAGES_BUILD_LOG_RETENTION` | [`pages.build_log_retention`](/runtime-settings#data-retention) | `720h` |
+| `LEVELRAIL_PROJECT_GROUP_MEMBERS_MAX` | [`projects.group_members_max`](/runtime-settings#data-retention) | `200` |
+| `LEVELRAIL_PROJECT_GROUP_NAME_MAX_LENGTH` | [`projects.group_name_max_length`](/runtime-settings#data-retention) | `64` |
+| `LEVELRAIL_PROJECT_GROUPS_MAX` | [`projects.groups_max`](/runtime-settings#data-retention) | `50` |
 | `APP_RETENTION_AI_HISTORY_DAYS` | [`retention.ai_history_days`](/runtime-settings#data-retention) | `90` |
 | `APP_ALERT_HISTORY_RETENTION` | [`retention.alert_history_days`](/runtime-settings#data-retention) | `30` |
 | `APP_RETENTION_APP_HISTORY_DAYS` | [`retention.app_history_days`](/runtime-settings#data-retention) | `90` |

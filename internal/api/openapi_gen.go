@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3133 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3138 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2809,6 +2809,11 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/projects/{id}/environments/promote-preview", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleEnvironmentPromotePreview", Description: "Clone environment (environment_clone.go): copy a whole environment's app set plus config into a brand-new environment, AbilityDeploy-gated like promote.go's own trigger route since it actually deploys real containers, not just database rows. Bulk promote (environment_promote.go): whole environment diff, then one request and one approval batch."},
 	{Method: "GET", Path: "/api/v1/projects/{id}/export", Ability: "AbilityReadSensitive", Group: "Projects / Organizations / Environments", Handler: "handleExportProject", Description: ""},
 	{Method: "POST", Path: "/api/v1/projects/{id}/export", Ability: "AbilityWriteSensitive", Group: "Projects / Organizations / Environments", Handler: "handleExportProjectArchive", Description: ".lrx archive (project_transfer.go): write:sensitive, per-app and secret checks run in the handlers."},
+	{Method: "GET", Path: "/api/v1/projects/{id}/groups", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListProjectGroups", Description: "Shared folders of apps and databases (project_groups.go); the handler checks the project ref and filters members by visibility."},
+	{Method: "POST", Path: "/api/v1/projects/{id}/groups", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleCreateProjectGroup", Description: "Appends a new, empty group at the end of the project's list."},
+	{Method: "DELETE", Path: "/api/v1/projects/{id}/groups/{groupId}", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleDeleteProjectGroup", Description: "Removes the folder; its apps and databases are kept and become ungrouped."},
+	{Method: "PATCH", Path: "/api/v1/projects/{id}/groups/{groupId}", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleUpdateProjectGroup", Description: "Renames a group and or moves it to a new position."},
+	{Method: "PUT", Path: "/api/v1/projects/{id}/groups/{groupId}/members", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetProjectGroupMembers", Description: "Replaces the group's ordered member list."},
 	{Method: "GET", Path: "/api/v1/projects/{id}/image-signing", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleGetImageSigning", Description: "Returns a project's image signature mode and trusted public keys."},
 	{Method: "PUT", Path: "/api/v1/projects/{id}/image-signing", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetImageSigning", Description: "Replaces a project's image signature mode and trusted public keys."},
 	{Method: "POST", Path: "/api/v1/projects/{id}/image-signing/verify", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleVerifyImageSigning", Description: "Checks an image against the project's keys without deploying anything."},

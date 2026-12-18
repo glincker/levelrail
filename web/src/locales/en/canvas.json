@@ -251,7 +251,40 @@
       "clear": "Clear search"
     },
     "lastDeploy": "Last deploy {{when}}",
-    "noDeploys": "No deploys yet"
+    "noDeploys": "No deploys yet",
+    "groups": {
+      "title": "Groups in {{name}}",
+      "description": "Folders for apps and databases in this project. Deleting a group keeps what is inside it.",
+      "manage": "Manage groups for {{name}}",
+      "manageShort": "Groups",
+      "nameLabel": "Group name",
+      "namePlaceholder": "New group name",
+      "create": "Add group",
+      "save": "Save",
+      "rename": "Rename {{name}}",
+      "delete": "Delete {{name}}",
+      "deleteTitle": "Delete group {{name}}?",
+      "deleteBody": "Apps and databases in it are kept and become ungrouped.",
+      "deleteConfirm": "Delete group",
+      "assign": "Group for {{name}}",
+      "ungrouped": "No group",
+      "filter": "Filter by group",
+      "all": "All groups",
+      "listLabel": "Groups",
+      "resourcesLabel": "Apps and databases",
+      "empty": {
+        "title": "No groups yet",
+        "description": "Add a group above, then file apps and databases into it."
+      },
+      "kind": {
+        "app": "App",
+        "database": "Database"
+      },
+      "count_one": "{{count}} item",
+      "count_other": "{{count}} items",
+      "more_one": "+{{count}} more",
+      "more_other": "+{{count}} more"
+    }
   },
   "sheet": {
     "tabsLabel": "Resource tabs",

@@ -1675,7 +1675,7 @@ Run "levelrail-cli apps previews pr-status <enable|disable> -h" for a verb's own
 
 ## levelrail-cli apps projects
 
-Subcommands: apps, backfill-default-env, canvas-draft-discard, canvas-draft-show, create, databases, delete, env-get, env-set, export, get, image-signing, import, list, rename, restart, restore-point, restore-points, restore-schedule, show, start, stop, topology
+Subcommands: apps, backfill-default-env, canvas-draft-discard, canvas-draft-show, create, databases, delete, env-get, env-set, export, get, groups, image-signing, import, list, rename, restart, restore-point, restore-points, restore-schedule, show, start, stop, topology
 
 ```
 Usage:
@@ -1683,6 +1683,7 @@ Usage:
   levelrail-cli apps projects list [flags]                         list projects
   levelrail-cli apps projects get <id> [flags]                     show one project
   levelrail-cli apps projects rename <id> <new-name> [flags]       rename a project
+  levelrail-cli apps projects groups <verb> ...                    folders of apps and databases (list, create, rename, move, delete, assign, unassign)
   levelrail-cli apps projects delete <id> [flags]                  delete a project
   levelrail-cli apps projects stop <id> [flags]                    stop every app and database in a project
   levelrail-cli apps projects start <id> [flags]                   start every app and database in a project
@@ -1706,6 +1707,24 @@ shared env vars sit between its organization's own shared env vars and
 any of its environments' shared env vars.
 
 Run "levelrail-cli apps projects <subcommand> -h" for a subcommand's own flags.
+```
+
+## levelrail-cli apps projects groups
+
+Subcommands: assign, create, delete, list, move, rename, unassign
+
+```
+Usage:
+  levelrail-cli apps projects groups <subcommand> ...
+
+Subcommands:
+  assign <project> <group> <app|database> <name>
+  create <project> <name>
+  delete <project> <group>
+  list <project>
+  move <project> <group> <position>
+  rename <project> <group> <new-name>
+  unassign <project> <group> <app|database> <name>
 ```
 
 ## levelrail-cli apps projects image-signing

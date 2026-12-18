@@ -252,7 +252,42 @@
       "clear": "Limpar busca"
     },
     "lastDeploy": "Último deploy {{when}}",
-    "noDeploys": "Nenhum deploy ainda"
+    "noDeploys": "Nenhum deploy ainda",
+    "groups": {
+      "title": "Grupos em {{name}}",
+      "description": "Pastas para os apps e bancos de dados deste projeto. Excluir um grupo mantém o conteúdo.",
+      "manage": "Gerenciar grupos de {{name}}",
+      "manageShort": "Grupos",
+      "nameLabel": "Nome do grupo",
+      "namePlaceholder": "Nome do novo grupo",
+      "create": "Adicionar grupo",
+      "save": "Salvar",
+      "rename": "Renomear {{name}}",
+      "delete": "Excluir {{name}}",
+      "deleteTitle": "Excluir o grupo {{name}}?",
+      "deleteBody": "Os apps e bancos de dados dentro dele são mantidos e ficam sem grupo.",
+      "deleteConfirm": "Excluir grupo",
+      "assign": "Grupo de {{name}}",
+      "ungrouped": "Sem grupo",
+      "filter": "Filtrar por grupo",
+      "all": "Todos os grupos",
+      "listLabel": "Grupos",
+      "resourcesLabel": "Apps e bancos de dados",
+      "empty": {
+        "title": "Nenhum grupo ainda",
+        "description": "Adicione um grupo acima e depois organize apps e bancos de dados nele."
+      },
+      "kind": {
+        "app": "App",
+        "database": "Banco de dados"
+      },
+      "count_one": "{{count}} item",
+      "count_many": "{{count}} de itens",
+      "count_other": "{{count}} itens",
+      "more_one": "+{{count}} a mais",
+      "more_many": "+{{count}} a mais",
+      "more_other": "+{{count}} a mais"
+    }
   },
   "sheet": {
     "tabsLabel": "Abas do recurso",

@@ -1419,6 +1419,11 @@ Endpoints for:
 | POST | /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/hold | AbilityDeploy | handleDecidePipelineRunHold |
 | GET | /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/artifacts | AbilityRead | handleListPipelineRunArtifacts |
 | GET | /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/artifacts/{aid}/download | AbilityRead | handleDownloadPipelineArtifact |
+| GET | /api/v1/projects/{id}/groups | AbilityRead | handleListProjectGroups |
+| POST | /api/v1/projects/{id}/groups | AbilityWrite | handleCreateProjectGroup |
+| PATCH | /api/v1/projects/{id}/groups/{groupId} | AbilityWrite | handleUpdateProjectGroup |
+| DELETE | /api/v1/projects/{id}/groups/{groupId} | AbilityWrite | handleDeleteProjectGroup |
+| PUT | /api/v1/projects/{id}/groups/{groupId}/members | AbilityWrite | handleSetProjectGroupMembers |
 
 ## Nodes
 

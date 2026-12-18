@@ -252,7 +252,42 @@
       "clear": "Effacer la recherche"
     },
     "lastDeploy": "Dernier déploiement {{when}}",
-    "noDeploys": "Aucun déploiement"
+    "noDeploys": "Aucun déploiement",
+    "groups": {
+      "title": "Groupes dans {{name}}",
+      "description": "Des dossiers pour les apps et bases de données de ce projet. Supprimer un groupe conserve son contenu.",
+      "manage": "Gérer les groupes de {{name}}",
+      "manageShort": "Groupes",
+      "nameLabel": "Nom du groupe",
+      "namePlaceholder": "Nom du nouveau groupe",
+      "create": "Ajouter un groupe",
+      "save": "Enregistrer",
+      "rename": "Renommer {{name}}",
+      "delete": "Supprimer {{name}}",
+      "deleteTitle": "Supprimer le groupe {{name}} ?",
+      "deleteBody": "Les apps et bases de données qu'il contient sont conservées et n'ont plus de groupe.",
+      "deleteConfirm": "Supprimer le groupe",
+      "assign": "Groupe de {{name}}",
+      "ungrouped": "Aucun groupe",
+      "filter": "Filtrer par groupe",
+      "all": "Tous les groupes",
+      "listLabel": "Groupes",
+      "resourcesLabel": "Apps et bases de données",
+      "empty": {
+        "title": "Aucun groupe pour l'instant",
+        "description": "Ajoutez un groupe ci-dessus, puis rangez-y des apps et bases de données."
+      },
+      "kind": {
+        "app": "App",
+        "database": "Base de données"
+      },
+      "count_one": "{{count}} élément",
+      "count_many": "{{count}} d'éléments",
+      "count_other": "{{count}} éléments",
+      "more_one": "+{{count}} de plus",
+      "more_many": "+{{count}} de plus",
+      "more_other": "+{{count}} de plus"
+    }
   },
   "sheet": {
     "tabsLabel": "Onglets de la ressource",

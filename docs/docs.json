@@ -399,6 +399,7 @@
               "asset-buckets",
               "network-shares",
               "log-explorer",
+              "log-search-syntax",
               "custom-dashboards",
               "tracing",
               "otlp-ingest",

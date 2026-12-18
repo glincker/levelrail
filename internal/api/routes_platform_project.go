@@ -69,6 +69,12 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/projects/{id}/canvas-draft", rt.requireAbility(AbilityRead, rt.handleGetCanvasDraft))
 	mux.HandleFunc("PUT /api/v1/projects/{id}/canvas-draft", rt.requireAbility(AbilityWrite, rt.handlePutCanvasDraft))
 	mux.HandleFunc("DELETE /api/v1/projects/{id}/canvas-draft", rt.requireAbility(AbilityWrite, rt.handleDeleteCanvasDraft))
+	// Shared folders of apps and databases (project_groups.go); the handler checks the project ref and filters members by visibility.
+	mux.HandleFunc("GET /api/v1/projects/{id}/groups", rt.requireAbility(AbilityRead, rt.handleListProjectGroups))
+	mux.HandleFunc("POST /api/v1/projects/{id}/groups", rt.requireAbility(AbilityWrite, rt.handleCreateProjectGroup))
+	mux.HandleFunc("PATCH /api/v1/projects/{id}/groups/{groupId}", rt.requireAbility(AbilityWrite, rt.handleUpdateProjectGroup))
+	mux.HandleFunc("DELETE /api/v1/projects/{id}/groups/{groupId}", rt.requireAbility(AbilityWrite, rt.handleDeleteProjectGroup))
+	mux.HandleFunc("PUT /api/v1/projects/{id}/groups/{groupId}/members", rt.requireAbility(AbilityWrite, rt.handleSetProjectGroupMembers))
 	// Service graph and ordered deploy or rollback of the whole project (project_services.go): the plan is the default, apply runs it.
 	mux.HandleFunc("GET /api/v1/projects/{id}/services", rt.requireAbility(AbilityRead, rt.handleGetProjectServices))
 	mux.HandleFunc("POST /api/v1/projects/{id}/deploy", rt.requireAbility(AbilityWrite, rt.handleProjectDeploy))

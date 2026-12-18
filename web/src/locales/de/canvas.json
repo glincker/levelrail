@@ -251,7 +251,40 @@
       "clear": "Suche löschen"
     },
     "lastDeploy": "Letztes Deployment {{when}}",
-    "noDeploys": "Noch keine Deployments"
+    "noDeploys": "Noch keine Deployments",
+    "groups": {
+      "title": "Gruppen in {{name}}",
+      "description": "Ordner für Apps und Datenbanken in diesem Projekt. Beim Löschen einer Gruppe bleibt der Inhalt erhalten.",
+      "manage": "Gruppen für {{name}} verwalten",
+      "manageShort": "Gruppen",
+      "nameLabel": "Gruppenname",
+      "namePlaceholder": "Neuer Gruppenname",
+      "create": "Gruppe hinzufügen",
+      "save": "Speichern",
+      "rename": "{{name}} umbenennen",
+      "delete": "{{name}} löschen",
+      "deleteTitle": "Gruppe {{name}} löschen?",
+      "deleteBody": "Enthaltene Apps und Datenbanken bleiben erhalten und sind danach ohne Gruppe.",
+      "deleteConfirm": "Gruppe löschen",
+      "assign": "Gruppe für {{name}}",
+      "ungrouped": "Keine Gruppe",
+      "filter": "Nach Gruppe filtern",
+      "all": "Alle Gruppen",
+      "listLabel": "Gruppen",
+      "resourcesLabel": "Apps und Datenbanken",
+      "empty": {
+        "title": "Noch keine Gruppen",
+        "description": "Füge oben eine Gruppe hinzu und ordne dann Apps und Datenbanken zu."
+      },
+      "kind": {
+        "app": "App",
+        "database": "Datenbank"
+      },
+      "count_one": "{{count}} Eintrag",
+      "count_other": "{{count}} Einträge",
+      "more_one": "+{{count}} weitere",
+      "more_other": "+{{count}} weitere"
+    }
   },
   "sheet": {
     "tabsLabel": "Ressourcen-Tabs",

@@ -250,7 +250,38 @@
       "clear": "検索をクリア"
     },
     "lastDeploy": "最終デプロイ {{when}}",
-    "noDeploys": "デプロイはまだありません"
+    "noDeploys": "デプロイはまだありません",
+    "groups": {
+      "title": "{{name}} のグループ",
+      "description": "このプロジェクトのアプリとデータベースをまとめるフォルダです。グループを削除しても中身は残ります。",
+      "manage": "{{name}} のグループを管理",
+      "manageShort": "グループ",
+      "nameLabel": "グループ名",
+      "namePlaceholder": "新しいグループ名",
+      "create": "グループを追加",
+      "save": "保存",
+      "rename": "{{name}} の名前を変更",
+      "delete": "{{name}} を削除",
+      "deleteTitle": "グループ {{name}} を削除しますか?",
+      "deleteBody": "中のアプリとデータベースは残り、グループなしになります。",
+      "deleteConfirm": "グループを削除",
+      "assign": "{{name}} のグループ",
+      "ungrouped": "グループなし",
+      "filter": "グループで絞り込む",
+      "all": "すべてのグループ",
+      "listLabel": "グループ",
+      "resourcesLabel": "アプリとデータベース",
+      "empty": {
+        "title": "グループはまだありません",
+        "description": "上でグループを追加し、アプリとデータベースを振り分けます。"
+      },
+      "kind": {
+        "app": "アプリ",
+        "database": "データベース"
+      },
+      "count_other": "{{count}} 件",
+      "more_other": "ほか {{count}} 件"
+    }
   },
   "sheet": {
     "tabsLabel": "リソースのタブ",

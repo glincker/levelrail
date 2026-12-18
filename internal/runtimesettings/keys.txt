@@ -1180,6 +1180,9 @@ projects.default_environment
 projects.default_environment_name
 projects.deploy.health_poll_seconds
 projects.deploy.health_timeout_seconds
+projects.group_members_max
+projects.group_name_max_length
+projects.groups_max
 projects.import_max_bytes
 projects.import_max_concurrent
 projects.import_max_concurrent_global

@@ -250,7 +250,38 @@
       "clear": "清除搜索"
     },
     "lastDeploy": "最近部署 {{when}}",
-    "noDeploys": "尚无部署"
+    "noDeploys": "尚无部署",
+    "groups": {
+      "title": "{{name}} 中的分组",
+      "description": "用于整理本项目应用和数据库的文件夹。删除分组不会删除其中的内容。",
+      "manage": "管理 {{name}} 的分组",
+      "manageShort": "分组",
+      "nameLabel": "分组名称",
+      "namePlaceholder": "新分组名称",
+      "create": "添加分组",
+      "save": "保存",
+      "rename": "重命名 {{name}}",
+      "delete": "删除 {{name}}",
+      "deleteTitle": "删除分组 {{name}}?",
+      "deleteBody": "其中的应用和数据库会保留,变为未分组。",
+      "deleteConfirm": "删除分组",
+      "assign": "{{name}} 的分组",
+      "ungrouped": "未分组",
+      "filter": "按分组筛选",
+      "all": "全部分组",
+      "listLabel": "分组",
+      "resourcesLabel": "应用和数据库",
+      "empty": {
+        "title": "还没有分组",
+        "description": "先在上方添加分组,再把应用和数据库归入其中。"
+      },
+      "kind": {
+        "app": "应用",
+        "database": "数据库"
+      },
+      "count_other": "{{count}} 项",
+      "more_other": "另有 {{count}} 项"
+    }
   },
   "sheet": {
     "tabsLabel": "资源标签页",
