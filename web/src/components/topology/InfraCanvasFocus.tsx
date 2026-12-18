@@ -8,6 +8,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { TONE } from '@/components/kit/tone'
+import { useFocusRestore } from '@/hooks/useFocusRestore'
 import type { ProjectTopologyNode } from '../../types/projectTopology'
 import {
   NODE_HEIGHT,
@@ -79,6 +80,9 @@ export function InfraCanvasNodePopover({
 }) {
   const { t } = useTranslation(['infraCanvas', 'canvas'])
   const status = topologyStatus(node.kind, node.facts, t)
+  useFocusRestore(true, {
+    inside: (el) => el.closest('[data-slot="popover-content"]') !== null,
+  })
   let owner: ProjectTopologyNode | undefined
   if (node.kind === 'domain') {
     for (const e of edges) {

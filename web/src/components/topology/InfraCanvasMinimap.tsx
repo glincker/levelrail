@@ -45,6 +45,26 @@ function InfraCanvasMinimapBase({
 }) {
   const { t } = useTranslation('infraCanvas')
   const rectRef = useRef<SVGRectElement>(null)
+  const frame = useRef(0)
+  const latest = useRef<Point | null>(null)
+  // Read once on pointer down so drag moves never force layout.
+  const svgRect = useRef<DOMRect | null>(null)
+  // Drag moves are coalesced to one camera commit per animation frame.
+  const center = (world: Point, now = false) => {
+    latest.current = world
+    if (now) {
+      cancelAnimationFrame(frame.current)
+      frame.current = 0
+      onCenter(world)
+      return
+    }
+    if (frame.current) return
+    frame.current = requestAnimationFrame(() => {
+      frame.current = 0
+      if (latest.current) onCenter(latest.current)
+    })
+  }
+  useEffect(() => () => cancelAnimationFrame(frame.current), [])
   // A pan only moves the layer, so the window rect is written here per frame.
   useEffect(
     () =>
@@ -82,7 +102,7 @@ function InfraCanvasMinimapBase({
   const offX = (W - (maxX - minX) * scale) / 2
   const offY = (H - (maxY - minY) * scale) / 2
   const toWorld = (e: PointerEvent<SVGSVGElement>): Point => {
-    const r = e.currentTarget.getBoundingClientRect()
+    const r = svgRect.current ?? e.currentTarget.getBoundingClientRect()
     return {
       x: minX + (e.clientX - r.left - offX) / scale,
       y: minY + (e.clientY - r.top - offY) / scale,
@@ -99,10 +119,15 @@ function InfraCanvasMinimapBase({
       onPointerDown={(e) => {
         e.stopPropagation()
         e.currentTarget.setPointerCapture(e.pointerId)
-        onCenter(toWorld(e))
+        svgRect.current = e.currentTarget.getBoundingClientRect()
+        center(toWorld(e), true)
       }}
       onPointerMove={(e) => {
-        if (e.buttons === 1) onCenter(toWorld(e))
+        if (e.buttons === 1) center(toWorld(e))
+      }}
+      onPointerUp={(e) => {
+        center(toWorld(e), true)
+        svgRect.current = null
       }}
     >
       <g

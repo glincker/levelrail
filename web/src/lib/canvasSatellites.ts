@@ -56,7 +56,7 @@ const NONE: Satellites = {
 }
 
 // Counts use the unfiltered edges so a hidden app still makes a database shared.
-// A domain is a badge only with one routing edge to one app, no shared cert,
+// A domain is a badge only with one routing edge to one app, no multi-host cert,
 // and not popped out; every other domain keeps its own card.
 export function classifySatellites(
   graph: ProjectTopologyGraph,
@@ -85,7 +85,10 @@ export function classifySatellites(
     if (n.kind === 'domain') {
       const only = edges.length === 1 ? edges[0] : undefined
       if (only?.kind !== 'routing' || only.from !== n.id) continue
-      if (popped.has(n.id) || (n.facts?.cert_shared_count ?? 1) > 1) continue
+      // A wildcard cert shared by sibling hosts is normal, not a reason for a card.
+      const shared =
+        !n.facts?.cert_wildcard && (n.facts?.cert_shared_count ?? 1) > 1
+      if (popped.has(n.id) || shared) continue
       if (byId.get(only.to)?.kind !== 'app') continue
       const list = badges.get(only.to) ?? []
       list.push(n)

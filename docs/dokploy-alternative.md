@@ -32,7 +32,7 @@ sudo sh install.sh
     Each extra server runs a small agent that dials out to the control plane with mutual TLS. Cordon and drain relocate containers between real Docker daemons.
   </Card>
   <Card title="Observability is core">
-    Metrics, full-text logs, crashloop detection with the last log lines, and alerts to 18 notification channel kinds all ship in the box, with no extra stack to install.
+    Metrics, full-text logs, crashloop detection with the last log lines, and alerts to 20 notification channel kinds all ship in the box, with no extra stack to install.
   </Card>
 </CardGroup>
 

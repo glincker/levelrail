@@ -58,6 +58,12 @@ export function computeNiceYDomain(
     return [domainMin, domainMax]
   }
 
+  // A byte range thinner than 5% of its top would print one label on every tick.
+  if (unit === 'bytes' && max > 0 && max - min < max * 0.05) {
+    const pad = Math.max(max * 0.05, 1024)
+    return [Math.max(0, (min + max) / 2 - pad), (min + max) / 2 + pad]
+  }
+
   // For bytes/count, similar headroom logic.
   if (min === max) {
     if (max === 0) return [0, 100]
@@ -137,4 +143,20 @@ function formatByteValue(value: number): string {
   const sign = value < 0 ? '-' : ''
   const decimals = unitIndex > 0 && v < 10 ? 1 : 0
   return `${sign}${v.toFixed(decimals)} ${units[unitIndex]}`
+}
+
+// Evenly spaced ticks whose printed labels are all different: fewer ticks
+// are tried until they are, down to one in the middle of a tiny range.
+export function distinctTicks(
+  domain: [number, number],
+  format: (value: number) => string,
+  count: number = 5,
+): number[] {
+  const [min, max] = domain
+  for (let n = count; n >= 2; n--) {
+    const step = (max - min) / (n - 1)
+    const ticks = Array.from({ length: n }, (_, i) => min + i * step)
+    if (new Set(ticks.map(format)).size === n) return ticks
+  }
+  return [(min + max) / 2]
 }

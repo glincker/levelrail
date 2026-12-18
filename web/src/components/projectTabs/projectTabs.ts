@@ -13,3 +13,5 @@ export function projectPanelTab(
 export function pickPanelApp(names: string[], picked: string): string {
   return names.includes(picked) ? picked : (names[0] ?? '')
 }
+
+// ref: 140ae8545458

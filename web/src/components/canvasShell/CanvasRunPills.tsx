@@ -11,8 +11,7 @@ import {
   type ProjectRunResponse,
 } from '../../queries/projectServices'
 
-const PILL =
-  'rounded-xl border border-border bg-card/95 p-1 shadow-md backdrop-blur supports-[backdrop-filter]:bg-card/80'
+const PILL = 'rounded-xl border border-border bg-card/95 p-1 shadow-md'
 
 // Deploy all and Roll back all as a floating pill; the plan is previewed before it applies.
 export function CanvasRunPills({ projectId }: { projectId: string }) {

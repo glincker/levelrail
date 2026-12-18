@@ -33,6 +33,7 @@ import {
   CAMERA_FOCUS_MS,
   CAMERA_FOCUS_SCALE,
 } from '../lib/canvasCameraConfig'
+import { CANVAS_SCALE_VAR } from '../lib/canvasHitArea'
 import { cubicBezier, focusViewport, runTween } from '../lib/canvasCamera'
 import { shouldUploadLocal } from '../lib/canvasLayoutSave'
 import type { CanvasLayoutSync } from './useCanvasLayoutSync'
@@ -113,6 +114,7 @@ export function useInfraCanvas(
   )
   const savedRef = useRef(saved)
   const movedIds = useRef(new Set<string>())
+  const moveFrame = useRef(0)
   const adopted = useRef('')
   // Auto-fit follows the graph until the user pans, zooms or drags a node.
   const [touched, setTouched] = useState(false)
@@ -146,6 +148,8 @@ export function useInfraCanvas(
       const el = layerRef.current
       if (el) {
         el.style.transform = `translate3d(${v.x}px, ${v.y}px, 0) scale(${v.scale})`
+        // Controls read this to size touch hit areas without a React commit per frame.
+        el.style.setProperty(CANVAS_SCALE_VAR, String(v.scale))
       }
       watchers.current.forEach((fn) => fn(v))
     },
@@ -252,6 +256,8 @@ export function useInfraCanvas(
     window.clearTimeout(timer.current)
   }, [cancelTween])
 
+  const rectCache = useRef<DOMRect | null>(null)
+
   const endPan = useCallback(() => {
     gesture.current = false
     settle()
@@ -260,12 +266,24 @@ export function useInfraCanvas(
   useEffect(() => {
     const el = containerRef.current
     if (!el) return
-    const measure = () =>
+    const measure = () => {
+      rectCache.current = el.getBoundingClientRect()
       setSize({ width: el.clientWidth, height: el.clientHeight })
+    }
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(el)
-    return () => ro.disconnect()
+    // Scrolling moves the box without resizing it, so refresh the cached rect.
+    const refresh = () => {
+      rectCache.current = el.getBoundingClientRect()
+    }
+    window.addEventListener('scroll', refresh, { capture: true, passive: true })
+    window.addEventListener('resize', refresh)
+    return () => {
+      ro.disconnect()
+      window.removeEventListener('scroll', refresh, { capture: true })
+      window.removeEventListener('resize', refresh)
+    }
   }, [containerRef])
 
   if (fitInputs[0] !== positions || fitInputs[1] !== size) {
@@ -286,7 +304,7 @@ export function useInfraCanvas(
     const onWheel = (e: WheelEvent) => {
       e.preventDefault()
       const v = live.current
-      const rect = el.getBoundingClientRect()
+      const rect = rectCache.current ?? el.getBoundingClientRect()
       if (e.ctrlKey || e.metaKey) {
         const anchor = { x: e.clientX - rect.left, y: e.clientY - rect.top }
         moveLive({
@@ -422,11 +440,21 @@ export function useInfraCanvas(
     setTouched(true)
     movedIds.current.add(id)
     savedRef.current = { ...savedRef.current, [id]: to }
-    setSaved(savedRef.current)
+    // One state commit per frame however many pointer moves arrive.
+    if (moveFrame.current) return
+    moveFrame.current = requestAnimationFrame(() => {
+      moveFrame.current = 0
+      setSaved(savedRef.current)
+    })
   }, [])
 
   // Drag end: cache locally and queue only the moved ids for the server.
   const persist = useCallback(() => {
+    if (moveFrame.current) {
+      cancelAnimationFrame(moveFrame.current)
+      moveFrame.current = 0
+    }
+    setSaved(savedRef.current)
     writeSaved(projectId, phoneRows, savedRef.current)
     for (const id of movedIds.current) {
       const to = savedRef.current[id]

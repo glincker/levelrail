@@ -20,3 +20,5 @@ export function middleEllipsis(label: string, max = LABEL_MAX): string {
   const head = Math.round(keep * HEAD_SHARE)
   return `${label.slice(0, head)}…${label.slice(label.length - (keep - head))}`
 }
+
+// ref: 2d04cb70ad17

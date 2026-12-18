@@ -389,6 +389,24 @@ export function nodeIntersects(p: Point, rect: Rect): boolean {
   )
 }
 
+// Nodes with a position that sit outside the culling rect. An unmeasured
+// canvas or an unplaced node never counts, so a fit view reports zero.
+export function countOffscreen(
+  nodes: readonly ProjectTopologyNode[],
+  positions: CanvasPositions,
+  rect: Rect,
+  size: { width: number; height: number },
+  skip: ReadonlySet<string>,
+): number {
+  if (size.width === 0 || size.height === 0) return 0
+  let n = 0
+  for (const node of nodes) {
+    const p = positions[node.id]
+    if (p && !skip.has(node.id) && !nodeIntersects(p, rect)) n++
+  }
+  return n
+}
+
 export function healthOf(node: ProjectTopologyNode): CanvasHealth {
   const s = node.status
   if (!s) return 'idle'
@@ -534,6 +552,8 @@ export const GROUP_PAD = 20
 export const GROUP_HEADER = 32
 // Room under the last row for the deploy strip some apps carry.
 export const GROUP_FOOT = 56
+// Small pad when no member carries a strip.
+export const GROUP_FOOT_PLAIN = 8
 export const groupNodeId = (id: string) => `group:${id}`
 
 // Members map to topology ids (kind:name); stale or hidden ones and empty groups drop out.
@@ -596,6 +616,7 @@ export function groupFrames(
   positions: CanvasPositions,
   nodes: ReadonlyMap<string, ProjectTopologyNode>,
   collapsed: ReadonlySet<string>,
+  stripIds: ReadonlySet<string> = new Set(),
 ): GroupFrame[] {
   const out: GroupFrame[] = []
   for (const d of defs) {
@@ -608,6 +629,9 @@ export function groupFrames(
     const maxX = Math.max(...pts.map((p) => p.x)) + NODE_WIDTH
     const maxY = Math.max(...pts.map((p) => p.y)) + NODE_HEIGHT
     const isCollapsed = collapsed.has(d.id)
+    const foot = d.memberIds.some((id) => stripIds.has(id))
+      ? GROUP_FOOT
+      : GROUP_FOOT_PLAIN
     const health = worstHealth(
       d.memberIds.flatMap((id) => {
         const n = nodes.get(id)
@@ -626,7 +650,7 @@ export function groupFrames(
             x: minX - GROUP_PAD,
             y: minY - GROUP_PAD - GROUP_HEADER,
             width: maxX - minX + GROUP_PAD * 2,
-            height: maxY - minY + GROUP_PAD * 2 + GROUP_HEADER + GROUP_FOOT,
+            height: maxY - minY + GROUP_PAD * 2 + GROUP_HEADER + foot,
           },
     })
   }

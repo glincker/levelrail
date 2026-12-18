@@ -54,6 +54,19 @@ func TestProjectGroupStore(t *testing.T) {
 	if err != nil || len(g1.Members) != 1 || g1.Members[0].Name != "api" || g1.Members[0].Position != 0 {
 		t.Fatalf("g1 after move = %+v %v", g1, err)
 	}
+	// A deleted and recreated app of the same name must not rejoin its old group.
+	if err := db.DeleteDesiredService(ctx, "api"); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveDesiredService(ctx, DesiredService{Name: "api", Image: "nginx:1", ProjectID: "p1"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.UpdateServiceProject(ctx, "api", "p1"); err != nil {
+		t.Fatal(err)
+	}
+	if g1, err = db.GetProjectGroup(ctx, "p1", "g1"); err != nil || len(g1.Members) != 0 {
+		t.Fatalf("recreated app rejoined its old group: %+v %v", g1, err)
+	}
 	if _, err := db.UpdateProjectGroup(ctx, "p1", "g2", nil, new(int), now); err != nil {
 		t.Fatal(err)
 	}

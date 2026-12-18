@@ -18,7 +18,7 @@ import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import { useShellMode } from '../../hooks/useViewMode'
 
 const DOCK_BUTTON =
-  'inline-flex size-10 items-center justify-center rounded-lg text-muted-foreground outline-hidden transition-colors hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none [&_svg]:size-5'
+  'inline-flex size-10 max-md:size-11 items-center justify-center rounded-lg text-muted-foreground outline-hidden transition-colors hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none [&_svg]:size-5'
 
 interface DockEntry {
   key: string

@@ -54,7 +54,8 @@
     "resetLayout": "Reset layout",
     "infra": "Infra",
     "zoomLevel": "Zoom {{percent}} percent",
-    "hidden": "{{count}} resources are offscreen and not drawn until you pan to them.",
+    "hidden_one": "{{count}} more outside the view",
+    "hidden_other": "{{count}} more outside the view",
     "zoomBar": "Zoom",
     "zoomReset": "Reset zoom to 100 percent",
     "zoomPercent": "{{percent}}%",
@@ -268,5 +269,11 @@
     "buttonHidden": "Layers, {{hidden}} hidden",
     "buttonHiddenFailing": "Layers, {{hidden}} hidden, {{failing}} failing",
     "showAll": "Show all"
+  },
+  "announce": {
+    "failed": "Failed: {{names}}",
+    "recovered": "Recovered: {{names}}",
+    "more_one": "{{names}} and {{count}} more",
+    "more_other": "{{names}} and {{count}} more"
   }
 }

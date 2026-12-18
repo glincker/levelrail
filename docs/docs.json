@@ -458,6 +458,7 @@
               "workload-identity",
               "credential-broker",
               "encryption-view",
+              "what-is-encrypted",
               "security-center",
               "compliance-evidence",
               "emergency-access",

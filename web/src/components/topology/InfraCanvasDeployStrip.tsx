@@ -2,9 +2,14 @@ import { memo, useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { RotateCcwGlassIcon } from '@thesvg/ui-react'
+import {
+  CheckGlassIcon,
+  RotateCcwGlassIcon,
+  XGlassIcon,
+} from '@thesvg/ui-react'
 import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
+import { COARSE_HIT } from '../../lib/canvasHitArea'
 import { TONE } from '@/components/kit/tone'
 import { deployPhasesQueryOptions } from '../../queries/deployPhases'
 import { useDeploymentMutations } from '../../queries/deployments'
@@ -15,6 +20,7 @@ import { StepUpDialog } from '../env/StepUpDialog'
 import { formatDateTime } from '@/lib/formatDate'
 import {
   foldStages,
+  stripVisible,
   STAGES,
   type CanvasDeployState,
   type StageStatus,
@@ -44,10 +50,22 @@ function Stages({ deployId }: { deployId: string }) {
     >
       {STAGES.map((key) => (
         <li key={key} className="flex shrink-0 items-center gap-1">
-          <span
-            aria-hidden="true"
-            className={cn('size-1.5 rounded-full', DOT[stages[key]])}
-          />
+          {stages[key] === 'done' ? (
+            <CheckGlassIcon
+              aria-hidden="true"
+              className={cn('size-3', TONE.success.text)}
+            />
+          ) : stages[key] === 'failed' ? (
+            <XGlassIcon
+              aria-hidden="true"
+              className={cn('size-3', TONE.danger.text)}
+            />
+          ) : (
+            <span
+              aria-hidden="true"
+              className={cn('size-1.5 rounded-full', DOT[stages[key]])}
+            />
+          )}
           <span className={stages[key] === 'running' ? 'text-foreground' : ''}>
             {t(`stages.${key}`)}
           </span>
@@ -128,7 +146,8 @@ function Rollback({ app, to }: { app: string; to: string }) {
           run()
         }}
         className={cn(
-          'ml-auto flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-disabled:opacity-50',
+          COARSE_HIT,
+          'relative ml-auto flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-disabled:opacity-50',
           armed
             ? 'bg-destructive text-white'
             : 'text-foreground hover:bg-muted',
@@ -174,7 +193,7 @@ function InfraCanvasDeployStripBase({
 }) {
   const { t } = useTranslation('infraCanvas')
   const ref = useRef<HTMLDivElement>(null)
-  const shown = !!state.runningId || state.failed || state.awaitingApproval
+  const shown = stripVisible(state)
   // World coordinates are dynamic per node, so the transform goes through the ref.
   useLayoutEffect(() => {
     const el = ref.current

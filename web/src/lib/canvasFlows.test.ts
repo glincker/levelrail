@@ -8,6 +8,7 @@ import {
   connectEnvVar,
   deployState,
   failingPath,
+  stripVisible,
   suggestHost,
 } from './canvasFlows'
 
@@ -54,5 +55,25 @@ describe('deployState approval and last deploy', () => {
     const s = deployState(rows)
     expect(s?.awaitingApproval).toBe(true)
     expect(s?.lastDeployAt).toBe('2026-12-01T00:05:00Z')
+  })
+})
+
+describe('stripVisible', () => {
+  it('draws no strip for a quiet success, so no foot is added', () => {
+    expect(stripVisible(undefined)).toBe(false)
+    expect(
+      stripVisible({
+        failed: false,
+        awaitingApproval: false,
+        lastDeployAt: '2026-12-01T00:00:00Z',
+      }),
+    ).toBe(false)
+  })
+  it('draws for running, failed or held deploys', () => {
+    expect(
+      stripVisible({ failed: false, awaitingApproval: false, runningId: 'a' }),
+    ).toBe(true)
+    expect(stripVisible({ failed: true, awaitingApproval: false })).toBe(true)
+    expect(stripVisible({ failed: false, awaitingApproval: true })).toBe(true)
   })
 })

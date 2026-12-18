@@ -1,9 +1,14 @@
 import { memo, useCallback, useLayoutEffect, useRef } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronDownGlassIcon, FolderGlassIcon } from '@thesvg/ui-react'
+import {
+  ChevronDownGlassIcon,
+  CircleXGlassIcon,
+  FolderGlassIcon,
+} from '@thesvg/ui-react'
 import { TONE } from '@/components/kit/tone'
 import { cn } from '@/lib/utils'
+import { coarseRectHeight } from '../../lib/canvasHitArea'
 import {
   GROUP_HEADER,
   LOD_COMPACT_SCALE,
@@ -95,7 +100,10 @@ function InfraCanvasGroupsBase({ frames, scale, onToggle }: Props) {
                   width={f.rect.width}
                   height={GROUP_HEADER}
                   rx={12}
-                  className="fill-transparent stroke-transparent"
+                  className={cn(
+                    'fill-transparent stroke-transparent',
+                    coarseRectHeight(GROUP_HEADER),
+                  )}
                 />
                 <ChevronDownGlassIcon
                   x={f.rect.x + 10}
@@ -162,10 +170,17 @@ function InfraCanvasGroupsBase({ frames, scale, onToggle }: Props) {
               </span>
             </span>
           ) : null}
-          <span
-            className={cn('size-2.5 shrink-0 rounded-full', DOT[f.health])}
-            aria-hidden="true"
-          />
+          {f.health === 'failed' ? (
+            <CircleXGlassIcon
+              className={cn('size-4 shrink-0', TONE.danger.text)}
+              aria-hidden="true"
+            />
+          ) : (
+            <span
+              className={cn('size-2.5 shrink-0 rounded-full', DOT[f.health])}
+              aria-hidden="true"
+            />
+          )}
         </button>
       ))}
     </>

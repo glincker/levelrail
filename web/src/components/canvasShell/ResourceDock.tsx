@@ -9,6 +9,7 @@ import {
 import { PinGlassIcon, XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import {
   SHEET_KEY_STEP,
@@ -59,6 +60,8 @@ export function ResourceDock({
   children,
 }: DockProps) {
   const t = useUntypedNamespaceT('canvas')
+  const wide = useMediaQuery(SHEET_DOCK_QUERY)
+  const modal = !wide
   const boxRef = useRef<HTMLElement>(null)
   const gripRef = useRef<HTMLDivElement>(null)
   const width = useRef(0)
@@ -87,6 +90,8 @@ export function ResourceDock({
 
   useLayoutEffect(() => {
     apply(readSheetWidth())
+    // The opener gets focus back on close, so a keyboard user keeps their place.
+    const opener = document.activeElement as HTMLElement | null
     boxRef.current?.focus({ preventScroll: true })
     const onResize = () =>
       apply(clampSheetWidth(width.current, window.innerWidth))
@@ -94,13 +99,34 @@ export function ResourceDock({
     return () => {
       window.removeEventListener('resize', onResize)
       document.documentElement.style.removeProperty(SHEET_DOCK_VAR)
+      if (opener && opener !== document.body && opener.isConnected)
+        opener.focus({ preventScroll: true })
     }
   }, [])
+
+  // Below md the sheet is modal: everything beside it is inert so focus cannot leave.
+  useEffect(() => {
+    if (!modal) return
+    const box = boxRef.current
+    const parent = box?.parentElement
+    if (!box || !parent) return
+    const muted: HTMLElement[] = []
+    for (const el of Array.from(parent.children)) {
+      if (el === box || !(el instanceof HTMLElement) || el.inert) continue
+      el.inert = true
+      muted.push(el)
+    }
+    return () => {
+      for (const el of muted) el.inert = false
+    }
+  }, [modal])
 
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return
-      if ((e.target as HTMLElement | null)?.closest(EDITING)) return
+      const guard = (e.target as HTMLElement | null)?.closest(EDITING)
+      // The modal sheet itself matches aria-modal, so it must not block its own Escape.
+      if (guard && guard !== boxRef.current) return
       closeRef.current()
     }
     document.addEventListener('keydown', onKey)
@@ -137,6 +163,8 @@ export function ResourceDock({
     <aside
       ref={boxRef}
       tabIndex={-1}
+      role={modal ? 'dialog' : undefined}
+      aria-modal={modal ? true : undefined}
       aria-label={t('sheet.label', { name: title })}
       className="fixed z-50 flex min-w-0 flex-col border-border bg-card text-card-foreground shadow-xl outline-hidden max-md:inset-x-0 max-md:bottom-0 max-md:h-[85vh] max-md:rounded-t-2xl max-md:border-t md:top-14 md:right-3 md:bottom-3 md:w-[min(var(--sheet-w),calc(100vw-1.5rem))] md:rounded-2xl md:border md:shadow-2xl motion-safe:animate-in motion-safe:duration-200 max-md:motion-safe:slide-in-from-bottom md:motion-safe:slide-in-from-right"
     >
@@ -205,7 +233,7 @@ export function ResourceDock({
                 type="button"
                 aria-current={entry.key === activeKey ? 'true' : undefined}
                 onClick={() => onPick(entry.key)}
-                className="min-w-0 truncate rounded-md py-1 pr-1 pl-2 outline-hidden hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                className="min-w-0 truncate rounded-md py-1 pr-1 pl-2 outline-hidden max-md:min-h-11 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {entry.label}
               </button>
@@ -213,7 +241,7 @@ export function ResourceDock({
                 type="button"
                 aria-label={t('sheet.closeTab', { name: entry.label })}
                 onClick={() => (onCloseEntry ?? closeRef.current)(entry.key)}
-                className="rounded-md p-1 outline-hidden hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex items-center justify-center rounded-md p-1 outline-hidden hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring max-md:min-h-11 max-md:min-w-11"
               >
                 <XGlassIcon className="size-3" aria-hidden="true" />
               </button>

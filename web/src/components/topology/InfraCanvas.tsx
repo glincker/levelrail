@@ -40,12 +40,15 @@ import {
   type LayoutNotice,
 } from '../../hooks/useCanvasLayoutSync'
 import { useCanvasPinch } from '../../hooks/useCanvasPinch'
+import { useCanvasHealthAnnouncer } from '../../hooks/useCanvasHealthAnnouncer'
 import { useCanvasDeployState } from '../../hooks/useCanvasDeployState'
-import { failingPath } from '../../lib/canvasFlows'
+import { failingPath, stripVisible } from '../../lib/canvasFlows'
 import { failDenseNodes } from '../../lib/canvasFailDensity'
 import { InfraCanvasDeployStrip } from './InfraCanvasDeployStrip'
 import { useCanvasNodeFacts } from '../../hooks/useCanvasNodeFacts'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
+import { useFocusRestore } from '../../hooks/useFocusRestore'
+import { useStableCallback } from '../../hooks/useStableCallback'
 import { useScreenWakeLock, type MapMode } from '../../hooks/useMapMode'
 import {
   bandLayout,
@@ -62,6 +65,7 @@ import {
   groupNodeId,
   healthOf,
   lodOf,
+  countOffscreen,
   nodeIntersects,
   orderForGroups,
   visibleWorldRect,
@@ -122,7 +126,7 @@ const SHEET_PAN_MARGIN = 24
 
 const PAN_STEP = 80
 const FLOAT_BAR =
-  'flex items-center gap-0.5 max-sm:max-w-full max-sm:flex-wrap rounded-xl border border-border bg-card/95 p-1 shadow-md backdrop-blur supports-[backdrop-filter]:bg-card/80'
+  'flex items-center gap-0.5 max-sm:max-w-full max-sm:flex-wrap rounded-xl border border-border bg-card/95 p-1 shadow-md'
 
 export const PALETTE_MIME = 'application/x-levelrail-canvas'
 export const DOMAIN_MIME = 'application/x-levelrail-canvas-domain'
@@ -203,12 +207,33 @@ export function InfraCanvas({
   const containerRef = useRef<HTMLDivElement>(null)
   const layerRef = useRef<HTMLDivElement>(null)
   const [showMap, setShowMap] = useState(true)
+  const [zoomNote, setZoomNote] = useState(false)
   const [pinned, setPinned] = useState(false)
   const [tab, setTab] = useState<InspectorTab | null>(() =>
     viewContext ? inspectorTabFromContext(viewContext) : null,
   )
   const reducedMotion = usePrefersReducedMotion()
   const wall = mapMode === 'wall'
+  // Leaving the wall returns focus to the mode choice that opened it.
+  useFocusRestore(wall, {
+    fallback: '[role="radiogroup"] [role="radio"][aria-checked="true"]',
+  })
+  // A focused card stays mounted while panned offscreen, or focus would vanish.
+  const [focusedCardId, setFocusedCardId] = useState<string | null>(null)
+  useEffect(() => {
+    const root = containerRef.current
+    if (!root) return
+    const onIn = (e: FocusEvent) => {
+      const t = e.target
+      const id =
+        t instanceof Element &&
+        root.contains(t) &&
+        t.getAttribute('data-node-id')
+      setFocusedCardId(id || null)
+    }
+    document.addEventListener('focusin', onIn)
+    return () => document.removeEventListener('focusin', onIn)
+  }, [])
   const locked = mapMode !== 'edit'
   const layerCtl = useCanvasLayers(wall)
   const showEmpty = showEmptyFor(layerCtl.state, !locked)
@@ -304,6 +329,8 @@ export function InfraCanvas({
     () => graph.nodes.filter((n) => healthOf(n) === 'failed').map((n) => n.id),
     [graph.nodes],
   )
+  // Wall has its own status line, so the quiet note covers the other modes.
+  const healthNote = useCanvasHealthAnnouncer(graph.nodes, wall)
   const seenFailed = useRef<Set<string>>(new Set())
   // Wall follows failures: centre on a newly failing node, refit when all recover.
   useEffect(() => {
@@ -321,13 +348,21 @@ export function InfraCanvas({
   }, [wall, graph.nodes.length, c.size.width, c.size.height, refit])
   useEffect(() => {
     if (!wall) return
+    // Capture, so focus left on the body or a stopped event still exits the wall.
     const exit = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
+      const el = e.target instanceof Element ? e.target : null
+      if (
+        el?.closest(
+          'input, textarea, select, [contenteditable="true"], [role="menu"], [role="listbox"]',
+        )
+      )
+        return
       if (document.fullscreenElement) void document.exitFullscreen()
       onMapModeChange?.('locked')
     }
-    window.addEventListener('keydown', exit)
-    return () => window.removeEventListener('keydown', exit)
+    window.addEventListener('keydown', exit, true)
+    return () => window.removeEventListener('keydown', exit, true)
   }, [wall, onMapModeChange])
   const [fsSeen, setFsSeen] = useState(fullscreen)
   if (fsSeen !== fullscreen) {
@@ -338,7 +373,9 @@ export function InfraCanvas({
   // Space the volume tray and deploy strip already take under a card.
   const underCard = (n: ProjectTopologyNode) =>
     (canvasView.trays.get(n.id)?.length ? 26 : 0) +
-    (n.kind === 'app' && !n.draft && deployStates.get(n.id) ? 26 : 0)
+    (n.kind === 'app' && !n.draft && stripVisible(deployStates.get(n.id))
+      ? 26
+      : 0)
   // Docked databases are drawn at a fixed offset under their app, not laid out.
   const dockPositions = useMemo(() => {
     const out: CanvasPositions = {}
@@ -389,9 +426,26 @@ export function InfraCanvas({
   )
   const spotlightId = focusMode ? (focus.id ?? popoverId) : null
   const denseFail = useMemo(() => failDenseNodes(graph.nodes), [graph])
+  // Members with a deploy strip, tray or docked database need the tall foot.
+  const footIds = useMemo(
+    () =>
+      new Set(
+        graph.nodes
+          .filter(
+            (n) =>
+              sats.docked.has(n.id) ||
+              canvasView.trays.get(n.id)?.length ||
+              (n.kind === 'app' &&
+                !n.draft &&
+                stripVisible(deployStates.get(n.id))),
+          )
+          .map((n) => n.id),
+      ),
+    [graph.nodes, sats.docked, canvasView.trays, deployStates],
+  )
   const frames = useMemo(
-    () => groupFrames(defs, c.positions, nodesById, collapsed),
-    [defs, c.positions, nodesById, collapsed],
+    () => groupFrames(defs, c.positions, nodesById, collapsed, footIds),
+    [defs, c.positions, nodesById, collapsed, footIds],
   )
   const openRects = useMemo(
     () => frames.filter((f) => !f.collapsed).map((f) => f.rect),
@@ -419,9 +473,20 @@ export function InfraCanvas({
       graph.nodes.filter((n) => {
         if (foldedIds.has(n.id)) return false
         const p = c.positions[n.id]
-        return n.id === selectedId || (p && nodeIntersects(p, c.worldRect))
+        return (
+          n.id === selectedId ||
+          n.id === focusedCardId ||
+          (p && nodeIntersects(p, c.worldRect))
+        )
       }),
-    [graph.nodes, c.positions, c.worldRect, selectedId, foldedIds],
+    [
+      graph.nodes,
+      c.positions,
+      c.worldRect,
+      selectedId,
+      focusedCardId,
+      foldedIds,
+    ],
   )
   const visibleIds = useMemo(() => {
     const out = new Set(visibleNodes.map((n) => n.id))
@@ -435,7 +500,13 @@ export function InfraCanvas({
     [c.view, c.size],
   )
   const lod = lodOf(c.view.scale)
-  const hidden = graph.nodes.length - foldedIds.size - visibleNodes.length
+  const hidden = countOffscreen(
+    graph.nodes,
+    c.positions,
+    c.worldRect,
+    c.size,
+    foldedIds,
+  )
   const selected = selectedId ? nodesById.get(selectedId) : undefined
 
   // The shell shrinks the map for a docked sheet: refit into what is left, restore on close.
@@ -587,7 +658,12 @@ export function InfraCanvas({
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return
       const el = e.target as HTMLElement | null
-      if (el?.closest('input, textarea, select, [contenteditable="true"]'))
+      // A menu or list handles its own Escape first.
+      if (
+        el?.closest(
+          'input, textarea, select, [contenteditable="true"], [role="menu"], [role="listbox"]',
+        )
+      )
         return
       if (stepBackRef.current()) e.preventDefault()
     }
@@ -611,10 +687,15 @@ export function InfraCanvas({
     if (d?.failed) return d.failedAt ?? ''
     return failing.has(id) ? '' : undefined
   }
-  const routeDomainOn = (id: string, targetId: string, at: Point) => {
-    if (nodesById.get(targetId)?.kind === 'app')
-      onRouteDomain?.(targetId, id, at)
-  }
+  const routeDomainOn = useStableCallback(
+    (id: string, targetId: string, at: Point) => {
+      if (nodesById.get(targetId)?.kind === 'app')
+        onRouteDomain?.(targetId, id, at)
+    },
+  )
+  const badgePortOf = useStableCallback((id: string) => routePorts.get(id))
+  const selectCard = useStableCallback((id: string) => selectNode(id))
+  const openCardBadge = useStableCallback((id: string) => openBadge(id))
 
   const pinch = useCanvasPinch(
     containerRef,
@@ -663,10 +744,14 @@ export function InfraCanvas({
             ],
       )}
     >
+      <p role="status" className="sr-only">
+        {healthNote}
+      </p>
       <div
         ref={containerRef}
         role="group"
         aria-label={t('canvasLabel', { count: graph.nodes.length })}
+        onWheel={() => setZoomNote(false)}
         onPointerDown={onBgDown}
         onPointerMove={onBgMove}
         onPointerUp={onBgUp}
@@ -681,7 +766,13 @@ export function InfraCanvas({
           pinch.handlers.onPointerMoveCapture(e)
         }}
         onKeyDown={(e) => {
-          if (e.target !== e.currentTarget) return
+          // Arrows bubbled from a card the card did not use (Locked) still pan.
+          const fromCard =
+            e.key.startsWith('Arrow') &&
+            !e.defaultPrevented &&
+            e.target instanceof Element &&
+            e.target.closest('[data-node-id]') !== null
+          if (e.target !== e.currentTarget && !fromCard) return
           if (wall && !awake) setAwake(true)
           if (
             (e.key === 'l' || e.key === 'L') &&
@@ -809,16 +900,17 @@ export function InfraCanvas({
                 badges={sats.badges.get(n.id)}
                 badgeMode={satelliteMode(lod)}
                 activeBadgeId={popoverId}
-                badgePort={(id) => routePorts.get(id)}
-                onBadgeOpen={openBadge}
+                badgePort={badgePortOf}
+                onBadgeOpen={openCardBadge}
                 selected={n.id === selectedId}
                 focused={spotlightId === n.id}
                 quietAlert={denseFail}
                 active={activeResource === `${n.kind}:${n.label}`}
                 selectedTrayId={selectedId}
-                onSelect={selectNode}
+                onSelect={selectCard}
                 onMove={locked ? noopMove : c.moveNode}
                 onMoveEnd={locked ? noop : c.persist}
+                nudge={!locked}
                 facts={facts.get(n.id)}
                 alert={failing.has(n.id)}
                 onDropOn={
@@ -863,7 +955,7 @@ export function InfraCanvas({
                     onEscape={stepBack}
                   />
                 ) : null}
-                {deploy && !n.draft ? (
+                {stripVisible(deploy) && deploy && !n.draft ? (
                   <InfraCanvasDeployStrip
                     app={n.label}
                     position={pos}
@@ -976,7 +1068,7 @@ export function InfraCanvas({
           )}
         >
           <div
-            role="toolbar"
+            role="group"
             aria-label={t('toolbar.zoomBar')}
             className={cn(FLOAT_BAR, 'max-sm:shrink-0')}
           >
@@ -984,7 +1076,10 @@ export function InfraCanvas({
               variant="ghost"
               size="icon-sm"
               className="max-sm:hidden max-sm:size-11"
-              onClick={() => c.zoomBy(1 / 1.2)}
+              onClick={() => {
+                c.zoomBy(1 / 1.2)
+                setZoomNote(true)
+              }}
               aria-label={t('toolbar.zoomOut')}
             >
               <MinusGlassIcon className="size-4" aria-hidden="true" />
@@ -993,21 +1088,35 @@ export function InfraCanvas({
               variant="ghost"
               size="sm"
               className="max-sm:hidden min-w-14 tabular-nums max-sm:h-11"
-              onClick={() => c.zoomTo(1)}
+              onClick={() => {
+                c.zoomTo(1)
+                setZoomNote(true)
+              }}
               aria-label={t('toolbar.zoomReset')}
               title={t('toolbar.zoomReset')}
             >
-              <span aria-live="polite">
+              <span>
                 {t('toolbar.zoomPercent', {
                   percent: Math.round(c.view.scale * 100),
                 })}
+              </span>
+              {/* Announced only after a button press, never on wheel settles. */}
+              <span className="sr-only" aria-live="polite">
+                {zoomNote
+                  ? t('toolbar.zoomPercent', {
+                      percent: Math.round(c.view.scale * 100),
+                    })
+                  : ''}
               </span>
             </Button>
             <Button
               variant="ghost"
               size="icon-sm"
               className="max-sm:hidden max-sm:size-11"
-              onClick={() => c.zoomBy(1.2)}
+              onClick={() => {
+                c.zoomBy(1.2)
+                setZoomNote(true)
+              }}
               aria-label={t('toolbar.zoomIn')}
             >
               <PlusGlassIcon className="size-4" aria-hidden="true" />
@@ -1049,7 +1158,7 @@ export function InfraCanvas({
             ) : null}
           </div>
           <div
-            role="toolbar"
+            role="group"
             aria-label={t('toolbar.label')}
             className={cn(FLOAT_BAR, 'max-sm:min-w-0 max-sm:flex-1')}
           >
@@ -1134,11 +1243,14 @@ export function InfraCanvas({
       {hidden > 0 && !wall ? (
         <p
           className={cn(
-            'absolute bottom-16 left-3 rounded-md bg-card px-2 py-1 text-xs text-muted-foreground',
+            'absolute bottom-16 left-3 flex items-center gap-2 rounded-md bg-card px-2 py-1 text-xs text-muted-foreground',
             leftRail && 'md:left-20',
           )}
         >
           {t('toolbar.hidden', { count: hidden })}
+          <Button variant="ghost" size="xs" onClick={refit}>
+            {t('toolbar.fit')}
+          </Button>
         </p>
       ) : null}
 

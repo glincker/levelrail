@@ -15,3 +15,5 @@ export function CanvasDashboards({ board }: { board?: string }) {
     </PageTemplate>
   )
 }
+
+// ref: 13593d4d54ae

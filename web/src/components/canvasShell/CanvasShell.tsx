@@ -51,7 +51,7 @@ function ProjectSwitcher({ id }: { id: string }) {
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger
         aria-label={t('shell.top.switchProject')}
-        className="inline-flex h-9 max-w-48 items-center gap-1 rounded-md px-1.5 max-sm:max-w-24 sm:px-2 sm:gap-1.5 text-sm font-medium outline-hidden hover:bg-foreground/[0.06] focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex h-9 max-md:min-h-11 max-w-48 items-center gap-1 rounded-md px-1.5 max-sm:max-w-24 sm:px-2 sm:gap-1.5 text-sm font-medium outline-hidden hover:bg-foreground/[0.06] focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span className="truncate">{current?.name ?? id}</span>
         <ChevronDownGlassIcon aria-hidden="true" className="size-4 shrink-0" />

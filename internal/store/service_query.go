@@ -216,6 +216,9 @@ func (db *DB) DeleteDesiredService(ctx context.Context, name string) error {
 	if err := forgetBindingTarget(ctx, tx, BindingTargetApp, name); err != nil {
 		return fmt.Errorf("store: delete desired service %q: %w", name, err)
 	}
+	if err := forgetProjectGroupMember(ctx, tx, ProjectGroupKindApp, name); err != nil {
+		return fmt.Errorf("store: delete desired service %q: %w", name, err)
+	}
 	// A soft delete keeps history for a restore; the name stays reserved so no new app inherits it.
 	if !revisionsKept(ctx) {
 		// Volume backups outlive a hard delete as unowned rows: root can still restore them, a newcomer never inherits them.

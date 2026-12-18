@@ -54,7 +54,7 @@
     "resetLayout": "レイアウトをリセット",
     "infra": "インフラ",
     "zoomLevel": "ズーム {{percent}}パーセント",
-    "hidden": "{{count}}件のリソースが画面外にあります。移動するまで描画されません。",
+    "hidden_other": "画面外にさらに{{count}}件",
     "zoomBar": "ズーム",
     "zoomReset": "ズームを100%に戻す",
     "zoomPercent": "{{percent}}%",
@@ -265,5 +265,10 @@
     "buttonHidden": "レイヤー、{{hidden}} 件非表示",
     "buttonHiddenFailing": "レイヤー、{{hidden}} 件非表示、{{failing}} 件障害",
     "showAll": "すべて表示"
+  },
+  "announce": {
+    "failed": "失敗: {{names}}",
+    "recovered": "復旧: {{names}}",
+    "more_other": "{{names}} ほか{{count}}件"
   }
 }

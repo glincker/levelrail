@@ -135,7 +135,7 @@ levelrail-cli push-subscriptions list
 levelrail-cli push-subscriptions revoke <id>
 ```
 
-`--kind` accepts the 18 channel kinds listed under [Notification channels](/alert-rules-and-channels#notification-channels).
+`--kind` accepts the 20 channel kinds listed under [Notification channels](/alert-rules-and-channels#notification-channels).
 </Accordion>
 </AccordionGroup>
 

@@ -55,7 +55,7 @@ export function CanvasOfferCard() {
           type="button"
           aria-label={t('shell.offer.dismiss')}
           onClick={() => close('classic')}
-          className="rounded-md p-1 text-muted-foreground outline-hidden hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex items-center justify-center rounded-md p-1 text-muted-foreground outline-hidden max-md:min-h-11 max-md:min-w-11 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
         >
           <XGlassIcon aria-hidden="true" className="size-4" />
         </button>

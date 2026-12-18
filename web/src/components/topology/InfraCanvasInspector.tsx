@@ -15,6 +15,7 @@ import {
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { useFocusRestore } from '@/hooks/useFocusRestore'
 import { InfraCanvasPanel } from './InfraCanvasPanel'
 
 type PanelProps = Omit<
@@ -51,6 +52,9 @@ export function InfraCanvasInspector({
   const [wide, setWide] = useState(false)
   const offset = useRef({ x: -stagger, y: stagger })
   const boxRef = useRef<HTMLDivElement>(null)
+  useFocusRestore(true, {
+    inside: (el) => boxRef.current?.contains(el) ?? false,
+  })
   const drag = useRef<{
     px: number
     py: number
@@ -66,6 +70,11 @@ export function InfraCanvasInspector({
       ? ''
       : `translate3d(${offset.current.x}px, ${offset.current.y}px, 0)`
   }
+
+  // Keyboard users land in the panel; closing hands focus back to the card.
+  useEffect(() => {
+    boxRef.current?.focus({ preventScroll: true })
+  }, [])
 
   useEffect(() => {
     apply()
@@ -105,6 +114,7 @@ export function InfraCanvasInspector({
       ref={boxRef}
       role="dialog"
       aria-modal="false"
+      tabIndex={-1}
       aria-label={t('panel.label', { name: panel.node.label })}
       onPointerDown={(e) => {
         e.stopPropagation()
@@ -118,7 +128,7 @@ export function InfraCanvasInspector({
       }}
       className={cn(
         LAYER[Math.min(layer, LAYER.length - 1)],
-        'flex flex-col overflow-hidden bg-card text-card-foreground',
+        'flex flex-col overflow-hidden bg-card text-card-foreground outline-none',
         docked
           ? 'absolute inset-y-0 right-0 border-l border-border'
           : belowOverlay

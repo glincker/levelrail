@@ -54,7 +54,8 @@
     "resetLayout": "Restablecer la disposición",
     "infra": "Infra",
     "zoomLevel": "Zoom {{percent}} por ciento",
-    "hidden": "{{count}} recursos están fuera de pantalla y no se dibujan hasta que te desplaces hasta ellos.",
+    "hidden_one": "{{count}} más fuera de la vista",
+    "hidden_other": "{{count}} más fuera de la vista",
     "zoomBar": "Zoom",
     "zoomReset": "Restablecer zoom al 100 por ciento",
     "zoomPercent": "{{percent}} %",
@@ -268,5 +269,11 @@
     "buttonHidden": "Capas, {{hidden}} ocultos",
     "buttonHiddenFailing": "Capas, {{hidden}} ocultos, {{failing}} con fallo",
     "showAll": "Mostrar todo"
+  },
+  "announce": {
+    "failed": "Con fallo: {{names}}",
+    "recovered": "Recuperado: {{names}}",
+    "more_one": "{{names}} y {{count}} más",
+    "more_other": "{{names}} y {{count}} más"
   }
 }

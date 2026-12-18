@@ -29,7 +29,7 @@ Use **Classic mode** in the dock, or the same switch labeled **Switch to Classic
 
 ## The dock and the top bar
 
-The dock holds shortcuts to Projects, Dashboards, Servers, Domains and your account. Dashboards opens your saved boards, including anything you saved from the Query page. Inside a project, the top bar has a project switcher and four tabs: Architecture, Observability, Logs and Settings. The switcher can be filtered by [project group](#project-groups).
+The dock holds shortcuts to Projects, Dashboards, Servers, Domains and your account. Dashboards opens your saved boards, including anything you saved from the Query page. Inside a project, the top bar has a project switcher and four tabs: Architecture, Observability, Logs and Settings. The switcher can be filtered by [project group](#project-groups). Observability, Logs and Settings each show their own panel for the project: pick one of its apps to see its metrics or log search, and Settings shows the team and links to each app's settings.
 
 ## The project wall
 
@@ -44,7 +44,7 @@ Each card carries a small map of the project by level: edge, services and data. 
 
 ## Project groups
 
-A group is a folder for apps and databases inside one project. Use groups to keep a large project readable. Deleting a group keeps what is inside it. Those apps and databases become ungrouped.
+A group is a folder for apps and databases inside one project. Use groups to keep a large project readable. Deleting a group keeps what is inside it. Those apps and databases become ungrouped. You cannot delete a group while it holds members you cannot change: the answer then names how many you can see, and never counts or names members you cannot see.
 
 Manage groups from the project card (**Manage groups**): add, rename, delete, and file each app or database into a group. A group filter then appears on the wall and in the project switcher, and the command palette lists **Projects in group** entries that open the wall filtered to that group. On the map, a group is drawn as a frame behind its members, with a header you can click to collapse it into one card.
 
@@ -58,11 +58,27 @@ The Architecture tab of a project shows the map. A control on the map picks one 
 | --- | --- |
 | Edit | You can change the map: add, connect and remove. This is the default. |
 | Locked | View only. |
-| Wall | A full screen display for a screen on the wall. It shows how many items are healthy and names the failing ones, and has an **Exit wall** button. The screen is kept awake where the browser allows it. |
+| Wall | A full screen display for a screen on the wall. It shows how many items are healthy and names the failing ones, and has an **Exit wall** button (always visible on phones, quiet until you move the pointer on a desktop). Esc also exits. Leaving Wall returns you to your saved Edit or Locked mode. The screen is kept awake where the browser allows it. |
 
 Edit and Locked are remembered in this browser. Wall is never remembered. Open it with `?map=wall`, and use `?map=locked` for a locked link. If your role cannot edit, the map is always Locked and Edit is not offered.
 
 Add `?layers=data,domains,empty` to show exactly those layers (`data`, `domains`, `network`, `jobs`, `pipelines`, `hosts`) and, with `empty`, empty items; layers not listed are hidden and counted in the hidden chip, while services are always shown.
+
+### Focus, then the sheet
+
+Click an app, database or other card to focus it. The map zooms to it, dims the rest and lifts the card, and a small popover shows its summary with **Open** and, in Edit, **Remove**. **Open** (or pressing Enter on the card) opens the docked sheet. Esc steps back: first the sheet, then the focus, then the camera.
+
+### Layers and empty items
+
+The **Layers** menu turns Databases and volumes, Domains and certificates, Network and Hosts on or off. **Show empty** adds placeholders nobody runs yet, such as an app that was never deployed. Edit shows them by default and Locked hides them. **Show all** turns everything back on. Hidden items are counted next to the menu, as **N hidden**, and the count turns red and reads **N hidden, M failing** when a hidden item is failing.
+
+### Badges, pop out and docked databases
+
+Domains appear as small badges above the app they route to, with their certificate state. Open a badge for **Manage domains**, or **Pop out** to draw the domain as its own card and **Dock back** to return it. A database used by one app can sit docked under that app's card. It stays a database: click it to open its sheet. Zoomed far out, badges shrink to icons and text gives way to colored status blocks, so a large project stays readable.
+
+### Groups on the map
+
+A group frame has a chevron on its title. Press it, or press Enter with the chevron focused, to collapse the group into one card that shows its member count and status. Press the card to expand it again.
 
 ## The docked sheet
 
@@ -95,6 +111,8 @@ The size caps are runtime settings, applied live and changeable under Settings, 
 ## On a phone
 
 Phones in Canvas mode get a touch map on the Architecture tab. It opens in Locked mode, and the sheet opens as a bottom sheet. Dragging items to edit is a desktop gesture, and phone rows are not saved.
+
+The map lays apps out in rows of two so text stays readable, and you pan to reach the rest. The toolbar sits in its own row below the map, with **Fit** in it, and the Layers button carries the hidden count instead of a separate chip. The project tab bar scrolls sideways and fades at the edge.
 
 ## Query
 

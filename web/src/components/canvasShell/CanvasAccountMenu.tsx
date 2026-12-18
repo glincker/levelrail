@@ -53,7 +53,7 @@ export function CanvasAccountMenu() {
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label={t('shell.accountMenu.account')}
-          className="inline-flex size-9 items-center justify-center rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex size-9 max-md:size-11 items-center justify-center rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
         >
           {avatar}
         </DropdownMenuTrigger>

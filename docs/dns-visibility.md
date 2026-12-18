@@ -55,7 +55,7 @@ levelrail-cli dns queries --json
 
 ## API
 
-`GET /api/v1/dns/queries` takes `app`, `qname` (prefix), `rcode`, `since` and `limit`, and returns newest first. `GET /api/v1/dns/stats` returns counters per app and a total. Both need the read ability and report `enabled: false` while the setting is off. See the [API reference](/api-reference).
+`GET /api/v1/dns/queries` takes `app`, `qname` (prefix), `rcode`, `since` and `limit`, and returns newest first. `GET /api/v1/dns/stats` returns counters per app and a total. Both need the read ability and report `enabled: false` while the setting is off. Callers whose policies limit which apps they can read only see rows and counters for those apps. Rows that name no app and the `unknown` counter are hidden from them, and the total is summed from the visible apps only. See the [API reference](/api-reference).
 
 ## Limits
 

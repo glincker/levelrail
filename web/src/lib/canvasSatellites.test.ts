@@ -43,6 +43,34 @@ function graph(
 }
 
 describe('classifySatellites', () => {
+  it('keeps a badge for hosts sharing one wildcard cert, ingress edge ignored', () => {
+    const wild = (n: string) => ({
+      ...dom(n),
+      facts: { cert_shared_count: 4, cert_wildcard: true },
+    })
+    const ingress = {
+      id: 'ingress',
+      kind: 'ingress' as const,
+      label: 'ingress',
+    }
+    const g = graph(
+      [app('web'), wild('a.lab.test'), wild('b.lab.test'), ingress],
+      [
+        route('a.lab.test', 'web'),
+        route('b.lab.test', 'web'),
+        { from: 'ingress', to: 'domain:a.lab.test', kind: 'routing' },
+        { from: 'ingress', to: 'domain:b.lab.test', kind: 'routing' },
+      ],
+    )
+    const s = classifySatellites(g, g, new Set())
+    expect(s.badges.get('app:web')).toHaveLength(2)
+  })
+
+  it('still cards a host on a non-wildcard multi-host cert', () => {
+    const g = graph([app('web'), dom('a.test', 3)], [route('a.test', 'web')])
+    expect(classifySatellites(g, g, new Set()).badgeOf.size).toBe(0)
+  })
+
   it('makes a domain with one route to one app a badge', () => {
     const g = graph([app('web'), dom('a.test')], [route('a.test', 'web')])
     const s = classifySatellites(g, g, new Set())

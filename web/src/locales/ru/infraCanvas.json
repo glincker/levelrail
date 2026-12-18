@@ -54,7 +54,10 @@
     "resetLayout": "Сбросить расположение",
     "infra": "Инфра",
     "zoomLevel": "Масштаб {{percent}} процентов",
-    "hidden": "Ресурсов за пределами экрана: {{count}}. Они отрисуются, когда вы сдвинете холст к ним.",
+    "hidden_one": "Ещё {{count}} за пределами экрана",
+    "hidden_few": "Ещё {{count}} за пределами экрана",
+    "hidden_many": "Ещё {{count}} за пределами экрана",
+    "hidden_other": "Ещё {{count}} за пределами экрана",
     "zoomBar": "Масштаб",
     "zoomReset": "Сбросить масштаб до 100 процентов",
     "zoomPercent": "{{percent}} %",
@@ -276,5 +279,13 @@
     "buttonHidden": "Слои, скрыто: {{hidden}}",
     "buttonHiddenFailing": "Слои, скрыто: {{hidden}}, сбоев: {{failing}}",
     "showAll": "Показать все"
+  },
+  "announce": {
+    "failed": "Сбой: {{names}}",
+    "recovered": "Восстановлено: {{names}}",
+    "more_one": "{{names}} и еще {{count}}",
+    "more_few": "{{names}} и еще {{count}}",
+    "more_many": "{{names}} и еще {{count}}",
+    "more_other": "{{names}} и еще {{count}}"
   }
 }

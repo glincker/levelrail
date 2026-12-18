@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"time"
@@ -273,16 +274,19 @@ func (rt *Router) handleDeleteProjectGroup(w http.ResponseWriter, r *http.Reques
 			rt.projectGroupStoreError(w, err, groupID)
 			return
 		}
-		for _, m := range cur.Members {
-			ok, err := rt.projectGroupMemberAllowed(r.Context(), caller, m.Kind, m.Name, AbilityWrite)
-			if err != nil {
-				rt.internalError(w, "api: project groups: authorize member", err)
-				return
-			}
-			if !ok {
-				writeError(w, http.StatusConflict, "this group still holds members you cannot change, ask someone with access to move them first")
-				return
-			}
+		visible, hidden, err := rt.projectGroupDeleteBlockers(r.Context(), caller, cur.Members)
+		if err != nil {
+			rt.internalError(w, "api: project groups: authorize member", err)
+			return
+		}
+		if visible > 0 {
+			writeError(w, http.StatusConflict, fmt.Sprintf("this group still holds %d members you cannot change, ask someone with access to move them first", visible))
+			return
+		}
+		if hidden {
+			// No count or wording that would reveal members the caller cannot see.
+			writeError(w, http.StatusConflict, "this group cannot be deleted, ask a project admin")
+			return
 		}
 		err = db.DeleteProjectGroup(r.Context(), projectID, groupID, cur.Members)
 		if errors.Is(err, store.ErrProjectGroupChanged) {
@@ -296,6 +300,31 @@ func (rt *Router) handleDeleteProjectGroup(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	rt.projectGroupStoreError(w, store.ErrProjectGroupChanged, groupID)
+}
+
+// projectGroupDeleteBlockers counts members the caller can see but not write, and reports whether any
+// member is neither readable nor writable.
+func (rt *Router) projectGroupDeleteBlockers(ctx context.Context, caller *refCaller, members []store.ProjectGroupMember) (int, bool, error) {
+	visible, hidden := 0, false
+	for _, m := range members {
+		ok, err := rt.projectGroupMemberAllowed(ctx, caller, m.Kind, m.Name, AbilityWrite)
+		if err != nil {
+			return 0, false, err
+		}
+		if ok {
+			continue
+		}
+		canRead, err := rt.projectGroupMemberAllowed(ctx, caller, m.Kind, m.Name, AbilityRead)
+		if err != nil {
+			return 0, false, err
+		}
+		if canRead {
+			visible++
+		} else {
+			hidden = true
+		}
+	}
+	return visible, hidden, nil
 }
 
 // handleSetProjectGroupMembers replaces the group's ordered member list. Adding or removing a member needs

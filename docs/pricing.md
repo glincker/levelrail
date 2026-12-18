@@ -30,7 +30,7 @@ sudo sh install.sh
     Scheduled database and volume backups with retention, restore, and automatic verification after each run, plus snapshots of the control plane itself.
   </Card>
   <Card title="Observability and alerts">
-    Node-local metrics, full-text logs, crashloop detection and alerts across 18 notification channel kinds, all in the same binary.
+    Node-local metrics, full-text logs, crashloop detection and alerts across 20 notification channel kinds, all in the same binary.
   </Card>
   <Card title="Multi-server">
     Add servers with a one-time join token and a small agent. Cordon, drain and explicit placement are included.

@@ -61,3 +61,46 @@ describe('ResourceDock Escape', () => {
     expect(onClose).toHaveBeenCalledTimes(2)
   })
 })
+
+describe('ResourceDock focus restore', () => {
+  it('returns focus to the opener on close and skips a removed opener', () => {
+    const opener = document.createElement('button')
+    document.body.appendChild(opener)
+    opener.focus()
+    const first = render(
+      <ResourceDock
+        title="web"
+        entries={[]}
+        activeKey=""
+        onPick={vi.fn()}
+        pinned={false}
+        canPin={false}
+        onTogglePin={vi.fn()}
+        onClose={vi.fn()}
+      >
+        body
+      </ResourceDock>,
+    )
+    expect(document.activeElement).not.toBe(opener)
+    first.unmount()
+    expect(document.activeElement).toBe(opener)
+    opener.focus()
+    const second = render(
+      <ResourceDock
+        title="web"
+        entries={[]}
+        activeKey=""
+        onPick={vi.fn()}
+        pinned={false}
+        canPin={false}
+        onTogglePin={vi.fn()}
+        onClose={vi.fn()}
+      >
+        body
+      </ResourceDock>,
+    )
+    opener.remove()
+    second.unmount()
+    expect(document.activeElement).toBe(document.body)
+  })
+})

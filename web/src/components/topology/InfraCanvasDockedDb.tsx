@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { BrandIconName } from '@/components/BrandIcon'
 import { cn } from '@/lib/utils'
+import { COARSE_HIT_Y } from '../../lib/canvasHitArea'
 import type { ProjectTopologyNode } from '../../types/projectTopology'
 import {
   DOCK_HEIGHT,
@@ -55,6 +56,7 @@ export function InfraCanvasDockedDb({
         transform: `translate3d(${position.x}px, ${position.y}px, 0)`,
       }}
       className={cn(
+        COARSE_HIT_Y,
         'absolute left-0 top-0 flex items-center gap-2 rounded-md border bg-card px-2 text-left text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
         selected || active
           ? 'border-ring ring-1 ring-ring'

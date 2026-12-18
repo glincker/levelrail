@@ -1,7 +1,7 @@
 ---
 title: "Alerts"
 sidebarTitle: "Alerts"
-description: Alert rules, the inbox, history, silences, maintenance windows and the 18 notification channel kinds, with the dashboard, CLI and API steps for each.
+description: Alert rules, the inbox, history, silences, maintenance windows and the 20 notification channel kinds, with the dashboard, CLI and API steps for each.
 "og:url": "https://docs.levelrail.com/alerts"
 ---
 
@@ -238,7 +238,7 @@ A channel can be limited to one project by setting `project_id` when you create 
 
 ## Which notification channels are supported?
 
-The code defines 18 kinds. Maturity is from [Feature status](/feature-status).
+The code defines 20 kinds. Maturity is from [Feature status](/feature-status).
 
 | Kind | Label in the dashboard | Maturity |
 | --- | --- | --- |
@@ -259,6 +259,8 @@ The code defines 18 kinds. Maturity is from [Feature status](/feature-status).
 | `opsgenie` | Opsgenie | beta |
 | `webex` | Webex | beta |
 | `googlechat` | Google Chat | beta |
+| `matrix` | Matrix | beta |
+| `zulip` | Zulip | beta |
 | `webpush` | Browser push | beta |
 
 Beta means tested against local fakes that check each vendor's documented payload shape, with no real vendor account accepting a send yet. `webpush` is tested with a recording sender only, and its destination is the registered browser subscriptions instead of a URL. Only users who may see an event receive it: instance notices go to admins, and app events go to users who can read that app. `channels create` accepts every kind except `webpush`. For email providers see [Email notifications](/email-notifications).

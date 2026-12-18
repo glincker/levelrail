@@ -54,7 +54,8 @@
     "resetLayout": "Réinitialiser la disposition",
     "infra": "Infra",
     "zoomLevel": "Zoom {{percent}} pour cent",
-    "hidden": "{{count}} ressources sont hors écran et ne sont pas dessinées tant que vous ne vous en approchez pas.",
+    "hidden_one": "{{count}} autre hors de la vue",
+    "hidden_other": "{{count}} autres hors de la vue",
     "zoomBar": "Zoom",
     "zoomReset": "Remettre le zoom à 100 pour cent",
     "zoomPercent": "{{percent}} %",
@@ -269,5 +270,11 @@
     "buttonHidden": "Calques, {{hidden}} masqués",
     "buttonHiddenFailing": "Calques, {{hidden}} masqués, {{failing}} en échec",
     "showAll": "Tout afficher"
+  },
+  "announce": {
+    "failed": "En échec : {{names}}",
+    "recovered": "Rétabli : {{names}}",
+    "more_one": "{{names}} et {{count}} autre",
+    "more_other": "{{names}} et {{count}} autres"
   }
 }

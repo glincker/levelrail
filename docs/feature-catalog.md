@@ -80,7 +80,7 @@ What you can see and do for each app, database, and system area.
 | Backup targets | Configure S3 or S3-compatible storage for app and database backups |
 | Registry credentials | Store Docker registry credentials for private image pulls |
 | Container registry | Use the built-in container registry to host images |
-| Notification channels | Set up the 18 channel kinds for alert notifications, see [integrations](/integrations) |
+| Notification channels | Set up the 20 channel kinds for alert notifications, see [integrations](/integrations) |
 | Organizations | Manage organization-level settings |
 | OAuth sign-in | Enable sign-in via Google, GitHub, Microsoft or a generic OpenID Connect provider |
 | Git provider apps | Connect GitHub Apps, GitLab integrations, and Bitbucket connections for automatic deployments |

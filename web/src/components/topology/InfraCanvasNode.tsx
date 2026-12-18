@@ -1,9 +1,14 @@
 import { memo, useRef } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { MoonGlassIcon, ServerGlassIcon } from '@thesvg/ui-react'
+import {
+  CircleXGlassIcon,
+  MoonGlassIcon,
+  ServerGlassIcon,
+} from '@thesvg/ui-react'
 import type { BrandIconName } from '@/components/BrandIcon'
 import { cn } from '@/lib/utils'
+import { COARSE_HIT_Y } from '../../lib/canvasHitArea'
 import { TONE } from '@/components/kit/tone'
 import type { ProjectTopologyNode } from '../../types/projectTopology'
 import {
@@ -72,6 +77,8 @@ interface Props {
   activeBadgeId?: string | null
   badgePort?: (domainId: string) => number | undefined
   onBadgeOpen?: (domainId: string) => void
+  // Arrow keys nudge the card only while the map is editable; otherwise they pan the map.
+  nudge?: boolean
 }
 
 function InfraCanvasNodeBase({
@@ -98,6 +105,7 @@ function InfraCanvasNodeBase({
   activeBadgeId = null,
   badgePort,
   onBadgeOpen,
+  nudge = true,
 }: Props) {
   const { t } = useTranslation(['infraCanvas', 'canvas'])
   const drag = useRef<{
@@ -169,7 +177,7 @@ function InfraCanvasNodeBase({
       ArrowUp: { x: 0, y: -step },
       ArrowDown: { x: 0, y: step },
     }
-    const d = delta[e.key]
+    const d = nudge ? delta[e.key] : undefined
     if (d) {
       e.preventDefault()
       onMove(node.id, { x: position.x + d.x, y: position.y + d.y })
@@ -206,7 +214,7 @@ function InfraCanvasNodeBase({
           onKeyDown={onKeyDown}
           className={cn(
             'relative flex size-full touch-none cursor-grab select-none items-center gap-2.5 rounded-lg border bg-card px-3 text-left text-sm active:cursor-grabbing',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
             selected
               ? 'border-ring ring-1 ring-ring'
               : 'border-border hover:border-muted-foreground/60',
@@ -231,7 +239,14 @@ function InfraCanvasNodeBase({
             lod === 'dot' && DOT_CLASS[health],
           )}
         >
-          {lod === 'dot' ? null : (
+          {lod === 'dot' ? (
+            health === 'failed' ? (
+              <CircleXGlassIcon
+                className="mx-auto size-6 text-background"
+                aria-hidden="true"
+              />
+            ) : null
+          ) : (
             <>
               <NodeGlyph kind={node.kind} brand={brand} />
               <span className="min-w-0 flex-1">
@@ -319,7 +334,7 @@ function InfraCanvasNodeBase({
             width: NODE_WIDTH,
             transform: `translate3d(${position.x}px, ${position.y + NODE_HEIGHT + 4}px, 0)`,
           }}
-          className="pointer-events-none absolute left-0 top-0 flex flex-nowrap gap-1 overflow-hidden"
+          className="pointer-events-none absolute left-0 top-0 flex flex-nowrap gap-1 overflow-hidden pointer-coarse:overflow-visible"
         >
           {tray.slice(0, TRAY_MAX).map((v) => (
             <li key={v.id} className="min-w-0 max-w-full">
@@ -330,7 +345,8 @@ function InfraCanvasNodeBase({
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={() => onSelect(v.id)}
                 className={cn(
-                  'pointer-events-auto flex max-w-full items-center gap-1 rounded-md border bg-muted px-1.5 py-0.5 text-xs text-muted-foreground hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  'pointer-events-auto relative flex max-w-full items-center gap-1 rounded-md border bg-muted px-1.5 py-0.5 text-xs text-muted-foreground hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  COARSE_HIT_Y,
                   v.id === selectedTrayId ? 'border-ring' : 'border-border',
                 )}
               >

@@ -54,7 +54,8 @@
     "resetLayout": "Layout zurücksetzen",
     "infra": "Infra",
     "zoomLevel": "Zoom {{percent}} Prozent",
-    "hidden": "{{count}} Ressourcen liegen außerhalb des Bildes und werden erst gezeichnet, wenn Sie dorthin verschieben.",
+    "hidden_one": "{{count}} weiteres außerhalb der Ansicht",
+    "hidden_other": "{{count}} weitere außerhalb der Ansicht",
     "zoomBar": "Zoom",
     "zoomReset": "Zoom auf 100 Prozent zurücksetzen",
     "zoomPercent": "{{percent}} %",
@@ -268,5 +269,11 @@
     "buttonHidden": "Ebenen, {{hidden}} ausgeblendet",
     "buttonHiddenFailing": "Ebenen, {{hidden}} ausgeblendet, {{failing}} fehlerhaft",
     "showAll": "Alle anzeigen"
+  },
+  "announce": {
+    "failed": "Ausgefallen: {{names}}",
+    "recovered": "Wieder gesund: {{names}}",
+    "more_one": "{{names}} und {{count}} weiterer",
+    "more_other": "{{names}} und {{count}} weitere"
   }
 }

@@ -2,6 +2,7 @@ import { formatCpuPercent } from './cpuAlerts'
 import { describe, expect, it } from 'vitest'
 import {
   computeNiceYDomain,
+  distinctTicks,
   formatPercentWithAdaptivePrecision,
   generateUniqueTicks,
 } from './chartScale'
@@ -133,4 +134,21 @@ describe('cpu axis', () => {
       expect(new Set(ticks.map((v) => formatCpuPercent(v))).size).toBe(5)
     },
   )
+})
+
+describe('distinctTicks', () => {
+  const mib = (v: number) => `${(v / 1048576).toFixed(1)} MiB`
+  it('collapses to fewer ticks on a tiny byte range', () => {
+    const ticks = distinctTicks([3.45e6, 3.46e6], mib)
+    expect(new Set(ticks.map(mib)).size).toBe(ticks.length)
+    expect(ticks.length).toBeLessThan(5)
+  })
+  it('keeps five ticks when labels differ', () => {
+    expect(distinctTicks([0, 1048576 * 10], mib)).toHaveLength(5)
+  })
+  it('floors a flat byte series to a readable range', () => {
+    const [lo, hi] = computeNiceYDomain([3.5e6, 3.5e6, 3.5e6], 'bytes')
+    expect(hi - lo).toBeGreaterThanOrEqual(3.5e6 * 0.05)
+    expect(lo).toBeGreaterThanOrEqual(0)
+  })
 })

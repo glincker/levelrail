@@ -55,6 +55,14 @@ const liveMemberSQL = `((project_group_members.resource_kind = 'app' AND EXISTS 
 	OR (project_group_members.resource_kind = 'database' AND EXISTS (SELECT 1 FROM desired_databases d
 		WHERE d.name = project_group_members.resource_name AND d.project_id = project_group_members.project_id)))`
 
+// forgetProjectGroupMember drops a deleted resource's group rows, so a new one of the same name starts ungrouped.
+func forgetProjectGroupMember(ctx context.Context, tx *sql.Tx, kind, name string) error {
+	if _, err := tx.ExecContext(ctx, `DELETE FROM project_group_members WHERE resource_kind = ? AND resource_name = ?`, kind, name); err != nil {
+		return fmt.Errorf("forget project group member: %w", err)
+	}
+	return nil
+}
+
 type projectGroupQueryer interface {
 	QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
 }

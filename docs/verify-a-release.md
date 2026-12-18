@@ -13,6 +13,8 @@ Every release is built by one GitHub Actions workflow, `.github/workflows/releas
 | `checksums.txt` | Lists the SHA-256 of every CLI, agent and control plane binary and the install scripts. Signed with cosign (keyless), bundle published as `checksums.txt.sigstore.json`. | `cosign verify-blob`, then `sha256sum --check` |
 | Release binaries | A GitHub build provenance attestation is created for every file listed in `checksums.txt`. | `gh attestation verify` |
 | Container images `levelrail` and `levelrail-agent` | The manifest list digest is signed with cosign (keyless). | `cosign verify` |
+| `images.json` | A signed index of the agent and build service image ids for the release, built by `scripts/release-images-index`. Signed with cosign (keyless), bundle published as `images.json.sigstore.json`. Offline bundles check pulled images against it. | `cosign verify-blob` |
+| npm packages | Published with npm provenance (`npm publish --provenance`). | `npm audit signatures` |
 | Image SBOM and provenance | BuildKit attaches an SPDX SBOM and SLSA provenance (`mode=max`) to each image. | `docker buildx imagetools inspect` |
 
 Signing is keyless. There is no long-lived key to rotate or lose. The signature proves the file was produced by a run of this repository's release workflow on GitHub.
@@ -63,7 +65,7 @@ cosign verify ghcr.io/glincker/levelrail:beta \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
-Use `ghcr.io/glincker/levelrail-agent` for the node agent. The Docker Hub mirror (`docker.io/levelrail/levelrail`) carries the same digest, so the same signature verifies there too. Tags are listed in [Installing](/installing#option-2-docker). Pin an exact `:X.Y.Z` tag for anything that must not move, because `:latest` and `:beta` change.
+Use `ghcr.io/glincker/levelrail-agent` for the node agent. The Docker Hub mirror (`docker.io/levelrail/levelrail`) carries the same digest, and the release workflow signs that copy as well, so the same identity verifies there too. The optional Quay.io mirror is signed the same way when it is configured. Tags are listed in [Installing](/installing#option-2-docker). Pin an exact `:X.Y.Z` tag for anything that must not move, because `:latest` and `:beta` change.
 
 | Release | Image tags, the same on every registry |
 | --- | --- |

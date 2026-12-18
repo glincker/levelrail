@@ -1,7 +1,14 @@
 import { useTranslation } from 'react-i18next'
-import { GlobeGlassIcon } from '@thesvg/ui-react'
+import {
+  CircleCheckGlassIcon,
+  CircleMinusGlassIcon,
+  CircleXGlassIcon,
+  GlobeGlassIcon,
+  TriangleAlertGlassIcon,
+} from '@thesvg/ui-react'
 import { TONE, type Tone } from '@/components/kit/tone'
 import { cn } from '@/lib/utils'
+import { COARSE_HIT_Y } from '../../lib/canvasHitArea'
 import type { ProjectTopologyNode } from '../../types/projectTopology'
 import {
   SATELLITE_MAX,
@@ -16,6 +23,14 @@ const CERT_TONE: Record<CertState, Tone> = {
   expiring: 'warning',
   failed: 'danger',
   none: 'neutral',
+}
+
+// Each certificate state has its own glyph, so the cue never rests on color.
+const CERT_ICON: Record<CertState, typeof CircleCheckGlassIcon> = {
+  valid: CircleCheckGlassIcon,
+  expiring: TriangleAlertGlassIcon,
+  failed: CircleXGlassIcon,
+  none: CircleMinusGlassIcon,
 }
 
 // Domain and certificate badges on an app card: separate buttons so each one
@@ -44,6 +59,7 @@ export function InfraCanvasBadges({
       {shown.map((d) => {
         const state = certState(d.facts)
         const tone = TONE[CERT_TONE[state]]
+        const CertIcon = CERT_ICON[state]
         const p = port?.(d.id)
         const label = t('badge.label', {
           name: d.label,
@@ -60,13 +76,15 @@ export function InfraCanvasBadges({
               onPointerDown={(e) => e.stopPropagation()}
               onClick={() => onOpen(d.id)}
               className={cn(
-                'pointer-events-auto flex h-5 max-w-full items-center gap-1 rounded-full border bg-card px-1.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                'pointer-events-auto relative flex h-5 max-w-full items-center gap-1 rounded-full border bg-card px-1.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                COARSE_HIT_Y,
                 tone.border,
+                (state === 'expiring' || state === 'failed') && 'border-2',
                 d.id === activeId && 'ring-2 ring-ring',
               )}
             >
-              <span
-                className={cn('size-1.5 shrink-0 rounded-full', tone.solid)}
+              <CertIcon
+                className={cn('size-3 shrink-0', tone.text)}
                 aria-hidden="true"
               />
               <GlobeGlassIcon className="size-3 shrink-0" aria-hidden="true" />

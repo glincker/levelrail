@@ -26,6 +26,10 @@ export function connectEnvVar(engine: string | undefined): string {
   return prefix ? `${prefix}_URL` : 'DATABASE_URL'
 }
 
+// The strip draws only for a live, failed or held deploy; a quiet success needs no foot or offset.
+export const stripVisible = (s: CanvasDeployState | undefined): boolean =>
+  !!s && (!!s.runningId || s.failed || s.awaitingApproval)
+
 // App-to-app wires carry the target's internal URL in an env var like WIKI_URL.
 export const serviceRefEnvVar = (target: string) =>
   `${target.toUpperCase().replace(/[^A-Z0-9]/g, '_')}_URL`

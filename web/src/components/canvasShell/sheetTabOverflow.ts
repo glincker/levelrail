@@ -27,3 +27,5 @@ export function scrollToReveal(
   if (span.right > viewEnd) return span.right - (viewEnd - viewStart)
   return viewStart
 }
+
+// ref: 44b892b92e3b

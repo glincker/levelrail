@@ -436,7 +436,7 @@ Kinds, from the `NotifyKind` constants in `internal/alerting/rules.go`: generic,
 
 - Unit: `internal/store/feature_flag_test.go`, `internal/api/feature_flags_test.go`, CLI `flags_test.go` and `flagutil_test.go`, MCP `tools_new_features_test.go`.
 - E2E: `test/e2e/feature_flags_test.go` (`TestFeatureFlags_Live_APICLIAndMCP`): a real router and store, the real `levelrail-cli flags` binary and the real MCP read tools. It checks create, evaluate with a read-only token, duplicate key across apps, kill switch, 0 and 50 percent rollout (stable per identifier), a read-only token refused on write, per-app listing, delete through the CLI and the API, and the audit log entries. MCP exposes read tools only, by design; evaluate is API only. There is no per-environment targeting in the product, so none is tested.
-- Docs: `docs/feature-flags.md`. This is an app-level runtime flag system. It is not a platform-level switch for hiding unfinished features. A platform-level hide mechanism does not exist yet.
+- Docs: `docs/feature-flags.md`. This is an app-level runtime flag system. It is not the switch that hides unfinished features. That is a separate platform gate (`internal/experimental`, `APP_EXPERIMENTAL`, Settings, Beta features), see [Experimental features](/experimental-features).
 - Real infra: none found.
 - Label: stable.
 
@@ -512,7 +512,7 @@ These counts appear in the README, the landing page, and several guides. Re-chec
 | Number | Value | Source |
 | --- | --- | --- |
 | MCP tools | 276, grouped into on-demand toolsets | The generated [MCP tool surface](/mcp-tool-surface) |
-| Notification channel kinds | 18 | `NotifyKind` constants in `internal/alerting/rules.go` |
+| Notification channel kinds | 20 | `NotifyKind` constants in `internal/alerting/rules.go` |
 | Alert rule kinds | 25 | `Kind` constants in `internal/alerting` |
 | Managed database engines | 9 supported; 4 more built but not yet live-verified | `internal/store/database.go`, [Managing databases](/managing-databases) |
 | Service templates | generated count | `len(catalog.Templates)`, listed in [Template catalog](/template-catalog) |

@@ -80,7 +80,10 @@ func TestProjectGroupsAPI(t *testing.T) {
 	do("limited replace", http.MethodPut, members, `{"members":[]}`, limited, 200, `"members":[]`)
 	do("hidden kept", http.MethodGet, base, "", own, 200, `"name":"secret"`)
 
-	do("hidden member blocks delete", http.MethodDelete, base+"/"+gid, "", limited, 409, "cannot change")
+	// The refusal must not reveal that the caller cannot see some members.
+	if got := do("hidden member blocks delete", http.MethodDelete, base+"/"+gid, "", limited, 409, "cannot be deleted"); strings.Contains(got, "members") {
+		t.Fatalf("delete refusal reveals hidden members: %s", got)
+	}
 	do("case duplicate", http.MethodPost, "/api/v1/projects/p2/groups", `{"name":"Pay"}`, own, 201, "")
 	do("case duplicate again", http.MethodPost, "/api/v1/projects/p2/groups", `{"name":"pAY"}`, own, 409, "already exists")
 	// The kept hidden member returns to its old slot (index 1) instead of the end.

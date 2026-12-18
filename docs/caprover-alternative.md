@@ -29,7 +29,7 @@ sudo sh install.sh
     Extra servers run a small agent that dials out to the control plane with mutual TLS, so managed servers need no inbound port.
   </Card>
   <Card title="Observability included">
-    Node-local metrics, full-text log search, crashloop detection and alerts to eighteen channels ship in the core, with deploy markers on the charts.
+    Node-local metrics, full-text log search, crashloop detection and alerts to twenty channels ship in the core, with deploy markers on the charts.
   </Card>
 </CardGroup>
 

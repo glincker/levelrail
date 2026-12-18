@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   BADGE_RISE,
   GROUP_FOOT,
+  GROUP_FOOT_PLAIN,
+  countOffscreen,
   GROUP_HEADER,
   NODE_HEIGHT,
   GROUP_PAD,
@@ -322,5 +324,67 @@ describe('phone lane rows', () => {
       NODE_HEIGHT + GROUP_FOOT + GROUP_PAD,
     )
     expect(defaultPositions(four, 1)['app:b']!.y).toBe(NODE_HEIGHT + 32)
+  })
+})
+
+describe('group foot and offscreen count', () => {
+  const nodes = ['a', 'b'].map((n) => ({
+    id: `app:${n}`,
+    kind: 'app' as const,
+    label: n,
+  }))
+  const positions = { 'app:a': { x: 0, y: 0 }, 'app:b': { x: 260, y: 0 } }
+  const defs = [{ id: 'g', name: 'g', memberIds: ['app:a', 'app:b'] }]
+  const map = new Map(nodes.map((n) => [n.id, n]))
+
+  it('uses the small foot unless a member has a strip', () => {
+    const [plain] = groupFrames(defs, positions, map, new Set())
+    const [strip] = groupFrames(
+      defs,
+      positions,
+      map,
+      new Set(),
+      new Set(['app:a']),
+    )
+    expect(strip!.rect.height - plain!.rect.height).toBe(
+      GROUP_FOOT - GROUP_FOOT_PLAIN,
+    )
+    expect(plain!.rect.height).toBe(
+      NODE_HEIGHT + GROUP_PAD * 2 + GROUP_HEADER + GROUP_FOOT_PLAIN,
+    )
+  })
+
+  it('counts nothing at fit, then only what leaves the view', () => {
+    const size = { width: 800, height: 600 }
+    const fit = fitViewport(positions, size)
+    const none = new Set<string>()
+    expect(
+      countOffscreen(
+        nodes,
+        positions,
+        visibleWorldRect(fit, size, 120),
+        size,
+        none,
+      ),
+    ).toBe(0)
+    const zoomed = { x: 0, y: 0, scale: 8 }
+    expect(
+      countOffscreen(
+        nodes,
+        positions,
+        visibleWorldRect(zoomed, size, 120),
+        size,
+        none,
+      ),
+    ).toBe(1)
+    expect(
+      countOffscreen(
+        nodes,
+        positions,
+        visibleWorldRect(zoomed, { width: 0, height: 0 }),
+        { width: 0, height: 0 },
+        none,
+      ),
+    ).toBe(0)
   })
 })

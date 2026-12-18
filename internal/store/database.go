@@ -518,6 +518,9 @@ func (db *DB) DeleteDesiredDatabase(ctx context.Context, name string) error {
 			return fmt.Errorf("store: delete desired database %q: cleanup: %w", name, err)
 		}
 	}
+	if err := forgetProjectGroupMember(ctx, tx, ProjectGroupKindDatabase, name); err != nil {
+		return fmt.Errorf("store: delete desired database %q: %w", name, err)
+	}
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("store: delete desired database %q: commit: %w", name, err)
 	}

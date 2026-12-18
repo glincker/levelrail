@@ -54,7 +54,7 @@
     "resetLayout": "重置布局",
     "infra": "基础设施",
     "zoomLevel": "缩放 {{percent}}%",
-    "hidden": "有 {{count}} 个资源在屏幕之外，平移到它们之前不会绘制。",
+    "hidden_other": "视图之外还有 {{count}} 个",
     "zoomBar": "缩放",
     "zoomReset": "将缩放重置为 100%",
     "zoomPercent": "{{percent}}%",
@@ -265,5 +265,10 @@
     "buttonHidden": "图层，已隐藏 {{hidden}} 个",
     "buttonHiddenFailing": "图层，已隐藏 {{hidden}} 个，{{failing}} 个故障",
     "showAll": "全部显示"
+  },
+  "announce": {
+    "failed": "失败:{{names}}",
+    "recovered": "已恢复:{{names}}",
+    "more_other": "{{names}} 等另外 {{count}} 项"
   }
 }
