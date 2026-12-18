@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/agent"
 	"github.com/glincker/levelrail/internal/secrets"
@@ -242,5 +243,53 @@ func TestEscrowReaderIncludesSealedAgentCAKey(t *testing.T) {
 	}
 	if got.Files[agentCAKeyFilename] != string(ca.KeyPEM()) || got.Files[agentCACertFilename] != string(ca.CertPEM()) {
 		t.Fatal("escrow bundle is missing the sealed CA pair")
+	}
+}
+
+func TestAgentCARebuildKeepsTheOldSealedKeyAndEarlierReplacedFile(t *testing.T) {
+	f := newAgentCAFixture(t)
+	ctx := context.Background()
+	old, err := agent.GenerateCA()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := sealAgentCAKey(ctx, f.mgr, old.KeyPEM()); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Date(2026, 12, 18, 10, 0, 0, 0, time.UTC)
+	if err := keepReplacedSealedKey(ctx, f.mgr, now); err != nil {
+		t.Fatal(err)
+	}
+	got, err := f.mgr.Resolve(ctx, agentCAKeyService, agentCAKeyEnvKey+"_replaced_"+now.Format("20060102T150405.000000000Z"))
+	if err != nil || got != string(old.KeyPEM()) {
+		t.Fatalf("kept sealed key mismatch (err %v)", err)
+	}
+
+	keyPath := filepath.Join(f.dir, agentCAKeyFilename)
+	if p := replacedKeyPath(keyPath, now); p != keyPath+".replaced" {
+		t.Fatalf("first set aside path = %s", p)
+	}
+	if err := os.WriteFile(keyPath+".replaced", []byte("earlier"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if p := replacedKeyPath(keyPath, now); p == keyPath+".replaced" {
+		t.Fatal("an existing .replaced file would be overwritten")
+	}
+}
+
+func TestAgentCARebuildSetsTheOrphanCertificateAside(t *testing.T) {
+	f := newAgentCAFixture(t)
+	f.writePlain(t)
+	if err := os.Remove(filepath.Join(f.dir, agentCAKeyFilename)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.load(t, f.mgr); err != nil {
+		t.Fatalf("rebuild: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(f.dir, agentCACertFilename+".replaced")); err != nil {
+		t.Fatalf("orphan certificate not kept aside: %v", err)
+	}
+	if _, err := f.load(t, f.mgr); err != nil {
+		t.Fatalf("second boot: %v", err)
 	}
 }

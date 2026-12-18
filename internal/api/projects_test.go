@@ -587,3 +587,33 @@ func TestGuestProjects_FollowGrantedEnvironments(t *testing.T) {
 		t.Fatalf("guest POST project = %d, want 403", got)
 	}
 }
+
+// The IAM picker inventory gives a granted guest no names outside its grants.
+func TestIAMResources_GuestSeesOnlyGrantedNames(t *testing.T) {
+	rt, db, cookie, guestID := guestProjectFixture(t)
+	if err := db.SetUserEnvironmentGrants(context.Background(), guestID, []string{"env_open"}); err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/iam/resources", ""))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("iam resources = %d %s", rec.Code, rec.Body.String())
+	}
+	var got iamResourcesResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if len(got.Projects) != 1 || got.Projects[0].ID != "p_open" {
+		t.Errorf("projects = %+v, want only p_open", got.Projects)
+	}
+	for _, a := range got.Apps {
+		if a.Name == "web" {
+			t.Errorf("guest sees app web from an ungranted project")
+		}
+	}
+	for _, e := range got.Environments {
+		if e.ID != "env_open" {
+			t.Errorf("guest sees environment %s", e.ID)
+		}
+	}
+}

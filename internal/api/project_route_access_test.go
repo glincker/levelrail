@@ -179,3 +179,39 @@ func TestProjectRouteRegistrationsCheckAccess(t *testing.T) {
 		t.Errorf("project routes registered without requireProjectAccess:\n%s", strings.Join(bad, "\n"))
 	}
 }
+
+// Project routes are registered only in routes*.go, the files projectIDRoutes
+// scans, so a /projects/{id} route added anywhere else cannot skip the probes.
+func TestProjectRoutes_RegisteredOnlyInScannedFiles(t *testing.T) {
+	files, err := filepath.Glob("*.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	re := regexp.MustCompile(`HandleFunc\("[A-Z]+ (/api/v1/projects/\{id\}[^"]*)"`)
+	var stray []string
+	for _, f := range files {
+		if strings.HasSuffix(f, "_test.go") || strings.HasPrefix(f, "routes") {
+			continue
+		}
+		src, err := os.ReadFile(f) //nolint:gosec // package dir files
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, m := range re.FindAllStringSubmatch(string(src), -1) {
+			stray = append(stray, f+": "+m[1])
+		}
+	}
+	if len(stray) > 0 {
+		t.Errorf("project routes registered outside routes*.go (move them so the access probes cover them):\n%s", strings.Join(stray, "\n"))
+	}
+}
+
+// An unknown project id answers 404 on the reads that once returned an empty 200.
+func TestProjectRoutes_UnknownProjectIsNotFound(t *testing.T) {
+	f := newTeamFixture(t)
+	for _, path := range []string{"/api/v1/projects/p_missing/topology", "/api/v1/projects/p_missing/environments"} {
+		if code, body := teamDo(t, f.rt, http.MethodGet, path, "", withCookie(f.cookies[store.TeamRoleOwner])); code != http.StatusNotFound {
+			t.Errorf("GET %s = %d %s, want 404", path, code, body)
+		}
+	}
+}

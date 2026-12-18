@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/glincker/levelrail/internal/agent"
 	"github.com/glincker/levelrail/internal/keyfile"
@@ -21,6 +22,10 @@ const agentCAKeyEnvKey = "key"
 var agentCAKeyService = secrets.ControlPlaneService("agent-ca")
 
 const agentCALockFilename = "agent-ca.lock"
+
+// defaultAgentCALockWait bounds the boot wait on a peer holding the CA lock; CA creation takes
+// well under a second, so minutes means a second server on the same data dir (APP_AGENT_CA_LOCK_WAIT).
+const defaultAgentCALockWait = 2 * time.Minute
 
 // agentCAStore is the slice of the store the CA load needs when deciding whether a partial CA can be rebuilt.
 type agentCAStore interface {
@@ -50,7 +55,8 @@ func loadOrGenerateAgentCA(ctx context.Context, logger *slog.Logger, dataDir str
 	if err := os.MkdirAll(dataDir, 0o750); err != nil { //nolint:gosec // operator-controlled startup config, not user input
 		return nil, err
 	}
-	unlock, err := lockAgentCA(filepath.Join(dataDir, agentCALockFilename))
+	unlock, err := lockAgentCA(ctx, logger, filepath.Join(dataDir, agentCALockFilename),
+		envDurationOrDefault(logger, "APP_AGENT_CA_LOCK_WAIT", defaultAgentCALockWait))
 	if err != nil {
 		return nil, err
 	}
@@ -113,7 +119,39 @@ func recoverAgentCA(ctx context.Context, st agentCAStore, sm *secrets.Manager, f
 	if enrolled {
 		return nil, fmt.Errorf("%s and nodes are enrolled under it: restore the CA files from the escrow bundle", problem)
 	}
+	if err := keepReplacedSealedKey(ctx, sm, time.Now()); err != nil {
+		return nil, err
+	}
 	return generateAgentCA(ctx, sm, f)
+}
+
+// keepReplacedSealedKey copies a sealed key that a rebuild is about to overwrite into a
+// timestamped sealed slot, so a wrong recovery can still be undone from the old key.
+func keepReplacedSealedKey(ctx context.Context, sm *secrets.Manager, now time.Time) error {
+	if sm == nil {
+		return nil
+	}
+	old, err := sm.Resolve(ctx, agentCAKeyService, agentCAKeyEnvKey)
+	if errors.Is(err, secrets.ErrValueNotFound) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("read sealed agent CA key before replacing it: %w", err)
+	}
+	slot := agentCAKeyEnvKey + "_replaced_" + now.UTC().Format("20060102T150405.000000000Z")
+	if err := sm.SetValue(ctx, agentCAKeyService, slot, old); err != nil {
+		return fmt.Errorf("keep replaced sealed agent CA key: %w", err)
+	}
+	return nil
+}
+
+// replacedKeyPath never reuses an existing .replaced file, so an earlier set aside key or certificate survives.
+func replacedKeyPath(keyPath string, now time.Time) string {
+	p := keyPath + ".replaced"
+	if _, err := os.Stat(p); errors.Is(err, os.ErrNotExist) {
+		return p
+	}
+	return p + "-" + now.UTC().Format("20060102T150405.000000000Z")
 }
 
 func anyNodeEnrolled(ctx context.Context, st agentCAStore) (bool, error) {
@@ -132,29 +170,39 @@ func anyNodeEnrolled(ctx context.Context, st agentCAStore) (bool, error) {
 	return false, nil
 }
 
-// generateAgentCA writes the certificate before the key, so a crash leaves a state recoverAgentCA can rebuild.
+// generateAgentCA sets an old plain key aside, then stores the new key, then the certificate:
+// a crash at any step leaves no mismatched pair, only a state recoverAgentCA can rebuild.
 func generateAgentCA(ctx context.Context, sm *secrets.Manager, f agentCAFiles) (*agent.CA, error) {
 	ca, err := agent.GenerateCA()
 	if err != nil {
 		return nil, fmt.Errorf("generate agent CA: %w", err)
 	}
-	if err := keyfile.Write(f.certPath, ca.CertPEM()); err != nil {
-		return nil, fmt.Errorf("persist agent CA certificate: %w", err)
+	// Never delete a replaced key; it stays beside the new one for a manual restore.
+	if f.havePlain {
+		if err := keyfile.Rename(f.keyPath, replacedKeyPath(f.keyPath, time.Now())); err != nil {
+			return nil, fmt.Errorf("set aside replaced agent CA key file: %w", err)
+		}
 	}
 	if sm == nil {
+		if err := keyfile.Write(f.certPath, ca.CertPEM()); err != nil {
+			return nil, fmt.Errorf("persist agent CA certificate: %w", err)
+		}
 		if err := keyfile.Write(f.keyPath, ca.KeyPEM()); err != nil {
 			return nil, fmt.Errorf("persist agent CA private key: %w", err)
 		}
 		return ca, nil
 	}
+	// An old certificate beside a newly stored key would be a pair no boot can load.
+	if f.haveCert {
+		if err := keyfile.Rename(f.certPath, replacedKeyPath(f.certPath, time.Now())); err != nil {
+			return nil, fmt.Errorf("set aside replaced agent CA certificate: %w", err)
+		}
+	}
 	if err := sealAgentCAKey(ctx, sm, ca.KeyPEM()); err != nil {
 		return nil, err
 	}
-	// A plain key left from the replaced CA would fail the next boot's match check; keep it aside, never delete.
-	if f.havePlain {
-		if err := keyfile.Rename(f.keyPath, f.keyPath+".replaced"); err != nil {
-			return nil, fmt.Errorf("set aside replaced agent CA key file: %w", err)
-		}
+	if err := keyfile.Write(f.certPath, ca.CertPEM()); err != nil {
+		return nil, fmt.Errorf("persist agent CA certificate: %w", err)
 	}
 	return ca, nil
 }
