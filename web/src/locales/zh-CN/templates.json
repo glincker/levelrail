@@ -117,7 +117,15 @@
     "suggested": {
       "title": "为你推荐",
       "subtitle": "根据你使用 Levelrail 的方式"
-    }
+    },
+    "memory": {
+      "label": "内存",
+      "any": "任意内存",
+      "small": "最多 {{small}} RAM",
+      "medium": "最多 {{medium}} RAM",
+      "large": "超过 {{medium}} RAM"
+    },
+    "clearAll": "清除筛选 ({{count}})"
   },
   "requirements": {
     "title": "此模板的需求，以及 Levelrail 会添加什么",

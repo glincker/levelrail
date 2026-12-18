@@ -342,5 +342,17 @@
     "waiting": "Aguardando saída",
     "openFull": "Abrir logs completos",
     "failed": "Não foi possível abrir o fluxo de logs"
+  },
+  "saveTemplate": {
+    "trigger": "Salvar como modelo",
+    "title": "Salvar este projeto como modelo",
+    "description": "Apps, imagens, portas, nomes de volumes e variáveis de ambiente em texto simples são mantidos. Valores secretos, domínios e dados nunca são copiados.",
+    "name": "Nome do modelo",
+    "nameRequired": "Digite um nome",
+    "submit": "Salvar modelo",
+    "saving": "Salvando...",
+    "cancel": "Cancelar",
+    "saved": "\"{{name}}\" salvo como modelo.",
+    "view": "Abrir modelos"
   }
 }

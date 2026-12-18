@@ -341,5 +341,17 @@
     "waiting": "Waiting for output",
     "openFull": "Open full logs",
     "failed": "Could not open the log stream"
+  },
+  "saveTemplate": {
+    "trigger": "Save as template",
+    "title": "Save this project as a template",
+    "description": "Apps, images, ports, volume names and plain env vars are kept. Secret values, domains and data are never copied.",
+    "name": "Template name",
+    "nameRequired": "Enter a name",
+    "submit": "Save template",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "saved": "Saved \"{{name}}\" as a template.",
+    "view": "Open templates"
   }
 }

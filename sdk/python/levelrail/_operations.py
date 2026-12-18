@@ -2649,6 +2649,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleSaveDatabaseQuery": Operation("POST", "/api/v1/databases/{name}/saved-queries", True, False),
     "handleSaveIncidentDraft": Operation("PUT", "/api/v1/incidents/{id}/draft", True, False),
     "handleSaveIncidentPostmortem": Operation("PUT", "/api/v1/incidents/{id}/postmortem", True, False),
+    "handleSaveProjectAsTemplate": Operation("POST", "/api/v1/projects/{id}/save-as-template", True, False),
     "handleSaveResourceView": Operation("POST", "/api/v1/resources/views", True, False),
     "handleSaveSearch": Operation("POST", "/api/v1/search/saved", True, False),
     "handleSaveView": Operation("POST", "/api/v1/saved-views", True, False),

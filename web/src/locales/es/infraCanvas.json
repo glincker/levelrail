@@ -341,5 +341,17 @@
     "waiting": "Esperando salida",
     "openFull": "Abrir logs completos",
     "failed": "No se pudo abrir el flujo de logs"
+  },
+  "saveTemplate": {
+    "trigger": "Guardar como plantilla",
+    "title": "Guardar este proyecto como plantilla",
+    "description": "Se conservan las apps, imágenes, puertos, nombres de volúmenes y variables de entorno en texto plano. Los valores secretos, los dominios y los datos nunca se copian.",
+    "name": "Nombre de la plantilla",
+    "nameRequired": "Introduce un nombre",
+    "submit": "Guardar plantilla",
+    "saving": "Guardando...",
+    "cancel": "Cancelar",
+    "saved": "\"{{name}}\" se guardó como plantilla.",
+    "view": "Abrir plantillas"
   }
 }

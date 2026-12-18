@@ -2641,6 +2641,7 @@ var Operations = map[string]Operation{
 	"handleSaveDatabaseQuery":                  {Method: "POST", Path: "/api/v1/databases/{name}/saved-queries", HasBody: true, Stream: false},
 	"handleSaveIncidentDraft":                  {Method: "PUT", Path: "/api/v1/incidents/{id}/draft", HasBody: true, Stream: false},
 	"handleSaveIncidentPostmortem":             {Method: "PUT", Path: "/api/v1/incidents/{id}/postmortem", HasBody: true, Stream: false},
+	"handleSaveProjectAsTemplate":              {Method: "POST", Path: "/api/v1/projects/{id}/save-as-template", HasBody: true, Stream: false},
 	"handleSaveResourceView":                   {Method: "POST", Path: "/api/v1/resources/views", HasBody: true, Stream: false},
 	"handleSaveSearch":                         {Method: "POST", Path: "/api/v1/search/saved", HasBody: true, Stream: false},
 	"handleSaveView":                           {Method: "POST", Path: "/api/v1/saved-views", HasBody: true, Stream: false},

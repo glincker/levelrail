@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3141 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3142 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2838,6 +2838,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/projects/{id}/restore-schedule", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleGetRestoreSchedule", Description: "Returns the project's scheduled restore point settings and last run (GET .../restore-schedule)."},
 	{Method: "PUT", Path: "/api/v1/projects/{id}/restore-schedule", Ability: "AbilityWriteSensitive", Group: "Projects / Organizations / Environments", Handler: "handlePutRestoreSchedule", Description: "Saves the schedule for a project (PUT .../restore-schedule)."},
 	{Method: "POST", Path: "/api/v1/projects/{id}/rollback", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleProjectRollback", Description: "Plans, or with apply runs, a reverse ordered rollback of every app in the project (POST /api/v1/projects/{id}/deploy or rollback)."},
+	{Method: "POST", Path: "/api/v1/projects/{id}/save-as-template", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSaveProjectAsTemplate", Description: "Saves every app of a project as one reusable custom template."},
 	{Method: "GET", Path: "/api/v1/projects/{id}/scoped-pipeline-runs", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListScopedPipelineRuns", Description: "Lists the runs of a project's or the instance's pipelines."},
 	{Method: "GET", Path: "/api/v1/projects/{id}/scoped-pipeline-runs/{rid}", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleGetPipelineRun", Description: "Returns one run with its jobs, steps and approvals."},
 	{Method: "POST", Path: "/api/v1/projects/{id}/scoped-pipeline-runs/{rid}/approvals/{approval}", Ability: "AbilityDeploy", Group: "Projects / Organizations / Environments", Handler: "handleDecidePipelineApproval", Description: "Handles POST .../pipeline-runs/{id}/approvals/{approval}."},

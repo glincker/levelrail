@@ -7,6 +7,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"log/slog"
 	"net/url"
 	"os"
 	"strconv"
@@ -81,6 +82,12 @@ func Open(ctx context.Context, path string, opts ...OpenOption) (*DB, error) {
 	if err := db.migrate(ctx, cfg); err != nil {
 		_ = sqlDB.Close()
 		return nil, fmt.Errorf("store: migrate %s: %w", path, err)
+	}
+	// Best effort and idempotent: a failed backfill must never block startup.
+	if db.customTemplateHasTeamColumn(ctx) {
+		if _, err := db.backfillCustomTemplateTeams(ctx); err != nil {
+			slog.Warn("store: backfill custom template teams failed", slog.String("error", err.Error()))
+		}
 	}
 
 	db.ro = openReadPool(ctx, path)

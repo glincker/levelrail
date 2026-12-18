@@ -117,7 +117,15 @@
     "suggested": {
       "title": "Suggested for you",
       "subtitle": "Based on how you use Levelrail"
-    }
+    },
+    "memory": {
+      "label": "Memory",
+      "any": "Any memory",
+      "small": "Up to {{small}} RAM",
+      "medium": "Up to {{medium}} RAM",
+      "large": "More than {{medium}} RAM"
+    },
+    "clearAll": "Clear filters ({{count}})"
   },
   "requirements": {
     "title": "What this needs and what Levelrail adds",

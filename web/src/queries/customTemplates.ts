@@ -79,6 +79,30 @@ export async function saveAppAsTemplate(
   return (await res.json()) as CustomTemplateDetail
 }
 
+export async function saveProjectAsTemplate(
+  projectId: string,
+  req: SaveAppAsTemplateRequest,
+): Promise<CustomTemplateDetail> {
+  const res = await fetch(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/save-as-template`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(req),
+    },
+  )
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(
+        res,
+        `save project as template failed: ${res.status}`,
+      ),
+    )
+  }
+  return (await res.json()) as CustomTemplateDetail
+}
+
 export interface ImportCustomTemplateRequest {
   id: string
   name: string
@@ -155,6 +179,25 @@ export function useSaveAppAsTemplate() {
       appName: string
       request: SaveAppAsTemplateRequest
     }) => saveAppAsTemplate(appName, request),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: customTemplateKeys.list(),
+      })
+    },
+  })
+}
+
+export function useSaveProjectAsTemplate() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { errorToast: false },
+    mutationFn: ({
+      projectId,
+      request,
+    }: {
+      projectId: string
+      request: SaveAppAsTemplateRequest
+    }) => saveProjectAsTemplate(projectId, request),
     onSuccess: () => {
       void queryClient.invalidateQueries({
         queryKey: customTemplateKeys.list(),

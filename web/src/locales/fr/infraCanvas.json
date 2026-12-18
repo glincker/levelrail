@@ -342,5 +342,17 @@
     "waiting": "En attente de sortie",
     "openFull": "Ouvrir tous les logs",
     "failed": "Impossible d'ouvrir le flux de logs"
+  },
+  "saveTemplate": {
+    "trigger": "Enregistrer comme modèle",
+    "title": "Enregistrer ce projet comme modèle",
+    "description": "Les applications, images, ports, noms de volumes et variables d'environnement en clair sont conservés. Les valeurs secrètes, domaines et données ne sont jamais copiés.",
+    "name": "Nom du modèle",
+    "nameRequired": "Saisissez un nom",
+    "submit": "Enregistrer le modèle",
+    "saving": "Enregistrement...",
+    "cancel": "Annuler",
+    "saved": "\"{{name}}\" a été enregistré comme modèle.",
+    "view": "Ouvrir les modèles"
   }
 }

@@ -35,6 +35,10 @@ type CustomTemplate struct {
 	UpdatedAt string
 	// Variables names the ${NAME} placeholders filled in at deploy.
 	Variables []string
+	// TeamID owns the template, empty for the default (instance) team.
+	TeamID string
+	// SourceProjectID is the project it was saved from, empty when unknown.
+	SourceProjectID string
 }
 
 func encodeTemplateVariables(v []string) string {
@@ -66,9 +70,9 @@ func decodeTemplateVariables(raw string) []string {
 // internal/api/service_templates.go's resolveTemplate).
 func (db *DB) SaveCustomTemplate(ctx context.Context, t CustomTemplate) error {
 	_, err := db.ExecContext(ctx, `
-		INSERT INTO custom_templates (id, name, description, compose, source_app, created_by, created_at, updated_at, variables)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-	`, t.ID, t.Name, t.Description, t.Compose, t.SourceApp, t.CreatedBy, t.CreatedAt, t.UpdatedAt, encodeTemplateVariables(t.Variables))
+		INSERT INTO custom_templates (id, name, description, compose, source_app, created_by, created_at, updated_at, variables, team_id, source_project_id)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULLIF(?, ''), NULLIF(?, ''))
+	`, t.ID, t.Name, t.Description, t.Compose, t.SourceApp, t.CreatedBy, t.CreatedAt, t.UpdatedAt, encodeTemplateVariables(t.Variables), t.TeamID, t.SourceProjectID)
 	if err != nil {
 		return fmt.Errorf("store: save custom template %q: %w", t.ID, err)
 	}
@@ -81,10 +85,10 @@ func (db *DB) GetCustomTemplate(ctx context.Context, id string) (CustomTemplate,
 	var t CustomTemplate
 	var vars string
 	err := db.QueryRowContext(ctx, `
-		SELECT id, name, description, compose, source_app, created_by, created_at, updated_at, variables
+		SELECT id, name, description, compose, source_app, created_by, created_at, updated_at, variables, COALESCE(team_id, ''), COALESCE(source_project_id, '')
 		FROM custom_templates
 		WHERE id = ?
-	`, id).Scan(&t.ID, &t.Name, &t.Description, &t.Compose, &t.SourceApp, &t.CreatedBy, &t.CreatedAt, &t.UpdatedAt, &vars)
+	`, id).Scan(&t.ID, &t.Name, &t.Description, &t.Compose, &t.SourceApp, &t.CreatedBy, &t.CreatedAt, &t.UpdatedAt, &vars, &t.TeamID, &t.SourceProjectID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return CustomTemplate{}, ErrCustomTemplateNotFound
 	}
@@ -100,7 +104,7 @@ func (db *DB) GetCustomTemplate(ctx context.Context, id string) (CustomTemplate,
 // a settings-style listing).
 func (db *DB) ListCustomTemplates(ctx context.Context) ([]CustomTemplate, error) {
 	rows, err := db.QueryContext(ctx, `
-		SELECT id, name, description, compose, source_app, created_by, created_at, updated_at, variables
+		SELECT id, name, description, compose, source_app, created_by, created_at, updated_at, variables, COALESCE(team_id, ''), COALESCE(source_project_id, '')
 		FROM custom_templates
 		ORDER BY created_at
 	`)
@@ -115,7 +119,7 @@ func (db *DB) ListCustomTemplates(ctx context.Context) ([]CustomTemplate, error)
 	for rows.Next() {
 		var t CustomTemplate
 		var vars string
-		if err := rows.Scan(&t.ID, &t.Name, &t.Description, &t.Compose, &t.SourceApp, &t.CreatedBy, &t.CreatedAt, &t.UpdatedAt, &vars); err != nil {
+		if err := rows.Scan(&t.ID, &t.Name, &t.Description, &t.Compose, &t.SourceApp, &t.CreatedBy, &t.CreatedAt, &t.UpdatedAt, &vars, &t.TeamID, &t.SourceProjectID); err != nil {
 			return nil, fmt.Errorf("store: scan custom template row: %w", err)
 		}
 		t.Variables = decodeTemplateVariables(vars)

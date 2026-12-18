@@ -2429,6 +2429,7 @@ export const operations = {
   handleGetRestoreSchedule: ["GET","/api/v1/projects/{id}/restore-schedule",0,0],
   handlePutRestoreSchedule: ["PUT","/api/v1/projects/{id}/restore-schedule",1,0],
   handleProjectRollback: ["POST","/api/v1/projects/{id}/rollback",1,0],
+  handleSaveProjectAsTemplate: ["POST","/api/v1/projects/{id}/save-as-template",1,0],
   ListScopedPipelineRunsGetapiv1projectsidscopedpipelineruns: ["GET","/api/v1/projects/{id}/scoped-pipeline-runs",0,0],
   GetPipelineRunGetapiv1projectsidscopedpipelinerunsrid: ["GET","/api/v1/projects/{id}/scoped-pipeline-runs/{rid}",0,0],
   DecidePipelineApprovalPostapiv1projectsidscopedpipelinerunsridapprovalsapproval: ["POST","/api/v1/projects/{id}/scoped-pipeline-runs/{rid}/approvals/{approval}",1,0],

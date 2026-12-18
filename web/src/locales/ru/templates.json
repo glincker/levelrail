@@ -117,7 +117,15 @@
     "suggested": {
       "title": "Рекомендуем вам",
       "subtitle": "С учётом того, как вы используете Levelrail"
-    }
+    },
+    "memory": {
+      "label": "Память",
+      "any": "Любой объем памяти",
+      "small": "До {{small}} RAM",
+      "medium": "До {{medium}} RAM",
+      "large": "Более {{medium}} RAM"
+    },
+    "clearAll": "Сбросить фильтры ({{count}})"
   },
   "requirements": {
     "title": "Что нужно и что добавляет Levelrail",

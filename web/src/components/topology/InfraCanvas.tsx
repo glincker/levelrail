@@ -148,6 +148,9 @@ const noop = () => undefined
 const noopMove: (id: string, to: Point) => void = () => undefined
 
 const TopologyExportMenu = lazy(() => import('./TopologyExportMenu'))
+const ProjectSaveTemplateDialog = lazy(
+  () => import('./ProjectSaveTemplateDialog'),
+)
 
 export function InfraCanvas({
   projectId,
@@ -1283,6 +1286,7 @@ export function InfraCanvas({
                 projectId={projectId}
                 getMapElement={() => containerRef.current}
               />
+              <ProjectSaveTemplateDialog projectId={projectId} />
             </Suspense>
           </div>
         </div>

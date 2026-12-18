@@ -341,5 +341,17 @@
     "waiting": "Warte auf Ausgabe",
     "openFull": "Alle Logs öffnen",
     "failed": "Log-Stream konnte nicht geöffnet werden"
+  },
+  "saveTemplate": {
+    "trigger": "Als Vorlage speichern",
+    "title": "Dieses Projekt als Vorlage speichern",
+    "description": "Apps, Images, Ports, Volume-Namen und einfache Umgebungsvariablen bleiben erhalten. Geheimwerte, Domains und Daten werden nie kopiert.",
+    "name": "Vorlagenname",
+    "nameRequired": "Bitte einen Namen eingeben",
+    "submit": "Vorlage speichern",
+    "saving": "Wird gespeichert...",
+    "cancel": "Abbrechen",
+    "saved": "\"{{name}}\" wurde als Vorlage gespeichert.",
+    "view": "Vorlagen öffnen"
   }
 }

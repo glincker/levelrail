@@ -11,6 +11,12 @@ import { PageTemplate } from '@/components/shell/PageTemplate'
 import { TemplateDeployPrefill } from '../../components/templates/TemplateDeployPrefill'
 import { TemplateDeployResult } from '../../components/templates/TemplateDeployResult'
 import { CreateProjectSelect } from '../../components/projects/CreateProjectSelect'
+import {
+  parseFilterSearch,
+  stateFromSearch,
+  stateToSearch,
+  type TemplateFilterSearch,
+} from '../../lib/templateFilterParams'
 import { useDeployTemplateNow } from '../../hooks/useDeployTemplateNow'
 
 const TemplateUpgradeFleetCard = lazy(
@@ -27,7 +33,10 @@ const TemplateUpgradeFleetCard = lazy(
 // ServiceTemplateGrid it already had, since a dialog has no room for a
 // sidebar. Only the select/deploy callbacks differ per caller.
 export const Route = createFileRoute('/templates/')({
-  validateSearch: (search: Record<string, unknown>): { deploy?: string } => ({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { deploy?: string } & TemplateFilterSearch => ({
+    ...parseFilterSearch(search),
     deploy:
       typeof search.deploy === 'string' && search.deploy.trim() !== ''
         ? search.deploy.trim()
@@ -39,7 +48,8 @@ export const Route = createFileRoute('/templates/')({
 function TemplatesPage() {
   const { t } = useTranslation('templates')
   const navigate = useNavigate()
-  const { deploy } = Route.useSearch()
+  const { deploy, ...filterSearch } = Route.useSearch()
+  const [initialFilters] = useState(() => stateFromSearch(filterSearch))
   const [projectId, setProjectId] = useState<string>()
   const deployTemplateNow = useDeployTemplateNow(undefined, {
     showResult: true,
@@ -78,6 +88,14 @@ function TemplatesPage() {
         <TemplateUpgradeFleetCard />
       </Suspense>
       <TemplateMarketplace
+        initialFilters={initialFilters}
+        onFiltersChange={(state) => {
+          void navigate({
+            to: '/templates',
+            search: { ...stateToSearch(state), deploy },
+            replace: true,
+          })
+        }}
         onSelect={(id) => {
           void navigate({ to: '/templates/$id', params: { id } })
         }}

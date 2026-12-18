@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   PackageGlassIcon,
@@ -23,6 +23,14 @@ import {
   type TemplateFacets,
   type TemplateSort,
 } from '../lib/templateCatalogView'
+import {
+  EMPTY_FILTER_STATE,
+  activeFilterCount,
+  countMemoryBuckets,
+  filterByMemory,
+  type MemoryBucket,
+  type TemplateFilterState,
+} from '../lib/templateFilterParams'
 import {
   useServiceTemplates,
   type ServiceTemplateListItem,
@@ -54,6 +62,8 @@ export function TemplateMarketplace({
   deployingId,
   emptyAction,
   toolbarExtra,
+  initialFilters = EMPTY_FILTER_STATE,
+  onFiltersChange,
 }: {
   onSelect: (id: string) => void
   onDeployNow: (template: ServiceTemplateListItem) => void
@@ -61,13 +71,26 @@ export function TemplateMarketplace({
   /** Next step offered in empty states, e.g. the "New from a template" trigger. */
   emptyAction?: ReactNode
   toolbarExtra?: ReactNode
+  /** Filter state seeded from the URL so a filtered link can be shared. */
+  initialFilters?: TemplateFilterState
+  onFiltersChange?: (state: TemplateFilterState) => void
 }) {
   const { t } = useTranslation('templates')
-  const [search, setSearch] = useState('')
-  const [category, setCategory] = useState<string>(ALL_CATEGORIES)
-  const [sort, setSort] = useState<TemplateSort>('relevance')
-  const [verifiedOnly, setVerifiedOnly] = useState(false)
-  const [facets, setFacets] = useState<TemplateFacets>({})
+  const [search, setSearch] = useState(initialFilters.search)
+  const [category, setCategory] = useState<string>(initialFilters.category)
+  const [sort, setSort] = useState<TemplateSort>(initialFilters.sort)
+  const [verifiedOnly, setVerifiedOnly] = useState(initialFilters.verifiedOnly)
+  const [facets, setFacets] = useState<TemplateFacets>(initialFilters.facets)
+  const [memory, setMemory] = useState<MemoryBucket | undefined>(
+    initialFilters.memory,
+  )
+  const notify = useRef(onFiltersChange)
+  useEffect(() => {
+    notify.current = onFiltersChange
+  })
+  useEffect(() => {
+    notify.current?.({ search, category, sort, verifiedOnly, facets, memory })
+  }, [search, category, sort, verifiedOnly, facets, memory])
   const [density, setDensity] = useTemplateDensity()
   const templatesQuery = useServiceTemplates()
   const customTemplatesQuery = useCustomTemplates()
@@ -105,7 +128,10 @@ export function TemplateMarketplace({
   const { doc: pins } = useTemplateFavorites()
   const visible = useMemo(() => {
     const sorted = sortTemplates(
-      filterTemplates(templates, search, category, verifiedOnly, facets),
+      filterByMemory(
+        filterTemplates(templates, search, category, verifiedOnly, facets),
+        memory,
+      ),
       sort,
       search,
     )
@@ -113,7 +139,8 @@ export function TemplateMarketplace({
     return sort === 'relevance' && search.trim() === ''
       ? pinTemplates(sorted, pins)
       : sorted
-  }, [templates, search, category, sort, verifiedOnly, facets, pins])
+  }, [templates, search, category, sort, verifiedOnly, facets, memory, pins])
+  const memoryCounts = useMemo(() => countMemoryBuckets(templates), [templates])
   const starterKits = useMemo(
     () => templates.filter((tpl) => tpl.category === STARTER_KITS_CATEGORY),
     [templates],
@@ -127,13 +154,15 @@ export function TemplateMarketplace({
     !!facets.licenseClass ||
     !!facets.arch ||
     !!facets.tag ||
-    !!facets.access
+    !!facets.access ||
+    !!memory
   const showFeatured = !searching && category === ALL_CATEGORIES
   const clearFilters = () => {
     setSearch('')
     setCategory(ALL_CATEGORIES)
     setVerifiedOnly(false)
     setFacets({})
+    setMemory(undefined)
   }
 
   if (templatesQuery.isLoading) return <LoadingGrid />
@@ -179,6 +208,18 @@ export function TemplateMarketplace({
             onCategory={setCategory}
             shown={visible.length}
             tags={allTags}
+            memory={memory}
+            onMemory={setMemory}
+            memoryCounts={memoryCounts}
+            activeCount={activeFilterCount({
+              search,
+              category,
+              sort,
+              verifiedOnly,
+              facets,
+              memory,
+            })}
+            onClear={clearFilters}
           />
           {toolbarExtra ? <div className="mb-3">{toolbarExtra}</div> : null}
           {showFeatured && suggested.length > 0 ? (
@@ -246,7 +287,7 @@ export function TemplateMarketplace({
             <TemplateGrid
               templates={visible}
               density={density}
-              resetKey={`${search}|${category}|${sort}|${verifiedOnly}|${facets.licenseClass ?? ''}|${facets.arch ?? ''}|${facets.access ?? ''}|${facets.tag ?? ''}`}
+              resetKey={`${search}|${category}|${sort}|${verifiedOnly}|${facets.licenseClass ?? ''}|${facets.arch ?? ''}|${facets.access ?? ''}|${facets.tag ?? ''}|${memory ?? ''}`}
               onSelect={onSelect}
               onDeployNow={onDeployNow}
               deployingId={deployingId}

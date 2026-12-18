@@ -117,7 +117,15 @@
     "suggested": {
       "title": "おすすめ",
       "subtitle": "Levelrail の使い方に基づく"
-    }
+    },
+    "memory": {
+      "label": "メモリ",
+      "any": "すべてのメモリ",
+      "small": "{{small}} 以下のRAM",
+      "medium": "{{medium}} 以下のRAM",
+      "large": "{{medium}} 超のRAM"
+    },
+    "clearAll": "フィルターを解除 ({{count}})"
   },
   "requirements": {
     "title": "必要なものと、Levelrailが追加するもの",

@@ -1427,6 +1427,7 @@ Endpoints for:
 | GET | /api/v1/projects/{id}/canvas-layout | AbilityRead | handleGetCanvasLayout |
 | PATCH | /api/v1/projects/{id}/canvas-layout | AbilityWrite | handlePatchCanvasLayout |
 | DELETE | /api/v1/projects/{id}/canvas-layout | AbilityWrite | handleDeleteCanvasLayout |
+| POST | /api/v1/projects/{id}/save-as-template | AbilityWrite | handleSaveProjectAsTemplate |
 
 ## Nodes
 

@@ -117,7 +117,15 @@
     "suggested": {
       "title": "Für dich vorgeschlagen",
       "subtitle": "Passend zu deiner Nutzung von Levelrail"
-    }
+    },
+    "memory": {
+      "label": "Arbeitsspeicher",
+      "any": "Beliebiger Speicher",
+      "small": "Bis {{small}} RAM",
+      "medium": "Bis {{medium}} RAM",
+      "large": "Mehr als {{medium}} RAM"
+    },
+    "clearAll": "Filter löschen ({{count}})"
   },
   "requirements": {
     "title": "Was dies benötigt und was Levelrail hinzufügt",

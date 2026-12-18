@@ -46,6 +46,7 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	// Compose export (project_export.go): AbilityReadSensitive since env is
 	// read; include_secrets is gated again on write:sensitive in the handler.
 	mux.HandleFunc("POST /api/v1/projects/{id}/clone", rt.requireAbility(AbilityWrite, rt.requireProjectAccess(AbilityWrite, rt.handleCloneProject)))
+	mux.HandleFunc("POST /api/v1/projects/{id}/save-as-template", rt.requireAbility(AbilityWrite, rt.requireProjectAccess(AbilityWrite, rt.handleSaveProjectAsTemplate)))
 	rt.initProjectRestorePoints()
 	mux.HandleFunc("POST /api/v1/projects/{id}/restore-points", rt.requireAbility(AbilityWriteSensitive, rt.requireProjectAccess(AbilityWriteSensitive, rt.idempotent(rt.handleCreateRestorePoint))))
 	mux.HandleFunc("GET /api/v1/projects/{id}/restore-points", rt.requireAbility(AbilityRead, rt.requireProjectAccess(AbilityRead, rt.handleListRestorePoints)))

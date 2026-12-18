@@ -841,6 +841,7 @@ var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names 
 	"POST /api/v1/plugins/{name}/upgrade":                                                   "requireAbility, handler checks scope: handleUpgradePlugin",
 	"POST /api/v1/project-templates/{id}/render":                                            "requireAbility, handler checks scope: handleRenderProjectTemplate",
 	"POST /api/v1/projects/{id}/clone":                                                      "requireAbility, handler checks scope: handleCloneProject",
+	"POST /api/v1/projects/{id}/save-as-template":                                           "requireAbility, requireProjectAccess: handleSaveProjectAsTemplate",
 	"POST /api/v1/projects/{id}/environments":                                               "requireAbility, handler checks scope: handleCreateEnvironment",
 	"POST /api/v1/projects/{id}/environments/ladder":                                        "requireAbility, same project gate as handleCreateEnvironment: handleCreateEnvironmentLadder",
 	"POST /api/v1/projects/{id}/environments/promote":                                       "team gate checks the project, handler authorizes both environments and deploy on each target app",

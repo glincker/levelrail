@@ -57,7 +57,7 @@ func Value(key, value string) bool {
 	if strings.Contains(v, "-----BEGIN ") {
 		return true
 	}
-	if urlHasPassword(v) {
+	if urlCredentials(v, false) {
 		return true
 	}
 	if looksLikeJWT(v) {
@@ -76,16 +76,68 @@ func Value(key, value string) bool {
 	return looksLikeHex(v) || looksLikeBase64(v)
 }
 
-func urlHasPassword(v string) bool {
-	if !strings.Contains(v, "://") || !strings.Contains(v, "@") {
+// URLCredentials is the strict URL check for places that must never keep a
+// credential: any userinfo at all counts, not only token shaped usernames.
+func URLCredentials(v string) bool { return urlCredentials(strings.TrimSpace(v), true) }
+
+// urlCredentials flags URLs that carry credentials: a password, a token
+// shaped (or, when strict, any) username, and only when strict an
+// unparsable authority with an at sign or a secret query key, or a webhook endpoint whose path is secret.
+func urlCredentials(v string, strict bool) bool {
+	if !strings.Contains(v, "://") {
 		return false
 	}
 	u, err := url.Parse(v)
-	if err != nil || u.User == nil {
-		return false
+	if err != nil {
+		// Only the strict path guesses: scp style git URLs also fail to parse.
+		return strict && strings.Contains(v, "@")
 	}
-	p, ok := u.User.Password()
-	return ok && p != ""
+	if u.User != nil {
+		p, _ := u.User.Password()
+		name := u.User.Username()
+		if p != "" || (name != "" && (strict || tokenShaped(name))) {
+			return true
+		}
+	}
+	for k, vals := range u.Query() {
+		if !strict || !Name(k) {
+			continue
+		}
+		for _, qv := range vals {
+			if qv != "" {
+				return true
+			}
+		}
+	}
+	return secretWebhook(u)
+}
+
+func tokenShaped(v string) bool {
+	if looksLikeJWT(v) || looksLikeHex(v) || looksLikeBase64(v) {
+		return true
+	}
+	for _, p := range knownTokenPrefixes {
+		if strings.HasPrefix(v, p) && len(v) >= len(p)+16 {
+			return true
+		}
+	}
+	return false
+}
+
+func secretWebhook(u *url.URL) bool {
+	host := strings.ToLower(u.Hostname())
+	path := strings.ToLower(u.Path)
+	switch {
+	case host == "hooks.slack.com":
+		return strings.HasPrefix(path, "/services/") || strings.HasPrefix(path, "/triggers/")
+	case host == "discord.com" || host == "discordapp.com" || strings.HasSuffix(host, ".discord.com"):
+		return strings.HasPrefix(path, "/api/webhooks/") || strings.Contains(path, "/api/v") && strings.Contains(path, "/webhooks/")
+	case host == "outlook.office.com" || host == "outlook.office365.com" || strings.HasSuffix(host, ".webhook.office.com"):
+		return strings.Contains(path, "/webhook")
+	case host == "api.telegram.org":
+		return strings.HasPrefix(path, "/bot")
+	}
+	return false
 }
 
 func looksLikeJWT(v string) bool {
