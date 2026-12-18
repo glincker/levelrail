@@ -30,7 +30,7 @@ func newAuthSessionClient(baseURL string) (*authSessionClient, error) {
 	}
 	return &authSessionClient{
 		baseURL: strings.TrimRight(baseURL, "/"),
-		hc:      &http.Client{Timeout: 30 * time.Second, Jar: jar},
+		hc:      &http.Client{Timeout: 30 * time.Second, Jar: jar, Transport: apiclient.UserAgentTransport(nil, cliUserAgent())},
 	}, nil
 }
 
