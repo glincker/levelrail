@@ -18,6 +18,7 @@ import (
 
 	"filippo.io/age"
 
+	"github.com/glincker/levelrail/internal/apiclient"
 	"github.com/glincker/levelrail/internal/brand"
 	"github.com/glincker/levelrail/internal/vmruntime"
 	"github.com/glincker/levelrail/internal/vmruntime/guest"
@@ -509,7 +510,7 @@ func (e *vmEnv) desktopSession(ctx context.Context, port int, running bool) (*ht
 	if err != nil {
 		return nil, "", err
 	}
-	client := &http.Client{Timeout: vmExchangeWait, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	client := &http.Client{Timeout: vmExchangeWait, Transport: apiclient.UserAgentTransport(nil, cliUserAgent()), CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	return vmruntime.Exchange(ctx, client, port, tok)
 }
 
