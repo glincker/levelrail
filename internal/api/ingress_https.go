@@ -68,6 +68,11 @@ type httpsStatusResource struct {
 	Preflight []httpsPreflightPort `json:"preflight,omitempty"`
 	// DNSOK is set by GET ?preflight=true only: the hostname resolves here.
 	DNSOK *bool `json:"dns_ok,omitempty"`
+	// Source is what serves the dashboard host: automatic, own_certificate, app_upload or internal_ca.
+	Source  string                   `json:"source,omitempty"`
+	OwnCert *dashboardCertSuggestion `json:"own_cert,omitempty"`
+	// OwnCertSuggestion is an uploaded certificate that could serve the dashboard with one click.
+	OwnCertSuggestion *dashboardCertSuggestion `json:"own_cert_suggestion,omitempty"`
 }
 
 // httpsPreflightPort is one port's self-dial result; false is only a hint,
@@ -266,6 +271,7 @@ func (rt *Router) buildHTTPSStatus(r *http.Request) (httpsStatusResource, error)
 	}
 	out.DefaultEmail = rt.defaultACMEEmail(r)
 	out.Notice = rt.caSwitchNoticeOrDefault()
+	out.Source, out.OwnCert, out.OwnCertSuggestion = rt.dashboardCertView(ctx, s, out.DashboardURL)
 	return out, nil
 }
 
