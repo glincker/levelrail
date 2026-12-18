@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"os"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -44,7 +45,37 @@ type topologyFacts struct {
 	LinkCount *int   `json:"link_count,omitempty"`
 	RuleCount *int   `json:"rule_count,omitempty"`
 	OpenPorts string `json:"open_ports,omitempty"`
+	// App nodes: repository name of the image only, for the brand logo.
+	Image string `json:"image,omitempty"`
 }
+
+// imageBrandName reduces an image reference to its last repository segment
+// ("ghcr.io/acme/redis:7@sha256:..." becomes "redis"): no registry host,
+// credentials, tag or digest ever reach the wire.
+func imageBrandName(ref string) string {
+	if i := strings.LastIndex(ref, "/"); i >= 0 {
+		ref = ref[i+1:]
+	}
+	// Only a real digest may follow "@"; anything else is credentials, so no name.
+	if i := strings.Index(ref, "@"); i >= 0 {
+		d := ref[i+1:]
+		if !strings.HasPrefix(d, "sha256:") && !strings.HasPrefix(d, "sha512:") {
+			return ""
+		}
+		ref = ref[:i]
+	}
+	if i := strings.Index(ref, ":"); i >= 0 {
+		ref = ref[:i]
+	}
+	ref = strings.ToLower(strings.TrimSpace(ref))
+	// A malformed reference can leave credential fragments; only a plain name may leave.
+	if len(ref) > 128 || !imageBrandNameRe.MatchString(ref) {
+		return ""
+	}
+	return ref
+}
+
+var imageBrandNameRe = regexp.MustCompile(`^[a-z0-9]+([._-][a-z0-9]+)*$`)
 
 // certSourceFact names who issued the certificate in the words the canvas
 // shows: own (uploaded), acme or internal.

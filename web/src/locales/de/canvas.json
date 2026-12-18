@@ -292,6 +292,7 @@
     "unpin": "Leiste lösen",
     "pinFull": "Limit für angeheftete Leisten erreicht",
     "close": "Leiste schließen",
+    "closeTab": "Tab {{name}} schließen",
     "stack": "Angeheftete Leisten",
     "tabsLabel": "Ressourcen-Tabs",
     "openClassic": "Auf der klassischen Seite öffnen",

@@ -13,9 +13,11 @@ import {
   type CanvasDeployState,
   type StageStatus,
 } from '../../lib/canvasFlows'
-import { NODE_WIDTH, type Point } from '../../lib/infraCanvasLayout'
-
-const STRIP_H = 24
+import {
+  NODE_HEIGHT,
+  NODE_WIDTH,
+  type Point,
+} from '../../lib/infraCanvasLayout'
 
 const DOT: Record<StageStatus, string> = {
   pending: 'bg-muted-foreground/30',
@@ -93,15 +95,18 @@ function Rollback({ app, to }: { app: string; to: string }) {
   )
 }
 
-// Sits just above an app card: live deploy steps, or a rollback after a failed deploy.
+// Sits just below an app card, clear of its title: live deploy steps, or a rollback after a failed deploy.
 function InfraCanvasDeployStripBase({
   app,
   position,
   state,
+  below = 0,
 }: {
   app: string
   position: Point
   state: CanvasDeployState
+  // Extra offset when a volume tray already sits under the card.
+  below?: number
 }) {
   const { t } = useTranslation('infraCanvas')
   const ref = useRef<HTMLDivElement>(null)
@@ -111,9 +116,9 @@ function InfraCanvasDeployStripBase({
     const el = ref.current
     if (el) {
       el.style.width = `${NODE_WIDTH}px`
-      el.style.transform = `translate3d(${position.x}px, ${position.y - STRIP_H - 4}px, 0)`
+      el.style.transform = `translate3d(${position.x}px, ${position.y + NODE_HEIGHT + 4 + below}px, 0)`
     }
-  }, [position.x, position.y, shown])
+  }, [position.x, position.y, shown, below])
   if (!shown) return null
   return (
     <div

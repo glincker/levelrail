@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ProjectGroupFolders } from './ProjectGroupFolders'
 import { ProjectGroupFilter } from './ProjectGroupFilter'
+import { filterByGroup, groupNames } from './groupFilter'
 
 const state = vi.hoisted(() => ({
   groups: [] as {
@@ -44,17 +45,30 @@ describe('project groups', () => {
     expect(container.firstChild).toBeNull()
   })
 
-  it('filters by group and hides when the project has none', () => {
+  it('filters by group name and hides when no project has groups', () => {
     const onChange = vi.fn()
     const { rerender, container } = render(
-      <ProjectGroupFilter projectId="p" value="" onChange={onChange} />,
+      <ProjectGroupFilter names={['Data']} value="" onChange={onChange} />,
     )
     fireEvent.change(screen.getByLabelText('wall.groups.filter'), {
-      target: { value: 'g2' },
+      target: { value: 'Data' },
     })
-    expect(onChange).toHaveBeenCalledWith('g2')
-    state.groups = []
-    rerender(<ProjectGroupFilter projectId="p" value="" onChange={onChange} />)
+    expect(onChange).toHaveBeenCalledWith('Data')
+    rerender(<ProjectGroupFilter names={[]} value="" onChange={onChange} />)
     expect(container.firstChild).toBeNull()
+  })
+
+  it('lists unique names and keeps projects with members in the group', () => {
+    const byProject = {
+      a: state.groups,
+      b: [{ id: 'x', name: 'Payments', position: 0, members: [] }],
+      c: [],
+    }
+    expect(groupNames(byProject)).toEqual(['Data', 'Payments'])
+    const projects = [{ id: 'a' }, { id: 'b' }, { id: 'c' }]
+    expect(filterByGroup(projects, byProject, 'Payments')).toEqual([
+      { id: 'a' },
+    ])
+    expect(filterByGroup(projects, byProject, '')).toHaveLength(3)
   })
 })

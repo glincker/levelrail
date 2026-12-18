@@ -114,6 +114,19 @@ describe('brandOfNode', () => {
   })
 })
 
+describe('brandOfNode for apps', () => {
+  it('maps the image name and ignores unknown images', () => {
+    const app = (image: string) => ({
+      id: 'app:a',
+      kind: 'app' as const,
+      label: 'a',
+      facts: { image },
+    })
+    expect(brandOfNode(app('redis'), new Map())).toBe('redis')
+    expect(brandOfNode(app('my-private-svc'), new Map())).toBeNull()
+  })
+})
+
 describe('buildCanvasView', () => {
   const g: ProjectTopologyGraph = {
     nodes: [

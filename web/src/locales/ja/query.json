@@ -8,7 +8,10 @@
   "sources": {
     "logs": "ログ",
     "access": "アクセス",
-    "dns": "DNS"
+    "dns": "DNS",
+    "metrics": "メトリクス",
+    "traces": "トレース",
+    "changes": "変更"
   },
   "filter": {
     "text": "検索テキスト",
@@ -20,7 +23,8 @@
     "status": "ステータス",
     "rcode": "結果コード",
     "anyRcode": "すべての結果",
-    "since": "期間"
+    "since": "期間",
+    "metric": "メトリクス"
   },
   "placeholder": {
     "logs": "全アプリのログを検索",
@@ -51,7 +55,12 @@
       "action": "DNSクエリログをオンにする"
     },
     "enabling": "オンにしています...",
-    "error": "オンにできませんでした。権限を確認してもう一度お試しください。"
+    "error": "オンにできませんでした。権限を確認してもう一度お試しください。",
+    "traces": {
+      "title": "{{app}} のトレースはオフです",
+      "body": "OTLP トレースをオンにすると、このアプリのリクエストトレースを確認できます。",
+      "action": "トレースをオンにする"
+    }
   },
   "results": {
     "logs": "ログの結果",
@@ -70,5 +79,44 @@
     "name": "名前",
     "type": "種類",
     "rcode": "結果"
+  },
+  "metric": {
+    "cpu_percent": "CPU",
+    "memory_usage_bytes": "メモリ",
+    "network_rx_bytes": "ネットワーク受信",
+    "network_tx_bytes": "ネットワーク送信"
+  },
+  "blocks": {
+    "pin": "ダッシュボードに追加",
+    "metrics": "{{app}} のメトリクス",
+    "traces": "{{app}} のトレース",
+    "changes": "{{app}} の変更",
+    "changesShort": "変更",
+    "noChanges": "この期間の変更はありません。",
+    "spans_one": "{{count}} スパン",
+    "spans_other": "{{count}} スパン",
+    "errors_one": "{{count}} 件のエラー",
+    "errors_other": "{{count}} 件のエラー"
+  },
+  "tray": {
+    "title": "ダッシュボードのブロック",
+    "defaultName": "クエリブロック",
+    "up": "上へ移動",
+    "down": "下へ移動",
+    "remove": "ブロックを削除",
+    "saveTo": "保存先",
+    "newDashboard": "新しいダッシュボード",
+    "name": "ダッシュボード名",
+    "save": "ダッシュボードを保存",
+    "saved": "ダッシュボードに保存しました。",
+    "error": "ダッシュボードを保存できませんでした。もう一度お試しください。"
+  },
+  "saved": {
+    "title": "保存したクエリ",
+    "none": "保存したクエリなし",
+    "name": "クエリ名",
+    "save": "クエリを保存",
+    "delete": "保存したクエリを削除",
+    "error": "保存したクエリの処理に失敗しました。もう一度お試しください。"
   }
 }

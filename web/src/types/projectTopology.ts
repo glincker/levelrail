@@ -52,6 +52,8 @@ export interface ProjectTopologyNodeFacts {
   last_run_at?: string
   next_run_at?: string
   branch?: string
+  // App nodes: last repository segment of the image, for the brand logo.
+  image?: string
 }
 
 export interface ProjectTopologyNode {

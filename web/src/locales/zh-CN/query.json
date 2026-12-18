@@ -8,7 +8,10 @@
   "sources": {
     "logs": "日志",
     "access": "访问",
-    "dns": "DNS"
+    "dns": "DNS",
+    "metrics": "指标",
+    "traces": "链路",
+    "changes": "变更"
   },
   "filter": {
     "text": "搜索文本",
@@ -20,7 +23,8 @@
     "status": "状态",
     "rcode": "结果码",
     "anyRcode": "任意结果",
-    "since": "时间范围"
+    "since": "时间范围",
+    "metric": "指标"
   },
   "placeholder": {
     "logs": "搜索所有应用的日志",
@@ -51,7 +55,12 @@
       "action": "开启 DNS 查询日志"
     },
     "enabling": "正在开启...",
-    "error": "无法开启。请检查权限后重试。"
+    "error": "无法开启。请检查权限后重试。",
+    "traces": {
+      "title": "{{app}} 的链路追踪已关闭",
+      "body": "开启 OTLP 链路追踪即可查看该应用的请求链路。",
+      "action": "开启链路追踪"
+    }
   },
   "results": {
     "logs": "日志结果",
@@ -70,5 +79,44 @@
     "name": "名称",
     "type": "类型",
     "rcode": "结果"
+  },
+  "metric": {
+    "cpu_percent": "CPU",
+    "memory_usage_bytes": "内存",
+    "network_rx_bytes": "网络入站",
+    "network_tx_bytes": "网络出站"
+  },
+  "blocks": {
+    "pin": "添加到仪表板",
+    "metrics": "{{app}} 的指标",
+    "traces": "{{app}} 的链路",
+    "changes": "{{app}} 的变更",
+    "changesShort": "变更",
+    "noChanges": "此时间窗口内没有变更。",
+    "spans_one": "{{count}} 个 span",
+    "spans_other": "{{count}} 个 span",
+    "errors_one": "{{count}} 个错误",
+    "errors_other": "{{count}} 个错误"
+  },
+  "tray": {
+    "title": "仪表板块",
+    "defaultName": "查询块",
+    "up": "上移",
+    "down": "下移",
+    "remove": "移除块",
+    "saveTo": "保存到",
+    "newDashboard": "新建仪表板",
+    "name": "仪表板名称",
+    "save": "保存仪表板",
+    "saved": "已保存到你的仪表板。",
+    "error": "无法保存仪表板。请重试。"
+  },
+  "saved": {
+    "title": "已保存的查询",
+    "none": "没有已保存的查询",
+    "name": "查询名称",
+    "save": "保存查询",
+    "delete": "删除已保存的查询",
+    "error": "已保存的查询出错。请重试。"
   }
 }

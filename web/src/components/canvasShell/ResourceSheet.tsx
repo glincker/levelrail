@@ -83,6 +83,7 @@ export interface SheetStack {
   canPin: boolean
   onPick: (key: string) => void
   onTogglePin: () => void
+  onCloseEntry?: (key: string) => void
 }
 
 interface SheetProps {
@@ -172,6 +173,7 @@ function SheetFrame({
       canPin={stack?.canPin ?? false}
       onTogglePin={stack?.onTogglePin ?? (() => undefined)}
       onClose={onClose}
+      onCloseEntry={stack?.onCloseEntry}
     >
       <Tabs
         value={active}
@@ -302,6 +304,12 @@ export function ResourceSheetHost() {
       if (hit) go(hit)
     },
     onTogglePin: () => setPins(isPinned ? rest : [...pins, node]),
+    onCloseEntry: (k) => {
+      if (k === key) {
+        setPins(rest)
+        go(rest.at(-1))
+      } else setPins(pins.filter((p) => formatNode(p) !== k))
+    },
   }
   return (
     <ResourceSheet

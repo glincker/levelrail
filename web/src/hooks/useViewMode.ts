@@ -125,7 +125,10 @@ export function useShellMode() {
     },
     [queryClient],
   )
-  return { mode, setMode, available }
+  // accountShell is undefined until the account answers or while no shell was ever saved.
+  const accountLoaded = account.data !== undefined
+  const accountShell = account.data?.available ? account.data.shell : undefined
+  return { mode, setMode, available, accountLoaded, accountShell }
 }
 
 // ref: a39618734615

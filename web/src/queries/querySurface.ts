@@ -3,7 +3,16 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 
-export type QuerySource = 'logs' | 'access' | 'dns'
+export type QuerySource =
+  'logs' | 'access' | 'dns' | 'metrics' | 'traces' | 'changes'
+
+/** Sources that read one app at a time, so Run needs an app. */
+export const APP_BOUND_SOURCES: readonly QuerySource[] = [
+  'access',
+  'metrics',
+  'traces',
+  'changes',
+]
 
 export const DNS_QUERY_LOG_SETTING = 'dns.query_log_enabled'
 

@@ -289,6 +289,7 @@
     "unpin": "取消固定面板",
     "pinFull": "已达到固定面板上限",
     "close": "关闭面板",
+    "closeTab": "关闭 {{name}} 标签页",
     "stack": "已固定的面板",
     "tabsLabel": "资源标签页",
     "openClassic": "在经典页面中打开",

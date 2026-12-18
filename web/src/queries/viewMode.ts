@@ -69,6 +69,20 @@ export async function putShellMode(mode: ShellMode): Promise<void> {
   }
 }
 
+export interface OfferInputs {
+  available: boolean
+  mode: ShellMode
+  accountLoaded: boolean
+  accountShell?: ShellMode
+  locallyHidden: boolean
+}
+
+// The account decides: only an account with no saved shell sees the offer. The local flag is a first-paint cache.
+export function shouldShowOffer(i: OfferInputs): boolean {
+  if (!i.available || i.locallyHidden || !i.accountLoaded) return false
+  return i.accountShell === undefined && i.mode === 'classic'
+}
+
 export const viewModeQueryOptions = () =>
   queryOptions({
     queryKey: ['me', 'preferences', 'view-mode'] as const,

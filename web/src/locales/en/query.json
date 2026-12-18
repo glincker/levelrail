@@ -8,7 +8,10 @@
   "sources": {
     "logs": "Logs",
     "access": "Access",
-    "dns": "DNS"
+    "dns": "DNS",
+    "metrics": "Metrics",
+    "traces": "Traces",
+    "changes": "Changes"
   },
   "filter": {
     "text": "Search text",
@@ -20,7 +23,8 @@
     "status": "Status",
     "rcode": "Result code",
     "anyRcode": "Any result",
-    "since": "Time range"
+    "since": "Time range",
+    "metric": "Metric"
   },
   "placeholder": {
     "logs": "Search every app's logs",
@@ -51,7 +55,12 @@
       "action": "Turn on DNS query log"
     },
     "enabling": "Turning on...",
-    "error": "Could not turn it on. Check your permissions and try again."
+    "error": "Could not turn it on. Check your permissions and try again.",
+    "traces": {
+      "title": "Tracing is off for {{app}}",
+      "body": "Turn on OTLP tracing to see request traces for this app.",
+      "action": "Turn on tracing"
+    }
   },
   "results": {
     "logs": "Log results",
@@ -70,5 +79,44 @@
     "name": "Name",
     "type": "Type",
     "rcode": "Result"
+  },
+  "metric": {
+    "cpu_percent": "CPU",
+    "memory_usage_bytes": "Memory",
+    "network_rx_bytes": "Network in",
+    "network_tx_bytes": "Network out"
+  },
+  "blocks": {
+    "pin": "Add to dashboard",
+    "metrics": "Metrics for {{app}}",
+    "traces": "Traces for {{app}}",
+    "changes": "Changes for {{app}}",
+    "changesShort": "changes",
+    "noChanges": "No changes in this window.",
+    "spans_one": "{{count}} span",
+    "spans_other": "{{count}} spans",
+    "errors_one": "{{count}} error",
+    "errors_other": "{{count}} errors"
+  },
+  "tray": {
+    "title": "Dashboard blocks",
+    "defaultName": "Query blocks",
+    "up": "Move up",
+    "down": "Move down",
+    "remove": "Remove block",
+    "saveTo": "Save to",
+    "newDashboard": "New dashboard",
+    "name": "Dashboard name",
+    "save": "Save dashboard",
+    "saved": "Saved to your dashboards.",
+    "error": "Could not save the dashboard. Try again."
+  },
+  "saved": {
+    "title": "Saved queries",
+    "none": "No saved query",
+    "name": "Query name",
+    "save": "Save query",
+    "delete": "Delete saved query",
+    "error": "Saved queries failed. Try again."
   }
 }

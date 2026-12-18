@@ -295,6 +295,7 @@
     "unpin": "Desafixar painel",
     "pinFull": "Limite de painéis fixados atingido",
     "close": "Fechar painel",
+    "closeTab": "Fechar aba {{name}}",
     "stack": "Painéis fixados",
     "tabsLabel": "Abas do recurso",
     "openClassic": "Abrir na página clássica",

@@ -292,6 +292,7 @@
     "unpin": "Unpin sheet",
     "pinFull": "Pin limit reached",
     "close": "Close sheet",
+    "closeTab": "Close {{name}} tab",
     "stack": "Pinned sheets",
     "tabsLabel": "Resource tabs",
     "openClassic": "Open in classic page",

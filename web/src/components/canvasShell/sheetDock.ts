@@ -6,6 +6,8 @@ export const SHEET_KEY_STEP = 24
 export const MAX_PINNED_SHEETS = 3
 export const SHEET_WIDTH_KEY = 'levelrail.canvas.sheetWidth'
 export const SHEET_WIDTH_VAR = '--sheet-w'
+// Written on the root while a sheet is docked; the shell pads the map by it.
+export const SHEET_DOCK_VAR = '--sheet-dock'
 // Under this width the dock becomes a bottom sheet.
 export const SHEET_DOCK_QUERY = '(min-width: 768px)'
 

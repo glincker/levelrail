@@ -240,6 +240,16 @@ export function useInfraCanvas(
     [size, commitNow],
   )
 
+  // Pinch step: zoom about an anchor, then drift by the midpoint travel.
+  const transformBy = useCallback(
+    (factor: number, anchor: Point, dx: number, dy: number) => {
+      const v = live.current
+      const z = zoomAt(v, v.scale * factor, anchor)
+      moveLive({ scale: z.scale, x: z.x + dx, y: z.y + dy })
+    },
+    [moveLive],
+  )
+
   const zoomTo = useCallback(
     (scale: number) => {
       const v = live.current
@@ -321,9 +331,12 @@ export function useInfraCanvas(
     worldRect,
     panBy,
     zoomBy,
+    transformBy,
     zoomTo,
     centerOn,
     fit,
+    restoreView: setView,
+    touched,
     refit,
     moveNode,
     persist,

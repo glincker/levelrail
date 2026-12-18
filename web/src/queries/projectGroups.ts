@@ -1,7 +1,7 @@
 // Project groups (folders): GET/POST/PATCH/DELETE under /projects/{id}/groups
 // and PUT .../members (internal/api/project_groups.go).
 
-import { queryOptions, useQuery } from '@tanstack/react-query'
+import { queryOptions, useQueries, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
 
@@ -70,6 +70,22 @@ export function projectGroupsQueryOptions(projectId: string) {
 
 export function useProjectGroups(projectId: string, enabled = true) {
   return useQuery({ ...projectGroupsQueryOptions(projectId), enabled })
+}
+
+// Groups of several projects at once, keyed by project id; shares the cache
+// with useProjectGroups so wall cards and the filter do not double fetch.
+export function useProjectsGroups(projectIds: string[], enabled = true) {
+  const results = useQueries({
+    queries: projectIds.map((id) => ({
+      ...projectGroupsQueryOptions(id),
+      enabled,
+    })),
+  })
+  const byProject: Record<string, ProjectGroup[]> = {}
+  projectIds.forEach((id, i) => {
+    byProject[id] = results[i]?.data ?? []
+  })
+  return byProject
 }
 
 export function useCreateProjectGroup(projectId: string) {

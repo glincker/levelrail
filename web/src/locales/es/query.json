@@ -8,7 +8,10 @@
   "sources": {
     "logs": "Logs",
     "access": "Acceso",
-    "dns": "DNS"
+    "dns": "DNS",
+    "metrics": "Métricas",
+    "traces": "Trazas",
+    "changes": "Cambios"
   },
   "filter": {
     "text": "Texto de búsqueda",
@@ -20,7 +23,8 @@
     "status": "Estado",
     "rcode": "Código de resultado",
     "anyRcode": "Cualquier resultado",
-    "since": "Intervalo de tiempo"
+    "since": "Intervalo de tiempo",
+    "metric": "Métrica"
   },
   "placeholder": {
     "logs": "Buscar en los logs de todas las apps",
@@ -51,7 +55,12 @@
       "action": "Activar log de consultas DNS"
     },
     "enabling": "Activando...",
-    "error": "No se pudo activar. Revisa tus permisos e inténtalo de nuevo."
+    "error": "No se pudo activar. Revisa tus permisos e inténtalo de nuevo.",
+    "traces": {
+      "title": "El trazado está desactivado para {{app}}",
+      "body": "Activa el trazado OTLP para ver las trazas de solicitudes de esta app.",
+      "action": "Activar trazado"
+    }
   },
   "results": {
     "logs": "Resultados de logs",
@@ -70,5 +79,44 @@
     "name": "Nombre",
     "type": "Tipo",
     "rcode": "Resultado"
+  },
+  "metric": {
+    "cpu_percent": "CPU",
+    "memory_usage_bytes": "Memoria",
+    "network_rx_bytes": "Red entrante",
+    "network_tx_bytes": "Red saliente"
+  },
+  "blocks": {
+    "pin": "Añadir al panel",
+    "metrics": "Métricas de {{app}}",
+    "traces": "Trazas de {{app}}",
+    "changes": "Cambios de {{app}}",
+    "changesShort": "cambios",
+    "noChanges": "Sin cambios en este periodo.",
+    "spans_one": "{{count}} span",
+    "spans_other": "{{count}} spans",
+    "errors_one": "{{count}} error",
+    "errors_other": "{{count}} errores"
+  },
+  "tray": {
+    "title": "Bloques del panel",
+    "defaultName": "Bloques de consulta",
+    "up": "Subir",
+    "down": "Bajar",
+    "remove": "Quitar bloque",
+    "saveTo": "Guardar en",
+    "newDashboard": "Panel nuevo",
+    "name": "Nombre del panel",
+    "save": "Guardar panel",
+    "saved": "Guardado en tus paneles.",
+    "error": "No se pudo guardar el panel. Inténtalo de nuevo."
+  },
+  "saved": {
+    "title": "Consultas guardadas",
+    "none": "Sin consulta guardada",
+    "name": "Nombre de la consulta",
+    "save": "Guardar consulta",
+    "delete": "Eliminar consulta guardada",
+    "error": "Fallaron las consultas guardadas. Inténtalo de nuevo."
   }
 }

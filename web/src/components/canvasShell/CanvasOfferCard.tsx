@@ -3,7 +3,8 @@ import { XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import { useShellMode } from '../../hooks/useViewMode'
-import { SHELL_OFFER_KEY } from '../../lib/viewMode'
+import { SHELL_OFFER_KEY, type ShellMode } from '../../lib/viewMode'
+import { shouldShowOffer } from '../../queries/viewMode'
 
 function offerSeen(): boolean {
   try {
@@ -21,15 +22,27 @@ function markOfferSeen() {
   }
 }
 
-// One-time card offering Canvas to people who have not chosen a mode.
+// One-time card offering Canvas to accounts that have not chosen a mode.
 export function CanvasOfferCard() {
   const t = useUntypedNamespaceT('canvas')
-  const { mode, setMode, available } = useShellMode()
+  const { mode, setMode, available, accountLoaded, accountShell } =
+    useShellMode()
   const [hidden, setHidden] = useState(offerSeen)
-  if (!available || mode !== 'classic' || hidden) return null
-  const close = () => {
+  if (
+    !shouldShowOffer({
+      available,
+      mode,
+      accountLoaded,
+      accountShell,
+      locallyHidden: hidden,
+    })
+  ) {
+    return null
+  }
+  const close = (choice: ShellMode) => {
     markOfferSeen()
     setHidden(true)
+    setMode(choice)
   }
   return (
     <section
@@ -41,7 +54,7 @@ export function CanvasOfferCard() {
         <button
           type="button"
           aria-label={t('shell.offer.dismiss')}
-          onClick={close}
+          onClick={() => close('classic')}
           className="rounded-md p-1 text-muted-foreground outline-hidden hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
         >
           <XGlassIcon aria-hidden="true" className="size-4" />
@@ -52,13 +65,12 @@ export function CanvasOfferCard() {
         <Button
           size="sm"
           onClick={() => {
-            setMode('canvas')
-            close()
+            close('canvas')
           }}
         >
           {t('shell.offer.try')}
         </Button>
-        <Button size="sm" variant="ghost" onClick={close}>
+        <Button size="sm" variant="ghost" onClick={() => close('classic')}>
           {t('shell.offer.later')}
         </Button>
       </div>

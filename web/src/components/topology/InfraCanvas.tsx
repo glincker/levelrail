@@ -26,6 +26,7 @@ import type {
 } from '../../types/projectTopology'
 import { useDatabases } from '@/queries/databases'
 import { useInfraCanvas } from '../../hooks/useInfraCanvas'
+import { useCanvasPinch } from '../../hooks/useCanvasPinch'
 import { useCanvasDeployState } from '../../hooks/useCanvasDeployState'
 import { failingPath } from '../../lib/canvasFlows'
 import { InfraCanvasDeployStrip } from './InfraCanvasDeployStrip'
@@ -46,6 +47,7 @@ import {
   type CanvasPositions,
   type Insets,
   type Point,
+  type Viewport,
 } from '../../lib/infraCanvasLayout'
 import { InfraCanvasBands } from './InfraCanvasBands'
 import { InfraCanvasConnectHandle } from './InfraCanvasConnectHandle'
@@ -61,16 +63,13 @@ import {
 } from '../canvas/inspector/inspectorTabs'
 import type { ViewContext } from '../../lib/viewContext'
 import { cn } from '@/lib/utils'
-import {
-  SHEET_DOCK_QUERY,
-  panToClearSheet,
-  readSheetWidth,
-} from '../canvasShell/sheetDock'
+import { SHEET_DOCK_QUERY, panToClearSheet } from '../canvasShell/sheetDock'
+
+const SHEET_PAN_MARGIN = 24
 
 const PAN_STEP = 80
-const SHEET_PAN_MARGIN = 24
 const FLOAT_BAR =
-  'flex items-center gap-0.5 rounded-xl border border-border bg-card/95 p-1 shadow-md backdrop-blur supports-[backdrop-filter]:bg-card/80'
+  'flex items-center gap-0.5 max-sm:max-w-full max-sm:flex-wrap rounded-xl border border-border bg-card/95 p-1 shadow-md backdrop-blur supports-[backdrop-filter]:bg-card/80'
 
 export const PALETTE_MIME = 'application/x-levelrail-canvas'
 export const DOMAIN_MIME = 'application/x-levelrail-canvas-domain'
@@ -103,6 +102,7 @@ export function InfraCanvas({
   mapReadOnly = false,
   onMapModeChange,
   leftRail = false,
+  dockOpen = false,
 }: {
   projectId: string
   graph: ProjectTopologyGraph
@@ -133,6 +133,8 @@ export function InfraCanvas({
   onMapModeChange?: (next: MapMode) => void
   // Canvas shell: the floating dock sits bottom left, so overlays and fit clear it.
   leftRail?: boolean
+  // A resource sheet is docked on the right and the host narrows the map.
+  dockOpen?: boolean
 }) {
   const t = useUntypedNamespaceT('infraCanvas')
   const containerRef = useRef<HTMLDivElement>(null)
@@ -239,21 +241,49 @@ export function InfraCanvas({
   const hidden = graph.nodes.length - visibleNodes.length
   const selected = selectedId ? nodesById.get(selectedId) : undefined
 
-  // The docked sheet covers the right edge, so nudge the node into the free part.
-  const clearSheet = (id: string) => {
-    const p = c.positions[id]
-    if (!p || !window.matchMedia(SHEET_DOCK_QUERY).matches) return
-    const { x, scale } = c.view
-    const left = p.x * scale + x
-    const dx = panToClearSheet(
-      left,
-      left + NODE_WIDTH * scale,
-      c.size.width,
-      readSheetWidth(),
-      SHEET_PAN_MARGIN,
-    )
-    if (dx !== 0) c.panBy(dx, 0)
-  }
+  // The shell shrinks the map for a docked sheet: refit into what is left, restore on close.
+  const before = useRef<Viewport | null>(null)
+  const openedId = useRef<string | null>(null)
+  const dockWait = useRef<'open' | 'close' | null>(null)
+  const dockPrev = useRef(dockOpen)
+  useEffect(() => {
+    if (dockPrev.current === dockOpen) return
+    dockPrev.current = dockOpen
+    if (!window.matchMedia(SHEET_DOCK_QUERY).matches) return
+    dockWait.current = dockOpen ? 'open' : before.current ? 'close' : null
+  }, [dockOpen])
+  const { restoreView, panBy, touched } = c
+  const liveView = c.view
+  const sizeW = c.size.width
+  useEffect(() => {
+    const wait = dockWait.current
+    if (!wait || sizeW === 0) return
+    dockWait.current = null
+    // Untouched maps follow the auto fit on their own; only a user view needs the round trip.
+    if (!touched) {
+      before.current = null
+    } else if (wait === 'open') {
+      before.current = liveView
+      // Smallest pan that keeps the opened node in the narrowed map; zoom is untouched.
+      const p = openedId.current ? c.positions[openedId.current] : undefined
+      if (p) {
+        const left = p.x * liveView.scale + liveView.x
+        const dx = panToClearSheet(
+          left,
+          left + NODE_WIDTH * liveView.scale,
+          sizeW,
+          0,
+          SHEET_PAN_MARGIN,
+        )
+        if (dx !== 0) panBy(dx, 0)
+      }
+    } else if (before.current) {
+      restoreView(before.current)
+      before.current = null
+    }
+    // Runs on the width change a dock toggle causes, not on every pan.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sizeW])
 
   const selectNode = (id: string) => {
     const n = nodesById.get(id)
@@ -263,7 +293,7 @@ export function InfraCanvas({
       !n.draft &&
       (n.kind === 'app' || n.kind === 'database')
     ) {
-      clearSheet(id)
+      openedId.current = id
       onOpenResource(n)
       return
     }
@@ -285,8 +315,16 @@ export function InfraCanvas({
       onRouteDomain?.(targetId, id, at)
   }
 
+  const pinch = useCanvasPinch(
+    containerRef,
+    c,
+    // A second finger turns the one finger pan into a pinch.
+    () => {
+      pan.current = null
+    },
+  )
   const onBgDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return
+    if (e.button !== 0 || pinch.isPinching()) return
     e.currentTarget.setPointerCapture(e.pointerId)
     pan.current = { x: e.clientX, y: e.clientY }
     c.beginPan()
@@ -294,7 +332,7 @@ export function InfraCanvas({
   }
   const onBgMove = (e: PointerEvent<HTMLDivElement>) => {
     const p = pan.current
-    if (!p) return
+    if (!p || pinch.isPinching()) return
     c.panBy(e.clientX - p.x, e.clientY - p.y)
     pan.current = { x: e.clientX, y: e.clientY }
   }
@@ -326,7 +364,11 @@ export function InfraCanvas({
         onPointerMove={onBgMove}
         onPointerUp={onBgUp}
         onPointerCancel={onBgUp}
-        onPointerMoveCapture={wall && !awake ? () => setAwake(true) : undefined}
+        {...pinch.handlers}
+        onPointerMoveCapture={(e) => {
+          if (wall && !awake) setAwake(true)
+          pinch.handlers.onPointerMoveCapture(e)
+        }}
         onKeyDown={(e) => {
           if (e.target !== e.currentTarget) return
           if (wall && !awake) setAwake(true)
@@ -452,6 +494,7 @@ export function InfraCanvas({
                     app={n.label}
                     position={pos}
                     state={deploy}
+                    below={canvasView.trays.get(n.id)?.length ? 26 : 0}
                   />
                 ) : null}
                 {onConnectNodes && n.kind === 'app' ? (
@@ -490,7 +533,7 @@ export function InfraCanvas({
       {wall ? null : (
         <div
           className={cn(
-            'absolute bottom-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-2',
+            'absolute bottom-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-2 max-sm:bottom-[max(0.75rem,env(safe-area-inset-bottom))] max-sm:left-[max(0.75rem,env(safe-area-inset-left))]',
             leftRail && 'md:left-20',
           )}
         >

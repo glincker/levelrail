@@ -14,6 +14,7 @@ import {
   NODE_WIDTH,
 } from '../../lib/infraCanvasLayout'
 import { HEALTH_DOT, HEALTH_TEXT } from '../../lib/infraCanvasTone'
+import { middleEllipsis } from './nodeLabel'
 import { NodeGlyph } from './InfraCanvasGlyph'
 import { NodeFactsLine } from './InfraCanvasNodeFacts'
 import { topologyStatus, type CanvasNodeFacts } from '../../lib/canvasNodeFacts'
@@ -205,7 +206,7 @@ function InfraCanvasNodeBase({
                     node.removed && 'line-through',
                   )}
                 >
-                  {node.label}
+                  {middleEllipsis(node.label)}
                 </span>
                 <span className="shrink-0 rounded border border-border px-1 text-xs text-muted-foreground">
                   {t(`kind.${node.kind}`)}

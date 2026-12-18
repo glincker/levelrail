@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { Link, Outlet, useRouterState } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { ChevronDownGlassIcon, SearchGlassIcon } from '@thesvg/ui-react'
@@ -16,6 +16,9 @@ import { MAIN_CONTENT_ID } from '../shell/SkipLink'
 import { NotificationCenter } from '../shell/NotificationCenter'
 import { BrandWordmark } from '../BrandWordmark'
 import { projectListQueryOptions } from '../../queries/projects'
+import { useProjectsGroups } from '../../queries/projectGroups'
+import { ProjectGroupFilter } from '../projectGroups/ProjectGroupFilter'
+import { filterByGroup, groupNames } from '../projectGroups/groupFilter'
 import { CanvasAccountMenu } from './CanvasAccountMenu'
 import { CanvasDock } from './CanvasDock'
 import { useCanvasImmersive } from './useCanvasImmersive'
@@ -35,8 +38,17 @@ function ProjectSwitcher({ id }: { id: string }) {
   const t = useUntypedNamespaceT('canvas')
   const projects = useQuery(projectListQueryOptions()).data ?? []
   const current = projects.find((p) => p.id === id)
+  const [open, setOpen] = useState(false)
+  const [group, setGroup] = useState('')
+  // Groups load once the menu opens, so the shell stays cheap.
+  const byProject = useProjectsGroups(
+    projects.map((p) => p.id),
+    open,
+  )
+  const names = useMemo(() => groupNames(byProject), [byProject])
+  const shown = filterByGroup(projects, byProject, group)
   return (
-    <DropdownMenu>
+    <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger
         aria-label={t('shell.top.switchProject')}
         className="inline-flex h-9 max-w-48 items-center gap-1.5 rounded-md px-2 text-sm font-medium outline-hidden hover:bg-foreground/[0.06] focus-visible:ring-2 focus-visible:ring-ring"
@@ -48,7 +60,16 @@ function ProjectSwitcher({ id }: { id: string }) {
         align="start"
         className="max-h-80 w-56 overflow-y-auto"
       >
-        {projects.map((p) => (
+        {names.length > 0 ? (
+          <div className="p-1">
+            <ProjectGroupFilter
+              names={names}
+              value={group}
+              onChange={setGroup}
+            />
+          </div>
+        ) : null}
+        {shown.map((p) => (
           <DropdownMenuLinkItem
             key={p.id}
             render={<Link to="/projects/$id" params={{ id: p.id }} />}
@@ -132,7 +153,7 @@ export function CanvasShell({ onSearch }: { onSearch: () => void }) {
         className={cn(
           'relative min-h-0 flex-1 outline-none',
           immersive
-            ? 'overflow-hidden'
+            ? 'overflow-hidden md:pr-(--sheet-dock,0px)'
             : 'overflow-y-auto px-4 pt-4 pb-24 md:px-6 md:pb-6 md:pl-20',
         )}
       >

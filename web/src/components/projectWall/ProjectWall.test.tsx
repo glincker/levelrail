@@ -20,6 +20,8 @@ const state = vi.hoisted(() => ({
 }))
 
 vi.mock('@tanstack/react-router', () => ({
+  useSearch: () => undefined,
+  useNavigate: () => vi.fn(),
   Link: ({
     children,
     params,
@@ -42,6 +44,7 @@ vi.mock('../projectGroups/ProjectGroupsDialog', () => ({
 }))
 vi.mock('../../queries/projectGroups', () => ({
   useProjectGroups: () => ({ data: [] }),
+  useProjectsGroups: () => ({}),
 }))
 vi.mock('./wallTopology', () => ({
   summarize: () => ({ online: 0, total: 0, databases: [] }),

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useNavigate, useSearch } from '@tanstack/react-router'
 import { FolderGlassIcon } from '@thesvg/ui-react'
 import { useProjects } from '../../queries/projects'
 import { CreateProjectDialog } from '../CreateProjectDialog'
@@ -16,6 +17,9 @@ import {
   storeProjectSort,
   type ProjectSort,
 } from '../../lib/projectSort'
+import { ProjectGroupFilter } from '../projectGroups/ProjectGroupFilter'
+import { filterByGroup, groupNames } from '../projectGroups/groupFilter'
+import { useProjectsGroups } from '../../queries/projectGroups'
 import { ProjectWallCard } from './ProjectWallCard'
 
 type Layout = 'grid' | 'list'
@@ -35,12 +39,21 @@ export default function ProjectWall() {
   const [sort, setSort] = useState<ProjectSort>(loadProjectSort)
   const [layout, setLayout] = useState<Layout>(loadLayout)
   const [query, setQuery] = useState('')
+  const group =
+    useSearch({
+      strict: false,
+      select: (s) => (s as { group?: string }).group,
+    }) ?? ''
+  const navigate = useNavigate()
+  const byProject = useProjectsGroups(all.map((p) => p.id))
+  const names = useMemo(() => groupNames(byProject), [byProject])
   const projects = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return sortProjects(all, sort, loadProjectPins()).filter(
+    const named = sortProjects(all, sort, loadProjectPins()).filter(
       (p) => !q || p.name.toLowerCase().includes(q),
     )
-  }, [all, sort, query])
+    return filterByGroup(named, byProject, group)
+  }, [all, sort, query, byProject, group])
   const list = layout === 'list'
 
   if (all.length === 0) {
@@ -66,6 +79,20 @@ export default function ProjectWall() {
           aria-label={t('wall.search')}
           placeholder={t('wall.search')}
           className="h-8 w-48"
+        />
+        <ProjectGroupFilter
+          names={names}
+          value={group}
+          onChange={(name) =>
+            void navigate({
+              to: '.',
+              search: ((prev: Record<string, unknown>) => ({
+                ...prev,
+                group: name || undefined,
+              })) as never,
+              replace: true,
+            })
+          }
         />
         <NativeSelect
           aria-label={t('wall.sort')}

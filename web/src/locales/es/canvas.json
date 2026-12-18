@@ -294,6 +294,7 @@
     "unpin": "Desfijar panel",
     "pinFull": "Límite de paneles fijados alcanzado",
     "close": "Cerrar panel",
+    "closeTab": "Cerrar pestaña {{name}}",
     "stack": "Paneles fijados",
     "tabsLabel": "Pestañas del recurso",
     "openClassic": "Abrir en la página clásica",

@@ -59,18 +59,33 @@ function InfraCanvasMinimapBase({
       }),
     [watchView, size],
   )
-  const pts = Object.values(positions)
-  if (pts.length === 0) return null
-  const minX = Math.min(...pts.map((p) => p.x)) - PAD
-  const minY = Math.min(...pts.map((p) => p.y)) - PAD
-  const maxX = Math.max(...pts.map((p) => p.x)) + NODE_WIDTH + PAD
-  const maxY = Math.max(...pts.map((p) => p.y)) + NODE_HEIGHT + PAD
+  const placed = nodes.flatMap((n) => {
+    const p = positions[n.id]
+    return p ? [p] : []
+  })
+  if (placed.length === 0) return null
+  // Bounds include the screen window, so its edges never hide off the map.
+  const minX = Math.min(viewRect.x, ...placed.map((p) => p.x)) - PAD
+  const minY = Math.min(viewRect.y, ...placed.map((p) => p.y)) - PAD
+  const maxX =
+    Math.max(
+      viewRect.x + viewRect.width,
+      ...placed.map((p) => p.x + NODE_WIDTH),
+    ) + PAD
+  const maxY =
+    Math.max(
+      viewRect.y + viewRect.height,
+      ...placed.map((p) => p.y + NODE_HEIGHT),
+    ) + PAD
   const scale = Math.min(W / (maxX - minX), H / (maxY - minY))
+  // Letterbox offset keeps the layout centred in the panel.
+  const offX = (W - (maxX - minX) * scale) / 2
+  const offY = (H - (maxY - minY) * scale) / 2
   const toWorld = (e: PointerEvent<SVGSVGElement>): Point => {
     const r = e.currentTarget.getBoundingClientRect()
     return {
-      x: minX + (e.clientX - r.left) / scale,
-      y: minY + (e.clientY - r.top) / scale,
+      x: minX + (e.clientX - r.left - offX) / scale,
+      y: minY + (e.clientY - r.top - offY) / scale,
     }
   }
   return (
@@ -80,7 +95,7 @@ function InfraCanvasMinimapBase({
       width={W}
       height={H}
       viewBox={`0 0 ${W} ${H}`}
-      className="block cursor-pointer touch-none"
+      className="block cursor-pointer touch-none overflow-hidden"
       onPointerDown={(e) => {
         e.stopPropagation()
         e.currentTarget.setPointerCapture(e.pointerId)
@@ -90,17 +105,19 @@ function InfraCanvasMinimapBase({
         if (e.buttons === 1) onCenter(toWorld(e))
       }}
     >
-      <g transform={`scale(${scale}) translate(${-minX} ${-minY})`}>
+      <g
+        transform={`translate(${offX} ${offY}) scale(${scale}) translate(${-minX} ${-minY})`}
+      >
         {nodes.map((n) => {
           const p = positions[n.id]
           if (!p) return null
           return (
             <rect
               key={n.id}
-              x={p.x + NODE_WIDTH * 0.2}
-              y={p.y + NODE_HEIGHT * 0.2}
-              width={NODE_WIDTH * 0.6}
-              height={NODE_HEIGHT * 0.6}
+              x={p.x}
+              y={p.y}
+              width={NODE_WIDTH}
+              height={NODE_HEIGHT}
               rx={10}
               className={FILL[health(n)]}
             />

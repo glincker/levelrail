@@ -61,6 +61,7 @@ The projects list (`GET /api/v1/projects`) also returns a `summary` per project:
 ## Tunnel, firewall and external nodes
 
 - `tunnel`: shown only to root callers when the Cloudflare tunnel is enabled and the project has domains. Facts: `state` and `link_count` (domains it fronts). Edge `tunnel_for` to each domain.
+- App nodes carry fact `image`: the last repository segment of the image reference (no registry, credentials, tag or digest), used for the logo.
 - `firewall`: shown only to root callers when host or edge rules are stored. Facts: `rule_count` and `open_ports` (distinct allowed host ports, capped). Edge `filters` to the ingress node.
 - `external`: the host of a URL found in the env of an app you can read. Only the hostname is kept, never userinfo, port, path or query. Hosts the project owns and single-label or local names are skipped. Edge `env_reference` from the app.
 

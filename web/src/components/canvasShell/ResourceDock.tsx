@@ -13,7 +13,9 @@ import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import {
   SHEET_KEY_STEP,
   SHEET_MAX_VIEWPORT,
+  SHEET_DOCK_VAR,
   SHEET_MIN_WIDTH,
+  SHEET_DOCK_QUERY,
   SHEET_WIDTH_VAR,
   clampSheetWidth,
   readSheetWidth,
@@ -34,6 +36,8 @@ export interface DockProps {
   canPin: boolean
   onTogglePin: () => void
   onClose: () => void
+  // Closes one strip tab; the dock falls back to the next one.
+  onCloseEntry?: (key: string) => void
   children: ReactNode
 }
 
@@ -51,6 +55,7 @@ export function ResourceDock({
   canPin,
   onTogglePin,
   onClose,
+  onCloseEntry,
   children,
 }: DockProps) {
   const t = useUntypedNamespaceT('canvas')
@@ -66,6 +71,11 @@ export function ResourceDock({
   const apply = (next: number) => {
     width.current = next
     boxRef.current?.style.setProperty(SHEET_WIDTH_VAR, `${next}px`)
+    // The shell pads the map by this, so the viewport shrinks without a React render.
+    document.documentElement.style.setProperty(
+      SHEET_DOCK_VAR,
+      window.matchMedia?.(SHEET_DOCK_QUERY).matches ? `${next}px` : '0px',
+    )
     const grip = gripRef.current
     if (!grip) return
     grip.setAttribute('aria-valuenow', String(next))
@@ -81,7 +91,10 @@ export function ResourceDock({
     const onResize = () =>
       apply(clampSheetWidth(width.current, window.innerWidth))
     window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
+    return () => {
+      window.removeEventListener('resize', onResize)
+      document.documentElement.style.removeProperty(SHEET_DOCK_VAR)
+    }
   }, [])
 
   useEffect(() => {
@@ -139,8 +152,17 @@ export function ResourceDock({
         onPointerUp={onGripUp}
         onPointerCancel={onGripUp}
         onKeyDown={onGripKey}
-        className="absolute inset-y-0 -left-1 z-10 w-2 cursor-col-resize touch-none outline-hidden hover:bg-ring/40 focus-visible:bg-ring/60 max-md:hidden"
-      />
+        className="absolute inset-y-0 -left-0.5 z-10 flex w-1 cursor-col-resize touch-none items-center justify-center outline-hidden transition-colors before:absolute before:inset-y-0 before:-inset-x-1.5 before:content-[''] hover:bg-tone-accent-solid/60 focus-visible:bg-tone-accent-solid max-md:hidden"
+      >
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 -left-1 flex -translate-y-1/2 flex-col gap-1 rounded-full border border-border bg-card px-0.5 py-1.5 shadow-sm"
+        >
+          <span className="size-0.5 rounded-full bg-muted-foreground" />
+          <span className="size-0.5 rounded-full bg-muted-foreground" />
+          <span className="size-0.5 rounded-full bg-muted-foreground" />
+        </span>
+      </div>
       <div className="flex h-11 shrink-0 items-center gap-1 border-b border-border px-3">
         <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">
           {title}
@@ -165,25 +187,37 @@ export function ResourceDock({
           <XGlassIcon className="size-4" aria-hidden="true" />
         </Button>
       </div>
-      {entries.length > 1 ? (
+      {entries.length > 1 || pinned ? (
         <div
           role="group"
           aria-label={t('sheet.stack')}
           className="flex shrink-0 gap-1 overflow-x-auto border-b border-border px-3 py-1.5"
         >
           {entries.map((entry) => (
-            <button
+            <span
               key={entry.key}
-              type="button"
-              aria-current={entry.key === activeKey ? 'true' : undefined}
-              onClick={() => onPick(entry.key)}
               className={cn(
-                'max-w-40 shrink-0 truncate rounded-md px-2 py-1 text-xs text-muted-foreground outline-hidden hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
+                'inline-flex max-w-44 shrink-0 items-center rounded-md text-xs text-muted-foreground',
                 entry.key === activeKey && 'bg-state-accent/10 text-foreground',
               )}
             >
-              {entry.label}
-            </button>
+              <button
+                type="button"
+                aria-current={entry.key === activeKey ? 'true' : undefined}
+                onClick={() => onPick(entry.key)}
+                className="min-w-0 truncate rounded-md py-1 pr-1 pl-2 outline-hidden hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {entry.label}
+              </button>
+              <button
+                type="button"
+                aria-label={t('sheet.closeTab', { name: entry.label })}
+                onClick={() => (onCloseEntry ?? closeRef.current)(entry.key)}
+                className="rounded-md p-1 outline-hidden hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <XGlassIcon className="size-3" aria-hidden="true" />
+              </button>
+            </span>
           ))}
         </div>
       ) : null}

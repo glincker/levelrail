@@ -8,7 +8,10 @@
   "sources": {
     "logs": "Logs",
     "access": "Zugriff",
-    "dns": "DNS"
+    "dns": "DNS",
+    "metrics": "Metriken",
+    "traces": "Traces",
+    "changes": "Änderungen"
   },
   "filter": {
     "text": "Suchtext",
@@ -20,7 +23,8 @@
     "status": "Status",
     "rcode": "Ergebniscode",
     "anyRcode": "Beliebiges Ergebnis",
-    "since": "Zeitraum"
+    "since": "Zeitraum",
+    "metric": "Metrik"
   },
   "placeholder": {
     "logs": "Logs aller Apps durchsuchen",
@@ -51,7 +55,12 @@
       "action": "DNS-Abfragelog aktivieren"
     },
     "enabling": "Wird aktiviert...",
-    "error": "Aktivieren fehlgeschlagen. Prüfe deine Berechtigungen und versuche es erneut."
+    "error": "Aktivieren fehlgeschlagen. Prüfe deine Berechtigungen und versuche es erneut.",
+    "traces": {
+      "title": "Tracing ist für {{app}} aus",
+      "body": "Aktiviere OTLP-Tracing, um Request-Traces dieser App zu sehen.",
+      "action": "Tracing aktivieren"
+    }
   },
   "results": {
     "logs": "Log-Ergebnisse",
@@ -70,5 +79,44 @@
     "name": "Name",
     "type": "Typ",
     "rcode": "Ergebnis"
+  },
+  "metric": {
+    "cpu_percent": "CPU",
+    "memory_usage_bytes": "Arbeitsspeicher",
+    "network_rx_bytes": "Netzwerk eingehend",
+    "network_tx_bytes": "Netzwerk ausgehend"
+  },
+  "blocks": {
+    "pin": "Zum Dashboard hinzufügen",
+    "metrics": "Metriken für {{app}}",
+    "traces": "Traces für {{app}}",
+    "changes": "Änderungen für {{app}}",
+    "changesShort": "Änderungen",
+    "noChanges": "Keine Änderungen in diesem Zeitraum.",
+    "spans_one": "{{count}} Span",
+    "spans_other": "{{count}} Spans",
+    "errors_one": "{{count}} Fehler",
+    "errors_other": "{{count}} Fehler"
+  },
+  "tray": {
+    "title": "Dashboard-Blöcke",
+    "defaultName": "Abfrage-Blöcke",
+    "up": "Nach oben",
+    "down": "Nach unten",
+    "remove": "Block entfernen",
+    "saveTo": "Speichern in",
+    "newDashboard": "Neues Dashboard",
+    "name": "Dashboard-Name",
+    "save": "Dashboard speichern",
+    "saved": "In deinen Dashboards gespeichert.",
+    "error": "Das Dashboard konnte nicht gespeichert werden. Versuche es erneut."
+  },
+  "saved": {
+    "title": "Gespeicherte Abfragen",
+    "none": "Keine gespeicherte Abfrage",
+    "name": "Abfragename",
+    "save": "Abfrage speichern",
+    "delete": "Gespeicherte Abfrage löschen",
+    "error": "Gespeicherte Abfragen sind fehlgeschlagen. Versuche es erneut."
   }
 }

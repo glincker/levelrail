@@ -120,3 +120,24 @@ func TestAddInfraNodes(t *testing.T) {
 		t.Fatalf("edges = %d, want 3 (lb and 2 placements, unknown node skipped)", len(g.Edges))
 	}
 }
+
+func TestImageBrandName(t *testing.T) {
+	cases := map[string]string{
+		"redis:7":                                  "redis",
+		"ghcr.io/acme/Postgres:16@sha256:abc":      "postgres",
+		"user:pass@registry.local:5000/team/nginx": "nginx",
+		"registry.local:5000/grafana/grafana:11.1": "grafana",
+		"user:a/b@host:5000":                       "",
+		"user:p@ss@host:5000":                      "",
+		"":                                         "",
+	}
+	for in, want := range cases {
+		if got := imageBrandName(in); got != want {
+			t.Errorf("imageBrandName(%q) = %q, want %q", in, got, want)
+		}
+	}
+	g := buildTopologyGraph([]store.DesiredService{{Name: "cache", Image: "ghcr.io/x/redis:7"}}, nil, nil, nil)
+	if g.Nodes[0].Facts == nil || g.Nodes[0].Facts.Image != "redis" {
+		t.Fatalf("app node facts = %+v", g.Nodes[0].Facts)
+	}
+}

@@ -37,6 +37,8 @@ const ProjectWall = lazy(
 export const Route = createFileRoute('/projects/')({
   loader: ({ context: { queryClient } }) =>
     queryClient.ensureQueryData(projectListQueryOptions()),
+  validateSearch: (s: Record<string, unknown>): { group?: string } =>
+    typeof s.group === 'string' && s.group ? { group: s.group } : {},
   component: ProjectListPage,
   pendingComponent: ProjectListPending,
   errorComponent: ProjectListError,

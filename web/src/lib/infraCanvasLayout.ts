@@ -339,12 +339,16 @@ export function positionsStorageKey(projectId: string): string {
   return `infra-canvas:${projectId}`
 }
 
-// Only databases carry a known engine (from the database list); apps and
-// other kinds have no brand data on the wire, so they keep the kind glyph.
+// Databases carry an engine; apps carry their image name. Anything without a
+// known brand keeps the kind glyph.
 export function brandOfNode(
   node: ProjectTopologyNode,
   engineByName: ReadonlyMap<string, string>,
 ): BrandIconName | null {
+  if (node.kind === 'app') {
+    const image = node.facts?.image
+    return image ? engineBrand(image) : null
+  }
   if (node.kind !== 'database') return null
   const engine = node.engine ?? engineByName.get(node.label)
   return engine ? engineBrand(engine) : null

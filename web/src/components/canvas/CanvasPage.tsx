@@ -32,7 +32,6 @@ import type {
   ProjectTopologyNode,
 } from '../../types/projectTopology'
 import { CanvasChangeBar } from './CanvasChangeBar'
-import { CanvasMobileList } from './CanvasMobileList'
 import { CanvasNodeRemove } from './CanvasNodeRemove'
 import { StepUpDialog } from '../env/StepUpDialog'
 import { CanvasPalette } from './CanvasPalette'
@@ -182,10 +181,14 @@ export function CanvasPage({
   const [fullscreenPref, setFullscreen] = useCanvasFullscreen()
   const canEdit = useCanDeploy()
   const search = useSearch({ strict: false })
-  const { mode: mapMode, store: storeMapMode } = useMapMode(
+  const { mode: storedMode, store: storeMapMode } = useMapMode(
     parseMapParam(search[MAP_MODE_PARAM]),
     canEdit,
   )
+  // Touch starts locked so a scroll or pinch never moves a node; Edit is opt in per visit.
+  const [touchEdit, setTouchEdit] = useState(false)
+  const mapMode: MapMode =
+    isMobile && storedMode === 'edit' && !touchEdit ? 'locked' : storedMode
   const wall = mapMode === 'wall'
   const locked = mapMode !== 'edit'
   const fullscreen = (fullscreenPref && !immersive) || wall
@@ -193,7 +196,8 @@ export function CanvasPage({
     if (next === 'wall') {
       // Needs the click gesture, so it is requested here and never from the URL.
       void document.documentElement.requestFullscreen?.().catch(() => undefined)
-    } else storeMapMode(next)
+    } else if (isMobile) setTouchEdit(next === 'edit')
+    else storeMapMode(next)
     void navigate({
       to: '.',
       search: (prev: Record<string, unknown>) => ({
@@ -422,10 +426,10 @@ export function CanvasPage({
           ? 'fixed inset-0 z-50 bg-background'
           : immersive
             ? 'h-full'
-            : 'h-[calc(100dvh-6.5rem)] min-h-[34rem]',
+            : 'h-[calc(100dvh-6.5rem)] min-h-[34rem] max-md:h-[calc(100dvh-9.5rem)] max-md:min-h-0',
       )}
     >
-      {wall || (immersive && !fullscreen) ? null : fullscreen ? (
+      {wall || ((immersive || isMobile) && !fullscreen) ? null : fullscreen ? (
         <CanvasMiniSidebar onExit={() => setFullscreen(false)} />
       ) : (
         <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -462,7 +466,6 @@ export function CanvasPage({
         </Alert>
       )}
 
-      {isMobile ? palette : null}
       {wall ? null : (
         <CanvasChangeBar
           ops={ops}
@@ -504,15 +507,6 @@ export function CanvasPage({
             description={t('empty.description')}
           />
         </div>
-      ) : isMobile ? (
-        <>
-          <CanvasMobileList
-            graph={graph}
-            onDisconnect={disconnect}
-            nodeActions={nodeActions}
-          />
-          {connections}
-        </>
       ) : (
         <div
           className={cn(
@@ -525,6 +519,7 @@ export function CanvasPage({
             fullscreen={fullscreen}
             onFullscreenChange={wall || immersive ? undefined : setFullscreen}
             leftRail={immersive}
+            dockOpen={sheetMode && typeof search[NODE_PARAM] === 'string'}
             mapMode={mapMode}
             mapReadOnly={!canEdit}
             onMapModeChange={changeMapMode}

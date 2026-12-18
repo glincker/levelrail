@@ -37,7 +37,7 @@ import { PendingDraftChip } from '../../../components/canvas/PendingDraftChip'
 import { CanvasLink } from '../../../components/canvas/CanvasLink'
 import { ProjectViewActions } from '../../../components/viewMode/ProjectViewActions'
 import { ViewModeSwitch } from '../../../components/viewMode/ViewModeSwitch'
-import { useViewMode } from '../../../hooks/useViewMode'
+import { useShellMode, useViewMode } from '../../../hooks/useViewMode'
 import { pickStringSearch } from '../../../lib/urlDialog'
 import { parseViewMode, VIEW_PARAM } from '../../../lib/viewMode'
 import {
@@ -50,6 +50,7 @@ import { RiskyApprovalsSwitch } from '../../../components/projects/riskyapproval
 import { QuotaCard } from '../../../components/teams/QuotaCard'
 import { ProjectSpendCard } from '../../../components/spend/ProjectSpendCard'
 import { ProjectEnvironmentsPanel } from '../../../components/ProjectEnvironmentsPanel'
+import { useCanvasImmersive } from '../../../components/canvasShell/useCanvasImmersive'
 import { ProjectServicesPanel } from '../../../components/projects/ProjectServicesPanel'
 import { ProjectEnvEditor } from '../../../components/ProjectEnvEditor'
 import { SharedEnvSecretsCard } from '../../../components/SharedEnvSecretsCard'
@@ -134,6 +135,8 @@ function ProjectDetailPage() {
   const { id } = Route.useParams()
   const t = useUntypedNamespaceT('createFrom')
   const view = useViewMode('project')
+  const immersive = useCanvasImmersive(id)
+  const canvasShell = useShellMode().mode === 'canvas'
   useEffect(() => {
     rememberViewedProject(id)
   }, [id])
@@ -160,24 +163,23 @@ function ProjectDetailPage() {
 
   const isEmpty = projectApps.length === 0 && projectDatabases.length === 0
 
-  if (view.mode === 'canvas' && !view.isMobile) {
+  // Phones in the canvas shell get the touch map on the Architecture tab.
+  const phoneMap =
+    view.isMobile &&
+    canvasShell &&
+    (search.tab === undefined ||
+      search.tab === '' ||
+      search.tab === 'architecture')
+  if (view.mode === 'canvas' || immersive || phoneMap) {
     return (
       <Suspense fallback={<ProjectDetailPending />}>
-        <CanvasPage projectId={id} context={search} />
+        <CanvasPage projectId={id} context={search} immersive={immersive} />
       </Suspense>
     )
   }
 
   return (
     <div className="space-y-6">
-      {view.mode === 'canvas' && view.isMobile ? (
-        <p
-          role="note"
-          className="rounded-md border border-border bg-muted/50 px-3 py-2 text-sm text-muted-foreground"
-        >
-          {tc('mobileNote')}
-        </p>
-      ) : null}
       <PageTemplate
         breadcrumb={<Breadcrumbs projectId={id} />}
         title={project.name}

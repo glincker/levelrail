@@ -295,6 +295,7 @@
     "unpin": "Désépingler le panneau",
     "pinFull": "Limite de panneaux épinglés atteinte",
     "close": "Fermer le panneau",
+    "closeTab": "Fermer l’onglet {{name}}",
     "stack": "Panneaux épinglés",
     "tabsLabel": "Onglets de la ressource",
     "openClassic": "Ouvrir dans la page classique",

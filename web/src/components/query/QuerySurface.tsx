@@ -11,12 +11,21 @@ import { useAppListOptional } from '@/queries/apps'
 import { accessSearchQueryOptions } from '@/queries/accessLogSearch'
 import { useAllLogSearch } from '@/queries/logSearchAll'
 import {
+  APP_BOUND_SOURCES,
   sinceToRange,
   useDnsQueries,
   type QuerySource,
 } from '@/queries/querySurface'
 import { AccessRows, DnsRows, LogRows } from './QueryResults'
 import { QuerySourceOff } from './QuerySourceOff'
+import { ChangesBlock, MetricsBlock, TracesBlock } from './QueryBlocks'
+import { QuerySaved } from './QuerySaved'
+import { QueryTray } from './QueryTray'
+import {
+  addBlock,
+  QUERY_METRICS,
+  type PinnedBlock,
+} from '@/queries/queryBlocks'
 
 const SINCE = ['15m', '1h', '24h'] as const
 const LEVELS = ['', 'warn', 'error'] as const
@@ -29,6 +38,7 @@ interface Draft {
   app: string
   status: string
   rcode: string
+  metric: string
 }
 
 const START: Draft = {
@@ -38,6 +48,7 @@ const START: Draft = {
   app: '',
   status: '',
   rcode: '',
+  metric: QUERY_METRICS[0],
 }
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -61,6 +72,7 @@ export function QuerySurface({
   const [applied, setApplied] = useState<{ draft: Draft; at: number } | null>(
     null,
   )
+  const [pinned, setPinned] = useState<PinnedBlock[]>([])
   const apps = useAppListOptional().data ?? []
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
 
@@ -101,8 +113,25 @@ export function QuerySurface({
     setApplied({ draft, at: Date.now() })
   }
 
+  const pin = (b: PinnedBlock) => setPinned((p) => addBlock(p, b))
+  const appBound = APP_BOUND_SOURCES.includes(source)
+
   let body: ReactNode
-  if (dnsOff) {
+  if (applied && source === 'metrics') {
+    body = (
+      <MetricsBlock
+        app={run.app}
+        metric={run.metric}
+        since={run.since}
+        at={applied.at}
+        onPin={pin}
+      />
+    )
+  } else if (applied && source === 'traces') {
+    body = <TracesBlock app={run.app} since={run.since} />
+  } else if (applied && source === 'changes') {
+    body = <ChangesBlock app={run.app} onPin={pin} />
+  } else if (dnsOff) {
     body = <QuerySourceOff onEnabled={() => void dns.refetch()} />
   } else if (!applied) {
     body = (
@@ -163,17 +192,22 @@ export function QuerySurface({
           { value: 'logs', label: t('sources.logs') },
           { value: 'access', label: t('sources.access') },
           { value: 'dns', label: t('sources.dns') },
+          { value: 'metrics', label: t('sources.metrics') },
+          { value: 'traces', label: t('sources.traces') },
+          { value: 'changes', label: t('sources.changes') },
         ]}
       />
       <form className="flex flex-wrap items-end gap-3" onSubmit={submit}>
-        <Field label={t('filter.text')}>
-          <Input
-            value={draft.q}
-            onChange={(e) => set({ q: e.target.value })}
-            placeholder={t(`placeholder.${source}`)}
-            className="w-64"
-          />
-        </Field>
+        {source === 'logs' || source === 'access' || source === 'dns' ? (
+          <Field label={t('filter.text')}>
+            <Input
+              value={draft.q}
+              onChange={(e) => set({ q: e.target.value })}
+              placeholder={t(`placeholder.${source}`)}
+              className="w-64"
+            />
+          </Field>
+        ) : null}
         {source !== 'logs' ? (
           <Field label={t('filter.app')}>
             <NativeSelect
@@ -186,6 +220,20 @@ export function QuerySurface({
               {apps.map((a) => (
                 <option key={a.name} value={a.name}>
                   {a.name}
+                </option>
+              ))}
+            </NativeSelect>
+          </Field>
+        ) : null}
+        {source === 'metrics' ? (
+          <Field label={t('filter.metric')}>
+            <NativeSelect
+              value={draft.metric}
+              onChange={(e) => set({ metric: e.target.value })}
+            >
+              {QUERY_METRICS.map((m) => (
+                <option key={m} value={m}>
+                  {t(`metric.${m}`)}
                 </option>
               ))}
             </NativeSelect>
@@ -241,15 +289,21 @@ export function QuerySurface({
             ))}
           </NativeSelect>
         </Field>
-        <Button
-          type="submit"
-          disabled={source === 'access' && draft.app === ''}
-        >
+        <Button type="submit" disabled={appBound && draft.app === ''}>
           <SearchGlassIcon size="1.4em" aria-hidden="true" />
           {t('run')}
         </Button>
       </form>
+      {source === 'logs' ? (
+        <QuerySaved
+          spec={{ q: draft.q, level: draft.level, range: draft.since }}
+          onLoad={(s) =>
+            set({ q: s.q ?? '', level: s.level ?? '', since: s.range ?? '1h' })
+          }
+        />
+      ) : null}
       {body}
+      <QueryTray blocks={pinned} since={run.since} onChange={setPinned} />
     </section>
   )
 }

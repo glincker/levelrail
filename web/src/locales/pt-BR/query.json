@@ -8,7 +8,10 @@
   "sources": {
     "logs": "Logs",
     "access": "Acesso",
-    "dns": "DNS"
+    "dns": "DNS",
+    "metrics": "Métricas",
+    "traces": "Traces",
+    "changes": "Mudanças"
   },
   "filter": {
     "text": "Texto da busca",
@@ -20,7 +23,8 @@
     "status": "Status",
     "rcode": "Código de resultado",
     "anyRcode": "Qualquer resultado",
-    "since": "Período"
+    "since": "Período",
+    "metric": "Métrica"
   },
   "placeholder": {
     "logs": "Pesquisar os logs de todos os apps",
@@ -51,7 +55,12 @@
       "action": "Ativar log de consultas DNS"
     },
     "enabling": "Ativando...",
-    "error": "Não foi possível ativar. Verifique suas permissões e tente novamente."
+    "error": "Não foi possível ativar. Verifique suas permissões e tente novamente.",
+    "traces": {
+      "title": "O tracing está desativado para {{app}}",
+      "body": "Ative o tracing OTLP para ver os traces de requisições deste app.",
+      "action": "Ativar tracing"
+    }
   },
   "results": {
     "logs": "Resultados de logs",
@@ -70,5 +79,44 @@
     "name": "Nome",
     "type": "Tipo",
     "rcode": "Resultado"
+  },
+  "metric": {
+    "cpu_percent": "CPU",
+    "memory_usage_bytes": "Memória",
+    "network_rx_bytes": "Rede de entrada",
+    "network_tx_bytes": "Rede de saída"
+  },
+  "blocks": {
+    "pin": "Adicionar ao painel",
+    "metrics": "Métricas de {{app}}",
+    "traces": "Traces de {{app}}",
+    "changes": "Mudanças de {{app}}",
+    "changesShort": "mudanças",
+    "noChanges": "Nenhuma mudança neste período.",
+    "spans_one": "{{count}} span",
+    "spans_other": "{{count}} spans",
+    "errors_one": "{{count}} erro",
+    "errors_other": "{{count}} erros"
+  },
+  "tray": {
+    "title": "Blocos do painel",
+    "defaultName": "Blocos de consulta",
+    "up": "Mover para cima",
+    "down": "Mover para baixo",
+    "remove": "Remover bloco",
+    "saveTo": "Salvar em",
+    "newDashboard": "Novo painel",
+    "name": "Nome do painel",
+    "save": "Salvar painel",
+    "saved": "Salvo nos seus painéis.",
+    "error": "Não foi possível salvar o painel. Tente novamente."
+  },
+  "saved": {
+    "title": "Consultas salvas",
+    "none": "Nenhuma consulta salva",
+    "name": "Nome da consulta",
+    "save": "Salvar consulta",
+    "delete": "Excluir consulta salva",
+    "error": "As consultas salvas falharam. Tente novamente."
   }
 }

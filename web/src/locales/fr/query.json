@@ -8,7 +8,10 @@
   "sources": {
     "logs": "Logs",
     "access": "Accès",
-    "dns": "DNS"
+    "dns": "DNS",
+    "metrics": "Métriques",
+    "traces": "Traces",
+    "changes": "Changements"
   },
   "filter": {
     "text": "Texte à rechercher",
@@ -20,7 +23,8 @@
     "status": "Statut",
     "rcode": "Code de résultat",
     "anyRcode": "Tout résultat",
-    "since": "Période"
+    "since": "Période",
+    "metric": "Métrique"
   },
   "placeholder": {
     "logs": "Rechercher dans les logs de toutes les apps",
@@ -51,7 +55,12 @@
       "action": "Activer le journal DNS"
     },
     "enabling": "Activation...",
-    "error": "Activation impossible. Vérifiez vos droits et réessayez."
+    "error": "Activation impossible. Vérifiez vos droits et réessayez.",
+    "traces": {
+      "title": "Le traçage est désactivé pour {{app}}",
+      "body": "Activez le traçage OTLP pour voir les traces de requêtes de cette app.",
+      "action": "Activer le traçage"
+    }
   },
   "results": {
     "logs": "Résultats des logs",
@@ -70,5 +79,44 @@
     "name": "Nom",
     "type": "Type",
     "rcode": "Résultat"
+  },
+  "metric": {
+    "cpu_percent": "CPU",
+    "memory_usage_bytes": "Mémoire",
+    "network_rx_bytes": "Réseau entrant",
+    "network_tx_bytes": "Réseau sortant"
+  },
+  "blocks": {
+    "pin": "Ajouter au tableau de bord",
+    "metrics": "Métriques de {{app}}",
+    "traces": "Traces de {{app}}",
+    "changes": "Changements de {{app}}",
+    "changesShort": "changements",
+    "noChanges": "Aucun changement sur cette période.",
+    "spans_one": "{{count}} span",
+    "spans_other": "{{count}} spans",
+    "errors_one": "{{count}} erreur",
+    "errors_other": "{{count}} erreurs"
+  },
+  "tray": {
+    "title": "Blocs du tableau de bord",
+    "defaultName": "Blocs de requête",
+    "up": "Monter",
+    "down": "Descendre",
+    "remove": "Retirer le bloc",
+    "saveTo": "Enregistrer dans",
+    "newDashboard": "Nouveau tableau de bord",
+    "name": "Nom du tableau de bord",
+    "save": "Enregistrer le tableau de bord",
+    "saved": "Enregistré dans vos tableaux de bord.",
+    "error": "Impossible d'enregistrer le tableau de bord. Réessayez."
+  },
+  "saved": {
+    "title": "Requêtes enregistrées",
+    "none": "Aucune requête enregistrée",
+    "name": "Nom de la requête",
+    "save": "Enregistrer la requête",
+    "delete": "Supprimer la requête enregistrée",
+    "error": "Les requêtes enregistrées ont échoué. Réessayez."
   }
 }
