@@ -337,6 +337,7 @@ func TestRetryFailingTwiceThenSucceedingGivesThreeLinkedAttemptsAndOneNotificati
 	if links != 2 {
 		t.Fatalf("linked retries = %d, want 2", links)
 	}
+	waitForRollout(t, db, "web")
 	time.Sleep(200 * time.Millisecond)
 	calls := notifier.snapshot()
 	if len(calls) != 1 || !calls[0].ev.Succeeded {
