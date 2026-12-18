@@ -67,6 +67,7 @@ There is no hosted public API. Every instance exposes its own REST API at `/api/
 - [Guides](https://docs.levelrail.com/guides/): task-focused guides that answer one question end to end.
 - [Self-host Postgres with verified backups](https://docs.levelrail.com/guides/self-host-postgres-with-backups): create a database, schedule S3 backups, and rehearse a restore.
 - [Zero-downtime deploys without Kubernetes](https://docs.levelrail.com/guides/zero-downtime-deploys-without-kubernetes): readiness gating, digest-pinned images, rollback, and freeze windows on plain Docker.
+- [Run database migrations before a deploy](https://docs.levelrail.com/guides/release-commands): run migrations with a pre-deploy hook and keep the old version serving if they fail.
 
 ## How-to guides
 

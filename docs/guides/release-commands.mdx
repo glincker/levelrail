@@ -1,0 +1,74 @@
+---
+title: Run database migrations before a deploy
+description: "Use a pre-deploy hook to run migrations in the new container before traffic moves, and keep the old version serving if they fail."
+"og:url": "https://docs.levelrail.com/guides/release-commands"
+---
+
+A pre-deploy hook is a shell command that runs once per deploy, before the new version gets traffic. Use it for database migrations. If the command fails, the deploy stops and the old version keeps serving.
+
+## Set the hook
+
+Add `hooks` to the service in `app.yaml`:
+
+```yaml
+version: 1
+services:
+  web:
+    build:
+      type: dockerfile
+    port: 3000
+    hooks:
+      preDeploy: npx prisma migrate deploy
+```
+
+Other stacks use the same field with a different command:
+
+| Stack | `preDeploy` value |
+| --- | --- |
+| Django | `python manage.py migrate --noinput` |
+| Rails | `bin/rails db:migrate` |
+| Prisma | `npx prisma migrate deploy` |
+| Any script | `./scripts/migrate.sh` |
+
+The command runs with `sh -c` inside the new container, so it sees the same environment variables and secrets as the app, including `DATABASE_URL`. The script or tool must exist in the image.
+
+You can also set the hook in the dashboard: open the app, then **Deploy settings** and the **Hooks** card.
+
+## What happens during a deploy
+
+1. The new container starts.
+2. The pre-deploy hook runs in it (replica 0 only, even with several replicas).
+3. If it exits with 0, the deploy continues to the readiness check and traffic moves.
+4. If it exits nonzero or runs past the timeout, the handoff is aborted with the reason `PreDeployHookFailed`. The old container keeps serving.
+
+`postDeploy` runs after traffic has moved and old containers are removed. A failure is reported as `PostDeployHookFailed`, but it never rolls back the deploy.
+
+Write migrations so the old code still works against the new schema (add columns before you use them, drop them in a later deploy). The old version serves traffic while the migration runs.
+
+## Change the timeout
+
+A hook that runs longer than `deploy.hook_timeout` counts as failed. The default is 5m, the range is 10s to 6h. Raise it for a slow migration:
+
+```bash
+levelrail-cli settings runtime set deploy.hook_timeout 30m
+```
+
+The next deploy uses the new value.
+
+## See the output
+
+```bash
+levelrail-cli apps hook-runs my-app
+```
+
+This prints the most recent run of each hook with its exit code and output. The API is `GET /api/v1/apps/{name}/hook-runs`.
+
+## Take a snapshot first
+
+If the app is linked to a managed database, you can back it up before each deploy and roll back code and data together. See [pre-deploy database snapshots](../predeploy-snapshot.md). To catch destructive SQL before it runs, see the [migration safety check](../migration-safety-check.md).
+
+## Limits
+
+- Hooks are not available for `static` or `compose` build types.
+- An empty `hooks: {}` block is rejected.
+- The full field list is in the [app spec reference](../app-spec-reference.md).

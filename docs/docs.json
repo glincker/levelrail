@@ -176,6 +176,7 @@
               "game-servers",
               "guides/self-host-postgres-with-backups",
               "guides/zero-downtime-deploys-without-kubernetes",
+              "guides/release-commands",
               "guides/control-levelrail-from-openclaw",
               "guides/use-a-mac-as-a-private-llm-server",
               "guides/self-host-ollama-open-webui",
