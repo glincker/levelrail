@@ -671,6 +671,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_CI_GATE_MAX_WAITS_PER_APP` | [`deploy.ci_gate_max_waits_per_app`](/runtime-settings#deploys) | `4` |
 | `APP_DEPLOY_DRAIN_TIMEOUT` | [`deploy.drain_timeout`](/runtime-settings#deploys) | `15s` |
 | `APP_DEPLOY_HISTORY_PAGE_SIZE` | [`deploy.history_page_size`](/runtime-settings#deploys) | `25` |
+| `APP_DEPLOY_HOOK_TIMEOUT` | [`deploy.hook_timeout`](/runtime-settings#deploys) | `5m` |
 | `APP_INLINE_SOURCE_KEEP` | [`deploy.inline_source_keep`](/runtime-settings#deploys) | `10` |
 | `APP_INLINE_SOURCE_MAX_BYTES` | [`deploy.inline_source_max_bytes`](/runtime-settings#deploys) | `262144` |
 | `APP_INLINE_SOURCE_MAX_FILES` | [`deploy.inline_source_max_files`](/runtime-settings#deploys) | `20` |

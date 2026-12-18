@@ -296,6 +296,7 @@ type Controller struct {
 	probeAttempts          ProbeAttemptRecorder                                         // nil is valid: individual probe attempts just aren't persisted, see WithProbeAttemptRecorder
 	preDeployCheck         func(ctx context.Context, command string) (string, error)    // nil runs every hook unchecked
 	initTimeout            func(ctx context.Context) time.Duration                      // nil uses hookTimeout
+	hookTimeoutSource      func(ctx context.Context) time.Duration                      // nil or zero uses hookTimeout, see WithHookTimeoutSource
 	hookTimeout            time.Duration                                                // defaults to defaultHookTimeout, see WithHookTimeout
 	wakeWindow             WakeWindowReader                                             // nil is valid: no short probe interval after a wake, see WithWakeProbe
 	wakeProbeInterval      time.Duration
@@ -656,11 +657,22 @@ func WithRestartBackoff(b *RestartBackoff) Option {
 	return func(ctrl *Controller) { ctrl.restartBackoff = b }
 }
 
+// WithHookTimeoutSource reads the hook bound at run time, so a changed runtime setting
+// applies to the next deploy without a restart.
+func WithHookTimeoutSource(f func(ctx context.Context) time.Duration) Option {
+	return func(ctrl *Controller) { ctrl.hookTimeoutSource = f }
+}
+
 // WithHookTimeout overrides how long a single pre/post-deploy hook
 // command may run before it's treated as failed. Defaults to
 // defaultHookTimeout.
 func WithHookTimeout(d time.Duration) Option {
-	return func(ctrl *Controller) { ctrl.hookTimeout = d }
+	return func(ctrl *Controller) {
+		// A zero or negative limit would fail every hook at once, so it keeps the default.
+		if d > 0 {
+			ctrl.hookTimeout = d
+		}
+	}
 }
 
 // WithEgressReadyBudget overrides how long waitEgressReady (egress.go)
@@ -2851,6 +2863,16 @@ func (c *Controller) runPostDeployHookIfConfigured(ctx context.Context, targets 
 	return c.runHook(ctx, state.ID, store.HookTypePostDeploy, desired.Hooks.PostDeploy, "")
 }
 
+// hookLimit is the live deploy.hook_timeout, falling back to the static default when unset.
+func (c *Controller) hookLimit(ctx context.Context) time.Duration {
+	if c.hookTimeoutSource != nil {
+		if d := c.hookTimeoutSource(ctx); d > 0 {
+			return d
+		}
+	}
+	return c.hookTimeout
+}
+
 // runHook execs command inside containerID via a shell ("sh", "-c",
 // command), so an app.yaml hook string can use ordinary shell syntax
 // (&&, pipes, env expansion) the same way execRequest's own doc comment
@@ -2862,7 +2884,7 @@ func (c *Controller) runPostDeployHookIfConfigured(ctx context.Context, targets 
 // for why a persistence failure never changes the outcome this method
 // itself reports.
 func (c *Controller) runHook(ctx context.Context, containerID, hookType, command, notice string) error {
-	hookCtx, cancel := context.WithTimeout(ctx, c.hookTimeout)
+	hookCtx, cancel := context.WithTimeout(ctx, c.hookLimit(ctx))
 	defer cancel()
 
 	rc, err := c.runtime.Exec(hookCtx, containerID, []string{"sh", "-c", command})

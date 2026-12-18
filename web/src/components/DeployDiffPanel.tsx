@@ -94,7 +94,7 @@ function EnvRows({ rows }: { rows: DeployCompareEnvChange[] }) {
           <Badge variant={STATUS_VARIANT[c.status]}>
             {t(`diff.status.${c.status}`)}
           </Badge>
-          {envValueVisible(c) ? (
+          {c.status !== 'changed' ? null : envValueVisible(c) ? (
             <>
               <span className="min-w-0 truncate font-mono text-xs text-muted-foreground">
                 {c.from || none}

@@ -3,6 +3,7 @@ package application
 import (
 	"context"
 	"errors"
+	"io"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -422,5 +423,32 @@ func TestReleaseCommandBlockedByCheck(t *testing.T) {
 	run, err := db.GetReleaseRun(ctx, "shop", "shop:v2")
 	if err != nil || run == nil || run.Status != store.ReleaseFailed || rt.runs != 0 {
 		t.Fatalf("run = %+v, runs = %d, err = %v", run, rt.runs, err)
+	}
+}
+
+// blockingExecRuntime makes Exec hang until its context ends, like a stuck migration.
+type blockingExecRuntime struct{ *fakeRuntime }
+
+type ctxBlockedReader struct{ ctx context.Context }
+
+func (r ctxBlockedReader) Read([]byte) (int, error) { <-r.ctx.Done(); return 0, r.ctx.Err() }
+func (ctxBlockedReader) Close() error               { return nil }
+
+func (blockingExecRuntime) Exec(ctx context.Context, _ string, _ []string) (io.ReadCloser, error) {
+	return ctxBlockedReader{ctx: ctx}, nil
+}
+
+func TestController_HookTimeoutSourceReadLive(t *testing.T) {
+	short := func(context.Context) time.Duration { return 10 * time.Millisecond }
+	c := New("web", &fakeStore{}, blockingExecRuntime{newFakeRuntime(0)}, WithHookTimeoutSource(short))
+	start := time.Now()
+	err := c.runHook(context.Background(), "cid", store.HookTypePreDeploy, "sleep 999", "")
+	if !errors.Is(err, context.DeadlineExceeded) || time.Since(start) > 5*time.Second {
+		t.Errorf("runHook err = %v after %v, want a deadline error after about 10ms", err, time.Since(start))
+	}
+
+	zero := New("web", &fakeStore{}, newFakeRuntime(0), WithHookTimeoutSource(func(context.Context) time.Duration { return 0 }))
+	if got := zero.hookLimit(context.Background()); got != defaultHookTimeout {
+		t.Errorf("hookLimit with a zero source = %v, want the default", got)
 	}
 }

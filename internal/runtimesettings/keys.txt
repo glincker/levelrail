@@ -642,6 +642,7 @@ deploy.drain_timeout
 deploy.explain_log_lines
 deploy.git_history_scan_depth
 deploy.history_page_size
+deploy.hook_timeout
 deploy.image_config_scan
 deploy.inline_source_keep
 deploy.inline_source_max_bytes

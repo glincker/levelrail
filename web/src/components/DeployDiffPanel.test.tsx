@@ -44,6 +44,17 @@ describe('DeployDiffPanel', () => {
     expect(screen.queryByText('postgres://x')).toBeNull()
   })
 
+  it('shows no empty from-to pair for an added literal key', () => {
+    const c: DeployCompare = {
+      ...compare,
+      changes: [],
+      env_changes: [{ key: 'QA_MODE', kind: 'literal', status: 'added' }],
+    }
+    render(<DeployDiffPanel compare={c} />)
+    expect(screen.getByText('QA_MODE')).toBeTruthy()
+    expect(screen.queryByText(/none/i)).toBeNull()
+  })
+
   it('links each group from the summary strip', () => {
     render(<DeployDiffPanel compare={compare} />)
     const links = screen.getAllByRole('link').map((a) => a.getAttribute('href'))

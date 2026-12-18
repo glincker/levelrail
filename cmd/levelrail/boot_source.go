@@ -429,6 +429,14 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 		napReclaimOption(deps), napWakeRetryOption(deps),
 		application.WithDeployRecorder(deps.telemetryDB),
 		application.WithHookRunRecorder(deps.db),
+		application.WithHookTimeoutSource(func(ctx context.Context) time.Duration {
+			if s := deps.settingsService(); s != nil {
+				if d := s.Duration(ctx, runtimesettings.KeyDeployHookTimeout); d > 0 {
+					return runtimesettings.ClampDeployHookTimeout(d)
+				}
+			}
+			return 0
+		}),
 		application.WithPreDeployCheck(migrationPreDeployCheck(deps.settingsService)),
 		application.WithProbeAttemptRecorder(deps.db),
 		application.WithWakeProbe(deps.db, appsleep.ConfigFromEnv(os.Getenv).WakeProbeInterval),

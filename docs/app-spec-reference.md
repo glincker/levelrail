@@ -404,14 +404,15 @@ Shell commands the reconciler runs inside the service's own container via the Do
 
 | Field | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `preDeploy` | string | no | none | Runs once per deploy, before the new container's readiness probe and before any old container is removed. A nonzero exit blocks the deploy: the new container is rolled back and whatever was previously running keeps serving. |
-| `postDeploy` | string | no | none | Runs once per deploy, after the full replica set has cut over and any stale container has been removed. A nonzero exit is reported (`PostDeployHookFailed` reconcile condition) but never rolls back an already-successful cutover. |
+| `preDeploy` | string | no | none | Runs once per deploy, before the readiness probe and before any old container is removed. A nonzero exit blocks the deploy: the new container is rolled back and whatever was previously running keeps serving. |
+| `postDeploy` | string | no | none | Runs once per deploy, after the replica set has cut over and stale containers are removed. A nonzero exit is reported (`PostDeployHookFailed` reconcile condition) but never rolls back an already-successful cutover. |
 
 **Rules**
 
 - At least one of `preDeploy`/`postDeploy` must be set; an empty `hooks: {}` block is rejected.
-- With more than one replica, each hook runs once per deploy, against the first replica, not once per replica. A migration run per replica would be wrong.
-- The most recent outcome of each hook (exit code, captured output) is queryable via `GET /api/v1/apps/{name}/hook-runs`.
+- With more than one replica, each hook runs once per deploy, against the first replica, not once per replica.
+- The latest outcome of each hook (exit code, output) is queryable via `GET /api/v1/apps/{name}/hook-runs`.
+- A hook past the `deploy.hook_timeout` runtime setting (default 5m, 10s to 6h) counts as a nonzero exit.
 
 ### `Job` (an entry under `jobs`)
 
