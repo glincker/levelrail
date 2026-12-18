@@ -45,6 +45,7 @@ import {
   primeShellCache,
   resetShellCache,
 } from './queries/shell'
+import { DEFAULT_GC_MS, DEFAULT_STALE_MS } from './lib/queryStale'
 import { installApiGate } from './lib/apiGate'
 import { installPageBundle } from './lib/pageBundle'
 import { installShellLive } from './lib/shellLive'
@@ -93,8 +94,8 @@ const queryClient = new QueryClient({
   // staleTime dedupes mounts of the same key; polling hooks keep their own intervals (paused when hidden).
   defaultOptions: {
     queries: {
-      staleTime: 10_000,
-      gcTime: 5 * 60_000,
+      staleTime: DEFAULT_STALE_MS,
+      gcTime: DEFAULT_GC_MS,
       retry: shouldRetryQuery,
       retryDelay: retryDelayForQuery,
     },

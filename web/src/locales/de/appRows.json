@@ -62,6 +62,7 @@
   },
   "description": "Beschreibung: {{text}}",
   "card": {
+    "showMore": "Mehr anzeigen ({{count}} übrig)",
     "noPreviewYet": "Noch keine Vorschau",
     "previewQueued": "Vorschau in der Warteschlange",
     "previewRendering": "Vorschau wird erstellt",

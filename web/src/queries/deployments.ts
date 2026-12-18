@@ -23,6 +23,7 @@ import { getEnvironmentScope } from '../lib/environmentScope'
 import { getProjectScope } from '../lib/projectScope'
 import { applyTriggerDeployResult, triggerDeploy } from './deploys'
 import type { TriggerDeployResult } from './deploys'
+import { fetchInit } from '../lib/fetchPriority'
 import { postJson } from './deployControl'
 import { appKeys } from './apps'
 import { deployAttemptKeys } from './deployAttempts'
@@ -44,8 +45,12 @@ export const deploymentKeys = {
     [...deploymentKeys.all, 'log-tail', app, id] as const,
 }
 
-async function getJson<T>(url: string, what: string): Promise<T> {
-  const res = await fetch(url)
+async function getJson<T>(
+  url: string,
+  what: string,
+  init?: RequestInit,
+): Promise<T> {
+  const res = await fetch(url, init)
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -84,7 +89,7 @@ export function deploymentsInfiniteOptions(base: DeploymentFilters) {
 export function deploymentsLaneOptions() {
   return queryOptions({
     queryKey: deploymentKeys.lane(),
-    queryFn: async (): Promise<Deployment[]> => {
+    queryFn: async (ctx): Promise<Deployment[]> => {
       const params = new URLSearchParams({
         status: 'building,queued',
         limit: String(LANE_LIMIT),
@@ -92,6 +97,7 @@ export function deploymentsLaneOptions() {
       const page = await getJson<DeploymentListPage>(
         `/api/v1/deployments?${params.toString()}`,
         'list building deployments',
+        fetchInit(ctx),
       )
       return page.items
     },
@@ -108,10 +114,11 @@ export function deploymentsSummaryOptions() {
   const qs = params.toString()
   return queryOptions({
     queryKey: [...deploymentKeys.summary(), { environment, project }] as const,
-    queryFn: () =>
+    queryFn: (ctx) =>
       getJson<DeploymentsSummary>(
         `/api/v1/deployments/summary${qs ? `?${qs}` : ''}`,
         'deployments summary',
+        fetchInit(ctx),
       ),
   })
 }

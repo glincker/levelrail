@@ -107,6 +107,7 @@ export function createShellLive(opts: Options): ShellLive {
     opts
       .base(BUNDLE_URL, {
         credentials: 'same-origin',
+        priority: 'low',
         signal: AbortSignal.timeout(timeoutMs),
       })
       .then(async (res) => {

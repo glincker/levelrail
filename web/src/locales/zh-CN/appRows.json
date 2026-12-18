@@ -62,6 +62,7 @@
   },
   "description": "描述：{{text}}",
   "card": {
+    "showMore": "显示更多（剩余 {{count}}）",
     "noPreviewYet": "暂无预览",
     "previewQueued": "预览已排队",
     "previewRendering": "正在生成预览",

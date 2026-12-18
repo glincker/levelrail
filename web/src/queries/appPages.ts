@@ -11,6 +11,7 @@ import type { AppListEntry } from '../types/appDetail'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { getEnvironmentScope } from '../lib/environmentScope'
 import { getProjectScope } from '../lib/projectScope'
+import { fetchInit } from '../lib/fetchPriority'
 import { DASHBOARD_GC_MS, DEDUPE_STALE_MS } from '../lib/queryStale'
 import type { StatusBucket } from '../lib/appsListView'
 import { appKeys } from './apps'
@@ -131,12 +132,12 @@ export function appsSummaryQueryOptions() {
   const project = getProjectScope()
   return queryOptions({
     queryKey: [...appKeys.all, 'summary', environment, project] as const,
-    queryFn: async ({ signal }): Promise<AppsSummary> => {
+    queryFn: async (ctx): Promise<AppsSummary> => {
       const params = new URLSearchParams()
       if (environment) params.set('environment', environment)
       if (project) params.set('project', project)
       const qs = params.size ? `?${params.toString()}` : ''
-      const res = await fetch(`/api/v1/apps-summary${qs}`, { signal })
+      const res = await fetch(`/api/v1/apps-summary${qs}`, fetchInit(ctx))
       if (!res.ok) {
         throw new ApiError(
           res.status,

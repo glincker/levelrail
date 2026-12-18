@@ -62,6 +62,7 @@
   },
   "description": "Descripción: {{text}}",
   "card": {
+    "showMore": "Mostrar más ({{count}} restantes)",
     "noPreviewYet": "Aún no hay vista previa",
     "previewQueued": "Vista previa en cola",
     "previewRendering": "Generando vista previa",

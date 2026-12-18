@@ -62,6 +62,7 @@
   },
   "description": "Описание: {{text}}",
   "card": {
+    "showMore": "Показать ещё (осталось {{count}})",
     "noPreviewYet": "Превью пока нет",
     "previewQueued": "Превью в очереди",
     "previewRendering": "Создание превью",

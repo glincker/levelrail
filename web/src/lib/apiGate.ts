@@ -145,8 +145,9 @@ export function createApiGate(opts: GateOptions): ApiGate {
     }
     return new Promise<Response>((resolve, reject) => {
       queue.push(() => {
+        // Deferred means non-essential: it also yields to the page's own calls on the wire.
         opts
-          .base(input, init)
+          .base(input, { priority: 'low', ...init })
           .then(resolve, reject)
           .finally(() => {
             active--

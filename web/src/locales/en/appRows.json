@@ -62,6 +62,7 @@
   },
   "description": "Description: {{text}}",
   "card": {
+    "showMore": "Show more ({{count}} left)",
     "noPreviewYet": "No preview yet",
     "previewQueued": "Preview queued",
     "previewRendering": "Rendering preview",
