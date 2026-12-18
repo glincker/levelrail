@@ -147,6 +147,16 @@
         "failed": "Falló"
       },
       "back": "Volver al drenaje del nodo"
+    },
+    "plan": {
+      "title": "Adónde va cada cosa",
+      "loading": "Calculando adónde va cada elemento...",
+      "summary": "{{moves}} se mueven, {{stays}} se quedan",
+      "colItem": "Elemento",
+      "colTo": "Se mueve a",
+      "staysHint": "Los elementos que se quedan siguen ejecutándose en este nodo, que permanece acordonado.",
+      "empty": "No hay nada asignado a este nodo.",
+      "failed": "No se pudo cargar el plan. Aún puedes drenar."
     }
   },
   "drains": {
@@ -354,7 +364,8 @@
     "resourceCount_one": "{{count}} recurso",
     "resourceCount_other": "{{count}} recursos",
     "emptyTitle": "Tienes un servidor",
-    "emptyDescription": "Todo se ejecuta en la máquina que aloja el plano de control. Añade un servidor para repartir apps y bases de datos entre máquinas, mantener las compilaciones fuera de producción o sumar capacidad sin redimensionar esta."
+    "emptyDescription": "Todo se ejecuta en la máquina que aloja el plano de control. Añade un servidor para repartir apps y bases de datos entre máquinas, mantener las compilaciones fuera de producción o sumar capacidad sin redimensionar esta.",
+    "icon": "Servidor"
   },
   "status": {
     "pending": "En espera",

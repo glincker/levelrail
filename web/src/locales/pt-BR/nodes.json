@@ -147,6 +147,16 @@
         "failed": "Falhou"
       },
       "back": "Voltar ao drain do nó"
+    },
+    "plan": {
+      "title": "Para onde vai cada item",
+      "loading": "Calculando para onde vai cada item...",
+      "summary": "{{moves}} serão movidos, {{stays}} ficam",
+      "colItem": "Item",
+      "colTo": "Vai para",
+      "staysHint": "Os itens que ficam continuam rodando neste nó, que permanece bloqueado.",
+      "empty": "Nada está alocado neste nó.",
+      "failed": "Não foi possível carregar o plano. Você ainda pode fazer o drain."
     }
   },
   "drains": {
@@ -358,7 +368,8 @@
     "resourceCount_many": "{{count}} recursos",
     "resourceCount_other": "{{count}} recursos",
     "emptyTitle": "Você tem um servidor",
-    "emptyDescription": "Tudo roda na máquina que hospeda o plano de controle. Adicione um servidor para distribuir apps e bancos de dados entre máquinas, manter os builds fora da produção ou ganhar capacidade sem redimensionar esta."
+    "emptyDescription": "Tudo roda na máquina que hospeda o plano de controle. Adicione um servidor para distribuir apps e bancos de dados entre máquinas, manter os builds fora da produção ou ganhar capacidade sem redimensionar esta.",
+    "icon": "Servidor"
   },
   "status": {
     "pending": "Pendente",

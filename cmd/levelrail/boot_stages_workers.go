@@ -99,25 +99,24 @@ func (s *bootState) startTelemetry() {
 
 	s.startCPUTelemetry(telemetry.LocalNodeResourceID(meshLocalNodeID(meshCfg)), telemetryDB, metricsCollectionInterval)
 
-	// Needs the local node row from setupMesh; with mesh off there is no node to attribute samples to.
+	// Host disk and memory run with mesh off too, under the same id the usage feed reads for the local row.
+	hostResourceID := telemetry.LocalNodeResourceID(meshLocalNodeID(meshCfg))
+	diskCollector := telemetry.NewHostDiskCollector(agentDataDir, hostResourceID, telemetryDB, metricsCollectionInterval, logger)
+	go func() {
+		if err := diskCollector.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
+			logger.Error("telemetry host disk collector stopped", slog.String("error", err.Error()))
+		}
+	}()
+
+	memoryCollector := telemetry.NewHostMemoryCollector(hostResourceID, telemetryDB, metricsCollectionInterval, logger)
+	go func() {
+		if err := memoryCollector.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
+			logger.Error("telemetry host memory collector stopped", slog.String("error", err.Error()))
+		}
+	}()
+
+	// OS patch counters need the mesh node row.
 	if meshCfg != nil {
-		// "node:" + id matches internal/api/node_metrics.go's own
-		// nodeResourceID exactly: that's the key handleQueryNodeMetrics
-		// reads nodeHostMetrics samples back from.
-		diskCollector := telemetry.NewHostDiskCollector(agentDataDir, "node:"+meshCfg.localNodeID, telemetryDB, metricsCollectionInterval, logger)
-		go func() {
-			if err := diskCollector.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
-				logger.Error("telemetry host disk collector stopped", slog.String("error", err.Error()))
-			}
-		}()
-
-		memoryCollector := telemetry.NewHostMemoryCollector("node:"+meshCfg.localNodeID, telemetryDB, metricsCollectionInterval, logger)
-		go func() {
-			if err := memoryCollector.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
-				logger.Error("telemetry host memory collector stopped", slog.String("error", err.Error()))
-			}
-		}()
-
 		patchCollector := telemetry.NewHostPatchCollector(nil, "node:"+meshCfg.localNodeID, telemetryDB, osPatchCheckInterval(), logger)
 		go func() {
 			if err := patchCollector.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {

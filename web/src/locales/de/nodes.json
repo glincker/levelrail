@@ -147,6 +147,16 @@
         "failed": "Fehlgeschlagen"
       },
       "back": "Zurück zum Node-Drain"
+    },
+    "plan": {
+      "title": "Wohin alles verschoben wird",
+      "loading": "Es wird ermittelt, wohin jedes Element verschoben wird...",
+      "summary": "{{moves}} werden verschoben, {{stays}} bleiben",
+      "colItem": "Element",
+      "colTo": "Verschoben nach",
+      "staysHint": "Elemente, die bleiben, laufen weiter auf diesem Node, der gesperrt bleibt.",
+      "empty": "Auf diesem Node ist nichts platziert.",
+      "failed": "Der Plan konnte nicht geladen werden. Sie können trotzdem mit dem Drain fortfahren."
     }
   },
   "drains": {
@@ -354,7 +364,8 @@
     "resourceCount_one": "{{count}} Ressource",
     "resourceCount_other": "{{count}} Ressourcen",
     "emptyTitle": "Sie haben einen Server",
-    "emptyDescription": "Alles läuft auf dem Rechner, der die Control Plane hostet. Fügen Sie einen Server hinzu, um Apps und Datenbanken über Rechner zu verteilen, Builds von der Produktion fernzuhalten oder Kapazität hinzuzufügen, ohne diesen zu vergrößern."
+    "emptyDescription": "Alles läuft auf dem Rechner, der die Control Plane hostet. Fügen Sie einen Server hinzu, um Apps und Datenbanken über Rechner zu verteilen, Builds von der Produktion fernzuhalten oder Kapazität hinzuzufügen, ohne diesen zu vergrößern.",
+    "icon": "Server"
   },
   "status": {
     "pending": "Ausstehend",

@@ -42,6 +42,20 @@ export interface NodeMove {
   finished_at?: string
 }
 
+export interface NodeDrainPlanItem {
+  kind: string
+  name: string
+  target_node: { id: string; name: string } | null
+  reason?: string
+}
+
+export interface NodeDrainPlan {
+  node_id: string
+  items: NodeDrainPlanItem[]
+  moves: number
+  stays: number
+}
+
 export interface NodeDrainBlocked {
   kind: string
   name: string

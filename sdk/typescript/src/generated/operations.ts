@@ -2196,6 +2196,7 @@ export const operations = {
   handleCordonNode: ["POST","/api/v1/nodes/{id}/cordon",1,0],
   handleNodeDoctor: ["GET","/api/v1/nodes/{id}/doctor",0,0],
   handleDrainNode: ["POST","/api/v1/nodes/{id}/drain",1,0],
+  handleGetDrainPlan: ["GET","/api/v1/nodes/{id}/drain-plan",0,0],
   handleListNodeDrains: ["GET","/api/v1/nodes/{id}/drains",0,0],
   handleListNodeEvents: ["GET","/api/v1/nodes/{id}/events",0,0],
   handleGetNodeFailure: ["GET","/api/v1/nodes/{id}/failure",0,0],

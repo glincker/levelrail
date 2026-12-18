@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3142 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3143 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1355,6 +1355,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/nodes/{id}/cordon", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleCordonNode", Description: ""},
 	{Method: "GET", Path: "/api/v1/nodes/{id}/doctor", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleNodeDoctor", Description: ""},
 	{Method: "POST", Path: "/api/v1/nodes/{id}/drain", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleDrainNode", Description: ""},
+	{Method: "GET", Path: "/api/v1/nodes/{id}/drain-plan", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleGetDrainPlan", Description: "Previews a drain: where each app and database would move and what cannot."},
 	{Method: "GET", Path: "/api/v1/nodes/{id}/drains", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleListNodeDrains", Description: ""},
 	{Method: "GET", Path: "/api/v1/nodes/{id}/events", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleListNodeEvents", Description: ""},
 	{Method: "GET", Path: "/api/v1/nodes/{id}/failure", Ability: "AbilityRoot", Group: "Nodes", Handler: "handleGetNodeFailure", Description: ""},

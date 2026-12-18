@@ -24,7 +24,7 @@ func runNodesDrain(prog string, args []string, stdout, stderr io.Writer, lookupE
 	fs.StringVar(&zone, "zone", "", "drain every node in this zone one at a time (no node id)")
 	fs.IntVar(&minAvailable, "min-available", 1, "with --zone, stop unless this many nodes outside the zone stay online")
 	fs.BoolVar(&wait, "wait", false, "wait until the drain finishes")
-	fs.BoolVar(&dryRun, "dry-run", false, "list what would move without cordoning or moving anything")
+	fs.BoolVar(&dryRun, "dry-run", false, "show where every app and database would move, and what cannot, without changing anything")
 	fs.DurationVar(&timeout, "timeout", 30*time.Minute, "how long --wait waits")
 	fs.DurationVar(&interval, "poll-interval", 3*time.Second, "how often --wait polls")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, nodesDrainUsage(prog)) }
@@ -48,7 +48,7 @@ func runNodesDrain(prog string, args []string, stdout, stderr io.Writer, lookupE
 	}
 
 	if dryRun {
-		p, err := client.PreviewNodeDrain(ctx, id)
+		p, err := client.GetNodeDrainPlan(ctx, id, target)
 		if err != nil {
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("preview drain of node %q: %w", id, err))
 		}
@@ -128,14 +128,18 @@ func runRollingZoneDrain(ctx context.Context, client *apiclient.Client, zone str
 	return exitOK
 }
 
-func printDrainPreview(out io.Writer, p apiclient.NodeDrainPreview) {
-	_, _ = fmt.Fprintf(out, "dry run: draining node %s would move %d service(s) and %d database(s); nothing changed\n", p.NodeID, len(p.Services), len(p.Databases))
-	for _, s := range p.Services {
-		_, _ = fmt.Fprintf(out, "  service   %s\n", s)
+func printDrainPreview(out io.Writer, p apiclient.NodeDrainPlan) {
+	_, _ = fmt.Fprintf(out, "dry run: draining node %s would move %d item(s) and leave %d; nothing changed\n", p.NodeID, p.Moves, p.Stays)
+	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
+	_, _ = fmt.Fprintln(tw, "KIND\tNAME\tMOVES TO")
+	for _, it := range p.Items {
+		to := "stays: " + it.Reason
+		if it.TargetNode != nil {
+			to = it.TargetNode.Name
+		}
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", it.Kind, it.Name, to)
 	}
-	for _, d := range p.Databases {
-		_, _ = fmt.Fprintf(out, "  database  %s\n", d)
-	}
+	_ = tw.Flush()
 }
 
 func printDrainHuman(out io.Writer, d apiclient.NodeDrainResource, waited bool) {

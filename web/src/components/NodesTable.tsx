@@ -218,7 +218,7 @@ export function NodesTable({
         getRowId={(n) => n.id}
         ariaLabel={t('list.tableLabel')}
         leading={{
-          header: <span className="sr-only">{t('list.name')}</span>,
+          header: <span className="sr-only">{t('list.icon')}</span>,
           cell: () => (
             <span
               aria-hidden="true"

@@ -140,19 +140,32 @@ func (c *Client) StartNodeDrain(ctx context.Context, id, targetNodeID string) (N
 	return out, err
 }
 
-// NodeDrainPreview is the dry run of a drain: what would move, nothing changed.
-type NodeDrainPreview struct {
-	DryRun    bool     `json:"dry_run"`
-	NodeID    string   `json:"node_id"`
-	Services  []string `json:"services"`
-	Databases []string `json:"databases"`
+// NodeDrainPlanItem is one app, database or model on a node and where a drain would send it.
+type NodeDrainPlanItem struct {
+	Kind       string `json:"kind"`
+	Name       string `json:"name"`
+	TargetNode *struct {
+		ID   string `json:"id"`
+		Name string `json:"name"`
+	} `json:"target_node"`
+	Reason string `json:"reason,omitempty"`
 }
 
-// PreviewNodeDrain calls POST /api/v1/nodes/{id}/drain?dry_run=true.
-func (c *Client) PreviewNodeDrain(ctx context.Context, id string) (NodeDrainPreview, error) {
-	var out NodeDrainPreview
-	err := c.do(ctx, http.MethodPost, nodePath(id)+"/drain?dry_run=true", nil, &out)
-	return out, err
+// NodeDrainPlan is the read only preview of a drain: nothing changed.
+type NodeDrainPlan struct {
+	NodeID string              `json:"node_id"`
+	Items  []NodeDrainPlanItem `json:"items"`
+	Moves  int                 `json:"moves"`
+	Stays  int                 `json:"stays"`
+}
+
+// GetNodeDrainPlan calls GET /api/v1/nodes/{id}/drain-plan.
+func (c *Client) GetNodeDrainPlan(ctx context.Context, id, targetNodeID string) (NodeDrainPlan, error) {
+	path := nodePath(id) + "/drain-plan"
+	if targetNodeID != "" {
+		path += "?" + url.Values{"target_node_id": {targetNodeID}}.Encode()
+	}
+	return getJSON[NodeDrainPlan](ctx, c, path)
 }
 
 // NodePlacedResource is one app or database placed on a node.

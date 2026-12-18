@@ -28,3 +28,11 @@ describe('withLocalNodeRow', () => {
     expect(withLocalNodeRow([], [usage({ node_id: 'local_abc' })])).toEqual([])
   })
 })
+
+describe('withLocalNodeRow heartbeat', () => {
+  it('stamps the local row as seen now', () => {
+    const rows = withLocalNodeRow([], [usage({})])
+    const seen = Date.parse(rows[0]?.last_seen_at ?? '')
+    expect(Math.abs(Date.now() - seen)).toBeLessThan(5000)
+  })
+})

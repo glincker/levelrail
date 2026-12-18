@@ -11,6 +11,7 @@ import {
 import type {
   MeshConnectivity,
   NodeDrain,
+  NodeDrainPlan,
   NodeLabels,
   NodeMove,
   NodeMoveKind,
@@ -33,6 +34,8 @@ export const nodeMoveKeys = {
   forResource: (kind: NodeMoveKind, name: string) =>
     [...nodeMoveKeys.all, 'resource', kind, name] as const,
   drain: (id: string) => ['node-drains', id] as const,
+  drainPlan: (nodeId: string, targetNodeId: string) =>
+    [...nodeKeys.detail(nodeId), 'drain-plan', targetNodeId] as const,
   drains: (nodeId: string) => [...nodeKeys.detail(nodeId), 'drains'] as const,
   labels: (nodeId: string) => [...nodeKeys.detail(nodeId), 'labels'] as const,
   taints: (nodeId: string) => [...nodeKeys.detail(nodeId), 'taints'] as const,
@@ -132,6 +135,36 @@ export async function startNodeDrain(
     throw await failure(res, 'drain node')
   }
   return (await res.json()) as NodeDrain
+}
+
+export async function fetchNodeDrainPlan(
+  nodeId: string,
+  targetNodeId: string,
+): Promise<NodeDrainPlan> {
+  const query = targetNodeId
+    ? `?${new URLSearchParams({ target_node_id: targetNodeId }).toString()}`
+    : ''
+  const res = await fetch(
+    `/api/v1/nodes/${encodeURIComponent(nodeId)}/drain-plan${query}`,
+  )
+  if (!res.ok) {
+    throw await failure(res, 'plan drain')
+  }
+  return (await res.json()) as NodeDrainPlan
+}
+
+/** useNodeDrainPlan loads the read only plan while the confirm dialog is open. */
+export function useNodeDrainPlan(
+  nodeId: string,
+  targetNodeId: string,
+  enabled: boolean,
+) {
+  return useQuery({
+    queryKey: nodeMoveKeys.drainPlan(nodeId, targetNodeId),
+    queryFn: () => fetchNodeDrainPlan(nodeId, targetNodeId),
+    enabled,
+    gcTime: 0,
+  })
 }
 
 export async function fetchNodeDrain(id: string): Promise<NodeDrain> {

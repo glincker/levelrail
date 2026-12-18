@@ -33,6 +33,7 @@ func (rt *Router) registerNodeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/nodes/{id}/wake", rt.requireAbility(AbilityRoot, rt.idempotent(rt.handleWakeNode)))
 	mux.HandleFunc("POST /api/v1/nodes/{id}/uncordon", rt.requireAbility(AbilityRoot, rt.handleUncordonNode))
 	mux.HandleFunc("POST /api/v1/nodes/{id}/drain", rt.requireAbility(AbilityRoot, rt.handleDrainNode))
+	mux.HandleFunc("GET /api/v1/nodes/{id}/drain-plan", rt.requireAbility(AbilityRoot, rt.handleGetDrainPlan))
 	// Maintenance windows: reads for anyone who can read, changes at the same boundary as cordon.
 	// SSH guard: blocks sources of repeated SSH login failures on one node.
 	mux.HandleFunc("GET /api/v1/nodes/{id}/ssh-guard", rt.requireAbilityForResource(AbilityRead, nodeResourceFromPath, rt.handleGetSSHGuard))

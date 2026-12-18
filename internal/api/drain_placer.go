@@ -27,6 +27,9 @@ type drainPlacer struct {
 	fromID   string
 	explicit bool
 	target   string
+	// dry is a preview: capacity is still counted between items, but no
+	// placement decision is written.
+	dry bool
 
 	loaded     bool
 	nodes      []store.Node
@@ -114,7 +117,9 @@ func (p *drainPlacer) next(ctx context.Context, claim *gpu.Claim, ref drainRef) 
 				p.cands[i].Requested = p.cands[i].Requested.Add(ref.needs)
 			}
 		}
-		p.rt.recordPlacement(ctx, ref.kind, ref.name, placementTriggerDrain, d)
+		if !p.dry {
+			p.rt.recordPlacement(ctx, ref.kind, ref.name, placementTriggerDrain, d)
+		}
 	}
 	return picked, nil
 }

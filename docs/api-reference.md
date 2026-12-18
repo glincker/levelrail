@@ -1524,6 +1524,7 @@ Endpoints for:
 | POST | /api/v1/nodes/{id}/ssh-guard/unblock | AbilityRoot | handleSSHGuardUnblock |
 | POST | /api/v1/nodes/{id}/ssh-guard/allow | AbilityRoot | handleSSHGuardAllow |
 | DELETE | /api/v1/nodes/{id}/ssh-guard/allow | AbilityRoot | handleSSHGuardDisallow |
+| GET | /api/v1/nodes/{id}/drain-plan | AbilityRoot | handleGetDrainPlan |
 
 ## Ingress / Certificates / Domains / Email / Cloudflare
 

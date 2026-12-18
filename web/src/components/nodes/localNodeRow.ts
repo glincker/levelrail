@@ -19,6 +19,8 @@ export function withLocalNodeRow(
     accepts_build_workloads: true,
     created_at: '',
     is_local: true,
+    // The control plane is answering, so its own host is alive right now.
+    last_seen_at: new Date().toISOString(),
     synthetic: true,
   }
   return [row, ...nodes]

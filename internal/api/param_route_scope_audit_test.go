@@ -614,6 +614,7 @@ var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names 
 	"GET /api/v1/nodes/{id}":                                                                "requireAbility, handler checks scope: handleGetNode",
 	"GET /api/v1/nodes/{id}/capacity-forecast":                                              "requireAbility, handler checks scope: handleNodeCapacityForecast",
 	"GET /api/v1/nodes/{id}/drains":                                                         "requireAbility, handler checks scope: handleListNodeDrains",
+	"GET /api/v1/nodes/{id}/drain-plan":                                                     "requireAbility, handler checks scope: handleGetDrainPlan",
 	"GET /api/v1/nodes/{id}/events":                                                         "requireAbility, handler checks scope: handleListNodeEvents",
 	"GET /api/v1/nodes/{id}/health":                                                         "requireAbility, handler checks scope: handleGetNodeHealth",
 	"PUT /api/v1/node-pools/{name}":                                                         "requireAbility root, instance-wide pool: handleSetNodePool",

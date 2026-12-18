@@ -1269,6 +1269,7 @@ var Operations = map[string]Operation{
 	"handleGetDomainTuning":                    {Method: "GET", Path: "/api/v1/apps/{name}/domains/{domain}/tuning", HasBody: false, Stream: false},
 	"handleGetDomainWAF":                       {Method: "GET", Path: "/api/v1/apps/{name}/domains/{domain}/waf", HasBody: false, Stream: false},
 	"handleGetDomainWWWPlan":                   {Method: "GET", Path: "/api/v1/apps/{name}/domains/{domain}/dns/plan", HasBody: false, Stream: false},
+	"handleGetDrainPlan":                       {Method: "GET", Path: "/api/v1/nodes/{id}/drain-plan", HasBody: false, Stream: false},
 	"handleGetDynamoTables":                    {Method: "GET", Path: "/api/v1/databases/{name}/dynamo/tables", HasBody: false, Stream: false},
 	"handleGetEffectiveConfig":                 {Method: "GET", Path: "/api/v1/apps/{name}/effective-config", HasBody: false, Stream: false},
 	"handleGetEmailBranding":                   {Method: "GET", Path: "/api/v1/settings/email/branding", HasBody: false, Stream: false},

@@ -1277,6 +1277,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleGetDomainTuning": Operation("GET", "/api/v1/apps/{name}/domains/{domain}/tuning", False, False),
     "handleGetDomainWAF": Operation("GET", "/api/v1/apps/{name}/domains/{domain}/waf", False, False),
     "handleGetDomainWWWPlan": Operation("GET", "/api/v1/apps/{name}/domains/{domain}/dns/plan", False, False),
+    "handleGetDrainPlan": Operation("GET", "/api/v1/nodes/{id}/drain-plan", False, False),
     "handleGetDynamoTables": Operation("GET", "/api/v1/databases/{name}/dynamo/tables", False, False),
     "handleGetEffectiveConfig": Operation("GET", "/api/v1/apps/{name}/effective-config", False, False),
     "handleGetEmailBranding": Operation("GET", "/api/v1/settings/email/branding", False, False),

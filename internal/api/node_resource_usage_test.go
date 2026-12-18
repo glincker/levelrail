@@ -247,3 +247,30 @@ func TestUsageLocalID_MeshOffReusesPersistedID(t *testing.T) {
 		t.Fatalf("mesh on: got %q, want local_live", got)
 	}
 }
+
+func TestHandleFleetResourceUsage_SingleServerLocalHasCapacity(t *testing.T) {
+	rt, db, tdb := newTestRouterWithTelemetry(t)
+	cookie := loginTestSession(t, rt, db)
+
+	// Mesh off: the collector records under the same id the usage feed reads for the local row.
+	disk := telemetry.NewHostDiskCollector(t.TempDir(), telemetry.LocalNodeResourceID(""), tdb, time.Minute, nil)
+	if err := disk.CollectOnce(context.Background()); err != nil {
+		t.Fatalf("collect disk: %v", err)
+	}
+
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/nodes/resource-usage", ""))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, body=%s", rec.Code, rec.Body.String())
+	}
+	var got fleetResourceUsageResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+	if len(got.Nodes) != 1 || got.Nodes[0].DiskTotalBytes == nil || *got.Nodes[0].DiskTotalBytes <= 0 {
+		t.Fatalf("local row has no disk capacity: %+v", got.Nodes)
+	}
+	if got.Fleet.NodesWithDiskCapacity != 1 {
+		t.Errorf("NodesWithDiskCapacity = %d, want 1", got.Fleet.NodesWithDiskCapacity)
+	}
+}

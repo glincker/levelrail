@@ -147,6 +147,16 @@
         "failed": "Échec"
       },
       "back": "Retour au drainage du nœud"
+    },
+    "plan": {
+      "title": "Où part chaque élément",
+      "loading": "Calcul de la destination de chaque élément...",
+      "summary": "{{moves}} déplacés, {{stays}} restent",
+      "colItem": "Élément",
+      "colTo": "Déplacé vers",
+      "staysHint": "Les éléments qui restent continuent de tourner sur ce nœud, qui reste isolé.",
+      "empty": "Rien n'est placé sur ce nœud.",
+      "failed": "Impossible de charger le plan. Vous pouvez tout de même drainer."
     }
   },
   "drains": {
@@ -358,7 +368,8 @@
     "resourceCount_other": "{{count}} ressources",
     "resourceCount_many": "{{count}} ressources",
     "emptyTitle": "Vous avez un serveur",
-    "emptyDescription": "Tout s'exécute sur la machine qui héberge le control plane. Ajoutez un serveur pour répartir les apps et bases de données sur plusieurs machines, garder les builds hors de la production, ou ajouter de la capacité sans redimensionner celle-ci."
+    "emptyDescription": "Tout s'exécute sur la machine qui héberge le control plane. Ajoutez un serveur pour répartir les apps et bases de données sur plusieurs machines, garder les builds hors de la production, ou ajouter de la capacité sans redimensionner celle-ci.",
+    "icon": "Serveur"
   },
   "status": {
     "pending": "En attente",

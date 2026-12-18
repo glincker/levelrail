@@ -147,6 +147,16 @@
         "failed": "Failed"
       },
       "back": "Back to node drain"
+    },
+    "plan": {
+      "title": "Where everything goes",
+      "loading": "Working out where each item goes...",
+      "summary": "{{moves}} move, {{stays}} stays",
+      "colItem": "Item",
+      "colTo": "Moves to",
+      "staysHint": "Items that stay keep running on this node, which stays cordoned.",
+      "empty": "Nothing is placed on this node.",
+      "failed": "Could not load the plan. You can still drain."
     }
   },
   "drains": {
@@ -336,6 +346,7 @@
     "empty": "{{metric}}: no history yet"
   },
   "list": {
+    "icon": "Server",
     "title": "Nodes",
     "tableLabel": "Nodes",
     "description": "Servers this control plane places apps and databases on.",

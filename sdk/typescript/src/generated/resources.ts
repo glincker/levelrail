@@ -1697,6 +1697,8 @@ export function createResources(op: Bind) {
       failureSimulation: op("handleFailureSimulation"),
       /** Fleet-wide latest CPU/memory/disk snapshot plus rollup (node_resource_usage.go), the node-scoped counterpar... Requires `root`. GET /api/v1/nodes/resource-usage */
       fleetResourceUsage: op("handleFleetResourceUsage"),
+      /** Previews a drain: where each app and database would move and what cannot. Requires `root`. GET /api/v1/nodes/{id}/drain-plan */
+      getDrainPlan: op("handleGetDrainPlan"),
       /** Returns one node's details, capacity and health. Requires `root`. GET /api/v1/nodes/{id} */
       getNode: op("handleGetNode"),
       /** Get Node Capacity Requires `root`. GET /api/v1/nodes/{id}/capacity */

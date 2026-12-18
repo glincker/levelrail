@@ -24,7 +24,11 @@ import (
 
 // moveExecutor implements nodemove.Executor and nodemove.DrainPlanner
 // against the router's stores and node runtimes.
-type moveExecutor struct{ rt *Router }
+type moveExecutor struct {
+	rt *Router
+	// dry makes target choice a preview: no placement decision is written.
+	dry bool
+}
 
 var (
 	_ nodemove.Executor     = (*moveExecutor)(nil)
@@ -445,7 +449,7 @@ func (e *moveExecutor) decideTarget(ctx context.Context, res nodemove.Resource, 
 		}
 		return "", &nodemove.BlockedError{Reason: err.Error()}
 	}
-	if !followed {
+	if !followed && !e.dry {
 		e.rt.recordPlacement(ctx, res.Kind, res.Name, placementTriggerDrain, d)
 	}
 	return d.NodeID, nil
