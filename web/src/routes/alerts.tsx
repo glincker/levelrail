@@ -11,6 +11,7 @@ import { MaintenanceWindowsPanel } from '../components/MaintenanceWindowsPanel'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { AckAlertPrompt } from '../components/inbox/AckAlertPrompt'
 import { PageHeader } from '@/components/shell/PageHeader'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ApiErrorAlert } from '@/components/ApiErrorAlert'
@@ -110,10 +111,18 @@ function AlertsPage() {
       {(state === 'idle' || state === 'active') && (
         <Tabs defaultValue="inbox">
           <TabsList>
-            <TabsTrigger value="inbox">
-              {state === 'active'
-                ? `${t('tab')} (${t('unreadCount', { count: unread })})`
-                : t('tab')}
+            <TabsTrigger
+              value="inbox"
+              aria-label={
+                state === 'active'
+                  ? `${t('tab')} (${t('unreadCount', { count: unread })})`
+                  : undefined
+              }
+            >
+              {t('tab')}
+              {state === 'active' ? (
+                <Badge variant="muted">{unread}</Badge>
+              ) : null}
             </TabsTrigger>
             <TabsTrigger value="history">History</TabsTrigger>
             <TabsTrigger value="routing">{tr('tab')}</TabsTrigger>

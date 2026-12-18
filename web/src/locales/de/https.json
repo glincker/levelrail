@@ -412,7 +412,14 @@
       }
     },
     "yearsLeft_one": "Noch {{count}} Jahr",
-    "yearsLeft_other": "Noch {{count}} Jahre"
+    "yearsLeft_other": "Noch {{count}} Jahre",
+    "renew": {
+      "now": "Jetzt erneuern",
+      "pending": "Wird angefordert...",
+      "waiting": "Erneuerung angefordert. Warte auf die Zertifizierungsstelle.",
+      "done": "Erneuert bis {{date}}",
+      "failed": "Erneuerung fehlgeschlagen: {{message}}"
+    }
   },
   "served": {
     "title": "Ausgelieferte Zertifikate",

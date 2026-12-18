@@ -384,7 +384,14 @@
       }
     },
     "yearsLeft_one": "{{count}} year left",
-    "yearsLeft_other": "{{count}} years left"
+    "yearsLeft_other": "{{count}} years left",
+    "renew": {
+      "now": "Renew now",
+      "pending": "Requesting...",
+      "waiting": "Renewal requested. Waiting for the certificate authority.",
+      "done": "Renewed until {{date}}",
+      "failed": "Renewal failed: {{message}}"
+    }
   },
   "internalCa": {
     "title": "Internal CA",

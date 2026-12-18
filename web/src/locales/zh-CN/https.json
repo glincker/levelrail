@@ -406,7 +406,14 @@
         "unused": "未使用"
       }
     },
-    "yearsLeft_other": "剩余 {{count}} 年"
+    "yearsLeft_other": "剩余 {{count}} 年",
+    "renew": {
+      "now": "立即续期",
+      "pending": "正在请求...",
+      "waiting": "已请求续期，正在等待证书颁发机构。",
+      "done": "已续期至 {{date}}",
+      "failed": "续期失败：{{message}}"
+    }
   },
   "served": {
     "title": "实际提供的证书",

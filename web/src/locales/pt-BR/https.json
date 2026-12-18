@@ -413,7 +413,14 @@
       }
     },
     "yearsLeft_one": "Falta {{count}} ano",
-    "yearsLeft_other": "Faltam {{count}} anos"
+    "yearsLeft_other": "Faltam {{count}} anos",
+    "renew": {
+      "now": "Renovar agora",
+      "pending": "Solicitando...",
+      "waiting": "Renovação solicitada. Aguardando a autoridade certificadora.",
+      "done": "Renovado até {{date}}",
+      "failed": "Falha na renovação: {{message}}"
+    }
   },
   "served": {
     "title": "Certificados servidos",

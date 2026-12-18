@@ -426,7 +426,14 @@
     "yearsLeft_one": "Остался {{count}} год",
     "yearsLeft_other": "Осталось {{count}} г.",
     "yearsLeft_few": "Осталось {{count}} года",
-    "yearsLeft_many": "Осталось {{count}} лет"
+    "yearsLeft_many": "Осталось {{count}} лет",
+    "renew": {
+      "now": "Обновить сейчас",
+      "pending": "Запрос...",
+      "waiting": "Обновление запрошено. Ожидание удостоверяющего центра.",
+      "done": "Обновлено до {{date}}",
+      "failed": "Не удалось обновить: {{message}}"
+    }
   },
   "served": {
     "title": "Отдаваемые сертификаты",

@@ -19,6 +19,8 @@ import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
 import { formatAge } from '../lib/format'
 import { certNoticeFromItem } from './certNotice'
+import { InboxAlertActions } from './inbox/InboxAlertActions'
+import { buildInboxEntries } from '../lib/inboxEntries'
 import { RunbookLine } from './RunbookLine'
 import {
   useInbox,
@@ -138,6 +140,9 @@ function InboxRow({ item, onRead }: { item: InboxItem; onRead: () => void }) {
   const target = item.app ?? item.node ?? ''
   const certNotice =
     item.rule_kind === 'cert_expiry' ? certNoticeFromItem(item) : null
+  // Same ack, snooze and open rules as the /inbox page; the component hides itself for non firing rows.
+  const entry = buildInboxEntries({ alerts: [item], t })[0]
+  const firing = entry && !entry.resolved ? entry : null
   return (
     <li className="flex items-start gap-3 px-3 py-2.5">
       <span
@@ -152,7 +157,7 @@ function InboxRow({ item, onRead }: { item: InboxItem; onRead: () => void }) {
       <div className="min-w-0 flex-1">
         <p
           className={cn(
-            'truncate text-sm',
+            'line-clamp-2 text-sm break-words',
             item.read ? 'text-muted-foreground' : 'font-medium',
           )}
         >
@@ -165,6 +170,11 @@ function InboxRow({ item, onRead }: { item: InboxItem; onRead: () => void }) {
         </p>
         {item.event === 'fired' && !item.resolved ? (
           <RunbookLine runbook={item.runbook} />
+        ) : null}
+        {firing ? (
+          <div className="mt-2">
+            <InboxAlertActions key={item.id} entry={firing} />
+          </div>
         ) : null}
         {certNotice && item.event === 'fired' ? (
           <div className="mt-2">
