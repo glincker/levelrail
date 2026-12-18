@@ -44,6 +44,13 @@ describe('deriveHeroStatus', () => {
       true,
     ],
     [
+      'offline host node is not healthy',
+      { conditions: [cond({ Status: 'False', Reason: 'NodeOffline' })] },
+      'Node offline',
+      'danger',
+      false,
+    ],
+    [
       'failing condition',
       { conditions: [cond({ Status: 'False', Reason: 'ProbeFailed' })] },
       'Needs attention',

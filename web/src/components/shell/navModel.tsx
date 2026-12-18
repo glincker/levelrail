@@ -50,6 +50,7 @@ export type GlobalTo =
   | '/domains/certificates'
   | '/settings/notification-channels'
   | '/dns'
+  | '/query'
   | '/loadbalancers'
   | '/mail'
   | '/firewall'
@@ -210,6 +211,12 @@ export const GLOBAL_NAV_GROUPS: GlobalNavGroup[] = [
         to: '/alerts',
         icon: glass('Bell'),
         alsoActive: ['/incidents'],
+      },
+      {
+        id: 'query',
+        label: 'Query',
+        to: '/query',
+        icon: glass('FileSearch'),
       },
     ],
   },

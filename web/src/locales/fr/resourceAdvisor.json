@@ -193,6 +193,7 @@
     "aiChatTurnedOff": "Chat IA désactivé",
     "cliConsoleTitle": "Console CLI",
     "cliConsoleDescription": "Un terminal dans le tableau de bord qui exécute l'outil en ligne de commande en tant que vous, avec complétion par Tab et historique. Il ne peut pas atteindre le shell de l'hôte, et chaque commande est auditée. L'ouvrir nécessite une nouvelle confirmation par mot de passe ou passkey. Définissez APP_CLI_CONSOLE=off sur le serveur pour la désactiver entièrement.",
+    "canvasDescription": "Le mode Canvas affiche un projet sous forme de carte visuelle que vous pouvez modifier et relire comme un plan avant tout changement.",
     "cliConsoleToggleLabel": "Activer la console CLI",
     "cliConsoleTurnedOn": "Console CLI activée",
     "cliConsoleTurnedOff": "Console CLI désactivée",

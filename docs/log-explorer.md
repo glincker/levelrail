@@ -55,6 +55,8 @@ The search box and `apps logs --q` take an expression, not just a phrase.
 | `error NOT timeout` or `error -timeout` | `error` without `timeout` |
 | `(refused OR reset) upstream` | grouping with parentheses |
 
+See [Log search syntax](/log-search-syntax) for every operator and the queries that are refused.
+
 A malformed expression, such as an unclosed quote or a trailing `OR`, is refused with a message saying what to fix. Log alert rules use the same syntax and are checked when you save them.
 
 ## Error signatures

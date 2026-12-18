@@ -256,7 +256,6 @@
       "title": "Groups in {{name}}",
       "description": "Folders for apps and databases in this project. Deleting a group keeps what is inside it.",
       "manage": "Manage groups for {{name}}",
-      "manageShort": "Groups",
       "nameLabel": "Group name",
       "namePlaceholder": "New group name",
       "create": "Add group",
@@ -287,6 +286,13 @@
     }
   },
   "sheet": {
+    "label": "{{name}} details",
+    "resize": "Resize sheet",
+    "pin": "Pin sheet",
+    "unpin": "Unpin sheet",
+    "pinFull": "Pin limit reached",
+    "close": "Close sheet",
+    "stack": "Pinned sheets",
     "tabsLabel": "Resource tabs",
     "openClassic": "Open in classic page",
     "tab": {

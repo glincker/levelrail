@@ -71,6 +71,7 @@ There is no hosted public API. Every instance exposes its own REST API at `/api/
 ## How-to guides
 
 - [Installing](https://docs.levelrail.com/installing): install the control plane and node agent on a Linux server.
+- [Log search syntax](https://docs.levelrail.com/log-search-syntax): words, exact phrases, prefixes, AND, OR, NOT and grouping for log searches and alert rules.
 - [Troubleshooting](https://docs.levelrail.com/troubleshooting): fixes for the most common deploy, login, and node problems.
 - [Importing apps](https://docs.levelrail.com/importing-apps): import a repo URL, docker run command, image, compose file, or Dockerfile with a deployment plan preview.
 - [Deploy button](https://docs.levelrail.com/deploy-button): add a Deploy to Levelrail button to a README that opens the reader's own instance with an image, git repository or template prefilled.

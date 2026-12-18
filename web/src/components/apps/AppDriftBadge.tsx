@@ -34,7 +34,7 @@ export function AppDriftBadge({ appName }: Readonly<{ appName: string }>) {
       ) : null}
       <Button
         size="sm"
-        variant="ghost"
+        variant="outline"
         disabled={isFetching}
         onClick={() => {
           setAsked(true)

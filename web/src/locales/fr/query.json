@@ -1,0 +1,74 @@
+{
+  "title": "Requête",
+  "description": "Recherchez dans les journaux, les requêtes d'accès et les résolutions DNS de toutes les apps.",
+  "source": "Source",
+  "run": "Lancer la requête",
+  "loading": "Recherche...",
+  "error": "La requête a échoué. Réessayez.",
+  "sources": {
+    "logs": "Logs",
+    "access": "Accès",
+    "dns": "DNS"
+  },
+  "filter": {
+    "text": "Texte à rechercher",
+    "app": "App",
+    "anyApp": "Toute app",
+    "pickApp": "Choisir une app",
+    "level": "Niveau minimal",
+    "anyLevel": "Tout niveau",
+    "status": "Statut",
+    "rcode": "Code de résultat",
+    "anyRcode": "Tout résultat",
+    "since": "Période"
+  },
+  "placeholder": {
+    "logs": "Rechercher dans les logs de toutes les apps",
+    "access": "Rechercher des chemins de requête",
+    "dns": "Rechercher des noms, p. ex. api.internal"
+  },
+  "level": {
+    "warn": "Avertissements et plus",
+    "error": "Erreurs seulement"
+  },
+  "since": {
+    "15m": "15 dernières minutes",
+    "1h": "Dernière heure",
+    "24h": "24 dernières heures"
+  },
+  "empty": {
+    "title": "Aucun résultat",
+    "body": "Élargissez la période ou assouplissez les filtres."
+  },
+  "idle": {
+    "title": "Lancez une requête",
+    "body": "Choisissez une source, réglez les filtres et appuyez sur Lancer la requête."
+  },
+  "off": {
+    "dns": {
+      "title": "Le journal des requêtes DNS est désactivé",
+      "body": "Activez-le pour enregistrer les noms que vos apps résolvent. Les réglages de confidentialité s'appliquent toujours.",
+      "action": "Activer le journal DNS"
+    },
+    "enabling": "Activation...",
+    "error": "Activation impossible. Vérifiez vos droits et réessayez."
+  },
+  "results": {
+    "logs": "Résultats des logs",
+    "access": "Résultats d'accès",
+    "dns": "Résultats DNS"
+  },
+  "col": {
+    "time": "Heure",
+    "app": "App",
+    "level": "Niveau",
+    "message": "Message",
+    "method": "Méthode",
+    "path": "Chemin",
+    "status": "Statut",
+    "duration": "Durée",
+    "name": "Nom",
+    "type": "Type",
+    "rcode": "Résultat"
+  }
+}

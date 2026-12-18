@@ -830,7 +830,8 @@
       "ready": "Working. New releases install in the window below."
     },
     "manual": {
-      "intro": "Update from the server instead with this command:",
+      "intro": "Updates for this server are started from the host itself, not from this page.",
+      "commandToggle": "Show the command",
       "docker": "Running in Docker? Pull a new image and recreate the container."
     },
     "lastCheck": "Last check",

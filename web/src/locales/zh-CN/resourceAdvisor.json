@@ -179,6 +179,7 @@
     "aiChatTurnedOff": "AI 聊天已关闭",
     "cliConsoleTitle": "CLI 控制台",
     "cliConsoleDescription": "仪表盘中的终端,以你的身份运行命令行工具,支持 Tab 补全和历史记录。它无法访问宿主机 shell,并且每条命令都会被审计。打开它需要重新确认密码或通行密钥。在服务器上设置 APP_CLI_CONSOLE=off 可将其完全禁用。",
+    "canvasDescription": "Canvas 模式将项目显示为可视化地图，你可以先编辑并作为计划审阅，再应用任何更改。",
     "cliConsoleToggleLabel": "开启 CLI 控制台",
     "cliConsoleTurnedOn": "CLI 控制台已开启",
     "cliConsoleTurnedOff": "CLI 控制台已关闭",

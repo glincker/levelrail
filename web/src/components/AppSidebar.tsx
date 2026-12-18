@@ -20,6 +20,7 @@ import { updatesQueryOptions } from '../queries/updates'
 import { useBrand } from '../hooks/useBrand'
 import { useHasStockWordmark } from '../hooks/useHasStockWordmark'
 import { AccountMenu } from './shell/AccountMenu'
+import { ShellModeToggle } from './shell/ShellModeToggle'
 import { appScopeName, databaseScopeName } from '../lib/sidebarScope'
 import { GlobalNav } from './shell/GlobalNav'
 import { sidebarArea } from './shell/sidebarArea'
@@ -201,6 +202,9 @@ export function AppSidebar() {
 
       <SidebarFooter className="gap-0 px-2 pt-1 group-data-[collapsible=icon]:items-center">
         <SidebarMenu>
+          <SidebarMenuItem>
+            <ShellModeToggle />
+          </SidebarMenuItem>
           <SidebarMenuItem>
             <AccountMenu
               showCustomize={

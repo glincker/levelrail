@@ -1,0 +1,74 @@
+{
+  "title": "Consulta",
+  "description": "Busca en los registros, las solicitudes de acceso y las consultas DNS de todas las apps.",
+  "source": "Origen",
+  "run": "Ejecutar consulta",
+  "loading": "Buscando...",
+  "error": "La consulta falló. Inténtalo de nuevo.",
+  "sources": {
+    "logs": "Logs",
+    "access": "Acceso",
+    "dns": "DNS"
+  },
+  "filter": {
+    "text": "Texto de búsqueda",
+    "app": "App",
+    "anyApp": "Cualquier app",
+    "pickApp": "Elige una app",
+    "level": "Nivel mínimo",
+    "anyLevel": "Cualquier nivel",
+    "status": "Estado",
+    "rcode": "Código de resultado",
+    "anyRcode": "Cualquier resultado",
+    "since": "Intervalo de tiempo"
+  },
+  "placeholder": {
+    "logs": "Buscar en los logs de todas las apps",
+    "access": "Buscar rutas de solicitud",
+    "dns": "Buscar nombres, p. ej. api.internal"
+  },
+  "level": {
+    "warn": "Advertencias y superiores",
+    "error": "Solo errores"
+  },
+  "since": {
+    "15m": "Últimos 15 minutos",
+    "1h": "Última hora",
+    "24h": "Últimas 24 horas"
+  },
+  "empty": {
+    "title": "Sin coincidencias",
+    "body": "Amplía el intervalo o relaja los filtros."
+  },
+  "idle": {
+    "title": "Ejecuta una consulta",
+    "body": "Elige una fuente, define los filtros y pulsa Ejecutar consulta."
+  },
+  "off": {
+    "dns": {
+      "title": "El log de consultas DNS está desactivado",
+      "body": "Actívalo para registrar qué nombres resuelven tus apps. Se siguen aplicando los ajustes de privacidad.",
+      "action": "Activar log de consultas DNS"
+    },
+    "enabling": "Activando...",
+    "error": "No se pudo activar. Revisa tus permisos e inténtalo de nuevo."
+  },
+  "results": {
+    "logs": "Resultados de logs",
+    "access": "Resultados de acceso",
+    "dns": "Resultados de DNS"
+  },
+  "col": {
+    "time": "Hora",
+    "app": "App",
+    "level": "Nivel",
+    "message": "Mensaje",
+    "method": "Método",
+    "path": "Ruta",
+    "status": "Estado",
+    "duration": "Duración",
+    "name": "Nombre",
+    "type": "Tipo",
+    "rcode": "Resultado"
+  }
+}

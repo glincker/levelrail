@@ -23,6 +23,7 @@ export const NAMESPACES = [
   'recovery',
   'auditLog',
   'logSearchAll',
+  'query',
   'schedules',
   'streams',
   'networkProxy',

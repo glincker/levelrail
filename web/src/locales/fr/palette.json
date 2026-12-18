@@ -154,6 +154,7 @@
       "nav-usage": "Utilisation des ressources et coût par app.",
       "nav-costs": "Explorez les dépenses dans le temps.",
       "nav-approvals": "Déploiements en attente de validation.",
+      "nav-query": "Rechercher journaux, requêtes d'accès et résolutions DNS.",
       "nav-help": "Docs, raccourcis et support.",
       "nav-templates": "Catalogue de services prêts à l'emploi que vous pouvez déployer en quelques clics.",
       "nav-variables": "Où vivent les variables partagées : organisations, projets et apps, avec leur nombre.",

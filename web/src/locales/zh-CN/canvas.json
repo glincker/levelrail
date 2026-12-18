@@ -255,7 +255,6 @@
       "title": "{{name}} 中的分组",
       "description": "用于整理本项目应用和数据库的文件夹。删除分组不会删除其中的内容。",
       "manage": "管理 {{name}} 的分组",
-      "manageShort": "分组",
       "nameLabel": "分组名称",
       "namePlaceholder": "新分组名称",
       "create": "添加分组",
@@ -284,6 +283,13 @@
     }
   },
   "sheet": {
+    "label": "{{name}} 详情",
+    "resize": "调整面板大小",
+    "pin": "固定面板",
+    "unpin": "取消固定面板",
+    "pinFull": "已达到固定面板上限",
+    "close": "关闭面板",
+    "stack": "已固定的面板",
     "tabsLabel": "资源标签页",
     "openClassic": "在经典页面中打开",
     "tab": {

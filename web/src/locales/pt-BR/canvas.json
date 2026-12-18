@@ -257,7 +257,6 @@
       "title": "Grupos em {{name}}",
       "description": "Pastas para os apps e bancos de dados deste projeto. Excluir um grupo mantém o conteúdo.",
       "manage": "Gerenciar grupos de {{name}}",
-      "manageShort": "Grupos",
       "nameLabel": "Nome do grupo",
       "namePlaceholder": "Nome do novo grupo",
       "create": "Adicionar grupo",
@@ -290,6 +289,13 @@
     }
   },
   "sheet": {
+    "label": "Detalhes de {{name}}",
+    "resize": "Redimensionar painel",
+    "pin": "Fixar painel",
+    "unpin": "Desafixar painel",
+    "pinFull": "Limite de painéis fixados atingido",
+    "close": "Fechar painel",
+    "stack": "Painéis fixados",
     "tabsLabel": "Abas do recurso",
     "openClassic": "Abrir na página clássica",
     "tab": {

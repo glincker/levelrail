@@ -1,0 +1,74 @@
+{
+  "title": "Abfrage",
+  "description": "Durchsuche Logs, Zugriffsanfragen und DNS-Abfragen über alle Apps.",
+  "source": "Quelle",
+  "run": "Abfrage ausführen",
+  "loading": "Suche läuft...",
+  "error": "Die Abfrage ist fehlgeschlagen. Versuche es erneut.",
+  "sources": {
+    "logs": "Logs",
+    "access": "Zugriff",
+    "dns": "DNS"
+  },
+  "filter": {
+    "text": "Suchtext",
+    "app": "App",
+    "anyApp": "Beliebige App",
+    "pickApp": "App wählen",
+    "level": "Mindeststufe",
+    "anyLevel": "Jede Stufe",
+    "status": "Status",
+    "rcode": "Ergebniscode",
+    "anyRcode": "Beliebiges Ergebnis",
+    "since": "Zeitraum"
+  },
+  "placeholder": {
+    "logs": "Logs aller Apps durchsuchen",
+    "access": "Anfragepfade durchsuchen",
+    "dns": "Namen suchen, z. B. api.internal"
+  },
+  "level": {
+    "warn": "Warnungen und höher",
+    "error": "Nur Fehler"
+  },
+  "since": {
+    "15m": "Letzte 15 Minuten",
+    "1h": "Letzte Stunde",
+    "24h": "Letzte 24 Stunden"
+  },
+  "empty": {
+    "title": "Keine Treffer",
+    "body": "Erweitere den Zeitraum oder lockere die Filter."
+  },
+  "idle": {
+    "title": "Abfrage ausführen",
+    "body": "Quelle wählen, Filter setzen und Abfrage ausführen drücken."
+  },
+  "off": {
+    "dns": {
+      "title": "DNS-Abfragelog ist aus",
+      "body": "Aktiviere es, um zu erfassen, welche Namen deine Apps auflösen. Datenschutzeinstellungen gelten weiterhin.",
+      "action": "DNS-Abfragelog aktivieren"
+    },
+    "enabling": "Wird aktiviert...",
+    "error": "Aktivieren fehlgeschlagen. Prüfe deine Berechtigungen und versuche es erneut."
+  },
+  "results": {
+    "logs": "Log-Ergebnisse",
+    "access": "Zugriffsergebnisse",
+    "dns": "DNS-Ergebnisse"
+  },
+  "col": {
+    "time": "Zeit",
+    "app": "App",
+    "level": "Stufe",
+    "message": "Nachricht",
+    "method": "Methode",
+    "path": "Pfad",
+    "status": "Status",
+    "duration": "Dauer",
+    "name": "Name",
+    "type": "Typ",
+    "rcode": "Ergebnis"
+  }
+}

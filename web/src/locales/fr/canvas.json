@@ -257,7 +257,6 @@
       "title": "Groupes dans {{name}}",
       "description": "Des dossiers pour les apps et bases de données de ce projet. Supprimer un groupe conserve son contenu.",
       "manage": "Gérer les groupes de {{name}}",
-      "manageShort": "Groupes",
       "nameLabel": "Nom du groupe",
       "namePlaceholder": "Nom du nouveau groupe",
       "create": "Ajouter un groupe",
@@ -290,6 +289,13 @@
     }
   },
   "sheet": {
+    "label": "Détails de {{name}}",
+    "resize": "Redimensionner le panneau",
+    "pin": "Épingler le panneau",
+    "unpin": "Désépingler le panneau",
+    "pinFull": "Limite de panneaux épinglés atteinte",
+    "close": "Fermer le panneau",
+    "stack": "Panneaux épinglés",
     "tabsLabel": "Onglets de la ressource",
     "openClassic": "Ouvrir dans la page classique",
     "tab": {

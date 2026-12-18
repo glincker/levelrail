@@ -256,7 +256,6 @@
       "title": "Gruppen in {{name}}",
       "description": "Ordner für Apps und Datenbanken in diesem Projekt. Beim Löschen einer Gruppe bleibt der Inhalt erhalten.",
       "manage": "Gruppen für {{name}} verwalten",
-      "manageShort": "Gruppen",
       "nameLabel": "Gruppenname",
       "namePlaceholder": "Neuer Gruppenname",
       "create": "Gruppe hinzufügen",
@@ -287,6 +286,13 @@
     }
   },
   "sheet": {
+    "label": "Details zu {{name}}",
+    "resize": "Seitenleiste in der Größe ändern",
+    "pin": "Leiste anheften",
+    "unpin": "Leiste lösen",
+    "pinFull": "Limit für angeheftete Leisten erreicht",
+    "close": "Leiste schließen",
+    "stack": "Angeheftete Leisten",
     "tabsLabel": "Ressourcen-Tabs",
     "openClassic": "Auf der klassischen Seite öffnen",
     "tab": {

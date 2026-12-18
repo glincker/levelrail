@@ -58,6 +58,8 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'nav-deploy-timeline': 'deploy deploys history releases timeline events',
   'nav-hub': 'hub deploys pipelines runs build nodes cache overview',
   'nav-approvals': 'approve review gate deploy approvals',
+  'nav-query':
+    'query search logs access requests dns lookups filter find grep errors',
   'nav-usage': 'cost billing spend money usage price',
   'nav-costs': 'cost billing spend money price budget',
   'action-nodes': 'server host machine vps node',
@@ -176,12 +178,7 @@ export const SYNONYM_GROUPS: readonly SynonymGroup[] = [
   },
   {
     terms: ['domain', 'dns', 'ssl', 'tls', 'cert', 'certificate'],
-    keys: [
-      'nav-domains',
-      'settings-certificates',
-      'nav-dns',
-      'nav-firewall',
-    ],
+    keys: ['nav-domains', 'settings-certificates', 'nav-dns', 'nav-firewall'],
   },
   {
     terms: ['node', 'server', 'host', 'vps', 'cordon', 'drain'],

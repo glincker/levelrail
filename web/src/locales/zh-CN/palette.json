@@ -154,6 +154,7 @@
       "nav-usage": "每个应用的资源用量和成本。",
       "nav-costs": "查看支出随时间的变化。",
       "nav-approvals": "等待批准的部署。",
+      "nav-query": "搜索日志、访问请求和 DNS 查询。",
       "nav-help": "文档、快捷键和支持。",
       "nav-templates": "可以几下点击即可部署的现成服务目录。",
       "nav-variables": "共享变量所在之处：组织、项目和应用，附带数量。",

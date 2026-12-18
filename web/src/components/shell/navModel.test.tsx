@@ -74,6 +74,7 @@ const EXPECTED_GLOBAL = [
   '/update-center',
   '/approvals',
   '/alerts',
+  '/query',
   '/ai-assistant',
   '/terminal',
   '/settings',
@@ -155,7 +156,7 @@ describe('global nav model', () => {
     expect(GLOBAL_NAV_GROUPS.length).toBeLessThanOrEqual(8)
   })
 
-  it('shows the Overview rows ungrouped and twenty-six or fewer sidebar rows', () => {
+  it('shows the Overview rows ungrouped and twenty-seven or fewer sidebar rows', () => {
     const primary = GLOBAL_NAV_GROUPS.filter((g) => g.ungrouped)
     expect(primary).toHaveLength(1)
     expect(primary[0]?.items.map((i) => i.label)).toEqual([
@@ -164,10 +165,11 @@ describe('global nav model', () => {
       'Projects',
       'Inbox',
       'Alerts',
+      'Query',
     ])
     const rows = GLOBAL_NAV_GROUPS.flatMap((g) => g.items)
-    // Pages and Launcher each got a row, and Hubs adds two.
-    expect(rows.length).toBeLessThanOrEqual(26)
+    // Pages and Launcher each got a row, Hubs adds two, and Query sits by Alerts.
+    expect(rows.length).toBeLessThanOrEqual(27)
   })
 
   it('groups Domains, Traffic, Firewall and Mail under Network', () => {

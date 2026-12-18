@@ -186,6 +186,7 @@
     "aiChatTurnedOff": "AI chat turned off",
     "cliConsoleTitle": "CLI console",
     "cliConsoleDescription": "A terminal in the dashboard that runs the command line tool as you, with Tab completion and history. It cannot reach the host shell, and every command is audited. Opening it needs a fresh password or passkey confirmation. Set APP_CLI_CONSOLE=off on the server to disable it entirely.",
+    "canvasDescription": "Canvas mode shows a project as a visual map you can edit and review as a plan before anything changes.",
     "cliConsoleToggleLabel": "Turn on the CLI console",
     "cliConsoleTurnedOn": "CLI console turned on",
     "cliConsoleTurnedOff": "CLI console turned off",

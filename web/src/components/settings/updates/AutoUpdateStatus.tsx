@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
+import { Summary } from '@/components/ui/summary'
 import type { AutoStatus, AutoStatusState } from '@/queries/upgradeSchedule'
 import { cliSnippets } from '../../../lib/cliSnippets'
 
@@ -79,9 +80,14 @@ export function AutoUpdateStatus({ status }: { status: AutoStatus }) {
           />
           <div className="min-w-0 space-y-1">
             <p>{t('autoStatus.manual.intro')}</p>
-            <code className="block overflow-x-auto rounded bg-muted px-2 py-1 font-mono text-xs">
-              {cliSnippets.upgrade()}
-            </code>
+            <details>
+              <Summary className="cursor-pointer text-xs text-muted-foreground">
+                {t('autoStatus.manual.commandToggle')}
+              </Summary>
+              <code className="mt-1 block overflow-x-auto rounded bg-muted px-2 py-1 font-mono text-xs">
+                {cliSnippets.upgrade()}
+              </code>
+            </details>
             <p className="text-xs text-muted-foreground">
               {t('autoStatus.manual.docker')}
             </p>

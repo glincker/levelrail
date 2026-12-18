@@ -1,0 +1,74 @@
+{
+  "title": "查询",
+  "description": "搜索所有应用的日志、访问请求和 DNS 查询。",
+  "source": "来源",
+  "run": "运行查询",
+  "loading": "搜索中...",
+  "error": "查询失败，请重试。",
+  "sources": {
+    "logs": "日志",
+    "access": "访问",
+    "dns": "DNS"
+  },
+  "filter": {
+    "text": "搜索文本",
+    "app": "应用",
+    "anyApp": "任意应用",
+    "pickApp": "选择应用",
+    "level": "最低级别",
+    "anyLevel": "任意级别",
+    "status": "状态",
+    "rcode": "结果码",
+    "anyRcode": "任意结果",
+    "since": "时间范围"
+  },
+  "placeholder": {
+    "logs": "搜索所有应用的日志",
+    "access": "搜索请求路径",
+    "dns": "搜索名称，例如 api.internal"
+  },
+  "level": {
+    "warn": "警告及以上",
+    "error": "仅错误"
+  },
+  "since": {
+    "15m": "最近 15 分钟",
+    "1h": "最近 1 小时",
+    "24h": "最近 24 小时"
+  },
+  "empty": {
+    "title": "没有匹配项",
+    "body": "请扩大时间范围或放宽筛选条件。"
+  },
+  "idle": {
+    "title": "运行查询",
+    "body": "选择来源，设置筛选条件，然后点击运行查询。"
+  },
+  "off": {
+    "dns": {
+      "title": "DNS 查询日志已关闭",
+      "body": "开启后将记录应用解析的名称，隐私设置仍然生效。",
+      "action": "开启 DNS 查询日志"
+    },
+    "enabling": "正在开启...",
+    "error": "无法开启。请检查权限后重试。"
+  },
+  "results": {
+    "logs": "日志结果",
+    "access": "访问结果",
+    "dns": "DNS 结果"
+  },
+  "col": {
+    "time": "时间",
+    "app": "应用",
+    "level": "级别",
+    "message": "消息",
+    "method": "方法",
+    "path": "路径",
+    "status": "状态",
+    "duration": "耗时",
+    "name": "名称",
+    "type": "类型",
+    "rcode": "结果"
+  }
+}

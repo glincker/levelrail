@@ -524,6 +524,7 @@
       "pipelines": "Canalizaciones",
       "approvals": "Aprobaciones de despliegue",
       "alerts": "Alertas",
+      "query": "Consulta",
       "assistant": "Asistente de IA",
       "settings": "Ajustes",
       "help": "Ayuda",

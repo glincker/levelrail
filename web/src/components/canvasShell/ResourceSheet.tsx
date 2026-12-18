@@ -1,16 +1,10 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import { useDatabase } from '../../queries/databases'
-import type { ContextNode } from '../../lib/viewContext'
+import { formatNode, type ContextNode } from '../../lib/viewContext'
 import type { LogsSearch, MetricsSearch } from '../../lib/observabilitySearch'
 import {
   NODE_PARAM,
@@ -21,6 +15,8 @@ import {
   sheetTabsFor,
   type SheetTab,
 } from './resourceSheetTabs'
+import { ResourceDock, type DockEntry } from './ResourceDock'
+import { MAX_PINNED_SHEETS } from './sheetDock'
 
 // Every body is its own chunk, so the canvas route does not grow.
 const DeploysTab = lazy(() =>
@@ -80,10 +76,20 @@ const DbSettingsTab = lazy(() =>
   })),
 )
 
+// Pinned sheets share one dock as a strip; the host owns which are pinned.
+export interface SheetStack {
+  entries: DockEntry[]
+  pinned: boolean
+  canPin: boolean
+  onPick: (key: string) => void
+  onTogglePin: () => void
+}
+
 interface SheetProps {
   tab: string | undefined
   onTab: (tab: SheetTab) => void
   onClose: () => void
+  stack?: SheetStack
 }
 
 function ClassicLink({ node, tab }: { node: ContextNode; tab: SheetTab }) {
@@ -143,6 +149,7 @@ function SheetFrame({
   active,
   onTab,
   onClose,
+  stack,
   children,
 }: {
   node: ContextNode
@@ -150,50 +157,49 @@ function SheetFrame({
   active: SheetTab
   onTab: (tab: SheetTab) => void
   onClose: () => void
+  stack?: SheetStack
   children: React.ReactNode
 }) {
   const t = useUntypedNamespaceT('canvas')
+  const key = formatNode(node)
   return (
-    <Sheet
-      open
-      onOpenChange={(next) => {
-        if (!next) onClose()
-      }}
+    <ResourceDock
+      title={node.name}
+      entries={stack?.entries ?? [{ key, label: node.name }]}
+      activeKey={key}
+      onPick={stack?.onPick ?? (() => undefined)}
+      pinned={stack?.pinned ?? false}
+      canPin={stack?.canPin ?? false}
+      onTogglePin={stack?.onTogglePin ?? (() => undefined)}
+      onClose={onClose}
     >
-      <SheetContent
-        side="right"
-        sizeKey="canvas-resource-sheet"
-        className="sm:w-[60vw] sm:max-w-[60vw]"
+      <Tabs
+        value={active}
+        onValueChange={(next) => {
+          const hit = tabs.find((x) => x === next)
+          if (hit) onTab(hit)
+        }}
       >
-        <SheetHeader>
-          <SheetTitle className="truncate">{node.name}</SheetTitle>
-        </SheetHeader>
-        <div className="flex min-h-0 flex-1 flex-col gap-4 px-4 pb-4">
-          <Tabs
-            value={active}
-            onValueChange={(next) => {
-              const hit = tabs.find((x) => x === next)
-              if (hit) onTab(hit)
-            }}
-          >
-            <TabsList aria-label={t('sheet.tabsLabel')} className="max-w-full">
-              {tabs.map((id) => (
-                <TabsTrigger key={id} value={id}>
-                  {t(`sheet.tab.${id}`)}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-          <div className="min-h-0 flex-1 overflow-y-auto">
-            <Suspense
-              fallback={<Skeleton className="h-40 w-full" aria-hidden="true" />}
-            >
-              {children}
-            </Suspense>
-          </div>
-        </div>
-      </SheetContent>
-    </Sheet>
+        {/* Wrapping and left aligned: centred overflow clipped the first tab. */}
+        <TabsList
+          aria-label={t('sheet.tabsLabel')}
+          className="w-full flex-wrap justify-start group-data-horizontal/tabs:h-auto"
+        >
+          {tabs.map((id) => (
+            <TabsTrigger key={id} value={id}>
+              {t(`sheet.tab.${id}`)}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <Suspense
+          fallback={<Skeleton className="h-40 w-full" aria-hidden="true" />}
+        >
+          {children}
+        </Suspense>
+      </div>
+    </ResourceDock>
   )
 }
 
@@ -202,6 +208,7 @@ function DatabaseSheet({
   tab,
   onTab,
   onClose,
+  stack,
 }: SheetProps & { node: ContextNode }) {
   const { data: database } = useDatabase(node.name)
   const active = parseSheetTab(node, tab, database.engine)
@@ -212,6 +219,7 @@ function DatabaseSheet({
       active={active}
       onTab={onTab}
       onClose={onClose}
+      stack={stack}
     >
       {active === 'extensions' ? (
         <ExtensionsPanel database={node.name} engine={database.engine} />
@@ -245,6 +253,7 @@ export function ResourceSheet({
       active={active}
       onTab={rest.onTab}
       onClose={rest.onClose}
+      stack={rest.stack}
     >
       <AppBody name={node.name} tab={active} />
     </SheetFrame>
@@ -252,17 +261,53 @@ export function ResourceSheet({
 }
 
 // Reads ?node and ?sheet so a refresh or a shared link reopens the same sheet.
+// Pinned nodes stay in the dock strip while another one is opened (max MAX_PINNED_SHEETS).
 export function ResourceSheetHost() {
   const search: Record<string, unknown> = useSearch({ strict: false })
   const navigate = useNavigate()
   const node = nodeFromSearch(search[NODE_PARAM])
+  const [pins, setPins] = useState<ContextNode[]>([])
+  // Last tab per node, so switching between pinned sheets keeps each place.
+  const tabs = useRef(new Map<string, SheetTab>())
   if (!node) return null
+  const key = formatNode(node)
   const sheet =
     typeof search[SHEET_PARAM] === 'string' ? search[SHEET_PARAM] : undefined
+
+  const go = (next: ContextNode | undefined, replace = false) => {
+    if (sheet) tabs.current.set(key, sheet as SheetTab)
+    void navigate({
+      to: '.',
+      search: (prev: Record<string, unknown>) => ({
+        ...prev,
+        [NODE_PARAM]: next ? formatNode(next) : undefined,
+        [SHEET_PARAM]: next
+          ? (tabs.current.get(formatNode(next)) ?? sheetTabsFor(next)[0])
+          : undefined,
+      }),
+      replace,
+    })
+  }
+  const isPinned = pins.some((p) => formatNode(p) === key)
+  const rest = pins.filter((p) => formatNode(p) !== key)
+  const stack: SheetStack = {
+    entries: [...pins, ...(isPinned ? [] : [node])].map((n) => ({
+      key: formatNode(n),
+      label: n.name,
+    })),
+    pinned: isPinned,
+    canPin: pins.length < MAX_PINNED_SHEETS,
+    onPick: (k) => {
+      const hit = [...pins, node].find((n) => formatNode(n) === k)
+      if (hit) go(hit)
+    },
+    onTogglePin: () => setPins(isPinned ? rest : [...pins, node]),
+  }
   return (
     <ResourceSheet
       node={node}
       tab={sheet}
+      stack={stack}
       onTab={(next) => {
         void navigate({
           to: '.',
@@ -274,14 +319,9 @@ export function ResourceSheetHost() {
         })
       }}
       onClose={() => {
-        void navigate({
-          to: '.',
-          search: (prev: Record<string, unknown>) => ({
-            ...prev,
-            [NODE_PARAM]: undefined,
-            [SHEET_PARAM]: undefined,
-          }),
-        })
+        setPins(rest)
+        // Closing a pinned sheet falls back to the next one in the dock.
+        go(rest.at(-1))
       }}
     />
   )

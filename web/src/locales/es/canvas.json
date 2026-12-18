@@ -256,7 +256,6 @@
       "title": "Grupos en {{name}}",
       "description": "Carpetas para las apps y bases de datos de este proyecto. Al borrar un grupo se conserva su contenido.",
       "manage": "Gestionar grupos de {{name}}",
-      "manageShort": "Grupos",
       "nameLabel": "Nombre del grupo",
       "namePlaceholder": "Nombre del nuevo grupo",
       "create": "Añadir grupo",
@@ -289,6 +288,13 @@
     }
   },
   "sheet": {
+    "label": "Detalles de {{name}}",
+    "resize": "Cambiar el tamaño del panel",
+    "pin": "Fijar panel",
+    "unpin": "Desfijar panel",
+    "pinFull": "Límite de paneles fijados alcanzado",
+    "close": "Cerrar panel",
+    "stack": "Paneles fijados",
     "tabsLabel": "Pestañas del recurso",
     "openClassic": "Abrir en la página clásica",
     "tab": {

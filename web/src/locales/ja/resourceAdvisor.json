@@ -179,6 +179,7 @@
     "aiChatTurnedOff": "AIチャットをオフにしました",
     "cliConsoleTitle": "CLIコンソール",
     "cliConsoleDescription": "ダッシュボード内のターミナルで、コマンドラインツールをユーザー本人として実行します。Tab補完と履歴に対応しています。ホストのシェルには到達できず、すべてのコマンドが監査されます。開くには、パスワードまたはパスキーでの再確認が必要です。完全に無効にするには、サーバーでAPP_CLI_CONSOLE=offを設定してください。",
+    "canvasDescription": "Canvasモードは、プロジェクトを視覚的なマップとして表示し、変更を適用する前に編集して計画として確認できます。",
     "cliConsoleToggleLabel": "CLIコンソールをオンにする",
     "cliConsoleTurnedOn": "CLIコンソールをオンにしました",
     "cliConsoleTurnedOff": "CLIコンソールをオフにしました",

@@ -1,0 +1,74 @@
+{
+  "title": "Query",
+  "description": "Search logs, access requests and DNS lookups across every app.",
+  "source": "Source",
+  "run": "Run query",
+  "loading": "Searching...",
+  "error": "The query failed. Try again.",
+  "sources": {
+    "logs": "Logs",
+    "access": "Access",
+    "dns": "DNS"
+  },
+  "filter": {
+    "text": "Search text",
+    "app": "App",
+    "anyApp": "Any app",
+    "pickApp": "Pick an app",
+    "level": "Minimum level",
+    "anyLevel": "Any level",
+    "status": "Status",
+    "rcode": "Result code",
+    "anyRcode": "Any result",
+    "since": "Time range"
+  },
+  "placeholder": {
+    "logs": "Search every app's logs",
+    "access": "Search request paths",
+    "dns": "Search names, e.g. api.internal"
+  },
+  "level": {
+    "warn": "Warnings and above",
+    "error": "Errors only"
+  },
+  "since": {
+    "15m": "Last 15 minutes",
+    "1h": "Last hour",
+    "24h": "Last 24 hours"
+  },
+  "empty": {
+    "title": "No matches",
+    "body": "Widen the time range or loosen the filters."
+  },
+  "idle": {
+    "title": "Run a query",
+    "body": "Pick a source, set the filters and press Run query."
+  },
+  "off": {
+    "dns": {
+      "title": "DNS query log is off",
+      "body": "Turn it on to record which names your apps look up. Privacy settings still apply.",
+      "action": "Turn on DNS query log"
+    },
+    "enabling": "Turning on...",
+    "error": "Could not turn it on. Check your permissions and try again."
+  },
+  "results": {
+    "logs": "Log results",
+    "access": "Access results",
+    "dns": "DNS results"
+  },
+  "col": {
+    "time": "Time",
+    "app": "App",
+    "level": "Level",
+    "message": "Message",
+    "method": "Method",
+    "path": "Path",
+    "status": "Status",
+    "duration": "Duration",
+    "name": "Name",
+    "type": "Type",
+    "rcode": "Result"
+  }
+}

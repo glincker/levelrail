@@ -223,14 +223,14 @@ export function ProjectGroupsDialog({
       <DialogTrigger
         render={
           <Button
-            size="sm"
+            size="icon-sm"
             variant="ghost"
             aria-label={t('wall.groups.manage', { name: projectName })}
+            title={t('wall.groups.manage', { name: projectName })}
           />
         }
       >
         <FolderGlassIcon aria-hidden="true" className="size-4" />
-        {t('wall.groups.manageShort')}
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>

@@ -812,7 +812,8 @@
       "ready": "Funktioniert. Neue Releases werden im Fenster unten installiert."
     },
     "manual": {
-      "intro": "Aktualisiere stattdessen auf dem Server mit diesem Befehl:",
+      "intro": "Updates für diesen Server werden vom Host selbst gestartet, nicht von dieser Seite.",
+      "commandToggle": "Befehl anzeigen",
       "docker": "Läuft der Server in Docker? Hole ein neues Image und erstelle den Container neu."
     },
     "lastCheck": "Letzte Prüfung",

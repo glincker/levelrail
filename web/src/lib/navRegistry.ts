@@ -479,6 +479,17 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     sidebar: false,
   },
   {
+    id: 'query',
+    path: '/query',
+    area: 'automation',
+    titleKey: 'shell.nav.query',
+    icon: 'FileSearch',
+    helpPath: null,
+    gated: null,
+    palette: true,
+    sidebar: true,
+  },
+  {
     id: 'alerts',
     path: '/alerts',
     area: 'automation',

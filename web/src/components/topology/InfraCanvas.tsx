@@ -61,8 +61,14 @@ import {
 } from '../canvas/inspector/inspectorTabs'
 import type { ViewContext } from '../../lib/viewContext'
 import { cn } from '@/lib/utils'
+import {
+  SHEET_DOCK_QUERY,
+  panToClearSheet,
+  readSheetWidth,
+} from '../canvasShell/sheetDock'
 
 const PAN_STEP = 80
+const SHEET_PAN_MARGIN = 24
 const FLOAT_BAR =
   'flex items-center gap-0.5 rounded-xl border border-border bg-card/95 p-1 shadow-md backdrop-blur supports-[backdrop-filter]:bg-card/80'
 
@@ -96,6 +102,7 @@ export function InfraCanvas({
   mapMode = 'edit',
   mapReadOnly = false,
   onMapModeChange,
+  leftRail = false,
 }: {
   projectId: string
   graph: ProjectTopologyGraph
@@ -124,6 +131,8 @@ export function InfraCanvas({
   // Caller cannot edit: the control offers no Edit.
   mapReadOnly?: boolean
   onMapModeChange?: (next: MapMode) => void
+  // Canvas shell: the floating dock sits bottom left, so overlays and fit clear it.
+  leftRail?: boolean
 }) {
   const t = useUntypedNamespaceT('infraCanvas')
   const containerRef = useRef<HTMLDivElement>(null)
@@ -148,7 +157,7 @@ export function InfraCanvas({
     containerRef,
     layerRef,
     placements,
-    fullscreen ? INSET_FULLSCREEN : INSET,
+    fullscreen || leftRail ? INSET_FULLSCREEN : INSET,
   )
   const wall = mapMode === 'wall'
   const locked = mapMode !== 'edit'
@@ -230,6 +239,22 @@ export function InfraCanvas({
   const hidden = graph.nodes.length - visibleNodes.length
   const selected = selectedId ? nodesById.get(selectedId) : undefined
 
+  // The docked sheet covers the right edge, so nudge the node into the free part.
+  const clearSheet = (id: string) => {
+    const p = c.positions[id]
+    if (!p || !window.matchMedia(SHEET_DOCK_QUERY).matches) return
+    const { x, scale } = c.view
+    const left = p.x * scale + x
+    const dx = panToClearSheet(
+      left,
+      left + NODE_WIDTH * scale,
+      c.size.width,
+      readSheetWidth(),
+      SHEET_PAN_MARGIN,
+    )
+    if (dx !== 0) c.panBy(dx, 0)
+  }
+
   const selectNode = (id: string) => {
     const n = nodesById.get(id)
     if (
@@ -238,6 +263,7 @@ export function InfraCanvas({
       !n.draft &&
       (n.kind === 'app' || n.kind === 'database')
     ) {
+      clearSheet(id)
       onOpenResource(n)
       return
     }
@@ -462,7 +488,12 @@ export function InfraCanvas({
       ) : null}
 
       {wall ? null : (
-        <div className="absolute bottom-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-2">
+        <div
+          className={cn(
+            'absolute bottom-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-2',
+            leftRail && 'md:left-20',
+          )}
+        >
           <div
             role="toolbar"
             aria-label={t('toolbar.zoomBar')}
@@ -609,7 +640,7 @@ export function InfraCanvas({
         <p
           className={cn(
             'pointer-events-none absolute top-4 z-0 whitespace-nowrap rounded-full bg-card/80 px-3 py-1 text-xs text-muted-foreground max-2xl:hidden',
-            fullscreen ? 'left-20' : 'left-3',
+            fullscreen || leftRail ? 'left-20' : 'left-3',
           )}
         >
           {t('hint')}
@@ -617,7 +648,12 @@ export function InfraCanvas({
       ) : null}
 
       {hidden > 0 && !wall ? (
-        <p className="absolute bottom-16 left-3 rounded-md bg-card px-2 py-1 text-xs text-muted-foreground">
+        <p
+          className={cn(
+            'absolute bottom-16 left-3 rounded-md bg-card px-2 py-1 text-xs text-muted-foreground',
+            leftRail && 'md:left-20',
+          )}
+        >
           {t('toolbar.hidden', { count: hidden })}
         </p>
       ) : null}

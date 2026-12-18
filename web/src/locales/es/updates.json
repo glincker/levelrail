@@ -812,7 +812,8 @@
       "ready": "Funciona. Las nuevas versiones se instalan en la ventana de abajo."
     },
     "manual": {
-      "intro": "Actualiza desde el servidor con este comando:",
+      "intro": "Las actualizaciones de este servidor se inician desde el propio host, no desde esta página.",
+      "commandToggle": "Mostrar el comando",
       "docker": "¿Usas Docker? Descarga una imagen nueva y recrea el contenedor."
     },
     "lastCheck": "Última comprobación",

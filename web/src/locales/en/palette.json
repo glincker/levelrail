@@ -154,6 +154,7 @@
       "nav-usage": "Resource usage and cost per app.",
       "nav-costs": "Explore spend over time.",
       "nav-approvals": "Deploys waiting for sign-off.",
+      "nav-query": "Search logs, access requests and DNS lookups.",
       "nav-help": "Docs, shortcuts and support.",
       "nav-templates": "Catalog of ready-made services you can deploy in a few clicks.",
       "nav-variables": "Where shared variables live: organizations, projects and apps, with counts.",

@@ -819,7 +819,8 @@
       "ready": "Funcionando. Novas versões são instaladas na janela abaixo."
     },
     "manual": {
-      "intro": "Atualize pelo servidor com este comando:",
+      "intro": "As atualizações deste servidor são iniciadas pelo próprio host, não por esta página.",
+      "commandToggle": "Mostrar o comando",
       "docker": "Usa Docker? Baixe uma nova imagem e recrie o contêiner."
     },
     "lastCheck": "Última verificação",

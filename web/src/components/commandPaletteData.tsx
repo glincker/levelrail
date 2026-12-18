@@ -14,6 +14,7 @@ import {
   FolderGlassIcon,
   GaugeGlassIcon,
   GavelGlassIcon,
+  SearchGlassIcon,
   GlobeGlassIcon,
   HammerGlassIcon,
   ImagesGlassIcon,
@@ -351,6 +352,7 @@ export const ROUTE_ENTRIES: RouteEntry[] = [
     <GavelGlassIcon size="1.4em" />,
     '/approvals',
   ),
+  nav('nav-query', 'Query', <SearchGlassIcon size="1.4em" />, '/query'),
   nav(
     'nav-models',
     'AI models',

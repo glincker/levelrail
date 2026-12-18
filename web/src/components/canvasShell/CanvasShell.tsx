@@ -18,6 +18,7 @@ import { BrandWordmark } from '../BrandWordmark'
 import { projectListQueryOptions } from '../../queries/projects'
 import { CanvasAccountMenu } from './CanvasAccountMenu'
 import { CanvasDock } from './CanvasDock'
+import { useCanvasImmersive } from './useCanvasImmersive'
 
 // The sheet chunk loads only once a node is opened.
 const ResourceSheetHost = lazy(() =>
@@ -93,6 +94,7 @@ export function CanvasShell({ onSearch }: { onSearch: () => void }) {
   const t = useUntypedNamespaceT('canvas')
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const projectId = projectIdOf(pathname)
+  const immersive = useCanvasImmersive(projectId)
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <header className="flex h-12 shrink-0 items-center gap-3 overflow-x-auto border-b border-border bg-background px-3">
@@ -127,7 +129,12 @@ export function CanvasShell({ onSearch }: { onSearch: () => void }) {
       <main
         id={MAIN_CONTENT_ID}
         tabIndex={-1}
-        className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-24 outline-none md:px-6 md:pb-6 md:pl-20"
+        className={cn(
+          'relative min-h-0 flex-1 outline-none',
+          immersive
+            ? 'overflow-hidden'
+            : 'overflow-y-auto px-4 pt-4 pb-24 md:px-6 md:pb-6 md:pl-20',
+        )}
       >
         <Suspense fallback={<DelayedFallback />}>
           <Outlet />

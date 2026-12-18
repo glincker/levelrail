@@ -87,6 +87,7 @@ import {
   useMapMode,
   type MapMode,
 } from '../../hooks/useMapMode'
+import { CanvasRunPills } from '../canvasShell/CanvasRunPills'
 import { CanvasReviewDialog } from './CanvasReviewDialog'
 import { AddAppDialog, AddDatabaseDialog } from './CanvasForms'
 
@@ -132,9 +133,12 @@ const dbEngine = (item: PaletteItem): DraftEngine =>
 export function CanvasPage({
   projectId,
   context = {},
+  immersive = false,
 }: {
   projectId: string
   context?: ViewContext
+  // Canvas shell: the map fills the viewport, with no header or card around it.
+  immersive?: boolean
 }) {
   const t = useUntypedNamespaceT('canvas')
   const { data: project } = useProject(projectId)
@@ -184,7 +188,7 @@ export function CanvasPage({
   )
   const wall = mapMode === 'wall'
   const locked = mapMode !== 'edit'
-  const fullscreen = fullscreenPref || wall
+  const fullscreen = (fullscreenPref && !immersive) || wall
   const changeMapMode = (next: MapMode) => {
     if (next === 'wall') {
       // Needs the click gesture, so it is requested here and never from the URL.
@@ -416,10 +420,12 @@ export function CanvasPage({
         'flex min-h-0 flex-col gap-2',
         fullscreen
           ? 'fixed inset-0 z-50 bg-background'
-          : 'h-[calc(100dvh-6.5rem)] min-h-[34rem]',
+          : immersive
+            ? 'h-full'
+            : 'h-[calc(100dvh-6.5rem)] min-h-[34rem]',
       )}
     >
-      {wall ? null : fullscreen ? (
+      {wall || (immersive && !fullscreen) ? null : fullscreen ? (
         <CanvasMiniSidebar onExit={() => setFullscreen(false)} />
       ) : (
         <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -511,26 +517,32 @@ export function CanvasPage({
         <div
           className={cn(
             'min-h-0 flex-1 overflow-hidden',
-            !fullscreen && 'rounded-2xl border border-border',
+            !fullscreen && !immersive && 'rounded-2xl border border-border',
           )}
         >
           <InfraCanvas
             fullBleed
             fullscreen={fullscreen}
-            onFullscreenChange={wall ? undefined : setFullscreen}
+            onFullscreenChange={wall || immersive ? undefined : setFullscreen}
+            leftRail={immersive}
             mapMode={mapMode}
             mapReadOnly={!canEdit}
             onMapModeChange={changeMapMode}
             overlay={
-              locked ? undefined : (
-                <CanvasCreateMenu
-                  palette={palette}
-                  connections={connections}
-                  apps={graph.nodes.filter(
-                    (n) => n.kind === 'app' && !n.draft && !n.removed,
+              locked && !immersive ? undefined : (
+                <>
+                  {locked ? null : (
+                    <CanvasCreateMenu
+                      palette={palette}
+                      connections={connections}
+                      apps={graph.nodes.filter(
+                        (n) => n.kind === 'app' && !n.draft && !n.removed,
+                      )}
+                      onAddDomain={routeDomain}
+                    />
                   )}
-                  onAddDomain={routeDomain}
-                />
+                  {immersive ? <CanvasRunPills projectId={projectId} /> : null}
+                </>
               )
             }
             projectId={projectId}

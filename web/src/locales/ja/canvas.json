@@ -255,7 +255,6 @@
       "title": "{{name}} のグループ",
       "description": "このプロジェクトのアプリとデータベースをまとめるフォルダです。グループを削除しても中身は残ります。",
       "manage": "{{name}} のグループを管理",
-      "manageShort": "グループ",
       "nameLabel": "グループ名",
       "namePlaceholder": "新しいグループ名",
       "create": "グループを追加",
@@ -284,6 +283,13 @@
     }
   },
   "sheet": {
+    "label": "{{name}} の詳細",
+    "resize": "パネルのサイズを変更",
+    "pin": "パネルを固定",
+    "unpin": "パネルの固定を解除",
+    "pinFull": "固定できる数の上限に達しました",
+    "close": "パネルを閉じる",
+    "stack": "固定したパネル",
     "tabsLabel": "リソースのタブ",
     "openClassic": "クラシックページで開く",
     "tab": {

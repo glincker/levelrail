@@ -41,6 +41,10 @@ export function deriveHeroStatus(input: HeroStatusInput): HeroStatus {
     }
   }
   const summary = summarizeAppStatus(input.conditions)
+  // Without this branch an offline host fell through to the Healthy default.
+  if (summary.label === 'Node offline') {
+    return { tone: 'danger', label: 'Node offline', live: false }
+  }
   if (summary.label === 'Attention needed') {
     const failing = input.conditions.find((c) => c.Status === 'False')
     return {

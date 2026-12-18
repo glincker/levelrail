@@ -186,6 +186,7 @@
     "aiChatTurnedOff": "KI-Chat ausgeschaltet",
     "cliConsoleTitle": "CLI-Konsole",
     "cliConsoleDescription": "Ein Terminal im Dashboard, das das Befehlszeilen-Tool als Sie ausführt, mit Tab-Vervollständigung und Verlauf. Es kann die Shell des Hosts nicht erreichen, und jeder Befehl wird im Audit protokolliert. Zum Öffnen ist eine frische Bestätigung per Passwort oder Passkey nötig. Setzen Sie APP_CLI_CONSOLE=off auf dem Server, um sie ganz zu deaktivieren.",
+    "canvasDescription": "Der Canvas-Modus zeigt ein Projekt als visuelle Karte, die Sie bearbeiten und als Plan prüfen können, bevor sich etwas ändert.",
     "cliConsoleToggleLabel": "CLI-Konsole einschalten",
     "cliConsoleTurnedOn": "CLI-Konsole eingeschaltet",
     "cliConsoleTurnedOff": "CLI-Konsole ausgeschaltet",
