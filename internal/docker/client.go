@@ -1211,7 +1211,12 @@ func (c *Client) Exec(ctx context.Context, containerID string, cmd []string) (io
 	}
 
 	pr, pw := io.Pipe()
-	go c.streamExecOutput(ctx, containerID, execID, cmd, attached, pw)
+	// Output only, so cutting the stream when ctx ends loses nothing; ExecWithInput keeps running to protect restores.
+	stop := context.AfterFunc(ctx, func() { _ = attached.Conn.Close() })
+	go func() {
+		defer stop()
+		c.streamExecOutput(ctx, containerID, execID, cmd, attached, pw)
+	}()
 	return pr, nil
 }
 
@@ -1321,6 +1326,9 @@ func (c *Client) streamExecOutput(ctx context.Context, containerID, execID strin
 
 	stderr := &cappedBuffer{limit: execStderrCap}
 	if _, err := stdcopy.StdCopy(pw, stderr, attached.Reader); err != nil {
+		if ctx.Err() != nil {
+			err = ctx.Err()
+		}
 		_ = pw.CloseWithError(fmt.Errorf("docker: exec %v in %s: read output: %w", cmd, containerID, err))
 		return
 	}
