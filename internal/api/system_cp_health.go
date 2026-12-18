@@ -126,6 +126,7 @@ func (rt *Router) startLiveSSE(w http.ResponseWriter, r *http.Request) (http.Flu
 		s.streams.Add(-1)
 		return nil, false
 	}
+	flusher = newDeadlineFlusher(w, flusher, streamWriteTimeout())
 	caller := "unknown"
 	if pt, pid, _, err := rt.callerPrincipal(r); err == nil {
 		caller = pt + ":" + pid
