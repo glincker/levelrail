@@ -341,18 +341,23 @@ func appExpiryAuditDetail(app, reason string) string {
 }
 
 func (rt *Router) saveAppExpiryAudit(ctx context.Context, entry store.AuditEntry) {
+	if err := rt.saveAuditEntryErr(ctx, entry); err != nil {
+		rt.logger.Warn("api: save app expiry audit failed", slog.String("error", err.Error()))
+	}
+}
+
+// saveAuditEntryErr reports a failed or impossible write, for callers that
+// must not act on a notice that was never recorded.
+func (rt *Router) saveAuditEntryErr(ctx context.Context, entry store.AuditEntry) error {
 	if rt.auditLog == nil {
-		return
+		return errors.New("audit log not configured")
 	}
 	id, err := store.NewAuditEntryID()
 	if err != nil {
-		rt.logger.Warn("api: app expiry audit id failed", slog.String("error", err.Error()))
-		return
+		return fmt.Errorf("audit id: %w", err)
 	}
 	entry.ID, entry.CreatedAt = id, store.FormatAuditTime(time.Now())
-	if err := rt.auditLog.SaveAuditEntry(context.WithoutCancel(ctx), entry); err != nil {
-		rt.logger.Warn("api: save app expiry audit failed", slog.String("error", err.Error()))
-	}
+	return rt.auditLog.SaveAuditEntry(context.WithoutCancel(ctx), entry)
 }
 
 func (rt *Router) recordAppExpiryAudit(ctx context.Context, action, app, reason string) {
