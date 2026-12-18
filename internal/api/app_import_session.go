@@ -243,8 +243,23 @@ func (rt *Router) decodeAppImportCreate(w http.ResponseWriter, r *http.Request) 
 		writeError(w, http.StatusBadRequest, err.Error())
 		return req, nil, false
 	}
+	if !rt.authorizeImportProject(w, r, req.Project) {
+		req.wipeSecrets()
+		return req, nil, false
+	}
 	src, ok := rt.openImportSource(w, req.platformImportRequest)
 	return req, src, ok
+}
+
+// authorizeImportProject checks write access to an existing compose target
+// project; a name that matches no project is created at apply, as before.
+func (rt *Router) authorizeImportProject(w http.ResponseWriter, r *http.Request, project string) bool {
+	id, _, err := rt.importScope(r.Context(), strings.TrimSpace(project), "")
+	if err != nil {
+		rt.internalError(w, "api: app import: resolve target project failed", err)
+		return false
+	}
+	return rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "project not found"), projectRef(id))
 }
 
 func (rt *Router) discoverForImport(ctx context.Context, src platformimport.Source, token string) (*platformimport.Discovery, error) {

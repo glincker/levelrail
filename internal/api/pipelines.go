@@ -590,6 +590,10 @@ func (rt *Router) handleValidatePipeline(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
+	// The app selects whose pipeline names are listed, so it needs read access.
+	if !rt.authorizeRefs(w, r, AbilityRead, notFoundAs(http.StatusNotFound, "app not found"), appRef(req.App)) {
+		return
+	}
 	def, issues := pipeline.Validate([]byte(req.YAML))
 	valid := len(issues) == 0
 	if req.App != "" && valid {

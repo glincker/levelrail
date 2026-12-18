@@ -198,8 +198,7 @@ func (rt *Router) handleListTLSRenewHooks(w http.ResponseWriter, r *http.Request
 	if rt.eventWebhooks != nil {
 		hooks, err := rt.eventWebhooks.List(r.Context())
 		if err != nil {
-			rt.logger.Error("api: list renewal webhooks failed", slog.String("error", err.Error()))
-			writeError(w, http.StatusInternalServerError, "failed to list webhooks")
+			rt.internalError(w, "api: list renewal webhooks failed", err)
 			return
 		}
 		for _, h := range hooks {
@@ -211,8 +210,7 @@ func (rt *Router) handleListTLSRenewHooks(w http.ResponseWriter, r *http.Request
 	if rt.pipelineStore != nil {
 		pipes, err := rt.pipelineStore.ListPipelines(r.Context(), "")
 		if err != nil {
-			rt.logger.Error("api: list renewal pipelines failed", slog.String("error", err.Error()))
-			writeError(w, http.StatusInternalServerError, "failed to list pipelines")
+			rt.internalError(w, "api: list renewal pipelines failed", err)
 			return
 		}
 		for _, p := range pipes {
@@ -245,8 +243,7 @@ func (rt *Router) handleTestTLSRenewHook(w http.ResponseWriter, r *http.Request)
 	}
 	e, found, err := watcher.Current(r.Context(), host)
 	if err != nil {
-		rt.logger.Error("api: read certificate for renewal test failed", slog.String("error", err.Error()))
-		writeError(w, http.StatusInternalServerError, "failed to read the certificate")
+		rt.internalError(w, "api: read certificate for renewal test failed", err)
 		return
 	}
 	if !found {

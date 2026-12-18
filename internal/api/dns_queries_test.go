@@ -48,8 +48,11 @@ func TestDNSQueriesHandlerFiltersAndCaps(t *testing.T) {
 }
 
 func TestDNSStatsHandlerAndDisabled(t *testing.T) {
+	rt, db := newTestRouter(t)
+	rt.SetDNSQueryLog(dnsQueriesTestRouter(true).dnsQueryLog)
+	cookie := sessionCookieForTest(t, rt, storeUserWithAbilitiesForTest(t, db, "root@example.com", []string{AbilityRoot}).ID)
 	rec := httptest.NewRecorder()
-	dnsQueriesTestRouter(true).handleDNSStats(rec, httptest.NewRequest(http.MethodGet, "/api/v1/dns/stats", nil))
+	rt.handleDNSStats(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/dns/stats", ""))
 	var out dnsStatsResponse
 	if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil {
 		t.Fatal(err)
@@ -58,8 +61,9 @@ func TestDNSStatsHandlerAndDisabled(t *testing.T) {
 		t.Fatalf("stats %+v", out)
 	}
 
+	rt.SetDNSQueryLog(nil)
 	rec = httptest.NewRecorder()
-	(&Router{}).handleDNSStats(rec, httptest.NewRequest(http.MethodGet, "/api/v1/dns/stats", nil))
+	rt.handleDNSStats(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/dns/stats", ""))
 	if rec.Code != http.StatusOK || !json.Valid(rec.Body.Bytes()) {
 		t.Fatalf("nil log: %d %s", rec.Code, rec.Body)
 	}
