@@ -5375,6 +5375,8 @@ type APIError struct {
 	Issues []iac.Issue
 	// Tags is set on a partly applied tag change, holding the tags the resource has now.
 	Tags []string
+	// Firewall is set when the ingress firewall, not the API, refused the request.
+	Firewall *FirewallBlock
 }
 
 // Error renders the server message, appending a retry hint when RetryAfter is set.

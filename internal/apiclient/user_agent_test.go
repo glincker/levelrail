@@ -2,8 +2,11 @@ package apiclient
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
+	"runtime"
+	"strings"
 	"sync"
 	"testing"
 )
@@ -128,5 +131,56 @@ func TestPinnedToken_IdentityProbeSendsUserAgent(t *testing.T) {
 	}
 	if probeAgent != testUserAgent {
 		t.Errorf("identity probe User-Agent = %q, want %q", probeAgent, testUserAgent)
+	}
+}
+
+func TestCLIUserAgent_StablePrefixNeverEmpty(t *testing.T) {
+	for _, v := range []string{"", " ", "1.8.2", "dev"} {
+		ua := CLIUserAgent(v)
+		if !strings.HasPrefix(ua, "levelrail-cli/") || strings.HasPrefix(ua, "levelrail-cli/ ") {
+			t.Errorf("CLIUserAgent(%q) = %q, want the levelrail-cli/<version> prefix", v, ua)
+		}
+		if !strings.Contains(ua, "("+runtime.GOOS+"/"+runtime.GOARCH+")") {
+			t.Errorf("CLIUserAgent(%q) = %q, want the platform comment", v, ua)
+		}
+	}
+}
+
+func TestFirewallBlock_PlainDenyIsFirewallJSONIsNot(t *testing.T) {
+	cases := []struct {
+		name, ctype, body string
+		want              bool
+	}{
+		{"ingress firewall deny", "text/plain; charset=utf-8", "Access denied.\n", true},
+		{"token ability refusal", "application/json", `{"error":"token lacks the required ability"}`, false},
+		{"json with the same words", "application/json", `{"error":"Access denied."}`, false},
+		{"other plain text", "text/plain", "forbidden", false},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				w.Header().Set("Content-Type", c.ctype)
+				w.WriteHeader(http.StatusForbidden)
+				_, _ = w.Write([]byte(c.body))
+			}))
+			defer srv.Close()
+			_, err := NewClient(srv.URL, "test-token", WithUserAgent(testUserAgent)).ListNodes(context.Background())
+			var apiErr *APIError
+			if !errors.As(err, &apiErr) || apiErr.StatusCode != http.StatusForbidden {
+				t.Fatalf("err = %v, want a 403 APIError", err)
+			}
+			if got := apiErr.Firewall != nil; got != c.want {
+				t.Fatalf("firewall block = %v, want %v", got, c.want)
+			}
+			if c.want {
+				if apiErr.Firewall.UserAgent != testUserAgent {
+					t.Errorf("UserAgent = %q, want %q", apiErr.Firewall.UserAgent, testUserAgent)
+				}
+				why, next := apiErr.Firewall.Explain("lrail")
+				if !strings.Contains(why, "ingress firewall") || !strings.Contains(why, testUserAgent) || len(next) == 0 {
+					t.Errorf("Explain = %q %v, want the firewall cause, the User-Agent and next steps", why, next)
+				}
+			}
+		})
 	}
 }

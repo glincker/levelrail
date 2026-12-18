@@ -205,5 +205,5 @@ func revokeTokenWithBearer(ctx context.Context, baseURL, token, id string) error
 	if msg == "" {
 		msg = resp.Status
 	}
-	return &apiError{StatusCode: resp.StatusCode, Message: msg}
+	return &apiError{StatusCode: resp.StatusCode, Message: msg, Firewall: apiclient.FirewallBlockOf(resp, body)}
 }

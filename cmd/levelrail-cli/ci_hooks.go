@@ -175,7 +175,7 @@ func callHook(ctx context.Context, base, method, path string, timeout time.Durat
 	defer func() { _ = resp.Body.Close() }()
 	data, _ := io.ReadAll(io.LimitReader(resp.Body, hookBodyLimit))
 	if resp.StatusCode >= http.StatusBadRequest {
-		return nil, &apiError{StatusCode: resp.StatusCode, Message: hookErrorMessage(resp.StatusCode, data)}
+		return nil, &apiError{StatusCode: resp.StatusCode, Message: hookErrorMessage(resp.StatusCode, data), Firewall: apiclient.FirewallBlockOf(resp, data)}
 	}
 	return data, nil
 }

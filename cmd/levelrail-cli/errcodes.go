@@ -74,6 +74,9 @@ func newJSONError(err error) jsonError {
 		out.HTTPStatus = apiErr.StatusCode
 		out.APICode, out.RequestID, out.Fix = apiErr.Code, apiErr.RequestID, apiErr.Fix
 		out.Code, out.Hint = errorCodeFor(apiErr.StatusCode)
+		if apiErr.Firewall != nil {
+			out.Hint = "the instance's ingress firewall blocked the request, not the token: see firewall ingress bots show"
+		}
 		if apiErr.StatusCode == http.StatusUnauthorized {
 			out.FixCommand = pendingSignInFix
 		}

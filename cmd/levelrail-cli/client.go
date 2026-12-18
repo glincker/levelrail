@@ -418,7 +418,7 @@ func extractErrorMessage(data []byte) string {
 }
 
 // cliUserAgent names this CLI to the control plane and to any ingress firewall in front of it.
-func cliUserAgent() string { return "levelrail-cli/" + version.Version }
+func cliUserAgent() string { return apiclient.CLIUserAgent(version.Version) }
 
 var defaultURLProbe sync.Once
 
