@@ -2947,6 +2947,11 @@
     "title": "Certificados TLS"
   },
   "channelsPage": {
+    "timeline": {
+      "label": "Intentos de entrega recientes, del más antiguo al más reciente",
+      "delivered": "Entregado",
+      "failed": "Fallido"
+    },
     "banner": {
       "allOff": "Todos los canales están desactivados",
       "allOffBody_one": "Su {{count}} canal conectado está apagado, así que no se entrega nada. Actívelo desde su diálogo de edición.",

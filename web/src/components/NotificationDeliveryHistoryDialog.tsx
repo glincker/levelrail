@@ -14,6 +14,8 @@ import { ListSkeleton } from '@/components/ui/list-skeleton'
 import { useNotificationDeliveries } from '../queries/notificationChannels'
 import type { NotificationChannel } from '../types/notificationChannel'
 import { formatDateTime } from '@/lib/formatDate'
+import { formatRelativeTime } from '@/lib/relativeTime'
+import { NotificationDeliveryTimeline } from './NotificationDeliveryTimeline'
 
 function formatDate(iso: string): string {
   return formatDateTime(new Date(iso))
@@ -77,36 +79,42 @@ export function NotificationDeliveryHistoryDialog({
         ) : isError ? (
           <p className="text-sm text-destructive">{error.message}</p>
         ) : data && data.length > 0 ? (
-          <ul className="max-h-80 space-y-2 overflow-y-auto">
-            {data.map((delivery) => (
-              <li
-                key={delivery.id}
-                className="rounded-md border border-border p-2.5 text-sm"
-              >
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-muted-foreground">
-                    {formatDate(delivery.created_at)}
-                  </span>
-                  <Badge variant="outline">
-                    {triggerLabel(delivery.trigger)}
-                  </Badge>
-                  {delivery.success ? (
-                    <Badge variant="success">Delivered</Badge>
-                  ) : (
-                    <Badge variant="destructive">Failed</Badge>
-                  )}
-                </div>
-                {!delivery.success && delivery.error ? (
-                  <p
-                    className="mt-1.5 truncate text-xs text-destructive"
-                    title={delivery.error}
-                  >
-                    {truncateError(delivery.error)}
-                  </p>
-                ) : null}
-              </li>
-            ))}
-          </ul>
+          <div className="space-y-3">
+            <NotificationDeliveryTimeline deliveries={data} />
+            <ul className="max-h-80 space-y-2 overflow-y-auto">
+              {data.map((delivery) => (
+                <li
+                  key={delivery.id}
+                  className="rounded-md border border-border p-2.5 text-sm"
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className="text-muted-foreground"
+                      title={formatDate(delivery.created_at)}
+                    >
+                      {formatRelativeTime(delivery.created_at)}
+                    </span>
+                    <Badge variant="outline">
+                      {triggerLabel(delivery.trigger)}
+                    </Badge>
+                    {delivery.success ? (
+                      <Badge variant="success">Delivered</Badge>
+                    ) : (
+                      <Badge variant="destructive">Failed</Badge>
+                    )}
+                  </div>
+                  {!delivery.success && delivery.error ? (
+                    <p
+                      className="mt-1.5 truncate text-xs text-destructive"
+                      title={delivery.error}
+                    >
+                      {truncateError(delivery.error)}
+                    </p>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </div>
         ) : (
           <p className="text-sm text-muted-foreground">
             No recorded deliveries yet. Use &ldquo;Test&rdquo; to send one.

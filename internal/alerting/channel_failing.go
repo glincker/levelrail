@@ -23,7 +23,7 @@ const (
 
 const channelFailingRulePrefix = "channel-failing:"
 
-var urlInText = regexp.MustCompile(`(?i)\b[a-z][a-z0-9+.-]*://\S+`)
+var urlInText = regexp.MustCompile(`(?i)"[a-z][a-z0-9+.-]*://[^"]*"|'[a-z][a-z0-9+.-]*://[^']*'|\b[a-z][a-z0-9+.-]*://\S*[^\s\"':,;.)]`)
 
 type channelWatchStore interface {
 	GetNotificationChannel(ctx context.Context, id string) (*NotificationChannel, error)

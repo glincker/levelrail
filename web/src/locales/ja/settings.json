@@ -1592,6 +1592,11 @@
     }
   },
   "channelsPage": {
+    "timeline": {
+      "label": "最近の配信試行(古い順)",
+      "delivered": "配信済み",
+      "failed": "失敗"
+    },
     "eyebrow": "通知",
     "title": "通知チャネル",
     "description": "Slack、Discord、Telegram、汎用 Webhook、またはメールを一度接続すると、どのアプリのデプロイ通知からでも割り当てられます。",

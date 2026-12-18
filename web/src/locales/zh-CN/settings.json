@@ -1592,6 +1592,11 @@
     }
   },
   "channelsPage": {
+    "timeline": {
+      "label": "最近的投递尝试,按时间从早到晚",
+      "delivered": "已投递",
+      "failed": "失败"
+    },
     "eyebrow": "通知",
     "title": "通知渠道",
     "description": "只需连接一次 Slack、Discord、Telegram、通用 Webhook 或邮件，之后即可在任何应用的部署通知中附加它。",

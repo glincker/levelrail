@@ -488,7 +488,7 @@ func (rt *Router) writeAlertHistory(w http.ResponseWriter, r *http.Request, app 
 		}
 		out = append(out, alertHistoryResource{Changes: chg, ChangesOmitted: omitted, ID: e.ID, At: e.At.UTC(), RuleID: e.RuleID, RuleName: e.RuleName, RuleKind: e.RuleKind,
 			ResourceID: e.ResourceID, App: e.App, Node: e.Node, Severity: e.Severity, Event: e.Event, Outcome: e.Outcome,
-			Detail: e.Detail, SilenceID: e.SilenceID, ChannelID: e.ChannelID, Error: e.Error, Cert: certPayloadFrom(e.Cert)})
+			Detail: e.Detail, SilenceID: e.SilenceID, ChannelID: e.ChannelID, Error: alerting.RedactDeliveryError(e.Error), Cert: certPayloadFrom(e.Cert)})
 	}
 	writeJSON(w, http.StatusOK, out)
 }

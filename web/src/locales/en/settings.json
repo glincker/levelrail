@@ -1592,6 +1592,11 @@
     }
   },
   "channelsPage": {
+    "timeline": {
+      "label": "Recent delivery attempts, oldest first",
+      "delivered": "Delivered",
+      "failed": "Failed"
+    },
     "eyebrow": "Notifications",
     "title": "Notification channels",
     "description": "Connect Slack, Discord, Telegram, a generic webhook, or email once, then attach it from any app's deploy notifications.",

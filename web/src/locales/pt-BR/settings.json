@@ -1602,6 +1602,11 @@
     }
   },
   "channelsPage": {
+    "timeline": {
+      "label": "Tentativas de entrega recentes, da mais antiga para a mais recente",
+      "delivered": "Entregue",
+      "failed": "Falhou"
+    },
     "eyebrow": "Notificações",
     "title": "Canais de notificação",
     "description": "Conecte Slack, Discord, Telegram, um webhook genérico ou e-mail uma vez e depois anexe-o às notificações de deploy de qualquer app.",

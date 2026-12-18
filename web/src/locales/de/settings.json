@@ -1592,6 +1592,11 @@
     }
   },
   "channelsPage": {
+    "timeline": {
+      "label": "Letzte Zustellversuche, älteste zuerst",
+      "delivered": "Zugestellt",
+      "failed": "Fehlgeschlagen"
+    },
     "eyebrow": "Benachrichtigungen",
     "title": "Benachrichtigungskanäle",
     "description": "Verbinden Sie Slack, Discord, Telegram, einen allgemeinen Webhook oder E-Mail einmalig und hängen Sie den Kanal dann an die Deploy-Benachrichtigungen jeder App.",

@@ -1326,7 +1326,7 @@ func (e *Engine) deliverTo(ctx context.Context, ev Event) error {
 	if sendErr != nil {
 		e.logger.Error("alerting: notification failed",
 			slog.String("rule_id", r.ID), slog.String("resource_id", r.ResourceID),
-			slog.Bool("resolved", ev.Resolved), slog.String("error", sendErr.Error()))
+			slog.Bool("resolved", ev.Resolved), slog.String("error", RedactDeliveryError(sendErr.Error())))
 	}
 
 	recordTimedDelivery(ctx, e.rules, e.logger, r.ChannelID, deliveryTrigger(ev), sendErr, time.Since(started))

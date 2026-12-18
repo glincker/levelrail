@@ -201,7 +201,7 @@ func (n *NoiseControl) record(ctx context.Context, sc alertScope, r Rule, event,
 		Event: event, Outcome: outcome, Detail: detail, SilenceID: silenceID, ChannelID: r.ChannelID,
 	}
 	if sendErr != nil {
-		e.Error = sendErr.Error()
+		e.Error = RedactDeliveryError(sendErr.Error())
 	}
 	for _, o := range opts {
 		o(&e)
