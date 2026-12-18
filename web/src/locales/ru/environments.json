@@ -163,7 +163,16 @@
       "done": "Скопировано ключей в {{name}}: {{count}}."
     },
     "selectRow": "Выбрать {{key}}",
-    "copySelected": "Копировать выбранные ({{count}}) в {{name}}"
+    "copySelected": "Копировать выбранные ({{count}}) в {{name}}",
+    "services": {
+      "title": "Сервисы",
+      "none": "В обоих окружениях нет сервисов.",
+      "onlyIn": "Только в {{name}}",
+      "image": "Образ",
+      "replicas": "Реплики",
+      "envKeys": "Ключей окружения: {{count}}",
+      "inSync": "Совпадает"
+    }
   },
   "promoteSbom": {
     "link": "Скачать SBOM этого образа"

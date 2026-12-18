@@ -160,7 +160,16 @@
       "done": "{{count}} 件のキーを {{name}} にコピーしました。"
     },
     "selectRow": "{{key}} を選択",
-    "copySelected": "選択した {{count}} 件を {{name}} にコピー"
+    "copySelected": "選択した {{count}} 件を {{name}} にコピー",
+    "services": {
+      "title": "サービス",
+      "none": "どちらの環境にもサービスがありません。",
+      "onlyIn": "{{name}} のみ",
+      "image": "イメージ",
+      "replicas": "レプリカ",
+      "envKeys": "環境変数キー {{count}} 件",
+      "inSync": "同期済み"
+    }
   },
   "promoteSbom": {
     "link": "このイメージの SBOM をダウンロード"

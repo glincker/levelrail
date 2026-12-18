@@ -161,7 +161,16 @@
       "done": "Se copiaron {{count}} claves a {{name}}."
     },
     "selectRow": "Seleccionar {{key}}",
-    "copySelected": "Copiar {{count}} seleccionadas a {{name}}"
+    "copySelected": "Copiar {{count}} seleccionadas a {{name}}",
+    "services": {
+      "title": "Servicios",
+      "none": "No hay servicios en ninguno de los entornos.",
+      "onlyIn": "Solo en {{name}}",
+      "image": "Imagen",
+      "replicas": "Réplicas",
+      "envKeys": "{{count}} claves de entorno",
+      "inSync": "Sincronizado"
+    }
   },
   "promoteSbom": {
     "link": "Descargar el SBOM de esta imagen"
