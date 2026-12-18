@@ -47,6 +47,16 @@
   "volumes": {
     "emptyTitle": "ボリュームなし",
     "empty": "コンテナ内に書き込まれたデータは再デプロイ時に失われます。",
-    "add": "ボリュームを追加"
+    "add": "ボリュームを追加",
+    "gauge": {
+      "barLabel": "{{name}} の使用率",
+      "used": "{{size}} 使用中",
+      "ofBudget": "予算の {{percent}}%",
+      "ofDisk": "ノードディスクの {{percent}}%",
+      "warn": "空きが少なくなっています",
+      "critical": "ほぼ満杯です",
+      "stale": "最後の計測が古くなっています",
+      "unmeasured": "まだ計測されていません"
+    }
   }
 }

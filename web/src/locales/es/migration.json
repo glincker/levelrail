@@ -409,7 +409,17 @@
       "interrupted": "Interrumpida por un reinicio. Verifícala de nuevo.",
       "progressTitle": "Progreso en vivo",
       "progress": "{{done}} de {{total}} hechas, {{failed}} fallidas",
-      "failedHelp": "Un elemento fallido nunca bloquea a los demás. Reinténtalo solo, o corrige el motivo y vuelve a ejecutar el paso."
+      "failedHelp": "Un elemento fallido nunca bloquea a los demás. Reinténtalo solo, o corrige el motivo y vuelve a ejecutar el paso.",
+      "summary": {
+        "title": "Resumen de la importación",
+        "created_one": "{{count}} app creada",
+        "created_other": "{{count}} apps creadas",
+        "failed_one": "{{count}} omitida o fallida",
+        "failed_other": "{{count}} omitidas o fallidas",
+        "carried": "{{volumes}} volúmenes y {{env}} variables de entorno trasladados",
+        "openMap": "Abrir en el mapa",
+        "groupFallback": "Importado {{date}}"
+      }
     },
     "volumes": {
       "title": "Volúmenes persistentes",

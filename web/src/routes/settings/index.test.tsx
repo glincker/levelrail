@@ -81,4 +81,17 @@ describe('settings hub', () => {
     await user.type(search, 'zzzz-nothing')
     expect(screen.getByText('No settings match "zzzz-nothing"')).toBeVisible()
   })
+
+  it('moves focus with arrows and clears with Escape', async () => {
+    const user = userEvent.setup()
+    renderHub()
+    const search = screen.getByLabelText(settingsEn.nav.search)
+    await user.type(search, 'vault')
+    await user.keyboard('{ArrowDown}')
+    expect(screen.getByRole('link', { name: /^Vault/ })).toHaveFocus()
+    await user.keyboard('{ArrowUp}')
+    expect(search).toHaveFocus()
+    await user.keyboard('{Escape}')
+    expect(search).toHaveValue('')
+  })
 })

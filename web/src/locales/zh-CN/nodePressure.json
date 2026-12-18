@@ -1,0 +1,16 @@
+{
+  "pressure": {
+    "disk": "磁盘",
+    "memory": "内存",
+    "heartbeat": "心跳",
+    "never": "从未",
+    "secondsAgo_other": "{{count}} 秒前",
+    "minutesAgo_other": "{{count}} 分钟前",
+    "hoursAgo_other": "{{count}} 小时前",
+    "alertMe": "提醒我",
+    "alertOn": "磁盘告警已开启",
+    "alertEnabled": "磁盘告警已开启",
+    "alertBannerNoPct": "任一节点磁盘接近满时提醒我",
+    "alertError": "无法开启磁盘告警"
+  }
+}

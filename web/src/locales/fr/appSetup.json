@@ -41,5 +41,14 @@
     "dismiss": "Fermer",
     "qrLabel": "Code QR de l'URL en ligne",
     "qrLoading": "Chargement du code QR"
+  },
+  "nextSteps": {
+    "title": "Prochaines étapes",
+    "openUrl": "Ouvrir l'URL",
+    "addDomain": "Ajouter un domaine",
+    "turnOnAlert": "Activer l'alerte",
+    "setBackup": "Configurer la sauvegarde",
+    "dismiss": "Masquer les prochaines étapes",
+    "alertName": "Redémarrages de {{name}}"
   }
 }

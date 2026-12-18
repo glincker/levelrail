@@ -57,7 +57,7 @@ function OutcomeIcon({ outcome }: { outcome: NodeMoveOutcome }) {
 }
 
 export function MoveStatusBadge({ status }: { status: NodeMoveStatus }) {
-  const { t } = useTranslation('nodes')
+  const { t } = useTranslation('nodeMove')
   return (
     <Badge variant={MOVE_STATUS_VARIANT[status]}>
       {t(`move.status.${status}`)}

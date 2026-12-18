@@ -12,6 +12,7 @@ import { ManagedByStackPanel } from '../../apps/ManagedByStackPanel'
 import { AppHelpersCard } from '../../apps/AppHelpersCard'
 import { OomHintCard } from '../../apps/OomHintCard'
 import { LaunchSuccessCard } from '../../apps/LaunchSuccessCard'
+import { NextStepsRow } from '../../apps/NextStepsRow'
 import { PendingChangesNotice } from '../../apps/PendingChangesNotice'
 import { AppDriftBadge } from '../../apps/AppDriftBadge'
 import { TemplateUpgradeBadge } from '../../apps/TemplateUpgradeBadge'
@@ -63,6 +64,7 @@ export function OverviewTab({ name }: { name: string }) {
       <OomHintCard appName={name} />
       <AppHelpersCard appName={name} />
       <LaunchSuccessCard app={app} attempts={attempts} />
+      <NextStepsRow app={app} attempts={attempts} />
       {/* Identity and Restart lead on phones: the drift check and sleep promo follow the body. */}
       <OverviewPage app={app} conditions={conditions} attempts={attempts} />
       <AppActionsCard appName={name} />

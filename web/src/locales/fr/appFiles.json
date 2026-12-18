@@ -47,6 +47,16 @@
   "volumes": {
     "emptyTitle": "Aucun volume",
     "empty": "Les données écrites dans le conteneur sont perdues au redéploiement.",
-    "add": "Ajouter un volume"
+    "add": "Ajouter un volume",
+    "gauge": {
+      "barLabel": "Remplissage de {{name}}",
+      "used": "{{size}} utilisés",
+      "ofBudget": "{{percent}} % du budget",
+      "ofDisk": "{{percent}} % du disque du nœud",
+      "warn": "Se remplit",
+      "critical": "Presque plein",
+      "stale": "La dernière mesure est ancienne",
+      "unmeasured": "Pas encore mesuré"
+    }
   }
 }

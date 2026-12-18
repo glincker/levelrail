@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { CircleCheckGlassIcon } from '@thesvg/ui-react'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -36,7 +38,11 @@ export function IncidentsList({
   const { t } = useTranslation('monitors')
   if (incidents.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">{t('incidents.empty')}</p>
+      <EmptyState
+        compact
+        icon={<CircleCheckGlassIcon className="size-5" />}
+        title={t('incidents.empty')}
+      />
     )
   }
   return (

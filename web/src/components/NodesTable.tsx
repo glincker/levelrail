@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Term } from '@/components/ui/term'
@@ -26,9 +26,13 @@ import { DeleteNodeDialog } from './DeleteNodeDialog'
 import { DrainNodeDialog } from './DrainNodeDialog'
 import { NodeCertBadge } from './NodeCertBadge'
 import { NodeNeverConnectedBadge } from './NodeNeverConnected'
-import { NodeCPUCell, NodeMemoryCell } from './NodeUtilizationCells'
+import { NodeCPUCell } from './NodeUtilizationCells'
 import { NodeTrends } from './nodes/NodeTrends'
+import { NodePressure } from './nodes/NodePressure'
 import { formatDateTime } from '@/lib/formatDate'
+
+// Rare path (alert off or writable); keeps alert queries out of the nodes chunk.
+const NodeDiskAlertBar = lazy(() => import('./nodes/NodeDiskAlertBar'))
 
 // Connectivity and cordon are independent axes: nothing writes status
 // "cordoned", schedulable carries that state, so the row shows both.
@@ -132,7 +136,7 @@ export function NodesTable({
         cell: (node) => (
           <span className="grid min-w-0 gap-2">
             <NodeCPUCell usage={usageByNodeId.get(node.id)} />
-            <NodeMemoryCell usage={usageByNodeId.get(node.id)} />
+            <NodePressure node={node} usage={usageByNodeId.get(node.id)} />
             <NodeTrends nodeId={node.id} />
           </span>
         ),
@@ -199,6 +203,9 @@ export function NodesTable({
 
   return (
     <>
+      <Suspense fallback={null}>
+        <NodeDiskAlertBar />
+      </Suspense>
       <ResponsiveTable
         rows={nodes}
         columns={columns}

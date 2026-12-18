@@ -84,6 +84,7 @@ import { useCollapsedGroups } from './useCollapsedGroups'
 import { InfraCanvasHiddenChip } from './InfraCanvasHiddenChip'
 import { InfraCanvasLayersMenu } from './InfraCanvasLayersMenu'
 import { useCanvasLayers } from './useCanvasLayers'
+import { useUsageLevels, useUsageMode } from './useUsageLayer'
 import { InfraCanvasInspector } from './InfraCanvasInspector'
 import { InfraCanvasMinimap } from './InfraCanvasMinimap'
 import { InfraCanvasModeControl } from './InfraCanvasModeControl'
@@ -117,7 +118,7 @@ import {
   inspectorTabFromContext,
   type InspectorTab,
 } from '../canvas/inspector/inspectorTabs'
-import type { ViewContext } from '../../lib/viewContext'
+import { parseNode, type ViewContext } from '../../lib/viewContext'
 import { cn } from '@/lib/utils'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { narrowFitViewport } from './narrowFit'
@@ -454,6 +455,17 @@ export function InfraCanvas({
     () => groupFrames(defs, c.positions, nodesById, collapsed, footIds),
     [defs, c.positions, nodesById, collapsed, footIds],
   )
+  // node=group:<id> from the import summary: fit the frame once, ignore a gone group.
+  const ctxNode = parseNode(viewContext?.node)
+  const focusGroupId = ctxNode?.kind === 'group' ? ctxNode.name : null
+  const groupFocused = useRef<string | null>(null)
+  useEffect(() => {
+    if (!focusGroupId || groupFocused.current === focusGroupId) return
+    const frame = frames.find((f) => f.id === focusGroupId)
+    if (!frame) return
+    groupFocused.current = focusGroupId
+    c.focusOn(frame.rect)
+  }, [focusGroupId, frames]) // eslint-disable-line react-hooks/exhaustive-deps
   const openRects = useMemo(
     () => frames.filter((f) => !f.collapsed).map((f) => f.rect),
     [frames],
@@ -495,6 +507,12 @@ export function InfraCanvas({
       foldedIds,
     ],
   )
+  const usage = useUsageMode()
+  const visibleAppNames = useMemo(
+    () => visibleNodes.filter((n) => n.kind === 'app').map((n) => n.label),
+    [visibleNodes],
+  )
+  const usageLevels = useUsageLevels(usage.mode, visibleAppNames)
   const visibleIds = useMemo(() => {
     const out = new Set(visibleNodes.map((n) => n.id))
     for (const f of frames)
@@ -893,6 +911,7 @@ export function InfraCanvas({
             frames={frames}
             scale={c.view.scale}
             onToggle={toggleGroup}
+            highlightId={focusGroupId}
           />
           <InfraCanvasEdges
             edges={railEdges}
@@ -947,6 +966,9 @@ export function InfraCanvas({
                 onMoveEnd={locked ? noop : c.persist}
                 nudge={!locked}
                 facts={facts.get(n.id)}
+                pressure={
+                  n.kind === 'app' ? usageLevels.get(n.label) : undefined
+                }
                 alert={failing.has(n.id)}
                 onDropOn={
                   onRouteDomain && n.kind === 'domain'
@@ -1246,6 +1268,8 @@ export function InfraCanvas({
               hidden={layerFilter.hiddenIds.length}
               failing={layerFilter.failingIds.length}
               onReveal={layerCtl.reveal}
+              usageMode={usage.mode}
+              onUsageMode={usage.setMode}
             />
             {!wall ? (
               <InfraCanvasHiddenChip

@@ -34,7 +34,9 @@
   "empty": {
     "title": "没有匹配的令牌",
     "body": "更改搜索或筛选条件以查看更多。",
-    "reset": "清除筛选"
+    "reset": "清除筛选",
+    "firstTitle": "还没有 API 令牌",
+    "firstBody": "创建一个限定范围的令牌，用于 CLI、CI 或 MCP 集成。"
   },
   "columns": {
     "select": "选择",

@@ -155,7 +155,8 @@
     "settings": "设置",
     "restarted": "正在重启 {{name}}",
     "restartFailed": "重启失败",
-    "logsAtFailure": "打开故障时的日志"
+    "logsAtFailure": "打开故障时的日志",
+    "peekLogs": "快速查看日志"
   },
   "minimap": {
     "label": "画布概览",
@@ -252,6 +253,22 @@
     "panel": "已聚焦 {{name}}",
     "popover": "{{name}} 快速查看"
   },
+  "usage": {
+    "title": "用量着色",
+    "mode": {
+      "off": "关闭",
+      "cpu": "CPU",
+      "memory": "内存"
+    },
+    "legend": {
+      "warn": "{{percent}}% 及以上",
+      "critical": "{{percent}}% 及以上(严重)"
+    },
+    "level": {
+      "warn": "用量偏高",
+      "critical": "用量严重"
+    }
+  },
   "layers": {
     "title": "图层",
     "kind": {
@@ -309,5 +326,15 @@
     "resultFailed": "失败",
     "tipVerified": "恢复已验证 {{time}}",
     "tipNotVerified": "恢复未验证"
+  },
+  "peek": {
+    "title": "日志: {{name}}",
+    "label": "{{name}} 的实时日志",
+    "follow": "跟随",
+    "close": "关闭日志预览",
+    "lines": "最近的日志行",
+    "waiting": "等待输出",
+    "openFull": "打开完整日志",
+    "failed": "无法打开日志流"
   }
 }

@@ -131,8 +131,23 @@
       "redeployLastGood": "直近の正常版を再デプロイ",
       "confirmRedeploy": "再デプロイを確定",
       "confirmRetry": "再試行を確定",
-      "pendingApproval": "{{app}} の再デプロイは承認待ちです。"
-    }
+      "pendingApproval": "{{app}} の再デプロイは承認待ちです。",
+      "ack": "確認",
+      "ackedShort": "確認済み",
+      "acked": "アラートを確認しました。",
+      "ackFailed": "確認できませんでした。変更はありません。",
+      "snooze": "1時間サイレンス",
+      "snoozedShort": "サイレンス済み",
+      "snoozed": "アラートを1時間サイレンスしました。",
+      "snoozeFailed": "サイレンスできませんでした。変更はありません。",
+      "snoozeReason": "受信トレイからサイレンス",
+      "openApp": "アプリを開く",
+      "actions": "操作: {{title}}"
+    },
+    "appFilter": "アプリ: {{name}}",
+    "clearAppFilter": "{{name}} のフィルターを解除",
+    "filteredLoadMore": "さらに読み込む",
+    "filteredMoreBody": "読み込み済みのアラートにこのアプリのものはありません。古いアラートに該当する場合があります。"
   },
   "certCard": {
     "domain": "ドメイン",

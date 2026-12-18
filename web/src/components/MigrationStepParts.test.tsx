@@ -19,6 +19,7 @@ import { createTestQueryClient } from '@/test/testQueryClient'
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children: ReactNode }) => <a href="/x">{children}</a>,
+  useNavigate: () => vi.fn(),
 }))
 
 function bodyOf(init: RequestInit | undefined): unknown {
@@ -243,8 +244,13 @@ describe('AppImportRun retry', () => {
     const retry = screen.getAllByRole('button', { name: 'Retry' })
     expect(retry).toHaveLength(1)
     await user.click(retry[0] as HTMLElement)
-    await waitFor(() => expect(fn).toHaveBeenCalled())
-    const [url, init] = fn.mock.calls[0] as unknown as [string, RequestInit]
+    // The import summary also reads feature flags and apps, so pick the stage call by URL.
+    const stageCall = () =>
+      (fn.mock.calls as unknown as [string, RequestInit][]).find(([u]) =>
+        u.startsWith('/api/v1/migration/'),
+      )
+    await waitFor(() => expect(stageCall()).toBeTruthy())
+    const [url, init] = stageCall() as [string, RequestInit]
     expect(url).toBe('/api/v1/migration/apps/sessions/appimp-1/stage')
     expect(bodyOf(init)).toEqual({ items: ['id-api'] })
   })

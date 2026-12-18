@@ -41,5 +41,14 @@
     "dismiss": "关闭",
     "qrLabel": "线上网址的二维码",
     "qrLoading": "正在加载二维码"
+  },
+  "nextSteps": {
+    "title": "后续步骤",
+    "openUrl": "打开 URL",
+    "addDomain": "添加域名",
+    "turnOnAlert": "开启告警",
+    "setBackup": "设置备份",
+    "dismiss": "关闭后续步骤",
+    "alertName": "{{name}} 重启"
   }
 }

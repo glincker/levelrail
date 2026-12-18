@@ -33,6 +33,10 @@ import { hitToItem, kindIcon } from '../components/paletteHitItems'
 import { buildPaletteSuggestions } from '../components/shell/paletteSuggestions'
 import { useExperimentalFeatures } from './useExperimental'
 import { usePaletteAppActions } from './usePaletteAppActions'
+import { useShellMode } from './useViewMode'
+import { useDatabases } from '../queries/databases'
+import { recentNodes } from '../lib/paletteRecents'
+import { dashboardPathFor } from '../lib/viewContext'
 import { useCachedResourceItems } from '../components/resourcePaletteItems'
 import type { usePaletteSearch } from './usePaletteSearch'
 
@@ -55,6 +59,7 @@ const CREATE_KEYS = [
 export const NODE_ACTION_PREFIX = 'node-action-'
 const MAX_STATIC_MATCHES = 5
 const MAX_VALUE_SUGGESTIONS = 5
+const STARTER_FALLBACK_COUNT = 3
 
 function bucket(items: readonly PaletteItem[]): Map<string, PaletteItem[]> {
   const byGroup = new Map<string, PaletteItem[]>()
@@ -89,6 +94,8 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
   const saved = useSavedSearches()
   // The starter actions and app previews need the list, read only once the palette is open.
   const apps = useAppListOptional(input.open).data
+  const onCanvas = useShellMode().mode === 'canvas'
+  const databases = useDatabases(input.open && onCanvas).data
   const deleteSavedSearch = useDeleteSavedSearch().mutate
 
   const mode = React.useMemo(() => parseMode(ps.text), [ps.text])
@@ -284,6 +291,29 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
         baseItemsIdle.filter((i) => i.key.startsWith(NODE_ACTION_PREFIX)),
       )
       push('Suggested', groupLabel('Suggested'), [...suggested, ...quick])
+      if (onCanvas) {
+        const known = new Set([
+          ...(apps ?? []).map((a) => `app:${a.name}`),
+          ...(databases ?? []).map((d) => `database:${d.name}`),
+        ])
+        const recentRows = recentNodes(known).flatMap((id): PaletteItem[] => {
+          const to = dashboardPathFor({ node: id })
+          const name = id.slice(id.indexOf(':') + 1)
+          return to
+            ? [
+                {
+                  key: `recent-node-${id}`,
+                  label: name,
+                  group: 'Recent',
+                  icon: <LayersGlassIcon size="1.4em" />,
+                  noHistory: true,
+                  run: () => void navigate({ to: to as never }),
+                },
+              ]
+            : []
+        })
+        push('recentNodes', groupLabel('Recent'), recentRows)
+      }
       push(
         'savedSearches',
         t('groups.savedSearches'),
@@ -329,6 +359,16 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
             i.group !== 'Problems' && !i.key.startsWith(NODE_ACTION_PREFIX),
         ),
       )
+      // Keyboard users never meet an empty palette: fall back to starter actions.
+      if (out.length === 0) {
+        push(
+          'starters',
+          groupLabel('Suggested'),
+          DEFAULT_QUICK_ACTION_KEYS.slice(0, STARTER_FALLBACK_COUNT).flatMap(
+            (k) => byKey.get(k) ?? [],
+          ),
+        )
+      }
       return out
     }
 
@@ -470,6 +510,8 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
     return out
   }, [
     apps,
+    databases,
+    onCanvas,
     mode,
     modeItems,
     related,

@@ -73,36 +73,6 @@
     },
     "afterRunLive": "请在新机器上运行该命令。agent 一联系上此控制平面，进度就会显示在下方。"
   },
-  "move": {
-    "trigger": "迁移",
-    "title": "将“{{name}}”迁移到另一个节点",
-    "descriptionApp": "迁移的每一步都会被验证，如果目标节点无法运行应用，则会自动回滚。在目标节点启动期间，流量会被挂起。",
-    "descriptionDatabase": "数据库及其数据卷会被复制到目标节点，并在旧副本停止之前完成验证。使用它的应用随后会被重启。",
-    "targetLabel": "迁移到",
-    "automatic": "自动（负载最低的合格节点）",
-    "controlPlane": "控制平面",
-    "cordoned": "已隔离",
-    "offline": "离线",
-    "noTargets": "没有其他节点可供迁移。请先添加一个节点。",
-    "statefulWarning": "{{name}} 有数据卷（{{volumes}}），因此在复制期间会被停止。预计停机时间会随卷大小增长。",
-    "statelessNote": "{{name}} 会先在目标节点上准备并验证，然后再停止旧副本，因此应该没有停机时间。",
-    "start": "迁移",
-    "starting": "启动中...",
-    "moving": "迁移中...",
-    "cancel": "取消",
-    "close": "关闭",
-    "done": "完成",
-    "toastSucceeded": "“{{name}}”已迁移。",
-    "status": {
-      "running": "迁移中",
-      "succeeded": "迁移完成",
-      "failed": "迁移失败",
-      "rolled_back": "迁移已回滚"
-    },
-    "failedFallback": "迁移在中途失败。请在上方的步骤中查看失败的阶段。",
-    "rolledBackHint": "{{name}} 仍在其原来的节点上。请修复上方的错误，然后再次尝试迁移。",
-    "failedHint": "迁移在标记为失败的阶段停止。请修复原因，然后重新开始迁移。"
-  },
   "phase": {
     "preflight": "预检",
     "prepull": "在目标节点上预拉取镜像",

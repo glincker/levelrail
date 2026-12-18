@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { KeyGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
+import { CreateTokenDialog } from '../CreateTokenDialog'
 import { ApiError } from '@/lib/apiError'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import { useTokenExpiryPolicy } from '../../hooks/useTokenExpiryPolicy'
@@ -171,6 +172,12 @@ export function TokensExplorer({ status, onStatus }: TokensExplorerProps) {
     ? groups !== undefined && groups.groups.length === 0
     : flat.isSuccess && tokens.length === 0
 
+  // System and emergency tokens exist on every install, so first run keys off user tokens.
+  const userCounts = useQuery(tokenCountsQueryOptions({ kind: 'user' })).data
+  const firstRun = empty && !q && !kind && !ability && userCounts?.total === 0
+  // The page header hides its create button under the same condition, so one stays visible.
+  const offerCreate = firstRun && !tokenSession && counts?.total === 0
+
   return (
     <div className="space-y-3">
       <TokensToolbar
@@ -221,10 +228,11 @@ export function TokensExplorer({ status, onStatus }: TokensExplorerProps) {
 
       {empty ? (
         <EmptyState
-          kind="no-results"
+          kind={firstRun ? 'first-run' : 'no-results'}
           icon={<KeyGlassIcon className="size-5" aria-hidden="true" />}
-          title={t('empty.title')}
-          description={t('empty.body')}
+          title={firstRun ? t('empty.firstTitle') : t('empty.title')}
+          description={firstRun ? t('empty.firstBody') : t('empty.body')}
+          action={offerCreate ? <CreateTokenDialog /> : undefined}
         />
       ) : grouped ? (
         <GroupedList

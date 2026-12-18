@@ -5,6 +5,7 @@ import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import nodesEn from '../locales/en/nodes.json'
+import nodeMoveEn from '../locales/en/nodeMove.json'
 import connectSetupEn from '../locales/en/connectSetup.json'
 import { MoveToNodeDialog } from './MoveToNodeDialog'
 import type { NodeResource } from '../types/nodeDetail'
@@ -14,9 +15,11 @@ import { createTestQueryClient } from '@/test/testQueryClient'
 void i18next.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['nodes', 'connectSetup'],
+  ns: ['nodes', 'nodeMove', 'connectSetup'],
   defaultNS: 'nodes',
-  resources: { en: { nodes: nodesEn, connectSetup: connectSetupEn } },
+  resources: {
+    en: { nodes: nodesEn, nodeMove: nodeMoveEn, connectSetup: connectSetupEn },
+  },
   interpolation: { escapeValue: false },
 })
 

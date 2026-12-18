@@ -41,5 +41,14 @@
     "dismiss": "閉じる",
     "qrLabel": "公開URLのQRコード",
     "qrLoading": "QRコードを読み込み中"
+  },
+  "nextSteps": {
+    "title": "次のステップ",
+    "openUrl": "URLを開く",
+    "addDomain": "ドメインを追加",
+    "turnOnAlert": "アラートを有効化",
+    "setBackup": "バックアップを設定",
+    "dismiss": "次のステップを閉じる",
+    "alertName": "{{name}} の再起動"
   }
 }

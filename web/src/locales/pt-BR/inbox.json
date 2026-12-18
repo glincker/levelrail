@@ -145,8 +145,23 @@
       "redeployLastGood": "Reimplantar a última boa",
       "confirmRedeploy": "Confirmar reimplantação",
       "confirmRetry": "Confirmar nova tentativa",
-      "pendingApproval": "A reimplantação de {{app}} aguarda aprovação."
-    }
+      "pendingApproval": "A reimplantação de {{app}} aguarda aprovação.",
+      "ack": "Confirmar",
+      "ackedShort": "Confirmado",
+      "acked": "Alerta confirmado.",
+      "ackFailed": "Não foi possível confirmar. Nada mudou.",
+      "snooze": "Silenciar 1 h",
+      "snoozedShort": "Silenciado",
+      "snoozed": "Alerta silenciado por 1 hora.",
+      "snoozeFailed": "Não foi possível silenciar. Nada mudou.",
+      "snoozeReason": "Silenciado pela caixa de entrada",
+      "openApp": "Abrir app",
+      "actions": "Ações: {{title}}"
+    },
+    "appFilter": "App: {{name}}",
+    "clearAppFilter": "Remover o filtro de {{name}}",
+    "filteredLoadMore": "Carregar mais",
+    "filteredMoreBody": "Nada deste app nos alertas carregados. Alertas mais antigos podem corresponder."
   },
   "certCard": {
     "domain": "Domínio",

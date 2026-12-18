@@ -7,13 +7,21 @@ vi.mock('@tanstack/react-router', () => ({
   Link: ({
     children,
     to,
+    search,
+    className,
     'aria-label': label,
   }: {
     children: React.ReactNode
     to: string
+    search?: { app: string }
+    className?: string
     'aria-label': string
   }) => (
-    <a href={to} aria-label={label}>
+    <a
+      href={search ? `${to}?app=${search.app}` : to}
+      aria-label={label}
+      className={className}
+    >
       {children}
     </a>
   ),
@@ -35,14 +43,14 @@ describe('InfraCanvasAlertBadge', () => {
     expect(container.firstChild).toBeNull()
   })
 
-  it('shows a count link to the app alerts tab', () => {
+  it('shows a count link to the inbox filtered to the app', () => {
     counts.map = new Map([['web', 3]])
     const { getByRole } = renderWithQueryI18n(
       <InfraCanvasAlertBadge node={app} lod="full" />,
     )
     const link = getByRole('link')
     expect(link.textContent).toBe('3')
-    expect(link.getAttribute('href')).toBe('/apps/$name/alerts')
+    expect(link.getAttribute('href')).toBe('/inbox?app=web')
     expect(link.getAttribute('aria-label')).toContain('3')
   })
 
@@ -57,15 +65,20 @@ describe('InfraCanvasAlertBadge', () => {
       <InfraCanvasAlertBadge node={db} lod="full" />,
     )
     expect(container.textContent).toContain('2')
+    expect(container.querySelector('a')?.getAttribute('href')).toBe(
+      '/inbox?app=database:pg-main',
+    )
   })
 
-  it('collapses to a dot with screen reader text when compact', () => {
+  it('keeps a 10px minimum linked dot when compact', () => {
     counts.map = new Map([['web', 1]])
-    const { queryByRole, container } = renderWithQueryI18n(
+    const { getByRole } = renderWithQueryI18n(
       <InfraCanvasAlertBadge node={app} lod="compact" />,
     )
-    expect(queryByRole('link')).toBeNull()
-    expect(container.querySelector('.sr-only')?.textContent).toContain('1')
-    expect(container.firstElementChild?.className).toContain('--canvas-scale')
+    const link = getByRole('link')
+    expect(link.getAttribute('aria-label')).toContain('web')
+    expect(link.getAttribute('href')).toBe('/inbox?app=web')
+    // 10px divided by the zoom keeps the dot at 10 screen px (30px at zoom 0.33).
+    expect(link.className).toContain('size-[calc(10px/var(--canvas-scale,1))]')
   })
 })

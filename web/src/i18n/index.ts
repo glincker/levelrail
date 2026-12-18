@@ -33,6 +33,8 @@ export const NAMESPACES = [
   'https',
   'golive',
   'nodes',
+  'nodePressure',
+  'nodeMove',
   'nodePatch',
   'nodeFailures',
   'access',

@@ -407,7 +407,17 @@
       "interrupted": "Interrupted by a restart. Verify it again.",
       "progressTitle": "Live progress",
       "progress": "{{done}} of {{total}} done, {{failed}} failed",
-      "failedHelp": "A failed item never blocks the others. Retry it alone, or fix the reason and run the step again."
+      "failedHelp": "A failed item never blocks the others. Retry it alone, or fix the reason and run the step again.",
+      "summary": {
+        "title": "Import summary",
+        "created_one": "{{count}} app created",
+        "created_other": "{{count}} apps created",
+        "failed_one": "{{count}} skipped or failed",
+        "failed_other": "{{count}} skipped or failed",
+        "carried": "{{volumes}} volumes and {{env}} env vars carried over",
+        "openMap": "Open on the map",
+        "groupFallback": "Imported {{date}}"
+      }
     },
     "volumes": {
       "title": "Persistent volumes",

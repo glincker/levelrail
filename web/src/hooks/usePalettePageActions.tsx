@@ -27,6 +27,7 @@ import { useCanDeploy } from './useCanDeploy'
 import { dashboardPathFor, normalizeViewContext } from '../lib/viewContext'
 import { useExperimentalFeatures } from './useExperimental'
 import { useShellMode } from './useViewMode'
+import { recordRecentNode } from '../lib/paletteRecents'
 import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import { putViewMode } from '../queries/viewMode'
 import { projectListQueryOptions } from '../queries/projects'
@@ -47,17 +48,25 @@ export function usePalettePageActions(): PaletteItem[] {
   const boardItems = useCanvasBoardItems()
   const projectItems = useProjectItems()
   const nodeItems = useCanvasNodeActions()
-  return React.useMemo(
-    () => [
+  return React.useMemo(() => {
+    const all = [
       ...shellItems,
       ...boardItems,
       ...projectItems,
       ...viewItems,
       ...pageItems,
       ...nodeItems,
-    ],
-    [shellItems, boardItems, projectItems, viewItems, pageItems, nodeItems],
-  )
+    ]
+    // The same verb on the same command must appear once, keeping the first (gated) row.
+    const seen = new Set<string>()
+    return all.filter((i) => {
+      if (!i.subtitle) return true
+      const sig = `${i.label}|${i.subtitle}`
+      if (seen.has(sig)) return false
+      seen.add(sig)
+      return true
+    })
+  }, [shellItems, boardItems, projectItems, viewItems, pageItems, nodeItems])
 }
 
 // Whole-site switch between Classic and Canvas, shown on every page.
@@ -187,6 +196,7 @@ function onDocFocusIn(e: FocusEvent) {
     return
   if (id === focusedCanvasNode) return
   focusedCanvasNode = id
+  if (id) recordRecentNode(id)
   focusListeners.forEach((l) => l())
 }
 function subscribeFocusedNode(l: () => void) {
@@ -219,6 +229,10 @@ function useCanvasNodeActions(): PaletteItem[] {
   )
   const nodeParam = (search as Record<string, unknown>).node ?? focusedNode
   const onResourcePage = pageResource(pathname) !== null
+  React.useEffect(() => {
+    const ctx = normalizeViewContext({ node: nodeParam })
+    if (ctx.node) recordRecentNode(ctx.node)
+  }, [nodeParam])
 
   return React.useMemo<PaletteItem[]>(() => {
     const ctx = normalizeViewContext({ node: nodeParam })

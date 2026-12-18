@@ -18,6 +18,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { RoleGate } from '@/components/ui/RoleGate'
@@ -47,40 +48,53 @@ export function SshKeysPage() {
         <CardDescription>{t('description')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <RoleGate ability="root">
-          <Button type="button" onClick={() => setAdding(true)}>
-            {t('add')}
-          </Button>
-        </RoleGate>
         {keys && keys.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t('empty')}</p>
+          <EmptyState
+            compact
+            icon={<KeyGlassIcon className="size-5" />}
+            title={t('empty')}
+            action={
+              <RoleGate ability="root">
+                <Button type="button" size="sm" onClick={() => setAdding(true)}>
+                  {t('add')}
+                </Button>
+              </RoleGate>
+            }
+          />
         ) : (
-          <ul className="divide-y rounded-md border">
-            {(keys ?? []).map((k) => (
-              <li
-                key={k.id}
-                className="flex flex-wrap items-center justify-between gap-2 p-3"
-              >
-                <div className="min-w-0">
-                  <p className="font-medium">{k.name}</p>
-                  <p className="break-all font-mono text-xs text-muted-foreground">
-                    {k.key_type} {k.fingerprint}
-                  </p>
-                </div>
-                <RoleGate ability="root">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setRemoving(k)}
-                  >
-                    <TrashGlassIcon className="size-4" aria-hidden="true" />
-                    {t('remove')}
-                  </Button>
-                </RoleGate>
-              </li>
-            ))}
-          </ul>
+          <>
+            <RoleGate ability="root">
+              <Button type="button" onClick={() => setAdding(true)}>
+                {t('add')}
+              </Button>
+            </RoleGate>
+            <ul className="divide-y rounded-md border">
+              {(keys ?? []).map((k) => (
+                <li
+                  key={k.id}
+                  className="flex flex-wrap items-center justify-between gap-2 p-3"
+                >
+                  <div className="min-w-0">
+                    <p className="font-medium">{k.name}</p>
+                    <p className="break-all font-mono text-xs text-muted-foreground">
+                      {k.key_type} {k.fingerprint}
+                    </p>
+                  </div>
+                  <RoleGate ability="root">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setRemoving(k)}
+                    >
+                      <TrashGlassIcon className="size-4" aria-hidden="true" />
+                      {t('remove')}
+                    </Button>
+                  </RoleGate>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </CardContent>
       <AddKeyDialog open={adding} onClose={() => setAdding(false)} />

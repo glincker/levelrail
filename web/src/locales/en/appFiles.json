@@ -47,6 +47,16 @@
   "volumes": {
     "emptyTitle": "No volumes",
     "empty": "Data written inside the container is lost on redeploy.",
-    "add": "Add volume"
+    "add": "Add volume",
+    "gauge": {
+      "barLabel": "How full {{name}} is",
+      "used": "{{size}} used",
+      "ofBudget": "{{percent}}% of budget",
+      "ofDisk": "{{percent}}% of node disk",
+      "warn": "Getting full",
+      "critical": "Almost full",
+      "stale": "Last reading is old",
+      "unmeasured": "Not measured yet"
+    }
   }
 }

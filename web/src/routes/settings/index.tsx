@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
   TriangleAlertGlassIcon,
@@ -70,6 +70,9 @@ function HubCardLink({ item }: { item: LabelledSettingsItem }) {
 
 function SettingsHubPage() {
   const { t } = useTranslation('settings')
+  const navigate = useNavigate()
+  const inputRef = useRef<HTMLInputElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
   const sections = useSettingsNav()
   const [query, setQuery] = useState('')
   const q = query.trim()
@@ -86,6 +89,36 @@ function SettingsHubPage() {
     }
     return mergeSettingsHits(sections, local, hrefs)
   }, [sections, query, q, settingHits.data])
+
+  const firstMatch = visible[0]?.items[0]
+
+  // Enter opens the first match, arrows walk the cards, Escape clears.
+  const onSearchKey = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Escape') {
+      setQuery('')
+    } else if (event.key === 'Enter' && firstMatch) {
+      event.preventDefault()
+      void navigate({ to: firstMatch.to })
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      listRef.current?.querySelector<HTMLAnchorElement>('a')?.focus()
+    }
+  }
+
+  const onListKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    const keys = ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft']
+    if (!keys.includes(event.key)) return
+    const links = Array.from(
+      listRef.current?.querySelectorAll<HTMLAnchorElement>('a') ?? [],
+    )
+    const at = links.indexOf(document.activeElement as HTMLAnchorElement)
+    if (at < 0) return
+    event.preventDefault()
+    const step =
+      event.key === 'ArrowDown' || event.key === 'ArrowRight' ? 1 : -1
+    if (at + step < 0) inputRef.current?.focus()
+    else links[Math.min(at + step, links.length - 1)]?.focus()
+  }
 
   const searching = q.length >= 2 && settingHits.isLoading
   const searchFailed = q.length >= 2 && settingHits.isError
@@ -104,6 +137,8 @@ function SettingsHubPage() {
               aria-hidden="true"
             />
             <Input
+              ref={inputRef}
+              onKeyDown={onSearchKey}
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value)
@@ -157,32 +192,38 @@ function SettingsHubPage() {
         />
       ) : null}
 
-      {visible.map((section) => (
-        <section
-          key={section.id}
-          id={`settings-${section.id}`}
-          className="scroll-mt-20 space-y-2 pt-3"
-        >
-          <div className="flex items-baseline justify-between gap-3">
-            <div>
-              <h2 className="text-sm font-medium text-foreground">
-                {section.title}
-              </h2>
-              <p className="text-xs text-muted-foreground">
-                {section.description}
-              </p>
+      <div
+        ref={listRef}
+        onKeyDown={onListKey}
+        className="flex flex-col gap-(--glinr-page-gap)"
+      >
+        {visible.map((section) => (
+          <section
+            key={section.id}
+            id={`settings-${section.id}`}
+            className="scroll-mt-20 space-y-2 pt-3"
+          >
+            <div className="flex items-baseline justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-medium text-foreground">
+                  {section.title}
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  {section.description}
+                </p>
+              </div>
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {section.items.length}
+              </span>
             </div>
-            <span className="text-xs text-muted-foreground tabular-nums">
-              {section.items.length}
-            </span>
-          </div>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-3">
-            {section.items.map((item) => (
-              <HubCardLink key={item.to} item={item} />
-            ))}
-          </div>
-        </section>
-      ))}
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-3">
+              {section.items.map((item) => (
+                <HubCardLink key={item.to} item={item} />
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
     </div>
   )
 }

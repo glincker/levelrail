@@ -6,7 +6,7 @@ import { parityById } from './parity/registry'
 export const NODE_PARAM = 'node'
 export const TAB_PARAM = 'tab'
 
-export type ContextNodeKind = 'app' | 'database'
+export type ContextNodeKind = 'app' | 'database' | 'group'
 
 export interface ContextNode {
   kind: ContextNodeKind
@@ -20,7 +20,7 @@ export interface ViewContext {
 
 export function parseNode(v: unknown): ContextNode | undefined {
   if (typeof v !== 'string') return undefined
-  const m = /^(app|database):(.+)$/.exec(v)
+  const m = /^(app|database|group):(.+)$/.exec(v)
   if (!m || !m[2]) return undefined
   return { kind: m[1] as ContextNodeKind, name: m[2] }
 }
@@ -30,6 +30,7 @@ export function formatNode(n: ContextNode): string {
 }
 
 function tabKnown(kind: ContextNodeKind, tab: string): boolean {
+  if (kind === 'group') return false
   return parityById(`${kind === 'app' ? 'app' : 'db'}.${tab}`) !== undefined
 }
 
@@ -50,7 +51,8 @@ export function normalizeViewContext(search: {
 // Dashboard path for the focused node and tab, or its row anchor when no tab.
 export function dashboardPathFor(ctx: ViewContext): string | undefined {
   const node = parseNode(ctx.node)
-  if (!node) return undefined
+  // A group frame has no dashboard page.
+  if (!node || node.kind === 'group') return undefined
   const base = `/${node.kind === 'app' ? 'apps' : 'databases'}/${encodeURIComponent(node.name)}`
   const tab = normalizeViewContext(ctx).tab
   return tab ? `${base}/${tab}` : base
@@ -75,6 +77,8 @@ export function canvasSelection(
   ctx: ViewContext,
 ): { nodeId: string; tab?: string } | undefined {
   const n = normalizeViewContext(ctx)
+  // Groups focus the camera, they are not an inspector selection.
+  if (parseNode(n.node)?.kind === 'group') return undefined
   return n.node ? { nodeId: n.node, tab: n.tab } : undefined
 }
 

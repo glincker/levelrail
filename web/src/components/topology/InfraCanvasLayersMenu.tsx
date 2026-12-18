@@ -10,10 +10,17 @@ import {
 } from '@/components/ui/popover'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import {
+  PRESSURE_CRITICAL_PERCENT,
+  PRESSURE_WARN_PERCENT,
+} from '../nodes/pressureLevels'
+import type { UsageMode } from './useUsageLayer'
+import {
   LAYER_IDS,
   type LayerId,
   type LayerState,
 } from '../../lib/canvasLayers'
+
+const USAGE_MODES: readonly UsageMode[] = ['off', 'cpu', 'memory']
 
 // A fieldset of checkboxes: display only, never a permission.
 export function InfraCanvasLayersMenu({
@@ -25,6 +32,8 @@ export function InfraCanvasLayersMenu({
   hidden = 0,
   failing = 0,
   onReveal,
+  usageMode,
+  onUsageMode,
 }: {
   state: LayerState
   showEmpty: boolean
@@ -36,6 +45,8 @@ export function InfraCanvasLayersMenu({
   hidden?: number
   failing?: number
   onReveal?: () => void
+  usageMode?: UsageMode
+  onUsageMode?: (mode: UsageMode) => void
 }) {
   const t = useUntypedNamespaceT('infraCanvas')
   const ids = LAYER_IDS.filter((id) => present.has(id) || state.layers[id])
@@ -96,6 +107,51 @@ export function InfraCanvasLayersMenu({
             <Checkbox checked={showEmpty} onCheckedChange={onShowEmpty} />
             {t('layers.showEmpty')}
           </label>
+          {usageMode && onUsageMode ? (
+            <div
+              role="radiogroup"
+              aria-label={t('usage.title')}
+              className="mt-1 flex flex-col gap-1.5 border-t border-border pt-2"
+            >
+              <span className="text-sm">{t('usage.title')}</span>
+              <div className="flex gap-1">
+                {USAGE_MODES.map((m) => (
+                  <Button
+                    key={m}
+                    type="button"
+                    role="radio"
+                    aria-checked={usageMode === m}
+                    variant={usageMode === m ? 'secondary' : 'ghost'}
+                    size="sm"
+                    className="flex-1"
+                    onClick={() => onUsageMode(m)}
+                  >
+                    {t(`usage.mode.${m}`)}
+                  </Button>
+                ))}
+              </div>
+              {usageMode !== 'off' ? (
+                <ul className="flex flex-col gap-1 text-xs text-muted-foreground">
+                  <li className="flex items-center gap-1.5">
+                    <span
+                      aria-hidden="true"
+                      className={cn('size-2.5 rounded-sm', TONE.warning.solid)}
+                    />
+                    {t('usage.legend.warn', { percent: PRESSURE_WARN_PERCENT })}
+                  </li>
+                  <li className="flex items-center gap-1.5">
+                    <span
+                      aria-hidden="true"
+                      className={cn('size-2.5 rounded-sm', TONE.danger.solid)}
+                    />
+                    {t('usage.legend.critical', {
+                      percent: PRESSURE_CRITICAL_PERCENT,
+                    })}
+                  </li>
+                </ul>
+              ) : null}
+            </div>
+          ) : null}
         </fieldset>
         {hidden > 0 && onReveal ? (
           <Button

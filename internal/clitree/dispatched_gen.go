@@ -751,6 +751,7 @@ var DispatchedVerbs = []string{
 	"preset",
 	"presets",
 	"presign",
+	"pressure",
 	"preview",
 	"preview-domain",
 	"preview-env",

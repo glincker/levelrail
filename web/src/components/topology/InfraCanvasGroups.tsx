@@ -30,11 +30,17 @@ interface Props {
   frames: GroupFrame[]
   scale: number
   onToggle: (id: string) => void
+  highlightId?: string | null
 }
 
 // Open groups: a hairline frame behind the nodes with a clickable header.
 // Collapsed groups: one node-sized card. Both live in the transformed layer.
-function InfraCanvasGroupsBase({ frames, scale, onToggle }: Props) {
+function InfraCanvasGroupsBase({
+  frames,
+  scale,
+  onToggle,
+  highlightId = null,
+}: Props) {
   const { t } = useTranslation('infraCanvas')
   const labels = scale >= LOD_COMPACT_SCALE
   const open = frames.filter((f) => !f.collapsed)
@@ -81,7 +87,12 @@ function InfraCanvasGroupsBase({ frames, scale, onToggle }: Props) {
                 height={f.rect.height}
                 rx={12}
                 aria-hidden="true"
-                className="pointer-events-none fill-muted/50 stroke-muted-foreground dark:fill-muted/20"
+                className={cn(
+                  'pointer-events-none fill-muted/50 dark:fill-muted/20',
+                  f.id === highlightId
+                    ? 'stroke-primary'
+                    : 'stroke-muted-foreground',
+                )}
               />
               <g
                 role="button"

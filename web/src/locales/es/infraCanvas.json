@@ -156,7 +156,8 @@
     "settings": "Ajustes",
     "restarted": "Reiniciando {{name}}",
     "restartFailed": "Error al reiniciar",
-    "logsAtFailure": "Abrir logs del fallo"
+    "logsAtFailure": "Abrir logs del fallo",
+    "peekLogs": "Ver logs"
   },
   "minimap": {
     "label": "Vista general del lienzo",
@@ -254,6 +255,22 @@
     "panel": "{{name}} en foco",
     "popover": "Vista rápida de {{name}}"
   },
+  "usage": {
+    "title": "Tinte de uso",
+    "mode": {
+      "off": "Apagado",
+      "cpu": "CPU",
+      "memory": "Memoria"
+    },
+    "legend": {
+      "warn": "{{percent}} % o más",
+      "critical": "{{percent}} % o más, crítico"
+    },
+    "level": {
+      "warn": "uso alto",
+      "critical": "uso crítico"
+    }
+  },
   "layers": {
     "title": "Capas",
     "kind": {
@@ -314,5 +331,15 @@
     "resultFailed": "fallido",
     "tipVerified": "Restauración verificada {{time}}",
     "tipNotVerified": "Restauración sin verificar"
+  },
+  "peek": {
+    "title": "Logs: {{name}}",
+    "label": "Logs en vivo de {{name}}",
+    "follow": "Seguir",
+    "close": "Cerrar vista de logs",
+    "lines": "Últimas líneas de log",
+    "waiting": "Esperando salida",
+    "openFull": "Abrir logs completos",
+    "failed": "No se pudo abrir el flujo de logs"
   }
 }

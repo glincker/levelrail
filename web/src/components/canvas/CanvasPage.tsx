@@ -70,7 +70,11 @@ import {
   NODE_PARAM,
   type ViewContext,
 } from '../../lib/viewContext'
-import { SHEET_PARAM, sheetTabsFor } from '../canvasShell/resourceSheetTabs'
+import {
+  SHEET_PARAM,
+  nodeFromSearch,
+  sheetTabsFor,
+} from '../canvasShell/resourceSheetTabs'
 import { useCanvasDraft, useSaveCanvasDraft } from '../../queries/canvasDraft'
 import { useLiveProjectTopology } from '../../queries/projectTopology'
 import { useProject } from '../../queries/projects'
@@ -182,6 +186,9 @@ export function CanvasPage({
   const [fullscreenPref, setFullscreen] = useCanvasFullscreen()
   const canEdit = useCanDeploy()
   const search = useSearch({ strict: false })
+  const rawNode = search[NODE_PARAM]
+  const sheetNode =
+    typeof rawNode === 'string' && nodeFromSearch(rawNode) ? rawNode : undefined
   const { mode: storedMode, store: storeMapMode } = useMapMode(
     parseMapParam(search[MAP_MODE_PARAM]),
     canEdit,
@@ -536,12 +543,8 @@ export function CanvasPage({
             fullscreen={fullscreen}
             onFullscreenChange={wall || immersive ? undefined : setFullscreen}
             leftRail={immersive}
-            dockOpen={sheetMode && typeof search[NODE_PARAM] === 'string'}
-            activeResource={
-              sheetMode && typeof search[NODE_PARAM] === 'string'
-                ? search[NODE_PARAM]
-                : undefined
-            }
+            dockOpen={sheetMode && sheetNode !== undefined}
+            activeResource={sheetMode ? sheetNode : undefined}
             mapMode={mapMode}
             mapReadOnly={!canEdit}
             onMapModeChange={changeMapMode}

@@ -3,8 +3,10 @@ import { useIsRoot } from '../../hooks/useIsRoot'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { BrandIcon } from '../BrandIcon'
 import { useTranslation } from 'react-i18next'
+import { KeyGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { SecretInput } from '@/components/ui/secret-input'
@@ -96,8 +98,7 @@ function ProviderForm({
   const [awsSession, setAwsSession] = useState('')
   const [tenantId, setTenantId] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const isAws =
-    type === 'aws_secrets_manager' || type === 'aws_parameter_store'
+  const isAws = type === 'aws_secrets_manager' || type === 'aws_parameter_store'
   const isAzure = type === 'azure_key_vault'
   const isDoppler = type === 'doppler'
   const isOnePassword = type === 'onepassword'
@@ -336,7 +337,7 @@ function ProviderForm({
                   ? t('secretProviders.projectOnePassword')
                   : isAzure
                     ? t('secretProviders.vaultName')
-                  : t('secretProviders.projectInfisical')}
+                    : t('secretProviders.projectInfisical')}
             </FieldLabel>
             <Input
               id="sp-project"
@@ -737,9 +738,18 @@ export default function SecretProvidersSection() {
             {error.message}
           </p>
         ) : data.length === 0 ? (
-          <p className="text-muted-foreground text-sm">
-            {t('secretProviders.empty')}
-          </p>
+          <EmptyState
+            compact
+            icon={<KeyGlassIcon className="size-5" />}
+            title={t('secretProviders.empty')}
+            action={
+              canEdit ? (
+                <Button size="sm" onClick={() => setEditing('new')}>
+                  {t('secretProviders.add')}
+                </Button>
+              ) : undefined
+            }
+          />
         ) : (
           <ul className="divide-border divide-y">
             {data.map((p) => (

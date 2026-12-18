@@ -36,7 +36,9 @@
   "empty": {
     "title": "Nenhum token corresponde",
     "body": "Altere a busca ou os filtros para ver mais.",
-    "reset": "Limpar filtros"
+    "reset": "Limpar filtros",
+    "firstTitle": "Ainda não há tokens de API",
+    "firstBody": "Crie um token com escopo limitado para usar a CLI, o CI ou uma integração MCP."
   },
   "columns": {
     "select": "Selecionar",

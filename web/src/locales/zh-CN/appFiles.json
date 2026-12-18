@@ -47,6 +47,16 @@
   "volumes": {
     "emptyTitle": "没有卷",
     "empty": "写入容器内部的数据会在重新部署时丢失。",
-    "add": "添加卷"
+    "add": "添加卷",
+    "gauge": {
+      "barLabel": "{{name}} 的占用率",
+      "used": "已用 {{size}}",
+      "ofBudget": "占预算的 {{percent}}%",
+      "ofDisk": "占节点磁盘的 {{percent}}%",
+      "warn": "即将占满",
+      "critical": "几乎已满",
+      "stale": "上次读数已过期",
+      "unmeasured": "尚未测量"
+    }
   }
 }

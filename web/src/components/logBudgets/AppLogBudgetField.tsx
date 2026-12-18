@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { PencilGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { useIsRoot } from '../../hooks/useIsRoot'
-import { useLogBudget, useLogUsage } from '../../queries/logBudgets'
-import { TrimLogsButton } from './TrimLogsButton'
+import { useLogBudget } from '../../queries/logBudgets'
+import { LogBudgetLine } from './LogBudgetLine'
 import { LogBudgetEditor } from './LogBudgetEditor'
 
 /** AppLogBudgetField shows and edits one app's log budget on its Logs page. */
@@ -12,15 +12,12 @@ export function AppLogBudgetField({ app }: { app: string }) {
   const { t } = useTranslation('logBudgets')
   const isRoot = useIsRoot()
   const budget = useLogBudget(app)
-  const usage = useLogUsage()
   const [editing, setEditing] = useState(false)
   if (!budget.data) return null
   const { max_mb: maxMb, default_mb: defaultMb } = budget.data
   const effective = maxMb > 0 ? maxMb : defaultMb
-  const percent = usage.data?.apps.find((a) => a.app === app)?.percent ?? null
-  const over = percent !== null && percent > 100
   return (
-    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
       <span>{t('budgetField')}</span>
       {editing ? (
         <LogBudgetEditor
@@ -46,12 +43,7 @@ export function AppLogBudgetField({ app }: { app: string }) {
           )}
         </>
       )}
-      {over && (
-        <>
-          <span className="text-tone-warning">{t('overBudget')}</span>
-          {isRoot && <TrimLogsButton app={app} />}
-        </>
-      )}
+      <LogBudgetLine app={app} />
     </div>
   )
 }

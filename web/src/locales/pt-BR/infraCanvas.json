@@ -156,7 +156,8 @@
     "settings": "Configurações",
     "restarted": "Reiniciando {{name}}",
     "restartFailed": "Falha ao reiniciar",
-    "logsAtFailure": "Abrir logs da falha"
+    "logsAtFailure": "Abrir logs da falha",
+    "peekLogs": "Espiar logs"
   },
   "minimap": {
     "label": "Visão geral do canvas",
@@ -255,6 +256,22 @@
     "panel": "{{name}} em foco",
     "popover": "Visão rápida de {{name}}"
   },
+  "usage": {
+    "title": "Cor de uso",
+    "mode": {
+      "off": "Desligado",
+      "cpu": "CPU",
+      "memory": "Memória"
+    },
+    "legend": {
+      "warn": "{{percent}}% ou mais",
+      "critical": "{{percent}}% ou mais, crítico"
+    },
+    "level": {
+      "warn": "uso alto",
+      "critical": "uso crítico"
+    }
+  },
   "layers": {
     "title": "Camadas",
     "kind": {
@@ -315,5 +332,15 @@
     "resultFailed": "falhou",
     "tipVerified": "Restauração verificada {{time}}",
     "tipNotVerified": "Restauração não verificada"
+  },
+  "peek": {
+    "title": "Logs: {{name}}",
+    "label": "Logs ao vivo de {{name}}",
+    "follow": "Acompanhar",
+    "close": "Fechar prévia de logs",
+    "lines": "Últimas linhas de log",
+    "waiting": "Aguardando saída",
+    "openFull": "Abrir logs completos",
+    "failed": "Não foi possível abrir o fluxo de logs"
   }
 }

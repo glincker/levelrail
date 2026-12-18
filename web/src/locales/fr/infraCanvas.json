@@ -156,7 +156,8 @@
     "settings": "Paramètres",
     "restarted": "Redémarrage de {{name}}",
     "restartFailed": "Échec du redémarrage",
-    "logsAtFailure": "Logs au moment de l'échec"
+    "logsAtFailure": "Logs au moment de l'échec",
+    "peekLogs": "Aperçu des logs"
   },
   "minimap": {
     "label": "Vue d’ensemble du canevas",
@@ -255,6 +256,22 @@
     "panel": "{{name}} au premier plan",
     "popover": "Aperçu de {{name}}"
   },
+  "usage": {
+    "title": "Teinte d'usage",
+    "mode": {
+      "off": "Désactivé",
+      "cpu": "CPU",
+      "memory": "Mémoire"
+    },
+    "legend": {
+      "warn": "{{percent}} % ou plus",
+      "critical": "{{percent}} % ou plus, critique"
+    },
+    "level": {
+      "warn": "usage élevé",
+      "critical": "usage critique"
+    }
+  },
   "layers": {
     "title": "Calques",
     "kind": {
@@ -315,5 +332,15 @@
     "resultFailed": "échouée",
     "tipVerified": "Restauration vérifiée {{time}}",
     "tipNotVerified": "Restauration non vérifiée"
+  },
+  "peek": {
+    "title": "Logs : {{name}}",
+    "label": "Logs en direct de {{name}}",
+    "follow": "Suivre",
+    "close": "Fermer l'aperçu des logs",
+    "lines": "Dernières lignes de log",
+    "waiting": "En attente de sortie",
+    "openFull": "Ouvrir tous les logs",
+    "failed": "Impossible d'ouvrir le flux de logs"
   }
 }

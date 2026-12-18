@@ -57,7 +57,9 @@ export function classicPathFor(
 }
 
 export function nodeFromSearch(value: unknown): ContextNode | undefined {
-  return parseNode(value)
+  const node = parseNode(value)
+  // A group frame focuses the camera only, it never opens a sheet.
+  return node?.kind === 'group' ? undefined : node
 }
 
 // ref: 62569b757224

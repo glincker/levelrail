@@ -9,6 +9,8 @@ import {
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { VolumeGauge } from './VolumeGauge'
+import { useVolumeUsage } from '../queries/volumeUsage'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -154,6 +156,7 @@ export function AppVolumesEditor({
   const { t } = useTranslation('appFiles')
   const [adding, setAdding] = useState(false)
   const setVolumes = useSetAppVolumes(appName)
+  const { data: usageList } = useVolumeUsage()
   const notifyRestartRequired = useRestartRequiredToast()
   const { register, handleSubmit, formState, reset, setError, setFocus } =
     useForm<NewVolumeFormValues>({
@@ -242,20 +245,32 @@ export function AppVolumesEditor({
             {current.map((v) => (
               <li
                 key={v.name}
-                className="flex items-center justify-between gap-2 py-2 text-sm first:pt-0 last:pb-0"
+                className="space-y-1 py-2 text-sm first:pt-0 last:pb-0"
               >
-                <span className="font-mono">
-                  {v.name}
-                  <span className="ml-2 text-muted-foreground">
-                    {v.container_path}
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono">
+                    {v.name}
+                    <span className="ml-2 text-muted-foreground">
+                      {v.container_path}
+                    </span>
                   </span>
-                </span>
-                <DetachVolumeButton
-                  volume={v}
-                  disabled={setVolumes.isPending}
-                  onConfirm={() => {
-                    removeVolume(v.name)
-                  }}
+                  <DetachVolumeButton
+                    volume={v}
+                    disabled={setVolumes.isPending}
+                    onConfirm={() => {
+                      removeVolume(v.name)
+                    }}
+                  />
+                </div>
+                <VolumeGauge
+                  name={v.name}
+                  usage={
+                    Array.isArray(usageList)
+                      ? usageList.find(
+                          (u) => u.app === appName && u.volume === v.name,
+                        )
+                      : undefined
+                  }
                 />
               </li>
             ))}

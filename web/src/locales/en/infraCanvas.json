@@ -156,7 +156,8 @@
     "settings": "Settings",
     "restarted": "Restarting {{name}}",
     "restartFailed": "Restart failed",
-    "logsAtFailure": "Open logs at failure"
+    "logsAtFailure": "Open logs at failure",
+    "peekLogs": "Peek logs"
   },
   "minimap": {
     "label": "Canvas overview",
@@ -254,6 +255,22 @@
     "panel": "Focused {{name}}",
     "popover": "Quick view of {{name}}"
   },
+  "usage": {
+    "title": "Usage tint",
+    "mode": {
+      "off": "Off",
+      "cpu": "CPU",
+      "memory": "Memory"
+    },
+    "legend": {
+      "warn": "{{percent}}% or more",
+      "critical": "{{percent}}% or more, critical"
+    },
+    "level": {
+      "warn": "high usage",
+      "critical": "critical usage"
+    }
+  },
   "layers": {
     "title": "Layers",
     "kind": {
@@ -314,5 +331,15 @@
     "resultFailed": "failed",
     "tipVerified": "Restore verified {{time}}",
     "tipNotVerified": "Restore not verified"
+  },
+  "peek": {
+    "title": "Logs: {{name}}",
+    "label": "Live logs for {{name}}",
+    "follow": "Follow",
+    "close": "Close log peek",
+    "lines": "Last log lines",
+    "waiting": "Waiting for output",
+    "openFull": "Open full logs",
+    "failed": "Could not open the log stream"
   }
 }

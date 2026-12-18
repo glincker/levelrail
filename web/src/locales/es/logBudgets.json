@@ -42,5 +42,16 @@
     "kib": "{{n}} KiB",
     "mib": "{{n}} MiB",
     "gib": "{{n}} GiB"
-  }
+  },
+  "lineUsage": "Los logs usan {{used}} de {{budget}}",
+  "lineUnlimited": "Los logs usan {{used}}, sin presupuesto",
+  "lineGauge": "Presupuesto de logs usado por {{app}}",
+  "keptDays": "se conservan {{days}} días",
+  "keptHours": "se conservan {{hours}} horas",
+  "changeRetention": "Cambiar retención",
+  "trimConfirmTitle": "¿Recortar los logs de {{app}}?",
+  "trimConfirmBody": "Borra las líneas de log más antiguas de esta app hasta volver a su presupuesto. Las líneas nuevas y las demás apps se conservan. No se puede deshacer.",
+  "trimConfirm": "Recortar logs",
+  "trimPending": "Recortando",
+  "trimFreed": "Se liberaron {{size}}"
 }

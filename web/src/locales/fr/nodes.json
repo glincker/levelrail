@@ -73,36 +73,6 @@
     },
     "afterRunLive": "Exécutez la commande sur la nouvelle machine. La progression apparaît ci-dessous dès que l'agent contacte ce control plane."
   },
-  "move": {
-    "trigger": "Déplacer",
-    "title": "Déplacer \"{{name}}\" vers un autre node",
-    "descriptionApp": "Le déplacement est vérifié à chaque étape et annulé automatiquement si la cible ne peut pas exécuter l'app. Le trafic est retenu pendant le démarrage de la cible.",
-    "descriptionDatabase": "La base de données et son volume de données sont copiés vers la cible et vérifiés avant l'arrêt de l'ancienne copie. Les apps qui l'utilisent sont redémarrées ensuite.",
-    "targetLabel": "Déplacer vers",
-    "automatic": "Automatique (node éligible le moins chargé)",
-    "controlPlane": "control plane",
-    "cordoned": "cordonné",
-    "offline": "hors ligne",
-    "noTargets": "Il n'y a aucun autre node vers lequel déplacer ceci. Ajoutez d'abord un node.",
-    "statefulWarning": "{{name}} a des volumes de données ({{volumes}}), il est donc arrêté pendant leur copie. Attendez-vous à une interruption qui augmente avec la taille des volumes.",
-    "statelessNote": "{{name}} est préparée sur la cible et vérifiée avant l'arrêt de l'ancienne copie, il ne devrait donc y avoir aucune interruption.",
-    "start": "Déplacer",
-    "starting": "Démarrage...",
-    "moving": "Déplacement...",
-    "cancel": "Annuler",
-    "close": "Fermer",
-    "done": "Terminé",
-    "toastSucceeded": "\"{{name}}\" déplacé.",
-    "status": {
-      "running": "Déplacement en cours",
-      "succeeded": "Déplacement terminé",
-      "failed": "Échec du déplacement",
-      "rolled_back": "Déplacement annulé par un rollback"
-    },
-    "failedFallback": "Le déplacement a échoué en cours de route. Consultez les étapes ci-dessus pour la phase en échec.",
-    "rolledBackHint": "{{name}} est toujours sur son node d'origine. Corrigez l'erreur ci-dessus, puis réessayez le déplacement.",
-    "failedHint": "Le déplacement s'est arrêté à la phase marquée en échec. Corrigez la cause, puis relancez le déplacement."
-  },
   "phase": {
     "preflight": "Contrôles préalables",
     "prepull": "Pré-téléchargement de l'image sur le nœud cible",

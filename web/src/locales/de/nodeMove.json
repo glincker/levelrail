@@ -1,0 +1,32 @@
+{
+  "move": {
+    "trigger": "Verschieben",
+    "title": "\"{{name}}\" auf einen anderen Node verschieben",
+    "descriptionApp": "Das Verschieben wird bei jedem Schritt verifiziert und automatisch zurückgerollt, wenn das Ziel die App nicht ausführen kann. Der Traffic wird zurückgehalten, während das Ziel hochkommt.",
+    "descriptionDatabase": "Die Datenbank und ihr Daten-Volume werden auf das Ziel kopiert und verifiziert, bevor die alte Kopie gestoppt wird. Apps, die sie nutzen, werden anschließend neu gestartet.",
+    "targetLabel": "Verschieben nach",
+    "automatic": "Automatisch (am wenigsten ausgelasteter geeigneter Node)",
+    "controlPlane": "Control Plane",
+    "cordoned": "gesperrt",
+    "offline": "offline",
+    "noTargets": "Es gibt keine anderen Nodes, auf die verschoben werden könnte. Fügen Sie zuerst einen Node hinzu.",
+    "statefulWarning": "{{name}} hat Daten-Volumes ({{volumes}}), daher wird es beim Kopieren gestoppt. Rechnen Sie mit einer Ausfallzeit, die mit der Volume-Größe wächst.",
+    "statelessNote": "{{name}} wird auf dem Ziel bereitgestellt und verifiziert, bevor die alte Kopie stoppt, daher sollte es keine Ausfallzeit geben.",
+    "start": "Verschieben",
+    "starting": "Wird gestartet...",
+    "moving": "Wird verschoben...",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "done": "Fertig",
+    "toastSucceeded": "\"{{name}}\" verschoben.",
+    "status": {
+      "running": "Wird verschoben",
+      "succeeded": "Verschieben abgeschlossen",
+      "failed": "Verschieben fehlgeschlagen",
+      "rolled_back": "Verschieben zurückgerollt"
+    },
+    "failedFallback": "Das Verschieben ist auf halbem Weg fehlgeschlagen. Prüfen Sie die Schritte oben auf die fehlgeschlagene Phase.",
+    "rolledBackHint": "{{name}} liegt weiterhin auf seinem ursprünglichen Node. Beheben Sie den obigen Fehler und versuchen Sie das Verschieben dann erneut.",
+    "failedHint": "Das Verschieben stoppte in der als fehlgeschlagen markierten Phase. Beheben Sie die Ursache und starten Sie das Verschieben dann erneut."
+  }
+}

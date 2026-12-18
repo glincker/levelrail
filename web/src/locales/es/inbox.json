@@ -138,8 +138,23 @@
       "redeployLastGood": "Redesplegar última correcta",
       "confirmRedeploy": "Confirmar redespliegue",
       "confirmRetry": "Confirmar reintento",
-      "pendingApproval": "El redespliegue de {{app}} está pendiente de aprobación."
-    }
+      "pendingApproval": "El redespliegue de {{app}} está pendiente de aprobación.",
+      "ack": "Confirmar",
+      "ackedShort": "Confirmada",
+      "acked": "Alerta confirmada.",
+      "ackFailed": "No se pudo confirmar. No cambió nada.",
+      "snooze": "Silenciar 1 h",
+      "snoozedShort": "Silenciada",
+      "snoozed": "Alerta silenciada durante 1 hora.",
+      "snoozeFailed": "No se pudo silenciar. No cambió nada.",
+      "snoozeReason": "Silenciada desde la bandeja",
+      "openApp": "Abrir app",
+      "actions": "Acciones: {{title}}"
+    },
+    "appFilter": "App: {{name}}",
+    "clearAppFilter": "Quitar el filtro de {{name}}",
+    "filteredLoadMore": "Cargar más",
+    "filteredMoreBody": "No hay nada de esta app en las alertas cargadas. Las más antiguas podrían coincidir."
   },
   "certCard": {
     "domain": "Dominio",

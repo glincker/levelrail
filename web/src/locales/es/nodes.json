@@ -73,36 +73,6 @@
     },
     "afterRunLive": "Ejecuta el comando en la máquina nueva. El progreso aparece abajo en cuanto el agente contacte este plano de control."
   },
-  "move": {
-    "trigger": "Mover",
-    "title": "Mover \"{{name}}\" a otro nodo",
-    "descriptionApp": "El movimiento se verifica en cada paso y se revierte automáticamente si el destino no puede ejecutar la app. El tráfico queda en espera mientras el destino arranca.",
-    "descriptionDatabase": "La base de datos y su volumen de datos se copian al destino y se verifican antes de detener la copia anterior. Las apps que la usan se reinician después.",
-    "targetLabel": "Mover a",
-    "automatic": "Automático (nodo elegible con menos carga)",
-    "controlPlane": "plano de control",
-    "cordoned": "acordonado",
-    "offline": "sin conexión",
-    "noTargets": "No hay otros nodos a los que mover esto. Añade un nodo primero.",
-    "statefulWarning": "{{name}} tiene volúmenes de datos ({{volumes}}), por lo que se detiene mientras se copian. Espera un tiempo de inactividad que crece con el tamaño del volumen.",
-    "statelessNote": "{{name}} se prepara en el destino y se verifica antes de detener la copia anterior, así que no debería haber tiempo de inactividad.",
-    "start": "Mover",
-    "starting": "Iniciando...",
-    "moving": "Moviendo...",
-    "cancel": "Cancelar",
-    "close": "Cerrar",
-    "done": "Listo",
-    "toastSucceeded": "\"{{name}}\" se movió.",
-    "status": {
-      "running": "Moviendo",
-      "succeeded": "Movimiento completo",
-      "failed": "El movimiento falló",
-      "rolled_back": "Movimiento revertido"
-    },
-    "failedFallback": "El movimiento falló a medio camino. Revisa los pasos de arriba para ver la fase que falló.",
-    "rolledBackHint": "{{name}} sigue en su nodo original. Corrige el error de arriba y vuelve a intentar el movimiento.",
-    "failedHint": "El movimiento se detuvo en la fase marcada como fallida. Corrige la causa y vuelve a iniciar el movimiento."
-  },
   "phase": {
     "preflight": "Comprobaciones previas",
     "prepull": "Descargando la imagen previamente en el nodo de destino",

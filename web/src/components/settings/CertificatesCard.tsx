@@ -13,6 +13,7 @@ import {
   CardDescription,
   CardAction,
 } from '@/components/ui/card'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useCertificates } from '@/queries/certificates'
@@ -92,9 +93,11 @@ export function CertificatesCard({
   )
   const list =
     certificates.length === 0 ? (
-      <p className="text-sm text-muted-foreground">
-        No certificates issued yet.
-      </p>
+      <EmptyState
+        compact
+        icon={<ShieldCheckGlassIcon className="size-5" />}
+        title="No certificates issued yet."
+      />
     ) : (
       certificates.map((cert) => (
         <CertificateRow key={cert.domain} cert={cert} />

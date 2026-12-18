@@ -82,6 +82,8 @@ interface Props {
   onBadgeOpen?: (domainId: string) => void
   // Arrow keys nudge the card only while the map is editable; otherwise they pan the map.
   nudge?: boolean
+  // Usage layer: tints the card when its CPU or memory is past a pressure step.
+  pressure?: 'warn' | 'critical'
 }
 
 function InfraCanvasNodeBase({
@@ -109,6 +111,7 @@ function InfraCanvasNodeBase({
   badgePort,
   onBadgeOpen,
   nudge = true,
+  pressure,
 }: Props) {
   const { t } = useTranslation(['infraCanvas', 'canvas'])
   const drag = useRef<{
@@ -209,7 +212,7 @@ function InfraCanvasNodeBase({
           type="button"
           data-node-id={node.id}
           title={node.label}
-          aria-label={`${t(`kind.${node.kind}`)} ${node.label}, ${healthLabel}`}
+          aria-label={`${t(`kind.${node.kind}`)} ${node.label}, ${healthLabel}${pressure ? `, ${t(`usage.level.${pressure}`)}` : ''}`}
           aria-pressed={selected}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -224,6 +227,12 @@ function InfraCanvasNodeBase({
             active &&
               !selected &&
               cn(TONE.accent.border, 'ring-2 ring-tone-accent-border'),
+            pressure && [
+              pressure === 'critical' ? TONE.danger.soft : TONE.warning.soft,
+              pressure === 'critical'
+                ? TONE.danger.border
+                : TONE.warning.border,
+            ],
             node.draft && 'border-dashed',
             node.removed && [
               'border-dashed',

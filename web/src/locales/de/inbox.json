@@ -138,8 +138,23 @@
       "redeployLastGood": "Letzten guten Stand deployen",
       "confirmRedeploy": "Deployment bestätigen",
       "confirmRetry": "Wiederholen bestätigen",
-      "pendingApproval": "Das erneute Deployment von {{app}} wartet auf Freigabe."
-    }
+      "pendingApproval": "Das erneute Deployment von {{app}} wartet auf Freigabe.",
+      "ack": "Bestätigen",
+      "ackedShort": "Bestätigt",
+      "acked": "Alarm bestätigt.",
+      "ackFailed": "Bestätigen fehlgeschlagen. Nichts wurde geändert.",
+      "snooze": "1 Std. stummschalten",
+      "snoozedShort": "Stummgeschaltet",
+      "snoozed": "Alarm für 1 Stunde stummgeschaltet.",
+      "snoozeFailed": "Stummschalten fehlgeschlagen. Nichts wurde geändert.",
+      "snoozeReason": "Aus dem Posteingang stummgeschaltet",
+      "openApp": "App öffnen",
+      "actions": "Aktionen: {{title}}"
+    },
+    "appFilter": "App: {{name}}",
+    "clearAppFilter": "Filter für {{name}} entfernen",
+    "filteredLoadMore": "Mehr laden",
+    "filteredMoreBody": "Bisher geladene Alarme enthalten nichts von dieser App. Ältere könnten passen."
   },
   "certCard": {
     "domain": "Domain",

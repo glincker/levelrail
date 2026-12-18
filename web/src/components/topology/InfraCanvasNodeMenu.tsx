@@ -15,6 +15,7 @@ import { useRestartApp } from '@/queries/apps'
 import type { ProjectTopologyNode } from '../../types/projectTopology'
 import type { InspectorTab } from '../canvas/inspector/inspectorTabs'
 import { failureWindow } from '../../lib/canvasFlows'
+import { InfraCanvasLogPeek } from './InfraCanvasLogPeek'
 
 const ITEM =
   'flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-hidden select-none data-highlighted:bg-foreground/[0.06] data-highlighted:text-foreground [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground'
@@ -39,6 +40,10 @@ export function InfraCanvasNodeMenu({
   const navigate = useNavigate()
   const restart = useRestartApp()
   const [target, setTarget] = useState<ProjectTopologyNode | null>(null)
+  const [peek, setPeek] = useState<{
+    app: string
+    anchor: Element | null
+  } | null>(null)
   const app = target?.kind === 'app' && !target.draft ? target.label : null
 
   return (
@@ -108,6 +113,20 @@ export function InfraCanvasNodeMenu({
                     <ContextMenu.Item
                       className={ITEM}
                       onClick={() =>
+                        setPeek({
+                          app,
+                          anchor: document.querySelector(
+                            `[data-node-id="${CSS.escape(target.id)}"]`,
+                          ),
+                        })
+                      }
+                    >
+                      <TerminalGlassIcon aria-hidden="true" />
+                      {t('menu.peekLogs')}
+                    </ContextMenu.Item>
+                    <ContextMenu.Item
+                      className={ITEM}
+                      onClick={() =>
                         void navigate({
                           to: '/apps/$name/deploys',
                           params: { name: app },
@@ -165,6 +184,13 @@ export function InfraCanvasNodeMenu({
           </ContextMenu.Popup>
         </ContextMenu.Positioner>
       </ContextMenu.Portal>
+      {peek ? (
+        <InfraCanvasLogPeek
+          app={peek.app}
+          anchor={peek.anchor}
+          onClose={() => setPeek(null)}
+        />
+      ) : null}
     </ContextMenu.Root>
   )
 }

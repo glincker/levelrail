@@ -1,0 +1,19 @@
+{
+  "pressure": {
+    "disk": "Disco",
+    "memory": "Memória",
+    "heartbeat": "Heartbeat",
+    "never": "nunca",
+    "secondsAgo_one": "há {{count}} s",
+    "secondsAgo_other": "há {{count}} s",
+    "minutesAgo_one": "há {{count}} min",
+    "minutesAgo_other": "há {{count}} min",
+    "hoursAgo_one": "há {{count}} h",
+    "hoursAgo_other": "há {{count}} h",
+    "alertMe": "Avisar-me",
+    "alertOn": "Alerta de disco ativo",
+    "alertEnabled": "Alerta de disco ativado",
+    "alertBannerNoPct": "Avisar-me quando o disco de um nó estiver quase cheio",
+    "alertError": "Não foi possível ativar o alerta de disco"
+  }
+}

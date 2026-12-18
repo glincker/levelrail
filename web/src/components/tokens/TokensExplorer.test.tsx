@@ -25,6 +25,9 @@ vi.mock('../../hooks/useIsRoot', () => ({ useIsRoot: () => true }))
 vi.mock('../../hooks/useTokenExpiryPolicy', () => ({
   useTokenExpiryPolicy: () => ({ soonDays: 14, windows: null, grace: null }),
 }))
+vi.mock('../CreateTokenDialog', () => ({
+  CreateTokenDialog: () => <button type="button">create-token</button>,
+}))
 vi.mock('../RevokeTokenDialog', () => ({
   RevokeTokenDialog: () => <button type="button">row-revoke</button>,
 }))
@@ -174,6 +177,14 @@ afterEach(() => {
 
 const emergency = (n: number) =>
   Array.from({ length: n }, (_, i) => tok(i, 'emergency (host)'))
+
+describe('empty account', () => {
+  it('offers one create action when no token exists', async () => {
+    renderExplorer()
+    expect(await screen.findByText('No API tokens yet')).toBeVisible()
+    expect(screen.getByRole('button', { name: 'create-token' })).toBeVisible()
+  })
+})
 
 describe('grouped view', () => {
   it('collapses big groups, keeps small ones open, loads rows on expand', async () => {

@@ -42,5 +42,16 @@
     "kib": "{{n}} KiB",
     "mib": "{{n}} MiB",
     "gib": "{{n}} GiB"
-  }
+  },
+  "lineUsage": "Logs use {{used}} of {{budget}}",
+  "lineUnlimited": "Logs use {{used}}, no budget set",
+  "lineGauge": "Log budget used by {{app}}",
+  "keptDays": "kept {{days}} days",
+  "keptHours": "kept {{hours}} hours",
+  "changeRetention": "Change retention",
+  "trimConfirmTitle": "Trim the logs of {{app}}?",
+  "trimConfirmBody": "Deletes the oldest stored log lines of this app until it is back under its budget. Newer lines and other apps are kept. This cannot be undone.",
+  "trimConfirm": "Trim logs",
+  "trimPending": "Trimming",
+  "trimFreed": "Freed {{size}}"
 }

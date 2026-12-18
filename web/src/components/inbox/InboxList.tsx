@@ -16,6 +16,7 @@ import type { InboxRow } from '../../lib/inboxManage'
 import { formatAge } from '../../lib/format'
 import { appListQueryOptions } from '../../queries/apps'
 import { databaseListQueryOptions } from '../../queries/databases'
+import { InboxAlertActions } from './InboxAlertActions'
 import { InboxRowAction } from './InboxRowAction'
 import { InboxRowLogo } from './InboxRowLogo'
 import { SignInDecision } from './SignInDecision'
@@ -274,6 +275,11 @@ function EntryRow({
         {/* Keyed by entry so an armed confirm never carries to another row. */}
         <InboxRowAction key={e.id} entry={e} onDismiss={p.onDismiss} />
       </div>
+      {e.kind === 'alert' && !e.archived && !e.resolved ? (
+        <div className="px-3 pb-2.5 pl-12">
+          <InboxAlertActions key={e.id} entry={e} />
+        </div>
+      ) : null}
       {e.action?.type === 'signIn' && !e.archived ? (
         <div className="px-3 pb-2.5 pl-12">
           <SignInDecision id={e.action.approvalId} />

@@ -13,7 +13,11 @@ interface Props {
   lod: CanvasLod
 }
 
-// The inbox has no resource filter param, so apps link to their own alerts tab.
+// Counter scaled by the canvas zoom so the dot is 10 screen px at any zoom (zoom 0.33 included);
+// smaller is too tiny to see or hit. Literal class so Tailwind can generate it.
+const COMPACT_DOT_SIZE = 'size-[calc(10px/var(--canvas-scale,1))]'
+
+// Click opens the inbox filtered to this resource, so the fire lands on the fire.
 export function InfraCanvasAlertBadge({ node, lod }: Props) {
   const { t } = useTranslation('infraCanvas')
   const counts = useFiringAlertCounts()
@@ -26,45 +30,33 @@ export function InfraCanvasAlertBadge({ node, lod }: Props) {
         : 0
   if (count === 0 || node.draft || node.removed) return null
   const label = t('alerts.firing', { count, name: node.label })
+  const app = node.kind === 'database' ? `database:${node.label}` : node.label
+  const stop = (e: React.SyntheticEvent) => {
+    e.stopPropagation()
+  }
+  const link = (children: React.ReactNode, className: string) => (
+    <Link
+      to="/inbox"
+      search={{ app }}
+      aria-label={label}
+      title={label}
+      onPointerDown={stop}
+      onClick={stop}
+      className={className}
+    >
+      {children}
+    </Link>
+  )
   if (lod !== 'full') {
-    return (
-      <span
-        className={cn(
-          // Counter scaled so the dot stays about 6 CSS px on screen at any zoom.
-          'pointer-events-none absolute -right-0.5 -top-0.5 size-[max(0.375rem,calc(6px/var(--canvas-scale,1)))] rounded-full',
-          TONE.danger.solid,
-        )}
-      >
-        <span className="sr-only">{label}</span>
-      </span>
+    return link(
+      <span className="sr-only">{label}</span>,
+      cn(
+        'absolute -right-0.5 -top-0.5 z-10 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        COMPACT_DOT_SIZE,
+        TONE.danger.solid,
+      ),
     )
   }
-  const link = (
-    children: React.ReactNode,
-    className: string,
-  ): React.ReactNode =>
-    node.kind === 'app' ? (
-      <Link
-        to="/apps/$name/alerts"
-        params={{ name: node.label }}
-        aria-label={label}
-        title={label}
-        onPointerDown={(e) => e.stopPropagation()}
-        className={className}
-      >
-        {children}
-      </Link>
-    ) : (
-      <Link
-        to="/alerts"
-        aria-label={label}
-        title={label}
-        onPointerDown={(e) => e.stopPropagation()}
-        className={className}
-      >
-        {children}
-      </Link>
-    )
   return link(
     <>
       <BellRingGlassIcon className="size-3" aria-hidden="true" />

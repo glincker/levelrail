@@ -47,6 +47,16 @@
   "volumes": {
     "emptyTitle": "Keine Volumes",
     "empty": "Daten, die im Container geschrieben werden, gehen beim erneuten Deployment verloren.",
-    "add": "Volume hinzufügen"
+    "add": "Volume hinzufügen",
+    "gauge": {
+      "barLabel": "Füllstand von {{name}}",
+      "used": "{{size}} belegt",
+      "ofBudget": "{{percent}} % des Budgets",
+      "ofDisk": "{{percent}} % des Node-Datenträgers",
+      "warn": "Wird voll",
+      "critical": "Fast voll",
+      "stale": "Letzte Messung ist alt",
+      "unmeasured": "Noch nicht gemessen"
+    }
   }
 }

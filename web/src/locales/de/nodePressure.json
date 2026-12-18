@@ -1,0 +1,19 @@
+{
+  "pressure": {
+    "disk": "Festplatte",
+    "memory": "Speicher",
+    "heartbeat": "Heartbeat",
+    "never": "nie",
+    "secondsAgo_one": "vor {{count}} s",
+    "secondsAgo_other": "vor {{count}} s",
+    "minutesAgo_one": "vor {{count}} Min.",
+    "minutesAgo_other": "vor {{count}} Min.",
+    "hoursAgo_one": "vor {{count}} Std.",
+    "hoursAgo_other": "vor {{count}} Std.",
+    "alertMe": "Benachrichtigen",
+    "alertOn": "Datenträger-Alarm an",
+    "alertEnabled": "Datenträger-Alarm eingeschaltet",
+    "alertBannerNoPct": "Benachrichtigen, wenn ein Node-Datenträger fast voll ist",
+    "alertError": "Datenträger-Alarm konnte nicht eingeschaltet werden"
+  }
+}

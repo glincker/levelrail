@@ -41,5 +41,16 @@
     "kib": "{{n}} KiB",
     "mib": "{{n}} MiB",
     "gib": "{{n}} GiB"
-  }
+  },
+  "lineUsage": "ログは {{budget}} 中 {{used}} 使用",
+  "lineUnlimited": "ログは {{used}} 使用、予算なし",
+  "lineGauge": "{{app}} のログ予算の使用量",
+  "keptDays": "{{days}} 日間保持",
+  "keptHours": "{{hours}} 時間保持",
+  "changeRetention": "保持期間を変更",
+  "trimConfirmTitle": "{{app}} のログを削減しますか?",
+  "trimConfirmBody": "このアプリの最も古い保存ログ行を、予算内に戻るまで削除します。新しい行と他のアプリは保持されます。元に戻せません。",
+  "trimConfirm": "ログを削減",
+  "trimPending": "削減中",
+  "trimFreed": "{{size}} を解放しました"
 }

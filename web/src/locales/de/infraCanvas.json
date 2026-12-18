@@ -156,7 +156,8 @@
     "settings": "Einstellungen",
     "restarted": "{{name}} wird neu gestartet",
     "restartFailed": "Neustart fehlgeschlagen",
-    "logsAtFailure": "Logs zum Fehlerzeitpunkt"
+    "logsAtFailure": "Logs zum Fehlerzeitpunkt",
+    "peekLogs": "Logs ansehen"
   },
   "minimap": {
     "label": "Canvas-Übersicht",
@@ -254,6 +255,22 @@
     "panel": "{{name}} im Fokus",
     "popover": "Kurzansicht von {{name}}"
   },
+  "usage": {
+    "title": "Auslastungsfärbung",
+    "mode": {
+      "off": "Aus",
+      "cpu": "CPU",
+      "memory": "Speicher"
+    },
+    "legend": {
+      "warn": "ab {{percent}} %",
+      "critical": "ab {{percent}} %, kritisch"
+    },
+    "level": {
+      "warn": "hohe Auslastung",
+      "critical": "kritische Auslastung"
+    }
+  },
   "layers": {
     "title": "Ebenen",
     "kind": {
@@ -314,5 +331,15 @@
     "resultFailed": "fehlgeschlagen",
     "tipVerified": "Wiederherstellung geprüft {{time}}",
     "tipNotVerified": "Wiederherstellung nicht geprüft"
+  },
+  "peek": {
+    "title": "Logs: {{name}}",
+    "label": "Live-Logs für {{name}}",
+    "follow": "Folgen",
+    "close": "Log-Vorschau schließen",
+    "lines": "Letzte Logzeilen",
+    "waiting": "Warte auf Ausgabe",
+    "openFull": "Alle Logs öffnen",
+    "failed": "Log-Stream konnte nicht geöffnet werden"
   }
 }

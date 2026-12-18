@@ -47,6 +47,16 @@
   "volumes": {
     "emptyTitle": "Nenhum volume",
     "empty": "Os dados gravados dentro do contêiner são perdidos ao reimplantar.",
-    "add": "Adicionar volume"
+    "add": "Adicionar volume",
+    "gauge": {
+      "barLabel": "Ocupação de {{name}}",
+      "used": "{{size}} usados",
+      "ofBudget": "{{percent}}% do orçamento",
+      "ofDisk": "{{percent}}% do disco do nó",
+      "warn": "Ficando cheio",
+      "critical": "Quase cheio",
+      "stale": "A última leitura é antiga",
+      "unmeasured": "Ainda não medido"
+    }
   }
 }

@@ -155,7 +155,8 @@
     "settings": "設定",
     "restarted": "{{name}} を再起動中",
     "restartFailed": "再起動に失敗しました",
-    "logsAtFailure": "失敗時のログを開く"
+    "logsAtFailure": "失敗時のログを開く",
+    "peekLogs": "ログをのぞく"
   },
   "minimap": {
     "label": "キャンバスの全体図",
@@ -252,6 +253,22 @@
     "panel": "{{name}} にフォーカス",
     "popover": "{{name}} のクイックビュー"
   },
+  "usage": {
+    "title": "使用率の色分け",
+    "mode": {
+      "off": "オフ",
+      "cpu": "CPU",
+      "memory": "メモリ"
+    },
+    "legend": {
+      "warn": "{{percent}}% 以上",
+      "critical": "{{percent}}% 以上(重大)"
+    },
+    "level": {
+      "warn": "使用率が高い",
+      "critical": "使用率が重大"
+    }
+  },
   "layers": {
     "title": "レイヤー",
     "kind": {
@@ -309,5 +326,15 @@
     "resultFailed": "失敗",
     "tipVerified": "リストア検証済み {{time}}",
     "tipNotVerified": "リストア未検証"
+  },
+  "peek": {
+    "title": "ログ: {{name}}",
+    "label": "{{name}} のライブログ",
+    "follow": "追従",
+    "close": "ログプレビューを閉じる",
+    "lines": "最新のログ行",
+    "waiting": "出力を待っています",
+    "openFull": "ログ全体を開く",
+    "failed": "ログストリームを開けませんでした"
   }
 }

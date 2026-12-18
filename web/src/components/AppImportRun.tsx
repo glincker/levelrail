@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -12,6 +12,20 @@ import {
   type AppImportItem,
   type AppImportSession,
 } from '../queries/appImport'
+import { useExperimentalFeatures } from '../hooks/useExperimental'
+import { formatDate } from '../lib/formatDate'
+import {
+  dominantProjectId,
+  groupOncePerRun,
+  importGroupName,
+  summarizeImport,
+} from '../lib/appImportSummary'
+import { useAppListOptional } from '../queries/apps'
+import {
+  fetchProjectGroups,
+  useCreateProjectGroup,
+  useSetProjectGroupMembers,
+} from '../queries/projectGroups'
 import { MigrationLiveProgress } from './MigrationLiveProgress'
 import { isStaged, stateVariant } from './appImportFormat'
 
@@ -97,6 +111,110 @@ function ItemRow({
         </p>
       ) : null}
     </li>
+  )
+}
+
+function ImportSummary({ session }: { session: AppImportSession }) {
+  const { t } = useTranslation('migration')
+  const navigate = useNavigate()
+  const canvasOn = useExperimentalFeatures().includes('canvas')
+  const apps = useAppListOptional()
+  const summary = summarizeImport(session.items)
+  const names = summary.created.map((i) => i.target ?? i.name)
+  const projectOf = new Map(
+    (Array.isArray(apps.data) ? apps.data : []).map(
+      (a) => [a.name, a.project_id] as const,
+    ),
+  )
+  const projectId = dominantProjectId(names, projectOf)
+  const createGroup = useCreateProjectGroup(projectId)
+  const setMembers = useSetProjectGroupMembers(projectId)
+  const [opening, setOpening] = useState(false)
+
+  const open = async () => {
+    if (projectId === '') {
+      void navigate({ to: '/apps' })
+      return
+    }
+    setOpening(true)
+    try {
+      let groupId = ''
+      if (canvasOn) {
+        const label =
+          importGroupName(summary.created) ||
+          t('appImport.run.summary.groupFallback', {
+            date: formatDate(new Date()),
+          })
+        const members = names.map((name) => ({ kind: 'app' as const, name }))
+        groupId = await groupOncePerRun(session.id, async () => {
+          const existing = (await fetchProjectGroups(projectId)).find(
+            (g) =>
+              g.name === label &&
+              members.every((m) => g.members.some((x) => x.name === m.name)),
+          )
+          if (existing) return existing.id
+          const g = await createGroup.mutateAsync(label)
+          await setMembers.mutateAsync({ id: g.id, members })
+          return g.id
+        })
+      }
+      void navigate({
+        to: '/projects/$id',
+        params: { id: projectId },
+        search: canvasOn
+          ? {
+              view: 'canvas',
+              ...(groupId ? { node: `group:${groupId}` } : {}),
+            }
+          : {},
+      })
+    } catch (e) {
+      toast.add({
+        title: e instanceof Error ? e.message : String(e),
+        type: 'error',
+      })
+    } finally {
+      setOpening(false)
+    }
+  }
+
+  return (
+    <section
+      aria-label={t('appImport.run.summary.title')}
+      className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md border p-3 text-sm"
+    >
+      <p className="font-medium">
+        {t('appImport.run.summary.created', { count: summary.created.length })}
+      </p>
+      {summary.failed.length > 0 ? (
+        <p className="text-muted-foreground">
+          {t('appImport.run.summary.failed', { count: summary.failed.length })}
+        </p>
+      ) : null}
+      <p className="text-muted-foreground">
+        {t('appImport.run.summary.carried', {
+          volumes: summary.volumes,
+          env: summary.envVars,
+        })}
+      </p>
+      <Button
+        className="ml-auto"
+        disabled={opening}
+        onClick={() => void open()}
+      >
+        {t('appImport.run.summary.openMap')}
+      </Button>
+      {summary.failed.length > 0 ? (
+        <ul className="w-full space-y-0.5 text-xs text-muted-foreground">
+          {summary.failed.map((i) => (
+            <li key={i.source_id} className="break-words">
+              {i.name}
+              {i.reason ? `: ${i.reason}` : ''}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
   )
 }
 
@@ -209,6 +327,11 @@ export function AppImportRun({
           )
         ) : null}
       </div>
+      {!verifyView &&
+      !busy &&
+      summarizeImport(session.items).created.length > 0 ? (
+        <ImportSummary session={session} />
+      ) : null}
       <MigrationLiveProgress
         session={session}
         verifyView={verifyView}

@@ -73,36 +73,6 @@
     },
     "afterRunLive": "Run the command on the new machine. Progress appears below as soon as the agent contacts this control plane."
   },
-  "move": {
-    "trigger": "Move",
-    "title": "Move \"{{name}}\" to another node",
-    "descriptionApp": "The move is verified at each step and rolled back automatically if the target can't run the app. Traffic is held while the target comes up.",
-    "descriptionDatabase": "The database and its data volume are copied to the target and verified before the old copy is stopped. Apps that use it are restarted afterwards.",
-    "targetLabel": "Move to",
-    "automatic": "Automatic (least loaded eligible node)",
-    "controlPlane": "control plane",
-    "cordoned": "cordoned",
-    "offline": "offline",
-    "noTargets": "There are no other nodes to move this to. Add a node first.",
-    "statefulWarning": "{{name}} has data volumes ({{volumes}}), so it is stopped while they are copied. Expect downtime that grows with volume size.",
-    "statelessNote": "{{name}} is staged on the target and verified before the old copy stops, so there should be no downtime.",
-    "start": "Move",
-    "starting": "Starting...",
-    "moving": "Moving...",
-    "cancel": "Cancel",
-    "close": "Close",
-    "done": "Done",
-    "toastSucceeded": "\"{{name}}\" moved.",
-    "status": {
-      "running": "Moving",
-      "succeeded": "Move complete",
-      "failed": "Move failed",
-      "rolled_back": "Move rolled back"
-    },
-    "failedFallback": "The move failed partway through. Check the steps above for the phase that failed.",
-    "rolledBackHint": "{{name}} is still on its original node. Fix the error above, then try the move again.",
-    "failedHint": "The move stopped at the phase marked failed. Fix the cause, then start the move again."
-  },
   "phase": {
     "preflight": "Preflight checks",
     "prepull": "Pre-pulling the image on the target",

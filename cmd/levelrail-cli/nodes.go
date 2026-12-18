@@ -71,6 +71,8 @@ func runNodes(prog string, args []string, stdout, stderr io.Writer, lookupEnv fu
 		return runNodesMetrics(prog, rest, stdout, stderr, lookupEnv)
 	case "thresholds":
 		return runNodesThresholds(prog, rest, stdout, stderr, lookupEnv)
+	case "pressure":
+		return runNodesPressure(prog, rest, stdout, stderr, lookupEnv)
 	case "resource-usage":
 		return runNodesResourceUsage(prog, rest, stdout, stderr, lookupEnv)
 	case "capacity-forecast":
@@ -224,6 +226,7 @@ func nodesUsage(prog string) string {
   %[1]s nodes doctor <id> [flags]                                   run docker, disk, clock, port, cert, heartbeat and version checks
   %[1]s nodes version-skew [flags]                                  compare agent versions with the control plane and print an upgrade order
   %[1]s nodes metrics <id> --metric NAME [flags]                     query a node's metric time series
+  %[1]s nodes pressure [flags]                                       show disk, memory and heartbeat age per node
   %[1]s nodes resource-usage [flags]                                 show every node's latest CPU/memory/disk usage, plus a fleet rollup
   %[1]s nodes capacity-forecast <id> [flags]                        project disk/memory usage forward, roughly how many days until full
   %[1]s nodes capacity <node> [flags]                               show disk, inode, memory and swap headroom against thresholds

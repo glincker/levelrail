@@ -131,8 +131,23 @@
       "redeployLastGood": "重新部署上一个正常版本",
       "confirmRedeploy": "确认重新部署",
       "confirmRetry": "确认重试",
-      "pendingApproval": "{{app}} 的重新部署正在等待审批。"
-    }
+      "pendingApproval": "{{app}} 的重新部署正在等待审批。",
+      "ack": "确认",
+      "ackedShort": "已确认",
+      "acked": "告警已确认。",
+      "ackFailed": "确认失败，未做任何更改。",
+      "snooze": "静音 1 小时",
+      "snoozedShort": "已静音",
+      "snoozed": "告警已静音 1 小时。",
+      "snoozeFailed": "静音失败，未做任何更改。",
+      "snoozeReason": "从收件箱静音",
+      "openApp": "打开应用",
+      "actions": "操作：{{title}}"
+    },
+    "appFilter": "应用: {{name}}",
+    "clearAppFilter": "清除 {{name}} 的筛选",
+    "filteredLoadMore": "加载更多",
+    "filteredMoreBody": "已加载的告警中没有此应用的内容，更早的告警可能匹配。"
   },
   "certCard": {
     "domain": "域名",
