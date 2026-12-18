@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.8.1](https://github.com/glincker/levelrail/compare/v1.8.0...v1.8.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* Cloudflare hub drift badge type error from the zone badge change ([2034030](https://github.com/glincker/levelrail/commit/2034030e675b5314f5472597a866d8721c3aaec1))
+* Cloudflare hub zone badges passed the whole drift object instead of the count ([d406453](https://github.com/glincker/levelrail/commit/d406453953f6e6ab8a392a216c0d109a208a043c)), closes [#2042](https://github.com/glincker/levelrail/issues/2042)
+* Cloudflare hub zone badges passed the whole drift object instead of the count (React error [#31](https://github.com/glincker/levelrail/issues/31) on /hubs/cloudflare) ([#2043](https://github.com/glincker/levelrail/issues/2043)) ([d406453](https://github.com/glincker/levelrail/commit/d406453953f6e6ab8a392a216c0d109a208a043c))
+* Levelrail v1.8.1, Cloudflare hub drift badge type fix ([#2047](https://github.com/glincker/levelrail/issues/2047)) ([2034030](https://github.com/glincker/levelrail/commit/2034030e675b5314f5472597a866d8721c3aaec1))
+
 ## [1.8.0](https://github.com/glincker/levelrail/compare/v1.7.7...v1.8.0) (2026-12-17)
 
 
