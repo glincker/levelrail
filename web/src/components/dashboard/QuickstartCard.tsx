@@ -18,6 +18,11 @@ import { Summary } from '@/components/ui/summary'
 const ghost =
   'rounded px-1.5 py-0.5 text-xs text-muted-foreground hover:text-foreground pointer-coarse:min-h-10'
 
+// The API still names the old Git settings path, which no longer has a page.
+const HREF_ALIASES: Record<string, string> = {
+  '/settings/git': '/settings/git-connections',
+}
+
 export function QuickstartCardView({
   data,
   onAction,
@@ -103,7 +108,7 @@ export function QuickstartCardView({
                 </button>
                 {s.href ? (
                   <Link
-                    to={s.href}
+                    to={HREF_ALIASES[s.href] ?? s.href}
                     className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-foreground underline-offset-2 hover:underline pointer-coarse:min-h-10"
                   >
                     {t(`quickstart.cta.${s.id}`)}

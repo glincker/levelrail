@@ -226,7 +226,7 @@ func (rt *Router) buildQuickstart(r *http.Request, userID string, p quickstartPr
 		s := quickstartStep{ID: id, Skipped: slices.Contains(p.Skipped, id), Optional: id == quickstartConnectHub}
 		switch id {
 		case quickstartConnect:
-			s.Done, s.Href = f.gitConnected || f.anyApp, "/settings/git"
+			s.Done, s.Href = f.gitConnected || f.anyApp, "/settings/git-connections"
 		case quickstartFirstApp:
 			s.Done, s.Href = f.deployed, "/apps/new"
 		case quickstartOpenApp:

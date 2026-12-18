@@ -101,4 +101,14 @@ describe('QuickstartCard', () => {
       )
     })
   })
+
+  it('points the connect step at the Git connections page', async () => {
+    const steps = base.steps.map((st) =>
+      st.id === 'connect_source' ? { ...st, done: false } : st,
+    )
+    mockFetch(Response.json({ ...base, steps }))
+    renderCard()
+    const link = await screen.findByRole('link', { name: /Connect/ })
+    expect(link.getAttribute('href')).toBe('/settings/git-connections')
+  })
 })
