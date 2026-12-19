@@ -321,3 +321,44 @@ func TestMaybeAutoRollbackOnSLOBurn_Rearm_NewDeployAfterAction_FiresAgain(t *tes
 		t.Errorf("history.entries after second, genuinely new incident = %d, want 2", len(history.entries))
 	}
 }
+
+type auditingSLOStore struct {
+	fakeSLOAutoRollbackStore
+	audits []store.AuditEntry
+}
+
+func (f *auditingSLOStore) SaveAuditEntry(_ context.Context, e store.AuditEntry) error {
+	f.audits = append(f.audits, e)
+	return nil
+}
+
+func TestAutoRollbackSurvivesRestartAndIsAudited(t *testing.T) {
+	mk := func(attempts []store.DeployAttempt) *auditingSLOStore {
+		return &auditingSLOStore{fakeSLOAutoRollbackStore: fakeSLOAutoRollbackStore{fakeAutoRollbackStore: fakeAutoRollbackStore{
+			svc:      store.DesiredService{Name: "web", Image: "web:v2", AutoRollbackOnCrashloop: true, AutoRollbackOnSLOBurn: store.AutoRollbackSLOBurnAuto},
+			attempts: attempts,
+		}}}
+	}
+	t.Run("newest attempt is an auto rollback: no second rollback", func(t *testing.T) {
+		st := mk([]store.DeployAttempt{
+			{Image: "web:v2", Source: store.DeployAttemptSourceAutoRollback, Status: store.DeployAttemptStatusSucceeded},
+			{Image: "web:v3", Status: store.DeployAttemptStatusSucceeded},
+			{Image: "web:v1", Status: store.DeployAttemptStatusSucceeded},
+		})
+		MaybeAutoRollback(context.Background(), st, &fakeAutoRollbackNudger{}, NewAutoRollbackTracker(), "service:web", nil)
+		MaybeAutoRollbackOnSLOBurn(context.Background(), st, nil, &fakeAutoRollbackNudger{}, NewAutoRollbackTracker(), sloBurnTestRule(), "", nil)
+		if len(st.savedServices) != 0 || len(st.audits) != 0 {
+			t.Fatalf("rolled back again: saves=%d audits=%d", len(st.savedServices), len(st.audits))
+		}
+	})
+	t.Run("a rollback writes one audit row", func(t *testing.T) {
+		st := mk([]store.DeployAttempt{
+			{Image: "web:v2", Status: store.DeployAttemptStatusSucceeded},
+			{Image: "web:v1", Status: store.DeployAttemptStatusSucceeded},
+		})
+		MaybeAutoRollback(context.Background(), st, &fakeAutoRollbackNudger{}, NewAutoRollbackTracker(), "service:web", nil)
+		if len(st.audits) != 1 || st.audits[0].Action != auditActionAutoRollback || st.audits[0].ActorType != "system" {
+			t.Fatalf("audits = %+v, want one system deploy.auto_rollback row", st.audits)
+		}
+	})
+}

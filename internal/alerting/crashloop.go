@@ -2,6 +2,7 @@ package alerting
 
 import (
 	"context"
+	"encoding/json"
 	"log/slog"
 	"strings"
 	"sync"
@@ -374,6 +375,10 @@ func MaybeAutoRollback(ctx context.Context, st AutoRollbackStore, nudger deploy.
 		logger.Error("alerting: crashloop auto-rollback: list deploy attempts failed", slog.String("name", name), slog.String("error", err.Error()))
 		return
 	}
+	if newestIsAutoRollback(attempts) {
+		logger.Warn("alerting: crashloop auto-rollback: release is already an automatic rollback, leaving it for an operator", slog.String("name", name), slog.String("image", svc.Image))
+		return
+	}
 	image, ok := deploy.PreviousKnownGoodImage(attempts, svc.Image)
 	if !ok {
 		logger.Warn("alerting: crashloop auto-rollback: no older known-good image to fall back to, leaving crashloop to alert only", slog.String("name", name), slog.String("image", svc.Image))
@@ -385,5 +390,40 @@ func MaybeAutoRollback(ctx context.Context, st AutoRollbackStore, nudger deploy.
 		return
 	}
 	tracker.record(resourceID, image)
+	auditAutoRollback(ctx, st, name, svc.Image, image, "crashloop", logger)
 	logger.Warn("alerting: crashloop auto-rollback: rolled back to prior image", slog.String("name", name), slog.String("from_image", svc.Image), slog.String("to_image", image))
+}
+
+// auditActionAutoRollback matches the action deploywatch writes for its own automatic rollbacks.
+const auditActionAutoRollback = "deploy.auto_rollback"
+
+// auditSaver is optional on the store so the audit row is written when *store.DB backs the alerting engine.
+type auditSaver interface {
+	SaveAuditEntry(ctx context.Context, e store.AuditEntry) error
+}
+
+// newestIsAutoRollback survives a restart, unlike the in-memory tracker: attempts are newest first.
+func newestIsAutoRollback(attempts []store.DeployAttempt) bool {
+	return len(attempts) > 0 && attempts[0].Source == store.DeployAttemptSourceAutoRollback
+}
+
+// auditAutoRollback records a system actor audit row for a rollback, logging rather than returning failures.
+func auditAutoRollback(ctx context.Context, st any, app, fromImage, toImage, trigger string, logger *slog.Logger) {
+	a, ok := st.(auditSaver)
+	if !ok {
+		return
+	}
+	id, err := store.NewAuditEntryID()
+	if err != nil {
+		return
+	}
+	body, _ := json.Marshal(map[string]string{"app": app, "from_image": fromImage, "rolled_back_to": toImage, "why": trigger})
+	entry := store.AuditEntry{
+		ID: id, ActorType: "system", ActorID: "alerting", ActorName: "alerting " + trigger, Ability: "deploy",
+		Method: "POST", Path: "/api/v1/apps/" + app + "/rollback", StatusCode: 200,
+		CreatedAt: store.FormatAuditTime(time.Now().UTC()), ClientKind: "system", Action: auditActionAutoRollback, Detail: string(body),
+	}
+	if err := a.SaveAuditEntry(ctx, entry); err != nil {
+		logger.Warn("alerting: auto-rollback audit write failed", slog.String("name", app), slog.String("error", err.Error()))
+	}
 }
