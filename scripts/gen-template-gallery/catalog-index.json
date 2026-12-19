@@ -35852,6 +35852,11 @@
      "service": "invoiceninja",
      "name": "REDIS_HOST",
      "kind": "preset"
+    },
+    {
+     "service": "invoiceninja",
+     "name": "TRUSTED_PROXIES",
+     "kind": "preset"
     }
    ],
    "requirements": {

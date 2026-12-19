@@ -5,6 +5,7 @@ services:
       APP_URL: ${SERVICE_URL_INVOICENINJA:-http://localhost:8080}
       APP_KEY: $SERVICE_BASE64_32_APPKEY
       DB_HOST: db
+      TRUSTED_PROXIES: "*"
       DB_DATABASE: invoiceninja
       DB_USERNAME: invoiceninja
       DB_PASSWORD: $SERVICE_PASSWORD_DB

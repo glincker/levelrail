@@ -88,6 +88,35 @@ func resolveHealthcheck(serviceKey string, hc *Healthcheck) (*composeHealth, str
 	return out, "", nil
 }
 
+// tcpHealthFromDroppedCheck turns a /dev/tcp check that declared a
+// start_period into a TCP readiness probe on the published port, so the
+// slow-boot grace is not lost with the check. nil when there is no
+// start_period or no published port to connect to.
+func tcpHealthFromDroppedCheck(hc *Healthcheck, mainPort int) *composeHealth {
+	if hc == nil || mainPort == 0 {
+		return nil
+	}
+	startPeriod, err := parseComposeDuration(hc.StartPeriod)
+	if err != nil || startPeriod <= 0 {
+		return nil
+	}
+	interval, err := parseComposeDuration(hc.Interval)
+	if err != nil {
+		return nil
+	}
+	timeout, err := parseComposeDuration(hc.Timeout)
+	if err != nil {
+		return nil
+	}
+	probe := store.ServiceProbe{TCP: true, Interval: interval, Timeout: timeout, Failures: hc.Retries}
+	return &composeHealth{
+		ServiceProbe:    probe,
+		StartPeriod:     startPeriod,
+		ReadyTimeout:    startPeriod + interval*time.Duration(max(hc.Retries, 1)),
+		fromHealthcheck: true,
+	}
+}
+
 // healthcheckCommand normalizes test into a shell command string (for
 // matching) and the argv an exec probe would run. CMD keeps its argv;
 // CMD-SHELL, and a list with no recognized prefix (Compose's own
