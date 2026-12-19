@@ -406,6 +406,7 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 				if rt.aiControlRejectsPinned(w, r, pinned.userID, required) {
 					return
 				}
+				r = rt.withPinnedAgent(r, pinned.userID)
 				var stackOK bool
 				if r, stackOK = rt.gateStackToken(w, r, pinned.userID); !stackOK {
 					return

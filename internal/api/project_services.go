@@ -264,9 +264,9 @@ func (rt *Router) runProjectAction(w http.ResponseWriter, r *http.Request, actio
 	timeout := time.Duration(rt.projectDeploySetting(r.Context(), runtimesettings.KeyProjectDeployHealthTimeout, 120)) * time.Second
 	poll := time.Duration(rt.projectDeploySetting(r.Context(), runtimesettings.KeyProjectDeployHealthPoll, 2)) * time.Second
 	ex := &projectExecutor{rt: rt, r: r, projectID: r.PathValue("id"), poll: poll}
+	ex.actorType, ex.actorID, ex.actorName, _ = rt.currentActor(r)
 	res := projectdeploy.Run(r.Context(), steps, action, ex, timeout)
-	actorType, actorID, _, _ := rt.currentActor(r)
-	rt.auditSystemEvent(r.Context(), actorType+":"+actorID, "project."+string(action), fmt.Sprintf("%s ok=%t failed=%q rolled_back=%d", r.PathValue("id"), res.OK, res.Failed, len(res.RolledBack)))
+	rt.auditSystemEvent(r.Context(), ex.actorType+":"+ex.actorID, "project."+string(action), fmt.Sprintf("%s ok=%t failed=%q rolled_back=%d", r.PathValue("id"), res.OK, res.Failed, len(res.RolledBack)))
 	writeJSON(w, http.StatusOK, projectDeployResponse{Plan: steps, Result: &res})
 }
 
@@ -284,8 +284,16 @@ type projectExecutor struct {
 	projectID string
 	poll      time.Duration
 	// before is each app's image when this run first touched it, for undo.
-	before map[string]string
+	before   map[string]string
+	deployed map[string]string
+	// actor is resolved once at run start, since a mid run revoke empties it.
+	actorType, actorID, actorName string
 }
+
+// stepDenied marks a step refused before it ran, so its audit row reads 403.
+type stepDenied struct{ msg string }
+
+func (e stepDenied) Error() string { return e.msg }
 
 func (e *projectExecutor) sub(ctx context.Context, method, path string, set map[string]string, body string, h http.HandlerFunc) (*httptest.ResponseRecorder, error) {
 	// The memo is dropped so handlers resolve the caller fresh; allowStep gates each step.
@@ -311,7 +319,7 @@ func (e *projectExecutor) sub(ctx context.Context, method, path string, set map[
 func (e *projectExecutor) allowStep(ctx context.Context, name string) error {
 	// Agent tokens pass the AI control gate on the route, which steps skip.
 	if agentNameFrom(e.r.Context()) != "" {
-		return errors.New("project runs are not available to agent tokens, deploy each app directly")
+		return stepDenied{"project runs are not available to agent tokens, deploy each app directly"}
 	}
 	r := e.r.WithContext(authMemoBypass(withoutProjectAccessMemo(ctx)))
 	denied, err := e.rt.firstDeniedRef(r, AbilityDeploy, []resourceRef{appRef(name)})
@@ -319,19 +327,24 @@ func (e *projectExecutor) allowStep(ctx context.Context, name string) error {
 		return fmt.Errorf("resolve caller: %w", err)
 	}
 	if denied != nil {
-		return errors.New("no deploy access to " + name)
+		return stepDenied{"no deploy access to " + name}
 	}
 	return nil
 }
 
-// stepAudit records one row per step so the actor is visible for each app that moved.
+// stepAudit records one row per step, pathed at the app, so the actor shows for each app that moved.
 func (e *projectExecutor) stepAudit(ctx context.Context, name string, err error) {
 	status := http.StatusOK
-	if err != nil {
+	var denied stepDenied
+	switch {
+	case errors.As(err, &denied):
+		status = http.StatusForbidden
+	case err != nil:
 		status = http.StatusBadGateway
 	}
-	actorType, actorID, actorName, _ := e.rt.currentActor(e.r)
-	e.rt.recordAuditProject(ctx, e.r, AbilityDeploy, actorType, actorID, actorName+" (project step "+name+")", status, e.projectID)
+	sr := e.r.Clone(ctx)
+	sr.URL.Path = "/api/v1/apps/" + name + "/deploys"
+	e.rt.recordAuditProject(ctx, sr, AbilityDeploy, e.actorType, e.actorID, e.actorName, status, e.projectID)
 }
 
 // stepResult turns a deploy response into a step error when it only queued an approval.
@@ -362,6 +375,10 @@ func (e *projectExecutor) Deploy(ctx context.Context, name string) (err error) {
 	if _, seen := e.before[name]; !seen {
 		e.before[name] = svc.Image
 	}
+	if e.deployed == nil {
+		e.deployed = map[string]string{}
+	}
+	e.deployed[name] = svc.Image
 	body, err := json.Marshal(deployTriggerRequest{Image: svc.Image})
 	if err != nil {
 		return err
@@ -379,7 +396,8 @@ func (e *projectExecutor) undoDeploy(ctx context.Context, name, image string) er
 	if err != nil {
 		return fmt.Errorf("load app %s: %w", name, err)
 	}
-	if svc.Image == image {
+	// Only revert our own change, never a deploy someone else made during the run.
+	if svc.Image == image || svc.Image != e.deployed[name] {
 		return nil
 	}
 	body, err := json.Marshal(deployTriggerRequest{Image: image, Rollback: true})
@@ -541,4 +559,13 @@ func (rt *Router) envKeyChanges(ctx context.Context, svc store.DesiredService, a
 			}
 		}
 	}
+}
+
+// withPinnedAgent carries the agent name of the token behind a session link, so per step gates see it.
+func (rt *Router) withPinnedAgent(r *http.Request, originTokenID string) *http.Request {
+	rec, err := rt.tokens.GetAPITokenByID(r.Context(), originTokenID)
+	if err != nil || rt.bindAgent(r.Context(), rec) != nil {
+		return r
+	}
+	return r.WithContext(withAgentName(r.Context(), rec.AgentName))
 }

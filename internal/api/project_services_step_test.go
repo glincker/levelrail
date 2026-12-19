@@ -48,6 +48,22 @@ func TestProjectDeployStepRedeploysAndRechecksAccess(t *testing.T) {
 		}
 	})
 
+	t.Run("undo leaves a deploy made by someone else during the run", func(t *testing.T) {
+		ex := newExec()
+		ex.before = map[string]string{"web": "acme/web:0"}
+		ex.deployed = map[string]string{"web": "acme/web:1"}
+		if err := db.SaveDesiredService(t.Context(), store.DesiredService{Name: "web", Image: "acme/web:2", Port: 3000}); err != nil {
+			t.Fatal(err)
+		}
+		before := attempts()
+		if err := ex.Rollback(t.Context(), "web"); err != nil {
+			t.Fatalf("undo: %v", err)
+		}
+		if got := attempts(); got != before {
+			t.Fatalf("attempts = %d, want %d (someone else's image kept)", got, before)
+		}
+	})
+
 	t.Run("a queued approval fails the step", func(t *testing.T) {
 		rec := httptest.NewRecorder()
 		writeJSON(rec, http.StatusAccepted, deployTriggerResult{PendingApproval: &deployApprovalResource{ID: "appr_1"}})
@@ -61,6 +77,20 @@ func TestProjectDeployStepRedeploysAndRechecksAccess(t *testing.T) {
 		ex.r = ex.r.WithContext(withAgentName(ex.r.Context(), "bot"))
 		if err := ex.Deploy(t.Context(), "web"); err == nil || !strings.Contains(err.Error(), "agent tokens") {
 			t.Fatalf("Deploy as agent = %v, want refusal", err)
+		}
+	})
+
+	t.Run("a session link from an agent token is refused", func(t *testing.T) {
+		admin := loginTestSession(t, rt, db)
+		created := createTestAgent(t, rt, admin)
+		rec, err := rt.lookupBearerToken(t.Context(), created.Token)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ex := newExec()
+		ex.r = rt.withPinnedAgent(ex.r, rec.ID)
+		if err := ex.Deploy(t.Context(), "web"); err == nil || !strings.Contains(err.Error(), "agent tokens") {
+			t.Fatalf("Deploy on pinned agent session = %v, want refusal", err)
 		}
 	})
 
