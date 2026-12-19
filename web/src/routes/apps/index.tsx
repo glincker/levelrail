@@ -338,6 +338,9 @@ function AppListPage() {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      <Suspense fallback={null}>
+        <ImportBundleDialog />
+      </Suspense>
       {newAppButton}
     </>
   )
@@ -455,17 +458,20 @@ function AppListPage() {
       ) : pages.isPending ? (
         <AppListRowsPending />
       ) : filteredApps.length === 0 ? (
-        <EmptyState
-          kind="no-results"
-          icon={<LayersGlassIcon className="size-6" />}
-          title={t('appsList.noMatchTitle')}
-          description={t('appsList.noMatchBody', { total: totalApps })}
-          action={
-            <Button size="sm" variant="outline" onClick={clearAll}>
-              {t('appsList.clearFilters')}
-            </Button>
-          }
-        />
+        // FilterChips already renders its own empty state when chips are active.
+        totalApps > 0 && !summaryPending && activeFilters.length === 0 ? (
+          <EmptyState
+            kind="no-results"
+            icon={<LayersGlassIcon className="size-6" />}
+            title={t('appsList.noMatchTitle')}
+            description={t('appsList.noMatchBody', { total: totalApps })}
+            action={
+              <Button size="sm" variant="outline" onClick={clearAll}>
+                {t('appsList.clearFilters')}
+              </Button>
+            }
+          />
+        ) : null
       ) : (
         <div ref={setListContainer} className="contents">
           <AppsListBody

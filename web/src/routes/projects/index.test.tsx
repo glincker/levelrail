@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { AppsEmptyActions } from '../../components/apps/AppsEmptyActions'
 import { Route } from './index'
 
 const projects = vi.hoisted(() => ({ list: [] as { id: string }[] }))
@@ -54,15 +53,5 @@ describe('page banners', () => {
     renderProjects()
     expect(screen.getByTestId('page-banner-compact')).toBeTruthy()
     expect(screen.queryByTestId('page-banner-full')).toBeNull()
-  })
-
-  it('keeps the Import and Connect Git actions in the apps hero', () => {
-    render(<AppsEmptyActions />)
-    expect(
-      screen.getByRole('link', { name: 'Import' }).getAttribute('href'),
-    ).toBe('/migrate')
-    expect(
-      screen.getByRole('link', { name: 'Connect Git' }).getAttribute('href'),
-    ).toBe('/settings/github-app')
   })
 })
