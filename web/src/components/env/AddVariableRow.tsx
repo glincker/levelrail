@@ -80,9 +80,9 @@ export function AddVariableRow({
   return (
     <form
       onSubmit={submit}
-      className="space-y-2 border-b border-border bg-muted/40 px-3 py-3"
+      className="@container space-y-2 border-b border-border bg-muted/40 px-3 py-3"
     >
-      <div className="grid gap-2 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_auto] sm:items-start">
+      <div className="grid gap-2 @2xl:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_auto] @2xl:items-start">
         <Input
           aria-label={t('add.keyLabel')}
           placeholder="API_KEY"

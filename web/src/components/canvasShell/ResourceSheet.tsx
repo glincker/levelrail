@@ -192,7 +192,7 @@ function SheetFrame({
       >
         <SheetTabBar tabs={tabs} active={active} onTab={onTab} />
       </Tabs>
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="@container min-h-0 flex-1 overflow-y-auto">
         <Suspense
           fallback={<Skeleton className="h-40 w-full" aria-hidden="true" />}
         >

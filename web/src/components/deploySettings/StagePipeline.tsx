@@ -30,7 +30,7 @@ export function StagePipeline({
   const { t } = useTranslation(['settingsKit', 'common'])
   return (
     <nav aria-label={t('settingsKit:pipeline.label')}>
-      <ol className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+      <ol className="grid grid-cols-2 gap-2 @lg:grid-cols-4">
         {SETTINGS_GROUP_IDS.map((stage, i) => {
           const entries = APP_SETTINGS.filter((e) => e.stage === stage)
           const on = entries.filter((e) => summaries[e.id]?.on).length

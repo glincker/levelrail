@@ -626,6 +626,13 @@ export function InfraCanvas({
       setSelectedId(id)
       return
     }
+    const node = nodesById.get(id)
+    // A domain badge has no card to expand: one click opens its app's Domains tab.
+    if (node?.kind === 'domain' && onOpenResource) {
+      openedId.current = id
+      onOpenResource(node)
+      return
+    }
     applyFocus({ id, restore: focusRef.current.restore ?? c.getView() })
     setSelectedId(id)
     setPopoverId(id)

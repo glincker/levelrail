@@ -28,7 +28,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 
 export const ENV_ROW_GRID =
-  'grid gap-2 px-3 py-3 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_5.5rem_9rem_2.5rem] sm:items-center'
+  'grid gap-2 px-3 py-3 @2xl:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_5.5rem_9rem_2.5rem] @2xl:items-center'
 
 export interface EnvVarRowProps {
   row: EnvRow

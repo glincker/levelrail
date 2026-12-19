@@ -186,18 +186,6 @@ export function CanvasPage({
   const navigate = useNavigate()
   // The sheet host lives in the canvas shell, so classic shell keeps the inspector.
   const sheetMode = useShellMode().mode === 'canvas'
-  const openResource = (n: ProjectTopologyNode) => {
-    if (n.kind !== 'app' && n.kind !== 'database') return
-    const node = { kind: n.kind, name: n.label }
-    void navigate({
-      to: '.',
-      search: (prev: Record<string, unknown>) => ({
-        ...prev,
-        [NODE_PARAM]: formatNode(node),
-        [SHEET_PARAM]: sheetTabsFor(node)[0],
-      }),
-    })
-  }
   const [fullscreenPref, setFullscreen] = useCanvasFullscreen()
   const canEdit = useCanDeploy()
   const search = useSearch({ strict: false })
@@ -249,6 +237,30 @@ export function CanvasPage({
       ),
     [live, ops, composeStaged, templateStaged],
   )
+  const openResource = (n: ProjectTopologyNode) => {
+    // A domain has no sheet of its own: it opens its app's Domains tab.
+    const ownerId =
+      n.kind === 'domain'
+        ? graph.edges.find((e) => e.kind === 'routing' && e.from === n.id)?.to
+        : undefined
+    const owner = ownerId
+      ? graph.nodes.find((x) => x.id === ownerId && x.kind === 'app')
+      : undefined
+    if (n.kind === 'domain' && !owner) return
+    if (n.kind !== 'app' && n.kind !== 'database' && n.kind !== 'domain') return
+    const node =
+      n.kind === 'domain' && owner
+        ? { kind: 'app' as const, name: owner.label }
+        : { kind: n.kind as 'app' | 'database', name: n.label }
+    void navigate({
+      to: '.',
+      search: (prev: Record<string, unknown>) => ({
+        ...prev,
+        [NODE_PARAM]: formatNode(node),
+        [SHEET_PARAM]: n.kind === 'domain' ? 'domains' : sheetTabsFor(node)[0],
+      }),
+    })
+  }
   const review = useCanvasReview(projectId, project.name, ops)
   const databases = useDatabases()
   const [pendingConnect, setPendingConnect] = useState<PendingConnect | null>(
