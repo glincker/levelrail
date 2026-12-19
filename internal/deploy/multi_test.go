@@ -617,3 +617,30 @@ func writeComposeFixture(t *testing.T, dir, relPath, contents string) {
 		t.Fatalf("write %q: %v", relPath, err)
 	}
 }
+
+type memberFakeAppStore struct {
+	*fakeAppStore
+	members int
+}
+
+func (f *memberFakeAppStore) ListServicesByApp(_ context.Context, _ string) ([]store.DesiredService, error) {
+	return make([]store.DesiredService, f.members), nil
+}
+
+func TestEnsureApp_MemberlessAppOnlyJoinedByOwnProject(t *testing.T) {
+	fake := &memberFakeAppStore{fakeAppStore: newFakeAppStore()}
+	fake.apps["shop"] = store.App{ID: "shop", Name: "shop", ProjectID: "p1"}
+	p := &Pipeline{apps: fake}
+	ctx := context.Background()
+
+	if _, err := p.ensureApp(ctx, "shop", "p2"); err == nil {
+		t.Fatal("foreign project joined a memberless app")
+	}
+	if id, err := p.ensureApp(ctx, "shop", "p1"); err != nil || id != "shop" {
+		t.Fatalf("owner project: id=%q err=%v", id, err)
+	}
+	fake.members = 1
+	if _, err := p.ensureApp(ctx, "shop", "p2"); err != nil {
+		t.Fatalf("app with members keeps the existing join path: %v", err)
+	}
+}

@@ -48,6 +48,10 @@ type MultiRequest struct {
 	Preview bool
 	// PreviewParent is the production app of a preview (see Request.PreviewParent).
 	PreviewParent string
+	// ProjectID is the caller's project. It owns a newly created App row
+	// and gates joining a memberless one (see ensureApp). Empty means no
+	// project scoping.
+	ProjectID string
 }
 
 // ServiceOutcome is one service's own fan-out result: Image is set on
@@ -107,7 +111,7 @@ func (p *Pipeline) DeploySpec(ctx context.Context, req MultiRequest, progress fu
 		p.logger.Warn("deploy: compose healthcheck not translatable to a readiness probe", slog.String("app", req.AppName), slog.String("detail", warning))
 	}
 
-	appID, err := p.ensureApp(ctx, req.AppName)
+	appID, err := p.ensureApp(ctx, req.AppName, req.ProjectID)
 	if err != nil {
 		return nil, fmt.Errorf("deploy: app %q: %w", req.AppName, err)
 	}
@@ -240,9 +244,20 @@ func expandComposeServices(services map[string]spec.Service, sourceDir string) (
 // user-facing display label, so it's safe to use directly as the ID:
 // the same convention migrations/0039_apps.sql's own backfill already
 // establishes for every pre-existing single-service app.
-func (p *Pipeline) ensureApp(ctx context.Context, name string) (string, error) {
+func (p *Pipeline) ensureApp(ctx context.Context, name, projectID string) (string, error) {
 	existing, err := p.apps.GetAppByName(ctx, name)
 	if err == nil {
+		// A memberless row is invisible to route authz (no foreign members
+		// to hide it), so only its recording project may join it.
+		if lister, ok := p.apps.(appMemberLister); ok && existing.ProjectID != projectID {
+			members, lerr := lister.ListServicesByApp(ctx, existing.ID)
+			if lerr != nil {
+				return "", fmt.Errorf("list app members: %w", lerr)
+			}
+			if len(members) == 0 {
+				return "", fmt.Errorf("app name %q is already taken by another project", name)
+			}
+		}
 		return existing.ID, nil
 	}
 	if !errors.Is(err, store.ErrAppNotFound) {
@@ -250,9 +265,15 @@ func (p *Pipeline) ensureApp(ctx context.Context, name string) (string, error) {
 	}
 
 	now := time.Now().UTC().Format(time.RFC3339Nano)
-	app := store.App{ID: name, Name: name, CreatedAt: now, UpdatedAt: now}
+	app := store.App{ID: name, Name: name, ProjectID: projectID, CreatedAt: now, UpdatedAt: now}
 	if err := p.apps.SaveApp(ctx, app); err != nil {
 		return "", fmt.Errorf("save app: %w", err)
 	}
 	return app.ID, nil
+}
+
+// appMemberLister is optionally satisfied by the app store (*store.DB
+// does); without it ensureApp keeps the plain join behavior.
+type appMemberLister interface {
+	ListServicesByApp(ctx context.Context, appID string) ([]store.DesiredService, error)
 }
