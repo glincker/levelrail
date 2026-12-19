@@ -82,6 +82,8 @@ func TestDrain_RollbackOntoRunningReleaseDrainsNewer(t *testing.T) {
 			rt.seed(v2, true)
 			desired := gateDesired()
 			desired.Image = "img:v1"
+			// Generous probe timeout: this test asserts drain, not probe latency under load.
+			desired.Health.Readiness.Timeout = 5 * time.Second
 			tracker := NewDrainTracker()
 			if tt.wasServing {
 				tracker.moved("web", v2)
