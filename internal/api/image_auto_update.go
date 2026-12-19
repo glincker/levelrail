@@ -234,7 +234,13 @@ func (rt *Router) imageUpdateSkipReason(ctx context.Context, svc store.DesiredSe
 	case rt.hasRunningDeployAttempt(ctx, svc.Name):
 		return "a deploy is already running"
 	}
-	if frozen, reason := rt.freezeStatus(ctx, svc.Name); frozen {
+	frozen, reason, ferr := rt.freezeCheck(ctx, svc.Name)
+	if ferr != nil {
+		// Unattended updates fail closed and retry on the next tick.
+		rt.logger.Warn("api: image update waiting, freeze state unreadable", slog.String("name", svc.Name), slog.String("error", ferr.Error()))
+		return "could not read the deploy freeze state, will retry"
+	}
+	if frozen {
 		return "deploy freeze active: " + reason
 	}
 	if svc.EnvironmentID != "" {
