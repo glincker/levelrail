@@ -183,12 +183,13 @@ export function CertHubList({
                     'border-tone-danger-border text-tone-danger',
                 )}
               >
-                {filter === f ? (
-                  <span
-                    aria-hidden="true"
-                    className="size-1.5 rounded-full bg-state-accent"
-                  />
-                ) : null}
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'size-1.5 rounded-full bg-state-accent',
+                    filter !== f && 'opacity-0',
+                  )}
+                />
                 {t(`certHub.filter.${f}`)}
                 <span className="tabular-nums">{counts[f]}</span>
               </button>

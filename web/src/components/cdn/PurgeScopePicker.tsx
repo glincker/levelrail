@@ -52,7 +52,7 @@ export function PurgeScopePicker({
               className={cn(
                 'relative flex cursor-pointer gap-3 rounded-lg border border-border bg-card p-3 text-left transition-colors',
                 'hover:bg-muted/40 has-focus-visible:ring-2 has-focus-visible:ring-ring/60',
-                'has-checked:border-state-selected-border has-checked:bg-state-selected',
+                'has-checked:border-state-accent has-checked:bg-state-selected',
                 destructive &&
                   'has-checked:border-tone-danger-border has-checked:bg-tone-danger-soft',
                 'has-disabled:cursor-not-allowed has-disabled:opacity-60',
@@ -65,6 +65,10 @@ export function PurgeScopePicker({
                 checked={value === scope}
                 onChange={() => onChange(scope)}
                 className="peer sr-only"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute top-2 right-2 size-1.5 rounded-full bg-state-accent opacity-0 peer-checked:opacity-100"
               />
               <span
                 className={cn(
