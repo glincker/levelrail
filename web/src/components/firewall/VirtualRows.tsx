@@ -66,7 +66,7 @@ export function VirtualRows<T>({
               ref={virtualizer.measureElement}
               data-index={row.index}
               role="listitem"
-              className="absolute top-0 left-0 w-full border-b border-border"
+              className="absolute top-0 left-0 w-full border-b border-border last:border-b-0"
               style={{ transform: `translateY(${row.start}px)` }}
             >
               {renderRow(item, row.index)}
