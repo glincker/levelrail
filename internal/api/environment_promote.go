@@ -387,6 +387,31 @@ func (rt *Router) handleApproveDeployApprovalBatch(w http.ResponseWriter, r *htt
 			return
 		}
 	}
+	var body struct {
+		StepUp *stepUpProof `json:"step_up,omitempty"`
+	}
+	if r.ContentLength != 0 {
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid request body")
+			return
+		}
+	}
+	// Step up for every visible row's app before deciding any row, so a partial grant cannot approve part of a batch.
+	checked := map[string]bool{}
+	for _, a := range pending {
+		if a.BatchID != batch || batch == "" || checked[a.ServiceName] {
+			continue
+		}
+		if scope != nil {
+			if status, _, serr := rt.approvalScopeStatus(r.Context(), scope, a, AbilityDeploy, abilities); serr == nil && status == http.StatusNotFound {
+				continue
+			}
+		}
+		checked[a.ServiceName] = true
+		if !rt.requireApprovalStepUp(w, r, body.StepUp, a.ServiceName, "approve this batch") {
+			return
+		}
+	}
 	out := approvalBatchResult{BatchID: batch, Approved: []deployApprovalResource{}}
 	found := 0
 	for _, a := range pending {

@@ -33,6 +33,7 @@ func heldDeploySetup(t *testing.T) (rt *Router, db *store.DB, admin *http.Cookie
 	if got := gateDo(rt, "POST", "/api/v1/apps/devapp/deploys", token, `{}`); got.Code == http.StatusTooManyRequests || got.Code == http.StatusAccepted && strings.Contains(got.Body.String(), `"held"`) {
 		t.Fatalf("first deploy must pass: %d %s", got.Code, got.Body.String())
 	}
+	grantApprovalStepUp(t, rt, admin, "devapp")
 	return rt, db, admin, token
 }
 
@@ -200,7 +201,9 @@ func TestAgentHoldReleaseNeedsOwnerOrAdminSession(t *testing.T) {
 	if a, _ := db.GetDeployApproval(ctx, h.ApprovalID); a.Status != store.DeployApprovalStatusPending {
 		t.Fatalf("status after refusals = %q, want pending", a.Status)
 	}
-	if r := apiDo(t, rt, sessionCookieForTest(t, rt, ownerUser.ID), "POST", approve, `{}`); r.Code != http.StatusOK {
+	ownerCookie := sessionCookieForTest(t, rt, ownerUser.ID)
+	grantApprovalStepUp(t, rt, ownerCookie, "devapp")
+	if r := apiDo(t, rt, ownerCookie, "POST", approve, `{}`); r.Code != http.StatusOK {
 		t.Fatalf("owner approve = %d %s", r.Code, r.Body.String())
 	}
 

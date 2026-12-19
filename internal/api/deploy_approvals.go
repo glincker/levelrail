@@ -276,7 +276,8 @@ func (rt *Router) handleGetDeployApproval(w http.ResponseWriter, r *http.Request
 }
 
 type rejectDeployApprovalRequest struct {
-	Reason string `json:"reason,omitempty"`
+	Reason string       `json:"reason,omitempty"`
+	StepUp *stepUpProof `json:"step_up,omitempty"`
 }
 
 // deployApprovalDecisionError is a stable, client-safe reason a
@@ -417,6 +418,19 @@ func (rt *Router) loadDecidableApproval(w http.ResponseWriter, r *http.Request, 
 	return a, true
 }
 
+// requireApprovalStepUp demands a fresh manage step-up for the app from a
+// dashboard session. API tokens are exempt: the bearer token is the
+// credential the CLI and automation already hold, and they cannot answer a dialog.
+func (rt *Router) requireApprovalStepUp(w http.ResponseWriter, r *http.Request, proof *stepUpProof, app, doing string) bool {
+	if _, ok := rt.currentSessionUserID(r); !ok {
+		if _, pinned := rt.currentPinnedSession(r); !pinned {
+			return true
+		}
+	}
+	_, ok := rt.stepUpOwner(w, r, proof, app, doing, "this decision")
+	return ok
+}
+
 // handleApproveDeployApproval handles
 // POST /api/v1/deploy-approvals/{id}/approve: AbilityDeploy-gated
 // (routes.go), same tier as triggering the deploy itself would have
@@ -434,6 +448,18 @@ func (rt *Router) handleApproveDeployApproval(w http.ResponseWriter, r *http.Req
 
 	if a.Action == store.DeployApprovalActionAgentHold && a.Image == store.AgentActionDelete && !rt.callerHasAbility(r, AbilityWrite) {
 		writeError(w, http.StatusForbidden, "releasing a held delete needs the write ability")
+		return
+	}
+	var body struct {
+		StepUp *stepUpProof `json:"step_up,omitempty"`
+	}
+	if r.ContentLength != 0 {
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			writeError(w, http.StatusBadRequest, "invalid request body")
+			return
+		}
+	}
+	if !rt.requireApprovalStepUp(w, r, body.StepUp, a.ServiceName, "approve this deploy") {
 		return
 	}
 	deciderType, deciderID, deciderName, _ := rt.currentActor(r)
@@ -677,17 +703,19 @@ type deployApprovalDecisionResponse struct {
 // proceeds through reconcile.
 func (rt *Router) handleRejectDeployApproval(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
-	_, ok := rt.loadDecidableApproval(w, r, id)
+	a, ok := rt.loadDecidableApproval(w, r, id)
 	if !ok {
 		return
 	}
-
 	var req rejectDeployApprovalRequest
 	if r.ContentLength != 0 {
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			writeError(w, http.StatusBadRequest, "invalid request body")
 			return
 		}
+	}
+	if !rt.requireApprovalStepUp(w, r, req.StepUp, a.ServiceName, "reject this deploy") {
+		return
 	}
 
 	deciderType, deciderID, deciderName, _ := rt.currentActor(r)

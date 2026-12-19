@@ -267,6 +267,7 @@ func TestMoveAppEnvironment_ProtectedTargetNeedsConfirmThenApproval(t *testing.T
 
 	approver := storeUserWithAbilitiesForTest(t, db, "approver@example.com", []string{AbilityRead, AbilityDeploy})
 	approverCookie := sessionCookieForTest(t, rt, approver.ID)
+	grantApprovalStepUp(t, rt, approverCookie, "web")
 	rec = envReq(rt, approverCookie, http.MethodPost, "/api/v1/deploy-approvals/"+res.PendingApproval.ID+"/approve", "")
 	if rec.Code != http.StatusOK {
 		t.Fatalf("approve = %d: %s", rec.Code, rec.Body.String())

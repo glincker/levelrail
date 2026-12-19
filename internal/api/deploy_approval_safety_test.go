@@ -19,7 +19,9 @@ func newProtectedSafetyRouter(t *testing.T, resolver docker.ImageResolver) (*Rou
 	requester := loginTestSession(t, rt, db)
 	seedProtectedDeployFixture(t, db)
 	approver := storeUserWithAbilitiesForTest(t, db, "approver@example.com", []string{AbilityRead, AbilityDeploy})
-	return rt, db, requester, sessionCookieForTest(t, rt, approver.ID)
+	approverCookie := sessionCookieForTest(t, rt, approver.ID)
+	grantApprovalStepUp(t, rt, approverCookie, "web")
+	return rt, db, requester, approverCookie
 }
 
 func pendingApprovalID(t *testing.T, rt *Router, cookie *http.Cookie, body string) string {
@@ -97,7 +99,9 @@ func TestApprovePromoteAppliesRequestedEnv(t *testing.T) {
 		t.Fatal(err)
 	}
 	approver := storeUserWithAbilitiesForTest(t, db, "approver@example.com", []string{AbilityRead, AbilityDeploy})
-	ok := serve(rt, authedRequest(t, sessionCookieForTest(t, rt, approver.ID), http.MethodPost, "/api/v1/deploy-approvals/"+approvals[0].ID+"/approve", ""))
+	approverCookie := sessionCookieForTest(t, rt, approver.ID)
+	grantApprovalStepUp(t, rt, approverCookie, approvals[0].ServiceName)
+	ok := serve(rt, authedRequest(t, approverCookie, http.MethodPost, "/api/v1/deploy-approvals/"+approvals[0].ID+"/approve", ""))
 	if ok.Code != http.StatusOK {
 		t.Fatalf("approve = %d %s", ok.Code, ok.Body.String())
 	}
@@ -152,7 +156,9 @@ func TestApprovePromoteDeploysRequestTimeDigest(t *testing.T) {
 		t.Fatal(err)
 	}
 	approver := storeUserWithAbilitiesForTest(t, db, "approver@example.com", []string{AbilityRead, AbilityDeploy})
-	ok := serve(rt, authedRequest(t, sessionCookieForTest(t, rt, approver.ID), http.MethodPost, "/api/v1/deploy-approvals/"+approvals[0].ID+"/approve", ""))
+	approverCookie := sessionCookieForTest(t, rt, approver.ID)
+	grantApprovalStepUp(t, rt, approverCookie, approvals[0].ServiceName)
+	ok := serve(rt, authedRequest(t, approverCookie, http.MethodPost, "/api/v1/deploy-approvals/"+approvals[0].ID+"/approve", ""))
 	if ok.Code != http.StatusOK {
 		t.Fatalf("approve = %d %s", ok.Code, ok.Body.String())
 	}

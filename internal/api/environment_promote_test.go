@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -97,7 +98,9 @@ func TestBulkEnvironmentPromoteBatchApproval(t *testing.T) {
 	}
 
 	approver := storeUserWithAbilitiesForTest(t, db, "approver@example.com", []string{AbilityRead, AbilityDeploy})
-	rec = bulkPromoteRequest(t, rt, sessionCookieForTest(t, rt, approver.ID), http.MethodPost, batchPath, "")
+	approverCookie := sessionCookieForTest(t, rt, approver.ID)
+	rt.envProtect.grants.issue(approverCookie.Value, approver.ID, stepUpActionManage, "web-production", stepUpMethodPassword, time.Minute, time.Now())
+	rec = bulkPromoteRequest(t, rt, approverCookie, http.MethodPost, batchPath, "")
 	if rec.Code != http.StatusOK {
 		t.Fatalf("approve batch: status = %d; body = %s", rec.Code, rec.Body.String())
 	}

@@ -38,6 +38,7 @@ func newPinnedHoldEnv(t *testing.T, head string) *pinnedHoldEnv {
 	e.rt.resolveBranchSHA = func(context.Context, string, string, string) (string, error) { return e.head, nil }
 	user := storeUserWithAbilitiesForTest(t, e.db, "approver@example.com", []string{AbilityRead, AbilityDeploy})
 	e.approver = sessionCookieForTest(t, e.rt, user.ID)
+	grantApprovalStepUp(t, e.rt, e.approver, "web")
 	return e
 }
 
@@ -168,6 +169,7 @@ func TestGitPushToProtectedAppIsHeldThenBuiltFromMirror(t *testing.T) {
 	}
 
 	approver := sessionCookieForTest(t, rt, storeUserWithAbilitiesForTest(t, db, "approver@example.com", []string{AbilityRead, AbilityDeploy}).ID)
+	grantApprovalStepUp(t, rt, approver, "web")
 	pending, err := db.ListDeployApprovals(context.Background(), store.DeployApprovalStatusPending, "web")
 	if err != nil || len(pending) != 1 {
 		t.Fatalf("pending = %+v, %v", pending, err)
@@ -210,6 +212,7 @@ func TestApprovedGitPushReplayAdoptsTheHeldAttempt(t *testing.T) {
 		t.Fatalf("held attempts = %+v, want one", held)
 	}
 	approver := sessionCookieForTest(t, rt, storeUserWithAbilitiesForTest(t, db, "approver@example.com", []string{AbilityRead, AbilityDeploy}).ID)
+	grantApprovalStepUp(t, rt, approver, "web")
 	pending, err := db.ListDeployApprovals(context.Background(), store.DeployApprovalStatusPending, "web")
 	if err != nil || len(pending) != 1 {
 		t.Fatalf("pending = %+v, %v", pending, err)

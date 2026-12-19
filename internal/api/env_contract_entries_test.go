@@ -132,6 +132,7 @@ func TestEnvContractEntries_ApprovalRequestAndExecution(t *testing.T) {
 	seedProtectedDeployFixture(t, db)
 	approver := storeUserWithAbilitiesForTest(t, db, "approver@example.com", []string{AbilityRead, AbilityDeploy})
 	approverCookie := sessionCookieForTest(t, rt, approver.ID)
+	grantApprovalStepUp(t, rt, approverCookie, "web")
 	deploy := `{"image":"` + requestPendingApprovalImage + `","confirm":true}`
 
 	requireEnvKey(t, db, "NEED_ME")

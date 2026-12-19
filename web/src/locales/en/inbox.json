@@ -74,6 +74,7 @@
     "unread_other": "{{count}} unread alerts"
   },
   "page": {
+    "stepUpReason": "Approving a deploy to {{app}} needs a quick check that it is you.",
     "title": "Inbox",
     "description": "Alerts, approval requests and failures that need you, with one action each.",
     "kindFilter": "Filter by kind",

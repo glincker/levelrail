@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { Link } from '@tanstack/react-router'
 import { CountdownGlassIcon } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
@@ -10,6 +11,8 @@ import {
   useRejectDeployApproval,
 } from '../queries/deployApprovals'
 import { ApiError } from '../lib/apiError'
+import { useStepUpGate } from '../hooks/useStepUpGate'
+import { StepUpDialog } from './env/StepUpDialog'
 import { digestOfImage, unpinnedImage } from '../lib/imageDigest'
 import { PinnedDigestBadge } from './PinnedDigestBadge'
 import { PromoteVulnNotice } from './PromoteVulnNotice'
@@ -39,16 +42,30 @@ export function PendingDeployApprovalBanner({ appName }: { appName: string }) {
   const approve = useApproveDeployApproval()
   const reject = useRejectDeployApproval()
 
+  const errorTitle = useRef('approvalBanner.approveError')
+  const gate = useStepUpGate((err) => {
+    toast.add({
+      title: t(errorTitle.current),
+      description: err instanceof ApiError ? err.message : String(err),
+      type: 'error',
+    })
+  })
+
   const approval = pending.data?.[0]
   const digest = approval ? digestOfImage(approval.image) : ''
   if (!approval || !canDecideApproval(approval.status)) {
     return null
   }
 
+  // The server asks for a fresh step-up per app; the gate asks inline and retries once.
   function handleApprove() {
     if (!approval) return
-    approve.mutate(approval.id, {
-      onSuccess: (res) => {
+    const current = approval
+    errorTitle.current = 'approvalBanner.approveError'
+    void gate.guard(
+      { action: 'manage', app: current.service_name },
+      async () => {
+        const res = await approve.mutateAsync(current.id)
         if (res.approval.status === 'pending') {
           toast.add({
             title: t('approvalBanner.recorded', {
@@ -62,39 +79,23 @@ export function PendingDeployApprovalBanner({ appName }: { appName: string }) {
         toast.add({
           title: t('approvalBanner.approved', {
             app: appName,
-            image: approval.image,
+            image: current.image,
           }),
           type: 'success',
         })
       },
-      onError: (err) => {
-        toast.add({
-          title: t('approvalBanner.approveError'),
-          description: err instanceof ApiError ? err.message : String(err),
-          type: 'error',
-        })
-      },
-    })
+    )
   }
 
   function handleReject() {
     if (!approval) return
-    reject.mutate(
-      { id: approval.id },
-      {
-        onSuccess: () => {
-          toast.add({
-            title: t('approvalBanner.rejected'),
-            type: 'success',
-          })
-        },
-        onError: (err) => {
-          toast.add({
-            title: t('approvalBanner.rejectError'),
-            description: err instanceof ApiError ? err.message : String(err),
-            type: 'error',
-          })
-        },
+    const current = approval
+    errorTitle.current = 'approvalBanner.rejectError'
+    void gate.guard(
+      { action: 'manage', app: current.service_name },
+      async () => {
+        await reject.mutateAsync({ id: current.id })
+        toast.add({ title: t('approvalBanner.rejected'), type: 'success' })
       },
     )
   }
@@ -168,6 +169,16 @@ export function PendingDeployApprovalBanner({ appName }: { appName: string }) {
           {t('approvalBanner.viewQueue')}
         </Link>
       </div>
+      <StepUpDialog
+        scope={gate.pending?.scope ?? null}
+        description={t('approvalPrompt.stepUpReason', {
+          app: gate.pending?.scope.app ?? '',
+        })}
+        onVerified={() => {
+          void gate.onVerified()
+        }}
+        onCancel={gate.cancel}
+      />
     </Alert>
   )
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { PromoteSbomLink } from './PromoteSbomLink'
@@ -22,6 +22,9 @@ import {
   usePromoteEnvironment,
   type PromoteResult,
 } from '../queries/environmentPromote'
+import { isStepUpRequired } from '../queries/envProtection'
+import { useStepUpGate } from '../hooks/useStepUpGate'
+import { StepUpDialog } from './env/StepUpDialog'
 
 // Promotes every app of environment `from` into `to`. The preview is only
 // fetched while the dialog is open.
@@ -48,10 +51,37 @@ export function PromoteAllDialog({
   )
   const promote = usePromoteEnvironment(projectId)
   const approve = useApproveBatch()
+  const verifiedApps = useRef<string[]>([])
+  // Every pending app needs its own step-up, so the gate walks them one by one.
+  const gate = useStepUpGate((err) => {
+    // Other failures already show through approve.isError below.
+    if (!isStepUpRequired(err) || !result) return
+    const next = nextUnverifiedApp(result)
+    if (next)
+      void gate.guard({ action: 'manage', app: next }, runApprove(result))
+  })
   const data = preview.data
   const needsConfirm = data?.needs_confirmation === true
   const canRun =
     data?.changed === true && (!needsConfirm || confirm) && !promote.isPending
+
+  function nextUnverifiedApp(r: PromoteResult): string | undefined {
+    return r.apps
+      .filter((a) => a.status === 'pending_approval')
+      .map((a) => a.target_app)
+      .find((app) => !verifiedApps.current.includes(app))
+  }
+
+  function runApprove(r: PromoteResult) {
+    return async () => {
+      await approve.mutateAsync(r.batch_id)
+    }
+  }
+
+  function startApprove(r: PromoteResult) {
+    const first = nextUnverifiedApp(r)
+    void gate.guard({ action: 'manage', app: first ?? '' }, runApprove(r))
+  }
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
@@ -61,6 +91,7 @@ export function PromoteAllDialog({
       setResult(null)
       promote.reset()
       approve.reset()
+      verifiedApps.current = []
     }
   }
 
@@ -94,7 +125,7 @@ export function PromoteAllDialog({
                   variant="outline"
                   disabled={approve.isPending || approve.isSuccess}
                   onClick={() => {
-                    approve.mutate(result.batch_id)
+                    startApprove(result)
                   }}
                 >
                   {approve.isSuccess
@@ -182,6 +213,17 @@ export function PromoteAllDialog({
           </div>
         )}
 
+        <StepUpDialog
+          scope={gate.pending?.scope ?? null}
+          description={t('promoteAll.stepUpReason', {
+            app: gate.pending?.scope.app ?? '',
+          })}
+          onVerified={() => {
+            if (gate.pending) verifiedApps.current.push(gate.pending.scope.app)
+            void gate.onVerified()
+          }}
+          onCancel={gate.cancel}
+        />
         <DialogFooter>
           <Button
             type="button"

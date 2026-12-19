@@ -41,11 +41,15 @@ func raceFixture(t *testing.T) (*Router, *store.DB, *http.Cookie, *http.Cookie, 
 	seedProtectedDeployFixture(t, db)
 	b := storeUserWithAbilitiesForTest(t, db, "b@example.com", []string{AbilityRead, AbilityDeploy})
 	c := storeUserWithAbilitiesForTest(t, db, "c@example.com", []string{AbilityRead, AbilityDeploy})
-	return rt, db, sessionCookieForTest(t, rt, b.ID), sessionCookieForTest(t, rt, c.ID), requestPendingApproval(t, rt, requester)
+	bCookie, cCookie := sessionCookieForTest(t, rt, b.ID), sessionCookieForTest(t, rt, c.ID)
+	grantApprovalStepUp(t, rt, bCookie, "web")
+	grantApprovalStepUp(t, rt, cCookie, "web")
+	return rt, db, bCookie, cCookie, requestPendingApproval(t, rt, requester)
 }
 
 func postApproval(t *testing.T, rt *Router, cookie *http.Cookie, id, verb string) int {
 	t.Helper()
+	grantApprovalStepUp(t, rt, cookie, "web")
 	rec := httptest.NewRecorder()
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/deploy-approvals/"+id+"/"+verb, ""))
 	return rec.Code

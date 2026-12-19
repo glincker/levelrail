@@ -55,6 +55,13 @@ func newComposeOwnerFixture(t *testing.T) *composeOwnerFixture {
 	must(err)
 	must(f.db.AddTeamMember(ctx, teamB, du.ID, store.TeamRoleAdmin))
 	f.dualAdmin = sessionCookieForTest(t, f.rt, du.ID)
+	grantAll := []*http.Cookie{f.root, f.bAdmin, f.dualAdmin}
+	for _, c := range f.cookies {
+		grantAll = append(grantAll, c)
+	}
+	for _, c := range grantAll {
+		grantApprovalStepUp(t, f.rt, c, stackA, stackMix, appA)
+	}
 	return f
 }
 

@@ -1128,6 +1128,7 @@
     "failed": "Could not check drift"
   },
   "promoteAll": {
+    "stepUpReason": "Approving the promotion to {{app}} needs a quick check that it is you.",
     "button": "Promote all",
     "title": "Promote {{from}} to {{to}}",
     "description": "Deploys the images of every app in the source environment to its counterpart in the target.",
