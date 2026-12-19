@@ -97,27 +97,33 @@ const RINGS: Ring[] = [
 
 // Entrance stagger, one static class per rider index.
 const ENTER_DELAY = [
-  '[animation-delay:0ms]',
-  '[animation-delay:60ms]',
-  '[animation-delay:120ms]',
-  '[animation-delay:180ms]',
-  '[animation-delay:240ms]',
-  '[animation-delay:300ms]',
-  '[animation-delay:360ms]',
-  '[animation-delay:420ms]',
-  '[animation-delay:480ms]',
-  '[animation-delay:540ms]',
-  '[animation-delay:600ms]',
-  '[animation-delay:660ms]',
-  '[animation-delay:720ms]',
+  '[animation-delay:0ms]!',
+  '[animation-delay:60ms]!',
+  '[animation-delay:120ms]!',
+  '[animation-delay:180ms]!',
+  '[animation-delay:240ms]!',
+  '[animation-delay:300ms]!',
+  '[animation-delay:360ms]!',
+  '[animation-delay:420ms]!',
+  '[animation-delay:480ms]!',
+  '[animation-delay:540ms]!',
+  '[animation-delay:600ms]!',
+  '[animation-delay:660ms]!',
+  '[animation-delay:720ms]!',
 ]
 
 interface OrbitSceneProps {
+  /** Show the Mac builder rider only when the server offers a macOS command. */
+  showMac?: boolean
   onPick: (kind: OrbitRiderKind, brand: BrandIconName) => void
   className?: string
 }
 
-export function OrbitScene({ onPick, className }: OrbitSceneProps) {
+export function OrbitScene({
+  onPick,
+  className,
+  showMac = false,
+}: OrbitSceneProps) {
   const { t } = useTranslation('nodes')
   let index = 0
 
@@ -126,11 +132,14 @@ export function OrbitScene({ onPick, className }: OrbitSceneProps) {
       role="group"
       aria-label={t('empty.sceneLabel')}
       className={cn(
-        '@container relative isolate mx-auto aspect-square w-full max-w-xl overflow-hidden rounded-(--glinr-radius-card) bg-background [content-visibility:auto]',
+        '@container relative isolate mx-auto aspect-square w-full max-w-xl [content-visibility:auto]',
         className,
       )}
     >
-      <div aria-hidden="true" className="absolute inset-0 -z-10">
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 overflow-hidden rounded-(--glinr-radius-card) bg-background"
+      >
         <div className="orbit-star-drift-1 absolute -inset-20 bg-[radial-gradient(var(--glinr-star)_1px,transparent_1px)] bg-size-[64px_32px]" />
         <div className="orbit-star-drift-2 absolute -inset-20 bg-[radial-gradient(var(--glinr-star)_1px,transparent_1px)] bg-size-[32px_32px] bg-position-[13px_7px] opacity-60" />
         <div className="absolute -top-12 -left-12 size-3/5 rounded-full bg-(--glinr-accent-soft) opacity-70 blur-3xl" />
@@ -154,12 +163,13 @@ export function OrbitScene({ onPick, className }: OrbitSceneProps) {
         <div
           key={ring.key}
           className={cn(
-            'group/ring pointer-events-none absolute inset-0 m-auto rounded-full border border-border/40 hover:[animation-play-state:paused] focus-within:[animation-play-state:paused]',
+            'group/ring pointer-events-none absolute inset-0 m-auto rounded-full border border-border/40',
             ring.box,
             ring.spin,
           )}
         >
           {ring.riders.map((rider, i) => {
+            if (rider.kind === 'builder' && !showMac) return null
             const delay = ENTER_DELAY[index++ % ENTER_DELAY.length]
             return (
               <div
@@ -183,7 +193,7 @@ export function OrbitScene({ onPick, className }: OrbitSceneProps) {
                     <circle r="0.9" className="orbit-pulse fill-glinr-accent">
                       <animateMotion
                         dur="3s"
-                        begin={`${i}s`}
+                        begin={`-${i}s`}
                         repeatCount="indefinite"
                         path="M50 2 L50 50"
                       />
@@ -191,12 +201,7 @@ export function OrbitScene({ onPick, className }: OrbitSceneProps) {
                   </svg>
                 )}
                 <span className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 focus-within:z-20 hover:z-20">
-                  <span
-                    className={cn(
-                      'block group-hover/ring:[animation-play-state:paused] group-focus-within/ring:[animation-play-state:paused]',
-                      ring.counter,
-                    )}
-                  >
+                  <span className={cn('block', ring.counter)}>
                     <span className={cn('block', ring.upright[i])}>
                       <button
                         type="button"

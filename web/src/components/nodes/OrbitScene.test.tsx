@@ -20,7 +20,12 @@ describe('OrbitScene', () => {
     expect(
       screen.getByRole('group', { name: nodesEn.empty.sceneLabel }),
     ).toBeTruthy()
-    expect(screen.getAllByRole('button')).toHaveLength(13)
+    expect(screen.getAllByRole('button')).toHaveLength(12)
+  })
+
+  it('shows the Mac rider only when asked', () => {
+    render(<OrbitScene onPick={vi.fn()} showMac />)
+    expect(screen.getByRole('button', { name: 'Connect Apple' })).toBeTruthy()
   })
 
   it('reports the picked kind and brand', () => {

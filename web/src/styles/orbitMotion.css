@@ -21,11 +21,6 @@
     stroke-dashoffset: 0;
   }
 }
-@keyframes pulse-travel {
-  to {
-    offset-distance: 100%;
-  }
-}
 @keyframes star-drift {
   to {
     transform: translate3d(-64px, -32px, 0);
@@ -71,9 +66,57 @@
     .orbit-line-draw {
       animation: line-draw 900ms var(--ease-out, ease-out) forwards;
     }
-    .orbit-pulse {
-      offset-rotate: 0deg;
-      animation: pulse-travel 3s linear infinite;
+    .orbit-star-drift-1 {
+      animation: star-drift 120s linear infinite;
+    }
+    .orbit-star-drift-2 {
+      animation: star-drift 180s linear infinite;
+    }
+    .group\/ring:is(:hover, :focus-within),
+    .group\/ring:is(:hover, :focus-within)
+      :is(.orbit-counter-a, .orbit-counter-b, .orbit-counter-c) {
+      animation-play-state: paused;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-motion='off'] {
+    .orbit-ring-a,
+    .orbit-ring-b,
+    .orbit-ring-c {
+      will-change: transform;
+      animation: orbit-spin linear infinite;
+    }
+    .orbit-ring-a {
+      animation-duration: 60s;
+    }
+    .orbit-ring-b {
+      animation-duration: 90s;
+      animation-direction: reverse;
+    }
+    .orbit-ring-c {
+      animation-duration: 120s;
+    }
+    .orbit-counter-a,
+    .orbit-counter-b,
+    .orbit-counter-c {
+      animation: orbit-counter linear infinite;
+    }
+    .orbit-counter-a {
+      animation-duration: 60s;
+    }
+    .orbit-counter-b {
+      animation-duration: 90s;
+      animation-direction: reverse;
+    }
+    .orbit-counter-c {
+      animation-duration: 120s;
+    }
+    .orbit-core-breathe {
+      animation: core-breathe 6s ease-in-out infinite;
+    }
+    .orbit-line-draw {
+      animation: line-draw 900ms var(--ease-out, ease-out) forwards;
     }
     .orbit-star-drift-1 {
       animation: star-drift 120s linear infinite;
@@ -81,15 +124,20 @@
     .orbit-star-drift-2 {
       animation: star-drift 180s linear infinite;
     }
+    .group\/ring:is(:hover, :focus-within),
+    .group\/ring:is(:hover, :focus-within)
+      :is(.orbit-counter-a, .orbit-counter-b, .orbit-counter-c) {
+      animation-play-state: paused;
+    }
   }
 }
 
 /* Motion off: lines are fully drawn and the pulse dot is gone. */
 @media (prefers-reduced-motion: reduce) {
-  .orbit-line-draw {
+  :root:not([data-motion='off']) .orbit-line-draw {
     stroke-dashoffset: 0;
   }
-  .orbit-pulse {
+  :root:not([data-motion='off']) .orbit-pulse {
     display: none;
   }
 }
@@ -98,10 +146,4 @@
 }
 :root[data-motion='on'] .orbit-pulse {
   display: none;
-}
-
-@supports not (offset-path: path('M0 0')) {
-  .orbit-pulse {
-    display: none;
-  }
 }
