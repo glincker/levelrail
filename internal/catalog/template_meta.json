@@ -655,7 +655,7 @@
   "license": "AGPL-3.0",
   "license_class": "network-copyleft",
   "license_url": "https://github.com/grimmory-tools/grimmory/blob/develop/LICENSE",
-  "description": "Organize, read, annotate, and sync your entire book collection from one place. Runs 2 containers (db, grimmory), with grimmory listening on port 80; data is kept in named volumes."
+  "description": "Organize, read, annotate, and sync your entire book collection from one place. Runs 2 containers (db, grimmory), with grimmory listening on port 6060; data is kept in named volumes."
  },
  "grist": {
   "source_repo": "https://github.com/gristlabs/grist-core",

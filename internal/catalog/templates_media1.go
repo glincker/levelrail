@@ -371,7 +371,7 @@ func media1Templates() []Template {
 			Compose: `services:
   grimmory:
     image: grimmory/grimmory:nightly-20260403-3a371f7
-    ports: ["80:80"]
+    ports: ["6060:6060"]
     environment:
       DATABASE_URL: jdbc:mariadb://db:3306/grimmory
       DATABASE_USERNAME: $SERVICE_USER_DB
@@ -380,7 +380,7 @@ func media1Templates() []Template {
       - grimmory_data:/app/data
       - grimmory_books:/books
     healthcheck:
-      test: ["CMD-SHELL", "sh -c ': < /dev/tcp/127.0.0.1/80' || exit 1"]
+      test: ["CMD-SHELL", "sh -c ': < /dev/tcp/127.0.0.1/6060' || exit 1"]
       interval: 30s
       timeout: 5s
       retries: 3
