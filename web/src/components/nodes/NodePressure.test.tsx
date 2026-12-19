@@ -84,7 +84,7 @@ describe('node pressure', () => {
     ]
     const { unmount } = render(<NodeDiskAlertBar />)
     expect(
-      screen.getByText('Alert me when a node disk is nearly full'),
+      screen.getByLabelText('Alert me when a node disk is nearly full'),
     ).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /Alert me/ }))
     expect(mutate.mock.calls[0]?.[0]).toEqual({

@@ -36,7 +36,7 @@ export function NodeDiskAlertBar() {
       variant="outline"
       size="xs"
       disabled={set.isPending}
-      title={t('pressure.alertBannerNoPct')}
+      aria-label={t('pressure.alertBannerNoPct')}
       onClick={() => {
         set.mutate(
           { id: rule.id, enabled: true },
@@ -54,7 +54,6 @@ export function NodeDiskAlertBar() {
     >
       <BellGlassIcon size="1.2em" aria-hidden="true" />
       {t('pressure.alertMe')}
-      <span className="sr-only">{t('pressure.alertBannerNoPct')}</span>
     </Button>
   )
 }
