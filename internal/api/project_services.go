@@ -286,7 +286,7 @@ type projectExecutor struct {
 }
 
 func (e *projectExecutor) sub(ctx context.Context, method, path string, set map[string]string, body string, h http.HandlerFunc) (*httptest.ResponseRecorder, error) {
-	// Each step resolves the caller again, so a Deny or team removal mid run stops later steps.
+	// The memo is dropped so handlers resolve the caller fresh; allowStep gates each step.
 	req, err := http.NewRequestWithContext(withoutProjectAccessMemo(ctx), method, path, strings.NewReader(body))
 	if err != nil {
 		return nil, err
@@ -305,12 +305,40 @@ func (e *projectExecutor) sub(ctx context.Context, method, path string, set map[
 	return rec, nil
 }
 
+// allowStep rechecks the caller per step, since sub requests skip route middleware.
+func (e *projectExecutor) allowStep(ctx context.Context, name string) error {
+	r := e.r.WithContext(withoutProjectAccessMemo(ctx))
+	denied, err := e.rt.firstDeniedRef(r, AbilityDeploy, []resourceRef{appRef(name)})
+	if err != nil {
+		return fmt.Errorf("resolve caller: %w", err)
+	}
+	if denied != nil {
+		return errors.New("no deploy access to " + name)
+	}
+	return nil
+}
+
 func (e *projectExecutor) Deploy(ctx context.Context, name string) error {
-	_, err := e.sub(ctx, http.MethodPost, "/api/v1/apps/"+name+"/deploys", map[string]string{"name": name}, "{}", e.rt.handleTriggerDeploy)
+	if err := e.allowStep(ctx, name); err != nil {
+		return err
+	}
+	// A redeploy reuses the app's current image, like the dashboard redeploy.
+	svc, err := e.rt.apps.GetDesiredService(ctx, name)
+	if err != nil {
+		return fmt.Errorf("load app %s: %w", name, err)
+	}
+	body, err := json.Marshal(deployTriggerRequest{Image: svc.Image})
+	if err != nil {
+		return err
+	}
+	_, err = e.sub(ctx, http.MethodPost, "/api/v1/apps/"+name+"/deploys", map[string]string{"name": name}, string(body), e.rt.handleTriggerDeploy)
 	return err
 }
 
 func (e *projectExecutor) Rollback(ctx context.Context, name string) error {
+	if err := e.allowStep(ctx, name); err != nil {
+		return err
+	}
 	rec, err := e.sub(ctx, http.MethodGet, "/api/v1/apps/"+name+"/rollback-targets", map[string]string{"name": name}, "", e.rt.handleListRollbackTargets)
 	if err != nil {
 		return err
