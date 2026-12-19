@@ -93,7 +93,15 @@ func (rt *Router) handleStageAppImport(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, "the source is not connected: connect it again with its token before staging")
 		return
 	}
-	calc, err := rt.calcAppImport(r.Context(), sess, items, live)
+	if !rt.authorizeImportMappings(w, r, toMappings(sess.Mappings)) {
+		return
+	}
+	sctx, err := rt.importScopedContext(r)
+	if err != nil {
+		rt.internalError(w, "api: app import: resolve caller failed", err)
+		return
+	}
+	calc, err := rt.calcAppImport(sctx, sess, items, live)
 	if err != nil {
 		rt.internalError(w, "api: app import: evaluate session failed", err, slog.String("session_id", sess.ID))
 		return

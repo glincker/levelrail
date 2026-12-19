@@ -170,6 +170,7 @@ func sourceBase(raw string) string {
 // appImportContext collects what already exists here so databases the
 // operator moved earlier are recognized and suggested as mapping targets.
 func (rt *Router) appImportContext(ctx context.Context) (appimport.Context, map[string]string, error) {
+	allow := importDBAllowFrom(ctx)
 	targets := map[string]string{}
 	hosts := map[string]string{}
 	managedHosts := map[string]string{}
@@ -178,6 +179,9 @@ func (rt *Router) appImportContext(ctx context.Context) (appimport.Context, map[
 		return appimport.Context{}, nil, fmt.Errorf("list databases: %w", err)
 	}
 	for _, d := range dbs {
+		if !allow(d.Name) {
+			continue
+		}
 		targets[strings.ToLower(d.Name)] = d.Name
 		h := application.DatabaseHost(d.Name, rt.meshZone)
 		hosts[d.Name] = h
@@ -189,6 +193,9 @@ func (rt *Router) appImportContext(ctx context.Context) (appimport.Context, map[
 			return appimport.Context{}, nil, fmt.Errorf("list external databases: %w", err)
 		}
 		for _, d := range ext {
+			if !allow(d.Name) {
+				continue
+			}
 			if _, taken := targets[strings.ToLower(d.Name)]; !taken {
 				targets[strings.ToLower(d.Name)] = d.Name
 				hosts[d.Name] = d.Host
@@ -206,7 +213,7 @@ func (rt *Router) appImportContext(ctx context.Context) (appimport.Context, map[
 				return appimport.Context{}, nil, fmt.Errorf("list hub items: %w", err)
 			}
 			for _, it := range items {
-				if it.Status == store.HubItemVerified && it.TargetName != "" {
+				if it.Status == store.HubItemVerified && it.TargetName != "" && allow(it.TargetName) {
 					targets[strings.ToLower(it.SourceDB)] = it.TargetName
 					if _, ok := hosts[it.TargetName]; !ok {
 						hosts[it.TargetName] = application.DatabaseHost(it.TargetName, rt.meshZone)
