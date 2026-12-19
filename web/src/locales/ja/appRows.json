@@ -123,5 +123,34 @@
     "choose": "{{name}} のアイコンを選択",
     "label": "アプリのアイコン"
   },
-  "imageUnverified": "イメージを確認できません"
+  "imageUnverified": "イメージを確認できません",
+  "statusChips": {
+    "filter": "ステータスで絞り込み",
+    "running": "実行中",
+    "deploying": "デプロイ中",
+    "failing": "失敗中",
+    "stopped": "停止中"
+  },
+  "viewToggle": {
+    "label": "表示モード",
+    "table": "テーブル表示",
+    "card": "カード表示"
+  },
+  "rowActions": {
+    "trigger": "{{name}} の操作",
+    "restart": "再起動",
+    "start": "開始",
+    "stop": "停止",
+    "redeploy": "再デプロイ",
+    "viewLogs": "ログを表示",
+    "viewDeploys": "デプロイを表示",
+    "openDomain": "ドメインを開く",
+    "restarting": "「{{name}}」を再起動しています。",
+    "starting": "「{{name}}」を開始しています。",
+    "stopping": "「{{name}}」を停止しています。",
+    "stopTitle": "「{{name}}」を停止しますか?",
+    "stopDescription": "実行中のコンテナは、アプリを再開するまで削除されます。設定、環境変数、ドメインは保持されます。",
+    "cancel": "キャンセル",
+    "stopApp": "アプリを停止"
+  }
 }

@@ -126,5 +126,34 @@
     "choose": "Symbol für {{name}} wählen",
     "label": "App-Symbol"
   },
-  "imageUnverified": "Image nicht geprüft"
+  "imageUnverified": "Image nicht geprüft",
+  "statusChips": {
+    "filter": "Nach Status filtern",
+    "running": "Läuft",
+    "deploying": "Wird bereitgestellt",
+    "failing": "Fehlerhaft",
+    "stopped": "Gestoppt"
+  },
+  "viewToggle": {
+    "label": "Ansichtsmodus",
+    "table": "Tabellenansicht",
+    "card": "Kartenansicht"
+  },
+  "rowActions": {
+    "trigger": "Aktionen für {{name}}",
+    "restart": "Neu starten",
+    "start": "Starten",
+    "stop": "Stoppen",
+    "redeploy": "Neu bereitstellen",
+    "viewLogs": "Logs anzeigen",
+    "viewDeploys": "Deployments anzeigen",
+    "openDomain": "Domain öffnen",
+    "restarting": "„{{name}}“ wird neu gestartet.",
+    "starting": "„{{name}}“ wird gestartet.",
+    "stopping": "„{{name}}“ wird gestoppt.",
+    "stopTitle": "„{{name}}“ stoppen?",
+    "stopDescription": "Laufende Container werden entfernt, bis du die App wieder startest. Konfiguration, Umgebungsvariablen und Domains bleiben erhalten.",
+    "cancel": "Abbrechen",
+    "stopApp": "App stoppen"
+  }
 }

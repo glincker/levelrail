@@ -126,5 +126,34 @@
     "choose": "Elegir el icono {{name}}",
     "label": "Icono de la app"
   },
-  "imageUnverified": "Imagen sin verificar"
+  "imageUnverified": "Imagen sin verificar",
+  "statusChips": {
+    "filter": "Filtrar por estado",
+    "running": "En ejecución",
+    "deploying": "Desplegando",
+    "failing": "Con fallos",
+    "stopped": "Detenida"
+  },
+  "viewToggle": {
+    "label": "Modo de vista",
+    "table": "Vista de tabla",
+    "card": "Vista de tarjetas"
+  },
+  "rowActions": {
+    "trigger": "Acciones de {{name}}",
+    "restart": "Reiniciar",
+    "start": "Iniciar",
+    "stop": "Detener",
+    "redeploy": "Volver a desplegar",
+    "viewLogs": "Ver registros",
+    "viewDeploys": "Ver despliegues",
+    "openDomain": "Abrir dominio",
+    "restarting": "Reiniciando «{{name}}».",
+    "starting": "Iniciando «{{name}}».",
+    "stopping": "Deteniendo «{{name}}».",
+    "stopTitle": "¿Detener «{{name}}»?",
+    "stopDescription": "Los contenedores en ejecución se eliminan hasta que inicies la app de nuevo. Su configuración, variables de entorno y dominios se conservan.",
+    "cancel": "Cancelar",
+    "stopApp": "Detener app"
+  }
 }

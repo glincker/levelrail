@@ -126,5 +126,34 @@
     "choose": "Escolher o ícone de {{name}}",
     "label": "Ícone do app"
   },
-  "imageUnverified": "Imagem não verificada"
+  "imageUnverified": "Imagem não verificada",
+  "statusChips": {
+    "filter": "Filtrar por status",
+    "running": "Em execução",
+    "deploying": "Implantando",
+    "failing": "Com falha",
+    "stopped": "Parado"
+  },
+  "viewToggle": {
+    "label": "Modo de exibição",
+    "table": "Visualização em tabela",
+    "card": "Visualização em cartões"
+  },
+  "rowActions": {
+    "trigger": "Ações de {{name}}",
+    "restart": "Reiniciar",
+    "start": "Iniciar",
+    "stop": "Parar",
+    "redeploy": "Reimplantar",
+    "viewLogs": "Ver logs",
+    "viewDeploys": "Ver implantações",
+    "openDomain": "Abrir domínio",
+    "restarting": "Reiniciando “{{name}}”.",
+    "starting": "Iniciando “{{name}}”.",
+    "stopping": "Parando “{{name}}”.",
+    "stopTitle": "Parar “{{name}}”?",
+    "stopDescription": "Os contêineres em execução são removidos até você iniciar o app novamente. Configuração, variáveis de ambiente e domínios são mantidos.",
+    "cancel": "Cancelar",
+    "stopApp": "Parar app"
+  }
 }
