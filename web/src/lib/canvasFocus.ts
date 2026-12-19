@@ -3,7 +3,7 @@ import type { Viewport } from './infraCanvasLayout'
 
 // Only these kinds have tabs, so only they get a sheet.
 export function opensSheet(node: ProjectTopologyNode): boolean {
-  return node.kind === 'app' || node.kind === 'database'
+  return node.kind === 'app' || node.kind === 'database' || node.kind === 'node'
 }
 
 // Click ladder of the canvas: focus, then (apps, databases) the sheet, and Esc back.

@@ -347,7 +347,8 @@
       "data": "Data",
       "credentials": "Credentials",
       "backups": "Backups",
-      "extensions": "Extensions"
+      "extensions": "Extensions",
+      "apps": "Apps"
     },
     "reason": {
       "database": {
@@ -358,7 +359,12 @@
         "settings": "Database settings are not in the sheet yet. Open them on the classic page."
       }
     },
-    "allTabs": "All tabs"
+    "allTabs": "All tabs",
+    "server": {
+      "noApps": "No apps run on this server.",
+      "settingsHint": "Server settings, labels and maintenance live on the server page.",
+      "openSettings": "Open server settings"
+    }
   },
   "snapshot": {
     "svg": "Save map as SVG",

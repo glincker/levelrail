@@ -350,7 +350,8 @@
       "data": "Données",
       "credentials": "Identifiants",
       "backups": "Sauvegardes",
-      "extensions": "Extensions"
+      "extensions": "Extensions",
+      "apps": "Apps"
     },
     "reason": {
       "database": {
@@ -361,7 +362,12 @@
         "settings": "Les paramètres de la base ne sont pas encore dans le panneau. Ouvrez-les dans la page classique."
       }
     },
-    "allTabs": "Tous les onglets"
+    "allTabs": "Tous les onglets",
+    "server": {
+      "noApps": "Aucune app ne tourne sur ce serveur.",
+      "settingsHint": "Les réglages, étiquettes et la maintenance du serveur sont sur sa page.",
+      "openSettings": "Ouvrir les réglages du serveur"
+    }
   },
   "snapshot": {
     "svg": "Enregistrer la carte en SVG",

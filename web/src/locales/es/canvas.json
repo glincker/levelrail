@@ -349,7 +349,8 @@
       "data": "Datos",
       "credentials": "Credenciales",
       "backups": "Copias de seguridad",
-      "extensions": "Extensiones"
+      "extensions": "Extensiones",
+      "apps": "Apps"
     },
     "reason": {
       "database": {
@@ -360,7 +361,12 @@
         "settings": "Los ajustes de la base de datos aún no están en el panel. Ábrelos en la página clásica."
       }
     },
-    "allTabs": "Todas las pestañas"
+    "allTabs": "Todas las pestañas",
+    "server": {
+      "noApps": "Ninguna app se ejecuta en este servidor.",
+      "settingsHint": "Los ajustes, etiquetas y mantenimiento del servidor están en su página.",
+      "openSettings": "Abrir ajustes del servidor"
+    }
   },
   "snapshot": {
     "svg": "Guardar el mapa como SVG",

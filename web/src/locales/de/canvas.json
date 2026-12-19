@@ -347,7 +347,8 @@
       "data": "Daten",
       "credentials": "Zugangsdaten",
       "backups": "Backups",
-      "extensions": "Erweiterungen"
+      "extensions": "Erweiterungen",
+      "apps": "Apps"
     },
     "reason": {
       "database": {
@@ -358,7 +359,12 @@
         "settings": "Die Datenbank-Einstellungen sind noch nicht im Panel. Öffne sie auf der klassischen Seite."
       }
     },
-    "allTabs": "Alle Tabs"
+    "allTabs": "Alle Tabs",
+    "server": {
+      "noApps": "Auf diesem Server laufen keine Apps.",
+      "settingsHint": "Servereinstellungen, Labels und Wartung findest du auf der Serverseite.",
+      "openSettings": "Servereinstellungen öffnen"
+    }
   },
   "snapshot": {
     "svg": "Karte als SVG speichern",

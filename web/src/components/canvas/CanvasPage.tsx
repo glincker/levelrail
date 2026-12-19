@@ -249,12 +249,19 @@ export function CanvasPage({
             .find((x) => x !== undefined)
         : undefined
     if (n.kind === 'domain' && !owner) return false
-    if (n.kind !== 'app' && n.kind !== 'database' && n.kind !== 'domain')
+    if (
+      n.kind !== 'app' &&
+      n.kind !== 'database' &&
+      n.kind !== 'domain' &&
+      n.kind !== 'node'
+    )
       return false
     const node =
       n.kind === 'domain' && owner
         ? { kind: 'app' as const, name: owner.label }
-        : { kind: n.kind as 'app' | 'database', name: n.label }
+        : n.kind === 'node'
+          ? { kind: 'server' as const, name: n.label }
+          : { kind: n.kind as 'app' | 'database', name: n.label }
     void navigate({
       to: '.',
       search: (prev: Record<string, unknown>) => ({

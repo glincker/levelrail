@@ -342,7 +342,8 @@
       "data": "数据",
       "credentials": "凭据",
       "backups": "备份",
-      "extensions": "扩展"
+      "extensions": "扩展",
+      "apps": "应用"
     },
     "reason": {
       "database": {
@@ -353,7 +354,12 @@
         "settings": "数据库设置尚未放入此面板,请在经典页面中打开。"
       }
     },
-    "allTabs": "所有标签页"
+    "allTabs": "所有标签页",
+    "server": {
+      "noApps": "此服务器上没有运行任何应用。",
+      "settingsHint": "服务器设置、标签和维护位于服务器页面。",
+      "openSettings": "打开服务器设置"
+    }
   },
   "snapshot": {
     "svg": "将地图保存为 SVG",

@@ -350,7 +350,8 @@
       "data": "Dados",
       "credentials": "Credenciais",
       "backups": "Backups",
-      "extensions": "Extensões"
+      "extensions": "Extensões",
+      "apps": "Apps"
     },
     "reason": {
       "database": {
@@ -361,7 +362,12 @@
         "settings": "As configurações do banco ainda não estão no painel. Abra-as na página clássica."
       }
     },
-    "allTabs": "Todas as abas"
+    "allTabs": "Todas as abas",
+    "server": {
+      "noApps": "Nenhum app roda neste servidor.",
+      "settingsHint": "Ajustes, rótulos e manutenção do servidor ficam na página do servidor.",
+      "openSettings": "Abrir ajustes do servidor"
+    }
   },
   "snapshot": {
     "svg": "Salvar o mapa como SVG",

@@ -16,6 +16,7 @@ import {
   sheetTabsFor,
   type SheetTab,
 } from './resourceSheetTabs'
+import { ServerSheetBody } from './ServerSheetBody'
 import { SheetTabBar } from './SheetTabBar'
 import { ResourceDock, type DockEntry } from './ResourceDock'
 import { MAX_PINNED_SHEETS } from './sheetDock'
@@ -240,11 +241,34 @@ function DatabaseSheet({
   )
 }
 
+function ServerSheet({
+  node,
+  tab,
+  onTab,
+  onClose,
+  stack,
+}: SheetProps & { node: ContextNode }) {
+  const active = parseSheetTab(node, tab)
+  return (
+    <SheetFrame
+      node={node}
+      tabs={sheetTabsFor(node)}
+      active={active}
+      onTab={onTab}
+      onClose={onClose}
+      stack={stack}
+    >
+      <ServerSheetBody name={node.name} tab={active} />
+    </SheetFrame>
+  )
+}
+
 export function ResourceSheet({
   node,
   ...rest
 }: SheetProps & { node: ContextNode }) {
   if (node.kind === 'database') return <DatabaseSheet node={node} {...rest} />
+  if (node.kind === 'server') return <ServerSheet node={node} {...rest} />
   const active = parseSheetTab(node, rest.tab)
   return (
     <SheetFrame

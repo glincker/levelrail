@@ -342,7 +342,8 @@
       "data": "データ",
       "credentials": "認証情報",
       "backups": "バックアップ",
-      "extensions": "拡張機能"
+      "extensions": "拡張機能",
+      "apps": "アプリ"
     },
     "reason": {
       "database": {
@@ -353,7 +354,12 @@
         "settings": "データベース設定はまだシートにありません。クラシックページで開いてください。"
       }
     },
-    "allTabs": "すべてのタブ"
+    "allTabs": "すべてのタブ",
+    "server": {
+      "noApps": "このサーバーで動いているアプリはありません。",
+      "settingsHint": "サーバーの設定、ラベル、メンテナンスはサーバーのページにあります。",
+      "openSettings": "サーバー設定を開く"
+    }
   },
   "snapshot": {
     "svg": "マップを SVG で保存",

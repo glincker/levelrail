@@ -6,7 +6,7 @@ import { parityById } from './parity/registry'
 export const NODE_PARAM = 'node'
 export const TAB_PARAM = 'tab'
 
-export type ContextNodeKind = 'app' | 'database' | 'group'
+export type ContextNodeKind = 'app' | 'database' | 'group' | 'server'
 
 export interface ContextNode {
   kind: ContextNodeKind
@@ -20,7 +20,7 @@ export interface ViewContext {
 
 export function parseNode(v: unknown): ContextNode | undefined {
   if (typeof v !== 'string') return undefined
-  const m = /^(app|database|group):(.+)$/.exec(v)
+  const m = /^(app|database|group|server):(.+)$/.exec(v)
   if (!m || !m[2]) return undefined
   return { kind: m[1] as ContextNodeKind, name: m[2] }
 }
@@ -30,7 +30,7 @@ export function formatNode(n: ContextNode): string {
 }
 
 function tabKnown(kind: ContextNodeKind, tab: string): boolean {
-  if (kind === 'group') return false
+  if (kind === 'group' || kind === 'server') return false
   return parityById(`${kind === 'app' ? 'app' : 'db'}.${tab}`) !== undefined
 }
 

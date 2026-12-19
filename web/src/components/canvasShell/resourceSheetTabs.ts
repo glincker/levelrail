@@ -20,8 +20,11 @@ export const DB_SHEET_TABS = [
   'metrics',
   'settings',
 ] as const
+export const SERVER_SHEET_TABS = ['overview', 'apps', 'settings'] as const
 export type SheetTab =
-  (typeof APP_SHEET_TABS)[number] | (typeof DB_SHEET_TABS)[number]
+  | (typeof APP_SHEET_TABS)[number]
+  | (typeof DB_SHEET_TABS)[number]
+  | (typeof SERVER_SHEET_TABS)[number]
 
 // Tabs without a mounted body open their classic route instead; none are left.
 const APP_LINK_PATH: Partial<Record<SheetTab, string>> = {}
@@ -30,6 +33,7 @@ const DB_LINK_PATH: Partial<Record<SheetTab, string>> = {}
 // Extensions only exist for engines that have them; today that is postgres.
 export function sheetTabsFor(node: ContextNode, engine?: string): SheetTab[] {
   if (node.kind === 'app') return [...APP_SHEET_TABS]
+  if (node.kind === 'server') return [...SERVER_SHEET_TABS]
   return DB_SHEET_TABS.filter(
     (t) => t !== 'extensions' || engine === 'postgres',
   )
@@ -49,6 +53,8 @@ export function classicPathFor(
   node: ContextNode,
   tab: SheetTab,
 ): string | undefined {
+  // Server settings live on the node page, which is keyed by id, so the sheet resolves it.
+  if (node.kind === 'server') return undefined
   const map = node.kind === 'app' ? APP_LINK_PATH : DB_LINK_PATH
   const leaf = map[tab]
   if (!leaf) return undefined
