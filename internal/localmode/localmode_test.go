@@ -267,13 +267,13 @@ func TestDetectDocker(t *testing.T) {
 		}
 	}
 	t.Run("docker desktop user socket wins over the system default", func(t *testing.T) {
-		got, err := DetectDocker(sockets(home+"/.docker/run/docker.sock", "/var/run/docker.sock"))
-		if err != nil || got != home+"/.docker/run/docker.sock" {
+		got, err := DetectDocker(sockets(filepath.Join(home, ".docker", "run", "docker.sock"), "/var/run/docker.sock"))
+		if err != nil || got != filepath.Join(home, ".docker", "run", "docker.sock") {
 			t.Fatalf("got %q, %v", got, err)
 		}
 	})
 	t.Run("orbstack socket is found and ranks before the system default", func(t *testing.T) {
-		sock := home + "/.orbstack/run/docker.sock"
+		sock := filepath.Join(home, ".orbstack", "run", "docker.sock")
 		got, err := DetectDocker(sockets(sock, "/var/run/docker.sock"))
 		if err != nil || got != sock {
 			t.Fatalf("got %q, %v", got, err)
