@@ -5,10 +5,6 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"strings"
-
-	"github.com/glincker/levelrail/internal/appimport"
-	"github.com/glincker/levelrail/internal/reconcile/application"
 )
 
 type importDBAllowKey struct{}
@@ -41,42 +37,4 @@ func (rt *Router) importScopedContext(r *http.Request) (context.Context, error) 
 		return ok
 	}
 	return context.WithValue(ctx, importDBAllowKey{}, allow), nil
-}
-
-// authorizeImportMappings refuses a mapping whose target is a database the
-// caller cannot read, answering 404 like an unknown database.
-func (rt *Router) authorizeImportMappings(w http.ResponseWriter, r *http.Request, maps []appimport.Mapping) bool {
-	if len(maps) == 0 {
-		return true
-	}
-	dbs, err := rt.databases.ListDesiredDatabases(r.Context())
-	if err != nil {
-		rt.internalError(w, "api: app import: list databases failed", err)
-		return false
-	}
-	owner := map[string]string{}
-	for _, d := range dbs {
-		owner[strings.ToLower(d.Name)] = d.Name
-		owner[strings.ToLower(application.DatabaseHost(d.Name, rt.meshZone))] = d.Name
-	}
-	if rt.externalDatabases != nil {
-		ext, err := rt.externalDatabases.ListExternalDatabases(r.Context())
-		if err != nil {
-			rt.internalError(w, "api: app import: list external databases failed", err)
-			return false
-		}
-		for _, d := range ext {
-			owner[strings.ToLower(d.Name)] = d.Name
-			if d.Host != "" {
-				owner[strings.ToLower(d.Host)] = d.Name
-			}
-		}
-	}
-	var refs []resourceRef
-	for _, m := range maps {
-		if name, ok := owner[strings.ToLower(m.To)]; ok {
-			refs = append(refs, databaseRef(name))
-		}
-	}
-	return rt.authorizeRefs(w, r, AbilityRead, notFoundAs(http.StatusNotFound, "database not found"), refs...)
 }

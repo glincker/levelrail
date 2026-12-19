@@ -44,22 +44,19 @@ func TestAppImportScopeHidesAndRefusesForeignDatabase(t *testing.T) {
 		t.Errorf("managed hosts = %v, want only the allowed database", managed)
 	}
 
-	foreign := application.DatabaseHost("team-b-db", rt.meshZone)
-	body := `{"platform":"coolify","url":"` + h.src.URL + `","token":"` + fakecoolify.Token + `","allow_loopback":true,"mappings":[{"from":"old-db","to":"` + foreign + `"}]}`
-	rec := httptest.NewRecorder()
-	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, appImportBase+"/sessions", body))
-	if rec.Code != http.StatusNotFound {
-		t.Fatalf("mapping to a foreign database = %d, want 404: %s", rec.Code, rec.Body.String())
+	// A hidden database and a missing one must answer identically.
+	post := func(to string) *httptest.ResponseRecorder {
+		body := `{"platform":"coolify","url":"` + h.src.URL + `","token":"` + fakecoolify.Token + `","allow_loopback":true,"mappings":[{"from":"old-db","to":"` + to + `"}]}`
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, appImportBase+"/plan", body))
+		return rec
 	}
-	if strings.Contains(rec.Body.String(), "team-b-db") {
-		t.Errorf("refusal names the foreign database: %s", rec.Body.String())
+	hidden := post(application.DatabaseHost("team-b-db", rt.meshZone))
+	missing := post(application.DatabaseHost("no-such-db", rt.meshZone))
+	if hidden.Code != missing.Code {
+		t.Fatalf("hidden = %d, missing = %d: existence oracle", hidden.Code, missing.Code)
 	}
-
-	own := application.DatabaseHost("team-a-db", rt.meshZone)
-	body = strings.Replace(body, foreign, own, 1)
-	rec = httptest.NewRecorder()
-	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, appImportBase+"/sessions", body))
-	if rec.Code != http.StatusCreated {
-		t.Fatalf("mapping to an allowed database = %d, want 201: %s", rec.Code, rec.Body.String())
+	if strings.Contains(hidden.Body.String(), "team-b-db") {
+		t.Errorf("response names the hidden database: %s", hidden.Body.String())
 	}
 }

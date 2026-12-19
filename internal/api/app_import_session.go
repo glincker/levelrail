@@ -248,7 +248,7 @@ func (rt *Router) decodeAppImportCreate(w http.ResponseWriter, r *http.Request) 
 		writeError(w, http.StatusBadRequest, err.Error())
 		return req, nil, false
 	}
-	if !rt.authorizeImportProject(w, r, req.Project) || !rt.authorizeImportMappings(w, r, req.Mappings) {
+	if !rt.authorizeImportProject(w, r, req.Project) {
 		req.wipeSecrets()
 		return req, nil, false
 	}
@@ -548,9 +548,6 @@ func (rt *Router) handlePutAppImportPlan(w http.ResponseWriter, r *http.Request)
 				return
 			}
 			sess.Mappings = append(sess.Mappings, store.AppImportMapping{From: m.From, To: m.To})
-		}
-		if !rt.authorizeImportMappings(w, r, *req.Mappings) {
-			return
 		}
 	}
 	if req.Collision != "" {

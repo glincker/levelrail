@@ -93,9 +93,6 @@ func (rt *Router) handleStageAppImport(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, "the source is not connected: connect it again with its token before staging")
 		return
 	}
-	if !rt.authorizeImportMappings(w, r, toMappings(sess.Mappings)) {
-		return
-	}
 	sctx, err := rt.importScopedContext(r)
 	if err != nil {
 		rt.internalError(w, "api: app import: resolve caller failed", err)
