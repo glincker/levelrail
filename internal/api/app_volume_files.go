@@ -350,7 +350,7 @@ func (rt *Router) handleDeleteVolumeFile(w http.ResponseWriter, r *http.Request)
 
 // handleRestoreVolumeFile handles POST /api/v1/apps/{name}/volumes/{volume}/files/restore: one file copied out of a succeeded backup.
 func (rt *Router) handleRestoreVolumeFile(w http.ResponseWriter, r *http.Request) {
-	if rt.refuseIfProtectedEnvironment(w, r, r.PathValue("name"), hintVolumeDataProtected) {
+	if rt.refuseIfProtectedEnvironment(w, r, r.PathValue("name"), hintVolumeDataProtected) || rt.refuseIfProtected(w, r, r.PathValue("name")) {
 		return
 	}
 	if rt.backupDownloader == nil || rt.backupHistory == nil {

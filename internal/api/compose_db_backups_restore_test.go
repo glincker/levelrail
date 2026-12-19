@@ -130,3 +130,30 @@ func TestAuditComposeDBRestore_NilAuditLogReturnsEarly(t *testing.T) {
 	rt.auditLog = nil
 	rt.auditComposeDBRestore("/api/v1/apps/x/db/restore", "user", "u1", "tester", map[string]string{"k": "v"}, http.StatusOK)
 }
+
+func TestRestoresRefuseProtectedApp(t *testing.T) {
+	t.Parallel()
+	rt, db, runner := newComposeRestoreRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	if err := db.SetAppProtection(context.Background(), "shop", "demo week", "owner"); err != nil {
+		t.Fatalf("protect: %v", err)
+	}
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/shop/compose-db-services/db/backups/csr_ok/restore", `{"confirm":"restore shop/db"}`))
+	if rec.Code != http.StatusLocked || len(runner.calls) != 0 {
+		t.Fatalf("compose restore = %d, runs = %d, want 423 and none: %s", rec.Code, len(runner.calls), rec.Body.String())
+	}
+
+	vrunner := newFakeVolumeRestoreRunner()
+	vrt, vdb := newTestRouterWithVolumeRestoreRunner(t, vrunner)
+	vcookie := loginTestSession(t, vrt, vdb)
+	seedServiceWithVolume(t, vdb)
+	if err := vdb.SetAppProtection(context.Background(), "web", "demo week", "owner"); err != nil {
+		t.Fatalf("protect: %v", err)
+	}
+	rec = httptest.NewRecorder()
+	vrt.Handler().ServeHTTP(rec, authedRequest(t, vcookie, http.MethodPost, "/api/v1/apps/web/volumes/data/restore", `{"backup_id":"bkh_1"}`))
+	if rec.Code != http.StatusLocked || len(vrunner.calls) != 0 {
+		t.Fatalf("volume restore = %d, want 423: %s", rec.Code, rec.Body.String())
+	}
+}

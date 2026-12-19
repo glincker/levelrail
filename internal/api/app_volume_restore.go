@@ -30,7 +30,7 @@ type triggerVolumeRestoreRequest struct {
 
 // handleTriggerVolumeRestore is AbilityRoot: a volume restore irreversibly overwrites all of the volume's contents.
 func (rt *Router) handleTriggerVolumeRestore(w http.ResponseWriter, r *http.Request) {
-	if rt.refuseIfProtectedEnvironment(w, r, r.PathValue("name"), hintVolumeDataProtected) {
+	if rt.refuseIfProtectedEnvironment(w, r, r.PathValue("name"), hintVolumeDataProtected) || rt.refuseIfProtected(w, r, r.PathValue("name")) {
 		return
 	}
 	if rt.serviceVolumeRestoreRunner == nil {
