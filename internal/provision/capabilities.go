@@ -86,6 +86,9 @@ func capabilityScope(provider, id string) (string, bool) {
 	if provider == "vultr" {
 		return vultrCapabilityScope(id)
 	}
+	if provider == "linode" {
+		return linodeCapabilityScope(id)
+	}
 	if provider != "digitalocean" {
 		return "", false
 	}

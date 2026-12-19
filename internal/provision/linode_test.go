@@ -1,0 +1,184 @@
+package provision
+
+import (
+	"context"
+	"encoding/base64"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+const linodeTestToken = "linode-test-token-123" //nolint:gosec // fake test token
+
+func newTestLinode(t *testing.T, handler http.HandlerFunc) *Linode {
+	t.Helper()
+	srv := httptest.NewServer(handler)
+	t.Cleanup(srv.Close)
+	c := newHTTPClient(srv.URL, linodeTestToken)
+	c.sleep = func(context.Context, time.Duration) error { return nil }
+	return &Linode{client: c, token: linodeTestToken}
+}
+
+func linodeJSON(w http.ResponseWriter, v any) { _ = json.NewEncoder(w).Encode(v) }
+
+func TestLinode_ListRegionsAndSizes_FollowPagesAndPrice(t *testing.T) {
+	l := newTestLinode(t, func(w http.ResponseWriter, r *http.Request) {
+		page := r.URL.Query().Get("page")
+		switch r.URL.Path {
+		case "/regions":
+			id := map[string]string{"1": "us-east", "2": "eu-west"}[page]
+			linodeJSON(w, map[string]any{"data": []map[string]any{{"id": id, "label": "L-" + id}}, "page": map[string]int{"1": 1, "2": 2}[page], "pages": 2})
+		case "/linode/types":
+			linodeJSON(w, map[string]any{"data": []map[string]any{
+				{"id": "g6-nanode-1", "label": "Nanode 1GB", "memory": 1024, "disk": 25600, "vcpus": 1, "price": map[string]any{"monthly": 5}},
+			}, "page": 1, "pages": 1})
+		default:
+			t.Errorf("unexpected %s", r.URL.Path)
+		}
+	})
+	regions, err := l.ListRegions(context.Background())
+	if err != nil || len(regions) != 2 || regions[1].ID != "eu-west" {
+		t.Fatalf("regions=%v err=%v", regions, err)
+	}
+	sizes, err := l.ListSizes(context.Background(), "")
+	if err != nil || len(sizes) != 1 {
+		t.Fatalf("sizes=%v err=%v", sizes, err)
+	}
+	if s := sizes[0]; s.PriceMonthly != "5.00" || s.Currency != "USD" || s.Disk != 25 || s.Memory != 1024 {
+		t.Errorf("size = %+v", s)
+	}
+}
+
+func TestLinode_CreateServer_SendsTagUserDataAndHidesRootPass(t *testing.T) {
+	var got map[string]any
+	l := newTestLinode(t, func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case http.MethodGet:
+			linodeJSON(w, map[string]any{"data": []any{}, "page": 1, "pages": 1})
+		case http.MethodPost:
+			_ = json.NewDecoder(r.Body).Decode(&got)
+			linodeJSON(w, map[string]any{"id": 4242, "ipv4": []string{"192.168.1.5", "203.0.113.9"}})
+		}
+	})
+	id, ip, err := l.CreateServer(context.Background(), CreateOpts{
+		Region: "us-east", Size: "g6-nanode-1", Name: "web 1!", UserData: "#cloud-config\nx: 1", ProvisionID: "npv_1",
+	})
+	if err != nil || id != "4242" || ip != "203.0.113.9" {
+		t.Fatalf("id=%q ip=%q err=%v", id, ip, err)
+	}
+	pass, _ := got["root_pass"].(string)
+	if pass == "" || strings.Contains(id+ip, pass) {
+		t.Errorf("root_pass empty or leaked")
+	}
+	md, _ := got["metadata"].(map[string]any)
+	ud, _ := md["user_data"].(string)
+	if dec, _ := base64.StdEncoding.DecodeString(ud); string(dec) != "#cloud-config\nx: 1" {
+		t.Errorf("user_data = %q", ud)
+	}
+	if !strings.Contains(strings.Join(anyStrings(got["tags"]), ","), "lr-prov-npv_1") || got["booted"] != true {
+		t.Errorf("tags/booted = %v %v", got["tags"], got["booted"])
+	}
+	if lbl := got["label"]; lbl != "web-1-npv_1" {
+		t.Errorf("label = %v", lbl)
+	}
+}
+
+func anyStrings(v any) []string {
+	var out []string
+	items, _ := v.([]any)
+	for _, i := range items {
+		if s, ok := i.(string); ok {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+func TestLinode_CreateServer_RetryReturnsExistingWithoutSecondPost(t *testing.T) {
+	var posts atomic.Int32
+	l := newTestLinode(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPost {
+			posts.Add(1)
+		}
+		if r.Header.Get("X-Filter") == "" && r.Method == http.MethodGet {
+			t.Errorf("missing tag filter")
+		}
+		linodeJSON(w, map[string]any{"data": []map[string]any{
+			{"id": 77, "ipv4": []string{"203.0.113.7"}, "tags": []string{"levelrail", "lr-prov-npv_1"}},
+		}})
+	})
+	id, ip, err := l.CreateServer(context.Background(), CreateOpts{Region: "us-east", Size: "x", Name: "n", ProvisionID: "npv_1"})
+	if err != nil || id != "77" || ip != "203.0.113.7" || posts.Load() != 0 {
+		t.Fatalf("id=%q ip=%q err=%v posts=%d", id, ip, err, posts.Load())
+	}
+}
+
+func TestLinode_StatusMapping(t *testing.T) {
+	cases := map[string]ServerStatus{
+		"provisioning": ServerStatusPending, "booting": ServerStatusPending, "rebooting": ServerStatusPending,
+		"migrating": ServerStatusPending, "cloning": ServerStatusPending, "restoring": ServerStatusPending,
+		"running": ServerStatusRunning, "offline": ServerStatusError, "stopped": ServerStatusError,
+		"deleting": ServerStatusError, "weird": ServerStatusError,
+	}
+	for in, want := range cases {
+		if got := linodeStatus(in, "203.0.113.1"); got != want {
+			t.Errorf("%s: got %s want %s", in, got, want)
+		}
+	}
+	if linodeStatus("running", "") != ServerStatusPending {
+		t.Errorf("running without an ip should stay pending")
+	}
+}
+
+func TestLinode_Delete_NotFoundIsSuccessAndBadIDNeverCalls(t *testing.T) {
+	var calls atomic.Int32
+	l := newTestLinode(t, func(w http.ResponseWriter, _ *http.Request) {
+		calls.Add(1)
+		w.WriteHeader(http.StatusNotFound)
+	})
+	if err := l.DeleteServer(context.Background(), "123"); err != nil {
+		t.Errorf("404 delete: %v", err)
+	}
+	before := calls.Load()
+	if err := l.DeleteServer(context.Background(), "../account"); err == nil || calls.Load() != before {
+		t.Errorf("bad id should fail without a call: err=%v", err)
+	}
+}
+
+func TestLinode_ErrorsNeverContainTokenOrBody(t *testing.T) {
+	l := newTestLinode(t, func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusUnauthorized)
+		_, _ = w.Write([]byte(`{"errors":[{"reason":"bad ` + linodeTestToken + `"}]}`))
+	})
+	_, err := l.ListRegions(context.Background())
+	if err == nil || strings.Contains(err.Error(), linodeTestToken) || strings.Contains(err.Error(), "reason") {
+		t.Fatalf("err = %v", err)
+	}
+	_, _, err = l.CreateServer(context.Background(), CreateOpts{Region: "r", Size: "s", Name: "n"})
+	if err == nil || strings.Contains(err.Error(), linodeTestToken) {
+		t.Fatalf("create err = %v", err)
+	}
+}
+
+func TestLinode_Capabilities_ReadGrantedAndScopeProvesWrite(t *testing.T) {
+	l := newTestLinode(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/profile" {
+			w.WriteHeader(http.StatusForbidden)
+			return
+		}
+		w.Header().Set("X-OAuth-Scopes", "linodes:read_write")
+		linodeJSON(w, map[string]any{})
+	})
+	caps := l.ProbeCapabilities(context.Background(), 2)
+	state := map[string]string{}
+	for _, c := range caps.Capabilities {
+		state[c.ID] = c.State
+	}
+	if state["account.read"] != CapabilityMissing || state["instances.read"] != CapabilityGranted || state["instances.create"] != CapabilityGranted {
+		t.Errorf("states = %v", state)
+	}
+}
