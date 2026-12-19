@@ -77,7 +77,7 @@ function DashboardPage() {
       </Suspense>
     )
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <StaleDataNotice queries={[summaryQuery, sampleQuery]} />
       <DashboardHome summary={summary} sample={sample} board={board} />
       <DashboardSiteDrop />

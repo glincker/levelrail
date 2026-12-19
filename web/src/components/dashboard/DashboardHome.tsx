@@ -118,10 +118,12 @@ function SectionPending({
   return (
     <div aria-busy="true" className={className}>
       {shape === 'tiles' ? (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-3">
-          {Array.from({ length: 4 }, (_, i) => (
-            <SkeletonTile key={i} />
-          ))}
+        <div className="@container">
+          <div className="grid grid-cols-2 gap-2 @2xl:grid-cols-3 @5xl:grid-cols-5">
+            {Array.from({ length: 5 }, (_, i) => (
+              <Skeleton key={i} className="h-15 rounded-xl" />
+            ))}
+          </div>
         </div>
       ) : (
         <div className="space-y-2">
@@ -195,14 +197,14 @@ function StartView({
   }
   const grid = (ids: readonly WidgetId[], movable: boolean, offset = 0) => (
     <div className="@container">
-      <div className="group/board grid gap-4 @4xl:grid-cols-2">
+      <div className="group/board grid items-start gap-4 @4xl:grid-cols-2">
         {ids.map((id, index) => (
           <div
             key={id}
             className={cn(
               'min-w-0 space-y-2 empty:hidden',
               HALF_WIDTH.includes(id)
-                ? '@4xl:*:h-full @4xl:group-has-[[data-quiet]]/board:col-span-2'
+                ? '@4xl:group-has-[[data-quiet]]/board:col-span-2'
                 : '@4xl:col-span-2',
             )}
           >
@@ -227,50 +229,52 @@ function StartView({
   const rest = cards.primary.slice(lead.length)
 
   return (
-    <div className="flex flex-col gap-(--glinr-page-gap)">
+    <div className="flex flex-col gap-4">
       {lead.length > 0 ? grid(lead, true) : null}
-      <StatusStrip
-        apps={summary?.total}
-        chips={<RecoveryChip />}
-        trailing={
-          <span className="flex items-center gap-1">
-            <ScopeIndicator />
-            {editing ? (
-              <Button size="sm" variant="ghost" onClick={reset}>
-                {t('customize.reset')}
-              </Button>
-            ) : null}
-            <Button
-              size="sm"
-              variant={editing ? 'default' : 'ghost'}
-              aria-pressed={editing}
-              aria-label={editing ? t('customize.done') : t('customize.edit')}
-              onClick={() => {
-                setEditing((v) => !v)
-              }}
-            >
-              <SlidersHorizontalGlassIcon size="1.4em" />
+      <div className="flex flex-col gap-2">
+        <StatusStrip
+          apps={summary?.total}
+          chips={<RecoveryChip />}
+          trailing={
+            <span className="flex items-center gap-1">
+              <ScopeIndicator />
               {editing ? (
-                t('customize.done')
-              ) : (
-                <span aria-hidden="true" className="max-sm:hidden">
-                  {t('customize.edit')}
-                </span>
-              )}
-            </Button>
-          </span>
-        }
-      />
-      <Suspense fallback={null}>
-        <DashboardNotices />
-      </Suspense>
-      <DiskChip />
-      <ModeCard compact />
-      {isRoot ? (
+                <Button size="sm" variant="ghost" onClick={reset}>
+                  {t('customize.reset')}
+                </Button>
+              ) : null}
+              <Button
+                size="sm"
+                variant={editing ? 'default' : 'ghost'}
+                aria-pressed={editing}
+                aria-label={editing ? t('customize.done') : t('customize.edit')}
+                onClick={() => {
+                  setEditing((v) => !v)
+                }}
+              >
+                <SlidersHorizontalGlassIcon size="1.4em" />
+                {editing ? (
+                  t('customize.done')
+                ) : (
+                  <span aria-hidden="true" className="max-sm:hidden">
+                    {t('customize.edit')}
+                  </span>
+                )}
+              </Button>
+            </span>
+          }
+        />
         <Suspense fallback={null}>
-          <QuickstartCard />
+          <DashboardNotices />
         </Suspense>
-      ) : null}
+        <DiskChip />
+        <ModeCard compact />
+        {isRoot ? (
+          <Suspense fallback={null}>
+            <QuickstartCard />
+          </Suspense>
+        ) : null}
+      </div>
       {grid(rest, true, lead.length)}
       {cards.more.length > 0 ? (
         <section className="space-y-3">
@@ -339,8 +343,8 @@ export function DashboardHome({
 
   if (!unknown && (!hasApps || (deployStarted && !firstRunDone))) {
     const firstRun = (
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="min-w-0 space-y-8">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="min-w-0 space-y-6">
           <FirstRunRecovery />
           <Suspense fallback={null}>
             <FirstRunStripLive
