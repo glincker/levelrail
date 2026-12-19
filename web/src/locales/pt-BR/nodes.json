@@ -384,7 +384,11 @@
     "gpuFree": "GPU {{free}}/{{total}} livres",
     "outdated": "Agent desatualizado",
     "outdatedHint": "A versão mínima compatível do agent é {{min}}",
-    "actions": "Ações para {{name}}"
+    "actions": "Ações para {{name}}",
+    "healthLabel": "Estado de {{name}}: {{status}}",
+    "healthPressure": "Sob carga",
+    "worker": "Worker",
+    "seen": "Visto {{age}}"
   },
   "cordon": {
     "trigger": "Isolar (cordon)",

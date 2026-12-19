@@ -6,6 +6,7 @@ import type { NodeResource } from '../../types/nodeDetail'
 import type { NodeResourceUsage } from '../../types/fleetResourceUsage'
 import {
   diskPercent,
+  formatPercent,
   heartbeatAgeSeconds,
   isHeartbeatStale,
   memoryPercent,
@@ -26,13 +27,6 @@ const TEXT_TONE: Record<PressureLevel, string> = {
   ok: 'text-muted-foreground',
   warn: TONE.warning.text,
   critical: TONE.danger.text,
-}
-
-// Sub 1% values keep a decimal so a real load never reads as 0%.
-function formatPercent(percent: number): string {
-  return percent > 0 && percent < 1
-    ? `${percent.toFixed(1)}%`
-    : `${Math.round(percent)}%`
 }
 
 function PressureBar({

@@ -380,7 +380,11 @@
     "gpuFree": "GPU {{free}}/{{total}} frei",
     "outdated": "Agent veraltet",
     "outdatedHint": "Mindestens unterstützte Agent-Version ist {{min}}",
-    "actions": "Aktionen für {{name}}"
+    "actions": "Aktionen für {{name}}",
+    "healthLabel": "Zustand von {{name}}: {{status}}",
+    "healthPressure": "Unter Last",
+    "worker": "Worker",
+    "seen": "Zuletzt {{age}}"
   },
   "cordon": {
     "trigger": "Sperren",

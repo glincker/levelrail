@@ -376,7 +376,11 @@
     "gpuFree": "GPU 空闲 {{free}}/{{total}}",
     "outdated": "Agent 已过时",
     "outdatedHint": "支持的最低 agent 版本为 {{min}}",
-    "actions": "{{name}} 的操作"
+    "actions": "{{name}} 的操作",
+    "healthLabel": "{{name}} 的状态:{{status}}",
+    "healthPressure": "高负载",
+    "worker": "工作节点",
+    "seen": "最近 {{age}}"
   },
   "cordon": {
     "trigger": "隔离",

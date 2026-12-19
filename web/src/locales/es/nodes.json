@@ -380,7 +380,11 @@
     "gpuFree": "GPU {{free}}/{{total}} libres",
     "outdated": "Agente desactualizado",
     "outdatedHint": "La versión mínima compatible del agente es {{min}}",
-    "actions": "Acciones para {{name}}"
+    "actions": "Acciones para {{name}}",
+    "healthLabel": "Estado de {{name}}: {{status}}",
+    "healthPressure": "Bajo carga",
+    "worker": "Worker",
+    "seen": "Visto {{age}}"
   },
   "cordon": {
     "trigger": "Acordonar",

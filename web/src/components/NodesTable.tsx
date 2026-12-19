@@ -1,4 +1,11 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
+import {
+  Fragment,
+  lazy,
+  Suspense,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Term } from '@/components/ui/term'
@@ -6,7 +13,6 @@ import {
   LockGlassIcon,
   LockOpenGlassIcon,
   MaximizeGlassIcon,
-  ServerGlassIcon,
   TrashGlassIcon,
 } from '@thesvg/ui-react'
 import { StatusPill } from '@/components/kit/StatusPill'
@@ -29,7 +35,8 @@ import { NodeCertBadge } from './NodeCertBadge'
 import { NodeNeverConnectedBadge } from './NodeNeverConnected'
 import { HostCPULine } from './NodeUtilizationCells'
 import { NodeTrends } from './nodes/NodeTrends'
-import { NodePressure } from './nodes/NodePressure'
+import { NodeHealthGlyph } from './nodes/NodeHealthGlyph'
+import { NodeUsageGauges } from './nodes/NodeUsageGauges'
 import { formatDateTime } from '@/lib/formatDate'
 
 // Rare path (alert off or writable); keeps alert queries out of the nodes chunk.
@@ -70,59 +77,101 @@ export function NodesTable({
         id: 'name',
         primary: true,
         header: t('list.name'),
-        cell: (node) => (
-          <span className="flex min-w-0 flex-col gap-1">
-            {node.synthetic ? (
-              <span className="truncate text-sm font-medium text-foreground">
-                {node.name}
-              </span>
-            ) : (
-              <Link
-                to="/nodes/$id"
-                params={{ id: node.id }}
-                className={`truncate text-sm font-medium text-foreground ${ROW_LINK_OVERLAY}`}
-              >
-                {node.name}
-              </Link>
-            )}
-            <span className="flex min-w-0 max-w-full flex-wrap items-center gap-1.5 overflow-hidden">
-              <StatusPill
-                size="sm"
-                tone={STATUS_TONE[node.status]}
-                label={t(`status.${node.status}`)}
-              />
-              {node.is_local ? (
-                <Badge variant="info">{t('row.thisServer')}</Badge>
-              ) : null}
-              {node.schedulable ? null : (
-                <Badge variant="warning">{t('status.cordoned')}</Badge>
-              )}
-              <ProviderWarningChip node={node} />
-              {node.accepts_app_workloads ? null : (
-                <Badge variant="outline">{t('row.buildOnly')}</Badge>
-              )}
-              {node.gpu?.present ? (
-                <Badge
-                  variant={node.gpu.runtime_installed ? 'outline' : 'warning'}
+        cell: (node) => {
+          const meta: { key: string; node: ReactNode }[] = []
+          if (node.is_local) {
+            meta.push({
+              key: 'role',
+              node: (
+                <span className="font-medium text-state-accent">
+                  {t('row.thisServer')}
+                </span>
+              ),
+            })
+          } else if (!node.accepts_app_workloads) {
+            meta.push({ key: 'role', node: t('row.buildOnly') })
+          } else {
+            meta.push({ key: 'role', node: t('row.worker') })
+          }
+          const place = [node.region, node.zone].filter(Boolean).join(' ')
+          if (place) meta.push({ key: 'place', node: place })
+          if (node.gpu?.present) {
+            meta.push({
+              key: 'gpu',
+              node: t('row.gpuFree', {
+                free: node.gpu.free_gpus,
+                total: node.gpu.gpu_count,
+              }),
+            })
+          }
+          if (node.last_seen_at) {
+            meta.push({
+              key: 'seen',
+              node: t('row.seen', { age: formatAge(node.last_seen_at) }),
+            })
+          }
+          const gpuWarn = node.gpu?.present && !node.gpu.runtime_installed
+          return (
+            <span className="flex min-w-48 flex-col gap-1">
+              {node.synthetic ? (
+                <span className="truncate text-[15px] font-semibold tracking-[-0.01em] text-foreground">
+                  {node.name}
+                </span>
+              ) : (
+                <Link
+                  to="/nodes/$id"
+                  params={{ id: node.id }}
+                  className={`truncate text-[15px] font-semibold tracking-[-0.01em] text-foreground ${ROW_LINK_OVERLAY}`}
                 >
-                  {t('row.gpuFree', {
-                    free: node.gpu.free_gpus,
-                    total: node.gpu.gpu_count,
-                  })}
-                </Badge>
-              ) : null}
-              {node.zone || node.region ? (
-                <Badge variant="outline">
-                  {[node.provider, node.region, node.zone]
-                    .filter(Boolean)
-                    .join(' / ')}
-                </Badge>
-              ) : null}
-              <NodeNeverConnectedBadge node={node} />
-              <NodeCertBadge cert={node.cert} showOk={false} />
+                  {node.name}
+                </Link>
+              )}
+              <span className="flex min-w-0 items-center gap-1.5 truncate text-xs text-muted-foreground">
+                {meta.map((item, i) => (
+                  <Fragment key={item.key}>
+                    {i > 0 ? <span aria-hidden="true">&middot;</span> : null}
+                    {item.node}
+                  </Fragment>
+                ))}
+              </span>
+              {
+                <span className="flex min-w-0 max-w-full flex-wrap items-center gap-1.5 overflow-hidden empty:hidden">
+                  {node.status === 'pending' || node.status === 'offline' ? (
+                    <StatusPill
+                      size="sm"
+                      tone={STATUS_TONE[node.status]}
+                      label={t(`status.${node.status}`)}
+                    />
+                  ) : null}
+                  {node.schedulable ? null : (
+                    <Badge variant="warning">{t('status.cordoned')}</Badge>
+                  )}
+                  <ProviderWarningChip node={node} />
+                  {gpuWarn ? (
+                    <Badge variant="warning">
+                      {t('row.gpuFree', {
+                        free: node.gpu?.free_gpus,
+                        total: node.gpu?.gpu_count,
+                      })}
+                    </Badge>
+                  ) : null}
+                  <NodeNeverConnectedBadge node={node} />
+                  <NodeCertBadge cert={node.cert} showOk={false} />
+                  {node.agent?.outdated ? (
+                    <Badge
+                      variant="warning"
+                      title={t('row.outdatedHint', {
+                        min: node.agent.min_version ?? '',
+                      })}
+                    >
+                      {t('row.outdated')}
+                    </Badge>
+                  ) : null}
+                </span>
+              }
             </span>
-          </span>
-        ),
+          )
+        },
       },
       {
         id: 'address',
@@ -139,16 +188,11 @@ export function NodesTable({
         id: 'usage',
         header: t('list.usage'),
         priority: 2,
-        width: 'w-64',
+        width: 'w-40',
         cell: (node) => (
           <span className="grid min-w-0 gap-2">
             <HostCPULine usage={usageByNodeId.get(node.id)} stealOnly />
-            <NodePressure
-              node={node}
-              usage={usageByNodeId.get(node.id)}
-              showCpu
-              showHeartbeat={false}
-            />
+            <NodeUsageGauges usage={usageByNodeId.get(node.id)} />
             {node.synthetic ? null : <NodeTrends nodeId={node.id} />}
           </span>
         ),
@@ -234,14 +278,10 @@ export function NodesTable({
           getRowId={(n) => n.id}
           ariaLabel={t('list.tableLabel')}
           leading={{
+            width: 'w-16',
             header: <span className="sr-only">{t('list.icon')}</span>,
-            cell: () => (
-              <span
-                aria-hidden="true"
-                className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground"
-              >
-                <ServerGlassIcon className="size-5" />
-              </span>
+            cell: (node) => (
+              <NodeHealthGlyph node={node} usage={usageByNodeId.get(node.id)} />
             ),
           }}
           actionsLabel={(node) => t('row.actions', { name: node.name })}

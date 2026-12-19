@@ -384,7 +384,11 @@
     "gpuFree": "GPU {{free}}/{{total}} libres",
     "outdated": "Agent obsolète",
     "outdatedHint": "La version minimale prise en charge de l'agent est {{min}}",
-    "actions": "Actions pour {{name}}"
+    "actions": "Actions pour {{name}}",
+    "healthLabel": "État de {{name}} : {{status}}",
+    "healthPressure": "Sous charge",
+    "worker": "Worker",
+    "seen": "Vu {{age}}"
   },
   "cordon": {
     "trigger": "Cordonner",

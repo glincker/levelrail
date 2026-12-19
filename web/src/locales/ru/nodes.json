@@ -388,7 +388,11 @@
     "gpuFree": "GPU свободно {{free}}/{{total}}",
     "outdated": "Агент устарел",
     "outdatedHint": "Минимальная поддерживаемая версия агента: {{min}}",
-    "actions": "Действия для {{name}}"
+    "actions": "Действия для {{name}}",
+    "healthLabel": "Состояние {{name}}: {{status}}",
+    "healthPressure": "Под нагрузкой",
+    "worker": "Воркер",
+    "seen": "Был на связи {{age}}"
   },
   "cordon": {
     "trigger": "Изолировать",

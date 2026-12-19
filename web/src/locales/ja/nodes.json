@@ -376,7 +376,11 @@
     "gpuFree": "GPU 空き{{free}}/{{total}}",
     "outdated": "エージェントが古い",
     "outdatedHint": "サポートされるエージェントの最小バージョンは{{min}}です",
-    "actions": "{{name}}の操作"
+    "actions": "{{name}}の操作",
+    "healthLabel": "{{name}} の状態: {{status}}",
+    "healthPressure": "高負荷",
+    "worker": "ワーカー",
+    "seen": "最終確認 {{age}}"
   },
   "cordon": {
     "trigger": "隔離",

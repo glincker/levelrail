@@ -380,7 +380,11 @@
     "gpuFree": "GPU {{free}}/{{total}} free",
     "outdated": "Agent outdated",
     "outdatedHint": "Minimum supported agent version is {{min}}",
-    "actions": "Actions for {{name}}"
+    "actions": "Actions for {{name}}",
+    "healthLabel": "{{name}} status: {{status}}",
+    "healthPressure": "Under load",
+    "worker": "Worker",
+    "seen": "Seen {{age}}"
   },
   "cordon": {
     "trigger": "Cordon",

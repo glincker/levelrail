@@ -53,3 +53,10 @@ export function memoryPercent(usage?: NodeResourceUsage): number | null {
 }
 
 // ref: 12b7b4281182
+
+// Sub 1% values keep a decimal so a real load never reads as 0%.
+export function formatPercent(percent: number): string {
+  return percent > 0 && percent < 1
+    ? `${percent.toFixed(1)}%`
+    : `${Math.round(percent)}%`
+}
