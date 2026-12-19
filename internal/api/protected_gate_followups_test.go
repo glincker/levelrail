@@ -103,3 +103,43 @@ func TestComposeDeployProtectedHeld(t *testing.T) {
 		}
 	}
 }
+
+// TestFreezeReleaseGitDeployNeedsApproval checks a git deploy held by a freeze
+// waits for approval when its app is protected, and an approved replay deploys once.
+func TestFreezeReleaseGitDeployNeedsApproval(t *testing.T) {
+	t.Parallel()
+	req := deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: "abc", CommitLabel: "abc", CommitSHA: "abc"}
+	for _, protected := range []bool{true, false} {
+		rt, db, _ := newProtectedGateRouter(t, protected)
+		rt.deploySafety = db
+		ctx := context.Background()
+		handler := rt.ReleaseHandlers()[deploy.HeldKindGit]
+		held := store.DeployAttempt{ID: "att_1", ServiceName: "web", Image: "web:abc", Source: store.DeployAttemptSourceWebhook, Status: store.DeployAttemptStatusHeld}
+		err := handler(ctx, held, req)
+		approvals, lerr := db.ListDeployApprovals(ctx, "", "web")
+		if lerr != nil {
+			t.Fatal(lerr)
+		}
+		if protected {
+			// Replay would fail on the missing git source, so nil means it was parked instead.
+			if err != nil || len(approvals) != 1 {
+				t.Fatalf("freeze release: err %v, approvals %d; want parked", err, len(approvals))
+			}
+			stored, ok := rt.heldRequestOf(ctx, approvals[0].HeldAttemptID)
+			if !ok || stored.CommitSHA != "abc" {
+				t.Fatalf("parked request = %+v, %v", stored, ok)
+			}
+		} else if err == nil || !strings.Contains(err.Error(), "load git source") || len(approvals) != 0 {
+			t.Fatalf("unprotected release: err %v, approvals %d; want a deploy attempt", err, len(approvals))
+		}
+		// An approved replay reaches the deploy and never holds again.
+		before := len(approvals)
+		approved := store.DeployAttempt{ID: "att_2", ServiceName: "web", Image: "web:abc", Status: store.DeployAttemptStatusAwaitingApproval}
+		if err := handler(ctx, approved, req); err == nil || !strings.Contains(err.Error(), "load git source") {
+			t.Fatalf("approved replay err = %v, want a deploy attempt", err)
+		}
+		if after, _ := db.ListDeployApprovals(ctx, "", "web"); len(after) != before {
+			t.Fatalf("approved replay created %d new approvals", len(after)-before)
+		}
+	}
+}

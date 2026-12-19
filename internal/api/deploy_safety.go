@@ -329,6 +329,16 @@ func (rt *Router) replayGitDeploy(ctx context.Context, name string, req deploy.H
 func (rt *Router) ReleaseHandlers() map[string]deploy.ReleaseHandler {
 	return rt.ownedHandlers(map[string]deploy.ReleaseHandler{
 		deploy.HeldKindGit: func(ctx context.Context, a store.DeployAttempt, req deploy.HeldRequest) error {
+			// A freeze release (status held) skipped the protection gate, so it needs approval now.
+			if a.Status == store.DeployAttemptStatusHeld {
+				handled, status, msg := rt.holdIfProtected(ctx, a.ServiceName, req, a.Image, a.Source, SystemApprovalActor)
+				if handled && status != http.StatusAccepted {
+					return errors.New(strings.TrimSpace(msg))
+				}
+				if handled {
+					return nil
+				}
+			}
 			// A compose replay applies inside the held attempt, so its outcome is the real one.
 			if gs, err := rt.gitSources.GetGitSource(ctx, a.ServiceName); err == nil && gs.ComposePath != "" {
 				ctx = withAdoptedAttempt(ctx, a.ID)
