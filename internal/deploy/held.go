@@ -3,6 +3,7 @@ package deploy
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"time"
@@ -65,7 +66,25 @@ type HeldRequest struct {
 	ForceFresh bool `json:"force_fresh,omitempty"`
 	// Retry is set on an automatic retry; it survives the attempt starting, so history can show it.
 	Retry *RetryInfo `json:"retry,omitempty"`
+	// RequestedBy* and Origin record who started a git deploy and through which path, so a
+	// release after a freeze files its approval under them and not under the system.
+	RequestedByType string `json:"requested_by_type,omitempty"`
+	RequestedBy     string `json:"requested_by,omitempty"`
+	RequestedByName string `json:"requested_by_name,omitempty"`
+	Origin          string `json:"origin,omitempty"`
 }
+
+// ErrDeferred is returned by a release handler that could not decide yet, so the
+// attempt stays held and the next tick retries it.
+var ErrDeferred = errors.New("deploy: release deferred")
+
+// ErrReleaseSuperseded is returned by a release handler when a newer deploy took its place.
+var ErrReleaseSuperseded = errors.New("deploy: release superseded")
+
+// ParkedError is returned by a release handler that parked the deploy for approval.
+type ParkedError struct{ ApprovalID string }
+
+func (e *ParkedError) Error() string { return "deploy: parked for approval " + e.ApprovalID }
 
 // RetryInfo says which automatic retry a queued attempt is and why it exists.
 type RetryInfo struct {
@@ -113,6 +132,9 @@ func HoldDeploy(ctx context.Context, st HeldStore, serviceName, image, source st
 	reason := store.DeployReasonFrozen
 	if !status.Until.IsZero() {
 		reason += " until " + status.Until.UTC().Format(time.RFC3339)
+	}
+	if req.Origin != "" {
+		source = req.Origin
 	}
 	if err := st.SaveDeployAttempt(ctx, store.DeployAttempt{
 		ID: id, ServiceName: serviceName, Image: image, CommitSHA: req.CommitSHA,
@@ -187,7 +209,20 @@ func (r Releaser) release(ctx context.Context, a store.DeployAttempt) bool {
 	if err != nil || !moved {
 		return false
 	}
-	if err := handler(ctx, a, req); err != nil {
+	err = handler(ctx, a, req)
+	var parked *ParkedError
+	switch {
+	case errors.As(err, &parked):
+		r.finish(ctx, a.ID, store.DeployAttemptStatusSuperseded, "Released: awaiting approval "+parked.ApprovalID)
+		return true
+	case errors.Is(err, ErrReleaseSuperseded):
+		r.finish(ctx, a.ID, store.DeployAttemptStatusSuperseded, store.DeployReasonSuperseded)
+		return true
+	case errors.Is(err, ErrDeferred):
+		r.finish(ctx, a.ID, store.DeployAttemptStatusHeld, "Released: "+err.Error())
+		return false
+	}
+	if err != nil {
 		r.logger().Warn("deploy: release held deploy failed", slog.String("attempt_id", a.ID), slog.String("service", a.ServiceName), slog.String("error", err.Error()))
 		r.finish(ctx, a.ID, store.DeployAttemptStatusFailed, "Released: "+err.Error())
 		return true

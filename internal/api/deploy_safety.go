@@ -222,7 +222,7 @@ func (rt *Router) nextOrder(ctx context.Context, name, commit, before string, at
 
 // finishSuperseded records a stale deploy as superseded rather than failed.
 func (rt *Router) finishSuperseded(ctx context.Context, id string, deployErr error) bool {
-	if rt.deploySafety == nil || !errors.Is(deployErr, deploy.ErrSuperseded) {
+	if rt.deploySafety == nil || !errors.Is(deployErr, deploy.ErrReleaseSuperseded) {
 		return false
 	}
 	if _, err := rt.deploySafety.TransitionDeployAttempt(ctx, id, store.DeployAttemptStatusRunning, store.DeployAttemptStatusSuperseded, deployErr.Error()); err != nil {
@@ -324,6 +324,51 @@ func (rt *Router) replayGitDeploy(ctx context.Context, name string, req deploy.H
 	return nil
 }
 
+// isSystemDeployOrigin is true for paths nobody personally starts.
+func isSystemDeployOrigin(origin string) bool {
+	return origin == store.DeployAttemptSourceSchedule || origin == store.DeployAttemptSourceWebhook || origin == store.DeployAttemptSourcePoll
+}
+
+// parkFreezeReleaseIfProtected files a freeze-held git deploy for approval under whoever started it.
+// It returns nil to go on deploying, or a deploy sentinel that ends or defers the held attempt.
+func (rt *Router) parkFreezeReleaseIfProtected(ctx context.Context, a store.DeployAttempt, req deploy.HeldRequest) error {
+	_, protected, err := rt.protectedEnvironmentOf(ctx, a.ServiceName)
+	if err != nil {
+		return fmt.Errorf("%w: environment protection could not be checked", deploy.ErrDeferred)
+	}
+	if !protected {
+		return nil
+	}
+	actor := ApprovalActor{Type: req.RequestedByType, ID: req.RequestedBy, Name: req.RequestedByName}
+	if actor.ID == "" {
+		origin := req.Origin
+		if origin == "" {
+			origin = a.Source
+		}
+		if !isSystemDeployOrigin(origin) {
+			return errors.New("deploy approval needs to know who started this deploy")
+		}
+		actor = SystemApprovalActor
+	}
+	newer, err := rt.newerPendingHold(ctx, a.ServiceName, a.StartedAt)
+	if err != nil {
+		return fmt.Errorf("%w: pending approvals could not be listed", deploy.ErrDeferred)
+	}
+	if newer {
+		return deploy.ErrReleaseSuperseded
+	}
+	id, handled, status, msg := rt.holdProtected(ctx, a.ServiceName, req, a.Image, a.Source, actor)
+	switch {
+	case !handled:
+		return nil
+	case status == http.StatusAccepted:
+		return &deploy.ParkedError{ApprovalID: id}
+	case status == http.StatusServiceUnavailable:
+		return fmt.Errorf("%w: %s", deploy.ErrDeferred, strings.TrimSpace(msg))
+	}
+	return errors.New(strings.TrimSpace(msg))
+}
+
 // ReleaseHandlers replays held deploys; cmd/levelrail wires them into a
 // deploy.Releaser.
 func (rt *Router) ReleaseHandlers() map[string]deploy.ReleaseHandler {
@@ -331,12 +376,8 @@ func (rt *Router) ReleaseHandlers() map[string]deploy.ReleaseHandler {
 		deploy.HeldKindGit: func(ctx context.Context, a store.DeployAttempt, req deploy.HeldRequest) error {
 			// A freeze release (status held) skipped the protection gate, so it needs approval now.
 			if a.Status == store.DeployAttemptStatusHeld {
-				handled, status, msg := rt.holdIfProtected(ctx, a.ServiceName, req, a.Image, a.Source, SystemApprovalActor)
-				if handled && status != http.StatusAccepted {
-					return errors.New(strings.TrimSpace(msg))
-				}
-				if handled {
-					return nil
+				if err := rt.parkFreezeReleaseIfProtected(ctx, a, req); err != nil {
+					return err
 				}
 			}
 			// A compose replay applies inside the held attempt, so its outcome is the real one.

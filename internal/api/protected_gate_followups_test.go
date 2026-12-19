@@ -3,10 +3,13 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/store"
@@ -121,8 +124,9 @@ func TestFreezeReleaseGitDeployNeedsApproval(t *testing.T) {
 			t.Fatal(lerr)
 		}
 		if protected {
-			// Replay would fail on the missing git source, so nil means it was parked instead.
-			if err != nil || len(approvals) != 1 {
+			// Replay would fail on the missing git source, so a parked sentinel means it was held instead.
+			var parked *deploy.ParkedError
+			if !errors.As(err, &parked) || len(approvals) != 1 || parked.ApprovalID != approvals[0].ID {
 				t.Fatalf("freeze release: err %v, approvals %d; want parked", err, len(approvals))
 			}
 			stored, ok := rt.heldRequestOf(ctx, approvals[0].HeldAttemptID)
@@ -141,5 +145,110 @@ func TestFreezeReleaseGitDeployNeedsApproval(t *testing.T) {
 		if after, _ := db.ListDeployApprovals(ctx, "", "web"); len(after) != before {
 			t.Fatalf("approved replay created %d new approvals", len(after)-before)
 		}
+	}
+}
+
+type noFreezeWindows struct{}
+
+func (noFreezeWindows) ListDeployFreezeWindows(context.Context, ...string) ([]store.DeployFreezeWindow, error) {
+	return nil, nil
+}
+
+func freezeReleaser(rt *Router, db *store.DB) deploy.Releaser {
+	return deploy.Releaser{Store: db, Freeze: noFreezeWindows{}, Now: time.Now, Logger: slog.Default(), Handlers: rt.ReleaseHandlers()}
+}
+
+func freezeHeldGitRouter(t *testing.T) (*Router, *store.DB, *http.Cookie) {
+	t.Helper()
+	rt, db, requester, _ := newProtectedSafetyRouter(t, nil)
+	seedGitSourceForSchedule(t, db)
+	rt.gitSourceSecrets = newFakeGitSourceSecrets()
+	rt.resolveBranchSHA = func(context.Context, string, string, string) (string, error) { return strings.Repeat("e", 40), nil }
+	if put := serve(rt, authedRequest(t, requester, http.MethodPut, "/api/v1/apps/web/deploy-freeze", alwaysFrozen())); put.Code != http.StatusOK {
+		t.Fatalf("freeze put = %d %s", put.Code, put.Body.String())
+	}
+	return rt, db, requester
+}
+
+// A person-started deploy held by a freeze keeps its requester through the release, so they cannot approve it.
+func TestFreezeReleaseKeepsRequesterForApproval(t *testing.T) {
+	rt, db, _ := freezeHeldGitRouter(t)
+	ctx := withGitDeployActor(context.Background(), ApprovalActor{Type: store.PrincipalTypeUser, ID: "u-freeze", Name: "Freeze"})
+	if msg, err := rt.triggerGitDeploy(ctx, "web", "main", store.DeployAttemptSourceManual); err != nil || !strings.HasPrefix(msg, "held:") {
+		t.Fatalf("triggerGitDeploy() = %q, %v; want held by the freeze", msg, err)
+	}
+	if n, err := freezeReleaser(rt, db).ReleaseDue(context.Background()); err != nil || n != 1 {
+		t.Fatalf("ReleaseDue() = %d, %v", n, err)
+	}
+	pending, err := db.ListDeployApprovals(context.Background(), store.DeployApprovalStatusPending, "web")
+	if err != nil || len(pending) != 1 {
+		t.Fatalf("approvals = %+v, %v; want one pending", pending, err)
+	}
+	if a := pending[0]; a.RequestedByType != store.PrincipalTypeUser || a.RequestedBy != "u-freeze" {
+		t.Fatalf("requester = %s/%s, want the original user", a.RequestedByType, a.RequestedBy)
+	}
+	if _, err := rt.loadDecidableApprovalAs(context.Background(), pending[0].ID, store.PrincipalTypeUser, "u-freeze"); !errors.Is(err, errSameApprover) {
+		t.Fatalf("self approval error = %v, want errSameApprover", err)
+	}
+	// The original held attempt ends as superseded, not succeeded.
+	var orig *store.DeployAttempt
+	for _, a := range heldAttempts(t, db) {
+		if a.Source == store.DeployAttemptSourceManual {
+			orig = &a
+		}
+	}
+	if orig == nil || orig.Status != store.DeployAttemptStatusSuperseded || !strings.Contains(orig.Reason, "awaiting approval "+pending[0].ID) {
+		t.Fatalf("original attempt = %+v", orig)
+	}
+}
+
+// A schedule-origin hold has no person, so its release files under the system.
+func TestFreezeReleaseScheduleFilesUnderSystem(t *testing.T) {
+	rt, db, _ := freezeHeldGitRouter(t)
+	if msg, err := rt.TriggerScheduledDeploy(context.Background(), "web", "main"); err != nil || !strings.HasPrefix(msg, "held:") {
+		t.Fatalf("TriggerScheduledDeploy() = %q, %v", msg, err)
+	}
+	if n, err := freezeReleaser(rt, db).ReleaseDue(context.Background()); err != nil || n != 1 {
+		t.Fatalf("ReleaseDue() = %d, %v", n, err)
+	}
+	pending, err := db.ListDeployApprovals(context.Background(), store.DeployApprovalStatusPending, "web")
+	if err != nil || len(pending) != 1 || pending[0].RequestedBy != SystemApprovalActor.ID {
+		t.Fatalf("approvals = %+v, %v; want one under system", pending, err)
+	}
+}
+
+// A legacy held row with no recorded requester or origin from a person is refused, not filed as system.
+func TestFreezeReleaseUnknownRequesterFailsClosed(t *testing.T) {
+	rt, db, _, _ := newProtectedSafetyRouter(t, nil)
+	handler := rt.ReleaseHandlers()[deploy.HeldKindGit]
+	a := store.DeployAttempt{ID: "att_legacy", ServiceName: "web", Source: store.DeployAttemptSourceManual, Status: store.DeployAttemptStatusHeld, StartedAt: time.Now()}
+	err := handler(context.Background(), a, deploy.HeldRequest{Kind: deploy.HeldKindGit, CommitSHA: "abc"})
+	if err == nil || !strings.Contains(err.Error(), "needs to know who started") {
+		t.Fatalf("err = %v, want a refusal", err)
+	}
+	if got, _ := db.ListDeployApprovals(context.Background(), "", "web"); len(got) != 0 {
+		t.Fatalf("approvals = %+v, want none", got)
+	}
+}
+
+// Releasing an older freeze-held push must not expire a newer pending approval.
+func TestFreezeReleaseOlderKeepsNewerApproval(t *testing.T) {
+	rt, db, _, _ := newProtectedSafetyRouter(t, nil)
+	older := store.DeployAttempt{ID: "att_old", ServiceName: "web", Source: store.DeployAttemptSourceWebhook, Status: store.DeployAttemptStatusHeld, StartedAt: time.Now().Add(-time.Hour)}
+	env, _, err := rt.protectedEnvironmentOf(context.Background(), "web")
+	if err != nil {
+		t.Fatal(err)
+	}
+	newerID, err := rt.HoldForApproval(context.Background(), env, "web", "web:new", store.DeployAttemptSourceWebhook, deploy.HeldRequest{Kind: deploy.HeldKindGit, CommitSHA: "new"}, SystemApprovalActor)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = rt.ReleaseHandlers()[deploy.HeldKindGit](context.Background(), older, deploy.HeldRequest{Kind: deploy.HeldKindGit, CommitSHA: "old"})
+	if !errors.Is(err, deploy.ErrReleaseSuperseded) {
+		t.Fatalf("err = %v, want ErrReleaseSuperseded", err)
+	}
+	pending, _ := db.ListDeployApprovals(context.Background(), store.DeployApprovalStatusPending, "web")
+	if len(pending) != 1 || pending[0].ID != newerID {
+		t.Fatalf("pending = %+v, want only the newer approval", pending)
 	}
 }

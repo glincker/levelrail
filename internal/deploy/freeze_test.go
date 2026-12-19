@@ -175,3 +175,43 @@ func TestReleaserRecordsFailedReplay(t *testing.T) {
 		t.Fatalf("attempt = %+v", a)
 	}
 }
+
+// A handler that parks, defers or defers to a newer deploy decides the held attempt's final state.
+func TestReleaserHandlerSentinels(t *testing.T) {
+	ctx := context.Background()
+	cases := []struct {
+		name       string
+		err        error
+		wantStatus string
+		wantReason string
+		wantCount  int
+	}{
+		{"parked", &ParkedError{ApprovalID: "appr_1"}, store.DeployAttemptStatusSuperseded, "Released: awaiting approval appr_1", 1},
+		{"superseded", ErrReleaseSuperseded, store.DeployAttemptStatusSuperseded, store.DeployReasonSuperseded, 1},
+		{"deferred", ErrDeferred, store.DeployAttemptStatusHeld, "Released: " + ErrDeferred.Error(), 0},
+	}
+	for _, tc := range cases {
+		hs := newFakeHeldStore()
+		id, _ := HoldDeploy(ctx, hs, "web", "web:a", store.DeployAttemptSourceManual, HeldRequest{Kind: HeldKindGit, CommitSHA: "a"}, FreezeStatus{})
+		r := Releaser{Store: hs, Freeze: fakeFreezeStore{}, Handlers: map[string]ReleaseHandler{
+			HeldKindGit: func(context.Context, store.DeployAttempt, HeldRequest) error { return tc.err },
+		}}
+		n, err := r.ReleaseDue(ctx)
+		if err != nil || n != tc.wantCount {
+			t.Fatalf("%s: released %d, %v", tc.name, n, err)
+		}
+		if a := hs.attempts[id]; a.Status != tc.wantStatus || a.Reason != tc.wantReason {
+			t.Fatalf("%s: attempt = %s %q", tc.name, a.Status, a.Reason)
+		}
+	}
+}
+
+// The recorded origin, not the webhook default, names how a held deploy started.
+func TestHoldDeployKeepsOriginAndRequester(t *testing.T) {
+	hs := newFakeHeldStore()
+	id, err := HoldDeploy(context.Background(), hs, "web", "web:a", store.DeployAttemptSourceWebhook,
+		HeldRequest{Kind: HeldKindGit, Origin: store.DeployAttemptSourceManual, RequestedBy: "u1"}, FreezeStatus{})
+	if err != nil || hs.attempts[id].Source != store.DeployAttemptSourceManual {
+		t.Fatalf("source = %q, %v", hs.attempts[id].Source, err)
+	}
+}

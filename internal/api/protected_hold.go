@@ -149,22 +149,49 @@ func (rt *Router) replayHeldCompose(ctx context.Context, name, attemptID string,
 // starts. handled is false when the environment is not protected, so callers
 // proceed exactly as before.
 func (rt *Router) holdIfProtected(ctx context.Context, name string, hr deploy.HeldRequest, image, source string, actor ApprovalActor) (handled bool, status int, msg string) {
+	_, handled, status, msg = rt.holdProtected(ctx, name, hr, image, source, actor)
+	return handled, status, msg
+}
+
+// holdProtected is holdIfProtected that also returns the approval id it filed.
+func (rt *Router) holdProtected(ctx context.Context, name string, hr deploy.HeldRequest, image, source string, actor ApprovalActor) (approvalID string, handled bool, status int, msg string) {
 	env, protected, err := rt.protectedEnvironmentOf(ctx, name)
 	if err != nil {
 		rt.logger.Error("api: check environment protection failed", slog.String("name", name), slog.String("error", err.Error()))
-		return true, http.StatusServiceUnavailable, "deferred: environment protection could not be checked, retry later\n"
+		return "", true, http.StatusServiceUnavailable, "deferred: environment protection could not be checked, retry later\n"
 	}
 	if !protected {
-		return false, 0, ""
+		return "", false, 0, ""
 	}
 	rt.supersedeHeldDeploys(ctx, name)
 	hr.BuildSettings = rt.snapshotBuildSettings(ctx, name)
 	id, err := rt.HoldForApproval(ctx, env, name, image, source, hr, actor)
 	if err != nil {
 		rt.logger.Error("api: hold protected deploy failed", slog.String("name", name), slog.String("error", err.Error()))
-		return true, http.StatusServiceUnavailable, "deferred: the deploy could not be parked for approval, retry later\n"
+		return "", true, http.StatusServiceUnavailable, "deferred: the deploy could not be parked for approval, retry later\n"
 	}
-	return true, http.StatusAccepted, fmt.Sprintf("held: environment %q is protected, the deploy awaits approval %s\n", env.Name, id)
+	return id, true, http.StatusAccepted, fmt.Sprintf("held: environment %q is protected, the deploy awaits approval %s\n", env.Name, id)
+}
+
+// newerPendingHold reports whether a pending replay approval for name was filed after since.
+func (rt *Router) newerPendingHold(ctx context.Context, name string, since time.Time) (bool, error) {
+	if rt.deployApprovals == nil {
+		return false, nil
+	}
+	pending, err := rt.deployApprovals.ListDeployApprovals(ctx, store.DeployApprovalStatusPending, name)
+	if err != nil {
+		return false, err
+	}
+	for _, a := range pending {
+		if a.Action != store.DeployApprovalActionReplay || a.HeldAttemptID == "" {
+			continue
+		}
+		if t, perr := time.Parse(time.RFC3339Nano, a.CreatedAt); perr != nil || t.After(since) {
+			// An unreadable stamp is treated as newer, so an older release never expires it.
+			return true, nil
+		}
+	}
+	return false, nil
 }
 
 // supersedeHeldDeploys expires pending replay approvals for name so only the
