@@ -14,6 +14,7 @@ description: "Pick a cloud provider and add a provisioned node in three commands
 | --- | --- | --- |
 | Hetzner Cloud | Project API token | Nothing else |
 | DigitalOcean | Personal access token | Nothing else |
+| Linode | Personal access token | Nothing else |
 | AWS EC2 | Access key and secret, an assumable role ARN, or the control plane's own AWS identity | A default VPC in the target region |
 | Azure | Service principal JSON, or workload identity federation | An existing resource group |
 | GCP | Service account JSON key | A project with the `default` VPC network |

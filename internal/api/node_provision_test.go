@@ -181,7 +181,7 @@ func TestHandleSetNodeProviderCredential_UnknownProvider(t *testing.T) {
 	cookie := loginTestSession(t, rt, db)
 
 	rec := httptest.NewRecorder()
-	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/node-providers", `{"provider":"linode","token":"secret"}`))
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/node-providers", `{"provider":"scaleway","token":"secret"}`))
 	if rec.Code != http.StatusBadRequest {
 		t.Errorf("status = %d, want 400", rec.Code)
 	}
@@ -352,7 +352,7 @@ func TestHandleCreateNodeProvision_ValidationErrors(t *testing.T) {
 		name string
 		body string
 	}{
-		{"unknown provider", `{"provider":"linode","region":"r","size":"s","name":"web-1","control_plane_addr":"cp:9443"}`},
+		{"unknown provider", `{"provider":"scaleway","region":"r","size":"s","name":"web-1","control_plane_addr":"cp:9443"}`},
 		{"missing region", `{"provider":"hetzner","size":"s","name":"web-1","control_plane_addr":"cp:9443"}`},
 		{"missing control plane addr", `{"provider":"hetzner","region":"r","size":"s","name":"web-1"}`},
 		{"invalid name", `{"provider":"hetzner","region":"r","size":"s","name":"Web_1","control_plane_addr":"cp:9443"}`},

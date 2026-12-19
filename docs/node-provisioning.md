@@ -1,6 +1,6 @@
 ---
 title: "Node provisioning"
-description: "Create a server at Hetzner, DigitalOcean, Vultr, AWS, Azure, GCP or Oracle Cloud and enroll it as a node, with credentials, status polling and known gaps."
+description: "Create a server at Hetzner, DigitalOcean, Vultr, Linode, AWS, Azure, GCP or Oracle Cloud and enroll it as a node, with credentials, status polling and known gaps."
 "og:url": "https://docs.levelrail.com/node-provisioning"
 ---
 
@@ -60,6 +60,15 @@ Create the key in the Vultr customer portal under **Account, API**, then **Enabl
 Levelrail needs to read regions, plans, operating systems, instances and the account, and to create and delete instances. Instances are tagged `levelrail` and `levelrail-provision-<id>`, and are created from the newest Ubuntu LTS image.
 
 Destroy deletes by the stored instance id only, never by tag or label, and a 404 from Vultr counts as already gone, so a retried destroy is safe. Plan prices come from the plan's monthly cost in USD and feed the price cap.
+
+</Tab>
+<Tab title="Linode">
+
+Create a personal access token in Cloud Manager under **Profile, API Tokens**. Grant **Linodes: Read/Write** and **Account: Read Only**, leave the other scopes at none, and set an expiry.
+
+Levelrail reads regions, plans and instances, and creates and deletes instances. Instances are tagged `levelrail` and `levelrail-provision-<id>`. Only regions with the Metadata capability are offered, because the enrollment script runs through cloud-init, and a create in any other region is refused before a server exists.
+
+Destroy deletes by the stored instance id only, never by tag or label, and a 404 from Linode counts as already gone, so a retried destroy is safe. Plan prices come from the plan's monthly price, and from the regional price where Linode lists one for the region you picked.
 
 </Tab>
 <Tab title="AWS">
@@ -189,7 +198,7 @@ Each provider offers only the methods the control plane can use today. Pick one 
 
 | Method | Providers | What it stores | Least privilege |
 | --- | --- | --- | --- |
-| `api_token` | Hetzner, DigitalOcean, Vultr | One bearer token | Hetzner: Read & Write on a dedicated project. DigitalOcean: droplet and ssh_key create, read, delete. Vultr: an API key with the control plane address in its access control list (keys have no scopes) |
+| `api_token` | Hetzner, DigitalOcean, Vultr, Linode | One bearer token | Hetzner: Read & Write on a dedicated project. DigitalOcean: droplet and ssh_key create, read, delete. Vultr: an API key with the control plane address in its access control list (keys have no scopes). Linode: a personal access token with Linodes Read/Write and Account Read Only |
 | `access_key` | AWS | Access key id and secret | `ec2:DescribeRegions`, `DescribeInstanceTypes`, `DescribeInstances`, `DescribeImages`, `RunInstances`, `TerminateInstances`, `CreateTags` and the security group and VPC actions |
 | `assume_role` | AWS | Role ARN, plus a base key or the control plane identity | Base identity: `sts:AssumeRole` on the role only. The role carries the EC2 actions above |
 | `ambient` | AWS | Nothing | The control plane's own identity (instance profile) needs the EC2 actions |
@@ -198,7 +207,7 @@ Each provider offers only the methods the control plane can use today. Pick one 
 | `workload_identity_federation` | Azure | JSON with `federated_token_file`, no client secret | Same Azure roles as above |
 | `manual` | Custom data center | Name, location and notes only | None, no cloud API is called |
 
-GCP external account JSON and Azure managed identity are not wired into the provisioners yet, so they are not offered. Linode, Vultr and Scaleway are planned: each needs one `provision.Provisioner` implementation (regions, sizes, create, get, delete) plus its entry in `nodeProviderNames`.
+GCP external account JSON and Azure managed identity are not wired into the provisioners yet, so they are not offered. Other providers can be added with one `provision.Provisioner` implementation (regions, sizes, create, get, delete) plus an entry in `nodeProviderNames`.
 
 ## Test connection and disconnect
 
@@ -252,7 +261,7 @@ Every provider bills by the hour for as long as the server exists. Provisioning 
 
 Azure and GCP also bill for the networking resources created next to the VM: a public IP on Azure, and an external IPv4 address on GCP. These are small but not free.
 
-The size picker shows a live monthly price for Hetzner, DigitalOcean and Vultr, because each returns it from their APIs. For AWS, Azure and GCP it shows "pricing varies, see provider console", since those catalogs need a separate pricing API that Levelrail does not call. A `build` role node benefits from more CPU and memory.
+The size picker shows a live monthly price for Hetzner, DigitalOcean, Vultr and Linode, because each returns it from their APIs. For AWS, Azure and GCP it shows "pricing varies, see provider console", since those catalogs need a separate pricing API that Levelrail does not call. A `build` role node benefits from more CPU and memory.
 
 ## Known limitations
 

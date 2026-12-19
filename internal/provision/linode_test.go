@@ -69,10 +69,12 @@ func TestLinode_ListRegionsAndSizes_FollowPagesAndPrice(t *testing.T) {
 func TestLinode_CreateServer_SendsTagUserDataAndHidesRootPass(t *testing.T) {
 	var got map[string]any
 	l := newTestLinode(t, func(w http.ResponseWriter, r *http.Request) {
-		switch r.Method {
-		case http.MethodGet:
+		switch {
+		case r.URL.Path == "/regions/us-east":
+			linodeJSON(w, map[string]any{"id": "us-east", "capabilities": []string{"Linodes", "Metadata"}})
+		case r.Method == http.MethodGet:
 			linodeJSON(w, map[string]any{"data": []any{}, "page": 1, "pages": 1})
-		case http.MethodPost:
+		case r.Method == http.MethodPost:
 			_ = json.NewDecoder(r.Body).Decode(&got)
 			linodeJSON(w, map[string]any{"id": 4242, "ipv4": []string{"192.168.1.5", "203.0.113.9"}})
 		}
@@ -203,5 +205,29 @@ func TestLinodeLabel_LongNameKeepsProvisionSuffixAndMinLength(t *testing.T) {
 	}
 	if got := linodeLabel("x", ""); len(got) < 3 {
 		t.Errorf("short label = %q", got)
+	}
+}
+
+func TestLinode_CreateServer_RefusesRegionWithoutMetadata(t *testing.T) {
+	var posted atomic.Bool
+	l := newTestLinode(t, func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.URL.Path == "/regions/ap-old":
+			linodeJSON(w, map[string]any{"id": "ap-old", "capabilities": []string{"Linodes"}})
+		case r.Method == http.MethodPost:
+			posted.Store(true)
+		default:
+			linodeJSON(w, map[string]any{"data": []any{}, "page": 1, "pages": 1})
+		}
+	})
+	_, _, err := l.CreateServer(context.Background(), CreateOpts{Region: "ap-old", Size: "g6-nanode-1", Name: "web"})
+	if err == nil || !strings.Contains(err.Error(), "does not support cloud-init metadata") || posted.Load() {
+		t.Fatalf("err=%v posted=%v", err, posted.Load())
+	}
+}
+
+func TestLinodeLabel_EmptyFallsBackToDefault(t *testing.T) {
+	if got := linodeLabel("!!", ""); got != "lr-node" {
+		t.Errorf("label = %q", got)
 	}
 }

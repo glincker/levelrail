@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"net/url"
 	"regexp"
 	"strconv"
 	"strings"
@@ -187,10 +188,25 @@ func linodeLabel(name, provisionID string) string {
 	if len(s) > 64 {
 		s = strings.Trim(s[:64], "._-")
 	}
-	for len(s) < 3 {
-		s = "lr-" + s
+	if len(s) < 3 {
+		return "lr-node"
 	}
 	return s
+}
+
+// requireMetadata refuses a region without cloud-init metadata before any
+// server is created, since the node would never enroll.
+func (l *Linode) requireMetadata(ctx context.Context, region string) error {
+	var out struct {
+		Capabilities []string `json:"capabilities"`
+	}
+	if err := l.client.do(ctx, http.MethodGet, "/regions/"+url.PathEscape(region), nil, &out); err != nil {
+		return l.linodeError("get region", err)
+	}
+	if !linodeHasString(out.Capabilities, "Metadata") {
+		return fmt.Errorf("provision: linode: region %s does not support cloud-init metadata, pick another region", region)
+	}
+	return nil
 }
 
 // linodeRootPass is required by the API. It is random, sent once, and never
@@ -263,6 +279,9 @@ func (l *Linode) CreateServer(ctx context.Context, opts CreateOpts) (serverID, i
 		if existing != nil {
 			return strconv.Itoa(existing.ID), existing.publicIPv4(), nil
 		}
+	}
+	if err := l.requireMetadata(ctx, opts.Region); err != nil {
+		return "", "", err
 	}
 	pass, err := linodeRootPass()
 	if err != nil {
