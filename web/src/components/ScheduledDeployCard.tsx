@@ -191,7 +191,7 @@ export function ScheduledDeployCard({ appName }: { appName: string }) {
   ]
 
   return (
-    <Card className="shadow-card ring-1 ring-foreground/10 rounded-xl">
+    <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <CountdownGlassIcon className="size-5 text-muted-foreground" />
@@ -217,7 +217,7 @@ export function ScheduledDeployCard({ appName }: { appName: string }) {
           </TabsList>
 
           <TabsContent value="cron">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_10rem]">
+            <div className="@container grid grid-cols-1 gap-3 @sm:grid-cols-[1fr_1fr_10rem]">
               <Field>
                 <FieldLabel htmlFor="schedule-cron">{t('cron')}</FieldLabel>
                 <Input
@@ -248,7 +248,7 @@ export function ScheduledDeployCard({ appName }: { appName: string }) {
           </TabsContent>
 
           <TabsContent value="once" className="space-y-2">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr]">
+            <div className="@container grid grid-cols-1 gap-3 @sm:grid-cols-[1fr_1fr]">
               <Field>
                 <FieldLabel htmlFor="schedule-run-at">{t('runAt')}</FieldLabel>
                 <div className="flex items-center gap-2">

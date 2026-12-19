@@ -143,7 +143,7 @@ export function DeploymentRow({
       }}
       className={cn(
         'flex w-full cursor-pointer flex-col gap-1 border-b border-border px-3 py-2.5 text-left outline-none transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-inset xl:flex-row xl:items-center xl:gap-3',
-        open && 'bg-muted/60',
+        open && 'bg-state-selected',
         focused && 'ring-2 ring-ring/60 ring-inset',
         muted && 'opacity-70',
       )}

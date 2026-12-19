@@ -1,3 +1,4 @@
+import { Card } from '@/components/ui/card'
 import { NativeSelect } from '@/components/ui/native-select'
 import { useTranslation } from 'react-i18next'
 import {
@@ -75,7 +76,11 @@ export function DeliveryMetricsCard({
   ] as const
 
   return (
-    <section aria-label={t('delivery.title')} className="flex flex-col gap-2">
+    <Card
+      role="region"
+      aria-label={t('delivery.title')}
+      className="gap-2 px-(--card-spacing)"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-medium">{t('delivery.title')}</h2>
         <label className="flex items-center gap-2 text-xs">
@@ -102,10 +107,10 @@ export function DeliveryMetricsCard({
       ) : (
         <dl
           aria-busy={isPending}
-          className="grid grid-cols-2 gap-2 lg:grid-cols-4"
+          className="@container grid grid-cols-2 gap-2 @2xl:grid-cols-4"
         >
           {tiles.map((item) => (
-            <div key={item.key} className="rounded-lg border bg-card p-3">
+            <div key={item.key} className="rounded-lg bg-muted/40 p-3">
               <dt className="flex items-center gap-2 text-xs text-muted-foreground">
                 <item.icon aria-hidden="true" className="size-4" />
                 {t(`delivery.${item.key}`)}
@@ -125,7 +130,7 @@ export function DeliveryMetricsCard({
           })}
         </p>
       ) : null}
-    </section>
+    </Card>
   )
 }
 

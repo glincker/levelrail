@@ -7,6 +7,7 @@ import {
   UndoGlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { RelativeTime, SkeletonLine } from '@/components/kit'
 import {
   ResponsiveTable,
@@ -29,16 +30,16 @@ export const VIRTUALIZE_AFTER = 50
 
 export function DeploymentsSkeleton({ rows = 8 }: { rows?: number }) {
   return (
-    <div
+    <Card
       role="status"
       aria-label="Loading deployments"
-      className="overflow-hidden rounded-xl border border-border bg-card"
+      className="gap-0 divide-y divide-border py-0"
     >
       {Array.from({ length: rows }, (_, i) => (
         <div
           key={i}
           data-testid="deployment-skeleton-row"
-          className="flex min-w-0 items-center gap-3 border-b border-border px-3 py-3.5 last:border-b-0"
+          className="flex min-w-0 items-center gap-3 px-3 py-3.5"
         >
           <SkeletonLine width="38%" />
           <div className="ml-auto flex items-center gap-4">
@@ -48,7 +49,7 @@ export function DeploymentsSkeleton({ rows = 8 }: { rows?: number }) {
           </div>
         </div>
       ))}
-    </div>
+    </Card>
   )
 }
 
@@ -212,29 +213,32 @@ export function DeploymentList({
     return columns.filter((c) => filled[c.id] !== false)
   }, [columns, rows])
   return (
-    <ResponsiveTable
-      rows={rows}
-      columns={visibleColumns}
-      getRowId={(d) => d.id}
-      ariaLabel={t('table.label')}
-      virtualizeOver={VIRTUALIZE_AFTER}
-      scrollHeightClass="h-[70vh]"
-      scrollRef={scrollRef}
-      focusRowId={focusId}
-      onRowClick={(d) => {
-        onOpen(d.id)
-      }}
-      getRowProps={(d) => ({
-        'data-kind': rowKind(d),
-        'aria-current': d.id === openId ? 'true' : undefined,
-        className: cn(
-          d.id === openId && 'bg-muted/60',
-          d.id === focusId && 'ring-2 ring-ring/60 ring-inset',
-          (rowKind(d) === 'superseded' || d.status === 'canceled') &&
-            'opacity-70',
-        ),
-      })}
-    />
+    <Card className="gap-0 py-0">
+      <ResponsiveTable
+        flush
+        rows={rows}
+        columns={visibleColumns}
+        getRowId={(d) => d.id}
+        ariaLabel={t('table.label')}
+        virtualizeOver={VIRTUALIZE_AFTER}
+        scrollHeightClass="h-[70vh]"
+        scrollRef={scrollRef}
+        focusRowId={focusId}
+        onRowClick={(d) => {
+          onOpen(d.id)
+        }}
+        getRowProps={(d) => ({
+          'data-kind': rowKind(d),
+          'aria-current': d.id === openId ? 'true' : undefined,
+          className: cn(
+            d.id === openId && 'bg-state-selected',
+            d.id === focusId && 'ring-2 ring-ring/60 ring-inset',
+            (rowKind(d) === 'superseded' || d.status === 'canceled') &&
+              'opacity-70',
+          ),
+        })}
+      />
+    </Card>
   )
 }
 

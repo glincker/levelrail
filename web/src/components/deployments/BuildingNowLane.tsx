@@ -1,3 +1,4 @@
+import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { Progress } from '@/components/ui/progress'
@@ -21,9 +22,13 @@ export function BuildingNowLane({
   onCancel,
 }: BuildingNowLaneProps) {
   return (
-    <section
+    <Card
+      role="region"
       aria-label="Building now"
-      className={cn('flex flex-col gap-2', rows.length === 0 && 'sr-only')}
+      className={cn(
+        'gap-2 px-(--card-spacing)',
+        rows.length === 0 && 'sr-only',
+      )}
     >
       <h2 className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight)">
         Building now
@@ -35,13 +40,13 @@ export function BuildingNowLane({
             : `${String(rows.length)} deployments in progress`}
         </p>
         {rows.length > 0 && (
-          <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="@container grid gap-2 @xl:grid-cols-2 @4xl:grid-cols-3">
             {rows.map((d) => {
               const pct = stepPercent(d)
               return (
                 <li
                   key={d.id}
-                  className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3 shadow-raised"
+                  className="flex flex-col gap-2 rounded-lg bg-muted/40 p-3"
                 >
                   <button
                     type="button"
@@ -90,6 +95,6 @@ export function BuildingNowLane({
           </ul>
         )}
       </div>
-    </section>
+    </Card>
   )
 }
