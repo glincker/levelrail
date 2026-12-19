@@ -234,6 +234,15 @@ func (rt *Router) imageUpdateSkipReason(ctx context.Context, svc store.DesiredSe
 	case rt.hasRunningDeployAttempt(ctx, svc.Name):
 		return "a deploy is already running"
 	}
+	if st, ok := rt.apps.(appProtectionStore); ok {
+		p, perr := st.GetAppProtection(ctx, svc.Name)
+		if perr != nil {
+			return "could not check whether the app is protected"
+		}
+		if p != nil {
+			return "app is protected: " + p.Reason
+		}
+	}
 	frozen, reason, ferr := rt.freezeCheck(ctx, svc.Name)
 	if ferr != nil {
 		// Unattended updates fail closed and retry on the next tick.

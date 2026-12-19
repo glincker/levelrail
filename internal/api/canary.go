@@ -171,7 +171,7 @@ func (rt *Router) resolveCanaryPolicy(ctx context.Context, name string, req cana
 // a staged canary has that weight walked up by the canary reconciler.
 func (rt *Router) handleStartCanary(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
-	if rt.refuseIfProtectedEnvironment(w, r, name, hintTrafficShiftProtected) {
+	if rt.refuseIfProtectedEnvironment(w, r, name, hintTrafficShiftProtected) || rt.refuseIfProtected(w, r, name) {
 		return
 	}
 	var req canaryRequest
@@ -247,6 +247,11 @@ func (rt *Router) handleStartCanary(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: start canary: check clone name", err, slog.String("name", name))
 		return
 	}
+	// Leftovers under a free canary name must not be inherited by the new clone.
+	if err := rt.clearStaleSecretNamespace(r.Context(), canaryName); err != nil {
+		rt.internalError(w, "api: start canary: clear stale secrets", err, slog.String("name", name))
+		return
+	}
 	clone := cloneDesiredService(*source, canaryName, nil)
 	clone.ProjectID = source.ProjectID
 	clone.Image = req.Image
@@ -313,7 +318,12 @@ func (rt *Router) canaryBlockReason(ctx context.Context, svc store.DesiredServic
 	case rt.hasRunningDeployAttempt(ctx, svc.Name):
 		return "a deploy is already running"
 	}
-	if frozen, reason := rt.freezeStatus(ctx, svc.Name); frozen {
+	frozen, reason, err := rt.freezeCheck(ctx, svc.Name)
+	if err != nil {
+		rt.logger.Warn("api: canary start refused, freeze state unreadable", slog.String("name", svc.Name), slog.String("error", err.Error()))
+		return "could not read the deploy freeze state, retry later"
+	}
+	if frozen {
 		return "deploy freeze active: " + reason
 	}
 	return ""
@@ -335,6 +345,10 @@ func (rt *Router) handleSetCanaryWeight(w http.ResponseWriter, r *http.Request) 
 	}
 	if !ok {
 		writeError(w, http.StatusNotFound, "no canary is running for this app")
+		return
+	}
+	// Only sending more traffic to the new image is gated; lowering or pausing stays open.
+	if *req.Weight > c.Weight && !rt.deployGateWithHint(w, r, name, hintTrafficShiftProtected) {
 		return
 	}
 	c.Weight = *req.Weight
@@ -377,6 +391,9 @@ func (rt *Router) handlePromoteCanary(w http.ResponseWriter, r *http.Request) {
 	}
 	if !ok {
 		writeError(w, http.StatusNotFound, "no canary is running for this app")
+		return
+	}
+	if !rt.deployGateWithHint(w, r, name, hintTrafficShiftProtected) {
 		return
 	}
 	if r.URL.Query().Get("step") == "true" && c.Staged() {
