@@ -622,16 +622,30 @@ func (c *Client) GetDeployApproval(ctx context.Context, id string) (DeployApprov
 // Fails with 403 if the caller is the same actor who requested it, or
 // 409 if it's no longer pending (already decided, or expired).
 func (c *Client) ApproveDeployApproval(ctx context.Context, id string) (DeployApprovalDecisionResult, error) {
+	return c.ApproveDeployApprovalWithProof(ctx, id, nil)
+}
+
+// ApproveDeployApprovalWithProof is ApproveDeployApproval with an optional step-up proof.
+func (c *Client) ApproveDeployApprovalWithProof(ctx context.Context, id string, proof *StepUpProof) (DeployApprovalDecisionResult, error) {
 	var out DeployApprovalDecisionResult
-	err := c.do(ctx, http.MethodPost, "/api/v1/deploy-approvals/"+PathEscape(id)+"/approve", nil, &out)
+	var body any
+	if proof != nil {
+		body = ApproveDeployApprovalRequest{StepUp: proof}
+	}
+	err := c.do(ctx, http.MethodPost, "/api/v1/deploy-approvals/"+PathEscape(id)+"/approve", body, &out)
 	return out, err
 }
 
 // RejectDeployApproval calls POST /api/v1/deploy-approvals/{id}/reject:
 // records the decision, the app's desired state is left untouched.
 func (c *Client) RejectDeployApproval(ctx context.Context, id, reason string) (DeployApprovalResource, error) {
+	return c.RejectDeployApprovalWithProof(ctx, id, reason, nil)
+}
+
+// RejectDeployApprovalWithProof is RejectDeployApproval with an optional step-up proof.
+func (c *Client) RejectDeployApprovalWithProof(ctx context.Context, id, reason string, proof *StepUpProof) (DeployApprovalResource, error) {
 	var out DeployApprovalResource
-	err := c.do(ctx, http.MethodPost, "/api/v1/deploy-approvals/"+PathEscape(id)+"/reject", RejectDeployApprovalRequest{Reason: reason}, &out)
+	err := c.do(ctx, http.MethodPost, "/api/v1/deploy-approvals/"+PathEscape(id)+"/reject", RejectDeployApprovalRequest{Reason: reason, StepUp: proof}, &out)
 	return out, err
 }
 

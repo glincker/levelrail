@@ -2,10 +2,24 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"text/tabwriter"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
+
+const stepUpFlagHelp = "ask for your password (no echo) and send it as a step-up proof for protected approvals"
+
+// approvalStepUpHint points at --step-up when the server wants a fresh sign in check.
+func approvalStepUpHint(err error) error {
+	var apiErr *apiclient.APIError
+	if errors.As(err, &apiErr) && apiErr.Code == apiclient.StepUpRequiredCode {
+		return fmt.Errorf("%w (this decision needs a fresh sign in check: rerun with --step-up)", err)
+	}
+	return err
+}
 
 func runDeployApprovals(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	if len(args) == 0 {
@@ -149,6 +163,8 @@ Flags:
 
 func runDeployApprovalsApprove(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "deploy-approvals approve", "print the decision result as JSON to stdout and nothing else", stderr)
+	var stepUp bool
+	fs.BoolVar(&stepUp, "step-up", false, stepUpFlagHelp)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, deployApprovalsApproveUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -162,9 +178,17 @@ func runDeployApprovalsApprove(prog string, args []string, stdout, stderr io.Wri
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
-	result, err := client.ApproveDeployApproval(context.Background(), id)
+	var result apiclient.DeployApprovalDecisionResult
+	var err error
+	if stepUp {
+		result, err = withStepUp(stderr, func(p *apiclient.StepUpProof) (apiclient.DeployApprovalDecisionResult, error) {
+			return client.ApproveDeployApprovalWithProof(context.Background(), id, p)
+		})
+	} else {
+		result, err = client.ApproveDeployApproval(context.Background(), id)
+	}
 	if err != nil {
-		return reportError(stdout, stderr, jsonOut, fmt.Errorf("approve deploy approval %q: %w", id, err))
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("approve deploy approval %q: %w", id, approvalStepUpHint(err)))
 	}
 
 	if err := renderResult(stdout, of.Format, of.Query, result, func() {
@@ -190,6 +214,7 @@ through the normal reconcile path. Fails with 403 if you are the same
 user or token that requested it, or 409 if it is no longer pending.
 
 Flags:
+  --step-up                ask for your password (no echo) for protected approvals
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string       named credentials profile to read (overrides APP_PROFILE, default "default")
@@ -204,6 +229,8 @@ func runDeployApprovalsReject(prog string, args []string, stdout, stderr io.Writ
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "deploy-approvals reject", "print the rejected approval as JSON to stdout and nothing else", stderr)
 	var reason string
 	fs.StringVar(&reason, "reason", "", "optional note explaining the rejection")
+	var stepUp bool
+	fs.BoolVar(&stepUp, "step-up", false, stepUpFlagHelp)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, deployApprovalsRejectUsage(prog)) }
 
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -217,9 +244,17 @@ func runDeployApprovalsReject(prog string, args []string, stdout, stderr io.Writ
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
-	a, err := client.RejectDeployApproval(context.Background(), id, reason)
+	var a deployApprovalResource
+	var err error
+	if stepUp {
+		a, err = withStepUp(stderr, func(p *apiclient.StepUpProof) (deployApprovalResource, error) {
+			return client.RejectDeployApprovalWithProof(context.Background(), id, reason, p)
+		})
+	} else {
+		a, err = client.RejectDeployApproval(context.Background(), id, reason)
+	}
 	if err != nil {
-		return reportError(stdout, stderr, jsonOut, fmt.Errorf("reject deploy approval %q: %w", id, err))
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("reject deploy approval %q: %w", id, approvalStepUpHint(err)))
 	}
 
 	if err := renderResult(stdout, of.Format, of.Query, a, func() {
@@ -241,6 +276,7 @@ untouched; it never reaches reconcile.
 
 Flags:
   --reason string          optional note explaining the rejection
+  --step-up                ask for your password (no echo) for protected approvals
   --token string          API token (default: %[2]s env var, then the credentials file)
   --api-url string       control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string       named credentials profile to read (overrides APP_PROFILE, default "default")

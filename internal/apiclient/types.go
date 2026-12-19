@@ -533,7 +533,13 @@ type DeployApprovalListResult struct {
 // RejectDeployApprovalRequest mirrors internal/api's
 // rejectDeployApprovalRequest (POST .../deploy-approvals/{id}/reject).
 type RejectDeployApprovalRequest struct {
-	Reason string `json:"reason,omitempty"`
+	Reason string       `json:"reason,omitempty"`
+	StepUp *StepUpProof `json:"step_up,omitempty"`
+}
+
+// ApproveDeployApprovalRequest is the optional body of POST .../approve.
+type ApproveDeployApprovalRequest struct {
+	StepUp *StepUpProof `json:"step_up,omitempty"`
 }
 
 // DeployApprovalDecisionResult mirrors internal/api's
