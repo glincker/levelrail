@@ -131,8 +131,8 @@ function rowClass(
   name: string,
 ): string {
   return focus?.kind === kind && focus.name === name
-    ? 'bg-primary/10 ring-1 ring-inset ring-primary/40'
-    : ''
+    ? 'border-l-2 border-state-accent bg-state-selected'
+    : 'border-l-2 border-transparent'
 }
 
 function ProjectDetailPage() {
@@ -271,7 +271,7 @@ function ProjectDetailPage() {
             </p>
           ) : null}
           {projectApps.length > 0 ? (
-            <Card>
+            <Card className="pb-0">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <PackageGlassIcon className="size-5" />
@@ -279,7 +279,7 @@ function ProjectDetailPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-0">
-                <div className="overflow-hidden rounded-b-lg border-t border-border">
+                <div className="border-t border-border">
                   {projectApps.map((app) => (
                     <div
                       key={app.name}
@@ -295,7 +295,7 @@ function ProjectDetailPage() {
           ) : null}
 
           {projectDatabases.length > 0 ? (
-            <Card>
+            <Card className="pb-0">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <DatabaseGlassIcon className="size-5" />
@@ -303,7 +303,7 @@ function ProjectDetailPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-0">
-                <div className="overflow-hidden rounded-b-lg border-t border-border">
+                <div className="border-t border-border">
                   {projectDatabases.map((database) => (
                     <div
                       key={database.name}
@@ -348,7 +348,7 @@ function ProjectDetailPending() {
   return (
     <div className="space-y-6">
       <div className="h-6 w-48 animate-pulse motion-reduce:animate-none rounded bg-muted" />
-      <Card>
+      <Card className="pb-0">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <PackageGlassIcon className="size-5" />
@@ -356,14 +356,14 @@ function ProjectDetailPending() {
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <div className="overflow-hidden rounded-b-lg border-t border-border">
+          <div className="border-t border-border">
             {Array.from({ length: 3 }, (_, i) => (
               <AppRowSkeleton key={i} />
             ))}
           </div>
         </CardContent>
       </Card>
-      <Card>
+      <Card className="pb-0">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <DatabaseGlassIcon className="size-5" />
@@ -371,7 +371,7 @@ function ProjectDetailPending() {
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <div className="overflow-hidden rounded-b-lg border-t border-border">
+          <div className="border-t border-border">
             {Array.from({ length: 2 }, (_, i) => (
               <DatabaseRowSkeleton key={i} />
             ))}

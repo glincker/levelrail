@@ -101,7 +101,7 @@ export function ProjectActivity({ apps }: Readonly<{ apps: string[] }>) {
               aria-pressed={filter === f}
               className={
                 filter === f
-                  ? 'border border-state-selected-border bg-state-selected text-foreground'
+                  ? 'border border-state-accent bg-state-selected text-foreground hover:bg-state-selected'
                   : 'border border-transparent hover:bg-muted/50'
               }
               onClick={() => {
@@ -109,12 +109,14 @@ export function ProjectActivity({ apps }: Readonly<{ apps: string[] }>) {
                 setShown(PAGE)
               }}
             >
-              {filter === f ? (
-                <span
-                  aria-hidden="true"
-                  className="size-1.5 rounded-full bg-state-accent"
-                />
-              ) : null}
+              <span
+                aria-hidden="true"
+                className={
+                  filter === f
+                    ? 'size-1.5 rounded-full bg-state-accent'
+                    : 'size-1.5 rounded-full bg-state-accent opacity-0'
+                }
+              />
               {label}
             </Button>
           ))}

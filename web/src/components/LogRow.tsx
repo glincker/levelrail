@@ -116,7 +116,7 @@ export function LogRow({
         data-selected={selected || undefined}
         className={`flex min-h-5 ${wrap ? 'w-full' : 'w-max min-w-full'} items-start gap-2 border-l-2 pr-3 pl-1 ${
           selected
-            ? `border-l-[3px] border-state-accent bg-glinr-code-match ${isError ? 'text-glinr-code-log-error' : 'text-glinr-code-fg'}`
+            ? `border-state-accent bg-glinr-code-match ${isError ? 'text-glinr-code-log-error' : 'text-glinr-code-fg'}`
             : isError
               ? 'border-glinr-code-log-error-border bg-glinr-code-log-error-bg text-glinr-code-log-error'
               : 'border-transparent text-glinr-code-fg hover:bg-glinr-code-line-highlight'

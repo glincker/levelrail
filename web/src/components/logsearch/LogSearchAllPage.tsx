@@ -6,7 +6,6 @@ import { PageHeader } from '../shell/PageHeader'
 import { Input } from '../ui/input'
 import { NativeSelect } from '../ui/native-select'
 import { EmptyState } from '../ui/empty-state'
-import { TableSkeleton } from '../ui/table-skeleton'
 import {
   useAllLogSearch,
   type AllLogSearchParams,
@@ -69,7 +68,7 @@ export function LogSearchAllPage() {
       <PageHeader title={t('title')} />
       <Card className="gap-0 pb-0">
         <form
-          className="flex flex-wrap items-center gap-2 border-b border-border/50 px-(--card-spacing) py-2 last:border-b-0"
+          className="flex flex-wrap items-center gap-2 border-b border-border/50 px-(--card-spacing) py-2"
           onSubmit={(e) => {
             e.preventDefault()
             run()
@@ -169,11 +168,21 @@ export function LogSearchAllPage() {
         </div>
 
         {result.isFetching ? (
-          <TableSkeleton columnCount={4} className="rounded-none border-0" />
+          <div
+            aria-hidden="true"
+            className="space-y-2 px-(--card-spacing) font-mono"
+          >
+            {Array.from({ length: 4 }, (_, i) => (
+              <div
+                key={i}
+                className="h-4 animate-pulse rounded bg-muted motion-reduce:animate-none"
+              />
+            ))}
+          </div>
         ) : null}
         {result.isError ? (
           <EmptyState
-            className="rounded-none border-0"
+            className="rounded-none border-0 px-(--card-spacing)"
             kind="error"
             icon={<SearchGlassIcon className="size-6" />}
             title={t('errorTitle')}
@@ -183,7 +192,7 @@ export function LogSearchAllPage() {
         {result.data && !result.isFetching ? (
           result.data.entries.length === 0 ? (
             <EmptyState
-              className="rounded-none border-0"
+              className="rounded-none border-0 px-(--card-spacing)"
               kind="no-results"
               icon={<SearchGlassIcon className="size-6" />}
               title={t('emptyTitle')}
@@ -191,7 +200,7 @@ export function LogSearchAllPage() {
             />
           ) : (
             <>
-              <p className="border-b border-border/50 px-(--card-spacing) py-2 last:border-b-0 text-sm text-muted-foreground">
+              <p className="border-b border-border/50 px-(--card-spacing) py-2 text-sm text-muted-foreground">
                 {t('summary', {
                   shown: result.data.entries.length,
                   total: result.data.total,
