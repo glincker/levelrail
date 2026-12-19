@@ -238,9 +238,11 @@ func TestTeamAccess_ProtectedEnvironmentNeedsAdmin(t *testing.T) {
 		t.Errorf("admin restart in protected env = %d, want allowed past the gate", code)
 	}
 	approve := "/api/v1/deploy-approvals/" + approvalA + "/reject"
-	if code, _ := teamDo(t, f.rt, http.MethodPost, approve, `{"reason":"no"}`, withCookie(f.cookies[store.TeamRoleDeveloper])); code != http.StatusForbidden {
-		t.Errorf("developer decides approval = %d, want 403", code)
+	if code, body := teamDo(t, f.rt, http.MethodPost, approve, `{"reason":"no"}`, withCookie(f.cookies[store.TeamRoleDeveloper])); code != http.StatusForbidden || strings.Contains(body, errCodeStepUpRequired) {
+		t.Errorf("developer decides approval = %d %s, want 403 from the role gate, not a step-up prompt", code, body)
 	}
+	// Deciding is a dashboard action that needs a fresh step-up, so the admin proves it first.
+	grantApprovalStepUp(t, f.rt, f.cookies[store.TeamRoleAdmin], appA)
 	if code, body := teamDo(t, f.rt, http.MethodPost, approve, `{"reason":"no"}`, withCookie(f.cookies[store.TeamRoleAdmin])); code == http.StatusForbidden || code == http.StatusNotFound {
 		t.Errorf("admin decides approval = %d %s, want allowed past the gate", code, body)
 	}
