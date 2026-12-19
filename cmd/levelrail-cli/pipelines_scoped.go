@@ -144,7 +144,9 @@ func runPipelinesScoped(prog string, args []string, stdout, stderr io.Writer, lo
 		return printRun(r)
 	case "logs":
 		if *follow {
-			return followPipelineRun(prog, client, s.RunRef(), pos[0], *job, stdout, stderr, jsonOut)
+			return followPipelineRunWith(prog, client, s.RunRef(), pos[0], stdout, stderr, jsonOut, func(ctx context.Context, on func(apiclient.PipelineStreamEvent) error) error {
+				return client.StreamScopedPipelineRunEvents(ctx, s, pos[0], *job, on)
+			})
 		}
 		lines, err := client.ListScopedPipelineRunLogs(ctx, s, pos[0], 0)
 		if err != nil {
@@ -188,7 +190,9 @@ func runPipelinesScoped(prog string, args []string, stdout, stderr io.Writer, lo
 		}
 		for _, a := range list {
 			if a.Job == *download {
-				return downloadArtifact(ctx, client, s.RunRef(), pos[0], a, *out, of, c, stdout, stderr, jsonOut)
+				return downloadArtifact(func(w io.Writer) (int64, string, error) {
+					return client.DownloadScopedPipelineArtifact(ctx, s, pos[0], a.ID, w)
+				}, pos[0], a, *out, of, c, stdout, stderr, jsonOut)
 			}
 		}
 		return fail(fmt.Errorf("run %q has no artifact from job %q", pos[0], *download))

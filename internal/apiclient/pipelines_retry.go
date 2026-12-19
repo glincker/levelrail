@@ -84,7 +84,10 @@ type PipelineStreamEvent struct {
 // StreamPipelineRunEvents follows GET .../pipeline-runs/{id}/logs/stream and
 // hands over log lines and the typed status, stage and cache events.
 func (c *Client) StreamPipelineRunEvents(ctx context.Context, app, id, job string, onEvent func(PipelineStreamEvent) error) error {
-	path := pipelinePath(app, "pipeline-runs", id, "logs", "stream")
+	return c.streamPipelineRunEventsAt(ctx, pipelinePath(app, "pipeline-runs", id, "logs", "stream"), job, onEvent)
+}
+
+func (c *Client) streamPipelineRunEventsAt(ctx context.Context, path, job string, onEvent func(PipelineStreamEvent) error) error {
 	if job != "" {
 		path += "?job=" + url.QueryEscape(job)
 	}

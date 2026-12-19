@@ -457,9 +457,15 @@ func runPipelinesRun(prog string, args []string, stdout, stderr io.Writer, looku
 }
 
 func followPipelineRun(prog string, client *Client, app, runID, job string, stdout, stderr io.Writer, jsonOut bool) int {
+	return followPipelineRunWith(prog, client, app, runID, stdout, stderr, jsonOut, func(ctx context.Context, on func(apiclient.PipelineStreamEvent) error) error {
+		return client.StreamPipelineRunEvents(ctx, app, runID, job, on)
+	})
+}
+
+func followPipelineRunWith(prog string, client *Client, app, runID string, stdout, stderr io.Writer, jsonOut bool, stream func(context.Context, func(apiclient.PipelineStreamEvent) error) error) int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
-	err := client.StreamPipelineRunEvents(ctx, app, runID, job, newFollowRenderer(stdout, jsonOut).handle)
+	err := stream(ctx, newFollowRenderer(stdout, jsonOut).handle)
 	if err != nil && ctx.Err() == nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("stream logs: %w", err))
 	}
