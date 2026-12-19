@@ -262,6 +262,7 @@ func (rt *Router) handleDeploySpec(w http.ResponseWriter, r *http.Request) {
 		CommitSHA:         commitLabel,
 		ImageRepoBase:     imageRepoBase,
 		SingleServiceName: req.SingleServiceName,
+		ProjectID:         defaultProjectFor(r, ""),
 	}, progress)
 	if err != nil {
 		rt.logger.Error("api: deploy spec failed", slog.String("error", err.Error()), slog.String("name", name))
@@ -347,4 +348,18 @@ func deploySpecHasBindMount(services map[string]spec.Service) bool {
 		}
 	}
 	return false
+}
+
+// ownerProjectOfApp is the recorded project of an existing app, for deploys
+// with no switcher (webhooks, previews): they act for the app's own project.
+func (rt *Router) ownerProjectOfApp(ctx context.Context, name string) string {
+	db := rt.teamDB()
+	if db == nil {
+		return ""
+	}
+	owner, err := db.OwnerOfApp(ctx, name)
+	if err != nil || owner == nil {
+		return ""
+	}
+	return owner.ProjectID
 }

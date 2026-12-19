@@ -644,3 +644,19 @@ func TestEnsureApp_MemberlessAppOnlyJoinedByOwnProject(t *testing.T) {
 		t.Fatalf("app with members keeps the existing join path: %v", err)
 	}
 }
+
+func TestEnsureApp_LegacyMemberlessAppIsClaimedAndStamped(t *testing.T) {
+	fake := &memberFakeAppStore{fakeAppStore: newFakeAppStore()}
+	fake.apps["old"] = store.App{ID: "old", Name: "old"}
+	p := &Pipeline{apps: fake}
+
+	if id, err := p.ensureApp(context.Background(), "old", "p1"); err != nil || id != "old" {
+		t.Fatalf("claim: id=%q err=%v", id, err)
+	}
+	if got := fake.apps["old"].ProjectID; got != "p1" {
+		t.Fatalf("project not stamped: %q", got)
+	}
+	if _, err := p.ensureApp(context.Background(), "old", "p2"); err == nil {
+		t.Fatal("foreign project joined a stamped memberless app")
+	}
+}

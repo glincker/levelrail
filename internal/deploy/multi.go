@@ -248,14 +248,22 @@ func (p *Pipeline) ensureApp(ctx context.Context, name, projectID string) (strin
 	existing, err := p.apps.GetAppByName(ctx, name)
 	if err == nil {
 		// A memberless row is invisible to route authz (no foreign members
-		// to hide it), so only its recording project may join it.
+		// to hide it), so only its recording project may join it. A legacy
+		// row with no project is claimed and stamped by the caller.
 		if lister, ok := p.apps.(appMemberLister); ok && existing.ProjectID != projectID {
 			members, lerr := lister.ListServicesByApp(ctx, existing.ID)
 			if lerr != nil {
 				return "", fmt.Errorf("list app members: %w", lerr)
 			}
 			if len(members) == 0 {
-				return "", fmt.Errorf("app name %q is already taken by another project", name)
+				if existing.ProjectID != "" {
+					return "", fmt.Errorf("app name %q is already taken by another project", name)
+				}
+				existing.ProjectID = projectID
+				existing.UpdatedAt = time.Now().UTC().Format(time.RFC3339Nano)
+				if err := p.apps.SaveApp(ctx, existing); err != nil {
+					return "", fmt.Errorf("claim app: %w", err)
+				}
 			}
 		}
 		return existing.ID, nil

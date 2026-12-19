@@ -589,7 +589,7 @@ func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName s
 		return "", false, fmt.Errorf("load signing policy for %q: %w", appName, err)
 	}
 	outcomes, err := rt.builder.DeploySpec(ctx, deploy.MultiRequest{
-		AppName: previewName, Services: services, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepoBase: previewName, Preview: true, PreviewParent: appName,
+		AppName: previewName, Services: services, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepoBase: previewName, Preview: true, PreviewParent: appName, ProjectID: rt.ownerProjectOfApp(ctx, appName),
 	}, nil)
 	if err != nil {
 		return "", false, err

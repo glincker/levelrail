@@ -831,6 +831,7 @@ func (rt *Router) deployServicesSpecFanout(ctx context.Context, appName string, 
 		SourceDir:     sourceDir,
 		CommitSHA:     commitSHA,
 		ImageRepoBase: appName,
+		ProjectID:     rt.ownerProjectOfApp(ctx, appName),
 	}, progress)
 	if err != nil {
 		rt.logger.Error("api: git push webhook: services fan-out failed", slog.String("app_name", appName), slog.String("error", err.Error()))
