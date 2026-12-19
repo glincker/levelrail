@@ -16,6 +16,14 @@ import (
 // agentReadKeywords marks plain read paths that may carry configuration, logs or data.
 var agentReadKeywords = regexp.MustCompile(`log|export|env|config|audit|backup|secret|search|bundle|manifest|compose|diff|plan|iac|stack|project|variable|history|attention|activity|report|snapshot|download|output|runs|trace|metric|events|drift|k8s|kube|console|shell|/ai/|pipeline|deploy|job|task|stream|query|data|canvas|layout|group|topology|view|drain|restore|signing|retention|timeline|approval|preview|import|schedule|health|changes|alert|action`)
 
+// agentOpenPublicReads are Public routes that gate on a Cloudflare access check inside the handler.
+var agentOpenPublicReads = routeSet(
+	"GET /api/v1/cloudflare/zones/{zone}/dns",
+	"GET /api/v1/cloudflare/zones/{zone}/dns/export",
+	"GET /api/v1/cloudflare/tunnels",
+	"GET /api/v1/cloudflare/tunnels/{id}/status",
+)
+
 func TestAgentReadRoutesClassified(t *testing.T) {
 	seen := map[string]bool{}
 	abilityOf := map[string]string{}
@@ -45,8 +53,8 @@ func TestAgentReadRoutesClassified(t *testing.T) {
 		}
 	}
 	for key := range agentOpenReads {
-		if ab := abilityOf[key]; ab != "AbilityRead" && ab != "AbilityReadSensitive" && ab != "Public" {
-			t.Errorf("%s has ability %s, only read routes (or Public ones with their own access check) may be open to agents", key, ab)
+		if ab := abilityOf[key]; ab != "AbilityRead" && ab != "AbilityReadSensitive" && !agentOpenPublicReads[key] {
+			t.Errorf("%s has ability %s, only read routes, or the listed Public routes with their own access check, may be open to agents", key, ab)
 		}
 	}
 }
@@ -122,16 +130,37 @@ func TestAgentAlertHistoryHidesProduction(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	for name, env := range map[string]string{"devdb": "env_dev", "proddb": "env_production"} {
+		if err := db.SaveDesiredDatabase(ctx, store.DesiredDatabase{Name: name, Engine: store.EnginePostgres, Version: "16"}); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.SetDatabaseEnvironment(ctx, name, env); err != nil {
+			t.Fatal(err)
+		}
+		if err := adb.RecordHistory(ctx, alerting.HistoryEntry{At: time.Now().Add(-time.Minute), RuleID: "branch", RuleName: "Database branch expiring", RuleKind: "branch", ResourceID: "database-branch:" + name + "@2030-01-01T00:00:00Z", Event: alerting.EventResolved, Outcome: alerting.OutcomeSent}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := adb.RecordHistory(ctx, alerting.HistoryEntry{At: time.Now().Add(-time.Minute), RuleID: "r1", RuleName: "cpu", RuleKind: "threshold", App: "ghostapp", Event: alerting.EventFired, Outcome: alerting.OutcomeSent}); err != nil {
+		t.Fatal(err)
+	}
 	token := createTestAgent(t, rt, cookie).Token
 	rec := gateDo(rt, "GET", "/api/v1/alert-history?include=changes", token, "")
 	var got []alertHistoryResource
 	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &got) != nil {
 		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
 	}
-	if len(got) != 1 || got[0].App != "devapp" || got[0].Changes != nil || got[0].ChangesOmitted {
-		t.Errorf("agent history = %+v, want only devapp without changes", got)
+	seen := map[string]bool{}
+	for _, e := range got {
+		seen[e.App+"|"+e.ResourceID] = true
+		if e.Changes != nil || e.ChangesOmitted {
+			t.Errorf("agent got changes for %+v", e)
+		}
 	}
-	if all := apiDo(t, rt, cookie, http.MethodGet, "/api/v1/alert-history", ""); strings.Count(all.Body.String(), `"app"`) != 2 {
+	if len(got) != 2 || !seen["devapp|"] || !seen["|database-branch:devdb@2030-01-01T00:00:00Z"] {
+		t.Errorf("agent history = %+v, want only devapp and the dev database branch", got)
+	}
+	if all := apiDo(t, rt, cookie, http.MethodGet, "/api/v1/alert-history", ""); strings.Count(all.Body.String(), `"rule_id"`) != 5 {
 		t.Errorf("user history lost entries: %s", all.Body.String())
 	}
 }

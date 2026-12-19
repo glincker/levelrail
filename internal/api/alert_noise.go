@@ -451,7 +451,7 @@ func (rt *Router) writeAlertHistory(w http.ResponseWriter, r *http.Request, app 
 		limit = alertHistoryDefaultLimit
 	}
 	_, restricted := rt.restrictedAgent(r)
-	prodApp := map[string]bool{}
+	hidden := map[string]bool{}
 	var list []alerting.HistoryEntry
 	for len(list) < limit {
 		rows, err := rt.alertNoise.ListHistory(r.Context(), f)
@@ -461,18 +461,13 @@ func (rt *Router) writeAlertHistory(w http.ResponseWriter, r *http.Request, app 
 		}
 		for _, e := range rows {
 			if len(list) < limit && ((e.App == "" && !scoped) || (e.App != "" && canSee(e.App))) {
-				if restricted && e.App != "" {
-					prod, known := prodApp[e.App]
-					if !known {
-						kind, err := rt.agentEnvironmentKind(r.Context(), "app", e.App)
-						if err != nil {
-							rt.internalError(w, "api: list alert history: environment", err)
-							return
-						}
-						prod = kind == agentProductionEnvKind
-						prodApp[e.App] = prod
+				if restricted {
+					hide, err := rt.agentHidesAlertEntry(r.Context(), e, hidden)
+					if err != nil {
+						rt.internalError(w, "api: list alert history: environment", err)
+						return
 					}
-					if prod {
+					if hide {
 						continue
 					}
 				}
@@ -562,4 +557,39 @@ func (rt *Router) appNode(ctx context.Context, app string) (id, name string) {
 		return svc.NodeID, ""
 	}
 	return node.ID, node.Name
+}
+
+// agentHidesAlertEntry reports whether an alert entry belongs to a production, deleted or unplaced app
+// or database, which an agent without production reach must not see. Results are cached per target.
+func (rt *Router) agentHidesAlertEntry(ctx context.Context, e alerting.HistoryEntry, cache map[string]bool) (bool, error) {
+	kind, name := "app", e.App
+	if name == "" {
+		kind = "database"
+		name = strings.TrimPrefix(e.ResourceID, "database-branch:")
+		name, _, _ = strings.Cut(name, "@")
+		if name == "" {
+			return false, nil
+		}
+	}
+	key := kind + ":" + name
+	if hide, ok := cache[key]; ok {
+		return hide, nil
+	}
+	exists, err := rt.agentTargetExists(ctx, kind, name)
+	if err != nil {
+		return false, err
+	}
+	hide := false
+	switch {
+	case exists:
+		env, err := rt.agentEnvironmentKind(ctx, kind, name)
+		if err != nil {
+			return false, err
+		}
+		hide = env == agentProductionEnvKind
+	case e.App != "" || strings.HasPrefix(e.ResourceID, "database-branch:"):
+		hide = true
+	}
+	cache[key] = hide
+	return hide, nil
 }
