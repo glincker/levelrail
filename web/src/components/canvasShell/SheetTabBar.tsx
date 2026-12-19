@@ -55,22 +55,7 @@ export function SheetTabBar({
     )
   }, [list])
 
-  useEffect(() => {
-    const el = list()
-    if (!el) return
-    el.addEventListener('scroll', measure, { passive: true })
-    const ro =
-      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
-    // ResizeObserver reports once on observe, which does the first measure.
-    ro?.observe(el)
-    return () => {
-      el.removeEventListener('scroll', measure)
-      ro?.disconnect()
-    }
-  }, [list, measure, tabs.length])
-
-  // The active tab can change from the menu or a link, so reveal it each time.
-  useEffect(() => {
+  const reveal = useCallback(() => {
     const el = list()
     const tab = el?.querySelector<HTMLElement>('[data-active]')
     if (!el || !tab) return
@@ -83,7 +68,31 @@ export function SheetTabBar({
       FADE_PAD,
     )
     if (to !== el.scrollLeft) el.scrollLeft = to
-  }, [active, list])
+  }, [list])
+
+  useEffect(() => {
+    const el = list()
+    if (!el) return
+    el.addEventListener('scroll', measure, { passive: true })
+    // The sheet animates its width in, so re-reveal the active tab when the list settles.
+    const ro =
+      typeof ResizeObserver === 'undefined'
+        ? null
+        : new ResizeObserver(() => {
+            reveal()
+            measure()
+          })
+    ro?.observe(el)
+    return () => {
+      el.removeEventListener('scroll', measure)
+      ro?.disconnect()
+    }
+  }, [list, measure, reveal, tabs.length])
+
+  // The active tab can change from the menu or a link, so reveal it each time.
+  useEffect(() => {
+    reveal()
+  }, [active, reveal])
 
   return (
     <div ref={wrap} className="flex min-w-0 items-center gap-1">

@@ -474,7 +474,7 @@ export function EnvironmentEditor({
         ) : (
           <div className="@container overflow-hidden rounded-lg border border-border">
             <div
-              className={`${ENV_ROW_GRID} hidden border-b border-border bg-muted/40 text-xs font-medium text-muted-foreground @2xl:grid`}
+              className={`${ENV_ROW_GRID} hidden border-b border-border bg-muted/40 text-xs font-medium text-muted-foreground @xl:grid`}
             >
               <span>{t('columns.key')}</span>
               <span>{t('columns.value')}</span>

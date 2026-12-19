@@ -136,7 +136,7 @@ const SHEET_PAN_MARGIN = 24
 
 const PAN_STEP = 80
 const FLOAT_BAR =
-  'flex items-center gap-0.5 max-sm:max-w-full max-sm:flex-wrap rounded-xl border border-border bg-card/95 p-1 shadow-md'
+  'flex items-center gap-0.5 max-w-full flex-wrap rounded-xl border border-border bg-card/95 p-1 shadow-md'
 
 export const PALETTE_MIME = 'application/x-levelrail-canvas'
 export const DOMAIN_MIME = 'application/x-levelrail-canvas-domain'
@@ -1183,6 +1183,8 @@ export function InfraCanvas({
             leftRail && 'md:left-20',
             // Leave the minimap column free so the bar wraps instead of sliding under it.
             showMap && hidden > 0 && 'lg:max-w-[calc(100%-14rem)]',
+            // The left rail shifts the bar right, so reserve its width too.
+            leftRail && showMap && hidden > 0 && 'lg:max-w-[calc(100%-19rem)]',
           )}
         >
           <div
