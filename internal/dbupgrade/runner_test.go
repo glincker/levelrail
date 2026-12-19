@@ -236,3 +236,17 @@ func TestServerMatches(t *testing.T) {
 		}
 	}
 }
+
+func TestRunnerRefusesRunOfAnEarlierDatabase(t *testing.T) {
+	fx := newRunnerFixture(t, store.EnginePostgres)
+	d := fx.store.dbs["main"]
+	d.CreatedAt = "2026-11-01T00:00:00Z"
+	fx.store.dbs["main"] = d
+	fx.createRun(t, true)
+	if err := fx.runner.Drive(context.Background(), "dbu_test"); err != nil {
+		t.Fatal(err)
+	}
+	if run := fx.final(t); run.State != store.DBUpgradeStateFailed || !strings.Contains(run.Reason, "created again") {
+		t.Fatalf("run = %s %q", run.State, run.Reason)
+	}
+}

@@ -101,6 +101,9 @@ func (r *Runner) Drive(ctx context.Context, id string) error {
 		if store.DBUpgradeTerminal(run.State) {
 			return nil
 		}
+		if r.databaseRecreated(ctx, run) {
+			return r.finish(ctx, &run, store.DBUpgradeStateFailed, "the database was deleted and created again after this run started")
+		}
 		// A resumed health wait gets a full timeout: the reconciler may not
 		// have restarted the container yet after a control plane restart.
 		if first && run.State == store.DBUpgradeStateVerifying {
@@ -115,6 +118,18 @@ func (r *Runner) Drive(ctx context.Context, id string) error {
 			return err
 		}
 	}
+}
+
+// databaseRecreated reports a run that started before the database of its name
+// was created, so a reused name never gets another life's snapshot restored.
+func (r *Runner) databaseRecreated(ctx context.Context, run store.DBUpgradeRun) bool {
+	db, err := r.Store.GetDesiredDatabase(ctx, run.DatabaseName)
+	if err != nil || db == nil {
+		return false
+	}
+	created, err1 := time.Parse(time.RFC3339, db.CreatedAt)
+	started, err2 := time.Parse(time.RFC3339, run.CreatedAt)
+	return err1 == nil && err2 == nil && started.Before(created)
 }
 
 func (r *Runner) step(ctx context.Context, run *store.DBUpgradeRun) error {
