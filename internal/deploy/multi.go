@@ -103,6 +103,8 @@ func (p *Pipeline) DeploySpec(ctx context.Context, req MultiRequest, progress fu
 		}
 		if ok {
 			req.Services = svcs
+			// Services read from the checkout were never saved by a root caller.
+			req.AllowBindMounts = false
 			warnings = FindingLines(findings)
 			for _, line := range warnings {
 				p.logger.Warn("deploy: Procfile translation", slog.String("app", req.AppName), slog.String("finding", line))
@@ -119,12 +121,23 @@ func (p *Pipeline) DeploySpec(ctx context.Context, req MultiRequest, progress fu
 		return nil, fmt.Errorf("deploy: app %q: no app store configured for a multi-service deploy (see WithAppStore)", req.AppName)
 	}
 
+	// Only mounts the caller literally submitted may use the approval; compose files come from the repo.
+	if err := checkHostBindMounts(req.Services, req.AllowBindMounts); err != nil {
+		return nil, fmt.Errorf("deploy: app %q: %w", req.AppName, err)
+	}
+	submitted := req.Services
 	services, healthWarnings, err := expandComposeServices(req.Services, req.SourceDir)
 	if err != nil {
 		return nil, fmt.Errorf("deploy: app %q: %w", req.AppName, err)
 	}
 	req.Services = services
-	if err := checkHostBindMounts(req.Services, req.AllowBindMounts); err != nil {
+	fromRepo := make(map[string]spec.Service)
+	for key, svc := range services {
+		if orig, ok := submitted[key]; !ok || orig.Build.Type == spec.BuildCompose {
+			fromRepo[key] = svc
+		}
+	}
+	if err := checkHostBindMounts(fromRepo, false); err != nil {
 		return nil, fmt.Errorf("deploy: app %q: %w", req.AppName, err)
 	}
 	if req.SingleServiceName != "" && len(req.Services) != 1 {

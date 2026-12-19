@@ -106,3 +106,26 @@ func TestPushFanoutPassesBindMountApproval(t *testing.T) {
 		}
 	}
 }
+
+func TestNarrowGitSourceSettersClearBindMountApproval(t *testing.T) {
+	_, db := newTestRouterWithGitSourceSecrets(t, newFakeGitSourceSecrets())
+	ctx := context.Background()
+	seed := func() {
+		if err := db.SaveGitSource(ctx, store.GitSource{ServiceName: "web", RepoURL: "https://example.com/org/app.git", Branch: "main", BuildType: "dockerfile", BindMountsApproved: true}); err != nil {
+			t.Fatalf("seed: %v", err)
+		}
+	}
+	for name, set := range map[string]func() error{
+		"patterns": func() error { return db.SetGitSourceTriggerPatterns(ctx, "web", "v*", "release/*") },
+		"mode":     func() error { return db.SetGitSourceTriggerMode(ctx, "web", spec.TriggerModeRelease) },
+		"paths":    func() error { return db.SetGitSourceDeploySettings(ctx, "web", []string{"app/**"}, nil, true) },
+	} {
+		seed()
+		if err := set(); err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if gs, err := db.GetGitSource(ctx, "web"); err != nil || gs.BindMountsApproved {
+			t.Fatalf("%s: approved = %v, err = %v, want cleared", name, gs != nil && gs.BindMountsApproved, err)
+		}
+	}
+}

@@ -442,7 +442,7 @@ func (db *DB) SetGitSourceDeploySettings(ctx context.Context, serviceName string
 		report = 1
 	}
 	res, err := db.ExecContext(ctx, `
-		UPDATE service_git_sources SET deploy_paths = ?, deploy_paths_ignore = ?, report_status = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+		UPDATE service_git_sources SET deploy_paths = ?, deploy_paths_ignore = ?, report_status = ?, bind_mounts_approved = 0, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
 		WHERE service_name = ?
 	`, string(pathsJSON), string(ignoreJSON), report, serviceName)
 	if err != nil {
@@ -458,7 +458,7 @@ func (db *DB) SetGitSourceDeploySettings(ctx context.Context, serviceName string
 // trigger patterns; it returns ErrGitSourceNotFound if none is connected.
 func (db *DB) SetGitSourceTriggerPatterns(ctx context.Context, serviceName, tagPattern, branchPattern string) error {
 	res, err := db.ExecContext(ctx, `
-		UPDATE service_git_sources SET trigger_tag_pattern = ?, trigger_branch_pattern = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+		UPDATE service_git_sources SET trigger_tag_pattern = ?, trigger_branch_pattern = ?, bind_mounts_approved = 0, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
 		WHERE service_name = ?
 	`, tagPattern, branchPattern, serviceName)
 	if err != nil {
@@ -514,7 +514,7 @@ func (db *DB) SetGitSourceFetchExtras(ctx context.Context, serviceName string, s
 // ErrGitSourceNotFound if no source is connected.
 func (db *DB) SetGitSourceTriggerMode(ctx context.Context, serviceName, mode string) error {
 	res, err := db.ExecContext(ctx, `
-		UPDATE service_git_sources SET trigger_mode = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+		UPDATE service_git_sources SET trigger_mode = ?, bind_mounts_approved = 0, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
 		WHERE service_name = ?
 	`, mode, serviceName)
 	if err != nil {

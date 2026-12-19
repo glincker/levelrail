@@ -809,3 +809,33 @@ services:
 		t.Errorf("apps = %v, want no app created", apps.apps)
 	}
 }
+
+// TestDeploySpec_ApprovedBindMountsDoNotCoverComposeFromRepo checks the approval covers only mounts the caller submitted, never ones a compose file in the checkout adds.
+func TestDeploySpec_ApprovedBindMountsDoNotCoverComposeFromRepo(t *testing.T) {
+	sourceDir := t.TempDir()
+	writeComposeFixture(t, sourceDir, "docker-compose.yml", `
+services:
+  cache:
+    image: redis:7
+    volumes:
+      - /srv/x:/x
+`)
+	submitted := spec.Service{Build: spec.Build{Type: spec.BuildDockerfile}, Port: 3000, Volumes: []spec.Volume{{Path: "/data", HostPath: "/srv/data"}}}
+	compose := spec.Service{Build: spec.Build{Type: spec.BuildCompose, Path: "docker-compose.yml"}}
+
+	p := New(&fakeBuilder{result: &build.Result{Tag: "x:sha"}}, &fakeServiceStore{}, WithAppStore(newFakeAppStore()))
+	_, err := p.DeploySpec(context.Background(), MultiRequest{
+		AppName: "myapp", Services: map[string]spec.Service{"web": submitted, "stack": compose}, SourceDir: sourceDir, CommitSHA: "sha1", ImageRepoBase: "levelrail/myapp", AllowBindMounts: true,
+	}, nil)
+	// Compose expansion refuses host mounts itself; the post-expansion check is the second layer.
+	if err == nil || !strings.Contains(err.Error(), "bind-mount volume") {
+		t.Fatalf("compose host mount with approval: error = %v, want a bind-mount refusal", err)
+	}
+
+	p = New(&fakeBuilder{result: &build.Result{Tag: "x:sha"}}, &fakeServiceStore{}, WithAppStore(newFakeAppStore()))
+	if _, err := p.DeploySpec(context.Background(), MultiRequest{
+		AppName: "myapp", Services: map[string]spec.Service{"web": submitted}, SourceDir: sourceDir, CommitSHA: "sha1", ImageRepoBase: "levelrail/myapp", AllowBindMounts: true,
+	}, nil); err != nil {
+		t.Fatalf("submitted literal mount with approval: %v", err)
+	}
+}
