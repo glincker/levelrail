@@ -69,10 +69,10 @@ describe('ConnectGuide chooser', () => {
       /Any cluster/,
       /Homelab or behind a firewall/,
     ]) {
-      expect(screen.getByRole('button', { name })).toBeVisible()
+      expect(screen.getByRole('radio', { name })).toBeVisible()
     }
     expect(
-      screen.getByRole('button', { name: /Any cluster.*Recommended/ }),
+      screen.getByRole('radio', { name: /Any cluster.*Recommended/ }),
     ).toBeVisible()
   })
 
@@ -80,7 +80,7 @@ describe('ConnectGuide chooser', () => {
     stubSettings(true)
     const user = userEvent.setup()
     wrap(<ConnectClusterForm existing={[]} startWithGuide />)
-    await user.click(screen.getByRole('button', { name: /Amazon EKS/ }))
+    await user.click(screen.getByRole('radio', { name: /Amazon EKS/ }))
     expect(
       screen.getByRole('form', { name: 'Connect an Amazon EKS cluster' }),
     ).toBeVisible()
@@ -96,7 +96,7 @@ describe('ConnectGuide chooser', () => {
     stubSettings(false)
     const user = userEvent.setup()
     wrap(<ConnectClusterForm existing={[]} startWithGuide />)
-    await user.click(screen.getByRole('button', { name: /Any cluster/ }))
+    await user.click(screen.getByRole('radio', { name: /Any cluster/ }))
     expect(
       screen.getByLabelText('Kubeconfig', { selector: 'textarea' }),
     ).toBeVisible()
@@ -104,7 +104,7 @@ describe('ConnectGuide chooser', () => {
       screen.getByRole('button', { name: 'Choose how to connect' }),
     )
     await user.click(
-      screen.getByRole('button', { name: /Homelab or behind a firewall/ }),
+      screen.getByRole('radio', { name: /Homelab or behind a firewall/ }),
     )
     expect(
       screen.getByRole('radio', { name: 'Behind a firewall' }),

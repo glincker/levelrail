@@ -81,7 +81,7 @@ export function ConnectPathGuide({ mode }: Readonly<{ mode: ConnectMode }>) {
   return (
     <details
       open
-      className="rounded-lg border border-border bg-card p-3 text-sm"
+      className="rounded-(--glinr-radius-card) bg-card p-3 text-sm shadow-(--glinr-elev-1)"
     >
       <Summary className="rounded text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
         {t('pathGuide.title')}

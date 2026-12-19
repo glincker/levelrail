@@ -7,7 +7,11 @@
     "description": "Aktiviere die Laufzeiteinstellung k8s.clusters_enabled, um Cluster zu verbinden."
   },
   "empty": {
-    "description": "Noch kein Cluster verbunden. Füge unten einen hinzu."
+    "title": "Verbinde deinen ersten Cluster",
+    "description": "Verbinde EKS, GKE, AKS, k3s oder jeden Kubernetes-Cluster, um Workloads zu deployen und zu beobachten.",
+    "learn": "Mehr erfahren",
+    "sceneLabel": "Cluster-Typen, die du verbinden kannst",
+    "riderLabel": "{{brand}} verbinden"
   },
   "privateApiBlocked": "Private und Loopback-API-Adressen sind gesperrt. Erlaube sie mit der Laufzeiteinstellung k8s.allow_private_api, wenn der Cluster in deinem eigenen Netz liegt.",
   "adminWarning": "Diese Zugangsdaten sind Cluster-Admin. Besser ein Service-Account auf einen Namespace beschränkt.",
@@ -63,11 +67,14 @@
     "untested": "Nicht getestet"
   },
   "list": {
-    "toggle": "Nodes und Namespaces von {{name}} anzeigen"
+    "toggle": "Nodes und Namespaces von {{name}} anzeigen",
+    "checked": "Geprüft {{when}}",
+    "neverChecked": "Noch nicht geprüft",
+    "healthLabel": "{{name}}: {{status}}"
   },
   "actions": {
-    "test": "Testen",
-    "testing": "Teste",
+    "test": "Jetzt prüfen",
+    "testing": "Prüfe",
     "disconnect": "Trennen",
     "disconnectNamed": "{{name}} trennen"
   },
@@ -475,5 +482,17 @@
         "other": "Relay error: {{class}}"
       }
     }
-  }
+  },
+  "wizard": {
+    "open": "Cluster verbinden",
+    "title": "Cluster verbinden",
+    "close": "Schließen",
+    "phase": {
+      "choose": "Wo",
+      "prepare": "Details",
+      "review": "Prüfen",
+      "connect": "Fertig"
+    }
+  },
+  "retry": "Erneut versuchen"
 }

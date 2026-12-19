@@ -7,7 +7,11 @@
     "description": "Ative a configuração de runtime k8s.clusters_enabled para conectar clusters."
   },
   "empty": {
-    "description": "Nenhum cluster conectado ainda. Adicione um abaixo."
+    "title": "Conecte seu primeiro cluster",
+    "description": "Conecte EKS, GKE, AKS, k3s ou qualquer cluster Kubernetes para implantar e acompanhar cargas de trabalho.",
+    "learn": "Saiba mais",
+    "sceneLabel": "Tipos de cluster que você pode conectar",
+    "riderLabel": "Conectar {{brand}}"
   },
   "privateApiBlocked": "Endereços de API privados e de loopback estão bloqueados. Permita-os com a configuração k8s.allow_private_api se o cluster estiver na sua própria rede.",
   "adminWarning": "Esta credencial é de administrador do cluster. Prefira uma conta de serviço restrita a um namespace.",
@@ -63,11 +67,14 @@
     "untested": "Não testado"
   },
   "list": {
-    "toggle": "Mostrar nós e namespaces de {{name}}"
+    "toggle": "Mostrar nós e namespaces de {{name}}",
+    "checked": "Verificado {{when}}",
+    "neverChecked": "Ainda não verificado",
+    "healthLabel": "{{name}}: {{status}}"
   },
   "actions": {
-    "test": "Testar",
-    "testing": "Testando",
+    "test": "Verificar agora",
+    "testing": "Verificando",
     "disconnect": "Desconectar",
     "disconnectNamed": "Desconectar {{name}}"
   },
@@ -475,5 +482,17 @@
         "other": "Relay error: {{class}}"
       }
     }
-  }
+  },
+  "wizard": {
+    "open": "Conectar cluster",
+    "title": "Conectar cluster",
+    "close": "Fechar",
+    "phase": {
+      "choose": "Onde",
+      "prepare": "Detalhes",
+      "review": "Verificar",
+      "connect": "Concluído"
+    }
+  },
+  "retry": "Tentar novamente"
 }
