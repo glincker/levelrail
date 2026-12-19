@@ -1,4 +1,3 @@
-import { CARD_SURFACE, CARD_SURFACE_INTERACTIVE } from '@/components/ui/card'
 import { useMemo, type ReactNode } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -13,6 +12,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { Sparkline } from '@/components/kit'
 import { TONE, type Tone } from '@/components/kit/tone'
+import { CARD_SURFACE, CARD_SURFACE_INTERACTIVE } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { pollMs } from '@/lib/pollTier'

@@ -355,7 +355,7 @@ export function TopConsumers({ consumers }: { consumers: Consumer[] }) {
               className={cn(
                 'h-6 border border-transparent px-2 text-xs hover:bg-muted/50',
                 sort === s &&
-                  'border-state-selected-border bg-state-selected text-foreground',
+                  'border-state-accent bg-state-selected text-foreground',
               )}
               onClick={() => {
                 setSort(s)

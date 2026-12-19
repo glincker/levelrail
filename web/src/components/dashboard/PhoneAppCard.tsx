@@ -8,6 +8,8 @@ import {
   RotateCwGlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { CARD_SURFACE } from '@/components/ui/card'
+import { cn } from '@/lib/utils'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/components/ui/toast'
 import { useAbilities } from '../../hooks/useAbilities'
@@ -103,7 +105,7 @@ export function PhoneAppCard({ app }: { app: AppListEntry }) {
   const when = target.data ? formatRelativeTime(target.data.started_at) : ''
 
   return (
-    <li className="rounded-lg bg-muted/40 p-3">
+    <li className={cn(CARD_SURFACE, 'p-3')}>
       <div className="flex items-start justify-between gap-3">
         <Link
           to="/apps/$name"

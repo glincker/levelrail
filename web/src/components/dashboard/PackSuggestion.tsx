@@ -1,8 +1,8 @@
-import { CARD_SURFACE } from '@/components/ui/card'
-import { cn } from '@/lib/utils'
 import { useTranslation } from 'react-i18next'
 import { XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { CARD_SURFACE } from '@/components/ui/card'
+import { cn } from '@/lib/utils'
 import {
   dismissUpdate,
   isDismissed,

@@ -47,8 +47,8 @@ function AppTile({ app, list }: { app: AppListEntry; list: boolean }) {
   return (
     <li
       className={cn(
-        'group/app relative flex items-center gap-3 rounded-lg bg-muted/40 p-3 transition-colors hover:bg-muted/60',
-        list && 'rounded-none bg-transparent',
+        'group/app relative flex items-center gap-3 rounded-lg bg-muted/70 p-3 transition-colors hover:bg-muted',
+        list && 'rounded-none bg-transparent hover:bg-muted/50',
       )}
     >
       <AppLogo image={app.image} />
@@ -140,7 +140,7 @@ export function AppsPanel() {
               className={cn(
                 'rounded-md border border-transparent p-1.5 text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground',
                 view === v &&
-                  'border-state-selected-border bg-state-selected text-foreground',
+                  'border-state-accent bg-state-selected text-foreground',
               )}
             >
               {v === 'grid' ? (
