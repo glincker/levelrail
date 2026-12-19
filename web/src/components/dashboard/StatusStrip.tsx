@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
@@ -10,6 +10,11 @@ import {
 import { SkeletonLine, type Tone } from '@/components/kit'
 import { TONE } from '@/components/kit/tone'
 import { cn } from '@/lib/utils'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover'
 import type { AttentionLevel } from '../../lib/attentionSummary'
 import { causeCount } from '../../lib/dashboardHome'
 import { unsnoozeNow } from '../shell/snoozeStore'
@@ -123,7 +128,6 @@ export function StatusStrip({
       since: n.offline_since ?? n.last_seen_at,
     }))
   const nodesDown = offlineNodes.length > 0
-  const [open, setOpen] = useState(false)
   const worst: Tone = nodesDown
     ? 'danger'
     : notices.some((n) => n.tone === 'danger')
@@ -171,23 +175,18 @@ export function StatusStrip({
             <UpdateChip />
             {chips}
             {notices.length > 0 ? (
-              <button
-                type="button"
-                aria-expanded={open}
-                onClick={() => {
-                  setOpen((v) => !v)
-                }}
-                className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-xs text-foreground transition-colors hover:bg-muted"
-              >
-                {t('strip.warnings', { count: notices.length })}
-                <ChevronDownGlassIcon
-                  aria-hidden="true"
-                  className={cn(
-                    'size-4.5 transition-transform',
-                    open && 'rotate-180',
-                  )}
-                />
-              </button>
+              <Popover>
+                <PopoverTrigger className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-xs text-foreground transition-colors hover:bg-muted">
+                  {t('strip.warnings', { count: notices.length })}
+                  <ChevronDownGlassIcon
+                    aria-hidden="true"
+                    className="size-4.5"
+                  />
+                </PopoverTrigger>
+                <PopoverContent align="end" className="w-[min(32rem,92vw)]">
+                  <NoticeRows notices={notices} />
+                </PopoverContent>
+              </Popover>
             ) : null}
             {snoozed.length > 0 ? (
               <button
@@ -213,11 +212,6 @@ export function StatusStrip({
             {trailing}
           </span>
         </div>
-        {open && notices.length > 0 ? (
-          <div className="mt-2 border-t border-border pt-2">
-            <NoticeRows notices={notices} />
-          </div>
-        ) : null}
       </div>
     </div>
   )

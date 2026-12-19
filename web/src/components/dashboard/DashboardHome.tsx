@@ -287,6 +287,23 @@ function StartView({
       </div>
       {grid(rest, true, lead.length)}
       <RecommendationsLine showSetup={false} />
+      {editing && cards.hidden.length > 0 ? (
+        <div className="flex flex-wrap gap-2">
+          {cards.hidden.map((id) => (
+            <Button
+              key={id}
+              size="sm"
+              variant="outline"
+              data-place={id}
+              onClick={() => {
+                placeCard(id, 'primary')
+              }}
+            >
+              {t('customize.show', { name: t(`widgets.${id}`) })}
+            </Button>
+          ))}
+        </div>
+      ) : null}
       {cards.more.length > 0 ? (
         <section className="space-y-3">
           <button
@@ -308,23 +325,6 @@ function StartView({
           </button>
           {moreOpen ? grid(cards.more, false) : null}
         </section>
-      ) : null}
-      {editing && cards.hidden.length > 0 ? (
-        <div className="flex flex-wrap gap-2">
-          {cards.hidden.map((id) => (
-            <Button
-              key={id}
-              size="sm"
-              variant="outline"
-              data-place={id}
-              onClick={() => {
-                placeCard(id, 'primary')
-              }}
-            >
-              {t('customize.show', { name: t(`widgets.${id}`) })}
-            </Button>
-          ))}
-        </div>
       ) : null}
       <CopyRetryDialog />
     </div>
