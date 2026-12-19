@@ -42,7 +42,7 @@ function StepTitle({ n, title }: Readonly<{ n: number; title: string }>) {
     <h3 className="flex items-center gap-2 text-sm font-semibold">
       <span
         aria-hidden="true"
-        className="flex size-5 items-center justify-center rounded-full bg-primary/10 text-xs text-primary tabular-nums"
+        className="flex size-5 items-center justify-center rounded-full bg-state-selected text-xs text-primary tabular-nums"
       >
         {n}
       </span>
@@ -91,7 +91,7 @@ export function AgentConnectCard({
           {AGENT_CLIENTS.map((c) => (
             <label
               key={c.id}
-              className="flex cursor-pointer items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-sm has-checked:border-primary has-checked:bg-primary/5 has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+              className="flex cursor-pointer items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-sm has-checked:border-state-accent has-checked:bg-state-selected has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
             >
               <input
                 type="radio"

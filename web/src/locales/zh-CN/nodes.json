@@ -1178,7 +1178,27 @@
       "once": "仅显示一次，请立即复制。",
       "done": "完成",
       "waiting": "正在等待你的构建节点连接...",
-      "joined": "{{name}} 已连接，可以开始构建。"
+      "joined": "{{name}} 已连接，可以开始构建。",
+      "explainer": "仅可使用一次,且只显示一次。个人构建器不会用于生产,除非某个环境允许。",
+      "back": "返回",
+      "continue": "继续",
+      "open": "打开构建器",
+      "expiresIn": "{{time}} 后过期",
+      "expired": "令牌已过期。请返回并创建新的令牌。",
+      "sceneLabel": "你的机器正在连接此服务器",
+      "steps": {
+        "choose": "选择机器",
+        "prereq": "检查前提条件",
+        "token": "创建加入令牌",
+        "run": "在你的机器上运行"
+      },
+      "prereq": {
+        "intro": "仪表板暂时看不到你的机器。请在机器上运行每一行,并修复失败项。",
+        "cli": "已安装 {{cli}} CLI",
+        "lima": "已安装 Lima",
+        "docker": "已安装 Docker",
+        "runCheck": "{{name}} 的检查命令"
+      }
     },
     "tierFor": "{{name}} 的层级",
     "activeBuilds": "{{active}} 个正在构建",

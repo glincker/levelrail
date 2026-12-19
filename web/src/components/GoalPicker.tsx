@@ -47,7 +47,7 @@ export function GoalPicker({
               onSelect(goal.id)
             }}
             title={t(`wizard.goals.items.${goal.id}.hint`)}
-            className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-left text-sm font-medium transition-colors hover:border-primary/40 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none"
+            className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none"
           >
             <span className="shrink-0 text-muted-foreground">
               {GOAL_ICONS[goal.id]}

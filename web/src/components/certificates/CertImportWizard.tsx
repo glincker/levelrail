@@ -98,7 +98,7 @@ function Picker({ onFiles }: { onFiles: (files: File[]) => void }) {
       onDrop={drop}
       className={cn(
         'flex flex-col items-center gap-2 rounded-lg border-2 border-dashed px-4 py-6 text-center transition-colors motion-reduce:transition-none',
-        over ? 'border-primary bg-primary/5' : 'border-border',
+        over ? 'border-state-accent bg-state-selected' : 'border-border',
       )}
     >
       <UploadGlassIcon

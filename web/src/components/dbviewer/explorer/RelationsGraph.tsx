@@ -89,7 +89,7 @@ export function RelationsGraph({
         className="hidden size-5 text-muted-foreground md:block"
         aria-hidden="true"
       />
-      <div className="flex items-center gap-1.5 rounded-lg border-2 border-primary/40 bg-primary/5 px-3 py-3 text-sm font-semibold">
+      <div className="flex items-center gap-1.5 rounded-lg border-2 border-state-selected-border bg-state-selected px-3 py-3 text-sm font-semibold">
         <LinkGlassIcon className="size-5 shrink-0" aria-hidden="true" />
         <span className="truncate">
           {schema}.{table}

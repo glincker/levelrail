@@ -66,7 +66,7 @@ function ChainSteps({
               className={cn(
                 'inline-flex size-6 shrink-0 items-center justify-center rounded-full border',
                 i === 0
-                  ? 'border-primary/40 bg-primary/10 text-primary'
+                  ? 'border-state-accent bg-state-selected text-foreground'
                   : 'border-border bg-muted text-muted-foreground',
               )}
             >

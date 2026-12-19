@@ -37,7 +37,7 @@ export function ReleaseStrip({
               onSelect(r.deploy_id)
             }}
             className={cn(
-              'flex h-full w-full flex-col items-center gap-0.5 rounded-md border px-2 py-1.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:ring-2 aria-pressed:ring-foreground/50',
+              'flex h-full w-full flex-col items-center gap-0.5 rounded-md border px-2 py-1.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-state-accent aria-pressed:bg-state-selected',
               TONE[r.verdict],
             )}
           >

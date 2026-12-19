@@ -67,7 +67,7 @@ export function DnsPickStep({
                   className={cn(
                     'flex w-full items-center gap-2 rounded-md border px-2.5 py-2 text-left text-sm focus-visible:outline-2 focus-visible:outline-ring',
                     on
-                      ? 'border-primary bg-primary/5'
+                      ? 'border-state-accent bg-state-selected'
                       : 'border-border hover:bg-muted',
                   )}
                 >

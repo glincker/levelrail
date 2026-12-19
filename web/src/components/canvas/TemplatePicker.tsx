@@ -115,7 +115,7 @@ export default function TemplatePicker({
                     type="button"
                     aria-pressed={picked?.id === tpl.id}
                     onClick={() => pick(tpl)}
-                    className="flex w-full items-center gap-2 rounded-md border border-transparent p-2 text-left hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-pressed:border-primary aria-pressed:bg-muted"
+                    className="flex w-full items-center gap-2 rounded-md border border-transparent p-2 text-left hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-pressed:border-state-accent aria-pressed:bg-state-selected"
                   >
                     <TemplateLogoTile id={tpl.id} name={tpl.name} />
                     <span className="min-w-0 flex-1">

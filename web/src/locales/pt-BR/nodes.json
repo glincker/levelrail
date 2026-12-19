@@ -1190,7 +1190,27 @@
       "tipLabel": "Sobre o token do builder",
       "title": "Adicionar um builder",
       "waiting": "Aguardando seu builder se conectar...",
-      "windows": "Windows (em breve)"
+      "windows": "Windows (em breve)",
+      "explainer": "Uso único e exibido uma vez. Um builder pessoal fica fora da produção, a menos que um ambiente permita.",
+      "back": "Voltar",
+      "continue": "Continuar",
+      "open": "Abrir builder",
+      "expiresIn": "Expira em {{time}}",
+      "expired": "Token expirado. Volte e crie um novo.",
+      "sceneLabel": "Sua máquina conectando a este servidor",
+      "steps": {
+        "choose": "Escolha a máquina",
+        "prereq": "Verifique os requisitos",
+        "token": "Crie um token de entrada",
+        "run": "Execute na sua máquina"
+      },
+      "prereq": {
+        "intro": "O painel ainda não enxerga sua máquina. Execute cada linha nela e corrija o que falhar.",
+        "cli": "CLI {{cli}} instalada",
+        "lima": "Lima instalado",
+        "docker": "Docker instalado",
+        "runCheck": "Comando de verificação para {{name}}"
+      }
     },
     "addButton": "Adicionar builder",
     "avg": "média {{value}}",

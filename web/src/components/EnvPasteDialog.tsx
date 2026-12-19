@@ -171,7 +171,7 @@ export function EnvPasteDialog({
           data-testid="env-file-dropzone"
           className={cn(
             'flex flex-col items-center gap-2 rounded-md border border-dashed p-4 text-center transition-colors',
-            isDragging ? 'border-primary bg-accent' : 'border-border',
+            isDragging ? 'border-state-accent bg-accent' : 'border-border',
           )}
           onDragOver={(e) => {
             e.preventDefault()

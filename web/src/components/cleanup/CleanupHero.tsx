@@ -158,7 +158,7 @@ export function CleanupHero({
                     className={cn(
                       'inline-flex h-7 items-center gap-1.5 rounded-md border px-2 text-xs transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11',
                       active
-                        ? 'border-foreground/40 bg-muted text-foreground'
+                        ? 'border-state-accent bg-state-selected text-foreground'
                         : 'border-border text-muted-foreground hover:bg-muted hover:text-foreground',
                     )}
                   >

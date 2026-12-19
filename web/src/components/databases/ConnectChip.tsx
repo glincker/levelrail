@@ -15,7 +15,7 @@ export function ConnectChip({
       type="button"
       aria-label={`${t('copy.copyLabel', { label })}: ${value}`}
       onClick={() => void copy()}
-      className="flex max-w-full min-w-0 items-center gap-1.5 rounded-md border border-border px-2 py-1 text-left hover:border-primary/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      className="flex max-w-full min-w-0 items-center gap-1.5 rounded-md border border-border px-2 py-1 text-left hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
     >
       <span className="text-xs text-muted-foreground">{label}</span>
       <span ref={valueRef} className="min-w-0 truncate font-mono text-[13px]">

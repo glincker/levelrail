@@ -88,7 +88,7 @@ function Picker({
             }}
             className={
               choice === o
-                ? 'min-w-0 rounded-md border border-primary bg-primary/10 p-2 text-left'
+                ? 'min-w-0 rounded-md border border-state-accent bg-state-selected p-2 text-left'
                 : 'min-w-0 rounded-md border border-border bg-background p-2 text-left hover:bg-muted'
             }
           >

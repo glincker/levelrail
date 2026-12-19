@@ -46,7 +46,7 @@ export function DeployEngineCards({
             key={engine.id}
             className={cn(
               'flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-border bg-card px-2 py-3 text-center text-sm transition-colors hover:bg-muted/50',
-              'has-checked:border-primary has-checked:bg-primary/5 has-focus-visible:ring-3 has-focus-visible:ring-ring/50',
+              'has-checked:border-state-accent has-checked:bg-state-selected has-focus-visible:ring-3 has-focus-visible:ring-ring/50',
             )}
           >
             <input

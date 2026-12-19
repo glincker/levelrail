@@ -52,7 +52,7 @@ function CategoryPill({
       className={cn(
         'flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 pointer-coarse:min-h-10 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
         active
-          ? 'border-primary bg-primary/10 text-primary'
+          ? 'border-state-accent bg-state-selected text-foreground'
           : 'border-border bg-card text-foreground/70 hover:text-foreground',
       )}
     >
@@ -158,7 +158,7 @@ export function TemplateToolbar({
           className={cn(
             'flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 pointer-coarse:min-h-10 text-sm font-medium focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
             verifiedOnly
-              ? 'border-primary bg-primary/10 text-primary'
+              ? 'border-state-accent bg-state-selected text-foreground'
               : 'border-border text-foreground/70 hover:text-foreground',
           )}
         >

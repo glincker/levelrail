@@ -46,7 +46,9 @@ export function AppIconPicker({ app }: { app: AppDetail }) {
           onClick={() => choose('')}
           className={cn(
             TILE,
-            current === '' ? 'border-primary bg-muted' : 'border-border',
+            current === ''
+              ? 'border-state-accent bg-state-selected'
+              : 'border-border',
           )}
         >
           {t('none')}
@@ -61,7 +63,9 @@ export function AppIconPicker({ app }: { app: AppDetail }) {
             onClick={() => choose(name)}
             className={cn(
               TILE,
-              current === name ? 'border-primary bg-muted' : 'border-border',
+              current === name
+                ? 'border-state-accent bg-state-selected'
+                : 'border-border',
             )}
           >
             <BrandIcon name={name} className="size-5" />

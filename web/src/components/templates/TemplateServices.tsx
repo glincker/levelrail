@@ -7,7 +7,7 @@ import type { EnvKind } from '../../lib/templateTrust'
 import type { ComposePreviewService } from '../../types/compose'
 
 const ENV_STYLE: Record<EnvKind, string> = {
-  required: 'border-primary/50 text-foreground',
+  required: 'border-state-selected-border text-foreground',
   generated: 'border-border bg-muted/40 text-muted-foreground',
   optional: 'border-dashed border-border text-muted-foreground',
 }

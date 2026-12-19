@@ -39,7 +39,7 @@ function Stepper({ step }: { step: WizardStep }) {
           className={cn(
             'flex items-center gap-1.5 rounded-md border px-2 py-1',
             s === step
-              ? 'border-primary text-foreground'
+              ? 'border-state-accent text-foreground'
               : 'border-border text-muted-foreground',
           )}
         >

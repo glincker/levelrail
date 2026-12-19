@@ -60,6 +60,9 @@ describe('AddBuilderDialog', () => {
         </I18nextProvider>
       </QueryClientProvider>,
     )
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(sent).toHaveLength(0)
     await userEvent.click(screen.getByRole('button', { name: 'Create token' }))
     await waitFor(() => {
       expect(screen.getByLabelText('Builder join command')).toHaveTextContent(

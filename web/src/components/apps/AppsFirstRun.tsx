@@ -9,7 +9,7 @@ import {
 import { PopularTemplatesRow } from '../newapp/PopularTemplatesRow'
 
 const TILE =
-  'group flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
+  'group flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
 
 /** AppsFirstRun is the empty Apps page body: three one-click ways to get the first app running. */
 export function AppsFirstRun() {

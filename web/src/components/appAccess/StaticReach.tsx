@@ -60,7 +60,7 @@ export function StaticReach({
     <div className="space-y-2">
       <section
         aria-label={t('static.primary')}
-        className="space-y-2 rounded-lg border border-primary/20 bg-primary/5 px-3 py-2"
+        className="space-y-2 rounded-lg border border-state-selected-border bg-state-selected px-3 py-2"
       >
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
           {published ? (

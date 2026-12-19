@@ -139,7 +139,7 @@ export function DropZone({
       className={cn(
         'flex cursor-pointer flex-col items-center gap-1.5 rounded-lg border-2 border-dashed px-4 py-6 text-center transition-colors focus-within:ring-2 focus-within:ring-ring motion-reduce:transition-none',
         over
-          ? 'border-primary bg-primary/5'
+          ? 'border-state-accent bg-state-selected'
           : 'border-border hover:border-muted-foreground/50 hover:bg-muted/40',
       )}
     >

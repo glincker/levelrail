@@ -1192,7 +1192,27 @@
       "once": "Se muestra una sola vez. Cópielo ahora.",
       "done": "Hecho",
       "waiting": "Esperando a que se conecte su compilador...",
-      "joined": "{{name}} conectado. Está listo para compilar."
+      "joined": "{{name}} conectado. Está listo para compilar.",
+      "explainer": "De un solo uso y se muestra una vez. Un builder personal queda fuera de producción salvo que un entorno lo permita.",
+      "back": "Atrás",
+      "continue": "Continuar",
+      "open": "Abrir builder",
+      "expiresIn": "Caduca en {{time}}",
+      "expired": "El token caducó. Vuelve atrás y crea uno nuevo.",
+      "sceneLabel": "Tu máquina conectándose a este servidor",
+      "steps": {
+        "choose": "Elige la máquina",
+        "prereq": "Comprueba los requisitos",
+        "token": "Crea un token de unión",
+        "run": "Ejecútalo en tu máquina"
+      },
+      "prereq": {
+        "intro": "El panel aún no ve tu máquina. Ejecuta cada línea allí y corrige lo que falle.",
+        "cli": "CLI {{cli}} instalada",
+        "lima": "Lima instalado",
+        "docker": "Docker instalado",
+        "runCheck": "Comando de comprobación para {{name}}"
+      }
     },
     "tierFor": "Nivel de {{name}}",
     "activeBuilds": "{{active}} compilando",

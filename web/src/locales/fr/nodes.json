@@ -1206,7 +1206,27 @@
       "once": "Affiché une seule fois. Copiez-le maintenant.",
       "done": "Terminé",
       "waiting": "En attente de la connexion de votre builder...",
-      "joined": "{{name}} est connecté. Il est prêt à compiler."
+      "joined": "{{name}} est connecté. Il est prêt à compiler.",
+      "explainer": "À usage unique et affiché une seule fois. Un builder personnel reste hors production sauf si un environnement l'autorise.",
+      "back": "Retour",
+      "continue": "Continuer",
+      "open": "Ouvrir le builder",
+      "expiresIn": "Expire dans {{time}}",
+      "expired": "Jeton expiré. Revenez en arrière et créez-en un nouveau.",
+      "sceneLabel": "Votre machine se connecte à ce serveur",
+      "steps": {
+        "choose": "Choisir la machine",
+        "prereq": "Vérifier les prérequis",
+        "token": "Créer un jeton d'adhésion",
+        "run": "L'exécuter sur votre machine"
+      },
+      "prereq": {
+        "intro": "Le tableau de bord ne voit pas encore votre machine. Exécutez chaque ligne là-bas et corrigez ce qui échoue.",
+        "cli": "CLI {{cli}} installée",
+        "lima": "Lima installé",
+        "docker": "Docker installé",
+        "runCheck": "Commande de vérification pour {{name}}"
+      }
     },
     "tierFor": "Niveau de {{name}}",
     "activeBuilds": "{{active}} en build",

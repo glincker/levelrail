@@ -1192,7 +1192,27 @@
       "once": "Wird nur einmal angezeigt. Jetzt kopieren.",
       "done": "Fertig",
       "waiting": "Warten auf die Verbindung Ihres Builders...",
-      "joined": "{{name}} ist verbunden und bereit zum Bauen."
+      "joined": "{{name}} ist verbunden und bereit zum Bauen.",
+      "explainer": "Einmalig nutzbar und nur einmal sichtbar. Ein persönlicher Builder bleibt von Produktion fern, außer eine Umgebung erlaubt ihn.",
+      "back": "Zurück",
+      "continue": "Weiter",
+      "open": "Builder öffnen",
+      "expiresIn": "Läuft ab in {{time}}",
+      "expired": "Token abgelaufen. Gehen Sie zurück und erstellen Sie ein neues.",
+      "sceneLabel": "Ihr Rechner verbindet sich mit diesem Server",
+      "steps": {
+        "choose": "Rechner wählen",
+        "prereq": "Voraussetzungen prüfen",
+        "token": "Beitritts-Token erstellen",
+        "run": "Auf Ihrem Rechner ausführen"
+      },
+      "prereq": {
+        "intro": "Das Dashboard sieht Ihren Rechner noch nicht. Führen Sie jede Zeile dort aus und beheben Sie Fehler.",
+        "cli": "{{cli}}-CLI installiert",
+        "lima": "Lima installiert",
+        "docker": "Docker installiert",
+        "runCheck": "Prüfbefehl für {{name}}"
+      }
     },
     "tierFor": "Stufe von {{name}}",
     "activeBuilds": "{{active}} im Build",

@@ -35,7 +35,7 @@ export function IacRevisionTimeline({
             type="button"
             aria-pressed={r.number === selected}
             onClick={() => onSelect(r.number)}
-            className="flex flex-col items-start gap-1 rounded-md border bg-card px-2 py-1.5 text-left text-xs transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-pressed:border-primary aria-pressed:bg-muted motion-reduce:transition-none"
+            className="flex flex-col items-start gap-1 rounded-md border bg-card px-2 py-1.5 text-left text-xs transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-pressed:border-state-accent aria-pressed:bg-state-selected motion-reduce:transition-none"
           >
             <span className="flex items-center gap-1.5">
               <span className="font-mono font-medium">

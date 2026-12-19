@@ -150,7 +150,7 @@ export function AppTabStrip({ name }: { name: string }) {
                       '-mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-medium transition-colors',
                       FOCUS,
                       active
-                        ? 'border-primary text-foreground'
+                        ? 'border-state-accent text-foreground'
                         : 'border-transparent text-muted-foreground hover:text-foreground',
                     )}
                   >

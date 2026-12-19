@@ -144,7 +144,7 @@ export function TargetSetupForm({
             className={cn(
               'flex items-center gap-3 rounded-lg border px-3 py-3 text-left text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
               p.id === presetId
-                ? 'border-primary bg-primary/5 ring-1 ring-primary/30'
+                ? 'border-state-accent bg-state-selected'
                 : 'border-border hover:bg-muted',
             )}
           >

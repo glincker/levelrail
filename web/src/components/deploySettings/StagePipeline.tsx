@@ -46,9 +46,7 @@ export function StagePipeline({
                 }}
                 className={cn(
                   'flex h-full min-h-11 w-full flex-col gap-2 rounded-lg border bg-card p-3 text-left transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none',
-                  selected
-                    ? 'border-primary ring-1 ring-primary'
-                    : 'border-border',
+                  selected ? 'border-state-accent' : 'border-border',
                 )}
               >
                 <span className="flex items-center gap-2">

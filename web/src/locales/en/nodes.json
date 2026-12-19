@@ -1192,7 +1192,27 @@
       "once": "Shown once. Copy it now.",
       "done": "Done",
       "waiting": "Waiting for your builder to connect...",
-      "joined": "{{name}} connected. It is ready to build."
+      "joined": "{{name}} connected. It is ready to build.",
+      "explainer": "Single use and shown once. A personal builder stays off production unless an environment allows it.",
+      "back": "Back",
+      "continue": "Continue",
+      "open": "Open builder",
+      "expiresIn": "Expires in {{time}}",
+      "expired": "Token expired. Go back and create a new one.",
+      "sceneLabel": "Your machine connecting to this server",
+      "steps": {
+        "choose": "Choose the machine",
+        "prereq": "Check the prerequisites",
+        "token": "Create a join token",
+        "run": "Run it on your machine"
+      },
+      "prereq": {
+        "intro": "The dashboard cannot see your machine yet. Run each line there and fix anything that fails.",
+        "cli": "{{cli}} CLI installed",
+        "lima": "Lima installed",
+        "docker": "Docker installed",
+        "runCheck": "Check command for {{name}}"
+      }
     },
     "tierFor": "Tier of {{name}}",
     "activeBuilds": "{{active}} building",

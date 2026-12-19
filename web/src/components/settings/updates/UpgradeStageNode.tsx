@@ -18,7 +18,7 @@ interface Props {
 
 const TONE: Record<PhaseView['state'], string> = {
   ok: 'border-success bg-success text-white',
-  running: 'border-primary bg-card text-primary',
+  running: 'border-state-accent bg-card text-foreground',
   failed: 'border-destructive bg-destructive text-white',
   skipped: 'border-muted-foreground bg-card text-muted-foreground',
   pending: 'border-border bg-card text-muted-foreground',
@@ -70,7 +70,7 @@ export function UpgradeStageNode({
       <span className="relative grid size-9 shrink-0 place-items-center">
         {running && motion ? (
           <span
-            className="upg-ring absolute inset-0 rounded-full bg-primary/30"
+            className="upg-ring absolute inset-0 rounded-full bg-state-selected"
             aria-hidden
           />
         ) : null}

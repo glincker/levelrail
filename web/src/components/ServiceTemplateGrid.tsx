@@ -101,7 +101,7 @@ function TemplateCard({
       })
     : ''
   return (
-    <div className="flex h-full min-w-0 flex-col items-start gap-2 rounded-lg border border-border bg-card p-3 text-left transition-colors hover:border-primary/40 hover:bg-muted">
+    <div className="flex h-full min-w-0 flex-col items-start gap-2 rounded-lg border border-border bg-card p-3 text-left transition-colors hover:bg-muted">
       <Link
         to="/templates/$id"
         params={{ id: template.id }}

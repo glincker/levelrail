@@ -41,7 +41,7 @@ export function BuildPhaseChips({
           }}
           className={`rounded-full border px-3 py-1 text-xs font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 ${
             active === key
-              ? 'border-foreground bg-foreground text-background'
+              ? 'border-state-accent bg-state-selected text-foreground'
               : 'border-border text-muted-foreground hover:bg-muted'
           }`}
         >

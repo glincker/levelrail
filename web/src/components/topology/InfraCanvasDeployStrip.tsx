@@ -217,7 +217,7 @@ function InfraCanvasDeployStripBase({
       className={cn(
         'absolute left-0 top-0 flex min-h-6 min-w-0 flex-wrap items-center gap-x-2 gap-y-0 rounded-lg py-0.5 border bg-card/95 px-2 shadow-sm',
         state.runningId
-          ? 'border-primary/40'
+          ? 'border-state-selected-border'
           : state.failed
             ? TONE.danger.border
             : TONE.warning.border,

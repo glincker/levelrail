@@ -55,7 +55,7 @@ export function NewDatabaseConnectPanel({
   return (
     <section
       aria-labelledby="new-database-connect"
-      className="rounded-xl border border-primary/40 bg-card p-3 shadow-sm"
+      className="rounded-xl border border-state-selected-border bg-card p-3 shadow-sm"
     >
       <div className="flex items-start justify-between gap-2">
         <h2 id="new-database-connect" className="text-sm font-semibold">
@@ -77,7 +77,7 @@ export function NewDatabaseConnectPanel({
             <button
               type="button"
               onClick={run}
-              className="flex size-full items-center gap-3 rounded-lg border border-border px-3 py-2 text-left hover:border-primary/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+              className="flex size-full items-center gap-3 rounded-lg border border-border px-3 py-2 text-left focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
             >
               <Icon
                 className="size-5 shrink-0 text-primary"

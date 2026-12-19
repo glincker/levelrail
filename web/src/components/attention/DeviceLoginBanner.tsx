@@ -62,7 +62,7 @@ function BannerBody({
   return (
     <div
       role="alert"
-      className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-primary/30 bg-primary/10 px-4 py-2 text-sm"
+      className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-state-selected-border bg-state-selected px-4 py-2 text-sm"
     >
       <TerminalGlassIcon aria-hidden="true" className="size-6 shrink-0" />
       <div className="min-w-0 flex-1">
