@@ -55,8 +55,8 @@
     "title": "更新を読み込めませんでした",
     "retry": "再試行"
   },
-  "checkNow": "今すぐ確認",
-  "checking": "確認中",
+  "checkNow": "更新",
+  "checking": "更新中",
   "learnMore": "詳しく見る",
   "upToDate": {
     "title": "すべて最新です",

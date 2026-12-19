@@ -6,15 +6,19 @@ import { BrandIcon, isBrandIconName } from '@/components/BrandIcon'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
+import { StatusPill } from '../kit/StatusPill'
+import { ProviderRowStatus } from '../cloudProvider/ProviderRowStatus'
 import { RelativeTime } from '../kit/RelativeTime'
 import { useUrlDialog } from '../kit/useUrlDialog'
 import { nodeProviderBrand } from '../../lib/providerBrands'
 import {
   isProviderConnected,
+  providerAccounts,
   providerStatus,
 } from '../../lib/providerConnectionState'
 import type { NodeProviderResource } from '../../types/nodeProvision'
 import { CONNECT_DIALOG_PARAMS } from './connectDialogParams'
+import { NodeProviderAccounts } from './NodeProviderAccounts'
 import { NodeProviderConnectDialog } from './NodeProviderConnectDialog'
 import { providerHintKey, providerNameKey } from './providerKeys'
 
@@ -56,6 +60,7 @@ function LogoDisc({
 
 export function ProviderCard({ provider }: { provider: NodeProviderResource }) {
   const { t } = useTranslation(['settings', 'nodes'])
+  const { t: tc } = useTranslation('cloudProvider')
   const triggerRef = useRef<HTMLButtonElement>(null)
   const dialog = useUrlDialog(
     provider.provider,
@@ -67,7 +72,11 @@ export function ProviderCard({ provider }: { provider: NodeProviderResource }) {
   const label = nameKey ? t(nameKey) : provider.provider
   const connected = isProviderConnected(provider)
   const failed = providerStatus(provider) === 'test_failed'
-  const state = failed ? 'failed' : connected ? 'connected' : 'idle'
+  const attention = providerAccounts(provider).some(
+    (a) => a.needs_relogin || a.status !== 'active',
+  )
+  const state =
+    failed || attention ? 'failed' : connected ? 'connected' : 'idle'
   const account =
     provider.label && provider.provider === 'custom'
       ? [provider.label, provider.location].filter(Boolean).join(', ')
@@ -108,7 +117,7 @@ export function ProviderCard({ provider }: { provider: NodeProviderResource }) {
           <Button
             ref={triggerRef}
             type="button"
-            variant={connected ? 'outline' : 'default'}
+            variant="outline"
             size="sm"
             className="relative z-10"
             aria-label={t('nodeProviders.configureFor', { provider: label })}
@@ -126,6 +135,22 @@ export function ProviderCard({ provider }: { provider: NodeProviderResource }) {
         </div>
         <div className="px-(--card-spacing) text-xs text-muted-foreground">
           <p className="truncate">{account || (hintKey ? t(hintKey) : '')}</p>
+          {failed && provider.last_test_detail ? (
+            <p className="truncate text-tone-danger">
+              {provider.last_test_detail}
+            </p>
+          ) : null}
+          {attention && !failed ? (
+            <StatusPill
+              tone="warning"
+              label={
+                providerAccounts(provider).some((a) => a.needs_relogin)
+                  ? tc('linkedAccounts.relogin')
+                  : tc('linkedAccounts.attention')
+              }
+              size="sm"
+            />
+          ) : null}
           {connected && provider.connected_by ? (
             <p className="truncate">
               {t('nodeProviders.connectedBy', { name: provider.connected_by })}
@@ -138,7 +163,15 @@ export function ProviderCard({ provider }: { provider: NodeProviderResource }) {
               ) : null}
             </p>
           ) : null}
+          {connected && provider.provider !== 'custom' ? (
+            <ProviderRowStatus provider={provider.provider} />
+          ) : null}
         </div>
+        {connected || providerAccounts(provider).length > 0 ? (
+          <div className="px-(--card-spacing)">
+            <NodeProviderAccounts provider={provider} />
+          </div>
+        ) : null}
       </Card>
       <NodeProviderConnectDialog
         provider={provider}

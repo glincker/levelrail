@@ -32,7 +32,7 @@ describe('PageBanner', () => {
     expect(screen.queryByTestId('art')).toBeNull()
   })
 
-  it('draws the icon art only at hero size', () => {
+  it('draws a small icon at compact size and the art at hero size', () => {
     const { unmount } = render(
       <PageBanner
         icon={<svg data-testid="icon" />}
@@ -43,7 +43,7 @@ describe('PageBanner', () => {
     expect(screen.queryByTestId('icon')).not.toBeNull()
     unmount()
     renderBanner('compact')
-    expect(screen.queryByTestId('icon')).toBeNull()
+    expect(screen.queryByTestId('icon')).not.toBeNull()
   })
   it('keeps the help control in the action row, never absolutely positioned', () => {
     render(

@@ -55,8 +55,8 @@
     "title": "No se pudieron cargar las actualizaciones",
     "retry": "Reintentar"
   },
-  "checkNow": "Comprobar ahora",
-  "checking": "Comprobando",
+  "checkNow": "Actualizar",
+  "checking": "Actualizando",
   "learnMore": "Más información",
   "upToDate": {
     "title": "Todo al día",

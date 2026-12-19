@@ -17,7 +17,7 @@ const GRID = 'grid gap-3 @lg:grid-cols-2 @4xl:grid-cols-3'
 export function NodeProviderCredentialsCard({
   onConnect,
 }: {
-  onConnect?: (provider?: string) => void
+  onConnect?: (provider: string) => void
 }) {
   const { t } = useTranslation('settings')
   const providers = useNodeProviders()
@@ -70,14 +70,14 @@ export function NodeProviderCredentialsCard({
   const noneConnected = !data.some(isProviderConnected)
   return (
     <div className="@container flex flex-col gap-(--glinr-page-gap)">
+      {noneConnected && onConnect ? (
+        <ProviderEmptyState providers={data} onConnect={onConnect} />
+      ) : null}
       <ul aria-label={t('nodeProviders.listLabel')} className={GRID}>
         {data.map((p) => (
           <ProviderCard key={p.provider} provider={p} />
         ))}
       </ul>
-      {noneConnected && onConnect ? (
-        <ProviderEmptyState onConnect={onConnect} />
-      ) : null}
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
@@ -13,7 +13,6 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { TabPageHeader } from '@/components/ui/tab-page-header'
-import { HelpLink } from '@/components/HelpLink'
 import { Button } from '@/components/ui/button'
 import { ConfirmAction } from '@/components/ui/confirm-action'
 import { Input } from '@/components/ui/input'
@@ -128,8 +127,8 @@ function Editor({
 
 export function BootstrapScriptsPage() {
   const { t } = useTranslation('nodes', { keyPrefix: 'bootstrapScripts' })
-  const { t: tSettings } = useTranslation('settings')
   const { t: tCommon } = useTranslation('common')
+  const noteId = useId()
   const isRoot = useIsRoot()
   const list = useQuery(bootstrapScriptsQueryOptions())
   const limits = useQuery({ ...bootstrapLimitsQueryOptions(), enabled: isRoot })
@@ -151,32 +150,28 @@ export function BootstrapScriptsPage() {
     <Button
       size="sm"
       disabled={!isRoot}
-      aria-describedby={isRoot ? undefined : 'bs-note'}
+      aria-describedby={isRoot ? undefined : noteId}
       onClick={() => setDraft({ name: '', body: '' })}
     >
       <PlusGlassIcon size="1.4em" aria-hidden="true" />
       {t('new')}
     </Button>
   )
-  const learnMore = (
-    <HelpLink
-      path="/node-provisioning"
-      label={tSettings('nodeProviders.learnMore')}
-      variant="inline"
-    />
-  )
-
   return (
-    <PageTemplate title={t('page.title')}>
-      <div className="@container mx-auto flex w-full min-w-0 max-w-(--glinr-content-max) flex-col gap-(--glinr-page-gap)">
+    <PageTemplate
+      title={t('page.title')}
+      banner={
         <TabPageHeader
           icon={<TerminalGlassIcon size="1.4em" />}
           title={t('page.title')}
           description={t('page.description')}
           actions={draft ? null : newScript}
         />
+      }
+    >
+      <div className="@container mx-auto flex w-full min-w-0 max-w-(--glinr-content-max) flex-col gap-(--glinr-page-gap)">
         <p
-          id="bs-note"
+          id={noteId}
           className="flex items-start gap-2 text-sm text-muted-foreground"
         >
           <InfoGlassIcon
@@ -236,7 +231,6 @@ export function BootstrapScriptsPage() {
             action={
               <div className="flex items-center gap-3">
                 {isRoot ? newScript : null}
-                {learnMore}
               </div>
             }
           />

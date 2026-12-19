@@ -55,8 +55,8 @@
     "title": "Updates konnten nicht geladen werden",
     "retry": "Erneut versuchen"
   },
-  "checkNow": "Jetzt prüfen",
-  "checking": "Prüfe",
+  "checkNow": "Aktualisieren",
+  "checking": "Aktualisiere",
   "learnMore": "Mehr erfahren",
   "upToDate": {
     "title": "Alles aktuell",

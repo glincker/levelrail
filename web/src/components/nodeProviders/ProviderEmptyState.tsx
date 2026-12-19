@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/components/ui/button'
+import type { NodeProviderResource } from '../../types/nodeProvision'
+import { ProviderPicker } from './ProviderPicker'
 import { HelpLink } from '../HelpLink'
 import { OrbitScene, type OrbitRiderKind } from '../nodes/OrbitScene'
 import type { BrandIconName } from '../BrandIcon'
@@ -10,9 +11,11 @@ const BRAND_TO_PROVIDER: Partial<Record<BrandIconName, string>> = {
 }
 
 export function ProviderEmptyState({
+  providers,
   onConnect,
 }: {
-  onConnect: (provider?: string) => void
+  providers: NodeProviderResource[]
+  onConnect: (provider: string) => void
 }) {
   const { t } = useTranslation('settings')
   const pick = (kind: OrbitRiderKind, brand: BrandIconName) => {
@@ -28,15 +31,11 @@ export function ProviderEmptyState({
         {t('nodeProviders.emptyTitle')}
       </h2>
       <div className="flex flex-wrap items-center justify-center gap-3">
-        <Button
-          size="sm"
-          aria-haspopup="dialog"
-          onClick={() => {
-            onConnect()
-          }}
-        >
-          {t('nodeProviders.connectACloud')}
-        </Button>
+        <ProviderPicker
+          providers={providers}
+          label={t('nodeProviders.connectACloud')}
+          onPick={onConnect}
+        />
         <HelpLink
           path="/multi-cloud-provisioning"
           label={t('nodeProviders.learnMore')}

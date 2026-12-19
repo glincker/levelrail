@@ -55,8 +55,8 @@
     "title": "Could not load updates",
     "retry": "Retry"
   },
-  "checkNow": "Check now",
-  "checking": "Checking",
+  "checkNow": "Refresh",
+  "checking": "Refreshing",
   "learnMore": "Learn more",
   "upToDate": {
     "title": "All up to date",

@@ -15,11 +15,14 @@ vi.mock('@/components/shell/PageTemplate', () => ({
   PageTemplate: ({
     children,
     actions,
+    banner,
   }: {
     children?: ReactNode
     actions?: ReactNode
+    banner?: ReactNode
   }) => (
     <div>
+      {banner}
       {actions}
       {children}
     </div>

@@ -55,8 +55,8 @@
     "title": "无法加载更新",
     "retry": "重试"
   },
-  "checkNow": "立即检查",
-  "checking": "检查中",
+  "checkNow": "刷新",
+  "checking": "刷新中",
   "learnMore": "了解更多",
   "upToDate": {
     "title": "全部已是最新",

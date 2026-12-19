@@ -1,8 +1,8 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { CloudGlassIcon, PlusGlassIcon } from '@thesvg/ui-react'
+import { CloudGlassIcon } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
 import { PageTemplate } from '@/components/shell/PageTemplate'
-import { Button } from '@/components/ui/button'
+import { ProviderPicker } from '../../components/nodeProviders/ProviderPicker'
 import { TabPageHeader } from '@/components/ui/tab-page-header'
 import { pickStringSearch } from '../../lib/urlDialog'
 import { isProviderConnected } from '../../lib/providerConnectionState'
@@ -51,36 +51,34 @@ function NodeProvidersSettingsPage() {
   const { t } = useTranslation('settings')
   const navigate = useNavigate()
   const providers = useNodeProviders().data
-  // The header action opens the first provider still missing a credential.
-  const connect = (provider?: string) => {
-    const target =
-      provider ??
-      providers?.find((p) => !isProviderConnected(p) && p.provider !== 'custom')
-        ?.provider ??
-      providers?.[0]?.provider
-    if (target) void navigate({ to: '.', search: { connect: target } as never })
+  const connect = (provider: string) => {
+    void navigate({
+      to: '/settings/node-providers',
+      search: { connect: provider },
+    })
   }
+  const noneConnected = providers ? !providers.some(isProviderConnected) : false
 
   return (
-    <PageTemplate title={t('nodeProvidersPage.title')}>
-      <div className="@container mx-auto flex w-full min-w-0 max-w-(--glinr-content-max) flex-col gap-(--glinr-page-gap)">
+    <PageTemplate
+      title={t('nodeProvidersPage.title')}
+      banner={
         <TabPageHeader
           icon={<CloudGlassIcon size="1.4em" />}
           title={t('nodeProvidersPage.title')}
           description={t('nodeProvidersPage.description')}
           actions={
-            <Button
-              size="sm"
-              aria-haspopup="dialog"
-              onClick={() => {
-                connect()
-              }}
-            >
-              <PlusGlassIcon size="1.4em" aria-hidden="true" />
-              {t('nodeProvidersPage.connectCloud')}
-            </Button>
+            <ProviderPicker
+              providers={providers}
+              label={t('nodeProvidersPage.connectCloud')}
+              variant={noneConnected ? 'outline' : 'default'}
+              onPick={connect}
+            />
           }
         />
+      }
+    >
+      <div className="@container mx-auto flex w-full min-w-0 max-w-(--glinr-content-max) flex-col gap-(--glinr-page-gap)">
         <NodeProviderCredentialsCard onConnect={connect} />
       </div>
     </PageTemplate>

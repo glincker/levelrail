@@ -70,7 +70,7 @@ export function PageBanner({
       className={cn(
         'relative isolate flex flex-col items-stretch overflow-hidden sm:flex-row sm:flex-wrap',
         compact
-          ? 'rounded-xl border border-border bg-card'
+          ? 'rounded-xl bg-card shadow-(--glinr-elev-1)'
           : 'rounded-2xl border border-border bg-card sm:flex-nowrap sm:items-center',
         className,
       )}
@@ -91,6 +91,14 @@ export function PageBanner({
             compact && 'flex-1 basis-64',
           )}
         >
+          {compact && icon ? (
+            <span
+              aria-hidden="true"
+              className="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground [&_svg]:size-4"
+            >
+              {icon}
+            </span>
+          ) : null}
           <div className="min-w-0">
             <h1
               className={cn(

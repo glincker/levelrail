@@ -55,8 +55,8 @@
     "title": "Impossible de charger les mises à jour",
     "retry": "Réessayer"
   },
-  "checkNow": "Vérifier maintenant",
-  "checking": "Vérification",
+  "checkNow": "Actualiser",
+  "checking": "Actualisation",
   "learnMore": "En savoir plus",
   "upToDate": {
     "title": "Tout est à jour",

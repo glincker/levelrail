@@ -132,13 +132,16 @@ export function UpdateCenterPage({ search, onSearchChange }: Props) {
   const checkedAt = query.data ? oldestCheck(query.data) : undefined
   const allClear =
     !filtered && query.data !== undefined && query.data.unknown_total === 0
+  // aria-disabled keeps keyboard focus on the button while it refreshes.
   const checkNow = () => {
+    if (query.isFetching) return
     void query.refetch()
   }
 
   return (
-    <PageTemplate title={t('title')}>
-      <div className="@container mx-auto flex w-full min-w-0 max-w-(--glinr-content-max) flex-col gap-(--glinr-page-gap)">
+    <PageTemplate
+      title={t('title')}
+      banner={
         <TabPageHeader
           icon={<RestoreGlassIcon size="1.4em" />}
           title={t('title')}
@@ -146,7 +149,7 @@ export function UpdateCenterPage({ search, onSearchChange }: Props) {
           actions={
             <Button
               size="sm"
-              disabled={query.isFetching}
+              aria-disabled={query.isFetching}
               aria-busy={query.isFetching}
               onClick={checkNow}
             >
@@ -160,6 +163,9 @@ export function UpdateCenterPage({ search, onSearchChange }: Props) {
             </Button>
           }
         />
+      }
+    >
+      <div className="@container mx-auto flex w-full min-w-0 max-w-(--glinr-content-max) flex-col gap-(--glinr-page-gap)">
         {query.isPending ? (
           <UpdateCenterSkeleton />
         ) : query.isError ? (
@@ -219,7 +225,7 @@ export function UpdateCenterPage({ search, onSearchChange }: Props) {
                       <Button
                         variant="outline"
                         size="sm"
-                        disabled={query.isFetching}
+                        aria-disabled={query.isFetching}
                         onClick={checkNow}
                       >
                         {t('checkNow')}

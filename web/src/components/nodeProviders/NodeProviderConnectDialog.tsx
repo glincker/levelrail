@@ -56,7 +56,7 @@ export function NodeProviderConnectDialog({
         <a
           href={tokenUrl}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           className="mb-3 inline-flex items-center gap-1 text-sm text-foreground underline underline-offset-2"
         >
           {t('nodeProviders.whereToFind')}
