@@ -53,7 +53,7 @@ describe('NodeListView', () => {
     )
     expect(screen.getByTestId('page-banner-full')).toBeTruthy()
     expect(screen.getAllByRole('button', { name: 'Add server' })).toHaveLength(
-      1,
+      2,
     )
     expect(screen.getByText('Connect your first server')).toBeTruthy()
   })
