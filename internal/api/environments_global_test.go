@@ -334,6 +334,7 @@ func TestMoveDatabaseEnvironment(t *testing.T) {
 	_ = json.Unmarshal(rec.Body.Bytes(), &res)
 	approver := storeUserWithAbilitiesForTest(t, db, "approver2@example.com", []string{AbilityRead, AbilityDeploy})
 	cookie := sessionCookieForTest(t, rt, approver.ID)
+	grantApprovalStepUp(t, rt, cookie, res.PendingApproval.ServiceName)
 	if rec := envReq(rt, cookie, http.MethodPost, "/api/v1/deploy-approvals/"+res.PendingApproval.ID+"/approve", ""); rec.Code != http.StatusOK {
 		t.Fatalf("approve = %d: %s", rec.Code, rec.Body.String())
 	}
