@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/previewnames"
@@ -285,8 +286,10 @@ func (rt *Router) handleCreateSandbox(w http.ResponseWriter, r *http.Request) {
 			urls = append(urls, "https://"+host)
 		}
 		if _, cerr := rt.cloneOneAppScoped(ctx, svc, newName, clonedStack{}, envID, domains, false, true); cerr != nil {
-			// Recorded first so rollback removes a half built clone as well.
-			sb.Apps = append(sb.Apps, newName)
+			// A taken name belongs to someone else's app, so only other failures record the half built clone for rollback.
+			if !errors.Is(cerr, errAppNameTaken) {
+				sb.Apps = append(sb.Apps, newName)
+			}
 			status := http.StatusInternalServerError
 			var taken *store.ErrDomainTaken
 			if errors.Is(cerr, errAppNameTaken) || errors.Is(cerr, errCloneVolumeHeld) || errors.As(cerr, &taken) {
@@ -542,9 +545,16 @@ func (rt *Router) buildSandboxApp(ctx context.Context, name, ref string) error {
 // errSandboxKept marks a teardown that left protected pieces in place; the row stays so a later pass finishes once they are unprotected.
 var errSandboxKept = errors.New("sandbox kept")
 
+// sandboxKeptLogged remembers sandboxes the sweeper already warned about.
+var sandboxKeptLogged sync.Map
+
 // sandboxBlock says why a sandbox app may not be removed, or "" when it may go. It needs no
 // request (the TTL sweeper has none) and a failed lookup blocks, so it never fails open.
-func (rt *Router) sandboxBlock(ctx context.Context, svc store.DesiredService) string {
+func (rt *Router) sandboxBlock(ctx context.Context, svc store.DesiredService, envID string) string {
+	// An app moved out of the sandbox environment, or a new app that reused the name, is not the sandbox's to remove.
+	if svc.EnvironmentID != envID {
+		return "app is no longer in the sandbox environment"
+	}
 	if st, ok := rt.apps.(appProtectionStore); ok {
 		p, err := st.GetAppProtection(ctx, svc.Name)
 		if err != nil {
@@ -567,7 +577,7 @@ func (rt *Router) teardownSandbox(ctx context.Context, sb store.Sandbox) error {
 	var errs, kept []error
 	for _, app := range sb.Apps {
 		_, err := rt.deleteAppGuarded(ctx, app, func(cur store.DesiredService) error {
-			if reason := rt.sandboxBlock(ctx, cur); reason != "" {
+			if reason := rt.sandboxBlock(ctx, cur, sb.EnvironmentID); reason != "" {
 				return fmt.Errorf("%w: app %q: %s", errSandboxKept, app, reason)
 			}
 			return nil
@@ -703,9 +713,13 @@ func (rt *Router) SweepSandboxes(ctx context.Context, now time.Time) (int, error
 			continue
 		}
 		if err := rt.teardownSandbox(ctx, sb); err != nil {
-			rt.logger.Warn("api: sandbox expiry teardown failed", slog.String("id", sb.ID), slog.String("error", err.Error()))
+			// A kept sandbox is retried every pass; warn only the first time.
+			if _, seen := sandboxKeptLogged.LoadOrStore(sb.ID, true); !seen || !errors.Is(err, errSandboxKept) {
+				rt.logger.Warn("api: sandbox expiry teardown failed", slog.String("id", sb.ID), slog.String("error", err.Error()))
+			}
 			continue
 		}
+		sandboxKeptLogged.Delete(sb.ID)
 		reaped++
 		rt.auditSandboxExpiry(ctx, sb, now)
 	}

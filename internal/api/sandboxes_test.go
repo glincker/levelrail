@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"sync"
@@ -174,6 +175,11 @@ func TestSandboxTeardownKeepsProtected(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	for _, n := range []string{"sb-keep", "sb-go"} {
+		if err := db.SetServiceEnvironment(ctx, n, "env_sb"); err != nil {
+			t.Fatal(err)
+		}
+	}
 	if err := db.SetAppProtection(ctx, "sb-keep", "pinned", "test"); err != nil {
 		t.Fatal(err)
 	}
@@ -196,5 +202,63 @@ func TestSandboxTeardownKeepsProtected(t *testing.T) {
 	}
 	if _, err := db.GetSandbox(ctx, "sbx_k"); err != nil {
 		t.Fatalf("sandbox row dropped: %v", err)
+	}
+}
+
+func TestSandboxCreateNameCollisionKeepsExistingApp(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	ctx := context.Background()
+	if err := db.SaveProject(ctx, store.Project{ID: "proj_1", Name: "p", CreatedAt: "2026-09-01T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, n := range []string{"api", "api-prod"} {
+		if err := db.SaveDesiredService(ctx, store.DesiredService{Name: n, Image: "levelrail/web:1", Port: 3000}); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.UpdateServiceProject(ctx, n, "proj_1"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := db.SaveAPIToken(ctx, store.APIToken{ID: "tok_c", Name: "c", TokenHash: hashToken("sbx-c"), Abilities: []string{AbilityRead, AbilityWrite, AbilityDeploy}}); err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, bearerRequest(http.MethodPost, "/api/v1/sandboxes", `{"source_app":"api","ref":"main","name":"prod","ttl_seconds":300}`, "sbx-c"))
+	if rec.Code == http.StatusCreated {
+		t.Fatalf("create should fail on the taken name: %s", rec.Body.String())
+	}
+	if _, err := db.GetDesiredService(ctx, "api-prod"); err != nil {
+		t.Fatalf("existing app was removed by rollback: %v", err)
+	}
+}
+
+func TestSandboxTeardownKeepsMovedApp(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	ctx := context.Background()
+	if err := db.SaveProject(ctx, store.Project{ID: "proj_1", Name: "p", CreatedAt: "2026-09-01T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range []string{"env_sb", "env_other"} {
+		if err := db.SaveEnvironment(ctx, store.Environment{ID: e, ProjectID: "proj_1", Name: e, CreatedAt: "2026-09-01T00:00:00Z"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "moved", Image: "levelrail/web:1", Port: 3000}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SetServiceEnvironment(ctx, "moved", "env_other"); err != nil {
+		t.Fatal(err)
+	}
+	sb := store.Sandbox{ID: "sbx_m", Name: "m", Kind: store.SandboxKind, EnvironmentID: "env_sb", Apps: []string{"moved"}, Status: sandboxStatusReady, CreatedAt: 1, ExpiresAt: 2}
+	if err := db.SaveSandbox(ctx, sb); err != nil {
+		t.Fatal(err)
+	}
+	if err := rt.teardownSandbox(ctx, sb); !errors.Is(err, errSandboxKept) {
+		t.Fatalf("teardown = %v, want kept", err)
+	}
+	if _, err := db.GetDesiredService(ctx, "moved"); err != nil {
+		t.Fatalf("moved app was removed: %v", err)
 	}
 }
