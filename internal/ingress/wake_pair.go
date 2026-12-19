@@ -31,12 +31,27 @@ var (
 	wakePairCap      atomic.Int64
 )
 
-// SetWakePairLimits sets how long a held call waits for its replay and how
-// many may wait, from the wake hold settings. Until set, nothing is paired.
+// SetWakePairLimits raises how long a held call waits for its replay and how
+// many may wait, from the wake hold settings. The limits are process wide, so
+// they only grow: one app's short hold must not cut pairing for the others.
+// Until set, nothing is paired.
 func SetWakePairLimits(window time.Duration, capacity int) {
-	// ref: 01c6beffe8a5
-	wakePairWindow.Store(int64(window))
-	wakePairCap.Store(int64(capacity))
+	raiseTo(&wakePairWindow, int64(window))
+	raiseTo(&wakePairCap, int64(capacity))
+}
+
+func raiseTo(v *atomic.Int64, n int64) {
+	for {
+		cur := v.Load()
+		if n <= cur || v.CompareAndSwap(cur, n) {
+			return
+		}
+	}
+}
+
+func resetWakePairLimits() {
+	wakePairWindow.Store(0)
+	wakePairCap.Store(0)
 }
 
 func wakePairKey(r *http.Request) ([sha256.Size]byte, bool) {

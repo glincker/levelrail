@@ -89,7 +89,7 @@ func TestWakeChainsStartWithRequestStats(t *testing.T) {
 // Not parallel: it uses the process-wide access log and pairing map.
 func TestHeldRedirectAndReplayShareOneRequestID(t *testing.T) {
 	SetWakePairLimits(time.Minute, 16)
-	t.Cleanup(func() { SetWakePairLimits(0, 0) })
+	t.Cleanup(func() { resetWakePairLimits() })
 	mod := requestStatsModule{Key: "pair.example.com"}
 	serve := func(r *http.Request, next caddyhttp.HandlerFunc) *httptest.ResponseRecorder {
 		t.Helper()
@@ -163,9 +163,97 @@ func TestWakeChainStepsAsideForMarkedProbes(t *testing.T) {
 	}
 }
 
+func TestWakePairLimitsOnlyGrow(t *testing.T) {
+	resetWakePairLimits()
+	t.Cleanup(resetWakePairLimits)
+	SetWakePairLimits(time.Minute, 50)
+	SetWakePairLimits(time.Second, 5)
+	if time.Duration(wakePairWindow.Load()) != time.Minute || wakePairCap.Load() != 50 {
+		t.Fatalf("limits shrank: %v %d", time.Duration(wakePairWindow.Load()), wakePairCap.Load())
+	}
+	SetWakePairLimits(2*time.Minute, 60)
+	if time.Duration(wakePairWindow.Load()) != 2*time.Minute || wakePairCap.Load() != 60 {
+		t.Fatal("limits must grow")
+	}
+}
+
+// runWakeChain runs the built wake chain's known modules in order; any other
+// handler stands for the wake hook and sets hook.
+func runWakeChain(t *testing.T, handle []any, w http.ResponseWriter, r *http.Request, hook *bool) {
+	t.Helper()
+	raw, err := json.Marshal(handle)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var hs []json.RawMessage
+	if err := json.Unmarshal(raw, &hs); err != nil {
+		t.Fatal(err)
+	}
+	var step func(i int) caddyhttp.Handler
+	step = func(i int) caddyhttp.Handler {
+		return caddyhttp.HandlerFunc(func(w http.ResponseWriter, r *http.Request) error {
+			if i >= len(hs) {
+				return nil
+			}
+			var head struct {
+				Handler string `json:"handler"`
+			}
+			if err := json.Unmarshal(hs[i], &head); err != nil {
+				t.Fatal(err)
+			}
+			switch head.Handler {
+			case "request_stats":
+				var m requestStatsModule
+				if err := json.Unmarshal(hs[i], &m); err != nil {
+					t.Fatal(err)
+				}
+				return m.ServeHTTP(w, r, step(i+1))
+			case "platform_probe":
+				return platformProbeModule{}.ServeHTTP(w, r, step(i+1))
+			case "levelrail_reached_app":
+				return reachedAppModule{}.ServeHTTP(w, r, step(i+1))
+			case "subroute":
+				return step(i+1).ServeHTTP(w, r)
+			default:
+				*hook = true
+				return nil
+			}
+		})
+	}
+	if err := step(0).ServeHTTP(w, r); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestMarkedProbeStaysAsleepThroughWakeChain(t *testing.T) {
+	stats := NewRequestStatsHandler("probe.test")
+	stats.Gated, stats.Wake = true, true
+	handle, err := WakeRoute{Hosts: []string{"probe.test"}, Dial: "127.0.0.1:1", Token: "t", App: "web", stats: &stats}.handlers()
+	if err != nil {
+		t.Fatal(err)
+	}
+	req := httptest.NewRequest(http.MethodGet, "http://probe.test/", nil)
+	req.RemoteAddr = "203.0.113.30:1"
+	marked, revoke := probemark.Mark(req)
+	defer revoke()
+	rr := httptest.NewRecorder()
+	hook := false
+	runWakeChain(t, handle, rr, marked, &hook)
+	if rr.Code != http.StatusOK || !strings.Contains(rr.Body.String(), "asleep") || hook {
+		t.Fatalf("code=%d body=%q hook=%v", rr.Code, rr.Body.String(), hook)
+	}
+	plain := httptest.NewRequest(http.MethodGet, "http://probe.test/page", nil)
+	plain.RemoteAddr = "203.0.113.31:1"
+	hook = false
+	runWakeChain(t, handle, httptest.NewRecorder(), plain, &hook)
+	if !hook {
+		t.Fatal("an unmarked request must reach the wake hook")
+	}
+}
+
 func TestWakePairAmbiguousPairsNeither(t *testing.T) {
 	SetWakePairLimits(time.Minute, 16)
-	t.Cleanup(func() { SetWakePairLimits(0, 0) })
+	t.Cleanup(func() { resetWakePairLimits() })
 	p := &wakePairs{m: map[[sha256.Size]byte]wakePair{}}
 	r := httptest.NewRequest(http.MethodGet, "http://x.example.com/a", nil)
 	r.RemoteAddr = "203.0.113.2:1"
@@ -179,7 +267,7 @@ func TestWakePairAmbiguousPairsNeither(t *testing.T) {
 
 func TestWakePairExpires(t *testing.T) {
 	SetWakePairLimits(time.Minute, 16)
-	t.Cleanup(func() { SetWakePairLimits(0, 0) })
+	t.Cleanup(func() { resetWakePairLimits() })
 	p := &wakePairs{m: map[[sha256.Size]byte]wakePair{}}
 	r := httptest.NewRequest(http.MethodGet, "http://x.example.com/a", nil)
 	r.RemoteAddr = "203.0.113.1:1"
