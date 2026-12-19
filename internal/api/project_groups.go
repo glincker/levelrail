@@ -3,7 +3,6 @@ package api
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log/slog"
 	"net/http"
 	"time"
@@ -279,12 +278,8 @@ func (rt *Router) handleDeleteProjectGroup(w http.ResponseWriter, r *http.Reques
 			rt.internalError(w, "api: project groups: authorize member", err)
 			return
 		}
-		if visible > 0 {
-			writeError(w, http.StatusConflict, fmt.Sprintf("this group still holds %d members you cannot change, ask someone with access to move them first", visible))
-			return
-		}
-		if hidden {
-			// No count or wording that would reveal members the caller cannot see.
+		if visible > 0 || hidden {
+			// One answer for both cases, so the reply never reveals members the caller cannot see.
 			writeError(w, http.StatusConflict, "this group cannot be deleted, ask a project admin")
 			return
 		}

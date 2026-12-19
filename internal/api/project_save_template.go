@@ -35,15 +35,22 @@ func (rt *Router) handleSaveProjectAsTemplate(w http.ResponseWriter, r *http.Req
 		rt.internalError(w, "api: save project as template: list apps failed", err, slog.String("id", proj.ID))
 		return
 	}
-	// Like project export, one app the caller cannot read refuses the whole save.
+	// Saving mirrors the single-app save, so one app the caller cannot write refuses the whole save.
 	refs := make([]resourceRef, 0, len(svcs))
 	for _, s := range svcs {
 		refs = append(refs, appRef(s.Name))
 	}
-	denied, err := rt.firstDeniedRef(r, AbilityRead, refs)
-	if err != nil {
-		rt.internalError(w, "api: save project as template: authorize apps failed", err, slog.String("id", proj.ID))
-		return
+	var denied *resourceRef
+	for _, ability := range []string{AbilityRead, AbilityWrite} {
+		d, err := rt.firstDeniedRef(r, ability, refs)
+		if err != nil {
+			rt.internalError(w, "api: save project as template: authorize apps failed", err, slog.String("id", proj.ID))
+			return
+		}
+		if d != nil {
+			denied = d
+			break
+		}
 	}
 	if denied != nil {
 		writeError(w, http.StatusNotFound, "project not found")

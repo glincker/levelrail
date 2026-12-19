@@ -58,3 +58,33 @@ func TestSaveProjectAsTemplate_Authz(t *testing.T) {
 		t.Fatalf("unauthenticated status = %d", rec.Code)
 	}
 }
+
+func TestSaveProjectAsTemplate_NeedsWriteOnEachApp(t *testing.T) {
+	rt, db := newTestRouter(t)
+	ctx := context.Background()
+	if err := db.SaveProject(ctx, store.Project{ID: "proj_w", Name: "shop", CreatedAt: "2026-08-16T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web", Image: "acme/web:1", Port: 3000}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.UpdateServiceProject(ctx, "web", "proj_w"); err != nil {
+		t.Fatal(err)
+	}
+	post := func(tok string) int {
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/projects/proj_w/save-as-template", strings.NewReader(`{"name":"Shop stack"}`))
+		req.Header.Set("Authorization", "Bearer "+tok)
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, req)
+		return rec.Code
+	}
+	readTok := seedMatrixToken(t, db, "tpl-read", []string{AbilityRead, AbilityWrite})
+	attachTestPolicy(t, db, "deny-write-web", "Deny", AbilityWrite, "app:web", store.PrincipalTypeToken, "tpl-read")
+	if code := post(readTok); code == http.StatusCreated {
+		t.Fatalf("token without write on the app saved a template (status %d)", code)
+	}
+	okTok := seedMatrixToken(t, db, "tpl-write", []string{AbilityRead, AbilityWrite})
+	if code := post(okTok); code != http.StatusCreated {
+		t.Fatalf("token with write status = %d, want 201", code)
+	}
+}

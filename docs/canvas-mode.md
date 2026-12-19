@@ -44,7 +44,7 @@ Each card carries a small map of the project by level: edge, services and data. 
 
 ## Project groups
 
-A group is a folder for apps and databases inside one project. Use groups to keep a large project readable. Deleting a group keeps what is inside it. Those apps and databases become ungrouped. You cannot delete a group while it holds members you cannot change: the answer then names how many you can see, and never counts or names members you cannot see.
+A group is a folder for apps and databases inside one project. Use groups to keep a large project readable. Deleting a group keeps what is inside it. Those apps and databases become ungrouped. You cannot delete a group while it holds members you cannot change: the answer is the same whether or not some of them are hidden from you, and never counts or names members.
 
 Manage groups from the project card (**Manage groups**): add, rename, delete, and file each app or database into a group. A group filter then appears on the wall and in the project switcher, and the command palette lists **Projects in group** entries that open the wall filtered to that group. On the map, a group is drawn as a frame behind its members, with a header you can click to collapse it into one card.
 
