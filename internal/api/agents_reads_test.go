@@ -2,11 +2,14 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/glincker/levelrail/internal/alerting"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -99,5 +102,36 @@ func TestAgentProductionReadsDenied(t *testing.T) {
 		if reason, err := rt.agentProductionRefusal(ctx, rec, req); err != nil || reason == "" {
 			t.Errorf("%q = %q, %v, want refusal", pattern, reason, err)
 		}
+	}
+}
+
+func TestAgentAlertHistoryHidesProduction(t *testing.T) {
+	rt, db, adb, cookie := newNoiseRouter(t)
+	ctx := context.Background()
+	if err := db.UpdateAIControlSettings(ctx, "operate", []string{"dev", "production", "custom"}, "test"); err != nil {
+		t.Fatal(err)
+	}
+	for name, env := range map[string]string{"devapp": "env_dev", "prodapp": "env_production"} {
+		if err := db.SaveDesiredService(ctx, store.DesiredService{Name: name, Image: "img:v1", Port: 3000}); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.SetServiceEnvironment(ctx, name, env); err != nil {
+			t.Fatal(err)
+		}
+		if err := adb.RecordHistory(ctx, alerting.HistoryEntry{At: time.Now().Add(-time.Minute), RuleID: "r1", RuleName: "cpu", RuleKind: "threshold", App: name, Event: alerting.EventFired, Outcome: alerting.OutcomeSent}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	token := createTestAgent(t, rt, cookie).Token
+	rec := gateDo(rt, "GET", "/api/v1/alert-history?include=changes", token, "")
+	var got []alertHistoryResource
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &got) != nil {
+		t.Fatalf("status = %d body = %s", rec.Code, rec.Body.String())
+	}
+	if len(got) != 1 || got[0].App != "devapp" || got[0].Changes != nil || got[0].ChangesOmitted {
+		t.Errorf("agent history = %+v, want only devapp without changes", got)
+	}
+	if all := apiDo(t, rt, cookie, http.MethodGet, "/api/v1/alert-history", ""); strings.Count(all.Body.String(), `"app"`) != 2 {
+		t.Errorf("user history lost entries: %s", all.Body.String())
 	}
 }

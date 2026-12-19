@@ -450,6 +450,8 @@ func (rt *Router) writeAlertHistory(w http.ResponseWriter, r *http.Request, app 
 	if limit <= 0 || limit > rt.listMaxLimit(r.Context(), alertHistoryMaxLimit) {
 		limit = alertHistoryDefaultLimit
 	}
+	_, restricted := rt.restrictedAgent(r)
+	prodApp := map[string]bool{}
 	var list []alerting.HistoryEntry
 	for len(list) < limit {
 		rows, err := rt.alertNoise.ListHistory(r.Context(), f)
@@ -459,6 +461,21 @@ func (rt *Router) writeAlertHistory(w http.ResponseWriter, r *http.Request, app 
 		}
 		for _, e := range rows {
 			if len(list) < limit && ((e.App == "" && !scoped) || (e.App != "" && canSee(e.App))) {
+				if restricted && e.App != "" {
+					prod, known := prodApp[e.App]
+					if !known {
+						kind, err := rt.agentEnvironmentKind(r.Context(), "app", e.App)
+						if err != nil {
+							rt.internalError(w, "api: list alert history: environment", err)
+							return
+						}
+						prod = kind == agentProductionEnvKind
+						prodApp[e.App] = prod
+					}
+					if prod {
+						continue
+					}
+				}
 				list = append(list, e)
 			}
 		}
@@ -470,7 +487,7 @@ func (rt *Router) writeAlertHistory(w http.ResponseWriter, r *http.Request, app 
 	}
 	out := make([]alertHistoryResource, 0, len(list))
 	var agg *changes.Aggregator
-	if q.Get("include") == "changes" {
+	if q.Get("include") == "changes" && !restricted {
 		agg = rt.changeAggregator()
 	}
 	withChanges := 0
