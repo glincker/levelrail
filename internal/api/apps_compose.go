@@ -221,7 +221,11 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		}
 		file.InterpVars[k] = v
 	}
-	file.PromptedSealed = rt.promptedArgSealed(r.Context(), name)
+	// Every namespace a magic var can write is checked before any secret is probed or generated.
+	if !rt.admitComposeNamespaces(w, r, name, previousServices, file, opts.noCaller) {
+		return composeDeployResponse{}, false
+	}
+	file.PromptedSealed = rt.promptedArgSealed(r.Context(), name, previousServices)
 	if missing := compose.MissingRequired(file, file.InterpVars); len(missing) > 0 {
 		names := make([]string, len(missing))
 		for i, m := range missing {
@@ -231,10 +235,6 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 			apiError:         apiError{Error: "required variable(s) not set: " + strings.Join(names, ", "), Code: errorCodeForStatus(http.StatusBadRequest), RequestID: w.Header().Get(requestIDHeader)},
 			MissingVariables: missing,
 		})
-		return composeDeployResponse{}, false
-	}
-	// Every namespace a magic var can write is checked before anything is generated.
-	if !rt.admitComposeNamespaces(w, r, name, previousServices, file, opts.noCaller) {
 		return composeDeployResponse{}, false
 	}
 	pending := &pendingComposeSecrets{rt: rt}
@@ -889,14 +889,14 @@ func composeHadService(previous []store.DesiredService, name string) bool {
 
 // promptedArgSealed tells the resolver whether a command placeholder already
 // has a sealed value, which is what lets a redeploy or rollback skip the prompt.
-func (rt *Router) promptedArgSealed(ctx context.Context, app string) func(serviceKey, key string) bool {
+func (rt *Router) promptedArgSealed(ctx context.Context, app string, previous []store.DesiredService) func(serviceKey, key string) bool {
 	return func(serviceKey, key string) bool {
 		if rt.composeSecrets == nil {
 			return false
 		}
 		ns, sk := app+"-"+serviceKey, compose.PromptedArgSecretKey(key)
-		// A name that lands in a reserved namespace must never reach the store.
-		if secrets.AppNamespace(ns) != nil {
+		// Only a service this app already owns is probed, so a crafted key cannot read another app's state.
+		if secrets.AppNamespace(ns) != nil || !composeHadService(previous, ns) {
 			return false
 		}
 		if ex, has := rt.composeSecrets.(interface {

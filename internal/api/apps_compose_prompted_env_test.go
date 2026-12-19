@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -125,5 +126,34 @@ func TestPendingComposeSecrets_ChangedPromptedValueMarksNamespace(t *testing.T) 
 	}
 	if p := flush("two"); !p.changed["tpl-web"] {
 		t.Error("a new value must force a recreate")
+	}
+}
+
+// A service key that spells another app's service namespace must be refused the
+// same way whether or not that namespace holds a sealed value.
+func TestComposeEnvelope_ForeignNamespaceRefusalIgnoresSealedState(t *testing.T) {
+	var logs bytes.Buffer
+	rt, cookie, sm := promptedRouter(t, &logs)
+	deploy := func(app, yaml string) (int, string) {
+		raw, _ := json.Marshal(map[string]any{"compose_yaml": yaml, "env": map[string]string{}})
+		req := authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/"+app+"/compose", string(raw))
+		req.Header.Set("Content-Type", "application/json")
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, req)
+		return rec.Code, rec.Body.String()
+	}
+	if code, body := deploy("a-b", "services:\n  web:\n    image: nginx:1.27\n"); code != http.StatusOK {
+		t.Fatalf("seed deploy: %d %s", code, body)
+	}
+	probe := strings.Replace(promptedYAML, "  web:", "  b-web:", 1)
+	codeUnsealed, bodyUnsealed := deploy("a", probe)
+	if err := sm.SetValue(context.Background(), "a-b-web", compose.PromptedArgSecretKey("WEB_COMMAND_SECRET_1"), "x"); err != nil {
+		t.Fatal(err)
+	}
+	codeSealed, bodySealed := deploy("a", probe)
+	strip := regexp.MustCompile(`"request_id":"[^"]*"`)
+	bodyUnsealed, bodySealed = strip.ReplaceAllString(bodyUnsealed, ""), strip.ReplaceAllString(bodySealed, "")
+	if codeUnsealed != codeSealed || bodyUnsealed != bodySealed {
+		t.Fatalf("response depends on foreign sealed state: %d %s vs %d %s", codeUnsealed, bodyUnsealed, codeSealed, bodySealed)
 	}
 }
