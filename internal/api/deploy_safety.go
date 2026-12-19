@@ -341,12 +341,14 @@ func isSystemDeployOrigin(origin string) bool {
 // parkFreezeReleaseIfProtected files a freeze-held git deploy for approval under whoever started it.
 // It returns nil to go on deploying, or a deploy sentinel that ends or defers the held attempt.
 func (rt *Router) parkFreezeReleaseIfProtected(ctx context.Context, a store.DeployAttempt, req deploy.HeldRequest) error {
-	_, protected, err := rt.protectedEnvironmentOf(ctx, a.ServiceName)
+	env, protected, err := rt.protectedEnvironmentOf(ctx, a.ServiceName)
 	if err != nil {
 		return fmt.Errorf("%w: environment protection could not be checked", deploy.ErrDeferred)
 	}
 	// Protected parks under the requester and approval rechecks strictly; unprotected has no later check, so a gone requester stops here.
-	ok, err := rt.requesterMayStillDeploy(ctx, a.ServiceName, req.RequestedByType, req.RequestedBy, !protected, false)
+	// A removed token can never get an approval filed, so it is refused now instead of retrying every tick.
+	strict := !protected || req.RequestedByType == store.PrincipalTypeToken
+	ok, err := rt.requesterMayStillDeploy(ctx, a.ServiceName, req.RequestedByType, req.RequestedBy, strict, false)
 	if err != nil {
 		return fmt.Errorf("%w: requester access could not be checked", deploy.ErrDeferred)
 	}
@@ -394,7 +396,7 @@ func (rt *Router) parkFreezeReleaseIfProtected(ctx context.Context, a store.Depl
 		}
 		req.CheckoutRef, req.CommitSHA = sha, sha
 	}
-	id, handled, status, msg := rt.holdProtected(ctx, a.ServiceName, req, a.Image, a.Source, actor, a.StartedAt)
+	id, handled, status, msg := rt.holdResolvedProtected(ctx, env, a.ServiceName, req, a.Image, a.Source, actor, a.StartedAt)
 	switch {
 	case !handled:
 		return nil

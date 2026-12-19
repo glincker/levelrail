@@ -176,3 +176,28 @@ func TestFreezeReleaseFailsForDeletedRequesterUnprotected(t *testing.T) {
 		t.Fatalf("attempts = %+v, want one failed for the removed requester", heldAttempts(t, db))
 	}
 }
+
+// A freeze-held deploy from a removed token in a protected environment fails once; it is not deferred forever.
+func TestFreezeReleaseFailsForRemovedTokenProtected(t *testing.T) {
+	rt, db, _ := freezeHeldGitRouter(t)
+	ctx := context.Background()
+	hold := withGitDeployActor(ctx, ApprovalActor{Type: store.PrincipalTypeToken, ID: "tok-removed", Name: "Gone"})
+	if msg, err := rt.triggerGitDeploy(hold, "web", "main", store.DeployAttemptSourceManual); err != nil || !strings.HasPrefix(msg, "held:") {
+		t.Fatalf("triggerGitDeploy() = %q, %v; want held", msg, err)
+	}
+	if _, err := freezeReleaser(rt, db).ReleaseDue(ctx); err != nil {
+		t.Fatalf("ReleaseDue() = %v", err)
+	}
+	failed := false
+	for _, a := range heldAttempts(t, db) {
+		if a.Status == store.DeployAttemptStatusFailed && strings.Contains(a.Reason, requesterLostDeployReason) {
+			failed = true
+		}
+	}
+	if !failed {
+		t.Fatalf("attempts = %+v, want one failed for the removed token", heldAttempts(t, db))
+	}
+	if got, _ := db.ListDeployApprovals(ctx, "", "web"); len(got) != 0 {
+		t.Fatalf("approvals = %+v, want none", got)
+	}
+}

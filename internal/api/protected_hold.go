@@ -164,6 +164,12 @@ func (rt *Router) holdProtected(ctx context.Context, name string, hr deploy.Held
 	if !protected {
 		return "", false, 0, ""
 	}
+	return rt.holdResolvedProtected(ctx, env, name, hr, image, source, actor, supersedeBefore)
+}
+
+// holdResolvedProtected parks for approval using an environment the caller already read as protected,
+// so one read decides both the gate and the hold.
+func (rt *Router) holdResolvedProtected(ctx context.Context, env store.Environment, name string, hr deploy.HeldRequest, image, source string, actor ApprovalActor, supersedeBefore time.Time) (approvalID string, handled bool, status int, msg string) {
 	rt.supersedeHeldDeploysBefore(ctx, name, supersedeBefore)
 	hr.BuildSettings = rt.snapshotBuildSettings(ctx, name)
 	id, err := rt.HoldForApproval(ctx, env, name, image, source, hr, actor)
