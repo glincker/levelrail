@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -183,4 +184,13 @@ func TestVolumeWipeRefusals(t *testing.T) {
 			t.Fatalf("status = %d, want 409", rec.Code)
 		}
 	})
+}
+
+func TestVolumeWipeNoteNamesOtherNodeCopies(t *testing.T) {
+	f := newWipeFixture(t)
+	f.grant(appA)
+	rec := f.wipe(t, appA, "data", `{"confirm_name":"data"}`)
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "other nodes") || !strings.Contains(rec.Body.String(), "not removed") {
+		t.Fatalf("status = %d, body = %s, want a note about copies on other nodes", rec.Code, rec.Body.String())
+	}
 }

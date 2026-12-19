@@ -69,7 +69,7 @@ export function VolumeActions({
         solidConfirm
         focusCancel
         title={t('volumes.actions.wipeTitle', { name: volume })}
-        description={t('volumes.actions.wipeDescription')}
+        description={`${t('volumes.actions.wipeDescription')} ${t('volumes.actions.wipeOtherNodes')}`}
         confirmLabel={t('volumes.actions.wipe')}
         pendingLabel={t('volumes.actions.wiping')}
         pending={wipe.isPending}

@@ -25,7 +25,8 @@ type volumeWipeResource struct {
 	Note   string `json:"note"`
 }
 
-const volumeWipeNote = "The volume was deleted and is created empty the next time the app starts."
+// Previous node copies are not tracked and there is no remote remove, so the response says so.
+const volumeWipeNote = "The volume was deleted on the node the app runs on and is created empty the next time the app starts. Copies left on other nodes the app ran on earlier are not removed."
 
 // handleVolumeWipe deletes a stopped app's volume data after the exact volume name and a fresh step-up.
 // POST /api/v1/apps/{name}/volumes/{volume}/wipe; a running app is refused, never stopped here.

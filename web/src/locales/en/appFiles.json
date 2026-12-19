@@ -62,6 +62,7 @@
       "wipe": "Wipe",
       "wipeTitle": "Wipe {{name}}",
       "wipeDescription": "Deletes every file in this volume. The app must be stopped, and the data cannot be recovered unless you have a backup.",
+      "wipeOtherNodes": "Only the copy on the node this app runs on is deleted. Copies left on other nodes the app ran on earlier are not removed.",
       "wiping": "Wiping...",
       "wiped": "{{name}} was wiped",
       "stepUp": "Confirm your password to wipe this volume.",
