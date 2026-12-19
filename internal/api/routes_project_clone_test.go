@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/dockerguard"
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -131,4 +133,40 @@ func TestProjectClone_ApplyFollowsDenyRulesAndSecretReads(t *testing.T) {
 			t.Fatal("clone kept the registry credential for a caller without read:sensitive")
 		}
 	})
+}
+
+func TestProjectClone_SettingsDropHostGrantsAndSidecarEnv(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	ctx := context.Background()
+	if err := db.SaveProject(ctx, store.Project{ID: "proj_g", Name: "grants", CreatedAt: "2026-08-16T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveDesiredService(ctx, store.DesiredService{
+		Name: "gweb", Image: "acme/web:1", Port: 3000,
+		GrantedCaps: []string{dockerguard.HostNetworkGrantCap, "NET_ADMIN"},
+		Sidecars:    []spec.Sidecar{{Name: "side", Image: "acme/side:1", Env: map[string]string{"SIDE_TOKEN": projectCloneCanary}}},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.UpdateServiceProject(ctx, "gweb", "proj_g"); err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/projects/proj_g/clone", `{"name":"grants","include":{"settings":true}}`))
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("apply status = %d: %s", rec.Code, rec.Body.String())
+	}
+	got, err := db.GetDesiredService(ctx, "gweb-copy")
+	if err != nil || got == nil {
+		t.Fatalf("clone app missing: %v", err)
+	}
+	for _, c := range got.GrantedCaps {
+		if dockerguard.IsAnyGrantCap(c) || c == "NET_ADMIN" {
+			t.Fatalf("clone kept host grant %q", c)
+		}
+	}
+	if len(got.Sidecars) != 0 || len(got.InitContainers) != 0 || len(got.AdminDevices) != 0 {
+		t.Fatalf("clone kept sidecars or devices: %+v", got)
+	}
 }
