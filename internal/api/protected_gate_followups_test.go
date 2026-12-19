@@ -480,3 +480,30 @@ func TestGatedBranchFreezeLookupFailureRecordsAttempt(t *testing.T) {
 		t.Fatal("no failed attempt recorded for the refused gated deploy")
 	}
 }
+
+// After CI passes, an unreadable freeze rolls the head back and leaves a failed attempt the poller can retry past.
+func TestDeployGatedPushFreezeLookupFailureRollsBackHead(t *testing.T) {
+	rt, db, _ := freezeHeldGitRouter(t)
+	rt.gitRel = db
+	ctx := context.Background()
+	prev, next := strings.Repeat("1", 40), strings.Repeat("2", 40)
+	if err := db.NoteGitSourceHead(ctx, "web", next, time.Now(), true); err != nil {
+		t.Fatal(err)
+	}
+	rt.deploySafety = lookupFailFreezeStore{rt.deploySafety}
+	gs := store.GitSource{ServiceName: "web", RepoURL: "https://example.com/org/web.git", Branch: "main", BuildType: "dockerfile"}
+	rt.deployGatedPush(ctx, "web", gs, webhook.PushEvent{Ref: "refs/heads/main", Before: prev, After: next}, prev)
+	if rel, _ := db.GetGitSourceReliability(ctx, "web"); rel.LastSeenHead != prev {
+		t.Fatalf("head = %q, want rolled back to %q", rel.LastSeenHead, prev)
+	}
+	found := false
+	for _, a := range heldAttempts(t, db) {
+		found = found || (a.Status == store.DeployAttemptStatusFailed && strings.Contains(a.Error, "freeze could not be checked"))
+	}
+	if !found {
+		t.Fatal("no failed attempt recorded")
+	}
+	if state := rt.commitDeployState(ctx, "web", next); state != "" {
+		t.Fatalf("commit state = %q, want none so the poll retries", state)
+	}
+}

@@ -645,7 +645,7 @@ func (rt *Router) startGatedPush(ctx context.Context, name string, gs store.GitS
 		name: name, gs: gs, gateSHA: gateSHA, tag: tag,
 		sha: ev.After, before: ev.Before, commitAt: ev.HeadCommitAt, label: ev.After, ref: gateRef(ev.Ref),
 		onShutdown: rt.headRollback(name, gs, ev.Ref, ev.After, prevHead),
-		run:        func(c context.Context) { rt.deployGatedPush(c, name, gs, ev) },
+		run:        func(c context.Context) { rt.deployGatedPush(c, name, gs, ev, prevHead) },
 	})
 }
 
@@ -666,7 +666,7 @@ func (rt *Router) startGatedTagResolve(ctx context.Context, name string, gs stor
 	return rt.startGatedJob(ctx, ciGateJob{
 		name: name, gs: gs, tag: tag, sha: "tag:" + tag, label: tag, ref: ev.Ref,
 		resolve: rt.tagPinner(name, gs, tag, &pinned),
-		run:     func(c context.Context) { rt.deployGatedPush(c, name, gs, gatedPushEvent(ev, pinned)) },
+		run:     func(c context.Context) { rt.deployGatedPush(c, name, gs, gatedPushEvent(ev, pinned), "") },
 	})
 }
 
@@ -688,8 +688,15 @@ func (rt *Router) tagPinner(name string, gs store.GitSource, tag string, pinned 
 
 // deployGatedPush runs the hold-and-enqueue half of admission after the gate
 // passed, so a freeze or approval requirement that began during the wait applies.
-func (rt *Router) deployGatedPush(ctx context.Context, name string, gs store.GitSource, ev webhook.PushEvent) {
+func (rt *Router) deployGatedPush(ctx context.Context, name string, gs store.GitSource, ev webhook.PushEvent, prevHead string) {
 	if status, msg, handled := rt.admitGitPush(ctx, name, ev); handled {
+		if strings.HasPrefix(msg, freezeCheckFailedPrefix) {
+			// Put the head back so the poller retries, and leave a failed attempt for the operator.
+			if undo := rt.headRollback(name, gs, ev.Ref, ev.After, prevHead); undo != nil {
+				undo()
+			}
+			rt.recordCIGateSkip(ctx, name, ev.After, "the deploy freeze could not be checked", store.DeployAttemptSourceWebhook)
+		}
 		if status >= http.StatusBadRequest {
 			rt.logger.Warn("api: ci gate: gated push not admitted", slog.String("name", name), slog.Int("status", status), slog.String("message", msg))
 		}
