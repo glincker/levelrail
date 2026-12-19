@@ -157,3 +157,17 @@ func TestRestoresRefuseProtectedApp(t *testing.T) {
 		t.Fatalf("volume restore = %d, want 423: %s", rec.Code, rec.Body.String())
 	}
 }
+
+func TestComposeDBRestoreRefusesProtectedMember(t *testing.T) {
+	t.Parallel()
+	rt, db, runner := newComposeRestoreRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	if err := db.SetAppProtection(context.Background(), "shop-db", "keep data", "owner"); err != nil {
+		t.Fatalf("protect: %v", err)
+	}
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/shop/compose-db-services/db/backups/csr_ok/restore", `{"confirm":"restore shop/db"}`))
+	if rec.Code != http.StatusLocked || len(runner.calls) != 0 {
+		t.Fatalf("restore = %d, runs = %d, want 423 and none: %s", rec.Code, len(runner.calls), rec.Body.String())
+	}
+}

@@ -52,8 +52,8 @@ type composeDBRestoreResource struct {
 // handleRestoreComposeDBBackup handles POST .../compose-db-services/{service}/backups/{run}/restore.
 // AbilityRoot: it replaces the live database. Preview mutates nothing.
 func (rt *Router) handleRestoreComposeDBBackup(w http.ResponseWriter, r *http.Request) {
-	// Gate first: a restore replaces live data, so protection applies before any lookup.
-	if rt.refuseIfProtectedEnvironment(w, r, r.PathValue("name"), hintVolumeDataProtected) || rt.refuseIfProtected(w, r, r.PathValue("name")) {
+	// Gate first: a restore replaces live data, so protection of the stack or any member applies before any lookup.
+	if rt.refuseIfProtectedEnvironment(w, r, r.PathValue("name"), hintVolumeDataProtected) || rt.refuseIfProtected(w, r, r.PathValue("name")) || rt.refuseIfServiceProtected(w, r, r.PathValue("name")) {
 		return
 	}
 	if !rt.composeDBStoreReady(w) {
