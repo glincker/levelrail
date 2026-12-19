@@ -687,6 +687,9 @@ disk.forecast_window_days
 disk.history_retention_days
 disk.history_sample_interval
 disk.low_free_mb
+disk.pressure_block_pct
+disk.pressure_preview_pct
+disk.pressure_warn_pct
 disk.reserve_mb
 disk.usage_fetch_timeout
 disk.usage_max_age_factor

@@ -14,6 +14,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/glincker/levelrail/internal/diskpressure"
 	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/telemetry"
 )
@@ -72,6 +73,16 @@ type Thresholds struct {
 	LowFree      int64 `json:"low_free_bytes"`
 	CriticalFree int64 `json:"critical_free_bytes"`
 	Reserve      int64 `json:"reserve_bytes"`
+	// Used percent rungs from the pressure ladder; 0 leaves the byte floors in charge.
+	WarnPct    int `json:"warn_pct,omitempty"`
+	PreviewPct int `json:"preview_pct,omitempty"`
+	BlockPct   int `json:"block_pct,omitempty"`
+}
+
+// ThresholdsFromSettings reads every floor and rung from live settings. The old env names only seed those settings.
+func ThresholdsFromSettings(ctx context.Context, g diskpressure.IntGetter, reserveMB int) Thresholds {
+	c := diskpressure.FromSettings(ctx, g)
+	return Thresholds{LowFree: c.WarnFree, CriticalFree: c.BlockFree, Reserve: int64(reserveMB) * mib, WarnPct: c.WarnPct, PreviewPct: c.PreviewPct, BlockPct: c.BlockPct}
 }
 
 // ThresholdsFromEnv reads the thresholds, falling back to defaults on unset or invalid values.
@@ -220,15 +231,17 @@ func (g *Guard) thresholds() Thresholds {
 	return t
 }
 
-func (g *Guard) level(free int64) Level {
+func (g *Guard) level(free, total int64) Level {
 	th := g.thresholds()
-	switch {
-	case free < th.CriticalFree:
+	switch diskpressure.Compute(free, total, diskpressure.Config{WarnPct: th.WarnPct, PreviewPct: th.PreviewPct, BlockPct: th.BlockPct, WarnFree: th.LowFree, BlockFree: th.CriticalFree}) {
+	case diskpressure.LevelBlock:
 		return LevelCritical
-	case free < th.LowFree:
+	case diskpressure.LevelWarn, diskpressure.LevelPreview:
 		return LevelLow
+	case diskpressure.LevelOK:
+		return LevelOK
 	}
-	return LevelOK
+	return LevelUnknown
 }
 
 func rank(l Level) int {
@@ -249,7 +262,7 @@ func (g *Guard) Status() Status {
 	for _, t := range g.targets {
 		v := Volume{Name: t.name, Path: t.path, Level: LevelUnknown}
 		if free, total, err := g.stat(t.path); err == nil && total > 0 {
-			v.FreeBytes, v.TotalBytes, v.Level = free, total, g.level(free)
+			v.FreeBytes, v.TotalBytes, v.Level = free, total, g.level(free, total)
 		}
 		if rank(v.Level) > rank(st.Worst) {
 			st.Worst = v.Level

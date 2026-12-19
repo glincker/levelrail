@@ -207,3 +207,18 @@ func TestOnLowFiresOncePerDropAndHonorsCooldown(t *testing.T) {
 		t.Fatalf("calls = %d, want 2 after the cooldown", calls)
 	}
 }
+
+func TestGuardPercentRungsRefuse(t *testing.T) {
+	free := 90 * 1024 * mib // 10 percent used of the 100 GiB fake disk, far above every byte floor
+	th := testThresholds()
+	th.BlockPct = 5
+	g := New(t.TempDir(), "/docker", th, fakeStat(&free), nil)
+	if err := g.Refuse(OpBuild); err == nil {
+		t.Fatal("block percent rung did not refuse")
+	}
+	th.BlockPct, th.WarnPct = 0, 5
+	g = New(t.TempDir(), "/docker", th, fakeStat(&free), nil)
+	if g.Refuse(OpBuild) != nil || g.Status().Worst != LevelLow {
+		t.Fatalf("warn rung should only mark low, got %v", g.Status().Worst)
+	}
+}
