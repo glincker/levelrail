@@ -1,15 +1,8 @@
 package diskpressure
 
-import (
-	"context"
-	"testing"
+import "testing"
 
-	"github.com/glincker/levelrail/internal/runtimesettings"
-)
-
-type fakeGetter map[string]int
-
-func (f fakeGetter) Int(_ context.Context, key string) int { return f[key] }
+const mib = int64(1) << 20
 
 func TestComputeLadder(t *testing.T) {
 	const total = 1000 * mib
@@ -37,17 +30,5 @@ func TestComputeLadder(t *testing.T) {
 		if got := Compute(tc.free, total, tc.cfg); got != tc.want {
 			t.Errorf("%s: got %s want %s", tc.name, got, tc.want)
 		}
-	}
-}
-
-func TestFromSettingsReadsLiveValues(t *testing.T) {
-	g := fakeGetter{runtimesettings.KeyDiskPressureWarnPct: 85, runtimesettings.KeyDiskLowFreeMB: 1024, runtimesettings.KeyDiskCriticalFreeMB: 512}
-	c := FromSettings(context.Background(), g)
-	if c.WarnPct != 85 || c.WarnFree != 1024*mib || c.BlockFree != 512*mib || c.BlockPct != 0 {
-		t.Fatalf("config = %+v", c)
-	}
-	g[runtimesettings.KeyDiskPressureBlockPct] = 99
-	if FromSettings(context.Background(), g).BlockPct != 99 {
-		t.Fatal("change not seen on next read")
 	}
 }

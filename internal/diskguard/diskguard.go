@@ -79,9 +79,8 @@ type Thresholds struct {
 	BlockPct   int `json:"block_pct,omitempty"`
 }
 
-// ThresholdsFromSettings reads every floor and rung from live settings. The old env names only seed those settings.
-func ThresholdsFromSettings(ctx context.Context, g diskpressure.IntGetter, reserveMB int) Thresholds {
-	c := diskpressure.FromSettings(ctx, g)
+// ThresholdsFromPressure maps a ladder config (read from live settings by the caller) onto the guard thresholds.
+func ThresholdsFromPressure(c diskpressure.Config, reserveMB int) Thresholds {
 	return Thresholds{LowFree: c.WarnFree, CriticalFree: c.BlockFree, Reserve: int64(reserveMB) * mib, WarnPct: c.WarnPct, PreviewPct: c.PreviewPct, BlockPct: c.BlockPct}
 }
 

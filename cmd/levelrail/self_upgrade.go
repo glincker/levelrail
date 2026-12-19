@@ -737,15 +737,15 @@ func schemaBehindBinary(ctx context.Context, live string) (have, want int, behin
 // checkUpgradePath refuses a jump the embedded rule does not support. A rule
 // that cannot be read fails open: it must never block an upgrade on its own.
 func checkUpgradePath(from, to, program string, logger *slog.Logger) error {
-	p, err := selfupgrade.CheckPath(from, to)
+	p, err := version.CheckPath(from, to)
 	if err != nil {
 		logger.Warn("upgrade path not checked", slog.String("error", err.Error()))
 		return nil
 	}
-	if !selfupgrade.PathBlocked(p) {
+	if !version.PathBlocked(p) {
 		return nil
 	}
-	msg := selfupgrade.PathMessage(selfupgrade.PathInput{From: from, To: to, Path: p, Program: program, InstallerCommand: installerPrefix(), SelfUpgrade: true})
+	msg := version.PathMessage(version.PathInput{From: from, To: to, Path: p, Program: program, InstallerCommand: installerPrefix(), SelfUpgrade: true})
 	return errors.New(strings.TrimRight(msg, "\n"))
 }
 
@@ -774,17 +774,17 @@ func bootPathRefusal(ctx context.Context, dataDir string, logger *slog.Logger) s
 	if err != nil || st.LastVersion == "" {
 		return ""
 	}
-	p, err := selfupgrade.CheckPath(st.LastVersion, version.Version)
+	p, err := version.CheckPath(st.LastVersion, version.Version)
 	if err != nil {
 		logger.Warn("upgrade path not checked", slog.String("error", err.Error()))
 		return ""
 	}
-	if !selfupgrade.PathBlocked(p) {
+	if !version.PathBlocked(p) {
 		return ""
 	}
 	program := "levelrail"
 	if exe, err := os.Executable(); err == nil {
 		program = filepath.Base(exe)
 	}
-	return selfupgrade.PathMessage(selfupgrade.PathInput{From: st.LastVersion, To: version.Version, Path: p, Program: program, InstallerCommand: installerPrefix()})
+	return version.PathMessage(version.PathInput{From: st.LastVersion, To: version.Version, Path: p, Program: program, InstallerCommand: installerPrefix()})
 }

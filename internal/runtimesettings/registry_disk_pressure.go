@@ -1,5 +1,24 @@
 package runtimesettings
 
+import "context"
+
+// DiskPressure is the live ladder read from settings: used percent rungs and free-space floors in MiB.
+type DiskPressure struct {
+	WarnPct, PreviewPct, BlockPct int
+	WarnFreeMB, BlockFreeMB       int
+}
+
+// DiskPressure reads the ladder on every call so a change applies without a restart.
+func (s *Service) DiskPressure(ctx context.Context) DiskPressure {
+	return DiskPressure{
+		WarnPct:     s.Int(ctx, KeyDiskPressureWarnPct),
+		PreviewPct:  s.Int(ctx, KeyDiskPressurePreviewPct),
+		BlockPct:    s.Int(ctx, KeyDiskPressureBlockPct),
+		WarnFreeMB:  s.Int(ctx, KeyDiskLowFreeMB),
+		BlockFreeMB: s.Int(ctx, KeyDiskCriticalFreeMB),
+	}
+}
+
 // Keys for the disk pressure ladder, used percent of the filesystem.
 const (
 	KeyDiskPressureWarnPct    = "disk.pressure_warn_pct"

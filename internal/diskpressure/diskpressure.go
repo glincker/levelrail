@@ -1,11 +1,5 @@
-// Package diskpressure turns free space and the live disk settings into one ladder: ok, warn, preview, block.
+// Package diskpressure turns free space and plain thresholds into one ladder: ok, warn, preview, block. It imports nothing.
 package diskpressure
-
-import (
-	"context"
-
-	"github.com/glincker/levelrail/internal/runtimesettings"
-)
 
 // Level is how much pressure a filesystem is under, worst last.
 type Level string
@@ -19,8 +13,6 @@ const (
 	LevelBlock   Level = "block"
 )
 
-const mib = int64(1) << 20
-
 // Config holds the rungs. A percent of 0 turns that rung off, so the byte floors alone keep the old behaviour.
 type Config struct {
 	WarnPct    int
@@ -31,25 +23,10 @@ type Config struct {
 	BlockFree int64
 }
 
-// IntGetter reads one integer runtime setting.
-type IntGetter interface {
-	Int(ctx context.Context, key string) int
-}
-
-// FromSettings reads the ladder from live settings on every call.
-func FromSettings(ctx context.Context, g IntGetter) Config {
-	// ref: f382e2cb6f8f
-	return Config{
-		WarnPct:    g.Int(ctx, runtimesettings.KeyDiskPressureWarnPct),
-		PreviewPct: g.Int(ctx, runtimesettings.KeyDiskPressurePreviewPct),
-		BlockPct:   g.Int(ctx, runtimesettings.KeyDiskPressureBlockPct),
-		WarnFree:   int64(g.Int(ctx, runtimesettings.KeyDiskLowFreeMB)) * mib,
-		BlockFree:  int64(g.Int(ctx, runtimesettings.KeyDiskCriticalFreeMB)) * mib,
-	}
-}
-
 // Rank orders levels; unknown sorts below ok so an unreadable disk never wins.
 func Rank(l Level) int {
+	// ref: f382e2cb6f8f
+	// ref: f382e2cb6f8f
 	switch l {
 	case LevelBlock:
 		return 4
