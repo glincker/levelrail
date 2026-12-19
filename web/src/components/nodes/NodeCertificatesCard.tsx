@@ -72,7 +72,7 @@ export function NodeCertificatesCard() {
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
         {preview && (
-          <Alert variant="info" className="gap-2">
+          <Alert variant="info" role="status" className="gap-2">
             <p>
               {preview.dry_run
                 ? t('certs.previewIntro', { n: planned.length })

@@ -47,7 +47,9 @@ export function DataTableCard({
             <Heading id={titleId} className="truncate">
               {title}
             </Heading>
-            {chip}
+            {chip ? (
+              <span className="font-sans text-sm font-normal">{chip}</span>
+            ) : null}
           </CardTitle>
           {description ? (
             <CardDescription>{description}</CardDescription>
