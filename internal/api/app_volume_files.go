@@ -292,6 +292,9 @@ func (rt *Router) handleDownloadVolumeFile(w http.ResponseWriter, r *http.Reques
 
 // handlePutVolumeFile handles PUT /api/v1/apps/{name}/volumes/{volume}/files/content with the raw file as the body.
 func (rt *Router) handlePutVolumeFile(w http.ResponseWriter, r *http.Request) {
+	if rt.refuseIfProtectedEnvironment(w, r, r.PathValue("name"), hintVolumeDataProtected) {
+		return
+	}
 	node, dockerVolume, ok := rt.volumeFileTarget(w, r)
 	if !ok {
 		return
@@ -321,6 +324,9 @@ func (rt *Router) handlePutVolumeFile(w http.ResponseWriter, r *http.Request) {
 
 // handleDeleteVolumeFile handles DELETE /api/v1/apps/{name}/volumes/{volume}/files/content: one file, never a directory.
 func (rt *Router) handleDeleteVolumeFile(w http.ResponseWriter, r *http.Request) {
+	if rt.refuseIfProtectedEnvironment(w, r, r.PathValue("name"), hintVolumeDataProtected) {
+		return
+	}
 	node, dockerVolume, ok := rt.volumeFileTarget(w, r)
 	if !ok {
 		return
@@ -344,6 +350,9 @@ func (rt *Router) handleDeleteVolumeFile(w http.ResponseWriter, r *http.Request)
 
 // handleRestoreVolumeFile handles POST /api/v1/apps/{name}/volumes/{volume}/files/restore: one file copied out of a succeeded backup.
 func (rt *Router) handleRestoreVolumeFile(w http.ResponseWriter, r *http.Request) {
+	if rt.refuseIfProtectedEnvironment(w, r, r.PathValue("name"), hintVolumeDataProtected) {
+		return
+	}
 	if rt.backupDownloader == nil || rt.backupHistory == nil {
 		writeError(w, http.StatusNotImplemented, "backups are not configured on this control plane (no master key set)")
 		return

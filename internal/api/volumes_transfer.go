@@ -149,8 +149,9 @@ func (rt *Router) handleImportVolume(w http.ResponseWriter, r *http.Request) {
 		writeError(w, status, msg)
 	}
 	// Same gate as a wipe: importing replaces what a protected environment runs on.
-	if rt.refuseIfProtectedEnvironment(w, r, app, hintVolumeDataProtected) {
-		rt.auditVolumeTransfer(r, AuditActionVolumeImport, app, vol, backup.TransferStats{}, http.StatusConflict)
+	sc := &statusCapture{ResponseWriter: w}
+	if rt.refuseIfProtectedEnvironment(sc, r, app, hintVolumeDataProtected) {
+		rt.auditVolumeTransfer(r, AuditActionVolumeImport, app, vol, backup.TransferStats{}, sc.status)
 		return
 	}
 	if !svc.Suspended {

@@ -27,11 +27,11 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 	if rt.refuseIfProtected(w, r, name) {
 		return
 	}
-	// An approved replay carries riskyApprovedKey and already passed review.
-	if r.Context().Value(riskyApprovedKey{}) == nil && rt.refuseIfProtectedEnvironment(w, r, name, hintDeleteProtected) {
+	// The approval hold goes first so an opted-in project parks the delete; an approved replay skips both.
+	if svc, err := rt.apps.GetDesiredService(r.Context(), name); err == nil && rt.holdRiskyAction(w, r, svc.EnvironmentID, name, store.DeployApprovalActionDeleteApp) {
 		return
 	}
-	if svc, err := rt.apps.GetDesiredService(r.Context(), name); err == nil && rt.holdRiskyAction(w, r, svc.EnvironmentID, name, store.DeployApprovalActionDeleteApp) {
+	if r.Context().Value(riskyApprovedKey{}) == nil && rt.refuseIfProtectedEnvironment(w, r, name, hintDeleteProtected) {
 		return
 	}
 	if rt.removeK8sTargetApp(w, r, name) {

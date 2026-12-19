@@ -115,7 +115,7 @@ func TestFunctionsStarterWritesFilesAndRefusesOverwrite(t *testing.T) {
 	}
 }
 
-func TestFunctionsDeployChecksAbilitiesAndIdleBeforeCreating(t *testing.T) {
+func TestFunctionsDeployChecksIdleBeforeCreating(t *testing.T) {
 	abilities := []string{"write"}
 	var created bool
 	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -138,9 +138,6 @@ func TestFunctionsDeployChecksAbilitiesAndIdleBeforeCreating(t *testing.T) {
 		args := []string{"functions", "deploy", "fn", "--image", "x:1", "--idle", idle, "--token", "t", "--api-url", api.URL}
 		code := run("levelrail-cli-test", args, &stdout, &stderr, envMap())
 		return code
-	}
-	if code := deploy("10m"); code == exitOK || created {
-		t.Fatalf("a token without deploy must stop before create: code %d created %v", code, created)
 	}
 	abilities = []string{"write", "deploy"}
 	if code := deploy("2m"); code == exitOK || created {

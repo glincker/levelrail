@@ -106,7 +106,12 @@ func (s *sessionStore) createPinned(principalID string, abilities []string, disp
 // session has no user row, so it reads as "not signed in" here; getPinned
 // resolves that kind instead.
 func (s *sessionStore) lookup(token string) (string, bool) {
-	info, ok := s.lib.Lookup(context.Background(), token)
+	return s.lookupCtx(context.Background(), token)
+}
+
+// lookupCtx is lookup bound to a request, so its statements count toward that request.
+func (s *sessionStore) lookupCtx(ctx context.Context, token string) (string, bool) {
+	info, ok := s.lib.Lookup(ctx, token)
 	return info.LegacyUserID, ok
 }
 
@@ -138,9 +143,13 @@ func (s *sessionStore) pinnedFailure(ctx context.Context, token string) error {
 // getPinned is lookup's counterpart for a session minted from an API token.
 // With a database it is always read from there, so a deleted row ends the session.
 func (s *sessionStore) getPinned(token string) (session, bool) {
+	return s.getPinnedCtx(context.Background(), token)
+}
+
+func (s *sessionStore) getPinnedCtx(ctx context.Context, token string) (session, bool) {
 	key := hashToken(token)
 	if s.db != nil {
-		rec, err := s.db.GetPinnedSession(context.Background(), key)
+		rec, err := s.db.GetPinnedSession(ctx, key)
 		if err != nil {
 			return session{}, false
 		}
@@ -675,7 +684,9 @@ func (rt *Router) callerHasAbility(r *http.Request, ability string) bool {
 func (rt *Router) callerPrincipal(r *http.Request) (principalType, principalID string, abilities []string, err error) {
 	if pinned, ok := rt.currentPinnedSession(r); ok {
 		abilities := pinned.pinnedAbilities
-		if rec, err := rt.tokens.GetAPITokenByID(r.Context(), pinned.userID); err == nil {
+		if rec, hit := rt.pinnedTokenFor(r); hit {
+			abilities = rt.clampToOwnerAbilities(r.Context(), rec.OwnerUserID, abilities)
+		} else if rec, err := rt.tokens.GetAPITokenByID(r.Context(), pinned.userID); err == nil {
 			abilities = rt.clampToOwnerAbilities(r.Context(), rec.OwnerUserID, abilities)
 		}
 		return store.PrincipalTypeToken, pinned.userID, abilities, nil
@@ -727,7 +738,12 @@ func (rt *Router) currentSessionUserID(r *http.Request) (userID string, ok bool)
 	if err != nil {
 		return "", false
 	}
-	userID, ok = rt.sessions.lookup(c.Value)
+	memo := authMemoFrom(r.Context())
+	if v, hit := memo.userFor(c.Value); hit {
+		return v.id, v.ok
+	}
+	userID, ok = rt.sessions.lookupCtx(r.Context(), c.Value)
+	memo.storeUser(c.Value, userMemo{id: userID, ok: ok})
 	return userID, ok
 }
 
@@ -746,23 +762,46 @@ func (rt *Router) pinnedSessionFor(r *http.Request) (pinned session, found, usab
 	if err != nil {
 		return session{}, false, false
 	}
-	pinned, ok := rt.sessions.getPinned(c.Value)
+	memo := authMemoFrom(r.Context())
+	if v, hit := memo.pinnedFor(c.Value); hit {
+		return v.sess, v.found, v.usable
+	}
+	v := rt.resolvePinned(r, c.Value)
+	memo.storePinned(c.Value, v)
+	return v.sess, v.found, v.usable
+}
+
+// pinnedTokenFor returns the origin token pinnedSessionFor already loaded for this request, if any.
+func (rt *Router) pinnedTokenFor(r *http.Request) (*store.APIToken, bool) {
+	c, err := r.Cookie(sessionCookieName)
+	if err != nil {
+		return nil, false
+	}
+	v, hit := authMemoFrom(r.Context()).pinnedFor(c.Value)
+	if !hit || !v.usable || v.rec == nil {
+		return nil, false
+	}
+	return v.rec, true
+}
+
+func (rt *Router) resolvePinned(r *http.Request, cookie string) pinnedMemo {
+	pinned, ok := rt.sessions.getPinnedCtx(r.Context(), cookie)
 	if !ok {
-		return session{}, false, false
+		return pinnedMemo{}
 	}
 	rec, usable, ended := rt.pinnedOrigin(r.Context(), pinned.userID)
 	if !usable {
 		if ended {
 			rt.sessions.revokeAll(pinned.userID)
 		}
-		return session{}, true, false
+		return pinnedMemo{found: true}
 	}
 	if !rt.pinnedInstanceOK(r, pinned.userID) {
-		return session{}, true, false
+		return pinnedMemo{found: true}
 	}
 	// Abilities follow the owner on every use, so an ended grant removes them at once.
 	pinned.pinnedAbilities = rt.clampToOwnerAbilities(r.Context(), rec.OwnerUserID, pinned.pinnedAbilities)
-	return pinned, true, true
+	return pinnedMemo{sess: pinned, rec: rec, found: true, usable: true}
 }
 
 // callerAbilities resolves the requesting principal's own resolved

@@ -45,7 +45,7 @@ type invokeObservation struct {
 	ms   float64
 }
 
-func (rt *Router) observeInvoke(id string, cold bool, ms float64) {
+func (rt *Router) observeInvoke(fn, id string, cold bool, ms float64) {
 	_, lim := rt.functionInputStore()
 	fi := &rt.fnInputs
 	fi.obsMu.Lock()
@@ -53,6 +53,7 @@ func (rt *Router) observeInvoke(id string, cold bool, ms float64) {
 	if fi.obs == nil {
 		fi.obs = map[string]invokeObservation{}
 	}
+	id = fn + "/" + id
 	fi.obs[id] = invokeObservation{cold: cold, ms: ms}
 	fi.obsOrder = append(fi.obsOrder, id)
 	for len(fi.obsOrder) > lim.InputEntries {
@@ -61,11 +62,11 @@ func (rt *Router) observeInvoke(id string, cold bool, ms float64) {
 	}
 }
 
-func (rt *Router) invokeObserved(id string) (invokeObservation, bool) {
+func (rt *Router) invokeObserved(fn, id string) (invokeObservation, bool) {
 	fi := &rt.fnInputs
 	fi.obsMu.Lock()
 	defer fi.obsMu.Unlock()
-	o, ok := fi.obs[id]
+	o, ok := fi.obs[fn+"/"+id]
 	return o, ok
 }
 
@@ -230,7 +231,7 @@ func (rt *Router) runFunctionInvoke(ctx context.Context, name, base string, in F
 		raw, res.BodyTruncated = raw[:lim.ResponseBytes], true
 	}
 	res.Body = strings.ToValidUTF8(string(raw), "�")
-	rt.observeInvoke(id, cold, res.DurationMs)
+	rt.observeInvoke(name, id, cold, res.DurationMs)
 	if rt.captureEnabled(ctx, name) {
 		inputs.Put(id, functions.Input{Function: name, Method: method, Path: path, Headers: sent, Body: in.Body, At: start})
 		res.Stored = true
@@ -393,7 +394,7 @@ func (rt *Router) handleListFunctionInvocations(w http.ResponseWriter, r *http.R
 	out := make([]FunctionInvocation, 0, len(recs))
 	for _, rec := range recs {
 		_, stored := inputs.Get(rec.RequestID)
-		if o, seen := rt.invokeObserved(rec.RequestID); seen {
+		if o, seen := rt.invokeObserved(name, rec.RequestID); seen {
 			rec.Cold = rec.Cold || o.cold
 			rec.Millis = max(rec.Millis, o.ms)
 		}

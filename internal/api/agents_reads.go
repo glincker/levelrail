@@ -348,9 +348,13 @@ func (rt *Router) agentReadRefusal(ctx context.Context, req agentRequest) (strin
 func (rt *Router) restrictedAgent(r *http.Request) (*store.APIToken, bool) {
 	var rec *store.APIToken
 	if pinned, ok := rt.currentPinnedSession(r); ok {
-		found, err := rt.tokens.GetAPITokenByID(r.Context(), pinned.userID)
-		if err == nil {
-			err = rt.bindAgent(r.Context(), found)
+		found, hit := rt.pinnedTokenFor(r)
+		var err error
+		if !hit {
+			found, err = rt.tokens.GetAPITokenByID(r.Context(), pinned.userID)
+			if err == nil {
+				err = rt.bindAgent(r.Context(), found)
+			}
 		}
 		if err != nil {
 			return &store.APIToken{}, true

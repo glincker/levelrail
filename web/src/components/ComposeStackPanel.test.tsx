@@ -149,7 +149,10 @@ describe('TemplateInstallForm', () => {
     expect(
       await screen.findByText('Admin email is required'),
     ).toBeInTheDocument()
-    expect(fetchFn).not.toHaveBeenCalled()
+    expect(fetchFn).not.toHaveBeenCalledWith(
+      expect.stringContaining('/install'),
+      expect.anything(),
+    )
   })
 
   it('installs with settings and a domain, then opens the stack', async () => {
@@ -168,7 +171,8 @@ describe('TemplateInstallForm', () => {
     )
     await userEvent.click(screen.getByRole('button', { name: 'Install' }))
     await waitFor(() => expect(navigate).toHaveBeenCalled())
-    const sent = fetchFn.mock.calls[0]?.[1]?.body
+    const post = fetchFn.mock.calls.find(([, init]) => init?.method === 'POST')
+    const sent = post?.[1]?.body
     const body = JSON.parse(typeof sent === 'string' ? sent : '{}') as Record<
       string,
       unknown
