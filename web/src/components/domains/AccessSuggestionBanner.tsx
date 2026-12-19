@@ -92,7 +92,7 @@ export function AccessSuggestionBanner() {
       role="region"
       aria-labelledby="access-suggestion-title"
       size="sm"
-      className="gap-2 bg-state-selected px-(--card-spacing)"
+      className="gap-2 border-l-2 border-state-accent px-(--card-spacing)"
     >
       <div className="flex flex-wrap items-center gap-2">
         <SparklesGlassIcon className="size-5 shrink-0" aria-hidden="true" />

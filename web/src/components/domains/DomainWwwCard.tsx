@@ -65,7 +65,7 @@ function CopyButton({ value }: { value: string }) {
 function RecordRows({ records }: { records: WwwPlanRecord[] }) {
   const { t } = useTranslation('domains')
   return (
-    <ul className="divide-y divide-border rounded-md border text-sm">
+    <ul className="divide-y divide-border rounded-md bg-muted/40 text-sm">
       {records.map((r) => {
         const current = r.replaces.find((x) => x.value !== r.value)
         return (

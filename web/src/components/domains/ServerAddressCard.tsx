@@ -203,7 +203,7 @@ export function DnsRecordsTable({
     )
   }
   return (
-    <div className="overflow-x-auto rounded-md bg-muted/40">
+    <div className="overflow-x-auto rounded-md">
       <table
         aria-label={t('a11y.tables.serverAddresses', { ns: 'common' })}
         className="w-full text-left text-xs"

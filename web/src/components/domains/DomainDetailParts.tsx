@@ -1,3 +1,4 @@
+import { SELECTED_CHOICE, SelectedMark } from './selectedChoice'
 import { Card } from '@/components/ui/card'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -169,16 +170,13 @@ export function DnsRecordCard({
               type="button"
               size="xs"
               variant="outline"
-              className={
-                o.type === active.type
-                  ? 'border-state-selected-border bg-state-selected text-foreground'
-                  : undefined
-              }
+              className={o.type === active.type ? SELECTED_CHOICE : undefined}
               aria-pressed={o.type === active.type}
               onClick={() => {
                 setType(o.type)
               }}
             >
+              <SelectedMark on={o.type === active.type} />
               {o.type}
             </Button>
           ))}

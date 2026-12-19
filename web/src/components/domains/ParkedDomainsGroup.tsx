@@ -94,7 +94,7 @@ export function ParkedDomainsGroup() {
     <Card
       role="region"
       aria-labelledby="parked-domains-heading"
-      className="gap-2"
+      className="gap-2 px-(--card-spacing)"
     >
       <div className="flex items-center gap-2">
         <h2 id="parked-domains-heading" className="text-sm font-medium">
@@ -142,10 +142,10 @@ export function ParkedDomainsGroup() {
           <li
             key={p.domain}
             className={cn(
-              'flex flex-wrap items-center gap-2 border-l-2 px-3 py-2 hover:bg-muted/50',
+              'flex flex-wrap items-center gap-2 border-l-2 px-3 py-2',
               selected.has(p.domain)
                 ? 'border-state-accent bg-state-selected'
-                : 'border-transparent',
+                : 'border-transparent hover:bg-muted/50',
             )}
           >
             <RowSelectBox

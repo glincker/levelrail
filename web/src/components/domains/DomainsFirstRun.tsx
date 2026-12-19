@@ -1,3 +1,4 @@
+import { CARD_SURFACE } from '@/components/ui/card'
 import { useTranslation } from 'react-i18next'
 import { CheckGlassIcon, PlusGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -25,8 +26,9 @@ export function DomainsFirstRun({
           key={step.id}
           aria-current={step.current ? 'step' : undefined}
           className={cn(
-            'flex min-w-0 flex-col gap-2 rounded-lg bg-card p-4 shadow-card ring-1',
-            step.current ? 'ring-state-accent' : 'ring-foreground/10',
+            CARD_SURFACE,
+            'flex min-w-0 flex-col gap-2 p-4',
+            step.current && 'ring-state-accent',
             !step.current && !step.done && 'opacity-80',
           )}
         >

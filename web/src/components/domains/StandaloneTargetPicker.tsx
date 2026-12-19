@@ -1,3 +1,4 @@
+import { SELECTED_CHOICE, SelectedMark } from './selectedChoice'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Field, FieldHint, FieldLabel } from '@/components/ui/field'
@@ -81,15 +82,12 @@ export function StandaloneTargetPicker({
             role="radio"
             aria-checked={draft.mode === m}
             variant="outline"
-            className={
-              draft.mode === m
-                ? 'border-state-selected-border bg-state-selected text-foreground'
-                : undefined
-            }
+            className={draft.mode === m ? SELECTED_CHOICE : undefined}
             onClick={() => {
               set({ mode: m })
             }}
           >
+            <SelectedMark on={draft.mode === m} />
             {t(`standalone.targetMode.${m}`)}
           </Button>
         ))}

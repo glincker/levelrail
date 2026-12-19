@@ -52,7 +52,7 @@
   transition: background-color 120ms ease-out;
 }
 .ars-main:hover {
-  background: color-mix(in oklab, var(--muted) 50%, transparent);
+  background: var(--muted);
 }
 .ars-main[aria-pressed='true'] {
   background: var(--state-selected-bg);

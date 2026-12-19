@@ -1,3 +1,4 @@
+import { SELECTED_CHOICE, SelectedMark } from './selectedChoice'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
@@ -149,16 +150,13 @@ function RecordsStep({
             type="button"
             size="sm"
             variant="outline"
-            className={
-              provider === p
-                ? 'border-state-selected-border bg-state-selected text-foreground'
-                : undefined
-            }
+            className={provider === p ? SELECTED_CHOICE : undefined}
             aria-pressed={provider === p}
             onClick={() => {
               setPicked(p)
             }}
           >
+            <SelectedMark on={provider === p} />
             {t(`stepper.provider.${p}`)}
           </Button>
         ))}

@@ -47,9 +47,7 @@ function CardShell({
 }) {
   return (
     <Card className="px-(--card-spacing)">
-      <SectionTitle as="h2" className="mb-3">
-        {title}
-      </SectionTitle>
+      <SectionTitle as="h2">{title}</SectionTitle>
       <CompactSettingsProvider value>
         <ul className="divide-y divide-border">{children}</ul>
       </CompactSettingsProvider>
@@ -128,7 +126,7 @@ export function DeliveryCard({
           )}
         />
       </button>
-      <div id={panelId} hidden={!open} className="mt-3">
+      <div id={panelId} hidden={!open}>
         <fieldset disabled={disabled} className="m-0 min-w-0 border-0 p-0">
           <CompactSettingsProvider value>
             <ul className="divide-y divide-border">
