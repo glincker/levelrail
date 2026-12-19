@@ -5,6 +5,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"go/types"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -209,6 +210,23 @@ var denyExempt = map[string]string{
 	"GET /api/v1/apps/{name}/badge.svg": "deliberately unauthenticated (see publicRoutes); a per-app IAM Deny has no principal to apply to here, the badge_enabled flag is the only gate",
 }
 
+// unresolvedRouteAllowlist lists mux registrations the static scan cannot turn into a method and
+// path, keyed by file|function|pattern expression, with why each is still protected.
+var unresolvedRouteAllowlist = map[string]string{
+	`resource_labels.go|registerResourceLabelRoutes|"GET " + base`:         "loop over apps, databases, stacks; each route wrapped in requireAbilityForResource, covered by the per-kind label tests",
+	`resource_labels.go|registerResourceLabelRoutes|"PUT " + base`:         "same loop as GET, AbilityWrite on the resource",
+	`resource_labels.go|registerResourceLabelRoutes|"PATCH " + base`:       "same loop as GET, AbilityWrite on the resource",
+	`loki.go|registerLokiRoutes|"GET " + base + "/query_range"`:            "loop over two base paths, all wrapped in requireAbility(AbilityRead)",
+	`loki.go|registerLokiRoutes|"POST " + base + "/query_range"`:           "loop over two base paths, all wrapped in requireAbility(AbilityRead)",
+	`loki.go|registerLokiRoutes|"GET " + base + "/query"`:                  "loop over two base paths, all wrapped in requireAbility(AbilityRead)",
+	`loki.go|registerLokiRoutes|"POST " + base + "/query"`:                 "loop over two base paths, all wrapped in requireAbility(AbilityRead)",
+	`loki.go|registerLokiRoutes|"GET " + base + "/labels"`:                 "loop over two base paths, all wrapped in requireAbility(AbilityRead)",
+	`loki.go|registerLokiRoutes|"GET " + base + "/label/{name}/values"`:    "loop over two base paths, all wrapped in requireAbility(AbilityRead)",
+	`compose_schedules.go|registerComposeScheduleRoutes|pattern`:           "route() helper, every call passes an ability and wraps requireAbilityForResource on the app",
+	`routes_platform_settings.go|registerSettingsRoutes|peerbackup.Prefix`: "peer backup DAV tree has no method, authenticated by the peer's own Basic credential inside the handler",
+	`routes.go|Handler|rt.authEngine.Prefix() + "/"`:                       "auth engine subtree, authenticates its own requests and is not an ability-gated API route",
+}
+
 func loadMatrixRoutes(t *testing.T) []matrixRoute {
 	t.Helper()
 	files, err := filepath.Glob("*.go")
@@ -230,42 +248,85 @@ func loadMatrixRoutes(t *testing.T) []matrixRoute {
 		collectStringConsts(af, consts)
 	}
 	seen := map[string]bool{}
+	unresolved := map[string]bool{}
 	var out []matrixRoute
 	for _, af := range parsed {
-		ast.Inspect(af, func(n ast.Node) bool {
-			call, ok := n.(*ast.CallExpr)
-			if !ok || len(call.Args) < 2 {
+		for _, d := range af.Decls {
+			scope := consts
+			fname := ""
+			if fd, ok := d.(*ast.FuncDecl); ok {
+				fname = fd.Name.Name
+				scope = withLocalConsts(fd, consts)
+			}
+			ast.Inspect(d, func(n ast.Node) bool {
+				call, ok := n.(*ast.CallExpr)
+				if !ok || len(call.Args) < 2 {
+					return true
+				}
+				sel, ok := call.Fun.(*ast.SelectorExpr)
+				if !ok || (sel.Sel.Name != "HandleFunc" && sel.Sel.Name != "Handle") {
+					return true
+				}
+				if id, ok := sel.X.(*ast.Ident); !ok || id.Name != "mux" {
+					return true
+				}
+				// Keys carry file, function and the pattern expression, never a line number.
+				key := fset.Position(call.Pos()).Filename + "|" + fname + "|" + types.ExprString(call.Args[0])
+				pat, ok := evalStringExpr(call.Args[0], scope)
+				if !ok {
+					unresolved[key] = true
+					return true
+				}
+				method, path, found := strings.Cut(pat, " ")
+				if !found || !strings.HasPrefix(path, "/") || method != strings.ToUpper(method) {
+					unresolved[key] = true
+					return true
+				}
+				r := matrixRoute{method: method, pattern: path}
+				if !seen[r.key()] {
+					seen[r.key()] = true
+					out = append(out, r)
+				}
 				return true
-			}
-			sel, ok := call.Fun.(*ast.SelectorExpr)
-			if !ok || (sel.Sel.Name != "HandleFunc" && sel.Sel.Name != "Handle") {
-				return true
-			}
-			if id, ok := sel.X.(*ast.Ident); !ok || id.Name != "mux" {
-				return true
-			}
-			// Patterns built from loop variables cannot be resolved statically and are skipped.
-			pat, ok := evalStringExpr(call.Args[0], consts)
-			if !ok {
-				return true
-			}
-			method, path, found := strings.Cut(pat, " ")
-			if !found || !strings.HasPrefix(path, "/") || method != strings.ToUpper(method) {
-				return true
-			}
-			r := matrixRoute{method: method, pattern: path}
-			if !seen[r.key()] {
-				seen[r.key()] = true
-				out = append(out, r)
-			}
-			return true
-		})
+			})
+		}
+	}
+	for k := range unresolved {
+		if _, ok := unresolvedRouteAllowlist[k]; !ok {
+			t.Errorf("route registration the matrix cannot read: %s (make it resolvable or add it to unresolvedRouteAllowlist with a reason)", k)
+		}
+	}
+	for k := range unresolvedRouteAllowlist {
+		if !unresolved[k] {
+			t.Errorf("unresolvedRouteAllowlist entry no longer matches a registration, remove it: %s", k)
+		}
+	}
+	if t.Failed() {
+		t.FailNow()
 	}
 	if len(out) < 100 {
 		t.Fatalf("parsed only %d routes, the route scan has drifted", len(out))
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].key() < out[j].key() })
 	return out
+}
+
+// withLocalConsts extends the package consts with string consts declared inside one function body.
+func withLocalConsts(fd *ast.FuncDecl, global map[string]string) map[string]string {
+	if fd.Body == nil {
+		return global
+	}
+	scope := make(map[string]string, len(global))
+	for k, v := range global {
+		scope[k] = v
+	}
+	ast.Inspect(fd.Body, func(n ast.Node) bool {
+		if ds, ok := n.(*ast.DeclStmt); ok {
+			collectStringConsts(&ast.File{Decls: []ast.Decl{ds.Decl}}, scope)
+		}
+		return true
+	})
+	return scope
 }
 
 // collectStringConsts records package-level string constants so route paths built from them resolve.
