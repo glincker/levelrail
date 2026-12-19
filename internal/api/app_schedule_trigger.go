@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -39,6 +40,9 @@ func (rt *Router) triggerGitDeploy(ctx context.Context, serviceName, branch, sou
 
 	targeted := *gs
 	targeted.Branch = branch
+	if held, msg, herr := rt.holdScheduledGitDeploy(ctx, serviceName, branch, sha); held {
+		return msg, herr
+	}
 	if ciGateApplies(targeted, sha) {
 		status, message := rt.startGatedBranchDeploy(ctx, serviceName, targeted, sha, source)
 		if status >= http.StatusBadRequest {
@@ -55,4 +59,24 @@ func (rt *Router) triggerGitDeploy(ctx context.Context, serviceName, branch, sou
 		return "", errors.New(message)
 	}
 	return message, nil
+}
+
+// holdScheduledGitDeploy applies the poller's owner gates (freeze, then protected environment) to a
+// schedule fire, so approvals and freeze releases replay it through the normal path.
+func (rt *Router) holdScheduledGitDeploy(ctx context.Context, name, branch, sha string) (bool, string, error) {
+	hr := deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: sha, CommitLabel: sha, CommitSHA: sha, Branch: branch}
+	if held, msg := rt.holdIfFrozen(ctx, name, hr, name+":"+sha); held {
+		if strings.HasPrefix(msg, "refused:") {
+			return true, "", errors.New(strings.TrimSpace(msg))
+		}
+		return true, strings.TrimSpace(msg), nil
+	}
+	handled, status, msg := rt.holdIfProtected(ctx, name, hr, name+":"+sha, store.DeployAttemptSourceSchedule, SystemApprovalActor)
+	if !handled {
+		return false, "", nil
+	}
+	if status >= http.StatusBadRequest {
+		return true, "", errors.New(strings.TrimSpace(msg))
+	}
+	return true, strings.TrimSpace(msg), nil
 }

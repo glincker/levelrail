@@ -301,3 +301,37 @@ func TestHandleSetAppSchedule_RunAtSuccessAndRearm(t *testing.T) {
 		t.Fatalf("after re-arm = %+v, want completed_at cleared and enabled", rearmed)
 	}
 }
+
+func TestTriggerScheduledDeploy_ProtectedEnvironmentAwaitsApproval(t *testing.T) {
+	rt, db, _ := newHoldRouter(t)
+	seedGitSourceForSchedule(t, db)
+	rt.gitSourceSecrets = newFakeGitSourceSecrets()
+	rt.resolveBranchSHA = func(context.Context, string, string, string) (string, error) { return strings.Repeat("a", 40), nil }
+
+	msg, err := rt.TriggerScheduledDeploy(context.Background(), "web", "main")
+	if err != nil || !strings.Contains(msg, "awaits approval") {
+		t.Fatalf("TriggerScheduledDeploy() = %q, %v; want held for approval", msg, err)
+	}
+	attempts := heldAttempts(t, db)
+	if len(attempts) != 1 || attempts[0].Status != store.DeployAttemptStatusAwaitingApproval {
+		t.Fatalf("attempts = %+v, want exactly one awaiting_approval", attempts)
+	}
+}
+
+func TestTriggerScheduledDeploy_FrozenOwnerIsHeld(t *testing.T) {
+	rt, db, cookie := newSafetyRouter(t, nil)
+	seedGitSourceForSchedule(t, db)
+	rt.gitSourceSecrets = newFakeGitSourceSecrets()
+	rt.resolveBranchSHA = func(context.Context, string, string, string) (string, error) { return strings.Repeat("b", 40), nil }
+	if put := serve(rt, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/web/deploy-freeze", alwaysFrozen())); put.Code != http.StatusOK {
+		t.Fatalf("freeze put = %d %s", put.Code, put.Body.String())
+	}
+
+	msg, err := rt.TriggerScheduledDeploy(context.Background(), "web", "main")
+	if err != nil || !strings.HasPrefix(msg, "held:") {
+		t.Fatalf("TriggerScheduledDeploy() = %q, %v; want held by the freeze", msg, err)
+	}
+	if n := len(heldAttempts(t, db)); n != 1 {
+		t.Fatalf("attempts = %d, want exactly one held attempt", n)
+	}
+}
