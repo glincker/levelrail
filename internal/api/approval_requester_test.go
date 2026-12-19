@@ -56,3 +56,46 @@ func TestApprovalReleaseRefusedWhenRequesterLostAccess(t *testing.T) {
 		t.Fatalf("image changed to %q", svc.Image)
 	}
 }
+
+// A requester who lost access and was then deleted must not make the approval runnable again.
+func TestApprovalRejectedWhenRequesterLostAccessThenDeleted(t *testing.T) {
+	rt, db, _, approver := newProtectedSafetyRouter(t, nil)
+	ctx := context.Background()
+	u := storeUserWithAbilitiesForTest(t, db, "gone@example.com", []string{AbilityRead, AbilityDeploy})
+	id := pendingApprovalID(t, rt, sessionCookieForTest(t, rt, u.ID), `{"image":"levelrail/web:2","confirm":true}`)
+	if err := db.UpdateUserAbilities(ctx, u.ID, []string{AbilityRead}); err != nil {
+		t.Fatal(err)
+	}
+	if rec := serve(rt, authedRequest(t, approver, http.MethodPost, "/api/v1/deploy-approvals/"+id+"/approve", "")); rec.Code != http.StatusConflict {
+		t.Fatalf("first approve = %d %s, want 409", rec.Code, rec.Body.String())
+	}
+	if a, _ := db.GetDeployApproval(ctx, id); a.Status != store.DeployApprovalStatusRejected {
+		t.Fatalf("status = %q, want rejected", a.Status)
+	}
+	if err := db.DeleteUser(ctx, u.ID); err != nil {
+		t.Fatal(err)
+	}
+	if rec := serve(rt, authedRequest(t, approver, http.MethodPost, "/api/v1/deploy-approvals/"+id+"/approve", "")); rec.Code == http.StatusOK {
+		t.Fatalf("approve after delete = 200, want refused")
+	}
+	if svc, _ := db.GetDesiredService(ctx, "web"); svc.Image != "levelrail/web:1" {
+		t.Fatalf("image changed to %q", svc.Image)
+	}
+}
+
+// A requester deleted while the approval waited gets it rejected, not run.
+func TestApprovalRejectedWhenRequesterDeleted(t *testing.T) {
+	rt, db, _, approver := newProtectedSafetyRouter(t, nil)
+	ctx := context.Background()
+	u := storeUserWithAbilitiesForTest(t, db, "del@example.com", []string{AbilityRead, AbilityDeploy})
+	id := pendingApprovalID(t, rt, sessionCookieForTest(t, rt, u.ID), `{"image":"levelrail/web:2","confirm":true}`)
+	if err := db.DeleteUser(ctx, u.ID); err != nil {
+		t.Fatal(err)
+	}
+	if rec := serve(rt, authedRequest(t, approver, http.MethodPost, "/api/v1/deploy-approvals/"+id+"/approve", "")); rec.Code != http.StatusConflict {
+		t.Fatalf("approve = %d %s, want 409", rec.Code, rec.Body.String())
+	}
+	if a, _ := db.GetDeployApproval(ctx, id); a.Status != store.DeployApprovalStatusRejected {
+		t.Fatalf("status = %q, want rejected", a.Status)
+	}
+}

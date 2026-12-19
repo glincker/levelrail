@@ -397,9 +397,12 @@ func (rt *Router) approvalHuman(ctx context.Context, actorType, actorID string) 
 
 const requesterLostDeployReason = "the person who requested this deploy no longer has deploy access to the app, so it was not run"
 
+var errRequesterLostAccess = &deployApprovalDecisionError{http.StatusConflict, requesterLostDeployReason}
+
 // requesterMayStillDeploy rechecks a user or token requester at release time, so access
 // removed while a deploy waited is honoured. Other requester types are not rechecked here.
-func (rt *Router) requesterMayStillDeploy(ctx context.Context, service, reqType, reqID string) (bool, error) {
+// strict closes the gap for a deleted user or purged token; only an ownerless CI token is exempt.
+func (rt *Router) requesterMayStillDeploy(ctx context.Context, service, reqType, reqID string, strict, ownerless bool) (bool, error) {
 	if reqType != store.PrincipalTypeUser && reqType != store.PrincipalTypeToken {
 		return true, nil
 	}
@@ -413,15 +416,19 @@ func (rt *Router) requesterMayStillDeploy(ctx context.Context, service, reqType,
 	if err != nil {
 		return false, fmt.Errorf("load app for requester recheck: %w", err)
 	}
-	// A purged token or deleted user has no live grant to recheck; existing flows let a person decide those.
+	// A freeze release parks under the requester and is rechecked at approval, so only strict callers refuse the gone.
+	gone := false
 	if reqType == store.PrincipalTypeToken {
 		if _, err := rt.tokens.GetAPITokenByID(ctx, reqID); errors.Is(err, store.ErrAPITokenNotFound) {
-			return true, nil
+			gone = true
 		}
 	} else if rt.auth != nil {
 		if _, err := rt.auth.GetUserByID(ctx, reqID); errors.Is(err, store.ErrUserNotFound) {
-			return true, nil
+			gone = true
 		}
+	}
+	if gone {
+		return !strict || ownerless, nil
 	}
 	s := store.AppAutoPromote{AppName: service, TargetApp: service, EnabledByType: reqType, EnabledByID: reqID}
 	return rt.autoPromoteAllowed(ctx, s, svc.EnvironmentID)
@@ -552,6 +559,14 @@ func (rt *Router) applyAndDecideApproval(ctx context.Context, a store.DeployAppr
 	if gate.multi {
 		rt.auditRelease(ctx, a, deciderType, deciderID, err)
 	}
+	if errors.Is(err, errRequesterLostAccess) {
+		// Reopening it would let a later approve run it once the requester is deleted.
+		rt.releaseApprovalClaim(ctx, a.ID, claimedAt, "requester lost access")
+		if _, rerr := rt.rejectApproval(context.WithoutCancel(ctx), a.ID, "system", "system", "system", requesterLostDeployReason); rerr != nil {
+			rt.logger.Warn("api: close approval of a requester without access failed", slog.String("id", a.ID), slog.String("error", rerr.Error()))
+		}
+		return deployApprovalDecisionResponse{}, err
+	}
 	if err != nil {
 		rt.releaseApprovalClaim(ctx, a.ID, claimedAt, "apply failed: "+err.Error())
 		return deployApprovalDecisionResponse{}, err
@@ -587,13 +602,13 @@ func (rt *Router) applyClaimedApproval(ctx context.Context, a store.DeployApprov
 	}
 	if a.Action != store.DeployApprovalActionMoveApp && a.Action != store.DeployApprovalActionMoveDatabase &&
 		a.Action != store.DeployApprovalActionDeleteApp && a.Action != store.DeployApprovalActionRestoreApp {
-		ok, err := rt.requesterMayStillDeploy(ctx, a.ServiceName, a.RequestedByType, a.RequestedBy)
+		ownerless := a.RequesterRecorded && a.RequesterUserID == "" && a.RequestedByType == store.PrincipalTypeToken
+		ok, err := rt.requesterMayStillDeploy(ctx, a.ServiceName, a.RequestedByType, a.RequestedBy, true, ownerless)
 		if err != nil {
 			return deployApprovalDecisionResponse{}, fmt.Errorf("api: approve deploy approval: %w", err)
 		}
 		if !ok {
-			rt.failAwaitingAttempt(ctx, a, requesterLostDeployReason)
-			return deployApprovalDecisionResponse{}, &deployApprovalDecisionError{http.StatusConflict, requesterLostDeployReason}
+			return deployApprovalDecisionResponse{}, errRequesterLostAccess
 		}
 	}
 	if a.Action == store.DeployApprovalActionMoveApp || a.Action == store.DeployApprovalActionMoveDatabase {

@@ -341,7 +341,7 @@ func isSystemDeployOrigin(origin string) bool {
 // parkFreezeReleaseIfProtected files a freeze-held git deploy for approval under whoever started it.
 // It returns nil to go on deploying, or a deploy sentinel that ends or defers the held attempt.
 func (rt *Router) parkFreezeReleaseIfProtected(ctx context.Context, a store.DeployAttempt, req deploy.HeldRequest) error {
-	ok, err := rt.requesterMayStillDeploy(ctx, a.ServiceName, req.RequestedByType, req.RequestedBy)
+	ok, err := rt.requesterMayStillDeploy(ctx, a.ServiceName, req.RequestedByType, req.RequestedBy, false, false)
 	if err != nil {
 		return fmt.Errorf("%w: requester access could not be checked", deploy.ErrDeferred)
 	}
