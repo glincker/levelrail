@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/githubapp"
 	"github.com/glincker/levelrail/internal/spec"
@@ -1228,7 +1229,7 @@ func TestResolveGitSourceDeployToken_FallsBackToGitHubAppToken(t *testing.T) {
 // TestHandleGitPushWebhook_ServicesSpec_BindMountRefusalRecorded checks a refused bind mount shows in the deploy history with the root deploy route.
 func TestHandleGitPushWebhook_ServicesSpec_BindMountRefusalRecorded(t *testing.T) {
 	rt, fb, db := siblingFanoutFixture(t, "", false)
-	fb.multiErr = fmt.Errorf("service %q declares a host bind mount: %w", "web", deploy.ErrBindMountRefused)
+	fb.multiErr = fmt.Errorf("service %q declares a host bind mount, needs a root API deploy (POST /api/v1/apps/{name}/deploy-spec): %w", "web", deploy.ErrBindMountRefused)
 	rec := pushSiblingFanout(rt)
 	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "/api/v1/apps/{name}/deploy-spec") {
 		t.Fatalf("status = %d body = %q, want 409 naming the root deploy route", rec.Code, rec.Body.String())
@@ -1261,5 +1262,76 @@ func TestHandleGitPushWebhook_ProcfileFanout_SiblingInOtherEnvironmentRefused(t 
 	}
 	if fb.multiCalls != 0 || fb.calls != 0 {
 		t.Errorf("multiCalls = %d, calls = %d, want nothing deployed", fb.multiCalls, fb.calls)
+	}
+}
+
+// expandingBuilder stands in for compose expansion: it reports extra resolved names to CheckServices before delegating.
+type expandingBuilder struct {
+	*fakeBuilder
+	extra []string
+}
+
+func (b *expandingBuilder) DeploySpec(ctx context.Context, req deploy.MultiRequest, progress func(string, build.ProgressEvent)) ([]deploy.ServiceOutcome, error) {
+	if req.CheckServices != nil {
+		names := []string{req.AppName + "-web"}
+		for _, e := range b.extra {
+			names = append(names, req.AppName+"-"+e)
+		}
+		if err := req.CheckServices(ctx, names); err != nil {
+			return nil, fmt.Errorf("deploy: %w: %w", deploy.ErrServicesRefused, err)
+		}
+	}
+	return b.fakeBuilder.DeploySpec(ctx, req, progress)
+}
+
+// TestHandleGitPushWebhook_ServicesSpec_ComposeExpandedSiblingRefused checks a name that only appears after compose expansion is gated.
+func TestHandleGitPushWebhook_ServicesSpec_ComposeExpandedSiblingRefused(t *testing.T) {
+	cases := map[string]struct {
+		sibEnv string
+		freeze bool
+		want   string
+	}{
+		"other environment": {sibEnv: "env_prod", want: `service "web-cache" is in a different environment`},
+		"frozen":            {freeze: true, want: `service "web-cache" is frozen`},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			rt, fb, db := siblingFanoutFixture(t, "", false)
+			ctx := context.Background()
+			seedApp(t, db, "web-cache")
+			if tc.sibEnv != "" {
+				if err := db.SetServiceEnvironment(ctx, "web-cache", tc.sibEnv); err != nil {
+					t.Fatalf("tag sibling: %v", err)
+				}
+			}
+			if tc.freeze {
+				if _, err := db.ReplaceDeployFreezeWindows(ctx, store.DeployFreezeScopeApp("web-cache"), []store.DeployFreezeWindow{{Cron: "* * * * *", Duration: time.Hour, Timezone: "UTC", Reason: "test"}}); err != nil {
+					t.Fatalf("seed freeze: %v", err)
+				}
+			}
+			rt.deploySafety = db
+			rt.builder = &expandingBuilder{fakeBuilder: fb, extra: []string{"cache"}}
+			gs, err := db.GetGitSource(ctx, "web")
+			if err != nil {
+				t.Fatalf("load git source: %v", err)
+			}
+			status, msg := rt.deployFromGitSource(ctx, "web", *gs, "sha1", "sha1", nil)
+			if status != http.StatusConflict || !strings.Contains(msg, tc.want) {
+				t.Fatalf("status = %d body = %q, want 409 containing %q", status, msg, tc.want)
+			}
+			if fb.multiCalls != 0 || fb.calls != 0 {
+				t.Errorf("multiCalls = %d, calls = %d, want nothing deployed", fb.multiCalls, fb.calls)
+			}
+		})
+	}
+}
+
+// TestHandleGitPushWebhook_ServicesSpec_ComposeExpandedAbsentProceeds checks a normal compose push still deploys.
+func TestHandleGitPushWebhook_ServicesSpec_ComposeExpandedAbsentProceeds(t *testing.T) {
+	rt, fb, _ := siblingFanoutFixture(t, "", false)
+	rt.builder = &expandingBuilder{fakeBuilder: fb, extra: []string{"cache"}}
+	rec := pushSiblingFanout(rt)
+	if rec.Code == http.StatusConflict || fb.multiCalls != 1 {
+		t.Fatalf("status = %d multiCalls = %d body = %q, want the fan-out to run", rec.Code, fb.multiCalls, rec.Body.String())
 	}
 }

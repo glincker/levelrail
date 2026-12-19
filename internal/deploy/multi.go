@@ -60,6 +60,9 @@ type MultiRequest struct {
 	// Webhook, preview and other unattended paths leave it false, so a spec
 	// carrying a hostPath volume is refused before anything is written.
 	AllowBindMounts bool
+	// CheckServices, when set, sees every service name about to be deployed (after Procfile
+	// detection and compose expansion) before anything is written; an error aborts the spec.
+	CheckServices func(ctx context.Context, names []string) error
 }
 
 // ServiceOutcome is one service's own fan-out result: Image is set on
@@ -84,6 +87,9 @@ var (
 	ErrBindMountRefused = errors.New("host bind mount needs a root deploy")
 	ErrBindMountPath    = errors.New("host bind mount path refused")
 )
+
+// ErrServicesRefused marks a spec stopped by MultiRequest.CheckServices.
+var ErrServicesRefused = errors.New("services refused")
 
 // DeploySpec fans out req into N independent Deploy calls, one per
 // service key, under one store.App (created if AppName has none yet,
@@ -126,6 +132,21 @@ func (p *Pipeline) DeploySpec(ctx context.Context, req MultiRequest, progress fu
 	}
 	for _, warning := range healthWarnings {
 		p.logger.Warn("deploy: compose healthcheck not translatable to a readiness probe", slog.String("app", req.AppName), slog.String("detail", warning))
+	}
+
+	if req.CheckServices != nil {
+		names := make([]string, 0, len(req.Services))
+		for key := range req.Services {
+			if req.SingleServiceName != "" {
+				names = append(names, req.SingleServiceName)
+				continue
+			}
+			names = append(names, req.AppName+"-"+key)
+		}
+		sort.Strings(names)
+		if err := req.CheckServices(ctx, names); err != nil {
+			return nil, fmt.Errorf("deploy: app %q: %w: %w", req.AppName, ErrServicesRefused, err)
+		}
 	}
 
 	appID, err := p.ensureApp(ctx, req.AppName, req.ProjectID, req.AuthorizeProject)

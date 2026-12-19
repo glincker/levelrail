@@ -563,7 +563,7 @@ func (rt *Router) deployFromGitSourceInner(ctx context.Context, name string, gs 
 			rt.recordRefusedDeploy(ctx, name, commitLabel, existing, source, reason)
 			return http.StatusConflict, reason + "\n"
 		}
-		failed, warnings, refusal := rt.deployServicesSpecFanout(ctx, appName, gs, sourceDir, commitLabel)
+		failed, warnings, refusal := rt.deployServicesSpecFanout(ctx, name, appName, existing.EnvironmentID, gs, sourceDir, commitLabel)
 		if refusal != "" {
 			rt.recordRefusedDeploy(ctx, name, commitLabel, existing, source, refusal)
 			return http.StatusConflict, refusal + "\n"
@@ -829,15 +829,24 @@ func (rt *Router) procfileFanout(ctx context.Context, existing *store.DesiredSer
 
 // Routes a webhook push through the same DeploySpec fan-out as the manual deploy-spec API.
 // appName matches DeploySpec's default so a push reuses the existing app group. Returns the failed key count.
-// A non-empty refusal means a bind mount was refused and nothing was deployed.
-func (rt *Router) deployServicesSpecFanout(ctx context.Context, appName string, gs store.GitSource, sourceDir, commitSHA string) (int, []string, string) {
+// A non-empty refusal means a bind mount or a sibling check refused it and nothing was deployed.
+// The sibling check runs on the final names, after compose expansion, so a compose file cannot reach an unchecked service.
+func (rt *Router) deployServicesSpecFanout(ctx context.Context, owner, appName, ownerEnv string, gs store.GitSource, sourceDir, commitSHA string) (int, []string, string) {
 	progress := func(serviceKey string, ev build.ProgressEvent) {
 		rt.logger.Info("api: git push webhook: services fan-out build progress", slog.String("app_name", appName), slog.String("service_key", serviceKey), slog.String("step", ev.Step), slog.Bool("completed", ev.Completed), slog.String("error", ev.Error))
 	}
 
+	var siblingReason string
 	outcomes, err := rt.builder.DeploySpec(ctx, deploy.MultiRequest{
-		AppName:       appName,
-		Services:      gs.Services,
+		AppName:  appName,
+		Services: gs.Services,
+		CheckServices: func(ctx context.Context, names []string) error {
+			siblingReason = rt.siblingNamesRefusal(ctx, owner, ownerEnv, names)
+			if siblingReason != "" {
+				return errors.New(siblingReason)
+			}
+			return nil
+		},
 		SourceDir:     sourceDir,
 		CommitSHA:     commitSHA,
 		ImageRepoBase: appName,
@@ -845,8 +854,11 @@ func (rt *Router) deployServicesSpecFanout(ctx context.Context, appName string, 
 	}, progress)
 	if err != nil {
 		rt.logger.Error("api: git push webhook: services fan-out failed", slog.String("app_name", appName), slog.String("error", err.Error()))
+		if errors.Is(err, deploy.ErrServicesRefused) && siblingReason != "" {
+			return 0, nil, siblingReason
+		}
 		if errors.Is(err, deploy.ErrBindMountRefused) || errors.Is(err, deploy.ErrBindMountPath) {
-			return 0, nil, err.Error() + "; deploy them with a root API deploy (POST /api/v1/apps/{name}/deploy-spec)"
+			return 0, nil, err.Error()
 		}
 		return max(len(gs.Services), 1), nil, ""
 	}
@@ -914,7 +926,16 @@ func (rt *Router) siblingRefusal(ctx context.Context, owner, appName, ownerEnv s
 			services = procSvcs
 		}
 	}
-	for _, sib := range specServiceNames(appName, "", services) {
+	return rt.siblingNamesRefusal(ctx, owner, ownerEnv, specServiceNames(appName, "", services))
+}
+
+// siblingNamesRefusal checks resolved service names: the owner and absent rows are skipped,
+// another environment, a freeze or a failed lookup refuses.
+func (rt *Router) siblingNamesRefusal(ctx context.Context, owner, ownerEnv string, names []string) string {
+	if rt.apps == nil {
+		return ""
+	}
+	for _, sib := range names {
 		if sib == owner {
 			continue
 		}

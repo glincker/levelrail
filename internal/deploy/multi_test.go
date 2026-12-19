@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -773,5 +774,38 @@ func TestDeploySpec_HostPathBindMountGate(t *testing.T) {
 				t.Errorf("app row written before refusal")
 			}
 		})
+	}
+}
+
+// TestDeploySpec_CheckServices_SeesExpandedNamesAndStopsBeforeWrites checks the hook gets the compose-expanded names and a refusal writes nothing.
+func TestDeploySpec_CheckServices_SeesExpandedNamesAndStopsBeforeWrites(t *testing.T) {
+	sourceDir := t.TempDir()
+	writeComposeFixture(t, sourceDir, "docker-compose.yml", `
+services:
+  web:
+    build: ./web
+  redis:
+    image: redis:7
+`)
+	apps := newFakeAppStore()
+	p := New(&fakeBuilder{result: &build.Result{Tag: "irrelevant:sha"}}, &fakeServiceStore{}, WithAppStore(apps))
+	var seen []string
+	_, err := p.DeploySpec(context.Background(), MultiRequest{
+		AppName:   "myapp",
+		Services:  map[string]spec.Service{"stack": {Build: spec.Build{Type: spec.BuildCompose, Path: "docker-compose.yml"}}},
+		SourceDir: sourceDir, CommitSHA: "abc123", ImageRepoBase: "levelrail/myapp",
+		CheckServices: func(_ context.Context, names []string) error {
+			seen = names
+			return errors.New("nope")
+		},
+	}, nil)
+	if !errors.Is(err, ErrServicesRefused) {
+		t.Fatalf("error = %v, want ErrServicesRefused", err)
+	}
+	if want := []string{"myapp-redis", "myapp-web"}; !slices.Equal(seen, want) {
+		t.Errorf("names = %v, want %v", seen, want)
+	}
+	if len(apps.apps) != 0 {
+		t.Errorf("apps = %v, want no app created", apps.apps)
 	}
 }
