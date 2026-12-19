@@ -37,6 +37,7 @@ import { PageBanner } from '../PageBanner'
 import { HelpLink } from '../HelpLink'
 import { AddServerBar } from './AddServerBar'
 import { OrbitScene, type OrbitRiderKind } from './OrbitScene'
+import { ConnectCompanion } from './ConnectCompanion'
 import { withLocalNodeRow } from './localNodeRow'
 import type { NodeResource } from '../../types/nodeDetail'
 import type { NodeResourceUsage } from '../../types/fleetResourceUsage'
@@ -205,7 +206,6 @@ export function NodeListView({
 }) {
   const { t } = useTranslation('nodes')
   const solo = nodes.every((n) => n.is_local)
-  const size = solo ? 'hero' : 'compact'
   const {
     setContainer: setListContainer,
     hintOpen,
@@ -239,10 +239,23 @@ export function NodeListView({
   // The param is consumed right away; this state keeps the row marked for a while after.
   const [focusedId, setFocusedId] = useState<string | undefined>()
   const [seenFocus, setSeenFocus] = useState<string | undefined>()
-  if (focusId && focusId !== seenFocus) {
+  // A cold load takes the id only once its row exists, so scroll and highlight follow the rows.
+  if (!focusId && seenFocus) {
+    setSeenFocus(undefined)
+  } else if (
+    focusId &&
+    focusId !== seenFocus &&
+    nodes.some((n) => n.id === focusId)
+  ) {
     setSeenFocus(focusId)
     setFocusedId(focusId)
   }
+  const pickRider = (kind: OrbitRiderKind, brand: BrandIconName) => {
+    if (kind === 'cluster') onNavigate?.('/clusters')
+    else if (kind === 'builder') openBuilder()
+    else openWizard(RIDER_PRESELECT[brand])
+  }
+  const showCompanion = solo && nodes.length > 0
 
   useEffect(() => {
     if (!focusedId) return
@@ -291,34 +304,51 @@ export function NodeListView({
               </Button>
             </>
           }
-          size={size}
+          size="compact"
         />
       </div>
-      {solo ? (
+      {nodes.length === 0 ? (
         <EmptyHero
           onAdd={openWizard}
           onBuilder={openBuilder}
           onNavigate={onNavigate}
         />
       ) : null}
+      {nodes.length > 0 ? (
+        <div className="@container flex flex-col gap-(--glinr-page-gap)">
+          <div
+            className={
+              showCompanion
+                ? 'grid items-start gap-(--glinr-page-gap) @5xl:grid-cols-[minmax(0,1fr)_21rem]'
+                : undefined
+            }
+          >
+            <div className="min-w-0">
+              <ListKeyboardHint open={hintOpen} onClose={closeHint} />
+              <div ref={setListContainer} className="min-w-0">
+                <NodesTable
+                  nodes={nodes}
+                  usageByNodeId={usageByNodeId}
+                  counts={counts}
+                  focusedId={focusedId}
+                />
+              </div>
+            </div>
+            {showCompanion ? (
+              <ConnectCompanion
+                onAdd={() => openWizard()}
+                onCloud={() => onNavigate?.('/settings/node-providers')}
+                onPick={pickRider}
+              />
+            ) : null}
+          </div>
+        </div>
+      ) : null}
       <BuildersSection addOpen={builderOpen} onAddOpenChange={setBuilderOpen} />
       <PendingJoinTokensCard />
       <NodeVersionSkewCard />
       <NodeCertificatesCard />
       <BuildStrainSuggestion nodes={nodes} />
-      {nodes.length > 0 ? (
-        <>
-          <ListKeyboardHint open={hintOpen} onClose={closeHint} />
-          <div ref={setListContainer} className="min-w-0">
-            <NodesTable
-              nodes={nodes}
-              usageByNodeId={usageByNodeId}
-              counts={counts}
-              focusedId={focusedId}
-            />
-          </div>
-        </>
-      ) : null}
       {nodes.length > 0 && !solo ? <NodePoolsCard /> : null}
       <ZoneSpreadCard />
       <LazyNodeDomainsCard />

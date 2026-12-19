@@ -1544,5 +1544,10 @@
     "buildHint": "Images auf einer separaten Maschine bauen. Öffnet die Builder-Einrichtung.",
     "k8sTitle": "Kubernetes-Cluster verbinden",
     "k8sHint": "Einen vorhandenen Cluster verwalten lassen."
+  },
+  "companion": {
+    "title": "Weitere Server verbinden",
+    "dismiss": "Dieses Panel ausblenden",
+    "label": "Weitere Server verbinden"
   }
 }

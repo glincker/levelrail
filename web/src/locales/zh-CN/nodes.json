@@ -1528,5 +1528,10 @@
     "buildHint": "在单独的机器上构建镜像。将打开构建器设置。",
     "k8sTitle": "连接 Kubernetes 集群",
     "k8sHint": "将现有集群纳入管理。"
+  },
+  "companion": {
+    "title": "连接更多服务器",
+    "dismiss": "隐藏此面板",
+    "label": "连接更多服务器的方式"
   }
 }

@@ -48,7 +48,7 @@ function node(over: Partial<NodeResource>): NodeResource {
 const none = new Map()
 
 describe('NodeListView', () => {
-  it('shows the hero banner with Add server actions when this server is the only node', () => {
+  it('shows the slim header, the server table and the connect companion for a lone local server', () => {
     render(
       <NodeListView
         nodes={[node({ is_local: true })]}
@@ -57,14 +57,22 @@ describe('NodeListView', () => {
         counts={none}
       />,
     )
-    expect(screen.getByTestId('page-banner-full')).toBeTruthy()
-    expect(screen.getAllByRole('button', { name: 'Add server' })).toHaveLength(
-      2,
+    expect(screen.getByTestId('page-banner-compact')).toBeTruthy()
+    expect(screen.getByTestId('nodes-table')).toBeTruthy()
+    expect(screen.getAllByText('Connect more servers').length).toBeGreaterThan(
+      0,
     )
-    expect(screen.getByText('Connect your first server')).toBeTruthy()
     expect(wizardProps.open).toBe(false)
     fireEvent.click(screen.getAllByRole('button', { name: 'Add server' })[0]!)
     expect(wizardProps.open).toBe(true)
+  })
+
+  it('shows the full connect scene only when there is no server at all', () => {
+    render(
+      <NodeListView nodes={[]} total={0} usageByNodeId={none} counts={none} />,
+    )
+    expect(screen.getByText('Connect your first server')).toBeTruthy()
+    expect(screen.queryByTestId('nodes-table')).toBeNull()
   })
 
   it('switches to the compact banner once a remote node exists', () => {

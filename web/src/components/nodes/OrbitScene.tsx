@@ -115,6 +115,8 @@ const ENTER_DELAY = [
 interface OrbitSceneProps {
   /** Show the Mac builder rider only when the server offers a macOS command. */
   showMac?: boolean
+  /** compact drops the outer ring for a small companion panel. */
+  size?: 'full' | 'compact'
   onPick: (kind: OrbitRiderKind, brand: BrandIconName) => void
   className?: string
 }
@@ -123,6 +125,7 @@ export function OrbitScene({
   onPick,
   className,
   showMac = false,
+  size = 'full',
 }: OrbitSceneProps) {
   const { t } = useTranslation('nodes')
   let index = 0
@@ -138,7 +141,7 @@ export function OrbitScene({
     >
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 overflow-hidden rounded-(--glinr-radius-card) bg-background"
+        className="absolute inset-0 -z-10 [mask-image:radial-gradient(closest-side,black_45%,transparent_100%)]"
       >
         <div className="orbit-star-drift-1 absolute -inset-20 bg-[radial-gradient(var(--glinr-star)_1px,transparent_1px)] bg-size-[64px_32px]" />
         <div className="orbit-star-drift-2 absolute -inset-20 bg-[radial-gradient(var(--glinr-star)_1px,transparent_1px)] bg-size-[32px_32px] bg-position-[13px_7px] opacity-60" />
@@ -159,84 +162,86 @@ export function OrbitScene({
         </div>
       </div>
 
-      {RINGS.map((ring) => (
-        <div
-          key={ring.key}
-          className={cn(
-            'group/ring pointer-events-none absolute inset-0 m-auto rounded-full border border-border/40',
-            ring.box,
-            ring.spin,
-          )}
-        >
-          {ring.riders.map((rider, i) => {
-            if (rider.kind === 'builder' && !showMac) return null
-            const delay = ENTER_DELAY[index++ % ENTER_DELAY.length]
-            return (
-              <div
-                key={rider.brand}
-                className={cn(
-                  'pointer-events-none absolute inset-0',
-                  ring.arms[i],
-                )}
-              >
-                {ring.lines && (
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 100 100"
-                    className="absolute inset-0 size-full overflow-visible"
-                  >
-                    <path
-                      d="M50 0 L50 50"
-                      pathLength={1}
-                      className="orbit-line-draw fill-none stroke-glinr-accent/40 stroke-[0.4] [stroke-dasharray:1] [stroke-dashoffset:1]"
-                    />
-                    <circle r="0.9" className="orbit-pulse fill-glinr-accent">
-                      <animateMotion
-                        dur="3s"
-                        begin={`-${i}s`}
-                        repeatCount="indefinite"
-                        path="M50 2 L50 50"
+      {RINGS.filter((ring) => size === 'full' || ring.key !== 'c').map(
+        (ring) => (
+          <div
+            key={ring.key}
+            className={cn(
+              'group/ring pointer-events-none absolute inset-0 m-auto rounded-full border border-border/40',
+              ring.box,
+              ring.spin,
+            )}
+          >
+            {ring.riders.map((rider, i) => {
+              if (rider.kind === 'builder' && !showMac) return null
+              const delay = ENTER_DELAY[index++ % ENTER_DELAY.length]
+              return (
+                <div
+                  key={rider.brand}
+                  className={cn(
+                    'pointer-events-none absolute inset-0',
+                    ring.arms[i],
+                  )}
+                >
+                  {ring.lines && (
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 100 100"
+                      className="absolute inset-0 size-full overflow-visible"
+                    >
+                      <path
+                        d="M50 0 L50 50"
+                        pathLength={1}
+                        className="orbit-line-draw fill-none stroke-glinr-accent/40 stroke-[0.4] [stroke-dasharray:1] [stroke-dashoffset:1]"
                       />
-                    </circle>
-                  </svg>
-                )}
-                <span className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 focus-within:z-20 hover:z-20">
-                  <span className={cn('block', ring.counter)}>
-                    <span className={cn('block', ring.upright[i])}>
-                      <button
-                        type="button"
-                        aria-label={t('empty.riderLabel', {
-                          brand: rider.label,
-                        })}
-                        onClick={() => onPick(rider.kind, rider.brand)}
-                        className={cn(
-                          'kit-tile-enter group/rider pointer-events-auto relative grid size-8 place-items-center rounded-full bg-card text-foreground shadow-(--glinr-elev-2) outline-none hover:shadow-(--glinr-elev-3) hover:ring-1 hover:ring-(--glinr-accent-ring) focus-visible:shadow-(--glinr-elev-3) focus-visible:ring-2 focus-visible:ring-(--glinr-accent-ring) @sm:size-10',
-                          delay,
-                        )}
-                      >
-                        <BrandIcon
-                          name={rider.brand}
-                          mono={
-                            rider.brand === 'apple' &&
-                            hasMonoVariant(rider.brand)
-                          }
-                          className="size-4 @sm:size-5"
+                      <circle r="0.9" className="orbit-pulse fill-glinr-accent">
+                        <animateMotion
+                          dur="3s"
+                          begin={`-${i}s`}
+                          repeatCount="indefinite"
+                          path="M50 2 L50 50"
                         />
-                        <span
-                          aria-hidden="true"
-                          className="pointer-events-none absolute top-full left-1/2 mt-1.5 -translate-x-1/2 rounded-full bg-popover px-2 py-0.5 text-xs whitespace-nowrap text-popover-foreground opacity-0 shadow-(--glinr-elev-2) transition-opacity group-hover/rider:opacity-100 group-focus-visible/rider:opacity-100 motion-reduce:transition-none"
+                      </circle>
+                    </svg>
+                  )}
+                  <span className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 focus-within:z-20 hover:z-20">
+                    <span className={cn('block', ring.counter)}>
+                      <span className={cn('block', ring.upright[i])}>
+                        <button
+                          type="button"
+                          aria-label={t('empty.riderLabel', {
+                            brand: rider.label,
+                          })}
+                          onClick={() => onPick(rider.kind, rider.brand)}
+                          className={cn(
+                            'kit-tile-enter group/rider pointer-events-auto relative grid size-8 place-items-center rounded-full bg-card text-foreground shadow-(--glinr-elev-2) outline-none hover:shadow-(--glinr-elev-3) hover:ring-1 hover:ring-(--glinr-accent-ring) focus-visible:shadow-(--glinr-elev-3) focus-visible:ring-2 focus-visible:ring-(--glinr-accent-ring) @sm:size-10',
+                            delay,
+                          )}
                         >
-                          {t('empty.connect')}
-                        </span>
-                      </button>
+                          <BrandIcon
+                            name={rider.brand}
+                            mono={
+                              rider.brand === 'apple' &&
+                              hasMonoVariant(rider.brand)
+                            }
+                            className="size-4 @sm:size-5"
+                          />
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute top-full left-1/2 mt-1.5 -translate-x-1/2 rounded-full bg-popover px-2 py-0.5 text-xs whitespace-nowrap text-popover-foreground opacity-0 shadow-(--glinr-elev-2) transition-opacity group-hover/rider:opacity-100 group-focus-visible/rider:opacity-100 motion-reduce:transition-none"
+                          >
+                            {t('empty.connect')}
+                          </span>
+                        </button>
+                      </span>
                     </span>
                   </span>
-                </span>
-              </div>
-            )
-          })}
-        </div>
-      ))}
+                </div>
+              )
+            })}
+          </div>
+        ),
+      )}
     </div>
   )
 }

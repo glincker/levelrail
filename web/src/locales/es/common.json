@@ -1927,5 +1927,9 @@
       "drift": "Desviaciones abiertas: {{count}}"
     },
     "loadError": "No se pudo cargar el estado de los hubs. Solo se muestra la lista."
+  },
+  "invite": {
+    "minimize": "Minimizar",
+    "expand": "Expandir"
   }
 }

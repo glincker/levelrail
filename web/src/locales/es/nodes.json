@@ -1544,5 +1544,10 @@
     "buildHint": "Compila imágenes en una máquina aparte. Abre la configuración del builder.",
     "k8sTitle": "Conectar un clúster de Kubernetes",
     "k8sHint": "Gestiona un clúster que ya tienes."
+  },
+  "companion": {
+    "title": "Conecta más servidores",
+    "dismiss": "Ocultar este panel",
+    "label": "Formas de conectar más servidores"
   }
 }

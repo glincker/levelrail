@@ -47,7 +47,7 @@ export function BuildersSection({
       {isSuccess && builders.length === 0 ? (
         <Card>
           <CardContent className="flex flex-wrap items-center gap-3">
-            <p className="flex-1 basis-56 text-sm text-muted-foreground">
+            <p className="min-w-0 flex-1 basis-56 truncate text-sm text-muted-foreground">
               {t('builders.empty')}
             </p>
             <span className="flex items-center gap-1.5">
