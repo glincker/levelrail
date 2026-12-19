@@ -397,15 +397,27 @@ func (rt *Router) handleApproveDeployApprovalBatch(w http.ResponseWriter, r *htt
 		}
 	}
 	// Step up for every visible row's app before deciding any row, so a partial grant cannot approve part of a batch.
+	// Each row's scope verdict is computed once and reused, so ownership changing mid-request cannot skip a step-up.
+	type rowScope struct {
+		status int
+		msg    string
+		err    error
+	}
+	verdicts := make([]rowScope, len(pending))
 	checked := map[string]bool{}
-	for _, a := range pending {
-		if a.BatchID != batch || batch == "" || checked[a.ServiceName] {
+	for i, a := range pending {
+		if a.BatchID != batch || batch == "" {
 			continue
 		}
 		if scope != nil {
-			if status, _, serr := rt.approvalScopeStatus(r.Context(), scope, a, AbilityDeploy, abilities); serr == nil && status == http.StatusNotFound {
+			v := &verdicts[i]
+			v.status, v.msg, v.err = rt.approvalScopeStatus(r.Context(), scope, a, AbilityDeploy, abilities)
+			if v.err == nil && v.status == http.StatusNotFound {
 				continue
 			}
+		}
+		if checked[a.ServiceName] {
+			continue
 		}
 		checked[a.ServiceName] = true
 		if !rt.requireApprovalStepUp(w, r, body.StepUp, a.ServiceName, "approve this batch") {
@@ -414,23 +426,23 @@ func (rt *Router) handleApproveDeployApprovalBatch(w http.ResponseWriter, r *htt
 	}
 	out := approvalBatchResult{BatchID: batch, Approved: []deployApprovalResource{}}
 	found := 0
-	for _, a := range pending {
+	for i, a := range pending {
 		if a.BatchID != batch || batch == "" {
 			continue
 		}
 		// Same team check the gate runs for a single approval; rows the caller cannot see stay invisible.
 		if scope != nil {
-			status, msg, serr := rt.approvalScopeStatus(r.Context(), scope, a, AbilityDeploy, abilities)
-			if serr != nil {
-				rt.internalError(w, "api: approve batch: scope check failed", serr)
+			v := verdicts[i]
+			if v.err != nil {
+				rt.internalError(w, "api: approve batch: scope check failed", v.err)
 				return
 			}
-			if status == http.StatusNotFound {
+			if v.status == http.StatusNotFound {
 				continue
 			}
-			if status != 0 {
+			if v.status != 0 {
 				found++
-				out.Failed = append(out.Failed, approvalBatchFailure{ID: a.ID, Error: msg})
+				out.Failed = append(out.Failed, approvalBatchFailure{ID: a.ID, Error: v.msg})
 				continue
 			}
 		}

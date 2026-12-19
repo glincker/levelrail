@@ -5,8 +5,11 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
+
+	"github.com/glincker/levelrail/internal/store"
 )
 
 // grantApprovalStepUp issues a manage grant for each app so a test can decide approvals as that session.
@@ -81,5 +84,28 @@ func TestBatchApprovalNeedsStepUpForEveryApp(t *testing.T) {
 	rec = bulkPromoteRequest(t, rt, cookie, http.MethodPost, path, "")
 	if rec.Code != http.StatusForbidden {
 		t.Fatalf("batch with another app's grant: status = %d, want 403", rec.Code)
+	}
+}
+
+func TestBatchApprovalStepUpCoversEveryVisibleAppAmongHiddenRows(t *testing.T) {
+	f := newTeamFixture(t)
+	ctx := context.Background()
+	const batch = "batch_mixed"
+	for id, app := range map[string]string{"appr_mix_a": appA, "appr_mix_a2": appA2, "appr_mix_b": appB} {
+		if err := f.db.SaveDeployApproval(ctx, store.DeployApproval{ID: id, ServiceName: app, Action: "deploy", Image: "nginx:2", BatchID: batch,
+			Status: store.DeployApprovalStatusPending, CreatedAt: "2026-10-01T00:00:00Z", ExpiresAt: "2099-01-01T00:00:00Z"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	admin := f.cookies[store.TeamRoleAdmin]
+	f.rt.envProtect.grants.issue(admin.Value, f.members[store.TeamRoleAdmin].ID, stepUpActionManage, appA, stepUpMethodPassword, time.Minute, time.Now())
+	code, body := teamDo(t, f.rt, http.MethodPost, "/api/v1/deploy-approvals/batches/"+batch+"/approve", "", withCookie(admin))
+	if code != http.StatusForbidden || !strings.Contains(body, errCodeStepUpRequired) {
+		t.Fatalf("partial grant batch: status = %d, body = %s, want 403 %s", code, body, errCodeStepUpRequired)
+	}
+	for _, id := range []string{"appr_mix_a", "appr_mix_a2", "appr_mix_b"} {
+		if a, err := f.db.GetDeployApproval(ctx, id); err != nil || a.Status != store.DeployApprovalStatusPending {
+			t.Fatalf("approval %s decided or unreadable: %+v, %v", id, a, err)
+		}
 	}
 }
