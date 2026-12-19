@@ -140,3 +140,50 @@ func TestDeployApprovalTokenStepUpProofIsVerified(t *testing.T) {
 		t.Fatalf("token without a proof: status = %d, body = %s", rec.Code, rec.Body.String())
 	}
 }
+
+func TestBatchApprovalVerifiesProofOncePerRequest(t *testing.T) {
+	rt, db := newTestRouter(t)
+	admin := loginTestSession(t, rt, db)
+	adminID, _ := rt.currentSessionUserID(authedRequest(t, admin, http.MethodGet, "/api/v1/apps", ""))
+	ctx := context.Background()
+	const batch = "batch_once"
+	for id, app := range map[string]string{"appr_once_a": "app-a", "appr_once_b": "app-b", "appr_once_c": "app-c"} {
+		if err := db.SaveDeployApproval(ctx, store.DeployApproval{ID: id, ServiceName: app, Action: "deploy", Image: "nginx:2", BatchID: batch,
+			Status: store.DeployApprovalStatusPending, CreatedAt: "2026-10-01T00:00:00Z", ExpiresAt: "2099-01-01T00:00:00Z"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	plain := "batch-once-token"
+	if err := db.SaveAPIToken(ctx, store.APIToken{ID: "tok_once", Name: "once", TokenHash: hashToken(plain), Abilities: []string{AbilityRead, AbilityDeploy}, OwnerUserID: adminID}); err != nil {
+		t.Fatal(err)
+	}
+	do := func(body string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/deploy-approvals/batches/"+batch+"/approve", strings.NewReader(body))
+		req.Header.Set("Authorization", "Bearer "+plain)
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, req)
+		return rec
+	}
+	count := func(action string) int {
+		rows, err := db.ListAuditEntries(ctx, 100, nil, store.AuditEntryFilter{Action: action})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return len(rows)
+	}
+	if rec := do(`{"step_up":{"method":"password","password":"wrong-password"}}`); rec.Code != http.StatusForbidden {
+		t.Fatalf("wrong proof: status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	if n := count(auditActionStepUpFailed); n != 1 {
+		t.Fatalf("failed attempts = %d, want 1", n)
+	}
+	if a, err := db.GetDeployApproval(ctx, "appr_once_a"); err != nil || a.Status != store.DeployApprovalStatusPending {
+		t.Fatalf("wrong proof decided a row: %+v, %v", a, err)
+	}
+	if rec := do(`{"step_up":{"method":"password","password":"` + testAdminPassword + `"}}`); rec.Code != http.StatusOK {
+		t.Fatalf("right proof: status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	if n := count(auditActionStepUpVerified); n != 1 {
+		t.Fatalf("verifications for a 3 app batch = %d, want 1", n)
+	}
+}

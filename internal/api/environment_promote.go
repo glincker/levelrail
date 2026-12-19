@@ -405,6 +405,8 @@ func (rt *Router) handleApproveDeployApprovalBatch(w http.ResponseWriter, r *htt
 	}
 	verdicts := make([]rowScope, len(pending))
 	checked := map[string]bool{}
+	// A sent proof is verified once for the whole batch: a grant must not stand in for it, and one request is one attempt.
+	proofVerified := false
 	for i, a := range pending {
 		if a.BatchID != batch || batch == "" {
 			continue
@@ -420,9 +422,13 @@ func (rt *Router) handleApproveDeployApprovalBatch(w http.ResponseWriter, r *htt
 			continue
 		}
 		checked[a.ServiceName] = true
-		if !rt.requireApprovalStepUp(w, r, body.StepUp, a.ServiceName, "approve this batch") {
+		if proofVerified {
+			continue
+		}
+		if !rt.requireApprovalStepUp(w, r, body.StepUp, a.ServiceName, "approve this batch", body.StepUp.empty()) {
 			return
 		}
+		proofVerified = !body.StepUp.empty()
 	}
 	out := approvalBatchResult{BatchID: batch, Approved: []deployApprovalResource{}}
 	found := 0

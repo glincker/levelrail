@@ -49,3 +49,10 @@ func TestDeployApprovalsStepUp(t *testing.T) {
 		t.Fatalf("body = %q", bodies[1])
 	}
 }
+
+func TestApprovalStepUpHintSessionOnly(t *testing.T) {
+	err := approvalStepUpHint(&apiclient.APIError{StatusCode: http.StatusForbidden, Code: "step_up_session_only", Message: "needs a token that belongs to a user"})
+	if !strings.Contains(err.Error(), "this token has no owner") {
+		t.Fatalf("hint missing: %v", err)
+	}
+}

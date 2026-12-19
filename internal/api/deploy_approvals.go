@@ -422,13 +422,13 @@ func (rt *Router) loadDecidableApproval(w http.ResponseWriter, r *http.Request, 
 // dashboard session. API tokens are exempt: the bearer token is the
 // credential the CLI and automation already hold, and they cannot answer a dialog.
 // A proof a token caller does send is still verified, never silently dropped.
-func (rt *Router) requireApprovalStepUp(w http.ResponseWriter, r *http.Request, proof *stepUpProof, app, doing string) bool {
+func (rt *Router) requireApprovalStepUp(w http.ResponseWriter, r *http.Request, proof *stepUpProof, app, doing string, useGrant bool) bool {
 	if _, ok := rt.currentSessionUserID(r); !ok {
 		if _, pinned := rt.currentPinnedSession(r); !pinned && proof.empty() {
 			return true
 		}
 	}
-	_, ok := rt.stepUpOwner(w, r, proof, app, doing, "this decision")
+	_, ok := rt.stepUpOwnerWith(w, r, proof, app, doing, "this decision", useGrant)
 	return ok
 }
 
@@ -460,7 +460,7 @@ func (rt *Router) handleApproveDeployApproval(w http.ResponseWriter, r *http.Req
 			return
 		}
 	}
-	if !rt.requireApprovalStepUp(w, r, body.StepUp, a.ServiceName, "approve this deploy") {
+	if !rt.requireApprovalStepUp(w, r, body.StepUp, a.ServiceName, "approve this deploy", true) {
 		return
 	}
 	deciderType, deciderID, deciderName, _ := rt.currentActor(r)
@@ -715,7 +715,7 @@ func (rt *Router) handleRejectDeployApproval(w http.ResponseWriter, r *http.Requ
 			return
 		}
 	}
-	if !rt.requireApprovalStepUp(w, r, req.StepUp, a.ServiceName, "reject this deploy") {
+	if !rt.requireApprovalStepUp(w, r, req.StepUp, a.ServiceName, "reject this deploy", true) {
 		return
 	}
 

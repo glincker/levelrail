@@ -10,6 +10,9 @@ import (
 	"github.com/glincker/levelrail/internal/apiclient"
 )
 
+// stepUpSessionOnlyCode is the server code for a token that has no owner to verify.
+const stepUpSessionOnlyCode = "step_up_session_only"
+
 const stepUpFlagHelp = "ask for your password (no echo) and send it as a step-up proof for protected approvals"
 
 // approvalStepUpHint points at --step-up when the server wants a fresh sign in check.
@@ -17,6 +20,9 @@ func approvalStepUpHint(err error) error {
 	var apiErr *apiclient.APIError
 	if errors.As(err, &apiErr) && apiErr.Code == apiclient.StepUpRequiredCode {
 		return fmt.Errorf("%w (this decision needs a fresh sign in check: rerun with --step-up)", err)
+	}
+	if errors.As(err, &apiErr) && apiErr.Code == stepUpSessionOnlyCode {
+		return fmt.Errorf("%w (this token has no owner, step-up needs a signed in session or an owned token)", err)
 	}
 	return err
 }
