@@ -601,7 +601,9 @@ func (rt *Router) startBranchClone(row store.DatabaseBranch, engine string) {
 func (rt *Router) discardBranchDatabase(ctx context.Context, name, nodeID string) {
 	ctx = context.WithoutCancel(ctx)
 	if err := rt.databases.DeleteDesiredDatabase(ctx, name); err != nil {
+		// Keep the volume while the row stays, or the database would point at nothing.
 		rt.logger.Warn("api: discard branch database failed", slog.String("name", name), slog.String("error", err.Error()))
+		return
 	}
 	_ = rt.runDatabaseTeardown(ctx, name, nodeID, true)
 }

@@ -156,7 +156,7 @@ func (rt *Router) tearDownScope(r *http.Request, scope cascadeScope) cascadeResp
 			resp.Failed = append(resp.Failed, cascadeFailure{Kind: "database", Name: d.Name, Error: "still used by apps outside this scope: " + strings.Join(outside, ", ")})
 			continue
 		}
-		if err := rt.databases.DeleteDesiredDatabase(ctx, d.Name); err != nil && !errors.Is(err, store.ErrDatabaseNotFound) {
+		if err := rt.databases.DeleteDesiredDatabase(ctx, d.Name); err != nil && (!errors.Is(err, store.ErrDatabaseNotFound) || rt.databaseStillExists(ctx, d.Name)) {
 			msg := err.Error()
 			if isBranchBlock(err) {
 				msg = branchBlockMessage(err)
@@ -291,4 +291,10 @@ func (rt *Router) deleteWithMembers(w http.ResponseWriter, r *http.Request, kind
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// databaseStillExists tells a delete that lost a race from one that failed.
+func (rt *Router) databaseStillExists(ctx context.Context, name string) bool {
+	_, err := rt.databases.GetDesiredDatabase(ctx, name)
+	return err == nil
 }

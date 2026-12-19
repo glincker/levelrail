@@ -106,6 +106,7 @@ func (rt *Router) applyProjectClone(r *http.Request, plan *projectClonePlan) (er
 			if derr := rt.apps.DeleteDesiredService(context.WithoutCancel(ctx), n); derr != nil {
 				rt.logger.Warn("api: clone project: rollback app failed", slog.String("app", n), slog.String("error", derr.Error()))
 			}
+			rt.dropRotationPolicies(context.WithoutCancel(ctx), n)
 		}
 		if derr := rt.projects.DeleteProject(context.WithoutCancel(ctx), id); derr != nil {
 			rt.logger.Warn("api: clone project: rollback failed", slog.String("project_id", id), slog.String("error", derr.Error()))
