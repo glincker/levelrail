@@ -137,23 +137,25 @@ function ClassicProjectList() {
               ))}
             </NativeSelect>
           </div>
-          <ul
-            ref={(el) => {
-              setListContainer(el)
-            }}
-            aria-label={t('banners.projects.title')}
-            className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
-          >
-            {projects.map((project) => (
-              <li key={project.id} data-list-row className="min-w-0">
-                <ProjectCard
-                  project={project}
-                  pinned={pins.includes(project.id)}
-                  onTogglePin={togglePin}
-                />
-              </li>
-            ))}
-          </ul>
+          <div className="@container">
+            <ul
+              ref={(el) => {
+                setListContainer(el)
+              }}
+              aria-label={t('banners.projects.title')}
+              className="grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-3"
+            >
+              {projects.map((project) => (
+                <li key={project.id} data-list-row className="min-w-0">
+                  <ProjectCard
+                    project={project}
+                    pinned={pins.includes(project.id)}
+                    onTogglePin={togglePin}
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
         </>
       )}
     </PageTemplate>
@@ -193,10 +195,12 @@ function ProjectListPending() {
   const { t } = useTranslation('common')
   return (
     <PageTemplate title={t('banners.projects.title')}>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {Array.from({ length: 3 }, (_, i) => (
-          <ProjectCardSkeleton key={i} />
-        ))}
+      <div className="@container">
+        <div className="grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
+          {Array.from({ length: 3 }, (_, i) => (
+            <ProjectCardSkeleton key={i} />
+          ))}
+        </div>
       </div>
     </PageTemplate>
   )
