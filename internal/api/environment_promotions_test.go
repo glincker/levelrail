@@ -133,3 +133,34 @@ func TestPromotionUndoSuperseded(t *testing.T) {
 		t.Fatalf("superseded undo: status = %d; body = %s", rec.Code, rec.Body.String())
 	}
 }
+
+func TestPromotionGatesRespectAppProtection(t *testing.T) {
+	rt, db := newTestRouter(t)
+	c := loginTestSession(t, rt, db)
+	seedPromotionHistoryFixture(t, db)
+	ctx := context.Background()
+	if err := db.SaveEnvironmentPromotion(ctx, store.EnvironmentPromotion{
+		ID: "prm_p", ProjectID: "proj_1", FromEnvironmentID: "env_a", ToEnvironmentID: "env_b", ActorName: "ops", CreatedAt: "2026-08-21T00:00:00Z",
+		Apps: []store.PromotionApp{{App: "web-beta", FromImage: "levelrail/web:1", ToImage: "levelrail/web:1", Result: promotionResultPromoted}},
+	}); err != nil {
+		t.Fatalf("seed promotion: %v", err)
+	}
+	if err := db.SetAppProtection(ctx, "web-beta", "locked", "ops"); err != nil {
+		t.Fatalf("protect app: %v", err)
+	}
+	t.Run("undo", func(t *testing.T) {
+		rec := bulkPromoteRequest(t, rt, c, http.MethodPost, "/api/v1/environments/env_b/promotions/prm_p/undo", `{}`)
+		if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "protected") {
+			t.Fatalf("undo: status = %d; body = %s", rec.Code, rec.Body.String())
+		}
+	})
+	t.Run("bulk promote", func(t *testing.T) {
+		rec := bulkPromoteRequest(t, rt, c, http.MethodPost, "/api/v1/projects/proj_1/environments/promote", `{"from":"env_a","to":"env_b"}`)
+		if !strings.Contains(rec.Body.String(), "protected") {
+			t.Fatalf("promote: status = %d; body = %s", rec.Code, rec.Body.String())
+		}
+	})
+	if svc, _ := db.GetDesiredService(ctx, "web-beta"); svc.Image != "levelrail/web:1" {
+		t.Fatalf("protected app image changed: %+v", svc)
+	}
+}

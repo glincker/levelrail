@@ -219,6 +219,22 @@ func (rt *Router) undoPlan(ctx context.Context, p store.EnvironmentPromotion) ([
 	return rows, current, "", nil
 }
 
+// appProtectedReason says why a protected app may not be redeployed, or "". A failed lookup refuses, like the other gates.
+func (rt *Router) appProtectedReason(ctx context.Context, app string) string {
+	st, ok := rt.apps.(appProtectionStore)
+	if !ok {
+		return ""
+	}
+	p, err := st.GetAppProtection(ctx, app)
+	if err != nil {
+		return "could not check whether the app is protected"
+	}
+	if p != nil {
+		return "app is protected: " + p.Reason
+	}
+	return ""
+}
+
 // undoGate says why one app may not be restored now, or "".
 func (rt *Router) undoGate(r *http.Request, app, image string) (string, error) {
 	denied, err := rt.firstDeniedRef(r, AbilityDeploy, []resourceRef{appRef(app)})
@@ -227,6 +243,9 @@ func (rt *Router) undoGate(r *http.Request, app, image string) (string, error) {
 	}
 	if denied != nil {
 		return "your account lacks deploy rights on " + app, nil
+	}
+	if msg := rt.appProtectedReason(r.Context(), app); msg != "" {
+		return msg, nil
 	}
 	frozen, reason, err := rt.freezeCheck(r.Context(), app)
 	if err != nil {
