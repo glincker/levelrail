@@ -222,7 +222,7 @@ func (rt *Router) nextOrder(ctx context.Context, name, commit, before string, at
 
 // finishSuperseded records a stale deploy as superseded rather than failed.
 func (rt *Router) finishSuperseded(ctx context.Context, id string, deployErr error) bool {
-	if rt.deploySafety == nil || !errors.Is(deployErr, deploy.ErrReleaseSuperseded) {
+	if rt.deploySafety == nil || !errors.Is(deployErr, deploy.ErrSuperseded) {
 		return false
 	}
 	if _, err := rt.deploySafety.TransitionDeployAttempt(ctx, id, store.DeployAttemptStatusRunning, store.DeployAttemptStatusSuperseded, deployErr.Error()); err != nil {
@@ -341,11 +341,11 @@ func (rt *Router) parkFreezeReleaseIfProtected(ctx context.Context, a store.Depl
 	}
 	actor := ApprovalActor{Type: req.RequestedByType, ID: req.RequestedBy, Name: req.RequestedByName}
 	if actor.ID == "" {
-		origin := req.Origin
-		if origin == "" {
-			origin = a.Source
+		// A row held before origins were recorded cannot say who started it, whatever its source column holds.
+		if req.Origin == "" {
+			return errors.New("held before upgrade; trigger the deploy again so the approval knows who started it")
 		}
-		if !isSystemDeployOrigin(origin) {
+		if !isSystemDeployOrigin(req.Origin) {
 			return errors.New("deploy approval needs to know who started this deploy")
 		}
 		actor = SystemApprovalActor
@@ -357,7 +357,7 @@ func (rt *Router) parkFreezeReleaseIfProtected(ctx context.Context, a store.Depl
 	if newer {
 		return deploy.ErrReleaseSuperseded
 	}
-	id, handled, status, msg := rt.holdProtected(ctx, a.ServiceName, req, a.Image, a.Source, actor)
+	id, handled, status, msg := rt.holdProtected(ctx, a.ServiceName, req, a.Image, a.Source, actor, a.StartedAt)
 	switch {
 	case !handled:
 		return nil

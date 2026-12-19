@@ -111,7 +111,7 @@ func TestComposeDeployProtectedHeld(t *testing.T) {
 // waits for approval when its app is protected, and an approved replay deploys once.
 func TestFreezeReleaseGitDeployNeedsApproval(t *testing.T) {
 	t.Parallel()
-	req := deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: "abc", CommitLabel: "abc", CommitSHA: "abc"}
+	req := deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: "abc", CommitLabel: "abc", CommitSHA: "abc", Origin: store.DeployAttemptSourceWebhook}
 	for _, protected := range []bool{true, false} {
 		rt, db, _ := newProtectedGateRouter(t, protected)
 		rt.deploySafety = db
@@ -217,13 +217,13 @@ func TestFreezeReleaseScheduleFilesUnderSystem(t *testing.T) {
 	}
 }
 
-// A legacy held row with no recorded requester or origin from a person is refused, not filed as system.
+// A legacy held row with no recorded origin is refused (terminally) on a protected app, whatever its source says.
 func TestFreezeReleaseUnknownRequesterFailsClosed(t *testing.T) {
 	rt, db, _, _ := newProtectedSafetyRouter(t, nil)
 	handler := rt.ReleaseHandlers()[deploy.HeldKindGit]
-	a := store.DeployAttempt{ID: "att_legacy", ServiceName: "web", Source: store.DeployAttemptSourceManual, Status: store.DeployAttemptStatusHeld, StartedAt: time.Now()}
+	a := store.DeployAttempt{ID: "att_legacy", ServiceName: "web", Source: store.DeployAttemptSourceWebhook, Status: store.DeployAttemptStatusHeld, StartedAt: time.Now()}
 	err := handler(context.Background(), a, deploy.HeldRequest{Kind: deploy.HeldKindGit, CommitSHA: "abc"})
-	if err == nil || !strings.Contains(err.Error(), "needs to know who started") {
+	if err == nil || errors.Is(err, deploy.ErrDeferred) || !strings.Contains(err.Error(), "held before upgrade") {
 		t.Fatalf("err = %v, want a refusal", err)
 	}
 	if got, _ := db.ListDeployApprovals(context.Background(), "", "web"); len(got) != 0 {
@@ -243,12 +243,49 @@ func TestFreezeReleaseOlderKeepsNewerApproval(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	err = rt.ReleaseHandlers()[deploy.HeldKindGit](context.Background(), older, deploy.HeldRequest{Kind: deploy.HeldKindGit, CommitSHA: "old"})
+	err = rt.ReleaseHandlers()[deploy.HeldKindGit](context.Background(), older, deploy.HeldRequest{Kind: deploy.HeldKindGit, CommitSHA: "old", Origin: store.DeployAttemptSourceWebhook})
 	if !errors.Is(err, deploy.ErrReleaseSuperseded) {
 		t.Fatalf("err = %v, want ErrReleaseSuperseded", err)
 	}
 	pending, _ := db.ListDeployApprovals(context.Background(), store.DeployApprovalStatusPending, "web")
 	if len(pending) != 1 || pending[0].ID != newerID {
 		t.Fatalf("pending = %+v, want only the newer approval", pending)
+	}
+}
+
+// A stale automatic deploy still finishes superseded, not failed.
+func TestFinishSupersededRecognisesStaleDeploy(t *testing.T) {
+	rt, db, _, _ := newProtectedSafetyRouter(t, nil)
+	ctx := context.Background()
+	if err := db.SaveDeployAttempt(ctx, store.DeployAttempt{ID: "att_stale", ServiceName: "web", Source: store.DeployAttemptSourceWebhook, Status: store.DeployAttemptStatusRunning, StartedAt: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	if !rt.finishSuperseded(ctx, "att_stale", &deploy.SupersededError{Message: "a newer deploy already ran"}) {
+		t.Fatal("stale deploy was not treated as superseded")
+	}
+	if got, err := db.GetDeployAttempt(ctx, "att_stale"); err != nil || got.Status != store.DeployAttemptStatusSuperseded {
+		t.Fatalf("attempt = %+v, %v", got, err)
+	}
+}
+
+// Parking an older release leaves approvals filed after its start decidable.
+func TestSupersedeHeldDeploysBeforeKeepsNewer(t *testing.T) {
+	rt, db, _, _ := newProtectedSafetyRouter(t, nil)
+	ctx := context.Background()
+	env, _, err := rt.protectedEnvironmentOf(ctx, "web")
+	if err != nil {
+		t.Fatal(err)
+	}
+	id, err := rt.HoldForApproval(ctx, env, "web", "web:n", store.DeployAttemptSourceWebhook, deploy.HeldRequest{Kind: deploy.HeldKindGit, CommitSHA: "n"}, SystemApprovalActor)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rt.supersedeHeldDeploysBefore(ctx, "web", time.Now().Add(-time.Hour))
+	if p, _ := db.ListDeployApprovals(ctx, store.DeployApprovalStatusPending, "web"); len(p) != 1 || p[0].ID != id {
+		t.Fatalf("pending = %+v, want the newer approval kept", p)
+	}
+	rt.supersedeHeldDeploys(ctx, "web")
+	if p, _ := db.ListDeployApprovals(ctx, store.DeployApprovalStatusPending, "web"); len(p) != 0 {
+		t.Fatalf("pending = %+v, want none after a plain supersede", p)
 	}
 }

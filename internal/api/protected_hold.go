@@ -149,12 +149,13 @@ func (rt *Router) replayHeldCompose(ctx context.Context, name, attemptID string,
 // starts. handled is false when the environment is not protected, so callers
 // proceed exactly as before.
 func (rt *Router) holdIfProtected(ctx context.Context, name string, hr deploy.HeldRequest, image, source string, actor ApprovalActor) (handled bool, status int, msg string) {
-	_, handled, status, msg = rt.holdProtected(ctx, name, hr, image, source, actor)
+	_, handled, status, msg = rt.holdProtected(ctx, name, hr, image, source, actor, time.Time{})
 	return handled, status, msg
 }
 
-// holdProtected is holdIfProtected that also returns the approval id it filed.
-func (rt *Router) holdProtected(ctx context.Context, name string, hr deploy.HeldRequest, image, source string, actor ApprovalActor) (approvalID string, handled bool, status int, msg string) {
+// holdProtected is holdIfProtected that also returns the approval id it filed; a non-zero
+// supersedeBefore keeps approvals filed after it decidable.
+func (rt *Router) holdProtected(ctx context.Context, name string, hr deploy.HeldRequest, image, source string, actor ApprovalActor, supersedeBefore time.Time) (approvalID string, handled bool, status int, msg string) {
 	env, protected, err := rt.protectedEnvironmentOf(ctx, name)
 	if err != nil {
 		rt.logger.Error("api: check environment protection failed", slog.String("name", name), slog.String("error", err.Error()))
@@ -163,7 +164,7 @@ func (rt *Router) holdProtected(ctx context.Context, name string, hr deploy.Held
 	if !protected {
 		return "", false, 0, ""
 	}
-	rt.supersedeHeldDeploys(ctx, name)
+	rt.supersedeHeldDeploysBefore(ctx, name, supersedeBefore)
 	hr.BuildSettings = rt.snapshotBuildSettings(ctx, name)
 	id, err := rt.HoldForApproval(ctx, env, name, image, source, hr, actor)
 	if err != nil {
@@ -197,6 +198,11 @@ func (rt *Router) newerPendingHold(ctx context.Context, name string, since time.
 // supersedeHeldDeploys expires pending replay approvals for name so only the
 // newest hold stays decidable.
 func (rt *Router) supersedeHeldDeploys(ctx context.Context, name string) {
+	rt.supersedeHeldDeploysBefore(ctx, name, time.Time{})
+}
+
+// supersedeHeldDeploysBefore skips approvals filed after before, unless before is zero.
+func (rt *Router) supersedeHeldDeploysBefore(ctx context.Context, name string, before time.Time) {
 	if rt.deployApprovals == nil {
 		return
 	}
@@ -208,6 +214,9 @@ func (rt *Router) supersedeHeldDeploys(ctx context.Context, name string) {
 	now := store.FormatAuditTime(time.Now())
 	for _, a := range pending {
 		if a.Action != store.DeployApprovalActionReplay || a.HeldAttemptID == "" {
+			continue
+		}
+		if t, perr := time.Parse(time.RFC3339Nano, a.CreatedAt); !before.IsZero() && (perr != nil || t.After(before)) {
 			continue
 		}
 		ok, err := rt.deployApprovals.DecideDeployApproval(ctx, a.ID, store.DeployApprovalStatusExpired, "", "", "", "Superseded", now)
