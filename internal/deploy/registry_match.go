@@ -22,6 +22,9 @@ func (p *Pipeline) pullCredentialID(ctx context.Context, desired store.DesiredSe
 	if desired.RegistryCredentialID != "" || p.matchCredentialByHost == nil || !p.matchCredentialByHost(ctx) {
 		return desired.RegistryCredentialID, nil
 	}
+	if !store.RegistryHostMatchAllowed(ctx, p.store, desired.ProjectID) {
+		return "", nil
+	}
 	cred, err := p.store.GetRegistryCredentialByHost(ctx, docker.RegistryHost(desired.Image))
 	if errors.Is(err, store.ErrRegistryCredentialNotFound) {
 		return "", nil

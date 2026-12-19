@@ -2716,7 +2716,7 @@ func (c *Controller) registryAuthForService(ctx context.Context, desired *store.
 		if c.registryCreds == nil || c.matchCredentialByHost == nil || !c.matchCredentialByHost(ctx) {
 			return nil, nil
 		}
-		if !c.hostMatchAllowedForScope(ctx, desired.ProjectID) {
+		if !store.RegistryHostMatchAllowed(ctx, c.registryCreds, desired.ProjectID) {
 			return nil, nil
 		}
 		cred, err := c.registryCreds.GetRegistryCredentialByHost(ctx, docker.RegistryHost(desired.Image))
@@ -2729,28 +2729,6 @@ func (c *Controller) registryAuthForService(ctx context.Context, desired *store.
 		id = cred.ID
 	}
 	return c.resolveRegistryAuth(ctx, id, desired.Image)
-}
-
-// projectOrgLookup is the optional project to team lookup *store.DB provides.
-type projectOrgLookup interface {
-	GetProjectOrganizationID(ctx context.Context, projectID string) (string, error)
-}
-
-// hostMatchAllowedForScope keeps instance-owned credentials away from team-scoped apps: host matching
-// applies only to apps with no project or a project in the default team. Unresolvable scope skips it.
-func (c *Controller) hostMatchAllowedForScope(ctx context.Context, projectID string) bool {
-	if projectID == "" {
-		return true
-	}
-	lookup, ok := c.registryCreds.(projectOrgLookup)
-	if !ok {
-		return false
-	}
-	team, err := lookup.GetProjectOrganizationID(ctx, projectID)
-	if err != nil {
-		return false
-	}
-	return team == "" || team == store.DefaultTeamID
 }
 
 // resolveRegistryAuth resolves credentialID
