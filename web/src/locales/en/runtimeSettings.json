@@ -277,6 +277,7 @@
   },
   "row": {
     "defaultHint": "Default: {{value}}",
+    "envClamped": "Set to {{raw}} by {{env}}, adjusted to the allowed range: {{value}}",
     "updatedBy": "Saved by {{actor}}",
     "on": "On",
     "off": "Off",

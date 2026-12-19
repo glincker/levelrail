@@ -265,6 +265,7 @@
   },
   "row": {
     "defaultHint": "Padrão: {{value}}",
+    "envClamped": "Definido como {{raw}} por {{env}}, ajustado ao intervalo permitido: {{value}}",
     "updatedBy": "Salvo por {{actor}}",
     "on": "Ativado",
     "off": "Desativado",

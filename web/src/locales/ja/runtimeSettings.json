@@ -265,6 +265,7 @@
   },
   "row": {
     "defaultHint": "デフォルト: {{value}}",
+    "envClamped": "{{env}} により {{raw}} に設定されましたが、許容範囲に調整されました: {{value}}",
     "updatedBy": "{{actor}} が保存",
     "on": "オン",
     "off": "オフ",

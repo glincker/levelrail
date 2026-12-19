@@ -265,6 +265,7 @@
   },
   "row": {
     "defaultHint": "Par défaut : {{value}}",
+    "envClamped": "Défini sur {{raw}} par {{env}}, ajusté à la plage autorisée : {{value}}",
     "updatedBy": "Enregistré par {{actor}}",
     "on": "Activé",
     "off": "Désactivé",

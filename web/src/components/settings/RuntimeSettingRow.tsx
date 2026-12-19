@@ -320,6 +320,15 @@ export function RuntimeSettingRow({
                 : t('row.defaultHint', { value: valueText(setting.default) })}
             </span>
           ) : null}
+          {setting.env_seed_clamped ? (
+            <span>
+              {t('row.envClamped', {
+                raw: setting.env_seed_clamped,
+                env: setting.env,
+                value: valueText(setting.value),
+              })}
+            </span>
+          ) : null}
           <code className="font-mono text-xs text-muted-foreground/70">
             <HighlightedText text={setting.key} query={highlight} />
           </code>

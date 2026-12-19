@@ -218,3 +218,24 @@ describe('RuntimeSettingRow reset', () => {
     expect(screen.getAllByText(/open/).length).toBeGreaterThan(0)
   })
 })
+
+describe('RuntimeSettingRow clamped env seed', () => {
+  it('shows a hint when the env seed was moved into range', () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AllI18n>
+          <RuntimeSettingRow
+            setting={{
+              ...buildNetwork,
+              source: 'env',
+              env: 'APP_STACK_OIDC_TTL',
+              env_seed_clamped: '30s',
+            }}
+            canEdit
+          />
+        </AllI18n>
+      </QueryClientProvider>,
+    )
+    expect(screen.getByText(/Set to 30s by APP_STACK_OIDC_TTL/)).toBeTruthy()
+  })
+})

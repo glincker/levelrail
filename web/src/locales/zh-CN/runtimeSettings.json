@@ -265,6 +265,7 @@
   },
   "row": {
     "defaultHint": "默认:{{value}}",
+    "envClamped": "{{env}} 设置为 {{raw}},已调整到允许范围:{{value}}",
     "updatedBy": "由 {{actor}} 保存",
     "on": "开",
     "off": "关",
