@@ -53,6 +53,8 @@
     "takenAt": "Feito",
     "warning": "Cada banco de dados vinculado é restaurado em um novo banco de dados e os vínculos do app são trocados para as cópias. Os bancos de dados originais não são alterados, mas as escritas feitas desde este deploy ficam neles.",
     "loading": "Procurando snapshots...",
+    "previewLoading": "Verificando quais gravações ficariam para trás...",
+    "previewFailed": "Não foi possível pré-visualizar quais gravações ficariam para trás. O rollback ainda mantém os bancos de dados originais.",
     "reasonNoSnapshot": "Nenhum snapshot utilizável foi feito antes deste deploy.",
     "noTarget": "Nenhuma versão anterior para reverter",
     "reasonProtected": "Este app está em um ambiente protegido. Use o rollback simples e restaure os dados manualmente.",

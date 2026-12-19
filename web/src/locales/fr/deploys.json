@@ -53,6 +53,8 @@
     "takenAt": "Pris",
     "warning": "Chaque base de données liée est restaurée dans une nouvelle base de données et les liens de l'app sont basculés vers les copies. Les bases de données d'origine ne sont pas modifiées, mais les écritures faites depuis ce deploy y restent.",
     "loading": "Recherche des snapshots...",
+    "previewLoading": "Vérification des écritures qui resteraient en arrière...",
+    "previewFailed": "Impossible d'afficher l'aperçu des écritures qui resteraient en arrière. Le rollback conserve tout de même les bases de données d'origine.",
     "reasonNoSnapshot": "Aucun snapshot exploitable n'a été pris avant ce deploy.",
     "noTarget": "Aucune version antérieure vers laquelle revenir",
     "reasonProtected": "Cette app est dans un environnement protégé. Utilisez le rollback simple et restaurez les données à la main.",
