@@ -326,6 +326,17 @@ func (rt *Router) handleEnvironmentClone(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusConflict, "compose app name conflicts: "+strings.Join(stackConflicts, "; ")+"; choose another environment name")
 		return
 	}
+	// Deny rules on new names are checked before any write, for member and stack names alike.
+	for _, n := range newNames {
+		if !rt.refuseDeniedNewName(w, r, n) {
+			return
+		}
+	}
+	for _, cs := range stacks {
+		if !rt.refuseDeniedNewName(w, r, cs.appID) {
+			return
+		}
+	}
 	// Checked before anything is created so a refusal leaves no partial environment.
 	gate := make([]store.DesiredService, 0, len(source))
 	for _, svc := range source {

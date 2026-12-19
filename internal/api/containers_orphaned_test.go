@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -364,5 +365,14 @@ func TestHandleClaimOrphanedContainer_DenyRuleAppliesToCaller(t *testing.T) {
 	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/system/containers/leftover-nginx/claim", `{"name":"a-x"}`))
 	if rec.Code != http.StatusForbidden {
 		t.Fatalf("claim under a deny wildcard = %d, want 403, body = %s", rec.Code, rec.Body.String())
+	}
+	if !strings.Contains(rec.Body.String(), "an access rule denies creating an app named a-x") {
+		t.Fatalf("deny body = %s", rec.Body.String())
+	}
+
+	rec = httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/system/containers/leftover-nginx/claim", `{"name":"b-x"}`))
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("claim under an allowed name = %d, want 201, body = %s", rec.Code, rec.Body.String())
 	}
 }

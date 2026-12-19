@@ -244,6 +244,8 @@ func (rt *Router) watchTemplateUpgrade(r *http.Request, st templateUpgradeState,
 	}
 	rt.logger.Warn("api: template upgrade failed, rolling back", slog.String("app", appID), slog.String("reason", reason))
 	rb := &captureWriter{header: http.Header{}}
+	// The caller's session may be revoked by now; the rollback restores a known good revision, so it runs as the system.
+	r = r.WithContext(withSystemDeploy(r.Context()))
 	grants, ok := rt.rollbackCapGrants(rb, r, appID, st.latest.TemplateID)
 	var resp composeDeployResponse
 	var rolledAdded []string

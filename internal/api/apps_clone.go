@@ -96,6 +96,9 @@ func (rt *Router) handleCloneApp(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, "an app with this name already exists")
 		return
 	}
+	if !rt.refuseDeniedNewName(w, r, req.NewName) {
+		return
+	}
 
 	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusBadRequest, errCloneEnvironmentMsg), environmentRef(req.EnvironmentID)) {
 		return

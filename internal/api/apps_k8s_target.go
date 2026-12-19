@@ -203,6 +203,17 @@ func (rt *Router) createK8sTargetApp(w http.ResponseWriter, r *http.Request, req
 		rt.internalError(w, "api: create cluster app: check existing failed", err, slog.String("name", req.Name))
 		return
 	}
+	// A compose stack's name has no service row; taking it would hand the stack to the creator's team.
+	if taken, merr := rt.stackNameTaken(ctx, req.Name); merr != nil {
+		rt.internalError(w, "api: create cluster app: check stack name failed", merr, slog.String("name", req.Name))
+		return
+	} else if taken {
+		rt.writeNameTaken(ctx, w, req.Name, "an app with this name already exists")
+		return
+	}
+	if !rt.refuseDeniedNewName(w, r, req.Name) {
+		return
+	}
 	desired := req.toDesiredService()
 	desired.ProjectID = req.ProjectID
 	gate := desired

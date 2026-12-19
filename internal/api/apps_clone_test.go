@@ -281,3 +281,22 @@ func TestHandleCloneApp_RequiresAuth(t *testing.T) {
 		t.Fatalf("status = %d, want %d", rec.Code, http.StatusUnauthorized)
 	}
 }
+
+func TestCloneHonorsDenyRuleOnNewName(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web", Image: "img:1", Port: 80}); err != nil {
+		t.Fatal(err)
+	}
+	denySecApps(t, db)
+
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/clone", `{"new_name":"sec-web"}`))
+	if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "an access rule denies creating an app named sec-web") {
+		t.Fatalf("clone = %d %s, want 403 deny", rec.Code, rec.Body.String())
+	}
+	if _, err := db.GetDesiredService(ctx, "sec-web"); !errors.Is(err, store.ErrServiceNotFound) {
+		t.Fatalf("app row exists after a refused clone: %v", err)
+	}
+}

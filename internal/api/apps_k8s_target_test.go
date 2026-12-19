@@ -4,12 +4,14 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/imagesig"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 const targetAppBody = `{"name":"whoami","image":"traefik/whoami:v1.10","port":80,"target":{"kind":"kubernetes","cluster":"dev"}}`
@@ -84,5 +86,32 @@ func TestAppTargetCreateListUpdateDelete(t *testing.T) {
 	}
 	if _, err := db.GetAppK8sTarget(t.Context(), "whoami"); err == nil {
 		t.Fatal("target row survived the delete")
+	}
+}
+
+// denySecApps attaches a write deny on app:sec-* to every existing user.
+func denySecApps(t *testing.T, db *store.DB) {
+	t.Helper()
+	users, err := db.ListUsers(t.Context())
+	if err != nil || len(users) == 0 {
+		t.Fatalf("list users: %v (%d)", err, len(users))
+	}
+	for i, u := range users {
+		attachTestPolicy(t, db, "deny-sec-"+strconv.Itoa(i), "Deny", AbilityWrite, "app:sec-*", store.PrincipalTypeUser, u.ID)
+	}
+}
+
+func TestAppTargetCreateHonorsDenyRuleOnNewName(t *testing.T) {
+	kube, _ := startDeployKube(t, nil)
+	do, db := newDeployEnv(t, kube, map[string]string{"APP_K8S_APP_TARGET_ENABLED": "true"})
+	denySecApps(t, db)
+
+	body := strings.Replace(targetAppBody, `"whoami"`, `"sec-web"`, 1)
+	rec := do("POST", "/api/v1/apps", body)
+	if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "an access rule denies creating an app named sec-web") {
+		t.Fatalf("create = %d %s, want 403 deny", rec.Code, rec.Body.String())
+	}
+	if _, err := db.GetDesiredService(t.Context(), "sec-web"); !errors.Is(err, store.ErrServiceNotFound) {
+		t.Fatalf("app row exists after a refused create: %v", err)
 	}
 }

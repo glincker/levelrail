@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -514,5 +515,22 @@ func assertCloneRefusedWithNothingCreated(t *testing.T, rt *Router, db *store.DB
 	}
 	if after, _ := db.ListDesiredServices(ctx); len(after) != len(apps) {
 		t.Fatalf("apps %d -> %d, a refused clone must create none", len(apps), len(after))
+	}
+}
+
+func TestHandleEnvironmentClone_HonorsDenyRuleOnNewNames(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	seedCloneFixture(t, db)
+	denySecApps(t, db)
+
+	body := `{"new_environment_name":"staging-eu","apps":[{"source_app":"web","new_name":"sec-web"}]}`
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/environments/env_src/clone", body))
+	if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "an access rule denies creating an app named sec-web") {
+		t.Fatalf("status = %d, want 403 deny; body = %s", rec.Code, rec.Body.String())
+	}
+	if _, err := db.GetDesiredService(context.Background(), "sec-web"); !errors.Is(err, store.ErrServiceNotFound) {
+		t.Fatalf("app row exists after a refused clone: %v", err)
 	}
 }
