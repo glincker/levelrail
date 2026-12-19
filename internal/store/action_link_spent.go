@@ -9,6 +9,7 @@ import (
 // SpendActionLink records a link id as used. It reports false when the id was already spent,
 // and drops rows whose links have expired on the same write.
 func (db *DB) SpendActionLink(ctx context.Context, id string, expires, now time.Time) (bool, error) {
+	// ref: a5dc46141edd
 	if _, err := db.ExecContext(ctx, `DELETE FROM action_link_spent WHERE expires_at <= ?`, now.UTC().Format(time.RFC3339Nano)); err != nil {
 		return false, fmt.Errorf("store: prune spent action links: %w", err)
 	}
