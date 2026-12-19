@@ -309,7 +309,8 @@ func firstFreeName(want, sep string, used func(string) bool) string {
 // every secret key that needs a value and every item left behind.
 func cloneService(src store.DesiredService, rename map[string]string, inc projectCloneInclude, suffix string, plan *projectClonePlan) (projectCloneApp, store.DesiredService) {
 	name := rename[src.Name]
-	out := store.DesiredService{Name: name, Image: src.Image, Port: src.Port}
+	// Kind marks a build-only repository and must survive both clone paths.
+	out := store.DesiredService{Name: name, Image: src.Image, Port: src.Port, Kind: src.Kind}
 	if inc.Settings {
 		out = src
 		out.Name = name
@@ -327,7 +328,7 @@ func cloneService(src store.DesiredService, rename map[string]string, inc projec
 		out.Sidecars, out.InitContainers = nil, nil
 		// DNS aliases skip the uniqueness check on apply, and placement belongs to the source.
 		out.InternalDNSNames, out.ReplicaNodes = nil, nil
-		out.Workload, out.PerNodeDrain, out.Kind = "", "", ""
+		out.Workload, out.PerNodeDrain = "", ""
 	}
 	skip := func(item, reason string) {
 		plan.Skipped = append(plan.Skipped, projectCloneSkip{Scope: "app/" + src.Name, Item: item, Reason: reason})
