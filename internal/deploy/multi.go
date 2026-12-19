@@ -8,6 +8,7 @@ import (
 	"sort"
 	"time"
 
+	"github.com/glincker/levelrail/internal/bindmount"
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/compose"
 	"github.com/glincker/levelrail/internal/spec"
@@ -55,6 +56,10 @@ type MultiRequest struct {
 	// AuthorizeProject, when set, lets a caller join a memberless app
 	// recorded under a project it may act for (a retry without the switcher).
 	AuthorizeProject func(ctx context.Context, projectID string) error
+	// AllowBindMounts is set only when the caller holds the root ability.
+	// Webhook, preview and other unattended paths leave it false, so a spec
+	// carrying a hostPath volume is refused before anything is written.
+	AllowBindMounts bool
 }
 
 // ServiceOutcome is one service's own fan-out result: Image is set on
@@ -107,6 +112,9 @@ func (p *Pipeline) DeploySpec(ctx context.Context, req MultiRequest, progress fu
 		return nil, fmt.Errorf("deploy: app %q: %w", req.AppName, err)
 	}
 	req.Services = services
+	if err := checkHostBindMounts(req.Services, req.AllowBindMounts); err != nil {
+		return nil, fmt.Errorf("deploy: app %q: %w", req.AppName, err)
+	}
 	if req.SingleServiceName != "" && len(req.Services) != 1 {
 		return nil, fmt.Errorf("deploy: app %q: single_service_name requires exactly one service, got %d", req.AppName, len(req.Services))
 	}
@@ -331,4 +339,23 @@ type appCreator interface {
 // does); without it ensureApp keeps the plain join behavior.
 type appMemberLister interface {
 	ListServicesByApp(ctx context.Context, appID string) ([]store.DesiredService, error)
+}
+
+// checkHostBindMounts runs after compose expansion so translated volumes are
+// covered too; it refuses the whole spec before any app or service write.
+func checkHostBindMounts(services map[string]spec.Service, allow bool) error {
+	for key, svc := range services {
+		for _, v := range svc.Volumes {
+			if v.HostPath == "" {
+				continue
+			}
+			if !allow {
+				return fmt.Errorf("service %q declares a host bind mount, which needs a root deploy through the API", key)
+			}
+			if err := bindmount.ValidateHostPath(v.HostPath); err != nil {
+				return fmt.Errorf("service %q: %w", key, err)
+			}
+		}
+	}
+	return nil
 }

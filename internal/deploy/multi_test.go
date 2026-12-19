@@ -741,3 +741,33 @@ func TestEnsureApp_AuthorizedRetryJoinsMemberlessApp(t *testing.T) {
 		t.Fatalf("want ErrAppNameTaken, got %v", err)
 	}
 }
+
+func TestDeploySpec_HostPathBindMountGate(t *testing.T) {
+	tests := []struct {
+		name     string
+		hostPath string
+		allow    bool
+		wantErr  bool
+	}{
+		{"refused without the flag", "/srv/data", false, true},
+		{"refused when forbidden even with the flag", "/etc", true, true},
+		{"allowed for a valid path with the flag", "/srv/data", true, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			builder := &fakeBuilder{result: &build.Result{Tag: "x:sha"}}
+			apps := newFakeAppStore()
+			p := New(builder, &fakeServiceStore{}, WithAppStore(apps))
+			svc := spec.Service{Build: spec.Build{Type: spec.BuildDockerfile}, Port: 3000, Volumes: []spec.Volume{{Path: "/data", HostPath: tt.hostPath}}}
+			_, err := p.DeploySpec(context.Background(), MultiRequest{
+				AppName: "myapp", Services: map[string]spec.Service{"web": svc}, SourceDir: "/src", CommitSHA: "sha1", ImageRepoBase: "levelrail/myapp", AllowBindMounts: tt.allow,
+			}, nil)
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("error = %v, wantErr %v", err, tt.wantErr)
+			}
+			if tt.wantErr && len(apps.apps) != 0 {
+				t.Errorf("app row written before refusal")
+			}
+		})
+	}
+}

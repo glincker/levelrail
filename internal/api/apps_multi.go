@@ -281,6 +281,7 @@ func (rt *Router) handleDeploySpec(w http.ResponseWriter, r *http.Request) {
 		SingleServiceName: req.SingleServiceName,
 		ProjectID:         scopeProject,
 		AuthorizeProject:  rt.authorizeProjectAssignment,
+		AllowBindMounts:   rt.callerHasAbility(r, AbilityRoot),
 	}, progress)
 	if err != nil {
 		rt.logger.Error("api: deploy spec failed", slog.String("error", err.Error()), slog.String("name", name))
