@@ -386,6 +386,25 @@ func (rt *Router) refuseIfServiceProtectedEnvironment(w http.ResponseWriter, r *
 	return false
 }
 
+// refuseComposeDownHeld applies the delete approval hold to a stack. A stack has no
+// single approval to replay, so a held stack is refused and its members go through the held delete.
+func (rt *Router) refuseComposeDownHeld(w http.ResponseWriter, r *http.Request, appID string) bool {
+	if r.Context().Value(riskyApprovedKey{}) != nil {
+		return false
+	}
+	members, err := rt.composeMembers(r.Context(), appID)
+	if err != nil {
+		return false
+	}
+	for _, m := range members {
+		if _, held := rt.riskyAppGate(r.Context(), m.EnvironmentID); held {
+			writeError(w, http.StatusConflict, "this stack is in a project that holds deletes for approval: delete its apps with DELETE /api/v1/apps/{name} so each is held for approval")
+			return true
+		}
+	}
+	return false
+}
+
 // handleComposeDown handles DELETE /api/v1/apps/{name}/compose: removes
 // every member, its containers and history. Named volumes are kept unless
 // ?volumes=true, which additionally needs AbilityWriteSensitive.
@@ -393,6 +412,9 @@ func (rt *Router) handleComposeDown(w http.ResponseWriter, r *http.Request) {
 	appID := r.PathValue("name")
 	// Same guard as DELETE /apps/{name}: protection must stop a whole compose teardown too.
 	if rt.refuseIfProtected(w, r, appID) || rt.refuseIfServiceProtected(w, r, appID) {
+		return
+	}
+	if rt.refuseComposeDownHeld(w, r, appID) {
 		return
 	}
 	removeVolumes := r.URL.Query().Get("volumes") == "true"

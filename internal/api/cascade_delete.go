@@ -129,6 +129,12 @@ func (rt *Router) tearDownScope(ctx context.Context, scope cascadeScope) cascade
 		inScope[svc.Name] = true
 	}
 	for _, svc := range scope.services {
+		// A cascade passes the same gates a direct delete of the app would; a blocked app is skipped, so the parent stays.
+		if reason := rt.cascadeAppBlock(ctx, svc); reason != "" {
+			resp.Failed = append(resp.Failed, cascadeFailure{Kind: "app", Name: svc.Name, Error: reason})
+			delete(inScope, svc.Name)
+			continue
+		}
 		teardownErr, err := rt.deleteApp(ctx, svc.Name)
 		switch {
 		case errors.Is(err, store.ErrServiceNotFound):
@@ -164,6 +170,38 @@ func (rt *Router) tearDownScope(ctx context.Context, scope cascadeScope) cascade
 		resp.Status = cascadeStatusPartial
 	}
 	return resp
+}
+
+// cascadeAppBlock returns why a direct delete of svc would be refused (app
+// protection, protected environment, approval hold), or "" when it may go.
+// A failed lookup blocks, so a store hiccup never lets a delete through.
+func (rt *Router) cascadeAppBlock(ctx context.Context, svc store.DesiredService) string {
+	if st, ok := rt.apps.(appProtectionStore); ok {
+		p, err := st.GetAppProtection(ctx, svc.Name)
+		if err != nil {
+			return "could not check app protection: " + err.Error()
+		}
+		if p != nil {
+			return "app is protected: " + p.Reason + "; unprotect it first"
+		}
+	}
+	if svc.EnvironmentID == "" || rt.environments == nil || ctx.Value(riskyApprovedKey{}) != nil {
+		return ""
+	}
+	env, err := rt.environments.GetEnvironment(ctx, svc.EnvironmentID)
+	if errors.Is(err, store.ErrEnvironmentNotFound) {
+		return ""
+	}
+	if err != nil {
+		return "could not check environment protection: " + err.Error()
+	}
+	if env.Protected {
+		return "app is in a protected environment: " + hintDeleteProtected
+	}
+	if _, held := rt.riskyAppGate(ctx, svc.EnvironmentID); held {
+		return "deleting this app needs approval: delete it directly with DELETE /api/v1/apps/{name} so it is held for approval"
+	}
+	return ""
 }
 
 func (rt *Router) databaseUsersOutside(ctx context.Context, dbName string, inScope map[string]bool) []string {

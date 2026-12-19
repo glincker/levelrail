@@ -225,6 +225,11 @@ func (rt *Router) handleDeleteEnvironment(w http.ResponseWriter, r *http.Request
 	if rt.refuseDefaultEnvironmentDelete(w, r, id) {
 		return
 	}
+	// Deleting a protected environment removes its gate, so it needs the same tier as unprotecting it.
+	if env, err := rt.environments.GetEnvironment(r.Context(), id); err == nil && env.Protected && !rt.callerHasAbility(r, AbilityWriteSensitive) {
+		writeError(w, http.StatusForbidden, "deleting a protected environment needs "+AbilityWriteSensitive)
+		return
+	}
 	moveTo := r.URL.Query().Get("move_to")
 	if moveTo != "" && !rt.moveMembersBeforeDelete(w, r, id, moveTo) {
 		return
