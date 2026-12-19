@@ -477,7 +477,13 @@ func (s *Syncer) create(ctx context.Context, app store.DesiredService, w Wanted,
 	// Born asleep: an old deploy costs nothing until someone opens its URL.
 	svc := Clone(app, w, host)
 	// One write, so a reconcile landing before the stop cannot start a container.
-	if err := s.Store.SaveSuspendedDesiredService(ctx, svc); err != nil {
+	save := s.Store.SaveSuspendedDesiredService
+	if ins, ok := s.Store.(interface {
+		InsertSuspendedDesiredService(ctx context.Context, svc store.DesiredService) error
+	}); ok {
+		save = ins.InsertSuspendedDesiredService
+	}
+	if err := save(ctx, svc); err != nil {
 		return fmt.Errorf("save service: %w", err)
 	}
 	now := s.now()

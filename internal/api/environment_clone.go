@@ -428,7 +428,8 @@ func (rt *Router) appsInEnvironment(ctx context.Context, env store.Environment) 
 	}
 	out := make([]store.DesiredService, 0, len(all))
 	for _, s := range all {
-		if s.ProjectID == env.ProjectID {
+		// A canary clone is transient and its name is reserved, so it is never cloned.
+		if s.ProjectID == env.ProjectID && !store.IsCanaryService(s.Name) {
 			out = append(out, s)
 		}
 	}
@@ -574,7 +575,11 @@ func (rt *Router) cloneOneAppScoped(ctx context.Context, source store.DesiredSer
 	}
 	// The project is assigned after the save; the hint checks the first claim against its team.
 	desired.ProjectID = source.ProjectID
-	if err := rt.apps.SaveDesiredService(ctx, desired); err != nil {
+	if err := insertedSaver(rt.apps, false, rt.apps.SaveDesiredService)(ctx, desired); err != nil {
+		if errors.Is(err, store.ErrServiceExists) {
+			// The name belongs to someone else's app now, so its repo claim is not ours to release.
+			return store.DesiredService{}, fmt.Errorf("save desired service: %w", errAppNameTaken)
+		}
 		rt.releaseImageRepoClaim(ctx, newName)
 		return store.DesiredService{}, fmt.Errorf("save desired service: %w", err)
 	}

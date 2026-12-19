@@ -141,6 +141,10 @@ func (rt *Router) applyProjectClone(r *http.Request, plan *projectClonePlan) (er
 	for i := range plan.services {
 		svc := plan.services[i]
 		svc.ProjectID = id
+		// A canary clone is transient and its name is reserved, so it is skipped.
+		if store.IsCanaryService(svc.Name) {
+			continue
+		}
 		if err := rt.saveClonedService(ctx, svc); err != nil {
 			return fmt.Errorf("save app %q: %w", svc.Name, err)
 		}
@@ -203,6 +207,17 @@ func (rt *Router) saveClonedService(ctx context.Context, svc store.DesiredServic
 }
 
 func (rt *Router) saveClonedServiceRow(ctx context.Context, svc store.DesiredService) error {
+	if s, ok := rt.apps.(interface {
+		InsertSuspendedDesiredService(ctx context.Context, svc store.DesiredService) error
+	}); ok {
+		if err := s.InsertSuspendedDesiredService(ctx, svc); err != nil {
+			if errors.Is(err, store.ErrServiceExists) {
+				return errAppNameTaken
+			}
+			return err
+		}
+		return nil
+	}
 	if s, ok := rt.apps.(suspendedServiceSaver); ok {
 		return s.SaveSuspendedDesiredService(ctx, svc)
 	}

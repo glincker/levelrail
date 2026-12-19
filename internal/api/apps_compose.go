@@ -369,9 +369,13 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		if opts.suspended {
 			save = rt.appCompose.SaveSuspendedDesiredService
 		}
-		if err := rt.saveComposeService(r.Context(), save, svc, previousServices); err != nil {
+		if err := rt.saveComposeService(r.Context(), save, opts.suspended, svc, previousServices); err != nil {
 			if !composeHadService(previousServices, svc.Name) {
 				rt.releaseImageRepoClaim(r.Context(), svc.Name)
+			}
+			if errors.Is(err, store.ErrServiceExists) {
+				writeError(w, http.StatusConflict, "an app named "+svc.Name+" already exists; rename the service in the compose file")
+				return composeDeployResponse{}, false
 			}
 			rt.internalError(w, "api: deploy compose: save service failed", err, slog.String("service", svc.Name))
 			return composeDeployResponse{}, false
@@ -656,6 +660,11 @@ func (rt *Router) admitComposeNamespaces(w http.ResponseWriter, r *http.Request,
 	for _, n := range append([]string{name}, names...) {
 		if err := spec.ValidateServiceName(n); err != nil {
 			writeError(w, http.StatusBadRequest, err.Error())
+			return false
+		}
+		// Canary clones own this suffix; a stack member must never land on one.
+		if store.IsCanaryService(n) {
+			writeError(w, http.StatusBadRequest, "name "+n+" ends in "+spec.CanaryNameSuffix+", which is reserved for canary releases")
 			return false
 		}
 	}

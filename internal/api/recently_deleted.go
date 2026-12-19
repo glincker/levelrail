@@ -373,6 +373,9 @@ type errRestoreConflict string
 func (e errRestoreConflict) Error() string { return string(e) }
 
 func (rt *Router) restoreDeletedApp(ctx context.Context, e store.RecentlyDeleted) (err error) {
+	if store.IsCanaryService(e.Name) {
+		return errRestoreConflict(msgNameUnavailable)
+	}
 	if _, err := rt.apps.GetDesiredService(ctx, e.Name); err == nil {
 		return errRestoreConflict("an app named " + e.Name + " exists again; rename or delete it first")
 	} else if !errors.Is(err, store.ErrServiceNotFound) {
@@ -414,7 +417,10 @@ func (rt *Router) restoreDeletedApp(ctx context.Context, e store.RecentlyDeleted
 			_ = rt.secrets.DeleteAll(bg, e.Name)
 		}
 	}()
-	if err := rt.apps.SaveDesiredService(ctx, svc); err != nil {
+	if err := insertedSaver(rt.apps, false, rt.apps.SaveDesiredService)(ctx, svc); err != nil {
+		if errors.Is(err, store.ErrServiceExists) {
+			return errRestoreConflict("an app named " + e.Name + " exists again; rename or delete it first")
+		}
 		var domainTaken *store.ErrDomainTaken
 		if errors.As(err, &domainTaken) {
 			return errRestoreConflict(domainTaken.Error())
