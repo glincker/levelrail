@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BoxesGlassIcon, PlusGlassIcon, XGlassIcon } from '@thesvg/ui-react'
 import { HelpLink } from '@/components/HelpLink'
@@ -26,15 +26,30 @@ export function ClustersPage() {
   const off = isError && isClustersOff(error)
   const empty = data?.length === 0
 
+  const panelId = useId()
+  const panelRef = useRef<HTMLElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+
+  // An already open wizard keeps its typed input, so a second open is a no-op.
   const openWizard = (start: Wizard = 'choose') => {
-    setWizard(start)
+    setWizard((prev) => prev ?? start)
   }
+  const closeWizard = () => {
+    setWizard(null)
+    triggerRef.current?.focus()
+  }
+  const isOpen = wizard !== null
+  useEffect(() => {
+    if (isOpen) panelRef.current?.focus()
+  }, [isOpen])
 
   const connectButton = (
     <Button
+      ref={triggerRef}
       size="sm"
-      aria-haspopup="dialog"
-      aria-expanded={wizard !== null}
+      disabled={isPending}
+      aria-expanded={isOpen}
+      aria-controls={panelId}
       onClick={() => {
         openWizard()
       }}
@@ -51,7 +66,7 @@ export function ClustersPage() {
         titleKey="clusters:title"
         descriptionKey="clusters:description"
         size="compact"
-        action={off || isPending || isError ? null : connectButton}
+        action={off || isError ? null : connectButton}
       />
       {off ? (
         <EmptyState
@@ -83,8 +98,11 @@ export function ClustersPage() {
         <>
           {wizard !== null ? (
             <section
+              id={panelId}
+              ref={panelRef}
+              tabIndex={-1}
               aria-label={t('wizard.title')}
-              className="relative rounded-(--glinr-radius-card) bg-card p-4 shadow-(--glinr-elev-1)"
+              className="relative outline-none rounded-(--glinr-radius-card) bg-card p-4 shadow-(--glinr-elev-1)"
             >
               <Button
                 type="button"
@@ -92,9 +110,7 @@ export function ClustersPage() {
                 size="icon-sm"
                 className="absolute top-2 right-2"
                 aria-label={t('wizard.close')}
-                onClick={() => {
-                  setWizard(null)
-                }}
+                onClick={closeWizard}
               >
                 <XGlassIcon size="1.4em" aria-hidden="true" />
               </Button>
@@ -120,7 +136,8 @@ export function ClustersPage() {
                 </p>
                 <div className="flex flex-wrap items-center gap-3">
                   <Button
-                    aria-haspopup="dialog"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
                     onClick={() => {
                       openWizard()
                     }}

@@ -34,7 +34,7 @@ const MODE_BRAND: Record<Mode, string> = {
   eks: 'amazon-eks',
   gke: 'google-cloud',
   aks: 'azure-aks',
-  agent: 'k3s',
+  agent: 'kubernetes',
 }
 
 export function ConnectClusterForm({

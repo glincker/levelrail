@@ -42,7 +42,7 @@ const RINGS: readonly Ring[] = [
     ],
   },
   {
-    box: 'size-[92%]',
+    box: 'size-[84%]',
     spin: 'orbit-ring-b',
     counter: 'orbit-counter-b',
     riders: [
@@ -102,7 +102,7 @@ export function ClusterOrbit({
         <div
           key={ring.box}
           className={cn(
-            'pointer-events-none absolute inset-0 m-auto rounded-full border border-border/40',
+            'group/ring pointer-events-none absolute inset-0 m-auto rounded-full border border-border/40',
             ring.box,
             ring.spin,
           )}

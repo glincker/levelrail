@@ -53,7 +53,7 @@ const CARDS: readonly Card[] = [
   {
     id: 'agent',
     mode: 'agent',
-    brand: 'k3s',
+    brand: null,
     setting: AGENT_SETTING,
     beta: true,
   },
