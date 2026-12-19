@@ -49,6 +49,8 @@ function renderNav() {
 describe('GlobalNav pins', () => {
   beforeEach(() => {
     window.localStorage.clear()
+    // Desktop width: below 1100 the sidebar is a rail by design.
+    window.innerWidth = 1280
     window.matchMedia = vi.fn().mockReturnValue({
       matches: false,
       addEventListener: vi.fn(),
