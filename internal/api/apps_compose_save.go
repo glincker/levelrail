@@ -36,3 +36,9 @@ func insertedSaver(from any, suspended bool, fallback func(context.Context, stor
 	}
 	return ins.InsertDesiredService
 }
+
+// A store wrapper that drops the insert methods would silently fall back to the upsert.
+var _ interface {
+	InsertDesiredService(ctx context.Context, svc store.DesiredService) error
+	InsertSuspendedDesiredService(ctx context.Context, svc store.DesiredService) error
+} = (*store.DB)(nil)

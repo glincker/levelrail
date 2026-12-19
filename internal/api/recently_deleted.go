@@ -396,27 +396,7 @@ func (rt *Router) restoreDeletedApp(ctx context.Context, e store.RecentlyDeleted
 	}
 	node, project := svc.NodeID, svc.ProjectID
 	svc.AppID = ""
-	if err := rt.restoreParkedSecrets(ctx, e.Name); err != nil {
-		return err
-	}
-	saved := false
-	// A half-restored app would block the retry, so a failure puts it back to deleted; the parked secrets stay.
-	defer func() {
-		if err == nil {
-			return
-		}
-		bg := context.WithoutCancel(ctx)
-		if saved {
-			if derr := rt.apps.DeleteDesiredService(store.WithKeptRevisions(bg), e.Name); derr != nil {
-				// The app stays live, so its secrets must stay too.
-				rt.logger.Warn("api: roll back failed app restore", slog.String("name", e.Name), slog.String("error", derr.Error()))
-				return
-			}
-		}
-		if rt.secrets != nil && secrets.AppNamespace(e.Name) == nil {
-			_ = rt.secrets.DeleteAll(bg, e.Name)
-		}
-	}()
+	// Insert first: on a lost race the name belongs to another app and its secrets must stay untouched.
 	if err := insertedSaver(rt.apps, false, rt.apps.SaveDesiredService)(ctx, svc); err != nil {
 		if errors.Is(err, store.ErrServiceExists) {
 			return errRestoreConflict("an app named " + e.Name + " exists again; rename or delete it first")
@@ -427,7 +407,24 @@ func (rt *Router) restoreDeletedApp(ctx context.Context, e store.RecentlyDeleted
 		}
 		return err
 	}
-	saved = true
+	// A half-restored app would block the retry, so a failure puts it back to deleted; the parked secrets stay.
+	defer func() {
+		if err == nil {
+			return
+		}
+		bg := context.WithoutCancel(ctx)
+		if derr := rt.apps.DeleteDesiredService(store.WithKeptRevisions(bg), e.Name); derr != nil {
+			// The app stays live, so its secrets must stay too.
+			rt.logger.Warn("api: roll back failed app restore", slog.String("name", e.Name), slog.String("error", derr.Error()))
+			return
+		}
+		if rt.secrets != nil && secrets.AppNamespace(e.Name) == nil {
+			_ = rt.secrets.DeleteAll(bg, e.Name)
+		}
+	}()
+	if err := rt.restoreParkedSecrets(ctx, e.Name); err != nil {
+		return err
+	}
 	if project != "" {
 		if err := rt.apps.UpdateServiceProject(ctx, e.Name, project); err != nil {
 			return err

@@ -3,11 +3,13 @@ package api
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -32,13 +34,22 @@ func TestComposeNewServiceNeverTakesForeignApp(t *testing.T) {
 }
 
 func TestRestoreKeepsAppThatTookTheName(t *testing.T) {
-	rt, db := newTestRouter(t)
+	db := openTestDB(t)
+	mk, err := secrets.GenerateMasterKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	mgr := secrets.NewManager(db, mk)
+	rt := NewRouter(slog.New(slog.NewTextHandler(discardWriter{}, nil)), testBrand(), db, WithSecretSetter(mgr))
 	ctx := context.Background()
 	snap := `{"Name":"web","Image":"old:1","Port":80}`
 	if err := db.AddRecentlyDeleted(ctx, store.RecentlyDeleted{Kind: store.RecentlyDeletedApp, Name: "web", Snapshot: snap}); err != nil {
 		t.Fatal(err)
 	}
 	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web", Image: "new:1", Port: 80}); err != nil {
+		t.Fatal(err)
+	}
+	if err := mgr.SetValue(ctx, "web", "KEEP", "live"); err != nil {
 		t.Fatal(err)
 	}
 	e, err := db.GetRecentlyDeleted(ctx, store.RecentlyDeletedApp, "web")
@@ -53,6 +64,9 @@ func TestRestoreKeepsAppThatTookTheName(t *testing.T) {
 	got, gerr := db.GetDesiredService(ctx, "web")
 	if gerr != nil || got.Image != "new:1" {
 		t.Fatalf("row = %+v, %v, want the live app kept", got, gerr)
+	}
+	if v, serr := mgr.Resolve(ctx, "web", "KEEP"); serr != nil || v != "live" {
+		t.Fatalf("live app secret = %q, %v, want it kept", v, serr)
 	}
 }
 
