@@ -125,7 +125,7 @@ export function LogsTab({ name, search, onSearchChange }: LogsTabProps) {
       className="flex h-full flex-col gap-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <TabsList className="w-fit max-w-full justify-start overflow-x-auto [&>*]:shrink-0">
+        <TabsList className="w-fit max-w-full flex-wrap group-data-horizontal/tabs:h-auto justify-start [&>*]:shrink-0">
           <TabsTrigger value="live" className="gap-1.5">
             <TerminalGlassIcon className="size-5" aria-hidden="true" />
             {t('explorer.tabLive')}
