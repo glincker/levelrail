@@ -1,4 +1,3 @@
-import { SELECTED_CHOICE, SelectedMark } from './selectedChoice'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Field, FieldHint, FieldLabel } from '@/components/ui/field'
@@ -12,6 +11,7 @@ import {
 } from '@/components/ui/select'
 import type { TargetDraft, TargetMode } from '../../lib/standaloneDomain'
 import { useStandaloneCandidates } from '../../queries/standaloneDomains'
+import { SELECTED_CHOICE, SelectedMark } from './selectedChoice'
 
 const MODES: TargetMode[] = ['port', 'address', 'url', 'app', 'container']
 

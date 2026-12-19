@@ -16,6 +16,7 @@ export function DataTableCard({
   title,
   description,
   actions,
+  toolbar,
   chip,
   headingLevel = 2,
   className,
@@ -25,6 +26,8 @@ export function DataTableCard({
   title: ReactNode
   description?: ReactNode
   actions?: ReactNode
+  /** Full width row under the title for search and filters, wraps and scrolls. */
+  toolbar?: ReactNode
   /** Status chip beside the title, such as an alert-on indicator. */
   chip?: ReactNode
   headingLevel?: 2 | 3
@@ -60,6 +63,14 @@ export function DataTableCard({
             </CardAction>
           ) : null}
         </CardHeader>
+        {toolbar ? (
+          <div
+            data-slot="data-table-card-toolbar"
+            className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 overflow-x-auto border-b border-border/50 px-(--card-spacing) py-2"
+          >
+            {toolbar}
+          </div>
+        ) : null}
         <div className="min-w-0 [&_tr>*:first-child]:pl-(--card-spacing) [&_tr>*:last-child]:pr-(--card-spacing)">
           {children}
         </div>

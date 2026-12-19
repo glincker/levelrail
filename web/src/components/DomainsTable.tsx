@@ -373,8 +373,8 @@ export function DomainsTable({
 
       <DataTableCard
         title={t('page.count', { count: visible.length })}
-        actions={
-          <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
+        toolbar={
+          <>
             <div className="relative w-full sm:w-64">
               <SearchGlassIcon
                 className="pointer-events-none absolute top-1/2 left-3 size-4.5 -translate-y-1/2 text-muted-foreground"
@@ -436,9 +436,11 @@ export function DomainsTable({
               </label>
             </div>
             {toolbar ? (
-              <div className="flex items-center gap-1">{toolbar}</div>
+              <div className="flex items-center gap-1 sm:ml-auto">
+                {toolbar}
+              </div>
             ) : null}
-          </div>
+          </>
         }
       >
         {visible.length === 0 ? null : (

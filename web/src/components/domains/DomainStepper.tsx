@@ -1,4 +1,3 @@
-import { SELECTED_CHOICE, SelectedMark } from './selectedChoice'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
@@ -36,6 +35,7 @@ import { DomainDnsStatusBadge } from '../DomainDnsStatusBadge'
 import { DnsRecordsTable } from './ServerAddressCard'
 import { StepBody, StepperNav } from './DomainStepperParts'
 import { PortStep } from './DomainStepperPort'
+import { SELECTED_CHOICE, SelectedMark } from './selectedChoice'
 
 function list(values?: string[]): string {
   return values && values.length > 0 ? values.join(', ') : ''

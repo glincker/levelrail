@@ -1,6 +1,6 @@
-import { CARD_SURFACE } from '@/components/ui/card'
 import { useTranslation } from 'react-i18next'
 import { CheckGlassIcon, PlusGlassIcon } from '@thesvg/ui-react'
+import { CARD_SURFACE } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { firstRunSteps } from '../../lib/domainsFirstRun'

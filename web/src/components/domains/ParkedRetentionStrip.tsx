@@ -1,4 +1,3 @@
-import { SELECTED_CHOICE, SelectedMark } from './selectedChoice'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
@@ -30,6 +29,7 @@ import {
 import type { ParkedDomain } from '../../queries/parkedDomains'
 import { formatDateTime } from '../../lib/formatDate'
 import { useSetRuntimeSetting } from '../../queries/runtimeSettings'
+import { SELECTED_CHOICE, SelectedMark } from './selectedChoice'
 
 const DEFAULT_DAYS = 30
 

@@ -1,10 +1,16 @@
 import { CheckGlassIcon } from '@thesvg/ui-react'
+import { cn } from '@/lib/utils'
 
 // One selected look for choice buttons so the pickers cannot drift apart.
 export const SELECTED_CHOICE =
   'border-state-accent bg-state-selected text-foreground'
 
-/** Check glyph so the chosen option is not signalled by colour alone. */
+/** Check glyph, always laid out so selecting never shifts the label. */
 export function SelectedMark({ on }: { on: boolean }) {
-  return on ? <CheckGlassIcon className="size-3.5" aria-hidden="true" /> : null
+  return (
+    <CheckGlassIcon
+      className={cn('size-3.5', !on && 'invisible')}
+      aria-hidden="true"
+    />
+  )
 }

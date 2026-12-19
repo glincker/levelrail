@@ -1,4 +1,3 @@
-import { SELECTED_CHOICE, SelectedMark } from './selectedChoice'
 import { Card } from '@/components/ui/card'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -34,6 +33,7 @@ import {
   ParkDomainDialog,
 } from './DomainLifecycleDialogs'
 import { linkOf } from '@/lib/labelOf'
+import { SELECTED_CHOICE, SelectedMark } from './selectedChoice'
 
 export function DetailCard({
   title,
