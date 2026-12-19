@@ -146,6 +146,7 @@ func (p *Pipeline) DeploySpec(ctx context.Context, req MultiRequest, progress fu
 			Preview:     req.Preview,
 
 			PreviewParent: req.PreviewParent,
+			ProjectID:     p.appProjectID(ctx, req.AppName, req.ProjectID),
 		}, svcProgress)
 		if deployErr != nil {
 			outcomes = append(outcomes, ServiceOutcome{ServiceKey: key, ServiceName: svcName, Err: deployErr})

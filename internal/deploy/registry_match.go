@@ -18,11 +18,11 @@ func WithRegistryCredentialHostMatch(enabled func(context.Context) bool) Option 
 
 // pullCredentialID is the credential for digest lookup. A host match is never written to desired,
 // so the image scan still runs and turning the setting off takes effect.
-func (p *Pipeline) pullCredentialID(ctx context.Context, desired store.DesiredService) (string, error) {
+func (p *Pipeline) pullCredentialID(ctx context.Context, desired store.DesiredService, projectID string) (string, error) {
 	if desired.RegistryCredentialID != "" || p.matchCredentialByHost == nil || !p.matchCredentialByHost(ctx) {
 		return desired.RegistryCredentialID, nil
 	}
-	if !store.RegistryHostMatchAllowed(ctx, p.store, desired.ProjectID) {
+	if !store.RegistryHostMatchAllowed(ctx, lookup(p.store), projectID) {
 		return "", nil
 	}
 	cred, err := p.store.GetRegistryCredentialByHost(ctx, docker.RegistryHost(desired.Image))
@@ -33,4 +33,38 @@ func (p *Pipeline) pullCredentialID(ctx context.Context, desired store.DesiredSe
 		return "", fmt.Errorf("find registry credential for %q: %w", desired.Image, err)
 	}
 	return cred.ID, nil
+}
+
+// requestProjectID is the project whose team scopes host matching: the request's, else the stored row's.
+func (p *Pipeline) requestProjectID(ctx context.Context, req Request, name string) string {
+	if req.ProjectID != "" {
+		return req.ProjectID
+	}
+	if req.Stored != nil && req.Stored.ProjectID != "" {
+		return req.Stored.ProjectID
+	}
+	if g, ok := p.store.(interface {
+		GetDesiredService(ctx context.Context, name string) (*store.DesiredService, error)
+	}); ok {
+		if row, err := g.GetDesiredService(ctx, name); err == nil && row != nil {
+			return row.ProjectID
+		}
+	}
+	return ""
+}
+
+// appProjectID is the recorded project of the app a multi-service deploy joined, else the caller's.
+func (p *Pipeline) appProjectID(ctx context.Context, appName, fallback string) string {
+	if p.apps != nil {
+		if app, err := p.apps.GetAppByName(ctx, appName); err == nil && app.ProjectID != "" {
+			return app.ProjectID
+		}
+	}
+	return fallback
+}
+
+// lookup is nil when the store cannot resolve teams, which fails closed for a project app.
+func lookup(v any) store.ProjectOrgLookup {
+	l, _ := v.(store.ProjectOrgLookup)
+	return l
 }

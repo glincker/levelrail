@@ -198,6 +198,9 @@ type Request struct {
 	Preview bool
 	// PreviewParent is the production app a preview belongs to, from the preview record.
 	PreviewParent string
+	// ProjectID is the project owning the app, so registry host matching stays inside its team.
+	// Empty falls back to the stored row's project.
+	ProjectID string
 	// ProxyAuthorizer vets each app a static site's proxy rules name and
 	// returns its scope. Nil refuses every proxy rule.
 	ProxyAuthorizer ProxyAuthorizer
@@ -607,7 +610,7 @@ func (p *Pipeline) deployImage(ctx context.Context, req Request) (string, error)
 	if err := p.keepStored(ctx, req, &desired); err != nil {
 		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
 	}
-	pullCredentialID, err := p.pullCredentialID(ctx, desired)
+	pullCredentialID, err := p.pullCredentialID(ctx, desired, p.requestProjectID(ctx, req, desired.Name))
 	if err != nil {
 		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
 	}

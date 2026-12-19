@@ -2716,7 +2716,8 @@ func (c *Controller) registryAuthForService(ctx context.Context, desired *store.
 		if c.registryCreds == nil || c.matchCredentialByHost == nil || !c.matchCredentialByHost(ctx) {
 			return nil, nil
 		}
-		if !store.RegistryHostMatchAllowed(ctx, c.registryCreds, desired.ProjectID) {
+		lookup, _ := c.registryCreds.(store.ProjectOrgLookup)
+		if !store.RegistryHostMatchAllowed(ctx, lookup, desired.ProjectID) {
 			return nil, nil
 		}
 		cred, err := c.registryCreds.GetRegistryCredentialByHost(ctx, docker.RegistryHost(desired.Image))

@@ -7,18 +7,19 @@ type ProjectOrgLookup interface {
 	GetProjectOrganizationID(ctx context.Context, projectID string) (string, error)
 }
 
+var _ ProjectOrgLookup = (*DB)(nil)
+
 // RegistryHostMatchAllowed keeps instance-owned credentials away from team-scoped apps: host matching
 // applies only to apps with no project or a project in the default team. Unresolvable scope skips it.
-func RegistryHostMatchAllowed(ctx context.Context, src any, projectID string) bool {
+func RegistryHostMatchAllowed(ctx context.Context, src ProjectOrgLookup, projectID string) bool {
 	// ref: 2ab3fc641e5d
 	if projectID == "" {
 		return true
 	}
-	lookup, ok := src.(ProjectOrgLookup)
-	if !ok {
+	if src == nil {
 		return false
 	}
-	team, err := lookup.GetProjectOrganizationID(ctx, projectID)
+	team, err := src.GetProjectOrganizationID(ctx, projectID)
 	if err != nil {
 		return false
 	}
