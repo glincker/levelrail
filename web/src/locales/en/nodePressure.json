@@ -5,6 +5,7 @@
     "memory": "Memory",
     "heartbeat": "Heartbeat",
     "never": "never",
+    "unknown": "unknown",
     "secondsAgo_one": "{{count}} s ago",
     "secondsAgo_other": "{{count}} s ago",
     "minutesAgo_one": "{{count}} min ago",

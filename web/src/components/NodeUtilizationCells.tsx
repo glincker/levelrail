@@ -23,7 +23,13 @@ function UsageBar({ value }: { value: number }) {
 
 // CPUPercent sums every placed container's cpu_percent, not a read against
 // core count, so the bar is a plain proportion capped at 100.
-export function HostCPULine({ usage }: { usage?: NodeResourceUsage }) {
+export function HostCPULine({
+  usage,
+  stealOnly = false,
+}: {
+  usage?: NodeResourceUsage
+  stealOnly?: boolean
+}) {
   const { t } = useTranslation('nodes')
   const show = (v?: number) => formatCpuPercent(v) ?? t('cpu.unknown')
   return (
@@ -31,10 +37,12 @@ export function HostCPULine({ usage }: { usage?: NodeResourceUsage }) {
       className="block text-xs text-pretty text-muted-foreground tabular-nums"
       title={t('cpu.stealExplain')}
     >
-      {t('cpu.hostLine', {
-        busy: show(usage?.host_cpu_busy_percent),
-        steal: show(usage?.host_cpu_steal_percent),
-      })}
+      {stealOnly
+        ? t('cpu.stealLine', { steal: show(usage?.host_cpu_steal_percent) })
+        : t('cpu.hostLine', {
+            busy: show(usage?.host_cpu_busy_percent),
+            steal: show(usage?.host_cpu_steal_percent),
+          })}
     </span>
   )
 }

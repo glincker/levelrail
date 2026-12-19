@@ -1404,6 +1404,7 @@
     "topError": "Impossible de charger le CPU des apps.",
     "topEmpty": "Aucune app de ce nœud n'a encore remonté de CPU.",
     "hostLine": "Hôte {{busy}} occupé, {{steal}} steal",
+    "stealLine": "Steal {{steal}}",
     "alertsTitle": "Alertes CPU",
     "alertsHint": "Les alertes intégrées couvrent tous les serveurs et apps. Désactivez-en une avec son interrupteur.",
     "alertsError": "Impossible de charger les alertes intégrées.",

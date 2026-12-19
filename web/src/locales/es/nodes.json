@@ -1390,6 +1390,7 @@
     "topError": "No se pudo cargar la CPU de las apps.",
     "topEmpty": "Ninguna app de este nodo ha informado CPU todavía.",
     "hostLine": "Host {{busy}} ocupado, {{steal}} steal",
+    "stealLine": "Steal {{steal}}",
     "alertsTitle": "Alertas de CPU",
     "alertsHint": "Las alertas integradas cubren todos los servidores y apps. Apaga una para desactivarla.",
     "alertsError": "No se pudieron cargar las alertas integradas.",

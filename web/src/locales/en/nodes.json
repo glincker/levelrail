@@ -1390,6 +1390,7 @@
     "topError": "Could not load app CPU readings.",
     "topEmpty": "No app on this node has reported CPU yet.",
     "hostLine": "Host {{busy}} busy, {{steal}} steal",
+    "stealLine": "Steal {{steal}}",
     "alertsTitle": "CPU alerts",
     "alertsHint": "Built-in alerts cover every server and app. Switch one off to disable it.",
     "alertsError": "Could not load the built-in alerts.",

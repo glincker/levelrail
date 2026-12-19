@@ -84,7 +84,7 @@ export function NodesTable({
                 {node.name}
               </Link>
             )}
-            <span className="flex flex-wrap items-center gap-1.5">
+            <span className="flex min-w-0 max-w-full flex-wrap items-center gap-1.5 overflow-hidden">
               <StatusPill
                 size="sm"
                 tone={STATUS_TONE[node.status]}
@@ -126,7 +126,7 @@ export function NodesTable({
       {
         id: 'address',
         header: t('list.address'),
-        priority: 2,
+        priority: 3,
         width: 'w-36',
         cell: (node) => (
           <span className="block truncate font-mono text-xs text-muted-foreground">
@@ -141,7 +141,7 @@ export function NodesTable({
         width: 'w-64',
         cell: (node) => (
           <span className="grid min-w-0 gap-2">
-            <HostCPULine usage={usageByNodeId.get(node.id)} />
+            <HostCPULine usage={usageByNodeId.get(node.id)} stealOnly />
             <NodePressure
               node={node}
               usage={usageByNodeId.get(node.id)}
@@ -155,7 +155,7 @@ export function NodesTable({
       {
         id: 'resources',
         header: t('list.resources'),
-        priority: 3,
+        priority: 4,
         width: 'w-24',
         cell: (node) => {
           const count = counts.get(node.id)
@@ -170,7 +170,7 @@ export function NodesTable({
         id: 'agent',
         header: <Term term="agent">{t('list.agent')}</Term>,
         cardLabel: t('list.agent'),
-        priority: 3,
+        priority: 4,
         width: 'w-28',
         cell: (node) => (
           <span className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">

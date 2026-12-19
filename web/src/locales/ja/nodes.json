@@ -1374,6 +1374,7 @@
     "topError": "アプリの CPU を読み込めませんでした。",
     "topEmpty": "このノードのアプリはまだ CPU を報告していません。",
     "hostLine": "ホスト使用 {{busy}}、スチール {{steal}}",
+    "stealLine": "スチール {{steal}}",
     "alertsTitle": "CPU アラート",
     "alertsHint": "組み込みアラートはすべてのサーバーとアプリが対象です。スイッチで無効にできます。",
     "alertsError": "組み込みアラートを読み込めませんでした。",

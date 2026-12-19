@@ -1390,6 +1390,7 @@
     "topError": "App-CPU-Werte konnten nicht geladen werden.",
     "topEmpty": "Noch keine App auf diesem Knoten hat CPU gemeldet.",
     "hostLine": "Host {{busy}} ausgelastet, {{steal}} Steal",
+    "stealLine": "Steal {{steal}}",
     "alertsTitle": "CPU-Alarme",
     "alertsHint": "Integrierte Alarme gelten für alle Server und Apps. Zum Deaktivieren ausschalten.",
     "alertsError": "Integrierte Alarme konnten nicht geladen werden.",

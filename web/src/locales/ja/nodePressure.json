@@ -5,6 +5,7 @@
     "memory": "メモリ",
     "heartbeat": "ハートビート",
     "never": "未受信",
+    "unknown": "不明",
     "secondsAgo_other": "{{count}} 秒前",
     "minutesAgo_other": "{{count}} 分前",
     "hoursAgo_other": "{{count}} 時間前",

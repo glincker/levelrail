@@ -1374,6 +1374,7 @@
     "topError": "无法加载应用 CPU。",
     "topEmpty": "此节点上还没有应用上报 CPU。",
     "hostLine": "主机繁忙 {{busy}}，窃取 {{steal}}",
+    "stealLine": "窃取 {{steal}}",
     "alertsTitle": "CPU 告警",
     "alertsHint": "内置告警覆盖所有服务器和应用。关闭开关即可停用。",
     "alertsError": "无法加载内置告警。",

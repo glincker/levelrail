@@ -5,6 +5,7 @@
     "memory": "Speicher",
     "heartbeat": "Heartbeat",
     "never": "nie",
+    "unknown": "unbekannt",
     "secondsAgo_one": "vor {{count}} s",
     "secondsAgo_other": "vor {{count}} s",
     "minutesAgo_one": "vor {{count}} Min.",

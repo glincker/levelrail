@@ -5,6 +5,7 @@
     "memory": "Память",
     "heartbeat": "Heartbeat",
     "never": "никогда",
+    "unknown": "неизвестно",
     "secondsAgo_one": "{{count}} с назад",
     "secondsAgo_few": "{{count}} с назад",
     "secondsAgo_many": "{{count}} с назад",

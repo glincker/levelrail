@@ -49,7 +49,7 @@ export interface ResponsiveColumn<T> {
   id: string
   header: ReactNode
   cell: (row: T) => ReactNode
-  /** 1 always shows, 2 hides below a 42rem container, 3 below a 56rem one. */
+  /** 1 always shows, 2 hides below a 42rem container, 3 below a 56rem one, 4 below a 64rem one. */
   priority?: ColumnPriority
   /** Card title below md. Defaults to the first column. */
   primary?: boolean

@@ -44,19 +44,18 @@ function PressureBar({
 }) {
   const level = percent === null ? 'ok' : pressureLevel(percent)
   const text = percent === null ? '-' : formatPercent(percent)
+  const { t } = useTranslation('nodePressure')
   return (
-    <div className="flex min-w-0 items-center gap-2 text-xs">
-      <span className="min-w-14 shrink-0 whitespace-nowrap text-muted-foreground">
-        {label}
-      </span>
+    <div className="col-span-3 grid min-w-0 grid-cols-subgrid items-center text-xs">
+      <span className="whitespace-nowrap text-muted-foreground">{label}</span>
       <Progress
         value={percent === null ? null : Math.min(percent, 100)}
         aria-label={label}
-        aria-valuetext={text}
-        className={`h-1.5 min-w-10 flex-1 [&_[data-slot=progress-track]]:h-1.5 ${BAR_TONE[level]}`}
+        aria-valuetext={percent === null ? t('pressure.unknown') : text}
+        className={`h-1.5 min-w-10 [&_[data-slot=progress-track]]:h-1.5 ${BAR_TONE[level]}`}
       />
       <span
-        className={`w-9 shrink-0 text-right font-medium tabular-nums ${TEXT_TONE[level]}`}
+        className={`text-right font-medium tabular-nums ${TEXT_TONE[level]}`}
       >
         {text}
       </span>
@@ -76,12 +75,12 @@ function HeartbeatAge({ node, nowMs }: { node: NodeResource; nowMs: number }) {
     else text = t('pressure.hoursAgo', { count: Math.floor(age / 3600) })
   }
   return (
-    <div className="flex min-w-0 items-center gap-2 text-xs">
-      <span className="w-14 shrink-0 whitespace-nowrap text-muted-foreground">
+    <div className="col-span-3 grid min-w-0 grid-cols-subgrid items-center text-xs">
+      <span className="whitespace-nowrap text-muted-foreground">
         {t('pressure.heartbeat')}
       </span>
       <span
-        className={stale ? TONE.danger.text : 'text-muted-foreground'}
+        className={`col-span-2 ${stale ? TONE.danger.text : 'text-muted-foreground'}`}
         data-stale={stale ? 'true' : 'false'}
       >
         {text}
@@ -107,7 +106,7 @@ export function NodePressure({
   const tick = useNow(HEARTBEAT_TICK_MS)
   const nowMs = nowOverride ?? tick
   return (
-    <div className="grid min-w-0 gap-1.5">
+    <div className="grid min-w-0 grid-cols-[auto_minmax(2.5rem,1fr)_auto] gap-x-2 gap-y-1.5">
       {showCpu ? (
         <PressureBar
           label={t('pressure.cpu')}

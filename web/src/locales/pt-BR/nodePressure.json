@@ -5,6 +5,7 @@
     "memory": "Memória",
     "heartbeat": "Heartbeat",
     "never": "nunca",
+    "unknown": "desconhecido",
     "secondsAgo_one": "há {{count}} s",
     "secondsAgo_other": "há {{count}} s",
     "minutesAgo_one": "há {{count}} min",
