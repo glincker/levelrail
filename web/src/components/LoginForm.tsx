@@ -221,7 +221,7 @@ export function LoginForm({
             </FieldLabel>
             <Link
               to="/forgot-password"
-              className="inline-flex items-center text-xs text-muted-foreground hover:text-foreground max-sm:min-h-10"
+              className="inline-flex items-center text-xs text-muted-foreground hover:text-foreground min-h-6 max-sm:min-h-10"
             >
               {t('login.forgot')}
             </Link>

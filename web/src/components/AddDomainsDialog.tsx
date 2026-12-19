@@ -20,6 +20,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Field, FieldError, FieldHint, FieldLabel } from '@/components/ui/field'
 import {
   Select,
@@ -481,27 +482,16 @@ function ModeSwitch({
 }) {
   const { t } = useTranslation('domains')
   return (
-    <div
-      role="radiogroup"
+    <SegmentedControl
+      value={mode}
+      onValueChange={onMode}
       aria-label={t('standalone.modeLabel')}
-      className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1"
-    >
-      {(['app', 'proxy'] as const).map((m) => (
-        <Button
-          key={m}
-          type="button"
-          size="sm"
-          role="radio"
-          aria-checked={mode === m}
-          variant={mode === m ? 'outline' : 'ghost'}
-          onClick={() => {
-            onMode(m)
-          }}
-        >
-          {m === 'app' ? t('standalone.modeApp') : t('standalone.modeProxy')}
-        </Button>
-      ))}
-    </div>
+      className="flex w-full"
+      options={[
+        { value: 'app', label: t('standalone.modeApp') },
+        { value: 'proxy', label: t('standalone.modeProxy') },
+      ]}
+    />
   )
 }
 

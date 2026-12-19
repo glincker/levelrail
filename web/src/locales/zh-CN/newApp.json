@@ -181,6 +181,7 @@
     },
     "missingTitle": "必填变量为空",
     "missingBody": "请返回并填写：{{keys}}",
+    "fix": "修复",
     "deploy": "部署",
     "deploying": "正在创建并部署...",
     "failed": {

@@ -311,7 +311,10 @@
     "tooMany": "尝试次数过多",
     "tryAgain": "请在 {{wait}} 后重试。",
     "signIn": "登录",
-    "signingIn": "登录中..."
+    "signingIn": "登录中...",
+    "continue": "继续",
+    "signingInAs": "以 <name>{{name}}</name> 登录",
+    "notYou": "不是你?"
   },
   "otherWays": {
     "label": "其他登录方式",

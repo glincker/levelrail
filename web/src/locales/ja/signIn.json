@@ -311,7 +311,10 @@
     "tooMany": "試行回数が多すぎます",
     "tryAgain": "{{wait}}後に再度お試しください。",
     "signIn": "サインイン",
-    "signingIn": "サインイン中..."
+    "signingIn": "サインイン中...",
+    "continue": "続行",
+    "signingInAs": "<name>{{name}}</name> としてサインイン",
+    "notYou": "あなたではありませんか?"
   },
   "otherWays": {
     "label": "その他のサインイン方法",

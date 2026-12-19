@@ -181,6 +181,7 @@
     },
     "missingTitle": "Required variables are empty",
     "missingBody": "Go back and fill in: {{keys}}",
+    "fix": "Fix",
     "deploy": "Deploy",
     "deploying": "Creating and deploying...",
     "failed": {

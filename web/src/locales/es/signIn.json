@@ -317,7 +317,10 @@
     "tooMany": "Demasiados intentos",
     "tryAgain": "Vuelva a intentarlo en {{wait}}.",
     "signIn": "Iniciar sesión",
-    "signingIn": "Iniciando sesión..."
+    "signingIn": "Iniciando sesión...",
+    "continue": "Continuar",
+    "signingInAs": "Iniciando sesión como <name>{{name}}</name>",
+    "notYou": "¿No eres tú?"
   },
   "otherWays": {
     "label": "Otras formas de iniciar sesión",

@@ -119,6 +119,23 @@ export function ReviewStep({
           <AlertTitle>{t('review.missingTitle')}</AlertTitle>
           <AlertDescription>
             {t('review.missingBody', { keys: missing.join(', ') })}
+            <span className="mt-2 flex">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  const first = missing[0]
+                  onBack()
+                  // Wait for the findings step to mount before focusing its field.
+                  requestAnimationFrame(() => {
+                    document.getElementById(`env-${first}`)?.focus()
+                  })
+                }}
+              >
+                {t('review.fix')}
+              </Button>
+            </span>
           </AlertDescription>
         </Alert>
       ) : null}

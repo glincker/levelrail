@@ -317,7 +317,10 @@
     "tooMany": "Too many attempts",
     "tryAgain": "Try again in {{wait}}.",
     "signIn": "Sign in",
-    "signingIn": "Signing in..."
+    "signingIn": "Signing in...",
+    "continue": "Continue",
+    "signingInAs": "Signing in as <name>{{name}}</name>",
+    "notYou": "Not you?"
   },
   "otherWays": {
     "label": "Other ways to sign in",

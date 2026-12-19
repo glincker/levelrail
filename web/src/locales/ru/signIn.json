@@ -329,7 +329,10 @@
     "tooMany": "Слишком много попыток",
     "tryAgain": "Повторите попытку через {{wait}}.",
     "signIn": "Войти",
-    "signingIn": "Вход..."
+    "signingIn": "Вход...",
+    "continue": "Продолжить",
+    "signingInAs": "Вход как <name>{{name}}</name>",
+    "notYou": "Это не вы?"
   },
   "otherWays": {
     "label": "Другие способы входа",

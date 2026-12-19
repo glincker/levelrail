@@ -323,7 +323,10 @@
     "tooMany": "Trop de tentatives",
     "tryAgain": "Réessayez dans {{wait}}.",
     "signIn": "Se connecter",
-    "signingIn": "Connexion en cours..."
+    "signingIn": "Connexion en cours...",
+    "continue": "Continuer",
+    "signingInAs": "Connexion en tant que <name>{{name}}</name>",
+    "notYou": "Ce n'est pas vous ?"
   },
   "otherWays": {
     "label": "Autres façons de se connecter",

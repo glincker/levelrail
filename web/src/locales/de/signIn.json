@@ -317,7 +317,10 @@
     "tooMany": "Zu viele Versuche",
     "tryAgain": "Versuchen Sie es in {{wait}} erneut.",
     "signIn": "Anmelden",
-    "signingIn": "Wird angemeldet..."
+    "signingIn": "Wird angemeldet...",
+    "continue": "Weiter",
+    "signingInAs": "Anmeldung als <name>{{name}}</name>",
+    "notYou": "Nicht Sie?"
   },
   "otherWays": {
     "label": "Weitere Anmeldewege",

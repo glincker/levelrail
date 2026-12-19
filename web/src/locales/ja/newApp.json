@@ -181,6 +181,7 @@
     },
     "missingTitle": "必須の変数が空です",
     "missingBody": "戻って、次を入力してください: {{keys}}",
+    "fix": "修正",
     "deploy": "デプロイ",
     "deploying": "作成してデプロイ中...",
     "failed": {

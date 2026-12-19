@@ -323,7 +323,10 @@
     "tooMany": "Muitas tentativas",
     "tryAgain": "Tente novamente em {{wait}}.",
     "signIn": "Entrar",
-    "signingIn": "Entrando..."
+    "signingIn": "Entrando...",
+    "continue": "Continuar",
+    "signingInAs": "Entrando como <name>{{name}}</name>",
+    "notYou": "Não é você?"
   },
   "otherWays": {
     "label": "Outras formas de entrar",

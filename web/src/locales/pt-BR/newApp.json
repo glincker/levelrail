@@ -181,6 +181,7 @@
     },
     "missingTitle": "Há variáveis obrigatórias vazias",
     "missingBody": "Volte e preencha: {{keys}}",
+    "fix": "Corrigir",
     "deploy": "Fazer deploy",
     "deploying": "Criando e fazendo deploy...",
     "failed": {

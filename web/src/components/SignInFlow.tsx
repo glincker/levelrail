@@ -9,7 +9,7 @@ import {
   useDiscoverablePasskeyLogin,
 } from '../queries/passkeys'
 import { useQuery } from '@tanstack/react-query'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { loginOptionsQueryOptions } from '../queries/signIn'
 import { LoginForm } from './LoginForm'
 import { CodeLoginForm } from './CodeLoginForm'
@@ -225,7 +225,9 @@ export function SignInFlow({
           }}
         >
           <Field>
-            <FieldLabel htmlFor="login-username">Username</FieldLabel>
+            <FieldLabel htmlFor="login-username">
+              {t('login.username')}
+            </FieldLabel>
             <Input
               id="login-username"
               name="username"
@@ -244,7 +246,7 @@ export function SignInFlow({
             className="w-full disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
             disabled={username.trim() === ''}
           >
-            Continue
+            {t('login.continue')}
           </Button>
           {passkeyOption}
         </form>
@@ -256,7 +258,12 @@ export function SignInFlow({
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted-foreground">
-        Signing in as <span className="text-foreground">{username.trim()}</span>
+        <Trans
+          t={t}
+          i18nKey="login.signingInAs"
+          values={{ name: username.trim() }}
+          components={{ name: <span className="text-foreground" /> }}
+        />
       </p>
       <LoginForm
         username={username}
@@ -278,10 +285,10 @@ export function SignInFlow({
       <Button
         type="button"
         variant="link"
-        className="w-full text-xs text-muted-foreground"
+        className="min-h-6 w-full text-xs text-muted-foreground"
         onClick={backToUsername}
       >
-        Not you?
+        {t('login.notYou')}
       </Button>
       {otherWays}
     </div>
