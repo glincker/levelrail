@@ -82,7 +82,7 @@ function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
     <tr
       data-slot="table-row"
       className={cn(
-        'border-b border-border/60 transition-colors duration-100 hover:bg-glinr-hover has-aria-expanded:bg-glinr-hover data-[state=selected]:bg-glinr-accent-soft data-[state=selected]:[&>td:first-child]:shadow-[inset_2px_0_0_var(--state-active-bar)] aria-selected:bg-glinr-accent-soft aria-selected:[&>td:first-child]:shadow-[inset_2px_0_0_var(--state-active-bar)]',
+        'border-b border-border/40 transition-colors duration-100 hover:bg-glinr-hover hover:[&>td:first-child]:shadow-[inset_2px_0_0_var(--state-selected-border)] focus-within:[&>td:first-child]:shadow-[inset_2px_0_0_var(--state-active-bar)] has-aria-expanded:bg-glinr-hover data-[state=selected]:bg-glinr-accent-soft data-[state=selected]:[&>td:first-child]:shadow-[inset_2px_0_0_var(--state-active-bar)] aria-selected:bg-glinr-accent-soft aria-selected:[&>td:first-child]:shadow-[inset_2px_0_0_var(--state-active-bar)]',
         className,
       )}
       {...props}
@@ -95,7 +95,7 @@ function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
     <th
       data-slot="table-head"
       className={cn(
-        'h-9 px-3 py-2 text-left align-middle text-xs font-medium whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0',
+        'h-9 px-3 py-2 text-left align-middle text-xs font-medium tracking-[0.02em] whitespace-nowrap text-muted-foreground/80 [&:has([role=checkbox])]:pr-0',
         className,
       )}
       {...props}

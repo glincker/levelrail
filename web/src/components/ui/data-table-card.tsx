@@ -42,7 +42,7 @@ export function DataTableCard({
       className={cn('flex flex-col', className)}
     >
       <Card className={cn('flex-1 gap-0 pb-0', cardClassName)}>
-        <CardHeader className="border-b border-border pb-(--card-spacing)">
+        <CardHeader className="border-b border-border/50 pb-(--card-spacing)">
           <CardTitle className="flex min-w-0 items-center gap-2">
             <Heading id={titleId} className="truncate">
               {title}
