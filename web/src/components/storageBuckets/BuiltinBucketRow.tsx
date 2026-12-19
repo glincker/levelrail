@@ -86,7 +86,7 @@ export function BuiltinBucketRow({
   }
 
   return (
-    <li className="space-y-2 p-3">
+    <li className="space-y-2 px-4 py-3">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm font-medium text-foreground">
           {bucket.name}

@@ -833,11 +833,13 @@ body {
 }
 :root[data-accent='custom'] {
   --state-accent: var(--glinr-accent-light);
+  --ring: var(--glinr-accent-light);
   --brand-link: var(--state-accent);
   --sidebar-ring: var(--state-accent);
 }
 :root.dark[data-accent='custom'] {
   --state-accent: var(--glinr-accent-dark);
+  --ring: var(--glinr-accent-dark);
 }
 :root.dark[data-accent] {
   --sidebar-primary: var(--state-accent);

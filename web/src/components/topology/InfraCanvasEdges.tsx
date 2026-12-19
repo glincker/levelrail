@@ -163,7 +163,7 @@ function InfraCanvasEdgesBase({
                 failing
                   ? 'stroke-destructive'
                   : active
-                    ? 'stroke-muted-foreground'
+                    ? 'stroke-state-accent'
                     : STROKE[e.kind]
               }
             />
