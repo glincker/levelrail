@@ -283,11 +283,13 @@ type projectExecutor struct {
 	r         *http.Request
 	projectID string
 	poll      time.Duration
+	// before is each app's image when this run first touched it, for undo.
+	before map[string]string
 }
 
 func (e *projectExecutor) sub(ctx context.Context, method, path string, set map[string]string, body string, h http.HandlerFunc) (*httptest.ResponseRecorder, error) {
 	// The memo is dropped so handlers resolve the caller fresh; allowStep gates each step.
-	req, err := http.NewRequestWithContext(withoutProjectAccessMemo(ctx), method, path, strings.NewReader(body))
+	req, err := http.NewRequestWithContext(authMemoBypass(withoutProjectAccessMemo(ctx)), method, path, strings.NewReader(body))
 	if err != nil {
 		return nil, err
 	}
@@ -307,7 +309,11 @@ func (e *projectExecutor) sub(ctx context.Context, method, path string, set map[
 
 // allowStep rechecks the caller per step, since sub requests skip route middleware.
 func (e *projectExecutor) allowStep(ctx context.Context, name string) error {
-	r := e.r.WithContext(withoutProjectAccessMemo(ctx))
+	// Agent tokens pass the AI control gate on the route, which steps skip.
+	if agentNameFrom(e.r.Context()) != "" {
+		return errors.New("project runs are not available to agent tokens, deploy each app directly")
+	}
+	r := e.r.WithContext(authMemoBypass(withoutProjectAccessMemo(ctx)))
 	denied, err := e.rt.firstDeniedRef(r, AbilityDeploy, []resourceRef{appRef(name)})
 	if err != nil {
 		return fmt.Errorf("resolve caller: %w", err)
@@ -318,7 +324,27 @@ func (e *projectExecutor) allowStep(ctx context.Context, name string) error {
 	return nil
 }
 
-func (e *projectExecutor) Deploy(ctx context.Context, name string) error {
+// stepAudit records one row per step so the actor is visible for each app that moved.
+func (e *projectExecutor) stepAudit(ctx context.Context, name string, err error) {
+	status := http.StatusOK
+	if err != nil {
+		status = http.StatusBadGateway
+	}
+	actorType, actorID, actorName, _ := e.rt.currentActor(e.r)
+	e.rt.recordAuditProject(ctx, e.r, AbilityDeploy, actorType, actorID, actorName+" (project step "+name+")", status, e.projectID)
+}
+
+// stepResult turns a deploy response into a step error when it only queued an approval.
+func stepResult(rec *httptest.ResponseRecorder, name string) error {
+	var res deployTriggerResult
+	if json.Unmarshal(rec.Body.Bytes(), &res) == nil && res.PendingApproval != nil {
+		return fmt.Errorf("%s needs deploy approval %s before it can move", name, res.PendingApproval.ID)
+	}
+	return nil
+}
+
+func (e *projectExecutor) Deploy(ctx context.Context, name string) (err error) {
+	defer func() { e.stepAudit(ctx, name, err) }()
 	if err := e.allowStep(ctx, name); err != nil {
 		return err
 	}
@@ -327,17 +353,53 @@ func (e *projectExecutor) Deploy(ctx context.Context, name string) error {
 	if err != nil {
 		return fmt.Errorf("load app %s: %w", name, err)
 	}
+	if svc.Image == "" {
+		return fmt.Errorf("%s has no image to redeploy, use its build or publish", name)
+	}
+	if e.before == nil {
+		e.before = map[string]string{}
+	}
+	if _, seen := e.before[name]; !seen {
+		e.before[name] = svc.Image
+	}
 	body, err := json.Marshal(deployTriggerRequest{Image: svc.Image})
 	if err != nil {
 		return err
 	}
-	_, err = e.sub(ctx, http.MethodPost, "/api/v1/apps/"+name+"/deploys", map[string]string{"name": name}, string(body), e.rt.handleTriggerDeploy)
-	return err
+	rec, err := e.sub(ctx, http.MethodPost, "/api/v1/apps/"+name+"/deploys", map[string]string{"name": name}, string(body), e.rt.handleTriggerDeploy)
+	if err != nil {
+		return err
+	}
+	return stepResult(rec, name)
 }
 
-func (e *projectExecutor) Rollback(ctx context.Context, name string) error {
+// undoDeploy restores the image recorded before this run and leaves apps it never changed alone.
+func (e *projectExecutor) undoDeploy(ctx context.Context, name, image string) error {
+	svc, err := e.rt.apps.GetDesiredService(ctx, name)
+	if err != nil {
+		return fmt.Errorf("load app %s: %w", name, err)
+	}
+	if svc.Image == image {
+		return nil
+	}
+	body, err := json.Marshal(deployTriggerRequest{Image: image, Rollback: true})
+	if err != nil {
+		return err
+	}
+	rec, err := e.sub(ctx, http.MethodPost, "/api/v1/apps/"+name+"/deploys", map[string]string{"name": name}, string(body), e.rt.handleTriggerDeploy)
+	if err != nil {
+		return err
+	}
+	return stepResult(rec, name)
+}
+
+func (e *projectExecutor) Rollback(ctx context.Context, name string) (err error) {
+	defer func() { e.stepAudit(ctx, name, err) }()
 	if err := e.allowStep(ctx, name); err != nil {
 		return err
+	}
+	if image, ok := e.before[name]; ok {
+		return e.undoDeploy(ctx, name, image)
 	}
 	rec, err := e.sub(ctx, http.MethodGet, "/api/v1/apps/"+name+"/rollback-targets", map[string]string{"name": name}, "", e.rt.handleListRollbackTargets)
 	if err != nil {
