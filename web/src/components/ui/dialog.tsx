@@ -102,14 +102,13 @@ const dialogContentVariants = cva(
         // No centering transform: `inset-*` positions and sizes the
         // popup directly against the viewport instead of a centered
         // fixed-width box, which is also what makes this fill available
-        // space rather than just growing a fixed max-width. `overflow-x-hidden overflow-y-auto`
+        // space rather than just growing a fixed max-width. overflow-y-auto
         // is the popup's own scroll handling for a form taller than the
         // viewport; header, body, and footer aren't split into separate
         // scroll regions (that would mean reaching into whatever content
         // gets rendered inside, which this primitive doesn't and shouldn't
         // know about), so the whole popup scrolls together while the
-        // close button stays pinned to the popup's frame because it's
-        // positioned absolute against that same fixed-position ancestor.
+        // close button stays in view through a sticky row.
         fullscreen:
           'inset-0 w-auto max-w-none overflow-x-hidden overflow-y-auto rounded-none pb-[max(var(--glinr-dialog-pad),env(safe-area-inset-bottom))] sm:inset-6 sm:rounded-container sm:pb-(--glinr-dialog-pad)',
       },
@@ -144,9 +143,10 @@ function DialogContent({
         )}
         {...props}
       >
+        {children}
         {showCloseButton && (
-          // Zero-height sticky row keeps the close button in view while the popup scrolls.
-          <div className="sticky top-3 z-10 -mb-4 h-0 justify-self-end">
+          // Zero-height sticky row: visually first, last in tab order so initial focus skips Close.
+          <div className="order-first sticky top-3 z-10 -mb-4 h-0 justify-self-end">
             <DialogPrimitive.Close
               data-slot="dialog-close"
               render={
@@ -162,7 +162,6 @@ function DialogContent({
             </DialogPrimitive.Close>
           </div>
         )}
-        {children}
       </DialogPrimitive.Popup>
     </DialogPortal>
   )
@@ -190,7 +189,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        'sticky bottom-[calc(-1*var(--glinr-dialog-pad))] before:pointer-events-none before:absolute before:inset-x-0 before:-top-4 before:h-4 before:bg-linear-to-b before:from-transparent before:to-popover -mx-(--glinr-dialog-pad) -mb-(--glinr-dialog-pad) flex flex-col-reverse gap-2 border-t border-foreground/10 bg-popover p-(--glinr-dialog-pad) max-sm:*:data-[slot=button]:w-full sm:flex-row sm:justify-end',
+        'sticky bottom-[calc(-1*var(--glinr-dialog-pad))] before:pointer-events-none before:absolute before:inset-x-0 before:-top-3 before:h-3 before:bg-linear-to-b before:from-transparent before:to-popover -mx-(--glinr-dialog-pad) -mb-(--glinr-dialog-pad) flex flex-col-reverse gap-2 border-t border-foreground/10 bg-popover p-(--glinr-dialog-pad) max-sm:*:data-[slot=button]:w-full sm:flex-row sm:justify-end',
         className,
       )}
       {...props}
