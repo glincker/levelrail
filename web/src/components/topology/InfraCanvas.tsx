@@ -1181,6 +1181,8 @@ export function InfraCanvas({
           className={cn(
             'absolute bottom-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-2 max-sm:static max-sm:max-w-none max-sm:shrink-0 max-sm:flex-nowrap max-sm:items-center max-sm:gap-1 max-sm:border-t max-sm:border-border max-sm:bg-card/95 max-sm:px-3 max-sm:pt-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]',
             leftRail && 'md:left-20',
+            // Phones: the hint takes its own row above the toolbar.
+            hidden > 0 && 'max-sm:flex-wrap',
             // Leave the minimap column free so the bar wraps instead of sliding under it.
             showMap && hidden > 0 && 'lg:max-w-[calc(100%-14rem)]',
             // The left rail shifts the bar right, so reserve its width too.
@@ -1189,7 +1191,7 @@ export function InfraCanvas({
         >
           {hidden > 0 ? (
             // Own full-width row of the wrapping bar, so it sits above the toolbar rows.
-            <div className="basis-full max-sm:basis-auto">
+            <div className="basis-full">
               <p className="flex w-fit items-center gap-2 rounded-md bg-card px-2 py-1 text-xs text-muted-foreground">
                 {t('toolbar.hidden', { count: hidden })}
                 <Button variant="ghost" size="xs" onClick={refit}>
