@@ -15,6 +15,8 @@ export interface InterceptorOptions {
   base: FetchLike
   // Called for every swallowed write so the caller can show its notice.
   onMutation: (method: string, path: string) => void
+  // Unmocked reads reach the live backend only when set; otherwise they answer 404.
+  passthrough?: boolean
   random?: () => number
   sleep?: (ms: number, signal?: AbortSignal | null) => Promise<void>
 }
@@ -260,7 +262,10 @@ export function createScenarioFetch(opts: InterceptorOptions): FetchLike {
       return json({})
     }
     if (matchesPrefix(url.pathname, ALWAYS_OK))
-      return answerGet(opts.data, url) ?? opts.base(input, init)
+      return (
+        answerGet(opts.data, url) ??
+        json({ error: 'not mocked in this scenario' }, 404)
+      )
 
     if (opts.scenario === 'loading') return never(signal)
     if (opts.scenario === 'error') {
@@ -270,7 +275,11 @@ export function createScenarioFetch(opts: InterceptorOptions): FetchLike {
         return json({ error: 'forbidden (scenario)' }, 403)
     }
     const answer = answerGet(opts.data, url)
-    if (!answer) return opts.base(input, init)
+    if (!answer) {
+      return opts.passthrough
+        ? opts.base(input, init)
+        : json({ error: 'not mocked in this scenario' }, 404)
+    }
     if (opts.scenario === 'slow')
       await sleep(LATENCY_MIN_MS + random() * LATENCY_SPAN_MS, signal)
     return answer

@@ -37,11 +37,23 @@ describe('scenario fetch', () => {
     expect(await res.json()).toHaveLength(2)
   })
 
-  it('passes unmocked paths and non api calls through', async () => {
+  it('answers 404 for unmocked reads and passes non api calls through', async () => {
     const { fetchLike, base } = setup('rich')
-    await fetchLike('/api/v1/something-else')
+    expect((await fetchLike('/api/v1/something-else')).status).toBe(404)
     await fetchLike('/assets/logo.svg')
-    expect(base).toHaveBeenCalledTimes(2)
+    expect(base).toHaveBeenCalledTimes(1)
+  })
+
+  it('swallows a Request DELETE and a DELETE to an unmocked path', async () => {
+    const { fetchLike, base, onMutation } = setup('rich')
+    await fetchLike(
+      new Request(`${window.location.origin}/api/v1/apps/x`, {
+        method: 'DELETE',
+      }),
+    )
+    await fetchLike('/api/v1/unknown/thing', { method: 'DELETE' })
+    expect(onMutation).toHaveBeenCalledTimes(2)
+    expect(base).not.toHaveBeenCalled()
   })
 
   it('swallows writes and reports them', async () => {

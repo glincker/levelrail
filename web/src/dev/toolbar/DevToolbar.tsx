@@ -205,6 +205,11 @@ export function DevToolbar({
             <SettingsGlassIcon className="size-3.5" />
           )}
         </button>
+        {scenario && (
+          <span className="rounded-full bg-popover px-2 py-0.5 text-xs text-muted-foreground ring-1 ring-border">
+            {`SCENARIO: ${scenario}`}
+          </span>
+        )}
         {tall && (
           <span
             className="rounded-full bg-destructive px-2 py-0.5 text-xs text-destructive-foreground"
