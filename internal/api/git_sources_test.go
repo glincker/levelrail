@@ -868,3 +868,22 @@ func TestHandleSetGitSource_RejectsGitAndFileSchemes(t *testing.T) {
 		}
 	}
 }
+
+func TestHandleSetGitSource_RefusesForeignRegistryCredential(t *testing.T) {
+	rt, db := newTestRouterWithGitSourceSecrets(t, newFakeGitSourceSecrets())
+	seedApp(t, db, "web")
+	if err := db.SaveRegistryCredential(context.Background(), store.RegistryCredential{ID: "rc-a", Name: "a-pull", RegistryHost: "registry.example.com", Username: "u"}); err != nil {
+		t.Fatal(err)
+	}
+	tok := seedMatrixToken(t, db, "gs-tok", []string{AbilityRead, AbilityWrite, AbilityDeploy, AbilityReadSensitive, AbilityWriteSensitive})
+	attachTestPolicy(t, db, "deny-rc", "Deny", "*", "registry-credential:rc-a", store.PrincipalTypeToken, "gs-tok")
+
+	body := `{"repo_url":"https://github.com/org/web.git","services":{"web":{"build":{"type":"dockerfile","registryCredential":"a-pull"}}}}`
+	req := httptest.NewRequest(http.MethodPut, "/api/v1/apps/web/git-source", strings.NewReader(body))
+	req.Header.Set("Authorization", "Bearer "+tok)
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, req)
+	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "registry_credential_not_found") {
+		t.Fatalf("status = %d body %s, want the unknown-credential answer", rec.Code, rec.Body.String())
+	}
+}

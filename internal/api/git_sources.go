@@ -678,6 +678,16 @@ func (rt *Router) handleSetGitSource(w http.ResponseWriter, r *http.Request) {
 	if !rt.authorizeRefs(w, r, AbilityDeploy, notFoundAs(http.StatusBadRequest, ""), appRefs(slices.Collect(maps.Keys(additionalServices)))...) {
 		return
 	}
+	// The stored services map is deployed later with no caller check, so credentials are checked now.
+	var held []store.DesiredService
+	for _, n := range specServiceNames(name, "", req.Services) {
+		if svc, gerr := rt.apps.GetDesiredService(r.Context(), n); gerr == nil {
+			held = append(held, *svc)
+		}
+	}
+	if !rt.authorizeSpecRegistryCredentials(w, r, req.Services, held) {
+		return
+	}
 	if err := validateGitSourceDatabases(req.Databases); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
