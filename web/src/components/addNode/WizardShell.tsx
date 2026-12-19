@@ -44,7 +44,7 @@ function MiniScene({ brand }: { brand: string | null }) {
           </span>
         </div>
       </div>
-      <div className="relative z-10 grid size-8 place-items-center rounded-full bg-card shadow-(--glinr-elev-3) ring-1 ring-(--glinr-accent-ring) @xl:size-10">
+      <div className="relative z-10 grid size-8 place-items-center rounded-full bg-card shadow-(--glinr-elev-3) @xl:size-10">
         <ServerGlassIcon className="size-4 @xl:size-5" />
       </div>
     </div>
@@ -87,7 +87,7 @@ export function WizardShell({
           </div>
           <ol
             aria-label={t('wizard.stepsLabel')}
-            className="ml-auto flex items-center gap-2 @xl:ml-0 @xl:flex-col @xl:items-stretch @xl:gap-1.5"
+            className="ml-auto flex items-center gap-2 @xl:ml-0 @xl:flex-col @xl:items-stretch @xl:gap-3"
           >
             {PHASES.map((p, i) => {
               const done = i < current
@@ -96,13 +96,12 @@ export function WizardShell({
                 <li
                   key={p}
                   aria-current={active ? 'step' : undefined}
-                  className="flex items-center gap-2 text-sm"
+                  className="relative flex items-center gap-2 text-sm @xl:not-last:after:absolute @xl:not-last:after:top-5 @xl:not-last:after:left-2.5 @xl:not-last:after:h-3 @xl:not-last:after:w-px @xl:not-last:after:bg-foreground/10 @xl:not-last:after:content-['']"
                 >
                   <span
                     className={cn(
-                      'grid size-2.5 shrink-0 place-items-center rounded-full bg-muted @xl:size-5',
-                      active &&
-                        'bg-state-selected ring-2 ring-state-accent @xl:ring-1',
+                      'grid size-2.5 shrink-0 place-items-center rounded-full bg-muted ring-1 ring-inset ring-transparent @xl:size-5',
+                      active && 'bg-state-selected ring-state-accent/60',
                       done && 'bg-tone-accent-solid text-background',
                     )}
                   >

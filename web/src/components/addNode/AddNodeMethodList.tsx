@@ -5,6 +5,7 @@ import { ArrowRightGlassIcon, TerminalGlassIcon } from '@thesvg/ui-react'
 import { BrandIcon, isBrandIconName } from '@/components/BrandIcon'
 import { Badge } from '@/components/ui/badge'
 import { LiftCheck } from '@/components/ui/lift-check'
+import { optionCardClass } from '@/components/ui/option-card'
 import { cn } from '@/lib/utils'
 import { nodeProviderBrand } from '../../lib/providerBrands'
 import { SectionTitle } from '@/components/ui/typography'
@@ -84,8 +85,7 @@ function TileText({ title, hint }: { title: string; hint: string }) {
   )
 }
 
-const TILE_BASE =
-  'glinr-lift relative flex w-full items-center gap-3 p-3 pr-10 text-left outline-none'
+const TILE_BASE = 'flex w-full items-center gap-3 p-3 pr-10'
 
 // Pick-one tile: the marker is always rendered and only toggled invisible, so selecting never shifts layout.
 function ChoiceTile({
@@ -110,7 +110,7 @@ function ChoiceTile({
       aria-checked={selected}
       data-selected={selected}
       onClick={onSelect}
-      className={TILE_BASE}
+      className={optionCardClass(selected, TILE_BASE)}
     >
       {mark}
       <TileText title={title} hint={hint} />
@@ -132,7 +132,11 @@ function ActionTile({
   hint: string
 }) {
   return (
-    <button type="button" onClick={onClick} className={TILE_BASE}>
+    <button
+      type="button"
+      onClick={onClick}
+      className={optionCardClass(false, TILE_BASE)}
+    >
       {mark}
       <TileText title={title} hint={hint} />
       <ArrowRightGlassIcon

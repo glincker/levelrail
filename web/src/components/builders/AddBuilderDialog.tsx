@@ -11,8 +11,10 @@ import {
   BoxGlassIcon,
   CheckGlassIcon,
   CopyGlassIcon,
+  InfoGlassIcon,
   TerminalGlassIcon,
 } from '@thesvg/ui-react'
+import { optionCardClass } from '@/components/ui/option-card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -131,10 +133,7 @@ function OsTile({
       aria-checked={selected}
       tabIndex={selected ? 0 : -1}
       onClick={onSelect}
-      className={cn(
-        'flex items-center gap-3 rounded-xl bg-card p-3 text-left shadow-(--glinr-elev-1) transition-shadow hover:shadow-(--glinr-elev-2) focus-visible:ring-2 focus-visible:ring-state-accent focus-visible:outline-none motion-reduce:transition-none',
-        selected && 'bg-state-selected ring-1 ring-state-accent',
-      )}
+      className={cn(optionCardClass(selected, 'flex items-center gap-3 p-3'))}
     >
       <span
         aria-hidden="true"
@@ -206,20 +205,19 @@ function Wizard({ onClose }: Readonly<{ onClose: () => void }>) {
   const back = BACK[step]
   const [preparing, setPreparing] = useState(false)
   const titleRef = useRef<HTMLHeadingElement>(null)
-  const first = useRef(true)
+  const prevStep = useRef(step)
   useEffect(() => {
-    if (first.current) {
-      first.current = false
-      return
-    }
-    titleRef.current?.focus()
+    if (prevStep.current !== step) titleRef.current?.focus()
+    prevStep.current = step
   }, [step])
+  const [prepError, setPrepError] = useState<string | null>(null)
 
   // The baseline is read before minting so a builder that joins at once is never missed.
   const create = () => {
     setPreparing(true)
+    setPrepError(null)
     void queryClient
-      .ensureQueryData(buildersOptions())
+      .fetchQuery({ ...buildersOptions(), staleTime: 0 })
       .then((cached) => {
         setBaseline((cached.builders ?? []).map((b) => b.id))
         mint.mutate(
@@ -230,6 +228,9 @@ function Wizard({ onClose }: Readonly<{ onClose: () => void }>) {
             },
           },
         )
+      })
+      .catch((e: unknown) => {
+        setPrepError(e instanceof Error ? e.message : String(e))
       })
       .finally(() => {
         setPreparing(false)
@@ -366,19 +367,30 @@ function Wizard({ onClose }: Readonly<{ onClose: () => void }>) {
         </div>
       ) : null}
 
-      <p className="rounded-lg bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+      <p className="flex items-start gap-2 rounded-lg bg-muted/60 px-3 py-2 text-xs text-muted-foreground">
+        <InfoGlassIcon
+          aria-hidden="true"
+          className="mt-0.5 size-4 shrink-0 text-tone-info"
+        />
         {t('builders.add.explainer')}
       </p>
 
-      {mint.isError ? (
+      {mint.isError || prepError ? (
         <Alert variant="destructive">
-          <AlertDescription>{mint.error.message}</AlertDescription>
+          <AlertDescription>
+            {mint.isError ? mint.error.message : prepError}
+          </AlertDescription>
         </Alert>
       ) : null}
 
       <DialogFooter>
         {back && !joined ? (
-          <Button variant="ghost" className="mr-auto" onClick={goBack}>
+          <Button
+            variant="ghost"
+            className="mr-auto"
+            onClick={goBack}
+            disabled={preparing || mint.isPending}
+          >
             {t('builders.add.back')}
           </Button>
         ) : null}

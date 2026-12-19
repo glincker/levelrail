@@ -227,6 +227,8 @@ type VariantLogo = ComponentType<SVGProps<SVGSVGElement> & { variant?: string }>
 
 // Default variants that don't work on a light tile (white-only or wordmark lockups).
 const DEFAULT_VARIANT: Partial<Record<BrandIconName, string>> = {
+  // Default apple is a white fill, invisible on a light tile; light follows currentColor.
+  apple: 'light',
   mysql: 'light',
   go: 'mono',
   cargo: 'light',
