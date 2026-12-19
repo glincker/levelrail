@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"time"
 )
 
 // ErrAppNotFound is returned by GetApp, GetAppByName, and DeleteApp when
@@ -38,6 +39,33 @@ func (db *DB) SaveApp(ctx context.Context, a App) error {
 	`, a.ID, a.Name, sql.NullString{String: a.ProjectID, Valid: a.ProjectID != ""}, a.CreatedAt, a.UpdatedAt)
 	if err != nil {
 		return fmt.Errorf("store: save app %q: %w", a.ID, err)
+	}
+	return nil
+}
+
+// CreateAppIfAbsent inserts the app and leaves an existing row untouched, so
+// two concurrent creators cannot overwrite each other's project.
+func (db *DB) CreateAppIfAbsent(ctx context.Context, a App) error {
+	_, err := db.ExecContext(ctx, `
+		INSERT INTO apps (id, name, project_id, created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?)
+		ON CONFLICT DO NOTHING
+	`, a.ID, a.Name, sql.NullString{String: a.ProjectID, Valid: a.ProjectID != ""}, a.CreatedAt, a.UpdatedAt)
+	if err != nil {
+		return fmt.Errorf("store: create app %q: %w", a.ID, err)
+	}
+	return nil
+}
+
+// ClaimApp stamps a project on an app that has none. Only one concurrent
+// claimant changes the row; callers re-read to see who won.
+func (db *DB) ClaimApp(ctx context.Context, id, projectID string) error {
+	_, err := db.ExecContext(ctx, `
+		UPDATE apps SET project_id = ?, updated_at = ?
+		WHERE id = ? AND (project_id IS NULL OR project_id = '')
+	`, projectID, time.Now().UTC().Format(time.RFC3339Nano), id)
+	if err != nil {
+		return fmt.Errorf("store: claim app %q: %w", id, err)
 	}
 	return nil
 }

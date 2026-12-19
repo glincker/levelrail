@@ -52,6 +52,9 @@ type MultiRequest struct {
 	// and gates joining a memberless one (see ensureApp). Empty means no
 	// project scoping.
 	ProjectID string
+	// AuthorizeProject, when set, lets a caller join a memberless app
+	// recorded under a project it may act for (a retry without the switcher).
+	AuthorizeProject func(ctx context.Context, projectID string) error
 }
 
 // ServiceOutcome is one service's own fan-out result: Image is set on
@@ -111,7 +114,7 @@ func (p *Pipeline) DeploySpec(ctx context.Context, req MultiRequest, progress fu
 		p.logger.Warn("deploy: compose healthcheck not translatable to a readiness probe", slog.String("app", req.AppName), slog.String("detail", warning))
 	}
 
-	appID, err := p.ensureApp(ctx, req.AppName, req.ProjectID)
+	appID, err := p.ensureApp(ctx, req.AppName, req.ProjectID, req.AuthorizeProject)
 	if err != nil {
 		return nil, fmt.Errorf("deploy: app %q: %w", req.AppName, err)
 	}
@@ -244,40 +247,83 @@ func expandComposeServices(services map[string]spec.Service, sourceDir string) (
 // user-facing display label, so it's safe to use directly as the ID:
 // the same convention migrations/0039_apps.sql's own backfill already
 // establishes for every pre-existing single-service app.
-func (p *Pipeline) ensureApp(ctx context.Context, name, projectID string) (string, error) {
+func (p *Pipeline) ensureApp(ctx context.Context, name, projectID string, authorize func(context.Context, string) error) (string, error) {
 	existing, err := p.apps.GetAppByName(ctx, name)
-	if err == nil {
-		// A memberless row is invisible to route authz (no foreign members
-		// to hide it), so only its recording project may join it. A legacy
-		// row with no project is claimed and stamped by the caller.
-		if lister, ok := p.apps.(appMemberLister); ok && existing.ProjectID != projectID {
-			members, lerr := lister.ListServicesByApp(ctx, existing.ID)
-			if lerr != nil {
-				return "", fmt.Errorf("list app members: %w", lerr)
+	if errors.Is(err, store.ErrAppNotFound) {
+		now := time.Now().UTC().Format(time.RFC3339Nano)
+		app := store.App{ID: name, Name: name, ProjectID: projectID, CreatedAt: now, UpdatedAt: now}
+		// Insert-or-nothing, then re-read: a concurrent creator may have won.
+		if c, ok := p.apps.(appCreator); ok {
+			if err := c.CreateAppIfAbsent(ctx, app); err != nil {
+				return "", fmt.Errorf("save app: %w", err)
 			}
-			if len(members) == 0 {
-				if existing.ProjectID != "" {
-					return "", fmt.Errorf("app name %q is already taken by another project", name)
-				}
-				existing.ProjectID = projectID
-				existing.UpdatedAt = time.Now().UTC().Format(time.RFC3339Nano)
-				if err := p.apps.SaveApp(ctx, existing); err != nil {
-					return "", fmt.Errorf("claim app: %w", err)
-				}
+			existing, err = p.apps.GetAppByName(ctx, name)
+			if err != nil {
+				return "", fmt.Errorf("look up app: %w", err)
 			}
+		} else {
+			if err := p.apps.SaveApp(ctx, app); err != nil {
+				return "", fmt.Errorf("save app: %w", err)
+			}
+			return app.ID, nil
 		}
-		return existing.ID, nil
-	}
-	if !errors.Is(err, store.ErrAppNotFound) {
+	} else if err != nil {
 		return "", fmt.Errorf("look up app: %w", err)
 	}
+	return p.joinApp(ctx, existing, projectID, authorize)
+}
 
-	now := time.Now().UTC().Format(time.RFC3339Nano)
-	app := store.App{ID: name, Name: name, ProjectID: projectID, CreatedAt: now, UpdatedAt: now}
-	if err := p.apps.SaveApp(ctx, app); err != nil {
-		return "", fmt.Errorf("save app: %w", err)
+// joinApp lets a caller into an App row. A memberless row is invisible to
+// route authz, so only its recording project (or one the caller may act
+// for) joins it; a row with no project is claimed by the caller.
+func (p *Pipeline) joinApp(ctx context.Context, existing store.App, projectID string, authorize func(context.Context, string) error) (string, error) {
+	if existing.ProjectID == projectID {
+		return existing.ID, nil
 	}
-	return app.ID, nil
+	lister, ok := p.apps.(appMemberLister)
+	if !ok {
+		return existing.ID, nil
+	}
+	members, err := lister.ListServicesByApp(ctx, existing.ID)
+	if err != nil {
+		return "", fmt.Errorf("list app members: %w", err)
+	}
+	if len(members) > 0 {
+		return existing.ID, nil
+	}
+	if existing.ProjectID == "" {
+		if c, ok := p.apps.(appCreator); ok {
+			if err := c.ClaimApp(ctx, existing.ID, projectID); err != nil {
+				return "", fmt.Errorf("claim app: %w", err)
+			}
+			again, err := p.apps.GetAppByName(ctx, existing.Name)
+			if err != nil {
+				return "", fmt.Errorf("look up app: %w", err)
+			}
+			existing = again
+		} else {
+			existing.ProjectID = projectID
+			if err := p.apps.SaveApp(ctx, existing); err != nil {
+				return "", fmt.Errorf("claim app: %w", err)
+			}
+		}
+		if existing.ProjectID == projectID {
+			return existing.ID, nil
+		}
+	}
+	if authorize != nil && authorize(ctx, existing.ProjectID) == nil {
+		return existing.ID, nil
+	}
+	return "", fmt.Errorf("app name %q: %w", existing.Name, ErrAppNameTaken)
+}
+
+// ErrAppNameTaken means the name belongs to a memberless app of another project.
+var ErrAppNameTaken = errors.New("app name is already taken by another project")
+
+// appCreator is the race-free create and claim surface; *store.DB has it.
+type appCreator interface {
+	CreateAppIfAbsent(ctx context.Context, a store.App) error
+	ClaimApp(ctx context.Context, id, projectID string) error
 }
 
 // appMemberLister is optionally satisfied by the app store (*store.DB

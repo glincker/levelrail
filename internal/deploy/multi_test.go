@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/build"
@@ -633,14 +634,14 @@ func TestEnsureApp_MemberlessAppOnlyJoinedByOwnProject(t *testing.T) {
 	p := &Pipeline{apps: fake}
 	ctx := context.Background()
 
-	if _, err := p.ensureApp(ctx, "shop", "p2"); err == nil {
+	if _, err := p.ensureApp(ctx, "shop", "p2", nil); err == nil {
 		t.Fatal("foreign project joined a memberless app")
 	}
-	if id, err := p.ensureApp(ctx, "shop", "p1"); err != nil || id != "shop" {
+	if id, err := p.ensureApp(ctx, "shop", "p1", nil); err != nil || id != "shop" {
 		t.Fatalf("owner project: id=%q err=%v", id, err)
 	}
 	fake.members = 1
-	if _, err := p.ensureApp(ctx, "shop", "p2"); err != nil {
+	if _, err := p.ensureApp(ctx, "shop", "p2", nil); err != nil {
 		t.Fatalf("app with members keeps the existing join path: %v", err)
 	}
 }
@@ -650,13 +651,93 @@ func TestEnsureApp_LegacyMemberlessAppIsClaimedAndStamped(t *testing.T) {
 	fake.apps["old"] = store.App{ID: "old", Name: "old"}
 	p := &Pipeline{apps: fake}
 
-	if id, err := p.ensureApp(context.Background(), "old", "p1"); err != nil || id != "old" {
+	if id, err := p.ensureApp(context.Background(), "old", "p1", nil); err != nil || id != "old" {
 		t.Fatalf("claim: id=%q err=%v", id, err)
 	}
 	if got := fake.apps["old"].ProjectID; got != "p1" {
 		t.Fatalf("project not stamped: %q", got)
 	}
-	if _, err := p.ensureApp(context.Background(), "old", "p2"); err == nil {
+	if _, err := p.ensureApp(context.Background(), "old", "p2", nil); err == nil {
 		t.Fatal("foreign project joined a stamped memberless app")
+	}
+}
+
+// racyAppStore adds the insert-or-nothing and conditional claim writes
+// under a lock, like the real store's single statements.
+type racyAppStore struct {
+	*memberFakeAppStore
+	mu sync.Mutex
+}
+
+func (r *racyAppStore) GetAppByName(ctx context.Context, name string) (store.App, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.memberFakeAppStore.GetAppByName(ctx, name)
+}
+
+func (r *racyAppStore) CreateAppIfAbsent(_ context.Context, a store.App) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if _, ok := r.apps[a.Name]; !ok {
+		r.apps[a.Name] = a
+	}
+	return nil
+}
+
+func (r *racyAppStore) ClaimApp(_ context.Context, id, projectID string) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if a, ok := r.apps[id]; ok && a.ProjectID == "" {
+		a.ProjectID = projectID
+		r.apps[id] = a
+	}
+	return nil
+}
+
+func TestEnsureApp_ConcurrentClaimsOnlyOneProjectWins(t *testing.T) {
+	fake := &racyAppStore{memberFakeAppStore: &memberFakeAppStore{fakeAppStore: newFakeAppStore()}}
+	fake.apps["x"] = store.App{ID: "x", Name: "x"}
+	p := &Pipeline{apps: fake}
+
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	wins := 0
+	for _, proj := range []string{"p1", "p2", "p3", "p4"} {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if _, err := p.ensureApp(context.Background(), "x", proj, nil); err == nil {
+				mu.Lock()
+				wins++
+				mu.Unlock()
+			} else if !errors.Is(err, ErrAppNameTaken) {
+				t.Errorf("unexpected error: %v", err)
+			}
+		}()
+	}
+	wg.Wait()
+	if wins != 1 {
+		t.Fatalf("winners = %d, want 1", wins)
+	}
+}
+
+func TestEnsureApp_AuthorizedRetryJoinsMemberlessApp(t *testing.T) {
+	fake := &memberFakeAppStore{fakeAppStore: newFakeAppStore()}
+	fake.apps["shop"] = store.App{ID: "shop", Name: "shop", ProjectID: "p1"}
+	p := &Pipeline{apps: fake}
+	ctx := context.Background()
+
+	allow := func(_ context.Context, id string) error {
+		if id == "p1" {
+			return nil
+		}
+		return errors.New("outside your teams")
+	}
+	if _, err := p.ensureApp(ctx, "shop", "", allow); err != nil {
+		t.Fatalf("authorized retry without a project: %v", err)
+	}
+	deny := func(context.Context, string) error { return errors.New("no") }
+	if _, err := p.ensureApp(ctx, "shop", "", deny); !errors.Is(err, ErrAppNameTaken) {
+		t.Fatalf("want ErrAppNameTaken, got %v", err)
 	}
 }

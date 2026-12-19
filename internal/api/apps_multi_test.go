@@ -508,3 +508,19 @@ func TestHandleDeploySpec_TagsByResolvedCommit(t *testing.T) {
 		t.Errorf("CommitSHA = %q, want the resolved commit %q, not the ref", builder.lastMultiReq.CommitSHA, resolved)
 	}
 }
+
+// A forged switcher header naming a project outside the caller's teams is refused.
+func TestHandleDeploySpec_ForgedScopeProjectIs403(t *testing.T) {
+	builder := &fakeBuilder{tag: "img:sha"}
+	rt, _ := newTestRouterWithBuilder(t, builder, newFakeFetch("/tmp/checkout", nil))
+
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/apps/myapp/deploy-spec", strings.NewReader(multiDeployBody()))
+	req.SetPathValue("name", "myapp")
+	req.Header.Set(scopeProjectHeader, "prj_foreign")
+	req = req.WithContext(context.WithValue(req.Context(), teamScopeKey{}, &teamScope{roles: map[string]string{"t1": "admin"}}))
+	rec := httptest.NewRecorder()
+	rt.handleDeploySpec(rec, req)
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("status = %d, want 403; body = %s", rec.Code, rec.Body.String())
+	}
+}

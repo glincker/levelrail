@@ -251,6 +251,23 @@ func (rt *Router) handleDeploySpec(w http.ResponseWriter, r *http.Request) {
 		commitLabel = commit
 	}
 
+	// A pinned scope project wins; a switcher header is only trusted once
+	// the caller is checked against that project's team.
+	scopeProject := defaultProjectFor(r, "")
+	if sc := requestTeamScope(r); sc != nil && sc.projectID != "" {
+		scopeProject = sc.projectID
+	}
+	if scopeProject != "" {
+		if err := rt.authorizeProjectAssignment(r.Context(), scopeProject); err != nil {
+			if errors.Is(err, store.ErrProjectNotFound) {
+				writeError(w, http.StatusForbidden, "project is outside your teams")
+				return
+			}
+			rt.internalError(w, "api: deploy spec: check project failed", err, slog.String("project_id", scopeProject))
+			return
+		}
+	}
+
 	progress := func(serviceKey string, ev build.ProgressEvent) {
 		rt.logger.Info("api: deploy spec: build progress", slog.String("name", name), slog.String("service_key", serviceKey), slog.String("step", ev.Step), slog.Bool("completed", ev.Completed), slog.String("error", ev.Error))
 	}
@@ -262,10 +279,15 @@ func (rt *Router) handleDeploySpec(w http.ResponseWriter, r *http.Request) {
 		CommitSHA:         commitLabel,
 		ImageRepoBase:     imageRepoBase,
 		SingleServiceName: req.SingleServiceName,
-		ProjectID:         defaultProjectFor(r, ""),
+		ProjectID:         scopeProject,
+		AuthorizeProject:  rt.authorizeProjectAssignment,
 	}, progress)
 	if err != nil {
 		rt.logger.Error("api: deploy spec failed", slog.String("error", err.Error()), slog.String("name", name))
+		if errors.Is(err, deploy.ErrAppNameTaken) {
+			writeError(w, http.StatusConflict, err.Error())
+			return
+		}
 		if errors.Is(err, deploy.ErrNoServices) {
 			writeError(w, http.StatusBadRequest, "services must declare at least one service")
 			return
@@ -353,6 +375,11 @@ func deploySpecHasBindMount(services map[string]spec.Service) bool {
 // ownerProjectOfApp is the recorded project of an existing app, for deploys
 // with no switcher (webhooks, previews): they act for the app's own project.
 func (rt *Router) ownerProjectOfApp(ctx context.Context, name string) string {
+	if rt.appGroups != nil {
+		if app, err := rt.appGroups.GetAppByName(ctx, name); err == nil {
+			return app.ProjectID
+		}
+	}
 	db := rt.teamDB()
 	if db == nil {
 		return ""
