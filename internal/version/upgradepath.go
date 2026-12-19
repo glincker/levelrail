@@ -51,6 +51,10 @@ func EmbeddedUpgradePathRule() (UpgradePathRule, error) {
 // once; stops strictly between from and to are required, a from equal to a stop
 // is always allowed even when older than min_from.
 func ResolveUpgradePath(rule UpgradePathRule, from, to string) (UpgradePath, error) {
+	// Identical or development builds are never judged against min_from.
+	if strings.TrimSpace(from) == strings.TrimSpace(to) || isDevBuild(from) || isDevBuild(to) {
+		return UpgradePath{Status: PathDirect, MinFrom: rule.MinFrom, Stops: append([]string{}, rule.Stops...), Chain: []string{}}, nil
+	}
 	f, err := parseSemver(from)
 	if err != nil {
 		return UpgradePath{}, fmt.Errorf("from version: %w", err)
@@ -112,6 +116,18 @@ func ResolveUpgradePath(rule UpgradePathRule, from, to string) (UpgradePath, err
 	}
 	res.Status = PathDirect
 	return res, nil
+}
+
+// isDevBuild is true for a version that is not a real release: a dirty build,
+// or 0.0.0 with a pre-release or build suffix such as a Go pseudo-version.
+func isDevBuild(s string) bool {
+	s = strings.TrimPrefix(strings.TrimSpace(s), "v")
+	if strings.Contains(s, "dirty") {
+		return true
+	}
+	core, _, _ := strings.Cut(s, "-")
+	core, _, _ = strings.Cut(core, "+")
+	return core == "0.0.0" && s != core
 }
 
 type semver struct {

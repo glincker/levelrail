@@ -75,3 +75,35 @@ func TestUpgradePathInvalidInput(t *testing.T) {
 		t.Fatal("bad min_from accepted")
 	}
 }
+
+func TestUpgradePathDevBuilds(t *testing.T) {
+	rule := UpgradePathRule{MinFrom: "v0.7.0", Stops: []string{"v1.0.0"}}
+	pseudo := "v0.0.0-20261219012854-022e6011ede5"
+	cases := []struct {
+		name, from, to string
+		status         PathStatus
+		wantErr        bool
+	}{
+		{"identical pseudo", pseudo, pseudo, PathDirect, false},
+		{"pseudo to release", pseudo, "v1.8.0", PathDirect, false},
+		{"release to pseudo", "v1.8.0", pseudo, PathDirect, false},
+		{"rc zero", "v0.0.0-rc.1", "v1.8.0", PathDirect, false},
+		{"dirty from", "v1.2.0+dirty", "v1.8.0", PathDirect, false},
+		{"dirty to", "v1.2.0", "v1.8.0-dirty", PathDirect, false},
+		{"dev vs release errors", "dev", "v1.8.0", "", true},
+		{"empty vs release errors", "", "v1.8.0", "", true},
+		{"identical dev", "dev", "dev", PathDirect, false},
+		{"real too old still refused", "v0.5.0", "v1.0.0", PathUnsupported, false},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			got, err := ResolveUpgradePath(rule, c.from, c.to)
+			if (err != nil) != c.wantErr {
+				t.Fatalf("err %v wantErr %v", err, c.wantErr)
+			}
+			if !c.wantErr && got.Status != c.status {
+				t.Fatalf("status %s want %s", got.Status, c.status)
+			}
+		})
+	}
+}
