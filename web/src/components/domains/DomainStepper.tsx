@@ -148,7 +148,12 @@ function RecordsStep({
             key={p}
             type="button"
             size="sm"
-            variant={provider === p ? 'secondary' : 'outline'}
+            variant="outline"
+            className={
+              provider === p
+                ? 'border-state-selected-border bg-state-selected text-foreground'
+                : undefined
+            }
             aria-pressed={provider === p}
             onClick={() => {
               setPicked(p)

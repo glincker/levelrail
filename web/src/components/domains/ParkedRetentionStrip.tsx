@@ -71,7 +71,12 @@ function RetentionPreview({ retention, parked, days, onDays }: PickerProps) {
             size="sm"
             role="radio"
             aria-checked={!custom && days === n}
-            variant={!custom && days === n ? 'default' : 'outline'}
+            variant="outline"
+            className={
+              !custom && days === n
+                ? 'border-state-selected-border bg-state-selected text-foreground'
+                : undefined
+            }
             onClick={() => {
               setCustom(false)
               onDays(n)
@@ -85,7 +90,12 @@ function RetentionPreview({ retention, parked, days, onDays }: PickerProps) {
           size="sm"
           role="radio"
           aria-checked={custom}
-          variant={custom ? 'default' : 'outline'}
+          variant="outline"
+          className={
+            custom
+              ? 'border-state-selected-border bg-state-selected text-foreground'
+              : undefined
+          }
           onClick={() => {
             setCustom(true)
           }}

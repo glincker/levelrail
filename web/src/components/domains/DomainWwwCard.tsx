@@ -119,7 +119,7 @@ function ConnectRecommendation({
 }) {
   const { t } = useTranslation('domains')
   return (
-    <div className="space-y-2 rounded-md border border-primary/40 bg-muted/40 p-3">
+    <div className="space-y-2 rounded-md bg-muted/40 p-3">
       <p className="text-sm">
         {pointsHere
           ? t('www.connectPointsHere', { domain })

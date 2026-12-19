@@ -80,7 +80,12 @@ export function StandaloneTargetPicker({
             size="sm"
             role="radio"
             aria-checked={draft.mode === m}
-            variant={draft.mode === m ? 'secondary' : 'outline'}
+            variant="outline"
+            className={
+              draft.mode === m
+                ? 'border-state-selected-border bg-state-selected text-foreground'
+                : undefined
+            }
             onClick={() => {
               set({ mode: m })
             }}

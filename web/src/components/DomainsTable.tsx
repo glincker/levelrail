@@ -13,6 +13,7 @@ import {
   PlusGlassIcon,
   SearchGlassIcon,
 } from '@thesvg/ui-react'
+import { DataTableCard } from '@/components/ui/data-table-card'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Input } from '@/components/ui/input'
@@ -346,8 +347,8 @@ export function DomainsTable({
                 className={cn(
                   'h-7 rounded-md px-2.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none',
                   status === f
-                    ? 'bg-foreground/10 text-foreground'
-                    : 'text-muted-foreground hover:bg-foreground/5 hover:text-foreground',
+                    ? 'bg-state-selected text-foreground'
+                    : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground',
                 )}
               >
                 {t(`page.filter.${f}`)}
@@ -373,12 +374,7 @@ export function DomainsTable({
             </NativeSelect>
           </label>
         </div>
-        <div className="flex items-center gap-1 sm:ml-auto">
-          <span className="mr-1 hidden text-xs sm:inline text-muted-foreground">
-            {t('page.count', { count: visible.length })}
-          </span>
-          {toolbar}
-        </div>
+        {toolbar ? <div className="sm:ml-auto">{toolbar}</div> : null}
       </div>
 
       <DomainsBulkBar
@@ -440,27 +436,37 @@ export function DomainsTable({
       />
 
       {visible.length === 0 ? null : (
-        <ResponsiveTable
-          tableId="domains"
-          rows={visible}
-          columns={columns}
-          getRowId={(d) => `${d.service_name}/${d.domain}`}
-          ariaLabel={t('page.tableLabel')}
-          renderActions={(d) => <DomainRowActions domain={d} />}
-          onRowClick={(d) => {
-            void (isStandaloneDomain(d)
-              ? navigate({
-                  to: '/domains/$domain',
-                  params: { domain: d.domain },
-                  search: { app: domainScope(d) },
-                })
-              : navigate({
-                  to: '/apps/$name/domains/$domain',
-                  params: { name: domainScope(d), domain: d.domain },
-                }))
-          }}
-          estimateRowHeight={60}
-        />
+        <DataTableCard
+          title={t('tabs.domains')}
+          actions={
+            <span className="text-xs text-muted-foreground">
+              {t('page.count', { count: visible.length })}
+            </span>
+          }
+        >
+          <ResponsiveTable
+            flush
+            tableId="domains"
+            rows={visible}
+            columns={columns}
+            getRowId={(d) => `${d.service_name}/${d.domain}`}
+            ariaLabel={t('page.tableLabel')}
+            renderActions={(d) => <DomainRowActions domain={d} />}
+            onRowClick={(d) => {
+              void (isStandaloneDomain(d)
+                ? navigate({
+                    to: '/domains/$domain',
+                    params: { domain: d.domain },
+                    search: { app: domainScope(d) },
+                  })
+                : navigate({
+                    to: '/apps/$name/domains/$domain',
+                    params: { name: domainScope(d), domain: d.domain },
+                  }))
+            }}
+            estimateRowHeight={60}
+          />
+        </DataTableCard>
       )}
       {batchAction ? (
         <DomainsBatchDialog

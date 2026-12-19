@@ -16,7 +16,7 @@ export function DomainsTabs({
     { id: 'dns', to: '/dns', key: 'dns' },
   ] as const
   return (
-    <nav aria-label={t('tabs.label')} className="border-b border-foreground/10">
+    <nav aria-label={t('tabs.label')} className="border-b border-border">
       <ul className="-mb-px flex gap-1 overflow-x-auto">
         {items.map((item) => (
           <li key={item.key}>

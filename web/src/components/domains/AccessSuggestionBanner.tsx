@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CircleAlertGlassIcon, SparklesGlassIcon } from '@thesvg/ui-react'
+import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { ApiError } from '../../lib/apiError'
@@ -87,9 +88,11 @@ export function AccessSuggestionBanner() {
   }
 
   return (
-    <section
+    <Card
+      role="region"
       aria-labelledby="access-suggestion-title"
-      className="space-y-2 rounded-lg border border-primary/50 bg-primary/5 p-3"
+      size="sm"
+      className="gap-2 bg-state-selected px-(--card-spacing)"
     >
       <div className="flex flex-wrap items-center gap-2">
         <SparklesGlassIcon className="size-5 shrink-0" aria-hidden="true" />
@@ -174,7 +177,7 @@ export function AccessSuggestionBanner() {
           setConfirming(false)
         }}
       />
-    </section>
+    </Card>
   )
 }
 

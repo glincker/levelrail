@@ -8,6 +8,7 @@ import {
   toggleKey,
   type BatchAction,
 } from '../../lib/domainsBatch'
+import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { tlsDaysText, tlsTone } from '../../lib/domainTls'
@@ -89,7 +90,11 @@ export function ParkedDomainsGroup() {
     () => true,
   )
   return (
-    <section aria-labelledby="parked-domains-heading" className="space-y-2">
+    <Card
+      role="region"
+      aria-labelledby="parked-domains-heading"
+      className="gap-2"
+    >
       <div className="flex items-center gap-2">
         <h2 id="parked-domains-heading" className="text-sm font-medium">
           {t('parked.title')}
@@ -131,7 +136,7 @@ export function ParkedDomainsGroup() {
       />
       <ParkedRetentionStrip parked={parked} />
       <p className="text-xs text-muted-foreground">{t('parked.hint')}</p>
-      <ul className="divide-y divide-border rounded-lg border border-border">
+      <ul className="divide-y divide-border rounded-lg bg-muted/40">
         {parked.map((p) => (
           <li
             key={p.domain}
@@ -230,6 +235,6 @@ export function ParkedDomainsGroup() {
           }}
         />
       ) : null}
-    </section>
+    </Card>
   )
 }
