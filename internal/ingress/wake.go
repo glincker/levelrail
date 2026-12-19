@@ -39,6 +39,9 @@ type WakeRoute struct {
 	FrontPolicy *RoutePolicy
 	// Stable makes this the wake chain of the app's switch route (stable_route.go).
 	Stable bool
+
+	// stats, set by BuildRoutesConfig, records the route's requests at its front.
+	stats *RequestStatsHandler
 }
 
 // RewriteHandler is Caddy's "rewrite" handler: it replaces the request URI
@@ -78,6 +81,10 @@ func (r WakeRoute) handlers() ([]any, error) {
 		cache.AsleepOnly = true
 		handle, policy = append([]any{cache}, wake...), p
 	}
+	if r.stats != nil {
+		// Marks what got past the checks in front, as an awake route does.
+		handle = append([]any{ReachedAppHandler{Handler: "levelrail_reached_app"}}, handle...)
+	}
 	// Same order as an awake route: WAF and rate limit, basic auth, auth gate.
 	if r.AuthGate != nil {
 		gate, err := r.AuthGate.handlers()
@@ -106,5 +113,9 @@ func (r WakeRoute) handlers() ([]any, error) {
 	if len(r.Hosts) == 1 {
 		handle = policy.wrapFront(r.Hosts[0], handle)
 	}
-	return r.Abuse.wrap(handle), nil
+	handle = r.Abuse.wrap(handle)
+	if r.stats != nil {
+		handle = append([]any{*r.stats}, handle...)
+	}
+	return handle, nil
 }

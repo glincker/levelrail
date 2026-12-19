@@ -56,9 +56,11 @@ type RequestWindow struct {
 	Status4xx      uint64
 	Status5xx      uint64
 	UpstreamErrors uint64
-	BytesIn        uint64
-	BytesOut       uint64
-	Latency        [LatencyBucketCount]uint64
+	// Waking counts requests answered while the app was waking; they are kept out of every other counter.
+	Waking   uint64
+	BytesIn  uint64
+	BytesOut uint64
+	Latency  [LatencyBucketCount]uint64
 	// Shield counts requests the abuse shield turned away, by reason.
 	Shield [ShieldReasonCount]uint64
 	// Abuse counts the per-app ingress abuse defense decisions.
@@ -146,6 +148,7 @@ func ShieldMetric(i int) string {
 // Add merges o into w.
 func (w *RequestWindow) Add(o RequestWindow) {
 	w.Requests += o.Requests
+	w.Waking += o.Waking
 	w.Status2xx += o.Status2xx
 	w.Status3xx += o.Status3xx
 	w.Status4xx += o.Status4xx

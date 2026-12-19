@@ -54,6 +54,19 @@ func Mark(req *http.Request) (*http.Request, func()) {
 	}
 }
 
+// Peek reports whether r carries a live mark for its own host without spending
+// it, so a handler in front can step aside and leave the probe to its answerer.
+func Peek(r *http.Request) bool {
+	nonce := r.Header.Get(Header)
+	if nonce == "" {
+		return false
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	host, ok := pending[nonce]
+	return ok && host == hostname(r.Host)
+}
+
 // Consume reports whether r is a live probe for its own host, spending the
 // mark and removing the header either way.
 func Consume(r *http.Request) bool {
