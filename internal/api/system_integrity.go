@@ -91,7 +91,7 @@ func (rt *Router) handleIntegrityRestore(w http.ResponseWriter, r *http.Request)
 			return
 		}
 	}
-	if _, ok := rt.stepUpOwner(w, r, req.StepUp, integrityRestoreStepUpApp, "restore the control plane database", "database restore"); !ok {
+	if !rt.stepUpOwnerOnce(w, r, req.StepUp, integrityRestoreStepUpApp, "restore the control plane database", "database restore") {
 		return
 	}
 	_, _, actor, _ := rt.currentActor(r)

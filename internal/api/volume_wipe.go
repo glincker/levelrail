@@ -36,11 +36,17 @@ func (rt *Router) handleVolumeWipe(w http.ResponseWriter, r *http.Request) {
 	sc := &statusCapture{ResponseWriter: w}
 	w = sc
 	defer func() {
+		rec := recover()
 		status := sc.status
-		if status == 0 {
+		if rec != nil {
+			status = http.StatusInternalServerError
+		} else if status == 0 {
 			status = http.StatusOK
 		}
 		rt.auditVolumeTransfer(r, AuditActionVolumeWipe, app, vol, backup.TransferStats{}, status)
+		if rec != nil {
+			panic(rec)
+		}
 	}()
 
 	dockerVolume, ok := rt.loadServiceVolume(w, r, app, vol, "api: volume wipe: load service failed")
@@ -55,7 +61,7 @@ func (rt *Router) handleVolumeWipe(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "confirm_name must be the exact volume name")
 		return
 	}
-	if rt.refuseIfProtected(w, r, app) || rt.refuseIfProtectedEnvironment(w, r, app, "wiping its data needs approval, so make the change through the approval flow") {
+	if rt.refuseIfProtected(w, r, app) || rt.refuseIfProtectedEnvironment(w, r, app, hintVolumeDataProtected) {
 		return
 	}
 	svc, err := rt.apps.GetDesiredService(r.Context(), app)
@@ -86,7 +92,7 @@ func (rt *Router) handleVolumeWipe(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	scope := volumeWipeStepUpPrefix + app
-	if _, ok := rt.stepUpOwner(w, r, req.StepUp, scope, "wipe a volume", "wiping a volume"); !ok {
+	if !rt.stepUpOwnerOnce(w, r, req.StepUp, scope, "wipe a volume", "wiping a volume") {
 		return
 	}
 	if rt.orphanedVolumes == nil {
@@ -101,10 +107,6 @@ func (rt *Router) handleVolumeWipe(w http.ResponseWriter, r *http.Request) {
 		}
 		writeError(w, http.StatusBadGateway, "the node could not delete the volume")
 		return
-	}
-	// One wipe per step-up: a leftover grant must not unlock a second wipe.
-	if c, err := r.Cookie(sessionCookieName); err == nil {
-		rt.envProtect.grants.consume(c.Value, stepUpActionManage, scope)
 	}
 	writeJSON(w, http.StatusOK, volumeWipeResource{App: app, Volume: vol, Note: volumeWipeNote})
 }

@@ -87,11 +87,31 @@ func (g *stepUpGrants) check(sessionToken, userID, action, app string, now time.
 	return gr, true
 }
 
-// consume drops one grant so a single-use action cannot be repeated on it.
-func (g *stepUpGrants) consume(sessionToken, action, app string) {
+// take checks and deletes a grant under one lock, so two requests cannot share it.
+func (g *stepUpGrants) take(sessionToken, userID, action, app string, now time.Time) bool {
 	g.mu.Lock()
 	defer g.mu.Unlock()
-	delete(g.m, stepUpGrantKey(sessionToken, action, app))
+	k := stepUpGrantKey(sessionToken, action, app)
+	gr, ok := g.m[k]
+	if !ok || now.After(gr.expires) || gr.userID != userID {
+		return false
+	}
+	delete(g.m, k)
+	return true
+}
+
+// stepUpOwnerOnce is stepUpOwner for irreversible actions: a live grant is taken
+// atomically before the action, so concurrent or later requests need a fresh step-up.
+func (rt *Router) stepUpOwnerOnce(w http.ResponseWriter, r *http.Request, proof *stepUpProof, scopeApp, doing, noun string) bool {
+	if _, pinned := rt.currentPinnedSession(r); !pinned {
+		if userID, ok := rt.currentSessionUserID(r); ok {
+			if c, err := r.Cookie(sessionCookieName); err == nil && rt.envProtect.grants.take(c.Value, userID, stepUpActionManage, scopeApp, time.Now()) {
+				return true
+			}
+		}
+	}
+	_, ok := rt.stepUpOwner(w, r, proof, scopeApp, doing, noun)
+	return ok
 }
 
 // stepUpProof is what a caller presents to prove it is the account owner.

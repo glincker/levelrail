@@ -89,6 +89,8 @@ const (
 	hintBuildProtected           = "push to the app's git source so the build is held for approval, or deploy a built image with POST /api/v1/apps/{name}/deploys"
 	hintRuntimeChangeProtected   = "promote the change from an unprotected environment, or have an admin lift the protection first"
 	hintBundleReplaceProtected   = "import under another name, or send the compose file to POST /api/v1/apps/{name}/compose, which is held for approval"
+	hintDeleteProtected          = "deleting it needs approval, so lift the protection or move it to an unprotected environment first"
+	hintVolumeDataProtected      = "changing its volume data needs approval, so make the change through the approval flow"
 	hintTrafficShiftProtected    = "roll the new image out with POST /api/v1/apps/{name}/deploys, which goes through approval"
 )
 

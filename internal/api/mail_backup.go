@@ -401,7 +401,7 @@ func (rt *Router) handleRestoreMailBackup(w http.ResponseWriter, r *http.Request
 		writeError(w, http.StatusNotImplemented, "this control plane cannot hold the mail app during a restore, restore refused")
 		return
 	}
-	if _, ok := rt.stepUpOwner(w, r, req.StepUp, mailRestoreStepUpApp+":"+t.svc.Name, "restore the mail server", "restoring the mail server"); !ok {
+	if !rt.stepUpOwnerOnce(w, r, req.StepUp, mailRestoreStepUpApp+":"+t.svc.Name, "restore the mail server", "restoring the mail server") {
 		return
 	}
 	vols := mailVolumes(t.svc)

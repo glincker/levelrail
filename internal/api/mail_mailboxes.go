@@ -558,7 +558,7 @@ func (rt *Router) handleDeleteMailbox(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "confirm must repeat the mailbox address")
 		return
 	}
-	if _, ok := rt.stepUpOwner(w, r, req.StepUp, mailDeleteStepUpApp+":"+m.Address, "delete a mailbox", "deleting a mailbox"); !ok {
+	if !rt.stepUpOwnerOnce(w, r, req.StepUp, mailDeleteStepUpApp+":"+m.Address, "delete a mailbox", "deleting a mailbox") {
 		return
 	}
 	e, _, ok := rt.mailEngineFor(w, r, m.Service)
