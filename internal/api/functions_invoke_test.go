@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/netip"
 	"strings"
 	"testing"
 	"time"
@@ -30,6 +31,26 @@ func TestMergeColdRecordsFoldsWakeHookIntoReplayedCall(t *testing.T) {
 	}
 	if got[1].Cold {
 		t.Errorf("warm call flagged cold: %+v", got[1])
+	}
+}
+
+func TestMergeColdRecordsPairsPublicReplayWithOtherID(t *testing.T) {
+	t0 := time.Date(2026, 10, 21, 12, 0, 0, 0, time.UTC)
+	c := netip.MustParseAddr("203.0.113.9")
+	recs := []ingress.AccessRecord{
+		{Time: t0.Add(3100 * time.Millisecond), RequestID: "r2", Method: "GET", Path: "/f", Status: 200, Millis: 20, Client: c},
+		{Time: t0, RequestID: "r1", Method: "GET", Path: "/f", Status: 307, Millis: 3000, Cold: true, Client: c},
+		{Time: t0.Add(time.Hour), RequestID: "r3", Method: "GET", Path: "/f", Status: 307, Millis: 900, Cold: true, Client: c},
+	}
+	got := mergeColdRecords(recs)
+	if len(got) != 2 {
+		t.Fatalf("len = %d, want 2: %+v", len(got), got)
+	}
+	if !got[0].Cold || got[0].Status != 200 || got[0].Millis != 3020 || !got[0].Time.Equal(t0) {
+		t.Errorf("paired = %+v", got[0])
+	}
+	if !got[1].Cold || got[1].Status != 307 {
+		t.Errorf("unreplayed 307 = %+v", got[1])
 	}
 }
 

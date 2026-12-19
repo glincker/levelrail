@@ -355,6 +355,7 @@ type FunctionInvocation struct {
 }
 
 // mergeColdRecords folds the wake hook's held 307 into the replayed call that shares its request id.
+// A 307 whose replay carries another id is paired by client, method and path when the replay starts within the hold.
 func mergeColdRecords(recs []ingress.AccessRecord) []ingress.AccessRecord {
 	cold := map[string]ingress.AccessRecord{}
 	for _, rec := range recs {
@@ -362,17 +363,62 @@ func mergeColdRecords(recs []ingress.AccessRecord) []ingress.AccessRecord {
 			cold[rec.RequestID] = rec
 		}
 	}
-	out := make([]ingress.AccessRecord, 0, len(recs))
+	// Ids of 307 rows that found no same-id replay; each may claim one later call.
+	loose := map[string]bool{}
+	for id := range cold {
+		loose[id] = true
+	}
 	for _, rec := range recs {
-		if c, ok := cold[rec.RequestID]; ok {
-			if rec.Cold {
+		if !rec.Cold {
+			delete(loose, rec.RequestID)
+		}
+	}
+	claimed := map[int]ingress.AccessRecord{}
+	dropped := map[string]bool{}
+	for id := range loose {
+		c := cold[id]
+		if !c.Client.IsValid() {
+			continue
+		}
+		best, bestAt := -1, time.Time{}
+		for i, rec := range recs {
+			if rec.Cold || rec.Client != c.Client || rec.Method != c.Method || rec.Path != c.Path {
 				continue
 			}
+			if _, taken := claimed[i]; taken || rec.Time.Before(c.Time) || rec.Time.After(c.Time.Add(coldPairSpan(c))) {
+				continue
+			}
+			if best < 0 || rec.Time.Before(bestAt) {
+				best, bestAt = i, rec.Time
+			}
+		}
+		if best >= 0 {
+			claimed[best] = c
+			dropped[id] = true
+		}
+	}
+	out := make([]ingress.AccessRecord, 0, len(recs))
+	for i, rec := range recs {
+		if c, ok := claimed[i]; ok {
 			rec.Cold, rec.Time, rec.Millis = true, c.Time, rec.Millis+c.Millis
+		} else if c, ok := cold[rec.RequestID]; ok {
+			if rec.Cold {
+				// A 307 nobody replayed stays visible as its own cold call.
+				if dropped[rec.RequestID] || !loose[rec.RequestID] {
+					continue
+				}
+			} else {
+				rec.Cold, rec.Time, rec.Millis = true, c.Time, rec.Millis+c.Millis
+			}
 		}
 		out = append(out, rec)
 	}
 	return out
+}
+
+// coldPairSpan is how long after a held 307 its replay can still start: the hold plus the ingress settle.
+func coldPairSpan(c ingress.AccessRecord) time.Duration {
+	return time.Duration(c.Millis*float64(time.Millisecond)) + wakeIngressSettle
 }
 
 // handleListFunctionInvocations handles GET /api/v1/functions/{name}/invocations: recent edge calls, newest first.
