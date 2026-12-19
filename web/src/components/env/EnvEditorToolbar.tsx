@@ -51,6 +51,7 @@ export function EnvEditorToolbar(props: EnvEditorToolbarProps) {
       <Button
         type="button"
         size="sm"
+        className="max-sm:min-h-10"
         onClick={props.onAdd}
         disabled={props.mode === 'bulk'}
       >
@@ -60,6 +61,7 @@ export function EnvEditorToolbar(props: EnvEditorToolbarProps) {
       <Button
         type="button"
         size="sm"
+        className="max-sm:min-h-10"
         variant="outline"
         onClick={props.onToggleMode}
       >
@@ -73,6 +75,7 @@ export function EnvEditorToolbar(props: EnvEditorToolbarProps) {
       <Button
         type="button"
         size="sm"
+        className="max-sm:min-h-10"
         variant="outline"
         onClick={() => {
           fileRef.current?.click()
@@ -96,7 +99,14 @@ export function EnvEditorToolbar(props: EnvEditorToolbarProps) {
       />
       <DropdownMenu>
         <DropdownMenuTrigger
-          render={<Button type="button" size="sm" variant="outline" />}
+          render={
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="max-sm:min-h-10"
+            />
+          }
         >
           <DownloadGlassIcon size="1.4em" />
           {t('toolbar.export')}
@@ -132,7 +142,14 @@ export function EnvEditorToolbar(props: EnvEditorToolbarProps) {
       </DropdownMenu>
       <Popover>
         <PopoverTrigger
-          render={<Button type="button" size="sm" variant="outline" />}
+          render={
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="max-sm:min-h-10"
+            />
+          }
         >
           <ShieldGlassIcon size="1.4em" />
           {t('toolbar.protection')}
@@ -161,6 +178,7 @@ export function EnvEditorToolbar(props: EnvEditorToolbarProps) {
           <Button
             type="button"
             size="sm"
+            className="max-sm:min-h-10"
             variant="ghost"
             onClick={props.onDiscard}
           >

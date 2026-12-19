@@ -92,7 +92,7 @@ export function RevealCredentialCard({
           )}
         </div>
       </CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent className="space-y-3 pb-3">
         {password ? (
           <>
             <div className="flex items-start gap-2">

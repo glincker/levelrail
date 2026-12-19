@@ -1187,6 +1187,17 @@ export function InfraCanvas({
             leftRail && showMap && hidden > 0 && 'lg:max-w-[calc(100%-19rem)]',
           )}
         >
+          {hidden > 0 ? (
+            // Own full-width row of the wrapping bar, so it sits above the toolbar rows.
+            <div className="basis-full max-sm:basis-auto">
+              <p className="flex w-fit items-center gap-2 rounded-md bg-card px-2 py-1 text-xs text-muted-foreground">
+                {t('toolbar.hidden', { count: hidden })}
+                <Button variant="ghost" size="xs" onClick={refit}>
+                  {t('toolbar.fit')}
+                </Button>
+              </p>
+            </div>
+          ) : null}
           <div
             role="group"
             aria-label={t('toolbar.zoomBar')}
@@ -1377,20 +1388,6 @@ export function InfraCanvas({
           )}
         >
           {t('hint')}
-        </p>
-      ) : null}
-
-      {hidden > 0 && !wall ? (
-        <p
-          className={cn(
-            'absolute bottom-16 left-3 flex items-center gap-2 rounded-md bg-card px-2 py-1 text-xs text-muted-foreground',
-            leftRail && 'md:left-20',
-          )}
-        >
-          {t('toolbar.hidden', { count: hidden })}
-          <Button variant="ghost" size="xs" onClick={refit}>
-            {t('toolbar.fit')}
-          </Button>
         </p>
       ) : null}
 

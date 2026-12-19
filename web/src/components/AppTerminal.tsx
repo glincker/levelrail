@@ -271,7 +271,7 @@ export function AppTerminal({
 
         <div
           aria-label={`Interactive terminal for ${name}`}
-          className="h-96 w-full overflow-hidden rounded-md border bg-zinc-50 p-2 dark:bg-zinc-950"
+          className={`w-full overflow-hidden rounded-md border bg-zinc-50 p-2 dark:bg-zinc-950 ${sessionId === 0 ? 'min-h-40' : 'h-96'}`}
         >
           {/* Never given React children: xterm owns this subtree once a
               session starts, and the two must not both manage it. */}

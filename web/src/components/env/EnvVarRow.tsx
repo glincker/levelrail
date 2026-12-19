@@ -153,6 +153,7 @@ export function EnvVarRow(props: EnvVarRowProps) {
                   variant="ghost"
                   size="icon-sm"
                   aria-label={t('actions.rowMenu', { key: row.key })}
+                  className="max-sm:size-10"
                 />
               }
             >

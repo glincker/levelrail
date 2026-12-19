@@ -45,23 +45,23 @@ export function ExecAccessCard({ appName }: { appName: string }) {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="flex items-center justify-between gap-4">
-          <div>
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-4">
             <p className="text-sm font-medium text-foreground">Enabled</p>
-            <p className="text-sm text-muted-foreground">
-              Whether the one-off command runner and the interactive terminal
-              below are allowed to reach this app&apos;s container at all.
-              Turning this off blocks both even for a token or session that
-              otherwise has full access, useful for locking down a production
-              app. Re-enabling it is an explicit, separate step.
-            </p>
+            <Switch
+              checked={setting.data.enabled}
+              onCheckedChange={toggle}
+              disabled={setExecAccess.isPending}
+              aria-label="Shell/exec access enabled"
+            />
           </div>
-          <Switch
-            checked={setting.data.enabled}
-            onCheckedChange={toggle}
-            disabled={setExecAccess.isPending}
-            aria-label="Shell/exec access enabled"
-          />
+          <p className="max-w-prose text-sm text-muted-foreground">
+            Whether the one-off command runner and the interactive terminal
+            below are allowed to reach this app&apos;s container at all. Turning
+            this off blocks both even for a token or session that otherwise has
+            full access, useful for locking down a production app. Re-enabling
+            it is an explicit, separate step.
+          </p>
         </div>
       </CardContent>
     </Card>
