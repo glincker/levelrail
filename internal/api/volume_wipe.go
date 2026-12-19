@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -92,6 +93,11 @@ func (rt *Router) handleVolumeWipe(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, "a volume import is running for this app: wait for it to finish")
 		return
 	}
+	// An already removed volume is answered before the password step-up is spent on it.
+	if rt.orphanedVolumes != nil && rt.volumeGoneOnNode(r.Context(), svc.NodeID, dockerVolume) {
+		writeError(w, http.StatusConflict, "this volume was already deleted and is created empty the next time the app starts")
+		return
+	}
 	scope := volumeWipeStepUpPrefix + app
 	if !rt.stepUpOwnerOnce(w, r, req.StepUp, scope, "wipe a volume", "wiping a volume") {
 		return
@@ -110,4 +116,20 @@ func (rt *Router) handleVolumeWipe(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, volumeWipeResource{App: app, Volume: vol, Note: volumeWipeNote})
+}
+
+// volumeGoneOnNode is true only when the node answered and the volume is not listed; an unreachable node proceeds.
+func (rt *Router) volumeGoneOnNode(ctx context.Context, nodeID, vol string) bool {
+	ctx, cancel := context.WithTimeout(ctx, leftoverVolumeTimeout())
+	defer cancel()
+	vols, err := rt.listNodeVolumes(ctx, nodeID)
+	if err != nil {
+		return false
+	}
+	for _, v := range vols {
+		if v.Name == vol {
+			return false
+		}
+	}
+	return true
 }

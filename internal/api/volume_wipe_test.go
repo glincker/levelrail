@@ -16,11 +16,16 @@ import (
 
 type wipeRemover struct {
 	removed []string
+	present []string
 	err     error
 }
 
 func (w *wipeRemover) ListNamedVolumes(context.Context) ([]docker.NamedVolume, error) {
-	return nil, nil
+	var out []docker.NamedVolume
+	for _, n := range w.present {
+		out = append(out, docker.NamedVolume{Name: n})
+	}
+	return out, nil
 }
 func (w *wipeRemover) RemoveVolume(_ context.Context, name string) error {
 	if w.err != nil {
@@ -51,6 +56,7 @@ func newWipeFixture(t *testing.T) *wipeFixture {
 		if err := f.db.UpdateServiceSuspended(ctx, app, true); err != nil {
 			t.Fatal(err)
 		}
+		f.rm.present = append(f.rm.present, "app-"+app+"-data")
 	}
 	return f
 }
@@ -192,5 +198,22 @@ func TestVolumeWipeNoteNamesOtherNodeCopies(t *testing.T) {
 	rec := f.wipe(t, appA, "data", `{"confirm_name":"data"}`)
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "other nodes") || !strings.Contains(rec.Body.String(), "not removed") {
 		t.Fatalf("status = %d, body = %s, want a note about copies on other nodes", rec.Code, rec.Body.String())
+	}
+}
+
+func TestVolumeWipeAlreadyGoneKeepsStepUp(t *testing.T) {
+	f := newWipeFixture(t)
+	f.grant(appA)
+	if rec := f.wipe(t, appA, "data", `{"confirm_name":"data"}`); rec.Code != http.StatusOK {
+		t.Fatalf("first wipe: status = %d", rec.Code)
+	}
+	f.rm.present = nil
+	f.grant(appA)
+	rec := f.wipe(t, appA, "data", `{"confirm_name":"data"}`)
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "already deleted") {
+		t.Fatalf("second wipe: status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	if len(f.rm.removed) != 1 {
+		t.Fatalf("removed = %v", f.rm.removed)
 	}
 }
