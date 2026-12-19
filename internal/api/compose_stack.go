@@ -393,8 +393,12 @@ func (rt *Router) refuseComposeDownHeld(w http.ResponseWriter, r *http.Request, 
 		return false
 	}
 	members, err := rt.composeMembers(r.Context(), appID)
-	if err != nil {
+	if errors.Is(err, store.ErrServiceNotFound) {
 		return false
+	}
+	if err != nil {
+		rt.internalError(w, "api: compose: down: list members failed", err, slog.String("app", appID))
+		return true
 	}
 	for _, m := range members {
 		if _, held := rt.riskyAppGate(r.Context(), m.EnvironmentID); held {
