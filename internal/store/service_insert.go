@@ -10,6 +10,7 @@ import (
 // when the name is already held, so a row someone else created is never
 // overwritten. Updates of rows the caller owns keep using SaveDesiredService.
 func (db *DB) InsertDesiredService(ctx context.Context, svc DesiredService) error {
+	// ref: dab6ced627e6
 	return db.saveDesiredService(ctx, svc, nameFreeInTx(ctx, svc.Name), false)
 }
 
