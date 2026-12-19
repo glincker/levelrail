@@ -1428,6 +1428,10 @@ Endpoints for:
 | PATCH | /api/v1/projects/{id}/canvas-layout | AbilityWrite | handlePatchCanvasLayout |
 | DELETE | /api/v1/projects/{id}/canvas-layout | AbilityWrite | handleDeleteCanvasLayout |
 | POST | /api/v1/projects/{id}/save-as-template | AbilityWrite | handleSaveProjectAsTemplate |
+| GET | /api/v1/projects/{id}/canvas-views | AbilityRead | handleListCanvasViews |
+| POST | /api/v1/projects/{id}/canvas-views | AbilityWrite | handleCreateCanvasView |
+| PATCH | /api/v1/projects/{id}/canvas-views/{viewId} | AbilityWrite | handlePatchCanvasView |
+| DELETE | /api/v1/projects/{id}/canvas-views/{viewId} | AbilityWrite | handleDeleteCanvasView |
 
 ## Nodes
 

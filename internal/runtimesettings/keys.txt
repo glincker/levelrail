@@ -364,6 +364,10 @@ canvas.draft_max_projects
 canvas.layout_coord_bound
 canvas.layout_max_bytes
 canvas.layout_max_nodes
+canvas.views_max_bytes
+canvas.views_max_per_project
+canvas.views_zoom_max_pct
+canvas.views_zoom_min_pct
 cdn.purge_coalesce_seconds
 cdn.purge_history
 certificates.weekly_issue_warn

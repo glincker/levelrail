@@ -349,5 +349,21 @@
     "cancel": "取消",
     "saved": "已将\"{{name}}\"保存为模板。",
     "view": "打开模板"
+  },
+  "views": {
+    "title": "视图",
+    "list": "已保存的视图",
+    "empty": "还没有已保存的视图。保存当前相机和图层，随时跳回。",
+    "emptyReadOnly": "还没有已保存的视图。",
+    "nameLabel": "视图名称",
+    "save": "保存视图",
+    "defaultName": "视图 {{n}}",
+    "switchTo": "切换到视图 {{name}}",
+    "rename": "重命名视图 {{name}}",
+    "delete": "删除视图 {{name}}",
+    "renameLabel": "视图 {{name}} 的新名称",
+    "renameSave": "保存名称",
+    "applied": "已切换到视图 {{name}}",
+    "failed": "无法更新已保存的视图。"
   }
 }

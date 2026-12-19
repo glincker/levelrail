@@ -70,6 +70,11 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/projects/{id}/canvas-draft", rt.requireAbility(AbilityRead, rt.requireProjectAccess(AbilityRead, rt.handleGetCanvasDraft)))
 	mux.HandleFunc("PUT /api/v1/projects/{id}/canvas-draft", rt.requireAbility(AbilityWrite, rt.requireProjectAccess(AbilityWrite, rt.handlePutCanvasDraft)))
 	mux.HandleFunc("DELETE /api/v1/projects/{id}/canvas-draft", rt.requireAbility(AbilityWrite, rt.requireProjectAccess(AbilityWrite, rt.handleDeleteCanvasDraft)))
+	// Per-user named map views (canvas_views.go): list needs read, saving needs write on the project.
+	mux.HandleFunc("GET /api/v1/projects/{id}/canvas-views", rt.requireAbility(AbilityRead, rt.requireProjectAccess(AbilityRead, rt.handleListCanvasViews)))
+	mux.HandleFunc("POST /api/v1/projects/{id}/canvas-views", rt.requireAbility(AbilityWrite, rt.requireProjectAccess(AbilityWrite, rt.handleCreateCanvasView)))
+	mux.HandleFunc("PATCH /api/v1/projects/{id}/canvas-views/{viewId}", rt.requireAbility(AbilityWrite, rt.requireProjectAccess(AbilityWrite, rt.handlePatchCanvasView)))
+	mux.HandleFunc("DELETE /api/v1/projects/{id}/canvas-views/{viewId}", rt.requireAbility(AbilityWrite, rt.requireProjectAccess(AbilityWrite, rt.handleDeleteCanvasView)))
 	// Per-user saved card positions (canvas_layout.go); the handler needs read on the project and writes only the caller's row.
 	mux.HandleFunc("GET /api/v1/projects/{id}/canvas-layout", rt.requireAbility(AbilityRead, rt.requireProjectAccess(AbilityRead, rt.handleGetCanvasLayout)))
 	mux.HandleFunc("PATCH /api/v1/projects/{id}/canvas-layout", rt.requireAbility(AbilityWrite, rt.requireProjectAccess(AbilityWrite, rt.handlePatchCanvasLayout)))

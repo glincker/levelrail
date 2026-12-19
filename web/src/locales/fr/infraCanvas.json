@@ -355,5 +355,21 @@
     "cancel": "Annuler",
     "saved": "\"{{name}}\" a été enregistré comme modèle.",
     "view": "Ouvrir les modèles"
+  },
+  "views": {
+    "title": "Vues",
+    "list": "Vues enregistrées",
+    "empty": "Aucune vue enregistrée. Enregistrez la caméra et les calques actuels pour y revenir.",
+    "emptyReadOnly": "Aucune vue enregistrée.",
+    "nameLabel": "Nom de la vue",
+    "save": "Enregistrer la vue",
+    "defaultName": "Vue {{n}}",
+    "switchTo": "Passer à la vue {{name}}",
+    "rename": "Renommer la vue {{name}}",
+    "delete": "Supprimer la vue {{name}}",
+    "renameLabel": "Nouveau nom de la vue {{name}}",
+    "renameSave": "Enregistrer le nom",
+    "applied": "Vue {{name}} affichée",
+    "failed": "Impossible de mettre à jour les vues enregistrées."
   }
 }

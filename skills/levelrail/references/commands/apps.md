@@ -1675,7 +1675,7 @@ Run "levelrail-cli apps previews pr-status <enable|disable> -h" for a verb's own
 
 ## levelrail-cli apps projects
 
-Subcommands: apps, backfill-default-env, canvas-draft-discard, canvas-draft-show, create, databases, delete, env-get, env-set, export, get, groups, image-signing, import, list, rename, restart, restore-point, restore-points, restore-schedule, show, start, stop, topology
+Subcommands: apps, backfill-default-env, canvas-draft-discard, canvas-draft-show, canvas-views-delete, canvas-views-list, create, databases, delete, env-get, env-set, export, get, groups, image-signing, import, list, rename, restart, restore-point, restore-points, restore-schedule, show, start, stop, topology
 
 ```
 Usage:

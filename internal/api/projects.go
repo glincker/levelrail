@@ -247,8 +247,32 @@ func (rt *Router) handleDeleteProject(w http.ResponseWriter, r *http.Request) {
 	rt.deleteWithMembers(w, r, "project", func(ctx context.Context) (cascadeScope, error) {
 		return rt.projectScope(ctx, id)
 	}, func(ctx context.Context, _ cascadeScope) error {
-		return rt.projects.DeleteProject(ctx, id)
+		return rt.deleteProjectAndCanvasPrefs(ctx, id)
 	})
+}
+
+// deleteProjectAndCanvasPrefs is the one delete path for a project that held user data.
+func (rt *Router) deleteProjectAndCanvasPrefs(ctx context.Context, id string) error {
+	if err := rt.projects.DeleteProject(ctx, id); err != nil {
+		return err
+	}
+	// Detached so a client disconnect cannot skip the cleanup.
+	rt.cleanProjectCanvasPreferences(context.WithoutCancel(ctx), id)
+	return nil
+}
+
+// cleanProjectCanvasPreferences drops per-user canvas drafts and views of a deleted project; a failure only warns.
+func (rt *Router) cleanProjectCanvasPreferences(ctx context.Context, id string) {
+	for _, c := range []any{rt.projects, rt.policies, rt.apps, rt.tokens, rt.auditLog} {
+		if s, ok := c.(interface {
+			DeleteProjectCanvasPreferences(ctx context.Context, projectID string) error
+		}); ok {
+			if err := s.DeleteProjectCanvasPreferences(ctx, id); err != nil {
+				slog.Warn("api: project canvas preference cleanup failed", slog.String("id", id), slog.Any("err", err))
+			}
+			return
+		}
+	}
 }
 
 // randomProjectID mirrors randomBackupTargetID/randomTokenID exactly:

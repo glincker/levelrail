@@ -7,6 +7,11 @@ const (
 	KeyCanvasLayoutMaxBytes   = "canvas.layout_max_bytes"
 	KeyCanvasLayoutMaxNodes   = "canvas.layout_max_nodes"
 	KeyCanvasLayoutCoordBound = "canvas.layout_coord_bound"
+
+	KeyCanvasViewsMaxPerProject = "canvas.views_max_per_project"
+	KeyCanvasViewsMaxBytes      = "canvas.views_max_bytes"
+	KeyCanvasViewsZoomMinPct    = "canvas.views_zoom_min_pct"
+	KeyCanvasViewsZoomMaxPct    = "canvas.views_zoom_max_pct"
 )
 
 func init() {
@@ -36,4 +41,24 @@ func init() {
 		Title:       "Canvas: largest card coordinate",
 		Description: "Largest distance from the origin a saved card position may have on either axis, from 1000 to 10000000. A position past it is refused with HTTP 400. The next save uses a changed value.",
 	}, 1000, 10000000)
+	registerLimit(Definition{
+		Key: KeyCanvasViewsMaxPerProject, Category: CategoryRetention, Default: "20", Env: "LEVELRAIL_CANVAS_VIEWS_MAX_PER_PROJECT", Apply: ApplyLive,
+		Title:       "Canvas: saved views per project",
+		Description: "Most named map views one user may keep for one project, from 1 to 200. Saving past it is refused with HTTP 409 until one is deleted. The next save uses a changed value.",
+	}, 1, 200)
+	registerLimit(Definition{
+		Key: KeyCanvasViewsMaxBytes, Category: CategoryRetention, Default: "8192", Env: "LEVELRAIL_CANVAS_VIEWS_MAX_BYTES", Apply: ApplyLive,
+		Title:       "Canvas: saved views size (bytes)",
+		Description: "Largest stored set of saved views for one user and project, from 1024 to 262144 bytes. A save that ends bigger is refused with HTTP 413. The next save uses a changed value.",
+	}, 1024, 262144)
+	registerLimit(Definition{
+		Key: KeyCanvasViewsZoomMinPct, Category: CategoryRetention, Default: "15", Env: "LEVELRAIL_CANVAS_VIEWS_ZOOM_MIN_PCT", Apply: ApplyLive,
+		Title:       "Canvas: saved view lowest zoom (percent)",
+		Description: "Lowest zoom a saved view may store, in percent, from 1 to 100. It should match the map's own zoom-out limit. A lower value is refused with HTTP 400. The next save uses a changed value.",
+	}, 1, 100)
+	registerLimit(Definition{
+		Key: KeyCanvasViewsZoomMaxPct, Category: CategoryRetention, Default: "250", Env: "LEVELRAIL_CANVAS_VIEWS_ZOOM_MAX_PCT", Apply: ApplyLive,
+		Title:       "Canvas: saved view highest zoom (percent)",
+		Description: "Highest zoom a saved view may store, in percent, from 100 to 1000. It should match the map's own zoom-in limit. A higher value is refused with HTTP 400. The next save uses a changed value.",
+	}, 100, 1000)
 }

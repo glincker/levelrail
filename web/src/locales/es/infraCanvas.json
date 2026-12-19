@@ -354,5 +354,21 @@
     "cancel": "Cancelar",
     "saved": "\"{{name}}\" se guardó como plantilla.",
     "view": "Abrir plantillas"
+  },
+  "views": {
+    "title": "Vistas",
+    "list": "Vistas guardadas",
+    "empty": "Aún no hay vistas guardadas. Guarda la cámara y las capas actuales para volver a ellas.",
+    "emptyReadOnly": "Aún no hay vistas guardadas.",
+    "nameLabel": "Nombre de la vista",
+    "save": "Guardar vista",
+    "defaultName": "Vista {{n}}",
+    "switchTo": "Cambiar a la vista {{name}}",
+    "rename": "Renombrar la vista {{name}}",
+    "delete": "Eliminar la vista {{name}}",
+    "renameLabel": "Nuevo nombre de la vista {{name}}",
+    "renameSave": "Guardar nombre",
+    "applied": "Cambiado a la vista {{name}}",
+    "failed": "No se pudieron actualizar las vistas guardadas."
   }
 }

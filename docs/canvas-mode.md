@@ -108,6 +108,18 @@ When you drag a card on the map in Edit mode, Levelrail saves where you put it, 
 
 The size caps are runtime settings, applied live and changeable under Settings, Security and runtime, in the Data retention card: `canvas.layout_max_bytes` (65536 bytes by default), `canvas.layout_max_nodes` (500 cards) and `canvas.layout_coord_bound` (100000, the largest distance from the origin on either axis). A save past the size caps answers HTTP 413, and a position past the bound answers HTTP 400. They are listed in [Runtime settings](/runtime-settings). The routes are `GET`, `PATCH` and `DELETE /api/v1/projects/{id}/canvas-layout`, documented in the [API reference](/api-reference). There is no CLI command for layouts.
 
+### Saved views
+
+A saved view is a named camera position plus the layers, map mode and usage layer you had on, so you can jump back to a setup such as "On call". Views are personal: each user has their own set per project, and nobody else sees them.
+
+- **Who can save.** Listing needs read on the project. Saving, renaming and deleting need write, like the canvas draft, and each is recorded in the activity log. A project you cannot open answers 404.
+- **Names.** 1 to 48 characters on one line, unique per project ignoring case.
+- **Layers.** The ids are `data`, `domains`, `network`, `jobs`, `pipelines` and `hosts`. An unknown id answers HTTP 400.
+- **Two tabs.** A create or rename may carry `base_hash` from the last list. If your views changed elsewhere in the meantime, the server answers HTTP 409 and nothing is saved.
+- **Limits.** `canvas.views_max_per_project` (20 views, HTTP 409 past it), `canvas.views_max_bytes` (8192 bytes, HTTP 413), and `canvas.views_zoom_min_pct` and `canvas.views_zoom_max_pct` (15 and 250 percent). The camera position uses the existing `canvas.layout_coord_bound`. All apply live and are listed in [Runtime settings](/runtime-settings).
+- **Routes.** `GET` and `POST /api/v1/projects/{id}/canvas-views`, and `PATCH` and `DELETE /api/v1/projects/{id}/canvas-views/{viewId}`, documented in the [API reference](/api-reference).
+- **CLI.** `levelrail-cli projects canvas-views-list <project-id>` and `levelrail-cli projects canvas-views-delete <project-id> <view-id>`.
+
 ## On a phone
 
 Phones in Canvas mode get a touch map on the Architecture tab. It opens in Locked mode, and the sheet opens as a bottom sheet. Dragging items to edit is a desktop gesture, and phone rows are not saved.

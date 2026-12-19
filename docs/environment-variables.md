@@ -1416,6 +1416,10 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `LEVELRAIL_CANVAS_LAYOUT_COORD_BOUND` | [`canvas.layout_coord_bound`](/runtime-settings#data-retention) | `100000` |
 | `LEVELRAIL_CANVAS_LAYOUT_MAX_BYTES` | [`canvas.layout_max_bytes`](/runtime-settings#data-retention) | `65536` |
 | `LEVELRAIL_CANVAS_LAYOUT_MAX_NODES` | [`canvas.layout_max_nodes`](/runtime-settings#data-retention) | `500` |
+| `LEVELRAIL_CANVAS_VIEWS_MAX_BYTES` | [`canvas.views_max_bytes`](/runtime-settings#data-retention) | `8192` |
+| `LEVELRAIL_CANVAS_VIEWS_MAX_PER_PROJECT` | [`canvas.views_max_per_project`](/runtime-settings#data-retention) | `20` |
+| `LEVELRAIL_CANVAS_VIEWS_ZOOM_MAX_PCT` | [`canvas.views_zoom_max_pct`](/runtime-settings#data-retention) | `250` |
+| `LEVELRAIL_CANVAS_VIEWS_ZOOM_MIN_PCT` | [`canvas.views_zoom_min_pct`](/runtime-settings#data-retention) | `15` |
 | `APP_CDN_PURGE_HISTORY` | [`cdn.purge_history`](/runtime-settings#data-retention) | `20` |
 | `APP_CLEANUP_ENABLED` | [`cleanup.enabled`](/runtime-settings#data-retention) | `true` |
 | `APP_CLEANUP_FAILING_FLOOR` | [`cleanup.failing_floor`](/runtime-settings#data-retention) | `1` |

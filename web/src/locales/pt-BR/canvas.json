@@ -413,5 +413,17 @@
     "nameTaken": "Já existe uma stack chamada {{name}}. Escolha um novo nome.",
     "newName": "Novo nome da stack",
     "fileFailed": "Criado, mas alguns serviços não puderam ser organizados neste projeto."
+  },
+  "template": {
+    "open": "De um modelo",
+    "title": "Começar de um modelo",
+    "description": "Veja primeiro os serviços no mapa. Nada é implantado até você revisar e pressionar Implantar.",
+    "pick": "Modelo",
+    "placeholder": "Escolha um modelo",
+    "noServices": "Este modelo não tem serviços para colocar.",
+    "failed": "Não foi possível ler o modelo.",
+    "reviewLabel": "Revisão do modelo",
+    "reviewTitle_one": "{{name}}: {{count}} serviço",
+    "reviewTitle_other": "{{name}}: {{count}} serviços"
   }
 }

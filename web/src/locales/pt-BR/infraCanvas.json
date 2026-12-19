@@ -355,5 +355,21 @@
     "cancel": "Cancelar",
     "saved": "\"{{name}}\" salvo como modelo.",
     "view": "Abrir modelos"
+  },
+  "views": {
+    "title": "Visões",
+    "list": "Visões salvas",
+    "empty": "Nenhuma visão salva ainda. Salve a câmera e as camadas atuais para voltar a elas.",
+    "emptyReadOnly": "Nenhuma visão salva ainda.",
+    "nameLabel": "Nome da visão",
+    "save": "Salvar visão",
+    "defaultName": "Visão {{n}}",
+    "switchTo": "Alternar para a visão {{name}}",
+    "rename": "Renomear a visão {{name}}",
+    "delete": "Excluir a visão {{name}}",
+    "renameLabel": "Novo nome da visão {{name}}",
+    "renameSave": "Salvar nome",
+    "applied": "Alternou para a visão {{name}}",
+    "failed": "Não foi possível atualizar as visões salvas."
   }
 }

@@ -409,5 +409,17 @@
     "nameTaken": "Ein Stack namens {{name}} existiert bereits. Wähle einen neuen Namen.",
     "newName": "Neuer Stack-Name",
     "fileFailed": "Erstellt, aber einige Dienste konnten nicht unter diesem Projekt abgelegt werden."
+  },
+  "template": {
+    "open": "Aus Vorlage",
+    "title": "Mit einer Vorlage starten",
+    "description": "Zuerst die Dienste auf der Karte ansehen. Nichts wird bereitgestellt, bis du prüfst und auf Bereitstellen drückst.",
+    "pick": "Vorlage",
+    "placeholder": "Vorlage wählen",
+    "noServices": "Diese Vorlage hat keine Dienste zum Platzieren.",
+    "failed": "Die Vorlage konnte nicht gelesen werden.",
+    "reviewLabel": "Vorlagenprüfung",
+    "reviewTitle_one": "{{name}}: {{count}} Dienst",
+    "reviewTitle_other": "{{name}}: {{count}} Dienste"
   }
 }

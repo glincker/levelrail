@@ -413,5 +413,17 @@
     "nameTaken": "Une pile nommée {{name}} existe déjà. Choisissez un autre nom.",
     "newName": "Nouveau nom de la pile",
     "fileFailed": "Créé, mais certains services n'ont pas pu être rangés dans ce projet."
+  },
+  "template": {
+    "open": "Depuis un modèle",
+    "title": "Démarrer depuis un modèle",
+    "description": "Voyez d'abord ses services sur la carte. Rien n'est déployé tant que vous n'avez pas vérifié et appuyé sur Déployer.",
+    "pick": "Modèle",
+    "placeholder": "Choisir un modèle",
+    "noServices": "Ce modèle n'a aucun service à placer.",
+    "failed": "Impossible de lire le modèle.",
+    "reviewLabel": "Revue du modèle",
+    "reviewTitle_one": "{{name}} : {{count}} service",
+    "reviewTitle_other": "{{name}} : {{count}} services"
   }
 }

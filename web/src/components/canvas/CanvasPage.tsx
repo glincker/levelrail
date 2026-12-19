@@ -2,7 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
-import { FileGlassIcon, LayoutGridGlassIcon } from '@thesvg/ui-react'
+import {
+  FileGlassIcon,
+  LayoutGridGlassIcon,
+  LayoutTemplateGlassIcon,
+} from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -86,6 +90,11 @@ import {
   type ComposeStaged,
 } from './CanvasCompose'
 import { stackNameFrom, withComposeGhosts } from '../../lib/canvasComposeGhosts'
+import {
+  CanvasTemplateDialog,
+  CanvasTemplateReview,
+  type TemplateStaged,
+} from './CanvasTemplate'
 import { CanvasMiniSidebar } from './CanvasMiniSidebar'
 import { useShellMode } from '../../hooks/useViewMode'
 import { useCanvasFullscreen } from '../../hooks/useCanvasFullscreen'
@@ -224,13 +233,20 @@ export function CanvasPage({
 
   const [composeOpen, setComposeOpen] = useState(false)
   const [composeStaged, setComposeStaged] = useState<ComposeStaged | null>(null)
+  const [templateOpen, setTemplateOpen] = useState(false)
+  const [templateStaged, setTemplateStaged] = useState<TemplateStaged | null>(
+    null,
+  )
   const graph = useMemo(
     () =>
       withComposeGhosts(
-        effectiveGraph(live, ops),
-        composeStaged?.preview ?? null,
+        withComposeGhosts(
+          effectiveGraph(live, ops),
+          composeStaged?.preview ?? null,
+        ),
+        templateStaged?.preview ?? null,
       ),
-    [live, ops, composeStaged],
+    [live, ops, composeStaged, templateStaged],
   )
   const review = useCanvasReview(projectId, project.name, ops)
   const databases = useDatabases()
@@ -455,6 +471,18 @@ export function CanvasPage({
       {t('compose.open')}
     </Button>
   )
+  const templateButton = (
+    <Button
+      type="button"
+      size="sm"
+      variant="outline"
+      className="shadow-md max-sm:h-11"
+      onClick={() => setTemplateOpen(true)}
+    >
+      <LayoutTemplateGlassIcon className="size-4" aria-hidden="true" />
+      {t('template.open')}
+    </Button>
+  )
   const createMenu = (
     <div className="flex items-center gap-2">
       {composeButton}
@@ -557,6 +585,7 @@ export function CanvasPage({
           <div className="flex flex-wrap items-center gap-2">
             {isMobile ? null : palette}
             {canEdit && !wall ? composeButton : null}
+            {canEdit && !wall ? templateButton : null}
           </div>
           <EmptyState
             icon={<LayoutGridGlassIcon className="size-6" />}
@@ -622,6 +651,20 @@ export function CanvasPage({
           staged={composeStaged}
           projectId={projectId}
           onClose={() => setComposeStaged(null)}
+        />
+      ) : null}
+      {templateStaged ? (
+        <CanvasTemplateReview
+          key={templateStaged.template.id}
+          staged={templateStaged}
+          projectId={projectId}
+          onClose={() => setTemplateStaged(null)}
+        />
+      ) : null}
+      {templateOpen ? (
+        <CanvasTemplateDialog
+          onOpenChange={setTemplateOpen}
+          onStaged={setTemplateStaged}
         />
       ) : null}
       {composeOpen ? (

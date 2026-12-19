@@ -173,6 +173,8 @@ var DispatchedVerbs = []string{
 	"canonical",
 	"canvas-draft-discard",
 	"canvas-draft-show",
+	"canvas-views-delete",
+	"canvas-views-list",
 	"capabilities",
 	"capacity",
 	"capacity-forecast",

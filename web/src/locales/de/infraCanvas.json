@@ -354,5 +354,21 @@
     "cancel": "Abbrechen",
     "saved": "\"{{name}}\" wurde als Vorlage gespeichert.",
     "view": "Vorlagen öffnen"
+  },
+  "views": {
+    "title": "Ansichten",
+    "list": "Gespeicherte Ansichten",
+    "empty": "Noch keine gespeicherten Ansichten. Speichere Kamera und Ebenen, um später dorthin zurückzukehren.",
+    "emptyReadOnly": "Noch keine gespeicherten Ansichten.",
+    "nameLabel": "Name der Ansicht",
+    "save": "Ansicht speichern",
+    "defaultName": "Ansicht {{n}}",
+    "switchTo": "Zu Ansicht {{name}} wechseln",
+    "rename": "Ansicht {{name}} umbenennen",
+    "delete": "Ansicht {{name}} löschen",
+    "renameLabel": "Neuer Name für Ansicht {{name}}",
+    "renameSave": "Name speichern",
+    "applied": "Zu Ansicht {{name}} gewechselt",
+    "failed": "Gespeicherte Ansichten konnten nicht aktualisiert werden."
   }
 }

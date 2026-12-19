@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3143 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3147 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2793,6 +2793,10 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/projects/{id}/canvas-layout", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleDeleteCanvasLayout", Description: "Forgets the caller's saved positions for the view so the Canvas lays itself out again."},
 	{Method: "GET", Path: "/api/v1/projects/{id}/canvas-layout", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleGetCanvasLayout", Description: "Per-user saved card positions (canvas_layout.go); the handler needs read on the project and writes only the caller's row."},
 	{Method: "PATCH", Path: "/api/v1/projects/{id}/canvas-layout", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handlePatchCanvasLayout", Description: "Merges moved cards into the caller's layout."},
+	{Method: "GET", Path: "/api/v1/projects/{id}/canvas-views", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListCanvasViews", Description: "Per-user named map views (canvas_views.go): list needs read, saving needs write on the project."},
+	{Method: "POST", Path: "/api/v1/projects/{id}/canvas-views", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleCreateCanvasView", Description: "Saves a new named view for the caller."},
+	{Method: "DELETE", Path: "/api/v1/projects/{id}/canvas-views/{viewId}", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleDeleteCanvasView", Description: "Removes one of the caller's saved views; an unknown id is a 404."},
+	{Method: "PATCH", Path: "/api/v1/projects/{id}/canvas-views/{viewId}", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handlePatchCanvasView", Description: "Renames or overwrites one of the caller's views."},
 	{Method: "POST", Path: "/api/v1/projects/{id}/clone", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleCloneProject", Description: "Topology (topology.go): a read-only diagram-ready graph derived from this project's existing desired state, AbilityRead like the project read itself above, not a new server-side list filter (see this file's own package doc comment on why apps/databases stay client-filtered elsewhere): a graph's nodes and edges aren't a list page. Compose export (project_export.go): AbilityReadSensitive since env is read; include_secrets is gated again on write:sensitive in the handler."},
 	{Method: "GET", Path: "/api/v1/projects/{id}/databases", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListProjectDatabases", Description: ""},
 	{Method: "PUT", Path: "/api/v1/projects/{id}/default-environment", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetProjectDefaultEnvironment", Description: "Default environment per project (project_default_env.go): a create naming a project but no environment joins it."},

@@ -402,5 +402,16 @@
     "nameTaken": "已存在名为 {{name}} 的堆栈，请选择新名称。",
     "newName": "新堆栈名称",
     "fileFailed": "已创建，但部分服务无法归入此项目。"
+  },
+  "template": {
+    "open": "从模板创建",
+    "title": "从模板开始",
+    "description": "先在地图上查看它的服务。在你检查并点击部署之前不会部署任何内容。",
+    "pick": "模板",
+    "placeholder": "选择模板",
+    "noServices": "此模板没有可放置的服务。",
+    "failed": "无法读取模板。",
+    "reviewLabel": "模板审阅",
+    "reviewTitle_other": "{{name}}:{{count}} 个服务"
   }
 }

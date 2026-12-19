@@ -20,12 +20,19 @@ type fakeGateRecorder struct {
 	mu      sync.Mutex
 	events  []store.DeployGateEvent
 	reasons []string
+	// onStabilityStart fires once, synchronously, when the gate begins its
+	// window, so a fault lands after the baseline without a wall clock delay.
+	onStabilityStart func()
+	startOnce        sync.Once
 }
 
 func (f *fakeGateRecorder) RecordGateEvent(_ context.Context, e store.DeployGateEvent) error {
 	f.mu.Lock()
-	defer f.mu.Unlock()
 	f.events = append(f.events, e)
+	f.mu.Unlock()
+	if e.Phase == deploysafety.PhaseStability && e.Status == deploysafety.StatusStarted && f.onStabilityStart != nil {
+		f.startOnce.Do(f.onStabilityStart)
+	}
 	return nil
 }
 
@@ -154,10 +161,10 @@ func TestStabilityGate_FailuresKeepOldReleaseServing(t *testing.T) {
 			desired := gateDesired()
 			target := ContainerName("web", desired.Image, "")
 			rt.setExitState(target, &docker.ExitState{Running: true})
-			if tt.breakIt != nil {
-				time.AfterFunc(80*time.Millisecond, func() { tt.breakIt(rt, target) })
-			}
 			rec := &fakeGateRecorder{}
+			if tt.breakIt != nil {
+				rec.onStabilityStart = func() { tt.breakIt(rt, target) }
+			}
 			opts := append(gateOptions(rec, 3, 400*time.Millisecond, 0), WithReadyBudget(300*time.Millisecond))
 
 			c := New("web", &fakeStore{svc: desired}, rt, opts...)

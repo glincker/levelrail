@@ -16,6 +16,8 @@ func parityWave5Verbs() map[string]map[string]extraVerb {
 		"projects": {
 			"canvas-draft-show":    {pv: pathVerb{mGet, "/api/v1/projects/%s/canvas-draft", "<project-id>", 1, "your unapplied canvas changes for a project", false}},
 			"canvas-draft-discard": {pv: pathVerb{mDelete, "/api/v1/projects/%s/canvas-draft", "<project-id>", 1, "throw away your unapplied canvas changes for a project", false}, ask: "discard the canvas draft of"},
+			"canvas-views-list":    {pv: pathVerb{mGet, "/api/v1/projects/%s/canvas-views", "<project-id>", 1, "your saved map views for a project", false}},
+			"canvas-views-delete":  {pv: pathVerb{mDelete, "/api/v1/projects/%s/canvas-views/%s", "<project-id> <view-id>", 2, "delete one of your saved map views", false}, ask: "delete the saved canvas view of"},
 		},
 		"import": {
 			"config-plan": {custom: importConfigPlanVerb},

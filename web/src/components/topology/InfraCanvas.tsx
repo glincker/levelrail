@@ -29,7 +29,9 @@ import type {
 import { useDatabases } from '@/queries/databases'
 import { useProjectGroups } from '@/queries/projectGroups'
 import {
+  defaultLayerState,
   filterByLayers,
+  LAYER_IDS,
   layerOfKind,
   showEmptyFor,
   type LayerId,
@@ -84,6 +86,8 @@ import { useCollapsedGroups } from './useCollapsedGroups'
 import { InfraCanvasHiddenChip } from './InfraCanvasHiddenChip'
 import { InfraCanvasLayersMenu } from './InfraCanvasLayersMenu'
 import { useCanvasLayers } from './useCanvasLayers'
+import { InfraCanvasViewsMenu } from './InfraCanvasViewsMenu'
+import type { CanvasView } from '../../queries/canvasViews'
 import { useUsageLevels, useUsageMode } from './useUsageLayer'
 import { InfraCanvasInspector } from './InfraCanvasInspector'
 import { InfraCanvasMinimap } from './InfraCanvasMinimap'
@@ -516,6 +520,20 @@ export function InfraCanvas({
     [visibleNodes],
   )
   const usageLevels = useUsageLevels(usage.mode, visibleAppNames)
+  // A saved view restores layers and usage, then eases the camera. Edit is skipped for read-only callers.
+  const applyView = useStableCallback((v: CanvasView) => {
+    const next = defaultLayerState()
+    for (const id of LAYER_IDS) next.layers[id] = v.layers.includes(id)
+    layerCtl.setAll({ ...next, showEmpty: v.show_empty })
+    if (v.usage_mode) usage.setMode(v.usage_mode)
+    if (
+      v.map_mode &&
+      onMapModeChange &&
+      !(mapReadOnly && v.map_mode === 'edit')
+    )
+      onMapModeChange(v.map_mode)
+    c.animateTo({ x: v.camera.x, y: v.camera.y, scale: v.camera.zoom })
+  })
   const visibleIds = useMemo(() => {
     const out = new Set(visibleNodes.map((n) => n.id))
     for (const f of frames)
@@ -1274,6 +1292,17 @@ export function InfraCanvas({
               usageMode={usage.mode}
               onUsageMode={usage.setMode}
             />
+            {!wall ? (
+              <InfraCanvasViewsMenu
+                projectId={projectId}
+                readOnly={mapReadOnly}
+                layers={layerCtl.state}
+                mapMode={mapMode}
+                usageMode={usage.mode}
+                getCamera={c.getView}
+                onApply={applyView}
+              />
+            ) : null}
             {!wall ? (
               <InfraCanvasHiddenChip
                 hidden={layerFilter.hiddenIds.length}

@@ -412,5 +412,17 @@
     "nameTaken": "Ya existe un stack llamado {{name}}. Elige un nombre nuevo.",
     "newName": "Nuevo nombre del stack",
     "fileFailed": "Creado, pero algunos servicios no se pudieron archivar en este proyecto."
+  },
+  "template": {
+    "open": "Desde una plantilla",
+    "title": "Empezar desde una plantilla",
+    "description": "Mira primero sus servicios en el mapa. No se despliega nada hasta que revises y pulses Desplegar.",
+    "pick": "Plantilla",
+    "placeholder": "Elige una plantilla",
+    "noServices": "Esta plantilla no tiene servicios que colocar.",
+    "failed": "No se pudo leer la plantilla.",
+    "reviewLabel": "Revisión de la plantilla",
+    "reviewTitle_one": "{{name}}: {{count}} servicio",
+    "reviewTitle_other": "{{name}}: {{count}} servicios"
   }
 }

@@ -409,5 +409,17 @@
     "nameTaken": "A stack named {{name}} exists. Pick a new name.",
     "newName": "New stack name",
     "fileFailed": "Created, but some services could not be filed under this project."
+  },
+  "template": {
+    "open": "From a template",
+    "title": "Start from a template",
+    "description": "See its services on the map first. Nothing is deployed until you review and press Deploy.",
+    "pick": "Template",
+    "placeholder": "Choose a template",
+    "noServices": "This template has no services to place.",
+    "failed": "Could not read the template.",
+    "reviewLabel": "Template review",
+    "reviewTitle_one": "{{name}}: {{count}} service",
+    "reviewTitle_other": "{{name}}: {{count}} services"
   }
 }
