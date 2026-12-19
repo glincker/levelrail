@@ -130,6 +130,9 @@ export function ImportPlanEditor({
   const open = environments.filter((e) => !e.protected)
   const environmentId =
     envPick ?? (open.length === 1 ? (open[0]?.id ?? '') : '')
+  // One valid choice means nothing to pick: show it as a fixed line instead.
+  const onlyEnv =
+    environments.length === 1 && open.length === 1 ? open[0] : undefined
 
   const mutation = useMutation({
     meta: { errorToast: false },
@@ -250,20 +253,29 @@ export function ImportPlanEditor({
                 setEnvPick('')
               }}
             />
-            <ScopeSelect
-              id="f-plan-env"
-              label={t('plan.editor.environment')}
-              noneLabel={t('plan.editor.noEnvironment')}
-              value={environmentId}
-              options={environments.map((e) => ({
-                value: e.id,
-                label: e.protected
-                  ? t('plan.editor.protectedEnv', { name: e.name })
-                  : e.name,
-                disabled: e.protected,
-              }))}
-              onChange={setEnvPick}
-            />
+            {onlyEnv ? (
+              <p
+                id="f-plan-env"
+                className="pb-1.5 text-xs text-muted-foreground"
+              >
+                {t('plan.editor.deploysTo', { name: onlyEnv.name })}
+              </p>
+            ) : (
+              <ScopeSelect
+                id="f-plan-env"
+                label={t('plan.editor.environment')}
+                noneLabel={t('plan.editor.noEnvironment')}
+                value={environmentId}
+                options={environments.map((e) => ({
+                  value: e.id,
+                  label: e.protected
+                    ? t('plan.editor.protectedEnv', { name: e.name })
+                    : e.name,
+                  disabled: e.protected,
+                }))}
+                onChange={setEnvPick}
+              />
+            )}
             <div className="flex items-center gap-2 pb-1.5">
               <Checkbox
                 id="f-plan-deploy"

@@ -334,6 +334,7 @@
       "noProject": "No project",
       "environment": "Environment",
       "noEnvironment": "No environment",
+      "deploysTo": "Deploys to {{name}}",
       "protectedEnv": "{{name}} (protected, not available here)",
       "deploy": "Start the first build of each app",
       "columns": {
