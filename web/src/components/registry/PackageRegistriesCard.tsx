@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  CheckGlassIcon,
   CircleCheckGlassIcon,
   PackageGlassIcon,
   PlugGlassIcon,
@@ -138,7 +139,7 @@ function AddForm({ onDone }: { onDone: () => void }) {
             className={cn(
               'flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring',
               e === ecosystem
-                ? 'border-state-selected-border bg-state-selected'
+                ? 'border-state-accent bg-state-selected font-medium'
                 : 'border-border hover:bg-muted/50',
             )}
           >
@@ -148,6 +149,12 @@ function AddForm({ onDone }: { onDone: () => void }) {
               size="xs"
             />
             {t(ECOSYSTEM_LABEL_KEYS[e])}
+            {e === ecosystem ? (
+              <CheckGlassIcon
+                className="size-3.5 text-state-accent"
+                aria-hidden="true"
+              />
+            ) : null}
           </button>
         ))}
       </div>
@@ -230,13 +237,19 @@ function AddForm({ onDone }: { onDone: () => void }) {
                 aria-checked={s === scope}
                 onClick={() => setScope(s)}
                 className={cn(
-                  'rounded-lg border px-2.5 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   s === scope
-                    ? 'border-state-selected-border bg-state-selected'
+                    ? 'border-state-accent bg-state-selected font-medium'
                     : 'border-border hover:bg-muted/50',
                 )}
               >
                 {t(SCOPE_LABEL_KEYS[s])}
+                {s === scope ? (
+                  <CheckGlassIcon
+                    className="size-3.5 text-state-accent"
+                    aria-hidden="true"
+                  />
+                ) : null}
               </button>
             ))}
           </div>

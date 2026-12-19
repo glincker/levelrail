@@ -257,7 +257,7 @@ export function SettingsSection({
         >
           {icon ? (
             <span
-              className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted/50 text-foreground ring-1 ring-foreground/10"
+              className="inline-flex size-8 shrink-0 items-center justify-center rounded-(--glinr-radius-element) bg-muted/50 text-foreground ring-1 ring-foreground/10"
               aria-hidden="true"
             >
               {icon}

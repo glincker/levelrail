@@ -229,28 +229,30 @@ export function BuiltinStorageSection() {
             appNames={appNames}
           />
         ) : null}
-        {builtin.length > 0 ? (
-          <ul className="divide-y divide-border">
-            {builtin.map((b) => (
-              <BuiltinBucketRow key={b.id} bucket={b} appNames={appNames} />
-            ))}
-          </ul>
-        ) : data?.enabled && !buckets.isPending ? (
-          <p className="text-sm text-muted-foreground">{t('builtin.empty')}</p>
-        ) : null}
-        <ConfirmDialog
-          open={turningOff}
-          onOpenChange={setTurningOff}
-          title={t('builtin.offTitle')}
-          description={t('builtin.offDescription')}
-          confirmLabel={t('builtin.off')}
-          tone="destructive"
-          pending={toggle.isPending}
-          onConfirm={() => {
-            setEnabled(false)
-          }}
-        />
       </div>
+      {builtin.length > 0 ? (
+        <ul className="divide-y divide-border">
+          {builtin.map((b) => (
+            <BuiltinBucketRow key={b.id} bucket={b} appNames={appNames} />
+          ))}
+        </ul>
+      ) : data?.enabled && !buckets.isPending ? (
+        <p className="p-4 text-sm text-muted-foreground">
+          {t('builtin.empty')}
+        </p>
+      ) : null}
+      <ConfirmDialog
+        open={turningOff}
+        onOpenChange={setTurningOff}
+        title={t('builtin.offTitle')}
+        description={t('builtin.offDescription')}
+        confirmLabel={t('builtin.off')}
+        tone="destructive"
+        pending={toggle.isPending}
+        onConfirm={() => {
+          setEnabled(false)
+        }}
+      />
     </SettingsSection>
   )
 }

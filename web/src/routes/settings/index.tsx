@@ -31,6 +31,10 @@ export const Route = createFileRoute('/settings/')({
   component: SettingsHubPage,
 })
 
+// Focus ring sits on the link so it follows the card radius.
+const HUB_LINK =
+  'block rounded-(--glinr-radius-card) outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background'
+
 function HubCardLink({ item }: { item: LabelledSettingsItem }) {
   const { t } = useTranslation()
   const card = (
@@ -54,7 +58,7 @@ function HubCardLink({ item }: { item: LabelledSettingsItem }) {
       <Link
         to={BETA_FEATURES_PATH}
         search={lockedSearch(item.feature)}
-        className="block"
+        className={HUB_LINK}
         data-locked="true"
       >
         {card}
@@ -62,7 +66,7 @@ function HubCardLink({ item }: { item: LabelledSettingsItem }) {
     )
   }
   return (
-    <Link to={item.to} className="block">
+    <Link to={item.to} className={HUB_LINK}>
       {card}
     </Link>
   )

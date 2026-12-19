@@ -97,30 +97,34 @@ export function ResilienceReportCard() {
         ns: 'settingsSections',
       })}
     >
+      {isLoading || isError || (data && data.latest.length === 0) ? (
+        <div className="space-y-3 p-4">
+          {isLoading && <ListSkeleton rows={3} />}
+          {isError && (
+            <Alert variant="destructive">
+              <AlertDescription>{t('loadError')}</AlertDescription>
+            </Alert>
+          )}
+          {data && data.latest.length === 0 && (
+            <EmptyState
+              kind="first-run"
+              icon={
+                <ShieldCheckGlassIcon className="size-5" aria-hidden="true" />
+              }
+              title={t('empty.title')}
+              description={t('empty.body')}
+            />
+          )}
+        </div>
+      ) : null}
+      {data && data.latest.length > 0 && (
+        <ul className="divide-y divide-border">
+          {data.latest.map((r) => (
+            <ResultRow key={r.scenario} result={r} />
+          ))}
+        </ul>
+      )}
       <div className="space-y-3 p-4">
-        {isLoading && <ListSkeleton rows={3} />}
-        {isError && (
-          <Alert variant="destructive">
-            <AlertDescription>{t('loadError')}</AlertDescription>
-          </Alert>
-        )}
-        {data && data.latest.length === 0 && (
-          <EmptyState
-            kind="first-run"
-            icon={
-              <ShieldCheckGlassIcon className="size-5" aria-hidden="true" />
-            }
-            title={t('empty.title')}
-            description={t('empty.body')}
-          />
-        )}
-        {data && data.latest.length > 0 && (
-          <ul className="-mx-4 divide-y divide-border">
-            {data.latest.map((r) => (
-              <ResultRow key={r.scenario} result={r} />
-            ))}
-          </ul>
-        )}
         {data && data.not_yet_measured.length > 0 && (
           <ul className="space-y-1 rounded-(--glinr-radius-element) bg-muted/40 p-3 text-sm text-muted-foreground">
             {data.not_yet_measured.map((name) => (

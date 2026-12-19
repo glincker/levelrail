@@ -28,8 +28,8 @@ const STROKE: Record<ProjectTopologyEdge['kind'], string> = {
   depends_on: 'stroke-muted-foreground',
   volume_attachment: 'stroke-muted-foreground',
   egress_allow: 'stroke-muted-foreground',
-  routing: 'stroke-ring',
-  load_balances: 'stroke-ring',
+  routing: 'stroke-muted-foreground',
+  load_balances: 'stroke-muted-foreground',
   placed_on: 'stroke-muted-foreground',
   runs_for: 'stroke-muted-foreground',
 }
@@ -163,7 +163,7 @@ function InfraCanvasEdgesBase({
                 failing
                   ? 'stroke-destructive'
                   : active
-                    ? 'stroke-ring'
+                    ? 'stroke-muted-foreground'
                     : STROKE[e.kind]
               }
             />

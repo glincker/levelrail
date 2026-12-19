@@ -71,7 +71,7 @@
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
-  --ring: var(--brand-accent);
+  --ring: oklch(0.516 0.095 227);
   --brand-link: var(--brand-accent);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
@@ -218,7 +218,7 @@ body {
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: var(--brand-accent-dark);
+  --ring: oklch(0.716 0.123 224);
   --brand-link: var(--brand-accent-dark);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
@@ -783,43 +783,53 @@ body {
 /* Accent: overrides the --state-* chain's source token. Text on a solid dark-mode accent must be dark (oklch(0.15 0 0)). */
 :root[data-accent='indigo'] {
   --state-accent: oklch(0.52 0.16 275);
+  --ring: oklch(0.52 0.16 275);
   --brand-link: var(--state-accent);
   --sidebar-ring: var(--state-accent);
 }
 :root[data-accent='violet'] {
   --state-accent: oklch(0.52 0.16 300);
+  --ring: oklch(0.52 0.16 300);
   --brand-link: var(--state-accent);
   --sidebar-ring: var(--state-accent);
 }
 :root[data-accent='green'] {
   --state-accent: oklch(0.52 0.13 155);
+  --ring: oklch(0.52 0.13 155);
   --brand-link: var(--state-accent);
   --sidebar-ring: var(--state-accent);
 }
 :root[data-accent='amber'] {
   --state-accent: oklch(0.52 0.14 70);
+  --ring: oklch(0.52 0.14 70);
   --brand-link: var(--state-accent);
   --sidebar-ring: var(--state-accent);
 }
 :root[data-accent='rose'] {
   --state-accent: oklch(0.52 0.17 10);
+  --ring: oklch(0.52 0.17 10);
   --brand-link: var(--state-accent);
   --sidebar-ring: var(--state-accent);
 }
 :root.dark[data-accent='indigo'] {
   --state-accent: oklch(0.76 0.16 275);
+  --ring: oklch(0.76 0.16 275);
 }
 :root.dark[data-accent='violet'] {
   --state-accent: oklch(0.76 0.16 300);
+  --ring: oklch(0.76 0.16 300);
 }
 :root.dark[data-accent='green'] {
   --state-accent: oklch(0.76 0.13 155);
+  --ring: oklch(0.76 0.13 155);
 }
 :root.dark[data-accent='amber'] {
   --state-accent: oklch(0.76 0.14 70);
+  --ring: oklch(0.76 0.14 70);
 }
 :root.dark[data-accent='rose'] {
   --state-accent: oklch(0.76 0.17 10);
+  --ring: oklch(0.76 0.17 10);
 }
 :root[data-accent='custom'] {
   --state-accent: var(--glinr-accent-light);
@@ -949,14 +959,14 @@ body {
   --border: oklch(0.55 0 0);
   --input: oklch(0.5 0 0);
   --sidebar-border: oklch(0.55 0 0);
-  --ring: var(--brand-accent);
+  --ring: oklch(0.3 0 0);
 }
 :root.dark[data-contrast='on'] {
   --muted-foreground: oklch(0.84 0 0);
   --border: oklch(0.62 0 0);
   --input: oklch(0.66 0 0);
   --sidebar-border: oklch(0.62 0 0);
-  --ring: var(--brand-accent-dark);
+  --ring: oklch(0.92 0 0);
 }
 @media (prefers-contrast: more) {
   :root:not(.dark):not([data-contrast='off']):not([data-contrast='on']) {
@@ -964,14 +974,14 @@ body {
     --border: oklch(0.55 0 0);
     --input: oklch(0.5 0 0);
     --sidebar-border: oklch(0.55 0 0);
-    --ring: var(--brand-accent);
+    --ring: oklch(0.3 0 0);
   }
   :root.dark:not([data-contrast='off']):not([data-contrast='on']) {
     --muted-foreground: oklch(0.84 0 0);
     --border: oklch(0.62 0 0);
     --input: oklch(0.66 0 0);
     --sidebar-border: oklch(0.62 0 0);
-    --ring: var(--brand-accent-dark);
+    --ring: oklch(0.92 0 0);
   }
 }
 
