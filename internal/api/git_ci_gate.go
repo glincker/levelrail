@@ -598,7 +598,10 @@ func (rt *Router) startGatedBranchDeploy(ctx context.Context, name string, gs st
 		name: name, gs: gs, gateSHA: sha, sha: sha, label: webhookShortSHA(sha), source: source, ref: gateRef(gs.Branch),
 		run: func(c context.Context) {
 			hr := gatedBranchHeldRequest(c, gs, sha)
-			if held, _ := rt.holdIfFrozen(c, name, hr, name+":"+sha, source); held {
+			if held, msg := rt.holdIfFrozen(c, name, hr, name+":"+sha, source); held {
+				if strings.HasPrefix(msg, "refused:") {
+					rt.logger.Warn("api: ci gate: gated branch deploy refused", slog.String("name", name), slog.String("message", strings.TrimSpace(msg)))
+				}
 				return
 			}
 			queued, _, release := rt.queueIfBusy(c, name, gs, hr, name+":"+sha)

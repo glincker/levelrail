@@ -8,6 +8,7 @@ import (
 	"math/rand/v2"
 	"os"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -336,7 +337,11 @@ func (rt *Router) enqueuePolledHead(ctx context.Context, name string, gs store.G
 		return rt.gitRel.NoteGitSourceHead(ctx, name, head, time.Now(), false)
 	}
 	hr := deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: head, CommitLabel: head, CommitSHA: head, Before: before, Branch: gs.Branch}
-	if held, _ := rt.holdIfFrozen(ctx, name, hr, name+":"+head, store.DeployAttemptSourcePoll); held {
+	if held, msg := rt.holdIfFrozen(ctx, name, hr, name+":"+head, store.DeployAttemptSourcePoll); held {
+		if strings.HasPrefix(msg, freezeCheckFailedPrefix) {
+			// Leave the head unseen so the next poll retries once the freeze check works.
+			return errors.New(strings.TrimSpace(msg))
+		}
 		return rt.gitRel.NoteGitSourceHead(ctx, name, head, time.Now(), false)
 	}
 	if handled, _, _ := rt.holdIfProtected(ctx, name, hr, name+":"+head, store.DeployAttemptSourcePoll, SystemApprovalActor); handled {

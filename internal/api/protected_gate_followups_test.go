@@ -335,3 +335,107 @@ func TestFreezeReleasePRCommentFilesUnderCommenter(t *testing.T) {
 		t.Fatalf("approvals = %+v, %v; want one under the commenter", pending, err)
 	}
 }
+
+// The tag, poll and gated branch hold paths record a system origin, so their freeze release files under system.
+func TestFreezeReleaseTagPollGatedFileUnderSystem(t *testing.T) {
+	sha := strings.Repeat("a", 40)
+	gs := store.GitSource{ServiceName: "web", RepoURL: "https://example.com/org/web.git", Branch: "main", BuildType: "dockerfile"}
+	paths := map[string]func(rt *Router, db *store.DB){
+		"tag push": func(rt *Router, _ *store.DB) {
+			if s, _ := rt.deployReleaseTag(context.Background(), "web", gs, "v1.0.0", ""); s != http.StatusAccepted {
+				t.Fatalf("deployReleaseTag status = %d", s)
+			}
+		},
+		"poller": func(rt *Router, db *store.DB) {
+			rt.gitRel = db
+			if err := rt.enqueuePolledHead(context.Background(), "web", gs, sha, ""); err != nil {
+				t.Fatalf("enqueuePolledHead() = %v", err)
+			}
+		},
+		"gated branch": func(rt *Router, _ *store.DB) {
+			if s, _ := rt.startGatedBranchDeploy(context.Background(), "web", gs, sha, store.DeployAttemptSourceSchedule); s != http.StatusAccepted {
+				t.Fatalf("startGatedBranchDeploy status = %d", s)
+			}
+			rt.ciGates().wg.Wait()
+		},
+	}
+	for name, run := range paths {
+		t.Run(name, func(t *testing.T) {
+			rt, db, _ := freezeHeldGitRouter(t)
+			run(rt, db)
+			if n, err := freezeReleaser(rt, db).ReleaseDue(context.Background()); err != nil || n != 1 {
+				t.Fatalf("ReleaseDue() = %d, %v", n, err)
+			}
+			pending, err := db.ListDeployApprovals(context.Background(), store.DeployApprovalStatusPending, "web")
+			if err != nil || len(pending) != 1 || pending[0].RequestedBy != SystemApprovalActor.ID {
+				t.Fatalf("approvals = %+v, %v; want one under system", pending, err)
+			}
+		})
+	}
+}
+
+// A person-started deploy with no recorded actor cannot be filed on a protected app, so release refuses it.
+func TestFreezeReleaseManualWithoutActorNeedsRequester(t *testing.T) {
+	for _, source := range []string{store.DeployAttemptSourceManual, store.DeployAttemptSourcePRComment} {
+		rt, db, _ := freezeHeldGitRouter(t)
+		if msg, err := rt.triggerGitDeploy(context.Background(), "web", "main", source); err != nil || !strings.HasPrefix(msg, "held:") {
+			t.Fatalf("%s triggerGitDeploy() = %q, %v", source, msg, err)
+		}
+		if _, err := freezeReleaser(rt, db).ReleaseDue(context.Background()); err != nil {
+			t.Fatalf("%s ReleaseDue() = %v", source, err)
+		}
+		if pending, _ := db.ListDeployApprovals(context.Background(), "", "web"); len(pending) != 0 {
+			t.Fatalf("%s approvals = %+v, want none", source, pending)
+		}
+		var reason string
+		for _, a := range heldAttempts(t, db) {
+			reason += a.Reason + "|"
+		}
+		if !strings.Contains(reason, "needs to know who started this deploy") {
+			t.Fatalf("%s attempt reasons = %q, want the requester error", source, reason)
+		}
+	}
+}
+
+// A build hook freeze hold keeps the hook as requester on release, with the actor executeBuildHook stamps.
+func TestFreezeReleaseBuildHookFilesUnderHook(t *testing.T) {
+	rt, db, _ := freezeHeldGitRouter(t)
+	actor := ApprovalActor{Type: "build_hook", ID: "bh_1", Name: "web/deploy"}
+	if msg, err := rt.triggerGitDeploy(withGitDeployActor(context.Background(), actor), "web", "main", store.DeployAttemptSourceWebhook); err != nil || !strings.HasPrefix(msg, "held:") {
+		t.Fatalf("triggerGitDeploy() = %q, %v", msg, err)
+	}
+	if n, err := freezeReleaser(rt, db).ReleaseDue(context.Background()); err != nil || n != 1 {
+		t.Fatalf("ReleaseDue() = %d, %v", n, err)
+	}
+	pending, err := db.ListDeployApprovals(context.Background(), store.DeployApprovalStatusPending, "web")
+	if err != nil || len(pending) != 1 || pending[0].RequestedBy != "bh_1" || pending[0].RequestedByType != "build_hook" {
+		t.Fatalf("approvals = %+v, %v; want one under the build hook", pending, err)
+	}
+}
+
+type lookupFailFreezeStore struct{ DeploySafetyStore }
+
+func (lookupFailFreezeStore) ListDeployFreezeWindows(context.Context, ...string) ([]store.DeployFreezeWindow, error) {
+	return nil, errors.New("freeze lookup down")
+}
+
+// An unreadable freeze never lets an unattended deploy run or be noted as seen.
+func TestHoldIfFrozenRefusesWhenFreezeLookupFails(t *testing.T) {
+	rt, db, _ := freezeHeldGitRouter(t)
+	rt.deploySafety = lookupFailFreezeStore{rt.deploySafety}
+	rt.gitRel = db
+	held, msg := rt.holdIfFrozen(context.Background(), "web", deploy.HeldRequest{Kind: deploy.HeldKindGit}, "web:x", store.DeployAttemptSourceWebhook)
+	if !held || !strings.HasPrefix(msg, "refused:") {
+		t.Fatalf("holdIfFrozen() = %v, %q; want held and refused", held, msg)
+	}
+	gs := store.GitSource{ServiceName: "web", RepoURL: "https://example.com/org/web.git", Branch: "main", BuildType: "dockerfile"}
+	if err := rt.enqueuePolledHead(context.Background(), "web", gs, strings.Repeat("b", 40), ""); err == nil {
+		t.Fatal("enqueuePolledHead() = nil, want the refusal")
+	}
+	if rel, _ := db.GetGitSourceReliability(context.Background(), "web"); rel.LastSeenHead != "" {
+		t.Fatalf("head noted as %q, want unseen", rel.LastSeenHead)
+	}
+	if _, err := rt.triggerGitDeploy(context.Background(), "web", "main", store.DeployAttemptSourceWebhook); err == nil {
+		t.Fatal("triggerGitDeploy() = nil error, want refusal")
+	}
+}
