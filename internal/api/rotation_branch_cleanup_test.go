@@ -11,6 +11,12 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
+type goneDatabaseDelete struct{ DatabaseStore }
+
+func (goneDatabaseDelete) DeleteDesiredDatabase(context.Context, string) error {
+	return store.ErrDatabaseNotFound
+}
+
 type failingDatabaseDelete struct{ DatabaseStore }
 
 func (failingDatabaseDelete) DeleteDesiredDatabase(context.Context, string) error {
@@ -37,5 +43,16 @@ func TestDatabaseBranchDiscardKeepsVolumeWhenRowStays(t *testing.T) {
 	rt.discardBranchDatabase(context.Background(), "branch-x", "")
 	if resolved.Load() != 0 {
 		t.Fatal("volume teardown ran although the database row was not deleted")
+	}
+}
+
+func TestDatabaseBranchDiscardFreesVolumeWhenRowAlreadyGone(t *testing.T) {
+	rt, db := newTestRouter(t)
+	var resolved atomic.Int32
+	rt.execRuntime = func(string) (docker.Runtime, error) { resolved.Add(1); return nil, errors.New("unused") }
+	rt.databases = goneDatabaseDelete{DatabaseStore: db}
+	rt.discardBranchDatabase(context.Background(), "branch-x", "")
+	if resolved.Load() == 0 {
+		t.Fatal("volume teardown skipped although the database row was already gone")
 	}
 }
