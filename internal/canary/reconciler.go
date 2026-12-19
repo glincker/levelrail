@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -231,7 +232,9 @@ func (r *Reconciler) reconcileOne(ctx context.Context, rel store.CanaryRelease, 
 	case Advance:
 		if g, ok := r.actions.(AdvanceGate); ok {
 			if why := g.AdvanceBlocked(ctx, rel); why != "" {
-				if rel.StatusReason == why {
+				// An operator pause (manual stage or a reason this gate did not write) must stay visible.
+				if rel.StatusReason == why || policyOf(rel).PauseFor(rel.StageIndex) == canarypolicy.ManualPause ||
+					(rel.StatusReason != "" && !strings.HasPrefix(rel.StatusReason, "held:")) {
 					return nil
 				}
 				rel.StatusReason = why

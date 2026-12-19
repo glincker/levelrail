@@ -520,6 +520,8 @@ func (rt *Router) CanaryActions() canary.Actions { return canaryActions{rt} }
 
 type canaryActions struct{ rt *Router }
 
+var _ canary.AdvanceGate = canaryActions{}
+
 // AdvanceBlocked holds a staged canary's weight while a freeze, protection or protected environment applies.
 func (a canaryActions) AdvanceBlocked(ctx context.Context, rel store.CanaryRelease) string {
 	svc, err := a.rt.apps.GetDesiredService(ctx, rel.ServiceName)

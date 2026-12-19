@@ -383,3 +383,17 @@ func TestReconcilerHoldsWeightWhileAdvanceIsBlocked(t *testing.T) {
 		t.Fatalf("blocked tick: weight %d stage %d reason %q", got.Weight, got.StageIndex, got.StatusReason)
 	}
 }
+
+func TestReconcilerHoldKeepsOperatorPauseReason(t *testing.T) {
+	h := newHarness(t)
+	rel := h.store.rels["web"]
+	rel.PauseSecs, rel.StatusReason = []int{store.CanaryManualPause}, "paused by operator"
+	h.store.rels["web"] = rel
+	h.rec.actions = gatedActions{h.acts, "held: deploy freeze active"}
+	h.rec.SetJudge(func(context.Context, Input) Decision { return Decision{Action: Advance} })
+	_ = h.tick(t, 0)
+	_ = h.tick(t, time.Minute)
+	if got := h.store.rels["web"].StatusReason; got != "paused by operator" {
+		t.Fatalf("reason %q, want the operator pause kept", got)
+	}
+}
