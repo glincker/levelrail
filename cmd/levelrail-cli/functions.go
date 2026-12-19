@@ -208,9 +208,14 @@ func deployFunction(ctx context.Context, client *Client, name, image string, por
 	app, err := client.CreateApp(ctx, appResource{Name: name, Image: image, Port: port, Env: envs})
 	var apiErr *apiclient.APIError
 	if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusConflict {
-		// A retry after a half-finished deploy: reuse the app when it is the same image.
-		if existing, gerr := client.GetApp(ctx, name); gerr == nil && existing.Image == image {
-			app, err = existing, nil
+		// A retry after a half-finished deploy: reuse the app only when it is already a function.
+		if existing, gerr := client.GetApp(ctx, name); gerr == nil {
+			if sl, serr := client.GetAppSleep(ctx, name); serr == nil && sl.Settings.HoldRequests {
+				app, err = existing, nil
+				_, _ = fmt.Fprintf(stderr, "reused existing function %q (--port and --env were not changed)\n", name)
+			} else {
+				err = fmt.Errorf("%w (an app with this name exists and is not a function; pick another name)", err)
+			}
 		}
 	}
 	if err != nil {
@@ -313,7 +318,7 @@ func preflightFunctionDeploy(ctx context.Context, client *Client, idle time.Dura
 	if who, err := client.Whoami(ctx); err == nil {
 		for _, need := range []string{"write", "deploy"} {
 			if !slices.Contains(who.Abilities, need) && !slices.Contains(who.Abilities, "root") {
-				return reportError(stdout, stderr, jsonOut, newValidationError("this token lacks the %q ability that functions deploy needs; nothing was created", need))
+				_, _ = fmt.Fprintf(stderr, "warning: this token does not list the %q ability that functions deploy needs; the server decides\n", need)
 			}
 		}
 	}

@@ -128,7 +128,7 @@ func (s staticAccess) AppAccess(string, ingress.AccessFilter) []ingress.AccessRe
 
 func TestInvocationHistoryCarriesColdAndRealDurationOfInvoke(t *testing.T) {
 	rt, _ := newTestRouter(t)
-	rt.observeInvoke("req1", true, 1700)
+	rt.observeInvoke("fn", "req1", true, 1700)
 	rt.access = staticAccess{recs: []ingress.AccessRecord{{Time: time.Now(), RequestID: "req1", Status: 200, Millis: 1}}}
 	req := httptest.NewRequest(http.MethodGet, "/x", nil)
 	req.SetPathValue("name", "fn")

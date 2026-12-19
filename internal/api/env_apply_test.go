@@ -93,14 +93,13 @@ func envApplyInt(n int) string {
 	return string(b)
 }
 
-func TestEnvApply_EmptyBodyAppliesPendingChanges(t *testing.T) {
+func TestEnvApply_EmptyBodyPointsToApplyPending(t *testing.T) {
 	f := newEnvFixture(t)
 	const path = "/api/v1/apps/web/env/apply"
-	f.do(t, f.cookie, http.MethodPost, path, `{"set":{"PENDING_KEY":"1"}}`, http.StatusOK)
-	before, _ := f.db.GetDesiredService(t.Context(), "web")
-	f.do(t, f.cookie, http.MethodPost, path, ``, http.StatusAccepted)
-	after, _ := f.db.GetDesiredService(t.Context(), "web")
-	if after.RestartNonce == before.RestartNonce {
-		t.Fatal("empty-body apply did not restart the app to pick up the pending env")
+	for _, body := range []string{``, `{}`} {
+		rec := f.do(t, f.cookie, http.MethodPost, path, body, http.StatusBadRequest)
+		if !strings.Contains(rec.Body.String(), "apply-pending") {
+			t.Fatalf("body %q: %s", body, rec.Body.String())
+		}
 	}
 }
