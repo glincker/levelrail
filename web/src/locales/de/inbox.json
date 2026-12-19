@@ -74,6 +74,7 @@
     "unread_other": "{{count}} ungelesene Alarme"
   },
   "page": {
+    "stepUpReason": "Das Genehmigen eines Deploys für {{app}} braucht eine kurze Bestätigung, dass Sie es sind.",
     "title": "Posteingang",
     "description": "Alarme, Freigabeanfragen und Fehler, die Sie betreffen, jeweils mit einer Aktion.",
     "kindFilter": "Nach Art filtern",

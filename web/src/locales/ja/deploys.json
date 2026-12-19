@@ -1092,5 +1092,8 @@
       "not_restored_yet": "まだ復旧していません",
       "window_too_short": "期間が短すぎます"
     }
+  },
+  "promoteAll": {
+    "stepUpReason": "{{app}} へのプロモートを承認するには、本人確認が必要です。"
   }
 }

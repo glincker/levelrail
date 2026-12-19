@@ -1109,5 +1109,8 @@
       "not_restored_yet": "Pas encore rétabli",
       "window_too_short": "Période trop courte"
     }
+  },
+  "promoteAll": {
+    "stepUpReason": "Approuver la promotion vers {{app}} demande une vérification rapide de votre identité."
   }
 }

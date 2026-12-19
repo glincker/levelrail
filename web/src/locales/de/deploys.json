@@ -1102,5 +1102,8 @@
       "not_restored_yet": "Noch nicht wiederhergestellt",
       "window_too_short": "Zeitraum zu kurz"
     }
+  },
+  "promoteAll": {
+    "stepUpReason": "Die Freigabe der Übernahme nach {{app}} braucht eine kurze Bestätigung, dass Sie es sind."
   }
 }

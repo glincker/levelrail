@@ -76,6 +76,7 @@
     "unread_other": "{{count}} alertas não lidos"
   },
   "page": {
+    "stepUpReason": "Aprovar um deploy de {{app}} exige uma verificação rápida de que é você.",
     "title": "Caixa de entrada",
     "description": "Alertas, pedidos de aprovação e falhas que precisam de você, com uma ação cada.",
     "kindFilter": "Filtrar por tipo",

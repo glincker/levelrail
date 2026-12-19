@@ -72,6 +72,7 @@
     "unread_other": "{{count}} 条未读告警"
   },
   "page": {
+    "stepUpReason": "批准 {{app}} 的部署前需要快速验证是你本人。",
     "title": "收件箱",
     "description": "需要你处理的告警、审批请求和失败项，每项都有一个操作。",
     "kindFilter": "按类型筛选",

@@ -1135,6 +1135,7 @@
     "failed": "Não foi possível verificar o desvio"
   },
   "promoteAll": {
+    "stepUpReason": "Aprovar a promoção para {{app}} exige uma verificação rápida de que é você.",
     "button": "Promover todos",
     "title": "Promover de {{from}} para {{to}}",
     "description": "Faz o deploy das images de todos os apps do ambiente de origem no equivalente do ambiente de destino.",

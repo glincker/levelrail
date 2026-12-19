@@ -1117,6 +1117,7 @@
     "failed": "无法检查配置漂移"
   },
   "promoteAll": {
+    "stepUpReason": "批准提升到 {{app}} 前需要快速验证是你本人。",
     "button": "全部提升",
     "title": "将 {{from}} 提升到 {{to}}",
     "description": "将源环境中每个应用的镜像部署到目标环境中对应的应用。",

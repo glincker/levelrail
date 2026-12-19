@@ -1129,6 +1129,7 @@
     "failed": "No se pudo comprobar la desviación"
   },
   "promoteAll": {
+    "stepUpReason": "Aprobar la promoción a {{app}} requiere una comprobación rápida de que eres tú.",
     "button": "Promover todo",
     "title": "Promover de {{from}} a {{to}}",
     "description": "Despliega las imágenes de cada aplicación del entorno de origen en su equivalente del destino.",

@@ -76,6 +76,7 @@
     "unread_many": "{{count}} alertes non lues"
   },
   "page": {
+    "stepUpReason": "Approuver un déploiement de {{app}} demande une vérification rapide de votre identité.",
     "title": "Boîte de réception",
     "description": "Alertes, demandes d'approbation et échecs qui vous concernent, avec une action pour chacun.",
     "kindFilter": "Filtrer par type",

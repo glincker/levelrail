@@ -74,6 +74,7 @@
     "unread_other": "{{count}} alertas sin leer"
   },
   "page": {
+    "stepUpReason": "Aprobar un despliegue de {{app}} requiere una comprobación rápida de que eres tú.",
     "title": "Bandeja",
     "description": "Alertas, solicitudes de aprobación y fallos que requieren tu atención, con una acción para cada uno.",
     "kindFilter": "Filtrar por tipo",
