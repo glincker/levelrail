@@ -1,5 +1,5 @@
 import type { CertificateStatus } from '../../queries/certificates'
-import type { DoctorReport } from '../../queries/systemDoctor'
+import type { DoctorAttentionReport } from '../../queries/systemDoctor'
 import type { SystemStatus } from '../../queries/systemStatus'
 import type { NodeResource } from '../../types/nodeDetail'
 import { assessDiskPressure } from '../../lib/diskPressure'
@@ -25,7 +25,7 @@ export interface IssueSources {
   status?: SystemStatus
   nodes?: NodeResource[]
   certs?: CertificateStatus[]
-  doctor?: DoctorReport
+  doctor?: DoctorAttentionReport
   insecure?: boolean
   dashboardUrlAnchor?: string
 }

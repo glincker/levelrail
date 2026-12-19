@@ -48,6 +48,19 @@ export interface DoctorReport {
   checks: DoctorCheck[]
 }
 
+/** The check fields the shell slim body carries; fix and evidence are absent. */
+export type DoctorAttentionCheck = Pick<
+  DoctorCheck,
+  'code' | 'name' | 'status' | 'message' | 'class'
+>
+
+/** Shell slim doctor body: fail and warn checks only. */
+export interface DoctorAttentionReport {
+  ok: boolean
+  checks: DoctorAttentionCheck[]
+  silenced?: number
+}
+
 export const systemDoctorKeys = {
   all: ['system-doctor'] as const,
 }
@@ -72,7 +85,7 @@ export function systemDoctorQueryOptions() {
 }
 
 /** The failing and warning checks only, which is all the shell banners read. */
-export async function fetchSystemDoctorAttention(): Promise<DoctorReport> {
+export async function fetchSystemDoctorAttention(): Promise<DoctorAttentionReport> {
   const res = await asSlim(() => fetch('/api/v1/system/doctor'))
   if (!res.ok) {
     throw new ApiError(
@@ -80,7 +93,7 @@ export async function fetchSystemDoctorAttention(): Promise<DoctorReport> {
       await readErrorMessage(res, `fetch system doctor failed: ${res.status}`),
     )
   }
-  return (await res.json()) as DoctorReport
+  return (await res.json()) as DoctorAttentionReport
 }
 
 export function systemDoctorAttentionQueryOptions() {

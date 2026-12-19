@@ -1,7 +1,10 @@
 import type { AppListEntry } from '../types/appDetail'
 import type { NodeResource } from '../types/nodeDetail'
 import type { CertificateStatus } from '../queries/certificates'
-import type { DoctorCheck, DoctorReport } from '../queries/systemDoctor'
+import type {
+  DoctorAttentionReport,
+  DoctorCheck,
+} from '../queries/systemDoctor'
 import type { IssueSilence } from '../queries/silences'
 import type { DiskPressure } from './diskPressure'
 import type { FailedDeploy } from '../queries/failedDeploys'
@@ -133,7 +136,7 @@ export function buildAttentionItems({
   apps?: FailingApp[]
   nodes?: NodeResource[]
   certs?: CertificateStatus[]
-  doctor?: DoctorReport
+  doctor?: DoctorAttentionReport
   disk?: DiskPressure
   failedDeploys?: FailedDeploy[]
   updates?: UpdateStatus

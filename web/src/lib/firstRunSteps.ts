@@ -1,5 +1,5 @@
 import type { AppListEntry } from '../types/appDetail'
-import type { DoctorReport } from '../queries/systemDoctor'
+import type { DoctorAttentionReport } from '../queries/systemDoctor'
 import type { HttpsStatus } from '../queries/httpsStatus'
 import type { AppPhase } from './firstApp'
 
@@ -15,7 +15,7 @@ export interface FirstRunStep {
 }
 
 export interface FirstRunInput {
-  doctor?: DoctorReport
+  doctor?: DoctorAttentionReport
   https?: HttpsStatus
   app?: AppListEntry
   phase: AppPhase
@@ -34,7 +34,7 @@ export interface FirstRunModel {
   primary?: FirstRunStepId
 }
 
-function serverStep(doctor: DoctorReport | undefined): FirstRunStep {
+function serverStep(doctor: DoctorAttentionReport | undefined): FirstRunStep {
   if (!doctor) return { id: 'server', state: 'todo', detail: '' }
   const bad = doctor.checks.find((c) => c.status === 'fail')
   if (bad) return { id: 'server', state: 'failed', detail: bad.message }
