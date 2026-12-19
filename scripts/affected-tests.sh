@@ -31,55 +31,22 @@ if [ "$#" -gt 0 ]; then
 fi
 extra_args=("$@")
 
-changed_dirs="$(git diff --name-only "$base"...HEAD -- '*.go' | xargs -n1 dirname 2>/dev/null | sort -u || true)"
-if [ -z "$changed_dirs" ]; then
-  echo "affected-tests.sh: no changed .go files since $base, nothing to run" >&2
+# One shared selector (cached import graph, test imports, embedded files,
+# guards) instead of a second copy of the closure logic here.
+# AFFECTED_FULL=1 runs the whole module.
+affected_out="$(scripts/affected-go-packages.sh "$base" 2>/dev/null || echo ALL)"
+if [ -z "$affected_out" ]; then
+  echo "affected-tests.sh: no affected Go package since $base, nothing to run" >&2
   exit 0
 fi
-
-changed_pkgs=()
-while IFS= read -r d; do
-  pkg="$(go list "./$d" 2>/dev/null)" || continue
-  changed_pkgs+=("$pkg")
-done <<<"$changed_dirs"
-
-if [ "${#changed_pkgs[@]}" -eq 0 ]; then
-  echo "affected-tests.sh: changed files aren't in any buildable package, nothing to run" >&2
-  exit 0
+if [ "$affected_out" = "ALL" ]; then
+  echo "affected-tests.sh: change cannot be scoped, running ./..." >&2
+  go test -race ./... "${extra_args[@]}"
+  exit $?
 fi
 
-# One line per module package: importpath|imports|test_imports|xtest_imports
-# (comma-joined within each field). Direct imports only, deliberately:
-# the BFS below accumulates transitivity across rounds instead.
-graph="$(go list -f '{{.ImportPath}}|{{join .Imports ","}}|{{join .TestImports ","}}|{{join .XTestImports ","}}' ./...)"
-
-declare -A affected
-for p in "${changed_pkgs[@]}"; do
-  affected["$p"]=1
-done
-
-changed_this_round=1
-while [ "$changed_this_round" -eq 1 ]; do
-  changed_this_round=0
-  while IFS='|' read -r pkg imports test_imports xtest_imports; do
-    [ -n "${affected[$pkg]:-}" ] && continue
-    all_imports="${imports},${test_imports},${xtest_imports}"
-    IFS=',' read -ra imp_arr <<<"$all_imports"
-    for imp in "${imp_arr[@]}"; do
-      [ -z "$imp" ] && continue
-      if [ -n "${affected[$imp]:-}" ]; then
-        affected["$pkg"]=1
-        changed_this_round=1
-        break
-      fi
-    done
-  done <<<"$graph"
-done
-
-pkgs=("${!affected[@]}")
-mapfile -t pkgs < <(printf '%s\n' "${pkgs[@]}" | sort)
-
-echo "affected-tests.sh: ${#changed_pkgs[@]} changed package(s), ${#pkgs[@]} affected package(s) (incl. transitive importers):" >&2
+mapfile -t pkgs <<<"$affected_out"
+echo "affected-tests.sh: ${#pkgs[@]} affected package(s) (incl. transitive importers):" >&2
 printf '  %s\n' "${pkgs[@]}" >&2
 
 go test -race "${pkgs[@]}" "${extra_args[@]}"
