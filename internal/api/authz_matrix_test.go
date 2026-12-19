@@ -2,13 +2,16 @@ package api
 
 import (
 	"context"
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"path/filepath"
 	"regexp"
 	"runtime"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -25,7 +28,6 @@ type matrixRoute struct {
 func (m matrixRoute) key() string { return m.method + " " + m.pattern }
 
 var (
-	matrixRouteRe = regexp.MustCompile(`mux\.HandleFunc\("([A-Z]+) ([^"]+)"`)
 	matrixParamRe = regexp.MustCompile(`\{[^}]+\}`)
 )
 
@@ -102,6 +104,10 @@ var publicRoutes = map[string]string{ //nolint:gosec // route paths, not credent
 	"POST /api/v1/hooks/stacks/{name}/refresh":       "authenticated by the HMAC SHA-256 signature or GitLab token of the stack's sync webhook secret, uniform 404 on any mismatch, rate limited",
 	"POST /api/v1/webhooks/functions/{name}":         "authenticated by the HMAC of timestamp and body with the function's own webhook secret, inside a replay window, rate limited per IP and function",
 	"GET /api/v1/hooks/deploy-log-share/{token}":     "authenticated by an expiring, revocable link token (only its sha256 is stored, uniform 404), off by default, one masked deploy log only, rate limited",
+	"GET /api/v1/hooks/tls-calendar/{token}":         "authenticated by a revocable certificate calendar link token (only its hash is stored, matched in constant time, uniform 404), off until a token is created, per IP rate limited",
+	"GET /api/v1/public/buckets/{id}/{key...}":       "serves objects only from buckets the operator flagged public, every other bucket answers 404, active content types never served inline, per IP rate limited",
+	"GET /mail/unsubscribe":                          "one-click unsubscribe page gated by the signed token in the link, a bad token answers 400, rate limited per IP, changes nothing",
+	"POST /mail/unsubscribe":                         "RFC 8058 one-click unsubscribe gated by the signed token in the link, only adds the token's own address to the suppression list, rate limited per IP",
 	"GET /api/v1/hooks/calendar/{token}":             "authenticated by a revocable per-user link token (only its sha256 is stored, uniform 404), off until created, shows only what that user can read now, rate limited",
 	"GET /api/v1/hooks/pipeline-status/{token}":      "authenticated by an expiring, revocable status link token (only its sha256 is stored, uniform 404), off by default, one run status only",
 	"POST /api/v1/hooks/pipeline/{id}/{token}":       "authenticated by the per-pipeline secret URL token (sha256 compared in constant time, uniform 404 on any mismatch), optionally plus a body HMAC, rate limited",
@@ -192,6 +198,8 @@ var readOnlyMayMutate = map[string]string{ //nolint:gosec // route paths and rea
 	"DELETE /api/v1/teams/{id}/members/me":                            "self service: removes only the caller's own team membership",
 	"DELETE /api/v1/mobile/devices/{id}":                              "self service: revokes only a phone the caller paired, or any phone for root",
 	"POST /api/v1/project-templates/{id}/render":                      "renders starter files from submitted parameters, persists nothing",
+	"POST /api/v1/apps/{name}/action-links/inspect":                   "verifies a signed action link and shows its target, spends nothing (only the redeem routes spend it), gated by AbilityRead on the app",
+	"POST /api/v1/docker/lint":                                        "lints a submitted Dockerfile text, never builds or stores it, gated by AbilityRead",
 	"POST /api/v1/apps/{name}/health/discover":                        "active HTTP probes of a running container, gated by AbilityRead, persists nothing",
 }
 
@@ -203,25 +211,109 @@ var denyExempt = map[string]string{
 
 func loadMatrixRoutes(t *testing.T) []matrixRoute {
 	t.Helper()
-	files, err := filepath.Glob("routes*.go")
+	files, err := filepath.Glob("*.go")
 	if err != nil || len(files) == 0 {
-		t.Fatalf("no routes files found: %v", err)
+		t.Fatalf("no go files found: %v", err)
 	}
-	var out []matrixRoute
+	fset := token.NewFileSet()
+	var parsed []*ast.File
+	consts := map[string]string{}
 	for _, f := range files {
-		src, err := os.ReadFile(f) //nolint:gosec // globbed routes files in the package dir
+		if strings.HasSuffix(f, "_test.go") {
+			continue
+		}
+		af, err := parser.ParseFile(fset, f, nil, 0)
 		if err != nil {
-			t.Fatal(err)
+			t.Fatalf("parse %s: %v", f, err)
 		}
-		for _, m := range matrixRouteRe.FindAllStringSubmatch(string(src), -1) {
-			out = append(out, matrixRoute{method: m[1], pattern: m[2]})
-		}
+		parsed = append(parsed, af)
+		collectStringConsts(af, consts)
+	}
+	seen := map[string]bool{}
+	var out []matrixRoute
+	for _, af := range parsed {
+		ast.Inspect(af, func(n ast.Node) bool {
+			call, ok := n.(*ast.CallExpr)
+			if !ok || len(call.Args) < 2 {
+				return true
+			}
+			sel, ok := call.Fun.(*ast.SelectorExpr)
+			if !ok || (sel.Sel.Name != "HandleFunc" && sel.Sel.Name != "Handle") {
+				return true
+			}
+			if id, ok := sel.X.(*ast.Ident); !ok || id.Name != "mux" {
+				return true
+			}
+			// Patterns built from loop variables cannot be resolved statically and are skipped.
+			pat, ok := evalStringExpr(call.Args[0], consts)
+			if !ok {
+				return true
+			}
+			method, path, found := strings.Cut(pat, " ")
+			if !found || !strings.HasPrefix(path, "/") || method != strings.ToUpper(method) {
+				return true
+			}
+			r := matrixRoute{method: method, pattern: path}
+			if !seen[r.key()] {
+				seen[r.key()] = true
+				out = append(out, r)
+			}
+			return true
+		})
 	}
 	if len(out) < 100 {
-		t.Fatalf("parsed only %d routes, the route regex has drifted", len(out))
+		t.Fatalf("parsed only %d routes, the route scan has drifted", len(out))
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].key() < out[j].key() })
 	return out
+}
+
+// collectStringConsts records package-level string constants so route paths built from them resolve.
+func collectStringConsts(af *ast.File, consts map[string]string) {
+	for _, d := range af.Decls {
+		gd, ok := d.(*ast.GenDecl)
+		if !ok || gd.Tok != token.CONST {
+			continue
+		}
+		for _, sp := range gd.Specs {
+			vs, ok := sp.(*ast.ValueSpec)
+			if !ok || len(vs.Names) != len(vs.Values) {
+				continue
+			}
+			for i, nm := range vs.Names {
+				if v, ok := evalStringExpr(vs.Values[i], consts); ok {
+					consts[nm.Name] = v
+				}
+			}
+		}
+	}
+}
+
+func evalStringExpr(e ast.Expr, consts map[string]string) (string, bool) {
+	switch v := e.(type) {
+	case *ast.BasicLit:
+		if v.Kind != token.STRING {
+			return "", false
+		}
+		s, err := strconv.Unquote(v.Value)
+		return s, err == nil
+	case *ast.Ident:
+		s, ok := consts[v.Name]
+		return s, ok
+	case *ast.ParenExpr:
+		return evalStringExpr(v.X, consts)
+	case *ast.BinaryExpr:
+		if v.Op != token.ADD {
+			return "", false
+		}
+		l, ok := evalStringExpr(v.X, consts)
+		if !ok {
+			return "", false
+		}
+		r, ok := evalStringExpr(v.Y, consts)
+		return l + r, ok
+	}
+	return "", false
 }
 
 // concretePath fills a route pattern's path parameters. The resource
