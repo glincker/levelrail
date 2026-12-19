@@ -349,7 +349,11 @@ func (e *projectExecutor) stepAudit(ctx context.Context, name string, err error)
 
 // stepResult turns a deploy response into a step error when it only queued an approval.
 func stepResult(rec *httptest.ResponseRecorder, name string) error {
-	var res deployTriggerResult
+	var res struct {
+		PendingApproval *struct {
+			ID string `json:"id"`
+		} `json:"pending_approval"`
+	}
 	if json.Unmarshal(rec.Body.Bytes(), &res) == nil && res.PendingApproval != nil {
 		return fmt.Errorf("%s needs deploy approval %s before it can move", name, res.PendingApproval.ID)
 	}
