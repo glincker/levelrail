@@ -229,7 +229,7 @@ export function StaticRoutesPanel({ app }: Readonly<{ app: string }>) {
         </Alert>
       ) : null}
       <OptionsCard options={d.options} />
-      <Card>
+      <Card className="pb-0">
         <CardHeader>
           <CardTitle>{t('rules.title')}</CardTitle>
         </CardHeader>
@@ -237,7 +237,7 @@ export function StaticRoutesPanel({ app }: Readonly<{ app: string }>) {
           {d.rules.length === 0 ? (
             <EmptyState
               compact
-              className="px-(--card-spacing)"
+              className="mx-(--card-spacing)"
               icon={<SignpostGlassIcon className="size-6" />}
               title={t('rules.empty.title')}
               description={t('rules.empty.description')}
@@ -247,7 +247,7 @@ export function StaticRoutesPanel({ app }: Readonly<{ app: string }>) {
           )}
         </CardContent>
       </Card>
-      <Card>
+      <Card className="pb-0">
         <CardHeader>
           <CardTitle>{t('headers.title')}</CardTitle>
         </CardHeader>
@@ -255,7 +255,7 @@ export function StaticRoutesPanel({ app }: Readonly<{ app: string }>) {
           {d.headers.length === 0 ? (
             <EmptyState
               compact
-              className="px-(--card-spacing)"
+              className="mx-(--card-spacing)"
               icon={<SignpostGlassIcon className="size-6" />}
               title={t('headers.empty.title')}
               description={t('headers.empty.description')}

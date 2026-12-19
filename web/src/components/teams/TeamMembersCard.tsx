@@ -135,7 +135,7 @@ export function TeamMembersCard({
   ]
 
   return (
-    <Card>
+    <Card className="pb-0">
       <CardHeader className="flex flex-row flex-wrap items-center justify-between">
         <CardTitle>{t('members.title')}</CardTitle>
         <Button
