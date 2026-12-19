@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/url"
 	"strings"
 	"sync"
@@ -34,6 +35,8 @@ var (
 	ErrActionLinkExpired = errors.New("alerting: action link has expired")
 	ErrActionLinkUsed    = errors.New("alerting: action link was already used")
 	ErrActionLinkOff     = errors.New("alerting: action links are turned off")
+	// ErrActionLinkUnavailable means the spent store failed, so the caller may retry.
+	ErrActionLinkUnavailable = errors.New("alerting: action link store unavailable")
 )
 
 const actionLinkMACPrefix = "action-link:v1:"
@@ -168,7 +171,7 @@ func (a *ActionLinks) check(ctx context.Context, token string, spend bool) (Acti
 		if spend {
 			fresh, err := a.spent.SpendActionLink(ctx, c.ID, c.Expires, now)
 			if err != nil {
-				return ActionLinkClaims{}, ErrActionLinkInvalid
+				return ActionLinkClaims{}, fmt.Errorf("%w: %w", ErrActionLinkUnavailable, err)
 			}
 			if !fresh {
 				a.used[c.ID] = c.Expires
@@ -177,7 +180,7 @@ func (a *ActionLinks) check(ctx context.Context, token string, spend bool) (Acti
 		} else {
 			seen, err := a.spent.ActionLinkSpent(ctx, c.ID)
 			if err != nil {
-				return ActionLinkClaims{}, ErrActionLinkInvalid
+				return ActionLinkClaims{}, fmt.Errorf("%w: %w", ErrActionLinkUnavailable, err)
 			}
 			if seen {
 				a.used[c.ID] = c.Expires

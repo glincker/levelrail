@@ -114,3 +114,29 @@ func TestActionLinksSpentSurvivesRestart(t *testing.T) {
 		t.Fatalf("verify after restart: %v", err)
 	}
 }
+
+type failingSpentStore struct{}
+
+func (failingSpentStore) SpendActionLink(context.Context, string, time.Time, time.Time) (bool, error) {
+	return false, errors.New("db busy")
+}
+
+func (failingSpentStore) ActionLinkSpent(context.Context, string) (bool, error) {
+	return false, errors.New("db busy")
+}
+
+func TestActionLinksStoreErrorIsRetryable(t *testing.T) {
+	ctx := context.Background()
+	on, now := true, time.Unix(1_700_000_000, 0)
+	a := testActionLinks(&on, &now).WithSpentStore(failingSpentStore{})
+	tok, err := a.Sign(ctx, ActionLinkMute, "web", "rule_1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := a.Consume(ctx, tok); !errors.Is(err, ErrActionLinkUnavailable) {
+		t.Fatalf("consume: %v", err)
+	}
+	if _, err := a.Verify(ctx, tok); !errors.Is(err, ErrActionLinkUnavailable) {
+		t.Fatalf("verify: %v", err)
+	}
+}
