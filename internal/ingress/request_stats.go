@@ -77,6 +77,9 @@ func (m requestStatsModule) ServeHTTP(w http.ResponseWriter, r *http.Request, ne
 		capture = inspect.Begin(m.App, m.Key, r, start)
 		defer capture.Release()
 	}
+	if id, ok := defaultWakePairs.take(r, start); ok {
+		r.Header.Set(headerRequestID, id)
+	}
 	requestID, traceID := ensureCorrelationHeaders(r)
 	w.Header().Set(headerRequestID, requestID)
 	rec := &statusRecorder{ResponseWriterWrapper: &caddyhttp.ResponseWriterWrapper{ResponseWriter: w}}
@@ -112,6 +115,9 @@ func (m requestStatsModule) ServeHTTP(w http.ResponseWriter, r *http.Request, ne
 	}
 	if status == 0 {
 		status = http.StatusOK
+	}
+	if rec.cold && status == http.StatusTemporaryRedirect {
+		defaultWakePairs.put(r, requestID, start)
 	}
 	in := r.ContentLength
 	if in < 0 {
