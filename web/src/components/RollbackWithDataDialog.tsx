@@ -160,6 +160,16 @@ export function RollbackWithDataDialog({
             ))}
           </ul>
         ) : null}
+        {preview.isPending && preview.fetchStatus === 'fetching' ? (
+          <p role="status" className="text-sm text-muted-foreground">
+            {t('rollbackWithData.previewLoading')}
+          </p>
+        ) : null}
+        {preview.isError ? (
+          <p role="alert" className="text-sm text-muted-foreground">
+            {t('rollbackWithData.previewFailed')}
+          </p>
+        ) : null}
         {blockedReason === null ? (
           <label className="flex min-w-0 flex-col gap-1 text-sm">
             <span>
