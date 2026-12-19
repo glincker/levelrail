@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/glincker/levelrail/internal/footprint"
 	"io"
 	"log/slog"
 	"net/http"
@@ -102,16 +103,7 @@ func (p *Pinger) Interval(ctx context.Context) time.Duration {
 
 // Run polls the settings every few seconds and pings once the live interval has elapsed.
 func (p *Pinger) Run(ctx context.Context) {
-	t := time.NewTicker(pollEvery)
-	defer t.Stop()
-	for {
-		p.Poll(ctx)
-		select {
-		case <-ctx.Done():
-			return
-		case <-t.C:
-		}
-	}
+	footprint.After(ctx, 0, pollEvery, p.Poll)
 }
 
 // Poll pings when the interval has elapsed since the last ping; with no URL it does nothing.

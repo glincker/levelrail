@@ -181,25 +181,9 @@ func (s *Service) sweepContainers(ctx context.Context) error {
 
 // Start runs a startup sweep and then one every SweepInterval until ctx ends.
 func (s *Service) Start(ctx context.Context) {
-	go func() {
-		loop := footprint.Track("supply chain sweep", s.cfg.SweepInterval)
-		defer loop.Active()()
-		sweep := func() {
-			start := time.Now()
-			s.Sweep(ctx)
-			s.RescanPass(ctx)
-			loop.Observe(start, nil)
-		}
-		sweep()
-		t := time.NewTicker(s.cfg.SweepInterval)
-		defer t.Stop()
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case <-t.C:
-				sweep()
-			}
-		}
-	}()
+	footprint.ScheduleNow(ctx, "supply chain sweep", s.cfg.SweepInterval, nil, func(ctx context.Context) error {
+		s.Sweep(ctx)
+		s.RescanPass(ctx)
+		return nil
+	})
 }

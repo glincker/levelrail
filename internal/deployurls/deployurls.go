@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/glincker/levelrail/internal/footprint"
 	"log/slog"
 	"os"
 	"path"
@@ -494,18 +495,12 @@ func (s *Syncer) create(ctx context.Context, app store.DesiredService, w Wanted,
 
 // Run syncs every Config.Interval until ctx ends.
 func (s *Syncer) Run(ctx context.Context) error {
-	t := time.NewTicker(s.Config.Interval)
-	defer t.Stop()
-	for {
+	footprint.After(ctx, 0, s.Config.Interval, func(ctx context.Context) {
 		if err := s.Sync(ctx); err != nil {
 			s.Logger.WarnContext(ctx, "deploy urls: pass failed", slog.String("error", err.Error()))
 		}
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-t.C:
-		}
-	}
+	})
+	return nil
 }
 
 // Enabled reports whether any URLs are kept.

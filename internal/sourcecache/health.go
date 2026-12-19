@@ -2,6 +2,7 @@ package sourcecache
 
 import (
 	"context"
+	"github.com/glincker/levelrail/internal/footprint"
 	"net/url"
 	"sort"
 	"sync"
@@ -113,16 +114,9 @@ func (c *Cache) Reachable(ctx context.Context, repoURL string) bool {
 // Watch probes every failing host each interval until ctx ends. A host that
 // answers is cleared and onRecover gets the keys that were blocked on it.
 func (c *Cache) Watch(ctx context.Context, interval time.Duration, onRecover func(ctx context.Context, host string, blocked []string)) {
-	t := time.NewTicker(interval)
-	defer t.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-t.C:
-		}
+	footprint.After(ctx, interval, interval, func(ctx context.Context) {
 		c.RecoverOnce(ctx, onRecover)
-	}
+	})
 }
 
 // RecoverOnce is one Watch pass.
