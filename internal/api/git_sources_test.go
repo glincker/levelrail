@@ -9,7 +9,6 @@ import (
 	"strings"
 	"sync"
 	"testing"
-	"time"
 
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
@@ -899,35 +898,6 @@ func TestHandleSetGitSource_RefusesForeignRegistryCredential(t *testing.T) {
 
 func gitSourceBindMountBody(hostPath string) string {
 	return `{"repo_url":"https://example.com/org/app.git","services":{"web":{"build":{"type":"dockerfile","path":"./Dockerfile"},"port":3000,"volumes":[{"hostPath":"` + hostPath + `","path":"/data"}]}}}`
-}
-
-func TestHandleSetGitSource_BindMountRefusedForEveryone(t *testing.T) {
-	rt, db := newTestRouterWithGitSourceSecrets(t, newFakeGitSourceSecrets())
-	seedApp(t, db, "web")
-
-	const plaintext = "deploy-scoped-token" //nolint:gosec // fake fixture, not a real credential
-	if err := db.SaveAPIToken(context.Background(), store.APIToken{
-		ID: "tok_deploy", Name: "deployer", TokenHash: hashToken(plaintext), Abilities: []string{AbilityDeploy, AbilityWriteSensitive}, CreatedAt: time.Now(),
-	}); err != nil {
-		t.Fatalf("seed token: %v", err)
-	}
-	req := httptest.NewRequest(http.MethodPut, "/api/v1/apps/web/git-source", strings.NewReader(gitSourceBindMountBody("/srv/data")))
-	req.Header.Set("Authorization", "Bearer "+plaintext)
-	rec := httptest.NewRecorder()
-	rt.Handler().ServeHTTP(rec, req)
-	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "host bind mounts are not supported") {
-		t.Fatalf("non-root status = %d, want 400 with message; body = %s", rec.Code, rec.Body.String())
-	}
-
-	cookie := loginTestSession(t, rt, db)
-	rec = httptest.NewRecorder()
-	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/web/git-source", gitSourceBindMountBody("/srv/data")))
-	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "host bind mounts are not supported") {
-		t.Fatalf("root status = %d, want 400 with message; body = %s", rec.Code, rec.Body.String())
-	}
-	if _, err := db.GetGitSource(context.Background(), "web"); !errors.Is(err, store.ErrGitSourceNotFound) {
-		t.Fatalf("GetGitSource error = %v, want not found: nothing may be saved on refusal", err)
-	}
 }
 
 func TestConnectGitSource_RepoChangeDropsSavedToken(t *testing.T) {

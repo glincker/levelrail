@@ -437,6 +437,8 @@ func (rt *Router) applySandboxOverrides(ctx context.Context, source store.Desire
 		case err == nil && gs != nil:
 			c := *gs
 			c.ServiceName, c.Branch = newName, req.Ref
+			// A copy never inherits the root approval for host bind mounts.
+			c.BindMountsApproved = false
 			if err := rt.gitSources.SaveGitSource(ctx, c); err != nil {
 				return false, fmt.Errorf("point git source at ref: %w", err)
 			}

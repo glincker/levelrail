@@ -857,6 +857,8 @@ func (rt *Router) deployServicesSpecFanout(ctx context.Context, owner, appName, 
 		CommitSHA:     commitSHA,
 		ImageRepoBase: appName,
 		ProjectID:     rt.ownerProjectOfApp(ctx, appName),
+		// Only a root save of the bind mounts sets this; any later non-root edit cleared it.
+		AllowBindMounts: gs.BindMountsApproved,
 	}, progress)
 	if err != nil {
 		rt.logger.Error("api: git push webhook: services fan-out failed", slog.String("app_name", appName), slog.String("error", err.Error()))

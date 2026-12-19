@@ -10,6 +10,7 @@ import (
 	"log/slog"
 	"maps"
 	"net/http"
+	"reflect"
 	"regexp"
 	"slices"
 	"sync"
@@ -17,6 +18,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/gitsshkey"
 
+	"github.com/glincker/levelrail/internal/bindmount"
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/experimental"
 	"github.com/glincker/levelrail/internal/spec"
@@ -359,6 +361,22 @@ func validateAdditionalServices(name string, additional map[string]store.GitSour
 	return out, nil
 }
 
+// validateGitSourceBindMounts applies the same host path rules a direct deploy
+// gets, since a push later deploys these services without another check.
+func validateGitSourceBindMounts(services map[string]spec.Service) error {
+	for _, svc := range services {
+		for _, v := range svc.Volumes {
+			if v.HostPath == "" {
+				continue
+			}
+			if err := bindmount.ValidateHostPath(v.HostPath); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
 // validateGitSourceServices rejects services alongside a non-empty
 // additional, since routing a push through both DeploySpec's fan-out and
 // the AdditionalServices walk for the same push would double-deploy
@@ -669,10 +687,16 @@ func (rt *Router) handleSetGitSource(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	// Pushes never carry bind mounts (DeploySpec refuses them there), so a saved one would silently never deploy.
+	rootCaller := rt.callerHasAbility(r, AbilityRoot)
 	if deploySpecHasBindMount(req.Services) {
-		writeError(w, http.StatusBadRequest, "host bind mounts are not supported on services deployed by git push; deploy them with a root API deploy (POST /api/v1/apps/{name}/deploy-spec)")
-		return
+		if !rootCaller {
+			writeError(w, http.StatusForbidden, "one or more services declare a bind mount, which requires the root ability")
+			return
+		}
+		if err := validateGitSourceBindMounts(req.Services); err != nil {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		}
 	}
 	if !rt.authorizeSpecDatabaseRefs(w, r, req.Services) {
 		return
@@ -706,7 +730,7 @@ func (rt *Router) handleSetGitSource(w http.ResponseWriter, r *http.Request) {
 	result, err := rt.connectGitSource(withRequestOrigin(r.Context(), r), name, connectGitSourceParams{
 		RepoURL: req.RepoURL, Branch: branch, BuildType: buildType, BuildPath: buildPath, BaseDirectory: baseDirectory, BuildCommand: req.BuildCommand, PublishDir: req.PublishDir, StaticSPA: req.StaticSPA, Token: req.Token,
 		AdditionalServices: additionalServices, Services: req.Services, Databases: req.Databases,
-		TriggerMode: triggerMode,
+		TriggerMode: triggerMode, RootCaller: rootCaller,
 	})
 	if errors.Is(err, errGitSourceKindConflict) {
 		writeError(w, http.StatusConflict, err.Error())
@@ -755,6 +779,8 @@ type connectGitSourceParams struct {
 	TriggerMode string
 	// ComposePath marks a compose app source; empty for a single-service one.
 	ComposePath string
+	// RootCaller is set only by the manual connect handler when the caller holds the root ability.
+	RootCaller bool
 }
 
 // connectGitSourceResult is connectGitSource's return: the resource to
@@ -838,10 +864,13 @@ func (rt *Router) connectGitSource(ctx context.Context, name string, p connectGi
 			return connectGitSourceResult{}, fmt.Errorf("clear git source connection: %w", err)
 		}
 	}
+	// Approval comes from a root save of the bind mounts, or survives only an untouched services map and repo.
+	approved := deploySpecHasBindMount(p.Services) && (p.RootCaller ||
+		(!creating && prev != nil && prev.BindMountsApproved && sameRepoURL(prev.RepoURL, p.RepoURL) && reflect.DeepEqual(prev.Services, p.Services)))
 	if err := rt.gitSources.SaveGitSourceWithAppAuth(ctx, store.GitSource{
 		ServiceName: name, RepoURL: p.RepoURL, Branch: p.Branch, BuildType: p.BuildType, BuildPath: p.BuildPath, BaseDirectory: p.BaseDirectory, BuildCommand: p.BuildCommand, PublishDir: p.PublishDir, StaticSPA: staticSPA,
 		AdditionalServices: p.AdditionalServices, Services: p.Services, Databases: p.Databases,
-		TriggerMode: triggerMode, ComposePath: p.ComposePath,
+		TriggerMode: triggerMode, ComposePath: p.ComposePath, BindMountsApproved: approved,
 	}, gitHubAppTokenAllowed(ctx)); err != nil {
 		return connectGitSourceResult{}, fmt.Errorf("save git source: %w", err)
 	}
