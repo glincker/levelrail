@@ -1150,8 +1150,9 @@ func TestHandleGitPushWebhook_ServicesSpec_AbsentSiblingProceeds(t *testing.T) {
 func TestTriggerGitDeploy_ServicesSpec_SiblingInOtherEnvironmentRefused(t *testing.T) {
 	rt, fb, db := siblingFanoutFixture(t, "env_prod", true)
 	rt.deploySafety = db
-	if _, err := rt.triggerGitDeploy(t.Context(), "web", "main", store.DeployAttemptSourceSchedule); err == nil {
-		t.Fatalf("triggerGitDeploy succeeded, want the sibling refusal")
+	rt.resolveBranchSHA = func(context.Context, string, string, string) (string, error) { return "sha1", nil }
+	if _, err := rt.triggerGitDeploy(t.Context(), "web", "main", store.DeployAttemptSourceSchedule); err == nil || !strings.Contains(err.Error(), "is in a different environment") {
+		t.Fatalf("triggerGitDeploy error = %v, want the sibling refusal", err)
 	}
 	if fb.multiCalls != 0 || fb.calls != 0 {
 		t.Errorf("multiCalls = %d, calls = %d, want nothing deployed", fb.multiCalls, fb.calls)
@@ -1238,5 +1239,27 @@ func TestHandleGitPushWebhook_ServicesSpec_BindMountRefusalRecorded(t *testing.T
 	}
 	if !strings.Contains(attempts[0].Error, "root API deploy") {
 		t.Errorf("attempt error = %q, want the refusal reason", attempts[0].Error)
+	}
+}
+
+// TestHandleGitPushWebhook_ProcfileFanout_SiblingInOtherEnvironmentRefused checks the sibling gate also covers services that come only from a Procfile.
+func TestHandleGitPushWebhook_ProcfileFanout_SiblingInOtherEnvironmentRefused(t *testing.T) {
+	rt, fb, db := siblingFanoutFixture(t, "env_prod", true)
+	ctx := context.Background()
+	if err := db.SaveGitSource(ctx, store.GitSource{ServiceName: "web", RepoURL: "https://github.com/org/web.git", Branch: "main", BuildType: "dockerfile"}); err != nil {
+		t.Fatalf("reset git source: %v", err)
+	}
+	// A Procfile-only fan-out is for a never-deployed owner row.
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web", Port: 3000}); err != nil {
+		t.Fatalf("clear owner image: %v", err)
+	}
+	dir := procfileCheckout(t, map[string]string{"Procfile": "web: node server.js\napi: node api.js\n"})
+	rt.gitSourceFetch = newFakeGitSourceFetch(&[]fakeGitSourceFetchCall{}, dir, new(bool), nil)
+	rec := pushSiblingFanout(rt)
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), `service "web-api" is in a different environment`) {
+		t.Fatalf("status = %d body = %q, want 409 naming the sibling", rec.Code, rec.Body.String())
+	}
+	if fb.multiCalls != 0 || fb.calls != 0 {
+		t.Errorf("multiCalls = %d, calls = %d, want nothing deployed", fb.multiCalls, fb.calls)
 	}
 }

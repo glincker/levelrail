@@ -558,7 +558,7 @@ func (rt *Router) deployFromGitSourceInner(ctx context.Context, name string, gs 
 		if appName == "" {
 			appName = name
 		}
-		if reason := rt.siblingRefusal(ctx, name, appName, existing.EnvironmentID, gs); reason != "" {
+		if reason := rt.siblingRefusal(ctx, name, appName, existing.EnvironmentID, gs, sourceDir); reason != "" {
 			rt.logger.Warn("api: git push webhook: services deploy refused", slog.String("name", name), slog.String("reason", reason))
 			rt.recordRefusedDeploy(ctx, name, commitLabel, existing, source, reason)
 			return http.StatusConflict, reason + "\n"
@@ -903,11 +903,18 @@ func (rt *Router) recordRefusedDeploy(ctx context.Context, name, commitLabel str
 
 // siblingRefusal fails closed before a services fan-out: a sibling in another
 // environment or a frozen one is never covered by the owner row's gates.
-func (rt *Router) siblingRefusal(ctx context.Context, owner, appName, ownerEnv string, gs store.GitSource) string {
+func (rt *Router) siblingRefusal(ctx context.Context, owner, appName, ownerEnv string, gs store.GitSource, sourceDir string) string {
 	if rt.apps == nil {
 		return ""
 	}
-	for _, sib := range specServiceNames(appName, "", gs.Services) {
+	services := gs.Services
+	if len(services) == 0 {
+		// A Procfile-only fan-out has no declared services, so read the keys it will create.
+		if procSvcs, _, ok, err := deploy.ProcfileServices(sourceDir, rt.procfileWebPort(ctx)); err == nil && ok {
+			services = procSvcs
+		}
+	}
+	for _, sib := range specServiceNames(appName, "", services) {
 		if sib == owner {
 			continue
 		}
