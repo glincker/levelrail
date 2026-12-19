@@ -51,6 +51,32 @@ func TestTerminal_SessionRevocationEndsOpenSession(t *testing.T) {
 	waitClosed(t, fake.sess.closed, "terminal session")
 }
 
+func TestTerminal_PinnedSessionOriginRevocationEndsOpenSession(t *testing.T) {
+	shortenStreamRecheck(t)
+	fake := newFakeTTYAppRuntime()
+	rt, _ := newTerminalTestRouter(t, fake)
+	db, ok := rt.tokens.(*store.DB)
+	if !ok {
+		t.Fatal("test router tokens is not a *store.DB")
+	}
+	ctx := context.Background()
+	uid, _ := tempRootUser(t, db, "pinned-term@example.com")
+	_, ids, err := rt.mintOwnedToken(ctx, uid, "link", []string{AbilityRoot}, time.Now().Add(time.Hour))
+	if err != nil {
+		t.Fatal(err)
+	}
+	tok, err := rt.sessions.createPinned(ids.legacyID, []string{AbilityRoot}, "link")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = dialTestTerminal(t, rt, &http.Cookie{Name: sessionCookieName, Value: tok}, "") //nolint:gosec // test cookie
+	waitTerminalStarted(t, fake)
+	if err := db.RevokeAPIToken(ctx, ids.legacyID); err != nil {
+		t.Fatal(err)
+	}
+	waitClosed(t, fake.sess.closed, "terminal session")
+}
+
 func TestTerminal_IAMDenyAttachedMidSessionEndsOpenSession(t *testing.T) {
 	shortenStreamRecheck(t)
 	fake := newFakeTTYAppRuntime()

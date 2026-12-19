@@ -143,29 +143,34 @@ func (s *sessionStore) pinnedFailure(ctx context.Context, token string) error {
 // getPinned is lookup's counterpart for a session minted from an API token.
 // With a database it is always read from there, so a deleted row ends the session.
 func (s *sessionStore) getPinned(token string) (session, bool) {
-	return s.getPinnedCtx(context.Background(), token)
+	sess, ok, _ := s.getPinnedCtx(context.Background(), token)
+	return sess, ok
 }
 
-func (s *sessionStore) getPinnedCtx(ctx context.Context, token string) (session, bool) {
+// getPinnedCtx also returns a read error (not "not found"), so a caller never memoizes a failed read as a miss.
+func (s *sessionStore) getPinnedCtx(ctx context.Context, token string) (session, bool, error) {
 	key := hashToken(token)
 	if s.db != nil {
 		rec, err := s.db.GetPinnedSession(ctx, key)
 		if err != nil {
-			return session{}, false
+			if errors.Is(err, store.ErrPinnedSessionNotFound) {
+				return session{}, false, nil
+			}
+			return session{}, false, err
 		}
-		return session{userID: rec.PrincipalID, principalType: store.PrincipalTypeToken, pinnedAbilities: rec.Abilities, pinnedDisplayName: rec.DisplayName, expiresAt: rec.ExpiresAt}, true
+		return session{userID: rec.PrincipalID, principalType: store.PrincipalTypeToken, pinnedAbilities: rec.Abilities, pinnedDisplayName: rec.DisplayName, expiresAt: rec.ExpiresAt}, true, nil
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	sess, ok := s.sessions[key]
 	if !ok {
-		return session{}, false
+		return session{}, false, nil
 	}
 	if time.Now().After(sess.expiresAt) {
 		delete(s.sessions, key)
-		return session{}, false
+		return session{}, false, nil
 	}
-	return sess, true
+	return sess, true, nil
 }
 
 func (s *sessionStore) revoke(token string) {
@@ -743,7 +748,10 @@ func (rt *Router) currentSessionUserID(r *http.Request) (userID string, ok bool)
 		return v.id, v.ok
 	}
 	userID, ok = rt.sessions.lookupCtx(r.Context(), c.Value)
-	memo.storeUser(c.Value, userMemo{id: userID, ok: ok})
+	// A miss caused by a cancelled request is not an answer worth keeping.
+	if ok || r.Context().Err() == nil {
+		memo.storeUser(c.Value, userMemo{id: userID, ok: ok})
+	}
 	return userID, ok
 }
 
@@ -766,8 +774,10 @@ func (rt *Router) pinnedSessionFor(r *http.Request) (pinned session, found, usab
 	if v, hit := memo.pinnedFor(c.Value); hit {
 		return v.sess, v.found, v.usable
 	}
-	v := rt.resolvePinned(r, c.Value)
-	memo.storePinned(c.Value, v)
+	v, cacheable := rt.resolvePinned(r, c.Value)
+	if cacheable {
+		memo.storePinned(c.Value, v)
+	}
 	return v.sess, v.found, v.usable
 }
 
@@ -784,24 +794,27 @@ func (rt *Router) pinnedTokenFor(r *http.Request) (*store.APIToken, bool) {
 	return v.rec, true
 }
 
-func (rt *Router) resolvePinned(r *http.Request, cookie string) pinnedMemo {
-	pinned, ok := rt.sessions.getPinnedCtx(r.Context(), cookie)
+func (rt *Router) resolvePinned(r *http.Request, cookie string) (pinnedMemo, bool) {
+	pinned, ok, err := rt.sessions.getPinnedCtx(r.Context(), cookie)
+	if err != nil {
+		return pinnedMemo{}, false
+	}
 	if !ok {
-		return pinnedMemo{}
+		return pinnedMemo{}, r.Context().Err() == nil
 	}
 	rec, usable, ended := rt.pinnedOrigin(r.Context(), pinned.userID)
 	if !usable {
 		if ended {
 			rt.sessions.revokeAll(pinned.userID)
 		}
-		return pinnedMemo{found: true}
+		return pinnedMemo{found: true}, r.Context().Err() == nil
 	}
 	if !rt.pinnedInstanceOK(r, pinned.userID) {
-		return pinnedMemo{found: true}
+		return pinnedMemo{found: true}, r.Context().Err() == nil
 	}
 	// Abilities follow the owner on every use, so an ended grant removes them at once.
 	pinned.pinnedAbilities = rt.clampToOwnerAbilities(r.Context(), rec.OwnerUserID, pinned.pinnedAbilities)
-	return pinnedMemo{sess: pinned, rec: rec, found: true, usable: true}
+	return pinnedMemo{sess: pinned, rec: rec, found: true, usable: true}, true
 }
 
 // callerAbilities resolves the requesting principal's own resolved

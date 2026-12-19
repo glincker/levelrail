@@ -213,7 +213,7 @@ func (rt *Router) handleChangesStream(w http.ResponseWriter, r *http.Request) {
 		return send("data: " + string(data) + "\n\n")
 	}
 	refresh := func() changeFilter {
-		if fresh, err := rt.changeFilterFor(r); err == nil {
+		if fresh, err := rt.changeFilterFor(r.WithContext(authMemoBypass(r.Context()))); err == nil {
 			filter = fresh
 		}
 		return filter

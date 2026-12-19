@@ -33,6 +33,7 @@ type userMemo struct {
 }
 
 func authMemoFrom(ctx context.Context) *authMemo {
+	// ref: 4bd6f4ecae48
 	m, _ := ctx.Value(authMemoKey{}).(*authMemo)
 	return m
 }
@@ -45,6 +46,11 @@ func authMemoMiddleware(next http.Handler) http.Handler {
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+// authMemoBypass makes ctx ignore any memo, for loops that re-check a caller over time.
+func authMemoBypass(ctx context.Context) context.Context {
+	return context.WithValue(ctx, authMemoKey{}, (*authMemo)(nil))
 }
 
 // pinnedFor returns the memoized pinned answer for this cookie, if one was stored.
