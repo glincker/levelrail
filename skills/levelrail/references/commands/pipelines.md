@@ -13,7 +13,7 @@ Usage:
   levelrail-cli pipelines validate <file> [--json]                 validate a pipeline file locally (no API call); lint is the same command
   levelrail-cli pipelines lint <file> --app A | --project ID | --instance   also warn about unknown on.pipeline names
   levelrail-cli pipelines edit --file F --op JSON [--op JSON]... [flags]   apply structural edits and print the new YAML, keeping comments; ops: add_job, remove_job, rename_job, add_need, remove_need, set_stage, add_step, remove_step, move_step
-  levelrail-cli pipelines scoped <verb> --instance|--project <id>   pipelines without an app: list, get, save <file>, delete, run, runs, run-get, logs, cancel [--job KEY], rerun, approve, retry [--job KEY], release [--reject], artifacts [--download JOB] [--out FILE]
+  levelrail-cli pipelines scoped <verb> --instance|--project <id>   pipelines without an app: list, get, save <file>, delete, run, runs, run-get, logs [--follow], cancel [--job KEY], rerun, approve, retry [--job KEY], release [--reject], artifacts [--download JOB] [--out FILE]
   levelrail-cli pipelines project list|apply|delete <project> ...  pipelines kept at project level; apply copies one onto an app of the project
   levelrail-cli pipelines project retention <project> [--keep-runs N] [--keep-days N] [--clear]   show or set how many runs and days of artifacts the project keeps
   levelrail-cli pipelines run-local <file> [job] [--dir D] [--env-file F] [--secret NAME[=V]]... [--param k=v]...   run jobs in local Docker (no API call)
@@ -68,7 +68,7 @@ Usage:
   levelrail-cli pipelines validate <file> [--json]                 validate a pipeline file locally (no API call); lint is the same command
   levelrail-cli pipelines lint <file> --app A | --project ID | --instance   also warn about unknown on.pipeline names
   levelrail-cli pipelines edit --file F --op JSON [--op JSON]... [flags]   apply structural edits and print the new YAML, keeping comments; ops: add_job, remove_job, rename_job, add_need, remove_need, set_stage, add_step, remove_step, move_step
-  levelrail-cli pipelines scoped <verb> --instance|--project <id>   pipelines without an app: list, get, save <file>, delete, run, runs, run-get, logs, cancel [--job KEY], rerun, approve, retry [--job KEY], release [--reject], artifacts [--download JOB] [--out FILE]
+  levelrail-cli pipelines scoped <verb> --instance|--project <id>   pipelines without an app: list, get, save <file>, delete, run, runs, run-get, logs [--follow], cancel [--job KEY], rerun, approve, retry [--job KEY], release [--reject], artifacts [--download JOB] [--out FILE]
   levelrail-cli pipelines project list|apply|delete <project> ...  pipelines kept at project level; apply copies one onto an app of the project
   levelrail-cli pipelines project retention <project> [--keep-runs N] [--keep-days N] [--clear]   show or set how many runs and days of artifacts the project keeps
   levelrail-cli pipelines run-local <file> [job] [--dir D] [--env-file F] [--secret NAME[=V]]... [--param k=v]...   run jobs in local Docker (no API call)

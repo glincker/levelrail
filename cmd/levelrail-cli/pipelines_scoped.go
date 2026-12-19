@@ -41,9 +41,11 @@ func runPipelinesScoped(prog string, args []string, stdout, stderr io.Writer, lo
 	reject := c.fs.Bool("reject", false, "approve, release: reject instead of approving")
 	comment := c.fs.String("comment", "", "approve: note recorded with the decision")
 	limit := c.fs.Int("limit", 20, "runs: how many runs to show")
-	job := c.fs.String("job", "", "retry, cancel: only this job and what depends on it")
+	job := c.fs.String("job", "", "retry, cancel: only this job and what depends on it; logs: only this job")
 	download := c.fs.String("download", "", "artifacts: job key whose artifact archive to download")
 	out := c.fs.String("out", "", "artifacts: file to write the download to")
+	follow := c.fs.Bool("follow", false, "logs: stream until the run finishes")
+	c.fs.BoolVar(follow, "f", false, "logs: shorthand for --follow")
 	var inputs csvListFlag
 	c.fs.Var(&inputs, "input", "run: name=value parameters (comma separated)")
 	client, pos, of, jsonOut, code, ok := c.parse(rest, n[0], n[1], lookupEnv)
@@ -141,6 +143,9 @@ func runPipelinesScoped(prog string, args []string, stdout, stderr io.Writer, lo
 		}
 		return printRun(r)
 	case "logs":
+		if *follow {
+			return followPipelineRun(prog, client, s.RunRef(), pos[0], *job, stdout, stderr, jsonOut)
+		}
 		lines, err := client.ListScopedPipelineRunLogs(ctx, s, pos[0], 0)
 		if err != nil {
 			return fail(err)
