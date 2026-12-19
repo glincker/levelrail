@@ -293,7 +293,8 @@
         "browser": "navegador"
       }
     },
-    "noTraffic": "Sem tráfego"
+    "noTraffic": "Sem tráfego",
+    "moreActions": "Mais ações"
   },
   "appAnalysis": {
     "confidence": "Confiança {{level}}",
@@ -1321,6 +1322,16 @@
       "clone": "Clone",
       "delete": "Delete",
       "created": "Created {{when}}"
+    },
+    "create": {
+      "trigger": "Novo projeto",
+      "title": "Novo projeto",
+      "description": "Um nome para agrupar apps e bancos de dados relacionados. Apenas organizacional, nada muda na execução.",
+      "nameLabel": "Nome",
+      "namePlaceholder": "ex.: meu-saas",
+      "submit": "Criar projeto",
+      "pending": "Criando...",
+      "created": "Projeto \"{{name}}\" criado."
     }
   },
   "apiError": {

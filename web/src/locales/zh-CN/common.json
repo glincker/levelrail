@@ -290,7 +290,8 @@
         "browser": "浏览器"
       }
     },
-    "noTraffic": "无流量"
+    "noTraffic": "无流量",
+    "moreActions": "更多操作"
   },
   "appAnalysis": {
     "confidence": "{{level}}置信度",
@@ -1312,6 +1313,16 @@
       "clone": "Clone",
       "delete": "Delete",
       "created": "Created {{when}}"
+    },
+    "create": {
+      "trigger": "新建项目",
+      "title": "新建项目",
+      "description": "用于归类相关应用和数据库的名称。仅用于整理，不影响运行方式。",
+      "nameLabel": "名称",
+      "namePlaceholder": "例如 my-saas",
+      "submit": "创建项目",
+      "pending": "正在创建...",
+      "created": "项目“{{name}}”已创建。"
     }
   },
   "apiError": {

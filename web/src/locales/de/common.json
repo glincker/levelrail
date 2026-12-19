@@ -290,7 +290,8 @@
         "browser": "Browser"
       }
     },
-    "noTraffic": "Kein Traffic"
+    "noTraffic": "Kein Traffic",
+    "moreActions": "Weitere Aktionen"
   },
   "appAnalysis": {
     "confidence": "{{level}} Zuverlässigkeit",
@@ -1312,6 +1313,16 @@
       "clone": "Klonen",
       "delete": "Löschen",
       "created": "Erstellt {{when}}"
+    },
+    "create": {
+      "trigger": "Neues Projekt",
+      "title": "Neues Projekt",
+      "description": "Ein Name, um zusammengehörige Apps und Datenbanken zu bündeln. Rein organisatorisch, am Betrieb ändert sich nichts.",
+      "nameLabel": "Name",
+      "namePlaceholder": "z. B. mein-saas",
+      "submit": "Projekt erstellen",
+      "pending": "Wird erstellt...",
+      "created": "Projekt \"{{name}}\" erstellt."
     }
   },
   "apiError": {

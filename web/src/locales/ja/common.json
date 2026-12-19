@@ -290,7 +290,8 @@
         "browser": "ブラウザ"
       }
     },
-    "noTraffic": "トラフィックなし"
+    "noTraffic": "トラフィックなし",
+    "moreActions": "その他の操作"
   },
   "appAnalysis": {
     "confidence": "確信度: {{level}}",
@@ -1312,6 +1313,16 @@
       "clone": "Clone",
       "delete": "Delete",
       "created": "Created {{when}}"
+    },
+    "create": {
+      "trigger": "新規プロジェクト",
+      "title": "新規プロジェクト",
+      "description": "関連するアプリとデータベースをまとめる名前です。整理のためだけで、実行方法は変わりません。",
+      "nameLabel": "名前",
+      "namePlaceholder": "例: my-saas",
+      "submit": "プロジェクトを作成",
+      "pending": "作成中...",
+      "created": "プロジェクト「{{name}}」を作成しました。"
     }
   },
   "apiError": {

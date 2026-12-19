@@ -11,6 +11,9 @@ import { lazy, Suspense, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   DatabaseGlassIcon,
+  DownloadGlassIcon,
+  EllipsisGlassIcon,
+  GitBranchGlassIcon,
   LayersGlassIcon,
   PlusGlassIcon,
 } from '@thesvg/ui-react'
@@ -48,7 +51,13 @@ import {
   ViewToggle,
 } from '../../components/apps/AppsStatusChips'
 import { AppsFirstRun } from '../../components/apps/AppsFirstRun'
-import { AppsEmptyActions } from '../../components/apps/AppsEmptyActions'
+import { EmptyState } from '../../components/ui/empty-state'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { AppsListBody, ListHeader } from '../../components/apps/AppsListBody'
 import { AppsGroupBySelect } from '../../components/apps/AppsGroupBySelect'
 import { loadGroupBy, storeGroupBy, type GroupBy } from '../../lib/appsGroup'
@@ -284,7 +293,57 @@ function AppListPage() {
     !pages.isPending &&
     staticSites?.length === 0
   const bannerSize = noApps ? 'hero' : 'compact'
-  const headerActions = (
+  const newAppButton = (
+    <Button size="sm" render={<Link to="/apps/new" />} nativeButton={false}>
+      <PlusGlassIcon size="1.4em" />
+      {t('appsList.newApp', { defaultValue: 'New app' })}
+    </Button>
+  )
+  // The empty page keeps one primary plus one overflow, not five buttons.
+  const emptyActions = (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              size="sm"
+              variant="outline"
+              aria-label={t('appsList.moreActions')}
+            />
+          }
+        >
+          <EllipsisGlassIcon size="1.4em" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem
+            render={<Link to="/migrate" />}
+            nativeButton={false}
+          >
+            <DownloadGlassIcon size="1.4em" />
+            {t('appsList.import', { defaultValue: 'Import' })}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            render={<Link to="/settings/github-app" />}
+            nativeButton={false}
+          >
+            <GitBranchGlassIcon size="1.4em" />
+            {t('appsList.connectGit', { defaultValue: 'Connect Git' })}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            render={<Link to="/databases" />}
+            nativeButton={false}
+          >
+            <DatabaseGlassIcon size="1.4em" />
+            {t('appsList.newDatabase', { defaultValue: 'New database' })}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {newAppButton}
+    </>
+  )
+  const headerActions = noApps ? (
+    emptyActions
+  ) : (
     <>
       {selected.length > 0 ? (
         <Button
@@ -317,7 +376,6 @@ function AppListPage() {
           }}
         />
       ) : null}
-      {noApps ? <AppsEmptyActions /> : null}
       <Button
         size="sm"
         variant="outline"
@@ -330,10 +388,7 @@ function AppListPage() {
       <Suspense fallback={null}>
         <ImportBundleDialog />
       </Suspense>
-      <Button size="sm" render={<Link to="/apps/new" />} nativeButton={false}>
-        <PlusGlassIcon size="1.4em" />
-        {t('appsList.newApp', { defaultValue: 'New app' })}
-      </Button>
+      {newAppButton}
     </>
   )
 
@@ -399,7 +454,19 @@ function AppListPage() {
         <AppsFirstRun />
       ) : pages.isPending ? (
         <AppListRowsPending />
-      ) : filteredApps.length === 0 ? null : (
+      ) : filteredApps.length === 0 ? (
+        <EmptyState
+          kind="no-results"
+          icon={<LayersGlassIcon className="size-6" />}
+          title={t('appsList.noMatchTitle')}
+          description={t('appsList.noMatchBody', { total: totalApps })}
+          action={
+            <Button size="sm" variant="outline" onClick={clearAll}>
+              {t('appsList.clearFilters')}
+            </Button>
+          }
+        />
+      ) : (
         <div ref={setListContainer} className="contents">
           <AppsListBody
             apps={filteredApps}

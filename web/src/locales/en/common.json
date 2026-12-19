@@ -279,6 +279,7 @@
     "noMatchTitle": "No apps match",
     "noMatchBody": "No app fits the current status and search. Clear the filters to see all {{total}}.",
     "clearFilters": "Clear filters",
+    "moreActions": "More actions",
     "errorBody": "The app list could not be loaded. {{message}}",
     "retry": "Retry",
     "banner": {
@@ -1284,6 +1285,16 @@
     }
   },
   "projectsPage": {
+    "create": {
+      "trigger": "New project",
+      "title": "New project",
+      "description": "A name to group related apps and databases under. Purely organizational, nothing about how they run changes.",
+      "nameLabel": "Name",
+      "namePlaceholder": "e.g. my-saas",
+      "submit": "Create project",
+      "pending": "Creating...",
+      "created": "Project \"{{name}}\" created."
+    },
     "list": {
       "name": "Name",
       "created": "Created",

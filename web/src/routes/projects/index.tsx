@@ -97,7 +97,7 @@ function ClassicProjectList() {
               ? undefined
               : t('banners.projects.count', { count: projects.length })
           }
-          action={<CreateProjectDialog />}
+          action={isEmpty ? undefined : <CreateProjectDialog />}
           illustration={<LazyProjectsDiagram size={size} />}
           size={size}
         />

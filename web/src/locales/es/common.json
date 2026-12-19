@@ -256,7 +256,8 @@
       }
     },
     "colNode": "Nodo",
-    "noTraffic": "Sin tráfico"
+    "noTraffic": "Sin tráfico",
+    "moreActions": "Más acciones"
   },
   "appAnalysis": {
     "confidence": "Confianza {{level}}",
@@ -1034,6 +1035,16 @@
       "clone": "Clone",
       "delete": "Delete",
       "created": "Created {{when}}"
+    },
+    "create": {
+      "trigger": "Nuevo proyecto",
+      "title": "Nuevo proyecto",
+      "description": "Un nombre para agrupar apps y bases de datos relacionadas. Solo organizativo, no cambia cómo se ejecutan.",
+      "nameLabel": "Nombre",
+      "namePlaceholder": "p. ej. mi-saas",
+      "submit": "Crear proyecto",
+      "pending": "Creando...",
+      "created": "Proyecto \"{{name}}\" creado."
     }
   },
   "apiError": {

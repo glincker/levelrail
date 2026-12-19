@@ -86,12 +86,18 @@ export function CreateFlowSteps({
 // Standardized destructive banner for a create flow's mutation failure.
 // Renders nothing when there is no message, so call sites can pass a
 // mutation's error message straight through unconditionally.
-export function CreateFlowError({ message }: { message?: string | null }) {
+export function CreateFlowError({
+  message,
+  id,
+}: {
+  message?: string | null
+  id?: string
+}) {
   if (!message) {
     return null
   }
   return (
-    <Alert variant="destructive">
+    <Alert variant="destructive" id={id}>
       <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
       <AlertDescription>{message}</AlertDescription>
     </Alert>
@@ -133,6 +139,7 @@ export function CreateFlowShell({
   currentStepIndex,
   onSubmit,
   error,
+  errorId,
   submitLabel,
   submitPendingLabel,
   pending,
@@ -147,6 +154,7 @@ export function CreateFlowShell({
   currentStepIndex?: number
   onSubmit: (e: FormEvent<HTMLFormElement>) => void
   error?: string | null
+  errorId?: string
   submitLabel: ReactNode
   submitPendingLabel: ReactNode
   pending: boolean
@@ -162,7 +170,7 @@ export function CreateFlowShell({
       ) : null}
       <form onSubmit={onSubmit} className="space-y-4">
         {children}
-        <CreateFlowError message={error} />
+        <CreateFlowError message={error} id={errorId} />
         <DialogFooter>
           {secondaryFooter}
           <CreateFlowSubmitButton

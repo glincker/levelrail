@@ -296,7 +296,8 @@
         "browser": "браузер"
       }
     },
-    "noTraffic": "Нет трафика"
+    "noTraffic": "Нет трафика",
+    "moreActions": "Другие действия"
   },
   "appAnalysis": {
     "confidence": "Уверенность: {{level}}",
@@ -1336,6 +1337,16 @@
       "clone": "Clone",
       "delete": "Delete",
       "created": "Created {{when}}"
+    },
+    "create": {
+      "trigger": "Новый проект",
+      "title": "Новый проект",
+      "description": "Имя для группировки связанных приложений и баз данных. Только для организации, работа не меняется.",
+      "nameLabel": "Имя",
+      "namePlaceholder": "напр. my-saas",
+      "submit": "Создать проект",
+      "pending": "Создание...",
+      "created": "Проект «{{name}}» создан."
     }
   },
   "apiError": {
