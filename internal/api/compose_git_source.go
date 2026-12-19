@@ -229,6 +229,9 @@ func (rt *Router) appNameFree(ctx context.Context, name string) error {
 	if spec.IsReservedName(name) || previewShapedNameRefused(ctx, name) || rt.deletedNameReserved(ctx, name) {
 		return errAppNameTaken
 	}
+	if store.IsCanaryService(name) {
+		return errAppNameTaken
+	}
 	if _, err := rt.apps.GetDesiredService(ctx, name); err == nil {
 		return errAppNameTaken
 	} else if !errors.Is(err, store.ErrServiceNotFound) {

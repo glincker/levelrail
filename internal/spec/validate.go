@@ -41,6 +41,9 @@ func ValidateServiceName(name string) error {
 // previewNameSuffix is the tail the preview system gives its own apps.
 var previewNameSuffix = regexp.MustCompile(`-pr-[0-9]+$`)
 
+// CanaryNameSuffix is the tail the canary system gives its hidden clone services.
+const CanaryNameSuffix = "--canary"
+
 // ValidateNewAppName is ValidateServiceName for apps being created: it also refuses the
 // "-pr-<digits>" tail, which only the preview system may mint. Existing apps keep working.
 func ValidateNewAppName(name string) error {
@@ -49,6 +52,9 @@ func ValidateNewAppName(name string) error {
 	}
 	if previewNameSuffix.MatchString(name) {
 		return fmt.Errorf("name %q ends in -pr-<number>, which is reserved for pull request previews", name)
+	}
+	if strings.HasSuffix(name, CanaryNameSuffix) {
+		return fmt.Errorf("name %q ends in %s, which is reserved for canary releases", name, CanaryNameSuffix)
 	}
 	return nil
 }

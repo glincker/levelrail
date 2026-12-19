@@ -238,6 +238,15 @@ func (rt *Router) handleStartCanary(w http.ResponseWriter, r *http.Request) {
 	}
 
 	canaryName := store.CanaryServiceName(name)
+	defer lockAppName(canaryName)()
+	// Only a free name may become the clone: an existing row belongs to someone else.
+	if _, err := rt.apps.GetDesiredService(r.Context(), canaryName); err == nil {
+		writeError(w, http.StatusConflict, "the canary name is already used by another app")
+		return
+	} else if !errors.Is(err, store.ErrServiceNotFound) {
+		rt.internalError(w, "api: start canary: check clone name", err, slog.String("name", name))
+		return
+	}
 	clone := cloneDesiredService(*source, canaryName, nil)
 	clone.ProjectID = source.ProjectID
 	clone.Image = req.Image
@@ -454,6 +463,14 @@ func (rt *Router) removeCanary(ctx context.Context, name string) error {
 }
 
 func (rt *Router) deleteCanaryClone(ctx context.Context, cloneName string) error {
+	// The clone is only ours while a release row points at it; any other row is a foreign app.
+	if owner := strings.TrimSuffix(cloneName, store.CanaryServiceSuffix); owner == cloneName {
+		return nil
+	} else if rel, ok, err := rt.canaries.GetCanaryRelease(ctx, owner); err != nil {
+		return fmt.Errorf("check canary release: %w", err)
+	} else if !ok || rel.CanaryService != cloneName {
+		return nil
+	}
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), cloneRollbackTimeout)
 	defer cancel()
 	if rt.secrets != nil && secrets.AppNamespace(cloneName) == nil {

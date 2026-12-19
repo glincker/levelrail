@@ -8,10 +8,12 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/spec"
 )
 
 // CanaryServiceSuffix marks the hidden clone service that runs a canary.
-const CanaryServiceSuffix = "--canary"
+const CanaryServiceSuffix = spec.CanaryNameSuffix
 
 // CanaryServiceName returns the hidden service name that runs serviceName's canary.
 func CanaryServiceName(serviceName string) string { return serviceName + CanaryServiceSuffix }

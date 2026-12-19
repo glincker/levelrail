@@ -266,3 +266,29 @@ func TestCanaryStartHonorsProjectSignaturePolicy(t *testing.T) {
 		t.Fatalf("canary into an enforce project = %d %s, want 409", rec.Code, rec.Body)
 	}
 }
+
+func TestCanaryNeverTakesOverExistingName(t *testing.T) {
+	rt, db, _ := newSafetyRouter(t, stubResolver{digest: newDigest})
+	ctx := context.Background()
+	for _, svc := range []store.DesiredService{
+		{Name: "web", Image: "nginx:1", Port: 80, Replicas: 1},
+		{Name: "web--canary", Image: "redis:7", Port: 6379, Replicas: 1},
+	} {
+		if err := db.SaveDesiredService(ctx, svc); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if rec := canaryCall(t, rt.handleStartCanary, http.MethodPost, `{"image":"nginx:2"}`); rec.Code != http.StatusConflict {
+		t.Fatalf("start over foreign name = %d, want 409", rec.Code)
+	}
+	if rec := canaryCall(t, rt.handleAbortCanary, http.MethodDelete, ``); rec.Code != http.StatusNotFound {
+		t.Fatalf("abort = %d, want 404", rec.Code)
+	}
+	if err := rt.deleteCanaryClone(ctx, "web--canary"); err != nil {
+		t.Fatal(err)
+	}
+	got, err := db.GetDesiredService(ctx, "web--canary")
+	if err != nil || got.Image != "redis:7" {
+		t.Fatalf("foreign app changed: %v %+v", err, got)
+	}
+}
