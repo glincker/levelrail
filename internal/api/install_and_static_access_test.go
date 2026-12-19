@@ -47,3 +47,33 @@ func TestStaticPromote_ProtectedEnvironmentRefused(t *testing.T) {
 		t.Fatalf("static promote in a protected environment = %d %s, want 409", code, body)
 	}
 }
+
+// A split promote must respect protection and freezes that began after the split started.
+func TestSplitPromote_RefusedWhenProtectedOrFrozen(t *testing.T) {
+	const body = `{"variant":"dep_x"}`
+	rt, _, requester, _ := newProtectedSafetyRouter(t, nil)
+	if rec := serve(rt, authedRequest(t, requester, http.MethodPost, "/api/v1/apps/web/split/promote", body)); rec.Code != http.StatusConflict {
+		t.Fatalf("protected split promote = %d %s, want 409", rec.Code, rec.Body.String())
+	}
+	rt, _, cookie := newSafetyRouter(t, nil)
+	if put := serve(rt, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/web/deploy-freeze", alwaysFrozen())); put.Code != http.StatusOK {
+		t.Fatalf("put freeze = %d", put.Code)
+	}
+	if rec := serve(rt, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/split/promote", body)); rec.Code != http.StatusLocked {
+		t.Fatalf("frozen split promote = %d %s, want 423", rec.Code, rec.Body.String())
+	}
+}
+
+// A rollback refused for a protected environment must not leave a freeze override audit row.
+func TestStaticRollback_ProtectedRefusalWritesNoOverrideAudit(t *testing.T) {
+	rt, db, requester, _ := newProtectedSafetyRouter(t, nil)
+	seedTarget(t, db, store.DeployAttempt{ID: "dep_static_old", Image: "static", DigestReason: store.DigestReasonStaticTree})
+	rec := rollbackTo(rt, requester, t, "dep_static_old", `{"override_freeze":true,"override_reason":"hotfix"}`)
+	if rec.Code != http.StatusConflict {
+		t.Fatalf("protected static rollback = %d %s, want 409", rec.Code, rec.Body.String())
+	}
+	rows, err := db.ListAuditEntries(context.Background(), 50, nil, store.AuditEntryFilter{Action: AuditActionDeployFreezeOverride})
+	if err != nil || len(rows) != 0 {
+		t.Fatalf("override audit rows = %d, %v; want none", len(rows), err)
+	}
+}

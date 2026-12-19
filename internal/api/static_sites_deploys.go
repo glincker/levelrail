@@ -142,10 +142,10 @@ func (rt *Router) handlePromoteStaticSiteDeploy(w http.ResponseWriter, r *http.R
 		writeError(w, http.StatusConflict, "this deploy has no published files to promote")
 		return
 	}
-	if _, ok := rt.freezeGate(w, r, target.ServiceName, freezeOverride{}); !ok {
+	if rt.refuseIfProtectedEnvironment(w, r, target.ServiceName, hintRuntimeChangeProtected) {
 		return
 	}
-	if rt.refuseIfProtectedEnvironment(w, r, target.ServiceName, hintRuntimeChangeProtected) {
+	if _, ok := rt.freezeGate(w, r, target.ServiceName, freezeOverride{}); !ok {
 		return
 	}
 	mark := ingress.PassMark()

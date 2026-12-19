@@ -308,6 +308,13 @@ func (rt *Router) handlePromoteSplit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	name := r.PathValue("name")
+	// A split started before protection or a freeze must not promote past either.
+	if rt.refuseIfProtectedEnvironment(w, r, name, hintRuntimeChangeProtected) {
+		return
+	}
+	if _, ok := rt.freezeGate(w, r, name, freezeOverride{}); !ok {
+		return
+	}
 	contractDone := noEnvContractWarning
 	if app, gerr := rt.apps.GetDesiredService(r.Context(), name); gerr == nil {
 		var cok bool

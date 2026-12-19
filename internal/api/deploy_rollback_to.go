@@ -62,11 +62,11 @@ func (rt *Router) handleRollbackToDeploy(w http.ResponseWriter, r *http.Request)
 		unlock()
 		fo := req.freezeOverride
 		fo.rollback = true
-		if _, ok := rt.freezeGate(w, r, target.ServiceName, fo); !ok {
+		// Checked first so a refused rollback never records a freeze override.
+		if rt.refuseIfProtectedEnvironment(w, r, target.ServiceName, hintRuntimeChangeProtected) {
 			return
 		}
-		// Static builds in protected environments are refused, so a rollback must not bypass that.
-		if rt.refuseIfProtectedEnvironment(w, r, target.ServiceName, hintRuntimeChangeProtected) {
+		if _, ok := rt.freezeGate(w, r, target.ServiceName, fo); !ok {
 			return
 		}
 		mark := ingress.PassMark()
