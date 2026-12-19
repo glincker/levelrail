@@ -132,7 +132,7 @@ func (rt *Router) composeProtectedGate(w http.ResponseWriter, r *http.Request, n
 
 // replayHeldCompose deploys an approved compose hold exactly as it was held.
 func (rt *Router) replayHeldCompose(ctx context.Context, name, attemptID string, req deploy.HeldRequest) error {
-	hreq := httptest.NewRequestWithContext(ctx, http.MethodPost, "/api/v1/apps/"+url.PathEscape(name)+"/compose", nil)
+	hreq := httptest.NewRequestWithContext(withSystemDeploy(ctx), http.MethodPost, "/api/v1/apps/"+url.PathEscape(name)+"/compose", nil)
 	rec := httptest.NewRecorder()
 	_, ok := rt.lockedComposeDeploy(rec, hreq, name, []byte(req.Compose), composeDeployOpts{
 		profiles: req.Profiles, source: req.ComposeSource, templateID: req.TemplateID, capGrants: req.CapGrants,

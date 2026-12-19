@@ -261,7 +261,7 @@ func (rt *Router) applyComposeGitDeploy(ctx context.Context, name string, gs sto
 		return status, msg, nil
 	}
 	// A push deploy has no signed-in caller: it may keep claims but not add a wildcard or a platform host.
-	claimCtx := store.WithPlatformHosts(store.WithDomainClaimCaller(ctx, func() bool { return false }, ""), rt.platformHostSet)
+	claimCtx := withSystemDeploy(store.WithPlatformHosts(store.WithDomainClaimCaller(ctx, func() bool { return false }, ""), rt.platformHostSet))
 	// Past this point desired state changes, so a later cancel reports too late.
 	if err := rt.cancels.Commit(build.AttemptFrom(ctx)); err != nil {
 		return http.StatusConflict, err.Error(), nil

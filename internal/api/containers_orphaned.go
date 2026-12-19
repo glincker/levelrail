@@ -142,6 +142,8 @@ func (rt *Router) handleClaimOrphanedContainer(w http.ResponseWriter, r *http.Re
 		rt.internalError(w, "api: claim container: build create app request failed", err, slog.String("container", name))
 		return
 	}
+	createReq.Header = r.Header.Clone()
+	createReq.Header.Del("Content-Length")
 	createReq.Header.Set("Content-Type", "application/json")
 
 	rec := httptest.NewRecorder()

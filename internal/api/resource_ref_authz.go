@@ -339,15 +339,27 @@ func (rt *Router) authorizeRefPredicate(r *http.Request, ability string) (func(r
 	}, nil
 }
 
+type systemDeployKey struct{}
+
+// withSystemDeploy marks a context as an in-process system deploy with no caller to check.
+func withSystemDeploy(ctx context.Context) context.Context {
+	return context.WithValue(ctx, systemDeployKey{}, true)
+}
+
+func systemDeployFrom(ctx context.Context) bool {
+	v, _ := ctx.Value(systemDeployKey{}).(bool)
+	return v
+}
+
 // refuseDeniedNewName answers 403 when an explicit IAM deny matches a name about
 // to be created. Only denies count: team roles and base abilities are already
 // enforced by the route, and a name with no owner yet would fail them wrongly.
 func (rt *Router) refuseDeniedNewName(w http.ResponseWriter, r *http.Request, name string) bool {
-	c, err := rt.newRefCaller(r)
-	if errors.Is(err, errNoPrincipal) {
-		// System deploys (webhooks, previews, approved replays) are authorized upstream.
+	if systemDeployFrom(r.Context()) {
+		// Only in-process system paths set this marker; they are authorized upstream.
 		return true
 	}
+	c, err := rt.newRefCaller(r)
 	if err != nil {
 		writeError(w, http.StatusForbidden, "could not resolve the caller for "+name)
 		return false

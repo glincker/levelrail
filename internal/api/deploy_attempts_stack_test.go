@@ -335,12 +335,16 @@ func TestCreateApp_WildcardDenyBlocksMatchingName(t *testing.T) {
 	}
 }
 
-func TestRefuseDeniedNewName_NoPrincipalPasses(t *testing.T) {
+func TestRefuseDeniedNewName_SystemMarkerOnly(t *testing.T) {
 	rt, _ := newTestRouter(t)
-	rec := httptest.NewRecorder()
 	req := httptest.NewRequest(http.MethodPost, "/api/v1/apps/a/deploy-spec", nil)
-	if !rt.refuseDeniedNewName(rec, req, "a-web") || rec.Code != http.StatusOK {
-		t.Fatalf("no-principal request = %d, want the deny check skipped", rec.Code)
+	rec := httptest.NewRecorder()
+	if rt.refuseDeniedNewName(rec, req, "a-web") || rec.Code != http.StatusForbidden {
+		t.Fatalf("no principal without the marker = %d, want 403", rec.Code)
+	}
+	rec = httptest.NewRecorder()
+	if !rt.refuseDeniedNewName(rec, req.WithContext(withSystemDeploy(req.Context())), "a-web") || rec.Code != http.StatusOK {
+		t.Fatalf("system deploy marker = %d, want the check skipped", rec.Code)
 	}
 }
 

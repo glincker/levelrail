@@ -349,3 +349,20 @@ func TestContainerClaimPort(t *testing.T) {
 		t.Errorf("containerClaimPort() = %d, want 9090", got)
 	}
 }
+
+func TestHandleClaimOrphanedContainer_DenyRuleAppliesToCaller(t *testing.T) {
+	lister := &fakeContainerLister{containers: []docker.ContainerState{
+		{ID: "orphan-id", Name: "leftover-nginx", Image: "nginx:1.27"},
+	}}
+	rt, db := newTestRouterWithOrphanedContainers(t, lister, &fakeOrphanedContainerManager{})
+	loginTestSession(t, rt, db)
+	u := storeUserWithAbilitiesForTest(t, db, "claimdeny@example.com", []string{AbilityRead, AbilityWrite, AbilityDeploy, AbilityRoot})
+	cookie := sessionCookieForTest(t, rt, u.ID)
+	attachTestPolicy(t, db, "deny-a-star-claim", "Deny", AbilityWrite, "app:a-*", store.PrincipalTypeUser, u.ID)
+
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/system/containers/leftover-nginx/claim", `{"name":"a-x"}`))
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("claim under a deny wildcard = %d, want 403, body = %s", rec.Code, rec.Body.String())
+	}
+}
