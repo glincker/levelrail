@@ -107,7 +107,7 @@ export function AccountMenu({
           }
         >
           {avatar}
-          <span className="flex min-w-0 flex-col items-start text-left group-data-[collapsible=icon]:hidden">
+          <span className="flex min-w-0 flex-1 flex-col items-start text-left group-data-[collapsible=icon]:hidden">
             <span
               title={name}
               className="max-w-full truncate text-sm leading-4 font-medium"

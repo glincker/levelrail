@@ -142,7 +142,7 @@ function StepGroup({
   )
 }
 
-// Sits above the chat launcher (bottom 1rem, 2.5rem tall) and the phone tab bar, so neither overlaps.
+// Sits above the phone tab bar; main keeps pb-32 clear at its end so the bubble never covers page actions.
 export function GetStartedBubble() {
   const { t } = useTranslation('getStarted')
   const { guide, eligible, suppressed, hidden, setHidden } = useGuideBubble()
