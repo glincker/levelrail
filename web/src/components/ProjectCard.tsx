@@ -16,6 +16,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { Card } from '@/components/ui/card'
 import { InlineEdit } from '@/components/ui/inline-edit'
 import { RESOURCE_CARD_LINK, ResourceCard } from '@/components/ui/resource-card'
 import { useAbilities } from '@/hooks/useAbilities'
@@ -172,9 +173,19 @@ export function ProjectCard({
 /** Loading placeholder with the card's footprint so the grid does not jump. */
 export function ProjectCardSkeleton() {
   return (
-    <div
+    <Card
+      size="sm"
       aria-hidden="true"
-      className="h-28 animate-pulse rounded-xl bg-muted motion-reduce:animate-none"
-    />
+      className="h-full animate-pulse gap-3 motion-reduce:animate-none"
+    >
+      <div className="-mt-(--card-spacing) h-12 w-full bg-muted" />
+      <div className="flex items-start gap-3 px-(--card-spacing)">
+        <span className="-mt-9 size-11 shrink-0 rounded-xl bg-muted ring-2 ring-card" />
+        <div className="min-w-0 flex-1 space-y-2">
+          <div className="h-4 w-2/5 rounded bg-muted" />
+          <div className="h-3 w-3/5 rounded bg-muted/60" />
+        </div>
+      </div>
+    </Card>
   )
 }

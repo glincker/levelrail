@@ -97,13 +97,24 @@ export function ProjectActivity({ apps }: Readonly<{ apps: string[] }>) {
               key={f}
               type="button"
               size="sm"
-              variant={filter === f ? 'secondary' : 'ghost'}
+              variant="ghost"
               aria-pressed={filter === f}
+              className={
+                filter === f
+                  ? 'border border-state-selected-border bg-state-selected text-foreground'
+                  : 'border border-transparent hover:bg-muted/50'
+              }
               onClick={() => {
                 setFilter(f)
                 setShown(PAGE)
               }}
             >
+              {filter === f ? (
+                <span
+                  aria-hidden="true"
+                  className="size-1.5 rounded-full bg-state-accent"
+                />
+              ) : null}
               {label}
             </Button>
           ))}
