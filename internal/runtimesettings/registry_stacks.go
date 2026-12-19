@@ -1,6 +1,7 @@
 package runtimesettings
 
 import (
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -60,7 +61,7 @@ func init() {
 	})
 	Register(Definition{
 		Key: KeyStackLockTTL, Category: CategoryDeploys, Kind: KindDuration, Default: "10m", Env: "APP_STACK_LOCK_TTL", Apply: ApplyLive,
-		CheckValue:  durationRangeCheck(5*time.Second, time.Hour),
+		CheckValue:  unclampedDurationRangeCheck(5*time.Second, time.Hour),
 		Title:       "Stack apply lease",
 		Description: "How long a stack apply lease lasts before another apply may take it, from 5s to 1h. The running apply renews it. The next apply uses a changed value.",
 	})
@@ -72,7 +73,7 @@ func init() {
 	})
 	Register(Definition{
 		Key: KeyStackApprovalTTL, Category: CategoryDeploys, Kind: KindDuration, Default: "24h", Env: "APP_STACK_APPROVAL_TTL", Apply: ApplyLive,
-		CheckValue:  durationRangeCheck(time.Minute, 168*time.Hour),
+		CheckValue:  unclampedDurationRangeCheck(time.Minute, 168*time.Hour),
 		Title:       "Stack plan approval window",
 		Description: "How long a pending stack plan waits for approval before it expires, from 1m to 168h. The next plan uses a changed value.",
 	})
@@ -101,4 +102,16 @@ func init() {
 		Title:       "Stack drift token lifetime",
 		Description: "How long the shared stack drift token lives before it rotates, in minutes from 10 to 1440. The next rotation uses a changed value.",
 	})
+}
+
+// unclampedDurationRangeCheck rejects API writes outside the range but lets an env seed through,
+// so short test and operator windows below the API floor still apply.
+func unclampedDurationRangeCheck(floor, ceil time.Duration) func(string) error {
+	check := durationRangeCheck(floor, ceil)
+	return func(canonical string) error {
+		if err := check(canonical); err != nil {
+			return errors.New(err.Error())
+		}
+		return nil
+	}
 }
