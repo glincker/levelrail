@@ -247,6 +247,14 @@ func (rt *Router) handleStartCanary(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: start canary: check clone name", err, slog.String("name", name))
 		return
 	}
+	// A database or stack may own this name: refuse before any wipe.
+	if taken, err := rt.nameTakenByOtherKind(r.Context(), canaryName, store.NameKindApp, true); err != nil {
+		rt.internalError(w, "api: start canary: check clone name kinds", err, slog.String("name", name))
+		return
+	} else if taken {
+		writeError(w, http.StatusConflict, "the canary name is already used by another resource")
+		return
+	}
 	// Leftovers under a free canary name must not be inherited by the new clone.
 	if err := rt.clearStaleSecretNamespace(r.Context(), canaryName); err != nil {
 		rt.internalError(w, "api: start canary: clear stale secrets", err, slog.String("name", name))
@@ -512,7 +520,19 @@ func (rt *Router) CanaryActions() canary.Actions { return canaryActions{rt} }
 
 type canaryActions struct{ rt *Router }
 
-// Policy: the health-driven auto promote stays ungated, only the operator promote is checked.
+// AdvanceBlocked holds a staged canary's weight while a freeze, protection or protected environment applies.
+func (a canaryActions) AdvanceBlocked(ctx context.Context, rel store.CanaryRelease) string {
+	svc, err := a.rt.apps.GetDesiredService(ctx, rel.ServiceName)
+	if err != nil {
+		return "could not load the app, holding the canary weight"
+	}
+	if why := a.rt.imageUpdateSkipReason(ctx, *svc); why != "" {
+		return "held: " + why
+	}
+	return ""
+}
+
+// Auto promote shares imageUpdateSkipReason, so protection and freezes block it too.
 func (a canaryActions) Promote(ctx context.Context, rel store.CanaryRelease) error {
 	return a.rt.promoteCanary(ctx, rel, "canary auto promote")
 }

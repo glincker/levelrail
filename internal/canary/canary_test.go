@@ -364,3 +364,22 @@ func TestParseSteps(t *testing.T) {
 		t.Fatalf("pause seconds round trip = %v", got)
 	}
 }
+
+type gatedActions struct {
+	*fakeActions
+	reason string
+}
+
+func (g gatedActions) AdvanceBlocked(context.Context, store.CanaryRelease) string { return g.reason }
+
+func TestReconcilerHoldsWeightWhileAdvanceIsBlocked(t *testing.T) {
+	h := newHarness(t)
+	h.rec.actions = gatedActions{h.acts, "held: deploy freeze active"}
+	_ = h.tick(t, 0)
+	h.traffic(0)
+	_ = h.tick(t, time.Minute)
+	got := h.store.rels["web"]
+	if got.Weight != 10 || got.StageIndex != 0 || got.StatusReason != "held: deploy freeze active" {
+		t.Fatalf("blocked tick: weight %d stage %d reason %q", got.Weight, got.StageIndex, got.StatusReason)
+	}
+}

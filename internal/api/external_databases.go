@@ -12,6 +12,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/extdb"
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -244,8 +245,8 @@ func (rt *Router) handleCreateExternalDatabase(w http.ResponseWriter, r *http.Re
 
 func (rt *Router) createExternalDatabase(w http.ResponseWriter, r *http.Request, req externalDatabaseRequest) {
 	ctx := r.Context()
-	if !extdb.ValidName(req.Name) {
-		writeError(w, http.StatusBadRequest, "name must be lowercase letters, digits and hyphens, up to 63 characters")
+	if !extdb.ValidName(req.Name) || strings.HasSuffix(req.Name, spec.CanaryNameSuffix) {
+		writeError(w, http.StatusBadRequest, "name must be lowercase letters, digits and hyphens, up to 63 characters, and not end in "+spec.CanaryNameSuffix)
 		return
 	}
 	c := req.conn()

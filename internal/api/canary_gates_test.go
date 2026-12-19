@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/glincker/levelrail/internal/secrets"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 func TestCanaryGatesFollowProtectionAndFreezes(t *testing.T) {
@@ -68,5 +69,32 @@ func TestCanaryStartClearsLeftoverSecrets(t *testing.T) {
 		if k.Key == "LEFTOVER" {
 			t.Fatal("leftover secret survived into the canary")
 		}
+	}
+}
+
+func TestCanaryStartNeverWipesADatabaseNamedLikeTheClone(t *testing.T) {
+	rt, db, _ := newSafetyRouter(t, stubResolver{digest: newDigest})
+	mk, err := secrets.GenerateMasterKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := secrets.NewManager(db, mk)
+	rt.secrets = m
+	rt.databases = db
+	ctx := context.Background()
+	if err := db.SaveDesiredDatabase(ctx, store.DesiredDatabase{Name: "web--canary", Engine: "redis", Version: "7"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.SetValue(ctx, "web--canary", "DB_PASSWORD", "keep"); err != nil {
+		t.Fatal(err)
+	}
+	if rec := canaryCall(t, rt.handleStartCanary, http.MethodPost, `{"image":"nginx:2"}`); rec.Code != http.StatusConflict {
+		t.Fatalf("start = %d, want 409", rec.Code)
+	}
+	if keys, _ := db.ListSecretKeys(ctx, "web--canary"); len(keys) != 1 {
+		t.Fatalf("database secrets = %d keys, want 1", len(keys))
+	}
+	if validDatabaseName("web--canary") {
+		t.Fatal("database names ending in the canary suffix must be refused")
 	}
 }

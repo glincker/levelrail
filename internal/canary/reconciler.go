@@ -69,6 +69,12 @@ type Actions interface {
 	Rollback(ctx context.Context, rel store.CanaryRelease, reason string) error
 }
 
+// AdvanceGate is an optional Actions extension: a non-empty reason holds a staged
+// canary at its current weight (freeze, protection), so traffic never climbs while blocked.
+type AdvanceGate interface {
+	AdvanceBlocked(ctx context.Context, rel store.CanaryRelease) string
+}
+
 // Signals are the extra rollback inputs beyond edge traffic. Both are optional.
 type Signals interface {
 	HealthFailures(service string) uint64
@@ -223,6 +229,18 @@ func (r *Reconciler) reconcileOne(ctx context.Context, rel store.CanaryRelease, 
 	d := r.judgeNow(ctx, in)
 	switch d.Action {
 	case Advance:
+		if g, ok := r.actions.(AdvanceGate); ok {
+			if why := g.AdvanceBlocked(ctx, rel); why != "" {
+				if rel.StatusReason == why {
+					return nil
+				}
+				rel.StatusReason = why
+				if err := r.store.SetCanaryRelease(ctx, rel); err != nil {
+					return fmt.Errorf("canary: record hold %q: %w", app, err)
+				}
+				return nil
+			}
+		}
 		next := rel.StageIndex + 1
 		rel.StageIndex, rel.Weight, rel.StatusReason = next, policyOf(rel).Weight(next), ""
 		if err := r.store.SetCanaryRelease(ctx, rel); err != nil {

@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"net/http"
 	"sort"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/experimental"
 	"github.com/glincker/levelrail/internal/quota"
@@ -175,7 +176,7 @@ type databaseListResource struct {
 // Engines are checked against the embedded registry, so adding an engine needs no change here.
 // validDatabaseName keeps a database name safe to embed in container names, DNS labels and engine tooling.
 func validDatabaseName(name string) bool {
-	return len(name) <= 63 && gitSourceDatabaseNamePattern.MatchString(name) && store.ServiceNameNamespaceProblem(name) == ""
+	return len(name) <= 63 && !strings.HasSuffix(name, spec.CanaryNameSuffix) && gitSourceDatabaseNamePattern.MatchString(name) && store.ServiceNameNamespaceProblem(name) == ""
 }
 
 func validateDatabaseResource(d databaseResource) error {
