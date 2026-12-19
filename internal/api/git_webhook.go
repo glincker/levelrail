@@ -270,6 +270,9 @@ func (rt *Router) processGitPushWebhookPayload(ctx context.Context, name string,
 		return status, msg
 	}
 	if status, msg, handled := rt.admitGitPush(ctx, name, ev); handled {
+		if strings.HasPrefix(msg, freezeCheckFailedPrefix) {
+			rt.restoreHeadIfRefused(ctx, name, ev.After, prevHead, status)
+		}
 		return status, msg
 	}
 	queued, msg, release := rt.queueIfBusy(ctx, name, gs, deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: ev.After, CommitLabel: ev.After, CommitSHA: ev.After, Before: ev.Before, CommitAt: ev.HeadCommitAt, Branch: strings.TrimPrefix(ev.Ref, "refs/heads/")}, name+":"+ev.After)
@@ -442,6 +445,9 @@ func (rt *Router) deployReleaseTag(ctx context.Context, name string, gs store.Gi
 		}
 	}
 	if held, msg := rt.holdIfFrozen(ctx, name, deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: ref, CommitLabel: label}, name+":"+label, store.DeployAttemptSourceWebhook); held {
+		if strings.HasPrefix(msg, freezeCheckFailedPrefix) {
+			return http.StatusServiceUnavailable, msg
+		}
 		return http.StatusAccepted, msg
 	}
 	tagReq := deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: ref, CommitLabel: label}

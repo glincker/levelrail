@@ -599,8 +599,10 @@ func (rt *Router) startGatedBranchDeploy(ctx context.Context, name string, gs st
 		run: func(c context.Context) {
 			hr := gatedBranchHeldRequest(c, gs, sha)
 			if held, msg := rt.holdIfFrozen(c, name, hr, name+":"+sha, source); held {
-				if strings.HasPrefix(msg, "refused:") {
+				if strings.HasPrefix(msg, freezeCheckFailedPrefix) {
+					// Nothing noted a head for this trigger, so a visible failed attempt is the retry cue.
 					rt.logger.Warn("api: ci gate: gated branch deploy refused", slog.String("name", name), slog.String("message", strings.TrimSpace(msg)))
+					rt.recordCIGateSkip(c, name, sha, "the deploy freeze could not be checked", source)
 				}
 				return
 			}

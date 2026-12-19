@@ -89,6 +89,11 @@ func (rt *Router) rebuildLostImage(ctx context.Context, desired store.DesiredSer
 		return why
 	}
 	short := webhookShortSHA(built.CommitSHA)
+	// An unreadable freeze must not burn the one-time claim, so the rebuild is retried later.
+	if _, _, err := rt.freezeCheck(ctx, desired.Name); err != nil {
+		rt.logger.Warn("api: lost image: freeze check failed", slog.String("name", desired.Name), slog.String("error", err.Error()))
+		return "The freeze could not be checked, the rebuild is retried later"
+	}
 	if why := rt.claimLostImageRebuild(ctx, events, desired, built, short); why != "" {
 		rt.noteLostImage(ctx, desired, why)
 		return why

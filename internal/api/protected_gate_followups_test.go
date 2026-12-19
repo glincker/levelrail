@@ -439,3 +439,44 @@ func TestHoldIfFrozenRefusesWhenFreezeLookupFails(t *testing.T) {
 		t.Fatal("triggerGitDeploy() = nil error, want refusal")
 	}
 }
+
+// A refused push must be redelivered: the webhook answers 503 and the remembered head goes back.
+func TestPushWebhookFreezeLookupFailureIs503AndRestoresHead(t *testing.T) {
+	rt, db, _ := freezeHeldGitRouter(t)
+	rt.gitRel = db
+	ctx := context.Background()
+	prev, next := strings.Repeat("1", 40), strings.Repeat("2", 40)
+	if err := db.NoteGitSourceHead(ctx, "web", prev, time.Now(), true); err != nil {
+		t.Fatal(err)
+	}
+	rt.deploySafety = lookupFailFreezeStore{rt.deploySafety}
+	gs := store.GitSource{ServiceName: "web", RepoURL: "https://example.com/org/web.git", Branch: "main", BuildType: "dockerfile"}
+	status, msg := rt.processGitPushWebhookPayload(ctx, "web", gs, []byte(`{"ref":"refs/heads/main","before":"`+prev+`","after":"`+next+`"}`), http.Header{})
+	if status != http.StatusServiceUnavailable || !strings.HasPrefix(msg, "refused:") {
+		t.Fatalf("push = %d %q, want 503 refused", status, msg)
+	}
+	if rel, _ := db.GetGitSourceReliability(ctx, "web"); rel.LastSeenHead != prev {
+		t.Fatalf("head = %q, want rolled back to %q", rel.LastSeenHead, prev)
+	}
+	if s, _ := rt.deployReleaseTag(ctx, "web", gs, "v1.0.0", ""); s != http.StatusServiceUnavailable {
+		t.Fatalf("tag push status = %d, want 503", s)
+	}
+}
+
+// A gated deploy refused by an unreadable freeze leaves a visible failed attempt.
+func TestGatedBranchFreezeLookupFailureRecordsAttempt(t *testing.T) {
+	rt, db, _ := freezeHeldGitRouter(t)
+	rt.deploySafety = lookupFailFreezeStore{rt.deploySafety}
+	gs := store.GitSource{ServiceName: "web", RepoURL: "https://example.com/org/web.git", Branch: "main", BuildType: "dockerfile"}
+	if s, _ := rt.startGatedBranchDeploy(context.Background(), "web", gs, strings.Repeat("a", 40), store.DeployAttemptSourceSchedule); s != http.StatusAccepted {
+		t.Fatalf("status = %d", s)
+	}
+	rt.ciGates().wg.Wait()
+	found := false
+	for _, a := range heldAttempts(t, db) {
+		found = found || (a.Status == store.DeployAttemptStatusFailed && strings.Contains(a.Error, "freeze could not be checked"))
+	}
+	if !found {
+		t.Fatal("no failed attempt recorded for the refused gated deploy")
+	}
+}

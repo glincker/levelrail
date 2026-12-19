@@ -174,3 +174,22 @@ func TestLostImageNotRebuiltWhenUnsafe(t *testing.T) {
 		})
 	}
 }
+
+// An unreadable freeze must not burn the one-time claim, so a later pass still rebuilds.
+func TestLostImageFreezeLookupFailureKeepsClaimFree(t *testing.T) {
+	rt, db, _, _ := newWebhookQueueRouter(t)
+	ctx := context.Background()
+	built, desired := seedLostBuild(t, db, store.DeployAttemptSourceWebhook, "web:sha1", "sha1", "sha256:built")
+	good := rt.deploySafety
+	rt.deploySafety = lookupFailFreezeStore{good}
+	if v := rt.BuiltImageLost(ctx, desired); strings.Contains(v.Next, "was queued") {
+		t.Fatalf("verdict = %+v, want no rebuild while the freeze is unreadable", v)
+	}
+	if events, _ := db.ListAppEvents(ctx, "web", nil, time.Time{}, []string{store.AppEventImageRebuild}, 0); len(events) != 0 {
+		t.Fatalf("claim events = %+v, want none", events)
+	}
+	rt.deploySafety = good
+	if v := rt.BuiltImageLost(ctx, desired); !strings.Contains(v.Next, "was queued") || len(rebuildsOf(t, db, built.ID)) != 1 {
+		t.Fatalf("verdict after recovery = %+v", v)
+	}
+}

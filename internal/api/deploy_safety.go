@@ -266,7 +266,7 @@ func (rt *Router) holdIfFrozen(ctx context.Context, name string, req deploy.Held
 	if err != nil {
 		// An unreadable freeze must not let an unattended deploy through; the caller refuses it.
 		rt.logger.Error("api: check deploy freeze failed", slog.String("error", err.Error()), slog.String("name", name))
-		return true, freezeCheckFailedPrefix + " the deploy was not started, push again shortly\n"
+		return true, freezeCheckFailedPrefix + " the deploy was not started\n"
 	}
 	if !status.Frozen {
 		return false, ""
@@ -278,7 +278,7 @@ func (rt *Router) holdIfFrozen(ctx context.Context, name string, req deploy.Held
 	id, err := deploy.HoldDeploy(ctx, rt.deploySafety, name, image, store.DeployAttemptSourceWebhook, req, status)
 	if err != nil {
 		rt.logger.Error("api: hold frozen deploy failed", slog.String("error", err.Error()), slog.String("name", name))
-		return true, freezeCheckFailedPrefix + " the frozen deploy could not be held, push again shortly\n"
+		return true, freezeCheckFailedPrefix + " the frozen deploy could not be held\n"
 	}
 	return true, fmt.Sprintf("held: %s, deploy %s will run when the window ends\n", (&deploy.FrozenError{Status: status}).Error(), id)
 }
