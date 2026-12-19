@@ -311,8 +311,74 @@ func TestDetectDocker(t *testing.T) {
 	})
 }
 
+func TestDetectDockerWindowsPipes(t *testing.T) {
+	pipes := func(live ...string) DockerEnv {
+		set := map[string]bool{}
+		for _, s := range live {
+			set[s] = true
+		}
+		return DockerEnv{
+			Getenv: func(string) string { return "" },
+			Exists: func(string) bool { return true },
+			Dial: func(p string) error {
+				if set[p] {
+					return nil
+				}
+				return errors.New("refused")
+			},
+			GOOS: "windows",
+		}
+	}
+	t.Run("docker pipe is the default", func(t *testing.T) {
+		got, err := DetectDocker(pipes(windowsDockerPipe, windowsPodmanPipe))
+		if err != nil || got != windowsDockerPipe {
+			t.Fatalf("got %q, %v", got, err)
+		}
+	})
+	t.Run("podman machine pipe is found when docker is absent", func(t *testing.T) {
+		got, err := DetectDocker(pipes(windowsPodmanPipe))
+		if err != nil || got != windowsPodmanPipe {
+			t.Fatalf("got %q, %v", got, err)
+		}
+	})
+	t.Run("explicit DOCKER_HOST pipe comes first and keeps its scheme", func(t *testing.T) {
+		custom := "npipe:////./pipe/custom"
+		env := pipes(custom, windowsDockerPipe)
+		env.Getenv = func(k string) string {
+			if k == "DOCKER_HOST" {
+				return custom
+			}
+			return ""
+		}
+		if got, err := DetectDocker(env); err != nil || got != custom {
+			t.Fatalf("got %q, %v", got, err)
+		}
+	})
+	t.Run("tcp endpoints are still not candidates", func(t *testing.T) {
+		env := pipes()
+		env.Getenv = func(k string) string {
+			if k == "DOCKER_HOST" {
+				return "tcp://10.0.0.1:2375"
+			}
+			return ""
+		}
+		for _, c := range DockerSocketCandidates(env) {
+			if strings.HasPrefix(c, "tcp:") {
+				t.Fatalf("tcp candidate %q", c)
+			}
+		}
+	})
+	t.Run("other systems never try pipes", func(t *testing.T) {
+		env := pipes(windowsDockerPipe)
+		env.GOOS = "linux"
+		if _, err := DetectDocker(env); !errors.Is(err, ErrDockerUnreachable) {
+			t.Fatalf("err = %v", err)
+		}
+	})
+}
+
 func TestDockerFixMentionsPlatform(t *testing.T) {
-	for goos, want := range map[string]string{"darwin": "Docker Desktop", "linux": "systemctl"} {
+	for goos, want := range map[string]string{"darwin": "Docker Desktop", "linux": "systemctl", "windows": "Podman"} {
 		if got := DockerFix(goos, nil); !bytes.Contains([]byte(got), []byte(want)) {
 			t.Errorf("DockerFix(%q) = %q, want mention of %q", goos, got, want)
 		}

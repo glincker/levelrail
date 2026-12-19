@@ -201,7 +201,7 @@ func devChildEnv(base []string, c devEnvConfig) []string {
 		"APP_INGRESS_HTTP_REDIRECT=false",
 		"APP_PUBLIC_HOST=localhost",
 		"APP_ALLOW_INSECURE_LOGIN=true",
-		"APP_CONTAINER_RUNTIME_SOCKET=unix://"+c.DockerSock,
+		"APP_CONTAINER_RUNTIME_SOCKET="+runtimeEndpoint(c.DockerSock),
 	)
 }
 
@@ -628,4 +628,12 @@ func followCustomDevDir(defaultDir string) (string, bool) {
 		return dir, true
 	}
 	return "", false
+}
+
+// runtimeEndpoint gives the control plane an endpoint with a scheme; a bare path is a unix socket.
+func runtimeEndpoint(sock string) string {
+	if strings.Contains(sock, "://") {
+		return sock
+	}
+	return "unix://" + sock
 }

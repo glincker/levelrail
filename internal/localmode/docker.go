@@ -11,7 +11,14 @@ import (
 	"time"
 )
 
-const dockerDialTimeout = 2 * time.Second
+const (
+	dockerDialTimeout = 2 * time.Second
+	npipeScheme       = "npipe://"
+
+	// Engines on Windows listen on named pipes: Docker Desktop and Docker Engine, and Podman machine.
+	windowsDockerPipe = "npipe:////./pipe/docker_engine"
+	windowsPodmanPipe = "npipe:////./pipe/podman-machine-default"
+)
 
 // DockerEnv is the slice of the process environment socket detection reads.
 type DockerEnv struct {
@@ -25,8 +32,17 @@ type DockerEnv struct {
 func RealDockerEnv(goos string) DockerEnv {
 	return DockerEnv{
 		Getenv: os.Getenv,
-		Exists: func(p string) bool { _, err := os.Stat(p); return err == nil },
+		Exists: func(p string) bool {
+			if strings.HasPrefix(p, npipeScheme) {
+				return true
+			}
+			_, err := os.Stat(p)
+			return err == nil
+		},
 		Dial: func(p string) error {
+			if strings.HasPrefix(p, npipeScheme) {
+				return dialNamedPipe(p, dockerDialTimeout)
+			}
 			c, err := (&net.Dialer{Timeout: dockerDialTimeout}).DialContext(context.Background(), "unix", p)
 			if err != nil {
 				return err //nolint:wrapcheck // wrapped by the caller with the socket path
@@ -45,7 +61,12 @@ var ErrDockerUnreachable = errors.New("docker is not reachable")
 func DockerSocketCandidates(env DockerEnv) []string {
 	var out []string
 	add := func(p string) {
-		p = strings.TrimPrefix(strings.TrimSpace(p), "unix://")
+		p = strings.TrimSpace(p)
+		if strings.HasPrefix(p, npipeScheme) {
+			out = append(out, p)
+			return
+		}
+		p = strings.TrimPrefix(p, "unix://")
 		if p != "" && !strings.Contains(p, "://") {
 			out = append(out, p)
 		}
@@ -64,6 +85,10 @@ func DockerSocketCandidates(env DockerEnv) []string {
 		add(filepath.Join(xdg, "docker.sock"))
 	}
 	add("/var/run/docker.sock")
+	if env.GOOS == "windows" {
+		add(windowsDockerPipe)
+		add(windowsPodmanPipe)
+	}
 	return out
 }
 
@@ -91,6 +116,8 @@ func DockerFix(goos string, tried []string) string {
 		fix = "start Docker Desktop (or Colima / Rancher Desktop) and wait for the whale icon to settle"
 	case "linux":
 		fix = "start the daemon with 'sudo systemctl start docker' and make sure your user is in the docker group"
+	case "windows":
+		fix = "start Docker Desktop, Podman or Rancher Desktop and wait until it reports running"
 	default:
 		fix = "start Docker and make sure its socket is reachable"
 	}

@@ -147,3 +147,15 @@ func TestDevChildEnv(t *testing.T) {
 		t.Error("APP_DEV_MODE leaked into the child env")
 	}
 }
+
+func TestRuntimeEndpointKeepsSchemeAndDefaultsToUnix(t *testing.T) {
+	for in, want := range map[string]string{
+		"/var/run/docker.sock":           "unix:///var/run/docker.sock",
+		"npipe:////./pipe/docker_engine": "npipe:////./pipe/docker_engine",
+		"unix:///s.sock":                 "unix:///s.sock",
+	} {
+		if got := runtimeEndpoint(in); got != want {
+			t.Errorf("runtimeEndpoint(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
