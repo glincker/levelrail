@@ -8,6 +8,8 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"slices"
+	"sort"
 	"time"
 
 	"github.com/glincker/levelrail/internal/build"
@@ -273,21 +275,10 @@ func (rt *Router) handleDeploySpec(w http.ResponseWriter, r *http.Request) {
 		rt.logger.Info("api: deploy spec: build progress", slog.String("name", name), slog.String("service_key", serviceKey), slog.String("step", ev.Step), slog.Bool("completed", ev.Completed), slog.String("error", ev.Error))
 	}
 
-	var finalAdmit *admittedNames
-	defer func() {
-		if finalAdmit != nil {
-			finalAdmit.release()
-		}
-	}()
 	outcomes, err := rt.builder.DeploySpec(r.Context(), deploy.MultiRequest{
 		// Compose files add names the early checks never saw; the same checks run on the final set.
 		CheckServices: func(_ context.Context, names []string) error {
-			reason, adm := rt.checkFinalServiceNames(r, name, names)
-			if reason != "" {
-				return errors.New(reason)
-			}
-			finalAdmit = adm
-			return nil
+			return rt.checkFinalServiceNames(r, name, names)
 		},
 		AppName:           name,
 		Services:          req.Services,
@@ -301,6 +292,10 @@ func (rt *Router) handleDeploySpec(w http.ResponseWriter, r *http.Request) {
 	}, progress)
 	if err != nil {
 		rt.logger.Error("api: deploy spec failed", slog.String("error", err.Error()), slog.String("name", name))
+		if errors.Is(err, errFinalNamesInternal) {
+			rt.internalError(w, "api: deploy spec: check final service names failed", err, slog.String("name", name))
+			return
+		}
 		if errors.Is(err, deploy.ErrServicesRefused) {
 			writeError(w, http.StatusForbidden, err.Error())
 			return
@@ -420,31 +415,50 @@ func (rt *Router) ownerProjectOfApp(ctx context.Context, name string) string {
 	return owner.ProjectID
 }
 
+// errFinalNamesInternal marks a store failure during the final name check, which is a 500, not a refusal.
+var errFinalNamesInternal = errors.New("final service name check failed")
+
 // checkFinalServiceNames runs the authorize and admit gates on the names a deploy will really write.
-// It returns the refusal text, or the admitted set whose locks the caller releases after the deploy.
-func (rt *Router) checkFinalServiceNames(r *http.Request, appName string, names []string) (string, *admittedNames) {
-	rec := httptest.NewRecorder()
-	if !rt.authorizeServiceNames(rec, r, appName, names) {
-		return recordedErrorMessage(rec), nil
+// The name locks cover the checks only and are released before the build starts.
+func (rt *Router) checkFinalServiceNames(r *http.Request, appName string, names []string) error {
+	sorted := append([]string(nil), names...)
+	sort.Strings(sorted)
+	sorted = slices.Compact(sorted)
+	for _, n := range sorted {
+		defer lockAppName(n)()
 	}
-	for _, n := range names {
+	rec := httptest.NewRecorder()
+	if !rt.authorizeServiceNames(rec, r, appName, sorted) {
+		return recordedFinalNamesError(rec)
+	}
+	for _, n := range sorted {
 		if !rt.refuseDeniedNewName(rec, r, n) {
-			return recordedErrorMessage(rec), nil
+			return recordedFinalNamesError(rec)
+		}
+		if err := rt.admitNewServiceName(r.Context(), n); err != nil {
+			switch {
+			case errors.Is(err, spec.ErrReservedNamespace):
+				return errors.New("service name " + n + " is reserved")
+			case errors.Is(err, errAppNameTaken):
+				return errors.New("an app named " + n + " already exists")
+			default:
+				return fmt.Errorf("%w: %w", errFinalNamesInternal, err)
+			}
 		}
 	}
-	adm, ok := rt.admitServiceNames(rec, r, names)
-	if !ok {
-		return recordedErrorMessage(rec), nil
-	}
-	return "", adm
+	return nil
 }
 
-func recordedErrorMessage(rec *httptest.ResponseRecorder) string {
+func recordedFinalNamesError(rec *httptest.ResponseRecorder) error {
 	var body struct {
 		Error string `json:"error"`
 	}
+	msg := "service names refused"
 	if json.Unmarshal(rec.Body.Bytes(), &body) == nil && body.Error != "" {
-		return body.Error
+		msg = body.Error
 	}
-	return "service names refused"
+	if rec.Code >= http.StatusInternalServerError {
+		return fmt.Errorf("%w: %s", errFinalNamesInternal, msg)
+	}
+	return errors.New(msg)
 }

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/spec"
@@ -81,5 +82,27 @@ func TestPreviewMultiComposeExpansionFreshNamesDeploy(t *testing.T) {
 	}
 	if fb.multiCalls != 1 {
 		t.Errorf("multiCalls = %d, want 1", fb.multiCalls)
+	}
+}
+
+// TestPreviewMultiComposeHookTakesNoLocks checks the hook does not wait on a name another request holds.
+func TestPreviewMultiComposeHookTakesNoLocks(t *testing.T) {
+	rt, _, _, _ := setUpPreviewApp(t)
+	rt.builder = &namesBuilder{fakeBuilder: &fakeBuilder{tag: "img:sha"}, names: []string{"shop-pr-3-db"}}
+	unlock := lockAppName("shop-pr-3-db")
+	defer unlock()
+	gs := store.GitSource{Services: map[string]spec.Service{"stack": {}}}
+	done := make(chan error, 1)
+	go func() {
+		_, _, err := rt.deployPreviewMulti(context.Background(), "shop", "shop-pr-3", gs, "/tmp/src", "abc123", "", previewEnvVars{PRNumber: 3, Branch: "feat"})
+		done <- err
+	}()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatalf("err = %v", err)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("preview hook blocked on a held name lock")
 	}
 }

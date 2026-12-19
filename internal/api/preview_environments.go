@@ -587,12 +587,6 @@ func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName s
 	for _, k := range keys {
 		admittedNames[previewName+"-"+k] = true
 	}
-	var extraUnlocks []func()
-	defer func() {
-		for i := len(extraUnlocks) - 1; i >= 0; i-- {
-			extraUnlocks[i]()
-		}
-	}()
 
 	ctx, err = rt.previewSignatureScope(ctx, appName, appName+"-"+primaryKey)
 	if err != nil {
@@ -600,7 +594,7 @@ func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName s
 	}
 	outcomes, err := rt.builder.DeploySpec(ctx, deploy.MultiRequest{
 		AppName: previewName, Services: services, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepoBase: previewName, Preview: true, PreviewParent: appName, ProjectID: rt.ownerProjectOfApp(ctx, appName),
-		// Names are re-admitted after expansion; sizing of expanded names is TC-192.
+		// Read-only on purpose: locking here would break the sorted lock order. Sizing of expanded names is TC-192.
 		CheckServices: func(cctx context.Context, names []string) error {
 			sorted := append([]string(nil), names...)
 			sort.Strings(sorted)
@@ -614,7 +608,6 @@ func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName s
 				if admittedNames[n] {
 					continue
 				}
-				extraUnlocks = append(extraUnlocks, lockAppName(n))
 				if members[n] {
 					continue
 				}
