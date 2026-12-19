@@ -103,7 +103,7 @@ export function PhoneAppCard({ app }: { app: AppListEntry }) {
   const when = target.data ? formatRelativeTime(target.data.started_at) : ''
 
   return (
-    <li className="rounded-lg border border-border bg-card p-3">
+    <li className="rounded-lg bg-muted/40 p-3">
       <div className="flex items-start justify-between gap-3">
         <Link
           to="/apps/$name"

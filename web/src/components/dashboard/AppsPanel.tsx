@@ -47,8 +47,8 @@ function AppTile({ app, list }: { app: AppListEntry; list: boolean }) {
   return (
     <li
       className={cn(
-        'group/app relative flex items-center gap-3 rounded-lg border border-border bg-card p-3 transition-colors hover:bg-muted/50',
-        list && 'rounded-none border-x-0 border-t-0 last:border-b-0',
+        'group/app relative flex items-center gap-3 rounded-lg bg-muted/40 p-3 transition-colors hover:bg-muted/60',
+        list && 'rounded-none bg-transparent',
       )}
     >
       <AppLogo image={app.image} />

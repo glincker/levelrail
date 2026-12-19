@@ -1,3 +1,4 @@
+import { CARD_SURFACE } from '@/components/ui/card'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { TONE } from '../kit/tone'
@@ -16,7 +17,7 @@ export function Readout({
   tone?: Tone
 }) {
   return (
-    <div className="relative overflow-hidden rounded-xl border border-border bg-card p-3">
+    <div className={cn(CARD_SURFACE, 'relative overflow-hidden p-3')}>
       <span
         className={cn('absolute inset-x-0 top-0 h-0.5', TONE[tone].solid)}
         aria-hidden="true"

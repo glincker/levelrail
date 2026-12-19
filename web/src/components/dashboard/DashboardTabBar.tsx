@@ -103,7 +103,7 @@ export function DashboardTabBar({
               className={cn(
                 '-mb-px max-w-48 truncate border-b-2 px-3 py-2 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 active
-                  ? 'border-primary text-foreground'
+                  ? 'border-state-accent text-foreground'
                   : 'border-transparent text-muted-foreground hover:text-foreground',
               )}
             >

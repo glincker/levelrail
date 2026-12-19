@@ -1,3 +1,4 @@
+import { CARD_SURFACE } from '@/components/ui/card'
 import { useMemo, type ReactNode } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -94,8 +95,10 @@ function Kpi({
       </span>
     </>
   )
-  const frame =
-    'flex min-h-12 w-full flex-col justify-center gap-1 rounded-lg border border-border bg-card px-3 py-2 text-left'
+  const frame = cn(
+    CARD_SURFACE,
+    'flex min-h-12 w-full flex-col justify-center gap-1 px-3 py-2 text-left',
+  )
   return action ? (
     <button
       type="button"

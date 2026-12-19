@@ -1,3 +1,5 @@
+import { CARD_SURFACE } from '@/components/ui/card'
+import { cn } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
@@ -40,7 +42,7 @@ export function QuickstartCardView({
     <section
       id="quickstart"
       aria-label={t('quickstart.title')}
-      className="scroll-mt-20 space-y-2 rounded-lg border border-border bg-card p-3"
+      className={cn(CARD_SURFACE, 'scroll-mt-20 space-y-2 p-3')}
     >
       <div className="flex items-center gap-2">
         <h2 className="min-w-0 flex-1 text-sm font-semibold text-foreground">
