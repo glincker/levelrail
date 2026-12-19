@@ -2,6 +2,12 @@ import * as React from 'react'
 
 import { cn } from '@/lib/utils'
 
+/** Surface recipe shared by Card and card-looking buttons so they cannot drift. */
+export const CARD_SURFACE =
+  'rounded-(--glinr-radius-card) bg-card shadow-card ring-1 ring-foreground/10'
+export const CARD_SURFACE_INTERACTIVE =
+  'motion-safe:transition-[transform,box-shadow,background-color] motion-safe:duration-(--glinr-motion-base) motion-safe:ease-(--glinr-motion-ease) hover:shadow-card-hover'
+
 function Card({
   className,
   size = 'default',
@@ -21,11 +27,15 @@ function Card({
       data-variant={variant}
       data-interactive={interactive || undefined}
       className={cn(
-        'group/card flex flex-col gap-(--card-spacing) overflow-clip rounded-(--glinr-radius-card) bg-card py-(--card-spacing) text-sm text-card-foreground shadow-card ring-1 ring-foreground/10 [--card-spacing:var(--glinr-card-pad)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-(--glinr-radius-card) *:[img:last-child]:rounded-b-(--glinr-radius-card)',
+        CARD_SURFACE,
+        'group/card flex flex-col gap-(--card-spacing) overflow-clip py-(--card-spacing) text-sm text-card-foreground [--card-spacing:var(--glinr-card-pad)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-(--glinr-radius-card) *:[img:last-child]:rounded-b-(--glinr-radius-card)',
         variant === 'object' &&
           'shadow-[var(--glinr-elev-1),var(--glinr-layer-edge)]',
         interactive &&
-          'motion-safe:transition-[transform,box-shadow,background-color] motion-safe:duration-(--glinr-motion-base) motion-safe:ease-(--glinr-motion-ease) hover:shadow-card-hover data-[variant=object]:hover:shadow-[var(--glinr-elev-2),var(--glinr-layer-edge)]',
+          cn(
+            CARD_SURFACE_INTERACTIVE,
+            'data-[variant=object]:hover:shadow-[var(--glinr-elev-2),var(--glinr-layer-edge)]',
+          ),
         className,
       )}
       {...props}

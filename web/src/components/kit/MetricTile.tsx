@@ -2,7 +2,11 @@ import { Display } from '@/components/ui/typography'
 import { formatDeltaPercent } from '@/lib/deltaPercent'
 import type { ReactNode } from 'react'
 import { ArrowDownGlassIcon, ArrowUpGlassIcon } from '@thesvg/ui-react'
-import { Card } from '@/components/ui/card'
+import {
+  Card,
+  CARD_SURFACE,
+  CARD_SURFACE_INTERACTIVE,
+} from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import { AnimatedNumber } from './AnimatedNumber'
 import { InfoTip } from './InfoTip'
@@ -101,9 +105,7 @@ export function MetricTile({
   )
 
   const inner = 'relative h-full gap-2 px-4 text-left'
-  // A button cannot be a Card div, so it repeats the Card recipe by hand.
-  const buttonShell =
-    'flex flex-col rounded-(--glinr-radius-card) bg-card py-3 shadow-card ring-1 ring-foreground/10 hover:shadow-card-hover motion-safe:transition-shadow'
+  // A button cannot be a Card div, so it shares Card's surface constants.
 
   return (
     <div className="relative h-full" data-testid="metric-tile">
@@ -113,8 +115,9 @@ export function MetricTile({
           onClick={onClick}
           className={cn(
             inner,
-            buttonShell,
-            'w-full cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring/60',
+            CARD_SURFACE,
+            CARD_SURFACE_INTERACTIVE,
+            'flex w-full cursor-pointer flex-col py-3 outline-none focus-visible:ring-2 focus-visible:ring-state-accent',
           )}
         >
           {body}

@@ -44,7 +44,7 @@ export function ResourceTile({
 }) {
   return (
     <Card size="sm">
-      <CardContent>
+      <CardContent className="px-4">
         <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
           {icon}
           <span>{label}</span>
