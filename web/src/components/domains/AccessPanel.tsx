@@ -159,7 +159,7 @@ function Choices({ setup, onAdd }: { setup: AccessSetup; onAdd: () => void }) {
         <div
           role="group"
           aria-label={t(`mode.${option.mode}.name`)}
-          className="space-y-2 rounded-lg bg-muted/40 px-3 py-2 ring-1 ring-foreground/10 ring-inset"
+          className="space-y-2 rounded-lg bg-muted/40 px-3 py-2"
         >
           <div className="flex flex-wrap items-center gap-2">
             <p className="min-w-0 flex-1 text-xs text-muted-foreground">

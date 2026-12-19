@@ -76,7 +76,7 @@ function RecordRow({ record }: { record: DiagnoseRecord }) {
   const { t } = useTranslation('domains')
   const { copied, copy } = useCopyToClipboard()
   return (
-    <li className="flex items-center gap-2 rounded-md border border-border bg-muted/40 px-2 py-1.5 font-mono text-xs">
+    <li className="flex items-center gap-2 rounded-md bg-muted/40 px-2 py-1.5 font-mono text-xs">
       <span className="w-12 shrink-0 font-semibold">{record.type}</span>
       <span className="min-w-0 flex-1 break-all">{record.name}</span>
       <span className="min-w-0 flex-1 break-all">{record.value}</span>

@@ -118,7 +118,7 @@ export function DomainDetailPage({
       {slowUpstream ? (
         <p
           role="status"
-          className="rounded-lg border border-border bg-card px-4 py-2 text-sm"
+          className="rounded-lg bg-card px-4 py-2 text-sm shadow-card ring-1 ring-foreground/10"
         >
           {t('detail.slowUpstream', { ms: Math.round(slowUpstream.p95_ms) })}{' '}
           <Link
@@ -131,7 +131,7 @@ export function DomainDetailPage({
         </p>
       ) : null}
 
-      <header className="sticky top-2 z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg border border-border bg-card px-4 py-3 shadow-sm">
+      <header className="sticky top-2 z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg bg-card px-4 py-3 shadow-card ring-1 ring-foreground/10">
         <div className="min-w-0">
           <h1 className="truncate font-mono text-base font-semibold">
             {domain}

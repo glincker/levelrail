@@ -1,3 +1,4 @@
+import { Card } from '@/components/ui/card'
 import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ChevronDownGlassIcon } from '@thesvg/ui-react'
@@ -45,14 +46,14 @@ function CardShell({
   children: ReactNode
 }) {
   return (
-    <section className="rounded-lg border border-border bg-card p-4">
+    <Card className="px-(--card-spacing)">
       <SectionTitle as="h2" className="mb-3">
         {title}
       </SectionTitle>
       <CompactSettingsProvider value>
         <ul className="divide-y divide-border">{children}</ul>
       </CompactSettingsProvider>
-    </section>
+    </Card>
   )
 }
 
@@ -107,7 +108,7 @@ export function DeliveryCard({
   const open = chosen ?? active
   const panelId = `delivery-${domain}`
   return (
-    <section className="rounded-lg border border-border bg-card p-4">
+    <Card className="px-(--card-spacing)">
       <button
         type="button"
         aria-expanded={open}
@@ -155,6 +156,6 @@ export function DeliveryCard({
           </CompactSettingsProvider>
         </fieldset>
       </div>
-    </section>
+    </Card>
   )
 }

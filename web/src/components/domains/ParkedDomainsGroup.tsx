@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LinkGlassIcon, TrashGlassIcon } from '@thesvg/ui-react'
@@ -140,7 +141,12 @@ export function ParkedDomainsGroup() {
         {parked.map((p) => (
           <li
             key={p.domain}
-            className="flex flex-wrap items-center gap-2 px-3 py-2"
+            className={cn(
+              'flex flex-wrap items-center gap-2 border-l-2 px-3 py-2 hover:bg-muted/50',
+              selected.has(p.domain)
+                ? 'border-state-accent bg-state-selected'
+                : 'border-transparent',
+            )}
           >
             <RowSelectBox
               domain={p.domain}
