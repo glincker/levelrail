@@ -76,6 +76,8 @@ For each app in the source environment the clone creates a new app with the same
 | Dropped | Domains (one domain belongs to one service, assign with `--domain SOURCE=d1,d2`), host port pins, database attachments, git build sources (the clone deploys the source's current image), and node placement. |
 | Declared, no value | Secrets. Every secret key is declared on the clone with no value, like a new required secret. Add `--copy-secret-values` to copy real values, both per-app and shared. |
 
+Cloning an environment or copying env vars carries secret values, Vault references and registry credentials only for callers with `read:sensitive`, and only when asked (`--copy-secret-values` on a clone). Without it the registry credential is cleared and secrets are declared with no value.
+
 After the clone, the apps start deploying through the normal reconcile path. Check them with `levelrail-cli apps status NAME`, add domains with `apps domains add NAME DOMAIN`, set secrets with `apps secrets set NAME KEY VALUE`, and attach databases with `apps database set NAME --database-name DB`.
 
 The API is `GET /api/v1/environments/{id}/clone/preview?new_environment_name=NAME` and `POST /api/v1/environments/{id}/clone`:

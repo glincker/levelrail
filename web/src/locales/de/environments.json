@@ -151,7 +151,8 @@
       "action": {
         "add": "Hinzufuegen",
         "overwrite": "Ueberschreiben",
-        "skip": "Ueberspringen"
+        "skip": "Ueberspringen",
+        "declared": "Angelegt, ohne Wert"
       },
       "secretKept": "Geheimnis, bleibt versiegelt",
       "overwrite": "Vorhandene Schluessel ueberschreiben",

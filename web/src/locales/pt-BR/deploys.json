@@ -788,7 +788,19 @@
     "decided": "Esta solicitação já foi decidida ou expirou.",
     "body": "Solicitado por {{name}}. Nada muda até você escolher.",
     "later": "Mais tarde",
-    "close": "Fechar"
+    "close": "Fechar",
+    "app": "App",
+    "environment": "Ambiente",
+    "askedBy": "Solicitado por",
+    "changes": "Alterações",
+    "done": "Concluído",
+    "stepUpReason": "Aprovar um deploy de {{app}} exige uma verificação rápida de que é você.",
+    "change": {
+      "deploy": "Fazer deploy de {{image}}",
+      "promote": "Promover {{image}}",
+      "delete_app": "Excluir o app",
+      "restore_app": "Restaurar o app"
+    }
   },
   "approvalBanner": {
     "approved": "Aprovado: {{app}} agora aponta para {{image}}.",

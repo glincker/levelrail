@@ -159,3 +159,5 @@ levelrail-cli registry package-registries delete <id>
 ## Access
 
 Listing and reading usage needs `read`. Adding, testing and removing credentials needs `write:sensitive`. Credential values are never returned by the API.
+
+Attaching a registry credential to an app, or naming it in a deploy spec, needs `read:sensitive` on `registry-credential:<id>`. A refusal answers the same `registry_credential_not_found` as an unknown name. Team scoped members need an explicit IAM allow for that resource, their base abilities do not count. A team policy that allows `read:sensitive` on `*` or `registry-credential:*` grants every credential, so prefer listing credential ids. An app that already uses a credential keeps it on update.

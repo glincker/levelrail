@@ -156,6 +156,9 @@ func (rt *Router) handleDeploySpec(w http.ResponseWriter, r *http.Request) {
 			existingSvcs = append(existingSvcs, *svc)
 		}
 	}
+	if !rt.authorizeSpecRegistryCredentials(w, r, req.Services, existingSvcs) {
+		return
+	}
 	inlineSecrets := deploySpecInlineSecrets(req.Services)
 	// Inline secrets are stored before the deploy runs, so they satisfy a required key.
 	pendingBy := map[string][]string{}

@@ -151,7 +151,8 @@
       "action": {
         "add": "Ajouter",
         "overwrite": "Ecraser",
-        "skip": "Ignorer"
+        "skip": "Ignorer",
+        "declared": "Déclarée, sans valeur"
       },
       "secretKept": "Secret, reste scelle",
       "overwrite": "Ecraser les cles existantes",

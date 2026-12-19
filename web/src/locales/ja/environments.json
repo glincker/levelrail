@@ -150,7 +150,8 @@
       "action": {
         "add": "追加",
         "overwrite": "上書き",
-        "skip": "スキップ"
+        "skip": "スキップ",
+        "declared": "宣言のみ(値なし)"
       },
       "secretKept": "シークレットのまま保持",
       "overwrite": "既存のキーを上書きする",

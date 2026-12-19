@@ -776,7 +776,19 @@
     "decided": "此请求已处理或已过期。",
     "body": "由 {{name}} 发起。在你选择之前不会有任何变更。",
     "later": "稍后",
-    "close": "关闭"
+    "close": "关闭",
+    "app": "应用",
+    "environment": "环境",
+    "askedBy": "请求人",
+    "changes": "变更内容",
+    "done": "完成",
+    "stepUpReason": "批准 {{app}} 的部署前需要快速验证是你本人。",
+    "change": {
+      "deploy": "部署 {{image}}",
+      "promote": "提升 {{image}}",
+      "delete_app": "删除应用",
+      "restore_app": "恢复应用"
+    }
   },
   "approvalBanner": {
     "approved": "已批准:{{app}} 现在指向 {{image}}。",

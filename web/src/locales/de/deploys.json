@@ -782,7 +782,19 @@
     "decided": "Über diese Anfrage wurde bereits entschieden oder sie ist abgelaufen.",
     "body": "Angefragt von {{name}}. Erst Ihre Auswahl ändert etwas.",
     "later": "Später",
-    "close": "Schließen"
+    "close": "Schließen",
+    "app": "App",
+    "environment": "Umgebung",
+    "askedBy": "Angefragt von",
+    "changes": "Änderung",
+    "done": "Fertig",
+    "stepUpReason": "Das Genehmigen eines Deploys für {{app}} braucht eine kurze Bestätigung, dass Sie es sind.",
+    "change": {
+      "deploy": "{{image}} deployen",
+      "promote": "{{image}} promoten",
+      "delete_app": "Die App löschen",
+      "restore_app": "Die App wiederherstellen"
+    }
   },
   "approvalBanner": {
     "approved": "Genehmigt: {{app}} zielt jetzt auf {{image}}.",

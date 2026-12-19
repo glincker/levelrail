@@ -22,6 +22,8 @@ const (
 	refKindModel       refKind = "model"
 	refKindAssetBucket refKind = "asset_bucket"
 	refKindStaticSite  refKind = "static_site"
+	// refKindRegistryCredential is a registry credential id; credentials are instance owned.
+	refKindRegistryCredential refKind = "registry_credential" //nolint:gosec // kind label, not a credential
 )
 
 // resourceRef is a resource a request names in its body or query rather
@@ -31,14 +33,17 @@ type resourceRef struct {
 	id   string
 }
 
-func appRef(name string) resourceRef            { return resourceRef{refKindApp, name} }
-func databaseRef(name string) resourceRef       { return resourceRef{refKindDatabase, name} }
-func environmentRef(id string) resourceRef      { return resourceRef{refKindEnvironment, id} }
-func nodeRef(id string) resourceRef             { return resourceRef{refKindNode, id} }
-func modelRef(name string) resourceRef          { return resourceRef{refKindModel, name} }
-func projectRef(id string) resourceRef          { return resourceRef{refKindProject, id} }
-func assetBucketRef(id string) resourceRef      { return resourceRef{refKindAssetBucket, id} }
-func staticSiteRef(name string) resourceRef     { return resourceRef{refKindStaticSite, name} }
+func appRef(name string) resourceRef        { return resourceRef{refKindApp, name} }
+func databaseRef(name string) resourceRef   { return resourceRef{refKindDatabase, name} }
+func environmentRef(id string) resourceRef  { return resourceRef{refKindEnvironment, id} }
+func nodeRef(id string) resourceRef         { return resourceRef{refKindNode, id} }
+func modelRef(name string) resourceRef      { return resourceRef{refKindModel, name} }
+func projectRef(id string) resourceRef      { return resourceRef{refKindProject, id} }
+func assetBucketRef(id string) resourceRef  { return resourceRef{refKindAssetBucket, id} }
+func staticSiteRef(name string) resourceRef { return resourceRef{refKindStaticSite, name} }
+func registryCredentialRef(id string) resourceRef {
+	return resourceRef{refKindRegistryCredential, id}
+}
 func appRefs(names []string) []resourceRef      { return mapRefs(names, appRef) }
 func databaseRefs(names []string) []resourceRef { return mapRefs(names, databaseRef) }
 
@@ -190,6 +195,20 @@ func (rt *Router) refAllowed(ctx context.Context, c *refCaller, ability string, 
 			return false, nil
 		}
 		return authorizeResource(c.abilities, c.policies, ability, "model:"+ref.id), nil
+	case refKindRegistryCredential:
+		// Instance owned: a team scoped caller needs an explicit IAM allow, base abilities do not count.
+		if !c.teamsLoaded {
+			teams, err := rt.principalTeamScope(ctx, c.principalType, c.principalID)
+			if err != nil {
+				return false, err
+			}
+			c.teams, c.teamsLoaded = teams, true
+		}
+		if c.teams != nil && !c.teams.instance {
+			matched, allowed := evaluatePolicies(c.policies, ability, "registry-credential:"+ref.id)
+			return matched && allowed, nil
+		}
+		return authorizeResource(c.abilities, c.policies, ability, "registry-credential:"+ref.id), nil
 	case refKindEnvironment:
 		return rt.environmentRefAllowed(ctx, c, ability, ref.id)
 	case refKindProject:

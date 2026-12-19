@@ -151,7 +151,8 @@
       "action": {
         "add": "Anadir",
         "overwrite": "Sobrescribir",
-        "skip": "Omitir"
+        "skip": "Omitir",
+        "declared": "Declarada, sin valor"
       },
       "secretKept": "Secreto, sigue sellado",
       "overwrite": "Sobrescribir claves que ya existen",

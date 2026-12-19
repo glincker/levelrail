@@ -151,7 +151,8 @@
       "action": {
         "add": "Adicionar",
         "overwrite": "Sobrescrever",
-        "skip": "Ignorar"
+        "skip": "Ignorar",
+        "declared": "Declarada, sem valor"
       },
       "secretKept": "Segredo, continua selado",
       "overwrite": "Sobrescrever chaves que ja existem",

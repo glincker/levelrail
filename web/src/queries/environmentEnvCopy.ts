@@ -5,7 +5,7 @@ import { ApiError, readErrorMessage } from '../lib/apiError'
 import { environmentCompareKeys } from './environmentCompare'
 import { useApiMutation } from './useApiMutation'
 
-export type EnvCopyAction = 'add' | 'overwrite' | 'skip'
+export type EnvCopyAction = 'add' | 'overwrite' | 'skip' | 'declared'
 
 export interface EnvCopyResult {
   key: string

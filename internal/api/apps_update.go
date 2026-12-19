@@ -167,7 +167,7 @@ func (rt *Router) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 	// Looked up before ports and quota are reserved, so a slow registry holds neither.
 	credentialID := existing.RegistryCredentialID
 	if sent["registry_credential"] {
-		id, credOK := rt.resolveCreateRegistryCredential(w, r, req.RegistryCredential)
+		id, credOK := rt.resolveCreateRegistryCredential(w, r, req.RegistryCredential, existing.RegistryCredentialID)
 		if !credOK {
 			return
 		}

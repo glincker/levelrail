@@ -776,7 +776,19 @@
     "decided": "このリクエストはすでに処理されたか、期限切れです。",
     "body": "{{name}} がリクエストしました。選択するまで何も変わりません。",
     "later": "後で",
-    "close": "閉じる"
+    "close": "閉じる",
+    "app": "アプリ",
+    "environment": "環境",
+    "askedBy": "依頼者",
+    "changes": "変更内容",
+    "done": "完了",
+    "stepUpReason": "{{app}} のデプロイを承認するには、本人確認が必要です。",
+    "change": {
+      "deploy": "{{image}} をデプロイ",
+      "promote": "{{image}} をプロモート",
+      "delete_app": "アプリを削除",
+      "restore_app": "アプリを復元"
+    }
   },
   "approvalBanner": {
     "approved": "承認しました: {{app}} は {{image}} を対象にするようになりました。",

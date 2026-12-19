@@ -782,7 +782,19 @@
     "decided": "This request has already been decided or has expired.",
     "body": "Requested by {{name}}. Nothing changes until you choose.",
     "later": "Later",
-    "close": "Close"
+    "close": "Close",
+    "app": "App",
+    "environment": "Environment",
+    "askedBy": "Asked by",
+    "changes": "Changes",
+    "done": "Done",
+    "stepUpReason": "Approving a deploy to {{app}} needs a quick check that it is you.",
+    "change": {
+      "deploy": "Deploy {{image}}",
+      "promote": "Promote {{image}}",
+      "delete_app": "Delete the app",
+      "restore_app": "Restore the app"
+    }
   },
   "approvalBanner": {
     "approved": "Approved: {{app}} now targets {{image}}.",

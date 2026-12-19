@@ -150,7 +150,8 @@
       "action": {
         "add": "新增",
         "overwrite": "覆盖",
-        "skip": "跳过"
+        "skip": "跳过",
+        "declared": "已声明,无值"
       },
       "secretKept": "机密,保持密封",
       "overwrite": "覆盖已存在的键",

@@ -782,7 +782,19 @@
     "decided": "Esta solicitud ya se resolvió o ha caducado.",
     "body": "Solicitado por {{name}}. Nada cambia hasta que elijas.",
     "later": "Más tarde",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "app": "App",
+    "environment": "Entorno",
+    "askedBy": "Solicitado por",
+    "changes": "Cambios",
+    "done": "Listo",
+    "stepUpReason": "Aprobar un despliegue de {{app}} requiere una comprobación rápida de que eres tú.",
+    "change": {
+      "deploy": "Desplegar {{image}}",
+      "promote": "Promover {{image}}",
+      "delete_app": "Eliminar la app",
+      "restore_app": "Restaurar la app"
+    }
   },
   "approvalBanner": {
     "approved": "Aprobado: {{app}} ahora apunta a {{image}}.",

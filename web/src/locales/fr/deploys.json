@@ -788,7 +788,19 @@
     "decided": "Cette demande a déjà été traitée ou a expiré.",
     "body": "Demandé par {{name}}. Rien ne change avant votre choix.",
     "later": "Plus tard",
-    "close": "Fermer"
+    "close": "Fermer",
+    "app": "App",
+    "environment": "Environnement",
+    "askedBy": "Demandé par",
+    "changes": "Modifications",
+    "done": "Terminé",
+    "stepUpReason": "Approuver un déploiement de {{app}} demande une vérification rapide de votre identité.",
+    "change": {
+      "deploy": "Déployer {{image}}",
+      "promote": "Promouvoir {{image}}",
+      "delete_app": "Supprimer l'app",
+      "restore_app": "Restaurer l'app"
+    }
   },
   "approvalBanner": {
     "approved": "Approuvé : {{app}} cible désormais {{image}}.",

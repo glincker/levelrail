@@ -151,7 +151,8 @@
       "action": {
         "add": "Add",
         "overwrite": "Overwrite",
-        "skip": "Skip"
+        "skip": "Skip",
+        "declared": "Declared, no value"
       },
       "secretKept": "Secret, stays sealed",
       "overwrite": "Overwrite keys that already exist",
