@@ -336,7 +336,7 @@ func (rt *Router) enqueuePolledHead(ctx context.Context, name string, gs store.G
 		return rt.gitRel.NoteGitSourceHead(ctx, name, head, time.Now(), false)
 	}
 	hr := deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: head, CommitLabel: head, CommitSHA: head, Before: before, Branch: gs.Branch}
-	if held, _ := rt.holdIfFrozen(ctx, name, hr, name+":"+head); held {
+	if held, _ := rt.holdIfFrozen(ctx, name, hr, name+":"+head, store.DeployAttemptSourcePoll); held {
 		return rt.gitRel.NoteGitSourceHead(ctx, name, head, time.Now(), false)
 	}
 	if handled, _, _ := rt.holdIfProtected(ctx, name, hr, name+":"+head, store.DeployAttemptSourcePoll, SystemApprovalActor); handled {

@@ -247,8 +247,9 @@ func freezeOverrideNoteFrom(ctx context.Context) string {
 	return note
 }
 
-// holdIfFrozen parks an automatic git deploy during a freeze window.
-func (rt *Router) holdIfFrozen(ctx context.Context, name string, req deploy.HeldRequest, image string) (bool, string) {
+// holdIfFrozen parks an automatic git deploy during a freeze window. origin is required: it and the
+// caller's actor are stored so the release after the window knows who started the deploy.
+func (rt *Router) holdIfFrozen(ctx context.Context, name string, req deploy.HeldRequest, image, origin string) (bool, string) {
 	// A lock refuses the push instead of holding it, so an unlock never replays it; a saved override does not apply.
 	if rt.emergencyLockedNow(ctx) {
 		return true, "refused: deploys are locked by an emergency lock, push again after it is lifted\n"
@@ -265,6 +266,10 @@ func (rt *Router) holdIfFrozen(ctx context.Context, name string, req deploy.Held
 			rt.logger.Error("api: check deploy freeze failed", slog.String("error", err.Error()), slog.String("name", name))
 		}
 		return false, ""
+	}
+	req.Origin = origin
+	if actor, ok := gitDeployActorFrom(ctx); ok {
+		req.RequestedByType, req.RequestedBy, req.RequestedByName = actor.Type, actor.ID, actor.Name
 	}
 	id, err := deploy.HoldDeploy(ctx, rt.deploySafety, name, image, store.DeployAttemptSourceWebhook, req, status)
 	if err != nil {

@@ -441,7 +441,7 @@ func (rt *Router) deployReleaseTag(ctx context.Context, name string, gs store.Gi
 			return http.StatusOK, fmt.Sprintf("ignored: commit %s is already %s\n", webhookShortSHA(pinned), state)
 		}
 	}
-	if held, msg := rt.holdIfFrozen(ctx, name, deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: ref, CommitLabel: label}, name+":"+label); held {
+	if held, msg := rt.holdIfFrozen(ctx, name, deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: ref, CommitLabel: label}, name+":"+label, store.DeployAttemptSourceWebhook); held {
 		return http.StatusAccepted, msg
 	}
 	tagReq := deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: ref, CommitLabel: label}

@@ -141,7 +141,7 @@ func (rt *Router) admitPushCheckLocked(ctx context.Context, name string, ev webh
 
 func (rt *Router) admitPushHoldLocked(ctx context.Context, name string, ev webhook.PushEvent) (int, string, bool) {
 	hr := deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: ev.After, CommitLabel: ev.After, CommitSHA: ev.After, Before: ev.Before, CommitAt: ev.HeadCommitAt}
-	if held, msg := rt.holdIfFrozen(ctx, name, hr, name+":"+ev.After); held {
+	if held, msg := rt.holdIfFrozen(ctx, name, hr, name+":"+ev.After, store.DeployAttemptSourceWebhook); held {
 		return http.StatusAccepted, msg, true
 	}
 	if handled, status, msg := rt.holdIfProtected(ctx, name, hr, name+":"+ev.After, store.DeployAttemptSourceWebhook, SystemApprovalActor); handled {

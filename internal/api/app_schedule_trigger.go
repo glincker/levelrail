@@ -86,17 +86,13 @@ func (rt *Router) triggerGitDeploy(ctx context.Context, serviceName, branch, sou
 // and freeze releases replay it through the normal path. The hold is filed under the person who started it.
 func (rt *Router) holdGitDeploy(ctx context.Context, name, branch, sha, source string) (bool, string, error) {
 	hr := deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: sha, CommitLabel: sha, CommitSHA: sha, Branch: branch, BuildArgs: extraBuildArgsFrom(ctx), FreezeNote: freezeOverrideNoteFrom(ctx)}
-	hr.Origin = source
-	if actor, ok := gitDeployActorFrom(ctx); ok {
-		hr.RequestedByType, hr.RequestedBy, hr.RequestedByName = actor.Type, actor.ID, actor.Name
-	}
 	if source == store.DeployAttemptSourceSchedule {
 		// Nobody is watching a schedule fire, so an unreadable freeze blocks it.
 		if _, _, err := rt.freezeCheck(ctx, name); err != nil {
 			return true, "", err
 		}
 	}
-	if held, msg := rt.holdIfFrozen(ctx, name, hr, name+":"+sha); held {
+	if held, msg := rt.holdIfFrozen(ctx, name, hr, name+":"+sha, source); held {
 		if strings.HasPrefix(msg, "refused:") {
 			return true, "", errors.New(strings.TrimSpace(msg))
 		}

@@ -13,6 +13,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/store"
+	"github.com/glincker/levelrail/internal/webhook"
 )
 
 // TestImportBundleReplaceProtected checks a replacing import cannot redeploy
@@ -287,5 +288,50 @@ func TestSupersedeHeldDeploysBeforeKeepsNewer(t *testing.T) {
 	rt.supersedeHeldDeploys(ctx, "web")
 	if p, _ := db.ListDeployApprovals(ctx, store.DeployApprovalStatusPending, "web"); len(p) != 0 {
 		t.Fatalf("pending = %+v, want none after a plain supersede", p)
+	}
+}
+
+// The real push, poll and lost-image hold paths record a system origin, so their freeze release gets an approval.
+func TestFreezeReleaseAutomaticPathsFileUnderSystem(t *testing.T) {
+	sha := strings.Repeat("f", 40)
+	paths := map[string]func(rt *Router){
+		"push webhook": func(rt *Router) {
+			if s, _, _ := rt.admitGitPush(context.Background(), "web", webhook.PushEvent{After: sha, Ref: "refs/heads/main"}); s != http.StatusAccepted {
+				t.Fatalf("admitGitPush status = %d", s)
+			}
+		},
+		"lost image rebuild": func(rt *Router) {
+			cur := store.DeployCursor{}
+			rt.enqueueLostImageRebuild(context.Background(), store.DesiredService{Name: "web"}, store.DeployAttempt{ID: "att_b", CommitSHA: sha, Image: "web:f", Source: store.DeployAttemptSourceManual}, cur, "fffffff")
+		},
+	}
+	for name, run := range paths {
+		t.Run(name, func(t *testing.T) {
+			rt, db, _ := freezeHeldGitRouter(t)
+			run(rt)
+			if n, err := freezeReleaser(rt, db).ReleaseDue(context.Background()); err != nil || n != 1 {
+				t.Fatalf("ReleaseDue() = %d, %v", n, err)
+			}
+			pending, err := db.ListDeployApprovals(context.Background(), store.DeployApprovalStatusPending, "web")
+			if err != nil || len(pending) != 1 || pending[0].RequestedBy != SystemApprovalActor.ID {
+				t.Fatalf("approvals = %+v, %v; want one under system", pending, err)
+			}
+		})
+	}
+}
+
+// A PR comment deploy held by a freeze files under the commenter on release.
+func TestFreezeReleasePRCommentFilesUnderCommenter(t *testing.T) {
+	rt, db, _ := freezeHeldGitRouter(t)
+	ctx := withGitDeployActor(context.Background(), ApprovalActor{Type: "pr_comment", ID: "octo", Name: "octo"})
+	if msg, err := rt.triggerGitDeploy(ctx, "web", "main", store.DeployAttemptSourcePRComment); err != nil || !strings.HasPrefix(msg, "held:") {
+		t.Fatalf("triggerGitDeploy() = %q, %v", msg, err)
+	}
+	if n, err := freezeReleaser(rt, db).ReleaseDue(context.Background()); err != nil || n != 1 {
+		t.Fatalf("ReleaseDue() = %d, %v", n, err)
+	}
+	pending, err := db.ListDeployApprovals(context.Background(), store.DeployApprovalStatusPending, "web")
+	if err != nil || len(pending) != 1 || pending[0].RequestedBy != "octo" || pending[0].RequestedByType != "pr_comment" {
+		t.Fatalf("approvals = %+v, %v; want one under the commenter", pending, err)
 	}
 }

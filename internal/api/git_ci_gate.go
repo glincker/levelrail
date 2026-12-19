@@ -598,7 +598,7 @@ func (rt *Router) startGatedBranchDeploy(ctx context.Context, name string, gs st
 		name: name, gs: gs, gateSHA: sha, sha: sha, label: webhookShortSHA(sha), source: source, ref: gateRef(gs.Branch),
 		run: func(c context.Context) {
 			hr := gatedBranchHeldRequest(c, gs, sha)
-			if held, _ := rt.holdIfFrozen(c, name, hr, name+":"+sha); held {
+			if held, _ := rt.holdIfFrozen(c, name, hr, name+":"+sha, source); held {
 				return
 			}
 			queued, _, release := rt.queueIfBusy(c, name, gs, hr, name+":"+sha)

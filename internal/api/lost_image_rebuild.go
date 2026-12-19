@@ -220,7 +220,7 @@ func (rt *Router) enqueueLostImageRebuild(ctx context.Context, desired store.Des
 		Kind: deploy.HeldKindGit, CheckoutRef: built.CommitSHA, CommitLabel: built.CommitSHA, CommitSHA: built.CommitSHA,
 		Branch: built.Branch, Before: cursor.Before, CommitAt: cursor.CommitAt,
 	}
-	if held, msg := rt.holdIfFrozen(ctx, desired.Name, hr, built.Image); held {
+	if held, msg := rt.holdIfFrozen(ctx, desired.Name, hr, built.Image, lostImageRebuildOrigin(built.Source)); held {
 		return "A rebuild of commit " + short + " is " + strings.TrimSpace(msg)
 	}
 	if handled, _, msg := rt.holdIfProtected(ctx, desired.Name, hr, built.Image, built.Source, SystemApprovalActor); handled {
@@ -258,4 +258,12 @@ func (rt *Router) noteLostImage(ctx context.Context, desired store.DesiredServic
 	}); err != nil {
 		rt.logger.Warn("api: lost image: record event failed", slog.String("name", desired.Name), slog.String("error", err.Error()))
 	}
+}
+
+// lostImageRebuildOrigin is the system origin of a rebuild, so a person's original deploy does not make it look person-started.
+func lostImageRebuildOrigin(source string) string {
+	if isSystemDeployOrigin(source) {
+		return source
+	}
+	return store.DeployAttemptSourcePoll
 }

@@ -170,10 +170,10 @@ func TestFreezeOverrideNote_SkipsHoldIfFrozen(t *testing.T) {
 		t.Fatal(err)
 	}
 	ctx := withFreezeOverrideNote(context.Background(), "FreezeOverride: hotfix")
-	if held, _ := rt.holdIfFrozen(ctx, "web", deploy.HeldRequest{Kind: deploy.HeldKindGit}, "web:x"); held {
+	if held, _ := rt.holdIfFrozen(ctx, "web", deploy.HeldRequest{Kind: deploy.HeldKindGit}, "web:x", store.DeployAttemptSourceWebhook); held {
 		t.Fatal("an accepted override must not be parked by holdIfFrozen")
 	}
-	if held, _ := rt.holdIfFrozen(context.Background(), "web", deploy.HeldRequest{Kind: deploy.HeldKindGit}, "web:x"); !held {
+	if held, _ := rt.holdIfFrozen(context.Background(), "web", deploy.HeldRequest{Kind: deploy.HeldKindGit}, "web:x", store.DeployAttemptSourceWebhook); !held {
 		t.Fatal("without an override the frozen deploy must be held")
 	}
 }

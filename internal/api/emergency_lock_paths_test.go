@@ -55,7 +55,7 @@ func TestEmergencyLock_SavedOverridesDoNotApply(t *testing.T) {
 	admin := loginTestSession(t, rt, db)
 	lockInstance(t, rt, admin)
 	ctx := withFreezeOverrideNote(context.Background(), "FreezeOverride: earlier")
-	held, msg := rt.holdIfFrozen(ctx, "web", deploy.HeldRequest{Kind: deploy.HeldKindGit}, "web:abc")
+	held, msg := rt.holdIfFrozen(ctx, "web", deploy.HeldRequest{Kind: deploy.HeldKindGit}, "web:abc", store.DeployAttemptSourceWebhook)
 	if !held || !strings.Contains(msg, "refused") {
 		t.Fatalf("override pushed a deploy through the lock: %v %q", held, msg)
 	}
