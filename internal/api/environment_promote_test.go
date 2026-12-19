@@ -5,9 +5,11 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -134,5 +136,55 @@ func TestBulkEnvironmentPromoteIdempotencyKeyReplays(t *testing.T) {
 	}
 	if second.Header().Get(headerIdempotentReplayed) != "true" || second.Body.String() != first.Body.String() {
 		t.Fatalf("second call must replay the first result, got %q", second.Body.String())
+	}
+}
+
+func TestBulkEnvironmentPromoteAuditsSoakOverride(t *testing.T) {
+	t.Setenv("APP_PROMOTE_MIN_HEALTHY_DURATION", "1h")
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	seedBulkPromoteFixture(t, db)
+	ctx := context.Background()
+	if err := db.UpsertConditions(ctx, applicationControllerName("web-staging"), []reconcile.Condition{{Type: "Ready", Status: reconcile.ConditionTrue}}); err != nil {
+		t.Fatalf("seed conditions: %v", err)
+	}
+	path := "/api/v1/projects/proj_1/environments/promote"
+	rec := bulkPromoteRequest(t, rt, cookie, http.MethodPost, path, `{"from":"env_stg","to":"env_prod","confirm":true}`)
+	if rec.Code != http.StatusAccepted || !strings.Contains(rec.Body.String(), bulkPromoteBlocked) {
+		t.Fatalf("without override = %d %s, want the row blocked on the soak", rec.Code, rec.Body.String())
+	}
+	rec = bulkPromoteRequest(t, rt, cookie, http.MethodPost, path, `{"from":"env_stg","to":"env_prod","confirm":true,"override_soak":true}`)
+	if rec.Code != http.StatusAccepted || !strings.Contains(rec.Body.String(), bulkPromotePending) {
+		t.Fatalf("override = %d %s", rec.Code, rec.Body.String())
+	}
+	entries, err := db.ListAuditEntries(ctx, 50, nil, store.AuditEntryFilter{})
+	if err != nil {
+		t.Fatalf("audit: %v", err)
+	}
+	for _, e := range entries {
+		if e.Action == promoteSoakOverrideAction {
+			return
+		}
+	}
+	t.Errorf("no %s audit entry for the bulk override", promoteSoakOverrideAction)
+}
+
+func TestBulkEnvironmentPromoteBlocksOnEnvContract(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	seedBulkPromoteFixture(t, db)
+	requireEnvKeyFor(t, db, "web-production", "NEED_ME")
+	setEnvContractMode(rt, db, "block")
+
+	rec := bulkPromoteRequest(t, rt, cookie, http.MethodPost, "/api/v1/projects/proj_1/environments/promote", `{"from":"env_stg","to":"env_prod","confirm":true}`)
+	if rec.Code != http.StatusAccepted {
+		t.Fatalf("promote = %d %s", rec.Code, rec.Body.String())
+	}
+	var res environmentPromoteResult
+	if err := json.Unmarshal(rec.Body.Bytes(), &res); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if res.Pending != 0 || len(res.Apps) != 1 || res.Apps[0].Status != bulkPromoteBlocked || !strings.Contains(res.Apps[0].Reason, "NEED_ME") {
+		t.Fatalf("result = %+v, want the row blocked naming NEED_ME", res)
 	}
 }

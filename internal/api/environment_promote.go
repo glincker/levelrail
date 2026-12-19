@@ -6,6 +6,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"net/http/httptest"
 	"sort"
 	"strings"
 
@@ -292,6 +293,13 @@ func (rt *Router) handleEnvironmentPromote(w http.ResponseWriter, r *http.Reques
 			out.Apps = append(out.Apps, row)
 			continue
 		}
+		contractReason, contractDone := rt.bulkContractGate(r, src, dst, req.IncludeEnv)
+		if contractReason != "" {
+			row.Status, row.Reason = bulkPromoteBlocked, contractReason
+			out.Apps = append(out.Apps, row)
+			continue
+		}
+		soakUnmet := rt.bulkSoakOverridden(r, req, src)
 		if plan.to.Protected {
 			snapshot, err := promoteEnvSnapshot(src, dst, req.IncludeEnv)
 			if err != nil {
@@ -304,6 +312,10 @@ func (rt *Router) handleEnvironmentPromote(w http.ResponseWriter, r *http.Reques
 			}
 			row.Status = bulkPromotePending
 			out.Pending++
+			contractDone()
+			if soakUnmet != nil {
+				rt.auditPromoteSoakOverride(r, src.Name, dst.Name, *soakUnmet)
+			}
 		} else if updated, err := rt.applyBulkPromote(r, req, src, dst); err != nil {
 			rt.logger.Warn("api: bulk promote: apply failed", slog.String("source", src.Name), slog.String("target", dst.Name), slog.String("error", err.Error()))
 			row.Status, row.Reason = bulkPromoteFailed, "promotion failed; see the app's deploys"
@@ -311,6 +323,10 @@ func (rt *Router) handleEnvironmentPromote(w http.ResponseWriter, r *http.Reques
 			row.Status = bulkPromotePromoted
 			out.Promoted++
 			recorded = append(recorded, promotionApp(src, dst, updated, bulkPromotePromoted))
+			contractDone()
+			if soakUnmet != nil {
+				rt.auditPromoteSoakOverride(r, src.Name, dst.Name, *soakUnmet)
+			}
 		}
 		out.Apps = append(out.Apps, row)
 	}
@@ -319,6 +335,39 @@ func (rt *Router) handleEnvironmentPromote(w http.ResponseWriter, r *http.Reques
 		rt.nudgeReconciler()
 	}
 	writeJSON(w, http.StatusAccepted, out)
+}
+
+// bulkContractGate runs the same env contract guard as a single promote on the
+// target, with the env the promotion would apply. A refusal returns its message.
+func (rt *Router) bulkContractGate(r *http.Request, src, dst store.DesiredService, includeEnv bool) (string, func()) {
+	gateTarget := envContractTarget(&dst)
+	if includeEnv {
+		applyPromoteEnv(gateTarget, src, buildPromoteDiff(src, dst))
+	}
+	rec := httptest.NewRecorder()
+	done, ok := rt.envContractDeployGuard(rec, r, gateTarget, true)
+	if ok {
+		return "", done
+	}
+	var body struct {
+		Error string `json:"error"`
+	}
+	if json.Unmarshal(rec.Body.Bytes(), &body) != nil || body.Error == "" {
+		body.Error = envContractUnreadableMessage
+	}
+	return body.Error, nil
+}
+
+// bulkSoakOverridden returns the unmet soak a pair is promoting past, or nil.
+func (rt *Router) bulkSoakOverridden(r *http.Request, req environmentPromoteRequest, src store.DesiredService) *PromoteSoak {
+	if !req.OverrideSoak {
+		return nil
+	}
+	soak, err := rt.promoteSoak(r.Context(), src.Name)
+	if err != nil || soak == nil || soak.RemainingSeconds <= 0 {
+		return nil
+	}
+	return soak
 }
 
 func pairByNames(pairs [][2]store.DesiredService, source string) (store.DesiredService, store.DesiredService) {
