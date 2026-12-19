@@ -75,12 +75,19 @@ func (b rotationBackend) AppState(ctx context.Context, app string) (bool, bool, 
 	return true, svc.Suspended, nil
 }
 
-// AppCreatedAt is the app row's creation time, zero when unknown.
+// AppCreatedAt is the creation time of the app the service belongs to, zero when unknown.
 func (b rotationBackend) AppCreatedAt(ctx context.Context, app string) (time.Time, error) {
-	if b.rt.appGroups == nil {
+	g, ok := b.rt.appGroups.(interface {
+		GetApp(ctx context.Context, id string) (store.App, error)
+	})
+	if !ok {
 		return time.Time{}, nil
 	}
-	a, err := b.rt.appGroups.GetAppByName(ctx, app)
+	svc, err := b.rt.apps.GetDesiredService(ctx, app)
+	if err != nil || svc.AppID == "" {
+		return time.Time{}, nil
+	}
+	a, err := g.GetApp(ctx, svc.AppID)
 	if err != nil || a.CreatedAt == "" {
 		return time.Time{}, nil
 	}
