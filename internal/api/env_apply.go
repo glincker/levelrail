@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"io"
 	"log/slog"
 	"maps"
 	"net/http"
@@ -58,12 +57,9 @@ func (rt *Router) handleApplyEnvPlan(w http.ResponseWriter, r *http.Request) {
 	if rt.refuseIfProtected(w, r, name) {
 		return
 	}
-	var req envApplyRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxDecodeBodyBytes)).Decode(&req); errors.Is(err, io.EOF) {
-		writeError(w, http.StatusBadRequest, envApplyEmptyMsg)
-		return
-	} else if err != nil {
-		writeError(w, http.StatusBadRequest, msgInvalidRequestBody)
+	// An empty body decodes to an empty plan, which validation answers with the apply-pending hint.
+	req, ok := decodeJSON[envApplyRequest](w, r, maxDecodeBodyBytes, decodeAllowEmpty())
+	if !ok {
 		return
 	}
 	if msg := validateEnvPlan(req); msg != "" {
