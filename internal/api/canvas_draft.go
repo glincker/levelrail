@@ -185,7 +185,7 @@ func (rt *Router) canvasDraftProject(w http.ResponseWriter, r *http.Request) (st
 	if !rt.authorizeRefs(w, r, ability, notFoundAs(http.StatusNotFound, "project not found"), projectRef(id)) {
 		return "", false
 	}
-	if _, err := rt.projects.GetProject(r.Context(), id); errors.Is(err, store.ErrProjectNotFound) {
+	if _, err := rt.requestProject(r, id); errors.Is(err, store.ErrProjectNotFound) {
 		writeError(w, http.StatusNotFound, "project not found")
 		return "", false
 	} else if err != nil {

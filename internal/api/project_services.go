@@ -286,7 +286,8 @@ type projectExecutor struct {
 }
 
 func (e *projectExecutor) sub(ctx context.Context, method, path string, set map[string]string, body string, h http.HandlerFunc) (*httptest.ResponseRecorder, error) {
-	req, err := http.NewRequestWithContext(ctx, method, path, strings.NewReader(body))
+	// Each step resolves the caller again, so a Deny or team removal mid run stops later steps.
+	req, err := http.NewRequestWithContext(withoutProjectAccessMemo(ctx), method, path, strings.NewReader(body))
 	if err != nil {
 		return nil, err
 	}

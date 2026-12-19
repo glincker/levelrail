@@ -88,5 +88,6 @@
     "daily": "Jeden Tag um {{time}}",
     "days": "Jeden {{days}} um {{time}}",
     "custom": "Eigener Zeitplan"
-  }
+  },
+  "enableFailed": "Ruhemodus konnte nicht aktiviert werden"
 }

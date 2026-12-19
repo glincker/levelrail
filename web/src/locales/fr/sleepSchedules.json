@@ -88,5 +88,6 @@
     "daily": "Tous les jours à {{time}}",
     "days": "Chaque {{days}} à {{time}}",
     "custom": "Horaire personnalisé"
-  }
+  },
+  "enableFailed": "Impossible d'activer la veille"
 }

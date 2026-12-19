@@ -87,12 +87,23 @@ func (rt *Router) firstDeniedRef(r *http.Request, ability string, refs []resourc
 	if len(refs) == 0 {
 		return nil, nil
 	}
+	if m := projectAccessFrom(r.Context()); m != nil && m.allowsAll(ability, refs) {
+		return nil, nil
+	}
 	c, err := rt.newRefCaller(r)
 	if err != nil {
 		return nil, err
 	}
+	return rt.firstDeniedRefFor(r.Context(), c, ability, refs)
+}
+
+// firstDeniedRefFor checks non-empty refs for an already resolved caller.
+func (rt *Router) firstDeniedRefFor(ctx context.Context, c *refCaller, ability string, refs []resourceRef) (*resourceRef, error) {
 	for i := range refs {
-		ok, err := rt.refAllowed(r.Context(), c, ability, refs[i])
+		if refs[i].id == "" {
+			continue
+		}
+		ok, err := rt.refAllowed(ctx, c, ability, refs[i])
 		if err != nil {
 			return nil, fmt.Errorf("%s %q: %w", refs[i].kind, refs[i].id, err)
 		}
@@ -104,6 +115,11 @@ func (rt *Router) firstDeniedRef(r *http.Request, ability string, refs []resourc
 }
 
 func (rt *Router) newRefCaller(r *http.Request) (*refCaller, error) {
+	if m := projectAccessFrom(r.Context()); m != nil {
+		// Same request, same caller: a copy keeps lazy loads off the shared memo.
+		c := m.caller
+		return &c, nil
+	}
 	principalType, principalID, abilities, err := rt.callerPrincipal(r)
 	if err != nil {
 		return nil, fmt.Errorf("resolve caller: %w", err)

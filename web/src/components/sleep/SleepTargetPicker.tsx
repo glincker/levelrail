@@ -37,7 +37,7 @@ export function SleepTargetPicker({
         await apiRequest(`/api/v1/apps/${encodeURIComponent(name)}/sleep`, {
           method: 'PUT',
           body: { idle_minutes: ENABLE_IDLE_MINUTES },
-          fallbackMessage: 'enable sleep failed',
+          fallbackMessage: t('enableFailed'),
         })
       }
     },

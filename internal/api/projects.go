@@ -111,7 +111,7 @@ func (rt *Router) handleGetProject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	p, err := rt.projects.GetProject(r.Context(), id)
+	p, err := rt.requestProject(r, id)
 	if errors.Is(err, store.ErrProjectNotFound) {
 		writeError(w, http.StatusNotFound, "project not found")
 		return

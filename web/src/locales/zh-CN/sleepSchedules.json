@@ -88,5 +88,6 @@
     "daily": "每天 {{time}}",
     "days": "每{{days}} {{time}}",
     "custom": "自定义计划"
-  }
+  },
+  "enableFailed": "无法开启休眠"
 }
