@@ -40,6 +40,8 @@ type RequestStatsHandler struct {
 	// App owns this route in the config that serves it; empty for platform routes.
 	App   string `json:"app,omitempty"`
 	Gated bool   `json:"gated,omitempty"`
+	// Wake marks a wake chain: a platform probe passes untouched so the probe handler behind still answers it.
+	Wake bool `json:"wake,omitempty"`
 }
 
 // NewRequestStatsHandler builds the handler recording under key.
@@ -52,6 +54,7 @@ type requestStatsModule struct {
 	App string `json:"app,omitempty"`
 	// Gated means the route marks requests that got past its ingress checks.
 	Gated bool `json:"gated,omitempty"`
+	Wake  bool `json:"wake,omitempty"`
 }
 
 func (requestStatsModule) CaddyModule() caddy.ModuleInfo {
@@ -63,7 +66,10 @@ func (requestStatsModule) CaddyModule() caddy.ModuleInfo {
 
 func (m requestStatsModule) ServeHTTP(w http.ResponseWriter, r *http.Request, next caddyhttp.Handler) error {
 	// The platform's own probes are not traffic: no counters, no access record.
-	if probemark.Consume(r) {
+	if m.Wake && probemark.Peek(r) {
+		return next.ServeHTTP(w, r)
+	}
+	if !m.Wake && probemark.Consume(r) {
 		return next.ServeHTTP(w, r)
 	}
 	start := time.Now()
@@ -126,11 +132,16 @@ func (m requestStatsModule) ServeHTTP(w http.ResponseWriter, r *http.Request, ne
 	elapsed := time.Since(start)
 	path := accesslog.RedactSecretPath(r.URL.Path)
 	finishCapture(status, elapsed)
-	DefaultRequestStats().ObserveRequest(m.Key, RequestObservation{
-		Method: r.Method, Path: path, Status: status, Duration: elapsed, BytesIn: in, BytesOut: rec.bytes,
-		UpstreamErr: upstreamErr, Upstream: upstreamHostport(r), RequestID: requestID, At: start,
-		Referrer: requestReferrerHost(r), Country: requestCountry(r),
-	})
+	if rec.cold {
+		// A held or waking answer is not the app's error or latency: SLOs and deploy watches must not see it.
+		DefaultRequestStats().ObserveWaking(m.Key)
+	} else {
+		DefaultRequestStats().ObserveRequest(m.Key, RequestObservation{
+			Method: r.Method, Path: path, Status: status, Duration: elapsed, BytesIn: in, BytesOut: rec.bytes,
+			UpstreamErr: upstreamErr, Upstream: upstreamHostport(r), RequestID: requestID, At: start,
+			Referrer: requestReferrerHost(r), Country: requestCountry(r),
+		})
+	}
 	ar := AccessRecord{
 		Time: start, Host: r.Host, Method: r.Method, Path: path, Status: status,
 		Millis: float64(elapsed) / float64(time.Millisecond), BytesIn: in, BytesOut: rec.bytes,
@@ -358,6 +369,24 @@ func (s *RequestStats) ObserveRequest(key string, o RequestObservation) {
 	}
 }
 
+// ObserveWaking counts a request answered while its app was waking, outside the status and latency counters.
+func (s *RequestStats) ObserveWaking(key string) {
+	s.mu.RLock()
+	h := s.hosts[key]
+	s.mu.RUnlock()
+	if h == nil {
+		s.mu.Lock()
+		if h = s.hosts[key]; h == nil {
+			h = &hostCounters{}
+			s.hosts[key] = h
+		}
+		s.mu.Unlock()
+	}
+	h.mu.Lock()
+	h.w.Waking++
+	h.mu.Unlock()
+}
+
 // OwnerOf returns the app that owns route key, or "" when none does.
 func (s *RequestStats) OwnerOf(key string) string {
 	if p := s.owners.Load(); p != nil {
@@ -466,7 +495,7 @@ func (s *RequestStats) DrainByApp() map[string]telemetry.RequestWindow {
 		w := h.w
 		h.w = telemetry.RequestWindow{}
 		h.mu.Unlock()
-		if w.Requests > 0 {
+		if w.Requests > 0 || w.Waking > 0 {
 			drained[key] = w
 		}
 	}

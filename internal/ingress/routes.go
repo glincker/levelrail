@@ -703,12 +703,15 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 		if len(r.Hosts) == 0 || r.Dial == "" {
 			return nil, fmt.Errorf("ingress: build routes config: wake route %d needs hosts and a dial", i)
 		}
+		if opts.RequestStats {
+			stats := opts.requestStatsHandler(r.Hosts[0])
+			stats.Gated, stats.Wake = true, true
+			r.stats = &stats
+		}
 		handle, err := r.handlers()
 		if err != nil {
 			return nil, fmt.Errorf("ingress: build routes config: wake route %d: %w", i, err)
 		}
-		// First, so the held 307 is recorded as cold and X-Wake-Held never reaches the client.
-		handle = append([]any{opts.requestStatsHandler(r.Hosts[0])}, handle...)
 		if r.Stable {
 			stable.addWake(r.App, r.Hosts, []Route{{Handle: handle}})
 			continue

@@ -1,17 +1,11 @@
 package ingress
 
 import (
+	"crypto/sha256"
 	"net/http"
-	"os"
-	"strconv"
-	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
-)
-
-const (
-	envWakePairWindow = "APP_WAKE_PAIR_WINDOW"
-	envWakePairMax    = "APP_WAKE_PAIR_MAX"
 )
 
 // wakePairs maps a held 307 to the replay that follows it, so both edge
@@ -19,63 +13,83 @@ const (
 // asked for what; a client-sent X-Request-Id is never trusted for this.
 type wakePairs struct {
 	mu sync.Mutex
-	m  map[string]wakePair
+	m  map[[sha256.Size]byte]wakePair
+	// size lets the common request skip the lock when nothing is pending.
+	size atomic.Int64
 }
 
 type wakePair struct {
 	id      string
 	expires time.Time
+	// ambiguous means two held calls shared a key, so neither pairs.
+	ambiguous bool
 }
 
-var defaultWakePairs = &wakePairs{m: map[string]wakePair{}}
+var (
+	defaultWakePairs = &wakePairs{m: map[[sha256.Size]byte]wakePair{}}
+	wakePairWindow   atomic.Int64
+	wakePairCap      atomic.Int64
+)
 
-func wakePairKey(r *http.Request) (string, bool) {
+// SetWakePairLimits sets how long a held call waits for its replay and how
+// many may wait, from the wake hold settings. Until set, nothing is paired.
+func SetWakePairLimits(window time.Duration, capacity int) {
+	wakePairWindow.Store(int64(window))
+	wakePairCap.Store(int64(capacity))
+}
+
+func wakePairKey(r *http.Request) ([sha256.Size]byte, bool) {
 	a := requestClientAddr(r)
 	if !a.IsValid() {
-		return "", false
+		return [sha256.Size]byte{}, false
 	}
-	return r.Host + "|" + a.String() + "|" + r.Method + "|" + r.URL.RequestURI(), true
-}
-
-func wakePairWindow() time.Duration {
-	d, err := time.ParseDuration(strings.TrimSpace(os.Getenv(envWakePairWindow)))
-	if err != nil || d <= 0 {
-		return 2 * time.Minute
+	h := sha256.New()
+	for _, part := range []string{r.Host, a.String(), r.Method, r.URL.RequestURI()} {
+		h.Write([]byte(part))
+		h.Write([]byte{0})
 	}
-	return d
-}
-
-func wakePairMax() int {
-	n, err := strconv.Atoi(strings.TrimSpace(os.Getenv(envWakePairMax)))
-	if err != nil || n <= 0 {
-		return 4096
-	}
-	return n
+	var k [sha256.Size]byte
+	copy(k[:], h.Sum(nil))
+	return k, true
 }
 
 // put remembers the held request's id; at the cap, expired entries go first and a full map drops the pairing.
 func (p *wakePairs) put(r *http.Request, id string, now time.Time) {
+	window, limit := time.Duration(wakePairWindow.Load()), int(wakePairCap.Load())
+	if window <= 0 || limit <= 0 {
+		return
+	}
 	key, ok := wakePairKey(r)
 	if !ok {
 		return
 	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	if len(p.m) >= wakePairMax() {
+	if cur, live := p.m[key]; live && cur.expires.After(now) {
+		cur.ambiguous = true
+		p.m[key] = cur
+		return
+	}
+	if len(p.m) >= limit {
 		for k, v := range p.m {
 			if !v.expires.After(now) {
 				delete(p.m, k)
 			}
 		}
-		if len(p.m) >= wakePairMax() {
+		if len(p.m) >= limit {
+			p.size.Store(int64(len(p.m)))
 			return
 		}
 	}
-	p.m[key] = wakePair{id: id, expires: now.Add(wakePairWindow())}
+	p.m[key] = wakePair{id: id, expires: now.Add(window)}
+	p.size.Store(int64(len(p.m)))
 }
 
 // take returns the held request's id once, for the replay of the same call.
 func (p *wakePairs) take(r *http.Request, now time.Time) (string, bool) {
+	if p.size.Load() == 0 {
+		return "", false
+	}
 	key, ok := wakePairKey(r)
 	if !ok {
 		return "", false
@@ -87,5 +101,6 @@ func (p *wakePairs) take(r *http.Request, now time.Time) (string, bool) {
 		return "", false
 	}
 	delete(p.m, key)
-	return v.id, v.expires.After(now)
+	p.size.Store(int64(len(p.m)))
+	return v.id, v.expires.After(now) && !v.ambiguous
 }

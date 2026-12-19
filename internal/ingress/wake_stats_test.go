@@ -1,6 +1,7 @@
 package ingress
 
 import (
+	"crypto/sha256"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -9,11 +10,13 @@ import (
 	"time"
 
 	"github.com/caddyserver/caddy/v2/modules/caddyhttp"
+
+	"github.com/glincker/levelrail/internal/probemark"
 )
 
 func TestWakeChainsStartWithRequestStats(t *testing.T) {
 	plain := RoutesOptions{
-		ServerName: "ingress", ListenAddr: ":8443",
+		ServerName: "ingress", ListenAddr: ":8443", RequestStats: true,
 		WakeRoutes: []WakeRoute{{Hosts: []string{"a.example.com"}, Dial: "127.0.0.1:9", Token: "t", App: "web"}},
 	}
 	cfg, err := BuildRoutesConfig(plain)
@@ -45,7 +48,9 @@ func TestWakeChainsStartWithRequestStats(t *testing.T) {
 		t.Fatalf("plain wake chain must start with request_stats: %s", raw)
 	}
 
-	stable, err := BuildRoutesConfig(stableOpts(""))
+	so := stableOpts("")
+	so.RequestStats = true
+	stable, err := BuildRoutesConfig(so)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -83,6 +88,8 @@ func TestWakeChainsStartWithRequestStats(t *testing.T) {
 
 // Not parallel: it uses the process-wide access log and pairing map.
 func TestHeldRedirectAndReplayShareOneRequestID(t *testing.T) {
+	SetWakePairLimits(time.Minute, 16)
+	t.Cleanup(func() { SetWakePairLimits(0, 0) })
 	mod := requestStatsModule{Key: "pair.example.com"}
 	serve := func(r *http.Request, next caddyhttp.HandlerFunc) *httptest.ResponseRecorder {
 		t.Helper()
@@ -120,8 +127,60 @@ func TestHeldRedirectAndReplayShareOneRequestID(t *testing.T) {
 	}
 }
 
+// Not parallel: it reads the process-wide request stats.
+func TestWakingAnswersStayOutOfStatusCounters(t *testing.T) {
+	key := "waking.example.com"
+	DefaultRequestStats().SetHostOwners(map[string]string{key: "waking-app"})
+	t.Cleanup(func() { DefaultRequestStats().SetHostOwners(map[string]string{}) })
+	mod := requestStatsModule{Key: key, Wake: true}
+	r := httptest.NewRequest(http.MethodGet, "http://waking.example.com/", nil)
+	r.RemoteAddr = "203.0.113.20:1"
+	err := mod.ServeHTTP(httptest.NewRecorder(), r, caddyhttp.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) error {
+		w.Header().Set(WakeHeldHeader, "1")
+		w.WriteHeader(http.StatusServiceUnavailable)
+		return nil
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	win := DefaultRequestStats().DrainByApp()["waking-app"]
+	if win.Waking != 1 || win.Requests != 0 || win.Status5xx != 0 || win.UpstreamErrors != 0 {
+		t.Fatalf("window = %+v", win)
+	}
+}
+
+func TestWakeChainStepsAsideForMarkedProbes(t *testing.T) {
+	t.Parallel()
+	r := httptest.NewRequest(http.MethodGet, "http://probe.example.com/", nil)
+	r.Header.Set(probemark.Header, "nonce")
+	reached := false
+	err := requestStatsModule{Key: "probe.example.com", Wake: true}.ServeHTTP(httptest.NewRecorder(), r, caddyhttp.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) error {
+		reached = r.Header.Get(probemark.Header) == "nonce"
+		return nil
+	}))
+	if err != nil || !reached {
+		t.Fatalf("the probe mark must reach the probe handler untouched: %v %v", err, reached)
+	}
+}
+
+func TestWakePairAmbiguousPairsNeither(t *testing.T) {
+	SetWakePairLimits(time.Minute, 16)
+	t.Cleanup(func() { SetWakePairLimits(0, 0) })
+	p := &wakePairs{m: map[[sha256.Size]byte]wakePair{}}
+	r := httptest.NewRequest(http.MethodGet, "http://x.example.com/a", nil)
+	r.RemoteAddr = "203.0.113.2:1"
+	now := time.Now()
+	p.put(r, "id1", now)
+	p.put(r, "id2", now)
+	if _, ok := p.take(r, now); ok {
+		t.Fatal("two held calls with one key must pair neither")
+	}
+}
+
 func TestWakePairExpires(t *testing.T) {
-	p := &wakePairs{m: map[string]wakePair{}}
+	SetWakePairLimits(time.Minute, 16)
+	t.Cleanup(func() { SetWakePairLimits(0, 0) })
+	p := &wakePairs{m: map[[sha256.Size]byte]wakePair{}}
 	r := httptest.NewRequest(http.MethodGet, "http://x.example.com/a", nil)
 	r.RemoteAddr = "203.0.113.1:1"
 	now := time.Now()
