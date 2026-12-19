@@ -47,6 +47,7 @@ type selfUpgradeFlags struct {
 	to, ack, verify, initiator, repo, baseURL string
 	latest, dryRun, asJSON, yes, recoverRun   bool
 	skipNotes, unpin, skipBackup              bool
+	allowUnsupportedPath                      bool
 	stopCmd, startCmd, healthURL              string
 	timeout                                   time.Duration
 }
@@ -64,6 +65,7 @@ come back automatically. Run it on the host as root.
   --ack IDS            comma-separated breaking-change ids you acknowledge
   --dry-run            print the plan and breaking changes, change nothing
   --yes                skip the typed confirmation
+  --allow-unsupported-path  go past a skipped-release refusal; always asks for a typed confirmation
   --json               machine-readable plan or result
   --verify MODE        auto (default), require or off, for the release signature.
                        Once a signature has been verified on this host, auto
@@ -125,6 +127,9 @@ func runSelfUpgrade(ctx context.Context, args []string, dataDir string, stdin io
 	target, err := resolveTarget(ctx, f, repo)
 	if err != nil {
 		return fail(f.to, err)
+	}
+	if err := checkUpgradePath(version.Version, target, name, f.allowUnsupportedPath, stdin, stdout, logger); err != nil {
+		return fail(target, err)
 	}
 	breaking, notesErr := breakingFor(ctx, repo, version.Version, target)
 	if notesErr != nil && !f.skipNotes {
@@ -326,6 +331,7 @@ func parseSelfUpgradeFlags(args []string, stdout io.Writer) (selfUpgradeFlags, e
 	fs.BoolVar(&f.skipNotes, "skip-notes-check", false, "")
 	fs.BoolVar(&f.unpin, "unpin-signature", false, "")
 	fs.BoolVar(&f.skipBackup, "skip-backup", false, "")
+	fs.BoolVar(&f.allowUnsupportedPath, "allow-unsupported-path", false, "")
 	fs.StringVar(&f.stopCmd, "stop-cmd", "", "")
 	fs.StringVar(&f.startCmd, "start-cmd", "", "")
 	fs.StringVar(&f.healthURL, "health-url", "", "")
@@ -726,4 +732,53 @@ func schemaBehindBinary(ctx context.Context, live string) (have, want int, behin
 		return have, 0, false
 	}
 	return have, want, have < want
+}
+
+const unsupportedPathConfirm = "unsupported"
+
+// checkUpgradePath refuses a jump the embedded rule does not support. A rule
+// that cannot be read fails open: it must never block an upgrade on its own.
+func checkUpgradePath(from, to, program string, allow bool, stdin io.Reader, stdout io.Writer, logger *slog.Logger) error {
+	p, err := selfupgrade.CheckPath(from, to)
+	if err != nil {
+		logger.Warn("upgrade path not checked", slog.String("error", err.Error()))
+		return nil
+	}
+	if !selfupgrade.PathBlocked(p) {
+		return nil
+	}
+	msg := selfupgrade.PathMessage(selfupgrade.PathInput{From: from, To: to, Path: p, Program: program, InstallerCommand: installerPrefix(), SelfUpgrade: true})
+	if !allow {
+		return errors.New(strings.TrimRight(msg, "\n"))
+	}
+	_, _ = fmt.Fprint(stdout, msg)
+	_, _ = fmt.Fprintf(stdout, "Type %s to continue anyway: ", unsupportedPathConfirm)
+	answer, _ := bufio.NewReader(stdin).ReadString('\n')
+	if strings.TrimSpace(answer) != unsupportedPathConfirm {
+		return errors.New("confirmation does not match, nothing changed")
+	}
+	return nil
+}
+
+// bootPathRefusal returns the refusal text when the database was last run by a
+// release this binary cannot be reached from directly. Any read problem
+// (fresh install, no history, odd version) fails open so boot is never blocked by it.
+func bootPathRefusal(ctx context.Context, dataDir string, logger *slog.Logger) string {
+	st, err := store.ReadSchemaState(ctx, filepath.Join(dataDir, storeFilename))
+	if err != nil || st.LastVersion == "" {
+		return ""
+	}
+	p, err := selfupgrade.CheckPath(st.LastVersion, version.Version)
+	if err != nil {
+		logger.Warn("upgrade path not checked", slog.String("error", err.Error()))
+		return ""
+	}
+	if !selfupgrade.PathBlocked(p) {
+		return ""
+	}
+	program := "levelrail"
+	if exe, err := os.Executable(); err == nil {
+		program = filepath.Base(exe)
+	}
+	return selfupgrade.PathMessage(selfupgrade.PathInput{From: st.LastVersion, To: version.Version, Path: p, Program: program, InstallerCommand: installerPrefix()})
 }

@@ -281,6 +281,11 @@ func main() {
 		return
 	}
 
+	// Before anything can migrate the database: an unsupported jump must leave it untouched.
+	if msg := bootPathRefusal(context.Background(), dataDirFromEnv(), logger); msg != "" {
+		fmt.Fprint(os.Stderr, msg)
+		os.Exit(selfupgrade.ExitPathRefused)
+	}
 	// The engine is a child process, so it must not inherit the ingress sockets.
 	ingress.SealInheritedSockets(os.Getenv, os.Getpid())
 	// Registered once, before the engine starts, so an early stop signal still stops the server.
