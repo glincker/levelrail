@@ -45,7 +45,7 @@ func TestRollbackOntoRunningReleaseRecordsCutover(t *testing.T) {
 			srv := alwaysHealthy()
 			defer srv.Close()
 			rt := newFakeRuntime(serverPort(t, srv))
-			desired := gateDesired()
+			desired := gateDesiredTolerant()
 			desired.Strategy = strategyBlueGreen
 			rt.setExitState(ContainerName("web", "img:v2", ""), &docker.ExitState{Running: true})
 			now := time.Now()

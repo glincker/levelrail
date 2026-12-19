@@ -61,7 +61,7 @@ func TestRetire_AtMostOneHeldPreviousRelease(t *testing.T) {
 	rt := newFakeRuntime(serverPort(t, srv))
 	cfg := deploysafety.Effective{SuccessThreshold: 1, DrainTimeout: 10 * time.Second}
 	p := clockedPass{t: t, rt: rt, tracker: NewDrainTracker(), cfg: cfg, hold: 5 * time.Minute}
-	desired := *gateDesired()
+	desired := *gateDesiredTolerant()
 	names := map[string]string{}
 	for _, img := range []string{"img:v1", "img:v2", "img:v3"} {
 		names[img] = ContainerName("web", img, "")

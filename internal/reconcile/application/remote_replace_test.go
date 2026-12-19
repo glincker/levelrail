@@ -84,7 +84,7 @@ func TestRemoteReplace_PreviousReplicaRetiredAfterHold(t *testing.T) {
 		t.Run(hold.String(), func(t *testing.T) {
 			rt := newFakeRuntime(serverPort(t, srv))
 			tracker := NewDrainTracker()
-			desired := *gateDesired()
+			desired := *gateDesiredTolerant()
 			desired.Image = "img:v1"
 			a := ContainerName("web", NameImage(desired), "")
 			b := ContainerName("web", NameImage(desired), "vol-1")
