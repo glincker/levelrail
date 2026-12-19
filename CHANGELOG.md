@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.8.2](https://github.com/glincker/levelrail/compare/v1.8.1...v1.8.2) (2026-12-19)
+
+
+### Features
+
+* Levelrail v1.8.2 ([a13fb59](https://github.com/glincker/levelrail/commit/a13fb59e81fa1b7caa1e939e36e98342b9f08b0c))
+
+
+### Bug Fixes
+
+* send the CLI User-Agent on every request ([#2057](https://github.com/glincker/levelrail/issues/2057)) ([9bacfef](https://github.com/glincker/levelrail/commit/9bacfefed1cf1ab2d50be66c4c8e1bdea9fceac4))
+
 ## [1.8.1](https://github.com/glincker/levelrail/compare/v1.8.0...v1.8.1) (2026-12-18)
 
 
