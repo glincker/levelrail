@@ -74,3 +74,17 @@ describe('ViewToggle', () => {
     expect(onChange).toHaveBeenCalledWith('grid')
   })
 })
+
+describe('AppsStatusChips focus', () => {
+  it('shows a visible focus ring on chips and view toggles', () => {
+    render(
+      <>
+        <AppsStatusChips counts={COUNTS} active={null} onChange={vi.fn()} />
+        <ViewToggle mode="table" onChange={vi.fn()} />
+      </>,
+    )
+    for (const btn of screen.getAllByRole('button')) {
+      expect(btn.className).toContain('focus-visible:ring-2')
+    }
+  })
+})

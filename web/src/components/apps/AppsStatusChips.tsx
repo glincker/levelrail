@@ -60,7 +60,7 @@ export function AppsStatusChips({
               onChange(on ? null : bucket)
             }}
             className={cn(
-              'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 pointer-coarse:min-h-10 text-sm transition-colors duration-150',
+              'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 pointer-coarse:min-h-10 text-sm outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-(--glinr-accent-ring) motion-reduce:transition-none',
               on
                 ? 'choice-active text-foreground'
                 : 'border-border text-muted-foreground hover:bg-muted/60 hover:text-foreground',
@@ -118,7 +118,7 @@ export function ViewToggle({
         onChange(value)
       }}
       className={cn(
-        'rounded-md p-1.5 transition-colors',
+        'rounded-md p-1.5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-(--glinr-accent-ring) motion-reduce:transition-none',
         mode === value
           ? 'bg-muted text-foreground'
           : 'text-muted-foreground hover:text-foreground',
