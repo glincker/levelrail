@@ -289,6 +289,7 @@
       "hosts": "Хосты"
     },
     "showEmpty": "Показать пустые",
+    "latency": "Задержка запросов",
     "chip_one": "{{count}} скрыт",
     "chip_few": "{{count}} скрыты",
     "chip_many": "{{count}} скрыто",
@@ -301,6 +302,14 @@
     "buttonHidden": "Слои, скрыто: {{hidden}}",
     "buttonHiddenFailing": "Слои, скрыто: {{hidden}}, сбоев: {{failing}}",
     "showAll": "Показать все"
+  },
+  "latency": {
+    "pill": "p95 {{ms}} мс",
+    "pillErr": "p95 {{ms}} мс, {{percent}}% ошибок",
+    "level": {
+      "warn": "медленно",
+      "critical": "очень медленно"
+    }
   },
   "announce": {
     "failed": "Сбой: {{names}}",

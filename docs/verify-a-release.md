@@ -92,6 +92,16 @@ docker buildx imagetools inspect ghcr.io/glincker/levelrail:beta --format '{{ js
 
 `install-cli.sh` and `install-cli.ps1` always check the SHA-256 checksum and refuse to install when it is missing or wrong. Without `cosign` they say so and verify the checksum only. When a release should carry a signature but the bundle cannot be fetched, the install stops. `install-cli.ps1` installs per user, refuses to replace a `levelrail-cli.exe` that does not answer `version` like Levelrail, and leaves an existing `lrail.exe` it did not create untouched. There is no supported way to skip verification.
 
+## Pinned images
+
+Levelrail pulls the images it starts itself by digest, so a tag that moves later cannot change what runs.
+
+- **Node agent image.** The release workflow builds the agent image first and bakes its digest into the control plane image. A release build refuses to publish when that digest is empty. The Docker and SSH join commands then name the agent as `ghcr.io/glincker/levelrail-agent:<tag>@sha256:...`. Only the default agent image is pinned; an image you set yourself is left as you wrote it.
+- **Helper images.** The short lived helpers the control plane runs (Alpine for volume and certificate chores, the registry image, and the network diagnosis image) are pinned to a multi-arch index digest, with the tag kept for reading.
+- **See it.** Open **Add node** and read the image in the Docker command. The digest after `@` is the one the control plane will pull. Compare it with the digest `cosign verify` accepts for the release.
+- **Binary builds.** A control plane built without a digest pulls the agent by tag and logs a warning. Set `LEVELRAIL_AGENT_IMAGE_DIGEST` on the control plane to a full `sha256:` digest to pin it; the variable wins over a built-in value.
+- **Rotate.** The digests change only with a new release, so upgrading the control plane moves the pin. To move one node to a new agent, run its new join or re-enroll command, which carries the new digest.
+
 ## Using a mirror
 
 A mirror changes where bytes come from, not what they must be. Keep these rules:

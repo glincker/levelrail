@@ -143,6 +143,16 @@ A token minted for one node cannot re-enroll another, and a join token cannot be
 Workloads already on the node keep running but can no longer be managed. Only a re-enroll token brings the node back.
 </Warning>
 
+### The agent CA
+
+One CA per control plane signs the control plane's agent listener certificate and every agent certificate. It is an ed25519 root named `levelrail-agent-ca`, created on first start and valid for 10 years. Nothing rotates it on a schedule: replacing it is a deliberate operator action, and agent certificates (90 days by default) are the part that renews on its own.
+
+- **Where it lives.** The certificate is `agent-ca.crt.pem` in the control plane data directory. When the secrets manager is available the CA private key is stored sealed with your other secrets, and a plain `agent-ca.key.pem` left from an older install is sealed on the next start (the log says when the plain file can be removed). The key is never sent to an agent.
+- **Back it up.** Without the CA key a restored control plane generates a new CA and every node must be re-enrolled. The escrow bundle carries it; see [Disaster recovery](/disaster-recovery).
+- **Check it.** The CA fingerprint is on the node page and in `levelrail-cli nodes security <id>`. It must equal `APP_CA_FINGERPRINT` on the agent.
+- **If the CA is replaced.** Existing agent certificates no longer chain to it and are rejected as `certificate from a different CA`. Mint a token with `levelrail-cli nodes reenroll-token <id>` for each node and run the printed command on it.
+- **One node only.** To cut a single node off, use `levelrail-cli nodes revoke-cert <id>` (see [Revoking a certificate](#revoking-a-certificate)) rather than touching the CA.
+
 ### Agent version
 
 Every agent reports its version, commit, OS and architecture when its session opens. Set `APP_AGENT_MIN_VERSION` on the control plane (for example `v0.9.0`) to flag older agents, and agents too old to report a version, as outdated in the node list, node page, CLI and attention list. Unset, no agent is flagged. Upgrading agents is still manual: stop the agent, replace the binary, start it again.

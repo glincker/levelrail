@@ -281,12 +281,21 @@
       "hosts": "主机"
     },
     "showEmpty": "显示空项",
+    "latency": "请求延迟",
     "chip_other": "已隐藏 {{count}} 项",
     "chipFailing_other": "已隐藏 {{count}} 项,其中 {{failing}} 项失败",
     "chipAction": "{{label}}。点击显示",
     "buttonHidden": "图层，已隐藏 {{hidden}} 个",
     "buttonHiddenFailing": "图层，已隐藏 {{hidden}} 个，{{failing}} 个故障",
     "showAll": "全部显示"
+  },
+  "latency": {
+    "pill": "p95 {{ms}} ms",
+    "pillErr": "p95 {{ms}} ms，{{percent}}% 错误",
+    "level": {
+      "warn": "慢",
+      "critical": "非常慢"
+    }
   },
   "announce": {
     "failed": "失败:{{names}}",

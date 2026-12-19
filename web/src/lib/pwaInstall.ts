@@ -49,6 +49,20 @@ export function isIOSSafari(ua: string = navigator.userAgent): boolean {
   return /iphone|ipad|ipod/i.test(ua) && !/crios|fxios|edgios/i.test(ua)
 }
 
+export type InstallState = 'installed' | 'installable' | 'ios' | 'unavailable'
+
+// One answer for the menu row: act, show the iOS hint, or stay hidden.
+export function resolveInstallState(input: {
+  standalone: boolean
+  canPrompt: boolean
+  ios: boolean
+}): InstallState {
+  if (input.standalone) return 'installed'
+  if (input.canPrompt) return 'installable'
+  if (input.ios) return 'ios'
+  return 'unavailable'
+}
+
 export async function promptInstall(): Promise<boolean> {
   const ev = deferred
   if (!ev) return false

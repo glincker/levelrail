@@ -29,6 +29,8 @@ export function InfraCanvasLayersMenu({
   present,
   onToggle,
   onShowEmpty,
+  latency,
+  onLatency,
   hidden = 0,
   failing = 0,
   onReveal,
@@ -41,6 +43,8 @@ export function InfraCanvasLayersMenu({
   present: ReadonlySet<LayerId>
   onToggle: (id: LayerId) => void
   onShowEmpty: (on: boolean) => void
+  latency?: boolean
+  onLatency?: () => void
   // Phones fold the hidden chip into a badge on the button.
   hidden?: number
   failing?: number
@@ -107,6 +111,15 @@ export function InfraCanvasLayersMenu({
             <Checkbox checked={showEmpty} onCheckedChange={onShowEmpty} />
             {t('layers.showEmpty')}
           </label>
+          {onLatency ? (
+            <label className="flex items-center gap-2 text-sm">
+              <Checkbox
+                checked={latency !== false}
+                onCheckedChange={onLatency}
+              />
+              {t('layers.latency')}
+            </label>
+          ) : null}
           {usageMode && onUsageMode ? (
             <div
               role="radiogroup"

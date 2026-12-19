@@ -283,6 +283,7 @@
       "hosts": "Hosts"
     },
     "showEmpty": "Leere anzeigen",
+    "latency": "Anfragelatenz",
     "chip_one": "{{count}} ausgeblendet",
     "chip_other": "{{count}} ausgeblendet",
     "chipFailing_one": "{{count}} ausgeblendet, {{failing}} fehlerhaft",
@@ -291,6 +292,14 @@
     "buttonHidden": "Ebenen, {{hidden}} ausgeblendet",
     "buttonHiddenFailing": "Ebenen, {{hidden}} ausgeblendet, {{failing}} fehlerhaft",
     "showAll": "Alle anzeigen"
+  },
+  "latency": {
+    "pill": "p95 {{ms}} ms",
+    "pillErr": "p95 {{ms}} ms, {{percent}}% Fehler",
+    "level": {
+      "warn": "langsam",
+      "critical": "sehr langsam"
+    }
   },
   "announce": {
     "failed": "Ausgefallen: {{names}}",

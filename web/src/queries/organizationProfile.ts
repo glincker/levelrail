@@ -11,6 +11,7 @@ import type { OrganizationResource } from '../types/organization'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { organizationKeys } from './organizations'
 import { teamKeys } from './teams'
+import { SLOW_STALE_MS } from '../lib/queryStale'
 
 // Mirrors the server defaults (orgs.avatar_max_bytes, 500 rune description);
 // the server stays the authority, these only reject early.
@@ -88,6 +89,7 @@ async function failIfNotOk(res: Response, what: string): Promise<void> {
 export function orgSummaryQueryOptions(id: string) {
   return queryOptions({
     queryKey: orgHomeKeys.summary(id),
+    staleTime: SLOW_STALE_MS,
     queryFn: async (): Promise<OrgSummary> => {
       const res = await fetch(`${orgPath(id)}/summary`)
       await failIfNotOk(res, 'fetch organization summary')

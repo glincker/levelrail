@@ -8,6 +8,7 @@ export interface ServiceMapEdge {
   calls: number
   errors: number
   error_share: number
+  p50_ms?: number
   p95_ms: number
   state: 'ok' | 'errors' | 'unknown'
 }

@@ -31,6 +31,7 @@ import { useQuickstartRestore } from '../../queries/meQuickstart'
 import { useShellMode } from '../../hooks/useViewMode'
 import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import { useCanShowGuideBubble } from '../../lib/getStartedBubble'
+import { InstallAppRow } from './InstallAppRow'
 import { useAttentionSummary } from './useAttentionSummary'
 import type { ReactNode } from 'react'
 
@@ -230,6 +231,7 @@ export default function AccountMenuBody({
             {tg('bubble.show')}
           </DropdownMenuItem>
         ) : null}
+        <InstallAppRow />
         <DropdownMenuLinkItem render={<Link to="/help" />}>
           <CircleQuestionMarkGlassIcon size="1.4em" />
           {t('shell.accountMenu.help')}

@@ -25,6 +25,7 @@ type MapEdge struct {
 	Calls      int
 	Errors     int
 	ErrorShare float64
+	P50Ms      float64
 	P95Ms      float64
 	State      string
 }
@@ -69,7 +70,8 @@ func BuildServiceMap(spans []telemetry.CallSpan, truncated bool) []MapEdge {
 	}
 	out := make([]MapEdge, 0, len(durs))
 	for p, d := range durs {
-		e := MapEdge{From: p.from, To: p.to, Calls: len(d), Errors: failed[p], P95Ms: p95Millis(d), State: EdgeOK}
+		e := MapEdge{From: p.from, To: p.to, Calls: len(d), Errors: failed[p], State: EdgeOK}
+		e.P50Ms, e.P95Ms = percentileMillis(d, 0.50), percentileMillis(d, 0.95)
 		e.ErrorShare = float64(e.Errors) / float64(e.Calls)
 		switch {
 		case e.Errors > 0:
@@ -93,9 +95,10 @@ func appOf(resourceID string) (string, bool) {
 	return name, ok && name != ""
 }
 
-// p95Millis is the nearest rank 95th percentile of d, which it sorts.
-func p95Millis(d []int64) float64 {
+// percentileMillis is the nearest rank percentile q of d, which it sorts. Both
+// edge percentiles come from one pass over the same spans, so they agree.
+func percentileMillis(d []int64, q float64) float64 {
 	sort.Slice(d, func(i, j int) bool { return d[i] < d[j] })
-	i := int(math.Ceil(0.95*float64(len(d)))) - 1
+	i := int(math.Ceil(q*float64(len(d)))) - 1
 	return float64(d[max(i, 0)]) / 1e6
 }

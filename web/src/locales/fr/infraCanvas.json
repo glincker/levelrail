@@ -284,6 +284,7 @@
       "hosts": "Hôtes"
     },
     "showEmpty": "Afficher les vides",
+    "latency": "Latence des requêtes",
     "chip_one": "{{count}} masqué",
     "chip_other": "{{count}} masqués",
     "chipFailing_one": "{{count}} masqué, {{failing}} en échec",
@@ -292,6 +293,14 @@
     "buttonHidden": "Calques, {{hidden}} masqués",
     "buttonHiddenFailing": "Calques, {{hidden}} masqués, {{failing}} en échec",
     "showAll": "Tout afficher"
+  },
+  "latency": {
+    "pill": "p95 {{ms}} ms",
+    "pillErr": "p95 {{ms}} ms, {{percent}} % d'erreurs",
+    "level": {
+      "warn": "lent",
+      "critical": "très lent"
+    }
   },
   "announce": {
     "failed": "En échec : {{names}}",

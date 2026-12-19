@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { useApiMutation } from './useApiMutation'
+import { SLOW_STALE_MS } from '../lib/queryStale'
 
 export type TeamRole = 'owner' | 'admin' | 'developer' | 'viewer'
 
@@ -90,6 +91,7 @@ const teamPath = (id: string) => `/api/v1/teams/${encodeURIComponent(id)}`
 export function teamListQueryOptions() {
   return queryOptions({
     queryKey: teamKeys.list(),
+    staleTime: SLOW_STALE_MS,
     queryFn: () => request<TeamResource[]>('GET', '/api/v1/teams'),
   })
 }
@@ -97,6 +99,7 @@ export function teamListQueryOptions() {
 export function teamMembersQueryOptions(id: string) {
   return queryOptions({
     queryKey: teamKeys.members(id),
+    staleTime: SLOW_STALE_MS,
     queryFn: () =>
       request<TeamMemberResource[]>('GET', `${teamPath(id)}/members`),
     enabled: id !== '',

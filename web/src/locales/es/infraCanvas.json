@@ -283,6 +283,7 @@
       "hosts": "Hosts"
     },
     "showEmpty": "Mostrar vacíos",
+    "latency": "Latencia de peticiones",
     "chip_one": "{{count}} oculto",
     "chip_other": "{{count}} ocultos",
     "chipFailing_one": "{{count}} oculto, {{failing}} con fallo",
@@ -291,6 +292,14 @@
     "buttonHidden": "Capas, {{hidden}} ocultos",
     "buttonHiddenFailing": "Capas, {{hidden}} ocultos, {{failing}} con fallo",
     "showAll": "Mostrar todo"
+  },
+  "latency": {
+    "pill": "p95 {{ms}} ms",
+    "pillErr": "p95 {{ms}} ms, {{percent}} % de errores",
+    "level": {
+      "warn": "lento",
+      "critical": "muy lento"
+    }
   },
   "announce": {
     "failed": "Con fallo: {{names}}",

@@ -284,6 +284,7 @@
       "hosts": "Hosts"
     },
     "showEmpty": "Mostrar vazios",
+    "latency": "Latência de requisições",
     "chip_one": "{{count}} oculto",
     "chip_other": "{{count}} ocultos",
     "chipFailing_one": "{{count}} oculto, {{failing}} com falha",
@@ -292,6 +293,14 @@
     "buttonHidden": "Camadas, {{hidden}} ocultos",
     "buttonHiddenFailing": "Camadas, {{hidden}} ocultos, {{failing}} com falha",
     "showAll": "Mostrar tudo"
+  },
+  "latency": {
+    "pill": "p95 {{ms}} ms",
+    "pillErr": "p95 {{ms}} ms, {{percent}}% de erros",
+    "level": {
+      "warn": "lento",
+      "critical": "muito lento"
+    }
   },
   "announce": {
     "failed": "Com falha: {{names}}",

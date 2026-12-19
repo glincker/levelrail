@@ -54,6 +54,7 @@ type serviceMapEdgeResource struct {
 	Calls      int     `json:"calls"`
 	Errors     int     `json:"errors"`
 	ErrorShare float64 `json:"error_share"`
+	P50Ms      float64 `json:"p50_ms"`
 	P95Ms      float64 `json:"p95_ms"`
 	State      string  `json:"state"`
 }

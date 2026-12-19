@@ -283,6 +283,7 @@
       "hosts": "Hosts"
     },
     "showEmpty": "Show empty",
+    "latency": "Request latency",
     "chip_one": "{{count}} hidden",
     "chip_other": "{{count}} hidden",
     "chipFailing_one": "{{count}} hidden, {{failing}} failing",
@@ -291,6 +292,16 @@
     "buttonHidden": "Layers, {{hidden}} hidden",
     "buttonHiddenFailing": "Layers, {{hidden}} hidden, {{failing}} failing",
     "showAll": "Show all"
+  },
+  "latency": {
+    "pill": "p95 {{ms}} ms",
+    "pillErr": "p95 {{ms}} ms, {{percent}}% err",
+    "pillMedian": "p50 {{p50}} ms / p95 {{ms}} ms",
+    "pillMedianErr": "p50 {{p50}} ms / p95 {{ms}} ms, {{percent}}% err",
+    "level": {
+      "warn": "slow",
+      "critical": "very slow"
+    }
   },
   "announce": {
     "failed": "Failed: {{names}}",

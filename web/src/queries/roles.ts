@@ -9,6 +9,7 @@ import {
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { Ability } from '../types/token'
+import { SLOW_STALE_MS } from '../lib/queryStale'
 
 export type RoleVisibility = 'all' | 'granted'
 
@@ -46,7 +47,11 @@ export async function fetchRoles(): Promise<RoleResource[]> {
 }
 
 export function roleListQueryOptions() {
-  return queryOptions({ queryKey: roleKeys.list(), queryFn: fetchRoles })
+  return queryOptions({
+    queryKey: roleKeys.list(),
+    queryFn: fetchRoles,
+    staleTime: SLOW_STALE_MS,
+  })
 }
 
 export function useRoles() {

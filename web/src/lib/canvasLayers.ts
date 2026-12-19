@@ -25,6 +25,8 @@ export interface LayerState {
   layers: Record<LayerId, boolean>
   // null follows the mode: shown in Edit, hidden in Locked and Wall.
   showEmpty: boolean | null
+  // Request latency pills on rails; absent means on.
+  latency?: boolean
 }
 
 export const DEFAULT_LAYERS: Record<LayerId, boolean> = {
@@ -61,6 +63,10 @@ export function layerOfKind(kind: string): LayerId | null {
 
 export function isLayerId(value: string): value is LayerId {
   return (LAYER_IDS as readonly string[]).includes(value)
+}
+
+export function latencyOn(state: LayerState): boolean {
+  return state.latency !== false
 }
 
 export function showEmptyFor(state: LayerState, editing: boolean): boolean {
@@ -104,6 +110,7 @@ export function parseStoredLayers(raw: string | null): LayerState | null {
     return {
       layers,
       showEmpty: typeof rec.showEmpty === 'boolean' ? rec.showEmpty : null,
+      ...(typeof rec.latency === 'boolean' ? { latency: rec.latency } : {}),
     }
   } catch {
     return null

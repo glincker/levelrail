@@ -2,6 +2,12 @@
 // refetch at staleTime 0; this window collapses them to a single request.
 export const DEDUPE_STALE_MS = 10_000
 
+// Org, team, role and registry lists change on an explicit edit that invalidates them, so a page revisit inside this window skips the refetch.
+export const SLOW_STALE_MS = envMs(
+  import.meta.env.VITE_QUERY_SLOW_STALE_MS as string | undefined,
+  60_000,
+)
+
 // Keeps the last dashboard counts across a long idle so the return paints them at once while a refetch runs.
 export const DASHBOARD_GC_MS = 30 * 60_000
 

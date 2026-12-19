@@ -67,10 +67,14 @@ export function useCanvasLayers(wall: boolean) {
     (on: boolean) => update({ ...state, showEmpty: on }),
     [state, update],
   )
+  const toggleLatency = useCallback(
+    () => update({ ...state, latency: state.latency === false }),
+    [state, update],
+  )
   const reveal = useCallback(() => update(revealAll(state)), [state, update])
   // A saved view replaces the whole set, through update so storage stays coherent.
   const setAll = useCallback((next: LayerState) => update(next), [update])
-  return { state, toggleLayer, setShowEmpty, reveal, setAll }
+  return { state, toggleLatency, toggleLayer, setShowEmpty, reveal, setAll }
 }
 
 // ref: 5a25d728715a

@@ -281,12 +281,21 @@
       "hosts": "ホスト"
     },
     "showEmpty": "空を表示",
+    "latency": "リクエストの遅延",
     "chip_other": "{{count}} 件非表示",
     "chipFailing_other": "{{count}} 件非表示、{{failing}} 件に障害",
     "chipAction": "{{label}}。表示する",
     "buttonHidden": "レイヤー、{{hidden}} 件非表示",
     "buttonHiddenFailing": "レイヤー、{{hidden}} 件非表示、{{failing}} 件障害",
     "showAll": "すべて表示"
+  },
+  "latency": {
+    "pill": "p95 {{ms}} ms",
+    "pillErr": "p95 {{ms}} ms、エラー {{percent}}%",
+    "level": {
+      "warn": "低速",
+      "critical": "非常に低速"
+    }
   },
   "announce": {
     "failed": "失敗: {{names}}",

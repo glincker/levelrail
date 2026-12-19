@@ -31,6 +31,7 @@ import { useProjectGroups } from '@/queries/projectGroups'
 import {
   defaultLayerState,
   filterByLayers,
+  latencyOn,
   LAYER_IDS,
   layerOfKind,
   showEmptyFor,
@@ -81,6 +82,8 @@ import {
 import { InfraCanvasBands } from './InfraCanvasBands'
 import { InfraCanvasConnectHandle } from './InfraCanvasConnectHandle'
 import { InfraCanvasEdges } from './InfraCanvasEdges'
+import { InfraCanvasLatency } from './InfraCanvasLatency'
+import { useIdlePreload } from '@/lib/lazyDialog'
 import { InfraCanvasGroups } from './InfraCanvasGroups'
 import { useCollapsedGroups } from './useCollapsedGroups'
 import { InfraCanvasHiddenChip } from './InfraCanvasHiddenChip'
@@ -246,6 +249,8 @@ export function InfraCanvas({
   const locked = mapMode !== 'edit'
   const layerCtl = useCanvasLayers(wall)
   const showEmpty = showEmptyFor(layerCtl.state, !locked)
+  const [idle, setIdle] = useState(false)
+  useIdlePreload(useCallback(() => setIdle(true), []))
   const layerFilter = useMemo(
     () => filterByLayers(fullGraph, layerCtl.state, !locked),
     [fullGraph, layerCtl.state, locked],
@@ -944,6 +949,13 @@ export function InfraCanvas({
             scale={c.view.scale}
             failingPath={failing}
           />
+          {idle && latencyOn(layerCtl.state) ? (
+            <InfraCanvasLatency
+              edges={railEdges}
+              positions={railPositions}
+              visible={visibleIds}
+            />
+          ) : null}
           {link ? (
             <svg
               aria-hidden="true"
@@ -1286,6 +1298,8 @@ export function InfraCanvas({
               present={layersPresent}
               onToggle={layerCtl.toggleLayer}
               onShowEmpty={layerCtl.setShowEmpty}
+              latency={latencyOn(layerCtl.state)}
+              onLatency={layerCtl.toggleLatency}
               hidden={layerFilter.hiddenIds.length}
               failing={layerFilter.failingIds.length}
               onReveal={layerCtl.reveal}
