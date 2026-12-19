@@ -370,8 +370,8 @@ github.com/glincker/theauth-go/mcpresource v0.2.1-0.20261205234015-dd7c315cc459 
 github.com/glincker/theauth-go/mcpresource v0.2.1-0.20261205234015-dd7c315cc459/go.mod h1:Ulx9+NccKdYCeyrJgzEis/HTQ19FYPo1b2G5yVuzAxI=
 github.com/glincker/theauth-go/storage/sqlite v0.3.1-0.20261206045824-ff48aeecd226 h1:L9LsZHX+hHtd+f37B/03UF7eqVESnTmTezGYgYDgRFs=
 github.com/glincker/theauth-go/storage/sqlite v0.3.1-0.20261206045824-ff48aeecd226/go.mod h1:vHuKAp/w8QGNzM7Up0l6JjeV/B3wliXeESqTxfzv/RA=
-github.com/glincker/theauth-go/v2 v2.15.0 h1:fpKlYVIeh0Hwe/vWtepT4dy/5XbwxidGr5OT1xabqVA=
-github.com/glincker/theauth-go/v2 v2.15.0/go.mod h1:uENcxG4TYVziAKm04jb7auFl+EOFqlPpPLTeFGXcxmE=
+github.com/glincker/theauth-go/v2 v2.14.1 h1:RGoYfY4KSUWg+Vn0fUpXcpldVX+oAHo28FKTQjcj4aI=
+github.com/glincker/theauth-go/v2 v2.14.1/go.mod h1:qpHPHmpqQgOs4ZvogKL+lAoMNfoSS/ohlMThLCNVQLo=
 github.com/go-chi/chi/v5 v5.5.0 h1:xdKQ1dJmVJsmgahrXSKhUx8NyVPzpwdlyrrQFpMPJgg=
 github.com/go-chi/chi/v5 v5.5.0/go.mod h1:d1IG7GtKPSjPyBP365PH8sAGVHk3qfB/IhjFNRH1wWM=
 github.com/go-git/gcfg v1.5.1-0.20230307220236-3a3c6141e376 h1:+zs/tPmkDkHx3U66DAb0lQFJrpS6731Oaa12ikc+DiI=
