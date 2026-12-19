@@ -158,7 +158,8 @@
     "restarted": "Reiniciando {{name}}",
     "restartFailed": "Falha ao reiniciar",
     "logsAtFailure": "Abrir logs da falha",
-    "peekLogs": "Espiar logs"
+    "peekLogs": "Espiar logs",
+    "quick": "Ações rápidas"
   },
   "minimap": {
     "label": "Visão geral do canvas",
@@ -382,5 +383,20 @@
     "renameSave": "Salvar nome",
     "applied": "Alternou para a visão {{name}}",
     "failed": "Não foi possível atualizar as visões salvas."
+  },
+  "quick": {
+    "title": "Ações rápidas de {{name}}",
+    "description": "Logs, reiniciar, reverter ou copiar a URL.",
+    "logs": "Logs",
+    "restart": "Reiniciar",
+    "rollback": "Reverter",
+    "noRollback": "Nenhuma versão anterior para reverter",
+    "copyUrl": "Copiar URL",
+    "copied": "URL copiada",
+    "copyFailed": "Não foi possível copiar a URL",
+    "restartTitle": "Reiniciar {{name}}?",
+    "restartDescription": "O app reinicia com a versão atual.",
+    "restartPending": "Reiniciando",
+    "restartConsequence": "O app fica indisponível por instantes durante a reinicialização."
   }
 }

@@ -157,7 +157,8 @@
     "restarted": "{{name}} を再起動中",
     "restartFailed": "再起動に失敗しました",
     "logsAtFailure": "失敗時のログを開く",
-    "peekLogs": "ログをのぞく"
+    "peekLogs": "ログをのぞく",
+    "quick": "クイック操作"
   },
   "minimap": {
     "label": "キャンバスの全体図",
@@ -376,5 +377,20 @@
     "renameSave": "名前を保存",
     "applied": "ビュー {{name}} に切り替えました",
     "failed": "保存済みビューを更新できませんでした。"
+  },
+  "quick": {
+    "title": "{{name}} のクイック操作",
+    "description": "ログ、再起動、ロールバック、URL のコピー。",
+    "logs": "ログ",
+    "restart": "再起動",
+    "rollback": "ロールバック",
+    "noRollback": "戻れる以前のリリースがありません",
+    "copyUrl": "URL をコピー",
+    "copied": "URL をコピーしました",
+    "copyFailed": "URL をコピーできませんでした",
+    "restartTitle": "{{name}} を再起動しますか？",
+    "restartDescription": "現在のリリースでアプリを再起動します。",
+    "restartPending": "再起動中",
+    "restartConsequence": "再起動の間、アプリは一時的に利用できません。"
   }
 }

@@ -158,7 +158,8 @@
     "restarted": "Redémarrage de {{name}}",
     "restartFailed": "Échec du redémarrage",
     "logsAtFailure": "Logs au moment de l'échec",
-    "peekLogs": "Aperçu des logs"
+    "peekLogs": "Aperçu des logs",
+    "quick": "Actions rapides"
   },
   "minimap": {
     "label": "Vue d’ensemble du canevas",
@@ -382,5 +383,20 @@
     "renameSave": "Enregistrer le nom",
     "applied": "Vue {{name}} affichée",
     "failed": "Impossible de mettre à jour les vues enregistrées."
+  },
+  "quick": {
+    "title": "Actions rapides pour {{name}}",
+    "description": "Journaux, redémarrer, revenir en arrière ou copier l'URL.",
+    "logs": "Journaux",
+    "restart": "Redémarrer",
+    "rollback": "Revenir en arrière",
+    "noRollback": "Aucune version précédente disponible",
+    "copyUrl": "Copier l'URL",
+    "copied": "URL copiée",
+    "copyFailed": "Impossible de copier l'URL",
+    "restartTitle": "Redémarrer {{name}} ?",
+    "restartDescription": "L'app redémarre avec sa version actuelle.",
+    "restartPending": "Redémarrage",
+    "restartConsequence": "L'app est brièvement indisponible pendant le redémarrage."
   }
 }

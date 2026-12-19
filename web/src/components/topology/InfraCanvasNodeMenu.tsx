@@ -9,6 +9,7 @@ import {
   RotateCwGlassIcon,
   SettingsGlassIcon,
   TerminalGlassIcon,
+  ZapGlassIcon,
 } from '@thesvg/ui-react'
 import { toast } from '@/components/ui/toast'
 import { useRestartApp } from '@/queries/apps'
@@ -25,6 +26,7 @@ const ITEM =
 export function InfraCanvasNodeMenu({
   nodes,
   onOpen,
+  onQuick,
   failure,
   className,
   children,
@@ -33,6 +35,8 @@ export function InfraCanvasNodeMenu({
   // Failure time of a failing node ('' when unknown), undefined when healthy.
   failure?: (id: string) => string | undefined
   onOpen: (id: string, tab?: InspectorTab) => void
+  // Opens the quick action sheet: the keyboard route to the touch long press.
+  onQuick?: (id: string) => void
   className?: string
   children: ReactNode
 }) {
@@ -99,6 +103,15 @@ export function InfraCanvasNodeMenu({
                   >
                     <TriangleAlertGlassIcon aria-hidden="true" />
                     {t('menu.logsAtFailure')}
+                  </ContextMenu.Item>
+                ) : null}
+                {app && onQuick ? (
+                  <ContextMenu.Item
+                    className={ITEM}
+                    onClick={() => onQuick(target.id)}
+                  >
+                    <ZapGlassIcon aria-hidden="true" />
+                    {t('menu.quick')}
                   </ContextMenu.Item>
                 ) : null}
                 {app ? (

@@ -157,7 +157,8 @@
     "restarted": "正在重启 {{name}}",
     "restartFailed": "重启失败",
     "logsAtFailure": "打开故障时的日志",
-    "peekLogs": "快速查看日志"
+    "peekLogs": "快速查看日志",
+    "quick": "快捷操作"
   },
   "minimap": {
     "label": "画布概览",
@@ -376,5 +377,20 @@
     "renameSave": "保存名称",
     "applied": "已切换到视图 {{name}}",
     "failed": "无法更新已保存的视图。"
+  },
+  "quick": {
+    "title": "{{name}} 的快捷操作",
+    "description": "日志、重启、回滚或复制 URL。",
+    "logs": "日志",
+    "restart": "重启",
+    "rollback": "回滚",
+    "noRollback": "没有可回滚的早期版本",
+    "copyUrl": "复制 URL",
+    "copied": "URL 已复制",
+    "copyFailed": "无法复制 URL",
+    "restartTitle": "重启 {{name}}？",
+    "restartDescription": "应用将以当前版本重新启动。",
+    "restartPending": "正在重启",
+    "restartConsequence": "重启期间应用会短暂不可用。"
   }
 }

@@ -158,7 +158,8 @@
     "restarted": "{{name}} wird neu gestartet",
     "restartFailed": "Neustart fehlgeschlagen",
     "logsAtFailure": "Logs zum Fehlerzeitpunkt",
-    "peekLogs": "Logs ansehen"
+    "peekLogs": "Logs ansehen",
+    "quick": "Schnellaktionen"
   },
   "minimap": {
     "label": "Canvas-Übersicht",
@@ -381,5 +382,20 @@
     "renameSave": "Name speichern",
     "applied": "Zu Ansicht {{name}} gewechselt",
     "failed": "Gespeicherte Ansichten konnten nicht aktualisiert werden."
+  },
+  "quick": {
+    "title": "Schnellaktionen für {{name}}",
+    "description": "Logs, Neustart, Zurückrollen oder URL kopieren.",
+    "logs": "Logs",
+    "restart": "Neustart",
+    "rollback": "Zurückrollen",
+    "noRollback": "Kein früheres Release zum Zurückrollen",
+    "copyUrl": "URL kopieren",
+    "copied": "URL kopiert",
+    "copyFailed": "URL konnte nicht kopiert werden",
+    "restartTitle": "{{name}} neu starten?",
+    "restartDescription": "Die App startet mit ihrem aktuellen Release neu.",
+    "restartPending": "Neustart läuft",
+    "restartConsequence": "Die App ist während des Neustarts kurz nicht erreichbar."
   }
 }

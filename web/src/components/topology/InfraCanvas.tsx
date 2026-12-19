@@ -121,6 +121,7 @@ import {
   type FocusState,
 } from '../../lib/canvasFocus'
 import { InfraCanvasNodeMenu } from './InfraCanvasNodeMenu'
+import { CardQuickActions } from '../mobile/CardQuickActions'
 import {
   inspectorTabFromContext,
   type InspectorTab,
@@ -746,6 +747,8 @@ export function InfraCanvas({
     setSelectedId(id)
     if (nextTab) setTab(nextTab)
   }
+  const [quickId, setQuickId] = useState<string | null>(null)
+  const quickNode = quickId ? nodesById.get(quickId) : undefined
 
   const failure = (id: string): string | undefined => {
     const d = deployStates.get(id)
@@ -796,6 +799,7 @@ export function InfraCanvas({
     <InfraCanvasNodeMenu
       nodes={nodesById}
       onOpen={open}
+      onQuick={setQuickId}
       failure={failure}
       className={cn(
         // Phones stack the map and the toolbar so nothing sits under the bar.
@@ -1003,6 +1007,9 @@ export function InfraCanvas({
                   n.kind === 'app' ? usageLevels.get(n.label) : undefined
                 }
                 alert={failing.has(n.id)}
+                onLongPress={
+                  n.kind === 'app' && !n.draft ? setQuickId : undefined
+                }
                 onDropOn={
                   onRouteDomain && n.kind === 'domain'
                     ? routeDomainOn
@@ -1392,6 +1399,17 @@ export function InfraCanvas({
           }}
           onSelect={setSelectedId}
           actions={nodeActions?.(selected)}
+        />
+      ) : null}
+      {quickNode?.kind === 'app' ? (
+        <CardQuickActions
+          app={quickNode.label}
+          host={sats.badges.get(quickNode.id)?.[0]?.label}
+          open
+          onOpenChange={(o) => {
+            if (!o) setQuickId(null)
+          }}
+          onLogs={() => open(quickNode.id, 'logs')}
         />
       ) : null}
     </InfraCanvasNodeMenu>

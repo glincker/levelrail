@@ -8,6 +8,7 @@ import {
 } from '@thesvg/ui-react'
 import type { BrandIconName } from '@/components/BrandIcon'
 import { cn } from '@/lib/utils'
+import { useLongPress } from '@/hooks/useLongPress'
 import { COARSE_HIT_Y } from '../../lib/canvasHitArea'
 import { TONE } from '@/components/kit/tone'
 import type { ProjectTopologyNode } from '../../types/projectTopology'
@@ -84,6 +85,8 @@ interface Props {
   nudge?: boolean
   // Usage layer: tints the card when its CPU or memory is past a pressure step.
   pressure?: 'warn' | 'critical'
+  // Touch long press: opens the quick action sheet for this card.
+  onLongPress?: (id: string) => void
 }
 
 function InfraCanvasNodeBase({
@@ -112,6 +115,7 @@ function InfraCanvasNodeBase({
   onBadgeOpen,
   nudge = true,
   pressure,
+  onLongPress,
 }: Props) {
   const { t } = useTranslation(['infraCanvas', 'canvas'])
   const drag = useRef<{
@@ -121,6 +125,11 @@ function InfraCanvasNodeBase({
     oy: number
     moved: boolean
   } | null>(null)
+  const press = useLongPress(() => {
+    // The press won: stop the drag so releasing does not move or select the card.
+    drag.current = null
+    onLongPress?.(node.id)
+  }, onLongPress !== undefined)
   const hasStatus =
     node.kind === 'app' || node.kind === 'database' || node.draft
   const topoStatusLine = hasStatus
@@ -138,6 +147,7 @@ function InfraCanvasNodeBase({
     if (e.button !== 0) return
     e.stopPropagation()
     e.currentTarget.setPointerCapture(e.pointerId)
+    press.handlers.onPointerDown(e)
     drag.current = {
       px: e.clientX,
       py: e.clientY,
@@ -148,6 +158,7 @@ function InfraCanvasNodeBase({
   }
 
   const onPointerMove = (e: PointerEvent<HTMLButtonElement>) => {
+    press.handlers.onPointerMove(e)
     const d = drag.current
     if (!d) return
     const dx = e.clientX - d.px
@@ -160,6 +171,8 @@ function InfraCanvasNodeBase({
   const onPointerUp = (e: PointerEvent<HTMLButtonElement>) => {
     const d = drag.current
     drag.current = null
+    const longPressed = press.consumeFired()
+    press.handlers.onPointerUp()
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId)
     }
@@ -174,7 +187,7 @@ function InfraCanvasNodeBase({
             .find((id) => id && id !== node.id)
         : undefined
       if (target) onDropOn?.(node.id, target, { x: e.clientX, y: e.clientY })
-    } else onSelect(node.id)
+    } else if (!longPressed) onSelect(node.id)
   }
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
@@ -219,6 +232,8 @@ function InfraCanvasNodeBase({
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
+          onPointerCancel={press.handlers.onPointerCancel}
+          onContextMenu={press.handlers.onContextMenu}
           onKeyDown={onKeyDown}
           className={cn(
             'relative flex size-full touch-none cursor-grab select-none items-center gap-2.5 rounded-lg border bg-card px-3 text-left text-sm active:cursor-grabbing',

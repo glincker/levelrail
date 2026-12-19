@@ -158,7 +158,8 @@
     "restarted": "Restarting {{name}}",
     "restartFailed": "Restart failed",
     "logsAtFailure": "Open logs at failure",
-    "peekLogs": "Peek logs"
+    "peekLogs": "Peek logs",
+    "quick": "Quick actions"
   },
   "minimap": {
     "label": "Canvas overview",
@@ -381,5 +382,20 @@
     "renameSave": "Save name",
     "applied": "Switched to view {{name}}",
     "failed": "Could not update saved views."
+  },
+  "quick": {
+    "title": "Quick actions for {{name}}",
+    "description": "Logs, restart, roll back or copy the URL.",
+    "logs": "Logs",
+    "restart": "Restart",
+    "rollback": "Roll back",
+    "noRollback": "No earlier release to roll back to",
+    "copyUrl": "Copy URL",
+    "copied": "URL copied",
+    "copyFailed": "Could not copy the URL",
+    "restartTitle": "Restart {{name}}?",
+    "restartDescription": "The app restarts with its current release.",
+    "restartPending": "Restarting",
+    "restartConsequence": "The app is briefly unavailable while it restarts."
   }
 }
