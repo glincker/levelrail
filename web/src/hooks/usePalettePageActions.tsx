@@ -288,11 +288,18 @@ function useCanvasNodeActions(): PaletteItem[] {
         )
       }
     }
-    out.push(
-      item('logs', `lrail ${isApp ? 'apps' : 'databases'} logs ${name}`, () => {
-        void navigate({ to: `${base}/logs` as never })
-      }),
-    )
+    // A server has no logs route, only its node page.
+    if (kind !== 'server') {
+      out.push(
+        item(
+          'logs',
+          `lrail ${isApp ? 'apps' : 'databases'} logs ${name}`,
+          () => {
+            void navigate({ to: `${base}/logs` as never })
+          },
+        ),
+      )
+    }
     if (domain) {
       out.push(
         item('copyUrl', domain, () => {
