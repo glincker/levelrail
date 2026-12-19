@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -548,5 +549,53 @@ func TestHandleDeploySpec_BindMountRefusalStatus(t *testing.T) {
 		if rec.Code != tt.want || !strings.Contains(rec.Body.String(), "svc") {
 			t.Errorf("err %v: status = %d body = %s, want %d with the reason", tt.err, rec.Code, rec.Body.String(), tt.want)
 		}
+	}
+}
+
+// namesBuilder reports fixed final names to CheckServices, standing in for compose expansion.
+type namesBuilder struct {
+	*fakeBuilder
+	names []string
+}
+
+func (b *namesBuilder) DeploySpec(ctx context.Context, req deploy.MultiRequest, progress func(string, build.ProgressEvent)) ([]deploy.ServiceOutcome, error) {
+	if req.CheckServices != nil {
+		if err := req.CheckServices(ctx, b.names); err != nil {
+			return nil, fmt.Errorf("deploy: %w: %w", deploy.ErrServicesRefused, err)
+		}
+	}
+	return b.fakeBuilder.DeploySpec(ctx, req, progress)
+}
+
+// TestHandleDeploySpec_ComposeExpandedNamesAreAuthorized checks a name a compose file adds gets the same gate as a declared one.
+func TestHandleDeploySpec_ComposeExpandedNamesAreAuthorized(t *testing.T) {
+	body := `{"repo_url":"https://example.com/r.git","ref":"main","services":{"stack":{"build":{"type":"compose","path":"./docker-compose.yml"}}}}`
+	cases := map[string]struct {
+		names []string
+		want  int
+	}{
+		"denied existing app": {names: []string{"victim"}, want: http.StatusForbidden},
+		"fresh names":         {names: []string{"web-db", "web-cache"}, want: http.StatusCreated},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			fb := &fakeBuilder{tag: "img:sha"}
+			rt, db := newTestRouterWithBuilderAndSecrets(t, &namesBuilder{fakeBuilder: fb, names: tc.names}, newFakeFetch("/tmp/checkout", nil), &fakeSecretSetter{})
+			cookie := bodyRefFixture(t, rt, db)
+			rec := httptest.NewRecorder()
+			rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/web/deploy-spec", body))
+			if rec.Code != tc.want {
+				t.Fatalf("status = %d, want %d; body = %s", rec.Code, tc.want, rec.Body.String())
+			}
+			if tc.want == http.StatusForbidden {
+				if fb.multiCalls != 0 {
+					t.Errorf("multiCalls = %d, want nothing deployed", fb.multiCalls)
+				}
+				svc, err := db.GetDesiredService(context.Background(), "victim")
+				if err != nil || svc.Image != "nginx:1" {
+					t.Errorf("victim = %+v, %v, want untouched", svc, err)
+				}
+			}
+		})
 	}
 }

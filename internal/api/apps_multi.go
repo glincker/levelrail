@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"net/http/httptest"
 	"time"
 
 	"github.com/glincker/levelrail/internal/build"
@@ -272,7 +273,22 @@ func (rt *Router) handleDeploySpec(w http.ResponseWriter, r *http.Request) {
 		rt.logger.Info("api: deploy spec: build progress", slog.String("name", name), slog.String("service_key", serviceKey), slog.String("step", ev.Step), slog.Bool("completed", ev.Completed), slog.String("error", ev.Error))
 	}
 
+	var finalAdmit *admittedNames
+	defer func() {
+		if finalAdmit != nil {
+			finalAdmit.release()
+		}
+	}()
 	outcomes, err := rt.builder.DeploySpec(r.Context(), deploy.MultiRequest{
+		// Compose files add names the early checks never saw; the same checks run on the final set.
+		CheckServices: func(_ context.Context, names []string) error {
+			reason, adm := rt.checkFinalServiceNames(r, name, names)
+			if reason != "" {
+				return errors.New(reason)
+			}
+			finalAdmit = adm
+			return nil
+		},
 		AppName:           name,
 		Services:          req.Services,
 		SourceDir:         sourceDir,
@@ -285,6 +301,10 @@ func (rt *Router) handleDeploySpec(w http.ResponseWriter, r *http.Request) {
 	}, progress)
 	if err != nil {
 		rt.logger.Error("api: deploy spec failed", slog.String("error", err.Error()), slog.String("name", name))
+		if errors.Is(err, deploy.ErrServicesRefused) {
+			writeError(w, http.StatusForbidden, err.Error())
+			return
+		}
 		if errors.Is(err, deploy.ErrAppNameTaken) {
 			writeError(w, http.StatusConflict, err.Error())
 			return
@@ -398,4 +418,33 @@ func (rt *Router) ownerProjectOfApp(ctx context.Context, name string) string {
 		return ""
 	}
 	return owner.ProjectID
+}
+
+// checkFinalServiceNames runs the authorize and admit gates on the names a deploy will really write.
+// It returns the refusal text, or the admitted set whose locks the caller releases after the deploy.
+func (rt *Router) checkFinalServiceNames(r *http.Request, appName string, names []string) (string, *admittedNames) {
+	rec := httptest.NewRecorder()
+	if !rt.authorizeServiceNames(rec, r, appName, names) {
+		return recordedErrorMessage(rec), nil
+	}
+	for _, n := range names {
+		if !rt.refuseDeniedNewName(rec, r, n) {
+			return recordedErrorMessage(rec), nil
+		}
+	}
+	adm, ok := rt.admitServiceNames(rec, r, names)
+	if !ok {
+		return recordedErrorMessage(rec), nil
+	}
+	return "", adm
+}
+
+func recordedErrorMessage(rec *httptest.ResponseRecorder) string {
+	var body struct {
+		Error string `json:"error"`
+	}
+	if json.Unmarshal(rec.Body.Bytes(), &body) == nil && body.Error != "" {
+		return body.Error
+	}
+	return "service names refused"
 }
