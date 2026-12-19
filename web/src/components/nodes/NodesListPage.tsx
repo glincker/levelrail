@@ -309,7 +309,7 @@ export function NodeListView({
           <div
             className={
               showCompanion
-                ? 'grid items-start gap-(--glinr-page-gap) @5xl:grid-cols-[minmax(0,1fr)_23rem]'
+                ? 'grid items-stretch gap-(--glinr-page-gap) @5xl:grid-cols-[minmax(0,1fr)_22rem]'
                 : 'flex flex-col gap-(--glinr-page-gap)'
             }
           >
@@ -336,7 +336,7 @@ export function NodeListView({
           </div>
         </div>
       ) : null}
-      <div className="grid items-start gap-(--glinr-page-gap) @5xl:grid-cols-2 @5xl:[&>:only-child]:col-span-2">
+      <div className="grid items-stretch gap-(--glinr-page-gap) @5xl:grid-cols-2 @5xl:[&>:only-child]:col-span-2">
         <BuildersSection
           addOpen={builderOpen}
           onAddOpenChange={setBuilderOpen}
@@ -425,15 +425,19 @@ export function NodeListPending() {
       <PageBanner
         icon={<ServerGlassIcon size="1.4em" />}
         titleKey="nodes:list.title"
-        descriptionKey="nodes:list.description"
+        descriptionKey="nodes:banner.description"
         size="compact"
       />
-      <DataTableCard title={t('list.cardTitle')}>
-        <ListHeader />
-        {Array.from({ length: 3 }, (_, i) => (
-          <RowSkeleton key={i} />
-        ))}
-      </DataTableCard>
+      <div className="grid items-stretch gap-(--glinr-page-gap) @5xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <DataTableCard title={t('list.cardTitle')}>
+          <ListHeader />
+          <RowSkeleton />
+        </DataTableCard>
+        <div
+          aria-hidden="true"
+          className="hidden rounded-(--glinr-radius-card) bg-muted/30 @5xl:block"
+        />
+      </div>
     </div>
   )
 }

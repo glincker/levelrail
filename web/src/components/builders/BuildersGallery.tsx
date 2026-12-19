@@ -1,7 +1,10 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PlusGlassIcon, ServerGlassIcon } from '@thesvg/ui-react'
-import { MonitorGlassIcon } from '@thesvg/ui-react'
+import {
+  MonitorGlassIcon,
+  PlusGlassIcon,
+  ServerGlassIcon,
+} from '@thesvg/ui-react'
 import { cn } from '@/lib/utils'
 import type { Builder } from '../../queries/builders'
 import { BuilderCardView } from './BuilderCardView'
@@ -17,7 +20,7 @@ function GhostSlot({
     <li
       aria-hidden="true"
       className={cn(
-        'flex h-24 items-center gap-3 rounded-(--glinr-radius-card) bg-muted/30 p-3 ring-1 ring-foreground/5 motion-safe:animate-pulse',
+        'flex h-24 items-center gap-3 rounded-(--glinr-radius-card) bg-muted/30 p-3 ring-1 ring-foreground/5 motion-safe:[:root:not([data-motion=on])_&]:animate-pulse',
         className,
       )}
     >

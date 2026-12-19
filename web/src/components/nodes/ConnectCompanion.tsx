@@ -29,7 +29,7 @@ export function ConnectCompanion({ onAdd, onCloud, onPick }: CompanionProps) {
     <>
       <aside
         aria-label={t('companion.label')}
-        className="sticky top-4 hidden h-40 items-center gap-3 overflow-hidden rounded-(--glinr-radius-card) bg-card p-2 shadow-(--glinr-elev-1) @5xl:flex"
+        className="hidden items-center gap-3 overflow-hidden rounded-(--glinr-radius-card) bg-card p-2 shadow-(--glinr-elev-1) @5xl:flex"
       >
         <OrbitScene
           size="compact"
@@ -69,7 +69,7 @@ export function ConnectCompanion({ onAdd, onCloud, onPick }: CompanionProps) {
                 type="button"
                 aria-label={t('empty.riderLabel', { brand: label })}
                 onClick={() => onPick(kind, brand)}
-                className="grid size-9 place-items-center rounded-full bg-muted ring-1 ring-foreground/10 outline-none hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-(--glinr-accent-ring) motion-reduce:transition-none"
+                className="grid size-9 place-items-center rounded-full bg-muted ring-1 ring-foreground/10 outline-none hover:bg-muted/80 hover:ring-(--glinr-accent-ring) focus-visible:ring-2 focus-visible:ring-(--glinr-accent-ring) motion-reduce:transition-none"
               >
                 <BrandIcon name={brand} className="size-5" />
               </button>

@@ -1927,5 +1927,9 @@
       "drift": "Open drift: {{count}}"
     },
     "loadError": "Hub status could not be loaded. Showing the list only."
+  },
+  "loadRetry": {
+    "failed": "Could not load builders.",
+    "retry": "Retry"
   }
 }

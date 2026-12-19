@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { HammerGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { CardTitle } from '@/components/ui/card'
 import { InfoTip } from '../kit/InfoTip'
 import { useBuilders } from '../../queries/builders'
@@ -21,7 +22,8 @@ export function BuildersSection({
   onAddOpenChange?: (open: boolean) => void
 }> = {}) {
   const { t } = useTranslation('nodes')
-  const { data, isPending } = useBuilders()
+  const { t: tc } = useTranslation('common')
+  const { data, isPending, isError, refetch } = useBuilders()
   const builders = data?.builders ?? []
   const [innerOpen, setInnerOpen] = useState(false)
   const [loaded, setLoaded] = useState(false)
@@ -56,12 +58,28 @@ export function BuildersSection({
           <AddBuilderButton onOpen={() => setOpen(true)} />
         </span>
       </div>
-      <BuildersGallery
-        builders={builders}
-        onAdd={() => setOpen(true)}
-        loading={isPending}
-        renderCard={(b) => <BuilderCard key={b.id} builder={b} />}
-      />
+      {isError && builders.length === 0 ? (
+        <div className="flex h-24 items-center gap-3 rounded-(--glinr-radius-card) bg-muted/30 px-4 text-sm text-muted-foreground">
+          <span className="min-w-0 flex-1 truncate">
+            {tc('loadRetry.failed')}
+          </span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void refetch()}
+          >
+            {tc('loadRetry.retry')}
+          </Button>
+        </div>
+      ) : (
+        <BuildersGallery
+          builders={builders}
+          onAdd={() => setOpen(true)}
+          loading={isPending}
+          renderCard={(b) => <BuilderCard key={b.id} builder={b} />}
+        />
+      )}
       {loaded || open ? (
         <Suspense fallback={null}>
           <AddBuilderDialog open={open} onOpenChange={setOpen} />

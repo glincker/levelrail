@@ -39,9 +39,18 @@ const STATE_VARIANT: Record<
 // Hidden for a fleet with no remote nodes and no CA row to show.
 export function NodeCertificatesCard() {
   const { t } = useTranslation('nodes')
-  const { data } = useNodeCertFleet()
+  const { data, isPending } = useNodeCertFleet()
   const renew = useBulkRenewNodeCerts()
   const [preview, setPreview] = useState<NodeCertBulkRenew | null>(null)
+  // Reserve the slot while loading so the row beside it does not reflow.
+  if (isPending) {
+    return (
+      <div
+        aria-hidden="true"
+        className="h-32 rounded-(--glinr-radius-card) bg-muted/30 motion-safe:animate-pulse"
+      />
+    )
+  }
   if (!data || data.certificates.length === 0) return null
 
   const due = data.certificates.filter(

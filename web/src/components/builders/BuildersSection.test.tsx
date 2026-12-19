@@ -71,6 +71,7 @@ describe('BuildersSection', () => {
     )
     expect(await screen.findByText('mac-1')).toBeInTheDocument()
     expect(screen.getByLabelText('Tier of mac-1')).toHaveValue('personal')
+    expect(screen.getByText('darwin')).toBeInTheDocument()
     expect(screen.getByText('arm64')).toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: 'Add builder' }),
