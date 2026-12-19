@@ -20,7 +20,7 @@ interface MetricsTabProps {
 export function MetricsTab({ name, search, onSearchChange }: MetricsTabProps) {
   const { data: deployAttempts } = useDeployAttempts(name)
   return (
-    <div className="space-y-4">
+    <div className="@container space-y-4">
       <MetricsDashboard
         appName={name}
         deployAttempts={deployAttempts}
