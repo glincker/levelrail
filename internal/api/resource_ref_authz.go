@@ -344,8 +344,12 @@ func (rt *Router) authorizeRefPredicate(r *http.Request, ability string) (func(r
 // enforced by the route, and a name with no owner yet would fail them wrongly.
 func (rt *Router) refuseDeniedNewName(w http.ResponseWriter, r *http.Request, name string) bool {
 	c, err := rt.newRefCaller(r)
+	if errors.Is(err, errNoPrincipal) {
+		// System deploys (webhooks, previews, approved replays) are authorized upstream.
+		return true
+	}
 	if err != nil {
-		rt.internalError(w, "api: new app name authz", err)
+		writeError(w, http.StatusForbidden, "could not resolve the caller for "+name)
 		return false
 	}
 	for _, a := range []string{AbilityWrite, AbilityDeploy} {
@@ -395,6 +399,13 @@ func (rt *Router) authorizeServiceNames(w http.ResponseWriter, r *http.Request, 
 		if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusConflict, "an app named "+n+" already exists"), appRef(n)) {
 			return false
 		}
+	}
+	// An existing group is a redeploy: a write deny must not block it when deploy is allowed.
+	if len(previous) > 0 {
+		return true
+	}
+	if _, err := rt.apps.GetDesiredService(r.Context(), appName); err == nil {
+		return true
 	}
 	return rt.refuseDeniedNewName(w, r, appName)
 }

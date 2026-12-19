@@ -334,3 +334,26 @@ func TestCreateApp_WildcardDenyBlocksMatchingName(t *testing.T) {
 		t.Fatalf("create under a deny wildcard = %d body %s, want 403", w.Code, w.Body.String())
 	}
 }
+
+func TestRefuseDeniedNewName_NoPrincipalPasses(t *testing.T) {
+	rt, _ := newTestRouter(t)
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/apps/a/deploy-spec", nil)
+	if !rt.refuseDeniedNewName(rec, req, "a-web") || rec.Code != http.StatusOK {
+		t.Fatalf("no-principal request = %d, want the deny check skipped", rec.Code)
+	}
+}
+
+func TestAuthorizeServiceNames_RedeployWithWriteDenyPasses(t *testing.T) {
+	rt, db, _ := newPipelineRouter(t)
+	bootstrapTestAdmin(t, db)
+	seedScheduledTaskApp(t, db, "shop")
+	u := storeUserWithAbilitiesForTest(t, db, "redeploy@example.com", []string{AbilityRead, AbilityDeploy})
+	cookie := sessionCookieForTest(t, rt, u.ID)
+	attachTestPolicy(t, db, "deny-shop-write", "Deny", AbilityWrite, "app:shop", store.PrincipalTypeUser, u.ID)
+	rec := httptest.NewRecorder()
+	req := authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/shop/deploy-spec", "")
+	if !rt.authorizeServiceNames(rec, req, "shop", []string{"shop"}) || rec.Code != http.StatusOK {
+		t.Fatalf("redeploy under a write deny = %d, want allowed", rec.Code)
+	}
+}

@@ -686,6 +686,9 @@ func (rt *Router) callerHasAbility(r *http.Request, ability string) bool {
 
 // callerPrincipal resolves the requesting principal's type, ID and abilities
 // for IAM policy filtering inside a list handler.
+// errNoPrincipal marks a system request with no signed in caller.
+var errNoPrincipal = errors.New("api: no authenticated principal on request")
+
 func (rt *Router) callerPrincipal(r *http.Request) (principalType, principalID string, abilities []string, err error) {
 	if pinned, ok := rt.currentPinnedSession(r); ok {
 		abilities := pinned.pinnedAbilities
@@ -710,7 +713,7 @@ func (rt *Router) callerPrincipal(r *http.Request) (principalType, principalID s
 		}
 		return store.PrincipalTypeToken, rec.ID, rec.Abilities, nil
 	}
-	return "", "", nil, errors.New("api: no authenticated principal on request")
+	return "", "", nil, errNoPrincipal
 }
 
 // hasValidSession reports whether r carries a session cookie that
