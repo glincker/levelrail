@@ -512,7 +512,8 @@ func TestHandleDeploySpec_TagsByResolvedCommit(t *testing.T) {
 // A forged switcher header naming a project outside the caller's teams is refused.
 func TestHandleDeploySpec_ForgedScopeProjectIs403(t *testing.T) {
 	builder := &fakeBuilder{tag: "img:sha"}
-	rt, _ := newTestRouterWithBuilder(t, builder, newFakeFetch("/tmp/checkout", nil))
+	fetch := newFakeFetch("/tmp/checkout", nil)
+	rt, _ := newTestRouterWithBuilder(t, builder, fetch)
 
 	req := httptest.NewRequest(http.MethodPost, "/api/v1/apps/myapp/deploy-spec", strings.NewReader(multiDeployBody()))
 	req.SetPathValue("name", "myapp")
@@ -522,5 +523,8 @@ func TestHandleDeploySpec_ForgedScopeProjectIs403(t *testing.T) {
 	rt.handleDeploySpec(rec, req)
 	if rec.Code != http.StatusForbidden {
 		t.Fatalf("status = %d, want 403; body = %s", rec.Code, rec.Body.String())
+	}
+	if len(fetch.calls) != 0 {
+		t.Fatal("source was fetched for a refused caller")
 	}
 }

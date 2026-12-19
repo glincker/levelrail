@@ -229,6 +229,23 @@ func (rt *Router) handleDeploySpec(w http.ResponseWriter, r *http.Request) {
 		admitted = nil
 	}
 
+	// Checked before the fetch so a refused caller costs no clone. A pinned scope project wins; a switcher header is only trusted once
+	// the caller is checked against that project's team.
+	scopeProject := defaultProjectFor(r, "")
+	if sc := requestTeamScope(r); sc != nil && sc.projectID != "" {
+		scopeProject = sc.projectID
+	}
+	if scopeProject != "" {
+		if err := rt.authorizeProjectAssignment(r.Context(), scopeProject); err != nil {
+			if errors.Is(err, store.ErrProjectNotFound) {
+				writeError(w, http.StatusForbidden, "project is outside your teams")
+				return
+			}
+			rt.internalError(w, "api: deploy spec: check project failed", err, slog.String("project_id", scopeProject))
+			return
+		}
+	}
+
 	imageRepoBase := req.ImageRepoBase
 	if imageRepoBase == "" {
 		imageRepoBase = name
@@ -249,23 +266,6 @@ func (rt *Router) handleDeploySpec(w http.ResponseWriter, r *http.Request) {
 	commitLabel := req.Ref
 	if commit != "" {
 		commitLabel = commit
-	}
-
-	// A pinned scope project wins; a switcher header is only trusted once
-	// the caller is checked against that project's team.
-	scopeProject := defaultProjectFor(r, "")
-	if sc := requestTeamScope(r); sc != nil && sc.projectID != "" {
-		scopeProject = sc.projectID
-	}
-	if scopeProject != "" {
-		if err := rt.authorizeProjectAssignment(r.Context(), scopeProject); err != nil {
-			if errors.Is(err, store.ErrProjectNotFound) {
-				writeError(w, http.StatusForbidden, "project is outside your teams")
-				return
-			}
-			rt.internalError(w, "api: deploy spec: check project failed", err, slog.String("project_id", scopeProject))
-			return
-		}
 	}
 
 	progress := func(serviceKey string, ev build.ProgressEvent) {
