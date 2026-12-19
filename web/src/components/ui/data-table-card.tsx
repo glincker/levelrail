@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import {
   Card,
   CardAction,
@@ -17,6 +17,7 @@ export function DataTableCard({
   description,
   actions,
   chip,
+  headingLevel = 2,
   className,
   children,
 }: {
@@ -25,23 +26,34 @@ export function DataTableCard({
   actions?: ReactNode
   /** Status chip beside the title, such as an alert-on indicator. */
   chip?: ReactNode
+  headingLevel?: 2 | 3
   className?: string
   children: ReactNode
 }) {
+  const titleId = useId()
+  const Heading = headingLevel === 3 ? 'h3' : 'h2'
   return (
-    <Card data-slot="data-table-card" className={cn('gap-0 pb-0', className)}>
-      <CardHeader className="border-b border-border pb-(--card-spacing)">
-        <CardTitle className="flex min-w-0 items-center gap-2">
-          <span className="truncate">{title}</span>
-          {chip}
-        </CardTitle>
-        {description ? <CardDescription>{description}</CardDescription> : null}
-        {actions ? (
-          <CardAction className="flex items-center gap-2">{actions}</CardAction>
-        ) : null}
-      </CardHeader>
-      <div className="min-w-0">{children}</div>
-    </Card>
+    <section aria-labelledby={titleId} data-slot="data-table-card">
+      <Card className={cn('gap-0 pb-0', className)}>
+        <CardHeader className="border-b border-border pb-(--card-spacing)">
+          <CardTitle className="flex min-w-0 items-center gap-2">
+            <Heading id={titleId} className="truncate">
+              {title}
+            </Heading>
+            {chip}
+          </CardTitle>
+          {description ? (
+            <CardDescription>{description}</CardDescription>
+          ) : null}
+          {actions ? (
+            <CardAction className="flex items-center gap-2">
+              {actions}
+            </CardAction>
+          ) : null}
+        </CardHeader>
+        <div className="min-w-0">{children}</div>
+      </Card>
+    </section>
   )
 }
 

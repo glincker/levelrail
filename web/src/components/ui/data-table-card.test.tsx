@@ -13,7 +13,7 @@ describe('DataTableCard', () => {
         <p>body</p>
       </DataTableCard>,
     )
-    expect(screen.getByText('Disks')).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Disks' })).toBeTruthy()
     expect(screen.getByText('Alert on')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Add' })).toBeTruthy()
     expect(screen.getByText('body')).toBeTruthy()

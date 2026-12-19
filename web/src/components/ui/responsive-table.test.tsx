@@ -116,3 +116,28 @@ describe('ResponsiveTable windowing', () => {
     ).toBe('5001')
   })
 })
+
+describe('ResponsiveTable edge', () => {
+  const mount = (flush: boolean) =>
+    render(
+      <ResponsiveTable
+        rows={rows}
+        getRowId={(r) => r.id}
+        ariaLabel="edge"
+        columns={[{ id: 'n', header: 'Name', cell: (r) => r.name }]}
+        flush={flush}
+      />,
+    )
+
+  it('flush drops the ring and card background, default keeps them', () => {
+    const flush = mount(true)
+    const flushBox = flush.container.firstElementChild
+    expect(flushBox?.className).not.toContain('ring-1')
+    expect(flushBox?.className).not.toContain('bg-card')
+    flush.unmount()
+    const boxed = mount(false)
+    const box = boxed.container.firstElementChild
+    expect(box?.className).toContain('ring-1')
+    expect(box?.className).toContain('bg-card')
+  })
+})

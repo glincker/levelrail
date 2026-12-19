@@ -889,6 +889,8 @@ body {
   --glinr-radius-xl: 0.375rem;
   --glinr-radius-group: 0.3125rem;
   --glinr-radius-card: 0.375rem;
+  --glinr-radius-element: 0.25rem;
+  --glinr-radius-container: 0.375rem;
 }
 :root[data-radius='soft'] {
   --glinr-radius-sm: 0.5rem;
@@ -897,6 +899,8 @@ body {
   --glinr-radius-xl: 1.25rem;
   --glinr-radius-group: 1.25rem;
   --glinr-radius-card: 1.5rem;
+  --glinr-radius-element: 0.875rem;
+  --glinr-radius-container: 1.5rem;
 }
 
 /* Code font: Geist Mono by default, local stacks otherwise. Tailwind font-mono reads --font-code. */

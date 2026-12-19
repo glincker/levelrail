@@ -305,7 +305,7 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
     '@container/rtable',
     flush
       ? 'bg-transparent'
-      : 'overflow-clip rounded-(--glinr-radius-card) bg-card ring-1 ring-foreground/10',
+      : 'rounded-(--glinr-radius-card) bg-card ring-1 ring-foreground/10',
     virtual || horizontalScroll
       ? cn('overflow-auto', scrollHeightClass)
       : 'overflow-x-clip',

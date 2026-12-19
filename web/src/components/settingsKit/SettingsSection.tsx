@@ -261,9 +261,7 @@ export function SettingsSection({
       aria-labelledby={headingId}
       className={cn(
         'group/section scroll-mt-28 transition-shadow motion-reduce:transition-none',
-        list
-          ? 'border-t border-border'
-          : 'glinr-surface space-y-2 p-(--glinr-card-pad)',
+        list ? 'border-t border-border' : 'glinr-surface',
         className,
       )}
     >
@@ -278,7 +276,7 @@ export function SettingsSection({
         }
         className={cn(
           'flex items-center gap-3',
-          list && 'min-h-14 px-4 py-2.5',
+          list ? 'min-h-14 px-4 py-2.5' : 'px-4 pt-(--glinr-card-pad) pb-3',
           collapsible && 'cursor-pointer',
         )}
       >
@@ -325,10 +323,7 @@ export function SettingsSection({
       <div
         id={bodyId}
         hidden={!open}
-        className={cn(
-          'divide-y divide-border',
-          list ? 'border-t border-border' : 'overflow-hidden',
-        )}
+        className={cn('divide-y divide-border', 'border-t border-border')}
       >
         {children}
       </div>

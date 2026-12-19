@@ -158,7 +158,7 @@ export function AppServicesPanel({ appName }: { appName: string }) {
           columns={columns}
           getRowId={(svc) => svc.name}
           ariaLabel={t('tableLabels.appServices')}
-          className="border-0"
+          flush
         />
       </CardContent>
     </Card>
