@@ -34,7 +34,7 @@ export const Route = createFileRoute('/settings/')({
 function HubCardLink({ item }: { item: LabelledSettingsItem }) {
   const { t } = useTranslation()
   const card = (
-    <Card className="h-full rounded-[var(--glinui-radius-lg)] p-0 transition-colors hover:bg-muted/40 hover:ring-foreground/20">
+    <Card interactive className="h-full p-0">
       <CardHeader className="gap-1 p-3">
         <CardTitle className="flex items-center gap-2 text-sm font-medium">
           <item.icon className="size-5" />
@@ -43,7 +43,7 @@ function HubCardLink({ item }: { item: LabelledSettingsItem }) {
             <Badge variant="muted">{t('shell.locked.badge')}</Badge>
           ) : null}
         </CardTitle>
-        <CardDescription className="line-clamp-2 text-[13px]">
+        <CardDescription className="line-clamp-2 text-xs">
           {item.description}
         </CardDescription>
       </CardHeader>

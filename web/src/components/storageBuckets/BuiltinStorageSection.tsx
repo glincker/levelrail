@@ -230,7 +230,7 @@ export function BuiltinStorageSection() {
           />
         ) : null}
         {builtin.length > 0 ? (
-          <ul className="divide-y divide-border rounded-lg border border-border">
+          <ul className="divide-y divide-border">
             {builtin.map((b) => (
               <BuiltinBucketRow key={b.id} bucket={b} appNames={appNames} />
             ))}

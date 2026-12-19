@@ -29,7 +29,7 @@ function VolumeRow({ volume }: { volume: DiskVolume }) {
   const { t } = useTranslation('resilience')
   const level: DiskLevel = volume.level
   return (
-    <li className="flex flex-wrap items-center justify-between gap-2 py-3">
+    <li className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
       <div className="space-y-0.5">
         <p className="text-sm font-medium">
           {t(`disk.volume.${volume.name}`, { defaultValue: volume.name })}
@@ -116,7 +116,7 @@ export function DiskResilienceCard() {
           </Alert>
         )}
         {data && (
-          <ul className="divide-y divide-border">
+          <ul className="-mx-4 divide-y divide-border">
             {data.volumes.map((v) => (
               <VolumeRow key={v.name} volume={v} />
             ))}

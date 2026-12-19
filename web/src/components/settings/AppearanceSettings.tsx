@@ -777,7 +777,7 @@ export function AppearanceSettings() {
               onChange={(contrast) => setAppearance({ contrast })}
               {...common}
             />
-            <p className="mt-2 rounded-md border border-border px-3 py-2 text-sm text-muted-foreground">
+            <p className="mt-2 rounded-(--glinr-radius-element) bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
               {t('appearancePage.contrast.sample')}
             </p>
           </SettingRow>

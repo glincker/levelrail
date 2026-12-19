@@ -138,7 +138,7 @@ function AddForm({ onDone }: { onDone: () => void }) {
             className={cn(
               'flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring',
               e === ecosystem
-                ? 'border-primary bg-primary/5'
+                ? 'border-state-selected-border bg-state-selected'
                 : 'border-border hover:bg-muted/50',
             )}
           >
@@ -232,7 +232,7 @@ function AddForm({ onDone }: { onDone: () => void }) {
                 className={cn(
                   'rounded-lg border px-2.5 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   s === scope
-                    ? 'border-primary bg-primary/5'
+                    ? 'border-state-selected-border bg-state-selected'
                     : 'border-border hover:bg-muted/50',
                 )}
               >
@@ -250,7 +250,7 @@ function AddForm({ onDone }: { onDone: () => void }) {
           ) : null}
         </Field>
       </FieldGroup>
-      <p className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground">
+      <p className="rounded-(--glinr-radius-element) bg-muted/40 p-3 text-xs text-muted-foreground">
         {t('packageRegistries.buildNote')}
       </p>
       {create.isError ? (

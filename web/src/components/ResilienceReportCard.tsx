@@ -26,7 +26,7 @@ function formatMs(ms: number): string {
 function ResultRow({ result }: { result: ChaosResult }) {
   const { t } = useTranslation(['resilience', 'settingsSections'])
   return (
-    <li className="space-y-1 py-3">
+    <li className="space-y-1 px-4 py-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm font-medium">
           {t(`scenario.${result.scenario}`, { defaultValue: result.scenario })}
@@ -115,14 +115,14 @@ export function ResilienceReportCard() {
           />
         )}
         {data && data.latest.length > 0 && (
-          <ul className="divide-y divide-border">
+          <ul className="-mx-4 divide-y divide-border">
             {data.latest.map((r) => (
               <ResultRow key={r.scenario} result={r} />
             ))}
           </ul>
         )}
         {data && data.not_yet_measured.length > 0 && (
-          <ul className="space-y-1 text-sm text-muted-foreground">
+          <ul className="space-y-1 rounded-(--glinr-radius-element) bg-muted/40 p-3 text-sm text-muted-foreground">
             {data.not_yet_measured.map((name) => (
               <li
                 key={name}
