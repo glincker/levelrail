@@ -137,7 +137,7 @@ function OsTile({
     >
       <span
         aria-hidden="true"
-        className="grid size-10 shrink-0 place-items-center rounded-full bg-card shadow-(--glinr-elev-2)"
+        className="grid size-10 shrink-0 place-items-center rounded-full bg-card shadow-(--glinr-elev-2) ring-1 ring-foreground/10"
       >
         <BrandIcon name={OS_BRAND[os]} className="size-5" />
       </span>
@@ -258,7 +258,17 @@ function Wizard({ onClose }: Readonly<{ onClose: () => void }>) {
   }
 
   return (
-    <WizardShell phase={STEP_PHASE[step]} brand={OS_BRAND[os]}>
+    <WizardShell
+      phase={STEP_PHASE[step]}
+      brand={OS_BRAND[os]}
+      title={t('builders.add.title')}
+      phases={{
+        choose: t('builders.add.steps.choose'),
+        prepare: t('builders.add.steps.prereq'),
+        review: t('builders.add.steps.token'),
+        connect: t('builders.add.steps.run'),
+      }}
+    >
       <DialogTitle
         ref={titleRef}
         tabIndex={-1}
@@ -425,8 +435,14 @@ function Wizard({ onClose }: Readonly<{ onClose: () => void }>) {
             {t('builders.add.open')}
           </a>
         ) : null}
+        {step === 'run' && !joined && remaining === 0 ? (
+          <Button onClick={goBack}>{t('builders.add.create')}</Button>
+        ) : null}
         {step === 'run' && !joined ? (
-          <Button variant="outline" onClick={onClose}>
+          <Button
+            variant={remaining === 0 ? 'ghost' : 'outline'}
+            onClick={onClose}
+          >
             {t('builders.add.done')}
           </Button>
         ) : null}

@@ -1,5 +1,6 @@
 import { useId, type FormEvent, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
+import { DialogFooter } from '@/components/ui/dialog'
 
 /** RecommendFirstShell shows the recommended choices, an Advanced toggle for the raw form, and a sticky action footer. */
 export function RecommendFirstShell({
@@ -59,9 +60,9 @@ export function RecommendFirstShell({
         </div>
       </div>
       {footer ? (
-        <div className="sticky bottom-0 flex flex-wrap items-center gap-2 border-t border-border bg-card py-2">
+        <DialogFooter className="static mx-0 mb-0 flex-row flex-wrap items-center justify-end gap-2 bg-transparent p-0 pt-3">
           {footer}
-        </div>
+        </DialogFooter>
       ) : null}
     </Root>
   )

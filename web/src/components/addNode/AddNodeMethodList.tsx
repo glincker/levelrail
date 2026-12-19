@@ -51,7 +51,7 @@ function Disc({ children, muted }: { children: ReactNode; muted?: boolean }) {
     <span
       aria-hidden="true"
       className={cn(
-        'grid size-10 shrink-0 place-items-center rounded-full bg-card shadow-(--glinr-elev-2)',
+        'grid size-10 shrink-0 place-items-center rounded-full bg-card shadow-(--glinr-elev-2) ring-1 ring-foreground/10',
         muted && 'opacity-60 grayscale',
       )}
     >

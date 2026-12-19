@@ -144,22 +144,25 @@ function DialogContent({
         )}
         {...props}
       >
-        {children}
         {showCloseButton && (
-          <DialogPrimitive.Close
-            data-slot="dialog-close"
-            render={
-              <Button
-                variant="ghost"
-                className="absolute top-5 right-5 size-8 hover:bg-foreground/10"
-                size="icon-sm"
-              />
-            }
-          >
-            <XGlassIcon size="1.4em" />
-            <span className="sr-only">Close</span>
-          </DialogPrimitive.Close>
+          // Zero-height sticky row keeps the close button in view while the popup scrolls.
+          <div className="sticky top-3 z-10 -mb-4 h-0 justify-self-end">
+            <DialogPrimitive.Close
+              data-slot="dialog-close"
+              render={
+                <Button
+                  variant="ghost"
+                  className="-mt-2 -mr-2 size-8 hover:bg-foreground/10"
+                  size="icon-sm"
+                />
+              }
+            >
+              <XGlassIcon size="1.4em" />
+              <span className="sr-only">Close</span>
+            </DialogPrimitive.Close>
+          </div>
         )}
+        {children}
       </DialogPrimitive.Popup>
     </DialogPortal>
   )

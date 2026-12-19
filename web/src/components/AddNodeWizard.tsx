@@ -242,7 +242,11 @@ function WizardBody({
             : nodeProviderBrand(provider ?? choice)
 
   return (
-    <WizardShell phase={phase} brand={chosenBrand}>
+    <WizardShell
+      phase={phase}
+      brand={chosenBrand}
+      omit={step === 'ssh' || step === 'manual' ? ['prepare', 'review'] : []}
+    >
       {renderStep()}
     </WizardShell>
   )
@@ -324,10 +328,21 @@ function WizardBody({
           ) : regions.isError ? (
             <Alert variant="destructive">
               <TriangleAlertGlassIcon
-                className="text-tone-warning"
+                className="text-destructive"
                 size="1.7em"
               />
-              <AlertDescription>{regions.error.message}</AlertDescription>
+              <AlertDescription>
+                {regions.error.message}
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="mt-2"
+                  onClick={() => void regions.refetch()}
+                >
+                  {t('actions.retry', { ns: 'common' })}
+                </Button>
+              </AlertDescription>
             </Alert>
           ) : (
             <Select value={region} onValueChange={(v) => setRegion(v ?? '')}>
@@ -366,10 +381,21 @@ function WizardBody({
           ) : sizes.isError ? (
             <Alert variant="destructive">
               <TriangleAlertGlassIcon
-                className="text-tone-warning"
+                className="text-destructive"
                 size="1.7em"
               />
-              <AlertDescription>{sizes.error.message}</AlertDescription>
+              <AlertDescription>
+                {sizes.error.message}
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="mt-2"
+                  onClick={() => void sizes.refetch()}
+                >
+                  {t('actions.retry', { ns: 'common' })}
+                </Button>
+              </AlertDescription>
             </Alert>
           ) : (
             <div className="space-y-2">
@@ -552,7 +578,7 @@ function WizardBody({
           ) : createProvision.isError ? (
             <Alert variant="destructive">
               <TriangleAlertGlassIcon
-                className="text-tone-warning"
+                className="text-destructive"
                 size="1.7em"
               />
               <AlertDescription>
@@ -613,13 +639,18 @@ function WizardBody({
               View node
             </Button>
           ) : status === 'failed' ? (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setStep('method')}
-            >
-              Start over
-            </Button>
+            <>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setStep('method')}
+              >
+                Start over
+              </Button>
+              <Button type="button" onClick={() => setStep('confirm')}>
+                {t('actions.retry', { ns: 'common' })}
+              </Button>
+            </>
           ) : (
             <Button type="button" variant="outline" onClick={onClose}>
               Close (keeps provisioning)

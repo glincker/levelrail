@@ -32,7 +32,7 @@ function MiniScene({ brand }: { brand: string | null }) {
           <span className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2">
             <span className="orbit-counter-a block">
               <span className="block -rotate-[35deg]">
-                <span className="grid size-6 place-items-center rounded-full bg-card shadow-(--glinr-elev-2) @xl:size-8">
+                <span className="grid size-6 place-items-center rounded-full bg-card shadow-(--glinr-elev-2) ring-1 ring-foreground/10 @xl:size-8">
                   {known ? (
                     <BrandIcon name={known} className="size-3.5 @xl:size-4" />
                   ) : (
@@ -44,7 +44,7 @@ function MiniScene({ brand }: { brand: string | null }) {
           </span>
         </div>
       </div>
-      <div className="relative z-10 grid size-8 place-items-center rounded-full bg-card shadow-(--glinr-elev-3) @xl:size-10">
+      <div className="relative z-10 grid size-8 place-items-center rounded-full bg-card shadow-(--glinr-elev-3) ring-1 ring-foreground/10 @xl:size-10">
         <ServerGlassIcon className="size-4 @xl:size-5" />
       </div>
     </div>
@@ -57,6 +57,7 @@ export function WizardShell({
   brand,
   title,
   phases,
+  omit = [],
   children,
 }: {
   phase: WizardPhase
@@ -65,14 +66,17 @@ export function WizardShell({
   title?: string
   /** Phase label overrides; unset phases keep the Add server labels. */
   phases?: Partial<Record<WizardPhase, string>>
+  /** Phases a flow never visits, so they are not shown as done. */
+  omit?: readonly WizardPhase[]
   children: ReactNode
 }) {
   const { t } = useTranslation('nodes')
-  const current = PHASES.indexOf(phase)
+  const shown = PHASES.filter((p) => !omit.includes(p))
+  const current = shown.indexOf(phase)
   return (
     <div className="min-w-0 @container">
       <div className="grid gap-4 grid-cols-[minmax(0,1fr)] @xl:grid-cols-[10rem_minmax(0,1fr)] @xl:gap-6">
-        <aside className="flex items-center gap-3 @xl:flex-col @xl:items-start @xl:gap-4">
+        <aside className="flex items-center gap-3 pr-10 @xl:pr-0 @xl:flex-col @xl:items-start @xl:gap-4">
           <MiniScene brand={brand} />
           <div className="min-w-0">
             <p className="text-sm font-medium text-foreground">
@@ -81,7 +85,7 @@ export function WizardShell({
             <p className="text-xs text-muted-foreground @xl:hidden">
               {t('wizard.stepOf', {
                 current: current + 1,
-                total: PHASES.length,
+                total: shown.length,
               })}
             </p>
           </div>
@@ -89,7 +93,7 @@ export function WizardShell({
             aria-label={t('wizard.stepsLabel')}
             className="ml-auto flex items-center gap-2 @xl:ml-0 @xl:flex-col @xl:items-stretch @xl:gap-3"
           >
-            {PHASES.map((p, i) => {
+            {shown.map((p, i) => {
               const done = i < current
               const active = i === current
               return (
