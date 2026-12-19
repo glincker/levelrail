@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Field, FieldHint, FieldLabel } from '@/components/ui/field'
 import { toast } from '@/components/ui/toast'
+import { defaultTemplateDomain } from './templateDomainDefaults'
 import { TemplateProtectSection } from './templates/TemplateProtectSection'
 
 const NAME_PATTERN = /^[a-z][a-z0-9-]{0,39}$/
@@ -49,9 +50,7 @@ export function TemplateInstallForm({
 
   const slug = name || manifest.id
   const defaultDomain = (service: string, index: number) =>
-    baseDomain
-      ? `${index === 0 ? slug : `${slug}-${service}`}.${baseDomain}`
-      : ''
+    defaultTemplateDomain(slug, service, index, baseDomain)
   const envValue = (p: TemplateEnvPrompt) => env[p.key] ?? p.default ?? ''
   const domainValue = (service: string, index: number) =>
     domains[service] ?? defaultDomain(service, index)
