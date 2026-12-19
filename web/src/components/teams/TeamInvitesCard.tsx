@@ -246,6 +246,7 @@ export function TeamInvitesCard({
             columns={columns}
             getRowId={(inv) => inv.id}
             ariaLabel={t('invites.tableLabel')}
+            flush
             renderActions={(inv) =>
               inv.status === 'pending' ? (
                 <Button

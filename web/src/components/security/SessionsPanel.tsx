@@ -137,6 +137,7 @@ function SessionsTable({
       columns={columns}
       getRowId={(s) => s.id}
       ariaLabel={t('sessions.tableLabel')}
+      flush
       renderActions={(s) =>
         s.current ? null : (
           <Button

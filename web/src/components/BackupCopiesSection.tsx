@@ -215,6 +215,7 @@ export function BackupCopiesSection({ targets }: { targets: BackupTarget[] }) {
               columns={columns}
               getRowId={(row) => row.backup_id}
               ariaLabel={t('backupCopies.table.label')}
+              flush
             />
           )}
         </div>

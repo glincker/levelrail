@@ -208,6 +208,7 @@ export function LogVolumeCard() {
             columns={columns}
             getRowId={(row) => row.app}
             ariaLabel={t('title')}
+            flush
           />
         )}
         {apps.length > shown && (

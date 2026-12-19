@@ -149,12 +149,13 @@ export function TeamMembersCard({
           {t('members.leave')}
         </Button>
       </CardHeader>
-      <CardContent>
+      <CardContent className="px-0">
         <ResponsiveTable
           rows={members}
           columns={columns}
           getRowId={(m) => m.user_id}
           ariaLabel={t('members.tableLabel')}
+          flush
           renderActions={(m) => {
             const editable = isEditable(m)
             const canTransfer =
