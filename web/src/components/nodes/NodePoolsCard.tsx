@@ -61,7 +61,7 @@ export function NodePoolsCard() {
         ) : pools.data.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('pools.empty')}</p>
         ) : (
-          <ul className="divide-y divide-border rounded-lg border border-border">
+          <ul className="divide-y divide-border">
             {pools.data.map((p) => (
               <li
                 key={p.name}

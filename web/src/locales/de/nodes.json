@@ -348,6 +348,7 @@
   "list": {
     "title": "Nodes",
     "tableLabel": "Nodes",
+    "cardTitle": "Server",
     "description": "Server, auf denen diese Control Plane Apps und Datenbanken platziert.",
     "help": "Anleitung zu mehreren Nodes",
     "count_one": "{{count}} Node",

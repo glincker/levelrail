@@ -12,6 +12,7 @@ import {
 import { StatusPill } from '@/components/kit/StatusPill'
 import type { Tone } from '@/components/kit/tone'
 import { Badge } from '@/components/ui/badge'
+import { DataTableCard } from '@/components/ui/data-table-card'
 import { ProviderWarningChip } from './nodes/ProviderWarningChip'
 import {
   ROW_LINK_OVERLAY,
@@ -218,64 +219,71 @@ export function NodesTable({
 
   return (
     <>
-      <Suspense fallback={null}>
-        <NodeDiskAlertBar />
-      </Suspense>
-      <ResponsiveTable
-        rows={nodes}
-        columns={columns}
-        getRowId={(n) => n.id}
-        ariaLabel={t('list.tableLabel')}
-        leading={{
-          header: <span className="sr-only">{t('list.icon')}</span>,
-          cell: () => (
-            <span
-              aria-hidden="true"
-              className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground"
-            >
-              <ServerGlassIcon className="size-5" />
-            </span>
-          ),
-        }}
-        actionsLabel={(node) => t('row.actions', { name: node.name })}
-        actions={(node) =>
-          node.synthetic
-            ? []
-            : [
-                {
-                  id: 'cordon',
-                  label: node.schedulable
-                    ? t('cordon.trigger')
-                    : t('uncordon.trigger'),
-                  icon: node.schedulable ? (
-                    <LockGlassIcon size="1.4em" />
-                  ) : (
-                    <LockOpenGlassIcon size="1.4em" />
-                  ),
-                  onSelect: () => {
-                    setDialog({ kind: 'cordon', node })
-                  },
-                },
-                {
-                  id: 'drain',
-                  label: t('drain.trigger'),
-                  icon: <MaximizeGlassIcon size="1.4em" />,
-                  onSelect: () => {
-                    setDialog({ kind: 'drain', node })
-                  },
-                },
-                {
-                  id: 'delete',
-                  label: t('delete.trigger'),
-                  icon: <TrashGlassIcon size="1.4em" />,
-                  tone: 'danger',
-                  onSelect: () => {
-                    setDialog({ kind: 'delete', node })
-                  },
-                },
-              ]
+      <DataTableCard
+        title={t('list.cardTitle')}
+        chip={
+          <Suspense fallback={null}>
+            <NodeDiskAlertBar />
+          </Suspense>
         }
-      />
+      >
+        <ResponsiveTable
+          flush
+          rows={nodes}
+          columns={columns}
+          getRowId={(n) => n.id}
+          ariaLabel={t('list.tableLabel')}
+          leading={{
+            header: <span className="sr-only">{t('list.icon')}</span>,
+            cell: () => (
+              <span
+                aria-hidden="true"
+                className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground"
+              >
+                <ServerGlassIcon className="size-5" />
+              </span>
+            ),
+          }}
+          actionsLabel={(node) => t('row.actions', { name: node.name })}
+          actions={(node) =>
+            node.synthetic
+              ? []
+              : [
+                  {
+                    id: 'cordon',
+                    label: node.schedulable
+                      ? t('cordon.trigger')
+                      : t('uncordon.trigger'),
+                    icon: node.schedulable ? (
+                      <LockGlassIcon size="1.4em" />
+                    ) : (
+                      <LockOpenGlassIcon size="1.4em" />
+                    ),
+                    onSelect: () => {
+                      setDialog({ kind: 'cordon', node })
+                    },
+                  },
+                  {
+                    id: 'drain',
+                    label: t('drain.trigger'),
+                    icon: <MaximizeGlassIcon size="1.4em" />,
+                    onSelect: () => {
+                      setDialog({ kind: 'drain', node })
+                    },
+                  },
+                  {
+                    id: 'delete',
+                    label: t('delete.trigger'),
+                    icon: <TrashGlassIcon size="1.4em" />,
+                    tone: 'danger',
+                    onSelect: () => {
+                      setDialog({ kind: 'delete', node })
+                    },
+                  },
+                ]
+          }
+        />
+      </DataTableCard>
       {dialog?.kind === 'cordon' ? (
         <CordonNodeDialog
           node={dialog.node}

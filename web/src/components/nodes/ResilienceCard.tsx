@@ -1,5 +1,12 @@
 import { useTranslation } from 'react-i18next'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -57,9 +64,10 @@ export function ResilienceCard() {
 
   return (
     <Card>
-      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
+      <CardHeader>
         <CardTitle>{t('resilience.title')}</CardTitle>
-        <div className="flex items-center gap-2">
+        <CardDescription>{t('resilience.description')}</CardDescription>
+        <CardAction className="flex items-center gap-2">
           <Button
             size="sm"
             variant="outline"
@@ -75,12 +83,9 @@ export function ResilienceCard() {
           >
             {t('resilience.simulate')}
           </Button>
-        </div>
+        </CardAction>
       </CardHeader>
       <CardContent className="space-y-3">
-        <p className="text-sm text-muted-foreground">
-          {t('resilience.description')}
-        </p>
         {error ? (
           <Alert variant="destructive">
             <AlertDescription>{error.message}</AlertDescription>
@@ -93,7 +98,9 @@ export function ResilienceCard() {
         ) : null}
         {report?.scopes.map((scope) => (
           <section key={scope.id} aria-label={scope.name}>
-            <h3 className="text-sm font-semibold">{scope.name}</h3>
+            <h3 className="text-xs font-medium text-muted-foreground">
+              {scope.name}
+            </h3>
             <ul className="divide-y divide-border">
               {scope.checks.map((c) => (
                 <CheckRow

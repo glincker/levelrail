@@ -350,6 +350,7 @@
   "list": {
     "title": "Nodes",
     "tableLabel": "Nodes",
+    "cardTitle": "Serveurs",
     "description": "Serveurs sur lesquels ce control plane place les apps et les bases de données.",
     "help": "Guide multi-nodes",
     "count_one": "{{count}} node",

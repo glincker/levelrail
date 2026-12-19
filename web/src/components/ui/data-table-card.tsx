@@ -19,6 +19,7 @@ export function DataTableCard({
   chip,
   headingLevel = 2,
   className,
+  cardClassName,
   children,
 }: {
   title: ReactNode
@@ -27,14 +28,20 @@ export function DataTableCard({
   /** Status chip beside the title, such as an alert-on indicator. */
   chip?: ReactNode
   headingLevel?: 2 | 3
+  /** Lands on the outer section so grids and flex parents can size it. */
   className?: string
+  cardClassName?: string
   children: ReactNode
 }) {
   const titleId = useId()
   const Heading = headingLevel === 3 ? 'h3' : 'h2'
   return (
-    <section aria-labelledby={titleId} data-slot="data-table-card">
-      <Card className={cn('gap-0 pb-0', className)}>
+    <section
+      aria-labelledby={titleId}
+      data-slot="data-table-card"
+      className={cn('flex flex-col', className)}
+    >
+      <Card className={cn('flex-1 gap-0 pb-0', cardClassName)}>
         <CardHeader className="border-b border-border pb-(--card-spacing)">
           <CardTitle className="flex min-w-0 items-center gap-2">
             <Heading id={titleId} className="truncate">

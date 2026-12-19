@@ -389,10 +389,7 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
         aria-label={ariaLabel}
         aria-rowcount={virtual ? rows.length + 1 : undefined}
         containerClassName="overflow-visible"
-        className={cn(
-          'bg-card',
-          horizontalScroll ? 'min-w-max' : 'table-fixed',
-        )}
+        className={horizontalScroll ? 'min-w-max' : 'table-fixed'}
       >
         <TableHeader className="sticky top-0 z-10 bg-card shadow-[inset_0_-1px_0_var(--glinr-border)]">
           <TableRow className="hover:bg-transparent">

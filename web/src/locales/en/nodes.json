@@ -349,6 +349,7 @@
     "icon": "Server",
     "title": "Nodes",
     "tableLabel": "Nodes",
+    "cardTitle": "Servers",
     "description": "Servers this control plane places apps and databases on.",
     "help": "Multi-node guide",
     "count_one": "{{count}} node",

@@ -350,6 +350,7 @@
   "list": {
     "title": "Nodes",
     "tableLabel": "Nodes",
+    "cardTitle": "Servidores",
     "description": "Servidores nos quais este plano de controle posiciona apps e bancos de dados.",
     "help": "Guia multi-node",
     "count_one": "{{count}} node",

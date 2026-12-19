@@ -346,6 +346,7 @@
   "list": {
     "title": "ノード",
     "tableLabel": "ノード",
+    "cardTitle": "サーバー",
     "description": "このコントロールプレーンが、アプリとデータベースを配置するサーバーです。",
     "help": "マルチノードのガイド",
     "count_other": "ノード{{count}}件",

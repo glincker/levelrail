@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { HammerGlassIcon } from '@thesvg/ui-react'
-import { Card, CardContent } from '@/components/ui/card'
+import { Card, CardContent, CardTitle } from '@/components/ui/card'
 import { InfoTip } from '../kit/InfoTip'
 import { useBuilders } from '../../queries/builders'
 import { AddBuilderButton } from './AddBuilderButton'
@@ -15,14 +15,11 @@ export function BuildersSection() {
   return (
     <section aria-labelledby="builders-title" className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
-        <h2
-          id="builders-title"
-          className="flex items-center gap-2 text-sm font-semibold"
-        >
+        <CardTitle className="flex items-center gap-2">
           <HammerGlassIcon aria-hidden="true" className="size-4" />
-          {t('builders.title')}
+          <h2 id="builders-title">{t('builders.title')}</h2>
           <InfoTip label={t('builders.tipLabel')}>{t('builders.tip')}</InfoTip>
-        </h2>
+        </CardTitle>
         {builders.length > 0 ? (
           <span className="ml-auto">
             <AddBuilderButton />

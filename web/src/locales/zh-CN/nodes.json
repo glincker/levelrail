@@ -346,6 +346,7 @@
   "list": {
     "title": "节点",
     "tableLabel": "节点",
+    "cardTitle": "服务器",
     "description": "此控制平面用来放置应用和数据库的服务器。",
     "help": "多节点指南",
     "count_other": "{{count}} 个节点",

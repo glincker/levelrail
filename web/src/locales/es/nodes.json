@@ -348,6 +348,7 @@
   "list": {
     "title": "Nodos",
     "tableLabel": "Nodos",
+    "cardTitle": "Servidores",
     "description": "Servidores en los que este plano de control ubica apps y bases de datos.",
     "help": "Guía multinodo",
     "count_one": "{{count}} nodo",

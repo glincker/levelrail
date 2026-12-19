@@ -24,6 +24,7 @@ import type { NodeResource } from '../../types/nodeDetail'
 import type { NodeResourceUsage } from '../../types/fleetResourceUsage'
 import { ListKeyboardHint } from '../ListKeyboardHint'
 import { useListKeyboard } from '../../hooks/useListKeyboard'
+import { DataTableCard } from '../../components/ui/data-table-card'
 import { LoadMore } from '../../components/ui/load-more'
 
 // Column labels match NODE_LIST_GRID so the header never drifts from the rows.
@@ -105,10 +106,7 @@ export function NodeListView({
       {nodes.length > 0 ? (
         <>
           <ListKeyboardHint open={hintOpen} onClose={closeHint} />
-          <div
-            ref={setListContainer}
-            className="min-w-0 overflow-x-auto rounded-lg"
-          >
+          <div ref={setListContainer} className="min-w-0">
             <NodesTable
               nodes={nodes}
               usageByNodeId={usageByNodeId}
@@ -163,6 +161,7 @@ export function NodeListPage() {
 }
 
 export function NodeListPending() {
+  const { t } = useTranslation('nodes')
   return (
     <div className={PAGE_WRAPPER}>
       <PageBanner
@@ -171,12 +170,12 @@ export function NodeListPending() {
         descriptionKey="nodes:list.description"
         size="compact"
       />
-      <div className="overflow-hidden rounded-lg border border-border bg-card">
+      <DataTableCard title={t('list.cardTitle')}>
         <ListHeader />
         {Array.from({ length: 3 }, (_, i) => (
           <RowSkeleton key={i} />
         ))}
-      </div>
+      </DataTableCard>
     </div>
   )
 }
