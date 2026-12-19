@@ -521,12 +521,12 @@ type buildRetryResponse struct {
 	Message string `json:"message"`
 }
 
-// retryBuild rebuilds the app's connected branch, the same path a scheduled deploy takes.
+// retryBuild rebuilds the app's connected branch as a manual deploy by the caller on ctx.
 func (rt *Router) retryBuild(ctx context.Context, app, branch string) (string, error) {
 	if rt.buildRetrier != nil {
 		return rt.buildRetrier(ctx, app, branch)
 	}
-	return rt.TriggerScheduledDeploy(ctx, app, branch)
+	return rt.triggerGitDeploy(ctx, app, branch, store.DeployAttemptSourceManual)
 }
 
 // handleRetryBuild handles POST /api/v1/apps/{name}/builds/{id}/retry.
@@ -556,7 +556,12 @@ func (rt *Router) handleRetryBuild(w http.ResponseWriter, r *http.Request) {
 		}
 		branch = gs.Branch
 	}
-	msg, err := rt.retryBuild(r.Context(), a.ServiceName, branch)
+	ctx, ok := rt.withRequestActor(r.Context(), r)
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "authentication required")
+		return
+	}
+	msg, err := rt.retryBuild(ctx, a.ServiceName, branch)
 	if err != nil {
 		writeError(w, http.StatusBadGateway, "retry failed: "+err.Error())
 		return

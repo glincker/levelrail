@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -333,5 +334,62 @@ func TestTriggerScheduledDeploy_FrozenOwnerIsHeld(t *testing.T) {
 	}
 	if n := len(heldAttempts(t, db)); n != 1 {
 		t.Fatalf("attempts = %d, want exactly one held attempt", n)
+	}
+}
+
+func TestTriggerGitDeploy_RetryHoldIsFiledUnderTheCaller(t *testing.T) {
+	rt, db, _ := newHoldRouter(t)
+	seedGitSourceForSchedule(t, db)
+	rt.gitSourceSecrets = newFakeGitSourceSecrets()
+	rt.resolveBranchSHA = func(context.Context, string, string, string) (string, error) { return strings.Repeat("c", 40), nil }
+
+	ctx := withGitDeployActor(context.Background(), ApprovalActor{Type: store.PrincipalTypeUser, ID: "u-retry", Name: "Retry"})
+	if msg, err := rt.triggerGitDeploy(ctx, "web", "main", store.DeployAttemptSourceManual); err != nil || !strings.Contains(msg, "awaits approval") {
+		t.Fatalf("triggerGitDeploy() = %q, %v; want held for approval", msg, err)
+	}
+	pending, err := db.ListDeployApprovals(context.Background(), store.DeployApprovalStatusPending, "web")
+	if err != nil || len(pending) != 1 {
+		t.Fatalf("approvals = %+v, %v; want one pending", pending, err)
+	}
+	if a := pending[0]; a.RequestedByType != store.PrincipalTypeUser || a.RequestedBy != "u-retry" {
+		t.Fatalf("requester = %s/%s, want the retrying user", a.RequestedByType, a.RequestedBy)
+	}
+	if got := heldAttempts(t, db); len(got) != 1 || got[0].Source != store.DeployAttemptSourceManual {
+		t.Fatalf("attempts = %+v, want one manual hold", got)
+	}
+	if _, err := rt.loadDecidableApprovalAs(context.Background(), pending[0].ID, store.PrincipalTypeUser, "u-retry"); !errors.Is(err, errSameApprover) {
+		t.Fatalf("self approval error = %v, want errSameApprover", err)
+	}
+}
+
+func TestTriggerGitDeploy_HumanSourceWithoutActorIsRefusedWhenProtected(t *testing.T) {
+	rt, db, _ := newHoldRouter(t)
+	seedGitSourceForSchedule(t, db)
+	rt.gitSourceSecrets = newFakeGitSourceSecrets()
+	rt.resolveBranchSHA = func(context.Context, string, string, string) (string, error) { return strings.Repeat("d", 40), nil }
+	if _, err := rt.triggerGitDeploy(context.Background(), "web", "main", store.DeployAttemptSourceManual); err == nil {
+		t.Fatal("triggerGitDeploy() error = nil, want a refusal without a requester")
+	}
+	if n := len(heldAttempts(t, db)); n != 0 {
+		t.Fatalf("attempts = %d, want none", n)
+	}
+}
+
+func TestTriggerGitDeploy_FrozenHoldKeepsBuildArgs(t *testing.T) {
+	rt, db, cookie := newSafetyRouter(t, nil)
+	seedGitSourceForSchedule(t, db)
+	rt.gitSourceSecrets = newFakeGitSourceSecrets()
+	rt.resolveBranchSHA = func(context.Context, string, string, string) (string, error) { return strings.Repeat("e", 40), nil }
+	if put := serve(rt, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/web/deploy-freeze", alwaysFrozen())); put.Code != http.StatusOK {
+		t.Fatalf("freeze put = %d %s", put.Code, put.Body.String())
+	}
+	ctx := withExtraBuildArgs(context.Background(), map[string]string{"TRIGGER_BRANCH": "main"})
+	msg, err := rt.triggerGitDeploy(ctx, "web", "main", store.DeployAttemptSourceWebhook)
+	if err != nil || !strings.HasPrefix(msg, "held:") {
+		t.Fatalf("triggerGitDeploy() = %q, %v; want held", msg, err)
+	}
+	got := heldAttempts(t, db)
+	if len(got) != 1 || !strings.Contains(got[0].HeldRequest, "TRIGGER_BRANCH") {
+		t.Fatalf("attempts = %+v, want the held request to keep its build args", got)
 	}
 }

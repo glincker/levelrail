@@ -129,13 +129,14 @@ func (rt *Router) planStaticGit(w http.ResponseWriter, r *http.Request, name str
 }
 
 // startFirstStaticBuild starts the build in the background and waits briefly for its attempt id.
-func (rt *Router) startFirstStaticBuild(ctx context.Context, name, branch string) string {
+func (rt *Router) startFirstStaticBuild(ctx context.Context, r *http.Request, name, branch string) string {
 	release, ok := rt.markGitSourceDeployStarting(ctx, name)
 	if !ok {
 		return ""
 	}
 	began := time.Now().Add(-time.Second)
 	bg := withStartRelease(context.WithoutCancel(ctx), release)
+	bg, _ = rt.withRequestActor(bg, r)
 	go func() {
 		defer release()
 		if _, err := rt.triggerGitDeploy(bg, name, branch, store.DeployAttemptSourceManual); err != nil {
@@ -295,7 +296,7 @@ func (rt *Router) handleCreateStaticSite(w http.ResponseWriter, r *http.Request)
 	}
 	out := createStaticSiteResponse{staticSiteDetail: detail, GitSource: &result.Resource}
 	if req.Deploy && rt.builder != nil {
-		out.DeployID = rt.startFirstStaticBuild(ctx, req.Name, plan.params.Branch)
+		out.DeployID = rt.startFirstStaticBuild(ctx, r, req.Name, plan.params.Branch)
 	}
 	writeJSON(w, http.StatusCreated, out)
 }

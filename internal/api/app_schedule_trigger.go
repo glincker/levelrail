@@ -18,6 +18,27 @@ func (rt *Router) TriggerScheduledDeploy(ctx context.Context, serviceName, branc
 	return rt.triggerGitDeploy(ctx, serviceName, branch, store.DeployAttemptSourceSchedule)
 }
 
+type gitDeployActorKey struct{}
+
+// withGitDeployActor records who started a git deploy so a protected hold is filed under them, not the system.
+func withGitDeployActor(ctx context.Context, actor ApprovalActor) context.Context {
+	return context.WithValue(ctx, gitDeployActorKey{}, actor)
+}
+
+func gitDeployActorFrom(ctx context.Context) (ApprovalActor, bool) {
+	a, ok := ctx.Value(gitDeployActorKey{}).(ApprovalActor)
+	return a, ok && a.ID != ""
+}
+
+// withRequestActor stamps the caller of r on ctx; false means no principal could be resolved.
+func (rt *Router) withRequestActor(ctx context.Context, r *http.Request) (context.Context, bool) {
+	typ, id, name, ok := rt.currentActor(r)
+	if !ok {
+		return ctx, false
+	}
+	return withGitDeployActor(ctx, ApprovalActor{Type: typ, ID: id, Name: name}), true
+}
+
 // triggerGitDeploy deploys the latest commit on branch, recording the attempt under source.
 func (rt *Router) triggerGitDeploy(ctx context.Context, serviceName, branch, source string) (string, error) {
 	gs, err := rt.gitSources.GetGitSource(ctx, serviceName)
@@ -40,7 +61,7 @@ func (rt *Router) triggerGitDeploy(ctx context.Context, serviceName, branch, sou
 
 	targeted := *gs
 	targeted.Branch = branch
-	if held, msg, herr := rt.holdScheduledGitDeploy(ctx, serviceName, branch, sha); held {
+	if held, msg, herr := rt.holdGitDeploy(ctx, serviceName, branch, sha, source); held {
 		return msg, herr
 	}
 	if ciGateApplies(targeted, sha) {
@@ -61,17 +82,33 @@ func (rt *Router) triggerGitDeploy(ctx context.Context, serviceName, branch, sou
 	return message, nil
 }
 
-// holdScheduledGitDeploy applies the poller's owner gates (freeze, then protected environment) to a
-// schedule fire, so approvals and freeze releases replay it through the normal path.
-func (rt *Router) holdScheduledGitDeploy(ctx context.Context, name, branch, sha string) (bool, string, error) {
-	hr := deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: sha, CommitLabel: sha, CommitSHA: sha, Branch: branch}
+// holdGitDeploy applies the owner gates (freeze, then protected environment) to a git deploy, so approvals
+// and freeze releases replay it through the normal path. The hold is filed under the person who started it.
+func (rt *Router) holdGitDeploy(ctx context.Context, name, branch, sha, source string) (bool, string, error) {
+	hr := deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: sha, CommitLabel: sha, CommitSHA: sha, Branch: branch, BuildArgs: extraBuildArgsFrom(ctx), FreezeNote: freezeOverrideNoteFrom(ctx)}
+	if source == store.DeployAttemptSourceSchedule {
+		// Nobody is watching a schedule fire, so an unreadable freeze blocks it.
+		if _, _, err := rt.freezeCheck(ctx, name); err != nil {
+			return true, "", err
+		}
+	}
 	if held, msg := rt.holdIfFrozen(ctx, name, hr, name+":"+sha); held {
 		if strings.HasPrefix(msg, "refused:") {
 			return true, "", errors.New(strings.TrimSpace(msg))
 		}
 		return true, strings.TrimSpace(msg), nil
 	}
-	handled, status, msg := rt.holdIfProtected(ctx, name, hr, name+":"+sha, store.DeployAttemptSourceSchedule, SystemApprovalActor)
+	actor, ok := gitDeployActorFrom(ctx)
+	if !ok {
+		if source != store.DeployAttemptSourceSchedule && source != store.DeployAttemptSourceWebhook && source != store.DeployAttemptSourcePoll {
+			// A person started this, so a system requester would skip the separate-approver rule.
+			if _, protected, perr := rt.protectedEnvironmentOf(ctx, name); perr != nil || protected {
+				return true, "", errors.New("deploy approval needs to know who started this deploy")
+			}
+		}
+		actor = SystemApprovalActor
+	}
+	handled, status, msg := rt.holdIfProtected(ctx, name, hr, name+":"+sha, source, actor)
 	if !handled {
 		return false, "", nil
 	}
