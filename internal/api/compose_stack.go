@@ -368,6 +368,24 @@ func (rt *Router) refuseIfServiceProtected(w http.ResponseWriter, r *http.Reques
 	return false
 }
 
+// refuseIfServiceProtectedEnvironment applies the protected environment gate to every member of a compose app.
+func (rt *Router) refuseIfServiceProtectedEnvironment(w http.ResponseWriter, r *http.Request, appID string) bool {
+	if rt.appGroups == nil {
+		return false
+	}
+	services, err := rt.appGroups.ListServicesByApp(r.Context(), appID)
+	if err != nil {
+		rt.internalError(w, "api: compose: list services failed", err, slog.String("app", appID))
+		return true
+	}
+	for _, s := range services {
+		if rt.refuseIfProtectedEnvironment(w, r, s.Name, hintDeleteProtected) {
+			return true
+		}
+	}
+	return false
+}
+
 // handleComposeDown handles DELETE /api/v1/apps/{name}/compose: removes
 // every member, its containers and history. Named volumes are kept unless
 // ?volumes=true, which additionally needs AbilityWriteSensitive.
@@ -378,6 +396,9 @@ func (rt *Router) handleComposeDown(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	removeVolumes := r.URL.Query().Get("volumes") == "true"
+	if rt.refuseIfServiceProtectedEnvironment(w, r, appID) {
+		return
+	}
 	if removeVolumes && !rt.callerHasAbility(r, AbilityWriteSensitive) {
 		writeError(w, http.StatusForbidden, "removing volumes deletes data and requires the write-sensitive ability")
 		return
