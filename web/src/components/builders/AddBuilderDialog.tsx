@@ -1,4 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
@@ -42,7 +48,12 @@ const STEP_PHASE: Record<Step, WizardPhase> = {
   token: 'review',
   run: 'connect',
 }
-const BACK: Partial<Record<Step, Step>> = { prereq: 'choose', token: 'prereq' }
+const BACK: Record<Step, Step | null> = {
+  choose: null,
+  prereq: 'choose',
+  token: 'prereq',
+  run: 'token',
+}
 const OS_BRAND = { macos: 'apple', linux: 'linux' } as const
 
 function defaultOs(): Os {
@@ -118,6 +129,7 @@ function OsTile({
       type="button"
       role="radio"
       aria-checked={selected}
+      tabIndex={selected ? 0 : -1}
       onClick={onSelect}
       className={cn(
         'flex items-center gap-3 rounded-xl bg-card p-3 text-left shadow-(--glinr-elev-1) transition-shadow hover:shadow-(--glinr-elev-2) focus-visible:ring-2 focus-visible:ring-state-accent focus-visible:outline-none motion-reduce:transition-none',
@@ -192,24 +204,65 @@ function Wizard({ onClose }: Readonly<{ onClose: () => void }>) {
     ? buildBuilderJoinCommand(window.location.origin, mint.data)
     : ''
   const back = BACK[step]
+  const [preparing, setPreparing] = useState(false)
+  const titleRef = useRef<HTMLHeadingElement>(null)
+  const first = useRef(true)
+  useEffect(() => {
+    if (first.current) {
+      first.current = false
+      return
+    }
+    titleRef.current?.focus()
+  }, [step])
 
+  // The baseline is read before minting so a builder that joins at once is never missed.
   const create = () => {
-    mint.mutate(
-      { builder: true },
-      {
-        onSuccess: () => {
-          setStep('run')
-          void queryClient.ensureQueryData(buildersOptions()).then((cached) => {
-            setBaseline((cached.builders ?? []).map((b) => b.id))
-          })
-        },
-      },
-    )
+    setPreparing(true)
+    void queryClient
+      .ensureQueryData(buildersOptions())
+      .then((cached) => {
+        setBaseline((cached.builders ?? []).map((b) => b.id))
+        mint.mutate(
+          { builder: true },
+          {
+            onSuccess: () => {
+              setStep('run')
+            },
+          },
+        )
+      })
+      .finally(() => {
+        setPreparing(false)
+      })
+  }
+
+  const goBack = () => {
+    if (!back) return
+    if (step === 'run') {
+      mint.reset()
+      setBaseline(null)
+    }
+    setStep(back)
+  }
+
+  const moveOs = (e: KeyboardEvent<HTMLDivElement>) => {
+    const keys = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp']
+    if (!keys.includes(e.key)) return
+    e.preventDefault()
+    const next: Os = os === 'macos' ? 'linux' : 'macos'
+    setOs(next)
+    e.currentTarget
+      .querySelectorAll<HTMLElement>('[role="radio"]')
+      [next === 'macos' ? 0 : 1]?.focus()
   }
 
   return (
     <WizardShell phase={STEP_PHASE[step]} brand={OS_BRAND[os]}>
-      <DialogTitle className="text-base">
+      <DialogTitle
+        ref={titleRef}
+        tabIndex={-1}
+        className="text-base outline-none"
+      >
         {t(`builders.add.steps.${step}`)}
       </DialogTitle>
       <DialogDescription className="sr-only">
@@ -221,6 +274,7 @@ function Wizard({ onClose }: Readonly<{ onClose: () => void }>) {
           role="radiogroup"
           aria-label={t('builders.add.steps.choose')}
           className="grid gap-2 sm:grid-cols-2"
+          onKeyDown={moveOs}
         >
           {(['macos', 'linux'] as const).map((o) => (
             <OsTile
@@ -268,15 +322,12 @@ function Wizard({ onClose }: Readonly<{ onClose: () => void }>) {
           <p className="text-sm text-muted-foreground">
             {t('builders.add.description')}
           </p>
-          <p className="rounded-lg bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-            {t('builders.add.explainer')}
-          </p>
         </div>
       ) : null}
 
       {step === 'run' ? (
         <div className="space-y-3">
-          {mint.data ? (
+          {mint.data && remaining !== 0 ? (
             <CopyLine text={command} label={t('builders.add.commandLabel')} />
           ) : null}
           <p className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
@@ -315,6 +366,10 @@ function Wizard({ onClose }: Readonly<{ onClose: () => void }>) {
         </div>
       ) : null}
 
+      <p className="rounded-lg bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+        {t('builders.add.explainer')}
+      </p>
+
       {mint.isError ? (
         <Alert variant="destructive">
           <AlertDescription>{mint.error.message}</AlertDescription>
@@ -322,14 +377,8 @@ function Wizard({ onClose }: Readonly<{ onClose: () => void }>) {
       ) : null}
 
       <DialogFooter>
-        {back ? (
-          <Button
-            variant="ghost"
-            className="mr-auto"
-            onClick={() => {
-              setStep(back)
-            }}
-          >
+        {back && !joined ? (
+          <Button variant="ghost" className="mr-auto" onClick={goBack}>
             {t('builders.add.back')}
           </Button>
         ) : null}
@@ -352,7 +401,7 @@ function Wizard({ onClose }: Readonly<{ onClose: () => void }>) {
           </Button>
         ) : null}
         {step === 'token' ? (
-          <Button disabled={mint.isPending} onClick={create}>
+          <Button disabled={mint.isPending || preparing} onClick={create}>
             {t('builders.add.create')}
           </Button>
         ) : null}
@@ -378,11 +427,18 @@ export default function AddBuilderDialog({
   open,
   onOpenChange,
 }: Readonly<{ open: boolean; onOpenChange: (open: boolean) => void }>) {
+  // A fresh wizard per opening; closing keeps the old one so the exit animation does not jump to step one.
+  const [wasOpen, setWasOpen] = useState(open)
+  const [session, setSession] = useState(0)
+  if (open !== wasOpen) {
+    setWasOpen(open)
+    if (open) setSession((n) => n + 1)
+  }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl">
         <Wizard
-          key={open ? 'open' : 'closed'}
+          key={session}
           onClose={() => {
             onOpenChange(false)
           }}

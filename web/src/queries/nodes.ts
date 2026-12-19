@@ -306,6 +306,8 @@ export function useCreateNodeJoinToken() {
   return useMutation({
     meta: { errorToast: false },
     mutationFn: createNodeJoinToken,
+    // The one time token must not linger in the mutation cache.
+    gcTime: 0,
   })
 }
 
