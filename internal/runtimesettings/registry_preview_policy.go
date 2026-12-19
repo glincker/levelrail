@@ -33,9 +33,10 @@ func init() {
 	// ref: 3bc8ec9fd9a3
 	Register(Definition{
 		Key: KeyPreviewTriggerMode, Category: CategoryDeploys, Kind: KindString, Default: PreviewTriggerAll, Env: "APP_PREVIEW_TRIGGER_MODE", Apply: ApplyLive,
-		CheckValue:  oneOfCheck(PreviewTriggerAll, PreviewTriggerLabel, PreviewTriggerManual),
-		Title:       "Previews: trigger mode",
-		Description: "When a pull request event builds a preview: all (every pull request), label (only pull requests carrying the preview label, unless the app sets its own labels) or manual (never from events, only from a button or the API). Closing a pull request still removes its preview. Read on every pull request event.",
+		AllowedStrings: []string{PreviewTriggerAll, PreviewTriggerLabel, PreviewTriggerManual},
+		CheckValue:     oneOfCheck(PreviewTriggerAll, PreviewTriggerLabel, PreviewTriggerManual),
+		Title:          "Previews: trigger mode",
+		Description:    "When a pull request event builds a preview: all (every pull request), label (only pull requests carrying the preview label, unless the app sets its own labels; on providers that do not report labels every pull request builds) or manual (never from events, only from a button or the API). Closing a pull request still removes its preview. Read on every pull request event.",
 	})
 	Register(Definition{
 		Key: KeyPreviewTriggerLabel, Category: CategoryDeploys, Kind: KindString, Default: "preview", Env: "APP_PREVIEW_TRIGGER_LABEL", Apply: ApplyLive,

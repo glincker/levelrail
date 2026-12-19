@@ -3,6 +3,8 @@ package api
 import (
 	"context"
 	"fmt"
+	"log/slog"
+	"sync"
 
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -26,9 +28,14 @@ var previewSizeProfiles = map[string]previewSize{
 func (rt *Router) previewLimitsLive(ctx context.Context, s store.PreviewAppSettings) PreviewLimits {
 	// ref: eb254a0b8689
 	l := rt.previewLimits
+	// A key still at its default keeps the boot value, so WithPreviewLimits stays honored.
 	if rt.runtimeSettings != nil {
-		l.MaxPerApp = rt.runtimeSettings.Int(ctx, runtimesettings.KeyPreviewMaxPerApp)
-		l.MaxTotal = rt.runtimeSettings.Int(ctx, runtimesettings.KeyPreviewMaxTotal)
+		if rt.runtimeSettings.Source(ctx, runtimesettings.KeyPreviewMaxPerApp) != runtimesettings.SourceDefault {
+			l.MaxPerApp = previewCapOrDefault(rt.runtimeSettings.Int(ctx, runtimesettings.KeyPreviewMaxPerApp), runtimesettings.KeyPreviewMaxPerApp)
+		}
+		if rt.runtimeSettings.Source(ctx, runtimesettings.KeyPreviewMaxTotal) != runtimesettings.SourceDefault {
+			l.MaxTotal = previewCapOrDefault(rt.runtimeSettings.Int(ctx, runtimesettings.KeyPreviewMaxTotal), runtimesettings.KeyPreviewMaxTotal)
+		}
 	}
 	if s.MaxPreviews > 0 {
 		l.MaxPerApp = s.MaxPreviews
@@ -59,20 +66,37 @@ func (rt *Router) withPreviewSizeProfile(ctx context.Context, s store.PreviewApp
 	return s
 }
 
-// previewTriggerMessage is why the live trigger mode skips a pull request event, or "" to go ahead.
-func (rt *Router) previewTriggerMessage(ctx context.Context, s store.PreviewAppSettings, ev webhook.PullRequestEvent) string {
-	if rt.runtimeSettings == nil {
-		return ""
+// previewCapOrDefault keeps a negative env seed from reading as "no cap"; 0 stays the explicit no-cap value.
+func previewCapOrDefault(n int, key string) int {
+	if n < 0 {
+		return runtimesettings.LimitDefault(key)
 	}
-	switch rt.runtimeSettings.String(ctx, runtimesettings.KeyPreviewTriggerMode) {
+	return n
+}
+
+var warnedPreviewTriggerMode sync.Map
+
+// previewTriggerMessage is why the live trigger mode and the label gate skip a pull request event, or "" to go ahead.
+// The label list is built once so a "labeled" delivery of the trigger label builds in label mode.
+func (rt *Router) previewTriggerMessage(ctx context.Context, s store.PreviewAppSettings, ev webhook.PullRequestEvent) string {
+	labels := previewEffectiveLabels(s)
+	if rt.runtimeSettings == nil {
+		return previewLabelsGateMessage(labels, ev)
+	}
+	mode := rt.runtimeSettings.String(ctx, runtimesettings.KeyPreviewTriggerMode)
+	switch mode {
 	case runtimesettings.PreviewTriggerManual:
 		return fmt.Sprintf("ignored: previews are manual on this control plane (setting %s), pull request #%d needs a manual preview\n", runtimesettings.KeyPreviewTriggerMode, ev.Number)
 	case runtimesettings.PreviewTriggerLabel:
-		if len(previewEffectiveLabels(s)) > 0 {
-			return ""
+		if len(labels) == 0 {
+			labels = []string{rt.runtimeSettings.String(ctx, runtimesettings.KeyPreviewTriggerLabel)}
 		}
-		label := rt.runtimeSettings.String(ctx, runtimesettings.KeyPreviewTriggerLabel)
-		return previewLabelsGateMessage([]string{label}, ev)
+	case runtimesettings.PreviewTriggerAll:
+	default:
+		// An unknown value is treated as the registered default, once logged.
+		if _, seen := warnedPreviewTriggerMode.LoadOrStore(mode, struct{}{}); !seen {
+			slog.Warn("preview trigger mode is not recognized, using all", slog.String("key", runtimesettings.KeyPreviewTriggerMode), slog.String("value", mode))
+		}
 	}
-	return ""
+	return previewLabelsGateMessage(labels, ev)
 }

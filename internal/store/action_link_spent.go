@@ -8,7 +8,7 @@ import (
 )
 
 // EnvActionLinkPruneGrace overrides how long a spent row outlives its link.
-const EnvActionLinkPruneGrace = "LEVELRAIL_ACTION_LINK_PRUNE_GRACE"
+const EnvActionLinkPruneGrace = "APP_ACTION_LINK_PRUNE_GRACE"
 
 const defaultActionLinkPruneGrace = 5 * time.Minute
 

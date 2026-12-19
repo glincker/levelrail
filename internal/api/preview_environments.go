@@ -119,10 +119,6 @@ func (rt *Router) handlePullRequestWebhookEvent(ctx context.Context, appName str
 		return http.StatusOK, fmt.Sprintf("ignored: pull request #%d is a draft, previews build once it is ready for review\n", ev.Number)
 	}
 
-	if msg := previewLabelsGateMessage(previewEffectiveLabels(settings), ev); msg != "" {
-		return http.StatusOK, msg
-	}
-
 	if msg := rt.previewTriggerMessage(ctx, settings, ev); msg != "" {
 		return http.StatusOK, msg
 	}
