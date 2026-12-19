@@ -20,9 +20,8 @@ import {
   promotePreviewQueryOptions,
   useApproveBatch,
   usePromoteEnvironment,
-  type PromoteAppPlan,
-  type PromoteResult,
 } from '../queries/environmentPromote'
+import type { PromoteAppPlan, PromoteResult } from '../queries/promote'
 import { isStepUpRequired } from '../queries/envProtection'
 import { useStepUpGate } from '../hooks/useStepUpGate'
 import { StepUpDialog } from './env/StepUpDialog'

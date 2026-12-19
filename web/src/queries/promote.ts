@@ -57,6 +57,48 @@ export function usePromotePreview(appName: string, to: string, target: string) {
   })
 }
 
+// Bulk project promote (queries/environmentPromote.ts) request and plan shapes.
+export type PromoteAppStatus = string
+
+export interface PromoteAppPlan {
+  source_app: string
+  target_app: string
+  from_image: string
+  to_image: string
+  status: PromoteAppStatus
+  reason?: string
+  sbom_url?: string
+  warnings?: string[]
+}
+
+export interface PromoteEnvDiff {
+  key: string
+  status: string
+}
+
+export interface PromotePreview {
+  apps: PromoteAppPlan[]
+  env_diff: PromoteEnvDiff[]
+  changed: boolean
+  needs_approval: boolean
+  needs_confirmation: boolean
+}
+
+export interface PromoteRequest {
+  from: string
+  to: string
+  confirm: boolean
+  include_env: boolean
+  force: boolean
+}
+
+export interface PromoteResult {
+  batch_id: string
+  apps: PromoteAppPlan[]
+  promoted: number
+  pending: number
+}
+
 interface PromoteAppInput {
   to: string
   target: string
