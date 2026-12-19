@@ -10,10 +10,6 @@ import (
 
 // agentRefusedReads names no app or database yet can return configuration, env, secret metadata, logs or data.
 var agentRefusedReads = routeSet(
-	"GET /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/logs",
-	"GET /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/logs/stream",
-	"GET /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/artifacts",
-	"GET /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/artifacts/{aid}/download",
 	"GET /api/v1/status-page/subscribers",
 	"GET /api/v1/status-page/subscribers/export",
 	"GET /api/v1/agents/{id}/budget",
