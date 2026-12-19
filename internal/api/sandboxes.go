@@ -224,7 +224,8 @@ func (rt *Router) handleCreateSandbox(w http.ResponseWriter, r *http.Request) {
 	if !rt.policyGateNewApps(w, r, gate) {
 		return
 	}
-	defer lockCloneNames(newNames, map[string]clonedStack{})()
+	unlockNames := lockCloneNames(newNames, map[string]clonedStack{})
+	defer unlockNames()
 
 	id, err := store.NewSandboxID()
 	if err != nil {
@@ -251,6 +252,8 @@ func (rt *Router) handleCreateSandbox(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	fail := func(status int, msg string, cause error) {
+		// Teardown takes the same app name locks, so release ours first (unlock is idempotent).
+		unlockNames()
 		if terr := rt.teardownSandbox(context.WithoutCancel(ctx), sb); terr != nil {
 			rt.logger.Warn("api: sandbox: rollback incomplete", slog.String("id", id), slog.String("error", terr.Error()))
 		}

@@ -262,3 +262,56 @@ func TestSandboxTeardownKeepsMovedApp(t *testing.T) {
 		t.Fatalf("moved app was removed: %v", err)
 	}
 }
+
+// failingGitSources makes the overrides step fail after the clones are saved.
+type failingGitSources struct{ GitSourceStore }
+
+func (failingGitSources) GetGitSource(context.Context, string) (*store.GitSource, error) {
+	return nil, errors.New("git source store down")
+}
+
+func TestSandboxCreateFailureAfterCloneReleasesNames(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	ctx := context.Background()
+	if err := db.SaveProject(ctx, store.Project{ID: "proj_1", Name: "p", CreatedAt: "2026-09-01T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "api", Image: "levelrail/web:1", Port: 3000}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.UpdateServiceProject(ctx, "api", "proj_1"); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveAPIToken(ctx, store.APIToken{ID: "tok_f", Name: "f", TokenHash: hashToken("sbx-f"), Abilities: []string{AbilityRead, AbilityWrite, AbilityDeploy}}); err != nil {
+		t.Fatal(err)
+	}
+	rt.gitSources = failingGitSources{db}
+	done := make(chan int, 1)
+	go func() {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, bearerRequest(http.MethodPost, "/api/v1/sandboxes", `{"source_app":"api","ref":"main","name":"lockfree","ttl_seconds":300}`, "sbx-f"))
+		done <- rec.Code
+	}()
+	select {
+	case code := <-done:
+		if code != http.StatusInternalServerError {
+			t.Fatalf("create status = %d, want 500", code)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("sandbox create hung after a failure past the name locks")
+	}
+	locked := make(chan struct{})
+	go func() {
+		lockAppName("api-lockfree")()
+		close(locked)
+	}()
+	select {
+	case <-locked:
+	case <-time.After(5 * time.Second):
+		t.Fatal("app name lock still held after a failed create")
+	}
+	if _, err := db.GetDesiredService(ctx, "api-lockfree"); !errors.Is(err, store.ErrServiceNotFound) {
+		t.Fatalf("half built clone left behind: %v", err)
+	}
+}
