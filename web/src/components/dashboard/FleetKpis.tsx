@@ -1,4 +1,4 @@
-import { CARD_SURFACE } from '@/components/ui/card'
+import { CARD_SURFACE, CARD_SURFACE_INTERACTIVE } from '@/components/ui/card'
 import { useMemo, type ReactNode } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -105,7 +105,8 @@ function Kpi({
       onClick={action.run}
       className={cn(
         frame,
-        'hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none',
+        CARD_SURFACE_INTERACTIVE,
+        'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
       )}
     >
       {body}

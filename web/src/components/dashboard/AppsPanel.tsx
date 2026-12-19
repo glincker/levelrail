@@ -138,8 +138,9 @@ export function AppsPanel() {
                 pick(v)
               }}
               className={cn(
-                'rounded-md p-1.5 text-muted-foreground transition-colors hover:text-foreground',
-                view === v && 'bg-muted text-foreground',
+                'rounded-md border border-transparent p-1.5 text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground',
+                view === v &&
+                  'border-state-selected-border bg-state-selected text-foreground',
               )}
             >
               {v === 'grid' ? (
