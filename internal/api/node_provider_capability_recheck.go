@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/provision"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -24,19 +25,8 @@ func (rt *Router) StartProviderCapabilityRecheck(ctx context.Context) {
 	if poll <= 0 {
 		poll = defaultCapRecheckPollSeconds * time.Second
 	}
-	go func() {
-		defer rt.providerCaps.recheckActive.Store(false)
-		t := time.NewTicker(poll)
-		defer t.Stop()
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case <-t.C:
-				rt.recheckProviderCapabilities(ctx)
-			}
-		}
-	}()
+	context.AfterFunc(ctx, func() { rt.providerCaps.recheckActive.Store(false) })
+	footprint.After(ctx, poll, poll, rt.recheckProviderCapabilities)
 }
 
 // recheckProviderCapabilities probes each connected provider whose last

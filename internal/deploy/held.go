@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -209,18 +210,11 @@ func (r Releaser) finish(ctx context.Context, id, to, reason string) {
 
 // Run calls ReleaseDue every interval until ctx ends.
 func (r Releaser) Run(ctx context.Context, interval time.Duration) {
-	ticker := time.NewTicker(interval)
-	defer ticker.Stop()
-	for {
+	footprint.After(ctx, 0, interval, func(ctx context.Context) {
 		if _, err := r.ReleaseDue(ctx); err != nil {
 			r.logger().Warn("deploy: release held deploys failed", slog.String("error", err.Error()))
 		}
-		select {
-		case <-ctx.Done():
-			return
-		case <-ticker.C:
-		}
-	}
+	})
 }
 
 func (r Releaser) now() time.Time {

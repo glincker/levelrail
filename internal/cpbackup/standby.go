@@ -8,6 +8,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/glincker/levelrail/internal/footprint"
 )
 
 // StandbyPrefix keeps standby objects apart from scheduled backups and the replica.
@@ -73,21 +75,14 @@ type Standby struct {
 // Run syncs on the configured interval until ctx ends.
 func (b *Standby) Run(ctx context.Context) {
 	// ref: 39b459453b90
-	t := time.NewTicker(standbyWake)
-	defer t.Stop()
-	for {
-		select {
-		case <-ctx.Done():
+	footprint.After(ctx, standbyWake, standbyWake, func(ctx context.Context) {
+		if !b.due(ctx) {
 			return
-		case <-t.C:
-			if !b.due(ctx) {
-				continue
-			}
-			if err := b.Sync(ctx); err != nil && !errors.Is(err, context.Canceled) {
-				b.Svc.logger().Warn("control plane standby copy failed", slog.String("error", err.Error()))
-			}
 		}
-	}
+		if err := b.Sync(ctx); err != nil && !errors.Is(err, context.Canceled) {
+			b.Svc.logger().Warn("control plane standby copy failed", slog.String("error", err.Error()))
+		}
+	})
 }
 
 func (b *Standby) due(ctx context.Context) bool {

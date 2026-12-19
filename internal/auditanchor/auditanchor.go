@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/netguard"
 )
@@ -91,16 +92,7 @@ func (p *Publisher) Run(ctx context.Context) {
 		return
 	}
 	p.Tick(ctx)
-	t := time.NewTicker(p.cfg.Interval)
-	defer t.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-t.C:
-			p.Tick(ctx)
-		}
-	}
+	footprint.After(ctx, p.cfg.Interval, p.cfg.Interval, p.Tick)
 }
 
 // Tick publishes the head once when it moved since the last success.
