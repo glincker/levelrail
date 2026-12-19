@@ -106,6 +106,20 @@ func (f *fakeStore) SetCanaryRelease(_ context.Context, c store.CanaryRelease) e
 	return nil
 }
 
+func (f *fakeStore) SetCanaryStatusReason(_ context.Context, service, _ string, _ int, reason string) (bool, error) {
+	f.setCall++
+	if f.setErr != nil {
+		return false, f.setErr
+	}
+	c, ok := f.rels[service]
+	if !ok || c.Weight <= 0 {
+		return false, nil
+	}
+	c.StatusReason = reason
+	f.rels[service] = c
+	return true, nil
+}
+
 type fakeStats struct {
 	m map[string]telemetry.UpstreamStat
 }

@@ -134,6 +134,17 @@ func (db *DB) SetCanaryRelease(ctx context.Context, c CanaryRelease) error {
 	return nil
 }
 
+// SetCanaryStatusReason rewrites only the reason of a live canary at the given stage, so a concurrent weight or stage change is never overwritten.
+func (db *DB) SetCanaryStatusReason(ctx context.Context, service, image string, stageIndex int, reason string) (bool, error) {
+	res, err := db.ExecContext(ctx, `UPDATE canary_releases SET status_reason = ? WHERE service_name = ? AND image = ? AND stage_index = ? AND weight > 0`,
+		reason, service, image, stageIndex)
+	if err != nil {
+		return false, fmt.Errorf("store: set canary reason for %q: %w", service, err)
+	}
+	n, err := res.RowsAffected()
+	return n > 0, err
+}
+
 const canaryColumns = `service_name, canary_service, image, weight, created_at, stages, stage_index, interval_secs, max_error_rate, max_p95_ratio, status_reason`
 
 type canaryScanner interface{ Scan(dest ...any) error }

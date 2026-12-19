@@ -526,7 +526,7 @@ var _ canary.AdvanceGate = canaryActions{}
 func (a canaryActions) AdvanceBlocked(ctx context.Context, rel store.CanaryRelease) string {
 	svc, err := a.rt.apps.GetDesiredService(ctx, rel.ServiceName)
 	if err != nil {
-		return "could not load the app, holding the canary weight"
+		return "held: could not load the app, holding the canary weight"
 	}
 	if why := a.rt.imageUpdateSkipReason(ctx, *svc); why != "" {
 		return "held: " + why

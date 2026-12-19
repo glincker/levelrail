@@ -56,6 +56,7 @@ func (d *Dials) Get(app string) (Pair, bool) {
 type Store interface {
 	ListCanaryReleases(ctx context.Context) ([]store.CanaryRelease, error)
 	SetCanaryRelease(ctx context.Context, c store.CanaryRelease) error
+	SetCanaryStatusReason(ctx context.Context, service, image string, stageIndex int, reason string) (bool, error)
 }
 
 // Stats reads cumulative per-upstream counters; ingress.RequestStats satisfies it.
@@ -237,8 +238,8 @@ func (r *Reconciler) reconcileOne(ctx context.Context, rel store.CanaryRelease, 
 					(rel.StatusReason != "" && !strings.HasPrefix(rel.StatusReason, "held:")) {
 					return nil
 				}
-				rel.StatusReason = why
-				if err := r.store.SetCanaryRelease(ctx, rel); err != nil {
+				// Reason only: a whole-row save would undo an operator weight or stage change made since the read.
+				if _, err := r.store.SetCanaryStatusReason(ctx, app, rel.Image, rel.StageIndex, why); err != nil {
 					return fmt.Errorf("canary: record hold %q: %w", app, err)
 				}
 				return nil
