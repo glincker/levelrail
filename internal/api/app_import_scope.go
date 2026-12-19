@@ -16,6 +16,7 @@ type importDBAllowKey struct{}
 // importDBAllowFrom is the per-request database filter; without one (internal
 // callers) every database counts.
 func importDBAllowFrom(ctx context.Context) func(string) bool {
+	// ref: 2d65ef89ae78
 	if f, ok := ctx.Value(importDBAllowKey{}).(func(string) bool); ok {
 		return f
 	}
