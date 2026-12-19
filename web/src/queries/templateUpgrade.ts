@@ -2,7 +2,12 @@
 // GET /apps/{name}/template-upgrade/run. The plan resolves to null on any
 // non-2xx because most apps are not template apps.
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 
 export type UpgradeRisk = 'none' | 'low' | 'medium' | 'high'
@@ -108,12 +113,18 @@ async function fetchRun(app: string): Promise<TemplateUpgradeRun | null> {
   return (await res.json()) as TemplateUpgradeRun
 }
 
-export function useTemplateUpgradePlan(app: string) {
-  return useQuery({
+export function templateUpgradePlanQueryOptions(app: string) {
+  return queryOptions({
     queryKey: templateUpgradeKeys.plan(app),
     queryFn: () => fetchPlan(app),
     retry: false,
     staleTime: 60_000,
+  })
+}
+
+export function useTemplateUpgradePlan(app: string) {
+  return useQuery({
+    ...templateUpgradePlanQueryOptions(app),
     refetchInterval: (query) =>
       (query.state.data?.recheck_seconds ?? 0) * 1000 || DEFAULT_RECHECK_MS,
   })

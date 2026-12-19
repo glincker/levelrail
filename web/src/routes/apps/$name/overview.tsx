@@ -3,6 +3,13 @@ import { deployAttemptsQueryOptions } from '../../../queries/deployAttempts'
 import { pendingChangesQueryOptions } from '../../../queries/appTimeline'
 import { appSleepQueryOptions } from '../../../queries/appSleep'
 import { resourceRecommendationQueryOptions } from '../../../queries/resourceRecommendation'
+import { appEdgeQueryOptions } from '../../../queries/appEdge'
+import { appUrlsQueryOptions } from '../../../queries/appUrls'
+import { alertRuleListQueryOptions } from '../../../queries/alerts'
+import { buildQueueOptions } from '../../../queries/buildQueue'
+import { restoreProofQueryOptions } from '../../../queries/restoreProof'
+import { templateUpgradePlanQueryOptions } from '../../../queries/templateUpgrade'
+import { appLinksQueryOptions } from '../../../components/apps/links/useAppLinks'
 import { OverviewTab } from '../../../components/apps/tabs/OverviewTab'
 import { Skeleton } from '@/components/ui/skeleton'
 
@@ -14,6 +21,13 @@ export const Route = createFileRoute('/apps/$name/overview')({
     void queryClient.prefetchQuery(pendingChangesQueryOptions(name))
     void queryClient.prefetchQuery(appSleepQueryOptions(name))
     void queryClient.prefetchQuery(resourceRecommendationQueryOptions(name))
+    void queryClient.prefetchQuery(templateUpgradePlanQueryOptions(name))
+    void queryClient.prefetchQuery(appEdgeQueryOptions(name))
+    void queryClient.prefetchQuery(appUrlsQueryOptions(name))
+    void queryClient.prefetchQuery(alertRuleListQueryOptions(name))
+    void queryClient.prefetchQuery(restoreProofQueryOptions(name, false))
+    void queryClient.prefetchQuery(appLinksQueryOptions(name))
+    void queryClient.prefetchQuery(buildQueueOptions())
     return queryClient.ensureQueryData(deployAttemptsQueryOptions(name))
   },
   component: OverviewSection,

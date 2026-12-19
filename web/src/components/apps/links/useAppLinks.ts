@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../../../lib/apiError'
 import { useApiMutation } from '../../../queries/useApiMutation'
 
@@ -31,12 +31,16 @@ async function parse(res: Response, what: string): Promise<AppLinksResource> {
   return (await res.json()) as AppLinksResource
 }
 
-export function useAppLinks(name: string) {
-  return useQuery({
+export function appLinksQueryOptions(name: string) {
+  return queryOptions({
     queryKey: keyFor(name),
     retry: false,
     queryFn: async () => parse(await fetch(linksUrl(name)), 'fetch links'),
   })
+}
+
+export function useAppLinks(name: string) {
+  return useQuery(appLinksQueryOptions(name))
 }
 
 export function useAddAppLink(name: string) {
