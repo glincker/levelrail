@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import { StatusShape, type StatusState } from '@/components/kit'
 
@@ -17,12 +18,7 @@ export function StatTile({
   className?: string
 }>) {
   return (
-    <div
-      className={cn(
-        'min-w-0 rounded-lg border border-border bg-card p-3',
-        className,
-      )}
-    >
+    <Card size="sm" className={cn('min-w-0 px-3', className)}>
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
         {state ? <StatusShape state={state} /> : null}
         <span className="truncate">{label}</span>
@@ -33,6 +29,6 @@ export function StatTile({
       {hint ? (
         <p className="truncate text-xs text-muted-foreground">{hint}</p>
       ) : null}
-    </div>
+    </Card>
   )
 }

@@ -2,6 +2,7 @@ import { Display } from '@/components/ui/typography'
 import { formatDeltaPercent } from '@/lib/deltaPercent'
 import type { ReactNode } from 'react'
 import { ArrowDownGlassIcon, ArrowUpGlassIcon } from '@thesvg/ui-react'
+import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import { AnimatedNumber } from './AnimatedNumber'
 import { InfoTip } from './InfoTip'
@@ -99,8 +100,10 @@ export function MetricTile({
     </>
   )
 
-  const card =
-    'relative flex h-full flex-col gap-2 rounded-[var(--glinui-radius-md)] border border-border bg-card p-4 text-left shadow-raised transition-shadow duration-150'
+  const inner = 'relative h-full gap-2 px-4 text-left'
+  // A button cannot be a Card div, so it repeats the Card recipe by hand.
+  const buttonShell =
+    'flex flex-col rounded-(--glinr-radius-card) bg-card py-3 shadow-card ring-1 ring-foreground/10 hover:shadow-card-hover motion-safe:transition-shadow'
 
   return (
     <div className="relative h-full" data-testid="metric-tile">
@@ -109,14 +112,15 @@ export function MetricTile({
           type="button"
           onClick={onClick}
           className={cn(
-            card,
-            'w-full cursor-pointer outline-none transition-colors duration-150 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring/60',
+            inner,
+            buttonShell,
+            'w-full cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring/60',
           )}
         >
           {body}
         </button>
       ) : (
-        <div className={card}>
+        <Card size="sm" className={inner}>
           {body}
           {cta ? (
             <button
@@ -127,7 +131,7 @@ export function MetricTile({
               {cta.label}
             </button>
           ) : null}
-        </div>
+        </Card>
       )}
       {info && (
         <span className="absolute top-3 right-3">
