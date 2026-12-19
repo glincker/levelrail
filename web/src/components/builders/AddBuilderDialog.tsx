@@ -436,7 +436,7 @@ function Wizard({ onClose }: Readonly<{ onClose: () => void }>) {
           </a>
         ) : null}
         {step === 'run' && !joined && remaining === 0 ? (
-          <Button onClick={goBack}>{t('builders.add.create')}</Button>
+          <Button onClick={goBack}>{t('builders.add.newCommand')}</Button>
         ) : null}
         {step === 'run' && !joined ? (
           <Button

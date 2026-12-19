@@ -332,11 +332,11 @@ function WizardBody({
     if (step === 'region') {
       return (
         <StepShell
-          title="Choose a region"
+          title={t('wizard.cloud.chooseRegion')}
           onBack={() => setStep('method')}
           onContinue={() => setStep('size')}
           continueDisabled={!region}
-          continueReason="Select a region to continue."
+          continueReason={t('wizard.cloud.regionRequired')}
         >
           {regions.isLoading ? (
             <SkeletonList rows={3} />
@@ -362,7 +362,7 @@ function WizardBody({
           ) : (
             <Select value={region} onValueChange={(v) => setRegion(v ?? '')}>
               <SelectTrigger className="w-full">
-                <SelectValue placeholder="Select a region" />
+                <SelectValue placeholder={t('wizard.cloud.selectRegion')} />
               </SelectTrigger>
               <SelectContent>
                 {(regions.data ?? []).map((r) => (
@@ -380,7 +380,7 @@ function WizardBody({
     if (step === 'size') {
       return (
         <StepShell
-          title="Choose a size"
+          title={t('wizard.cloud.chooseSize')}
           onBack={() => setStep('region')}
           onContinue={() => {
             if (!name && provider) {
@@ -389,7 +389,7 @@ function WizardBody({
             setStep('details')
           }}
           continueDisabled={!size}
-          continueReason="Select a size to continue."
+          continueReason={t('wizard.cloud.sizeRequired')}
         >
           {sizes.isLoading ? (
             <SkeletonList rows={3} />
@@ -444,11 +444,11 @@ function WizardBody({
                       {s.currency && s.currency !== 'USD'
                         ? ` ${s.currency}`
                         : ''}
-                      /mo
+                      {t('wizard.cloud.perMonth')}
                     </span>
                   ) : (
                     <span className="shrink-0 text-xs text-muted-foreground">
-                      pricing varies, see provider console
+                      {t('wizard.cloud.pricingVaries')}
                     </span>
                   )}
                 </button>
@@ -469,14 +469,16 @@ function WizardBody({
     if (step === 'details') {
       return (
         <StepShell
-          title="Name and role"
+          title={t('wizard.cloud.nameAndRole')}
           onBack={() => setStep('size')}
           onContinue={() => setStep('confirm')}
           continueDisabled={!/^[a-z][a-z0-9-]*$/.test(name)}
-          continueReason="Name must start with a lowercase letter and use only lowercase letters, digits, and hyphens."
+          continueReason={t('wizard.cloud.nameRule')}
         >
           <Field>
-            <FieldLabel htmlFor="node-provision-name">Name</FieldLabel>
+            <FieldLabel htmlFor="node-provision-name">
+              {t('wizard.cloud.name')}
+            </FieldLabel>
             <Input
               id="node-provision-name"
               value={name}
@@ -484,12 +486,12 @@ function WizardBody({
               placeholder="web-1"
               className="font-mono text-xs"
             />
-            <FieldDescription>
-              Lowercase letters, digits and hyphens only.
-            </FieldDescription>
+            <FieldDescription>{t('wizard.cloud.nameHint')}</FieldDescription>
           </Field>
           <Field>
-            <FieldLabel htmlFor="node-provision-role">Role</FieldLabel>
+            <FieldLabel htmlFor="node-provision-role">
+              {t('wizard.cloud.role')}
+            </FieldLabel>
             <Select
               value={role}
               onValueChange={(v) =>
@@ -500,14 +502,18 @@ function WizardBody({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="general">General</SelectItem>
-                <SelectItem value="build">Build</SelectItem>
+                <SelectItem value="general">
+                  {t('wizard.cloud.roleGeneral')}
+                </SelectItem>
+                <SelectItem value="build">
+                  {t('wizard.cloud.roleBuild')}
+                </SelectItem>
               </SelectContent>
             </Select>
           </Field>
           <Field>
             <FieldLabel htmlFor="node-provision-cp-addr">
-              Control plane address
+              {t('wizard.cloud.controlPlane')}
             </FieldLabel>
             <Input
               id="node-provision-cp-addr"
@@ -516,8 +522,7 @@ function WizardBody({
               className="font-mono text-xs"
             />
             <FieldDescription>
-              Host and port the new server dials to reach this control plane,
-              port 9443 by default.
+              {t('wizard.cloud.controlPlaneHint')}
             </FieldDescription>
           </Field>
           {provider === 'aws' ? (
@@ -531,8 +536,7 @@ function WizardBody({
                 htmlFor="node-provision-aws-ssh"
                 className="font-normal"
               >
-                Allow SSH inbound (opt-in; off matches this platform&apos;s
-                default of no inbound ports)
+                {t('wizard.cloud.allowSshInbound')}
               </FieldLabel>
             </div>
           ) : null}
@@ -543,7 +547,7 @@ function WizardBody({
     if (step === 'confirm') {
       return (
         <StepShell
-          title="Confirm"
+          title={t('wizard.cloud.confirm')}
           onBack={() => setStep('details')}
           onContinue={() => {
             if (!provider) return
@@ -567,24 +571,44 @@ function WizardBody({
               },
             )
           }}
-          continueLabel={createProvision.isPending ? 'Creating...' : 'Create'}
+          continueLabel={
+            createProvision.isPending
+              ? t('wizard.cloud.creating')
+              : t('wizard.cloud.create')
+          }
           continueDisabled={createProvision.isPending}
         >
           <dl className="grid grid-cols-2 gap-y-2 text-sm">
-            <dt className="text-muted-foreground">Provider</dt>
+            <dt className="text-muted-foreground">
+              {t('wizard.cloud.summaryProvider')}
+            </dt>
             <dd>{provider ? labelOf(PROVIDER_LABELS, provider) : '-'}</dd>
-            <dt className="text-muted-foreground">Region</dt>
+            <dt className="text-muted-foreground">
+              {t('wizard.cloud.summaryRegion')}
+            </dt>
             <dd>{region}</dd>
-            <dt className="text-muted-foreground">Size</dt>
+            <dt className="text-muted-foreground">
+              {t('wizard.cloud.summarySize')}
+            </dt>
             <dd>{size}</dd>
-            <dt className="text-muted-foreground">Name</dt>
+            <dt className="text-muted-foreground">
+              {t('wizard.cloud.summaryName')}
+            </dt>
             <dd className="break-all font-mono">{name}</dd>
-            <dt className="text-muted-foreground">Role</dt>
+            <dt className="text-muted-foreground">
+              {t('wizard.cloud.summaryRole')}
+            </dt>
             <dd className="capitalize">{role}</dd>
             {provider === 'aws' ? (
               <>
-                <dt className="text-muted-foreground">SSH inbound</dt>
-                <dd>{allowSSHInbound ? 'Allowed' : 'Off (default)'}</dd>
+                <dt className="text-muted-foreground">
+                  {t('wizard.cloud.sshInbound')}
+                </dt>
+                <dd>
+                  {allowSSHInbound
+                    ? t('wizard.cloud.sshAllowed')
+                    : t('wizard.cloud.sshOff')}
+                </dd>
               </>
             ) : null}
           </dl>
@@ -630,10 +654,9 @@ function WizardBody({
     return (
       <>
         <DialogHeader>
-          <DialogTitle>Creating node</DialogTitle>
+          <DialogTitle>{t('wizard.cloud.creatingNode')}</DialogTitle>
           <DialogDescription>
-            This can take a few minutes: the server boots, installs Docker if
-            needed, then enrolls with this control plane.
+            {t('wizard.cloud.creatingNodeBody')}
           </DialogDescription>
         </DialogHeader>
         <ProvisionProgress
@@ -654,7 +677,7 @@ function WizardBody({
                 }
               }}
             >
-              View node
+              {t('wizard.cloud.viewNode')}
             </Button>
           ) : status === 'failed' ? (
             <>
@@ -663,7 +686,7 @@ function WizardBody({
                 variant="ghost"
                 onClick={() => setStep('method')}
               >
-                Start over
+                {t('wizard.cloud.startOver')}
               </Button>
               <Button type="button" onClick={() => setStep('confirm')}>
                 {t('actions.retry', { ns: 'common' })}
@@ -671,7 +694,7 @@ function WizardBody({
             </>
           ) : (
             <Button type="button" variant="outline" onClick={onClose}>
-              Close (keeps provisioning)
+              {t('wizard.cloud.closeKeepsProvisioning')}
             </Button>
           )}
         </DialogFooter>

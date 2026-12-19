@@ -20,7 +20,7 @@ export function StepShell({
   onContinue,
   continueDisabled,
   continueReason,
-  continueLabel = 'Continue',
+  continueLabel,
   children,
 }: {
   title: string
@@ -32,6 +32,7 @@ export function StepShell({
   continueLabel?: string
   children: React.ReactNode
 }) {
+  const { t } = useTranslation('nodes')
   return (
     <>
       <DialogHeader>
@@ -40,14 +41,14 @@ export function StepShell({
       <div className="space-y-4">{children}</div>
       <DialogFooter>
         <Button type="button" variant="ghost" onClick={onBack}>
-          Back
+          {t('wizard.cloud.back')}
         </Button>
         <div className="min-w-0 sm:ml-auto">
           <WizardStepFooter
             canContinue={!continueDisabled}
             reason={continueDisabled ? continueReason : undefined}
             onContinue={onContinue}
-            continueLabel={continueLabel}
+            continueLabel={continueLabel ?? t('wizard.cloud.continue')}
             reasonId="add-node-continue-reason"
           />
         </div>
@@ -56,11 +57,14 @@ export function StepShell({
   )
 }
 
-const PROGRESS_STAGES: { status: NodeProvisionStatus; label: string }[] = [
-  { status: 'creating', label: 'Creating server' },
-  { status: 'booting', label: 'Booting' },
-  { status: 'enrolling', label: 'Enrolling' },
-  { status: 'ready', label: 'Ready' },
+const PROGRESS_STAGES: {
+  status: NodeProvisionStatus
+  stage: 'creating' | 'booting' | 'enrolling' | 'ready'
+}[] = [
+  { status: 'creating', stage: 'creating' },
+  { status: 'booting', stage: 'booting' },
+  { status: 'enrolling', stage: 'enrolling' },
+  { status: 'ready', stage: 'ready' },
 ]
 
 export function ProvisionProgress({
@@ -70,12 +74,13 @@ export function ProvisionProgress({
   status: NodeProvisionStatus | undefined
   failureReason: string | undefined
 }) {
+  const { t } = useTranslation('nodes')
   if (status === 'failed') {
     return (
       <Alert variant="destructive">
         <CircleXGlassIcon className="text-tone-danger" size="1.4em" />
         <AlertDescription>
-          {failureReason ?? 'The provision failed.'}
+          {failureReason ?? t('wizard.cloud.provisionFailed')}
         </AlertDescription>
       </Alert>
     )
@@ -100,10 +105,15 @@ export function ProvisionProgress({
                 done || active ? 'text-foreground' : 'text-muted-foreground'
               }
             >
-              {stage.label}
+              {t(`wizard.cloud.stage.${stage.stage}`)}
             </span>
             {active ? (
-              <StatusPill tone="info" label="in progress" live size="sm" />
+              <StatusPill
+                tone="info"
+                label={t('wizard.cloud.inProgress')}
+                live
+                size="sm"
+              />
             ) : null}
           </li>
         )
@@ -112,14 +122,16 @@ export function ProvisionProgress({
   )
 }
 
-const SSH_PROGRESS_STAGES: { status: SSHNodeProvisionStatus; label: string }[] =
-  [
-    { status: 'connecting', label: 'Connecting' },
-    { status: 'detecting', label: 'Detecting the host' },
-    { status: 'installing', label: 'Installing the agent' },
-    { status: 'enrolling', label: 'Enrolling' },
-    { status: 'ready', label: 'Ready' },
-  ]
+const SSH_PROGRESS_STAGES: {
+  status: SSHNodeProvisionStatus
+  stage: 'connecting' | 'detecting' | 'installing' | 'enrolling' | 'ready'
+}[] = [
+  { status: 'connecting', stage: 'connecting' },
+  { status: 'detecting', stage: 'detecting' },
+  { status: 'installing', stage: 'installing' },
+  { status: 'enrolling', stage: 'enrolling' },
+  { status: 'ready', stage: 'ready' },
+]
 
 // SSHProvisionProgress is ProvisionProgress's SSH-path counterpart: a
 // different status vocabulary (SSHNodeProvisionStatus has no cloud
@@ -143,6 +155,7 @@ export function SSHProvisionProgress({
   failureReason: string | undefined
   target?: SSHTarget
 }) {
+  const { t } = useTranslation('nodes')
   if (status === 'failed') {
     return (
       <div className="space-y-3">
@@ -172,10 +185,15 @@ export function SSHProvisionProgress({
                   done || active ? 'text-foreground' : 'text-muted-foreground'
                 }
               >
-                {stage.label}
+                {t(`wizard.ssh.stage.${stage.stage}`)}
               </span>
               {active ? (
-                <StatusPill tone="info" label="in progress" live size="sm" />
+                <StatusPill
+                  tone="info"
+                  label={t('wizard.ssh.inProgress')}
+                  live
+                  size="sm"
+                />
               ) : null}
             </li>
           )
@@ -183,7 +201,7 @@ export function SSHProvisionProgress({
       </ol>
       {detectedOS ? (
         <p className="text-xs text-muted-foreground">
-          Detected{' '}
+          {t('wizard.ssh.detected')}{' '}
           <span className="font-mono text-foreground">{detectedOS}</span>
           {detectedArch ? ` (${detectedArch})` : null}
         </p>

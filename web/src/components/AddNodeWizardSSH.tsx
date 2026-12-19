@@ -92,11 +92,8 @@ export function SSHEnrollFields({
     return (
       <>
         <DialogHeader>
-          <DialogTitle>Connecting over SSH</DialogTitle>
-          <DialogDescription>
-            This can take a few minutes: connecting, detecting the remote host,
-            installing Docker if needed, then enrolling with this control plane.
-          </DialogDescription>
+          <DialogTitle>{t('wizard.ssh.title')}</DialogTitle>
+          <DialogDescription>{t('wizard.ssh.progressBody')}</DialogDescription>
         </DialogHeader>
         <SSHProvisionProgress
           status={status}
@@ -110,7 +107,7 @@ export function SSHEnrollFields({
           {status === 'ready' ? (
             <>
               <Button type="button" variant="ghost" onClick={onDone}>
-                Done
+                {t('wizard.ssh.done')}
               </Button>
               {provision.data?.node_id ? (
                 <Link
@@ -119,17 +116,17 @@ export function SSHEnrollFields({
                   onClick={onDone}
                   className={buttonVariants()}
                 >
-                  View server
+                  {t('wizard.ssh.viewServer')}
                 </Link>
               ) : null}
             </>
           ) : status === 'failed' ? (
             <Button type="button" variant="outline" onClick={backToTarget}>
-              Try again
+              {t('wizard.ssh.tryAgain')}
             </Button>
           ) : (
             <Button type="button" variant="outline" onClick={onDone}>
-              Close (keeps provisioning)
+              {t('wizard.ssh.closeKeepsProvisioning')}
             </Button>
           )}
         </DialogFooter>
@@ -140,12 +137,11 @@ export function SSHEnrollFields({
   const header = (
     <DialogHeader>
       <DialogTitle>
-        {phase === 'verify' ? t('sshVerify.title') : 'Connect over SSH'}
+        {phase === 'verify'
+          ? t('sshVerify.title')
+          : t('wizard.ssh.connectTitle')}
       </DialogTitle>
-      <DialogDescription>
-        Adopts a machine you already have by installing the node agent over SSH.
-        The credential is used once for this install and never stored.
-      </DialogDescription>
+      <DialogDescription>{t('wizard.ssh.header')}</DialogDescription>
     </DialogHeader>
   )
 
@@ -156,7 +152,7 @@ export function SSHEnrollFields({
         <div className="space-y-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <Field className="sm:col-span-2">
-              <FieldLabel htmlFor="ssh-host">Host</FieldLabel>
+              <FieldLabel htmlFor="ssh-host">{t('wizard.ssh.host')}</FieldLabel>
               <Input
                 id="ssh-host"
                 value={host}
@@ -166,7 +162,7 @@ export function SSHEnrollFields({
               />
             </Field>
             <Field>
-              <FieldLabel htmlFor="ssh-port">Port</FieldLabel>
+              <FieldLabel htmlFor="ssh-port">{t('wizard.ssh.port')}</FieldLabel>
               <Input
                 id="ssh-port"
                 value={port}
@@ -187,7 +183,7 @@ export function SSHEnrollFields({
         </div>
         <DialogFooter>
           <Button type="button" variant="ghost" onClick={onBack}>
-            Back
+            {t('wizard.ssh.back')}
           </Button>
           <Button
             type="button"
@@ -233,7 +229,7 @@ export function SSHEnrollFields({
         </div>
         <DialogFooter>
           <Button type="button" variant="ghost" onClick={backToTarget}>
-            Back
+            {t('wizard.ssh.back')}
           </Button>
           <Button
             type="button"
@@ -283,7 +279,9 @@ export function SSHEnrollFields({
           </Button>
         </div>
         <Field>
-          <FieldLabel htmlFor="ssh-username">Username</FieldLabel>
+          <FieldLabel htmlFor="ssh-username">
+            {t('wizard.ssh.username')}
+          </FieldLabel>
           <Input
             id="ssh-username"
             value={username}
@@ -304,7 +302,7 @@ export function SSHEnrollFields({
             )}
           >
             <KeyGlassIcon className="size-5" />
-            Private key
+            {t('wizard.ssh.privateKey')}
             {authMethod === 'key' ? (
               <LiftCheck className="top-1.5 right-1.5" />
             ) : null}
@@ -320,7 +318,7 @@ export function SSHEnrollFields({
             )}
           >
             <KeyGlassIcon className="size-5" />
-            Password
+            {t('wizard.ssh.password')}
             {authMethod === 'password' ? (
               <LiftCheck className="top-1.5 right-1.5" />
             ) : null}
@@ -329,7 +327,9 @@ export function SSHEnrollFields({
         {authMethod === 'key' ? (
           <>
             <Field>
-              <FieldLabel htmlFor="ssh-key">Private key</FieldLabel>
+              <FieldLabel htmlFor="ssh-key">
+                {t('wizard.ssh.privateKey')}
+              </FieldLabel>
               <Textarea
                 id="ssh-key"
                 value={privateKey}
@@ -338,13 +338,12 @@ export function SSHEnrollFields({
                 className="min-h-28 font-mono text-xs"
               />
               <FieldDescription>
-                Sent once over this same authenticated connection and never
-                stored.
+                {t('wizard.ssh.credentialHint')}
               </FieldDescription>
             </Field>
             <Field>
               <FieldLabel htmlFor="ssh-passphrase">
-                Passphrase (optional)
+                {t('wizard.ssh.passphrase')}
               </FieldLabel>
               <Input
                 id="ssh-passphrase"
@@ -356,7 +355,9 @@ export function SSHEnrollFields({
           </>
         ) : (
           <Field>
-            <FieldLabel htmlFor="ssh-password">Password</FieldLabel>
+            <FieldLabel htmlFor="ssh-password">
+              {t('wizard.ssh.password')}
+            </FieldLabel>
             <Input
               id="ssh-password"
               type="password"
@@ -364,13 +365,12 @@ export function SSHEnrollFields({
               onChange={(e) => setPassword(e.target.value)}
             />
             <FieldDescription>
-              Sent once over this same authenticated connection and never
-              stored.
+              {t('wizard.ssh.credentialHint')}
             </FieldDescription>
           </Field>
         )}
         <Field>
-          <FieldLabel htmlFor="ssh-name">Name</FieldLabel>
+          <FieldLabel htmlFor="ssh-name">{t('wizard.ssh.name')}</FieldLabel>
           <Input
             id="ssh-name"
             value={name}
@@ -378,12 +378,10 @@ export function SSHEnrollFields({
             placeholder="home-server"
             className="font-mono text-xs"
           />
-          <FieldDescription>
-            Lowercase letters, digits and hyphens only.
-          </FieldDescription>
+          <FieldDescription>{t('wizard.ssh.nameHint')}</FieldDescription>
         </Field>
         <Field>
-          <FieldLabel htmlFor="ssh-role">Role</FieldLabel>
+          <FieldLabel htmlFor="ssh-role">{t('wizard.ssh.role')}</FieldLabel>
           <Select
             value={role}
             onValueChange={(v) =>
@@ -394,13 +392,17 @@ export function SSHEnrollFields({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="general">General</SelectItem>
-              <SelectItem value="build">Build</SelectItem>
+              <SelectItem value="general">
+                {t('wizard.ssh.roleGeneral')}
+              </SelectItem>
+              <SelectItem value="build">{t('wizard.ssh.roleBuild')}</SelectItem>
             </SelectContent>
           </Select>
         </Field>
         <Field>
-          <FieldLabel htmlFor="ssh-cp-addr">Control plane address</FieldLabel>
+          <FieldLabel htmlFor="ssh-cp-addr">
+            {t('wizard.ssh.controlPlane')}
+          </FieldLabel>
           <Input
             id="ssh-cp-addr"
             value={controlPlaneAddr}
@@ -408,8 +410,7 @@ export function SSHEnrollFields({
             className="font-mono text-xs"
           />
           <FieldDescription>
-            Host and port the adopted machine dials to reach this control plane,
-            port 9443 by default.
+            {t('wizard.ssh.controlPlaneHint')}
           </FieldDescription>
         </Field>
         {createProvision.isError ? (
@@ -425,16 +426,18 @@ export function SSHEnrollFields({
           variant="ghost"
           onClick={() => setPhase('verify')}
         >
-          Back
+          {t('wizard.ssh.back')}
         </Button>
         <div className="min-w-0 sm:ml-auto">
           <WizardStepFooter
             canContinue={formValid}
             pending={createProvision.isPending}
-            reason="Fill in the user, a lowercase name, the credential and the control plane address."
+            reason={t('wizard.ssh.fillIn')}
             reasonId="ssh-connect-reason"
             continueLabel={
-              createProvision.isPending ? 'Connecting...' : 'Connect'
+              createProvision.isPending
+                ? t('wizard.ssh.connecting')
+                : t('wizard.ssh.connectAction')
             }
             onContinue={() => {
               const auth =
