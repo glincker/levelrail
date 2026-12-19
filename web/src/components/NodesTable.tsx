@@ -127,7 +127,7 @@ export function NodesTable({
         id: 'address',
         header: t('list.address'),
         priority: 2,
-        width: 'w-44',
+        width: 'w-36',
         cell: (node) => (
           <span className="block truncate font-mono text-xs text-muted-foreground">
             {node.address ?? t('list.addressNotSet')}
@@ -171,7 +171,7 @@ export function NodesTable({
         header: <Term term="agent">{t('list.agent')}</Term>,
         cardLabel: t('list.agent'),
         priority: 3,
-        width: 'w-36',
+        width: 'w-28',
         cell: (node) => (
           <span className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
             <span className="font-mono">

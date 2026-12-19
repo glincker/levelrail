@@ -28,6 +28,13 @@ const TEXT_TONE: Record<PressureLevel, string> = {
   critical: TONE.danger.text,
 }
 
+// Sub 1% values keep a decimal so a real load never reads as 0%.
+function formatPercent(percent: number): string {
+  return percent > 0 && percent < 1
+    ? `${percent.toFixed(1)}%`
+    : `${Math.round(percent)}%`
+}
+
 function PressureBar({
   label,
   percent,
@@ -36,20 +43,22 @@ function PressureBar({
   percent: number | null
 }) {
   const level = percent === null ? 'ok' : pressureLevel(percent)
+  const text = percent === null ? '-' : formatPercent(percent)
   return (
     <div className="flex min-w-0 items-center gap-2 text-xs">
-      <span className="w-14 shrink-0 whitespace-nowrap text-muted-foreground">
+      <span className="min-w-14 shrink-0 whitespace-nowrap text-muted-foreground">
         {label}
       </span>
       <Progress
-        value={Math.min(percent ?? 0, 100)}
+        value={percent === null ? null : Math.min(percent, 100)}
         aria-label={label}
-        className={`h-1.5 min-w-10 flex-1 ${BAR_TONE[level]}`}
+        aria-valuetext={text}
+        className={`h-1.5 min-w-10 flex-1 [&_[data-slot=progress-track]]:h-1.5 ${BAR_TONE[level]}`}
       />
       <span
         className={`w-9 shrink-0 text-right font-medium tabular-nums ${TEXT_TONE[level]}`}
       >
-        {percent === null ? '-' : `${Math.round(percent)}%`}
+        {text}
       </span>
     </div>
   )
@@ -102,7 +111,7 @@ export function NodePressure({
       {showCpu ? (
         <PressureBar
           label={t('pressure.cpu')}
-          percent={usage?.cpu_percent ?? null}
+          percent={usage?.host_cpu_busy_percent ?? null}
         />
       ) : null}
       <PressureBar label={t('pressure.disk')} percent={diskPercent(usage)} />
