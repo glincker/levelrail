@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { SearchGlassIcon } from '@thesvg/ui-react'
 import { Button } from '../ui/button'
-import { Card, CardHeader, CardTitle } from '../ui/card'
+import { Card } from '../ui/card'
+import { PageHeader } from '../shell/PageHeader'
 import { Input } from '../ui/input'
 import { NativeSelect } from '../ui/native-select'
 import { EmptyState } from '../ui/empty-state'
@@ -65,14 +66,10 @@ export function LogSearchAllPage() {
 
   return (
     <div className="flex flex-col gap-4 p-6">
+      <PageHeader title={t('title')} />
       <Card className="gap-0 pb-0">
-        <CardHeader className="border-b border-border/50 pb-(--card-spacing)">
-          <CardTitle>
-            <h1>{t('title')}</h1>
-          </CardTitle>
-        </CardHeader>
         <form
-          className="flex flex-wrap items-center gap-2 border-b border-border/50 px-(--card-spacing) py-2"
+          className="flex flex-wrap items-center gap-2 border-b border-border/50 px-(--card-spacing) py-2 last:border-b-0"
           onSubmit={(e) => {
             e.preventDefault()
             run()
@@ -123,7 +120,7 @@ export function LogSearchAllPage() {
           <Button type="submit">{t('search')}</Button>
         </form>
 
-        <div className="flex flex-wrap items-center gap-2 border-b border-border/50 px-(--card-spacing) py-2">
+        <div className="flex flex-wrap items-center gap-2 border-b border-border/50 px-(--card-spacing) py-2 last:border-b-0">
           {global.map((s) => (
             <span key={s.id} className="inline-flex items-center gap-1">
               <Button
@@ -171,9 +168,12 @@ export function LogSearchAllPage() {
           </Button>
         </div>
 
-        {result.isFetching ? <TableSkeleton columnCount={4} /> : null}
+        {result.isFetching ? (
+          <TableSkeleton columnCount={4} className="rounded-none border-0" />
+        ) : null}
         {result.isError ? (
           <EmptyState
+            className="rounded-none border-0"
             kind="error"
             icon={<SearchGlassIcon className="size-6" />}
             title={t('errorTitle')}
@@ -183,6 +183,7 @@ export function LogSearchAllPage() {
         {result.data && !result.isFetching ? (
           result.data.entries.length === 0 ? (
             <EmptyState
+              className="rounded-none border-0"
               kind="no-results"
               icon={<SearchGlassIcon className="size-6" />}
               title={t('emptyTitle')}
@@ -190,7 +191,7 @@ export function LogSearchAllPage() {
             />
           ) : (
             <>
-              <p className="border-b border-border/50 px-(--card-spacing) py-2 text-sm text-muted-foreground">
+              <p className="border-b border-border/50 px-(--card-spacing) py-2 last:border-b-0 text-sm text-muted-foreground">
                 {t('summary', {
                   shown: result.data.entries.length,
                   total: result.data.total,
@@ -204,7 +205,7 @@ export function LogSearchAllPage() {
                 {result.data.entries.map((e, i) => (
                   <li
                     key={`${e.timestamp}-${e.app}-${i}`}
-                    className="flex gap-3 px-(--card-spacing) py-1.5 hover:bg-muted/50"
+                    className="flex gap-3 px-(--card-spacing) py-1.5"
                   >
                     <span className="shrink-0 text-muted-foreground">
                       {formatDateTime(e.timestamp)}

@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils'
 import { Skeleton } from './skeleton'
 import { Table, TableBody, TableCell, TableRow } from './table'
 
@@ -9,12 +10,17 @@ import { Table, TableBody, TableCell, TableRow } from './table'
 export function TableSkeleton({
   columnCount,
   rowCount = 5,
+  className,
 }: {
   columnCount: number
   rowCount?: number
+  className?: string
 }) {
   return (
-    <div className="rounded-lg border border-border" aria-hidden="true">
+    <div
+      className={cn('rounded-lg border border-border', className)}
+      aria-hidden="true"
+    >
       <Table>
         <TableBody>
           {Array.from({ length: rowCount }, (_, row) => (
