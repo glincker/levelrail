@@ -65,6 +65,10 @@ func (rt *Router) handleRollbackToDeploy(w http.ResponseWriter, r *http.Request)
 		if _, ok := rt.freezeGate(w, r, target.ServiceName, fo); !ok {
 			return
 		}
+		// Static builds in protected environments are refused, so a rollback must not bypass that.
+		if rt.refuseIfProtectedEnvironment(w, r, target.ServiceName, hintRuntimeChangeProtected) {
+			return
+		}
 		mark := ingress.PassMark()
 		status, msg, cdnWarning := rt.rollbackStatic(r.Context(), *target)
 		if status != 0 {
