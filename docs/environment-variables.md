@@ -810,10 +810,15 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_PREVIEW_BROWSER_CPU_MILLIS` | [`preview.browser_cpu_millis`](/runtime-settings#deploys) | `1000` |
 | `APP_PREVIEW_MEMORY_MB` | [`preview.browser_memory_mb`](/runtime-settings#deploys) | `512` |
 | `APP_PREVIEW_DEFAULT_MODE` | [`preview.default_mode`](/runtime-settings#deploys) | `screenshot` |
+| `APP_PREVIEW_ENV_MAX_PER_APP` | [`preview.env_max_per_app`](/runtime-settings#deploys) | `10` |
+| `APP_PREVIEW_ENV_MAX_TOTAL` | [`preview.env_max_total`](/runtime-settings#deploys) | `50` |
 | `APP_PREVIEW_IDLE_STOP_SECONDS` | [`preview.idle_stop_seconds`](/runtime-settings#deploys) | `120` |
 | `APP_PREVIEW_MAX_CONCURRENT` | [`preview.max_concurrent`](/runtime-settings#deploys) | `1` |
 | `APP_PREVIEW_MIN_INTERVAL_SECONDS` | [`preview.min_interval_seconds`](/runtime-settings#deploys) | `3600` |
 | `APP_PREVIEW_RENDER_TIMEOUT_SECONDS` | [`preview.render_timeout_seconds`](/runtime-settings#deploys) | `30` |
+| `APP_PREVIEW_SIZE_PROFILE` | [`preview.size_profile`](/runtime-settings#deploys) | `standard` |
+| `APP_PREVIEW_TRIGGER_LABEL` | [`preview.trigger_label`](/runtime-settings#deploys) | `preview` |
+| `APP_PREVIEW_TRIGGER_MODE` | [`preview.trigger_mode`](/runtime-settings#deploys) | `all` |
 | `APP_PREVIEW_MIGRATE_TIMEOUT` | [`previews.migrate_timeout`](/runtime-settings#deploys) | `10m` |
 | `APP_PREVIEW_MIGRATE_WAIT` | [`previews.migrate_wait`](/runtime-settings#deploys) | `2m` |
 | `APP_PROJECT_ARCHIVE_MAX_ENTRIES` | [`projects.archive_max_entries`](/runtime-settings#deploys) | `4096` |

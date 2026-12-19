@@ -24,6 +24,7 @@ var previewSizeProfiles = map[string]previewSize{
 
 // previewLimitsLive is previewLimitsFor with the live platform caps; without a settings service the boot values stand.
 func (rt *Router) previewLimitsLive(ctx context.Context, s store.PreviewAppSettings) PreviewLimits {
+	// ref: eb254a0b8689
 	l := rt.previewLimits
 	if rt.runtimeSettings != nil {
 		l.MaxPerApp = rt.runtimeSettings.Int(ctx, runtimesettings.KeyPreviewMaxPerApp)

@@ -30,6 +30,7 @@ const (
 const previewCapCeiling = 1000
 
 func init() {
+	// ref: 3bc8ec9fd9a3
 	Register(Definition{
 		Key: KeyPreviewTriggerMode, Category: CategoryDeploys, Kind: KindString, Default: PreviewTriggerAll, Env: "APP_PREVIEW_TRIGGER_MODE", Apply: ApplyLive,
 		CheckValue:  oneOfCheck(PreviewTriggerAll, PreviewTriggerLabel, PreviewTriggerManual),
