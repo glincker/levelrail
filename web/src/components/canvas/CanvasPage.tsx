@@ -486,7 +486,7 @@ export function CanvasPage({
     </Button>
   )
   const createMenu = (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center justify-center gap-2">
       {composeButton}
       <CanvasCreateMenu
         palette={palette}
@@ -641,7 +641,7 @@ export function CanvasPage({
       )}
 
       {isMobile && !wall && !fullscreen && canEdit ? (
-        <div className="flex shrink-0 items-center justify-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center justify-center gap-2">
           {createMenu}
           <CanvasRunPills projectId={projectId} />
         </div>

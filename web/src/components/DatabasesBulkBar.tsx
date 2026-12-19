@@ -209,7 +209,7 @@ export function DatabasesBulkBar({
           role="region"
           aria-label={t('bulk.region')}
           data-dock-avoid=""
-          className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 z-30 flex w-max max-w-[calc(100vw-1rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-2 glass glass-thick rounded-xl px-3 py-2"
+          className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 z-30 flex w-max max-w-[calc(100vw-1rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-2 max-sm:w-[calc(100vw-1rem)] max-sm:flex-nowrap max-sm:justify-start max-sm:overflow-x-auto max-sm:[&>*]:shrink-0 glass glass-thick rounded-xl px-3 py-2"
         >
           <span className="text-sm font-medium" aria-hidden="true">
             {t('bulk.selected', { count })}

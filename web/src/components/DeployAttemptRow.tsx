@@ -342,7 +342,7 @@ export function DeployAttemptRow({
             </Badge>
           ) : null}
           {attempt.status === 'running' && stageLabel ? (
-            <Badge variant="muted" className="shrink-0">
+            <Badge variant="muted" className="shrink-0 max-sm:hidden">
               {stageLabel}
             </Badge>
           ) : null}

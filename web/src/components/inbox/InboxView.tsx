@@ -197,7 +197,7 @@ export function InboxView({ app, onClearApp }: InboxViewProps = {}) {
         <div
           role="group"
           aria-label={t('page.kindFilter')}
-          className="flex flex-wrap gap-1"
+          className="flex flex-wrap gap-1 max-sm:w-full max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[&>*]:shrink-0"
         >
           {(['all', ...INBOX_KINDS] as const).map((k) => (
             <Button
@@ -260,7 +260,7 @@ export function InboxView({ app, onClearApp }: InboxViewProps = {}) {
             <button
               type="button"
               aria-label={t('page.clearAppFilter', { name: app })}
-              className="rounded-full px-1 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex items-center justify-center rounded-full px-1 text-foreground pointer-coarse:min-h-11 pointer-coarse:min-w-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               onClick={onClearApp}
             >
               <span aria-hidden="true">x</span>
