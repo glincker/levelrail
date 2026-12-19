@@ -626,7 +626,7 @@ func (rt *Router) callAudited(w http.ResponseWriter, r *http.Request, required, 
 	}
 
 	actorName := rt.auditActorName(r.Context(), actorType, actorID, tokenName)
-	rt.recordAudit(r.Context(), r, required, actorType, actorID, actorName, rec.status)
+	rt.recordAuditProject(r.Context(), r, required, actorType, actorID, actorName, rec.status, rec.auditProjectID)
 }
 
 // callerHasAbility reports whether r's caller holds ability, the same

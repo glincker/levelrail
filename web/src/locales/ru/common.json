@@ -1750,6 +1750,8 @@
       "agentConnect": "Подключения агентов",
       "aiUsage": "Использование ИИ",
       "appAnalysis": "Анализ приложения",
+      "databaseParams": "Параметры базы данных",
+      "databaseServices": "Службы базы данных",
       "vitalsRoutes": "Web vitals по маршрутам",
       "cleanupHistory": "История очистки",
       "engineStats": "Статистика движка базы данных",

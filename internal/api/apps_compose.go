@@ -119,6 +119,9 @@ func (rt *Router) handleDeployCompose(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		opts.projectID = id
+		if sr, ok := w.(*statusRecorder); ok {
+			sr.auditProjectID = id
+		}
 	}
 	resp, ok := rt.lockedComposeDeploy(w, r, name, body, opts)
 	if !ok {

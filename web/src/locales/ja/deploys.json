@@ -1011,6 +1011,8 @@
     "config": "設定",
     "env": "環境変数",
     "unchanged": "変更なし。",
+    "noChanges": "変更なし",
+    "copyValue": "値 {{value}} をコピー",
     "none": "(なし)",
     "hidden": "値は表示されません",
     "status": {

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { GitBranchGlassIcon } from '@thesvg/ui-react'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Button } from '@/components/ui/button'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { GitRepoListPicker } from '@/components/GitRepoListPicker'
@@ -72,7 +73,11 @@ export function GitWritebackPage() {
                 }}
               />
             ) : (
-              <p className="text-sm text-muted-foreground">{t('file.none')}</p>
+              <EmptyState
+                compact
+                icon={<GitBranchGlassIcon size="1.4em" />}
+                title={t('file.none')}
+              />
             )}
           </div>
         </div>

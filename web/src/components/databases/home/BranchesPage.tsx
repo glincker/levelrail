@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { GitBranchGlassIcon } from '@thesvg/ui-react'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -323,9 +325,11 @@ export function BranchesPage({ name }: Readonly<{ name: string }>) {
           </AlertDescription>
         </Alert>
       ) : rows.length === 0 ? (
-        <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-          {t('empty')}
-        </p>
+        <EmptyState
+          compact
+          icon={<GitBranchGlassIcon size="1.4em" />}
+          title={t('empty')}
+        />
       ) : (
         <ul className="divide-y rounded-lg border">
           {rows.map(({ branch: b, depth }) => (

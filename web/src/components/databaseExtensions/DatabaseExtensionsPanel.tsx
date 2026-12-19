@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { PuzzleGlassIcon } from '@thesvg/ui-react'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -177,7 +179,11 @@ export function DatabaseExtensionsPanel({
             {list.error.message}
           </p>
         ) : rows.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t('empty')}</p>
+          <EmptyState
+            compact
+            icon={<PuzzleGlassIcon size="1.4em" />}
+            title={t('empty')}
+          />
         ) : (
           <ul className="divide-y rounded-md border">
             {rows.map((e) => (

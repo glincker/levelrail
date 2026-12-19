@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next'
+import { CheckGlassIcon } from '@thesvg/ui-react'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -33,7 +35,13 @@ export function FleetAuditTab() {
   }
   const findings = toFindings(q.data)
   if (findings.length === 0) {
-    return <p className="text-sm text-muted-foreground">{t('audit.empty')}</p>
+    return (
+      <EmptyState
+        compact
+        icon={<CheckGlassIcon size="1.4em" />}
+        title={t('audit.empty')}
+      />
+    )
   }
   return (
     <Table density="compact">

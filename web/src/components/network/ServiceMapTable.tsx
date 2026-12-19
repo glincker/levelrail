@@ -1,5 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { NetworkGlassIcon } from '@thesvg/ui-react'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -68,7 +70,11 @@ export function ServiceMapTable({ map }: { map: ServiceMap }) {
         </Alert>
       ) : null}
       {map.edges.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t('serviceMap.empty')}</p>
+        <EmptyState
+          compact
+          icon={<NetworkGlassIcon size="1.4em" />}
+          title={t('serviceMap.empty')}
+        />
       ) : (
         <div className="overflow-x-auto">
           <Table>

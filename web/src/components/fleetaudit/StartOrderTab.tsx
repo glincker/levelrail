@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next'
+import { ListGlassIcon } from '@thesvg/ui-react'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -26,7 +28,13 @@ export function StartOrderTab() {
     )
   }
   if (q.data.stages.length === 0) {
-    return <p className="text-sm text-muted-foreground">{t('order.empty')}</p>
+    return (
+      <EmptyState
+        compact
+        icon={<ListGlassIcon size="1.4em" />}
+        title={t('order.empty')}
+      />
+    )
   }
   return (
     <Table density="compact">

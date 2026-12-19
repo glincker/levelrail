@@ -1724,6 +1724,8 @@
       "agentConnect": "Agent connections",
       "aiUsage": "AI usage",
       "appAnalysis": "App analysis",
+      "databaseParams": "Database parameters",
+      "databaseServices": "Database services",
       "vitalsRoutes": "Web vitals by route",
       "cleanupHistory": "Cleanup history",
       "engineStats": "Database engine stats",

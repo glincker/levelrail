@@ -16,17 +16,18 @@ import { splitClusterApps } from '../../lib/k8sTarget'
 import { AppsKubernetesSection } from './AppsKubernetesSection'
 
 export function ListHeader() {
+  const { t } = useTranslation('common')
   return (
     <div
       className={`${APP_LIST_GRID} sticky top-0 z-10 border-b border-border bg-card px-4 py-2 text-xs font-medium text-muted-foreground`}
     >
       <span aria-hidden="true" />
       <span aria-hidden="true" />
-      <span>Name</span>
-      <span className="hidden lg:block">Traffic 1h</span>
-      <span className="hidden lg:block">p95</span>
-      <span className="hidden lg:block">Errors</span>
-      <span className="hidden lg:block">Deployed</span>
+      <span>{t('appsList.colName')}</span>
+      <span className="hidden lg:block">{t('appsList.colTraffic')}</span>
+      <span className="hidden lg:block">{t('appsList.colP95')}</span>
+      <span className="hidden lg:block">{t('appsList.colErrors')}</span>
+      <span className="hidden lg:block">{t('appsList.colDeployed')}</span>
       <span aria-hidden="true" />
     </div>
   )

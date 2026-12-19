@@ -1724,6 +1724,8 @@
       "agentConnect": "Agent 连接",
       "aiUsage": "AI 用量",
       "appAnalysis": "应用分析",
+      "databaseParams": "数据库参数",
+      "databaseServices": "数据库服务",
       "vitalsRoutes": "按路由统计的 Web Vitals",
       "cleanupHistory": "清理历史",
       "engineStats": "数据库引擎统计",

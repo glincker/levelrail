@@ -61,3 +61,22 @@ describe('DeployDiffPanel', () => {
     expect(links).toEqual(['#diff-image', '#diff-config', '#diff-env'])
   })
 })
+
+describe('DeployDiffPanel empty and long values', () => {
+  it('says No changes for an empty diff', () => {
+    render(
+      <DeployDiffPanel
+        compare={{ ...compare, changes: [], env_changes: [] }}
+      />,
+    )
+    expect(screen.getByRole('status').textContent).toBe('diff.noChanges')
+  })
+
+  it('keeps the full value in a title and offers a copy button', () => {
+    render(<DeployDiffPanel compare={compare} />)
+    expect(screen.getByTitle('a:2')).toBeTruthy()
+    expect(
+      screen.getAllByRole('button', { name: /diff.copyValue/ }).length,
+    ).toBeGreaterThan(0)
+  })
+})

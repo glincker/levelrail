@@ -4,8 +4,10 @@ import { useTranslation } from 'react-i18next'
 import {
   PencilGlassIcon,
   PlusGlassIcon,
+  TerminalGlassIcon,
   TrashGlassIcon,
 } from '@thesvg/ui-react'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Button } from '@/components/ui/button'
 import { ConfirmAction } from '@/components/ui/confirm-action'
 import { Input } from '@/components/ui/input'
@@ -173,7 +175,11 @@ export function BootstrapScriptsPage() {
           {t('error')}
         </p>
       ) : list.data.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t('empty')}</p>
+        <EmptyState
+          compact
+          icon={<TerminalGlassIcon size="1.4em" />}
+          title={t('empty')}
+        />
       ) : (
         <Table aria-label={t('table.label')}>
           <TableHeader>

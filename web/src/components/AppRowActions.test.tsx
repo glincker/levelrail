@@ -152,3 +152,17 @@ describe('AppRowActions', () => {
     )
   })
 })
+
+describe('AppRowActions accessible names', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('names the actions trigger after the app', () => {
+    stubFetch()
+    renderActions(makeApp({ name: 'api' }))
+    expect(
+      screen.getByRole('button', { name: 'Actions for api' }),
+    ).toBeInTheDocument()
+  })
+})

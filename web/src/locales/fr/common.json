@@ -1726,6 +1726,8 @@
       "agentConnect": "Connexions des agents",
       "aiUsage": "Utilisation de l'IA",
       "appAnalysis": "Analyse de l'application",
+      "databaseParams": "Paramètres de la base de données",
+      "databaseServices": "Services de la base de données",
       "vitalsRoutes": "Web vitals par route",
       "cleanupHistory": "Historique du nettoyage",
       "engineStats": "Statistiques du moteur de base de données",

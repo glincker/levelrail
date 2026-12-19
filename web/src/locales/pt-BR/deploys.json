@@ -1028,6 +1028,8 @@
     "config": "Configuração",
     "env": "Ambiente",
     "unchanged": "Sem alterações.",
+    "noChanges": "Sem alterações",
+    "copyValue": "Copiar valor {{value}}",
     "none": "(nenhum)",
     "hidden": "valor não exibido",
     "status": {

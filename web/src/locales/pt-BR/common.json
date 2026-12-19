@@ -1734,6 +1734,8 @@
       "agentConnect": "Conexões de agentes",
       "aiUsage": "Uso de IA",
       "appAnalysis": "Análise do app",
+      "databaseParams": "Parâmetros do banco de dados",
+      "databaseServices": "Serviços do banco de dados",
       "vitalsRoutes": "Web vitals por rota",
       "cleanupHistory": "Histórico de limpeza",
       "engineStats": "Estatísticas do mecanismo do banco de dados",

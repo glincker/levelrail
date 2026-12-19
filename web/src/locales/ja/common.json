@@ -1724,6 +1724,8 @@
       "agentConnect": "エージェント接続",
       "aiUsage": "AIの使用量",
       "appAnalysis": "アプリ分析",
+      "databaseParams": "データベースのパラメータ",
+      "databaseServices": "データベースのサービス",
       "vitalsRoutes": "ルート別のWeb Vitals",
       "cleanupHistory": "クリーンアップ履歴",
       "engineStats": "データベースエンジンの統計",

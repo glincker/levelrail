@@ -1011,6 +1011,8 @@
     "config": "配置",
     "env": "环境变量",
     "unchanged": "无变化。",
+    "noChanges": "无变化",
+    "copyValue": "复制值 {{value}}",
     "none": "(无)",
     "hidden": "不显示值",
     "status": {

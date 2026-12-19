@@ -1021,6 +1021,8 @@
     "config": "Konfiguration",
     "env": "Umgebung",
     "unchanged": "Keine Änderungen.",
+    "noChanges": "Keine Änderungen",
+    "copyValue": "Wert {{value}} kopieren",
     "none": "(keine)",
     "hidden": "Wert wird nicht angezeigt",
     "status": {
