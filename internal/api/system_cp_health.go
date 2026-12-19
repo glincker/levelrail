@@ -366,6 +366,8 @@ func (rt *Router) handleGetCPHealth(w http.ResponseWriter, _ *http.Request) {
 type cpHealthFixRequest struct {
 	Fix  string `json:"fix"`
 	Name string `json:"name,omitempty"`
+	// StepUp is required for integrity_restore, which stages a database restore.
+	StepUp *stepUpProof `json:"step_up,omitempty"`
 }
 
 func (rt *Router) handleCPHealthFix(w http.ResponseWriter, r *http.Request) {
@@ -395,6 +397,8 @@ func (rt *Router) handleCPHealthFix(w http.ResponseWriter, r *http.Request) {
 		}
 		if req.Fix == cphealth.FixIntegrityCheck {
 			p.Integrity.Check(r.Context(), integrity.ModeFull)
+		} else if !rt.stepUpOwnerOnce(w, r, req.StepUp, integrityRestoreStepUpApp, "restore the control plane database", "database restore") {
+			return
 		} else if _, err = p.Integrity.Restore(r.Context(), req.Name, actor); err != nil {
 			writeError(w, http.StatusConflict, err.Error())
 			return

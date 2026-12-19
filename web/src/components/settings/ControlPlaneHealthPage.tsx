@@ -35,6 +35,8 @@ import {
   type CPHealthFix,
 } from '../../queries/controlPlaneHealth'
 import { formatCpuPercent } from '../../lib/cpuAlerts'
+import { useStepUpGate } from '../../hooks/useStepUpGate'
+import { StepUpDialog } from '../env/StepUpDialog'
 
 const FootprintCard = lazy(() =>
   import('@/components/settings/FootprintCard').then((m) => ({
@@ -201,23 +203,24 @@ export function ControlPlaneHealthPage() {
     useControlPlaneHealth()
   const fix = useApplyControlPlaneFix()
 
+  const gate = useStepUpGate((e) =>
+    toast.add({
+      title: t('controlPlaneHealth.fixFailed'),
+      description: e instanceof Error ? e.message : String(e),
+      type: 'error',
+    }),
+  )
+
+  // A restore fix needs a fresh step-up, so every fix retries once after the dialog.
   const apply = (id: CPHealthFix) => {
-    fix.mutate(
-      { fix: id },
-      {
-        onSuccess: () => {
-          toast.add({
-            title: t('controlPlaneHealth.fixApplied'),
-            type: 'success',
-          })
-        },
-        onError: (e) => {
-          toast.add({
-            title: t('controlPlaneHealth.fixFailed'),
-            description: e.message,
-            type: 'error',
-          })
-        },
+    void gate.guard(
+      { action: 'manage', app: 'integrity-restore' },
+      async () => {
+        await fix.mutateAsync({ fix: id })
+        toast.add({
+          title: t('controlPlaneHealth.fixApplied'),
+          type: 'success',
+        })
       },
     )
   }
@@ -468,6 +471,13 @@ export function ControlPlaneHealthPage() {
           </Card>
         </div>
       ) : null}
+      <StepUpDialog
+        scope={gate.pending?.scope ?? null}
+        onVerified={() => {
+          void gate.onVerified()
+        }}
+        onCancel={gate.cancel}
+      />
     </div>
   )
 }

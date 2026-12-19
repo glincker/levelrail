@@ -383,12 +383,17 @@ func (rt *Router) keyRotationOwner(w http.ResponseWriter, r *http.Request, proof
 // stepUpOwner is keyRotationOwner for any manage scope. doing completes
 // "confirm it's you to ..." and noun starts "... needs a token that belongs to a user".
 func (rt *Router) stepUpOwner(w http.ResponseWriter, r *http.Request, proof *stepUpProof, scopeApp, doing, noun string) (string, bool) {
+	return rt.stepUpOwnerWith(w, r, proof, scopeApp, doing, noun, true)
+}
+
+// stepUpOwnerWith is stepUpOwner; useGrant false skips the reusable grant so only a fresh proof passes.
+func (rt *Router) stepUpOwnerWith(w http.ResponseWriter, r *http.Request, proof *stepUpProof, scopeApp, doing, noun string, useGrant bool) (string, bool) {
 	if _, pinned := rt.currentPinnedSession(r); pinned {
 		writeCodedError(w, http.StatusForbidden, errCodeStepUpSessionOnly, "a session link cannot "+doing)
 		return "", false
 	}
 	if userID, ok := rt.currentSessionUserID(r); ok {
-		if c, err := r.Cookie(sessionCookieName); err == nil {
+		if c, err := r.Cookie(sessionCookieName); err == nil && useGrant {
 			if _, granted := rt.envProtect.grants.check(c.Value, userID, stepUpActionManage, scopeApp, time.Now()); granted {
 				return userID, true
 			}

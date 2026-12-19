@@ -110,7 +110,8 @@ func (rt *Router) stepUpOwnerOnce(w http.ResponseWriter, r *http.Request, proof 
 			}
 		}
 	}
-	_, ok := rt.stepUpOwner(w, r, proof, scopeApp, doing, noun)
+	// A missed take means another request used the grant: only a fresh proof counts now.
+	_, ok := rt.stepUpOwnerWith(w, r, proof, scopeApp, doing, noun, false)
 	return ok
 }
 
