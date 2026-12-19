@@ -332,6 +332,7 @@
       "noProject": "プロジェクトなし",
       "environment": "環境",
       "noEnvironment": "環境なし",
+      "deploysTo": "デプロイ先: {{name}}",
       "protectedEnv": "{{name}}(保護されているため、ここでは使えません)",
       "deploy": "各アプリの最初のビルドを開始",
       "columns": {

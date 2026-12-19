@@ -334,6 +334,7 @@
       "noProject": "Sin proyecto",
       "environment": "Entorno",
       "noEnvironment": "Sin entorno",
+      "deploysTo": "Se despliega en {{name}}",
       "protectedEnv": "{{name}} (protegido, no disponible aquí)",
       "deploy": "Iniciar la primera compilación de cada aplicación",
       "columns": {
