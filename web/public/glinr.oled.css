@@ -14,6 +14,7 @@
   --glinr-surface-sunken: oklch(0 0 0);
   --glinr-surface-overlay: oklch(0.22 0.01 250);
   --glinr-border-control: oklch(0.52 0.012 250);
+  --glinr-star: oklch(0.92 0.004 250 / 32%);
   --glinr-seg-thumb: oklch(0.28 0.012 250);
   --glinr-status-success-soft: oklch(0.72 0.16 155 / 18%);
   --glinr-status-warning-soft: oklch(0.78 0.15 75 / 18%);

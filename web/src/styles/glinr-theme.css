@@ -31,6 +31,7 @@
   --text-glinr-2xl: var(--glinr-type-size-2xl);
   --text-glinr-4xl: var(--glinr-type-size-4xl);
   --ease-glinr: var(--glinr-motion-ease);
+  --color-glinr-star: var(--glinr-star);
   --color-glinr-code-bg: var(--glinr-code-bg);
   --color-glinr-code-fg: var(--glinr-code-fg);
   --color-glinr-code-muted: var(--glinr-code-muted);

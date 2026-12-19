@@ -157,6 +157,7 @@
   --glinr-accent-ink: oklch(0.99 0.004 232);
   --glinr-accent-ring: oklch(0.55 0.17 232);
   --glinr-accent-soft: oklch(0.52 0.15 232 / 10%);
+  --glinr-star: oklch(0.21 0.02 250 / 22%);
   --glinr-seg-thumb: oklch(0.995 0.002 245);
   --glinr-status-success-fg: oklch(0.42 0.11 155);
   --glinr-status-success-solid: oklch(0.6 0.15 155);
@@ -271,6 +272,7 @@
   --glinr-accent-ink: oklch(0.17 0.03 240);
   --glinr-accent-ring: oklch(0.78 0.12 228);
   --glinr-accent-soft: oklch(0.72 0.13 228 / 14%);
+  --glinr-star: oklch(0.96 0.004 250 / 28%);
   --glinr-seg-thumb: oklch(0.3 0.018 250);
   --glinr-status-success-fg: oklch(0.8 0.14 155);
   --glinr-status-success-solid: oklch(0.72 0.16 155);
