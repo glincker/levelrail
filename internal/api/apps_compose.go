@@ -515,6 +515,7 @@ func (rt *Router) pruneStaleComposeServices(ctx context.Context, appName string,
 			rt.logger.Error("api: deploy compose: prune stale service failed", slog.String("error", err.Error()), slog.String("app", appName), slog.String("service", svc.Name))
 			continue
 		}
+		rt.dropRotationPolicies(ctx, svc.Name)
 		rt.teardownServiceContainers(svc.Name, svc.NodeID)
 		// A removed service must not leave encrypted values or its key behind.
 		if rt.secrets != nil && secrets.AppNamespace(svc.Name) == nil {
