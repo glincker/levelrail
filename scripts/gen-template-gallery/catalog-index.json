@@ -11118,6 +11118,14 @@
     "level": "standard",
     "findings": [
      {
+      "code": "no_healthcheck",
+      "severity": "info",
+      "services": [
+       "chroma"
+      ],
+      "message": "No health check, so a deploy is judged by the process starting"
+     },
+     {
       "code": "persistent_data",
       "severity": "info",
       "services": [
@@ -11135,10 +11143,6 @@
      {
       "code": "volume_backups",
       "label": "Named volumes can be backed up and restored"
-     },
-     {
-      "code": "health_gated_deploy",
-      "label": "Deploys are gated on the health check before traffic switches"
      },
      {
       "code": "rollback",

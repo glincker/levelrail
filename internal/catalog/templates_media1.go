@@ -380,7 +380,7 @@ func media1Templates() []Template {
       - grimmory_data:/app/data
       - grimmory_books:/books
     healthcheck:
-      test: ["CMD", "nc", "-z", "127.0.0.1", "6060"]
+      test: ["CMD-SHELL", "sh -c ': < /dev/tcp/127.0.0.1/6060' || exit 1"]
       interval: 30s
       timeout: 5s
       retries: 3
