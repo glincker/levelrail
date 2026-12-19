@@ -21,6 +21,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/whlog"
 	"github.com/glincker/levelrail/kit/backoff"
@@ -412,20 +413,14 @@ func (s *Service) attempt(ctx context.Context, d store.BucketWebhookDelivery) {
 	}
 }
 
-// Run delivers queued events until ctx ends.
+// Run schedules delivery passes on a timer and returns at once; they stop when ctx ends.
 func (s *Service) Run(ctx context.Context) error {
-	t := time.NewTicker(pollEvery)
-	defer t.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-t.C:
-			if _, err := s.ProcessDue(ctx); err != nil && ctx.Err() == nil {
-				s.logger.Warn("bucketwebhook: delivery pass failed", slog.String("error", err.Error()))
-			}
+	footprint.After(ctx, pollEvery, pollEvery, func(ctx context.Context) {
+		if _, err := s.ProcessDue(ctx); err != nil && ctx.Err() == nil {
+			s.logger.Warn("bucketwebhook: delivery pass failed", slog.String("error", err.Error()))
 		}
-	}
+	})
+	return nil
 }
 
 // SetAttemptSink turns on per-attempt logging; call it before Run.

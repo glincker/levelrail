@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/components/ui/toast'
 import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
+import { DeployChangeChips } from './DeployChangeChips'
 import { deployPreviewChips } from '../../lib/deployPreview'
 import {
   useProjectRun,
@@ -99,14 +100,11 @@ export function CanvasRunPills({ projectId }: { projectId: string }) {
               {shown.map((c) => (
                 <li key={c.ref} className={cn(CHIP, 'font-medium')}>
                   {c.name}
-                  {c.changes.map((ch) => (
-                    <span
-                      key={ch.kind}
-                      className="rounded-full bg-muted px-1.5 font-normal"
-                    >
-                      {t(`previewChange_${ch.kind}`, { count: ch.count })}
-                    </span>
-                  ))}
+                  <DeployChangeChips
+                    changes={
+                      preview?.plan?.find((p) => p.ref === c.ref)?.changes
+                    }
+                  />
                 </li>
               ))}
               {chips.length > shown.length ? (

@@ -1,7 +1,7 @@
 import { lazy, Suspense, type ComponentProps } from 'react'
 import type { MetricChartCard as MetricChartCardImpl } from './MetricChartCard'
 import { loadMetricChartCard } from './metricChartCardLoader'
-import { Skeleton } from './ui/skeleton'
+import { ChartSkeleton } from './ui/chart-skeleton'
 
 type Props = ComponentProps<typeof MetricChartCardImpl>
 
@@ -16,7 +16,7 @@ export function LazyMetricChartCard(props: Props) {
           <h3 className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground">
             {props.title}
           </h3>
-          <Skeleton className="mt-2 h-56 w-full" />
+          <ChartSkeleton className="mt-2" height="h-56" />
         </section>
       }
     >

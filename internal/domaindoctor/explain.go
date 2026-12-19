@@ -35,9 +35,13 @@ type entry struct {
 
 func (g guideCtx) recordText() string {
 	if g.rec != nil {
-		return fmt.Sprintf("%s record named %s with the value %s", g.rec.Type, g.rec.Name, g.rec.Value)
+		article := "a"
+		if g.rec.Type != "" && strings.ContainsRune("AEFHILMNORSX", rune(g.rec.Type[0])) {
+			article = "an"
+		}
+		return fmt.Sprintf("%s %s record named %s with the value %s", article, g.rec.Type, g.rec.Name, g.rec.Value)
 	}
-	return "record for " + g.domain + " that points at this server's public address"
+	return "a record for " + g.domain + " that points at this server's public address"
 }
 
 // providerWhere says where the DNS settings live, without needing a terminal.
@@ -89,7 +93,7 @@ var explainTable = map[string]entry{
 		warn:  "Some DNS servers already know the new address and others still remember the old one.",
 		label: "Add the DNS record",
 		steps: func(g guideCtx) []string {
-			return dnsSteps(g, "Add a "+g.recordText()+".", "If a record with the same name already exists, change it instead of adding a second one.")
+			return dnsSteps(g, "Add "+g.recordText()+".", "If a record with the same name already exists, change it instead of adding a second one.")
 		},
 	},
 	IDDNSPointsHere: {

@@ -3,9 +3,16 @@ import { createFileRoute } from '@tanstack/react-router'
 import { pollMs } from '../lib/pollTier'
 import { useQuery } from '@tanstack/react-query'
 import {
+  appPanelQueryOptions,
   appSampleQueryOptions,
   appsSummaryQueryOptions,
 } from '../queries/appPages'
+import { appsMetricsQueryOptions } from '../queries/appsMetrics'
+import { nodeListQueryOptions } from '../queries/nodes'
+import { backupReadinessQueryOptions } from '../queries/backupReadiness'
+import { controlPlaneDrQueryOptions } from '../queries/controlPlaneDr'
+import { resilienceReportQueryOptions } from '../queries/resilience'
+import { setupGuideQueryOptions } from '../queries/setupGuide'
 import { userListQueryOptions } from '../queries/users'
 import { useEnvironmentScope } from '../lib/environmentScope'
 import { DashboardHome } from '../components/dashboard/DashboardHome'
@@ -14,6 +21,7 @@ import { StaleDataNotice } from '../components/dashboard/StaleDataNotice'
 import { useShellMode } from '../hooks/useViewMode'
 import { PanelHost } from '../components/plugins/PanelHost'
 import { DashboardPending } from '@/components/dashboard/DashboardPending'
+import { HOME_APPS_SHOWN } from '../components/dashboard/AppsPanel'
 
 const ProjectWall = lazy(() => import('../components/projectWall/ProjectWall'))
 
@@ -32,6 +40,14 @@ export const Route = createFileRoute('/')({
     void queryClient.prefetchQuery(appsSummaryQueryOptions())
     void queryClient.prefetchQuery(appSampleQueryOptions())
     void queryClient.prefetchQuery(userListQueryOptions())
+    // Cards below the hero read these on mount: start them with the page, never await.
+    void queryClient.prefetchQuery(appPanelQueryOptions(HOME_APPS_SHOWN))
+    void queryClient.prefetchQuery(appsMetricsQueryOptions())
+    void queryClient.prefetchQuery(nodeListQueryOptions())
+    void queryClient.prefetchQuery(backupReadinessQueryOptions())
+    void queryClient.prefetchQuery(controlPlaneDrQueryOptions())
+    void queryClient.prefetchQuery(resilienceReportQueryOptions())
+    void queryClient.prefetchQuery(setupGuideQueryOptions())
   },
   component: DashboardPage,
   pendingComponent: DashboardPending,

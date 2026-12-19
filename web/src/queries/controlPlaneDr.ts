@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 
 // Poll cadence while a run is in flight; settled state stops polling.
@@ -159,11 +164,17 @@ function jsonInit(method: string, body?: unknown): RequestInit {
   }
 }
 
-export function useControlPlaneDr() {
-  return useQuery({
+export function controlPlaneDrQueryOptions() {
+  return queryOptions({
     queryKey: controlPlaneDrKeys.status(),
     queryFn: () => request<ControlPlaneDr>('', undefined, 'load status'),
     retry: false,
+  })
+}
+
+export function useControlPlaneDr() {
+  return useQuery({
+    ...controlPlaneDrQueryOptions(),
     refetchInterval: (query) =>
       query.state.data?.backup_running || query.state.data?.drill_running
         ? POLL_2000_MS

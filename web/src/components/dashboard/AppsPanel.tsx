@@ -22,7 +22,9 @@ import { FLOATING_CARD } from './cardStyle'
 import { clearScope, useScopeName } from './useScopeName'
 import { Button } from '@/components/ui/button'
 
-const SHOWN = 12
+// The home route prefetches this exact page size, so it must stay shared.
+export const HOME_APPS_SHOWN = 12
+const SHOWN = HOME_APPS_SHOWN
 const VIEW_KEY = 'dashboard.apps.view'
 type View = 'grid' | 'list'
 
