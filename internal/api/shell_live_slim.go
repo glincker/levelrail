@@ -20,6 +20,7 @@ type slimDoctorCheck struct {
 // slimDoctorBody keeps only failing or warning checks and the fields the
 // shell derives its issues from; the full report stays on its own endpoint.
 func slimDoctorBody(body json.RawMessage) (json.RawMessage, bool) {
+	// ref: 6626f7a13fd6
 	var in struct {
 		OK       bool              `json:"ok"`
 		Checks   []slimDoctorCheck `json:"checks"`
