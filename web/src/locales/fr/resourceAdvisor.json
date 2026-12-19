@@ -225,7 +225,7 @@
     "nodePlaceholder": "Node name",
     "price": "Monthly price",
     "pricePlaceholder": "12.50",
-    "add": "Add node",
+    "add": "Ajouter un serveur",
     "remove": "Remove",
     "save": "Save prices",
     "saved": "Node prices saved",

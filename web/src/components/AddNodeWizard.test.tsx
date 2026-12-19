@@ -219,16 +219,16 @@ describe('AddNodeWizard', () => {
     render(<AddNodeWizard />)
     fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
 
-    const hetzner = screen.getByRole('button', { name: /Hetzner/ })
+    const hetzner = screen.getByRole('radio', { name: /Hetzner/ })
     expect(hetzner).toBeEnabled()
     expect(within(hetzner).getByText('Connected')).toBeVisible()
     expect(screen.queryByRole('button', { name: /DigitalOcean/ })).toBeNull()
     expect(screen.getAllByRole('link', { name: 'Connect' })).toHaveLength(5)
     expect(
-      screen.getByRole('button', { name: /Enroll with a join token/ }),
+      screen.getByRole('radio', { name: /Enroll with a join token/ }),
     ).toBeEnabled()
     expect(
-      screen.getByRole('button', { name: /Connect over SSH/ }),
+      screen.getByRole('radio', { name: /Connect over SSH/ }),
     ).toBeEnabled()
   })
 
@@ -236,7 +236,7 @@ describe('AddNodeWizard', () => {
     render(<AddNodeWizard />)
     fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
     fireEvent.click(
-      screen.getByRole('button', { name: /Enroll with a join token/ }),
+      screen.getByRole('radio', { name: /Enroll with a join token/ }),
     )
 
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
@@ -269,7 +269,7 @@ describe('AddNodeWizard', () => {
 
     render(<AddNodeWizard />)
     fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
-    fireEvent.click(screen.getByRole('button', { name: /Hetzner/ }))
+    fireEvent.click(screen.getByRole('radio', { name: /Hetzner/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
 
     // Region step.
@@ -315,7 +315,7 @@ describe('AddNodeWizard', () => {
     const user = userEvent.setup()
     render(<AddNodeWizard />)
     fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
-    fireEvent.click(screen.getByRole('button', { name: /Hetzner/ }))
+    fireEvent.click(screen.getByRole('radio', { name: /Hetzner/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
     await pickOption(
       user,
@@ -336,7 +336,7 @@ describe('AddNodeWizard', () => {
 
     render(<AddNodeWizard />)
     fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
-    fireEvent.click(screen.getByRole('button', { name: /AWS/ }))
+    fireEvent.click(screen.getByRole('radio', { name: /AWS/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
     await pickOption(
       user,
@@ -389,7 +389,7 @@ describe('AddNodeWizard', () => {
 
     render(<AddNodeWizard />)
     fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
-    fireEvent.click(screen.getByRole('button', { name: /Connect over SSH/ }))
+    fireEvent.click(screen.getByRole('radio', { name: /Connect over SSH/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
 
     expect(screen.getByText('Connect over SSH')).toBeVisible()
@@ -428,7 +428,7 @@ describe('AddNodeWizard', () => {
   it('requires a name and a credential before the SSH Connect button enables', () => {
     render(<AddNodeWizard />)
     fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
-    fireEvent.click(screen.getByRole('button', { name: /Connect over SSH/ }))
+    fireEvent.click(screen.getByRole('radio', { name: /Connect over SSH/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
 
     verifySSHHost()
@@ -454,7 +454,7 @@ describe('AddNodeWizard', () => {
   it('never shows credential fields before the host key is confirmed', () => {
     render(<AddNodeWizard />)
     fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
-    fireEvent.click(screen.getByRole('button', { name: /Connect over SSH/ }))
+    fireEvent.click(screen.getByRole('radio', { name: /Connect over SSH/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
 
     expect(screen.queryByLabelText('Private key')).toBeNull()

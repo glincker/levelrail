@@ -211,7 +211,7 @@
     "nodePlaceholder": "Node name",
     "price": "Monthly price",
     "pricePlaceholder": "12.50",
-    "add": "Add node",
+    "add": "サーバーを追加",
     "remove": "Remove",
     "save": "Save prices",
     "saved": "Node prices saved",

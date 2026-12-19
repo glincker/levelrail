@@ -1,3 +1,4 @@
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { HammerGlassIcon } from '@thesvg/ui-react'
 import { Card, CardContent, CardTitle } from '@/components/ui/card'
@@ -5,6 +6,9 @@ import { InfoTip } from '../kit/InfoTip'
 import { useBuilders } from '../../queries/builders'
 import { AddBuilderButton } from './AddBuilderButton'
 import { BuilderCard } from './BuilderCard'
+
+// The dialog chunk loads on first open so the nodes page stays light.
+const AddBuilderDialog = lazy(() => import('./AddBuilderDialog'))
 
 // Builders come from the builder read model; the control plane is not listed.
 export function BuildersSection({
@@ -17,6 +21,14 @@ export function BuildersSection({
   const { t } = useTranslation('nodes')
   const { data, isSuccess } = useBuilders()
   const builders = data?.builders ?? []
+  const [innerOpen, setInnerOpen] = useState(false)
+  const [loaded, setLoaded] = useState(false)
+  const open = addOpen ?? innerOpen
+  const setOpen = (next: boolean) => {
+    if (next) setLoaded(true)
+    setInnerOpen(next)
+    onAddOpenChange?.(next)
+  }
 
   return (
     <section aria-labelledby="builders-title" className="space-y-2">
@@ -28,7 +40,7 @@ export function BuildersSection({
         </CardTitle>
         {builders.length > 0 ? (
           <span className="ml-auto">
-            <AddBuilderButton open={addOpen} onOpenChange={onAddOpenChange} />
+            <AddBuilderButton onOpen={() => setOpen(true)} />
           </span>
         ) : null}
       </div>
@@ -41,8 +53,7 @@ export function BuildersSection({
             <span className="flex items-center gap-1.5">
               <AddBuilderButton
                 variant="default"
-                open={addOpen}
-                onOpenChange={onAddOpenChange}
+                onOpen={() => setOpen(true)}
               />
               <InfoTip label={t('builders.emptyTipLabel')}>
                 {t('builders.emptyTip')}
@@ -57,6 +68,11 @@ export function BuildersSection({
           ))}
         </ul>
       )}
+      {loaded || open ? (
+        <Suspense fallback={null}>
+          <AddBuilderDialog open={open} onOpenChange={setOpen} />
+        </Suspense>
+      ) : null}
     </section>
   )
 }

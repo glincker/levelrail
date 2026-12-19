@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { describe, expect, it, vi } from 'vitest'
@@ -15,8 +15,14 @@ void i18next.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 })
 
+const wizardProps = vi.hoisted(() => ({
+  open: undefined as boolean | undefined,
+}))
 vi.mock('../AddNodeWizard', () => ({
-  AddNodeWizard: () => null,
+  AddNodeWizard: (props: { open?: boolean }) => {
+    wizardProps.open = props.open
+    return null
+  },
 }))
 vi.mock('../HelpLink', () => ({ HelpLink: () => null }))
 vi.mock('../builders/BuildersSection', () => ({ BuildersSection: () => null }))
@@ -56,6 +62,9 @@ describe('NodeListView', () => {
       2,
     )
     expect(screen.getByText('Connect your first server')).toBeTruthy()
+    expect(wizardProps.open).toBe(false)
+    fireEvent.click(screen.getAllByRole('button', { name: 'Add server' })[0]!)
+    expect(wizardProps.open).toBe(true)
   })
 
   it('switches to the compact banner once a remote node exists', () => {

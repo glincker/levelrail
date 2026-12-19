@@ -104,15 +104,6 @@ const QUICK_TILES: QuickTile[] = [
 ]
 
 const FOCUS_HIGHLIGHT_MS = 3000
-// Literal class names so Tailwind sees them; applied to the row from outside.
-const FOCUS_CLASSES = [
-  'bg-state-selected',
-  'before:absolute',
-  'before:inset-y-0',
-  'before:left-0',
-  'before:w-0.5',
-  'before:bg-state-active-bar',
-]
 
 function EmptyHero({
   onAdd,
@@ -220,7 +211,6 @@ export function NodeListView({
     hintOpen,
     closeHint,
   } = useListKeyboard<HTMLDivElement>()
-  const pageRef = useRef<HTMLDivElement>(null)
   const bannerRef = useRef<HTMLDivElement>(null)
   const [wizard, setWizard] = useState<{
     open: boolean
@@ -246,49 +236,34 @@ export function NodeListView({
     onParamsConsumed?.()
   }, [autoAdd, openWizard, onParamsConsumed])
 
-  const highlightTimer = useRef<number | null>(null)
-  useEffect(() => {
-    return () => {
-      if (highlightTimer.current !== null) {
-        window.clearTimeout(highlightTimer.current)
-      }
-    }
-  }, [])
+  // The param is consumed right away; this state keeps the row marked for a while after.
+  const [focusedId, setFocusedId] = useState<string | undefined>()
+  const [seenFocus, setSeenFocus] = useState<string | undefined>()
+  if (focusId && focusId !== seenFocus) {
+    setSeenFocus(focusId)
+    setFocusedId(focusId)
+  }
 
   useEffect(() => {
-    if (!focusId) return
-    const link = pageRef.current?.querySelector(
-      `a[href$="/nodes/${CSS.escape(focusId)}"]`,
-    )
-    const row = link?.closest<HTMLElement>('[class~="group/row"]')
-    if (!row) {
-      // An id that matches no loaded row is dropped once the list has data.
-      if (nodes.length > 0) onParamsConsumed?.()
-      return
-    }
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    row.scrollIntoView({
-      block: 'center',
-      behavior: reduce ? 'auto' : 'smooth',
-    })
-    row.classList.add(...FOCUS_CLASSES)
-    // Not cleared by this effect: consuming the param re-runs it and must not cancel the fade.
-    if (highlightTimer.current !== null) {
-      window.clearTimeout(highlightTimer.current)
-    }
-    highlightTimer.current = window.setTimeout(() => {
-      row.classList.remove(...FOCUS_CLASSES)
-      highlightTimer.current = null
+    if (!focusedId) return
+    const timer = window.setTimeout(() => {
+      setFocusedId(undefined)
     }, FOCUS_HIGHLIGHT_MS)
-    onParamsConsumed?.()
+    return () => window.clearTimeout(timer)
+  }, [focusedId])
+
+  useEffect(() => {
+    // Consumed once the row exists, or once the list has loaded without it.
+    if (focusId && nodes.length > 0) onParamsConsumed?.()
   }, [focusId, nodes, onParamsConsumed])
 
   return (
-    <div ref={pageRef} className={PAGE_WRAPPER}>
+    <div className={PAGE_WRAPPER}>
       <AddServerBar
         bannerRef={bannerRef}
         count={total}
         onAdd={() => openWizard()}
+        dialogOpen={wizard.open || builderOpen}
         placement="top"
       />
       <div ref={bannerRef}>
@@ -339,6 +314,7 @@ export function NodeListView({
               nodes={nodes}
               usageByNodeId={usageByNodeId}
               counts={counts}
+              focusedId={focusedId}
             />
           </div>
         </>
@@ -352,12 +328,14 @@ export function NodeListView({
         open={wizard.open}
         onOpenChange={(open) => setWizard((w) => ({ ...w, open }))}
         preselect={wizard.preselect}
+        highlight
         onBuildMachine={deferBuilder}
       />
       <AddServerBar
         bannerRef={bannerRef}
         count={total}
         onAdd={() => openWizard()}
+        dialogOpen={wizard.open || builderOpen}
         placement="bottom"
       />
     </div>

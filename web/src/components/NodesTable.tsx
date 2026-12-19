@@ -57,10 +57,13 @@ export function NodesTable({
   nodes,
   usageByNodeId,
   counts,
+  focusedId,
 }: {
   nodes: readonly NodeResource[]
   usageByNodeId: ReadonlyMap<string, NodeResourceUsage>
   counts: ReadonlyMap<string, number>
+  /** Row to scroll to and mark as the current one, e.g. a server just added. */
+  focusedId?: string
 }) {
   const { t } = useTranslation('nodes')
   const [dialog, setDialog] = useState<{
@@ -277,6 +280,12 @@ export function NodesTable({
           rows={nodes}
           columns={columns}
           getRowId={(n) => n.id}
+          focusRowId={focusedId}
+          getRowProps={(n) =>
+            n.id === focusedId
+              ? { 'aria-current': 'true', className: 'bg-state-selected' }
+              : {}
+          }
           ariaLabel={t('list.tableLabel')}
           leading={{
             width: 'w-16',

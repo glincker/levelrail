@@ -106,7 +106,8 @@ function ChoiceTile({
   return (
     <button
       type="button"
-      aria-pressed={selected}
+      role="radio"
+      aria-checked={selected}
       data-selected={selected}
       onClick={onSelect}
       className={TILE_BASE}
@@ -142,11 +143,25 @@ function ActionTile({
   )
 }
 
-function Group({ label, children }: { label: string; children: ReactNode }) {
+function Group({
+  label,
+  radio,
+  children,
+}: {
+  label: string
+  radio?: boolean
+  children: ReactNode
+}) {
   return (
     <section className="space-y-2" aria-label={label}>
       <SectionTitle>{label}</SectionTitle>
-      <div className="grid gap-2 @md:grid-cols-2">{children}</div>
+      <div
+        role={radio ? 'radiogroup' : undefined}
+        aria-label={radio ? label : undefined}
+        className="grid gap-2 @md:grid-cols-2"
+      >
+        {children}
+      </div>
     </section>
   )
 }
@@ -175,7 +190,7 @@ export function AddNodeMethodList({
 
   return (
     <div className="space-y-4 @container">
-      <Group label={t('nodes:wizard.groups.linux')}>
+      <Group radio label={t('nodes:wizard.groups.linux')}>
         <ChoiceTile
           selected={choice === 'ssh'}
           onSelect={() => onChoose('ssh')}
@@ -196,7 +211,7 @@ export function AddNodeMethodList({
           hint={t('nodeProviders.addNodeDialog.manualHint')}
         />
       </Group>
-      <Group label={t('nodes:wizard.groups.cloud')}>
+      <Group radio label={t('nodes:wizard.groups.cloud')}>
         {ordered.map((id) => {
           const name = t(NAME_KEYS[id])
           const brand = nodeProviderBrand(id)

@@ -55,10 +55,16 @@ function MiniScene({ brand }: { brand: string | null }) {
 export function WizardShell({
   phase,
   brand,
+  title,
+  phases,
   children,
 }: {
   phase: WizardPhase
   brand: string | null
+  /** Aside title; defaults to the Add server title. */
+  title?: string
+  /** Phase label overrides; unset phases keep the Add server labels. */
+  phases?: Partial<Record<WizardPhase, string>>
   children: ReactNode
 }) {
   const { t } = useTranslation('nodes')
@@ -70,7 +76,7 @@ export function WizardShell({
           <MiniScene brand={brand} />
           <div className="min-w-0">
             <p className="text-sm font-medium text-foreground">
-              {t('wizard.title')}
+              {title ?? t('wizard.title')}
             </p>
             <p className="text-xs text-muted-foreground @xl:hidden">
               {t('wizard.stepOf', {
@@ -114,7 +120,7 @@ export function WizardShell({
                         : 'text-muted-foreground',
                     )}
                   >
-                    {t(`wizard.steps.${p}`)}
+                    {phases?.[p] ?? t(`wizard.steps.${p}`)}
                   </span>
                 </li>
               )

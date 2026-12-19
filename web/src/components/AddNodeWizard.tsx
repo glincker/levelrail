@@ -89,8 +89,10 @@ function nodeNameFrom(provider: ProviderId, region: string): string {
 // server" reuses that exact flow (ManualEnrollFields) as a step here
 // instead of a second implementation of it.
 export interface AddNodeWizardProps {
-  /** SSH and custom skip step 1; a provider opens step 1 with its tile chosen. */
+  /** SSH and custom skip step 1; a provider skips to its regions unless `highlight` is set. */
   preselect?: ProviderId | 'custom' | 'ssh'
+  /** Opens step 1 with the preselected provider's tile chosen (only when it is connected). */
+  highlight?: boolean
   /** Controlled open state; omit both to keep the built-in trigger. */
   open?: boolean
   onOpenChange?: (open: boolean) => void
@@ -107,14 +109,16 @@ export interface AddNodeWizardProps {
 
 export function AddNodeWizard({
   preselect,
+  highlight = false,
   open: openProp,
   onOpenChange,
   onBuildMachine,
   builds = false,
-  triggerLabel = 'Add server',
+  triggerLabel,
   sshHost,
   sshName,
 }: AddNodeWizardProps = {}) {
+  const { t } = useTranslation('nodes')
   const [innerOpen, setInnerOpen] = useState(false)
   const controlled = openProp !== undefined
   const open = controlled ? openProp : innerOpen
@@ -127,13 +131,14 @@ export function AddNodeWizard({
       {controlled ? null : (
         <DialogTrigger render={<Button size="sm" />}>
           <PlusGlassIcon size="1.4em" />
-          {triggerLabel}
+          {triggerLabel ?? t('list.addServer')}
         </DialogTrigger>
       )}
       <DialogContent className="sm:max-w-2xl">
         <WizardBody
           key={open ? 'open' : 'closed'}
           preselect={preselect}
+          highlight={highlight}
           builds={builds}
           sshHost={sshHost}
           sshName={sshName}
@@ -148,6 +153,7 @@ export function AddNodeWizard({
 function WizardBody({
   onClose,
   preselect,
+  highlight,
   builds,
   sshHost,
   sshName,
@@ -155,6 +161,7 @@ function WizardBody({
 }: {
   onClose: () => void
   preselect?: ProviderId | 'custom' | 'ssh'
+  highlight: boolean
   builds: boolean
   sshHost?: string
   sshName?: string
@@ -167,12 +174,16 @@ function WizardBody({
       ? 'ssh'
       : preselect === 'custom'
         ? 'manual'
-        : 'method',
+        : preselect && !highlight
+          ? 'region'
+          : 'method',
   )
-  const [choice, setChoice] = useState<MethodChoice>(
-    preselect && preselect !== 'custom' ? preselect : 'ssh',
+  const [picked, setPicked] = useState<MethodChoice | null>(null)
+  const [provider, setProvider] = useState<ProviderId | null>(
+    preselect && preselect !== 'custom' && preselect !== 'ssh' && !highlight
+      ? preselect
+      : null,
   )
-  const [provider, setProvider] = useState<ProviderId | null>(null)
   const [region, setRegion] = useState('')
   const [size, setSize] = useState('')
   const [name, setName] = useState('')
@@ -196,12 +207,27 @@ function WizardBody({
       : { fixed: sizes.data ?? [], flex: [] }
   const provision = useNodeProvision(step === 'progress' ? provisionId : null)
 
+  const connectedSet = new Set(
+    (providers.data ?? []).filter(isProviderConnected).map((x) => x.provider),
+  )
+  // A highlighted provider only counts once it is known to be connected, else SSH stays chosen.
+  const highlighted: MethodChoice =
+    highlight &&
+    preselect &&
+    preselect !== 'custom' &&
+    connectedSet.has(preselect)
+      ? preselect
+      : 'ssh'
+  const choice: MethodChoice = picked ?? highlighted
+  const canContinue =
+    choice === 'ssh' || choice === 'command' || connectedSet.has(choice)
+
   const phase: WizardPhase =
     step === 'method'
       ? 'choose'
       : step === 'confirm'
         ? 'review'
-        : step === 'progress'
+        : step === 'progress' || step === 'ssh' || step === 'manual'
           ? 'connect'
           : 'prepare'
   const chosenBrand =
@@ -240,13 +266,6 @@ function WizardBody({
     }
 
     if (step === 'method') {
-      const connectedSet = new Set(
-        (providers.data ?? [])
-          .filter(isProviderConnected)
-          .map((x) => x.provider),
-      )
-      const canContinue =
-        choice === 'ssh' || choice === 'command' || connectedSet.has(choice)
       return (
         <>
           <DialogHeader>
@@ -259,7 +278,7 @@ function WizardBody({
             connected={connectedSet}
             loading={providers.isLoading}
             choice={choice}
-            onChoose={setChoice}
+            onChoose={setPicked}
             onBuildMachine={
               onBuildMachine
                 ? () => {

@@ -10,6 +10,8 @@ interface AddServerBarProps {
   /** top: sticky mini bar at wide widths. bottom: full width button at narrow widths. */
   placement: 'top' | 'bottom'
   onAdd: () => void
+  /** True while a modal opened from this page is up, so the bar stays out from under it. */
+  dialogOpen: boolean
 }
 
 function useBannerHidden(bannerRef: RefObject<HTMLElement | null>): boolean {
@@ -27,51 +29,17 @@ function useBannerHidden(bannerRef: RefObject<HTMLElement | null>): boolean {
 }
 
 // A dialog portals to body; watching its presence keeps the bar out from under it.
-const MODAL_SELECTOR = '[role=dialog][aria-modal=true],[role=alertdialog]'
-const dialogListeners = new Set<() => void>()
-let dialogObserver: MutationObserver | null = null
-
-// One observer shared by both bars; it disconnects with the last subscriber.
-function subscribeDialog(listener: () => void): () => void {
-  dialogListeners.add(listener)
-  if (!dialogObserver) {
-    dialogObserver = new MutationObserver(() => {
-      dialogListeners.forEach((fn) => fn())
-    })
-    dialogObserver.observe(document.body, { childList: true })
-  }
-  return () => {
-    dialogListeners.delete(listener)
-    if (dialogListeners.size === 0) {
-      dialogObserver?.disconnect()
-      dialogObserver = null
-    }
-  }
-}
-
-function useDialogOpen(): boolean {
-  const [open, setOpen] = useState(false)
-  useEffect(() => {
-    const check = () => {
-      setOpen(document.querySelector(MODAL_SELECTOR) !== null)
-    }
-    check()
-    return subscribeDialog(check)
-  }, [])
-  return open
-}
-
 // Mount once per placement: sticky bottom only works as the last page child.
 // Zero-height anchors keep the layout stable when the bar appears.
 export function AddServerBar({
   bannerRef,
   count,
   onAdd,
+  dialogOpen,
   placement,
 }: AddServerBarProps) {
   const { t } = useTranslation('nodes')
   const bannerHidden = useBannerHidden(bannerRef)
-  const dialogOpen = useDialogOpen()
   const show = bannerHidden && !dialogOpen
   return (
     <>
@@ -81,7 +49,7 @@ export function AddServerBar({
           aria-label={t('bar.label')}
           className="sticky top-2 z-20 -mb-(--glinr-page-gap) hidden h-0 @md:block"
         >
-          <div className="flex items-center gap-3 rounded-(--glinr-radius-card) bg-card/80 px-4 py-2 shadow-(--glinr-elev-header) backdrop-blur">
+          <div className="flex items-center gap-3 rounded-(--glinr-radius-card) bg-card px-4 py-2 shadow-(--glinr-elev-header)">
             <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
               {t('list.cardTitle')}
             </span>
