@@ -82,7 +82,7 @@ export function HeroActions({
           <ExternalLinkGlassIcon size="1.4em" aria-hidden="true" />
           <span className="max-sm:sr-only">{t('overviewHero.openApp')}</span>
           {isStatic ? null : (
-            <span className="max-lg:hidden">
+            <span className="@max-3xl:hidden">
               <Kbd keys={['O']} />
             </span>
           )}
@@ -109,7 +109,7 @@ export function HeroActions({
               : t('overviewHero.openApp')}
           </span>
           {isStatic ? null : (
-            <span className="max-lg:hidden">
+            <span className="@max-3xl:hidden">
               <Kbd keys={['O']} />
             </span>
           )}

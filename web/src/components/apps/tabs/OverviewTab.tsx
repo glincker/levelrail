@@ -56,7 +56,7 @@ export function OverviewTab({ name }: { name: string }) {
   const { data: app } = useApp(name)
   const { attempts, conditions } = useDeployProgress(name)
   return (
-    <div className="space-y-6">
+    <div className="@container space-y-6">
       <BuildQueueBanner />
       <ManagedByStackPanel stack={app.managed_by_stack} />
       <PendingChangesNotice appName={name} />
@@ -85,7 +85,7 @@ export function OverviewTab({ name }: { name: string }) {
           <KafkaViewPanel appName={name} />
         </Suspense>
       ) : null}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 @3xl:grid-cols-2">
         <AppLinksPanel appName={name} />
         <OfficeHoursPanel appName={name} />
       </div>

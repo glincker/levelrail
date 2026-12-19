@@ -117,10 +117,10 @@ export function AppDeploys({
               <TableHead>
                 <span className="sr-only">{t('deploys.logs')}</span>
               </TableHead>
-              <TableHead className="hidden sm:table-cell">
+              <TableHead className="hidden @md:table-cell">
                 {t('deploys.col.branch')}
               </TableHead>
-              <TableHead className="hidden xl:table-cell">
+              <TableHead className="hidden @4xl:table-cell">
                 {t('deploys.col.author')}
               </TableHead>
               <TableHead>{t('deploys.col.when')}</TableHead>
@@ -171,14 +171,14 @@ export function AppDeploys({
                     {t('deploys.logs')}
                   </Link>
                 </TableCell>
-                <TableCell className="hidden sm:table-cell">
+                <TableCell className="hidden @md:table-cell">
                   {a.branch ? (
                     <Badge variant="outline" className="max-w-32">
                       <span className="truncate">{a.branch}</span>
                     </Badge>
                   ) : null}
                 </TableCell>
-                <TableCell className="hidden text-xs text-muted-foreground xl:table-cell">
+                <TableCell className="hidden text-xs text-muted-foreground @4xl:table-cell">
                   {a.author ?? a.source ?? ''}
                 </TableCell>
                 <TableCell className="text-xs text-muted-foreground tabular-nums">

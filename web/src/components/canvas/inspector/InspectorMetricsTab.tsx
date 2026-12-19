@@ -8,12 +8,14 @@ export function InspectorMetricsTab({ appName }: { appName: string }) {
   const { data: attempts } = useDeployAttempts(appName)
   const [search, setSearch] = useState<MetricsSearch>({})
   return (
-    <MetricsDashboard
-      appName={appName}
-      deployAttempts={attempts}
-      search={search}
-      onSearchChange={setSearch}
-    />
+    <div className="@container">
+      <MetricsDashboard
+        appName={appName}
+        deployAttempts={attempts}
+        search={search}
+        onSearchChange={setSearch}
+      />
+    </div>
   )
 }
 
