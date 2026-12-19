@@ -3,11 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '../lib/apiError'
 import { useNavigate } from '@tanstack/react-router'
-import {
-  PlusGlassIcon,
-  ServerGlassIcon,
-  TriangleAlertGlassIcon,
-} from '@thesvg/ui-react'
+import { PlusGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
   Dialog,
   DialogContent,
@@ -32,7 +28,13 @@ import {
 import { SkeletonList } from './kit/Skeleton'
 import { ManualEnrollFields } from './AddNodeDialog'
 import { SSHEnrollFields } from './AddNodeWizardSSH'
-import { AddNodeMethodList } from './addNode/AddNodeMethodList'
+import {
+  AddNodeMethodList,
+  type MethodChoice,
+} from './addNode/AddNodeMethodList'
+import { WizardShell, type WizardPhase } from './addNode/WizardShell'
+import { WizardStepFooter } from './kit/WizardStepFooter'
+import { nodeProviderBrand } from '../lib/providerBrands'
 import { OracleFlexSizes } from './addNode/OracleFlexSizes'
 import { OracleGuardNotice } from './addNode/OracleGuardNotice'
 import { splitOracleSizes } from '../lib/oracleProvision'
@@ -87,11 +89,16 @@ function nodeNameFrom(provider: ProviderId, region: string): string {
 // server" reuses that exact flow (ManualEnrollFields) as a step here
 // instead of a second implementation of it.
 export interface AddNodeWizardProps {
-  /** Skips the method step: a cloud provider goes to its regions, custom to manual enroll. */
-  preselect?: ProviderId | 'custom'
+  /** SSH and custom skip step 1; a provider opens step 1 with its tile chosen. */
+  preselect?: ProviderId | 'custom' | 'ssh'
+  /** Controlled open state; omit both to keep the built-in trigger. */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  /** Shows the Build machine tile; the caller closes the wizard and opens its builder flow. */
+  onBuildMachine?: () => void
   /** Starts with the build role chosen. */
   builds?: boolean
-  /** Trigger text, defaults to "Add node". */
+  /** Trigger text, defaults to "Add server". */
   triggerLabel?: string
   /** Opens at SSH enrollment with this machine filled in. */
   sshHost?: string
@@ -100,25 +107,37 @@ export interface AddNodeWizardProps {
 
 export function AddNodeWizard({
   preselect,
+  open: openProp,
+  onOpenChange,
+  onBuildMachine,
   builds = false,
-  triggerLabel = 'Add node',
+  triggerLabel = 'Add server',
   sshHost,
   sshName,
 }: AddNodeWizardProps = {}) {
-  const [open, setOpen] = useState(false)
+  const [innerOpen, setInnerOpen] = useState(false)
+  const controlled = openProp !== undefined
+  const open = controlled ? openProp : innerOpen
+  const setOpen = (next: boolean) => {
+    if (!controlled) setInnerOpen(next)
+    onOpenChange?.(next)
+  }
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button size="sm" />}>
-        <PlusGlassIcon size="1.4em" />
-        {triggerLabel}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-lg">
+      {controlled ? null : (
+        <DialogTrigger render={<Button size="sm" />}>
+          <PlusGlassIcon size="1.4em" />
+          {triggerLabel}
+        </DialogTrigger>
+      )}
+      <DialogContent className="sm:max-w-2xl">
         <WizardBody
           key={open ? 'open' : 'closed'}
           preselect={preselect}
           builds={builds}
           sshHost={sshHost}
           sshName={sshName}
+          onBuildMachine={onBuildMachine}
           onClose={() => setOpen(false)}
         />
       </DialogContent>
@@ -132,27 +151,28 @@ function WizardBody({
   builds,
   sshHost,
   sshName,
+  onBuildMachine,
 }: {
   onClose: () => void
-  preselect?: ProviderId | 'custom'
+  preselect?: ProviderId | 'custom' | 'ssh'
   builds: boolean
   sshHost?: string
   sshName?: string
+  onBuildMachine?: () => void
 }) {
   const { t } = useTranslation('nodes')
   const navigate = useNavigate()
   const [step, setStep] = useState<Step>(
-    sshHost
+    sshHost || preselect === 'ssh'
       ? 'ssh'
       : preselect === 'custom'
         ? 'manual'
-        : preselect
-          ? 'region'
-          : 'method',
+        : 'method',
   )
-  const [provider, setProvider] = useState<ProviderId | null>(
-    preselect && preselect !== 'custom' ? preselect : null,
+  const [choice, setChoice] = useState<MethodChoice>(
+    preselect && preselect !== 'custom' ? preselect : 'ssh',
   )
+  const [provider, setProvider] = useState<ProviderId | null>(null)
   const [region, setRegion] = useState('')
   const [size, setSize] = useState('')
   const [name, setName] = useState('')
@@ -176,374 +196,418 @@ function WizardBody({
       : { fixed: sizes.data ?? [], flex: [] }
   const provision = useNodeProvision(step === 'progress' ? provisionId : null)
 
-  if (step === 'manual') {
-    return (
-      <ManualEnrollFields onDone={onClose} onBack={() => setStep('method')} />
-    )
-  }
+  const phase: WizardPhase =
+    step === 'method'
+      ? 'choose'
+      : step === 'confirm'
+        ? 'review'
+        : step === 'progress'
+          ? 'connect'
+          : 'prepare'
+  const chosenBrand =
+    step === 'ssh'
+      ? 'linux'
+      : step === 'manual'
+        ? 'docker'
+        : choice === 'ssh'
+          ? 'linux'
+          : choice === 'command'
+            ? 'docker'
+            : nodeProviderBrand(provider ?? choice)
 
-  if (step === 'ssh') {
-    return (
-      <SSHEnrollFields
-        initialHost={sshHost}
-        initialName={sshName}
-        onDone={onClose}
-        onBack={() => setStep('method')}
-      />
-    )
-  }
+  return (
+    <WizardShell phase={phase} brand={chosenBrand}>
+      {renderStep()}
+    </WizardShell>
+  )
 
-  if (step === 'method') {
+  function renderStep() {
+    if (step === 'manual') {
+      return (
+        <ManualEnrollFields onDone={onClose} onBack={() => setStep('method')} />
+      )
+    }
+
+    if (step === 'ssh') {
+      return (
+        <SSHEnrollFields
+          initialHost={sshHost}
+          initialName={sshName}
+          onDone={onClose}
+          onBack={() => setStep('method')}
+        />
+      )
+    }
+
+    if (step === 'method') {
+      const connectedSet = new Set(
+        (providers.data ?? [])
+          .filter(isProviderConnected)
+          .map((x) => x.provider),
+      )
+      const canContinue =
+        choice === 'ssh' || choice === 'command' || connectedSet.has(choice)
+      return (
+        <>
+          <DialogHeader>
+            <DialogTitle>{t('wizard.step1Title')}</DialogTitle>
+            <DialogDescription>
+              {t('wizard.step1Description')}
+            </DialogDescription>
+          </DialogHeader>
+          <AddNodeMethodList
+            connected={connectedSet}
+            loading={providers.isLoading}
+            choice={choice}
+            onChoose={setChoice}
+            onBuildMachine={
+              onBuildMachine
+                ? () => {
+                    onClose()
+                    onBuildMachine()
+                  }
+                : undefined
+            }
+            onKubernetes={() => {
+              onClose()
+              void navigate({ to: '/clusters' })
+            }}
+          />
+          <DialogFooter>
+            <WizardStepFooter
+              canContinue={canContinue}
+              onContinue={() => {
+                if (choice === 'ssh') setStep('ssh')
+                else if (choice === 'command') setStep('manual')
+                else {
+                  setProvider(choice)
+                  setStep('region')
+                }
+              }}
+              reasonId="add-node-method-reason"
+            />
+          </DialogFooter>
+        </>
+      )
+    }
+
+    if (step === 'region') {
+      return (
+        <StepShell
+          title="Choose a region"
+          onBack={() => setStep('method')}
+          onContinue={() => setStep('size')}
+          continueDisabled={!region}
+          continueReason="Select a region to continue."
+        >
+          {regions.isLoading ? (
+            <SkeletonList rows={3} />
+          ) : regions.isError ? (
+            <Alert variant="destructive">
+              <TriangleAlertGlassIcon
+                className="text-tone-warning"
+                size="1.7em"
+              />
+              <AlertDescription>{regions.error.message}</AlertDescription>
+            </Alert>
+          ) : (
+            <Select value={region} onValueChange={(v) => setRegion(v ?? '')}>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Select a region" />
+              </SelectTrigger>
+              <SelectContent>
+                {(regions.data ?? []).map((r) => (
+                  <SelectItem key={r.id} value={r.id}>
+                    {r.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </StepShell>
+      )
+    }
+
+    if (step === 'size') {
+      return (
+        <StepShell
+          title="Choose a size"
+          onBack={() => setStep('region')}
+          onContinue={() => {
+            if (!name && provider) {
+              setName(nodeNameFrom(provider, region))
+            }
+            setStep('details')
+          }}
+          continueDisabled={!size}
+          continueReason="Select a size to continue."
+        >
+          {sizes.isLoading ? (
+            <SkeletonList rows={3} />
+          ) : sizes.isError ? (
+            <Alert variant="destructive">
+              <TriangleAlertGlassIcon
+                className="text-tone-warning"
+                size="1.7em"
+              />
+              <AlertDescription>{sizes.error.message}</AlertDescription>
+            </Alert>
+          ) : (
+            <div className="space-y-2">
+              {provider === 'oracle' ? (
+                <p className="text-xs text-muted-foreground">
+                  {t('oracle.sizes.priceNote')}
+                </p>
+              ) : null}
+              {oracleSplit.fixed.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setSize(s.id)}
+                  aria-pressed={size === s.id}
+                  data-selected={size === s.id}
+                  className="glinr-lift flex w-full items-center justify-between p-3 pr-9 text-left text-sm outline-none"
+                >
+                  {size === s.id ? <LiftCheck /> : null}
+                  <span>
+                    {s.name} &middot; {s.vcpus} vCPU &middot;{' '}
+                    {(s.memory_mb / 1024).toFixed(0)} GB RAM &middot;{' '}
+                    {s.disk_gb} GB disk
+                  </span>
+                  {s.price_monthly ? (
+                    <span className="shrink-0 text-muted-foreground">
+                      {s.currency === 'USD' ? '$' : ''}
+                      {s.price_monthly}
+                      {s.currency && s.currency !== 'USD'
+                        ? ` ${s.currency}`
+                        : ''}
+                      /mo
+                    </span>
+                  ) : (
+                    <span className="shrink-0 text-xs text-muted-foreground">
+                      pricing varies, see provider console
+                    </span>
+                  )}
+                </button>
+              ))}
+              {provider === 'oracle' ? (
+                <OracleFlexSizes
+                  shapes={oracleSplit.flex}
+                  value={size}
+                  onChange={setSize}
+                />
+              ) : null}
+            </div>
+          )}
+        </StepShell>
+      )
+    }
+
+    if (step === 'details') {
+      return (
+        <StepShell
+          title="Name and role"
+          onBack={() => setStep('size')}
+          onContinue={() => setStep('confirm')}
+          continueDisabled={!/^[a-z][a-z0-9-]*$/.test(name)}
+          continueReason="Name must start with a lowercase letter and use only lowercase letters, digits, and hyphens."
+        >
+          <Field>
+            <FieldLabel htmlFor="node-provision-name">Name</FieldLabel>
+            <Input
+              id="node-provision-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="web-1"
+              className="font-mono text-xs"
+            />
+            <FieldDescription>
+              Lowercase letters, digits and hyphens only.
+            </FieldDescription>
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="node-provision-role">Role</FieldLabel>
+            <Select
+              value={role}
+              onValueChange={(v) =>
+                setRole((v as 'general' | 'build') ?? 'general')
+              }
+            >
+              <SelectTrigger id="node-provision-role" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="general">General</SelectItem>
+                <SelectItem value="build">Build</SelectItem>
+              </SelectContent>
+            </Select>
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="node-provision-cp-addr">
+              Control plane address
+            </FieldLabel>
+            <Input
+              id="node-provision-cp-addr"
+              value={controlPlaneAddr}
+              onChange={(e) => setControlPlaneAddr(e.target.value)}
+              className="font-mono text-xs"
+            />
+            <FieldDescription>
+              Host and port the new server dials to reach this control plane,
+              port 9443 by default.
+            </FieldDescription>
+          </Field>
+          {provider === 'aws' ? (
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="node-provision-aws-ssh"
+                checked={allowSSHInbound}
+                onCheckedChange={(v) => setAllowSSHInbound(v === true)}
+              />
+              <FieldLabel
+                htmlFor="node-provision-aws-ssh"
+                className="font-normal"
+              >
+                Allow SSH inbound (opt-in; off matches this platform&apos;s
+                default of no inbound ports)
+              </FieldLabel>
+            </div>
+          ) : null}
+        </StepShell>
+      )
+    }
+
+    if (step === 'confirm') {
+      return (
+        <StepShell
+          title="Confirm"
+          onBack={() => setStep('details')}
+          onContinue={() => {
+            if (!provider) return
+            createProvision.mutate(
+              {
+                provider,
+                region,
+                size,
+                name,
+                role,
+                control_plane_addr: controlPlaneAddr,
+                ...(provider === 'aws'
+                  ? { allow_ssh_inbound: allowSSHInbound }
+                  : {}),
+              },
+              {
+                onSuccess: (created) => {
+                  setProvisionId(created.id)
+                  setStep('progress')
+                },
+              },
+            )
+          }}
+          continueLabel={createProvision.isPending ? 'Creating...' : 'Create'}
+          continueDisabled={createProvision.isPending}
+        >
+          <dl className="grid grid-cols-2 gap-y-2 text-sm">
+            <dt className="text-muted-foreground">Provider</dt>
+            <dd>{provider ? labelOf(PROVIDER_LABELS, provider) : '-'}</dd>
+            <dt className="text-muted-foreground">Region</dt>
+            <dd>{region}</dd>
+            <dt className="text-muted-foreground">Size</dt>
+            <dd>{size}</dd>
+            <dt className="text-muted-foreground">Name</dt>
+            <dd className="break-all font-mono">{name}</dd>
+            <dt className="text-muted-foreground">Role</dt>
+            <dd className="capitalize">{role}</dd>
+            {provider === 'aws' ? (
+              <>
+                <dt className="text-muted-foreground">SSH inbound</dt>
+                <dd>{allowSSHInbound ? 'Allowed' : 'Off (default)'}</dd>
+              </>
+            ) : null}
+          </dl>
+          {createProvision.isError &&
+          provider === 'oracle' &&
+          createProvision.error instanceof ApiError &&
+          createProvision.error.status === 409 ? (
+            <OracleGuardNotice message={createProvision.error.message} />
+          ) : createProvision.isError ? (
+            <Alert variant="destructive">
+              <TriangleAlertGlassIcon
+                className="text-tone-warning"
+                size="1.7em"
+              />
+              <AlertDescription>
+                {createProvision.error instanceof ApiError &&
+                createProvision.error.status === 409 ? (
+                  <>
+                    <span className="block font-medium">
+                      {t('provisionGuard.title')}
+                    </span>
+                    <span className="block">
+                      {t('provisionGuard.body', {
+                        reason: createProvision.error.message,
+                      })}
+                    </span>
+                    <span className="block text-muted-foreground">
+                      {t('provisionGuard.hint')}
+                    </span>
+                  </>
+                ) : (
+                  createProvision.error.message
+                )}
+              </AlertDescription>
+            </Alert>
+          ) : null}
+        </StepShell>
+      )
+    }
+
+    // step === 'progress'
+    const status = provision.data?.status
     return (
       <>
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <ServerGlassIcon className="size-5 text-muted-foreground" />
-            Add node
-          </DialogTitle>
+          <DialogTitle>Creating node</DialogTitle>
           <DialogDescription>
-            Create a server at a cloud provider and enroll it automatically, or
-            connect a machine you already have.
+            This can take a few minutes: the server boots, installs Docker if
+            needed, then enrolls with this control plane.
           </DialogDescription>
         </DialogHeader>
-        <AddNodeMethodList
-          connected={
-            new Set(
-              (providers.data ?? [])
-                .filter(isProviderConnected)
-                .map((x) => x.provider),
-            )
-          }
-          loading={providers.isLoading}
-          onPickProvider={(p) => {
-            setProvider(p)
-            setStep('region')
-          }}
-          onSSH={() => {
-            setStep('ssh')
-          }}
-          onManual={() => {
-            setStep('manual')
-          }}
+        <ProvisionProgress
+          status={status}
+          failureReason={provision.data?.failure_reason}
         />
+        <DialogFooter>
+          {status === 'ready' ? (
+            <Button
+              type="button"
+              onClick={() => {
+                onClose()
+                if (provision.data?.node_id) {
+                  void navigate({
+                    to: '/nodes/$id',
+                    params: { id: provision.data.node_id },
+                  })
+                }
+              }}
+            >
+              View node
+            </Button>
+          ) : status === 'failed' ? (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setStep('method')}
+            >
+              Start over
+            </Button>
+          ) : (
+            <Button type="button" variant="outline" onClick={onClose}>
+              Close (keeps provisioning)
+            </Button>
+          )}
+        </DialogFooter>
       </>
     )
   }
-
-  if (step === 'region') {
-    return (
-      <StepShell
-        title="Choose a region"
-        onBack={() => setStep('method')}
-        onContinue={() => setStep('size')}
-        continueDisabled={!region}
-        continueReason="Select a region to continue."
-      >
-        {regions.isLoading ? (
-          <SkeletonList rows={3} />
-        ) : regions.isError ? (
-          <Alert variant="destructive">
-            <TriangleAlertGlassIcon
-              className="text-tone-warning"
-              size="1.7em"
-            />
-            <AlertDescription>{regions.error.message}</AlertDescription>
-          </Alert>
-        ) : (
-          <Select value={region} onValueChange={(v) => setRegion(v ?? '')}>
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Select a region" />
-            </SelectTrigger>
-            <SelectContent>
-              {(regions.data ?? []).map((r) => (
-                <SelectItem key={r.id} value={r.id}>
-                  {r.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
-      </StepShell>
-    )
-  }
-
-  if (step === 'size') {
-    return (
-      <StepShell
-        title="Choose a size"
-        onBack={() => setStep('region')}
-        onContinue={() => {
-          if (!name && provider) {
-            setName(nodeNameFrom(provider, region))
-          }
-          setStep('details')
-        }}
-        continueDisabled={!size}
-        continueReason="Select a size to continue."
-      >
-        {sizes.isLoading ? (
-          <SkeletonList rows={3} />
-        ) : sizes.isError ? (
-          <Alert variant="destructive">
-            <TriangleAlertGlassIcon
-              className="text-tone-warning"
-              size="1.7em"
-            />
-            <AlertDescription>{sizes.error.message}</AlertDescription>
-          </Alert>
-        ) : (
-          <div className="space-y-2">
-            {provider === 'oracle' ? (
-              <p className="text-xs text-muted-foreground">
-                {t('oracle.sizes.priceNote')}
-              </p>
-            ) : null}
-            {oracleSplit.fixed.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => setSize(s.id)}
-                aria-pressed={size === s.id}
-                data-selected={size === s.id}
-                className="glinr-lift flex w-full items-center justify-between p-3 pr-9 text-left text-sm outline-none"
-              >
-                {size === s.id ? <LiftCheck /> : null}
-                <span>
-                  {s.name} &middot; {s.vcpus} vCPU &middot;{' '}
-                  {(s.memory_mb / 1024).toFixed(0)} GB RAM &middot; {s.disk_gb}{' '}
-                  GB disk
-                </span>
-                {s.price_monthly ? (
-                  <span className="shrink-0 text-muted-foreground">
-                    {s.currency === 'USD' ? '$' : ''}
-                    {s.price_monthly}
-                    {s.currency && s.currency !== 'USD' ? ` ${s.currency}` : ''}
-                    /mo
-                  </span>
-                ) : (
-                  <span className="shrink-0 text-xs text-muted-foreground">
-                    pricing varies, see provider console
-                  </span>
-                )}
-              </button>
-            ))}
-            {provider === 'oracle' ? (
-              <OracleFlexSizes
-                shapes={oracleSplit.flex}
-                value={size}
-                onChange={setSize}
-              />
-            ) : null}
-          </div>
-        )}
-      </StepShell>
-    )
-  }
-
-  if (step === 'details') {
-    return (
-      <StepShell
-        title="Name and role"
-        onBack={() => setStep('size')}
-        onContinue={() => setStep('confirm')}
-        continueDisabled={!/^[a-z][a-z0-9-]*$/.test(name)}
-        continueReason="Name must start with a lowercase letter and use only lowercase letters, digits, and hyphens."
-      >
-        <Field>
-          <FieldLabel htmlFor="node-provision-name">Name</FieldLabel>
-          <Input
-            id="node-provision-name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="web-1"
-            className="font-mono text-xs"
-          />
-          <FieldDescription>
-            Lowercase letters, digits and hyphens only.
-          </FieldDescription>
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="node-provision-role">Role</FieldLabel>
-          <Select
-            value={role}
-            onValueChange={(v) =>
-              setRole((v as 'general' | 'build') ?? 'general')
-            }
-          >
-            <SelectTrigger id="node-provision-role" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="general">General</SelectItem>
-              <SelectItem value="build">Build</SelectItem>
-            </SelectContent>
-          </Select>
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="node-provision-cp-addr">
-            Control plane address
-          </FieldLabel>
-          <Input
-            id="node-provision-cp-addr"
-            value={controlPlaneAddr}
-            onChange={(e) => setControlPlaneAddr(e.target.value)}
-            className="font-mono text-xs"
-          />
-          <FieldDescription>
-            Host and port the new server dials to reach this control plane, port
-            9443 by default.
-          </FieldDescription>
-        </Field>
-        {provider === 'aws' ? (
-          <div className="flex items-center gap-2">
-            <Checkbox
-              id="node-provision-aws-ssh"
-              checked={allowSSHInbound}
-              onCheckedChange={(v) => setAllowSSHInbound(v === true)}
-            />
-            <FieldLabel
-              htmlFor="node-provision-aws-ssh"
-              className="font-normal"
-            >
-              Allow SSH inbound (opt-in; off matches this platform&apos;s
-              default of no inbound ports)
-            </FieldLabel>
-          </div>
-        ) : null}
-      </StepShell>
-    )
-  }
-
-  if (step === 'confirm') {
-    return (
-      <StepShell
-        title="Confirm"
-        onBack={() => setStep('details')}
-        onContinue={() => {
-          if (!provider) return
-          createProvision.mutate(
-            {
-              provider,
-              region,
-              size,
-              name,
-              role,
-              control_plane_addr: controlPlaneAddr,
-              ...(provider === 'aws'
-                ? { allow_ssh_inbound: allowSSHInbound }
-                : {}),
-            },
-            {
-              onSuccess: (created) => {
-                setProvisionId(created.id)
-                setStep('progress')
-              },
-            },
-          )
-        }}
-        continueLabel={createProvision.isPending ? 'Creating...' : 'Create'}
-        continueDisabled={createProvision.isPending}
-      >
-        <dl className="grid grid-cols-2 gap-y-2 text-sm">
-          <dt className="text-muted-foreground">Provider</dt>
-          <dd>{provider ? labelOf(PROVIDER_LABELS, provider) : '-'}</dd>
-          <dt className="text-muted-foreground">Region</dt>
-          <dd>{region}</dd>
-          <dt className="text-muted-foreground">Size</dt>
-          <dd>{size}</dd>
-          <dt className="text-muted-foreground">Name</dt>
-          <dd className="break-all font-mono">{name}</dd>
-          <dt className="text-muted-foreground">Role</dt>
-          <dd className="capitalize">{role}</dd>
-          {provider === 'aws' ? (
-            <>
-              <dt className="text-muted-foreground">SSH inbound</dt>
-              <dd>{allowSSHInbound ? 'Allowed' : 'Off (default)'}</dd>
-            </>
-          ) : null}
-        </dl>
-        {createProvision.isError &&
-        provider === 'oracle' &&
-        createProvision.error instanceof ApiError &&
-        createProvision.error.status === 409 ? (
-          <OracleGuardNotice message={createProvision.error.message} />
-        ) : createProvision.isError ? (
-          <Alert variant="destructive">
-            <TriangleAlertGlassIcon
-              className="text-tone-warning"
-              size="1.7em"
-            />
-            <AlertDescription>
-              {createProvision.error instanceof ApiError &&
-              createProvision.error.status === 409 ? (
-                <>
-                  <span className="block font-medium">
-                    {t('provisionGuard.title')}
-                  </span>
-                  <span className="block">
-                    {t('provisionGuard.body', {
-                      reason: createProvision.error.message,
-                    })}
-                  </span>
-                  <span className="block text-muted-foreground">
-                    {t('provisionGuard.hint')}
-                  </span>
-                </>
-              ) : (
-                createProvision.error.message
-              )}
-            </AlertDescription>
-          </Alert>
-        ) : null}
-      </StepShell>
-    )
-  }
-
-  // step === 'progress'
-  const status = provision.data?.status
-  return (
-    <>
-      <DialogHeader>
-        <DialogTitle>Creating node</DialogTitle>
-        <DialogDescription>
-          This can take a few minutes: the server boots, installs Docker if
-          needed, then enrolls with this control plane.
-        </DialogDescription>
-      </DialogHeader>
-      <ProvisionProgress
-        status={status}
-        failureReason={provision.data?.failure_reason}
-      />
-      <DialogFooter>
-        {status === 'ready' ? (
-          <Button
-            type="button"
-            onClick={() => {
-              onClose()
-              if (provision.data?.node_id) {
-                void navigate({
-                  to: '/nodes/$id',
-                  params: { id: provision.data.node_id },
-                })
-              }
-            }}
-          >
-            View node
-          </Button>
-        ) : status === 'failed' ? (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setStep('method')}
-          >
-            Start over
-          </Button>
-        ) : (
-          <Button type="button" variant="outline" onClick={onClose}>
-            Close (keeps provisioning)
-          </Button>
-        )}
-      </DialogFooter>
-    </>
-  )
 }

@@ -1501,5 +1501,28 @@
   },
   "bar": {
     "label": "Schnellaktionen für Server"
+  },
+  "wizard": {
+    "title": "Server hinzufügen",
+    "step1Title": "Was verbinden Sie?",
+    "step1Description": "Wählen Sie, wo der Server läuft. Erst nach Ihrer Bestätigung wird etwas erstellt.",
+    "stepsLabel": "Schritte zum Hinzufügen eines Servers",
+    "stepOf": "Schritt {{current}} von {{total}}",
+    "steps": {
+      "choose": "Auswählen",
+      "prepare": "Vorbereiten",
+      "review": "Prüfen",
+      "connect": "Verbinden"
+    },
+    "groups": {
+      "linux": "Ihr Linux-Server",
+      "cloud": "Cloud-VM",
+      "build": "Build-Maschine",
+      "kubernetes": "Kubernetes-Cluster"
+    },
+    "buildTitle": "Build-Maschine hinzufügen",
+    "buildHint": "Images auf einer separaten Maschine bauen. Öffnet die Builder-Einrichtung.",
+    "k8sTitle": "Kubernetes-Cluster verbinden",
+    "k8sHint": "Einen vorhandenen Cluster verwalten lassen."
   }
 }

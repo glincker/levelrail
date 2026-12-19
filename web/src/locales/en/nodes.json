@@ -1501,5 +1501,28 @@
   },
   "bar": {
     "label": "Server quick actions"
+  },
+  "wizard": {
+    "title": "Add server",
+    "step1Title": "What are you connecting?",
+    "step1Description": "Pick where the server lives. Nothing is created until you confirm.",
+    "stepsLabel": "Add server steps",
+    "stepOf": "Step {{current}} of {{total}}",
+    "steps": {
+      "choose": "Choose",
+      "prepare": "Prepare",
+      "review": "Review",
+      "connect": "Connect"
+    },
+    "groups": {
+      "linux": "Your Linux server",
+      "cloud": "Cloud VM",
+      "build": "Build machine",
+      "kubernetes": "Kubernetes cluster"
+    },
+    "buildTitle": "Add a build machine",
+    "buildHint": "Compile images on a separate machine. Opens the builder setup.",
+    "k8sTitle": "Connect a Kubernetes cluster",
+    "k8sHint": "Bring an existing cluster under management."
   }
 }

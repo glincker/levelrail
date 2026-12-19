@@ -1,11 +1,22 @@
 import { useSuspenseInfiniteQuery } from '@tanstack/react-query'
 import { useNavigate, useSearch } from '@tanstack/react-router'
-import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { PendingJoinTokensCard } from '../../components/nodes/PendingJoinTokensCard'
 import { NodeVersionSkewCard } from './NodeVersionSkewCard'
 import { NodeCertificatesCard } from './NodeCertificatesCard'
-import { ServerGlassIcon, TerminalGlassIcon } from '@thesvg/ui-react'
+import {
+  PlusGlassIcon,
+  ServerGlassIcon,
+  TerminalGlassIcon,
+} from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { BrandIcon, type BrandIconName } from '@/components/BrandIcon'
 import { nodePagesQueryOptions } from '../../queries/nodes'
@@ -13,7 +24,10 @@ import { useFleetResourceUsage } from '../../queries/fleetResourceUsage'
 import { NODE_LIST_GRID, RowSkeleton } from '../../components/NodeRow'
 import { NodesTable } from '../../components/NodesTable'
 import { BuildersSection } from '../builders/BuildersSection'
-import { AddNodeWizard } from '../../components/AddNodeWizard'
+import {
+  AddNodeWizard,
+  type AddNodeWizardProps,
+} from '../../components/AddNodeWizard'
 import { BuildStrainSuggestion } from '../../components/BuildStrainSuggestion'
 import { NodePoolsCard } from '../../components/nodes/NodePoolsCard'
 import { ZoneSpreadCard } from '../../components/nodes/ZoneSpreadCard'
@@ -57,16 +71,33 @@ export type ServersNavTarget = '/clusters' | '/settings/node-providers'
 
 type QuickAction = 'wizard' | 'builder' | 'clusters'
 
+type WizardPreselect = AddNodeWizardProps['preselect']
+
 interface QuickTile {
   id: 'ssh' | 'command' | 'cloud' | 'build' | 'kubernetes'
   brand: BrandIconName | null
   action: QuickAction
+  preselect?: WizardPreselect
+}
+
+// Orbit riders that map to a wizard start; other brands just open step 1.
+const RIDER_PRESELECT: Partial<Record<BrandIconName, WizardPreselect>> = {
+  linux: 'ssh',
+  debian: 'ssh',
+  docker: 'custom',
+  hetzner: 'hetzner',
+  digitalocean: 'digitalocean',
+  aws: 'aws',
+  'google-cloud': 'gcp',
+  azure: 'azure',
+  vultr: 'vultr',
+  oracle: 'oracle',
 }
 
 // Only flows that exist today: no macOS or Windows tile without a join path.
 const QUICK_TILES: QuickTile[] = [
-  { id: 'ssh', brand: 'linux', action: 'wizard' },
-  { id: 'command', brand: null, action: 'wizard' },
+  { id: 'ssh', brand: 'linux', action: 'wizard', preselect: 'ssh' },
+  { id: 'command', brand: null, action: 'wizard', preselect: 'custom' },
   { id: 'cloud', brand: 'hetzner', action: 'wizard' },
   { id: 'build', brand: 'docker', action: 'builder' },
   { id: 'kubernetes', brand: 'kubernetes', action: 'clusters' },
@@ -88,20 +119,20 @@ function EmptyHero({
   onBuilder,
   onNavigate,
 }: {
-  onAdd: () => void
+  onAdd: (preselect?: WizardPreselect) => void
   onBuilder: () => void
   onNavigate?: (to: ServersNavTarget) => void
 }) {
   const { t } = useTranslation('nodes')
-  const run = (action: QuickAction) => {
-    if (action === 'wizard') onAdd()
+  const run = (action: QuickAction, preselect?: WizardPreselect) => {
+    if (action === 'wizard') onAdd(preselect)
     else if (action === 'builder') onBuilder()
     else onNavigate?.('/clusters')
   }
-  const pick = (kind: OrbitRiderKind) => {
+  const pick = (kind: OrbitRiderKind, brand: BrandIconName) => {
     if (kind === 'cluster') run('clusters')
     else if (kind === 'builder') run('builder')
-    else run('wizard')
+    else run('wizard', RIDER_PRESELECT[brand])
   }
   return (
     <section className="@container">
@@ -116,7 +147,7 @@ function EmptyHero({
               <li key={tile.id}>
                 <button
                   type="button"
-                  onClick={() => run(tile.action)}
+                  onClick={() => run(tile.action, tile.preselect)}
                   className="flex items-center gap-2 rounded-full bg-card py-1 pr-3 pl-1 text-sm text-foreground shadow-(--glinr-elev-1) transition-shadow hover:shadow-(--glinr-elev-2) focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none"
                 >
                   <span className="flex size-7 items-center justify-center rounded-full bg-muted">
@@ -143,7 +174,7 @@ function EmptyHero({
             {t('empty.body')}
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button onClick={onAdd}>{t('empty.add')}</Button>
+            <Button onClick={() => onAdd()}>{t('empty.add')}</Button>
             <Button
               variant="outline"
               onClick={() => onNavigate?.('/settings/node-providers')}
@@ -189,19 +220,27 @@ export function NodeListView({
   } = useListKeyboard<HTMLDivElement>()
   const pageRef = useRef<HTMLDivElement>(null)
   const bannerRef = useRef<HTMLDivElement>(null)
-  const wizardRef = useRef<HTMLSpanElement>(null)
   const buildersRef = useRef<HTMLDivElement>(null)
-  // The wizard owns its open state, so every entry point presses its trigger.
-  const openWizard = useCallback(() => {
-    wizardRef.current?.querySelector('button')?.click()
+  const [wizard, setWizard] = useState<{
+    open: boolean
+    preselect?: WizardPreselect
+  }>({ open: false })
+  const openWizard = useCallback((preselect?: WizardPreselect) => {
+    setWizard({ open: true, preselect })
   }, [])
   const openBuilder = useCallback(() => {
     buildersRef.current?.querySelector('button')?.click()
   }, [])
 
+  // Lets the closing wizard release focus before the builder dialog opens.
+  const deferBuilder = useCallback(() => {
+    window.setTimeout(openBuilder, 0)
+  }, [openBuilder])
+
   useEffect(() => {
     if (!autoAdd) return
-    openWizard()
+    // Deferred so the open does not set state synchronously inside the effect.
+    queueMicrotask(() => openWizard())
     onParamsConsumed?.()
   }, [autoAdd, openWizard, onParamsConsumed])
 
@@ -230,7 +269,7 @@ export function NodeListView({
       <AddServerBar
         bannerRef={bannerRef}
         count={total}
-        onAdd={openWizard}
+        onAdd={() => openWizard()}
         placement="top"
       />
       <div ref={bannerRef}>
@@ -248,9 +287,10 @@ export function NodeListView({
                 </span>
               ) : null}
               <HelpLink path="/multi-node" label={t('list.help')} />
-              <span ref={wizardRef} className="contents">
-                <AddNodeWizard triggerLabel={t('list.addServer')} />
-              </span>
+              <Button size="sm" onClick={() => openWizard()}>
+                <PlusGlassIcon size="1.4em" />
+                {t('list.addServer')}
+              </Button>
             </>
           }
           size={size}
@@ -287,10 +327,16 @@ export function NodeListView({
       <LazyNodeDomainsCard />
       <ResilienceCard />
       {footer}
+      <AddNodeWizard
+        open={wizard.open}
+        onOpenChange={(open) => setWizard((w) => ({ ...w, open }))}
+        preselect={wizard.preselect}
+        onBuildMachine={deferBuilder}
+      />
       <AddServerBar
         bannerRef={bannerRef}
         count={total}
-        onAdd={openWizard}
+        onAdd={() => openWizard()}
         placement="bottom"
       />
     </div>

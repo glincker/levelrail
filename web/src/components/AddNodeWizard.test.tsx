@@ -217,7 +217,7 @@ describe('AddNodeWizard', () => {
 
   it('opens on the method step, offering a connect action for a provider with no stored token', () => {
     render(<AddNodeWizard />)
-    fireEvent.click(screen.getByRole('button', { name: /Add node/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
 
     const hetzner = screen.getByRole('button', { name: /Hetzner/ })
     expect(hetzner).toBeEnabled()
@@ -234,11 +234,12 @@ describe('AddNodeWizard', () => {
 
   it('switches to the manual join-token flow', () => {
     render(<AddNodeWizard />)
-    fireEvent.click(screen.getByRole('button', { name: /Add node/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
     fireEvent.click(
       screen.getByRole('button', { name: /Enroll with a join token/ }),
     )
 
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
     expect(
       screen.getByRole('button', { name: 'Generate join token' }),
     ).toBeVisible()
@@ -267,8 +268,9 @@ describe('AddNodeWizard', () => {
     )
 
     render(<AddNodeWizard />)
-    fireEvent.click(screen.getByRole('button', { name: /Add node/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
     fireEvent.click(screen.getByRole('button', { name: /Hetzner/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
 
     // Region step.
     expect(screen.getByText('Choose a region')).toBeVisible()
@@ -312,8 +314,9 @@ describe('AddNodeWizard', () => {
   it('shows a live price for a size that has one, and a fallback for one that does not', async () => {
     const user = userEvent.setup()
     render(<AddNodeWizard />)
-    fireEvent.click(screen.getByRole('button', { name: /Add node/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
     fireEvent.click(screen.getByRole('button', { name: /Hetzner/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
     await pickOption(
       user,
       document.querySelector('[data-slot="select-trigger"]') as Element,
@@ -332,8 +335,9 @@ describe('AddNodeWizard', () => {
     createNodeProvisionMutate.mockImplementation(() => {})
 
     render(<AddNodeWizard />)
-    fireEvent.click(screen.getByRole('button', { name: /Add node/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
     fireEvent.click(screen.getByRole('button', { name: /AWS/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
     await pickOption(
       user,
       document.querySelector('[data-slot="select-trigger"]') as Element,
@@ -384,8 +388,9 @@ describe('AddNodeWizard', () => {
     )
 
     render(<AddNodeWizard />)
-    fireEvent.click(screen.getByRole('button', { name: /Add node/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
     fireEvent.click(screen.getByRole('button', { name: /Connect over SSH/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
 
     expect(screen.getByText('Connect over SSH')).toBeVisible()
     verifySSHHost()
@@ -422,8 +427,9 @@ describe('AddNodeWizard', () => {
 
   it('requires a name and a credential before the SSH Connect button enables', () => {
     render(<AddNodeWizard />)
-    fireEvent.click(screen.getByRole('button', { name: /Add node/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
     fireEvent.click(screen.getByRole('button', { name: /Connect over SSH/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
 
     verifySSHHost()
     fireEvent.change(screen.getByLabelText('Username'), {
@@ -447,8 +453,9 @@ describe('AddNodeWizard', () => {
 
   it('never shows credential fields before the host key is confirmed', () => {
     render(<AddNodeWizard />)
-    fireEvent.click(screen.getByRole('button', { name: /Add node/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
     fireEvent.click(screen.getByRole('button', { name: /Connect over SSH/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
 
     expect(screen.queryByLabelText('Private key')).toBeNull()
     expect(screen.queryByLabelText('Password')).toBeNull()

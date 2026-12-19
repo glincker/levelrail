@@ -1515,5 +1515,28 @@
   },
   "bar": {
     "label": "Ações rápidas de servidores"
+  },
+  "wizard": {
+    "title": "Adicionar servidor",
+    "step1Title": "O que você vai conectar?",
+    "step1Description": "Escolha onde o servidor fica. Nada é criado até você confirmar.",
+    "stepsLabel": "Etapas para adicionar um servidor",
+    "stepOf": "Etapa {{current}} de {{total}}",
+    "steps": {
+      "choose": "Escolher",
+      "prepare": "Preparar",
+      "review": "Revisar",
+      "connect": "Conectar"
+    },
+    "groups": {
+      "linux": "Seu servidor Linux",
+      "cloud": "VM na nuvem",
+      "build": "Máquina de build",
+      "kubernetes": "Cluster Kubernetes"
+    },
+    "buildTitle": "Adicionar uma máquina de build",
+    "buildHint": "Compile imagens em uma máquina separada. Abre a configuração do builder.",
+    "k8sTitle": "Conectar um cluster Kubernetes",
+    "k8sHint": "Coloque um cluster existente sob gerenciamento."
   }
 }

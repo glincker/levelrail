@@ -1,15 +1,15 @@
+import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import {
-  ArrowRightGlassIcon,
-  ServerGlassIcon,
-  TerminalGlassIcon,
-} from '@thesvg/ui-react'
+import { ArrowRightGlassIcon, TerminalGlassIcon } from '@thesvg/ui-react'
+import { BrandIcon, isBrandIconName } from '@/components/BrandIcon'
 import { Badge } from '@/components/ui/badge'
+import { LiftCheck } from '@/components/ui/lift-check'
 import { cn } from '@/lib/utils'
-import { BrandTile } from '../BrandLogoBadge'
 import { nodeProviderBrand } from '../../lib/providerBrands'
 import { SectionTitle } from '@/components/ui/typography'
+
+export type MethodChoice = 'ssh' | 'command' | CloudProviderId
 
 export type CloudProviderId =
   'hetzner' | 'vultr' | 'digitalocean' | 'aws' | 'azure' | 'gcp' | 'oracle'
@@ -44,63 +44,129 @@ const HINT_KEYS = {
   oracle: 'nodes:oracle.hint',
 } as const
 
-interface RowProps {
-  mark: React.ReactNode
-  title: string
-  hint: string
-  trailing: React.ReactNode
-  onClick?: () => void
-  disabled?: boolean
+// Lifted matte disc that carries a brand mark; muted when the tile is not actionable.
+function Disc({ children, muted }: { children: ReactNode; muted?: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        'grid size-10 shrink-0 place-items-center rounded-full bg-card shadow-(--glinr-elev-2)',
+        muted && 'opacity-60 grayscale',
+      )}
+    >
+      {children}
+    </span>
+  )
 }
 
-function Row({ mark, title, hint, trailing, onClick, disabled }: RowProps) {
-  const body = (
-    <>
-      {mark}
-      <span className="min-w-0 flex-1">
-        <span className="block text-sm font-medium text-foreground">
-          {title}
+function BrandDisc({ name, muted }: { name: string; muted?: boolean }) {
+  return (
+    <Disc muted={muted}>
+      {isBrandIconName(name) ? (
+        <BrandIcon name={name} className="size-5" />
+      ) : (
+        <span className="text-sm font-medium text-foreground">
+          {name.slice(0, 1)}
         </span>
-        <span className="block truncate text-xs text-muted-foreground">
-          {hint}
-        </span>
-      </span>
-      {trailing}
-    </>
+      )}
+    </Disc>
   )
-  const base =
-    'flex w-full items-center gap-3 rounded-lg border border-border p-3 text-left transition-colors'
-  if (onClick === undefined) {
-    return <div className={cn(base, disabled && 'bg-muted/30')}>{body}</div>
-  }
+}
+
+function TileText({ title, hint }: { title: string; hint: string }) {
+  return (
+    <span className="min-w-0 flex-1">
+      <span className="block text-sm font-medium text-foreground">{title}</span>
+      <span className="block truncate text-xs text-muted-foreground">
+        {hint}
+      </span>
+    </span>
+  )
+}
+
+const TILE_BASE =
+  'glinr-lift relative flex w-full items-center gap-3 p-3 pr-10 text-left outline-none'
+
+// Pick-one tile: the marker is always rendered and only toggled invisible, so selecting never shifts layout.
+function ChoiceTile({
+  selected,
+  onSelect,
+  mark,
+  title,
+  hint,
+  badge,
+}: {
+  selected: boolean
+  onSelect: () => void
+  mark: ReactNode
+  title: string
+  hint: string
+  badge?: ReactNode
+}) {
   return (
     <button
       type="button"
-      onClick={onClick}
-      className={cn(
-        base,
-        'hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-      )}
+      aria-pressed={selected}
+      data-selected={selected}
+      onClick={onSelect}
+      className={TILE_BASE}
     >
-      {body}
+      {mark}
+      <TileText title={title} hint={hint} />
+      {badge}
+      <LiftCheck className={cn(!selected && 'invisible')} />
     </button>
   )
 }
 
-// Method step of Add node: the recommended own-machine paths lead, then
-// connected clouds first and selectable, the rest with a connect action.
+function ActionTile({
+  onClick,
+  mark,
+  title,
+  hint,
+}: {
+  onClick: () => void
+  mark: ReactNode
+  title: string
+  hint: string
+}) {
+  return (
+    <button type="button" onClick={onClick} className={TILE_BASE}>
+      {mark}
+      <TileText title={title} hint={hint} />
+      <ArrowRightGlassIcon
+        aria-hidden="true"
+        className="absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
+      />
+    </button>
+  )
+}
+
+function Group({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <section className="space-y-2" aria-label={label}>
+      <SectionTitle>{label}</SectionTitle>
+      <div className="grid gap-2 @md:grid-cols-2">{children}</div>
+    </section>
+  )
+}
+
+// Step 1 of Add server: what is being connected. Own machines lead, connected clouds
+// come first and are selectable, build machine and cluster are one-click hand-offs.
 export function AddNodeMethodList({
   connected,
   loading,
-  onPickProvider,
-  onSSH,
-  onManual,
+  choice,
+  onChoose,
+  onBuildMachine,
+  onKubernetes,
 }: {
   connected: ReadonlySet<string>
   loading: boolean
-  onPickProvider: (id: CloudProviderId) => void
-  onSSH: () => void
-  onManual: () => void
+  choice: MethodChoice | null
+  onChoose: (choice: MethodChoice) => void
+  onBuildMachine?: () => void
+  onKubernetes: () => void
 }) {
   const { t } = useTranslation(['settings', 'nodes'])
   const ordered = [...CLOUD_PROVIDERS].sort(
@@ -108,111 +174,96 @@ export function AddNodeMethodList({
   )
 
   return (
-    <div className="space-y-5">
-      <section
-        className="space-y-2"
-        aria-label={t('nodeProviders.addNodeDialog.own')}
-      >
-        <SectionTitle>{t('nodeProviders.addNodeDialog.own')}</SectionTitle>
-        <Row
-          mark={
-            <span className="flex size-(--glinr-tile-size) shrink-0 items-center justify-center rounded-lg border border-border bg-background">
-              <TerminalGlassIcon aria-hidden="true" className="size-6" />
-            </span>
-          }
+    <div className="space-y-4 @container">
+      <Group label={t('nodes:wizard.groups.linux')}>
+        <ChoiceTile
+          selected={choice === 'ssh'}
+          onSelect={() => onChoose('ssh')}
+          mark={<BrandDisc name="linux" />}
           title={t('nodeProviders.addNodeDialog.sshTitle')}
           hint={t('nodeProviders.addNodeDialog.sshHint')}
-          onClick={onSSH}
-          trailing={
-            <span className="flex shrink-0 items-center gap-2">
-              <Badge variant="success">{t('nodes:join.recommended')}</Badge>
-              <ArrowRightGlassIcon
-                aria-hidden="true"
-                className="size-5 text-muted-foreground"
-              />
-            </span>
-          }
+          badge={<Badge variant="success">{t('nodes:join.recommended')}</Badge>}
         />
-        <Row
+        <ChoiceTile
+          selected={choice === 'command'}
+          onSelect={() => onChoose('command')}
           mark={
-            <span className="flex size-(--glinr-tile-size) shrink-0 items-center justify-center rounded-lg border border-border bg-background">
-              <ServerGlassIcon aria-hidden="true" className="size-6" />
-            </span>
+            <Disc>
+              <TerminalGlassIcon aria-hidden="true" className="size-5" />
+            </Disc>
           }
           title={t('nodeProviders.addNodeDialog.manualTitle')}
           hint={t('nodeProviders.addNodeDialog.manualHint')}
-          onClick={onManual}
-          trailing={
-            <ArrowRightGlassIcon
-              aria-hidden="true"
-              className="size-5 shrink-0 text-muted-foreground"
-            />
-          }
         />
-      </section>
-      <section
-        className="space-y-2"
-        aria-label={t('nodeProviders.addNodeDialog.cloud')}
-      >
-        <SectionTitle>{t('nodeProviders.addNodeDialog.cloud')}</SectionTitle>
+      </Group>
+      <Group label={t('nodes:wizard.groups.cloud')}>
         {ordered.map((id) => {
           const name = t(NAME_KEYS[id])
-          const isConnected = connected.has(id)
-          const mark = (
-            <BrandTile name={nodeProviderBrand(id)} label={name} labelled />
-          )
-          if (isConnected) {
+          const brand = nodeProviderBrand(id)
+          if (connected.has(id)) {
             return (
-              <Row
+              <ChoiceTile
                 key={id}
-                mark={mark}
+                selected={choice === id}
+                onSelect={() => onChoose(id)}
+                mark={<BrandDisc name={brand} />}
                 title={name}
                 hint={t(HINT_KEYS[id])}
-                onClick={() => {
-                  onPickProvider(id)
-                }}
-                trailing={
-                  <span className="flex shrink-0 items-center gap-2">
-                    <Badge variant="success">
-                      {t('nodeProviders.connected')}
-                    </Badge>
-                    <ArrowRightGlassIcon
-                      aria-hidden="true"
-                      className="size-5 text-muted-foreground"
-                    />
-                  </span>
+                badge={
+                  <Badge variant="success">
+                    {t('nodeProviders.connected')}
+                  </Badge>
                 }
               />
             )
           }
           return (
-            <Row
+            <div
               key={id}
-              mark={mark}
-              title={name}
-              hint={
-                loading
-                  ? t(HINT_KEYS[id])
-                  : t('nodeProviders.addNodeDialog.connectFirst', {
-                      provider: name,
-                    })
-              }
-              disabled
-              trailing={
-                loading ? null : (
-                  <Link
-                    to="/settings/node-providers"
-                    search={{ connect: id }}
-                    className="shrink-0 rounded-md border border-border px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted"
-                  >
-                    {t('nodeProviders.connect')}
-                  </Link>
-                )
-              }
-            />
+              className="relative flex w-full items-center gap-3 rounded-(--glinr-radius-card) bg-muted/30 p-3"
+            >
+              <BrandDisc name={brand} muted />
+              <TileText
+                title={name}
+                hint={
+                  loading
+                    ? t(HINT_KEYS[id])
+                    : t('nodeProviders.addNodeDialog.connectFirst', {
+                        provider: name,
+                      })
+                }
+              />
+              {loading ? null : (
+                <Link
+                  to="/settings/node-providers"
+                  search={{ connect: id }}
+                  className="shrink-0 rounded-full bg-card px-2.5 py-1 text-xs font-medium text-foreground shadow-(--glinr-elev-1) hover:shadow-(--glinr-elev-2) focus-visible:ring-2 focus-visible:ring-state-accent focus-visible:outline-none"
+                >
+                  {t('nodeProviders.connect')}
+                </Link>
+              )}
+            </div>
           )
         })}
-      </section>
+      </Group>
+      {onBuildMachine ? (
+        <Group label={t('nodes:wizard.groups.build')}>
+          <ActionTile
+            onClick={onBuildMachine}
+            mark={<BrandDisc name="docker" />}
+            title={t('nodes:wizard.buildTitle')}
+            hint={t('nodes:wizard.buildHint')}
+          />
+        </Group>
+      ) : null}
+      <Group label={t('nodes:wizard.groups.kubernetes')}>
+        <ActionTile
+          onClick={onKubernetes}
+          mark={<BrandDisc name="kubernetes" />}
+          title={t('nodes:wizard.k8sTitle')}
+          hint={t('nodes:wizard.k8sHint')}
+        />
+      </Group>
     </div>
   )
 }

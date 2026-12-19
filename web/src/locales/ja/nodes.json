@@ -1485,5 +1485,28 @@
   },
   "bar": {
     "label": "サーバーのクイック操作"
+  },
+  "wizard": {
+    "title": "サーバーを追加",
+    "step1Title": "何を接続しますか?",
+    "step1Description": "サーバーの場所を選びます。確定するまで何も作成されません。",
+    "stepsLabel": "サーバー追加の手順",
+    "stepOf": "手順 {{current}} / {{total}}",
+    "steps": {
+      "choose": "選択",
+      "prepare": "準備",
+      "review": "確認",
+      "connect": "接続"
+    },
+    "groups": {
+      "linux": "お持ちの Linux サーバー",
+      "cloud": "クラウド VM",
+      "build": "ビルドマシン",
+      "kubernetes": "Kubernetes クラスター"
+    },
+    "buildTitle": "ビルドマシンを追加",
+    "buildHint": "別のマシンでイメージをビルドします。ビルダーの設定を開きます。",
+    "k8sTitle": "Kubernetes クラスターを接続",
+    "k8sHint": "既存のクラスターを管理下に置きます。"
   }
 }

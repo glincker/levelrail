@@ -1485,5 +1485,28 @@
   },
   "bar": {
     "label": "服务器快捷操作"
+  },
+  "wizard": {
+    "title": "添加服务器",
+    "step1Title": "要连接什么?",
+    "step1Description": "选择服务器所在的位置。确认之前不会创建任何内容。",
+    "stepsLabel": "添加服务器的步骤",
+    "stepOf": "第 {{current}} 步,共 {{total}} 步",
+    "steps": {
+      "choose": "选择",
+      "prepare": "准备",
+      "review": "检查",
+      "connect": "连接"
+    },
+    "groups": {
+      "linux": "你的 Linux 服务器",
+      "cloud": "云虚拟机",
+      "build": "构建机器",
+      "kubernetes": "Kubernetes 集群"
+    },
+    "buildTitle": "添加构建机器",
+    "buildHint": "在单独的机器上构建镜像。将打开构建器设置。",
+    "k8sTitle": "连接 Kubernetes 集群",
+    "k8sHint": "将现有集群纳入管理。"
   }
 }
