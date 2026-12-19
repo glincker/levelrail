@@ -72,10 +72,11 @@ export function ProviderCard({ provider }: { provider: NodeProviderResource }) {
   const label = nameKey ? t(nameKey) : provider.provider
   const connected = isProviderConnected(provider)
   const failed = providerStatus(provider) === 'test_failed'
-  const attention = providerAccounts(provider).some(
+  const accounts = providerAccounts(provider)
+  const attention = accounts.some(
     (a) => a.needs_relogin || a.status !== 'active',
   )
-  const relogin = providerAccounts(provider).some((a) => a.needs_relogin)
+  const relogin = accounts.some((a) => a.needs_relogin)
   const state = failed
     ? 'failed'
     : attention
@@ -168,7 +169,7 @@ export function ProviderCard({ provider }: { provider: NodeProviderResource }) {
             <ProviderRowStatus provider={provider.provider} />
           ) : null}
         </div>
-        {connected || providerAccounts(provider).length > 0 ? (
+        {connected || accounts.length > 0 ? (
           <div className="px-(--card-spacing)">
             <NodeProviderAccounts provider={provider} />
           </div>
