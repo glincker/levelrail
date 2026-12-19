@@ -1,11 +1,13 @@
 import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { HammerGlassIcon } from '@thesvg/ui-react'
-import { Card, CardContent, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { CardTitle } from '@/components/ui/card'
 import { InfoTip } from '../kit/InfoTip'
 import { useBuilders } from '../../queries/builders'
 import { AddBuilderButton } from './AddBuilderButton'
 import { BuilderCard } from './BuilderCard'
+import { BuildersGallery } from './BuildersGallery'
 
 // The dialog chunk loads on first open so the nodes page stays light.
 const AddBuilderDialog = lazy(() => import('./AddBuilderDialog'))
@@ -19,7 +21,7 @@ export function BuildersSection({
   onAddOpenChange?: (open: boolean) => void
 }> = {}) {
   const { t } = useTranslation('nodes')
-  const { data, isSuccess } = useBuilders()
+  const { data, isPending } = useBuilders()
   const builders = data?.builders ?? []
   const [innerOpen, setInnerOpen] = useState(false)
   const [loaded, setLoaded] = useState(false)
@@ -31,43 +33,35 @@ export function BuildersSection({
   }
 
   return (
-    <section aria-labelledby="builders-title" className="space-y-2">
-      <div className="flex flex-wrap items-center gap-2">
+    <section
+      aria-labelledby="builders-title"
+      className="@container flex flex-col gap-3"
+    >
+      <div className="flex h-9 items-center gap-2">
         <CardTitle className="flex items-center gap-2">
           <HammerGlassIcon aria-hidden="true" className="size-4" />
           <h2 id="builders-title">{t('builders.title')}</h2>
-          <InfoTip label={t('builders.tipLabel')}>{t('builders.tip')}</InfoTip>
+          <Badge
+            variant="muted"
+            aria-label={t('builders.countLabel', { count: builders.length })}
+          >
+            {builders.length}
+          </Badge>
+          <InfoTip label={t('builders.tipLabel')}>
+            <span className="block">{t('builders.tip')}</span>
+            <span className="mt-1 block">{t('builders.add.explainer')}</span>
+          </InfoTip>
         </CardTitle>
-        {builders.length > 0 ? (
-          <span className="ml-auto">
-            <AddBuilderButton onOpen={() => setOpen(true)} />
-          </span>
-        ) : null}
+        <span className="ml-auto">
+          <AddBuilderButton onOpen={() => setOpen(true)} />
+        </span>
       </div>
-      {isSuccess && builders.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-wrap items-center gap-3">
-            <p className="min-w-0 flex-1 basis-56 line-clamp-2 text-sm text-muted-foreground">
-              {t('builders.empty')}
-            </p>
-            <span className="flex items-center gap-1.5">
-              <AddBuilderButton
-                variant="default"
-                onOpen={() => setOpen(true)}
-              />
-              <InfoTip label={t('builders.emptyTipLabel')}>
-                {t('builders.emptyTip')}
-              </InfoTip>
-            </span>
-          </CardContent>
-        </Card>
-      ) : (
-        <ul className="grid gap-2 lg:grid-cols-2 2xl:grid-cols-3">
-          {builders.map((b) => (
-            <BuilderCard key={b.id} builder={b} />
-          ))}
-        </ul>
-      )}
+      <BuildersGallery
+        builders={builders}
+        onAdd={() => setOpen(true)}
+        loading={isPending}
+        renderCard={(b) => <BuilderCard key={b.id} builder={b} />}
+      />
       {loaded || open ? (
         <Suspense fallback={null}>
           <AddBuilderDialog open={open} onOpenChange={setOpen} />

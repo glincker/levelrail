@@ -1161,7 +1161,6 @@
     "tipLabel": "Info zu Buildern",
     "tip": "Ein Builder führt Image-Builds für diesen Server aus, damit Deploys schlank bleiben. Wählen Sie in den Build-Einstellungen jeder App, welcher Builder sie nutzt.",
     "addButton": "Builder hinzufügen",
-    "empty": "Noch keine Builder. Fügen Sie einen Laptop oder freien Rechner hinzu, um über diesen Server zu bauen.",
     "col": {
       "name": "Builder",
       "status": "Status",
@@ -1170,7 +1169,8 @@
       "lastSeen": "Zuletzt gesehen",
       "builds": "Builds",
       "avg": "Durchschnittlicher Build",
-      "pressure": "Auslastung"
+      "pressure": "Auslastung",
+      "lastBuild": "Letzter Build"
     },
     "buildsNow": "{{used}} von {{total}}",
     "never": "Nie",
@@ -1218,8 +1218,6 @@
     "tierFor": "Stufe von {{name}}",
     "activeBuilds": "{{active}} im Build",
     "slotsTotal": "{{total}} Slots",
-    "emptyTipLabel": "Info zum Hinzufügen eines Builders",
-    "emptyTip": "Führen Sie einen Befehl auf dem Rechner aus, der bauen soll. Diese Seite aktualisiert sich, sobald er verbunden ist, und das Token funktioniert nur einmal.",
     "avg": "Ø {{value}}",
     "load": "{{used}} von {{total}} Build-Slots belegt",
     "status": {
@@ -1263,7 +1261,12 @@
       "failed": "Fehlgeschlagen",
       "agent": "Agent {{value}}",
       "acceptsApps": "Dieser Node betreibt auch Apps und kann hier nicht pausiert werden."
-    }
+    },
+    "countLabel": "{{count}} Builder",
+    "emptyHeadline": "Außerhalb dieses Servers bauen",
+    "emptyHelper": "Einen Laptop oder eine freie Maschine hinzufügen",
+    "addAnother": "Weiteren Builder hinzufügen",
+    "noBuildYet": "Noch keine Builds"
   },
   "installAgent": {
     "title": "Builds und Apps auf einem anderen Rechner ausführen",

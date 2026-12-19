@@ -1175,7 +1175,6 @@
     "tipLabel": "À propos des builders",
     "tip": "Un builder exécute les builds d'images pour ce serveur afin que les deploys restent légers. Choisissez dans les paramètres de build de chaque app le builder qu'elle utilise.",
     "addButton": "Ajouter un builder",
-    "empty": "Aucun builder pour le moment. Ajoutez un ordinateur portable ou une machine libre pour compiler via ce serveur.",
     "col": {
       "name": "Builder",
       "status": "Statut",
@@ -1184,7 +1183,8 @@
       "lastSeen": "Vu en dernier",
       "builds": "Builds",
       "avg": "Build moyen",
-      "pressure": "Charge"
+      "pressure": "Charge",
+      "lastBuild": "Dernier build"
     },
     "buildsNow": "{{used}} sur {{total}}",
     "never": "Jamais",
@@ -1232,8 +1232,6 @@
     "tierFor": "Niveau de {{name}}",
     "activeBuilds": "{{active}} en build",
     "slotsTotal": "{{total}} emplacements",
-    "emptyTipLabel": "À propos de l'ajout d'un builder",
-    "emptyTip": "Exécutez une commande sur la machine qui doit compiler. Cette page se met à jour à sa connexion, et le token ne fonctionne qu'une fois.",
     "avg": "moy. {{value}}",
     "load": "{{used}} emplacements de build sur {{total}} utilisés",
     "status": {
@@ -1277,7 +1275,12 @@
       "failed": "Échoué",
       "agent": "Agent {{value}}",
       "acceptsApps": "Ce node exécute aussi des apps, il ne peut donc pas être mis en pause ici."
-    }
+    },
+    "countLabel": "{{count}} builders",
+    "emptyHeadline": "Compilez hors de ce serveur",
+    "emptyHelper": "Ajoutez un portable ou une machine libre",
+    "addAnother": "Ajouter un autre builder",
+    "noBuildYet": "Aucun build pour l’instant"
   },
   "installAgent": {
     "title": "Exécuter des builds et des apps sur une autre machine",

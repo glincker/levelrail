@@ -1147,7 +1147,6 @@
     "tipLabel": "关于构建节点",
     "tip": "构建节点为此服务器运行镜像构建，让部署保持轻量。请在每个应用的构建设置中选择它使用哪个构建节点。",
     "addButton": "添加构建节点",
-    "empty": "还没有构建节点。添加笔记本电脑或闲置机器，即可借助此服务器进行构建。",
     "col": {
       "name": "构建节点",
       "status": "状态",
@@ -1156,7 +1155,8 @@
       "lastSeen": "最近在线",
       "builds": "构建",
       "avg": "平均构建时长",
-      "pressure": "负载"
+      "pressure": "负载",
+      "lastBuild": "最近一次构建"
     },
     "buildsNow": "{{used}} / {{total}}",
     "never": "从未",
@@ -1204,8 +1204,6 @@
     "tierFor": "{{name}} 的层级",
     "activeBuilds": "{{active}} 个正在构建",
     "slotsTotal": "{{total}} 个槽位",
-    "emptyTipLabel": "关于添加构建节点",
-    "emptyTip": "在应该执行构建的机器上运行一条命令。连接后此页面会自动更新，令牌只能使用一次。",
     "avg": "平均 {{value}}",
     "load": "{{used}} / {{total}} 个构建槽位正在使用",
     "status": {
@@ -1249,7 +1247,12 @@
       "failed": "失败",
       "agent": "代理 {{value}}",
       "acceptsApps": "此节点同时运行应用，因此不能在这里暂停。"
-    }
+    },
+    "countLabel": "{{count}} 个构建器",
+    "emptyHeadline": "在此服务器之外构建",
+    "emptyHelper": "添加一台笔记本或闲置机器",
+    "addAnother": "再添加一个构建器",
+    "noBuildYet": "还没有构建"
   },
   "installAgent": {
     "title": "在另一台机器上运行构建和应用",

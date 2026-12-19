@@ -1147,7 +1147,6 @@
     "tipLabel": "ビルダーについて",
     "tip": "ビルダーはこのサーバーのイメージビルドを実行し、デプロイを軽く保ちます。各アプリのビルド設定で、使うビルダーを選べます。",
     "addButton": "ビルダーを追加",
-    "empty": "ビルダーはまだありません。このサーバーのビルドを担当させるノートパソコンや余裕のあるマシンを追加してください。",
     "col": {
       "name": "ビルダー",
       "status": "状態",
@@ -1156,7 +1155,8 @@
       "lastSeen": "最終確認",
       "builds": "ビルド",
       "avg": "平均ビルド時間",
-      "pressure": "負荷"
+      "pressure": "負荷",
+      "lastBuild": "最後のビルド"
     },
     "buildsNow": "{{used}} / {{total}}",
     "never": "なし",
@@ -1204,8 +1204,6 @@
     "tierFor": "{{name}} のティア",
     "activeBuilds": "{{active}} 件ビルド中",
     "slotsTotal": "{{total}} スロット",
-    "emptyTipLabel": "ビルダーの追加について",
-    "emptyTip": "ビルドを担当させるマシンで、コマンドを一つ実行してください。接続するとこのページが更新されます。トークンは一度だけ使えます。",
     "avg": "平均 {{value}}",
     "load": "ビルドスロット {{total}} 件中 {{used}} 件使用中",
     "status": {
@@ -1249,7 +1247,12 @@
       "failed": "失敗",
       "agent": "エージェント {{value}}",
       "acceptsApps": "このノードはアプリも実行しているため、ここでは一時停止できません。"
-    }
+    },
+    "countLabel": "ビルダー {{count}} 台",
+    "emptyHeadline": "このサーバーの外でビルド",
+    "emptyHelper": "ノート PC や余っているマシンを追加",
+    "addAnother": "別のビルダーを追加",
+    "noBuildYet": "ビルドはまだありません"
   },
   "installAgent": {
     "title": "別のマシンでビルドとアプリを実行する",

@@ -1161,7 +1161,6 @@
     "tipLabel": "About builders",
     "tip": "A builder runs image builds for this server so deploys stay light. Pick which builder each app uses in its build settings.",
     "addButton": "Add builder",
-    "empty": "No builders yet. Add a laptop or spare machine to build off this server.",
     "col": {
       "name": "Builder",
       "status": "Status",
@@ -1170,7 +1169,8 @@
       "lastSeen": "Last seen",
       "builds": "Builds",
       "avg": "Average build",
-      "pressure": "Pressure"
+      "pressure": "Pressure",
+      "lastBuild": "Last build"
     },
     "buildsNow": "{{used}} of {{total}}",
     "never": "Never",
@@ -1218,8 +1218,6 @@
     "tierFor": "Tier of {{name}}",
     "activeBuilds": "{{active}} building",
     "slotsTotal": "{{total}} slots",
-    "emptyTipLabel": "About adding a builder",
-    "emptyTip": "Run one command on the machine that should build. This page updates when it connects, and the token works once.",
     "avg": "avg {{value}}",
     "load": "{{used}} of {{total}} build slots in use",
     "status": {
@@ -1263,7 +1261,12 @@
       "failed": "Failed",
       "agent": "Agent {{value}}",
       "acceptsApps": "This node also runs apps, so it cannot be paused here."
-    }
+    },
+    "countLabel": "{{count}} builders",
+    "emptyHeadline": "Build off this server",
+    "emptyHelper": "Add a laptop or spare machine",
+    "addAnother": "Add another builder",
+    "noBuildYet": "No builds yet"
   },
   "installAgent": {
     "title": "Run builds and apps on another machine",

@@ -1161,7 +1161,6 @@
     "tipLabel": "Sobre los compiladores",
     "tip": "Un compilador ejecuta las compilaciones de imágenes para este servidor, así los despliegues se mantienen ligeros. Elija en los ajustes de compilación de cada app qué compilador usa.",
     "addButton": "Añadir compilador",
-    "empty": "Todavía no hay compiladores. Añada un portátil o un equipo libre para compilar desde este servidor.",
     "col": {
       "name": "Compilador",
       "status": "Estado",
@@ -1170,7 +1169,8 @@
       "lastSeen": "Última vez visto",
       "builds": "Compilaciones",
       "avg": "Compilación media",
-      "pressure": "Carga"
+      "pressure": "Carga",
+      "lastBuild": "Última compilación"
     },
     "buildsNow": "{{used}} de {{total}}",
     "never": "Nunca",
@@ -1218,8 +1218,6 @@
     "tierFor": "Nivel de {{name}}",
     "activeBuilds": "{{active}} compilando",
     "slotsTotal": "{{total}} ranuras",
-    "emptyTipLabel": "Sobre añadir un compilador",
-    "emptyTip": "Ejecute un comando en el equipo que debe compilar. Esta página se actualiza cuando se conecta, y el token solo funciona una vez.",
     "avg": "media {{value}}",
     "load": "{{used}} de {{total}} ranuras de compilación en uso",
     "status": {
@@ -1263,7 +1261,12 @@
       "failed": "Fallida",
       "agent": "Agente {{value}}",
       "acceptsApps": "Este nodo también ejecuta apps, así que no se puede pausar aquí."
-    }
+    },
+    "countLabel": "{{count}} compiladores",
+    "emptyHeadline": "Compila fuera de este servidor",
+    "emptyHelper": "Añade un portátil o una máquina libre",
+    "addAnother": "Añadir otro compilador",
+    "noBuildYet": "Aún no hay compilaciones"
   },
   "installAgent": {
     "title": "Ejecuta compilaciones y apps en otra máquina",

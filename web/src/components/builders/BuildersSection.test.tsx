@@ -71,7 +71,7 @@ describe('BuildersSection', () => {
     )
     expect(await screen.findByText('mac-1')).toBeInTheDocument()
     expect(screen.getByLabelText('Tier of mac-1')).toHaveValue('personal')
-    expect(screen.getByText('darwin / arm64')).toBeInTheDocument()
+    expect(screen.getByText('arm64')).toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: 'Add builder' }),
     ).toBeInTheDocument()
@@ -93,7 +93,7 @@ describe('BuildersSection', () => {
         </I18nextProvider>
       </QueryClientProvider>,
     )
-    expect(await screen.findByText(/No builders yet/)).toBeInTheDocument()
+    expect(await screen.findByText('Build off this server')).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: 'Add builder' })).toHaveLength(
       1,
     )

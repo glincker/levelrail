@@ -1224,7 +1224,8 @@
       "name": "Builder",
       "pressure": "Pressão",
       "status": "Status",
-      "tier": "Nível"
+      "tier": "Nível",
+      "lastBuild": "Último build"
     },
     "detail": {
       "acceptsApps": "Este node também executa apps, então não pode ser pausado aqui.",
@@ -1253,9 +1254,6 @@
       "title": "Builder",
       "trend": "Duração dos últimos {{count}} builds"
     },
-    "empty": "Nenhum builder ainda. Adicione um notebook ou uma máquina sobrando para fazer build a partir deste servidor.",
-    "emptyTip": "Execute um comando na máquina que deve fazer o build. Esta página é atualizada quando ela se conectar, e o token funciona uma vez.",
-    "emptyTipLabel": "Sobre adicionar um builder",
     "load": "{{used}} de {{total}} vagas de build em uso",
     "never": "Nunca",
     "pressure": {
@@ -1277,7 +1275,12 @@
     "tierFor": "Nível de {{name}}",
     "tip": "Um builder executa os builds de imagem deste servidor para que os deploys fiquem leves. Escolha qual builder cada app usa nas configurações de build do app.",
     "tipLabel": "Sobre builders",
-    "title": "Builders"
+    "title": "Builders",
+    "countLabel": "{{count}} builders",
+    "emptyHeadline": "Compile fora deste servidor",
+    "emptyHelper": "Adicione um notebook ou uma máquina sobrando",
+    "addAnother": "Adicionar outro builder",
+    "noBuildYet": "Nenhum build ainda"
   },
   "installAgent": {
     "title": "Execute builds e apps em outra máquina",
