@@ -30,6 +30,7 @@ const volumeWipeNote = "The volume was deleted and is created empty the next tim
 // handleVolumeWipe deletes a stopped app's volume data after the exact volume name and a fresh step-up.
 // POST /api/v1/apps/{name}/volumes/{volume}/wipe; a running app is refused, never stopped here.
 func (rt *Router) handleVolumeWipe(w http.ResponseWriter, r *http.Request) {
+	// ref: 2e2d59050a10
 	app, vol := r.PathValue("name"), r.PathValue("volume")
 	// Every outcome, refusals included, leaves one audit row with its final status.
 	sc := &statusCapture{ResponseWriter: w}
