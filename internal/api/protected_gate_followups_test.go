@@ -342,6 +342,7 @@ func TestFreezeReleaseTagPollGatedFileUnderSystem(t *testing.T) {
 	gs := store.GitSource{ServiceName: "web", RepoURL: "https://example.com/org/web.git", Branch: "main", BuildType: "dockerfile"}
 	paths := map[string]func(rt *Router, db *store.DB){
 		"tag push": func(rt *Router, _ *store.DB) {
+			stubReleaseTag(t, func() (string, error) { return sha, nil })
 			if s, _ := rt.deployReleaseTag(context.Background(), "web", gs, "v1.0.0", ""); s != http.StatusAccepted {
 				t.Fatalf("deployReleaseTag status = %d", s)
 			}
