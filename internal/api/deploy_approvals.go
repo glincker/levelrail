@@ -421,9 +421,10 @@ func (rt *Router) loadDecidableApproval(w http.ResponseWriter, r *http.Request, 
 // requireApprovalStepUp demands a fresh manage step-up for the app from a
 // dashboard session. API tokens are exempt: the bearer token is the
 // credential the CLI and automation already hold, and they cannot answer a dialog.
+// A proof a token caller does send is still verified, never silently dropped.
 func (rt *Router) requireApprovalStepUp(w http.ResponseWriter, r *http.Request, proof *stepUpProof, app, doing string) bool {
 	if _, ok := rt.currentSessionUserID(r); !ok {
-		if _, pinned := rt.currentPinnedSession(r); !pinned {
+		if _, pinned := rt.currentPinnedSession(r); !pinned && proof.empty() {
 			return true
 		}
 	}

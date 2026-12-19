@@ -109,3 +109,34 @@ func TestBatchApprovalStepUpCoversEveryVisibleAppAmongHiddenRows(t *testing.T) {
 		}
 	}
 }
+
+func TestDeployApprovalTokenStepUpProofIsVerified(t *testing.T) {
+	rt, db := newTestRouter(t)
+	admin := loginTestSession(t, rt, db)
+	adminID, _ := rt.currentSessionUserID(authedRequest(t, admin, http.MethodGet, "/api/v1/apps", ""))
+	seedProtectedDeployFixture(t, db)
+	requester := storeUserWithAbilitiesForTest(t, db, "token-requester@example.com", []string{AbilityRead, AbilityDeploy})
+	reqCookie := sessionCookieForTest(t, rt, requester.ID)
+	plain := "approval-token-secret"
+	if err := db.SaveAPIToken(context.Background(), store.APIToken{ID: "tok_appr", Name: "appr", TokenHash: hashToken(plain), Abilities: []string{AbilityRead, AbilityDeploy}, OwnerUserID: adminID}); err != nil {
+		t.Fatal(err)
+	}
+	do := func(id, body string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/deploy-approvals/"+id+"/approve", strings.NewReader(body))
+		req.Header.Set("Authorization", "Bearer "+plain)
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, req)
+		return rec
+	}
+	id := requestPendingApproval(t, rt, reqCookie)
+	if rec := do(id, `{"step_up":{"method":"password","password":"wrong-password"}}`); rec.Code != http.StatusForbidden {
+		t.Fatalf("token with a wrong proof: status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	if rec := do(id, `{"step_up":{"method":"password","password":"`+testAdminPassword+`"}}`); rec.Code != http.StatusOK {
+		t.Fatalf("token with the right proof: status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	id = requestPendingApproval(t, rt, reqCookie)
+	if rec := do(id, ""); rec.Code != http.StatusOK {
+		t.Fatalf("token without a proof: status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+}
