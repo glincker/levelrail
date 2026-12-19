@@ -42,6 +42,7 @@ func TestDeployHostMatchStaysWithinTeam(t *testing.T) {
 		{"default team", Request{ProjectID: "p_def"}, nil, []string{"rc1"}},
 		{"no project", Request{}, nil, []string{"rc1"}},
 		{"saved row in default team", Request{}, map[string]store.DesiredService{"web": {Name: "web", ProjectID: "p_def"}}, []string{"rc1"}},
+		{"preview prefers parent project over stale row", Request{Preview: true, ProjectID: "p_def"}, map[string]store.DesiredService{"web": {Name: "web", ProjectID: "p_other"}}, []string{"rc1"}},
 		{"saved row in other team beats default request", Request{ProjectID: "p_def"}, map[string]store.DesiredService{"web": {Name: "web", ProjectID: "p_other"}}, nil},
 	}
 	for _, tc := range cases {

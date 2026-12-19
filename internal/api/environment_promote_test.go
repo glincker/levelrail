@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -186,5 +187,22 @@ func TestBulkEnvironmentPromoteBlocksOnEnvContract(t *testing.T) {
 	}
 	if res.Pending != 0 || len(res.Apps) != 1 || res.Apps[0].Status != bulkPromoteBlocked || !strings.Contains(res.Apps[0].Reason, "NEED_ME") {
 		t.Fatalf("result = %+v, want the row blocked naming NEED_ME", res)
+	}
+}
+
+func TestBulkEnvironmentPromoteWarnsOnEnvContract(t *testing.T) {
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	seedBulkPromoteFixture(t, db)
+	requireEnvKeyFor(t, db, "web-production", "NEED_ME")
+	setEnvContractMode(rt, db, "warn")
+
+	rec := bulkPromoteRequest(t, rt, cookie, http.MethodPost, "/api/v1/projects/proj_1/environments/promote", `{"from":"env_stg","to":"env_prod","confirm":true}`)
+	var res environmentPromoteResult
+	if err := json.Unmarshal(rec.Body.Bytes(), &res); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if len(res.Apps) != 1 || !slices.Contains(res.Apps[0].Warnings, "NEED_ME") {
+		t.Fatalf("result = %s, want the row to carry the NEED_ME warning key", rec.Body.String())
 	}
 }

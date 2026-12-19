@@ -39,8 +39,12 @@ func (p *Pipeline) pullCredentialID(ctx context.Context, desired store.DesiredSe
 const projectUnresolved = "\x00unresolved"
 
 // requestProjectID is the project whose team scopes host matching. The saved row wins, since the
-// request's project can be a caller default for an app with no recorded project.
+// request's project can be a caller default for an app with no recorded project. A preview takes
+// the parent's project from the request, since its own row may be stale.
 func (p *Pipeline) requestProjectID(ctx context.Context, req Request, name string) string {
+	if req.Preview && req.ProjectID != "" {
+		return req.ProjectID
+	}
 	if g, ok := p.store.(interface {
 		GetDesiredService(ctx context.Context, name string) (*store.DesiredService, error)
 	}); ok {

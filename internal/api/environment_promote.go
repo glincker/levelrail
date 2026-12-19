@@ -38,6 +38,8 @@ type environmentPromoteApp struct {
 	// Vulnerabilities is the source image's latest finished scan, preview only.
 	Vulnerabilities *promoteVuln `json:"vulnerabilities,omitempty"`
 	SBOMURL         string       `json:"sbom_url,omitempty"`
+	// Warnings names env contract keys the promotion goes past in warn mode, never values.
+	Warnings []string `json:"warnings,omitempty"`
 }
 
 type environmentPromotePreview struct {
@@ -213,42 +215,42 @@ func (rt *Router) handleEnvironmentPromotePreview(w http.ResponseWriter, r *http
 }
 
 // bulkPromoteGate says why one pair may not be promoted, or "".
-func (rt *Router) bulkPromoteGate(r *http.Request, req environmentPromoteRequest, src, dst store.DesiredService, protected bool) (string, error) {
+func (rt *Router) bulkPromoteGate(r *http.Request, req environmentPromoteRequest, src, dst store.DesiredService, protected bool) (string, *PromoteSoak, error) {
 	denied, err := rt.firstDeniedRef(r, AbilityDeploy, []resourceRef{appRef(dst.Name)})
 	if err != nil {
-		return "", err
+		return "", nil, err
 	}
 	if denied != nil {
-		return "your account lacks deploy rights on " + dst.Name, nil
+		return "your account lacks deploy rights on " + dst.Name, nil, nil
 	}
 	if !req.Force {
 		blockers, err := rt.promoteBlockers(r.Context(), src)
 		if err != nil {
-			return "", err
+			return "", nil, err
 		}
 		blockers = append(blockers, rt.promoteVulnBlockers(r.Context(), src.Name, promoteImageRef(src), protected)...)
 		if len(blockers) > 0 {
-			return strings.Join(blockers, "; "), nil
+			return strings.Join(blockers, "; "), nil, nil
 		}
 	}
 	soak, err := rt.promoteSoak(r.Context(), src.Name)
 	if err != nil {
-		return "", err
+		return "", nil, err
 	}
 	if soak != nil && soak.RemainingSeconds > 0 && !req.OverrideSoak {
-		return soak.Message(src.Name), nil
+		return soak.Message(src.Name), nil, nil
 	}
 	frozen, reason, err := rt.freezeCheck(r.Context(), dst.Name)
 	if err != nil {
-		return "", err
+		return "", nil, err
 	}
 	if frozen {
-		return "deploy freeze: " + reason, nil
+		return "deploy freeze: " + reason, nil, nil
 	}
 	if status, msg := rt.enforceImageSignatureFor(r.Context(), dst.Name, promoteImageRef(src)); status != 0 {
-		return msg, nil
+		return msg, nil, nil
 	}
-	return "", nil
+	return "", soak, nil
 }
 
 // handleEnvironmentPromote handles POST /api/v1/projects/{id}/environments/promote.
@@ -283,7 +285,7 @@ func (rt *Router) handleEnvironmentPromote(w http.ResponseWriter, r *http.Reques
 			continue
 		}
 		src, dst := pairByNames(plan.pairs, row.SourceApp)
-		reason, err := rt.bulkPromoteGate(r, req, src, dst, plan.to.Protected)
+		reason, gateSoak, err := rt.bulkPromoteGate(r, req, src, dst, plan.to.Protected)
 		if err != nil {
 			rt.internalError(w, "api: bulk promote: gate failed", err, slog.String("source", src.Name))
 			return
@@ -299,7 +301,7 @@ func (rt *Router) handleEnvironmentPromote(w http.ResponseWriter, r *http.Reques
 			out.Apps = append(out.Apps, row)
 			continue
 		}
-		soakUnmet := rt.bulkSoakOverridden(r, req, src)
+		soakUnmet := bulkSoakOverridden(req, gateSoak)
 		if plan.to.Protected {
 			snapshot, err := promoteEnvSnapshot(src, dst, req.IncludeEnv)
 			if err != nil {
@@ -312,7 +314,7 @@ func (rt *Router) handleEnvironmentPromote(w http.ResponseWriter, r *http.Reques
 			}
 			row.Status = bulkPromotePending
 			out.Pending++
-			contractDone()
+			row.Warnings = contractDone()
 			if soakUnmet != nil {
 				rt.auditPromoteSoakOverride(r, src.Name, dst.Name, *soakUnmet)
 			}
@@ -323,7 +325,7 @@ func (rt *Router) handleEnvironmentPromote(w http.ResponseWriter, r *http.Reques
 			row.Status = bulkPromotePromoted
 			out.Promoted++
 			recorded = append(recorded, promotionApp(src, dst, updated, bulkPromotePromoted))
-			contractDone()
+			row.Warnings = contractDone()
 			if soakUnmet != nil {
 				rt.auditPromoteSoakOverride(r, src.Name, dst.Name, *soakUnmet)
 			}
@@ -339,7 +341,7 @@ func (rt *Router) handleEnvironmentPromote(w http.ResponseWriter, r *http.Reques
 
 // bulkContractGate runs the same env contract guard as a single promote on the
 // target, with the env the promotion would apply. A refusal returns its message.
-func (rt *Router) bulkContractGate(r *http.Request, src, dst store.DesiredService, includeEnv bool) (string, func()) {
+func (rt *Router) bulkContractGate(r *http.Request, src, dst store.DesiredService, includeEnv bool) (string, func() []string) {
 	gateTarget := envContractTarget(&dst)
 	if includeEnv {
 		applyPromoteEnv(gateTarget, src, buildPromoteDiff(src, dst))
@@ -347,7 +349,14 @@ func (rt *Router) bulkContractGate(r *http.Request, src, dst store.DesiredServic
 	rec := httptest.NewRecorder()
 	done, ok := rt.envContractDeployGuard(rec, r, gateTarget, true)
 	if ok {
-		return "", done
+		// done writes the warn header, so the key names are read after it runs.
+		return "", func() []string {
+			done()
+			if h := rec.Header().Get(envContractWarningHeader); h != "" {
+				return strings.Split(h, ",")
+			}
+			return nil
+		}
 	}
 	var body struct {
 		Error string `json:"error"`
@@ -359,12 +368,8 @@ func (rt *Router) bulkContractGate(r *http.Request, src, dst store.DesiredServic
 }
 
 // bulkSoakOverridden returns the unmet soak a pair is promoting past, or nil.
-func (rt *Router) bulkSoakOverridden(r *http.Request, req environmentPromoteRequest, src store.DesiredService) *PromoteSoak {
-	if !req.OverrideSoak {
-		return nil
-	}
-	soak, err := rt.promoteSoak(r.Context(), src.Name)
-	if err != nil || soak == nil || soak.RemainingSeconds <= 0 {
+func bulkSoakOverridden(req environmentPromoteRequest, soak *PromoteSoak) *PromoteSoak {
+	if !req.OverrideSoak || soak == nil || soak.RemainingSeconds <= 0 {
 		return nil
 	}
 	return soak
