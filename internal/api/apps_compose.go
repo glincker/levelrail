@@ -895,6 +895,10 @@ func (rt *Router) promptedArgSealed(ctx context.Context, app string) func(servic
 			return false
 		}
 		ns, sk := app+"-"+serviceKey, compose.PromptedArgSecretKey(key)
+		// A name that lands in a reserved namespace must never reach the store.
+		if secrets.AppNamespace(ns) != nil {
+			return false
+		}
 		if ex, has := rt.composeSecrets.(interface {
 			Exists(ctx context.Context, serviceName, envKey string) (bool, error)
 		}); has {
