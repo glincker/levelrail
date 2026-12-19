@@ -1,5 +1,6 @@
 {
   "pressure": {
+    "cpu": "CPU",
     "disk": "磁盘",
     "memory": "内存",
     "heartbeat": "心跳",

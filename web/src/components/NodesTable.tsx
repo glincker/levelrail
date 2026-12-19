@@ -26,7 +26,7 @@ import { DeleteNodeDialog } from './DeleteNodeDialog'
 import { DrainNodeDialog } from './DrainNodeDialog'
 import { NodeCertBadge } from './NodeCertBadge'
 import { NodeNeverConnectedBadge } from './NodeNeverConnected'
-import { NodeCPUCell } from './NodeUtilizationCells'
+import { HostCPULine } from './NodeUtilizationCells'
 import { NodeTrends } from './nodes/NodeTrends'
 import { NodePressure } from './nodes/NodePressure'
 import { formatDateTime } from '@/lib/formatDate'
@@ -138,11 +138,16 @@ export function NodesTable({
         id: 'usage',
         header: t('list.usage'),
         priority: 2,
-        width: 'w-44',
+        width: 'w-64',
         cell: (node) => (
           <span className="grid min-w-0 gap-2">
-            <NodeCPUCell usage={usageByNodeId.get(node.id)} />
-            <NodePressure node={node} usage={usageByNodeId.get(node.id)} />
+            <HostCPULine usage={usageByNodeId.get(node.id)} />
+            <NodePressure
+              node={node}
+              usage={usageByNodeId.get(node.id)}
+              showCpu
+              showHeartbeat={false}
+            />
             {node.synthetic ? null : <NodeTrends nodeId={node.id} />}
           </span>
         ),
@@ -151,7 +156,7 @@ export function NodesTable({
         id: 'resources',
         header: t('list.resources'),
         priority: 3,
-        width: 'w-28',
+        width: 'w-24',
         cell: (node) => {
           const count = counts.get(node.id)
           return (
@@ -192,13 +197,17 @@ export function NodesTable({
         width: 'w-28',
         cell: (node) => (
           <span
-            className="text-xs text-muted-foreground"
+            className="flex items-center gap-1.5 text-xs text-muted-foreground"
             title={
               node.last_seen_at
                 ? formatDateTime(new Date(node.last_seen_at))
                 : t('list.never')
             }
           >
+            <span
+              aria-hidden="true"
+              className={`size-1.5 shrink-0 rounded-full ${node.status === 'online' ? 'bg-success' : 'bg-muted-foreground/50'}`}
+            />
             {formatAge(node.last_seen_at, t('list.never'))}
           </span>
         ),

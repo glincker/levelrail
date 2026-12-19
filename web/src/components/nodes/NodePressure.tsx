@@ -38,16 +38,16 @@ function PressureBar({
   const level = percent === null ? 'ok' : pressureLevel(percent)
   return (
     <div className="flex min-w-0 items-center gap-2 text-xs">
-      <span className="w-20 shrink-0 whitespace-nowrap text-muted-foreground">
+      <span className="w-14 shrink-0 whitespace-nowrap text-muted-foreground">
         {label}
       </span>
       <Progress
         value={Math.min(percent ?? 0, 100)}
         aria-label={label}
-        className={`min-w-12 flex-1 ${BAR_TONE[level]}`}
+        className={`h-1.5 min-w-10 flex-1 ${BAR_TONE[level]}`}
       />
       <span
-        className={`w-10 shrink-0 text-right tabular-nums ${TEXT_TONE[level]}`}
+        className={`w-9 shrink-0 text-right font-medium tabular-nums ${TEXT_TONE[level]}`}
       >
         {percent === null ? '-' : `${Math.round(percent)}%`}
       </span>
@@ -68,7 +68,7 @@ function HeartbeatAge({ node, nowMs }: { node: NodeResource; nowMs: number }) {
   }
   return (
     <div className="flex min-w-0 items-center gap-2 text-xs">
-      <span className="w-20 shrink-0 whitespace-nowrap text-muted-foreground">
+      <span className="w-14 shrink-0 whitespace-nowrap text-muted-foreground">
         {t('pressure.heartbeat')}
       </span>
       <span
@@ -85,22 +85,32 @@ export function NodePressure({
   node,
   usage,
   nowMs: nowOverride,
+  showHeartbeat = true,
+  showCpu = false,
 }: {
   node: NodeResource
   usage?: NodeResourceUsage
   nowMs?: number
+  showHeartbeat?: boolean
+  showCpu?: boolean
 }) {
   const { t } = useTranslation('nodePressure')
   const tick = useNow(HEARTBEAT_TICK_MS)
   const nowMs = nowOverride ?? tick
   return (
-    <div className="grid min-w-0 gap-1">
+    <div className="grid min-w-0 gap-1.5">
+      {showCpu ? (
+        <PressureBar
+          label={t('pressure.cpu')}
+          percent={usage?.cpu_percent ?? null}
+        />
+      ) : null}
       <PressureBar label={t('pressure.disk')} percent={diskPercent(usage)} />
       <PressureBar
         label={t('pressure.memory')}
         percent={memoryPercent(usage)}
       />
-      <HeartbeatAge node={node} nowMs={nowMs} />
+      {showHeartbeat ? <HeartbeatAge node={node} nowMs={nowMs} /> : null}
     </div>
   )
 }

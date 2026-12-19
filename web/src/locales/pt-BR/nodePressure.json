@@ -1,5 +1,6 @@
 {
   "pressure": {
+    "cpu": "CPU",
     "disk": "Disco",
     "memory": "Memória",
     "heartbeat": "Heartbeat",
