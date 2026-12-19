@@ -261,6 +261,10 @@ func BuildPlan(d *Discovery, o PlanOptions) *Plan {
 		seen[a.SourceID] = true
 		p.planApp(d.Platform, a, o, taken)
 	}
+	// Apps and databases share one name namespace, so planned and existing app names are taken too.
+	for n := range taken {
+		dbTaken[n] = true
+	}
 	for _, db := range d.Databases {
 		if !wanted(o.Only, db.SourceID, db.Name) {
 			continue
@@ -450,6 +454,9 @@ func (p *Plan) planDatabase(db Database, o PlanOptions, taken map[string]bool) {
 		}
 		name = uniqueName(base, taken)
 		item.Reasons = append(item.Reasons, fmt.Sprintf("name %q was taken, imported as %q", base, name))
+	} else if taken[base] {
+		name = uniqueName(base, taken)
+		item.Reasons = append(item.Reasons, fmt.Sprintf("name %q was taken by an app, imported as %q", base, name))
 	}
 	taken[name] = true
 	item.Target = name

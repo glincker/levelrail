@@ -59,8 +59,8 @@ func TestDatabaseImportAndRestore_HiddenCollisionIsGeneric(t *testing.T) {
 		}
 	}
 	err := rt.restoreDeletedDatabase(t.Context(), store.RecentlyDeleted{Name: "hidden-db", Snapshot: "{}"}, canSee)
-	var conflict interface{ Error() string }
-	if !errors.As(err, &conflict) || err == nil || strings.Contains(err.Error(), "exists again") {
-		t.Errorf("restore hidden: err = %v, want generic", err)
+	var conflict errRestoreConflict
+	if !errors.As(err, &conflict) || err.Error() != msgNameUnavailable {
+		t.Errorf("restore hidden: err = %v, want the generic conflict", err)
 	}
 }

@@ -375,7 +375,7 @@ type importApplier struct {
 	// providerRefs lets imported secrets hold provider references; only a root caller sets it.
 	providerRefs bool
 	links        map[string][]appimport.EnvLink
-	// canSee scopes collision messages to databases the caller may read; nil means unscoped.
+	// canSee scopes collision messages to databases the caller may read; nil sees nothing.
 	canSee func(string) bool
 }
 
@@ -589,6 +589,7 @@ func (a *importApplier) CreateDatabase(ctx context.Context, p platformimport.Dat
 	if err := validateDatabaseResource(res); err != nil {
 		return nil, fmt.Errorf("invalid database: %w", err)
 	}
+	defer lockAppName(p.Name)()
 	if _, err := rt.databases.GetDesiredDatabase(ctx, p.Name); err == nil {
 		return nil, errors.New(visibleOrGeneric(a.canSee, "a database with this name already exists", p.Name))
 	} else if !errors.Is(err, store.ErrDatabaseNotFound) {
@@ -601,6 +602,12 @@ func (a *importApplier) CreateDatabase(ctx context.Context, p platformimport.Dat
 	}
 	if base, reserved := rt.reservedBranchName(ctx, p.Name); reserved {
 		return nil, errors.New(visibleOrGeneric(a.canSee, "name is reserved for pull request branches of database "+base, base))
+	}
+	if err := rt.clearStaleSecretNamespace(ctx, p.Name); err != nil {
+		if errors.Is(err, errAppNameTaken) {
+			return nil, errors.New(msgNameUnavailable)
+		}
+		return nil, fmt.Errorf("clear stale secrets: %w", err)
 	}
 	projectID, err := a.projectID(ctx, p.Project)
 	if err != nil {

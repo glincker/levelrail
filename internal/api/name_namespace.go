@@ -69,9 +69,9 @@ func (rt *Router) databaseCanSee(r *http.Request) func(string) bool {
 }
 
 // visibleOrGeneric keeps a helpful message only when canSee shows the database it names; a nil
-// canSee means an unscoped caller.
+// canSee sees nothing, so an unset filter fails closed.
 func visibleOrGeneric(canSee func(string) bool, msg, name string) string {
-	if canSee != nil && !canSee(name) {
+	if canSee == nil || !canSee(name) {
 		return msgNameUnavailable
 	}
 	return msg
