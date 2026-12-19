@@ -128,11 +128,11 @@ export function LogsTab({ name, search, onSearchChange }: LogsTabProps) {
         <TabsList className="w-fit max-w-full justify-start overflow-x-auto [&>*]:shrink-0">
           <TabsTrigger value="live" className="gap-1.5">
             <TerminalGlassIcon className="size-5" aria-hidden="true" />
-            Live
+            {t('explorer.tabLive')}
           </TabsTrigger>
           <TabsTrigger value="search" className="gap-1.5">
             <SearchGlassIcon className="size-5" aria-hidden="true" />
-            Search
+            {t('explorer.tabSearch')}
           </TabsTrigger>
           <TabsTrigger value="errors" className="gap-1.5">
             <BugGlassIcon className="size-5" aria-hidden="true" />
@@ -140,7 +140,7 @@ export function LogsTab({ name, search, onSearchChange }: LogsTabProps) {
           </TabsTrigger>
           <TabsTrigger value="archive" className="gap-1.5">
             <ArchiveGlassIcon className="size-5" aria-hidden="true" />
-            Archive
+            {t('explorer.tabArchive')}
           </TabsTrigger>
           <TabsTrigger value="requests" className="gap-1.5">
             <GlobeGlassIcon className="size-5" aria-hidden="true" />
@@ -153,18 +153,18 @@ export function LogsTab({ name, search, onSearchChange }: LogsTabProps) {
             </TabsTrigger>
           ) : null}
         </TabsList>
-        {tab !== 'search' ? (
-          <SavedLogQueriesMenu
-            appName={name}
-            current={{}}
-            currentSpec={{}}
-            onApply={openSavedQuery}
-          />
-        ) : null}
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <LogsServiceSelect name={name} />
-        <AppLogBudgetField app={name} />
+        <div className="flex flex-wrap items-center gap-2">
+          <LogsServiceSelect name={name} />
+          {tab !== 'search' ? (
+            <SavedLogQueriesMenu
+              appName={name}
+              current={{}}
+              currentSpec={{}}
+              onApply={openSavedQuery}
+            />
+          ) : null}
+          <AppLogBudgetField app={name} />
+        </div>
       </div>
 
       <TabsContent value="live" className="flex-1">

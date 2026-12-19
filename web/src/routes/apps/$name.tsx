@@ -150,7 +150,13 @@ function AppDetailLayout() {
         }}
       />
       <AppPaletteActions app={app} action={action} onDeploy={setDeployTab} />
-      {isOverview ? null : <StuckPanel kind="app" name={app.name} />}
+      {isOverview ? null : (
+        <StuckPanel
+          kind="app"
+          name={app.name}
+          defaultOpen={section === 'deploys'}
+        />
+      )}
       <AppTabStrip name={app.name} />
       <Suspense fallback={<DelayedFallback />}>
         <Outlet />

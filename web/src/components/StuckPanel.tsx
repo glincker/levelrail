@@ -34,10 +34,13 @@ export function StuckPanel({
   kind,
   name,
   appName,
+  defaultOpen = true,
 }: {
   kind: StuckKind
   name: string
   appName?: string
+  // False on sub pages so the page content stays in view.
+  defaultOpen?: boolean
 }) {
   const { t } = useTranslation('fixit')
   const { data, refetch, isFetching } = useStuck(kind, name)
@@ -45,7 +48,7 @@ export function StuckPanel({
   if (!data || data.ready) {
     return null
   }
-  const open = override ?? data.stuck
+  const open = override ?? (defaultOpen && data.stuck)
   return (
     <section
       className="rounded-lg border border-border p-3 text-sm"

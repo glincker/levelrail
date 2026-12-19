@@ -308,15 +308,21 @@ function ExpiryLine({
       : isProxyManagedCert(cert)
         ? t('page.cert.renewsProxy')
         : t('page.cert.renewsAuto')
+  const dayText = days ?? certExpiryLabel(cert.not_after)
+  const full = t('page.cert.expiryLine', {
+    date: certExpiryDate(cert.not_after),
+    days: dayText,
+  })
+  // In a narrow column only the days show; the full text stays for readers and the tooltip.
   return (
     <span
       className={cn('block max-w-full truncate text-xs', daysClass(daysLeft))}
       title={`${cert.not_after}\n${renews}`}
     >
-      {t('page.cert.expiryLine', {
-        date: certExpiryDate(cert.not_after),
-        days: days ?? certExpiryLabel(cert.not_after),
-      })}
+      <span className="sr-only @xs:not-sr-only">{full}</span>
+      <span aria-hidden="true" className="@xs:hidden">
+        {dayText}
+      </span>
     </span>
   )
 }
@@ -693,7 +699,7 @@ export function DomainCertCell({
 }) {
   const effective = effectiveDomainCert(domain, cert)
   return (
-    <div className="flex w-full min-w-0 flex-col items-start gap-1">
+    <div className="@container flex w-full min-w-0 flex-col items-start gap-1">
       <CertCell domain={domain} cert={effective} />
       <ExpiryLine cert={effective} daysLeft={domain.tls_days_left} />
       <ExpiryBar cert={effective} daysLeft={domain.tls_days_left} />
