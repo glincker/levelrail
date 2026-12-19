@@ -196,7 +196,7 @@ export function InfraCanvas({
   // Lets ?tab= open the matching inspector tab.
   viewContext?: ViewContext
   // Canvas shell: an app or database click opens the resource sheet instead.
-  onOpenResource?: (node: ProjectTopologyNode) => void
+  onOpenResource?: (node: ProjectTopologyNode) => boolean | void
   // Workspace view: fills its parent instead of sizing to the graph.
   fullBleed?: boolean
   // Floating controls the host places top left (Create, full screen).
@@ -629,9 +629,10 @@ export function InfraCanvas({
     const node = nodesById.get(id)
     // A domain badge has no card to expand: one click opens its app's Domains tab.
     if (node?.kind === 'domain' && onOpenResource) {
-      openedId.current = id
-      onOpenResource(node)
-      return
+      if (onOpenResource(node) !== false) {
+        openedId.current = id
+        return
+      }
     }
     applyFocus({ id, restore: focusRef.current.restore ?? c.getView() })
     setSelectedId(id)

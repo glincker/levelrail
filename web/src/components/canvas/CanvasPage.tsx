@@ -239,15 +239,18 @@ export function CanvasPage({
   )
   const openResource = (n: ProjectTopologyNode) => {
     // A domain has no sheet of its own: it opens its app's Domains tab.
-    const ownerId =
+    const owner =
       n.kind === 'domain'
-        ? graph.edges.find((e) => e.kind === 'routing' && e.from === n.id)?.to
+        ? graph.edges
+            .filter((e) => e.kind === 'routing' && e.from === n.id)
+            .map((e) =>
+              graph.nodes.find((x) => x.id === e.to && x.kind === 'app'),
+            )
+            .find((x) => x !== undefined)
         : undefined
-    const owner = ownerId
-      ? graph.nodes.find((x) => x.id === ownerId && x.kind === 'app')
-      : undefined
-    if (n.kind === 'domain' && !owner) return
-    if (n.kind !== 'app' && n.kind !== 'database' && n.kind !== 'domain') return
+    if (n.kind === 'domain' && !owner) return false
+    if (n.kind !== 'app' && n.kind !== 'database' && n.kind !== 'domain')
+      return false
     const node =
       n.kind === 'domain' && owner
         ? { kind: 'app' as const, name: owner.label }
@@ -260,6 +263,7 @@ export function CanvasPage({
         [SHEET_PARAM]: n.kind === 'domain' ? 'domains' : sheetTabsFor(node)[0],
       }),
     })
+    return true
   }
   const review = useCanvasReview(projectId, project.name, ops)
   const databases = useDatabases()
