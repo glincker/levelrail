@@ -9,7 +9,7 @@ import { useCreateApp } from '../../queries/apps'
 import { appNetworkQueryOptions } from '../../queries/appNetwork'
 import { appUrlsQueryOptions } from '../../queries/appUrls'
 import { httpsStatusQueryOptions } from '../../queries/httpsStatus'
-import { systemDoctorQueryOptions } from '../../queries/systemDoctor'
+import { systemDoctorAttentionQueryOptions } from '../../queries/systemDoctor'
 import { FirstRunStrip } from './FirstRunStrip'
 import { useFirstAppPolling } from './useFirstAppPolling'
 
@@ -42,7 +42,7 @@ export function FirstRunStripLive({
     retry: false,
   })
   const { data: doctor } = useQuery({
-    ...systemDoctorQueryOptions(),
+    ...systemDoctorAttentionQueryOptions(),
     enabled: isRoot,
     retry: false,
   })

@@ -42,6 +42,24 @@ export const SHELL_LIVE_PATHS: ReadonlySet<string> = new Set([
   '/api/v1/users',
 ])
 
+// A caller that reads only the shell's slice wraps its fetch in asSlim; the
+// bundle's slim body for these paths is never handed to any other caller.
+const SLIM_PATHS: ReadonlySet<string> = new Set([
+  '/api/v1/apps?status=failing&limit=100',
+  '/api/v1/system/doctor',
+])
+let slimNext = false
+
+/** Runs one fetch call as a slim reader; the flag lives only for that sync call. */
+export function asSlim<T>(call: () => T): T {
+  slimNext = true
+  try {
+    return call()
+  } finally {
+    slimNext = false
+  }
+}
+
 export interface LiveEntry {
   status: number
   body: unknown
@@ -139,6 +157,8 @@ export function createShellLive(opts: Options): ShellLive {
   }
 
   const wrapped: typeof fetch = async (input, init) => {
+    const slim = slimNext
+    slimNext = false
     const method = (
       init?.method ?? (input instanceof Request ? input.method : 'GET')
     ).toUpperCase()
@@ -149,6 +169,9 @@ export function createShellLive(opts: Options): ShellLive {
     }
     const path = method === 'GET' ? localPath(input) : null
     if (!path || !SHELL_LIVE_PATHS.has(path) || !online()) {
+      return opts.base(input, init)
+    }
+    if (SLIM_PATHS.has(path) && !slim) {
       return opts.base(input, init)
     }
     if (!started) {

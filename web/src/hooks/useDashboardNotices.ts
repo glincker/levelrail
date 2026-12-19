@@ -5,7 +5,7 @@ import { useIsRoot } from './useIsRoot'
 import { isInsecureRemoteConnection } from '../lib/connection'
 import { httpsStatusQueryOptions } from '../queries/httpsStatus'
 import { nodeListQueryOptions } from '../queries/nodes'
-import { systemDoctorQueryOptions } from '../queries/systemDoctor'
+import { systemDoctorAttentionQueryOptions } from '../queries/systemDoctor'
 
 export interface DashboardNotice {
   id: string
@@ -27,7 +27,7 @@ export function useDashboardNotices(): DashboardNotice[] {
     enabled: isRoot && insecure,
   })
   const doctor = useQuery({
-    ...systemDoctorQueryOptions(),
+    ...systemDoctorAttentionQueryOptions(),
     retry: false,
     staleTime: 60_000,
   })

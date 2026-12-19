@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { isInsecureRemoteConnection } from '../../lib/connection'
 import { certificatesQueryOptions } from '../../queries/certificates'
 import { nodeListQueryOptions } from '../../queries/nodes'
-import { systemDoctorQueryOptions } from '../../queries/systemDoctor'
+import { systemDoctorAttentionQueryOptions } from '../../queries/systemDoctor'
 import { systemStatusQueryOptions } from '../../queries/systemStatus'
 import { DASHBOARD_URL_ANCHOR } from '../DashboardUrlCard'
 import { derivePlatformIssues, type PlatformIssue } from './platformIssues'
@@ -15,7 +15,7 @@ export function usePlatformIssues(): PlatformIssue[] {
   const status = useQuery({ ...systemStatusQueryOptions(), ...opts })
   const nodes = useQuery({ ...nodeListQueryOptions(), ...opts })
   const certs = useQuery({ ...certificatesQueryOptions(), ...opts })
-  const doctor = useQuery({ ...systemDoctorQueryOptions(), ...opts })
+  const doctor = useQuery({ ...systemDoctorAttentionQueryOptions(), ...opts })
   return derivePlatformIssues({
     status: status.data,
     nodes: nodes.data,

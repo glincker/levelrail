@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { createShellLive } from './shellLive'
+import { asSlim, createShellLive } from './shellLive'
 
 function bundle(entries: Record<string, unknown>): Response {
   return new Response(JSON.stringify({ entries }), {
@@ -93,5 +93,24 @@ describe('shellLive', () => {
     await offline.live.fetch('/api/v1/changelog')
     expect(direct(offline.base, '/api/v1/shell/live')).toBe(0)
     expect(direct(offline.base, '/api/v1/changelog')).toBe(1)
+  })
+
+  it('hands the slim doctor entry only to callers that ask for it', async () => {
+    const { base, live } = setup({
+      bundleRes: () =>
+        Promise.resolve(
+          bundle({
+            '/api/v1/system/doctor': {
+              status: 200,
+              body: { ok: false, checks: [] },
+            },
+          }),
+        ),
+    })
+    const full = await live.fetch('/api/v1/system/doctor')
+    expect(await full.text()).toBe('"direct"')
+    const slim = await asSlim(() => live.fetch('/api/v1/system/doctor'))
+    expect(await slim.json()).toEqual({ ok: false, checks: [] })
+    expect(direct(base, '/api/v1/system/doctor')).toBe(1)
   })
 })

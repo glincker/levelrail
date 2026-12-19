@@ -10,6 +10,9 @@ import { certExpiryLabel } from './certStatus'
 import { formatAge, formatBytes } from './format'
 import { nodeAgentAttentionItems } from './nodeAgentAttention'
 
+/** What the feed reads from a failing app, so the shell can load just that. */
+export type FailingApp = Pick<AppListEntry, 'name' | 'status'>
+
 // [current key, legacy key]. The Status page once saved silences under the
 // check code, so both stay honoured while new ones use the name.
 export function doctorSilenceKeys(
@@ -127,7 +130,7 @@ export function buildAttentionItems({
   failedDeploys = [],
   updates,
 }: {
-  apps?: AppListEntry[]
+  apps?: FailingApp[]
   nodes?: NodeResource[]
   certs?: CertificateStatus[]
   doctor?: DoctorReport

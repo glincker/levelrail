@@ -4,6 +4,7 @@
 import { queryOptions, useSuspenseQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import { DEDUPE_STALE_MS } from '../lib/queryStale'
+import { asSlim } from '../lib/shellLive'
 
 export type DoctorCheckStatus = 'ok' | 'warn' | 'fail' | 'unknown'
 
@@ -66,6 +67,26 @@ export function systemDoctorQueryOptions() {
   return queryOptions({
     queryKey: systemDoctorKeys.all,
     queryFn: fetchSystemDoctor,
+    staleTime: DEDUPE_STALE_MS,
+  })
+}
+
+/** The failing and warning checks only, which is all the shell banners read. */
+export async function fetchSystemDoctorAttention(): Promise<DoctorReport> {
+  const res = await asSlim(() => fetch('/api/v1/system/doctor'))
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `fetch system doctor failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as DoctorReport
+}
+
+export function systemDoctorAttentionQueryOptions() {
+  return queryOptions({
+    queryKey: [...systemDoctorKeys.all, 'attention'] as const,
+    queryFn: fetchSystemDoctorAttention,
     staleTime: DEDUPE_STALE_MS,
   })
 }

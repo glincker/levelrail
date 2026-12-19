@@ -256,6 +256,11 @@ func shellLiveReplay(h http.Handler, r *http.Request, path string, limit time.Du
 	if len(body) > maxBytes || !json.Valid(body) {
 		return nil, false
 	}
+	if slim, ok := shellLiveSlim[path]; ok && status == http.StatusOK {
+		if cut, ok := slim(body); ok {
+			body = cut
+		}
+	}
 	return &shellLiveEntry{Status: status, Body: json.RawMessage(body), TotalCount: header.Get("X-Total-Count")}, false
 }
 

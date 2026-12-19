@@ -14,7 +14,7 @@ import { certificatesQueryOptions } from './certificates'
 import { nodeListQueryOptions } from './nodes'
 import { assessDiskPressure } from '../lib/diskPressure'
 import { failedDeploysQueryOptions } from './failedDeploys'
-import { systemDoctorQueryOptions } from './systemDoctor'
+import { systemDoctorAttentionQueryOptions } from './systemDoctor'
 import { systemStatusQueryOptions } from './systemStatus'
 import { updatesQueryOptions } from './updates'
 
@@ -39,7 +39,7 @@ export function useAttentionItems() {
     ...certificatesQueryOptions(),
     ...opts('certificates'),
   })
-  const doctor = useQuery({ ...systemDoctorQueryOptions(), ...opts() })
+  const doctor = useQuery({ ...systemDoctorAttentionQueryOptions(), ...opts() })
   const failed = useQuery({
     ...failedDeploysQueryOptions(),
     ...opts('deploys'),

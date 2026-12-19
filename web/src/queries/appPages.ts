@@ -9,6 +9,8 @@ import {
 } from '@tanstack/react-query'
 import type { AppListEntry } from '../types/appDetail'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import type { FailingApp } from '../lib/attention'
+import { asSlim } from '../lib/shellLive'
 import { getEnvironmentScope } from '../lib/environmentScope'
 import { getProjectScope } from '../lib/projectScope'
 import { fetchInit } from '../lib/fetchPriority'
@@ -68,10 +70,11 @@ export async function fetchAppPage(
   params: AppPageParams,
   offset = 0,
   signal?: AbortSignal,
+  slim = false,
 ): Promise<AppPage> {
-  const res = await fetch(`/api/v1/apps?${pageQuery(params, offset)}`, {
-    signal,
-  })
+  const url = `/api/v1/apps?${pageQuery(params, offset)}`
+  const call = () => fetch(url, { signal })
+  const res = await (slim ? asSlim(call) : call())
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -224,8 +227,15 @@ export function failingAppsQueryOptions() {
       getEnvironmentScope(),
       getProjectScope(),
     ] as const,
-    queryFn: async () =>
-      (await fetchAppPage({ status: 'failing', limit: APP_PAGE_SIZE })).items,
+    queryFn: async (): Promise<FailingApp[]> =>
+      (
+        await fetchAppPage(
+          { status: 'failing', limit: APP_PAGE_SIZE },
+          0,
+          undefined,
+          true,
+        )
+      ).items,
     staleTime: DEDUPE_STALE_MS,
   })
 }
