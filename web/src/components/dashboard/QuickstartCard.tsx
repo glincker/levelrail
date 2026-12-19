@@ -38,6 +38,40 @@ export function QuickstartCardView({
   const { t } = useTranslation('getStarted')
   const open = data.steps.filter((s) => !s.skipped)
   const skipped = data.steps.filter((s) => s.skipped)
+  if (open.length > 0 && open.every((s) => s.done)) {
+    // Finished: one slim line, driven by state so nothing toggles or shifts.
+    return (
+      <section
+        id="quickstart"
+        aria-label={t('quickstart.title')}
+        className={cn(
+          CARD_SURFACE,
+          'flex scroll-mt-20 items-center gap-2 px-3 py-2',
+        )}
+      >
+        <CircleCheckGlassIcon
+          aria-hidden
+          className="size-5 shrink-0 text-tone-success"
+        />
+        <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
+          {t('quickstart.title')}
+        </h2>
+        <span className="text-xs text-muted-foreground tabular-nums">
+          {t('quickstart.progress', { done: data.done, total: data.total })}
+        </span>
+        <button
+          type="button"
+          aria-label={t('quickstart.dismiss')}
+          onClick={() => {
+            onAction('dismiss')
+          }}
+          className="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+        >
+          <XGlassIcon aria-hidden className="size-4.5" />
+        </button>
+      </section>
+    )
+  }
   return (
     <section
       id="quickstart"

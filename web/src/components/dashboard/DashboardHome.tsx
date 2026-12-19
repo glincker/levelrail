@@ -205,34 +205,38 @@ function StartView({
     if (to === 'more') setMoreOpen(true)
     refocus(`[data-place="${id}"]`)
   }
-  const grid = (ids: readonly WidgetId[], movable: boolean, offset = 0) => (
-    <div className="@container">
-      <div className="group/board grid items-start gap-4 @4xl:grid-cols-2">
-        {ids.map((id, index) => (
-          <div
-            key={id}
-            className={cn(
-              'min-w-0 space-y-2 empty:hidden',
-              HALF_WIDTH.includes(id)
-                ? '@4xl:group-has-[[data-quiet]]/board:col-span-2'
-                : '@4xl:col-span-2',
-            )}
-          >
-            <WidgetFrame
-              id={id}
-              index={index + offset}
-              total={offset + ids.length}
-              editing={editing}
-              onMove={movable ? move : undefined}
-              onPlace={placeCard}
+  const grid = (ids: readonly WidgetId[], movable: boolean, offset = 0) => {
+    // Dense flow pairs the half cards across a full row; a lone one spans it.
+    const halves = ids.filter((id) => HALF_WIDTH.includes(id)).length
+    return (
+      <div className="@container">
+        <div className="group/board grid grid-flow-dense items-start gap-4 @4xl:grid-cols-2">
+          {ids.map((id, index) => (
+            <div
+              key={id}
+              className={cn(
+                'min-w-0 space-y-2 empty:hidden',
+                HALF_WIDTH.includes(id) && halves > 1
+                  ? '@4xl:group-has-[[data-quiet]]/board:col-span-2'
+                  : '@4xl:col-span-2',
+              )}
             >
-              {widgets[id]}
-            </WidgetFrame>
-          </div>
-        ))}
+              <WidgetFrame
+                id={id}
+                index={index + offset}
+                total={offset + ids.length}
+                editing={editing}
+                onMove={movable ? move : undefined}
+                onPlace={placeCard}
+              >
+                {widgets[id]}
+              </WidgetFrame>
+            </div>
+          ))}
+        </div>
       </div>
-    </div>
-  )
+    )
+  }
 
   // KPIs sit first when the fleet card leads, so numbers show before any notice.
   const lead = cards.primary[0] === 'fleet' ? (['fleet'] as const) : []

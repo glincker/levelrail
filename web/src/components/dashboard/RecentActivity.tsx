@@ -94,14 +94,14 @@ function Row({ row, last }: { row: DeployRow; last: boolean }) {
         </span>
         <span
           className={cn(
-            'inline-flex items-center gap-1 text-xs font-medium [&_svg]:size-5',
+            'inline-flex shrink-0 items-center gap-1 text-xs font-medium [&_svg]:size-5',
             TONE[view.tone].text,
           )}
         >
           <span aria-hidden="true">{view.icon}</span>
           {t(`deploys.status.${row.status}`)}
         </span>
-        <span className="text-xs text-muted-foreground">
+        <span className="shrink-0 text-xs whitespace-nowrap text-muted-foreground">
           <RelativeTime at={row.at} live />
         </span>
       </Link>

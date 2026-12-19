@@ -61,7 +61,7 @@ function Kpi({
     <>
       <span className="flex items-center gap-1.5 text-xs leading-tight text-muted-foreground">
         <span className="shrink-0 [&_svg]:size-5">{icon}</span>
-        <span className="min-w-0">{label}</span>
+        <span className="min-w-0 break-words">{label}</span>
       </span>
       <span className="flex min-w-0 items-center gap-2">
         <span

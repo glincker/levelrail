@@ -183,7 +183,10 @@ export function StatusStrip({
                     className="size-4.5"
                   />
                 </PopoverTrigger>
-                <PopoverContent align="end" className="w-[min(32rem,92vw)]">
+                <PopoverContent
+                  align="end"
+                  className="max-h-(--available-height) w-[min(32rem,92vw)] overflow-y-auto"
+                >
                   <NoticeRows notices={notices} />
                 </PopoverContent>
               </Popover>
