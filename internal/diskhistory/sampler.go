@@ -2,7 +2,6 @@ package diskhistory
 
 import (
 	"context"
-	"github.com/glincker/levelrail/internal/footprint"
 	"log/slog"
 	"time"
 )
@@ -70,11 +69,18 @@ func (s *Sampler) record(ctx context.Context, now time.Time) error {
 	return s.store.Insert(ctx, sm)
 }
 
-// Run ticks at boot and then every poll until ctx ends. It returns at once; a timer drives the ticks.
+// Run ticks at boot and then every poll until ctx ends.
 func (s *Sampler) Run(ctx context.Context) {
-	footprint.After(ctx, 0, s.poll, func(ctx context.Context) {
+	t := time.NewTicker(s.poll)
+	defer t.Stop()
+	for {
 		if err := s.Tick(ctx); err != nil && ctx.Err() == nil {
 			s.logger.Warn("disk history tick failed", slog.String("error", err.Error()))
 		}
-	})
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+		}
+	}
 }
