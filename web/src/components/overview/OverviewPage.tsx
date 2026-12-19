@@ -373,9 +373,6 @@ export function OverviewPage({
             attempts={attempts}
             appDown={appIsDown(conditions, serverOutcome)}
           />
-          {main.map((id) => (
-            <Fragment key={id}>{sections[id]}</Fragment>
-          ))}
         </div>
         <div className="min-w-0 space-y-3">
           {preview}
@@ -385,6 +382,10 @@ export function OverviewPage({
           </Suspense>
         </div>
       </div>
+      {/* Below the grid so the side column never leaves an empty half beside long sections. */}
+      {main.map((id) => (
+        <Fragment key={id}>{sections[id]}</Fragment>
+      ))}
       {sheet}
     </div>
   )

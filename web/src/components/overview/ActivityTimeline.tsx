@@ -34,20 +34,20 @@ export function ActivityTimeline({
     <section aria-label={t('activityLabel')} className="space-y-2">
       <div className="flex items-center justify-between">
         <h2 className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground">
-          Activity
+          {t('activityTitle')}
         </h2>
         <Link
           to="/apps/$name/deploys"
           params={{ name: app.name }}
           className="text-xs text-primary underline-offset-2 hover:underline"
         >
-          View all activity
+          {t('activityViewAll')}
         </Link>
       </div>
       <Timeline
         items={items}
         loading={timeline.isPending}
-        emptyLabel="Nothing yet. Your first deploy will show up here."
+        emptyLabel={t('activityEmpty')}
       />
     </section>
   )
