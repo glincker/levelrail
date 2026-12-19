@@ -145,17 +145,35 @@ func (db *DB) GetPipelineRun(ctx context.Context, id string) (PipelineRun, error
 	return r, nil
 }
 
+// ErrPipelineRunPrefixAmbiguous means a short run id matched several runs.
+var ErrPipelineRunPrefixAmbiguous = errors.New("store: pipeline run prefix matches more than one run")
+
 // GetPipelineRunIDByPrefix resolves the short run id used in container and volume names.
+// Callers that clean up by prefix must keep the resource when it is ambiguous.
 func (db *DB) GetPipelineRunIDByPrefix(ctx context.Context, prefix string) (string, error) {
-	var id string
-	err := db.QueryRowContext(ctx, `SELECT id FROM pipeline_runs WHERE substr(id, 1, ?) = ? LIMIT 1`, len(prefix), prefix).Scan(&id)
-	if errors.Is(err, sql.ErrNoRows) {
-		return "", ErrPipelineRunNotFound
-	}
+	rows, err := db.QueryContext(ctx, `SELECT id FROM pipeline_runs WHERE substr(id, 1, ?) = ? LIMIT 2`, len(prefix), prefix)
 	if err != nil {
 		return "", fmt.Errorf("store: find pipeline run by prefix %q: %w", prefix, err)
 	}
-	return id, nil
+	defer func() { _ = rows.Close() }()
+	var ids []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return "", fmt.Errorf("store: find pipeline run by prefix %q: %w", prefix, err)
+		}
+		ids = append(ids, id)
+	}
+	if err := rows.Err(); err != nil {
+		return "", fmt.Errorf("store: find pipeline run by prefix %q: %w", prefix, err)
+	}
+	switch len(ids) {
+	case 0:
+		return "", ErrPipelineRunNotFound
+	case 1:
+		return ids[0], nil
+	}
+	return "", ErrPipelineRunPrefixAmbiguous
 }
 
 func (db *DB) queryPipelineRuns(ctx context.Context, where string, args ...any) ([]PipelineRun, error) {
