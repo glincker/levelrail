@@ -5,13 +5,13 @@ package clistyle
 // tokenRoleStyles is one palette per web theme id, derived from the shared tokens.
 var tokenRoleStyles = map[string]map[Role]RoleStyle{
 	"light": {
-		RoleOK:     {RGB: "005e31", C256: 23, ANSI16: 32},
-		RoleWarn:   {RGB: "814d00", C256: 94, ANSI16: 33},
-		RoleFail:   {RGB: "b00a1d", C256: 124, ANSI16: 31},
+		RoleOK:     {RGB: "006b25", C256: 22, ANSI16: 32},
+		RoleWarn:   {RGB: "994b00", C256: 94, ANSI16: 33},
+		RoleFail:   {RGB: "c20011", C256: 124, ANSI16: 31},
 		RoleHint:   {RGB: "535c66", C256: 59, ANSI16: 90},
 		RoleMuted:  {RGB: "a1a1a1", C256: 247, ANSI16: 90},
 		RoleBrand:  {RGB: "107292", C256: 24, ANSI16: 36},
-		RoleAccent: {RGB: "c97500", C256: 172, ANSI16: 93},
+		RoleAccent: {RGB: "e27300", C256: 166, ANSI16: 93},
 	},
 	"dark": {
 		RoleOK:     {RGB: "6ad895", C256: 78, ANSI16: 92},

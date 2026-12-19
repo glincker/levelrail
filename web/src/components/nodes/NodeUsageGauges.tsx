@@ -9,9 +9,9 @@ import {
 } from './pressureLevels'
 
 const STROKE: Record<PressureLevel, string> = {
-  ok: 'stroke-foreground/70',
-  warn: 'stroke-tone-warning',
-  critical: 'stroke-tone-danger',
+  ok: 'stroke-tone-success-solid',
+  warn: 'stroke-tone-warning-solid',
+  critical: 'stroke-tone-danger-solid',
 }
 
 function Gauge({ label, percent }: { label: string; percent: number | null }) {
@@ -39,10 +39,10 @@ function Gauge({ label, percent }: { label: string; percent: number | null }) {
             cy="18"
             r="15.5"
             fill="none"
-            strokeWidth="3.5"
+            strokeWidth="3"
             pathLength="100"
             strokeDasharray={percent === null ? '2 3' : undefined}
-            className="stroke-muted"
+            className="stroke-foreground/15 dark:stroke-muted"
           />
           {percent === null ? null : (
             <circle
@@ -50,7 +50,7 @@ function Gauge({ label, percent }: { label: string; percent: number | null }) {
               cy="18"
               r="15.5"
               fill="none"
-              strokeWidth="3.5"
+              strokeWidth="3"
               pathLength="100"
               strokeLinecap="round"
               strokeDasharray={`${Math.min(percent, 100)} 100`}
@@ -58,7 +58,7 @@ function Gauge({ label, percent }: { label: string; percent: number | null }) {
             />
           )}
         </svg>
-        <span className="absolute inset-0 grid place-items-center text-glinr-xs font-semibold tabular-nums">
+        <span className="absolute inset-0 grid place-items-center text-glinr-xs font-semibold text-foreground tabular-nums">
           {percent === null ? '-' : text.replace('%', '')}
         </span>
       </span>

@@ -1767,7 +1767,7 @@
   "status": {
     "success-fg": {
       "$value": {
-        "light": "oklch(0.42 0.11 155)",
+        "light": "oklch(0.45 0.15 152)",
         "dark": "oklch(0.8 0.14 155)",
         "oled": "oklch(0.8 0.14 155)"
       },
@@ -1781,7 +1781,7 @@
     },
     "success-solid": {
       "$value": {
-        "light": "oklch(0.6 0.15 155)",
+        "light": "oklch(0.62 0.19 150)",
         "dark": "oklch(0.72 0.16 155)",
         "oled": "oklch(0.72 0.16 155)"
       },
@@ -1795,7 +1795,7 @@
     },
     "success-soft": {
       "$value": {
-        "light": "oklch(0.6 0.15 155 / 12%)",
+        "light": "oklch(0.62 0.19 150 / 14%)",
         "dark": "oklch(0.72 0.16 155 / 16%)",
         "oled": "oklch(0.72 0.16 155 / 18%)"
       },
@@ -1809,7 +1809,7 @@
     },
     "success-border": {
       "$value": {
-        "light": "oklch(0.6 0.15 155 / 28%)",
+        "light": "oklch(0.62 0.19 150 / 36%)",
         "dark": "oklch(0.72 0.16 155 / 30%)",
         "oled": "oklch(0.72 0.16 155 / 30%)"
       },
@@ -1823,7 +1823,7 @@
     },
     "warning-fg": {
       "$value": {
-        "light": "oklch(0.47 0.11 70)",
+        "light": "oklch(0.5 0.14 62)",
         "dark": "oklch(0.84 0.13 80)",
         "oled": "oklch(0.84 0.13 80)"
       },
@@ -1837,7 +1837,7 @@
     },
     "warning-solid": {
       "$value": {
-        "light": "oklch(0.64 0.15 65)",
+        "light": "oklch(0.67 0.18 60)",
         "dark": "oklch(0.78 0.15 75)",
         "oled": "oklch(0.78 0.15 75)"
       },
@@ -1851,7 +1851,7 @@
     },
     "warning-soft": {
       "$value": {
-        "light": "oklch(0.64 0.15 65 / 12%)",
+        "light": "oklch(0.67 0.18 60 / 15%)",
         "dark": "oklch(0.78 0.15 75 / 16%)",
         "oled": "oklch(0.78 0.15 75 / 18%)"
       },
@@ -1865,7 +1865,7 @@
     },
     "warning-border": {
       "$value": {
-        "light": "oklch(0.64 0.15 65 / 28%)",
+        "light": "oklch(0.67 0.18 60 / 40%)",
         "dark": "oklch(0.78 0.15 75 / 30%)",
         "oled": "oklch(0.78 0.15 75 / 30%)"
       },
@@ -1879,7 +1879,7 @@
     },
     "danger-fg": {
       "$value": {
-        "light": "oklch(0.48 0.19 25)",
+        "light": "oklch(0.5 0.22 25)",
         "dark": "oklch(0.81 0.13 25)",
         "oled": "oklch(0.81 0.13 25)"
       },
@@ -1893,7 +1893,7 @@
     },
     "danger-solid": {
       "$value": {
-        "light": "oklch(0.57 0.21 25)",
+        "light": "oklch(0.6 0.23 25)",
         "dark": "oklch(0.68 0.19 25)",
         "oled": "oklch(0.68 0.19 25)"
       },
@@ -1907,7 +1907,7 @@
     },
     "danger-soft": {
       "$value": {
-        "light": "oklch(0.57 0.21 25 / 12%)",
+        "light": "oklch(0.6 0.23 25 / 13%)",
         "dark": "oklch(0.68 0.19 25 / 16%)",
         "oled": "oklch(0.68 0.19 25 / 18%)"
       },
@@ -1921,7 +1921,7 @@
     },
     "danger-border": {
       "$value": {
-        "light": "oklch(0.57 0.21 25 / 28%)",
+        "light": "oklch(0.6 0.23 25 / 36%)",
         "dark": "oklch(0.68 0.19 25 / 30%)",
         "oled": "oklch(0.68 0.19 25 / 30%)"
       },
