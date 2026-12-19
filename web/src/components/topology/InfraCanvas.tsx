@@ -1004,7 +1004,12 @@ export function InfraCanvas({
                 selected={n.id === selectedId}
                 focused={spotlightId === n.id}
                 quietAlert={denseFail}
-                active={activeResource === `${n.kind}:${n.label}`}
+                active={
+                  activeResource ===
+                  (n.kind === 'node'
+                    ? `server:${n.id.replace(/^node:/, '')}`
+                    : `${n.kind}:${n.label}`)
+                }
                 selectedTrayId={selectedId}
                 onSelect={selectCard}
                 onMove={locked ? noopMove : c.moveNode}
@@ -1054,6 +1059,18 @@ export function InfraCanvas({
                         {n.kind === 'domain' && popped.has(n.id)
                           ? popAction(n.id, true)
                           : null}
+                        {n.kind === 'node' && onOpenResource ? (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              openedId.current = n.id
+                              onOpenResource(n)
+                            }}
+                          >
+                            {t('focus.open')}
+                          </Button>
+                        ) : null}
                         {nodeActions?.(n)}
                       </>
                     }

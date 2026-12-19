@@ -358,7 +358,8 @@
     "server": {
       "noApps": "此服务器上没有运行任何应用。",
       "settingsHint": "服务器设置、标签和维护位于服务器页面。",
-      "openSettings": "打开服务器设置"
+      "openSettings": "打开服务器设置",
+      "notFound": "此服务器不在节点列表中。"
     }
   },
   "snapshot": {

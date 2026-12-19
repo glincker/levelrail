@@ -16,6 +16,7 @@ import {
   sheetTabsFor,
   type SheetTab,
 } from './resourceSheetTabs'
+import { useNodeListOptional } from '../../queries/nodes'
 import { ServerSheetBody } from './ServerSheetBody'
 import { SheetTabBar } from './SheetTabBar'
 import { ResourceDock, type DockEntry } from './ResourceDock'
@@ -161,8 +162,10 @@ function SheetFrame({
   onTab,
   onClose,
   stack,
+  title,
   children,
 }: {
+  title?: string
   node: ContextNode
   tabs: SheetTab[]
   active: SheetTab
@@ -174,8 +177,8 @@ function SheetFrame({
   const key = formatNode(node)
   return (
     <ResourceDock
-      title={node.name}
-      entries={stack?.entries ?? [{ key, label: node.name }]}
+      title={title ?? node.name}
+      entries={stack?.entries ?? [{ key, label: title ?? node.name }]}
       activeKey={key}
       onPick={stack?.onPick ?? (() => undefined)}
       pinned={stack?.pinned ?? false}
@@ -249,6 +252,8 @@ function ServerSheet({
   stack,
 }: SheetProps & { node: ContextNode }) {
   const active = parseSheetTab(node, tab)
+  const { data: nodes } = useNodeListOptional()
+  const title = nodes?.find((n) => n.id === node.name)?.name
   return (
     <SheetFrame
       node={node}
@@ -257,8 +262,9 @@ function ServerSheet({
       onTab={onTab}
       onClose={onClose}
       stack={stack}
+      title={title}
     >
-      <ServerSheetBody name={node.name} tab={active} />
+      <ServerSheetBody id={node.name} tab={active} />
     </SheetFrame>
   )
 }
@@ -293,6 +299,7 @@ export function ResourceSheetHost() {
   const [pins, setPins] = useState<ContextNode[]>([])
   // Last tab per node, so switching between pinned sheets keeps each place.
   const tabs = useRef(new Map<string, SheetTab>())
+  const { data: serverNodes } = useNodeListOptional()
   if (!node) return null
   const key = formatNode(node)
   const sheet =
@@ -317,7 +324,10 @@ export function ResourceSheetHost() {
   const stack: SheetStack = {
     entries: [...pins, ...(isPinned ? [] : [node])].map((n) => ({
       key: formatNode(n),
-      label: n.name,
+      label:
+        n.kind === 'server'
+          ? (serverNodes?.find((x) => x.id === n.name)?.name ?? n.name)
+          : n.name,
     })),
     pinned: isPinned,
     canPin: pins.length < MAX_PINNED_SHEETS,

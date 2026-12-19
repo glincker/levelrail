@@ -3,6 +3,7 @@ import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import { formatNode } from '../../lib/viewContext'
 import { useAppListOptional } from '../../queries/apps'
 import { useNodeListOptional } from '../../queries/nodes'
+import { Skeleton } from '@/components/ui/skeleton'
 import { NodeCapacityCard } from '../nodes/NodeCapacityCard'
 import { NODE_PARAM, SHEET_PARAM, type SheetTab } from './resourceSheetTabs'
 
@@ -44,18 +45,24 @@ function AppsOnServer({ nodeId }: { nodeId: string }) {
   )
 }
 
-// The sheet is keyed by server name, so the id for the capacity and node routes comes from the node list.
+// The sheet is keyed by node id, so a stale or unknown id shows a not found note.
 export function ServerSheetBody({
-  name,
+  id: nodeId,
   tab,
 }: {
-  name: string
+  id: string
   tab: SheetTab
 }) {
   const t = useUntypedNamespaceT('canvas')
-  const { data: nodes } = useNodeListOptional()
-  const nodeId = nodes?.find((n) => n.name === name)?.id
-  if (!nodeId) return null
+  const { data: nodes, isPending } = useNodeListOptional()
+  if (isPending) return <Skeleton className="m-3 h-40" aria-hidden="true" />
+  if (!nodes?.some((n) => n.id === nodeId)) {
+    return (
+      <p className="p-4 text-sm text-muted-foreground">
+        {t('sheet.server.notFound')}
+      </p>
+    )
+  }
   if (tab === 'apps') {
     return (
       <div className="p-3">

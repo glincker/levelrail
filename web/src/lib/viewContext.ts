@@ -53,6 +53,8 @@ export function dashboardPathFor(ctx: ViewContext): string | undefined {
   const node = parseNode(ctx.node)
   // A group frame has no dashboard page.
   if (!node || node.kind === 'group') return undefined
+  // A server is keyed by node id and has no tab routes.
+  if (node.kind === 'server') return `/nodes/${encodeURIComponent(node.name)}`
   const base = `/${node.kind === 'app' ? 'apps' : 'databases'}/${encodeURIComponent(node.name)}`
   const tab = normalizeViewContext(ctx).tab
   return tab ? `${base}/${tab}` : base
@@ -79,7 +81,11 @@ export function canvasSelection(
   const n = normalizeViewContext(ctx)
   // Groups focus the camera, they are not an inspector selection.
   if (parseNode(n.node)?.kind === 'group') return undefined
-  return n.node ? { nodeId: n.node, tab: n.tab } : undefined
+  const parsed = parseNode(n.node)
+  if (!parsed) return undefined
+  // Topology ids for servers are node:<id>, the context keeps server:<id>.
+  const nodeId = parsed.kind === 'server' ? `node:${parsed.name}` : n.node
+  return nodeId ? { nodeId, tab: n.tab } : undefined
 }
 
 export function rowAnchorId(n: ContextNode): string {

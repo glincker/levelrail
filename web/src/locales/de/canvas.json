@@ -363,7 +363,8 @@
     "server": {
       "noApps": "Auf diesem Server laufen keine Apps.",
       "settingsHint": "Servereinstellungen, Labels und Wartung findest du auf der Serverseite.",
-      "openSettings": "Servereinstellungen öffnen"
+      "openSettings": "Servereinstellungen öffnen",
+      "notFound": "Dieser Server ist nicht in der Knotenliste."
     }
   },
   "snapshot": {

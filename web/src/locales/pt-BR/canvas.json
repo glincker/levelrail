@@ -366,7 +366,8 @@
     "server": {
       "noApps": "Nenhum app roda neste servidor.",
       "settingsHint": "Ajustes, rótulos e manutenção do servidor ficam na página do servidor.",
-      "openSettings": "Abrir ajustes do servidor"
+      "openSettings": "Abrir ajustes do servidor",
+      "notFound": "Este servidor não está na lista de nós."
     }
   },
   "snapshot": {

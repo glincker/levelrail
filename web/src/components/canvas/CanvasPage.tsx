@@ -260,7 +260,7 @@ export function CanvasPage({
       n.kind === 'domain' && owner
         ? { kind: 'app' as const, name: owner.label }
         : n.kind === 'node'
-          ? { kind: 'server' as const, name: n.label }
+          ? { kind: 'server' as const, name: n.id.replace(/^node:/, '') }
           : { kind: n.kind as 'app' | 'database', name: n.label }
     void navigate({
       to: '.',

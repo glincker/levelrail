@@ -366,7 +366,8 @@
     "server": {
       "noApps": "Aucune app ne tourne sur ce serveur.",
       "settingsHint": "Les réglages, étiquettes et la maintenance du serveur sont sur sa page.",
-      "openSettings": "Ouvrir les réglages du serveur"
+      "openSettings": "Ouvrir les réglages du serveur",
+      "notFound": "Ce serveur n'est pas dans la liste des nœuds."
     }
   },
   "snapshot": {

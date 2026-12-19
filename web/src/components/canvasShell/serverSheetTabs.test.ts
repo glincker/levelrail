@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { opensSheet } from '../../lib/canvasFocus'
-import { parseNode } from '../../lib/viewContext'
+import {
+  canvasSelection,
+  dashboardPathFor,
+  parseNode,
+} from '../../lib/viewContext'
 import { parseSheetTab, sheetTabsFor } from './resourceSheetTabs'
 
 describe('server sheet', () => {
@@ -11,9 +14,8 @@ describe('server sheet', () => {
     expect(parseSheetTab(node!, 'nope')).toBe('overview')
   })
 
-  it('opens a sheet for topology server nodes', () => {
-    expect(opensSheet({ id: 'node:n1', kind: 'node', label: 'edge-1' })).toBe(
-      true,
-    )
+  it('links a server to its node page and selects its topology card', () => {
+    expect(dashboardPathFor({ node: 'server:n1' })).toBe('/nodes/n1')
+    expect(canvasSelection({ node: 'server:n1' })?.nodeId).toBe('node:n1')
   })
 })

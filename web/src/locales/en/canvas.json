@@ -363,7 +363,8 @@
     "server": {
       "noApps": "No apps run on this server.",
       "settingsHint": "Server settings, labels and maintenance live on the server page.",
-      "openSettings": "Open server settings"
+      "openSettings": "Open server settings",
+      "notFound": "This server is not in the node list."
     }
   },
   "snapshot": {
