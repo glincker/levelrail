@@ -28,7 +28,7 @@ export function AlertsCard({ status }: { status: FwStatus }) {
 
   return (
     <Card className="min-w-0">
-      <CardHeader className="border-b">
+      <CardHeader>
         <CardTitle>{t('alerts.title')}</CardTitle>
       </CardHeader>
       <CardContent>

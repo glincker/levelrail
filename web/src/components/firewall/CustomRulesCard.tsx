@@ -108,7 +108,7 @@ export function CustomRulesCard({
 
   return (
     <Card className="min-w-0">
-      <CardHeader className="border-b">
+      <CardHeader>
         <CardTitle>{t('rules.customTitle')}</CardTitle>
         <CardDescription>{t('rules.customHelp')}</CardDescription>
         <div data-slot="card-action">

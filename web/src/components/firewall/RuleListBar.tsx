@@ -112,7 +112,7 @@ export function RuleListBar({
         <div
           role="region"
           aria-label={t('list.barLabel')}
-          className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 py-1.5"
+          className="flex flex-wrap items-center gap-2 rounded-lg bg-muted/40 px-3 py-1.5"
         >
           <span className="text-sm font-medium" role="status">
             {t('list.selected', { count })}

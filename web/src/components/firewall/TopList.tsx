@@ -38,7 +38,7 @@ export function TopList({
   const { t } = useTranslation('firewall')
   return (
     <Card className={cn('min-w-0', className)}>
-      <CardHeader className="border-b">
+      <CardHeader>
         <CardTitle>{title}</CardTitle>
         {action ? <div data-slot="card-action">{action}</div> : null}
       </CardHeader>
@@ -104,7 +104,7 @@ export function TopListSkeleton({
 }) {
   return (
     <Card aria-hidden="true" className={cn('min-w-0', className)}>
-      <CardHeader className="border-b">
+      <CardHeader>
         <Skeleton className="h-4 w-28" />
       </CardHeader>
       <CardContent className="px-2">

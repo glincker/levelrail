@@ -216,7 +216,7 @@ export function BansTable({
 
   return (
     <Card className="min-w-0">
-      <CardHeader className="border-b">
+      <CardHeader>
         <CardTitle>{t('bans.title')}</CardTitle>
         <CardDescription>{retention ?? t('bans.description')}</CardDescription>
       </CardHeader>

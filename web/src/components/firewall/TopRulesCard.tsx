@@ -27,7 +27,7 @@ export function TopRulesCard({
     .slice(0, MAX_ROWS)
   return (
     <Card className="min-w-0">
-      <CardHeader className="border-b">
+      <CardHeader>
         <CardTitle>{t('rules.title')}</CardTitle>
         <div data-slot="card-action">
           <Button type="button" size="xs" variant="ghost" onClick={onOpenRules}>

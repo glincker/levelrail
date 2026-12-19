@@ -91,7 +91,7 @@ export function IpListCard({
 
   return (
     <Card className="min-w-0">
-      <CardHeader className="border-b">
+      <CardHeader>
         <CardTitle>
           {block ? t('ipList.blockTitle') : t('ipList.bypassTitle')}
         </CardTitle>
