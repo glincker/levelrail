@@ -167,59 +167,6 @@ func (rt *Router) holdIfProtected(ctx context.Context, name string, hr deploy.He
 	return true, http.StatusAccepted, fmt.Sprintf("held: environment %q is protected, the deploy awaits approval %s\n", env.Name, id)
 }
 
-// holdIfSiblingGated parks a services fan-out push when any other service of the
-// app sits in a frozen or protected environment, since only the owner row was gated.
-// The hold is recorded under name so the approved replay fans out again.
-func (rt *Router) holdIfSiblingGated(ctx context.Context, name string, hr deploy.HeldRequest, image, source string, actor ApprovalActor) (handled bool, status int, msg string) {
-	if rt.gitSources == nil || rt.apps == nil {
-		return false, 0, ""
-	}
-	gs, err := rt.gitSources.GetGitSource(ctx, name)
-	if err != nil || len(gs.Services) == 0 {
-		return false, 0, ""
-	}
-	appName := name
-	if owner, err := rt.apps.GetDesiredService(ctx, name); err == nil && owner.AppID != "" {
-		appName = owner.AppID
-	}
-	for _, sib := range specServiceNames(appName, "", gs.Services) {
-		if sib == name {
-			continue
-		}
-		if _, err := rt.apps.GetDesiredService(ctx, sib); err != nil {
-			continue
-		}
-		if rt.deploySafety != nil && freezeOverrideNoteFrom(ctx) == "" {
-			fs, err := deploy.CheckFreeze(ctx, rt.deploySafety, sib, time.Now())
-			if err == nil && fs.Frozen {
-				id, herr := deploy.HoldDeploy(ctx, rt.deploySafety, name, image, source, hr, fs)
-				if herr != nil {
-					rt.logger.Error("api: hold frozen sibling deploy failed", slog.String("name", name), slog.String("error", herr.Error()))
-					return true, http.StatusServiceUnavailable, "deferred: the deploy could not be held for a frozen service, retry later\n"
-				}
-				return true, http.StatusAccepted, fmt.Sprintf("held: service %q is frozen, deploy %s will run when the window ends\n", sib, id)
-			}
-		}
-		env, protected, err := rt.protectedEnvironmentOf(ctx, sib)
-		if err != nil {
-			rt.logger.Error("api: check sibling environment protection failed", slog.String("name", sib), slog.String("error", err.Error()))
-			return true, http.StatusServiceUnavailable, "deferred: environment protection could not be checked, retry later\n"
-		}
-		if !protected {
-			continue
-		}
-		rt.supersedeHeldDeploys(ctx, name)
-		hr.BuildSettings = rt.snapshotBuildSettings(ctx, name)
-		id, err := rt.HoldForApproval(ctx, env, name, image, source, hr, actor)
-		if err != nil {
-			rt.logger.Error("api: hold protected sibling deploy failed", slog.String("name", name), slog.String("error", err.Error()))
-			return true, http.StatusServiceUnavailable, "deferred: the deploy could not be parked for approval, retry later\n"
-		}
-		return true, http.StatusAccepted, fmt.Sprintf("held: environment %q is protected, the deploy awaits approval %s\n", env.Name, id)
-	}
-	return false, 0, ""
-}
-
 // supersedeHeldDeploys expires pending replay approvals for name so only the
 // newest hold stays decidable.
 func (rt *Router) supersedeHeldDeploys(ctx context.Context, name string) {

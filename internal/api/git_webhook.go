@@ -456,9 +456,6 @@ func (rt *Router) deployReleaseTag(ctx context.Context, name string, gs store.Gi
 	if handled, status, hmsg := rt.holdIfProtected(ctx, name, tagReq, name+":"+label, store.DeployAttemptSourceWebhook, SystemApprovalActor); handled {
 		return status, hmsg
 	}
-	if handled, status, hmsg := rt.holdIfSiblingGated(ctx, name, tagReq, name+":"+label, store.DeployAttemptSourceWebhook, SystemApprovalActor); handled {
-		return status, hmsg
-	}
 	queued, msg, release := rt.queueIfBusy(ctx, name, gs, deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: ref, CommitLabel: label}, name+":"+label)
 	defer release()
 	if queued {
@@ -560,6 +557,16 @@ func (rt *Router) deployFromGitSourceInner(ctx context.Context, name string, gs 
 		appName := existing.AppID
 		if appName == "" {
 			appName = name
+		}
+		if reason := rt.siblingRefusal(ctx, name, appName, existing.EnvironmentID, gs); reason != "" {
+			rt.logger.Warn("api: git push webhook: services deploy refused", slog.String("name", name), slog.String("reason", reason))
+			_, _, finishRefused, _ := rt.beginBuildDeployAttempt(ctx, deploy.Request{
+				ServiceName: name,
+				CommitSHA:   commitLabel,
+				ImageRepo:   rt.ownImageRepo(ctx, name, existing.Image),
+			}, *existing, source, "")
+			finishRefused(errors.New(reason))
+			return http.StatusConflict, reason + "\n"
 		}
 		failed, warnings := rt.deployServicesSpecFanout(ctx, appName, gs, sourceDir, commitLabel)
 		status := http.StatusOK
@@ -879,4 +886,37 @@ func verifyGitPushWebhookAuth(secret string, body []byte, header http.Header) bo
 		}
 	}
 	return webhook.VerifySignature([]byte(secret), body, header.Get(webhook.HeaderHubSignature))
+}
+
+// siblingRefusal fails closed before a services fan-out: a sibling in another
+// environment or a frozen one is never covered by the owner row's gates.
+func (rt *Router) siblingRefusal(ctx context.Context, owner, appName, ownerEnv string, gs store.GitSource) string {
+	if rt.apps == nil {
+		return ""
+	}
+	for _, sib := range specServiceNames(appName, "", gs.Services) {
+		if sib == owner {
+			continue
+		}
+		row, err := rt.apps.GetDesiredService(ctx, sib)
+		if errors.Is(err, store.ErrServiceNotFound) {
+			continue
+		}
+		if err != nil || row == nil {
+			return fmt.Sprintf("service %q could not be checked before deploying %q, retry later", sib, owner)
+		}
+		if row.EnvironmentID != ownerEnv {
+			return fmt.Sprintf("service %q is in a different environment than %q; move them together before deploying by push", sib, owner)
+		}
+		if rt.deploySafety != nil {
+			fs, err := deploy.CheckFreeze(ctx, rt.deploySafety, sib, time.Now())
+			if err != nil {
+				return fmt.Sprintf("service %q could not be checked for a freeze, retry later", sib)
+			}
+			if fs.Frozen {
+				return fmt.Sprintf("service %q is frozen", sib)
+			}
+		}
+	}
+	return ""
 }
