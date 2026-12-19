@@ -1268,7 +1268,8 @@
     "emptyHeadline": "Build off this server",
     "emptyHelper": "Add a laptop or spare machine",
     "addAnother": "Add another builder",
-    "noBuildYet": "No builds yet"
+    "noBuildYet": "No builds yet",
+    "loadFailed": "Could not load builders."
   },
   "installAgent": {
     "title": "Run builds and apps on another machine",

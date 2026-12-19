@@ -1937,9 +1937,5 @@
       "drift": "Desvios abertos: {{count}}"
     },
     "loadError": "Não foi possível carregar o status dos hubs. Mostrando apenas a lista."
-  },
-  "loadRetry": {
-    "failed": "Não foi possível carregar os builders.",
-    "retry": "Tentar novamente"
   }
 }

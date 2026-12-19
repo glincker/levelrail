@@ -1253,7 +1253,8 @@
     "emptyHeadline": "このサーバーの外でビルド",
     "emptyHelper": "ノート PC や余っているマシンを追加",
     "addAnother": "別のビルダーを追加",
-    "noBuildYet": "ビルドはまだありません"
+    "noBuildYet": "ビルドはまだありません",
+    "loadFailed": "ビルダーを読み込めませんでした。"
   },
   "installAgent": {
     "title": "別のマシンでビルドとアプリを実行する",

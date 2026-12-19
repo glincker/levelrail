@@ -1,4 +1,4 @@
-import { useSuspenseInfiniteQuery } from '@tanstack/react-query'
+import { useQueryClient, useSuspenseInfiniteQuery } from '@tanstack/react-query'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import {
   useCallback,
@@ -341,7 +341,7 @@ export function NodeListView({
           addOpen={builderOpen}
           onAddOpenChange={setBuilderOpen}
         />
-        <NodeCertificatesCard />
+        <NodeCertificatesCard hasRemote={!solo} />
       </div>
       <PendingJoinTokensCard />
       <NodeVersionSkewCard />
@@ -420,6 +420,11 @@ export function NodeListPage() {
 
 export function NodeListPending() {
   const { t } = useTranslation('nodes')
+  // The companion slot is reserved only when the cached list was a lone local server.
+  const cached = useQueryClient().getQueryData(nodePagesQueryOptions().queryKey)
+  const cachedNodes = cached?.pages.flatMap((p) => p.items) ?? []
+  const likelySolo =
+    cachedNodes.length > 0 && cachedNodes.every((n) => n.is_local)
   return (
     <div className={PAGE_WRAPPER}>
       <PageBanner
@@ -428,15 +433,23 @@ export function NodeListPending() {
         descriptionKey="nodes:banner.description"
         size="compact"
       />
-      <div className="grid items-stretch gap-(--glinr-page-gap) @5xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div
+        className={
+          likelySolo
+            ? 'grid items-stretch gap-(--glinr-page-gap) @5xl:grid-cols-[minmax(0,1fr)_22rem]'
+            : undefined
+        }
+      >
         <DataTableCard title={t('list.cardTitle')}>
           <ListHeader />
           <RowSkeleton />
         </DataTableCard>
-        <div
-          aria-hidden="true"
-          className="hidden rounded-(--glinr-radius-card) bg-muted/30 @5xl:block"
-        />
+        {likelySolo ? (
+          <div
+            aria-hidden="true"
+            className="hidden rounded-(--glinr-radius-card) bg-muted/30 @5xl:block"
+          />
+        ) : null}
       </div>
     </div>
   )

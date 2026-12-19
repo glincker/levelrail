@@ -1268,7 +1268,8 @@
     "emptyHeadline": "Außerhalb dieses Servers bauen",
     "emptyHelper": "Einen Laptop oder eine freie Maschine hinzufügen",
     "addAnother": "Weiteren Builder hinzufügen",
-    "noBuildYet": "Noch keine Builds"
+    "noBuildYet": "Noch keine Builds",
+    "loadFailed": "Builder konnten nicht geladen werden."
   },
   "installAgent": {
     "title": "Builds und Apps auf einem anderen Rechner ausführen",

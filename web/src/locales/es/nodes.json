@@ -1265,10 +1265,12 @@
     },
     "countLabel_one": "{{count}} compilador",
     "countLabel_other": "{{count}} compiladores",
+    "countLabel_many": "{{count}} de compiladores",
     "emptyHeadline": "Compila fuera de este servidor",
     "emptyHelper": "Añade un portátil o una máquina libre",
     "addAnother": "Añadir otro compilador",
-    "noBuildYet": "Aún no hay compilaciones"
+    "noBuildYet": "Aún no hay compilaciones",
+    "loadFailed": "No se pudieron cargar los compiladores."
   },
   "installAgent": {
     "title": "Ejecuta compilaciones y apps en otra máquina",

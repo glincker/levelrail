@@ -1253,7 +1253,8 @@
     "emptyHeadline": "在此服务器之外构建",
     "emptyHelper": "添加一台笔记本或闲置机器",
     "addAnother": "再添加一个构建器",
-    "noBuildYet": "还没有构建"
+    "noBuildYet": "还没有构建",
+    "loadFailed": "无法加载构建器。"
   },
   "installAgent": {
     "title": "在另一台机器上运行构建和应用",

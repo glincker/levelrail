@@ -37,17 +37,21 @@ const STATE_VARIANT: Record<
 }
 
 // Hidden for a fleet with no remote nodes and no CA row to show.
-export function NodeCertificatesCard() {
+export function NodeCertificatesCard({
+  hasRemote = false,
+}: Readonly<{ hasRemote?: boolean }>) {
   const { t } = useTranslation('nodes')
   const { data, isPending } = useNodeCertFleet()
   const renew = useBulkRenewNodeCerts()
   const [preview, setPreview] = useState<NodeCertBulkRenew | null>(null)
   // Reserve the slot while loading so the row beside it does not reflow.
   if (isPending) {
+    // A single server fleet has no certificates, so it gets no placeholder flash.
+    if (!hasRemote) return null
     return (
       <div
         aria-hidden="true"
-        className="h-32 rounded-(--glinr-radius-card) bg-muted/30 motion-safe:animate-pulse"
+        className="min-h-44 self-stretch rounded-(--glinr-radius-card) bg-muted/30 motion-safe:animate-pulse"
       />
     )
   }

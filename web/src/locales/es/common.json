@@ -1927,9 +1927,5 @@
       "drift": "Desviaciones abiertas: {{count}}"
     },
     "loadError": "No se pudo cargar el estado de los hubs. Solo se muestra la lista."
-  },
-  "loadRetry": {
-    "failed": "No se pudieron cargar los compiladores.",
-    "retry": "Reintentar"
   }
 }

@@ -1283,7 +1283,8 @@
     "emptyHeadline": "Compilez hors de ce serveur",
     "emptyHelper": "Ajoutez un portable ou une machine libre",
     "addAnother": "Ajouter un autre builder",
-    "noBuildYet": "Aucun build pour l’instant"
+    "noBuildYet": "Aucun build pour l’instant",
+    "loadFailed": "Impossible de charger les builders."
   },
   "installAgent": {
     "title": "Exécuter des builds et des apps sur une autre machine",

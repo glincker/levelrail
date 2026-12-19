@@ -1283,7 +1283,8 @@
     "emptyHeadline": "Compile fora deste servidor",
     "emptyHelper": "Adicione um notebook ou uma máquina sobrando",
     "addAnother": "Adicionar outro builder",
-    "noBuildYet": "Nenhum build ainda"
+    "noBuildYet": "Nenhum build ainda",
+    "loadFailed": "Não foi possível carregar os builders."
   },
   "installAgent": {
     "title": "Execute builds e apps em outra máquina",

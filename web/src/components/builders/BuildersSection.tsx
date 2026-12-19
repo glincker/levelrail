@@ -23,7 +23,7 @@ export function BuildersSection({
 }> = {}) {
   const { t } = useTranslation('nodes')
   const { t: tc } = useTranslation('common')
-  const { data, isPending, isError, refetch } = useBuilders()
+  const { data, isPending, isError, isFetching, refetch } = useBuilders()
   const builders = data?.builders ?? []
   const [innerOpen, setInnerOpen] = useState(false)
   const [loaded, setLoaded] = useState(false)
@@ -61,15 +61,16 @@ export function BuildersSection({
       {isError && builders.length === 0 ? (
         <div className="flex h-24 items-center gap-3 rounded-(--glinr-radius-card) bg-muted/30 px-4 text-sm text-muted-foreground">
           <span className="min-w-0 flex-1 truncate">
-            {tc('loadRetry.failed')}
+            {t('builders.loadFailed')}
           </span>
           <Button
             type="button"
             variant="outline"
             size="sm"
+            disabled={isFetching}
             onClick={() => void refetch()}
           >
-            {tc('loadRetry.retry')}
+            {tc('actions.retry')}
           </Button>
         </div>
       ) : (
