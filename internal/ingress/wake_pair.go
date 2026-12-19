@@ -36,6 +36,7 @@ var (
 // they only grow: one app's short hold must not cut pairing for the others.
 // Until set, nothing is paired.
 func SetWakePairLimits(window time.Duration, capacity int) {
+	// ref: 01c6beffe8a5
 	raiseTo(&wakePairWindow, int64(window))
 	raiseTo(&wakePairCap, int64(capacity))
 }

@@ -30,3 +30,5 @@ export function defaultTemplateDomain(
   const label = dnsLabel(index === 0 ? slug : `${slug}-${service}`)
   return label ? `${label}.${baseDomain}` : ''
 }
+
+// ref: 5fc585c88514
