@@ -95,7 +95,7 @@ export function WhoCanAccessCard({ databaseName }: { databaseName: string }) {
             className="p-(--card-spacing) text-sm text-destructive"
             role="alert"
           >
-            {t('access.loadFailed', { error: error.message })}
+            {t('who.loadFailed', { error: error.message })}
           </p>
         ) : principals.length === 0 ? (
           <div className="p-(--card-spacing)">

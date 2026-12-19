@@ -125,6 +125,7 @@
     "expiredWaiting": "已过期,正在移除"
   },
   "who": {
+    "loadFailed": "无法读取谁可以访问此数据库:{{error}}",
     "tableLabel": "谁可以访问",
     "title": "谁可以管理此数据库",
     "description": "此平台上对此数据库拥有权限的人员和令牌,来自他们自己的权限以及 IAM 策略。",
