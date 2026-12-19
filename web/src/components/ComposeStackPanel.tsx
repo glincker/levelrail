@@ -177,28 +177,26 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
               : null}
           </>
         }
-        actions={
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={redeploy.isPending}
-              onClick={() => {
-                runRedeploy()
-              }}
-            >
-              <RotateCwGlassIcon size="1.4em" />
-              {t('stack.redeployAll')}
-            </Button>
-            <ComposeRollbackDialog
-              appId={data.app_id}
-              currentRevision={data.revision}
-            />
-            <ComposeDownDialog appId={data.app_id} />
-          </div>
-        }
       >
+        <div className="flex flex-wrap gap-2 border-b border-border p-(--glinr-card-pad)">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={redeploy.isPending}
+            onClick={() => {
+              runRedeploy()
+            }}
+          >
+            <RotateCwGlassIcon size="1.4em" />
+            {t('stack.redeployAll')}
+          </Button>
+          <ComposeRollbackDialog
+            appId={data.app_id}
+            currentRevision={data.revision}
+          />
+          <ComposeDownDialog appId={data.app_id} />
+        </div>
         <ResponsiveTable
           flush
           rows={data.services}

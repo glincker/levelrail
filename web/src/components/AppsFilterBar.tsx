@@ -60,7 +60,7 @@ export function AppsFilterBar({
             variant="outline"
             className={
               on
-                ? 'border-state-selected-border bg-state-selected font-semibold text-foreground'
+                ? 'border-state-accent bg-state-selected text-foreground dark:border-state-accent dark:bg-state-selected'
                 : undefined
             }
             aria-pressed={on}

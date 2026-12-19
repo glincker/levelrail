@@ -45,7 +45,7 @@ function OverviewSection() {
 // once real data swaps in.
 function AppOverviewSkeleton() {
   return (
-    <div className="space-y-6" aria-hidden="true">
+    <div className="@container space-y-6" aria-hidden="true">
       <Card>
         <CardContent className="space-y-4">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -80,7 +80,7 @@ function AppOverviewSkeleton() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 @2xl:grid-cols-2">
         <Card>
           <CardContent className="space-y-3">
             <Skeleton className="h-4 w-32" />
