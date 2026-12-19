@@ -198,7 +198,7 @@ func (rt *Router) deployPreviewFromImage(ctx context.Context, appName string, gs
 		return nil, status, msg
 	}
 
-	policy := rt.previewSettings(ctx, appName)
+	policy := rt.withPreviewSizeProfile(ctx, rt.previewSettings(ctx, appName))
 	// A literal image has no placeholders, so the tag template yields it unchanged.
 	policy.ImageTagTemplate = req.Image
 	// The branch is caller-supplied and unverified, so it never selects branch env overrides or the host.

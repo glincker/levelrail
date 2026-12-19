@@ -89,7 +89,7 @@ func (rt *Router) admitPreview(ctx context.Context, appName string, existing *st
 	} else if reason != "" {
 		return reason, nil
 	}
-	limits := rt.previewLimitsFor(settings)
+	limits := rt.previewLimitsLive(ctx, settings)
 	if limits.MaxPerApp <= 0 && limits.MaxTotal <= 0 {
 		return "", nil
 	}

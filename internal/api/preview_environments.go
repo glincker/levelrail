@@ -123,6 +123,10 @@ func (rt *Router) handlePullRequestWebhookEvent(ctx context.Context, appName str
 		return http.StatusOK, msg
 	}
 
+	if msg := rt.previewTriggerMessage(ctx, settings, ev); msg != "" {
+		return http.StatusOK, msg
+	}
+
 	if msg := rt.unwatchedPreviewMessage(ctx, appName, gs, ev); msg != "" {
 		return http.StatusOK, msg
 	}
@@ -212,7 +216,7 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 	defer cleanup()
 
 	wantDomain := choice.Host
-	policy := rt.previewSettings(ctx, appName)
+	policy := rt.withPreviewSizeProfile(ctx, rt.previewSettings(ctx, appName))
 	if forkSecretsApproved(ctx) {
 		policy.AllowForkSecrets = true
 	}

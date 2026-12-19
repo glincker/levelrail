@@ -59,8 +59,9 @@ func (rt *Router) handleListAllPreviews(w http.ResponseWriter, r *http.Request) 
 	}
 
 	liveTotal, livePerApp := countLivePreviews(all)
+	caps := rt.previewLimitsLive(ctx, store.PreviewAppSettings{})
 	out := previewsOverviewResource{
-		Limits:   previewLimitsResource{MaxPerApp: rt.previewLimits.MaxPerApp, MaxTotal: rt.previewLimits.MaxTotal, LiveTotal: liveTotal},
+		Limits:   previewLimitsResource{MaxPerApp: caps.MaxPerApp, MaxTotal: caps.MaxTotal, LiveTotal: liveTotal},
 		PerApp:   map[string]int{},
 		Previews: []previewEnvironmentResource{},
 	}
@@ -133,8 +134,8 @@ func (rt *Router) previewPolicyFor(ctx context.Context, appName string) (preview
 		return previewPolicyResource{}, err
 	}
 	liveTotal, perApp := countLivePreviews(all)
-	limits := rt.previewLimitsFor(s)
-	memory, cpu := previewResourceLimits(s)
+	limits := rt.previewLimitsLive(ctx, s)
+	memory, cpu := previewResourceLimits(rt.withPreviewSizeProfile(ctx, s))
 	gateSet := false
 	if rt.secrets != nil {
 		gateSet, _ = rt.secrets.Exists(ctx, previewGateSecretPrefix+appName, previewGateSecretKey)

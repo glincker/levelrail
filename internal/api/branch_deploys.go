@@ -258,7 +258,7 @@ func (rt *Router) deployBranchInner(ctx context.Context, appName string, gs stor
 	}
 	defer cleanup()
 
-	policy := rt.previewSettings(ctx, appName)
+	policy := rt.withPreviewSizeProfile(ctx, rt.previewSettings(ctx, appName))
 	vars := previewEnvVars{Branch: branch, Policy: policy}
 	var (
 		usedDomain     string

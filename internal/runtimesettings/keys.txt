@@ -1161,10 +1161,15 @@ policy.proven_restore_window_hours
 preview.browser_cpu_millis
 preview.browser_memory_mb
 preview.default_mode
+preview.env_max_per_app
+preview.env_max_total
 preview.idle_stop_seconds
 preview.max_concurrent
 preview.min_interval_seconds
 preview.render_timeout_seconds
+preview.size_profile
+preview.trigger_label
+preview.trigger_mode
 previews.domain
 previews.domain_collision_attempts
 previews.domain_name_style
