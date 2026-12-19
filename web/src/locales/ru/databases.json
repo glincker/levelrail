@@ -922,6 +922,7 @@
   "list": {
     "title": "Базы данных",
     "tableLabel": "Базы данных",
+    "cardTitle": "Базы данных",
     "count_one": "{{count}} база данных",
     "count_few": "{{count}} базы данных",
     "count_many": "{{count}} баз данных",

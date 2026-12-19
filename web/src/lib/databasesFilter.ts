@@ -223,3 +223,6 @@ export function planBulk(
     return { name: db.name, status: 'planned' }
   })
 }
+
+/** Persisted list view mode (table or cards) shared by the list and its skeleton. */
+export const DATABASES_CARDS_KEY = 'levelrail.databases.cards'

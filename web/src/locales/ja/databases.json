@@ -901,6 +901,7 @@
   "list": {
     "title": "データベース",
     "tableLabel": "データベース",
+    "cardTitle": "データベース",
     "count_other": "{{count}}個のデータベース",
     "new": "新しいデータベース",
     "colName": "名前",

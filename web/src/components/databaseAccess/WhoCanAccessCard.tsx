@@ -16,7 +16,7 @@ import { GrantDialog } from './GrantDialog'
 /** WhoCanAccessCard shows the platform users and tokens with abilities on this database and offers a scoped grant. */
 export function WhoCanAccessCard({ databaseName }: { databaseName: string }) {
   const { t } = useTranslation('databaseAccess')
-  const { data, isLoading } = useDatabaseWho(databaseName)
+  const { data, isLoading, error } = useDatabaseWho(databaseName)
   const [granting, setGranting] = useState(false)
   const principals = data?.principals ?? []
   const policies = data?.policies ?? []
@@ -83,7 +83,21 @@ export function WhoCanAccessCard({ databaseName }: { databaseName: string }) {
           </>
         }
       >
-        {isLoading ? null : principals.length === 0 ? (
+        {isLoading ? (
+          <p
+            className="p-(--card-spacing) text-sm text-muted-foreground"
+            aria-live="polite"
+          >
+            ...
+          </p>
+        ) : error ? (
+          <p
+            className="p-(--card-spacing) text-sm text-destructive"
+            role="alert"
+          >
+            {t('access.loadFailed', { error: error.message })}
+          </p>
+        ) : principals.length === 0 ? (
           <div className="p-(--card-spacing)">
             <EmptyState
               icon={

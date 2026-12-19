@@ -908,6 +908,7 @@
   "list": {
     "title": "Bases de datos",
     "tableLabel": "Bases de datos",
+    "cardTitle": "Bases de datos",
     "count_one": "{{count}} base de datos",
     "count_other": "{{count}} bases de datos",
     "new": "Nueva base de datos",

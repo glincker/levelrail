@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Card, CardContent } from '@/components/ui/card'
 import { DataTableCard } from '@/components/ui/data-table-card'
 import { usePersistedFlag } from '../hooks/usePersistedFlag'
+import { DATABASES_CARDS_KEY } from '../lib/databasesFilter'
 import type { DatabaseListEntry } from '../types/databaseDetail'
 import { ConnectDatabaseDialog } from './ConnectDatabaseDialog'
 import { ConnectHostedDialog } from './ConnectHostedDialog'
@@ -86,7 +87,7 @@ const PENDING_ROWS = 4
 // Mirrors the loaded view (table card or tile grid) so nothing jumps on resolve.
 export function DatabasesPending() {
   const { t } = useTranslation('databases')
-  const [cards] = usePersistedFlag('levelrail.databases.cards', false)
+  const [cards] = usePersistedFlag(DATABASES_CARDS_KEY, false)
   const rows = Array.from({ length: PENDING_ROWS }, (_, i) => i)
   return (
     <DatabasesShell size="compact" empty={false}>
@@ -106,7 +107,7 @@ export function DatabasesPending() {
             </ul>
           </div>
         ) : (
-          <DataTableCard title={t('list.tableLabel')}>
+          <DataTableCard title={t('list.cardTitle')}>
             <div className="space-y-2 p-(--card-spacing)">
               {rows.map((i) => (
                 <Skeleton key={i} className="h-12 w-full" />

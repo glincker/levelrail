@@ -901,6 +901,7 @@
   "list": {
     "title": "数据库",
     "tableLabel": "数据库",
+    "cardTitle": "数据库",
     "count_other": "{{count}} 个数据库",
     "new": "新建数据库",
     "colName": "名称",

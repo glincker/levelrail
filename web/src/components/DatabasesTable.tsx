@@ -268,7 +268,7 @@ export function DatabasesTable({
   )
   const visible = databases.slice(0, shown)
   return (
-    <DataTableCard title={t('list.tableLabel')}>
+    <DataTableCard title={t('list.cardTitle')}>
       <ResponsiveTable
         flush
         rows={visible}

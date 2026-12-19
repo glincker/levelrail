@@ -908,6 +908,7 @@
   "list": {
     "title": "Datenbanken",
     "tableLabel": "Datenbanken",
+    "cardTitle": "Datenbanken",
     "count_one": "{{count}} Datenbank",
     "count_other": "{{count}} Datenbanken",
     "new": "Neue Datenbank",

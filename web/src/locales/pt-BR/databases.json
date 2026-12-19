@@ -915,6 +915,7 @@
   "list": {
     "title": "Bancos de dados",
     "tableLabel": "Bancos de dados",
+    "cardTitle": "Bancos de dados",
     "count_one": "{{count}} banco de dados",
     "count_many": "{{count}} bancos de dados",
     "count_other": "{{count}} bancos de dados",

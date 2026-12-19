@@ -145,7 +145,7 @@ export function ReachabilityCard({
           </span>
         }
       >
-        <div className="space-y-4 p-(--card-spacing)">
+        <div className="@container space-y-4 p-(--card-spacing)">
           <Alert variant={exposed ? 'destructive' : 'default'}>
             {exposed ? (
               <GlobeGlassIcon size="1.4em" aria-hidden="true" />
@@ -168,7 +168,7 @@ export function ReachabilityCard({
               </AlertDescription>
             ) : null}
           </Alert>
-          <dl className="grid gap-3 text-sm sm:grid-cols-2">
+          <dl className="grid gap-3 text-sm @md:grid-cols-2">
             <div>
               <dt className="text-xs font-medium text-muted-foreground">
                 {t('reach.internal')}
@@ -190,7 +190,7 @@ export function ReachabilityCard({
                   : t('reach.notPublished')}
               </dd>
             </div>
-            <div className="sm:col-span-2">
+            <div className="@md:col-span-2">
               <dt className="text-xs font-medium text-muted-foreground">
                 {t('reach.networks')}
               </dt>

@@ -915,6 +915,7 @@
   "list": {
     "title": "Bases de données",
     "tableLabel": "Bases de données",
+    "cardTitle": "Bases de données",
     "count_one": "{{count}} base de données",
     "count_many": "{{count}} bases de données",
     "count_other": "{{count}} bases de données",
