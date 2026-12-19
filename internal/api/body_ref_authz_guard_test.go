@@ -44,6 +44,7 @@ var bodyRefAuthzAllowlist = map[string]string{ //nolint:gosec // reasons, not cr
 	"handleGetMongoCollections": "the database query value names a logical Mongo database inside the instance, not a Levelrail resource; the route is gated by requireAbilityForDatabase on {name}",
 	"parseHubQueueFilter":       "pure parser; handleGetHubQueue drops every row the caller cannot see, so the query only narrows",
 	"planRepairRedeploy":        "the app is the authorized {name}; the redeploy comes from its own history and is read through callAsCaller",
+	"recordAudit":               "only copies the project_id query into the caller's own audit detail; handleDeployCompose validates it with validateProjectID before it is used and no resource is read",
 	"writeAlertHistory":         "every row is filtered through scopedAppVisibility; the app query only narrows the list",
 }
 

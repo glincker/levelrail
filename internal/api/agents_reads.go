@@ -89,6 +89,8 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/plugins/{name}/panels/{panel}/data",
 	"GET /api/v1/projects/{id}/canvas-draft",
 	"GET /api/v1/projects/{id}/canvas-layout",
+	// Saved views are per user UI preferences like the canvas draft.
+	"GET /api/v1/projects/{id}/canvas-views",
 	// Groups reveal project structure and member names.
 	"GET /api/v1/projects/{id}/groups",
 	// Scoped runs carry logs and artifacts like pipeline-runs; scoped definitions return raw YAML, possibly instance wide.

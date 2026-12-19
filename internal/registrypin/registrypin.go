@@ -26,12 +26,12 @@ func Ref(tagged, digest string) string {
 	return tagged + "@" + digest
 }
 
-// Helper images. A digest is filled in only once verified against the
-// registry; an empty digest keeps the tag, reported by UnpinnedHelpers.
+// Helper images, pinned by multi-arch index digest (tag kept for reading).
+// An entry with an empty digest keeps the tag and is flagged by UnpinnedHelpers.
 var helperTable = []struct{ tagged, digest string }{
-	{"alpine:3.20", ""},
-	{"registry:2", ""},
-	{"nicolaka/netshoot:v0.16", ""},
+	{"alpine:3.20", "sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc"},
+	{"registry:2", "sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373"},
+	{"nicolaka/netshoot:v0.16", "sha256:b09d9b21381f47a79b3cbcb30da25266dc17186ea00ae65e99fdc51396f48e70"},
 }
 
 // Helper images by role, resolved from helperTable.

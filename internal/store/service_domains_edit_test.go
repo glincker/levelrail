@@ -44,3 +44,22 @@ func TestEditServiceDomains(t *testing.T) {
 		t.Fatalf("edit error = %v", err)
 	}
 }
+
+func TestEditServiceDomainsMirrorsStaticSite(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, DesiredService{Name: "site", Image: "x:1", Port: 80}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveStaticSite(ctx, StaticSite{Name: "site", RootDir: "/srv/site"}); err != nil {
+		t.Fatal(err)
+	}
+	add := func(cur []string) ([]string, error) { return append(cur, "tc041.example.com"), nil }
+	if _, _, err := db.EditServiceDomains(ctx, "site", add); err != nil {
+		t.Fatal(err)
+	}
+	site, err := db.GetStaticSite(ctx, "site")
+	if err != nil || strings.Join(site.Domains, ",") != "tc041.example.com" {
+		t.Fatalf("static site = %+v, %v", site, err)
+	}
+}

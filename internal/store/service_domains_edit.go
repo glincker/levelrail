@@ -64,5 +64,19 @@ func editServiceDomainsTx(ctx context.Context, tx *sql.Tx, name string, edit fun
 	if err := claimServiceDomains(ctx, tx, name, next); err != nil {
 		return nil, false, fmt.Errorf("store: edit domains for %q: %w", name, err)
 	}
+	// A Pages site is routed from static_sites, so mirror the edit there or ingress never sees it.
+	res, err := tx.ExecContext(ctx, `UPDATE static_sites SET domains = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE name = ?`, string(encoded), name)
+	if err != nil {
+		return nil, false, fmt.Errorf("store: edit domains for %q: sync static site: %w", name, err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return nil, false, fmt.Errorf("store: edit domains for %q: static site rows affected: %w", name, err)
+	}
+	if n > 0 {
+		if err := claimStaticSiteDomains(ctx, tx, name, next); err != nil {
+			return nil, false, fmt.Errorf("store: edit domains for %q: %w", name, err)
+		}
+	}
 	return next, true, nil
 }

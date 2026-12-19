@@ -1,6 +1,9 @@
 package registrypin
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 const testDigest = "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 
@@ -29,5 +32,16 @@ func TestRefKeepsTagWithoutVerifiedDigest(t *testing.T) {
 	}
 	if got := Ref("alpine:3.20", testDigest); got != "alpine:3.20@"+testDigest {
 		t.Errorf("Ref with digest = %q", got)
+	}
+}
+
+func TestHelperRefsArePinned(t *testing.T) {
+	if u := UnpinnedHelpers(); len(u) != 0 {
+		t.Fatalf("helper images without a digest: %v", u)
+	}
+	for _, ref := range []string{Alpine, Registry, Netshoot} {
+		if !strings.Contains(ref, ":") || !strings.Contains(ref, "@sha256:") {
+			t.Errorf("helper ref %q must be image:tag@sha256:digest", ref)
+		}
 	}
 }
