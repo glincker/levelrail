@@ -1927,9 +1927,5 @@
       "drift": "Open drift: {{count}}"
     },
     "loadError": "Hub status could not be loaded. Showing the list only."
-  },
-  "invite": {
-    "minimize": "Minimize",
-    "expand": "Expand"
   }
 }

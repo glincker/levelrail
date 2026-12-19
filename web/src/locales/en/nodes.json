@@ -367,7 +367,8 @@
     "resourceCount_other": "{{count}} resources",
     "emptyTitle": "You have one server",
     "emptyDescription": "Everything runs on the machine hosting the control plane. Add a server to spread apps and databases across machines, keep builds off production, or add capacity without resizing this one.",
-    "addServer": "Add server"
+    "addServer": "Add server",
+    "addAnother": "Add another server"
   },
   "status": {
     "pending": "Pending",
@@ -1519,9 +1520,6 @@
       "kubernetes": "Kubernetes"
     }
   },
-  "bar": {
-    "label": "Server quick actions"
-  },
   "wizard": {
     "title": "Add server",
     "step1Title": "What are you connecting?",
@@ -1547,7 +1545,6 @@
   },
   "companion": {
     "title": "Connect more servers",
-    "dismiss": "Hide this panel",
     "label": "Ways to connect more servers"
   }
 }

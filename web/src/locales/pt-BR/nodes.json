@@ -371,7 +371,8 @@
     "emptyTitle": "Você tem um servidor",
     "emptyDescription": "Tudo roda na máquina que hospeda o plano de controle. Adicione um servidor para distribuir apps e bancos de dados entre máquinas, manter os builds fora da produção ou ganhar capacidade sem redimensionar esta.",
     "icon": "Servidor",
-    "addServer": "Adicionar servidor"
+    "addServer": "Adicionar servidor",
+    "addAnother": "Adicionar outro servidor"
   },
   "status": {
     "pending": "Pendente",
@@ -1533,9 +1534,6 @@
       "kubernetes": "Kubernetes"
     }
   },
-  "bar": {
-    "label": "Ações rápidas de servidores"
-  },
   "wizard": {
     "title": "Adicionar servidor",
     "step1Title": "O que você vai conectar?",
@@ -1561,7 +1559,6 @@
   },
   "companion": {
     "title": "Conecte mais servidores",
-    "dismiss": "Ocultar este painel",
     "label": "Formas de conectar mais servidores"
   }
 }

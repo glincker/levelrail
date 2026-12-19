@@ -1,8 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { ServerGlassIcon } from '@thesvg/ui-react'
 import { BrandIcon, type BrandIconName } from '@/components/BrandIcon'
 import { Button } from '@/components/ui/button'
-import { CollapsibleInvite } from '@/components/ui/collapsible-invite'
 import { OrbitScene, type OrbitRiderKind } from './OrbitScene'
 
 const STRIP_BRANDS: readonly {
@@ -17,8 +15,6 @@ const STRIP_BRANDS: readonly {
   { brand: 'kubernetes', label: 'Kubernetes', kind: 'cluster' },
 ]
 
-const COMPANION_KEY = 'levelrail-invite-servers-connect'
-
 interface CompanionProps {
   onAdd: () => void
   onCloud: () => void
@@ -30,35 +26,40 @@ interface CompanionProps {
 export function ConnectCompanion({ onAdd, onCloud, onPick }: CompanionProps) {
   const { t } = useTranslation('nodes')
   return (
-    <CollapsibleInvite
-      logos={['linux', 'hetzner', 'kubernetes']}
-      glyph={<ServerGlassIcon className="size-4" />}
-      label={t('companion.title')}
-      primary={{ label: t('list.addServer'), onClick: onAdd }}
-      storageKey={COMPANION_KEY}
-    >
+    <>
       <aside
         aria-label={t('companion.label')}
-        className="hidden flex-col items-center gap-3 rounded-(--glinr-radius-card) p-3 text-center @5xl:flex"
+        className="sticky top-4 hidden h-40 items-center gap-3 overflow-hidden rounded-(--glinr-radius-card) bg-card p-2 shadow-(--glinr-elev-1) @5xl:flex"
       >
-        <OrbitScene size="compact" onPick={onPick} className="max-w-55" />
-        <h2 className="text-base font-semibold text-foreground">
-          {t('companion.title')}
-        </h2>
-        <div className="flex flex-wrap justify-center gap-2">
-          <Button size="sm" aria-haspopup="dialog" onClick={onAdd}>
-            {t('list.addServer')}
-          </Button>
-          <Button size="sm" variant="outline" onClick={onCloud}>
-            {t('empty.cloudLink')}
-          </Button>
+        <OrbitScene
+          size="compact"
+          onPick={onPick}
+          className="mx-0 w-34 max-w-34 shrink-0"
+        />
+        <div className="flex min-w-0 flex-col items-start gap-2">
+          <h2 className="text-base font-semibold text-foreground">
+            {t('companion.title')}
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              aria-haspopup="dialog"
+              onClick={onAdd}
+            >
+              {t('list.addServer')}
+            </Button>
+            <Button size="sm" variant="ghost" onClick={onCloud}>
+              {t('empty.cloudLink')}
+            </Button>
+          </div>
         </div>
       </aside>
       <section
         aria-label={t('companion.label')}
-        className="flex min-h-18 flex-wrap items-center gap-3 rounded-(--glinr-radius-card) bg-card p-3 pr-12 shadow-(--glinr-elev-1) @5xl:hidden"
+        className="flex h-20 items-center gap-3 overflow-hidden rounded-(--glinr-radius-card) bg-card p-3 shadow-(--glinr-elev-1) @5xl:hidden"
       >
-        <span className="text-sm font-medium text-foreground">
+        <span className="hidden text-sm font-medium text-foreground @md:inline">
           {t('companion.title')}
         </span>
         <ul className="flex items-center gap-1.5">
@@ -68,7 +69,7 @@ export function ConnectCompanion({ onAdd, onCloud, onPick }: CompanionProps) {
                 type="button"
                 aria-label={t('empty.riderLabel', { brand: label })}
                 onClick={() => onPick(kind, brand)}
-                className="grid size-9 place-items-center rounded-full bg-card shadow-(--glinr-elev-2) outline-none hover:shadow-(--glinr-elev-3) focus-visible:ring-2 focus-visible:ring-(--glinr-accent-ring) motion-reduce:transition-none"
+                className="grid size-9 place-items-center rounded-full bg-muted ring-1 ring-foreground/10 outline-none hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-(--glinr-accent-ring) motion-reduce:transition-none"
               >
                 <BrandIcon name={brand} className="size-5" />
               </button>
@@ -77,6 +78,7 @@ export function ConnectCompanion({ onAdd, onCloud, onPick }: CompanionProps) {
         </ul>
         <Button
           size="sm"
+          variant="outline"
           className="ml-auto"
           aria-haspopup="dialog"
           onClick={onAdd}
@@ -84,6 +86,6 @@ export function ConnectCompanion({ onAdd, onCloud, onPick }: CompanionProps) {
           {t('list.addServer')}
         </Button>
       </section>
-    </CollapsibleInvite>
+    </>
   )
 }

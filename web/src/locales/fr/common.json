@@ -1929,9 +1929,5 @@
       "drift": "Dérives ouvertes : {{count}}"
     },
     "loadError": "Impossible de charger le statut des hubs. Seule la liste est affichée."
-  },
-  "invite": {
-    "minimize": "Réduire",
-    "expand": "Développer"
   }
 }

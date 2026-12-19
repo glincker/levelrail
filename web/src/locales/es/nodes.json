@@ -367,7 +367,8 @@
     "emptyTitle": "Tienes un servidor",
     "emptyDescription": "Todo se ejecuta en la máquina que aloja el plano de control. Añade un servidor para repartir apps y bases de datos entre máquinas, mantener las compilaciones fuera de producción o sumar capacidad sin redimensionar esta.",
     "icon": "Servidor",
-    "addServer": "Añadir servidor"
+    "addServer": "Añadir servidor",
+    "addAnother": "Añadir otro servidor"
   },
   "status": {
     "pending": "En espera",
@@ -1519,9 +1520,6 @@
       "kubernetes": "Kubernetes"
     }
   },
-  "bar": {
-    "label": "Acciones rápidas de servidores"
-  },
   "wizard": {
     "title": "Añadir servidor",
     "step1Title": "¿Qué vas a conectar?",
@@ -1547,7 +1545,6 @@
   },
   "companion": {
     "title": "Conecta más servidores",
-    "dismiss": "Ocultar este panel",
     "label": "Formas de conectar más servidores"
   }
 }

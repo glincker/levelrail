@@ -13,8 +13,10 @@ import {
   LockGlassIcon,
   LockOpenGlassIcon,
   MaximizeGlassIcon,
+  PlusGlassIcon,
   TrashGlassIcon,
 } from '@thesvg/ui-react'
+import { Button } from '@/components/ui/button'
 import { StatusPill } from '@/components/kit/StatusPill'
 import type { Tone } from '@/components/kit/tone'
 import { Badge } from '@/components/ui/badge'
@@ -58,12 +60,15 @@ export function NodesTable({
   usageByNodeId,
   counts,
   focusedId,
+  onAdd,
 }: {
   nodes: readonly NodeResource[]
   usageByNodeId: ReadonlyMap<string, NodeResourceUsage>
   counts: ReadonlyMap<string, number>
   /** Row to scroll to and mark as the current one, e.g. a server just added. */
   focusedId?: string
+  /** Shows a one line "Add another server" row in the card footer. */
+  onAdd?: () => void
 }) {
   const { t } = useTranslation('nodes')
   const [dialog, setDialog] = useState<{
@@ -333,6 +338,20 @@ export function NodesTable({
                 ]
           }
         />
+        {onAdd ? (
+          <div className="flex h-11 items-center px-3">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              aria-haspopup="dialog"
+              onClick={onAdd}
+            >
+              <PlusGlassIcon size="1.4em" aria-hidden="true" />
+              {t('list.addAnother')}
+            </Button>
+          </div>
+        ) : null}
       </DataTableCard>
       {dialog?.kind === 'cordon' ? (
         <CordonNodeDialog

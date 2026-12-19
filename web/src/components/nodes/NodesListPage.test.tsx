@@ -89,5 +89,6 @@ describe('NodeListView', () => {
     )
     expect(screen.getByTestId('page-banner-compact')).toBeTruthy()
     expect(screen.getByTestId('nodes-table')).toBeTruthy()
+    expect(screen.queryByText('Connect more servers')).toBeNull()
   })
 })

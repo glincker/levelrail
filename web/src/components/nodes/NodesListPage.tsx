@@ -4,7 +4,6 @@ import {
   useCallback,
   useEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from 'react'
@@ -35,7 +34,6 @@ import { ResilienceCard } from '../../components/nodes/ResilienceCard'
 import { LazyNodeDomainsCard } from '../../components/nodes/LazyNodeOnboarding'
 import { PageBanner } from '../PageBanner'
 import { HelpLink } from '../HelpLink'
-import { AddServerBar } from './AddServerBar'
 import { OrbitScene, type OrbitRiderKind } from './OrbitScene'
 import { ConnectCompanion } from './ConnectCompanion'
 import { withLocalNodeRow } from './localNodeRow'
@@ -211,7 +209,6 @@ export function NodeListView({
     hintOpen,
     closeHint,
   } = useListKeyboard<HTMLDivElement>()
-  const bannerRef = useRef<HTMLDivElement>(null)
   const [wizard, setWizard] = useState<{
     open: boolean
     preselect?: WizardPreselect
@@ -272,14 +269,7 @@ export function NodeListView({
 
   return (
     <div className={PAGE_WRAPPER}>
-      <AddServerBar
-        bannerRef={bannerRef}
-        count={total}
-        onAdd={() => openWizard()}
-        dialogOpen={wizard.open || builderOpen}
-        placement="top"
-      />
-      <div ref={bannerRef}>
+      <div>
         <PageBanner
           icon={<ServerGlassIcon size="1.4em" />}
           titleKey="nodes:list.title"
@@ -319,8 +309,8 @@ export function NodeListView({
           <div
             className={
               showCompanion
-                ? 'grid items-start gap-(--glinr-page-gap) @5xl:grid-cols-[minmax(0,1fr)_21rem]'
-                : undefined
+                ? 'grid items-start gap-(--glinr-page-gap) @5xl:grid-cols-[minmax(0,1fr)_23rem]'
+                : 'flex flex-col gap-(--glinr-page-gap)'
             }
           >
             <div className="min-w-0">
@@ -331,8 +321,10 @@ export function NodeListView({
                   usageByNodeId={usageByNodeId}
                   counts={counts}
                   focusedId={focusedId}
+                  onAdd={solo ? undefined : () => openWizard()}
                 />
               </div>
+              {footer}
             </div>
             {showCompanion ? (
               <ConnectCompanion
@@ -344,29 +336,26 @@ export function NodeListView({
           </div>
         </div>
       ) : null}
-      <BuildersSection addOpen={builderOpen} onAddOpenChange={setBuilderOpen} />
+      <div className="grid items-start gap-(--glinr-page-gap) @5xl:grid-cols-2 @5xl:[&>:only-child]:col-span-2">
+        <BuildersSection
+          addOpen={builderOpen}
+          onAddOpenChange={setBuilderOpen}
+        />
+        <NodeCertificatesCard />
+      </div>
       <PendingJoinTokensCard />
       <NodeVersionSkewCard />
-      <NodeCertificatesCard />
       <BuildStrainSuggestion nodes={nodes} />
       {nodes.length > 0 && !solo ? <NodePoolsCard /> : null}
       <ZoneSpreadCard />
       <LazyNodeDomainsCard />
       <ResilienceCard />
-      {footer}
       <AddNodeWizard
         open={wizard.open}
         onOpenChange={(open) => setWizard((w) => ({ ...w, open }))}
         preselect={wizard.preselect}
         highlight
         onBuildMachine={deferBuilder}
-      />
-      <AddServerBar
-        bannerRef={bannerRef}
-        count={total}
-        onAdd={() => openWizard()}
-        dialogOpen={wizard.open || builderOpen}
-        placement="bottom"
       />
     </div>
   )
@@ -396,11 +385,13 @@ export function NodeListPage() {
   const total = pages.data.pages.at(-1)?.total ?? listed.length
   // Plain query: a 501 (telemetry not configured) is a real state, and the
   // list must render either way with the usage cells falling back to "-".
-  const { data: usage } = useFleetResourceUsage()
+  const { data: usage, isPending: usagePending } = useFleetResourceUsage()
   const nodes = useMemo(
     () => withLocalNodeRow(listed, usage?.nodes ?? []),
     [listed, usage],
   )
+  // With mesh off the host row only exists once usage resolves; wait instead of flashing the empty scene.
+  if (listed.length === 0 && usagePending) return <NodeListPending />
   const usageByNodeId = new Map((usage?.nodes ?? []).map((n) => [n.node_id, n]))
   const counts = new Map(nodes.map((n) => [n.id, n.resource_count ?? 0]))
   return (

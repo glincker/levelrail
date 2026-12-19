@@ -367,7 +367,8 @@
     "emptyTitle": "Sie haben einen Server",
     "emptyDescription": "Alles läuft auf dem Rechner, der die Control Plane hostet. Fügen Sie einen Server hinzu, um Apps und Datenbanken über Rechner zu verteilen, Builds von der Produktion fernzuhalten oder Kapazität hinzuzufügen, ohne diesen zu vergrößern.",
     "icon": "Server",
-    "addServer": "Server hinzufügen"
+    "addServer": "Server hinzufügen",
+    "addAnother": "Weiteren Server hinzufügen"
   },
   "status": {
     "pending": "Ausstehend",
@@ -1519,9 +1520,6 @@
       "kubernetes": "Kubernetes"
     }
   },
-  "bar": {
-    "label": "Schnellaktionen für Server"
-  },
   "wizard": {
     "title": "Server hinzufügen",
     "step1Title": "Was verbinden Sie?",
@@ -1547,7 +1545,6 @@
   },
   "companion": {
     "title": "Weitere Server verbinden",
-    "dismiss": "Dieses Panel ausblenden",
-    "label": "Weitere Server verbinden"
+    "label": "Möglichkeiten, weitere Server zu verbinden"
   }
 }

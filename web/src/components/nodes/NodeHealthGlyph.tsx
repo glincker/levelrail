@@ -1,4 +1,9 @@
-import { ServerGlassIcon } from '@thesvg/ui-react'
+import {
+  CheckGlassIcon,
+  CircleXGlassIcon,
+  ServerGlassIcon,
+  TriangleAlertGlassIcon,
+} from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
 import { BrandIcon, isBrandIconName } from '../BrandIcon'
 import { useNow } from '../../hooks/useNow'
@@ -65,9 +70,23 @@ export function NodeHealthGlyph({
       aria-label={t('row.healthLabel', { name: node.name, status: healthText })}
       data-health={health}
       data-live={live ? '' : undefined}
-      className={`relative grid size-9 shrink-0 place-items-center rounded-full ring-2 ring-inset ${HEALTH_CLASS[health]}`}
+      className={`relative grid size-9 shrink-0 place-items-center rounded-full ring-1 ring-inset ${HEALTH_CLASS[health]}`}
     >
       <ServerGlassIcon aria-hidden="true" className="size-[18px]" />
+      <span
+        aria-hidden="true"
+        className="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full bg-card shadow-sm"
+      >
+        {health === 'online' ? (
+          <CheckGlassIcon className="size-3 text-tone-success" />
+        ) : health === 'pressure' ? (
+          <TriangleAlertGlassIcon className="size-3 text-tone-warning" />
+        ) : health === 'offline' ? (
+          <CircleXGlassIcon className="size-3 text-tone-danger" />
+        ) : (
+          <span className="size-1.5 rounded-full bg-muted-foreground/50" />
+        )}
+      </span>
       {brand && isBrandIconName(brand) ? (
         <span
           aria-hidden="true"

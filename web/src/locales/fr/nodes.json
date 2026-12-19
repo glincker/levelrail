@@ -371,7 +371,8 @@
     "emptyTitle": "Vous avez un serveur",
     "emptyDescription": "Tout s'exécute sur la machine qui héberge le control plane. Ajoutez un serveur pour répartir les apps et bases de données sur plusieurs machines, garder les builds hors de la production, ou ajouter de la capacité sans redimensionner celle-ci.",
     "icon": "Serveur",
-    "addServer": "Ajouter un serveur"
+    "addServer": "Ajouter un serveur",
+    "addAnother": "Ajouter un autre serveur"
   },
   "status": {
     "pending": "En attente",
@@ -1533,9 +1534,6 @@
       "kubernetes": "Kubernetes"
     }
   },
-  "bar": {
-    "label": "Actions rapides des serveurs"
-  },
   "wizard": {
     "title": "Ajouter un serveur",
     "step1Title": "Que connectez-vous ?",
@@ -1561,7 +1559,6 @@
   },
   "companion": {
     "title": "Connecter plus de serveurs",
-    "dismiss": "Masquer ce panneau",
     "label": "Façons de connecter plus de serveurs"
   }
 }

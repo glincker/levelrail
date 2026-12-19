@@ -141,7 +141,7 @@ export function OrbitScene({
     >
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 [mask-image:radial-gradient(closest-side,black_45%,transparent_100%)]"
+        className="absolute inset-0 -z-10 overflow-hidden [mask-image:radial-gradient(closest-side,black_45%,transparent_100%)]"
       >
         <div className="orbit-star-drift-1 absolute -inset-20 bg-[radial-gradient(var(--glinr-star)_1px,transparent_1px)] bg-size-[64px_32px]" />
         <div className="orbit-star-drift-2 absolute -inset-20 bg-[radial-gradient(var(--glinr-star)_1px,transparent_1px)] bg-size-[32px_32px] bg-position-[13px_7px] opacity-60" />
@@ -152,23 +152,29 @@ export function OrbitScene({
       <div className="absolute inset-0 grid place-items-center">
         <div
           aria-hidden="true"
-          className="orbit-core-breathe absolute size-24 rounded-full bg-(--glinr-accent-soft) opacity-60 blur-xl @md:size-32"
+          className={cn(
+            'orbit-core-breathe absolute size-24 rounded-full bg-(--glinr-accent-soft) opacity-60 blur-xl @md:size-32',
+            size === 'compact' && 'size-14 @md:size-14',
+          )}
         />
         <div
           aria-hidden="true"
-          className="relative z-10 grid size-14 place-items-center rounded-full bg-card shadow-(--glinr-elev-3) ring-1 ring-(--glinr-accent-ring) @md:size-18"
+          className={cn(
+            'relative z-10 grid size-14 place-items-center rounded-full bg-card shadow-(--glinr-elev-3) ring-1 ring-(--glinr-accent-ring) @md:size-18',
+            size === 'compact' && 'size-10 @md:size-10',
+          )}
         >
           <ServerGlassIcon className="size-6 @md:size-8" aria-hidden="true" />
         </div>
       </div>
 
-      {RINGS.filter((ring) => size === 'full' || ring.key !== 'c').map(
+      {RINGS.filter((ring) => size === 'full' || ring.key === 'b').map(
         (ring) => (
           <div
             key={ring.key}
             className={cn(
               'group/ring pointer-events-none absolute inset-0 m-auto rounded-full border border-border/40',
-              ring.box,
+              size === 'compact' ? 'size-[82%]' : ring.box,
               ring.spin,
             )}
           >
@@ -215,6 +221,7 @@ export function OrbitScene({
                           onClick={() => onPick(rider.kind, rider.brand)}
                           className={cn(
                             'kit-tile-enter group/rider pointer-events-auto relative grid size-8 place-items-center rounded-full bg-card text-foreground shadow-(--glinr-elev-2) outline-none hover:shadow-(--glinr-elev-3) hover:ring-1 hover:ring-(--glinr-accent-ring) focus-visible:shadow-(--glinr-elev-3) focus-visible:ring-2 focus-visible:ring-(--glinr-accent-ring) @sm:size-10',
+                            size === 'compact' && 'size-6 @sm:size-6',
                             delay,
                           )}
                         >
@@ -224,7 +231,10 @@ export function OrbitScene({
                               rider.brand === 'apple' &&
                               hasMonoVariant(rider.brand)
                             }
-                            className="size-4 @sm:size-5"
+                            className={cn(
+                              'size-4 @sm:size-5',
+                              size === 'compact' && 'size-3.5 @sm:size-3.5',
+                            )}
                           />
                           <span
                             aria-hidden="true"
