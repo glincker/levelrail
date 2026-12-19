@@ -36,9 +36,10 @@ func (rt *Router) admitServiceNameWith(ctx context.Context, name string, free fu
 	return free(ctx, name)
 }
 
-// AdmitNewServiceName lets the deploy pipeline run the same gate before it stores file secrets.
+// AdmitNewServiceName is the deploy pipeline's check-only gate: the API already cleared the
+// namespace under the name lock, and a second wipe would delete inline secrets written since.
 func (rt *Router) AdmitNewServiceName(ctx context.Context, name string) error {
-	return rt.admitNewServiceName(ctx, name)
+	return rt.checkNewServiceName(ctx, name)
 }
 
 // admittedNames is the set of names a request admitted and still holds locked.
