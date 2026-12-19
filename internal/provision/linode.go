@@ -87,8 +87,9 @@ func linodePages[T any](ctx context.Context, l *Linode, op, path string, page fu
 
 type linodeRegionsResponse struct {
 	Data []struct {
-		ID    string `json:"id"`
-		Label string `json:"label"`
+		ID           string   `json:"id"`
+		Label        string   `json:"label"`
+		Capabilities []string `json:"capabilities"`
 	} `json:"data"`
 	linodePage
 }
@@ -100,6 +101,10 @@ func (l *Linode) ListRegions(ctx context.Context) ([]Region, error) {
 		func(r *linodeRegionsResponse) linodePage { return r.linodePage },
 		func(r *linodeRegionsResponse) {
 			for _, x := range r.Data {
+				// cloud-init user_data needs the Metadata capability.
+				if !linodeHasString(x.Capabilities, "Metadata") {
+					continue
+				}
 				regions = append(regions, Region{ID: x.ID, Name: x.Label})
 			}
 		})
@@ -114,23 +119,39 @@ type linodeTypesResponse struct {
 		Disk   int    `json:"disk"`   // MB
 		VCPUs  int    `json:"vcpus"`
 		Price  struct {
-			Monthly float64 `json:"monthly"`
+			Monthly *float64 `json:"monthly"`
 		} `json:"price"`
+		RegionPrices []struct {
+			ID      string   `json:"id"`
+			Monthly *float64 `json:"monthly"`
+		} `json:"region_prices"`
 	} `json:"data"`
 	linodePage
 }
 
-// ListSizes calls GET /linode/types. Regions stays empty: the API lists only
-// regions with different pricing, not availability, so no region check.
-func (l *Linode) ListSizes(ctx context.Context, _ string) ([]Size, error) {
+// ListSizes calls GET /linode/types. Some regions cost more than the base
+// price, so a region argument picks its own price. Regions stays empty: the
+// API lists only regions with different pricing, not availability.
+func (l *Linode) ListSizes(ctx context.Context, region string) ([]Size, error) {
 	var sizes []Size
 	err := linodePages(ctx, l, "list types", "/linode/types",
 		func(r *linodeTypesResponse) linodePage { return r.linodePage },
 		func(r *linodeTypesResponse) {
 			for _, t := range r.Data {
+				monthly := t.Price.Monthly
+				for _, rp := range t.RegionPrices {
+					if region != "" && rp.ID == region {
+						monthly = rp.Monthly
+					}
+				}
+				// An unknown price stays empty so the price cap refuses it.
+				price := ""
+				if monthly != nil {
+					price = strconv.FormatFloat(*monthly, 'f', 2, 64)
+				}
 				sizes = append(sizes, Size{
 					ID: t.ID, Name: t.Label, VCPUs: t.VCPUs, Memory: t.Memory, Disk: t.Disk / 1024,
-					PriceMonthly: strconv.FormatFloat(t.Price.Monthly, 'f', 2, 64), Currency: "USD",
+					PriceMonthly: price, Currency: "USD",
 				})
 			}
 		})
@@ -150,19 +171,24 @@ func linodeTag(provisionID string) string {
 // linodeLabel turns a server name into a valid, account-unique label:
 // 3 to 64 chars of [A-Za-z0-9._-], no separator runs, alphanumeric ends.
 func linodeLabel(name, provisionID string) string {
-	s := name
+	clean := func(v string) string {
+		v = linodeLabelBad.ReplaceAllString(v, "-")
+		return linodeLabelRuns.ReplaceAllString(v, "-")
+	}
+	suffix := ""
 	if provisionID != "" {
-		s += "-" + provisionID
+		suffix = "-" + clean(provisionID)
 	}
-	s = linodeLabelBad.ReplaceAllString(s, "-")
-	s = linodeLabelRuns.ReplaceAllString(s, "-")
+	// Clip the name, not the suffix, so the unique part always survives.
+	if room := 64 - len(suffix); len(suffix) < 64 && len(name) > room {
+		name = name[:room]
+	}
+	s := strings.Trim(clean(clean(name)+suffix), "._-")
 	if len(s) > 64 {
-		s = s[:64]
+		s = strings.Trim(s[:64], "._-")
 	}
-	s = strings.Trim(s, "._-")
-	if len(s) < 3 {
+	for len(s) < 3 {
 		s = "lr-" + s
-		s = strings.Trim(s, "._-")
 	}
 	return s
 }
@@ -213,11 +239,11 @@ func (l *Linode) findByTag(ctx context.Context, tag string) (*linodeInstance, er
 		Data []linodeInstance `json:"data"`
 	}
 	hdr := map[string]string{"X-Filter": `{"tags":"` + tag + `"}`}
-	if _, err := l.client.doHeaders(ctx, http.MethodGet, "/linode/instances?page_size=25", hdr, nil, &out); err != nil {
+	if _, err := l.client.doHeaders(ctx, http.MethodGet, "/linode/instances?page_size=500", hdr, nil, &out); err != nil {
 		return nil, l.linodeError("find instance", err)
 	}
 	for i := range out.Data {
-		if containsString(out.Data[i].Tags, tag) {
+		if linodeHasString(out.Data[i].Tags, tag) {
 			return &out.Data[i], nil
 		}
 	}
@@ -227,7 +253,7 @@ func (l *Linode) findByTag(ctx context.Context, tag string) (*linodeInstance, er
 // CreateServer calls POST /linode/instances. Linode has no idempotency key,
 // so a retry first finds an instance tagged with the same ProvisionID and
 // returns it instead of creating a second server.
-// AllowSSHInbound is ignored: Linode has no default firewall, all ports are open.
+// AllowSSHInbound is ignored: an account may have a default Cloud Firewall; this driver attaches none.
 func (l *Linode) CreateServer(ctx context.Context, opts CreateOpts) (serverID, ipAddr string, err error) {
 	if opts.ProvisionID != "" {
 		existing, err := l.findByTag(ctx, linodeTag(opts.ProvisionID))
@@ -300,4 +326,15 @@ func (l *Linode) DeleteServer(ctx context.Context, id string) error {
 		return l.linodeError("delete instance", err)
 	}
 	return nil
+}
+
+// linodeHasString reports a case-insensitive match, since Linode may
+// normalize tag case.
+func linodeHasString(list []string, want string) bool {
+	for _, v := range list {
+		if strings.EqualFold(v, want) {
+			return true
+		}
+	}
+	return false
 }

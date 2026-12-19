@@ -31,10 +31,16 @@ func TestLinode_ListRegionsAndSizes_FollowPagesAndPrice(t *testing.T) {
 		switch r.URL.Path {
 		case "/regions":
 			id := map[string]string{"1": "us-east", "2": "eu-west"}[page]
-			linodeJSON(w, map[string]any{"data": []map[string]any{{"id": id, "label": "L-" + id}}, "page": map[string]int{"1": 1, "2": 2}[page], "pages": 2})
+			data := []map[string]any{{"id": id, "label": "L-" + id, "capabilities": []string{"Linodes", "Metadata"}}}
+			if page == "2" {
+				data = append(data, map[string]any{"id": "no-meta", "label": "X", "capabilities": []string{"Linodes"}})
+			}
+			linodeJSON(w, map[string]any{"data": data, "page": map[string]int{"1": 1, "2": 2}[page], "pages": 2})
 		case "/linode/types":
 			linodeJSON(w, map[string]any{"data": []map[string]any{
-				{"id": "g6-nanode-1", "label": "Nanode 1GB", "memory": 1024, "disk": 25600, "vcpus": 1, "price": map[string]any{"monthly": 5}},
+				{"id": "g6-nanode-1", "label": "Nanode 1GB", "memory": 1024, "disk": 25600, "vcpus": 1, "price": map[string]any{"monthly": 5},
+					"region_prices": []map[string]any{{"id": "id-cgk", "monthly": 6.5}}},
+				{"id": "g6-noprice", "label": "NoPrice", "price": map[string]any{}},
 			}, "page": 1, "pages": 1})
 		default:
 			t.Errorf("unexpected %s", r.URL.Path)
@@ -45,11 +51,18 @@ func TestLinode_ListRegionsAndSizes_FollowPagesAndPrice(t *testing.T) {
 		t.Fatalf("regions=%v err=%v", regions, err)
 	}
 	sizes, err := l.ListSizes(context.Background(), "")
-	if err != nil || len(sizes) != 1 {
+	if err != nil || len(sizes) != 2 {
 		t.Fatalf("sizes=%v err=%v", sizes, err)
 	}
 	if s := sizes[0]; s.PriceMonthly != "5.00" || s.Currency != "USD" || s.Disk != 25 || s.Memory != 1024 {
 		t.Errorf("size = %+v", s)
+	}
+	if sizes[1].PriceMonthly != "" {
+		t.Errorf("unknown price should be empty, got %q", sizes[1].PriceMonthly)
+	}
+	regional, err := l.ListSizes(context.Background(), "id-cgk")
+	if err != nil || regional[0].PriceMonthly != "6.50" {
+		t.Errorf("regional price = %v err=%v", regional, err)
 	}
 }
 
@@ -180,5 +193,15 @@ func TestLinode_Capabilities_ReadGrantedAndScopeProvesWrite(t *testing.T) {
 	}
 	if state["account.read"] != CapabilityMissing || state["instances.read"] != CapabilityGranted || state["instances.create"] != CapabilityGranted {
 		t.Errorf("states = %v", state)
+	}
+}
+
+func TestLinodeLabel_LongNameKeepsProvisionSuffixAndMinLength(t *testing.T) {
+	got := linodeLabel(strings.Repeat("a", 100), "npv_abc123")
+	if len(got) != 64 || !strings.HasSuffix(got, "-npv_abc123") {
+		t.Errorf("label = %q (%d)", got, len(got))
+	}
+	if got := linodeLabel("x", ""); len(got) < 3 {
+		t.Errorf("short label = %q", got)
 	}
 }
