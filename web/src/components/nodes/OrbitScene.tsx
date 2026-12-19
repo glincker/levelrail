@@ -38,7 +38,7 @@ const RINGS: Ring[] = [
     counter: 'orbit-counter-a',
     riders: [
       { brand: 'linux', label: 'Linux', kind: 'host' },
-      { brand: 'ubuntu', label: 'Ubuntu', kind: 'host' },
+      { brand: 'debian', label: 'Debian', kind: 'host' },
       { brand: 'docker', label: 'Docker', kind: 'host' },
     ],
     arms: ['rotate-[20deg]', 'rotate-[140deg]', 'rotate-[260deg]'],
