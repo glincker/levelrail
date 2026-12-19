@@ -222,7 +222,6 @@ var unresolvedRouteAllowlist = map[string]string{
 	`loki.go|registerLokiRoutes|"POST " + base + "/query"`:                 "loop over two base paths, all wrapped in requireAbility(AbilityRead)",
 	`loki.go|registerLokiRoutes|"GET " + base + "/labels"`:                 "loop over two base paths, all wrapped in requireAbility(AbilityRead)",
 	`loki.go|registerLokiRoutes|"GET " + base + "/label/{name}/values"`:    "loop over two base paths, all wrapped in requireAbility(AbilityRead)",
-	`compose_schedules.go|registerComposeScheduleRoutes|pattern`:           "route() helper, every call passes an ability and wraps requireAbilityForResource on the app",
 	`routes_platform_settings.go|registerSettingsRoutes|peerbackup.Prefix`: "peer backup DAV tree has no method, authenticated by the peer's own Basic credential inside the handler",
 	`routes.go|Handler|rt.authEngine.Prefix() + "/"`:                       "auth engine subtree, authenticates its own requests and is not an ability-gated API route",
 }
