@@ -122,7 +122,7 @@ export function PluginReview({
         </p>
         {m.outbound_hosts.length > 0 ? (
           <p className="text-sm text-muted-foreground">
-            {t('approve.networkNote')}
+            {t('approve.networkNotePreview')}
           </p>
         ) : null}
       </div>
