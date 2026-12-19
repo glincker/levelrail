@@ -151,6 +151,8 @@ Deleting a database or app does not delete its Docker volumes, so a mistaken del
 
 - **Inspect** shows the volume, its role (data, certificates, WAL archive), its creation time and its last backup.
 - **Reclaim** deletes the volume after you type its name. The server re-checks that it is still orphaned and not mounted, so a volume an app started using again is refused. Database volumes (`db-*`) are listed but locked: reclaim refuses them.
+
+Wiping a stopped app's volume (`POST /api/v1/apps/{name}/volumes/{volume}/wipe`) deletes only the copy on the node the app runs on. Copies left on other nodes the app ran on earlier are not removed, and the response says so.
 - Nothing is ever deleted automatically.
 - When orphaned data exceeds `APP_ATTENTION_ORPHAN_BYTES` (default 1 GiB), a recommendation appears on the dashboard.
 

@@ -415,10 +415,10 @@ Deploys across every app you can read: a filterable newest first list (page size
 ```
 levelrail-cli deploy-approvals list [--status pending|all|approved|rejected|expired] [--service NAME] [flags]
 levelrail-cli deploy-approvals get <id> [flags]
-levelrail-cli deploy-approvals approve <id> [flags]
-levelrail-cli deploy-approvals reject <id> [--reason TEXT] [flags]
+levelrail-cli deploy-approvals approve <id> [--step-up] [flags]
+levelrail-cli deploy-approvals reject <id> [--reason TEXT] [--step-up] [flags]
 ```
-A deploy or promote into an environment tagged protected becomes a pending approval that a different, sufficiently privileged user must approve first; the same user or token that requested it cannot decide it. `list` defaults to pending. `approve` runs the gated deploy or promote now; `reject` leaves the app's desired state untouched.
+A deploy or promote into an environment tagged protected becomes a pending approval that a different, sufficiently privileged user must approve first; the same user or token that requested it cannot decide it. `list` defaults to pending. `approve` runs the gated deploy or promote now; `reject` leaves the app's desired state untouched. A dashboard session needs a fresh sign in check to decide. A token without a proof is accepted as before. With `--step-up` the CLI asks for the token owner's password (and the authenticator code if the account has one) and sends it as the proof, which the server checks. If the server answers `step_up_required`, rerun with `--step-up`. A token with no owning user answers 403 `step_up_session_only` when it sends a proof. A batch approval checks the proof once per request.
 
 ```
 levelrail-cli apps deploy-notify-targets list <app> [flags]

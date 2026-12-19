@@ -43,6 +43,8 @@ Deleting:
 
 - A built-in environment cannot be deleted (403).
 - An environment that still has apps or databases cannot be deleted (409) unless you pass `--move-to`, which moves them to another environment first.
+- Deleting a protected environment needs the `write:sensitive` ability, the same as turning its protection off. Without it the answer is 403.
+- If the environment's project holds deletes for approval (`approvals.risky_projects`), an environment that still has apps is refused with 409 unless you pass `cascade=true`. Delete its apps first so each delete is held for approval.
 - A bulk move with `--move-to` is refused if the source or the destination is protected. Move those one at a time so each gets its approval.
 
 ## Move an app or database
@@ -78,6 +80,8 @@ levelrail-cli environments update env_abc --protected
 ```
 
 Turning protection on or off works without the experimental flag. Deploys to a protected environment already needed confirmation and approval, and that has not changed.
+
+Deleting a protected environment, or a project or organization that contains one, needs `write:sensitive`. A cascading delete of a project, environment or organization skips any app that is app-protected, sits in a protected environment, is held for approval, or that the caller may not write to. Skipped apps are listed in the `207` response and the container is kept.
 
 ## Switcher and filters
 
