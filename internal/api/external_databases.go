@@ -258,7 +258,7 @@ func (rt *Router) createExternalDatabase(w http.ResponseWriter, r *http.Request,
 		return
 	}
 	if _, err := rt.databases.GetDesiredDatabase(ctx, req.Name); err == nil {
-		writeError(w, http.StatusConflict, "a managed database with this name already exists")
+		rt.writeDatabaseNameTaken(w, r, "a managed database with this name already exists", req.Name)
 		return
 	} else if !errors.Is(err, store.ErrDatabaseNotFound) {
 		rt.internalError(w, "api: create external database: check managed name failed", err, slog.String("name", req.Name))

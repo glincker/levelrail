@@ -61,7 +61,7 @@ func (rt *Router) handleBranchDatabase(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if _, err := rt.databases.GetDesiredDatabase(r.Context(), req.Name); err == nil {
-		writeError(w, http.StatusConflict, "a database with this name already exists")
+		rt.writeDatabaseNameTaken(w, r, "a database with this name already exists", req.Name)
 		return
 	} else if !errors.Is(err, store.ErrDatabaseNotFound) {
 		rt.internalError(w, "api: branch database: check name failed", err, slog.String("name", req.Name))

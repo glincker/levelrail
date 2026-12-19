@@ -350,7 +350,7 @@ func (rt *Router) createDesiredDatabase(w http.ResponseWriter, r *http.Request, 
 
 	_, err := rt.databases.GetDesiredDatabase(r.Context(), req.Name)
 	if err == nil {
-		writeError(w, http.StatusConflict, "a database with this name already exists")
+		rt.writeDatabaseNameTaken(w, r, "a database with this name already exists", req.Name)
 		return false
 	}
 	if !errors.Is(err, store.ErrDatabaseNotFound) {
@@ -409,7 +409,7 @@ func (rt *Router) createDesiredDatabase(w http.ResponseWriter, r *http.Request, 
 	desired.Suspended = req.startSuspended
 	if err := rt.insertDesiredDatabase(r.Context(), desired); err != nil {
 		if errors.Is(err, store.ErrDatabaseExists) {
-			writeError(w, http.StatusConflict, "a database with this name already exists")
+			rt.writeDatabaseNameTaken(w, r, "a database with this name already exists", req.Name)
 			return false
 		}
 		rt.logger.Error("api: create database failed", slog.String("error", err.Error()), slog.String("name", req.Name))

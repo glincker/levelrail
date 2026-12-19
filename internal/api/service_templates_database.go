@@ -72,7 +72,7 @@ func (rt *Router) managedDatabaseFree(w http.ResponseWriter, r *http.Request, na
 		rt.internalError(w, "api: install template: check database failed", err, slog.String("database", name))
 		return false
 	}
-	writeError(w, http.StatusConflict, "a database named "+name+" already exists; choose another database_name")
+	rt.writeDatabaseNameTaken(w, r, "a database named "+name+" already exists; choose another database_name", name)
 	return false
 }
 

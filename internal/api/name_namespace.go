@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"net/http"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -56,4 +57,13 @@ func (rt *Router) nameTakenByOtherKind(ctx context.Context, name string, own sto
 		return true, nil
 	}
 	return false, nil
+}
+
+// writeDatabaseNameTaken answers 409 for a taken database name. The helpful text is only for a
+// caller who can see that database; anyone else gets the generic one, so status and body match.
+func (rt *Router) writeDatabaseNameTaken(w http.ResponseWriter, r *http.Request, msg, name string) {
+	if canSee, err := rt.databaseVisibilityFilter(r); err != nil || !canSee(name) {
+		msg = msgNameUnavailable
+	}
+	writeError(w, http.StatusConflict, msg)
 }
