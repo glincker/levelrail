@@ -257,12 +257,30 @@ elif [ "$fail" -eq 0 ] && [ "$push_scope" = "fast" ]; then
 			fast_pkgs="$fast_pkgs ./$d"
 		fi
 	done
-	if [ -n "$fast_pkgs" ]; then
-		echo "pre-push: go test -short (fast lane):$fast_pkgs"
+	# Slow packages (default internal/store, the tail of every push) run as parallel shards of one binary.
+	shard_pkgs=""
+	for sp in ${LEVELRAIL_PUSH_SHARD_PKGS-internal/store}; do
+		case " $fast_pkgs " in *" ./$sp "*) shard_pkgs="$shard_pkgs $sp"; fast_pkgs="$(printf '%s\n' $fast_pkgs | grep -vxF "./$sp" | paste -sd' ' -)" ;; esac
+	done
+	if [ -n "$fast_pkgs" ] || [ -n "$shard_pkgs" ]; then
+		echo "pre-push: go test -short (fast lane):$fast_pkgs${shard_pkgs:+ (sharded:$shard_pkgs)}"
 		# Background so the internal/api shards below overlap with it.
 		pkg_log="$(mktemp -t levelrail-push-pkgs.XXXXXX)"
-		# shellcheck disable=SC2086
-		slot_run gotest go test $fast_pkgs -short -timeout "$go_test_timeout" >"$pkg_log" 2>&1 &
+		(
+			rc=0
+			pids=""
+			if [ -n "$fast_pkgs" ]; then
+				# shellcheck disable=SC2086
+				slot_run gotest go test $fast_pkgs -short -timeout "$go_test_timeout" &
+				pids="$!"
+			fi
+			for sp in $shard_pkgs; do
+				TEST_FAST_TIMEOUT="$go_test_timeout" scripts/test-shard-pkg.sh "$sp" &
+				pids="$pids $!"
+			done
+			for p in $pids; do wait "$p" || rc=1; done
+			exit "$rc"
+		) >"$pkg_log" 2>&1 &
 		pkg_pid=$!
 	fi
 	api_tests="$(printf '%s\n' "$changed_files" | grep '^internal/api/.*_test\.go$' | while read -r f; do grep -ho '^func Test[A-Za-z0-9_]*' "$f" 2>/dev/null | sed 's/^func //'; done | sort -u | paste -sd'|' -)"

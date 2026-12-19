@@ -138,6 +138,8 @@ slot_run() {
 			fi
 			sleep "$poll"
 		done
+		waited=$(($(date +%s) - start))
+		[ "$waited" -lt "$notice" ] || _slot_say "slot: $name waited ${waited}s for a build slot"
 		child=""
 		trap '[ -z "$got" ] || rm -rf "$got"' EXIT
 		trap '[ -z "$child" ] || kill "$child" 2>/dev/null; exit 130' INT
