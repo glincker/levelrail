@@ -65,10 +65,6 @@ func MaybeAutoRollbackOnSLOBurn(ctx context.Context, st SLOAutoRollbackStore, hi
 		logger.Error("alerting: slo burn auto-rollback: list deploy attempts failed", slog.String("name", name), slog.String("error", err.Error()))
 		return
 	}
-	if newestIsAutoRollback(attempts) {
-		logger.Warn("alerting: slo burn auto-rollback: release is already an automatic rollback, leaving it for an operator", slog.String("name", name), slog.String("image", svc.Image))
-		return
-	}
 	// The image is tagged, and PruneDanglingImages only removes untagged images, so this rollback target stays available.
 	image, ok := deploy.PreviousKnownGoodImage(attempts, svc.Image)
 	if !ok {
@@ -78,6 +74,10 @@ func MaybeAutoRollbackOnSLOBurn(ctx context.Context, st SLOAutoRollbackStore, hi
 
 	switch mode {
 	case store.AutoRollbackSLOBurnAuto:
+		if newestIsAutoRollback(attempts) {
+			logger.Warn("alerting: slo burn auto-rollback: release is already an automatic rollback, leaving it for an operator", slog.String("name", name), slog.String("image", svc.Image))
+			return
+		}
 		if _, err := deploy.TriggerImageDeploy(ctx, st, nudger, deploy.RollbackProcesses(*svc, attempts, "", image), image, store.DeployAttemptSourceAutoRollback, logger); err != nil {
 			logger.Error("alerting: slo burn auto-rollback: trigger deploy failed", slog.String("name", name), slog.String("image", image), slog.String("error", err.Error()))
 			return

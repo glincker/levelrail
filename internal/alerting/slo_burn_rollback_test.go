@@ -5,6 +5,7 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/deploywatch"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -322,22 +323,12 @@ func TestMaybeAutoRollbackOnSLOBurn_Rearm_NewDeployAfterAction_FiresAgain(t *tes
 	}
 }
 
-type auditingSLOStore struct {
-	fakeSLOAutoRollbackStore
-	audits []store.AuditEntry
-}
-
-func (f *auditingSLOStore) SaveAuditEntry(_ context.Context, e store.AuditEntry) error {
-	f.audits = append(f.audits, e)
-	return nil
-}
-
 func TestAutoRollbackSurvivesRestartAndIsAudited(t *testing.T) {
-	mk := func(attempts []store.DeployAttempt) *auditingSLOStore {
-		return &auditingSLOStore{fakeSLOAutoRollbackStore: fakeSLOAutoRollbackStore{fakeAutoRollbackStore: fakeAutoRollbackStore{
+	mk := func(attempts []store.DeployAttempt) *fakeSLOAutoRollbackStore {
+		return &fakeSLOAutoRollbackStore{fakeAutoRollbackStore: fakeAutoRollbackStore{
 			svc:      store.DesiredService{Name: "web", Image: "web:v2", AutoRollbackOnCrashloop: true, AutoRollbackOnSLOBurn: store.AutoRollbackSLOBurnAuto},
 			attempts: attempts,
-		}}}
+		}}
 	}
 	t.Run("newest attempt is an auto rollback: no second rollback", func(t *testing.T) {
 		st := mk([]store.DeployAttempt{
@@ -351,13 +342,25 @@ func TestAutoRollbackSurvivesRestartAndIsAudited(t *testing.T) {
 			t.Fatalf("rolled back again: saves=%d audits=%d", len(st.savedServices), len(st.audits))
 		}
 	})
+	t.Run("pause_for_human still opens an approval after an earlier auto rollback", func(t *testing.T) {
+		st := mk([]store.DeployAttempt{
+			{Image: "web:v2", Source: store.DeployAttemptSourceAutoRollback, Status: store.DeployAttemptStatusSucceeded},
+			{Image: "web:v3", Status: store.DeployAttemptStatusSucceeded},
+			{Image: "web:v1", Status: store.DeployAttemptStatusSucceeded},
+		})
+		st.svc.AutoRollbackOnSLOBurn = store.AutoRollbackSLOBurnPauseForHuman
+		MaybeAutoRollbackOnSLOBurn(context.Background(), st, nil, &fakeAutoRollbackNudger{}, NewAutoRollbackTracker(), sloBurnTestRule(), "", nil)
+		if len(st.savedApprovals) != 1 {
+			t.Fatalf("savedApprovals = %d, want 1", len(st.savedApprovals))
+		}
+	})
 	t.Run("a rollback writes one audit row", func(t *testing.T) {
 		st := mk([]store.DeployAttempt{
 			{Image: "web:v2", Status: store.DeployAttemptStatusSucceeded},
 			{Image: "web:v1", Status: store.DeployAttemptStatusSucceeded},
 		})
 		MaybeAutoRollback(context.Background(), st, &fakeAutoRollbackNudger{}, NewAutoRollbackTracker(), "service:web", nil)
-		if len(st.audits) != 1 || st.audits[0].Action != auditActionAutoRollback || st.audits[0].ActorType != "system" {
+		if len(st.audits) != 1 || st.audits[0].Action != deploywatch.AuditActionAutoRollback || st.audits[0].ActorType != "system" {
 			t.Fatalf("audits = %+v, want one system deploy.auto_rollback row", st.audits)
 		}
 	})
