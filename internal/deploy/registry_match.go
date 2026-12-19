@@ -22,7 +22,7 @@ func (p *Pipeline) pullCredentialID(ctx context.Context, desired store.DesiredSe
 	if desired.RegistryCredentialID != "" || p.matchCredentialByHost == nil || !p.matchCredentialByHost(ctx) {
 		return desired.RegistryCredentialID, nil
 	}
-	if !store.RegistryHostMatchAllowed(ctx, lookup(p.store), projectID) {
+	if projectID == projectUnresolved || !store.RegistryHostMatchAllowed(ctx, lookup(p.store), projectID) {
 		return "", nil
 	}
 	cred, err := p.store.GetRegistryCredentialByHost(ctx, docker.RegistryHost(desired.Image))
@@ -35,22 +35,27 @@ func (p *Pipeline) pullCredentialID(ctx context.Context, desired store.DesiredSe
 	return cred.ID, nil
 }
 
-// requestProjectID is the project whose team scopes host matching: the request's, else the stored row's.
+// projectUnresolved marks a failed project lookup so pullCredentialID uses no host match.
+const projectUnresolved = "\x00unresolved"
+
+// requestProjectID is the project whose team scopes host matching. The saved row wins, since the
+// request's project can be a caller default for an app with no recorded project.
 func (p *Pipeline) requestProjectID(ctx context.Context, req Request, name string) string {
-	if req.ProjectID != "" {
-		return req.ProjectID
+	if g, ok := p.store.(interface {
+		GetDesiredService(ctx context.Context, name string) (*store.DesiredService, error)
+	}); ok {
+		row, err := g.GetDesiredService(ctx, name)
+		switch {
+		case err != nil && !errors.Is(err, store.ErrServiceNotFound):
+			return projectUnresolved
+		case err == nil && row != nil && row.ProjectID != "":
+			return row.ProjectID
+		}
 	}
 	if req.Stored != nil && req.Stored.ProjectID != "" {
 		return req.Stored.ProjectID
 	}
-	if g, ok := p.store.(interface {
-		GetDesiredService(ctx context.Context, name string) (*store.DesiredService, error)
-	}); ok {
-		if row, err := g.GetDesiredService(ctx, name); err == nil && row != nil {
-			return row.ProjectID
-		}
-	}
-	return ""
+	return req.ProjectID
 }
 
 // appProjectID is the recorded project of the app a multi-service deploy joined, else the caller's.
