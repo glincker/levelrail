@@ -1051,6 +1051,52 @@ func TestHandleGitPushWebhook_ServicesSpec_TakesPriorityOverAdditionalServices(t
 	}
 }
 
+// TestHandleGitPushWebhook_ServicesSpec_ProtectedSiblingParksPush checks a fan-out push waits for approval when a sibling service sits in a protected environment.
+func TestHandleGitPushWebhook_ServicesSpec_ProtectedSiblingParksPush(t *testing.T) {
+	secrets := newFakeGitSourceSecrets()
+	rt, db := newTestRouterWithGitSourceSecrets(t, secrets)
+	ctx := context.Background()
+	seedApp(t, db, "web")
+	seedApp(t, db, "web-api")
+	if err := db.SaveProject(ctx, store.Project{ID: "proj_1", Name: "my-saas", CreatedAt: "2026-08-20T00:00:00Z"}); err != nil {
+		t.Fatalf("seed project: %v", err)
+	}
+	if err := db.SaveEnvironment(ctx, store.Environment{ID: "env_prod", ProjectID: "proj_1", Name: "production", Protected: true, CreatedAt: "2026-08-20T00:00:00Z"}); err != nil {
+		t.Fatalf("seed environment: %v", err)
+	}
+	if err := db.SetServiceEnvironment(ctx, "web-api", "env_prod"); err != nil {
+		t.Fatalf("tag sibling: %v", err)
+	}
+	if err := secrets.SetValue(ctx, store.GitSourceSecretsKey("web"), gitSourceSecretKey, "shh"); err != nil {
+		t.Fatalf("seed webhook secret: %v", err)
+	}
+	if err := db.SaveGitSource(ctx, store.GitSource{
+		ServiceName: "web", RepoURL: "https://github.com/org/web.git", Branch: "main", BuildType: "dockerfile",
+		Services: map[string]spec.Service{
+			"web": {Build: spec.Build{Type: spec.BuildDockerfile}},
+			"api": {Build: spec.Build{Type: spec.BuildDockerfile}},
+		},
+	}); err != nil {
+		t.Fatalf("seed git source: %v", err)
+	}
+	rt.gitSourceFetch = newFakeGitSourceFetch(&[]fakeGitSourceFetchCall{}, t.TempDir(), new(bool), nil)
+	fb := &fakeBuilder{tag: "img:sha1"}
+	rt.builder = fb
+	rt.deploySafety = db
+
+	body := pushBody("refs/heads/main")
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/webhooks/github/web", strings.NewReader(string(body)))
+	req.Header.Set("X-Hub-Signature-256", sign([]byte("shh"), body))
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, req)
+	if rec.Code != http.StatusAccepted || !strings.Contains(rec.Body.String(), "protected") {
+		t.Fatalf("status = %d body = %q, want 202 held for the protected sibling", rec.Code, rec.Body.String())
+	}
+	if fb.multiCalls != 0 || fb.calls != 0 {
+		t.Errorf("multiCalls = %d, calls = %d, want no deploy before approval", fb.multiCalls, fb.calls)
+	}
+}
+
 // newGitHubAppGitSourceRouter adds a connected GitHub App whose installation token is ghs_installtoken.
 func newGitHubAppGitSourceRouter(t *testing.T) (*Router, gitSourceResource) {
 	t.Helper()

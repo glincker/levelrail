@@ -147,6 +147,9 @@ func (rt *Router) admitPushHoldLocked(ctx context.Context, name string, ev webho
 	if handled, status, msg := rt.holdIfProtected(ctx, name, hr, name+":"+ev.After, store.DeployAttemptSourceWebhook, SystemApprovalActor); handled {
 		return status, msg, true
 	}
+	if handled, status, msg := rt.holdIfSiblingGated(ctx, name, hr, name+":"+ev.After, store.DeployAttemptSourceWebhook, SystemApprovalActor); handled {
+		return status, msg, true
+	}
 	if rt.builder != nil && rt.deploySafety != nil {
 		hr.Branch = strings.TrimPrefix(ev.Ref, "refs/heads/")
 		if status, msg, ok := rt.enqueueGitPushDeploy(ctx, name, hr); ok {

@@ -456,6 +456,9 @@ func (rt *Router) deployReleaseTag(ctx context.Context, name string, gs store.Gi
 	if handled, status, hmsg := rt.holdIfProtected(ctx, name, tagReq, name+":"+label, store.DeployAttemptSourceWebhook, SystemApprovalActor); handled {
 		return status, hmsg
 	}
+	if handled, status, hmsg := rt.holdIfSiblingGated(ctx, name, tagReq, name+":"+label, store.DeployAttemptSourceWebhook, SystemApprovalActor); handled {
+		return status, hmsg
+	}
 	queued, msg, release := rt.queueIfBusy(ctx, name, gs, deploy.HeldRequest{Kind: deploy.HeldKindGit, CheckoutRef: ref, CommitLabel: label}, name+":"+label)
 	defer release()
 	if queued {
