@@ -543,14 +543,14 @@ func (rt *Router) nodeCapacityAttentionItems(r *http.Request, abilities []string
 	return items
 }
 
-// RunNodeGuardrailWatcher notifies on level changes and runs opted-in auto-clean until ctx ends.
+// RunNodeGuardrailWatcher notifies on level changes and runs opted-in auto-clean until ctx ends. It schedules ticks on a timer and returns at once.
 func (rt *Router) RunNodeGuardrailWatcher(ctx context.Context) {
 	if rt.nodeGuard == nil {
 		return
 	}
 	go rt.RunRemoteNodeJanitor(ctx)
 	rt.checkNodeGuardrails(ctx)
-	_ = footprint.Every(ctx, "node guardrails", nodeGuardInterval, rt.logger, func(ctx context.Context) error {
+	footprint.Schedule(ctx, "node guardrails", nodeGuardInterval, rt.logger, func(ctx context.Context) error {
 		rt.checkNodeGuardrails(ctx)
 		return nil
 	})

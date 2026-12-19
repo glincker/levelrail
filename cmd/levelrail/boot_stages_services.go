@@ -305,6 +305,8 @@ func (s *bootState) wireRouter() {
 	apiRouter.StartStackSync(ctx)
 	// Both default to off, so they cost nothing until the operator turns them on.
 	lazySettings := apiRouter.RuntimeSettings()
+	// The shared service sees API and CLI writes at once; the boot copy would not.
+	lazyWakeSettings.Store(lazySettings)
 	startWhenUsed(ctx, logger, "iac drift check", settingPositive(lazySettings, runtimesettings.KeyIaCDriftIntervalSecs), func() { apiRouter.StartIaCDriftCheck(ctx) })
 	apiRouter.StartTLSServedCheck(ctx)
 	startWhenUsed(ctx, logger, "tls digest", settingOn(lazySettings, runtimesettings.KeyTLSDigestEnabled), func() { apiRouter.StartTLSDigest(ctx) })

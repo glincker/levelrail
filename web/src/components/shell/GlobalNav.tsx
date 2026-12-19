@@ -33,6 +33,7 @@ import { LockedFeatureMark } from './LockedFeatureMark'
 import { BetaBadge } from '../BetaBadge'
 import { CollapsibleSection, NAV_ROW_CLASS } from './CollapsibleSection'
 import { NavBadge } from './NavBadge'
+import { preloadMetricChartCard } from '../metricChartCardLoader'
 import { cn } from '@/lib/utils'
 import {
   activeGlobalItemId,
@@ -62,6 +63,13 @@ const GLOBAL_NAV_STORAGE_KEY = 'shell.nav.global.open'
 type NavArrange = typeof NavArrangeModule
 // Pages the mode ranks lower; it behaves like a group that starts closed.
 const MORE_ID = 'more'
+
+// Routes whose first view draws metric charts, so hover or focus warms recharts.
+const CHART_ROUTES: ReadonlySet<string> = new Set([
+  '/query',
+  '/usage',
+  '/costs',
+])
 
 function withMore(
   groups: GlobalNavGroup[],
@@ -193,6 +201,9 @@ function NavLinkItem({
     return <LockedNavLinkItem item={item} feature={item.feature} pin={pin} />
   }
   const chord = chordFor(item.to)
+  const chartPreload = CHART_ROUTES.has(item.to)
+    ? preloadMetricChartCard
+    : undefined
   const count = itemBadgeCount(item, counts)
   const trafficKey =
     item.badge && item.badge in TRAFFIC_BADGE_KEYS
@@ -213,6 +224,8 @@ function NavLinkItem({
           <Link
             to={linkTarget(item)}
             aria-keyshortcuts={pin ? 'P' : undefined}
+            onPointerEnter={chartPreload}
+            onFocus={chartPreload}
           />
         }
         isActive={active}

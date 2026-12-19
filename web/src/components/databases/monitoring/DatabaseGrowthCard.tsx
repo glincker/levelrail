@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EngineMark } from '@/components/EngineMark'
-import { MetricChartCard } from '@/components/MetricChartCard'
+import { LazyMetricChartCard as MetricChartCard } from '@/components/LazyMetricChartCard'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { chartSeries } from '@/lib/chartPalette'
 import { growthMovers, growthRows } from '@/lib/databaseGrowth'

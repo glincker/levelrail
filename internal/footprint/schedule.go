@@ -38,6 +38,11 @@ func After(ctx context.Context, first, interval time.Duration, fn func(context.C
 	if interval <= 0 {
 		interval = time.Minute
 	}
+	AfterVar(ctx, first, func(context.Context) time.Duration { return interval }, fn)
+}
+
+// AfterVar is After with the gap read again after each run, so a live setting applies without a restart. A gap of zero or less waits a minute.
+func AfterVar(ctx context.Context, first time.Duration, next func(context.Context) time.Duration, fn func(context.Context)) {
 	var mu sync.Mutex
 	var timer *time.Timer
 	var run func()
@@ -53,7 +58,11 @@ func After(ctx context.Context, first, interval time.Duration, fn func(context.C
 			return
 		}
 		fn(ctx)
-		arm(interval)
+		d := next(ctx)
+		if d <= 0 {
+			d = time.Minute
+		}
+		arm(d)
 	}
 	context.AfterFunc(ctx, func() {
 		mu.Lock()

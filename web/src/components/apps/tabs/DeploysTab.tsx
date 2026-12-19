@@ -14,7 +14,8 @@ import { ScheduledDeploysList } from '../../deploy/ScheduledDeploysList'
 import { BuildLimitsCard } from '../../BuildLimitsCard'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { DeploySheet, type DeployTab } from '../../overview/DeploySheet'
+import type { DeployTab } from '../../overview/DeploySheet'
+import { LazyDeploySheet } from '../../overview/LazyDeploySheet'
 
 export function DeploysTab({ name }: { name: string }) {
   const { t } = useTranslation('common')
@@ -71,7 +72,7 @@ export function DeploysTab({ name }: { name: string }) {
           </Button>
         </CardContent>
       </Card>
-      <DeploySheet
+      <LazyDeploySheet
         appName={name}
         tab={tab}
         onClose={() => {

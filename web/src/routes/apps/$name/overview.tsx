@@ -1,13 +1,21 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { deployAttemptsQueryOptions } from '../../../queries/deployAttempts'
+import { pendingChangesQueryOptions } from '../../../queries/appTimeline'
+import { appSleepQueryOptions } from '../../../queries/appSleep'
+import { resourceRecommendationQueryOptions } from '../../../queries/resourceRecommendation'
 import { OverviewTab } from '../../../components/apps/tabs/OverviewTab'
 import { Skeleton } from '@/components/ui/skeleton'
 
 // The loader primes deploy attempts (same query the Deploys tab uses); app
 // and conditions come from the cache the parent layout route already primed.
 export const Route = createFileRoute('/apps/$name/overview')({
-  loader: ({ context: { queryClient }, params: { name } }) =>
-    queryClient.ensureQueryData(deployAttemptsQueryOptions(name)),
+  loader: ({ context: { queryClient }, params: { name } }) => {
+    // Cards below the hero fetch by app name alone: start them now, not after mount.
+    void queryClient.prefetchQuery(pendingChangesQueryOptions(name))
+    void queryClient.prefetchQuery(appSleepQueryOptions(name))
+    void queryClient.prefetchQuery(resourceRecommendationQueryOptions(name))
+    return queryClient.ensureQueryData(deployAttemptsQueryOptions(name))
+  },
   component: OverviewSection,
   pendingComponent: AppOverviewSkeleton,
 })

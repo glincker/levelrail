@@ -6,7 +6,7 @@ import type { ChartRow } from '../lib/metricChart'
 import { chartSlot } from '../lib/chartPalette'
 import { useModelUsage } from '../queries/modelKeys'
 import type { ModelUsagePoint } from '../types/models'
-import { MetricChartCard } from './MetricChartCard'
+import { LazyMetricChartCard as MetricChartCard } from './LazyMetricChartCard'
 
 const WINDOWS = [
   { label: '24h', hours: 24 },

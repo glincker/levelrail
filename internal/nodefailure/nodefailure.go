@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/placement"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -124,18 +125,9 @@ func New(s Store, e Executor, cfg Config, logger *slog.Logger, opts ...Option) *
 	return c
 }
 
-// Run ticks until ctx is done.
+// Run ticks until ctx is done. It schedules ticks on a timer and returns at once.
 func (c *Controller) Run(ctx context.Context) {
-	t := time.NewTicker(c.cfg.Interval)
-	defer t.Stop()
-	for {
-		c.Tick(ctx)
-		select {
-		case <-ctx.Done():
-			return
-		case <-t.C:
-		}
-	}
+	footprint.After(ctx, 0, c.cfg.Interval, c.Tick)
 }
 
 // Tick evaluates every node once.

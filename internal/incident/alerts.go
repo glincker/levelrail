@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -73,20 +74,13 @@ type AlertSync struct {
 	Now    func() time.Time
 }
 
-// Run sweeps until ctx ends.
+// Run sweeps until ctx ends. It schedules ticks on a timer and returns at once.
 func (a *AlertSync) Run(ctx context.Context) {
-	tick := time.NewTicker(a.Config.SweepInterval)
-	defer tick.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-tick.C:
-			if err := a.Sweep(ctx); err != nil && a.Logger != nil {
-				a.Logger.Error("alert incident sweep failed", slog.String("error", err.Error()))
-			}
+	footprint.After(ctx, a.Config.SweepInterval, a.Config.SweepInterval, func(ctx context.Context) {
+		if err := a.Sweep(ctx); err != nil && a.Logger != nil {
+			a.Logger.Error("alert incident sweep failed", slog.String("error", err.Error()))
 		}
-	}
+	})
 }
 
 func (a *AlertSync) now() time.Time {

@@ -11,6 +11,7 @@ import (
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/deploysafety"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/reconcile/application"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
@@ -65,18 +66,9 @@ type Watcher struct {
 	soft   softState
 }
 
-// Run ticks every interval until ctx is done.
+// Run ticks every interval until ctx is done. It schedules ticks on a timer and returns at once.
 func (w *Watcher) Run(ctx context.Context, interval time.Duration) {
-	ticker := time.NewTicker(interval)
-	defer ticker.Stop()
-	for {
-		w.Tick(ctx)
-		select {
-		case <-ctx.Done():
-			return
-		case <-ticker.C:
-		}
-	}
+	footprint.After(ctx, 0, interval, w.Tick)
 }
 
 func (w *Watcher) clock() time.Time {

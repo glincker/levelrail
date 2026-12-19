@@ -22,6 +22,7 @@ var profileRetention time.Duration
 // resolveServerProfile picks the profile from env, then the saved choice, and
 // records it before any subsystem reads it.
 func resolveServerProfile(ctx context.Context, db *store.DB, logger *slog.Logger) {
+	lazyWakeSettings.Store(runtimesettings.New(db, os.LookupEnv))
 	saved, err := db.GetServerProfile(ctx)
 	if err != nil {
 		logger.Warn("server profile unreadable, using standard", slog.String("error", err.Error()))
@@ -128,6 +129,11 @@ func hasScheduledBackups(db *store.DB) func(context.Context) (bool, error) {
 // startWhenConfigured runs start once the opt-in feature is configured. Waiting on a timer
 // holds no goroutine, so an unused feature costs nothing and still applies without a restart.
 func startWhenConfigured(ctx context.Context, every time.Duration, configured func(context.Context) bool, start func()) {
+	startWhenConfiguredLive(ctx, func() time.Duration { return every }, configured, start)
+}
+
+// startWhenConfiguredLive reads the wait before each timer so a changed setting applies to the next wait.
+func startWhenConfiguredLive(ctx context.Context, every func() time.Duration, configured func(context.Context) bool, start func()) {
 	if ctx.Err() != nil {
 		return
 	}
@@ -135,12 +141,17 @@ func startWhenConfigured(ctx context.Context, every time.Duration, configured fu
 		start()
 		return
 	}
-	time.AfterFunc(max(every, time.Second), func() { startWhenConfigured(ctx, every, configured, start) })
+	time.AfterFunc(max(every(), time.Second), func() { startWhenConfiguredLive(ctx, every, configured, start) })
 }
 
 const lazyFailLogEvery = 20
 
-const lazyLoopEnvName = "APP_LAZY_LOOP_WAKE_INTERVAL"
+// lazyWakeSettings is set at boot; until then the wake interval falls back to the built-in default.
+var lazyWakeSettings atomic.Pointer[runtimesettings.Service]
+
+func lazyLoopWake(ctx context.Context) time.Duration {
+	return lazyWakeSettings.Load().LazyLoopWake(ctx)
+}
 
 // anyRows adapts a store list call into a has-work check.
 func anyRows[T any](list func(context.Context) ([]T, error)) func(context.Context) (bool, error) {
@@ -153,9 +164,8 @@ func anyRows[T any](list func(context.Context) ([]T, error)) func(context.Contex
 // startWhenUsed starts an idle-by-default loop once its trigger exists. The wait is a timer, not a
 // goroutine, so an unused feature costs nothing and a new resource wakes the loop within one interval.
 func startWhenUsed(ctx context.Context, logger *slog.Logger, name string, hasWork func(context.Context) (bool, error), start func()) {
-	every := envDurationOrDefault(logger, lazyLoopEnvName, 15*time.Second)
 	var fails atomic.Int64
-	startWhenConfigured(ctx, every, func(c context.Context) bool {
+	startWhenConfiguredLive(ctx, func() time.Duration { return lazyLoopWake(ctx) }, func(c context.Context) bool {
 		ok, err := hasWork(c)
 		if err != nil {
 			// Logged on the first failure and every 20th after, so a broken check is visible but not noisy.

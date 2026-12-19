@@ -312,9 +312,10 @@ func (g *Guard) Tick(ctx context.Context) error {
 	return nil
 }
 
-// Run ticks on Interval until ctx ends, through the shared loop registry.
+// Run ticks on Interval until ctx ends, through the shared loop registry. It schedules ticks on a timer and returns at once.
 func (g *Guard) Run(ctx context.Context) error {
-	return footprint.Every(ctx, "diskguard", Interval, g.logger, g.Tick)
+	footprint.Schedule(ctx, "diskguard", Interval, g.logger, g.Tick)
+	return nil
 }
 
 func describe(st Status) string {

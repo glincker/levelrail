@@ -19,6 +19,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/statuspage"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/backoff"
@@ -440,20 +441,14 @@ func (s *Service) attempt(ctx context.Context, d store.StatusWebhookDelivery) {
 	}
 }
 
-// Run delivers queued events until ctx ends. It is one goroutine and returns when ctx does.
+// Run delivers queued events until ctx ends. It schedules the passes on a timer and returns at once.
 func (s *Service) Run(ctx context.Context) error {
-	t := time.NewTicker(s.cfg.Poll)
-	defer t.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-t.C:
-			if _, err := s.ProcessDue(ctx); err != nil && ctx.Err() == nil {
-				s.logger.Warn("statuswebhook: delivery pass failed", slog.String("error", err.Error()))
-			}
+	footprint.After(ctx, s.cfg.Poll, s.cfg.Poll, func(ctx context.Context) {
+		if _, err := s.ProcessDue(ctx); err != nil && ctx.Err() == nil {
+			s.logger.Warn("statuswebhook: delivery pass failed", slog.String("error", err.Error()))
 		}
-	}
+	})
+	return nil
 }
 
 // Deliveries returns a subscriber's log, newest first.

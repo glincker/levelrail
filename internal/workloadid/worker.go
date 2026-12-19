@@ -13,6 +13,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/oidc"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -113,16 +114,11 @@ func (w *Worker) Mount(ctx context.Context, app string) (hostDir, containerDir s
 	return w.Dir(app), w.ContainerPath(ctx), true, nil
 }
 
-// Run refreshes tokens until ctx ends.
+// Run refreshes tokens until ctx ends. It schedules ticks on a timer and returns at once.
 func (w *Worker) Run(ctx context.Context) {
-	for {
-		w.Sync(ctx)
-		select {
-		case <-ctx.Done():
-			return
-		case <-time.After(w.Settings.Duration(ctx, runtimesettings.KeyIdentityRefreshInterval)):
-		}
-	}
+	footprint.AfterVar(ctx, 0, func(ctx context.Context) time.Duration {
+		return w.Settings.Duration(ctx, runtimesettings.KeyIdentityRefreshInterval)
+	}, w.Sync)
 }
 
 // Sync refreshes every enabled app and removes files of apps that turned identity off.

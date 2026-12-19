@@ -27,7 +27,8 @@ import { useDiagnosisShown } from './useDiagnosisShown'
 import { RecommendedNextCard } from './RecommendedNextCard'
 import { AppHealthScorePanel } from '../AppHealthScorePanel'
 import { ActivityTimeline } from './ActivityTimeline'
-import { DeploySheet, type DeployTab } from './DeploySheet'
+import type { DeployTab } from './DeploySheet'
+import { LazyDeploySheet } from './LazyDeploySheet'
 import { DetailsSection } from './DetailsSection'
 import { UploadSourceCard } from './UploadSourceCard'
 import { latestUpload } from './uploadSource'
@@ -332,7 +333,7 @@ export function OverviewPage({
     />
   )
   const sheet = (
-    <DeploySheet
+    <LazyDeploySheet
       appName={app.name}
       tab={deployTab}
       onClose={() => setDeployTab(null)}

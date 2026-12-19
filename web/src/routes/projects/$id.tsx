@@ -1,5 +1,11 @@
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
-import { projectListQueryOptions } from '../../queries/projects'
+import {
+  projectDetailQueryOptions,
+  projectListQueryOptions,
+} from '../../queries/projects'
+import { projectTopologyQueryOptions } from '../../queries/projectTopology'
+import { environmentListQueryOptions } from '../../queries/environments'
+import { projectEnvQueryOptions } from '../../queries/projectEnv'
 import { projectPathWithId, resolveProjectRef } from '../../lib/projectRef'
 
 // Thin pass-through layout, required only so $id/environments/$envId.tsx
@@ -13,6 +19,11 @@ export const Route = createFileRoute('/projects/$id')({
     params: { id },
     location,
   }) => {
+    // The API takes a name or an id, so these start beside the list instead of after it.
+    void queryClient.prefetchQuery(projectDetailQueryOptions(id))
+    void queryClient.prefetchQuery(projectTopologyQueryOptions(id))
+    void queryClient.prefetchQuery(environmentListQueryOptions(id))
+    void queryClient.prefetchQuery(projectEnvQueryOptions(id))
     const projects = await queryClient
       .ensureQueryData(projectListQueryOptions())
       .catch(() => null)

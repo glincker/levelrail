@@ -147,7 +147,13 @@ export function AppPreviewCard({
   const linkClass =
     "truncate text-sm font-semibold after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
   return (
-    <li className={cn(CARD_CLASS, failing && 'border-destructive/40')}>
+    <li
+      className={cn(
+        CARD_CLASS,
+        '[contain-intrinsic-size:auto_18rem] [content-visibility:auto]',
+        failing && 'border-destructive/40',
+      )}
+    >
       <Thumb app={app} />
       <div className="flex flex-col gap-1.5 p-3">
         <div className="flex items-center gap-2">

@@ -1,10 +1,4 @@
-import {
-  lazy,
-  Suspense,
-  useState,
-  type HTMLAttributes,
-  type ReactNode,
-} from 'react'
+import { Suspense, useState, type HTMLAttributes, type ReactNode } from 'react'
 import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import { XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -17,19 +11,15 @@ import type {
 import { InfraCanvasActions } from './InfraCanvasActions'
 import { InfraCanvasNodeLinks } from './InfraCanvasNodeLinks'
 import { type CanvasHealth, neighbours } from '../../lib/infraCanvasLayout'
-import { NodeInspectorStrip } from '../canvas/inspector/NodeInspector'
+import {
+  NodeInspectorBody,
+  NodeInspectorStrip,
+} from '../canvas/inspector/NodeInspector'
 import {
   inspectorTabFromContext,
   type InspectorTab,
 } from '../canvas/inspector/inspectorTabs'
 import type { ViewContext } from '../../lib/viewContext'
-
-// The tab bodies pull in large trees, so they load only once a tab opens.
-const NodeInspectorBody = lazy(() =>
-  import('../canvas/inspector/NodeInspector').then((m) => ({
-    default: m.NodeInspectorBody,
-  })),
-)
 
 interface Props {
   node: ProjectTopologyNode

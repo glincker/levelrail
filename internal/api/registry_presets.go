@@ -29,12 +29,13 @@ func WithRegistryRefresher(r RegistryTokenRefresher) Option {
 	return func(rt *Router) { rt.registryRefresher = r }
 }
 
-// RunRegistryRefresher renews preset registry credentials until ctx ends.
+// RunRegistryRefresher renews preset registry credentials until ctx ends. It schedules ticks on a timer and returns at once.
 func (rt *Router) RunRegistryRefresher(ctx context.Context) error {
 	if rt.registryRefresher == nil {
 		return nil
 	}
-	return footprint.Every(ctx, "registry credential refresh", rt.registryRefresher.Interval(), rt.logger, rt.registryRefresher.Tick)
+	footprint.Schedule(ctx, "registry credential refresh", rt.registryRefresher.Interval(), rt.logger, rt.registryRefresher.Tick)
+	return nil
 }
 
 func validRegistryPreset(p string) bool {

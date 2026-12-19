@@ -23,7 +23,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { useIsStaticSite } from '../../queries/staticSites'
 import { CloneAppDialog } from '../CloneAppDialog'
 import { DeleteAppDialog } from '../DeleteAppDialog'
-import { PromoteAppDialog } from '../PromoteAppDialog'
+import { LazyPromoteAppDialog } from '../LazyPromoteAppDialog'
 import { useOverviewActions } from '../overview/useOverviewActions'
 import { useAppInMaintenance } from '../../hooks/useAppInMaintenance'
 import {
@@ -281,7 +281,7 @@ export function AppActionBar({
         name={app.name}
         control={{ open: importOpen, onOpenChange: setImportOpen }}
       />
-      <PromoteAppDialog
+      <LazyPromoteAppDialog
         appName={app.name}
         projectId={app.project_id}
         control={{

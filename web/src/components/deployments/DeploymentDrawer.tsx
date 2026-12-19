@@ -29,7 +29,7 @@ import {
 } from '../../queries/deployments'
 import { appDetailQueryOptions } from '../../queries/apps'
 import type { DeploymentActionKind } from '../../hooks/useDeploymentActions'
-import { PromoteAppDialog } from '../PromoteAppDialog'
+import { LazyPromoteAppDialog } from '../LazyPromoteAppDialog'
 import { DeployPreviewThumb } from '../DeployPreviewThumb'
 import { SupplyChainSection } from '../SupplyChainSection'
 import { SecretScanSection } from '../SecretScanSection'
@@ -257,7 +257,7 @@ function DrawerBody({
         </Button>
       )}
       {projectId && (
-        <PromoteAppDialog
+        <LazyPromoteAppDialog
           appName={d.app}
           projectId={projectId}
           control={{

@@ -203,9 +203,9 @@ func (s *Service) Overdue(ctx context.Context) ([]store.AccessReviewCampaign, er
 }
 
 // RunScheduler opens the next campaign of a repeating series once the
-// previous one is completed and its interval has elapsed.
+// previous one is completed and its interval has elapsed. It schedules ticks on a timer and returns at once.
 func (s *Service) RunScheduler(ctx context.Context, every time.Duration) {
-	_ = footprint.Every(ctx, "access review scheduler", every, s.logger, s.scheduleOnce)
+	footprint.Schedule(ctx, "access review scheduler", every, s.logger, s.scheduleOnce)
 }
 
 func (s *Service) scheduleOnce(ctx context.Context) error {

@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -10,7 +10,7 @@ import {
   XGlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import { AddDomainsDialog } from '../AddDomainsDialog'
+import { LazyAddDomainsDialog } from '../LazyAddDomainsDialog'
 import { CreateAlertRuleDialog } from '../CreateAlertRuleDialog'
 import { useAppUrl } from '../overview/useAppUrl'
 import { useAbilities } from '../../hooks/useAbilities'
@@ -76,6 +76,7 @@ export function NextStepsRow({
     readDismissed().includes(app.name),
   )
   const [domainOpen, setDomainOpen] = useState(false)
+  const domainTriggerRef = useRef<HTMLButtonElement>(null)
   const [alertOpen, setAlertOpen] = useState(false)
 
   const deployed = attempts.some((a) => a.status === 'succeeded')
@@ -126,6 +127,7 @@ export function NextStepsRow({
         {showDomain ? (
           <li>
             <button
+              ref={domainTriggerRef}
               type="button"
               className={chipClass}
               onClick={() => {
@@ -179,7 +181,12 @@ export function NextStepsRow({
       {domainOpen ? (
         <NextStepsDomainDialog
           appName={app.name}
-          onOpenChange={setDomainOpen}
+          onOpenChange={(next) => {
+            setDomainOpen(next)
+            // The dialog has no Trigger, so hand focus back to the chip by hand.
+            if (!next)
+              requestAnimationFrame(() => domainTriggerRef.current?.focus())
+          }}
         />
       ) : null}
       {alertOpen ? (
@@ -220,7 +227,7 @@ function NextStepsDomainDialog({
     [domains],
   )
   return (
-    <AddDomainsDialog
+    <LazyAddDomainsDialog
       open
       onOpenChange={onOpenChange}
       apps={[{ name: appName }]}

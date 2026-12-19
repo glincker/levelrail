@@ -118,13 +118,13 @@ func (rt *Router) handleGetNodeOnboarding(w http.ResponseWriter, r *http.Request
 // RunNodeOnboarding applies each node's detected provider, region and zone
 // until ctx is done. It only fills values the operator has not set, so a
 // manual label always wins, and it re-checks every tick so a node that
-// enrolled before its first report is still labeled.
+// enrolled before its first report is still labeled. It schedules ticks on a timer and returns at once.
 func (rt *Router) RunNodeOnboarding(ctx context.Context) {
 	if rt.nodeOnb == nil {
 		return
 	}
 	rt.syncDetectedDomains(ctx)
-	_ = footprint.Every(ctx, "node onboarding sync", envDurationOr(envOnboardingSyncInterval, defaultOnboardingSyncInterval), rt.logger, func(ctx context.Context) error {
+	footprint.Schedule(ctx, "node onboarding sync", envDurationOr(envOnboardingSyncInterval, defaultOnboardingSyncInterval), rt.logger, func(ctx context.Context) error {
 		rt.syncDetectedDomains(ctx)
 		return nil
 	})

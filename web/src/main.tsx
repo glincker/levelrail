@@ -46,6 +46,7 @@ import {
   resetShellCache,
 } from './queries/shell'
 import { DEFAULT_GC_MS, DEFAULT_STALE_MS } from './lib/queryStale'
+import { setupStatusQueryOptions } from './queries/auth'
 import { installApiGate } from './lib/apiGate'
 import { installPageBundle } from './lib/pageBundle'
 import { installShellLive } from './lib/shellLive'
@@ -196,7 +197,6 @@ void import('./i18n').then(async ({ default: i18n, NAMESPACES }) => {
 
   async function mount(auth: BootAuth): Promise<void> {
     if (auth.needsSetup !== undefined) {
-      const { setupStatusQueryOptions } = await import('./queries/auth')
       queryClient.setQueryData(setupStatusQueryOptions().queryKey, {
         needs_setup: auth.needsSetup,
       })

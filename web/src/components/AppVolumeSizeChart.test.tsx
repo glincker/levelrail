@@ -30,13 +30,13 @@ void i18n.use(initReactI18next).init({
 })
 
 describe('AppVolumeSizeChart', () => {
-  it('shows the range choices and the net growth', () => {
+  it('shows the range choices and the net growth', async () => {
     render(
       <I18nextProvider i18n={i18n}>
         <AppVolumeSizeChart appName="web" volume="data" />
       </I18nextProvider>,
     )
     expect(screen.getByRole('radio', { name: '7d' })).toBeChecked()
-    expect(screen.getByText(/^Up 2/)).toBeInTheDocument()
+    expect(await screen.findByText(/^Up 2/)).toBeInTheDocument()
   })
 })

@@ -4,6 +4,8 @@ import (
 	"context"
 	"log/slog"
 	"time"
+
+	"github.com/glincker/levelrail/internal/footprint"
 )
 
 // Categories are the per-category byte totals taken from the Docker usage cache.
@@ -69,18 +71,11 @@ func (s *Sampler) record(ctx context.Context, now time.Time) error {
 	return s.store.Insert(ctx, sm)
 }
 
-// Run ticks at boot and then every poll until ctx ends.
+// Run ticks at boot and then every poll until ctx ends. It schedules ticks on a timer and returns at once.
 func (s *Sampler) Run(ctx context.Context) {
-	t := time.NewTicker(s.poll)
-	defer t.Stop()
-	for {
+	footprint.After(ctx, 0, s.poll, func(ctx context.Context) {
 		if err := s.Tick(ctx); err != nil && ctx.Err() == nil {
 			s.logger.Warn("disk history tick failed", slog.String("error", err.Error()))
 		}
-		select {
-		case <-ctx.Done():
-			return
-		case <-t.C:
-		}
-	}
+	})
 }
