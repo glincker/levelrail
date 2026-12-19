@@ -206,7 +206,26 @@ func (rt *Router) handleCreateSandbox(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnauthorized, "unauthorized")
 		return
 	}
-	if msg := rt.sandboxCapReached(ctx, st, pt, ownerID); msg != "" {
+	// A failed freeze or cap lookup refuses the create: nothing may be built on an unreadable gate.
+	for _, svc := range sources {
+		frozen, why, ferr := rt.freezeCheck(ctx, svc.Name)
+		if ferr != nil {
+			rt.logger.Warn("api: sandbox: freeze check failed", slog.String("name", svc.Name), slog.String("error", ferr.Error()))
+			writeError(w, http.StatusServiceUnavailable, "the deploy freeze could not be checked")
+			return
+		}
+		if frozen {
+			writeError(w, http.StatusLocked, "deploy freeze: "+why)
+			return
+		}
+	}
+	msg, cerr := rt.sandboxCapReached(ctx, st, pt, ownerID)
+	if cerr != nil {
+		rt.logger.Warn("api: sandbox: cap check failed", slog.String("error", cerr.Error()))
+		writeError(w, http.StatusServiceUnavailable, "the sandbox limit could not be checked")
+		return
+	}
+	if msg != "" {
 		writeError(w, http.StatusTooManyRequests, msg)
 		return
 	}
@@ -220,6 +239,11 @@ func (rt *Router) handleCreateSandbox(w http.ResponseWriter, r *http.Request) {
 		stripCloneVaultRefs(&c)
 		c.ProjectID = projectID
 		gate = append(gate, c)
+	}
+	for _, n := range newNames {
+		if !rt.refuseDeniedNewName(w, r, n) {
+			return
+		}
 	}
 	if !rt.policyGateNewApps(w, r, gate) {
 		return
@@ -380,10 +404,10 @@ func (rt *Router) resolveSandboxSource(w http.ResponseWriter, r *http.Request, r
 	return []store.DesiredService{*svc}, svc.ProjectID, true
 }
 
-func (rt *Router) sandboxCapReached(ctx context.Context, st sandboxStore, ownerType, ownerID string) string {
+func (rt *Router) sandboxCapReached(ctx context.Context, st sandboxStore, ownerType, ownerID string) (string, error) {
 	all, err := st.ListSandboxes(ctx)
 	if err != nil {
-		return ""
+		return "", fmt.Errorf("list sandboxes: %w", err)
 	}
 	now := time.Now().Unix()
 	total, mine := 0, 0
@@ -397,12 +421,12 @@ func (rt *Router) sandboxCapReached(ctx context.Context, st sandboxStore, ownerT
 		}
 	}
 	if limit := rt.runtimeSettings.Int(ctx, runtimesettings.KeySandboxesMaxActiveTotal); limit > 0 && total >= limit {
-		return "the control plane already runs the maximum number of sandboxes"
+		return "the control plane already runs the maximum number of sandboxes", nil
 	}
 	if limit := rt.runtimeSettings.Int(ctx, runtimesettings.KeySandboxesMaxActivePerUser); limit > 0 && mine >= limit {
-		return "you already own the maximum number of sandboxes"
+		return "you already own the maximum number of sandboxes", nil
 	}
-	return ""
+	return "", nil
 }
 
 func sandboxName(req sandboxCreateRequest) (string, error) {
