@@ -16,6 +16,15 @@ import (
 // secret under a service name. An existing service passes (callers verify
 // ownership); a new name must not be reserved, a database, a stack or parked.
 func (rt *Router) admitNewServiceName(ctx context.Context, name string) error {
+	return rt.admitServiceNameWith(ctx, name, rt.appNameFree)
+}
+
+// checkNewServiceName is admitNewServiceName without the secret wipe, for hooks that run after values were written.
+func (rt *Router) checkNewServiceName(ctx context.Context, name string) error {
+	return rt.admitServiceNameWith(ctx, name, rt.appNameCheck)
+}
+
+func (rt *Router) admitServiceNameWith(ctx context.Context, name string, free func(context.Context, string) error) error {
 	if err := spec.AppNamespace(name); err != nil {
 		return err
 	}
@@ -24,7 +33,7 @@ func (rt *Router) admitNewServiceName(ctx context.Context, name string) error {
 	} else if !errors.Is(err, store.ErrServiceNotFound) {
 		return fmt.Errorf("check app %q: %w", name, err)
 	}
-	return rt.appNameFree(ctx, name)
+	return free(ctx, name)
 }
 
 // AdmitNewServiceName lets the deploy pipeline run the same gate before it stores file secrets.

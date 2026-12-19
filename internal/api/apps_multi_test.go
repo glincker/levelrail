@@ -599,3 +599,26 @@ func TestHandleDeploySpec_ComposeExpandedNamesAreAuthorized(t *testing.T) {
 		})
 	}
 }
+
+// TestHandleDeploySpec_FinalNameCheckKeepsInlineSecret checks the final name check does not wipe the value just written.
+func TestHandleDeploySpec_FinalNameCheckKeepsInlineSecret(t *testing.T) {
+	setter := &fakeSecretSetter{}
+	builder := &namesBuilder{fakeBuilder: &fakeBuilder{tag: "img:sha"}, names: []string{"myapp-web"}}
+	rt, db := newTestRouterWithBuilderAndSecrets(t, builder, newFakeFetch("/tmp/checkout", nil), setter)
+	cookie := loginTestSession(t, rt, db)
+	body := `{"repo_url":"https://example.com/org/app.git","ref":"main","services":{"web":{"build":{"type":"dockerfile"},"port":3000,"env":{"API_KEY":{"secret":true,"required":true,"value":"sk-abc"}}}}}`
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/myapp/deploy-spec", body))
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("status = %d; body = %s", rec.Code, rec.Body.String())
+	}
+	wipes := 0
+	for _, n := range setter.deletedNamespaces {
+		if n == "myapp-web" {
+			wipes++
+		}
+	}
+	if wipes != 1 {
+		t.Errorf("namespace myapp-web wiped %d times, want only the admit before the write: %v", wipes, setter.deletedNamespaces)
+	}
+}

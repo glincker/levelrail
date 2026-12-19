@@ -435,7 +435,7 @@ func (rt *Router) checkFinalServiceNames(r *http.Request, appName string, names 
 		if !rt.refuseDeniedNewName(rec, r, n) {
 			return recordedFinalNamesError(rec)
 		}
-		if err := rt.admitNewServiceName(r.Context(), n); err != nil {
+		if err := rt.checkNewServiceName(r.Context(), n); err != nil {
 			switch {
 			case errors.Is(err, spec.ErrReservedNamespace):
 				return errors.New("service name " + n + " is reserved")

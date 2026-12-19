@@ -611,7 +611,7 @@ func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName s
 				if members[n] {
 					continue
 				}
-				if ferr := rt.appNameFree(withPreviewSystem(cctx), n); ferr != nil {
+				if ferr := rt.appNameCheck(withPreviewSystem(cctx), n); ferr != nil {
 					return fmt.Errorf("preview service name %q: %w", n, ferr)
 				}
 			}
