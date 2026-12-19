@@ -144,8 +144,9 @@ func TestProjectClone_SettingsDropHostGrantsAndSidecarEnv(t *testing.T) {
 	}
 	if err := db.SaveDesiredService(ctx, store.DesiredService{
 		Name: "gweb", Image: "acme/web:1", Port: 3000,
-		GrantedCaps: []string{dockerguard.HostNetworkGrantCap, "NET_ADMIN"},
-		Sidecars:    []spec.Sidecar{{Name: "side", Image: "acme/side:1", Env: map[string]string{"SIDE_TOKEN": projectCloneCanary}}},
+		GrantedCaps:      []string{dockerguard.HostNetworkGrantCap, "NET_ADMIN"},
+		InternalDNSNames: []string{"alias"},
+		Sidecars:         []spec.Sidecar{{Name: "side", Image: "acme/side:1", Env: map[string]string{"SIDE_TOKEN": projectCloneCanary}}},
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -166,7 +167,7 @@ func TestProjectClone_SettingsDropHostGrantsAndSidecarEnv(t *testing.T) {
 			t.Fatalf("clone kept host grant %q", c)
 		}
 	}
-	if len(got.Sidecars) != 0 || len(got.InitContainers) != 0 || len(got.AdminDevices) != 0 {
+	if len(got.Sidecars) != 0 || len(got.InitContainers) != 0 || len(got.AdminDevices) != 0 || len(got.InternalDNSNames) != 0 {
 		t.Fatalf("clone kept sidecars or devices: %+v", got)
 	}
 }

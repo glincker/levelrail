@@ -325,6 +325,9 @@ func cloneService(src store.DesiredService, rename map[string]string, inc projec
 		// Same as an app clone: host grants need a fresh review, and sidecar env is not redacted.
 		out.GrantedCaps, out.AdminDevices = reviewCapsOnly(src.GrantedCaps), nil
 		out.Sidecars, out.InitContainers = nil, nil
+		// DNS aliases skip the uniqueness check on apply, and placement belongs to the source.
+		out.InternalDNSNames, out.ReplicaNodes = nil, nil
+		out.Workload, out.PerNodeDrain, out.Kind = "", "", ""
 	}
 	skip := func(item, reason string) {
 		plan.Skipped = append(plan.Skipped, projectCloneSkip{Scope: "app/" + src.Name, Item: item, Reason: reason})
