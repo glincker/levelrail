@@ -128,7 +128,7 @@
     "networkNone": "无网络。插件无法访问其容器之外的任何内容。",
     "networkHosts": "插件声明需要的主机:{{hosts}}。",
     "networkNoteOpen": "出口模式为 open:该插件拥有通用网络访问权限,所列主机不会被强制执行。",
-    "networkNoteProxy": "只能访问所列主机,由出口代理强制执行。",
+    "networkNoteProxy": "只能访问所列主机,由出口代理强制执行。在从 open 模式切换前启动的插件,会在重启前保持开放访问。",
     "networkNotePreview": "所列主机由出口代理强制执行。只有明确设置为 open 的出口模式才会解除限制。",
     "image": "镜像",
     "signedBy": "签名密钥",

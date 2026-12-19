@@ -128,7 +128,7 @@
     "networkNone": "Aucun réseau. Le plugin ne peut rien atteindre en dehors de son container.",
     "networkHosts": "Hôtes dont le plugin dit avoir besoin : {{hosts}}.",
     "networkNoteOpen": "Le mode de sortie est ouvert : le plugin a un accès réseau général et les hôtes listés ne sont pas appliqués.",
-    "networkNoteProxy": "Seuls les hôtes listés sont joignables, appliqué par le proxy de sortie.",
+    "networkNoteProxy": "Seuls les hôtes listés sont joignables, appliqué par le proxy de sortie. Un plugin démarré avant le passage depuis le mode ouvert garde l'accès ouvert jusqu'à son redémarrage.",
     "networkNotePreview": "Le proxy de sortie applique les hôtes listés. Seul le mode de sortie ouvert lève la limite.",
     "image": "Image",
     "signedBy": "Signé par la clé",

@@ -86,6 +86,7 @@ type PluginPreview struct {
 	RemovedAbilities   []string           `json:"removed_abilities"`
 	AddedHosts         []string           `json:"added_hosts"`
 	RemovedHosts       []string           `json:"removed_hosts"`
+	ConfigHosts        []string           `json:"config_hosts"`
 	ReapprovalRequired bool               `json:"reapproval_required"`
 }
 

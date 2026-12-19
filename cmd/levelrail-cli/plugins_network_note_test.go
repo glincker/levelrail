@@ -23,6 +23,9 @@ func TestPluginNetworkNoteFollowsEgressMode(t *testing.T) {
 			t.Fatalf("mode %q: unexpected %q in %q", c.mode, c.deny, b.String())
 		}
 	}
+	if got := mergeHosts([]string{"a"}, []string{"b", "a"}); strings.Join(got, ",") != "a,b" {
+		t.Fatalf("mergeHosts = %v", got)
+	}
 	var b bytes.Buffer
 	printNetworkNote(&b, nil, "open")
 	if b.Len() != 0 {

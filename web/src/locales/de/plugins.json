@@ -128,7 +128,7 @@
     "networkNone": "Kein Netzwerk. Das Plugin kann nichts außerhalb seines Containers erreichen.",
     "networkHosts": "Hosts, die das Plugin nach eigener Angabe braucht: {{hosts}}.",
     "networkNoteOpen": "Egress-Modus ist offen: Das Plugin hat allgemeinen Netzwerkzugriff, die Hosts werden nicht durchgesetzt.",
-    "networkNoteProxy": "Nur die aufgelisteten Hosts sind erreichbar, durchgesetzt vom Egress-Proxy.",
+    "networkNoteProxy": "Nur die aufgelisteten Hosts sind erreichbar, durchgesetzt vom Egress-Proxy. Ein Plugin, das vor dem Wechsel aus dem Modus offen gestartet wurde, behält offenen Zugriff bis zum Neustart.",
     "networkNotePreview": "Die aufgelisteten Hosts werden vom Egress-Proxy durchgesetzt. Nur der Egress-Modus offen hebt die Grenze auf.",
     "image": "Image",
     "signedBy": "Signiert mit Schlüssel",

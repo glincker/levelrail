@@ -153,7 +153,7 @@ func outboundSummary(hosts []string) string {
 // Notes follow the egress mode so the host list is never read as a limit that is not enforced.
 const (
 	networkNoteOpen    = "Note: plugins.egress_mode is open, so this plugin has general network access and the hosts are not enforced."
-	networkNoteProxy   = "Note: only the listed hosts are reachable, enforced by the egress proxy."
+	networkNoteProxy   = "Note: only the listed hosts are reachable, enforced by the egress proxy. A plugin started before a switch from open mode keeps open access until it restarts (plugins restart <name>)."
 	networkNotePreview = "Note: the listed hosts are enforced by the egress proxy unless plugins.egress_mode is open."
 )
 
