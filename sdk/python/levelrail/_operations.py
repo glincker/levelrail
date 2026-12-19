@@ -3143,7 +3143,6 @@ OPERATIONS: Dict[str, Operation] = {
     "handleVitalsBeacon": Operation("POST", "/api/v1/vitals/{app}", True, False),
     "handleVitalsSnippet": Operation("GET", "/api/v1/vitals/snippet.js", False, False),
     "handleVolumeCloneRestore": Operation("POST", "/api/v1/apps/{name}/volumes/{volume}/restore-as-new", True, False),
-    "handleVolumeGrow": Operation("POST", "/api/v1/apps/{name}/volumes/{volume}/grow", True, False),
     "handleVolumeGrowCheck": Operation("POST", "/api/v1/apps/{name}/volumes/{volume}/growth-check", True, False),
     "handleVolumeGuide": Operation("GET", "/api/v1/migration/volumes", False, False),
     "handleVolumeRestoreTo": Operation("POST", "/api/v1/apps/{name}/volumes/{volume}/restore-to", True, False),

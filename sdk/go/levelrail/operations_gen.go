@@ -3135,7 +3135,6 @@ var Operations = map[string]Operation{
 	"handleVitalsBeacon":                       {Method: "POST", Path: "/api/v1/vitals/{app}", HasBody: true, Stream: false},
 	"handleVitalsSnippet":                      {Method: "GET", Path: "/api/v1/vitals/snippet.js", HasBody: false, Stream: false},
 	"handleVolumeCloneRestore":                 {Method: "POST", Path: "/api/v1/apps/{name}/volumes/{volume}/restore-as-new", HasBody: true, Stream: false},
-	"handleVolumeGrow":                         {Method: "POST", Path: "/api/v1/apps/{name}/volumes/{volume}/grow", HasBody: true, Stream: false},
 	"handleVolumeGrowCheck":                    {Method: "POST", Path: "/api/v1/apps/{name}/volumes/{volume}/growth-check", HasBody: true, Stream: false},
 	"handleVolumeGuide":                        {Method: "GET", Path: "/api/v1/migration/volumes", HasBody: false, Stream: false},
 	"handleVolumeRestoreTo":                    {Method: "POST", Path: "/api/v1/apps/{name}/volumes/{volume}/restore-to", HasBody: true, Stream: false},

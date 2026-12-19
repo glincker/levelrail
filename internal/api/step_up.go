@@ -87,6 +87,13 @@ func (g *stepUpGrants) check(sessionToken, userID, action, app string, now time.
 	return gr, true
 }
 
+// consume drops one grant so a single-use action cannot be repeated on it.
+func (g *stepUpGrants) consume(sessionToken, action, app string) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	delete(g.m, stepUpGrantKey(sessionToken, action, app))
+}
+
 // stepUpProof is what a caller presents to prove it is the account owner.
 type stepUpProof struct {
 	Method       string `json:"method"`

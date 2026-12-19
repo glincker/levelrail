@@ -1,4 +1,4 @@
-// POST /api/v1/apps/{name}/volumes/{volume}/grow and /wipe (internal/api/volume_wipe.go).
+// POST /api/v1/apps/{name}/volumes/{volume}/wipe (internal/api/volume_wipe.go).
 import { useApiMutation } from './useApiMutation'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { StepUpScope } from './envProtection'
@@ -26,13 +26,6 @@ const volumePath = (app: string, volume: string) =>
   `/api/v1/apps/${encodeURIComponent(app)}/volumes/${encodeURIComponent(volume)}`
 
 const usageKey = ['storage', 'volume-usage']
-
-export function useGrowVolume(app: string, volume: string) {
-  return useApiMutation<void, { size: string }>({
-    fn: (input) => post(`${volumePath(app, volume)}/grow`, input),
-    invalidate: [],
-  })
-}
 
 export function useWipeVolume(app: string, volume: string) {
   return useApiMutation<void, { confirm_name: string }>({

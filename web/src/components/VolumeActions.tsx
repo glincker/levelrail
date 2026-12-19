@@ -2,18 +2,12 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 import { ApiError } from '../lib/apiError'
-import {
-  useGrowVolume,
-  useWipeVolume,
-  volumeWipeStepUp,
-} from '../queries/volumeActions'
+import { useWipeVolume, volumeWipeStepUp } from '../queries/volumeActions'
 import { StepUpDialog } from './env/StepUpDialog'
 
-// The server refuses a wipe on a running app and when the driver cannot grow, so the
-// dialogs show its reason instead of hiding the buttons.
+// The server refuses a wipe on a running app, so the dialog shows its reason.
 export function VolumeActions({
   app,
   volume,
@@ -22,12 +16,9 @@ export function VolumeActions({
   volume: string
 }) {
   const { t } = useTranslation('appFiles')
-  const grow = useGrowVolume(app, volume)
   const wipe = useWipeVolume(app, volume)
-  const [growOpen, setGrowOpen] = useState(false)
   const [wipeOpen, setWipeOpen] = useState(false)
   const [stepUp, setStepUp] = useState(false)
-  const [size, setSize] = useState('')
   const [error, setError] = useState<string | null>(null)
 
   const runWipe = () => {
@@ -55,18 +46,7 @@ export function VolumeActions({
 
   return (
     <>
-      <div className="flex gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            setError(null)
-            setGrowOpen(true)
-          }}
-        >
-          {t('volumes.actions.grow')}
-        </Button>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <Button
           type="button"
           variant="outline"
@@ -78,41 +58,10 @@ export function VolumeActions({
         >
           {t('volumes.actions.wipe')}
         </Button>
+        <p className="text-xs text-muted-foreground">
+          {t('volumes.actions.noLimit')}
+        </p>
       </div>
-      <ConfirmDialog
-        open={growOpen}
-        onOpenChange={setGrowOpen}
-        title={t('volumes.actions.growTitle', { name: volume })}
-        description={t('volumes.actions.growDescription')}
-        confirmLabel={t('volumes.actions.grow')}
-        pending={grow.isPending}
-        confirmDisabled={size.trim() === ''}
-        error={error}
-        onConfirm={() => {
-          setError(null)
-          grow.mutate(
-            { size: size.trim() },
-            {
-              onSuccess: () => {
-                setGrowOpen(false)
-              },
-              onError: (err) => {
-                setError(err.message)
-              },
-            },
-          )
-        }}
-      >
-        <Input
-          value={size}
-          placeholder="20G"
-          aria-label={t('volumes.actions.sizeLabel')}
-          className="font-mono"
-          onChange={(e) => {
-            setSize(e.target.value)
-          }}
-        />
-      </ConfirmDialog>
       <ConfirmDialog
         open={wipeOpen}
         onOpenChange={setWipeOpen}

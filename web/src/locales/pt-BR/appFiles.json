@@ -59,16 +59,13 @@
       "unmeasured": "Ainda não medido"
     },
     "actions": {
-      "grow": "Aumentar",
       "wipe": "Apagar",
-      "growTitle": "Aumentar {{name}}",
-      "growDescription": "Volumes Docker locais não têm limite de tamanho para elevar. O servidor verifica e explica o motivo se este volume não puder crescer.",
-      "sizeLabel": "Tamanho, por exemplo 20G",
       "wipeTitle": "Apagar {{name}}",
       "wipeDescription": "Exclui todos os arquivos deste volume. O app precisa estar parado e os dados não podem ser recuperados sem um backup.",
       "wiping": "Apagando...",
       "wiped": "{{name}} foi apagado",
-      "stepUp": "Confirme sua senha para apagar este volume."
+      "stepUp": "Confirme sua senha para apagar este volume.",
+      "noLimit": "Volumes locais não têm limite de tamanho. Para mais espaço, confira o disco livre do nó (growth-check) ou mova os dados para um disco maior."
     }
   }
 }

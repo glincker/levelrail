@@ -1938,11 +1938,10 @@ Endpoints for:
 | PUT | /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/pin | AbilityWriteSensitive | handlePinVolumeBackup |
 | DELETE | /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/pin | AbilityWriteSensitive | handleUnpinVolumeBackup |
 | POST | /api/v1/apps/{name}/volumes/{volume}/backup-policy/preview | AbilityRead | handleRetentionPreview |
-| POST | /api/v1/apps/{name}/volumes/{volume}/growth-check | AbilityRead | handleVolumeGrowCheck |
 | GET | /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/files | AbilityReadSensitive | handleListVolumeBackupFiles |
 | GET | /api/v1/apps/{name}/volumes/{volume}/restores/{restoreId}/verification | AbilityRead | handleGetVolumeRestoreVerification |
-| POST | /api/v1/apps/{name}/volumes/{volume}/grow | AbilityWriteSensitive | handleVolumeGrow |
 | POST | /api/v1/apps/{name}/volumes/{volume}/wipe | AbilityWriteSensitive | handleVolumeWipe |
+| POST | /api/v1/apps/{name}/volumes/{volume}/growth-check | AbilityRead | handleVolumeGrowCheck |
 
 ## App Storage / Database Attach
 

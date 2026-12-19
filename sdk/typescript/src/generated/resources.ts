@@ -1593,8 +1593,6 @@ export function createResources(op: Bind) {
       verifyVolumeBackup: op("handleVerifyVolumeBackup"),
       /** Restore as a new volume (app_volume_clone_restore.go): the non-destructive counterpart just above, the same... Requires `write:sensitive`. POST /api/v1/apps/{name}/volumes/{volume}/restore-as-new */
       volumeCloneRestore: op("handleVolumeCloneRestore"),
-      /** Refuses to raise a volume's size limit where the driver has none, with the reason. Requires `write:sensitive`. POST /api/v1/apps/{name}/volumes/{volume}/grow */
-      volumeGrow: op("handleVolumeGrow"),
       /** Checks whether a volume could reach a requested size given the free disk of its node, and changes nothing. Requires `read`. POST /api/v1/apps/{name}/volumes/{volume}/growth-check */
       volumeGrowCheck: op("handleVolumeGrowCheck"),
       /** Volume Restore To Requires `write:sensitive`. POST /api/v1/apps/{name}/volumes/{volume}/restore-to */

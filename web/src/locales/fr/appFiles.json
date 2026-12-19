@@ -59,16 +59,13 @@
       "unmeasured": "Pas encore mesuré"
     },
     "actions": {
-      "grow": "Agrandir",
       "wipe": "Vider",
-      "growTitle": "Agrandir {{name}}",
-      "growDescription": "Les volumes Docker locaux n'ont pas de limite de taille à relever. Le serveur vérifie et explique pourquoi si ce volume ne peut pas grandir.",
-      "sizeLabel": "Taille, par exemple 20G",
       "wipeTitle": "Vider {{name}}",
       "wipeDescription": "Supprime tous les fichiers de ce volume. L'app doit être arrêtée et les données sont irrécupérables sans sauvegarde.",
       "wiping": "Suppression...",
       "wiped": "{{name}} a été vidé",
-      "stepUp": "Confirmez votre mot de passe pour vider ce volume."
+      "stepUp": "Confirmez votre mot de passe pour vider ce volume.",
+      "noLimit": "Les volumes locaux n'ont pas de limite de taille. Pour plus de place, vérifiez le disque libre du nœud (growth-check) ou déplacez les données vers un disque plus grand."
     }
   }
 }

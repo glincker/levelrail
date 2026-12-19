@@ -59,16 +59,13 @@
       "unmeasured": "Noch nicht gemessen"
     },
     "actions": {
-      "grow": "Vergrößern",
       "wipe": "Leeren",
-      "growTitle": "{{name}} vergrößern",
-      "growDescription": "Lokale Docker-Volumes haben kein Größenlimit, das man anheben könnte. Der Server prüft das und nennt den Grund, falls dieses Volume nicht wachsen kann.",
-      "sizeLabel": "Größe, zum Beispiel 20G",
       "wipeTitle": "{{name}} leeren",
       "wipeDescription": "Löscht alle Dateien in diesem Volume. Die App muss gestoppt sein, und die Daten sind ohne Backup nicht wiederherstellbar.",
       "wiping": "Wird geleert...",
       "wiped": "{{name}} wurde geleert",
-      "stepUp": "Bestätige dein Passwort, um dieses Volume zu leeren."
+      "stepUp": "Bestätige dein Passwort, um dieses Volume zu leeren.",
+      "noLimit": "Lokale Volumes haben kein Größenlimit. Für mehr Platz den freien Speicher des Knotens prüfen (growth-check) oder die Daten auf einen größeren Datenträger verschieben."
     }
   }
 }

@@ -59,16 +59,13 @@
       "unmeasured": "尚未测量"
     },
     "actions": {
-      "grow": "扩容",
       "wipe": "清空",
-      "growTitle": "扩容 {{name}}",
-      "growDescription": "本地 Docker 卷没有可提高的大小上限。如果此卷无法扩容，服务器会检查并说明原因。",
-      "sizeLabel": "大小，例如 20G",
       "wipeTitle": "清空 {{name}}",
       "wipeDescription": "删除此卷中的所有文件。应用必须已停止，没有备份的数据无法恢复。",
       "wiping": "正在清空...",
       "wiped": "{{name}} 已清空",
-      "stepUp": "请确认密码以清空此卷。"
+      "stepUp": "请确认密码以清空此卷。",
+      "noLimit": "本地卷没有大小上限。需要更多空间时，请检查节点的可用磁盘（growth-check），或将数据迁移到更大的磁盘。"
     }
   }
 }

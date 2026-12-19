@@ -809,7 +809,6 @@ export const operations = {
   handlePutVolumeFile: ["PUT","/api/v1/apps/{name}/volumes/{volume}/files/content",1,0],
   handleDeleteVolumeFile: ["DELETE","/api/v1/apps/{name}/volumes/{volume}/files/content",0,0],
   handleRestoreVolumeFile: ["POST","/api/v1/apps/{name}/volumes/{volume}/files/restore",1,0],
-  handleVolumeGrow: ["POST","/api/v1/apps/{name}/volumes/{volume}/grow",1,0],
   handleVolumeGrowCheck: ["POST","/api/v1/apps/{name}/volumes/{volume}/growth-check",1,0],
   handleImportVolume: ["POST","/api/v1/apps/{name}/volumes/{volume}/import",1,0],
   handleTriggerVolumeRestore: ["POST","/api/v1/apps/{name}/volumes/{volume}/restore",1,0],
