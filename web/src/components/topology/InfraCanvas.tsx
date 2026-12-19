@@ -1180,6 +1180,8 @@ export function InfraCanvas({
           className={cn(
             'absolute bottom-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-2 max-sm:static max-sm:max-w-none max-sm:shrink-0 max-sm:flex-nowrap max-sm:items-center max-sm:gap-1 max-sm:border-t max-sm:border-border max-sm:bg-card/95 max-sm:px-3 max-sm:pt-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]',
             leftRail && 'md:left-20',
+            // Leave the minimap column free so the bar wraps instead of sliding under it.
+            showMap && hidden > 0 && 'lg:max-w-[calc(100%-14rem)]',
           )}
         >
           <div

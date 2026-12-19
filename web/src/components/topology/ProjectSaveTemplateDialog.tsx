@@ -59,10 +59,17 @@ export default function ProjectSaveTemplateDialog({
       }}
     >
       <DialogTrigger
-        render={<Button type="button" variant="outline" size="sm" />}
+        render={
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            title={t('saveTemplate.trigger')}
+          />
+        }
       >
         <PackageGlassIcon className="size-4" aria-hidden="true" />
-        {t('saveTemplate.trigger')}
+        <span className="max-xl:sr-only">{t('saveTemplate.trigger')}</span>
       </DialogTrigger>
       <DialogContent className="sm:max-w-sm">
         <form onSubmit={submit} className="space-y-4">
