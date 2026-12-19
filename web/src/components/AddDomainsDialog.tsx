@@ -486,7 +486,7 @@ function ModeSwitch({
       value={mode}
       onValueChange={onMode}
       aria-label={t('standalone.modeLabel')}
-      className="flex w-full"
+      className="grid w-full"
       options={[
         { value: 'app', label: t('standalone.modeApp') },
         { value: 'proxy', label: t('standalone.modeProxy') },
