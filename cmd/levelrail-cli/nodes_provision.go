@@ -81,7 +81,7 @@ func nodesProvisionUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s nodes provision --provider NAME --region ID --size ID --name NAME [flags]
 
-Creates a server at a cloud provider (Hetzner, DigitalOcean, Vultr, Linode, AWS, Azure
+Creates a server at a cloud provider (Hetzner, DigitalOcean, Vultr, Linode, AWS, Azure,
 GCP or Oracle) and starts it enrolling as a new node: a fresh join token is
 minted, the server boots with a cloud-init script that installs Docker
 if missing and runs the node agent, and this command returns immediately

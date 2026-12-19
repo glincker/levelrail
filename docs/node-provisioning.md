@@ -66,7 +66,7 @@ Destroy deletes by the stored instance id only, never by tag or label, and a 404
 
 Create a personal access token in Cloud Manager under **Profile, API Tokens**. Grant **Linodes: Read/Write** and **Account: Read Only**, leave the other scopes at none, and set an expiry.
 
-Levelrail reads regions, plans and instances, and creates and deletes instances. Instances are tagged `levelrail` and `levelrail-provision-<id>`. Only regions with the Metadata capability are offered, because the enrollment script runs through cloud-init, and a create in any other region is refused before a server exists.
+Levelrail reads regions, plans and instances, and creates and deletes instances. Instances are tagged `levelrail` and `lr-prov-<id>`. Only regions with the Metadata capability are offered, because the enrollment script runs through cloud-init, and a create in any other region is refused before a server exists.
 
 Destroy deletes by the stored instance id only, never by tag or label, and a 404 from Linode counts as already gone, so a retried destroy is safe. Plan prices come from the plan's monthly price, and from the regional price where Linode lists one for the region you picked.
 
