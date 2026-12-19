@@ -35661,7 +35661,7 @@
    "aliases": [],
    "name": "Invoice Ninja",
    "slogan": "Self-hosted invoicing, quotes, and payments for freelancers and small businesses.",
-   "description": "Self-hosted invoicing, quotes, and payments for freelancers and small businesses. Runs 3 containers (db, invoiceninja, redis), with invoiceninja listening on port 80 and keeps its data in named volumes.",
+   "description": "Self-hosted invoicing, quotes, and payments for freelancers and small businesses. Runs 4 containers (db, invoiceninja, nginx, redis), with nginx listening on port 80 and keeps its data in named volumes.",
    "first_run": [],
    "category": "Finance",
    "tags": [],
@@ -35716,6 +35716,25 @@
      "non_root": false
     },
     {
+     "service": "nginx",
+     "image": "nginx",
+     "tag": "1.27-alpine",
+     "source_class": "official",
+     "platforms": [
+      "linux/386",
+      "linux/amd64",
+      "linux/arm",
+      "linux/arm64",
+      "linux/ppc64le",
+      "linux/riscv64",
+      "linux/s390x"
+     ],
+     "signed": null,
+     "provenance": false,
+     "sbom": false,
+     "non_root": false
+    },
+    {
      "service": "redis",
      "image": "redis",
      "tag": "7.4-alpine",
@@ -35753,11 +35772,20 @@
     {
      "name": "invoiceninja",
      "image": "invoiceninja/invoiceninja:5",
+     "ports": [],
+     "volumes": [
+      "invoiceninja_data -> /var/www/app/storage",
+      "invoiceninja_public -> /var/www/app/public"
+     ]
+    },
+    {
+     "name": "nginx",
+     "image": "nginx:1.27-alpine",
      "ports": [
       80
      ],
      "volumes": [
-      "invoiceninja_data -> /var/www/app/storage"
+      "invoiceninja_public -> /var/www/app/public"
      ]
     },
     {
@@ -35833,7 +35861,7 @@
       "code": "published_ports",
       "severity": "info",
       "services": [
-       "invoiceninja"
+       "nginx"
       ],
       "detail": "8080:80",
       "message": "Publishes ports directly on the host"
@@ -35863,9 +35891,10 @@
       "services": [
        "db",
        "invoiceninja",
+       "nginx",
        "redis"
       ],
-      "detail": "invoiceninja_data, invoiceninja_db_data, invoiceninja_redis_data",
+      "detail": "invoiceninja_data, invoiceninja_db_data, invoiceninja_public, invoiceninja_redis_data",
       "message": "Stores data in named volumes"
      }
     ],

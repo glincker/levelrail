@@ -769,7 +769,7 @@
   "license": "Elastic-2.0",
   "license_class": "source-available",
   "license_url": "https://github.com/invoiceninja/invoiceninja/blob/v5-stable/LICENSE",
-  "description": "Self-hosted invoicing, quotes, and payments for freelancers and small businesses. Runs 3 containers (db, invoiceninja, redis), with invoiceninja listening on port 80 and keeps its data in named volumes."
+  "description": "Self-hosted invoicing, quotes, and payments for freelancers and small businesses. Runs 4 containers (db, invoiceninja, nginx, redis), with nginx listening on port 80 and keeps its data in named volumes."
  },
  "it-tools": {
   "source_repo": "https://github.com/CorentinTh/it-tools",

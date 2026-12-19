@@ -1,7 +1,6 @@
 services:
   invoiceninja:
     image: invoiceninja/invoiceninja:5
-    ports: ["8080:80"]
     environment:
       APP_URL: ${SERVICE_URL_INVOICENINJA:-http://localhost:8080}
       APP_KEY: $SERVICE_BASE64_32_APPKEY
@@ -12,8 +11,27 @@ services:
       REDIS_HOST: redis
     volumes:
       - invoiceninja_data:/var/www/app/storage
+      - invoiceninja_public:/var/www/app/public
+    # The image is php-fpm on 9000 and serves no HTTP, so the web entry is the nginx service below.
     healthcheck:
-      test: ["CMD-SHELL", "sh -c ': < /dev/tcp/127.0.0.1/80' || exit 1"]
+      test: ["CMD-SHELL", "sh -c ': < /dev/tcp/127.0.0.1/9000' || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  nginx:
+    image: nginx:1.27-alpine
+    ports: ["8080:80"]
+    volumes:
+      - invoiceninja_public:/var/www/app/public:ro
+    configs:
+      - source: lr_file_invoiceninja_vhost
+        target: /etc/nginx/conf.d/default.conf
+        mode: "0444"
+    depends_on:
+      invoiceninja:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "pidof nginx >/dev/null || exit 1"]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -30,3 +48,34 @@ services:
     image: redis:7.4-alpine
     volumes:
       - invoiceninja_redis_data:/data
+configs:
+  lr_file_invoiceninja_vhost:
+    content: |
+      types { text/javascript mjs; }
+      server {
+          listen 80 default_server;
+          server_name _;
+          server_tokens off;
+          client_max_body_size 100M;
+          root /var/www/app/public/;
+          index index.php;
+          location / {
+              try_files $uri $uri/ /index.php?$query_string;
+          }
+          location ~* /storage/.*\.php$ {
+              return 503;
+          }
+          location ~ \.php$ {
+              fastcgi_split_path_info ^(.+\.php)(/.+)$;
+              fastcgi_pass invoiceninja:9000;
+              fastcgi_index index.php;
+              include fastcgi_params;
+              fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+              fastcgi_intercept_errors off;
+              fastcgi_buffer_size 16k;
+              fastcgi_buffers 4 16k;
+          }
+      }
+volumes:
+  invoiceninja_public:
+    x-levelrail-shared: true

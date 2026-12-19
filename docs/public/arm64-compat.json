@@ -5412,6 +5412,22 @@
           "checked_at": "2026-10-31T23:54:42Z"
         },
         {
+          "ref": "nginx:1.27-alpine",
+          "platforms": [
+            "linux/386",
+            "linux/amd64",
+            "linux/arm",
+            "linux/arm64",
+            "linux/ppc64le",
+            "linux/riscv64",
+            "linux/s390x"
+          ],
+          "amd64": "yes",
+          "arm64": "yes",
+          "source": "cache",
+          "checked_at": "2026-10-31T23:54:42Z"
+        },
+        {
           "ref": "redis:7.4-alpine",
           "platforms": [
             "linux/386",
