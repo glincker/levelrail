@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -527,5 +528,25 @@ func TestHandleDeploySpec_ForgedScopeProjectIs403(t *testing.T) {
 	}
 	if len(fetch.calls) != 0 {
 		t.Fatal("source was fetched for a refused caller")
+	}
+}
+
+// TestHandleDeploySpec_BindMountRefusalStatus checks DeploySpec refusals map to 403 and 400 instead of a generic 500.
+func TestHandleDeploySpec_BindMountRefusalStatus(t *testing.T) {
+	for _, tt := range []struct {
+		err  error
+		want int
+	}{
+		{fmt.Errorf("svc: %w", deploy.ErrBindMountRefused), http.StatusForbidden},
+		{fmt.Errorf("svc: %w: %w", deploy.ErrBindMountPath, errors.New("path /etc is protected")), http.StatusBadRequest},
+	} {
+		builder := &fakeBuilder{tag: "img:sha", multiErr: tt.err}
+		rt, db := newTestRouterWithBuilder(t, builder, newFakeFetch("/tmp/checkout", nil))
+		cookie := loginTestSession(t, rt, db)
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/myapp/deploy-spec", bindMountDeploySpecBody))
+		if rec.Code != tt.want || !strings.Contains(rec.Body.String(), "svc") {
+			t.Errorf("err %v: status = %d body = %s, want %d with the reason", tt.err, rec.Code, rec.Body.String(), tt.want)
+		}
 	}
 }

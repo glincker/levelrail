@@ -560,15 +560,14 @@ func (rt *Router) deployFromGitSourceInner(ctx context.Context, name string, gs 
 		}
 		if reason := rt.siblingRefusal(ctx, name, appName, existing.EnvironmentID, gs); reason != "" {
 			rt.logger.Warn("api: git push webhook: services deploy refused", slog.String("name", name), slog.String("reason", reason))
-			_, _, finishRefused, _ := rt.beginBuildDeployAttempt(ctx, deploy.Request{
-				ServiceName: name,
-				CommitSHA:   commitLabel,
-				ImageRepo:   rt.ownImageRepo(ctx, name, existing.Image),
-			}, *existing, source, "")
-			finishRefused(errors.New(reason))
+			rt.recordRefusedDeploy(ctx, name, commitLabel, existing, source, reason)
 			return http.StatusConflict, reason + "\n"
 		}
-		failed, warnings := rt.deployServicesSpecFanout(ctx, appName, gs, sourceDir, commitLabel)
+		failed, warnings, refusal := rt.deployServicesSpecFanout(ctx, appName, gs, sourceDir, commitLabel)
+		if refusal != "" {
+			rt.recordRefusedDeploy(ctx, name, commitLabel, existing, source, refusal)
+			return http.StatusConflict, refusal + "\n"
+		}
 		status := http.StatusOK
 		if failed > 0 {
 			status = http.StatusMultiStatus
@@ -830,7 +829,8 @@ func (rt *Router) procfileFanout(ctx context.Context, existing *store.DesiredSer
 
 // Routes a webhook push through the same DeploySpec fan-out as the manual deploy-spec API.
 // appName matches DeploySpec's default so a push reuses the existing app group. Returns the failed key count.
-func (rt *Router) deployServicesSpecFanout(ctx context.Context, appName string, gs store.GitSource, sourceDir, commitSHA string) (int, []string) {
+// A non-empty refusal means a bind mount was refused and nothing was deployed.
+func (rt *Router) deployServicesSpecFanout(ctx context.Context, appName string, gs store.GitSource, sourceDir, commitSHA string) (int, []string, string) {
 	progress := func(serviceKey string, ev build.ProgressEvent) {
 		rt.logger.Info("api: git push webhook: services fan-out build progress", slog.String("app_name", appName), slog.String("service_key", serviceKey), slog.String("step", ev.Step), slog.Bool("completed", ev.Completed), slog.String("error", ev.Error))
 	}
@@ -845,7 +845,10 @@ func (rt *Router) deployServicesSpecFanout(ctx context.Context, appName string, 
 	}, progress)
 	if err != nil {
 		rt.logger.Error("api: git push webhook: services fan-out failed", slog.String("app_name", appName), slog.String("error", err.Error()))
-		return max(len(gs.Services), 1), nil
+		if errors.Is(err, deploy.ErrBindMountRefused) || errors.Is(err, deploy.ErrBindMountPath) {
+			return 0, nil, err.Error() + "; deploy them with a root API deploy (POST /api/v1/apps/{name}/deploy-spec)"
+		}
+		return max(len(gs.Services), 1), nil, ""
 	}
 	var warnings []string
 
@@ -864,7 +867,7 @@ func (rt *Router) deployServicesSpecFanout(ctx context.Context, appName string, 
 		}
 		rt.logger.Info("api: git push webhook: services fan-out: service deployed", slog.String("app_name", appName), slog.String("service_key", o.ServiceKey), slog.String("image", o.Image))
 	}
-	return failed, warnings
+	return failed, warnings, ""
 }
 
 // Checks a push webhook against secret using the scheme the headers indicate: GitHub and Bitbucket sign the body (HMAC),
@@ -886,6 +889,16 @@ func verifyGitPushWebhookAuth(secret string, body []byte, header http.Header) bo
 		}
 	}
 	return webhook.VerifySignature([]byte(secret), body, header.Get(webhook.HeaderHubSignature))
+}
+
+// recordRefusedDeploy writes a failed attempt carrying the reason so the deploy history shows why a push did nothing.
+func (rt *Router) recordRefusedDeploy(ctx context.Context, name, commitLabel string, existing *store.DesiredService, source, reason string) {
+	_, _, finishRefused, _ := rt.beginBuildDeployAttempt(ctx, deploy.Request{
+		ServiceName: name,
+		CommitSHA:   commitLabel,
+		ImageRepo:   rt.ownImageRepo(ctx, name, existing.Image),
+	}, *existing, source, "")
+	finishRefused(errors.New(reason))
 }
 
 // siblingRefusal fails closed before a services fan-out: a sibling in another

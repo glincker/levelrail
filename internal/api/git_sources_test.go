@@ -925,6 +925,9 @@ func TestHandleSetGitSource_BindMountRefusedForEveryone(t *testing.T) {
 	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "host bind mounts are not supported") {
 		t.Fatalf("root status = %d, want 400 with message; body = %s", rec.Code, rec.Body.String())
 	}
+	if _, err := db.GetGitSource(context.Background(), "web"); !errors.Is(err, store.ErrGitSourceNotFound) {
+		t.Fatalf("GetGitSource error = %v, want not found: nothing may be saved on refusal", err)
+	}
 }
 
 func TestConnectGitSource_RepoChangeDropsSavedToken(t *testing.T) {

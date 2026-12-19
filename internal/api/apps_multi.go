@@ -293,6 +293,14 @@ func (rt *Router) handleDeploySpec(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusBadRequest, "services must declare at least one service")
 			return
 		}
+		if errors.Is(err, deploy.ErrBindMountRefused) {
+			writeError(w, http.StatusForbidden, err.Error())
+			return
+		}
+		if errors.Is(err, deploy.ErrBindMountPath) {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		}
 		writeError(w, http.StatusInternalServerError, "deploy failed")
 		return
 	}

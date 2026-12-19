@@ -748,10 +748,11 @@ func TestDeploySpec_HostPathBindMountGate(t *testing.T) {
 		hostPath string
 		allow    bool
 		wantErr  bool
+		wantIs   error
 	}{
-		{"refused without the flag", "/srv/data", false, true},
-		{"refused when forbidden even with the flag", "/etc", true, true},
-		{"allowed for a valid path with the flag", "/srv/data", true, false},
+		{"refused without the flag", "/srv/data", false, true, ErrBindMountRefused},
+		{"refused when forbidden even with the flag", "/etc", true, true, ErrBindMountPath},
+		{"allowed for a valid path with the flag", "/srv/data", true, false, nil},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -764,6 +765,9 @@ func TestDeploySpec_HostPathBindMountGate(t *testing.T) {
 			}, nil)
 			if (err != nil) != tt.wantErr {
 				t.Fatalf("error = %v, wantErr %v", err, tt.wantErr)
+			}
+			if tt.wantErr && !errors.Is(err, tt.wantIs) {
+				t.Errorf("error = %v, want %v", err, tt.wantIs)
 			}
 			if tt.wantErr && len(apps.apps) != 0 {
 				t.Errorf("app row written before refusal")

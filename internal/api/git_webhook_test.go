@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -1220,5 +1221,22 @@ func TestResolveGitSourceDeployToken_FallsBackToGitHubAppToken(t *testing.T) {
 	got, err := rt.resolveGitSourceDeployToken(context.Background(), "web")
 	if err != nil || got != "ghs_installtoken" {
 		t.Fatalf("resolveGitSourceDeployToken() = %q, %v, want the installation token", got, err)
+	}
+}
+
+// TestHandleGitPushWebhook_ServicesSpec_BindMountRefusalRecorded checks a refused bind mount shows in the deploy history with the root deploy route.
+func TestHandleGitPushWebhook_ServicesSpec_BindMountRefusalRecorded(t *testing.T) {
+	rt, fb, db := siblingFanoutFixture(t, "", false)
+	fb.multiErr = fmt.Errorf("service %q declares a host bind mount: %w", "web", deploy.ErrBindMountRefused)
+	rec := pushSiblingFanout(rt)
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "/api/v1/apps/{name}/deploy-spec") {
+		t.Fatalf("status = %d body = %q, want 409 naming the root deploy route", rec.Code, rec.Body.String())
+	}
+	attempts, err := db.ListBuildAttempts(context.Background(), 10)
+	if err != nil || len(attempts) != 1 {
+		t.Fatalf("attempts = %d, err = %v, want one refused attempt", len(attempts), err)
+	}
+	if !strings.Contains(attempts[0].Error, "root API deploy") {
+		t.Errorf("attempt error = %q, want the refusal reason", attempts[0].Error)
 	}
 }

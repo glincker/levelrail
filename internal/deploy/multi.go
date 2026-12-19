@@ -79,6 +79,12 @@ type ServiceOutcome struct {
 // that owns nothing.
 var ErrNoServices = errors.New("deploy: no services to deploy")
 
+// ErrBindMountRefused marks a host bind mount from a caller without the root deploy path; ErrBindMountPath marks a path that is not allowed.
+var (
+	ErrBindMountRefused = errors.New("host bind mount needs a root deploy")
+	ErrBindMountPath    = errors.New("host bind mount path refused")
+)
+
 // DeploySpec fans out req into N independent Deploy calls, one per
 // service key, under one store.App (created if AppName has none yet,
 // reused otherwise: p.apps.GetAppByName then SaveApp, App.ID == App.Name.
@@ -350,10 +356,10 @@ func checkHostBindMounts(services map[string]spec.Service, allow bool) error {
 				continue
 			}
 			if !allow {
-				return fmt.Errorf("service %q declares a host bind mount, which needs a root deploy through the API", key)
+				return fmt.Errorf("service %q declares a host bind mount, which needs a root deploy through the API (POST /api/v1/apps/{name}/deploy-spec): %w", key, ErrBindMountRefused)
 			}
 			if err := bindmount.ValidateHostPath(v.HostPath); err != nil {
-				return fmt.Errorf("service %q: %w", key, err)
+				return fmt.Errorf("service %q: %w: %w", key, ErrBindMountPath, err)
 			}
 		}
 	}
