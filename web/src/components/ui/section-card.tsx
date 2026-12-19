@@ -42,7 +42,10 @@ export function SectionCard({
     <section
       data-slot="section-card"
       aria-labelledby={titleId}
-      className={cn('glinr-surface flex flex-col gap-3 p-3', className)}
+      className={cn(
+        'glinr-surface flex flex-col gap-3 p-(--glinr-card-pad)',
+        className,
+      )}
     >
       <header className="flex items-start gap-2">
         {icon ? (

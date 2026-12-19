@@ -261,7 +261,9 @@ export function SettingsSection({
       aria-labelledby={headingId}
       className={cn(
         'group/section scroll-mt-28 transition-shadow motion-reduce:transition-none',
-        list ? 'border-t border-border' : 'space-y-2 rounded-xl',
+        list
+          ? 'border-t border-border'
+          : 'glinr-surface space-y-2 p-(--glinr-card-pad)',
         className,
       )}
     >
@@ -282,7 +284,7 @@ export function SettingsSection({
       >
         <span
           aria-hidden="true"
-          className="relative inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/50 text-foreground"
+          className="relative inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted/50 ring-1 ring-foreground/10 text-foreground"
         >
           {icon}
           {attention ? (
@@ -290,10 +292,7 @@ export function SettingsSection({
           ) : null}
         </span>
         <div className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-baseline sm:gap-3">
-          <h2
-            id={headingId}
-            className="shrink-0 text-sm leading-tight font-semibold text-foreground"
-          >
+          <h2 id={headingId} className="glinr-panel-header shrink-0">
             {titleNode}
           </h2>
           {line ? (
@@ -328,9 +327,7 @@ export function SettingsSection({
         hidden={!open}
         className={cn(
           'divide-y divide-border',
-          list
-            ? 'border-t border-border'
-            : 'overflow-hidden rounded-xl border border-border bg-card',
+          list ? 'border-t border-border' : 'overflow-hidden',
         )}
       >
         {children}

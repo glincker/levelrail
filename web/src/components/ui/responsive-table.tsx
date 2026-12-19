@@ -97,6 +97,8 @@ export interface ResponsiveTableProps<T> {
   /** Stable id; with it, optional columns get a Columns menu that is remembered. */
   tableId?: string
   className?: string
+  /** Edge to edge inside a Card or DataTableCard: no box of its own, rows keep their dividers. */
+  flush?: boolean
 }
 
 const INTERACTIVE =
@@ -235,6 +237,7 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
     horizontalScroll = false,
     estimateRowHeight = 56,
     className,
+    flush = false,
     tableId,
   } = props
   const [choices, setChoices] = useState<Record<string, boolean>>(() =>
@@ -299,7 +302,10 @@ export function ResponsiveTable<T>(props: ResponsiveTableProps<T>) {
   const spacer = (h: number) => ({ height: h })
 
   const scrollClass = cn(
-    '@container/rtable rounded-lg border border-border bg-card',
+    '@container/rtable',
+    flush
+      ? 'bg-transparent'
+      : 'overflow-clip rounded-(--glinr-radius-card) bg-card ring-1 ring-foreground/10',
     virtual || horizontalScroll
       ? cn('overflow-auto', scrollHeightClass)
       : 'overflow-x-clip',

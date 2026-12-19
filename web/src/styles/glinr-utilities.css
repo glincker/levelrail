@@ -10,6 +10,7 @@
 
 /* Glass card surface: the Card recipe without the layout. */
 @utility glinr-surface {
+  overflow: clip;
   border-radius: var(--glinr-radius-card);
   background-color: var(--card);
   color: var(--card-foreground);
