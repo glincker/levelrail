@@ -372,6 +372,9 @@
     "noData": "Noch keine Probe-Daten",
     "summary_one": "{{percent}} Prozent verfügbar in den letzten 24 Stunden, {{count}} Vorfall",
     "summary_other": "{{percent}} Prozent verfügbar in den letzten 24 Stunden, {{count}} Vorfälle",
+    "summaryDown_one": "{{count}} Vorfall, {{minutes}} Min. Ausfall in 24 h",
+    "summaryDown_other": "{{count}} Vorfälle, {{minutes}} Min. Ausfall in 24 h",
+    "noIncidents": "Keine Vorfälle in 24 h",
     "summaryNone": "Keine Zustandsdaten in den letzten 24 Stunden",
     "state": {
       "up": "Aktiv",
@@ -392,6 +395,7 @@
     "chooseFile": "Datei auswählen",
     "dropHint": "oder eine .yml- oder .yaml-Datei auf das Feld ziehen",
     "fileType": "Nur .yml- und .yaml-Dateien werden akzeptiert.",
+    "fileTooLarge": "Diese Datei ist größer als {{kb}} KB. Füge nur die Compose-Datei ein.",
     "noServices": "Diese Datei enthält keine Dienste zum Erstellen.",
     "preview": "Auf der Karte anzeigen",
     "previewing": "Wird gelesen...",

@@ -375,6 +375,9 @@
     "summary_one": "Activo el {{percent}} por ciento en las últimas 24 horas, {{count}} incidente",
     "summary_many": "Activo el {{percent}} por ciento en las últimas 24 horas, {{count}} de incidentes",
     "summary_other": "Activo el {{percent}} por ciento en las últimas 24 horas, {{count}} incidentes",
+    "summaryDown_one": "{{count}} incidente, {{minutes}} min caído en 24 h",
+    "summaryDown_other": "{{count}} incidentes, {{minutes}} min caído en 24 h",
+    "noIncidents": "Sin incidentes en 24 h",
     "summaryNone": "Sin datos de salud en las últimas 24 horas",
     "state": {
       "up": "Activo",
@@ -395,6 +398,7 @@
     "chooseFile": "Elegir archivo",
     "dropHint": "o suelta un archivo .yml o .yaml en el recuadro",
     "fileType": "Solo se aceptan archivos .yml y .yaml.",
+    "fileTooLarge": "Ese archivo supera los {{kb}} KB. Pega solo el archivo de compose.",
     "noServices": "Este archivo no tiene servicios que crear.",
     "preview": "Previsualizar en el mapa",
     "previewing": "Leyendo...",

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
+import { useCanDeploy } from '../../hooks/useCanDeploy'
 import { useShellMode } from '../../hooks/useViewMode'
 import { SHELL_OFFER_KEY, type ShellMode } from '../../lib/viewMode'
 import { shouldShowOffer } from '../../queries/viewMode'
@@ -29,6 +30,7 @@ export function CanvasOfferCard() {
   const { mode, setMode, available, accountLoaded, accountShell } =
     useShellMode()
   const [hidden, setHidden] = useState(offerSeen)
+  const canDeploy = useCanDeploy()
   if (
     !shouldShowOffer({
       available,
@@ -38,7 +40,8 @@ export function CanvasOfferCard() {
       locallyHidden: hidden,
     })
   ) {
-    return mode === 'canvas' ? <FirstAppSteps /> : null
+    // Read-only users cannot create apps, so the guide stays hidden.
+    return mode === 'canvas' && canDeploy ? <FirstAppSteps /> : null
   }
   const close = (choice: ShellMode) => {
     markOfferSeen()

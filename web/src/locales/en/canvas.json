@@ -372,6 +372,9 @@
     "noData": "No probe data yet",
     "summary_one": "Up {{percent}} percent in the last 24 hours, {{count}} incident",
     "summary_other": "Up {{percent}} percent in the last 24 hours, {{count}} incidents",
+    "summaryDown_one": "{{count}} incident, {{minutes}} min down in 24 h",
+    "summaryDown_other": "{{count}} incidents, {{minutes}} min down in 24 h",
+    "noIncidents": "No incidents in 24 h",
     "summaryNone": "No health data in the last 24 hours",
     "state": {
       "up": "Up",
@@ -392,6 +395,7 @@
     "chooseFile": "Choose file",
     "dropHint": "or drop a .yml or .yaml file on the box",
     "fileType": "Only .yml and .yaml files are accepted.",
+    "fileTooLarge": "That file is over {{kb}} KB. Paste only the compose file.",
     "noServices": "This file has no services to create.",
     "preview": "Preview on map",
     "previewing": "Reading...",

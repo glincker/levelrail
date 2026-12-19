@@ -28,5 +28,10 @@
   "previewMore": "他 {{count}} 件",
   "previewChange_image": "イメージ",
   "previewChange_env": "環境変数 {{count}}",
-  "previewChange_ports": "ポート"
+  "previewChange_ports": "ポート",
+  "previewDetail_image": "イメージ {{from}} から {{to}}",
+  "previewDetail_envAdded": "環境変数 +{{count}}",
+  "previewDetail_envRemoved": "環境変数 -{{count}}",
+  "previewDetail_envChanged": "環境変数 ~{{count}}",
+  "previewDetail_ports": "ポート {{to}}"
 }

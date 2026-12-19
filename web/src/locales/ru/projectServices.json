@@ -29,6 +29,11 @@
   "previewChange_image": "образ",
   "previewChange_env": "{{count}} env",
   "previewChange_ports": "порты",
+  "previewDetail_image": "образ с {{from}} на {{to}}",
+  "previewDetail_envAdded": "+{{count}} env",
+  "previewDetail_envRemoved": "-{{count}} env",
+  "previewDetail_envChanged": "~{{count}} env",
+  "previewDetail_ports": "порт {{to}}",
   "previewChanges_few": "Будут переразвёрнуты: {{count}}",
   "previewChanges_many": "Будут переразвёрнуты: {{count}}"
 }

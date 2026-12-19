@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { buildBuckets, HEALTH_STATE_CLASS, summarize } from './healthBuckets'
+import {
+  buildBuckets,
+  HEALTH_STATE_CLASS,
+  mergeBuckets,
+  summarize,
+} from './healthBuckets'
 import type { ProbeSample } from '../queries/selfHeal'
 
 const now = Date.parse('2026-12-18T12:00:00Z')
@@ -37,6 +42,25 @@ describe('buildBuckets', () => {
   it('ignores probes older than 24 hours', () => {
     const s = summarize(buildBuckets([probe(60 * 25, 'fail')], [], now))
     expect(s.uptime).toBeNull()
+  })
+})
+
+describe('uptime and merge', () => {
+  it('excludes unknown from the denominator and counts down minutes', () => {
+    const buckets = buildBuckets(
+      [probe(10, 'pass'), probe(40, 'pass'), probe(100, 'fail')],
+      [],
+      now,
+    )
+    const s = summarize(buckets)
+    expect(s.uptime).toBe(66)
+    expect(s.incidents).toBe(1)
+    expect(s.downMinutes).toBe(30)
+  })
+  it('merges adjacent equal buckets and keeps the total span', () => {
+    const runs = mergeBuckets(buildBuckets([probe(10, 'pass')], [], now))
+    expect(runs.map((r) => r.state)).toEqual(['unknown', 'up'])
+    expect(runs.reduce((n, r) => n + r.span, 0)).toBe(48)
   })
 })
 

@@ -162,3 +162,43 @@ describe('CanvasCompose', () => {
     expect(screen.queryByText('web:ghost')).toBeNull()
   })
 })
+
+function TriggerHarness() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        Paste compose
+      </button>
+      {open ? (
+        <CanvasComposeDialog
+          open
+          onOpenChange={setOpen}
+          defaultName="demo"
+          onStaged={() => undefined}
+        />
+      ) : null}
+    </>
+  )
+}
+
+describe('CanvasCompose focus', () => {
+  it('returns focus to the trigger after Escape and Cancel', async () => {
+    const user = userEvent.setup()
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <I18nextProvider i18n={i18n}>
+          <TriggerHarness />
+        </I18nextProvider>
+      </QueryClientProvider>,
+    )
+    const trigger = screen.getByRole('button', { name: 'Paste compose' })
+    for (const close of ['escape', 'cancel']) {
+      await user.click(trigger)
+      await screen.findByLabelText('Compose file')
+      if (close === 'escape') await user.keyboard('{Escape}')
+      else await user.click(screen.getByRole('button', { name: 'Cancel' }))
+      await waitFor(() => expect(document.activeElement).toBe(trigger))
+    }
+  })
+})

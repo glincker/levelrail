@@ -376,6 +376,9 @@
     "summary_one": "Disponible à {{percent}} pour cent sur les dernières 24 heures, {{count}} incident",
     "summary_many": "Disponible à {{percent}} pour cent sur les dernières 24 heures, {{count}} d'incidents",
     "summary_other": "Disponible à {{percent}} pour cent sur les dernières 24 heures, {{count}} incidents",
+    "summaryDown_one": "{{count}} incident, {{minutes}} min d'arrêt en 24 h",
+    "summaryDown_other": "{{count}} incidents, {{minutes}} min d'arrêt en 24 h",
+    "noIncidents": "Aucun incident en 24 h",
     "summaryNone": "Aucune donnée de santé sur les dernières 24 heures",
     "state": {
       "up": "Actif",
@@ -396,6 +399,7 @@
     "chooseFile": "Choisir un fichier",
     "dropHint": "ou déposer un fichier .yml ou .yaml dans la zone",
     "fileType": "Seuls les fichiers .yml et .yaml sont acceptés.",
+    "fileTooLarge": "Ce fichier dépasse {{kb}} Ko. Collez uniquement le fichier compose.",
     "noServices": "Ce fichier ne contient aucun service à créer.",
     "preview": "Aperçu sur la carte",
     "previewing": "Lecture...",

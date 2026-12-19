@@ -28,5 +28,10 @@
   "previewMore": "+{{count}} más",
   "previewChange_image": "imagen",
   "previewChange_env": "{{count}} env",
-  "previewChange_ports": "puertos"
+  "previewChange_ports": "puertos",
+  "previewDetail_image": "imagen de {{from}} a {{to}}",
+  "previewDetail_envAdded": "+{{count}} env",
+  "previewDetail_envRemoved": "-{{count}} env",
+  "previewDetail_envChanged": "~{{count}} env",
+  "previewDetail_ports": "puerto {{to}}"
 }

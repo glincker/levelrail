@@ -11,6 +11,7 @@ export interface HealthBucket {
 const HOUR_MS = 3_600_000
 const WINDOW_MS = 24 * HOUR_MS
 const BUCKET_COUNT = 48
+export const BUCKET_MINUTES = WINDOW_MS / BUCKET_COUNT / 60_000
 
 export const HEALTH_STATES: HealthState[] = [
   'up',
@@ -79,8 +80,27 @@ export function summarize(buckets: HealthBucket[]) {
     prevBad = bad
   }
   const known = counts.up + counts.degraded + counts.down
-  const uptime = known === 0 ? null : Math.round((counts.up / known) * 100)
-  return { counts, incidents, uptime }
+  // Floor so a window with any failure never rounds up to 100 percent.
+  const uptime = known === 0 ? null : Math.floor((counts.up / known) * 100)
+  const downMinutes = counts.down * BUCKET_MINUTES
+  return { counts, incidents, uptime, downMinutes }
+}
+
+export interface HealthRun {
+  start: number
+  state: HealthState
+  span: number
+}
+
+// Adjacent equal buckets share one DOM node to keep the strip small.
+export function mergeBuckets(buckets: HealthBucket[]): HealthRun[] {
+  const runs: HealthRun[] = []
+  for (const b of buckets) {
+    const last = runs[runs.length - 1]
+    if (last && last.state === b.state) last.span += 1
+    else runs.push({ start: b.start, state: b.state, span: 1 })
+  }
+  return runs
 }
 
 // ref: 16c33122a80b

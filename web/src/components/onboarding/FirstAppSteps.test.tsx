@@ -155,3 +155,29 @@ describe('FirstAppSteps', () => {
     ).toHaveLength(1)
   })
 })
+
+describe('FirstAppSteps gating', () => {
+  it('is hidden by CanvasOfferCard for a read-only user', async () => {
+    vi.resetModules()
+    vi.doMock('../../hooks/useCanDeploy', () => ({ useCanDeploy: () => false }))
+    vi.doMock('../../hooks/useViewMode', () => ({
+      useShellMode: () => ({
+        mode: 'canvas',
+        setMode: vi.fn(),
+        available: true,
+        accountLoaded: true,
+        accountShell: 'canvas',
+      }),
+    }))
+    stubFetch(201)
+    const { CanvasOfferCard } = await import('../canvasShell/CanvasOfferCard')
+    render(
+      <Wrap>
+        <CanvasOfferCard />
+      </Wrap>,
+    )
+    expect(screen.queryByRole('list')).toBeNull()
+    vi.doUnmock('../../hooks/useCanDeploy')
+    vi.doUnmock('../../hooks/useViewMode')
+  })
+})

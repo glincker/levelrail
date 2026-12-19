@@ -232,6 +232,7 @@ export function CanvasPage({
   }
 
   const [composeOpen, setComposeOpen] = useState(false)
+  const composeTriggerRef = useRef<HTMLButtonElement>(null)
   const [composeStaged, setComposeStaged] = useState<ComposeStaged | null>(null)
   const [templateOpen, setTemplateOpen] = useState(false)
   const [templateStaged, setTemplateStaged] = useState<TemplateStaged | null>(
@@ -461,6 +462,7 @@ export function CanvasPage({
   )
   const composeButton = (
     <Button
+      ref={composeTriggerRef}
       type="button"
       size="sm"
       variant="outline"
@@ -650,7 +652,11 @@ export function CanvasPage({
           key={composeStaged.name}
           staged={composeStaged}
           projectId={projectId}
-          onClose={() => setComposeStaged(null)}
+          onClose={() => {
+            setComposeStaged(null)
+            // The review unmounts with focus inside it, so hand focus back.
+            requestAnimationFrame(() => composeTriggerRef.current?.focus())
+          }}
         />
       ) : null}
       {templateStaged ? (

@@ -366,6 +366,8 @@
     "uptime": "可用率 {{percent}}%",
     "noData": "暂无探测数据",
     "summary_other": "过去24小时可用率 {{percent}}%,事件 {{count}} 起",
+    "summaryDown_other": "事件 {{count}} 起,24 小时内停机 {{minutes}} 分钟",
+    "noIncidents": "24 小时内没有事件",
     "summaryNone": "过去24小时没有健康数据",
     "state": {
       "up": "正常",
@@ -386,6 +388,7 @@
     "chooseFile": "选择文件",
     "dropHint": "或将 .yml 或 .yaml 文件拖放到此框中",
     "fileType": "仅接受 .yml 和 .yaml 文件。",
+    "fileTooLarge": "该文件超过 {{kb}} KB。请只粘贴 compose 文件。",
     "noServices": "此文件中没有可创建的服务。",
     "preview": "在地图上预览",
     "previewing": "读取中...",

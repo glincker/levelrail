@@ -366,6 +366,8 @@
     "uptime": "稼働率 {{percent}}%",
     "noData": "プローブデータはまだありません",
     "summary_other": "過去24時間の稼働率は {{percent}} パーセント、インシデント {{count}} 件",
+    "summaryDown_other": "インシデント {{count}} 件、24時間で {{minutes}} 分停止",
+    "noIncidents": "過去24時間のインシデントはありません",
     "summaryNone": "過去24時間のヘルスデータはありません",
     "state": {
       "up": "稼働中",
@@ -386,6 +388,7 @@
     "chooseFile": "ファイルを選択",
     "dropHint": "または .yml / .yaml ファイルをこの枠にドロップ",
     "fileType": ".yml と .yaml のファイルのみ受け付けます。",
+    "fileTooLarge": "そのファイルは {{kb}} KB を超えています。Compose ファイルだけを貼り付けてください。",
     "noServices": "このファイルには作成するサービスがありません。",
     "preview": "地図でプレビュー",
     "previewing": "読み込み中...",

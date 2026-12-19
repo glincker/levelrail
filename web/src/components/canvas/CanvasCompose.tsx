@@ -32,6 +32,11 @@ export interface ComposeStaged {
 
 const YAML_FILE = /\.ya?ml$/i
 
+// A compose file is small text; the cap stops a wrong pick from freezing the box.
+const parsedCap = Number(import.meta.env.VITE_COMPOSE_FILE_MAX_BYTES)
+const MAX_COMPOSE_BYTES =
+  Number.isFinite(parsedCap) && parsedCap > 0 ? Math.floor(parsedCap) : 262144
+
 // Step one: paste or drop a compose file, preview it through the server parser.
 export function CanvasComposeDialog({
   open,
@@ -58,6 +63,12 @@ export function CanvasComposeDialog({
     if (!file) return
     if (!YAML_FILE.test(file.name)) {
       setFileError(t('compose.fileType'))
+      return
+    }
+    if (file.size > MAX_COMPOSE_BYTES) {
+      setFileError(
+        t('compose.fileTooLarge', { kb: Math.round(MAX_COMPOSE_BYTES / 1024) }),
+      )
       return
     }
     setFileError(null)
