@@ -1613,7 +1613,8 @@
         "enrolling": "注册中",
         "ready": "就绪"
       }
-    }
+    },
+    "stepSkipped": "此方式无需此步骤"
   },
   "companion": {
     "title": "连接更多服务器",

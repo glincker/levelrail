@@ -1630,7 +1630,8 @@
         "enrolling": "Enrolling",
         "ready": "Ready"
       }
-    }
+    },
+    "stepSkipped": "Not needed for this path"
   },
   "companion": {
     "title": "Connect more servers",

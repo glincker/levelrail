@@ -1613,7 +1613,8 @@
         "enrolling": "登録中",
         "ready": "準備完了"
       }
-    }
+    },
+    "stepSkipped": "この方法では不要"
   },
   "companion": {
     "title": "サーバーをさらに接続",

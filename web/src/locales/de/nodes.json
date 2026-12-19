@@ -1630,7 +1630,8 @@
         "enrolling": "Wird registriert",
         "ready": "Bereit"
       }
-    }
+    },
+    "stepSkipped": "Für diesen Weg nicht nötig"
   },
   "companion": {
     "title": "Weitere Server verbinden",

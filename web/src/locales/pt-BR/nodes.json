@@ -1645,7 +1645,8 @@
         "enrolling": "Registrando",
         "ready": "Pronto"
       }
-    }
+    },
+    "stepSkipped": "Não é necessário neste caminho"
   },
   "companion": {
     "title": "Conecte mais servidores",

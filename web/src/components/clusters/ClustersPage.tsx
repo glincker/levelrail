@@ -126,7 +126,7 @@ export function ClustersPage() {
           {empty && wizard === null ? (
             <section
               aria-label={t('empty.title')}
-              className="grid items-center gap-4 @2xl:grid-cols-[minmax(0,16rem)_1fr]"
+              className="grid grid-cols-[minmax(0,1fr)] items-center gap-4 @2xl:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]"
             >
               <ClusterOrbit onPick={openWizard} />
               <div className="flex min-w-0 flex-col items-start gap-3">

@@ -273,6 +273,7 @@ export function NodesTable({
   return (
     <>
       <DataTableCard
+        className="flex-1"
         title={t('list.cardTitle')}
         chip={
           <Suspense fallback={null}>

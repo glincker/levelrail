@@ -251,7 +251,7 @@ function WizardBody({
     <WizardShell
       phase={phase}
       brand={chosenBrand}
-      omit={
+      skipped={
         choice === 'ssh' || choice === 'command' ? ['prepare', 'review'] : []
       }
     >

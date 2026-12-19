@@ -41,9 +41,9 @@ describe('BuildersGallery', () => {
     ).toBeInTheDocument()
   })
 
-  it('shows the invitation with no buttons of its own when empty', () => {
+  it('shows one real call to action slot, not a loading skeleton, when empty', () => {
     view([])
     expect(screen.getByText('Build off this server')).toBeInTheDocument()
-    expect(screen.queryByRole('button')).toBeNull()
+    expect(screen.getAllByRole('button')).toHaveLength(1)
   })
 })

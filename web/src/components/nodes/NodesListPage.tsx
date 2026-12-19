@@ -309,13 +309,16 @@ export function NodeListView({
           <div
             className={
               showCompanion
-                ? 'grid items-stretch gap-(--glinr-page-gap) @5xl:grid-cols-[minmax(0,1fr)_22rem]'
+                ? 'grid grid-cols-[minmax(0,1fr)] items-stretch gap-(--glinr-page-gap) @5xl:grid-cols-[minmax(0,1fr)_22rem]'
                 : 'flex flex-col gap-(--glinr-page-gap)'
             }
           >
-            <div className="min-w-0">
+            <div className="flex min-w-0 flex-col">
               <ListKeyboardHint open={hintOpen} onClose={closeHint} />
-              <div ref={setListContainer} className="min-w-0">
+              <div
+                ref={setListContainer}
+                className="flex min-w-0 flex-1 flex-col"
+              >
                 <NodesTable
                   nodes={nodes}
                   usageByNodeId={usageByNodeId}
@@ -336,7 +339,7 @@ export function NodeListView({
           </div>
         </div>
       ) : null}
-      <div className="grid items-stretch gap-(--glinr-page-gap) @5xl:grid-cols-2 @5xl:[&>:only-child]:col-span-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-stretch gap-(--glinr-page-gap) @5xl:grid-cols-2 @5xl:[&>:only-child]:col-span-2 [&>*]:min-w-0">
         <BuildersSection
           addOpen={builderOpen}
           onAddOpenChange={setBuilderOpen}
@@ -436,7 +439,7 @@ export function NodeListPending() {
       <div
         className={
           likelySolo
-            ? 'grid items-stretch gap-(--glinr-page-gap) @5xl:grid-cols-[minmax(0,1fr)_22rem]'
+            ? 'grid grid-cols-[minmax(0,1fr)] items-stretch gap-(--glinr-page-gap) @5xl:grid-cols-[minmax(0,1fr)_22rem]'
             : undefined
         }
       >

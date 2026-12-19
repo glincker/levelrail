@@ -72,7 +72,7 @@ export function WizardShell({
   brand,
   title,
   phases,
-  omit = [],
+  skipped = [],
   children,
 }: {
   phase: WizardPhase
@@ -81,12 +81,12 @@ export function WizardShell({
   title?: string
   /** Phase label overrides; unset phases keep the Add server labels. */
   phases?: Partial<Record<WizardPhase, string>>
-  /** Phases a flow never visits, so they are not shown as done. */
-  omit?: readonly WizardPhase[]
+  /** Phases this flow never visits: they stay in the list, muted, so the step count never changes. */
+  skipped?: readonly WizardPhase[]
   children: ReactNode
 }) {
   const { t } = useTranslation('nodes')
-  const shown = PHASES.filter((p) => !omit.includes(p))
+  const shown = PHASES
   const current = shown.indexOf(phase)
   return (
     <div className="min-w-0 @container">
@@ -109,7 +109,8 @@ export function WizardShell({
             className="ml-auto flex items-center gap-2 @xl:ml-0 @xl:flex-col @xl:items-stretch @xl:gap-3"
           >
             {shown.map((p, i) => {
-              const done = i < current
+              const skip = skipped.includes(p)
+              const done = i < current && !skip
               const active = i === current
               return (
                 <li
@@ -122,6 +123,7 @@ export function WizardShell({
                       'grid size-2.5 shrink-0 place-items-center rounded-full bg-muted ring-1 ring-inset ring-transparent @xl:size-5',
                       active && 'bg-state-selected ring-state-accent/60',
                       done && 'bg-tone-accent-solid text-background',
+                      skip && 'opacity-50',
                     )}
                   >
                     {done ? (
@@ -136,9 +138,16 @@ export function WizardShell({
                       active
                         ? 'font-medium text-foreground'
                         : 'text-muted-foreground',
+                      skip && 'opacity-60',
                     )}
                   >
                     {phases?.[p] ?? t(`wizard.steps.${p}`)}
+                    {skip ? (
+                      <span className="sr-only">
+                        {' '}
+                        ({t('wizard.stepSkipped')})
+                      </span>
+                    ) : null}
                   </span>
                 </li>
               )
