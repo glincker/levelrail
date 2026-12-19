@@ -63,7 +63,7 @@ type PathInput struct {
 	Program  string
 	// InstallerCommand is the verified installer invocation prefix.
 	InstallerCommand string
-	// SelfUpgrade adds the self-upgrade hop command and the typed override.
+	// SelfUpgrade adds the self-upgrade hop command.
 	SelfUpgrade bool
 }
 
@@ -97,8 +97,5 @@ func PathMessage(in PathInput) string {
 		}
 	}
 	b.WriteString("Offline host: carry that release's offline bundle over and apply it (docs/offline-install.md).\n")
-	if in.SelfUpgrade {
-		b.WriteString("To go anyway, accepting the risk, add --allow-unsupported-path and type the confirmation.\n")
-	}
 	return b.String()
 }

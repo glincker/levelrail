@@ -2,12 +2,15 @@ package main
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"log/slog"
 	"os"
 	"path/filepath"
 	"time"
 
 	"github.com/glincker/levelrail/internal/alerting"
+	"github.com/glincker/levelrail/internal/selfupgrade"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
 	"github.com/glincker/levelrail/internal/upgradehistory"
@@ -38,6 +41,12 @@ func stopAgentGRPCServer(server gracefulStopper, logger *slog.Logger, timeout ti
 	}
 }
 
+// exitProcess is a var so a test can observe the refusal exit.
+var exitProcess = os.Exit
+
+// bootPathRefusalFn is a var so a test can force a refusal without a real database.
+var bootPathRefusalFn = bootPathRefusal
+
 func openStore(ctx context.Context) (*store.DB, error) {
 	return openStoreObserved(ctx, nil)
 }
@@ -53,6 +62,12 @@ func openStoreObserved(ctx context.Context, obs *upgradehistory.Observed) (*stor
 	// path-traversal concern doesn't apply here.
 	if err := os.MkdirAll(dataDir, 0o750); err != nil { //nolint:gosec // operator-controlled startup config, not user input
 		return nil, err
+	}
+	// Host subcommands open the store too: refuse before any migration can run.
+	if msg := bootPathRefusalFn(ctx, dataDir, slog.Default()); msg != "" {
+		_, _ = fmt.Fprint(os.Stderr, msg)
+		exitProcess(selfupgrade.ExitPathRefused)
+		return nil, errors.New("unsupported upgrade path")
 	}
 	return store.Open(ctx, filepath.Join(dataDir, storeFilename), store.WithPreMigrateHook(observedPreMigrateSnapshotHook(dataDir, obs)))
 }

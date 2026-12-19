@@ -47,7 +47,6 @@ type selfUpgradeFlags struct {
 	to, ack, verify, initiator, repo, baseURL string
 	latest, dryRun, asJSON, yes, recoverRun   bool
 	skipNotes, unpin, skipBackup              bool
-	allowUnsupportedPath                      bool
 	stopCmd, startCmd, healthURL              string
 	timeout                                   time.Duration
 }
@@ -65,7 +64,6 @@ come back automatically. Run it on the host as root.
   --ack IDS            comma-separated breaking-change ids you acknowledge
   --dry-run            print the plan and breaking changes, change nothing
   --yes                skip the typed confirmation
-  --allow-unsupported-path  go past a skipped-release refusal; always asks for a typed confirmation
   --json               machine-readable plan or result
   --verify MODE        auto (default), require or off, for the release signature.
                        Once a signature has been verified on this host, auto
@@ -128,7 +126,7 @@ func runSelfUpgrade(ctx context.Context, args []string, dataDir string, stdin io
 	if err != nil {
 		return fail(f.to, err)
 	}
-	if err := checkUpgradePath(version.Version, target, name, f.allowUnsupportedPath, stdin, stdout, logger); err != nil {
+	if err := checkUpgradePath(version.Version, target, name, logger); err != nil {
 		return fail(target, err)
 	}
 	breaking, notesErr := breakingFor(ctx, repo, version.Version, target)
@@ -331,7 +329,6 @@ func parseSelfUpgradeFlags(args []string, stdout io.Writer) (selfUpgradeFlags, e
 	fs.BoolVar(&f.skipNotes, "skip-notes-check", false, "")
 	fs.BoolVar(&f.unpin, "unpin-signature", false, "")
 	fs.BoolVar(&f.skipBackup, "skip-backup", false, "")
-	fs.BoolVar(&f.allowUnsupportedPath, "allow-unsupported-path", false, "")
 	fs.StringVar(&f.stopCmd, "stop-cmd", "", "")
 	fs.StringVar(&f.startCmd, "start-cmd", "", "")
 	fs.StringVar(&f.healthURL, "health-url", "", "")
@@ -553,7 +550,10 @@ func selfUpgradeDeps(f selfUpgradeFlags, exe, name, dataDir, live, healthBase st
 		MigrateTest: func(ctx context.Context, binary, snapshot string) (int, error) {
 			return migrateCheckWith(ctx, binary, snapshot, dataDir)
 		},
-		Stop: func(ctx context.Context) error { return service(ctx, f.stopCmd, "stop") },
+		Stop: func(ctx context.Context) error {
+			refreshRestartPolicy(restartPolicyDropIn)
+			return service(ctx, f.stopCmd, "stop")
+		},
 		// restart, not start: socket activation re-launches the old binary on
 		// traffic between stop and swap, and start would then be a no-op.
 		Start:       func(ctx context.Context) error { return service(ctx, f.startCmd, "restart") },
@@ -734,11 +734,9 @@ func schemaBehindBinary(ctx context.Context, live string) (have, want int, behin
 	return have, want, have < want
 }
 
-const unsupportedPathConfirm = "unsupported"
-
 // checkUpgradePath refuses a jump the embedded rule does not support. A rule
 // that cannot be read fails open: it must never block an upgrade on its own.
-func checkUpgradePath(from, to, program string, allow bool, stdin io.Reader, stdout io.Writer, logger *slog.Logger) error {
+func checkUpgradePath(from, to, program string, logger *slog.Logger) error {
 	p, err := selfupgrade.CheckPath(from, to)
 	if err != nil {
 		logger.Warn("upgrade path not checked", slog.String("error", err.Error()))
@@ -748,16 +746,24 @@ func checkUpgradePath(from, to, program string, allow bool, stdin io.Reader, std
 		return nil
 	}
 	msg := selfupgrade.PathMessage(selfupgrade.PathInput{From: from, To: to, Path: p, Program: program, InstallerCommand: installerPrefix(), SelfUpgrade: true})
-	if !allow {
-		return errors.New(strings.TrimRight(msg, "\n"))
+	return errors.New(strings.TrimRight(msg, "\n"))
+}
+
+// restartPolicyDropIn is the unit drop-in install.sh writes; keep the format in sync.
+const restartPolicyDropIn = "/etc/systemd/system/levelrail.service.d/20-restart-policy.conf"
+
+// refreshRestartPolicy upgrades an older drop-in that lists only exit 78 so a
+// refused jump (79) is not restart-looped. Only an existing file is touched.
+func refreshRestartPolicy(path string) {
+	cur, err := os.ReadFile(path) //nolint:gosec // fixed system path or test path
+	if err != nil || !strings.Contains(string(cur), "RestartPreventExitStatus=") {
+		return
 	}
-	_, _ = fmt.Fprint(stdout, msg)
-	_, _ = fmt.Fprintf(stdout, "Type %s to continue anyway: ", unsupportedPathConfirm)
-	answer, _ := bufio.NewReader(stdin).ReadString('\n')
-	if strings.TrimSpace(answer) != unsupportedPathConfirm {
-		return errors.New("confirmation does not match, nothing changed")
+	want := "# Written by install.sh. A binary older than the database exits 78 and must not be restarted.\n[Service]\nRestartPreventExitStatus=78 79\n"
+	if string(cur) == want {
+		return
 	}
-	return nil
+	_ = os.WriteFile(path, []byte(want), 0o644) //nolint:gosec // systemd drop-ins are world-readable
 }
 
 // bootPathRefusal returns the refusal text when the database was last run by a
