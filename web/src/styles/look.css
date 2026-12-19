@@ -108,10 +108,10 @@ html[data-look='restrained'] {
 
 /* Interactive cards rise 2px on hover; static cards never move. Skipped for reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
-  [data-slot='card'][data-interactive]:hover {
+  :root:not([data-motion='on']) [data-slot='card'][data-interactive]:hover {
     transform: translateY(-2px);
   }
-  [data-slot='card'][data-interactive]:active {
+  :root:not([data-motion='on']) [data-slot='card'][data-interactive]:active {
     transform: translateY(0);
   }
 }

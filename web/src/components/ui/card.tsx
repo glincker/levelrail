@@ -25,7 +25,7 @@ function Card({
         variant === 'object' &&
           'shadow-[var(--glinr-elev-1),var(--glinr-layer-edge)]',
         interactive &&
-          'motion-safe:transition-[transform,box-shadow,background-color] motion-safe:duration-(--glinr-motion-base) motion-safe:ease-(--glinr-motion-ease) hover:shadow-card-hover',
+          'motion-safe:transition-[transform,box-shadow,background-color] motion-safe:duration-(--glinr-motion-base) motion-safe:ease-(--glinr-motion-ease) hover:shadow-card-hover data-[variant=object]:hover:shadow-[var(--glinr-elev-2),var(--glinr-layer-edge)]',
         className,
       )}
       {...props}

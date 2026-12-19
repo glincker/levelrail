@@ -88,7 +88,6 @@ export function ConnectGuide({
               onClick={() => {
                 onPick(c.mode)
               }}
-              data-selected={c.id === RECOMMENDED}
               className="glinr-lift flex h-full w-full items-start gap-3 p-3 text-left text-sm outline-none"
             >
               <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-muted">

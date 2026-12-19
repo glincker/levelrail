@@ -95,6 +95,8 @@ export type ObjectCardProps = Omit<ComponentProps<'div'>, 'title'> & {
   /** Actions sit on the header row instead of a footer, for dense catalogue grids. */
   inlineActions?: boolean
   highlight?: boolean
+  /** Lift on hover; set only when the whole card is one click target. */
+  interactive?: boolean
   /** Adds the flat pastel banner strip, colored by this seed. */
   bannerSeed?: string
 }
@@ -110,6 +112,7 @@ export function ObjectCard({
   actions,
   inlineActions = false,
   highlight = false,
+  interactive = false,
   bannerSeed,
   children,
   className,
@@ -118,7 +121,7 @@ export function ObjectCard({
   const Heading = HEADING[titleAs]
   return (
     <Card
-      interactive
+      interactive={interactive}
       data-slot="object-card"
       className={cn(
         'w-full min-w-0 has-focus-visible:ring-2 has-focus-visible:ring-state-accent',

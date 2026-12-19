@@ -6,6 +6,7 @@ import {
   ServerGlassIcon,
   TerminalGlassIcon,
 } from '@thesvg/ui-react'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { useApplyMode } from '@/hooks/useApplyMode'
@@ -49,8 +50,7 @@ export function ModeChoices({
                 aria-pressed={m === current}
                 className={cn(
                   'flex h-full w-full items-start gap-2 rounded-lg border border-border bg-card px-3 py-2 text-left hover:bg-muted pointer-coarse:min-h-10',
-                  (m === current || m === detected) &&
-                    'border-state-selected-border bg-state-selected',
+                  m === current && 'border-state-accent bg-state-selected',
                 )}
               >
                 <Icon
@@ -65,9 +65,9 @@ export function ModeChoices({
                     {t(`mode.modes.${m}.hint`)}
                   </span>
                   {m === detected && m !== current ? (
-                    <span className="block text-xs font-medium text-foreground">
+                    <Badge variant="accent" className="mt-1">
                       {t('mode.detected.tag')}
-                    </span>
+                    </Badge>
                   ) : null}
                 </span>
               </button>
