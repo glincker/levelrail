@@ -1,5 +1,6 @@
 import type { CertificateStatus } from '../queries/certificates'
 import type { Domain } from '../queries/domains'
+import { formatDate } from './formatDate'
 
 // Shared between DomainRow.tsx (centralized domains list) and
 // DomainEditor.tsx (per-app guided add flow), both render the same
@@ -167,13 +168,5 @@ export function proxyCertStatus(
 }
 
 export function certExpiryDate(notAfter: string): string {
-  const d = new Date(notAfter)
-  if (Number.isNaN(d.getTime())) {
-    return ''
-  }
-  return d.toLocaleDateString(undefined, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  })
+  return formatDate(notAfter, { dateStyle: 'medium' })
 }

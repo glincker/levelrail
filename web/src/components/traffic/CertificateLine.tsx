@@ -5,6 +5,7 @@ import {
   type CertLineCert,
   type CertLineKind,
 } from '@/lib/trafficCert'
+import { formatDate } from '@/lib/formatDate'
 import { daysUntil } from '@/lib/trafficTime'
 import { useNow } from '@/hooks/useNow'
 import { cn } from '@/lib/utils'
@@ -28,14 +29,8 @@ export interface CertificateLineProps {
   className?: string
 }
 
-function formatDate(iso: string): string {
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return ''
-  return d.toLocaleDateString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  })
+function formatCertDate(iso: string): string {
+  return formatDate(iso, { dateStyle: 'medium' })
 }
 
 /** One line that says what the certificate is and what, if anything, to do. */
@@ -53,7 +48,7 @@ export function CertificateLine({
   const tick = useNow(60_000)
   const current = now ?? tick
   const kind = certLineKind(cert, issuing)
-  const date = cert ? formatDate(cert.not_after) : ''
+  const date = cert ? formatCertDate(cert.not_after) : ''
   const days = cert ? Math.max(0, daysUntil(cert.not_after, current) ?? 0) : 0
   const failure = acmeFailure ?? null
 
