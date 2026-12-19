@@ -382,7 +382,11 @@ func mergeColdRecords(recs []ingress.AccessRecord) []ingress.AccessRecord {
 		}
 		best, bestAt := -1, time.Time{}
 		for i, rec := range recs {
-			if rec.Cold || rec.Client != c.Client || rec.Method != c.Method || rec.Path != c.Path {
+			if rec.Cold || rec.Client != c.Client || rec.Host != c.Host || rec.Method != c.Method || rec.Path != c.Path {
+				continue
+			}
+			// A replay with its own same-id hold is already paired.
+			if _, own := cold[rec.RequestID]; own {
 				continue
 			}
 			if _, taken := claimed[i]; taken || rec.Time.Before(c.Time) || rec.Time.After(c.Time.Add(coldPairSpan(c))) {

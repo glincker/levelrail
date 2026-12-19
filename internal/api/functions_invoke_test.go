@@ -38,9 +38,9 @@ func TestMergeColdRecordsPairsPublicReplayWithOtherID(t *testing.T) {
 	t0 := time.Date(2026, 10, 21, 12, 0, 0, 0, time.UTC)
 	c := netip.MustParseAddr("203.0.113.9")
 	recs := []ingress.AccessRecord{
-		{Time: t0.Add(3100 * time.Millisecond), RequestID: "r2", Method: "GET", Path: "/f", Status: 200, Millis: 20, Client: c},
-		{Time: t0, RequestID: "r1", Method: "GET", Path: "/f", Status: 307, Millis: 3000, Cold: true, Client: c},
-		{Time: t0.Add(time.Hour), RequestID: "r3", Method: "GET", Path: "/f", Status: 307, Millis: 900, Cold: true, Client: c},
+		{Time: t0.Add(3100 * time.Millisecond), RequestID: "r2", Host: "h", Method: "GET", Path: "/f", Status: 200, Millis: 20, Client: c},
+		{Time: t0, RequestID: "r1", Host: "h", Method: "GET", Path: "/f", Status: 307, Millis: 3000, Cold: true, Client: c},
+		{Time: t0.Add(time.Hour), RequestID: "r3", Host: "h", Method: "GET", Path: "/f", Status: 307, Millis: 900, Cold: true, Client: c},
 	}
 	got := mergeColdRecords(recs)
 	if len(got) != 2 {
@@ -51,6 +51,20 @@ func TestMergeColdRecordsPairsPublicReplayWithOtherID(t *testing.T) {
 	}
 	if !got[1].Cold || got[1].Status != 307 {
 		t.Errorf("unreplayed 307 = %+v", got[1])
+	}
+}
+
+func TestMergeColdRecordsLooseHoldNeverTakesPairedReplay(t *testing.T) {
+	t0 := time.Date(2026, 10, 21, 12, 0, 0, 0, time.UTC)
+	c := netip.MustParseAddr("203.0.113.9")
+	recs := []ingress.AccessRecord{
+		{Time: t0.Add(time.Second), RequestID: "a", Host: "h", Method: "GET", Path: "/f", Status: 200, Millis: 10, Client: c},
+		{Time: t0, RequestID: "a", Host: "h", Method: "GET", Path: "/f", Status: 307, Millis: 900, Cold: true, Client: c},
+		{Time: t0, RequestID: "b", Host: "h", Method: "GET", Path: "/f", Status: 307, Millis: 3000, Cold: true, Client: c},
+	}
+	got := mergeColdRecords(recs)
+	if len(got) != 2 || got[0].RequestID != "a" || got[0].Millis != 910 || got[1].RequestID != "b" || got[1].Status != 307 {
+		t.Fatalf("got = %+v", got)
 	}
 }
 
