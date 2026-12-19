@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/deploy"
-	"github.com/glincker/levelrail/internal/deploywatch"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -412,7 +411,7 @@ func auditAutoRollback(ctx context.Context, st AutoRollbackStore, app, fromImage
 	entry := store.AuditEntry{
 		ID: id, ActorType: "system", ActorID: "alerting", ActorName: "alerting " + trigger, Ability: "deploy",
 		Method: "POST", Path: "/api/v1/apps/" + app + "/rollback", StatusCode: 200,
-		CreatedAt: store.FormatAuditTime(time.Now().UTC()), ClientKind: "system", Action: deploywatch.AuditActionAutoRollback, Detail: string(body),
+		CreatedAt: store.FormatAuditTime(time.Now().UTC()), ClientKind: "system", Action: store.AuditActionAutoRollback, Detail: string(body),
 	}
 	if err := st.SaveAuditEntry(ctx, entry); err != nil {
 		logger.Warn("alerting: auto-rollback audit write failed", slog.String("name", app), slog.String("error", err.Error()))

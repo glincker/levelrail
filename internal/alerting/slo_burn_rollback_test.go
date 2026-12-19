@@ -5,7 +5,6 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/glincker/levelrail/internal/deploywatch"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -360,7 +359,7 @@ func TestAutoRollbackSurvivesRestartAndIsAudited(t *testing.T) {
 			{Image: "web:v1", Status: store.DeployAttemptStatusSucceeded},
 		})
 		MaybeAutoRollback(context.Background(), st, &fakeAutoRollbackNudger{}, NewAutoRollbackTracker(), "service:web", nil)
-		if len(st.audits) != 1 || st.audits[0].Action != deploywatch.AuditActionAutoRollback || st.audits[0].ActorType != "system" {
+		if len(st.audits) != 1 || st.audits[0].Action != store.AuditActionAutoRollback || st.audits[0].ActorType != "system" {
 			t.Fatalf("audits = %+v, want one system deploy.auto_rollback row", st.audits)
 		}
 	})
