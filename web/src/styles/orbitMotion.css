@@ -1,5 +1,5 @@
-/* Pulse dots ride an SVG path through <animateMotion> (no inline style needed);
-   offset-path is used only by a per-path class the scene defines, else hidden. */
+/* OrbitScene dots ride the path with SVG animateMotion; CSS offset-distance covers
+   per-path classes. SMIL ignores the motion guard, so CSS hides the dot under reduced motion. */
 @keyframes orbit-spin {
   to {
     transform: rotate(360deg);

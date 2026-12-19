@@ -370,7 +370,8 @@
     "resourceCount_other": "{{count}} recursos",
     "emptyTitle": "Você tem um servidor",
     "emptyDescription": "Tudo roda na máquina que hospeda o plano de controle. Adicione um servidor para distribuir apps e bancos de dados entre máquinas, manter os builds fora da produção ou ganhar capacidade sem redimensionar esta.",
-    "icon": "Servidor"
+    "icon": "Servidor",
+    "addServer": "Adicionar servidor"
   },
   "status": {
     "pending": "Pendente",
@@ -387,8 +388,7 @@
     "actions": "Ações para {{name}}",
     "healthLabel": "Estado de {{name}}: {{status}}",
     "healthPressure": "Sob carga",
-    "worker": "Worker",
-    "seen": "Visto {{age}}"
+    "worker": "Worker"
   },
   "cordon": {
     "trigger": "Isolar (cordon)",
@@ -1501,6 +1501,19 @@
     "body": "Conecte uma máquina, uma conta de nuvem ou um cluster e coloque apps nele.",
     "connect": "Conectar",
     "riderLabel": "Conectar {{brand}}",
-    "sceneLabel": "Órbita dos tipos de servidor que você pode conectar"
+    "sceneLabel": "Órbita dos tipos de servidor que você pode conectar",
+    "add": "Adicionar servidor",
+    "cloudLink": "Conectar uma nuvem",
+    "tilesLabel": "Formas de conectar um servidor",
+    "tile": {
+      "ssh": "Linux via SSH",
+      "command": "Colar um comando",
+      "cloud": "VM na nuvem",
+      "build": "Máquina de build",
+      "kubernetes": "Kubernetes"
+    }
+  },
+  "bar": {
+    "label": "Ações rápidas de servidores"
   }
 }

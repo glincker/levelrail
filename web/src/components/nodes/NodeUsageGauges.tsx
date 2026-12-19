@@ -59,7 +59,7 @@ function Gauge({ label, percent }: { label: string; percent: number | null }) {
           )}
         </svg>
         <span className="absolute inset-0 grid place-items-center text-glinr-xs font-semibold tabular-nums">
-          {percent === null ? '-' : Math.round(percent)}
+          {percent === null ? '-' : text.replace('%', '')}
         </span>
       </span>
       <span className="text-glinr-xs text-muted-foreground">{label}</span>

@@ -366,7 +366,8 @@
     "resourceCount_other": "{{count}} Ressourcen",
     "emptyTitle": "Sie haben einen Server",
     "emptyDescription": "Alles läuft auf dem Rechner, der die Control Plane hostet. Fügen Sie einen Server hinzu, um Apps und Datenbanken über Rechner zu verteilen, Builds von der Produktion fernzuhalten oder Kapazität hinzuzufügen, ohne diesen zu vergrößern.",
-    "icon": "Server"
+    "icon": "Server",
+    "addServer": "Server hinzufügen"
   },
   "status": {
     "pending": "Ausstehend",
@@ -383,8 +384,7 @@
     "actions": "Aktionen für {{name}}",
     "healthLabel": "Zustand von {{name}}: {{status}}",
     "healthPressure": "Unter Last",
-    "worker": "Worker",
-    "seen": "Zuletzt {{age}}"
+    "worker": "Worker"
   },
   "cordon": {
     "trigger": "Sperren",
@@ -1487,6 +1487,19 @@
     "body": "Verbinde eine Maschine, ein Cloud-Konto oder einen Cluster und platziere Apps darauf.",
     "connect": "Verbinden",
     "riderLabel": "{{brand}} verbinden",
-    "sceneLabel": "Umlaufbahn der Servertypen, die du verbinden kannst"
+    "sceneLabel": "Umlaufbahn der Servertypen, die du verbinden kannst",
+    "add": "Server hinzufügen",
+    "cloudLink": "Cloud verbinden",
+    "tilesLabel": "Möglichkeiten, einen Server zu verbinden",
+    "tile": {
+      "ssh": "Linux per SSH",
+      "command": "Befehl einfügen",
+      "cloud": "Cloud-VM",
+      "build": "Build-Maschine",
+      "kubernetes": "Kubernetes"
+    }
+  },
+  "bar": {
+    "label": "Schnellaktionen für Server"
   }
 }

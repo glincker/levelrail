@@ -232,7 +232,7 @@ export function DeploymentList({
           'aria-current': d.id === openId ? 'true' : undefined,
           className: cn(
             d.id === openId &&
-              'bg-state-selected hover:bg-state-selected [ul>&]:shadow-[inset_2px_0_0_var(--state-accent)] [&>td:first-child]:shadow-[inset_2px_0_0_var(--state-accent)]',
+              'bg-state-selected hover:bg-state-selected [ul>&]:shadow-[inset_2px_0_0_var(--state-accent)] [&>td:first-child]:shadow-[inset_2px_0_0_var(--state-accent)] hover:[&>td:first-child]:shadow-[inset_2px_0_0_var(--state-accent)]',
             d.id === focusId && 'ring-2 ring-ring/60 ring-inset',
             (rowKind(d) === 'superseded' || d.status === 'canceled') &&
               'opacity-70',

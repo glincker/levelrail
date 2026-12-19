@@ -362,7 +362,8 @@
     "resourceCount_other": "リソース{{count}}件",
     "emptyTitle": "サーバーは1台です",
     "emptyDescription": "すべてが、コントロールプレーンをホストしているマシンで動作しています。サーバーを追加すると、アプリとデータベースをマシン間で分散したり、ビルドを本番から切り離したり、このマシンのサイズを変えずに容量を追加したりできます。",
-    "icon": "サーバー"
+    "icon": "サーバー",
+    "addServer": "サーバーを追加"
   },
   "status": {
     "pending": "保留中",
@@ -379,8 +380,7 @@
     "actions": "{{name}}の操作",
     "healthLabel": "{{name}} の状態: {{status}}",
     "healthPressure": "高負荷",
-    "worker": "ワーカー",
-    "seen": "最終確認 {{age}}"
+    "worker": "ワーカー"
   },
   "cordon": {
     "trigger": "隔離",
@@ -1471,6 +1471,19 @@
     "body": "マシン、クラウドアカウント、クラスターを接続して、アプリを配置します。",
     "connect": "接続",
     "riderLabel": "{{brand}} を接続",
-    "sceneLabel": "接続できるサーバーの種類の軌道"
+    "sceneLabel": "接続できるサーバーの種類の軌道",
+    "add": "サーバーを追加",
+    "cloudLink": "クラウドを接続",
+    "tilesLabel": "サーバーの接続方法",
+    "tile": {
+      "ssh": "SSH 経由の Linux",
+      "command": "コマンドを貼り付け",
+      "cloud": "クラウド VM",
+      "build": "ビルドマシン",
+      "kubernetes": "Kubernetes"
+    }
+  },
+  "bar": {
+    "label": "サーバーのクイック操作"
   }
 }

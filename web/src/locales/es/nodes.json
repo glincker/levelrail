@@ -366,7 +366,8 @@
     "resourceCount_other": "{{count}} recursos",
     "emptyTitle": "Tienes un servidor",
     "emptyDescription": "Todo se ejecuta en la máquina que aloja el plano de control. Añade un servidor para repartir apps y bases de datos entre máquinas, mantener las compilaciones fuera de producción o sumar capacidad sin redimensionar esta.",
-    "icon": "Servidor"
+    "icon": "Servidor",
+    "addServer": "Añadir servidor"
   },
   "status": {
     "pending": "En espera",
@@ -383,8 +384,7 @@
     "actions": "Acciones para {{name}}",
     "healthLabel": "Estado de {{name}}: {{status}}",
     "healthPressure": "Bajo carga",
-    "worker": "Worker",
-    "seen": "Visto {{age}}"
+    "worker": "Worker"
   },
   "cordon": {
     "trigger": "Acordonar",
@@ -1487,6 +1487,19 @@
     "body": "Enlaza una máquina, una cuenta en la nube o un clúster y coloca apps en él.",
     "connect": "Conectar",
     "riderLabel": "Conectar {{brand}}",
-    "sceneLabel": "Órbita de los tipos de servidor que puedes conectar"
+    "sceneLabel": "Órbita de los tipos de servidor que puedes conectar",
+    "add": "Añadir servidor",
+    "cloudLink": "Conectar una nube",
+    "tilesLabel": "Formas de conectar un servidor",
+    "tile": {
+      "ssh": "Linux por SSH",
+      "command": "Pegar un comando",
+      "cloud": "VM en la nube",
+      "build": "Máquina de compilación",
+      "kubernetes": "Kubernetes"
+    }
+  },
+  "bar": {
+    "label": "Acciones rápidas de servidores"
   }
 }

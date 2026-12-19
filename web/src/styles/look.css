@@ -140,3 +140,14 @@ html[data-look='restrained'] {
     transform: scale(1.35);
   }
 }
+
+:root[data-motion='off'] [data-live]::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  box-shadow: 0 0 0 1px var(--tone-success-solid);
+  opacity: 0;
+  pointer-events: none;
+  animation: lr-live-halo 3.2s ease-out infinite;
+}

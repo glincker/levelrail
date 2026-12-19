@@ -93,21 +93,17 @@ export function NodesTable({
           } else {
             meta.push({ key: 'role', node: t('row.worker') })
           }
-          const place = [node.region, node.zone].filter(Boolean).join(' ')
+          const place = [node.provider, node.region, node.zone]
+            .filter(Boolean)
+            .join(' ')
           if (place) meta.push({ key: 'place', node: place })
-          if (node.gpu?.present) {
+          if (node.gpu?.present && node.gpu.runtime_installed) {
             meta.push({
               key: 'gpu',
               node: t('row.gpuFree', {
                 free: node.gpu.free_gpus,
                 total: node.gpu.gpu_count,
               }),
-            })
-          }
-          if (node.last_seen_at) {
-            meta.push({
-              key: 'seen',
-              node: t('row.seen', { age: formatAge(node.last_seen_at) }),
             })
           }
           const gpuWarn = node.gpu?.present && !node.gpu.runtime_installed
@@ -126,10 +122,14 @@ export function NodesTable({
                   {node.name}
                 </Link>
               )}
-              <span className="flex min-w-0 items-center gap-1.5 truncate text-xs text-muted-foreground">
+              <span className="block min-w-0 truncate text-xs text-muted-foreground">
                 {meta.map((item, i) => (
                   <Fragment key={item.key}>
-                    {i > 0 ? <span aria-hidden="true">&middot;</span> : null}
+                    {i > 0 ? (
+                      <span aria-hidden="true" className="mx-1.5">
+                        &middot;
+                      </span>
+                    ) : null}
                     {item.node}
                   </Fragment>
                 ))}
@@ -160,6 +160,7 @@ export function NodesTable({
                   {node.agent?.outdated ? (
                     <Badge
                       variant="warning"
+                      className="@5xl/rtable:hidden"
                       title={t('row.outdatedHint', {
                         min: node.agent.min_version ?? '',
                       })}

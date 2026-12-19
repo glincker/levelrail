@@ -370,7 +370,8 @@
     "resourceCount_many": "{{count}} ressources",
     "emptyTitle": "Vous avez un serveur",
     "emptyDescription": "Tout s'exécute sur la machine qui héberge le control plane. Ajoutez un serveur pour répartir les apps et bases de données sur plusieurs machines, garder les builds hors de la production, ou ajouter de la capacité sans redimensionner celle-ci.",
-    "icon": "Serveur"
+    "icon": "Serveur",
+    "addServer": "Ajouter un serveur"
   },
   "status": {
     "pending": "En attente",
@@ -387,8 +388,7 @@
     "actions": "Actions pour {{name}}",
     "healthLabel": "État de {{name}} : {{status}}",
     "healthPressure": "Sous charge",
-    "worker": "Worker",
-    "seen": "Vu {{age}}"
+    "worker": "Worker"
   },
   "cordon": {
     "trigger": "Cordonner",
@@ -1501,6 +1501,19 @@
     "body": "Reliez une machine, un compte cloud ou un cluster et placez-y des apps.",
     "connect": "Connecter",
     "riderLabel": "Connecter {{brand}}",
-    "sceneLabel": "Orbite des types de serveur que vous pouvez connecter"
+    "sceneLabel": "Orbite des types de serveur que vous pouvez connecter",
+    "add": "Ajouter un serveur",
+    "cloudLink": "Connecter un cloud",
+    "tilesLabel": "Façons de connecter un serveur",
+    "tile": {
+      "ssh": "Linux via SSH",
+      "command": "Coller une commande",
+      "cloud": "VM cloud",
+      "build": "Machine de build",
+      "kubernetes": "Kubernetes"
+    }
+  },
+  "bar": {
+    "label": "Actions rapides des serveurs"
   }
 }

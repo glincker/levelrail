@@ -58,9 +58,7 @@ export function NodeHealthGlyph({
     !isHeartbeatStale(heartbeatAgeSeconds(node.last_seen_at, nowMs))
   const brand = node.provider ? nodeProviderBrand(node.provider) : ''
   const healthText =
-    health === 'pressure'
-      ? t('row.healthPressure')
-      : t(`status.${node.status === 'offline' ? 'offline' : node.status}`)
+    health === 'pressure' ? t('row.healthPressure') : t(`status.${node.status}`)
   return (
     <span
       role="img"

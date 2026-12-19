@@ -366,7 +366,8 @@
     "resourceCount_one": "{{count}} resource",
     "resourceCount_other": "{{count}} resources",
     "emptyTitle": "You have one server",
-    "emptyDescription": "Everything runs on the machine hosting the control plane. Add a server to spread apps and databases across machines, keep builds off production, or add capacity without resizing this one."
+    "emptyDescription": "Everything runs on the machine hosting the control plane. Add a server to spread apps and databases across machines, keep builds off production, or add capacity without resizing this one.",
+    "addServer": "Add server"
   },
   "status": {
     "pending": "Pending",
@@ -383,8 +384,7 @@
     "actions": "Actions for {{name}}",
     "healthLabel": "{{name}} status: {{status}}",
     "healthPressure": "Under load",
-    "worker": "Worker",
-    "seen": "Seen {{age}}"
+    "worker": "Worker"
   },
   "cordon": {
     "trigger": "Cordon",
@@ -1487,6 +1487,19 @@
     "body": "Link a machine, a cloud account or a cluster and place apps on it.",
     "connect": "Connect",
     "riderLabel": "Connect {{brand}}",
-    "sceneLabel": "Orbit of server types you can connect"
+    "sceneLabel": "Orbit of server types you can connect",
+    "add": "Add server",
+    "cloudLink": "Connect a cloud",
+    "tilesLabel": "Ways to connect a server",
+    "tile": {
+      "ssh": "Linux over SSH",
+      "command": "Paste a command",
+      "cloud": "Cloud VM",
+      "build": "Build machine",
+      "kubernetes": "Kubernetes"
+    }
+  },
+  "bar": {
+    "label": "Server quick actions"
   }
 }
