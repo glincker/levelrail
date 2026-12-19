@@ -17,7 +17,6 @@ import (
 
 	"github.com/glincker/levelrail/internal/gitsshkey"
 
-	"github.com/glincker/levelrail/internal/bindmount"
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/experimental"
 	"github.com/glincker/levelrail/internal/spec"
@@ -360,22 +359,6 @@ func validateAdditionalServices(name string, additional map[string]store.GitSour
 	return out, nil
 }
 
-// validateGitSourceBindMounts applies the same host path rules a direct deploy
-// gets, since a push later deploys these services without another check.
-func validateGitSourceBindMounts(services map[string]spec.Service) error {
-	for _, svc := range services {
-		for _, v := range svc.Volumes {
-			if v.HostPath == "" {
-				continue
-			}
-			if err := bindmount.ValidateHostPath(v.HostPath); err != nil {
-				return err
-			}
-		}
-	}
-	return nil
-}
-
 // validateGitSourceServices rejects services alongside a non-empty
 // additional, since routing a push through both DeploySpec's fan-out and
 // the AdditionalServices walk for the same push would double-deploy
@@ -686,15 +669,10 @@ func (rt *Router) handleSetGitSource(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	// Pushes never carry bind mounts (DeploySpec refuses them there), so a saved one would silently never deploy.
 	if deploySpecHasBindMount(req.Services) {
-		if !rt.callerHasAbility(r, AbilityRoot) {
-			writeError(w, http.StatusForbidden, "one or more services declare a bind mount, which requires the root ability")
-			return
-		}
-		if err := validateGitSourceBindMounts(req.Services); err != nil {
-			writeError(w, http.StatusBadRequest, err.Error())
-			return
-		}
+		writeError(w, http.StatusBadRequest, "host bind mounts are not supported on services deployed by git push; deploy them with a root API deploy (POST /api/v1/apps/{name}/deploy-spec)")
+		return
 	}
 	if !rt.authorizeSpecDatabaseRefs(w, r, req.Services) {
 		return

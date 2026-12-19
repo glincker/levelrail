@@ -901,13 +901,13 @@ func gitSourceBindMountBody(hostPath string) string {
 	return `{"repo_url":"https://example.com/org/app.git","services":{"web":{"build":{"type":"dockerfile","path":"./Dockerfile"},"port":3000,"volumes":[{"hostPath":"` + hostPath + `","path":"/data"}]}}}`
 }
 
-func TestHandleSetGitSource_BindMountNeedsRootAndValidPath(t *testing.T) {
+func TestHandleSetGitSource_BindMountRefusedForEveryone(t *testing.T) {
 	rt, db := newTestRouterWithGitSourceSecrets(t, newFakeGitSourceSecrets())
 	seedApp(t, db, "web")
 
 	const plaintext = "deploy-scoped-token" //nolint:gosec // fake fixture, not a real credential
 	if err := db.SaveAPIToken(context.Background(), store.APIToken{
-		ID: "tok_deploy", Name: "deployer", TokenHash: hashToken(plaintext), Abilities: []string{AbilityDeploy}, CreatedAt: time.Now(),
+		ID: "tok_deploy", Name: "deployer", TokenHash: hashToken(plaintext), Abilities: []string{AbilityDeploy, AbilityWriteSensitive}, CreatedAt: time.Now(),
 	}); err != nil {
 		t.Fatalf("seed token: %v", err)
 	}
@@ -915,15 +915,15 @@ func TestHandleSetGitSource_BindMountNeedsRootAndValidPath(t *testing.T) {
 	req.Header.Set("Authorization", "Bearer "+plaintext)
 	rec := httptest.NewRecorder()
 	rt.Handler().ServeHTTP(rec, req)
-	if rec.Code != http.StatusForbidden {
-		t.Fatalf("non-root status = %d, want 403; body = %s", rec.Code, rec.Body.String())
+	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "host bind mounts are not supported") {
+		t.Fatalf("non-root status = %d, want 400 with message; body = %s", rec.Code, rec.Body.String())
 	}
 
 	cookie := loginTestSession(t, rt, db)
 	rec = httptest.NewRecorder()
-	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/web/git-source", gitSourceBindMountBody("relative/dir")))
-	if rec.Code != http.StatusBadRequest {
-		t.Fatalf("root with bad path status = %d, want 400; body = %s", rec.Code, rec.Body.String())
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/web/git-source", gitSourceBindMountBody("/srv/data")))
+	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "host bind mounts are not supported") {
+		t.Fatalf("root status = %d, want 400 with message; body = %s", rec.Code, rec.Body.String())
 	}
 }
 
