@@ -6,7 +6,7 @@ export function optionCardClass(selected: boolean, className?: string) {
   return cn(
     'relative rounded-container text-left text-card-foreground shadow-(--glinr-elev-1) ring-1 ring-inset transition-shadow outline-none hover:shadow-(--glinr-elev-2) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-state-accent motion-reduce:transition-none',
     selected
-      ? 'bg-state-selected ring-state-accent/45'
+      ? 'bg-state-selected ring-state-accent/60'
       : 'bg-card ring-foreground/10',
     className,
   )

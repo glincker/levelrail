@@ -53,29 +53,31 @@ function PreviewTable({ preview }: { preview: AdvisorApplyResult }) {
   const { t } = useTranslation('resourceAdvisor')
   const row = useRow(preview)
   return (
-    <table
-      aria-label={t('a11y.tables.findingChanges', { ns: 'common' })}
-      className="w-full text-sm"
-    >
-      <thead>
-        <tr className="text-left text-xs text-muted-foreground">
-          <th className="pb-1 font-medium">{t('apply.setting')}</th>
-          <th className="pb-1 font-medium">{t('apply.before')}</th>
-          <th className="pb-1 font-medium">{t('apply.after')}</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td className="py-1 text-muted-foreground">{row.label}</td>
-          <td className="py-1 tabular-nums line-through decoration-muted-foreground/50">
-            {row.before}
-          </td>
-          <td className="py-1 font-medium tabular-nums text-foreground">
-            {row.after}
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <div className="overflow-x-auto">
+      <table
+        aria-label={t('a11y.tables.findingChanges', { ns: 'common' })}
+        className="w-full text-sm"
+      >
+        <thead>
+          <tr className="text-left text-xs text-muted-foreground">
+            <th className="pb-1 font-medium">{t('apply.setting')}</th>
+            <th className="pb-1 font-medium">{t('apply.before')}</th>
+            <th className="pb-1 font-medium">{t('apply.after')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td className="py-1 text-muted-foreground">{row.label}</td>
+            <td className="py-1 tabular-nums line-through decoration-muted-foreground/50">
+              {row.before}
+            </td>
+            <td className="py-1 font-medium tabular-nums text-foreground">
+              {row.after}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   )
 }
 

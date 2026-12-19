@@ -187,7 +187,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        'sticky bottom-[calc(-1*var(--glinr-dialog-pad))] -mx-(--glinr-dialog-pad) -mb-(--glinr-dialog-pad) flex flex-col-reverse gap-2 border-t border-foreground/10 bg-popover p-(--glinr-dialog-pad) max-sm:*:data-[slot=button]:w-full sm:flex-row sm:justify-end',
+        'sticky bottom-[calc(-1*var(--glinr-dialog-pad))] before:pointer-events-none before:absolute before:inset-x-0 before:-top-4 before:h-4 before:bg-linear-to-b before:from-transparent before:to-popover -mx-(--glinr-dialog-pad) -mb-(--glinr-dialog-pad) flex flex-col-reverse gap-2 border-t border-foreground/10 bg-popover p-(--glinr-dialog-pad) max-sm:*:data-[slot=button]:w-full sm:flex-row sm:justify-end',
         className,
       )}
       {...props}

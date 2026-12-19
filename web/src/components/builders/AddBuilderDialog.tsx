@@ -133,7 +133,7 @@ function OsTile({
       aria-checked={selected}
       tabIndex={selected ? 0 : -1}
       onClick={onSelect}
-      className={cn(optionCardClass(selected, 'flex items-center gap-3 p-3'))}
+      className={optionCardClass(selected, 'flex items-center gap-3 p-3')}
     >
       <span
         aria-hidden="true"
