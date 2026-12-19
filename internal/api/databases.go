@@ -507,7 +507,7 @@ func (rt *Router) handleCreateDatabase(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if base, reserved := rt.reservedBranchName(r.Context(), req.Name); reserved {
-		writeError(w, http.StatusConflict, "name is reserved for pull request branches of database "+base+", choose another name")
+		rt.writeDatabaseNameTaken(w, r, "name is reserved for pull request branches of database "+base+", choose another name", base)
 		return
 	}
 	// Databases carry no domains, so placement never prefers the local

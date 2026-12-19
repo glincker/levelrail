@@ -214,7 +214,7 @@ func (rt *Router) handleRestoreRecentlyDeleted(w http.ResponseWriter, r *http.Re
 			rt.internalError(w, "api: restore recently deleted", lerr, slog.String("name", name))
 			return
 		}
-		err = rt.restoreDeletedDatabase(r.Context(), cur)
+		err = rt.restoreDeletedDatabase(r.Context(), cur, rt.databaseCanSee(r))
 		if err == nil {
 			// The entry stays if the parked copy cannot be erased, so the purge erases it later.
 			if serr := rt.dropParkedDatabaseSecrets(r.Context(), name); serr != nil {
@@ -468,7 +468,7 @@ func (rt *Router) clearRestoredDatabaseEntry(ctx context.Context, st recentlyDel
 	return st.DeleteRecentlyDeleted(ctx, e.Kind, e.Name)
 }
 
-func (rt *Router) restoreDeletedDatabase(ctx context.Context, e store.RecentlyDeleted) (err error) {
+func (rt *Router) restoreDeletedDatabase(ctx context.Context, e store.RecentlyDeleted, canSee func(string) bool) (err error) {
 	if secrets.AppNamespace(e.Name) != nil {
 		return errRestoreConflict(reservedAppNameMessage)
 	}
@@ -483,14 +483,14 @@ func (rt *Router) restoreDeletedDatabase(ctx context.Context, e store.RecentlyDe
 		return errRestoreConflict(msgNameUnavailable)
 	}
 	if _, gerr := rt.databases.GetDesiredDatabase(ctx, e.Name); gerr == nil {
-		return errRestoreConflict("a database named " + e.Name + " exists again; rename or delete it first")
+		return errRestoreConflict(visibleOrGeneric(canSee, "a database named "+e.Name+" exists again; rename or delete it first", e.Name))
 	}
 	if err := rt.restoreParkedDatabaseSecrets(ctx, e.Name); err != nil {
 		return err
 	}
 	if err := rt.insertDesiredDatabase(ctx, d); err != nil {
 		if errors.Is(err, store.ErrDatabaseExists) {
-			return errRestoreConflict("a database named " + e.Name + " exists again; rename or delete it first")
+			return errRestoreConflict(visibleOrGeneric(canSee, "a database named "+e.Name+" exists again; rename or delete it first", e.Name))
 		}
 		rt.eraseRestoredDatabaseSecrets(ctx, e.Name)
 		return err

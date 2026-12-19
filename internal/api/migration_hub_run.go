@@ -123,7 +123,7 @@ func (rt *Router) handleApplyHubSession(w http.ResponseWriter, r *http.Request) 
 func (rt *Router) hubEnsureTarget(ctx context.Context, sess store.MigrationSession, it *store.MigrationItem) error {
 	if live, err := rt.databases.GetDesiredDatabase(ctx, it.TargetName); err == nil {
 		if !it.CreatedTarget || live.Engine != sess.Engine || !rt.hubState.targetMatches(sess.ID, it.SourceDB, live.InstanceID) {
-			return fmt.Errorf("database %q already exists and was not created by this migration", it.TargetName)
+			return errors.New(msgNameUnavailable)
 		}
 		return nil
 	} else if !errors.Is(err, store.ErrDatabaseNotFound) {

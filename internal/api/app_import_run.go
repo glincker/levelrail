@@ -152,7 +152,7 @@ func (rt *Router) handleStageAppImport(w http.ResponseWriter, r *http.Request) {
 	defer rt.appImportLive.end(sess.ID)
 
 	ctx := r.Context()
-	applier := &importApplier{rt: rt, sessionID: sess.ID, connect: calc.connect, links: calc.links, providerRefs: rt.callerHasAbility(r, AbilityRoot)}
+	applier := &importApplier{rt: rt, sessionID: sess.ID, connect: calc.connect, links: calc.links, providerRefs: rt.callerHasAbility(r, AbilityRoot), canSee: rt.databaseCanSee(r)}
 	failedDBs := applier.createImportDatabases(ctx, calc.plan.Databases)
 	for _, planned := range calc.plan.Apps {
 		i := itemByPlan(items, planned.SourceID)
