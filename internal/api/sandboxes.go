@@ -216,6 +216,7 @@ func (rt *Router) handleCreateSandbox(w http.ResponseWriter, r *http.Request) {
 		n := previewnames.Label(previewnames.Input{App: svc.Name, Branch: name, Style: previewnames.StyleBranch})
 		newNames[svc.Name] = n
 		c := cloneDesiredService(svc, n, nil)
+		stripCloneVaultRefs(&c)
 		c.ProjectID = projectID
 		gate = append(gate, c)
 	}
@@ -283,7 +284,7 @@ func (rt *Router) handleCreateSandbox(w http.ResponseWriter, r *http.Request) {
 			domains = []string{host}
 			urls = append(urls, "https://"+host)
 		}
-		if _, cerr := rt.cloneOneApp(ctx, svc, newName, clonedStack{}, envID, domains, false); cerr != nil {
+		if _, cerr := rt.cloneOneAppScoped(ctx, svc, newName, clonedStack{}, envID, domains, false, true); cerr != nil {
 			// Recorded first so rollback removes a half built clone as well.
 			sb.Apps = append(sb.Apps, newName)
 			status := http.StatusInternalServerError

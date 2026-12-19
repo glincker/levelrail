@@ -11,6 +11,7 @@
     "cardSecrets": "Avec les valeurs de secrets",
     "cardSecretsCaption": "Copie aussi les vraies valeurs de secrets. Aucune donnée.",
     "cardSecretsNone": "Aucun secret déclaré ici pour l'instant.",
+    "secretsConsequence": "Le nouvel environnement reçoit de vraies copies de chaque valeur de secret, donc toute personne qui peut le lire peut aussi les lire.",
     "nameLabel": "Nom du nouvel environnement",
     "namePlaceholder": "ex. staging-eu",
     "loading": "Chargement de l'aperçu...",

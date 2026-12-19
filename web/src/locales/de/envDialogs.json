@@ -11,6 +11,7 @@
     "cardSecrets": "Mit Secret-Werten",
     "cardSecretsCaption": "Kopiert auch echte Secret-Werte. Keine Daten.",
     "cardSecretsNone": "Hier sind noch keine Secrets deklariert.",
+    "secretsConsequence": "Die neue Umgebung erhält echte Kopien jedes Secret-Werts. Wer sie lesen kann, kann diese Werte also auch lesen.",
     "nameLabel": "Name der neuen Umgebung",
     "namePlaceholder": "z. B. staging-eu",
     "loading": "Vorschau wird geladen...",

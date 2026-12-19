@@ -18,6 +18,8 @@ const (
 	envCopyAdd       = "add"
 	envCopyOverwrite = "overwrite"
 	envCopySkip      = "skip"
+	// envCopyDeclared marks a secret key added with no value because the caller cannot read secrets.
+	envCopyDeclared = "declared"
 )
 
 type environmentEnvCopyRequest struct {
@@ -64,6 +66,14 @@ func (rt *Router) handleCopyEnvironmentEnv(w http.ResponseWriter, r *http.Reques
 	if !rt.authorizeRefs(w, r, AbilityRead, notFoundAs(http.StatusForbidden, "no read access to the source environment"), environmentRef(req.FromEnvironmentID)) {
 		return
 	}
+
+	// Secret values need read:sensitive on the source; without it only the keys move.
+	denied, err := rt.firstDeniedRef(r, AbilityReadSensitive, []resourceRef{environmentRef(req.FromEnvironmentID)})
+	if err != nil {
+		rt.internalError(w, "api: copy environment env: secret read check failed", err)
+		return
+	}
+	canReadSecrets := denied == nil
 
 	ctx := r.Context()
 	source, err := rt.environments.GetEnvironment(ctx, req.FromEnvironmentID)
@@ -140,7 +150,7 @@ func (rt *Router) handleCopyEnvironmentEnv(w http.ResponseWriter, r *http.Reques
 	}
 
 	if !req.DryRun {
-		results, ok = rt.applyEnvironmentEnvCopy(w, r, source.ID, target.ID, srcPlain, dstPlain, results)
+		results, ok = rt.applyEnvironmentEnvCopy(w, r, source.ID, target.ID, canReadSecrets, srcPlain, dstPlain, results)
 		if !ok {
 			return
 		}
@@ -167,7 +177,7 @@ func (rt *Router) handleCopyEnvironmentEnv(w http.ResponseWriter, r *http.Reques
 // applyEnvironmentEnvCopy writes every non-skipped result onto the target.
 // A secret whose source ciphertext is gone downgrades to skip so no empty
 // secret is declared. It writes the error response itself when ok is false.
-func (rt *Router) applyEnvironmentEnvCopy(w http.ResponseWriter, r *http.Request, sourceID, targetID string, srcPlain, dstPlain map[string]string, results []environmentEnvCopyResult) ([]environmentEnvCopyResult, bool) {
+func (rt *Router) applyEnvironmentEnvCopy(w http.ResponseWriter, r *http.Request, sourceID, targetID string, canReadSecrets bool, srcPlain, dstPlain map[string]string, results []environmentEnvCopyResult) ([]environmentEnvCopyResult, bool) {
 	ctx := r.Context()
 	merged := make(map[string]string, len(dstPlain))
 	for k, v := range dstPlain {
@@ -191,6 +201,15 @@ func (rt *Router) applyEnvironmentEnvCopy(w http.ResponseWriter, r *http.Request
 
 	for i, res := range results {
 		if res.Action == envCopySkip || !res.Secret {
+			continue
+		}
+		if !canReadSecrets {
+			// Declared as a needs-value key, no plaintext crosses.
+			if err := rt.environments.SetEnvironmentSecretEnvVar(ctx, targetID, res.Key); err != nil {
+				rt.internalError(w, "api: copy environment env: mark target secret failed", err, slog.String("environment_id", targetID), slog.String("key", res.Key))
+				return nil, false
+			}
+			results[i].Action = envCopyDeclared
 			continue
 		}
 		if rt.secrets == nil {

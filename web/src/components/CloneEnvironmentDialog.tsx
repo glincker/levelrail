@@ -23,6 +23,7 @@ import {
 } from '../queries/environmentClone'
 import type { EnvironmentCloneAppInput } from '../types/environmentClone'
 import { useEnvironmentListOptional } from '../queries/environments'
+import { useAbilities } from '../hooks/useAbilities'
 import { PresetCards } from './schedule/PresetCards'
 import { RecommendFirstShell } from './schedule/RecommendFirstShell'
 import { ApiError } from '../lib/apiError'
@@ -99,7 +100,9 @@ export function CloneEnvironmentDialog({
       environmentName,
       existing.map((e) => e.name),
     )
-  const copySecretValues = copyMode === COPY_SECRETS
+  // UX-only gate: the server refuses copy_secret_values without read:sensitive.
+  const canCopySecrets = useAbilities().can('read:sensitive')
+  const copySecretValues = canCopySecrets && copyMode === COPY_SECRETS
   const preview = useEnvironmentClonePreview(environmentId, newName)
   const clone = useCloneEnvironment(projectId)
 
@@ -220,15 +223,32 @@ export function CloneEnvironmentDialog({
                     label: tx('clone.cardConfig'),
                     caption: tx('clone.cardConfigCaption'),
                   },
-                  {
-                    id: COPY_SECRETS,
-                    label: tx('clone.cardSecrets'),
-                    caption: hasSecrets
-                      ? tx('clone.cardSecretsCaption')
-                      : tx('clone.cardSecretsNone'),
-                  },
+                  ...(canCopySecrets
+                    ? [
+                        {
+                          id: COPY_SECRETS,
+                          label: tx('clone.cardSecrets'),
+                          caption: hasSecrets
+                            ? tx('clone.cardSecretsCaption')
+                            : tx('clone.cardSecretsNone'),
+                        },
+                      ]
+                    : []),
                 ]}
               />
+
+              {copySecretValues ? (
+                <p
+                  role="note"
+                  className="flex items-start gap-1.5 text-sm text-tone-warning"
+                >
+                  <TriangleAlertGlassIcon
+                    className="mt-0.5 size-6 shrink-0"
+                    aria-hidden="true"
+                  />
+                  {tx('clone.secretsConsequence')}
+                </p>
+              ) : null}
 
               {newName.trim() && preview.isPending ? (
                 <p className="text-sm text-muted-foreground">

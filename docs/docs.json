@@ -420,6 +420,7 @@
               "disaster-recovery",
               "control-plane-recovery",
               "upgrade-safely",
+              "upgrade-to-2-0",
               "database-access",
               "private-networks",
               "database-explorer",

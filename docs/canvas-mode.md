@@ -80,6 +80,34 @@ Domains appear as small badges above the app they route to, with their certifica
 
 A group frame has a chevron on its title. Press it, or press Enter with the chevron focused, to collapse the group into one card that shows its member count and status. Press the card to expand it again.
 
+## Find, export and keyboard
+
+- **Find.** Press `/` with the map focused (not in Wall mode) to open the find box. It matches app, database and other card names and kinds. Matches stay lit and the rest dim. Up and Down move between matches, Enter flies to the match and focuses its card, Esc closes the box.
+- **Export.** The **Export** menu on the map saves the map as **SVG** or **PNG**, and copies or downloads the project topology as **Mermaid** or **DOT** text.
+- **Keys.** With the map focused: arrow keys pan, `+` or `=` zooms in, `-` zooms out, `L` switches between Edit and Locked, `/` finds, and Esc steps back (sheet, then focus, then camera). `Alt+1` to `Alt+9` switch to the first nine saved views, and are ignored while a text field has focus. `v` outside a text field switches Dashboard and Canvas, see [Canvas and dashboard views](/canvas-and-dashboard-views).
+
+## Start an empty map
+
+An empty project's map offers three ways in:
+
+- **First app steps.** Three steps: source (a starter, a Docker image or a public Git repo, with port and name), domain (optional, a generated name when an apps domain is set, otherwise the server's port URL) and deploy. You need permission to deploy to see it.
+- **From a template.** Pick a catalog template and its services appear on the map as a preview. Nothing is deployed until you review and press **Deploy**.
+- **Paste compose.** Paste a compose file, or drop a `.yml` or `.yaml` file, and the server parses it. Every service shows on the map before anything is created, and nothing is created until you press **Create**. A file larger than 256 KB by default is refused (a build setting, `VITE_COMPOSE_FILE_MAX_BYTES`).
+
+## Deploy all preview
+
+**Deploy all** (and the other run actions beside it) first asks the server for a plan without applying it. The map shows one chip per app that would change, and each chip lists what changes: the image (`image old to new`), environment keys (`+2 env`, `-1 env`, `~1 env`) and a port change (`port 8080`). If nothing would change it says so. Confirm to run it.
+
+## Health timeline
+
+The **Overview** tab of an app's sheet starts with a 24 hour strip of probe states (up, degraded, down, deploying, unknown). Next to it are the uptime percent and the incident count with minutes down, for example `99% up` and `1 incident, 12 min down in 24 h`. With no probe data it says so.
+
+## Latency, errors and alerts on the map
+
+- **Edge pills.** With the **Request latency** layer on (in the **Layers** menu), each edge that carries traffic shows a pill with `p50 ... ms / p95 ... ms` and, when requests fail, the error share (`4% err`). The numbers come from the service map. A pill reads **slow** past 500 ms p95 and **very slow** past 2000 ms. Those two limits and the error rate that colors the traffic rail (2 percent) are build settings: `VITE_CANVAS_LATENCY_WARN_MS`, `VITE_CANVAS_LATENCY_CRITICAL_MS` and `VITE_CANVAS_RAIL_ERROR_RATE`.
+- **Alert badges.** An app or database with firing alerts shows a bell badge with the count. Click it to open the alert inbox filtered to that resource.
+- **Group frames.** Alerts, status and the member count roll up to a collapsed group card, see Groups on the map above.
+
 ## The docked sheet
 
 Click an app or database on the map to open its sheet. The sheet shows the same tabs as the classic page, and **Open in classic page** takes you there.
@@ -112,6 +140,7 @@ The size caps are runtime settings, applied live and changeable under Settings, 
 
 A saved view is a named camera position plus the layers, map mode and usage layer you had on, so you can jump back to a setup such as "On call". Views are personal: each user has their own set per project, and nobody else sees them.
 
+- **Use.** Open **Views** on the map toolbar. Type a name and press **Save view** to store the current camera, layers, map mode and usage layer. Click a view to switch to it, or press `Alt+1` to `Alt+9` for the first nine. Each row has rename and delete. Read-only users can list and switch views but see no save, rename or delete controls.
 - **Who can save.** Listing needs read on the project. Saving, renaming and deleting need write, like the canvas draft, and each is recorded in the activity log. A project you cannot open answers 404.
 - **Names.** 1 to 48 characters on one line, unique per project ignoring case.
 - **Layers.** The ids are `data`, `domains`, `network`, `jobs`, `pipelines` and `hosts`. An unknown id answers HTTP 400.

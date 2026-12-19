@@ -297,6 +297,8 @@
   "latency": {
     "pill": "p95 {{ms}} ms",
     "pillErr": "p95 {{ms}} ms, {{percent}} % d'erreurs",
+    "pillMedian": "p50 {{p50}} ms / p95 {{ms}} ms",
+    "pillMedianErr": "p50 {{p50}} ms / p95 {{ms}} ms, {{percent}} % d'erreurs",
     "level": {
       "warn": "lent",
       "critical": "très lent"

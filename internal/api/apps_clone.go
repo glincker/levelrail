@@ -45,8 +45,7 @@ func (rt *Router) handleCloneApp(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	if req.CopySecrets && !rt.callerHasAbility(r, AbilityReadSensitive) {
-		writeError(w, http.StatusForbidden, "copying secret values requires read:sensitive")
+	if req.CopySecrets && !rt.authorizeRefs(w, r, AbilityReadSensitive, notFoundAs(http.StatusForbidden, "copying secret values requires read:sensitive on the source app"), appRef(name)) {
 		return
 	}
 	if req.CopySecrets && rt.secrets == nil {
@@ -112,6 +111,15 @@ func (rt *Router) handleCloneApp(w http.ResponseWriter, r *http.Request) {
 	}
 
 	clone := cloneDesiredService(*source, req.NewName, deriveCloneDomains(source.Domains, cloneDomains))
+	// Vault refs and the registry credential resolve to secrets: only a reader of the source keeps them.
+	denied, derr := rt.firstDeniedRef(r, AbilityReadSensitive, []resourceRef{appRef(name)})
+	if derr != nil {
+		rt.internalError(w, "api: clone app: secret read check failed", derr, slog.String("name", name))
+		return
+	}
+	if denied != nil {
+		stripCloneSecretRefs(&clone)
+	}
 	// A duplicate is a standalone app: a volume a sibling owns becomes its own empty copy.
 	clone.Volumes = cloneServiceVolumes(*source, req.NewName, map[string]string{})
 	if other, err := rt.cloneVolumeConflict(r.Context(), clone); err != nil {

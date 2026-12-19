@@ -10,6 +10,7 @@
     "cardConfigCaption": "No data. Secrets are declared with no value.",
     "cardSecrets": "With secret values",
     "cardSecretsCaption": "Also copies real secret values. No data.",
+    "secretsConsequence": "The new environment gets real copies of every secret value, so anyone who can read it can read them.",
     "cardSecretsNone": "No secrets declared here yet.",
     "nameLabel": "New environment name",
     "namePlaceholder": "e.g. staging-eu",

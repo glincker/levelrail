@@ -306,6 +306,8 @@
   "latency": {
     "pill": "p95 {{ms}} мс",
     "pillErr": "p95 {{ms}} мс, {{percent}}% ошибок",
+    "pillMedian": "p50 {{p50}} мс / p95 {{ms}} мс",
+    "pillMedianErr": "p50 {{p50}} мс / p95 {{ms}} мс, {{percent}}% ошибок",
     "level": {
       "warn": "медленно",
       "critical": "очень медленно"

@@ -292,6 +292,8 @@
   "latency": {
     "pill": "p95 {{ms}} ms",
     "pillErr": "p95 {{ms}} ms、エラー {{percent}}%",
+    "pillMedian": "p50 {{p50}} ms / p95 {{ms}} ms",
+    "pillMedianErr": "p50 {{p50}} ms / p95 {{ms}} ms、エラー {{percent}}%",
     "level": {
       "warn": "低速",
       "critical": "非常に低速"
