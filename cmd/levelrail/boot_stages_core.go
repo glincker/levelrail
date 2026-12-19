@@ -321,7 +321,7 @@ func (s *bootState) loadSecretsAndNotifiers() {
 		},
 		func(ctx context.Context) time.Duration {
 			return failSettings.Duration(ctx, runtimesettings.KeyAlertsActionLinkTTL)
-		})
+		}).WithSpentStore(db)
 	deployDispatcher.WithActionLinks(actionLinks)
 	if summaries := setupFailureSummaries(db, secretsManager, failSettings, b.Name, logger); summaries != nil {
 		deployDispatcher.WithFailureSummarizer(failureSummaryHook(summaries, logger))
