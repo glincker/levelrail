@@ -20,6 +20,8 @@ const (
 	MetricHTTPUpstreamErrors = "http_upstream_errors"
 	MetricHTTPBytesIn        = "http_bytes_in"
 	MetricHTTPBytesOut       = "http_bytes_out"
+	// MetricHTTPWaking counts answers given while the app was waking; they never reach the status counters.
+	MetricHTTPWaking = "http_waking"
 
 	metricHTTPShieldPrefix = "http_shield_"
 	metricHTTPAbusePrefix  = "http_abuse_"
@@ -95,6 +97,7 @@ func (w RequestWindow) Samples(resourceID string, at time.Time) []Sample {
 	add(MetricHTTPUpstreamErrors, w.UpstreamErrors)
 	add(MetricHTTPBytesIn, w.BytesIn)
 	add(MetricHTTPBytesOut, w.BytesOut)
+	add(MetricHTTPWaking, w.Waking)
 	for i, n := range w.Latency {
 		add(LatencyBucketMetric(i), n)
 	}

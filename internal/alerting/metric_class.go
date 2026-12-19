@@ -27,6 +27,7 @@ var metricClasses = map[string]MetricClass{
 	telemetry.MetricHTTPUpstreamErrors: MetricClassRequestPath,
 	telemetry.MetricHTTPBytesIn:        MetricClassRequestPath,
 	telemetry.MetricHTTPBytesOut:       MetricClassRequestPath,
+	telemetry.MetricHTTPWaking:         MetricClassRequestPath,
 	MetricRequestErrorRate5xxPct:       MetricClassRequestPath,
 	MetricRequestP95Ms:                 MetricClassRequestPath,
 	MetricRequestP99Ms:                 MetricClassRequestPath,
