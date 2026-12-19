@@ -82,7 +82,7 @@ export function ReachHero({
   return (
     <section
       aria-label={t('hero.title')}
-      className="space-y-2 rounded-lg border border-state-selected-border bg-state-selected px-3 py-2"
+      className="space-y-2 rounded-lg border border-tone-info-border bg-tone-info-soft px-3 py-2"
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
         <StatusPill status={status} />

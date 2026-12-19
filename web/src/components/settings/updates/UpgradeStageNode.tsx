@@ -70,7 +70,7 @@ export function UpgradeStageNode({
       <span className="relative grid size-9 shrink-0 place-items-center">
         {running && motion ? (
           <span
-            className="upg-ring absolute inset-0 rounded-full bg-state-selected"
+            className="upg-ring absolute inset-0 rounded-full bg-state-accent/30"
             aria-hidden
           />
         ) : null}

@@ -56,6 +56,13 @@ function CategoryPill({
           : 'border-border bg-card text-foreground/70 hover:text-foreground',
       )}
     >
+      <span
+        aria-hidden="true"
+        className={cn(
+          'size-1.5 shrink-0 rounded-full bg-state-accent',
+          !active && 'invisible',
+        )}
+      />
       {label}
       <span className="text-xs tabular-nums opacity-70">{count}</span>
     </button>
@@ -162,6 +169,13 @@ export function TemplateToolbar({
               : 'border-border text-foreground/70 hover:text-foreground',
           )}
         >
+          <span
+            aria-hidden="true"
+            className={cn(
+              'size-1.5 shrink-0 rounded-full bg-state-accent',
+              !verifiedOnly && 'invisible',
+            )}
+          />
           <BadgeCheckGlassIcon
             className="size-5 text-tone-success"
             aria-hidden="true"

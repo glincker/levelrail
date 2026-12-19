@@ -165,6 +165,13 @@ export function CleanupHero({
                     <span
                       aria-hidden="true"
                       className={cn(
+                        'size-1.5 shrink-0 rounded-full bg-state-accent',
+                        !active && 'invisible',
+                      )}
+                    />
+                    <span
+                      aria-hidden="true"
+                      className={cn(
                         'size-2 rounded-full',
                         TONE[style.tone].solid,
                         style.faded && 'opacity-60',

@@ -45,6 +45,10 @@ export function BuildPhaseChips({
               : 'border-border text-muted-foreground hover:bg-muted'
           }`}
         >
+          <span
+            aria-hidden="true"
+            className={`mr-1.5 inline-block size-1.5 rounded-full bg-state-accent align-middle ${active === key ? '' : 'invisible'}`}
+          />
           {t('phases.chip', { phase: t(`phases.${key}`), count })}
         </button>
       ))}

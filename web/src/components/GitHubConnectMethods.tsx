@@ -32,7 +32,7 @@ export function GitHubConnectMethods({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-state-selected-border bg-state-selected p-4">
+      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-tone-info-border bg-tone-info-soft p-4">
         <BrandTile
           name="github"
           label={t('gitConnectionsHub.hosts.github.name')}

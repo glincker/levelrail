@@ -48,6 +48,13 @@ export function HubStatusChips({
               : 'border-border text-muted-foreground hover:bg-muted',
           )}
         >
+          <span
+            aria-hidden="true"
+            className={cn(
+              'size-1.5 shrink-0 rounded-full bg-state-accent',
+              value !== c.key && 'invisible',
+            )}
+          />
           {c.label}
           <span className="tabular-nums">{c.count}</span>
         </button>

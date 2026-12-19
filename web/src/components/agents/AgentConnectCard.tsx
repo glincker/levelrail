@@ -42,7 +42,7 @@ function StepTitle({ n, title }: Readonly<{ n: number; title: string }>) {
     <h3 className="flex items-center gap-2 text-sm font-semibold">
       <span
         aria-hidden="true"
-        className="flex size-5 items-center justify-center rounded-full bg-state-selected text-xs text-primary tabular-nums"
+        className="flex size-5 items-center justify-center rounded-full bg-tone-info-soft text-xs text-primary tabular-nums"
       >
         {n}
       </span>

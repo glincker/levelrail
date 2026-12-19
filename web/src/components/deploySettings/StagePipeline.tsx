@@ -46,10 +46,19 @@ export function StagePipeline({
                 }}
                 className={cn(
                   'flex h-full min-h-11 w-full flex-col gap-2 rounded-lg border bg-card p-3 text-left transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none',
-                  selected ? 'border-state-accent' : 'border-border',
+                  selected
+                    ? 'border-state-accent bg-state-selected'
+                    : 'border-border',
                 )}
               >
                 <span className="flex items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'size-1.5 shrink-0 rounded-full bg-state-accent',
+                      !selected && 'invisible',
+                    )}
+                  />
                   <Icon aria-hidden="true" className="size-5 shrink-0" />
                   <span className="text-sm font-semibold text-foreground">
                     {i + 1}. {t(`common:deploySettings.groups.${stage}.title`)}
