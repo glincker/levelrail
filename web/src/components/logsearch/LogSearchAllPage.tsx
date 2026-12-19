@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { SearchGlassIcon } from '@thesvg/ui-react'
 import { Button } from '../ui/button'
+import { Card, CardHeader, CardTitle } from '../ui/card'
 import { Input } from '../ui/input'
 import { NativeSelect } from '../ui/native-select'
 import { EmptyState } from '../ui/empty-state'
@@ -64,157 +65,163 @@ export function LogSearchAllPage() {
 
   return (
     <div className="flex flex-col gap-4 p-6">
-      <h1 className="text-xl font-semibold">{t('title')}</h1>
-      <form
-        className="flex flex-wrap items-end gap-2"
-        onSubmit={(e) => {
-          e.preventDefault()
-          run()
-        }}
-      >
-        <Input
-          className="max-w-md"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder={t('queryPlaceholder')}
-          aria-label={t('queryLabel')}
-        />
-        <NativeSelect
-          value={level}
-          onChange={(e) => setLevel(e.target.value)}
-          aria-label={t('levelLabel')}
+      <Card className="gap-0 pb-0">
+        <CardHeader className="border-b border-border/50 pb-(--card-spacing)">
+          <CardTitle>
+            <h1>{t('title')}</h1>
+          </CardTitle>
+        </CardHeader>
+        <form
+          className="flex flex-wrap items-center gap-2 border-b border-border/50 px-(--card-spacing) py-2"
+          onSubmit={(e) => {
+            e.preventDefault()
+            run()
+          }}
         >
-          {LEVELS.map((l) => (
-            <option key={l} value={l}>
-              {l === '' ? t('anyLevel') : l}
-            </option>
-          ))}
-        </NativeSelect>
-        <NativeSelect
-          value={source}
-          onChange={(e) =>
-            setSource(SOURCE_KEYS.find((k) => k === e.target.value) ?? 'app')
-          }
-          aria-label={t('sourceLabel')}
-        >
-          {SOURCE_KEYS.map((k) => (
-            <option key={k} value={k}>
-              {t(`source.${k}`)}
-            </option>
-          ))}
-        </NativeSelect>
-        <NativeSelect
-          value={range}
-          onChange={(e) => setRange(e.target.value as RangeKey)}
-          aria-label={t('rangeLabel')}
-        >
-          {RANGE_KEYS.map((r) => (
-            <option key={r} value={r}>
-              {t(`range.${r}`)}
-            </option>
-          ))}
-        </NativeSelect>
-        <Button type="submit">{t('search')}</Button>
-      </form>
-
-      <div className="flex flex-wrap items-center gap-2">
-        {global.map((s) => (
-          <span key={s.id} className="inline-flex items-center gap-1">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setQ(s.spec.q ?? '')
-                setLevel(s.spec.level ?? '')
-                setRange(RANGE_KEYS.find((k) => k === s.spec.range) ?? '1h')
-              }}
-            >
-              {s.name}
-            </Button>
-            {s.mine ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => del.mutate(s.id)}
-                aria-label={t('deleteSaved', { name: s.name })}
-              >
-                {t('delete')}
-              </Button>
-            ) : null}
-          </span>
-        ))}
-        <Input
-          className="w-48"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder={t('saveName')}
-          aria-label={t('saveName')}
-        />
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={name.trim() === '' || save.isPending}
-          onClick={() =>
-            save.mutate(
-              { name: name.trim(), spec: { q, level, range } },
-              { onSuccess: () => setName('') },
-            )
-          }
-        >
-          {t('save')}
-        </Button>
-      </div>
-
-      {result.isFetching ? <TableSkeleton columnCount={4} /> : null}
-      {result.isError ? (
-        <EmptyState
-          kind="error"
-          icon={<SearchGlassIcon className="size-6" />}
-          title={t('errorTitle')}
-          description={result.error.message}
-        />
-      ) : null}
-      {result.data && !result.isFetching ? (
-        result.data.entries.length === 0 ? (
-          <EmptyState
-            kind="no-results"
-            icon={<SearchGlassIcon className="size-6" />}
-            title={t('emptyTitle')}
-            description={t('emptyDescription')}
+          <Input
+            className="max-w-md"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={t('queryPlaceholder')}
+            aria-label={t('queryLabel')}
           />
-        ) : (
-          <>
-            <p className="text-sm text-muted-foreground">
-              {t('summary', {
-                shown: result.data.entries.length,
-                total: result.data.total,
-                apps: result.data.apps_searched,
-              })}
-              {result.data.apps_skipped > 0
-                ? ` ${t('skipped', { count: result.data.apps_skipped })}`
-                : ''}
-            </p>
-            <ul className="divide-y divide-border rounded-lg border border-border font-mono text-xs">
-              {result.data.entries.map((e, i) => (
-                <li
-                  key={`${e.timestamp}-${e.app}-${i}`}
-                  className="flex gap-3 px-3 py-1.5"
+          <NativeSelect
+            value={level}
+            onChange={(e) => setLevel(e.target.value)}
+            aria-label={t('levelLabel')}
+          >
+            {LEVELS.map((l) => (
+              <option key={l} value={l}>
+                {l === '' ? t('anyLevel') : l}
+              </option>
+            ))}
+          </NativeSelect>
+          <NativeSelect
+            value={source}
+            onChange={(e) =>
+              setSource(SOURCE_KEYS.find((k) => k === e.target.value) ?? 'app')
+            }
+            aria-label={t('sourceLabel')}
+          >
+            {SOURCE_KEYS.map((k) => (
+              <option key={k} value={k}>
+                {t(`source.${k}`)}
+              </option>
+            ))}
+          </NativeSelect>
+          <NativeSelect
+            value={range}
+            onChange={(e) => setRange(e.target.value as RangeKey)}
+            aria-label={t('rangeLabel')}
+          >
+            {RANGE_KEYS.map((r) => (
+              <option key={r} value={r}>
+                {t(`range.${r}`)}
+              </option>
+            ))}
+          </NativeSelect>
+          <Button type="submit">{t('search')}</Button>
+        </form>
+
+        <div className="flex flex-wrap items-center gap-2 border-b border-border/50 px-(--card-spacing) py-2">
+          {global.map((s) => (
+            <span key={s.id} className="inline-flex items-center gap-1">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setQ(s.spec.q ?? '')
+                  setLevel(s.spec.level ?? '')
+                  setRange(RANGE_KEYS.find((k) => k === s.spec.range) ?? '1h')
+                }}
+              >
+                {s.name}
+              </Button>
+              {s.mine ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => del.mutate(s.id)}
+                  aria-label={t('deleteSaved', { name: s.name })}
                 >
-                  <span className="shrink-0 text-muted-foreground">
-                    {formatDateTime(e.timestamp)}
-                  </span>
-                  <span className="shrink-0 font-semibold">
-                    {e.source === 'app'
-                      ? e.app
-                      : `${t(`source.${e.source}`)}: ${e.app}`}
-                  </span>
-                  <span className="min-w-0 break-all">{e.message}</span>
-                </li>
-              ))}
-            </ul>
-          </>
-        )
-      ) : null}
+                  {t('delete')}
+                </Button>
+              ) : null}
+            </span>
+          ))}
+          <Input
+            className="w-48"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder={t('saveName')}
+            aria-label={t('saveName')}
+          />
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={name.trim() === '' || save.isPending}
+            onClick={() =>
+              save.mutate(
+                { name: name.trim(), spec: { q, level, range } },
+                { onSuccess: () => setName('') },
+              )
+            }
+          >
+            {t('save')}
+          </Button>
+        </div>
+
+        {result.isFetching ? <TableSkeleton columnCount={4} /> : null}
+        {result.isError ? (
+          <EmptyState
+            kind="error"
+            icon={<SearchGlassIcon className="size-6" />}
+            title={t('errorTitle')}
+            description={result.error.message}
+          />
+        ) : null}
+        {result.data && !result.isFetching ? (
+          result.data.entries.length === 0 ? (
+            <EmptyState
+              kind="no-results"
+              icon={<SearchGlassIcon className="size-6" />}
+              title={t('emptyTitle')}
+              description={t('emptyDescription')}
+            />
+          ) : (
+            <>
+              <p className="border-b border-border/50 px-(--card-spacing) py-2 text-sm text-muted-foreground">
+                {t('summary', {
+                  shown: result.data.entries.length,
+                  total: result.data.total,
+                  apps: result.data.apps_searched,
+                })}
+                {result.data.apps_skipped > 0
+                  ? ` ${t('skipped', { count: result.data.apps_skipped })}`
+                  : ''}
+              </p>
+              <ul className="divide-y divide-border/50 font-mono text-xs">
+                {result.data.entries.map((e, i) => (
+                  <li
+                    key={`${e.timestamp}-${e.app}-${i}`}
+                    className="flex gap-3 px-(--card-spacing) py-1.5 hover:bg-muted/50"
+                  >
+                    <span className="shrink-0 text-muted-foreground">
+                      {formatDateTime(e.timestamp)}
+                    </span>
+                    <span className="shrink-0 font-semibold">
+                      {e.source === 'app'
+                        ? e.app
+                        : `${t(`source.${e.source}`)}: ${e.app}`}
+                    </span>
+                    <span className="min-w-0 break-all">{e.message}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )
+        ) : null}
+      </Card>
     </div>
   )
 }
