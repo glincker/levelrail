@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CreateProjectDialog } from './CreateProjectDialog'
+import { AllI18n } from '@/test/allI18n'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
 vi.mock('@tanstack/react-router', async (importOriginal) => {
@@ -17,9 +18,11 @@ afterEach(() => {
 function renderDialog() {
   const qc = createTestQueryClient()
   return render(
-    <QueryClientProvider client={qc}>
-      <CreateProjectDialog />
-    </QueryClientProvider>,
+    <AllI18n>
+      <QueryClientProvider client={qc}>
+        <CreateProjectDialog />
+      </QueryClientProvider>
+    </AllI18n>,
   )
 }
 
