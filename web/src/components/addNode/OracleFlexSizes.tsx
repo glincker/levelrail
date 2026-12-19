@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { optionCardClass } from '@/components/ui/option-card'
 import { LiftCheck } from '@/components/ui/lift-check'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -36,7 +37,7 @@ function FlexCard({
   return (
     <div
       data-selected={selectedHere}
-      className="glinr-lift space-y-2 p-3 pr-9 text-sm"
+      className={optionCardClass(selectedHere, 'space-y-2 p-3 pr-9 text-sm')}
     >
       {selectedHere ? <LiftCheck /> : null}
       <p className="font-medium">
@@ -57,7 +58,7 @@ function FlexCard({
               onChange(p.id)
             }}
             data-selected={value === p.id}
-            className="glinr-lift px-2 py-1 text-xs outline-none"
+            className={optionCardClass(value === p.id, 'px-2 py-1 text-xs')}
           >
             {t('oracle.sizes.preset', { ocpus: p.ocpus, memory: p.memoryGb })}
           </button>

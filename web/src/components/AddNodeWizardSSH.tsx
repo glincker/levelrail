@@ -1,8 +1,10 @@
+import { WizardStepFooter } from './kit/WizardStepFooter'
+import { optionCardClass } from '@/components/ui/option-card'
 import { LiftCheck } from '@/components/ui/lift-check'
 import { useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
-  ArrowLeftGlassIcon,
   KeyGlassIcon,
   ShieldCheckGlassIcon,
   TriangleAlertGlassIcon,
@@ -14,7 +16,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
@@ -106,9 +108,21 @@ export function SSHEnrollFields({
         />
         <DialogFooter>
           {status === 'ready' ? (
-            <Button type="button" onClick={onDone}>
-              Done
-            </Button>
+            <>
+              <Button type="button" variant="ghost" onClick={onDone}>
+                Done
+              </Button>
+              {provision.data?.node_id ? (
+                <Link
+                  to="/nodes/$id"
+                  params={{ id: provision.data.node_id }}
+                  onClick={onDone}
+                  className={buttonVariants()}
+                >
+                  View server
+                </Link>
+              ) : null}
+            </>
           ) : status === 'failed' ? (
             <Button type="button" variant="outline" onClick={backToTarget}>
               Try again
@@ -125,16 +139,7 @@ export function SSHEnrollFields({
 
   const header = (
     <DialogHeader>
-      <DialogTitle className="flex items-center gap-2">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          onClick={phase === 'target' ? onBack : backToTarget}
-          aria-label="Back"
-        >
-          <ArrowLeftGlassIcon size="1.4em" />
-        </Button>
+      <DialogTitle>
         {phase === 'verify' ? t('sshVerify.title') : 'Connect over SSH'}
       </DialogTitle>
       <DialogDescription>
@@ -173,7 +178,7 @@ export function SSHEnrollFields({
           {preflight.isError ? (
             <Alert variant="destructive">
               <TriangleAlertGlassIcon
-                className="text-tone-warning"
+                className="text-destructive"
                 size="1.7em"
               />
               <AlertDescription>{preflight.error.message}</AlertDescription>
@@ -181,8 +186,12 @@ export function SSHEnrollFields({
           ) : null}
         </div>
         <DialogFooter>
+          <Button type="button" variant="ghost" onClick={onBack}>
+            Back
+          </Button>
           <Button
             type="button"
+            className="sm:ml-auto"
             disabled={host.trim() === '' || preflight.isPending}
             onClick={() => {
               preflight.mutate(
@@ -211,7 +220,7 @@ export function SSHEnrollFields({
     return (
       <>
         {header}
-        <div className="max-h-[60vh] overflow-y-auto pr-1">
+        <div>
           <SSHHostKeyVerify
             host={host.trim()}
             port={portNumber}
@@ -223,8 +232,12 @@ export function SSHEnrollFields({
           />
         </div>
         <DialogFooter>
+          <Button type="button" variant="ghost" onClick={backToTarget}>
+            Back
+          </Button>
           <Button
             type="button"
+            className="sm:ml-auto"
             disabled={!confirmed || fingerprint === ''}
             onClick={() => setPhase('form')}
           >
@@ -250,8 +263,8 @@ export function SSHEnrollFields({
   return (
     <>
       {header}
-      <div className="max-h-[60vh] space-y-4 overflow-y-auto pr-1">
-        <div className="flex items-center gap-2 rounded-lg border border-border p-2 text-xs">
+      <div className="space-y-4">
+        <div className="flex items-center gap-2 rounded-lg bg-muted/40 p-2 text-xs ring-1 ring-foreground/10">
           <ShieldCheckGlassIcon className="size-5 shrink-0 text-primary" />
           <span className="min-w-0 flex-1 font-mono break-all">
             {host.trim()}:{portNumber}{' '}
@@ -285,7 +298,10 @@ export function SSHEnrollFields({
             onClick={() => setAuthMethod('key')}
             aria-pressed={authMethod === 'key'}
             data-selected={authMethod === 'key'}
-            className="glinr-lift flex flex-1 items-center justify-center gap-2 p-2 text-sm outline-none"
+            className={optionCardClass(
+              authMethod === 'key',
+              'flex flex-1 items-center justify-center gap-2 p-2 text-sm',
+            )}
           >
             <KeyGlassIcon className="size-5" />
             Private key
@@ -298,7 +314,10 @@ export function SSHEnrollFields({
             onClick={() => setAuthMethod('password')}
             aria-pressed={authMethod === 'password'}
             data-selected={authMethod === 'password'}
-            className="glinr-lift flex flex-1 items-center justify-center gap-2 p-2 text-sm outline-none"
+            className={optionCardClass(
+              authMethod === 'password',
+              'flex flex-1 items-center justify-center gap-2 p-2 text-sm',
+            )}
           >
             <KeyGlassIcon className="size-5" />
             Password
@@ -395,10 +414,7 @@ export function SSHEnrollFields({
         </Field>
         {createProvision.isError ? (
           <Alert variant="destructive">
-            <TriangleAlertGlassIcon
-              className="text-tone-warning"
-              size="1.7em"
-            />
+            <TriangleAlertGlassIcon className="text-destructive" size="1.7em" />
             <AlertDescription>{createProvision.error.message}</AlertDescription>
           </Alert>
         ) : null}
@@ -406,38 +422,50 @@ export function SSHEnrollFields({
       <DialogFooter>
         <Button
           type="button"
-          disabled={!formValid || createProvision.isPending}
-          onClick={() => {
-            const auth =
-              authMethod === 'key'
-                ? {
-                    type: 'key' as const,
-                    private_key: privateKey,
-                    ...(passphrase ? { passphrase } : {}),
-                  }
-                : { type: 'password' as const, password }
-            createProvision.mutate(
-              {
-                host: host.trim(),
-                port: portNumber,
-                username,
-                auth,
-                name,
-                role,
-                control_plane_addr: controlPlaneAddr,
-                host_key_fingerprint: fingerprint,
-              },
-              {
-                onSuccess: (created) => {
-                  setProvisionId(created.id)
-                  setPhase('progress')
-                },
-              },
-            )
-          }}
+          variant="ghost"
+          onClick={() => setPhase('verify')}
         >
-          {createProvision.isPending ? 'Connecting...' : 'Connect'}
+          Back
         </Button>
+        <div className="min-w-0 sm:ml-auto">
+          <WizardStepFooter
+            canContinue={formValid}
+            pending={createProvision.isPending}
+            reason="Fill in the user, a lowercase name, the credential and the control plane address."
+            reasonId="ssh-connect-reason"
+            continueLabel={
+              createProvision.isPending ? 'Connecting...' : 'Connect'
+            }
+            onContinue={() => {
+              const auth =
+                authMethod === 'key'
+                  ? {
+                      type: 'key' as const,
+                      private_key: privateKey,
+                      ...(passphrase ? { passphrase } : {}),
+                    }
+                  : { type: 'password' as const, password }
+              createProvision.mutate(
+                {
+                  host: host.trim(),
+                  port: portNumber,
+                  username,
+                  auth,
+                  name,
+                  role,
+                  control_plane_addr: controlPlaneAddr,
+                  host_key_fingerprint: fingerprint,
+                },
+                {
+                  onSuccess: (created) => {
+                    setProvisionId(created.id)
+                    setPhase('progress')
+                  },
+                },
+              )
+            }}
+          />
+        </div>
       </DialogFooter>
     </>
   )

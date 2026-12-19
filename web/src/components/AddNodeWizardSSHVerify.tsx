@@ -1,4 +1,5 @@
 import { LiftCheck } from '@/components/ui/lift-check'
+import { optionCardClass } from '@/components/ui/option-card'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -52,7 +53,10 @@ export function SSHHostKeyVerify({
           <label
             key={k.fingerprint}
             data-selected={selected === k.fingerprint}
-            className="glinr-lift flex cursor-pointer items-center gap-3 p-3 pr-9 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--glinr-accent-ring)"
+            className={optionCardClass(
+              selected === k.fingerprint,
+              'flex cursor-pointer items-center gap-3 p-3 pr-9 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-state-accent',
+            )}
           >
             {selected === k.fingerprint ? <LiftCheck /> : null}
             <input

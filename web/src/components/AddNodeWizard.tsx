@@ -1,5 +1,5 @@
 import { LiftCheck } from '@/components/ui/lift-check'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '../lib/apiError'
 import { useNavigate } from '@tanstack/react-router'
@@ -13,6 +13,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import { optionCardClass } from '@/components/ui/option-card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -195,6 +196,18 @@ function WizardBody({
     () => `${window.location.hostname}:9443`,
   )
   const [provisionId, setProvisionId] = useState<string | null>(null)
+  const bodyRef = useRef<HTMLDivElement>(null)
+  const prevStep = useRef(step)
+  // Move focus to the new step title so keyboard and screen reader users land on it.
+  useEffect(() => {
+    if (prevStep.current === step) return
+    prevStep.current = step
+    const title = bodyRef.current?.querySelector<HTMLElement>(
+      '[data-slot="dialog-title"]',
+    )
+    title?.setAttribute('tabindex', '-1')
+    title?.focus()
+  }, [step])
 
   const providers = useNodeProviders()
   const regions = useNodeProviderRegions(provider ?? '', step === 'region')
@@ -247,7 +260,9 @@ function WizardBody({
       brand={chosenBrand}
       omit={step === 'ssh' || step === 'manual' ? ['prepare', 'review'] : []}
     >
-      {renderStep()}
+      <div ref={bodyRef} className="space-y-4">
+        {renderStep()}
+      </div>
     </WizardShell>
   )
 
@@ -411,7 +426,10 @@ function WizardBody({
                   onClick={() => setSize(s.id)}
                   aria-pressed={size === s.id}
                   data-selected={size === s.id}
-                  className="glinr-lift flex w-full items-center justify-between p-3 pr-9 text-left text-sm outline-none"
+                  className={optionCardClass(
+                    size === s.id,
+                    'flex w-full items-center justify-between p-3 pr-9 text-sm',
+                  )}
                 >
                   {size === s.id ? <LiftCheck /> : null}
                   <span>

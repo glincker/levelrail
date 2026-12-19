@@ -1,8 +1,4 @@
-import {
-  ArrowLeftGlassIcon,
-  CircleCheckGlassIcon,
-  CircleXGlassIcon,
-} from '@thesvg/ui-react'
+import { CircleCheckGlassIcon, CircleXGlassIcon } from '@thesvg/ui-react'
 import { DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -39,28 +35,22 @@ export function StepShell({
   return (
     <>
       <DialogHeader>
-        <DialogTitle className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            onClick={onBack}
-            aria-label="Back"
-          >
-            <ArrowLeftGlassIcon size="1.4em" />
-          </Button>
-          {title}
-        </DialogTitle>
+        <DialogTitle>{title}</DialogTitle>
       </DialogHeader>
       <div className="space-y-4">{children}</div>
       <DialogFooter>
-        <WizardStepFooter
-          canContinue={!continueDisabled}
-          reason={continueDisabled ? continueReason : undefined}
-          onContinue={onContinue}
-          continueLabel={continueLabel}
-          reasonId="add-node-continue-reason"
-        />
+        <Button type="button" variant="ghost" onClick={onBack}>
+          Back
+        </Button>
+        <div className="min-w-0 sm:ml-auto">
+          <WizardStepFooter
+            canContinue={!continueDisabled}
+            reason={continueDisabled ? continueReason : undefined}
+            onContinue={onContinue}
+            continueLabel={continueLabel}
+            reasonId="add-node-continue-reason"
+          />
+        </div>
       </DialogFooter>
     </>
   )
@@ -102,7 +92,7 @@ export function ProvisionProgress({
               <CircleCheckGlassIcon className="size-5 text-tone-success" />
             ) : (
               <span
-                className={`size-4 rounded-full border ${active ? 'border-state-accent' : 'border-border'}`}
+                className={`size-4 rounded-full ring-1 ring-inset ${active ? 'ring-state-accent/60' : 'ring-foreground/15'}`}
               />
             )}
             <span
@@ -174,7 +164,7 @@ export function SSHProvisionProgress({
                 <CircleCheckGlassIcon className="size-5 text-tone-success" />
               ) : (
                 <span
-                  className={`size-4 rounded-full border ${active ? 'border-state-accent' : 'border-border'}`}
+                  className={`size-4 rounded-full ring-1 ring-inset ${active ? 'ring-state-accent/60' : 'ring-foreground/15'}`}
                 />
               )}
               <span
@@ -205,7 +195,7 @@ export function SSHProvisionProgress({
 
 function SSHProvisionLog({ log }: { log: string }) {
   return (
-    <pre className="max-h-40 overflow-y-auto rounded-lg border border-border bg-muted/30 p-2 font-mono text-xs whitespace-pre-wrap text-muted-foreground">
+    <pre className="max-h-40 overflow-y-auto rounded-lg bg-muted/40 p-2 ring-1 ring-foreground/10 font-mono text-xs whitespace-pre-wrap text-muted-foreground">
       {log}
     </pre>
   )
