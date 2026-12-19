@@ -2,6 +2,7 @@ import { DiskChip } from './DiskChip'
 import { Suspense, lazy, useState, type ReactNode } from 'react'
 import {
   ChevronDownGlassIcon,
+  ChevronRightGlassIcon,
   SlidersHorizontalGlassIcon,
 } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
@@ -15,6 +16,12 @@ import { useDashboardLayout } from '../../hooks/useDashboardLayout'
 import { HALF_WIDTH, type WidgetId } from '../../lib/dashboardLayout'
 import { useRefocus } from '../../hooks/useRefocus'
 import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { SkeletonLine, SkeletonTile } from '@/components/kit'
 import { cn } from '@/lib/utils'
@@ -69,27 +76,30 @@ const RecentAlertsCard = lazy(() =>
 function UsageDetails() {
   const { t } = useTranslation('dashboard')
   const [open, setOpen] = useState(false)
+  // The body opens in a dialog so expanding never pushes the board down.
   return (
-    <section aria-label={t('usageDetails.title')} className="space-y-3">
+    <section aria-label={t('usageDetails.title')}>
       <button
         type="button"
-        aria-expanded={open}
+        aria-haspopup="dialog"
         onClick={() => {
-          setOpen((v) => !v)
+          setOpen(true)
         }}
         className="flex items-center gap-1.5 text-sm font-semibold text-foreground"
       >
         {t('usageDetails.title')}
-        <ChevronDownGlassIcon
-          aria-hidden="true"
-          className={`size-5 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
-        />
+        <ChevronRightGlassIcon aria-hidden="true" className="size-5" />
       </button>
-      {open ? (
-        <Suspense fallback={<Skeleton className="h-40 w-full" />}>
-          <UsageDetailsBody />
-        </Suspense>
-      ) : null}
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>{t('usageDetails.title')}</DialogTitle>
+          </DialogHeader>
+          <Suspense fallback={<Skeleton className="h-40 w-full" />}>
+            <UsageDetailsBody />
+          </Suspense>
+        </DialogContent>
+      </Dialog>
     </section>
   )
 }
@@ -119,7 +129,7 @@ function SectionPending({
     <div aria-busy="true" className={className}>
       {shape === 'tiles' ? (
         <div className="@container">
-          <div className="grid grid-cols-2 gap-2 @2xl:grid-cols-3 @5xl:grid-cols-5">
+          <div className="grid grid-cols-2 gap-2 @2xl:grid-cols-3 @5xl:grid-cols-5 [&>:last-child:nth-child(odd)]:col-span-2 @2xl:[&>:last-child:nth-child(odd)]:col-span-1">
             {Array.from({ length: 5 }, (_, i) => (
               <Skeleton key={i} className="h-15 rounded-xl" />
             ))}
@@ -229,7 +239,7 @@ function StartView({
   const rest = cards.primary.slice(lead.length)
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-(--glinr-page-gap)">
       {lead.length > 0 ? grid(lead, true) : null}
       <div className="flex flex-col gap-2">
         <StatusStrip
@@ -276,6 +286,7 @@ function StartView({
         ) : null}
       </div>
       {grid(rest, true, lead.length)}
+      <RecommendationsLine showSetup={false} />
       {cards.more.length > 0 ? (
         <section className="space-y-3">
           <button
@@ -315,7 +326,6 @@ function StartView({
           ))}
         </div>
       ) : null}
-      <RecommendationsLine showSetup={false} />
       <CopyRetryDialog />
     </div>
   )
