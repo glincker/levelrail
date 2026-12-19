@@ -308,3 +308,29 @@ func TestAuthorizeServiceNames_NewNameHonorsWildcardDeny(t *testing.T) {
 		t.Fatalf("new name outside the wildcard = %d, want 200", got)
 	}
 }
+
+// A deploy-only caller (CI shape) with no deny must still add a service to its own group.
+func TestAuthorizeServiceNames_DeployOnlyCallerAddsService(t *testing.T) {
+	rt, db, _ := newPipelineRouter(t)
+	bootstrapTestAdmin(t, db)
+	u := storeUserWithAbilitiesForTest(t, db, "ci@example.com", []string{AbilityRead, AbilityDeploy})
+	cookie := sessionCookieForTest(t, rt, u.ID)
+	rec := httptest.NewRecorder()
+	req := authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/a/deploy-spec", "")
+	if !rt.authorizeServiceNames(rec, req, "a", []string{"a-web"}) || rec.Code != http.StatusOK {
+		t.Fatalf("deploy-only caller adding a service = %d, want allowed", rec.Code)
+	}
+}
+
+func TestCreateApp_WildcardDenyBlocksMatchingName(t *testing.T) {
+	rt, db, _ := newPipelineRouter(t)
+	bootstrapTestAdmin(t, db)
+	u := storeUserWithAbilitiesForTest(t, db, "createdeny@example.com", []string{AbilityWrite, AbilityDeploy})
+	cookie := sessionCookieForTest(t, rt, u.ID)
+	attachTestPolicy(t, db, "deny-sec-star", "Deny", AbilityWrite, "app:sec-*", store.PrincipalTypeUser, u.ID)
+	w := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(w, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps", `{"name":"sec-web","image":"nginx:1","port":80,"replicas":1}`))
+	if w.Code != http.StatusForbidden {
+		t.Fatalf("create under a deny wildcard = %d body %s, want 403", w.Code, w.Body.String())
+	}
+}

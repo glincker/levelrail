@@ -166,6 +166,9 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 		rt.writeNameTaken(r.Context(), w, req.Name, "an app with this name already exists")
 		return
 	}
+	if !rt.refuseDeniedNewName(w, r, req.Name) {
+		return
+	}
 
 	desired := req.toDesiredService()
 	desired.ProjectID = req.ProjectID

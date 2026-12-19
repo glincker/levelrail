@@ -339,6 +339,24 @@ func (rt *Router) authorizeRefPredicate(r *http.Request, ability string) (func(r
 	}, nil
 }
 
+// refuseDeniedNewName answers 403 when an explicit IAM deny matches a name about
+// to be created. Only denies count: team roles and base abilities are already
+// enforced by the route, and a name with no owner yet would fail them wrongly.
+func (rt *Router) refuseDeniedNewName(w http.ResponseWriter, r *http.Request, name string) bool {
+	c, err := rt.newRefCaller(r)
+	if err != nil {
+		rt.internalError(w, "api: new app name authz", err)
+		return false
+	}
+	for _, a := range []string{AbilityWrite, AbilityDeploy} {
+		if matched, allowed := evaluatePolicies(c.policies, a, "app:"+name); matched && !allowed {
+			writeError(w, http.StatusForbidden, "an access rule denies creating an app named "+name)
+			return false
+		}
+	}
+	return true
+}
+
 // authorizeServiceNames refuses a multi-service deploy under appName that
 // would overwrite an existing service outside that app the caller may not
 // write. It answers like a create name conflict, which is no new oracle.
@@ -366,8 +384,7 @@ func (rt *Router) authorizeServiceNames(w http.ResponseWriter, r *http.Request, 
 				rt.writeNameTaken(r.Context(), w, n, "an app named "+n+" already exists")
 				return false
 			}
-			// A new name is checked like the app it will become, so a wildcard deny cannot be sidestepped by naming.
-			if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusForbidden, "not allowed to create an app named "+n), appRef(n)) {
+			if !rt.refuseDeniedNewName(w, r, n) {
 				return false
 			}
 			continue
@@ -379,7 +396,7 @@ func (rt *Router) authorizeServiceNames(w http.ResponseWriter, r *http.Request, 
 			return false
 		}
 	}
-	return true
+	return rt.refuseDeniedNewName(w, r, appName)
 }
 
 // specServiceNames mirrors deploy.DeploySpec's service naming.
