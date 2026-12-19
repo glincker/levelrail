@@ -2412,14 +2412,15 @@
   },
   "nodeProvidersPage": {
     "title": "Provedores de nodes na nuvem",
-    "description": "Tokens de API para criar servidores automaticamente pela página Nodes. Usados apenas para criar e inspecionar VMs, a operação do dia a dia nunca usa SSH.",
+    "description": "Conecte uma nuvem para criar servidores com um token de API.",
     "banner": {
       "description": "Conecte um provedor de nuvem com um token de API para criar servidores pela página Nodes. A operação do dia a dia nunca usa SSH.",
       "diagram": {
         "cloud": "Nuvem",
         "node": "Node"
       }
-    }
+    },
+    "connectCloud": "Conectar nuvem"
   },
   "containersPage": {
     "title": "Containers",
@@ -2781,7 +2782,14 @@
       "sshHint": "Uma VPS, servidor doméstico ou Raspberry Pi. Nós instalamos o agent para você.",
       "manualTitle": "Registrar com um join token",
       "manualHint": "Execute um comando na máquina você mesmo. Nada de entrada é aberto."
-    }
+    },
+    "emptyTitle": "Nenhuma nuvem conectada ainda",
+    "connectACloud": "Conectar uma nuvem",
+    "learnMore": "Saiba mais",
+    "retry": "Tentar novamente",
+    "whereToFind": "Onde encontrar",
+    "loadFailed": "Não foi possível carregar os provedores de nuvem.",
+    "listLabel": "Provedores de nuvem"
   },
   "builtInRegistry": {
     "title": "Sem registry externo? Rode o seu",

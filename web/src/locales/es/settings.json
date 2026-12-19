@@ -1872,7 +1872,14 @@
     "testStored": "Probar la conexión guardada",
     "testing": "Probando...",
     "update": "Actualizar",
-    "useAmbient": "Usar la propia identidad de AWS de este plano de control (variables de entorno, configuración compartida o un perfil de instancia de EC2) en lugar de una clave guardada"
+    "useAmbient": "Usar la propia identidad de AWS de este plano de control (variables de entorno, configuración compartida o un perfil de instancia de EC2) en lugar de una clave guardada",
+    "emptyTitle": "Aún no hay ninguna nube conectada",
+    "connectACloud": "Conectar una nube",
+    "learnMore": "Más información",
+    "retry": "Reintentar",
+    "whereToFind": "Dónde encontrarlo",
+    "loadFailed": "No se pudieron cargar los proveedores de nube.",
+    "listLabel": "Proveedores de nube"
   },
   "storageDestinations": {
     "accountLabel": {
@@ -3886,8 +3893,9 @@
         "node": "Nodo"
       }
     },
-    "description": "Tokens de API para crear servidores automáticamente desde la página de Nodos. Se usan solo para crear e inspeccionar máquinas virtuales. La operación diaria nunca usa SSH.",
-    "title": "Proveedores de nodos en la nube"
+    "description": "Conecta una nube para crear servidores con un token de API.",
+    "title": "Proveedores de nodos en la nube",
+    "connectCloud": "Conectar nube"
   },
   "observabilityPage": {
     "description": "Conecte su propio Grafana a las métricas de este plano de control.",

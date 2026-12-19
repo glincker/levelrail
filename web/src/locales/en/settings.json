@@ -2378,14 +2378,15 @@
   },
   "nodeProvidersPage": {
     "title": "Cloud node providers",
-    "description": "API tokens for creating servers automatically from the Nodes page. Used only to create and inspect VMs, day to day operation never touches SSH.",
+    "description": "Connect a cloud to create servers from an API token.",
     "banner": {
       "description": "Connect a cloud provider with an API token to create servers from the Nodes page. Day to day operation never touches SSH.",
       "diagram": {
         "cloud": "Cloud",
         "node": "Node"
       }
-    }
+    },
+    "connectCloud": "Connect cloud"
   },
   "containersPage": {
     "title": "Containers",
@@ -2746,7 +2747,14 @@
       "sshHint": "A VPS, home server or Raspberry Pi. We install the agent for you.",
       "manualTitle": "Enroll with a join token",
       "manualHint": "Run one command on the machine yourself. Nothing inbound is opened."
-    }
+    },
+    "emptyTitle": "No cloud connected yet",
+    "connectACloud": "Connect a cloud",
+    "learnMore": "Learn more",
+    "retry": "Retry",
+    "whereToFind": "Where to find it",
+    "loadFailed": "Could not load cloud providers.",
+    "listLabel": "Cloud providers"
   },
   "builtInRegistry": {
     "title": "No external registry? Run your own",

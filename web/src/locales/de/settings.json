@@ -2378,14 +2378,15 @@
   },
   "nodeProvidersPage": {
     "title": "Cloud-Knoten-Anbieter",
-    "description": "API-Tokens, um Server automatisch über die Seite Knoten zu erstellen. Sie dienen nur dazu, VMs zu erstellen und zu prüfen. Der laufende Betrieb verwendet nie SSH.",
+    "description": "Verbinde eine Cloud, um Server per API-Token zu erstellen.",
     "banner": {
       "description": "Verbinden Sie einen Cloud-Anbieter mit einem API-Token, um Server über die Seite Knoten zu erstellen. Der laufende Betrieb verwendet nie SSH.",
       "diagram": {
         "cloud": "Cloud",
         "node": "Knoten"
       }
-    }
+    },
+    "connectCloud": "Cloud verbinden"
   },
   "containersPage": {
     "title": "Container",
@@ -2746,7 +2747,14 @@
       "sshHint": "Ein VPS, ein Heimserver oder ein Raspberry Pi. Wir installieren den Agenten für Sie.",
       "manualTitle": "Mit einem Join-Token anmelden",
       "manualHint": "Führen Sie selbst einen Befehl auf dem Rechner aus. Es wird nichts eingehend geöffnet."
-    }
+    },
+    "emptyTitle": "Noch keine Cloud verbunden",
+    "connectACloud": "Cloud verbinden",
+    "learnMore": "Mehr erfahren",
+    "retry": "Erneut versuchen",
+    "whereToFind": "Wo finde ich das",
+    "loadFailed": "Cloud-Anbieter konnten nicht geladen werden.",
+    "listLabel": "Cloud-Anbieter"
   },
   "builtInRegistry": {
     "title": "Keine externe Registry? Betreiben Sie Ihre eigene",

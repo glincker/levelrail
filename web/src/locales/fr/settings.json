@@ -2389,14 +2389,15 @@
   },
   "nodeProvidersPage": {
     "title": "Fournisseurs de nœuds cloud",
-    "description": "Jetons API pour créer automatiquement des serveurs depuis la page Nœuds. Ils ne servent qu'à créer et inspecter les VM : l'exploitation au quotidien ne passe jamais par SSH.",
+    "description": "Connectez un cloud pour créer des serveurs avec un jeton API.",
     "banner": {
       "description": "Connectez un fournisseur cloud avec un jeton API pour créer des serveurs depuis la page Nœuds. L'exploitation au quotidien ne passe jamais par SSH.",
       "diagram": {
         "cloud": "Cloud",
         "node": "Nœud"
       }
-    }
+    },
+    "connectCloud": "Connecter un cloud"
   },
   "containersPage": {
     "title": "Conteneurs",
@@ -2757,7 +2758,14 @@
       "sshHint": "Un VPS, un serveur domestique ou un Raspberry Pi. Nous installons l'agent pour vous.",
       "manualTitle": "S'enregistrer avec un jeton de jointure",
       "manualHint": "Exécutez vous-même une commande sur la machine. Aucun port entrant n'est ouvert."
-    }
+    },
+    "emptyTitle": "Aucun cloud connecté pour le moment",
+    "connectACloud": "Connecter un cloud",
+    "learnMore": "En savoir plus",
+    "retry": "Réessayer",
+    "whereToFind": "Où le trouver",
+    "loadFailed": "Impossible de charger les fournisseurs cloud.",
+    "listLabel": "Fournisseurs cloud"
   },
   "builtInRegistry": {
     "title": "Pas de registre externe ? Hébergez le vôtre",

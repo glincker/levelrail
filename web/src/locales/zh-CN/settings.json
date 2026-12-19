@@ -2378,14 +2378,15 @@
   },
   "nodeProvidersPage": {
     "title": "云节点提供商",
-    "description": "用于在“节点”页面自动创建服务器的 API 令牌。仅用于创建和查看虚拟机，日常运维从不涉及 SSH。",
+    "description": "连接云服务，用 API 令牌创建服务器。",
     "banner": {
       "description": "使用 API 令牌连接云服务商，即可在“节点”页面创建服务器。日常运维从不涉及 SSH。",
       "diagram": {
         "cloud": "云",
         "node": "节点"
       }
-    }
+    },
+    "connectCloud": "连接云"
   },
   "containersPage": {
     "title": "容器",
@@ -2746,7 +2747,14 @@
       "sshHint": "VPS、家用服务器或树莓派。我们会为你安装 agent。",
       "manualTitle": "使用加入令牌注册",
       "manualHint": "请自己在机器上运行一条命令。不会开放任何入站端口。"
-    }
+    },
+    "emptyTitle": "尚未连接任何云",
+    "connectACloud": "连接云",
+    "learnMore": "了解更多",
+    "retry": "重试",
+    "whereToFind": "在哪里获取",
+    "loadFailed": "无法加载云提供商。",
+    "listLabel": "云提供商"
   },
   "builtInRegistry": {
     "title": "没有外部镜像仓库？运行你自己的",

@@ -2378,14 +2378,15 @@
   },
   "nodeProvidersPage": {
     "title": "クラウドのノードプロバイダー",
-    "description": "ノードページからサーバーを自動で作成するための API トークンです。仮想マシンの作成と確認にのみ使われ、日常の操作で SSH が使われることはありません。",
+    "description": "クラウドを接続し、APIトークンでサーバーを作成します。",
     "banner": {
       "description": "API トークンでクラウドプロバイダーを接続すると、ノードページからサーバーを作成できます。日常の操作で SSH が使われることはありません。",
       "diagram": {
         "cloud": "クラウド",
         "node": "ノード"
       }
-    }
+    },
+    "connectCloud": "クラウドを接続"
   },
   "containersPage": {
     "title": "コンテナ",
@@ -2746,7 +2747,14 @@
       "sshHint": "VPS、自宅のサーバー、Raspberry Pi などです。エージェントはこちらでインストールします。",
       "manualTitle": "参加トークンで登録",
       "manualHint": "マシンで 1 つのコマンドを自分で実行してください。受信ポートは開きません。"
-    }
+    },
+    "emptyTitle": "接続済みのクラウドはまだありません",
+    "connectACloud": "クラウドを接続",
+    "learnMore": "詳細を見る",
+    "retry": "再試行",
+    "whereToFind": "取得場所",
+    "loadFailed": "クラウドプロバイダーを読み込めませんでした。",
+    "listLabel": "クラウドプロバイダー"
   },
   "builtInRegistry": {
     "title": "外部のレジストリがない場合は自前で用意",

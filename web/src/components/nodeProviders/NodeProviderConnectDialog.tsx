@@ -1,5 +1,7 @@
 import { useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ExternalLinkGlassIcon } from '@thesvg/ui-react'
+import { cloudProviderFor } from '../../lib/cloudProviderBrand'
 import { UrlDialog } from '../kit/UrlDialog'
 import { ManualEnrollFields } from '../AddNodeDialog'
 import type { UrlDialogControls } from '../kit/useUrlDialog'
@@ -22,6 +24,7 @@ export function NodeProviderConnectDialog({
 }) {
   const { t } = useTranslation(['settings', 'nodes'])
   const [addingNode, setAddingNode] = useState(false)
+  const tokenUrl = cloudProviderFor(provider.provider)?.tokenUrl ?? ''
   return (
     <UrlDialog
       value={provider.provider}
@@ -48,7 +51,19 @@ export function NodeProviderConnectDialog({
             onBack={() => setAddingNode(false)}
           />
         </div>
-      ) : provider.provider === 'oracle' ? (
+      ) : null}
+      {!addingNode && tokenUrl ? (
+        <a
+          href={tokenUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="mb-3 inline-flex items-center gap-1 text-sm text-foreground underline underline-offset-2"
+        >
+          {t('nodeProviders.whereToFind')}
+          <ExternalLinkGlassIcon size="1.2em" aria-hidden="true" />
+        </a>
+      ) : null}
+      {addingNode ? null : provider.provider === 'oracle' ? (
         <OracleCredentialForm
           provider={provider}
           label={label}
