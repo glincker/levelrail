@@ -288,3 +288,23 @@ func TestStackNameCollisions(t *testing.T) {
 		}
 	}
 }
+
+func TestAuthorizeServiceNames_NewNameHonorsWildcardDeny(t *testing.T) {
+	rt, db, _ := newPipelineRouter(t)
+	bootstrapTestAdmin(t, db)
+	u := storeUserWithAbilitiesForTest(t, db, "stackdeny@example.com", []string{AbilityWrite})
+	cookie := sessionCookieForTest(t, rt, u.ID)
+	attachTestPolicy(t, db, "deny-a-star", "Deny", AbilityWrite, "app:a-*", store.PrincipalTypeUser, u.ID)
+	check := func(names ...string) int {
+		rec := httptest.NewRecorder()
+		req := authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/a/deploy-spec", "")
+		rt.authorizeServiceNames(rec, req, "a", names)
+		return rec.Code
+	}
+	if got := check("a-web"); got != http.StatusForbidden {
+		t.Fatalf("new name under a deny wildcard = %d, want 403", got)
+	}
+	if got := check("b-web"); got != http.StatusOK {
+		t.Fatalf("new name outside the wildcard = %d, want 200", got)
+	}
+}

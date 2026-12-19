@@ -222,7 +222,7 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		file.InterpVars[k] = v
 	}
 	// Every namespace a magic var can write is checked before any secret is probed or generated.
-	if !rt.admitComposeNamespaces(w, r, name, previousServices, file, opts.noCaller) {
+	if !rt.admitComposeNamespaces(w, r, name, previousServices, file, opts.noCaller || opts.approved) {
 		return composeDeployResponse{}, false
 	}
 	file.PromptedSealed = rt.promptedArgSealed(r.Context(), name, previousServices)

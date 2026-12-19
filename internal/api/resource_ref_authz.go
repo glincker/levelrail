@@ -366,6 +366,10 @@ func (rt *Router) authorizeServiceNames(w http.ResponseWriter, r *http.Request, 
 				rt.writeNameTaken(r.Context(), w, n, "an app named "+n+" already exists")
 				return false
 			}
+			// A new name is checked like the app it will become, so a wildcard deny cannot be sidestepped by naming.
+			if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusForbidden, "not allowed to create an app named "+n), appRef(n)) {
+				return false
+			}
 			continue
 		} else if err != nil {
 			rt.internalError(w, "api: service names: check existing service", err)
