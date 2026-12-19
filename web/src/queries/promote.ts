@@ -16,6 +16,8 @@ import { deployAttemptKeys } from './deployAttempts'
 import { deployApprovalKeys } from './deployApprovals'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 
+const AUTO_PROMOTE_POLL_MS = 5000
+
 export const promoteKeys = {
   all: ['promote'] as const,
   preview: (appName: string, to: string, target: string) =>
@@ -181,7 +183,8 @@ export function useAutoPromote(appName: string, enabled: boolean) {
     enabled,
     retry: false,
     // Only a switched-on app has a soak that moves.
-    refetchInterval: (q) => (q.state.data?.enabled ? 5000 : false),
+    refetchInterval: (q) =>
+      q.state.data?.enabled ? AUTO_PROMOTE_POLL_MS : false,
   })
 }
 

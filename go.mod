@@ -38,7 +38,7 @@ require (
 	github.com/glincker/levelrail/coreapi v0.0.0
 	github.com/glincker/levelrail/kit v0.0.0
 	github.com/glincker/theauth-go/storage/sqlite v0.3.1-0.20261206045824-ff48aeecd226
-	github.com/glincker/theauth-go/v2 v2.15.0
+	github.com/glincker/theauth-go/v2 v2.14.1
 	github.com/go-git/go-git/v5 v5.19.4
 	github.com/go-jose/go-jose/v4 v4.1.9
 	github.com/go-webauthn/webauthn v0.18.2

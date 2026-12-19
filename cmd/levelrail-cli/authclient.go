@@ -109,7 +109,7 @@ func (c *authSessionClient) do(ctx context.Context, method, path string, body, o
 	}
 
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return &apiError{StatusCode: resp.StatusCode, Message: extractErrorMessage(data)}
+		return &apiError{StatusCode: resp.StatusCode, Message: extractErrorMessage(data), Firewall: apiclient.FirewallBlockOf(resp, data)}
 	}
 
 	if out != nil && len(data) > 0 {

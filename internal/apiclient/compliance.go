@@ -167,7 +167,7 @@ func (c *Client) DownloadEvidencePack(ctx context.Context, id string, w io.Write
 	TraceRequest(http.MethodGet, url, resp.Status, time.Since(start), nil)
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		data, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<16))
-		return &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header)}
+		return &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header), Firewall: FirewallBlockOf(resp, data)}
 	}
 	if _, err := io.Copy(w, resp.Body); err != nil {
 		return fmt.Errorf("read response body: %w", err)

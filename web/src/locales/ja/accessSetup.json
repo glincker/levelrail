@@ -152,5 +152,6 @@
       "server": "サーバー",
       "app": "アプリ"
     }
-  }
+  },
+  "localNamesHint": "levelrail.corp や app.lan などのローカル名も使えます。独自の証明書か内部 CA が使われ、公開 CA には送られません。"
 }

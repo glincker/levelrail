@@ -102,3 +102,27 @@ func TestEnvironmentLadderAndPromoteNext(t *testing.T) {
 		t.Fatalf("last step: %d %s", rec.Code, rec.Body.String())
 	}
 }
+
+// A writer in another team gets the missing-project 404 and no ladder is made.
+func TestEnvironmentLadder_HiddenProjectAnswersNotFound(t *testing.T) {
+	f := newTeamFixture(t)
+	ctx := context.Background()
+	before, err := f.db.ListEnvironmentsByProject(ctx, projB)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dev := withCookie(f.cookies[store.TeamRoleDeveloper])
+	if code, body := teamDo(t, f.rt, http.MethodPost, "/api/v1/projects/"+projB+"/environments/ladder", `{}`, dev); code != http.StatusNotFound || !strings.Contains(body, "project not found") {
+		t.Fatalf("other team ladder = %d %s, want 404 project not found", code, body)
+	}
+	after, err := f.db.ListEnvironmentsByProject(ctx, projB)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(after) != len(before) {
+		t.Fatalf("other team project environments = %d, want %d", len(after), len(before))
+	}
+	if code, body := teamDo(t, f.rt, http.MethodPost, "/api/v1/projects/"+projA+"/environments/ladder", `{}`, withCookie(f.cookies[store.TeamRoleOwner])); code != http.StatusOK {
+		t.Fatalf("own team ladder = %d %s, want 200", code, body)
+	}
+}

@@ -170,6 +170,43 @@
     "hosts_other": "{{count}} hosts",
     "more": "Más acciones para {{name}}",
     "noMatch": "Ningún certificado coincide con este filtro.",
-    "listLabel": "Certificados subidos"
+    "listLabel": "Certificados subidos",
+    "usedByDashboard": "Panel",
+    "usedByDashboardApps_one": "Panel y {{count}} host de app",
+    "usedByApps_one": "{{count}} host de app",
+    "usedByDashboardApps_other": "Panel y {{count}} hosts de apps",
+    "usedByApps_other": "{{count}} hosts de apps"
+  },
+  "dashboard": {
+    "heading": "Certificado del panel",
+    "assign": "Usar para el panel",
+    "assignLabel": "Usar {{name}} para el panel",
+    "title": "Servir {{name}} en el panel",
+    "description": "El host del panel debe ser un nombre que cubra este certificado. Tras el cambio se comprueba el handshake y se revierte si falla.",
+    "confirm": "Usar certificado",
+    "pending": "Cambiando",
+    "done": "{{name}} sirve ahora el panel en {{domain}}",
+    "hostLabel": "Host del panel",
+    "hostPlaceholder": "levelrail.corp.example",
+    "hostHint": "Déjalo vacío para elegir un nombre cubierto.",
+    "sourceOwnNamed": "Certificado propio: {{name}}",
+    "useSuggested": "Usar {{name}} para {{domain}}",
+    "useMine": "Usar mi certificado",
+    "source": {
+      "own_certificate": "Certificado propio",
+      "app_upload": "Subido para este host",
+      "automatic": "Automático (Let's Encrypt)",
+      "internal_ca": "CA interna",
+      "none": "Aún sin dominio del panel"
+    },
+    "dismiss": "Descartar sugerencia",
+    "plainHttp": "Servido por HTTP sin cifrar: las contraseñas viajan sin cifrar.",
+    "internalCa": "Servido por la CA interna: los navegadores avisan hasta confiar en su raíz.",
+    "addCert": "Sube tu certificado"
+  },
+  "usedBy": {
+    "open": "Ver hosts de {{label}}",
+    "title": "Hosts servidos",
+    "dashboard": "Panel"
   }
 }

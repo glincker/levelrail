@@ -165,6 +165,43 @@
     "hosts_other": "{{count}} 个主机",
     "more": "{{name}} 的更多操作",
     "noMatch": "没有证书匹配此筛选。",
-    "listLabel": "已上传的证书"
+    "listLabel": "已上传的证书",
+    "usedByDashboard": "控制台",
+    "usedByDashboardApps_one": "控制台和 {{count}} 个应用主机",
+    "usedByApps_one": "{{count}} 个应用主机",
+    "usedByDashboardApps_other": "控制台和 {{count}} 个应用主机",
+    "usedByApps_other": "{{count}} 个应用主机"
+  },
+  "dashboard": {
+    "heading": "控制台证书",
+    "assign": "用于控制台",
+    "assignLabel": "将 {{name}} 用于控制台",
+    "title": "在控制台使用 {{name}}",
+    "description": "控制台主机必须是此证书覆盖的名称。切换后会进行握手检查，失败则自动回滚。",
+    "confirm": "使用证书",
+    "pending": "正在切换",
+    "done": "{{name}} 现在在 {{domain}} 提供控制台",
+    "hostLabel": "控制台主机",
+    "hostPlaceholder": "levelrail.corp.example",
+    "hostHint": "留空将自动选择证书覆盖的名称。",
+    "sourceOwnNamed": "自有证书：{{name}}",
+    "useSuggested": "将 {{name}} 用于 {{domain}}",
+    "useMine": "使用我的证书",
+    "source": {
+      "own_certificate": "自有证书",
+      "app_upload": "为此主机上传",
+      "automatic": "自动 (Let's Encrypt)",
+      "internal_ca": "内部 CA",
+      "none": "尚未设置控制台域名"
+    },
+    "dismiss": "忽略此建议",
+    "plainHttp": "通过明文 HTTP 提供：密码以未加密方式传输。",
+    "internalCa": "由内部 CA 提供：在信任其根证书前浏览器会发出警告。",
+    "addCert": "上传你的证书"
+  },
+  "usedBy": {
+    "open": "显示 {{label}} 的主机",
+    "title": "已服务的主机",
+    "dashboard": "控制台"
   }
 }

@@ -287,7 +287,7 @@ Migrations only go forward. A binary whose newest migration is older than the da
 
 The Updates page and `levelrail-cli upgrade` catch this before you click: see the Compatible with your database check above.
 
-Nothing is modified. The installer's unit sets `RestartPreventExitStatus=78` so systemd does not restart-loop it.
+Nothing is modified. The installer's unit sets `RestartPreventExitStatus=78 79` so systemd does not restart-loop it (79 means a skipped release must run first). Containers should use `restart: on-failure:3`.
 
 ## Release notes metadata
 

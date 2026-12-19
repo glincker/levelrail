@@ -10,6 +10,10 @@ import (
 
 // agentRefusedReads names no app or database yet can return configuration, env, secret metadata, logs or data.
 var agentRefusedReads = routeSet(
+	"GET /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/logs",
+	"GET /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/logs/stream",
+	"GET /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/artifacts",
+	"GET /api/v1/projects/{id}/scoped-pipeline-runs/{rid}/artifacts/{aid}/download",
 	"GET /api/v1/status-page/subscribers",
 	"GET /api/v1/status-page/subscribers/export",
 	"GET /api/v1/agents/{id}/budget",
@@ -124,6 +128,11 @@ var agentRefusedReads = routeSet(
 
 // agentOpenReads are reviewed plain reads that stay open to an agent without production reach.
 var agentOpenReads = routeSet(
+	"GET /api/v1/tls/trust/bundle.pem",
+	"GET /api/v1/projects/{id}/scoped-pipelines",
+	"GET /api/v1/projects/{id}/scoped-pipelines/{pname}",
+	"GET /api/v1/projects/{id}/scoped-pipeline-runs",
+	"GET /api/v1/projects/{id}/scoped-pipeline-runs/{rid}",
 	"GET /api/v1/fleet-audit",
 	"GET /api/v1/audit-log/anchor-key",
 	"GET /api/v1/deploy-policies/signers",

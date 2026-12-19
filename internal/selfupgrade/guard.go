@@ -49,3 +49,7 @@ func DowngradeMessage(in GuardInput) string {
 	b.WriteString("     Anything changed since the upgrade is lost if you restore that backup.\n")
 	return b.String()
 }
+
+// ExitPathRefused is the exit status when the database was last run by a
+// release from which this binary is not a supported jump. Nothing is migrated.
+const ExitPathRefused = 79

@@ -23,7 +23,7 @@ const (
 )
 
 var (
-	reportedVersion = "v0.6.0"
+	reportedVersion = "v1.2.0"
 	baseSchema      = "0"
 )
 

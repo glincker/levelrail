@@ -124,30 +124,38 @@ func (c *Client) DecideScopedPipelineApproval(ctx context.Context, s PipelineSco
 
 // RetryScopedPipelineJob re-runs one job and what depends on it.
 func (c *Client) RetryScopedPipelineJob(ctx context.Context, s PipelineScope, runID, job string) (PipelineJobsResult, error) {
-	return c.RetryPipelineJob(ctx, s.RunRef(), runID, job)
+	var out PipelineJobsResult
+	return out, c.do(ctx, http.MethodPost, s.path("pipeline-runs", runID, "jobs", job, "retry"), nil, &out)
 }
 
 // RerunFailedScopedPipelineRun re-runs every job of a run that did not succeed.
 func (c *Client) RerunFailedScopedPipelineRun(ctx context.Context, s PipelineScope, runID string) (PipelineJobsResult, error) {
-	return c.RerunFailedPipelineRun(ctx, s.RunRef(), runID)
+	var out PipelineJobsResult
+	return out, c.do(ctx, http.MethodPost, s.path("pipeline-runs", runID, "rerun")+"?failed=true", nil, &out)
 }
 
 // CancelScopedPipelineJob cancels one job and what depends on it.
 func (c *Client) CancelScopedPipelineJob(ctx context.Context, s PipelineScope, runID, job string) error {
-	return c.CancelPipelineJob(ctx, s.RunRef(), runID, job)
+	return c.do(ctx, http.MethodPost, s.path("pipeline-runs", runID, "jobs", job, "cancel"), nil, nil)
 }
 
 // DecideScopedPipelineRunHold releases or rejects a run held for approval.
 func (c *Client) DecideScopedPipelineRunHold(ctx context.Context, s PipelineScope, runID, decision string) error {
-	return c.DecidePipelineRunHold(ctx, s.RunRef(), runID, decision)
+	return c.do(ctx, http.MethodPost, s.path("pipeline-runs", runID, "hold"), map[string]string{"decision": decision}, nil)
 }
 
 // ListScopedPipelineRunArtifacts lists the artifacts a run stored.
 func (c *Client) ListScopedPipelineRunArtifacts(ctx context.Context, s PipelineScope, runID string) ([]PipelineArtifact, error) {
-	return c.ListPipelineRunArtifacts(ctx, s.RunRef(), runID)
+	var out []PipelineArtifact
+	return out, c.do(ctx, http.MethodGet, s.path("pipeline-runs", runID, "artifacts"), nil, &out)
 }
 
 // DownloadScopedPipelineArtifact streams one artifact into w, returning its size and sha256.
 func (c *Client) DownloadScopedPipelineArtifact(ctx context.Context, s PipelineScope, runID, artifactID string, w io.Writer) (int64, string, error) {
-	return c.DownloadPipelineArtifact(ctx, s.RunRef(), runID, artifactID, w)
+	return c.downloadPipelineArtifactAt(ctx, s.path("pipeline-runs", runID, "artifacts", artifactID, "download"), w)
+}
+
+// StreamScopedPipelineRunEvents follows a scoped run's log and status stream.
+func (c *Client) StreamScopedPipelineRunEvents(ctx context.Context, s PipelineScope, id, job string, onEvent func(PipelineStreamEvent) error) error {
+	return c.streamPipelineRunEventsAt(ctx, s.path("pipeline-runs", id, "logs", "stream"), job, onEvent)
 }

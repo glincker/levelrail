@@ -97,6 +97,7 @@ Usage:
   levelrail-cli certs library versions <id> [flags]
   levelrail-cli certs library rollback <id> --version <n> [--dry-run] [--confirm-lost-hosts] [--no-swap-check] [flags]
   levelrail-cli certs library remove <id> [flags]
+  levelrail-cli certs library use-for-dashboard <id> [--domain <host>] [--dry-run] [--no-swap-check] [flags]
 
 Your own wildcard and internal CA certificates, served to every host they cover. Needs the root
 ability. Keys are read from files only.

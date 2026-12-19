@@ -94,3 +94,15 @@ func TestAgentProductionReadsDenied(t *testing.T) {
 		}
 	}
 }
+
+func TestAgentRefusedScopedPipelineReads(t *testing.T) {
+	rt, _ := newTestRouter(t)
+	rec := &store.APIToken{AgentID: "agt_x"}
+	base := "GET /api/v1/projects/{id}/scoped-pipeline-runs/{rid}"
+	for _, pattern := range []string{base + "/logs", base + "/logs/stream", base + "/artifacts", base + "/artifacts/{aid}/download"} {
+		req := agentRequest{Ability: AbilityRead, Method: "GET", Pattern: pattern}
+		if reason, err := rt.agentProductionRefusal(context.Background(), rec, req); err != nil || reason == "" {
+			t.Errorf("%q = %q, %v, want refusal", pattern, reason, err)
+		}
+	}
+}

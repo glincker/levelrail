@@ -153,5 +153,6 @@
       "server": "Server",
       "app": "App"
     }
-  }
+  },
+  "localNamesHint": "Local names such as levelrail.corp or app.lan work too: they get your own certificate or the internal CA, never a public one."
 }

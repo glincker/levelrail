@@ -13,6 +13,7 @@ WorkingDirectory=/var/lib/levelrail-data
 Environment=APP_DATA_DIR=/var/lib/levelrail-data
 Restart=on-failure
 RestartSec=5
+RestartPreventExitStatus=78 79
 NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectHome=yes

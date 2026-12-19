@@ -1857,7 +1857,7 @@ RESTART_POLICY_PATH="${DROPIN_DIR}/20-restart-policy.conf"
 write_restart_policy() {
 	mkdir -p "$DROPIN_DIR"
 	printf '%s\n' "# Written by install.sh. A binary older than the database exits 78 and must not be restarted." \
-		"[Service]" "RestartPreventExitStatus=78" >"$RESTART_POLICY_PATH"
+		"[Service]" "RestartPreventExitStatus=78 79" >"$RESTART_POLICY_PATH"
 }
 
 # write_protection keeps the kernel OOM killer away from the control plane and

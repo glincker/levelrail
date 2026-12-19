@@ -17,6 +17,7 @@ import { ApiError } from '../../lib/apiError'
 import {
   ownCertsQueryOptions,
   useRemoveOwnCert,
+  usedBy,
   type OwnCert,
 } from '../../queries/tlsLibrary'
 import { IssuerLogo } from './CertHubBadges'
@@ -30,6 +31,8 @@ import {
   RowMenu,
 } from './CertRowParts'
 import { CertTimeline } from './CertTimeline'
+import { CertUsedBy } from './CertUsedBy'
+import { DashboardCertAction } from './DashboardCertAction'
 import {
   ROW_CLASS,
   HEALTH_TONE,
@@ -50,16 +53,19 @@ const rowId = (id: string) => `own-cert-${id}`
 function CertRow({
   cert,
   warnDays,
+  dashboardHost,
   onAction,
 }: {
   cert: OwnCert
   warnDays: number | undefined
+  dashboardHost: string | undefined
   onAction: (action: Action, cert: OwnCert) => void
 }) {
   const { t, i18n } = useTranslation('ownCerts')
   const { t: tRotate } = useTranslation('certRotate')
   const hosts = cert.served_hosts ?? []
   const health = healthOf(cert.expired ? -1 : cert.days_left, warnDays)
+  const used = usedBy(cert, dashboardHost)
   return (
     <li id={rowId(cert.id)} tabIndex={-1} data-list-row className={ROW_CLASS}>
       <IssuerLogo issuer={cert.issuer} />
@@ -73,9 +79,17 @@ function CertRow({
         {hosts.length === 0 ? (
           <RowChip title={t('row.unusedHint')}>{t('row.unused')}</RowChip>
         ) : (
-          <RowChip tone="ok" title={hosts.join(', ')}>
-            {t('row.hosts', { count: hosts.length })}
-          </RowChip>
+          <CertUsedBy
+            hosts={hosts}
+            dashboardHost={dashboardHost}
+            label={
+              used.dashboard
+                ? used.apps > 0
+                  ? t('row.usedByDashboardApps', { count: used.apps })
+                  : t('row.usedByDashboard')
+                : t('row.usedByApps', { count: used.apps })
+            }
+          />
         )}
         {cert.active_version > 1 ? (
           <RowChip title={t('columns.version')}>v{cert.active_version}</RowChip>
@@ -92,6 +106,14 @@ function CertRow({
         date={formatDay(cert.not_after, i18n.language)}
       />
       <span className="ml-auto flex shrink-0 items-center gap-1">
+        {!used.dashboard && !cert.expired ? (
+          <DashboardCertAction
+            certId={cert.id}
+            certName={cert.name}
+            suggestedDomain={dashboardHost}
+            variant="ghost"
+          />
+        ) : null}
         <Button
           size="sm"
           variant={health === 'healthy' ? 'ghost' : 'outline'}
@@ -261,6 +283,7 @@ export function OwnCertPanel({
             >
               {visible.map((c) => (
                 <CertRow
+                  dashboardHost={list.data?.dashboard_host}
                   key={c.id}
                   cert={c}
                   warnDays={warnDays}

@@ -115,7 +115,7 @@ Run `upgrade-note` after replacing the file and before starting the service. It 
 
 ### Older binary refuses to start
 
-A binary older than the database exits with status 78 and prints which release last ran on the data and the exact commands to recover. The installer's unit adds `RestartPreventExitStatus=78`, so systemd does not restart-loop it. Nothing is modified: migrations only go forward.
+A binary older than the database exits with status 78 and prints which release last ran on the data and the exact commands to recover. The installer's unit adds `RestartPreventExitStatus=78 79`, so systemd does not restart-loop it. Exit 79 means a skipped release must run first (the message names it); containers should use `restart: on-failure:3`. Nothing is modified: migrations only go forward.
 
 Run the release it names (`LEVELRAIL_VERSION=vX.Y.Z ... install.sh upgrade`) or restore a backup taken by the older release.
 

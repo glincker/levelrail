@@ -16,17 +16,17 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	// creating or deleting a project has no fleet-level consequence.
 	mux.HandleFunc("GET /api/v1/projects", rt.requireAbility(AbilityRead, rt.handleListProjects))
 	mux.HandleFunc("POST /api/v1/projects", rt.requireAbility(AbilityWrite, rt.handleCreateProject))
-	mux.HandleFunc("GET /api/v1/projects/{id}", rt.requireAbility(AbilityRead, rt.handleGetProject))
-	mux.HandleFunc("PATCH /api/v1/projects/{id}", rt.requireAbility(AbilityWrite, rt.handleRenameProject))
-	mux.HandleFunc("DELETE /api/v1/projects/{id}", rt.requireAbility(AbilityWrite, rt.handleDeleteProject))
+	mux.HandleFunc("GET /api/v1/projects/{id}", rt.requireAbility(AbilityRead, rt.requireProjectAccess(AbilityRead, rt.handleGetProject)))
+	mux.HandleFunc("PATCH /api/v1/projects/{id}", rt.requireAbility(AbilityWrite, rt.requireProjectAccess(AbilityWrite, rt.handleRenameProject)))
+	mux.HandleFunc("DELETE /api/v1/projects/{id}", rt.requireAbility(AbilityWrite, rt.requireProjectAccess(AbilityWrite, rt.handleDeleteProject)))
 	// Default environment per project (project_default_env.go): a create naming a project but no environment joins it.
-	mux.HandleFunc("PUT /api/v1/projects/{id}/default-environment", rt.requireAbility(AbilityWrite, rt.handleSetProjectDefaultEnvironment))
+	mux.HandleFunc("PUT /api/v1/projects/{id}/default-environment", rt.requireAbility(AbilityWrite, rt.requireProjectAccess(AbilityWrite, rt.handleSetProjectDefaultEnvironment)))
 	mux.HandleFunc("POST /api/v1/projects/default-environments/backfill", rt.requireAbility(AbilityWrite, rt.handleBackfillDefaultEnvironments))
 	// Bulk restart every app filed under this project (project_restart.go):
 	// AbilityDeploy, the same ability POST /api/v1/apps/{name}/restart
 	// itself uses, not AbilityWrite, since this triggers a real container
 	// recreation rather than an ordinary label edit.
-	mux.HandleFunc("POST /api/v1/projects/{id}/restart", rt.requireAbility(AbilityDeploy, rt.handleRestartProject))
+	mux.HandleFunc("POST /api/v1/projects/{id}/restart", rt.requireAbility(AbilityDeploy, rt.requireProjectAccess(AbilityDeploy, rt.handleRestartProject)))
 
 	// Stop/start (handleStopProject/handleStartProject's own doc
 	// comments): same AbilityDeploy tier as the per-app
@@ -34,8 +34,8 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	// of lifecycle action, applied to every app and database in the
 	// project at once. The handler then applies each resource's own route
 	// checks, so databases additionally need write:sensitive.
-	mux.HandleFunc("POST /api/v1/projects/{id}/stop", rt.requireAbility(AbilityDeploy, rt.handleStopProject))
-	mux.HandleFunc("POST /api/v1/projects/{id}/start", rt.requireAbility(AbilityDeploy, rt.handleStartProject))
+	mux.HandleFunc("POST /api/v1/projects/{id}/stop", rt.requireAbility(AbilityDeploy, rt.requireProjectAccess(AbilityDeploy, rt.handleStopProject)))
+	mux.HandleFunc("POST /api/v1/projects/{id}/start", rt.requireAbility(AbilityDeploy, rt.requireProjectAccess(AbilityDeploy, rt.handleStartProject)))
 
 	// Topology (topology.go): a read-only diagram-ready graph derived
 	// from this project's existing desired state, AbilityRead like the
@@ -45,35 +45,35 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	// list page.
 	// Compose export (project_export.go): AbilityReadSensitive since env is
 	// read; include_secrets is gated again on write:sensitive in the handler.
-	mux.HandleFunc("POST /api/v1/projects/{id}/clone", rt.requireAbility(AbilityWrite, rt.handleCloneProject))
+	mux.HandleFunc("POST /api/v1/projects/{id}/clone", rt.requireAbility(AbilityWrite, rt.requireProjectAccess(AbilityWrite, rt.handleCloneProject)))
 	rt.initProjectRestorePoints()
-	mux.HandleFunc("POST /api/v1/projects/{id}/restore-points", rt.requireAbility(AbilityWriteSensitive, rt.idempotent(rt.handleCreateRestorePoint)))
-	mux.HandleFunc("GET /api/v1/projects/{id}/restore-points", rt.requireAbility(AbilityRead, rt.handleListRestorePoints))
-	mux.HandleFunc("GET /api/v1/projects/{id}/restore-points/{pointId}", rt.requireAbility(AbilityRead, rt.handleGetRestorePoint))
-	mux.HandleFunc("POST /api/v1/projects/{id}/restore-points/{pointId}/restore", rt.requireAbility(AbilityRoot, rt.handleRestoreRestorePoint))
-	mux.HandleFunc("GET /api/v1/projects/{id}/restore-schedule", rt.requireAbility(AbilityRead, rt.handleGetRestoreSchedule))
-	mux.HandleFunc("PUT /api/v1/projects/{id}/restore-schedule", rt.requireAbility(AbilityWriteSensitive, rt.handlePutRestoreSchedule))
-	mux.HandleFunc("DELETE /api/v1/projects/{id}/restore-points/{pointId}", rt.requireAbility(AbilityWriteSensitive, rt.handleDeleteRestorePoint))
-	mux.HandleFunc("GET /api/v1/projects/{id}/export", rt.requireAbility(AbilityReadSensitive, rt.handleExportProject))
+	mux.HandleFunc("POST /api/v1/projects/{id}/restore-points", rt.requireAbility(AbilityWriteSensitive, rt.requireProjectAccess(AbilityWriteSensitive, rt.idempotent(rt.handleCreateRestorePoint))))
+	mux.HandleFunc("GET /api/v1/projects/{id}/restore-points", rt.requireAbility(AbilityRead, rt.requireProjectAccess(AbilityRead, rt.handleListRestorePoints)))
+	mux.HandleFunc("GET /api/v1/projects/{id}/restore-points/{pointId}", rt.requireAbility(AbilityRead, rt.requireProjectAccess(AbilityRead, rt.handleGetRestorePoint)))
+	mux.HandleFunc("POST /api/v1/projects/{id}/restore-points/{pointId}/restore", rt.requireAbility(AbilityRoot, rt.requireProjectAccess(AbilityRoot, rt.handleRestoreRestorePoint)))
+	mux.HandleFunc("GET /api/v1/projects/{id}/restore-schedule", rt.requireAbility(AbilityRead, rt.requireProjectAccess(AbilityRead, rt.handleGetRestoreSchedule)))
+	mux.HandleFunc("PUT /api/v1/projects/{id}/restore-schedule", rt.requireAbility(AbilityWriteSensitive, rt.requireProjectAccess(AbilityWriteSensitive, rt.handlePutRestoreSchedule)))
+	mux.HandleFunc("DELETE /api/v1/projects/{id}/restore-points/{pointId}", rt.requireAbility(AbilityWriteSensitive, rt.requireProjectAccess(AbilityWriteSensitive, rt.handleDeleteRestorePoint)))
+	mux.HandleFunc("GET /api/v1/projects/{id}/export", rt.requireAbility(AbilityReadSensitive, rt.requireProjectAccess(AbilityReadSensitive, rt.handleExportProject)))
 	// .lrx archive (project_transfer.go): write:sensitive, per-app and secret checks run in the handlers.
-	mux.HandleFunc("POST /api/v1/projects/{id}/export", rt.requireAbility(AbilityWriteSensitive, rt.handleExportProjectArchive))
+	mux.HandleFunc("POST /api/v1/projects/{id}/export", rt.requireAbility(AbilityWriteSensitive, rt.requireProjectAccess(AbilityWriteSensitive, rt.handleExportProjectArchive)))
 	mux.HandleFunc("POST /api/v1/projects/import/plan", rt.requireAbility(AbilityWriteSensitive, rt.handleImportProjectPlan))
 	mux.HandleFunc("POST /api/v1/projects/import", rt.requireAbility(AbilityWriteSensitive, rt.handleImportProject))
 	// Install wide topology graph, limited to resources the caller can read. format=json, mermaid or dot.
 	mux.HandleFunc("GET /api/v1/topology", rt.requireAbility(AbilityRead, rt.handleGetTopology))
 	// App to app calls seen in stored spans, limited to apps the caller can read.
 	mux.HandleFunc("GET /api/v1/service-map", rt.requireAbility(AbilityRead, rt.handleGetServiceMap))
-	mux.HandleFunc("GET /api/v1/projects/{id}/topology", rt.requireAbility(AbilityRead, rt.handleGetProjectTopology))
-	mux.HandleFunc("GET /api/v1/projects/{id}/apps", rt.requireAbility(AbilityRead, rt.handleListProjectApps))
+	mux.HandleFunc("GET /api/v1/projects/{id}/topology", rt.requireAbility(AbilityRead, rt.requireProjectAccess(AbilityRead, rt.handleGetProjectTopology)))
+	mux.HandleFunc("GET /api/v1/projects/{id}/apps", rt.requireAbility(AbilityRead, rt.requireProjectAccess(AbilityRead, rt.handleListProjectApps)))
 	// Per-user unapplied canvas changes (canvas_draft.go), stored with the caller's own preferences.
-	mux.HandleFunc("GET /api/v1/projects/{id}/canvas-draft", rt.requireAbility(AbilityRead, rt.handleGetCanvasDraft))
-	mux.HandleFunc("PUT /api/v1/projects/{id}/canvas-draft", rt.requireAbility(AbilityWrite, rt.handlePutCanvasDraft))
-	mux.HandleFunc("DELETE /api/v1/projects/{id}/canvas-draft", rt.requireAbility(AbilityWrite, rt.handleDeleteCanvasDraft))
+	mux.HandleFunc("GET /api/v1/projects/{id}/canvas-draft", rt.requireAbility(AbilityRead, rt.requireProjectAccess(AbilityRead, rt.handleGetCanvasDraft)))
+	mux.HandleFunc("PUT /api/v1/projects/{id}/canvas-draft", rt.requireAbility(AbilityWrite, rt.requireProjectAccess(AbilityWrite, rt.handlePutCanvasDraft)))
+	mux.HandleFunc("DELETE /api/v1/projects/{id}/canvas-draft", rt.requireAbility(AbilityWrite, rt.requireProjectAccess(AbilityWrite, rt.handleDeleteCanvasDraft)))
 	// Service graph and ordered deploy or rollback of the whole project (project_services.go): the plan is the default, apply runs it.
-	mux.HandleFunc("GET /api/v1/projects/{id}/services", rt.requireAbility(AbilityRead, rt.handleGetProjectServices))
-	mux.HandleFunc("POST /api/v1/projects/{id}/deploy", rt.requireAbility(AbilityWrite, rt.handleProjectDeploy))
-	mux.HandleFunc("POST /api/v1/projects/{id}/rollback", rt.requireAbility(AbilityWrite, rt.handleProjectRollback))
-	mux.HandleFunc("GET /api/v1/projects/{id}/databases", rt.requireAbility(AbilityRead, rt.handleListProjectDatabases))
+	mux.HandleFunc("GET /api/v1/projects/{id}/services", rt.requireAbility(AbilityRead, rt.requireProjectAccess(AbilityRead, rt.handleGetProjectServices)))
+	mux.HandleFunc("POST /api/v1/projects/{id}/deploy", rt.requireAbility(AbilityWrite, rt.requireProjectAccess(AbilityWrite, rt.handleProjectDeploy)))
+	mux.HandleFunc("POST /api/v1/projects/{id}/rollback", rt.requireAbility(AbilityWrite, rt.requireProjectAccess(AbilityWrite, rt.handleProjectRollback)))
+	mux.HandleFunc("GET /api/v1/projects/{id}/databases", rt.requireAbility(AbilityRead, rt.requireProjectAccess(AbilityRead, rt.handleListProjectDatabases)))
 
 	// Organizations (organizations.go): groups projects, same ordinary
 	// AbilityRead/AbilityWrite boundary as projects above.
@@ -93,7 +93,7 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/organizations/presets", rt.requireAbility(AbilityRead, rt.handleListOrganizationPresets))
 	mux.HandleFunc("GET /api/v1/organizations/{id}/summary", rt.requireAbility(AbilityRead, rt.handleGetOrganizationSummary))
 	mux.HandleFunc("GET /api/v1/organizations/{id}/activity", rt.requireAbility(AbilityRead, rt.handleListOrganizationActivity))
-	mux.HandleFunc("PUT /api/v1/projects/{id}/organization", rt.requireAbility(AbilityWrite, rt.handleSetProjectOrganization))
+	mux.HandleFunc("PUT /api/v1/projects/{id}/organization", rt.requireAbility(AbilityWrite, rt.requireProjectAccess(AbilityWrite, rt.handleSetProjectOrganization)))
 
 	// Shared env vars every project filed under this organization
 	// inherits (organization_env.go), the base layer beneath
@@ -116,12 +116,12 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	// Environments (environments.go): staging/production-style labels
 	// scoped to a project, tagged onto a service via its own app route.
 	mux.HandleFunc("GET /api/v1/projects/{id}/environments", rt.requireAbility(AbilityRead, rt.handleListEnvironments))
-	mux.HandleFunc("POST /api/v1/projects/{id}/environments", rt.requireAbility(AbilityWrite, rt.handleCreateEnvironment))
-	mux.HandleFunc("POST /api/v1/projects/{id}/environments/ladder", rt.requireAbility(AbilityWrite, rt.handleCreateEnvironmentLadder))
+	mux.HandleFunc("POST /api/v1/projects/{id}/environments", rt.requireAbility(AbilityWrite, rt.requireProjectAccess(AbilityWrite, rt.handleCreateEnvironment)))
+	mux.HandleFunc("POST /api/v1/projects/{id}/environments/ladder", rt.requireAbility(AbilityWrite, rt.requireProjectAccess(AbilityWrite, rt.handleCreateEnvironmentLadder)))
 	// Cross-environment env var drift check (environment_compare.go):
 	// resolved effective env vars for two of this project's environments,
 	// secret values always redacted.
-	mux.HandleFunc("GET /api/v1/projects/{id}/environments/compare", rt.requireAbility(AbilityRead, rt.handleCompareEnvironmentEnv))
+	mux.HandleFunc("GET /api/v1/projects/{id}/environments/compare", rt.requireAbility(AbilityRead, rt.requireProjectAccess(AbilityRead, rt.handleCompareEnvironmentEnv)))
 	mux.HandleFunc("PATCH /api/v1/environments/{id}", rt.requireAbility(AbilityWrite, rt.requireEnvironmentGrant(AbilityWrite, rt.handleUpdateEnvironment)))
 	mux.HandleFunc("DELETE /api/v1/environments/{id}", rt.requireAbility(AbilityWrite, rt.requireEnvironmentGrant(AbilityWrite, rt.handleDeleteEnvironment)))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/environment", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleSetAppEnvironment))
@@ -131,8 +131,8 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	// AbilityDeploy-gated like promote.go's own trigger route since it
 	// actually deploys real containers, not just database rows.
 	// Bulk promote (environment_promote.go): whole environment diff, then one request and one approval batch.
-	mux.HandleFunc("GET /api/v1/projects/{id}/environments/promote-preview", rt.requireAbility(AbilityRead, rt.handleEnvironmentPromotePreview))
-	mux.HandleFunc("POST /api/v1/projects/{id}/environments/promote", rt.requireAbility(AbilityDeploy, rt.idempotent(rt.handleEnvironmentPromote)))
+	mux.HandleFunc("GET /api/v1/projects/{id}/environments/promote-preview", rt.requireAbility(AbilityRead, rt.requireProjectAccess(AbilityRead, rt.handleEnvironmentPromotePreview)))
+	mux.HandleFunc("POST /api/v1/projects/{id}/environments/promote", rt.requireAbility(AbilityDeploy, rt.requireProjectAccess(AbilityDeploy, rt.idempotent(rt.handleEnvironmentPromote))))
 	// Promotion history and undo (environment_promotions.go).
 	mux.HandleFunc("GET /api/v1/environments/{id}/promotions", rt.requireAbility(AbilityRead, rt.requireEnvironmentGrant(AbilityRead, rt.handleListEnvironmentPromotions)))
 	mux.HandleFunc("POST /api/v1/environments/{id}/promotions/{promotionId}/undo", rt.requireAbility(AbilityDeploy, rt.requireEnvironmentGrant(AbilityDeploy, rt.idempotent(rt.handleUndoEnvironmentPromotion))))
@@ -195,17 +195,17 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	// Shared env vars every app filed under this project inherits
 	// (project_env.go): same AbilityRead/AbilityWrite boundary as the
 	// project CRUD routes just above.
-	mux.HandleFunc("GET /api/v1/projects/{id}/env", rt.requireAbility(AbilityRead, rt.handleGetProjectEnv))
-	mux.HandleFunc("PUT /api/v1/projects/{id}/env", rt.requireAbility(AbilityWrite, rt.handleSetProjectEnv))
+	mux.HandleFunc("GET /api/v1/projects/{id}/env", rt.requireAbility(AbilityRead, rt.requireProjectAccess(AbilityRead, rt.handleGetProjectEnv)))
+	mux.HandleFunc("PUT /api/v1/projects/{id}/env", rt.requireAbility(AbilityWrite, rt.requireProjectAccess(AbilityWrite, rt.handleSetProjectEnv)))
 
 	// Secret-backed shared env vars at the project tier, mirroring the
 	// organization/environment tiers' own four routes above.
-	mux.HandleFunc("GET /api/v1/projects/{id}/env/all", rt.requireAbility(AbilityRead, rt.handleListProjectEnvAll))
-	mux.HandleFunc("GET /api/v1/projects/{id}/env/usage", rt.requireAbility(AbilityRead, rt.handleProjectEnvUsage))
-	mux.HandleFunc("GET /api/v1/projects/{id}/env/secrets", rt.requireAbility(AbilityRead, rt.handleListProjectEnvSecretKeys))
-	mux.HandleFunc("PUT /api/v1/projects/{id}/env/secrets/{key}", rt.requireAbility(AbilityWrite, rt.handleSetProjectEnvSecret))
-	mux.HandleFunc("POST /api/v1/projects/{id}/env/secrets/{key}/rotate", rt.requireAbility(AbilityWriteSensitive, rt.handleRotateProjectEnvSecret))
-	mux.HandleFunc("DELETE /api/v1/projects/{id}/env/secrets/{key}", rt.requireAbility(AbilityWrite, rt.handleDeleteProjectEnvSecret))
+	mux.HandleFunc("GET /api/v1/projects/{id}/env/all", rt.requireAbility(AbilityRead, rt.requireProjectAccess(AbilityRead, rt.handleListProjectEnvAll)))
+	mux.HandleFunc("GET /api/v1/projects/{id}/env/usage", rt.requireAbility(AbilityRead, rt.requireProjectAccess(AbilityRead, rt.handleProjectEnvUsage)))
+	mux.HandleFunc("GET /api/v1/projects/{id}/env/secrets", rt.requireAbility(AbilityRead, rt.requireProjectAccess(AbilityRead, rt.handleListProjectEnvSecretKeys)))
+	mux.HandleFunc("PUT /api/v1/projects/{id}/env/secrets/{key}", rt.requireAbility(AbilityWrite, rt.requireProjectAccess(AbilityWrite, rt.handleSetProjectEnvSecret)))
+	mux.HandleFunc("POST /api/v1/projects/{id}/env/secrets/{key}/rotate", rt.requireAbility(AbilityWriteSensitive, rt.requireProjectAccess(AbilityWriteSensitive, rt.handleRotateProjectEnvSecret)))
+	mux.HandleFunc("DELETE /api/v1/projects/{id}/env/secrets/{key}", rt.requireAbility(AbilityWrite, rt.requireProjectAccess(AbilityWrite, rt.handleDeleteProjectEnvSecret)))
 
 	// Move an app or database into a project (project_id "" removes it): AbilityWrite, since
 	// project membership is an organizational edit, not infrastructure placement.

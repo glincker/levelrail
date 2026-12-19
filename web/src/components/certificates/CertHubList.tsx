@@ -122,6 +122,7 @@ function HubRow({
           type="button"
           tabIndex={-1}
           aria-hidden="true"
+          aria-label={t('certHub.openDetail', { domain })}
           onClick={() => {
             onOpen(domain)
           }}

@@ -170,6 +170,43 @@
     "hosts_other": "{{count}} hosts",
     "more": "Mais ações para {{name}}",
     "noMatch": "Nenhum certificado corresponde a este filtro.",
-    "listLabel": "Certificados enviados"
+    "listLabel": "Certificados enviados",
+    "usedByDashboard": "Painel",
+    "usedByDashboardApps_one": "Painel e {{count}} host de app",
+    "usedByApps_one": "{{count}} host de app",
+    "usedByDashboardApps_other": "Painel e {{count}} hosts de apps",
+    "usedByApps_other": "{{count}} hosts de apps"
+  },
+  "dashboard": {
+    "heading": "Certificado do painel",
+    "assign": "Usar no painel",
+    "assignLabel": "Usar {{name}} no painel",
+    "title": "Servir {{name}} no painel",
+    "description": "O host do painel deve ser um nome coberto por este certificado. Após a troca, um teste de handshake roda e desfaz se falhar.",
+    "confirm": "Usar certificado",
+    "pending": "Trocando",
+    "done": "{{name}} agora serve o painel em {{domain}}",
+    "hostLabel": "Host do painel",
+    "hostPlaceholder": "levelrail.corp.example",
+    "hostHint": "Deixe vazio para escolher um nome coberto.",
+    "sourceOwnNamed": "Certificado próprio: {{name}}",
+    "useSuggested": "Usar {{name}} para {{domain}}",
+    "useMine": "Usar meu certificado",
+    "source": {
+      "own_certificate": "Certificado próprio",
+      "app_upload": "Enviado para este host",
+      "automatic": "Automático (Let's Encrypt)",
+      "internal_ca": "CA interna",
+      "none": "Ainda sem domínio do painel"
+    },
+    "dismiss": "Dispensar sugestão",
+    "plainHttp": "Servido por HTTP simples: senhas trafegam sem criptografia.",
+    "internalCa": "Servido pela CA interna: navegadores avisam até confiarem na raiz.",
+    "addCert": "Envie seu certificado"
+  },
+  "usedBy": {
+    "open": "Ver hosts de {{label}}",
+    "title": "Hosts servidos",
+    "dashboard": "Painel"
   }
 }

@@ -40,6 +40,9 @@ type environmentLadderResult struct {
 func (rt *Router) handleCreateEnvironmentLadder(w http.ResponseWriter, r *http.Request) {
 	// ref: b92db2e031c7
 	projectID := r.PathValue("id")
+	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "project not found"), projectRef(projectID)) {
+		return
+	}
 	if _, err := rt.projects.GetProject(r.Context(), projectID); errors.Is(err, store.ErrProjectNotFound) {
 		writeError(w, http.StatusNotFound, "project not found")
 		return

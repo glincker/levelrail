@@ -22,6 +22,7 @@ const certsLibraryUsage = `Usage:
   %[1]s certs library versions <id> [flags]
   %[1]s certs library rollback <id> --version <n> [--dry-run] [--confirm-lost-hosts] [--no-swap-check] [flags]
   %[1]s certs library remove <id> [flags]
+  %[1]s certs library use-for-dashboard <id> [--domain <host>] [--dry-run] [--no-swap-check] [flags]
 
 Your own wildcard and internal CA certificates, served to every host they cover. Needs the root
 ability. Keys are read from files only.
@@ -34,12 +35,12 @@ const certsLibraryFileFlags = "  --cert-file string   PEM certificate, optionall
 const certsLibrarySwapFlags = "  --confirm-lost-hosts  go ahead even though some hosts stop being served\n" +
 	"  --no-swap-check       skip the TLS handshake check and automatic rollback\n"
 
-var certsLibraryVerbs = []string{"list", "get", "coverage", "validate", "add", "replace", "versions", "rollback", "remove"}
+var certsLibraryVerbs = []string{"list", "get", "coverage", "validate", "add", "replace", "versions", "rollback", "remove", "use-for-dashboard"}
 
 type certsLibraryOpts struct {
-	name, certFile, keyFile, chainFile string
-	version                            int
-	dryRun, confirmLost, noSwapCheck   bool
+	name, certFile, keyFile, chainFile, domain string
+	version                                    int
+	dryRun, confirmLost, noSwapCheck           bool
 }
 
 // swapCheck is nil unless the check is turned off, so the server default applies.
@@ -67,6 +68,8 @@ func runCertsLibrary(prog string, args []string, stdout, stderr io.Writer, looku
 		"add":      "  --name string        display name (default: the first name covered)\n" + certsLibraryFileFlags + "  --dry-run            report what would change without saving\n",
 		"replace":  certsLibraryFileFlags + "  --dry-run            report what would change without saving\n" + certsLibrarySwapFlags,
 		"rollback": "  --version int        kept version to serve again (required)\n  --dry-run            report what would change without saving\n" + certsLibrarySwapFlags,
+		"use-for-dashboard": "  --domain string      dashboard host to serve (default: a name the certificate covers)\n  --dry-run            check without saving\n" +
+			"  --no-swap-check      skip the TLS handshake check and automatic rollback\n",
 	}[verb]
 	usage := fmt.Sprintf(certsLibraryUsage, prog) + "\nFlags:\n" + flagHelp + commonFlagsHelp
 	c, code, ok := parseCLICall(prog, "certs library "+verb, usage, args[1:], stdout, stderr, lookupEnv, func(fs *flag.FlagSet) {
@@ -84,6 +87,10 @@ func runCertsLibrary(prog string, args []string, stdout, stderr io.Writer, looku
 		case "rollback":
 			fs.IntVar(&o.version, "version", 0, "version to serve again")
 			fs.BoolVar(&o.dryRun, "dry-run", false, "report what would change without saving")
+		case "use-for-dashboard":
+			fs.StringVar(&o.domain, "domain", "", "dashboard host to serve")
+			fs.BoolVar(&o.dryRun, "dry-run", false, "check without saving")
+			fs.BoolVar(&o.noSwapCheck, "no-swap-check", false, "skip the handshake check and automatic rollback")
 		}
 		if verb == "replace" || verb == "rollback" {
 			fs.BoolVar(&o.confirmLost, "confirm-lost-hosts", false, "go ahead even though some hosts stop being served")
@@ -117,6 +124,8 @@ func runCertsLibrary(prog string, args []string, stdout, stderr io.Writer, looku
 		return c.render(res, func() { printLibraryCert(c.stdout, res) })
 	case "versions":
 		return certsLibraryVersions(ctx, c, id)
+	case "use-for-dashboard":
+		return certsLibraryDashboard(ctx, c, id, o)
 	case "rollback":
 		if o.version < 1 {
 			return c.invalid("--version is required")
@@ -358,5 +367,24 @@ func certsLibraryVersions(ctx context.Context, c cliCall, id string) int {
 			}
 			_, _ = fmt.Fprintf(c.stdout, "%d  expires %s  %.16s%s\n", v.Version, v.NotAfter, v.Fingerprint, state)
 		}
+	})
+}
+
+func certsLibraryDashboard(ctx context.Context, c cliCall, id string, o certsLibraryOpts) int {
+	res, err := c.client.UseTLSLibraryForDashboard(ctx, id, apiclient.TLSDashboardCertRequest{
+		Domain: o.domain, DryRun: o.dryRun, SwapCheck: o.swapCheck()})
+	if err != nil {
+		return c.fail(fmt.Errorf("use certificate for the dashboard: %w", err))
+	}
+	return c.render(res, func() {
+		verb := "now serves"
+		if res.DryRun {
+			verb = "can serve"
+		}
+		_, _ = fmt.Fprintf(c.stdout, "%s %s the dashboard at %s\n", res.CertName, verb, res.Domain)
+		if res.PreviousDomain != "" && res.PreviousDomain != res.Domain {
+			_, _ = fmt.Fprintf(c.stdout, "dashboard host was %s\n", res.PreviousDomain)
+		}
+		printSwapCheck(c.stdout, apiclient.TLSLibraryCert{SwapCheck: res.SwapCheck, SwapWarning: res.SwapWarning})
 	})
 }

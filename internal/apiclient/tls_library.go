@@ -48,7 +48,8 @@ type TLSLibraryRollback struct {
 
 // TLSLibraryList mirrors internal/api's tlsLibraryListResponse.
 type TLSLibraryList struct {
-	Items []TLSLibraryCert `json:"items"`
+	Items         []TLSLibraryCert `json:"items"`
+	DashboardHost string           `json:"dashboard_host,omitempty"`
 }
 
 // TLSLibraryVersion mirrors internal/api's tlsLibraryVersionResource.
