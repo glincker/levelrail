@@ -62,6 +62,7 @@
       "wipe": "Apagar",
       "wipeTitle": "Apagar {{name}}",
       "wipeDescription": "Exclui todos os arquivos deste volume. O app precisa estar parado e os dados não podem ser recuperados sem um backup.",
+      "wipeOtherNodes": "Somente a cópia no nó onde este app roda é apagada. As cópias que sobraram em outros nós onde o app rodou antes não são removidas.",
       "wiping": "Apagando...",
       "wiped": "{{name}} foi apagado",
       "stepUp": "Confirme sua senha para apagar este volume.",

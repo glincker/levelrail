@@ -62,6 +62,7 @@
       "wipe": "Vider",
       "wipeTitle": "Vider {{name}}",
       "wipeDescription": "Supprime tous les fichiers de ce volume. L'app doit être arrêtée et les données sont irrécupérables sans sauvegarde.",
+      "wipeOtherNodes": "Seule la copie du nœud sur lequel cette app s'exécute est supprimée. Les copies restées sur d'autres nœuds où l'app a tourné auparavant ne sont pas supprimées.",
       "wiping": "Suppression...",
       "wiped": "{{name}} a été vidé",
       "stepUp": "Confirmez votre mot de passe pour vider ce volume.",

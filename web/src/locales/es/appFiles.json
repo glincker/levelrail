@@ -62,6 +62,7 @@
       "wipe": "Vaciar",
       "wipeTitle": "Vaciar {{name}}",
       "wipeDescription": "Borra todos los archivos de este volumen. La app debe estar detenida y los datos no se pueden recuperar sin una copia de seguridad.",
+      "wipeOtherNodes": "Solo se borra la copia del nodo donde se ejecuta esta app. Las copias que quedan en otros nodos donde la app se ejecutó antes no se eliminan.",
       "wiping": "Vaciando...",
       "wiped": "{{name}} se ha vaciado",
       "stepUp": "Confirma tu contraseña para vaciar este volumen.",

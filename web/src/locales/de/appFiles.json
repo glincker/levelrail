@@ -62,6 +62,7 @@
       "wipe": "Leeren",
       "wipeTitle": "{{name}} leeren",
       "wipeDescription": "Löscht alle Dateien in diesem Volume. Die App muss gestoppt sein, und die Daten sind ohne Backup nicht wiederherstellbar.",
+      "wipeOtherNodes": "Nur die Kopie auf dem Knoten, auf dem diese App läuft, wird gelöscht. Kopien, die auf anderen Knoten zurückbleiben, auf denen die App früher lief, werden nicht entfernt.",
       "wiping": "Wird geleert...",
       "wiped": "{{name}} wurde geleert",
       "stepUp": "Bestätige dein Passwort, um dieses Volume zu leeren.",
