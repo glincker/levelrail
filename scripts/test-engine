@@ -57,6 +57,10 @@ if [ -n "$go_files" ]; then
 	if [ -n "$guards" ]; then
 		step "guard tests" go test ./internal/api -short -run "^($guards)\$"
 	fi
+	# Telemetry metric names set the dashboard query count; the budget test skips under -short.
+	if printf '%s\n' "$go_files" | grep -q '^internal/telemetry/.*\.go$'; then
+		step "dashboard budget" go test ./internal/api -count=1 -run '^TestDashboardEndpointBudget$'
+	fi
 fi
 
 web_files="$(printf '%s\n' "$changed" | grep -E '^web/src/.*\.(ts|tsx)$' | grep -v routeTree.gen | sed 's#^web/##' || true)"
