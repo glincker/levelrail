@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -73,4 +74,61 @@ func TestProjectClone_ConfigOnlyNeverSecretsOrLiveDomains(t *testing.T) {
 	if !keys["STRIPE_KEY"] || !keys["API_TOKEN"] {
 		t.Fatalf("secret keys not listed: %+v", plan.SecretKeys)
 	}
+}
+
+func TestProjectClone_ApplyFollowsDenyRulesAndSecretReads(t *testing.T) {
+	t.Run("denied new name refuses the whole apply", func(t *testing.T) {
+		rt, db := newTestRouter(t)
+		cookie := loginTestSession(t, rt, db)
+		ctx := context.Background()
+		if err := db.SaveProject(ctx, store.Project{ID: "proj_d", Name: "sec-shop", CreatedAt: "2026-08-16T00:00:00Z"}); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "sec-web", Image: "acme/web:1", Port: 80}); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.UpdateServiceProject(ctx, "sec-web", "proj_d"); err != nil {
+			t.Fatal(err)
+		}
+		denySecApps(t, db)
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/projects/proj_d/clone", `{"name":"copy"}`))
+		if rec.Code != http.StatusForbidden {
+			t.Fatalf("apply = %d %s, want 403", rec.Code, rec.Body.String())
+		}
+		if list, _ := db.ListProjects(ctx); len(list) != 1 {
+			t.Fatalf("refused apply created a project: %d projects", len(list))
+		}
+		if _, err := db.GetDesiredService(ctx, "sec-web-copy"); !errors.Is(err, store.ErrServiceNotFound) {
+			t.Fatalf("app exists after a refused apply: %v", err)
+		}
+	})
+	t.Run("caller without read sensitive gets no registry credential", func(t *testing.T) {
+		rt, db := newTestRouter(t)
+		ctx := context.Background()
+		if err := db.SaveProject(ctx, store.Project{ID: "proj_r", Name: "shop", CreatedAt: "2026-08-16T00:00:00Z"}); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "web", Image: "acme/web:1", Port: 80, RegistryCredentialID: "cred_1"}); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.UpdateServiceProject(ctx, "web", "proj_r"); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.SaveAPIToken(ctx, store.APIToken{ID: "tok_pc", Name: "tok_pc", TokenHash: hashToken("project-clone-write"), Abilities: []string{AbilityRead, AbilityWrite}}); err != nil {
+			t.Fatal(err)
+		}
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, bearerRequest(http.MethodPost, "/api/v1/projects/proj_r/clone", `{"name":"shop-b","include":{"settings":true}}`, "project-clone-write"))
+		if rec.Code != http.StatusCreated {
+			t.Fatalf("apply = %d %s", rec.Code, rec.Body.String())
+		}
+		got, err := db.GetDesiredService(ctx, "web-copy")
+		if err != nil || got == nil {
+			t.Fatalf("clone app missing: %v", err)
+		}
+		if got.RegistryCredentialID != "" {
+			t.Fatal("clone kept the registry credential for a caller without read:sensitive")
+		}
+	})
 }

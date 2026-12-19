@@ -118,6 +118,12 @@ func (rt *Router) handleCloneProject(w http.ResponseWriter, r *http.Request) {
 	if !rt.policyGateNewApps(w, r, plan.services) {
 		return
 	}
+	// Refuse the whole apply on any denied name so nothing is created halfway.
+	for i := range plan.services {
+		if !rt.refuseDeniedNewName(w, r, plan.services[i].Name) {
+			return
+		}
+	}
 	if err := rt.applyProjectClone(r, plan); err != nil {
 		if errors.Is(err, errAppNameTaken) {
 			writeError(w, http.StatusConflict, err.Error())
@@ -186,6 +192,17 @@ func (rt *Router) buildProjectClonePlan(r *http.Request, src store.Project, req 
 	suffix := rt.clonePlaceholderSuffix(ctx)
 	for i := range svcs {
 		app, clone := cloneService(svcs[i], rename, req.Include, suffix, plan)
+		// Registry credentials and vault refs resolve to secrets: only a sensitive reader of the source keeps them.
+		if req.Include.Settings {
+			deniedSecret, derr := rt.firstDeniedRef(r, AbilityReadSensitive, []resourceRef{appRef(svcs[i].Name)})
+			if derr != nil {
+				rt.logger.Warn("api: clone project: secret read check failed", slog.String("error", derr.Error()))
+				return nil, http.StatusInternalServerError, "internal error"
+			}
+			if deniedSecret != nil {
+				stripCloneSecretRefs(&clone)
+			}
+		}
 		plan.Apps = append(plan.Apps, app)
 		plan.services = append(plan.services, clone)
 	}
