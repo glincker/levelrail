@@ -6,8 +6,9 @@ import {
   RocketGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
+import { useAccessSetup } from '../queries/accessSetup'
 import { useInstallTemplate } from '../queries/composeStack'
-import type { TemplateManifest } from '../types/compose'
+import type { TemplateEnvPrompt, TemplateManifest } from '../types/compose'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -34,16 +35,40 @@ export function TemplateInstallForm({
   const [protect, setProtect] = useState(false)
   const [targetId, setTargetId] = useState('')
 
+  const access = useAccessSetup()
+  const baseDomain = access.data?.current.apps_base_domain.trim() ?? ''
+
   const prompts = manifest.env ?? []
-  const asked = prompts.filter((p) => !p.generate)
   const generated = prompts.filter((p) => p.generate)
+  // Required first; optional prompts that already have a default go under Advanced.
+  const asked = prompts
+    .filter((p) => !p.generate)
+    .sort((a, b) => Number(!!b.required) - Number(!!a.required))
+  const main = asked.filter((p) => p.required || !p.default)
+  const advanced = asked.filter((p) => !p.required && p.default)
+
+  const slug = name || manifest.id
+  const defaultDomain = (service: string, index: number) =>
+    baseDomain
+      ? `${index === 0 ? slug : `${slug}-${service}`}.${baseDomain}`
+      : ''
+  const envValue = (p: TemplateEnvPrompt) => env[p.key] ?? p.default ?? ''
+  const domainValue = (service: string, index: number) =>
+    domains[service] ?? defaultDomain(service, index)
 
   const pick = (m: Record<string, string>) =>
     Object.fromEntries(Object.entries(m).filter(([, v]) => v.trim() !== ''))
   const input = () => ({
     name: name || undefined,
-    env: pick(env),
-    domains: pick(domains),
+    env: pick(Object.fromEntries(asked.map((p) => [p.key, envValue(p)]))),
+    domains: pick(
+      Object.fromEntries(
+        (manifest.domains ?? []).map((d, i) => [
+          d.service,
+          domainValue(d.service, i),
+        ]),
+      ),
+    ),
     protect: protect ? { target_id: targetId || undefined } : undefined,
   })
 
@@ -52,7 +77,7 @@ export function TemplateInstallForm({
       setError(t('install.nameHint'))
       return
     }
-    const missing = asked.find((p) => p.required && !p.default && !env[p.key])
+    const missing = asked.find((p) => p.required && !envValue(p).trim())
     if (missing) {
       setError(
         t('install.requiredMissing', { field: missing.label ?? missing.key }),
@@ -94,6 +119,24 @@ export function TemplateInstallForm({
     })
   }
 
+  const renderPrompt = (p: TemplateEnvPrompt) => (
+    <Field key={p.key}>
+      <FieldLabel htmlFor={`template-env-${p.key}`}>
+        {p.label ?? p.key}
+      </FieldLabel>
+      <Input
+        id={`template-env-${p.key}`}
+        type={p.secret ? 'password' : 'text'}
+        aria-required={p.required}
+        value={envValue(p)}
+        onChange={(e) => {
+          setEnv({ ...env, [p.key]: e.target.value })
+        }}
+      />
+      {p.description ? <FieldHint>{p.description}</FieldHint> : null}
+    </Field>
+  )
+
   return (
     <form
       className="space-y-4 rounded-lg border border-border bg-card p-4"
@@ -124,24 +167,15 @@ export function TemplateInstallForm({
         />
         <FieldHint>{t('install.nameHint')}</FieldHint>
       </Field>
-      {asked.map((p) => (
-        <Field key={p.key}>
-          <FieldLabel htmlFor={`template-env-${p.key}`}>
-            {p.label ?? p.key}
-          </FieldLabel>
-          <Input
-            id={`template-env-${p.key}`}
-            type={p.secret ? 'password' : 'text'}
-            placeholder={p.default}
-            aria-required={p.required && !p.default}
-            value={env[p.key] ?? ''}
-            onChange={(e) => {
-              setEnv({ ...env, [p.key]: e.target.value })
-            }}
-          />
-          {p.description ? <FieldHint>{p.description}</FieldHint> : null}
-        </Field>
-      ))}
+      {main.map(renderPrompt)}
+      {advanced.length ? (
+        <details className="group rounded-md border border-border px-3 py-2">
+          <summary className="cursor-pointer text-sm font-medium text-foreground">
+            {t('install.advanced', { count: advanced.length })}
+          </summary>
+          <div className="mt-3 space-y-4">{advanced.map(renderPrompt)}</div>
+        </details>
+      ) : null}
       {generated.length ? (
         <ul className="space-y-1">
           {generated.map((p) => (
@@ -162,7 +196,7 @@ export function TemplateInstallForm({
           ))}
         </ul>
       ) : null}
-      {(manifest.domains ?? []).map((d) => (
+      {(manifest.domains ?? []).map((d, i) => (
         <Field key={d.service}>
           <FieldLabel htmlFor={`template-domain-${d.service}`}>
             {t('install.domainLabel', { service: d.service, port: d.port })}
@@ -170,7 +204,7 @@ export function TemplateInstallForm({
           <Input
             id={`template-domain-${d.service}`}
             placeholder={t('install.domainPlaceholder')}
-            value={domains[d.service] ?? ''}
+            value={domainValue(d.service, i)}
             onChange={(e) => {
               setDomains({
                 ...domains,
