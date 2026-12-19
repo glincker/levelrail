@@ -1104,6 +1104,7 @@
     }
   },
   "promoteAll": {
-    "stepUpReason": "Die Freigabe der Übernahme nach {{app}} braucht eine kurze Bestätigung, dass Sie es sind."
+    "stepUpReason": "Die Freigabe der Übernahme nach {{app}} braucht eine kurze Bestätigung, dass Sie es sind.",
+    "contractWarning": "Env-Vertragswarnung: {{keys}}"
   }
 }

@@ -1133,6 +1133,7 @@
     "pending_other": "{{count}} 个等待审批",
     "batch": "批次 {{id}}",
     "approve": "批准批次",
-    "approved": "批次已批准"
+    "approved": "批次已批准",
+    "contractWarning": "环境变量契约警告:{{keys}}"
   }
 }

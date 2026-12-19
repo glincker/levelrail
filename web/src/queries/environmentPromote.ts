@@ -18,6 +18,7 @@ export interface PromoteAppPlan {
   status: PromoteAppStatus
   reason?: string
   sbom_url?: string
+  warnings?: string[]
 }
 
 export interface PromoteEnvDiff {

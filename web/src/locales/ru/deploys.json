@@ -1174,6 +1174,7 @@
     "pending_other": "{{count}} ожидают одобрения",
     "batch": "Пакет {{id}}",
     "approve": "Одобрить пакет",
-    "approved": "Пакет одобрен"
+    "approved": "Пакет одобрен",
+    "contractWarning": "Предупреждение контракта env: {{keys}}"
   }
 }

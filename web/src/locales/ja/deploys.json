@@ -1094,6 +1094,7 @@
     }
   },
   "promoteAll": {
-    "stepUpReason": "{{app}} へのプロモートを承認するには、本人確認が必要です。"
+    "stepUpReason": "{{app}} へのプロモートを承認するには、本人確認が必要です。",
+    "contractWarning": "環境変数コントラクトの警告: {{keys}}"
   }
 }

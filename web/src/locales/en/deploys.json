@@ -1146,6 +1146,7 @@
     "pending_other": "{{count}} awaiting approval",
     "batch": "Batch {{id}}",
     "approve": "Approve batch",
-    "approved": "Batch approved"
+    "approved": "Batch approved",
+    "contractWarning": "Env contract warning: {{keys}}"
   }
 }

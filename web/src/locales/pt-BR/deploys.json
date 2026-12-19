@@ -1153,6 +1153,7 @@
     "pending_other": "{{count}} aguardando aprovação",
     "batch": "Lote {{id}}",
     "approve": "Aprovar lote",
-    "approved": "Lote aprovado"
+    "approved": "Lote aprovado",
+    "contractWarning": "Aviso do contrato de env: {{keys}}"
   }
 }

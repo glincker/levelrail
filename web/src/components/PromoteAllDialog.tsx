@@ -20,11 +20,35 @@ import {
   promotePreviewQueryOptions,
   useApproveBatch,
   usePromoteEnvironment,
+  type PromoteAppPlan,
   type PromoteResult,
 } from '../queries/environmentPromote'
 import { isStepUpRequired } from '../queries/envProtection'
 import { useStepUpGate } from '../hooks/useStepUpGate'
 import { StepUpDialog } from './env/StepUpDialog'
+
+// Warnings are env contract key names only, never values.
+export function PromoteAllRow({ plan: a }: { plan: PromoteAppPlan }) {
+  const { t } = useTranslation('deploys')
+  return (
+    <li className="flex flex-wrap items-center gap-2">
+      <span className="font-mono text-xs">{a.source_app}</span>
+      <Badge variant="outline">{a.status}</Badge>
+      <span className="truncate font-mono text-xs text-muted-foreground">
+        {a.from_image || '(none)'} to {a.to_image || '(none)'}
+      </span>
+      {a.reason ? (
+        <span className="text-xs text-muted-foreground">{a.reason}</span>
+      ) : null}
+      {a.warnings && a.warnings.length > 0 ? (
+        <Badge variant="warning" className="font-mono">
+          {t('promoteAll.contractWarning', { keys: a.warnings.join(', ') })}
+        </Badge>
+      ) : null}
+      <PromoteSbomLink href={a.sbom_url} />
+    </li>
+  )
+}
 
 // Promotes every app of environment `from` into `to`. The preview is only
 // fetched while the dialog is open.
@@ -153,22 +177,10 @@ export function PromoteAllDialog({
             ) : (
               <ul className="max-h-60 space-y-1 overflow-auto text-sm">
                 {data.apps.map((a) => (
-                  <li
+                  <PromoteAllRow
                     key={`${a.source_app}-${a.target_app}`}
-                    className="flex flex-wrap items-center gap-2"
-                  >
-                    <span className="font-mono text-xs">{a.source_app}</span>
-                    <Badge variant="outline">{a.status}</Badge>
-                    <span className="truncate font-mono text-xs text-muted-foreground">
-                      {a.from_image || '(none)'} to {a.to_image || '(none)'}
-                    </span>
-                    {a.reason ? (
-                      <span className="text-xs text-muted-foreground">
-                        {a.reason}
-                      </span>
-                    ) : null}
-                    <PromoteSbomLink href={a.sbom_url} />
-                  </li>
+                    plan={a}
+                  />
                 ))}
               </ul>
             )}

@@ -1111,6 +1111,7 @@
     }
   },
   "promoteAll": {
-    "stepUpReason": "Approuver la promotion vers {{app}} demande une vérification rapide de votre identité."
+    "stepUpReason": "Approuver la promotion vers {{app}} demande une vérification rapide de votre identité.",
+    "contractWarning": "Avertissement du contrat env : {{keys}}"
   }
 }
