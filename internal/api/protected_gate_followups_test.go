@@ -482,9 +482,28 @@ func TestGatedBranchFreezeLookupFailureRecordsAttempt(t *testing.T) {
 }
 
 // After CI passes, an unreadable freeze rolls the head back and leaves a failed attempt the poller can retry past.
+// attemptAtRestoreStore records whether the failed attempt already existed when the head was put back.
+type attemptAtRestoreStore struct {
+	gitReliabilityStore
+	db       *store.DB
+	finished *bool
+}
+
+func (s attemptAtRestoreStore) NoteGitSourceHead(ctx context.Context, name, head string, at time.Time, webhook bool) error {
+	if all, err := s.db.ListDeployAttempts(ctx, name); err == nil {
+		for _, a := range all {
+			if a.Status == store.DeployAttemptStatusFailed && strings.Contains(a.Error, "freeze could not be checked") {
+				*s.finished = true
+			}
+		}
+	}
+	return s.gitReliabilityStore.NoteGitSourceHead(ctx, name, head, at, webhook)
+}
+
 func TestDeployGatedPushFreezeLookupFailureRollsBackHead(t *testing.T) {
 	rt, db, _ := freezeHeldGitRouter(t)
-	rt.gitRel = db
+	var finishedBeforeRestore bool
+	rt.gitRel = attemptAtRestoreStore{gitReliabilityStore: db, db: db, finished: &finishedBeforeRestore}
 	ctx := context.Background()
 	prev, next := strings.Repeat("1", 40), strings.Repeat("2", 40)
 	if err := db.NoteGitSourceHead(ctx, "web", next, time.Now(), true); err != nil {
@@ -495,6 +514,9 @@ func TestDeployGatedPushFreezeLookupFailureRollsBackHead(t *testing.T) {
 	rt.deployGatedPush(ctx, "web", gs, webhook.PushEvent{Ref: "refs/heads/main", Before: prev, After: next}, prev)
 	if rel, _ := db.GetGitSourceReliability(ctx, "web"); rel.LastSeenHead != prev {
 		t.Fatalf("head = %q, want rolled back to %q", rel.LastSeenHead, prev)
+	}
+	if !finishedBeforeRestore {
+		t.Fatal("head restored before the failed attempt was finished")
 	}
 	found := false
 	for _, a := range heldAttempts(t, db) {

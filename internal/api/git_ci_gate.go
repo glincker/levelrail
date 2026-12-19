@@ -691,11 +691,11 @@ func (rt *Router) tagPinner(name string, gs store.GitSource, tag string, pinned 
 func (rt *Router) deployGatedPush(ctx context.Context, name string, gs store.GitSource, ev webhook.PushEvent, prevHead string) {
 	if status, msg, handled := rt.admitGitPush(ctx, name, ev); handled {
 		if strings.HasPrefix(msg, freezeCheckFailedPrefix) {
-			// Put the head back so the poller retries, and leave a failed attempt for the operator.
+			// Record the attempt before restoring the head, so a poll in between never sees a pending commit and drops it.
+			rt.recordCIGateSkip(ctx, name, ev.After, "the deploy freeze could not be checked", store.DeployAttemptSourceWebhook)
 			if undo := rt.headRollback(name, gs, ev.Ref, ev.After, prevHead); undo != nil {
 				undo()
 			}
-			rt.recordCIGateSkip(ctx, name, ev.After, "the deploy freeze could not be checked", store.DeployAttemptSourceWebhook)
 		}
 		if status >= http.StatusBadRequest {
 			rt.logger.Warn("api: ci gate: gated push not admitted", slog.String("name", name), slog.Int("status", status), slog.String("message", msg))

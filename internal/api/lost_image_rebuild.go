@@ -122,12 +122,29 @@ func rebuildClaimed(ctx context.Context, events appEventStore, name, image strin
 	if err != nil {
 		return false, err
 	}
+	// Newest first, so a release marker newer than the claim frees it.
 	for _, e := range list {
 		if slices.Contains(e.Keys, image) {
-			return true, nil
+			return !slices.Contains(e.Keys, lostImageReleasedKey), nil
 		}
 	}
 	return false, nil
+}
+
+// lostImageReleasedKey marks an event that frees a claim; events have no delete, so a newer one supersedes it.
+const lostImageReleasedKey = "claim-released"
+
+func (rt *Router) releaseLostImageClaim(ctx context.Context, name, image string) {
+	events := rt.appEvents()
+	if events == nil {
+		return
+	}
+	if err := events.AddAppEvent(ctx, store.AppEvent{
+		AppName: name, Kind: store.AppEventImageRebuild, Actor: appEventActorSystem, Keys: []string{image, lostImageReleasedKey},
+		Title: "Rebuild claim released, the deploy freeze could not be checked",
+	}); err != nil {
+		rt.logger.Warn("api: lost image: release rebuild claim failed", slog.String("name", name), slog.String("error", err.Error()))
+	}
 }
 
 func pendingAttempt(attempts []store.DeployAttempt) (store.DeployAttempt, bool) {
@@ -229,6 +246,10 @@ func (rt *Router) enqueueLostImageRebuild(ctx context.Context, desired store.Des
 		Branch: built.Branch, Before: cursor.Before, CommitAt: cursor.CommitAt,
 	}
 	if held, msg := rt.holdIfFrozen(ctx, desired.Name, hr, built.Image, lostImageRebuildOrigin(built.Source)); held {
+		// An unreadable freeze must not burn the claim, so a later pass retries.
+		if strings.HasPrefix(msg, freezeCheckFailedPrefix) {
+			rt.releaseLostImageClaim(ctx, desired.Name, desired.Image)
+		}
 		return "A rebuild of commit " + short + " is " + strings.TrimSpace(msg)
 	}
 	if handled, _, msg := rt.holdIfProtected(ctx, desired.Name, hr, built.Image, built.Source, SystemApprovalActor); handled {
