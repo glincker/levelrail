@@ -15,12 +15,14 @@ var agentReadKeywords = regexp.MustCompile(`log|export|env|config|audit|backup|s
 
 func TestAgentReadRoutesClassified(t *testing.T) {
 	seen := map[string]bool{}
+	abilityOf := map[string]string{}
 	for _, route := range openAPIRoutes {
 		if route.Method != http.MethodGet {
 			continue
 		}
 		key := route.Method + " " + route.Path
 		seen[key] = true
+		abilityOf[key] = route.Ability
 		if readTarget(key) != "" {
 			continue
 		}
@@ -37,6 +39,11 @@ func TestAgentReadRoutesClassified(t *testing.T) {
 			if !seen[key] {
 				t.Errorf("%s is not a registered read route, remove it", key)
 			}
+		}
+	}
+	for key := range agentOpenReads {
+		if ab := abilityOf[key]; ab != "AbilityRead" && ab != "AbilityReadSensitive" && ab != "Public" {
+			t.Errorf("%s has ability %s, only read routes (or Public ones with their own access check) may be open to agents", key, ab)
 		}
 	}
 }

@@ -138,12 +138,12 @@ var agentRefusedReads = routeSet(
 
 // agentOpenReads are reviewed plain reads that stay open to an agent without production reach.
 var agentOpenReads = routeSet(
+	"GET /api/v1/alert-history",
 	"GET /api/v1/tls/trust/bundle.pem",
 	"GET /api/v1/fleet-audit",
 	"GET /api/v1/audit-log/anchor-key",
 	"GET /api/v1/deploy-policies/signers",
 	"GET /api/v1/ai/usage",
-	"GET /api/v1/alert-history",
 	"GET /api/v1/deploy-freezes",
 	"GET /api/v1/deploy-freezes/active",
 	"GET /api/v1/deploy-freezes/{id}",
@@ -166,7 +166,6 @@ var agentOpenReads = routeSet(
 	"GET /api/v1/backups/posture",
 	"GET /api/v1/backups/readiness",
 	"GET /api/v1/backups/protect/plan",
-	"GET /api/v1/cloudflare/protect/rollouts",
 	"GET /api/v1/cloudflare/zones/{zone}/dns",
 	"GET /api/v1/cloudflare/zones/{zone}/dns/export",
 	"GET /api/v1/cloudflare/tunnels",
@@ -262,7 +261,7 @@ var agentOpenReads = routeSet(
 	"GET /api/v1/updates/self-upgrade/plan",
 	"GET /api/v1/usage/report",
 	"GET /api/v2/databases",
-	// Dashboard-only reads: schedules, alert routing, previews, saved views, overviews and drain plans.
+	// Plain reads (schedules, alert routing, previews, views, overviews) that agents may read through MCP tools.
 	"GET /api/v1/alert-defaults",
 	"GET /api/v1/alert-defaults/cert-expiry/email",
 	"GET /api/v1/alert-defaults/digest-preview",
@@ -280,7 +279,6 @@ var agentOpenReads = routeSet(
 	"GET /api/v1/domains/{domain}/changes",
 	"GET /api/v1/health-presets",
 	"GET /api/v1/mobile/overview",
-	"GET /api/v1/nodes/{id}/drain-plan",
 	"GET /api/v1/oncall/schedules",
 	"GET /api/v1/oncall/schedules/{id}",
 	"GET /api/v1/preview-groups",
