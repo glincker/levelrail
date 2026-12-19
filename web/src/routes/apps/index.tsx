@@ -24,6 +24,7 @@ import {
   appPagesQueryOptions,
   appsSummaryQueryOptions,
 } from '../../queries/appPages'
+import { Card } from '@/components/ui/card'
 import { LoadMore } from '@/components/ui/load-more'
 import { staticSitesQueryOptions } from '../../queries/staticSites'
 import { RowSkeleton } from '../../components/AppRow'
@@ -514,12 +515,12 @@ function AppListPage() {
 
 function AppListRowsPending() {
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-card">
+    <Card className="gap-0 py-0">
       <ListHeader />
       {Array.from({ length: 6 }, (_, i) => (
         <RowSkeleton key={i} />
       ))}
-    </div>
+    </Card>
   )
 }
 
