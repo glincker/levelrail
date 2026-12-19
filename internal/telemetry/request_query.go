@@ -45,6 +45,7 @@ func requestPointAt(sums map[string]map[int64]float64, idx int64, ts time.Time, 
 		ErrorRate4xx:   sums[MetricHTTPResponses4xx][idx] / total,
 		ErrorRate5xx:   sums[MetricHTTPResponses5xx][idx] / total,
 		UpstreamErrors: sums[MetricHTTPUpstreamErrors][idx],
+		Waking:         sums[MetricHTTPWaking][idx],
 		P50Ms:          PercentileFromBuckets(buckets, 0.50),
 		P95Ms:          PercentileFromBuckets(buckets, 0.95),
 		P99Ms:          PercentileFromBuckets(buckets, 0.99),
@@ -89,6 +90,7 @@ type RequestSummary struct {
 	ErrorRate5xx   float64 `json:"error_rate_5xx"`
 	P95Ms          float64 `json:"p95_ms"`
 	UpstreamErrors float64 `json:"upstream_errors"`
+	Waking         float64 `json:"waking"`
 }
 
 // SummarizeRequests reduces the app's last window of traffic to one summary,
@@ -115,5 +117,6 @@ func SummarizeRequests(ctx context.Context, q MetricsQuerier, app string, window
 	sum.ErrorRate5xx = p.ErrorRate5xx
 	sum.P95Ms = p.P95Ms
 	sum.UpstreamErrors = p.UpstreamErrors
+	sum.Waking = p.Waking
 	return sum, err
 }

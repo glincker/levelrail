@@ -2440,6 +2440,9 @@
           "upstream_errors": {
             "type": "number"
           },
+          "waking": {
+            "type": "number"
+          },
           "window_seconds": {
             "type": "number"
           }
@@ -2452,7 +2455,8 @@
           "error_rate_4xx",
           "error_rate_5xx",
           "p95_ms",
-          "upstream_errors"
+          "upstream_errors",
+          "waking"
         ],
         "type": "object"
       },

@@ -47,7 +47,7 @@ export interface Schemas {
   "NodeSSHHostKeyResource": { "mismatch": boolean; "node_id"?: string; "pending"?: string; "pending_seen_at"?: string; "pending_type"?: string; "pinned": string; "provision_id"?: string };
   "PreviewCardResource": { "card"?: Schemas["CardMeta"]; "image_url"?: string; "reason"?: string; "state"?: string };
   "PublishedPort": { "bind"?: string; "container_port": number; "host_port": number; "protocol": string };
-  "RequestSummary": { "error_rate_4xx": number; "error_rate_5xx": number; "has_traffic": boolean; "p95_ms": number; "rate_per_sec": number; "requests": number; "upstream_errors": number; "window_seconds": number };
+  "RequestSummary": { "error_rate_4xx": number; "error_rate_5xx": number; "has_traffic": boolean; "p95_ms": number; "rate_per_sec": number; "requests": number; "upstream_errors": number; "waking": number; "window_seconds": number };
   "RetryResource": { "attempt": number; "code": string; "max": number; "next_at"?: string };
   "ServedCertificateResource": { "issuer"?: string; "not_after": string; "status": string };
   "ServiceEgressAllow": { "host": string; "port": number; "port_end"?: number };
