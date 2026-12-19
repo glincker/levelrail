@@ -68,7 +68,10 @@ export function PurgeScopePicker({
               />
               <span
                 aria-hidden="true"
-                className="absolute top-2 right-2 size-1.5 rounded-full bg-state-accent opacity-0 peer-checked:opacity-100"
+                className={cn(
+                  'absolute top-2 right-2 size-1.5 rounded-full opacity-0 peer-checked:opacity-100',
+                  destructive ? 'bg-tone-danger' : 'bg-state-accent',
+                )}
               />
               <span
                 className={cn(
@@ -78,7 +81,7 @@ export function PurgeScopePicker({
               >
                 {icon}
               </span>
-              <span className="min-w-0 space-y-0.5">
+              <span className="min-w-0 space-y-0.5 pr-4">
                 <span className="block text-sm font-medium">
                   {t(`purge.scope.${scope}.title`)}
                 </span>
