@@ -159,6 +159,7 @@ func (rt *Router) Handler() http.Handler {
 	h = rt.tokenNetworkMiddleware(h)
 	h = conditionalGetMiddleware(rt.conditionalGetEnabled, rt.conditionalGetMaxBytes, h)
 	h = loadShedMiddleware(&rt.loadShed, rt.shedLimitsNow, rt.requestAuthenticated)(h)
+	h = authMemoMiddleware(h)
 	h = rt.serverTimingMiddleware(h)
 	h = compressMiddleware(h)
 	h = csrfOriginMiddleware(h)
