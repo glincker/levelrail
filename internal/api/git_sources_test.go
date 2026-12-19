@@ -9,7 +9,9 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
+	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -61,6 +63,13 @@ func (f *fakeGitSourceSecrets) Exists(_ context.Context, serviceName, envKey str
 	}
 	_, ok := f.values[serviceName][envKey]
 	return ok, nil
+}
+
+func (f *fakeGitSourceSecrets) DeleteValue(_ context.Context, serviceName, envKey string) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	delete(f.values[serviceName], envKey)
+	return nil
 }
 
 func newTestRouterWithGitSourceSecrets(t *testing.T, secrets GitSourceSecrets) (*Router, *store.DB) {
@@ -885,5 +894,62 @@ func TestHandleSetGitSource_RefusesForeignRegistryCredential(t *testing.T) {
 	rt.Handler().ServeHTTP(rec, req)
 	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "registry_credential_not_found") {
 		t.Fatalf("status = %d body %s, want the unknown-credential answer", rec.Code, rec.Body.String())
+	}
+}
+
+func gitSourceBindMountBody(hostPath string) string {
+	return `{"repo_url":"https://example.com/org/app.git","services":{"web":{"build":{"type":"dockerfile","path":"./Dockerfile"},"port":3000,"volumes":[{"hostPath":"` + hostPath + `","path":"/data"}]}}}`
+}
+
+func TestHandleSetGitSource_BindMountNeedsRootAndValidPath(t *testing.T) {
+	rt, db := newTestRouterWithGitSourceSecrets(t, newFakeGitSourceSecrets())
+	seedApp(t, db, "web")
+
+	const plaintext = "deploy-scoped-token" //nolint:gosec // fake fixture, not a real credential
+	if err := db.SaveAPIToken(context.Background(), store.APIToken{
+		ID: "tok_deploy", Name: "deployer", TokenHash: hashToken(plaintext), Abilities: []string{AbilityDeploy}, CreatedAt: time.Now(),
+	}); err != nil {
+		t.Fatalf("seed token: %v", err)
+	}
+	req := httptest.NewRequest(http.MethodPut, "/api/v1/apps/web/git-source", strings.NewReader(gitSourceBindMountBody("/srv/data")))
+	req.Header.Set("Authorization", "Bearer "+plaintext)
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, req)
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("non-root status = %d, want 403; body = %s", rec.Code, rec.Body.String())
+	}
+
+	cookie := loginTestSession(t, rt, db)
+	rec = httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPut, "/api/v1/apps/web/git-source", gitSourceBindMountBody("relative/dir")))
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("root with bad path status = %d, want 400; body = %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestConnectGitSource_RepoChangeDropsSavedToken(t *testing.T) {
+	secrets := newFakeGitSourceSecrets()
+	rt, db := newTestRouterWithGitSourceSecrets(t, secrets)
+	seedApp(t, db, "web")
+	ctx := context.Background()
+	p := connectGitSourceParams{RepoURL: "https://example.com/org/app.git", Branch: "main", BuildType: spec.BuildDockerfile, Token: "tok-old"}
+	if _, err := rt.connectGitSource(ctx, "web", p); err != nil {
+		t.Fatalf("connect: %v", err)
+	}
+
+	p.Token = ""
+	if _, err := rt.connectGitSource(ctx, "web", p); err != nil {
+		t.Fatalf("reconnect same url: %v", err)
+	}
+	if got := rt.storedGitSourceToken(ctx, "web", p.RepoURL); got != "tok-old" {
+		t.Fatalf("same URL token = %q, want it kept", got)
+	}
+
+	p.RepoURL = "https://other.example.net/org/app.git"
+	if _, err := rt.connectGitSource(ctx, "web", p); err != nil {
+		t.Fatalf("reconnect new url: %v", err)
+	}
+	if got := rt.storedGitSourceToken(ctx, "web", p.RepoURL); got != "" {
+		t.Fatalf("token after repo change = %q, want none", got)
 	}
 }

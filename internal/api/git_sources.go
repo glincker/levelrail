@@ -17,6 +17,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/gitsshkey"
 
+	"github.com/glincker/levelrail/internal/bindmount"
 	"github.com/glincker/levelrail/internal/build"
 	"github.com/glincker/levelrail/internal/experimental"
 	"github.com/glincker/levelrail/internal/spec"
@@ -359,6 +360,22 @@ func validateAdditionalServices(name string, additional map[string]store.GitSour
 	return out, nil
 }
 
+// validateGitSourceBindMounts applies the same host path rules a direct deploy
+// gets, since a push later deploys these services without another check.
+func validateGitSourceBindMounts(services map[string]spec.Service) error {
+	for _, svc := range services {
+		for _, v := range svc.Volumes {
+			if v.HostPath == "" {
+				continue
+			}
+			if err := bindmount.ValidateHostPath(v.HostPath); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
 // validateGitSourceServices rejects services alongside a non-empty
 // additional, since routing a push through both DeploySpec's fan-out and
 // the AdditionalServices walk for the same push would double-deploy
@@ -669,6 +686,16 @@ func (rt *Router) handleSetGitSource(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	if deploySpecHasBindMount(req.Services) {
+		if !rt.callerHasAbility(r, AbilityRoot) {
+			writeError(w, http.StatusForbidden, "one or more services declare a bind mount, which requires the root ability")
+			return
+		}
+		if err := validateGitSourceBindMounts(req.Services); err != nil {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+	}
 	if !rt.authorizeSpecDatabaseRefs(w, r, req.Services) {
 		return
 	}
@@ -814,6 +841,18 @@ func (rt *Router) connectGitSource(ctx context.Context, name string, p connectGi
 	triggerMode := p.TriggerMode
 	if triggerMode == "" {
 		triggerMode = spec.TriggerModePush
+	}
+	// A new repository host must never receive the credential saved for the old one.
+	if !creating && prev != nil && p.Token == "" && !sameRepoURL(prev.RepoURL, p.RepoURL) {
+		del, ok := rt.gitSourceSecrets.(sshKeyDeleter)
+		if !ok {
+			return connectGitSourceResult{}, errors.New("clear saved git credentials: secret store cannot delete values")
+		}
+		for _, k := range []string{gitSourceTokenKey, gitSSHHostKey} {
+			if err := del.DeleteValue(ctx, key, k); err != nil {
+				return connectGitSourceResult{}, fmt.Errorf("clear saved git credentials: %w", err)
+			}
+		}
 	}
 	// A team scoped repoint must not carry the connection's credential to another repository.
 	if !creating && prev != nil && prev.ConnectionID != "" && rt.gitConns != nil && !gitHubAppTokenAllowed(ctx) && !sameRepoURL(prev.RepoURL, p.RepoURL) {
