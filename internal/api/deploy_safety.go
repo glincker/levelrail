@@ -384,6 +384,10 @@ func (rt *Router) parkFreezeReleaseIfProtected(ctx context.Context, a store.Depl
 		if perr == nil {
 			sha, perr = resolveReleaseTagSHA(rt.gitAuthCtx(ctx, a.ServiceName, gs.RepoURL), gs.RepoURL, tag, token)
 		}
+		if errors.Is(perr, errReleaseTagNotFound) {
+			// A deleted tag never comes back, so deferring would retry it forever.
+			return fmt.Errorf("the release tag %q no longer exists, so the deploy cannot be approved", tag)
+		}
 		if perr != nil || !gitSHAPattern.MatchString(sha) {
 			return fmt.Errorf("%w: the release tag could not be pinned to a commit for approval", deploy.ErrDeferred)
 		}

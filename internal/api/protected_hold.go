@@ -251,6 +251,9 @@ func (rt *Router) pinBranchSHA(ctx context.Context, name, branch string) (string
 // resolveTagSHAFunc is a seam so tests need no network.
 type resolveTagSHAFunc func(ctx context.Context, repoURL, tag, token string) (string, error)
 
+// errReleaseTagNotFound separates a deleted tag from a transient lookup failure.
+var errReleaseTagNotFound = errors.New("tag not found")
+
 var resolveTagSHA resolveTagSHAFunc = resolveRemoteTagSHA
 
 // resolveRemoteTagSHA returns the commit a tag points at, peeling annotated tags.
@@ -275,7 +278,7 @@ func resolveRemoteTagSHA(ctx context.Context, repoURL, tag, token string) (strin
 		}
 	}
 	if plain == "" {
-		return "", fmt.Errorf("tag %q not found", tag)
+		return "", fmt.Errorf("%w: %q", errReleaseTagNotFound, tag)
 	}
 	return plain, nil
 }
