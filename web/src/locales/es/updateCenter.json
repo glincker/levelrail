@@ -54,5 +54,13 @@
   "error": {
     "title": "No se pudieron cargar las actualizaciones",
     "retry": "Reintentar"
+  },
+  "checkNow": "Comprobar ahora",
+  "checking": "Comprobando",
+  "learnMore": "Más información",
+  "upToDate": {
+    "title": "Todo al día",
+    "description": "No hay nada pendiente de actualizar.",
+    "checked": "Todo al día. Última comprobación {{when}}."
   }
 }

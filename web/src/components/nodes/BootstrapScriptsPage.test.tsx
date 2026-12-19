@@ -98,7 +98,11 @@ describe('BootstrapScriptsPage', () => {
     root.value = false
     renderPage()
     expect(await screen.findByText('install-agent')).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'New script' })).toBeNull()
+    expect(
+      screen
+        .getByRole('button', { name: 'New script' })
+        .hasAttribute('disabled'),
+    ).toBe(true)
     expect(screen.queryByRole('button', { name: /^Delete / })).toBeNull()
     expect(screen.getByText(/Only a root account/)).toBeTruthy()
   })

@@ -54,5 +54,13 @@
   "error": {
     "title": "Could not load updates",
     "retry": "Retry"
+  },
+  "checkNow": "Check now",
+  "checking": "Checking",
+  "learnMore": "Learn more",
+  "upToDate": {
+    "title": "All up to date",
+    "description": "Nothing is waiting to be updated.",
+    "checked": "All up to date. Last checked {{when}}."
   }
 }

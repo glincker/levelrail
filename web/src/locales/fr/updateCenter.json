@@ -54,5 +54,13 @@
   "error": {
     "title": "Impossible de charger les mises à jour",
     "retry": "Réessayer"
+  },
+  "checkNow": "Vérifier maintenant",
+  "checking": "Vérification",
+  "learnMore": "En savoir plus",
+  "upToDate": {
+    "title": "Tout est à jour",
+    "description": "Aucune mise à jour en attente.",
+    "checked": "Tout est à jour. Dernière vérification {{when}}."
   }
 }

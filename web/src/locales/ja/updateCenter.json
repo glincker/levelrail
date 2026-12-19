@@ -54,5 +54,13 @@
   "error": {
     "title": "更新を読み込めませんでした",
     "retry": "再試行"
+  },
+  "checkNow": "今すぐ確認",
+  "checking": "確認中",
+  "learnMore": "詳しく見る",
+  "upToDate": {
+    "title": "すべて最新です",
+    "description": "更新待ちの項目はありません。",
+    "checked": "すべて最新です。最終確認 {{when}}。"
   }
 }
