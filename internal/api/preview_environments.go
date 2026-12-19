@@ -583,6 +583,16 @@ func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName s
 		return "", false, err
 	}
 	defer release()
+	admittedNames := make(map[string]bool, len(keys))
+	for _, k := range keys {
+		admittedNames[previewName+"-"+k] = true
+	}
+	var extraUnlocks []func()
+	defer func() {
+		for i := len(extraUnlocks) - 1; i >= 0; i-- {
+			extraUnlocks[i]()
+		}
+	}()
 
 	ctx, err = rt.previewSignatureScope(ctx, appName, appName+"-"+primaryKey)
 	if err != nil {
@@ -590,6 +600,30 @@ func (rt *Router) deployPreviewMulti(ctx context.Context, appName, previewName s
 	}
 	outcomes, err := rt.builder.DeploySpec(ctx, deploy.MultiRequest{
 		AppName: previewName, Services: services, SourceDir: sourceDir, CommitSHA: headSHA, ImageRepoBase: previewName, Preview: true, PreviewParent: appName, ProjectID: rt.ownerProjectOfApp(ctx, appName),
+		// Names are re-admitted after expansion; sizing of expanded names is TC-192.
+		CheckServices: func(cctx context.Context, names []string) error {
+			sorted := append([]string(nil), names...)
+			sort.Strings(sorted)
+			members := map[string]bool{}
+			if existing, lerr := rt.appGroups.ListServicesByApp(cctx, previewName); lerr == nil {
+				for _, m := range existing {
+					members[m.Name] = true
+				}
+			}
+			for _, n := range sorted {
+				if admittedNames[n] {
+					continue
+				}
+				extraUnlocks = append(extraUnlocks, lockAppName(n))
+				if members[n] {
+					continue
+				}
+				if ferr := rt.appNameFree(withPreviewSystem(cctx), n); ferr != nil {
+					return fmt.Errorf("preview service name %q: %w", n, ferr)
+				}
+			}
+			return nil
+		},
 	}, nil)
 	if err != nil {
 		return "", false, err
