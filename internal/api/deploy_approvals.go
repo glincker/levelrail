@@ -395,6 +395,38 @@ func (rt *Router) approvalHuman(ctx context.Context, actorType, actorID string) 
 	}
 }
 
+const requesterLostDeployReason = "the person who requested this deploy no longer has deploy access to the app, so it was not run"
+
+// requesterMayStillDeploy rechecks a user or token requester at release time, so access
+// removed while a deploy waited is honoured. Other requester types are not rechecked here.
+func (rt *Router) requesterMayStillDeploy(ctx context.Context, service, reqType, reqID string) (bool, error) {
+	if reqType != store.PrincipalTypeUser && reqType != store.PrincipalTypeToken {
+		return true, nil
+	}
+	if reqID == "" || rt.apps == nil {
+		return true, nil
+	}
+	svc, err := rt.apps.GetDesiredService(ctx, service)
+	if errors.Is(err, store.ErrServiceNotFound) {
+		return true, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("load app for requester recheck: %w", err)
+	}
+	// A purged token or deleted user has no live grant to recheck; existing flows let a person decide those.
+	if reqType == store.PrincipalTypeToken {
+		if _, err := rt.tokens.GetAPITokenByID(ctx, reqID); errors.Is(err, store.ErrAPITokenNotFound) {
+			return true, nil
+		}
+	} else if rt.auth != nil {
+		if _, err := rt.auth.GetUserByID(ctx, reqID); errors.Is(err, store.ErrUserNotFound) {
+			return true, nil
+		}
+	}
+	s := store.AppAutoPromote{AppName: service, TargetApp: service, EnabledByType: reqType, EnabledByID: reqID}
+	return rt.autoPromoteAllowed(ctx, s, svc.EnvironmentID)
+}
+
 // loadDecidableApproval is loadDecidableApprovalAs for a session/token
 // caller: resolves the decider from r first (rt.currentActor), writing
 // its own 401/404/409/403/500 response and returning ok=false on any
@@ -552,6 +584,17 @@ func (rt *Router) releaseApprovalClaim(ctx context.Context, id, claimedAt, why s
 func (rt *Router) applyClaimedApproval(ctx context.Context, a store.DeployApproval) (deployApprovalDecisionResponse, error) {
 	if a.Action == store.DeployApprovalActionAgentHold {
 		return rt.applyHeldAgentApproval(ctx, a)
+	}
+	if a.Action != store.DeployApprovalActionMoveApp && a.Action != store.DeployApprovalActionMoveDatabase &&
+		a.Action != store.DeployApprovalActionDeleteApp && a.Action != store.DeployApprovalActionRestoreApp {
+		ok, err := rt.requesterMayStillDeploy(ctx, a.ServiceName, a.RequestedByType, a.RequestedBy)
+		if err != nil {
+			return deployApprovalDecisionResponse{}, fmt.Errorf("api: approve deploy approval: %w", err)
+		}
+		if !ok {
+			rt.failAwaitingAttempt(ctx, a, requesterLostDeployReason)
+			return deployApprovalDecisionResponse{}, &deployApprovalDecisionError{http.StatusConflict, requesterLostDeployReason}
+		}
 	}
 	if a.Action == store.DeployApprovalActionMoveApp || a.Action == store.DeployApprovalActionMoveDatabase {
 		return rt.applyMoveApproval(ctx, a)
