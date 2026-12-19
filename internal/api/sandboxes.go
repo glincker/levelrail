@@ -539,28 +539,68 @@ func (rt *Router) buildSandboxApp(ctx context.Context, name, ref string) error {
 	return nil
 }
 
+// errSandboxKept marks a teardown that left protected pieces in place; the row stays so a later pass finishes once they are unprotected.
+var errSandboxKept = errors.New("sandbox kept")
+
+// sandboxBlock says why a sandbox app may not be removed, or "" when it may go. It needs no
+// request (the TTL sweeper has none) and a failed lookup blocks, so it never fails open.
+func (rt *Router) sandboxBlock(ctx context.Context, svc store.DesiredService) string {
+	if st, ok := rt.apps.(appProtectionStore); ok {
+		p, err := st.GetAppProtection(ctx, svc.Name)
+		if err != nil {
+			return "could not check app protection: " + err.Error()
+		}
+		if p != nil {
+			return "app is protected: " + p.Reason
+		}
+	}
+	return ""
+}
+
 // teardownSandbox removes every app and the environment the sandbox created, then its row.
-// Missing pieces are skipped, so a repeat after a partial failure finishes the job.
+// Protected apps or a protected environment are kept and reported; missing pieces are skipped, so a repeat finishes the job.
 func (rt *Router) teardownSandbox(ctx context.Context, sb store.Sandbox) error {
 	st := rt.sandboxes()
 	if st == nil {
 		return errors.New("sandbox store unavailable")
 	}
-	var errs []error
+	var errs, kept []error
 	for _, app := range sb.Apps {
-		if _, err := rt.deleteApp(ctx, app); err != nil && !errors.Is(err, store.ErrServiceNotFound) {
+		_, err := rt.deleteAppGuarded(ctx, app, func(cur store.DesiredService) error {
+			if reason := rt.sandboxBlock(ctx, cur); reason != "" {
+				return fmt.Errorf("%w: app %q: %s", errSandboxKept, app, reason)
+			}
+			return nil
+		})
+		switch {
+		case err == nil, errors.Is(err, store.ErrServiceNotFound):
+		case errors.Is(err, errSandboxKept):
+			kept = append(kept, err)
+		default:
 			errs = append(errs, err)
 		}
 	}
-	if len(errs) == 0 && sb.EnvironmentID != "" {
-		if err := rt.environments.DeleteEnvironment(ctx, sb.EnvironmentID); err != nil && !errors.Is(err, store.ErrEnvironmentNotFound) {
-			errs = append(errs, err)
+	if len(errs) == 0 && len(kept) == 0 && sb.EnvironmentID != "" {
+		env, err := rt.environments.GetEnvironment(ctx, sb.EnvironmentID)
+		switch {
+		case errors.Is(err, store.ErrEnvironmentNotFound):
+		case err != nil:
+			errs = append(errs, fmt.Errorf("check environment protection: %w", err))
+		case env.Protected:
+			kept = append(kept, fmt.Errorf("%w: environment is protected: %s", errSandboxKept, hintDeleteProtected))
+		default:
+			if err := rt.environments.DeleteEnvironment(ctx, sb.EnvironmentID); err != nil && !errors.Is(err, store.ErrEnvironmentNotFound) {
+				errs = append(errs, err)
+			}
 		}
 	}
 	if len(errs) > 0 {
-		return errors.Join(errs...)
+		return errors.Join(append(errs, kept...)...)
 	}
 	rt.nudgeReconciler()
+	if len(kept) > 0 {
+		return errors.Join(kept...)
+	}
 	return st.DeleteSandbox(ctx, sb.ID)
 }
 
@@ -636,6 +676,10 @@ func (rt *Router) handleDeleteSandbox(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := rt.teardownSandbox(r.Context(), sb); err != nil {
+		if errors.Is(err, errSandboxKept) {
+			writeError(w, http.StatusConflict, err.Error())
+			return
+		}
 		rt.internalError(w, "api: sandbox: teardown failed", err, slog.String("id", sb.ID))
 		return
 	}

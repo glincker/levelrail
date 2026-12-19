@@ -158,3 +158,43 @@ func TestSandboxBuildsCommitRef(t *testing.T) {
 		t.Fatalf("sandbox app did not receive the git credential: %v %v", ok, err)
 	}
 }
+
+func TestSandboxTeardownKeepsProtected(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	ctx := context.Background()
+	if err := db.SaveProject(ctx, store.Project{ID: "proj_1", Name: "p", CreatedAt: "2026-09-01T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SaveEnvironment(ctx, store.Environment{ID: "env_sb", ProjectID: "proj_1", Name: "sandbox-k", CreatedAt: "2026-09-01T00:00:00Z"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, n := range []string{"sb-keep", "sb-go"} {
+		if err := db.SaveDesiredService(ctx, store.DesiredService{Name: n, Image: "levelrail/web:1", Port: 3000}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := db.SetAppProtection(ctx, "sb-keep", "pinned", "test"); err != nil {
+		t.Fatal(err)
+	}
+	sb := store.Sandbox{ID: "sbx_k", Name: "k", Kind: store.SandboxKind, EnvironmentID: "env_sb", Apps: []string{"sb-keep", "sb-go"}, Status: sandboxStatusReady, CreatedAt: 1, ExpiresAt: 2}
+	if err := db.SaveSandbox(ctx, sb); err != nil {
+		t.Fatal(err)
+	}
+	n, err := rt.SweepSandboxes(ctx, time.Now().Add(time.Hour))
+	if err != nil || n != 0 {
+		t.Fatalf("sweep = %d, %v; want 0 reaped", n, err)
+	}
+	if _, err := db.GetDesiredService(ctx, "sb-keep"); err != nil {
+		t.Fatalf("protected app was removed: %v", err)
+	}
+	if _, err := db.GetDesiredService(ctx, "sb-go"); err == nil {
+		t.Fatal("unprotected app should be removed")
+	}
+	if _, err := db.GetEnvironment(ctx, "env_sb"); err != nil {
+		t.Fatalf("environment removed with a blocked app: %v", err)
+	}
+	if _, err := db.GetSandbox(ctx, "sbx_k"); err != nil {
+		t.Fatalf("sandbox row dropped: %v", err)
+	}
+}
