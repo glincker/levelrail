@@ -4,9 +4,11 @@ import (
 	"bytes"
 	"context"
 	"crypto/tls"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -165,6 +167,9 @@ func runFunctionsVerb(prog, verb string, args []string, stdout, stderr io.Writer
 		if *routeDomain != "" && (*path == "/" || *path == "") {
 			return reportError(stdout, stderr, jsonOut, newValidationError("--domain needs --path below /, for example --path /hello"))
 		}
+		if code := preflightFunctionDeploy(ctx, client, *idle, stdout, stderr, jsonOut); code != exitOK {
+			return code
+		}
 		var code int
 		if *image == "" {
 			code = deployFunctionFromRepo(ctx, client, name, *port, *idle, envs, functionSourceFlags{repo: *repo, ref: *ref, dir: *dir, wait: *wait}, of, stdout, stderr, jsonOut)
@@ -201,6 +206,13 @@ func deployFunction(ctx context.Context, client *Client, name, image string, por
 		return exitUsage
 	}
 	app, err := client.CreateApp(ctx, appResource{Name: name, Image: image, Port: port, Env: envs})
+	var apiErr *apiclient.APIError
+	if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusConflict {
+		// A retry after a half-finished deploy: reuse the app when it is the same image.
+		if existing, gerr := client.GetApp(ctx, name); gerr == nil && existing.Image == image {
+			app, err = existing, nil
+		}
+	}
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("create function %q: %w", name, err))
 	}
@@ -293,4 +305,24 @@ func listFunctionInvocations(ctx context.Context, client *Client, name string, l
 			_, _ = fmt.Fprintf(stdout, "%-16s %s %-6s %-24s %d %6.0fms%s%s\n", inv.ID, inv.Time.Format(time.RFC3339), inv.Method, inv.Path, inv.Status, inv.DurationMs, cold, replay)
 		}
 	})
+}
+
+// preflightFunctionDeploy refuses a deploy that would stop half way: it checks the token abilities
+// and the server's idle bounds before anything is created. An unreadable answer lets the deploy go on.
+func preflightFunctionDeploy(ctx context.Context, client *Client, idle time.Duration, stdout, stderr io.Writer, jsonOut bool) int {
+	if who, err := client.Whoami(ctx); err == nil {
+		for _, need := range []string{"write", "deploy"} {
+			if !slices.Contains(who.Abilities, need) && !slices.Contains(who.Abilities, "root") {
+				return reportError(stdout, stderr, jsonOut, newValidationError("this token lacks the %q ability that functions deploy needs; nothing was created", need))
+			}
+		}
+	}
+	if fleet, err := client.ListSleepFleet(ctx); err == nil {
+		lim := fleet.IdleLimits
+		mins := int(idle / time.Minute)
+		if lim.MaxMinutes > 0 && (mins < lim.MinMinutes || mins > lim.MaxMinutes) {
+			return reportError(stdout, stderr, jsonOut, newValidationError("--idle must be between %dm and %dm on this server", lim.MinMinutes, lim.MaxMinutes))
+		}
+	}
+	return exitOK
 }

@@ -36,7 +36,7 @@ func (p envApplyRequest) empty() bool {
 // empty string when the plan is acceptable, else the reason.
 func validateEnvPlan(p envApplyRequest) string {
 	if p.empty() {
-		return "send at least one change"
+		return "send at least one change, or an empty body to apply the pending ones"
 	}
 	home := map[string]string{}
 	claim := func(k, kind string) string {

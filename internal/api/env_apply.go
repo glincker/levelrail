@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"log/slog"
 	"maps"
 	"net/http"
@@ -58,7 +59,16 @@ func (rt *Router) handleApplyEnvPlan(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req envApplyRequest
-	if !decodeReq(w, r, &req) {
+	// A completely empty body means "apply what is pending", the same as apply-pending.
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxDecodeBodyBytes)).Decode(&req); errors.Is(err, io.EOF) {
+		if !rt.callerHasAbility(r, AbilityDeploy) {
+			writeError(w, http.StatusForbidden, "applying pending changes needs the deploy ability")
+			return
+		}
+		rt.handleApplyPending(w, r)
+		return
+	} else if err != nil {
+		writeError(w, http.StatusBadRequest, msgInvalidRequestBody)
 		return
 	}
 	if msg := validateEnvPlan(req); msg != "" {

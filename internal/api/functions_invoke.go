@@ -33,6 +33,40 @@ type functionInputs struct {
 	once  sync.Once
 	store *functions.InputStore
 	lim   functions.InvokeLimits
+
+	obsMu    sync.Mutex
+	obsOrder []string
+	obs      map[string]invokeObservation
+}
+
+// invokeObservation is what a test call measured end to end, kept so the history can show the wake it waited through.
+type invokeObservation struct {
+	cold bool
+	ms   float64
+}
+
+func (rt *Router) observeInvoke(id string, cold bool, ms float64) {
+	_, lim := rt.functionInputStore()
+	fi := &rt.fnInputs
+	fi.obsMu.Lock()
+	defer fi.obsMu.Unlock()
+	if fi.obs == nil {
+		fi.obs = map[string]invokeObservation{}
+	}
+	fi.obs[id] = invokeObservation{cold: cold, ms: ms}
+	fi.obsOrder = append(fi.obsOrder, id)
+	for len(fi.obsOrder) > lim.InputEntries {
+		delete(fi.obs, fi.obsOrder[0])
+		fi.obsOrder = fi.obsOrder[1:]
+	}
+}
+
+func (rt *Router) invokeObserved(id string) (invokeObservation, bool) {
+	fi := &rt.fnInputs
+	fi.obsMu.Lock()
+	defer fi.obsMu.Unlock()
+	o, ok := fi.obs[id]
+	return o, ok
 }
 
 func (rt *Router) functionInputStore() (*functions.InputStore, functions.InvokeLimits) {
@@ -196,6 +230,7 @@ func (rt *Router) runFunctionInvoke(ctx context.Context, name, base string, in F
 		raw, res.BodyTruncated = raw[:lim.ResponseBytes], true
 	}
 	res.Body = strings.ToValidUTF8(string(raw), "�")
+	rt.observeInvoke(id, cold, res.DurationMs)
 	if rt.captureEnabled(ctx, name) {
 		inputs.Put(id, functions.Input{Function: name, Method: method, Path: path, Headers: sent, Body: in.Body, At: start})
 		res.Stored = true
@@ -358,6 +393,10 @@ func (rt *Router) handleListFunctionInvocations(w http.ResponseWriter, r *http.R
 	out := make([]FunctionInvocation, 0, len(recs))
 	for _, rec := range recs {
 		_, stored := inputs.Get(rec.RequestID)
+		if o, seen := rt.invokeObserved(rec.RequestID); seen {
+			rec.Cold = rec.Cold || o.cold
+			rec.Millis = max(rec.Millis, o.ms)
+		}
 		dur := time.Duration(rec.Millis * float64(time.Millisecond))
 		out = append(out, FunctionInvocation{
 			ID: rec.RequestID, Time: rec.Time, Method: rec.Method, Path: rec.Path, Status: rec.Status, DurationMs: rec.Millis,

@@ -189,6 +189,7 @@ type SleepFleet struct {
 	// AsleepSeconds7d is nil when the history could not be read.
 	AsleepSeconds7d *int64          `json:"asleep_seconds_7d"`
 	Apps            []SleepFleetApp `json:"apps"`
+	IdleLimits      SleepIdleLimits `json:"idle_limits"`
 }
 
 // ListSleepFleet calls GET /api/v1/sleep.

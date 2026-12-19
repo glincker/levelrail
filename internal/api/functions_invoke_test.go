@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -118,5 +119,28 @@ func TestFunctionRouteTransportDialsLocalIngressOnly(t *testing.T) {
 	}
 	if hits != 2 {
 		t.Errorf("local ingress hits = %d, want 2", hits)
+	}
+}
+
+type staticAccess struct{ recs []ingress.AccessRecord }
+
+func (s staticAccess) AppAccess(string, ingress.AccessFilter) []ingress.AccessRecord { return s.recs }
+
+func TestInvocationHistoryCarriesColdAndRealDurationOfInvoke(t *testing.T) {
+	rt, _ := newTestRouter(t)
+	rt.observeInvoke("req1", true, 1700)
+	rt.access = staticAccess{recs: []ingress.AccessRecord{{Time: time.Now(), RequestID: "req1", Status: 200, Millis: 1}}}
+	req := httptest.NewRequest(http.MethodGet, "/x", nil)
+	req.SetPathValue("name", "fn")
+	w := httptest.NewRecorder()
+	rt.handleListFunctionInvocations(w, req)
+	var body struct {
+		Invocations []FunctionInvocation `json:"invocations"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil || len(body.Invocations) != 1 {
+		t.Fatalf("body %q err %v", w.Body.String(), err)
+	}
+	if got := body.Invocations[0]; !got.ColdStart || got.DurationMs != 1700 {
+		t.Errorf("history = %+v, want cold at 1700ms", got)
 	}
 }
