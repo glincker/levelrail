@@ -258,9 +258,15 @@ type MetricsQuerier interface {
 const MinRequestStep = 15 * time.Second
 
 func requestMetricNames() []string {
+	return append(requestMetricNamesLean(), MetricHTTPWaking)
+}
+
+// requestMetricNamesLean omits the waking counter, for callers that never
+// show it, so a per app read costs one query fewer.
+func requestMetricNamesLean() []string {
 	names := []string{
 		MetricHTTPRequests, MetricHTTPResponses4xx, MetricHTTPResponses5xx,
-		MetricHTTPUpstreamErrors, MetricHTTPBytesIn, MetricHTTPBytesOut, MetricHTTPWaking,
+		MetricHTTPUpstreamErrors, MetricHTTPBytesIn, MetricHTTPBytesOut,
 	}
 	for i := 0; i < LatencyBucketCount; i++ {
 		names = append(names, LatencyBucketMetric(i))

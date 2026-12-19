@@ -131,7 +131,7 @@ type latestDeployActivitySource interface {
 func (rt *Router) requestOverviews(ctx context.Context, names []string) map[string]telemetry.RequestOverview {
 	defer timePhase(ctx, "telemetry_requests")()
 	load := func(ctx context.Context) (any, error) {
-		ov, err := telemetry.RequestOverviews(ctx, rt.telemetry, names, batchMetricsWindow, batchMetricsStep, time.Now())
+		ov, err := telemetry.RequestOverviewsLean(ctx, rt.telemetry, names, batchMetricsWindow, batchMetricsStep, time.Now())
 		if err != nil && len(ov) == 0 {
 			rt.logger.Warn("api: apps metrics: summaries unavailable", slog.String("error", err.Error()))
 		}

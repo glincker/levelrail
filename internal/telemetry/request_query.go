@@ -7,11 +7,11 @@ import (
 	"time"
 )
 
-func fetchRequestSums(ctx context.Context, q MetricsQuerier, app string, from, to time.Time, step time.Duration) (map[string]map[int64]float64, error) {
+func fetchRequestSums(ctx context.Context, q MetricsQuerier, app string, from, to time.Time, step time.Duration, metrics []string) (map[string]map[int64]float64, error) {
 	resourceID := "service:" + app
 	sums := make(map[string]map[int64]float64)
 	var firstErr error
-	for _, metric := range requestMetricNames() {
+	for _, metric := range metrics {
 		samples, err := q.QueryMetrics(ctx, resourceID, metric, from, to)
 		if err != nil && len(samples) == 0 {
 			return nil, fmt.Errorf("telemetry: query requests %s/%s: %w", app, metric, err)
@@ -58,10 +58,14 @@ func requestPointAt(sums map[string]map[int64]float64, idx int64, ts time.Time, 
 // step (at least MinRequestStep). Buckets with no traffic are omitted.
 // Counters are summed across sources, so a multi-node app merges correctly.
 func QueryRequests(ctx context.Context, q MetricsQuerier, app string, from, to time.Time, step time.Duration) ([]RequestPoint, error) {
+	return queryRequests(ctx, q, app, from, to, step, requestMetricNames())
+}
+
+func queryRequests(ctx context.Context, q MetricsQuerier, app string, from, to time.Time, step time.Duration, metrics []string) ([]RequestPoint, error) {
 	if step < MinRequestStep {
 		step = MinRequestStep
 	}
-	sums, err := fetchRequestSums(ctx, q, app, from, to, step)
+	sums, err := fetchRequestSums(ctx, q, app, from, to, step, metrics)
 	if sums == nil {
 		return nil, err
 	}
@@ -97,12 +101,16 @@ type RequestSummary struct {
 // the entry point auto-rollback and SLO features build on. A window with no
 // requests yields HasTraffic false and zero values.
 func SummarizeRequests(ctx context.Context, q MetricsQuerier, app string, window time.Duration, now time.Time) (RequestSummary, error) {
+	return summarizeRequests(ctx, q, app, window, now, requestMetricNames())
+}
+
+func summarizeRequests(ctx context.Context, q MetricsQuerier, app string, window time.Duration, now time.Time, metrics []string) (RequestSummary, error) {
 	sum := RequestSummary{WindowSeconds: window.Seconds()}
 	if window <= 0 {
 		return sum, fmt.Errorf("telemetry: summarize requests %s: window must be positive", app)
 	}
 	from := now.Add(-window)
-	sums, err := fetchRequestSums(ctx, q, app, from, now, window+time.Second)
+	sums, err := fetchRequestSums(ctx, q, app, from, now, window+time.Second, metrics)
 	if sums == nil {
 		return sum, err
 	}
