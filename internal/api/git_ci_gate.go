@@ -606,6 +606,13 @@ func (rt *Router) startGatedBranchDeploy(ctx context.Context, name string, gs st
 				}
 				return
 			}
+			if held, _, herr := rt.holdGitProtected(c, name, hr, sha, source); held {
+				if herr != nil {
+					rt.logger.Warn("api: ci gate: gated branch deploy not filed for approval", slog.String("name", name), slog.String("error", herr.Error()))
+					rt.recordCIGateSkip(c, name, sha, "the deploy approval could not be filed", source)
+				}
+				return
+			}
 			queued, _, release := rt.queueIfBusy(c, name, gs, hr, name+":"+sha)
 			defer release()
 			if queued {

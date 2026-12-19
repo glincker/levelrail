@@ -61,10 +61,14 @@ func (rt *Router) triggerGitDeploy(ctx context.Context, serviceName, branch, sou
 
 	targeted := *gs
 	targeted.Branch = branch
-	if held, msg, herr := rt.holdGitDeploy(ctx, serviceName, branch, sha, source); held {
-		return msg, herr
+	gated := ciGateApplies(targeted, sha)
+	// A gated deploy takes its holds after CI passes, so a replay never skips the CI verdict.
+	if !gated {
+		if held, msg, herr := rt.holdGitDeploy(ctx, serviceName, branch, sha, source); held {
+			return msg, herr
+		}
 	}
-	if ciGateApplies(targeted, sha) {
+	if gated {
 		status, message := rt.startGatedBranchDeploy(ctx, serviceName, targeted, sha, source)
 		if status >= http.StatusBadRequest {
 			return "", errors.New(strings.TrimSpace(message))
@@ -98,6 +102,11 @@ func (rt *Router) holdGitDeploy(ctx context.Context, name, branch, sha, source s
 		}
 		return true, strings.TrimSpace(msg), nil
 	}
+	return rt.holdGitProtected(ctx, name, hr, sha, source)
+}
+
+// holdGitProtected applies only the protected environment gate, filed under the ctx actor and origin.
+func (rt *Router) holdGitProtected(ctx context.Context, name string, hr deploy.HeldRequest, sha, source string) (bool, string, error) {
 	actor, ok := gitDeployActorFrom(ctx)
 	if !ok {
 		if source != store.DeployAttemptSourceSchedule && source != store.DeployAttemptSourceWebhook && source != store.DeployAttemptSourcePoll {

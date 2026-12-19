@@ -366,6 +366,22 @@ func (rt *Router) parkFreezeReleaseIfProtected(ctx context.Context, a store.Depl
 	if newer {
 		return deploy.ErrReleaseSuperseded
 	}
+	if tag, isTag := strings.CutPrefix(req.CheckoutRef, "refs/tags/"); isTag && req.CommitSHA == "" {
+		// An approval must name a fixed commit, never a tag that can move; failing to pin refuses.
+		gs, gerr := rt.gitSources.GetGitSource(ctx, a.ServiceName)
+		if gerr != nil {
+			return fmt.Errorf("%w: git source could not be loaded to pin the release tag", deploy.ErrDeferred)
+		}
+		token, perr := rt.resolveGitSourceDeployToken(ctx, a.ServiceName)
+		var sha string
+		if perr == nil {
+			sha, perr = resolveReleaseTagSHA(rt.gitAuthCtx(ctx, a.ServiceName, gs.RepoURL), gs.RepoURL, tag, token)
+		}
+		if perr != nil || !gitSHAPattern.MatchString(sha) {
+			return fmt.Errorf("%w: the release tag could not be pinned to a commit for approval", deploy.ErrDeferred)
+		}
+		req.CheckoutRef, req.CommitSHA = sha, sha
+	}
 	id, handled, status, msg := rt.holdProtected(ctx, a.ServiceName, req, a.Image, a.Source, actor, a.StartedAt)
 	switch {
 	case !handled:
