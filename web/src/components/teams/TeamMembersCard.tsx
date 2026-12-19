@@ -149,7 +149,7 @@ export function TeamMembersCard({
           {t('members.leave')}
         </Button>
       </CardHeader>
-      <CardContent className="px-0">
+      <CardContent className="px-0 [&_tr>*:first-child]:pl-(--card-spacing) [&_tr>*:last-child]:pr-(--card-spacing)">
         <ResponsiveTable
           rows={members}
           columns={columns}

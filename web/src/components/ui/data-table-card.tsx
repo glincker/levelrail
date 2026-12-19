@@ -60,7 +60,9 @@ export function DataTableCard({
             </CardAction>
           ) : null}
         </CardHeader>
-        <div className="min-w-0">{children}</div>
+        <div className="min-w-0 [&_tr>*:first-child]:pl-(--card-spacing) [&_tr>*:last-child]:pr-(--card-spacing)">
+          {children}
+        </div>
       </Card>
     </section>
   )
