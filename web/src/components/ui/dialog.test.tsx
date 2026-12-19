@@ -29,4 +29,17 @@ describe('DialogContent material', () => {
     )
     expect(screen.getByText('Rename')).toBeInTheDocument()
   })
+
+  it('scrolls vertically only so wide content never adds a horizontal scrollbar', () => {
+    render(
+      <Dialog open>
+        <DialogContent>
+          <DialogTitle>Wide</DialogTitle>
+        </DialogContent>
+      </Dialog>,
+    )
+    const dialog = screen.getByRole('dialog')
+    expect(dialog).toHaveClass('overflow-x-hidden', 'overflow-y-auto')
+    expect(dialog).not.toHaveClass('overflow-x-auto')
+  })
 })

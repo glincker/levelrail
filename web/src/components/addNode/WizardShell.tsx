@@ -70,8 +70,8 @@ export function WizardShell({
   const { t } = useTranslation('nodes')
   const current = PHASES.indexOf(phase)
   return (
-    <div className="@container">
-      <div className="grid gap-4 @xl:grid-cols-[10rem_minmax(0,1fr)] @xl:gap-6">
+    <div className="min-w-0 @container">
+      <div className="grid gap-4 grid-cols-[minmax(0,1fr)] @xl:grid-cols-[10rem_minmax(0,1fr)] @xl:gap-6">
         <aside className="flex items-center gap-3 @xl:flex-col @xl:items-start @xl:gap-4">
           <MiniScene brand={brand} />
           <div className="min-w-0">

@@ -134,7 +134,7 @@ export function AddNodeWizard({
           {triggerLabel ?? t('list.addServer')}
         </DialogTrigger>
       )}
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent className="sm:max-w-[min(92vw,56rem)]">
         <WizardBody
           key={open ? 'open' : 'closed'}
           preselect={preselect}

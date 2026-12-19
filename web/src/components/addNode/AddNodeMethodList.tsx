@@ -74,18 +74,32 @@ function BrandDisc({ name, muted }: { name: string; muted?: boolean }) {
   )
 }
 
-function TileText({ title, hint }: { title: string; hint: string }) {
+// Title and badge share a wrapping row so a long locale drops the badge under the title instead of clipping.
+function TileText({
+  title,
+  hint,
+  badge,
+}: {
+  title: string
+  hint: string
+  badge?: ReactNode
+}) {
   return (
     <span className="min-w-0 flex-1">
-      <span className="block text-sm font-medium text-foreground">{title}</span>
-      <span className="block truncate text-xs text-muted-foreground">
+      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span className="min-w-0 text-sm font-medium break-words text-foreground">
+          {title}
+        </span>
+        {badge ? <span className="shrink-0">{badge}</span> : null}
+      </span>
+      <span className="mt-0.5 line-clamp-2 block text-xs break-words text-muted-foreground">
         {hint}
       </span>
     </span>
   )
 }
 
-const TILE_BASE = 'flex w-full items-center gap-3 p-3 pr-10'
+const TILE_BASE = 'flex w-full min-w-0 items-center gap-3 p-3 pr-10'
 
 // Pick-one tile: the marker is always rendered and only toggled invisible, so selecting never shifts layout.
 function ChoiceTile({
@@ -113,8 +127,7 @@ function ChoiceTile({
       className={optionCardClass(selected, TILE_BASE)}
     >
       {mark}
-      <TileText title={title} hint={hint} />
-      {badge}
+      <TileText title={title} hint={hint} badge={badge} />
       <LiftCheck className={cn(!selected && 'invisible')} />
     </button>
   )
@@ -162,7 +175,7 @@ function Group({
       <div
         role={radio ? 'radiogroup' : undefined}
         aria-label={radio ? label : undefined}
-        className="grid gap-2 @md:grid-cols-2"
+        className="grid grid-cols-[minmax(0,1fr)] gap-2 @md:grid-cols-2"
       >
         {children}
       </div>
@@ -193,7 +206,7 @@ export function AddNodeMethodList({
   )
 
   return (
-    <div className="space-y-4 @container">
+    <div className="min-w-0 space-y-4 @container">
       <Group radio label={t('nodes:wizard.groups.linux')}>
         <ChoiceTile
           selected={choice === 'ssh'}
@@ -239,7 +252,7 @@ export function AddNodeMethodList({
           return (
             <div
               key={id}
-              className="relative flex w-full items-center gap-3 rounded-(--glinr-radius-card) bg-muted/30 p-3"
+              className="relative flex w-full min-w-0 items-center gap-3 rounded-(--glinr-radius-card) bg-muted/30 p-3"
             >
               <BrandDisc name={brand} muted />
               <TileText

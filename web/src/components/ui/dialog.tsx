@@ -55,7 +55,7 @@ function DialogOverlay({
 
 // The base class pins the grid to one `minmax(0,1fr)` column. An implicit `auto`
 // column grows to the widest unbreakable child (an image digest, a long path), which
-// pushes lists, notes and the footer past the popup edge where `overflow-y-auto` clips them.
+// pushes lists, notes and the footer past the popup edge where `overflow-x-hidden overflow-y-auto` clips them.
 //
 // `size` follows the same cva shape as buttonVariants (button.tsx):
 // a base class string every popup gets regardless of variant, plus a
@@ -86,7 +86,7 @@ const dialogContentVariants = cva(
   {
     variants: {
       size: {
-        // `max-h-[85vh]` plus `overflow-y-auto`: a centered popup with
+        // `max-h-[85vh]` plus `overflow-x-hidden overflow-y-auto`: a centered popup with
         // content taller than the viewport (a long form, a growing
         // options grid) otherwise has no height ceiling at all and
         // overflows past both the top and bottom of the screen, pushing
@@ -94,15 +94,15 @@ const dialogContentVariants = cva(
         // and scrolling internally is the same "the whole popup scrolls
         // together" contract `fullscreen` already documents below.
         default:
-          'inset-x-0 bottom-0 max-h-[90dvh] w-full overflow-y-auto rounded-b-none pb-[max(var(--glinr-dialog-pad),env(safe-area-inset-bottom))] sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:max-h-[85vh] sm:max-w-(--glinr-dialog-w-form) sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-b-container sm:pb-(--glinr-dialog-pad)',
+          'inset-x-0 bottom-0 max-h-[90dvh] w-full overflow-x-hidden overflow-y-auto rounded-b-none pb-[max(var(--glinr-dialog-pad),env(safe-area-inset-bottom))] sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:max-h-[85vh] sm:max-w-(--glinr-dialog-w-form) sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-b-container sm:pb-(--glinr-dialog-pad)',
         // Confirm and rich reuse the centered default and only change the width token.
         confirm:
-          'inset-x-0 bottom-0 max-h-[90dvh] w-full overflow-y-auto rounded-b-none pb-[max(var(--glinr-dialog-pad),env(safe-area-inset-bottom))] sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:max-h-[85vh] sm:max-w-(--glinr-dialog-w-confirm) sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-b-container sm:pb-(--glinr-dialog-pad)',
-        rich: 'inset-x-0 bottom-0 max-h-[90dvh] w-full overflow-y-auto rounded-b-none pb-[max(var(--glinr-dialog-pad),env(safe-area-inset-bottom))] sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:max-h-[85vh] sm:max-w-(--glinr-dialog-w-rich) sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-b-container sm:pb-(--glinr-dialog-pad)',
+          'inset-x-0 bottom-0 max-h-[90dvh] w-full overflow-x-hidden overflow-y-auto rounded-b-none pb-[max(var(--glinr-dialog-pad),env(safe-area-inset-bottom))] sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:max-h-[85vh] sm:max-w-(--glinr-dialog-w-confirm) sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-b-container sm:pb-(--glinr-dialog-pad)',
+        rich: 'inset-x-0 bottom-0 max-h-[90dvh] w-full overflow-x-hidden overflow-y-auto rounded-b-none pb-[max(var(--glinr-dialog-pad),env(safe-area-inset-bottom))] sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:max-h-[85vh] sm:max-w-(--glinr-dialog-w-rich) sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-b-container sm:pb-(--glinr-dialog-pad)',
         // No centering transform: `inset-*` positions and sizes the
         // popup directly against the viewport instead of a centered
         // fixed-width box, which is also what makes this fill available
-        // space rather than just growing a fixed max-width. `overflow-y-auto`
+        // space rather than just growing a fixed max-width. `overflow-x-hidden overflow-y-auto`
         // is the popup's own scroll handling for a form taller than the
         // viewport; header, body, and footer aren't split into separate
         // scroll regions (that would mean reaching into whatever content
@@ -111,7 +111,7 @@ const dialogContentVariants = cva(
         // close button stays pinned to the popup's frame because it's
         // positioned absolute against that same fixed-position ancestor.
         fullscreen:
-          'inset-0 w-auto max-w-none overflow-y-auto rounded-none pb-[max(var(--glinr-dialog-pad),env(safe-area-inset-bottom))] sm:inset-6 sm:rounded-container sm:pb-(--glinr-dialog-pad)',
+          'inset-0 w-auto max-w-none overflow-x-hidden overflow-y-auto rounded-none pb-[max(var(--glinr-dialog-pad),env(safe-area-inset-bottom))] sm:inset-6 sm:rounded-container sm:pb-(--glinr-dialog-pad)',
       },
     },
     defaultVariants: {
