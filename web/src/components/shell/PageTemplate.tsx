@@ -156,8 +156,8 @@ export function PageTemplate({
               <div
                 data-slot="page-hero-actions"
                 className={cn(
-                  'flex min-w-0 basis-full flex-wrap items-center gap-2 lg:ml-auto lg:basis-auto lg:justify-end',
-                  wrapped && 'lg:self-start',
+                  'flex min-w-0 basis-full flex-wrap items-center gap-2 @min-[48rem]/page:ml-auto @min-[48rem]/page:basis-auto @min-[48rem]/page:justify-end',
+                  wrapped && '@min-[48rem]/page:self-start',
                   wrapped && eyebrow && 'mt-5',
                 )}
               >
