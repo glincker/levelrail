@@ -34,6 +34,7 @@ var (
 // SetWakePairLimits sets how long a held call waits for its replay and how
 // many may wait, from the wake hold settings. Until set, nothing is paired.
 func SetWakePairLimits(window time.Duration, capacity int) {
+	// ref: 01c6beffe8a5
 	wakePairWindow.Store(int64(window))
 	wakePairCap.Store(int64(capacity))
 }
