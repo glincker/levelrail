@@ -20,7 +20,7 @@ function GhostSlot({
     <li
       aria-hidden="true"
       className={cn(
-        'flex h-24 items-center gap-3 rounded-(--glinr-radius-card) bg-muted/30 p-3 ring-1 ring-foreground/5 motion-safe:[:root:not([data-motion=on])_&]:animate-pulse',
+        'flex h-24 items-center gap-3 rounded-(--glinr-radius-card) bg-muted/30 p-3 ring-1 ring-foreground/5 motion-safe:[:root:not([data-motion=on])_&]:animate-pulse motion-reduce:[:root[data-motion=off]_&]:animate-pulse',
         className,
       )}
     >

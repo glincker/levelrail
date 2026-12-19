@@ -1263,7 +1263,8 @@
       "agent": "Agent {{value}}",
       "acceptsApps": "This node also runs apps, so it cannot be paused here."
     },
-    "countLabel": "{{count}} builders",
+    "countLabel_one": "{{count}} builder",
+    "countLabel_other": "{{count}} builders",
     "emptyHeadline": "Build off this server",
     "emptyHelper": "Add a laptop or spare machine",
     "addAnother": "Add another builder",

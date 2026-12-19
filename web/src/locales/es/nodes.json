@@ -1263,7 +1263,8 @@
       "agent": "Agente {{value}}",
       "acceptsApps": "Este nodo también ejecuta apps, así que no se puede pausar aquí."
     },
-    "countLabel": "{{count}} compiladores",
+    "countLabel_one": "{{count}} compilador",
+    "countLabel_other": "{{count}} compiladores",
     "emptyHeadline": "Compila fuera de este servidor",
     "emptyHelper": "Añade un portátil o una máquina libre",
     "addAnother": "Añadir otro compilador",

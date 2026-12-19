@@ -1277,7 +1277,9 @@
       "agent": "Agent {{value}}",
       "acceptsApps": "Ce node exécute aussi des apps, il ne peut donc pas être mis en pause ici."
     },
-    "countLabel": "{{count}} builders",
+    "countLabel_one": "{{count}} builder",
+    "countLabel_other": "{{count}} builders",
+    "countLabel_many": "{{count}} de builders",
     "emptyHeadline": "Compilez hors de ce serveur",
     "emptyHelper": "Ajoutez un portable ou une machine libre",
     "addAnother": "Ajouter un autre builder",

@@ -1291,7 +1291,10 @@
       "agent": "Агент {{value}}",
       "acceptsApps": "Этот узел также запускает приложения, поэтому приостановить его здесь нельзя."
     },
-    "countLabel": "Сборщиков: {{count}}",
+    "countLabel_one": "{{count}} сборщик",
+    "countLabel_few": "{{count}} сборщика",
+    "countLabel_many": "{{count}} сборщиков",
+    "countLabel_other": "{{count}} сборщика",
     "emptyHeadline": "Собирайте вне этого сервера",
     "emptyHelper": "Добавьте ноутбук или свободную машину",
     "addAnother": "Добавить ещё один сборщик",

@@ -1249,7 +1249,7 @@
       "agent": "エージェント {{value}}",
       "acceptsApps": "このノードはアプリも実行しているため、ここでは一時停止できません。"
     },
-    "countLabel": "ビルダー {{count}} 台",
+    "countLabel_other": "ビルダー {{count}} 台",
     "emptyHeadline": "このサーバーの外でビルド",
     "emptyHelper": "ノート PC や余っているマシンを追加",
     "addAnother": "別のビルダーを追加",

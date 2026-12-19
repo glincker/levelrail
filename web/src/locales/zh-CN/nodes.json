@@ -1249,7 +1249,7 @@
       "agent": "代理 {{value}}",
       "acceptsApps": "此节点同时运行应用，因此不能在这里暂停。"
     },
-    "countLabel": "{{count}} 个构建器",
+    "countLabel_other": "{{count}} 个构建器",
     "emptyHeadline": "在此服务器之外构建",
     "emptyHelper": "添加一台笔记本或闲置机器",
     "addAnother": "再添加一个构建器",

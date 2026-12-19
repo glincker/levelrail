@@ -1263,7 +1263,8 @@
       "agent": "Agent {{value}}",
       "acceptsApps": "Dieser Node betreibt auch Apps und kann hier nicht pausiert werden."
     },
-    "countLabel": "{{count}} Builder",
+    "countLabel_one": "{{count}} Builder",
+    "countLabel_other": "{{count}} Builder",
     "emptyHeadline": "Außerhalb dieses Servers bauen",
     "emptyHelper": "Einen Laptop oder eine freie Maschine hinzufügen",
     "addAnother": "Weiteren Builder hinzufügen",
