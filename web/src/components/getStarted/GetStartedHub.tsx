@@ -27,6 +27,7 @@ import {
   useSetupGuide,
 } from '../../queries/setupGuide'
 import { CreateResourceWizard } from '../CreateResourceWizard'
+import { useSuppressBubble } from '../../lib/getStartedBubble'
 import { RuntimeSettingsReview } from './RuntimeSettingsReview'
 import { SampleAppButton } from './SampleAppButton'
 import { SampleProjectCard } from './SampleProjectCard'
@@ -74,6 +75,7 @@ export function GuideBody({ guide }: { guide: SetupGuide }) {
   const reset = useResetGuide()
   const [confirmReset, setConfirmReset] = useState(false)
   const busy = setStep.isPending || setHidden.isPending || reset.isPending
+  useSuppressBubble(true)
   const { essential, more } = essentialSplit(guide)
   const { done, total, percent } = stepCount(guide)
   const moreOpen = more.filter(isOpen)
@@ -100,10 +102,7 @@ export function GuideBody({ guide }: { guide: SetupGuide }) {
           <>
             <CreateResourceWizard
               trigger={
-                <Button
-                  size="sm"
-                  variant={highlighted || isOpen(step) ? 'default' : 'outline'}
-                >
+                <Button size="sm" variant={highlighted ? 'default' : 'outline'}>
                   {t('steps.first_app.cta')}
                 </Button>
               }
@@ -177,13 +176,6 @@ export function GuideBody({ guide }: { guide: SetupGuide }) {
         ) : null}
       </section>
 
-      {isRoot ? (
-        <div className="divide-y divide-border rounded-lg border border-border bg-card">
-          <SampleTemplateCard embedded />
-          <SampleProjectCard embedded />
-        </div>
-      ) : null}
-
       {guide.hidden ? (
         <p className="text-sm text-muted-foreground">{t('actions.hidden')}</p>
       ) : null}
@@ -195,8 +187,6 @@ export function GuideBody({ guide }: { guide: SetupGuide }) {
           description={t('summary.allDoneBody')}
         />
       ) : null}
-
-      <RuntimeSettingsReview />
 
       <section className="space-y-2">
         <h2 className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground">
@@ -220,7 +210,7 @@ export function GuideBody({ guide }: { guide: SetupGuide }) {
 
       {moreSettled.length > 0 ? (
         <Collapsible defaultOpen={false}>
-          <CollapsibleTrigger className="flex items-center gap-2 rounded-md px-1 py-1 text-sm font-medium text-muted-foreground hover:text-foreground">
+          <CollapsibleTrigger className="flex min-h-8 items-center gap-2 rounded-md px-1 py-1 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring font-medium text-muted-foreground hover:text-foreground">
             {t('more.finished', { count: moreSettled.length })}
           </CollapsibleTrigger>
           <CollapsiblePanel>
@@ -230,6 +220,15 @@ export function GuideBody({ guide }: { guide: SetupGuide }) {
           </CollapsiblePanel>
         </Collapsible>
       ) : null}
+
+      {isRoot ? (
+        <div className="divide-y divide-border rounded-lg border border-border bg-card">
+          <SampleTemplateCard embedded />
+          <SampleProjectCard embedded />
+        </div>
+      ) : null}
+
+      <RuntimeSettingsReview />
 
       <ConfirmDialog
         open={confirmReset}

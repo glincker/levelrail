@@ -5,6 +5,7 @@ import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import { useCanDeploy } from '../../hooks/useCanDeploy'
 import { useShellMode } from '../../hooks/useViewMode'
 import { SHELL_OFFER_KEY, type ShellMode } from '../../lib/viewMode'
+import { useSuppressBubble } from '../../lib/getStartedBubble'
 import { shouldShowOffer } from '../../queries/viewMode'
 import { FirstAppSteps } from '../onboarding/FirstAppSteps'
 
@@ -31,15 +32,15 @@ export function CanvasOfferCard() {
     useShellMode()
   const [hidden, setHidden] = useState(offerSeen)
   const canDeploy = useCanDeploy()
-  if (
-    !shouldShowOffer({
-      available,
-      mode,
-      accountLoaded,
-      accountShell,
-      locallyHidden: hidden,
-    })
-  ) {
+  const showOffer = shouldShowOffer({
+    available,
+    mode,
+    accountLoaded,
+    accountShell,
+    locallyHidden: hidden,
+  })
+  useSuppressBubble(showOffer)
+  if (!showOffer) {
     // Read-only users cannot create apps, so the guide stays hidden.
     return mode === 'canvas' && canDeploy ? <FirstAppSteps /> : null
   }

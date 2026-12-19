@@ -145,9 +145,9 @@ function StepGroup({
 // Sits above the chat launcher (bottom 1rem, 2.5rem tall) and the phone tab bar, so neither overlaps.
 export function GetStartedBubble() {
   const { t } = useTranslation('getStarted')
-  const { guide, eligible, hidden, setHidden } = useGuideBubble()
+  const { guide, eligible, suppressed, hidden, setHidden } = useGuideBubble()
   const [open, setOpen] = React.useState(false)
-  if (!guide || !eligible || hidden) return null
+  if (!guide || !eligible || hidden || suppressed) return null
   const { done, total, percent } = stepCount(guide)
   const label = t('chip.steps', { done, total })
   const { essential, more } = essentialSplit(guide)

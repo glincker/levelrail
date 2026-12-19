@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import { useIsDemo } from '@/hooks/useDemo'
 import { useAuthUsername } from '../hooks/useAuthUsername'
 import { useIsRoot } from '../hooks/useIsRoot'
@@ -42,6 +42,28 @@ export function setBubbleHidden(user: string | null, hidden: boolean): void {
   })
 }
 
+// One floating card at a time: the Canvas offer or the Get started page itself replaces the bubble.
+let suppressCount = 0
+
+/** useSuppressBubble hides the bubble while the caller is mounted with active true. */
+export function useSuppressBubble(active: boolean): void {
+  useEffect(() => {
+    if (!active) return
+    suppressCount += 1
+    rev += 1
+    listeners.forEach((l) => {
+      l()
+    })
+    return () => {
+      suppressCount -= 1
+      rev += 1
+      listeners.forEach((l) => {
+        l()
+      })
+    }
+  }, [active])
+}
+
 function subscribe(l: () => void) {
   listeners.add(l)
   return () => listeners.delete(l)
@@ -67,6 +89,7 @@ export function useBubbleHidden(): [boolean, (hidden: boolean) => void] {
 export function useGuideBubble(): {
   guide: SetupGuide | undefined
   eligible: boolean
+  suppressed: boolean
   hidden: boolean
   setHidden: (hidden: boolean) => void
 } {
@@ -75,7 +98,7 @@ export function useGuideBubble(): {
   const { data: guide } = useSetupGuide()
   const [hidden, setHidden] = useBubbleHidden()
   const eligible = !isDemo && isRoot && showGuideEntryPoints(guide)
-  return { guide, eligible, hidden, setHidden }
+  return { guide, eligible, suppressed: suppressCount > 0, hidden, setHidden }
 }
 
 /** useCanShowGuideBubble is true while the bubble is hidden but setup is still unfinished. */
