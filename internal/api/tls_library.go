@@ -100,6 +100,8 @@ type tlsLibraryCertResource struct {
 
 type tlsLibraryListResponse struct {
 	Items []tlsLibraryCertResource `json:"items"`
+	// DashboardHost is the dashboard's own domain, so a client can tell it apart from app hosts.
+	DashboardHost string `json:"dashboard_host,omitempty"`
 }
 
 type tlsLibraryVersionResource struct {
@@ -160,6 +162,7 @@ func (rt *Router) registerTLSLibraryRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/v1/tls/library/{id}", rt.requireAbility(AbilityRoot, rt.handleDeleteTLSLibraryCert))
 	mux.HandleFunc("GET /api/v1/tls/library/{id}/versions", rt.requireAbility(AbilityRoot, rt.handleListTLSLibraryVersions))
 	mux.HandleFunc("POST /api/v1/tls/library/{id}/rollback", rt.requireAbility(AbilityRoot, rt.handleRollbackTLSLibraryCert))
+	mux.HandleFunc("POST /api/v1/tls/library/{id}/dashboard", rt.requireAbility(AbilityRoot, rt.handleUseTLSLibraryForDashboard))
 }
 
 func (rt *Router) tlsLibrary(w http.ResponseWriter) (tlsLibraryStore, bool) {
@@ -278,6 +281,9 @@ func (rt *Router) handleListTLSLibrary(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	out := tlsLibraryListResponse{Items: make([]tlsLibraryCertResource, 0, len(certs))}
+	if is, err := rt.ingressSettings.GetIngressSettings(r.Context()); err == nil {
+		out.DashboardHost = tlsLibraryHostName(is.PrimaryDomain)
+	}
 	for _, c := range certs {
 		out.Items = append(out.Items, toTLSLibraryCertResource(c, served[c.ID]))
 	}

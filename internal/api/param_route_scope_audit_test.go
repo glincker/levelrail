@@ -94,6 +94,7 @@ func TestParamRoutesAreScopedOrAllowlisted(t *testing.T) {
 // paramRouteScopeAllowlist maps routes that check ownership inside the handler
 // (or are public by design) to a short reason. Shrink it, never grow it silently.
 var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names and reasons, no credentials
+	"POST /api/v1/tls/library/{id}/dashboard":                                               "root only; the dashboard certificate is instance wide, not per app or project",
 	"GET /api/v1/instance/pipelines/{pname}":                                                "root only; an instance pipeline has no per app or project reach",
 	"PUT /api/v1/instance/pipelines/{pname}":                                                "root only; an instance pipeline has no per app or project reach",
 	"DELETE /api/v1/instance/pipelines/{pname}":                                             "root only; an instance pipeline has no per app or project reach",

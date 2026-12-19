@@ -53,14 +53,14 @@ describe('deriveHeroStatus', () => {
     [
       'failing condition',
       { conditions: [cond({ Status: 'False', Reason: 'ProbeFailed' })] },
-      'Needs attention',
+      'Attention needed',
       'danger',
       false,
     ],
     [
       'failing condition beats env dirty',
       { envDirty: true, conditions: [cond({ Status: 'False' })] },
-      'Needs attention',
+      'Attention needed',
       'danger',
       false,
     ],
@@ -167,7 +167,7 @@ describe('deriveHeroStatus', () => {
       conditions,
       serverOutcome: { outcome: 'failed', reason: 'web keeps exiting' },
     })
-    expect(withServer.label).toBe('Needs attention')
+    expect(withServer.label).toBe('Attention needed')
     expect(withServer.title).toBe('web keeps exiting')
     // Older server: no outcome, the local rule still applies.
     expect(deriveHeroStatus({ ...base, conditions }).label).toBe('Starting up')

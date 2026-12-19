@@ -160,7 +160,7 @@ func (c *Client) DownloadSBOM(ctx context.Context, name, id string) ([]byte, err
 	TraceRequest(http.MethodGet, c.baseURL+path, resp.Status, time.Since(start), nil)
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		data, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<16))
-		return nil, &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header)}
+		return nil, &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header), Firewall: FirewallBlockOf(resp, data)}
 	}
 	data, err := io.ReadAll(resp.Body)
 	if err != nil {

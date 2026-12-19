@@ -34,16 +34,18 @@ func runPipelinesArtifacts(prog string, args []string, stdout, stderr io.Writer,
 		if a.Job != *job {
 			continue
 		}
-		return downloadArtifact(ctx, client, pos[0], pos[1], a, *out, of, c, stdout, stderr, jsonOut)
+		return downloadArtifact(func(w io.Writer) (int64, string, error) {
+			return client.DownloadPipelineArtifact(ctx, pos[0], pos[1], a.ID, w)
+		}, pos[1], a, *out, of, c, stdout, stderr, jsonOut)
 	}
 	return reportError(stdout, stderr, jsonOut, fmt.Errorf("run %q has no artifact from job %q", pos[1], *job))
 }
 
-func downloadArtifact(ctx context.Context, client *Client, app, runID string, a apiclient.PipelineArtifact, out string, of outputFlags, c *pipelineCmd, stdout, stderr io.Writer, jsonOut bool) int {
+func downloadArtifact(fetch func(io.Writer) (int64, string, error), runID string, a apiclient.PipelineArtifact, out string, of outputFlags, c *pipelineCmd, stdout, stderr io.Writer, jsonOut bool) int {
 	if out == "" {
 		out = fmt.Sprintf("run-%s-%s.tar.gz", runID, filepath.Base(a.Job))
 	}
-	n, err := streamArtifactToFile(ctx, client, app, runID, a, out)
+	n, err := streamArtifactToFile(fetch, a, out)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("download artifact of job %q: %w", a.Job, err))
 	}
@@ -55,13 +57,13 @@ func downloadArtifact(ctx context.Context, client *Client, app, runID string, a 
 // streamArtifactToFile writes the download to a temp file beside out and
 // renames it into place only after the sha256 matched, so a failed or
 // partial download never leaves a file at out.
-func streamArtifactToFile(ctx context.Context, client *Client, app, runID string, a apiclient.PipelineArtifact, out string) (int64, error) {
+func streamArtifactToFile(fetch func(io.Writer) (int64, string, error), a apiclient.PipelineArtifact, out string) (int64, error) {
 	tmp, err := os.CreateTemp(filepath.Dir(out), ".artifact-*")
 	if err != nil {
 		return 0, fmt.Errorf("create %s: %w", out, err)
 	}
 	defer func() { _ = os.Remove(tmp.Name()) }() //nolint:gosec // temp file we created
-	n, sum, err := client.DownloadPipelineArtifact(ctx, app, runID, a.ID, tmp)
+	n, sum, err := fetch(tmp)
 	if cerr := tmp.Close(); err == nil && cerr != nil {
 		err = cerr
 	}

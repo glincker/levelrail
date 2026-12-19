@@ -191,6 +191,11 @@ function Choices({ setup, onAdd }: { setup: AccessSetup; onAdd: () => void }) {
           {option.mode === 'domain' || option.mode === 'tunnel' ? (
             <LazyCloudflareReachNote mode={option.mode} />
           ) : null}
+          {option.mode === 'domain' ? (
+            <p className="text-xs text-muted-foreground">
+              {t('localNamesHint')}
+            </p>
+          ) : null}
           {option.mode === 'ip' ? <ServerAddressDetails /> : null}
           <AccessChecks
             option={

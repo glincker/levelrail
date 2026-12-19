@@ -696,6 +696,9 @@ disk.forecast_window_days
 disk.history_retention_days
 disk.history_sample_interval
 disk.low_free_mb
+disk.pressure_block_pct
+disk.pressure_preview_pct
+disk.pressure_warn_pct
 disk.reserve_mb
 disk.usage_fetch_timeout
 disk.usage_max_age_factor
@@ -917,6 +920,7 @@ incidents.postmortem_body_max
 incidents.postmortem_field_max
 incidents.timeline_max_rows
 incidents.timeline_padding
+ingress.allow_local_domains
 ingress.body_read_timeout_seconds
 ingress.ca_switch_retry_base
 ingress.ca_switch_retry_max

@@ -126,6 +126,9 @@ func runSelfUpgrade(ctx context.Context, args []string, dataDir string, stdin io
 	if err != nil {
 		return fail(f.to, err)
 	}
+	if err := checkUpgradePath(version.Version, target, name, logger); err != nil {
+		return fail(target, err)
+	}
 	breaking, notesErr := breakingFor(ctx, repo, version.Version, target)
 	if notesErr != nil && !f.skipNotes {
 		return fail(target, fmt.Errorf("could not read release notes to check for breaking changes: %w. Re-run with --skip-notes-check to continue without that check", notesErr))
@@ -547,7 +550,10 @@ func selfUpgradeDeps(f selfUpgradeFlags, exe, name, dataDir, live, healthBase st
 		MigrateTest: func(ctx context.Context, binary, snapshot string) (int, error) {
 			return migrateCheckWith(ctx, binary, snapshot, dataDir)
 		},
-		Stop: func(ctx context.Context) error { return service(ctx, f.stopCmd, "stop") },
+		Stop: func(ctx context.Context) error {
+			refreshRestartPolicy(restartPolicyDropIn)
+			return service(ctx, f.stopCmd, "stop")
+		},
 		// restart, not start: socket activation re-launches the old binary on
 		// traffic between stop and swap, and start would then be a no-op.
 		Start:       func(ctx context.Context) error { return service(ctx, f.startCmd, "restart") },
@@ -726,4 +732,59 @@ func schemaBehindBinary(ctx context.Context, live string) (have, want int, behin
 		return have, 0, false
 	}
 	return have, want, have < want
+}
+
+// checkUpgradePath refuses a jump the embedded rule does not support. A rule
+// that cannot be read fails open: it must never block an upgrade on its own.
+func checkUpgradePath(from, to, program string, logger *slog.Logger) error {
+	p, err := version.CheckPath(from, to)
+	if err != nil {
+		logger.Warn("upgrade path not checked", slog.String("error", err.Error()))
+		return nil
+	}
+	if !version.PathBlocked(p) {
+		return nil
+	}
+	msg := version.PathMessage(version.PathInput{From: from, To: to, Path: p, Program: program, InstallerCommand: installerPrefix(), SelfUpgrade: true})
+	return errors.New(strings.TrimRight(msg, "\n"))
+}
+
+// restartPolicyDropIn is the unit drop-in install.sh writes; keep the format in sync.
+const restartPolicyDropIn = "/etc/systemd/system/levelrail.service.d/20-restart-policy.conf"
+
+// refreshRestartPolicy upgrades an older drop-in that lists only exit 78 so a
+// refused jump (79) is not restart-looped. Only an existing file is touched.
+func refreshRestartPolicy(path string) {
+	cur, err := os.ReadFile(path) //nolint:gosec // fixed system path or test path
+	if err != nil || !strings.Contains(string(cur), "RestartPreventExitStatus=") {
+		return
+	}
+	want := "# Written by install.sh. A binary older than the database exits 78 and must not be restarted.\n[Service]\nRestartPreventExitStatus=78 79\n"
+	if string(cur) == want {
+		return
+	}
+	_ = os.WriteFile(path, []byte(want), 0o644) //nolint:gosec // systemd drop-ins are world-readable
+}
+
+// bootPathRefusal returns the refusal text when the database was last run by a
+// release this binary cannot be reached from directly. Any read problem
+// (fresh install, no history, odd version) fails open so boot is never blocked by it.
+func bootPathRefusal(ctx context.Context, dataDir string, logger *slog.Logger) string {
+	st, err := store.ReadSchemaState(ctx, filepath.Join(dataDir, storeFilename))
+	if err != nil || st.LastVersion == "" {
+		return ""
+	}
+	p, err := version.CheckPath(st.LastVersion, version.Version)
+	if err != nil {
+		logger.Warn("upgrade path not checked", slog.String("error", err.Error()))
+		return ""
+	}
+	if !version.PathBlocked(p) {
+		return ""
+	}
+	program := "levelrail"
+	if exe, err := os.Executable(); err == nil {
+		program = filepath.Base(exe)
+	}
+	return version.PathMessage(version.PathInput{From: st.LastVersion, To: version.Version, Path: p, Program: program, InstallerCommand: installerPrefix()})
 }

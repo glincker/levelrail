@@ -168,14 +168,14 @@ func callHook(ctx context.Context, base, method, path string, timeout time.Durat
 	if err != nil {
 		return nil, newValidationError("bad API URL: %v", err)
 	}
-	resp, err := (&http.Client{Timeout: timeout}).Do(req) //nolint:gosec // the operator names their own control plane
+	resp, err := (&http.Client{Timeout: timeout, Transport: apiclient.UserAgentTransport(nil, cliUserAgent())}).Do(req) //nolint:gosec // the operator names their own control plane
 	if err != nil {
 		return nil, err
 	}
 	defer func() { _ = resp.Body.Close() }()
 	data, _ := io.ReadAll(io.LimitReader(resp.Body, hookBodyLimit))
 	if resp.StatusCode >= http.StatusBadRequest {
-		return nil, &apiError{StatusCode: resp.StatusCode, Message: hookErrorMessage(resp.StatusCode, data)}
+		return nil, &apiError{StatusCode: resp.StatusCode, Message: hookErrorMessage(resp.StatusCode, data), Firewall: apiclient.FirewallBlockOf(resp, data)}
 	}
 	return data, nil
 }

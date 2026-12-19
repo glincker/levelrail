@@ -117,7 +117,7 @@ func runAppsExecInteractive(prog, name string, command []string, creds terminalC
 	if creds.Token != "" {
 		header.Set("Authorization", "Bearer "+creds.Token)
 	}
-	conn, resp, err := websocket.Dial(ctx, target, &websocket.DialOptions{HTTPHeader: header, HTTPClient: &http.Client{Transport: apiclient.LocalPinTransport()}}) //nolint:bodyclose // coder/websocket closes the handshake body itself
+	conn, resp, err := websocket.Dial(ctx, target, &websocket.DialOptions{HTTPHeader: header, HTTPClient: &http.Client{Transport: apiclient.UserAgentTransport(apiclient.LocalPinTransport(), cliUserAgent())}}) //nolint:bodyclose // coder/websocket closes the handshake body itself
 	if err != nil {
 		return reportTerminalDialError(prog, stderr, resp, err)
 	}

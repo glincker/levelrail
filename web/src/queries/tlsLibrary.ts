@@ -24,6 +24,21 @@ export interface OwnCert {
   swap_warning?: string
 }
 
+export interface OwnCertList {
+  items: OwnCert[] | null
+  dashboard_host?: string
+}
+
+export interface DashboardCertResult {
+  domain: string
+  previous_domain?: string
+  cert_id: string
+  cert_name: string
+  dry_run?: boolean
+  swap_check?: SwapHostResult[] | null
+  swap_warning?: string
+}
+
 export interface SwapHostResult {
   host: string
   ok: boolean
@@ -184,8 +199,7 @@ export const retry = (count: number, error: Error) =>
 export function ownCertsQueryOptions() {
   return queryOptions({
     queryKey: tlsLibraryKeys.list,
-    queryFn: () =>
-      getJSON<{ items: OwnCert[] | null }>(BASE, 'fetch own certificates'),
+    queryFn: () => getJSON<OwnCertList>(BASE, 'fetch own certificates'),
     retry,
     staleTime: 10_000,
   })
@@ -214,6 +228,8 @@ export function ownCertVersionsQueryOptions(id: string) {
 }
 
 const changed = () => [tlsLibraryKeys.all, certificatesKeys.all]
+// Kept literal so this module does not import the https status queries.
+const httpsKey = ['ingress-settings', 'https'] as const
 
 // gcTime 0: the variables hold the private key, so drop them with the observer.
 export function useValidateOwnCert() {
@@ -304,6 +320,34 @@ export function useRemoveOwnCert() {
     },
     invalidate: changed,
   })
+}
+
+// Serves one library certificate on the dashboard host; an empty domain lets the server pick a covered name.
+export function useUseOwnCertForDashboard() {
+  return useApiMutation({
+    meta: { errorToast: false },
+    fn: async (v: { id: string; domain?: string }) => {
+      const res = await ensureSwapOk(
+        await sendJSON(`${certPath(v.id)}/dashboard`, 'POST', {
+          ...(v.domain ? { domain: v.domain } : {}),
+        }),
+        'use certificate for the dashboard',
+      )
+      return (await res.json()) as DashboardCertResult
+    },
+    invalidate: () => [...changed(), httpsKey],
+  })
+}
+
+// usedBy splits the hosts a certificate serves into the dashboard and app hosts.
+export function usedBy(
+  cert: OwnCert,
+  dashboardHost: string | undefined,
+): { dashboard: boolean; apps: number } {
+  const hosts = cert.served_hosts ?? []
+  const dash = dashboardHost?.toLowerCase()
+  const dashboard = !!dash && hosts.some((h) => h.toLowerCase() === dash)
+  return { dashboard, apps: hosts.length - (dashboard ? 1 : 0) }
 }
 
 // ref: 8672450f2e99

@@ -1449,6 +1449,9 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_DISK_AUTOPILOT_DIGEST_INTERVAL_HOURS` | [`disk.autopilot_digest_interval_hours`](/runtime-settings#data-retention) | `168` |
 | `APP_DISK_AUTOPILOT_MAX_RECLAIM_MB` | [`disk.autopilot_max_reclaim_mb`](/runtime-settings#data-retention) | `5120` |
 | `APP_DISK_AUTOPILOT_THRESHOLD_FREE_PERCENT` | [`disk.autopilot_threshold_free_percent`](/runtime-settings#data-retention) | `12` |
+| `APP_DISK_PRESSURE_BLOCK_PCT` | [`disk.pressure_block_pct`](/runtime-settings#data-retention) | `0` |
+| `APP_DISK_PRESSURE_PREVIEW_PCT` | [`disk.pressure_preview_pct`](/runtime-settings#data-retention) | `0` |
+| `APP_DISK_PRESSURE_WARN_PCT` | [`disk.pressure_warn_pct`](/runtime-settings#data-retention) | `0` |
 | `APP_ENV_REVISIONS_KEEP` | [`env.revisions_keep`](/runtime-settings#data-retention) | `20` |
 | `APP_IMAGES_REMOVE_MAX_PER_REQUEST` | [`images.remove_max_per_request`](/runtime-settings#data-retention) | `200` |
 | `APP_NODES_PATCH_RUN_HISTORY` | [`nodes.patch_run_history`](/runtime-settings#data-retention) | `20` |

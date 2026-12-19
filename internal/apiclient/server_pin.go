@@ -190,7 +190,7 @@ func (t pinTransport) verify(req *http.Request, token string, e tokenPin) error 
 	}
 	pinState.mu.Unlock()
 
-	err := t.check(req.Context(), origin, e)
+	err := t.check(req.Context(), origin, e, req.Header.Get("User-Agent"))
 	pinState.mu.Lock()
 	if !errors.Is(err, errServerUnverified) {
 		pinState.verified[key] = err
@@ -199,8 +199,8 @@ func (t pinTransport) verify(req *http.Request, token string, e tokenPin) error 
 	return err
 }
 
-func (t pinTransport) check(ctx context.Context, origin string, e tokenPin) error {
-	info, err := FetchInstanceInfo(ctx, &http.Client{Timeout: 10 * time.Second, Transport: t.base}, origin)
+func (t pinTransport) check(ctx context.Context, origin string, e tokenPin, userAgent string) error {
+	info, err := FetchInstanceInfo(ctx, &http.Client{Timeout: 10 * time.Second, Transport: UserAgentTransport(t.base, userAgent)}, origin)
 	if err != nil {
 		return fmt.Errorf("%w: %w", errServerUnverified, err)
 	}

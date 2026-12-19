@@ -273,7 +273,7 @@ func (r *doctorClientRun) httpClient(timeout time.Duration) *http.Client {
 	}
 	return &http.Client{
 		Timeout:       timeout,
-		Transport:     apiclient.GuardLocalLogin(tr),
+		Transport:     apiclient.UserAgentTransport(apiclient.GuardLocalLogin(tr), cliUserAgent()),
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
 }
@@ -390,6 +390,14 @@ func (r *doctorClientRun) checkAPI(ctx context.Context) doctorClientCheck {
 	r.reachable = true
 	r.serverDate, _ = http.ParseTime(resp.Header.Get("Date"))
 	c.Detail = fmt.Sprintf("HTTP %d in %dms", resp.StatusCode, took.Milliseconds())
+	if resp.StatusCode == http.StatusForbidden {
+		body, _ := io.ReadAll(io.LimitReader(resp.Body, doctorBodyLimit))
+		if fw := apiclient.FirewallBlockOf(resp, body); fw != nil {
+			c.Status, c.Message = doctorFail, "blocked by the instance's ingress firewall (bot list or IP rule)"
+			c.Why, c.Next = fw.Explain(r.in.Prog)
+			return c
+		}
+	}
 	if token == "" {
 		c.Status, c.Message = doctorSkipped, "server reachable, the auth check needs a login"
 		c.Why, c.Next = "no saved login or token for this profile", []string{loginFix(r.in.Prog, r.in.Profile, r.in.APIURL)}

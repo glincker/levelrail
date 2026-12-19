@@ -567,8 +567,8 @@ func (rt *Router) handleUpdateAccessSetup(w http.ResponseWriter, r *http.Request
 	}
 	if req.Domain != nil {
 		d := strings.ToLower(strings.TrimSpace(*req.Domain))
-		if d != "" && (validateHostname(d) != nil || !publicName(d, rt.internalSuffixes(r.Context())...)) {
-			writeError(w, http.StatusBadRequest, "domain must be a public domain name, not an IP, local or wildcard DNS service host")
+		if msg := rt.accessDomainProblem(r.Context(), d); d != "" && msg != "" {
+			writeError(w, http.StatusBadRequest, msg)
 			return
 		}
 		values[accessDomainKey] = d
@@ -636,7 +636,7 @@ func (rt *Router) collectSetupGuideAccess(ctx context.Context, in *setupguide.In
 		in.AccessReady = true
 	case accessModeDomain:
 		if s, err := rt.ingressSettings.GetIngressSettings(ctx); err == nil {
-			in.AccessReady = publicName(s.PrimaryDomain, rt.internalSuffixes(ctx)...)
+			in.AccessReady = s.PrimaryDomain != "" && rt.accessDomainProblem(ctx, strings.ToLower(s.PrimaryDomain)) == ""
 		}
 	case accessModeTunnel:
 		in.AccessReady = rt.tunnelEnabled(ctx) && realHTTPS

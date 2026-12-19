@@ -76,7 +76,11 @@ func (c *Client) ListPipelineRunArtifacts(ctx context.Context, app, runID string
 // sha256 it computed; a mismatch with the server's X-Content-SHA256 header
 // or the Content-Length is an error.
 func (c *Client) DownloadPipelineArtifact(ctx context.Context, app, runID, artifactID string, w io.Writer) (int64, string, error) {
-	url := c.baseURL + pipelinePath(app, "pipeline-runs", runID, "artifacts", artifactID, "download")
+	return c.downloadPipelineArtifactAt(ctx, pipelinePath(app, "pipeline-runs", runID, "artifacts", artifactID, "download"), w)
+}
+
+func (c *Client) downloadPipelineArtifactAt(ctx context.Context, path string, w io.Writer) (int64, string, error) {
+	url := c.baseURL + path
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil) //nolint:gosec // baseURL is the operator-supplied API target
 	if err != nil {
 		return 0, "", fmt.Errorf("build request: %w", err)
@@ -97,7 +101,7 @@ func (c *Client) DownloadPipelineArtifact(ctx context.Context, app, runID, artif
 	TraceRequest(http.MethodGet, url, resp.Status, time.Since(start), nil)
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		data, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<16))
-		return 0, "", &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header)}
+		return 0, "", &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header), Firewall: FirewallBlockOf(resp, data)}
 	}
 	h := sha256.New()
 	n, err := io.Copy(io.MultiWriter(w, h), resp.Body)

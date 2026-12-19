@@ -49,7 +49,7 @@ export function deriveHeroStatus(input: HeroStatusInput): HeroStatus {
     const failing = input.conditions.find((c) => c.Status === 'False')
     return {
       tone: 'danger',
-      label: 'Needs attention',
+      label: summary.label,
       live: false,
       title: failing ? `${failing.Type}: ${failing.Reason}` : undefined,
     }
@@ -61,7 +61,7 @@ export function deriveHeroStatus(input: HeroStatusInput): HeroStatus {
   ) {
     return {
       tone: 'danger',
-      label: 'Needs attention',
+      label: 'Attention needed',
       live: false,
       title: input.serverOutcome.reason,
     }

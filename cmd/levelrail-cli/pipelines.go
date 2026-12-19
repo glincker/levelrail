@@ -39,7 +39,7 @@ func pipelinesUsage(prog string) string {
   %[1]s pipelines validate <file> [--json]                 validate a pipeline file locally (no API call); lint is the same command
   %[1]s pipelines lint <file> --app A | --project ID | --instance   also warn about unknown on.pipeline names
   %[1]s pipelines edit --file F --op JSON [--op JSON]... [flags]   apply structural edits and print the new YAML, keeping comments; ops: add_job, remove_job, rename_job, add_need, remove_need, set_stage, add_step, remove_step, move_step
-  %[1]s pipelines scoped <verb> --instance|--project <id>   pipelines without an app: list, get, save <file>, delete, run, runs, run-get, logs, cancel [--job KEY], rerun, approve, retry [--job KEY], release [--reject], artifacts [--download JOB] [--out FILE]
+  %[1]s pipelines scoped <verb> --instance|--project <id>   pipelines without an app: list, get, save <file>, delete, run, runs, run-get, logs [--follow], cancel [--job KEY], rerun, approve, retry [--job KEY], release [--reject], artifacts [--download JOB] [--out FILE]
   %[1]s pipelines project list|apply|delete <project> ...  pipelines kept at project level; apply copies one onto an app of the project
   %[1]s pipelines project retention <project> [--keep-runs N] [--keep-days N] [--clear]   show or set how many runs and days of artifacts the project keeps
   %[1]s pipelines run-local <file> [job] [--dir D] [--env-file F] [--secret NAME[=V]]... [--param k=v]...   run jobs in local Docker (no API call)
@@ -457,9 +457,15 @@ func runPipelinesRun(prog string, args []string, stdout, stderr io.Writer, looku
 }
 
 func followPipelineRun(prog string, client *Client, app, runID, job string, stdout, stderr io.Writer, jsonOut bool) int {
+	return followPipelineRunWith(prog, client, app, runID, stdout, stderr, jsonOut, func(ctx context.Context, on func(apiclient.PipelineStreamEvent) error) error {
+		return client.StreamPipelineRunEvents(ctx, app, runID, job, on)
+	})
+}
+
+func followPipelineRunWith(prog string, client *Client, app, runID string, stdout, stderr io.Writer, jsonOut bool, stream func(context.Context, func(apiclient.PipelineStreamEvent) error) error) int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
-	err := client.StreamPipelineRunEvents(ctx, app, runID, job, newFollowRenderer(stdout, jsonOut).handle)
+	err := stream(ctx, newFollowRenderer(stdout, jsonOut).handle)
 	if err != nil && ctx.Err() == nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("stream logs: %w", err))
 	}

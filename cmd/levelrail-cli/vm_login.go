@@ -10,7 +10,6 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/apiclient"
-	"github.com/glincker/levelrail/internal/version"
 	"github.com/glincker/levelrail/internal/vmruntime"
 )
 
@@ -65,7 +64,7 @@ func (e *vmEnv) login(ctx context.Context, prog string, jsonOut bool, stdout, st
 		return err
 	}
 	got, err := apiclient.IssueLocalLogin(ctx, apiclient.LocalLoginRequest{
-		BaseURL: base, Session: cookie, Days: days, UserAgent: "levelrail-cli/" + version.Version, PreviousTokenID: previous,
+		BaseURL: base, Session: cookie, Days: days, UserAgent: cliUserAgent(), PreviousTokenID: previous,
 		Save: func(c apiclient.Credentials) error {
 			return apiclient.WriteCredentialsFile(prog, apiclient.LocalProfile, c)
 		},

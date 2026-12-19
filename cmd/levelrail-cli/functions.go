@@ -248,10 +248,7 @@ func invokeFunction(ctx context.Context, client *Client, name, method, path, dat
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, newValidationError("invalid request: %v", err))
 	}
-	httpClient := &http.Client{Timeout: 90 * time.Second}
-	if insecure {
-		httpClient.Transport = &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true}} //nolint:gosec // opt-in flag for local self-signed certificates
-	}
+	httpClient := functionInvokeClient(insecure)
 	start := time.Now()
 	resp, err := httpClient.Do(req) //nolint:gosec // G704: the operator invokes their own function URL on purpose
 	if err != nil {
@@ -325,4 +322,13 @@ func preflightFunctionDeploy(ctx context.Context, client *Client, idle time.Dura
 		}
 	}
 	return exitOK
+}
+
+// functionInvokeClient sends the CLI User-Agent so an ingress bot list does not refuse the call.
+func functionInvokeClient(insecure bool) *http.Client {
+	var base http.RoundTripper
+	if insecure {
+		base = &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true}} //nolint:gosec // opt-in flag for local self-signed certificates
+	}
+	return &http.Client{Timeout: 90 * time.Second, Transport: apiclient.UserAgentTransport(base, cliUserAgent())}
 }

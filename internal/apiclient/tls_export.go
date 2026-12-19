@@ -63,7 +63,7 @@ func (c *Client) ExportTLSCertificate(ctx context.Context, req TLSExportRequest)
 		return nil, "", fmt.Errorf("read response body: %w", err)
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return nil, "", &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header)}
+		return nil, "", &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header), Firewall: FirewallBlockOf(resp, data)}
 	}
 	_, params, _ := mime.ParseMediaType(resp.Header.Get("Content-Disposition"))
 	return data, params["filename"], nil

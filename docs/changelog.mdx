@@ -4,6 +4,150 @@ description: Every Levelrail release with highlights, fixes and upgrade notes.
 "og:url": "https://docs.levelrail.com/changelog"
 ---
 
+<Update label="1.8.1" description="2026-12-18">
+**Bug Fixes**
+
+* Cloudflare hub drift badge type error from the zone badge change
+* Cloudflare hub zone badges passed the whole drift object instead of the count, closes #2042
+* Cloudflare hub zone badges passed the whole drift object instead of the count (React error #31 on /hubs/cloudflare) (#2043)
+* Levelrail v1.8.1, Cloudflare hub drift badge type fix (#2047)
+</Update>
+
+<Update label="1.8.0" description="2026-12-17">
+**Features**
+
+* add 4 one-click apps: Typebot, Agent Zero, Hatchet, n8n queue mode
+* add 5 one-click apps: Gitea Mirror, InvoiceShelf, Bluesky PDS, Nakama, pretix
+* add a read only pipeline designer next to the YAML for app, project and instance pipelines
+* add instance and project scoped pipelines to the API and CLI
+* add scope filter, template cards and scoped pipelines to the pipelines page
+* apps show when a rollout is updating, and image updates explain a missing tag
+* auto-promote an app to the next environment after it has soaked healthy
+* certificate expiry calendar feed and weekly digest
+* certificate hub with domains, library, trusted CA and settings tabs
+* check what every host really serves and alert on certificate mismatch
+* clearer DNS empty states with provider tiles
+* clearer ingress settings as collapsible sections with suggested primary domain and ACME email
+* collapsible settings sections with attention strip, filter, deep links and copyable row links
+* compose import creates managed databases for database services and links the apps to them
+* deep-linkable new app choices with a matte lifted card style
+* deploy button link dialog as a compact tool with live preview
+* download and trust the internal certificate authority
+* edit pipelines in the designer while keeping the YAML and its comments
+* edit, upload, create and delete files in a running container from the dashboard, CLI and API
+* export certificates as a PEM bundle or Kubernetes TLS Secret
+* export certificates as PFX or a Java keystore
+* Fix my HTTPS check for a domain, in the hub, the CLI and over MCP
+* full bleed canvas workspace with full screen and in-canvas create
+* import a compose file into a chosen project with a dry run that explains what cannot be mapped
+* import a folder of certificates with automatic key and chain pairing
+* Levelrail v1.8.0, your own certificates, a certificate hub and smarter settings
+* live job badges for instance and project runs, and audit project run log reads
+* move get started to a floating progress bubble
+* notify step for project and instance pipelines
+* OpenSearch and Elasticsearch log export
+* own certificates library with SNI matching, validation, versions and rollback
+* own certificates page, CLI and docs
+* past certificate requests expire, explain themselves and can be removed
+* preview and safely move a project between teams
+* print a single-use sign-in link from the server host or the CLI
+* project secrets and variables in project pipelines
+* project workspace canvas with level bands, rails and floating inspector
+* read app secrets live from AWS Parameter Store and Azure Key Vault
+* read the firing alert in pipeline steps, link scoped upstream runs and lint unknown upstream names
+* replace the browser dropdown triangle with our own chevron across the app
+* request a certificate from your company CA without the key leaving the server
+* rotate many certificates at once with a previewed plan and per-item rollback
+* run a pipeline or webhook when a certificate renews
+* run controls for instance and project pipelines (live logs, job retry and cancel, hold, artifacts)
+* safe certificate replace with host preview, handshake check and automatic rollback
+* serve own library certificates with SNI pinning, ACME skip and expiry alerts
+* set how many entries a container folder listing shows
+* settings pages use collapsible sections with filter, index and deep links
+* shared pipeline run controls in the CLI and MCP
+* show pipeline cron runs in the schedule overview
+* show why Levelrail turned an alert rule off and record it in the audit log
+* SSH guard blocks repeated SSH login failures per node
+* start a pipeline when an alert fires and prompt for inputs on shared runs
+* start a pipeline when another pipeline finishes
+* switch self-heal per app or instance and see recent health probe results
+* template, database, pipeline and server pickers use the lifted card style
+* translate recent dashboard strings into six languages
+* trust your own root CA across builds, git, health checks and agents
+* trusted CA page, CLI and docs
+
+
+**Bug Fixes**
+
+* accept self-signed certificates marked as CA in the own certificates library
+* announce deploy results when the rollout finishes, clear failed-deploy alerts for deleted apps and quiet checkout in shared pipelines
+* audit every container file change, protect more system folders, limit concurrent uploads and keep new files editable
+* auto-promote bars everyone behind a release from approving it, names releases by digest and retries transient failures
+* canvas keeps nodes in view and readable, and shows why a draft was not saved
+* certificate actions follow per-app access and registry logins need a valid host
+* check the project's team, caller and quota inside the move and audit it atomically
+* clean up leftovers of deleted runs and stop alerts following a moved domain
+* compose import creates databases only when asked and keeps engine tools as apps
+* compose import wizard says what it creates, translates check status and the probe strip shows the latest result
+* deleting a project mid-run no longer leaves pipeline jobs and volumes behind
+* document the databases flag in the import apps help
+* drop the pretix template, it ships a known default admin login
+* git provider API and deploy preflight trust your own root CA
+* harden SSH guard parsing and allowlisting and add unblock all
+* keep alert triggers inside their owner and off the alerting loop
+* keep canvas database drafts after reload and stop new nodes overlapping moved ones
+* keep long names, versions and the mobile sheet header readable in the sidebar
+* keep private zones usable as primary domain and honor internal suffixes everywhere
+* keep release fingerprints unchanged for apps with an empty health object
+* keep serving own certificates through transient errors and tighten validation
+* keep SSH guard counting crafted usernames and report empty unblocks
+* lint run time limit and reviewed image findings for Gitea Mirror and Agent Zero
+* list big container folders in full and filter them by name
+* login links made on the server host show the host as their creator
+* make the artifact pipeline template pass and show its artifacts when a run finishes
+* n8n queue mode Redis password and URL inputs in the template smoke run
+* never order public certificates for internal names
+* notify step review fixes
+* OpenSearch export review fixes
+* own certificate rollback returns the hosts it serves
+* own certificates review fixes
+* point the host sign-in link at a reachable dashboard address
+* project pipeline secrets review fixes
+* promote apps given only an environment, pass db-hosts after compose import, default notify targets to enabled, list container file verbs in help
+* reach folders in partial file lists and tidy off alert rules and promote errors
+* recheck the lock and the account before printing a host sign-in link
+* refuse path delegation on flat and reserved secret namespaces
+* registry logins are sent only to their own host
+* respect self-heal off for startup probes and keep probe history across restarts
+* restricted agent tokens cannot use project secrets in pipelines
+* retry a failed artifact download after the run ended, and allow downloads with no path
+* send each deploy result notice once, with a send timeout, and never drop a failure behind a restart
+* show a skipped startup restart as not ready and bound probe history writes
+* stop project and instance pipelines from being overwritten or left half deleted
+* the CLI push check never waits on a password prompt from an inherited askpass program
+* tidy the sidebar header, get started card and account footer alignment
+* translate auto-promote refusals, import counts and leftover English on project screens
+* translate secret provider settings and fill missing Japanese and Chinese strings
+* translate the settings and common screens into French
+* translate the settings and common screens into German
+* translate the settings screens into Japanese
+* trust store review fixes
+* Typebot listens on all interfaces so readiness passes
+* Typebot viewer keeps the builder address, Nakama start command, realistic smoke domains
+* updating or deploying an image checks the tag exists first
+
+
+**Performance**
+
+* load brand, SSH key and private access text on demand and move pipeline chaining docs to their own page
+* split large bundled docs into smaller chunks
+
+
+**Documentation**
+
+* MCP tool count is 276
+</Update>
+
 <Update label="1.7.7" description="2026-12-16">
 **Documentation**
 

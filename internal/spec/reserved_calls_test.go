@@ -73,6 +73,11 @@ func managerNamespaceMethods(t *testing.T) map[string]nsMethod {
 // namespaceAllowlist names the call sites whose namespace is not routed through the reserved name guard, each with why it is safe.
 // Key is "path under internal:function".
 var namespaceAllowlist = map[string]string{ //nolint:gosec // call site names, not credentials
+	"api/tls_export.go:resolveExportPair":                                "namespaces come from the stored record or are server built tls-library/<id>/ and domain-tls-cert/<host>; routes are root only",
+	"api/tls_library.go:writeTLSLibrarySecrets":                          "namespaces come from the stored record or are server built tls-library/<id>/ and domain-tls-cert/<host>; routes are root only",
+	"api/tls_library.go:eraseTLSLibrarySecrets":                          "namespaces come from the stored record or are server built tls-library/<id>/ and domain-tls-cert/<host>; routes are root only",
+	"api/tls_library_swap.go:tlsLibraryChain":                            "namespaces come from the stored record or are server built tls-library/<id>/ and domain-tls-cert/<host>; routes are root only",
+	"api/tls_rotate.go:tlsRotateSecretChain":                             "namespaces come from the stored record or are server built tls-library/<id>/ and domain-tls-cert/<host>; routes are root only",
 	"api/ups.go:handleGetUPS":                                            `namespace is the constant "ups-settings", which is in the reserved list`,
 	"api/ups.go:handleSetUPSPassword":                                    `namespace is the constant "ups-settings", which is in the reserved list`,
 	"api/ups.go:UPSPassword":                                             `namespace is the constant "ups-settings", which is in the reserved list`,

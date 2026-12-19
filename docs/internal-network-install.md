@@ -120,7 +120,7 @@ levelrail-cli clusters connect prod --server https://10.0.0.10:6443 --token-file
 
 A cluster whose API address is private needs `--local`. Details are in [Kubernetes clusters](/kubernetes-clusters#can-i-connect-a-local-or-private-cluster).
 
-What works today: deploy a public image to the cluster, read status and logs, list rollout history, undo a rollout, and remove the app. `levelrail import k8s` only converts YAML into Levelrail apps and does not talk to a cluster.
+What works today: deploy a public image to the cluster, read status and logs, list rollout history, undo a rollout, and remove the app. `levelrail-cli import k8s` only converts YAML into Levelrail apps and does not talk to a cluster.
 
 Not supported yet:
 

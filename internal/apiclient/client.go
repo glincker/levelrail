@@ -163,6 +163,7 @@ func NewClient(baseURL, token string, opts ...Option) *Client {
 	for _, opt := range opts {
 		opt(c)
 	}
+	c.hc.Transport = UserAgentTransport(c.hc.Transport, c.userAgent)
 	return c
 }
 
@@ -300,7 +301,7 @@ func decodeResponse(resp *http.Response, out any) error {
 		if coded.RequestID == "" {
 			coded.RequestID = resp.Header.Get("X-Request-Id")
 		}
-		return &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header), Code: coded.Code, RequestID: coded.RequestID, Fix: coded.fixText(), MissingVariables: coded.MissingVariables, Issues: coded.Issues, Tags: coded.Tags}
+		return &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header), Code: coded.Code, RequestID: coded.RequestID, Fix: coded.fixText(), MissingVariables: coded.MissingVariables, Issues: coded.Issues, Tags: coded.Tags, Firewall: FirewallBlockOf(resp, data)}
 	}
 	if raw, ok := out.(*rawBody); ok {
 		raw.data = data
@@ -4760,7 +4761,7 @@ func (c *Client) DownloadAuditLogCSVPage(ctx context.Context, opts ListAuditLogO
 		return nil, false, fmt.Errorf("read response body: %w", err)
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return nil, false, &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header)}
+		return nil, false, &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header), Firewall: FirewallBlockOf(resp, data)}
 	}
 	return data, resp.Header.Get("X-Audit-Truncated") == "true", nil
 }
@@ -4934,7 +4935,7 @@ func (c *Client) DownloadDeployLog(ctx context.Context, name, deployID string) (
 		return nil, fmt.Errorf("read response body: %w", err)
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return nil, &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header)}
+		return nil, &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header), Firewall: FirewallBlockOf(resp, data)}
 	}
 	return data, nil
 }
@@ -4967,7 +4968,7 @@ func (c *Client) downloadRaw(ctx context.Context, path string) ([]byte, error) {
 		return nil, fmt.Errorf("read response body: %w", err)
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return nil, &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header)}
+		return nil, &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header), Firewall: FirewallBlockOf(resp, data)}
 	}
 	return data, nil
 }
@@ -4996,7 +4997,7 @@ func (c *Client) DownloadBackupTo(ctx context.Context, name, historyID string, w
 	TraceRequest(http.MethodGet, c.baseURL+path, resp.Status, time.Since(start), nil)
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		data, _ := httpx.ReadAll(resp.Body, httpx.MaxDownload)
-		return 0, &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header)}
+		return 0, &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header), Firewall: FirewallBlockOf(resp, data)}
 	}
 	n, err := io.Copy(w, resp.Body)
 	if err != nil {

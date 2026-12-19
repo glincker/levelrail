@@ -184,6 +184,10 @@ func statusGuidance(prog string, apiErr *apiError, inlineNext string) (why strin
 		}
 		return "the token was rejected, it may be expired or revoked", []string{inlineNext}, true
 	case http.StatusForbidden:
+		if apiErr.Firewall != nil {
+			why, next := apiErr.Firewall.Explain(prog)
+			return why, next, true
+		}
 		if strings.Contains(apiErr.Message, "needs root") {
 			return "this change needs the owner (root); device logins and normal tokens cannot do it", []string{
 				"sign in to the dashboard as the owner and use Settings",

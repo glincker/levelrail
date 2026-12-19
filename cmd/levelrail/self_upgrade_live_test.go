@@ -62,7 +62,7 @@ func buildGo(t *testing.T, pkg, out string, ldflags string) {
 
 const versionPkg = "github.com/glincker/levelrail/internal/version.Version"
 
-const installedVersion = "v0.4.0"
+const installedVersion = "v1.0.0"
 
 type liveUpgradeOpts struct {
 	install  func(t *testing.T, bin string)
@@ -254,10 +254,10 @@ func TestLive_SelfUpgrade_PreviousBuildToNewBuild(t *testing.T) {
 	before := e.schema()
 
 	next := filepath.Join(e.dir, "levelrail-next")
-	buildGo(t, "./cmd/levelrail", next, "-X "+versionPkg+"=v0.5.0")
-	e.publish("v0.5.0", readFile(t, next), "")
+	buildGo(t, "./cmd/levelrail", next, "-X "+versionPkg+"=v1.1.0")
+	e.publish("v1.1.0", readFile(t, next), "")
 
-	out, err := e.selfUpgrade("v0.5.0")
+	out, err := e.selfUpgrade("v1.1.0")
 	if err != nil {
 		log, _ := os.ReadFile(filepath.Join(e.dir, "server.log"))
 		t.Fatalf("self-upgrade failed: %v\n%s\nserver log:\n%s", err, out, log)
@@ -267,8 +267,8 @@ func TestLive_SelfUpgrade_PreviousBuildToNewBuild(t *testing.T) {
 			t.Errorf("timeline missing ok %s:\n%s", step, out)
 		}
 	}
-	if got := e.runningVersion(); got != "v0.5.0" {
-		t.Fatalf("installed version = %s, want v0.5.0", got)
+	if got := e.runningVersion(); got != "v1.1.0" {
+		t.Fatalf("installed version = %s, want v1.1.0", got)
 	}
 	if got := e.planted(); got != "real data that must survive" {
 		t.Fatalf("data after upgrade: %s", got)
@@ -286,7 +286,7 @@ func TestLive_SelfUpgrade_PreviousBuildToNewBuild(t *testing.T) {
 	}
 	defer func() { _ = db.Close() }()
 	attempts, err := db.ListSelfUpgradeAttempts(context.Background(), 10)
-	if err != nil || len(attempts) != 1 || attempts[0].Outcome != selfupgrade.OutcomeSucceeded || attempts[0].ToVersion != "v0.5.0" {
+	if err != nil || len(attempts) != 1 || attempts[0].Outcome != selfupgrade.OutcomeSucceeded || attempts[0].ToVersion != "v1.1.0" {
 		t.Fatalf("recorded attempts = %+v, %v", attempts, err)
 	}
 	hist, err := db.ListUpgradeHistory(context.Background(), 10)
@@ -295,12 +295,12 @@ func TestLive_SelfUpgrade_PreviousBuildToNewBuild(t *testing.T) {
 	}
 	var sawSelfUpgrade bool
 	for _, h := range hist {
-		if h.ToVersion == "v0.5.0" && h.Method == "self-upgrade" {
+		if h.ToVersion == "v1.1.0" && h.Method == "self-upgrade" {
 			sawSelfUpgrade = true
 		}
 	}
 	if !sawSelfUpgrade {
-		t.Fatalf("upgrade history has no self-upgrade row for v0.5.0: %+v", hist)
+		t.Fatalf("upgrade history has no self-upgrade row for v1.1.0: %+v", hist)
 	}
 }
 
@@ -316,9 +316,9 @@ func TestLive_SelfUpgrade_BrokenBuildRollsBackWithDataIntact(t *testing.T) {
 
 	broken := filepath.Join(e.dir, "brokenbuild")
 	buildGo(t, "./cmd/levelrail/testdata/brokenbuild", broken, fmt.Sprintf("-X main.baseSchema=%d", schema))
-	e.publish("v0.6.0", readFile(t, broken), "")
+	e.publish("v1.2.0", readFile(t, broken), "")
 
-	out, err := e.selfUpgrade("v0.6.0", "--timeout", "6s")
+	out, err := e.selfUpgrade("v1.2.0", "--timeout", "6s")
 	if err == nil {
 		t.Fatalf("a broken build was reported as upgraded:\n%s", out)
 	}
@@ -328,7 +328,7 @@ func TestLive_SelfUpgrade_BrokenBuildRollsBackWithDataIntact(t *testing.T) {
 	if !bytes.Equal(readFile(t, e.bin), installed) {
 		t.Fatal("previous binary was not restored byte for byte")
 	}
-	if got := e.runningVersion(); got != "v0.4.0" {
+	if got := e.runningVersion(); got != "v1.0.0" {
 		t.Fatalf("version after rollback = %s", got)
 	}
 	if got := e.planted(); got != "real data that must survive" {
@@ -351,9 +351,9 @@ func TestLive_SelfUpgrade_ChecksumMismatchChangesNothing(t *testing.T) {
 	e := newLiveUpgradeEnv(t)
 	e.startService()
 	installed := readFile(t, e.bin)
-	e.publish("v0.5.0", []byte("not the binary the checksum describes"), strings.Repeat("0", 64))
+	e.publish("v1.1.0", []byte("not the binary the checksum describes"), strings.Repeat("0", 64))
 
-	out, err := e.selfUpgrade("v0.5.0")
+	out, err := e.selfUpgrade("v1.1.0")
 	if err == nil || !strings.Contains(out, "refused") {
 		t.Fatalf("mismatch was accepted: %v\n%s", err, out)
 	}
@@ -377,7 +377,7 @@ func TestLive_DowngradeGuardRefusesNewerDatabase(t *testing.T) {
 		t.Fatal(err)
 	}
 	if _, err := db.Exec(`INSERT INTO upgrade_history (id, kind, from_version, to_version, channel, schema_before, schema_after, occurred_at, initiator, method, backup_name, health, notes, notes_state)
-		VALUES ('uh_future', 'upgraded', 'v0.4.0', 'v9.9.9', 'stable', 1, 99999, '2099-01-01T00:00:00.000Z', 'x', '', '', 'booted', '', 'unavailable')`); err != nil {
+		VALUES ('uh_future', 'upgraded', 'v1.0.0', 'v9.9.9', 'stable', 1, 99999, '2099-01-01T00:00:00.000Z', 'x', '', '', 'booted', '', 'unavailable')`); err != nil {
 		t.Fatal(err)
 	}
 	_ = db.Close()
@@ -393,7 +393,7 @@ func TestLive_DowngradeGuardRefusesNewerDatabase(t *testing.T) {
 	if !ok || exitErr.ExitCode() != selfupgrade.ExitDowngradeRefused {
 		t.Fatalf("exit = %v, want %d\n%s", err, selfupgrade.ExitDowngradeRefused, stderr.String())
 	}
-	for _, want := range []string{"v0.4.0", "schema 99999", "v9.9.9", "LEVELRAIL_VERSION=v9.9.9", "restore-snapshot --list", "forward-only"} {
+	for _, want := range []string{"v1.0.0", "schema 99999", "v9.9.9", "LEVELRAIL_VERSION=v9.9.9", "restore-snapshot --list", "forward-only"} {
 		if !strings.Contains(stderr.String(), want) {
 			t.Errorf("message missing %q:\n%s", want, stderr.String())
 		}
