@@ -1155,5 +1155,12 @@
     "approve": "Aprovar lote",
     "approved": "Lote aprovado",
     "contractWarning": "Aviso do contrato de env: {{keys}}"
+  },
+  "lane": {
+    "title": "Compilando agora",
+    "none": "Nenhum deploy em andamento",
+    "count": "{{count}} deploys em andamento",
+    "progress": "Progresso da etapa",
+    "cancel": "Cancelar"
   }
 }

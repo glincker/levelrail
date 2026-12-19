@@ -39,7 +39,7 @@ export function DeploymentsSkeleton({ rows = 8 }: { rows?: number }) {
         <div
           key={i}
           data-testid="deployment-skeleton-row"
-          className="flex min-w-0 items-center gap-3 px-3 py-3.5"
+          className="flex min-w-0 items-center gap-3 p-3"
         >
           <SkeletonLine width="38%" />
           <div className="ml-auto flex items-center gap-4">
@@ -231,7 +231,8 @@ export function DeploymentList({
           'data-kind': rowKind(d),
           'aria-current': d.id === openId ? 'true' : undefined,
           className: cn(
-            d.id === openId && 'bg-state-selected',
+            d.id === openId &&
+              'bg-state-selected shadow-[inset_2px_0_0_var(--state-accent)] hover:bg-state-selected',
             d.id === focusId && 'ring-2 ring-ring/60 ring-inset',
             (rowKind(d) === 'superseded' || d.status === 'canceled') &&
               'opacity-70',

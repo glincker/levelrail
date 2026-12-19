@@ -1148,5 +1148,12 @@
     "approve": "Approve batch",
     "approved": "Batch approved",
     "contractWarning": "Env contract warning: {{keys}}"
+  },
+  "lane": {
+    "title": "Building now",
+    "none": "No deployments in progress",
+    "count": "{{count}} deployments in progress",
+    "progress": "Step progress",
+    "cancel": "Cancel"
   }
 }

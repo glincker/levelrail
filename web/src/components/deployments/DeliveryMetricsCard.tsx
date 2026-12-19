@@ -79,7 +79,7 @@ export function DeliveryMetricsCard({
     <Card
       role="region"
       aria-label={t('delivery.title')}
-      className="gap-2 px-(--card-spacing)"
+      className="@container gap-2 px-(--card-spacing)"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-medium">{t('delivery.title')}</h2>
@@ -107,7 +107,7 @@ export function DeliveryMetricsCard({
       ) : (
         <dl
           aria-busy={isPending}
-          className="@container grid grid-cols-2 gap-2 @2xl:grid-cols-4"
+          className="grid grid-cols-2 gap-2 @2xl:grid-cols-4"
         >
           {tiles.map((item) => (
             <div key={item.key} className="rounded-lg bg-muted/40 p-3">

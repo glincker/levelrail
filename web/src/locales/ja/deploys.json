@@ -1096,5 +1096,12 @@
   "promoteAll": {
     "stepUpReason": "{{app}} へのプロモートを承認するには、本人確認が必要です。",
     "contractWarning": "環境変数コントラクトの警告: {{keys}}"
+  },
+  "lane": {
+    "title": "ビルド中",
+    "none": "進行中のデプロイはありません",
+    "count": "進行中のデプロイ {{count}} 件",
+    "progress": "ステップの進捗",
+    "cancel": "キャンセル"
   }
 }

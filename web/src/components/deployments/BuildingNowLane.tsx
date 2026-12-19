@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -21,26 +22,27 @@ export function BuildingNowLane({
   onOpen,
   onCancel,
 }: BuildingNowLaneProps) {
+  const { t } = useTranslation('deploys')
   return (
     <Card
       role="region"
-      aria-label="Building now"
+      aria-label={t('lane.title')}
       className={cn(
-        'gap-2 px-(--card-spacing)',
+        '@container gap-2 px-(--card-spacing)',
         rows.length === 0 && 'sr-only',
       )}
     >
       <h2 className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight)">
-        Building now
+        {t('lane.title')}
       </h2>
       <div aria-live="polite" aria-atomic="false">
         <p className="sr-only">
           {rows.length === 0
-            ? 'No deployments in progress'
-            : `${String(rows.length)} deployments in progress`}
+            ? t('lane.none')
+            : t('lane.count', { count: rows.length })}
         </p>
         {rows.length > 0 && (
-          <ul className="@container grid gap-2 @xl:grid-cols-2 @4xl:grid-cols-3">
+          <ul className="grid gap-2 @xl:grid-cols-2 @4xl:grid-cols-3">
             {rows.map((d) => {
               const pct = stepPercent(d)
               return (
@@ -68,7 +70,7 @@ export function BuildingNowLane({
                       {headline(d)}
                     </span>
                     {d.status === 'building' && pct !== null && (
-                      <Progress value={pct} aria-label="Step progress" />
+                      <Progress value={pct} aria-label={t('lane.progress')} />
                     )}
                   </button>
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -86,7 +88,7 @@ export function BuildingNowLane({
                         onCancel(d)
                       }}
                     >
-                      Cancel
+                      {t('lane.cancel', 'Cancel')}
                     </Button>
                   </div>
                 </li>

@@ -1135,5 +1135,12 @@
     "approve": "批准批次",
     "approved": "批次已批准",
     "contractWarning": "环境变量契约警告:{{keys}}"
+  },
+  "lane": {
+    "title": "正在构建",
+    "none": "没有进行中的部署",
+    "count": "{{count}} 个部署进行中",
+    "progress": "步骤进度",
+    "cancel": "取消"
   }
 }
