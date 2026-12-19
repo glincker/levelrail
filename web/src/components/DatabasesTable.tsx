@@ -9,6 +9,7 @@ import {
 } from '@thesvg/ui-react'
 import type { ActionMenuItem } from '@/components/kit'
 import { Checkbox } from '@/components/ui/checkbox'
+import { DataTableCard } from '@/components/ui/data-table-card'
 import { toast } from '@/components/ui/toast'
 import { defaultConnectUser } from '@/lib/databaseConnect'
 import { buildSnippets } from '@/lib/databaseSnippets'
@@ -267,8 +268,9 @@ export function DatabasesTable({
   )
   const visible = databases.slice(0, shown)
   return (
-    <div className="space-y-3">
+    <DataTableCard title={t('list.tableLabel')}>
       <ResponsiveTable
+        flush
         rows={visible}
         columns={columns}
         getRowId={(db) => db.name}
@@ -295,7 +297,7 @@ export function DatabasesTable({
         actionsLabel={(db) => t('rowActions.label', { name: db.name })}
       />
       {visible.length < databases.length ? (
-        <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
+        <div className="flex items-center justify-between gap-3 border-t border-border p-(--card-spacing) text-sm text-muted-foreground">
           <span>
             {t('list.showing', {
               shown: visible.length,
@@ -313,6 +315,6 @@ export function DatabasesTable({
           </Button>
         </div>
       ) : null}
-    </div>
+    </DataTableCard>
   )
 }
