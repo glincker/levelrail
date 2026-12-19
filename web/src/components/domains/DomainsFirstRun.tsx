@@ -26,7 +26,7 @@ export function DomainsFirstRun({
           aria-current={step.current ? 'step' : undefined}
           className={cn(
             'flex min-w-0 flex-col gap-2 rounded-lg border bg-card p-4',
-            step.current ? 'border-primary' : 'border-border',
+            step.current ? 'border-state-accent' : 'border-border',
             !step.current && !step.done && 'opacity-80',
           )}
         >

@@ -91,7 +91,7 @@ export function PageToc({
                   className={cn(
                     '-ml-px block border-l-2 px-3 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     on
-                      ? 'border-foreground font-medium text-foreground'
+                      ? 'border-state-accent font-medium text-foreground'
                       : 'border-transparent text-muted-foreground hover:text-foreground',
                   )}
                 >

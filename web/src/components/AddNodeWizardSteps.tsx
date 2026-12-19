@@ -102,7 +102,7 @@ export function ProvisionProgress({
               <CircleCheckGlassIcon className="size-5 text-tone-success" />
             ) : (
               <span
-                className={`size-4 rounded-full border ${active ? 'border-primary' : 'border-border'}`}
+                className={`size-4 rounded-full border ${active ? 'border-state-accent' : 'border-border'}`}
               />
             )}
             <span
@@ -174,7 +174,7 @@ export function SSHProvisionProgress({
                 <CircleCheckGlassIcon className="size-5 text-tone-success" />
               ) : (
                 <span
-                  className={`size-4 rounded-full border ${active ? 'border-primary' : 'border-border'}`}
+                  className={`size-4 rounded-full border ${active ? 'border-state-accent' : 'border-border'}`}
                 />
               )}
               <span

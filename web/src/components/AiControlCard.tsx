@@ -124,7 +124,9 @@ export function AiControlCard({
               key={m.value}
               className={cn(
                 'flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm',
-                selected ? 'border-primary bg-muted' : 'border-border',
+                selected
+                  ? 'border-state-selected-border bg-state-selected'
+                  : 'border-border',
                 unavailable && 'cursor-not-allowed opacity-60',
               )}
             >

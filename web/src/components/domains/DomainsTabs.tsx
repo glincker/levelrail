@@ -26,7 +26,7 @@ export function DomainsTabs({
               className={cn(
                 'inline-flex h-9 items-center border-b-2 px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 item.id === active
-                  ? 'border-primary text-foreground'
+                  ? 'border-state-accent text-foreground'
                   : 'border-transparent text-muted-foreground hover:text-foreground',
               )}
             >

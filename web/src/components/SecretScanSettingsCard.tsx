@@ -46,7 +46,9 @@ function PolicySelector({
             htmlFor={id}
             className={cn(
               'grid cursor-pointer grid-cols-[auto_1fr] items-start gap-x-3 rounded-md border p-3 text-sm font-medium text-foreground',
-              selected ? 'border-primary bg-muted/50' : 'border-border',
+              selected
+                ? 'border-state-selected-border bg-state-selected'
+                : 'border-border',
               disabled && 'cursor-not-allowed opacity-60',
             )}
           >

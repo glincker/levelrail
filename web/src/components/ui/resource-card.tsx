@@ -83,9 +83,10 @@ export function ResourceCard({
   return (
     <Card
       size="sm"
+      interactive
       data-slot="resource-card"
       className={cn(
-        'relative h-full gap-3 transition-colors focus-within:ring-2 focus-within:ring-ring hover:bg-foreground/5 motion-reduce:transition-none',
+        'relative h-full gap-3 has-focus-visible:ring-2 has-focus-visible:ring-state-accent',
         className,
       )}
     >

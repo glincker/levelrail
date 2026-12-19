@@ -52,7 +52,7 @@ export function PurgeScopePicker({
               className={cn(
                 'relative flex cursor-pointer gap-3 rounded-lg border border-border bg-card p-3 text-left transition-colors',
                 'hover:bg-muted/40 has-focus-visible:ring-2 has-focus-visible:ring-ring/60',
-                'has-checked:border-foreground/40 has-checked:bg-muted/60',
+                'has-checked:border-state-selected-border has-checked:bg-state-selected',
                 destructive &&
                   'has-checked:border-tone-danger-border has-checked:bg-tone-danger-soft',
                 'has-disabled:cursor-not-allowed has-disabled:opacity-60',

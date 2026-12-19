@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { ServerGlassIcon } from '@thesvg/ui-react'
+import { Badge } from '@/components/ui/badge'
 import { BrandIcon, type BrandIconName } from '@/components/BrandIcon'
-import { cn } from '@/lib/utils'
 import { useRuntimeSettings } from '../../queries/runtimeSettings'
 import { AGENT_SETTING } from './AgentConnectForm'
 import { BetaBadge } from './BetaBadge'
@@ -88,10 +88,8 @@ export function ConnectGuide({
               onClick={() => {
                 onPick(c.mode)
               }}
-              className={cn(
-                'flex h-full w-full items-start gap-3 rounded-md border bg-background p-3 text-left text-sm transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none',
-                c.id === RECOMMENDED ? 'border-primary' : 'border-border',
-              )}
+              data-selected={c.id === RECOMMENDED}
+              className="glinr-lift flex h-full w-full items-start gap-3 p-3 text-left text-sm outline-none"
             >
               <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-muted">
                 {c.brand ? (
@@ -104,9 +102,7 @@ export function ConnectGuide({
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium">
                   {t(`chooser.${c.id}.title`)}
                   {c.id === RECOMMENDED ? (
-                    <span className="rounded bg-primary px-1.5 py-0.5 text-xs font-medium text-primary-foreground">
-                      {t('chooser.recommended')}
-                    </span>
+                    <Badge variant="accent">{t('chooser.recommended')}</Badge>
                   ) : null}
                   {c.beta ? <BetaBadge /> : null}
                 </span>

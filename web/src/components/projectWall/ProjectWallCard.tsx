@@ -42,7 +42,7 @@ export function ProjectWallCard({
     .filter((n) => n.kind === 'app')
     .map((n) => n.label)
   return (
-    <div className="flex min-w-0 flex-col gap-1 rounded-lg border border-border bg-card pb-2 hover:border-foreground/30">
+    <div className="flex min-w-0 flex-col gap-1 rounded-lg border border-border bg-card pb-2 hover:border-state-selected-border">
       <Link
         ref={ref}
         to="/projects/$id"

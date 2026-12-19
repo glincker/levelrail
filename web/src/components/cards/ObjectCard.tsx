@@ -118,9 +118,10 @@ export function ObjectCard({
   const Heading = HEADING[titleAs]
   return (
     <Card
+      interactive
       data-slot="object-card"
       className={cn(
-        'w-full min-w-0 transition-shadow duration-(--glinr-motion-fast) ease-(--glinr-motion-ease) hover:ring-foreground/20 has-focus-visible:ring-2 has-focus-visible:ring-ring motion-reduce:transition-none',
+        'w-full min-w-0 has-focus-visible:ring-2 has-focus-visible:ring-state-accent',
         highlight &&
           'ring-2 ring-tone-warning-border hover:ring-tone-warning-border',
         className,

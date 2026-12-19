@@ -101,7 +101,7 @@ export function DocsOnThisPage({ headings, className }: DocsOnThisPageProps) {
                 'block -ml-px border-l px-3 py-1 text-xs transition-colors',
                 heading.level === 3 && 'pl-6',
                 active
-                  ? 'border-foreground font-medium text-foreground'
+                  ? 'border-state-accent font-medium text-foreground'
                   : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground',
               )}
             >

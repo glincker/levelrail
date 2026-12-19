@@ -64,7 +64,7 @@ export function DocsPageFooter({
   const voteClass = (active: boolean) =>
     cn(
       'inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring',
-      active && 'border-primary text-primary',
+      active && 'border-state-accent text-foreground',
     )
 
   return (

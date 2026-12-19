@@ -400,7 +400,7 @@ export function AvatarPickerDialog({
                     className={cn(
                       'relative mx-auto block aspect-square w-20 overflow-hidden rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring',
                       style === s
-                        ? 'ring-2 ring-foreground ring-offset-2 ring-offset-popover'
+                        ? 'ring-2 ring-state-accent ring-offset-2 ring-offset-popover'
                         : 'ring-1 ring-foreground/15',
                     )}
                   >

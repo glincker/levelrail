@@ -50,7 +50,7 @@ export function ModeChoices({
                 className={cn(
                   'flex h-full w-full items-start gap-2 rounded-lg border border-border bg-card px-3 py-2 text-left hover:bg-muted pointer-coarse:min-h-10',
                   (m === current || m === detected) &&
-                    'border-primary bg-muted',
+                    'border-state-selected-border bg-state-selected',
                 )}
               >
                 <Icon

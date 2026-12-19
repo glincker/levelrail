@@ -88,7 +88,9 @@ function GateSelector({
             key={g.gate}
             className={cn(
               'flex items-start gap-2 rounded-md border p-3',
-              selected ? 'border-primary bg-muted/50' : 'border-border',
+              selected
+                ? 'border-state-selected-border bg-state-selected'
+                : 'border-border',
               disabled && 'opacity-60',
             )}
           >

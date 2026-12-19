@@ -75,7 +75,7 @@ export function SegmentedControl<T extends string>({
       <span
         aria-hidden="true"
         className={cn(
-          'pointer-events-none absolute inset-y-0.5 left-0.5 rounded-full bg-foreground [box-shadow:var(--glinr-specular),var(--glinr-elev-2)] transition-transform duration-200 motion-reduce:transition-none',
+          'pointer-events-none absolute inset-y-0.5 left-0.5 rounded-full bg-state-selected ring-1 ring-state-selected-border ring-inset transition-transform duration-200 motion-reduce:transition-none',
           THUMB[count],
           SLIDE[index],
           match < 0 && 'opacity-0',
@@ -85,9 +85,9 @@ export function SegmentedControl<T extends string>({
         <label
           key={o.value}
           className={cn(
-            'relative z-10 flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-ring',
+            'relative z-10 flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-state-accent',
             o.value === value
-              ? 'text-background'
+              ? 'text-foreground'
               : 'text-muted-foreground hover:text-foreground',
             disabled ? 'cursor-not-allowed' : 'cursor-pointer',
           )}

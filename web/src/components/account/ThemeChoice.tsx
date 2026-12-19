@@ -86,7 +86,7 @@ export function ThemeChoice<V extends ThemeChoiceValue = ThemeValue>({
             className={cn(
               'flex h-8 items-center justify-center gap-1.5 rounded-md px-1.5 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
               active
-                ? 'bg-muted font-medium text-foreground ring-1 ring-foreground/20'
+                ? 'bg-state-selected font-medium text-foreground ring-1 ring-state-selected-border'
                 : 'text-muted-foreground hover:bg-muted/60',
             )}
           >

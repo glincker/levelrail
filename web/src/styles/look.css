@@ -105,3 +105,13 @@ html[data-look='restrained'] {
   --glinr-radius-group: 0.75rem;
   --glinr-radius-card: 0.75rem;
 }
+
+/* Interactive cards rise 2px on hover; static cards never move. Skipped for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot='card'][data-interactive]:hover {
+    transform: translateY(-2px);
+  }
+  [data-slot='card'][data-interactive]:active {
+    transform: translateY(0);
+  }
+}

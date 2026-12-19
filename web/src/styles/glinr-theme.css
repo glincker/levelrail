@@ -19,6 +19,7 @@
   --radius-glinr-xl: var(--glinr-radius-xl);
   --shadow-header: var(--glinr-elev-header);
   --shadow-card: var(--glinr-elev-card);
+  --shadow-card-hover: var(--glinr-elev-card-hover);
   --shadow-popover: var(--glinr-elev-popover);
   --shadow-dialog: var(--glinr-elev-dialog);
   --font-glinr-display: var(--glinr-font-display);

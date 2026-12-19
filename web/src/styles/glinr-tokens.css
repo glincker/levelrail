@@ -93,7 +93,8 @@
   --glinr-elev-3: 0 2px 4px oklch(0.3 0.05 250 / 6%), 0 8px 16px oklch(0.3 0.05 250 / 7%), 0 16px 32px oklch(0.3 0.05 250 / 6%);
   --glinr-elev-4: 0 4px 8px oklch(0.3 0.05 250 / 8%), 0 16px 32px oklch(0.3 0.05 250 / 10%), 0 32px 64px oklch(0.3 0.05 250 / 8%);
   --glinr-elev-header: 0 1px 0 oklch(0.2 0.01 260 / 6%), 0 4px 12px -4px oklch(0.2 0.01 260 / 12%);
-  --glinr-elev-card: 0 1px 2px oklch(0.2 0.01 260 / 6%), 0 1px 1px oklch(0.2 0.01 260 / 4%);
+  --glinr-elev-card: inset 0 1px 0 oklch(1 0 0 / 55%), 0 1px 2px oklch(0.2 0.01 260 / 7%), 0 6px 16px -6px oklch(0.2 0.01 260 / 10%);
+  --glinr-elev-card-hover: inset 0 1px 0 oklch(1 0 0 / 55%), 0 2px 3px oklch(0.2 0.01 260 / 8%), 0 12px 26px -8px oklch(0.2 0.01 260 / 16%);
   --glinr-elev-popover: 0 8px 24px oklch(0.2 0.01 260 / 12%), 0 2px 6px oklch(0.2 0.01 260 / 8%);
   --glinr-elev-dialog: 0 24px 64px oklch(0.2 0.01 260 / 18%), 0 4px 12px oklch(0.2 0.01 260 / 10%);
   --glinr-font-body: 'Geist', 'Geist Fallback', ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
@@ -251,7 +252,8 @@
   --glinr-elev-3: 0 2px 4px oklch(0.05 0.02 250 / 40%), 0 8px 20px oklch(0.05 0.02 250 / 38%), 0 16px 40px oklch(0.05 0.02 250 / 32%);
   --glinr-elev-4: 0 4px 8px oklch(0.05 0.02 250 / 45%), 0 16px 40px oklch(0.05 0.02 250 / 45%), 0 32px 80px oklch(0.05 0.02 250 / 40%);
   --glinr-elev-header: inset 0 -1px 0 oklch(1 0 0 / 8%), 0 8px 16px -8px oklch(0 0 0 / 70%);
-  --glinr-elev-card: inset 0 1px 0 var(--glinr-highlight), 0 1px 2px oklch(0 0 0 / 50%), 0 2px 8px oklch(0 0 0 / 30%);
+  --glinr-elev-card: inset 0 1px 0 var(--glinr-highlight), 0 1px 2px oklch(0 0 0 / 55%), 0 8px 22px -8px oklch(0 0 0 / 50%);
+  --glinr-elev-card-hover: inset 0 1px 0 var(--glinr-highlight), 0 2px 3px oklch(0 0 0 / 60%), 0 14px 30px -8px oklch(0 0 0 / 60%);
   --glinr-elev-popover: inset 0 1px 0 var(--glinr-highlight), 0 0 0 1px oklch(1 0 0 / 8%), 0 12px 32px oklch(0 0 0 / 65%);
   --glinr-elev-dialog: inset 0 1px 0 var(--glinr-highlight), 0 0 0 1px oklch(1 0 0 / 10%), 0 28px 80px oklch(0 0 0 / 75%);
   --glinr-surface-bg: oklch(0.155 0.012 250);

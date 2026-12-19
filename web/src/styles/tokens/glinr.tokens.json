@@ -941,15 +941,29 @@
     },
     "card": {
       "$value": {
-        "light": "0 1px 2px oklch(0.2 0.01 260 / 6%), 0 1px 1px oklch(0.2 0.01 260 / 4%)",
-        "dark": "inset 0 1px 0 var(--glinr-highlight), 0 1px 2px oklch(0 0 0 / 50%), 0 2px 8px oklch(0 0 0 / 30%)"
+        "light": "inset 0 1px 0 oklch(1 0 0 / 55%), 0 1px 2px oklch(0.2 0.01 260 / 7%), 0 6px 16px -6px oklch(0.2 0.01 260 / 10%)",
+        "dark": "inset 0 1px 0 var(--glinr-highlight), 0 1px 2px oklch(0 0 0 / 55%), 0 8px 22px -8px oklch(0 0 0 / 50%)"
       },
-      "$description": "Resting cards and panels.",
+      "$description": "Resting cards and panels, matte with a contact shadow and a soft spread.",
       "$extensions": {
         "glinr": {
           "name": "elev-card",
           "stability": "stable",
           "tailwind": "shadow-card"
+        }
+      }
+    },
+    "cardHover": {
+      "$value": {
+        "light": "inset 0 1px 0 oklch(1 0 0 / 55%), 0 2px 3px oklch(0.2 0.01 260 / 8%), 0 12px 26px -8px oklch(0.2 0.01 260 / 16%)",
+        "dark": "inset 0 1px 0 var(--glinr-highlight), 0 2px 3px oklch(0 0 0 / 60%), 0 14px 30px -8px oklch(0 0 0 / 60%)"
+      },
+      "$description": "Interactive cards while hovered or focused.",
+      "$extensions": {
+        "glinr": {
+          "name": "elev-card-hover",
+          "stability": "stable",
+          "tailwind": "shadow-card-hover"
         }
       }
     },
