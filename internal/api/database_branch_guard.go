@@ -20,7 +20,7 @@ type databaseBranchLister interface {
 
 func isBranchBlock(err error) bool {
 	return errors.Is(err, store.ErrDatabaseBranchProtected) || errors.Is(err, store.ErrDatabaseBranchHasChild) ||
-		errors.Is(err, store.ErrDatabaseHasCopies)
+		errors.Is(err, store.ErrDatabaseHasCopies) || errors.Is(err, store.ErrDatabaseUpgradeActive)
 }
 
 func branchBlockMessage(err error) string {
@@ -29,6 +29,9 @@ func branchBlockMessage(err error) string {
 	}
 	if errors.Is(err, store.ErrDatabaseHasCopies) {
 		return databaseHasCopiesMessage
+	}
+	if errors.Is(err, store.ErrDatabaseUpgradeActive) {
+		return "an upgrade is running on this database: wait for it to finish or cancel it, then delete"
 	}
 	return "database has branches; delete or promote them first"
 }

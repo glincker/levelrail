@@ -575,15 +575,6 @@ func (rt *Router) handleDeleteDatabase(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if busy, err := rt.databaseUpgradeActive(r.Context(), name); err != nil {
-		rt.logger.Error("api: delete database: list upgrade runs failed", slog.String("error", err.Error()), slog.String("name", name))
-		writeError(w, http.StatusInternalServerError, "internal error")
-		return
-	} else if busy {
-		writeError(w, http.StatusConflict, "an upgrade is running on this database: wait for it to finish or cancel it, then delete")
-		return
-	}
-
 	if r.URL.Query().Get("force") != "true" {
 		users, err := rt.appsUsingDatabase(r.Context(), name)
 		if err != nil {
@@ -911,24 +902,4 @@ func (rt *Router) handleDatabaseStatus(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, conditions)
-}
-
-// databaseUpgradeActive reports a non-final upgrade run for the database.
-func (rt *Router) databaseUpgradeActive(ctx context.Context, name string) (bool, error) {
-	l, ok := rt.databases.(interface {
-		ListActiveDBUpgradeRuns(ctx context.Context) ([]store.DBUpgradeRun, error)
-	})
-	if !ok {
-		return false, nil
-	}
-	runs, err := l.ListActiveDBUpgradeRuns(ctx)
-	if err != nil {
-		return false, fmt.Errorf("list active upgrade runs: %w", err)
-	}
-	for _, run := range runs {
-		if run.DatabaseName == name {
-			return true, nil
-		}
-	}
-	return false, nil
 }

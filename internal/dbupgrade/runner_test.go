@@ -2,6 +2,7 @@ package dbupgrade
 
 import (
 	"context"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -248,5 +249,25 @@ func TestRunnerRefusesRunOfAnEarlierDatabase(t *testing.T) {
 	}
 	if run := fx.final(t); run.State != store.DBUpgradeStateFailed || !strings.Contains(run.Reason, "created again") {
 		t.Fatalf("run = %s %q", run.State, run.Reason)
+	}
+}
+
+func TestRunnerFailsAndDropsSnapshotWhenDatabaseIsGone(t *testing.T) {
+	fx := newRunnerFixture(t, store.EnginePostgres)
+	fx.createRun(t, true)
+	run := fx.final(t)
+	run.State, run.SnapshotVolume = store.DBUpgradeStateUpgrading, "snap-vol"
+	if err := fx.store.UpdateDBUpgradeRun(context.Background(), run); err != nil {
+		t.Fatal(err)
+	}
+	delete(fx.store.dbs, "main")
+	if err := fx.runner.Drive(context.Background(), "dbu_test"); err != nil {
+		t.Fatal(err)
+	}
+	if got := fx.final(t); got.State != store.DBUpgradeStateFailed || !strings.Contains(got.Reason, "deleted") {
+		t.Fatalf("run = %s %q", got.State, got.Reason)
+	}
+	if !slices.Contains(fx.rt.removedVolumes, "snap-vol") {
+		t.Fatal("snapshot volume left behind")
 	}
 }

@@ -41,6 +41,8 @@ var (
 	ErrDatabaseCopyIsPrimary = errors.New("store: the primary copy cannot be removed")
 	// ErrDatabaseHasCopies means the writer cannot be moved as if it were the only copy.
 	ErrDatabaseHasCopies = errors.New("store: the database has copies and cannot be moved")
+	// ErrDatabaseUpgradeActive means a version upgrade is still running on the database.
+	ErrDatabaseUpgradeActive = errors.New("store: an upgrade is running on this database")
 	// ErrDatabaseFenceUnproven means nothing says the old writer can no longer write.
 	ErrDatabaseFenceUnproven = errors.New("store: the old writer must be stopped or marked lost before the fence moves")
 )

@@ -491,7 +491,8 @@ func (db *DB) DeleteDesiredDatabase(ctx context.Context, name string) error {
 		DELETE FROM desired_databases WHERE name = ?
 		  AND NOT EXISTS (SELECT 1 FROM database_branches WHERE parent_name = ? AND `+branchLiveFilter+`)
 		  AND NOT EXISTS (SELECT 1 FROM database_branches WHERE database_name = ? AND protected = 1)
-	`, name, name, name)
+		  AND NOT EXISTS (SELECT 1 FROM db_upgrade_runs WHERE database_name = ? AND state NOT IN (?, ?, ?))
+	`, name, name, name, name, DBUpgradeStateSucceeded, DBUpgradeStateReverted, DBUpgradeStateFailed)
 	if err != nil {
 		return fmt.Errorf("store: delete desired database %q: %w", name, err)
 	}

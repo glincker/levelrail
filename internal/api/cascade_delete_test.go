@@ -143,3 +143,29 @@ func TestDelete_WithoutCascadeStillDetaches(t *testing.T) {
 		t.Fatal("app deleted without cascade")
 	}
 }
+
+func TestCascadeDelete_KeepsDatabaseWithRunningUpgrade(t *testing.T) {
+	t.Parallel()
+	rt, db := newTestRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	ctx := context.Background()
+	seedCascade(t, db)
+	if err := db.SaveDesiredDatabase(ctx, store.DesiredDatabase{Name: "main", Engine: "postgres", Version: "16"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.UpdateDatabaseProject(ctx, "main", "proj_1"); err != nil {
+		t.Fatal(err)
+	}
+	run := store.DBUpgradeRun{ID: "dbu_c", DatabaseName: "main", Engine: "postgres", FromVersion: "16", ToVersion: "16.1", Kind: "patch", Source: store.DBUpgradeSourceManual, State: store.DBUpgradeStateUpgrading, CreatedAt: "2026-10-10T00:00:00Z"}
+	if err := db.CreateDBUpgradeRun(ctx, run); err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodDelete, "/api/v1/projects/proj_1?cascade=true", ""))
+	if rec.Code != http.StatusMultiStatus {
+		t.Fatalf("status = %d, want 207; body = %s", rec.Code, rec.Body.String())
+	}
+	if _, err := db.GetDesiredDatabase(ctx, "main"); err != nil {
+		t.Fatal("database deleted during a running upgrade")
+	}
+}
