@@ -8,15 +8,28 @@ const AddBuilderDialog = lazy(() => import('./AddBuilderDialog'))
 
 export function AddBuilderButton({
   variant = 'outline',
-}: Readonly<{ variant?: 'outline' | 'default' }>) {
+  open: openProp,
+  onOpenChange,
+}: Readonly<{
+  variant?: 'outline' | 'default'
+  /** Controlled open, so other entry points can open the dialog without clicking this button. */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+}>) {
   const { t } = useTranslation('nodes')
-  const [open, setOpen] = useState(false)
+  const [innerOpen, setInnerOpen] = useState(false)
+  const open = openProp ?? innerOpen
+  const setOpen = (next: boolean) => {
+    setInnerOpen(next)
+    onOpenChange?.(next)
+  }
   const [loaded, setLoaded] = useState(false)
   return (
     <>
       <Button
         size="sm"
         variant={variant}
+        aria-haspopup="dialog"
         onClick={() => {
           setLoaded(true)
           setOpen(true)
@@ -25,7 +38,7 @@ export function AddBuilderButton({
         <PlusGlassIcon size="1.4em" />
         {t('builders.addButton')}
       </Button>
-      {loaded ? (
+      {loaded || open ? (
         <Suspense fallback={null}>
           <AddBuilderDialog open={open} onOpenChange={setOpen} />
         </Suspense>

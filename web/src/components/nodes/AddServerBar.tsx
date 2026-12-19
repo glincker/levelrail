@@ -27,16 +27,36 @@ function useBannerHidden(bannerRef: RefObject<HTMLElement | null>): boolean {
 }
 
 // A dialog portals to body; watching its presence keeps the bar out from under it.
+const MODAL_SELECTOR = '[role=dialog][aria-modal=true],[role=alertdialog]'
+const dialogListeners = new Set<() => void>()
+let dialogObserver: MutationObserver | null = null
+
+// One observer shared by both bars; it disconnects with the last subscriber.
+function subscribeDialog(listener: () => void): () => void {
+  dialogListeners.add(listener)
+  if (!dialogObserver) {
+    dialogObserver = new MutationObserver(() => {
+      dialogListeners.forEach((fn) => fn())
+    })
+    dialogObserver.observe(document.body, { childList: true })
+  }
+  return () => {
+    dialogListeners.delete(listener)
+    if (dialogListeners.size === 0) {
+      dialogObserver?.disconnect()
+      dialogObserver = null
+    }
+  }
+}
+
 function useDialogOpen(): boolean {
   const [open, setOpen] = useState(false)
   useEffect(() => {
     const check = () => {
-      setOpen(document.querySelector('[role="dialog"]') !== null)
+      setOpen(document.querySelector(MODAL_SELECTOR) !== null)
     }
     check()
-    const mo = new MutationObserver(check)
-    mo.observe(document.body, { childList: true })
-    return () => mo.disconnect()
+    return subscribeDialog(check)
   }, [])
   return open
 }
@@ -68,7 +88,7 @@ export function AddServerBar({
             <span className="text-sm text-muted-foreground">
               {t('list.count', { count })}
             </span>
-            <Button size="sm" onClick={onAdd}>
+            <Button size="sm" aria-haspopup="dialog" onClick={onAdd}>
               <PlusGlassIcon size="1.4em" />
               {t('list.addServer')}
             </Button>
@@ -76,8 +96,9 @@ export function AddServerBar({
         </div>
       ) : null}
       {show && placement === 'bottom' ? (
-        <div className="sticky bottom-3 z-20 -mt-(--glinr-page-gap) h-0 pb-[env(safe-area-inset-bottom)] @md:hidden">
+        <div className="sticky bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-20 -mt-(--glinr-page-gap) h-0 @md:hidden">
           <Button
+            aria-haspopup="dialog"
             className="absolute inset-x-0 bottom-0 w-full shadow-(--glinr-elev-3)"
             onClick={onAdd}
           >

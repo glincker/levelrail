@@ -16,7 +16,7 @@ void i18next.use(initReactI18next).init({
 })
 
 vi.mock('../AddNodeWizard', () => ({
-  AddNodeWizard: () => <button type="button">Add node</button>,
+  AddNodeWizard: () => null,
 }))
 vi.mock('../HelpLink', () => ({ HelpLink: () => null }))
 vi.mock('../builders/BuildersSection', () => ({ BuildersSection: () => null }))
@@ -42,7 +42,7 @@ function node(over: Partial<NodeResource>): NodeResource {
 const none = new Map()
 
 describe('NodeListView', () => {
-  it('shows the hero banner with one Add node action when this server is the only node', () => {
+  it('shows the hero banner with Add server actions when this server is the only node', () => {
     render(
       <NodeListView
         nodes={[node({ is_local: true })]}
@@ -52,7 +52,9 @@ describe('NodeListView', () => {
       />,
     )
     expect(screen.getByTestId('page-banner-full')).toBeTruthy()
-    expect(screen.getAllByRole('button', { name: 'Add node' })).toHaveLength(1)
+    expect(screen.getAllByRole('button', { name: 'Add server' })).toHaveLength(
+      1,
+    )
     expect(screen.getByText('Connect your first server')).toBeTruthy()
   })
 

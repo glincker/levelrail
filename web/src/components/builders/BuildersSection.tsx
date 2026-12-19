@@ -7,7 +7,13 @@ import { AddBuilderButton } from './AddBuilderButton'
 import { BuilderCard } from './BuilderCard'
 
 // Builders come from the builder read model; the control plane is not listed.
-export function BuildersSection() {
+export function BuildersSection({
+  addOpen,
+  onAddOpenChange,
+}: Readonly<{
+  addOpen?: boolean
+  onAddOpenChange?: (open: boolean) => void
+}> = {}) {
   const { t } = useTranslation('nodes')
   const { data, isSuccess } = useBuilders()
   const builders = data?.builders ?? []
@@ -22,7 +28,7 @@ export function BuildersSection() {
         </CardTitle>
         {builders.length > 0 ? (
           <span className="ml-auto">
-            <AddBuilderButton />
+            <AddBuilderButton open={addOpen} onOpenChange={onAddOpenChange} />
           </span>
         ) : null}
       </div>
@@ -33,7 +39,11 @@ export function BuildersSection() {
               {t('builders.empty')}
             </p>
             <span className="flex items-center gap-1.5">
-              <AddBuilderButton variant="default" />
+              <AddBuilderButton
+                variant="default"
+                open={addOpen}
+                onOpenChange={onAddOpenChange}
+              />
               <InfoTip label={t('builders.emptyTipLabel')}>
                 {t('builders.emptyTip')}
               </InfoTip>

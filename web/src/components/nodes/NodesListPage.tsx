@@ -65,7 +65,7 @@ function ListHeader() {
 }
 
 const PAGE_WRAPPER =
-  'mx-auto flex w-full min-w-0 max-w-(--glinr-content-max) flex-col gap-(--glinr-page-gap)'
+  '@container mx-auto flex w-full min-w-0 max-w-(--glinr-content-max) flex-col gap-(--glinr-page-gap)'
 
 export type ServersNavTarget = '/clusters' | '/settings/node-providers'
 
@@ -138,7 +138,7 @@ function EmptyHero({
     <section className="@container">
       <div className="grid items-center gap-6 @3xl:grid-cols-[3fr_2fr] @3xl:gap-10">
         <div className="flex min-w-0 flex-col gap-4">
-          <OrbitScene onPick={pick} className="max-h-70 @3xl:max-h-none" />
+          <OrbitScene onPick={pick} className="max-w-70 @3xl:max-w-xl" />
           <ul
             aria-label={t('empty.tilesLabel')}
             className="flex flex-wrap justify-center gap-2"
@@ -174,7 +174,9 @@ function EmptyHero({
             {t('empty.body')}
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button onClick={() => onAdd()}>{t('empty.add')}</Button>
+            <Button aria-haspopup="dialog" onClick={() => onAdd()}>
+              {t('empty.add')}
+            </Button>
             <Button
               variant="outline"
               onClick={() => onNavigate?.('/settings/node-providers')}
@@ -220,7 +222,6 @@ export function NodeListView({
   } = useListKeyboard<HTMLDivElement>()
   const pageRef = useRef<HTMLDivElement>(null)
   const bannerRef = useRef<HTMLDivElement>(null)
-  const buildersRef = useRef<HTMLDivElement>(null)
   const [wizard, setWizard] = useState<{
     open: boolean
     preselect?: WizardPreselect
@@ -228,8 +229,9 @@ export function NodeListView({
   const openWizard = useCallback((preselect?: WizardPreselect) => {
     setWizard({ open: true, preselect })
   }, [])
+  const [builderOpen, setBuilderOpen] = useState(false)
   const openBuilder = useCallback(() => {
-    buildersRef.current?.querySelector('button')?.click()
+    setBuilderOpen(true)
   }, [])
 
   // Lets the closing wizard release focus before the builder dialog opens.
@@ -244,24 +246,41 @@ export function NodeListView({
     onParamsConsumed?.()
   }, [autoAdd, openWizard, onParamsConsumed])
 
+  const highlightTimer = useRef<number | null>(null)
+  useEffect(() => {
+    return () => {
+      if (highlightTimer.current !== null) {
+        window.clearTimeout(highlightTimer.current)
+      }
+    }
+  }, [])
+
   useEffect(() => {
     if (!focusId) return
     const link = pageRef.current?.querySelector(
       `a[href$="/nodes/${CSS.escape(focusId)}"]`,
     )
     const row = link?.closest<HTMLElement>('[class~="group/row"]')
-    if (!row) return
+    if (!row) {
+      // An id that matches no loaded row is dropped once the list has data.
+      if (nodes.length > 0) onParamsConsumed?.()
+      return
+    }
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     row.scrollIntoView({
       block: 'center',
       behavior: reduce ? 'auto' : 'smooth',
     })
     row.classList.add(...FOCUS_CLASSES)
-    const timer = window.setTimeout(() => {
+    // Not cleared by this effect: consuming the param re-runs it and must not cancel the fade.
+    if (highlightTimer.current !== null) {
+      window.clearTimeout(highlightTimer.current)
+    }
+    highlightTimer.current = window.setTimeout(() => {
       row.classList.remove(...FOCUS_CLASSES)
+      highlightTimer.current = null
     }, FOCUS_HIGHLIGHT_MS)
     onParamsConsumed?.()
-    return () => window.clearTimeout(timer)
   }, [focusId, nodes, onParamsConsumed])
 
   return (
@@ -287,7 +306,11 @@ export function NodeListView({
                 </span>
               ) : null}
               <HelpLink path="/multi-node" label={t('list.help')} />
-              <Button size="sm" onClick={() => openWizard()}>
+              <Button
+                size="sm"
+                aria-haspopup="dialog"
+                onClick={() => openWizard()}
+              >
                 <PlusGlassIcon size="1.4em" />
                 {t('list.addServer')}
               </Button>
@@ -303,9 +326,7 @@ export function NodeListView({
           onNavigate={onNavigate}
         />
       ) : null}
-      <div ref={buildersRef} className="contents">
-        <BuildersSection />
-      </div>
+      <BuildersSection addOpen={builderOpen} onAddOpenChange={setBuilderOpen} />
       <PendingJoinTokensCard />
       <NodeVersionSkewCard />
       <NodeCertificatesCard />
