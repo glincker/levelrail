@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { KeyGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { DataTableCard } from '@/components/ui/data-table-card'
 import {
   Select,
   SelectContent,
@@ -127,90 +127,92 @@ export function TempAccessCard({
   ]
 
   return (
-    <Card>
-      <CardHeader className="space-y-1">
-        <CardTitle className="flex items-center gap-1.5 text-sm">
+    <DataTableCard
+      title={
+        <span className="flex items-center gap-1.5">
           <KeyGlassIcon className="size-5" aria-hidden="true" />
           {t('temp.title')}
-        </CardTitle>
-        <p className="text-xs text-muted-foreground">{t('temp.description')}</p>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="space-y-1.5">
-            <span className="text-xs font-medium">{t('temp.preset')}</span>
-            <Select
-              value={preset}
-              onValueChange={(v) => setPreset(v as TempPreset)}
-            >
-              <SelectTrigger className="w-48" aria-label={t('temp.preset')}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {PRESETS.map((p) => (
-                  <SelectItem key={p} value={p}>
-                    {t(`users.preset.${p}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-1.5">
-            <span className="text-xs font-medium">{t('temp.lifetime')}</span>
-            <Select
-              value={String(chosen)}
-              onValueChange={(v) => setMinutes(Number(v))}
-            >
-              <SelectTrigger className="w-40" aria-label={t('temp.lifetime')}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {choices.map((m) => (
-                  <SelectItem key={m} value={String(m)}>
-                    {ttlLabel(t, m)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <Button disabled={issue.isPending} onClick={onIssue}>
-            {issue.isPending ? t('temp.issuing') : t('temp.issue')}
-          </Button>
+        </span>
+      }
+      description={t('temp.description')}
+    >
+      <div className="flex flex-wrap items-end gap-3 p-(--card-spacing)">
+        <div className="space-y-1.5">
+          <span className="text-xs font-medium">{t('temp.preset')}</span>
+          <Select
+            value={preset}
+            onValueChange={(v) => setPreset(v as TempPreset)}
+          >
+            <SelectTrigger className="w-48" aria-label={t('temp.preset')}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {PRESETS.map((p) => (
+                <SelectItem key={p} value={p}>
+                  {t(`users.preset.${p}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
-        <div className="space-y-2">
-          <h3 className="text-xs font-medium">{t('temp.activeTitle')}</h3>
-          {items.length === 0 ? (
-            <p className="text-xs text-muted-foreground">
-              {t('temp.emptyActive')}
-            </p>
-          ) : (
-            <ResponsiveTable
-              rows={items}
-              columns={columns}
-              getRowId={(row) => row.id}
-              ariaLabel={t('temp.tableLabel')}
-              renderActions={(row) => (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled={revoke.isPending}
-                  onClick={() =>
-                    revoke.mutate(row.id, {
-                      onSuccess: () =>
-                        toast.add({
-                          title: t('temp.revokedToast'),
-                          type: 'success',
-                        }),
-                    })
-                  }
-                >
-                  {t('temp.revoke')}
-                </Button>
-              )}
-            />
-          )}
+        <div className="space-y-1.5">
+          <span className="text-xs font-medium">{t('temp.lifetime')}</span>
+          <Select
+            value={String(chosen)}
+            onValueChange={(v) => setMinutes(Number(v))}
+          >
+            <SelectTrigger className="w-40" aria-label={t('temp.lifetime')}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {choices.map((m) => (
+                <SelectItem key={m} value={String(m)}>
+                  {ttlLabel(t, m)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
-      </CardContent>
-    </Card>
+        <Button disabled={issue.isPending} onClick={onIssue}>
+          {issue.isPending ? t('temp.issuing') : t('temp.issue')}
+        </Button>
+      </div>
+      <div className="border-t border-border">
+        <h3 className="px-(--card-spacing) pt-(--card-spacing) pb-2 text-xs font-medium">
+          {t('temp.activeTitle')}
+        </h3>
+        {items.length === 0 ? (
+          <p className="px-(--card-spacing) pb-(--card-spacing) text-xs text-muted-foreground">
+            {t('temp.emptyActive')}
+          </p>
+        ) : (
+          <ResponsiveTable
+            flush
+            rows={items}
+            columns={columns}
+            getRowId={(row) => row.id}
+            ariaLabel={t('temp.tableLabel')}
+            renderActions={(row) => (
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={revoke.isPending}
+                onClick={() =>
+                  revoke.mutate(row.id, {
+                    onSuccess: () =>
+                      toast.add({
+                        title: t('temp.revokedToast'),
+                        type: 'success',
+                      }),
+                  })
+                }
+              >
+                {t('temp.revoke')}
+              </Button>
+            )}
+          />
+        )}
+      </div>
+    </DataTableCard>
   )
 }

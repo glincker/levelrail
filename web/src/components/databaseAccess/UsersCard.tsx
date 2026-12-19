@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { UserPlusGlassIcon, UsersGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { DataTableCard } from '@/components/ui/data-table-card'
 import { EmptyState } from '@/components/ui/empty-state'
 import {
   ResponsiveTable,
@@ -149,6 +149,7 @@ function UsersTable({
       columns={columns}
       getRowId={(u) => u.name}
       ariaLabel={t('users.tableLabel')}
+      flush
       renderActions={(user) =>
         user.protected ? (
           <span className="text-xs text-muted-foreground">
@@ -220,29 +221,34 @@ export function UsersCard({
   const onlyAdmin = others.every((u) => u.protected)
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <CardTitle className="flex items-center gap-1.5 text-sm">
+    <>
+      <DataTableCard
+        title={
+          <span className="flex items-center gap-1.5">
             <UsersGlassIcon className="size-5" aria-hidden="true" />
             {t('users.title')}
-          </CardTitle>
-          <p className="text-xs text-muted-foreground">
-            {t('users.description')}
-          </p>
-        </div>
-        <Button size="sm" onClick={() => setCreating(true)}>
-          <UserPlusGlassIcon size="1.4em" aria-hidden="true" />
-          {t('users.create')}
-        </Button>
-      </CardHeader>
-      <CardContent className="space-y-3">
+          </span>
+        }
+        description={t('users.description')}
+        actions={
+          <Button size="sm" onClick={() => setCreating(true)}>
+            <UserPlusGlassIcon size="1.4em" aria-hidden="true" />
+            {t('users.create')}
+          </Button>
+        }
+      >
         {isLoading ? (
-          <p className="text-sm text-muted-foreground" aria-live="polite">
+          <p
+            className="p-(--card-spacing) text-sm text-muted-foreground"
+            aria-live="polite"
+          >
             ...
           </p>
         ) : error ? (
-          <p className="text-sm text-destructive" role="alert">
+          <p
+            className="p-(--card-spacing) text-sm text-destructive"
+            role="alert"
+          >
             {t('access.loadFailed', { error: error.message })}
           </p>
         ) : (
@@ -254,20 +260,22 @@ export function UsersCard({
               onDelete={setDeleting}
             />
             {onlyAdmin ? (
-              <EmptyState
-                icon={<UsersGlassIcon className="size-6" />}
-                title={t('users.emptyTitle')}
-                description={t('users.emptyBody')}
-                action={
-                  <Button size="sm" onClick={() => setCreating(true)}>
-                    {t('users.create')}
-                  </Button>
-                }
-              />
+              <div className="p-(--card-spacing)">
+                <EmptyState
+                  icon={<UsersGlassIcon className="size-6" />}
+                  title={t('users.emptyTitle')}
+                  description={t('users.emptyBody')}
+                  action={
+                    <Button size="sm" onClick={() => setCreating(true)}>
+                      {t('users.create')}
+                    </Button>
+                  }
+                />
+              </div>
             ) : null}
           </>
         )}
-      </CardContent>
+      </DataTableCard>
       <CreateUserDialog
         databaseName={databaseName}
         open={creating}
@@ -279,6 +287,6 @@ export function UsersCard({
         name={deleting}
         onClose={() => setDeleting(null)}
       />
-    </Card>
+    </>
   )
 }
