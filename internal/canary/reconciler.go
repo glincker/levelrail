@@ -57,6 +57,7 @@ type Store interface {
 	ListCanaryReleases(ctx context.Context) ([]store.CanaryRelease, error)
 	SetCanaryRelease(ctx context.Context, c store.CanaryRelease) error
 	SetCanaryStatusReason(ctx context.Context, service, image string, stageIndex int, reason string) (bool, error)
+	AdvanceCanaryStage(ctx context.Context, service, image string, fromStage, fromWeight, toStage, toWeight int) (bool, error)
 }
 
 // Stats reads cumulative per-upstream counters; ingress.RequestStats satisfies it.
@@ -246,8 +247,8 @@ func (r *Reconciler) reconcileOne(ctx context.Context, rel store.CanaryRelease, 
 			}
 		}
 		next := rel.StageIndex + 1
-		rel.StageIndex, rel.Weight, rel.StatusReason = next, policyOf(rel).Weight(next), ""
-		if err := r.store.SetCanaryRelease(ctx, rel); err != nil {
+		// Guarded on the stage and weight read this tick; if an operator changed it, the next tick rereads.
+		if _, err := r.store.AdvanceCanaryStage(ctx, app, rel.Image, rel.StageIndex, rel.Weight, next, policyOf(rel).Weight(next)); err != nil {
 			return fmt.Errorf("canary: advance %q: %w", app, err)
 		}
 		r.drop(app)

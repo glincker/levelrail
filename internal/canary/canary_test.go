@@ -106,16 +106,30 @@ func (f *fakeStore) SetCanaryRelease(_ context.Context, c store.CanaryRelease) e
 	return nil
 }
 
-func (f *fakeStore) SetCanaryStatusReason(_ context.Context, service, _ string, _ int, reason string) (bool, error) {
+func (f *fakeStore) SetCanaryStatusReason(_ context.Context, service, image string, stage int, reason string) (bool, error) {
 	f.setCall++
 	if f.setErr != nil {
 		return false, f.setErr
 	}
 	c, ok := f.rels[service]
-	if !ok || c.Weight <= 0 {
+	if !ok || c.Weight <= 0 || c.Image != image || c.StageIndex != stage {
 		return false, nil
 	}
 	c.StatusReason = reason
+	f.rels[service] = c
+	return true, nil
+}
+
+func (f *fakeStore) AdvanceCanaryStage(_ context.Context, service, image string, fromStage, fromWeight, toStage, toWeight int) (bool, error) {
+	f.setCall++
+	if f.setErr != nil {
+		return false, f.setErr
+	}
+	c, ok := f.rels[service]
+	if !ok || c.Image != image || c.StageIndex != fromStage || c.Weight != fromWeight {
+		return false, nil
+	}
+	c.StageIndex, c.Weight, c.StatusReason = toStage, toWeight, ""
 	f.rels[service] = c
 	return true, nil
 }
@@ -409,5 +423,20 @@ func TestReconcilerHoldKeepsOperatorPauseReason(t *testing.T) {
 	_ = h.tick(t, time.Minute)
 	if got := h.store.rels["web"].StatusReason; got != "paused by operator" {
 		t.Fatalf("reason %q, want the operator pause kept", got)
+	}
+}
+
+func TestReconcilerAdvanceKeepsOperatorPause(t *testing.T) {
+	h := newHarness(t)
+	h.rec.SetJudge(func(context.Context, Input) Decision {
+		rel := h.store.rels["web"]
+		rel.Weight = 0
+		h.store.rels["web"] = rel
+		return Decision{Action: Advance}
+	})
+	_ = h.tick(t, 0)
+	_ = h.tick(t, time.Minute)
+	if got := h.store.rels["web"]; got.Weight != 0 || got.StageIndex != 0 {
+		t.Fatalf("operator pause lost: weight %d stage %d", got.Weight, got.StageIndex)
 	}
 }

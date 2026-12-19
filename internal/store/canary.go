@@ -145,6 +145,17 @@ func (db *DB) SetCanaryStatusReason(ctx context.Context, service, image string, 
 	return n > 0, err
 }
 
+// AdvanceCanaryStage moves a canary to the next stage only if it is still at the stage and weight the caller read, so a concurrent pause or step wins.
+func (db *DB) AdvanceCanaryStage(ctx context.Context, service, image string, fromStage, fromWeight, toStage, toWeight int) (bool, error) {
+	res, err := db.ExecContext(ctx, `UPDATE canary_releases SET stage_index = ?, weight = ?, status_reason = '' WHERE service_name = ? AND image = ? AND stage_index = ? AND weight = ?`,
+		toStage, toWeight, service, image, fromStage, fromWeight)
+	if err != nil {
+		return false, fmt.Errorf("store: advance canary stage for %q: %w", service, err)
+	}
+	n, err := res.RowsAffected()
+	return n > 0, err
+}
+
 const canaryColumns = `service_name, canary_service, image, weight, created_at, stages, stage_index, interval_secs, max_error_rate, max_p95_ratio, status_reason`
 
 type canaryScanner interface{ Scan(dest ...any) error }
