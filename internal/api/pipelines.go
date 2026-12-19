@@ -590,10 +590,25 @@ func (rt *Router) handleValidatePipeline(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
+	// A denied app is treated like an unknown one, so no pipeline names leak and the answer is identical.
+	allowed, err := rt.authorizeRefPredicate(r, AbilityRead)
+	if err != nil {
+		rt.internalError(w, "api: validate pipeline: authorize app", err)
+		return
+	}
+	appVisible, err := allowed(appRef(req.App))
+	if err != nil {
+		rt.internalError(w, "api: validate pipeline: authorize app", err)
+		return
+	}
 	def, issues := pipeline.Validate([]byte(req.YAML))
 	valid := len(issues) == 0
 	if req.App != "" && valid {
-		issues = rt.unknownUpstreamWarnings(r, req, def)
+		if appVisible {
+			issues = rt.unknownUpstreamWarnings(r, req, def)
+		} else {
+			issues = pipeline.UnknownUpstreams([]byte(req.YAML), def, nil)
+		}
 	}
 	resp := map[string]any{"valid": valid, "issues": issues}
 	if issues == nil {
