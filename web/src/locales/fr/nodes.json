@@ -1595,6 +1595,7 @@
       "creatingNodeBody": "Cela peut prendre quelques minutes : le serveur démarre, installe Docker si nécessaire, puis s'inscrit auprès de ce plan de contrôle.",
       "viewNode": "Voir le nœud",
       "startOver": "Recommencer",
+      "reviewRetry": "Vérifier et réessayer",
       "closeKeepsProvisioning": "Fermer (la création continue)",
       "provisionFailed": "La création a échoué.",
       "inProgress": "en cours",

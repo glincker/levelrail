@@ -1581,6 +1581,7 @@
       "creatingNodeBody": "Puede tardar unos minutos: el servidor arranca, instala Docker si hace falta y después se registra en este plano de control.",
       "viewNode": "Ver nodo",
       "startOver": "Empezar de nuevo",
+      "reviewRetry": "Revisar y reintentar",
       "closeKeepsProvisioning": "Cerrar (la creación continúa)",
       "provisionFailed": "La creación ha fallado.",
       "inProgress": "en curso",

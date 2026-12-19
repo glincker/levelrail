@@ -1565,6 +1565,7 @@
       "creatingNodeBody": "这可能需要几分钟：服务器启动，必要时安装 Docker，然后注册到此控制平面。",
       "viewNode": "查看节点",
       "startOver": "重新开始",
+      "reviewRetry": "检查并重试",
       "closeKeepsProvisioning": "关闭（继续预配）",
       "provisionFailed": "预配失败。",
       "inProgress": "进行中",

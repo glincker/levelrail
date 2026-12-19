@@ -1581,6 +1581,7 @@
       "creatingNodeBody": "This can take a few minutes: the server boots, installs Docker if needed, then enrolls with this control plane.",
       "viewNode": "View node",
       "startOver": "Start over",
+      "reviewRetry": "Review and retry",
       "closeKeepsProvisioning": "Close (keeps provisioning)",
       "provisionFailed": "The provision failed.",
       "inProgress": "in progress",

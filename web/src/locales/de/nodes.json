@@ -1581,6 +1581,7 @@
       "creatingNodeBody": "Das kann einige Minuten dauern: Der Server startet, installiert bei Bedarf Docker und registriert sich dann bei dieser Control Plane.",
       "viewNode": "Node anzeigen",
       "startOver": "Neu beginnen",
+      "reviewRetry": "Prüfen und erneut versuchen",
       "closeKeepsProvisioning": "Schließen (Bereitstellung läuft weiter)",
       "provisionFailed": "Die Bereitstellung ist fehlgeschlagen.",
       "inProgress": "läuft",

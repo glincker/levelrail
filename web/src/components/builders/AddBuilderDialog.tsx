@@ -436,7 +436,15 @@ function Wizard({ onClose }: Readonly<{ onClose: () => void }>) {
           </a>
         ) : null}
         {step === 'run' && !joined && remaining === 0 ? (
-          <Button onClick={goBack}>{t('builders.add.newCommand')}</Button>
+          <Button
+            disabled={mint.isPending || preparing}
+            onClick={() => {
+              mint.reset()
+              create()
+            }}
+          >
+            {t('builders.add.newCommand')}
+          </Button>
         ) : null}
         {step === 'run' && !joined ? (
           <Button

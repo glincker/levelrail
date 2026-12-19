@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckGlassIcon, ServerGlassIcon } from '@thesvg/ui-react'
 import {
@@ -7,6 +7,21 @@ import {
   type BrandIconName,
 } from '@/components/BrandIcon'
 import { cn } from '@/lib/utils'
+
+// Moves focus to the dialog title when dep changes (not on mount) so each step is announced.
+// eslint-disable-next-line react-refresh/only-export-components
+export function useFocusStepTitle(dep: string) {
+  const prev = useRef(dep)
+  useEffect(() => {
+    if (prev.current === dep) return
+    prev.current = dep
+    document
+      .querySelector<HTMLElement>(
+        '[data-slot="dialog-content"] [data-slot="dialog-title"]',
+      )
+      ?.focus()
+  }, [dep])
+}
 
 export type WizardPhase = 'choose' | 'prepare' | 'review' | 'connect'
 

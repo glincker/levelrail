@@ -1565,6 +1565,7 @@
       "creatingNodeBody": "数分かかる場合があります。サーバーが起動し、必要に応じて Docker をインストールしてから、このコントロールプレーンに登録されます。",
       "viewNode": "ノードを表示",
       "startOver": "最初からやり直す",
+      "reviewRetry": "確認してやり直す",
       "closeKeepsProvisioning": "閉じる (プロビジョニングは継続)",
       "provisionFailed": "プロビジョニングに失敗しました。",
       "inProgress": "進行中",

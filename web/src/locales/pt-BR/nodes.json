@@ -1595,6 +1595,7 @@
       "creatingNodeBody": "Isso pode levar alguns minutos: o servidor inicia, instala o Docker se necessário e depois se registra neste plano de controle.",
       "viewNode": "Ver nó",
       "startOver": "Começar de novo",
+      "reviewRetry": "Revisar e tentar de novo",
       "closeKeepsProvisioning": "Fechar (o provisionamento continua)",
       "provisionFailed": "O provisionamento falhou.",
       "inProgress": "em andamento",

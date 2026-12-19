@@ -2,6 +2,7 @@ import { WizardStepFooter } from './kit/WizardStepFooter'
 import { optionCardClass } from '@/components/ui/option-card'
 import { LiftCheck } from '@/components/ui/lift-check'
 import { useState } from 'react'
+import { useFocusStepTitle } from './addNode/WizardShell'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
@@ -56,6 +57,7 @@ export function SSHEnrollFields({
 }) {
   const { t } = useTranslation('nodes')
   const [phase, setPhase] = useState<Phase>('target')
+  useFocusStepTitle(phase)
   const [host, setHost] = useState(initialHost)
   const [port, setPort] = useState('22')
   const [hostKeys, setHostKeys] = useState<SSHHostKey[]>([])

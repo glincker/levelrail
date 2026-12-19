@@ -1,5 +1,5 @@
 import { LiftCheck } from '@/components/ui/lift-check'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '../lib/apiError'
 import { useNavigate } from '@tanstack/react-router'
@@ -33,7 +33,11 @@ import {
   AddNodeMethodList,
   type MethodChoice,
 } from './addNode/AddNodeMethodList'
-import { WizardShell, type WizardPhase } from './addNode/WizardShell'
+import {
+  WizardShell,
+  useFocusStepTitle,
+  type WizardPhase,
+} from './addNode/WizardShell'
 import { WizardStepFooter } from './kit/WizardStepFooter'
 import { nodeProviderBrand } from '../lib/providerBrands'
 import { OracleFlexSizes } from './addNode/OracleFlexSizes'
@@ -196,18 +200,7 @@ function WizardBody({
     () => `${window.location.hostname}:9443`,
   )
   const [provisionId, setProvisionId] = useState<string | null>(null)
-  const bodyRef = useRef<HTMLDivElement>(null)
-  const prevStep = useRef(step)
-  // Move focus to the new step title so keyboard and screen reader users land on it.
-  useEffect(() => {
-    if (prevStep.current === step) return
-    prevStep.current = step
-    const title = bodyRef.current?.querySelector<HTMLElement>(
-      '[data-slot="dialog-title"]',
-    )
-    title?.setAttribute('tabindex', '-1')
-    title?.focus()
-  }, [step])
+  useFocusStepTitle(step)
 
   const providers = useNodeProviders()
   const regions = useNodeProviderRegions(provider ?? '', step === 'region')
@@ -258,11 +251,11 @@ function WizardBody({
     <WizardShell
       phase={phase}
       brand={chosenBrand}
-      omit={step === 'ssh' || step === 'manual' ? ['prepare', 'review'] : []}
+      omit={
+        choice === 'ssh' || choice === 'command' ? ['prepare', 'review'] : []
+      }
     >
-      <div ref={bodyRef} className="space-y-4">
-        {renderStep()}
-      </div>
+      {renderStep()}
     </WizardShell>
   )
 
@@ -689,7 +682,7 @@ function WizardBody({
                 {t('wizard.cloud.startOver')}
               </Button>
               <Button type="button" onClick={() => setStep('confirm')}>
-                {t('actions.retry', { ns: 'common' })}
+                {t('wizard.cloud.reviewRetry')}
               </Button>
             </>
           ) : (
