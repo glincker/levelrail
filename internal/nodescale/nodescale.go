@@ -9,8 +9,6 @@ import (
 	"sort"
 	"sync"
 	"time"
-
-	"github.com/glincker/levelrail/internal/footprint"
 )
 
 const (
@@ -135,9 +133,18 @@ func New(src Source, settings Settings, interval time.Duration, emit func(Event)
 		idleSince: map[string]time.Time{}, emitted: map[string]bool{}}
 }
 
-// Run evaluates until ctx ends. It schedules ticks on a timer and returns at once.
+// Run evaluates until ctx ends.
 func (w *Worker) Run(ctx context.Context) {
-	footprint.After(ctx, w.interval, w.interval, func(ctx context.Context) { w.Tick(ctx, time.Now()) })
+	t := time.NewTicker(w.interval)
+	defer t.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case now := <-t.C:
+			w.Tick(ctx, now)
+		}
+	}
 }
 
 // Tick runs one pass and returns the events it emitted. With scale_in off it does nothing.

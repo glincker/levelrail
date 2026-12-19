@@ -7,7 +7,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/glincker/levelrail/internal/footprint"
 	"github.com/glincker/levelrail/internal/gitsshkey"
 	"github.com/go-git/go-git/v5"
 	"github.com/go-git/go-git/v5/config"
@@ -112,9 +111,18 @@ func (c *Cache) Reachable(ctx context.Context, repoURL string) bool {
 }
 
 // Watch probes every failing host each interval until ctx ends. A host that
-// answers is cleared and onRecover gets the keys that were blocked on it. It schedules ticks on a timer and returns at once.
+// answers is cleared and onRecover gets the keys that were blocked on it.
 func (c *Cache) Watch(ctx context.Context, interval time.Duration, onRecover func(ctx context.Context, host string, blocked []string)) {
-	footprint.After(ctx, interval, interval, func(ctx context.Context) { c.RecoverOnce(ctx, onRecover) })
+	t := time.NewTicker(interval)
+	defer t.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+		}
+		c.RecoverOnce(ctx, onRecover)
+	}
 }
 
 // RecoverOnce is one Watch pass.

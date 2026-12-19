@@ -4,8 +4,6 @@ import (
 	"context"
 	"log/slog"
 	"time"
-
-	"github.com/glincker/levelrail/internal/footprint"
 )
 
 // Sink stores a node's GPU snapshot.
@@ -22,5 +20,14 @@ func RunCollector(ctx context.Context, sink Sink, r Runner, rl RuntimeLister, no
 		}
 	}
 	collect()
-	footprint.After(ctx, interval, interval, func(context.Context) { collect() })
+	ticker := time.NewTicker(interval)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			collect()
+		}
+	}
 }
