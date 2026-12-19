@@ -427,18 +427,37 @@ func (e *Engine) Sweep(ctx context.Context) int {
 	return rotated
 }
 
+// AppCreatedAter is an optional Backend capability: when it knows the app's
+// creation time, a policy older than the app is treated as left over from a
+// deleted app of the same name.
+type AppCreatedAter interface {
+	AppCreatedAt(ctx context.Context, app string) (time.Time, error)
+}
+
 func (e *Engine) dropIfAppGone(ctx context.Context, p store.SecretRotationPolicy) bool {
 	if IsSharedScope(p.ServiceName) {
 		return false
 	}
 	exists, _, err := e.Backend.AppState(ctx, p.ServiceName)
-	if err != nil || exists {
+	if err != nil {
+		return false
+	}
+	if exists && !e.policyPredatesApp(ctx, p) {
 		return false
 	}
 	if _, err := e.Store.DeleteSecretRotationPolicy(ctx, p.ServiceName, p.EnvKey); err != nil {
 		e.log().Warn("secret rotation: drop policy of deleted app", slog.String("app", p.ServiceName), slog.String("error", err.Error()))
 	}
 	return true
+}
+
+func (e *Engine) policyPredatesApp(ctx context.Context, p store.SecretRotationPolicy) bool {
+	c, ok := e.Backend.(AppCreatedAter)
+	if !ok || p.CreatedAt.IsZero() {
+		return false
+	}
+	created, err := c.AppCreatedAt(ctx, p.ServiceName)
+	return err == nil && !created.IsZero() && p.CreatedAt.Before(created)
 }
 
 func (e *Engine) expireGrace(ctx context.Context, p store.SecretRotationPolicy) {

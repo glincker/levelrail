@@ -398,7 +398,27 @@ func (rt *Router) removeAppCredentials(ctx context.Context, name string, extraNa
 		}
 	}
 	rt.eraseGitSourceSecrets(ctx, name)
+	rt.dropRotationPolicies(ctx, name)
 	return failed
+}
+
+// dropRotationPolicies removes the app's rotation policies, which are keyed by
+// name only, so a later app of the same name does not get its secrets rotated.
+func (rt *Router) dropRotationPolicies(ctx context.Context, name string) {
+	st := rt.rotation.Load()
+	if st == nil || st.store == nil {
+		return
+	}
+	policies, err := st.store.ListSecretRotationPolicies(ctx, name)
+	if err != nil {
+		rt.logger.Warn("api: delete app: list rotation policies failed", slog.String("error", err.Error()), slog.String("name", name))
+		return
+	}
+	for _, p := range policies {
+		if _, err := st.store.DeleteSecretRotationPolicy(ctx, name, p.EnvKey); err != nil {
+			rt.logger.Warn("api: delete app: remove rotation policy failed", slog.String("error", err.Error()), slog.String("name", name))
+		}
+	}
 }
 
 // namespaceCopier is the secrets manager's copy between namespaces.
