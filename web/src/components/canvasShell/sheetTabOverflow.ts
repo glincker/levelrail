@@ -18,13 +18,16 @@ export function tabsOutOfView(
 }
 
 // Scroll offset that brings a tab fully into view with the least movement.
+// pad keeps the tab clear of the edge fade mask.
 export function scrollToReveal(
   span: TabSpan,
   viewStart: number,
   viewEnd: number,
+  pad = 0,
 ): number {
-  if (span.left < viewStart) return span.left
-  if (span.right > viewEnd) return span.right - (viewEnd - viewStart)
+  if (span.left - pad < viewStart) return Math.max(0, span.left - pad)
+  if (span.right + pad > viewEnd)
+    return span.right + pad - (viewEnd - viewStart)
   return viewStart
 }
 

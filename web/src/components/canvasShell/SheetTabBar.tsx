@@ -12,6 +12,9 @@ import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import type { SheetTab } from './resourceSheetTabs'
 import { scrollToReveal, tabsOutOfView } from './sheetTabOverflow'
 
+// Matches the 1.5rem edge fade in TabsList so the active tab is never under the mask.
+const FADE_PAD = 24
+
 // One scrollable row (edge fades come from TabsList) plus an all-tabs menu once anything is cut off.
 export function SheetTabBar({
   tabs,
@@ -77,6 +80,7 @@ export function SheetTabBar({
       { left: r.left - base, right: r.right - base },
       el.scrollLeft,
       el.scrollLeft + el.clientWidth,
+      FADE_PAD,
     )
     if (to !== el.scrollLeft) el.scrollLeft = to
   }, [active, list])
