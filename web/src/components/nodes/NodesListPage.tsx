@@ -1,10 +1,13 @@
 import { useSuspenseInfiniteQuery } from '@tanstack/react-query'
-import { useMemo, type ReactNode } from 'react'
+import { useNavigate, useSearch } from '@tanstack/react-router'
+import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PendingJoinTokensCard } from '../../components/nodes/PendingJoinTokensCard'
 import { NodeVersionSkewCard } from './NodeVersionSkewCard'
 import { NodeCertificatesCard } from './NodeCertificatesCard'
-import { ServerGlassIcon } from '@thesvg/ui-react'
+import { ServerGlassIcon, TerminalGlassIcon } from '@thesvg/ui-react'
+import { Button } from '@/components/ui/button'
+import { BrandIcon, type BrandIconName } from '@/components/BrandIcon'
 import { nodePagesQueryOptions } from '../../queries/nodes'
 import { useFleetResourceUsage } from '../../queries/fleetResourceUsage'
 import { NODE_LIST_GRID, RowSkeleton } from '../../components/NodeRow'
@@ -18,7 +21,8 @@ import { ResilienceCard } from '../../components/nodes/ResilienceCard'
 import { LazyNodeDomainsCard } from '../../components/nodes/LazyNodeOnboarding'
 import { PageBanner } from '../PageBanner'
 import { HelpLink } from '../HelpLink'
-import { LazyNodesDiagram } from '../banners/LazyInfraDiagrams'
+import { AddServerBar } from './AddServerBar'
+import { OrbitScene, type OrbitRiderKind } from './OrbitScene'
 import { withLocalNodeRow } from './localNodeRow'
 import type { NodeResource } from '../../types/nodeDetail'
 import type { NodeResourceUsage } from '../../types/fleetResourceUsage'
@@ -49,19 +53,131 @@ function ListHeader() {
 const PAGE_WRAPPER =
   'mx-auto flex w-full min-w-0 max-w-(--glinr-content-max) flex-col gap-(--glinr-page-gap)'
 
-// Hero while this server is the only node, so the primary action is Add node.
+export type ServersNavTarget = '/clusters' | '/settings/node-providers'
+
+type QuickAction = 'wizard' | 'builder' | 'clusters'
+
+interface QuickTile {
+  id: 'ssh' | 'command' | 'cloud' | 'build' | 'kubernetes'
+  brand: BrandIconName | null
+  action: QuickAction
+}
+
+// Only flows that exist today: no macOS or Windows tile without a join path.
+const QUICK_TILES: QuickTile[] = [
+  { id: 'ssh', brand: 'linux', action: 'wizard' },
+  { id: 'command', brand: null, action: 'wizard' },
+  { id: 'cloud', brand: 'hetzner', action: 'wizard' },
+  { id: 'build', brand: 'docker', action: 'builder' },
+  { id: 'kubernetes', brand: 'kubernetes', action: 'clusters' },
+]
+
+const FOCUS_HIGHLIGHT_MS = 3000
+// Literal class names so Tailwind sees them; applied to the row from outside.
+const FOCUS_CLASSES = [
+  'bg-state-selected',
+  'before:absolute',
+  'before:inset-y-0',
+  'before:left-0',
+  'before:w-0.5',
+  'before:bg-state-active-bar',
+]
+
+function EmptyHero({
+  onAdd,
+  onBuilder,
+  onNavigate,
+}: {
+  onAdd: () => void
+  onBuilder: () => void
+  onNavigate?: (to: ServersNavTarget) => void
+}) {
+  const { t } = useTranslation('nodes')
+  const run = (action: QuickAction) => {
+    if (action === 'wizard') onAdd()
+    else if (action === 'builder') onBuilder()
+    else onNavigate?.('/clusters')
+  }
+  const pick = (kind: OrbitRiderKind) => {
+    if (kind === 'cluster') run('clusters')
+    else if (kind === 'builder') run('builder')
+    else run('wizard')
+  }
+  return (
+    <section className="@container">
+      <div className="grid items-center gap-6 @3xl:grid-cols-[3fr_2fr] @3xl:gap-10">
+        <div className="flex min-w-0 flex-col gap-4">
+          <OrbitScene onPick={pick} className="max-h-70 @3xl:max-h-none" />
+          <ul
+            aria-label={t('empty.tilesLabel')}
+            className="flex flex-wrap justify-center gap-2"
+          >
+            {QUICK_TILES.map((tile) => (
+              <li key={tile.id}>
+                <button
+                  type="button"
+                  onClick={() => run(tile.action)}
+                  className="flex items-center gap-2 rounded-full bg-card py-1 pr-3 pl-1 text-sm text-foreground shadow-(--glinr-elev-1) transition-shadow hover:shadow-(--glinr-elev-2) focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none"
+                >
+                  <span className="flex size-7 items-center justify-center rounded-full bg-muted">
+                    {tile.brand ? (
+                      <BrandIcon name={tile.brand} className="size-4" />
+                    ) : (
+                      <TerminalGlassIcon
+                        className="size-4"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </span>
+                  {t(`empty.tile.${tile.id}`)}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="flex min-w-0 flex-col items-start gap-3">
+          <h2 className="text-2xl font-semibold text-foreground">
+            {t('empty.title')}
+          </h2>
+          <p className="max-w-prose text-sm text-muted-foreground">
+            {t('empty.body')}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={onAdd}>{t('empty.add')}</Button>
+            <Button
+              variant="outline"
+              onClick={() => onNavigate?.('/settings/node-providers')}
+            >
+              {t('empty.cloudLink')}
+            </Button>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+// Hero while this server is the only node, so the primary action is Add server.
 export function NodeListView({
   nodes,
   total,
   usageByNodeId,
   counts,
   footer,
+  autoAdd = false,
+  focusId,
+  onParamsConsumed,
+  onNavigate,
 }: {
   nodes: NodeResource[]
   total: number
   usageByNodeId: ReadonlyMap<string, NodeResourceUsage>
   counts: ReadonlyMap<string, number>
   footer?: ReactNode
+  autoAdd?: boolean
+  focusId?: string
+  onParamsConsumed?: () => void
+  onNavigate?: (to: ServersNavTarget) => void
 }) {
   const { t } = useTranslation('nodes')
   const solo = nodes.every((n) => n.is_local)
@@ -71,34 +187,85 @@ export function NodeListView({
     hintOpen,
     closeHint,
   } = useListKeyboard<HTMLDivElement>()
+  const pageRef = useRef<HTMLDivElement>(null)
+  const bannerRef = useRef<HTMLDivElement>(null)
+  const wizardRef = useRef<HTMLSpanElement>(null)
+  const buildersRef = useRef<HTMLDivElement>(null)
+  // The wizard owns its open state, so every entry point presses its trigger.
+  const openWizard = useCallback(() => {
+    wizardRef.current?.querySelector('button')?.click()
+  }, [])
+  const openBuilder = useCallback(() => {
+    buildersRef.current?.querySelector('button')?.click()
+  }, [])
+
+  useEffect(() => {
+    if (!autoAdd) return
+    openWizard()
+    onParamsConsumed?.()
+  }, [autoAdd, openWizard, onParamsConsumed])
+
+  useEffect(() => {
+    if (!focusId) return
+    const link = pageRef.current?.querySelector(
+      `a[href$="/nodes/${CSS.escape(focusId)}"]`,
+    )
+    const row = link?.closest<HTMLElement>('[class~="group/row"]')
+    if (!row) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    row.scrollIntoView({
+      block: 'center',
+      behavior: reduce ? 'auto' : 'smooth',
+    })
+    row.classList.add(...FOCUS_CLASSES)
+    const timer = window.setTimeout(() => {
+      row.classList.remove(...FOCUS_CLASSES)
+    }, FOCUS_HIGHLIGHT_MS)
+    onParamsConsumed?.()
+    return () => window.clearTimeout(timer)
+  }, [focusId, nodes, onParamsConsumed])
+
   return (
-    <div className={PAGE_WRAPPER}>
-      <PageBanner
-        icon={<ServerGlassIcon size="1.4em" />}
-        titleKey="nodes:list.title"
-        descriptionKey={
-          solo ? 'nodes:banner.description' : 'nodes:list.description'
-        }
-        action={
-          <>
-            {nodes.length > 0 && !solo ? (
-              <span className="text-sm text-muted-foreground">
-                {t('list.count', { count: total })}
-              </span>
-            ) : null}
-            <HelpLink path="/multi-node" label={t('list.help')} />
-            <AddNodeWizard />
-          </>
-        }
-        illustration={<LazyNodesDiagram size={size} />}
-        size={size}
+    <div ref={pageRef} className={PAGE_WRAPPER}>
+      <AddServerBar
+        bannerRef={bannerRef}
+        count={total}
+        onAdd={openWizard}
+        placement="top"
       />
+      <div ref={bannerRef}>
+        <PageBanner
+          icon={<ServerGlassIcon size="1.4em" />}
+          titleKey="nodes:list.title"
+          descriptionKey={
+            solo ? 'nodes:banner.description' : 'nodes:list.description'
+          }
+          action={
+            <>
+              {nodes.length > 0 && !solo ? (
+                <span className="text-sm text-muted-foreground">
+                  {t('list.count', { count: total })}
+                </span>
+              ) : null}
+              <HelpLink path="/multi-node" label={t('list.help')} />
+              <span ref={wizardRef} className="contents">
+                <AddNodeWizard triggerLabel={t('list.addServer')} />
+              </span>
+            </>
+          }
+          size={size}
+        />
+      </div>
       {solo ? (
-        <p className="max-w-prose text-sm text-muted-foreground">
-          {t('list.emptyDescription')}
-        </p>
+        <EmptyHero
+          onAdd={openWizard}
+          onBuilder={openBuilder}
+          onNavigate={onNavigate}
+        />
       ) : null}
-      <BuildersSection />
+      <div ref={buildersRef} className="contents">
+        <BuildersSection />
+      </div>
       <PendingJoinTokensCard />
       <NodeVersionSkewCard />
       <NodeCertificatesCard />
@@ -120,11 +287,32 @@ export function NodeListView({
       <LazyNodeDomainsCard />
       <ResilienceCard />
       {footer}
+      <AddServerBar
+        bannerRef={bannerRef}
+        count={total}
+        onAdd={openWizard}
+        placement="bottom"
+      />
     </div>
   )
 }
 
 export function NodeListPage() {
+  const navigate = useNavigate()
+  const search = useSearch({ from: '/nodes/' })
+  const clearParams = useCallback(() => {
+    void navigate({
+      to: '/nodes',
+      search: (prev) => ({ ...prev, add: undefined, focus: undefined }),
+      replace: true,
+    })
+  }, [navigate])
+  const goTo = useCallback(
+    (to: ServersNavTarget) => {
+      void navigate({ to })
+    },
+    [navigate],
+  )
   const pages = useSuspenseInfiniteQuery(nodePagesQueryOptions())
   const listed = useMemo(
     () => pages.data.pages.flatMap((p) => p.items),
@@ -146,6 +334,10 @@ export function NodeListPage() {
       total={total}
       usageByNodeId={usageByNodeId}
       counts={counts}
+      autoAdd={search.add === 1}
+      focusId={search.focus}
+      onParamsConsumed={clearParams}
+      onNavigate={goTo}
       footer={
         <LoadMore
           loaded={listed.length}

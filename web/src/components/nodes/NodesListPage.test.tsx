@@ -53,7 +53,7 @@ describe('NodeListView', () => {
     )
     expect(screen.getByTestId('page-banner-full')).toBeTruthy()
     expect(screen.getAllByRole('button', { name: 'Add node' })).toHaveLength(1)
-    expect(screen.getByText(/Everything runs on the machine/)).toBeTruthy()
+    expect(screen.getByText('Connect your first server')).toBeTruthy()
   })
 
   it('switches to the compact banner once a remote node exists', () => {
