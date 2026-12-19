@@ -1110,7 +1110,8 @@
   "lane": {
     "title": "Wird gebaut",
     "none": "Keine Deployments in Arbeit",
-    "count": "{{count}} Deployments in Arbeit",
+    "count_one": "{{count}} Deployment in Arbeit",
+    "count_other": "{{count}} Deployments in Arbeit",
     "progress": "Schrittfortschritt",
     "cancel": "Abbrechen"
   }

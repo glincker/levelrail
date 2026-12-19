@@ -1153,7 +1153,8 @@
   "lane": {
     "title": "Compilando ahora",
     "none": "Sin despliegues en curso",
-    "count": "{{count}} despliegues en curso",
+    "count_one": "{{count}} despliegue en curso",
+    "count_other": "{{count}} despliegues en curso",
     "progress": "Progreso del paso",
     "cancel": "Cancelar"
   }

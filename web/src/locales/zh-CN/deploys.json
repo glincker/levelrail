@@ -1139,7 +1139,7 @@
   "lane": {
     "title": "正在构建",
     "none": "没有进行中的部署",
-    "count": "{{count}} 个部署进行中",
+    "count_other": "{{count}} 个部署进行中",
     "progress": "步骤进度",
     "cancel": "取消"
   }

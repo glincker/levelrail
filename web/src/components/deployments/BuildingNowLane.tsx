@@ -88,7 +88,7 @@ export function BuildingNowLane({
                         onCancel(d)
                       }}
                     >
-                      {t('lane.cancel', 'Cancel')}
+                      {t('lane.cancel')}
                     </Button>
                   </div>
                 </li>

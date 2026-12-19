@@ -1100,7 +1100,7 @@
   "lane": {
     "title": "ビルド中",
     "none": "進行中のデプロイはありません",
-    "count": "進行中のデプロイ {{count}} 件",
+    "count_other": "進行中のデプロイ {{count}} 件",
     "progress": "ステップの進捗",
     "cancel": "キャンセル"
   }

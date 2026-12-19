@@ -1159,7 +1159,8 @@
   "lane": {
     "title": "Compilando agora",
     "none": "Nenhum deploy em andamento",
-    "count": "{{count}} deploys em andamento",
+    "count_one": "{{count}} deploy em andamento",
+    "count_other": "{{count}} deploys em andamento",
     "progress": "Progresso da etapa",
     "cancel": "Cancelar"
   }

@@ -1152,7 +1152,8 @@
   "lane": {
     "title": "Building now",
     "none": "No deployments in progress",
-    "count": "{{count}} deployments in progress",
+    "count_one": "{{count}} deployment in progress",
+    "count_other": "{{count}} deployments in progress",
     "progress": "Step progress",
     "cancel": "Cancel"
   }

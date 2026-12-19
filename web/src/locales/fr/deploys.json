@@ -1117,7 +1117,8 @@
   "lane": {
     "title": "En construction",
     "none": "Aucun déploiement en cours",
-    "count": "{{count}} déploiements en cours",
+    "count_one": "{{count}} déploiement en cours",
+    "count_other": "{{count}} déploiements en cours",
     "progress": "Progression de l'étape",
     "cancel": "Annuler"
   }
