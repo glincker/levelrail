@@ -56,7 +56,12 @@ func (rt *Router) planManagedDatabases(ctx context.Context, sess store.AppImport
 		return out, fmt.Errorf("list databases: %w", err)
 	}
 	opts := platformimport.PlanOptions{Collision: sess.Collision, ExistingDatabases: map[string]string{}}
+	allow := importDBAllowFrom(ctx)
 	for _, d := range dbs {
+		// A hidden database must plan like a missing one, or its name leaks.
+		if !allow(d.Name) {
+			continue
+		}
 		opts.ExistingDatabases[d.Name] = d.Engine + ":" + d.Version
 	}
 	disc := &platformimport.Discovery{Platform: live.disc.Platform, Projects: live.disc.Projects}

@@ -21,7 +21,7 @@ func TestAppImportScopeHidesAndRefusesForeignDatabase(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	user := storeUserWithAbilitiesForTest(t, h.db, "member-a@example.com", []string{AbilityRead, AbilityWrite})
+	user := storeUserWithAbilitiesForTest(t, h.db, "member-a@example.com", []string{AbilityRead, AbilityWrite, AbilityWriteSensitive})
 	attachTestPolicy(t, h.db, "deny-b-db", "Deny", "*", "database:team-b-db", store.PrincipalTypeUser, user.ID)
 	cookie := sessionCookieForTest(t, h.rt, user.ID)
 
@@ -45,18 +45,45 @@ func TestAppImportScopeHidesAndRefusesForeignDatabase(t *testing.T) {
 	}
 
 	// A hidden database and a missing one must answer identically.
-	post := func(to string) *httptest.ResponseRecorder {
+	post := func(to string) string {
 		body := `{"platform":"coolify","url":"` + h.src.URL + `","token":"` + fakecoolify.Token + `","allow_loopback":true,"mappings":[{"from":"old-db","to":"` + to + `"}]}`
 		rec := httptest.NewRecorder()
 		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, appImportBase+"/plan", body))
-		return rec
+		if rec.Code != http.StatusOK {
+			t.Fatalf("plan with target %s = %d: %s", to, rec.Code, rec.Body.String())
+		}
+		return rec.Body.String()
 	}
-	hidden := post(application.DatabaseHost("team-b-db", rt.meshZone))
-	missing := post(application.DatabaseHost("no-such-db", rt.meshZone))
-	if hidden.Code != missing.Code {
-		t.Fatalf("hidden = %d, missing = %d: existence oracle", hidden.Code, missing.Code)
+	hiddenHost := application.DatabaseHost("team-b-db", rt.meshZone)
+	missingHost := application.DatabaseHost("no-such-db", rt.meshZone)
+	hidden := strings.ReplaceAll(strings.ReplaceAll(post(hiddenHost), hiddenHost, "TARGET"), "team-b-db", "NAME")
+	missing := strings.ReplaceAll(strings.ReplaceAll(post(missingHost), missingHost, "TARGET"), "no-such-db", "NAME")
+	if hidden != missing {
+		t.Errorf("hidden and missing targets plan differently:\nhidden:  %s\nmissing: %s", hidden, missing)
 	}
-	if strings.Contains(hidden.Body.String(), "team-b-db") {
-		t.Errorf("response names the hidden database: %s", hidden.Body.String())
+}
+
+// A hidden database that collides with a compose database name must plan
+// like no collision at all, or its name leaks through the plan.
+func TestAppImportComposeIgnoresHiddenCollidingDatabase(t *testing.T) {
+	plan := func(hide bool) string {
+		h := newAppImportHarness(t)
+		cookie := h.cookie
+		if hide {
+			if err := h.db.SaveDesiredDatabase(context.Background(), store.DesiredDatabase{Name: "db", Engine: store.EnginePostgres, Version: "16"}); err != nil {
+				t.Fatal(err)
+			}
+			user := storeUserWithAbilitiesForTest(t, h.db, "scoped@example.com", []string{AbilityRead, AbilityWrite, AbilityWriteSensitive})
+			attachTestPolicy(t, h.db, "deny-db", "Deny", "*", "database:db", store.PrincipalTypeUser, user.ID)
+			cookie = sessionCookieForTest(t, h.rt, user.ID)
+		}
+		rec := serve(h.rt, authedRequest(t, cookie, http.MethodPost, appImportBase+"/plan", composeImportBody(t, "managed")))
+		if rec.Code != http.StatusOK {
+			t.Fatalf("plan (hidden=%v) = %d: %s", hide, rec.Code, rec.Body.String())
+		}
+		return rec.Body.String()
+	}
+	if got, want := plan(true), plan(false); got != want {
+		t.Errorf("hidden colliding database changes the plan:\ngot:  %s\nwant: %s", got, want)
 	}
 }
