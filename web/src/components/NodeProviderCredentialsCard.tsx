@@ -27,7 +27,7 @@ export function NodeProviderCredentialsCard({
       <ul className={GRID} aria-hidden="true">
         {[0, 1, 2].map((i) => (
           <li key={i}>
-            <Skeleton className="h-24 w-full rounded-(--glinr-radius-card)" />
+            <Skeleton className="h-36 w-full rounded-(--glinr-radius-card)" />
           </li>
         ))}
       </ul>

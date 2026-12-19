@@ -71,7 +71,7 @@ function NodeProvidersSettingsPage() {
             <ProviderPicker
               providers={providers}
               label={t('nodeProvidersPage.connectCloud')}
-              variant={noneConnected ? 'outline' : 'default'}
+              variant={providers && !noneConnected ? 'default' : 'outline'}
               onPick={connect}
             />
           }
