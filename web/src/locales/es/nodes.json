@@ -1481,5 +1481,12 @@
     "enrollTimeout": "El servidor se configuró pero su agente nunca se conectó. Comprueba que pueda llegar a la dirección de este plano de control.",
     "tryCommand": "Ejecuta esto en tu ordenador para comprobarlo:",
     "fallback": "Falló el aprovisionamiento."
+  },
+  "empty": {
+    "title": "Conecta tu primer servidor",
+    "body": "Enlaza una máquina, una cuenta en la nube o un clúster y coloca apps en él.",
+    "connect": "Conectar",
+    "riderLabel": "Conectar {{brand}}",
+    "sceneLabel": "Órbita de los tipos de servidor que puedes conectar"
   }
 }

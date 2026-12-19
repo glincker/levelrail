@@ -1481,5 +1481,12 @@
     "enrollTimeout": "The server was set up but its agent never checked in. Check that it can reach this control plane's address.",
     "tryCommand": "Run this from your computer to check:",
     "fallback": "The provision failed."
+  },
+  "empty": {
+    "title": "Connect your first server",
+    "body": "Link a machine, a cloud account or a cluster and place apps on it.",
+    "connect": "Connect",
+    "riderLabel": "Connect {{brand}}",
+    "sceneLabel": "Orbit of server types you can connect"
   }
 }

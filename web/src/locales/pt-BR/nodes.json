@@ -1495,5 +1495,12 @@
     "enrollTimeout": "O servidor foi configurado, mas o agente nunca se conectou. Verifique se ele alcança o endereço deste plano de controle.",
     "tryCommand": "Execute isto no seu computador para verificar:",
     "fallback": "O provisionamento falhou."
+  },
+  "empty": {
+    "title": "Conecte seu primeiro servidor",
+    "body": "Conecte uma máquina, uma conta de nuvem ou um cluster e coloque apps nele.",
+    "connect": "Conectar",
+    "riderLabel": "Conectar {{brand}}",
+    "sceneLabel": "Órbita dos tipos de servidor que você pode conectar"
   }
 }
