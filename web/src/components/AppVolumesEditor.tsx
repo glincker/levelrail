@@ -10,6 +10,7 @@ import {
 } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { VolumeGauge } from './VolumeGauge'
+import { VolumeActions } from './VolumeActions'
 import { useVolumeUsage } from '../queries/volumeUsage'
 import { Button } from '@/components/ui/button'
 import {
@@ -272,6 +273,7 @@ export function AppVolumesEditor({
                       : undefined
                   }
                 />
+                <VolumeActions app={appName} volume={v.name} />
               </li>
             ))}
           </ul>

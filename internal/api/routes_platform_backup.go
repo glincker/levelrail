@@ -160,6 +160,8 @@ func (rt *Router) registerBackupRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/verifications", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListVolumeBackupVerifications))
 	mux.HandleFunc("GET /api/v1/apps/{name}/volumes/{volume}/export", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleExportVolume))
 	mux.HandleFunc("POST /api/v1/apps/{name}/volumes/{volume}/import", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleImportVolume))
+	mux.HandleFunc("POST /api/v1/apps/{name}/volumes/{volume}/grow", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleVolumeGrow))
+	mux.HandleFunc("POST /api/v1/apps/{name}/volumes/{volume}/wipe", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleVolumeWipe))
 	mux.HandleFunc("GET /api/v1/apps/{name}/volumes/{volume}/backup-schedule", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetVolumeBackupSchedule))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/volumes/{volume}/backup-schedule", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handleSetVolumeBackupSchedule))
 	mux.HandleFunc("POST /api/v1/apps/{name}/volumes/{volume}/backup-schedule/pause", rt.requireAbilityForResource(AbilityWriteSensitive, appResourceFromPath, rt.handlePauseVolumeBackupSchedule))

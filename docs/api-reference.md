@@ -1941,6 +1941,8 @@ Endpoints for:
 | POST | /api/v1/apps/{name}/volumes/{volume}/growth-check | AbilityRead | handleVolumeGrowCheck |
 | GET | /api/v1/apps/{name}/volumes/{volume}/backups/{historyId}/files | AbilityReadSensitive | handleListVolumeBackupFiles |
 | GET | /api/v1/apps/{name}/volumes/{volume}/restores/{restoreId}/verification | AbilityRead | handleGetVolumeRestoreVerification |
+| POST | /api/v1/apps/{name}/volumes/{volume}/grow | AbilityWriteSensitive | handleVolumeGrow |
+| POST | /api/v1/apps/{name}/volumes/{volume}/wipe | AbilityWriteSensitive | handleVolumeWipe |
 
 ## App Storage / Database Attach
 

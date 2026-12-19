@@ -57,6 +57,18 @@
       "critical": "Prácticamente lleno",
       "stale": "La última lectura es antigua",
       "unmeasured": "Aún sin medir"
+    },
+    "actions": {
+      "grow": "Ampliar",
+      "wipe": "Vaciar",
+      "growTitle": "Ampliar {{name}}",
+      "growDescription": "Los volúmenes locales de Docker no tienen un límite de tamaño que subir. El servidor lo comprueba y explica el motivo si este volumen no puede crecer.",
+      "sizeLabel": "Tamaño, por ejemplo 20G",
+      "wipeTitle": "Vaciar {{name}}",
+      "wipeDescription": "Borra todos los archivos de este volumen. La app debe estar detenida y los datos no se pueden recuperar sin una copia de seguridad.",
+      "wiping": "Vaciando...",
+      "wiped": "{{name}} se ha vaciado",
+      "stepUp": "Confirma tu contraseña para vaciar este volumen."
     }
   }
 }

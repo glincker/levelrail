@@ -1593,12 +1593,16 @@ export function createResources(op: Bind) {
       verifyVolumeBackup: op("handleVerifyVolumeBackup"),
       /** Restore as a new volume (app_volume_clone_restore.go): the non-destructive counterpart just above, the same... Requires `write:sensitive`. POST /api/v1/apps/{name}/volumes/{volume}/restore-as-new */
       volumeCloneRestore: op("handleVolumeCloneRestore"),
+      /** Refuses to raise a volume's size limit where the driver has none, with the reason. Requires `write:sensitive`. POST /api/v1/apps/{name}/volumes/{volume}/grow */
+      volumeGrow: op("handleVolumeGrow"),
       /** Checks whether a volume could reach a requested size given the free disk of its node, and changes nothing. Requires `read`. POST /api/v1/apps/{name}/volumes/{volume}/growth-check */
       volumeGrowCheck: op("handleVolumeGrowCheck"),
       /** Volume Restore To Requires `write:sensitive`. POST /api/v1/apps/{name}/volumes/{volume}/restore-to */
       volumeRestoreTo: op("handleVolumeRestoreTo"),
       /** Volume Size History Requires `read`. GET /api/v1/apps/{name}/volumes/{volume}/size-history */
       volumeSizeHistory: op("handleVolumeSizeHistory"),
+      /** Deletes a stopped app's volume data after the exact volume name and a fresh step-up. Requires `write:sensitive`. POST /api/v1/apps/{name}/volumes/{volume}/wipe */
+      volumeWipe: op("handleVolumeWipe"),
       /** Starts a sleeping app now. Requires `deploy`. POST /api/v1/apps/{name}/sleep/wake */
       wakeApp: op("handleWakeApp"),
       /** Starts the services of a stopped preview again. Requires `deploy`. POST /api/v1/apps/{name}/previews/{number}/wake */
