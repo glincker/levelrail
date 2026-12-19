@@ -194,12 +194,15 @@ func (rt *Router) handleDeploySpec(w http.ResponseWriter, r *http.Request) {
 	var written []writtenSecret
 	var fresh []string
 	var admitted *admittedNames
-	if len(inlineSecrets) > 0 {
+	didAdmit := false
+	admitNames := specServiceNames(name, req.SingleServiceName, req.Services)
+	if len(inlineSecrets) > 0 || deploySpecHasSecretFile(req.Services) {
 		var ok bool
-		if admitted, ok = rt.admitServiceNames(w, r, specServiceNames(name, req.SingleServiceName, req.Services)); !ok {
+		if admitted, ok = rt.admitServiceNames(w, r, admitNames); !ok {
 			return
 		}
 		fresh = admitted.fresh
+		didAdmit = true
 		defer func() {
 			if admitted != nil {
 				admitted.release()
@@ -230,6 +233,10 @@ func (rt *Router) handleDeploySpec(w http.ResponseWriter, r *http.Request) {
 		// Locks only need to cover admission and the writes, not the long build.
 		admitted.release()
 		admitted = nil
+	}
+	deployCtx := r.Context()
+	if didAdmit {
+		deployCtx = withAdmittedNames(deployCtx, admitNames)
 	}
 
 	// Checked before the fetch so a refused caller costs no clone. A pinned scope project wins; a switcher header is only trusted once
@@ -275,7 +282,7 @@ func (rt *Router) handleDeploySpec(w http.ResponseWriter, r *http.Request) {
 		rt.logger.Info("api: deploy spec: build progress", slog.String("name", name), slog.String("service_key", serviceKey), slog.String("step", ev.Step), slog.Bool("completed", ev.Completed), slog.String("error", ev.Error))
 	}
 
-	outcomes, err := rt.builder.DeploySpec(r.Context(), deploy.MultiRequest{
+	outcomes, err := rt.builder.DeploySpec(deployCtx, deploy.MultiRequest{
 		// Compose files add names the early checks never saw; the same checks run on the final set.
 		CheckServices: func(_ context.Context, names []string) error {
 			return rt.checkFinalServiceNames(r, name, names)
@@ -360,6 +367,18 @@ func validateDeploySpecServiceTypes(services map[string]spec.Service) error {
 		}
 	}
 	return nil
+}
+
+// deploySpecHasSecretFile reports whether any service declares a secret file, which writes under its name.
+func deploySpecHasSecretFile(services map[string]spec.Service) bool {
+	for _, svc := range services {
+		for _, f := range svc.Files {
+			if f.Secret {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // app.yaml cannot carry a secret value, so this only fires for JSON requests such as the CLI's --secret.

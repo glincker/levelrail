@@ -36,10 +36,32 @@ func (rt *Router) admitServiceNameWith(ctx context.Context, name string, free fu
 	return free(ctx, name)
 }
 
-// AdmitNewServiceName is the deploy pipeline's check-only gate: the API already cleared the
-// namespace under the name lock, and a second wipe would delete inline secrets written since.
+// AdmitNewServiceName is the deploy pipeline's gate. A name the API admitted in this request was
+// already cleared under its lock, so only check; any other path clears a leftover namespace itself.
 func (rt *Router) AdmitNewServiceName(ctx context.Context, name string) error {
-	return rt.checkNewServiceName(ctx, name)
+	if admittedInRequest(ctx, name) {
+		return rt.checkNewServiceName(ctx, name)
+	}
+	// Not reentrant: the API path releases its locks before DeploySpec, so this cannot self-deadlock.
+	unlock := lockAppName(name)
+	defer unlock()
+	return rt.admitNewServiceName(ctx, name)
+}
+
+type admittedNamesKey struct{}
+
+// withAdmittedNames marks ctx with names the API already admitted and wiped under the name lock.
+func withAdmittedNames(ctx context.Context, names []string) context.Context {
+	set := make(map[string]bool, len(names))
+	for _, n := range names {
+		set[n] = true
+	}
+	return context.WithValue(ctx, admittedNamesKey{}, set)
+}
+
+func admittedInRequest(ctx context.Context, name string) bool {
+	set, _ := ctx.Value(admittedNamesKey{}).(map[string]bool)
+	return set[name]
 }
 
 // admittedNames is the set of names a request admitted and still holds locked.

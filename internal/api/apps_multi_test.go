@@ -622,3 +622,25 @@ func TestHandleDeploySpec_FinalNameCheckKeepsInlineSecret(t *testing.T) {
 		t.Errorf("namespace myapp-web wiped %d times, want only the admit before the write: %v", wipes, setter.deletedNamespaces)
 	}
 }
+
+// TestHandleDeploySpec_SecretFileOnlyClearsLeftoverOnce checks a spec with a secret file but no inline value still wipes a stale namespace, once.
+func TestHandleDeploySpec_SecretFileOnlyClearsLeftoverOnce(t *testing.T) {
+	setter := &fakeSecretSetter{}
+	rt, db := newTestRouterWithBuilderAndSecrets(t, &fakeBuilder{tag: "img:sha"}, newFakeFetch("/tmp/checkout", nil), setter)
+	cookie := loginTestSession(t, rt, db)
+	body := `{"repo_url":"https://example.com/org/app.git","ref":"main","services":{"web":{"build":{"type":"dockerfile"},"port":3000,"files":[{"path":"/etc/k.pem","content":"x","secret":true}]}}}`
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/myapp/deploy-spec", body))
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("status = %d; body = %s", rec.Code, rec.Body.String())
+	}
+	wipes := 0
+	for _, n := range setter.deletedNamespaces {
+		if n == "myapp-web" {
+			wipes++
+		}
+	}
+	if wipes != 1 {
+		t.Errorf("namespace myapp-web wiped %d times, want 1: %v", wipes, setter.deletedNamespaces)
+	}
+}
