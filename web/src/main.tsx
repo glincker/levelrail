@@ -72,6 +72,11 @@ function endSession(): void {
 
 registerSessionEnd(endSession)
 
+// DEV only: scenario fetch and toolbar, installed before the first request.
+if (import.meta.env.DEV) {
+  await import('./dev/install').then((m) => m.installDev())
+}
+
 const apiGate = installApiGate()
 // Outside the gate: a bundled background read never waits in its queue.
 installShellLive()

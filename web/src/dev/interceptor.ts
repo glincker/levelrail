@@ -1,0 +1,278 @@
+// DEV only: answers GET /api/v1/* from scenario fixtures and passes everything else through.
+import type { FleetResourceUsage } from '../types/fleetResourceUsage'
+import type {
+  DeploymentListPage,
+  DeploymentsSummary,
+} from '../types/deployment'
+import type { SessionInfo } from '../queries/security'
+import type { ScenarioData, ScenarioName } from './fixtures/scenarios'
+
+export type FetchLike = typeof fetch
+
+export interface InterceptorOptions {
+  scenario: ScenarioName
+  data: ScenarioData
+  base: FetchLike
+  // Called for every swallowed write so the caller can show its notice.
+  onMutation: (method: string, path: string) => void
+  random?: () => number
+  sleep?: (ms: number, signal?: AbortSignal | null) => Promise<void>
+}
+
+const LATENCY_MIN_MS = 1000
+const LATENCY_SPAN_MS = 2000
+const DEPLOY_PAGE_MAX = 100
+
+const SESSION: SessionInfo = {
+  username: 'dana',
+  display_name: 'Dana Whitfield',
+  has_password: true,
+  email_verified: true,
+  expires_at: new Date(Date.now() + 7 * 24 * 3600_000).toISOString(),
+  has_avatar: false,
+}
+
+// Lists the error scenario fails: 500 for the first group, 403 for the second.
+const FAIL_500 = [
+  '/api/v1/nodes',
+  '/api/v1/apps',
+  '/api/v1/databases',
+  '/api/v1/domains',
+]
+const FAIL_403 = [
+  '/api/v1/deployments',
+  '/api/v1/projects',
+  '/api/v1/builders',
+  '/api/v1/clusters',
+  '/api/v1/node-providers',
+  '/api/v1/cloud-accounts',
+]
+// Never held or failed, so the shell itself can render in every scenario.
+const ALWAYS_OK = ['/api/v1/auth/session', '/api/v1/brand', '/api/v1/demo']
+
+export function json(
+  body: unknown,
+  status = 200,
+  headers: Record<string, string> = {},
+): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json', ...headers },
+  })
+}
+
+function matchesPrefix(path: string, prefixes: string[]): boolean {
+  return prefixes.some(
+    (p) => path === p || path.startsWith(`${p}/`) || path.startsWith(`${p}?`),
+  )
+}
+
+function requestUrl(input: RequestInfo | URL): URL | null {
+  const raw =
+    typeof input === 'string'
+      ? input
+      : input instanceof URL
+        ? input.href
+        : input.url
+  try {
+    const url = new URL(raw, window.location.origin)
+    return url.origin === window.location.origin ? url : null
+  } catch {
+    return null
+  }
+}
+
+function defaultSleep(ms: number, signal?: AbortSignal | null): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(resolve, ms)
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      reject(new DOMException('Aborted', 'AbortError'))
+    })
+  })
+}
+
+function never(signal?: AbortSignal | null): Promise<Response> {
+  return new Promise((_, reject) => {
+    signal?.addEventListener('abort', () =>
+      reject(new DOMException('Aborted', 'AbortError')),
+    )
+  })
+}
+
+function paged<T>(items: T[], url: URL): T[] {
+  const offset = Number(url.searchParams.get('offset') ?? 0) || 0
+  const limit = Number(url.searchParams.get('limit') ?? 0)
+  return limit > 0 ? items.slice(offset, offset + limit) : items.slice(offset)
+}
+
+// Returns null when the path has no fixture, so the caller passes it through.
+export function answerGet(data: ScenarioData, url: URL): Response | null {
+  const path = url.pathname
+  const q = url.searchParams
+
+  if (path === '/api/v1/auth/session') return json(SESSION)
+  // Forces the per-endpoint calls, which the fixtures below answer.
+  if (
+    path === '/api/v1/shell' ||
+    path === '/api/v1/home/bundle' ||
+    /^\/api\/v1\/apps\/[^/]+\/bundle$/.test(path)
+  ) {
+    return json({ error: 'not available in a scenario' }, 404)
+  }
+
+  if (path === '/api/v1/nodes') {
+    const all = data.nodes.map((n) => n.node)
+    return json(paged(all, url), 200, { 'X-Total-Count': String(all.length) })
+  }
+  if (path === '/api/v1/nodes/resource-usage') {
+    const body: FleetResourceUsage = {
+      nodes: data.nodes.map((n) => n.usage),
+      fleet: {
+        node_count: data.nodes.length,
+        nodes_with_memory_capacity: data.nodes.length,
+        nodes_with_disk_capacity: data.nodes.length,
+        disk_used_percent: 52,
+        memory_used_percent: 38,
+      },
+    }
+    return json(body)
+  }
+  const nodeOne = /^\/api\/v1\/nodes\/([^/]+)$/.exec(path)
+  if (nodeOne && nodeOne[1] !== 'join-tokens') {
+    const hit = data.nodes.find(
+      (n) => n.node.id === decodeURIComponent(nodeOne[1] ?? ''),
+    )
+    return hit ? json(hit.node) : json({ error: 'node not found' }, 404)
+  }
+
+  if (path === '/api/v1/apps') {
+    const project = q.get('project')
+    return json(
+      project ? data.apps.filter((a) => a.project_id === project) : data.apps,
+    )
+  }
+  const appOne = /^\/api\/v1\/apps\/([^/]+)$/.exec(path)
+  if (appOne) {
+    const hit = data.apps.find(
+      (a) => a.name === decodeURIComponent(appOne[1] ?? ''),
+    )
+    return hit ? json(hit) : json({ error: 'app not found' }, 404)
+  }
+  const appAlerts = /^\/api\/v1\/apps\/([^/]+)\/alerts$/.exec(path)
+  if (appAlerts) {
+    const name = decodeURIComponent(appAlerts[1] ?? '')
+    return json(data.alerts.filter((a) => a.resource_id === name))
+  }
+
+  if (path === '/api/v1/databases') return json(data.databases)
+  const dbOne = /^\/api\/v1\/databases\/([^/]+)$/.exec(path)
+  if (dbOne) {
+    const hit = data.databases.find(
+      (d) => d.name === decodeURIComponent(dbOne[1] ?? ''),
+    )
+    return hit ? json(hit) : json({ error: 'database not found' }, 404)
+  }
+
+  if (path === '/api/v1/domains') return json(data.domains)
+
+  if (path === '/api/v1/deployments') {
+    const statuses = (q.get('status') ?? '').split(',').filter(Boolean)
+    const app = q.get('app')
+    const rows = data.deployments.filter(
+      (d) =>
+        (statuses.length === 0 || statuses.includes(d.status)) &&
+        (!app || d.app === app),
+    )
+    const start = Number(q.get('cursor') ?? 0) || 0
+    const limit = Math.min(Number(q.get('limit') ?? 50) || 50, DEPLOY_PAGE_MAX)
+    const end = start + limit
+    const page: DeploymentListPage = {
+      items: rows.slice(start, end),
+      next_cursor: end < rows.length ? String(end) : '',
+    }
+    return json(page)
+  }
+  if (path === '/api/v1/deployments/summary') {
+    const counts: Record<string, number> = {}
+    for (const d of data.deployments)
+      counts[d.status] = (counts[d.status] ?? 0) + 1
+    const body: DeploymentsSummary = {
+      window: '7d',
+      counts,
+      in_progress: counts.building ?? 0,
+      needs_attention: counts.failed ?? 0,
+      failure_rate_24h: data.deployments.length ? 0.12 : null,
+      duration: {
+        median_ms: 70_000,
+        p95_ms: 190_000,
+        samples: data.deployments.length,
+      },
+      per_day: [],
+    }
+    return json(body)
+  }
+
+  if (path === '/api/v1/projects') return json(data.projects)
+  const projOne = /^\/api\/v1\/projects\/([^/]+)$/.exec(path)
+  if (projOne) {
+    const hit = data.projects.find(
+      (p) => p.id === decodeURIComponent(projOne[1] ?? ''),
+    )
+    return hit ? json(hit) : json({ error: 'project not found' }, 404)
+  }
+
+  if (path === '/api/v1/builders') return json(data.builders)
+  const builderOne = /^\/api\/v1\/builders\/([^/]+)$/.exec(path)
+  if (builderOne) {
+    const hit = data.builders.find(
+      (b) => b.id === decodeURIComponent(builderOne[1] ?? ''),
+    )
+    return hit
+      ? json({ ...hit, builds: [] })
+      : json({ error: 'builder not found' }, 404)
+  }
+
+  if (path === '/api/v1/clusters') return json({ clusters: data.clusters })
+  if (path === '/api/v1/node-providers') return json(data.providers)
+  if (path === '/api/v1/cloud-accounts') return json(data.cloudAccounts)
+  if (path === '/api/v1/teams') return json(data.teams)
+  if (path === '/api/v1/users') return json(data.users)
+  return null
+}
+
+export function createScenarioFetch(opts: InterceptorOptions): FetchLike {
+  const random = opts.random ?? Math.random
+  const sleep = opts.sleep ?? defaultSleep
+
+  return async (input, init) => {
+    const url = requestUrl(input)
+    if (!url || !url.pathname.startsWith('/api/v1/'))
+      return opts.base(input, init)
+    const method = (
+      init?.method ?? (input instanceof Request ? input.method : 'GET')
+    ).toUpperCase()
+    const signal =
+      init?.signal ?? (input instanceof Request ? input.signal : null)
+
+    if (method !== 'GET' && method !== 'HEAD') {
+      opts.onMutation(method, url.pathname)
+      return json({})
+    }
+    if (matchesPrefix(url.pathname, ALWAYS_OK))
+      return answerGet(opts.data, url) ?? opts.base(input, init)
+
+    if (opts.scenario === 'loading') return never(signal)
+    if (opts.scenario === 'error') {
+      if (matchesPrefix(url.pathname, FAIL_500))
+        return json({ error: 'internal error (scenario)' }, 500)
+      if (matchesPrefix(url.pathname, FAIL_403))
+        return json({ error: 'forbidden (scenario)' }, 403)
+    }
+    const answer = answerGet(opts.data, url)
+    if (!answer) return opts.base(input, init)
+    if (opts.scenario === 'slow')
+      await sleep(LATENCY_MIN_MS + random() * LATENCY_SPAN_MS, signal)
+    return answer
+  }
+}

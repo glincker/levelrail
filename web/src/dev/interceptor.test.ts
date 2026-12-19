@@ -1,0 +1,104 @@
+import { describe, expect, it, vi } from 'vitest'
+import { createScenarioFetch } from './interceptor'
+import { buildScenario, type ScenarioName } from './fixtures/scenarios'
+import { makeApp, makeNode } from './fixtures/factories'
+
+function setup(
+  scenario: ScenarioName,
+  over: { random?: () => number; sleep?: (ms: number) => Promise<void> } = {},
+) {
+  const base = vi.fn(() =>
+    Promise.resolve(new Response('live', { status: 200 })),
+  )
+  const onMutation = vi.fn()
+  const fetchLike = createScenarioFetch({
+    scenario,
+    data: buildScenario(scenario),
+    base,
+    onMutation,
+    ...over,
+  })
+  return { fetchLike, base, onMutation }
+}
+
+describe('scenario fetch', () => {
+  it('answers a mocked list from fixtures', async () => {
+    const { fetchLike } = setup('rich')
+    const apps = (await (await fetchLike('/api/v1/apps')).json()) as unknown[]
+    expect(apps).toHaveLength(30)
+    const empty = setup('empty')
+    expect(await (await empty.fetchLike('/api/v1/apps')).json()).toEqual([])
+  })
+
+  it('pages nodes and reports the total', async () => {
+    const { fetchLike } = setup('rich')
+    const res = await fetchLike('/api/v1/nodes?limit=2&offset=0')
+    expect(res.headers.get('X-Total-Count')).toBe('6')
+    expect(await res.json()).toHaveLength(2)
+  })
+
+  it('passes unmocked paths and non api calls through', async () => {
+    const { fetchLike, base } = setup('rich')
+    await fetchLike('/api/v1/something-else')
+    await fetchLike('/assets/logo.svg')
+    expect(base).toHaveBeenCalledTimes(2)
+  })
+
+  it('swallows writes and reports them', async () => {
+    const { fetchLike, base, onMutation } = setup('rich')
+    const res = await fetchLike('/api/v1/apps/x/restart', { method: 'POST' })
+    expect(res.status).toBe(200)
+    expect(onMutation).toHaveBeenCalledWith('POST', '/api/v1/apps/x/restart')
+    expect(base).not.toHaveBeenCalled()
+  })
+
+  it('fails lists in the error scenario and keeps the session', async () => {
+    const { fetchLike } = setup('error')
+    expect((await fetchLike('/api/v1/apps')).status).toBe(500)
+    expect((await fetchLike('/api/v1/builders')).status).toBe(403)
+    expect((await fetchLike('/api/v1/auth/session')).status).toBe(200)
+  })
+
+  it('never resolves in the loading scenario and honors abort', async () => {
+    const { fetchLike } = setup('loading')
+    const ctl = new AbortController()
+    const pending = fetchLike('/api/v1/apps', { signal: ctl.signal })
+    ctl.abort()
+    await expect(pending).rejects.toThrow()
+  })
+
+  it('adds 1 to 3 seconds of latency in the slow scenario', async () => {
+    const sleep = vi.fn(() => Promise.resolve())
+    const { fetchLike } = setup('slow', { random: () => 0.5, sleep })
+    await fetchLike('/api/v1/apps')
+    expect(sleep).toHaveBeenCalledWith(2000, null)
+  })
+
+  it('serves a deployment cursor page', async () => {
+    const { fetchLike } = setup('rich')
+    const page = (await (
+      await fetchLike('/api/v1/deployments?limit=25')
+    ).json()) as { items: unknown[]; next_cursor: string }
+    expect(page.items).toHaveLength(25)
+    expect(page.next_cursor).toBe('25')
+  })
+})
+
+describe('factories', () => {
+  it('build typed rows with relative timestamps', () => {
+    const app = makeApp('web', {}, 'failed')
+    expect(app.status.variant).toBe('destructive')
+    const { node, usage } = makeNode('n1', {}, 'critical')
+    expect(Date.now() - new Date(node.created_at).getTime()).toBeGreaterThan(0)
+    expect(
+      (usage.disk_used_bytes ?? 0) / (usage.disk_total_bytes ?? 1),
+    ).toBeGreaterThan(0.9)
+  })
+
+  it('stress data has the extremes', () => {
+    const data = buildScenario('stress')
+    expect(data.apps).toHaveLength(200)
+    expect(data.apps.some((a) => a.name.length > 60)).toBe(true)
+    expect(data.apps.some((a) => a.summary === undefined)).toBe(true)
+  })
+})
