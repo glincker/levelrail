@@ -37,12 +37,11 @@ describe('scenario fetch', () => {
     expect(await res.json()).toHaveLength(2)
   })
 
-  it('answers a typed empty body and warns once for unmocked reads, and passes non api calls through', async () => {
+  it('answers a loud 404 and warns once for unmocked reads, and passes non api calls through', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const { fetchLike, base } = setup('rich')
     const res = await fetchLike('/api/v1/something-else')
-    expect(res.status).toBe(200)
-    expect(await res.json()).toEqual([])
+    expect(res.status).toBe(404)
     await fetchLike('/api/v1/something-else')
     expect(warn).toHaveBeenCalledTimes(1)
     expect(warn).toHaveBeenCalledWith(

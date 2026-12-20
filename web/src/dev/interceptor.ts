@@ -7,6 +7,7 @@ import type {
 import type { Brand } from '../types/brand'
 import type { SessionInfo } from '../queries/security'
 import type { ScenarioData, ScenarioName } from './fixtures/scenarios'
+import { NO_FIXTURE, isAbsentRead, staticRead } from './fixtures/reads'
 
 export type FetchLike = typeof fetch
 
@@ -271,36 +272,30 @@ export function answerGet(data: ScenarioData, url: URL): Response | null {
   if (path === '/api/v1/cloud-accounts') return json(data.cloudAccounts)
   if (path === '/api/v1/teams') return json(data.teams)
   if (path === '/api/v1/users') return json(data.users)
-  return null
+  if (isAbsentRead(path))
+    return json({ error: 'not available in a scenario' }, 404)
+  const body = staticRead(data, path)
+  return body === NO_FIXTURE ? null : json(body)
 }
 
-const warned = new Set<string>()
+const unmocked = new Set<string>()
 
-// Singular reads keep an object body; anything else is treated as a list.
-const OBJECT_TAILS = new Set([
-  'summary',
-  'status',
-  'settings',
-  'usage',
-  'config',
-  'overview',
-  'stats',
-  'health',
-  'address',
-  'access',
-  'ingress',
-  'bundle',
-])
+// Paths no fixture answered, so the boot test can fail on every gap.
+export function unmockedReads(): string[] {
+  return [...unmocked].sort()
+}
 
-// Typed-empty answer for a read no fixture covers, so a page never lands on a 404 screen.
+export function resetUnmockedReads(): void {
+  unmocked.clear()
+}
+
+// A wrong-shape 200 crashes consumers far from the cause, so a gap answers a loud 404.
 export function emptyFallback(path: string): Response {
-  const tail = path.split('/').filter(Boolean).pop() ?? ''
-  const isObject = OBJECT_TAILS.has(tail) || tail.endsWith('-usage')
-  if (!warned.has(path)) {
-    warned.add(path)
+  if (!unmocked.has(path)) {
+    unmocked.add(path)
     console.warn(`[scenario] unmocked GET ${path}`)
   }
-  return json(isObject ? {} : [])
+  return json({ error: 'no scenario fixture for this read' }, 404)
 }
 
 export function createScenarioFetch(opts: InterceptorOptions): FetchLike {
