@@ -14,8 +14,8 @@ import (
 
 type getMapInput struct {
 	View   string `json:"view" jsonschema:"topology|groups|health|changes"`
-	Target string `json:"target,omitempty" jsonschema:"project id (groups, topology) or app (health, changes)"`
-	Window string `json:"window,omitempty" jsonschema:"lookback, 24h or 7d"`
+	Target string `json:"target,omitempty" jsonschema:"project id or app"`
+	Window string `json:"window,omitempty" jsonschema:"changes max 24h, health 31d"`
 }
 
 type getMapOutput struct {
@@ -23,23 +23,33 @@ type getMapOutput struct {
 	Data any    `json:"data"`
 }
 
-// parseMapWindow accepts Go durations plus a day suffix.
-func parseMapWindow(s string) (time.Duration, error) {
+const (
+	mapChangesMaxWindow = 24 * time.Hour // the changes route rejects more
+	mapHealthMaxDays    = 31
+)
+
+// parseMapWindow accepts Go durations plus a day suffix, capped at limit.
+func parseMapWindow(s string, limit time.Duration) (time.Duration, error) {
 	// ref: 5dcb52cb82f5
 	s = strings.TrimSpace(s)
 	if s == "" {
-		return 24 * time.Hour, nil
+		return min(24*time.Hour, limit), nil
 	}
-	if d, ok := strings.CutSuffix(s, "d"); ok {
-		n, err := strconv.Atoi(d)
-		if err != nil || n <= 0 {
+	var d time.Duration
+	if n, ok := strings.CutSuffix(s, "d"); ok {
+		days, err := strconv.Atoi(n)
+		if err != nil || days <= 0 || days > mapHealthMaxDays {
+			return 0, fmt.Errorf("bad window %q: days must be 1 to %d", s, mapHealthMaxDays)
+		}
+		d = time.Duration(days) * 24 * time.Hour
+	} else {
+		var err error
+		if d, err = time.ParseDuration(s); err != nil || d <= 0 {
 			return 0, fmt.Errorf("bad window %q", s)
 		}
-		return time.Duration(n) * 24 * time.Hour, nil
 	}
-	d, err := time.ParseDuration(s)
-	if err != nil || d <= 0 {
-		return 0, fmt.Errorf("bad window %q", s)
+	if d > limit {
+		return 0, fmt.Errorf("window %q is over the %s limit for this view", s, limit)
 	}
 	return d, nil
 }
@@ -49,9 +59,12 @@ func parseMapWindow(s string) (time.Duration, error) {
 func registerMapTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "get_map",
-		Description: "Read the map: topology graph, project groups, app health timeline or recent changes. Names, statuses, times.",
+		Description: "Read the map: topology, groups, health, changes.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in getMapInput) (*mcp.CallToolResult, getMapOutput, error) {
 		out := getMapOutput{View: in.View}
+		if in.Target != "" && !appNamePattern.MatchString(in.Target) {
+			return nil, out, fmt.Errorf("target %q is not a valid app name or project id", in.Target)
+		}
 		switch in.View {
 		case "topology":
 			var (
@@ -80,7 +93,11 @@ func registerMapTools(server *mcp.Server, client *apiclient.Client) {
 			if in.Target == "" {
 				return nil, out, fmt.Errorf("view %s needs an app target", in.View)
 			}
-			d, err := parseMapWindow(in.Window)
+			limit := time.Duration(mapHealthMaxDays) * 24 * time.Hour
+			if in.View == "changes" {
+				limit = mapChangesMaxWindow
+			}
+			d, err := parseMapWindow(in.Window, limit)
 			if err != nil {
 				return nil, out, err
 			}

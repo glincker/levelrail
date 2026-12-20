@@ -70,7 +70,7 @@ func TestGetMapDeniedWithoutAbility(t *testing.T) {
 
 func TestGetMapRejectsBadInput(t *testing.T) {
 	session := newTestSession(t, func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) })
-	for _, args := range []map[string]any{{"view": "nope"}, {"view": "groups"}, {"view": "health"}, {"view": "changes", "target": "a", "window": "x"}} {
+	for _, args := range []map[string]any{{"view": "nope"}, {"view": "groups"}, {"view": "health"}, {"view": "changes", "target": "a", "window": "x"}, {"view": "changes", "target": "a", "window": "7d"}, {"view": "health", "target": "a", "window": "99999999999d"}, {"view": "groups", "target": ".."}, {"view": "groups", "target": "a?b"}, {"view": "health", "target": "a#b"}, {"view": "health", "target": "a/b"}} {
 		res, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: "get_map", Arguments: args})
 		if err == nil && !res.IsError {
 			t.Errorf("%v accepted", args)

@@ -40,7 +40,7 @@ type archivedLogsInput struct {
 func registerLogArchiveTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "list_storage_destinations",
-		Description: "Storage destinations (S3 or node directory): name, kind, bucket, region, used bytes, quota, cost, policy count.",
+		Description: "Storage destinations (S3 or node directory): name, kind, bucket, region, used bytes, quota, cost, policy count. No credentials.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, []apiclient.StorageDestination, error) {
 		out, err := client.ListStorageDestinations(ctx)
 		if err != nil {

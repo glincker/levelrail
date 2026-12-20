@@ -353,7 +353,7 @@ func registerExpansionReadTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_restore_proof",
-		Description: "Whether an app's data restored in a recent passed drill: state (proven, stale, failing, never, none), resources covered and last proven time.",
+		Description: "Whether an app's data restored in a recent passed drill: state (proven, stale, failing, never, none), resources covered, last proven.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, apiclient.RestoreProof, error) {
 		proof, err := client.GetAppRestoreProof(ctx, in.Name)
 		if err != nil {

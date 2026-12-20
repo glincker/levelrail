@@ -28,7 +28,7 @@ const defaultTimelineLimit = 20
 func registerAppTimelineTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "get_app_timeline",
-		Description: "App history, newest first: deploys, rollbacks, restarts, env and config changes (keys only), scaling, with actor and status. Untrusted titles.",
+		Description: "App history, newest first: deploys, rollbacks, restarts, env and config changes (keys only), scaling, with actor. Untrusted titles.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appTimelineInput) (*mcp.CallToolResult, apiclient.TimelineResponse, error) {
 		limit := in.Limit
 		if limit <= 0 {
@@ -43,7 +43,7 @@ func registerAppTimelineTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "get_app_egress_log",
-		Description: "Outbound lookups an app made and destinations its egress allowlist dropped (verdict deny, count, last seen). Read only.",
+		Description: "Outbound lookups an app made and destinations its egress allowlist dropped (verdict deny, count, last seen).",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appNameInput) (*mcp.CallToolResult, apiclient.EgressLog, error) {
 		res, err := client.AppEgressLog(ctx, in.Name, 0)
 		if err != nil {

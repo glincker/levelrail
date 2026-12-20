@@ -115,7 +115,7 @@ func registerModelTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "deploy_model",
-		Description: "Deploy a model container on a GPU node. Async: watch get_model until ModelLoaded. Returns the base URL and a one-time API key.",
+		Description: "Deploy a model container on a GPU node. Async: watch get_model until ModelLoaded. Returns base URL and a one-time API key.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in deployModelInput) (*mcp.CallToolResult, apiclient.CreateModelResponse, error) {
 		out, err := client.CreateModel(ctx, apiclient.CreateModelRequest{
 			Name: in.Name, Engine: in.Engine, Model: in.Model, NodeID: in.NodeID, GPUCount: in.GPUCount,
@@ -151,7 +151,7 @@ func registerModelTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "rotate_model_api_key",
-		Description: "Issue a new API key for a model, invalidating the old one. The new key is returned once.",
+		Description: "Issue a new API key for a model, invalidating the old one immediately. The new key is returned once and cannot be retrieved again.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in modelNameInput) (*mcp.CallToolResult, apiclient.ModelAPIKeyResource, error) {
 		out, err := client.RotateModelAPIKey(ctx, in.Name)
 		if err != nil {

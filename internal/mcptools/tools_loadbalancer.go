@@ -124,7 +124,7 @@ func registerLoadBalancerTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "export_app_load_balancer",
-		Description: "App load balancer as terraform, cdk, cloudformation, caddy or caddy-json text; warnings list unmapped settings.",
+		Description: "App load balancer as terraform, cdk, cloudformation, caddy or caddy-json text. Calls no cloud API; warnings list unmapped settings.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in exportLoadBalancerInput) (*mcp.CallToolResult, apiclient.LoadBalancerArtifact, error) {
 		art, err := client.ExportLoadBalancer(ctx, in.Name, in.Format)
 		if err != nil {

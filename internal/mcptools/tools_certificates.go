@@ -21,7 +21,7 @@ func registerCertificateTools(server *mcp.Server, client *apiclient.Client) {
 	})
 	addTool(server, &mcp.Tool{
 		Name:        "get_internal_ca",
-		Description: "Public root certificate of the built-in authority for internal names: PEM, SHA-256 fingerprint, subject, expiry, hosts it signs.",
+		Description: "Public root certificate of the built-in authority: PEM, SHA-256 fingerprint, subject, expiry, hosts it signs.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, apiclient.InternalCA, error) {
 		ca, err := client.GetInternalCA(ctx)
 		if err != nil {

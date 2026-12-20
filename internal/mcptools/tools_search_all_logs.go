@@ -22,7 +22,7 @@ func registerSearchAllLogsTool(server *mcp.Server, client *apiclient.Client) {
 	// ref: b0698e9cb118
 	addTool(server, &mcp.Tool{
 		Name:        "search_all_logs",
-		Description: "Search the logs of every readable app by text, level and time window, matches tagged with their app. Use query_logs for one app.",
+		Description: "Search logs of every readable app by text, level and window, matches tagged with their app. Use query_logs for one app.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in searchAllLogsInput) (*mcp.CallToolResult, apiclient.AllLogSearchResource, error) {
 		now := time.Now()
 		from, to := now.Add(-apiclient.DefaultLogWindow), now
