@@ -223,8 +223,8 @@ describe('AddNodeWizard', () => {
     expect(hetzner).toBeEnabled()
     expect(within(hetzner).getByText('Connected')).toBeVisible()
     expect(screen.queryByRole('button', { name: /DigitalOcean/ })).toBeNull()
-    expect(screen.getAllByRole('link', { name: 'Connect' })).toHaveLength(3)
-    fireEvent.click(screen.getByRole('button', { name: 'More' }))
+    expect(screen.getAllByRole('link', { name: 'Connect' })).toHaveLength(2)
+    fireEvent.click(screen.getByRole('button', { name: /more/i }))
     expect(screen.getAllByRole('link', { name: 'Connect' })).toHaveLength(6)
     expect(
       screen.getByRole('radio', { name: /Enroll with a join token/ }),
