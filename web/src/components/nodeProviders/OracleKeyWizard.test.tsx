@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import nodesEn from '../../locales/en/nodes.json'
+import nodeOracleEn from '../../locales/en/nodeOracle.json'
 import { OracleKeyWizard } from './OracleKeyWizard'
 
 vi.mock('@/lib/ociKey', () => ({
@@ -21,9 +22,9 @@ const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['nodes'],
+  ns: ['nodes', 'nodeOracle'],
   defaultNS: 'nodes',
-  resources: { en: { nodes: nodesEn } },
+  resources: { en: { nodes: nodesEn, nodeOracle: nodeOracleEn } },
   interpolation: { escapeValue: false },
 })
 

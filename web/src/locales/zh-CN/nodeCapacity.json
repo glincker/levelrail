@@ -1,0 +1,75 @@
+{
+  "title": "容量",
+  "freeSpace": "可用空间",
+  "waiting": "正在等待此节点的第一次主机读数。",
+  "noReading": "无读数",
+  "freePct": "{{pct}}% 空闲",
+  "usedPct": "已用 {{pct}}%",
+  "metrics": {
+    "disk": "磁盘",
+    "inodes": "Inode",
+    "memory": "内存",
+    "swap": "Swap"
+  },
+  "levels": {
+    "warn": "偏低",
+    "critical": "严重"
+  },
+  "blocked": "此节点上新的构建和部署已被阻止：{{reason}}。运行中的版本继续提供服务。释放空间即可解除阻止。",
+  "cleanupUnsupported": "清理目前只在控制平面节点上运行。请直接在此节点上释放空间。",
+  "dialogTitle": "释放空间",
+  "dialogBody": "请查看将被删除的内容。回滚镜像和卷绝不会被删除。",
+  "scanning": "正在扫描节点...",
+  "neverRemoved": "绝不删除",
+  "more": "以及另外 {{count}} 项",
+  "cancel": "取消",
+  "confirm": "释放 {{size}}",
+  "freeing": "释放中...",
+  "freed": "已释放 {{size}}",
+  "classes": {
+    "dangling_images": {
+      "title": "悬空镜像",
+      "hint": "没有任何容器使用的无标签镜像层。"
+    },
+    "build_cache": {
+      "title": "构建缓存",
+      "hint": "超出保留时长或超出预算的闲置构建缓存。"
+    },
+    "stopped_containers": {
+      "title": "已停止的容器",
+      "hint": "没有任何应用还需要的已退出容器。"
+    },
+    "rollback_images": {
+      "title": "为回滚保留的镜像",
+      "hint": "回滚可能需要的带标签镜像。"
+    },
+    "orphaned_volumes": {
+      "title": "孤立的卷",
+      "hint": "仅供查看。绝不会从这里删除卷。"
+    }
+  },
+  "settings": "阈值与自动清理",
+  "settingsHint": "留空的字段使用控制平面默认值。磁盘、inode 和内存的值是空闲百分比，swap 是已用百分比。",
+  "useDefault": "默认",
+  "fields": {
+    "diskWarn": "磁盘警告（空闲 %）",
+    "diskCrit": "磁盘严重（空闲 %）",
+    "inodeWarn": "Inode 警告（空闲 %）",
+    "inodeCrit": "Inode 严重（空闲 %）",
+    "memWarn": "内存警告（可用 %）",
+    "memCrit": "内存严重（可用 %）",
+    "swapWarn": "Swap 警告（已用 %）",
+    "swapCrit": "Swap 严重（已用 %）"
+  },
+  "autoClean": "自动清理",
+  "autoCleanHint": "当此节点空间不足时，自动删除悬空镜像、闲置的构建缓存和已停止的容器。默认关闭。",
+  "save": "保存",
+  "saving": "保存中...",
+  "saved": "容量设置已保存",
+  "history": "清理历史",
+  "noRuns": "还没有清理记录。",
+  "triggers": {
+    "manual": "手动",
+    "auto": "自动"
+  }
+}

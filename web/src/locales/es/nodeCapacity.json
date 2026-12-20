@@ -1,0 +1,75 @@
+{
+  "title": "Capacidad",
+  "freeSpace": "Espacio libre",
+  "waiting": "Esperando la primera lectura del host de este nodo.",
+  "noReading": "Sin lectura",
+  "freePct": "{{pct}}% libre",
+  "usedPct": "{{pct}}% usado",
+  "metrics": {
+    "disk": "Disco",
+    "inodes": "Inodos",
+    "memory": "Memoria",
+    "swap": "Swap"
+  },
+  "levels": {
+    "warn": "Bajo",
+    "critical": "Crítico"
+  },
+  "blocked": "Las compilaciones y los despliegues nuevos en este nodo están bloqueados: {{reason}}. La versión en ejecución sigue sirviendo. Libera espacio para desbloquear.",
+  "cleanupUnsupported": "Por ahora la limpieza solo se ejecuta en el nodo del plano de control. Libera espacio directamente en este nodo.",
+  "dialogTitle": "Liberar espacio",
+  "dialogBody": "Revisa lo que se eliminaría. Las imágenes y volúmenes de rollback nunca se eliminan.",
+  "scanning": "Analizando el nodo...",
+  "neverRemoved": "Nunca se elimina",
+  "more": "y {{count}} más",
+  "cancel": "Cancelar",
+  "confirm": "Liberar {{size}}",
+  "freeing": "Liberando...",
+  "freed": "Se liberaron {{size}}",
+  "classes": {
+    "dangling_images": {
+      "title": "Imágenes huérfanas",
+      "hint": "Capas de imagen sin etiqueta que ningún contenedor usa."
+    },
+    "build_cache": {
+      "title": "Caché de compilación",
+      "hint": "Caché de compilación inactiva que superó su límite de antigüedad o excede el presupuesto."
+    },
+    "stopped_containers": {
+      "title": "Contenedores detenidos",
+      "hint": "Contenedores finalizados que ninguna app necesita ya."
+    },
+    "rollback_images": {
+      "title": "Imágenes conservadas para rollback",
+      "hint": "Imágenes etiquetadas que un rollback podría necesitar."
+    },
+    "orphaned_volumes": {
+      "title": "Volúmenes huérfanos",
+      "hint": "Se muestran solo para revisión. Desde aquí nunca se eliminan volúmenes."
+    }
+  },
+  "settings": "Umbrales y limpieza automática",
+  "settingsHint": "Deja un campo vacío para usar el valor por defecto del plano de control. Los valores de disco, inodos y memoria son porcentaje libre; el swap es porcentaje usado.",
+  "useDefault": "Por defecto",
+  "fields": {
+    "diskWarn": "Aviso de disco (% libre)",
+    "diskCrit": "Disco crítico (% libre)",
+    "inodeWarn": "Aviso de inodos (% libre)",
+    "inodeCrit": "Inodos críticos (% libre)",
+    "memWarn": "Aviso de memoria (% disponible)",
+    "memCrit": "Memoria crítica (% disponible)",
+    "swapWarn": "Aviso de swap (% usado)",
+    "swapCrit": "Swap crítico (% usado)"
+  },
+  "autoClean": "Limpieza automática",
+  "autoCleanHint": "Cuando este nodo tenga poco espacio, elimina por sí solo las imágenes huérfanas, la caché de compilación inactiva y los contenedores detenidos. Desactivada por defecto.",
+  "save": "Guardar",
+  "saving": "Guardando...",
+  "saved": "Configuración de capacidad guardada",
+  "history": "Historial de limpieza",
+  "noRuns": "Aún no hay limpiezas.",
+  "triggers": {
+    "manual": "manual",
+    "auto": "automática"
+  }
+}

@@ -594,81 +594,6 @@
     "revoked_one": "{{count}} Join-Token widerrufen",
     "revoked_other": "{{count}} Join-Tokens widerrufen"
   },
-  "capacity": {
-    "title": "Kapazität",
-    "freeSpace": "Freier Speicherplatz",
-    "waiting": "Warten auf die erste Host-Messung von diesem Node.",
-    "noReading": "Keine Messung",
-    "freePct": "{{pct}} % frei",
-    "usedPct": "{{pct}} % belegt",
-    "metrics": {
-      "disk": "Datenträger",
-      "inodes": "Inodes",
-      "memory": "Arbeitsspeicher",
-      "swap": "Swap"
-    },
-    "levels": {
-      "warn": "Niedrig",
-      "critical": "Kritisch"
-    },
-    "blocked": "Neue Builds und Deployments auf diesem Node sind blockiert: {{reason}}. Die laufende Version liefert weiter aus. Schaffen Sie Platz, um die Blockade aufzuheben.",
-    "cleanupUnsupported": "Die Bereinigung läuft vorerst nur auf dem Node der Control Plane. Schaffen Sie auf diesem Node direkt Platz.",
-    "dialogTitle": "Speicherplatz freigeben",
-    "dialogBody": "Prüfen Sie, was entfernt würde. Rollback-Images und Volumes werden nie gelöscht.",
-    "scanning": "Der Node wird durchsucht...",
-    "neverRemoved": "Wird nie entfernt",
-    "more": "und {{count}} weitere",
-    "cancel": "Abbrechen",
-    "confirm": "{{size}} freigeben",
-    "freeing": "Wird freigegeben...",
-    "freed": "{{size}} freigegeben",
-    "classes": {
-      "dangling_images": {
-        "title": "Dangling Images",
-        "hint": "Nicht getaggte Image-Layer, die kein Container nutzt."
-      },
-      "build_cache": {
-        "title": "Build-Cache",
-        "hint": "Ungenutzter Build-Cache jenseits seines Altersgrenzwerts oder über dem Budget."
-      },
-      "stopped_containers": {
-        "title": "Gestoppte Container",
-        "hint": "Beendete Container, die keine App mehr braucht."
-      },
-      "rollback_images": {
-        "title": "Für Rollbacks aufbewahrte Images",
-        "hint": "Getaggte Images, die ein Rollback brauchen könnte."
-      },
-      "orphaned_volumes": {
-        "title": "Verwaiste Volumes",
-        "hint": "Nur zur Prüfung angezeigt. Volumes werden von hier aus nie gelöscht."
-      }
-    },
-    "settings": "Schwellenwerte und automatische Bereinigung",
-    "settingsHint": "Lassen Sie ein Feld leer, um den Standard der Control Plane zu verwenden. Werte für Datenträger, Inodes und Arbeitsspeicher sind Prozent frei, Swap ist Prozent belegt.",
-    "useDefault": "Standard",
-    "fields": {
-      "diskWarn": "Datenträger-Warnung (frei %)",
-      "diskCrit": "Datenträger kritisch (frei %)",
-      "inodeWarn": "Inodes-Warnung (frei %)",
-      "inodeCrit": "Inodes kritisch (frei %)",
-      "memWarn": "Arbeitsspeicher-Warnung (verfügbar %)",
-      "memCrit": "Arbeitsspeicher kritisch (verfügbar %)",
-      "swapWarn": "Swap-Warnung (belegt %)",
-      "swapCrit": "Swap kritisch (belegt %)"
-    },
-    "autoClean": "Automatische Bereinigung",
-    "autoCleanHint": "Wenn dieser Node wenig Speicherplatz hat, werden Dangling Images, ungenutzter Build-Cache und gestoppte Container automatisch entfernt. Standardmäßig aus.",
-    "save": "Speichern",
-    "saving": "Wird gespeichert...",
-    "saved": "Kapazitätseinstellungen gespeichert",
-    "history": "Bereinigungsverlauf",
-    "noRuns": "Noch keine Bereinigungen.",
-    "triggers": {
-      "manual": "manuell",
-      "auto": "automatisch"
-    }
-  },
   "failure": {
     "title": "Behandlung von Ausfällen",
     "description": "Was passiert, wenn dieser Node unerreichbar bleibt. Zustandslose Apps können auf fehlerfreie Nodes umziehen. Apps und Datenbanken mit node-lokalen Daten ziehen nie von selbst um.",
@@ -1012,85 +937,6 @@
   "oracle": {
     "name": "Oracle Cloud",
     "hint": "API-Signaturschlüssel, Region, Compartment und Subnetz.",
-    "form": {
-      "intro": "Ein API-Signaturschlüssel eines Benutzers, der Instanzen in einem Compartment verwalten darf. Er dient nur zum Erstellen und Prüfen von Servern.",
-      "tenancy": "Tenancy-OCID",
-      "user": "Benutzer-OCID",
-      "fingerprint": "Schlüssel-Fingerabdruck",
-      "region": "Region",
-      "compartment": "Compartment-OCID",
-      "compartmentHelp": "Standard ist die Tenancy (Root-Compartment).",
-      "subnet": "Subnetz-OCID",
-      "key": "Privater Schlüssel (PEM)",
-      "keyFile": "Aus Datei laden",
-      "keyHelp": "Wird nicht im Browser gespeichert und nach dem Speichern nie wieder angezeigt.",
-      "keyStored": "Ein Schlüssel ist gespeichert. Neuen einfügen zum Ersetzen.",
-      "keyStoredHelp": "Der gespeicherte Schlüssel wird nie angezeigt. Neuen einfügen zum Ersetzen.",
-      "permissionsTitle": "Minimale Rechte",
-      "permissions": "instance-family verwalten und virtual-network-family nutzen im Compartment, dazu Lesezugriff auf Images und Compartments. Nutze einen eigenen Benutzer und Schlüssel.",
-      "testAndConnect": "Testen und verbinden",
-      "test": "Verbindung testen",
-      "testing": "Teste...",
-      "testStored": "Gespeicherte Verbindung testen",
-      "saving": "Speichere...",
-      "saved": "{{provider}}-Zugangsdaten gespeichert.",
-      "disconnect": "Trennen",
-      "confirmDisconnect": "Trennen bestätigen",
-      "disconnected": "{{provider}} getrennt.",
-      "howTitle": "So erhalten Sie diese Werte",
-      "how1": "Öffnen Sie in der Oracle-Konsole Ihr Profil, dann API-Schlüssel, dann API-Schlüssel hinzufügen.",
-      "how2": "Laden Sie den privaten Schlüssel herunter und kopieren Sie das Konfigurationsfragment am Ende.",
-      "how3": "Fügen Sie das Fragment unten ein und laden Sie den Schlüssel. Nutzen Sie einen eigenen Benutzer.",
-      "configTitle": "OCI-Konfiguration einfügen",
-      "configFile": "Konfigurationsdatei laden",
-      "configHelp": "Fügen Sie den [DEFAULT]-Block aus ~/.oci/config ein. Er wird nur in diesem Browser gelesen.",
-      "detected": "Erkannt: Tenancy {{tenancy}}, Region {{region}}",
-      "edit": "Bearbeiten",
-      "done": "Fertig",
-      "missing": "In der Konfiguration nicht gefunden: {{fields}}",
-      "manualHelp": "Geben Sie die Werte unten ein.",
-      "keyFromConfig": "Ihre Konfiguration verweist auf {{path}}. Laden Sie diese Datei hier.",
-      "advanced": "Erweitert",
-      "advancedHint": "Compartment, optional",
-      "advancedHintServers": "Compartment und Subnetz (Subnetz für Server nötig)",
-      "subnetHelp": "Zum Erstellen von Servern nötig. Nutzen Sie ein Subnetz im Compartment.",
-      "subnetOptional": "Optional. Nur zum Erstellen von Servern nötig.",
-      "subnetNeeded": "Tragen Sie das Subnetz unter Erweitert ein, um Server zu erstellen.",
-      "errors": {
-        "tenancy": "Erwartet wird eine ID mit ocid1.tenancy.",
-        "user": "Erwartet wird eine ID mit ocid1.user.",
-        "fingerprint": "Erwartet werden 16 Hex-Paare wie aa:bb:cc:...",
-        "region": "Erwartet wird eine Region wie us-phoenix-1.",
-        "compartment": "Erwartet wird eine ID mit ocid1.compartment.",
-        "subnet": "Erwartet wird eine ID mit ocid1.subnet.",
-        "key": "Erwartet wird ein privater PEM-Schlüssel."
-      }
-    },
-    "wizard": {
-      "title": "Gefuehrte API-Schluessel-Einrichtung",
-      "intro": "Oracle bietet fuer die Compute-API keine Anmeldung an, daher wird ein eng begrenzter API-Schluessel verwendet. Das Schluesselpaar entsteht in diesem Browser und der private Schluessel wird nur beim Speichern der Zugangsdaten unten gesendet.",
-      "keyTitle": "1. Schluesselpaar erstellen",
-      "generate": "Schluesselpaar erzeugen",
-      "regenerate": "Neues Paar erzeugen",
-      "generating": "Wird erzeugt...",
-      "use": "Schluessel im Formular verwenden",
-      "used": "Schluessel im Formular",
-      "failed": "Der Browser konnte den Schluessel nicht erzeugen. Nutze einen aktuellen Browser ueber HTTPS oder localhost.",
-      "consoleSteps": "Oeffne in der Oracle-Konsole Mein Profil, API-Schluessel, API-Schluessel hinzufuegen, waehle Oeffentlichen Schluessel einfuegen und fuege diesen ein.",
-      "publicKey": "Oeffentlicher Schluessel",
-      "fingerprint": "Fingerabdruck",
-      "privateNote": "Der private Schluessel wird nicht angezeigt. Er fuellt das Formular unten und wird hier nach der Verwendung geloescht. Speichere die Zugangsdaten, um ihn zu behalten.",
-      "policyTitle": "2. Eng begrenzte Richtlinie erstellen",
-      "policyNote": "Ein eigener Benutzer in einer eigenen Gruppe, nur mit diesen Anweisungen fuer ein Compartment. Nichts auf Tenancy-Ebene.",
-      "cliNote": "Dieselbe Einrichtung mit der OCI-CLI:",
-      "copy": "Kopieren",
-      "copied": "Kopiert",
-      "checkTitle": "3. Verbindung pruefen",
-      "check": "Verbindung pruefen",
-      "checking": "Pruefung laeuft...",
-      "checkNeedsSave": "Speichere zuerst die Zugangsdaten und pruefe dann.",
-      "checkOk": "Verbunden. Verfuegbare Regionen: {{total}}."
-    },
     "sizes": {
       "flex": "Flexible Shape",
       "preset": "{{ocpus}} OCPU, {{memory}} GB",
@@ -1105,23 +951,6 @@
       "micro": "Das Limit für Micro-Shapes würde überschritten. Erhöhe {{setting}}.",
       "paidShape": "Dieses Shape ist nicht durch die Kontingentgrenzen gedeckt und kann Kosten verursachen. Schalte {{setting}} ein, um es zu nutzen.",
       "unknownPrice": "Oracle nennt keinen Preis für dieses Shape, die Preisgrenze kann nicht geprüft werden. Schalte {{setting}} (oder provision.allow_unknown_price) ein, um es zu erlauben."
-    },
-    "session": {
-      "modeLabel": "Zugangsart",
-      "modeKey": "API-Schlüssel",
-      "modeSession": "Browser-Sitzung (zum Testen, läuft nach Stunden ab)",
-      "intro": "Melde dich im Browser an, statt einen API-Schlüssel zu erstellen. Die Sitzung hält einige Stunden, nutze sie nur zum Testen.",
-      "command": "Führe diesen Befehl auf deinem Rechner aus",
-      "commandHelp": "Er öffnet eine Browser-Anmeldung und schreibt eine Token-Datei und eine Schlüsseldatei unter ~/.oci.",
-      "profile": "Profilkonfiguration (optional)",
-      "profileHelp": "Füge die Zeilen tenancy und region aus ~/.oci/config ein. Mehr wird nicht gelesen.",
-      "token": "Inhalt der Security-Token-Datei",
-      "key": "Inhalt der privaten Sitzungsschlüssel-Datei",
-      "keyHelp": "Wird einmal gesendet, verschlüsselt gespeichert und nie wieder angezeigt.",
-      "check": "Sitzung prüfen",
-      "connect": "Verbinden",
-      "expires": "Sitzung läuft {{when}} ab",
-      "saved": "{{provider}} mit einer Browser-Sitzung verbunden"
     }
   },
   "builderTrust": {

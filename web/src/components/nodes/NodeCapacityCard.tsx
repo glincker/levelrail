@@ -24,7 +24,7 @@ const LEVEL_BAR: Record<CapacityLevel, string> = {
 }
 
 function MetricBar({ metric }: Readonly<{ metric: CapacityMetric }>) {
-  const { t } = useTranslation('nodes')
+  const { t } = useTranslation(['nodes', 'nodeCapacity'])
   const used = metric.name === 'swap'
   const filled = used ? metric.percent : 100 - metric.percent
   return (
@@ -33,7 +33,7 @@ function MetricBar({ metric }: Readonly<{ metric: CapacityMetric }>) {
         <span className="font-medium">{t(METRIC_LABEL[metric.name])}</span>
         {metric.level === 'unknown' ? (
           <span className="text-muted-foreground">
-            {t('capacity.noReading')}
+            {t('nodeCapacity:noReading')}
           </span>
         ) : (
           <span className="flex items-center gap-2">
@@ -44,13 +44,13 @@ function MetricBar({ metric }: Readonly<{ metric: CapacityMetric }>) {
                 }
               >
                 {metric.level === 'critical'
-                  ? t('capacity.levels.critical')
-                  : t('capacity.levels.warn')}
+                  ? t('nodeCapacity:levels.critical')
+                  : t('nodeCapacity:levels.warn')}
               </Badge>
             )}
             {used
-              ? t('capacity.usedPct', { pct: metric.percent.toFixed(1) })
-              : t('capacity.freePct', { pct: metric.percent.toFixed(1) })}
+              ? t('nodeCapacity:usedPct', { pct: metric.percent.toFixed(1) })
+              : t('nodeCapacity:freePct', { pct: metric.percent.toFixed(1) })}
             {metric.name === 'inodes' ? null : (
               <span className="text-muted-foreground">
                 {formatBytes(metric.free)} / {formatBytes(metric.total)}
@@ -69,11 +69,13 @@ function MetricBar({ metric }: Readonly<{ metric: CapacityMetric }>) {
 }
 
 function History({ nodeId }: Readonly<{ nodeId: string }>) {
-  const { t } = useTranslation('nodes')
+  const { t } = useTranslation(['nodes', 'nodeCapacity'])
   const { data } = useNodeCleanupRuns(nodeId)
   if (!data || data.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">{t('capacity.noRuns')}</p>
+      <p className="text-sm text-muted-foreground">
+        {t('nodeCapacity:noRuns')}
+      </p>
     )
   }
   return (
@@ -83,12 +85,12 @@ function History({ nodeId }: Readonly<{ nodeId: string }>) {
           <span>
             {formatDateTime(new Date(r.started_at))} (
             {r.trigger === 'auto'
-              ? t('capacity.triggers.auto')
-              : t('capacity.triggers.manual')}
+              ? t('nodeCapacity:triggers.auto')
+              : t('nodeCapacity:triggers.manual')}
             )
           </span>
           <span>
-            {t('capacity.freed', { size: formatBytes(r.freed_bytes) })}
+            {t('nodeCapacity:freed', { size: formatBytes(r.freed_bytes) })}
           </span>
         </li>
       ))}
@@ -97,7 +99,7 @@ function History({ nodeId }: Readonly<{ nodeId: string }>) {
 }
 
 export function NodeCapacityCard({ nodeId }: Readonly<{ nodeId: string }>) {
-  const { t } = useTranslation('nodes')
+  const { t } = useTranslation(['nodes', 'nodeCapacity'])
   const { data, isPending, isError } = useNodeCapacity(nodeId)
 
   if (isPending || isError || !data) {
@@ -107,14 +109,14 @@ export function NodeCapacityCard({ nodeId }: Readonly<{ nodeId: string }>) {
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between gap-2">
-        <CardTitle>{t('capacity.title')}</CardTitle>
+        <CardTitle>{t('nodeCapacity:title')}</CardTitle>
         {data.cleanup_supported ? <FreeSpaceDialog nodeId={nodeId} /> : null}
       </CardHeader>
       <CardContent className="space-y-4">
         {data.status.worst === 'critical' ? (
           <Alert variant="destructive">
             <AlertDescription>
-              {t('capacity.blocked', { reason: data.status.reason })}
+              {t('nodeCapacity:blocked', { reason: data.status.reason })}
             </AlertDescription>
           </Alert>
         ) : null}
@@ -122,17 +124,17 @@ export function NodeCapacityCard({ nodeId }: Readonly<{ nodeId: string }>) {
           data.status.metrics.map((m) => <MetricBar key={m.name} metric={m} />)
         ) : (
           <p className="text-sm text-muted-foreground">
-            {t('capacity.waiting')}
+            {t('nodeCapacity:waiting')}
           </p>
         )}
         {data.cleanup_supported ? null : (
           <p className="text-xs text-muted-foreground">
-            {t('capacity.cleanupUnsupported')}
+            {t('nodeCapacity:cleanupUnsupported')}
           </p>
         )}
         <Collapsible>
           <CollapsibleTrigger className="text-sm font-medium">
-            {t('capacity.settings')}
+            {t('nodeCapacity:settings')}
           </CollapsibleTrigger>
           <CollapsiblePanel className="pt-3">
             <NodeGuardrailSettings
@@ -144,7 +146,7 @@ export function NodeCapacityCard({ nodeId }: Readonly<{ nodeId: string }>) {
         </Collapsible>
         <Collapsible>
           <CollapsibleTrigger className="text-sm font-medium">
-            {t('capacity.history')}
+            {t('nodeCapacity:history')}
           </CollapsibleTrigger>
           <CollapsiblePanel className="pt-3">
             <History nodeId={nodeId} />

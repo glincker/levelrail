@@ -594,81 +594,6 @@
     "revoked_one": "Se revocó {{count}} token de unión",
     "revoked_other": "Se revocaron {{count}} tokens de unión"
   },
-  "capacity": {
-    "title": "Capacidad",
-    "freeSpace": "Espacio libre",
-    "waiting": "Esperando la primera lectura del host de este nodo.",
-    "noReading": "Sin lectura",
-    "freePct": "{{pct}}% libre",
-    "usedPct": "{{pct}}% usado",
-    "metrics": {
-      "disk": "Disco",
-      "inodes": "Inodos",
-      "memory": "Memoria",
-      "swap": "Swap"
-    },
-    "levels": {
-      "warn": "Bajo",
-      "critical": "Crítico"
-    },
-    "blocked": "Las compilaciones y los despliegues nuevos en este nodo están bloqueados: {{reason}}. La versión en ejecución sigue sirviendo. Libera espacio para desbloquear.",
-    "cleanupUnsupported": "Por ahora la limpieza solo se ejecuta en el nodo del plano de control. Libera espacio directamente en este nodo.",
-    "dialogTitle": "Liberar espacio",
-    "dialogBody": "Revisa lo que se eliminaría. Las imágenes y volúmenes de rollback nunca se eliminan.",
-    "scanning": "Analizando el nodo...",
-    "neverRemoved": "Nunca se elimina",
-    "more": "y {{count}} más",
-    "cancel": "Cancelar",
-    "confirm": "Liberar {{size}}",
-    "freeing": "Liberando...",
-    "freed": "Se liberaron {{size}}",
-    "classes": {
-      "dangling_images": {
-        "title": "Imágenes huérfanas",
-        "hint": "Capas de imagen sin etiqueta que ningún contenedor usa."
-      },
-      "build_cache": {
-        "title": "Caché de compilación",
-        "hint": "Caché de compilación inactiva que superó su límite de antigüedad o excede el presupuesto."
-      },
-      "stopped_containers": {
-        "title": "Contenedores detenidos",
-        "hint": "Contenedores finalizados que ninguna app necesita ya."
-      },
-      "rollback_images": {
-        "title": "Imágenes conservadas para rollback",
-        "hint": "Imágenes etiquetadas que un rollback podría necesitar."
-      },
-      "orphaned_volumes": {
-        "title": "Volúmenes huérfanos",
-        "hint": "Se muestran solo para revisión. Desde aquí nunca se eliminan volúmenes."
-      }
-    },
-    "settings": "Umbrales y limpieza automática",
-    "settingsHint": "Deja un campo vacío para usar el valor por defecto del plano de control. Los valores de disco, inodos y memoria son porcentaje libre; el swap es porcentaje usado.",
-    "useDefault": "Por defecto",
-    "fields": {
-      "diskWarn": "Aviso de disco (% libre)",
-      "diskCrit": "Disco crítico (% libre)",
-      "inodeWarn": "Aviso de inodos (% libre)",
-      "inodeCrit": "Inodos críticos (% libre)",
-      "memWarn": "Aviso de memoria (% disponible)",
-      "memCrit": "Memoria crítica (% disponible)",
-      "swapWarn": "Aviso de swap (% usado)",
-      "swapCrit": "Swap crítico (% usado)"
-    },
-    "autoClean": "Limpieza automática",
-    "autoCleanHint": "Cuando este nodo tenga poco espacio, elimina por sí solo las imágenes huérfanas, la caché de compilación inactiva y los contenedores detenidos. Desactivada por defecto.",
-    "save": "Guardar",
-    "saving": "Guardando...",
-    "saved": "Configuración de capacidad guardada",
-    "history": "Historial de limpieza",
-    "noRuns": "Aún no hay limpiezas.",
-    "triggers": {
-      "manual": "manual",
-      "auto": "automática"
-    }
-  },
   "failure": {
     "title": "Manejo de fallos",
     "description": "Qué pasa cuando este nodo sigue inalcanzable. Las apps sin estado pueden moverse a nodos saludables. Las apps y bases de datos con datos locales del nodo nunca se mueven por su cuenta.",
@@ -1012,85 +937,6 @@
   "oracle": {
     "name": "Oracle Cloud",
     "hint": "Clave de firma de API, región, compartimento y subred.",
-    "form": {
-      "intro": "Una clave de firma de API de un usuario que puede gestionar instancias en un compartimento. Solo sirve para crear e inspeccionar servidores.",
-      "tenancy": "OCID del tenancy",
-      "user": "OCID del usuario",
-      "fingerprint": "Huella de la clave",
-      "region": "Región",
-      "compartment": "OCID del compartimento",
-      "compartmentHelp": "Por defecto, el tenancy (compartimento raíz).",
-      "subnet": "OCID de la subred",
-      "key": "Clave privada (PEM)",
-      "keyFile": "Cargar desde archivo",
-      "keyHelp": "No se guarda en el navegador y no se vuelve a mostrar tras guardar.",
-      "keyStored": "Hay una clave guardada. Pega una nueva para reemplazarla.",
-      "keyStoredHelp": "La clave guardada nunca se muestra. Pega una nueva para reemplazarla.",
-      "permissionsTitle": "Mínimo privilegio",
-      "permissions": "Gestionar instance-family y usar virtual-network-family en el compartimento, más lectura de imágenes y compartimentos. Usa un usuario y una clave dedicados.",
-      "testAndConnect": "Probar y conectar",
-      "test": "Probar conexión",
-      "testing": "Probando...",
-      "testStored": "Probar conexión guardada",
-      "saving": "Guardando...",
-      "saved": "Credencial de {{provider}} guardada.",
-      "disconnect": "Desconectar",
-      "confirmDisconnect": "Confirmar desconexión",
-      "disconnected": "{{provider}} desconectado.",
-      "howTitle": "Cómo obtener estos valores",
-      "how1": "En la consola de Oracle abra su perfil, luego Claves de API y Agregar clave de API.",
-      "how2": "Descargue la clave privada y copie el fragmento de configuración que aparece al final.",
-      "how3": "Pegue el fragmento abajo y cargue la clave. Use un usuario dedicado.",
-      "configTitle": "Pegue su configuración OCI",
-      "configFile": "Cargar archivo de configuración",
-      "configHelp": "Pegue el bloque [DEFAULT] de ~/.oci/config. Solo se lee en este navegador.",
-      "detected": "Detectado: tenancy {{tenancy}}, región {{region}}",
-      "edit": "Editar",
-      "done": "Listo",
-      "missing": "No encontrado en la configuración: {{fields}}",
-      "manualHelp": "Introduzca los valores abajo.",
-      "keyFromConfig": "Su configuración apunta a {{path}}. Cargue ese archivo aquí.",
-      "advanced": "Avanzado",
-      "advancedHint": "Compartimento, opcional",
-      "advancedHintServers": "Compartimento y subred (la subred es necesaria para crear servidores)",
-      "subnetHelp": "Necesaria para crear servidores. Use una subred del compartimento.",
-      "subnetOptional": "Opcional. Solo necesaria para crear servidores.",
-      "subnetNeeded": "Añada la subred en Avanzado para crear servidores.",
-      "errors": {
-        "tenancy": "Se espera un ID que empiece por ocid1.tenancy.",
-        "user": "Se espera un ID que empiece por ocid1.user.",
-        "fingerprint": "Se esperan 16 pares hex como aa:bb:cc:...",
-        "region": "Se espera una región como us-phoenix-1.",
-        "compartment": "Se espera un ID que empiece por ocid1.compartment.",
-        "subnet": "Se espera un ID que empiece por ocid1.subnet.",
-        "key": "Se espera una clave privada PEM."
-      }
-    },
-    "wizard": {
-      "title": "Configuracion guiada de la clave de API",
-      "intro": "Oracle no ofrece inicio de sesion para la API de Compute, asi que se conecta con una clave de API acotada. El par de claves se crea en este navegador y la clave privada solo se envia al guardar la credencial mas abajo.",
-      "keyTitle": "1. Crear el par de claves",
-      "generate": "Generar par de claves",
-      "regenerate": "Generar un par nuevo",
-      "generating": "Generando...",
-      "use": "Usar la clave en el formulario",
-      "used": "Clave en el formulario",
-      "failed": "Este navegador no pudo generar la clave. Usa un navegador actual con HTTPS o localhost.",
-      "consoleSteps": "En la consola de Oracle abre Mi perfil, Claves de API, Agregar clave de API, elige Pegar una clave publica y pega esta.",
-      "publicKey": "Clave publica",
-      "fingerprint": "Huella",
-      "privateNote": "La clave privada no se muestra. Rellena el formulario de abajo y se borra de esta ayuda al usarla. Guarda la credencial para conservarla.",
-      "policyTitle": "2. Crear la politica acotada",
-      "policyNote": "Un usuario dedicado en su propio grupo, solo con estas sentencias sobre un compartimento. Nada a nivel de tenancy.",
-      "cliNote": "La misma configuracion con la CLI de OCI:",
-      "copy": "Copiar",
-      "copied": "Copiado",
-      "checkTitle": "3. Comprobar la conexion",
-      "check": "Comprobar conexion",
-      "checking": "Comprobando...",
-      "checkNeedsSave": "Guarda primero la credencial y luego comprueba.",
-      "checkOk": "Conectado. Regiones disponibles: {{total}}."
-    },
     "sizes": {
       "flex": "Forma flexible",
       "preset": "{{ocpus}} OCPU, {{memory}} GB",
@@ -1105,23 +951,6 @@
       "micro": "Se superaría el límite de formas micro. Sube {{setting}} para permitir otra.",
       "paidShape": "Esta forma no está cubierta por los límites de asignación y puede facturarse. Activa {{setting}} para usarla.",
       "unknownPrice": "Oracle no indica precio para esta forma, así que no se puede comprobar el tope. Activa {{setting}} (o provision.allow_unknown_price) para permitirla."
-    },
-    "session": {
-      "modeLabel": "Tipo de credencial",
-      "modeKey": "Clave de API",
-      "modeSession": "Sesión del navegador (pruebas, caduca en horas)",
-      "intro": "Inicia sesión con el navegador en lugar de crear una clave de API. La sesión dura unas horas, úsala solo para pruebas.",
-      "command": "Ejecuta este comando en tu equipo",
-      "commandHelp": "Abre un inicio de sesión en el navegador y escribe un archivo de token y un archivo de clave privada en ~/.oci.",
-      "profile": "Configuración del perfil (opcional)",
-      "profileHelp": "Pega las líneas tenancy y region de ~/.oci/config. No se lee nada más.",
-      "token": "Contenido del archivo del token de seguridad",
-      "key": "Contenido del archivo de clave privada de la sesión",
-      "keyHelp": "Se envía una vez, se guarda cifrada y no se vuelve a mostrar.",
-      "check": "Comprobar sesión",
-      "connect": "Conectar",
-      "expires": "La sesión caduca {{when}}",
-      "saved": "{{provider}} conectado con una sesión del navegador"
     }
   },
   "builderTrust": {
