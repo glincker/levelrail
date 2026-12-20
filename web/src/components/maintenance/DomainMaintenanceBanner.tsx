@@ -75,7 +75,7 @@ function DomainRow({
     <Banner
       variant="warning"
       title={
-        <span title={line}>
+        <span title={line} className="block max-sm:truncate">
           {enforced
             ? t('domainBanner.title', { domain })
             : t('domainBanner.titleNotEnforced', { domain })}
