@@ -78,7 +78,7 @@ export function NodeRow({
         <Link
           to="/nodes/$id"
           params={{ id: node.id }}
-          className="truncate text-sm font-medium text-foreground after:absolute after:inset-0"
+          className="truncate text-sm font-medium text-foreground max-sm:-my-1.5 max-sm:min-h-8 max-sm:py-1.5 after:absolute after:inset-0"
         >
           {node.name}
         </Link>

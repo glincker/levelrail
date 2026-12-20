@@ -29,7 +29,7 @@ function AlertRow({ entry }: { entry: AlertHistoryEntry }) {
               onClick={() => {
                 setOpen((v) => !v)
               }}
-              className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
+              className="mt-0.5 inline-flex size-5 shrink-0 max-sm:-m-1.5 max-sm:size-8 items-center justify-center rounded text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
             >
               {open ? (
                 <ChevronDownGlassIcon className="size-5" aria-hidden="true" />

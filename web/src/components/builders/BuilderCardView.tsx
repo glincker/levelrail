@@ -86,7 +86,7 @@ export function BuilderCardView({
           <Link
             to="/nodes/$id"
             params={{ id: b.id }}
-            className="truncate font-medium"
+            className="truncate font-medium max-sm:-my-1.5 max-sm:min-h-8 max-sm:py-1.5"
           >
             {b.name}
           </Link>

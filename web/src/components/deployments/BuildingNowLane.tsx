@@ -58,7 +58,10 @@ export function BuildingNowLane({
                     className="flex w-full min-w-0 flex-col gap-1.5 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
                   >
                     <span className="flex items-center justify-between gap-2">
-                      <span className="truncate text-sm font-medium">
+                      <span
+                        className="truncate text-sm font-medium"
+                        title={d.app}
+                      >
                         {d.app}
                       </span>
                       <StatusCell d={d} now={now} />

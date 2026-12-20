@@ -207,7 +207,9 @@ export function DeploymentRow({
                 className="size-5 shrink-0"
                 aria-hidden="true"
               />
-              <span className="truncate">{d.branch}</span>
+              <span className="truncate" title={d.branch}>
+                {d.branch}
+              </span>
             </>
           )}
         </span>

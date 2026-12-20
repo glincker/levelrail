@@ -353,7 +353,7 @@ export function TopConsumers({ consumers }: { consumers: Consumer[] }) {
               variant="ghost"
               aria-pressed={sort === s}
               className={cn(
-                'h-6 border border-transparent px-2 text-xs hover:bg-muted/50',
+                'h-6 max-sm:-my-1 max-sm:h-8 border border-transparent px-2 text-xs hover:bg-muted/50',
                 sort === s &&
                   'border-state-accent bg-state-selected text-foreground',
               )}
