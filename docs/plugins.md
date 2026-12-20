@@ -157,7 +157,7 @@ Each panel shows its own loading, error and Retry state, so one failing plugin n
 
 ### Commands
 
-`commands` add CLI subcommands run through the same checks: `levelrail-cli plugins run <plugin> <command> [--app NAME]` prints the panel data (needs `read`) or presses the button named by `action` (needs `write:sensitive`). Add `--json` for machine output.
+`commands` add CLI subcommands run through the same checks: `levelrail-cli plugins run <plugin> <command> [--app NAME]` prints the panel data (the caller's token needs `read`) or presses the button named by `action` (the caller's token needs `write:sensitive`; these are API token abilities, separate from the `read` and `read:sensitive` abilities a plugin requests). Add `--json` for machine output.
 
 ## Use it as an alert channel
 
@@ -171,8 +171,8 @@ This is the author contract. The wire format is `proto/plugin/v1/plugin.proto`. 
 
 Every plugin serves `PluginService`, whatever its kind:
 
-- `Describe` runs first. The host sends the contract versions it speaks (version 1 today). The plugin replies with its contract version, name, version, kind, requested abilities and a JSON Schema for its own config. The host refuses a contract version it does not speak.
-- `Health` is checked on a schedule. Three failed checks in a row mark the plugin failed, and it restarts with backoff.
+- `Describe` runs first. The host sends the contract versions it speaks (version 1 today). The plugin replies with its contract version, name, version, kind, requested abilities and a JSON Schema for its own config. The host refuses a contract version it does not speak. The host also refuses a Describe whose name or kind differs from the manifest, or that asks for an ability the signed manifest does not declare.
+- `Health` is checked on a schedule. Three failed checks in a row (or a stopped container) remove the container, record the error, and restart it with exponential backoff up to `APP_PLUGIN_BACKOFF_MAX`.
 
 Then one service for its kind:
 
@@ -201,10 +201,11 @@ The operator sets these limits on the control plane:
 | `APP_PLUGIN_MAX_CONCURRENT` | 4 | calls in flight at once |
 | `APP_PLUGIN_BREAKER_FAILURES` | 5 | failures before the circuit breaker opens |
 | `APP_PLUGIN_BACKOFF_MAX` | 5m | longest wait between restarts |
+| `APP_PLUGIN_MAX_PAYLOAD_KB` | 64 | KiB per event |
 
 ### Credentials
 
-- A credential reaches the plugin in the request of the call that needs it (`secret` in `SendRequest` and in each DNS request). It is never in the environment, the image or a file on disk.
+- A channel or DNS credential reaches the plugin in the request of the call that needs it (`secret` in `SendRequest` and in each DNS request). It is never in the environment, the image or a file on disk.
 - Config (`config_json`) is not secret. It is stored at install with `--config`.
 - Do not log, store or echo the credential, including in the `detail` field or in error text. The host removes the credential from the details and errors it receives, but a plugin that writes it to its own logs still leaks it.
 
@@ -213,10 +214,10 @@ The operator sets these limits on the control plane:
 | Manifest setting | Meaning |
 | --- | --- |
 | no outbound hosts | no network at all |
-| `outbound_hosts` | bare hostnames the plugin may reach (up to 16). Port 443 unless the entry names a port. |
-| `outbound_hosts_from_config` | names of config fields whose values each give one host, such as `base_url` in the zulip plugin (up to 8). Empty values are skipped, malformed ones fail the install. |
+| `outbound_hosts` | bare hostnames the plugin may reach on port 443 (up to 16). A port cannot be given here. |
+| `outbound_hosts_from_config` | names of config fields whose values each give one host, such as `base_url` in the zulip plugin (up to 8). Empty values are skipped, malformed ones fail the install. Each value may be a hostname or an http or https URL. A port in it is kept, otherwise 443. |
 
-In proxy mode, the default (`plugins.egress_mode` set to `proxy`), the plugin gets `HTTPS_PROXY` and `HTTP_PROXY` pointing at an allowlisting sidecar. Use your HTTP client's default proxy handling. Raw sockets and clients that ignore those variables cannot connect.
+In proxy mode, the default (`plugins.egress_mode` set to `proxy`), the plugin gets `HTTPS_PROXY` and `HTTP_PROXY` (and lowercase copies) pointing at an allowlisting sidecar, with a per-plugin proxy credential in the URL. Use your HTTP client's default proxy handling, including proxy authentication, and do not log these variables. Raw sockets and clients that ignore those variables cannot connect.
 
 The sidecar refuses any host that is not declared, any name that resolves to an internal, loopback, link-local or metadata address, and any request outside the allowed ports. Refusals are logged without payloads and counted.
 
@@ -238,8 +239,8 @@ The manifest is validated against `internal/plugin/manifest.schema.json`. Unknow
 | `abilities` | yes | `read` and/or `read:sensitive`. Notification and DNS plugins must request `read`. Root and write abilities are refused. |
 | `outbound_hosts` | no | See [Network](#network). |
 | `outbound_hosts_from_config` | no | See [Network](#network). |
-| `contributes.panels` | no | Up to 8 panels, each with `id`, `title` and optional `slot`, `source`, `widgets` and `rows`. |
-| `contributes.commands` | no | Up to 16 commands, each with `id`, `panel` and optional `action`. |
+| `contributes.panels` | no | Up to 8 panels, each with `id`, `title` and optional `description`, `slot`, `source`, `widgets` and `rows`. |
+| `contributes.commands` | no | Up to 16 commands, each with `id`, `panel` and optional `description` and `action`. |
 
 A minimal notification channel manifest, copied from `plugins/zulip/plugin.yaml`:
 
