@@ -210,5 +210,13 @@
     "regenerate": "Résumer à nouveau",
     "generating": "Résumé en cours",
     "requestFailed": "La demande de résumé a échoué. Réessayez."
+  },
+  "rollbackOffer": {
+    "button": "Revenir à {{ref}}",
+    "title": "Restaurer cette app ?",
+    "description": "L'état est passé au rouge après le dernier déploiement. Retour à la dernière bonne version.",
+    "consequence": "L'app redéploie {{ref}}. La version en échec reste dans l'historique.",
+    "confirm": "Restaurer",
+    "pending": "Restauration"
   }
 }

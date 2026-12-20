@@ -204,5 +204,13 @@
     "regenerate": "重新总结",
     "generating": "正在总结",
     "requestFailed": "总结请求失败，请重试。"
+  },
+  "rollbackOffer": {
+    "button": "回滚到 {{ref}}",
+    "title": "回滚此应用?",
+    "description": "最近一次部署后健康状态变红。返回上一个正常版本。",
+    "consequence": "应用将重新部署 {{ref}}。失败的版本保留在部署历史中。",
+    "confirm": "回滚",
+    "pending": "正在回滚"
   }
 }

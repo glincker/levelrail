@@ -30,6 +30,7 @@ import { deployTriggerKind } from '../lib/deployHistorySummary'
 import { deployCopyOf } from '../lib/deployCopy'
 import { formatDeployDuration } from '../lib/deployDuration'
 import { CancelDeployDialog } from './CancelDeployDialog'
+import { RollbackOfferButton } from './RollbackOfferButton'
 import { RollbackTargetBadge } from './RollbackTargetBadge'
 import { RollbackWithDataDialog } from './RollbackWithDataDialog'
 import { DeployAttemptFailure } from './DeployAttemptFailure'
@@ -383,6 +384,13 @@ export function DeployAttemptRow({
               ? t('deployHistory.watchLog')
               : t('deployHistory.viewLogs')}
           </Button>
+          {live ? (
+            <RollbackOfferButton
+              appName={appName}
+              forDeployId={attempt.id}
+              variant="outline"
+            />
+          ) : null}
           {canRollBack ? (
             <Button
               variant="ghost"

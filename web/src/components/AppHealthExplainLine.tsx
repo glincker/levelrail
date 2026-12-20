@@ -4,6 +4,7 @@ import { toast } from '@/components/ui/toast'
 import { useStopApp } from '../queries/apps'
 import { useAppStatus } from '../queries/appStatus'
 import { useAppHealthExplain } from '../queries/healthExplain'
+import { RollbackOfferButton } from './RollbackOfferButton'
 import { formatDateTime, formatTime } from '@/lib/formatDate'
 
 // One compact line under the health summary: the last failing check, restarts,
@@ -73,6 +74,9 @@ export function AppHealthExplainLine({ appName }: { appName: string }) {
           </Button>
         </span>
       ) : null}
+      <span className="ml-2 inline-flex">
+        <RollbackOfferButton appName={appName} />
+      </span>
       {nextText ? (
         <span className="text-muted-foreground">
           {' → '}

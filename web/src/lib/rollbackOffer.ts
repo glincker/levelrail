@@ -1,0 +1,55 @@
+import type { DeployAttempt } from '../types/deployAttempt'
+import type { HealthExplainState } from '../types/healthExplain'
+import { releaseLabel } from './releaseLabel'
+
+function envMinutes(raw: unknown, fallback: number): number {
+  const n = Number(raw)
+  return Number.isFinite(n) && n > 0 ? n : fallback
+}
+
+// One window for the banner and the deploy row, so they never disagree.
+export const ROLLBACK_OFFER_WINDOW_MS =
+  envMinutes(import.meta.env.VITE_ROLLBACK_OFFER_WINDOW_MINUTES, 30) * 60_000
+
+const IN_PROGRESS = new Set(['running', 'queued', 'held', 'awaiting_approval'])
+
+export interface RollbackOffer {
+  /** Previous good deploy to return to. */
+  deployId: string
+  /** The failing deploy the offer is about. */
+  currentId: string
+  label: string
+  attempt: DeployAttempt
+}
+
+/** Offers one safe rollback only when health is red soon after a finished deploy. */
+export function rollbackOffer(
+  app: { stopped: boolean; sleeping: boolean },
+  deploys: readonly DeployAttempt[],
+  health: HealthExplainState | undefined,
+  now: number,
+  windowMs: number = ROLLBACK_OFFER_WINDOW_MS,
+): RollbackOffer | null {
+  if (health !== 'failing' && health !== 'degraded') return null
+  if (app.stopped || app.sleeping) return null
+  if (deploys.some((d) => IN_PROGRESS.has(d.status))) return null
+  const latest = deploys[0]
+  if (latest?.status !== 'succeeded' || !latest.finished_at) return null
+  const age = now - new Date(latest.finished_at).getTime()
+  if (!Number.isFinite(age) || age < 0 || age > windowMs) return null
+  const previous = deploys
+    .slice(1)
+    .find(
+      (d) =>
+        d.status === 'succeeded' &&
+        d.publish_state !== 'held' &&
+        d.id !== latest.id,
+    )
+  if (!previous) return null
+  return {
+    deployId: previous.id,
+    currentId: latest.id,
+    label: releaseLabel(previous),
+    attempt: previous,
+  }
+}

@@ -210,5 +210,13 @@
     "regenerate": "Resumir novamente",
     "generating": "Resumindo",
     "requestFailed": "A solicitação de resumo falhou. Tente novamente."
+  },
+  "rollbackOffer": {
+    "button": "Voltar para {{ref}}",
+    "title": "Reverter este app?",
+    "description": "A saúde ficou vermelha após o último deploy. Volta à última versão boa.",
+    "consequence": "O app reimplanta {{ref}}. A versão com falha continua no histórico de deploys.",
+    "confirm": "Reverter",
+    "pending": "Revertendo"
   }
 }

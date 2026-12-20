@@ -207,5 +207,13 @@
     "regenerate": "Erneut zusammenfassen",
     "generating": "Wird zusammengefasst",
     "requestFailed": "Die Anfrage für die Zusammenfassung ist fehlgeschlagen. Versuchen Sie es erneut."
+  },
+  "rollbackOffer": {
+    "button": "Zurück auf {{ref}}",
+    "title": "Diese App zurücksetzen?",
+    "description": "Der Zustand wurde nach dem letzten Deploy rot. Zurück zum letzten guten Release.",
+    "consequence": "Die App deployt {{ref}} erneut. Das fehlerhafte Release bleibt im Deploy-Verlauf.",
+    "confirm": "Zurücksetzen",
+    "pending": "Setze zurück"
   }
 }

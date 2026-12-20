@@ -207,5 +207,13 @@
     "regenerate": "Summarize again",
     "generating": "Summarizing",
     "requestFailed": "The summary request failed. Try again."
+  },
+  "rollbackOffer": {
+    "button": "Roll back to {{ref}}",
+    "title": "Roll back this app?",
+    "description": "Health went red after the latest deploy. Return to the last good release.",
+    "consequence": "The app redeploys {{ref}}. The failing release stays in deploy history.",
+    "confirm": "Roll back",
+    "pending": "Rolling back"
   }
 }
