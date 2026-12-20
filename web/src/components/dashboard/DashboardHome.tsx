@@ -82,13 +82,16 @@ function pairHalves(ids: readonly WidgetId[]): WidgetId[] {
   return rest
 }
 
-// Cards that may share a balanced two column run on wide boards.
+// Cards that may share a balanced two column run on wide boards; apps and resources join so a tall
+// card never leaves a hole under its short neighbour.
 const PACKABLE: readonly WidgetId[] = [
   'attention',
   'activity',
   'sleep',
   'advisor',
   'alerts',
+  'apps',
+  'resources',
 ]
 
 type Segment = { packed: boolean; ids: WidgetId[] }
