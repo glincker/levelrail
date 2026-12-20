@@ -1,0 +1,10 @@
+{
+  "badge": "Plugin",
+  "install": "Installieren",
+  "enable": "Aktivieren",
+  "hint": {
+    "available": "Installiere dieses Anbieter-Plugin, um es hier zu nutzen.",
+    "installed": "Installiert, aber ausgeschaltet. Aktiviere es, um es hier zu nutzen.",
+    "enabled": "Anbieter-Plugin, einsatzbereit."
+  }
+}

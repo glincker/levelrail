@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import {
   ArrowRightGlassIcon,
   ChevronDownGlassIcon,
+  CloudGlassIcon,
   TerminalGlassIcon,
 } from '@thesvg/ui-react'
 import { BrandIcon, isBrandIconName } from '@/components/BrandIcon'
@@ -17,6 +18,7 @@ import {
   NODE_PROVIDER_IDS,
   nodeProviderEntry,
   type NodeProviderId,
+  type PluginProviderEntry,
 } from '@/lib/nodeProviders/registry'
 
 export type MethodChoice = 'ssh' | 'command' | CloudProviderId
@@ -151,6 +153,66 @@ function ActionTile({
   )
 }
 
+// A provider plugin tile: one primary action per install state, same footprint as built in tiles.
+function PluginTile({
+  plugin,
+  selected,
+  onChoose,
+  onEnable,
+}: {
+  plugin: PluginProviderEntry
+  selected: boolean
+  onChoose?: (id: string) => void
+  onEnable?: (id: string) => void
+}) {
+  const { t } = useTranslation('nodePlugins')
+  const mark = plugin.brand ? (
+    <BrandDisc name={plugin.brand} muted={plugin.state !== 'enabled'} />
+  ) : (
+    <Disc muted={plugin.state !== 'enabled'}>
+      <CloudGlassIcon aria-hidden="true" className="size-5" />
+    </Disc>
+  )
+  const badge = <Badge variant="outline">{t('badge')}</Badge>
+  if (plugin.state === 'enabled') {
+    return (
+      <ChoiceTile
+        selected={selected}
+        onSelect={() => onChoose?.(plugin.id)}
+        mark={mark}
+        title={plugin.label}
+        hint={t('hint.enabled')}
+        badge={badge}
+      />
+    )
+  }
+  const actionClass =
+    'inline-flex shrink-0 items-center rounded-full bg-card px-2.5 py-1 text-xs font-medium text-foreground shadow-(--glinr-elev-1) hover:shadow-(--glinr-elev-2) focus-visible:ring-2 focus-visible:ring-state-accent focus-visible:outline-none max-sm:min-h-8'
+  return (
+    <div className="relative flex w-full min-w-0 items-center gap-3 rounded-(--glinr-radius-card) bg-muted/30 p-3">
+      {mark}
+      <TileText
+        title={plugin.label}
+        hint={t(`hint.${plugin.state}`)}
+        badge={badge}
+      />
+      {plugin.state === 'available' ? (
+        <Link to="/settings/plugins" className={actionClass}>
+          {t('install')}
+        </Link>
+      ) : (
+        <button
+          type="button"
+          onClick={() => onEnable?.(plugin.id)}
+          className={actionClass}
+        >
+          {t('enable')}
+        </button>
+      )}
+    </div>
+  )
+}
+
 function Group({
   label,
   radio,
@@ -189,6 +251,9 @@ export function AddNodeMethodList({
   onChoose,
   onBuildMachine,
   onKubernetes,
+  pluginProviders = [],
+  onChoosePlugin,
+  onEnablePlugin,
 }: {
   connected: ReadonlySet<string>
   loading: boolean
@@ -196,8 +261,12 @@ export function AddNodeMethodList({
   onChoose: (choice: MethodChoice) => void
   onBuildMachine?: () => void
   onKubernetes: () => void
+  /** Provider plugins the server knows, listed after the built in ones inside More. */
+  pluginProviders?: readonly PluginProviderEntry[]
+  onChoosePlugin?: (id: string) => void
+  onEnablePlugin?: (id: string) => void
 }) {
-  const { t } = useTranslation(['settings', 'nodes', 'common'])
+  const { t } = useTranslation(['settings', 'nodes', 'common', 'nodePlugins'])
   const ordered = [...CLOUD_PROVIDERS].sort(
     (a, b) => Number(connected.has(b)) - Number(connected.has(a)),
   )
@@ -315,6 +384,17 @@ export function AddNodeMethodList({
               </div>
             )
           })}
+          {expanded
+            ? pluginProviders.map((p) => (
+                <PluginTile
+                  key={p.id}
+                  plugin={p}
+                  selected={choice === p.id}
+                  onChoose={onChoosePlugin}
+                  onEnable={onEnablePlugin}
+                />
+              ))
+            : null}
         </Group>
       </div>
       {folded ? (

@@ -300,6 +300,7 @@ export const NAMESPACES = [
   'integrations',
   'clusters',
   'cloudProvider',
+  'nodePlugins',
   'cloudAccounts',
   'slowRequests',
   'hotSpots',

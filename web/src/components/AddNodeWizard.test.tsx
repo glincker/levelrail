@@ -11,6 +11,7 @@ import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import nodesEn from '../locales/en/nodes.json'
+import nodePluginsEn from '../locales/en/nodePlugins.json'
 import settingsEn from '../locales/en/settings.json'
 import { AddNodeWizard } from './AddNodeWizard'
 import type { Brand } from '../types/brand'
@@ -28,9 +29,11 @@ import type {
 void i18next.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['nodes', 'settings'],
+  ns: ['nodes', 'settings', 'nodePlugins'],
   defaultNS: 'nodes',
-  resources: { en: { nodes: nodesEn, settings: settingsEn } },
+  resources: {
+    en: { nodes: nodesEn, settings: settingsEn, nodePlugins: nodePluginsEn },
+  },
   interpolation: { escapeValue: false },
 })
 
@@ -108,6 +111,21 @@ const sizes: NodeProviderSizeResource[] = [
 
 vi.mock('../queries/meshSettings', () => ({
   useMeshSettings: () => ({ data: undefined }),
+}))
+
+let pluginList: { name: string; kind: string; state: string }[] = []
+let catalogEntries: {
+  id: string
+  name: string
+  categories: string[]
+  installed: boolean
+}[] = []
+vi.mock('../queries/plugins', () => ({
+  usePlugins: () => ({ data: pluginList }),
+  usePluginAction: () => ({ mutate: vi.fn() }),
+}))
+vi.mock('../queries/pluginMarketplace', () => ({
+  useMarketplace: () => ({ data: { entries: catalogEntries, sources: [] } }),
 }))
 
 const createNodeProvisionMutate = vi.fn()
@@ -212,6 +230,8 @@ describe('AddNodeWizard', () => {
     createSSHNodeProvisionMutate.mockReset()
     preflightSSHMutate.mockReset()
     sshProvisionData = undefined
+    pluginList = []
+    catalogEntries = []
     navigateMock.mockReset()
   })
 
@@ -463,5 +483,35 @@ describe('AddNodeWizard', () => {
     expect(screen.queryByLabelText('Password')).toBeNull()
     expect(screen.getByRole('button', { name: 'Verify server' })).toBeDisabled()
     expect(createSSHNodeProvisionMutate).not.toHaveBeenCalled()
+  })
+
+  it('shows no plugin tiles when the server knows no provider plugins', () => {
+    pluginList = [{ name: 'dns-x', kind: 'dns_provider', state: 'enabled' }]
+    render(<AddNodeWizard />)
+    fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
+    fireEvent.click(screen.getByRole('button', { name: /more/i }))
+    expect(screen.getAllByRole('link', { name: 'Connect' })).toHaveLength(6)
+    expect(screen.queryByRole('link', { name: 'Install' })).toBeNull()
+    expect(screen.queryByText('Plugin')).toBeNull()
+  })
+
+  it('lists an available provider plugin after More with an Install action', () => {
+    catalogEntries = [
+      {
+        id: 'scaleway',
+        name: 'Scaleway',
+        categories: ['cloud_provider'],
+        installed: false,
+      },
+    ]
+    render(<AddNodeWizard />)
+    fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
+    expect(screen.queryByText('Scaleway')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /more/i }))
+    expect(screen.getByText('Scaleway')).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Install' })).toHaveAttribute(
+      'href',
+      '/settings/plugins',
+    )
   })
 })

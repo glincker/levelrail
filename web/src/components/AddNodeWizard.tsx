@@ -39,11 +39,14 @@ import {
   type WizardPhase,
 } from './addNode/WizardShell'
 import { WizardStepFooter } from './kit/WizardStepFooter'
-import { nodeProviderBrand } from '../lib/providerBrands'
 import { OracleFlexSizes } from './addNode/OracleFlexSizes'
 import { OracleGuardNotice } from './addNode/OracleGuardNotice'
 import { splitOracleSizes } from '../lib/oracleProvision'
 import { isProviderConnected } from '../lib/providerConnectionState'
+import { useMarketplace } from '../queries/pluginMarketplace'
+import { usePluginAction, usePlugins } from '../queries/plugins'
+import { pluginProviderEntries } from '@/lib/nodeProviders/registry'
+import { nodeProviderBrand } from '../lib/providerBrands'
 import { ProvisionProgress, StepShell } from './AddNodeWizardSteps'
 import {
   useCreateNodeProvision,
@@ -195,6 +198,14 @@ function WizardBody({
   useFocusStepTitle(step)
 
   const providers = useNodeProviders()
+  const installedPlugins = usePlugins()
+  const catalog = useMarketplace()
+  const enablePlugin = usePluginAction('enable')
+  const pluginProviders = pluginProviderEntries(
+    installedPlugins.data,
+    catalog.data?.entries,
+    nodeProviderBrand,
+  )
   const regions = useNodeProviderRegions(provider ?? '', step === 'region')
   const sizes = useNodeProviderSizes(provider ?? '', region, step === 'size')
   const createProvision = useCreateNodeProvision()
@@ -295,6 +306,8 @@ function WizardBody({
               onClose()
               void navigate({ to: '/clusters' })
             }}
+            pluginProviders={pluginProviders}
+            onEnablePlugin={(id) => enablePlugin.mutate(id)}
           />
           <DialogFooter>
             <WizardStepFooter

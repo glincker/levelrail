@@ -1,0 +1,10 @@
+{
+  "badge": "Plugin",
+  "install": "Instalar",
+  "enable": "Activar",
+  "hint": {
+    "available": "Instala este plugin de proveedor para usarlo aquí.",
+    "installed": "Instalado pero desactivado. Actívalo para usarlo aquí.",
+    "enabled": "Plugin de proveedor, listo para usar."
+  }
+}

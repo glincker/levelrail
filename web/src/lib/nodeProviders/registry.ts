@@ -136,3 +136,81 @@ export const ORBIT_PROVIDERS: readonly NodeProviderEntry[] = [
 ]
   .filter((e) => e.orbit !== undefined)
   .sort((a, b) => (a.orbit ?? 0) - (b.orbit ?? 0))
+
+export type NodeProviderSource = 'builtin' | 'plugin'
+export type PluginProviderState = 'available' | 'installed' | 'enabled'
+
+// Manifest kind a provider plugin will declare; the server has no such kind yet, so none match today.
+export const CLOUD_PROVIDER_PLUGIN_KIND = 'cloud_provider'
+
+export interface PluginProviderEntry {
+  id: string
+  source: 'plugin'
+  label: string
+  /** BrandIcon key, empty when unknown so the tile shows a generic mark. */
+  brand: string
+  state: PluginProviderState
+}
+
+export type ProviderListItem =
+  | { source: 'builtin'; entry: NodeProviderEntry }
+  | { source: 'plugin'; entry: PluginProviderEntry }
+
+interface PluginRecordLike {
+  name: string
+  kind: string
+  state: 'installed' | 'enabled' | 'disabled' | 'removing'
+}
+
+interface CatalogEntryLike {
+  id: string
+  name: string
+  categories: string[]
+  installed: boolean
+}
+
+// Installed provider plugins first (they know their state), then installable catalog entries.
+export function pluginProviderEntries(
+  plugins: readonly PluginRecordLike[] | undefined,
+  catalog: readonly CatalogEntryLike[] | undefined,
+  brandOf: (id: string) => string = () => '',
+): PluginProviderEntry[] {
+  const out = new Map<string, PluginProviderEntry>()
+  for (const p of plugins ?? []) {
+    if (p.kind !== CLOUD_PROVIDER_PLUGIN_KIND || p.state === 'removing')
+      continue
+    out.set(p.name, {
+      id: p.name,
+      source: 'plugin',
+      label: p.name,
+      brand: brandOf(p.name),
+      state: p.state === 'enabled' ? 'enabled' : 'installed',
+    })
+  }
+  for (const c of catalog ?? []) {
+    if (c.installed || out.has(c.id)) continue
+    if (!c.categories.includes(CLOUD_PROVIDER_PLUGIN_KIND)) continue
+    out.set(c.id, {
+      id: c.id,
+      source: 'plugin',
+      label: c.name,
+      brand: brandOf(c.id),
+      state: 'available',
+    })
+  }
+  return [...out.values()]
+}
+
+// Built in providers keep their registry order; plugin providers follow and can never shadow one.
+export function mergeProviderList(
+  plugins: readonly PluginProviderEntry[],
+): ProviderListItem[] {
+  const builtin: ProviderListItem[] = NODE_PROVIDER_REGISTRY.map((entry) => ({
+    source: 'builtin',
+    entry,
+  }))
+  const extra: ProviderListItem[] = plugins
+    .filter((p) => !BY_ID.has(p.id))
+    .map((entry) => ({ source: 'plugin', entry }))
+  return [...builtin, ...extra]
+}
