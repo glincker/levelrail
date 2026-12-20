@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
@@ -202,15 +202,25 @@ export function AddNodeMethodList({
     (a, b) => Number(connected.has(b)) - Number(connected.has(a)),
   )
   const [expanded, setExpanded] = useState(false)
-  // A chosen provider past the fold keeps the list open so the selection is never hidden.
+  const listRef = useRef<HTMLDivElement>(null)
+  const focusFirstRevealed = useRef(false)
+  // A chosen provider past the fold opens the list once and it then stays open.
   const chosenHidden =
     choice !== null &&
     choice !== 'ssh' &&
     choice !== 'command' &&
     ordered.indexOf(choice) >= VISIBLE_PROVIDERS
-  const shown =
-    expanded || chosenHidden ? ordered : ordered.slice(0, VISIBLE_PROVIDERS)
-  const folded = shown.length < ordered.length
+  if (chosenHidden && !expanded) setExpanded(true)
+  useEffect(() => {
+    if (!expanded || !focusFirstRevealed.current) return
+    focusFirstRevealed.current = false
+    const items = listRef.current?.querySelectorAll<HTMLElement>(
+      'a[href], button, [role="radio"]',
+    )
+    items?.[VISIBLE_PROVIDERS]?.focus()
+  }, [expanded])
+  const shown = expanded ? ordered : ordered.slice(0, VISIBLE_PROVIDERS)
+  const folded = !expanded && ordered.length > VISIBLE_PROVIDERS
 
   return (
     <div className="min-w-0 space-y-3 @container">
@@ -255,61 +265,64 @@ export function AddNodeMethodList({
           />
         </Group>
       </div>
-      <Group radio label={t('nodes:wizard.groups.cloud')}>
-        {shown.map((id) => {
-          const name = t(nameKeyOf(id))
-          const brand = nodeProviderBrand(id)
-          if (connected.has(id)) {
+      <div ref={listRef}>
+        <Group radio label={t('nodes:wizard.groups.cloud')}>
+          {shown.map((id) => {
+            const name = t(nameKeyOf(id))
+            const brand = nodeProviderBrand(id)
+            if (connected.has(id)) {
+              return (
+                <ChoiceTile
+                  key={id}
+                  selected={choice === id}
+                  onSelect={() => onChoose(id)}
+                  mark={<BrandDisc name={brand} />}
+                  title={name}
+                  hint={t(hintKeyOf(id))}
+                  badge={
+                    <Badge variant="success">
+                      {t('nodeProviders.connected')}
+                    </Badge>
+                  }
+                />
+              )
+            }
             return (
-              <ChoiceTile
+              <div
                 key={id}
-                selected={choice === id}
-                onSelect={() => onChoose(id)}
-                mark={<BrandDisc name={brand} />}
-                title={name}
-                hint={t(hintKeyOf(id))}
-                badge={
-                  <Badge variant="success">
-                    {t('nodeProviders.connected')}
-                  </Badge>
-                }
-              />
+                className="relative flex w-full min-w-0 items-center gap-3 rounded-(--glinr-radius-card) bg-muted/30 p-3"
+              >
+                <BrandDisc name={brand} muted />
+                <TileText
+                  title={name}
+                  hint={
+                    loading
+                      ? t(hintKeyOf(id))
+                      : t('nodeProviders.addNodeDialog.connectFirst', {
+                          provider: name,
+                        })
+                  }
+                />
+                {loading ? null : (
+                  <Link
+                    to="/settings/node-providers"
+                    search={{ connect: id }}
+                    className="shrink-0 rounded-full bg-card px-2.5 py-1 text-xs font-medium text-foreground shadow-(--glinr-elev-1) hover:shadow-(--glinr-elev-2) focus-visible:ring-2 focus-visible:ring-state-accent focus-visible:outline-none"
+                  >
+                    {t('nodeProviders.connect')}
+                  </Link>
+                )}
+              </div>
             )
-          }
-          return (
-            <div
-              key={id}
-              className="relative flex w-full min-w-0 items-center gap-3 rounded-(--glinr-radius-card) bg-muted/30 p-3"
-            >
-              <BrandDisc name={brand} muted />
-              <TileText
-                title={name}
-                hint={
-                  loading
-                    ? t(hintKeyOf(id))
-                    : t('nodeProviders.addNodeDialog.connectFirst', {
-                        provider: name,
-                      })
-                }
-              />
-              {loading ? null : (
-                <Link
-                  to="/settings/node-providers"
-                  search={{ connect: id }}
-                  className="shrink-0 rounded-full bg-card px-2.5 py-1 text-xs font-medium text-foreground shadow-(--glinr-elev-1) hover:shadow-(--glinr-elev-2) focus-visible:ring-2 focus-visible:ring-state-accent focus-visible:outline-none"
-                >
-                  {t('nodeProviders.connect')}
-                </Link>
-              )}
-            </div>
-          )
-        })}
-      </Group>
+          })}
+        </Group>
+      </div>
       {folded ? (
         <button
           type="button"
           aria-expanded={false}
           onClick={() => {
+            focusFirstRevealed.current = true
             setExpanded(true)
           }}
           className="inline-flex min-h-8 items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-state-accent focus-visible:outline-none"
