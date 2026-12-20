@@ -57,7 +57,10 @@ function PreviewPlaceholder({
   )
 }
 
-function Thumb({ app }: Readonly<{ app: AppListEntry }>) {
+function Thumb({
+  app,
+  hasUrl,
+}: Readonly<{ app: AppListEntry; hasUrl: boolean }>) {
   const kind = app.app_kind
   if (isBackendKind(kind)) {
     return (
@@ -66,10 +69,13 @@ function Thumb({ app }: Readonly<{ app: AppListEntry }>) {
       </div>
     )
   }
-  return <WebThumb app={app} />
+  return <WebThumb app={app} hasUrl={hasUrl} />
 }
 
-function WebThumb({ app }: Readonly<{ app: AppListEntry }>) {
+function WebThumb({
+  app,
+  hasUrl,
+}: Readonly<{ app: AppListEntry; hasUrl: boolean }>) {
   const { ref, seen } = useInView<HTMLDivElement>()
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null)
@@ -88,9 +94,10 @@ function WebThumb({ app }: Readonly<{ app: AppListEntry }>) {
     !!card &&
     (failed || !imageUrl || failedUrl === imageUrl)
   const showPlaceholder =
-    !showImage && !showCard && Boolean(app.domains?.length)
+    !showImage && !showCard && (hasUrl || rendering || failed)
   // A card with nothing to show keeps a slim strip instead of a 160 px box.
   const slim = showPlaceholder && !imageUrl && !rendering && !failed
+  if (!hasUrl && !showImage && !showCard && !rendering && !failed) return null
   return (
     <div
       ref={ref}
@@ -160,7 +167,10 @@ export function AppPreviewCard({
         failing && 'border-destructive/40',
       )}
     >
-      <Thumb app={app} />
+      <Thumb
+        app={app}
+        hasUrl={!!(app.domains?.[0] ?? autoHost.data?.hostname)}
+      />
       <div className="flex flex-col gap-1.5 p-3">
         <div className="flex items-center gap-2">
           <StatusDot status={app.status} />

@@ -61,6 +61,16 @@ function DomainRow({
         })
       : t('domainBanner.noEnd')
   const long = overdueSeconds > 0 && (elapsed ?? 0) > overdueSeconds
+  const line = [
+    enforced ? t('domainBanner.body') : t('domainBanner.bodyNotEnforced'),
+    detail && elapsed !== null
+      ? t('domainBanner.elapsed', { time: formatElapsed(elapsed) })
+      : null,
+    detail ? endNote : null,
+    detail && long ? t('domainBanner.long') : null,
+  ]
+    .filter(Boolean)
+    .join(' ')
   return (
     <Banner
       variant="warning"
@@ -74,7 +84,7 @@ function DomainRow({
           <Button
             size="sm"
             variant="ghost"
-            className="text-muted-foreground"
+            className="text-muted-foreground max-sm:min-h-8"
             render={<Link to="/apps/$name/domains" params={{ name: app }} />}
           >
             {t('domainBanner.manage')}
@@ -82,6 +92,7 @@ function DomainRow({
           <Button
             size="sm"
             variant="outline"
+            className="max-sm:min-h-8"
             disabled={clear.isPending}
             onClick={() => {
               clear.mutate(undefined, {
@@ -105,18 +116,9 @@ function DomainRow({
         </div>
       }
     >
-      <p>
-        {enforced ? t('domainBanner.body') : t('domainBanner.bodyNotEnforced')}
+      <p className="truncate" title={line}>
+        {line}
       </p>
-      {detail ? (
-        <p className="mt-1 text-xs">
-          {elapsed !== null
-            ? t('domainBanner.elapsed', { time: formatElapsed(elapsed) })
-            : null}{' '}
-          {endNote}
-          {long ? ` ${t('domainBanner.long')}` : ''}
-        </p>
-      ) : null}
     </Banner>
   )
 }

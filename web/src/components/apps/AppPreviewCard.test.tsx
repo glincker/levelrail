@@ -145,8 +145,12 @@ describe('AppPreviewCard', () => {
   })
 
   it('omits the preview placeholder without a domain', async () => {
-    renderCard(app({ domains: [] }))
+    const { container } = renderCard(app({ domains: [] }))
     expect(screen.queryByText('No preview yet')).not.toBeInTheDocument()
+    expect(
+      container.querySelector('[data-testid="card-preview-placeholder"]'),
+    ).toBeNull()
+    expect(container.querySelector('.aspect-\\[16\\/7\\]')).toBeNull()
     expect(screen.getByText('No domain')).toBeInTheDocument()
     await userEvent.tab()
     expect(screen.getByRole('link', { name: 'web' })).toHaveFocus()
@@ -248,5 +252,6 @@ describe('AppPreviewCard automatic address', () => {
     renderCard(app({ domains: [] }))
     expect(await screen.findByText('web.apps.example.test')).toBeTruthy()
     expect(screen.queryByText('No domain')).toBeNull()
+    expect(await screen.findByTestId('card-preview-placeholder')).toBeTruthy()
   })
 })
