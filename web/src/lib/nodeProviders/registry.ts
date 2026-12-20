@@ -43,7 +43,8 @@ export const NODE_PROVIDER_REGISTRY = [
   },
   {
     id: 'linode',
-    brand: 'linode',
+    // The thesvg linode mark is dark green and vanishes on dark themes; Akamai is the same brand.
+    brand: 'akamai',
     label: 'Linode',
     nameKey: 'nodeProviders.names.linode',
     hintKey: 'nodeProviders.hints.linode',
