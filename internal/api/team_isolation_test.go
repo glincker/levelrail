@@ -320,15 +320,24 @@ func TestTeamAccess_ProtectedEnvironmentKeepsApprovalPaths(t *testing.T) {
 	if err := f.db.UpdateEnvironment(ctx, envA, store.EnvironmentPatch{Protected: &protected}); err != nil {
 		t.Fatal(err)
 	}
+	if err := f.db.SetProjectDefaultEnvironment(ctx, projA, envA); err != nil {
+		t.Fatal(err)
+	}
 	code, body := teamDo(t, f.rt, http.MethodPost, "/api/v1/apps", `{"name":"mine2","image":"nginx:1","port":80,"project_id":"`+projA+`"}`, dev)
 	if code != http.StatusCreated {
 		t.Errorf("developer create with protected default env = %d %s, want 201", code, body)
 	}
-	if code, body := teamDo(t, f.rt, http.MethodPut, "/api/v1/apps/mine2/environment", `{"environment_id":"env_prot2"}`, dev); code == http.StatusBadRequest || strings.Contains(body, "unknown environment_id") {
-		t.Errorf("developer move into protected env = %d %s, want the approval hold", code, body)
+	if err := f.db.SaveDesiredService(ctx, store.DesiredService{Name: "mover", Image: "nginx:1", Port: 80}); err != nil {
+		t.Fatal(err)
 	}
-	if code, _ := teamDo(t, f.rt, http.MethodDelete, "/api/v1/projects/"+projA+"?cascade=true", "", dev); code != http.StatusForbidden {
-		t.Errorf("developer project delete holding protected env = %d, want 403", code)
+	if err := f.db.UpdateServiceProject(ctx, "mover", projA); err != nil {
+		t.Fatal(err)
+	}
+	if code, body := teamDo(t, f.rt, http.MethodPut, "/api/v1/apps/mover/environment", `{"environment_id":"env_prot2","confirm":true}`, dev); code != http.StatusAccepted || !strings.Contains(body, "pending_approval") {
+		t.Errorf("developer move into protected env = %d %s, want 202 with a pending approval", code, body)
+	}
+	if code, body := teamDo(t, f.rt, http.MethodDelete, "/api/v1/projects/"+projA+"?cascade=true", "", dev); code != http.StatusForbidden || !strings.Contains(body, "protected environments can only") {
+		t.Errorf("developer project delete holding protected env = %d %s, want 403 from the team role rule", code, body)
 	}
 	if code, _ := teamDo(t, f.rt, http.MethodDelete, "/api/v1/projects/"+projA+"?cascade=true", "", admin); code == http.StatusForbidden || code == http.StatusNotFound {
 		t.Errorf("admin project delete holding protected env = %d, want past the gate", code)
