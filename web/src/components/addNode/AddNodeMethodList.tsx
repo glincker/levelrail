@@ -147,10 +147,13 @@ function ActionTile({
 function Group({
   label,
   radio,
+  single,
   children,
 }: {
   label: string
   radio?: boolean
+  /** One tile in a half width slot: no inner second column. */
+  single?: boolean
   children: ReactNode
 }) {
   return (
@@ -159,7 +162,10 @@ function Group({
       <div
         role={radio ? 'radiogroup' : undefined}
         aria-label={radio ? label : undefined}
-        className="grid grid-cols-[minmax(0,1fr)] gap-2 @md:grid-cols-2"
+        className={cn(
+          'grid grid-cols-[minmax(0,1fr)] gap-2',
+          !single && '@md:grid-cols-2',
+        )}
       >
         {children}
       </div>
@@ -190,7 +196,7 @@ export function AddNodeMethodList({
   )
 
   return (
-    <div className="min-w-0 space-y-4 @container">
+    <div className="min-w-0 space-y-3 @container">
       <Group radio label={t('nodes:wizard.groups.linux')}>
         <ChoiceTile
           selected={choice === 'ssh'}
@@ -212,6 +218,26 @@ export function AddNodeMethodList({
           hint={t('nodeProviders.addNodeDialog.manualHint')}
         />
       </Group>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 @md:grid-cols-2">
+        {onBuildMachine ? (
+          <Group single label={t('nodes:wizard.groups.build')}>
+            <ActionTile
+              onClick={onBuildMachine}
+              mark={<BrandDisc name="docker" />}
+              title={t('nodes:wizard.buildTitle')}
+              hint={t('nodes:wizard.buildHint')}
+            />
+          </Group>
+        ) : null}
+        <Group single label={t('nodes:wizard.groups.kubernetes')}>
+          <ActionTile
+            onClick={onKubernetes}
+            mark={<BrandDisc name="kubernetes" />}
+            title={t('nodes:wizard.k8sTitle')}
+            hint={t('nodes:wizard.k8sHint')}
+          />
+        </Group>
+      </div>
       <Group radio label={t('nodes:wizard.groups.cloud')}>
         {ordered.map((id) => {
           const name = t(nameKeyOf(id))
@@ -261,24 +287,6 @@ export function AddNodeMethodList({
             </div>
           )
         })}
-      </Group>
-      {onBuildMachine ? (
-        <Group label={t('nodes:wizard.groups.build')}>
-          <ActionTile
-            onClick={onBuildMachine}
-            mark={<BrandDisc name="docker" />}
-            title={t('nodes:wizard.buildTitle')}
-            hint={t('nodes:wizard.buildHint')}
-          />
-        </Group>
-      ) : null}
-      <Group label={t('nodes:wizard.groups.kubernetes')}>
-        <ActionTile
-          onClick={onKubernetes}
-          mark={<BrandDisc name="kubernetes" />}
-          title={t('nodes:wizard.k8sTitle')}
-          hint={t('nodes:wizard.k8sHint')}
-        />
       </Group>
     </div>
   )
