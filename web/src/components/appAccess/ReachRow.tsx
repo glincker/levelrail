@@ -56,7 +56,10 @@ export function ReachRow({
           <SecurityChip security={resolveSecurity(addr, probe)} />
         </div>
         {addr.display ? (
-          <code className="block break-all font-mono text-sm">
+          <code
+            title={addr.display}
+            className="block truncate font-mono text-sm"
+          >
             {addr.display}
           </code>
         ) : null}

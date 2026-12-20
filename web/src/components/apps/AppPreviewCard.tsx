@@ -41,7 +41,7 @@ function PreviewPlaceholder({
   return (
     <div
       data-testid="card-preview-placeholder"
-      className="flex size-full flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-muted/60 to-muted/20 px-3 text-center"
+      className="flex size-full items-center justify-center gap-2 bg-gradient-to-br from-muted/60 to-muted/20 px-3 text-center"
     >
       <AppLogo image={app.image} />
       <span className="text-xs text-muted-foreground">{label}</span>
@@ -88,10 +88,15 @@ function WebThumb({ app }: Readonly<{ app: AppListEntry }>) {
     !!card &&
     (failed || !imageUrl || failedUrl === imageUrl)
   const showPlaceholder = !showImage && !showCard
+  // A card with nothing to show keeps a slim strip instead of a 160 px box.
+  const slim = showPlaceholder && !imageUrl && !rendering && !failed
   return (
     <div
       ref={ref}
-      className="relative aspect-[16/7] w-full overflow-hidden border-b border-border bg-muted/40"
+      className={cn(
+        'relative w-full overflow-hidden border-b border-border bg-muted/40',
+        slim ? 'h-12' : 'aspect-[16/7]',
+      )}
     >
       {showImage ? (
         <>
@@ -163,6 +168,7 @@ export function AppPreviewCard({
               to="/pages/$name"
               params={{ name: app.name }}
               className={linkClass}
+              title={app.name}
             >
               {app.name}
             </Link>
@@ -171,6 +177,7 @@ export function AppPreviewCard({
               to="/apps/$name"
               params={{ name: app.name }}
               className={linkClass}
+              title={app.name}
             >
               {app.name}
             </Link>
@@ -188,7 +195,9 @@ export function AppPreviewCard({
         </div>
         <p className="flex items-center gap-1 truncate font-mono text-xs text-muted-foreground">
           <GlobeGlassIcon className="size-3.5 shrink-0" aria-hidden="true" />
-          <span className="truncate">{address ?? t('card.noDomain')}</span>
+          <span className="truncate" title={address}>
+            {address ?? t('card.noDomain')}
+          </span>
         </p>
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
           {failing ? (

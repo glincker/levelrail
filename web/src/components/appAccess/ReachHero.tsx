@@ -86,7 +86,10 @@ export function ReachHero({
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
         <StatusPill status={status} />
-        <code className="min-w-0 flex-[1_1_14rem] break-all font-mono text-sm font-medium">
+        <code
+          title={addr.display}
+          className="min-w-0 flex-[1_1_14rem] truncate font-mono text-sm font-medium"
+        >
           {addr.display}
         </code>
         <SecurityChip security={resolveSecurity(addr, probe)} />

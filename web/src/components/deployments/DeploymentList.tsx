@@ -141,6 +141,7 @@ export function DeploymentList({
       },
       {
         id: 'env',
+        hideInCard: true,
         header: t('table.environment'),
         priority: 3,
         width: 'w-28',
@@ -148,6 +149,7 @@ export function DeploymentList({
       },
       {
         id: 'commit',
+        hideInCard: true,
         header: t('table.commit'),
         priority: 3,
         width: 'w-28',
@@ -161,6 +163,7 @@ export function DeploymentList({
       },
       {
         id: 'branch',
+        hideInCard: true,
         header: t('table.branch'),
         priority: 3,
         width: 'w-32',

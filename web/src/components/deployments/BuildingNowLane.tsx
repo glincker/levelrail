@@ -48,14 +48,14 @@ export function BuildingNowLane({
               return (
                 <li
                   key={d.id}
-                  className="flex flex-col gap-2 rounded-lg bg-muted/40 p-3"
+                  className="flex min-w-0 flex-col gap-2 rounded-lg bg-muted/40 p-3"
                 >
                   <button
                     type="button"
                     onClick={() => {
                       onOpen(d.id)
                     }}
-                    className="flex min-w-0 flex-col gap-1.5 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+                    className="flex w-full min-w-0 flex-col gap-1.5 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
                   >
                     <span className="flex items-center justify-between gap-2">
                       <span className="truncate text-sm font-medium">

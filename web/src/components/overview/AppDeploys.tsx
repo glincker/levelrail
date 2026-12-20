@@ -112,7 +112,9 @@ export function AppDeploys({
         <Table density="compact">
           <TableHeader>
             <TableRow>
-              <TableHead>{t('deploys.col.commit')}</TableHead>
+              <TableHead className="hidden @md:table-cell">
+                {t('deploys.col.commit')}
+              </TableHead>
               <TableHead>{t('deploys.col.message')}</TableHead>
               <TableHead>{t('deploys.col.state')}</TableHead>
               <TableHead className="hidden @md:table-cell">
@@ -142,12 +144,12 @@ export function AppDeploys({
                   open(a.id)
                 }}
               >
-                <TableCell>
+                <TableCell className="hidden @md:table-cell">
                   <CopySha attempt={a} />
                 </TableCell>
                 <TableCell>
                   <span
-                    className="block max-w-28 truncate text-xs @md:max-w-56"
+                    className="block max-w-24 truncate text-xs @md:max-w-56"
                     title={a.commit_message?.split('\n')[0]}
                   >
                     {rowView(a, appDown).showLive ? (
