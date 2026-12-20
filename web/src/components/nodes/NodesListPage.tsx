@@ -34,6 +34,7 @@ import { ResilienceCard } from '../../components/nodes/ResilienceCard'
 import { LazyNodeDomainsCard } from '../../components/nodes/LazyNodeOnboarding'
 import { PageBanner } from '../PageBanner'
 import { HelpLink } from '../HelpLink'
+import { NODE_PROVIDER_REGISTRY } from '../../lib/nodeProviders/registry'
 import { OrbitScene, type OrbitRiderKind } from './OrbitScene'
 import { ConnectCompanion } from './ConnectCompanion'
 import { withLocalNodeRow } from './localNodeRow'
@@ -84,13 +85,7 @@ const RIDER_PRESELECT: Partial<Record<BrandIconName, WizardPreselect>> = {
   linux: 'ssh',
   debian: 'ssh',
   docker: 'custom',
-  hetzner: 'hetzner',
-  digitalocean: 'digitalocean',
-  aws: 'aws',
-  'google-cloud': 'gcp',
-  azure: 'azure',
-  vultr: 'vultr',
-  oracle: 'oracle',
+  ...Object.fromEntries(NODE_PROVIDER_REGISTRY.map((e) => [e.brand, e.id])),
 }
 
 // Only flows that exist today: no macOS or Windows tile without a join path.

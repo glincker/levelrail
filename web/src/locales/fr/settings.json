@@ -2648,6 +2648,7 @@
       "hetzner": "Hetzner",
       "digitalocean": "DigitalOcean",
       "vultr": "Vultr",
+      "linode": "Linode",
       "aws": "AWS",
       "azure": "Azure",
       "gcp": "Google Cloud",
@@ -2687,6 +2688,7 @@
       "hetzner": "Un jeton API de projet avec accès en lecture et écriture. Hetzner n'a pas de portées plus fines, utilisez donc un projet dédié.",
       "digitalocean": "Un jeton d'accès personnel avec portée en lecture et écriture, ou une portée personnalisée limitée à la création, la lecture et la suppression de droplet et de ssh_key.",
       "vultr": "Une clé API Vultr. Les clés n'ont pas de portées : utilisez un sous-utilisateur dédié et ajoutez l'adresse de ce serveur à la liste de contrôle d'accès de la clé.",
+      "linode": "Un jeton d'accès personnel avec accès en lecture et écriture aux Linodes. Utilisez un jeton dédié avec une date d'expiration.",
       "aws": "ec2:DescribeRegions, ec2:DescribeInstanceTypes, ec2:DescribeInstances, ec2:DescribeImages, ec2:RunInstances, ec2:TerminateInstances, ec2:CreateTags, ainsi que les actions sur les groupes de sécurité et le VPC utilisées pour créer le groupe du nœud.",
       "awsRole": "Avec un rôle, l'identité de base n'a besoin que de sts:AssumeRole sur cet ARN de rôle. Placez les actions ci-dessus sur le rôle.",
       "azure": "Lecteur sur l'abonnement, plus Virtual Machine Contributor et Network Contributor sur le groupe de ressources cible.",
@@ -2721,6 +2723,7 @@
       "hetzner": "Jeton API de projet avec accès en lecture et écriture.",
       "digitalocean": "Jeton d'accès personnel avec portée en lecture et écriture.",
       "vultr": "Clé API avec l'adresse de ce serveur dans sa liste de contrôle d'accès.",
+      "linode": "Jeton d'accès personnel avec droits de lecture et d'écriture.",
       "aws": "Clé d'accès, ou l'identité AWS propre à ce plan de contrôle.",
       "azure": "JSON de principal de service, ou fédération d'identité de charge de travail.",
       "gcp": "JSON de clé de compte de service."

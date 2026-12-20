@@ -1,20 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { ShieldCheckGlassIcon } from '@thesvg/ui-react'
 import type { NodeProviderMethod } from '../../types/nodeProvision'
-
-const PERMISSION_KEYS = {
-  hetzner: 'nodeProviders.permissions.hetzner',
-  digitalocean: 'nodeProviders.permissions.digitalocean',
-  vultr: 'nodeProviders.permissions.vultr',
-  aws: 'nodeProviders.permissions.aws',
-  azure: 'nodeProviders.permissions.azure',
-  gcp: 'nodeProviders.permissions.gcp',
-  custom: 'nodeProviders.permissions.custom',
-} as const
-
-function isKnown(p: string): p is keyof typeof PERMISSION_KEYS {
-  return p in PERMISSION_KEYS
-}
+import { nodeProviderEntry } from '@/lib/nodeProviders/registry'
 
 // Least privilege shown inside the dialog so an operator can scope the
 // credential before pasting it, not after.
@@ -26,7 +13,8 @@ export function NodeProviderPermissions({
   method: NodeProviderMethod
 }) {
   const { t } = useTranslation('settings')
-  if (!isKnown(provider)) return null
+  const permissionKey = nodeProviderEntry(provider)?.permissionKey
+  if (!permissionKey) return null
   return (
     <section
       aria-label={t('nodeProviders.permissionsTitle')}
@@ -39,7 +27,7 @@ export function NodeProviderPermissions({
         />
         {t('nodeProviders.permissionsTitle')}
       </h3>
-      <p className="text-muted-foreground">{t(PERMISSION_KEYS[provider])}</p>
+      <p className="text-muted-foreground">{t(permissionKey)}</p>
       {provider === 'aws' && method === 'assume_role' ? (
         <p className="text-muted-foreground">
           {t('nodeProviders.permissions.awsRole')}

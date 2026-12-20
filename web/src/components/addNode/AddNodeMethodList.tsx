@@ -9,41 +9,25 @@ import { optionCardClass } from '@/components/ui/option-card'
 import { cn } from '@/lib/utils'
 import { brandMarkSize, nodeProviderBrand } from '../../lib/providerBrands'
 import { SectionTitle } from '@/components/ui/typography'
+import {
+  NODE_PROVIDER_IDS,
+  nodeProviderEntry,
+  type NodeProviderId,
+} from '@/lib/nodeProviders/registry'
 
 export type MethodChoice = 'ssh' | 'command' | CloudProviderId
 
-export type CloudProviderId =
-  'hetzner' | 'vultr' | 'digitalocean' | 'aws' | 'azure' | 'gcp' | 'oracle'
+export type CloudProviderId = NodeProviderId
 
-const CLOUD_PROVIDERS: readonly CloudProviderId[] = [
-  'hetzner',
-  'vultr',
-  'digitalocean',
-  'aws',
-  'azure',
-  'gcp',
-  'oracle',
-]
+const CLOUD_PROVIDERS = NODE_PROVIDER_IDS
 
-const NAME_KEYS = {
-  hetzner: 'nodeProviders.names.hetzner',
-  vultr: 'nodeProviders.names.vultr',
-  digitalocean: 'nodeProviders.names.digitalocean',
-  aws: 'nodeProviders.names.aws',
-  azure: 'nodeProviders.names.azure',
-  gcp: 'nodeProviders.names.gcp',
-  oracle: 'nodes:oracle.name',
-} as const
+function nameKeyOf(id: CloudProviderId): string {
+  return nodeProviderEntry(id)?.nameKey ?? id
+}
 
-const HINT_KEYS = {
-  hetzner: 'nodeProviders.hints.hetzner',
-  vultr: 'nodeProviders.hints.vultr',
-  digitalocean: 'nodeProviders.hints.digitalocean',
-  aws: 'nodeProviders.hints.aws',
-  azure: 'nodeProviders.hints.azure',
-  gcp: 'nodeProviders.hints.gcp',
-  oracle: 'nodes:oracle.hint',
-} as const
+function hintKeyOf(id: CloudProviderId): string {
+  return nodeProviderEntry(id)?.hintKey ?? id
+}
 
 // Lifted matte disc that carries a brand mark; muted when the tile is not actionable.
 function Disc({ children, muted }: { children: ReactNode; muted?: boolean }) {
@@ -230,7 +214,7 @@ export function AddNodeMethodList({
       </Group>
       <Group radio label={t('nodes:wizard.groups.cloud')}>
         {ordered.map((id) => {
-          const name = t(NAME_KEYS[id])
+          const name = t(nameKeyOf(id))
           const brand = nodeProviderBrand(id)
           if (connected.has(id)) {
             return (
@@ -240,7 +224,7 @@ export function AddNodeMethodList({
                 onSelect={() => onChoose(id)}
                 mark={<BrandDisc name={brand} />}
                 title={name}
-                hint={t(HINT_KEYS[id])}
+                hint={t(hintKeyOf(id))}
                 badge={
                   <Badge variant="success">
                     {t('nodeProviders.connected')}
@@ -259,7 +243,7 @@ export function AddNodeMethodList({
                 title={name}
                 hint={
                   loading
-                    ? t(HINT_KEYS[id])
+                    ? t(hintKeyOf(id))
                     : t('nodeProviders.addNodeDialog.connectFirst', {
                         provider: name,
                       })

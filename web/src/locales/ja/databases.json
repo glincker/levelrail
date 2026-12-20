@@ -1278,7 +1278,8 @@
         "oracle": "Oracle Cloud",
         "hetzner": "Hetzner",
         "digitalocean": "DigitalOcean",
-        "vultr": "Vultr"
+        "vultr": "Vultr",
+        "linode": "Linode"
       },
       "summary": {
         "local": "このサーバー ({{name}}) で実行します。",

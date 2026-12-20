@@ -2637,6 +2637,7 @@
       "hetzner": "Hetzner",
       "digitalocean": "DigitalOcean",
       "vultr": "Vultr",
+      "linode": "Linode",
       "aws": "AWS",
       "azure": "Azure",
       "gcp": "Google Cloud",
@@ -2676,6 +2677,7 @@
       "hetzner": "A project API token with Read & Write access. Hetzner has no finer scopes, so use a dedicated project.",
       "digitalocean": "A personal access token with read and write scope, or a custom scope limited to droplet and ssh_key create, read and delete.",
       "vultr": "A Vultr API key. Keys have no scopes, so use a dedicated sub-user, and add this server's address to the key's access control list.",
+      "linode": "A personal access token with read and write access to Linodes. Use a dedicated token with an expiry date.",
       "aws": "ec2:DescribeRegions, ec2:DescribeInstanceTypes, ec2:DescribeInstances, ec2:DescribeImages, ec2:RunInstances, ec2:TerminateInstances, ec2:CreateTags and the security group and VPC actions used to create the node's group.",
       "awsRole": "With a role, the base identity needs only sts:AssumeRole on that role ARN. Put the actions above on the role.",
       "azure": "Reader on the subscription, plus Virtual Machine Contributor and Network Contributor on the target resource group.",
@@ -2710,6 +2712,7 @@
       "hetzner": "Project API token with read and write access.",
       "digitalocean": "Personal access token with read and write scope.",
       "vultr": "API key with this server's address in its access control list.",
+      "linode": "Personal access token with read and write scope.",
       "aws": "Access key, or this control plane's own AWS identity.",
       "azure": "Service principal JSON, or workload identity federation.",
       "gcp": "Service account key JSON."

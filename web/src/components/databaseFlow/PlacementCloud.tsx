@@ -18,20 +18,11 @@ import {
 } from '../../queries/nodeProvision'
 import { BrandTile } from '../BrandLogoBadge'
 import { nodeProviderBrand } from '../../lib/providerBrands'
+import { isNodeProviderId } from '../../lib/nodeProviders/registry'
 import { cloudChoices, type CloudChoice } from './cloudChoices'
 import { AddNodeWizard, type ProviderId } from '../AddNodeWizard'
 import { PlusGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-
-const WIZARD_IDS: readonly string[] = [
-  'hetzner',
-  'vultr',
-  'digitalocean',
-  'aws',
-  'azure',
-  'gcp',
-  'oracle',
-]
 
 export function PlacementCloud() {
   const { t } = useTranslation('databases')
@@ -144,8 +135,8 @@ function CloudSizing({ provider }: Readonly<{ provider: string }>) {
   const regions = useNodeProviderRegions(provider, true)
   const sizes = useNodeProviderSizes(provider, region, true)
   const chosen = sizes.data?.find((s) => s.id === size)
-  const preselect: ProviderId | undefined = WIZARD_IDS.includes(provider)
-    ? (provider as ProviderId)
+  const preselect: ProviderId | undefined = isNodeProviderId(provider)
+    ? provider
     : undefined
   return (
     <div className="min-w-0 space-y-2">

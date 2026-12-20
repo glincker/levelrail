@@ -1286,7 +1286,8 @@
         "oracle": "Oracle Cloud",
         "hetzner": "Hetzner",
         "digitalocean": "DigitalOcean",
-        "vultr": "Vultr"
+        "vultr": "Vultr",
+        "linode": "Linode"
       },
       "summary": {
         "local": "Se ejecutará en este servidor ({{name}}).",

@@ -28,6 +28,20 @@
       "createLabel": "Instanz erstellen",
       "tokenHelp": "Erstelle unter Account, API einen API-Schlüssel und trage die Adresse dieses Servers in seine Zugriffsliste ein."
     },
+    "linode": {
+      "name": "Linode",
+      "tagline": "Cloud-Compute von Akamai in Regionen weltweit.",
+      "terms": {
+        "server": "Linode",
+        "servers": "Linodes",
+        "location": "Region",
+        "locations": "Regionen",
+        "size": "Tarif",
+        "vocab": "Linodes, Regionen, Tarife"
+      },
+      "createLabel": "Linode erstellen",
+      "tokenHelp": "Erstellen Sie unter Profil, API-Tokens ein persönliches Zugriffstoken mit Lese- und Schreibzugriff auf Linodes."
+    },
     "hetzner": {
       "name": "Hetzner Cloud",
       "tagline": "Fast, low cost servers in European and US locations.",

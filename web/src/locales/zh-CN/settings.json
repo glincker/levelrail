@@ -2637,6 +2637,7 @@
       "hetzner": "Hetzner",
       "digitalocean": "DigitalOcean",
       "vultr": "Vultr",
+      "linode": "Linode",
       "aws": "AWS",
       "azure": "Azure",
       "gcp": "Google Cloud",
@@ -2676,6 +2677,7 @@
       "hetzner": "具有读写权限的项目 API 令牌。Hetzner 没有更细的范围，因此请使用专用项目。",
       "digitalocean": "具有读写范围的个人访问令牌，或仅限于 droplet 和 ssh_key 的创建、读取和删除的自定义范围。",
       "vultr": "Vultr API 密钥。密钥没有权限范围，请使用专用子用户，并把此服务器的地址加入访问控制列表。",
+      "linode": "对 Linode 具有读写权限的个人访问令牌。请使用带有过期日期的专用令牌。",
       "aws": "ec2:DescribeRegions、ec2:DescribeInstanceTypes、ec2:DescribeInstances、ec2:DescribeImages、ec2:RunInstances、ec2:TerminateInstances、ec2:CreateTags，以及用于创建节点安全组的安全组和 VPC 操作。",
       "awsRole": "使用角色时，基础身份只需要对该角色 ARN 拥有 sts:AssumeRole。请把上述操作放在该角色上。",
       "azure": "订阅上的 Reader，以及目标资源组上的 Virtual Machine Contributor 和 Network Contributor。",
@@ -2710,6 +2712,7 @@
       "hetzner": "具有读写权限的项目 API 令牌。",
       "digitalocean": "具有读写范围的个人访问令牌。",
       "vultr": "在访问控制列表中包含此服务器地址的 API 密钥。",
+      "linode": "具有读写范围的个人访问令牌。",
       "aws": "访问密钥，或此控制平面自身的 AWS 身份。",
       "azure": "服务主体 JSON，或工作负载身份联合。",
       "gcp": "服务账户密钥 JSON。"

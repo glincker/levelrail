@@ -20,7 +20,7 @@ describe('OrbitScene', () => {
     expect(
       screen.getByRole('group', { name: nodesEn.empty.sceneLabel }),
     ).toBeTruthy()
-    expect(screen.getAllByRole('button')).toHaveLength(12)
+    expect(screen.getAllByRole('button')).toHaveLength(13)
   })
 
   it('shows the Mac rider only when asked', () => {

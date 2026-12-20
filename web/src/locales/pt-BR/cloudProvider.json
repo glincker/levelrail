@@ -28,6 +28,20 @@
       "createLabel": "Criar instância",
       "tokenHelp": "Crie uma chave de API em Account, API e adicione o endereço deste servidor à lista de controle de acesso dela."
     },
+    "linode": {
+      "name": "Linode",
+      "tagline": "Computação em nuvem da Akamai em regiões do mundo todo.",
+      "terms": {
+        "server": "Linode",
+        "servers": "Linodes",
+        "location": "Região",
+        "locations": "Regiões",
+        "size": "Plano",
+        "vocab": "Linodes, regiões, planos"
+      },
+      "createLabel": "Criar Linode",
+      "tokenHelp": "Crie um token de acesso pessoal em Perfil, Tokens de API com acesso de leitura e escrita aos Linodes."
+    },
     "hetzner": {
       "name": "Hetzner Cloud",
       "tagline": "Fast, low cost servers in European and US locations.",

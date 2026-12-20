@@ -2637,6 +2637,7 @@
       "hetzner": "Hetzner",
       "digitalocean": "DigitalOcean",
       "vultr": "Vultr",
+      "linode": "Linode",
       "aws": "AWS",
       "azure": "Azure",
       "gcp": "Google Cloud",
@@ -2676,6 +2677,7 @@
       "hetzner": "読み取りと書き込みのアクセス権があるプロジェクトの API トークンです。Hetzner には細かい範囲の設定がないため、専用のプロジェクトを使ってください。",
       "digitalocean": "読み取りと書き込みの範囲を持つ個人アクセストークンです。または、droplet と ssh_key の作成、読み取り、削除だけに限定したカスタムの範囲です。",
       "vultr": "Vultr の API キーです。キーには範囲の設定がないため、専用のサブユーザーを使い、このサーバーのアドレスをキーのアクセス制御リストに追加してください。",
+      "linode": "Linode への読み取りと書き込み権限を持つパーソナルアクセストークン。有効期限付きの専用トークンを使ってください。",
       "aws": "ec2:DescribeRegions、ec2:DescribeInstanceTypes、ec2:DescribeInstances、ec2:DescribeImages、ec2:RunInstances、ec2:TerminateInstances、ec2:CreateTags、およびノードのグループを作成するためのセキュリティグループと VPC の操作です。",
       "awsRole": "ロールを使う場合、基本の ID には、そのロール ARN に対する sts:AssumeRole だけが必要です。上記の操作はロールに付与してください。",
       "azure": "サブスクリプションの閲覧者（Reader）、および対象のリソースグループに対する仮想マシン共同作成者（Virtual Machine Contributor）とネットワーク共同作成者（Network Contributor）です。",
@@ -2710,6 +2712,7 @@
       "hetzner": "読み取りと書き込みのアクセス権があるプロジェクトの API トークンです。",
       "digitalocean": "読み取りと書き込みの範囲を持つ個人アクセストークンです。",
       "vultr": "このサーバーのアドレスがアクセス制御リストに入っている API キーです。",
+      "linode": "読み取りと書き込みのスコープを持つパーソナルアクセストークン。",
       "aws": "アクセスキー、またはこのコントロールプレーン自身の AWS ID です。",
       "azure": "サービスプリンシパルの JSON、またはワークロード ID フェデレーションです。",
       "gcp": "サービスアカウントのキーの JSON です。"

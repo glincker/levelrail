@@ -28,6 +28,20 @@
       "createLabel": "Создать инстанс",
       "tokenHelp": "Создайте ключ API в разделе Account, API, затем добавьте адрес этого сервера в его список контроля доступа."
     },
+    "linode": {
+      "name": "Linode",
+      "tagline": "Облачные вычисления Akamai в регионах по всему миру.",
+      "terms": {
+        "server": "Linode",
+        "servers": "Linode",
+        "location": "Регион",
+        "locations": "Регионы",
+        "size": "Тариф",
+        "vocab": "Linode, регионы, тарифы"
+      },
+      "createLabel": "Создать Linode",
+      "tokenHelp": "Создайте личный токен доступа в разделе Profile, API Tokens с правами чтения и записи для Linode."
+    },
     "hetzner": {
       "name": "Hetzner Cloud",
       "tagline": "Быстрые недорогие серверы в локациях Европы и США.",

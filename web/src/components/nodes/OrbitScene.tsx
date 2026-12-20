@@ -3,9 +3,11 @@ import { ServerGlassIcon } from '@thesvg/ui-react'
 import {
   BrandIcon,
   hasMonoVariant,
+  isBrandIconName,
   type BrandIconName,
 } from '@/components/BrandIcon'
 import { cn } from '@/lib/utils'
+import { ORBIT_PROVIDERS } from '@/lib/nodeProviders/registry'
 
 export type OrbitRiderKind =
   'host' | 'cloud' | 'cluster' | 'network' | 'builder'
@@ -50,32 +52,33 @@ const RINGS: Ring[] = [
     box: 'size-[60%]',
     spin: 'orbit-ring-b',
     counter: 'orbit-counter-b',
-    riders: [
-      { brand: 'hetzner', label: 'Hetzner', kind: 'cloud' },
-      { brand: 'digitalocean', label: 'DigitalOcean', kind: 'cloud' },
-      { brand: 'aws', label: 'AWS', kind: 'cloud' },
-      { brand: 'google-cloud', label: 'Google Cloud', kind: 'cloud' },
-      { brand: 'azure', label: 'Azure', kind: 'cloud' },
-      { brand: 'vultr', label: 'Vultr', kind: 'cloud' },
-      { brand: 'oracle', label: 'Oracle', kind: 'cloud' },
-    ],
+    riders: ORBIT_PROVIDERS.filter((e) => isBrandIconName(e.brand)).map(
+      (e) => ({
+        brand: e.brand as BrandIconName,
+        label: e.label,
+        kind: 'cloud' as const,
+      }),
+    ),
+    // Static classes for up to eight cloud riders, spaced 45 degrees apart.
     arms: [
       'rotate-[0deg]',
-      'rotate-[51deg]',
-      'rotate-[103deg]',
-      'rotate-[154deg]',
-      'rotate-[206deg]',
-      'rotate-[257deg]',
-      'rotate-[309deg]',
+      'rotate-[45deg]',
+      'rotate-[90deg]',
+      'rotate-[135deg]',
+      'rotate-[180deg]',
+      'rotate-[225deg]',
+      'rotate-[270deg]',
+      'rotate-[315deg]',
     ],
     upright: [
       '-rotate-[0deg]',
-      '-rotate-[51deg]',
-      '-rotate-[103deg]',
-      '-rotate-[154deg]',
-      '-rotate-[206deg]',
-      '-rotate-[257deg]',
-      '-rotate-[309deg]',
+      '-rotate-[45deg]',
+      '-rotate-[90deg]',
+      '-rotate-[135deg]',
+      '-rotate-[180deg]',
+      '-rotate-[225deg]',
+      '-rotate-[270deg]',
+      '-rotate-[315deg]',
     ],
     lines: false,
   },

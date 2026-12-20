@@ -28,6 +28,20 @@
       "createLabel": "インスタンスを作成",
       "tokenHelp": "Account の API で API キーを作成し、このサーバーのアドレスをアクセス制御リストに追加してください。"
     },
+    "linode": {
+      "name": "Linode",
+      "tagline": "Akamai のクラウドコンピューティングを世界各地のリージョンで提供します。",
+      "terms": {
+        "server": "Linode",
+        "servers": "Linode",
+        "location": "リージョン",
+        "locations": "リージョン",
+        "size": "プラン",
+        "vocab": "Linode、リージョン、プラン"
+      },
+      "createLabel": "Linode を作成",
+      "tokenHelp": "プロフィールの API トークンで、Linode への読み取りと書き込み権限を持つパーソナルアクセストークンを作成します。"
+    },
     "hetzner": {
       "name": "Hetzner Cloud",
       "tagline": "Fast, low cost servers in European and US locations.",

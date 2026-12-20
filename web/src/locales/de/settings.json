@@ -2637,6 +2637,7 @@
       "hetzner": "Hetzner",
       "digitalocean": "DigitalOcean",
       "vultr": "Vultr",
+      "linode": "Linode",
       "aws": "AWS",
       "azure": "Azure",
       "gcp": "Google Cloud",
@@ -2676,6 +2677,7 @@
       "hetzner": "Ein Projekt-API-Token mit Lese- und Schreibzugriff. Hetzner hat keine feineren Berechtigungen, daher nutzen Sie ein eigenes Projekt.",
       "digitalocean": "Ein persönliches Zugriffstoken mit Lese- und Schreibumfang oder ein eigener Umfang, der auf Droplet und ssh_key erstellen, lesen und löschen beschränkt ist.",
       "vultr": "Ein Vultr-API-Schlüssel. Schlüssel haben keine Umfänge, daher nutzen Sie einen eigenen Unterbenutzer und tragen die Adresse dieses Servers in die Zugriffskontrollliste des Schlüssels ein.",
+      "linode": "Ein persönliches Zugriffstoken mit Lese- und Schreibzugriff auf Linodes. Nutzen Sie ein eigenes Token mit Ablaufdatum.",
       "aws": "ec2:DescribeRegions, ec2:DescribeInstanceTypes, ec2:DescribeInstances, ec2:DescribeImages, ec2:RunInstances, ec2:TerminateInstances, ec2:CreateTags sowie die Aktionen für Sicherheitsgruppe und VPC, die zum Erstellen der Gruppe des Knotens dienen.",
       "awsRole": "Mit einer Rolle braucht die Basisidentität nur sts:AssumeRole auf diese Rollen-ARN. Hängen Sie die oben genannten Aktionen an die Rolle.",
       "azure": "Leser auf dem Abonnement sowie Virtual Machine Contributor und Network Contributor auf der Zielressourcengruppe.",
@@ -2710,6 +2712,7 @@
       "hetzner": "Projekt-API-Token mit Lese- und Schreibzugriff.",
       "digitalocean": "Persönliches Zugriffstoken mit Lese- und Schreibumfang.",
       "vultr": "API-Schlüssel mit der Adresse dieses Servers in seiner Zugriffskontrollliste.",
+      "linode": "Persönliches Zugriffstoken mit Lese- und Schreibrechten.",
       "aws": "Zugriffsschlüssel oder die eigene AWS-Identität dieser Steuerungsebene.",
       "azure": "Dienstprinzipal-JSON oder Workload-Identity-Föderation.",
       "gcp": "JSON-Schlüssel eines Dienstkontos."

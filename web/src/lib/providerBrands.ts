@@ -1,6 +1,7 @@
 import type { BackupProvider } from '../types/backupTarget'
 import type { StoragePreset } from '../types/storage'
 import { endpointHostname, isHostOrSubdomain } from './brandLogos'
+import { NODE_PROVIDER_REGISTRY } from './nodeProviders/registry'
 
 // Every function returns a BrandIcon key, or '' when no mark exists so
 // BrandTile renders the provider initial instead.
@@ -15,17 +16,11 @@ export function dnsProviderBrand(provider: string): string {
   return DNS_PROVIDER_BRAND[provider] ?? ''
 }
 
+// Registry providers plus brands that only appear as account labels.
 const NODE_PROVIDER_BRAND: Record<string, string> = {
-  hetzner: 'hetzner',
   hostinger: 'hostinger',
-  digitalocean: 'digitalocean',
-  vultr: 'vultr',
-  aws: 'aws',
-  azure: 'azure',
-  gcp: 'google-cloud',
-  linode: 'linode',
   akamai: 'akamai',
-  oracle: 'oracle',
+  ...Object.fromEntries(NODE_PROVIDER_REGISTRY.map((e) => [e.id, e.brand])),
 }
 
 export function nodeProviderBrand(provider: string): string {

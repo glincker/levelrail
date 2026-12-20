@@ -52,10 +52,12 @@ import {
   useNodeProviders,
   useNodeProvision,
 } from '../queries/nodeProvision'
-import { labelOf } from '@/lib/labelOf'
+import {
+  nodeProviderEntry,
+  type NodeProviderId,
+} from '@/lib/nodeProviders/registry'
 
-export type ProviderId =
-  'hetzner' | 'vultr' | 'digitalocean' | 'aws' | 'azure' | 'gcp' | 'oracle'
+export type ProviderId = NodeProviderId
 type Step =
   | 'method'
   | 'region'
@@ -65,16 +67,6 @@ type Step =
   | 'progress'
   | 'manual'
   | 'ssh'
-
-const PROVIDER_LABELS: Record<ProviderId, string> = {
-  hetzner: 'Hetzner',
-  vultr: 'Vultr',
-  digitalocean: 'DigitalOcean',
-  aws: 'AWS',
-  azure: 'Azure',
-  gcp: 'Google Cloud',
-  oracle: 'Oracle Cloud',
-}
 
 // Suggests a node name from the provider and region already picked by
 // this point in the wizard, e.g. "hetzner-fsn1". Always starts with the
@@ -575,7 +567,11 @@ function WizardBody({
             <dt className="text-muted-foreground">
               {t('wizard.cloud.summaryProvider')}
             </dt>
-            <dd>{provider ? labelOf(PROVIDER_LABELS, provider) : '-'}</dd>
+            <dd>
+              {provider
+                ? (nodeProviderEntry(provider)?.label ?? provider)
+                : '-'}
+            </dd>
             <dt className="text-muted-foreground">
               {t('wizard.cloud.summaryRegion')}
             </dt>

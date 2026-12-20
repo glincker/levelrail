@@ -1278,7 +1278,8 @@
         "oracle": "Oracle Cloud",
         "hetzner": "Hetzner",
         "digitalocean": "DigitalOcean",
-        "vultr": "Vultr"
+        "vultr": "Vultr",
+        "linode": "Linode"
       },
       "summary": {
         "local": "将在此服务器 ({{name}}) 上运行。",
