@@ -75,7 +75,7 @@ export function QuickstartCardView({
           onClick={() => {
             onAction('dismiss')
           }}
-          className="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground max-sm:-m-1.5 max-sm:flex max-sm:size-8 max-sm:items-center max-sm:justify-center"
         >
           <XGlassIcon aria-hidden className="size-4.5" />
         </button>
@@ -101,7 +101,7 @@ export function QuickstartCardView({
           onClick={() => {
             onAction('dismiss')
           }}
-          className="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground max-sm:-m-1.5 max-sm:flex max-sm:size-8 max-sm:items-center max-sm:justify-center"
         >
           <XGlassIcon aria-hidden className="size-4.5" />
         </button>

@@ -110,7 +110,7 @@ export function PhoneAppCard({ app }: { app: AppListEntry }) {
         <Link
           to="/apps/$name"
           params={{ name: app.name }}
-          className="flex min-h-11 min-w-0 items-center truncate text-sm font-medium text-foreground"
+          className="flex min-h-11 min-w-0 items-center truncate text-sm font-medium text-foreground max-sm:min-w-8"
         >
           {app.name}
         </Link>

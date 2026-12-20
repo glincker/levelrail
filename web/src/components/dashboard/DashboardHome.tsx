@@ -120,7 +120,7 @@ function UsageDetails() {
         onClick={() => {
           setOpen(true)
         }}
-        className="flex items-center gap-1.5 text-sm font-semibold text-foreground"
+        className="flex items-center gap-1.5 text-sm font-semibold text-foreground max-sm:-my-1.5 max-sm:min-h-8"
       >
         {t('usageDetails.title')}
         <ChevronRightGlassIcon aria-hidden="true" className="size-5" />

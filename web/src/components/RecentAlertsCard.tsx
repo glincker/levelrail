@@ -105,7 +105,7 @@ export function RecentAlertsCard() {
           Recent alerts
           <Link
             to="/alerts"
-            className="ml-auto text-xs font-normal text-muted-foreground hover:text-foreground"
+            className="ml-auto text-xs font-normal text-muted-foreground hover:text-foreground max-sm:-my-1.5 max-sm:inline-flex max-sm:min-h-8 max-sm:items-center"
           >
             History
           </Link>

@@ -197,7 +197,7 @@ export function DevToolbar({
           aria-label={open ? 'Close dev toolkit' : 'Open dev toolkit'}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
-          className="flex size-7 items-center justify-center rounded-full border border-border bg-popover text-muted-foreground opacity-70 shadow-sm hover:opacity-100 focus-visible:opacity-100"
+          className="flex size-7 max-sm:size-8 items-center justify-center rounded-full border border-border bg-popover text-muted-foreground opacity-70 shadow-sm hover:opacity-100 focus-visible:opacity-100"
         >
           {open ? (
             <XGlassIcon className="size-3.5" />

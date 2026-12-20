@@ -233,7 +233,7 @@ export function NextStepsView({
         </p>
         <Link
           to="/status"
-          className="text-xs text-muted-foreground hover:text-foreground"
+          className="text-xs text-muted-foreground hover:text-foreground max-sm:-my-1.5 max-sm:inline-flex max-sm:min-h-8 max-sm:items-center"
         >
           {t('nextSteps.seeAll')}
         </Link>
@@ -251,7 +251,7 @@ export function NextStepsView({
         </h2>
         <Link
           to="/status"
-          className="text-xs text-muted-foreground hover:text-foreground"
+          className="text-xs text-muted-foreground hover:text-foreground max-sm:-my-1.5 max-sm:inline-flex max-sm:min-h-8 max-sm:items-center"
         >
           {t('nextSteps.seeAll')}
         </Link>

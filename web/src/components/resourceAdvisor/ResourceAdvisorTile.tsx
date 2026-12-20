@@ -48,7 +48,7 @@ export function ResourceAdvisorTile() {
         </div>
         <Link
           to="/resource-advisor"
-          className="text-sm font-medium text-foreground underline-offset-4 hover:underline"
+          className="text-sm font-medium text-foreground underline-offset-4 hover:underline max-sm:-my-1.5 max-sm:inline-flex max-sm:min-h-8 max-sm:items-center"
         >
           {t('tile.open')}
         </Link>
@@ -70,7 +70,7 @@ export function OptimiseHint({
   const count = data ? splitPending(data.findings).advice.length : 0
   if (count === 0) return null
   const cls =
-    'text-sm font-medium text-foreground underline-offset-4 hover:underline'
+    'text-sm font-medium text-foreground underline-offset-4 hover:underline max-sm:-my-1.5 max-sm:inline-flex max-sm:min-h-8 max-sm:items-center'
   return (
     <p
       className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"

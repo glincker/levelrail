@@ -158,7 +158,7 @@ export function AppPreviewCard({
   const address = domain ?? autoHost.data?.hostname
   const failing = app.status.variant === 'destructive'
   const linkClass =
-    "truncate text-sm font-semibold max-sm:-my-1.5 max-sm:min-h-8 max-sm:py-1.5 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+    "truncate text-sm font-semibold max-sm:min-w-8 max-sm:-my-1.5 max-sm:min-h-8 max-sm:py-1.5 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
   return (
     <li
       className={cn(

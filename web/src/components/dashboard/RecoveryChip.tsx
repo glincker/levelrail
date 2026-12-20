@@ -73,7 +73,7 @@ export function RecoveryChip() {
     >
       <Link
         to="/backups"
-        className="inline-flex items-center gap-1.5 hover:underline"
+        className="inline-flex items-center gap-1.5 hover:underline max-sm:-my-1.5 max-sm:min-h-8"
       >
         <ShieldCheckGlassIcon aria-hidden="true" className="size-4.5" />
         <span>{t('title')}</span>
