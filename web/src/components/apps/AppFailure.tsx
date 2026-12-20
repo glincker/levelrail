@@ -12,7 +12,7 @@ const LABEL_KEY = {
 } as const satisfies Record<FixTarget, string>
 
 const FIX_CLASS =
-  'relative z-10 inline-flex min-h-8 items-center text-xs font-medium text-primary underline underline-offset-2 hover:no-underline focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
+  'relative z-10 text-xs font-medium text-primary underline underline-offset-2 hover:no-underline focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none max-sm:inline-flex max-sm:min-h-8 max-sm:items-center'
 
 export function FixLink({
   name,

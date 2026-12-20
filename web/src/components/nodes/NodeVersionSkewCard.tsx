@@ -32,7 +32,7 @@ export function NodeVersionSkewCard() {
               <Link
                 to="/nodes/$id"
                 params={{ id: s.node_id }}
-                className="max-sm:min-h-8 max-sm:py-1 font-medium underline-offset-2 hover:underline"
+                className="font-medium underline-offset-2 hover:underline max-sm:inline-flex max-sm:min-h-8 max-sm:items-center"
               >
                 {s.name}
               </Link>{' '}
