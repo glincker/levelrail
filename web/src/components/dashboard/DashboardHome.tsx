@@ -73,6 +73,15 @@ const RecentAlertsCard = lazy(() =>
   import('../RecentAlertsCard').then((m) => ({ default: m.RecentAlertsCard })),
 )
 
+// Moves the second half-width id right after the first so both land in one row.
+function pairHalves(ids: readonly WidgetId[]): WidgetId[] {
+  const [first, second] = ids.filter((id) => HALF_WIDTH.includes(id))
+  if (first === undefined || second === undefined) return [...ids]
+  const rest = ids.filter((id) => id !== second)
+  rest.splice(rest.indexOf(first) + 1, 0, second)
+  return rest
+}
+
 function UsageDetails() {
   const { t } = useTranslation('dashboard')
   const [open, setOpen] = useState(false)
@@ -205,19 +214,21 @@ function StartView({
     if (to === 'more') setMoreOpen(true)
     refocus(`[data-place="${id}"]`)
   }
-  const grid = (ids: readonly WidgetId[], movable: boolean, offset = 0) => {
-    // Dense flow pairs the half cards across a full row; a lone one spans it.
-    const halves = ids.filter((id) => HALF_WIDTH.includes(id)).length
+  const grid = (source: readonly WidgetId[], movable: boolean, offset = 0) => {
+    // Outside edit mode the second half card moves next to the first so they share a row;
+    // editing keeps stored order so indexes match what move() acts on.
+    const ids = editing ? source : pairHalves(source)
     return (
       <div className="@container">
-        <div className="group/board grid grid-flow-dense items-start gap-4 @4xl:grid-cols-2">
+        <div className="group/board grid items-start gap-4 @4xl:grid-cols-2">
           {ids.map((id, index) => (
             <div
               key={id}
+              data-half={HALF_WIDTH.includes(id) ? '' : undefined}
               className={cn(
                 'min-w-0 space-y-2 empty:hidden',
-                HALF_WIDTH.includes(id) && halves > 1
-                  ? '@4xl:group-has-[[data-quiet]]/board:col-span-2'
+                HALF_WIDTH.includes(id)
+                  ? '@4xl:col-span-2 @4xl:group-has-[[data-half]:not(:empty)~[data-half]:not(:empty)]/board:col-span-1 @4xl:group-has-[[data-quiet]]/board:col-span-2!'
                   : '@4xl:col-span-2',
               )}
             >

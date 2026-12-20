@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
@@ -38,7 +39,15 @@ export function QuickstartCardView({
   const { t } = useTranslation('getStarted')
   const open = data.steps.filter((s) => !s.skipped)
   const skipped = data.steps.filter((s) => s.skipped)
-  if (open.length > 0 && open.every((s) => s.done)) {
+  const finished = open.length > 0 && open.every((s) => s.done)
+  const dismissRef = useRef<HTMLButtonElement>(null)
+  const wasFinished = useRef(finished)
+  useEffect(() => {
+    // The full card unmounts when the last step completes; keep focus on a live control.
+    if (finished && !wasFinished.current) dismissRef.current?.focus()
+    wasFinished.current = finished
+  }, [finished])
+  if (finished) {
     // Finished: one slim line, driven by state so nothing toggles or shifts.
     return (
       <section
@@ -60,6 +69,7 @@ export function QuickstartCardView({
           {t('quickstart.progress', { done: data.done, total: data.total })}
         </span>
         <button
+          ref={dismissRef}
           type="button"
           aria-label={t('quickstart.dismiss')}
           onClick={() => {
