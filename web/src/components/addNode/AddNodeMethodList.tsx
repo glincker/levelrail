@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { LiftCheck } from '@/components/ui/lift-check'
 import { optionCardClass } from '@/components/ui/option-card'
 import { cn } from '@/lib/utils'
-import { nodeProviderBrand } from '../../lib/providerBrands'
+import { brandMarkSize, nodeProviderBrand } from '../../lib/providerBrands'
 import { SectionTitle } from '@/components/ui/typography'
 
 export type MethodChoice = 'ssh' | 'command' | CloudProviderId
@@ -64,10 +64,7 @@ function BrandDisc({ name, muted }: { name: string; muted?: boolean }) {
   return (
     <Disc muted={muted}>
       {isBrandIconName(name) ? (
-        <BrandIcon
-          name={name}
-          className={name === 'oracle' ? 'size-8' : 'size-5'}
-        />
+        <BrandIcon name={name} className={brandMarkSize(name)} />
       ) : (
         <span className="text-sm font-medium text-foreground">
           {name.slice(0, 1)}

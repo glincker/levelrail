@@ -1,6 +1,6 @@
 import { createFileRoute, Link, redirect } from '@tanstack/react-router'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { Fragment, lazy, Suspense, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { GlobeGlassIcon, PlusGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -151,14 +151,69 @@ function DomainsPage() {
   const noDomains = domains.length === 0
   // With domains, the table comes first and setup guidance follows it.
   const access = (
-    <>
+    <Fragment key="access">
       <AccessSuggestionBanner />
       <AccessPanel
         onAdd={() => {
           setAddOpen(true)
         }}
       />
-    </>
+    </Fragment>
+  )
+  const table = (
+    <Fragment key="table">
+      <ListKeyboardHint open={hintOpen} onClose={closeHint} />
+      <div ref={setListContainer} className="contents">
+        <DomainsTable
+          domains={domains}
+          certByDomain={certByDomain}
+          appCount={apps.length}
+          query={query}
+          onQueryChange={setQuery}
+          toolbar={
+            <>
+              <CopyListView resource="domains" partial={query !== ''} />
+              <DomainTools domains={domains} apps={appChoices} />
+              <Suspense fallback={null}>
+                <SavedViewsMenu
+                  list="domains"
+                  current={{ q: query }}
+                  onApply={(f) => {
+                    setQuery(f.q ?? '')
+                  }}
+                />
+              </Suspense>
+            </>
+          }
+          onAdd={() => {
+            setAddOpen(true)
+          }}
+        />
+      </div>
+    </Fragment>
+  )
+  const emptyStates = (
+    <Fragment key="empty">
+      {noDomains && apps.length > 0 ? (
+        <DomainsEmptyState
+          total={domains.length}
+          onAdd={() => {
+            setAddOpen(true)
+          }}
+        />
+      ) : null}
+
+      {noDomains && apps.length === 0 ? (
+        <DomainsFirstRun
+          appCount={apps.length}
+          domainCount={domains.length}
+          httpsOff={httpsOff}
+          onAdd={() => {
+            setAddOpen(true)
+          }}
+        />
+      ) : null}
+    </Fragment>
   )
   return (
     <PageTemplate
@@ -219,62 +274,7 @@ function DomainsPage() {
         pending={pending}
         stale={cloudflareMetaOf(domains)?.stale === true}
       />
-      {noDomains ? access : null}
-
-      {noDomains && apps.length > 0 ? (
-        <DomainsEmptyState
-          total={domains.length}
-          onAdd={() => {
-            setAddOpen(true)
-          }}
-        />
-      ) : null}
-
-      {noDomains && apps.length === 0 ? (
-        <DomainsFirstRun
-          appCount={apps.length}
-          domainCount={domains.length}
-          httpsOff={httpsOff}
-          onAdd={() => {
-            setAddOpen(true)
-          }}
-        />
-      ) : null}
-
-      {noDomains ? null : (
-        <>
-          <ListKeyboardHint open={hintOpen} onClose={closeHint} />
-          <div ref={setListContainer} className="contents">
-            <DomainsTable
-              domains={domains}
-              certByDomain={certByDomain}
-              appCount={apps.length}
-              query={query}
-              onQueryChange={setQuery}
-              toolbar={
-                <>
-                  <CopyListView resource="domains" partial={query !== ''} />
-                  <DomainTools domains={domains} apps={appChoices} />
-                  <Suspense fallback={null}>
-                    <SavedViewsMenu
-                      list="domains"
-                      current={{ q: query }}
-                      onApply={(f) => {
-                        setQuery(f.q ?? '')
-                      }}
-                    />
-                  </Suspense>
-                </>
-              }
-              onAdd={() => {
-                setAddOpen(true)
-              }}
-            />
-          </div>
-        </>
-      )}
-
-      {noDomains ? null : access}
+      {noDomains ? [access, emptyStates] : [table, access]}
 
       <ParkedDomainsGroup />
 

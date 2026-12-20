@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
@@ -76,15 +76,20 @@ function HubCardLink({ item }: { item: LabelledSettingsItem }) {
 function CompactHubLink({ item }: { item: LabelledSettingsItem }) {
   const { t } = useTranslation()
   const locked = item.locked && item.feature
+  const descId = useId()
   return (
     <Link
       to={locked ? BETA_FEATURES_PATH : item.to}
       search={locked && item.feature ? lockedSearch(item.feature) : undefined}
       title={item.description}
+      aria-describedby={descId}
       className="flex h-8 min-w-0 items-center gap-2 rounded-md px-2 text-sm text-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
     >
       <item.icon className="size-4 shrink-0 text-muted-foreground" />
       <span className="truncate">{item.title}</span>
+      <span id={descId} className="sr-only">
+        {item.description}
+      </span>
       {locked ? <Badge variant="muted">{t('shell.locked.badge')}</Badge> : null}
     </Link>
   )

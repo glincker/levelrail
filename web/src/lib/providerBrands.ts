@@ -103,3 +103,12 @@ export function aiProviderBrand(brand: string | undefined): string {
   const key = (brand ?? '').trim().toLowerCase()
   return AI_BRAND_ALIAS[key] ?? key
 }
+
+// Marks drawn small inside a large viewBox (wordmarks) get a bigger box so every disc reads alike.
+const BRAND_MARK_SIZE: Record<string, string> = {
+  oracle: 'size-8',
+}
+
+export function brandMarkSize(brand: string): string {
+  return BRAND_MARK_SIZE[brand] ?? 'size-5'
+}
