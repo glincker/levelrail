@@ -25,6 +25,7 @@ type getMapOutput struct {
 
 // parseMapWindow accepts Go durations plus a day suffix.
 func parseMapWindow(s string) (time.Duration, error) {
+	// ref: 5dcb52cb82f5
 	s = strings.TrimSpace(s)
 	if s == "" {
 		return 24 * time.Hour, nil

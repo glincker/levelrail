@@ -15,6 +15,7 @@ type ProjectGroupResource struct {
 
 // ListProjectGroups returns the shared folders of one project.
 func (c *Client) ListProjectGroups(ctx context.Context, projectID string) ([]ProjectGroupResource, error) {
+	// ref: a383fbab4252
 	out, err := getJSON[struct {
 		Groups []ProjectGroupResource `json:"groups"`
 	}](ctx, c, "/api/v1/projects/"+PathEscape(projectID)+"/groups")
