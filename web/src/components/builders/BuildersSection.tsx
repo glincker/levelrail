@@ -55,7 +55,10 @@ export function BuildersSection({
           </InfoTip>
         </CardTitle>
         <span className="ml-auto">
-          <AddBuilderButton onOpen={() => setOpen(true)} />
+          {/* The empty state carries its own call to action, so one primary stays. */}
+          {builders.length > 0 || isError ? (
+            <AddBuilderButton onOpen={() => setOpen(true)} />
+          ) : null}
         </span>
       </div>
       {isError && builders.length === 0 ? (

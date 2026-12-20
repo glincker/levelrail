@@ -88,6 +88,9 @@ export function WizardShell({
   const { t } = useTranslation('nodes')
   const shown = PHASES
   const current = shown.indexOf(phase)
+  // The counter covers only the phases this flow visits; the list above keeps all four.
+  const visited = shown.filter((p) => !skipped.includes(p))
+  const visitedAt = visited.indexOf(phase)
   return (
     <div className="min-w-0 @container">
       <div className="grid gap-4 grid-cols-[minmax(0,1fr)] @xl:grid-cols-[10rem_minmax(0,1fr)] @xl:gap-6">
@@ -99,8 +102,8 @@ export function WizardShell({
             </p>
             <p className="text-xs text-muted-foreground @xl:hidden">
               {t('wizard.stepOf', {
-                current: current + 1,
-                total: shown.length,
+                current: (visitedAt < 0 ? current : visitedAt) + 1,
+                total: visited.length,
               })}
             </p>
           </div>
@@ -138,7 +141,6 @@ export function WizardShell({
                       active
                         ? 'font-medium text-foreground'
                         : 'text-muted-foreground',
-                      skip && 'opacity-60',
                     )}
                   >
                     {phases?.[p] ?? t(`wizard.steps.${p}`)}

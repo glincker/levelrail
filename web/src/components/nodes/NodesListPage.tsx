@@ -126,7 +126,7 @@ function EmptyHero({
   }
   return (
     <section className="@container">
-      <div className="grid items-center gap-6 @3xl:grid-cols-[3fr_2fr] @3xl:gap-10">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-6 @3xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @3xl:gap-10">
         <div className="flex min-w-0 flex-col gap-4">
           <OrbitScene onPick={pick} className="max-w-70 @3xl:max-w-xl" />
           <ul

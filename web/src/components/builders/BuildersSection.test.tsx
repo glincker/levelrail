@@ -78,7 +78,7 @@ describe('BuildersSection', () => {
     ).toBeInTheDocument()
   })
 
-  it('shows the empty state with one add button', async () => {
+  it('shows the empty state with its call to action inside the first slot', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(() =>
@@ -95,8 +95,9 @@ describe('BuildersSection', () => {
       </QueryClientProvider>,
     )
     expect(await screen.findByText('Build off this server')).toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: 'Add builder' })).toHaveLength(
-      1,
-    )
+    expect(screen.queryByRole('button', { name: 'Add builder' })).toBeNull()
+    expect(
+      screen.getByRole('button', { name: /Build off this server/ }),
+    ).toBeInTheDocument()
   })
 })
