@@ -144,9 +144,9 @@ describe('AppPreviewCard', () => {
     expect(screen.getByText(/Static site/)).toBeInTheDocument()
   })
 
-  it('falls back to the placeholder without a domain', async () => {
+  it('omits the preview placeholder without a domain', async () => {
     renderCard(app({ domains: [] }))
-    expect(screen.getByText('No preview yet')).toBeInTheDocument()
+    expect(screen.queryByText('No preview yet')).not.toBeInTheDocument()
     expect(screen.getByText('No domain')).toBeInTheDocument()
     await userEvent.tab()
     expect(screen.getByRole('link', { name: 'web' })).toHaveFocus()

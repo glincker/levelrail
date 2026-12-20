@@ -87,7 +87,8 @@ function WebThumb({ app }: Readonly<{ app: AppListEntry }>) {
     !showImage &&
     !!card &&
     (failed || !imageUrl || failedUrl === imageUrl)
-  const showPlaceholder = !showImage && !showCard && app.domains.length > 0
+  const showPlaceholder =
+    !showImage && !showCard && Boolean(app.domains?.length)
   // A card with nothing to show keeps a slim strip instead of a 160 px box.
   const slim = showPlaceholder && !imageUrl && !rendering && !failed
   return (
