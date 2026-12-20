@@ -72,6 +72,24 @@ function HubCardLink({ item }: { item: LabelledSettingsItem }) {
   )
 }
 
+// Sections after the first two are plain link lists: same destinations, a fraction of the height.
+function CompactHubLink({ item }: { item: LabelledSettingsItem }) {
+  const { t } = useTranslation()
+  const locked = item.locked && item.feature
+  return (
+    <Link
+      to={locked ? BETA_FEATURES_PATH : item.to}
+      search={locked && item.feature ? lockedSearch(item.feature) : undefined}
+      title={item.description}
+      className="flex h-8 min-w-0 items-center gap-2 rounded-md px-2 text-sm text-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <item.icon className="size-4 shrink-0 text-muted-foreground" />
+      <span className="truncate">{item.title}</span>
+      {locked ? <Badge variant="muted">{t('shell.locked.badge')}</Badge> : null}
+    </Link>
+  )
+}
+
 function SettingsHubPage() {
   const { t } = useTranslation('settings')
   const navigate = useNavigate()
@@ -201,7 +219,7 @@ function SettingsHubPage() {
         onKeyDown={onListKey}
         className="flex flex-col gap-(--glinr-page-gap)"
       >
-        {visible.map((section) => (
+        {visible.map((section, index) => (
           <section
             key={section.id}
             id={`settings-${section.id}`}
@@ -220,11 +238,19 @@ function SettingsHubPage() {
                 {section.items.length}
               </span>
             </div>
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-3">
-              {section.items.map((item) => (
-                <HubCardLink key={item.to} item={item} />
-              ))}
-            </div>
+            {index < 2 || q.length > 0 ? (
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-3">
+                {section.items.map((item) => (
+                  <HubCardLink key={item.to} item={item} />
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-x-3 gap-y-0.5">
+                {section.items.map((item) => (
+                  <CompactHubLink key={item.to} item={item} />
+                ))}
+              </div>
+            )}
           </section>
         ))}
       </div>

@@ -64,7 +64,10 @@ function BrandDisc({ name, muted }: { name: string; muted?: boolean }) {
   return (
     <Disc muted={muted}>
       {isBrandIconName(name) ? (
-        <BrandIcon name={name} className="size-5" />
+        <BrandIcon
+          name={name}
+          className={name === 'oracle' ? 'size-8' : 'size-5'}
+        />
       ) : (
         <span className="text-sm font-medium text-foreground">
           {name.slice(0, 1)}

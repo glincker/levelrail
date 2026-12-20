@@ -149,6 +149,17 @@ function DomainsPage() {
 
   const { httpsOff } = usePlatformStatus()
   const noDomains = domains.length === 0
+  // With domains, the table comes first and setup guidance follows it.
+  const access = (
+    <>
+      <AccessSuggestionBanner />
+      <AccessPanel
+        onAdd={() => {
+          setAddOpen(true)
+        }}
+      />
+    </>
+  )
   return (
     <PageTemplate
       title={t('page.title')}
@@ -208,12 +219,7 @@ function DomainsPage() {
         pending={pending}
         stale={cloudflareMetaOf(domains)?.stale === true}
       />
-      <AccessSuggestionBanner />
-      <AccessPanel
-        onAdd={() => {
-          setAddOpen(true)
-        }}
-      />
+      {noDomains ? access : null}
 
       {noDomains && apps.length > 0 ? (
         <DomainsEmptyState
@@ -267,6 +273,8 @@ function DomainsPage() {
           </div>
         </>
       )}
+
+      {noDomains ? null : access}
 
       <ParkedDomainsGroup />
 

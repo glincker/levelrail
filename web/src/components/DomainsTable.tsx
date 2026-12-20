@@ -391,7 +391,7 @@ export function DomainsTable({
                 }}
               />
             </div>
-            <div className="flex max-w-full min-w-0 items-center gap-3 overflow-x-auto sm:overflow-visible">
+            <div className="flex max-w-full min-w-0 flex-wrap items-center gap-3">
               <div
                 role="group"
                 aria-label={t('page.filter.label')}
@@ -436,7 +436,7 @@ export function DomainsTable({
               </label>
             </div>
             {toolbar ? (
-              <div className="flex items-center gap-1 sm:ml-auto">
+              <div className="flex min-w-0 flex-wrap items-center gap-1 sm:ml-auto">
                 {toolbar}
               </div>
             ) : null}
