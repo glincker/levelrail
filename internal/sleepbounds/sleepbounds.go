@@ -8,3 +8,5 @@ const (
 	// DefaultIdleMaxMinutes is the longest, one week.
 	DefaultIdleMaxMinutes = 7 * 24 * 60
 )
+
+// ref: ae12a4756443
