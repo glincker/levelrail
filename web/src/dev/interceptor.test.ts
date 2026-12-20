@@ -37,11 +37,45 @@ describe('scenario fetch', () => {
     expect(await res.json()).toHaveLength(2)
   })
 
-  it('answers 404 for unmocked reads and passes non api calls through', async () => {
+  it('answers a typed empty body and warns once for unmocked reads, and passes non api calls through', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const { fetchLike, base } = setup('rich')
-    expect((await fetchLike('/api/v1/something-else')).status).toBe(404)
+    const res = await fetchLike('/api/v1/something-else')
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual([])
+    await fetchLike('/api/v1/something-else')
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn).toHaveBeenCalledWith(
+      '[scenario] unmocked GET /api/v1/something-else',
+    )
     await fetchLike('/assets/logo.svg')
     expect(base).toHaveBeenCalledTimes(1)
+    warn.mockRestore()
+  })
+
+  it.each([
+    '/api/v1/domains',
+    '/api/v1/domains/app-1.example.com',
+    '/api/v1/certificates',
+    '/api/v1/settings/ingress',
+    '/api/v1/settings/dashboard-url',
+    '/api/v1/apps/app-1/deploys',
+    '/api/v1/nodes/resource-usage',
+    '/api/v1/backups/summary',
+    '/api/v1/security/summary',
+    '/api/v1/slo/summary',
+    '/api/v1/cloud/summary',
+    '/api/v1/system/server-address',
+    '/api/v1/setup/access',
+    '/api/v1/apps/app-1/containers',
+  ])('never answers a page-load read %s with a 404 in rich', async (path) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const { fetchLike } = setup('rich')
+    const first = buildScenario('rich').apps[0]
+    const target = path.replace('app-1.example.com', first?.domains?.[0] ?? '')
+    const res = await fetchLike(target.replace('app-1', first?.name ?? 'x'))
+    expect(res.status).toBe(200)
+    warn.mockRestore()
   })
 
   it('swallows a Request DELETE and a DELETE to an unmocked path', async () => {

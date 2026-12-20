@@ -194,6 +194,20 @@ export function answerGet(data: ScenarioData, url: URL): Response | null {
   }
 
   if (path === '/api/v1/domains') return json(data.domains)
+  const domainOne = /^\/api\/v1\/domains\/([^/]+)$/.exec(path)
+  if (domainOne && domainOne[1] !== 'dns-status') {
+    const hit = data.domains.find(
+      (d) => d.domain === decodeURIComponent(domainOne[1] ?? ''),
+    )
+    return hit ? json(hit) : json({ error: 'domain not found' }, 404)
+  }
+  if (path === '/api/v1/certificates') return json([])
+  if (path === '/api/v1/settings/ingress')
+    return json({ acme_enabled: false, hsts_enabled: false })
+  if (path === '/api/v1/settings/dashboard-url')
+    return json({ dashboard_url: '' })
+  const appDeploys = /^\/api\/v1\/apps\/([^/]+)\/deploys$/.exec(path)
+  if (appDeploys) return json([])
 
   if (path === '/api/v1/deployments') {
     const statuses = (q.get('status') ?? '').split(',').filter(Boolean)
@@ -260,6 +274,35 @@ export function answerGet(data: ScenarioData, url: URL): Response | null {
   return null
 }
 
+const warned = new Set<string>()
+
+// Singular reads keep an object body; anything else is treated as a list.
+const OBJECT_TAILS = new Set([
+  'summary',
+  'status',
+  'settings',
+  'usage',
+  'config',
+  'overview',
+  'stats',
+  'health',
+  'address',
+  'access',
+  'ingress',
+  'bundle',
+])
+
+// Typed-empty answer for a read no fixture covers, so a page never lands on a 404 screen.
+export function emptyFallback(path: string): Response {
+  const tail = path.split('/').filter(Boolean).pop() ?? ''
+  const isObject = OBJECT_TAILS.has(tail) || tail.endsWith('-usage')
+  if (!warned.has(path)) {
+    warned.add(path)
+    console.warn(`[scenario] unmocked GET ${path}`)
+  }
+  return json(isObject ? {} : [])
+}
+
 export function createScenarioFetch(opts: InterceptorOptions): FetchLike {
   const random = opts.random ?? Math.random
   const sleep = opts.sleep ?? defaultSleep
@@ -295,7 +338,7 @@ export function createScenarioFetch(opts: InterceptorOptions): FetchLike {
     if (!answer) {
       return opts.passthrough
         ? opts.base(input, init)
-        : json({ error: 'not mocked in this scenario' }, 404)
+        : emptyFallback(url.pathname)
     }
     if (opts.scenario === 'slow')
       await sleep(LATENCY_MIN_MS + random() * LATENCY_SPAN_MS, signal)

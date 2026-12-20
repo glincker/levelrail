@@ -33,7 +33,7 @@ describe('transport guards', () => {
     ).toThrow(/disabled/)
   })
 
-  it('refuses API event streams', () => {
+  it('hands API event streams an inert stub instead of throwing', () => {
     class Fake {}
     const real = window.EventSource
     window.EventSource = Fake as unknown as typeof EventSource
@@ -41,8 +41,12 @@ describe('transport guards', () => {
       window.EventSource = real
     })
     undo.push(installEventSourceGuard())
-    expect(() => new window.EventSource('/api/v1/apps/x/events')).toThrow(
-      /disabled/,
-    )
+    const es = new window.EventSource('/api/v1/apps/x/events')
+    expect(es).not.toBeInstanceOf(Fake)
+    expect(es.readyState).toBe(2)
+    expect(() => {
+      es.addEventListener('message', () => undefined)
+      es.close()
+    }).not.toThrow()
   })
 })

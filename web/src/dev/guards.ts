@@ -93,17 +93,35 @@ export function installWebSocketGuard(): () => void {
   }
 }
 
-// Refuses API event streams in a scenario; the same host check as the socket guard.
+// Replaces API event streams with an inert stub (no network, never fires) so shell hooks keep working.
+class InertEventSource extends EventTarget {
+  static readonly CONNECTING = 0
+  static readonly OPEN = 1
+  static readonly CLOSED = 2
+  readonly CONNECTING = 0
+  readonly OPEN = 1
+  readonly CLOSED = 2
+  readyState = 2
+  readonly url: string
+  readonly withCredentials: boolean
+  onopen: ((ev: Event) => unknown) | null = null
+  onmessage: ((ev: MessageEvent) => unknown) | null = null
+  onerror: ((ev: Event) => unknown) | null = null
+  constructor(url: string | URL, init?: EventSourceInit) {
+    super()
+    this.url = String(url)
+    this.withCredentials = init?.withCredentials ?? false
+  }
+  close(): void {
+    this.readyState = 2
+  }
+}
+
 export function installEventSourceGuard(): () => void {
   const Real = window.EventSource
   window.EventSource = new Proxy(Real, {
     construct(target, args: [string | URL, EventSourceInit?]) {
-      if (apiPath(args[0])) {
-        throw new DOMException(
-          'EventSource to /api/v1 is disabled while a dev scenario is active',
-          'SecurityError',
-        )
-      }
+      if (apiPath(args[0])) return new InertEventSource(args[0], args[1])
       return Reflect.construct(target, args)
     },
   })
