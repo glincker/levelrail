@@ -88,6 +88,43 @@ export function RecentlyDeletedCard() {
       ) : null}
     </li>
   )
+  // Closes by itself once purges leave nothing to expand.
+  const showDialog = allOpen && data.length > SHOWN
+  const confirm = (
+    <ConfirmDialog
+      open={purging !== null}
+      onOpenChange={(open) => {
+        if (!open) {
+          setPurging(null)
+          purge.reset()
+        }
+      }}
+      title={t('recentlyDeleted.purgeTitle', { name: purging ?? '' })}
+      description={t('recentlyDeleted.purgeBody')}
+      tone="destructive"
+      requireTyped={purging ?? undefined}
+      confirmLabel={t('recentlyDeleted.purge')}
+      pendingLabel={t('recentlyDeleted.purging')}
+      pending={purge.isPending}
+      error={purge.error?.message ?? null}
+      onConfirm={() => {
+        if (purging === null) return
+        const name = purging
+        purge.mutate(
+          { name },
+          {
+            onSuccess: () => {
+              setPurging(null)
+              toast.add({
+                title: t('recentlyDeleted.purged', { name }),
+                type: 'success',
+              })
+            },
+          },
+        )
+      }}
+    />
+  )
   return (
     <Card>
       <CardHeader>
@@ -113,7 +150,7 @@ export function RecentlyDeletedCard() {
             {t('recentlyDeleted.showAll', { count: data.length })}
           </Button>
         ) : null}
-        <Dialog open={allOpen} onOpenChange={setAllOpen}>
+        <Dialog open={showDialog} onOpenChange={setAllOpen}>
           <DialogContent className="sm:max-w-2xl">
             <DialogHeader>
               <DialogTitle>{t('recentlyDeleted.title')}</DialogTitle>
@@ -124,41 +161,10 @@ export function RecentlyDeletedCard() {
             >
               {data.map(renderRow)}
             </ul>
+            {confirm}
           </DialogContent>
         </Dialog>
-        <ConfirmDialog
-          open={purging !== null}
-          onOpenChange={(open) => {
-            if (!open) {
-              setPurging(null)
-              purge.reset()
-            }
-          }}
-          title={t('recentlyDeleted.purgeTitle', { name: purging ?? '' })}
-          description={t('recentlyDeleted.purgeBody')}
-          tone="destructive"
-          requireTyped={purging ?? undefined}
-          confirmLabel={t('recentlyDeleted.purge')}
-          pendingLabel={t('recentlyDeleted.purging')}
-          pending={purge.isPending}
-          error={purge.error?.message ?? null}
-          onConfirm={() => {
-            if (purging === null) return
-            const name = purging
-            purge.mutate(
-              { name },
-              {
-                onSuccess: () => {
-                  setPurging(null)
-                  toast.add({
-                    title: t('recentlyDeleted.purged', { name }),
-                    type: 'success',
-                  })
-                },
-              },
-            )
-          }}
-        />
+        {showDialog ? null : confirm}
       </CardContent>
     </Card>
   )

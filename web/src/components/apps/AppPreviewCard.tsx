@@ -61,7 +61,7 @@ function Thumb({ app }: Readonly<{ app: AppListEntry }>) {
   const kind = app.app_kind
   if (isBackendKind(kind)) {
     return (
-      <div className="relative aspect-[16/7] w-full overflow-hidden border-b border-border">
+      <div className="relative aspect-[16/7] w-full border-b border-border">
         <AppKindCard app={app} kind={kind} />
       </div>
     )

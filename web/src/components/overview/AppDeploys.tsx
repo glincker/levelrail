@@ -2,6 +2,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { CircleCheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
 import { RelativeTime } from '@/components/kit'
+import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import {
@@ -185,6 +186,16 @@ export function AppDeploys({
                   <RelativeTime at={a.finished_at ?? a.started_at} live />
                 </TableCell>
                 <TableCell>
+                  <Link
+                    to="/apps/$name/deploys/$deployId/logs"
+                    params={{ name, deployId: a.id }}
+                    className={cn(
+                      buttonVariants({ variant: 'ghost', size: 'xs' }),
+                      '@md:hidden',
+                    )}
+                  >
+                    {t('deploys.logs')}
+                  </Link>
                   {a.status === 'succeeded' && i > 0 && !a.live ? (
                     <Link
                       to="/apps/$name/deploys"

@@ -219,7 +219,7 @@ function ServiceBody({
   )
 }
 
-// Fills the 16:9 media slot for apps with no visual UI, so grids stay even.
+// Fills the 16:7 media slot and grows past it if a row wraps for apps with no visual UI, so grids stay even.
 export function AppKindCard({
   app,
   kind,
@@ -233,7 +233,7 @@ export function AppKindCard({
         kind: t(`kind.badge.${kind}`),
       })}
       data-testid={`kind-card-${kind}`}
-      className="absolute inset-0 flex items-center gap-3 bg-muted/30 p-3"
+      className="relative flex min-h-full items-center gap-3 bg-muted/30 p-3"
     >
       <KindMark kind={kind} image={app.image} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
