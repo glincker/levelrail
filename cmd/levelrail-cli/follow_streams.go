@@ -17,6 +17,7 @@ var errStreamDone = errors.New("stream finished")
 
 // interruptContext is canceled by Ctrl-C or SIGTERM so a follow ends without an error line.
 func interruptContext() (context.Context, context.CancelFunc) {
+	// ref: 7b5da398c142
 	return signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 }
 

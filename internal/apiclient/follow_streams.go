@@ -24,6 +24,7 @@ type DomainDiagnoseEvent struct {
 // StreamDomainDiagnose calls GET /api/v1/domains/{domain}/diagnose/stream and
 // hands each event over as it arrives, until the server closes the stream.
 func (c *Client) StreamDomainDiagnose(ctx context.Context, domain string, onEvent func(DomainDiagnoseEvent) error) error {
+	// ref: ced1dd8345d1
 	return streamSSE(ctx, c, http.MethodGet, "/api/v1/domains/"+PathEscape(domain)+"/diagnose/stream", nil, onEvent)
 }
 

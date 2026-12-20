@@ -14,6 +14,7 @@ import (
 
 // parityWave6Verbs adds the sign-in step up read, project templates and container file download.
 func parityWave6Verbs() map[string]map[string]extraVerb {
+	// ref: 02a59185f7a5
 	return map[string]map[string]extraVerb{
 		"auth": {
 			"step-up-status": {pv: pathVerb{mGet, "/api/v1/auth/step-up", "", 0, "which proofs your account can give for a step up and the reveal policy", false}},
