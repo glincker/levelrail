@@ -1336,7 +1336,7 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 		appVolumeMoves:              s,
 		policies:                    s,
 		invites:                     s,
-		roles:                       s,
+		roles:                       &memoRolesStore{RoleStore: s},
 		aiChat:                      s,
 		aiControl:                   s,
 		agents:                      s,

@@ -16,6 +16,8 @@ import (
 type userCache struct {
 	mu    sync.Mutex
 	users map[string]store.User
+	// gen counts drops, so a read that raced a write is not stored.
+	gen uint64
 }
 
 type userCacheKey struct{}
@@ -70,9 +72,18 @@ func (m *userCache) get(id string) (*store.User, bool) {
 	return &c, true
 }
 
-func (m *userCache) put(u *store.User) {
+func (m *userCache) generation() uint64 {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	return m.gen
+}
+
+func (m *userCache) put(u *store.User, gen uint64) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.gen != gen {
+		return
+	}
 	m.users[u.ID] = copyUser(*u)
 }
 
@@ -80,6 +91,15 @@ func (m *userCache) forget(id string) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	delete(m.users, id)
+	m.gen++
+}
+
+// clear drops every row, for a write that cannot name the users it changed.
+func (m *userCache) clear() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	clear(m.users)
+	m.gen++
 }
 
 // memoAuthStore answers repeated GetUserByID calls of one request from the
@@ -99,11 +119,12 @@ func (a *memoAuthStore) GetUserByID(ctx context.Context, id string) (*store.User
 	if u, ok := m.get(id); ok {
 		return u, nil
 	}
+	gen := m.generation()
 	u, err := a.AuthStore.GetUserByID(ctx, id)
 	if err != nil || u == nil {
 		return u, err
 	}
-	m.put(u)
+	m.put(u, gen)
 	return u, nil
 }
 
@@ -164,4 +185,80 @@ func userCacheFrom(ctx context.Context) *userCache {
 		return m.cache
 	}
 	return nil
+}
+
+// memoRolesStore drops cached users around every role write that rewrites the
+// users table, since those rows change outside rt.auth.
+type memoRolesStore struct {
+	RoleStore
+}
+
+func (a *memoRolesStore) around(ctx context.Context, id string, do func() error) error {
+	m := userCacheFrom(ctx)
+	if m == nil {
+		return do()
+	}
+	drop := func() {
+		if id == "" {
+			m.clear()
+			return
+		}
+		m.forget(id)
+	}
+	drop()
+	defer drop()
+	return do()
+}
+
+func (a *memoRolesStore) SetUserRole(ctx context.Context, userID, roleID string) error {
+	return a.around(ctx, userID, func() error { return a.RoleStore.SetUserRole(ctx, userID, roleID) })
+}
+
+func (a *memoRolesStore) SyncRoleAbilities(ctx context.Context, roleID string) error {
+	return a.around(ctx, "", func() error { return a.RoleStore.SyncRoleAbilities(ctx, roleID) })
+}
+
+func (a *memoRolesStore) UpdateRoleAndSync(ctx context.Context, r store.Role) error {
+	return a.around(ctx, "", func() error { return a.RoleStore.UpdateRoleAndSync(ctx, r) })
+}
+
+func (a *memoRolesStore) UpdateRole(ctx context.Context, r store.Role) error {
+	return a.around(ctx, "", func() error { return a.RoleStore.UpdateRole(ctx, r) })
+}
+
+func (a *memoRolesStore) DeleteRole(ctx context.Context, id string) error {
+	return a.around(ctx, "", func() error { return a.RoleStore.DeleteRole(ctx, id) })
+}
+
+func (a *memoRolesStore) GrantTimedRole(ctx context.Context, userID, roleID, grantedBy string, expires, now time.Time) (store.RoleGrant, error) {
+	var g store.RoleGrant
+	err := a.around(ctx, userID, func() (err error) {
+		g, err = a.RoleStore.GrantTimedRole(ctx, userID, roleID, grantedBy, expires, now)
+		return err
+	})
+	return g, err
+}
+
+// RevertExpiredRoleGrants may end grants for users other than userID when it is empty, so it drops by the grants it ended.
+func (a *memoRolesStore) RevertExpiredRoleGrants(ctx context.Context, userID string, now time.Time) ([]store.RoleGrant, error) {
+	m := userCacheFrom(ctx)
+	if m == nil {
+		return a.RoleStore.RevertExpiredRoleGrants(ctx, userID, now)
+	}
+	if userID == "" {
+		m.clear()
+	} else {
+		m.forget(userID)
+	}
+	ended, err := a.RoleStore.RevertExpiredRoleGrants(ctx, userID, now)
+	// The users table changed even if the call failed halfway, so drop on every outcome.
+	if userID == "" {
+		m.clear()
+	} else {
+		m.forget(userID)
+	}
+	for _, g := range ended {
+		m.forget(g.UserID)
+	}
+	return ended, err
 }

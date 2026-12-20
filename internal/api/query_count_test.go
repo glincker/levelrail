@@ -17,6 +17,9 @@ const (
 	queryCountSmallApps   = 10
 	queryCountLargeApps   = 30
 	queryCountAttempts    = 100
+	// The advisor refresh is polled for up to ticks x tick (15s).
+	queryCountAdvisorWaitTicks = 300
+	queryCountAdvisorTick      = 50 * time.Millisecond
 )
 
 // hotReadRoutes are the dashboard read paths whose SQL statement count must not grow with app count.
@@ -81,6 +84,17 @@ func seedQueryCountFixture(t *testing.T, db *store.DB, apps int) {
 	}
 }
 
+// waitAdvisorRefresh lets the advisor's background refresh, started by a stale cache, finish
+// so its own statements are not counted against the route (slow runs such as -race hit this).
+func waitAdvisorRefresh() {
+	for range queryCountAdvisorWaitTicks {
+		if !advisorRefreshing.Load() {
+			return
+		}
+		time.Sleep(queryCountAdvisorTick)
+	}
+}
+
 // measureQueryCounts returns store statements issued per request, after one warm-up call.
 func measureQueryCounts(t *testing.T, apps int) map[string]int64 {
 	t.Helper()
@@ -95,6 +109,7 @@ func measureQueryCounts(t *testing.T, apps int) map[string]int64 {
 			return rec
 		}
 		get()
+		waitAdvisorRefresh()
 		before := db.Metrics().Queries
 		rec := get()
 		out[route] = db.Metrics().Queries - before

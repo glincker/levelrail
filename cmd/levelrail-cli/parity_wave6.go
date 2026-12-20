@@ -120,6 +120,16 @@ func saveDownload(dest string, force bool, fetch func(io.Writer) (int64, error))
 	if err != nil {
 		return 0, err
 	}
+	if !force {
+		// Link fails when dest appeared since the check above, unlike Rename which would replace it.
+		if err := os.Link(tmp.Name(), dest); err != nil {
+			if errors.Is(err, os.ErrExist) {
+				return 0, newValidationError("%s exists: pass --force to replace it", dest)
+			}
+			return 0, fmt.Errorf("save %s: %w", dest, err)
+		}
+		return n, nil
+	}
 	if err := os.Rename(tmp.Name(), dest); err != nil {
 		return 0, fmt.Errorf("save %s: %w", dest, err)
 	}

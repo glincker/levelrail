@@ -2,10 +2,13 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"testing"
+	"time"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -121,5 +124,110 @@ func TestAuthMemo_NextRequestSeesRevocationAndDisabledUser(t *testing.T) {
 	}
 	if code := get(); code == http.StatusOK {
 		t.Fatalf("deleted user still served, status = %d", code)
+	}
+}
+
+func memoBearerGet(rt *Router, token, path string) *httptest.ResponseRecorder {
+	req := httptest.NewRequest(http.MethodGet, path, nil)
+	req.Header.Set("Authorization", "Bearer "+token)
+	rec := httptest.NewRecorder()
+	rt.Handler().ServeHTTP(rec, req)
+	return rec
+}
+
+// A GET with a token whose owner's timed grant just ended must lose the grant's abilities at once.
+func TestAuthMemo_GetAfterGrantExpiryIsRefused(t *testing.T) {
+	rt, db := newTestRouter(t)
+	uid, _ := tempRootUser(t, db, "memogrant@example.com")
+	cookie := sessionCookieForTest(t, rt, uid)
+	rec := postJSON(t, rt, cookie, http.MethodPost, "/api/v1/auth/tokens", `{"name":"t","abilities":["root"],"expires_in_days":30}`)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("mint: %d %s", rec.Code, rec.Body)
+	}
+	var res createTokenResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &res); err != nil {
+		t.Fatal(err)
+	}
+	const path = "/api/v1/archives/policy"
+	if rec := memoBearerGet(rt, res.Token, path); rec.Code == http.StatusForbidden || rec.Code == http.StatusUnauthorized {
+		t.Fatalf("token should hold root while the grant runs: %d %s", rec.Code, rec.Body)
+	}
+	if _, err := db.ExecContext(context.Background(), `UPDATE role_grants SET expires_at = ? WHERE user_id = ?`, time.Now().Add(-time.Minute).UTC().Format(grantStampLayout), uid); err != nil {
+		t.Fatal(err)
+	}
+	if rec := memoBearerGet(rt, res.Token, path); rec.Code != http.StatusForbidden {
+		t.Fatalf("GET after expiry = %d, want 403: %s", rec.Code, rec.Body)
+	}
+}
+
+// The revert inside a bundle sub request must reach the parent's shared cache.
+func TestAuthMemo_SubRequestRevertDropsSharedRow(t *testing.T) {
+	rt, db := newTestRouter(t)
+	uid, _ := tempRootUser(t, db, "memosub@example.com")
+	parent := httptest.NewRequest(http.MethodGet, "/", nil)
+	authMemoMiddleware(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) { parent = r })).ServeHTTP(httptest.NewRecorder(), parent)
+	ctx := parent.Context()
+	if u, err := rt.auth.GetUserByID(ctx, uid); err != nil || !hasAbility(u.Abilities, AbilityRoot) {
+		t.Fatalf("primed row = %v, %v", u, err)
+	}
+	if _, err := db.ExecContext(ctx, `UPDATE role_grants SET expires_at = ? WHERE user_id = ?`, time.Now().Add(-time.Minute).UTC().Format(grantStampLayout), uid); err != nil {
+		t.Fatal(err)
+	}
+	subReq := httptest.NewRequest(http.MethodGet, "/", nil).WithContext(carryUserCache(context.Background(), parent))
+	authMemoMiddleware(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) { subReq = r })).ServeHTTP(httptest.NewRecorder(), subReq)
+	subCtx := subReq.Context()
+	if _, err := rt.roles.RevertExpiredRoleGrants(subCtx, uid, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if u, err := rt.auth.GetUserByID(ctx, uid); err != nil || hasAbility(u.Abilities, AbilityRoot) {
+		t.Fatalf("parent still sees the expired grant: %v, %v", u, err)
+	}
+}
+
+// applySSORole writes a role then reads the user in one GET.
+func TestAuthMemo_RoleWriteThenReadSeesNewRole(t *testing.T) {
+	rt, db := newTestRouter(t)
+	enableAccessRoles(t)
+	u := storeUserForTest(t, db, "memorole@example.com")
+	other := storeUserWithAbilitiesForTest(t, db, "memoother@example.com", []string{AbilityRead})
+	ctx := memoCtx(t)
+	if err := rt.roles.SetUserRole(ctx, u.ID, "role_viewer"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := rt.auth.GetUserByID(ctx, u.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := rt.auth.GetUserByID(ctx, other.ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := rt.roles.SetUserRole(ctx, u.ID, "role_admin"); err != nil {
+		t.Fatal(err)
+	}
+	got, err := rt.auth.GetUserByID(ctx, u.ID)
+	if err != nil || !hasAbility(got.Abilities, AbilityRoot) {
+		t.Fatalf("read after SetUserRole = %v, %v; want the admin abilities", got, err)
+	}
+	// An unrelated user's row stays cached.
+	if _, err := db.ExecContext(ctx, `DELETE FROM users WHERE id = ?`, other.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := rt.auth.GetUserByID(ctx, other.ID); err != nil {
+		t.Fatalf("unrelated cached row dropped: %v", err)
+	}
+}
+
+// The clamp must see the revert it just triggered, even when the owner row was read earlier in the request.
+func TestAuthMemo_ClampSeesRevertAfterEarlierRead(t *testing.T) {
+	rt, db := newTestRouter(t)
+	uid, _ := tempRootUser(t, db, "memoclamp@example.com")
+	ctx := memoCtx(t)
+	if _, err := rt.auth.GetUserByID(ctx, uid); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.ExecContext(ctx, `UPDATE role_grants SET expires_at = ? WHERE user_id = ?`, time.Now().Add(-time.Minute).UTC().Format(grantStampLayout), uid); err != nil {
+		t.Fatal(err)
+	}
+	if got := rt.clampToOwnerAbilities(ctx, uid, []string{AbilityRoot, AbilityRead}); slices.Contains(got, AbilityRoot) {
+		t.Fatalf("clamp kept an expired ability: %v", got)
 	}
 }
