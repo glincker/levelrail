@@ -19,6 +19,9 @@ type authMemo struct {
 	cookie string
 	pinned *pinnedMemo
 	user   *userMemo
+	// cache and readOnly hold the per request user rows (see auth_memo.go).
+	cache    *userCache
+	readOnly bool
 }
 
 type pinnedMemo struct {
@@ -42,7 +45,7 @@ func authMemoFrom(ctx context.Context) *authMemo {
 func authMemoMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if authMemoFrom(r.Context()) == nil {
-			r = r.WithContext(context.WithValue(r.Context(), authMemoKey{}, &authMemo{}))
+			r = r.WithContext(context.WithValue(r.Context(), authMemoKey{}, newAuthMemo(r)))
 		}
 		next.ServeHTTP(w, r)
 	})

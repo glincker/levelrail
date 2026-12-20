@@ -37,18 +37,18 @@ var hotReadRoutes = []string{
 
 // queryCountCeiling is the measured statement count per route plus 20 percent headroom.
 var queryCountCeiling = map[string]int64{
-	"/api/v1/home/bundle":          442,
-	"/api/v1/attention/feed":       83,
-	"/api/v1/apps":                 28,
-	"/api/v1/apps/app-0":           26,
-	"/api/v1/apps/app-0/status":    17,
-	"/api/v1/deployments":          18,
-	"/api/v1/nodes":                20,
-	"/api/v1/topology":             53,
-	"/api/v1/apps/app-0/alerts":    15,
-	"/api/v1/domains":              53,
-	"/api/v1/projects":             27,
-	"/api/v1/deployments/timeline": 16,
+	"/api/v1/home/bundle":          299,
+	"/api/v1/attention/feed":       60,
+	"/api/v1/apps":                 23,
+	"/api/v1/apps/app-0":           22,
+	"/api/v1/apps/app-0/status":    14,
+	"/api/v1/deployments":          14,
+	"/api/v1/nodes":                15,
+	"/api/v1/topology":             42,
+	"/api/v1/apps/app-0/alerts":    11,
+	"/api/v1/domains":              48,
+	"/api/v1/projects":             18,
+	"/api/v1/deployments/timeline": 11,
 }
 
 func seedQueryCountFixture(t *testing.T, db *store.DB, apps int) {

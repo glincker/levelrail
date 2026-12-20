@@ -100,7 +100,11 @@ func (rt *Router) loginLinkRole(ctx context.Context, user *store.User) string {
 	if hasAbility(user.Abilities, AbilityRoot) {
 		return loginLinkRoleInstanceAdmin
 	}
-	db, ok := rt.auth.(interface {
+	var authStore any = rt.auth
+	if w, wrapped := authStore.(interface{ Unwrap() AuthStore }); wrapped {
+		authStore = w.Unwrap()
+	}
+	db, ok := authStore.(interface {
 		UserTeamRoles(ctx context.Context, userID string) (map[string]string, error)
 	})
 	if !ok {

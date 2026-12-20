@@ -1181,7 +1181,7 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 		deployAttempts:              s,
 		probeAttempts:               s,
 		databases:                   s,
-		auth:                        s,
+		auth:                        &memoAuthStore{AuthStore: s},
 		tokens:                      s,
 		nodes:                       s,
 		projects:                    s,
