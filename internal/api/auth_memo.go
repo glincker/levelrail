@@ -18,6 +18,15 @@ type userCache struct {
 	users map[string]store.User
 	// gen counts drops, so a read that raced a write is not stored.
 	gen uint64
+	// flight holds the reads in progress, so parallel sub requests share one lookup per user.
+	flight map[string]*userCall
+}
+
+type userCall struct {
+	gen  uint64
+	done chan struct{}
+	user *store.User
+	err  error
 }
 
 type userCacheKey struct{}
@@ -72,19 +81,44 @@ func (m *userCache) get(id string) (*store.User, bool) {
 	return &c, true
 }
 
-func (m *userCache) generation() uint64 {
+// load runs one lookup per user and generation; concurrent callers wait for it instead of repeating it.
+// A call started before a drop is never joined after it, so a caller never sees a row older than a write it followed.
+func (m *userCache) load(ctx context.Context, id string, read func(context.Context, string) (*store.User, error)) (*store.User, error) {
 	m.mu.Lock()
-	defer m.mu.Unlock()
-	return m.gen
-}
-
-func (m *userCache) put(u *store.User, gen uint64) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	if m.gen != gen {
-		return
+	if c, ok := m.flight[id]; ok && c.gen == m.gen {
+		m.mu.Unlock()
+		select {
+		case <-c.done:
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
+		if c.err != nil || c.user == nil {
+			return c.user, c.err
+		}
+		u := copyUser(*c.user)
+		return &u, nil
 	}
-	m.users[u.ID] = copyUser(*u)
+	c := &userCall{gen: m.gen, done: make(chan struct{})}
+	if m.flight == nil {
+		m.flight = map[string]*userCall{}
+	}
+	m.flight[id] = c
+	m.mu.Unlock()
+	c.user, c.err = read(ctx, id)
+	m.mu.Lock()
+	if m.flight[id] == c {
+		delete(m.flight, id)
+	}
+	if c.err == nil && c.user != nil && m.gen == c.gen {
+		m.users[c.user.ID] = copyUser(*c.user)
+	}
+	m.mu.Unlock()
+	close(c.done)
+	if c.err != nil || c.user == nil {
+		return c.user, c.err
+	}
+	u := copyUser(*c.user)
+	return &u, nil
 }
 
 func (m *userCache) forget(id string) {
@@ -119,13 +153,7 @@ func (a *memoAuthStore) GetUserByID(ctx context.Context, id string) (*store.User
 	if u, ok := m.get(id); ok {
 		return u, nil
 	}
-	gen := m.generation()
-	u, err := a.AuthStore.GetUserByID(ctx, id)
-	if err != nil || u == nil {
-		return u, err
-	}
-	m.put(u, gen)
-	return u, nil
+	return m.load(ctx, id, a.AuthStore.GetUserByID)
 }
 
 // Every write below drops the memo first and after, so a later read in the same request sees the new row.
@@ -239,22 +267,18 @@ func (a *memoRolesStore) GrantTimedRole(ctx context.Context, userID, roleID, gra
 	return g, err
 }
 
-// RevertExpiredRoleGrants may end grants for users other than userID when it is empty, so it drops by the grants it ended.
+// RevertExpiredRoleGrants runs on every request, so it drops only when it ended a grant (or failed, which may
+// leave the users table half changed); a no-op sweep must not wipe the shared rows.
 func (a *memoRolesStore) RevertExpiredRoleGrants(ctx context.Context, userID string, now time.Time) ([]store.RoleGrant, error) {
 	m := userCacheFrom(ctx)
-	if m == nil {
-		return a.RoleStore.RevertExpiredRoleGrants(ctx, userID, now)
-	}
-	if userID == "" {
-		m.clear()
-	} else {
-		m.forget(userID)
-	}
 	ended, err := a.RoleStore.RevertExpiredRoleGrants(ctx, userID, now)
-	// The users table changed even if the call failed halfway, so drop on every outcome.
-	if userID == "" {
+	if m == nil || (err == nil && len(ended) == 0) {
+		return ended, err
+	}
+	if err != nil && userID == "" {
 		m.clear()
-	} else {
+	}
+	if userID != "" {
 		m.forget(userID)
 	}
 	for _, g := range ended {

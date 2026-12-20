@@ -231,3 +231,22 @@ func TestAuthMemo_ClampSeesRevertAfterEarlierRead(t *testing.T) {
 		t.Fatalf("clamp kept an expired ability: %v", got)
 	}
 }
+
+// A sweep that ends nothing runs on every request and must not wipe the shared rows.
+func TestAuthMemo_NoopRevertKeepsCachedRows(t *testing.T) {
+	rt, db := newTestRouter(t)
+	u := storeUserForTest(t, db, "memonoop@example.com")
+	ctx := memoCtx(t)
+	if _, err := rt.auth.GetUserByID(ctx, u.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := rt.roles.RevertExpiredRoleGrants(ctx, u.ID, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.ExecContext(ctx, `DELETE FROM users WHERE id = ?`, u.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := rt.auth.GetUserByID(ctx, u.ID); err != nil {
+		t.Fatalf("row dropped by a no-op sweep: %v", err)
+	}
+}
