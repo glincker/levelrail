@@ -82,6 +82,29 @@ function pairHalves(ids: readonly WidgetId[]): WidgetId[] {
   return rest
 }
 
+// Cards that may share a balanced two column run on wide boards.
+const PACKABLE: readonly WidgetId[] = [
+  'attention',
+  'activity',
+  'sleep',
+  'advisor',
+  'alerts',
+]
+
+type Segment = { packed: boolean; ids: WidgetId[] }
+
+// Consecutive packable cards form one run so the browser balances columns by height.
+function segments(ids: readonly WidgetId[]): Segment[] {
+  const out: Segment[] = []
+  for (const id of ids) {
+    const packed = PACKABLE.includes(id)
+    const last = out[out.length - 1]
+    if (packed && last?.packed) last.ids.push(id)
+    else out.push({ packed, ids: [id] })
+  }
+  return out
+}
+
 function UsageDetails() {
   const { t } = useTranslation('dashboard')
   const [open, setOpen] = useState(false)
@@ -218,33 +241,65 @@ function StartView({
     // Outside edit mode the second half card moves next to the first so they share a row;
     // editing keeps stored order so indexes match what move() acts on.
     const ids = editing ? source : pairHalves(source)
+    const frame = (id: WidgetId, index: number) => (
+      <WidgetFrame
+        id={id}
+        index={index + offset}
+        total={offset + ids.length}
+        editing={editing}
+        onMove={movable ? move : undefined}
+        onPlace={placeCard}
+      >
+        {widgets[id]}
+      </WidgetFrame>
+    )
+    if (editing) {
+      return (
+        <div className="@container">
+          <div className="grid items-start gap-4 @4xl:grid-cols-2">
+            {ids.map((id, index) => (
+              <div
+                key={id}
+                className={cn(
+                  'min-w-0 space-y-2 empty:hidden',
+                  HALF_WIDTH.includes(id) ? '' : '@4xl:col-span-2',
+                )}
+              >
+                {frame(id, index)}
+              </div>
+            ))}
+          </div>
+        </div>
+      )
+    }
+    let cursor = 0
     return (
-      <div className="@container">
-        <div className="group/board grid items-start gap-4 @4xl:grid-cols-2">
-          {ids.map((id, index) => (
+      <div className="@container flex flex-col gap-4">
+        {segments(ids).map((seg) => {
+          const start = cursor
+          cursor += seg.ids.length
+          return (
             <div
-              key={id}
-              data-half={HALF_WIDTH.includes(id) ? '' : undefined}
+              key={seg.ids.join('-')}
               className={cn(
-                'min-w-0 space-y-2 empty:hidden',
-                HALF_WIDTH.includes(id)
-                  ? '@4xl:col-span-2 @4xl:group-has-[[data-half]:not(:empty)~[data-half]:not(:empty)]/board:col-span-1 @4xl:group-has-[[data-quiet]]/board:col-span-2!'
-                  : '@4xl:col-span-2',
+                seg.packed &&
+                  '@4xl:columns-2 @4xl:gap-4 @4xl:has-[[data-quiet]]:columns-1',
               )}
             >
-              <WidgetFrame
-                id={id}
-                index={index + offset}
-                total={offset + ids.length}
-                editing={editing}
-                onMove={movable ? move : undefined}
-                onPlace={placeCard}
-              >
-                {widgets[id]}
-              </WidgetFrame>
+              {seg.ids.map((id, i) => (
+                <div
+                  key={id}
+                  className={cn(
+                    'min-w-0 space-y-2 empty:hidden',
+                    seg.packed && 'mb-4 break-inside-avoid last:mb-0',
+                  )}
+                >
+                  {frame(id, start + i)}
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          )
+        })}
       </div>
     )
   }
