@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -61,6 +62,43 @@ func (db *DB) ListManagedDNSRecords(ctx context.Context, domain string) ([]Manag
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("store: iterate managed dns records: %w", err)
+	}
+	return out, nil
+}
+
+// CountManagedDNSRecords returns the tracked record count per requested domain in one
+// statement per chunk, so a topology over many domains does not query once per domain.
+func (db *DB) CountManagedDNSRecords(ctx context.Context, domains []string) (map[string]int, error) {
+	out := make(map[string]int, len(domains))
+	for _, d := range domains {
+		out[d] = 0
+	}
+	const chunk = 400
+	for start := 0; start < len(domains); start += chunk {
+		part := domains[start:min(start+chunk, len(domains))]
+		args := make([]any, len(part))
+		for i, d := range part {
+			args[i] = d
+		}
+		q := `SELECT domain, COUNT(*) FROM managed_dns_records WHERE domain IN (?` + strings.Repeat(",?", len(part)-1) + `) GROUP BY domain`
+		rows, err := db.QueryContext(ctx, q, args...)
+		if err != nil {
+			return nil, fmt.Errorf("store: count managed dns records: %w", err)
+		}
+		for rows.Next() {
+			var d string
+			var n int
+			if err := rows.Scan(&d, &n); err != nil {
+				_ = rows.Close()
+				return nil, fmt.Errorf("store: scan managed dns count: %w", err)
+			}
+			out[d] = n
+		}
+		err = rows.Err()
+		_ = rows.Close()
+		if err != nil {
+			return nil, fmt.Errorf("store: iterate managed dns counts: %w", err)
+		}
 	}
 	return out, nil
 }

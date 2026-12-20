@@ -228,6 +228,19 @@ func (rt *Router) topologyFactSources(r *http.Request, g topologyGraph) ([]certi
 // out into a query per domain on a large fleet.
 func topologyDNSCounts(ctx context.Context, ms managedDNSStore, domains []string, limit int) map[string]int {
 	counts := map[string]int{}
+	if len(domains) > limit {
+		domains = domains[:limit]
+	}
+	if b, ok := ms.(interface {
+		CountManagedDNSRecords(ctx context.Context, domains []string) (map[string]int, error)
+	}); ok {
+		if byDomain, err := b.CountManagedDNSRecords(ctx, domains); err == nil {
+			for d, n := range byDomain {
+				counts[strings.ToLower(d)] = n
+			}
+			return counts
+		}
+	}
 	for i, d := range domains {
 		if i >= limit {
 			break
