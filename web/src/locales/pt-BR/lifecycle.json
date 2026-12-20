@@ -17,6 +17,7 @@
     "purgeTitle": "Apagar {{name}} definitivamente agora?",
     "purgeBody": "Isto encerra a janela de desfazer. A configuração salva, os valores de segredo guardados e o histórico mantido são apagados e o nome fica livre de novo. Não pode ser restaurado depois.",
     "withBackup": "Último backup mantido",
+    "showAll": "Ver todos os {{count}}",
     "tableLabel": "Apps e bancos de dados excluídos recentemente",
     "columns": {
       "name": "Nome",

@@ -61,7 +61,7 @@ function Thumb({ app }: Readonly<{ app: AppListEntry }>) {
   const kind = app.app_kind
   if (isBackendKind(kind)) {
     return (
-      <div className="relative aspect-video w-full overflow-hidden border-b border-border">
+      <div className="relative aspect-[16/7] w-full overflow-hidden border-b border-border">
         <AppKindCard app={app} kind={kind} />
       </div>
     )
@@ -91,7 +91,7 @@ function WebThumb({ app }: Readonly<{ app: AppListEntry }>) {
   return (
     <div
       ref={ref}
-      className="relative aspect-video w-full overflow-hidden border-b border-border bg-muted/40"
+      className="relative aspect-[16/7] w-full overflow-hidden border-b border-border bg-muted/40"
     >
       {showImage ? (
         <>

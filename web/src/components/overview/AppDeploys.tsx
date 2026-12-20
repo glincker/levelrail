@@ -114,7 +114,7 @@ export function AppDeploys({
               <TableHead>{t('deploys.col.commit')}</TableHead>
               <TableHead>{t('deploys.col.message')}</TableHead>
               <TableHead>{t('deploys.col.state')}</TableHead>
-              <TableHead>
+              <TableHead className="hidden @md:table-cell">
                 <span className="sr-only">{t('deploys.logs')}</span>
               </TableHead>
               <TableHead className="hidden @md:table-cell">
@@ -146,7 +146,7 @@ export function AppDeploys({
                 </TableCell>
                 <TableCell>
                   <span
-                    className="block max-w-56 truncate text-xs"
+                    className="block max-w-28 truncate text-xs @md:max-w-56"
                     title={a.commit_message?.split('\n')[0]}
                   >
                     {rowView(a, appDown).showLive ? (
@@ -162,7 +162,7 @@ export function AppDeploys({
                 <TableCell>
                   <StateCell attempt={a} appDown={appDown} />
                 </TableCell>
-                <TableCell>
+                <TableCell className="hidden @md:table-cell">
                   <Link
                     to="/apps/$name/deploys/$deployId/logs"
                     params={{ name, deployId: a.id }}

@@ -17,6 +17,7 @@
     "purgeTitle": "现在永久删除 {{name}}？",
     "purgeBody": "这会结束撤销窗口。已保存的配置、暂存的 secret 值和保留的历史记录都会被清除，名称随即可以重新使用。之后无法恢复。",
     "withBackup": "保留最近一次备份",
+    "showAll": "查看全部 {{count}} 项",
     "tableLabel": "最近删除的应用和数据库",
     "columns": {
       "name": "名称",

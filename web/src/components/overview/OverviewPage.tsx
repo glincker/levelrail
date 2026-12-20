@@ -229,7 +229,7 @@ export function OverviewPage({
             isStatic={isStatic}
           />
         ) : null}
-        <div className="grid grid-cols-1 gap-6 *:min-w-0 @2xl:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-6 *:min-w-0 @2xl:grid-cols-2">
           <ActivityTimeline
             app={app}
             attempts={attempts}
@@ -360,7 +360,7 @@ export function OverviewPage({
       {top.map((id) => (
         <Fragment key={id}>{sections[id]}</Fragment>
       ))}
-      <div className="grid gap-3 @2xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid items-start gap-3 @2xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-3">
           <AppWiring
             app={app}

@@ -25,7 +25,7 @@ import { UrlLine } from './UrlLine'
 import { useUrlReachability } from './useUrlReachability'
 
 const chipClass =
-  'inline-flex min-h-7 items-center gap-1.5 rounded-md border border-border px-2 py-0.5 text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/60 motion-reduce:transition-none'
+  'inline-flex min-h-7 max-w-full min-w-0 items-center gap-1.5 rounded-md border border-border px-2 py-0.5 text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/60 motion-reduce:transition-none'
 const linkChipClass = `${chipClass} hover:bg-muted`
 
 function Chip({ label, children }: { label: string; children: ReactNode }) {

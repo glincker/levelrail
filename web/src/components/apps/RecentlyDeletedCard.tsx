@@ -1,6 +1,12 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/components/ui/toast'
@@ -11,6 +17,9 @@ import {
 } from '../../queries/recentlyDeleted'
 import { formatDate } from '@/lib/formatDate'
 
+// Inline rows stay capped so a long list never lengthens the page; Show all opens a dialog.
+const SHOWN = 4
+
 // Hidden while nothing was deleted inside the undo window.
 export function RecentlyDeletedCard() {
   const { t } = useTranslation('lifecycle')
@@ -18,7 +27,67 @@ export function RecentlyDeletedCard() {
   const restore = useRestoreRecentlyDeleted()
   const purge = usePurgeRecentlyDeleted()
   const [purging, setPurging] = useState<string | null>(null)
+  const [allOpen, setAllOpen] = useState(false)
   if (!data || data.length === 0) return null
+  const renderRow = (entry: (typeof data)[number]) => (
+    <li
+      key={`${entry.kind}/${entry.name}`}
+      className="flex flex-wrap items-center justify-between gap-2 py-2"
+    >
+      <div className="min-w-0">
+        <p className="truncate text-sm font-medium text-foreground">
+          {entry.name}
+        </p>
+        <p className="text-xs text-muted-foreground">
+          {t(`recentlyDeleted.kind.${entry.kind}`)}
+          {' · '}
+          {t('recentlyDeleted.expires', {
+            date: formatDate(new Date(entry.expires_at)),
+          })}
+          {entry.last_backup ? ` · ${t('recentlyDeleted.withBackup')}` : ''}
+        </p>
+      </div>
+      <Button
+        size="sm"
+        variant="outline"
+        disabled={restore.isPending}
+        onClick={() => {
+          restore.mutate(entry, {
+            onSuccess: () => {
+              toast.add({
+                title: t('recentlyDeleted.restored', {
+                  name: entry.name,
+                }),
+                type: 'success',
+              })
+            },
+            onError: (err) => {
+              toast.add({
+                title: t('recentlyDeleted.restoreFailed', {
+                  name: entry.name,
+                  message: err.message,
+                }),
+                type: 'error',
+              })
+            },
+          })
+        }}
+      >
+        {restore.isPending
+          ? t('recentlyDeleted.restoring')
+          : t('recentlyDeleted.restore')}
+      </Button>
+      {entry.kind === 'app' ? (
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => setPurging(entry.name)}
+        >
+          {t('recentlyDeleted.purge')}
+        </Button>
+      ) : null}
+    </li>
+  )
   return (
     <Card>
       <CardHeader>
@@ -32,68 +101,31 @@ export function RecentlyDeletedCard() {
           aria-label={t('recentlyDeleted.tableLabel')}
           className="divide-y divide-border"
         >
-          {data.map((entry) => (
-            <li
-              key={`${entry.kind}/${entry.name}`}
-              className="flex flex-wrap items-center justify-between gap-2 py-2"
-            >
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-foreground">
-                  {entry.name}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {t(`recentlyDeleted.kind.${entry.kind}`)}
-                  {' · '}
-                  {t('recentlyDeleted.expires', {
-                    date: formatDate(new Date(entry.expires_at)),
-                  })}
-                  {entry.last_backup
-                    ? ` · ${t('recentlyDeleted.withBackup')}`
-                    : ''}
-                </p>
-              </div>
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={restore.isPending}
-                onClick={() => {
-                  restore.mutate(entry, {
-                    onSuccess: () => {
-                      toast.add({
-                        title: t('recentlyDeleted.restored', {
-                          name: entry.name,
-                        }),
-                        type: 'success',
-                      })
-                    },
-                    onError: (err) => {
-                      toast.add({
-                        title: t('recentlyDeleted.restoreFailed', {
-                          name: entry.name,
-                          message: err.message,
-                        }),
-                        type: 'error',
-                      })
-                    },
-                  })
-                }}
-              >
-                {restore.isPending
-                  ? t('recentlyDeleted.restoring')
-                  : t('recentlyDeleted.restore')}
-              </Button>
-              {entry.kind === 'app' ? (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setPurging(entry.name)}
-                >
-                  {t('recentlyDeleted.purge')}
-                </Button>
-              ) : null}
-            </li>
-          ))}
+          {data.slice(0, SHOWN).map(renderRow)}
         </ul>
+        {data.length > SHOWN ? (
+          <Button
+            size="sm"
+            variant="ghost"
+            className="mt-2"
+            onClick={() => setAllOpen(true)}
+          >
+            {t('recentlyDeleted.showAll', { count: data.length })}
+          </Button>
+        ) : null}
+        <Dialog open={allOpen} onOpenChange={setAllOpen}>
+          <DialogContent className="sm:max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>{t('recentlyDeleted.title')}</DialogTitle>
+            </DialogHeader>
+            <ul
+              aria-label={t('recentlyDeleted.tableLabel')}
+              className="max-h-[60vh] divide-y divide-border overflow-y-auto"
+            >
+              {data.map(renderRow)}
+            </ul>
+          </DialogContent>
+        </Dialog>
         <ConfirmDialog
           open={purging !== null}
           onOpenChange={(open) => {

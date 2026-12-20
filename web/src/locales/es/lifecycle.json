@@ -17,6 +17,7 @@
     "purgeTitle": "¿Purgar {{name}} ahora?",
     "purgeBody": "Esto termina el plazo para deshacer. La configuración guardada, los valores secretos retenidos y el historial conservado se borran y el nombre queda libre. Después no se puede restaurar.",
     "withBackup": "Última copia conservada",
+    "showAll": "Ver las {{count}}",
     "tableLabel": "Aplicaciones y bases de datos eliminadas recientemente",
     "columns": {
       "name": "Nombre",
