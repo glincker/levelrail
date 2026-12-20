@@ -229,7 +229,7 @@ export function OverviewPage({
             isStatic={isStatic}
           />
         ) : null}
-        <div className="grid grid-cols-1 items-start gap-6 *:min-w-0 @2xl:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-6 *:min-w-0">
           <ActivityTimeline
             app={app}
             attempts={attempts}
@@ -373,9 +373,6 @@ export function OverviewPage({
             attempts={attempts}
             appDown={appIsDown(conditions, serverOutcome)}
           />
-          {main.map((id) => (
-            <Fragment key={id}>{sections[id]}</Fragment>
-          ))}
         </div>
         <div className="min-w-0 space-y-3 @2xl:sticky @2xl:top-4 @2xl:max-h-[calc(100dvh-2rem)] @2xl:overflow-y-auto">
           {preview}
@@ -385,6 +382,9 @@ export function OverviewPage({
           </Suspense>
         </div>
       </div>
+      {main.map((id) => (
+        <Fragment key={id}>{sections[id]}</Fragment>
+      ))}
       {sheet}
     </div>
   )

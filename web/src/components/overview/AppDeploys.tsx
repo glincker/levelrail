@@ -149,7 +149,7 @@ export function AppDeploys({
                 </TableCell>
                 <TableCell>
                   <span
-                    className="block max-w-24 truncate text-xs @md:max-w-56"
+                    className="block max-w-20 truncate text-xs @md:max-w-56"
                     title={a.commit_message?.split('\n')[0]}
                   >
                     {rowView(a, appDown).showLive ? (
