@@ -281,9 +281,15 @@ function StartView({
           return (
             <div
               key={seg.ids.join('-')}
+              data-segment={seg.packed ? 'packed' : 'single'}
               className={cn(
+                'not-has-[>*:not(:empty)]:hidden',
+                // Margins on the cards plus a negative tail keep hidden cards from leaving a stray gap.
                 seg.packed &&
-                  '@4xl:columns-2 @4xl:gap-4 @4xl:has-[[data-quiet]]:columns-1',
+                  'flex flex-col gap-4 @4xl:block @4xl:-mb-4 @4xl:gap-4',
+                seg.packed &&
+                  seg.ids.length > 1 &&
+                  '@4xl:columns-2 @4xl:has-[[data-quiet]]:columns-1',
               )}
             >
               {seg.ids.map((id, i) => (
@@ -291,7 +297,7 @@ function StartView({
                   key={id}
                   className={cn(
                     'min-w-0 space-y-2 empty:hidden',
-                    seg.packed && 'mb-4 break-inside-avoid last:mb-0',
+                    seg.packed && '@4xl:mb-4 @4xl:break-inside-avoid',
                   )}
                 >
                   {frame(id, start + i)}
