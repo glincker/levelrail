@@ -22,7 +22,7 @@ func registerPromoteTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "promote_app",
-		Description: "Redeploy a sibling app (target, or the destination environment's only app) with this app's image. Async. Protected destinations need confirm and approve_deploy_approval.",
+		Description: "Redeploy a sibling app (target, or the destination environment's only app) with this app's image. Async. Protected destinations need confirm.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in promoteAppInput) (*mcp.CallToolResult, apiclient.DeployTriggerResult, error) {
 		result, err := client.PromoteApp(ctx, in.Name, apiclient.PromoteAppRequest{To: in.To, Target: in.Target, Confirm: in.Confirm, IncludeEnv: in.IncludeEnv, Force: in.Force})
 		if err != nil {

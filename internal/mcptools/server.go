@@ -36,6 +36,7 @@ func NewServerWithOptions(client *apiclient.Client, opts Options) (*mcp.Server, 
 	registerGitWritebackTools(server, client)
 	registerStackTools(server, client)
 	registerAppTimelineTools(server, client)
+	registerMapTools(server, client)
 	registerBulkAppTools(server, client)
 	registerDatabaseTools(server, client)
 	registerDatabaseAccessTools(server, client)
