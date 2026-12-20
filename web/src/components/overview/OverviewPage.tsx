@@ -377,7 +377,7 @@ export function OverviewPage({
             <Fragment key={id}>{sections[id]}</Fragment>
           ))}
         </div>
-        <div className="min-w-0 space-y-3 @2xl:sticky @2xl:top-4">
+        <div className="min-w-0 space-y-3 @2xl:sticky @2xl:top-4 @2xl:max-h-[calc(100dvh-2rem)] @2xl:overflow-y-auto">
           {preview}
           {sections.access}
           <Suspense fallback={null}>
