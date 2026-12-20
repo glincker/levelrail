@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/alerting"
@@ -25,6 +26,10 @@ var _ plugin.Containers = (*docker.Client)(nil)
 func setupPlugins(ctx context.Context, logger *slog.Logger, b *brand.Brand, db *store.DB, client *docker.Client, dataDir string) *plugin.Manager {
 	if !experimental.Enabled(experimental.Plugins) || client == nil {
 		return nil
+	}
+	// The Docker guard only accepts absolute plugin paths, so a relative data dir would block every start.
+	if abs, err := filepath.Abs(dataDir); err == nil {
+		dataDir = abs
 	}
 	cfg := plugin.ConfigFromEnv(b.ShortName, dataDir, os.LookupEnv)
 	cfg.UID, cfg.GID = os.Getuid(), os.Getgid()

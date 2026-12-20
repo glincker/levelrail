@@ -3,7 +3,9 @@ package provision
 import (
 	"context"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"net"
@@ -164,7 +166,10 @@ func (l *Linode) ListSizes(ctx context.Context, region string) ([]Size, error) {
 func linodeTag(provisionID string) string {
 	t := "lr-prov-" + linodeLabelBad.ReplaceAllString(provisionID, "-")
 	if len(t) > linodeMaxTag {
-		t = t[:linodeMaxTag]
+		// A short digest of the full id keeps two long ids with one prefix apart.
+		sum := sha256.Sum256([]byte(provisionID))
+		suffix := "-" + hex.EncodeToString(sum[:4])
+		t = t[:linodeMaxTag-len(suffix)] + suffix
 	}
 	return t
 }

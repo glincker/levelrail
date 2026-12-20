@@ -231,3 +231,17 @@ func TestLinodeLabel_EmptyFallsBackToDefault(t *testing.T) {
 		t.Errorf("label = %q", got)
 	}
 }
+
+func TestLinodeTag_LongIDsSharingAPrefixStayDistinctAndWithinLimit(t *testing.T) {
+	prefix := strings.Repeat("a", 60)
+	a, b := linodeTag(prefix+"-one"), linodeTag(prefix+"-two")
+	if a == b {
+		t.Fatalf("tags collide: %q", a)
+	}
+	if len(a) > linodeMaxTag || len(b) > linodeMaxTag {
+		t.Fatalf("tag over %d chars: %q %q", linodeMaxTag, a, b)
+	}
+	if got := linodeTag("short-id"); got != "lr-prov-short-id" {
+		t.Fatalf("short ids stay readable: %q", got)
+	}
+}
