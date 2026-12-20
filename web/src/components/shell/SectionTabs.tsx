@@ -29,7 +29,7 @@ export function SectionTabs({
   )
   const shown = items.map((_, i) => visible === null || visible.has(i))
   return (
-    <div ref={hostRef} className="relative min-w-0">
+    <div ref={hostRef} className="relative w-full min-w-0 flex-1">
       <nav
         aria-label={ariaLabel}
         data-slot="section-tabs"
@@ -43,13 +43,16 @@ export function SectionTabs({
               aria-current={item.active ? 'page' : undefined}
               className={cn(
                 TAB_CLASS,
+                item.active && 'min-w-0 shrink',
                 '-mb-px outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/60',
                 item.active
                   ? 'border-state-active-bar text-foreground'
                   : 'border-transparent text-muted-foreground hover:text-foreground',
               )}
             >
-              {item.label}
+              <span className="truncate" title={item.label}>
+                {item.label}
+              </span>
             </Link>
           ) : null,
         )}

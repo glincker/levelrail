@@ -54,6 +54,8 @@ export function useOverflowTabs(signature: string, activeIndex: number) {
     if (!host || typeof ResizeObserver === 'undefined') return
     const ro = new ResizeObserver(compute)
     ro.observe(host)
+    // Web fonts change tab widths after first paint.
+    void document.fonts?.ready.then(compute)
     return () => {
       ro.disconnect()
     }

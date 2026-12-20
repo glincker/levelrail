@@ -52,12 +52,14 @@ export function AppTabStrip({ name }: { name: string }) {
       <span aria-hidden="true" className="inline-flex shrink-0 [&_svg]:size-4">
         {item.icon}
       </span>
-      {t(`appTabs.items.${item.slug}`, { defaultValue: item.label })}
+      <span className="truncate">
+        {t(`appTabs.items.${item.slug}`, { defaultValue: item.label })}
+      </span>
       {item.beta ? <BetaBadge /> : null}
     </>
   )
   const { hostRef, measureRef, visible } = useOverflowTabs(
-    `${current?.id ?? ''}|${items.map((i) => i.id).join('|')}`,
+    `${current?.id ?? ''}|${items.map((i) => t(`appTabs.items.${i.slug}`, { defaultValue: i.label })).join('|')}`,
     items.findIndex((i) => i.slug === tabs.activeSlug),
   )
   const shown = items.map((_, i) => visible === null || visible.has(i))
@@ -134,6 +136,7 @@ export function AppTabStrip({ name }: { name: string }) {
                     aria-current={active ? 'page' : undefined}
                     className={cn(
                       TAB_CLASS,
+                      active && 'min-w-0 shrink',
                       '-mb-px transition-colors',
                       FOCUS,
                       active
