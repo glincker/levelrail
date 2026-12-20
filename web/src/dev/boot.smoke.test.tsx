@@ -177,4 +177,22 @@ describe.skipIf(!routeTree)('scenario boot', () => {
     expect(unmockedReads().join(' ')).toBe('')
     expect(run.logged.join(' | ')).toBe('')
   })
+
+  // The empty scenario has no app to open; its routes are covered above.
+  it.each(['single', 'stress'] as const)(
+    'mounts an app overview from %s fixtures without unmocked reads',
+    async (scenario) => {
+      const name = buildScenario(scenario).apps[0]?.name ?? ''
+      const run = await bootRoute(
+        scenario,
+        '/apps/:app/overview',
+        name,
+        OVERVIEW_SETTLE_MS,
+      )
+      restore = run.restore
+      expect(run.view.queryByText('Something went wrong')).toBeNull()
+      expect(unmockedReads().join(' ')).toBe('')
+      expect(run.logged.join(' | ')).toBe('')
+    },
+  )
 })

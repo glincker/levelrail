@@ -210,6 +210,11 @@ function richData(): ScenarioData {
       pick(APP_STATES, i),
     )
   })
+  const storefront = apps[0]
+  if (storefront) {
+    storefront.status = { label: 'Running', variant: 'success' }
+    storefront.summary = { ready: 'true', last_deploy_at: ago(minutes(8)) }
+  }
   const databases = ENGINES.map(([engine, version], i) =>
     makeDatabase(`${engine}-${i + 1}`, engine, version, {
       node_id: pick(nodes.slice(0, 5), i).node.id,
@@ -235,6 +240,13 @@ function richData(): ScenarioData {
       minutes(8 + i * 41),
     ),
   )
+  if (storefront) {
+    deployments.unshift(
+      makeDeploy('storefront-0003', storefront.name, 'ready', hours(8)),
+      makeDeploy('storefront-0002', storefront.name, 'ready', hours(30)),
+      makeDeploy('storefront-0001', storefront.name, 'failed', hours(72)),
+    )
+  }
   const accounts = ['hetzner', 'digitalocean', 'aws'].map((p, i) =>
     makeCloudAccount(`ca-${i + 1}`, p),
   )

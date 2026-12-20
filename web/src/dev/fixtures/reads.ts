@@ -1,6 +1,7 @@
 // DEV only: typed bodies for the shell and page reads that need no per scenario data.
 import type { AccountAppearanceBody } from './readTypes'
 import type { AppsSummary } from '../../queries/appPages'
+import type { BackupCoverage } from '../../types/backupCoverage'
 import type { AppMetricsSummary } from '../../types/appsMetrics'
 import type { ChangelogResponse } from '../../queries/changelog'
 import type { DockerHealth } from '../../queries/dockerIntegration'
@@ -54,6 +55,18 @@ import type {
   SloSummary,
 } from '../../queries/fleetSummaries'
 import type { ScenarioData } from './scenarios'
+import type { ZonesView } from '../../types/placementDecision'
+import type { NodeDomains } from '../../types/nodeOnboarding'
+import { takeChosenLanguage } from '../../lib/languages'
+import type { ProviderCapabilities } from '../../lib/providerCapabilities'
+import type { UptimeReportRow } from '../../queries/statusUptime'
+import type { AutoStatus } from '../../queries/upgradeSchedule'
+import type { Connection, CatalogEntry } from '../../types/connections'
+import type { NetworkShare } from '../../types/networkShare'
+import type { HealthPresetCatalog } from '../../queries/healthPresets'
+import type { VolumeUsage } from '../../queries/volumeUsage'
+import type { BuildCacheSetting } from '../../types/storage'
+import type { GitProviderStatus } from '../../types/gitProviders'
 
 // Marks a path no fixture covers, since undefined is not a body either.
 export const NO_FIXTURE = Symbol('no-fixture')
@@ -114,12 +127,42 @@ const INBOX_PREFS: InboxPrefs = {
 
 const SIGN_IN: SignInRequests = { codes: [], approvals: [] }
 
-const PREFS: Preferences = {
-  timezone: 'UTC',
-  language: 'en',
-  theme: '',
-  landing_page: '',
-  gravatar: false,
+function preferences(): Preferences {
+  return {
+    timezone: 'UTC',
+    language: takeChosenLanguage() || 'en',
+    theme: '',
+    landing_page: '',
+    gravatar: false,
+  }
+}
+
+const ZONES: ZonesView = { zones: [], nodes: [], labeled: false }
+const NODE_DOMAINS: NodeDomains = {
+  providers: [],
+  regions: [],
+  zones: [],
+  unlabeled_nodes: 0,
+  total_nodes: 0,
+  risks: [],
+}
+
+const BACKUP_COVERAGE: BackupCoverage = {
+  summary: {
+    total: 0,
+    protected: 0,
+    verified: 0,
+    unverified: 0,
+    never_ran: 0,
+    failing: 0,
+    unprotected: 0,
+    scratch: 0,
+    storage_bytes: 0,
+  },
+  resources: [],
+  targets: [],
+  defaults: { schedule: '0 3 * * *', retain: 7, retain_days: 30 },
+  encryption: { enabled: false, key_stored_off_box: false },
 }
 
 const CREDENTIALS: MyCredentials = { sessions: [], tokens: [] }
@@ -309,6 +352,34 @@ const SLO_SUMMARY: SloSummary = {
   worst: [],
 }
 const CLOUD_SUMMARY: CloudSummary = { total: 0, providers: [], accounts: [] }
+const EMPTY_CONNECTIONS: Connection[] = []
+const EMPTY_CATALOG: CatalogEntry[] = []
+const EMPTY_SHARES: NetworkShare[] = []
+const HEALTH_PRESETS: HealthPresetCatalog = {
+  presets: [],
+  readiness: { interval_seconds: 10, timeout_seconds: 2, failures: 3 },
+  liveness: { interval_seconds: 10, timeout_seconds: 2, failures: 3 },
+}
+const EMPTY_CAPABILITIES: ProviderCapabilities = {
+  provider: '',
+  account_id: '',
+  method: '',
+  checked_at: NOW,
+  cached: true,
+  capabilities: [],
+}
+const EMPTY_UPTIME: { month: string; rows: UptimeReportRow[] } = {
+  month: NOW.slice(0, 7),
+  rows: [],
+}
+const AUTO_STATUS: AutoStatus = {
+  state: 'off',
+  can_apply: false,
+  check_failures: 0,
+}
+const EMPTY_CACHE: BuildCacheSetting[] = []
+const EMPTY_GIT_PROVIDERS: GitProviderStatus[] = []
+const EMPTY_VOLUME_USAGE: VolumeUsage[] = []
 
 const RESOURCES: ConsoleList = { items: [], total: 0, counts: {} }
 const SLEEP: SleepFleet = {
@@ -383,7 +454,7 @@ const PUBLISH_LOCK: PublishLock = { locked: false, held_builds: [] }
 const ABSENT = [
   /^\/api\/v1\/system\/proxy-integration$/,
   /^\/api\/v1\/apps\/[^/]+\/(edge|git-source|pending-changes|template-upgrade|resource-recommendation|sleep|status|metrics|requests|labels|health-score|health-explain|failure-context)$/,
-  /^\/api\/v1\/(updates\/auto|usage\/report|backups\/coverage|go-live\/status)$/,
+  /^\/api\/v1\/usage\/report$/,
   /^\/api\/v1\/diagnose\//,
   /^\/api\/v1\/apps\/[^/]+\/(analysis\/reports|cache|cloudflare|jobs|notes|preview|preview\/history|previews|releases|visitors|vitals)$/,
   /^\/api\/v1\/apps\/[^/]+\/domains\/[^/]+\/check$/,
@@ -402,7 +473,8 @@ function scopedRead(path: string): unknown {
   const tail = m[3] ?? ''
   if (m[1] === 'databases')
     return tail === 'growth' ? databaseGrowth(name) : NO_FIXTURE
-  if (m[1] === 'projects') return tail === 'environments' ? [] : NO_FIXTURE
+  if (m[1] === 'projects')
+    return tail === 'environments' || tail === 'env' ? [] : NO_FIXTURE
   const domain = /^domains\/([^/]+)\/search-visibility$/.exec(tail)
   if (domain) {
     const body: DomainSearchVisibility = {
@@ -510,7 +582,11 @@ export function staticRead(data: ScenarioData, path: string): unknown {
     case '/api/v1/auth/sign-in-requests':
       return SIGN_IN
     case '/api/v1/auth/preferences':
-      return PREFS
+      return preferences()
+    case '/api/v1/nodes/zones':
+      return ZONES
+    case '/api/v1/nodes/domains':
+      return NODE_DOMAINS
     case '/api/v1/auth/my-credentials':
       return CREDENTIALS
     case '/api/v1/auth/2fa':
@@ -612,6 +688,36 @@ export function staticRead(data: ScenarioData, path: string): unknown {
       return CLOUD_SUMMARY
     case '/api/v1/usage/summary':
       return USAGE_SUMMARY
+    case '/api/v1/build-cache':
+      return EMPTY_CACHE
+    case '/api/v1/connections':
+      return { connections: EMPTY_CONNECTIONS }
+    case '/api/v1/connections/catalog':
+      return { catalog: EMPTY_CATALOG }
+    case '/api/v1/git-providers':
+      return EMPTY_GIT_PROVIDERS
+    case '/api/v1/health-presets':
+      return HEALTH_PRESETS
+    case '/api/v1/logs/queries':
+      return []
+    case '/api/v1/network-shares':
+      return EMPTY_SHARES
+    case '/api/v1/node-providers/aws/capabilities':
+    case '/api/v1/node-providers/digitalocean/capabilities':
+    case '/api/v1/node-providers/hetzner/capabilities':
+      return { ...EMPTY_CAPABILITIES, provider: path.split('/')[4] ?? '' }
+    case '/api/v1/status-page/uptime-report':
+      return EMPTY_UPTIME
+    case '/api/v1/storage/volume-usage':
+      return EMPTY_VOLUME_USAGE
+    case '/api/v1/updates/auto':
+      return AUTO_STATUS
+    case '/api/v1/backups/coverage':
+      return BACKUP_COVERAGE
+    case '/api/v1/go-live/status':
+      return { domains: [] }
+    case '/api/v1/shell/live':
+      return { version: SELF_VERSION, entries: [] }
     case '/api/v1/resources':
       return RESOURCES
     default:
