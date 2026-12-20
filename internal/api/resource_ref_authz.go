@@ -242,6 +242,9 @@ func (rt *Router) environmentRefAllowed(ctx context.Context, c *refCaller, abili
 		if role == "" {
 			return false, nil
 		}
+		if rt.protectedEnvDenied(ctx, role, ability, id) {
+			return false, nil
+		}
 		abilities = capAbilities(abilities, owner.TeamID, role)
 	}
 	if !c.visLoaded {

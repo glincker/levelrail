@@ -164,6 +164,7 @@ func (rt *Router) withTeamGate(required string, next http.HandlerFunc) http.Hand
 
 const (
 	msgInstanceOnly   = "this is an instance wide action; ask an instance admin, or switch to a team you can manage"
+	msgProtectedEnv   = "protected environments can only be changed or deleted by a team admin or owner"
 	msgTeamRoleTooLow = "your team role does not allow this; ask a team admin or owner"
 )
 
@@ -211,6 +212,9 @@ func (rt *Router) teamRouteDecision(r *http.Request, scope *teamScope, required 
 		}
 		if !hasAbility(capAbilities(abilities, owner.TeamID, role), required) {
 			return http.StatusForbidden, msgTeamRoleTooLow, nil
+		}
+		if p.kind == "environment" && rt.protectedEnvDenied(r.Context(), role, required, r.PathValue("id")) {
+			return http.StatusForbidden, msgProtectedEnv, nil
 		}
 		if p.kind == "team" && r.Method == http.MethodDelete && path == p.prefix && role != store.TeamRoleOwner {
 			return http.StatusForbidden, "only a team owner can delete the team", nil
@@ -344,4 +348,17 @@ func (rt *Router) ownerOfObject(ctx context.Context, kind, id string) (store.Res
 		return db.TeamOfEnvironment(ctx, id)
 	}
 	return store.ResourceOwner{TeamID: id}, nil
+}
+
+// protectedEnvDenied applies the protection rule to the environment object
+// itself, so a developer cannot unprotect or delete it to escape the rule.
+func (rt *Router) protectedEnvDenied(ctx context.Context, role, ability, id string) bool {
+	if rt.environments == nil {
+		return false
+	}
+	env, err := rt.environments.GetEnvironment(ctx, id)
+	if err != nil {
+		return false
+	}
+	return protectedDenied(role, ability, &store.EnvironmentRef{ID: id, Protected: env.Protected})
 }

@@ -143471,7 +143471,7 @@
     },
     "/api/v1/environments/{id}": {
       "delete": {
-        "description": "Requires the `write` ability.",
+        "description": "Protected environments need write:sensitive and, in a team, an admin or owner.\n\nRequires the `write` ability.",
         "operationId": "handleDeleteEnvironment",
         "parameters": [
           {
@@ -143550,14 +143550,14 @@
             ]
           }
         ],
-        "summary": "Delete Environment",
+        "summary": "Protected environments need write:sensitive and, in a team, an admin or owner.",
         "tags": [
           "Projects / Organizations / Environments"
         ],
         "x-required-ability": "write"
       },
       "patch": {
-        "description": "Requires the `write` ability.",
+        "description": "Protected environments need write:sensitive and, in a team, an admin or owner.\n\nRequires the `write` ability.",
         "operationId": "handleUpdateEnvironment",
         "parameters": [
           {
@@ -143647,7 +143647,7 @@
             ]
           }
         ],
-        "summary": "Update Environment",
+        "summary": "Protected environments need write:sensitive and, in a team, an admin or owner.",
         "tags": [
           "Projects / Organizations / Environments"
         ],

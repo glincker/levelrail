@@ -247,3 +247,49 @@ func TestTeamAccess_ProtectedEnvironmentNeedsAdmin(t *testing.T) {
 		t.Errorf("admin decides approval = %d %s, want allowed past the gate", code, body)
 	}
 }
+
+// TestTeamAccess_ProtectedEnvironmentObjectNeedsAdmin: a developer already holds
+// write:sensitive, so the protection rule must also cover the environment itself.
+func TestTeamAccess_ProtectedEnvironmentObjectNeedsAdmin(t *testing.T) {
+	f := newTeamFixture(t)
+	dev, admin := withCookie(f.cookies[store.TeamRoleDeveloper]), withCookie(f.cookies[store.TeamRoleAdmin])
+	path := "/api/v1/environments/" + envA
+	// Unprotected: a developer still manages the environment (no behaviour change).
+	if code, body := teamDo(t, f.rt, http.MethodPatch, path, `{"protected":false}`, dev); code == http.StatusForbidden || code == http.StatusNotFound {
+		t.Fatalf("developer PATCH unprotected env = %d %s, want allowed past the gate", code, body)
+	}
+	protected := true
+	if err := f.db.UpdateEnvironment(context.Background(), envA, store.EnvironmentPatch{Protected: &protected}); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct{ method, path, body string }{
+		{http.MethodPatch, path, `{"protected":false}`},
+		{http.MethodDelete, path, ""},
+		{http.MethodPut, path + "/defaults", `{}`},
+	} {
+		if code, _ := teamDo(t, f.rt, c.method, c.path, c.body, dev); code != http.StatusForbidden {
+			t.Errorf("developer %s %s in protected env = %d, want 403", c.method, c.path, code)
+		}
+	}
+	if code, body := teamDo(t, f.rt, http.MethodPatch, path, `{"protected":false}`, admin); code != http.StatusOK {
+		t.Errorf("admin unprotect = %d %s, want 200", code, body)
+	}
+	if err := f.db.UpdateEnvironment(context.Background(), envA, store.EnvironmentPatch{Protected: &protected}); err != nil {
+		t.Fatal(err)
+	}
+	// Token tier: write alone is refused on a protected env, write:sensitive passes.
+	owner := f.members[store.TeamRoleOwner].ID
+	for id, abilities := range map[string][]string{"tok_plain": {AbilityWrite}, "tok_sens": {AbilityWrite, AbilityWriteSensitive}} {
+		plain := "env-secret-" + id
+		if err := f.db.SaveAPIToken(context.Background(), store.APIToken{ID: id, Name: id, TokenHash: hashToken(plain), Abilities: abilities, OwnerUserID: owner}); err != nil {
+			t.Fatal(err)
+		}
+		code, body := teamDo(t, f.rt, http.MethodDelete, path+"?cascade=true", "", func(r *http.Request) { r.Header.Set("Authorization", "Bearer "+plain) })
+		if id == "tok_plain" && code != http.StatusForbidden {
+			t.Errorf("write token delete protected env = %d %s, want 403", code, body)
+		}
+		if id == "tok_sens" && (code == http.StatusForbidden || code == http.StatusNotFound) {
+			t.Errorf("write:sensitive token delete protected env = %d %s, want allowed", code, body)
+		}
+	}
+}

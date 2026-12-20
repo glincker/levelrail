@@ -17,7 +17,7 @@ export function createResources(op: Bind) {
       copyEnvironmentEnv: op("handleCopyEnvironmentEnv"),
       /** Create Global Environment Requires `write`. POST /api/v1/environments */
       createGlobalEnvironment: op("handleCreateGlobalEnvironment"),
-      /** Delete Environment Requires `write`. DELETE /api/v1/environments/{id} */
+      /** Protected environments need write:sensitive and, in a team, an admin or owner. Requires `write`. DELETE /api/v1/environments/{id} */
       deleteEnvironment: op("handleDeleteEnvironment"),
       /** Delete Environment Defaults Requires `write`. DELETE /api/v1/environments/{id}/defaults */
       deleteEnvironmentDefaults: op("handleDeleteEnvironmentDefaults"),
@@ -57,7 +57,7 @@ export function createResources(op: Bind) {
       setQuota: op("handleSetQuota"),
       /** Restores each app's previous image from one recorded promotion, with dry_run returning the per-app plan. Requires `deploy`. POST /api/v1/environments/{id}/promotions/{promotionId}/undo */
       undoEnvironmentPromotion: op("handleUndoEnvironmentPromotion"),
-      /** Update Environment Requires `write`. PATCH /api/v1/environments/{id} */
+      /** Protected environments need write:sensitive and, in a team, an admin or owner. Requires `write`. PATCH /api/v1/environments/{id} */
       updateEnvironment: op("handleUpdateEnvironment"),
     },
     deploys: {
