@@ -3,7 +3,11 @@ import { createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { toast } from '@/components/ui/toast'
 import { createScenarioFetch } from './interceptor'
-import { installWebSocketGuard, installXhrGuard } from './guards'
+import {
+  installEventSourceGuard,
+  installWebSocketGuard,
+  installXhrGuard,
+} from './guards'
 import { buildScenario } from './fixtures/scenarios'
 import { resolveScenario } from './state'
 import { DevToolbar } from './toolbar/DevToolbar'
@@ -53,6 +57,7 @@ export function installDev(): void {
     })
     installXhrGuard(onMutation)
     installWebSocketGuard()
+    installEventSourceGuard()
   }
   // Waits for the body so the handle exists before the app's first paint settles.
   if (document.body) mountToolbar(scenario)

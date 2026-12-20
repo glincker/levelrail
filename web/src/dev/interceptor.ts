@@ -4,6 +4,7 @@ import type {
   DeploymentListPage,
   DeploymentsSummary,
 } from '../types/deployment'
+import type { Brand } from '../types/brand'
 import type { SessionInfo } from '../queries/security'
 import type { ScenarioData, ScenarioName } from './fixtures/scenarios'
 
@@ -24,6 +25,21 @@ export interface InterceptorOptions {
 const LATENCY_MIN_MS = 1000
 const LATENCY_SPAN_MS = 2000
 const DEPLOY_PAGE_MAX = 100
+
+// Static product identity so the root loader boots in every scenario.
+const BRAND: Brand = {
+  Name: 'Levelrail',
+  ShortName: 'Levelrail',
+  BinaryName: 'levelrail',
+  Domain: 'example.com',
+  SupportURL: 'https://example.com/support',
+  PrimaryColor: 'oklch(0.62 0.19 260)',
+  PrimaryColorDark: 'oklch(0.72 0.17 260)',
+  LogoSVG: '',
+  DocsURL: 'https://example.com/docs',
+  DiscussionsURL: 'https://example.com/discuss',
+  RepoURL: 'https://example.com/repo',
+}
 
 const SESSION: SessionInfo = {
   username: 'dana',
@@ -114,6 +130,7 @@ export function answerGet(data: ScenarioData, url: URL): Response | null {
   const q = url.searchParams
 
   if (path === '/api/v1/auth/session') return json(SESSION)
+  if (path === '/api/v1/brand') return json(BRAND)
   // Forces the per-endpoint calls, which the fixtures below answer.
   if (
     path === '/api/v1/shell' ||

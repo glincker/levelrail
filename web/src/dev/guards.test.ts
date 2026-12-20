@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { installWebSocketGuard, installXhrGuard } from './guards'
+import {
+  installEventSourceGuard,
+  installWebSocketGuard,
+  installXhrGuard,
+} from './guards'
 
 describe('transport guards', () => {
   const undo: Array<() => void> = []
@@ -27,5 +31,18 @@ describe('transport guards', () => {
           `ws://${window.location.host}/api/v1/apps/x/terminal`,
         ),
     ).toThrow(/disabled/)
+  })
+
+  it('refuses API event streams', () => {
+    class Fake {}
+    const real = window.EventSource
+    window.EventSource = Fake as unknown as typeof EventSource
+    undo.push(() => {
+      window.EventSource = real
+    })
+    undo.push(installEventSourceGuard())
+    expect(() => new window.EventSource('/api/v1/apps/x/events')).toThrow(
+      /disabled/,
+    )
   })
 })

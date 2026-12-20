@@ -96,6 +96,27 @@ describe('scenario fetch', () => {
   })
 })
 
+describe('brand', () => {
+  it.each([
+    'empty',
+    'single',
+    'rich',
+    'stress',
+    'slow',
+    'error',
+    'loading',
+  ] as const)('answers 200 for %s', async (name) => {
+    const { fetchLike } = setup(name, { sleep: () => Promise.resolve() })
+    const ctl = new AbortController()
+    const res = fetchLike('/api/v1/brand', { signal: ctl.signal })
+    const out = await res
+    expect(out.status).toBe(200)
+    expect(
+      ((await out.json()) as { PrimaryColor: string }).PrimaryColor,
+    ).not.toBe('')
+  })
+})
+
 describe('factories', () => {
   it('build typed rows with relative timestamps', () => {
     const app = makeApp('web', {}, 'failed')

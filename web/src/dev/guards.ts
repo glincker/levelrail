@@ -48,16 +48,21 @@ export function installXhrGuard(
     const hit = meta.get(this)
     if (!hit) return realSend.call(this, body)
     onMutation(hit.method, hit.path)
+    const parsed = this.responseType === 'json' ? {} : '{}'
     const fake = {
       readyState: 4,
       status: 200,
       statusText: 'OK',
-      responseText: '{}',
-      response: '{}',
+      responseText:
+        this.responseType === '' || this.responseType === 'text' ? '{}' : '',
+      response: parsed,
     }
-    for (const [k, v] of Object.entries(fake))
+    for (const [k, v] of Object.entries(fake)) {
       Object.defineProperty(this, k, { value: v, configurable: true })
+    }
     queueMicrotask(() => {
+      for (const type of ['load', 'loadend'])
+        this.upload.dispatchEvent(new Event(type))
       for (const type of ['readystatechange', 'load', 'loadend'])
         this.dispatchEvent(new Event(type))
     })
@@ -85,5 +90,24 @@ export function installWebSocketGuard(): () => void {
   })
   return () => {
     window.WebSocket = Real
+  }
+}
+
+// Refuses API event streams in a scenario; the same host check as the socket guard.
+export function installEventSourceGuard(): () => void {
+  const Real = window.EventSource
+  window.EventSource = new Proxy(Real, {
+    construct(target, args: [string | URL, EventSourceInit?]) {
+      if (apiPath(args[0])) {
+        throw new DOMException(
+          'EventSource to /api/v1 is disabled while a dev scenario is active',
+          'SecurityError',
+        )
+      }
+      return Reflect.construct(target, args)
+    },
+  })
+  return () => {
+    window.EventSource = Real
   }
 }
