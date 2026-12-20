@@ -1,5 +1,6 @@
 import type { DeployAttempt } from '../types/deployAttempt'
 import type { HealthExplainState } from '../types/healthExplain'
+import { isRollbackAttempt } from './deployHistorySummary'
 import { releaseLabel } from './releaseLabel'
 
 function envMinutes(raw: unknown, fallback: number): number {
@@ -12,6 +13,12 @@ export const ROLLBACK_OFFER_WINDOW_MS =
   envMinutes(import.meta.env.VITE_ROLLBACK_OFFER_WINDOW_MINUTES, 30) * 60_000
 
 const IN_PROGRESS = new Set(['running', 'queued', 'held', 'awaiting_approval'])
+
+// The wire type carries no environment field, so only trigger and image can filter.
+function sameRelease(a: DeployAttempt, b: DeployAttempt): boolean {
+  if (a.image_digest && b.image_digest) return a.image_digest === b.image_digest
+  return a.image === b.image
+}
 
 export interface RollbackOffer {
   /** Previous good deploy to return to. */
@@ -35,6 +42,8 @@ export function rollbackOffer(
   if (deploys.some((d) => IN_PROGRESS.has(d.status))) return null
   const latest = deploys[0]
   if (latest?.status !== 'succeeded' || !latest.finished_at) return null
+  // Already a rollback: going back again would hop to the release just left.
+  if (isRollbackAttempt(latest)) return null
   const age = now - new Date(latest.finished_at).getTime()
   if (!Number.isFinite(age) || age < 0 || age > windowMs) return null
   const previous = deploys
@@ -43,7 +52,9 @@ export function rollbackOffer(
       (d) =>
         d.status === 'succeeded' &&
         d.publish_state !== 'held' &&
-        d.id !== latest.id,
+        d.id !== latest.id &&
+        !isRollbackAttempt(d) &&
+        !sameRelease(d, latest),
     )
   if (!previous) return null
   return {

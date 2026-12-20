@@ -67,4 +67,36 @@ describe('rollbackOffer', () => {
     const failed = [attempt('d3', 'failed', 2), ...good]
     expect(rollbackOffer(awake, failed, 'failing', NOW)).toBeNull()
   })
+
+  it('stays quiet when the newest deploy is a rollback', () => {
+    const deploys = [
+      { ...attempt('r1', 'succeeded', 2), trigger: 'rollback' },
+      attempt('d2', 'succeeded', 20),
+      attempt('d1', 'succeeded', 600),
+    ]
+    expect(rollbackOffer(awake, deploys, 'failing', NOW)).toBeNull()
+  })
+
+  it('stays quiet when the newest deploy is an auto rollback', () => {
+    const deploys = [
+      { ...attempt('r1', 'succeeded', 2), source: 'auto_rollback' as const },
+      ...good,
+    ]
+    expect(rollbackOffer(awake, deploys, 'failing', NOW)).toBeNull()
+  })
+
+  it('skips a candidate running the same image or digest', () => {
+    const same = { ...attempt('d1', 'succeeded', 600), image: good[0]!.image }
+    expect(rollbackOffer(awake, [good[0]!, same], 'failing', NOW)).toBeNull()
+    const a = { ...good[0]!, image_digest: 'sha256:aa' }
+    const b = { ...attempt('d1', 'succeeded', 600), image_digest: 'sha256:aa' }
+    expect(rollbackOffer(awake, [a, b], 'failing', NOW)).toBeNull()
+  })
+
+  it('skips rollback candidates and falls back to a real earlier release', () => {
+    const rb = { ...attempt('r0', 'succeeded', 100), trigger: 'rollback' }
+    expect(rollbackOffer(awake, [good[0]!, rb], 'failing', NOW)).toBeNull()
+    const deploys = [good[0]!, rb, attempt('d0', 'succeeded', 900)]
+    expect(rollbackOffer(awake, deploys, 'failing', NOW)?.deployId).toBe('d0')
+  })
 })
