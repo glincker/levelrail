@@ -186,7 +186,10 @@ export function DeploymentRow({
         <span className="xl:w-24">
           <EnvPill d={d} />
         </span>
-        <span className="max-w-40 truncate font-medium text-foreground xl:w-32">
+        <span
+          className="max-w-40 truncate font-medium text-foreground xl:w-32"
+          title={d.app}
+        >
           {d.app}
         </span>
         <span className="flex items-center gap-1 font-mono xl:w-20">

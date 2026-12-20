@@ -43,7 +43,10 @@ export function CommitRow({
   return (
     <li className="flex items-center gap-3 py-2">
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">
+        <p
+          className="truncate text-sm font-medium"
+          title={commit.message || t('git.noMessage')}
+        >
           {commit.message || t('git.noMessage')}
         </p>
         <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">

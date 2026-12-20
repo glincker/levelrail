@@ -39,7 +39,9 @@ function CopyCell({
   const { copied, copy } = useCopyToClipboard()
   return (
     <span className="flex min-w-0 items-center gap-1">
-      <code className="truncate font-mono text-xs">{value}</code>
+      <code className="truncate font-mono text-xs" title={value}>
+        {value}
+      </code>
       <Button
         type="button"
         size="icon-sm"

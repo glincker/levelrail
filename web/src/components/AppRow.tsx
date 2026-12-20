@@ -63,6 +63,7 @@ export function AppRow({
           to="/apps/$name"
           params={{ name: app.name }}
           className="truncate text-sm font-medium text-foreground after:absolute after:inset-0"
+          title={app.name}
         >
           {app.name}
         </Link>

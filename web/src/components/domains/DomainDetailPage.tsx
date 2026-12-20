@@ -137,7 +137,10 @@ export function DomainDetailPage({
         )}
       >
         <div className="min-w-0">
-          <h1 className="truncate font-mono text-base font-semibold">
+          <h1
+            className="truncate font-mono text-base font-semibold"
+            title={domain}
+          >
             {domain}
           </h1>
           <p className="text-xs text-muted-foreground">

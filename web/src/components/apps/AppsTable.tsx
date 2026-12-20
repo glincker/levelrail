@@ -71,6 +71,7 @@ export function AppsTable({
                   to="/pages/$name"
                   params={{ name: app.name }}
                   className={`truncate text-sm font-medium text-foreground ${ROW_LINK_OVERLAY}`}
+                  title={app.name}
                 >
                   {app.name}
                 </Link>
@@ -79,6 +80,7 @@ export function AppsTable({
                   to="/apps/$name"
                   params={{ name: app.name }}
                   className={`truncate text-sm font-medium text-foreground ${ROW_LINK_OVERLAY}`}
+                  title={app.name}
                 >
                   {app.name}
                 </Link>
