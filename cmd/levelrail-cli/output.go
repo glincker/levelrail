@@ -49,6 +49,10 @@ func exitCodeForError(err error) int {
 	if errors.As(err, &valErr) {
 		return exitValidation
 	}
+	var partial *cascadePartialError
+	if errors.As(err, &partial) {
+		return exitAPIError
+	}
 	return exitNetwork
 }
 

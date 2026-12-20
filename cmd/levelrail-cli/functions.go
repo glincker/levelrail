@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/sleepbounds"
 )
 
 const functionsUsage = `Usage:
@@ -319,12 +320,13 @@ func preflightFunctionDeploy(ctx context.Context, client *Client, idle time.Dura
 			}
 		}
 	}
-	if fleet, err := client.ListSleepFleet(ctx); err == nil {
-		lim := fleet.IdleLimits
-		mins := int(idle / time.Minute)
-		if lim.MaxMinutes > 0 && (mins < lim.MinMinutes || mins > lim.MaxMinutes) {
-			return reportError(stdout, stderr, jsonOut, newValidationError("--idle must be between %dm and %dm on this server", lim.MinMinutes, lim.MaxMinutes))
-		}
+	// The server's own limits win when readable; otherwise the shared defaults apply.
+	lo, hi := sleepbounds.DefaultIdleMinMinutes, sleepbounds.DefaultIdleMaxMinutes
+	if fleet, err := client.ListSleepFleet(ctx); err == nil && fleet.IdleLimits.MaxMinutes > 0 {
+		lo, hi = fleet.IdleLimits.MinMinutes, fleet.IdleLimits.MaxMinutes
+	}
+	if mins := int(idle / time.Minute); mins < lo || mins > hi {
+		return reportError(stdout, stderr, jsonOut, newValidationError("--idle must be between %dm and %dm (got %s)", lo, hi, idle))
 	}
 	return exitOK
 }
