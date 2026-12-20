@@ -1,7 +1,11 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { ArrowRightGlassIcon, TerminalGlassIcon } from '@thesvg/ui-react'
+import {
+  ArrowRightGlassIcon,
+  ChevronDownGlassIcon,
+  TerminalGlassIcon,
+} from '@thesvg/ui-react'
 import { BrandIcon, isBrandIconName } from '@/components/BrandIcon'
 import { Badge } from '@/components/ui/badge'
 import { LiftCheck } from '@/components/ui/lift-check'
@@ -20,6 +24,9 @@ export type MethodChoice = 'ssh' | 'command' | CloudProviderId
 export type CloudProviderId = NodeProviderId
 
 const CLOUD_PROVIDERS = NODE_PROVIDER_IDS
+
+// Providers shown before the rest fold behind one row, so step 1 fits without scrolling.
+const VISIBLE_PROVIDERS = 4
 
 function nameKeyOf(id: CloudProviderId): string {
   return nodeProviderEntry(id)?.nameKey ?? id
@@ -190,10 +197,20 @@ export function AddNodeMethodList({
   onBuildMachine?: () => void
   onKubernetes: () => void
 }) {
-  const { t } = useTranslation(['settings', 'nodes'])
+  const { t } = useTranslation(['settings', 'nodes', 'common'])
   const ordered = [...CLOUD_PROVIDERS].sort(
     (a, b) => Number(connected.has(b)) - Number(connected.has(a)),
   )
+  const [expanded, setExpanded] = useState(false)
+  // A chosen provider past the fold keeps the list open so the selection is never hidden.
+  const chosenHidden =
+    choice !== null &&
+    choice !== 'ssh' &&
+    choice !== 'command' &&
+    ordered.indexOf(choice) >= VISIBLE_PROVIDERS
+  const shown =
+    expanded || chosenHidden ? ordered : ordered.slice(0, VISIBLE_PROVIDERS)
+  const folded = shown.length < ordered.length
 
   return (
     <div className="min-w-0 space-y-3 @container">
@@ -239,7 +256,7 @@ export function AddNodeMethodList({
         </Group>
       </div>
       <Group radio label={t('nodes:wizard.groups.cloud')}>
-        {ordered.map((id) => {
+        {shown.map((id) => {
           const name = t(nameKeyOf(id))
           const brand = nodeProviderBrand(id)
           if (connected.has(id)) {
@@ -288,6 +305,19 @@ export function AddNodeMethodList({
           )
         })}
       </Group>
+      {folded ? (
+        <button
+          type="button"
+          aria-expanded={false}
+          onClick={() => {
+            setExpanded(true)
+          }}
+          className="inline-flex min-h-8 items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-state-accent focus-visible:outline-none"
+        >
+          {t('common:appTabs.more')}
+          <ChevronDownGlassIcon aria-hidden="true" className="size-5" />
+        </button>
+      ) : null}
     </div>
   )
 }
