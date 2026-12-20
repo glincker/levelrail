@@ -61,7 +61,7 @@ export function AppsStatusChips({
               onChange(on ? null : bucket)
             }}
             className={cn(
-              'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 pointer-coarse:min-h-10 text-sm outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-(--glinr-accent-ring) motion-reduce:transition-none',
+              'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 max-sm:min-h-8 pointer-coarse:min-h-10 text-sm outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-(--glinr-accent-ring) motion-reduce:transition-none',
               on
                 ? 'border-state-accent bg-state-selected text-foreground'
                 : 'border-border text-muted-foreground hover:bg-muted/60 hover:text-foreground',

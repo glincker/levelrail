@@ -174,7 +174,7 @@ export function CertHubList({
                   onFilter(f)
                 }}
                 className={cn(
-                  'inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
+                  'inline-flex h-7 max-sm:min-h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
                   filter === f
                     ? 'border-state-accent bg-state-selected text-foreground'
                     : 'border-border text-muted-foreground hover:text-foreground',

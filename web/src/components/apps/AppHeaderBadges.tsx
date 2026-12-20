@@ -34,7 +34,7 @@ function Chip({
   variant?: 'muted' | 'destructive'
 }) {
   return (
-    <Badge variant={variant} title={label}>
+    <Badge variant={variant} title={label} className="max-sm:min-h-8">
       {icon}
       <span className="max-sm:sr-only">{children}</span>
     </Badge>
@@ -109,7 +109,11 @@ export function AppHeaderBadges({
       ) : null}
       {app.node_offline && app.node_id ? (
         <Link to="/nodes/$id" params={{ id: app.node_id }}>
-          <Badge variant="warning" title={t('badges.nodeOffline')}>
+          <Badge
+            variant="warning"
+            title={t('badges.nodeOffline')}
+            className="max-sm:min-h-8"
+          >
             <ServerGlassIcon size="1.4em" aria-hidden="true" />
             <span>
               {t('badges.nodeOffline')}

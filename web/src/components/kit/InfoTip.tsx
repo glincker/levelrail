@@ -68,7 +68,7 @@ export function InfoTip({
           closed.current = false
         }}
         className={cn(
-          'inline-flex shrink-0 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60',
+          'inline-flex max-sm:min-h-8 max-sm:min-w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60',
           compact ? 'size-4' : 'size-5',
         )}
       >

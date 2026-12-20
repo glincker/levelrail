@@ -535,7 +535,7 @@ export function DomainNameCell({
           target="_blank"
           rel="noreferrer noopener"
           aria-label={t('page.row.open', { domain: domain.domain })}
-          className="shrink-0 text-muted-foreground hover:text-foreground"
+          className="shrink-0 p-1.5 text-muted-foreground hover:text-foreground"
         >
           <ExternalLinkGlassIcon className="size-4.5" aria-hidden="true" />
         </a>

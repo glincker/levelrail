@@ -29,7 +29,9 @@ export function StatusPill({
         t.soft,
         t.border,
         t.text,
-        size === 'sm' ? 'h-5 px-2 text-xs' : 'h-6 px-2.5 text-xs',
+        size === 'sm'
+          ? 'h-5 px-2 text-xs max-sm:min-h-8'
+          : 'h-6 px-2.5 text-xs max-sm:min-h-8',
       )}
     >
       {icon ?? (
