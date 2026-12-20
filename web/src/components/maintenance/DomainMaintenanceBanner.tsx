@@ -75,9 +75,11 @@ function DomainRow({
     <Banner
       variant="warning"
       title={
-        enforced
-          ? t('domainBanner.title', { domain })
-          : t('domainBanner.titleNotEnforced', { domain })
+        <span title={line}>
+          {enforced
+            ? t('domainBanner.title', { domain })
+            : t('domainBanner.titleNotEnforced', { domain })}
+        </span>
       }
       action={
         <div className="flex items-center gap-2">
@@ -116,7 +118,7 @@ function DomainRow({
         </div>
       }
     >
-      <p className="truncate" title={line}>
+      <p className="truncate max-sm:sr-only" title={line}>
         {line}
       </p>
     </Banner>

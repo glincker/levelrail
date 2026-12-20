@@ -147,7 +147,11 @@ function ExportForm({
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      <div role="group" aria-label={t('formatLabel')} className="flex flex-wrap gap-2">
+      <div
+        role="group"
+        aria-label={t('formatLabel')}
+        className="flex flex-wrap gap-2"
+      >
         {FORMATS.map((f) => (
           <FormatTile
             key={f}

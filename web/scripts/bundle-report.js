@@ -75,7 +75,9 @@ if (process.argv.includes('--headroom')) {
   const closest = ranked
     .filter(([name]) => budgets[name] !== undefined)
     .map(([name, size]) => ({ name, size, budget: budgets[name] }))
-    .sort((a, b) => (a.budget - a.size) / a.budget - (b.budget - b.size) / b.budget)
+    .sort(
+      (a, b) => (a.budget - a.size) / a.budget - (b.budget - b.size) / b.budget,
+    )
     .slice(0, HEADROOM_TOP_N)
   console.log('[bundle-report] chunks closest to their budget')
   for (const c of closest) {

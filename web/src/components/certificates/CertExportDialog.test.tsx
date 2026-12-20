@@ -90,10 +90,16 @@ describe('CertExportDialog', () => {
     mount()
     fireEvent.click(screen.getByRole('button', { name: /PFX/ }))
     const button = screen.getByRole('button', { name: 'Download' })
-    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'longenough1' } })
-    fireEvent.change(screen.getByLabelText('Type wild to confirm'), { target: { value: 'wild' } })
+    fireEvent.change(screen.getByLabelText('Password'), {
+      target: { value: 'longenough1' },
+    })
+    fireEvent.change(screen.getByLabelText('Type wild to confirm'), {
+      target: { value: 'wild' },
+    })
     expect((button as HTMLButtonElement).disabled).toBe(true)
-    fireEvent.change(screen.getByLabelText('Repeat the password'), { target: { value: 'longenough1' } })
+    fireEvent.change(screen.getByLabelText('Repeat the password'), {
+      target: { value: 'longenough1' },
+    })
     expect((button as HTMLButtonElement).disabled).toBe(false)
   })
 })

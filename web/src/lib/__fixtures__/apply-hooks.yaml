@@ -1,9 +1,9 @@
 version: 1
 kind: App
 metadata:
-  name: "web"
+  name: 'web'
 spec:
   service:
     hooks:
-      preDeploy: "COMMAND"
-      postDeploy: "COMMAND"
+      preDeploy: 'COMMAND'
+      postDeploy: 'COMMAND'

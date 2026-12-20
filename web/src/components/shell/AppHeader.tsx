@@ -74,7 +74,7 @@ export function AppHeader({ onSearch }: { onSearch: () => void }) {
               <Kbd keys={[isMac ? '⌘' : 'Ctrl', 'K']} />
             </span>
           </Button>
-          <div className="order-last w-full empty:hidden @max-md:hidden @6xl:order-none @6xl:w-auto @6xl:shrink-0">
+          <div className="order-last w-full empty:hidden max-sm:hidden @max-md:hidden @6xl:order-none @6xl:w-auto @6xl:shrink-0">
             <ScopePicker />
           </div>
           {pageTitle ? (
@@ -86,7 +86,7 @@ export function AppHeader({ onSearch }: { onSearch: () => void }) {
             </span>
           ) : null}
           <div className="ml-auto flex shrink-0 items-center gap-2">
-            <div className="flex shrink-0 items-center gap-2 @max-md:hidden @xl:gap-2.5">
+            <div className="flex shrink-0 items-center gap-2 max-sm:hidden @max-md:hidden @xl:gap-2.5">
               <LazyTeamSwitcher />
               <CliStatusBadge />
             </div>

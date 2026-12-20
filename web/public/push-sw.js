@@ -44,8 +44,12 @@ self.addEventListener('push', (event) => {
   // The action only opens the app; the signed in user confirms the write there.
   const ackUrl = safeTarget(payload.ackUrl) ? payload.ackUrl : undefined
 
-  const approveUrl = safeTarget(payload.approveUrl) ? payload.approveUrl : undefined
-  const rejectUrl = safeTarget(payload.rejectUrl) ? payload.rejectUrl : undefined
+  const approveUrl = safeTarget(payload.approveUrl)
+    ? payload.approveUrl
+    : undefined
+  const rejectUrl = safeTarget(payload.rejectUrl)
+    ? payload.rejectUrl
+    : undefined
   const actions = []
   if (ackUrl) actions.push({ action: 'ack', title: 'Acknowledge' })
   if (approveUrl) actions.push({ action: 'approve', title: 'Approve' })
