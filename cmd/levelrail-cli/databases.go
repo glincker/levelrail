@@ -41,6 +41,8 @@ func runDatabases(prog string, args []string, stdout, stderr io.Writer, lookupEn
 		return runDatabasesGet(prog, rest, stdout, stderr, lookupEnv)
 	case "delete":
 		return runDatabasesDelete(prog, rest, stdout, stderr, lookupEnv)
+	case "provision-stream":
+		return runDatabasesProvisionStream(prog, rest, stdout, stderr, lookupEnv)
 	case "status":
 		return runDatabasesStatus(prog, rest, stdout, stderr, lookupEnv)
 	case "stop":
@@ -203,6 +205,7 @@ func databasesUsage(prog string) string {
   %[1]s databases list [flags]         list databases
   %[1]s databases get <name> [flags]   show one database
   %[1]s databases status <name> [flags]   show a database's current reconcile conditions
+  %[1]s databases provision-stream <name> [flags]   follow a new database's provisioning live
   %[1]s databases delete <name> [flags]  stop and remove a database, keep its data volume (--force if apps use it)
   %[1]s databases stop <name> [flags]     stop a database's container, keep its data
   %[1]s databases start <name> [flags]    bring a stopped database's container back

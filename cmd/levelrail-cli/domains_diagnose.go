@@ -19,7 +19,8 @@ const (
 // runDomainsDiagnose implements "domains diagnose <domain> [--fix]".
 func runDomainsDiagnose(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains diagnose", "print the diagnosis as JSON to stdout and nothing else", stderr)
-	var fix bool
+	var fix, follow bool
+	fs.BoolVar(&follow, "follow", false, "show each check as it finishes instead of waiting for the whole report; --json prints one event per line")
 	fs.BoolVar(&fix, "fix", false, "apply every fix the control plane can do itself (for example create the DNS record), then diagnose again")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, domainsDiagnoseUsage(prog)) }
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
@@ -32,6 +33,12 @@ func runDomainsDiagnose(prog string, args []string, stdout, stderr io.Writer, lo
 	}
 	domain := strings.ToLower(rest[0])
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	if follow {
+		if fix {
+			return reportError(stdout, stderr, jsonOut, newValidationError("--follow and --fix cannot be combined"))
+		}
+		return runDomainsDiagnoseFollow(client, domain, jsonOut, stdout, stderr)
+	}
 	ctx := context.Background()
 	rep, err := client.DomainDiagnose(ctx, domain)
 	if err != nil {
@@ -221,6 +228,7 @@ the exact record to create, or an action the control plane can run itself.
 
 Flags:
   --fix                     apply every fix the control plane can do itself, then diagnose again
+  --follow                  show each check as it finishes, then the report; --json prints one event per line
   --token string            API token (default: %[2]s env var, then the credentials file)
   --api-url string          control plane base URL (default: %[3]s env var, then %[4]s)
   --profile string          named credentials profile to read (overrides APP_PROFILE, default "default")
@@ -250,4 +258,19 @@ Flags:
   --query string            JMESPath expression to filter the result before printing
   -h, --help                show this help
 `, prog, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL)
+}
+
+// runDomainsDiagnoseFollow streams the diagnosis; Ctrl-C ends it without an error.
+func runDomainsDiagnoseFollow(client *Client, domain string, jsonOut bool, stdout, stderr io.Writer) int {
+	ctx, stop := interruptContext()
+	defer stop()
+	rep, got, err := followDomainDiagnose(ctx, client, domain, jsonOut, stdout)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, err)
+	}
+	if got && !jsonOut {
+		_, _ = fmt.Fprintln(stdout)
+		printDiagnosis(stdout, rep)
+	}
+	return exitOK
 }

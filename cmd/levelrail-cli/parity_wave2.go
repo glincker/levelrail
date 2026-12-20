@@ -116,7 +116,7 @@ type rawImage []byte
 
 func parityExtraVerbs() map[string]map[string]extraVerb {
 	all := parityWave2Verbs()
-	for _, wave := range []map[string]map[string]extraVerb{parityWave3Verbs(), parityWave4Verbs(), parityWave5Verbs()} {
+	for _, wave := range []map[string]map[string]extraVerb{parityWave3Verbs(), parityWave4Verbs(), parityWave5Verbs(), parityWave6Verbs()} {
 		for g, verbs := range wave {
 			if all[g] == nil {
 				all[g] = map[string]extraVerb{}
@@ -210,7 +210,8 @@ func parityExtraTarget(args []string) (group, sub string, rest []string, ok bool
 		"banner-image", "banner-image-remove", "banner-image-import",
 		"app-session-cutover-verify", "exit-report", "oidc-test-result", "saml-test-result", "usage",
 		"account-probe", "aws-control-identity", "external-parse", "graph-preview", "filters-preview",
-		"canvas-draft-show", "canvas-draft-discard", "canvas-views-list", "canvas-views-delete", "config-plan", "template-favorites":
+		"canvas-draft-show", "canvas-draft-discard", "canvas-views-list", "canvas-views-delete", "config-plan", "template-favorites",
+		"step-up-status", "save-as-template", "container-files-download", "badge-svg":
 		_, ok = parityExtraVerbs()[group][sub]
 	}
 	return group, sub, rest, ok

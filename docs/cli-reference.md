@@ -677,6 +677,9 @@ levelrail-cli apps connections suggest <app> [flags]
 levelrail-cli apps database set <name> --database-name NAME [--env-var VAR] [--field FIELD] [flags]
 levelrail-cli apps database clear <name> [flags]
 levelrail-cli apps save-as-template <name> [--template-name NAME] [--description TEXT] [flags]
+levelrail-cli projects save-as-template <project-id> [--template-name NAME] [--description TEXT] [flags]
+levelrail-cli apps container-files-download <name> <container-path> --out FILE [--force] [flags]
+levelrail-cli apps badge-svg <name> [flags]
 levelrail-cli apps tag <name> <tag> [flags]
 levelrail-cli apps untag <name> <tag> [flags]
 ```
@@ -837,6 +840,7 @@ levelrail-cli databases list [flags]
 levelrail-cli databases get <name> [flags]
 levelrail-cli databases notes <name> [--description TEXT] [--notes-file F|-] [flags]
 levelrail-cli databases status <name> [flags]
+levelrail-cli databases provision-stream <name> [--json]
 levelrail-cli databases delete <name> [--force] [flags]
 levelrail-cli databases start <name> [flags]
 levelrail-cli databases stop <name> [flags]
@@ -939,6 +943,7 @@ levelrail-cli models cache prune [--dry-run] [volume...] [flags]
 ## Auth
 
 ```
+levelrail-cli auth step-up-status [flags]
 levelrail-cli auth login [--device] [--profile NAME] [flags]
 levelrail-cli auth login --reauth [--device] [flags]
 levelrail-cli auth login [--force] [flags]
@@ -1020,7 +1025,7 @@ levelrail-cli domains list [flags]
 levelrail-cli domains check <app> <domain> [flags]
 levelrail-cli domains check --cutover <domain>... [--expect-ip <ip>]... [--json]
 levelrail-cli domains doctor <app> <domain> [--json]
-levelrail-cli domains diagnose <domain> [--fix] [--json]
+levelrail-cli domains diagnose <domain> [--fix | --follow] [--json]
 levelrail-cli domains cutover <domain> [--get-certificate] [--revert-challenge] [--json]
 levelrail-cli domains add <app> <domain>... [--dns auto|off|preview] [--json]
 levelrail-cli domains summary [--json]
@@ -2032,10 +2037,10 @@ Opens an interactive terminal UI over the same API: live apps, databases, deploy
 ## Go live
 
 ```
-levelrail-cli go-live <app> [domain] [--wait] [--timeout 5m] [flags]
+levelrail-cli go-live <app> [domain] [--wait | --follow] [--timeout 5m] [flags]
 ```
 
-Prints the [go live checklist](/go-live) for an app and domain (default: the app's only domain): app health, port, host firewall, DNS, certificate and the final HTTPS check, each with its status and next action. With `--wait` it polls and exits 7 until the domain is live or `--timeout` passes. Supports `--json`.
+Prints the [go live checklist](/go-live) for an app and domain (default: the app's only domain): app health, port, host firewall, DNS, certificate and the final HTTPS check, each with its status and next action. With `--wait` it polls and exits 7 until the domain is live or `--timeout` passes. With `--follow` the server streams a fresh checklist as it changes (`--json` prints one event per line); it exits 0 once the domain is live and 7 if the stream ends first. Supports `--json`.
 
 ## Doctor
 

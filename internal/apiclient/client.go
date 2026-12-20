@@ -4991,6 +4991,11 @@ func (c *Client) downloadRaw(ctx context.Context, path string) ([]byte, error) {
 // memory, so dumps past httpx.MaxDownload still work. It returns bytes written.
 func (c *Client) DownloadBackupTo(ctx context.Context, name, historyID string, w io.Writer) (int64, error) {
 	path := "/api/v1/databases/" + PathEscape(name) + "/backups/" + PathEscape(historyID) + "/download"
+	return c.downloadTo(ctx, path, w)
+}
+
+// downloadTo streams a GET response body into w, mapping non-2xx to an APIError.
+func (c *Client) downloadTo(ctx context.Context, path string, w io.Writer) (int64, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.baseURL+path, nil) //nolint:gosec // c.baseURL is the operator-supplied API target
 	if err != nil {
 		return 0, fmt.Errorf("build request: %w", err)
