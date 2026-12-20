@@ -138,7 +138,7 @@ export function DomainMaintenanceBanner() {
   const now = useNow()
   if (active.length === 0) return null
   return (
-    <div className="flex flex-col gap-2 px-4 pt-2 md:px-6">
+    <div className="flex flex-col gap-1 px-4 py-1 md:px-6">
       {active.slice(0, MAX_SHOWN).map((d) => (
         <DomainRow
           key={d.domain}

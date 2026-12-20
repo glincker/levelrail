@@ -44,8 +44,7 @@ describe('BuildersGallery', () => {
   it('shows one real call to action slot, not a loading skeleton, when empty', () => {
     view([])
     expect(screen.getByText('Build off this server')).toBeInTheDocument()
-    // The labelled second tile is CSS hidden below the lg container width.
-    expect(screen.getAllByRole('button')).toHaveLength(2)
-    expect(screen.getByText('Add another builder')).toBeInTheDocument()
+    expect(screen.getAllByRole('button')).toHaveLength(1)
+    expect(screen.queryByText('Add another builder')).not.toBeInTheDocument()
   })
 })
