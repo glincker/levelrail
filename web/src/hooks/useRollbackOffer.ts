@@ -22,3 +22,5 @@ export function useRollbackOffer(appName: string): RollbackOffer | null {
     summarizeAppStatus(status?.conditions ?? []).label === 'Stopped'
   return rollbackOffer({ stopped, sleeping }, deploys, health?.state, now)
 }
+
+// ref: c815ba13f25b
