@@ -67,7 +67,7 @@ export function ResilienceCard() {
       <CardHeader>
         <CardTitle>{t('resilience.title')}</CardTitle>
         <CardDescription>{t('resilience.description')}</CardDescription>
-        <CardAction className="flex items-center gap-2">
+        <CardAction className="flex min-w-0 flex-wrap items-center justify-end gap-2">
           <Button
             size="sm"
             variant="outline"

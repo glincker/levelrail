@@ -20,6 +20,27 @@ function GhostSlot({ className }: { className?: string }) {
   )
 }
 
+// The first placeholder is a real second way in, so it carries a visible label.
+function AddSlot({
+  className,
+  label,
+  onAdd,
+}: Readonly<{ className?: string; label: string; onAdd: () => void }>) {
+  return (
+    <li className={className}>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        onClick={onAdd}
+        className="flex h-24 w-full items-center justify-center gap-2 rounded-(--glinr-radius-card) text-sm text-muted-foreground outline-1 -outline-offset-1 outline-dashed outline-foreground/15 hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-state-accent motion-reduce:transition-none"
+      >
+        <PlusGlassIcon size="1.4em" aria-hidden="true" />
+        {label}
+      </button>
+    </li>
+  )
+}
+
 // Pure gallery: builders arrive as props and each card comes from renderCard, so a preview can use fixtures.
 export function BuildersGallery({
   builders,
@@ -61,7 +82,11 @@ export function BuildersGallery({
             </span>
           </button>
         </li>
-        <GhostSlot className="hidden @lg:grid" />
+        <AddSlot
+          className="hidden @lg:block"
+          label={t('builders.addAnother')}
+          onAdd={onAdd}
+        />
         <GhostSlot className="hidden @3xl:grid" />
       </ul>
     )

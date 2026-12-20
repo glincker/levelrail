@@ -119,7 +119,11 @@ export function WizardShell({
                 <li
                   key={p}
                   aria-current={active ? 'step' : undefined}
-                  className="relative flex items-center gap-2 text-sm @xl:not-last:after:absolute @xl:not-last:after:top-5 @xl:not-last:after:left-2.5 @xl:not-last:after:-bottom-3 @xl:not-last:after:w-px @xl:not-last:after:bg-foreground/10 @xl:not-last:after:content-['']"
+                  className={cn(
+                    "relative flex items-center gap-2 text-sm @xl:not-last:after:absolute @xl:not-last:after:top-5 @xl:not-last:after:left-2.5 @xl:not-last:after:-bottom-3 @xl:not-last:after:w-px @xl:not-last:after:bg-foreground/10 @xl:not-last:after:content-['']",
+                    // Dots show only visited phases so they match the counter; the wide rail keeps all four.
+                    skip && 'hidden @xl:flex',
+                  )}
                 >
                   <span
                     className={cn(
