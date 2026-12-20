@@ -7,6 +7,7 @@ import { toast } from '@/components/ui/toast'
 import type { InboxEntry } from '../../lib/inboxEntries'
 import { useMarkInboxRead } from '../../queries/inbox'
 import { useCreateSilence } from '../../queries/alertNoise'
+import { AlertFixButton } from './AlertFixButton'
 import { INBOX_SNOOZE_DURATION, alertScope, isFiringAlert } from './alertScope'
 
 /** Ack, snooze and open for one firing alert; 44 px targets below sm, no hover only controls. */
@@ -72,6 +73,7 @@ export function InboxAlertActions({ entry }: Readonly<{ entry: InboxEntry }>) {
       aria-label={t('page.row.actions', { title: entry.title })}
       className="flex flex-wrap items-center gap-2"
     >
+      <AlertFixButton entry={entry} />
       <RoleGate ability="write">
         <Button
           type="button"
