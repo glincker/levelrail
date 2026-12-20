@@ -24,6 +24,7 @@ type userCacheKey struct{}
 // same caller (same headers, inside the parent's lifetime, read only parent);
 // nothing user supplied can seed it, and each sub-request still authenticates itself.
 func carryUserCache(ctx context.Context, parent *http.Request) context.Context {
+	// ref: 012afd1a3b38
 	if m := authMemoFrom(parent.Context()); m != nil && m.cache != nil && m.readOnly {
 		return context.WithValue(ctx, userCacheKey{}, m.cache)
 	}
