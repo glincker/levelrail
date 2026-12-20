@@ -138,9 +138,9 @@ func (rt *Router) registerProjectRoutes(mux *http.ServeMux) {
 	// resolved effective env vars for two of this project's environments,
 	// secret values always redacted.
 	mux.HandleFunc("GET /api/v1/projects/{id}/environments/compare", rt.requireAbility(AbilityRead, rt.requireProjectAccess(AbilityRead, rt.handleCompareEnvironmentEnv)))
-	// Protected environments need write:sensitive and, in a team, an admin or owner.
+	// Update Environment. Protected environments need write:sensitive and, in a team, an admin or owner.
 	mux.HandleFunc("PATCH /api/v1/environments/{id}", rt.requireAbility(AbilityWrite, rt.requireEnvironmentGrant(AbilityWrite, rt.handleUpdateEnvironment)))
-	// Protected environments need write:sensitive and, in a team, an admin or owner.
+	// Delete Environment. Protected environments need write:sensitive and, in a team, an admin or owner.
 	mux.HandleFunc("DELETE /api/v1/environments/{id}", rt.requireAbility(AbilityWrite, rt.requireEnvironmentGrant(AbilityWrite, rt.handleDeleteEnvironment)))
 	mux.HandleFunc("PUT /api/v1/apps/{name}/environment", rt.requireAbilityForResource(AbilityWrite, appResourceFromPath, rt.handleSetAppEnvironment))
 

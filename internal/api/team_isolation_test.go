@@ -266,10 +266,23 @@ func TestTeamAccess_ProtectedEnvironmentObjectNeedsAdmin(t *testing.T) {
 		{http.MethodPatch, path, `{"protected":false}`},
 		{http.MethodDelete, path, ""},
 		{http.MethodPut, path + "/defaults", `{}`},
+		{http.MethodPut, path + "/quota", `{}`},
+		{http.MethodDelete, path + "/quota", ""},
+		{http.MethodPut, path + "/env", `{}`},
 	} {
 		if code, _ := teamDo(t, f.rt, c.method, c.path, c.body, dev); code != http.StatusForbidden {
 			t.Errorf("developer %s %s in protected env = %d, want 403", c.method, c.path, code)
 		}
+	}
+	if code, body := teamDo(t, f.rt, http.MethodGet, path+"/quota", "", dev); code != http.StatusOK {
+		t.Errorf("developer GET protected env = %d %s, want 200", code, body)
+	}
+	// Undo reaches its own approval hold for a developer; clone stays blocked.
+	if code, body := teamDo(t, f.rt, http.MethodPost, path+"/promotions/promo_x/undo", "", dev); strings.Contains(body, "protected environments can only") {
+		t.Errorf("developer undo = %d %s, want past the protected gate", code, body)
+	}
+	if code, body := teamDo(t, f.rt, http.MethodPost, path+"/clone", `{}`, dev); !strings.Contains(body, "protected environments can only") {
+		t.Errorf("developer clone = %d %s, want the protected gate", code, body)
 	}
 	if code, body := teamDo(t, f.rt, http.MethodPatch, path, `{"protected":false}`, admin); code != http.StatusOK {
 		t.Errorf("admin unprotect = %d %s, want 200", code, body)
@@ -291,5 +304,33 @@ func TestTeamAccess_ProtectedEnvironmentObjectNeedsAdmin(t *testing.T) {
 		if id == "tok_sens" && (code == http.StatusForbidden || code == http.StatusNotFound) {
 			t.Errorf("write:sensitive token delete protected env = %d %s, want allowed", code, body)
 		}
+	}
+}
+
+// TestTeamAccess_ProtectedEnvironmentKeepsApprovalPaths: body references to a
+// protected environment still reach the approval hold, and a scope delete is admin only.
+func TestTeamAccess_ProtectedEnvironmentKeepsApprovalPaths(t *testing.T) {
+	f := newTeamFixture(t)
+	ctx := context.Background()
+	dev, admin := withCookie(f.cookies[store.TeamRoleDeveloper]), withCookie(f.cookies[store.TeamRoleAdmin])
+	protected := true
+	if err := f.db.SaveEnvironment(ctx, store.Environment{ID: "env_prot2", ProjectID: projA, Name: "gate", CreatedAt: "2026-10-01T00:00:00Z", Protected: true}); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.db.UpdateEnvironment(ctx, envA, store.EnvironmentPatch{Protected: &protected}); err != nil {
+		t.Fatal(err)
+	}
+	code, body := teamDo(t, f.rt, http.MethodPost, "/api/v1/apps", `{"name":"mine2","image":"nginx:1","port":80,"project_id":"`+projA+`"}`, dev)
+	if code != http.StatusCreated {
+		t.Errorf("developer create with protected default env = %d %s, want 201", code, body)
+	}
+	if code, body := teamDo(t, f.rt, http.MethodPut, "/api/v1/apps/mine2/environment", `{"environment_id":"env_prot2"}`, dev); code == http.StatusBadRequest || strings.Contains(body, "unknown environment_id") {
+		t.Errorf("developer move into protected env = %d %s, want the approval hold", code, body)
+	}
+	if code, _ := teamDo(t, f.rt, http.MethodDelete, "/api/v1/projects/"+projA+"?cascade=true", "", dev); code != http.StatusForbidden {
+		t.Errorf("developer project delete holding protected env = %d, want 403", code)
+	}
+	if code, _ := teamDo(t, f.rt, http.MethodDelete, "/api/v1/projects/"+projA+"?cascade=true", "", admin); code == http.StatusForbidden || code == http.StatusNotFound {
+		t.Errorf("admin project delete holding protected env = %d, want past the gate", code)
 	}
 }

@@ -236,6 +236,10 @@ func (rt *Router) refuseGatedScopeDelete(w http.ResponseWriter, r *http.Request,
 			writeError(w, http.StatusForbidden, "removing a protected environment needs "+AbilityWriteSensitive)
 			return true
 		}
+		if env.Protected && rt.teamRoleDeniesProtected(r, id) {
+			writeError(w, http.StatusForbidden, msgProtectedEnv)
+			return true
+		}
 	}
 	return false
 }

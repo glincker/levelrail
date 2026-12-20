@@ -89,6 +89,8 @@ Exit codes are stable and shared by every command:
 | 7 | `apps deploys wait` ended on a deploy that failed, was canceled, superseded or blocked; `go-live --wait` ended with the domain not live |
 | 10 | `update --check --exit-code` found a newer CLI release (the check itself worked) |
 
+A partial cascade delete (`--cascade`) exits 4 with `code` `partial_failure` and a `result` object listing deleted and failed members; run it again to resume.
+
 Codes 3 and 4 are broad on purpose so existing scripts keep working; the JSON error object carries the finer distinction.
 
 ## CI mode

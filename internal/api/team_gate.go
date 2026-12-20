@@ -213,7 +213,8 @@ func (rt *Router) teamRouteDecision(r *http.Request, scope *teamScope, required 
 		if !hasAbility(capAbilities(abilities, owner.TeamID, role), required) {
 			return http.StatusForbidden, msgTeamRoleTooLow, nil
 		}
-		if p.kind == "environment" && rt.protectedEnvDenied(r.Context(), role, required, r.PathValue("id")) {
+		// Undo is held for approval by its own handler, so a developer must reach that hold.
+		if p.kind == "environment" && !strings.HasSuffix(path, "/promotions/{promotionId}/undo") && rt.protectedEnvDenied(r.Context(), role, required, r.PathValue("id")) {
 			return http.StatusForbidden, msgProtectedEnv, nil
 		}
 		if p.kind == "team" && r.Method == http.MethodDelete && path == p.prefix && role != store.TeamRoleOwner {
@@ -352,13 +353,31 @@ func (rt *Router) ownerOfObject(ctx context.Context, kind, id string) (store.Res
 
 // protectedEnvDenied applies the protection rule to the environment object
 // itself, so a developer cannot unprotect or delete it to escape the rule.
+// Only the path gate calls it: body references must keep reaching approvals.
 func (rt *Router) protectedEnvDenied(ctx context.Context, role, ability, id string) bool {
 	if rt.environments == nil {
 		return false
 	}
 	env, err := rt.environments.GetEnvironment(ctx, id)
-	if err != nil {
+	if errors.Is(err, store.ErrEnvironmentNotFound) {
 		return false
 	}
+	if err != nil {
+		return true // fail closed when protection cannot be read
+	}
 	return protectedDenied(role, ability, &store.EnvironmentRef{ID: id, Protected: env.Protected})
+}
+
+// teamRoleDeniesProtected reports whether the caller's team role is below admin
+// for the team owning environment id; single user installs never deny.
+func (rt *Router) teamRoleDeniesProtected(r *http.Request, id string) bool {
+	scope, _ := callerTeamScope(r.Context())
+	if scope == nil {
+		return false
+	}
+	owner, err := rt.ownerOfObject(r.Context(), "environment", id)
+	if err != nil {
+		return !errors.Is(err, store.ErrEnvironmentNotFound)
+	}
+	return !store.TeamRoleAtLeast(scope.roleFor(&owner), store.TeamRoleAdmin)
 }
