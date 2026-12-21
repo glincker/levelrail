@@ -30,7 +30,10 @@ function matches(tpl: ServiceTemplateListItem, q: string): boolean {
 export function FeaturedTemplates({
   query: queryProp,
   onQuery,
+  node,
 }: {
+  /** Linked server carried into the template deploy form. */
+  node?: string
   /** Controlled search, e.g. from the URL. */
   query?: string
   onQuery?: (q: string) => void
@@ -136,6 +139,7 @@ export function FeaturedTemplates({
               <Link
                 to="/templates/$id"
                 params={{ id: tpl.id }}
+                search={node ? { node } : {}}
                 title={tpl.category}
                 className="flex items-center gap-2 rounded-full bg-card py-1 pr-3.5 pl-1 text-sm font-medium text-foreground shadow-xs ring-1 ring-border transition-[box-shadow,background-color] duration-200 outline-none hover:bg-muted/40 hover:shadow-sm focus-visible:ring-2 focus-visible:ring-ring active:shadow-none motion-reduce:transition-none"
               >

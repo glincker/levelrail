@@ -36,6 +36,7 @@ export function ReviewStep({
   analysis,
   edits,
   deploying,
+  blocked = false,
   failure,
   onBack,
   onDeploy,
@@ -44,6 +45,8 @@ export function ReviewStep({
   analysis: ImportAnalysis
   edits: NewAppEdits
   deploying: boolean
+  /** Holds Deploy while the linked server is still resolving. */
+  blocked?: boolean
   failure: {
     step: ApplyStep
     message: string
@@ -184,7 +187,7 @@ export function ReviewStep({
         </Button>
         <Button
           type="button"
-          disabled={deploying || missing.length > 0}
+          disabled={deploying || blocked || missing.length > 0}
           onClick={onDeploy}
         >
           <RocketGlassIcon size="1.4em" />

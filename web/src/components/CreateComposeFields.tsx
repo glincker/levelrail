@@ -24,6 +24,8 @@ import { useIsRoot } from '../hooks/useIsRoot'
 import { DraftRestoredNotice } from './DraftRestoredNotice'
 import { PublishedPortError } from './PublishedPortError'
 import { NodePicker } from './NodePicker'
+import { NodeTargetChip } from './NodeTargetChip'
+import { useNodeParam } from '../hooks/useNodeParam'
 import { ComposePreviewPanel } from './ComposePreviewPanel'
 import { useTranslation } from 'react-i18next'
 
@@ -207,7 +209,10 @@ function PullPolicyHelper({ onInsert }: { onInsert: (line: string) => void }) {
 export function CreateComposeFields({
   open,
   onCreated,
+  nodeParam,
 }: {
+  /** Raw `node` link param; validated here, an explicit picker choice wins. */
+  nodeParam?: string
   /** The owning dialog's own open state, used only to reset this
    *  form's local state on close. See CreateAppFields's identical prop
    *  for the full reasoning. */
@@ -222,7 +227,9 @@ export function CreateComposeFields({
   const deployCompose = useDeployCompose()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [fileError, setFileError] = useState<string | null>(null)
-  const [nodeId, setNodeId] = useState('')
+  const target = useNodeParam(nodeParam)
+  const [pickedNode, setNodeId] = useState<string | undefined>()
+  const nodeId = pickedNode ?? (target.status === 'ready' ? target.node.id : '')
   const {
     register,
     handleSubmit,
@@ -413,6 +420,7 @@ export function CreateComposeFields({
         <FieldError errors={[formState.errors.name]} />
       </Field>
 
+      <NodeTargetChip target={target} />
       <NodePicker id="compose-node" value={nodeId} onChange={setNodeId} />
 
       <Field>
@@ -458,7 +466,10 @@ export function CreateComposeFields({
       ) : null}
 
       <DialogFooter>
-        <Button type="submit" disabled={deployCompose.isPending}>
+        <Button
+          type="submit"
+          disabled={deployCompose.isPending || target.status === 'loading'}
+        >
           {deployCompose.isPending ? 'Deploying...' : 'Deploy'}
         </Button>
       </DialogFooter>

@@ -12,7 +12,10 @@ const COUNT = 8
 export function PopularTemplatesRow({
   className = 'hidden min-[80rem]:block',
   count = COUNT,
+  node,
 }: {
+  /** Linked server carried into the template deploy form. */
+  node?: string
   className?: string
   count?: number
 }) {
@@ -40,6 +43,7 @@ export function PopularTemplatesRow({
             <Link
               to="/templates/$id"
               params={{ id: tpl.id }}
+              search={node ? { node } : {}}
               title={tpl.category}
               className="flex h-full items-center gap-2 rounded-container border border-border bg-card p-2 text-sm font-medium text-foreground shadow-card transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:transition-none"
             >
