@@ -477,5 +477,16 @@
     "view": "Schlafende Apps ansehen",
     "suggestions_one": "{{count}} inaktive App prüfen",
     "suggestions_other": "{{count}} inaktive Apps prüfen"
+  },
+  "updateCard": {
+    "label": "Update verfügbar",
+    "checking": "Prüfung läuft",
+    "ready": "Bereit zum Upgrade",
+    "warnings": "Warnungen: {{count}}",
+    "blocked": "Blockiert: {{reason}}",
+    "backupAge": "Letztes Backup {{age}}",
+    "noBackup": "Noch kein Backup",
+    "disabledReason": "Zuerst die Blockade beheben",
+    "upgrade": "Upgrade"
   }
 }

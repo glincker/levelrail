@@ -35,6 +35,7 @@ import { AppsPanel } from './AppsPanel'
 import { PhoneStatusList } from './PhoneStatusList'
 import { CopyRetryDialog } from './CopyRetryDialog'
 import { StatusStrip } from './StatusStrip'
+import { UpdateCard } from './UpdateCard'
 import { WidgetFrame } from './WidgetFrame'
 import { ResourcesSection } from './ResourcesSection'
 import { RecommendationsLine } from './RecommendationsLine'
@@ -356,6 +357,7 @@ function StartView({
         <Suspense fallback={null}>
           <DashboardNotices />
         </Suspense>
+        <UpdateCard />
         <DiskChip />
         <ModeCard compact />
         {isRoot ? (

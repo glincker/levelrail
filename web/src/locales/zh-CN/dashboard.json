@@ -451,5 +451,16 @@
     "week": "过去 7 天应用累计休眠 {{duration}}",
     "view": "查看休眠中的应用",
     "suggestions_other": "{{count}} 个空闲应用待查看"
+  },
+  "updateCard": {
+    "label": "有可用更新",
+    "checking": "检查中",
+    "ready": "可以升级",
+    "warnings": "警告:{{count}}",
+    "blocked": "已阻止:{{reason}}",
+    "backupAge": "上次备份 {{age}}",
+    "noBackup": "尚无备份",
+    "disabledReason": "请先解决阻碍项",
+    "upgrade": "升级"
   }
 }

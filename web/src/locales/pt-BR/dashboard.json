@@ -502,5 +502,16 @@
     "suggestions_other": "{{count}} apps ociosos para revisar",
     "asleep_many": "{{sleeping}} de {{count}} suspensos",
     "suggestions_many": "{{count}} apps ociosos para revisar"
+  },
+  "updateCard": {
+    "label": "Atualização disponível",
+    "checking": "Verificando",
+    "ready": "Pronto para atualizar",
+    "warnings": "Avisos: {{count}}",
+    "blocked": "Bloqueado: {{reason}}",
+    "backupAge": "Último backup {{age}}",
+    "noBackup": "Ainda sem backup",
+    "disabledReason": "Resolva primeiro o bloqueio",
+    "upgrade": "Atualizar"
   }
 }

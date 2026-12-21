@@ -451,5 +451,16 @@
     "week": "過去 7 日間のアプリのスリープ時間 {{duration}}",
     "view": "スリープ中のアプリを表示",
     "suggestions_other": "確認が必要なアイドルアプリ {{count}} 件"
+  },
+  "updateCard": {
+    "label": "アップデートがあります",
+    "checking": "確認中",
+    "ready": "アップグレード可能",
+    "warnings": "警告: {{count}} 件",
+    "blocked": "ブロック中: {{reason}}",
+    "backupAge": "最終バックアップ {{age}}",
+    "noBackup": "バックアップなし",
+    "disabledReason": "先にブロックを解消してください",
+    "upgrade": "アップグレード"
   }
 }

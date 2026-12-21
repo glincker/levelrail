@@ -477,5 +477,16 @@
     "view": "Ver apps dormidas",
     "suggestions_one": "{{count}} app inactiva por revisar",
     "suggestions_other": "{{count}} apps inactivas por revisar"
+  },
+  "updateCard": {
+    "label": "Actualización disponible",
+    "checking": "Comprobando",
+    "ready": "Listo para actualizar",
+    "warnings": "Avisos: {{count}}",
+    "blocked": "Bloqueado: {{reason}}",
+    "backupAge": "Última copia {{age}}",
+    "noBackup": "Aún sin copia",
+    "disabledReason": "Resuelve primero el bloqueo",
+    "upgrade": "Actualizar"
   }
 }

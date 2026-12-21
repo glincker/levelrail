@@ -502,5 +502,16 @@
     "suggestions_other": "{{count}} applications inactives à examiner",
     "asleep_many": "{{sleeping}} sur {{count}} en veille",
     "suggestions_many": "{{count}} applications inactives à examiner"
+  },
+  "updateCard": {
+    "label": "Mise à jour disponible",
+    "checking": "Vérification",
+    "ready": "Prêt à mettre à jour",
+    "warnings": "Avertissements : {{count}}",
+    "blocked": "Bloqué : {{reason}}",
+    "backupAge": "Dernière sauvegarde {{age}}",
+    "noBackup": "Aucune sauvegarde",
+    "disabledReason": "Corrigez d'abord le blocage",
+    "upgrade": "Mettre à jour"
   }
 }

@@ -477,5 +477,16 @@
     "view": "View sleeping apps",
     "suggestions_one": "{{count}} idle app to review",
     "suggestions_other": "{{count}} idle apps to review"
+  },
+  "updateCard": {
+    "label": "Update available",
+    "checking": "Checking",
+    "ready": "Ready to upgrade",
+    "warnings": "Warnings: {{count}}",
+    "blocked": "Blocked: {{reason}}",
+    "backupAge": "Last backup {{age}}",
+    "noBackup": "No backup yet",
+    "disabledReason": "Fix the blocker first",
+    "upgrade": "Upgrade"
   }
 }
