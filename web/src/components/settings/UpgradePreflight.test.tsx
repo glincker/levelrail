@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import updatesEn from '../../locales/en/updates.json'
+import dashboardEn from '../../locales/en/dashboard.json'
 import { UpgradePreflight } from './UpgradePreflight'
 import type { UpdatePreflight } from '../../queries/updates'
 import { createTestQueryClient } from '@/test/testQueryClient'
@@ -14,9 +15,9 @@ const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['updates'],
+  ns: ['updates', 'dashboard'],
   defaultNS: 'updates',
-  resources: { en: { updates: updatesEn } },
+  resources: { en: { updates: updatesEn, dashboard: dashboardEn } },
   interpolation: { escapeValue: false },
 })
 
@@ -148,5 +149,87 @@ describe('UpgradePreflight', () => {
       await screen.findByText('Release signature verification'),
     ).toBeInTheDocument()
     expect(screen.queryByText(/cosign/i)).not.toBeInTheDocument()
+  })
+})
+
+const rootState = vi.hoisted(() => ({ root: true }))
+vi.mock('../../hooks/useIsRoot', () => ({
+  useIsRoot: () => rootState.root,
+}))
+
+const DAY_MS = 24 * 3_600_000
+
+function renderWithBackup(lastBackupAt: string | undefined) {
+  const backupNow = vi.fn()
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((input: string, init?: RequestInit) => {
+      backupNow(input, init?.method)
+      const body = input.includes('control-plane-dr')
+        ? { last_backup_at: lastBackupAt }
+        : input.includes('backup-now')
+          ? { preflight: base }
+          : base
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve(body),
+      })
+    }),
+  )
+  const qc = createTestQueryClient()
+  render(
+    <I18nextProvider i18n={testI18n}>
+      <QueryClientProvider client={qc}>
+        <UpgradePreflight />
+      </QueryClientProvider>
+    </I18nextProvider>,
+  )
+  return { backupNow }
+}
+
+describe('UpgradePreflight backup age row', () => {
+  afterEach(() => {
+    rootState.root = true
+  })
+
+  it('shows a stale backup age with a back up now button', async () => {
+    renderWithBackup(new Date(Date.now() - 2 * DAY_MS).toISOString())
+    expect(await screen.findByText(/Last backup/)).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Back up now' }),
+    ).toBeInTheDocument()
+  })
+
+  it('shows a fresh backup age without the button', async () => {
+    renderWithBackup(new Date(Date.now() - 3_600_000).toISOString())
+    expect(await screen.findByText(/Last backup/)).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Back up now' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('shows No backup yet with the button when the date is missing', async () => {
+    renderWithBackup(undefined)
+    expect(await screen.findByText('No backup yet')).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Back up now' }),
+    ).toBeInTheDocument()
+  })
+
+  it('hides the button without the root ability but keeps the age', async () => {
+    rootState.root = false
+    renderWithBackup(new Date(Date.now() - 2 * DAY_MS).toISOString())
+    expect(await screen.findByText(/Last backup/)).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Back up now' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('calls the existing backup-now endpoint on click', async () => {
+    const user = userEvent.setup()
+    const { backupNow } = renderWithBackup(undefined)
+    await user.click(await screen.findByRole('button', { name: 'Back up now' }))
+    expect(backupNow).toHaveBeenCalledWith('/api/v1/updates/backup-now', 'POST')
   })
 })

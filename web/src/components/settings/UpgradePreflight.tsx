@@ -1,13 +1,80 @@
-import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { cn } from '@/lib/utils'
 import { preflightQueryOptions } from '../../queries/updates'
-import { useRecheckPreflight } from '../../queries/upgradeSchedule'
+import {
+  useBackupNow,
+  useRecheckPreflight,
+} from '../../queries/upgradeSchedule'
+import { controlPlaneDrQueryOptions } from '../../queries/controlPlaneDr'
+import { useIsRoot } from '../../hooks/useIsRoot'
+import { formatRelativeTime } from '../../lib/relativeTime'
+import { isBackupStale } from '../../lib/updateCardVerdict'
 import { Button } from '../ui/button'
 import { CliFallback } from './CliFallback'
 import { CopyCommand } from './CopyCommand'
 import { ReleaseNotes } from './ReleaseNotes'
 import { UpgradeCheckRow } from './UpgradeCheckRow'
 import { EdgeUpdateGuidance } from './EdgeUpdateGuidance'
+
+// Shows the age of the last control plane backup, with the same staleness rule as the dashboard card.
+function BackupAgeRow({ hasBackupFix }: { hasBackupFix: boolean }) {
+  const { t } = useTranslation('updates')
+  const { t: tDash } = useTranslation('dashboard')
+  const queryClient = useQueryClient()
+  const isRoot = useIsRoot()
+  const dr = useQuery(controlPlaneDrQueryOptions())
+  const backup = useBackupNow()
+  const [now] = useState(() => Date.now())
+  if (!dr.data) return null
+  const lastBackupAt = dr.data.last_backup_at
+  const stale = isBackupStale(lastBackupAt, now)
+  const text = lastBackupAt
+    ? tDash('updateCard.backupAge', {
+        age: formatRelativeTime(lastBackupAt, now),
+      })
+    : tDash('updateCard.noBackup')
+  // A failing backup check already renders its own button, so only one is shown.
+  const showButton = stale && isRoot && !hasBackupFix
+  return (
+    <li className="flex flex-wrap items-center gap-3 text-sm">
+      <span
+        className={cn(
+          'min-w-0 flex-1',
+          stale ? 'font-medium text-tone-warning' : 'text-muted-foreground',
+        )}
+      >
+        {text}
+      </span>
+      {showButton ? (
+        <Button
+          type="button"
+          size="sm"
+          className="max-sm:min-h-8"
+          disabled={backup.isPending}
+          onClick={() =>
+            backup.mutate(undefined, {
+              onSuccess: () =>
+                void queryClient.invalidateQueries({
+                  queryKey: controlPlaneDrQueryOptions().queryKey,
+                }),
+            })
+          }
+        >
+          {backup.isPending
+            ? t('preflight.fix.backingUp')
+            : t('preflight.fix.backupNow')}
+        </Button>
+      ) : null}
+      {backup.error ? (
+        <span role="alert" className="block text-xs text-destructive">
+          {backup.error.message}
+        </span>
+      ) : null}
+    </li>
+  )
+}
 
 export function UpgradePreflight({
   hideEdgeGuidance = false,
@@ -57,6 +124,9 @@ export function UpgradePreflight({
         {data.checks.map((c) => (
           <UpgradeCheckRow key={c.code} check={c} />
         ))}
+        <BackupAgeRow
+          hasBackupFix={data.checks.some((c) => c.fix?.action === 'backup_now')}
+        />
       </ul>
       {data.blockers && data.blockers.length > 0 ? (
         <ol className="space-y-2" aria-label={t('preflight.blockersLabel')}>
