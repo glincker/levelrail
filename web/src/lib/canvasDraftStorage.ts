@@ -41,6 +41,9 @@ export function isOp(v: unknown): v is DraftOp {
       return (
         str(v.app) && str(v.host) && (v.fromApp === undefined || str(v.fromApp))
       )
+    case 'restart-app':
+    case 'redeploy-app':
+      return str(v.app)
     case 'remove-app':
     case 'remove-database':
       return str(v.name)
@@ -68,6 +71,8 @@ export function pruneDraft(
     if (op.type === 'add-app' || op.type === 'add-template') apps.add(op.name)
     else if (op.type === 'add-service-ref') {
       if (!apps.has(op.app) || !apps.has(op.target)) continue
+    } else if (op.type === 'restart-app' || op.type === 'redeploy-app') {
+      if (!apps.has(op.app)) continue
     } else if (op.type === 'route-domain') {
       if (!apps.has(op.app) || (op.fromApp && !apps.has(op.fromApp))) continue
     } else if (op.type === 'add-database') dbs.add(op.name)

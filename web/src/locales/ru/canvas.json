@@ -46,7 +46,9 @@
       "linked": "Связано",
       "unrouted": "Нет маршрута",
       "routedElsewhere": "Маршрут на другое приложение",
-      "routed": "Маршрут сюда"
+      "routed": "Маршрут сюда",
+      "restarted": "Перезапущено",
+      "redeployed": "Развернуто повторно"
     }
   },
   "appForm": {
@@ -104,7 +106,9 @@
     "removeDatabase": "Удалить базу данных {{name}}",
     "addTemplate": "Добавить {{name}} из шаблона {{template}}",
     "addServiceRef": "Связать {{app}} с {{target}}",
-    "routeDomain": "Направить {{host}} на {{app}}"
+    "routeDomain": "Направить {{host}} на {{app}}",
+    "restartApp": "Перезапустить приложение {{name}}",
+    "redeployApp": "Повторно развернуть приложение {{name}}"
   },
   "review": {
     "title": "Просмотр изменений",
@@ -129,7 +133,10 @@
       "template": "Установить шаблон {{templateId}} как {{name}}",
       "serviceRef": "Задать {{envVar}} в {{app}} как внутренний URL {{target}}",
       "domain": "Направить {{host}} на {{app}}",
-      "domainMove": "Перенести {{host}} с {{fromApp}} на {{app}}"
+      "domainMove": "Перенести {{host}} с {{fromApp}} на {{app}}",
+      "restart": "Перезапустить {{app}}. На время перезапуска приложение ненадолго недоступно.",
+      "redeploy": "Повторно развернуть {{app}} с текущим образом. Защищенной среде может потребоваться одобрение.",
+      "noAbility": "У вашей учетной записи нет прав на это действие."
     },
     "nothing": "Нечего применять.",
     "apply": "Применить",
@@ -144,7 +151,8 @@
     "stepStatus": {
       "applied": "Применено",
       "failed": "Ошибка: {{error}}",
-      "skipped": "Пропущено"
+      "skipped": "Пропущено",
+      "pending": "Ожидает одобрения"
     },
     "removals": {
       "title": "Удаления",

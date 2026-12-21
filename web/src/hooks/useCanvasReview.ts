@@ -15,7 +15,19 @@ import {
 } from '../queries/appConnections'
 import { canvasDraftKeys } from '../queries/canvasDraft'
 import { projectTopologyKeys } from '../queries/projectTopology'
-import { appDetailQueryOptions, appKeys, deleteApp } from '../queries/apps'
+import {
+  appDetailQueryOptions,
+  appKeys,
+  deleteApp,
+  restartApp,
+} from '../queries/apps'
+import {
+  applyTriggerDeployResult,
+  isPendingApproval,
+  triggerDeploy,
+} from '../queries/deploys'
+import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
+import { useAbilities } from './useAbilities'
 import { editAppDomains } from '../queries/appEnvironmentDomains'
 import { databaseKeys, deleteDatabase } from '../queries/databases'
 import { serviceTemplatesQueryOptions } from '../queries/serviceTemplates'
@@ -76,6 +88,8 @@ export function useCanvasReview(
   ops: readonly DraftOp[],
 ) {
   const queryClient = useQueryClient()
+  const t = useUntypedNamespaceT('canvas')
+  const { can } = useAbilities()
   const planIac = usePlanIac()
   const applyIac = useApplyIac()
   const [open, setOpen] = useState(false)
@@ -217,6 +231,23 @@ export function useCanvasReview(
       const iacClean = !iac || (iac.failed === 0 && iac.skipped === 0)
       const steps = iacClean
         ? await runConnectionSteps(resolved.steps, {
+            // Abilities are checked again here; the server stays the authority.
+            restart: async (app) => {
+              if (!can('deploy')) throw new Error(t('review.steps.noAbility'))
+              const updated = await restartApp(app)
+              queryClient.setQueryData(appKeys.detail(updated.name), updated)
+            },
+            redeploy: async (app) => {
+              if (!can('deploy')) throw new Error(t('review.steps.noAbility'))
+              // Always read the live image so a newer deploy is never replaced by a cached one.
+              const detail = await queryClient.fetchQuery({
+                ...appDetailQueryOptions(app),
+                staleTime: 0,
+              })
+              const result = await triggerDeploy(app, { image: detail.image })
+              applyTriggerDeployResult(queryClient, app, result)
+              return isPendingApproval(result) ? 'pending' : 'applied'
+            },
             connect: async (app, database, envVar) => {
               await createAppConnection(app, {
                 database,
@@ -251,7 +282,9 @@ export function useCanvasReview(
               setAppEnvVar(app, envVar, serviceRefUrl(target, port)),
           })
         : resolved.steps.map((step) => ({ step, status: 'skipped' as const }))
-      const stepsClean = steps.every((s) => s.status === 'applied')
+      const stepsClean = steps.every(
+        (s) => s.status === 'applied' || s.status === 'pending',
+      )
       const removed =
         iacClean && stepsClean
           ? await runRemovalSteps(removals, {

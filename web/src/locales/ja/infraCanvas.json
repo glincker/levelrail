@@ -392,6 +392,10 @@
     "restartTitle": "{{name}} を再起動しますか？",
     "restartDescription": "現在のリリースでアプリを再起動します。",
     "restartPending": "再起動中",
-    "restartConsequence": "再起動の間、アプリは一時的に利用できません。"
+    "restartConsequence": "再起動の間、アプリは一時的に利用できません。",
+    "redeploy": "再デプロイ",
+    "queueRestart": "再起動(レビュー用に下書きへ追加)",
+    "queueRedeploy": "再デプロイ(レビュー用に下書きへ追加)",
+    "queued": "{{action}}: 下書きに追加済み"
   }
 }

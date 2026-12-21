@@ -43,7 +43,9 @@
       "linked": "已关联",
       "unrouted": "无路由",
       "routedElsewhere": "已路由到其他应用",
-      "routed": "路由到此处"
+      "routed": "路由到此处",
+      "restarted": "已重启",
+      "redeployed": "已重新部署"
     }
   },
   "appForm": {
@@ -101,7 +103,9 @@
     "removeDatabase": "移除数据库 {{name}}",
     "addTemplate": "从模板 {{template}} 添加 {{name}}",
     "addServiceRef": "将 {{app}} 连接到 {{target}}",
-    "routeDomain": "将 {{host}} 路由到 {{app}}"
+    "routeDomain": "将 {{host}} 路由到 {{app}}",
+    "restartApp": "重启应用 {{name}}",
+    "redeployApp": "重新部署应用 {{name}}"
   },
   "review": {
     "title": "审阅更改",
@@ -126,7 +130,10 @@
       "template": "将模板 {{templateId}} 安装为 {{name}}",
       "serviceRef": "将 {{app}} 的 {{envVar}} 设为 {{target}} 的内部 URL",
       "domain": "将 {{host}} 路由到 {{app}}",
-      "domainMove": "将 {{host}} 从 {{fromApp}} 移到 {{app}}"
+      "domainMove": "将 {{host}} 从 {{fromApp}} 移到 {{app}}",
+      "restart": "重启 {{app}}。重启期间会短暂不可用。",
+      "redeploy": "使用当前镜像重新部署 {{app}}。受保护的环境可能需要审批。",
+      "noAbility": "你的账号无权执行此操作。"
     },
     "nothing": "没有可应用的内容。",
     "apply": "应用",
@@ -141,7 +148,8 @@
     "stepStatus": {
       "applied": "已应用",
       "failed": "失败：{{error}}",
-      "skipped": "已跳过"
+      "skipped": "已跳过",
+      "pending": "等待审批"
     },
     "removals": {
       "title": "移除项",

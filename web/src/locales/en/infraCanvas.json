@@ -397,6 +397,10 @@
     "restartTitle": "Restart {{name}}?",
     "restartDescription": "The app restarts with its current release.",
     "restartPending": "Restarting",
-    "restartConsequence": "The app is briefly unavailable while it restarts."
+    "restartConsequence": "The app is briefly unavailable while it restarts.",
+    "redeploy": "Redeploy",
+    "queueRestart": "Restart (adds to the draft for review)",
+    "queueRedeploy": "Redeploy (adds to the draft for review)",
+    "queued": "{{action}}: queued in the draft"
   }
 }

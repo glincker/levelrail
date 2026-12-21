@@ -45,7 +45,9 @@
       "linked": "Lié",
       "unrouted": "Aucune route",
       "routedElsewhere": "Routé vers une autre app",
-      "routed": "Routé ici"
+      "routed": "Routé ici",
+      "restarted": "Redémarrée",
+      "redeployed": "Redéployée"
     }
   },
   "appForm": {
@@ -103,7 +105,9 @@
     "removeDatabase": "Supprimer la base de données {{name}}",
     "addTemplate": "Ajouter {{name}} depuis le modèle {{template}}",
     "addServiceRef": "Relier {{app}} à {{target}}",
-    "routeDomain": "Router {{host}} vers {{app}}"
+    "routeDomain": "Router {{host}} vers {{app}}",
+    "restartApp": "Redémarrer l'app {{name}}",
+    "redeployApp": "Redéployer l'app {{name}}"
   },
   "review": {
     "title": "Examiner les changements",
@@ -128,7 +132,10 @@
       "template": "Installer le modèle {{templateId}} sous le nom {{name}}",
       "serviceRef": "Définir {{envVar}} sur {{app}} avec l'URL interne de {{target}}",
       "domain": "Router {{host}} vers {{app}}",
-      "domainMove": "Déplacer {{host}} de {{fromApp}} vers {{app}}"
+      "domainMove": "Déplacer {{host}} de {{fromApp}} vers {{app}}",
+      "restart": "Redémarrer {{app}}. L'app est brièvement indisponible pendant le redémarrage.",
+      "redeploy": "Redéployer {{app}} avec son image actuelle. Un environnement protégé peut demander une approbation.",
+      "noAbility": "Votre compte n'est pas autorisé à le faire."
     },
     "nothing": "Rien à appliquer.",
     "apply": "Appliquer",
@@ -143,7 +150,8 @@
     "stepStatus": {
       "applied": "Appliqué",
       "failed": "Échec : {{error}}",
-      "skipped": "Ignoré"
+      "skipped": "Ignoré",
+      "pending": "En attente d'approbation"
     },
     "removals": {
       "title": "Suppressions",

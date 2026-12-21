@@ -42,6 +42,9 @@ export type DraftOp =
     }
   | { id: string; type: 'remove-app'; name: string }
   | { id: string; type: 'remove-database'; name: string }
+  // Queued actions on a live app; nothing is sent until the review is applied.
+  | { id: string; type: 'restart-app'; app: string }
+  | { id: string; type: 'redeploy-app'; app: string }
   // A host routed to an app; fromApp is set when it moves off another app.
   | {
       id: string
@@ -58,6 +61,8 @@ export type ConnectionStep =
   | { kind: 'disconnect'; app: string; database: string; envVar: string }
   | { kind: 'template'; name: string; templateId: string }
   | { kind: 'domain'; app: string; host: string; fromApp?: string }
+  | { kind: 'restart'; app: string }
+  | { kind: 'redeploy'; app: string }
   // port is the target's known port, or null when only the apply can tell.
   | {
       kind: 'service-ref'
@@ -201,7 +206,15 @@ export function queueRemoval(
     node.kind === 'app'
       ? 'app' in o && o.app === node.label
       : 'database' in o && o.database === node.label
-  const next = ops.filter((o) => !(o.type === 'connect' && touches(o)))
+  const next = ops.filter(
+    (o) =>
+      !(o.type === 'connect' && touches(o)) &&
+      !(
+        node.kind === 'app' &&
+        (o.type === 'restart-app' || o.type === 'redeploy-app') &&
+        o.app === node.label
+      ),
+  )
   next.push({ id, type, name: node.label })
   for (const e of effectiveGraph(graph, ops).edges) {
     if (e.kind !== 'database_binding') continue
@@ -211,6 +224,24 @@ export function queueRemoval(
     next.push({ id: newId(), type: 'disconnect', app, database, via: id })
   }
   return next
+}
+
+export type AppActionType = 'restart-app' | 'redeploy-app'
+
+// Queues a restart or redeploy of a live app once; a removed app takes none.
+export function queueAppAction(
+  ops: readonly DraftOp[],
+  node: Pick<ProjectTopologyNode, 'kind' | 'label' | 'draft' | 'removed'>,
+  type: AppActionType,
+  id: string,
+): DraftOp[] {
+  if (node.kind !== 'app' || node.draft || node.removed) return [...ops]
+  const dup = ops.some(
+    (o) =>
+      (o.type === type && o.app === node.label) ||
+      (o.type === 'remove-app' && o.name === node.label),
+  )
+  return dup ? [...ops] : [...ops, { id, type, app: node.label }]
 }
 
 export const removalSteps = (ops: readonly DraftOp[]): RemovalStep[] => [
@@ -270,7 +301,11 @@ export function effectiveGraph(
         to: databaseNodeId(op.database),
         kind: 'database_binding',
       })
-    } else if (op.type === 'route-domain') {
+    } else if (
+      op.type === 'route-domain' ||
+      op.type === 'restart-app' ||
+      op.type === 'redeploy-app'
+    ) {
       continue
     } else if (op.type === 'remove-app' || op.type === 'remove-database') {
       const id =
@@ -447,6 +482,13 @@ export function resolveConnectionSteps(
           envVar: c.env_var,
         })
       }
+    }
+  }
+  // Run last, so they act on the app after its config and wiring changed.
+  for (const op of ops) {
+    if (op.type === 'restart-app') steps.push({ kind: 'restart', app: op.app })
+    else if (op.type === 'redeploy-app') {
+      steps.push({ kind: 'redeploy', app: op.app })
     }
   }
   return { steps, unsupported }

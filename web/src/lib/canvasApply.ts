@@ -3,11 +3,14 @@ import type { IacPlan } from '../queries/iac'
 
 export interface StepResult {
   step: ConnectionStep
-  status: 'applied' | 'failed' | 'skipped'
+  // pending: the server accepted it as an approval request, nothing ran yet.
+  status: 'applied' | 'failed' | 'skipped' | 'pending'
   error?: string
 }
 
 export interface StepRunner {
+  restart: (app: string) => Promise<void>
+  redeploy: (app: string) => Promise<'applied' | 'pending'>
   connect: (app: string, database: string, envVar: string) => Promise<void>
   disconnect: (app: string, envVar: string) => Promise<void>
   template: (name: string, templateId: string) => Promise<void>
@@ -33,7 +36,13 @@ export async function runConnectionSteps(
       continue
     }
     try {
-      if (step.kind === 'connect') {
+      if (step.kind === 'restart') {
+        await runner.restart(step.app)
+      } else if (step.kind === 'redeploy') {
+        const outcome = await runner.redeploy(step.app)
+        out.push({ step, status: outcome })
+        continue
+      } else if (step.kind === 'connect') {
         await runner.connect(step.app, step.database, step.envVar)
       } else if (step.kind === 'template') {
         await runner.template(step.name, step.templateId)

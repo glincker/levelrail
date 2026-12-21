@@ -24,6 +24,10 @@ function opLabel(t: UntypedT, op: DraftOp): string {
       return t('ops.addServiceRef', { app: op.app, target: op.target })
     case 'route-domain':
       return t('ops.routeDomain', { host: op.host, app: op.app })
+    case 'restart-app':
+      return t('ops.restartApp', { name: op.app })
+    case 'redeploy-app':
+      return t('ops.redeployApp', { name: op.app })
     case 'remove-app':
       return t('ops.removeApp', { name: op.name })
     case 'remove-database':
@@ -41,6 +45,10 @@ function opStates(op: DraftOp): { before: string; after: string } {
     case 'remove-app':
     case 'remove-database':
       return { before: 'running', after: 'removed' }
+    case 'restart-app':
+      return { before: 'running', after: 'restarted' }
+    case 'redeploy-app':
+      return { before: 'running', after: 'redeployed' }
     case 'connect':
       return { before: 'disconnected', after: 'connected' }
     case 'disconnect':
@@ -101,7 +109,9 @@ export function CanvasChangeBar({
           {ops.map((op) => {
             const label = opLabel(t, op)
             const removing =
-              op.type === 'remove-app' || op.type === 'remove-database'
+              op.type === 'remove-app' ||
+              op.type === 'remove-database' ||
+              op.type === 'restart-app'
             return (
               <li key={op.id} className="flex items-center gap-2">
                 <span

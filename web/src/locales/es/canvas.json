@@ -44,7 +44,9 @@
       "linked": "Vinculado",
       "unrouted": "Sin ruta",
       "routedElsewhere": "Enrutado a otra app",
-      "routed": "Enrutado aquí"
+      "routed": "Enrutado aquí",
+      "restarted": "Reiniciada",
+      "redeployed": "Vuelta a desplegar"
     }
   },
   "appForm": {
@@ -102,7 +104,9 @@
     "removeDatabase": "Eliminar la base de datos {{name}}",
     "addTemplate": "Añadir {{name}} desde la plantilla {{template}}",
     "addServiceRef": "Conectar {{app}} con {{target}}",
-    "routeDomain": "Dirigir {{host}} a {{app}}"
+    "routeDomain": "Dirigir {{host}} a {{app}}",
+    "restartApp": "Reiniciar la app {{name}}",
+    "redeployApp": "Volver a desplegar la app {{name}}"
   },
   "review": {
     "title": "Revisar los cambios",
@@ -127,7 +131,10 @@
       "template": "Instalar la plantilla {{templateId}} como {{name}}",
       "serviceRef": "Definir {{envVar}} en {{app}} con la URL interna de {{target}}",
       "domain": "Dirigir {{host}} a {{app}}",
-      "domainMove": "Mover {{host}} de {{fromApp}} a {{app}}"
+      "domainMove": "Mover {{host}} de {{fromApp}} a {{app}}",
+      "restart": "Reiniciar {{app}}. Queda brevemente no disponible durante el reinicio.",
+      "redeploy": "Volver a desplegar {{app}} con su imagen actual. Un entorno protegido puede pedir aprobación.",
+      "noAbility": "Tu cuenta no tiene permiso para hacerlo."
     },
     "nothing": "No hay nada que aplicar.",
     "apply": "Aplicar",
@@ -142,7 +149,8 @@
     "stepStatus": {
       "applied": "Aplicado",
       "failed": "Fallido: {{error}}",
-      "skipped": "Omitido"
+      "skipped": "Omitido",
+      "pending": "Esperando aprobación"
     },
     "removals": {
       "title": "Eliminaciones",

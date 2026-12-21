@@ -171,7 +171,12 @@ export function CanvasReviewDialog(props: CanvasReviewDialogProps) {
             ) : (
               <ul className="space-y-1 text-sm">
                 {resolved.steps.map((s) => (
-                  <li key={stepKey(s)}>{stepText(t, s)}</li>
+                  <li
+                    key={stepKey(s)}
+                    className={s.kind === 'restart' ? TONE.warning.text : ''}
+                  >
+                    {stepText(t, s)}
+                  </li>
                 ))}
               </ul>
             )}
@@ -314,7 +319,10 @@ export function CanvasReviewDialog(props: CanvasReviewDialogProps) {
             {outcome.steps.length > 0 ? (
               <ul className="space-y-1 text-sm">
                 {outcome.steps.map((r) => (
-                  <li key={stepKey(r.step)}>
+                  <li
+                    key={stepKey(r.step)}
+                    className={r.status === 'pending' ? TONE.warning.text : ''}
+                  >
                     {stepText(t, r.step)}: {statusText(t, r.status, r.error)}
                   </li>
                 ))}
@@ -348,12 +356,13 @@ export function CanvasReviewDialog(props: CanvasReviewDialogProps) {
 
 function statusText(
   t: UntypedT,
-  status: 'applied' | 'failed' | 'skipped',
+  status: 'applied' | 'failed' | 'skipped' | 'pending',
   error: string | undefined,
 ): string {
   if (status === 'failed') {
     return t('review.stepStatus.failed', { error: error ?? '' })
   }
+  if (status === 'pending') return t('review.stepStatus.pending')
   return status === 'applied'
     ? t('review.stepStatus.applied')
     : t('review.stepStatus.skipped')
@@ -363,6 +372,7 @@ function stepKey(s: ConnectionStep): string {
   if (s.kind === 'template') return `template:${s.name}`
   if (s.kind === 'service-ref') return `ref:${s.app}:${s.envVar}`
   if (s.kind === 'domain') return `domain:${s.host}`
+  if (s.kind === 'restart' || s.kind === 'redeploy') return `${s.kind}:${s.app}`
   return `${s.kind}:${s.app}:${s.database}:${s.envVar}`
 }
 
@@ -374,6 +384,8 @@ function stepText(t: UntypedT, s: ConnectionStep): string {
       ? t('review.steps.domainMove', s)
       : t('review.steps.domain', s)
   }
+  if (s.kind === 'restart') return t('review.steps.restart', s)
+  if (s.kind === 'redeploy') return t('review.steps.redeploy', s)
   if (s.kind === 'disconnect') return t('review.steps.disconnect', s)
   return s.envVar
     ? t('review.steps.connect', s)

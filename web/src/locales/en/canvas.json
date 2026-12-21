@@ -44,7 +44,9 @@
       "linked": "Linked",
       "unrouted": "No route",
       "routedElsewhere": "Routed to another app",
-      "routed": "Routed here"
+      "routed": "Routed here",
+      "restarted": "Restarted",
+      "redeployed": "Redeployed"
     }
   },
   "appForm": {
@@ -102,7 +104,9 @@
     "removeDatabase": "Remove database {{name}}",
     "addTemplate": "Add {{name}} from template {{template}}",
     "addServiceRef": "Wire {{app}} to {{target}}",
-    "routeDomain": "Route {{host}} to {{app}}"
+    "routeDomain": "Route {{host}} to {{app}}",
+    "restartApp": "Restart app {{name}}",
+    "redeployApp": "Redeploy app {{name}}"
   },
   "review": {
     "title": "Review changes",
@@ -127,7 +131,10 @@
       "template": "Install template {{templateId}} as {{name}}",
       "serviceRef": "Set {{envVar}} on {{app}} to the internal URL of {{target}}",
       "domain": "Route {{host}} to {{app}}",
-      "domainMove": "Move {{host}} from {{fromApp}} to {{app}}"
+      "domainMove": "Move {{host}} from {{fromApp}} to {{app}}",
+      "restart": "Restart {{app}}. It is briefly unavailable while it restarts.",
+      "redeploy": "Redeploy {{app}} with its current image. A protected environment may ask for approval.",
+      "noAbility": "Your account is not allowed to do this."
     },
     "nothing": "Nothing to apply.",
     "apply": "Apply",
@@ -142,7 +149,8 @@
     "stepStatus": {
       "applied": "Applied",
       "failed": "Failed: {{error}}",
-      "skipped": "Skipped"
+      "skipped": "Skipped",
+      "pending": "Waiting for approval"
     },
     "removals": {
       "title": "Removals",

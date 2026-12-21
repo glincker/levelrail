@@ -10,7 +10,10 @@ import type {
 } from '../../types/projectTopology'
 import { InfraCanvasActions } from './InfraCanvasActions'
 import { InfraCanvasNodeLinks } from './InfraCanvasNodeLinks'
-import { InfraCanvasQuickActions } from './InfraCanvasQuickActions'
+import {
+  InfraCanvasQuickActions,
+  type QueueAppAction,
+} from './InfraCanvasQuickActions'
 import { type CanvasHealth, neighbours } from '../../lib/infraCanvasLayout'
 import {
   NodeInspectorBody,
@@ -30,6 +33,8 @@ interface Props {
   onClose: () => void
   onSelect: (id: string) => void
   actions?: ReactNode
+  onQueueAction?: (node: ProjectTopologyNode, action: QueueAppAction) => void
+  queuedActions?: readonly QueueAppAction[]
   /** Controlled inspector tab (registry slug); local state when omitted. */
   inspectorTab?: InspectorTab | null
   /** Opens the tab named by ?tab= when no controlled tab is given. */
@@ -49,6 +54,8 @@ export function InfraCanvasPanel({
   onClose,
   onSelect,
   actions,
+  onQueueAction,
+  queuedActions,
   inspectorTab,
   viewContext,
   onInspectorTabChange,
@@ -115,7 +122,12 @@ export function InfraCanvasPanel({
         </Button>
       </div>
 
-      <InfraCanvasQuickActions node={node} onOpenTab={setTab} />
+      <InfraCanvasQuickActions
+        node={node}
+        onOpenTab={setTab}
+        onQueueAction={onQueueAction}
+        queued={queuedActions}
+      />
 
       {isApp ? <NodeInspectorStrip tab={tab} onTabChange={setTab} /> : null}
 

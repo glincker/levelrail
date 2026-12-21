@@ -43,7 +43,9 @@
       "linked": "リンク済み",
       "unrouted": "ルートなし",
       "routedElsewhere": "別のアプリへルーティング",
-      "routed": "ここへルーティング"
+      "routed": "ここへルーティング",
+      "restarted": "再起動済み",
+      "redeployed": "再デプロイ済み"
     }
   },
   "appForm": {
@@ -101,7 +103,9 @@
     "removeDatabase": "データベース {{name}} を削除",
     "addTemplate": "テンプレート {{template}} から {{name}} を追加",
     "addServiceRef": "{{app}} を {{target}} に接続",
-    "routeDomain": "{{host}} を {{app}} にルーティング"
+    "routeDomain": "{{host}} を {{app}} にルーティング",
+    "restartApp": "アプリ {{name}} を再起動",
+    "redeployApp": "アプリ {{name}} を再デプロイ"
   },
   "review": {
     "title": "変更を確認",
@@ -126,7 +130,10 @@
       "template": "テンプレート {{templateId}} を {{name}} としてインストール",
       "serviceRef": "{{app}} の {{envVar}} を {{target}} の内部 URL に設定",
       "domain": "{{host}} を {{app}} にルーティング",
-      "domainMove": "{{host}} を {{fromApp}} から {{app}} に移動"
+      "domainMove": "{{host}} を {{fromApp}} から {{app}} に移動",
+      "restart": "{{app}} を再起動します。再起動中は一時的に利用できません。",
+      "redeploy": "{{app}} を現在のイメージで再デプロイします。保護された環境では承認が必要な場合があります。",
+      "noAbility": "このアカウントにはこの操作の権限がありません。"
     },
     "nothing": "適用するものはありません。",
     "apply": "適用",
@@ -141,7 +148,8 @@
     "stepStatus": {
       "applied": "適用済み",
       "failed": "失敗: {{error}}",
-      "skipped": "スキップ"
+      "skipped": "スキップ",
+      "pending": "承認待ち"
     },
     "removals": {
       "title": "削除",

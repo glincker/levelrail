@@ -45,7 +45,9 @@
       "linked": "Vinculado",
       "unrouted": "Sem rota",
       "routedElsewhere": "Roteado para outro app",
-      "routed": "Roteado aqui"
+      "routed": "Roteado aqui",
+      "restarted": "Reiniciado",
+      "redeployed": "Reimplantado"
     }
   },
   "appForm": {
@@ -103,7 +105,9 @@
     "removeDatabase": "Remover o banco de dados {{name}}",
     "addTemplate": "Adicionar {{name}} do modelo {{template}}",
     "addServiceRef": "Conectar {{app}} a {{target}}",
-    "routeDomain": "Rotear {{host}} para {{app}}"
+    "routeDomain": "Rotear {{host}} para {{app}}",
+    "restartApp": "Reiniciar o app {{name}}",
+    "redeployApp": "Reimplantar o app {{name}}"
   },
   "review": {
     "title": "Revisar alterações",
@@ -128,7 +132,10 @@
       "template": "Instalar o modelo {{templateId}} como {{name}}",
       "serviceRef": "Definir {{envVar}} em {{app}} com a URL interna de {{target}}",
       "domain": "Rotear {{host}} para {{app}}",
-      "domainMove": "Mover {{host}} de {{fromApp}} para {{app}}"
+      "domainMove": "Mover {{host}} de {{fromApp}} para {{app}}",
+      "restart": "Reiniciar {{app}}. Ele fica brevemente indisponível durante a reinicialização.",
+      "redeploy": "Reimplantar {{app}} com a imagem atual. Um ambiente protegido pode pedir aprovação.",
+      "noAbility": "Sua conta não tem permissão para fazer isso."
     },
     "nothing": "Nada a aplicar.",
     "apply": "Aplicar",
@@ -143,7 +150,8 @@
     "stepStatus": {
       "applied": "Aplicado",
       "failed": "Falhou: {{error}}",
-      "skipped": "Ignorado"
+      "skipped": "Ignorado",
+      "pending": "Aguardando aprovação"
     },
     "removals": {
       "title": "Remoções",

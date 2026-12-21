@@ -52,6 +52,7 @@ import {
   databaseNodeId,
   effectiveGraph,
   hasPlanOps,
+  queueAppAction,
   queueRemoval,
   removeConnection,
   removeOp,
@@ -374,6 +375,18 @@ export function CanvasPage({
     setOps((cur) => removeConnection(cur, app, database, nextId()))
   const queueNodeRemoval = (node: ProjectTopologyNode) =>
     setOps((cur) => queueRemoval(cur, live, node, nextId))
+  const queueQuickAction = (
+    node: ProjectTopologyNode,
+    action: 'restart' | 'redeploy',
+  ) => setOps((cur) => queueAppAction(cur, node, `${action}-app`, nextId()))
+  const queuedQuickActions = (node: ProjectTopologyNode) =>
+    ops.flatMap((o) =>
+      o.type === 'restart-app' && o.app === node.label
+        ? ['restart' as const]
+        : o.type === 'redeploy-app' && o.app === node.label
+          ? ['redeploy' as const]
+          : [],
+    )
   // Undo drops the remove op, and removeOp takes the disconnects it queued along.
   const undoNodeRemoval = (node: ProjectTopologyNode) =>
     setOps((cur) => {
@@ -656,6 +669,8 @@ export function CanvasPage({
             onConnectNodes={locked ? undefined : connectNodes}
             onRouteDomain={locked ? undefined : routeDomain}
             nodeActions={locked ? undefined : nodeActions}
+            onQueueAction={locked ? undefined : queueQuickAction}
+            queuedActions={queuedQuickActions}
             initialSelectedId={sheetMode ? undefined : selection?.nodeId}
             viewContext={context}
             onOpenResource={sheetMode ? openResource : undefined}

@@ -392,6 +392,10 @@
     "restartTitle": "重启 {{name}}？",
     "restartDescription": "应用将以当前版本重新启动。",
     "restartPending": "正在重启",
-    "restartConsequence": "重启期间应用会短暂不可用。"
+    "restartConsequence": "重启期间应用会短暂不可用。",
+    "redeploy": "重新部署",
+    "queueRestart": "重启(加入草稿等待审阅)",
+    "queueRedeploy": "重新部署(加入草稿等待审阅)",
+    "queued": "{{action}}:已在草稿中排队"
   }
 }

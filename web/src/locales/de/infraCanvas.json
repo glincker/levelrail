@@ -397,6 +397,10 @@
     "restartTitle": "{{name}} neu starten?",
     "restartDescription": "Die App startet mit ihrem aktuellen Release neu.",
     "restartPending": "Neustart läuft",
-    "restartConsequence": "Die App ist während des Neustarts kurz nicht erreichbar."
+    "restartConsequence": "Die App ist während des Neustarts kurz nicht erreichbar.",
+    "redeploy": "Neu bereitstellen",
+    "queueRestart": "Neu starten (kommt zur Prüfung in den Entwurf)",
+    "queueRedeploy": "Neu bereitstellen (kommt zur Prüfung in den Entwurf)",
+    "queued": "{{action}}: im Entwurf vorgemerkt"
   }
 }

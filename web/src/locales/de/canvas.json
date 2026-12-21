@@ -44,7 +44,9 @@
       "linked": "Verknüpft",
       "unrouted": "Keine Route",
       "routedElsewhere": "Zu anderer App geroutet",
-      "routed": "Hierher geroutet"
+      "routed": "Hierher geroutet",
+      "restarted": "Neu gestartet",
+      "redeployed": "Neu bereitgestellt"
     }
   },
   "appForm": {
@@ -102,7 +104,9 @@
     "removeDatabase": "Datenbank {{name}} entfernen",
     "addTemplate": "{{name}} aus Vorlage {{template}} hinzufügen",
     "addServiceRef": "{{app}} mit {{target}} verbinden",
-    "routeDomain": "{{host}} auf {{app}} leiten"
+    "routeDomain": "{{host}} auf {{app}} leiten",
+    "restartApp": "App {{name}} neu starten",
+    "redeployApp": "App {{name}} erneut bereitstellen"
   },
   "review": {
     "title": "Änderungen prüfen",
@@ -127,7 +131,10 @@
       "template": "Vorlage {{templateId}} als {{name}} installieren",
       "serviceRef": "{{envVar}} auf {{app}} auf die interne URL von {{target}} setzen",
       "domain": "{{host}} auf {{app}} leiten",
-      "domainMove": "{{host}} von {{fromApp}} zu {{app}} verschieben"
+      "domainMove": "{{host}} von {{fromApp}} zu {{app}} verschieben",
+      "restart": "{{app}} neu starten. Die App ist währenddessen kurz nicht erreichbar.",
+      "redeploy": "{{app}} mit dem aktuellen Image erneut bereitstellen. Eine geschützte Umgebung kann eine Freigabe verlangen.",
+      "noAbility": "Dein Konto darf das nicht tun."
     },
     "nothing": "Nichts anzuwenden.",
     "apply": "Anwenden",
@@ -142,7 +149,8 @@
     "stepStatus": {
       "applied": "Angewendet",
       "failed": "Fehlgeschlagen: {{error}}",
-      "skipped": "Übersprungen"
+      "skipped": "Übersprungen",
+      "pending": "Wartet auf Freigabe"
     },
     "removals": {
       "title": "Entfernungen",

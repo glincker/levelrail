@@ -18,6 +18,8 @@ describe('runConnectionSteps', () => {
       template: vi.fn(),
       serviceRef: vi.fn(),
       domain: vi.fn(),
+      restart: vi.fn(),
+      redeploy: vi.fn(),
     })
     expect(out.map((r) => r.status)).toEqual(['applied', 'applied', 'applied'])
     expect(connect).toHaveBeenCalledWith('a', 'd', 'X')
@@ -33,6 +35,8 @@ describe('runConnectionSteps', () => {
       template: vi.fn(),
       serviceRef: vi.fn(),
       domain: vi.fn(),
+      restart: vi.fn(),
+      redeploy: vi.fn(),
     })
     expect(out.map((r) => r.status)).toEqual(['applied', 'failed', 'skipped'])
     expect(out[1]?.error).toBe('unknown database')
@@ -49,6 +53,8 @@ describe('runConnectionSteps', () => {
         template: vi.fn(),
         serviceRef: vi.fn(),
         domain,
+        restart: vi.fn(),
+        redeploy: vi.fn(),
       },
     )
     expect(out[0]?.status).toBe('applied')

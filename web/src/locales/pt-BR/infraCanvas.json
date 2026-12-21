@@ -398,6 +398,10 @@
     "restartTitle": "Reiniciar {{name}}?",
     "restartDescription": "O app reinicia com a versão atual.",
     "restartPending": "Reiniciando",
-    "restartConsequence": "O app fica indisponível por instantes durante a reinicialização."
+    "restartConsequence": "O app fica indisponível por instantes durante a reinicialização.",
+    "redeploy": "Reimplantar",
+    "queueRestart": "Reiniciar (entra no rascunho para revisão)",
+    "queueRedeploy": "Reimplantar (entra no rascunho para revisão)",
+    "queued": "{{action}}: na fila do rascunho"
   }
 }

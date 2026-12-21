@@ -398,6 +398,10 @@
     "restartTitle": "Redémarrer {{name}} ?",
     "restartDescription": "L'app redémarre avec sa version actuelle.",
     "restartPending": "Redémarrage",
-    "restartConsequence": "L'app est brièvement indisponible pendant le redémarrage."
+    "restartConsequence": "L'app est brièvement indisponible pendant le redémarrage.",
+    "redeploy": "Redéployer",
+    "queueRestart": "Redémarrer (ajouté au brouillon pour relecture)",
+    "queueRedeploy": "Redéployer (ajouté au brouillon pour relecture)",
+    "queued": "{{action}} : en attente dans le brouillon"
   }
 }

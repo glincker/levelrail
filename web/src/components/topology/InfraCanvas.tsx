@@ -93,6 +93,7 @@ import { InfraCanvasViewsMenu } from './InfraCanvasViewsMenu'
 import type { CanvasView } from '../../queries/canvasViews'
 import { useUsageLevels, useUsageMode } from './useUsageLayer'
 import { InfraCanvasInspector } from './InfraCanvasInspector'
+import type { QueueAppAction } from './InfraCanvasQuickActions'
 import { InfraCanvasMinimap } from './InfraCanvasMinimap'
 import { InfraCanvasModeControl } from './InfraCanvasModeControl'
 import { InfraCanvasNode } from './InfraCanvasNode'
@@ -169,6 +170,8 @@ export function InfraCanvas({
   onConnectNodes,
   onRouteDomain,
   nodeActions,
+  onQueueAction,
+  queuedActions,
   initialSelectedId,
   viewContext,
   onOpenResource,
@@ -192,6 +195,9 @@ export function InfraCanvas({
   // Routes a host to an app: a dropped domain node, or null for a new one from Create.
   onRouteDomain?: (appId: string, domainId: string | null, at: Point) => void
   nodeActions?: (node: ProjectTopologyNode) => ReactNode
+  // Draft only restart and redeploy; the Canvas beta passes both.
+  onQueueAction?: (node: ProjectTopologyNode, action: QueueAppAction) => void
+  queuedActions?: (node: ProjectTopologyNode) => readonly QueueAppAction[]
   // Opens with this node selected, for links from the dashboard.
   initialSelectedId?: string
   // Lets ?tab= open the matching inspector tab.
@@ -1431,6 +1437,8 @@ export function InfraCanvas({
           }}
           onSelect={setSelectedId}
           actions={nodeActions?.(selected)}
+          onQueueAction={onQueueAction}
+          queuedActions={queuedActions?.(selected)}
         />
       ) : null}
       {quickNode?.kind === 'app' ? (
