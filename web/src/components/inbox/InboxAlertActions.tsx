@@ -7,6 +7,7 @@ import { toast } from '@/components/ui/toast'
 import type { InboxEntry } from '../../lib/inboxEntries'
 import { useMarkInboxRead } from '../../queries/inbox'
 import { useCreateSilence } from '../../queries/alertNoise'
+import { AlertCauseLine } from './AlertCauseLine'
 import { AlertFixButton } from './AlertFixButton'
 import { INBOX_SNOOZE_DURATION, alertScope, isFiringAlert } from './alertScope'
 
@@ -68,55 +69,58 @@ export function InboxAlertActions({ entry }: Readonly<{ entry: InboxEntry }>) {
   }
 
   return (
-    <div
-      role="group"
-      aria-label={t('page.row.actions', { title: entry.title })}
-      className="flex flex-wrap items-center gap-2"
-    >
-      <AlertFixButton entry={entry} />
-      <RoleGate ability="write">
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          className={btn}
-          aria-label={named(t('page.row.ack'))}
-          aria-pressed={isAcked}
-          disabled={isAcked}
-          onClick={ack}
-        >
-          {isAcked ? t('page.row.ackedShort') : t('page.row.ack')}
-        </Button>
-      </RoleGate>
-      {scope ? (
+    <div className="flex flex-col gap-1.5">
+      <AlertCauseLine entry={entry} />
+      <div
+        role="group"
+        aria-label={t('page.row.actions', { title: entry.title })}
+        className="flex flex-wrap items-center gap-2"
+      >
+        <AlertFixButton entry={entry} />
         <RoleGate ability="write">
           <Button
             type="button"
             size="sm"
             variant="outline"
             className={btn}
-            aria-label={named(t('page.row.snooze'))}
-            aria-pressed={snoozed}
-            disabled={snoozed}
-            onClick={snooze}
+            aria-label={named(t('page.row.ack'))}
+            aria-pressed={isAcked}
+            disabled={isAcked}
+            onClick={ack}
           >
-            {snoozed ? t('page.row.snoozedShort') : t('page.row.snooze')}
+            {isAcked ? t('page.row.ackedShort') : t('page.row.ack')}
           </Button>
         </RoleGate>
-      ) : null}
-      {target ? (
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          className={btn}
-          aria-label={named(t('page.row.openApp'))}
-          render={<Link to={target.to} params={target.params} />}
-          nativeButton={false}
-        >
-          {t('page.row.openApp')}
-        </Button>
-      ) : null}
+        {scope ? (
+          <RoleGate ability="write">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className={btn}
+              aria-label={named(t('page.row.snooze'))}
+              aria-pressed={snoozed}
+              disabled={snoozed}
+              onClick={snooze}
+            >
+              {snoozed ? t('page.row.snoozedShort') : t('page.row.snooze')}
+            </Button>
+          </RoleGate>
+        ) : null}
+        {target ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            className={btn}
+            aria-label={named(t('page.row.openApp'))}
+            render={<Link to={target.to} params={target.params} />}
+            nativeButton={false}
+          >
+            {t('page.row.openApp')}
+          </Button>
+        ) : null}
+      </div>
     </div>
   )
 }

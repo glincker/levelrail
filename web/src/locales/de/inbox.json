@@ -159,6 +159,7 @@
       "fixConfirmLabel": "Neu starten",
       "fixRestarted": "{{app}} wird neu gestartet.",
       "fixFailed": "{{app}} konnte nicht neu gestartet werden. Nichts wurde geändert.",
+      "causeAfterDeploy": "Gestartet nach Deploy {{ref}}, {{age}}",
       "actions": "Aktionen: {{title}}"
     },
     "appFilter": "App: {{name}}",

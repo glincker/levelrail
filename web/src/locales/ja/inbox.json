@@ -152,6 +152,7 @@
       "fixConfirmLabel": "再起動",
       "fixRestarted": "{{app}} を再起動しています。",
       "fixFailed": "{{app}} を再起動できませんでした。変更はありません。",
+      "causeAfterDeploy": "デプロイ {{ref}} の後に開始、{{age}}",
       "actions": "操作: {{title}}"
     },
     "appFilter": "アプリ: {{name}}",

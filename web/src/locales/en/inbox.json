@@ -159,6 +159,7 @@
       "fixConfirmLabel": "Restart",
       "fixRestarted": "Restarting {{app}}.",
       "fixFailed": "Could not restart {{app}}. Nothing changed.",
+      "causeAfterDeploy": "Started after deploy {{ref}}, {{age}}",
       "actions": "Actions: {{title}}"
     },
     "appFilter": "App: {{name}}",

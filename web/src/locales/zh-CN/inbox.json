@@ -152,6 +152,7 @@
       "fixConfirmLabel": "重启",
       "fixRestarted": "正在重启 {{app}}。",
       "fixFailed": "无法重启 {{app}}。未做任何更改。",
+      "causeAfterDeploy": "在部署 {{ref}} 之后开始，{{age}}",
       "actions": "操作：{{title}}"
     },
     "appFilter": "应用: {{name}}",

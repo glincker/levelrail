@@ -166,6 +166,7 @@
       "fixConfirmLabel": "Reiniciar",
       "fixRestarted": "Reiniciando {{app}}.",
       "fixFailed": "Não foi possível reiniciar {{app}}. Nada mudou.",
+      "causeAfterDeploy": "Começou após o deploy {{ref}}, {{age}}",
       "actions": "Ações: {{title}}"
     },
     "appFilter": "App: {{name}}",

@@ -173,6 +173,7 @@
       "fixConfirmLabel": "Перезапустить",
       "fixRestarted": "Перезапуск {{app}}.",
       "fixFailed": "Не удалось перезапустить {{app}}. Ничего не изменилось.",
+      "causeAfterDeploy": "Началось после деплоя {{ref}}, {{age}}",
       "actions": "Действия: {{title}}"
     },
     "appFilter": "Приложение: {{name}}",

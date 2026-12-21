@@ -166,6 +166,7 @@
       "fixConfirmLabel": "Redémarrer",
       "fixRestarted": "Redémarrage de {{app}}.",
       "fixFailed": "Impossible de redémarrer {{app}}. Rien n'a changé.",
+      "causeAfterDeploy": "Démarrée après le déploiement {{ref}}, {{age}}",
       "actions": "Actions : {{title}}"
     },
     "appFilter": "App : {{name}}",
