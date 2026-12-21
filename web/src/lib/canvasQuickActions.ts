@@ -26,3 +26,5 @@ export function canvasQuickActions(
   if (node.kind === 'database') return [{ key: 'logs', kind: 'link' }]
   return []
 }
+
+// ref: b14b3e080125

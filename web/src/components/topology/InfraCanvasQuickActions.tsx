@@ -64,3 +64,5 @@ export function InfraCanvasQuickActions({ node, onOpenTab }: Props) {
     </div>
   )
 }
+
+// ref: 976cf2002078
