@@ -387,6 +387,7 @@
     "title": "Quick actions for {{name}}",
     "description": "Logs, restart, roll back or copy the URL.",
     "logs": "Logs",
+    "scale": "Scale",
     "restart": "Restart",
     "rollback": "Roll back",
     "noRollback": "No earlier release to roll back to",

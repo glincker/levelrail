@@ -387,6 +387,7 @@
     "title": "Acciones rápidas de {{name}}",
     "description": "Registros, reiniciar, revertir o copiar la URL.",
     "logs": "Registros",
+    "scale": "Escalar",
     "restart": "Reiniciar",
     "rollback": "Revertir",
     "noRollback": "No hay una versión anterior a la que volver",

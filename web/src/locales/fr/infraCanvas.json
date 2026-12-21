@@ -388,6 +388,7 @@
     "title": "Actions rapides pour {{name}}",
     "description": "Journaux, redémarrer, revenir en arrière ou copier l'URL.",
     "logs": "Journaux",
+    "scale": "Mettre à l'échelle",
     "restart": "Redémarrer",
     "rollback": "Revenir en arrière",
     "noRollback": "Aucune version précédente disponible",

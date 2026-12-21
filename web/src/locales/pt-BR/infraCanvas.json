@@ -388,6 +388,7 @@
     "title": "Ações rápidas de {{name}}",
     "description": "Logs, reiniciar, reverter ou copiar a URL.",
     "logs": "Logs",
+    "scale": "Escalar",
     "restart": "Reiniciar",
     "rollback": "Reverter",
     "noRollback": "Nenhuma versão anterior para reverter",

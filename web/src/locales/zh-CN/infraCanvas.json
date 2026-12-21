@@ -382,6 +382,7 @@
     "title": "{{name}} 的快捷操作",
     "description": "日志、重启、回滚或复制 URL。",
     "logs": "日志",
+    "scale": "扩缩容",
     "restart": "重启",
     "rollback": "回滚",
     "noRollback": "没有可回滚的早期版本",

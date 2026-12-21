@@ -382,6 +382,7 @@
     "title": "{{name}} のクイック操作",
     "description": "ログ、再起動、ロールバック、URL のコピー。",
     "logs": "ログ",
+    "scale": "スケール",
     "restart": "再起動",
     "rollback": "ロールバック",
     "noRollback": "戻れる以前のリリースがありません",

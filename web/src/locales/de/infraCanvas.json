@@ -387,6 +387,7 @@
     "title": "Schnellaktionen für {{name}}",
     "description": "Logs, Neustart, Zurückrollen oder URL kopieren.",
     "logs": "Logs",
+    "scale": "Skalieren",
     "restart": "Neustart",
     "rollback": "Zurückrollen",
     "noRollback": "Kein früheres Release zum Zurückrollen",

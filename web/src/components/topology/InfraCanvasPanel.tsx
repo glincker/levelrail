@@ -10,6 +10,7 @@ import type {
 } from '../../types/projectTopology'
 import { InfraCanvasActions } from './InfraCanvasActions'
 import { InfraCanvasNodeLinks } from './InfraCanvasNodeLinks'
+import { InfraCanvasQuickActions } from './InfraCanvasQuickActions'
 import { type CanvasHealth, neighbours } from '../../lib/infraCanvasLayout'
 import {
   NodeInspectorBody,
@@ -113,6 +114,8 @@ export function InfraCanvasPanel({
           <XGlassIcon className="size-5" aria-hidden="true" />
         </Button>
       </div>
+
+      <InfraCanvasQuickActions node={node} onOpenTab={setTab} />
 
       {isApp ? <NodeInspectorStrip tab={tab} onTabChange={setTab} /> : null}
 
