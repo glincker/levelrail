@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BrandIconName } from '@/components/BrandIcon'
 import { InfraCanvasBackupBadge } from './InfraCanvasBackupBadge'
@@ -18,7 +19,7 @@ import { NodeGlyph } from './InfraCanvasGlyph'
 
 // A database used by one app, attached under its card. It stays its own node:
 // click opens it exactly like a database card.
-export function InfraCanvasDockedDb({
+function InfraCanvasDockedDbBase({
   node,
   position,
   health,
@@ -101,5 +102,7 @@ export function InfraCanvasDockedDb({
     </>
   )
 }
+
+export const InfraCanvasDockedDb = memo(InfraCanvasDockedDbBase)
 
 // ref: 0f34cc7d7266

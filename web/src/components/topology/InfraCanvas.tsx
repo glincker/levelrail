@@ -127,6 +127,7 @@ import {
   type InspectorTab,
 } from '../canvas/inspector/inspectorTabs'
 import { parseNode, type ViewContext } from '../../lib/viewContext'
+import { useReusedMap, useReusedRecord } from '../../lib/stableEntries'
 import { cn } from '@/lib/utils'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { narrowFitViewport } from './narrowFit'
@@ -275,6 +276,8 @@ export function InfraCanvas({
     () => classifySatellites(canvasView.graph, fullGraph, popped),
     [canvasView.graph, fullGraph, popped],
   )
+  const cardBadges = useReusedMap(sats.badges)
+  const cardTrays = useReusedMap(canvasView.trays)
   // Badges and docked databases leave the layout, so they leave no gaps or rails.
   const layoutGraph = useMemo(
     () => stripSatellites(canvasView.graph, sats),
@@ -392,7 +395,7 @@ export function InfraCanvas({
       ? 26
       : 0)
   // Docked databases are drawn at a fixed offset under their app, not laid out.
-  const dockPositions = useMemo(() => {
+  const dockRaw = useMemo(() => {
     const out: CanvasPositions = {}
     const byId = new Map(canvasView.graph.nodes.map((n) => [n.id, n]))
     for (const [appId, dbs] of sats.docked) {
@@ -408,6 +411,7 @@ export function InfraCanvas({
     // underCard reads trays and deploy states, listed here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sats.docked, c.positions, canvasView, deployStates])
+  const dockPositions = useReusedRecord(dockRaw)
   const posOf = (id: string): Point | undefined =>
     c.positions[id] ?? dockPositions[id]
   const [link, setLink] = useState<{ from: Point; to: Point } | null>(null)
@@ -995,8 +999,8 @@ export function InfraCanvas({
                 brand={brandOfNode(n, engineByName)}
                 scale={c.view.scale}
                 lod={lod}
-                tray={canvasView.trays.get(n.id)}
-                badges={sats.badges.get(n.id)}
+                tray={cardTrays.get(n.id)}
+                badges={cardBadges.get(n.id)}
                 badgeMode={satelliteMode(lod)}
                 activeBadgeId={popoverId}
                 badgePort={badgePortOf}
@@ -1010,7 +1014,7 @@ export function InfraCanvas({
                     ? `server:${n.id.replace(/^node:/, '')}`
                     : `${n.kind}:${n.label}`)
                 }
-                selectedTrayId={selectedId}
+                selectedTrayId={cardTrays.has(n.id) ? selectedId : null}
                 onSelect={selectCard}
                 onMove={locked ? noopMove : c.moveNode}
                 onMoveEnd={locked ? noop : c.persist}
@@ -1115,7 +1119,7 @@ export function InfraCanvas({
                         selected={d.id === selectedId}
                         active={activeResource === `${d.kind}:${d.label}`}
                         lod={lod}
-                        onSelect={selectNode}
+                        onSelect={selectCard}
                       />
                       {focusMode && focus.id === d.id && opensSheet(d) ? (
                         <InfraCanvasNodeExpand

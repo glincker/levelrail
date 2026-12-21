@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"maps"
 	"net/http"
 	"slices"
 	"sync"
@@ -20,6 +21,18 @@ type userCache struct {
 	gen uint64
 	// flight holds the reads in progress, so parallel sub requests share one lookup per user.
 	flight map[string]*userCall
+	// acts and open hold session activity rows and the users whose visibility is unrestricted; both follow gen.
+	acts map[string]store.SessionActivity
+	open map[string]struct{}
+	// calls holds the in progress reads of those two kinds, keyed by kind and id.
+	calls map[string]*memoCall
+}
+
+type memoCall struct {
+	gen  uint64
+	done chan struct{}
+	val  any
+	err  error
 }
 
 type userCall struct {
@@ -125,6 +138,15 @@ func (m *userCache) forget(id string) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	delete(m.users, id)
+	delete(m.open, id)
+	m.gen++
+}
+
+// forgetSession drops one session's activity row after a write to it.
+func (m *userCache) forgetSession(id string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	delete(m.acts, id)
 	m.gen++
 }
 
@@ -133,6 +155,8 @@ func (m *userCache) clear() {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	clear(m.users)
+	clear(m.acts)
+	clear(m.open)
 	m.gen++
 }
 
@@ -285,4 +309,124 @@ func (a *memoRolesStore) RevertExpiredRoleGrants(ctx context.Context, userID str
 		m.forget(g.UserID)
 	}
 	return ended, err
+}
+
+// memoRead serves one cached kind from the per request cache. A read that raced a drop is not stored, parallel
+// callers share one read, and a failed shared read is retried by each waiter so no caller inherits another's error.
+func memoRead[T any](ctx context.Context, m *userCache, key string, get func() (T, bool), keep func(T) bool, put func(T), clone func(T) T, read func(context.Context) (T, error)) (T, error) {
+	var zero T
+	m.mu.Lock()
+	if v, ok := get(); ok {
+		m.mu.Unlock()
+		return clone(v), nil
+	}
+	if w, ok := m.calls[key]; ok && w.gen == m.gen {
+		m.mu.Unlock()
+		select {
+		case <-w.done:
+		case <-ctx.Done():
+			return zero, ctx.Err()
+		}
+		if w.err == nil {
+			return clone(w.val.(T)), nil
+		}
+		// A failed shared read is never reused: read again.
+		m.mu.Lock()
+	}
+	c := &memoCall{gen: m.gen, done: make(chan struct{})}
+	if m.calls == nil {
+		m.calls = map[string]*memoCall{}
+	}
+	m.calls[key] = c
+	m.mu.Unlock()
+	v, err := read(ctx)
+	m.mu.Lock()
+	if m.calls[key] == c {
+		delete(m.calls, key)
+	}
+	if err == nil && m.gen == c.gen && keep(v) {
+		put(clone(v))
+	}
+	m.mu.Unlock()
+	c.val, c.err = clone(v), err
+	close(c.done)
+	if err != nil {
+		return zero, err
+	}
+	return v, nil
+}
+
+func keepValue[T any](v T) T { return v }
+
+func cloneVisibility(v store.Visibility) store.Visibility {
+	if v.EnvironmentIDs != nil {
+		v.EnvironmentIDs = maps.Clone(v.EnvironmentIDs)
+	}
+	return v
+}
+
+// cachedUserVisibility reads a user's visibility once per request when the user is unrestricted. A restricted
+// answer depends on environment grants written elsewhere, so it is always read fresh.
+func cachedUserVisibility(ctx context.Context, db interface {
+	UserVisibility(context.Context, string) (store.Visibility, error)
+}, userID string) (store.Visibility, error) {
+	m := userCacheFrom(ctx)
+	if m == nil {
+		return db.UserVisibility(ctx, userID)
+	}
+	return memoRead(ctx, m, "vis:"+userID,
+		func() (store.Visibility, bool) { _, ok := m.open[userID]; return store.Visibility{}, ok },
+		func(v store.Visibility) bool { return !v.Restricted },
+		func(store.Visibility) {
+			if m.open == nil {
+				m.open = map[string]struct{}{}
+			}
+			m.open[userID] = struct{}{}
+		},
+		cloneVisibility,
+		func(ctx context.Context) (store.Visibility, error) { return db.UserVisibility(ctx, userID) })
+}
+
+// memoAccessPolicyStore answers repeated GetSessionActivity calls of one request from the memo and drops the row
+// around every write to it. Session policies are read fresh: their team membership writers are too spread to wrap.
+type memoAccessPolicyStore struct {
+	AccessPolicyStore
+}
+
+func (a *memoAccessPolicyStore) GetSessionActivity(ctx context.Context, sessionID string) (store.SessionActivity, error) {
+	m := userCacheFrom(ctx)
+	if m == nil {
+		return a.AccessPolicyStore.GetSessionActivity(ctx, sessionID)
+	}
+	return memoRead(ctx, m, "act:"+sessionID,
+		func() (store.SessionActivity, bool) { v, ok := m.acts[sessionID]; return v, ok },
+		func(store.SessionActivity) bool { return true },
+		func(v store.SessionActivity) {
+			if m.acts == nil {
+				m.acts = map[string]store.SessionActivity{}
+			}
+			m.acts[sessionID] = v
+		},
+		keepValue[store.SessionActivity],
+		func(ctx context.Context) (store.SessionActivity, error) {
+			return a.AccessPolicyStore.GetSessionActivity(ctx, sessionID)
+		})
+}
+
+func (a *memoAccessPolicyStore) TouchSessionActivity(ctx context.Context, sessionID, userID string, now time.Time) error {
+	return a.writeSession(ctx, sessionID, func() error { return a.AccessPolicyStore.TouchSessionActivity(ctx, sessionID, userID, now) })
+}
+
+func (a *memoAccessPolicyStore) SetSessionMethod(ctx context.Context, sessionID, userID, method string, now time.Time) error {
+	return a.writeSession(ctx, sessionID, func() error {
+		return a.AccessPolicyStore.SetSessionMethod(ctx, sessionID, userID, method, now)
+	})
+}
+
+func (a *memoAccessPolicyStore) writeSession(ctx context.Context, sessionID string, do func() error) error {
+	if m := userCacheFrom(ctx); m != nil {
+		m.forgetSession(sessionID)
+		defer m.forgetSession(sessionID)
+	}
+	return do()
 }

@@ -250,3 +250,132 @@ func TestAuthMemo_NoopRevertKeepsCachedRows(t *testing.T) {
 		t.Fatalf("row dropped by a no-op sweep: %v", err)
 	}
 }
+
+type countingVis struct {
+	db    *store.DB
+	reads int
+}
+
+func (c *countingVis) UserVisibility(ctx context.Context, id string) (store.Visibility, error) {
+	c.reads++
+	return c.db.UserVisibility(ctx, id)
+}
+
+type countingActivity struct {
+	AccessPolicyStore
+	reads   int
+	touches int
+	seen    time.Time
+}
+
+func (c *countingActivity) GetSessionActivity(context.Context, string) (store.SessionActivity, error) {
+	c.reads++
+	return store.SessionActivity{LastSeenAt: c.seen, Seen: true, Method: "m"}, nil
+}
+
+func (c *countingActivity) TouchSessionActivity(_ context.Context, _, _ string, now time.Time) error {
+	c.touches++
+	c.seen = now
+	return nil
+}
+
+func memoCtxMethod(t *testing.T, method string, parent *http.Request) context.Context {
+	t.Helper()
+	r := httptest.NewRequest(method, "/", nil)
+	if parent != nil {
+		r = r.WithContext(carryUserCache(context.Background(), parent))
+	}
+	var ctx context.Context
+	authMemoMiddleware(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) { ctx = r.Context() })).ServeHTTP(httptest.NewRecorder(), r)
+	return ctx
+}
+
+func memoParent(t *testing.T) (*http.Request, context.Context) {
+	t.Helper()
+	parent := httptest.NewRequest(http.MethodGet, "/", nil)
+	authMemoMiddleware(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) { parent = r })).ServeHTTP(httptest.NewRecorder(), parent)
+	return parent, parent.Context()
+}
+
+func TestAuthMemo_VisibilityReadOnceAndDroppedByRoleWrites(t *testing.T) {
+	rt, db := newTestRouter(t)
+	enableAccessRoles(t)
+	u := storeUserForTest(t, db, "memovis@example.com")
+	vis := &countingVis{db: db}
+	parent, ctx := memoParent(t)
+	for range 3 {
+		if v, err := cachedUserVisibility(ctx, vis, u.ID); err != nil || v.Restricted {
+			t.Fatalf("visibility = %v, %v", v, err)
+		}
+	}
+	if vis.reads != 1 {
+		t.Fatalf("store reads = %d, want 1", vis.reads)
+	}
+	// A sibling sub request shares the cache and its write is seen by the parent.
+	sub := memoCtxMethod(t, http.MethodGet, parent)
+	if _, err := cachedUserVisibility(sub, vis, u.ID); err != nil || vis.reads != 1 {
+		t.Fatalf("sibling read: err=%v reads=%d, want a shared hit", err, vis.reads)
+	}
+	if err := rt.roles.SetUserRole(sub, u.ID, "role_viewer"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := cachedUserVisibility(ctx, vis, u.ID); err != nil || vis.reads != 2 {
+		t.Fatalf("read after role write: err=%v reads=%d, want a fresh read", err, vis.reads)
+	}
+	if err := rt.roles.UpdateRole(ctx, store.Role{ID: "role_viewer"}); err == nil {
+		t.Log("role updated")
+	}
+	if _, err := cachedUserVisibility(ctx, vis, u.ID); err != nil || vis.reads != 3 {
+		t.Fatalf("read after role update: reads=%d, want 3", vis.reads)
+	}
+	for range 2 {
+		if _, err := cachedUserVisibility(memoCtxMethod(t, http.MethodPost, nil), vis, u.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if vis.reads != 5 {
+		t.Fatalf("POST reads = %d, want every read to hit the store", vis.reads)
+	}
+	if _, err := cachedUserVisibility(ctx, vis, "missing"); !errors.Is(err, store.ErrUserNotFound) {
+		t.Fatalf("missing user err = %v", err)
+	}
+	if _, err := cachedUserVisibility(ctx, vis, "missing"); !errors.Is(err, store.ErrUserNotFound) || vis.reads != 7 {
+		t.Fatalf("an error must not be cached: err=%v reads=%d", err, vis.reads)
+	}
+}
+
+func TestAuthMemo_SessionActivityReadOnceAndDroppedByTouch(t *testing.T) {
+	inner := &countingActivity{seen: time.Unix(100, 0)}
+	a := &memoAccessPolicyStore{AccessPolicyStore: inner}
+	parent, ctx := memoParent(t)
+	for range 3 {
+		if act, err := a.GetSessionActivity(ctx, "s1"); err != nil || !act.Seen {
+			t.Fatalf("activity = %v, %v", act, err)
+		}
+	}
+	if inner.reads != 1 {
+		t.Fatalf("store reads = %d, want 1", inner.reads)
+	}
+	sub := memoCtxMethod(t, http.MethodGet, parent)
+	if _, err := a.GetSessionActivity(sub, "s1"); err != nil || inner.reads != 1 {
+		t.Fatalf("sibling read: err=%v reads=%d, want a shared hit", err, inner.reads)
+	}
+	if _, err := a.GetSessionActivity(ctx, "s2"); err != nil || inner.reads != 2 {
+		t.Fatalf("another session must read the store: reads=%d", inner.reads)
+	}
+	now := time.Unix(500, 0)
+	if err := a.TouchSessionActivity(sub, "s1", "u1", now); err != nil {
+		t.Fatal(err)
+	}
+	act, err := a.GetSessionActivity(ctx, "s1")
+	if err != nil || !act.LastSeenAt.Equal(now) || inner.reads != 3 {
+		t.Fatalf("read after touch = %v, %v reads=%d; want the new last seen", act, err, inner.reads)
+	}
+	post := memoCtxMethod(t, http.MethodPost, nil)
+	before := inner.reads
+	_, _ = a.GetSessionActivity(post, "s1")
+	_, _ = a.GetSessionActivity(post, "s1")
+	if inner.reads-before != 2 {
+		t.Fatalf("POST reads = %d, want 2", inner.reads-before)
+	}
+}

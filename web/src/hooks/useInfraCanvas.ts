@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import { useReusedRecord } from '../lib/stableEntries'
 import type { ProjectTopologyGraph } from '../types/projectTopology'
 import {
   type CanvasPositions,
@@ -138,9 +139,12 @@ export function useInfraCanvas(
     () => (phoneRows ? { groups: phoneGroups ?? [] } : undefined),
     [phoneRows, phoneGroups],
   )
-  const positions = useMemo(
-    () => mergePositions(graph, { ...placements, ...saved }, perRow, phone),
-    [graph, saved, placements, perRow, phone],
+  // A status tick relays the graph; unmoved cards keep their point object.
+  const positions = useReusedRecord(
+    useMemo(
+      () => mergePositions(graph, { ...placements, ...saved }, perRow, phone),
+      [graph, saved, placements, perRow, phone],
+    ),
   )
 
   const writeLayer = useCallback(

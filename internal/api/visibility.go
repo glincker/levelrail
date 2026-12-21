@@ -57,7 +57,7 @@ func (rt *Router) principalVisibility(ctx context.Context, principalType, princi
 		}
 		userID = rec.OwnerUserID
 	}
-	vis, err := db.UserVisibility(ctx, userID)
+	vis, err := cachedUserVisibility(ctx, db, userID)
 	if err != nil {
 		return store.Visibility{}, fmt.Errorf("api: visibility: %w", err)
 	}
