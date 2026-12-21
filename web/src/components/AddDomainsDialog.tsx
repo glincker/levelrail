@@ -3,15 +3,18 @@ import { Link } from '@tanstack/react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
-  ChevronDownGlassIcon,
-  ChevronRightGlassIcon,
   CircleAlertGlassIcon,
   CircleCheckGlassIcon,
+  EllipsisGlassIcon,
+  ExternalLinkGlassIcon,
+  FileSearchGlassIcon,
   LoaderCircleGlassIcon,
+  LockGlassIcon,
   RefreshCwGlassIcon,
+  StethoscopeGlassIcon,
 } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -20,6 +23,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Field, FieldError, FieldHint, FieldLabel } from '@/components/ui/field'
 import {
@@ -32,6 +41,7 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { FormErrorSummary } from '@/components/ui/form-error-summary'
 import { addDomainsIndependently, type BulkAddOutcome } from '../lib/domainBulk'
+import { domainNextStep } from '../lib/domainNextStep'
 import {
   analyzeDomainList,
   createDomainListSchema,
@@ -82,6 +92,8 @@ function ResultRow({
     ...domainCheckQueryOptions(appName, outcome.domain),
     enabled: outcome.ok,
   })
+  const [certOpen, setCertOpen] = useState(false)
+  const next = domainNextStep(check.data)
   if (!outcome.ok) {
     return (
       <li className="flex items-start gap-2 py-2 text-sm">
@@ -96,6 +108,30 @@ function ResultRow({
       </li>
     )
   }
+  const primaryAction =
+    next === 'diagnose' ? (
+      <Button
+        type="button"
+        size="sm"
+        variant="default"
+        aria-expanded={diagnoseOpen}
+        onClick={() => {
+          setDiagnoseOpen((v) => !v)
+        }}
+      >
+        {t('page.row.diagnose')}
+      </Button>
+    ) : next === 'open_site' ? (
+      <a
+        href={`https://${outcome.domain}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={buttonVariants({ size: 'sm' })}
+      >
+        <ExternalLinkGlassIcon size="1.4em" />
+        {t('goLive.openLive')}
+      </a>
+    ) : null
   return (
     <li className="py-2 text-sm">
       <div className="flex items-center gap-2">
@@ -107,36 +143,60 @@ function ResultRow({
           {outcome.domain}
         </span>
         <DomainDnsStatusBadge status={check.data?.status} />
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          aria-expanded={open}
-          onClick={() => {
-            setOpen((v) => !v)
-          }}
-        >
-          {open ? (
-            <ChevronDownGlassIcon size="1.4em" />
-          ) : (
-            <ChevronRightGlassIcon size="1.4em" />
-          )}
-          {open
-            ? t('page.addDialog.hideRecord')
-            : t('page.addDialog.showRecord')}
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          aria-expanded={diagnoseOpen}
-          onClick={() => {
-            setDiagnoseOpen((v) => !v)
-          }}
-        >
-          {t('page.row.diagnose')}
-        </Button>
-        <GetCertificateButton domain={outcome.domain} variant="ghost" />
+        {primaryAction}
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label={t('page.row.actions', { domain: outcome.domain })}
+              />
+            }
+          >
+            <EllipsisGlassIcon size="1.4em" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem
+              onClick={() => {
+                setOpen((v) => !v)
+              }}
+            >
+              <FileSearchGlassIcon size="1.4em" />
+              {open
+                ? t('page.addDialog.hideRecord')
+                : t('page.addDialog.showRecord')}
+            </DropdownMenuItem>
+            {next !== 'diagnose' ? (
+              <DropdownMenuItem
+                onClick={() => {
+                  setDiagnoseOpen((v) => !v)
+                }}
+              >
+                <StethoscopeGlassIcon size="1.4em" />
+                {t('page.row.diagnose')}
+              </DropdownMenuItem>
+            ) : null}
+            {next !== 'get_certificate' ? (
+              <DropdownMenuItem
+                onClick={() => {
+                  setCertOpen(true)
+                }}
+              >
+                <LockGlassIcon size="1.4em" />
+                {t('domainCert.action', { ns: 'https' })}
+              </DropdownMenuItem>
+            ) : null}
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <GetCertificateButton
+          domain={outcome.domain}
+          variant="default"
+          open={certOpen}
+          onOpenChange={setCertOpen}
+          hideTrigger={next !== 'get_certificate'}
+        />
       </div>
       <div className="mt-2 pl-6">
         <GoLivePanel
