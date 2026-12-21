@@ -39,3 +39,5 @@ export function isBackupStale(
   if (Number.isNaN(at)) return true
   return now - at > maxHours * 3_600_000
 }
+
+// ref: 895d33c00b79
