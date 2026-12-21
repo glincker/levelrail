@@ -458,6 +458,7 @@
     "ready": "可以升级",
     "warnings": "警告:{{count}}",
     "blocked": "已阻止:{{reason}}",
+    "blockedGeneric": "已阻止:更新检查发现了问题",
     "backupAge": "上次备份 {{age}}",
     "noBackup": "尚无备份",
     "disabledReason": "请先解决阻碍项",

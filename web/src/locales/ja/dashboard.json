@@ -458,6 +458,7 @@
     "ready": "アップグレード可能",
     "warnings": "警告: {{count}} 件",
     "blocked": "ブロック中: {{reason}}",
+    "blockedGeneric": "ブロック中: アップデートの確認で問題が見つかりました",
     "backupAge": "最終バックアップ {{age}}",
     "noBackup": "バックアップなし",
     "disabledReason": "先にブロックを解消してください",

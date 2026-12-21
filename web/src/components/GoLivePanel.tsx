@@ -110,9 +110,12 @@ function ConnectProviderPrompt() {
 export function GoLiveSteps({
   result,
   dns,
+  hideOpenLink = false,
 }: {
   result: GoLiveResult
   dns?: DomainDnsResult
+  /** The caller already shows a primary open-site action for this domain. */
+  hideOpenLink?: boolean
 }) {
   const { t } = useTranslation('domains')
   const stepText = useStepText()
@@ -153,7 +156,7 @@ export function GoLiveSteps({
         <p className="text-xs text-destructive">{t('goLive.conflictHint')}</p>
       ) : null}
       {noProvider ? <ConnectProviderPrompt /> : null}
-      {result.state === 'live' && liveUrl ? (
+      {result.state === 'live' && liveUrl && !hideOpenLink ? (
         <a
           href={liveUrl}
           target="_blank"
@@ -174,11 +177,13 @@ export function GoLivePanel({
   domain,
   initial,
   dns,
+  hideOpenLink,
 }: {
   app: string
   domain: string
   initial?: GoLiveResult
   dns?: DomainDnsResult
+  hideOpenLink?: boolean
 }): ReactNode {
   const { t } = useTranslation('domains')
   const status = useGoLiveStatus(app, domain)
@@ -188,5 +193,5 @@ export function GoLivePanel({
       <p className="text-xs text-muted-foreground">{t('goLive.loading')}</p>
     )
   }
-  return <GoLiveSteps result={result} dns={dns} />
+  return <GoLiveSteps result={result} dns={dns} hideOpenLink={hideOpenLink} />
 }

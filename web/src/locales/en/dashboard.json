@@ -484,6 +484,7 @@
     "ready": "Ready to upgrade",
     "warnings": "Warnings: {{count}}",
     "blocked": "Blocked: {{reason}}",
+    "blockedGeneric": "Blocked: the update check found a problem",
     "backupAge": "Last backup {{age}}",
     "noBackup": "No backup yet",
     "disabledReason": "Fix the blocker first",

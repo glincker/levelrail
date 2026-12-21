@@ -509,6 +509,7 @@
     "ready": "Prêt à mettre à jour",
     "warnings": "Avertissements : {{count}}",
     "blocked": "Bloqué : {{reason}}",
+    "blockedGeneric": "Bloqué : la vérification de la mise à jour a trouvé un problème",
     "backupAge": "Dernière sauvegarde {{age}}",
     "noBackup": "Aucune sauvegarde",
     "disabledReason": "Corrigez d'abord le blocage",

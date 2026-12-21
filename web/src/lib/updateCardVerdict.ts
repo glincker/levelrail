@@ -11,6 +11,9 @@ export const UPDATE_CARD_BACKUP_MAX_AGE_HOURS = envHours(
   24,
 )
 
+// A last backup this far ahead of the clock is skew; beyond it the stamp is not trusted.
+export const UPDATE_CARD_BACKUP_FUTURE_TOLERANCE_MS = 5 * 60_000
+
 export type PreflightVerdict =
   | { kind: 'ready' }
   | { kind: 'warnings'; count: number }
@@ -39,7 +42,9 @@ export function isBackupStale(
   if (!lastBackupAt) return true
   const at = Date.parse(lastBackupAt)
   if (Number.isNaN(at)) return true
-  return now - at > maxHours * 3_600_000
+  const age = now - at
+  if (age < 0) return -age > UPDATE_CARD_BACKUP_FUTURE_TOLERANCE_MS
+  return age > maxHours * 3_600_000
 }
 
 // ref: 895d33c00b79

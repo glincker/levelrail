@@ -56,7 +56,9 @@ export function UpdateCardView({
         ? t('updateCard.ready')
         : verdict.kind === 'warnings'
           ? t('updateCard.warnings', { count: verdict.count })
-          : t('updateCard.blocked', { reason: verdict.reason })
+          : verdict.reason
+            ? t('updateCard.blocked', { reason: verdict.reason })
+            : t('updateCard.blockedGeneric')
   const backupText = lastBackupAt
     ? t('updateCard.backupAge', {
         age: formatRelativeTime(lastBackupAt, now),

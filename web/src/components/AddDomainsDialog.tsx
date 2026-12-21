@@ -204,6 +204,7 @@ function ResultRow({
           domain={outcome.domain}
           initial={outcome.result.go_live?.[0]}
           dns={outcome.result.dns_results?.[0]}
+          hideOpenLink={next === 'open_site'}
         />
       </div>
       <div className="mt-2 pl-6 empty:hidden">

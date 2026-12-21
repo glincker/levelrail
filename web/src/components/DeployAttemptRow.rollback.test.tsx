@@ -125,4 +125,17 @@ describe('DeployAttemptRow rollback confirmation', () => {
     await user.keyboard('{Escape}')
     expect(rollbackMutate).not.toHaveBeenCalled()
   })
+
+  it('asks to confirm before the menu item rolls back', async () => {
+    const user = userEvent.setup()
+    renderRow()
+    await user.click(screen.getByRole('button', { name: /actions/i }))
+    await user.click(await screen.findByRole('menuitem', { name: /promote/i }))
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Roll back to web:1?',
+    })
+    expect(rollbackMutate).not.toHaveBeenCalled()
+    await user.click(within(dialog).getByRole('button', { name: 'Roll back' }))
+    expect(rollbackMutate).toHaveBeenCalledTimes(1)
+  })
 })

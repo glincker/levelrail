@@ -47,6 +47,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ConfirmAction } from '@/components/ui/confirm-action'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/components/ui/toast'
 import { CopyAsCommand } from './CopyAsCommand'
 
@@ -117,6 +118,7 @@ export function DeployAttemptRow({
   const { publish, rollbackAndLock } = usePublishLockActions(appName)
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false)
   const [dataDialogOpen, setDataDialogOpen] = useState(false)
+  const [menuRollbackOpen, setMenuRollbackOpen] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const detailId = useId()
   const isCancelable =
@@ -204,7 +206,9 @@ export function DeployAttemptRow({
               : 'No digest recorded: redeploys by image tag',
             icon: <RotateCcwGlassIcon className="size-5" />,
             disabled: rollbackBlocked,
-            onSelect: () => rollback(attempt),
+            onSelect: () => {
+              setMenuRollbackOpen(true)
+            },
           },
           {
             id: 'rollback-lock',
@@ -593,6 +597,23 @@ export function DeployAttemptRow({
           running={attempt.status === 'running'}
           open={cancelDialogOpen}
           onOpenChange={setCancelDialogOpen}
+        />
+      ) : null}
+      {canRollBack ? (
+        <ConfirmDialog
+          open={menuRollbackOpen}
+          onOpenChange={setMenuRollbackOpen}
+          title={tSafety('rollbackConfirm.title', { ref })}
+          description={tSafety('rollbackConfirm.description')}
+          consequences={[tSafety('rollbackConfirm.consequence', { ref })]}
+          confirmLabel={tSafety('rollbackConfirm.confirm')}
+          pendingLabel={tSafety('rollbackOffer.pending')}
+          tone="destructive"
+          pending={rollbackBlocked}
+          onConfirm={() => {
+            rollback(attempt)
+            setMenuRollbackOpen(false)
+          }}
         />
       ) : null}
       {attempt.status === 'succeeded' && dataDialogOpen ? (

@@ -126,6 +126,13 @@ describe('UpdateCardView', () => {
     ).toBe(true)
   })
 
+  it('falls back to a generic sentence when a block has no message', () => {
+    show({ preflight: { ...green, blocked: true } })
+    expect(
+      screen.getByText('Blocked: the update check found a problem'),
+    ).toBeTruthy()
+  })
+
   it('warns when the last backup is older than the limit', () => {
     show({ lastBackupAt: old })
     expect(screen.getByText(/Last backup/).getAttribute('data-stale')).toBe(

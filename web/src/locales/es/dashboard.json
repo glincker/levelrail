@@ -484,6 +484,7 @@
     "ready": "Listo para actualizar",
     "warnings": "Avisos: {{count}}",
     "blocked": "Bloqueado: {{reason}}",
+    "blockedGeneric": "Bloqueado: la comprobación de la actualización encontró un problema",
     "backupAge": "Última copia {{age}}",
     "noBackup": "Aún sin copia",
     "disabledReason": "Resuelve primero el bloqueo",
