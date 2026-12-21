@@ -212,5 +212,11 @@
     "consequence": "应用将重新部署 {{ref}}。失败的版本保留在部署历史中。",
     "confirm": "回滚",
     "pending": "正在回滚"
+  },
+  "rollbackConfirm": {
+    "title": "回滚到 {{ref}}?",
+    "description": "应用将重新部署这个较早的版本。",
+    "consequence": "应用将重新部署 {{ref}}。之后的版本保留在部署历史中。",
+    "confirm": "回滚"
   }
 }

@@ -215,5 +215,11 @@
     "consequence": "Die App deployt {{ref}} erneut. Das fehlerhafte Release bleibt im Deploy-Verlauf.",
     "confirm": "Zurücksetzen",
     "pending": "Setze zurück"
+  },
+  "rollbackConfirm": {
+    "title": "Auf {{ref}} zurücksetzen?",
+    "description": "Die App deployt dieses frühere Release erneut.",
+    "consequence": "Die App deployt {{ref}} erneut. Spätere Releases bleiben im Deploy-Verlauf.",
+    "confirm": "Zurücksetzen"
   }
 }

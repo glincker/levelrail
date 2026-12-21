@@ -218,5 +218,11 @@
     "consequence": "O app reimplanta {{ref}}. A versão com falha continua no histórico de deploys.",
     "confirm": "Reverter",
     "pending": "Revertendo"
+  },
+  "rollbackConfirm": {
+    "title": "Reverter para {{ref}}?",
+    "description": "O app reimplanta esta versão anterior.",
+    "consequence": "O app reimplanta {{ref}}. As versões posteriores continuam no histórico de deploys.",
+    "confirm": "Reverter"
   }
 }

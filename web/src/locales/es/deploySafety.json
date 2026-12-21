@@ -215,5 +215,11 @@
     "consequence": "La app vuelve a desplegar {{ref}}. La versión fallida queda en el historial.",
     "confirm": "Revertir",
     "pending": "Revirtiendo"
+  },
+  "rollbackConfirm": {
+    "title": "¿Revertir a {{ref}}?",
+    "description": "La app vuelve a desplegar esta versión anterior.",
+    "consequence": "La app vuelve a desplegar {{ref}}. Las versiones posteriores quedan en el historial.",
+    "confirm": "Revertir"
   }
 }

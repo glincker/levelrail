@@ -218,5 +218,11 @@
     "consequence": "L'app redéploie {{ref}}. La version en échec reste dans l'historique.",
     "confirm": "Restaurer",
     "pending": "Restauration"
+  },
+  "rollbackConfirm": {
+    "title": "Restaurer {{ref}} ?",
+    "description": "L'app redéploie cette version antérieure.",
+    "consequence": "L'app redéploie {{ref}}. Les versions suivantes restent dans l'historique.",
+    "confirm": "Restaurer"
   }
 }

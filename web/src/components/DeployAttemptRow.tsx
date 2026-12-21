@@ -46,6 +46,7 @@ import { unpinnedImage } from '../lib/imageDigest'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { ConfirmAction } from '@/components/ui/confirm-action'
 import { toast } from '@/components/ui/toast'
 import { CopyAsCommand } from './CopyAsCommand'
 
@@ -106,6 +107,7 @@ export function DeployAttemptRow({
   ackProtected: boolean
 }) {
   const { t } = useTranslation('common')
+  const { t: tSafety } = useTranslation('deploySafety')
   const navigate = useNavigate()
   const { rollback, blocked: rollbackBlocked } = useRollbackAttempt(
     appName,
@@ -392,16 +394,33 @@ export function DeployAttemptRow({
             />
           ) : null}
           {canRollBack ? (
-            <Button
-              variant="ghost"
-              size="xs"
-              className="max-md:hidden"
-              disabled={rollbackBlocked}
-              onClick={() => rollback(attempt)}
-            >
-              <RotateCcwGlassIcon className="size-5" data-icon="inline-start" />
-              {t('deployHistory.rollBack')}
-            </Button>
+            <ConfirmAction
+              trigger={(open) => (
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  className="max-md:hidden"
+                  disabled={rollbackBlocked}
+                  onClick={open}
+                >
+                  <RotateCcwGlassIcon
+                    className="size-5"
+                    data-icon="inline-start"
+                  />
+                  {t('deployHistory.rollBack')}
+                </Button>
+              )}
+              title={tSafety('rollbackConfirm.title', { ref })}
+              description={tSafety('rollbackConfirm.description')}
+              consequences={[tSafety('rollbackConfirm.consequence', { ref })]}
+              confirmLabel={tSafety('rollbackConfirm.confirm')}
+              pendingLabel={tSafety('rollbackOffer.pending')}
+              pending={rollbackBlocked}
+              onConfirm={(close) => {
+                rollback(attempt)
+                close()
+              }}
+            />
           ) : null}
           <Button
             variant="ghost"

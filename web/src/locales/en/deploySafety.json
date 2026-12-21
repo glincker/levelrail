@@ -215,5 +215,11 @@
     "consequence": "The app redeploys {{ref}}. The failing release stays in deploy history.",
     "confirm": "Roll back",
     "pending": "Rolling back"
+  },
+  "rollbackConfirm": {
+    "title": "Roll back to {{ref}}?",
+    "description": "The app redeploys this earlier release.",
+    "consequence": "The app redeploys {{ref}}. Releases after it stay in deploy history.",
+    "confirm": "Roll back"
   }
 }
