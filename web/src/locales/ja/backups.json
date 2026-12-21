@@ -913,5 +913,16 @@
       "label": "その他のプロバイダー",
       "caption": "SFTP、NAS、その他の S3"
     }
+  },
+  "restoreProof": {
+    "title": "最新の復元確認",
+    "headline": "{{total}} 件中 {{count}} 件に最新の復元確認がありません",
+    "never": "未テスト",
+    "failed": "失敗 {{when}}",
+    "tested": "テスト済み {{when}}",
+    "run": "復元テストを実行",
+    "running": "復元テストは実行中です",
+    "seeAll": "すべて表示",
+    "allFresh": "すべての復元テストが最新です"
   }
 }

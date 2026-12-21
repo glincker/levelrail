@@ -203,6 +203,7 @@ export function CoverageList({
       <ListKeyboardHint open={hintOpen} onClose={closeHint} />
       <div
         ref={setListContainer}
+        id="coverage-list"
         className="overflow-hidden rounded-lg border border-border"
       >
         {rows.length > VIRTUALIZE_AFTER ? (

@@ -947,5 +947,16 @@
       "label": "Mais provedores",
       "caption": "SFTP, NAS, outro S3"
     }
+  },
+  "restoreProof": {
+    "title": "Última prova de restauração",
+    "headline": "{{count}} de {{total}} sem prova de restauração recente",
+    "never": "Nunca testado",
+    "failed": "Falhou {{when}}",
+    "tested": "Testado {{when}}",
+    "run": "Executar teste de restauração",
+    "running": "Um teste de restauração já está em andamento",
+    "seeAll": "Ver tudo",
+    "allFresh": "Todos os testes de restauração estão em dia"
   }
 }

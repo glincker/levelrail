@@ -18,6 +18,7 @@ import { restorableApps } from '../../components/backups/coverageHelpers'
 import { RestoreToNewServerWizard } from '../../components/backups/RestoreToNewServerWizard'
 import { CoverageSummary } from '../../components/backups/CoverageSummary'
 import { PostureCard } from '../../components/backups/PostureCard'
+import { RestoreProofStrip } from '../../components/backups/RestoreProofStrip'
 import { DrillTimeline } from '../../components/backups/DrillTimeline'
 import { FirstRunSetup } from '../../components/backups/FirstRunSetup'
 import { OrphanedDataPanel } from '../../components/backups/OrphanedDataPanel'
@@ -153,6 +154,7 @@ function BackupsPage() {
           {data.resources.length === 0 ? (
             <BackupsEmptyState total={data.resources.length} />
           ) : null}
+          {isEmpty ? null : <RestoreProofStrip rows={data.resources} />}
           {isEmpty ? null : (
             <CoverageSummary summary={data.summary} showAction={false} />
           )}
