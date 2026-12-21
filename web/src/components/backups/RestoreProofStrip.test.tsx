@@ -5,6 +5,11 @@ import '../../i18n'
 import type { CoverageRow } from '../../types/backupCoverage'
 import { RestoreProofStrip } from './RestoreProofStrip'
 
+const abilities = vi.hoisted(() => ({ write: true }))
+vi.mock('@/hooks/useAbilities', () => ({
+  useAbilities: () => ({ can: () => abilities.write }),
+}))
+
 const now = Date.parse('2026-12-20T12:00:00Z')
 const recent = new Date(now - 3_600_000).toISOString()
 
@@ -38,6 +43,16 @@ function renderStrip(rows: CoverageRow[], drills: unknown[] = []) {
 describe('RestoreProofStrip', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
+    abilities.write = true
+  })
+
+  it('hides the test button without the write ability', async () => {
+    abilities.write = false
+    renderStrip([row('bad')])
+    expect(await screen.findByText('bad/data')).toBeTruthy()
+    expect(
+      screen.queryByRole('button', { name: 'Run restore test' }),
+    ).toBeNull()
   })
 
   it('shows the worst app and the test button', async () => {

@@ -4,6 +4,7 @@ import { ShieldCheckGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
+import { useAbilities } from '@/hooks/useAbilities'
 import {
   restoreTestSummary,
   type RestoreProofApp,
@@ -40,6 +41,7 @@ export function RestoreProofStrip({
   const clock = now ?? mountedAt
   const drills = useBackupDrills({})
   const start = useStartBackupDrill()
+  const { can } = useAbilities()
   const summary = useMemo(
     () => restoreTestSummary(toApps(rows), clock),
     [rows, clock],
@@ -121,7 +123,7 @@ export function RestoreProofStrip({
         </Badge>
       </div>
       <div className="flex items-center gap-3">
-        {backupId ? (
+        {backupId && can('write') ? (
           <Button
             type="button"
             size="sm"
