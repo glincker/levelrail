@@ -24,9 +24,10 @@ export function AddNodeDone({
   const { can } = useAbilities()
   const { data } = useNodeListOptional()
   const list = Array.isArray(data) ? data : []
-  const node = list.find(
-    (n) => (nodeId && n.id === nodeId) || (nodeName && n.name === nodeName),
-  )
+  // An id match wins so a same named older node never takes over the card.
+  const node =
+    (nodeId ? list.find((n) => n.id === nodeId) : undefined) ??
+    (nodeId || !nodeName ? undefined : list.find((n) => n.name === nodeName))
   const id = node?.id ?? nodeId
   const name = node?.name ?? nodeName ?? ''
   const online = node?.status === 'online'

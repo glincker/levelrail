@@ -18,14 +18,16 @@ export type PreflightVerdict =
 
 // Reads the server's own verdict: blocked wins, then warn checks are counted.
 export function preflightVerdict(p: UpdatePreflight): PreflightVerdict {
+  // The server may send null or omit the list; read it as empty.
+  const checks = p.checks ?? []
   if (p.blocked || p.verdict === 'no_go') {
     const reason =
       p.blockers?.[0]?.message ||
-      p.checks.find((c) => c.status === 'fail')?.message ||
+      checks.find((c) => c.status === 'fail')?.message ||
       ''
     return { kind: 'blocked', reason }
   }
-  const count = p.checks.filter((c) => c.status === 'warn').length
+  const count = checks.filter((c) => c.status === 'warn').length
   return count > 0 ? { kind: 'warnings', count } : { kind: 'ready' }
 }
 
