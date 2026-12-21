@@ -2,8 +2,8 @@ import { WizardStepFooter } from './kit/WizardStepFooter'
 import { optionCardClass } from '@/components/ui/option-card'
 import { LiftCheck } from '@/components/ui/lift-check'
 import { useState } from 'react'
+import { AddNodeDone } from './addNode/AddNodeDone'
 import { useFocusStepTitle } from './addNode/WizardShell'
-import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
   KeyGlassIcon,
@@ -17,7 +17,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button, buttonVariants } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
@@ -107,21 +107,7 @@ export function SSHEnrollFields({
         />
         <DialogFooter>
           {status === 'ready' ? (
-            <>
-              <Button type="button" variant="ghost" onClick={onDone}>
-                {t('wizard.ssh.done')}
-              </Button>
-              {provision.data?.node_id ? (
-                <Link
-                  to="/nodes/$id"
-                  params={{ id: provision.data.node_id }}
-                  onClick={onDone}
-                  className={buttonVariants()}
-                >
-                  {t('wizard.ssh.viewServer')}
-                </Link>
-              ) : null}
-            </>
+            <AddNodeDone nodeId={provision.data?.node_id} onClose={onDone} />
           ) : status === 'failed' ? (
             <Button type="button" variant="outline" onClick={backToTarget}>
               {t('wizard.ssh.tryAgain')}

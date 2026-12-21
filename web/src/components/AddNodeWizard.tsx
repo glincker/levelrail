@@ -39,6 +39,7 @@ import {
   type WizardPhase,
 } from './addNode/WizardShell'
 import { WizardStepFooter } from './kit/WizardStepFooter'
+import { AddNodeDone } from './addNode/AddNodeDone'
 import { OracleFlexSizes } from './addNode/OracleFlexSizes'
 import { OracleGuardNotice } from './addNode/OracleGuardNotice'
 import { splitOracleSizes } from '../lib/oracleProvision'
@@ -667,20 +668,7 @@ function WizardBody({
         />
         <DialogFooter>
           {status === 'ready' ? (
-            <Button
-              type="button"
-              onClick={() => {
-                onClose()
-                if (provision.data?.node_id) {
-                  void navigate({
-                    to: '/nodes/$id',
-                    params: { id: provision.data.node_id },
-                  })
-                }
-              }}
-            >
-              {t('wizard.cloud.viewNode')}
-            </Button>
+            <AddNodeDone nodeId={provision.data?.node_id} onClose={onClose} />
           ) : status === 'failed' ? (
             <>
               <Button

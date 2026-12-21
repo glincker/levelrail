@@ -16,6 +16,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { AddNodeDone } from './addNode/AddNodeDone'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
@@ -229,9 +230,7 @@ export function ManualEnrollFields({
         ) : null}
 
         <DialogFooter>
-          <Button type="button" onClick={onDone}>
-            {t('join.done')}
-          </Button>
+          <AddNodeDone nodeName={trimmedName || undefined} onClose={onDone} />
         </DialogFooter>
       </>
     )

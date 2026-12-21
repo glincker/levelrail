@@ -6,5 +6,17 @@
     "available": "Instala este plugin de proveedor para usarlo aquí.",
     "installed": "Instalado pero desactivado. Actívalo para usarlo aquí.",
     "enabled": "Plugin de proveedor, listo para usar."
+  },
+  "done": {
+    "title": "Servidor listo",
+    "online": "En línea",
+    "connecting": "Conectando",
+    "offline": "Sin conexión",
+    "readyLine": "Ya puede ejecutar apps.",
+    "connectingLine": "Esperando a que se conecte. Se actualiza solo.",
+    "open": "Abrir servidor",
+    "deploy": "Desplegar en este servidor",
+    "deployWaiting": "Disponible cuando esté en línea.",
+    "deployingTo": "Desplegando en {{name}}"
   }
 }

@@ -2,7 +2,8 @@ import { Summary } from '@/components/ui/summary'
 import { lazy, Suspense, useCallback, useMemo, useState } from 'react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { LinkGlassIcon } from '@thesvg/ui-react'
+import { LinkGlassIcon, ServerGlassIcon } from '@thesvg/ui-react'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { LazyRouteErrorFallback } from '../../components/LazyRouteErrorFallback'
@@ -13,6 +14,7 @@ import {
   DeployLinkNotice,
 } from '../../components/newapp/DeployLinkForm'
 import { DeployLinkDialog } from '../../components/newapp/DeployLinkDialog'
+import { useNodeListOptional } from '../../queries/nodes'
 import { useDeployLinkPrefill } from '../../hooks/useDeployLinkPrefill'
 import { stringifySearch } from '../../lib/deployLink'
 import {
@@ -43,6 +45,11 @@ function NewAppPage() {
   const { t } = useTranslation('newApp')
   const search = Route.useSearch()
   const prefill = useDeployLinkPrefill(search)
+  const { t: tNode } = useTranslation('nodePlugins')
+  const nodes = useNodeListOptional().data
+  const targetNode = search.node
+    ? (Array.isArray(nodes) ? nodes : []).find((n) => n.id === search.node)
+    : undefined
   const navigate = useNavigate({ from: '/apps/new' })
   const searchKey = JSON.stringify(search)
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -122,8 +129,15 @@ function NewAppPage() {
           </p>
         </div>
       ) : null}
+      {targetNode ? (
+        <Badge variant="info" className="w-fit">
+          <ServerGlassIcon aria-hidden="true" />
+          {tNode('done.deployingTo', { name: targetNode.name })}
+        </Badge>
+      ) : null}
       <NewAppWizard
         connectSlot={slot}
+        nodeId={targetNode?.id}
         {...(prefill.active ? {} : { view, onView: setView })}
       />
       {linkOpen && !prefill.active ? (

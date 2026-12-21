@@ -17,6 +17,14 @@ void i18next.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 })
 
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({ children }: { children: React.ReactNode }) => (
+    <a href="/">{children}</a>
+  ),
+}))
+vi.mock('../hooks/useAbilities', () => ({
+  useAbilities: () => ({ role: 'admin', can: () => true }),
+}))
 vi.mock('../hooks/useBrand', () => ({
   useBrand: (): Brand => ({
     Name: 'Test Brand',
