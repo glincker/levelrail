@@ -48,6 +48,35 @@ describe('sign-in approvals', () => {
 })
 
 describe('buildInboxEntries', () => {
+  it('routes a platform alert separately from an alert for an app named platform', () => {
+    const alert = {
+      id: 'aggregate',
+      at: '2026-10-20T10:00:00Z',
+      rule_id: 'r1',
+      rule_name: 'App health',
+      rule_kind: 'app_unhealthy',
+      app: 'platform',
+      event: 'fired' as const,
+      outcome: 'sent' as const,
+      read: false,
+      resolved: false,
+    }
+    const entries = buildInboxEntries({
+      t,
+      alerts: [
+        { ...alert, resource_id: 'platform' },
+        { ...alert, id: 'scoped', resource_id: 'service:platform' },
+      ],
+    })
+    const aggregate = entries.find((entry) => entry.id === 'aggregate')
+    const scoped = entries.find((entry) => entry.id === 'scoped')
+    expect(aggregate?.app).toBeUndefined()
+    expect(aggregate?.href).toBe('/alerts')
+    expect(aggregate?.groupKey).toBe('r1|||platform|fired')
+    expect(scoped?.app).toBe('platform')
+    expect(scoped?.href).toBe('/apps/platform/alerts')
+  })
+
   it('merges sources newest first and applies read and archive state', () => {
     const entries = buildInboxEntries({
       t,

@@ -161,6 +161,7 @@
       "fixDeploy": "Examiner le déploiement",
       "fixCert": "Ouvrir les certificats",
       "fixNode": "Ouvrir le serveur",
+      "fixAlerts": "Ouvrir les alertes",
       "fixConfirmTitle": "Redémarrer {{app}} ?",
       "fixConfirmBody": "{{app}} redémarre et sera brièvement indisponible.",
       "fixConfirmLabel": "Redémarrer",

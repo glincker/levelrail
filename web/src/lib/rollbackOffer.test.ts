@@ -33,6 +33,19 @@ describe('rollbackOffer', () => {
     })
   })
 
+  it('uses the serving release when a newer build was held from publication', () => {
+    const held = {
+      ...attempt('d3', 'succeeded', 2),
+      publish_state: 'held' as const,
+    }
+    expect(rollbackOffer(awake, [held, ...good], 'failing', NOW)).toMatchObject(
+      {
+        deployId: 'd1',
+        currentId: 'd2',
+      },
+    )
+  })
+
   it('stays quiet when healthy', () => {
     expect(rollbackOffer(awake, good, 'healthy', NOW)).toBeNull()
     expect(rollbackOffer(awake, good, undefined, NOW)).toBeNull()

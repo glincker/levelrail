@@ -27,6 +27,8 @@ export function AlertFixButton({ entry }: Readonly<{ entry: InboxEntry }>) {
         <Link to="/apps/$name/deploys" params={{ name: fix.params.name }} />
       ) : fix.to === '/nodes/$id' && fix.params?.id ? (
         <Link to="/nodes/$id" params={{ id: fix.params.id }} />
+      ) : fix.to === '/alerts' ? (
+        <Link to="/alerts" />
       ) : (
         <Link to="/domains/certificates" />
       )

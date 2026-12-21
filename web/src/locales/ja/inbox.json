@@ -147,6 +147,7 @@
       "fixDeploy": "デプロイを確認",
       "fixCert": "証明書を開く",
       "fixNode": "サーバーを開く",
+      "fixAlerts": "アラートを開く",
       "fixConfirmTitle": "{{app}} を再起動しますか?",
       "fixConfirmBody": "{{app}} は再起動し、短時間利用できなくなります。",
       "fixConfirmLabel": "再起動",

@@ -154,6 +154,7 @@
       "fixDeploy": "Review deploy",
       "fixCert": "Open certificates",
       "fixNode": "Open server",
+      "fixAlerts": "Open alerts",
       "fixConfirmTitle": "Restart {{app}}?",
       "fixConfirmBody": "{{app}} restarts and is briefly unavailable.",
       "fixConfirmLabel": "Restart",

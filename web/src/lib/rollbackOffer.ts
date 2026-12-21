@@ -40,18 +40,18 @@ export function rollbackOffer(
   if (health !== 'failing' && health !== 'degraded') return null
   if (app.stopped || app.sleeping) return null
   if (deploys.some((d) => IN_PROGRESS.has(d.status))) return null
-  const latest = deploys[0]
+  const published = deploys.filter((deploy) => deploy.publish_state !== 'held')
+  const latest = published[0]
   if (latest?.status !== 'succeeded' || !latest.finished_at) return null
   // Already a rollback: going back again would hop to the release just left.
   if (isRollbackAttempt(latest)) return null
   const age = now - new Date(latest.finished_at).getTime()
   if (!Number.isFinite(age) || age < 0 || age > windowMs) return null
-  const previous = deploys
+  const previous = published
     .slice(1)
     .find(
       (d) =>
         d.status === 'succeeded' &&
-        d.publish_state !== 'held' &&
         d.id !== latest.id &&
         !isRollbackAttempt(d) &&
         !sameRelease(d, latest),

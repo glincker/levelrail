@@ -7,7 +7,6 @@ import { useRollbackToDeploy } from '../queries/deployControl'
 import { unpinnedImage } from '../lib/imageDigest'
 import { toast, toastAction } from '@/components/ui/toast'
 
-/** Rolls the app back to a past attempt: by digest when recorded, else by image tag. */
 export function useRollbackAttempt(
   appName: string,
   protectedEnv: EnvironmentResource | undefined,
@@ -23,7 +22,10 @@ export function useRollbackAttempt(
     rollbackTo.isPending ||
     (protectedEnv?.protected === true && !ackProtected)
 
-  const rollback = (attempt: DeployAttempt) => {
+  const rollback = (
+    attempt: DeployAttempt,
+    { requireExact = false }: { requireExact?: boolean } = {},
+  ) => {
     const notify = (result: Parameters<typeof isPendingApproval>[0]) => {
       const pending = isPendingApproval(result)
       toast.add({
@@ -42,7 +44,7 @@ export function useRollbackAttempt(
             }),
       })
     }
-    if (attempt.image_digest) {
+    if (requireExact || attempt.image_digest) {
       rollbackTo.mutate(
         { deployId: attempt.id, confirm: ackProtected },
         {

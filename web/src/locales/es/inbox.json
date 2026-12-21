@@ -154,6 +154,7 @@
       "fixDeploy": "Revisar despliegue",
       "fixCert": "Abrir certificados",
       "fixNode": "Abrir servidor",
+      "fixAlerts": "Abrir alertas",
       "fixConfirmTitle": "¿Reiniciar {{app}}?",
       "fixConfirmBody": "{{app}} se reinicia y no estará disponible un momento.",
       "fixConfirmLabel": "Reiniciar",

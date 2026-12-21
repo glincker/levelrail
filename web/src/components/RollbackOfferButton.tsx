@@ -45,7 +45,7 @@ export function RollbackOfferButton({
       pendingLabel={t('rollbackOffer.pending')}
       pending={blocked}
       onConfirm={(close) => {
-        rollback(offer.attempt)
+        rollback(offer.attempt, { requireExact: true })
         close()
       }}
     />

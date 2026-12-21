@@ -90,21 +90,25 @@ describe('RollbackOfferButton', () => {
     expect(screen.queryByRole('button')).toBeNull()
   })
 
-  it('confirms then rolls back to the previous good deploy', async () => {
-    const fetchMock = stubFetch({ name: 'api' })
-    renderButton('d2')
-    await userEvent.click(
-      screen.getByRole('button', { name: /Roll back to abc1234/ }),
-    )
-    await userEvent.click(
-      await screen.findByRole('button', { name: 'Roll back' }),
-    )
-    await waitFor(() => {
-      expect(fetchMock).toHaveBeenCalled()
-    })
-    const url = String((fetchMock.mock.calls[0] as unknown[])[0])
-    expect(url).toContain('/deploys/d1/rollback')
-  })
+  it.each(['sha256:aa', undefined])(
+    'confirms and requests the exact previous attempt with digest %s',
+    async (imageDigest) => {
+      if (offer) offer.attempt.image_digest = imageDigest
+      const fetchMock = stubFetch({ name: 'api' })
+      renderButton('d2')
+      await userEvent.click(
+        screen.getByRole('button', { name: /Roll back to abc1234/ }),
+      )
+      await userEvent.click(
+        await screen.findByRole('button', { name: 'Roll back' }),
+      )
+      await waitFor(() => {
+        expect(fetchMock).toHaveBeenCalledTimes(1)
+      })
+      const url = String((fetchMock.mock.calls[0] as unknown[])[0])
+      expect(url).toContain('/deploys/d1/rollback')
+    },
+  )
 
   it('shows the existing waiting message on a pending approval', async () => {
     stubFetch({ pending_approval: { id: 'ap1' } })

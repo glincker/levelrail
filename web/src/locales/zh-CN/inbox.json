@@ -147,6 +147,7 @@
       "fixDeploy": "查看部署",
       "fixCert": "打开证书",
       "fixNode": "打开服务器",
+      "fixAlerts": "打开告警",
       "fixConfirmTitle": "重启 {{app}}?",
       "fixConfirmBody": "{{app}} 将重启,并短暂不可用。",
       "fixConfirmLabel": "重启",

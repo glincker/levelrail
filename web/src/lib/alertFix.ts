@@ -1,9 +1,9 @@
 import type { InboxEntry } from './inboxEntries'
 import type { Ability } from '../types/token'
-import { alertScope } from '../components/inbox/alertScope'
+import { alertScope, isFiringAlert } from '../components/inbox/alertScope'
 
 export type AlertFixLabelKey =
-  'fixRestart' | 'fixDeploy' | 'fixCert' | 'fixNode'
+  'fixRestart' | 'fixDeploy' | 'fixCert' | 'fixNode' | 'fixAlerts'
 
 export type AlertFix =
   | {
@@ -16,7 +16,11 @@ export type AlertFix =
     }
   | {
       kind: 'link'
-      to: '/apps/$name/deploys' | '/domains/certificates' | '/nodes/$id'
+      to:
+        | '/apps/$name/deploys'
+        | '/domains/certificates'
+        | '/nodes/$id'
+        | '/alerts'
       params?: { name: string; id?: never } | { id: string; name?: never }
       label: AlertFixLabelKey
       destructive: false
@@ -34,29 +38,8 @@ const NODE_KINDS = new Set([
 
 /** The one likely remedy for a firing alert, or null when the cause is unclear. */
 export function alertFix(entry: InboxEntry): AlertFix | null {
-  const scope = alertScope(entry)
   const kind = entry.ruleKind
-  if (!scope || !kind) return null
-  if (RESTART_KINDS.has(kind) && scope.app && !scope.app.includes(':')) {
-    return {
-      kind: 'action',
-      run: 'restartApp',
-      app: scope.app,
-      label: 'fixRestart',
-      destructive: true,
-      ability: 'write',
-    }
-  }
-  if (kind === 'deploy_failed' && scope.app && !scope.app.includes(':')) {
-    return {
-      kind: 'link',
-      to: '/apps/$name/deploys',
-      params: { name: scope.app },
-      label: 'fixDeploy',
-      destructive: false,
-      ability: null,
-    }
-  }
+  if (!kind || !isFiringAlert(entry)) return null
   if (kind === 'cert_expiry') {
     return {
       kind: 'link',
@@ -66,7 +49,42 @@ export function alertFix(entry: InboxEntry): AlertFix | null {
       ability: null,
     }
   }
-  if (NODE_KINDS.has(kind) && scope.node) {
+
+  const scope = alertScope(entry)
+  const resource = entry.groupKey?.split('|')[3]
+  const restart = RESTART_KINDS.has(kind)
+  if (restart || kind === 'deploy_failed') {
+    const app = scope?.app
+    if (resource === 'platform' && !app) {
+      return {
+        kind: 'link',
+        to: '/alerts',
+        label: 'fixAlerts',
+        destructive: false,
+        ability: null,
+      }
+    }
+    if (!app || app.includes(':')) return null
+    if (restart) {
+      return {
+        kind: 'action',
+        run: 'restartApp',
+        app,
+        label: 'fixRestart',
+        destructive: true,
+        ability: 'write',
+      }
+    }
+    return {
+      kind: 'link',
+      to: '/apps/$name/deploys',
+      params: { name: app },
+      label: 'fixDeploy',
+      destructive: false,
+      ability: null,
+    }
+  }
+  if (NODE_KINDS.has(kind) && scope?.node) {
     return {
       kind: 'link',
       to: '/nodes/$id',

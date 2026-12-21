@@ -55,13 +55,38 @@ describe('alertFix mapping', () => {
       kind: 'link',
       to: '/apps/$name/deploys',
     })
-    expect(alertFix(entry('cert_expiry', 'r|web||x|fired'))).toMatchObject({
+    expect(alertFix(entry('cert_expiry', 'r|||platform|fired'))).toMatchObject({
       to: '/domains/certificates',
     })
     expect(alertFix(entry('node_offline', 'r||n1|x|fired'))).toMatchObject({
       to: '/nodes/$id',
       params: { id: 'n1' },
     })
+  })
+
+  it.each(['app_unhealthy', 'deploy_failed'])(
+    'sends platform-wide %s alerts to triage',
+    (kind) => {
+      expect(alertFix(entry(kind, 'r|||platform|fired'))).toMatchObject({
+        kind: 'link',
+        to: '/alerts',
+      })
+    },
+  )
+
+  it('keeps the action for a specifically scoped app named platform', () => {
+    expect(
+      alertFix(entry('app_unhealthy', 'r|platform||service:platform|fired')),
+    ).toMatchObject({ kind: 'action', app: 'platform' })
+  })
+
+  it('omits certificate actions when the alert is resolved', () => {
+    expect(
+      alertFix({
+        ...entry('cert_expiry', 'r|||platform|resolved'),
+        resolved: true,
+      }),
+    ).toBeNull()
   })
 
   it('returns null when the cause is unknown', () => {

@@ -154,6 +154,7 @@
       "fixDeploy": "Deploy prüfen",
       "fixCert": "Zertifikate öffnen",
       "fixNode": "Server öffnen",
+      "fixAlerts": "Warnungen öffnen",
       "fixConfirmTitle": "{{app}} neu starten?",
       "fixConfirmBody": "{{app}} startet neu und ist kurz nicht erreichbar.",
       "fixConfirmLabel": "Neu starten",
