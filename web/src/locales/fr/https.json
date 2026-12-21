@@ -420,6 +420,16 @@
       "waiting": "Renouvellement demandé. En attente de l'autorité de certification.",
       "done": "Renouvelé jusqu'au {{date}}",
       "failed": "Échec du renouvellement : {{message}}"
+    },
+    "acmeFail": {
+      "dns": "Ce domaine ne pointe pas encore vers ce serveur. Faites pointer son enregistrement A ou AAAA vers ce serveur, attendez le DNS puis réessayez.",
+      "no_response": "L'autorité de certification n'a pas pu joindre ce serveur sur le port 80. Ouvrez le port 80 dans votre pare-feu puis réessayez.",
+      "rate_limit": "L'autorité de certification limite les demandes pour ce domaine. Patientez avant de réessayer.",
+      "rate_limit_at": "L'autorité de certification limite les demandes pour ce domaine. Réessayez après {{time}}.",
+      "unauthorized": "Un autre service a répondu au défi sur le port 80. Vérifiez que ce serveur répond sur le port 80 pour ce domaine puis réessayez.",
+      "caa": "Un enregistrement CAA interdit cette autorité de certification. Modifiez l'enregistrement CAA pour l'autoriser puis réessayez.",
+      "unknown": "La demande de certificat a échoué. Consultez les détails ci-dessous puis réessayez.",
+      "details": "Détails"
     }
   },
   "served": {

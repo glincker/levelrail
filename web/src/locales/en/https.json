@@ -391,6 +391,16 @@
       "waiting": "Renewal requested. Waiting for the certificate authority.",
       "done": "Renewed until {{date}}",
       "failed": "Renewal failed: {{message}}"
+    },
+    "acmeFail": {
+      "dns": "This domain does not point at this server yet. Set its A or AAAA record to this server, wait for DNS, then retry.",
+      "no_response": "The certificate authority could not reach this server on port 80. Open port 80 in your firewall, then retry.",
+      "rate_limit": "The certificate authority is rate limiting this domain. Wait before trying again.",
+      "rate_limit_at": "The certificate authority is rate limiting this domain. Try again after {{time}}.",
+      "unauthorized": "The challenge on port 80 was answered by something else. Make sure this server answers port 80 for this domain, then retry.",
+      "caa": "A CAA record forbids this certificate authority. Edit the CAA record to allow it, then retry.",
+      "unknown": "The certificate request failed. Check the details below, then retry.",
+      "details": "Details"
     }
   },
   "internalCa": {

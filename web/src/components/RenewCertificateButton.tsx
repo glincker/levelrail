@@ -13,9 +13,11 @@ import { useRenewDomainCertificate } from '../queries/domainTlsCert'
 export function RenewCertificateButton({
   appName,
   domain,
+  className,
 }: {
   appName: string
   domain: string
+  className?: string
 }) {
   const renew = useRenewDomainCertificate(appName, domain)
 
@@ -24,6 +26,7 @@ export function RenewCertificateButton({
       type="button"
       variant="outline"
       size="sm"
+      className={className}
       disabled={renew.isPending}
       title="Clear the stored certificate and request a fresh one on the next reconcile pass."
       onClick={() => {

@@ -419,6 +419,16 @@
       "waiting": "Renovación solicitada. Esperando a la autoridad certificadora.",
       "done": "Renovado hasta {{date}}",
       "failed": "Falló la renovación: {{message}}"
+    },
+    "acmeFail": {
+      "dns": "Este dominio aún no apunta a este servidor. Apunta su registro A o AAAA a este servidor, espera al DNS y reintenta.",
+      "no_response": "La autoridad de certificación no pudo alcanzar este servidor en el puerto 80. Abre el puerto 80 en tu firewall y reintenta.",
+      "rate_limit": "La autoridad de certificación limita las solicitudes de este dominio. Espera antes de volver a intentarlo.",
+      "rate_limit_at": "La autoridad de certificación limita las solicitudes de este dominio. Vuelve a intentarlo después de {{time}}.",
+      "unauthorized": "Otro servicio respondió al desafío en el puerto 80. Asegúrate de que este servidor atienda el puerto 80 para este dominio y reintenta.",
+      "caa": "Un registro CAA prohíbe esta autoridad de certificación. Edita el registro CAA para permitirla y reintenta.",
+      "unknown": "La solicitud del certificado falló. Revisa los detalles de abajo y reintenta.",
+      "details": "Detalles"
     }
   },
   "served": {

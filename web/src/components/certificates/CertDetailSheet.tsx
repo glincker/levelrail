@@ -28,6 +28,7 @@ import {
   libraryCertForHost,
   ownCertsQueryOptions,
 } from '../../queries/tlsLibrary'
+import { AcmeFailureSummary } from './AcmeFailureSummary'
 import { CertHubBadges, IssuerLogo } from './CertHubBadges'
 import { CertExportDialog } from './CertExportDialog'
 import { HttpsFixCheck } from './HttpsFixCheck'
@@ -86,15 +87,15 @@ function DetailBody({ row }: { row: CertificateCenterRow }) {
     <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pb-4 text-sm">
       <CertHubBadges badges={certBadgesFor(row)} />
       {cert?.acme_failure ? (
-        <p
-          role="alert"
-          className="rounded-md border border-tone-danger-border bg-tone-danger-soft px-3 py-2 text-xs text-tone-danger"
-        >
-          {cert.acme_failure.reason || cert.acme_failure.error}
-        </p>
+        <AcmeFailureSummary
+          failure={cert.acme_failure}
+          appName={appName}
+          domain={domain}
+          canRetry={canRenew}
+        />
       ) : null}
       <div className="flex flex-wrap items-center gap-2">
-        {canRenew && appName ? (
+        {canRenew && appName && !cert?.acme_failure ? (
           <RenewCertificateButton appName={appName} domain={domain} />
         ) : null}
         {library ? (

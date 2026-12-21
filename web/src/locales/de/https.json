@@ -419,6 +419,16 @@
       "waiting": "Erneuerung angefordert. Warte auf die Zertifizierungsstelle.",
       "done": "Erneuert bis {{date}}",
       "failed": "Erneuerung fehlgeschlagen: {{message}}"
+    },
+    "acmeFail": {
+      "dns": "Diese Domain zeigt noch nicht auf diesen Server. Setzen Sie den A- oder AAAA-Eintrag auf diesen Server, warten Sie auf DNS und versuchen Sie es erneut.",
+      "no_response": "Die Zertifizierungsstelle konnte diesen Server nicht auf Port 80 erreichen. Öffnen Sie Port 80 in Ihrer Firewall und versuchen Sie es erneut.",
+      "rate_limit": "Die Zertifizierungsstelle begrenzt Anfragen für diese Domain. Warten Sie, bevor Sie es erneut versuchen.",
+      "rate_limit_at": "Die Zertifizierungsstelle begrenzt Anfragen für diese Domain. Versuchen Sie es nach {{time}} erneut.",
+      "unauthorized": "Die Prüfung auf Port 80 wurde von etwas anderem beantwortet. Stellen Sie sicher, dass dieser Server Port 80 für diese Domain bedient, und versuchen Sie es erneut.",
+      "caa": "Ein CAA-Eintrag verbietet diese Zertifizierungsstelle. Passen Sie den CAA-Eintrag an und versuchen Sie es erneut.",
+      "unknown": "Die Zertifikatsanforderung ist fehlgeschlagen. Prüfen Sie die Details unten und versuchen Sie es erneut.",
+      "details": "Details"
     }
   },
   "served": {
