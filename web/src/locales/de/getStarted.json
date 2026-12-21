@@ -255,6 +255,12 @@
     "help": "Diese Schritte machen den Server sicherer für echte Nutzer. Keiner davon blockiert Ihr erstes Deployment.",
     "finished": "Erledigte Schritte ({{count}})"
   },
+  "nextRun": {
+    "title": "Nächste Schritte für Ihre App",
+    "domain": "Domain hinzufügen",
+    "backup": "Backup-Ziel hinzufügen",
+    "alert": "Alarmregel hinzufügen"
+  },
   "strip": {
     "title": "Ihre erste App live schalten",
     "live": "Ihre App ist live",

@@ -255,6 +255,12 @@
     "help": "Estes itens deixam o servidor mais seguro para usuários reais. Nenhum deles bloqueia seu primeiro deploy.",
     "finished": "Etapas concluídas ({{count}})"
   },
+  "nextRun": {
+    "title": "Próximos passos para o seu app",
+    "domain": "Adicionar um domínio",
+    "backup": "Adicionar um destino de backup",
+    "alert": "Adicionar uma regra de alerta"
+  },
   "strip": {
     "title": "Coloque seu primeiro app no ar",
     "live": "Seu app está no ar",

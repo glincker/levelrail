@@ -10,6 +10,9 @@ import { appNetworkQueryOptions } from '../../queries/appNetwork'
 import { appUrlsQueryOptions } from '../../queries/appUrls'
 import { httpsStatusQueryOptions } from '../../queries/httpsStatus'
 import { systemDoctorAttentionQueryOptions } from '../../queries/systemDoctor'
+import { nextRunState } from '../../lib/firstRunNextSteps'
+import { useSetupGuide } from '../../queries/setupGuide'
+import { FirstRunNextCard } from './FirstRunNextCard'
 import { FirstRunStrip } from './FirstRunStrip'
 import { useFirstAppPolling } from './useFirstAppPolling'
 
@@ -28,6 +31,7 @@ export function FirstRunStripLive({
   const [mountedAt] = useState(() => Date.now())
   const { app, phase } = useFirstAppPolling(mountedAt)
   const name = app?.name ?? ''
+  const { data: guide } = useSetupGuide()
   const { data: network } = useQuery({
     ...appNetworkQueryOptions(name),
     enabled: phase === 'live',
@@ -91,12 +95,19 @@ export function FirstRunStripLive({
     createApp.error instanceof ApiError &&
     createApp.error.status === HTTP_CONFLICT
   return (
-    <FirstRunStrip
-      model={model}
-      onDeploy={deploy}
-      deploying={createApp.isPending}
-      error={createApp.error && !conflict ? createApp.error.message : undefined}
-      onContinue={model.live ? onDone : undefined}
-    />
+    <div className="space-y-3">
+      <FirstRunStrip
+        model={model}
+        onDeploy={deploy}
+        deploying={createApp.isPending}
+        error={
+          createApp.error && !conflict ? createApp.error.message : undefined
+        }
+        onContinue={model.live ? onDone : undefined}
+      />
+      {model.live && app ? (
+        <FirstRunNextCard name={app.name} state={nextRunState(app, guide)} />
+      ) : null}
+    </div>
   )
 }
