@@ -46,6 +46,7 @@ type projectMoveResult struct {
 // projectMoveMembers lists a project's items in move order and applies each one's own
 // move route checks. It writes the response and returns false when the request ends here.
 func (rt *Router) projectMoveMembers(w http.ResponseWriter, r *http.Request, nodeID string) ([]projectMoveItem, bool) {
+	// ref: e09529627746
 	if !rt.requireMultiNode(w) {
 		return nil, false
 	}

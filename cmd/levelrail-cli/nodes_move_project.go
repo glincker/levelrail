@@ -11,6 +11,7 @@ import (
 
 // runNodesMoveProject implements "nodes move project <id> --to NODE [--dry-run]".
 func runNodesMoveProject(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	// ref: 0145652a2d9e
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "nodes move project", "print the result as JSON", stderr)
 	var to string
 	var dryRun bool
