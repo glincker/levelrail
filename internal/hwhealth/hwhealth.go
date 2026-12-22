@@ -43,7 +43,7 @@ func Collect(root string) Report {
 	var r Report
 	if raw, err := os.ReadFile(filepath.Join(root, "proc/mdstat")); err == nil { // #nosec G304 -- fixed kernel paths below the given root
 		r.Sources++
-		r.DegradedArrays = degradedArrays(string(raw))
+		r.DegradedArrays = degradedArrays(string(raw), isDSM(root))
 	}
 	if raw, err := os.ReadFile(filepath.Join(root, "proc/self/mountinfo")); err == nil { // #nosec G304 -- fixed kernel paths below the given root
 		r.Sources++
@@ -54,20 +54,100 @@ func Collect(root string) Report {
 	return r
 }
 
-func degradedArrays(mdstat string) []string {
-	var out []string
-	current := ""
+type mdArray struct {
+	name     string
+	up       int
+	degraded bool
+	failed   bool
+	active   int             // listed members that are neither failed nor spare
+	disks    map[string]bool // disks behind every listed member
+}
+
+var (
+	mdSlots     = regexp.MustCompile(`\[[U_]+\]`)
+	mdMember    = regexp.MustCompile(`^([a-z0-9-]+)\[\d+\]((?:\([A-Z]\))*)$`)
+	mdPartition = regexp.MustCompile(`^(sd[a-z]+|(?:sata|sas|nvme\d+n)\d+)(?:p?\d+)?$`)
+	// Expansion unit and NVMe cache disks never join the DSM system mirrors.
+	outsideSystemMirror = regexp.MustCompile(`^(sd[a-z]{2,}|nvme.*)$`)
+)
+
+// isDSM reads kernel paths, which a container sees unlike the files under /etc.
+func isDSM(root string) bool {
+	if _, err := os.Stat(filepath.Join(root, "proc/sys/kernel/syno_hw_version")); err == nil {
+		return true
+	}
+	raw, err := os.ReadFile(filepath.Join(root, "proc/cmdline")) // #nosec G304 -- fixed kernel paths below the given root
+	return err == nil && strings.Contains(string(raw), "syno_hw_version=")
+}
+
+func parseMdstat(mdstat string) []*mdArray {
+	var out []*mdArray
+	var current *mdArray
 	for _, line := range strings.Split(mdstat, "\n") {
-		if name, _, ok := strings.Cut(line, " : "); ok && strings.HasPrefix(name, "md") {
-			current = name
+		if name, rest, ok := strings.Cut(line, " : "); ok && strings.HasPrefix(name, "md") {
+			current = &mdArray{name: name, disks: map[string]bool{}}
+			current.addMembers(rest)
+			out = append(out, current)
 			continue
 		}
-		if current != "" && mdMembers.MatchString(line) {
-			out = append(out, current)
-			current = ""
+		if slots := mdSlots.FindString(line); current != nil && slots != "" {
+			current.up = strings.Count(slots, "U")
+			current.degraded = mdMembers.MatchString(slots)
 		}
 	}
 	return out
+}
+
+func (a *mdArray) addMembers(fields string) {
+	for _, field := range strings.Fields(fields) {
+		m := mdMember.FindStringSubmatch(field)
+		if m == nil {
+			continue
+		}
+		if d := mdPartition.FindStringSubmatch(m[1]); d != nil {
+			a.disks[d[1]] = true
+		}
+		a.failed = a.failed || strings.Contains(m[2], "(F)")
+		if !strings.Contains(m[2], "(F)") && !strings.Contains(m[2], "(S)") {
+			a.active++
+		}
+	}
+}
+
+func degradedArrays(mdstat string, dsm bool) []string {
+	arrays := parseMdstat(mdstat)
+	installed := map[string]bool{}
+	for _, a := range arrays {
+		for disk := range a.disks {
+			if systemArray(a.name) || !outsideSystemMirror.MatchString(disk) {
+				installed[disk] = true
+			}
+		}
+	}
+	var out []string
+	for _, a := range arrays {
+		if a.degraded && (!dsm || !systemArray(a.name) || a.lostMember(installed)) {
+			out = append(out, a.name)
+		}
+	}
+	return out
+}
+
+// DSM gives md0 (system) and md1 (swap) one slot per bay.
+func systemArray(name string) bool { return name == "md0" || name == "md1" }
+
+// lostMember tells a real fault from an empty bay: a failed or rebuilding
+// member, or an installed disk that is no longer in the mirror.
+func (a *mdArray) lostMember(installed map[string]bool) bool {
+	if a.failed || a.up == 0 || a.active > a.up {
+		return true
+	}
+	for disk := range installed {
+		if !a.disks[disk] {
+			return true
+		}
+	}
+	return false
 }
 
 // readOnlyMounts looks at the superblock options only: a service sandbox makes
