@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/glincker/levelrail/internal/store"
 )
 
 func TestRunCloudflareTunnelHere(t *testing.T) {
@@ -33,6 +35,23 @@ func TestRunCloudflareTunnelHere(t *testing.T) {
 	rt.cloudflareTunnelSecrets = secrets
 	cookie := loginTestSession(t, rt, db)
 	const path = "/api/v1/cloudflare/local-connector"
+
+	if err := db.CreateUser(t.Context(), store.User{ID: "tunneler", Email: "tunneler@x.test", DisplayName: "tunneler", Abilities: []string{AbilityRead, AbilityWriteSensitive}, CreatedAt: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.CreateCloudflareGrant(t.Context(), store.CloudflareGrant{ID: "cfg_tun", OrgID: store.DefaultTeamID, TeamID: store.DefaultTeamID, Scope: "account/area:tunnels",
+		Actions: []string{store.CloudflareActionTunnelsWrite, store.CloudflareActionView}, CreatedBy: "seed", CreatedAt: time.Now().UTC()}); err != nil {
+		t.Fatal(err)
+	}
+	const grantee = "tunnel-grantee-token"
+	if err := rt.tokens.SaveAPIToken(t.Context(), store.APIToken{ID: "tok_tun", Name: "t", TokenHash: hashToken(grantee),
+		Abilities: []string{AbilityRead, AbilityWriteSensitive}, OwnerUserID: "tunneler"}); err != nil {
+		t.Fatal(err)
+	}
+	denied := accessReq(rt, http.MethodPut, path, `{"tunnel_id":"t-a","replace":true}`, grantee)
+	if denied.Code != http.StatusForbidden || strings.Contains(denied.Body.String(), "step_up") || len(secrets.values) != 0 {
+		t.Fatalf("tunnel write grantee %d: %s", denied.Code, denied.Body)
+	}
 
 	rec := doPolicy(t, rt, cookie, http.MethodPut, path, `{"tunnel_id":"t-a"}`)
 	if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "step_up_required") || len(secrets.values) != 0 {

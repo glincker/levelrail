@@ -4,6 +4,8 @@ import { renderWithQueryI18n } from '../../../test/renderWithQuery'
 import type { CloudflareHub } from '../../../queries/cloudflareHub'
 import TunnelsTab from './TunnelsTab'
 
+vi.mock('../../../hooks/useIsRoot', () => ({ useIsRoot: () => true }))
+
 afterEach(() => vi.unstubAllGlobals())
 
 const hub: CloudflareHub = {

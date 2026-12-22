@@ -476,6 +476,7 @@
       "copyToken": "Token kopieren",
       "openSettings": "Tunnel-Einstellungen öffnen",
       "runHere": "Auf diesem Server ausführen",
+      "needsRoot": "Nur ein Root-Benutzer kann den Tunnel dieses Servers wechseln.",
       "started": "Der Tunnel läuft jetzt auf diesem Server.",
       "replaceTitle": "Laufenden Tunnel ersetzen?",
       "replaceBody": "Dieser Server führt bereits einen anderen Tunnel aus. Darüber geleitete Hostnamen erreichen diesen Server nicht mehr.",

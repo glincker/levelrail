@@ -476,6 +476,7 @@
       "copyToken": "Copiar token",
       "openSettings": "Abrir ajustes del túnel",
       "runHere": "Ejecutar en este servidor",
+      "needsRoot": "Solo un usuario root puede cambiar el túnel que ejecuta este servidor.",
       "started": "El túnel ya se ejecuta en este servidor.",
       "replaceTitle": "¿Reemplazar el túnel en ejecución?",
       "replaceBody": "Este servidor ya ejecuta otro túnel. Los nombres de host que pasan por él dejarán de llegar a este servidor.",

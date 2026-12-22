@@ -28,7 +28,7 @@ func cloudflareTunnelsUsage(prog string) string {
   %[1]s cloudflare tunnels list                                  tunnels with status, connectors and hostnames
   %[1]s cloudflare tunnels create NAME [--dry-run]               create a tunnel and print its connector commands once
   %[1]s cloudflare tunnels run ID --otp CODE                     print the connector commands again (they carry the token)
-  %[1]s cloudflare tunnels run-here ID [--replace] --otp CODE     run it on this server's connector, the token stays there
+  %[1]s cloudflare tunnels run-here ID [--replace] --otp CODE     run it on this server's connector (root), the token stays there
   %[1]s cloudflare tunnels delete ID [--force] [--dry-run] --otp CODE   delete a tunnel and its Levelrail CNAMEs
   %[1]s cloudflare tunnels hostnames set ID --route HOST=SERVICE [--route ...] [--no-cname] [--dry-run] [--otp CODE]
   %[1]s cloudflare tunnels status ID                             live status and connectors

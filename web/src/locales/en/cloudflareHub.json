@@ -477,6 +477,7 @@
       "copyToken": "Copy token",
       "openSettings": "Open tunnel settings",
       "runHere": "Run on this server",
+      "needsRoot": "Only a root user can switch the tunnel this server runs.",
       "started": "The tunnel now runs on this server.",
       "replaceTitle": "Replace the running tunnel?",
       "replaceBody": "This server already runs another tunnel. Hostnames routed through it stop reaching this server.",

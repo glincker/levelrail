@@ -476,6 +476,7 @@
       "copyToken": "复制令牌",
       "openSettings": "打开隧道设置",
       "runHere": "在本服务器上运行",
+      "needsRoot": "只有 root 用户可以切换本服务器运行的隧道。",
       "started": "隧道现在正在本服务器上运行。",
       "replaceTitle": "要替换正在运行的隧道吗？",
       "replaceBody": "本服务器已在运行另一个隧道。经由它的主机名将无法再访问本服务器。",

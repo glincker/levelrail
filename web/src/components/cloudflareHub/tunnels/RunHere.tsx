@@ -7,11 +7,13 @@ import {
   isConnectorInUse,
   useRunTunnelHere,
 } from '../../../queries/cloudflareTunnels'
+import { useIsRoot } from '../../../hooks/useIsRoot'
 
 /** Starts the tunnel on this server's connector; the token never reaches the browser. */
 export function RunHere({ tunnelId }: Readonly<{ tunnelId: string }>) {
   const { t } = useTranslation('cloudflareHub')
   const start = useRunTunnelHere()
+  const isRoot = useIsRoot()
   const [error, setError] = useState('')
   const [confirm, setConfirm] = useState(false)
   const [started, setStarted] = useState(false)
@@ -35,11 +37,16 @@ export function RunHere({ tunnelId }: Readonly<{ tunnelId: string }>) {
     <div className="space-y-2">
       <Button
         type="button"
-        disabled={start.isPending || started}
+        disabled={!isRoot || start.isPending || started}
         onClick={() => run(false)}
       >
         {t('tunnels.run.runHere')}
       </Button>
+      {isRoot ? null : (
+        <p className="text-xs text-muted-foreground">
+          {t('tunnels.run.needsRoot')}
+        </p>
+      )}
       {started ? (
         <p role="status" className="text-sm text-tone-success">
           {t('tunnels.run.started')}

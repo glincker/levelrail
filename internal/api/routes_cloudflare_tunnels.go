@@ -6,7 +6,7 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
-// registerCloudflareTunnelRoutes lists the Cloudflare tunnel routes. Root or a matching team grant, all audited;
+// registerCloudflareTunnelRoutes lists the Cloudflare tunnel routes. Root or a matching team grant (local connector: root only), all audited;
 // the token reveal, deletes and hostname removals need step-up.
 func (rt *Router) registerCloudflareTunnelRoutes(mux *http.ServeMux) {
 	// ref: 4c3feab870db
@@ -16,8 +16,8 @@ func (rt *Router) registerCloudflareTunnelRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/cloudflare/tunnels", rt.requireCloudflareAccess(store.CloudflareActionTunnelsWrite, cloudflareTunnelsScope, rt.hubWrite(hubInvTunnels, rt.handleCreateCloudflareTunnel)))
 	// Returns the connector start commands again; needs step-up because they carry the token.
 	mux.HandleFunc("GET /api/v1/cloudflare/tunnels/{id}/run", rt.requireCloudflareAccess(store.CloudflareActionTunnelsWrite, cloudflareTunnelsScope, rt.handleGetCloudflareTunnelRun))
-	// Stores the tunnel token on the built-in connector and starts it; needs step-up and replace=true over another tunnel.
-	mux.HandleFunc("PUT /api/v1/cloudflare/local-connector", rt.requireCloudflareAccess(store.CloudflareActionTunnelsWrite, cloudflareTunnelsScope, rt.handleRunCloudflareTunnelHere))
+	// Stores the tunnel token on the built-in connector and starts it; root like Settings, plus step-up and replace=true over another tunnel.
+	mux.HandleFunc("PUT /api/v1/cloudflare/local-connector", rt.requireAbility(AbilityRoot, rt.handleRunCloudflareTunnelHere))
 	// Deletes a tunnel and its Levelrail CNAMEs; answers 409 while a connector is up unless force=true, and needs step-up.
 	mux.HandleFunc("DELETE /api/v1/cloudflare/tunnels/{id}", rt.requireCloudflareAccess(store.CloudflareActionTunnelsWrite, cloudflareTunnelsScope, rt.hubWrite(hubInvTunnels, rt.handleDeleteCloudflareTunnel)))
 	// Replaces the public hostnames of a tunnel, with automatic proxied CNAMEs; dry run returns the diff.

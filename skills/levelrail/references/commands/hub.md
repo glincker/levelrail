@@ -294,7 +294,7 @@ Usage:
   levelrail-cli hub cloudflare tunnels list                                  tunnels with status, connectors and hostnames
   levelrail-cli hub cloudflare tunnels create NAME [--dry-run]               create a tunnel and print its connector commands once
   levelrail-cli hub cloudflare tunnels run ID --otp CODE                     print the connector commands again (they carry the token)
-  levelrail-cli hub cloudflare tunnels run-here ID [--replace] --otp CODE     run it on this server's connector, the token stays there
+  levelrail-cli hub cloudflare tunnels run-here ID [--replace] --otp CODE     run it on this server's connector (root), the token stays there
   levelrail-cli hub cloudflare tunnels delete ID [--force] [--dry-run] --otp CODE   delete a tunnel and its Levelrail CNAMEs
   levelrail-cli hub cloudflare tunnels hostnames set ID --route HOST=SERVICE [--route ...] [--no-cname] [--dry-run] [--otp CODE]
   levelrail-cli hub cloudflare tunnels status ID                             live status and connectors
@@ -312,7 +312,7 @@ Usage:
   levelrail-cli hub cloudflare tunnels list                                  tunnels with status, connectors and hostnames
   levelrail-cli hub cloudflare tunnels create NAME [--dry-run]               create a tunnel and print its connector commands once
   levelrail-cli hub cloudflare tunnels run ID --otp CODE                     print the connector commands again (they carry the token)
-  levelrail-cli hub cloudflare tunnels run-here ID [--replace] --otp CODE     run it on this server's connector, the token stays there
+  levelrail-cli hub cloudflare tunnels run-here ID [--replace] --otp CODE     run it on this server's connector (root), the token stays there
   levelrail-cli hub cloudflare tunnels delete ID [--force] [--dry-run] --otp CODE   delete a tunnel and its Levelrail CNAMEs
   levelrail-cli hub cloudflare tunnels hostnames set ID --route HOST=SERVICE [--route ...] [--no-cname] [--dry-run] [--otp CODE]
   levelrail-cli hub cloudflare tunnels status ID                             live status and connectors

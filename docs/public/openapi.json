@@ -106836,7 +106836,7 @@
     },
     "/api/v1/cloudflare/local-connector": {
       "put": {
-        "description": "Stores the tunnel token on the built-in connector and starts it; needs step-up and replace=true over another tunnel.\n\nNo authentication required.",
+        "description": "Stores the tunnel token on the built-in connector and starts it; root like Settings, plus step-up and replace=true over another tunnel.\n\nRequires the `root` ability.",
         "operationId": "handleRunCloudflareTunnelHere",
         "requestBody": {
           "content": {
@@ -106857,6 +106857,26 @@
               }
             },
             "description": "Successful response. The body shape is not described in this document."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Missing or invalid credentials."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The token lacks the required ability."
           },
           "4XX": {
             "content": {
@@ -106889,11 +106909,18 @@
             "description": "Error response."
           }
         },
-        "security": [],
-        "summary": "Stores the tunnel token on the built-in connector and starts it; needs step-up and replace=true over another tunnel.",
+        "security": [
+          {
+            "bearerAuth": [
+              "root"
+            ]
+          }
+        ],
+        "summary": "Stores the tunnel token on the built-in connector and starts it; root like Settings, plus step-up and replace=true over another tunnel.",
         "tags": [
           "Other"
-        ]
+        ],
+        "x-required-ability": "root"
       }
     },
     "/api/v1/cloudflare/overview": {

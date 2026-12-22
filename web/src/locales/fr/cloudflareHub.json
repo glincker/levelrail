@@ -476,6 +476,7 @@
       "copyToken": "Copier le jeton",
       "openSettings": "Ouvrir les réglages du tunnel",
       "runHere": "Exécuter sur ce serveur",
+      "needsRoot": "Seul un utilisateur root peut changer le tunnel exécuté par ce serveur.",
       "started": "Le tunnel s’exécute maintenant sur ce serveur.",
       "replaceTitle": "Remplacer le tunnel en cours ?",
       "replaceBody": "Ce serveur exécute déjà un autre tunnel. Les noms d’hôte qui y passent n’atteindront plus ce serveur.",
