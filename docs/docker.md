@@ -19,7 +19,7 @@ The `install.sh` one-liner (see [Installing](/installing)) remains the default f
 
 ## Control plane
 
-The control plane image runs as a non-root user (distroless's `nonroot`, uid/gid 65532); the [agent image](#node-agent) runs as root. The `--group-add $(stat -c '%g' /var/run/docker.sock)` flag adds that user to the socket's host-side group at runtime, since the GID varies per system and cannot be baked into the image.
+The control plane image defaults to a non-root user (distroless's `nonroot`, uid/gid 65532). The examples below run it with [host networking](#serving-apps-requires-host-networking) on a Linux host, as root (`--user 0:0`), which is the same user as the `install.sh` service and is needed to bind ports 80 and 443. The [agent image](#node-agent) also runs as root.
 
 <Tabs>
 <Tab title="docker run">
@@ -27,11 +27,11 @@ The control plane image runs as a non-root user (distroless's `nonroot`, uid/gid
 ```bash
 docker run -d \
   --name levelrail \
-  -p 80:80 -p 443:443 -p 127.0.0.1:8080:8080 \
+  --network host --user 0:0 \
   -v /var/run/docker.sock:/var/run/docker.sock \
-  --group-add $(stat -c '%g' /var/run/docker.sock) \
   -v levelrail-data:/var/lib/levelrail-data \
   -e APP_DATA_DIR=/var/lib/levelrail-data \
+  -e APP_HTTP_ADDR=127.0.0.1:8080 \
   -e APP_ADMIN_USERNAME=admin \
   -e APP_ADMIN_PASSWORD=change-me \
   ghcr.io/glincker/levelrail:latest
@@ -40,27 +40,26 @@ docker run -d \
 </Tab>
 <Tab title="Compose">
 
-A [`docker-compose.yml`](https://github.com/glincker/levelrail/blob/main/docker-compose.yml) is committed at the repo root and does the same thing. Before running it, find your host's docker group GID and export it, since the container's nonroot user needs to be added to that group to reach the socket:
+A [`docker-compose.yml`](https://github.com/glincker/levelrail/blob/main/docker-compose.yml) is committed at the repo root and does the same thing:
 
 ```bash
-export DOCKER_GID=$(getent group docker | cut -d: -f3)
 docker compose up -d
 ```
 
 </Tab>
 </Tabs>
 
-Port 8080 is the plain-HTTP dashboard and API, so both the `docker run` example and the compose file bind it to `127.0.0.1` only. For the first sign-in, either tunnel to it (`ssh -L 8080:127.0.0.1:8080 user@host`, then open `http://127.0.0.1:8080`) or preset the admin with `APP_ADMIN_USERNAME`/`APP_ADMIN_PASSWORD`. Open the setup link from `docker compose logs levelrail`, or print the token with `docker compose exec levelrail levelrail setup-token`. The container log holds a one-time setup link until the first admin exists, so anyone who can read the log, or any log collector that ships it, could claim the admin account before you sign up. Set `APP_SETUP_LINK_LOG=false` to turn it off. Once a domain and `https://` dashboard URL are configured, the dashboard is served over 80/443 by the embedded Caddy. To publish 8080 on every interface anyway (for example on a private network), set `LEVELRAIL_HTTP_BIND=0.0.0.0` in the environment or `.env` file; for `docker run`, drop the `127.0.0.1:` prefix.
-
-If `DOCKER_GID` is unset, the compose file falls back to `999`, the common default on Debian/Ubuntu, but always check with `getent group docker` first since it varies per system.
+Port 8080 is the plain-HTTP dashboard and API, so both the `docker run` example and the compose file listen on `127.0.0.1` only. For the first sign-in, either tunnel to it (`ssh -L 8080:127.0.0.1:8080 user@host`, then open `http://127.0.0.1:8080`) or preset the admin with `APP_ADMIN_USERNAME`/`APP_ADMIN_PASSWORD`. Open the setup link from `docker compose logs levelrail`, or print the token with `docker compose exec levelrail levelrail setup-token`. The container log holds a one-time setup link until the first admin exists, so anyone who can read the log, or any log collector that ships it, could claim the admin account before you sign up. Set `APP_SETUP_LINK_LOG=false` to turn it off. Once a domain and `https://` dashboard URL are configured, the dashboard is served over 80/443 by the embedded Caddy. To listen on every interface anyway (for example on a private network), set `LEVELRAIL_HTTP_BIND=0.0.0.0` in the environment or `.env` file; for `docker run`, set `APP_HTTP_ADDR=0.0.0.0:8080`.
 
 The image ships a Docker `HEALTHCHECK` (`levelrail healthcheck --ready`, a GET against its own [`/readyz`](/troubleshooting#readiness-readyz)), so `docker ps` and `docker compose ps` show a real health status without extra compose config. Distroless has no shell or `curl`/`wget`, which is why this is a dedicated subcommand on the binary itself rather than a shell one-liner.
 
 ## Serving apps requires host networking
 
-The ingress forwards requests to apps on `127.0.0.1:<published port>`. In a bridge-networked container that address is the container itself, not the host, so the `docker run` and compose examples above are not enough to serve apps. On a Linux host, run the control plane with host networking: `--network host` for `docker run`, or `network_mode: host` in compose (remove `ports:`).
+The ingress forwards requests to apps on `127.0.0.1:<published port>`. In a bridge-networked container that address is the container itself, not the host, so apps return gateway errors. The compose file and the `docker run` example therefore use host networking, which needs a Linux host.
 
-With host networking no port mapping limits the dashboard, so set `APP_HTTP_ADDR=127.0.0.1:8080` (the image default `:8080` listens on every interface).
+With host networking no port mapping limits the listeners: the dashboard address comes from `APP_HTTP_ADDR` (the image default `:8080` listens on every interface), and ports 80, 443 and the agent port 9443 open directly on the host, subject to the host firewall.
+
+If you ran an earlier compose file, replace it with the current one and run `docker compose up -d`. The data volume is kept.
 
 <Warning>
 Granting access to `/var/run/docker.sock` allows this container to control every other container on the host, including starting privileged ones. This is the same trust level that `install.sh`'s systemd install already uses, because that's what's required to manage containers on your behalf (see [Architecture](/architecture)). Only run this image on a host you already trust with that level of access.
