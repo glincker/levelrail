@@ -138,6 +138,7 @@ func (rt *Router) decodeExternalDatabaseRequest(w http.ResponseWriter, r *http.R
 		writeError(w, http.StatusBadRequest, err.Error())
 		return req, false
 	}
+	req.NodeID = rt.canonicalNodeID(req.NodeID)
 	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusBadGateway, msgExternalNodeUnreachable), nodeRef(req.NodeID)) {
 		return req, false
 	}

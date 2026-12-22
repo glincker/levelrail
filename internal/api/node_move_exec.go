@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/glincker/levelrail/internal/core"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -26,7 +27,7 @@ import (
 // against the router's stores and node runtimes.
 type moveExecutor struct {
 	rt *Router
-	// dry makes target choice a preview: no placement decision is written.
+	// dry makes target choice and preflight a preview: nothing is written.
 	dry bool
 }
 
@@ -220,10 +221,20 @@ func (e *moveExecutor) prepareCrossNode(ctx context.Context, dbName string, cros
 		}
 		return nodemove.Permanent(fmt.Errorf("this move puts database %q and an app that uses it on different nodes, which needs mesh networking (APP_MESH_ENABLED=1); move them together instead", dbName))
 	}
-	if _, err := e.rt.multiNode.store.EnsureDatabaseMeshPort(ctx, dbName, e.rt.multiNode.portMin, e.rt.multiNode.portMax); err != nil {
+	if err := e.meshPort(ctx, dbName); err != nil {
 		return nodemove.Permanent(fmt.Errorf("allocate a mesh port for database %q: %w", dbName, err))
 	}
 	return nil
+}
+
+// meshPort reserves dbName's mesh port, or only checks one is free on a dry run.
+func (e *moveExecutor) meshPort(ctx context.Context, dbName string) error {
+	s, lo, hi := e.rt.multiNode.store, e.rt.multiNode.portMin, e.rt.multiNode.portMax
+	if e.dry {
+		return s.CheckDatabaseMeshPort(ctx, dbName, lo, hi)
+	}
+	_, err := s.EnsureDatabaseMeshPort(ctx, dbName, lo, hi)
+	return err
 }
 
 func serviceDatabaseRefs(svc *store.DesiredService) []string {
@@ -301,6 +312,10 @@ func (e *moveExecutor) CopyVolume(ctx context.Context, fromNodeID, toNodeID, vol
 	if e.rt.runtimeSettings.Bool(ctx, runtimesettings.KeyVolumesRestoreSkipSafetyCopy) {
 		ctx = backup.WithoutSafetyCopy(ctx)
 	}
+	// Created through the runtime so it carries the labels volume lists filter on.
+	if err := dst.EnsureVolume(ctx, volume); err != nil {
+		return fmt.Errorf("create volume on the target: %w", err)
+	}
 	return backup.MoveVolume(ctx, &backup.ContainerVolumeArchiver{Runtime: src}, &backup.ContainerVolumeRestorer{Runtime: dst}, volume)
 }
 
@@ -328,8 +343,8 @@ func (e *moveExecutor) Resume(ctx context.Context, kind, name string) error {
 
 // Ready needs both a fresh Ready=True condition (reported after since)
 // and a running container on nodeID, so a stale report from the source
-// node can never pass for the target.
-func (e *moveExecutor) Ready(ctx context.Context, kind, name, nodeID string, since time.Time) (bool, string, error) {
+// node can never pass for the target, nor can a leftover container in stale.
+func (e *moveExecutor) Ready(ctx context.Context, kind, name, nodeID string, since time.Time, stale []string) (bool, string, error) {
 	controller := applicationControllerName(name)
 	if kind == store.NodeMoveKindDatabase {
 		controller = databaseControllerName(name)
@@ -366,6 +381,9 @@ func (e *moveExecutor) Ready(ctx context.Context, kind, name, nodeID string, sin
 		if st == nil || !st.Running {
 			return false, "database container is not running on the target node", nil
 		}
+		if slices.Contains(stale, st.ID) {
+			return false, "the container on the target node is left over from an earlier move", nil
+		}
 		return true, "", nil
 	}
 	containers, err := runtime.ListByPrefix(ctx, name+"-")
@@ -373,7 +391,7 @@ func (e *moveExecutor) Ready(ctx context.Context, kind, name, nodeID string, sin
 		return false, "", err
 	}
 	for _, c := range containers {
-		if svc, ok := application.ParseContainerName(c.Name); ok && svc == name && c.Running {
+		if svc, ok := application.ParseContainerName(c.Name); ok && svc == name && c.Running && !slices.Contains(stale, c.ID) {
 			return true, "", nil
 		}
 	}

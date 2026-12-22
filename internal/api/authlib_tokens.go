@@ -206,6 +206,8 @@ func (rt *Router) libraryListTokens(ctx context.Context, callerID string, admin 
 		res := rt.withPolicyAccess(ctx, toTokenResource(t))
 		res.Scope = rt.tokenScopeOf(ctx, t.ID)
 		res.InstanceID, res.LastIP = bindings[t.ID].InstanceID, bindings[t.ID].LastIP
+		client := bindings[t.ID].Client
+		res.ClientOS, res.ClientArch, res.ClientVersion = client.OS, client.Arch, client.Version
 		res.AllowedNetworks = networks[t.ID]
 		out = append(out, res)
 	}

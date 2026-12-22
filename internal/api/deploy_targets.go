@@ -120,7 +120,9 @@ func (rt *Router) handleListDeployTargets(w http.ResponseWriter, r *http.Request
 			MonthlyCostEstimate: priceOf(prices, n.ID), CostCurrency: currencyIf(prices, n.ID, currency), FreeCapacity: free[n.ID],
 		}
 		if item.IsLocal {
-			local.Nodes = append(local.Nodes, item)
+			// The registered row and the built-in entry are one host; "" stays its placement id.
+			item.ID, item.Name = "", localNodeLabel
+			local.Nodes[0] = item
 			continue
 		}
 		acct, ok := accounts[accountOf[n.ID]]

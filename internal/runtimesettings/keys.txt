@@ -1049,6 +1049,7 @@ nextjs.generate_actions_key
 nextjs.memory_floor_mb
 node_move.prepull
 node_move.prepull_timeout
+node_move.safety_copy_retention_days
 nodes.agent_auto_update
 nodes.agent_buffer_max_bytes
 nodes.agent_buffer_max_items

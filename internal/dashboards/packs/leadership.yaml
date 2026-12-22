@@ -1,0 +1,24 @@
+version: 1
+name: Leadership
+description: A plain summary of health, servers, deploys, backups and capacity risk.
+time_range: 24h
+refresh_seconds: 60
+pack:
+  id: leadership
+  version: "1"
+widgets:
+  - id: health
+    type: fleet_health
+    size: M
+  - id: attention
+    type: attention
+    size: M
+  - id: activity
+    type: deploy_activity
+    size: M
+  - id: backups
+    type: backups_summary
+    size: M
+  - id: capacity
+    type: fleet_capacity
+    size: L

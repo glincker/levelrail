@@ -10,7 +10,11 @@ import (
 // mesh pair diagnostics.
 func (rt *Router) registerMultiNodeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/apps/{name}/move", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handleStartMove(store.NodeMoveKindApp)))
+	// Dry run of the move: method, downtime, data size and any refusal, changing nothing.
+	mux.HandleFunc("GET /api/v1/apps/{name}/move/preview", rt.requireAbilityForResource(AbilityRoot, appResourceFromPath, rt.handlePreviewMove(store.NodeMoveKindApp)))
 	mux.HandleFunc("POST /api/v1/databases/{name}/move", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleStartMove(store.NodeMoveKindDatabase)))
+	// Dry run of the move: method, downtime, data size and any refusal, changing nothing.
+	mux.HandleFunc("GET /api/v1/databases/{name}/move/preview", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handlePreviewMove(store.NodeMoveKindDatabase)))
 	mux.HandleFunc("GET /api/v1/apps/{name}/placement", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetPlacement(store.NodeMoveKindApp)))
 	mux.HandleFunc("GET /api/v1/apps/{name}/placement/decision", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleGetPlacementDecision(store.NodeMoveKindApp)))
 	mux.HandleFunc("GET /api/v1/databases/{name}/placement/decision", rt.requireAbilityForResource(AbilityRead, databaseResourceFromPath, rt.handleGetPlacementDecision(store.NodeMoveKindDatabase)))

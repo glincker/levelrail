@@ -12,7 +12,6 @@ import (
 
 	"github.com/glincker/levelrail/internal/agent/agentpb"
 	"github.com/glincker/levelrail/internal/docker"
-	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/telemetry"
 )
 
@@ -139,13 +138,12 @@ func applyEngineCapacity(ctx context.Context, goos string, rt docker.Runtime, ou
 }
 
 // unmanagedContainerUsage sums running containers that carry no Levelrail
-// instance label. The agent has no desired state, so the label is the whole
-// managed test here.
+// label. The agent has no desired state, so labels are the whole test here.
 func unmanagedContainerUsage(ctx context.Context, list []docker.ContainerState, stats docker.StatsInspector) (uint64, []UnmanagedContainer) {
 	var rows []UnmanagedContainer
 	var sum uint64
 	for _, ct := range list {
-		if !ct.Running || ct.Labels[spec.InstanceLabelKey] != "" {
+		if !ct.Running || docker.LevelrailOwned(ct.Labels) {
 			continue
 		}
 		s, err := stats.Stats(ctx, ct.ID)

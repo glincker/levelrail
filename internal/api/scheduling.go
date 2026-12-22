@@ -110,6 +110,7 @@ func nodeIDKeyPresent(body []byte) bool {
 // has been written; the caller should return immediately.
 func (rt *Router) resolveCreateNodePlacement(w http.ResponseWriter, r *http.Request, body []byte, nodeID *string, autoPlaced *bool, hasDomains bool, cp *createPlacement, logContext string) (ok bool) {
 	if nodeIDKeyPresent(body) {
+		*nodeID = rt.canonicalNodeID(*nodeID)
 		if err := rt.authorizePlacementTarget(r, *nodeID); err != nil {
 			rt.respondPlacementValidationError(w, err, *nodeID, logContext+": validate node failed")
 			return false

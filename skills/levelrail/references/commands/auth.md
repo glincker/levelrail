@@ -203,6 +203,28 @@ Flags:
   -h, --help               show this help
 ```
 
+## levelrail-cli auth recovery
+
+Subcommands: status, test-email
+
+```
+Usage:
+  levelrail-cli auth recovery status [flags]       which ways back into your account work
+  levelrail-cli auth recovery test-email [flags]   send a test email to your own address (asks for your password)
+
+The level is safe, at risk or exposed. test-email needs an instance admin
+token that belongs to a user and proves that recovery email is delivered.
+
+Flags:
+  --token string     API token (default: LEVELRAIL_TOKEN or APP_API_TOKEN env var, then the credentials file)
+  --api-url string   control plane base URL (default: LEVELRAIL_API_URL or APP_API_URL env var, then http://localhost:8080)
+  --profile string   named credentials profile to read
+  --json             print JSON to stdout, nothing else
+  --output string    output format: json, ndjson, yaml, table, wide, text or name
+  --query string     JMESPath expression to filter the result before printing
+  -h, --help         show this help
+```
+
 ## levelrail-cli auth sign-in-requests
 
 Subcommands: list, reveal

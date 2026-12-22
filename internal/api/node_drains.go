@@ -57,7 +57,7 @@ func (rt *Router) drainResource(r *http.Request, d store.NodeDrain) (nodeDrainRe
 // each through a verified move. Returns 202 with the drain to poll.
 func (rt *Router) handleStartDrain(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
-	target := r.URL.Query().Get("target_node_id")
+	target := rt.pinnedNodeID(r.URL.Query().Get("target_node_id"))
 	if _, err := rt.nodes.GetNode(r.Context(), id); errors.Is(err, store.ErrNodeNotFound) {
 		writeError(w, http.StatusNotFound, "node not found")
 		return

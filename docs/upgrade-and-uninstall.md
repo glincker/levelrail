@@ -166,6 +166,8 @@ docker volume rm levelrail-data
 </Tab>
 </Tabs>
 
+`install.sh uninstall` removes only the [second-server firewall rules](/installing#second-server-ports) the installer added.
+
 Uninstalling does not touch Docker itself or any containers, images, or volumes Levelrail created for your deployed apps, and `install.sh uninstall` also removes `levelrail-cli` from `/usr/local/bin`. Remove the apps' containers separately if needed.
 
 ## Next steps

@@ -193,7 +193,7 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/download/desktop/v0.1
 
 Right after the install, the dashboard answers on port 8080 over plain HTTP, on every interface. Treat it as an admin-only port.
 
-- **What the installer opens.** Nothing, unless you set `LEVELRAIL_CONFIGURE_UFW=1`. Then it allows SSH, 80/tcp, 443/tcp and 443/udp in ufw. It does not open 8080, so under ufw the direct address times out until you open the port yourself.
+- **What the installer opens.** If ufw or firewalld is already active, the [second-server ports](#second-server-ports). With `LEVELRAIL_CONFIGURE_UFW=1` it also allows SSH, 80/tcp, 443/tcp and 443/udp in ufw. It does not open 8080, so under ufw the direct address times out until you open the port yourself.
 - **Recommended: an SSH tunnel.** It works with only SSH, 80 and 443 open, and exposes nothing else. The installer prints the same command.
 
   ```bash
@@ -204,6 +204,15 @@ Right after the install, the dashboard answers on port 8080 over plain HTTP, on 
 - **Alternative: open 8080 to your own IP only.** Add one inbound rule in the cloud firewall or security group (and in the host firewall if one is active) with your address as the source. Remove it once HTTPS is on. Per-provider steps are in [Install on a cloud VM](/install-on-cloud#firewall-ports).
 - **After HTTPS is on.** Once the dashboard URL is `https://`, sign-in over plain HTTP is refused, including `levelrail-cli login --code`. Use the https address from then on and close 8080.
 - **If 8080 was taken,** the installer picks the next free port and prints it. Use the port from your output everywhere this page says 8080.
+
+## Second-server ports
+
+A second server needs TCP 9443 (agent connection) and UDP 51820 (WireGuard mesh) on this one. If ufw or firewalld is already active, `install.sh` and `install.sh upgrade` open both and print what they opened. They never enable a firewall.
+
+- The TCP port follows `APP_AGENT_ADDR`. A loopback address opens no TCP port.
+- Set `LEVELRAIL_OPEN_NODE_PORTS=0` to skip this.
+- `install.sh uninstall` removes only the rules the installer added. Rules you already had stay.
+- Cloud firewalls and security lists are outside the server. Open the same two ports there yourself.
 
 ## Option 1: install.sh (recommended)
 

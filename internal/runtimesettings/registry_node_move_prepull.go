@@ -6,9 +6,17 @@ import "time"
 const (
 	KeyNodeMovePrepull        = "node_move.prepull"
 	KeyNodeMovePrepullTimeout = "node_move.prepull_timeout"
+	// KeyNodeMoveSafetyCopyDays is how long a target's earlier data is kept after a move.
+	KeyNodeMoveSafetyCopyDays = "node_move.safety_copy_retention_days"
+	maxNodeMoveSafetyCopyDays = 3650
 )
 
 func init() {
+	registerLimit(Definition{
+		Key: KeyNodeMoveSafetyCopyDays, Category: CategoryDeploys, Default: "0", Env: "APP_NODE_MOVE_SAFETY_COPY_RETENTION_DAYS", Apply: ApplyLive,
+		Title:       "Days to keep a node's earlier data after a move",
+		Description: "When a database moves to a node that still holds data from an earlier stay, that data is copied to a volume with -premove- in its name before the move overwrites it. This is how many days such a copy is kept once the move has ended, from 0 to 3650. 0 keeps it until you remove it. A copy is only removed while the database runs and its own data volume is confirmed. The nodes moves command lists the copies. A change applies to the next check.",
+	}, 0, maxNodeMoveSafetyCopyDays)
 	Register(Definition{
 		Key: KeyNodeMovePrepull, Category: CategoryDeploys, Kind: KindBool, Default: "true",
 		Apply:       ApplyLive,

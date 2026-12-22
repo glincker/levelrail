@@ -2,6 +2,7 @@ package api
 
 import (
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"strconv"
@@ -35,6 +36,8 @@ type nodeMoveResource struct {
 	StartedAt  string                 `json:"started_at"`
 	UpdatedAt  string                 `json:"updated_at"`
 	FinishedAt string                 `json:"finished_at,omitempty"`
+	// SafetyCopy is a volume still on the target node with the data that was there before the move.
+	SafetyCopy string `json:"safety_copy,omitempty"`
 }
 
 func toNodeMoveResource(m store.NodeMove) nodeMoveResource {
@@ -49,7 +52,7 @@ func toNodeMoveResource(m store.NodeMove) nodeMoveResource {
 	return nodeMoveResource{
 		ID: m.ID, Kind: m.Kind, Resource: m.Resource, FromNodeID: m.FromNodeID, ToNodeID: m.ToNodeID,
 		Stateful: m.Stateful, Volumes: vols, Method: nodemove.MethodOf(m), Phase: m.Phase, Status: m.Status, Error: m.Error, DrainID: m.DrainID,
-		Steps: steps, StartedAt: m.StartedAt, UpdatedAt: m.UpdatedAt, FinishedAt: m.FinishedAt,
+		Steps: steps, StartedAt: m.StartedAt, UpdatedAt: m.UpdatedAt, FinishedAt: m.FinishedAt, SafetyCopy: nodemove.SafetyCopy(m),
 	}
 }
 
@@ -78,50 +81,13 @@ func (rt *Router) handleStartMove(kind string) http.HandlerFunc {
 			writeError(w, http.StatusBadRequest, "invalid request body")
 			return
 		}
-		from, err := rt.currentNode(r.Context(), kind, name)
-		if isResourceNotFound(err) {
-			writeError(w, http.StatusNotFound, kind+" not found")
-			return
-		} else if err != nil {
-			rt.internalError(w, "api: start move: load failed", err, slog.String("name", name))
-			return
-		}
-		if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusBadRequest, "unknown node_id"), nodeRef(req.NodeID)) {
-			return
-		}
-		target := req.NodeID
-		if target == "" {
-			target, err = rt.spreadTarget(r.Context(), kind, name, from, placementTriggerMove)
-		} else {
-			err = rt.checkPlacement(r.Context(), kind, name, target)
-		}
-		if errors.Is(err, placement.ErrNoEligibleNode) {
-			writeError(w, http.StatusBadRequest, err.Error())
-			return
-		} else if err != nil {
-			rt.internalError(w, "api: start move: choose target failed", err, slog.String("name", name))
-			return
-		}
-		if (rt.moveExec()).sameNode(from, target) {
-			writeError(w, http.StatusBadRequest, kind+" is already on that node")
-			return
-		}
-		volumes, err := rt.moveVolumes(r, kind, name)
+		plan, err := rt.planMove(w, r, kind, name, req.NodeID, false)
 		if err != nil {
-			rt.internalError(w, "api: start move: list volumes failed", err, slog.String("name", name))
+			rt.writeMovePlanError(w, kind, name, "api: start move failed", err)
 			return
 		}
-		var method string
-		if kind == store.NodeMoveKindDatabase || len(volumes) > 0 {
-			method, err = rt.moveExec().dataMethod(r.Context(), kind, name, from, target)
-			if nodemove.IsPermanent(err) {
-				writeError(w, http.StatusBadRequest, err.Error())
-				return
-			} else if err != nil {
-				rt.internalError(w, "api: start move: choose data method failed", err, slog.String("name", name))
-				return
-			}
-		}
+		req.NodeID = plan.pinned
+		from, target, volumes, method := plan.from, plan.to, plan.volumes, plan.method
 		m, err := rt.multiNode.runner.Start(r.Context(), nodemove.Request{Kind: kind, Resource: name, FromNodeID: from, ToNodeID: target, Volumes: volumes})
 		switch {
 		case errors.Is(err, store.ErrNodeMoveInProgress):
@@ -143,6 +109,84 @@ func (rt *Router) handleStartMove(kind string) http.HandlerFunc {
 		out.Method = method
 		writeJSON(w, http.StatusAccepted, out)
 	}
+}
+
+// movePlan is what a move resolves to before it starts; pinned is the node the caller named.
+type movePlan struct {
+	from, to, pinned, method string
+	volumes                  []string
+}
+
+// moveRefusal is a move the control plane will not start, with the status the move route answers.
+type moveRefusal struct {
+	status int
+	msg    string
+}
+
+func (e *moveRefusal) Error() string { return e.msg }
+
+// errMoveResponded means planMove already wrote the response.
+var errMoveResponded = errors.New("api: move response already written")
+
+func (rt *Router) writeMovePlanError(w http.ResponseWriter, kind, name, logMsg string, err error) {
+	var refusal *moveRefusal
+	switch {
+	case errors.Is(err, errMoveResponded):
+	case errors.As(err, &refusal):
+		writeError(w, refusal.status, refusal.msg)
+	case isResourceNotFound(err):
+		writeError(w, http.StatusNotFound, kind+" not found")
+	default:
+		rt.internalError(w, logMsg, err, slog.String("name", name))
+	}
+}
+
+// planMove runs every check a move makes before it is stored. The move and its preview share it;
+// dry records no placement decision. The partial plan is returned with a refusal.
+func (rt *Router) planMove(w http.ResponseWriter, r *http.Request, kind, name, nodeID string, dry bool) (movePlan, error) {
+	var plan movePlan
+	from, err := rt.currentNode(r.Context(), kind, name)
+	if err != nil {
+		return plan, err
+	}
+	plan.from = from
+	if plan.volumes, err = rt.moveVolumes(r, kind, name); err != nil {
+		return plan, fmt.Errorf("list volumes: %w", err)
+	}
+	// Without mesh "local" becomes "", which must still mean this server and not "pick one".
+	explicit := nodeID != ""
+	nodeID = rt.canonicalNodeID(nodeID)
+	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusBadRequest, "unknown node_id"), nodeRef(nodeID)) {
+		return plan, errMoveResponded
+	}
+	plan.pinned, plan.to = nodeID, nodeID
+	switch {
+	case explicit:
+		err = rt.checkPlacement(r.Context(), kind, name, nodeID)
+	case dry:
+		var d placement.Decision
+		d, err = rt.spreadDecision(r.Context(), kind, name, from)
+		plan.to = d.NodeID
+	default:
+		plan.to, err = rt.spreadTarget(r.Context(), kind, name, from, placementTriggerMove)
+	}
+	if errors.Is(err, placement.ErrNoEligibleNode) {
+		return plan, &moveRefusal{http.StatusBadRequest, err.Error()}
+	} else if err != nil {
+		return plan, fmt.Errorf("choose target: %w", err)
+	}
+	if rt.moveExec().sameNode(from, plan.to) {
+		return plan, &moveRefusal{http.StatusBadRequest, kind + " is already on that node"}
+	}
+	if kind == store.NodeMoveKindDatabase || len(plan.volumes) > 0 {
+		plan.method, err = rt.moveExec().dataMethod(r.Context(), kind, name, from, plan.to)
+		if nodemove.IsPermanent(err) {
+			return plan, &moveRefusal{http.StatusBadRequest, err.Error()}
+		} else if err != nil {
+			return plan, fmt.Errorf("choose data method: %w", err)
+		}
+	}
+	return plan, nil
 }
 
 func (rt *Router) moveExec() *moveExecutor { return &moveExecutor{rt: rt} }

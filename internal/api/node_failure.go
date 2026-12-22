@@ -337,6 +337,7 @@ func (rt *Router) handleResolveNodeFailure(w http.ResponseWriter, r *http.Reques
 	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "resource not found"), ref, nodeRef(r.PathValue("id"))) {
 		return
 	}
+	body.TargetNodeID = rt.pinnedNodeID(body.TargetNodeID)
 	if body.TargetNodeID != "" {
 		if err := rt.checkPlacement(r.Context(), body.Kind, body.Name, body.TargetNodeID); err != nil {
 			writeError(w, http.StatusBadRequest, err.Error())

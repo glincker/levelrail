@@ -161,29 +161,6 @@ func (e *moveExecutor) DumpSource(ctx context.Context, m store.NodeMove) error {
 	return dump.Write(ctx, runtime, db.Engine, database.ContainerName(m.Resource))
 }
 
-// PrepareTarget empties a data volume left on the target by an earlier move,
-// after copying it aside under a name carrying this move's id.
-func (e *moveExecutor) PrepareTarget(ctx context.Context, m store.NodeMove) error {
-	runtime, err := e.rt.execRuntime(m.ToNodeID)
-	if err != nil {
-		return fmt.Errorf("resolve target runtime: %w", err)
-	}
-	volume := database.DataVolumeName(m.Resource)
-	if checker, ok := runtime.(interface {
-		VolumeExists(ctx context.Context, name string) (bool, error)
-	}); ok {
-		if exists, err := checker.VolumeExists(ctx, volume); err != nil {
-			return err
-		} else if !exists {
-			return nil
-		}
-	}
-	if err := backup.CopyVolume(ctx, runtime, volume, volume+"-premove-"+m.ID); err != nil {
-		return err
-	}
-	return backup.WipeVolume(ctx, runtime, volume)
-}
-
 // RestoreTarget implements nodemove.LogicalExecutor.
 func (e *moveExecutor) RestoreTarget(ctx context.Context, m store.NodeMove) error {
 	db, runtime, err := e.moveDatabase(ctx, m.Resource, m.ToNodeID)

@@ -508,6 +508,7 @@ func (rt *Router) handleVolumeRestoreTo(w http.ResponseWriter, r *http.Request) 
 	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusBadRequest, "unknown target_app"), appRef(strings.TrimSpace(req.TargetApp))) {
 		return
 	}
+	req.NodeID = rt.canonicalNodeID(req.NodeID)
 	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusBadGateway, "the chosen node is not currently reachable"), nodeRef(req.NodeID)) {
 		return
 	}

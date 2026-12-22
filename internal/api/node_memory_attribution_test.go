@@ -55,8 +55,14 @@ func TestUnmanagedUsage(t *testing.T) {
 		{ID: "b", Name: "coolify-proxy", Running: true},
 		{ID: "c", Name: "old-db", Running: true},
 		{ID: "d", Name: "stopped", Running: false},
+		{ID: "e", Name: "levelrail-egress-proxy", Running: true, Labels: map[string]string{spec.InstanceLabelKey: "inst", "levelrail.plugin.egress": "proxy"}},
+		{ID: "f", Name: "custom-plugin-x", Running: true, Labels: label},
+		{ID: "g", Name: "levelrail-buildkitd", Running: true, Labels: map[string]string{"levelrail.role": "buildkitd"}},
 	}
-	sum, top := unmanagedUsage(context.Background(), list, desired, fakeStats{"a": 900, "b": 300, "c": 700, "d": 500})
+	own, sum, top := containerUsage(context.Background(), list, desired, fakeStats{"a": 900, "b": 300, "c": 700, "d": 500, "e": 10, "f": 20, "g": 40})
+	if own != 70 {
+		t.Fatalf("own = %v, want 70", own)
+	}
 	if sum != 1000 {
 		t.Fatalf("sum = %v, want 1000", sum)
 	}

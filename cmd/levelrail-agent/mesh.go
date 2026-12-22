@@ -29,8 +29,13 @@ type meshAgentSetup struct {
 }
 
 // Same env var as cmd/levelrail's meshEnabled, so one setting opts a control plane and its agents in together.
-func meshEnabled() bool {
-	return os.Getenv("APP_MESH_ENABLED") == "1"
+func meshEnabled(logger *slog.Logger) bool {
+	v := os.Getenv(network.EnvMeshEnabled)
+	on, known := network.ParseEnabled(v)
+	if !known {
+		logger.Warn("unrecognised mesh setting, treating as off", slog.String("env", network.EnvMeshEnabled), slog.String("value", v))
+	}
+	return on
 }
 
 // Defaults to the identity file's directory so the agent keeps a single persisted-state location.
@@ -44,7 +49,7 @@ func meshKeyPath() string {
 // setupAgentMesh brings up this node's WireGuard device behind a network.LocalSink for nodeID.
 // Nothing in network assumes a control-plane process, so the agent reuses the same LocalSink.
 func setupAgentMesh(ctx context.Context, nodeID string, logger *slog.Logger) (*meshAgentSetup, error) {
-	if !meshEnabled() {
+	if !meshEnabled(logger) {
 		return nil, nil
 	}
 

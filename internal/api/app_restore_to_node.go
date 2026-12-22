@@ -73,6 +73,7 @@ func (rt *Router) handleAppRestoreToNode(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	dbNames := linkedDatabaseNames(svc)
+	req.NodeID = rt.canonicalNodeID(req.NodeID)
 	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusBadGateway, "the chosen node is not currently reachable"), nodeRef(req.NodeID)) {
 		return
 	}

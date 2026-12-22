@@ -45,6 +45,10 @@ type tokenResource struct {
 	// InstanceID is the server the token is bound to; LastIP is where it was last seen.
 	InstanceID string `json:"instance_id,omitempty"`
 	LastIP     string `json:"last_ip,omitempty"`
+	// ClientOS, ClientArch and ClientVersion are what the CLI using the token last reported.
+	ClientOS      string `json:"client_os,omitempty"`
+	ClientArch    string `json:"client_arch,omitempty"`
+	ClientVersion string `json:"client_version,omitempty"`
 	// AllowedNetworks limits where the token may be used from; omitted means any address.
 	AllowedNetworks []string `json:"allowed_networks,omitempty"`
 	// DevFixture is true for a token seeded from the dev fixtures file in

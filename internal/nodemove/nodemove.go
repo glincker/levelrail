@@ -53,6 +53,7 @@ type Store interface {
 // Every method must be idempotent: a crash between an action and the
 // phase save replays the action.
 type Executor interface {
+	TargetExecutor
 	// Preflight refuses a move that cannot work (wrap with Permanent) and
 	// prepares dependencies such as a database's mesh endpoint.
 	Preflight(ctx context.Context, m store.NodeMove) error
@@ -68,8 +69,9 @@ type Executor interface {
 	Place(ctx context.Context, kind, name, nodeID string) error
 	Resume(ctx context.Context, kind, name string) error
 	// Ready reports whether the resource runs and passes readiness on
-	// nodeID, judged only on observations made after since.
-	Ready(ctx context.Context, kind, name, nodeID string, since time.Time) (bool, string, error)
+	// nodeID, judged only on observations made after since. A container listed in
+	// stale was there before the move and never counts.
+	Ready(ctx context.Context, kind, name, nodeID string, since time.Time, stale []string) (bool, string, error)
 	// RemoveFrom removes the resource's containers from nodeID only.
 	RemoveFrom(ctx context.Context, kind, name, nodeID string) error
 	// Finalize runs after a verified move, e.g. restarting a database's dependents.
@@ -81,12 +83,14 @@ type Config struct {
 	VerifyTimeout time.Duration
 	MaxAttempts   int
 	Interval      time.Duration
+	// SweepInterval is how often expired safety copies are looked for.
+	SweepInterval time.Duration
 }
 
-// ConfigFromEnv reads APP_NODE_MOVE_VERIFY_TIMEOUT, APP_NODE_MOVE_MAX_ATTEMPTS
-// and APP_NODE_MOVE_INTERVAL, falling back to defaults on unset or invalid values.
+// ConfigFromEnv reads APP_NODE_MOVE_VERIFY_TIMEOUT, APP_NODE_MOVE_MAX_ATTEMPTS,
+// APP_NODE_MOVE_INTERVAL and APP_NODE_MOVE_SWEEP_INTERVAL, falling back to defaults on unset or invalid values.
 func ConfigFromEnv(lookup func(string) (string, bool)) Config {
-	cfg := Config{VerifyTimeout: 5 * time.Minute, MaxAttempts: 5, Interval: 3 * time.Second}
+	cfg := Config{VerifyTimeout: 5 * time.Minute, MaxAttempts: 5, Interval: 3 * time.Second, SweepInterval: time.Hour}
 	if v, ok := lookup("APP_NODE_MOVE_VERIFY_TIMEOUT"); ok {
 		if d, err := time.ParseDuration(v); err == nil && d > 0 {
 			cfg.VerifyTimeout = d
@@ -100,6 +104,11 @@ func ConfigFromEnv(lookup func(string) (string, bool)) Config {
 	if v, ok := lookup("APP_NODE_MOVE_INTERVAL"); ok {
 		if d, err := time.ParseDuration(v); err == nil && d > 0 {
 			cfg.Interval = d
+		}
+	}
+	if v, ok := lookup("APP_NODE_MOVE_SWEEP_INTERVAL"); ok {
+		if d, err := time.ParseDuration(v); err == nil && d > 0 {
+			cfg.SweepInterval = d
 		}
 	}
 	return cfg
@@ -137,6 +146,8 @@ type Runner struct {
 	now    func() time.Time
 	newID  func(prefix string) (string, error)
 	kick   chan struct{}
+	// nextSweep is only touched by Tick, which never runs twice at once.
+	nextSweep time.Time
 }
 
 // Option configures a Runner.
@@ -230,6 +241,7 @@ func (r *Runner) Tick(ctx context.Context) {
 			r.logger.Error("nodemove: advance failed", slog.String("move_id", m.ID), slog.String("error", err.Error()))
 		}
 	}
+	r.sweepSafetyCopies(ctx)
 	if r.drains == nil {
 		return
 	}
@@ -297,12 +309,7 @@ func (r *Runner) step(ctx context.Context, m *store.NodeMove) bool {
 		if l, ok := r.logical(m); ok {
 			return r.dump(ctx, m, l)
 		}
-		for _, v := range m.Volumes {
-			if err := r.exec.CopyVolume(ctx, m.FromNodeID, m.ToNodeID, v); err != nil {
-				return r.do(m, fmt.Errorf("copy volume %s: %w", v, err), PhasePlace)
-			}
-		}
-		return r.do(m, nil, PhasePlace)
+		return r.copyVolumes(ctx, m)
 	case PhasePlace:
 		return r.place(ctx, m)
 	case PhaseVerify:
@@ -383,7 +390,7 @@ func (r *Runner) place(ctx context.Context, m *store.NodeMove) bool {
 
 func (r *Runner) verify(ctx context.Context, m *store.NodeMove) bool {
 	since, _ := time.Parse(time.RFC3339Nano, m.PlacedAt)
-	ready, reason, err := r.exec.Ready(ctx, m.Kind, m.Resource, m.ToNodeID, since)
+	ready, reason, err := r.exec.Ready(ctx, m.Kind, m.Resource, m.ToNodeID, since, recorded(*m, stalePrefix))
 	if err != nil {
 		return r.do(m, fmt.Errorf("check readiness: %w", err), r.afterVerify(m))
 	}
@@ -415,8 +422,11 @@ func (r *Runner) afterVerify(m *store.NodeMove) string {
 
 // rollback returns the resource to its source node. Stateful sources were
 // stopped but never modified (copies only read them), so resuming there
-// restores the pre-move data.
+// restores the pre-move data. The target is cleaned up only after that.
 func (r *Runner) rollback(ctx context.Context, m *store.NodeMove) bool {
+	if at, ok := restoredAt(*m); ok {
+		return r.cleanUpTarget(ctx, m, at)
+	}
 	placed := m.PlacedAt != ""
 	var err error
 	switch {
@@ -438,8 +448,8 @@ func (r *Runner) rollback(ctx context.Context, m *store.NodeMove) bool {
 	}
 	if err == nil {
 		r.discardDump(m)
-		r.record(m, PhaseRollback, OutcomeOK, "back on the source node")
-		r.finish(m, store.NodeMoveStatusRolledBack)
+		m.Attempts = 0
+		r.record(m, PhaseRollback, OutcomeWaiting, restoredMessage)
 		return false
 	}
 	m.Attempts++
@@ -465,9 +475,13 @@ func (r *Runner) finish(m *store.NodeMove, status string) {
 
 func (r *Runner) record(m *store.NodeMove, phase, outcome, msg string) {
 	m.Steps = append(m.Steps, store.NodeMoveStep{Phase: phase, Outcome: outcome, Message: msg, At: r.stamp()})
-	if len(m.Steps) > maxSteps {
-		// The first steps hold the method and the paused app list, so trim after them.
-		m.Steps = append(m.Steps[:keepSteps:keepSteps], m.Steps[len(m.Steps)-(maxSteps-keepSteps):]...)
+	for len(m.Steps) > maxSteps {
+		// Pinned steps are saved state the move or the operator still needs.
+		i := keepSteps
+		for i < len(m.Steps)-1 && pinned(m.Steps[i]) {
+			i++
+		}
+		m.Steps = append(m.Steps[:i:i], m.Steps[i+1:]...)
 	}
 }
 

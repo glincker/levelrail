@@ -33,8 +33,11 @@ type LogicalExecutor interface {
 	ResumeClients(ctx context.Context, apps []string) error
 	// DumpSource dumps the still running source; a finished dump is kept on replay.
 	DumpSource(ctx context.Context, m store.NodeMove) error
-	// PrepareTarget leaves the target volume empty, keeping a copy of anything there.
-	PrepareTarget(ctx context.Context, m store.NodeMove) error
+	// SetAside copies files already in the target's data volume to a volume named
+	// after the move and returns that name, empty when there were none.
+	SetAside(ctx context.Context, m store.NodeMove) (string, error)
+	// WipeTarget empties the target's data volume.
+	WipeTarget(ctx context.Context, m store.NodeMove) error
 	// RestoreTarget loads the dump into the target and verifies it.
 	RestoreTarget(ctx context.Context, m store.NodeMove) error
 	DiscardDump(m store.NodeMove)
@@ -113,7 +116,10 @@ func (r *Runner) dump(ctx context.Context, m *store.NodeMove, l LogicalExecutor)
 		err = r.exec.Stop(ctx, m.Kind, m.Resource, m.FromNodeID)
 	}
 	if err == nil {
-		err = l.PrepareTarget(ctx, *m)
+		var saveFirst bool
+		if saveFirst, err = r.emptyTarget(ctx, m, l); saveFirst {
+			return true
+		}
 	}
 	return r.do(m, err, PhasePlace)
 }

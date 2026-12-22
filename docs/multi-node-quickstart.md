@@ -70,7 +70,7 @@ Options: `--mesh` (sets `APP_MESH_ENABLED=1` and adds `CAP_NET_ADMIN` and `/dev/
 - Logs: `journalctl -u levelrail-agent -f`
 - A second agent on the same host: pass `--unit-name NAME` (or set `LEVELRAIL_AGENT_UNIT_NAME`). The unit, `/etc/NAME` and `/var/lib/NAME` follow it; the default stays `levelrail-agent`.
 - Uninstall: `sudo sh install-agent.sh --uninstall` removes the unit, binary and env file. It never touches Docker data or other software, and keeps the node identity so a reinstall rejoins as the same node.
-- Firewall: allow TCP 9443 from the node to the control plane (agent mTLS), and UDP 51820 between nodes when the mesh is on.
+- Firewall: allow TCP 9443 from the node to the control plane (agent mTLS), and UDP 51820 between nodes when the mesh is on. If ufw or firewalld is already active, [`install.sh`](/installing#second-server-ports) opens both on the control plane and `install-agent.sh --mesh` opens UDP 51820 on the node. `LEVELRAIL_OPEN_NODE_PORTS=0` skips this, and uninstall removes only the added rules. Cloud firewalls and security lists still need the same ports opened by hand.
 
 Not yet verified on a real host: the installer has been checked with `--dry-run` and `shellcheck` only. The enrollment wait looks for the agent identity and an active service on the node; confirm the node shows `online` with `levelrail-cli nodes list` on the control plane.
 

@@ -86,8 +86,8 @@ func buildTopologyGraph(services []store.DesiredService, databases []store.Desir
 		if st, ok := appStatus[s.Name]; ok {
 			node.Status = &st
 		}
-		if img := imageBrandName(s.Image); img != "" {
-			node.Facts = &topologyFacts{Image: img}
+		if img := imageBrandName(s.Image); img != "" || s.Icon != "" {
+			node.Facts = &topologyFacts{Image: img, Icon: s.Icon}
 		}
 		g.Nodes = append(g.Nodes, node)
 	}

@@ -28,6 +28,7 @@ type PlacementStore interface {
 	SetPlacementSelector(ctx context.Context, kind, resource string, selector map[string]string) error
 	UpdateServicePlacementRules(ctx context.Context, name string, tolerations, affinity json.RawMessage) error
 	EnsureDatabaseMeshPort(ctx context.Context, name string, minPort, maxPort int) (int, error)
+	CheckDatabaseMeshPort(ctx context.Context, name string, minPort, maxPort int) error
 }
 
 // NodeMeshStatusSource reads a remote node's own WireGuard view over its agent session.

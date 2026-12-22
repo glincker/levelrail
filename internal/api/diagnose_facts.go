@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 	"log/slog"
+	"net/http"
 	"os"
 	goruntime "runtime"
 	"sort"
@@ -125,6 +126,29 @@ func (rt *Router) readListeningPorts(ctx context.Context, runtime docker.Runtime
 
 func (rt *Router) isLocalNode(nodeID string) bool {
 	return nodeID == "" || nodeID == rt.localNodeID
+}
+
+// canonicalNodeID maps the "local" alias to the control plane's stored id, "" without mesh.
+func (rt *Router) canonicalNodeID(id string) string {
+	if id == localNodeLabel {
+		return rt.localNodeID
+	}
+	return id
+}
+
+// pinnedNodeID is canonicalNodeID for fields where "" means "pick one", so it never yields "".
+func (rt *Router) pinnedNodeID(id string) string {
+	if id == localNodeLabel && rt.localNodeID != "" {
+		return rt.localNodeID
+	}
+	return id
+}
+
+// aliasLocalNodePath applies the "local" alias to /nodes/{id} routes before authz reads the id.
+func (rt *Router) aliasLocalNodePath(r *http.Request) {
+	if r.PathValue("id") == localNodeLabel && rt.localNodeID != "" && strings.Contains(r.Pattern, "/nodes/{id}") {
+		r.SetPathValue("id", rt.localNodeID)
+	}
 }
 
 func configuredEnvKeys(svc *store.DesiredService) []string {

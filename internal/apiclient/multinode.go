@@ -63,6 +63,8 @@ type NodeMoveResource struct {
 	UpdatedAt  string         `json:"updated_at"`
 	FinishedAt string         `json:"finished_at,omitempty"`
 	Method     string         `json:"method,omitempty"`
+	// SafetyCopy is a volume still on the target node with the data that was there before the move.
+	SafetyCopy string `json:"safety_copy,omitempty"`
 }
 
 // statusRunning is the in-flight status of a node move or drain.
@@ -101,6 +103,32 @@ func (c *Client) StartMove(ctx context.Context, kind, name, nodeID string) (Node
 	var out NodeMoveResource
 	err := c.do(ctx, http.MethodPost, movePath(kind, name)+"/move", map[string]string{"node_id": nodeID}, &out)
 	return out, err
+}
+
+// MovePreview mirrors internal/api's movePreviewResource.
+type MovePreview struct {
+	Kind          string   `json:"kind"`
+	Resource      string   `json:"resource"`
+	FromNodeID    string   `json:"from_node_id"`
+	ToNodeID      string   `json:"to_node_id"`
+	Stateful      bool     `json:"stateful"`
+	Volumes       []string `json:"volumes"`
+	Method        string   `json:"method,omitempty"`
+	ImageTransfer string   `json:"image_transfer,omitempty"`
+	Downtime      bool     `json:"downtime"`
+	DataSizeBytes *int64   `json:"data_size_bytes,omitempty"`
+	Allowed       bool     `json:"allowed"`
+	Refusal       string   `json:"refusal,omitempty"`
+	Retryable     bool     `json:"retryable,omitempty"`
+}
+
+// PreviewMove calls GET /api/v1/{apps|databases}/{name}/move/preview, which changes nothing.
+func (c *Client) PreviewMove(ctx context.Context, kind, name, nodeID string) (MovePreview, error) {
+	path := movePath(kind, name) + "/move/preview"
+	if nodeID != "" {
+		path += "?" + url.Values{"node_id": {nodeID}}.Encode()
+	}
+	return getJSON[MovePreview](ctx, c, path)
 }
 
 func movePath(kind, name string) string {

@@ -441,10 +441,8 @@ func (s *bootState) startSchedulers() {
 			return s.apiRouter.RuntimeSettings().Int(context.Background(), runtimesettings.KeyBackupUploadKBPerSec)
 		})
 		scheduler.ComposeServices = newComposeServiceBackupRunner(db, client, agentRegistry, backupRunner)
-		scheduler.BaseBackups = newBaseBackupRunner(db, creds, client, backupRunner, logger)
-		walShip := newWALShipScheduler(db, client, backupRunner, func(nodeID string) bool {
-			return nodeID == "" || (meshCfg != nil && nodeID == meshCfg.localNodeID)
-		}, logger)
+		scheduler.BaseBackups = newBaseBackupRunner(db, creds, databaseRuntime(db, client, agentRegistry), backupRunner, logger)
+		walShip := newWALShipScheduler(db, databaseRuntime(db, client, agentRegistry), backupRunner, logger)
 		apiRouter.SetWALShipStatus(walShip)
 		startWhenWork(ctx, logger, "backups", hasScheduledBackups(db), func() {
 			startBackupDrills(ctx, logger, db, newBackupProtection(db, creds, client, routedStorage(agentRegistry), backupRunner, logger), alertingEngine)

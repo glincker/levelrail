@@ -65,6 +65,10 @@
 #              LEVELRAIL_LOW_RAM_MB (default 2048) are shown a minimal
 #              recommendation, never switched. See docs/profiles.md.
 #
+# If ufw or firewalld is already active, install and upgrade open the agent port
+# (APP_AGENT_ADDR, default 9443/tcp) and 51820/udp for a second server, and
+# uninstall removes the rules they added. LEVELRAIL_OPEN_NODE_PORTS=0 skips it.
+#
 # Chosen ports and addresses are written to a systemd drop-in,
 # /etc/systemd/system/levelrail.service.d/10-install.conf, which `upgrade`
 # reads back and never resets.
@@ -230,6 +234,7 @@ MIN_DOCKER_MAJOR="${LEVELRAIL_MIN_DOCKER_MAJOR:-24}"
 HEALTH_WAIT="${LEVELRAIL_HEALTH_WAIT:-60}"
 VERIFY_MODE="${APP_INSTALL_VERIFY:-auto}"
 SIGNATURE_PIN="${DATA_DIR}/release-signature.pin"
+FIREWALL_RECORD="${DATA_DIR}/installer-firewall-rules"
 PIN_ESCAPE="Install cosign and retry, override once with APP_INSTALL_VERIFY=off, or clear the pin with: sudo ${BINARY_NAME} self-upgrade --unpin-signature"
 
 # Defined early: the offline bundle check runs before the rest of the script.
@@ -338,6 +343,7 @@ Environment (full list in the header of this file):
   LEVELRAIL_CHANNEL=beta     follow pre-releases
   LEVELRAIL_BINARY_FILE=P    install a local binary (not signature or checksum verified)
   LEVELRAIL_DASHBOARD_PORT / LEVELRAIL_HTTP_PORT / LEVELRAIL_HTTPS_PORT
+  LEVELRAIL_OPEN_NODE_PORTS=0     do not open the second-server ports in ufw or firewalld
   LEVELRAIL_SKIP_REACHABILITY=1   skip the inbound port 80/443 probe
 EOF
 }
@@ -2029,6 +2035,112 @@ configure_ufw() {
 	fi
 }
 
+# firewall:begin
+# Same block in install.sh and install-agent.sh (tested). Never enables a firewall.
+firewall_kind() {
+	if command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q '^Status: active'; then
+		echo ufw
+	elif command -v firewall-cmd >/dev/null 2>&1 && firewall-cmd --state >/dev/null 2>&1; then
+		echo firewalld
+	fi
+}
+
+# Returns 0 only when this call created the rule, 1 when it was already there.
+firewall_add() {
+	case "$1" in
+	ufw)
+		if ufw show added 2>/dev/null | grep -Eq "^ufw allow (${2}|${2%/*})( comment .*)?\$"; then return 1; fi
+		ufw allow "$2" >/dev/null 2>&1 || return 2
+		;;
+	firewalld)
+		if firewall-cmd --permanent --query-port="$2" >/dev/null 2>&1; then return 1; fi
+		firewall-cmd --permanent --add-port="$2" >/dev/null 2>&1 || return 2
+		# No reload: it would drop other runtime-only rules.
+		firewall-cmd --add-port="$2" >/dev/null 2>&1 || warn "${2} applies after: firewall-cmd --reload"
+		;;
+	esac
+}
+
+# open_ports RECORD PORT/PROTO... records only the rules it added, for uninstall.
+open_ports() {
+	record="$1"
+	shift
+	if [ "${LEVELRAIL_OPEN_NODE_PORTS:-1}" = "0" ]; then
+		log "LEVELRAIL_OPEN_NODE_PORTS=0: host firewall left alone."
+	else
+		kind="$(firewall_kind)"
+		[ -n "$kind" ] || log "No active ufw or firewalld: no host firewall rule added."
+		for spec in "$@"; do
+			[ -n "$kind" ] || break
+			rc=0
+			firewall_add "$kind" "$spec" || rc=$?
+			case "$rc" in
+			0)
+				log "Opened ${spec} in ${kind}."
+				{ mkdir -p "${record%/*}" && printf '%s %s\n' "$kind" "$spec" >>"$record"; } ||
+					warn "could not record the ${spec} rule, uninstall will leave it"
+				;;
+			1) log "${spec} is already allowed in ${kind}." ;;
+			*) warn "could not open ${spec} in ${kind}, open it by hand" ;;
+			esac
+		done
+	fi
+	log "Note: cloud firewalls and security lists cannot be changed from this host. Allow inbound $* there too."
+}
+
+close_ports() {
+	[ -f "$1" ] || return 0
+	while read -r kind spec; do
+		case "$spec" in '' | *[!0-9a-z/]*) continue ;; esac
+		case "$kind" in
+		ufw)
+			if ufw delete allow "$spec" >/dev/null 2>&1 </dev/null; then
+				log "Removed the ${spec} rule from ufw."
+			else
+				warn "could not remove ${spec} from ufw"
+			fi
+			;;
+		firewalld)
+			if firewall-cmd --permanent --remove-port="$spec" >/dev/null 2>&1; then
+				firewall-cmd --remove-port="$spec" >/dev/null 2>&1 || true
+				log "Removed the ${spec} rule from firewalld."
+			else
+				warn "could not remove ${spec} from firewalld"
+			fi
+			;;
+		esac
+	done <"$1"
+	rm -f "$1"
+}
+# firewall:end
+
+# agent_port prints the agent listener port, or nothing when it is loopback only.
+agent_port() {
+	addr="${APP_AGENT_ADDR:-}"
+	if [ -z "$addr" ]; then
+		for f in "$UNIT_PATH" "$DROPIN_DIR"/*.conf; do
+			v="$(unit_env "$f" APP_AGENT_ADDR)"
+			[ -z "$v" ] || addr="$v"
+		done
+	fi
+	case "$addr" in 127.* | localhost:* | "[::1]:"*) return 0 ;; esac
+	port="${addr##*:}"
+	valid_port "$port" || port=9443
+	printf '%s' "$port"
+}
+
+# node_port_specs: 51820 is the fixed WireGuard mesh port (network.DefaultListenPort).
+node_port_specs() {
+	port="$(agent_port)"
+	[ -z "$port" ] || printf '%s/tcp ' "$port"
+	printf '51820/udp'
+}
+
+open_node_ports() {
+	# shellcheck disable=SC2046
+	open_ports "$FIREWALL_RECORD" $(node_port_specs)
+}
+
 wait_healthy() {
 	log "Waiting for the control plane to come up..."
 	waited=0
@@ -2722,6 +2834,7 @@ do_install() {
 	write_unit
 	[ "$SOCKET_ACTIVATION" != "1" ] || write_socket_units
 	configure_ufw
+	open_node_ports
 	systemctl daemon-reload
 	systemctl enable "$SERVICE_NAME" >/dev/null 2>&1
 	if [ "$SOCKET_ACTIVATION" = "1" ]; then
@@ -2748,6 +2861,7 @@ do_upgrade() {
 	[ "$COEXIST" -eq 0 ] || apply_coexist
 	warn_taken_ports
 	warn_unit_drift
+	open_node_ports
 	pre_upgrade_bin="${BIN_PATH}.pre-upgrade"
 	cp -p "$BIN_PATH" "$pre_upgrade_bin"
 	install_binary
@@ -2829,6 +2943,7 @@ do_uninstall() {
 		log "Nothing to remove: no ${SERVICE_NAME} installation found on this host."
 		return 0
 	fi
+	close_ports "$FIREWALL_RECORD"
 	if [ -f "$UNIT_PATH" ]; then
 		systemctl disable --now "$SERVICE_NAME" >/dev/null 2>&1 || true
 		remove_socket_units
@@ -2899,6 +3014,7 @@ plan_install_like() {
 	[ "$MODE" != "install" ] || log "CLI:              levelrail-cli is installed next to the binary"
 	[ "$MODE" != "upgrade" ] || log "Rollback copies:  previous binaries are kept in ${RELEASES_DIR} (last 3)"
 	[ -z "$TEMPLATE_ID" ] || log "Template:         ${TEMPLATE_ID} (only changes the final message)"
+	log "Host firewall:    opens $(node_port_specs) only if ufw or firewalld is already active (LEVELRAIL_OPEN_NODE_PORTS=0 skips)"
 	log ""
 	log "Files that would be written:"
 	log "  ${UNIT_PATH}"
@@ -2924,6 +3040,7 @@ plan_uninstall() {
 	log "  ${BIN_PATH} and ${BIN_PATH}.pre-upgrade"
 	log "  ${cli_path}"
 	log "  ${RELEASES_DIR} (retained releases)"
+	log "  the firewall rules listed in ${FIREWALL_RECORD}, if any"
 	log ""
 	log "Would keep: Docker and every app container it runs."
 	if [ "$PURGE" -eq 1 ]; then

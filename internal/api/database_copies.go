@@ -133,6 +133,7 @@ func (rt *Router) handleAddDatabaseCopy(w http.ResponseWriter, r *http.Request) 
 	if !decodeReq(w, r, &req) {
 		return
 	}
+	req.NodeID = rt.pinnedNodeID(req.NodeID)
 	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusBadRequest, "unknown node_id"), nodeRef(req.NodeID)) {
 		return
 	}

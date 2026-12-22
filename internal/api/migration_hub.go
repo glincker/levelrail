@@ -156,6 +156,7 @@ func (rt *Router) handleCreateHubSession(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusNotImplemented, "migrating a server is not available on this control plane")
 		return
 	}
+	req.NodeID = rt.canonicalNodeID(req.NodeID)
 	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusBadGateway, "the target node is not currently reachable"), nodeRef(req.NodeID)) {
 		return
 	}

@@ -40,6 +40,7 @@ func (rt *Router) handleSetAppNode(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	req.NodeID = rt.canonicalNodeID(req.NodeID)
 	// Cordon means "unschedulable for new placements," and this is a new
 	// placement even when the service already exists, since it's
 	// actively choosing to move it here.

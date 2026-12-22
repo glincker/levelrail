@@ -1109,6 +1109,8 @@ export function createResources(op: Bind) {
       previewImageRetention: op("handlePreviewImageRetention"),
       /** Preview Log Pipeline Requires `read`. POST /api/v1/apps/{name}/log-pipeline/preview */
       previewLogPipeline: op("handlePreviewLogPipeline"),
+      /** Dry run of the move: method, downtime, data size and any refusal, changing nothing. Requires `root`. GET /api/v1/apps/{name}/move/preview */
+      previewMove: op("handlePreviewMove"),
       /** Promote App Requires `deploy`. POST /api/v1/apps/{name}/promote */
       promoteApp: op("handlePromoteApp"),
       /** Deploys (with ?step=true on a staged canary it only moves to the next step) the canary image to the stable... Requires `deploy`. POST /api/v1/apps/{name}/canary/promote */

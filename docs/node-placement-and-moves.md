@@ -52,6 +52,28 @@ The **Move** button on the app or database **Placement** card runs the same move
 
 Errors: `400` (same node, label mismatch, cordoned or offline target, no eligible node), `404`, `409` (that resource is already moving) and `501` (not configured).
 
+### Preview a move
+
+A dry run runs the same checks as the move and changes nothing: no move is stored, nothing stops, no mesh port is reserved.
+
+```bash
+levelrail-cli nodes move database main --to <node-id> --dry-run
+```
+
+The API equivalent is `GET /api/v1/apps/{name}/move/preview?node_id=` (and the same under `/databases`), with the permission the move needs. The answer has:
+
+| Field | Meaning |
+| --- | --- |
+| `from_node_id`, `to_node_id` | Source and chosen target. |
+| `method` | `volume_copy` or `logical_dump` for stateful resources. For stateless apps `image_stream` (sent from this server), `image_pull` (the target pulls it) or `none` (already there). A move never rebuilds. |
+| `image_transfer` | How the image reaches the target. |
+| `downtime` | `true` when the resource stops while its data is moved. |
+| `data_size_bytes` | Latest sampled size, omitted when not every part has a sample. |
+| `allowed`, `refusal` | Whether the move would be refused, with the same reason the move gives. |
+| `retryable` | The move would keep retrying this one, for example an unreachable node. |
+
+The CLI exits non-zero when `allowed` is `false`.
+
 ### Phases
 
 A move walks `preflight`, `stop_source`, `copy_volumes`, `place`, `verify`, `stop_old`, `finalize`, then `done`. If something fails after the source was touched it enters `rollback`. The final `status` is `succeeded`, `failed` or `rolled_back`, and every step records its outcome (`ok`, `retry`, `waiting` or `failed`).
@@ -68,10 +90,21 @@ While the target comes up, ingress holds incoming requests instead of failing th
 | `APP_NODE_MOVE_VERIFY_TIMEOUT` | `5m` | How long the target has to become healthy before the move rolls back. |
 | `APP_NODE_MOVE_MAX_ATTEMPTS` | `5` | Attempts for a retryable step. |
 | `APP_NODE_MOVE_INTERVAL` | `3s` | Delay between attempts. |
+| `APP_NODE_MOVE_SWEEP_INTERVAL` | `1h` | How often safety copies past their retention are looked for. |
 
 - Moves resume after a control plane restart, and there is one move per resource at a time.
 - Apps with host bind mounts are refused, because only Docker named volumes can be copied.
 - A database moves with its data volume (and its WAL archive when point-in-time recovery is on). Apps that depend on it are restarted afterwards.
+- Before a stateful move touches a volume on the target, it removes any container of the same app or database that is still there. A move is only verified by a container that was not there before.
+- A rollback first brings the resource back on the source, then removes the containers and volumes the move created on the target. A volume is only deleted when the source is running and has that volume too. If something could not be cleaned up, the move's `error` says what is left.
+
+### Safety copies
+
+When a database moves by dump and restore to a node that still holds its data from an earlier stay, that data is first copied to a volume named `db-<name>-data-premove-<move id>` on the target. The move keeps it, whether it succeeds or rolls back.
+
+- `levelrail-cli nodes moves` and `nodes move --wait` list every copy with its node. The API returns it as `safety_copy` on the move.
+- The runtime setting `node_move.safety_copy_retention_days` removes copies that many days after the move ended. The default `0` keeps them until you remove them by hand. Each removal is recorded as a step of the move.
+- A copy is not removed while the database is missing, stopped or moving, or when its own data volume cannot be confirmed.
 
 ## Labels and placement selectors
 

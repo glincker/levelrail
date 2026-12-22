@@ -23,6 +23,7 @@ import (
 	"github.com/glincker/levelrail/internal/cpbackup"
 	"github.com/glincker/levelrail/internal/dbaccess"
 	"github.com/glincker/levelrail/internal/dbmask"
+	"github.com/glincker/levelrail/internal/dbnode"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/deploylog"
 	"github.com/glincker/levelrail/internal/docker"
@@ -330,15 +331,16 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		// Skipped without a master key: backup targets store and read credentials through secretsManager.
 		creds := backupCreds(db, secretsManager)
 		probeSettings := runtimesettings.New(db, nil)
+		dbRT := databaseRuntime(d.db, client, agentRegistry)
 		restoreRunner := &backup.RestoreRunner{
 			Store:            db,
 			Secrets:          creds,
 			Downloader:       routedStorage(agentRegistry),
-			Restorer:         &backup.ContainerRestorer{Runtime: client, Fences: d.db},
+			Restorer:         &backup.ContainerRestorer{Runtime: dbRT, Fences: d.db},
 			VolumeRestorer:   &backup.ContainerVolumeRestorer{Runtime: client},
 			Nodes:            appVolumeNodes(db, client, agentRegistry),
 			Identities:       backupIdentities(backupRunner),
-			Prober:           &backup.ContainerProber{Runtime: client},
+			Prober:           &backup.ContainerProber{Runtime: dbRT},
 			VolumeMountpoint: client.VolumeMountpointIfExists,
 			VolumeReportMaxFiles: func(ctx context.Context) int {
 				return probeSettings.Int(ctx, runtimesettings.KeyBackupVolumeReportMaxFiles)
@@ -348,15 +350,15 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 			},
 		}
 		// pitrRunner's Nudge is the engine, so a PITR wipe's suspend and unsuspend are picked up immediately.
-		baseBackupRunner := newBaseBackupRunner(db, creds, client, backupRunner, logger)
+		baseBackupRunner := newBaseBackupRunner(db, creds, dbRT, backupRunner, logger)
 		pitrRunner := &backup.PITRRunner{
 			Store:      db,
 			Secrets:    creds,
 			Downloader: routedStorage(agentRegistry),
-			Restorer:   &backup.ContainerPITRRestorer{Runtime: client},
-			WAL:        &backup.WALFetcher{Runtime: client, Lister: backup.S3Lister{}, Downloader: backup.S3Downloader{}},
+			Restorer:   &backup.ContainerPITRRestorer{Runtime: dbRT},
+			WAL:        &backup.WALFetcher{Runtime: dbRT, Lister: backup.S3Lister{}, Downloader: backup.S3Downloader{}},
 			WALVolume:  databaseWALArchiveVolume,
-			Runtime:    client,
+			Runtime:    dbRT,
 			Nudge:      engine.Nudge,
 		}
 		bootCtx := d.ctx
@@ -388,11 +390,11 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 				Store:      db,
 				Secrets:    creds,
 				Downloader: routedStorage(agentRegistry),
-				Restorer:   &backup.ContainerRestorer{Runtime: client, Fences: d.db},
+				Restorer:   &backup.ContainerRestorer{Runtime: dbRT, Fences: d.db},
 				Identities: backupIdentities(backupRunner),
 			}),
-			api.WithBranchBackends(&backup.BranchDumper{Runtime: client}, &backup.ContainerRestorer{Runtime: client, Fences: d.db}),
-			api.WithDatabaseMasker(dbmask.Container{Runtime: client}),
+			api.WithBranchBackends(&backup.BranchDumper{Runtime: dbRT}, &backup.ContainerRestorer{Runtime: dbRT, Fences: d.db}),
+			api.WithDatabaseMasker(dbmask.Container{Runtime: dbRT}),
 			// Creates the volume synchronously: a bare volume has no reconciler to wait on.
 			api.WithVolumeCloneRestoreRunner(&backup.VolumeCloneRestoreRunner{
 				Store:          db,
@@ -442,18 +444,20 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 			// restore endpoint.
 			api.WithBaseBackupRunner(baseBackupRunner),
 			api.WithPITRRestoreRunner(pitrRunner),
-			api.WithMySQLPITRRestoreRunner(newMySQLPITRRunner(db, creds, client, routedStorage(agentRegistry), logger)),
+			api.WithMySQLPITRRestoreRunner(newMySQLPITRRunner(db, creds, dbRT, routedStorage(agentRegistry), logger)),
 			api.WithMongoPITRRestoreRunner(&backup.MongoPITRRunner{
 				Store:      db,
 				Secrets:    creds,
 				Downloader: routedStorage(agentRegistry),
 				Lister:     backup.S3Lister{},
-				Restorer:   &backup.ContainerRestorer{Runtime: client, Fences: d.db},
-				Runtime:    client,
+				Restorer:   &backup.ContainerRestorer{Runtime: dbRT, Fences: d.db},
+				Runtime:    dbRT,
 				Identities: backupIdentities(backupRunner),
 				Nudge:      engine.Nudge,
 			}),
-			api.WithMajorUpgrader(newMajorUpgradeRunner(db, client, engine.Nudge, logger)),
+			api.WithMajorUpgrader(newMajorUpgradeRunner(db, dbnode.LocalOnly(client, d.db, func(nodeID string) (docker.Runtime, error) {
+				return resolveNodeTransport(client, agentRegistry, nodeID)
+			}, "a major version upgrade"), engine.Nudge, logger)),
 		)
 		// Optional: without a dial address the
 		// operator loses the assistant, not the control plane.

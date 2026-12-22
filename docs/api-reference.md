@@ -1001,6 +1001,7 @@ Endpoints for:
 | PUT | /api/v1/apps/{name}/auto-promote | AbilityDeploy | handlePutAutoPromote |
 | POST | /api/v1/apps/{name}/preview-policy/reveal-gate-password | AbilityReadSensitive | handleRevealPreviewGatePassword |
 | POST | /api/v1/apps/{name}/preview-policy/rotate-gate-password | AbilityWriteSensitive | handleRotatePreviewGatePassword |
+| GET | /api/v1/apps/{name}/move/preview | AbilityRoot | handlePreviewMove |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
@@ -1275,6 +1276,7 @@ Endpoints for:
 | GET | /api/v1/databases/{name}/extensions | AbilityRead | handleListDatabaseExtensions |
 | PUT | /api/v1/databases/{name}/extensions/{ext} | AbilityWrite | handleEnableDatabaseExtension |
 | DELETE | /api/v1/databases/{name}/extensions/{ext} | AbilityWrite | handleDisableDatabaseExtension |
+| GET | /api/v1/databases/{name}/move/preview | AbilityRoot | handlePreviewMove |
 | GET | /api/v1/databases/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/databases/{name}/notes | AbilityWrite |  |
 

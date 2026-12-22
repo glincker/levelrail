@@ -71,6 +71,27 @@ func (db *DB) EnsureDatabaseMeshPort(ctx context.Context, name string, minPort, 
 	return port, nil
 }
 
+// CheckDatabaseMeshPort reports what EnsureDatabaseMeshPort would fail with, without reserving.
+func (db *DB) CheckDatabaseMeshPort(ctx context.Context, name string, minPort, maxPort int) error {
+	if held, err := db.GetDatabaseMeshPort(ctx, name); err != nil || held != 0 {
+		return err
+	}
+	if minPort <= 0 || maxPort < minPort || maxPort > 65535 {
+		return fmt.Errorf("store: invalid database mesh port range %d-%d", minPort, maxPort)
+	}
+	var used int
+	err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM (
+		SELECT port FROM database_mesh_ports UNION SELECT port FROM database_pooler_mesh_ports
+	) WHERE port BETWEEN ? AND ?`, minPort, maxPort).Scan(&used)
+	if err != nil {
+		return fmt.Errorf("store: count used database mesh ports: %w", err)
+	}
+	if used > maxPort-minPort {
+		return ErrMeshPortsExhausted
+	}
+	return nil
+}
+
 // EnsureDatabaseCopyMeshPort reserves a port for read copies. One that was
 // already there keeps its owner and outlives them.
 func (db *DB) EnsureDatabaseCopyMeshPort(ctx context.Context, name string, minPort, maxPort int) error {

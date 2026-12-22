@@ -13,8 +13,19 @@ const (
 	SettingSourceProfile  = "profile"
 )
 
+// ParseEnabled reads a mesh env value; known is false for a value that is neither true nor false.
+func ParseEnabled(v string) (on, known bool) {
+	switch strings.ToLower(strings.TrimSpace(v)) {
+	case "1", "true", "yes", "on":
+		return true, true
+	case "", "0", "false", "no", "off":
+		return false, true
+	}
+	return false, false
+}
+
 // ResolveEnabled picks whether the mesh should run: env pins, else the saved
-// choice, else off. Any env value but "1" means off, as it always has.
+// choice, else off. An unrecognised env value means off.
 func ResolveEnabled(lookup func(string) (string, bool), saved, savedSet bool) (enabled bool, source string) {
 	return ResolveEnabledWithProfile(lookup, saved, savedSet, false)
 }
@@ -23,7 +34,8 @@ func ResolveEnabled(lookup func(string) (string, bool), saved, savedSet bool) (e
 // default in place of a bare off: env, then saved, then the profile.
 func ResolveEnabledWithProfile(lookup func(string) (string, bool), saved, savedSet, profileDefault bool) (enabled bool, source string) {
 	if v, ok := lookup(EnvMeshEnabled); ok && strings.TrimSpace(v) != "" {
-		return strings.TrimSpace(v) == "1", SettingSourceEnv
+		on, _ := ParseEnabled(v)
+		return on, SettingSourceEnv
 	}
 	if savedSet {
 		return saved, SettingSourceSettings

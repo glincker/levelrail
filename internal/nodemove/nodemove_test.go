@@ -22,6 +22,14 @@ type fakeExec struct {
 	permanent map[string]bool
 	readyAt   map[string]int
 	readyN    map[string]int
+	// onTarget are container IDs on the target, missing the volumes it lacks.
+	onTarget []string
+	missing  []string
+	// sourceDown counts the checks before the source is seen running again.
+	sourceDown int
+	stale      []string
+	// late appears on the target once the source is placed again, like an unfinished reconcile pass.
+	late []string
 }
 
 func newFakeExec() *fakeExec {
@@ -82,7 +90,27 @@ func (f *fakeExec) Place(_ context.Context, kind, name, node string) error {
 		return err
 	}
 	f.placement[key(kind, name)] = node
+	if node == "a" {
+		f.onTarget, f.late = append(f.onTarget, f.late...), nil
+	}
 	return nil
+}
+
+func (f *fakeExec) TargetContainers(context.Context, store.NodeMove) ([]string, error) {
+	return append([]string(nil), f.onTarget...), nil
+}
+
+func (f *fakeExec) MissingVolumes(context.Context, store.NodeMove) ([]string, error) {
+	return f.missing, nil
+}
+
+func (f *fakeExec) RemoveCreatedVolumes(_ context.Context, m store.NodeMove, v []string) error {
+	return f.call("rmvol " + strings.Join(v, ",") + "@" + m.ToNodeID)
+}
+
+func (f *fakeExec) RunningOn(context.Context, string, string, string) (bool, error) {
+	f.sourceDown--
+	return f.sourceDown < 0, nil
 }
 
 func (f *fakeExec) Resume(_ context.Context, _, name string) error {
@@ -91,9 +119,10 @@ func (f *fakeExec) Resume(_ context.Context, _, name string) error {
 	return f.call("resume " + name)
 }
 
-func (f *fakeExec) Ready(_ context.Context, kind, name, node string, _ time.Time) (bool, string, error) {
+func (f *fakeExec) Ready(_ context.Context, kind, name, node string, _ time.Time, stale []string) (bool, string, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	f.stale = stale
 	if err := f.call("ready " + name + "@" + node); err != nil {
 		return false, "", err
 	}
@@ -108,7 +137,13 @@ func (f *fakeExec) Ready(_ context.Context, kind, name, node string, _ time.Time
 func (f *fakeExec) RemoveFrom(_ context.Context, _, name, node string) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	return f.call("remove " + name + "@" + node)
+	if err := f.call("remove " + name + "@" + node); err != nil {
+		return err
+	}
+	if node == "b" {
+		f.onTarget = nil
+	}
+	return nil
 }
 
 func (f *fakeExec) Finalize(_ context.Context, m store.NodeMove) error {

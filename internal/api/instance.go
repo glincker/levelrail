@@ -29,7 +29,7 @@ const (
 type InstanceStore interface {
 	GetInstanceInfo(ctx context.Context) (store.InstanceInfo, error)
 	ConfirmSameInstance(ctx context.Context) error
-	BindOrCheckToken(ctx context.Context, tokenID, instanceID, ip string) (bool, error)
+	BindOrCheckToken(ctx context.Context, tokenID, instanceID, ip string, client ...store.ClientPlatform) (bool, error)
 	ListTokenBindings(ctx context.Context) (map[string]store.TokenBinding, error)
 }
 
@@ -183,7 +183,7 @@ func (rt *Router) tokenBindingRejects(w http.ResponseWriter, r *http.Request, re
 		rt.internalError(w, "api: instance identity lookup failed", err)
 		return true
 	}
-	ok, err := rt.instance.BindOrCheckToken(r.Context(), rec.ID, info.InstanceID, clientIP(r))
+	ok, err := rt.instance.BindOrCheckToken(r.Context(), rec.ID, info.InstanceID, clientIP(r), clientPlatformFromUserAgent(r.UserAgent()))
 	if err != nil && !ok {
 		rt.internalError(w, "api: token binding check failed", err, slog.String("token_id", rec.ID))
 		return true

@@ -338,6 +338,7 @@ func (rt *Router) requireAbility(required string, next http.HandlerFunc) http.Ha
 // attached IAM policies behaves exactly like requireAbility, unchanged.
 func (rt *Router) requireAbilityForResource(required string, resourceFn func(*http.Request) string, next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		rt.aliasLocalNodePath(r)
 		resource := resourceFn(r)
 		// Owner keys of project and instance pipelines are not apps.
 		if name, ok := strings.CutPrefix(resource, "app:"); ok && store.IsReservedPipelineOwner(name) {
@@ -386,6 +387,7 @@ func (rt *Router) requireAbilityDecided(required string, decide authzDecision, n
 	direct := next
 	next = rt.withBranchReadyGate(rt.withTeamGate(required, rt.withDomainClaimCaller(next)))
 	return func(w http.ResponseWriter, r *http.Request) {
+		rt.aliasLocalNodePath(r)
 		// A worker's in-process principal never falls through to header based sign-in.
 		if sc, ok := systemCallerFrom(r.Context()); ok {
 			rt.serveSystemCaller(w, r, sc, required, direct)

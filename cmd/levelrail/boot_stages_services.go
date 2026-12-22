@@ -75,7 +75,7 @@ func (s *bootState) buildRunners() error {
 			Restic:  volumeRestic,
 			Store:   db,
 			Secrets: creds,
-			Dumper:  &backup.ContainerDumper{Runtime: client},
+			Dumper:  &backup.ContainerDumper{Runtime: databaseRuntime(db, client, agentRegistry)},
 			// Shared by database and service volume backups, so both use one upload, history, and scheduling pipeline.
 			VolumeArchiver:    &backup.ContainerVolumeArchiver{Runtime: client},
 			ArchiveExcludes:   mailKeyBackupExcludes(db),

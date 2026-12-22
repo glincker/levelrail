@@ -234,6 +234,12 @@ func managedBy(labels map[string]string, instance string) string {
 	return ManagedNo
 }
 
+// LevelrailOwned reports whether labels show a Levelrail instance created the
+// container, apps and platform helpers (proxies, plugins, builders) alike.
+func LevelrailOwned(labels map[string]string) bool {
+	return managedBy(labels, "") != ManagedNo
+}
+
 // otherPlatform names a different deploy tool whose labels show it still drives the container.
 func otherPlatform(labels map[string]string) string {
 	prefixes := map[string]string{

@@ -47,6 +47,11 @@ func meshEnabled(ctx context.Context, db *store.DB, logger *slog.Logger) bool {
 		}
 		saved = s
 	}
+	if v := os.Getenv(network.EnvMeshEnabled); v != "" {
+		if _, known := network.ParseEnabled(v); !known {
+			logger.Warn("unrecognised mesh setting, treating as off", slog.String("env", network.EnvMeshEnabled), slog.String("value", v))
+		}
+	}
 	on, _ := network.ResolveEnabledWithProfile(os.LookupEnv, saved.Enabled, saved.Set, profile.For(profile.Active()).Mesh)
 	return on
 }

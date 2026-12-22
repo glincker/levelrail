@@ -73,7 +73,9 @@ func (rt *Router) localMemoryAttribution(ctx context.Context) hostMemoryAttribut
 		if stats, ok := rt.containers.(docker.StatsInspector); ok {
 			if list, err := rt.containers.ListByPrefix(ctx, ""); err == nil {
 				if desired, derr := rt.loadOrphanDesired(ctx); derr == nil {
-					out.OtherContainers, out.OtherTop = unmanagedUsage(ctx, list, desired, stats)
+					own, other, top := containerUsage(ctx, list, desired, stats)
+					out.Levelrail += own
+					out.OtherContainers, out.OtherTop = other, top
 				}
 			}
 		}
@@ -83,11 +85,16 @@ func (rt *Router) localMemoryAttribution(ctx context.Context) hostMemoryAttribut
 	return out
 }
 
-func unmanagedUsage(ctx context.Context, list []docker.ContainerState, desired orphans.Desired, stats docker.StatsInspector) (float64, []unmanagedContainerUsage) {
+// containerUsage splits what is not a desired app or database into Levelrail's
+// own helpers and everything else. Apps and databases are counted elsewhere.
+func containerUsage(ctx context.Context, list []docker.ContainerState, desired orphans.Desired, stats docker.StatsInspector) (own, sum float64, top []unmanagedContainerUsage) {
 	var rows []unmanagedContainerUsage
-	var sum float64
 	for _, ct := range list {
-		if !ct.Running || orphans.IsManaged(ct, desired, "") {
+		if !ct.Running || desired.ContainerNames[ct.Name] {
+			continue
+		}
+		ours := docker.LevelrailOwned(ct.Labels)
+		if !ours && orphans.IsManaged(ct, desired, "") {
 			continue
 		}
 		s, err := stats.Stats(ctx, ct.ID)
@@ -95,6 +102,10 @@ func unmanagedUsage(ctx context.Context, list []docker.ContainerState, desired o
 			continue
 		}
 		v := float64(s.MemoryUsageBytes)
+		if ours {
+			own += v
+			continue
+		}
 		sum += v
 		rows = append(rows, unmanagedContainerUsage{Name: ct.Name, MemoryBytes: v})
 	}
@@ -102,7 +113,7 @@ func unmanagedUsage(ctx context.Context, list []docker.ContainerState, desired o
 	if len(rows) > otherContainersTop {
 		rows = rows[:otherContainersTop]
 	}
-	return sum, rows
+	return own, sum, rows
 }
 
 func (rt *Router) applyMemoryAttribution(ctx context.Context, row *nodeResourceUsageResource) {

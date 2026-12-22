@@ -49,12 +49,16 @@ func nodeResourceSize(res *store.ServiceResources) (int64, int64) {
 // and databases placed on a node, filtered to what the caller may read.
 func (rt *Router) handleListNodeResources(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
-	if _, err := rt.nodes.GetNode(r.Context(), id); errors.Is(err, store.ErrNodeNotFound) {
-		writeError(w, http.StatusNotFound, "node not found")
-		return
-	} else if err != nil {
-		rt.internalError(w, "api: node resources: look up node failed", err, slog.String("node_id", id))
-		return
+	// Without mesh this server has no node row, but its workloads are still real.
+	builtIn := id == localNodeLabel && rt.localNodeID == ""
+	if !builtIn {
+		if _, err := rt.nodes.GetNode(r.Context(), id); errors.Is(err, store.ErrNodeNotFound) {
+			writeError(w, http.StatusNotFound, "node not found")
+			return
+		} else if err != nil {
+			rt.internalError(w, "api: node resources: look up node failed", err, slog.String("node_id", id))
+			return
+		}
 	}
 	canReadApp, _, err := rt.callerAppVisibility(r)
 	if err != nil {
@@ -68,7 +72,9 @@ func (rt *Router) handleListNodeResources(w http.ResponseWriter, r *http.Request
 	}
 	// Workloads on the control plane's own node are stored with node_id "".
 	ids := []string{id}
-	if rt.localNodeID != "" && id == rt.localNodeID {
+	if builtIn {
+		ids = []string{""}
+	} else if rt.localNodeID != "" && id == rt.localNodeID {
 		ids = append(ids, "")
 	}
 	var services []store.DesiredService

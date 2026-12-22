@@ -97,6 +97,7 @@ func (rt *Router) handleMoveAppWithVolumes(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+	req.NodeID = rt.canonicalNodeID(req.NodeID)
 	if err := rt.authorizePlacementTarget(r, req.NodeID); err != nil {
 		rt.respondPlacementValidationError(w, err, req.NodeID, "api: move app with volumes: look up node failed")
 		return

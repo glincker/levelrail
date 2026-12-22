@@ -1729,7 +1729,7 @@ levelrail-cli nodes failure-policy get|set <id> [--mode off|notify|auto] [--grac
 levelrail-cli nodes failure-timeline <id> [--limit N] [flags]
 levelrail-cli nodes lost <id> [--dry-run] [--yes] [flags]
 levelrail-cli nodes failure-resolve <id> app|database NAME --wait|--restore [--target NODE-ID] [flags]
-levelrail-cli nodes move app|database NAME [--to NODE-ID] [--wait] [flags]
+levelrail-cli nodes move app|database NAME [--to NODE-ID] [--wait] [--dry-run] [flags]
 levelrail-cli nodes labels <id> [key=value ...] [flags]
 levelrail-cli nodes label <id> <amd64|arm64|key[=value]|-key> ... [flags]
 levelrail-cli nodes taint <id> [key[=value]:Effect ...] [flags]

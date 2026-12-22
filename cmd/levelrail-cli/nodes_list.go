@@ -50,6 +50,11 @@ func withLocalNode(ctx context.Context, client *apiclient.Client, nodes []nodeRe
 	if opts.Query != "" || opts.Offset > 0 {
 		return nodes
 	}
+	for _, have := range nodes {
+		if have.IsLocal {
+			return nodes
+		}
+	}
 	groups, err := client.ListDeployTargets(ctx)
 	if err != nil {
 		return nodes

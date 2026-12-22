@@ -38,7 +38,9 @@ func (f *logicalFake) ResumeClients(_ context.Context, a []string) error {
 
 func (f *logicalFake) DumpSource(context.Context, store.NodeMove) error { f.log("dump"); return nil }
 
-func (f *logicalFake) PrepareTarget(context.Context, store.NodeMove) error { return nil }
+func (f *logicalFake) SetAside(context.Context, store.NodeMove) (string, error) { return "", nil }
+
+func (f *logicalFake) WipeTarget(context.Context, store.NodeMove) error { return nil }
 
 func (f *logicalFake) RestoreTarget(context.Context, store.NodeMove) error {
 	f.log("restore")

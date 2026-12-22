@@ -47,6 +47,8 @@ type topologyFacts struct {
 	OpenPorts string `json:"open_ports,omitempty"`
 	// App nodes: repository name of the image only, for the brand logo.
 	Image string `json:"image,omitempty"`
+	// Icon is the logo the user picked, which wins over the image name.
+	Icon string `json:"icon,omitempty"`
 	// App nodes: whether a succeeded deploy exists, its time, desired replicas.
 	Deployed        *bool      `json:"deployed,omitempty"`
 	LastDeployAt    *time.Time `json:"last_deploy_at,omitempty"`

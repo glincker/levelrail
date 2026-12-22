@@ -62,15 +62,18 @@ func redisReadyCmd(probe, cli string) []string {
 	return []string{"sh", "-c", probe + ` [ "$(` + cli + ` $RTLS PING)" = PONG ] && ! ` + cli + ` $RTLS INFO persistence | grep -q '^loading:1'`}
 }
 
-// readyCmds are TCP-level liveness probes: the official images run a
-// socket-only temporary server during first-boot init, so a socket probe
-// would pass just before the real server replaces it.
+// initDone fails while an image's init script is still PID 1. Mongo's temporary init server
+// answers on 127.0.0.1, so a TCP probe alone passes before the real server is up.
+const initDone = `case "$(cat /proc/1/comm)" in bash|docker-entrypoi*|entrypoint.sh) exit 1;; esac; `
+
+// readyCmds probe over TCP: the postgres, mysql and mariadb init servers listen on the
+// socket only, so a socket probe would pass just before the real server replaces them.
 var readyCmds = map[string][]string{
 	store.EnginePostgres:   {"sh", "-c", `exec pg_isready -q -h 127.0.0.1 -U "$POSTGRES_USER"`},
 	store.EngineMySQL:      {"sh", "-c", `exec mysqladmin ping -h 127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD" --silent`},
 	store.EngineMariaDB:    {"sh", "-c", `exec mariadb-admin ping -h 127.0.0.1 -uroot -p"$MARIADB_ROOT_PASSWORD" --silent`},
-	store.EngineMongoDB:    {"sh", "-c", `exec mongosh --quiet --host 127.0.0.1 --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --eval 'db.adminCommand("ping")'`},
-	store.EngineClickHouse: {"sh", "-c", `exec clickhouse-client --host 127.0.0.1 --user "$CLICKHOUSE_USER" --password "$CLICKHOUSE_PASSWORD" --query "SELECT 1"`},
+	store.EngineMongoDB:    {"sh", "-c", initDone + `exec mongosh --quiet --host 127.0.0.1 --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --eval 'db.adminCommand("ping")'`},
+	store.EngineClickHouse: {"sh", "-c", initDone + `exec clickhouse-client --host 127.0.0.1 --user "$CLICKHOUSE_USER" --password "$CLICKHOUSE_PASSWORD" --query "SELECT 1"`},
 	store.EngineRedis:      redisReadyCmd(redisTLSProbe, redisCLIBin),
 	store.EngineValkey:     redisReadyCmd(redisTLSProbe, redisCLIBin),
 	store.EngineKeyDB:      redisReadyCmd(redisTLSProbe, keydbCLIBin),
