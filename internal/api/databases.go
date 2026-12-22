@@ -646,7 +646,7 @@ func (rt *Router) handleDeleteDatabase(w http.ResponseWriter, r *http.Request) {
 	}
 	rowGone = true
 	kept := rt.removeDataVolumes(context.WithoutCancel(r.Context()), "database/"+name, movedCopies)
-	rt.invalidateDatabaseRefs(r.Context(), w, r, name)
+	rt.detachDatabaseRefs(r.Context(), w, r, name)
 	// Under the name lock, right after the row went: a same-name create cannot write what this erase removes.
 	var credErr error
 	if !undoKept || parked {

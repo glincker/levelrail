@@ -127,8 +127,10 @@ func (rt *Router) createAppConnection(w http.ResponseWriter, r *http.Request, na
 	}
 
 	if !external {
-		if err := rt.connectSearchAPIKey(r.Context(), name, req.Database, desiredDB.Engine, field); err != nil {
+		if ok, err := rt.connectSearchAPIKey(w, r, name, req.Database, desiredDB.Engine, field); err != nil {
 			rt.internalError(w, "api: create app connection: link api key failed", err, slog.String("name", name))
+			return
+		} else if !ok {
 			return
 		}
 	}

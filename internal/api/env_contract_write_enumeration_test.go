@@ -40,6 +40,19 @@ func isEnvWriteCall(name string, args []ast.Expr) bool {
 	return false
 }
 
+// isWrappedSaveCall catches insertedSaver(store, suspended, save)(...), where the save is only an argument.
+func isWrappedSaveCall(call *ast.CallExpr) bool {
+	wrapper, ok := call.Fun.(*ast.CallExpr)
+	if !ok || len(wrapper.Args) != 3 {
+		return false
+	}
+	if id, ok := wrapper.Fun.(*ast.Ident); !ok || id.Name != "insertedSaver" {
+		return false
+	}
+	save, ok := wrapper.Args[2].(*ast.SelectorExpr)
+	return ok && envWriteCalls[save.Sel.Name]
+}
+
 var envContractGuardCalls = map[string]bool{
 	"envContractWriteGuardService": true, "envContractDryRunGuard": true, "envContractSkipReason": true, "envContractRefusal": true,
 }
@@ -59,7 +72,7 @@ var envWriteExempt = map[string]string{ //nolint:gosec // function names and rea
 	"cloud_do_oauth.go:Router.doOAuthAccessToken":                 "cloud account token slot, not an app env key",
 	"cloud_do_oauth.go:Router.revokeDOOAuthAccount":               "cloud account token slot, not an app env key",
 	"database_password_rotation.go:dbRotationSecrets.DeleteValue": "UNREVIEWED: empties a database rotation secret slot, not an app env key as far as seen",
-	"database_ref_dangling.go:Router.dangleAppDatabaseRefs":       "UNREVIEWED: marks database refs dangling when a database goes away; the dangling ref then counts as missing",
+	"database_ref_dangling.go:Router.detachAppDatabaseRefs":       "UNREVIEWED: removes database refs on a forced delete; the key then counts as missing, as a dead ref did",
 	"environment_clone.go:Router.cloneOneAppScoped":               "creates a new app (clone or sandbox), no contract exists yet",
 	"git_webhook_secret_grace.go:Router.clearOldWebhookSecret":    "reviewed safe: empties only the previous webhook secret and its deadline in the git source's own secret namespace, never an app env key",
 	"platform_import.go:importApplier.CreateApp":                  "creates a new app, no contract exists yet",
@@ -100,6 +113,7 @@ func TestEveryEnvWritingFunctionIsGuardedOrExempt(t *testing.T) {
 				if !ok {
 					return true
 				}
+				writes = writes || isWrappedSaveCall(call)
 				if sel, ok := call.Fun.(*ast.SelectorExpr); ok {
 					writes = writes || isEnvWriteCall(sel.Sel.Name, call.Args)
 					guarded = guarded || envContractGuardCalls[sel.Sel.Name]

@@ -139,6 +139,12 @@ type ReclaimOrphanResponse struct {
 // delete_data=true: the data volumes are destroyed with the database. The
 // server requires confirm to equal name.
 func (c *Client) DeleteDatabaseAndData(ctx context.Context, name string, force bool) error {
+	_, err := c.DeleteDatabaseAndDataDetaching(ctx, name, force)
+	return err
+}
+
+// DeleteDatabaseAndDataDetaching also returns what a forced delete detached.
+func (c *Client) DeleteDatabaseAndDataDetaching(ctx context.Context, name string, force bool) (DatabaseDetach, error) {
 	q := url.Values{"delete_data": {"true"}, "confirm": {name}}
 	if force {
 		q.Set("force", "true")
@@ -147,14 +153,15 @@ func (c *Client) DeleteDatabaseAndData(ctx context.Context, name string, force b
 		Status  string `json:"status"`
 		Message string `json:"message"`
 	}
-	if err := c.do(ctx, http.MethodDelete, "/api/v1/databases/"+PathEscape(name)+"?"+q.Encode(), nil, &body); err != nil {
-		return err
+	h, err := c.doHeaders(ctx, http.MethodDelete, "/api/v1/databases/"+PathEscape(name)+"?"+q.Encode(), nil, &body)
+	if err != nil {
+		return DatabaseDetach{}, err
 	}
 	// The record is gone but the data is not, which a caller must not read as success.
 	if body.Status == "data_kept" || body.Status == "teardown_pending" {
-		return errors.New(body.Message)
+		return databaseDetach(h), errors.New(body.Message)
 	}
-	return nil
+	return databaseDetach(h), nil
 }
 
 // DeleteAppAndData is DeleteAppResult with delete_data=true: the app's

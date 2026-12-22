@@ -385,6 +385,7 @@ func (rt *Router) handleDeleteExternalDatabase(w http.ResponseWriter, r *http.Re
 	if !ok {
 		return
 	}
+	defer lockAppName(d.Name)()
 	if r.URL.Query().Get("force") != "true" {
 		users, err := rt.appsUsingDatabase(r.Context(), d.Name)
 		if err != nil {
@@ -392,7 +393,11 @@ func (rt *Router) handleDeleteExternalDatabase(w http.ResponseWriter, r *http.Re
 			return
 		}
 		if len(users) > 0 {
-			writeError(w, http.StatusConflict, "database is used by apps ("+strings.Join(users, ", ")+"); detach them or retry with force=true")
+			msg, ok := rt.databaseInUseMessage(w, r, users)
+			if !ok {
+				return
+			}
+			writeError(w, http.StatusConflict, msg)
 			return
 		}
 	}
@@ -405,6 +410,7 @@ func (rt *Router) handleDeleteExternalDatabase(w http.ResponseWriter, r *http.Re
 			rt.logger.Warn("api: delete external database: clear password failed", slog.String("name", d.Name), slog.String("error", err.Error()))
 		}
 	}
+	rt.detachDatabaseRefs(r.Context(), w, r, d.Name)
 	rt.logger.Info("api: external database record deleted, remote database untouched", slog.String("name", d.Name))
 	w.WriteHeader(http.StatusNoContent)
 }

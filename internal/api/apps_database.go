@@ -84,8 +84,10 @@ func (rt *Router) handleSetAppDatabase(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	att := &store.DatabaseAttachment{DatabaseName: req.DatabaseName, EnvVar: envVar, Field: field}
-	if err := rt.dropAttachmentAPIKey(r.Context(), name); err != nil && !errors.Is(err, store.ErrServiceNotFound) {
+	if ok, err := rt.dropAttachmentAPIKey(w, r, name); err != nil && !errors.Is(err, store.ErrServiceNotFound) {
 		rt.internalError(w, "api: set app database: drop previous api key link failed", err, slog.String("name", name))
+		return
+	} else if !ok && err == nil {
 		return
 	}
 	if err := rt.apps.UpdateServiceDatabaseAttachment(r.Context(), name, att); errors.Is(err, store.ErrServiceNotFound) {
@@ -97,8 +99,10 @@ func (rt *Router) handleSetAppDatabase(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if !external {
-		if err := rt.connectSearchAPIKey(r.Context(), name, req.DatabaseName, desiredDB.Engine, field); err != nil {
+		if ok, err := rt.connectSearchAPIKey(w, r, name, req.DatabaseName, desiredDB.Engine, field); err != nil {
 			rt.internalError(w, "api: set app database: link api key failed", err, slog.String("name", name))
+			return
+		} else if !ok {
 			return
 		}
 	}
@@ -111,8 +115,10 @@ func (rt *Router) handleClearAppDatabase(w http.ResponseWriter, r *http.Request)
 	name := r.PathValue("name")
 
 	defer lockAppName(name)()
-	if err := rt.dropAttachmentAPIKey(r.Context(), name); err != nil && !errors.Is(err, store.ErrServiceNotFound) {
+	if ok, err := rt.dropAttachmentAPIKey(w, r, name); err != nil && !errors.Is(err, store.ErrServiceNotFound) {
 		rt.internalError(w, "api: clear app database: drop api key link failed", err, slog.String("name", name))
+		return
+	} else if !ok && err == nil {
 		return
 	}
 	if err := rt.apps.UpdateServiceDatabaseAttachment(r.Context(), name, nil); errors.Is(err, store.ErrServiceNotFound) {

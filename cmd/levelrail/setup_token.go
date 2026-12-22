@@ -167,11 +167,8 @@ func hasArg(flag string) bool {
 }
 
 // warnLeftoverAdminPassword flags a password still sitting in the environment once the admin exists.
-func warnLeftoverAdminPassword(ctx context.Context, logger *slog.Logger, db *store.DB) {
-	if os.Getenv("APP_ADMIN_PASSWORD") == "" {
-		return
-	}
-	if n, err := db.CountUsers(ctx); err != nil || n == 0 {
+func warnLeftoverAdminPassword(logger *slog.Logger, usersAtBoot int) {
+	if os.Getenv("APP_ADMIN_PASSWORD") == "" || usersAtBoot == 0 {
 		return
 	}
 	logger.Warn("APP_ADMIN_PASSWORD is still set in the environment although the admin account exists: remove it from the unit or env file, it is no longer used")

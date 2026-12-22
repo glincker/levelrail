@@ -130,6 +130,9 @@ func (s *bootState) bootIdentity() error {
 		return err
 	}
 
+	// Counted first: on the boot that creates the admin, the password is not a leftover.
+	usersBefore, _ := db.CountUsers(ctx)
+
 	if err := bootstrapAdmin(ctx, db); err != nil {
 		logger.Warn("admin account not bootstrapped", slog.String("error", err.Error()))
 	}
@@ -144,7 +147,7 @@ func (s *bootState) bootIdentity() error {
 	}
 
 	ensureSetupToken(ctx, logger, db)
-	warnLeftoverAdminPassword(ctx, logger, db)
+	warnLeftoverAdminPassword(logger, usersBefore)
 
 	// A missing dev-fixtures file is fine: it is an opt-in layer on dev mode.
 	if err := api.MaybeSeedDevFixturesFromFile(ctx, db, logger, devFixturesFile()); err != nil {

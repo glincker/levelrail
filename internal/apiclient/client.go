@@ -1278,11 +1278,33 @@ func (c *Client) StartDatabase(ctx context.Context, name string) (DatabaseResour
 
 // DeleteDatabase calls DELETE /api/v1/databases/{name}.
 func (c *Client) DeleteDatabase(ctx context.Context, name string, force bool) error {
+	_, err := c.DeleteDatabaseDetaching(ctx, name, force)
+	return err
+}
+
+// DatabaseDetach is what a forced delete did to the apps using the database.
+type DatabaseDetach struct {
+	Apps []string
+	// Failed is the number of apps not detached, "unknown", or empty.
+	Failed string
+}
+
+// DeleteDatabaseDetaching is DeleteDatabase that also returns what a forced delete detached.
+func (c *Client) DeleteDatabaseDetaching(ctx context.Context, name string, force bool) (DatabaseDetach, error) {
 	path := "/api/v1/databases/" + PathEscape(name)
 	if force {
 		path += "?force=true"
 	}
-	return c.do(ctx, http.MethodDelete, path, nil, nil)
+	h, err := c.doHeaders(ctx, http.MethodDelete, path, nil, nil)
+	return databaseDetach(h), err
+}
+
+func databaseDetach(h http.Header) DatabaseDetach {
+	d := DatabaseDetach{Failed: h.Get("X-Detach-Failed")}
+	if v := h.Get("X-Detached-Apps"); v != "" {
+		d.Apps = strings.Split(v, ",")
+	}
+	return d
 }
 
 // ListDatabaseEngines calls GET /api/v1/database-engines: every engine
