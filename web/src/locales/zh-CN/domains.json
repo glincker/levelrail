@@ -1641,5 +1641,27 @@
     "revoke": "撤销",
     "revokeTitle": "撤销给 {{label}} 的链接？",
     "revokeConsequence": "正在使用此链接的人会立即退出登录。"
+  },
+  "dashboardDomain": {
+    "title": "控制台域名",
+    "notSet": "未设置",
+    "current": "当前地址",
+    "needs": "将 DNS 记录指向此服务器，并开放 80 和 443 端口。",
+    "set": "设置控制台域名",
+    "change": "更改",
+    "about": "你打开此控制面板所使用的地址。",
+    "field": "域名",
+    "invalid": "请输入有效的域名，例如 panel.example.com。",
+    "save": "保存域名",
+    "saving": "正在保存...",
+    "cancel": "取消",
+    "saved": "控制台域名已保存。",
+    "https": {
+      "issued": "HTTPS 已启用",
+      "pending": "HTTPS 处理中",
+      "off": "HTTPS 未启用",
+      "failed": "HTTPS 失败"
+    },
+    "httpsSettings": "HTTPS 设置"
   }
 }

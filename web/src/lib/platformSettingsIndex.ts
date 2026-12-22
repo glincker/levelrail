@@ -136,7 +136,8 @@ export const PLATFORM_SETTINGS: readonly PlatformSettingEntry[] = [
     id: 'dashboardUrl',
     page: 'addresses',
     anchor: PLATFORM_ANCHORS.dashboardUrl,
-    keywords: 'dashboard address url domain host public link',
+    keywords:
+      'dashboard address url domain host public link control panel plane console hostname https ssl tls certificate set up',
   },
   {
     id: 'appsBaseDomain',

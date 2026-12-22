@@ -1665,5 +1665,27 @@
     "revoke": "Widerrufen",
     "revokeTitle": "Den Link für {{label}} widerrufen?",
     "revokeConsequence": "Jeder, der diesen Link verwendet, wird sofort abgemeldet."
+  },
+  "dashboardDomain": {
+    "title": "Dashboard-Domain",
+    "notSet": "Nicht eingerichtet",
+    "current": "Aktuelle Adresse",
+    "needs": "Richte einen DNS-Eintrag auf diesen Server und halte die Ports 80 und 443 offen.",
+    "set": "Dashboard-Domain festlegen",
+    "change": "Ändern",
+    "about": "Die Adresse, unter der du dieses Control Panel öffnest.",
+    "field": "Domain",
+    "invalid": "Gib einen gültigen Domainnamen ein, zum Beispiel panel.example.com.",
+    "save": "Domain speichern",
+    "saving": "Wird gespeichert...",
+    "cancel": "Abbrechen",
+    "saved": "Dashboard-Domain gespeichert.",
+    "https": {
+      "issued": "HTTPS aktiv",
+      "pending": "HTTPS ausstehend",
+      "off": "HTTPS aus",
+      "failed": "HTTPS fehlgeschlagen"
+    },
+    "httpsSettings": "HTTPS-Einstellungen"
   }
 }

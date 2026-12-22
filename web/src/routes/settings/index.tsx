@@ -13,6 +13,10 @@ import {
   type LabelledSettingsItem,
 } from '../../hooks/useSettingsNav'
 import { useSearch } from '../../queries/search'
+import {
+  filterPlatformSettings,
+  PLATFORM_PAGE_PATH,
+} from '../../lib/platformSettingsIndex'
 import { Badge } from '@/components/ui/badge'
 import { BETA_FEATURES_PATH, lockedSearch } from '../../lib/experimental'
 import { PageBanner } from '../../components/PageBanner'
@@ -27,6 +31,8 @@ import {
   CardDescription,
 } from '../../components/ui/card'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+
+const MAX_SHORTCUTS = 3
 
 export const Route = createFileRoute('/settings/')({
   component: SettingsHubPage,
@@ -121,12 +127,28 @@ function SettingsHubPage() {
     return mergeSettingsHits(sections, local, hrefs)
   }, [sections, query, q, settingHits.data])
 
+  const { t: tPlatform } = useTranslation('platformSettings')
+  // Deep links to single platform settings, such as the dashboard domain.
+  const shortcuts =
+    q.length >= 3
+      ? filterPlatformSettings(q, (id) => ({
+          title: tPlatform(`index.${id}.title`),
+          description: tPlatform(`index.${id}.description`),
+        })).slice(0, MAX_SHORTCUTS)
+      : []
+
   const firstMatch = visible[0]?.items[0]
 
   // Enter opens the first match, arrows walk the cards, Escape clears.
   const onSearchKey = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Escape') {
       setQuery('')
+    } else if (event.key === 'Enter' && shortcuts[0]) {
+      event.preventDefault()
+      void navigate({
+        to: PLATFORM_PAGE_PATH[shortcuts[0].page],
+        hash: shortcuts[0].anchor,
+      })
     } else if (event.key === 'Enter' && firstMatch) {
       event.preventDefault()
       void navigate({ to: firstMatch.to })
@@ -215,7 +237,32 @@ function SettingsHubPage() {
         />
       ) : null}
 
-      {visible.length === 0 ? (
+      {shortcuts.length > 0 ? (
+        <ul
+          aria-label={tPlatform('overview.search.results')}
+          className="flex flex-wrap gap-2"
+        >
+          {shortcuts.map((entry) => (
+            <li key={entry.id}>
+              <Button
+                size="sm"
+                variant="outline"
+                nativeButton={false}
+                render={
+                  <Link
+                    to={PLATFORM_PAGE_PATH[entry.page]}
+                    hash={entry.anchor}
+                  />
+                }
+              >
+                {tPlatform(`index.${entry.id}.title`)}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      {visible.length === 0 && shortcuts.length === 0 ? (
         <EmptyState
           icon={<SearchGlassIcon className="size-6" />}
           title={t('nav.noMatchTitle', { query: query.trim() })}

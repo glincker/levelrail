@@ -108,7 +108,7 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'settings-stacks': 'stack gitops iac revision rollback drift plan prune',
   'settings-stack-templates': 'stack template bundle starter iac gitops',
   'settings-platform':
-    'platform https ingress dashboard address dns providers status overview',
+    'platform https ingress dashboard address dns providers status overview domain control panel plane console url certificate hostname',
   'settings-platform-https': 'https ssl tls certificate lets encrypt secure',
   'settings-platform-ingress':
     'ingress proxy ports 80 443 reverse connectivity',
@@ -119,7 +119,7 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'settings-platform-enable-https':
     'https ssl tls enable turn on lets encrypt acme padlock secure',
   'settings-platform-dashboard-address':
-    'dashboard address url public host domain link',
+    'dashboard address url public host domain link control panel plane console hostname https ssl tls certificate set up',
   'settings-platform-apps-base-domain': 'apps base domain wildcard subdomain',
   'settings-platform-fallback-domains': 'fallback sslip nip automatic hostname',
   'settings-platform-ingress-settings': 'ingress primary domain acme hsts',
@@ -195,6 +195,10 @@ export const SYNONYM_GROUPS: readonly SynonymGroup[] = [
   {
     terms: ['node', 'server', 'host', 'vps', 'cordon', 'drain'],
     keys: ['action-nodes'],
+  },
+  {
+    terms: ['dashboard', 'control', 'panel', 'console'],
+    keys: ['settings-platform-dashboard-address', 'nav-domains'],
   },
   {
     terms: ['https', 'ingress', 'platform'],

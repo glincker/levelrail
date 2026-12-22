@@ -1665,5 +1665,27 @@
     "revoke": "Revocar",
     "revokeTitle": "¿Revocar el enlace de {{label}}?",
     "revokeConsequence": "Quien use este enlace pierde la sesión al instante."
+  },
+  "dashboardDomain": {
+    "title": "Dominio del panel",
+    "notSet": "Sin configurar",
+    "current": "Dirección actual",
+    "needs": "Apunta un registro DNS a este servidor y mantén abiertos los puertos 80 y 443.",
+    "set": "Configurar dominio del panel",
+    "change": "Cambiar",
+    "about": "La dirección con la que abres este panel de control.",
+    "field": "Dominio",
+    "invalid": "Introduce un nombre de dominio válido, por ejemplo panel.example.com.",
+    "save": "Guardar dominio",
+    "saving": "Guardando...",
+    "cancel": "Cancelar",
+    "saved": "Dominio del panel guardado.",
+    "https": {
+      "issued": "HTTPS activo",
+      "pending": "HTTPS pendiente",
+      "off": "HTTPS desactivado",
+      "failed": "HTTPS con error"
+    },
+    "httpsSettings": "Ajustes de HTTPS"
   }
 }

@@ -18,6 +18,7 @@ import { ParkedDomainsGroup } from '../../components/domains/ParkedDomainsGroup'
 import { DomainsFirstRun } from '../../components/domains/DomainsFirstRun'
 import { DomainsEmptyState } from '../../components/empty/DomainsEmptyState'
 import { usePlatformStatus } from '../../components/platform/usePlatformStatus'
+import { DashboardDomainCard } from '../../components/domains/DashboardDomainCard'
 import { AccessPanel } from '../../components/domains/AccessPanel'
 import { AccessSuggestionBanner } from '../../components/domains/AccessSuggestionBanner'
 import { accessSetupQueryOptions } from '../../queries/accessSetup'
@@ -273,6 +274,7 @@ function DomainsPage() {
         pending={pending}
         stale={cloudflareMetaOf(domains)?.stale === true}
       />
+      <DashboardDomainCard />
       {noDomains ? [access, emptyStates] : [table, access]}
 
       <ParkedDomainsGroup />

@@ -1641,5 +1641,27 @@
     "revoke": "取り消す",
     "revokeTitle": "{{label}} のリンクを取り消しますか？",
     "revokeConsequence": "このリンクを使っている人はすぐにサインアウトされます。"
+  },
+  "dashboardDomain": {
+    "title": "ダッシュボードのドメイン",
+    "notSet": "未設定",
+    "current": "現在のアドレス",
+    "needs": "DNS レコードをこのサーバーに向け、ポート 80 と 443 を開放してください。",
+    "set": "ダッシュボードのドメインを設定",
+    "change": "変更",
+    "about": "このコントロールパネルを開くときのアドレスです。",
+    "field": "ドメイン",
+    "invalid": "有効なドメイン名を入力してください (例: panel.example.com)。",
+    "save": "ドメインを保存",
+    "saving": "保存中...",
+    "cancel": "キャンセル",
+    "saved": "ダッシュボードのドメインを保存しました。",
+    "https": {
+      "issued": "HTTPS 有効",
+      "pending": "HTTPS 処理中",
+      "off": "HTTPS 無効",
+      "failed": "HTTPS 失敗"
+    },
+    "httpsSettings": "HTTPS 設定"
   }
 }

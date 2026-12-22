@@ -8,6 +8,7 @@ import {
   type SettingsNavItem,
 } from '../lib/settingsNav'
 import { isFeatureLocked, isModuleOff } from '../lib/experimental'
+import { ITEM_KEYWORDS } from '../lib/paletteSearchIndex'
 import { rankFirst } from '../lib/usage/arrange'
 import { useExperimentalFeatures } from './useExperimental'
 import { useModeRanking } from './useUiMode'
@@ -16,6 +17,8 @@ export interface LabelledSettingsItem extends SettingsNavItem {
   locked: boolean
   title: string
   description: string
+  /** Extra match words shared with the command palette. */
+  keywords?: string
 }
 
 export interface LabelledSettingsSection {
@@ -73,8 +76,19 @@ export function useSettingsNav(): LabelledSettingsSection[] {
         ...item,
         locked: isFeatureLocked(item.feature, experimental),
         ...itemLabels(item.id, t, tExtra),
+        keywords: ITEM_KEYWORDS[`settings-${item.id}`],
       })),
   }))
+}
+
+// Whole phrase in the label, or every typed word across label and keywords.
+function matchesItem(item: LabelledSettingsItem, q: string): boolean {
+  const title = item.title.toLowerCase()
+  const description = item.description.toLowerCase()
+  if (title.includes(q) || description.includes(q)) return true
+  if (!item.keywords) return false
+  const hay = `${title} ${description} ${item.keywords}`
+  return q.split(/\s+/).every((word) => hay.includes(word))
 }
 
 // Case-insensitive match on title, description and area name; an area name
@@ -93,11 +107,7 @@ export function filterSettingsNav(
         ? section
         : {
             ...section,
-            items: section.items.filter(
-              (item) =>
-                item.title.toLowerCase().includes(q) ||
-                item.description.toLowerCase().includes(q),
-            ),
+            items: section.items.filter((item) => matchesItem(item, q)),
           },
     )
     .filter((section) => section.items.length > 0)

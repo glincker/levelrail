@@ -1665,5 +1665,27 @@
     "revoke": "Révoquer",
     "revokeTitle": "Révoquer le lien pour {{label}} ?",
     "revokeConsequence": "Toute personne utilisant ce lien est immédiatement déconnectée."
+  },
+  "dashboardDomain": {
+    "title": "Domaine du tableau de bord",
+    "notSet": "Non configuré",
+    "current": "Adresse actuelle",
+    "needs": "Faites pointer un enregistrement DNS vers ce serveur et laissez les ports 80 et 443 ouverts.",
+    "set": "Définir le domaine du tableau de bord",
+    "change": "Modifier",
+    "about": "L'adresse utilisée pour ouvrir ce panneau de contrôle.",
+    "field": "Domaine",
+    "invalid": "Saisissez un nom de domaine valide, par exemple panel.example.com.",
+    "save": "Enregistrer le domaine",
+    "saving": "Enregistrement...",
+    "cancel": "Annuler",
+    "saved": "Domaine du tableau de bord enregistré.",
+    "https": {
+      "issued": "HTTPS actif",
+      "pending": "HTTPS en attente",
+      "off": "HTTPS désactivé",
+      "failed": "HTTPS en échec"
+    },
+    "httpsSettings": "Paramètres HTTPS"
   }
 }
