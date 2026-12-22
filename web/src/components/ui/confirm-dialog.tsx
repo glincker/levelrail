@@ -110,7 +110,7 @@ export function ConfirmDialog({
   const { t } = useTranslation('common')
   const [typed, setTyped] = useState('')
   const inputId = useId()
-  const impactLine = impact ? impactParts(impact, t as never).join(', ') : ''
+  const impactLine = impact ? impactParts(impact, t).join(', ') : ''
   const matches = requireTyped === undefined || typed === requireTyped
 
   function handleOpenChange(next: boolean) {
