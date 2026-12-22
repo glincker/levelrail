@@ -168,6 +168,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_IDENTITY_MOUNT_PATH` | [`identity.mount_path`](/runtime-settings#security) | `/var/run/levelrail/identity` |
 | `APP_IDENTITY_REFRESH_INTERVAL` | [`identity.refresh_interval`](/runtime-settings#security) | `30s` |
 | `APP_IDENTITY_TOKEN_TTL` | [`identity.token_ttl`](/runtime-settings#security) | `15m` |
+| `LEVELRAIL_CORE_LINK_MODE` | [`linking.enabled`](/runtime-settings#security) | `false` |
 | `APP_MCP_DEFAULT_TOKEN_SCOPE` | [`mcp.default_token_scope`](/runtime-settings#security) | `read_only` |
 | `APP_NODES_PATCH_ADOPT_LIMIT` | [`nodes.patch_adopt_limit`](/runtime-settings#security) | `20` |
 | `APP_NODES_PATCH_APPLY_TIMEOUT` | [`nodes.patch_apply_timeout`](/runtime-settings#security) | `30m` |

@@ -75,6 +75,8 @@ type HelloResponse struct {
 	Services      []string               `protobuf:"bytes,2,rep,name=services,proto3" json:"services,omitempty"`
 	ProtocolMajor int32                  `protobuf:"varint,3,opt,name=protocol_major,json=protocolMajor,proto3" json:"protocol_major,omitempty"`
 	ProtocolMinor int32                  `protobuf:"varint,4,opt,name=protocol_minor,json=protocolMinor,proto3" json:"protocol_minor,omitempty"`
+	// Role this process was started in: empty or "decider" for plans only, "link" for the link role.
+	Role          string `protobuf:"bytes,5,opt,name=role,proto3" json:"role,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -135,6 +137,13 @@ func (x *HelloResponse) GetProtocolMinor() int32 {
 		return x.ProtocolMinor
 	}
 	return 0
+}
+
+func (x *HelloResponse) GetRole() string {
+	if x != nil {
+		return x.Role
+	}
+	return ""
 }
 
 type NodeSnapshot struct {
@@ -4209,12 +4218,13 @@ const file_proto_core_v1_core_proto_rawDesc = "" +
 	"\n" +
 	"\x18proto/core/v1/core.proto\x12\x11levelrail.core.v1\"5\n" +
 	"\fHelloRequest\x12%\n" +
-	"\x0eclient_version\x18\x01 \x01(\tR\rclientVersion\"\xa0\x01\n" +
+	"\x0eclient_version\x18\x01 \x01(\tR\rclientVersion\"\xb4\x01\n" +
 	"\rHelloResponse\x12%\n" +
 	"\x0eengine_version\x18\x01 \x01(\tR\rengineVersion\x12\x1a\n" +
 	"\bservices\x18\x02 \x03(\tR\bservices\x12%\n" +
 	"\x0eprotocol_major\x18\x03 \x01(\x05R\rprotocolMajor\x12%\n" +
-	"\x0eprotocol_minor\x18\x04 \x01(\x05R\rprotocolMinor\"\x80\x01\n" +
+	"\x0eprotocol_minor\x18\x04 \x01(\x05R\rprotocolMinor\x12\x12\n" +
+	"\x04role\x18\x05 \x01(\tR\x04role\"\x80\x01\n" +
 	"\fNodeSnapshot\x12\x17\n" +
 	"\anode_id\x18\x01 \x01(\tR\x06nodeId\x12\x18\n" +
 	"\ahealthy\x18\x02 \x01(\bR\ahealthy\x12\x1f\n" +

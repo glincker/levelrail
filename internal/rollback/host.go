@@ -87,6 +87,10 @@ func SwapInBackup(dbPath, backupPath string, now time.Time) (string, error) {
 		_ = UndoSwap(dbPath, aside)
 		return "", err
 	}
+	if _, err := store.SuspendRestoredLinks(context.Background(), dbPath); err != nil {
+		_ = UndoSwap(dbPath, aside)
+		return "", err
+	}
 	return aside, nil
 }
 

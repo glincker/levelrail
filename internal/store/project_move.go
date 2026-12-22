@@ -108,7 +108,7 @@ func (db *DB) MoveProjectTeam(ctx context.Context, m ProjectMove) (ProjectMovePl
 	if len(p.Blockers) > 0 {
 		return p, ErrProjectMoveBlocked
 	}
-	if err := applyProjectMove(ctx, tx, m, dest); err != nil {
+	if err := applyProjectMove(ctx, tx, m, dest, p.FromTeamID != dest); err != nil {
 		return p, err
 	}
 	if p.FromTeamID != dest {
@@ -282,7 +282,14 @@ func moveWildcardSplits(ctx context.Context, tx *sql.Tx, moving []string, dest s
 	return out, nil
 }
 
-func applyProjectMove(ctx context.Context, tx *sql.Tx, m ProjectMove, dest string) error {
+func applyProjectMove(ctx context.Context, tx *sql.Tx, m ProjectMove, dest string, teamChanged bool) error {
+	// Link grants were given by the old team, so the new one must grant again.
+	if teamChanged {
+		if _, err := tx.ExecContext(ctx, `DELETE FROM link_grants WHERE (kind = ?2 AND target = ?1)
+			OR (kind = ?3 AND target IN `+moveProjectApps+`)`, m.ProjectID, LinkGrantStatus, LinkGrantDeployExisting); err != nil {
+			return fmt.Errorf("store: move project: drop link grants: %w", err)
+		}
+	}
 	if _, err := tx.ExecContext(ctx, `UPDATE projects SET org_id = ? WHERE id = ?`, dest, m.ProjectID); err != nil {
 		return fmt.Errorf("store: move project: set team: %w", err)
 	}

@@ -33,7 +33,6 @@ type Supervisor struct {
 	mu      sync.Mutex
 	status  Status
 	current *Client
-	peerBad atomic.Bool
 }
 
 // NewSupervisor prepares a supervisor; dataDir holds the private engine directory.
@@ -144,66 +143,16 @@ func (s *Supervisor) runOnce(ctx context.Context, restarts int) error {
 	if err != nil {
 		return err
 	}
-	s.peerBad.Store(false)
 	s.set(StateStarting, "", restarts)
-	if err := os.MkdirAll(s.dir, 0o700); err != nil {
-		return err
-	}
-	//nolint:gosec // owner-only directory needs the execute bit
-	if err := os.Chmod(s.dir, 0o700); err != nil {
-		return err
-	}
-	// Run a private copy of exactly the bytes that were verified.
-	bin := filepath.Join(s.dir, "engine")
-	sock, cleanup, err := socketPath(s.dir)
+	p, err := launchEngine(ctx, s.cfg, s.dir, data)
 	if err != nil {
 		return err
 	}
-	defer cleanup()
-	_ = os.Remove(bin)
-	//nolint:gosec // the engine copy must be executable
-	if err := os.WriteFile(bin, data, 0o700); err != nil { //nolint:gosec // local path chosen by the operator or test
-		return err
-	}
-	cmd := exec.CommandContext(ctx, bin) //nolint:gosec // runs the verified private copy
-	cmd.Env = append([]string{EnvSocket + "=" + sock}, s.cfg.ChildEnv...)
-	tail := &tailBuffer{max: 300}
-	cmd.Stderr = tail
-	if err := cmd.Start(); err != nil {
-		return err
-	}
-	exited := make(chan struct{})
-	go func() { _ = cmd.Wait(); close(exited) }()
-	defer func() {
-		_ = cmd.Process.Kill()
-		<-exited
-		_ = os.Remove(sock)
-	}()
+	defer p.stop()
 
-	conn, err := grpc.NewClient("passthrough:///engine",
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithContextDialer(func(ctx context.Context, _ string) (net.Conn, error) {
-			c, err := (&net.Dialer{}).DialContext(ctx, "unix", sock)
-			if err != nil {
-				return nil, err
-			}
-			if err := checkPeer(c, uint32(os.Geteuid())); err != nil { //nolint:gosec // uid fits uint32
-				s.peerBad.Store(true)
-				_ = c.Close()
-				return nil, err
-			}
-			return c, nil
-		}),
-		grpc.WithDefaultCallOptions(grpc.MaxCallRecvMsgSize(s.cfg.MaxMsgBytes), grpc.MaxCallSendMsgSize(s.cfg.MaxMsgBytes)),
-	)
+	hello, err := p.awaitHello(ctx)
 	if err != nil {
-		return err
-	}
-	defer func() { _ = conn.Close() }()
-
-	hello, err := s.awaitHello(ctx, conn, exited)
-	if err != nil {
-		if out := tail.String(); out != "" {
+		if out := p.tail.String(); out != "" {
 			s.logger.Warn("decision engine output before exit", slog.String("output", out))
 		}
 		return err
@@ -212,9 +161,9 @@ func (s *Supervisor) runOnce(ctx context.Context, restarts int) error {
 		s.set(StateIncompatible, hello.GetEngineVersion(), restarts)
 		return errIncompatible
 	}
-	_ = os.Chmod(sock, 0o600)
+	_ = os.Chmod(p.sock, 0o600)
 
-	client := NewClient(conn, hello.GetServices(), s.cfg.CallTimeout)
+	client := NewClient(p.conn, hello.GetServices(), s.cfg.CallTimeout)
 	s.mu.Lock()
 	if s.current != nil {
 		s.current.SetUp(false)
@@ -226,19 +175,115 @@ func (s *Supervisor) runOnce(ctx context.Context, restarts int) error {
 	s.set(StateReady, hello.GetEngineVersion(), restarts)
 	s.logger.Info("decision engine ready", slog.String("version", hello.GetEngineVersion()))
 
-	err = s.watch(ctx, conn, exited)
+	err = p.watch(ctx)
 	client.SetUp(false)
 	return err
 }
 
-func (s *Supervisor) awaitHello(ctx context.Context, conn *grpc.ClientConn, exited <-chan struct{}) (*corev1.HelloResponse, error) {
-	deadline := time.Now().Add(s.cfg.StartTimeout)
-	cc := corev1.NewCoreServiceClient(conn)
+// engineProc is one running engine child and its private connection, in either role.
+type engineProc struct {
+	cfg     Config
+	cmd     *exec.Cmd
+	conn    *grpc.ClientConn
+	sock    string
+	tail    *tailBuffer
+	exited  chan struct{}
+	peerBad atomic.Bool
+	stop    func()
+}
+
+// launchEngine runs a private copy of exactly the verified bytes in dir and connects to it.
+func launchEngine(ctx context.Context, cfg Config, dir string, data []byte, extraEnv ...string) (*engineProc, error) {
+	bin, err := writeEngine(dir, data, 0o700)
+	if err != nil {
+		return nil, err
+	}
+	sock, cleanup, err := socketPath(dir)
+	if err != nil {
+		return nil, err
+	}
+	cmd := exec.CommandContext(ctx, bin)                                           //nolint:gosec // runs the verified private copy
+	return startEngine(cfg, cmd, sock, uint32(os.Geteuid()), cleanup, extraEnv...) //nolint:gosec // uid fits uint32
+}
+
+// writeEngine stores the verified bytes in the owner-only dir; mode decides who may execute an open handle.
+func writeEngine(dir string, data []byte, mode os.FileMode) (string, error) {
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return "", err
+	}
+	//nolint:gosec // owner-only directory needs the execute bit
+	if err := os.Chmod(dir, 0o700); err != nil {
+		return "", err
+	}
+	bin := filepath.Join(dir, "engine")
+	_ = os.Remove(bin)
+	if err := os.WriteFile(bin, data, mode); err != nil { //nolint:gosec // local path chosen by the operator or test
+		return "", err
+	}
+	// The umask may have removed bits.
+	return bin, os.Chmod(bin, mode)
+}
+
+// startEngine runs cmd and connects to sock, accepting only a peer that runs as uid. It owns cleanup.
+func startEngine(cfg Config, cmd *exec.Cmd, sock string, uid uint32, cleanup func(), extraEnv ...string) (*engineProc, error) {
+	p := &engineProc{cfg: cfg, cmd: cmd, sock: sock, tail: &tailBuffer{max: 300}, exited: make(chan struct{})}
+	cmd.Env = append(append([]string{EnvSocket + "=" + sock}, extraEnv...), cfg.ChildEnv...)
+	cmd.Stderr = p.tail
+	if err := cmd.Start(); err != nil {
+		cleanup()
+		return nil, err
+	}
+	go func() { _ = cmd.Wait(); close(p.exited) }()
+	p.stop = func() {
+		if p.conn != nil {
+			_ = p.conn.Close()
+		}
+		_ = cmd.Process.Kill()
+		<-p.exited
+		_ = os.Remove(sock)
+		cleanup()
+	}
+	var err error
+	p.conn, err = grpc.NewClient("passthrough:///engine",
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithContextDialer(func(ctx context.Context, _ string) (net.Conn, error) {
+			c, err := (&net.Dialer{}).DialContext(ctx, "unix", sock)
+			if err != nil {
+				return nil, err
+			}
+			if err := checkPeer(c, uid); err != nil {
+				p.peerBad.Store(true)
+				_ = c.Close()
+				return nil, err
+			}
+			return c, nil
+		}),
+		grpc.WithDefaultCallOptions(grpc.MaxCallRecvMsgSize(cfg.MaxMsgBytes), grpc.MaxCallSendMsgSize(cfg.MaxMsgBytes)),
+	)
+	if err != nil {
+		p.stop()
+		return nil, err
+	}
+	return p, nil
+}
+
+// exitCode is -1 while the process still runs.
+func (p *engineProc) exitCode() int {
+	select {
+	case <-p.exited:
+		return p.cmd.ProcessState.ExitCode()
+	default:
+		return -1
+	}
+}
+
+func (p *engineProc) awaitHello(ctx context.Context) (*corev1.HelloResponse, error) {
+	deadline := time.Now().Add(p.cfg.StartTimeout)
 	for {
-		if resp, err := s.hello(ctx, cc); err == nil {
+		if resp, err := p.hello(ctx); err == nil {
 			return resp, nil
 		}
-		if s.peerBad.Load() {
+		if p.peerBad.Load() {
 			return nil, errPeerMismatch
 		}
 		if time.Now().After(deadline) {
@@ -247,35 +292,34 @@ func (s *Supervisor) awaitHello(ctx context.Context, conn *grpc.ClientConn, exit
 		select {
 		case <-ctx.Done():
 			return nil, ctx.Err()
-		case <-exited:
+		case <-p.exited:
 			return nil, errors.New("engine exited during start")
 		case <-time.After(50 * time.Millisecond):
 		}
 	}
 }
 
-func (s *Supervisor) hello(ctx context.Context, cc corev1.CoreServiceClient) (*corev1.HelloResponse, error) {
-	ctx, cancel := context.WithTimeout(ctx, s.cfg.CallTimeout)
+func (p *engineProc) hello(ctx context.Context) (*corev1.HelloResponse, error) {
+	ctx, cancel := context.WithTimeout(ctx, p.cfg.CallTimeout)
 	defer cancel()
-	return cc.Hello(ctx, &corev1.HelloRequest{ClientVersion: version.Version})
+	return corev1.NewCoreServiceClient(p.conn).Hello(ctx, &corev1.HelloRequest{ClientVersion: version.Version})
 }
 
 // watch health checks until the process exits or enough consecutive checks fail.
-func (s *Supervisor) watch(ctx context.Context, conn *grpc.ClientConn, exited <-chan struct{}) error {
-	cc := corev1.NewCoreServiceClient(conn)
-	tick := time.NewTicker(s.cfg.HealthInterval)
+func (p *engineProc) watch(ctx context.Context) error {
+	tick := time.NewTicker(p.cfg.HealthInterval)
 	defer tick.Stop()
 	fails := 0
 	for {
 		select {
 		case <-ctx.Done():
 			return ctx.Err()
-		case <-exited:
+		case <-p.exited:
 			return errors.New("engine exited")
 		case <-tick.C:
-			if _, err := s.hello(ctx, cc); err != nil {
+			if _, err := p.hello(ctx); err != nil {
 				fails++
-				if fails >= s.cfg.HealthFailures {
+				if fails >= p.cfg.HealthFailures {
 					return errors.New("engine unhealthy")
 				}
 				continue

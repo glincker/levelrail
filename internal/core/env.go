@@ -20,6 +20,8 @@ const (
 	EnvMaxMsgBytes    = "LEVELRAIL_CORE_MAX_MSG_BYTES"
 	// EnvSocket tells the child engine where to listen.
 	EnvSocket = "LEVELRAIL_CORE_SOCKET"
+	// EnvRole tells the child engine which role to run; unset means decider.
+	EnvRole = "LEVELRAIL_CORE_ROLE"
 )
 
 // Mode selects whether an external engine may be used.
@@ -98,6 +100,11 @@ const (
 	StateVerificationFailed State = "verification_failed"
 	StateIncompatible       State = "incompatible"
 	StateUnsupported        State = "unsupported"
+	// StateIdle, StateUpdateNeeded and StateNotIsolated are used by the link role only.
+	StateIdle         State = "idle"
+	StateUpdateNeeded State = "update_needed"
+	// StateNotIsolated means the link role was not started because it could not be locked down.
+	StateNotIsolated State = "not_isolated"
 )
 
 // Status is a snapshot of the supervisor; it never carries paths or keys.

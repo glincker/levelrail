@@ -998,6 +998,7 @@ k8s.workloads_page_size
 kafka.view_cache_seconds
 kafka.view_max_output_bytes
 kafka.view_timeout
+linking.enabled
 log_rules.eval_interval
 log_rules.max_rows
 log_rules.max_window

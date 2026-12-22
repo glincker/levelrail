@@ -254,3 +254,40 @@ func TestLatestKey(t *testing.T) {
 		t.Fatalf("empty prefix err = %v", err)
 	}
 }
+
+func TestRestore_SuspendsLinks(t *testing.T) {
+	e := newDREnv(t)
+	e.configure(nil)
+	ctx := context.Background()
+	for i, state := range []string{"active", "pending", "revoked"} {
+		if _, err := e.db.ExecContext(ctx, `INSERT INTO links (id, name, role, state, created_at, updated_at) VALUES (?, 'nas', 'listen', ?, ?, 1)`, state, state, i+1); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := e.db.SaveServiceDEK(ctx, store.LinkSecretsKey("pending"), []byte("dek")); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.db.SaveSecretValue(ctx, store.LinkSecretsKey("pending"), store.LinkStateKey, []byte("x")); err != nil {
+		t.Fatal(err)
+	}
+	m := e.backup()
+	live := filepath.Join(t.TempDir(), "levelrail.db")
+	if _, err := restoreFrom(t, e, m.Key, live, nil); err != nil {
+		t.Fatal(err)
+	}
+	db, err := store.Open(ctx, live)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = db.Close() }()
+	links, err := db.ListLinks(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(links) != 2 || links[0].State != store.LinkSuspended || links[0].StateReason != store.LinkReasonRestored || links[1].State != store.LinkRevoked {
+		t.Fatalf("links after restore = %+v", links)
+	}
+	if _, err := db.GetSecretValue(ctx, store.LinkSecretsKey("pending"), store.LinkStateKey); !errors.Is(err, store.ErrSecretValueNotFound) {
+		t.Fatalf("pending link keys survived the restore: %v", err)
+	}
+}

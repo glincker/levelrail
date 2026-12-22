@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"time"
 )
 
 func TestMoveProjectTeam(t *testing.T) {
@@ -66,6 +67,12 @@ func TestMoveProjectTeam(t *testing.T) {
 	}
 	assertTeam("team_a")
 
+	must(db.CreateLink(ctx, Link{ID: "lnk_1", Name: "nas", Role: "listen", State: LinkPending, CreatedAt: time.Now(), UpdatedAt: time.Now()},
+		AuditEntry{ID: "aud_1", CreatedAt: FormatAuditTime(time.Now())}))
+	_, err = db.ExecContext(ctx, `INSERT INTO link_grants (link_id, kind, target, granted_at) VALUES
+		('lnk_1', 'status', 'p1', 0), ('lnk_1', 'deploy-existing', 'web', 0), ('lnk_1', 'status', 'other', 0)`)
+	must(err)
+
 	// A failure partway through must leave every row on the old team.
 	must(db.DeleteProject(ctx, "p2"))
 	_, err = db.ExecContext(ctx, `CREATE TRIGGER fail_volume BEFORE UPDATE ON database_volume_owners BEGIN SELECT RAISE(ABORT, 'boom'); END`)
@@ -80,6 +87,11 @@ func TestMoveProjectTeam(t *testing.T) {
 	_, err = db.MoveProjectTeam(ctx, move)
 	must(err)
 	assertTeam("team_b")
+	var left string
+	must(db.QueryRowContext(ctx, `SELECT group_concat(target) FROM link_grants`).Scan(&left))
+	if left != "other" {
+		t.Fatalf("link grants after move = %q, want only the other project's", left)
+	}
 
 	// The default team is stored the way project create stores it, so counts see it.
 	move.OrgID, move.EventIDs = "", [2]string{"tev_3", "tev_4"}

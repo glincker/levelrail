@@ -59,6 +59,25 @@ type coreStatusResource struct {
 	Services      []coreServiceResource `json:"services"`
 	// Additive: configured features ignored while no engine is active.
 	Warnings []string `json:"warnings,omitempty"`
+	// Additive: the link role, a separate process that is off by default.
+	Link coreLinkResource `json:"link"`
+}
+
+// coreLinkResource says whether servers can be linked and, when not, why.
+type coreLinkResource struct {
+	State            string `json:"state"`
+	Enabled          bool   `json:"enabled"`
+	Available        bool   `json:"available"`
+	EngineVersion    string `json:"engine_version,omitempty"`
+	MinEngineVersion string `json:"min_engine_version"`
+	Restarts         int    `json:"restarts"`
+}
+
+func linkResource(st core.LinkRoleStatus) coreLinkResource {
+	return coreLinkResource{
+		State: string(st.State), Enabled: st.Enabled, Available: st.Available(),
+		EngineVersion: st.EngineVersion, MinEngineVersion: st.MinVersion, Restarts: st.Restarts,
+	}
 }
 
 type coreServiceResource struct {
@@ -85,6 +104,7 @@ func (rt *Router) handleCoreStatus(w http.ResponseWriter, r *http.Request) {
 		res.DeliveryError = (*p)()
 	}
 	res.Warnings = rt.EngineFeatureWarnings(r.Context())
+	res.Link = linkResource(core.LinkRole().Status())
 	writeJSON(w, http.StatusOK, res)
 }
 

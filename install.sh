@@ -1767,7 +1767,35 @@ install_binary() {
 	fi
 	install -m 0755 "$tmp_dir/$BINARY_NAME" "$BIN_PATH"
 	install_engine
+	ensure_link_user
 	retain_releases "$previous"
+}
+
+# The network-facing link process runs as this account, never as root. Without it
+# the server keeps linking off, so a failure here only warns.
+LINK_USER="levelrail-link"
+LINK_USER_NOTE="Levelrail server links"
+ensure_link_user() {
+	! id "$LINK_USER" >/dev/null 2>&1 || return 0
+	nologin="$(command -v nologin 2>/dev/null)" || nologin=/bin/false
+	if command -v useradd >/dev/null 2>&1; then
+		useradd --system --user-group --no-create-home --home-dir /nonexistent --shell "$nologin" --comment "$LINK_USER_NOTE" "$LINK_USER" >/dev/null 2>&1 && return 0
+	elif command -v addgroup >/dev/null 2>&1 && command -v adduser >/dev/null 2>&1; then
+		addgroup -S "$LINK_USER" >/dev/null 2>&1 || true
+		adduser -S -D -H -h /nonexistent -s "$nologin" -g "$LINK_USER_NOTE" -G "$LINK_USER" "$LINK_USER" >/dev/null 2>&1 && return 0
+	fi
+	warn "could not create the system user ${LINK_USER}, so linking to other servers stays unavailable"
+}
+
+# remove_link_user only deletes the account this installer made.
+remove_link_user() {
+	grep -q "^${LINK_USER}:.*:${LINK_USER_NOTE}:" /etc/passwd 2>/dev/null || return 0
+	if command -v userdel >/dev/null 2>&1; then
+		userdel "$LINK_USER" >/dev/null 2>&1 || return 0
+	else
+		deluser "$LINK_USER" >/dev/null 2>&1 || return 0
+	fi
+	log "Removed the system user ${LINK_USER}."
 }
 
 write_brand() {
@@ -3001,6 +3029,7 @@ do_uninstall() {
 		esac
 		rm -rf "$DATA_DIR"
 		log "Deleted ${DATA_DIR}."
+		remove_link_user
 		# Left over drop-ins would silently apply to the next install.
 		if [ -d "$DROPIN_DIR" ]; then
 			rm -rf "$DROPIN_DIR"

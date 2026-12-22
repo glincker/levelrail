@@ -53,6 +53,8 @@ message HelloResponse {
   repeated string services = 2;
   int32 protocol_major = 3;
   int32 protocol_minor = 4;
+  // Role this process was started in: empty or "decider" for plans only, "link" for the link role.
+  string role = 5;
 }
 
 message NodeSnapshot {

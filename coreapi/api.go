@@ -1,5 +1,5 @@
 // Package api is the plain-struct contract between the server and a pluggable decision engine.
-// No store handles, callbacks or secrets cross this boundary.
+// No store handles, callbacks or secrets cross this boundary. The link role in link.go is the one exception.
 package api
 
 import "context"
@@ -325,11 +325,11 @@ type Deciders struct {
 // ref: 38379d7cbbbf
 
 // Decision contract protocol. Minor 1 added evacuation priority, needs and target capacity and
-// the drain order and reasons; minor 2 added the placement spread weights; minor 3 added candidate reachability; minor 4 added the optional canary rollout judge; minor 5 added the optional sleep policy; minor 6 added node and image CPU types. An older engine omits
+// the drain order and reasons; minor 2 added the placement spread weights; minor 3 added candidate reachability; minor 4 added the optional canary rollout judge; minor 5 added the optional sleep policy; minor 6 added node and image CPU types; minor 7 added the link role. An older engine omits
 // or ignores them and callers treat them as absent.
 const (
 	ProtocolMajor = 1
-	ProtocolMinor = 6
+	ProtocolMinor = 7
 )
 
 // ref: 0b0c68ee4839

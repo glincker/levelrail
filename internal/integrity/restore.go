@@ -171,10 +171,23 @@ func Swap(ctx context.Context, dataDir, dbFile, src string, now time.Time) (asid
 	if err := copySynced(src, live); err != nil {
 		return "", 0, fmt.Errorf("put backup in place: %w", err)
 	}
-	if err := store.KeepRestoredAppExpiries(ctx, live); err != nil {
+	if err := prepareRestored(ctx, live); err != nil {
+		// Never leave a half prepared snapshot live: links in it could still be active.
+		_ = os.Remove(live)
+		if aside != "" {
+			err = errors.Join(err, os.Rename(aside, live))
+		}
 		return "", 0, err
 	}
 	return aside, version, nil
+}
+
+func prepareRestored(ctx context.Context, path string) error {
+	if err := store.KeepRestoredAppExpiries(ctx, path); err != nil {
+		return err
+	}
+	_, err := store.SuspendRestoredLinks(ctx, path)
+	return err
 }
 
 func copySynced(src, dst string) error {

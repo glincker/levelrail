@@ -8,7 +8,7 @@ import (
 	"net"
 )
 
-var errPeerMismatch = errors.New("engine socket peer is not the server user")
+var errPeerMismatch = errors.New("engine socket peer is not the expected user")
 
 // checkPeer refuses a unix connection whose peer uid differs from want.
 func checkPeer(conn net.Conn, want uint32) error {
