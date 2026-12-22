@@ -65,6 +65,8 @@ If you ran an earlier compose file, replace it with the current one and run `doc
 Granting access to `/var/run/docker.sock` allows this container to control every other container on the host, including starting privileged ones. This is the same trust level that `install.sh`'s systemd install already uses, because that's what's required to manage containers on your behalf (see [Architecture](/architecture)). Only run this image on a host you already trust with that level of access.
 </Warning>
 
+If something else already uses 80 or 443 (a NAS, another proxy), set `APP_INGRESS_HTTP_ADDR=:18080` and `APP_INGRESS_HTTPS_ADDR=:18443` and forward 80 and 443 to those ports. The root `docker-compose.yml` has both lines commented out.
+
 ## Node agent
 
 The agent dials out to the control plane (it does not accept inbound connections, see [Architecture](/architecture)). You need to provide Docker socket access and a one-time join token for enrollment on first run.

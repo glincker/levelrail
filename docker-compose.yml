@@ -16,6 +16,10 @@ services:
       # sign-in with `ssh -L 8080:127.0.0.1:8080 <host>`, or set
       # LEVELRAIL_HTTP_BIND=0.0.0.0 to expose it on all interfaces.
       APP_HTTP_ADDR: "${LEVELRAIL_HTTP_BIND:-127.0.0.1}:8080"
+      # Optional: if something else already uses 80 or 443 (a NAS, another proxy),
+      # uncomment these and forward 80 and 443 to the new ports.
+      # APP_INGRESS_HTTP_ADDR: ":18080"
+      # APP_INGRESS_HTTPS_ADDR: ":18443"
       # Optional: preset an admin account instead of the setup-token flow.
       # APP_ADMIN_USERNAME: admin
       # APP_ADMIN_PASSWORD: change-me
