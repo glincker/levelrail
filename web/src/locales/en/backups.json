@@ -862,7 +862,8 @@
         "two": "Give a dedicated user read and write access.",
         "three": "Register it as a network share, then test it."
       }
-    }
+    },
+    "shareMounted": "The share mounted: path and sign in work."
   },
   "sqliteCopies": {
     "title": "SQLite database",

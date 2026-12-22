@@ -100,7 +100,12 @@ export function BrandTile({
       {children ? (
         children
       ) : known ? (
-        <BrandIcon name={known} mono={useMono} className={dims.mark} />
+        <BrandIcon
+          name={known}
+          mono={useMono}
+          onLight={!useMono}
+          className={dims.mark}
+        />
       ) : (
         <span className="font-mono text-sm font-medium uppercase">
           {label.slice(0, 1)}

@@ -68,6 +68,9 @@ type Facts struct {
 	DiskFreeBytes    uint64
 	AgentTime        time.Time
 	Provider         string
+	Platform         HostPlatform
+	// Docker is nil when the agent could not read /info or predates it.
+	Docker *DockerCapabilities
 }
 
 // Config holds the thresholds.

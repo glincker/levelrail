@@ -3137,12 +3137,15 @@ func (c *Client) DeleteNetworkShare(ctx context.Context, id string) error {
 	return c.do(ctx, http.MethodDelete, networkSharePath(id), nil, nil)
 }
 
-// TestNetworkShare calls POST /api/v1/network-shares/{id}/test: dials
-// the share's host on its protocol's standard port to confirm it's
-// reachable. This is a reachability check only, never an authentication
-// check.
-func (c *Client) TestNetworkShare(ctx context.Context, id string) error {
-	return c.do(ctx, http.MethodPost, networkSharePath(id)+"/test", nil, nil)
+// TestNetworkShare calls POST /api/v1/network-shares/{id}/test. mounted is
+// true when the control plane really mounted the share, false when it could
+// only check that the host answers.
+func (c *Client) TestNetworkShare(ctx context.Context, id string) (mounted bool, err error) {
+	var out struct {
+		Mounted bool `json:"mounted"`
+	}
+	err = c.do(ctx, http.MethodPost, networkSharePath(id)+"/test", nil, &out)
+	return out.Mounted, err
 }
 
 // GetNetworkTopology calls GET /api/v1/network/topology: a read-only,

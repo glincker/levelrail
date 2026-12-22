@@ -2200,6 +2200,19 @@
       "sshOnly": "SSH-Host zum Prüfen, keine Dateifreigaben gesehen.",
       "addShare": "Freigabe hinzufügen",
       "addNode": "Als Node hinzufügen"
+    },
+    "table": {
+      "name": "Name",
+      "protocol": "Protokoll",
+      "remote": "Ziel",
+      "added": "Hinzugefügt"
+    },
+    "test": {
+      "button": "Testen",
+      "running": "Test läuft...",
+      "mounted": "\"{{name}}\" wurde auf dem Server eingebunden.",
+      "reachable": "\"{{name}}\" antwortet, Pfad und Anmeldung wurden aber nicht geprüft.",
+      "failed": "Test für \"{{name}}\" fehlgeschlagen."
     }
   },
   "organizationsPage": {

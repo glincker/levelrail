@@ -745,7 +745,9 @@
       "dockerDown": "无法访问 Docker。部署和重启将会失败。",
       "viewNode": "查看节点",
       "diskFull": "磁盘即将写满。",
-      "diskFullDetail": "磁盘即将写满，{{detail}}。"
+      "diskFullDetail": "磁盘即将写满，{{detail}}。",
+      "more_other": "另外 {{count}} 条",
+      "fewer": "收起"
     },
     "notifications": {
       "title": "通知",

@@ -89,23 +89,11 @@ func (s *Service) ensure(ctx context.Context, rt docker.Runtime, m store.AppShar
 	if err != nil {
 		return none, err
 	}
-	password := ""
-	if share.Protocol == store.NetworkShareProtocolCIFS {
-		if s.secrets == nil {
-			return none, errors.New("no master key is configured, the share password cannot be read")
-		}
-		if password, err = s.secrets.Resolve(ctx, store.NetworkShareSecretsKey(share.ID), "password"); err != nil {
-			return none, fmt.Errorf("read the password of share %q: %w", share.Name, err)
-		}
-	}
 	remote := share.RemotePath
 	if m.Subpath != "" {
 		remote = path.Join(remote, m.Subpath)
 	}
-	opts, err := docker.NetworkShareDriverOpts(docker.NetworkShareVolumeOpts{
-		Protocol: share.Protocol, Host: share.Host, RemotePath: remote,
-		MountOptions: share.MountOptions, Username: share.Username, Password: password,
-	})
+	opts, password, err := s.driverOpts(ctx, share, remote)
 	if err != nil {
 		return none, err
 	}
@@ -115,9 +103,29 @@ func (s *Service) ensure(ctx context.Context, rt docker.Runtime, m store.AppShar
 	name := VolumeName(share, m)
 	err = ensurer.EnsureShareVolume(ctx, docker.ShareVolume{Name: name, DriverOpts: opts, Address: Address(share)})
 	if err != nil {
-		return none, errors.New(scrub(err.Error(), password))
+		return none, errors.New(Explain(share.Protocol, share.Host, scrub(err.Error(), password)))
 	}
 	return docker.VolumeMount{Name: name, ContainerPath: m.ContainerPath, ReadOnly: m.ReadOnly, NoCopy: true}, nil
+}
+
+// driverOpts builds the mount options for remote on share, and returns the
+// password so the caller can scrub it from errors.
+func (s *Service) driverOpts(ctx context.Context, share store.NetworkShare, remote string) (map[string]string, string, error) {
+	password := ""
+	if share.Protocol == store.NetworkShareProtocolCIFS {
+		if s.secrets == nil {
+			return nil, "", errors.New("no master key is configured, the share password cannot be read")
+		}
+		var err error
+		if password, err = s.secrets.Resolve(ctx, store.NetworkShareSecretsKey(share.ID), "password"); err != nil {
+			return nil, "", fmt.Errorf("read the password of share %q: %w", share.Name, err)
+		}
+	}
+	opts, err := docker.NetworkShareDriverOpts(docker.NetworkShareVolumeOpts{
+		Protocol: share.Protocol, Host: share.Host, RemotePath: remote,
+		MountOptions: share.MountOptions, Username: share.Username, Password: password,
+	})
+	return opts, password, err
 }
 
 // VolumeName is stable for one share revision, subpath and mode, so an edit

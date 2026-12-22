@@ -33,7 +33,13 @@ const ANCHOR = 'access'
 // Own chunk so the Domains route stays inside its size budget.
 const RoutesStrip = lazy(() => import('./AccessRoutesStrip'))
 
-function HeaderStatus({ onAdd }: { onAdd: () => void }) {
+function HeaderStatus({
+  onAdd,
+  hideAdd,
+}: {
+  onAdd: () => void
+  hideAdd: boolean
+}) {
   const { t } = useTranslation('domains')
   const { httpsOff } = usePlatformStatus()
   const { data: parked = [] } = useParkedDomains()
@@ -86,7 +92,7 @@ function HeaderStatus({ onAdd }: { onAdd: () => void }) {
           >
             {t('statusBar.enableHttps')}
           </Link>
-        ) : (
+        ) : hideAdd ? null : (
           <Button type="button" size="sm" variant="outline" onClick={onAdd}>
             <PlusGlassIcon size="1.4em" />
             {t('page.add')}
@@ -238,7 +244,13 @@ function Choices({ setup, onAdd }: { setup: AccessSetup; onAdd: () => void }) {
 }
 
 // HTTPS, ports, the three ways to reach this server and what each still needs.
-export function AccessPanel({ onAdd }: { onAdd: () => void }) {
+export function AccessPanel({
+  onAdd,
+  hideAdd = false,
+}: {
+  onAdd: () => void
+  hideAdd?: boolean
+}) {
   const { t } = useTranslation('accessSetup')
   const { data: setup, isError } = useAccessSetup()
   const { data: proxy } = useProxyIntegration()
@@ -259,7 +271,7 @@ export function AccessPanel({ onAdd }: { onAdd: () => void }) {
           >
             {t('title')}
           </h2>
-          <HeaderStatus onAdd={onAdd} />
+          <HeaderStatus onAdd={onAdd} hideAdd={hideAdd} />
         </div>
         {setup ? <Choices setup={setup} onAdd={onAdd} /> : null}
         {isError ? <ServerAddressDetails /> : null}

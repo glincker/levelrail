@@ -856,7 +856,8 @@
         "two": "Donnez la lecture et l'écriture à un utilisateur dédié.",
         "three": "Enregistrez-le comme partage réseau, puis testez-le."
       }
-    }
+    },
+    "shareMounted": "Le partage a été monté : le chemin et la connexion fonctionnent."
   },
   "sqliteCopies": {
     "title": "Base de données SQLite",

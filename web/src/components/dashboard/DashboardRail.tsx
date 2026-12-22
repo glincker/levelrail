@@ -8,7 +8,6 @@ import {
   LayersGlassIcon,
   ServerGlassIcon,
 } from '@thesvg/ui-react'
-import { brandSurfaceClass } from '@/lib/engineBrand'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { cn } from '@/lib/utils'
 import {
@@ -195,7 +194,7 @@ function StationStop({ station }: { station: Station }) {
       state={state}
       icon={
         brand ? (
-          <BrandIcon name={brand} className={brandSurfaceClass(brand)} />
+          <BrandIcon name={brand} onLight />
         ) : logo ? (
           <span className="flex dark:rounded-sm dark:bg-white dark:p-0.5">
             <TemplateLogo

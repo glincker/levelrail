@@ -95,7 +95,11 @@ func (c *Controller) crashLoopResult(ctx context.Context, target string) (reconc
 	if n < c.crashLoopThreshold() {
 		return reconcile.Result{}, false
 	}
-	return notReady(dbprovision.ReasonCrashLoop, fmt.Errorf("the database container restarted %d times while starting", n)), true
+	err := fmt.Errorf("the database container restarted %d times while starting", n)
+	if line := c.crashOutput(ctx, target); line != "" {
+		err = fmt.Errorf("%w. Last output: %s", err, line)
+	}
+	return notReady(dbprovision.ReasonCrashLoop, err), true
 }
 
 // EnvCrashLoopWindow is how long quick crashes are counted, in seconds.
@@ -126,11 +130,7 @@ func (c *Controller) crashGate(ctx context.Context, target string) (reconcile.Re
 	if wait <= 0 {
 		return reconcile.Result{}, false
 	}
-	line := ""
-	if lt, ok := c.runtime.(logTailer); ok {
-		tail, _ := lt.TailLogs(ctx, target, 5)
-		line = lastLine(tail)
-	}
+	line := c.crashOutput(ctx, target)
 	res := notReady(dbprovision.ReasonCrashLoop, fmt.Errorf("the database container exited %d times within %s; retrying in %s. Last output: %s", n, window, wait.Round(time.Second), line))
 	res.RequeueAfter = wait
 	return res, true
@@ -143,6 +143,21 @@ func (c *Controller) crashLoopWindow() time.Duration {
 		}
 	}
 	return durationFromEnv(EnvCrashLoopWindow, defaultCrashLoopWindow)
+}
+
+// crashOutput is the line of the container's output that best explains why it stopped.
+func (c *Controller) crashOutput(ctx context.Context, target string) string {
+	exitCode, oom := 0, false
+	if insp, ok := c.runtime.(docker.ExitStateInspector); ok {
+		if st, err := insp.InspectExitState(ctx, target); err == nil && st != nil {
+			exitCode, oom = st.ExitCode, st.OOMKilled
+		}
+	}
+	tail := ""
+	if lt, ok := c.runtime.(logTailer); ok {
+		tail, _ = lt.TailLogs(ctx, target, crashTailLines)
+	}
+	return dbprovision.CauseLine(tail, exitCode, oom)
 }
 
 func lastLine(s string) string {

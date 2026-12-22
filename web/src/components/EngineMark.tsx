@@ -7,9 +7,12 @@ import { engineBrand, engineInitials } from '@/lib/engineBrand'
 export function EngineMark({
   engine,
   className = 'size-5',
-}: Readonly<{ engine: string; className?: string }>) {
+  onLight,
+}: Readonly<{ engine: string; className?: string; onLight?: boolean }>) {
   const brand = engineBrand(engine)
-  if (brand) return <BrandIcon name={brand} className={className} />
+  if (brand) {
+    return <BrandIcon name={brand} onLight={onLight} className={className} />
+  }
   return (
     <span className="relative inline-flex shrink-0 items-center justify-center text-muted-foreground">
       <DatabaseGlassIcon className={className} aria-hidden="true" />

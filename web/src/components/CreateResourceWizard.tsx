@@ -294,7 +294,7 @@ export function CreateResourceWizard({
     ) : selected !== null && isFixedOption(selected) ? (
       <LayersGlassIcon aria-hidden="true" className="size-9" />
     ) : heroEntry?.brand ? (
-      <BrandIcon name={heroEntry.brand} className="size-8" />
+      <BrandIcon name={heroEntry.brand} onLight className="size-8" />
     ) : heroEntry?.flavor ? (
       <span className="text-sm font-semibold" aria-hidden="true">
         {heroEntry.label.slice(0, 2)}

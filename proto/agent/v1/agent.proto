@@ -242,6 +242,18 @@ message OnboardingReport {
   // agent_unix_nano is the agent's wall clock when the report was built.
   int64 agent_unix_nano = 17;
   bool metadata_disabled = 18;
+  // host_platform is "synology" or empty; self-reported, never grants trust.
+  string host_platform = 19;
+  string host_platform_version = 20;
+  string host_platform_confidence = 21;
+  string host_platform_source = 22;
+  // The docker_* capability fields are only meaningful when docker_info_ok.
+  bool docker_info_ok = 23;
+  bool docker_cpu_quota = 24;
+  bool docker_pids_limit = 25;
+  string docker_cgroup_version = 26;
+  string docker_storage_driver = 27;
+  string docker_root_dir = 28;
 }
 
 // RenewalReport describes the agent's renewal schedule and last failure.

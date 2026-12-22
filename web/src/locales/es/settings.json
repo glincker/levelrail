@@ -1977,6 +1977,19 @@
       "sshOnly": "Equipo SSH por revisar, no se vieron recursos compartidos.",
       "addShare": "Añadir recurso",
       "addNode": "Añadir como nodo"
+    },
+    "table": {
+      "name": "Nombre",
+      "protocol": "Protocolo",
+      "remote": "Remoto",
+      "added": "Añadido"
+    },
+    "test": {
+      "button": "Probar",
+      "running": "Probando...",
+      "mounted": "\"{{name}}\" se montó en el servidor.",
+      "reachable": "\"{{name}}\" responde, pero no se probaron la ruta ni el inicio de sesión.",
+      "failed": "\"{{name}}\" no superó la prueba."
     }
   },
   "doctorPage": {

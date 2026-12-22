@@ -745,7 +745,10 @@
       "dockerDown": "Docker is unreachable. Deploys and restarts will fail.",
       "viewNode": "View node",
       "diskFull": "Disk almost full.",
-      "diskFullDetail": "Disk almost full, {{detail}}."
+      "diskFullDetail": "Disk almost full, {{detail}}.",
+      "more_one": "{{count}} more",
+      "more_other": "{{count}} more",
+      "fewer": "Show less"
     },
     "notifications": {
       "title": "Notifications",

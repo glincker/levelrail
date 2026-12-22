@@ -1206,8 +1206,20 @@ type OnboardingReport struct {
 	// agent_unix_nano is the agent's wall clock when the report was built.
 	AgentUnixNano    int64 `protobuf:"varint,17,opt,name=agent_unix_nano,json=agentUnixNano,proto3" json:"agent_unix_nano,omitempty"`
 	MetadataDisabled bool  `protobuf:"varint,18,opt,name=metadata_disabled,json=metadataDisabled,proto3" json:"metadata_disabled,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// host_platform is "synology" or empty; self-reported, never grants trust.
+	HostPlatform           string `protobuf:"bytes,19,opt,name=host_platform,json=hostPlatform,proto3" json:"host_platform,omitempty"`
+	HostPlatformVersion    string `protobuf:"bytes,20,opt,name=host_platform_version,json=hostPlatformVersion,proto3" json:"host_platform_version,omitempty"`
+	HostPlatformConfidence string `protobuf:"bytes,21,opt,name=host_platform_confidence,json=hostPlatformConfidence,proto3" json:"host_platform_confidence,omitempty"`
+	HostPlatformSource     string `protobuf:"bytes,22,opt,name=host_platform_source,json=hostPlatformSource,proto3" json:"host_platform_source,omitempty"`
+	// The docker_* capability fields are only meaningful when docker_info_ok.
+	DockerInfoOk        bool   `protobuf:"varint,23,opt,name=docker_info_ok,json=dockerInfoOk,proto3" json:"docker_info_ok,omitempty"`
+	DockerCpuQuota      bool   `protobuf:"varint,24,opt,name=docker_cpu_quota,json=dockerCpuQuota,proto3" json:"docker_cpu_quota,omitempty"`
+	DockerPidsLimit     bool   `protobuf:"varint,25,opt,name=docker_pids_limit,json=dockerPidsLimit,proto3" json:"docker_pids_limit,omitempty"`
+	DockerCgroupVersion string `protobuf:"bytes,26,opt,name=docker_cgroup_version,json=dockerCgroupVersion,proto3" json:"docker_cgroup_version,omitempty"`
+	DockerStorageDriver string `protobuf:"bytes,27,opt,name=docker_storage_driver,json=dockerStorageDriver,proto3" json:"docker_storage_driver,omitempty"`
+	DockerRootDir       string `protobuf:"bytes,28,opt,name=docker_root_dir,json=dockerRootDir,proto3" json:"docker_root_dir,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *OnboardingReport) Reset() {
@@ -1364,6 +1376,76 @@ func (x *OnboardingReport) GetMetadataDisabled() bool {
 		return x.MetadataDisabled
 	}
 	return false
+}
+
+func (x *OnboardingReport) GetHostPlatform() string {
+	if x != nil {
+		return x.HostPlatform
+	}
+	return ""
+}
+
+func (x *OnboardingReport) GetHostPlatformVersion() string {
+	if x != nil {
+		return x.HostPlatformVersion
+	}
+	return ""
+}
+
+func (x *OnboardingReport) GetHostPlatformConfidence() string {
+	if x != nil {
+		return x.HostPlatformConfidence
+	}
+	return ""
+}
+
+func (x *OnboardingReport) GetHostPlatformSource() string {
+	if x != nil {
+		return x.HostPlatformSource
+	}
+	return ""
+}
+
+func (x *OnboardingReport) GetDockerInfoOk() bool {
+	if x != nil {
+		return x.DockerInfoOk
+	}
+	return false
+}
+
+func (x *OnboardingReport) GetDockerCpuQuota() bool {
+	if x != nil {
+		return x.DockerCpuQuota
+	}
+	return false
+}
+
+func (x *OnboardingReport) GetDockerPidsLimit() bool {
+	if x != nil {
+		return x.DockerPidsLimit
+	}
+	return false
+}
+
+func (x *OnboardingReport) GetDockerCgroupVersion() string {
+	if x != nil {
+		return x.DockerCgroupVersion
+	}
+	return ""
+}
+
+func (x *OnboardingReport) GetDockerStorageDriver() string {
+	if x != nil {
+		return x.DockerStorageDriver
+	}
+	return ""
+}
+
+func (x *OnboardingReport) GetDockerRootDir() string {
+	if x != nil {
+		return x.DockerRootDir
+	}
+	return ""
 }
 
 // RenewalReport describes the agent's renewal schedule and last failure.
@@ -10613,7 +10695,7 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"\n" +
 	"onboarding\x18\f \x01(\v2$.levelrail.agent.v1.OnboardingReportH\x00R\n" +
 	"onboardingB\t\n" +
-	"\apayload\"\x95\x05\n" +
+	"\apayload\"\xe6\b\n" +
 	"\x10OnboardingReport\x12%\n" +
 	"\x0ecloud_provider\x18\x01 \x01(\tR\rcloudProvider\x12!\n" +
 	"\fcloud_region\x18\x02 \x01(\tR\vcloudRegion\x12\x1d\n" +
@@ -10634,7 +10716,17 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"\x10disk_total_bytes\x18\x0f \x01(\x04R\x0ediskTotalBytes\x12&\n" +
 	"\x0fdisk_free_bytes\x18\x10 \x01(\x04R\rdiskFreeBytes\x12&\n" +
 	"\x0fagent_unix_nano\x18\x11 \x01(\x03R\ragentUnixNano\x12+\n" +
-	"\x11metadata_disabled\x18\x12 \x01(\bR\x10metadataDisabled\"\xa3\x02\n" +
+	"\x11metadata_disabled\x18\x12 \x01(\bR\x10metadataDisabled\x12#\n" +
+	"\rhost_platform\x18\x13 \x01(\tR\fhostPlatform\x122\n" +
+	"\x15host_platform_version\x18\x14 \x01(\tR\x13hostPlatformVersion\x128\n" +
+	"\x18host_platform_confidence\x18\x15 \x01(\tR\x16hostPlatformConfidence\x120\n" +
+	"\x14host_platform_source\x18\x16 \x01(\tR\x12hostPlatformSource\x12$\n" +
+	"\x0edocker_info_ok\x18\x17 \x01(\bR\fdockerInfoOk\x12(\n" +
+	"\x10docker_cpu_quota\x18\x18 \x01(\bR\x0edockerCpuQuota\x12*\n" +
+	"\x11docker_pids_limit\x18\x19 \x01(\bR\x0fdockerPidsLimit\x122\n" +
+	"\x15docker_cgroup_version\x18\x1a \x01(\tR\x13dockerCgroupVersion\x122\n" +
+	"\x15docker_storage_driver\x18\x1b \x01(\tR\x13dockerStorageDriver\x12&\n" +
+	"\x0fdocker_root_dir\x18\x1c \x01(\tR\rdockerRootDir\"\xa3\x02\n" +
 	"\rRenewalReport\x12>\n" +
 	"\rnext_renew_at\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\vnextRenewAt\x12\x1d\n" +
 	"\n" +

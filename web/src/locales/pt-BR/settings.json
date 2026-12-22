@@ -2234,6 +2234,19 @@
       "sshOnly": "Host SSH para conferir, nenhum compartilhamento visto.",
       "addShare": "Adicionar compartilhamento",
       "addNode": "Adicionar como nó"
+    },
+    "table": {
+      "name": "Nome",
+      "protocol": "Protocolo",
+      "remote": "Remoto",
+      "added": "Adicionado"
+    },
+    "test": {
+      "button": "Testar",
+      "running": "Testando...",
+      "mounted": "\"{{name}}\" foi montado no servidor.",
+      "reachable": "\"{{name}}\" responde, mas o caminho e o login não foram testados.",
+      "failed": "\"{{name}}\" falhou no teste."
     }
   },
   "organizationsPage": {

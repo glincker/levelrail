@@ -752,7 +752,11 @@
       "dockerDown": "O Docker está inacessível. Deploys e reinícios vão falhar.",
       "viewNode": "Ver node",
       "diskFull": "Disco quase cheio.",
-      "diskFullDetail": "Disco quase cheio, {{detail}}."
+      "diskFullDetail": "Disco quase cheio, {{detail}}.",
+      "more_one": "Mais {{count}}",
+      "more_many": "Mais {{count}}",
+      "more_other": "Mais {{count}}",
+      "fewer": "Mostrar menos"
     },
     "notifications": {
       "title": "Notificações",

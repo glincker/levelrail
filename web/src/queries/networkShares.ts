@@ -156,18 +156,23 @@ export function useDeleteNetworkShare() {
   })
 }
 
-// POST /api/v1/network-shares/{id}/test (handleTestNetworkShare): dials
-// the share's host on its protocol's standard port. 204 on success, 502
-// with a specific reason on failure, the same shape
-// testRegistryCredential already establishes for its own on-demand
-// verification.
-export async function testNetworkShare(id: string): Promise<void> {
+export interface ShareTestResult {
+  // false: only the port answered, the path and sign in were not tried.
+  mounted: boolean
+}
+
+// POST /api/v1/network-shares/{id}/test: mounts the share on the server and
+// removes it again. 204 means only reachability could be checked.
+export async function testNetworkShare(id: string): Promise<ShareTestResult> {
   const res = await fetch(
     `/api/v1/network-shares/${encodeURIComponent(id)}/test`,
     { method: 'POST' },
   )
   if (res.status === 204) {
-    return
+    return { mounted: false }
+  }
+  if (res.ok) {
+    return (await res.json()) as ShareTestResult
   }
   throw new ApiError(
     res.status,
@@ -176,7 +181,7 @@ export async function testNetworkShare(id: string): Promise<void> {
 }
 
 export function useTestNetworkShare() {
-  return useMutation<void, ApiError, string>({
+  return useMutation<ShareTestResult, ApiError, string>({
     mutationFn: testNetworkShare,
   })
 }

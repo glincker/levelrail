@@ -49,7 +49,9 @@ export function StuckPanel({
   if (!data || data.ready) {
     return null
   }
-  const open = override ?? (defaultOpen && data.stuck)
+  const classified = data.causes.some((c) => c.cause_kind)
+  const failing = classified || data.causes.some((c) => c.code === 'CRASHLOOP')
+  const open = override ?? (defaultOpen && (data.stuck || failing))
   return (
     <section
       className="rounded-lg border border-border p-3 text-sm"
@@ -93,7 +95,9 @@ export function StuckPanel({
               />
             ))
           )}
-          {kind === 'database' ? <DatabaseCrashOutput name={name} /> : null}
+          {kind === 'database' ? (
+            <DatabaseCrashOutput name={name} classified={classified} />
+          ) : null}
           {data.timeline.length > 0 ? (
             <div>
               <p className="text-xs font-medium text-muted-foreground">
@@ -118,10 +122,20 @@ export function StuckPanel({
   )
 }
 
-function DatabaseCrashOutput({ name }: { name: string }) {
+function DatabaseCrashOutput({
+  name,
+  classified,
+}: {
+  name: string
+  classified: boolean
+}) {
   const { data } = useDatabaseProvision(name)
   if (!data?.failure) return null
-  return <ContainerOutput failure={data.failure} />
+  // The cause card above already states the classified reason.
+  const failure = classified
+    ? { ...data.failure, cause: undefined }
+    : data.failure
+  return <ContainerOutput failure={failure} />
 }
 
 export function CauseCard({
@@ -138,10 +152,22 @@ export function CauseCard({
   invalidateKey: readonly string[]
 }) {
   const { t } = useTranslation('fixit')
+  const { t: tdb } = useTranslation('databases')
+  const kind = cause.cause_kind
+  const title = kind
+    ? tdb(`provision.cause.${kind}.title` as 'provision.title', {
+        defaultValue: cause.title,
+      })
+    : cause.title
+  const explanation = kind
+    ? tdb(`provision.cause.${kind}.hint` as 'provision.title', {
+        defaultValue: cause.explanation,
+      })
+    : cause.explanation
   return (
     <div className="rounded-lg border border-border p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <p className="font-medium text-foreground">{cause.title}</p>
+        <p className="font-medium text-foreground">{title}</p>
         <Badge
           variant={cause.confidence === 'high' ? 'destructive' : 'warning'}
         >
@@ -150,7 +176,7 @@ export function CauseCard({
             : t('stuck.confidenceMedium')}
         </Badge>
       </div>
-      <p className="mt-1 text-muted-foreground">{cause.explanation}</p>
+      <p className="mt-1 text-muted-foreground">{explanation}</p>
       {cause.evidence.length > 0 ? (
         <ul className="mt-2 space-y-1" aria-label={t('stuck.evidence')}>
           {cause.evidence.map((e) => (

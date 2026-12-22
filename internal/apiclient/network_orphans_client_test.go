@@ -40,7 +40,7 @@ func TestClient_NetworkSharesTopologyAndOrphans(t *testing.T) {
 		{"get", http.MethodGet, "/api/v1/network-shares/s1", func() error { _, e := c.GetNetworkShare(ctx, "s1"); return e }},
 		{"update", http.MethodPut, "/api/v1/network-shares/s1", func() error { _, e := c.UpdateNetworkShare(ctx, "s1", UpdateNetworkShareRequest{}); return e }},
 		{"delete", http.MethodDelete, "/api/v1/network-shares/s1", func() error { return c.DeleteNetworkShare(ctx, "s1") }},
-		{"test", http.MethodPost, "/api/v1/network-shares/s1/test", func() error { return c.TestNetworkShare(ctx, "s1") }},
+		{"test", http.MethodPost, "/api/v1/network-shares/s1/test", func() error { _, err := c.TestNetworkShare(ctx, "s1"); return err }},
 		{"topology", http.MethodGet, "/api/v1/network/topology", func() error { _, e := c.GetNetworkTopology(ctx); return e }},
 		{"proxy", http.MethodGet, "/api/v1/network/proxy", func() error { _, e := c.GetNetworkProxyStatus(ctx); return e }},
 		{"project topology", http.MethodGet, "/api/v1/projects/p1/topology", func() error { _, e := c.GetProjectTopology(ctx, "p1"); return e }},

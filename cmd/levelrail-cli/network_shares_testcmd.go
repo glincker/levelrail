@@ -6,7 +6,6 @@ import (
 	"io"
 )
 
-// Checks reachability only, not authentication: a closed port fails any mount regardless of credentials.
 func runNetworkSharesTest(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "network-shares test", "print {\"ok\": true} as JSON to stdout on success and nothing else", stderr)
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, networkSharesTestUsage(prog)) }
@@ -23,12 +22,17 @@ func runNetworkSharesTest(prog string, args []string, stdout, stderr io.Writer, 
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
 
-	if err := client.TestNetworkShare(context.Background(), id); err != nil {
+	mounted, err := client.TestNetworkShare(context.Background(), id)
+	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("test network share %q: %w", id, err))
 	}
 
-	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"ok": true}, func() {
-		_, _ = fmt.Fprintf(stdout, "network share %q is reachable\n", id)
+	if err := renderResult(stdout, of.Format, of.Query, map[string]bool{"ok": true, "mounted": mounted}, func() {
+		if mounted {
+			_, _ = fmt.Fprintf(stdout, "network share %q mounted\n", id)
+			return
+		}
+		_, _ = fmt.Fprintf(stdout, "network share %q is reachable, the path and sign in were not checked\n", id)
 	}); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
 		return exitCodeForError(err)
@@ -40,9 +44,10 @@ func networkSharesTestUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
   %[1]s network-shares test <id> [flags]
 
-Dials a connected network share's host on its protocol's standard port
-(NFS 2049, CIFS 445) to confirm it is reachable, before anyone attaches
-it to an app's volume. Does not check credentials.
+Mounts the share on the control plane's node and removes it again, so a
+wrong path, NFS rule or password shows before an app depends on it. With a
+read only token, or where no mount can be tried, it only checks that the
+host answers on its port (NFS 2049, CIFS 445).
 
 Flags:
   --token string          API token (default: %[2]s env var, then the credentials file)

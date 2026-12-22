@@ -34,6 +34,23 @@ type NodeDetectedDomain struct {
 	MetadataDisabled bool   `json:"metadata_disabled,omitempty"`
 }
 
+// NodeHostPlatform mirrors internal/nodepreflight.HostPlatform.
+type NodeHostPlatform struct {
+	Kind       string `json:"kind"`
+	Version    string `json:"version,omitempty"`
+	Confidence string `json:"confidence"`
+	Source     string `json:"source"`
+}
+
+// NodeDockerCapabilities mirrors internal/nodepreflight.DockerCapabilities.
+type NodeDockerCapabilities struct {
+	CPUQuota      bool   `json:"cpu_quota"`
+	PidsLimit     bool   `json:"pids_limit"`
+	CgroupVersion string `json:"cgroup_version,omitempty"`
+	StorageDriver string `json:"storage_driver,omitempty"`
+	RootDir       string `json:"root_dir,omitempty"`
+}
+
 // NodeOnboarding mirrors internal/api's nodeOnboardingResponse.
 type NodeOnboarding struct {
 	NodeID     string               `json:"node_id"`
@@ -45,6 +62,9 @@ type NodeOnboarding struct {
 	Domain     NodeDetectedDomain   `json:"domain"`
 	Checks     []NodePreflightCheck `json:"checks"`
 	Summary    NodePreflightSummary `json:"summary"`
+
+	HostPlatform       *NodeHostPlatform       `json:"host_platform,omitempty"`
+	DockerCapabilities *NodeDockerCapabilities `json:"docker_capabilities,omitempty"`
 }
 
 // Done reports whether the node reported facts, so the preflight is final.

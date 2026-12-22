@@ -2200,6 +2200,19 @@
       "sshOnly": "SSH host to check, no file shares seen.",
       "addShare": "Add share",
       "addNode": "Add as node"
+    },
+    "table": {
+      "name": "Name",
+      "protocol": "Protocol",
+      "remote": "Remote",
+      "added": "Added"
+    },
+    "test": {
+      "button": "Test",
+      "running": "Testing...",
+      "mounted": "\"{{name}}\" mounted on the server.",
+      "reachable": "\"{{name}}\" answers, but the path and sign in were not tried.",
+      "failed": "\"{{name}}\" failed the test."
     }
   },
   "organizationsPage": {

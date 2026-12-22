@@ -765,7 +765,12 @@
       "dockerDown": "Docker недоступен. Деплои и перезапуски будут завершаться ошибкой.",
       "viewNode": "Показать узел",
       "diskFull": "Диск почти заполнен.",
-      "diskFullDetail": "Диск почти заполнен, {{detail}}."
+      "diskFullDetail": "Диск почти заполнен, {{detail}}.",
+      "more_one": "Ещё {{count}}",
+      "more_few": "Ещё {{count}}",
+      "more_many": "Ещё {{count}}",
+      "more_other": "Ещё {{count}}",
+      "fewer": "Свернуть"
     },
     "notifications": {
       "title": "Уведомления",

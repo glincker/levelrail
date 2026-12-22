@@ -7,9 +7,8 @@ import {
 } from '@/components/ui/responsive-table'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { toast } from '@/components/ui/toast'
 import { DeleteNetworkShareDialog } from './DeleteNetworkShareDialog'
-import { useTestNetworkShare } from '../queries/networkShares'
+import { useShareTest } from './networkShares/useShareTest'
 import type { NetworkShare } from '../types/networkShare'
 import { formatDateTime } from '@/lib/formatDate'
 
@@ -24,33 +23,24 @@ function remoteAddress(share: NetworkShare): string {
 }
 
 function TestButton({ share }: { share: NetworkShare }) {
-  const testShare = useTestNetworkShare()
+  const { t } = useTranslation('settings')
+  const test = useShareTest()
   return (
     <Button
       type="button"
       variant="outline"
       size="sm"
-      disabled={testShare.isPending}
+      disabled={test.isPending}
       onClick={() => {
-        testShare.mutate(share.id, {
-          onSuccess: () => {
-            toast.add({
-              title: `"${share.name}" is reachable.`,
-              type: 'success',
-            })
-          },
-          onError: (error) => {
-            toast.add({
-              title: `"${share.name}" is not reachable.`,
-              description: error.message,
-              type: 'error',
-            })
-          },
-        })
+        test.run(share.id, share.name)
       }}
     >
       <PlugGlassIcon className="size-5" aria-hidden="true" />
-      {testShare.isPending ? 'Testing...' : 'Test connection'}
+      {t(
+        test.isPending
+          ? 'networkSharesPage.test.running'
+          : 'networkSharesPage.test.button',
+      )}
     </Button>
   )
 }
@@ -61,11 +51,12 @@ function TestButton({ share }: { share: NetworkShare }) {
 // RegistryCredentialTable draws for its own resource.
 export function NetworkShareTable({ shares }: { shares: NetworkShare[] }) {
   const { t } = useTranslation('common')
+  const { t: ts } = useTranslation('settings')
   const columns = useMemo<ResponsiveColumn<NetworkShare>[]>(
     () => [
       {
         id: 'name',
-        header: 'Name',
+        header: ts('networkSharesPage.table.name'),
         primary: true,
         cell: (s) => (
           <span className="font-medium text-foreground">{s.name}</span>
@@ -73,7 +64,7 @@ export function NetworkShareTable({ shares }: { shares: NetworkShare[] }) {
       },
       {
         id: 'protocol',
-        header: 'Protocol',
+        header: ts('networkSharesPage.table.protocol'),
         priority: 2,
         cell: (s) => (
           <Badge variant="outline" className="uppercase">
@@ -83,7 +74,7 @@ export function NetworkShareTable({ shares }: { shares: NetworkShare[] }) {
       },
       {
         id: 'remote',
-        header: 'Remote',
+        header: ts('networkSharesPage.table.remote'),
         cell: (s) => (
           <span className="font-mono break-all text-muted-foreground">
             {remoteAddress(s)}
@@ -92,7 +83,7 @@ export function NetworkShareTable({ shares }: { shares: NetworkShare[] }) {
       },
       {
         id: 'added',
-        header: 'Added',
+        header: ts('networkSharesPage.table.added'),
         priority: 3,
         cell: (s) => (
           <span className="text-muted-foreground">
@@ -101,7 +92,7 @@ export function NetworkShareTable({ shares }: { shares: NetworkShare[] }) {
         ),
       },
     ],
-    [],
+    [ts],
   )
 
   return (

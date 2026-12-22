@@ -23,7 +23,7 @@ export function DomainsEmptyState({
       cliArgs={DOMAINS_CLI_ARGS}
       helpPath="/domains-and-ingress"
       action={
-        <Button size="sm" onClick={onAdd}>
+        <Button size="sm" variant="link" onClick={onAdd}>
           <PlusGlassIcon size="1.4em" aria-hidden="true" />
           {t('guided.domains.action')}
         </Button>

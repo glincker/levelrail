@@ -56,6 +56,12 @@ If `DOCKER_GID` is unset, the compose file falls back to `999`, the common defau
 
 The image ships a Docker `HEALTHCHECK` (`levelrail healthcheck --ready`, a GET against its own [`/readyz`](/troubleshooting#readiness-readyz)), so `docker ps` and `docker compose ps` show a real health status without extra compose config. Distroless has no shell or `curl`/`wget`, which is why this is a dedicated subcommand on the binary itself rather than a shell one-liner.
 
+## Serving apps requires host networking
+
+The ingress forwards requests to apps on `127.0.0.1:<published port>`. In a bridge-networked container that address is the container itself, not the host, so the `docker run` and compose examples above are not enough to serve apps. On a Linux host, run the control plane with host networking: `--network host` for `docker run`, or `network_mode: host` in compose (remove `ports:`).
+
+With host networking no port mapping limits the dashboard, so set `APP_HTTP_ADDR=127.0.0.1:8080` (the image default `:8080` listens on every interface).
+
 <Warning>
 Granting access to `/var/run/docker.sock` allows this container to control every other container on the host, including starting privileged ones. This is the same trust level that `install.sh`'s systemd install already uses, because that's what's required to manage containers on your behalf (see [Architecture](/architecture)). Only run this image on a host you already trust with that level of access.
 </Warning>

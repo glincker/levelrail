@@ -851,7 +851,8 @@
         "two": "为专用用户授予读写权限。",
         "three": "将其注册为网络共享，然后测试。"
       }
-    }
+    },
+    "shareMounted": "共享已挂载：路径和登录均正常。"
   },
   "sqliteCopies": {
     "title": "SQLite 数据库",

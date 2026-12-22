@@ -149,15 +149,17 @@ function DomainsPage() {
 
   const { httpsOff } = usePlatformStatus()
   const noDomains = domains.length === 0
+  const [attachOpen, setAttachOpen] = useState(false)
+  // With no domain yet, every link opens the banner's dialog.
+  const openAdd = () => {
+    if (noDomains) setAttachOpen(true)
+    else setAddOpen(true)
+  }
   // With domains, the table comes first and setup guidance follows it.
   const access = (
     <Fragment key="access">
       <AccessSuggestionBanner />
-      <AccessPanel
-        onAdd={() => {
-          setAddOpen(true)
-        }}
-      />
+      <AccessPanel onAdd={openAdd} hideAdd={noDomains} />
     </Fragment>
   )
   const table = (
@@ -195,12 +197,7 @@ function DomainsPage() {
   const emptyStates = (
     <Fragment key="empty">
       {noDomains && apps.length > 0 ? (
-        <DomainsEmptyState
-          total={domains.length}
-          onAdd={() => {
-            setAddOpen(true)
-          }}
-        />
+        <DomainsEmptyState total={domains.length} onAdd={openAdd} />
       ) : null}
 
       {noDomains && apps.length === 0 ? (
@@ -208,9 +205,7 @@ function DomainsPage() {
           appCount={apps.length}
           domainCount={domains.length}
           httpsOff={httpsOff}
-          onAdd={() => {
-            setAddOpen(true)
-          }}
+          onAdd={openAdd}
         />
       ) : null}
     </Fragment>
@@ -253,7 +248,11 @@ function DomainsPage() {
                     {t('banner.noAppsAction')}
                   </Button>
                 ) : null}
-                <DomainAttachButton />
+                <DomainAttachButton
+                  variant="default"
+                  open={attachOpen}
+                  onOpenChange={setAttachOpen}
+                />
                 <HelpLink
                   path="/domains-and-ingress"
                   label={t('page.helpLabel')}

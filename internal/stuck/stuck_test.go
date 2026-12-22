@@ -59,3 +59,15 @@ func TestExplain(t *testing.T) {
 		})
 	}
 }
+
+func TestExplainUsesClassifiedCrashCause(t *testing.T) {
+	rep := Explain(Input{
+		Kind: KindDatabase, Name: "shop-db",
+		Conditions: []Condition{{Type: "Ready", Status: "False", Reason: "NotAcceptingConnections"}},
+		Ctx:        Context{CrashCause: &CrashCause{Kind: "bad_volume", Hint: "restore it", FixLabel: "Restore", FixHref: "/databases/shop-db/settings"}},
+	})
+	if len(rep.Causes) == 0 || rep.Causes[0].Code != CauseCrashloop || rep.Causes[0].CauseKind != "bad_volume" ||
+		rep.Causes[0].Explanation != "restore it" || rep.Causes[0].Actions[0].Href == "" {
+		t.Fatalf("causes = %+v", rep.Causes)
+	}
+}

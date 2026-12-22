@@ -847,7 +847,8 @@
         "two": "Einem eigenen Benutzer Lese- und Schreibzugriff geben.",
         "three": "Als Netzwerkfreigabe registrieren und dann testen."
       }
-    }
+    },
+    "shareMounted": "Die Freigabe wurde eingebunden: Pfad und Anmeldung funktionieren."
   },
   "sqliteCopies": {
     "title": "SQLite-Datenbank",

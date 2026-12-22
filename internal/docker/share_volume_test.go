@@ -28,3 +28,10 @@ func TestEnsureShareVolumeUnreachableNAS(t *testing.T) {
 		t.Fatalf("err = %v", err)
 	}
 }
+
+func TestRedactMountSecretsPasswordWithSpaces(t *testing.T) {
+	got := RedactMountSecrets("mount: data: username=u,password=p@ss,, hunter two,addr=nas,vers=3.0: permission denied")
+	if strings.Contains(got, "hunter") || !strings.Contains(got, "password=***,addr=nas") || !strings.Contains(got, "permission denied") {
+		t.Fatalf("RedactMountSecrets() = %q", got)
+	}
+}

@@ -13,6 +13,21 @@ import { certExpiryLabel } from './certStatus'
 import { formatAge, formatBytes } from './format'
 import { nodeAgentAttentionItems } from './nodeAgentAttention'
 
+// A database health row opens the database itself, not the system page.
+function doctorTarget(
+  check: Pick<DoctorCheck, 'code' | 'resources'>,
+): AttentionTarget {
+  const names = check.resources ?? []
+  if (check.code !== 'database_alerts' || names.length === 0) {
+    return { kind: 'system' }
+  }
+  const only = names.length === 1 ? names[0] : undefined
+  return {
+    kind: 'path',
+    to: only ? `/databases/${encodeURIComponent(only)}` : '/databases',
+  }
+}
+
 /** What the feed reads from a failing app, so the shell can load just that. */
 export type FailingApp = Pick<AppListEntry, 'name' | 'status'>
 
@@ -234,7 +249,7 @@ export function buildAttentionItems({
         title:
           check.status === 'fail' ? `Failed check: ${check.name}` : check.name,
         detail: check.message,
-        target: { kind: 'system' },
+        target: doctorTarget(check),
         class:
           check.class ??
           (check.status === 'fail' ? 'incident' : 'recommendation'),

@@ -2200,6 +2200,19 @@
       "sshOnly": "確認が必要な SSH ホストです。ファイル共有は見つかりません。",
       "addShare": "共有を追加",
       "addNode": "ノードとして追加"
+    },
+    "table": {
+      "name": "名前",
+      "protocol": "プロトコル",
+      "remote": "リモート",
+      "added": "追加日"
+    },
+    "test": {
+      "button": "テスト",
+      "running": "テスト中...",
+      "mounted": "「{{name}}」をサーバーにマウントできました。",
+      "reachable": "「{{name}}」は応答しますが、パスとサインインは確認していません。",
+      "failed": "「{{name}}」のテストに失敗しました。"
     }
   },
   "organizationsPage": {

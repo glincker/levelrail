@@ -6,7 +6,6 @@ import type { RuntimeSetting } from '../../types/runtimeSettings'
 import {
   buildDiskCategories,
   diskHealth,
-  percentFloors,
   safeReclaimableBytes,
 } from './storageData'
 import { normalizeStorageSearch } from './storageTabs'
@@ -52,6 +51,13 @@ const inventory = {
   containers: [{ id: '1', name: 'old', size_bytes: MB }],
 } as unknown as StorageInventory
 
+function pct(low: string, critical: string): RuntimeSetting[] {
+  return [
+    setting('storage.low_free_percent', low),
+    setting('storage.critical_free_percent', critical),
+  ]
+}
+
 describe('diskHealth', () => {
   const settings = [
     setting('disk.low_free_mb', '2048'),
@@ -64,29 +70,27 @@ describe('diskHealth', () => {
       settings: s,
     })
 
-  it('uses the runtime floors', () => {
-    expect(run(5000, settings)).toBe('healthy')
-    expect(run(1000, settings)).toBe('low')
+  it('uses the runtime size floors', () => {
+    expect(run(50_000, settings)).toBe('healthy')
+    expect(run(2000, [...settings, ...pct('1', '1')])).toBe('low')
     expect(run(100, settings)).toBe('critical')
   })
 
-  it('falls back to the live percent settings when MiB floors are missing', () => {
-    const pct = [
-      setting('storage.low_free_percent', '15'),
-      setting('storage.critical_free_percent', '5'),
-    ]
-    expect(run(50_000, pct)).toBe('healthy')
-    expect(run(10_000, pct)).toBe('low')
-    expect(run(1_000, pct)).toBe('critical')
-    expect(run(1_000, undefined)).toBe('healthy')
+  it('takes the worse of the size and percent floors', () => {
+    // Above both size floors, but under 1 percent of the disk.
+    expect(run(5000, [...settings, ...pct('15', '5')])).toBe('low')
+    expect(run(2500, [...settings, ...pct('15', '5')])).toBe('critical')
+  })
+
+  it('uses the percent floors when the size floors are missing', () => {
+    expect(run(50_000, pct('15', '5'))).toBe('healthy')
+    expect(run(10_000, pct('15', '5'))).toBe('low')
+    expect(run(1_000, pct('15', '5'))).toBe('critical')
+    expect(run(1_000, undefined)).toBe('critical')
   })
 
   it('clamps critical percent to the low percent', () => {
-    const s = [
-      setting('storage.low_free_percent', '10'),
-      setting('storage.critical_free_percent', '20'),
-    ]
-    expect(percentFloors(s)).toEqual({ lowPercent: 10, criticalPercent: 10 })
+    expect(run(15_000, pct('10', '20'))).toBe('healthy')
   })
 })
 

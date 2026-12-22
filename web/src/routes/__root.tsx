@@ -27,6 +27,7 @@ import { PreferencesApplier } from '../components/account/PreferencesApplier'
 import { AppearanceSyncApplier } from '../components/account/AppearanceSyncApplier'
 import { BottomTabBar } from '../components/shell/BottomTabBar'
 import { AppHeader } from '../components/shell/AppHeader'
+import { BannerStack } from '../components/shell/BannerStack'
 import { ShellBanner } from '../components/shell/ShellBanner'
 import { MAIN_CONTENT_ID, SkipLink } from '../components/shell/SkipLink'
 import { RouteAnnouncer } from '../components/shell/RouteAnnouncer'
@@ -68,6 +69,11 @@ const NavTabStrip = React.lazy(() =>
   })),
 )
 // The 2FA nudge only matters for accounts without a second factor, so it stays out of first load.
+const InstallCard = React.lazy(() =>
+  import('../components/InstallCard').then((m) => ({
+    default: m.InstallCard,
+  })),
+)
 const TwoFactorNudge = React.lazy(
   () => import('../components/security/TwoFactorNudge'),
 )
@@ -301,9 +307,14 @@ function AppShell() {
         <SidebarInset className="min-h-0">
           <LazyDemoChrome />
           <AppHeader onSearch={openPalette} />
-          <ShellBanner />
+          <BannerStack>
+            <ShellBanner />
+            <React.Suspense fallback={null}>
+              <ShellBanners />
+            </React.Suspense>
+          </BannerStack>
           <React.Suspense fallback={null}>
-            <ShellBanners />
+            <InstallCard />
             <LayoutSync />
             <TwoFactorNudge />
           </React.Suspense>

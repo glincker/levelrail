@@ -747,7 +747,11 @@
       "dockerDown": "Docker est injoignable. Les déploiements et les redémarrages échoueront.",
       "viewNode": "Voir le nœud",
       "diskFull": "Disque presque plein.",
-      "diskFullDetail": "Disque presque plein, {{detail}}."
+      "diskFullDetail": "Disque presque plein, {{detail}}.",
+      "more_one": "{{count}} de plus",
+      "more_many": "{{count}} de plus",
+      "more_other": "{{count}} de plus",
+      "fewer": "Afficher moins"
     },
     "notifications": {
       "title": "Notifications",

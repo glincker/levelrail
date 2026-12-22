@@ -61,6 +61,13 @@ type Condition struct {
 	Since   time.Time `json:"since"`
 }
 
+// CrashCause is a classified crash reason with an optional page that fixes it.
+type CrashCause struct {
+	Kind, Hint string
+	FixLabel   string
+	FixHref    string
+}
+
 // Context is everything beyond the conditions that can explain a stall.
 type Context struct {
 	LastError          string
@@ -70,6 +77,8 @@ type Context struct {
 	DiskDetail         string
 	Crashloop          bool
 	DependencyNotReady string
+	// CrashCause is the classified reason a container stopped, when its output named one.
+	CrashCause *CrashCause
 	// Href maps a destination name (logs, node, environment, registries) to a dashboard path.
 	Href map[string]string
 }
@@ -99,6 +108,8 @@ type Cause struct {
 	Confidence  string   `json:"confidence"`
 	Evidence    []string `json:"evidence"`
 	Actions     []Action `json:"actions"`
+	// CauseKind lets clients translate a classified crash reason.
+	CauseKind string `json:"cause_kind,omitempty"`
 }
 
 // Report is the full explanation.
@@ -248,8 +259,13 @@ var table = []row{
 		code: CauseCrashloop, title: "The container keeps crashing",
 		explanation: "It starts, exits, and is restarted over and over, so it never stays up long enough to be ready.",
 		reasons:     []string{"CrashLoop", "CrashLoopBackOff"},
-		ctxMatch:    func(c Context) (string, bool) { return "crashloop alert is firing", c.Crashloop },
-		actions:     logsRetryRecheck,
+		ctxMatch: func(c Context) (string, bool) {
+			if c.CrashCause != nil {
+				return "classified from the container output: " + c.CrashCause.Kind, true
+			}
+			return "crashloop alert is firing", c.Crashloop
+		},
+		actions: logsRetryRecheck,
 	},
 	{
 		code: CauseExited, title: "The container exited right away",
@@ -365,10 +381,17 @@ func rank(in Input) []Cause {
 		if reasonHit || ctxHit {
 			conf = ConfidenceHigh
 		}
-		causes = append(causes, Cause{
+		cause := Cause{
 			Code: r.code, Title: r.title, Explanation: r.explanation, Confidence: conf,
 			Evidence: dedupe(evidence), Actions: r.actions(in),
-		})
+		}
+		if cc := in.Ctx.CrashCause; cc != nil && r.code == CauseCrashloop {
+			cause.CauseKind, cause.Explanation = cc.Kind, cc.Hint
+			if cc.FixHref != "" {
+				cause.Actions = append([]Action{{Type: ActionLink, Label: cc.FixLabel, Href: cc.FixHref}}, cause.Actions...)
+			}
+		}
+		causes = append(causes, cause)
 	}
 	sort.SliceStable(causes, func(i, j int) bool { return confRank(causes[i].Confidence) > confRank(causes[j].Confidence) })
 	return causes

@@ -53,7 +53,7 @@ export function ConnectionGlyph({
   if (spec?.brand) {
     return (
       <span className="inline-flex size-8 items-center justify-center rounded-md bg-white p-1 text-neutral-900 ring-1 ring-border">
-        <BrandIcon name={spec.brand} className="size-full" />
+        <BrandIcon name={spec.brand} onLight className="size-full" />
       </span>
     )
   }

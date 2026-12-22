@@ -69,6 +69,9 @@ type nodeOnboardingResponse struct {
 	Domain     detectedDomain        `json:"domain"`
 	Checks     []nodepreflight.Check `json:"checks"`
 	Summary    nodepreflight.Summary `json:"summary"`
+	// Both are self-reported by the node: for wording and defaults only.
+	HostPlatform       *nodepreflight.HostPlatform       `json:"host_platform,omitempty"`
+	DockerCapabilities *nodepreflight.DockerCapabilities `json:"docker_capabilities,omitempty"`
 }
 
 // handleGetNodeOnboarding handles GET /api/v1/nodes/{id}/onboarding: the
@@ -105,6 +108,10 @@ func (rt *Router) handleGetNodeOnboarding(w http.ResponseWriter, r *http.Request
 		out.Stale = st.Stale(rt.nodeOnb.now())
 		c := st.Report.Cloud
 		out.Detected = &detectedDomain{Provider: c.Provider, Region: c.Region, Zone: c.Zone, InstanceID: c.InstanceID, Source: c.Source, MetadataDisabled: st.Report.Disabled}
+		if pf := st.Report.Facts.Platform; pf.Kind != "" {
+			out.HostPlatform = &pf
+		}
+		out.DockerCapabilities = st.Report.Facts.Docker
 		out.Checks = nodepreflight.Evaluate(st.Report.Facts, st.ReceivedAt, rt.nodeOnb.cfg)
 		out.Summary = nodepreflight.Summarize(out.Checks)
 		out.Stage = OnboardingStageReady

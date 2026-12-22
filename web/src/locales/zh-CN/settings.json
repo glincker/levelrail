@@ -2200,6 +2200,19 @@
       "sshOnly": "待确认的 SSH 主机，未发现文件共享。",
       "addShare": "添加共享",
       "addNode": "添加为节点"
+    },
+    "table": {
+      "name": "名称",
+      "protocol": "协议",
+      "remote": "远程地址",
+      "added": "添加时间"
+    },
+    "test": {
+      "button": "测试",
+      "running": "正在测试...",
+      "mounted": "“{{name}}”已在服务器上挂载。",
+      "reachable": "“{{name}}”有响应，但未验证路径和登录。",
+      "failed": "“{{name}}”测试失败。"
     }
   },
   "organizationsPage": {

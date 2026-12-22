@@ -862,7 +862,8 @@
         "two": "Da lectura y escritura a un usuario dedicado.",
         "three": "Regístrala como recurso compartido y pruébala."
       }
-    }
+    },
+    "shareMounted": "El recurso se montó: la ruta y el inicio de sesión funcionan."
   },
   "sqliteCopies": {
     "title": "Base de datos SQLite",

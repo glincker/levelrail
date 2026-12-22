@@ -568,7 +568,10 @@
       "dockerDown": "Docker no responde. Los despliegues y reinicios fallarán.",
       "viewNode": "Ver nodo",
       "diskFull": "Disco casi lleno.",
-      "diskFullDetail": "Disco casi lleno, {{detail}}."
+      "diskFullDetail": "Disco casi lleno, {{detail}}.",
+      "more_one": "{{count}} más",
+      "more_other": "{{count}} más",
+      "fewer": "Mostrar menos"
     },
     "notifications": {
       "title": "Notificaciones",

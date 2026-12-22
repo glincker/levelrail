@@ -209,7 +209,7 @@ function GapRow({
         {gap.kind !== 'resource' ? (
           <ServerGlassIcon aria-hidden="true" className="size-5" />
         ) : logos.size > 0 ? (
-          <EngineMark engine={[...logos][0] ?? ''} className="size-5" />
+          <EngineMark engine={[...logos][0] ?? ''} onLight className="size-5" />
         ) : (
           <TemplateLogo
             id={logoIdForImage([...appImages][0] ?? '') ?? ''}

@@ -871,7 +871,8 @@
         "two": "Dê leitura e escrita a um usuário dedicado.",
         "three": "Registre como compartilhamento de rede e teste."
       }
-    }
+    },
+    "shareMounted": "O compartilhamento foi montado: caminho e login funcionam."
   },
   "sqliteCopies": {
     "title": "Banco de dados SQLite",

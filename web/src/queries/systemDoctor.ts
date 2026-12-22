@@ -15,6 +15,8 @@ export interface DoctorCheck {
   message: string
   /** A copy-pasteable shell command that resolves this check, when there is one. */
   fix?: string
+  /** Names of the resources the check is about. */
+  resources?: string[]
   /** Path relative to this instance's docs root (brand.DocsURL), paired with fix. */
   docs_path?: string
   /** Set on a check that is not ok: a broken thing or hardening advice. */

@@ -745,7 +745,10 @@
       "dockerDown": "Docker ist nicht erreichbar. Deployments und Neustarts schlagen fehl.",
       "viewNode": "Knoten ansehen",
       "diskFull": "Datenträger fast voll.",
-      "diskFullDetail": "Datenträger fast voll, {{detail}}."
+      "diskFullDetail": "Datenträger fast voll, {{detail}}.",
+      "more_one": "{{count}} weitere",
+      "more_other": "{{count}} weitere",
+      "fewer": "Weniger anzeigen"
     },
     "notifications": {
       "title": "Benachrichtigungen",

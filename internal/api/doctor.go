@@ -50,6 +50,8 @@ type doctorCheckResource struct {
 	Message string `json:"message"`
 	// Fix is empty when no single command resolves the check, such as a database ping failure.
 	Fix string `json:"fix,omitempty"`
+	// Resources names what the check is about, so a client can link to it.
+	Resources []string `json:"resources,omitempty"`
 	// DocsPath is a path relative to this instance's docs site root
 	// (brand.DocsURL), e.g. "/troubleshooting#clock-skew", surfaced as a
 	// HelpLink alongside Fix. Empty when Fix is empty.

@@ -2211,6 +2211,19 @@
       "sshOnly": "Hôte SSH à vérifier, aucun partage de fichiers détecté.",
       "addShare": "Ajouter le partage",
       "addNode": "Ajouter comme nœud"
+    },
+    "table": {
+      "name": "Nom",
+      "protocol": "Protocole",
+      "remote": "Distant",
+      "added": "Ajouté"
+    },
+    "test": {
+      "button": "Tester",
+      "running": "Test en cours...",
+      "mounted": "\"{{name}}\" a été monté sur le serveur.",
+      "reachable": "\"{{name}}\" répond, mais le chemin et la connexion n'ont pas été testés.",
+      "failed": "\"{{name}}\" a échoué au test."
     }
   },
   "organizationsPage": {

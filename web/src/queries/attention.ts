@@ -13,6 +13,7 @@ import { failingAppsQueryOptions } from './appPages'
 import { certificatesQueryOptions } from './certificates'
 import { nodeListQueryOptions } from './nodes'
 import { assessDiskPressure } from '../lib/diskPressure'
+import { useDiskFloors } from './diskFloors'
 import { failedDeploysQueryOptions } from './failedDeploys'
 import { systemDoctorAttentionQueryOptions } from './systemDoctor'
 import { systemStatusQueryOptions } from './systemStatus'
@@ -56,13 +57,15 @@ export function useAttentionItems() {
   const { t } = useTranslation('attention', { useSuspense: false })
   const now = useNow(NOW_TICK_MS)
 
+  const diskFloors = useDiskFloors()
+
   const base = buildAttentionItems({
     apps: apps.data,
     nodes: nodes.data,
     certs: certs.data,
     doctor: doctor.data,
     failedDeploys: failed.data,
-    disk: status.data ? assessDiskPressure(status.data) : undefined,
+    disk: status.data ? assessDiskPressure(status.data, diskFloors) : undefined,
     updates: updates.data,
   })
   const waiting = buildWaitingItems({

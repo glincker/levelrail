@@ -305,6 +305,8 @@ export interface BrandIconProps extends SVGProps<SVGSVGElement> {
   name: BrandIconName
   /** Single-colour mark that follows currentColor, when the brand has one. */
   mono?: boolean
+  /** The mark sits on a white tile, so it must not be lightened in dark mode. */
+  onLight?: boolean
 }
 
 // Renders a single brand/service logo. Size via a Tailwind `size-*`
@@ -313,13 +315,17 @@ export interface BrandIconProps extends SVGProps<SVGSVGElement> {
 export function BrandIcon({
   name,
   mono = false,
+  onLight = false,
   'aria-hidden': ariaHidden,
   ...props
 }: BrandIconProps) {
   const monoLogo = mono ? MONO_LOGOS[name] : undefined
   const Logo = monoLogo ?? DEFAULT_LOGOS[name]
   // A mono mark already follows the text colour.
-  const className = [props.className, monoLogo ? '' : DARK_MARK_CLASS[name]]
+  const className = [
+    props.className,
+    monoLogo || onLight ? '' : DARK_MARK_CLASS[name],
+  ]
     .filter(Boolean)
     .join(' ')
   // A name from the wire that this build has no mark for renders blank, not a crash.

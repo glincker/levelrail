@@ -13,15 +13,27 @@ const Detach = lazy(() =>
 export function DomainAttachButton({
   appId,
   label,
-}: Readonly<{ appId?: string; label?: string }>) {
+  variant = 'outline',
+  open: controlled,
+  onOpenChange,
+}: Readonly<{
+  appId?: string
+  label?: string
+  variant?: 'default' | 'outline'
+  /** Set both when other links on the page open the same dialog. */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+}>) {
   const { t } = useTranslation('domainAttach')
-  const [open, setOpen] = useState(false)
+  const [own, setOwn] = useState(false)
+  const open = controlled ?? own
+  const setOpen = onOpenChange ?? setOwn
   return (
     <>
       <Button
         type="button"
         size="sm"
-        variant="outline"
+        variant={variant}
         onClick={() => setOpen(true)}
       >
         {label ?? t('add')}

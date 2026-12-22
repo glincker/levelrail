@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { isInsecureRemoteConnection } from '../../lib/connection'
+import { useDiskFloors } from '../../queries/diskFloors'
 import { certificatesQueryOptions } from '../../queries/certificates'
 import { nodeListQueryOptions } from '../../queries/nodes'
 import { systemDoctorAttentionQueryOptions } from '../../queries/systemDoctor'
@@ -16,7 +17,9 @@ export function usePlatformIssues(): PlatformIssue[] {
   const nodes = useQuery({ ...nodeListQueryOptions(), ...opts })
   const certs = useQuery({ ...certificatesQueryOptions(), ...opts })
   const doctor = useQuery({ ...systemDoctorAttentionQueryOptions(), ...opts })
+  const diskFloors = useDiskFloors()
   return derivePlatformIssues({
+    diskFloors,
     status: status.data,
     nodes: nodes.data,
     certs: certs.data,

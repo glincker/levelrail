@@ -37,9 +37,7 @@ function Bar({
       <span aria-hidden="true" className="[&_svg]:size-5">
         {icon}
       </span>
-      <span className="min-w-0 truncate font-medium md:break-words md:whitespace-normal">
-        {children}
-      </span>
+      <span className="min-w-0 font-medium break-words">{children}</span>
       {action}
       <Button
         type="button"

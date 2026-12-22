@@ -63,10 +63,10 @@ export function DomainsFirstRun({
             <Button
               type="button"
               size="sm"
-              variant={step.current ? 'default' : 'outline'}
+              variant="link"
               disabled={appCount === 0}
               onClick={onAdd}
-              className="mt-auto w-fit"
+              className="mt-auto w-fit px-0"
             >
               <PlusGlassIcon size="1.4em" />
               {t('firstRun.domain.action')}

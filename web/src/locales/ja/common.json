@@ -745,7 +745,9 @@
       "dockerDown": "Dockerに接続できません。デプロイと再起動は失敗します。",
       "viewNode": "ノードを表示",
       "diskFull": "ディスクがほぼ満杯です。",
-      "diskFullDetail": "ディスクがほぼ満杯です。{{detail}}。"
+      "diskFullDetail": "ディスクがほぼ満杯です。{{detail}}。",
+      "more_other": "ほか {{count}} 件",
+      "fewer": "閉じる"
     },
     "notifications": {
       "title": "通知",
