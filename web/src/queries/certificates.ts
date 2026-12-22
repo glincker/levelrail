@@ -6,7 +6,7 @@
 // ordinary suspense query, requires a session, primed by the settings/
 // general route's own loader.
 
-import { queryOptions, useSuspenseQuery } from '@tanstack/react-query'
+import { queryOptions, useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type { AcmeFailure, TlsOwner } from './domainCheck'
 
@@ -95,6 +95,11 @@ export function certificatesQueryOptions() {
     queryFn: fetchCertificates,
     staleTime: 60_000,
   })
+}
+
+// For optional decoration: a failed fetch must not take the page down.
+export function useOptionalCertificates() {
+  return useQuery(certificatesQueryOptions())
 }
 
 export function useCertificates() {

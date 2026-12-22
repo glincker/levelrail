@@ -357,6 +357,17 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     sidebar: true,
   },
   {
+    id: 'fleet-map',
+    path: '/map',
+    area: 'infrastructure',
+    titleKey: 'shell.nav.fleet-map',
+    icon: 'Globe',
+    helpPath: null,
+    gated: 'canvas',
+    palette: true,
+    sidebar: false,
+  },
+  {
     id: 'clusters',
     path: '/clusters',
     area: 'infrastructure',

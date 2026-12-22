@@ -653,6 +653,7 @@
       "deployments": "Déploiements",
       "schedules": "Planifications",
       "fleet": "Parc",
+      "fleet-map": "Carte du parc",
       "oncall": "Astreinte",
       "projects": "Projets",
       "templates": "Modèles",

@@ -1,0 +1,4 @@
+{
+  "server": "Server",
+  "allOnOne": "Alle {{n}} Kopien laufen auf einem Server. Fällt dieser Server aus, fällt auch die App aus."
+}

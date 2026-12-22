@@ -37,6 +37,7 @@ import { ProjectGroupsDialog } from '../projectGroups/ProjectGroupsDialog'
 import { dayBuckets, healthOf, type BoardData } from './boardData'
 import { DeployActivity } from './DeployActivity'
 import { MiniMap } from './MiniMap'
+import { ProjectPlacement } from './ProjectPlacement'
 import { useInViewOnce } from './useInViewOnce'
 import { summarize, useWallTopology } from './wallTopology'
 
@@ -212,6 +213,7 @@ export function ProjectWallCard({
             <ProjectHealthLine projectId={project.id} />
           ) : null}
         </div>
+        <ProjectPlacement projectId={project.id} data={data} />
         <ProjectGroupFolders groups={groups} />
       </div>
       {data.deploysReady ? (

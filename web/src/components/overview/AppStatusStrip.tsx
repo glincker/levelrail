@@ -130,7 +130,7 @@ export function AppStatusStrip({
                   <Link
                     to="/apps/$name/health"
                     params={{ name: app.name }}
-                    className="text-primary underline underline-offset-2"
+                    className="font-medium text-primary hover:underline focus-visible:underline"
                   >
                     {t('status.health.add')}
                   </Link>

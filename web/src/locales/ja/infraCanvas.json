@@ -256,11 +256,14 @@
     "popover": "{{name}} のクイックビュー"
   },
   "usage": {
-    "title": "使用率の色分け",
+    "title": "色分け",
     "mode": {
       "off": "オフ",
       "cpu": "CPU",
-      "memory": "メモリ"
+      "memory": "メモリ",
+      "cost": "コスト",
+      "errors": "エラー",
+      "backups": "バックアップ"
     },
     "legend": {
       "warn": "{{percent}}% 以上",
@@ -269,7 +272,38 @@
     "level": {
       "warn": "使用率が高い",
       "critical": "使用率が重大"
-    }
+    },
+    "lensLevel": {
+      "cost": {
+        "warn": "コストが高い",
+        "critical": "コストが非常に高い"
+      },
+      "errors": {
+        "warn": "サーバーエラーが発生",
+        "critical": "サーバーエラーが多発"
+      },
+      "backups": {
+        "ok": "バックアップは最新",
+        "warn": "バックアップがないか遅れています",
+        "critical": "バックアップに失敗"
+      }
+    },
+    "lensLegend": {
+      "cost": {
+        "warn": "今月の支出の{{percent}}%以上",
+        "critical": "今月の支出の{{percent}}%以上"
+      },
+      "errors": {
+        "warn": "リクエストの{{percent}}%以上が失敗",
+        "critical": "リクエストの{{percent}}%以上が失敗"
+      },
+      "backups": {
+        "ok": "バックアップは最新",
+        "warn": "バックアップがないか遅れています",
+        "critical": "バックアップに失敗"
+      }
+    },
+    "untinted": "色なし: しきい値未満、またはデータなし"
   },
   "layers": {
     "title": "レイヤー",

@@ -1,0 +1,8 @@
+{
+  "servers_one": "{{count}} сервер",
+  "servers_few": "{{count}} сервера",
+  "servers_many": "{{count}} серверов",
+  "servers_other": "{{count}} сервера",
+  "cost": "{{amount}} за {{month}}",
+  "cloud": "Работает в {{cloud}}"
+}

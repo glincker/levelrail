@@ -695,6 +695,7 @@
       "usage": "用量与成本",
       "resources": "资源",
       "fleet": "机群",
+      "fleet-map": "集群地图",
       "oncall": "值班",
       "security": "安全",
       "console": "控制台",

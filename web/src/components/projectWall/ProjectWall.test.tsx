@@ -39,6 +39,8 @@ vi.mock('./boardData', async (importOriginal) => ({
     todayIsFloor: false,
     ready: false,
     deploysReady: false,
+    nodes: [],
+    costs: undefined,
   }),
 }))
 vi.mock('../../hooks/useViewMode', () => ({

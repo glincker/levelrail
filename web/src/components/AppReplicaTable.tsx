@@ -12,6 +12,8 @@ import {
 } from '@/components/ui/table'
 import { toast } from '@/components/ui/toast'
 import { RelativeTime } from './kit/RelativeTime'
+import { PlacementLabel } from './PlacementLabel'
+import { useNodeListOptional } from '../queries/nodes'
 import {
   useAppLoadBalancer,
   useAppLoadBalancerStatus,
@@ -38,6 +40,8 @@ const STATE_VARIANT: Record<
 export function AppReplicaTable({ appName }: { appName: string }) {
   const { t: tc } = useTranslation('common')
   const { t } = useTranslation('resources', { keyPrefix: 'replicaTable' })
+  const { t: ta } = useTranslation('appReplicas')
+  const nodes = useNodeListOptional().data
   const lb = useAppLoadBalancer(appName)
   const configured = lb.data?.configured === true
   const status = useAppLoadBalancerStatus(appName, configured)
@@ -72,6 +76,7 @@ export function AppReplicaTable({ appName }: { appName: string }) {
           <TableHeader>
             <TableRow>
               <TableHead>{t('replica')}</TableHead>
+              <TableHead>{ta('server')}</TableHead>
               <TableHead>{t('address')}</TableHead>
               <TableHead>{t('health')}</TableHead>
               <TableHead className="text-right">{t('connections')}</TableHead>
@@ -87,6 +92,14 @@ export function AppReplicaTable({ appName }: { appName: string }) {
               return (
                 <TableRow key={u.id}>
                   <TableCell>{t('replicaRow', { n: u.replica })}</TableCell>
+                  <TableCell>
+                    <PlacementLabel
+                      nodeId={u.node_id}
+                      // Without a node list (scoped token) show the id, not "Unassigned".
+                      nodeName={nodes?.length ? undefined : u.node_id}
+                      nodes={nodes}
+                    />
+                  </TableCell>
                   <TableCell className="font-mono text-xs">{u.dial}</TableCell>
                   <TableCell>
                     <Badge variant={STATE_VARIANT[u.state]}>

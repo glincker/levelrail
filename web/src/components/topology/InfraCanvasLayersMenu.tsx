@@ -13,14 +13,70 @@ import {
   PRESSURE_CRITICAL_PERCENT,
   PRESSURE_WARN_PERCENT,
 } from '../nodes/pressureLevels'
-import type { UsageMode } from './useUsageLayer'
+import {
+  COST_CRITICAL_SHARE_PERCENT,
+  COST_WARN_SHARE_PERCENT,
+  ERROR_CRITICAL_PERCENT,
+  ERROR_WARN_PERCENT,
+  LEVEL_TONE,
+  USAGE_MODES,
+  type UsageLevel,
+  type UsageMode,
+} from './useUsageLayer'
 import {
   LAYER_IDS,
   type LayerId,
   type LayerState,
 } from '../../lib/canvasLayers'
 
-const USAGE_MODES: readonly UsageMode[] = ['off', 'cpu', 'memory']
+type LegendRow = { level: UsageLevel; key: string; percent?: number }
+
+const pressureLegend: LegendRow[] = [
+  {
+    level: 'warn',
+    key: 'usage.legend.warn',
+    percent: PRESSURE_WARN_PERCENT,
+  },
+  {
+    level: 'critical',
+    key: 'usage.legend.critical',
+    percent: PRESSURE_CRITICAL_PERCENT,
+  },
+]
+
+const LEGENDS: Record<Exclude<UsageMode, 'off'>, LegendRow[]> = {
+  cpu: pressureLegend,
+  memory: pressureLegend,
+  cost: [
+    {
+      level: 'warn',
+      key: 'usage.lensLegend.cost.warn',
+      percent: COST_WARN_SHARE_PERCENT,
+    },
+    {
+      level: 'critical',
+      key: 'usage.lensLegend.cost.critical',
+      percent: COST_CRITICAL_SHARE_PERCENT,
+    },
+  ],
+  errors: [
+    {
+      level: 'warn',
+      key: 'usage.lensLegend.errors.warn',
+      percent: ERROR_WARN_PERCENT,
+    },
+    {
+      level: 'critical',
+      key: 'usage.lensLegend.errors.critical',
+      percent: ERROR_CRITICAL_PERCENT,
+    },
+  ],
+  backups: [
+    { level: 'ok', key: 'usage.lensLegend.backups.ok' },
+    { level: 'warn', key: 'usage.lensLegend.backups.warn' },
+    { level: 'critical', key: 'usage.lensLegend.backups.critical' },
+  ],
+}
 
 // A fieldset of checkboxes: display only, never a permission.
 export function InfraCanvasLayersMenu({
@@ -127,7 +183,7 @@ export function InfraCanvasLayersMenu({
               className="mt-1 flex flex-col gap-1.5 border-t border-border pt-2"
             >
               <span className="text-sm">{t('usage.title')}</span>
-              <div className="flex gap-1">
+              <div className="grid grid-cols-3 gap-1">
                 {USAGE_MODES.map((m) => (
                   <Button
                     key={m}
@@ -136,7 +192,6 @@ export function InfraCanvasLayersMenu({
                     aria-checked={usageMode === m}
                     variant={usageMode === m ? 'secondary' : 'ghost'}
                     size="sm"
-                    className="flex-1"
                     onClick={() => onUsageMode(m)}
                   >
                     {t(`usage.mode.${m}`)}
@@ -145,22 +200,19 @@ export function InfraCanvasLayersMenu({
               </div>
               {usageMode !== 'off' ? (
                 <ul className="flex flex-col gap-1 text-xs text-muted-foreground">
-                  <li className="flex items-center gap-1.5">
-                    <span
-                      aria-hidden="true"
-                      className={cn('size-2.5 rounded-sm', TONE.warning.solid)}
-                    />
-                    {t('usage.legend.warn', { percent: PRESSURE_WARN_PERCENT })}
-                  </li>
-                  <li className="flex items-center gap-1.5">
-                    <span
-                      aria-hidden="true"
-                      className={cn('size-2.5 rounded-sm', TONE.danger.solid)}
-                    />
-                    {t('usage.legend.critical', {
-                      percent: PRESSURE_CRITICAL_PERCENT,
-                    })}
-                  </li>
+                  {LEGENDS[usageMode].map((row) => (
+                    <li key={row.level} className="flex items-center gap-1.5">
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          'size-2.5 shrink-0 rounded-sm',
+                          TONE[LEVEL_TONE[row.level]].solid,
+                        )}
+                      />
+                      {t(row.key, { percent: row.percent })}
+                    </li>
+                  ))}
+                  <li>{t('usage.untinted')}</li>
                 </ul>
               ) : null}
             </div>

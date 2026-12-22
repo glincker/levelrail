@@ -695,6 +695,7 @@
       "usage": "使用量とコスト",
       "resources": "リソース",
       "fleet": "フリート",
+      "fleet-map": "フリートマップ",
       "oncall": "オンコール",
       "security": "セキュリティ",
       "console": "コンソール",

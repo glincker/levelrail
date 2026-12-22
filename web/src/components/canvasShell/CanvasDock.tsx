@@ -6,6 +6,7 @@ import {
   UserGlassIcon,
   LayoutGridGlassIcon,
   LayoutDashboardGlassIcon,
+  MapPinGlassIcon,
   type UiIcon,
 } from '@thesvg/ui-react'
 import {
@@ -41,6 +42,8 @@ const ENTRIES: DockEntry[] = [
     icon: LayoutDashboardGlassIcon,
   },
   { key: 'servers', to: '/nodes', prefix: '/nodes', icon: ServerGlassIcon },
+  // Labelled from the common nav strings, like the sidebar.
+  { key: 'fleet-map', to: '/map', prefix: '/map', icon: MapPinGlassIcon },
   { key: 'domains', to: '/domains', prefix: '/domains', icon: GlobeGlassIcon },
   {
     key: 'account',
@@ -53,6 +56,7 @@ const ENTRIES: DockEntry[] = [
 // Floating dock: bottom left on desktop, a bottom bar under 768px.
 export function CanvasDock() {
   const t = useUntypedNamespaceT('canvas')
+  const tc = useUntypedNamespaceT('common')
   const { setMode } = useShellMode()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   return (
@@ -63,7 +67,10 @@ export function CanvasDock() {
     >
       {ENTRIES.map(({ key, to, prefix, icon: Icon }) => {
         const active = pathname === prefix || pathname.startsWith(`${prefix}/`)
-        const label = t(`shell.dock.${key}`)
+        const label =
+          key === 'fleet-map'
+            ? tc('shell.nav.fleet-map')
+            : t(`shell.dock.${key}`)
         return (
           <Tooltip key={key}>
             <TooltipTrigger

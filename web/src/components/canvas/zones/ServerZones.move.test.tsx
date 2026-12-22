@@ -3,8 +3,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderWithQueryI18n } from '../../../test/renderWithQuery'
 import { ServerZones } from './ServerZones'
 
+const navigate = vi.fn()
+let search: { arriving?: string } = {}
+
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
+  useLocation: () => '/projects/p-1?view=canvas',
+  useNavigate: () => navigate,
+  useSearch: () => search,
 }))
 
 const node = (id: string, name: string, local: boolean) => ({
@@ -92,6 +98,7 @@ const open = async () =>
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  search = {}
 })
 
 describe('moving between servers', () => {
@@ -128,6 +135,14 @@ describe('moving between servers', () => {
       screen.queryByRole('button', { name: 'Move orders to another server' }),
     ).toBeNull()
     expect(screen.getByText('Add a server')).toBeTruthy()
+  })
+
+  it('highlights an arriving server and clears the param', async () => {
+    search = { arriving: 'beta' }
+    stubFetch(preview)
+    render()
+    expect(await screen.findByText('Just added')).toBeTruthy()
+    expect(navigate).toHaveBeenCalled()
   })
 
   it('marks which servers accept a dragged card', async () => {

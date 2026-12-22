@@ -1,4 +1,5 @@
 // DEV only: firewall edge, costs, pipelines overview and single sign-on reads.
+import type { CostMonthly } from '../../queries/costMonthly'
 import type {
   FwBan,
   FwOutcome,
@@ -241,6 +242,13 @@ export function opsRead(data: ScenarioData, url: URL): unknown {
       return FW_SETTINGS
     case '/costs/explore':
       return costExplore(data, url)
+    case '/costs/monthly':
+      return {
+        month: '2026-11',
+        currency: 'USD',
+        total: 0,
+        projects: [],
+      } satisfies CostMonthly
     case '/costs/budgets':
       return COST_BUDGETS
     case '/costs/anomalies':

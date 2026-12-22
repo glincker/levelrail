@@ -109,7 +109,7 @@ export function PageBanner({
               {title}
             </h1>
             {compact ? (
-              <p className="line-clamp-3 text-sm text-pretty break-words text-muted-foreground md:line-clamp-1">
+              <p className="text-sm text-pretty break-words text-muted-foreground">
                 {description}
               </p>
             ) : null}

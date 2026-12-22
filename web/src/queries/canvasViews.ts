@@ -3,7 +3,8 @@ import { apiRequest } from '../lib/apiRequest'
 import { useApiMutation } from './useApiMutation'
 
 export type CanvasViewMapMode = 'edit' | 'locked' | 'wall'
-export type CanvasViewUsageMode = 'off' | 'cpu' | 'memory'
+export type CanvasViewUsageMode =
+  'off' | 'cpu' | 'memory' | 'cost' | 'errors' | 'backups'
 
 export interface CanvasViewCamera {
   x: number

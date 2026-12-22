@@ -5,9 +5,16 @@ import { databaseKeys, fetchDatabases } from '../../queries/databases'
 import { deploymentKeys } from '../../queries/deployments'
 import { ApiError } from '../../lib/apiError'
 import { pollMs } from '../../lib/pollTier'
+import { nodeProviderBrand } from '../../lib/providerBrands'
+import { useCostMonthly, type CostMonthly } from '../../queries/costMonthly'
+import { useNodeListOptional } from '../../queries/nodes'
+import { isBrandIconName, type BrandIconName } from '../BrandIcon'
+import { buildServers, groupByCloud } from '../canvas/zones/zoneModel'
+import { fleetEntries, inProject } from '../fleetMap/fleetMapModel'
 import type { AppListEntry } from '../../types/appDetail'
 import type { DatabaseListEntry } from '../../types/databaseDetail'
 import type { Deployment, DeploymentListPage } from '../../types/deployment'
+import type { NodeResource } from '../../types/nodeDetail'
 
 function envInt(raw: unknown, fallback: number): number {
   const n = Number(raw)
@@ -82,6 +89,38 @@ export function dayBuckets(
   return out
 }
 
+export interface Footprint {
+  servers: number
+  clouds: { provider: string; brand: BrandIconName }[]
+}
+
+/** Servers a project runs on, and the clouds we have a logo for. */
+export function footprintOf(
+  nodes: readonly NodeResource[],
+  apps: readonly AppListEntry[],
+  databases: readonly DatabaseListEntry[],
+  projectId: string,
+): Footprint {
+  const used = buildServers(
+    nodes,
+    inProject(fleetEntries(apps, databases), projectId),
+  ).filter((s) => s.workloads.length > 0)
+  return {
+    servers: used.length,
+    clouds: groupByCloud(used).flatMap(({ provider }) => {
+      const brand = nodeProviderBrand(provider)
+      return isBrandIconName(brand) ? [{ provider, brand }] : []
+    }),
+  }
+}
+
+// Null when nothing is priced, so a card never shows a made up zero.
+export function costOf(report: CostMonthly | undefined, projectId: string) {
+  const row = report?.projects.find((p) => p.project_id === projectId)
+  if (!report || !row || row.total <= 0) return null
+  return { total: row.total, currency: report.currency, month: report.month }
+}
+
 /** Unscoped apps, databases and recent deploys shared by every card on the page. */
 export function useBoardData() {
   const apps = useQuery({
@@ -100,6 +139,9 @@ export function useBoardData() {
     retry: false,
     refetchInterval: pollMs('steady'),
   })
+  const nodes = useNodeListOptional()
+  // No month asks for the last full one, so the figure does not move daily.
+  const costs = useCostMonthly('')
   return useMemo(() => {
     const appList: AppListEntry[] = apps.data ?? []
     const dbList: DatabaseListEntry[] = databases.data ?? []
@@ -127,8 +169,17 @@ export function useBoardData() {
       todayIsFloor: truncated && since >= dayStart(now),
       ready: apps.data !== undefined && databases.data !== undefined,
       deploysReady: page.data !== undefined,
+      nodes: nodes.data ?? [],
+      costs: costs.data,
     }
-  }, [apps.data, databases.data, page.data, page.dataUpdatedAt])
+  }, [
+    apps.data,
+    databases.data,
+    page.data,
+    page.dataUpdatedAt,
+    nodes.data,
+    costs.data,
+  ])
 }
 
 export type BoardData = ReturnType<typeof useBoardData>

@@ -436,6 +436,16 @@
     "reviewTitle_other": "{{name}} : {{count}} services"
   },
   "zones": {
+    "meshLines": {
+      "group": "Liens du réseau privé",
+      "label": "{{a}} vers {{b}} : {{status}}",
+      "status": {
+        "ok": "connecté",
+        "degraded": "dégradé",
+        "down": "hors service",
+        "unknown": "inconnu"
+      }
+    },
     "viewLabel": "Vue du canevas",
     "viewMap": "Carte",
     "viewServers": "Serveurs",
@@ -483,7 +493,11 @@
       "workload": "{{name}} demande votre attention",
       "server": "{{name}} n'est pas en bon état",
       "disk": "{{name}} : disque plein à {{percent}}%",
-      "memory": "{{name}} : mémoire utilisée à {{percent}}%"
+      "memory": "{{name}} : mémoire utilisée à {{percent}}%",
+      "deployFailed": "Le dernier déploiement de {{name}} a échoué",
+      "volumeNoBackups": "{{name}} n'a aucune sauvegarde",
+      "volumeBackupFailing": "Les sauvegardes de {{name}} échouent",
+      "domain": "Le domaine {{name}} demande de l'attention"
     },
     "unlabeledCloud": "Autogéré",
     "singleServer": "Tout tourne sur un seul serveur. Un deuxième serveur permet de déplacer applications et bases de données.",
@@ -553,7 +567,57 @@
       "setUpBackups": "Configurer les sauvegardes",
       "fixBackups": "Réparer les sauvegardes",
       "freeSpace": "Libérer de l’espace",
-      "open": "Voir"
+      "open": "Voir",
+      "seeDeploy": "Voir le déploiement"
+    },
+    "viewOverview": "Vue d'ensemble",
+    "follow": {
+      "cancel": "Annuler le déplacement",
+      "cancelNamed": "Annuler le déplacement de {{name}}",
+      "cancelling": "Annulation...",
+      "cancelNote": "Vous pouvez annuler jusqu'à ce que la nouvelle copie prenne le relais.",
+      "cancelled": "Déplacement annulé",
+      "cancelledHint": "{{name}} est resté sur son serveur d'origine.",
+      "steps": "Étapes",
+      "history": "Historique des déplacements",
+      "historyTitle": "Historique des déplacements",
+      "historyHint": "Déplacements récents entre vos serveurs, les plus récents en premier.",
+      "historyLoading": "Chargement des déplacements...",
+      "historyEmpty": "Rien n'a encore été déplacé.",
+      "route": "De {{from}} vers {{to}}",
+      "toastCancelled": "Déplacement de {{name}} annulé.",
+      "toast": {
+        "rolled_back": "Le déplacement de {{name}} a été annulé et restauré.",
+        "failed": "Le déplacement de {{name}} a échoué."
+      }
+    },
+    "arrived": "Vient d’être ajouté",
+    "area": {
+      "ask": "Et s'il tombe ? {{name}}",
+      "lost": "Serveurs perdus : {{names}}",
+      "controlPlane": "Le plan de contrôle s'exécute ici. Tant qu'il est hors service, rien ne se déplace tout seul.",
+      "summary": "Restent arrêtés : {{down}}. Seraient déplacés : {{moves}}.",
+      "nothing": "Rien ne s'exécute sur ces serveurs.",
+      "goesToo": "Ne pourrait aller que sur {{name}}, qui est perdu aussi",
+      "approximate": "Chaque serveur est simulé séparément, la place libre sur les autres peut donc être comptée deux fois."
+    },
+    "trend": {
+      "cpu": "CPU des conteneurs",
+      "memory": "Mémoire des conteneurs",
+      "label": "Tendance {{name}}, actuellement {{value}}"
+    },
+    "rtt": "Aller-retour depuis le plan de contrôle : {{ms}} ms",
+    "drain": "Vider",
+    "saving": "Enregistrement...",
+    "pause": {
+      "trigger": "Suspendre",
+      "title": "Suspendre les nouveaux placements sur {{name}} ?",
+      "preview": "Applications et bases qui continuent de tourner ici : {{total}}. Rien n'est déplacé et rien de nouveau n'est placé."
+    },
+    "resume": {
+      "trigger": "Reprendre",
+      "title": "Reprendre les placements sur {{name}} ?",
+      "preview": "Applications et bases ici : {{total}}. De nouvelles peuvent à nouveau être placées. Rien n'est ramené."
     }
   },
   "board": {
@@ -611,6 +675,56 @@
       "rolled_back": "Restauré",
       "superseded": "Remplacé",
       "refused": "Refusé"
+    }
+  },
+  "overview": {
+    "headline": {
+      "empty": "Rien n'est encore déployé",
+      "ok": "Tout semble en bon état",
+      "attention": "Points à traiter : {{total}}"
+    },
+    "running": "En service : {{running}} sur {{total}} applications et bases de données",
+    "loading": "Chargement de la vue d'ensemble...",
+    "loadError": "Certaines informations n'ont pas pu être chargées : {{reason}}",
+    "present": "Présenter",
+    "exitPresent": "Quitter la présentation",
+    "attention": "À traiter",
+    "seeMap": "Voir sur la carte",
+    "seeServers": "Voir les serveurs",
+    "backups": {
+      "title": "Sauvegardes",
+      "open": "Ouvrir les sauvegardes",
+      "nothing": "Aucune donnée stockée à sauvegarder ici.",
+      "summary": "Sauvegardés : {{covered}} sur {{total}}",
+      "verified": "Restauration testée",
+      "unverified": "Restauration pas encore testée",
+      "failing": "En échec",
+      "missing": "Non sauvegardé"
+    },
+    "deploys": {
+      "title": "Déploiements",
+      "none": "Aucun déploiement ces {{days}} derniers jours.",
+      "summary": "{{total}} déploiements ces {{days}} derniers jours, {{failed}} en échec.",
+      "status": {
+        "building": "Construction",
+        "queued": "En file d'attente",
+        "ready": "En ligne",
+        "failed": "Échec",
+        "canceled": "Annulé",
+        "held": "Retenu",
+        "awaiting_approval": "En attente d'approbation",
+        "rolled_back": "Restauré",
+        "superseded": "Remplacé",
+        "refused": "Refusé"
+      }
+    },
+    "places": {
+      "title": "Où ça tourne",
+      "counts": "Serveurs : {{servers}}. Applications et bases de données ici : {{workloads}}.",
+      "cpu": "CPU réservé",
+      "memory": "Mémoire",
+      "disk": "Disque",
+      "hint": "Les pourcentages indiquent le serveur le plus rempli de chaque lieu."
     }
   }
 }

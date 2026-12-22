@@ -3,6 +3,8 @@ import { Button } from '@/components/ui/button'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { useNodeFailureSimulation } from '../../../queries/placementDecision'
+import { outcomes } from './areaFailure'
+import { OutcomeList } from './OutcomeList'
 import type { ZoneServer } from './zoneModel'
 
 // Dry run only: the simulation endpoint never changes anything.
@@ -42,29 +44,7 @@ export function WhatIfDialog({
               unplaced: data.unplaced,
             })}
           </p>
-          {data.placed.length > 0 ? (
-            <ul className="space-y-1">
-              {data.placed.map((p) => (
-                <li
-                  key={p.name}
-                  className="flex flex-wrap items-baseline justify-between gap-2 rounded-lg border border-border px-3 py-1.5"
-                >
-                  <span className="font-medium">{p.name}</span>
-                  <span
-                    className={
-                      p.unplaced ? 'text-destructive' : 'text-muted-foreground'
-                    }
-                  >
-                    {p.unplaced
-                      ? t('zones.failure.stays', { reason: p.unplaced })
-                      : t('zones.failure.movesTo', {
-                          name: p.node_name ?? p.node_id ?? '',
-                        })}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : null}
+          <OutcomeList items={outcomes([data], new Set([server.id]))} />
         </div>
       ) : null}
       <ModalFooter>

@@ -25,6 +25,7 @@ import {
   CanvasComposeReview,
   CanvasConnectConfirm,
   CanvasDomainConfirm,
+  CanvasOverview,
   CanvasTemplateDialog,
   CanvasTemplateReview,
   ServerZones,
@@ -541,6 +542,7 @@ export function CanvasPage({
     <CanvasViewToggle view={zonesView} onChange={setZonesView} />
   )
   const serversView = zonesView === 'servers' && !wall
+  const overview = zonesView === 'overview'
 
   const workspace = (
     <div
@@ -578,7 +580,7 @@ export function CanvasPage({
       )}
 
       <HudSlot name="notice">
-        {iacOn || wall ? null : (
+        {iacOn || wall || overview ? null : (
           <Alert>
             <AlertDescription className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className="font-medium">{t('iacOff.title')}</span>
@@ -596,7 +598,7 @@ export function CanvasPage({
           </Alert>
         )}
 
-        {wall ? null : (
+        {wall || overview ? null : (
           <CanvasChangeBar
             ops={ops}
             canReview={iacOn}
@@ -620,7 +622,20 @@ export function CanvasPage({
         ) : null}
       </HudSlot>
 
-      {serversView ? (
+      {overview ? (
+        <Suspense fallback={null}>
+          <CanvasOverview
+            projectId={projectId}
+            nodes={live.nodes}
+            wall={wall}
+            immersive={immersive}
+            toolbar={viewToggle}
+            onPresent={() => changeMapMode('wall')}
+            onExitPresent={() => changeMapMode('locked')}
+            onDrill={setZonesView}
+          />
+        </Suspense>
+      ) : serversView ? (
         <div
           className={cn(
             'min-h-0 flex-1 overflow-hidden',
@@ -717,7 +732,8 @@ export function CanvasPage({
       !wall &&
       !fullscreen &&
       canEdit &&
-      !serversView ? (
+      !serversView &&
+      !overview ? (
         <div className="flex shrink-0 flex-wrap items-center justify-center gap-2">
           {createMenu}
           <CanvasRunPills projectId={projectId} />

@@ -1,0 +1,43 @@
+{
+  "title": "フリートマップ",
+  "subtitle": "すべてのサーバーとクラウド上の全プロジェクト。",
+  "filter": "プロジェクトで絞り込み",
+  "allProjects": "すべてのプロジェクト",
+  "links": "プライベート接続",
+  "hideIdle": "空のサーバーを隠す",
+  "otherServer": "サーバー {{index}}",
+  "noServerAccess": "サーバーの詳細には root 権限が必要です。プロジェクトとアプリは引き続き表示されます。",
+  "off": "フリートマップはキャンバスのベータ機能です。",
+  "turnOn": "キャンバスを有効にする",
+  "view": "表示",
+  "viewMap": "マップ",
+  "viewLeadership": "経営向け",
+  "lead": {
+    "healthy": "すべて正常です",
+    "attention": "対応が必要な項目: {{total}}",
+    "unchecked": "バックアップを確認できませんでした",
+    "running": "正常に稼働",
+    "ofTotal": "{{total}} 件中 {{count}} 件",
+    "failing": "失敗中: {{total}}",
+    "online": "オンラインのサーバー",
+    "cost": "月額費用",
+    "costHidden": "閲覧権限がありません",
+    "costUnset": "料金が未設定です",
+    "addPrices": "未設定の料金を追加: {{total}}",
+    "allServers": "全サーバー",
+    "risks": "対処が必要なリスク",
+    "noRisks": "対処が必要な項目はありません。",
+    "changes": "今週の変更",
+    "changesLoading": "変更を読み込んでいます...",
+    "changesError": "変更を読み込めませんでした。",
+    "noChanges": "今週の変更はありません。",
+    "change": {
+      "updated": "{{name}} が更新されました",
+      "updateFailed": "{{name}} の更新に失敗しました",
+      "rolledBack": "{{name}} は以前のバージョンに戻りました",
+      "moved": "{{name}} は別のサーバーに移動しました",
+      "moving": "{{name}} を別のサーバーに移動中です",
+      "moveFailed": "{{name}} の移動は完了しませんでした"
+    }
+  }
+}

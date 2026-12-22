@@ -16,11 +16,21 @@ const ACTION: Record<string, string> = {
   noBackups: 'setUpBackups',
   backupFailing: 'fixBackups',
   disk: 'freeSpace',
+  volumeNoBackups: 'setUpBackups',
+  volumeBackupFailing: 'fixBackups',
+  deployFailed: 'seeDeploy',
 }
 
 // Every chip leads to the existing page that fixes it.
-function RiskChip({ risk }: { risk: ZoneRisk }) {
+export function RiskChip({
+  risk,
+  className,
+}: {
+  risk: ZoneRisk
+  className?: string
+}) {
   const t = useUntypedNamespaceT('canvas')
+  const chip = cn(CHIP, className)
   const body = (
     <>
       <span>
@@ -36,38 +46,50 @@ function RiskChip({ risk }: { risk: ZoneRisk }) {
     </>
   )
   const params = { name: risk.name }
+  if (risk.id === 'volumeNoBackups' || risk.id === 'volumeBackupFailing')
+    return (
+      <Link to="/backups" className={chip}>
+        {body}
+      </Link>
+    )
+  if (risk.id === 'domain')
+    return (
+      <Link to="/domains" className={chip}>
+        {body}
+      </Link>
+    )
   if (risk.workload === 'database')
     return (
       <Link
         to="/databases/$name/overview"
         params={params}
         hash={ACTION[risk.id] ? 'backups' : undefined}
-        className={CHIP}
+        className={chip}
       >
         {body}
       </Link>
     )
   if (risk.id === 'disk' && risk.local)
     return (
-      <Link to="/settings/cleanup" search={{ tab: 'disk' }} className={CHIP}>
+      <Link to="/settings/cleanup" search={{ tab: 'disk' }} className={chip}>
         {body}
       </Link>
     )
   if (risk.serverId)
     return (
-      <Link to="/nodes/$id" params={{ id: risk.serverId }} className={CHIP}>
+      <Link to="/nodes/$id" params={{ id: risk.serverId }} className={chip}>
         {body}
       </Link>
     )
   // The control plane has no node page until it has a node row.
   if (['server', 'disk', 'memory', 'cpu'].includes(risk.id))
     return (
-      <Link to="/nodes" className={CHIP}>
+      <Link to="/nodes" className={chip}>
         {body}
       </Link>
     )
   return (
-    <Link to="/apps/$name" params={params} className={CHIP}>
+    <Link to="/apps/$name" params={params} className={chip}>
       {body}
     </Link>
   )

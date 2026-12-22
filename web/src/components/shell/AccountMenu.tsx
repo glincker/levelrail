@@ -42,7 +42,7 @@ const SidebarCustomizeDialog = lazy(() =>
 const AccountMenuBody = lazy(() => import('./AccountMenuBody'))
 
 const FOOTER_BUTTON =
-  'inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-sidebar-foreground/70 outline-hidden transition-colors duration-150 hover:bg-state-accent/10 hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring motion-reduce:transition-none pointer-coarse:size-9 [&_svg]:size-4 [&_svg]:shrink-0'
+  'inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-sidebar-foreground/70 outline-hidden transition-colors duration-150 hover:bg-state-accent/10 hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring motion-reduce:transition-none pointer-coarse:size-9 [&_svg]:size-4 [&_svg]:shrink-0'
 
 function FooterTip({
   label,

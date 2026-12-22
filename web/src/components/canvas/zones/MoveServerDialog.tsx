@@ -96,6 +96,11 @@ export function MoveServerDialog({
             </div>
           </>
         )}
+        {targets.length > 0 ? (
+          <p className="text-xs text-muted-foreground">
+            {t('zones.follow.cancelNote')}
+          </p>
+        ) : null}
         {start.error ? (
           <Alert variant="destructive">
             <AlertDescription>{start.error.message}</AlertDescription>

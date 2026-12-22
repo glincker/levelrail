@@ -634,6 +634,8 @@
       "wait": "Warten auf die Rückkehr des Nodes",
       "restore": "Auf einem anderen Node platziert. Stellen Sie dort ihre Daten aus einem Backup wieder her."
     },
+    "manualWarning": "Wenn dieser Server ausfällt, wird nichts von selbst verschoben.",
+    "enableAuto": "Zustandslose Apps automatisch verschieben",
     "markLost": "Node als verloren markieren",
     "lostTitle": "Diesen Node als verloren markieren?",
     "lostDescription": "Zustandslose Apps ziehen jetzt auf fehlerfreie Nodes um. Alles mit node-lokalen Daten bleibt, bis Sie entscheiden. Kehrt der Node zurück, werden veraltete Kopien gestoppt.",

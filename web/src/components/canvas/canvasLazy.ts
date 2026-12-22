@@ -4,6 +4,11 @@ import { lazy } from 'react'
 export const ServerZones = lazy(() =>
   import('./zones/ServerZones').then((m) => ({ default: m.ServerZones })),
 )
+export const CanvasOverview = lazy(() =>
+  import('./overview/CanvasOverview').then((m) => ({
+    default: m.CanvasOverview,
+  })),
+)
 export const AddAppDialog = lazy(() =>
   import('./CanvasForms').then((m) => ({ default: m.AddAppDialog })),
 )

@@ -258,11 +258,14 @@
     "popover": "Quick view of {{name}}"
   },
   "usage": {
-    "title": "Usage tint",
+    "title": "Tint by",
     "mode": {
       "off": "Off",
       "cpu": "CPU",
-      "memory": "Memory"
+      "memory": "Memory",
+      "cost": "Cost",
+      "errors": "Errors",
+      "backups": "Backups"
     },
     "legend": {
       "warn": "{{percent}}% or more",
@@ -271,7 +274,38 @@
     "level": {
       "warn": "high usage",
       "critical": "critical usage"
-    }
+    },
+    "lensLevel": {
+      "cost": {
+        "warn": "high cost",
+        "critical": "very high cost"
+      },
+      "errors": {
+        "warn": "some server errors",
+        "critical": "many server errors"
+      },
+      "backups": {
+        "ok": "backup is current",
+        "warn": "backup missing or late",
+        "critical": "backup failed"
+      }
+    },
+    "lensLegend": {
+      "cost": {
+        "warn": "{{percent}}% or more of spend this month",
+        "critical": "{{percent}}% or more of spend this month"
+      },
+      "errors": {
+        "warn": "{{percent}}% or more requests fail",
+        "critical": "{{percent}}% or more requests fail"
+      },
+      "backups": {
+        "ok": "Backup is current",
+        "warn": "Backup missing or late",
+        "critical": "Backup failed"
+      }
+    },
+    "untinted": "Untinted: below the threshold or no data"
   },
   "layers": {
     "title": "Layers",

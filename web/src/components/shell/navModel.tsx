@@ -18,6 +18,7 @@ export type GlobalTo =
   | '/deploy-timeline'
   | '/images'
   | '/fleet'
+  | '/map'
   | '/sandboxes'
   | '/oncall'
   | '/storage'
@@ -359,7 +360,7 @@ export const GLOBAL_NAV_GROUPS: GlobalNavGroup[] = [
         label: 'Servers',
         to: '/nodes',
         icon: glass('Server'),
-        alsoActive: ['/update-center'],
+        alsoActive: ['/update-center', '/map'],
       },
       {
         id: 'clusters',
@@ -445,6 +446,9 @@ export const FOLDED_GLOBAL_PAGES: GlobalNavItem[] = [
   folded('update-center', 'Update center', '/update-center', glass('Upload')),
   folded('assets', 'Assets', '/assets', glass('Images')),
   folded('fleet', 'Fleet', '/fleet', glass('ShieldCheck')),
+  folded('fleet-map', 'Fleet map', '/map', glass('Globe'), {
+    feature: 'canvas',
+  }),
   folded('sandboxes', 'Sandboxes', '/sandboxes', glass('FlaskConical')),
   folded('oncall', 'On-call', '/oncall', glass('Bell')),
   folded('dns', 'DNS', '/dns', glass('List'), {

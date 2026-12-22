@@ -12,7 +12,13 @@ import { areaRead } from './fixtures/areaReads'
 import { DEV_PREVIEW_GATE_PASSWORD } from './fixtures/previewGateFixtures'
 import { capabilityFixture } from './fixtures/hubFixtures'
 import { createInstallJobs } from './fixtures/providerCatalog'
+import { failureSim } from './fixtures/failureSim'
 import { createProvisions } from './fixtures/pluginFixtures'
+import {
+  createResourceMemory,
+  type CreatedKind,
+  type CreatedStorage,
+} from './created'
 
 export type FetchLike = typeof fetch
 
@@ -24,6 +30,8 @@ export interface InterceptorOptions {
   onMutation: (method: string, path: string) => void
   // Unmocked reads reach the live backend only when set; otherwise they answer 404.
   passthrough?: boolean
+  // Remembers created apps and databases across reloads of this tab.
+  storage?: CreatedStorage
   random?: () => number
   sleep?: (ms: number, signal?: AbortSignal | null) => Promise<void>
 }
@@ -163,6 +171,8 @@ export function answerGet(data: ScenarioData, url: URL): Response | null {
     }
     return json(body)
   }
+  if (path === '/api/v1/nodes/failure-simulation')
+    return json(failureSim(data, q.get('node'), q.get('zone')))
   const nodeOne = /^\/api\/v1\/nodes\/([^/]+)$/.exec(path)
   if (nodeOne && nodeOne[1] !== 'join-tokens') {
     const hit = data.nodes.find(
@@ -328,6 +338,7 @@ export function createScenarioFetch(opts: InterceptorOptions): FetchLike {
   const random = opts.random ?? Math.random
   const installJobs = createInstallJobs()
   const provisions = createProvisions()
+  const memory = createResourceMemory(opts.data, opts.scenario, opts.storage)
   const sleep = opts.sleep ?? defaultSleep
   // The stubbed step up lasts for the page session, like a real grant would.
   let stepUpDone = false
@@ -415,7 +426,13 @@ export function createScenarioFetch(opts: InterceptorOptions): FetchLike {
     }
     if (method !== 'GET' && method !== 'HEAD') {
       opts.onMutation(method, url.pathname)
-      return json({})
+      const made = /^\/api\/v1\/(apps|databases)$/.exec(url.pathname)
+      if (method !== 'POST' || !made) return json({})
+      const kind = made[1] as CreatedKind
+      const row = memory.create(kind, await readJsonBody(input, init))
+      if (row === 400) return json({ error: 'name is required' }, 400)
+      if (row === 409) return json({ error: 'name already exists' }, 409)
+      return json(row, 201)
     }
     const jobRead = /^\/api\/v1\/plugins\/install-jobs\/([^/]+)$/.exec(
       url.pathname,
@@ -426,7 +443,7 @@ export function createScenarioFetch(opts: InterceptorOptions): FetchLike {
     }
     if (matchesPrefix(url.pathname, ALWAYS_OK))
       return (
-        answerGet(opts.data, url) ??
+        answerGet(memory.data, url) ??
         json({ error: 'not mocked in this scenario' }, 404)
       )
 
@@ -437,7 +454,7 @@ export function createScenarioFetch(opts: InterceptorOptions): FetchLike {
       if (matchesPrefix(url.pathname, FAIL_403))
         return json({ error: 'forbidden (scenario)' }, 403)
     }
-    const answer = answerGet(opts.data, url)
+    const answer = answerGet(memory.data, url)
     if (!answer) {
       return opts.passthrough
         ? opts.base(input, init)

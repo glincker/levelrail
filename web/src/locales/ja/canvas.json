@@ -426,6 +426,16 @@
     "reviewTitle_other": "{{name}}: {{count}} 件のサービス"
   },
   "zones": {
+    "meshLines": {
+      "group": "プライベートネットワークの接続",
+      "label": "{{a}} から {{b}}: {{status}}",
+      "status": {
+        "ok": "接続中",
+        "degraded": "低下",
+        "down": "切断",
+        "unknown": "不明"
+      }
+    },
     "viewLabel": "キャンバス表示",
     "viewMap": "マップ",
     "viewServers": "サーバー",
@@ -473,7 +483,11 @@
       "workload": "{{name}} は対応が必要です",
       "server": "{{name}} は正常ではありません",
       "disk": "{{name}}: ディスク使用率 {{percent}}%",
-      "memory": "{{name}}: メモリ使用率 {{percent}}%"
+      "memory": "{{name}}: メモリ使用率 {{percent}}%",
+      "deployFailed": "{{name}} の直近のデプロイに失敗しました",
+      "volumeNoBackups": "{{name}} にバックアップがありません",
+      "volumeBackupFailing": "{{name}} のバックアップが失敗しています",
+      "domain": "ドメイン {{name}} の対応が必要です"
     },
     "unlabeledCloud": "自己管理",
     "singleServer": "すべて1台のサーバーで動作しています。2台目を追加すると、アプリやデータベースを移動できます。",
@@ -543,7 +557,57 @@
       "setUpBackups": "バックアップを設定",
       "fixBackups": "バックアップを修正",
       "freeSpace": "空き容量を増やす",
-      "open": "表示"
+      "open": "表示",
+      "seeDeploy": "デプロイを見る"
+    },
+    "viewOverview": "概要",
+    "follow": {
+      "cancel": "移動をキャンセル",
+      "cancelNamed": "{{name}} の移動をキャンセル",
+      "cancelling": "キャンセル中...",
+      "cancelNote": "新しいコピーが引き継ぎを始めるまでキャンセルできます。",
+      "cancelled": "移動をキャンセルしました",
+      "cancelledHint": "{{name}} は元のサーバーに残っています。",
+      "steps": "手順",
+      "history": "移動履歴",
+      "historyTitle": "移動履歴",
+      "historyHint": "サーバー間の最近の移動を新しい順に表示します。",
+      "historyLoading": "移動を読み込み中...",
+      "historyEmpty": "まだ何も移動していません。",
+      "route": "{{from}} から {{to}}",
+      "toastCancelled": "{{name}} の移動をキャンセルしました。",
+      "toast": {
+        "rolled_back": "{{name}} の移動はロールバックされました。",
+        "failed": "{{name}} の移動に失敗しました。"
+      }
+    },
+    "arrived": "追加されたばかり",
+    "area": {
+      "ask": "停止した場合は？ {{name}}",
+      "lost": "失われるサーバー: {{names}}",
+      "controlPlane": "コントロールプレーンがここで動作しています。停止中は自動で移動されません。",
+      "summary": "停止したまま: {{down}}。移動できる: {{moves}}。",
+      "nothing": "これらのサーバーでは何も実行されていません。",
+      "goesToo": "移動先は {{name}} のみですが、そこも失われます",
+      "approximate": "サーバーは個別にシミュレーションされるため、他のサーバーの空き容量が重複して数えられる場合があります。"
+    },
+    "trend": {
+      "cpu": "コンテナ CPU",
+      "memory": "コンテナメモリ",
+      "label": "{{name}} の推移、現在 {{value}}"
+    },
+    "rtt": "コントロールプレーンからの往復時間: {{ms}} ms",
+    "drain": "ドレイン",
+    "saving": "保存中...",
+    "pause": {
+      "trigger": "一時停止",
+      "title": "{{name}} への新規配置を停止しますか？",
+      "preview": "ここで稼働を続けるアプリとデータベース: {{total}}。何も移動せず、新規配置もされません。"
+    },
+    "resume": {
+      "trigger": "再開",
+      "title": "{{name}} への配置を再開しますか？",
+      "preview": "現在ここにあるアプリとデータベース: {{total}}。新規配置が再び可能になります。元に戻す移動はありません。"
     }
   },
   "board": {
@@ -587,6 +651,56 @@
       "rolled_back": "ロールバック済み",
       "superseded": "置き換え済み",
       "refused": "拒否"
+    }
+  },
+  "overview": {
+    "headline": {
+      "empty": "まだ何もデプロイされていません",
+      "ok": "すべて正常です",
+      "attention": "対応が必要な項目: {{total}}"
+    },
+    "running": "稼働中: アプリとデータベース {{total}} 件のうち {{running}} 件",
+    "loading": "概要を読み込んでいます...",
+    "loadError": "一部の情報を読み込めませんでした: {{reason}}",
+    "present": "発表表示",
+    "exitPresent": "発表表示を終了",
+    "attention": "対応が必要",
+    "seeMap": "マップで見る",
+    "seeServers": "サーバーを見る",
+    "backups": {
+      "title": "バックアップ",
+      "open": "バックアップを開く",
+      "nothing": "バックアップ対象のデータはありません。",
+      "summary": "バックアップ済み: {{total}} 件中 {{covered}} 件",
+      "verified": "復元テスト済み",
+      "unverified": "復元テスト未実施",
+      "failing": "失敗",
+      "missing": "未バックアップ"
+    },
+    "deploys": {
+      "title": "デプロイ",
+      "none": "直近 {{days}} 日間のデプロイはありません。",
+      "summary": "直近 {{days}} 日間のデプロイ {{total}} 件、失敗 {{failed}} 件。",
+      "status": {
+        "building": "ビルド中",
+        "queued": "待機中",
+        "ready": "公開中",
+        "failed": "失敗",
+        "canceled": "キャンセル済み",
+        "held": "保留",
+        "awaiting_approval": "承認待ち",
+        "rolled_back": "ロールバック済み",
+        "superseded": "置き換え済み",
+        "refused": "拒否"
+      }
+    },
+    "places": {
+      "title": "稼働場所",
+      "counts": "サーバー: {{servers}}。ここのアプリとデータベース: {{workloads}}。",
+      "cpu": "予約済み CPU",
+      "memory": "メモリ",
+      "disk": "ディスク",
+      "hint": "割合は各場所で最も使用率の高いサーバーの値です。"
     }
   }
 }

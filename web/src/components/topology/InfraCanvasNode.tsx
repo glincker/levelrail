@@ -29,6 +29,12 @@ import { InfraCanvasBadges } from './InfraCanvasBadges'
 import { InfraCanvasHostPressure } from './InfraCanvasHostPressure'
 import { InfraCanvasAlertBadge } from './InfraCanvasAlertBadge'
 import { InfraCanvasBackupBadge } from './InfraCanvasBackupBadge'
+import {
+  LEVEL_TONE,
+  usageLevelKey,
+  type UsageLevel,
+  type UsageMode,
+} from './useUsageLayer'
 import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Shape and icon carry the kind too, so it never relies on color alone.
@@ -84,8 +90,9 @@ interface Props {
   onBadgeOpen?: (domainId: string) => void
   // Arrow keys nudge the card only while the map is editable; otherwise they pan the map.
   nudge?: boolean
-  // Usage layer: tints the card when its CPU or memory is past a pressure step.
-  pressure?: 'warn' | 'critical'
+  // Map lens tint and which lens set it, so the label can name the reason.
+  pressure?: UsageLevel
+  lens?: UsageMode
   // Touch long press: opens the quick action sheet for this card.
   onLongPress?: (id: string) => void
 }
@@ -116,6 +123,7 @@ function InfraCanvasNodeBase({
   onBadgeOpen,
   nudge = true,
   pressure,
+  lens,
   onLongPress,
 }: Props) {
   const { t } = useTranslation(['infraCanvas', 'canvas'])
@@ -228,7 +236,7 @@ function InfraCanvasNodeBase({
           type="button"
           data-node-id={node.id}
           title={node.label}
-          aria-label={`${t(`kind.${node.kind}`)} ${node.label}, ${healthLabel}${pressure ? `, ${t(`usage.level.${pressure}`)}` : ''}`}
+          aria-label={`${t(`kind.${node.kind}`)} ${node.label}, ${healthLabel}${pressure ? `, ${t(usageLevelKey(lens, pressure))}` : ''}`}
           aria-pressed={selected}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -246,10 +254,8 @@ function InfraCanvasNodeBase({
               !selected &&
               cn(TONE.accent.border, 'ring-2 ring-tone-accent-border'),
             pressure && [
-              pressure === 'critical' ? TONE.danger.soft : TONE.warning.soft,
-              pressure === 'critical'
-                ? TONE.danger.border
-                : TONE.warning.border,
+              TONE[LEVEL_TONE[pressure]].soft,
+              TONE[LEVEL_TONE[pressure]].border,
             ],
             node.draft && 'border-dashed',
             node.ghost && 'opacity-70',

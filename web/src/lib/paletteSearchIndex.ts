@@ -93,6 +93,7 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'nav-resources': 'resource cpu memory disk inventory all',
   'nav-resource-advisor': 'advisor rightsize cpu memory recommendation sizing',
   'nav-network': 'topology map graph nodes links',
+  'nav-fleet-map': 'fleet map servers clouds regions every project placement',
   'nav-cdn': 'cdn cache edge redirect routing purge',
   'nav-proxy': 'proxy reverse upstream route ingress certificate',
   'nav-inbox': 'inbox notification attention todo triage',

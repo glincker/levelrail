@@ -46,6 +46,9 @@ export function installDev(): void {
   if (scenario) {
     const data = buildScenario(scenario)
     setStoredUsername(DEV_USERNAME)
+    // The fleet story is told on the canvas servers view, so open it there.
+    if (scenario === 'fleet')
+      window.localStorage.setItem('levelrail.canvas.view', 'servers')
     const base = window.fetch.bind(window)
     const onMutation = () => {
       toast.add({ title: NOTICE, type: 'info' })
@@ -55,6 +58,7 @@ export function installDev(): void {
       data,
       base,
       onMutation,
+      storage: window.sessionStorage,
       passthrough: import.meta.env.VITE_DEV_SCENARIO_PASSTHROUGH === '1',
     })
     installXhrGuard(onMutation)

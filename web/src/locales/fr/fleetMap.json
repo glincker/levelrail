@@ -1,0 +1,43 @@
+{
+  "title": "Carte du parc",
+  "subtitle": "Chaque projet sur chaque serveur et cloud.",
+  "filter": "Filtrer par projet",
+  "allProjects": "Tous les projets",
+  "links": "Liaisons privées",
+  "hideIdle": "Masquer les serveurs vides",
+  "otherServer": "Serveur {{index}}",
+  "noServerAccess": "Les détails des serveurs nécessitent un accès root. Les projets et les applications restent affichés.",
+  "off": "La carte du parc fait partie de la bêta du canvas.",
+  "turnOn": "Activer le canvas",
+  "view": "Vue",
+  "viewMap": "Carte",
+  "viewLeadership": "Direction",
+  "lead": {
+    "healthy": "Tout va bien",
+    "attention": "Points demandant attention : {{total}}",
+    "unchecked": "Les sauvegardes n’ont pas pu être vérifiées",
+    "running": "En bon état",
+    "ofTotal": "{{count}} sur {{total}}",
+    "failing": "En échec : {{total}}",
+    "online": "Serveurs en ligne",
+    "cost": "Coût mensuel",
+    "costHidden": "Non visible pour vous",
+    "costUnset": "Aucun prix défini",
+    "addPrices": "Ajouter les prix manquants : {{total}}",
+    "allServers": "Tous les serveurs",
+    "risks": "Risques à corriger",
+    "noRisks": "Rien à corriger.",
+    "changes": "Changements de la semaine",
+    "changesLoading": "Chargement des changements...",
+    "changesError": "Impossible de charger les changements.",
+    "noChanges": "Rien n’a changé cette semaine.",
+    "change": {
+      "updated": "{{name}} a été mis à jour",
+      "updateFailed": "La mise à jour de {{name}} a échoué",
+      "rolledBack": "{{name}} est revenu à une version précédente",
+      "moved": "{{name}} a été déplacé vers un autre serveur",
+      "moving": "{{name}} est en cours de déplacement vers un autre serveur",
+      "moveFailed": "Le déplacement de {{name}} n’a pas abouti"
+    }
+  }
+}

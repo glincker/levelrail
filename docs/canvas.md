@@ -5,7 +5,7 @@ description: Beta visual editor for a project: add apps and databases, connect t
 "og:url": "https://docs.levelrail.com/canvas"
 ---
 
-Canvas is a beta editor on top of the [project topology graph](/service-topology-graph). You add apps and databases, connect them, and see every change as a reviewable plan before anything is saved. Nothing reaches the server until you press **Apply**.
+Canvas is a beta editor on top of the [project topology graph](/service-topology-graph). You add, connect and remove things, and see every change as a reviewable plan before anything is saved. Nothing reaches the server until you press **Apply**.
 
 <Warning>
 **Beta**
@@ -23,6 +23,11 @@ With the beta on, a project's page shows a **Canvas** button next to **Topology*
 | --- | --- |
 | Add an app | A new app that runs a prebuilt image (name, image, port). Planned and applied as an `App` document in this project. |
 | Add a database | Postgres, Redis or MySQL, with an optional version. Planned and applied as a `Database` document in this project. |
+| Add from a template | Pick a catalog template. It joins the draft as an app and installs when you apply. |
+| Wire an app to another app | Sets a variable on the first app to the internal URL of the second. |
+| Route a domain to an app | Adds a hostname, or moves one from another app. |
+| Restart or redeploy a live app | Queued in the draft and run when you apply. |
+| Remove an app or database | Queued in the draft. You type the name to confirm, data volumes are kept, and the item can be restored from Recently deleted. |
 | Connect an app to a database | Applied through the app connections API after the plan is applied. The environment variable name is optional; blank lets the server pick one. |
 | Remove a connection | Removes the connection that the connections API holds for that app and database. |
 
@@ -53,18 +58,28 @@ Narrow screens show a list instead of the canvas, grouped by kind. Expand a row 
 
 If an apply partly succeeds, the dialog says which items applied and which did not. The draft stays in the page so you can retry.
 
+## Drafts are saved
+
+Your draft is saved on the server with your account, one per project, so a reload or another browser does not lose it and other users do not see it. A copy also stays in the browser in case a save fails. If the draft changed somewhere else, Canvas says so and shows the latest version. **Discard** removes it. The size limits are in [Canvas mode](/canvas-mode#drafts-are-reviewed-before-apply).
+
+## Servers view
+
+The switch on the canvas has two views, **Map** and **Servers**. Servers draws this project's apps and databases on the machines that run them, grouped by cloud and region.
+
+- Each server card shows health, CPU type, capacity, mesh links to other servers, and a count of items from other projects.
+- **What if it dies?** is a dry run that lists what could move elsewhere and what could not. Nothing is moved.
+- To move something, drag it onto another server, or press **Move**. While you drag, each server says whether it can take it. Dropping opens a dialog with a preview: how the data and image get there, whether it goes offline, and why the move would be refused. Nothing starts until you confirm, and progress shows on the card.
+
+A move is not part of the draft: it starts as soon as you confirm it. Moving needs the root ability, and a locked map does not offer it. See [verified moves](/node-placement-and-moves#verified-moves) and [CPU types](/multi-node#cpu-types).
+
 ## What it cannot do yet
 
-Canvas only edits what the existing API can express, so these are left out of v1:
-
-- **Existing apps and templates as new nodes.** Apps and databases already in the project are shown, and can be connected or disconnected. Pulling an existing app in from another project, or deploying a catalog template, is not part of the draft.
+- **Pulling in an existing app from another project.** It is not part of the draft.
 - **Volumes.** Linking a shared volume has no plan or apply path (platform as code rejects volumes), so it is not editable here.
-- **Domains, load balancers, dependencies and egress rules.** They show on the graph. Change them from the app.
-- **Editing or deleting an existing app or database.** The draft only adds.
+- **Load balancers, dependencies and egress rules.** They show on the graph. Change them from the app.
+- **Editing an existing app or database.** Change its image, port or settings on its own page.
 - **Bindings declared in `app.yaml`.** A database reached through an `env: { from: ... }` binding or an app.yaml attachment is not a connection Canvas owns. Removing one is reported and left alone.
 - **Git-built apps.** Platform as code manages image apps only.
-
-Draft state lives in the page. Reloading the page discards the draft.
 
 ## Evidence
 

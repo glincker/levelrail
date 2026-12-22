@@ -150,6 +150,54 @@ describe('scenario fetch', () => {
   })
 })
 
+describe('created resources', () => {
+  const post = (body: unknown) => ({
+    method: 'POST',
+    body: JSON.stringify(body),
+  })
+
+  function memoryStorage() {
+    const rows = new Map<string, string>()
+    return {
+      getItem: (k: string) => rows.get(k) ?? null,
+      setItem: (k: string, v: string) => void rows.set(k, v),
+    }
+  }
+
+  function withStorage(storage: ReturnType<typeof memoryStorage>) {
+    return createScenarioFetch({
+      scenario: 'rich',
+      data: buildScenario('rich'),
+      base: vi.fn(),
+      onMutation: () => undefined,
+      storage,
+    })
+  }
+
+  it.each([
+    ['databases', { name: 'orders', engine: 'redis', version: '7' }],
+    ['apps', { name: 'orders', image: 'nginx', port: 80 }],
+  ])(
+    'opens and lists a created %s row, also after a reload',
+    async (kind, body) => {
+      const storage = memoryStorage()
+      const first = withStorage(storage)
+      const res = await first(`/api/v1/${kind}`, post(body))
+      expect(res.status).toBe(201)
+      expect(await res.json()).toMatchObject({ name: 'orders' })
+      expect((await first(`/api/v1/${kind}`, post(body))).status).toBe(409)
+
+      const reloaded = withStorage(storage)
+      const one = await reloaded(`/api/v1/${kind}/orders`)
+      expect(one.status).toBe(200)
+      const list = (await (await reloaded(`/api/v1/${kind}`)).json()) as {
+        name: string
+      }[]
+      expect(list.filter((r) => r.name === 'orders')).toHaveLength(1)
+    },
+  )
+})
+
 describe('brand', () => {
   it.each([
     'empty',

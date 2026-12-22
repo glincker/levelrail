@@ -17,6 +17,7 @@ export function CanvasViewToggle({
       onValueChange={onChange}
       className="bg-background shadow-md max-sm:h-11"
       options={[
+        { value: 'overview', label: t('zones.viewOverview') },
         { value: 'map', label: t('zones.viewMap') },
         { value: 'servers', label: t('zones.viewServers') },
       ]}

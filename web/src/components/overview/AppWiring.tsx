@@ -12,7 +12,7 @@ import {
 import { StatusPill } from '@/components/kit'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
-import { useCertificates } from '../../queries/certificates'
+import { useOptionalCertificates } from '../../queries/certificates'
 import { useGitSource } from '../../queries/gitSources'
 import type { AppDetail } from '../../types/appDetail'
 import type { ReconcileCondition } from '../../types/deploy'
@@ -76,7 +76,7 @@ function key(name: string, group: string): string {
 
 function Domains({ app }: Readonly<{ app: AppDetail }>) {
   const { t } = useTranslation('appOverview')
-  const certs = useCertificates().data ?? []
+  const certs = useOptionalCertificates().data ?? []
   const domains = app.domains ?? []
   const tones = domains.map((d) =>
     tlsTone(certs.find((c) => c.domain === d)?.status),

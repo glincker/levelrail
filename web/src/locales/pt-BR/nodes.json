@@ -642,6 +642,8 @@
       "wait": "Aguardando o node voltar",
       "restore": "Posicionado em outro node. Restaure os dados dele a partir de um backup lá."
     },
+    "manualWarning": "Se este servidor parar, nada é movido sozinho.",
+    "enableAuto": "Mover apps sem estado automaticamente",
     "markLost": "Marcar node como perdido",
     "lostTitle": "Marcar este node como perdido?",
     "lostDescription": "Os apps sem estado passam agora para nodes saudáveis. Tudo o que tem dados locais ao node permanece onde está até você decidir. Se o node voltar, as cópias desatualizadas são paradas.",

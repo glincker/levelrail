@@ -30,7 +30,7 @@ import type { BuildRunnersView } from '../../queries/buildRunners'
 import type { CloudflareDnsSettings } from '../../queries/cloudflareDns'
 import type { CloudflareHub } from '../../queries/cloudflareHub'
 import type { ControlPlaneDr } from '../../queries/controlPlaneDr'
-import type { DatabaseGrowth } from '../../queries/databaseGrowth'
+import type { AdvisorFindings } from '../../types/resourceAdvisor'
 import type { DeliveryMetrics } from '../../queries/deliveryMetrics'
 import type { DomainSearchVisibility } from '../../queries/domainSearchVisibility'
 import type { FleetMaintenance } from '../../queries/domainMaintenance'
@@ -56,6 +56,7 @@ import type {
 } from '../../queries/fleetSummaries'
 import type { ScenarioData } from './scenarios'
 import { NO_FIXTURE } from './noFixture'
+import { databaseRead } from './databaseReads'
 import { recoveryFixture } from './recoveryFixtures'
 import type { ZonesView } from '../../types/placementDecision'
 import type { NodeDomains } from '../../types/nodeOnboarding'
@@ -468,17 +469,6 @@ function appMaintenance(app: string): AppMaintenance {
   }
 }
 
-function databaseGrowth(name: string): DatabaseGrowth {
-  return {
-    database: name,
-    engine: '',
-    days: 30,
-    interval_minutes: 60,
-    retention_days: 90,
-    series: [],
-  }
-}
-
 const PUBLISH_LOCK: PublishLock = { locked: false, held_builds: [] }
 
 // Reads whose consumer treats a missing feature as a normal state, so a typed 404 is the faithful answer.
@@ -486,6 +476,7 @@ const ABSENT = [
   /^\/api\/v1\/system\/proxy-integration$/,
   /^\/api\/v1\/apps\/[^/]+\/(edge|git-source|pending-changes|template-upgrade|resource-recommendation|sleep|status|metrics|requests|labels|health-score|health-explain|failure-context)$/,
   /^\/api\/v1\/usage\/report$/,
+  /^\/api\/v1\/databases\/[^/]+\/(explorer\/capabilities|provision|placement\/decision)$/,
   /^\/api\/v1\/diagnose\//,
   /^\/api\/v1\/apps\/[^/]+\/(analysis\/reports|cache|cloudflare|jobs|notes|preview|preview\/history|previews|releases|visitors|vitals)$/,
   /^\/api\/v1\/apps\/[^/]+\/domains\/[^/]+\/check$/,
@@ -497,13 +488,12 @@ export function isAbsentRead(path: string): boolean {
 }
 
 // Reads keyed by app, domain, database or project name.
-function scopedRead(path: string): unknown {
+function scopedRead(data: ScenarioData, path: string): unknown {
   const m = /^\/api\/v1\/(apps|databases|projects)\/([^/]+)\/(.+)$/.exec(path)
   if (!m) return NO_FIXTURE
   const name = decodeURIComponent(m[2] ?? '')
   const tail = m[3] ?? ''
-  if (m[1] === 'databases')
-    return tail === 'growth' ? databaseGrowth(name) : NO_FIXTURE
+  if (m[1] === 'databases') return databaseRead(data, name, tail)
   if (m[1] === 'projects')
     return tail === 'environments' || tail === 'env' ? [] : NO_FIXTURE
   const domain = /^domains\/([^/]+)\/search-visibility$/.exec(tail)
@@ -672,6 +662,10 @@ export function staticRead(data: ScenarioData, path: string): unknown {
       return appsSummary(data)
     case '/api/v1/apps-metrics':
       return appsMetrics(data)
+    case '/api/v1/backups/drills':
+      return []
+    case '/api/v1/resource-advisor/findings':
+      return { generated_at: NOW, findings: [] } satisfies AdvisorFindings
     case '/api/v1/backups/readiness':
       return BACKUP_READINESS
     case '/api/v1/builds/queue':
@@ -773,6 +767,6 @@ export function staticRead(data: ScenarioData, path: string): unknown {
     case '/api/v1/resources':
       return RESOURCES
     default:
-      return scopedRead(path)
+      return scopedRead(data, path)
   }
 }

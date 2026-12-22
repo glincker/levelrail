@@ -241,6 +241,7 @@ const DEFAULT_VARIANT: Partial<Record<BrandIconName, string>> = {
   openrouter: 'light',
   // White fill by default; the mono mark follows the theme's text colour.
   godaddy: 'mono',
+  onepassword: 'mono',
 }
 
 // Brands with a single-colour variant that follows currentColor.

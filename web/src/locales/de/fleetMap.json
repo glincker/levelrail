@@ -1,0 +1,43 @@
+{
+  "title": "Flottenkarte",
+  "subtitle": "Jedes Projekt auf jedem Server und jeder Cloud.",
+  "filter": "Nach Projekt filtern",
+  "allProjects": "Alle Projekte",
+  "links": "Private Verbindungen",
+  "hideIdle": "Leere Server ausblenden",
+  "otherServer": "Server {{index}}",
+  "noServerAccess": "Serverdetails erfordern Root-Zugriff. Projekte und Apps werden trotzdem angezeigt.",
+  "off": "Die Flottenkarte gehört zur Canvas-Beta.",
+  "turnOn": "Canvas aktivieren",
+  "view": "Ansicht",
+  "viewMap": "Karte",
+  "viewLeadership": "Führung",
+  "lead": {
+    "healthy": "Alles ist in Ordnung",
+    "attention": "Punkte, die Aufmerksamkeit brauchen: {{total}}",
+    "unchecked": "Sicherungen konnten nicht geprüft werden",
+    "running": "Läuft gut",
+    "ofTotal": "{{count}} von {{total}}",
+    "failing": "Fehlerhaft: {{total}}",
+    "online": "Server online",
+    "cost": "Monatliche Kosten",
+    "costHidden": "Für Sie nicht sichtbar",
+    "costUnset": "Keine Preise hinterlegt",
+    "addPrices": "Fehlende Preise ergänzen: {{total}}",
+    "allServers": "Alle Server",
+    "risks": "Zu behebende Risiken",
+    "noRisks": "Es muss nichts behoben werden.",
+    "changes": "Diese Woche geändert",
+    "changesLoading": "Änderungen werden geladen...",
+    "changesError": "Änderungen konnten nicht geladen werden.",
+    "noChanges": "Diese Woche hat sich nichts geändert.",
+    "change": {
+      "updated": "{{name}} wurde aktualisiert",
+      "updateFailed": "Aktualisierung von {{name}} fehlgeschlagen",
+      "rolledBack": "{{name}} ist auf eine frühere Version zurückgegangen",
+      "moved": "{{name}} wurde auf einen anderen Server verschoben",
+      "moving": "{{name}} wird auf einen anderen Server verschoben",
+      "moveFailed": "Verschieben von {{name}} wurde nicht abgeschlossen"
+    }
+  }
+}

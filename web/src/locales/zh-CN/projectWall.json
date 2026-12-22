@@ -1,0 +1,6 @@
+{
+  "servers_one": "{{count}} 台服务器",
+  "servers_other": "{{count}} 台服务器",
+  "cost": "{{month}} {{amount}}",
+  "cloud": "运行于 {{cloud}}"
+}

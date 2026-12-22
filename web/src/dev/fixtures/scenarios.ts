@@ -14,6 +14,9 @@ import type { ProjectResource } from '../../types/projectDetail'
 import type { TeamResource } from '../../queries/teams'
 import type { UserResource } from '../../queries/users'
 import type { AlertRule } from '../../types/alerts'
+import type { MeshConnectivity, NodeMove } from '../../types/nodeMoves'
+import { fleetData } from './fleetScenario'
+import type { UsageSettings } from '../../types/usage'
 import {
   ago,
   hours,
@@ -42,6 +45,7 @@ export const SCENARIO_NAMES = [
   'rich',
   'connected',
   'viewer',
+  'fleet',
   'stress',
   'slow',
   'error',
@@ -67,6 +71,9 @@ export interface ScenarioData {
   // Beta switches the dev-mode read reports as on; drives the sidebar and the Plugins page guard.
   experimental: string[]
   plugins: Plugin[]
+  mesh?: MeshConnectivity
+  moves?: NodeMove[]
+  usagePrices?: UsageSettings
 }
 
 const PROVIDER_IDS = [
@@ -467,5 +474,7 @@ export function buildScenario(name: ScenarioName): ScenarioData {
       return connectedData()
     case 'viewer':
       return viewerData()
+    case 'fleet':
+      return fleetData(richData())
   }
 }

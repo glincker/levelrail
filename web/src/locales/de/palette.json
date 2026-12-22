@@ -167,6 +167,7 @@
       "nav-storage": "Speicherbelegung Ihrer Nodes: Images, Container, Volumes und Build-Cache, mit Bereinigung.",
       "nav-resources": "Jede Ressource Ihrer Instanz in einer Liste.",
       "nav-fleet": "Apps auf riskante Einstellungen prüfen und die Startreihenfolge sehen.",
+      "nav-fleet-map": "Apps und Datenbanken aller Projekte auf allen Servern und Clouds, auf einer Karte.",
       "nav-sandboxes": "Kurzlebige Kopien einer App oder Umgebung auf einem Git-Ref.",
       "nav-oncall": "Wer gerade Bereitschaft hat, Rotationen und Vertretungen.",
       "nav-resource-advisor": "Vorschläge zur richtigen Dimensionierung von CPU und Arbeitsspeicher.",

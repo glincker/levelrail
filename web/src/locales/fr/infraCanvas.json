@@ -259,11 +259,14 @@
     "popover": "Aperçu de {{name}}"
   },
   "usage": {
-    "title": "Teinte d'usage",
+    "title": "Colorer par",
     "mode": {
       "off": "Désactivé",
       "cpu": "CPU",
-      "memory": "Mémoire"
+      "memory": "Mémoire",
+      "cost": "Coût",
+      "errors": "Erreurs",
+      "backups": "Sauvegardes"
     },
     "legend": {
       "warn": "{{percent}} % ou plus",
@@ -272,7 +275,38 @@
     "level": {
       "warn": "usage élevé",
       "critical": "usage critique"
-    }
+    },
+    "lensLevel": {
+      "cost": {
+        "warn": "coût élevé",
+        "critical": "coût très élevé"
+      },
+      "errors": {
+        "warn": "quelques erreurs serveur",
+        "critical": "nombreuses erreurs serveur"
+      },
+      "backups": {
+        "ok": "sauvegarde à jour",
+        "warn": "sauvegarde absente ou en retard",
+        "critical": "échec de la sauvegarde"
+      }
+    },
+    "lensLegend": {
+      "cost": {
+        "warn": "{{percent}} % ou plus des dépenses du mois",
+        "critical": "{{percent}} % ou plus des dépenses du mois"
+      },
+      "errors": {
+        "warn": "{{percent}} % ou plus des requêtes échouent",
+        "critical": "{{percent}} % ou plus des requêtes échouent"
+      },
+      "backups": {
+        "ok": "Sauvegarde à jour",
+        "warn": "Sauvegarde absente ou en retard",
+        "critical": "Échec de la sauvegarde"
+      }
+    },
+    "untinted": "Sans couleur : sous le seuil ou aucune donnée"
   },
   "layers": {
     "title": "Calques",

@@ -425,6 +425,16 @@
     "reviewTitle_other": "{{name}}:{{count}} 个服务"
   },
   "zones": {
+    "meshLines": {
+      "group": "专用网络连接",
+      "label": "{{a}} 到 {{b}}：{{status}}",
+      "status": {
+        "ok": "已连接",
+        "degraded": "不稳定",
+        "down": "已断开",
+        "unknown": "未知"
+      }
+    },
     "viewLabel": "画布视图",
     "viewMap": "关系图",
     "viewServers": "服务器",
@@ -472,7 +482,11 @@
       "workload": "{{name}} 需要关注",
       "server": "{{name}} 状态异常",
       "disk": "{{name}}: 磁盘已用 {{percent}}%",
-      "memory": "{{name}}: 内存已用 {{percent}}%"
+      "memory": "{{name}}: 内存已用 {{percent}}%",
+      "deployFailed": "{{name}} 的最近一次部署失败",
+      "volumeNoBackups": "{{name}} 没有备份",
+      "volumeBackupFailing": "{{name}} 的备份失败",
+      "domain": "域名 {{name}} 需要处理"
     },
     "unlabeledCloud": "自管理",
     "singleServer": "所有内容运行在一台服务器上。添加第二台服务器后即可迁移应用和数据库。",
@@ -542,7 +556,57 @@
       "setUpBackups": "设置备份",
       "fixBackups": "修复备份",
       "freeSpace": "释放空间",
-      "open": "查看"
+      "open": "查看",
+      "seeDeploy": "查看部署"
+    },
+    "viewOverview": "概览",
+    "follow": {
+      "cancel": "取消迁移",
+      "cancelNamed": "取消迁移 {{name}}",
+      "cancelling": "正在取消...",
+      "cancelNote": "在新副本开始接管之前可以取消。",
+      "cancelled": "迁移已取消",
+      "cancelledHint": "{{name}} 仍在原服务器上。",
+      "steps": "步骤",
+      "history": "迁移记录",
+      "historyTitle": "迁移记录",
+      "historyHint": "服务器之间的近期迁移，最新的在前。",
+      "historyLoading": "正在加载迁移记录...",
+      "historyEmpty": "尚未迁移任何内容。",
+      "route": "从 {{from}} 到 {{to}}",
+      "toastCancelled": "已取消迁移 {{name}}。",
+      "toast": {
+        "rolled_back": "{{name}} 的迁移已回滚。",
+        "failed": "{{name}} 的迁移失败。"
+      }
+    },
+    "arrived": "刚刚添加",
+    "area": {
+      "ask": "如果它宕机了会怎样？{{name}}",
+      "lost": "丢失的服务器：{{names}}",
+      "controlPlane": "控制平面运行在这里。它宕机期间，任何内容都不会自动迁移。",
+      "summary": "保持停机：{{down}}。将迁移：{{moves}}。",
+      "nothing": "这些服务器上没有运行任何内容。",
+      "goesToo": "只能迁移到 {{name}}，但它也会丢失",
+      "approximate": "每台服务器单独模拟，因此其他服务器的空闲容量可能被重复计算。"
+    },
+    "trend": {
+      "cpu": "容器 CPU",
+      "memory": "容器内存",
+      "label": "{{name}} 趋势，当前 {{value}}"
+    },
+    "rtt": "控制平面往返时间：{{ms}} 毫秒",
+    "drain": "排空",
+    "saving": "正在保存...",
+    "pause": {
+      "trigger": "暂停",
+      "title": "暂停在 {{name}} 上新建部署？",
+      "preview": "此处继续运行的应用和数据库：{{total}}。不会迁移任何内容，也不会新增部署。"
+    },
+    "resume": {
+      "trigger": "恢复",
+      "title": "恢复在 {{name}} 上部署？",
+      "preview": "此处现有应用和数据库：{{total}}。可以再次新增部署，不会迁回任何内容。"
     }
   },
   "board": {
@@ -586,6 +650,56 @@
       "rolled_back": "已回滚",
       "superseded": "已被取代",
       "refused": "已拒绝"
+    }
+  },
+  "overview": {
+    "headline": {
+      "empty": "尚未部署任何内容",
+      "ok": "一切运行正常",
+      "attention": "需要处理的事项：{{total}}"
+    },
+    "running": "运行中：{{total}} 个应用和数据库中的 {{running}} 个",
+    "loading": "正在加载概览...",
+    "loadError": "部分信息无法加载：{{reason}}",
+    "present": "演示",
+    "exitPresent": "退出演示",
+    "attention": "需要处理",
+    "seeMap": "在地图上查看",
+    "seeServers": "查看服务器",
+    "backups": {
+      "title": "备份",
+      "open": "打开备份",
+      "nothing": "这里没有需要备份的数据。",
+      "summary": "已备份：{{total}} 项中的 {{covered}} 项",
+      "verified": "已测试恢复",
+      "unverified": "尚未测试恢复",
+      "failing": "失败",
+      "missing": "未备份"
+    },
+    "deploys": {
+      "title": "部署",
+      "none": "最近 {{days}} 天没有部署。",
+      "summary": "最近 {{days}} 天部署 {{total}} 次，失败 {{failed}} 次。",
+      "status": {
+        "building": "构建中",
+        "queued": "排队中",
+        "ready": "已上线",
+        "failed": "失败",
+        "canceled": "已取消",
+        "held": "已暂停",
+        "awaiting_approval": "等待审批",
+        "rolled_back": "已回滚",
+        "superseded": "已替换",
+        "refused": "已拒绝"
+      }
+    },
+    "places": {
+      "title": "运行位置",
+      "counts": "服务器：{{servers}}。此处的应用和数据库：{{workloads}}。",
+      "cpu": "已预留 CPU",
+      "memory": "内存",
+      "disk": "磁盘",
+      "hint": "百分比显示各位置中占用最高的服务器。"
     }
   }
 }

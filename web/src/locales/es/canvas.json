@@ -435,6 +435,16 @@
     "reviewTitle_other": "{{name}}: {{count}} servicios"
   },
   "zones": {
+    "meshLines": {
+      "group": "Enlaces de la red privada",
+      "label": "{{a}} a {{b}}: {{status}}",
+      "status": {
+        "ok": "conectado",
+        "degraded": "degradado",
+        "down": "caído",
+        "unknown": "desconocido"
+      }
+    },
     "viewLabel": "Vista del lienzo",
     "viewMap": "Mapa",
     "viewServers": "Servidores",
@@ -482,7 +492,11 @@
       "workload": "{{name}} necesita atención",
       "server": "{{name}} no está en buen estado",
       "disk": "{{name}}: disco al {{percent}}%",
-      "memory": "{{name}}: memoria al {{percent}}%"
+      "memory": "{{name}}: memoria al {{percent}}%",
+      "deployFailed": "El último despliegue de {{name}} falló",
+      "volumeNoBackups": "{{name}} no tiene copias de seguridad",
+      "volumeBackupFailing": "Las copias de {{name}} están fallando",
+      "domain": "El dominio {{name}} requiere atención"
     },
     "unlabeledCloud": "Autogestionado",
     "singleServer": "Todo se ejecuta en un servidor. Con un segundo servidor podrás mover aplicaciones y bases de datos.",
@@ -552,7 +566,57 @@
       "setUpBackups": "Configurar copias",
       "fixBackups": "Arreglar copias",
       "freeSpace": "Liberar espacio",
-      "open": "Ver"
+      "open": "Ver",
+      "seeDeploy": "Ver despliegue"
+    },
+    "viewOverview": "Resumen",
+    "follow": {
+      "cancel": "Cancelar traslado",
+      "cancelNamed": "Cancelar el traslado de {{name}}",
+      "cancelling": "Cancelando...",
+      "cancelNote": "Puede cancelar hasta que la nueva copia tome el relevo.",
+      "cancelled": "Traslado cancelado",
+      "cancelledHint": "{{name}} se quedó en su servidor original.",
+      "steps": "Pasos",
+      "history": "Historial de traslados",
+      "historyTitle": "Historial de traslados",
+      "historyHint": "Traslados recientes entre sus servidores, los más nuevos primero.",
+      "historyLoading": "Cargando traslados...",
+      "historyEmpty": "Todavía no se ha trasladado nada.",
+      "route": "De {{from}} a {{to}}",
+      "toastCancelled": "Traslado de {{name}} cancelado.",
+      "toast": {
+        "rolled_back": "El traslado de {{name}} se revirtió.",
+        "failed": "El traslado de {{name}} falló."
+      }
+    },
+    "arrived": "Recién añadido",
+    "area": {
+      "ask": "¿Y si cae? {{name}}",
+      "lost": "Servidores perdidos: {{names}}",
+      "controlPlane": "El plano de control se ejecuta aquí. Mientras esté caído, nada se mueve solo.",
+      "summary": "Siguen caídos: {{down}}. Se moverían: {{moves}}.",
+      "nothing": "No se ejecuta nada en estos servidores.",
+      "goesToo": "Solo se movería a {{name}}, que también se pierde",
+      "approximate": "Cada servidor se simula por separado, así que el espacio libre en los demás puede contarse dos veces."
+    },
+    "trend": {
+      "cpu": "CPU de contenedores",
+      "memory": "Memoria de contenedores",
+      "label": "Tendencia de {{name}}, ahora {{value}}"
+    },
+    "rtt": "Ida y vuelta desde el plano de control: {{ms}} ms",
+    "drain": "Vaciar",
+    "saving": "Guardando...",
+    "pause": {
+      "trigger": "Pausar",
+      "title": "¿Pausar nuevas asignaciones en {{name}}?",
+      "preview": "Apps y bases de datos que siguen funcionando aquí: {{total}}. No se mueve nada y no se coloca nada nuevo."
+    },
+    "resume": {
+      "trigger": "Reanudar",
+      "title": "¿Reanudar asignaciones en {{name}}?",
+      "preview": "Apps y bases de datos aquí: {{total}}. Se podrán colocar otras nuevas. No se devuelve nada."
     }
   },
   "board": {
@@ -610,6 +674,56 @@
       "rolled_back": "Revertido",
       "superseded": "Reemplazado",
       "refused": "Rechazado"
+    }
+  },
+  "overview": {
+    "headline": {
+      "empty": "Aún no hay nada desplegado",
+      "ok": "Todo parece en buen estado",
+      "attention": "Cosas que requieren atención: {{total}}"
+    },
+    "running": "En ejecución: {{running}} de {{total}} apps y bases de datos",
+    "loading": "Cargando el resumen...",
+    "loadError": "No se pudieron cargar algunos datos: {{reason}}",
+    "present": "Presentar",
+    "exitPresent": "Salir de la presentación",
+    "attention": "Requiere atención",
+    "seeMap": "Ver en el mapa",
+    "seeServers": "Ver servidores",
+    "backups": {
+      "title": "Copias de seguridad",
+      "open": "Abrir copias",
+      "nothing": "Aquí no hay datos almacenados que copiar.",
+      "summary": "Con copia: {{covered}} de {{total}}",
+      "verified": "Restauración probada",
+      "unverified": "Restauración sin probar",
+      "failing": "Fallando",
+      "missing": "Sin copia"
+    },
+    "deploys": {
+      "title": "Despliegues",
+      "none": "Sin despliegues en los últimos {{days}} días.",
+      "summary": "{{total}} despliegues en los últimos {{days}} días, {{failed}} fallidos.",
+      "status": {
+        "building": "Compilando",
+        "queued": "En cola",
+        "ready": "Activo",
+        "failed": "Fallido",
+        "canceled": "Cancelado",
+        "held": "Retenido",
+        "awaiting_approval": "Esperando aprobación",
+        "rolled_back": "Revertido",
+        "superseded": "Reemplazado",
+        "refused": "Rechazado"
+      }
+    },
+    "places": {
+      "title": "Dónde se ejecuta",
+      "counts": "Servidores: {{servers}}. Apps y bases de datos aquí: {{workloads}}.",
+      "cpu": "CPU reservada",
+      "memory": "Memoria",
+      "disk": "Disco",
+      "hint": "Los porcentajes muestran el servidor más lleno de cada lugar."
     }
   }
 }

@@ -1,0 +1,4 @@
+{
+  "server": "Serveur",
+  "allOnOne": "Les {{n}} copies tournent sur un seul serveur. Si ce serveur tombe, l’application tombe avec lui."
+}

@@ -258,11 +258,14 @@
     "popover": "Kurzansicht von {{name}}"
   },
   "usage": {
-    "title": "Auslastungsfärbung",
+    "title": "Färben nach",
     "mode": {
       "off": "Aus",
       "cpu": "CPU",
-      "memory": "Speicher"
+      "memory": "Speicher",
+      "cost": "Kosten",
+      "errors": "Fehler",
+      "backups": "Backups"
     },
     "legend": {
       "warn": "ab {{percent}} %",
@@ -271,7 +274,38 @@
     "level": {
       "warn": "hohe Auslastung",
       "critical": "kritische Auslastung"
-    }
+    },
+    "lensLevel": {
+      "cost": {
+        "warn": "hohe Kosten",
+        "critical": "sehr hohe Kosten"
+      },
+      "errors": {
+        "warn": "einige Serverfehler",
+        "critical": "viele Serverfehler"
+      },
+      "backups": {
+        "ok": "Backup aktuell",
+        "warn": "Backup fehlt oder verspätet",
+        "critical": "Backup fehlgeschlagen"
+      }
+    },
+    "lensLegend": {
+      "cost": {
+        "warn": "{{percent}} % oder mehr der Ausgaben diesen Monat",
+        "critical": "{{percent}} % oder mehr der Ausgaben diesen Monat"
+      },
+      "errors": {
+        "warn": "{{percent}} % oder mehr der Anfragen scheitern",
+        "critical": "{{percent}} % oder mehr der Anfragen scheitern"
+      },
+      "backups": {
+        "ok": "Backup aktuell",
+        "warn": "Backup fehlt oder verspätet",
+        "critical": "Backup fehlgeschlagen"
+      }
+    },
+    "untinted": "Ohne Farbe: unter dem Schwellenwert oder keine Daten"
   },
   "layers": {
     "title": "Ebenen",

@@ -91,7 +91,7 @@ import { InfraCanvasLayersMenu } from './InfraCanvasLayersMenu'
 import { useCanvasLayers } from './useCanvasLayers'
 import { InfraCanvasViewsMenu } from './InfraCanvasViewsMenu'
 import type { CanvasView } from '../../queries/canvasViews'
-import { useUsageLevels, useUsageMode } from './useUsageLayer'
+import { cardKey, useUsageLevels, useUsageMode } from './useUsageLayer'
 import { InfraCanvasInspector } from './InfraCanvasInspector'
 import type { QueueAppAction } from './InfraCanvasQuickActions'
 import { InfraCanvasMinimap } from './InfraCanvasMinimap'
@@ -122,7 +122,6 @@ import {
   type FocusState,
 } from '../../lib/canvasFocus'
 import { InfraCanvasNodeMenu } from './InfraCanvasNodeMenu'
-import { CardQuickActions } from '../mobile/CardQuickActions'
 import {
   inspectorTabFromContext,
   type InspectorTab,
@@ -160,6 +159,11 @@ const noop = () => undefined
 const noopMove: (id: string, to: Point) => void = () => undefined
 
 const TopologyExportMenu = lazy(() => import('./TopologyExportMenu'))
+const CardQuickActions = lazy(() =>
+  import('../mobile/CardQuickActions').then((m) => ({
+    default: m.CardQuickActions,
+  })),
+)
 const ProjectSaveTemplateDialog = lazy(
   () => import('./ProjectSaveTemplateDialog'),
 )
@@ -554,11 +558,11 @@ export function InfraCanvas({
     ],
   )
   const usage = useUsageMode()
-  const visibleAppNames = useMemo(
-    () => visibleNodes.filter((n) => n.kind === 'app').map((n) => n.label),
+  const visibleCardKeys = useMemo(
+    () => visibleNodes.map((n) => cardKey(n.kind, n.label)),
     [visibleNodes],
   )
-  const usageLevels = useUsageLevels(usage.mode, visibleAppNames)
+  const usageLevels = useUsageLevels(usage.mode, visibleCardKeys)
   // A saved view restores layers and usage, then eases the camera. Edit is skipped for read-only callers.
   const applyView = useStableCallback((v: CanvasView) => {
     const next = defaultLayerState()
@@ -1058,9 +1062,8 @@ export function InfraCanvas({
                 onMoveEnd={locked ? noop : c.persist}
                 nudge={!locked}
                 facts={facts.get(n.id)}
-                pressure={
-                  n.kind === 'app' ? usageLevels.get(n.label) : undefined
-                }
+                pressure={usageLevels.get(cardKey(n.kind, n.label))}
+                lens={usage.mode}
                 alert={failing.has(n.id)}
                 onLongPress={
                   n.kind === 'app' && !n.draft ? setQuickId : undefined
@@ -1493,15 +1496,17 @@ export function InfraCanvas({
         />
       ) : null}
       {quickNode?.kind === 'app' ? (
-        <CardQuickActions
-          app={quickNode.label}
-          host={sats.badges.get(quickNode.id)?.[0]?.label}
-          open
-          onOpenChange={(o) => {
-            if (!o) setQuickId(null)
-          }}
-          onLogs={() => open(quickNode.id, 'logs')}
-        />
+        <Suspense fallback={null}>
+          <CardQuickActions
+            app={quickNode.label}
+            host={sats.badges.get(quickNode.id)?.[0]?.label}
+            open
+            onOpenChange={(o) => {
+              if (!o) setQuickId(null)
+            }}
+            onLogs={() => open(quickNode.id, 'logs')}
+          />
+        </Suspense>
       ) : null}
     </InfraCanvasNodeMenu>
   )

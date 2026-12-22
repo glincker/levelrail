@@ -53,6 +53,11 @@ import { RiskyApprovalsSwitch } from '../../../components/projects/riskyapproval
 import { QuotaCard } from '../../../components/teams/QuotaCard'
 import { ProjectSpendCard } from '../../../components/spend/ProjectSpendCard'
 import { ProjectEnvironmentsPanel } from '../../../components/ProjectEnvironmentsPanel'
+import {
+  LENS_PARAM,
+  parseLens,
+  type CanvasZonesView,
+} from '../../../components/canvas/zones/useCanvasZonesView'
 import { useCanvasImmersive } from '../../../components/canvasShell/useCanvasImmersive'
 import { ProjectServicesPanel } from '../../../components/projects/ProjectServicesPanel'
 import { ProjectEnvEditor } from '../../../components/ProjectEnvEditor'
@@ -101,13 +106,17 @@ export const Route = createFileRoute('/projects/$id/')({
     panel?: string
     sheet?: string
     map?: 'locked' | 'wall'
+    lens?: CanvasZonesView
+    arriving?: string
   } => {
     const view = parseViewMode(search[VIEW_PARAM])
+    const lens = parseLens(search[LENS_PARAM])
     // panel: a deploy setting sheet opened from the canvas inspector.
     return {
       ...(view ? { view } : {}),
+      ...(lens ? { lens } : {}),
       ...normalizeViewContext(search),
-      ...pickStringSearch(search, ['panel', 'sheet']),
+      ...pickStringSearch(search, ['panel', 'sheet', 'arriving']),
       ...(parseMapParam(search.map) ? { map: parseMapParam(search.map) } : {}),
     }
   },

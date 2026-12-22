@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -114,6 +115,43 @@ function ConsequenceRow({
         </p>
       ) : null}
     </li>
+  )
+}
+
+// Only `auto` moves anything, so every other effective mode gets the warning.
+function ManualWarning({
+  nodeId,
+  status,
+}: {
+  nodeId: string
+  status: NodeFailureStatus
+}) {
+  const { t } = useTranslation('nodes')
+  const save = useSetNodeFailurePolicy(nodeId)
+  return (
+    <Alert className="flex flex-wrap items-center justify-between gap-2">
+      <AlertDescription>{t('failure.manualWarning')}</AlertDescription>
+      <Button
+        type="button"
+        size="sm"
+        disabled={save.isPending}
+        onClick={() => {
+          save.mutate(
+            { mode: 'auto', grace_seconds: status.policy.grace_seconds },
+            {
+              onSuccess: () => {
+                toast.add({ title: t('failure.saved'), type: 'success' })
+              },
+              onError: (e) => {
+                toast.add({ title: e.message, type: 'error' })
+              },
+            },
+          )
+        }}
+      >
+        {t('failure.enableAuto')}
+      </Button>
+    </Alert>
   )
 }
 
@@ -232,6 +270,9 @@ export function NodeFailureCard({ nodeId }: { nodeId: string }) {
           </div>
         ) : status ? (
           <>
+            {status.mode !== 'auto' && status.phase !== 'lost' ? (
+              <ManualWarning nodeId={nodeId} status={status} />
+            ) : null}
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant={down ? 'destructive' : 'muted'}>
                 {t(

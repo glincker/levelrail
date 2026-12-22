@@ -36,6 +36,7 @@ export interface NodeMove {
   status: NodeMoveStatus
   error?: string
   drain_id?: string
+  cancel_requested?: boolean
   // Only on the start response: how stateful data is carried.
   method?: 'volume_copy' | 'logical_dump_restore'
   steps: NodeMoveStep[]
@@ -195,6 +196,8 @@ export interface MeshConnectivityNode {
   name: string
   mesh_address: string
   view_error?: string
+  // Control plane to server, not server to server.
+  control_rtt_ms?: number
 }
 
 export interface MeshConnectivity {

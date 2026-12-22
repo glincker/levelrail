@@ -1,7 +1,8 @@
-import { useMemo, useState, type ReactNode } from 'react'
-import { useQueries, useQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
+import { useQueries } from '@tanstack/react-query'
+import { Link, useLocation } from '@tanstack/react-router'
 import {
+  ClockGlassIcon,
   CloudGlassIcon,
   MapPinGlassIcon,
   PlusGlassIcon,
@@ -10,37 +11,45 @@ import { BrandIcon, isBrandIconName } from '@/components/BrandIcon'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
-import { brandOfNode } from '@/lib/infraCanvasLayout'
 import { cn } from '@/lib/utils'
 import { useCanvasHud } from '../../canvasShell/hudContext'
 import { HudSlot } from '../../canvasShell/HudSlot'
 import { nodeProviderBrand } from '../../../lib/providerBrands'
-import { useBackupCoverage } from '../../../queries/backupCoverage'
-import { useFleetResourceUsage } from '../../../queries/fleetResourceUsage'
-import { appKeys, fetchApps } from '../../../queries/apps'
-import { databaseKeys, fetchDatabases } from '../../../queries/databases'
 import {
   movePreviewQueryOptions,
   useMeshConnectivity,
   useRunningNodeMoves,
 } from '../../../queries/nodeMoves'
-import { useNodeDomains } from '../../../queries/nodeOnboarding'
-import { useNodeListOptional } from '../../../queries/nodes'
-import { useNodeAllocations } from '../../../queries/placementDecision'
 import type { ProjectTopologyNode } from '../../../types/projectTopology'
+import { MoveToast } from './MoveProgress'
 import { MoveServerDialog } from './MoveServerDialog'
 import { ServerCard, type DropVerdict, type ServerLink } from './ServerCard'
-import { WhatIfDialog } from './WhatIfDialog'
+import { AreaWhatIfButton } from './AreaWhatIfButton'
+import type { FailureArea } from './AreaWhatIfDialog'
 import {
-  buildServers,
-  groupByCloud,
   hasMoveTarget,
   zoneRisks,
   type ZoneServer,
   type ZoneWorkload,
 } from './zoneModel'
 import { ZoneHeadline } from './ZoneHeadline'
+import { useArrivingServer } from './useArrivingServer'
+import { useZoneModel } from './useZoneModel'
 import { ZoneStage } from './ZoneStage'
+
+const MeshLines = lazy(() =>
+  import('./MeshLines').then((m) => ({ default: m.MeshLines })),
+)
+
+const WhatIfDialog = lazy(() =>
+  import('./WhatIfDialog').then((m) => ({ default: m.WhatIfDialog })),
+)
+
+const AreaWhatIfDialog = lazy(() => import('./AreaWhatIfDialog'))
+
+const MoveHistory = lazy(() =>
+  import('./MoveHistory').then((m) => ({ default: m.MoveHistory })),
+)
 
 // The project's apps and databases on the servers and clouds that run them.
 export function ServerZones({
@@ -54,69 +63,28 @@ export function ServerZones({
 }) {
   const t = useUntypedNamespaceT('canvas')
   const hud = useCanvasHud()
-  const nodeList = useNodeListOptional()
-  // Unscoped on purpose: the header's environment filter must not hide placement.
-  const apps = useQuery({
-    queryKey: appKeys.list('', ''),
-    queryFn: () => fetchApps('', ''),
-  })
-  const databases = useQuery({
-    queryKey: databaseKeys.list('', ''),
-    queryFn: () => fetchDatabases('', ''),
-  })
-  const allocations = useNodeAllocations()
+  const {
+    coverage,
+    allocations,
+    workloads,
+    servers,
+    zones,
+    domainRisks,
+    pending,
+    loadError,
+  } = useZoneModel(graphNodes)
   const mesh = useMeshConnectivity()
-  const domains = useNodeDomains()
-  const usage = useFleetResourceUsage()
-  const coverage = useBackupCoverage()
+  const arrived = useArrivingServer(servers)
+  const mapHref = useLocation({ select: (l) => l.href })
   const [moving, setMoving] = useState<{
     workload: ZoneWorkload
     targetId?: string
   } | null>(null)
   const [simulating, setSimulating] = useState<ZoneServer | null>(null)
 
-  const workloads = useMemo(() => {
-    const out: ZoneWorkload[] = []
-    for (const n of graphNodes) {
-      if (n.draft || n.ghost) continue
-      if (n.kind !== 'app' && n.kind !== 'database') continue
-      const row =
-        n.kind === 'app'
-          ? apps.data?.find((a) => a.name === n.label)
-          : databases.data?.find((d) => d.name === n.label)
-      // An app on a Kubernetes cluster runs on none of these servers.
-      if (row && 'target' in row && row.target) continue
-      const chosen = row && 'icon' in row ? row.icon : undefined
-      const engines = new Map(
-        (databases.data ?? []).map((d) => [d.name, d.engine]),
-      )
-      out.push({
-        brand:
-          chosen && isBrandIconName(chosen) ? chosen : brandOfNode(n, engines),
-        kind: n.kind,
-        name: n.label,
-        status: row?.status ?? n.status,
-        nodeId: row?.node_id ?? '',
-      })
-    }
-    return out
-  }, [graphNodes, apps.data, databases.data])
+  const [lostArea, setLostArea] = useState<FailureArea | null>(null)
 
-  const localTotal = [
-    ...(apps.data ?? []).filter((a) => !a.target),
-    ...(databases.data ?? []),
-  ].filter((r) => r.node_is_local || !r.node_id).length
-  const servers = useMemo(
-    () =>
-      buildServers(
-        nodeList.data ?? [],
-        workloads,
-        usage.data?.nodes,
-        localTotal,
-      ),
-    [nodeList.data, workloads, usage.data, localTotal],
-  )
-  const zones = useMemo(() => groupByCloud(servers), [servers])
+  const [historyOpen, setHistoryOpen] = useState(false)
 
   const [dragging, setDragging] = useState<ZoneWorkload | null>(null)
   const dropTargets = dragging
@@ -154,12 +122,7 @@ export function ServerZones({
     ...started,
   }
 
-  if (
-    nodeList.isPending ||
-    apps.isPending ||
-    databases.isPending ||
-    usage.isPending
-  ) {
+  if (pending) {
     return (
       <div className="flex h-full flex-col gap-3 p-3">
         {toolbar}
@@ -189,21 +152,24 @@ export function ServerZones({
   ]
   const risks = [
     ...zoneRisks(servers, coverage.data?.resources ?? []),
-    ...(domains.data?.risks ?? [])
-      .filter((r) => workloads.some((w) => w.name === r.name))
-      .map((r) => ({
-        key: `${r.kind}:${r.name}`,
-        id: r.kind,
-        name: r.name,
-        replicas: r.replicas,
-      })),
+    ...domainRisks,
   ]
-  const loadError =
-    nodeList.error?.message ?? apps.error?.message ?? databases.error?.message
 
   const summary = (
     <>
       <ZoneHeadline stats={stats} risks={risks} />
+      {canMove && servers.length > 1 ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="pointer-events-auto"
+          onClick={() => setHistoryOpen(true)}
+        >
+          <ClockGlassIcon className="size-4" aria-hidden="true" />
+          {t('zones.follow.history')}
+        </Button>
+      ) : null}
       {loadError ? (
         <Alert variant="destructive">
           <AlertDescription>
@@ -228,7 +194,12 @@ export function ServerZones({
         </div>
       )}
 
-      <ZoneStage>
+      <ZoneStage linked={Boolean(mesh.data?.pairs.length)}>
+        {mesh.data?.pairs.length ? (
+          <Suspense fallback={null}>
+            <MeshLines mesh={mesh.data} />
+          </Suspense>
+        ) : null}
         {zones.map((zone) => {
           const brand = nodeProviderBrand(zone.provider)
           const label = zone.provider || t('zones.unlabeledCloud')
@@ -252,6 +223,19 @@ export function ServerZones({
                   {t('zones.serverCount', { total: count })}
                 </span>
               </h2>
+              {zone.provider ? (
+                <div className="-mt-2 mb-2 flex justify-end">
+                  <AreaWhatIfButton
+                    name={label}
+                    onClick={() =>
+                      setLostArea({
+                        name: label,
+                        servers: zone.regions.flatMap((r) => r.servers),
+                      })
+                    }
+                  />
+                </div>
+              ) : null}
               <div className="flex flex-wrap items-stretch justify-center gap-3">
                 {zone.regions.map((region) => (
                   <div
@@ -263,25 +247,42 @@ export function ServerZones({
                     )}
                   >
                     {region.region ? (
-                      <h3 className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
-                        <MapPinGlassIcon
-                          className="size-4"
-                          aria-hidden="true"
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
+                          <MapPinGlassIcon
+                            className="size-4"
+                            aria-hidden="true"
+                          />
+                          {region.region}
+                        </h3>
+                        <AreaWhatIfButton
+                          name={region.region}
+                          onClick={() =>
+                            setLostArea({
+                              name: region.region,
+                              servers: region.servers,
+                            })
+                          }
                         />
-                        {region.region}
-                      </h3>
+                      </div>
                     ) : null}
                     <div className="flex flex-wrap items-stretch gap-3">
                       {region.servers.map((server) => (
                         <ServerCard
                           key={server.id}
                           server={server}
+                          arrived={server.id === arrived}
                           allocation={allocations.data?.nodes.find(
                             (a) => a.node_id === server.id,
                           )}
                           links={linksFor(server.id)}
                           canMove={canMove && hasMoveTarget(servers, server.id)}
                           canDrop={canMove && servers.length > 1}
+                          canManage={canMove}
+                          rttMs={
+                            mesh.data?.nodes.find((n) => n.id === server.id)
+                              ?.control_rtt_ms
+                          }
                           onMove={(workload, targetId) => {
                             setDragging(null)
                             setMoving({ workload, targetId })
@@ -304,7 +305,9 @@ export function ServerZones({
         })}
 
         <div className="flex w-64 max-w-full flex-col items-center gap-2 self-start rounded-2xl border-2 border-dashed border-border bg-background/40 p-4 text-center max-sm:w-full">
-          <Button render={<Link to="/nodes" search={{ add: 1 }} />}>
+          <Button
+            render={<Link to="/nodes" search={{ add: 1, return: mapHref }} />}
+          >
             <PlusGlassIcon className="size-4" aria-hidden="true" />
             {t('zones.addServer')}
           </Button>
@@ -314,6 +317,19 @@ export function ServerZones({
         </div>
       </ZoneStage>
 
+      {Object.values(moves)
+        .filter(Boolean)
+        .map((id) => (
+          <MoveToast key={id} moveId={id} />
+        ))}
+      {historyOpen ? (
+        <Suspense fallback={null}>
+          <MoveHistory
+            servers={servers}
+            onClose={() => setHistoryOpen(false)}
+          />
+        </Suspense>
+      ) : null}
       {moving ? (
         <MoveServerDialog
           workload={moving.workload}
@@ -329,7 +345,21 @@ export function ServerZones({
         />
       ) : null}
       {simulating ? (
-        <WhatIfDialog server={simulating} onClose={() => setSimulating(null)} />
+        <Suspense fallback={null}>
+          <WhatIfDialog
+            server={simulating}
+            onClose={() => setSimulating(null)}
+          />
+        </Suspense>
+      ) : null}
+      {lostArea ? (
+        <Suspense fallback={null}>
+          <AreaWhatIfDialog
+            area={lostArea}
+            servers={servers}
+            onClose={() => setLostArea(null)}
+          />
+        </Suspense>
       ) : null}
     </div>
   )

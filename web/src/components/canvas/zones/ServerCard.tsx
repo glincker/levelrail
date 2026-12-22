@@ -1,4 +1,4 @@
-import { useState, type DragEvent } from 'react'
+import { lazy, Suspense, useState, type DragEvent } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
   BoxGlassIcon,
@@ -28,6 +28,12 @@ import {
   type ZoneWorkload,
 } from './zoneModel'
 
+const ServerCardActions = lazy(() =>
+  import('./ServerCardActions').then((m) => ({
+    default: m.ServerCardActions,
+  })),
+)
+
 export const WORKLOAD_MIME = 'application/x-levelrail-workload'
 
 const HEALTH_TONE = {
@@ -55,12 +61,18 @@ const VERDICT_TONE = {
   unknown: 'neutral',
 } as const satisfies Record<DropVerdict, string>
 
+const reveal = (el: HTMLElement | null) =>
+  el?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+
 export function ServerCard({
   server,
+  arrived,
   allocation,
   links,
   canMove,
   canDrop,
+  canManage = false,
+  rttMs,
   onMove,
   onWhatIf,
   verdict,
@@ -69,10 +81,15 @@ export function ServerCard({
   onDismissMove,
 }: {
   server: ZoneServer
+  // Just added from this map: highlighted and scrolled into view.
+  arrived?: boolean
   allocation?: NodeAllocation
   links: ServerLink[]
   canMove: boolean
   canDrop: boolean
+  canManage?: boolean
+  // Control plane to server round trip; absent when not measured.
+  rttMs?: number
   // target is preset when a workload was dropped on a server.
   onMove: (workload: ZoneWorkload, targetId?: string) => void
   onWhatIf: (server: ZoneServer) => void
@@ -99,11 +116,13 @@ export function ServerCard({
   return (
     <article
       aria-label={name}
+      data-server-id={server.id}
+      ref={arrived ? reveal : undefined}
       className={cn(
-        'relative flex w-85 max-w-full flex-col gap-2 rounded-2xl border border-border bg-card p-3 shadow-lg',
+        'relative z-10 flex w-85 max-w-full flex-col gap-2 rounded-2xl border border-border bg-card p-3 shadow-lg',
         verdict === 'accepts' && 'border-dashed border-ring',
         verdict === 'refuses' && 'opacity-60',
-        over && 'border-ring ring-2 ring-ring/40',
+        (over || arrived) && 'border-ring ring-2 ring-ring/40',
       )}
       onDragOver={(e) => {
         if (!accepts(e)) return
@@ -129,6 +148,14 @@ export function ServerCard({
         onMove({ kind, name: workload, nodeId: '' }, server.id)
       }}
     >
+      {arrived && !verdict ? (
+        <span
+          role="status"
+          className="pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-card"
+        >
+          <StatusPill tone="success" label={t('zones.arrived')} size="sm" />
+        </span>
+      ) : null}
       {verdict ? (
         <span
           role="status"
@@ -335,16 +362,26 @@ export function ServerCard({
       ) : null}
 
       {node ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="mt-auto"
-          onClick={() => onWhatIf(server)}
-        >
-          <ZapGlassIcon className="size-4" aria-hidden="true" />
-          {t('zones.whatIf')}
-        </Button>
+        <div className="mt-auto flex flex-col gap-2">
+          <Suspense fallback={null}>
+            <ServerCardActions
+              node={node}
+              total={server.workloads.length + server.otherCount}
+              rttMs={rttMs}
+              canPause={canManage}
+              canDrain={canManage && canDrop && !server.isLocal}
+            />
+          </Suspense>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => onWhatIf(server)}
+          >
+            <ZapGlassIcon className="size-4" aria-hidden="true" />
+            {t('zones.whatIf')}
+          </Button>
+        </div>
       ) : null}
     </article>
   )

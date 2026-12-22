@@ -81,6 +81,50 @@ export async function fetchNodeMove(id: string): Promise<NodeMove> {
   return (await res.json()) as NodeMove
 }
 
+export async function cancelNodeMove(id: string): Promise<NodeMove> {
+  const res = await fetch(
+    `/api/v1/node-moves/${encodeURIComponent(id)}/cancel`,
+    { method: 'POST' },
+  )
+  if (!res.ok) {
+    throw await failure(res, 'cancel move')
+  }
+  return (await res.json()) as NodeMove
+}
+
+export function useCancelNodeMove(id: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { errorToast: false },
+    mutationFn: () => cancelNodeMove(id),
+    onSuccess: (move) => {
+      queryClient.setQueryData(nodeMoveKeys.detail(move.id), move)
+    },
+    // A 409 means the move has passed the point of no return, so reload it.
+    onError: () => {
+      void queryClient.invalidateQueries({
+        queryKey: nodeMoveKeys.detail(id),
+      })
+    },
+  })
+}
+
+export function useNodeMoveHistory() {
+  return useQuery({
+    queryKey: [...nodeMoveKeys.all, 'history'],
+    queryFn: async () => {
+      const res = await fetch('/api/v1/node-moves')
+      if (!res.ok) {
+        throw await failure(res, 'list moves')
+      }
+      return ((await res.json()) as NodeMove[] | null) ?? []
+    },
+    retry: false,
+    refetchInterval: (query) =>
+      query.state.data?.some((m) => m.status === 'running') ? POLL_MS : false,
+  })
+}
+
 export function useStartNodeMove(kind: NodeMoveKind, name: string) {
   const queryClient = useQueryClient()
   return useMutation({

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { renderHook, waitFor } from '@testing-library/react'
+import { fireEvent, renderHook, screen, waitFor } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { createTestQueryClient } from '../../test/testQueryClient'
@@ -10,7 +10,12 @@ import {
   PRESSURE_CRITICAL_PERCENT,
   PRESSURE_WARN_PERCENT,
 } from '../nodes/pressureLevels'
+import { InfraCanvasLayersMenu } from './InfraCanvasLayersMenu'
+import { defaultLayerState } from '../../lib/canvasLayers'
 import {
+  COST_CRITICAL_SHARE_PERCENT,
+  COST_WARN_SHARE_PERCENT,
+  ERROR_CRITICAL_PERCENT,
   USAGE_POLL_MS,
   usageLevel,
   useUsageLevels,
@@ -76,28 +81,99 @@ describe('useUsageLevels', () => {
   it('uses one request for many cards and only tints visible ones', async () => {
     const fetchFn = mockFetch()
     const names = [
-      'hot',
-      'warm',
-      'cool',
-      ...Array.from({ length: 50 }, (_, i) => `a${i}`),
+      'app:hot',
+      'app:warm',
+      'app:cool',
+      ...Array.from({ length: 50 }, (_, i) => `app:a${i}`),
     ]
     const { result } = renderHook(() => useUsageLevels('cpu', names), {
       wrapper: wrap,
     })
     await waitFor(() => expect(result.current.size).toBe(2))
-    expect(result.current.get('hot')).toBe('critical')
-    expect(result.current.get('warm')).toBe('warn')
-    expect(result.current.has('mem')).toBe(false)
+    expect(result.current.get('app:hot')).toBe('critical')
+    expect(result.current.get('app:warm')).toBe('warn')
+    expect(result.current.has('app:mem')).toBe(false)
     expect(fetchFn).toHaveBeenCalledTimes(1)
   })
 
   it('does not fetch when the layer is off or no app is visible', async () => {
     const fetchFn = mockFetch()
     const off: UsageMode = 'off'
-    renderHook(() => useUsageLevels(off, ['hot']), { wrapper: wrap })
+    renderHook(() => useUsageLevels(off, ['app:hot']), { wrapper: wrap })
     renderHook(() => useUsageLevels('cpu', []), { wrapper: wrap })
     await new Promise((r) => setTimeout(r, 20))
     expect(fetchFn).not.toHaveBeenCalled()
+  })
+})
+
+describe('map lenses', () => {
+  const cards = ['app:big', 'app:idle', 'app:unknown', 'database:db']
+  const bodies: Record<string, unknown> = {
+    '/api/v1/usage/report': {
+      configured: true,
+      totals: { total: 100 },
+      resources: [
+        { kind: 'app', name: 'big', total: COST_CRITICAL_SHARE_PERCENT },
+        { kind: 'database', name: 'db', total: COST_WARN_SHARE_PERCENT },
+        { kind: 'app', name: 'idle', total: 0 },
+      ],
+    },
+    '/api/v1/apps-metrics': [
+      {
+        name: 'big',
+        has_traffic: true,
+        error_rate_5xx: ERROR_CRITICAL_PERCENT / 100,
+      },
+      { name: 'idle', has_traffic: false, error_rate_5xx: 1 },
+    ],
+    '/api/v1/backups/health': {
+      resources: [
+        {
+          kind: 'database',
+          resource_name: 'db',
+          state: 'ok',
+          last_backup: { at: new Date().toISOString(), status: 'succeeded' },
+        },
+      ],
+      targets: [],
+    },
+  }
+
+  it.each([
+    ['cost', '/api/v1/usage', { 'app:big': 'critical', 'database:db': 'warn' }],
+    ['errors', '/api/v1/apps-metrics', { 'app:big': 'critical' }],
+    ['backups', '/api/v1/backups/health', { 'database:db': 'ok' }],
+  ] as const)('tints %s from one request', async (mode, path, want) => {
+    const fetchFn = vi.fn((url: string) =>
+      Promise.resolve(
+        new Response(JSON.stringify(bodies[url.split('?')[0] ?? ''])),
+      ),
+    )
+    vi.stubGlobal('fetch', fetchFn)
+    const { result } = renderHook(() => useUsageLevels(mode, cards), {
+      wrapper: wrap,
+    })
+    await waitFor(() => expect(result.current.size).toBeGreaterThan(0))
+    expect(Object.fromEntries(result.current)).toEqual(want)
+    expect(fetchFn).toHaveBeenCalledTimes(1)
+    expect(fetchFn.mock.calls[0]?.[0]).toContain(path)
+  })
+
+  it('shows a legend for the active lens', async () => {
+    renderWithQueryI18n(
+      <InfraCanvasLayersMenu
+        state={defaultLayerState()}
+        showEmpty={false}
+        present={new Set()}
+        onToggle={() => undefined}
+        onShowEmpty={() => undefined}
+        usageMode="backups"
+        onUsageMode={() => undefined}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Layers' }))
+    expect(await screen.findByText('Backup failed')).toBeTruthy()
+    expect(screen.getByRole('radio', { name: 'Cost' })).toBeTruthy()
   })
 })
 

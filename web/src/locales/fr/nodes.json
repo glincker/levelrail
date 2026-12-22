@@ -642,6 +642,8 @@
       "wait": "En attente du retour du node",
       "restore": "Placée sur un autre node. Restaurez-y ses données à partir d'une sauvegarde."
     },
+    "manualWarning": "Si ce serveur tombe en panne, rien ne se déplace tout seul.",
+    "enableAuto": "Déplacer automatiquement les applications sans état",
     "markLost": "Marquer le node comme perdu",
     "lostTitle": "Marquer ce node comme perdu ?",
     "lostDescription": "Les apps sans état se déplacent maintenant vers des nodes sains. Tout ce qui a des données locales au node reste en place jusqu'à votre décision. Si le node revient, les copies périmées sont arrêtées.",

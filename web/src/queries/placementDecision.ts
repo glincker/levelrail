@@ -1,7 +1,7 @@
 // The resource-aware placement routes: GET /api/v1/nodes/allocations and
 // GET /api/v1/{apps|databases}/{name}/placement/decision.
 
-import { useQuery } from '@tanstack/react-query'
+import { queryOptions, useQuery } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 import type {
   FailureSimulation,
@@ -70,8 +70,8 @@ export function useFailureSimulation(zone: string | null) {
   })
 }
 
-export function useNodeFailureSimulation(nodeId: string | null) {
-  return useQuery({
+export function nodeFailureSimulationQueryOptions(nodeId: string | null) {
+  return queryOptions({
     queryKey: ['placement', 'failure', 'node', nodeId ?? ''] as const,
     queryFn: () =>
       getJson<FailureSimulation>(
@@ -82,6 +82,10 @@ export function useNodeFailureSimulation(nodeId: string | null) {
     retry: false,
     staleTime: 0,
   })
+}
+
+export function useNodeFailureSimulation(nodeId: string | null) {
+  return useQuery(nodeFailureSimulationQueryOptions(nodeId))
 }
 
 export function useZones() {

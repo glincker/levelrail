@@ -256,11 +256,14 @@
     "popover": "{{name}} 快速查看"
   },
   "usage": {
-    "title": "用量着色",
+    "title": "着色依据",
     "mode": {
       "off": "关闭",
       "cpu": "CPU",
-      "memory": "内存"
+      "memory": "内存",
+      "cost": "费用",
+      "errors": "错误",
+      "backups": "备份"
     },
     "legend": {
       "warn": "{{percent}}% 及以上",
@@ -269,7 +272,38 @@
     "level": {
       "warn": "用量偏高",
       "critical": "用量严重"
-    }
+    },
+    "lensLevel": {
+      "cost": {
+        "warn": "费用较高",
+        "critical": "费用很高"
+      },
+      "errors": {
+        "warn": "有服务器错误",
+        "critical": "服务器错误很多"
+      },
+      "backups": {
+        "ok": "备份是最新的",
+        "warn": "缺少备份或备份延迟",
+        "critical": "备份失败"
+      }
+    },
+    "lensLegend": {
+      "cost": {
+        "warn": "占本月支出的 {{percent}}% 或以上",
+        "critical": "占本月支出的 {{percent}}% 或以上"
+      },
+      "errors": {
+        "warn": "{{percent}}% 或以上的请求失败",
+        "critical": "{{percent}}% 或以上的请求失败"
+      },
+      "backups": {
+        "ok": "备份是最新的",
+        "warn": "缺少备份或备份延迟",
+        "critical": "备份失败"
+      }
+    },
+    "untinted": "未着色：低于阈值或没有数据"
   },
   "layers": {
     "title": "图层",

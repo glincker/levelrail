@@ -118,5 +118,13 @@ export function dataRead(data: ScenarioData, url: URL): unknown {
   if (dbStat) return dbStatus()
   const topo = /^\/projects\/([^/]+)\/topology$/.exec(path)
   if (topo) return topology(data, decodeURIComponent(topo[1] ?? ''))
+  if (/^\/projects\/[^/]+\/canvas-draft$/.test(path))
+    return { ops: [], placements: {}, hash: '' }
+  if (path === '/mesh/connectivity')
+    return data.mesh ?? { nodes: [], pairs: [], checked_at: ago(0) }
+  if (path === '/node-moves') return data.moves ?? []
+  if (path === '/usage/settings' && data.usagePrices) return data.usagePrices
+  const move = /^\/node-moves\/([^/]+)$/.exec(path)
+  if (move) return data.moves?.find((m) => m.id === move[1]) ?? NO_FIXTURE
   return NO_FIXTURE
 }

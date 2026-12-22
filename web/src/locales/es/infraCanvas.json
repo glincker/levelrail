@@ -258,11 +258,14 @@
     "popover": "Vista rápida de {{name}}"
   },
   "usage": {
-    "title": "Tinte de uso",
+    "title": "Colorear por",
     "mode": {
       "off": "Apagado",
       "cpu": "CPU",
-      "memory": "Memoria"
+      "memory": "Memoria",
+      "cost": "Coste",
+      "errors": "Errores",
+      "backups": "Copias"
     },
     "legend": {
       "warn": "{{percent}} % o más",
@@ -271,7 +274,38 @@
     "level": {
       "warn": "uso alto",
       "critical": "uso crítico"
-    }
+    },
+    "lensLevel": {
+      "cost": {
+        "warn": "coste alto",
+        "critical": "coste muy alto"
+      },
+      "errors": {
+        "warn": "algunos errores del servidor",
+        "critical": "muchos errores del servidor"
+      },
+      "backups": {
+        "ok": "copia al día",
+        "warn": "falta la copia o está atrasada",
+        "critical": "la copia falló"
+      }
+    },
+    "lensLegend": {
+      "cost": {
+        "warn": "{{percent}}% o más del gasto de este mes",
+        "critical": "{{percent}}% o más del gasto de este mes"
+      },
+      "errors": {
+        "warn": "{{percent}}% o más de las solicitudes fallan",
+        "critical": "{{percent}}% o más de las solicitudes fallan"
+      },
+      "backups": {
+        "ok": "Copia al día",
+        "warn": "Falta la copia o está atrasada",
+        "critical": "La copia falló"
+      }
+    },
+    "untinted": "Sin color: por debajo del umbral o sin datos"
   },
   "layers": {
     "title": "Capas",

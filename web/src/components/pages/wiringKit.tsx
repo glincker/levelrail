@@ -194,7 +194,13 @@ export function WireItem({
       <span className="min-w-24 flex-1">
         <span className="block truncate font-medium">{label}</span>
         {value ? (
-          <span className="block truncate text-muted-foreground">{value}</span>
+          typeof value === 'string' ? (
+            <TruncatedText text={value} className="text-muted-foreground" />
+          ) : (
+            <span className="block truncate text-muted-foreground">
+              {value}
+            </span>
+          )
         ) : null}
       </span>
       <ToneChip tone={tone}>{chip}</ToneChip>

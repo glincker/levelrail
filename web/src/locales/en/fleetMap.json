@@ -1,0 +1,43 @@
+{
+  "title": "Fleet map",
+  "subtitle": "Every project on every server and cloud.",
+  "filter": "Filter by project",
+  "allProjects": "All projects",
+  "links": "Private links",
+  "hideIdle": "Hide empty servers",
+  "otherServer": "Server {{index}}",
+  "noServerAccess": "Server details need root access. Projects and apps are still shown.",
+  "off": "The fleet map is part of the canvas beta.",
+  "turnOn": "Turn on canvas",
+  "view": "View",
+  "viewMap": "Map",
+  "viewLeadership": "Leadership",
+  "lead": {
+    "healthy": "Everything is healthy",
+    "attention": "Things that need attention: {{total}}",
+    "unchecked": "Backups could not be checked",
+    "running": "Running well",
+    "ofTotal": "{{count}} of {{total}}",
+    "failing": "Failing: {{total}}",
+    "online": "Servers online",
+    "cost": "Monthly cost",
+    "costHidden": "Not visible to you",
+    "costUnset": "No prices set",
+    "addPrices": "Add missing prices: {{total}}",
+    "allServers": "All servers",
+    "risks": "Risks to fix",
+    "noRisks": "Nothing needs fixing.",
+    "changes": "Changed this week",
+    "changesLoading": "Loading changes...",
+    "changesError": "Could not load changes.",
+    "noChanges": "Nothing changed this week.",
+    "change": {
+      "updated": "{{name}} was updated",
+      "updateFailed": "Updating {{name}} failed",
+      "rolledBack": "{{name}} went back to an earlier version",
+      "moved": "{{name}} moved to another server",
+      "moving": "{{name}} is moving to another server",
+      "moveFailed": "Moving {{name}} did not finish"
+    }
+  }
+}

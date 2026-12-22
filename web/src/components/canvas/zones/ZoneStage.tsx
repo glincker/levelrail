@@ -32,7 +32,14 @@ const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, v))
 
 // Centres the zones and scales them to the space, with the map's pan and zoom gestures.
-export function ZoneStage({ children }: { children: ReactNode }) {
+export function ZoneStage({
+  children,
+  linked,
+}: {
+  children: ReactNode
+  // Leaves room under the cards for the lines between them.
+  linked?: boolean
+}) {
   const t = useUntypedNamespaceT('canvas')
   const hud = useCanvasHud()
   const box = useRef<HTMLDivElement>(null)
@@ -123,7 +130,10 @@ export function ZoneStage({ children }: { children: ReactNode }) {
       >
         <div
           ref={content}
-          className="m-auto flex w-max max-w-6xl shrink-0 flex-wrap items-stretch justify-center gap-4 p-6 max-sm:w-full max-sm:p-3 max-sm:pb-20"
+          className={cn(
+            'relative m-auto flex w-max max-w-6xl shrink-0 flex-wrap items-stretch justify-center gap-4 p-6 max-sm:w-full max-sm:p-3 max-sm:pb-20',
+            linked && 'sm:pb-24',
+          )}
         >
           {children}
         </div>

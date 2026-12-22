@@ -8,6 +8,7 @@ import { opsRead } from './opsFixtures'
 import { appFleetRead } from './appFleetFixtures'
 import { previewGateRead } from './previewGateFixtures'
 import { hubRead } from './hubFixtures'
+import { serverTrendRead } from './serverTrendFixtures'
 
 export const AREA_READS: AreaRead[] = [
   systemRead,
@@ -17,6 +18,7 @@ export const AREA_READS: AreaRead[] = [
   appFleetRead,
   previewGateRead,
   hubRead,
+  serverTrendRead,
 ]
 
 export function areaRead(data: ScenarioData, url: URL): unknown {

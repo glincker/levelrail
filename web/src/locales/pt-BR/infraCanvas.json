@@ -259,11 +259,14 @@
     "popover": "Visão rápida de {{name}}"
   },
   "usage": {
-    "title": "Cor de uso",
+    "title": "Colorir por",
     "mode": {
       "off": "Desligado",
       "cpu": "CPU",
-      "memory": "Memória"
+      "memory": "Memória",
+      "cost": "Custo",
+      "errors": "Erros",
+      "backups": "Backups"
     },
     "legend": {
       "warn": "{{percent}}% ou mais",
@@ -272,7 +275,38 @@
     "level": {
       "warn": "uso alto",
       "critical": "uso crítico"
-    }
+    },
+    "lensLevel": {
+      "cost": {
+        "warn": "custo alto",
+        "critical": "custo muito alto"
+      },
+      "errors": {
+        "warn": "alguns erros de servidor",
+        "critical": "muitos erros de servidor"
+      },
+      "backups": {
+        "ok": "backup em dia",
+        "warn": "backup ausente ou atrasado",
+        "critical": "o backup falhou"
+      }
+    },
+    "lensLegend": {
+      "cost": {
+        "warn": "{{percent}}% ou mais do gasto deste mês",
+        "critical": "{{percent}}% ou mais do gasto deste mês"
+      },
+      "errors": {
+        "warn": "{{percent}}% ou mais das requisições falham",
+        "critical": "{{percent}}% ou mais das requisições falham"
+      },
+      "backups": {
+        "ok": "Backup em dia",
+        "warn": "Backup ausente ou atrasado",
+        "critical": "O backup falhou"
+      }
+    },
+    "untinted": "Sem cor: abaixo do limite ou sem dados"
   },
   "layers": {
     "title": "Camadas",

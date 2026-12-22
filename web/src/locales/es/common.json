@@ -538,6 +538,7 @@
       "usage": "Uso y costo",
       "resources": "Recursos",
       "fleet": "Flota",
+      "fleet-map": "Mapa de la flota",
       "oncall": "Guardia",
       "security": "Centro de seguridad",
       "console": "Consola",

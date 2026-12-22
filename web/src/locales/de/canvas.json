@@ -432,6 +432,16 @@
     "reviewTitle_other": "{{name}}: {{count}} Dienste"
   },
   "zones": {
+    "meshLines": {
+      "group": "Verbindungen im privaten Netzwerk",
+      "label": "{{a}} zu {{b}}: {{status}}",
+      "status": {
+        "ok": "verbunden",
+        "degraded": "eingeschränkt",
+        "down": "ausgefallen",
+        "unknown": "unbekannt"
+      }
+    },
     "viewLabel": "Canvas-Ansicht",
     "viewMap": "Karte",
     "viewServers": "Server",
@@ -479,7 +489,11 @@
       "workload": "{{name}} braucht Aufmerksamkeit",
       "server": "{{name}} ist nicht fehlerfrei",
       "disk": "{{name}}: Festplatte zu {{percent}}% voll",
-      "memory": "{{name}}: Arbeitsspeicher zu {{percent}}% belegt"
+      "memory": "{{name}}: Arbeitsspeicher zu {{percent}}% belegt",
+      "deployFailed": "Das letzte Deployment von {{name}} ist fehlgeschlagen",
+      "volumeNoBackups": "{{name}} hat keine Backups",
+      "volumeBackupFailing": "Backups von {{name}} schlagen fehl",
+      "domain": "Domain {{name}} braucht Aufmerksamkeit"
     },
     "unlabeledCloud": "Selbst verwaltet",
     "singleServer": "Alles läuft auf einem Server. Mit einem zweiten Server können Sie Apps und Datenbanken verschieben.",
@@ -549,7 +563,57 @@
       "setUpBackups": "Backups einrichten",
       "fixBackups": "Backups reparieren",
       "freeSpace": "Speicher freigeben",
-      "open": "Ansehen"
+      "open": "Ansehen",
+      "seeDeploy": "Deployment ansehen"
+    },
+    "viewOverview": "Übersicht",
+    "follow": {
+      "cancel": "Umzug abbrechen",
+      "cancelNamed": "Umzug von {{name}} abbrechen",
+      "cancelling": "Wird abgebrochen...",
+      "cancelNote": "Sie können abbrechen, bis die neue Kopie übernimmt.",
+      "cancelled": "Umzug abgebrochen",
+      "cancelledHint": "{{name}} ist auf dem ursprünglichen Server geblieben.",
+      "steps": "Schritte",
+      "history": "Umzugsverlauf",
+      "historyTitle": "Umzugsverlauf",
+      "historyHint": "Letzte Umzüge zwischen Ihren Servern, neueste zuerst.",
+      "historyLoading": "Umzüge werden geladen...",
+      "historyEmpty": "Noch wurde nichts verschoben.",
+      "route": "{{from}} nach {{to}}",
+      "toastCancelled": "Umzug von {{name}} abgebrochen.",
+      "toast": {
+        "rolled_back": "Umzug von {{name}} wurde zurückgesetzt.",
+        "failed": "Umzug von {{name}} ist fehlgeschlagen."
+      }
+    },
+    "arrived": "Gerade hinzugefügt",
+    "area": {
+      "ask": "Was, wenn er ausfällt? {{name}}",
+      "lost": "Ausgefallene Server: {{names}}",
+      "controlPlane": "Hier läuft die Steuerungsebene. Solange sie ausfällt, wird nichts von selbst verschoben.",
+      "summary": "Bleibt offline: {{down}}. Würde umziehen: {{moves}}.",
+      "nothing": "Auf diesen Servern läuft nichts.",
+      "goesToo": "Würde nur nach {{name}} umziehen, das ebenfalls ausfällt",
+      "approximate": "Jeder Server wird einzeln simuliert, daher kann freier Platz auf den anderen doppelt gezählt werden."
+    },
+    "trend": {
+      "cpu": "Container-CPU",
+      "memory": "Container-Speicher",
+      "label": "Verlauf {{name}}, aktuell {{value}}"
+    },
+    "rtt": "Umlaufzeit ab Steuerungsebene: {{ms}} ms",
+    "drain": "Leeren",
+    "saving": "Wird gespeichert...",
+    "pause": {
+      "trigger": "Pausieren",
+      "title": "Neue Platzierungen auf {{name}} pausieren?",
+      "preview": "Apps und Datenbanken, die hier weiterlaufen: {{total}}. Nichts wird verschoben und nichts Neues platziert."
+    },
+    "resume": {
+      "trigger": "Fortsetzen",
+      "title": "Platzierungen auf {{name}} fortsetzen?",
+      "preview": "Apps und Datenbanken hier: {{total}}. Neue können wieder platziert werden. Nichts wird zurückverschoben."
     }
   },
   "board": {
@@ -600,6 +664,56 @@
       "rolled_back": "Zurückgesetzt",
       "superseded": "Ersetzt",
       "refused": "Abgelehnt"
+    }
+  },
+  "overview": {
+    "headline": {
+      "empty": "Noch nichts bereitgestellt",
+      "ok": "Alles sieht gesund aus",
+      "attention": "Dinge, die Aufmerksamkeit brauchen: {{total}}"
+    },
+    "running": "In Betrieb: {{running}} von {{total}} Apps und Datenbanken",
+    "loading": "Übersicht wird geladen...",
+    "loadError": "Einige Angaben konnten nicht geladen werden: {{reason}}",
+    "present": "Präsentieren",
+    "exitPresent": "Präsentation beenden",
+    "attention": "Braucht Aufmerksamkeit",
+    "seeMap": "Auf der Karte ansehen",
+    "seeServers": "Server ansehen",
+    "backups": {
+      "title": "Backups",
+      "open": "Backups öffnen",
+      "nothing": "Hier werden keine Daten gespeichert, die gesichert werden müssten.",
+      "summary": "Gesichert: {{covered}} von {{total}}",
+      "verified": "Wiederherstellung getestet",
+      "unverified": "Wiederherstellung noch nicht getestet",
+      "failing": "Fehlgeschlagen",
+      "missing": "Nicht gesichert"
+    },
+    "deploys": {
+      "title": "Deployments",
+      "none": "Keine Deployments in den letzten {{days}} Tagen.",
+      "summary": "{{total}} Deployments in den letzten {{days}} Tagen, {{failed}} fehlgeschlagen.",
+      "status": {
+        "building": "Wird gebaut",
+        "queued": "In der Warteschlange",
+        "ready": "Live",
+        "failed": "Fehlgeschlagen",
+        "canceled": "Abgebrochen",
+        "held": "Angehalten",
+        "awaiting_approval": "Wartet auf Freigabe",
+        "rolled_back": "Zurückgesetzt",
+        "superseded": "Ersetzt",
+        "refused": "Abgelehnt"
+      }
+    },
+    "places": {
+      "title": "Wo es läuft",
+      "counts": "Server: {{servers}}. Apps und Datenbanken hier: {{workloads}}.",
+      "cpu": "CPU reserviert",
+      "memory": "Arbeitsspeicher",
+      "disk": "Festplatte",
+      "hint": "Die Prozentwerte zeigen jeweils den vollsten Server."
     }
   }
 }

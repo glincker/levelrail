@@ -167,6 +167,7 @@
       "nav-storage": "Uso de disco de tus nodos: imágenes, contenedores, volúmenes y caché de compilación, con limpieza.",
       "nav-resources": "Todos los recursos de tu instancia en una sola lista.",
       "nav-fleet": "Audita las apps en busca de ajustes de riesgo y consulta el orden de arranque.",
+      "nav-fleet-map": "Las apps y bases de datos de todos los proyectos en todos los servidores y nubes, en un solo mapa.",
       "nav-sandboxes": "Copias efímeras de una app o entorno en una ref de git.",
       "nav-oncall": "Quién está de guardia ahora, rotaciones y reemplazos.",
       "nav-resource-advisor": "Sugerencias de ajuste de CPU y memoria.",
