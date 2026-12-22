@@ -3,6 +3,7 @@ package build
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 )
 
@@ -47,5 +48,35 @@ func TestChooseBuildNodeFirstStrategyKeepsToTargetArch(t *testing.T) {
 	}
 	if d := ChooseBuildNode(nodes, Query{TargetArch: "linux/arm64"}, Policy{}); d.Node != "b" {
 		t.Fatalf("node = %q (%s)", d.Node, d.Reason)
+	}
+}
+
+func TestArmAppBuildsOnArmBuilderOrTargetServer(t *testing.T) {
+	armBuilder := NodeInfo{ID: "builder", Arch: "linux/s390x", AcceptsBuildWorkloads: true, Online: true}
+	target := NodeInfo{ID: "target", Arch: "linux/s390x", Online: true}
+	offline := target
+	offline.Online = false
+	q := Query{App: "web", TargetNode: "target", TargetArch: "linux/s390x", EnvKind: "production"}
+	r := &Router{local: platformDriver{have: []string{ContainerPlatform(HostPlatform())}}}
+	tests := []struct {
+		name  string
+		nodes []NodeInfo
+		q     Query
+		want  string
+	}{
+		{"builder first", []NodeInfo{armBuilder, target}, q, "builder"},
+		{"target server", []NodeInfo{target}, q, "target"},
+		{"target offline", []NodeInfo{offline}, q, ""},
+		{"control plane chosen", []NodeInfo{target}, Query{Mode: ModeControlPlane, TargetNode: "target", TargetArch: q.TargetArch}, ""},
+	}
+	for _, tc := range tests {
+		d := r.targetServer(context.Background(), tc.nodes, tc.q, Policy{}, ChooseBuildNode(tc.nodes, tc.q, Policy{}))
+		if d.Node != tc.want {
+			t.Errorf("%s: node = %q (%s), want %q", tc.name, d.Node, d.Reason, tc.want)
+		}
+	}
+	_, err := r.localPlatform(context.Background(), q.TargetArch)
+	if err == nil || !strings.Contains(err.Error(), "Add a linux/s390x server as a build node") {
+		t.Fatalf("refusal = %v", err)
 	}
 }

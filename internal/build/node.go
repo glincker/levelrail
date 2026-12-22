@@ -129,6 +129,8 @@ type Query struct {
 	Mode string
 	// TargetArch is the "os/arch" the image will run on, empty when unknown.
 	TargetArch string
+	// TargetNode is the server the app is placed on, empty for the control plane or unknown.
+	TargetNode string
 	// TargetLocal is true when the app runs on the control plane itself.
 	TargetLocal bool
 	// Labels every chosen runner must carry; an empty value only requires the key.

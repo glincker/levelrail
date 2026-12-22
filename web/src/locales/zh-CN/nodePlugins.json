@@ -14,6 +14,7 @@
     "offline": "离线",
     "readyLine": "现在可以运行应用。",
     "connectingLine": "正在等待连接,会自动更新。",
+    "back": "返回地图",
     "open": "打开服务器",
     "deploy": "部署到此服务器",
     "deployWaiting": "上线后可用。",

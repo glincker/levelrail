@@ -14,6 +14,7 @@
     "offline": "Offline",
     "readyLine": "Er kann jetzt Apps ausführen.",
     "connectingLine": "Warten auf die Verbindung. Das aktualisiert sich selbst.",
+    "back": "Zurück zur Karte",
     "open": "Server öffnen",
     "deploy": "Auf diesem Server bereitstellen",
     "deployWaiting": "Verfügbar, sobald er online ist.",

@@ -20,12 +20,7 @@ import {
   type HubServer,
   type ProviderHub,
 } from '@/lib/providerHub'
-import {
-  BUDGET_BAR,
-  capitalize,
-  isActiveServer,
-  serverVariant,
-} from './hubFormat'
+import { BUDGET_BAR, capitalize, serverVariant } from './hubFormat'
 import { HubServerRowActions } from './HubServerRowActions'
 
 const CARD = 'rounded-(--glinr-radius-card) border border-border bg-card'
@@ -57,7 +52,6 @@ export function DataStrip({
 }) {
   const { t } = useTranslation('hubs', { keyPrefix: 'providerHub' })
   const { spend } = hub
-  const active = hub.servers.items.filter(isActiveServer).length
   const worst = worstBudget(spend.budgets)
   const pct = worst ? budgetPercent(worst) : 0
   return (
@@ -67,7 +61,7 @@ export function DataStrip({
     >
       <Figure
         label={t('strip.active', { servers: presentation.terms.servers })}
-        value={String(active)}
+        value={String(hub.servers.activeCount)}
       />
       <Figure
         label={t('strip.burn')}

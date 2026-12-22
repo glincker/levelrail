@@ -38,6 +38,7 @@ import { DomainReadinessSteps } from './DomainReadinessSteps'
 import { DomainRollbackStrip } from './DomainRollbackStrip'
 import { DeliveryCard, ProtectionCard } from './DomainSettingsCards'
 import { CompactSettingsProvider } from './compactSettings'
+import { DomainServingPath } from './DomainServingPath'
 import { useDomainCheckState } from './useDomainCheckState'
 import { useRecheckCountdown } from './useRecheckCountdown'
 import { ClipReveal } from '@/components/ui/ClipReveal'
@@ -192,6 +193,8 @@ export function DomainDetailPage({
       {role !== null && !canDeploy ? (
         <p className="text-sm text-muted-foreground">{t('readOnlyNotice')}</p>
       ) : null}
+
+      <DomainServingPath appName={appName} />
 
       {data && input ? (
         <DetailCard title={t('readiness.title')}>

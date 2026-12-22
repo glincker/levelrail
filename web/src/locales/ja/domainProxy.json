@@ -263,5 +263,17 @@
       "close": "閉じる",
       "warnings": "警告ありでアップロードしました"
     }
+  },
+  "servingPath": {
+    "label": "インターネットからアプリまでの経路",
+    "internet": "インターネット",
+    "answers": "応答",
+    "answersRuns": "応答してアプリを実行",
+    "runs": "アプリを実行",
+    "app": "アプリ",
+    "controlServer": "コントロールサーバー",
+    "unknownServer": "不明なサーバー",
+    "offline": "オフライン",
+    "remoteNote": "{{answering}} がポート 80 と 443 で応答し、リクエストを {{server}} に転送します。"
   }
 }

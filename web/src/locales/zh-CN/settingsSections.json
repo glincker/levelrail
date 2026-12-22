@@ -81,6 +81,49 @@
         "title": "密钥与密钥对",
         "summary": "主密钥、加密密钥和密钥绑定",
         "keywords": "密钥 主密钥 轮换 加密 绑定"
+      },
+      "multiServer": {
+        "title": "多服务器",
+        "description": "当你运行多台服务器时需要关注的设置。",
+        "summary_one": "已添加 {{count}} 台服务器",
+        "summary_other": "已添加 {{count}} 台服务器",
+        "keywords": "多服务器 节点 代理 地址 私有网络 mesh 故障 策略 迁移 副本",
+        "saved": "已保存",
+        "fromEnv": "由 {{envVar}} 设置",
+        "address": {
+          "title": "服务器连接的地址",
+          "description": "新代理连接的主机。留空保存将恢复为 {{envVar}}。"
+        },
+        "network": {
+          "title": "私有网络",
+          "description": "服务器之间的加密连接。",
+          "on": "开启",
+          "off": "关闭",
+          "checks": "就绪检查",
+          "blocked": "此服务器暂时无法运行。请查看就绪检查。",
+          "restart": "重启控制平面后生效。",
+          "enableTitle": "开启私有网络？",
+          "disableTitle": "关闭私有网络？",
+          "enableBody": "控制平面重启后启动。",
+          "disableBody_one": "已添加的 {{count}} 台服务器可能断开连接。",
+          "disableBody_other": "已添加的 {{count}} 台服务器可能断开连接。",
+          "enable": "开启",
+          "disable": "关闭"
+        },
+        "failure": {
+          "title": "服务器故障时",
+          "description": "无响应服务器上的应用和数据库如何处理。",
+          "server": "服务器",
+          "mode": "故障策略",
+          "default": "使用服务器默认值",
+          "defaultNow": "当前：{{mode}}。默认值来自 {{envVar}} 或内置值。",
+          "noServers": "请先添加服务器",
+          "modes": {
+            "off": "不做任何操作",
+            "notify": "通知我",
+            "auto": "自动迁移"
+          }
+        }
       }
     }
   },

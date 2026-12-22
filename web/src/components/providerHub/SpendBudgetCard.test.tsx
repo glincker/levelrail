@@ -174,24 +174,19 @@ describe('SpendBudgetCard', () => {
     expect(calls).toEqual(['/api/v1/spend-budgets/b1'])
   })
 
-  it('counts every server the API counts, failed rows included', () => {
+  it('shows the API server counts, not the loaded page', () => {
     stub([])
-    const server = (state: string, countedInBudget: boolean) => ({
-      state,
-      countedInBudget,
-      releasedAt: '',
-    })
-    const withServers = {
+    const paged = {
       ...hub,
-      servers: {
-        items: [
-          server('running', true),
-          server('failed', true),
-          server('failed', false),
-        ],
+      spend: {
+        ...hub.spend,
+        countedServers: 240,
+        unknownOutcomeServers: 3,
       },
-    } as unknown as ProviderHub
-    renderWithQueryI18n(<SpendBudgetCard hub={withServers} />)
-    expect(screen.getByText('2 servers counted')).toBeTruthy()
+    }
+    renderWithQueryI18n(<SpendBudgetCard hub={paged} />)
+    expect(
+      screen.getByText('240 servers counted (3 with unknown outcome)'),
+    ).toBeTruthy()
   })
 })

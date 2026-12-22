@@ -81,6 +81,49 @@
         "title": "Geheimnisse und Schlüssel",
         "summary": "Hauptschlüssel, Verschlüsselungsschlüssel und Secret-Bindungen",
         "keywords": "geheimnisse hauptschlüssel rotieren verschlüsselung schlüssel bindungen"
+      },
+      "multiServer": {
+        "title": "Mehrere Server",
+        "description": "Einstellungen, die ab dem zweiten Server wichtig sind.",
+        "summary_one": "{{count}} hinzugefügter Server",
+        "summary_other": "{{count}} hinzugefügte Server",
+        "keywords": "mehrere server knoten agent adresse privates netzwerk mesh ausfall richtlinie verschieben kopien",
+        "saved": "Gespeichert",
+        "fromEnv": "Festgelegt durch {{envVar}}",
+        "address": {
+          "title": "Adresse, die Server anwählen",
+          "description": "Host, mit dem sich neue Agenten verbinden. Leer speichern kehrt zu {{envVar}} zurück."
+        },
+        "network": {
+          "title": "Privates Netzwerk",
+          "description": "Verschlüsselte Verbindungen zwischen Ihren Servern.",
+          "on": "Ein",
+          "off": "Aus",
+          "checks": "Bereitschaftsprüfungen",
+          "blocked": "Dieser Server kann es noch nicht betreiben. Siehe Bereitschaftsprüfungen.",
+          "restart": "Zum Anwenden die Steuerungsebene neu starten.",
+          "enableTitle": "Privates Netzwerk einschalten?",
+          "disableTitle": "Privates Netzwerk ausschalten?",
+          "enableBody": "Es startet nach dem Neustart der Steuerungsebene.",
+          "disableBody_one": "{{count}} hinzugefügter Server kann die Verbindung verlieren.",
+          "disableBody_other": "{{count}} hinzugefügte Server können die Verbindung verlieren.",
+          "enable": "Einschalten",
+          "disable": "Ausschalten"
+        },
+        "failure": {
+          "title": "Wenn ein Server ausfällt",
+          "description": "Was mit Apps und Datenbanken eines Servers passiert, der nicht mehr antwortet.",
+          "server": "Server",
+          "mode": "Ausfallrichtlinie",
+          "default": "Serverstandard verwenden",
+          "defaultNow": "Aktuell: {{mode}}. Der Standard kommt aus {{envVar}} oder dem eingebauten Wert.",
+          "noServers": "Zuerst einen Server hinzufügen",
+          "modes": {
+            "off": "Nichts tun",
+            "notify": "Mich benachrichtigen",
+            "auto": "Automatisch verschieben"
+          }
+        }
       }
     }
   },

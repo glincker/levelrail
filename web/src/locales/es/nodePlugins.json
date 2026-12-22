@@ -14,6 +14,7 @@
     "offline": "Sin conexión",
     "readyLine": "Ya puede ejecutar apps.",
     "connectingLine": "Esperando a que se conecte. Se actualiza solo.",
+    "back": "Volver al mapa",
     "open": "Abrir servidor",
     "deploy": "Desplegar en este servidor",
     "deployWaiting": "Disponible cuando esté en línea.",

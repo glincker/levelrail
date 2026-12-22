@@ -13,11 +13,9 @@ export function parseHubAction(v: unknown): HubAction | undefined {
   return HUB_ACTIONS.find((a) => a === v)
 }
 
-// Running or starting servers still depend on the plugin.
+// Running or starting servers still depend on the plugin; the API counts all pages.
 export function activeServerCount(hub: ProviderHub): number {
-  return hub.servers.items.filter(
-    (s) => s.state !== 'released' && s.state !== 'failed',
-  ).length
+  return hub.servers.activeCount
 }
 
 export type HubReason = 'notConnected' | 'readOnly' | 'inUse'
@@ -33,7 +31,7 @@ export function hubActionReason(
     disconnect: hub.actions.canDisconnect,
     uninstall: hub.actions.canUninstall,
   }[action]
-  if (action === 'uninstall' && activeServerCount(hub) > 0) return 'inUse'
+  if (action === 'uninstall' && hub.servers.activeCount > 0) return 'inUse'
   if (can) return null
   if (action !== 'uninstall' && !hub.credential.stored) return 'notConnected'
   return 'readOnly'

@@ -55,6 +55,7 @@ type fakeAPI struct {
 	catalogSt   int              // non zero forces this status on catalog calls
 	catalogPage int              // when set, the page size the fake serves
 	volumes     map[string]*fakeVol
+	sbsRoot     bool // create makes a block root volume
 	blockDenied bool
 }
 
@@ -168,6 +169,10 @@ func (f *fakeAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		ip := map[string]any{"id": fmt.Sprintf("99999999-0000-0000-0000-%012d", f.next), "address": "203.0.113.7", "dynamic": !f.reserved}
 		s.PublicIPs = []map[string]any{ip}
 		s.Volumes = map[string]map[string]string{"0": {"id": "vol"}}
+		if f.sbsRoot {
+			s.Volumes["0"] = map[string]string{"id": bootVol, "volume_type": sbsVolume}
+			f.volumes[bootVol] = attachedVol(bootVol, id)
+		}
 		f.servers[zone+"/"+id] = s
 		out(201, map[string]any{"server": s})
 	case strings.HasSuffix(rest, "/user_data/cloud-init") && r.Method == "PATCH":
@@ -331,19 +336,17 @@ func TestCreateIsIdempotentByTag(t *testing.T) {
 	}
 }
 
-func TestDeleteTerminatesAndReleasesReservedIP(t *testing.T) {
+func TestDeleteTerminatesAndKeepsAReservedIP(t *testing.T) {
 	f, c := setup(t)
 	f.reserved = true
 	r, _ := c.CreateServer(context.Background(), &pluginpb.CreateCloudServerRequest{Credential: credJSON(goodKey), Region: "fr-par-1", Size: "DEV1-S", ProvisionId: "del"})
-	if _, err := c.DeleteServer(context.Background(), &pluginpb.DeleteCloudServerRequest{Credential: credJSON(goodKey), ServerId: r.GetServerId()}); err != nil {
-		t.Fatal(err)
+	_, err := c.DeleteServer(context.Background(), &pluginpb.DeleteCloudServerRequest{Credential: credJSON(goodKey), ServerId: r.GetServerId()})
+	if status.Code(err) != codes.FailedPrecondition || !strings.Contains(err.Error(), "fr-par-1/ip/99999999-") {
+		t.Fatalf("a kept ip must be reported: %v", err)
 	}
 	id := strings.TrimPrefix(r.GetServerId(), "fr-par-1/")
 	if !strings.Contains(f.bodies["POST /instance/v1/zones/fr-par-1/servers/"+id+"/action"], "terminate") {
 		t.Fatal("no terminate action")
-	}
-	if len(f.deletedIP) != 1 {
-		t.Fatalf("reserved ip not released: %v", f.deletedIP)
 	}
 	// second delete reads 404 and succeeds without another terminate
 	before := f.count("POST /instance/v1/zones/fr-par-1/servers/" + id + "/action")
@@ -352,6 +355,9 @@ func TestDeleteTerminatesAndReleasesReservedIP(t *testing.T) {
 	}
 	if f.count("POST /instance/v1/zones/fr-par-1/servers/"+id+"/action") != before {
 		t.Fatal("terminated twice")
+	}
+	if len(f.deletedIP) != 0 {
+		t.Fatalf("released a reserved ip: %v", f.deletedIP)
 	}
 }
 

@@ -17,6 +17,8 @@ Read [Enrolling a second node](#enrolling-a-second-node) first: a remote node ne
 
 Everything on this page is optional. A fresh install runs entirely on the control plane's own local node, and nothing here has to be touched to make it work.
 
+In the dashboard, **Settings > General > Multi-server** collects the settings that matter past one server: the address agents dial, the private network, the failure policy of each added server, and how long earlier data is kept after a move. A value set from the environment is labeled where the API reports it. The control plane wide failure default is set only by `APP_NODE_FAILURE_MODE`.
+
 ## What this covers
 
 | Task | Where |

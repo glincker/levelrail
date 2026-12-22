@@ -68,6 +68,11 @@ const EncryptionKeysCard = lazy(() =>
     default: m.EncryptionKeysCard,
   })),
 )
+const MultiServerSection = lazy(() =>
+  import('@/components/settings/MultiServerSection').then((m) => ({
+    default: m.MultiServerSection,
+  })),
+)
 const SecretBindingCard = lazy(() =>
   import('../../components/SecretBindingCard').then((m) => ({
     default: m.SecretBindingCard,
@@ -365,6 +370,10 @@ function GeneralSettingsPage() {
             <BrandSettingsCard />
 
             <DeployUrlCopiesCard />
+
+            <Suspense fallback={null}>
+              <MultiServerSection />
+            </Suspense>
 
             <SettingsSection
               id="volumes"

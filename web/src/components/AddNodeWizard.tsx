@@ -1,6 +1,15 @@
 import { useBudgetGuidance } from '../hooks/useBudgetGuidance'
 import { LiftCheck } from '@/components/ui/lift-check'
-import { Suspense, lazy, useEffect, useState, type ReactNode } from 'react'
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCreateGate } from '@/components/providerHub/useCreateGate'
 import { ApiError } from '../lib/apiError'
@@ -28,6 +37,11 @@ import {
   useFocusStepTitle,
   type WizardPhase,
 } from './addNode/WizardShell'
+import {
+  MapReturnContext,
+  readReturnPath,
+  returnTarget,
+} from './addNode/mapReturn'
 import { WizardStepFooter } from './kit/WizardStepFooter'
 import { splitOracleSizes } from '../lib/oracleProvision'
 import { isProviderConnected } from '../lib/providerConnectionState'
@@ -182,6 +196,22 @@ export function AddNodeWizard({
     if (!controlled) setInnerOpen(next)
     onOpenChange?.(next)
   }
+  const navigate = useNavigate()
+  const back = open ? readReturnPath() : undefined
+  const arriving = useRef<string | undefined>(undefined)
+  const arrive = useCallback((server: string) => {
+    arriving.current = server
+  }, [])
+  const leave = () => {
+    arriving.current = undefined
+    setOpen(false)
+  }
+  const close = () => {
+    const server = arriving.current
+    leave()
+    if (back) void navigate(returnTarget(back, server))
+  }
+  const map = back ? { arrive, leave } : null
   return (
     <>
       {controlled ? null : (
@@ -192,20 +222,23 @@ export function AddNodeWizard({
       )}
       <ModalShell
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={(next) => (next ? setOpen(true) : close())}
         size="xl"
         title={t('wizard.title')}
       >
-        <WizardBody
-          key={open ? 'open' : 'closed'}
-          preselect={preselect}
-          highlight={highlight}
-          builds={builds}
-          sshHost={sshHost}
-          sshName={sshName}
-          onBuildMachine={onBuildMachine}
-          onClose={() => setOpen(false)}
-        />
+        <MapReturnContext value={map}>
+          <WizardBody
+            key={open ? 'open' : 'closed'}
+            preselect={preselect}
+            highlight={highlight}
+            builds={builds}
+            sshHost={sshHost}
+            sshName={sshName}
+            onBuildMachine={onBuildMachine}
+            onClose={close}
+            onLeave={leave}
+          />
+        </MapReturnContext>
       </ModalShell>
     </>
   )
@@ -213,6 +246,7 @@ export function AddNodeWizard({
 
 function WizardBody({
   onClose,
+  onLeave,
   preselect,
   highlight,
   builds,
@@ -221,6 +255,7 @@ function WizardBody({
   onBuildMachine,
 }: {
   onClose: () => void
+  onLeave: () => void
   preselect?: ProviderId | 'custom' | 'ssh'
   highlight: boolean
   builds: boolean
@@ -231,6 +266,7 @@ function WizardBody({
   const { t } = useTranslation('nodes')
   const { t: tx } = useTranslation('extensions')
   const navigate = useNavigate()
+  const map = useContext(MapReturnContext)
   const [step, setStep] = useState<Step>(
     sshHost || preselect === 'ssh'
       ? 'ssh'
@@ -385,13 +421,13 @@ function WizardBody({
             onBuildMachine={
               onBuildMachine
                 ? () => {
-                    onClose()
+                    onLeave()
                     onBuildMachine()
                   }
                 : undefined
             }
             onKubernetes={() => {
-              onClose()
+              onLeave()
               void navigate({ to: '/clusters' })
             }}
             pluginProviders={pluginProviders}
@@ -406,7 +442,7 @@ function WizardBody({
                 to="/hubs/provider/$providerId"
                 params={{ providerId: choice }}
                 hash="hub-capabilities"
-                onClick={onClose}
+                onClick={onLeave}
                 className="underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {tx('capabilities.fix')}
@@ -670,6 +706,7 @@ function WizardBody({
               {
                 onSuccess: (created) => {
                   setProvisionId(created.id)
+                  map?.arrive(name)
                   setStep('progress')
                 },
               },
@@ -732,7 +769,7 @@ function WizardBody({
               <BudgetRefusal
                 message={createProvision.error.message}
                 providerId={provider}
-                onNavigate={onClose}
+                onNavigate={onLeave}
               />
             ) : createProvision.isError &&
               provider === 'oracle' &&

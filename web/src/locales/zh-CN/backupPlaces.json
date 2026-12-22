@@ -1,0 +1,28 @@
+{
+  "title": "副本存放位置",
+  "hint": "保存数据的服务器，以及最新备份所在的每个位置。",
+  "dataOn": "数据位于",
+  "copiesLabel": "备份副本",
+  "unknownServer": "服务器未知",
+  "unknownTarget": "未知目标",
+  "noCopyYet": "尚无备份副本",
+  "showAll": "显示全部 {{total}} 项",
+  "showLess": "收起",
+  "site": {
+    "same": "同一台服务器",
+    "otherServer": "另一台服务器",
+    "offsite": "异地",
+    "unknown": "位置未知"
+  },
+  "status": {
+    "pending": "等待中",
+    "copying": "复制中",
+    "failed": "失败"
+  },
+  "exposure": {
+    "noCopy": "没有副本",
+    "onlyHere": "仅在本服务器上",
+    "onlyOne": "只有一个副本",
+    "several": "2 个或更多位置"
+  }
+}

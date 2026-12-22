@@ -415,6 +415,7 @@ func (s *service) CreateServer(ctx context.Context, in *pluginpb.CreateCloudServ
 	if !uuidPattern.MatchString(made.Server.ID) {
 		return nil, status.Error(codes.Internal, "unexpected response from Scaleway")
 	}
+	s.tagCreated(ctx, c, zone, made.Server)
 	path := instPath(zone, "/servers/"+made.Server.ID)
 	if ud := in.GetUserData(); ud != "" {
 		if u, err := s.cl.call(ctx, c, "PATCH", path+"/user_data/cloud-init", nil, ud, false); err != nil {
@@ -472,7 +473,7 @@ func (s *service) GetServer(ctx context.Context, in *pluginpb.GetCloudServerRequ
 	return &pluginpb.GetCloudServerResponse{State: stateOf(v.State), Ipv4: v.ipv4(), Detail: "state " + v.State}, nil
 }
 
-// DeleteServer terminates the server, releases a reserved IP and deletes the block volumes that terminate only detaches.
+// DeleteServer terminates the server, then deletes the block volumes our create made. Anything else attached is reported and kept.
 func (s *service) DeleteServer(ctx context.Context, in *pluginpb.DeleteCloudServerRequest) (*pluginpb.DeleteCloudServerResponse, error) {
 	c, err := parseCreds(in.GetCredential())
 	if err != nil {
@@ -486,13 +487,14 @@ func (s *service) DeleteServer(ctx context.Context, in *pluginpb.DeleteCloudServ
 	if err != nil {
 		return nil, err
 	}
-	var own, shared []string
+	var own, kept []string
 	if v != nil {
 		v.ID = id
-		// Volumes are recorded first: a failure here leaves the server intact to retry.
-		if own, shared, err = s.markVolumes(ctx, c, zone, v); err != nil {
+		// Read first: a failure here leaves the server intact to retry.
+		if own, kept, err = s.sortVolumes(ctx, c, zone, v); err != nil {
 			return nil, err
 		}
+		kept = append(kept, keptIPs(zone, v)...)
 		if err := s.terminate(ctx, c, zone, v); err != nil {
 			return nil, err
 		}
@@ -507,10 +509,7 @@ func (s *service) DeleteServer(ctx context.Context, in *pluginpb.DeleteCloudServ
 			own = append(own, m)
 		}
 	}
-	left := s.deleteVolumes(ctx, c, zone, id, own)
-	for _, vol := range shared {
-		left = append(left, zone+"/"+vol+" ("+attachedElse+")")
-	}
+	left := append(s.deleteVolumes(ctx, c, zone, id, own), kept...)
 	if len(left) > 0 {
 		return nil, leftError(left)
 	}
@@ -524,22 +523,6 @@ func (s *service) terminate(ctx context.Context, c creds, zone string, v *srvJSO
 	}
 	if !okCode(t.code) && t.code != 404 {
 		return fail(c, t)
-	}
-	all := append([]ipJSON{}, v.PublicIPs...)
-	if v.PublicIP != nil {
-		all = append(all, *v.PublicIP)
-	}
-	for _, ip := range all {
-		if ip.Dynamic || !uuidPattern.MatchString(ip.ID) {
-			continue
-		}
-		d, err := s.cl.call(ctx, c, "DELETE", instPath(zone, "/ips/"+ip.ID), nil, nil, false)
-		if err != nil {
-			return err
-		}
-		if !okCode(d.code) && d.code != 404 {
-			return fail(c, d)
-		}
 	}
 	return nil
 }

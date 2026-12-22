@@ -81,6 +81,49 @@
         "title": "Secrets et clés",
         "summary": "Clé maître, clés de chiffrement et liaisons de secrets",
         "keywords": "secrets clé maître rotation chiffrement clés liaisons"
+      },
+      "multiServer": {
+        "title": "Multiserveur",
+        "description": "Les réglages qui comptent dès que vous avez plusieurs serveurs.",
+        "summary_one": "{{count}} serveur ajouté",
+        "summary_other": "{{count}} serveurs ajoutés",
+        "keywords": "plusieurs serveurs nœuds agent adresse réseau privé maillage panne politique déplacer copies",
+        "saved": "Enregistré",
+        "fromEnv": "Défini par {{envVar}}",
+        "address": {
+          "title": "Adresse jointe par les serveurs",
+          "description": "Hôte auquel se connectent les nouveaux agents. Enregistrer vide revient à {{envVar}}."
+        },
+        "network": {
+          "title": "Réseau privé",
+          "description": "Liaisons chiffrées entre vos serveurs.",
+          "on": "Activé",
+          "off": "Désactivé",
+          "checks": "Vérifications préalables",
+          "blocked": "Ce serveur ne peut pas encore l'exécuter. Voir les vérifications préalables.",
+          "restart": "Redémarrez le plan de contrôle pour appliquer.",
+          "enableTitle": "Activer le réseau privé ?",
+          "disableTitle": "Désactiver le réseau privé ?",
+          "enableBody": "Il démarre après le redémarrage du plan de contrôle.",
+          "disableBody_one": "{{count}} serveur ajouté peut perdre sa connexion.",
+          "disableBody_other": "{{count}} serveurs ajoutés peuvent perdre leur connexion.",
+          "enable": "Activer",
+          "disable": "Désactiver"
+        },
+        "failure": {
+          "title": "Quand un serveur tombe",
+          "description": "Ce qui arrive aux applications et bases de données d'un serveur qui ne répond plus.",
+          "server": "Serveur",
+          "mode": "Politique de panne",
+          "default": "Utiliser la valeur par défaut",
+          "defaultNow": "Actuellement : {{mode}}. La valeur par défaut vient de {{envVar}} ou de la valeur intégrée.",
+          "noServers": "Ajoutez d'abord un serveur",
+          "modes": {
+            "off": "Ne rien faire",
+            "notify": "Me prévenir",
+            "auto": "Déplacer automatiquement"
+          }
+        }
       }
     }
   },

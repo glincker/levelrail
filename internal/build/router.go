@@ -399,7 +399,7 @@ func (r *Router) decide(ctx context.Context, app string) (Decision, error) {
 	if p.Now.IsZero() {
 		p.Now = time.Now()
 	}
-	return ChooseBuildNode(nodes, q, p), nil
+	return r.targetServer(ctx, nodes, q, p, ChooseBuildNode(nodes, q, p)), nil
 }
 
 func (r *Router) defaultSlots(ctx context.Context, app string) int {

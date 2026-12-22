@@ -1,4 +1,4 @@
-import type { BudgetState, HubServer } from '@/lib/providerHub'
+import type { BudgetState } from '@/lib/providerHub'
 
 export type ChipVariant = 'success' | 'warning' | 'destructive' | 'muted'
 
@@ -12,10 +12,6 @@ export function serverVariant(state: string): ChipVariant {
   if (BUSY.has(state)) return 'warning'
   if (FAILED.has(state)) return 'destructive'
   return 'muted'
-}
-
-export function isActiveServer(s: HubServer): boolean {
-  return !s.releasedAt && !FAILED.has(s.state) && s.state !== 'released'
 }
 
 export const BUDGET_BAR: Record<BudgetState, string> = {

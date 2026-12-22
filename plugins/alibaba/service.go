@@ -391,6 +391,7 @@ type instJSON struct {
 		IP []string `json:"IpAddress"`
 	} `json:"PublicIpAddress"`
 	Eip struct {
+		ID string `json:"AllocationId"`
 		IP string `json:"IpAddress"`
 	} `json:"EipAddress"`
 	Tags tagList `json:"Tags"`
@@ -572,7 +573,7 @@ func (s *service) GetServer(ctx context.Context, in *pluginpb.GetCloudServerRequ
 	return &pluginpb.GetCloudServerResponse{State: pluginpb.CloudServerState_CLOUD_SERVER_STATE_GONE}, nil
 }
 
-// DeleteServer force deletes the instance. Its system disk goes with it and no EIP or extra disk is ever created, so nothing keeps billing.
+// DeleteServer force deletes the instance. A disk or EIP that outlives it is reported and never deleted.
 func (s *service) DeleteServer(ctx context.Context, in *pluginpb.DeleteCloudServerRequest) (*pluginpb.DeleteCloudServerResponse, error) {
 	c, err := parseCreds(in.GetCredential())
 	if err != nil {
@@ -591,16 +592,8 @@ func (s *service) DeleteServer(ctx context.Context, in *pluginpb.DeleteCloudServ
 	if !ok {
 		return &pluginpb.DeleteCloudServerResponse{}, nil
 	}
-	present, err := s.verifyInstanceTag(ctx, c, region, id)
-	if err != nil || !present {
-		return &pluginpb.DeleteCloudServerResponse{}, err
-	}
-	r, err := s.cl.call(ctx, c, region, "DeleteInstance", url.Values{"InstanceId": {id}, "Force": {"true"}}, false)
-	if err != nil {
+	if err := s.destroy(ctx, c, region, id); err != nil {
 		return nil, err
-	}
-	if !okCode(r.code) && !notFound(errOf(r).Code) {
-		return nil, fail(c, r)
 	}
 	return &pluginpb.DeleteCloudServerResponse{}, nil
 }

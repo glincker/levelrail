@@ -86,7 +86,7 @@ func (r *Router) localPlatform(ctx context.Context, want string) (string, error)
 	}
 	if !r.localCanBuild(ctx, want) {
 		_, arch, _ := strings.Cut(want, "/")
-		return "", fmt.Errorf("%w: this app needs a %s image and the control plane builds %s. Either add a %s server as a build node, or install emulation on the build host (docker run --privileged --rm tonistiigi/binfmt --install %s)",
+		return "", fmt.Errorf("%w: this app needs a %s image and the control plane builds %s. Add a %s server as a build node, turn on builds for one you have (levelrail-cli nodes workloads <id> --accepts-app=true --accepts-build=true), or install emulation on the build host (docker run --privileged --rm tonistiigi/binfmt --install %s)",
 			ErrPlatformUnbuildable, want, ContainerPlatform(HostPlatform()), want, arch)
 	}
 	return want, nil

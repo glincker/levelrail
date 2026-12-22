@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
+	"maps"
 	"net/http"
 	"strings"
 	"sync"
@@ -188,6 +189,8 @@ func (w *elasticWorker) tick(ctx context.Context, now time.Time) {
 		demands = w.rt.elasticDemand.ElasticDemands(ctx)
 	}
 	plan := buildrunners.Decide(demands, facts.runners, caps, now)
+	// The enroll timeout deletes a server that never joined, so it runs even in dry run or backoff.
+	w.refreshPending(ctx, facts)
 	seen := map[string]bool{}
 	if view.DryRun {
 		w.dryRun(ctx, plan, facts, now, seen)
@@ -222,6 +225,7 @@ func (w *elasticWorker) teardownOnly(ctx context.Context, now time.Time) {
 		return
 	}
 	facts := rt.elasticFactsFromRows(ctx, now, rows, false)
+	w.refreshPending(ctx, facts)
 	_, view := rt.elasticCaps(ctx)
 	// No demands and no cap on creation: the plan can only hold destroys.
 	plan := buildrunners.Decide(nil, facts.runners, buildrunners.Caps{IdleTTL: time.Duration(view.IdleTTLSeconds) * time.Second}, now)
@@ -248,7 +252,18 @@ func (w *elasticWorker) dryRun(ctx context.Context, plan buildrunners.Plan, fact
 		w.once(ctx, seen, "p:"+p.Arch, elasticEvent{At: now, Kind: elasticEvWouldProvision, Arch: p.Arch,
 			Reason: fmt.Sprintf("size %s in %s, %.2f USD a month, for %s demand", p.Size, p.Region, p.MonthlyUSD, p.Kind)}, http.StatusOK)
 	}
+	// A destroy already started is finished, not previewed: dry run only holds back new decisions.
+	halfDone := facts
+	halfDone.rows = maps.Clone(facts.rows)
+	maps.DeleteFunc(halfDone.rows, func(_ string, p store.NodeProvision) bool { return p.Status != store.NodeProvisionStatusDestroying })
+	w.ensureLabels(ctx, halfDone)
 	for _, d := range w.destroyCandidates(ctx, plan, facts, now) {
+		if facts.rows[d.RunnerID].Status == store.NodeProvisionStatusDestroying {
+			if ctx.Err() == nil && !now.Before(w.nextAt) {
+				w.destroy(ctx, d, now)
+			}
+			continue
+		}
 		w.once(ctx, seen, "d:"+d.RunnerID, elasticEvent{At: now, Kind: elasticEvWouldDestroy, Arch: d.Arch, RunnerID: d.RunnerID, Reason: d.Reason}, http.StatusOK)
 	}
 }
@@ -276,7 +291,6 @@ func (w *elasticWorker) destroyCandidates(ctx context.Context, plan buildrunners
 }
 
 func (w *elasticWorker) live(ctx context.Context, plan buildrunners.Plan, facts elasticFacts, now time.Time, seen map[string]bool) {
-	w.refreshPending(ctx, facts)
 	w.ensureLabels(ctx, facts)
 	for _, r := range plan.Refusals {
 		w.once(ctx, seen, "r:"+r.Arch+r.Code, elasticEvent{At: now, Kind: elasticEvRefused, Arch: r.Arch, Reason: r.Code + ": " + r.Reason}, http.StatusConflict)
@@ -313,7 +327,8 @@ func (w *elasticWorker) ensureLabels(ctx context.Context, facts elasticFacts) {
 		return
 	}
 	for _, p := range facts.rows {
-		if p.Status != store.NodeProvisionStatusReady || p.NodeID == "" {
+		taggable := p.Status == store.NodeProvisionStatusReady || p.Status == store.NodeProvisionStatusDestroying
+		if !taggable || p.NodeID == "" {
 			continue
 		}
 		if facts.labels[p.NodeID][elasticLabelKey] == elasticLabelValue {
@@ -426,6 +441,14 @@ func (w *elasticWorker) destroy(ctx context.Context, d buildrunners.Destroy, now
 			cancel("the node is not tagged as an elastic runner")
 			return
 		}
+		// Checked before the cordon, so a node running apps stays schedulable.
+		if busy, err := rt.provisionHasWorkloads(ctx, row); err != nil {
+			w.keep(ctx, row, "its workloads could not be checked", now)
+			return
+		} else if busy {
+			w.keep(ctx, row, serverKeptWorkloads, now)
+			return
+		}
 		wasSchedulable := node.Schedulable
 		if err := rt.nodes.SetNodeSchedulable(ctx, row.NodeID, false); err != nil {
 			cancel("could not cordon the node")
@@ -456,7 +479,21 @@ func (w *elasticWorker) destroy(ctx context.Context, d buildrunners.Destroy, now
 		return
 	}
 	w.failures = 0
+	w.audit(ctx, fresh)
 	w.record(ctx, elasticEvent{At: now, Kind: elasticEvDestroy, Arch: row.Arch, RunnerID: row.ID, Reason: d.Reason}, http.StatusOK)
+}
+
+// keep records on the row and in the audit log, once per cause, why a server was not deleted.
+func (w *elasticWorker) keep(ctx context.Context, p store.NodeProvision, why string, now time.Time) {
+	if w.rt.noteServerKept(ctx, p, why) {
+		w.record(ctx, elasticEvent{At: now, Kind: elasticEvRefused, Arch: p.Arch, RunnerID: p.ID, Reason: serverKeptMarker + why}, http.StatusConflict)
+	}
+}
+
+func (w *elasticWorker) audit(ctx context.Context, p store.NodeProvision) {
+	if p.ProviderServerID != "" {
+		w.rt.auditSystemServerDelete(ctx, p, elasticActorID, "build runners")
+	}
 }
 
 // nodeBusy reports whether builds run or wait on the node; known is false when the build facts are unavailable, which counts as busy.
@@ -488,11 +525,15 @@ func (w *elasticWorker) sweep(ctx context.Context, dry bool, facts elasticFacts,
 		orphan := ""
 		switch {
 		// An unread node list proves nothing, and one miss may be a race with enrollment, so two reads in a row must agree.
-		case facts.nodesKnown && p.Status == store.NodeProvisionStatusReady && p.NodeID != "" && !nodeThere:
+		// A destroy cut off midway whose node record is already gone has nothing else to resume it.
+		case facts.nodesKnown && (p.Status == store.NodeProvisionStatusReady || p.Status == store.NodeProvisionStatusDestroying) && p.NodeID != "" && !nodeThere:
 			nextMisses[p.ID] = w.misses[p.ID] + 1
 			orphan = "the node record is gone but the server is still recorded"
 		case provisionServerLeaked(p):
 			orphan = "a failed create left a server that was not confirmed deleted"
+		case outcomeUnknownRow(p):
+			// No server id, so nothing can be deleted here; it is only surfaced.
+			w.once(ctx, seen, "o:"+p.ID, elasticEvent{At: now, Kind: elasticEvOrphan, Arch: p.Arch, RunnerID: p.ID, Reason: "the create outcome is unknown, run confirm-gone or check the provider console"}, http.StatusOK)
 		}
 		if orphan == "" {
 			continue
@@ -501,16 +542,21 @@ func (w *elasticWorker) sweep(ctx context.Context, dry bool, facts elasticFacts,
 		if nextMisses[p.ID] == 1 {
 			continue
 		}
-		if dry || minAge <= 0 || now.Sub(p.UpdatedAt) < minAge || now.Before(w.nextAt) || ctx.Err() != nil {
+		if (dry && p.Status != store.NodeProvisionStatusDestroying) || minAge <= 0 || now.Sub(p.UpdatedAt) < minAge || now.Before(w.nextAt) || ctx.Err() != nil {
 			continue
 		}
-		if _, fail := rt.destroyProvision(ctx, p, true); fail != nil {
+		if why := rt.serverDeleteRefusal(ctx, p); why != "" {
+			w.keep(ctx, p, why, now)
+			continue
+		}
+		if _, fail := rt.destroyProvision(ctx, p, false); fail != nil {
 			w.record(ctx, elasticEvent{At: now, Kind: elasticEvRefused, Arch: p.Arch, RunnerID: p.ID, Reason: "orphan destroy: " + fail.Error()}, fail.Status)
 			if fail.Status >= http.StatusInternalServerError {
 				w.backoff(ctx, now, "provider")
 			}
 			continue
 		}
+		w.audit(ctx, p)
 		w.record(ctx, elasticEvent{At: now, Kind: elasticEvDestroy, Arch: p.Arch, RunnerID: p.ID, Reason: orphan}, http.StatusOK)
 	}
 	w.misses = nextMisses

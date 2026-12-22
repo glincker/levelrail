@@ -1,0 +1,21 @@
+{
+  "restoreProof": {
+    "title": "Last restore proof",
+    "headline": "{{count}} of {{total}} without a fresh restore proof",
+    "never": "Never tested",
+    "failed": "Failed {{when}}",
+    "tested": "Tested {{when}}",
+    "run": "Run restore test",
+    "running": "A restore test is already running",
+    "seeAll": "See all",
+    "allFresh": "All restore tests are fresh"
+  },
+  "offServer": {
+    "title": "Restore tests need an off-server copy",
+    "body_one": "{{count}} backup is stored on this server only. Add an off-server target, then send it there.",
+    "body_other": "{{count}} backups are stored on this server only. Add an off-server target, then send them there.",
+    "add": "Add off-server target",
+    "subtitle": "Restore tests read backups back from storage outside this server.",
+    "needed": "Needs off-server target"
+  }
+}

@@ -11,13 +11,13 @@ const permissionCap = 200
 
 var (
 	codeShape    = regexp.MustCompile(`^[A-Za-z0-9._-]{1,64}$`)
-	actionShape  = regexp.MustCompile(`\b(cvm|vpc|tat|finance|cos):([A-Z][A-Za-z0-9]{2,63})\b`)
+	actionShape  = regexp.MustCompile(`\b(cvm|cbs|vpc|tat|finance|cos):([A-Z][A-Za-z0-9]{2,63})\b`)
 	accountDigit = regexp.MustCompile(`\d{8,20}`)
 )
 
 // managedPolicy maps a CAM service prefix to the preset policy that grants it.
 var managedPolicy = map[string]string{
-	"cvm": "QcloudCVMFullAccess", "vpc": "QcloudVPCFullAccess", "tat": "QcloudTATFullAccess",
+	"cvm": "QcloudCVMFullAccess", "cbs": "QcloudCBSReadOnlyAccess", "vpc": "QcloudVPCFullAccess", "tat": "QcloudTATFullAccess",
 	"finance": "QcloudFinanceFullAccess", "cos": "QcloudCOSFullAccess",
 }
 

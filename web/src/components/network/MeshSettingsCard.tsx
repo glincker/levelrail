@@ -72,7 +72,7 @@ function CheckRow({ check }: { check: MeshCheck }) {
   )
 }
 
-function AgentAddressForm({ settings }: { settings: MeshSettings }) {
+export function AgentAddressForm({ settings }: { settings: MeshSettings }) {
   const { t } = useTranslation('network')
   const update = useUpdateMeshSettings()
   const [host, setHost] = useState(

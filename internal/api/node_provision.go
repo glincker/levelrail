@@ -581,9 +581,17 @@ func (rt *Router) refreshNodeProvision(ctx context.Context, p store.NodeProvisio
 		}
 	} else {
 		rt.logger.Warn("api: node provision: list nodes failed", slog.String("provision_id", p.ID), slog.String("error", err.Error()))
+		// Without the node list the server may already be enrolled, so nothing is timed out or deleted.
+		return p
 	}
 
 	if timeout := rt.nodeProvisionTimeout(ctx); time.Since(p.CreatedAt) > timeout {
+		if p.Status == store.NodeProvisionStatusCreating && p.ProviderServerID == "" {
+			if time.Since(p.CreatedAt) <= timeout+envDurationOr(nodeProvisionCreateTimeoutEnv, defaultNodeProvisionCreateTimeout) {
+				return p
+			}
+			return rt.failUnrecordedCreate(ctx, p)
+		}
 		reason := fmt.Sprintf("timed out after %s waiting for the node to enroll", timeout)
 		if p.ProviderServerID != "" {
 			provisioner, ok, _, _ := rt.resolveProvisionerForRow(ctx, p)
@@ -715,10 +723,7 @@ func (rt *Router) reconcileStaleNodeProvisions(ctx context.Context, rows []store
 		switch {
 		case p.Status == store.NodeProvisionStatusCreating && p.ProviderServerID == "" && time.Since(p.CreatedAt) > timeout+grace:
 			done++
-			reason := "the control plane stopped before the server was recorded, check the provider console for a server named " + p.Name + store.NodeProvisionOutcomeUnknownNote
-			_, _ = rt.transitionNodeProvision(ctx, p.ID, func(c store.NodeProvision) bool {
-				return c.Status == store.NodeProvisionStatusCreating && c.ProviderServerID == ""
-			}, store.NodeProvisionStatusFailed, "", "", "", reason)
+			rt.failUnrecordedCreate(ctx, p)
 		case provisionServerLeaked(p):
 			done++
 			rt.retryLeakedDelete(ctx, p)
@@ -733,14 +738,24 @@ func (rt *Router) reconcileStaleNodeProvisions(ctx context.Context, rows []store
 	}
 }
 
+// failUnrecordedCreate keeps a create with no recorded id marked unknown, so its budget stays held.
+func (rt *Router) failUnrecordedCreate(ctx context.Context, p store.NodeProvision) store.NodeProvision {
+	reason := "the control plane stopped before the server was recorded, check the provider console for a server named " + p.Name + store.NodeProvisionOutcomeUnknownNote
+	cur, err := rt.transitionNodeProvision(ctx, p.ID, func(c store.NodeProvision) bool {
+		return c.Status == store.NodeProvisionStatusCreating && c.ProviderServerID == ""
+	}, store.NodeProvisionStatusFailed, "", "", "", reason)
+	if err != nil && !errors.Is(err, errProvisionStatusChanged) {
+		rt.logger.Error("api: node provision: record unknown create failed", slog.String("provision_id", p.ID), slog.String("error", err.Error()))
+		return p
+	}
+	return cur
+}
+
 // retryLeakedDelete never deletes a server whose node still reports in or holds workloads: a create can time out and still succeed.
 func (rt *Router) retryLeakedDelete(ctx context.Context, p store.NodeProvision) {
-	if fail := rt.refuseLiveNode(ctx, p); fail != nil {
-		rt.logger.Warn("api: node provision: leaked server kept", slog.String("provision_id", p.ID), slog.String("reason", fail.Error()))
-		return
-	}
-	if busy, err := rt.provisionHasWorkloads(ctx, p); err != nil || busy {
-		rt.logger.Warn("api: node provision: leaked server kept, its node has workloads or could not be checked", slog.String("provision_id", p.ID))
+	if why := rt.serverDeleteRefusal(ctx, p); why != "" {
+		rt.logger.Warn("api: node provision: leaked server kept", slog.String("provision_id", p.ID), slog.String("reason", why))
+		rt.noteServerKept(ctx, p, why)
 		return
 	}
 	provisioner, ok, _, _ := rt.resolveProvisionerForRow(ctx, p)
@@ -752,7 +767,7 @@ func (rt *Router) retryLeakedDelete(ctx context.Context, p store.NodeProvision) 
 		return
 	}
 	rt.auditLeakedServerDelete(ctx, p)
-	_, _ = rt.transitionNodeProvision(ctx, p.ID, provisionServerLeaked, store.NodeProvisionStatusFailed, "", p.IPAddress, "", p.FailureReason+provisionServerDeletedNote)
+	_, _ = rt.transitionNodeProvision(ctx, p.ID, provisionServerLeaked, store.NodeProvisionStatusFailed, "", p.IPAddress, "", withoutKeptNote(p.FailureReason)+provisionServerDeletedNote)
 }
 
 // regionTagLookup is implemented by compiled in drivers that tag servers with the provision id.

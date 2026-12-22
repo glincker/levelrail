@@ -56,11 +56,13 @@ export interface ProviderHub {
     lastVerifiedAt: string
     state: CredentialState
   }
-  servers: { items: HubServer[]; nextCursor: string }
+  servers: { items: HubServer[]; nextCursor: string; activeCount: number }
   spend: {
     currency: string
     committedMicros: number
     hourlyBurnMicros: number
+    countedServers: number
+    unknownOutcomeServers: number
     budgets: HubBudget[]
   }
   activity: HubActivity[]
@@ -145,11 +147,14 @@ export function parseProviderHub(raw: unknown): ProviderHub {
     servers: {
       items: list(servers.items).map(parseServer),
       nextCursor: str(servers.next_cursor),
+      activeCount: num(servers.active_count),
     },
     spend: {
       currency: str(spend.currency),
       committedMicros: num(spend.committed_micros),
       hourlyBurnMicros: num(spend.hourly_burn_micros),
+      countedServers: num(spend.counted_servers),
+      unknownOutcomeServers: num(spend.unknown_outcome_servers),
       budgets: list(spend.applicable_budgets).map((b) => ({
         id: str(b.id),
         scope: str(b.scope),

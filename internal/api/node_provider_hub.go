@@ -81,6 +81,8 @@ type hubServer struct {
 type hubServersBlock struct {
 	Items      []hubServer `json:"items"`
 	NextCursor string      `json:"next_cursor,omitempty"`
+	// ActiveCount covers every visible server, not only the returned page.
+	ActiveCount int `json:"active_count"`
 }
 
 type hubBudget struct {
@@ -97,6 +99,9 @@ type hubSpendBlock struct {
 	CommittedMicros  int64       `json:"committed_micros"`
 	HourlyBurnMicros int64       `json:"hourly_burn_micros"`
 	Budgets          []hubBudget `json:"applicable_budgets"`
+	// CountedServers and UnknownOutcomeServers cover every visible server held against the budgets.
+	CountedServers        int `json:"counted_servers"`
+	UnknownOutcomeServers int `json:"unknown_outcome_servers"`
 }
 
 type hubActivity struct {
@@ -307,6 +312,12 @@ func hubServers(r *http.Request, rows []store.NodeProvision) hubServersBlock {
 		}
 	}
 	out := hubServersBlock{Items: []hubServer{}}
+	for _, p := range rows {
+		switch hubServerState(p) {
+		case hubServerCreating, hubServerActive, hubServerUnknown:
+			out.ActiveCount++
+		}
+	}
 	for i := start; i < len(rows); i++ {
 		if len(out.Items) == limit {
 			out.NextCursor = out.Items[len(out.Items)-1].ProvisionID
@@ -359,6 +370,15 @@ func (rt *Router) hubSpend(r *http.Request, out *nodeProviderHubResponse, provid
 				out.Spend.Currency = p.PriceCurrency
 				break
 			}
+		}
+	}
+	for _, p := range visible {
+		if !spendHeld(p) {
+			continue
+		}
+		out.Spend.CountedServers++
+		if hubServerState(p) == hubServerUnknown {
+			out.Spend.UnknownOutcomeServers++
 		}
 	}
 	pseudo := store.SpendBudget{ScopeType: store.SpendScopeInstance, Provider: provider, Currency: out.Spend.Currency}

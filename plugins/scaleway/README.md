@@ -12,7 +12,7 @@ Pass a JSON object with the secret key and the project id. The key is sent with 
 
 ## API key permissions
 
-Create an API key in the Scaleway console (IAM, API keys) for an application or user with a policy limited to the one project. Allow `InstancesFullAccess`, `BlockStorageFullAccess` (to delete a server's block volumes) and `ProjectReadOnly` and nothing else.
+Create an API key in the Scaleway console (IAM, API keys) for an application or user with a policy limited to the one project. Allow `InstancesFullAccess`, `BlockStorageFullAccess` (to tag a server's block volumes at create and delete them on destroy) and `ProjectReadOnly` and nothing else.
 
 ## Readiness
 
@@ -22,9 +22,9 @@ The capability matrix uses `GET` calls only: servers, security groups, server ty
 
 - Regions are zones (fr-par-1, nl-ams-1, pl-waw-1 and the others). A server id is `<zone>/<uuid>`.
 - Sizes come from the zone's server types with the hourly price in EUR.
-- Create looks the host tag up first, creates once, sets cloud-init and powers on. It is never retried.
-- Delete terminates the server and releases a reserved IP. Terminate only detaches block (`sbs_volume`) volumes, so the plugin tags the server's own block volumes `levelrail-delete-<server uuid>` first and deletes them once detached. A volume attached to anything else is left in place.
-- A volume that could not be deleted fails the destroy and is named in the error. Destroy again to retry; the tag is how it is found after the server is gone.
+- Create looks the host tag up first, creates once, tags the block (`sbs_volume`) volumes named in the create response `levelrail-created-<server uuid>`, sets cloud-init and powers on. The create is never retried. A volume that could not be tagged is kept and reported on destroy.
+- Delete terminates the server, which only detaches block volumes, then deletes the ones carrying that create tag. One now attached to another server is left in place. Block volumes and reserved IPs you attached are never deleted: the destroy reports them by id with an error after the server is gone, and destroying again succeeds.
+- Terminate deletes local volumes, so a local volume beyond the root one stops the destroy before anything is terminated, until you detach it. A created volume that could not be deleted fails the destroy and is named in the error. Destroy again to retry. Snapshots and security groups are kept.
 - Reads wait and retry on a rate limit response. Writes do not.
 
 ## Cost

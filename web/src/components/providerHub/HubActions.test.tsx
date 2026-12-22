@@ -84,7 +84,7 @@ describe('hub action reasons', () => {
       ),
     ).toBe('notConnected')
     expect(hubActionReason(hub({ actions: {} }), 'disconnect')).toBe('readOnly')
-    const busy = hub({ servers: { items: [running] } })
+    const busy = hub({ servers: { items: [running], active_count: 1 } })
     expect(activeServerCount(busy)).toBe(1)
     expect(hubActionReason(busy, 'uninstall')).toBe('inUse')
   })
@@ -124,7 +124,7 @@ describe('disconnect dialog', () => {
 
 describe('uninstall dialog', () => {
   it('is blocked with a visible reason while servers use the plugin', () => {
-    mount('uninstall', hub({ servers: { items: [running] } }))
+    mount('uninstall', hub({ servers: { items: [running], active_count: 1 } }))
     expect(screen.getByRole('status').textContent).toMatch(/Release them first/)
     fireEvent.change(screen.getByRole('textbox'), {
       target: { value: 'Alibaba Cloud' },

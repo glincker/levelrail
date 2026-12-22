@@ -944,16 +944,5 @@
       "label": "More providers",
       "caption": "SFTP, NAS, other S3"
     }
-  },
-  "restoreProof": {
-    "title": "Last restore proof",
-    "headline": "{{count}} of {{total}} without a fresh restore proof",
-    "never": "Never tested",
-    "failed": "Failed {{when}}",
-    "tested": "Tested {{when}}",
-    "run": "Run restore test",
-    "running": "A restore test is already running",
-    "seeAll": "See all",
-    "allFresh": "All restore tests are fresh"
   }
 }

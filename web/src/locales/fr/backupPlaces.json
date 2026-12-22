@@ -1,0 +1,28 @@
+{
+  "title": "Où se trouvent vos copies",
+  "hint": "Le serveur qui détient les données, puis chaque emplacement de la dernière sauvegarde.",
+  "dataOn": "Données sur",
+  "copiesLabel": "Copies de sauvegarde",
+  "unknownServer": "Serveur inconnu",
+  "unknownTarget": "Destination inconnue",
+  "noCopyYet": "Aucune copie pour le moment",
+  "showAll": "Tout afficher ({{total}})",
+  "showLess": "Afficher moins",
+  "site": {
+    "same": "Même serveur",
+    "otherServer": "Autre serveur",
+    "offsite": "Hors site",
+    "unknown": "Emplacement inconnu"
+  },
+  "status": {
+    "pending": "En attente",
+    "copying": "Copie en cours",
+    "failed": "Échec"
+  },
+  "exposure": {
+    "noCopy": "Aucune copie",
+    "onlyHere": "Uniquement sur ce serveur",
+    "onlyOne": "Une seule copie",
+    "several": "2 emplacements ou plus"
+  }
+}

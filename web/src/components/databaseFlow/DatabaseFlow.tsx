@@ -41,7 +41,9 @@ import { usePlacementNodes } from './usePlacementNodes'
 import {
   AUTO_NODE,
   placementBlocksCreate,
+  placementProblem,
   resolvePlacementNodeId,
+  type BackupSetup,
 } from './placementPick'
 import { EngineCards, PresetCards } from './Pickers'
 import {
@@ -73,14 +75,15 @@ export function DatabaseFlow({
   onClose,
   initialEngine: wanted,
 }: Readonly<{ onClose: () => void; initialEngine?: string }>) {
-  const { t } = useTranslation('databases')
+  const { t } = useTranslation(['databases', 'dbPlacement'])
   const tx = useUntypedNamespaceT('databases')
   const navigate = useNavigate()
   const engineQuery = useDatabaseEnginesOptional()
   const engines = engineQuery.data?.length ? engineQuery.data : FALLBACK_ENGINES
   const existing = useDatabases()
   const taken = (existing.data ?? []).map((d) => d.name)
-  const targets = useBackupTargetsOptional().data ?? []
+  const targetList = useBackupTargetsOptional().data
+  const targets = targetList ?? []
   const systemStatus = useSystemStatusOptional()
   const create = useCreateDatabase()
   const placementNodes = usePlacementNodes()
@@ -128,6 +131,23 @@ export function DatabaseFlow({
   const showName = attempted || nameBlurred
   const showVersion = attempted && errors.version
 
+  const needBytes = presetResources(values.preset).memory_bytes ?? 0
+  const backupSetup: BackupSetup = !supportsBackups(values.engine)
+    ? 'unsupported'
+    : targetList === undefined
+      ? 'unknown'
+      : target === undefined
+        ? 'none'
+        : target.provider === 'local'
+          ? 'local'
+          : 'remote'
+  const problem = placementProblem(
+    values.placement,
+    values.nodeId,
+    placementNodes,
+    needBytes,
+  )
+
   function patch(next: Partial<DbValues>) {
     setValues((prev) => ({ ...prev, ...next }))
   }
@@ -159,6 +179,7 @@ export function DatabaseFlow({
                 values.placement,
                 values.nodeId,
                 placementNodes,
+                needBytes,
               ),
         existing_volume: volume,
         resources: presetResources(values.preset),
@@ -184,7 +205,7 @@ export function DatabaseFlow({
 
   function onSubmit(e: FormEvent) {
     e.preventDefault()
-    if (placementBlocksCreate(values.placement)) return
+    if (placementBlocksCreate(values.placement) || problem) return
     if (Object.keys(errors).length > 0 || serverTaken) {
       setAttempted(true)
       return
@@ -319,6 +340,16 @@ export function DatabaseFlow({
                 <ApiErrorAlert error={create.error} />
               ) : null}
               {dockerDown ? <ApiErrorAlert error={dockerDownError} /> : null}
+              {problem ? (
+                <p role="alert" className="text-xs text-destructive">
+                  {problem.reason
+                    ? t('dbPlacement:blocked', {
+                        name: problem.name,
+                        reason: t(`dbPlacement:reasons.${problem.reason}`),
+                      })
+                    : t('dbPlacement:autoNone')}
+                </p>
+              ) : null}
             </>
           }
           advanced={
@@ -420,6 +451,8 @@ export function DatabaseFlow({
               <Placement
                 kind={values.placement}
                 nodeId={values.nodeId}
+                needBytes={needBytes}
+                backup={backupSetup}
                 onKind={(placement) => {
                   patch({ placement })
                 }}
@@ -443,7 +476,11 @@ export function DatabaseFlow({
               </Button>
               <Button
                 type="submit"
-                disabled={pending || placementBlocksCreate(values.placement)}
+                disabled={
+                  pending ||
+                  problem !== null ||
+                  placementBlocksCreate(values.placement)
+                }
               >
                 {pending ? t('flow.submitting') : t('flow.submit')}
               </Button>

@@ -1,0 +1,22 @@
+{
+  "restoreProof": {
+    "title": "Dernière preuve de restauration",
+    "headline": "{{count}} sur {{total}} sans preuve de restauration récente",
+    "never": "Jamais testé",
+    "failed": "Échec {{when}}",
+    "tested": "Testé {{when}}",
+    "run": "Lancer un test de restauration",
+    "running": "Un test de restauration est déjà en cours",
+    "seeAll": "Tout voir",
+    "allFresh": "Tous les tests de restauration sont à jour"
+  },
+  "offServer": {
+    "title": "Les tests de restauration exigent une copie externe",
+    "body_one": "{{count}} sauvegarde se trouve uniquement sur ce serveur. Ajoutez une destination externe, puis envoyez-la là-bas.",
+    "body_many": "{{count}} sauvegardes se trouvent uniquement sur ce serveur. Ajoutez une destination externe, puis envoyez-les là-bas.",
+    "body_other": "{{count}} sauvegardes se trouvent uniquement sur ce serveur. Ajoutez une destination externe, puis envoyez-les là-bas.",
+    "add": "Ajouter une destination externe",
+    "subtitle": "Les tests de restauration relisent les sauvegardes depuis un stockage hors de ce serveur.",
+    "needed": "Destination externe requise"
+  }
+}

@@ -7,7 +7,7 @@ Unit tests run against an in process fake that checks the V3 signature, plus the
 ## Credentials
 
 1. In the RAM console create a RAM user with programmatic access.
-2. Attach `AliyunECSFullAccess` to it (or a custom policy limited to `ecs:*` on one resource group).
+2. Attach `AliyunECSFullAccess` to it (or a custom policy limited to `ecs:*` on one resource group). Listing leftovers also needs `vpc:DescribeEipAddresses`, and removing a tagged address needs `vpc:ReleaseEipAddress`.
 3. Create an AccessKey for that user and store the id and secret.
 
 ```json
@@ -33,7 +33,8 @@ For the billing check also attach `AliyunBSSReadOnlyAccess` (action `bss:Describ
 - Images are the newest public Ubuntu 20.04, 22.04 and 24.04 LTS and Debian 11, 12 and 13 images.
 - Create looks the host tag up first, then calls RunInstances once with a ClientToken derived from the tag, so a repeat cannot make a second server. The instance is pay as you go with a small pay by traffic public bandwidth, tagged `levelrail-provision`, in the shared `levelrail-nodes` security group (ports 80 and 443, 22 when asked). It is never retried by the plugin.
 - Before the first create in a region the plugin finds or makes a shared network: the VPC `levelrail-vpc` (10.84.0.0/16), one vSwitch per zone (`levelrail-vsw-<zone>`, 10.84.<zone letter>.0/24) and the security group inside that VPC, all tagged `levelrail-managed`. It looks them up by name and tag first, and each create carries a fixed ClientToken, so repeated and concurrent creates reuse one network. A name or address conflict is read again and reused. It waits a bounded time for the VPC and vSwitch to become Available.
-- Delete calls DeleteInstance with Force. The system disk is released with the instance and no EIP or data disk is ever created. A server that is already gone counts as deleted. The shared VPC, vSwitches and security group are never deleted, because other servers use them. They cost nothing, and you can remove them in the console once no server is left.
+- Delete calls DeleteInstance with Force. The system disk made at create is released with the instance, and nothing else is deleted. A server that is already gone counts as deleted.
+- A data disk or EIP you attached stays. The destroy reports it by id with an error after the server is gone, and destroying again succeeds. A disk of yours with `DeleteWithInstance` on would go with the server, so the destroy stops before deleting anything until you detach it or turn that off. Snapshots are never deleted, and manual snapshots keep billing. The shared VPC, vSwitches and security group are never deleted, because other servers use them. They cost nothing, and you can remove them in the console once no server is left.
 - Reads wait and retry on throttling. Writes do not.
 
 ## Cost

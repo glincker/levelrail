@@ -267,6 +267,18 @@ describe('AddNodeWizard', () => {
     ).toBeEnabled()
   })
 
+  it('goes back to the map it was opened from when closed', () => {
+    window.history.pushState({}, '', '/nodes?return=%2Fapps%3Fview%3Dmap')
+    renderWithQuery(<AddNodeWizard />)
+    fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(navigateMock).toHaveBeenCalledWith({
+      to: '/apps',
+      search: { view: 'map' },
+    })
+    window.history.pushState({}, '', '/')
+  })
+
   it('switches to the manual join-token flow', async () => {
     renderWithQuery(<AddNodeWizard />)
     fireEvent.click(screen.getByRole('button', { name: /Add server/ }))

@@ -9,6 +9,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/provision"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 const sourceListPrices = "list_prices"
@@ -25,6 +26,8 @@ func (rt *Router) buildSpendReport(ctx context.Context, provider string, p NodeP
 	now := time.Now().UTC()
 	rep := provision.SpendReport{Provider: provider, AccountID: provider + "-default", Currency: "USD", GeneratedAt: now}
 	rep.Balance, rep.LastInvoice = billing.ReadBilling(rctx)
+	// Servers created without a recorded price get the provider's list price here.
+	rt.backfillUnpricedServers(rctx, store.SpendBudget{ScopeType: store.SpendScopeInstance, Provider: provider})
 	rep.Estimate = rt.spendEstimate(ctx, provider, p, refresh)
 	return rep, nil
 }
@@ -53,6 +56,10 @@ func (rt *Router) spendEstimate(ctx context.Context, provider string, p NodeProv
 			total += *r.EstimatedMonthlyPrice
 			est.PricedCount++
 		}
+	}
+	// No priced machine means the total is unknown, not zero.
+	if est.PricedCount == 0 && est.ResourceCount > 0 {
+		return est
 	}
 	at := snap.at
 	est.MonthlyTotal = &provision.SpendValue{Value: strconv.FormatFloat(total, 'f', 2, 64), Source: sourceListPrices, DataAsOf: &at}

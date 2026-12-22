@@ -14,6 +14,7 @@
     "offline": "オフライン",
     "readyLine": "アプリを実行できます。",
     "connectingLine": "接続を待っています。自動で更新されます。",
+    "back": "マップに戻る",
     "open": "サーバーを開く",
     "deploy": "このサーバーにデプロイ",
     "deployWaiting": "オンラインになると使えます。",

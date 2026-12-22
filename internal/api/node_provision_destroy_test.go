@@ -9,6 +9,9 @@ import (
 	"testing"
 	"time"
 
+	"google.golang.org/grpc/codes"
+
+	"github.com/glincker/levelrail/internal/plugin"
 	"github.com/glincker/levelrail/internal/provision"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -241,5 +244,45 @@ func TestListFinishesStuckDestroyUnlessNodeIsLive(t *testing.T) {
 				t.Fatalf("reason = %q, want it to say how to retry", got.FailureReason)
 			}
 		})
+	}
+}
+
+func TestDestroyShowsPluginPrecondition(t *testing.T) {
+	const left = "disk d-1 is still attached"
+	fake := &fakeNodeProvisioner{deleteErr: &plugin.CloudCallError{Op: "delete", Plugin: "x", Code: codes.FailedPrecondition, Message: left}}
+	rt, db, cookie := guardFixture(t, fake)
+	saveProv(t, db, store.NodeProvision{ID: "npv_p", Name: "web-p", Status: store.NodeProvisionStatusReady, ProviderServerID: "srv-p"})
+
+	rec := provReq(rt, cookie, t, http.MethodDelete, "/api/v1/node-provisions/npv_p", "")
+	if rec.Code != http.StatusBadGateway || !strings.Contains(rec.Body.String(), left) {
+		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	if got := getProv(t, db, "npv_p"); got.Status != store.NodeProvisionStatusReady || got.FailureReason != serverKeptMarker+left {
+		t.Fatalf("row = %+v, want it ready with the leftover reason", got)
+	}
+}
+
+func TestProvisionedNodeHasWorkloadsCountsCopiesAndModels(t *testing.T) {
+	ctx := context.Background()
+	h := newElasticHarness(t, nil)
+	for _, id := range []string{"primary", "copy", "gpu", "idle"} {
+		if err := h.db.SaveNode(ctx, store.Node{ID: id, Name: id, CreatedAt: time.Now(), UpdatedAt: time.Now()}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := h.db.SaveDesiredDatabase(ctx, store.DesiredDatabase{Name: "pg", Engine: "postgres", Version: "16", NodeID: "primary"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := h.db.AddDatabaseCopy(ctx, "pg", "zone-a", "copy", "zone-b"); err != nil {
+		t.Fatal(err)
+	}
+	if err := h.db.SaveModel(ctx, store.Model{Name: "llm", Engine: "ollama", ModelRef: "llama3", NodeID: "gpu"}); err != nil {
+		t.Fatal(err)
+	}
+	for id, want := range map[string]bool{"copy": true, "gpu": true, "idle": false} {
+		busy, err := h.rt.provisionedNodeHasWorkloads(ctx, id)
+		if err != nil || busy != want {
+			t.Errorf("node %s busy = %v, %v, want %v", id, busy, err, want)
+		}
 	}
 }

@@ -81,6 +81,49 @@
         "title": "Secretos y claves",
         "summary": "Clave maestra, claves de cifrado y vínculos de secretos",
         "keywords": "secretos clave maestra rotar cifrado claves vínculos"
+      },
+      "multiServer": {
+        "title": "Varios servidores",
+        "description": "Los ajustes que importan cuando usas más de un servidor.",
+        "summary_one": "{{count}} servidor añadido",
+        "summary_other": "{{count}} servidores añadidos",
+        "keywords": "varios servidores nodos agente dirección red privada malla fallo política mover copias",
+        "saved": "Guardado",
+        "fromEnv": "Definido por {{envVar}}",
+        "address": {
+          "title": "Dirección a la que llaman los servidores",
+          "description": "Host al que se conectan los agentes nuevos. Guardarlo vacío vuelve a {{envVar}}."
+        },
+        "network": {
+          "title": "Red privada",
+          "description": "Enlaces cifrados entre tus servidores.",
+          "on": "Activada",
+          "off": "Desactivada",
+          "checks": "Comprobaciones previas",
+          "blocked": "Este servidor aún no puede ejecutarla. Revisa las comprobaciones previas.",
+          "restart": "Reinicia el plano de control para aplicar.",
+          "enableTitle": "¿Activar la red privada?",
+          "disableTitle": "¿Desactivar la red privada?",
+          "enableBody": "Se inicia tras reiniciar el plano de control.",
+          "disableBody_one": "{{count}} servidor añadido puede perder la conexión.",
+          "disableBody_other": "{{count}} servidores añadidos pueden perder la conexión.",
+          "enable": "Activar",
+          "disable": "Desactivar"
+        },
+        "failure": {
+          "title": "Cuando falla un servidor",
+          "description": "Qué pasa con las apps y bases de datos de un servidor que deja de responder.",
+          "server": "Servidor",
+          "mode": "Política de fallos",
+          "default": "Usar el valor predeterminado",
+          "defaultNow": "Ahora: {{mode}}. El valor predeterminado viene de {{envVar}} o del valor integrado.",
+          "noServers": "Añade primero un servidor",
+          "modes": {
+            "off": "No hacer nada",
+            "notify": "Avisarme",
+            "auto": "Mover automáticamente"
+          }
+        }
       }
     }
   },

@@ -66,6 +66,9 @@ func TestHubBuiltinShapeSpendAndActions(t *testing.T) {
 	if !counted["h-unknown"] || counted["h-released"] {
 		t.Fatalf("unknown_outcome must count and released must not: %v", counted)
 	}
+	if hub.Servers.ActiveCount != 3 || hub.Spend.CountedServers != 3 || hub.Spend.UnknownOutcomeServers != 1 {
+		t.Fatalf("counts active=%d %+v", hub.Servers.ActiveCount, hub.Spend)
+	}
 	// 730 + 365 + 50 held monthly, unknown outcome included.
 	if hub.Spend.CommittedMicros != 1145*spendMicros || hub.Spend.HourlyBurnMicros != 1145*spendMicros/730 {
 		t.Fatalf("spend %+v", hub.Spend)
@@ -141,6 +144,9 @@ func TestHubServersLimitAndCursor(t *testing.T) {
 	first := decodeHub(t, provReq(rt, cookie, t, http.MethodGet, "/api/v1/node-providers/hetzner/hub?limit=2", ""))
 	if len(first.Servers.Items) != 2 || first.Servers.NextCursor != "p2" {
 		t.Fatalf("first page %+v", first.Servers)
+	}
+	if first.Servers.ActiveCount != 3 || first.Spend.CountedServers != 3 {
+		t.Fatalf("counts must cover every page: %+v %+v", first.Servers, first.Spend)
 	}
 	next := decodeHub(t, provReq(rt, cookie, t, http.MethodGet, "/api/v1/node-providers/hetzner/hub?limit=2&cursor=p2", ""))
 	if len(next.Servers.Items) != 1 || next.Servers.Items[0].ProvisionID != "p3" || next.Servers.NextCursor != "" {

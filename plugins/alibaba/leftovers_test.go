@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"sort"
 	"strconv"
+	"strings"
 	"testing"
 
 	"google.golang.org/grpc/codes"
@@ -23,16 +24,32 @@ func atoiOr(s string) int { n, _ := strconv.Atoi(s); return n }
 type fakeRes struct {
 	id, region, status string
 	tagged             bool
+	instance           string
+	deleteWith         bool
+	kind, provision    string // disk type, provision tag value (default p)
 }
 
 // fakeLeft serves disks and EIPs, which the instance fake does not know.
 type fakeLeft struct{ disks, eips []*fakeRes }
 
 func tagsOf(r *fakeRes, key string) map[string]any {
-	if !r.tagged {
-		return map[string]any{"Tag": []map[string]string{}}
+	tags := []map[string]string{}
+	if r.tagged {
+		v := r.provision
+		if v == "" {
+			v = "p"
+		}
+		tags = append(tags, map[string]string{key: provisionKey, strings.TrimSuffix(key, "Key") + "Value": v})
 	}
-	return map[string]any{"Tag": []map[string]string{{key: provisionKey}}}
+	return map[string]any{"Tag": tags}
+}
+
+func (l *fakeLeft) detach(instance string) {
+	for _, r := range append(append([]*fakeRes{}, l.disks...), l.eips...) {
+		if r.instance == instance && !r.deleteWith {
+			r.instance, r.status = "", "Available"
+		}
+	}
 }
 
 func (l *fakeLeft) serve(w http.ResponseWriter, f *fakeAPI, action string, q url.Values, region string) bool {
@@ -64,7 +81,7 @@ func (l *fakeLeft) list(w http.ResponseWriter, all []*fakeRes, q url.Values, reg
 		if r.region != region || (len(ids) > 0 && !contains(ids, r.id)) || (q.Get("Status") != "" && q.Get("Status") != r.status) {
 			continue
 		}
-		list = append(list, map[string]any{idKey: r.id, "Status": r.status, "Tags": tagsOf(r, tagKey)})
+		list = append(list, map[string]any{idKey: r.id, "Status": r.status, "Tags": tagsOf(r, tagKey), "InstanceId": r.instance, "Type": r.kind, "DeleteWithInstance": r.deleteWith})
 	}
 	sort.Slice(list, func(i, j int) bool { return list[i][idKey].(string) < list[j][idKey].(string) })
 	total := len(list)
@@ -111,6 +128,7 @@ func seedLeft(f *fakeAPI) {
 		{id: "d-free0001", region: leftRegion, status: "Available", tagged: true},
 		{id: "d-used0001", region: leftRegion, status: "In_use", tagged: true},
 		{id: "d-user0001", region: leftRegion, status: "Available", tagged: false},
+		{id: "d-mark0001", region: leftRegion, status: "Available", tagged: true, provision: markPrefix + "i-gone0001"},
 	}
 	f.left.eips = []*fakeRes{
 		{id: "eip-free0001", region: leftRegion, status: "Available", tagged: true},
@@ -130,7 +148,7 @@ func TestLeftoversListTaggedInstanceUnattachedDiskAndEip(t *testing.T) {
 			t.Fatalf("missing %s in %v", want, got)
 		}
 	}
-	for _, not := range []string{leftRegion + "/i-user0001", "disk:" + leftRegion + "/d-used0001", "disk:" + leftRegion + "/d-user0001", "eip:" + leftRegion + "/eip-user0001"} {
+	for _, not := range []string{leftRegion + "/i-user0001", "disk:" + leftRegion + "/d-used0001", "disk:" + leftRegion + "/d-user0001", "disk:" + leftRegion + "/d-mark0001", "eip:" + leftRegion + "/eip-user0001"} {
 		if got[not] != nil {
 			t.Fatalf("%s must not be listed", not)
 		}
@@ -163,7 +181,7 @@ func TestLeftoversPageOverTwoPages(t *testing.T) {
 func TestLeftoverDeleteRefusesUntaggedAndAttached(t *testing.T) {
 	f, c := setup(t)
 	seedLeft(f)
-	for _, id := range []string{leftRegion + "/i-user0001", "disk:" + leftRegion + "/d-user0001", "disk:" + leftRegion + "/d-used0001", "eip:" + leftRegion + "/eip-user0001"} {
+	for _, id := range []string{leftRegion + "/i-user0001", "disk:" + leftRegion + "/d-user0001", "disk:" + leftRegion + "/d-mark0001", "disk:" + leftRegion + "/d-used0001", "eip:" + leftRegion + "/eip-user0001"} {
 		if err := del(c, id); status.Code(err) != codes.FailedPrecondition {
 			t.Fatalf("%s: want refusal, got %v", id, err)
 		}
@@ -185,7 +203,7 @@ func TestLeftoverDeleteIsIdempotentAndChecksTagFirst(t *testing.T) {
 			}
 		}
 	}
-	if len(f.insts) != 1 || len(f.left.disks) != 2 || len(f.left.eips) != 1 {
+	if len(f.insts) != 1 || len(f.left.disks) != 3 || len(f.left.eips) != 1 {
 		t.Fatalf("state after cleanup: %d %d %d", len(f.insts), len(f.left.disks), len(f.left.eips))
 	}
 	if n := len(f.actions("DeleteDisk")); n != 1 {

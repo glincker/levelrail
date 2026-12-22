@@ -39,25 +39,39 @@ var (
 
 type tagList struct {
 	Tag []struct {
-		TagKey string `json:"TagKey"`
-		Key    string `json:"Key"`
+		TagKey   string `json:"TagKey"`
+		Key      string `json:"Key"`
+		TagValue string `json:"TagValue"`
+		Value    string `json:"Value"`
 	} `json:"Tag"`
 }
 
-func (t tagList) hasProvision() bool {
+// provision returns the provision id set at create, or empty. A value written by an older destroy is not one.
+func (t tagList) provision() string {
 	for _, x := range t.Tag {
-		if x.TagKey == provisionKey || x.Key == provisionKey {
-			return true
+		if v := x.TagValue + x.Value; (x.TagKey == provisionKey || x.Key == provisionKey) && !strings.HasPrefix(v, markPrefix) {
+			return v
 		}
 	}
-	return false
+	return ""
 }
+
+func (t tagList) hasProvision() bool { return t.provision() != "" }
 
 type diskJSON struct {
 	ID     string  `json:"DiskId"`
 	Name   string  `json:"DiskName"`
 	Status string  `json:"Status"`
+	Type   string  `json:"Type"`
 	Tags   tagList `json:"Tags"`
+	// InstanceID is the instance the disk is attached to, empty once detached.
+	InstanceID         string `json:"InstanceId"`
+	DeleteWithInstance bool   `json:"DeleteWithInstance"`
+	Attachments        struct {
+		Attachment []struct {
+			InstanceID string `json:"InstanceId"`
+		} `json:"Attachment"`
+	} `json:"Attachments"`
 }
 
 type eipJSON struct {
@@ -319,20 +333,20 @@ func (s *service) release(ctx context.Context, c creds, region, action string, q
 	return nil
 }
 
-// verifyInstanceTag reads the instance back. It returns false when it is gone, and refuses one without the levelrail tag.
-func (s *service) verifyInstanceTag(ctx context.Context, c creds, region, id string) (bool, error) {
+// taggedInstance reads the instance back. It returns nil when it is gone, and refuses one without the levelrail tag.
+func (s *service) taggedInstance(ctx context.Context, c creds, region, id string) (*instJSON, error) {
 	found, err := describeInstances(ctx, s.cl, c, region, url.Values{"InstanceIds": {`["` + id + `"]`}})
 	if err != nil {
-		return false, err
+		return nil, err
 	}
 	for _, v := range found {
 		if v.ID != id {
 			continue
 		}
 		if !v.Tags.hasProvision() {
-			return false, status.Error(codes.FailedPrecondition, "refusing to delete an instance without the levelrail tag")
+			return nil, status.Error(codes.FailedPrecondition, "refusing to delete an instance without the levelrail tag")
 		}
-		return true, nil
+		return &v, nil
 	}
-	return false, nil
+	return nil, nil //nolint:nilnil // nil means the instance is gone
 }

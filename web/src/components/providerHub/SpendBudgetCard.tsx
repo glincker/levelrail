@@ -64,9 +64,8 @@ export function SpendBudgetCard({ hub }: { hub: ProviderHub }) {
   const shownCurrency = shown?.currency || hub.spend.currency
   const pct = worst ? budgetPercent(worst) : 0
   const state = worst?.state ?? 'ok'
-  // The API decides what counts, including failed servers that may still exist.
-  const counted = hub.servers.items.filter((s) => s.countedInBudget)
-  const unknown = counted.filter((s) => s.state === 'unknown_outcome').length
+  // Counted by the API over every server, the list here is only a page of them.
+  const { countedServers, unknownOutcomeServers } = hub.spend
   const canEdit = can('root')
 
   const budgetName = (b: SpendBudget) =>
@@ -187,8 +186,10 @@ export function SpendBudgetCard({ hub }: { hub: ProviderHub }) {
           {worst ? t(`state.${state}`) : t('state.none')}
         </Badge>
         <p className="text-xs text-muted-foreground">
-          {t('counted', { count: counted.length })}
-          {unknown > 0 ? ` ${t('unknown', { count: unknown })}` : ''}
+          {t('counted', { count: countedServers })}
+          {unknownOutcomeServers > 0
+            ? ` ${t('unknown', { count: unknownOutcomeServers })}`
+            : ''}
         </p>
       </div>
       {worst ? (

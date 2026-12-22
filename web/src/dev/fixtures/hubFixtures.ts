@@ -117,12 +117,15 @@ function hubBody(data: ScenarioData, rawId: string, cursor: string): Row {
     },
     servers: {
       items,
+      active_count: rich ? 3 : 0,
       ...(rich && !cursor ? { next_cursor: 'page-2' } : {}),
     },
     spend: {
       currency: 'EUR',
       committed_micros: rich ? 9 * MICROS + 360_000 : 0,
       hourly_burn_micros: rich ? 34_000 : 0,
+      counted_servers: rich ? 3 : 0,
+      unknown_outcome_servers: rich ? 1 : 0,
       applicable_budgets: rich
         ? [
             {

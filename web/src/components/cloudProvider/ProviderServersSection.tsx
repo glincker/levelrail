@@ -99,8 +99,12 @@ export function ProviderServersSection({ provider, labels }: SectionProps) {
                       tone={STATUS_TONE[p.status]}
                       label={t(`servers.status.${p.status}`)}
                       size="sm"
-                      title={p.failure_reason}
                     />
+                    {p.failure_reason ? (
+                      <span className="mt-1 block max-w-xs text-xs break-words text-muted-foreground">
+                        {p.failure_reason}
+                      </span>
+                    ) : null}
                   </td>
                   <td className={TD}>{p.region}</td>
                   <td className={TD}>{p.size}</td>

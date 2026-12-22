@@ -1,0 +1,22 @@
+{
+  "restoreProof": {
+    "title": "Última prueba de restauración",
+    "headline": "{{count}} de {{total}} sin una prueba de restauración reciente",
+    "never": "Nunca probado",
+    "failed": "Falló {{when}}",
+    "tested": "Probado {{when}}",
+    "run": "Ejecutar prueba de restauración",
+    "running": "Ya hay una prueba de restauración en curso",
+    "seeAll": "Ver todo",
+    "allFresh": "Todas las pruebas de restauración están al día"
+  },
+  "offServer": {
+    "title": "Las pruebas de restauración necesitan una copia externa",
+    "body_one": "{{count}} copia está solo en este servidor. Añade un destino externo y envíala allí.",
+    "body_many": "{{count}} copias están solo en este servidor. Añade un destino externo y envíalas allí.",
+    "body_other": "{{count}} copias están solo en este servidor. Añade un destino externo y envíalas allí.",
+    "add": "Añadir destino externo",
+    "subtitle": "Las pruebas de restauración leen las copias desde un almacenamiento fuera de este servidor.",
+    "needed": "Requiere destino externo"
+  }
+}

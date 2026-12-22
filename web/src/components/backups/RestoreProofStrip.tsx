@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ShieldCheckGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
@@ -16,6 +16,8 @@ import {
 } from '../../queries/backupProtection'
 import type { CoverageRow } from '../../types/backupCoverage'
 import { rowLabel } from './coverageHelpers'
+import { useDrillRefusedTargetIds } from './drillRefusal'
+import { OffServerStep } from './OffServerStep'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function toApps(rows: CoverageRow[]): RestoreProofApp[] {
@@ -37,22 +39,25 @@ export function RestoreProofStrip({
   rows: CoverageRow[]
   now?: number
 }) {
-  const { t } = useTranslation('backups')
+  const { t } = useTranslation(['backupOffServer', 'backups'])
   const [mountedAt] = useState(() => Date.now())
   const clock = now ?? mountedAt
   const drills = useBackupDrills({})
   const start = useStartBackupDrill()
   const { can } = useAbilities()
-  const summary = useMemo(
-    () => restoreTestSummary(toApps(rows), clock),
-    [rows, clock],
-  )
-  const { worst, counts } = summary
-  if (!worst) return null
+  const refused = useDrillRefusedTargetIds()
+  const isRefused = (r: CoverageRow) => refused.has(r.target_id ?? '')
+  const drillable = rows.filter((r) => !isRefused(r))
+  const refusedCount = rows.filter(
+    (r) => isRefused(r) && !r.scratch && r.backup_count > 0,
+  ).length
+  const step = refusedCount ? <OffServerStep count={refusedCount} /> : null
+  const { worst, counts } = restoreTestSummary(toApps(drillable), clock)
+  if (!worst) return step
 
   const total = counts.never + counts.failed + counts.stale + counts.fresh
   const weak = total - counts.fresh
-  const row = rows.find((r) => !r.scratch && rowLabel(r) === worst.app)
+  const row = drillable.find((r) => !r.scratch && rowLabel(r) === worst.app)
   const backupId = row?.last_backup_id
   const running =
     start.isPending ||
@@ -65,14 +70,14 @@ export function RestoreProofStrip({
     start.mutate(backupId, {
       onSuccess: () => {
         toast.add({
-          title: t('health.drillStarted'),
-          description: t('health.drillStartedDescription'),
+          title: t('backups:health.drillStarted'),
+          description: t('backups:health.drillStartedDescription'),
           type: 'success',
         })
       },
       onError: (err) => {
         toast.add({
-          title: t('health.drillFailedToast'),
+          title: t('backups:health.drillFailedToast'),
           description: err.message,
           type: 'error',
         })
@@ -82,16 +87,19 @@ export function RestoreProofStrip({
 
   if (weak === 0) {
     return (
-      <section
-        aria-labelledby="restore-proof-title"
-        className="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-3 text-sm shadow-floating"
-      >
-        <ShieldCheckGlassIcon size="1.4em" aria-hidden="true" />
-        <h2 id="restore-proof-title" className="font-medium">
-          {t('restoreProof.title')}
-        </h2>
-        <p className="text-muted-foreground">{t('restoreProof.allFresh')}</p>
-      </section>
+      <>
+        <section
+          aria-labelledby="restore-proof-title"
+          className="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-3 text-sm shadow-floating"
+        >
+          <ShieldCheckGlassIcon size="1.4em" aria-hidden="true" />
+          <h2 id="restore-proof-title" className="font-medium">
+            {t('restoreProof.title')}
+          </h2>
+          <p className="text-muted-foreground">{t('restoreProof.allFresh')}</p>
+        </section>
+        {step}
+      </>
     )
   }
 
@@ -104,54 +112,57 @@ export function RestoreProofStrip({
         : t('restoreProof.tested', { when })
 
   return (
-    <section
-      aria-labelledby="restore-proof-title"
-      className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-border bg-card px-4 py-3 shadow-floating"
-    >
-      <ShieldCheckGlassIcon size="1.4em" aria-hidden="true" />
-      <div className="min-w-0 flex-1 space-y-0.5">
-        <h2 id="restore-proof-title" className="text-sm font-medium">
-          {t('restoreProof.title')}
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          {t('restoreProof.headline', { count: weak, total })}
-        </p>
-      </div>
-      <div className="flex min-w-0 items-center gap-2 text-sm">
-        <TruncatedText
-          as="span"
-          text={worst.app}
-          className="truncate font-medium"
-        />
-        <Badge variant={worst.state === 'failed' ? 'destructive' : 'warning'}>
-          {chip}
-        </Badge>
-      </div>
-      <div className="flex items-center gap-3">
-        {backupId && can('write') ? (
-          <Button
-            type="button"
-            size="sm"
-            className="max-sm:h-8"
-            disabled={running}
-            onClick={run}
+    <>
+      <section
+        aria-labelledby="restore-proof-title"
+        className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-border bg-card px-4 py-3 shadow-floating"
+      >
+        <ShieldCheckGlassIcon size="1.4em" aria-hidden="true" />
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <h2 id="restore-proof-title" className="text-sm font-medium">
+            {t('restoreProof.title')}
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            {t('restoreProof.headline', { count: weak, total })}
+          </p>
+        </div>
+        <div className="flex min-w-0 items-center gap-2 text-sm">
+          <TruncatedText
+            as="span"
+            text={worst.app}
+            className="truncate font-medium"
+          />
+          <Badge variant={worst.state === 'failed' ? 'destructive' : 'warning'}>
+            {chip}
+          </Badge>
+        </div>
+        <div className="flex items-center gap-3">
+          {backupId && can('write') ? (
+            <Button
+              type="button"
+              size="sm"
+              className="max-sm:h-8"
+              disabled={running}
+              onClick={run}
+            >
+              {t('restoreProof.run')}
+            </Button>
+          ) : null}
+          {running ? (
+            <span className="text-xs text-muted-foreground" role="status">
+              {t('restoreProof.running')}
+            </span>
+          ) : null}
+          <a
+            href="#coverage-list"
+            className="text-sm text-muted-foreground underline-offset-4 hover:underline max-sm:inline-flex max-sm:h-8 max-sm:items-center"
           >
-            {t('restoreProof.run')}
-          </Button>
-        ) : null}
-        {running ? (
-          <span className="text-xs text-muted-foreground" role="status">
-            {t('restoreProof.running')}
-          </span>
-        ) : null}
-        <a
-          href="#coverage-list"
-          className="text-sm text-muted-foreground underline-offset-4 hover:underline max-sm:inline-flex max-sm:h-8 max-sm:items-center"
-        >
-          {t('restoreProof.seeAll')}
-        </a>
-      </div>
-    </section>
+            {t('restoreProof.seeAll')}
+          </a>
+        </div>
+      </section>
+      {step}
+    </>
   )
 }
 

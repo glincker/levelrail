@@ -19,7 +19,7 @@ levelrail-cli apps domains add my-app my-app.example.com
 levelrail-cli domains doctor my-app my-app.example.com
 ```
 
-In the dashboard, open the app's **Domains** tab and add the domain there. For a trusted certificate, see [Certificates](/domain-certificates). With no domain at all, use [one-click HTTPS on sslip.io](#zero-dns-setup-sslipio-hostnames-and-one-click-https).
+In the dashboard, open the app's **Domains** tab and add the domain there. A domain's page shows the server that answers on ports 80 and 443 and the path to the app. When the app runs on another server, both are named. For a trusted certificate, see [Certificates](/domain-certificates). With no domain at all, use [one-click HTTPS on sslip.io](#zero-dns-setup-sslipio-hostnames-and-one-click-https).
 
 <Accordion title="How ingress is built">
 

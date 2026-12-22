@@ -15,8 +15,12 @@ import (
 
 const (
 	sbsVolume = "sbs_volume"
-	// markPrefix tags a server's volumes before terminate, so a later destroy can still find them.
-	markPrefix = "levelrail-delete-"
+	// rootSlot is the volume create makes from the image.
+	rootSlot = "0"
+	// markPrefix tags the volumes our create call made. It is only ever set at create, never at destroy.
+	markPrefix = "levelrail-created-"
+	// tagAttempts bounds the tagging of a volume that may still be settling after create.
+	tagAttempts = 3
 	// volumeAttempts bounds the wait for detach; the call deadline cuts it shorter.
 	volumeAttempts = 12
 	// reportMargin is kept back from the deadline so leftovers can still be reported.
@@ -24,6 +28,7 @@ const (
 
 	blockDenied  = "the API key needs BlockStorageFullAccess"
 	attachedElse = "attached to another resource, left in place"
+	notOurs      = "not created by Levelrail, left in place"
 )
 
 type blockVolume struct {
@@ -84,35 +89,67 @@ func (s *service) setTags(ctx context.Context, c creds, zone, id string, tags []
 	return nil
 }
 
-// markVolumes records the server's own block volumes. It must run before terminate detaches them.
-func (s *service) markVolumes(ctx context.Context, c creds, zone string, srv *srvJSON) (own, shared []string, err error) {
-	mark := markPrefix + srv.ID
+// tagCreated tags the block volumes named in our own create response. A volume that cannot be tagged is
+// never deleted later, only reported, so a failure here must not fail the create.
+func (s *service) tagCreated(ctx context.Context, c creds, zone string, srv srvJSON) {
 	for _, a := range srv.Volumes {
 		if a.Type != sbsVolume || !uuidPattern.MatchString(a.ID) {
+			continue
+		}
+		for attempt := 1; ; attempt++ {
+			err := s.setTags(ctx, c, zone, a.ID, []string{markPrefix + srv.ID})
+			if err == nil || attempt == tagAttempts || status.Code(err) == codes.PermissionDenied || s.cl.sleep(ctx, backoffStart) != nil {
+				break
+			}
+		}
+	}
+}
+
+// sortVolumes splits the attached block volumes into ours and one report line for each that stays.
+// It refuses when terminate itself would delete a local volume that did not come with the server.
+func (s *service) sortVolumes(ctx context.Context, c creds, zone string, srv *srvJSON) (own, kept []string, err error) {
+	for slot, a := range srv.Volumes {
+		if a.Type != sbsVolume {
+			if slot != rootSlot {
+				return nil, nil, status.Error(codes.FailedPrecondition, "nothing was deleted: local volume "+zone+"/"+a.ID+" was not created by Levelrail and would be deleted with the server, detach it first")
+			}
+			continue
+		}
+		if !uuidPattern.MatchString(a.ID) {
 			continue
 		}
 		v, err := s.getVolume(ctx, c, zone, a.ID)
 		if err != nil {
 			return nil, nil, err
 		}
-		if v == nil {
-			continue
+		switch {
+		case v == nil:
+		case v.ProjectID == c.ProjectID && slices.Contains(v.Tags, markPrefix+srv.ID):
+			own = append(own, a.ID)
+		default:
+			kept = append(kept, zone+"/"+a.ID+" ("+notOurs+")")
 		}
-		if v.ProjectID != c.ProjectID || v.usedElsewhere(srv.ID) {
-			shared = append(shared, a.ID)
-			continue
-		}
-		if !slices.Contains(v.Tags, mark) {
-			if err := s.setTags(ctx, c, zone, a.ID, append(v.Tags, mark)); err != nil {
-				return nil, nil, err
-			}
-		}
-		own = append(own, a.ID)
 	}
-	return own, shared, nil
+	return own, kept, nil
 }
 
-// markedVolumes finds volumes an earlier destroy of this server recorded and did not delete.
+// keptIPs reports every reserved address. Create only asks for a dynamic one, so a reserved one is the user's.
+func keptIPs(zone string, srv *srvJSON) []string {
+	var kept []string
+	all := slices.Clone(srv.PublicIPs)
+	if srv.PublicIP != nil {
+		all = append(all, *srv.PublicIP)
+	}
+	for _, a := range all {
+		line := zone + "/ip/" + a.ID + " (" + notOurs + ")"
+		if !a.Dynamic && uuidPattern.MatchString(a.ID) && !slices.Contains(kept, line) {
+			kept = append(kept, line)
+		}
+	}
+	return kept
+}
+
+// markedVolumes finds the volumes tagged when this server was created, also after the server is gone.
 func (s *service) markedVolumes(ctx context.Context, c creds, zone, serverID string) ([]string, error) {
 	mark := markPrefix + serverID
 	var out []string
@@ -146,14 +183,17 @@ func (s *service) markedVolumes(ctx context.Context, c creds, zone, serverID str
 
 // deleteVolume makes one attempt. An empty reason means the volume is gone, final means waiting cannot help.
 func (s *service) deleteVolume(ctx context.Context, c creds, zone, serverID, id string) (reason string, final bool) {
+	mark := markPrefix + serverID
 	v, err := s.getVolume(ctx, c, zone, id)
 	switch {
 	case err != nil:
 		return status.Convert(err).Message(), status.Code(err) == codes.PermissionDenied
 	case v == nil || v.Status == "deleted" || v.Status == "deleting":
 		return "", true
+	case v.ProjectID != c.ProjectID || !slices.Contains(v.Tags, mark):
+		return notOurs, true
 	case v.usedElsewhere(serverID):
-		mark := markPrefix + serverID
+		// Another server uses it now, so it stops being ours to delete.
 		tags := slices.DeleteFunc(slices.Clone(v.Tags), func(t string) bool { return t == mark })
 		if err := s.setTags(ctx, c, zone, id, tags); err != nil {
 			return status.Convert(err).Message(), false
@@ -172,20 +212,20 @@ func (s *service) deleteVolume(ctx context.Context, c creds, zone, serverID, id 
 	return status.Convert(blockFail(c, r)).Message(), r.code == http.StatusForbidden
 }
 
-// deleteVolumes waits out the detach and returns one line per volume that was not deleted.
-func (s *service) deleteVolumes(ctx context.Context, c creds, zone, serverID string, ids []string) []string {
+// drain waits out the detach and returns one line per resource that was not deleted.
+func (s *service) drain(ctx context.Context, prefix string, ids []string, try func(string) (string, bool)) []string {
 	var left []string
 	delay := backoffStart
 	for attempt := 1; len(ids) > 0; attempt++ {
 		var pending, why []string
 		for _, id := range ids {
-			reason, final := s.deleteVolume(ctx, c, zone, serverID, id)
+			reason, final := try(id)
 			switch {
 			case reason == "":
 			case final:
-				left = append(left, zone+"/"+id+" ("+reason+")")
+				left = append(left, prefix+id+" ("+reason+")")
 			default:
-				pending, why = append(pending, id), append(why, zone+"/"+id+" ("+reason+")")
+				pending, why = append(pending, id), append(why, prefix+id+" ("+reason+")")
 			}
 		}
 		if ids = pending; len(ids) == 0 {
@@ -200,6 +240,10 @@ func (s *service) deleteVolumes(ctx context.Context, c creds, zone, serverID str
 	return left
 }
 
+func (s *service) deleteVolumes(ctx context.Context, c creds, zone, serverID string, ids []string) []string {
+	return s.drain(ctx, zone+"/", ids, func(id string) (string, bool) { return s.deleteVolume(ctx, c, zone, serverID, id) })
+}
+
 func leftError(left []string) error {
-	return status.Error(codes.FailedPrecondition, "the server was terminated but block volumes remain and may still bill: "+strings.Join(left, ", "))
+	return status.Error(codes.FailedPrecondition, "the server was terminated but resources remain and may still bill: "+strings.Join(left, ", "))
 }

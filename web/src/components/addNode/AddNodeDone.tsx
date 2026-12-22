@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { useContext, useEffect } from 'react'
 import { RocketGlassIcon, ServerGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -7,6 +8,7 @@ import { cn } from '@/lib/utils'
 import { useAbilities } from '../../hooks/useAbilities'
 import { useNodeListOptional } from '../../queries/nodes'
 import { TruncatedText } from '@/components/ui/TruncatedText'
+import { MapReturnContext } from './mapReturn'
 
 /**
  * One finish step for every Add server method. The status comes from the
@@ -40,6 +42,14 @@ export function AddNodeDone({
   const status = node?.status === 'offline' ? 'offline' : 'connecting'
   const canDeploy = can('deploy')
   const tap = 'max-sm:h-8 max-sm:min-h-8'
+  const map = useContext(MapReturnContext)
+  const leave = map?.leave ?? onClose
+  const arrive = map?.arrive
+  const arriving = id ?? nodeName
+  const deployVariant = map ? 'outline' : 'default'
+  useEffect(() => {
+    if (arriving) arrive?.(arriving)
+  }, [arrive, arriving])
 
   return (
     <section
@@ -70,7 +80,7 @@ export function AddNodeDone({
           <Link
             to="/nodes/$id"
             params={{ id }}
-            onClick={onClose}
+            onClick={leave}
             className={cn(buttonVariants({ variant: 'outline' }), tap)}
           >
             {t('done.open')}
@@ -78,19 +88,24 @@ export function AddNodeDone({
         ) : (
           <Link
             to="/nodes"
-            onClick={onClose}
+            onClick={leave}
             className={cn(buttonVariants({ variant: 'outline' }), tap)}
           >
             {t('done.open')}
           </Link>
         )}
+        {map ? (
+          <Button type="button" onClick={onClose} className={tap}>
+            {t('done.back')}
+          </Button>
+        ) : null}
         {canDeploy ? (
           id && online ? (
             <Link
               to="/apps/new"
               search={{ node: id }}
-              onClick={onClose}
-              className={cn(buttonVariants(), tap)}
+              onClick={leave}
+              className={cn(buttonVariants({ variant: deployVariant }), tap)}
             >
               <RocketGlassIcon aria-hidden="true" />
               {t('done.deploy')}
@@ -105,6 +120,7 @@ export function AddNodeDone({
               </span>
               <Button
                 type="button"
+                variant={deployVariant}
                 disabled
                 aria-describedby="add-node-done-reason"
                 className={tap}

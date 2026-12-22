@@ -1,16 +1,13 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { safeReturnPath } from '../../lib/connectionState'
 import { nodePagesQueryOptions } from '../../queries/nodes'
 import {
   NodeListPage,
   NodeListPending,
 } from '../../components/nodes/NodesListPage'
 
-type NodesSearch = {
-  builds?: 1
-  add?: 1
-  focus?: string
-  return?: string
-}
+// `return` is the map that opened the wizard; it goes back there with `arriving`.
+type NodesSearch = { builds?: 1; add?: 1; focus?: string; return?: string }
 
 const flag = (v: unknown) => v === 1 || v === '1'
 
@@ -24,8 +21,8 @@ export const Route = createFileRoute('/nodes/')({
     ...(typeof search.focus === 'string' && search.focus !== ''
       ? { focus: search.focus }
       : {}),
-    ...(typeof search.return === 'string' && search.return !== ''
-      ? { return: search.return }
+    ...(safeReturnPath(search.return)
+      ? { return: safeReturnPath(search.return) }
       : {}),
   }),
   component: NodeListPage,

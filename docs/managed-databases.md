@@ -29,6 +29,10 @@ Other flags:
 
 Without `--wait`, the command returns once the request is accepted. Use `levelrail-cli databases status orders-db` to read the current reconcile conditions.
 
+### Choosing a server in the dashboard
+
+The create flow lists each server with its free memory, CPU architecture and backup readiness. Memory is capacity minus reservations when the node reports capacity, otherwise the measured free value, otherwise "memory not reported". A server that is offline, cordoned, failing, out of date, low on disk or short of memory for the chosen size is disabled with the reason. "Backups stay on this disk" means the first backup target is a local path on the server that would run the database. The CPU model is not reported, only the architecture.
+
 ## Provisioning steps
 
 Creation runs ten steps in this order. The steps are the same in the API and the CLI.

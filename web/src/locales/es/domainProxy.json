@@ -263,5 +263,17 @@
       "close": "Cerrar",
       "warnings": "Subido con advertencias"
     }
+  },
+  "servingPath": {
+    "label": "Ruta desde internet hasta la app",
+    "internet": "Internet",
+    "answers": "responde",
+    "answersRuns": "responde y ejecuta la app",
+    "runs": "ejecuta la app",
+    "app": "app",
+    "controlServer": "Servidor de control",
+    "unknownServer": "Servidor desconocido",
+    "offline": "Sin conexión",
+    "remoteNote": "{{answering}} responde en los puertos 80 y 443 y reenvía las solicitudes a {{server}}."
   }
 }

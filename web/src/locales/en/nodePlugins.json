@@ -14,6 +14,7 @@
     "offline": "Offline",
     "readyLine": "It can run apps now.",
     "connectingLine": "Waiting for it to connect. This updates on its own.",
+    "back": "Back to map",
     "open": "Open server",
     "deploy": "Deploy to this server",
     "deployWaiting": "Available once it is online.",

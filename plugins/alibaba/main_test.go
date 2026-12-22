@@ -33,6 +33,7 @@ const (
 type fakeInst struct {
 	id, region, name, status, token string
 	tags                            map[string]string
+	eip                             string
 }
 
 type rec struct {
@@ -234,6 +235,7 @@ func (f *fakeAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			f.errOut(w, 404, "InvalidInstanceId.NotFound", "The specified InstanceId does not exist.")
 			return
 		}
+		f.left.detach(q.Get("InstanceId"))
 		delete(f.insts, q.Get("InstanceId"))
 		out(map[string]string{"RequestId": "R"})
 	default:
@@ -290,7 +292,7 @@ func (f *fakeAPI) describe(w http.ResponseWriter, q url.Values, region string) {
 		for k, v := range in.tags {
 			tags = append(tags, map[string]string{"TagKey": k, "TagValue": v})
 		}
-		list = append(list, map[string]any{"InstanceId": in.id, "InstanceName": in.name, "Status": in.status, "Tags": map[string]any{"Tag": tags}, "PublicIpAddress": map[string]any{"IpAddress": []string{"203.0.113.7"}}})
+		list = append(list, map[string]any{"InstanceId": in.id, "InstanceName": in.name, "Status": in.status, "Tags": map[string]any{"Tag": tags}, "PublicIpAddress": map[string]any{"IpAddress": []string{"203.0.113.7"}}, "EipAddress": map[string]any{"AllocationId": in.eip}})
 	}
 	sort.Slice(list, func(i, j int) bool { return list[i]["InstanceId"].(string) < list[j]["InstanceId"].(string) })
 	total := len(list)

@@ -8,6 +8,7 @@ import { useStartBackupDrill } from '../../queries/backupProtection'
 import { useTriggerBackup } from '../../queries/backupHistory'
 import { useTriggerVolumeBackup } from '../../queries/volumeBackupHistory'
 import type { CoverageRow, CoverageTarget } from '../../types/backupCoverage'
+import { useDrillRefusedTargetIds } from './drillRefusal'
 import { RestoreWizardDialog } from './RestoreWizardDialog'
 import { VolumePolicyDialog } from './VolumePolicyDialog'
 
@@ -120,7 +121,8 @@ function VolumeBackupNow({ row }: { row: CoverageRow }) {
 function ProveRestoreButton({ row }: { row: CoverageRow }) {
   const { t } = useTranslation('backups')
   const drill = useStartBackupDrill()
-  if (!row.last_backup_id) return null
+  const refused = useDrillRefusedTargetIds()
+  if (!row.last_backup_id || refused.has(row.target_id ?? '')) return null
   const backupId = row.last_backup_id
   return (
     <Button

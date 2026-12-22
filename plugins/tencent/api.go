@@ -36,6 +36,7 @@ const (
 	hostSuffix   = ".tencentcloudapi.com"
 	svcCVM       = "cvm"
 	svcVPC       = "vpc"
+	svcCBS       = "cbs"
 	svcTAT       = "tat"
 	svcBilling   = "billing"
 )
@@ -51,7 +52,7 @@ func versionFor(service string) string {
 }
 
 // regions are the international regions this plugin offers. Mainland China regions are left out on purpose.
-// Each needs its cvm and vpc hosts in plugin.yaml.
+// Each needs its cvm host in plugin.yaml.
 var regions = []struct{ id, name string }{
 	{"ap-singapore", "Singapore"}, {"ap-hongkong", "Hong Kong"}, {"ap-tokyo", "Tokyo"},
 	{"na-siliconvalley", "Silicon Valley"}, {"na-ashburn", "Virginia"}, {"eu-frankfurt", "Frankfurt"},
@@ -130,7 +131,7 @@ func sleepCtx(ctx context.Context, d time.Duration) error {
 }
 
 // globalHosts serve every region from one international host, which keeps the egress list within the manifest cap.
-var globalHosts = map[string]bool{svcTAT: true, svcBilling: true}
+var globalHosts = map[string]bool{svcVPC: true, svcCBS: true, svcTAT: true, svcBilling: true}
 
 func hostFor(service, region string) string {
 	if globalHosts[service] {

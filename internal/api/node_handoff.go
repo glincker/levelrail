@@ -155,19 +155,6 @@ func (rt *Router) releaseDrain(r *http.Request, id string) (int, string) {
 	return rec.Code, strings.TrimSpace(rec.Body.String())
 }
 
-// nodeHasWorkloads is true while any service or database is still placed on the node.
-func (rt *Router) nodeHasWorkloads(ctx context.Context, id string) (bool, error) {
-	svcs, err := rt.apps.ListDesiredServicesByNode(ctx, id)
-	if err != nil {
-		return false, err
-	}
-	if len(svcs) > 0 {
-		return true, nil
-	}
-	dbs, err := rt.databases.ListDesiredDatabasesByNode(ctx, id)
-	return len(dbs) > 0, err
-}
-
 // releaseDropKey takes this install's adoption key off the machine when the provider supports it.
 func (rt *Router) releaseDropKey(ctx context.Context, link store.NodeProviderLink) (bool, string) {
 	st, ok := rt.cloudAcctStore()
@@ -289,13 +276,13 @@ func (rt *Router) handleReleaseNode(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, "the node is cordoned but the drain was refused, fix that and release again: "+drainRefusal(msg))
 		return
 	}
-	busy, err := rt.nodeHasWorkloads(ctx, id)
+	busy, err := rt.provisionedNodeHasWorkloads(ctx, id)
 	if err != nil {
 		rt.internalError(w, "api: release node: list workloads failed", err)
 		return
 	}
 	if busy {
-		writeError(w, http.StatusConflict, "the node is cordoned and still has workloads while the drain moves them, release again once it is empty")
+		writeError(w, http.StatusConflict, "the node is cordoned and still has apps, databases, database copies or models, release again once it is empty")
 		return
 	}
 

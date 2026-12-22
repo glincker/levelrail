@@ -1,9 +1,10 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import nodePluginsEn from '../../locales/en/nodePlugins.json'
 import { AddNodeDone } from './AddNodeDone'
+import { MapReturnContext } from './mapReturn'
 
 void i18next.use(initReactI18next).init({
   lng: 'en',
@@ -81,5 +82,23 @@ describe('AddNodeDone', () => {
     const deploy = screen.getByRole('button', { name: 'Deploy to this server' })
     expect(deploy.hasAttribute('disabled')).toBe(true)
     expect(screen.getByText('Available once it is online.')).toBeTruthy()
+  })
+})
+
+describe('AddNodeDone from a map', () => {
+  it('reports the arriving server and offers the way back', () => {
+    nodes = [{ id: 'n1', name: 'edge-1', status: 'online' }]
+    const arrive = vi.fn()
+    const leave = vi.fn()
+    const onClose = vi.fn()
+    render(
+      <MapReturnContext value={{ arrive, leave }}>
+        <AddNodeDone nodeName="edge-1" onClose={onClose} />
+      </MapReturnContext>,
+    )
+    expect(arrive).toHaveBeenLastCalledWith('n1')
+    fireEvent.click(screen.getByRole('button', { name: 'Back to map' }))
+    expect(onClose).toHaveBeenCalledOnce()
+    expect(leave).not.toHaveBeenCalled()
   })
 })

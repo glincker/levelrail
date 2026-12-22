@@ -78,7 +78,7 @@ Scaleway Instances are provisioned by the Scaleway plugin, which you install fro
 | Regions | Zones such as `fr-par-1`, `nl-ams-1` and `pl-waw-1` |
 | Price currency | EUR, hourly rate from the server type list |
 
-Create the API key in the Scaleway console under IAM, API keys, attach a policy for the one project, and paste the secret key and the project id when you store the credential. Deleting a node's server terminates it, releases a reserved IP and deletes the block volumes that were attached to it. If a volume cannot be deleted the destroy fails and names it, so you can retry or remove it in the console. Servers bill by the hour while they exist, so set the spend lock before you provision.
+Create the API key in the Scaleway console under IAM, API keys, attach a policy for the one project, and paste the secret key and the project id when you store the credential. Deleting a node's server terminates it and deletes the block volumes Levelrail created with it, which are tagged `levelrail-created-<server uuid>` at create time. If one cannot be removed the destroy fails, so destroy again to retry, or remove it in the console. Volumes and reserved IPs you attached yourself are never deleted: the destroy reports them by id, and they keep billing until you remove them. A local volume you added blocks the destroy until you detach it, because Scaleway would delete it with the server. Snapshots and security groups are kept. Servers bill by the hour while they exist, so set the spend lock before you provision.
 
 ## Alibaba Cloud (plugin)
 
@@ -86,7 +86,9 @@ Alibaba Cloud ECS servers are provisioned by the Alibaba Cloud plugin, which you
 
 ### Alibaba leftovers
 
-Listing by the tag `levelrail-leftovers` returns, per offered region, every instance carrying the `levelrail-provision` tag, every unattached tagged disk (`disk:<region>/<id>`) and every unattached tagged EIP (`eip:<region>/<id>`), because both keep billing after a server is gone. The shared VPC, vSwitches and security group are listed too (`vpc:`, `vsw:`, `sg:`) with the reason `kept, shared network is never deleted`. Deleting one of those is refused. Deleting an instance, disk or EIP reads it back first and refuses an untagged or attached one, and an id that no longer exists is success. Lists are paged with `ALIBABA_PAGE_SIZE` (default 50, at most 100). Comparing one size across regions is not offered yet because the plugin contract prices one region per call.
+Destroying a server deletes the instance, and Alibaba Cloud releases the system disk Levelrail created with it. A data disk or elastic IP you attached is never deleted: the destroy reports it by id after the server is gone, and it keeps billing until you remove it. Destroying again then succeeds. If your disk is set to be released with the instance (`DeleteWithInstance` on), the destroy stops before deleting anything until you detach the disk or turn that setting off. Snapshots are kept and manual snapshots keep billing, so remove unwanted ones in the console.
+
+Listing by the tag `levelrail-leftovers` returns, per offered region, every instance carrying the `levelrail-provision` tag, every unattached tagged disk (`disk:<region>/<id>`) and every unattached tagged EIP (`eip:<region>/<id>`), because both keep billing after a server is gone. The shared VPC, vSwitches and security group are listed too (`vpc:`, `vsw:`, `sg:`) with the reason `kept, shared network is never deleted`. Deleting one of those is refused. Only the tag value set at create time counts, so a disk or EIP tagged by an earlier destroy is neither listed nor deleted. Deleting an instance, disk or EIP reads it back first and refuses an untagged or attached one, and an id that no longer exists is success. Lists are paged with `ALIBABA_PAGE_SIZE` (default 50, at most 100). Comparing one size across regions is not offered yet because the plugin contract prices one region per call.
 
 | Setting | Value |
 | --- | --- |
@@ -101,7 +103,7 @@ Deleting a node's server force deletes the instance and its system disk, and no 
 
 ## Tencent Cloud (plugin)
 
-Tencent Cloud CVM servers are provisioned by the Tencent Cloud plugin, which you install from the plugin list. It only reaches the `cvm` and `vpc` hosts of the international regions it offers (`<service>.<region>.tencentcloudapi.com`). It has not been run against a live account yet, so try it with a throwaway CAM sub-user first.
+Tencent Cloud CVM servers are provisioned by the Tencent Cloud plugin, which you install from the plugin list. It only reaches the regional `cvm` hosts of the international regions it offers and the international `vpc`, `cbs`, `tat` and `billing` hosts. Destroying a server terminates the instance with its system disk and own public address. A data disk or elastic IP you attached is never deleted: the destroy reports it by id after the server is gone, and it keeps billing until you remove it. Destroying again then succeeds. If your disk is set to be released with the instance, the destroy stops before terminating anything until you detach the disk or turn that setting off. Checking this needs `QcloudCBSReadOnlyAccess` and `QcloudVPCFullAccess`. Snapshots and the security group are kept. It has not been run against a live account yet, so try it with a throwaway CAM sub-user first.
 
 | Setting | Value |
 | --- | --- |

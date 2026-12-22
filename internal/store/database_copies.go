@@ -294,6 +294,15 @@ func (db *DB) ListReplicaDatabaseCopies(ctx context.Context) ([]DatabaseCopy, er
 	return out, nil
 }
 
+// NodeHasDatabaseCopy reports whether any database copy, writer or replica, sits on the node.
+func (db *DB) NodeHasDatabaseCopy(ctx context.Context, nodeID string) (bool, error) {
+	var n int
+	if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM database_copies WHERE node_id = ?`, nodeID).Scan(&n); err != nil {
+		return false, fmt.Errorf("store: count database copies on node %q: %w", nodeID, err)
+	}
+	return n > 0, nil
+}
+
 // DeleteDatabaseCopy removes a replica. A database never fenced again after its
 // first epoch goes back to having no fence; a bumped epoch is kept for good.
 func (db *DB) DeleteDatabaseCopy(ctx context.Context, name, nodeID string) error {

@@ -1,5 +1,6 @@
 import type { NodeResource } from '../../types/nodeDetail'
 import type { NodeResourceUsage } from '../../types/fleetResourceUsage'
+import type { NodeAllocation } from '../../types/placementDecision'
 
 export type PlacementKind = 'local' | 'node' | 'cloud' | 'host'
 
@@ -19,7 +20,18 @@ export function minFreeDiskPercent(): number {
 }
 
 export type IneligibleReason =
-  'offline' | 'cordoned' | 'outdated' | 'failing' | 'noDocker' | 'lowDisk'
+  | 'offline'
+  | 'cordoned'
+  | 'outdated'
+  | 'failing'
+  | 'noDocker'
+  | 'lowDisk'
+  | 'lowMemory'
+
+// What the chosen engine and the first backup target allow, before any server is picked.
+export type BackupSetup =
+  'unsupported' | 'unknown' | 'none' | 'local' | 'remote'
+export type BackupReadiness = 'none' | 'sameDisk' | 'ready'
 
 export interface PlacementNode {
   id: string
@@ -34,6 +46,10 @@ export interface PlacementNode {
   diskFreePercent?: number
   diskFreeBytes?: number
   cpuPercent?: number
+  memoryFreeBytes?: number
+  // True when the figure is capacity minus reservations, not a measurement.
+  memoryIsUnreserved?: boolean
+  cpuArch?: string
   workloads: number
   zone?: string
   region?: string
@@ -42,7 +58,13 @@ export interface PlacementNode {
 export function toPlacementNode(
   node: NodeResource,
   usage?: NodeResourceUsage,
+  allocation?: NodeAllocation,
 ): PlacementNode {
+  // The server places against reservations, so that figure wins when known.
+  const unreserved = allocation?.dimensions.find(
+    (d) => d.name === 'memory',
+  )?.free
+  const hasUnreserved = unreserved !== undefined && unreserved !== null
   const total = usage?.disk_total_bytes
   const used = usage?.disk_used_bytes
   const hasDisk = total !== undefined && used !== undefined && total > 0
@@ -57,6 +79,11 @@ export function toPlacementNode(
     diskFreeBytes: hasDisk ? total - used : undefined,
     diskFreePercent: hasDisk ? ((total - used) / total) * 100 : undefined,
     cpuPercent: usage?.cpu_percent,
+    memoryFreeBytes: hasUnreserved
+      ? Math.max(unreserved, 0)
+      : usage?.memory_available_bytes,
+    memoryIsUnreserved: hasUnreserved,
+    cpuArch: node.agent?.arch,
     workloads: node.resource_count ?? 0,
     zone: node.zone,
     region: node.region,
@@ -66,6 +93,7 @@ export function toPlacementNode(
 export function ineligibleReason(
   node: PlacementNode,
   minFree: number = minFreeDiskPercent(),
+  needBytes = 0,
 ): IneligibleReason | null {
   if (!node.online) return 'offline'
   if (!node.schedulable) return 'cordoned'
@@ -74,6 +102,9 @@ export function ineligibleReason(
   if (node.docker === false) return 'noDocker'
   if (node.diskFreePercent !== undefined && node.diskFreePercent < minFree) {
     return 'lowDisk'
+  }
+  if (node.memoryFreeBytes !== undefined && node.memoryFreeBytes < needBytes) {
+    return 'lowMemory'
   }
   return null
 }
@@ -95,8 +126,11 @@ function compareKnown(
 export function pickAutoNode(
   nodes: readonly PlacementNode[],
   minFree: number = minFreeDiskPercent(),
+  needBytes = 0,
 ): PlacementNode | null {
-  const eligible = nodes.filter((n) => ineligibleReason(n, minFree) === null)
+  const eligible = nodes.filter(
+    (n) => ineligibleReason(n, minFree, needBytes) === null,
+  )
   if (eligible.length === 0) return null
   const sorted = [...eligible].sort(
     (a, b) =>
@@ -114,11 +148,45 @@ export function resolvePlacementNodeId(
   kind: PlacementKind,
   nodeId: string,
   nodes: readonly PlacementNode[],
+  needBytes = 0,
 ): string | undefined {
   if (kind === 'local') return nodes.find((n) => n.isLocal)?.id
   if (kind !== 'node') return undefined
-  if (nodeId === AUTO_NODE) return pickAutoNode(nodes)?.id
+  if (nodeId === AUTO_NODE) {
+    return pickAutoNode(nodes, minFreeDiskPercent(), needBytes)?.id
+  }
   return nodeId
+}
+
+// The server a create would land on is unsuitable, so the flow must not submit.
+export function placementProblem(
+  kind: PlacementKind,
+  nodeId: string,
+  nodes: readonly PlacementNode[],
+  needBytes: number,
+): { name?: string; reason?: IneligibleReason } | null {
+  if (kind !== 'local' && kind !== 'node') return null
+  const minFree = minFreeDiskPercent()
+  if (kind === 'node' && nodeId === AUTO_NODE) {
+    return nodes.length > 0 && !pickAutoNode(nodes, minFree, needBytes)
+      ? {}
+      : null
+  }
+  const node = nodes.find((n) =>
+    kind === 'local' ? n.isLocal : n.id === nodeId,
+  )
+  const reason = node ? ineligibleReason(node, minFree, needBytes) : null
+  return node && reason ? { name: node.name, reason } : null
+}
+
+// A local target writes to the control plane disk, which only protects other servers.
+export function backupReadiness(
+  node: PlacementNode,
+  setup: BackupSetup,
+): BackupReadiness | null {
+  if (setup === 'unsupported' || setup === 'unknown') return null
+  if (setup === 'none') return 'none'
+  return setup === 'local' && node.isLocal ? 'sameDisk' : 'ready'
 }
 
 // Cloud and host choices need a node that does not exist yet.

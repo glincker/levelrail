@@ -28,10 +28,18 @@ function row(name: string, extra: Partial<CoverageRow> = {}): CoverageRow {
   }
 }
 
-function renderStrip(rows: CoverageRow[], drills: unknown[] = []) {
+function renderStrip(
+  rows: CoverageRow[],
+  drills: unknown[] = [],
+  targets: unknown[] = [],
+) {
   vi.stubGlobal(
     'fetch',
-    vi.fn(() => Promise.resolve(new Response(JSON.stringify(drills)))),
+    vi.fn((input: RequestInfo | URL) => {
+      const url = input instanceof Request ? input.url : String(input)
+      const body = url.includes('backup-targets') ? targets : drills
+      return Promise.resolve(new Response(JSON.stringify(body)))
+    }),
   )
   render(
     <QueryClientProvider client={new QueryClient()}>
@@ -85,6 +93,28 @@ describe('RestoreProofStrip', () => {
     ])
     expect(screen.getByText('All restore tests are fresh')).toBeTruthy()
     expect(screen.queryByRole('button')).toBeNull()
+  })
+
+  it('shows the off-server step, not a failure, for refused backups', async () => {
+    renderStrip(
+      [
+        row('here', {
+          target_id: 't1',
+          last_drill_at: recent,
+          last_drill_status: 'failed',
+        }),
+      ],
+      [],
+      [{ id: 't1', provider: 'local', endpoint: 'local://', bucket: 'b' }],
+    )
+    expect(
+      await screen.findByRole('button', { name: 'Add off-server target' }),
+    ).toBeTruthy()
+    expect(screen.queryByText(/Failed/)).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(
+      screen.queryByRole('button', { name: 'Run restore test' }),
+    ).toBeNull()
   })
 
   it('renders nothing when no app has backups', () => {

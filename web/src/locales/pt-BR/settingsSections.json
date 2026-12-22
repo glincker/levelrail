@@ -81,6 +81,49 @@
         "title": "Segredos e chaves",
         "summary": "Chave mestra, chaves de criptografia e vínculos de segredos",
         "keywords": "segredos chave mestra rotacionar criptografia chaves vínculos"
+      },
+      "multiServer": {
+        "title": "Vários servidores",
+        "description": "As configurações que importam quando você usa mais de um servidor.",
+        "summary_one": "{{count}} servidor adicionado",
+        "summary_other": "{{count}} servidores adicionados",
+        "keywords": "vários servidores nós agente endereço rede privada malha falha política mover cópias",
+        "saved": "Salvo",
+        "fromEnv": "Definido por {{envVar}}",
+        "address": {
+          "title": "Endereço que os servidores chamam",
+          "description": "Host ao qual novos agentes se conectam. Salvar vazio volta para {{envVar}}."
+        },
+        "network": {
+          "title": "Rede privada",
+          "description": "Conexões criptografadas entre seus servidores.",
+          "on": "Ligada",
+          "off": "Desligada",
+          "checks": "Verificações de prontidão",
+          "blocked": "Este servidor ainda não consegue executá-la. Veja as verificações de prontidão.",
+          "restart": "Reinicie o plano de controle para aplicar.",
+          "enableTitle": "Ligar a rede privada?",
+          "disableTitle": "Desligar a rede privada?",
+          "enableBody": "Ela inicia após reiniciar o plano de controle.",
+          "disableBody_one": "{{count}} servidor adicionado pode perder a conexão.",
+          "disableBody_other": "{{count}} servidores adicionados podem perder a conexão.",
+          "enable": "Ligar",
+          "disable": "Desligar"
+        },
+        "failure": {
+          "title": "Quando um servidor falha",
+          "description": "O que acontece com apps e bancos de dados de um servidor que para de responder.",
+          "server": "Servidor",
+          "mode": "Política de falha",
+          "default": "Usar o padrão do servidor",
+          "defaultNow": "Atual: {{mode}}. O padrão vem de {{envVar}} ou do valor embutido.",
+          "noServers": "Adicione um servidor primeiro",
+          "modes": {
+            "off": "Não fazer nada",
+            "notify": "Avisar-me",
+            "auto": "Mover automaticamente"
+          }
+        }
       }
     }
   },

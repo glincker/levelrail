@@ -1,0 +1,28 @@
+{
+  "title": "Wo Ihre Kopien liegen",
+  "hint": "Der Server mit den Daten, dann jeder Ort mit dem neuesten Backup.",
+  "dataOn": "Daten auf",
+  "copiesLabel": "Backup-Kopien",
+  "unknownServer": "Server unbekannt",
+  "unknownTarget": "Unbekanntes Ziel",
+  "noCopyYet": "Noch keine Backup-Kopie",
+  "showAll": "Alle {{total}} anzeigen",
+  "showLess": "Weniger anzeigen",
+  "site": {
+    "same": "Gleicher Server",
+    "otherServer": "Anderer Server",
+    "offsite": "Extern",
+    "unknown": "Standort unbekannt"
+  },
+  "status": {
+    "pending": "Wartet",
+    "copying": "Wird kopiert",
+    "failed": "Fehlgeschlagen"
+  },
+  "exposure": {
+    "noCopy": "Keine Kopie",
+    "onlyHere": "Nur auf diesem Server",
+    "onlyOne": "Nur eine Kopie",
+    "several": "2 oder mehr Orte"
+  }
+}

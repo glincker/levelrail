@@ -418,3 +418,23 @@ func TestHandoffReissueRefusedAfterWindowOrRelink(t *testing.T) {
 		t.Fatalf("re-issue after the window = %d, want 409", code)
 	}
 }
+
+func TestHandoffReleaseKeepsNodeHoldingCopy(t *testing.T) {
+	a := newHandoffSide(t, "")
+	seedReleasable(t, a)
+	seedNode(t, a.db, "node_2", "edge-2")
+	ctx := context.Background()
+	if err := a.db.SaveDesiredDatabase(ctx, store.DesiredDatabase{Name: "pg", Engine: "postgres", Version: "16", NodeID: "node_2"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := a.db.AddDatabaseCopy(ctx, "pg", "zone-a", "node_1", "zone-b"); err != nil {
+		t.Fatal(err)
+	}
+	code, body := a.do(t, http.MethodPost, "/api/v1/nodes/node_1/release", `{"to_key_id":"`+strings.Repeat("ab", 8)+`","confirm":"edge-1"}`)
+	if code != http.StatusConflict {
+		t.Fatalf("release = %d %s, want 409", code, body)
+	}
+	if _, err := a.db.GetNodeProviderLink(ctx, "node_1"); err != nil {
+		t.Fatalf("the provider link must stay: %v", err)
+	}
+}

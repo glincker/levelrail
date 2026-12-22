@@ -1,0 +1,28 @@
+{
+  "title": "Dónde están sus copias",
+  "hint": "El servidor que tiene los datos y cada lugar donde está su copia más reciente.",
+  "dataOn": "Datos en",
+  "copiesLabel": "Copias de seguridad",
+  "unknownServer": "Servidor desconocido",
+  "unknownTarget": "Destino desconocido",
+  "noCopyYet": "Aún no hay copia",
+  "showAll": "Mostrar las {{total}}",
+  "showLess": "Mostrar menos",
+  "site": {
+    "same": "Mismo servidor",
+    "otherServer": "Otro servidor",
+    "offsite": "Fuera del sitio",
+    "unknown": "Ubicación desconocida"
+  },
+  "status": {
+    "pending": "En espera",
+    "copying": "Copiando",
+    "failed": "Falló"
+  },
+  "exposure": {
+    "noCopy": "Sin copia",
+    "onlyHere": "Solo en este servidor",
+    "onlyOne": "Solo una copia",
+    "several": "2 o más lugares"
+  }
+}

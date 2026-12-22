@@ -263,5 +263,17 @@
       "close": "Fermer",
       "warnings": "Importé avec des avertissements"
     }
+  },
+  "servingPath": {
+    "label": "Chemin d’Internet vers l’application",
+    "internet": "Internet",
+    "answers": "répond",
+    "answersRuns": "répond et exécute l’application",
+    "runs": "exécute l’application",
+    "app": "application",
+    "controlServer": "Serveur de contrôle",
+    "unknownServer": "Serveur inconnu",
+    "offline": "Hors ligne",
+    "remoteNote": "{{answering}} répond sur les ports 80 et 443 et transmet les requêtes à {{server}}."
   }
 }

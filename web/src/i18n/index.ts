@@ -61,6 +61,8 @@ export const NAMESPACES = [
   'domains',
   'domainProxy',
   'backupKeys',
+  'backupOffServer',
+  'dbPlacement',
   'attention',
   'updates',
   'announcements',

@@ -5,6 +5,7 @@ import type { NodeProviderResource } from '../../types/nodeProvision'
 import { PlacementCloud } from './PlacementCloud'
 import { cloudChoices } from './cloudChoices'
 import { ExistingNodes } from './Placement'
+import type { PlacementNode } from './placementPick'
 
 const providers = vi.hoisted(() => ({
   list: [] as { provider: string; connected?: boolean }[],
@@ -60,5 +61,41 @@ describe('placement calls to action', () => {
       </DatabasesI18n>,
     )
     expect(await screen.findByText('Add a node')).toBeInTheDocument()
+  })
+
+  it('disables an unsuitable server with its reason', () => {
+    const server: PlacementNode = {
+      id: 'a',
+      name: 'alpha',
+      isLocal: false,
+      online: true,
+      schedulable: true,
+      outdated: false,
+      failing: false,
+      workloads: 0,
+      cpuArch: 'arm64',
+      memoryFreeBytes: 4 * 1024 ** 3,
+    }
+    const small = { ...server, id: 'b', name: 'beta', memoryFreeBytes: 1024 }
+    render(
+      <DatabasesI18n>
+        <ExistingNodes
+          others={[server, small]}
+          all={[server, small]}
+          nodeId="a"
+          onNode={() => undefined}
+          needBytes={512 * 1024 ** 2}
+          backup="none"
+        />
+      </DatabasesI18n>,
+    )
+    const ok = screen.getByRole('radio', { name: /^alpha/ })
+    expect(ok).toBeEnabled()
+    expect(ok).toHaveTextContent('arm64 CPU')
+    expect(ok).toHaveTextContent('memory free')
+    expect(ok).toHaveTextContent('No backup target')
+    const bad = screen.getByRole('radio', { name: /^beta/ })
+    expect(bad).toBeDisabled()
+    expect(bad).toHaveTextContent('Not enough free memory for this size')
   })
 })

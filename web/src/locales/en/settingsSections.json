@@ -81,6 +81,49 @@
         "title": "Secrets and keys",
         "summary": "Master key, encryption keys and secret bindings",
         "keywords": "secrets master key rotate encryption keys bindings"
+      },
+      "multiServer": {
+        "title": "Multi-server",
+        "description": "The settings that matter once you run more than one server.",
+        "summary_one": "{{count}} added server",
+        "summary_other": "{{count}} added servers",
+        "keywords": "multi server nodes agent address private network mesh failure policy move copies",
+        "saved": "Saved",
+        "fromEnv": "Set by {{envVar}}",
+        "address": {
+          "title": "Address servers dial",
+          "description": "Host new agents connect to. Saving it empty returns to {{envVar}}."
+        },
+        "network": {
+          "title": "Private network",
+          "description": "Encrypted links between your servers.",
+          "on": "On",
+          "off": "Off",
+          "checks": "Readiness checks",
+          "blocked": "This server cannot run it yet. See the readiness checks.",
+          "restart": "Restart the control plane to apply.",
+          "enableTitle": "Turn on the private network?",
+          "disableTitle": "Turn off the private network?",
+          "enableBody": "It starts after the control plane restarts.",
+          "disableBody_one": "{{count}} added server may lose its connection.",
+          "disableBody_other": "{{count}} added servers may lose their connection.",
+          "enable": "Turn on",
+          "disable": "Turn off"
+        },
+        "failure": {
+          "title": "When a server fails",
+          "description": "What happens to apps and databases on a server that stops answering.",
+          "server": "Server",
+          "mode": "Failure policy",
+          "default": "Use the server default",
+          "defaultNow": "Currently: {{mode}}. The default comes from {{envVar}} or the built-in value.",
+          "noServers": "Add a server first",
+          "modes": {
+            "off": "Do nothing",
+            "notify": "Notify me",
+            "auto": "Move automatically"
+          }
+        }
       }
     }
   },

@@ -324,10 +324,13 @@ func monthlyPrice(hourly float64) float64 {
 }
 
 type instJSON struct {
-	ID       string   `json:"InstanceId"`
-	Name     string   `json:"InstanceName"`
-	State    string   `json:"InstanceState"`
-	PublicIP []string `json:"PublicIpAddresses"`
+	ID        string   `json:"InstanceId"`
+	Name      string   `json:"InstanceName"`
+	State     string   `json:"InstanceState"`
+	PublicIP  []string `json:"PublicIpAddresses"`
+	DataDisks []struct {
+		ID string `json:"DiskId"`
+	} `json:"DataDisks"`
 }
 
 func (v instJSON) ipv4() string {
@@ -527,8 +530,7 @@ func (s *service) GetServer(ctx context.Context, in *pluginpb.GetCloudServerRequ
 	return &pluginpb.GetCloudServerResponse{State: pluginpb.CloudServerState_CLOUD_SERVER_STATE_GONE}, nil
 }
 
-// DeleteServer terminates the pay as you go instance, which the service releases at once (only prepaid ones wait in the recycle bin).
-// Its system disk goes with it and no EIP or data disk is ever created, so nothing keeps billing.
+// DeleteServer terminates the pay as you go instance. A disk or EIP that outlives it is reported and never deleted.
 func (s *service) DeleteServer(ctx context.Context, in *pluginpb.DeleteCloudServerRequest) (*pluginpb.DeleteCloudServerResponse, error) {
 	c, err := parseCreds(in.GetCredential())
 	if err != nil {
@@ -538,15 +540,8 @@ func (s *service) DeleteServer(ctx context.Context, in *pluginpb.DeleteCloudServ
 	if !ok {
 		return &pluginpb.DeleteCloudServerResponse{}, nil
 	}
-	p := map[string]any{"InstanceIds": []string{id}, "ReleaseAddress": true, "ReleasePrepaidDataDisks": true}
-	r, err := s.cl.call(ctx, c, svcCVM, region, "TerminateInstances", p, false)
-	if err != nil {
+	if err := s.destroy(ctx, c, region, id); err != nil {
 		return nil, err
-	}
-	e := errOf(r)
-	// A server already gone or already being released counts as deleted.
-	if !r.ok() && !notFound(e.Code) && !strings.Contains(e.Code, "Terminating") {
-		return nil, fail(c, r)
 	}
 	return &pluginpb.DeleteCloudServerResponse{}, nil
 }

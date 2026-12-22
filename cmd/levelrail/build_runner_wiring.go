@@ -124,7 +124,7 @@ func buildRunnerQuery(db *store.DB) func(ctx context.Context, app string) build.
 		}
 		q.TargetArch = targetArch(ctx, db, app)
 		if svc, err := db.GetDesiredService(ctx, app); err == nil && svc != nil {
-			q.TargetLocal = svc.NodeID == ""
+			q.TargetNode, q.TargetLocal = svc.NodeID, svc.NodeID == ""
 		}
 		return q
 	}

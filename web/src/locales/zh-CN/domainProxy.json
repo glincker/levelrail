@@ -263,5 +263,17 @@
       "close": "关闭",
       "warnings": "已上传，但有警告"
     }
+  },
+  "servingPath": {
+    "label": "从互联网到应用的路径",
+    "internet": "互联网",
+    "answers": "应答",
+    "answersRuns": "应答并运行应用",
+    "runs": "运行应用",
+    "app": "应用",
+    "controlServer": "控制服务器",
+    "unknownServer": "未知服务器",
+    "offline": "离线",
+    "remoteNote": "{{answering}} 在 80 和 443 端口应答，并将请求转发到 {{server}}。"
   }
 }

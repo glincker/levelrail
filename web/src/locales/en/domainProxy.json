@@ -263,5 +263,17 @@
       "close": "Close",
       "warnings": "Uploaded with warnings"
     }
+  },
+  "servingPath": {
+    "label": "Path from the internet to the app",
+    "internet": "Internet",
+    "answers": "answers",
+    "answersRuns": "answers and runs the app",
+    "runs": "runs the app",
+    "app": "app",
+    "controlServer": "Control server",
+    "unknownServer": "Unknown server",
+    "offline": "Offline",
+    "remoteNote": "{{answering}} answers on ports 80 and 443 and forwards requests to {{server}}."
   }
 }

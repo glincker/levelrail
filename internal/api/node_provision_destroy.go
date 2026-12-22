@@ -6,8 +6,13 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
+	"strings"
 	"time"
 
+	"google.golang.org/grpc/codes"
+
+	"github.com/glincker/levelrail/internal/plugin"
 	"github.com/glincker/levelrail/internal/provision"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -92,7 +97,14 @@ func (rt *Router) destroyProvision(ctx context.Context, p store.NodeProvision, f
 			// The provider error can echo request detail, so only its status code is logged.
 			rt.logger.Error("api: destroy node provision: provider delete failed", slog.String("provision_id", id), slog.String("provider", p.Provider), slog.Int("provider_status", providerErrorStatus(err)))
 			rt.restoreAfterFailedDestroy(ctx, prev)
-			return p, &provisionFailure{Status: http.StatusBadGateway, Msg: "the provider could not delete the server, retry the destroy", Err: err, ScopeCap: "instances.delete"}
+			msg := "the provider could not delete the server, retry the destroy"
+			// A plugin's precondition names what is left over at the provider, so it has to reach the user.
+			var ce *plugin.CloudCallError
+			if errors.As(err, &ce) && ce.Code == codes.FailedPrecondition {
+				msg = ce.Message
+				rt.noteServerKept(ctx, prev, msg)
+			}
+			return p, &provisionFailure{Status: http.StatusBadGateway, Msg: msg, Err: err, ScopeCap: "instances.delete"}
 		}
 		rt.recordProviderCapabilityLearned(p.Provider, "instances.delete", nil)
 	}
@@ -171,7 +183,7 @@ func (rt *Router) retryStuckDestroy(ctx context.Context, p store.NodeProvision) 
 	}
 	rt.logger.Warn("api: node provision: unfinished destroy not completed", slog.String("provision_id", p.ID), slog.String("reason", fail.Msg))
 	stillDestroying := func(c store.NodeProvision) bool { return c.Status == store.NodeProvisionStatusDestroying }
-	reason := "destroy did not finish: " + fail.Msg + ". Run destroy again, with force=true if the server should go anyway"
+	reason := serverKeptMarker + "destroy did not finish: " + fail.Msg + ". Run destroy again, with force=true if the server should go anyway"
 	_, err := rt.transitionNodeProvision(context.WithoutCancel(ctx), p.ID, stillDestroying, p.Status, "", p.IPAddress, p.NodeID, reason)
 	if err != nil && !errors.Is(err, errProvisionStatusChanged) {
 		rt.logger.Error("api: node provision: record unfinished destroy failed", slog.String("provision_id", p.ID), slog.String("error", err.Error()))
@@ -209,7 +221,93 @@ func (rt *Router) provisionedNodeHasWorkloads(ctx context.Context, nodeID string
 	if err != nil {
 		return false, fmt.Errorf("list databases: %w", err)
 	}
-	return len(dbs) > 0, nil
+	if len(dbs) > 0 {
+		return true, nil
+	}
+	if held, err := rt.nodeHoldsCopyOrModel(ctx, nodeID); err != nil || held {
+		return held, err
+	}
+	// Replica placement does not set node_id, so spread apps need their own look.
+	all, err := rt.apps.ListDesiredServices(ctx)
+	if err != nil {
+		return false, fmt.Errorf("list all services: %w", err)
+	}
+	return slices.ContainsFunc(all, func(s store.DesiredService) bool { return slices.Contains(s.ReplicaNodes, nodeID) }), nil
+}
+
+// nodeHoldsCopyOrModel covers data and GPU placements that the service and database node_id reads miss.
+func (rt *Router) nodeHoldsCopyOrModel(ctx context.Context, nodeID string) (bool, error) {
+	if copies, ok := rt.databases.(interface {
+		NodeHasDatabaseCopy(ctx context.Context, nodeID string) (bool, error)
+	}); ok {
+		held, err := copies.NodeHasDatabaseCopy(ctx, nodeID)
+		if err != nil {
+			return false, fmt.Errorf("list database copies: %w", err)
+		}
+		if held {
+			return true, nil
+		}
+	}
+	lister, ok := rt.databases.(interface {
+		ListModels(ctx context.Context) ([]store.Model, error)
+	})
+	if !ok {
+		return false, nil
+	}
+	models, err := lister.ListModels(ctx)
+	if err != nil {
+		return false, fmt.Errorf("list models: %w", err)
+	}
+	return slices.ContainsFunc(models, func(m store.Model) bool { return m.NodeID == nodeID }), nil
+}
+
+// serverDeleteRefusal says why an automatic delete must keep the server, empty when nothing speaks against it.
+// It also matches by name, since a node that enrolled again has a new id the row does not know.
+func (rt *Router) serverDeleteRefusal(ctx context.Context, p store.NodeProvision) string {
+	byName := p
+	byName.NodeID = ""
+	for _, q := range []store.NodeProvision{p, byName} {
+		if fail := rt.refuseLiveNode(ctx, q); fail != nil {
+			return fail.Msg
+		}
+		busy, err := rt.provisionHasWorkloads(ctx, q)
+		if err != nil {
+			return "its workloads could not be checked"
+		}
+		if busy {
+			return serverKeptWorkloads
+		}
+	}
+	return ""
+}
+
+const (
+	serverKeptMarker    = "kept: "
+	serverKeptWorkloads = "the node still runs apps or databases, move them or destroy the server yourself"
+)
+
+func withoutKeptNote(reason string) string {
+	if i := strings.Index(reason, serverKeptMarker); i >= 0 {
+		return strings.TrimSuffix(reason[:i], "; ")
+	}
+	return reason
+}
+
+// noteServerKept writes why the server is still billing onto the row and reports whether that is news.
+func (rt *Router) noteServerKept(ctx context.Context, p store.NodeProvision, why string) bool {
+	next := serverKeptMarker + why
+	if base := withoutKeptNote(p.FailureReason); base != "" {
+		next = base + "; " + next
+	}
+	if next == p.FailureReason {
+		return false
+	}
+	same := func(c store.NodeProvision) bool { return c.Status == p.Status }
+	_, err := rt.transitionNodeProvision(context.WithoutCancel(ctx), p.ID, same, p.Status, "", p.IPAddress, p.NodeID, next)
+	if err != nil && !errors.Is(err, errProvisionStatusChanged) {
+		rt.logger.Error("api: node provision: record kept server failed", slog.String("provision_id", p.ID), slog.String("error", err.Error()))
+	}
+	return err == nil
 }
 
 func (rt *Router) auditNodeProvisionDestroy(r *http.Request, p store.NodeProvision, status int) {
@@ -235,6 +333,10 @@ func (rt *Router) auditNodeProvisionDestroy(r *http.Request, p store.NodeProvisi
 
 // auditLeakedServerDelete records a delete the leak sweep made on its own, which no request audit covers.
 func (rt *Router) auditLeakedServerDelete(ctx context.Context, p store.NodeProvision) {
+	rt.auditSystemServerDelete(ctx, p, "node-provision-sweep", "leaked server sweep")
+}
+
+func (rt *Router) auditSystemServerDelete(ctx context.Context, p store.NodeProvision, actorID, actorName string) {
 	if rt.auditLog == nil {
 		return
 	}
@@ -244,7 +346,7 @@ func (rt *Router) auditLeakedServerDelete(ctx context.Context, p store.NodeProvi
 		return
 	}
 	entry := store.AuditEntry{
-		ID: id, ActorType: auditActorSystem, ActorID: "node-provision-sweep", ActorName: "leaked server sweep",
+		ID: id, ActorType: auditActorSystem, ActorID: actorID, ActorName: actorName,
 		Ability: AbilityRoot, Method: http.MethodDelete, Path: "/api/v1/node-provisions/" + p.ID, StatusCode: http.StatusOK,
 		CreatedAt: store.FormatAuditTime(time.Now()), ClientKind: "system",
 		Action: AuditActionNodeProvisionDestroy, Detail: fmt.Sprintf(`{"provider":%q,"name":%q,"server_id":%q}`, p.Provider, p.Name, p.ProviderServerID),

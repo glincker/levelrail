@@ -178,6 +178,17 @@ An AWS or Scaleway account key reaches every bucket in the account, not only the
 
 If you force it, the targets that depended on that key stop working: their backups and restores fail until you give each one its own key. Run `levelrail-cli backup-targets update <id>` with `--name`, `--provider`, `--bucket`, `--access-key-id` and `--secret-access-key` (plus `--endpoint` and `--region` if the target has them). Objects already in the bucket are not deleted.
 
+## Where your copies live
+
+The Backups page draws, for each database and volume, the server holding the data and every destination of its newest backup.
+
+- **Off site** is shown only for AWS S3 and Cloudflare R2 targets.
+- A local target is on the control plane's disk: **Same server** when the data is there too, otherwise **Another server**.
+- Custom S3, SFTP and network share targets show **Location unknown**, because they can be on the same machine or rack.
+- **Only on this server** marks a single backup copy that shares a disk host with the data. **Only one copy** marks a single copy elsewhere.
+
+Server region and zone come from the node's settings. Set them under Nodes to see them here.
+
 ## Database and app volume backups
 
 A backup target does not know what it is backing up: databases and app volumes reference the same `target_id`.
@@ -257,6 +268,8 @@ How it runs: restic starts as a short-lived container on the app's node, only wh
 Incremental repositories are pruned once a week and one slice of their data is read back, so everything is read after `backup.repo_check_subsets` checks. A failed check shows on the Backups page and in `backups coverage` (`repository_problems`). See [Runtime settings](/runtime-settings#data-retention) for the knobs.
 
 Restore drills of SQLite files also run `PRAGMA integrity_check`.
+
+Restore drills do not run on local or node directory targets. The Backups page shows one next step instead, **Add off-server target**. After adding one, point those backups at it.
 
 ## API reference
 

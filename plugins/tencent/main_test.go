@@ -33,6 +33,7 @@ const (
 type fakeInst struct {
 	id, region, name, state, token string
 	tags                           map[string]string
+	disks                          []string
 }
 
 type rec struct {
@@ -55,6 +56,8 @@ type fakeAPI struct {
 	rules    map[string]bool
 	creates  int
 	next     int
+	disks    map[string]*fakeDisk
+	eips     map[string]*fakeEIP
 }
 
 func newFake() *fakeAPI {
@@ -110,7 +113,7 @@ func (f *fakeAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	region := r.Header.Get("X-TC-Region")
-	if f.probeAnswer(w, action, p) {
+	if f.probeAnswer(w, action, p) || f.serveStorage(w, action, p) {
 		return
 	}
 	switch action {
@@ -183,10 +186,11 @@ func (f *fakeAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		f.describe(w, p, region)
 	case "TerminateInstances":
 		ids := p["InstanceIds"].([]any)
-		if p["ReleaseAddress"] != true || f.insts[ids[0].(string)] == nil {
+		if f.insts[ids[0].(string)] == nil {
 			f.errOut(w, "InvalidInstanceId.NotFound", "The instance does not exist.")
 			return
 		}
+		f.detach(ids[0].(string))
 		delete(f.insts, ids[0].(string))
 		ok(w, map[string]any{})
 	default:
@@ -235,7 +239,11 @@ func (f *fakeAPI) describe(w http.ResponseWriter, p map[string]any, region strin
 				continue
 			}
 		}
-		list = append(list, map[string]any{"InstanceId": in.id, "InstanceName": in.name, "InstanceState": in.state, "PublicIpAddresses": []string{"203.0.113.7"}})
+		data := []map[string]any{}
+		for _, d := range in.disks {
+			data = append(data, map[string]any{"DiskId": d})
+		}
+		list = append(list, map[string]any{"DataDisks": data, "InstanceId": in.id, "InstanceName": in.name, "InstanceState": in.state, "PublicIpAddresses": []string{"203.0.113.7"}})
 	}
 	ok(w, map[string]any{"InstanceSet": list})
 }
@@ -387,7 +395,7 @@ func TestDeleteReleasesAtOnceAndGoneIsSuccess(t *testing.T) {
 		}
 	}
 	del := f.actions("TerminateInstances")
-	if len(del) != 2 || del[0].p["ReleaseAddress"] != true || del[0].p["ReleasePrepaidDataDisks"] != true {
+	if len(del) != 2 || del[0].p["ReleaseAddress"] != false || del[0].p["ReleasePrepaidDataDisks"] != false {
 		t.Fatalf("delete calls %v", del)
 	}
 	g, err := c.GetServer(context.Background(), &pluginpb.GetCloudServerRequest{Credential: good(), ServerId: made.GetServerId()})
@@ -550,7 +558,7 @@ func TestManifestMatchesCode(t *testing.T) {
 		}
 	}
 	for _, r := range regions {
-		for _, svc := range []string{svcCVM, svcVPC} {
+		for _, svc := range []string{svcCVM, svcVPC, svcCBS} {
 			if !strings.Contains(m, "  - "+hostFor(svc, r.id)+"\n") {
 				t.Errorf("manifest lacks the %s host for %s", svc, r.id)
 			}
@@ -559,7 +567,7 @@ func TestManifestMatchesCode(t *testing.T) {
 			t.Errorf("mainland region %s must not be offered", r.id)
 		}
 	}
-	if !strings.Contains(m, "  - "+hostFor(svcTAT, "")+"\n") || !strings.Contains(m, "  - "+hostFor(svcBilling, "")+"\n") || strings.Count(m, "tencentcloudapi.com\n") != 2*len(regions)+2 || strings.Contains(m, "*") {
+	if !strings.Contains(m, "  - "+hostFor(svcTAT, "")+"\n") || !strings.Contains(m, "  - "+hostFor(svcBilling, "")+"\n") || strings.Count(m, "tencentcloudapi.com\n") != len(regions)+4 || strings.Contains(m, "*") {
 		t.Error("egress must list exactly the offered regions, no wildcard")
 	}
 	d, _ := (&service{}).DescribeProvider(context.Background(), nil)

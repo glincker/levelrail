@@ -130,6 +130,10 @@ The same release applies to any held provision without a named account when ther
 
 Every release through `confirm-gone`, including one a provider answer backs, is refused while the server's node is online or was seen in the last 10 minutes (`APP_NODE_PROVISION_NODE_SEEN_WINDOW`). Delete the server and remove the node first.
 
+## When Levelrail keeps a server
+
+Automatic cleanup of leaked servers and elastic build runners never deletes a server whose node still reports in, or still runs apps, replicas or databases. The server stays and keeps billing. The reason starts with `kept:` in the API `failure_reason` field, in `levelrail-cli nodes provisions list` and `show`, and on the server's row in the dashboard. Move the workloads or remove the node, or destroy the server yourself.
+
 ## Settings
 
 Change these live with `levelrail-cli settings runtime set <key> <value>`.

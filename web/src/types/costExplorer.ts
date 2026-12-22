@@ -38,6 +38,11 @@ export interface CostServerApp {
 
 export interface CostServer {
   node_id: string
+  provider?: string
+  region?: string
+  price_source?: 'provider' | 'manual'
+  list_price?: number
+  list_currency?: string
   monthly_price: number | null
   idle_share: number | null
   apps: CostServerApp[] | null

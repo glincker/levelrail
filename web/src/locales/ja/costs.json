@@ -164,13 +164,19 @@
   },
   "servers": {
     "title": "Servers",
-    "description": "Each server's monthly price shared out by what its apps use. Servers without a price are left out.",
+    "description": "各サーバーの月額をクラウドとリージョンごとに表示し、アプリの使用量で配分します。価格が不明なサーバーは別に表示し、合計に含めません。",
     "caption": "Apps on {{name}} and their share of its bill",
     "app": "App",
     "share": "Share",
     "saving": "Monthly saving",
     "savingValue": "Save {{amount}} a month",
-    "idle": "Idle"
+    "idle": "Idle",
+    "unknownTitle": "料金不明",
+    "unknownPrice": "不明",
+    "otherCurrency": "プロバイダーの料金は {{amount}}(別の通貨)",
+    "total": "価格のあるサーバーの月額合計",
+    "noCloud": "クラウドの記録なし",
+    "noRegion": "リージョンの記録なし"
   },
   "monthly": {
     "title": "Monthly by project",

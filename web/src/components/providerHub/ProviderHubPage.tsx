@@ -300,6 +300,7 @@ export function ProviderHubPage({
   const merged: ProviderHub = {
     ...first,
     servers: {
+      ...first.servers,
       items: pages.flatMap((p) => p?.servers.items ?? []),
       nextCursor: '',
     },

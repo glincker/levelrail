@@ -929,16 +929,5 @@
       "label": "Weitere Anbieter",
       "caption": "SFTP, NAS, anderes S3"
     }
-  },
-  "restoreProof": {
-    "title": "Letzter Wiederherstellungsnachweis",
-    "headline": "{{count}} von {{total}} ohne aktuellen Wiederherstellungsnachweis",
-    "never": "Nie getestet",
-    "failed": "Fehlgeschlagen {{when}}",
-    "tested": "Getestet {{when}}",
-    "run": "Wiederherstellungstest starten",
-    "running": "Ein Wiederherstellungstest läuft bereits",
-    "seeAll": "Alle anzeigen",
-    "allFresh": "Alle Wiederherstellungstests sind aktuell"
   }
 }

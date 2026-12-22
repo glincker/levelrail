@@ -1,6 +1,10 @@
 import { lazy, Suspense } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { DomainManagedByStackBanner } from '../../components/stacks/ManagedByStackNotice'
+import {
+  DomainServingPath,
+  HostServingPath,
+} from '../../components/domains/DomainServingPath'
 import { StuckPanel } from '../../components/StuckPanel'
 import { DomainPolicyPage } from '../../components/domain/DomainPolicyPage'
 import { DOMAIN_TABS } from '../../components/domain/domainTabs'
@@ -41,21 +45,25 @@ function DomainRoute() {
   const policyTab = DOMAIN_TABS.find((x) => x === tab)
   if (!app) {
     return (
-      <Suspense fallback={null}>
-        <DomainDetailPage
-          hostname={domain}
-          tab={detailTab}
-          onTab={(next) => {
-            void navigate({ search: { app: '', tab: next }, replace: true })
-          }}
-        />
-      </Suspense>
+      <div className="space-y-4">
+        <HostServingPath hostname={domain} />
+        <Suspense fallback={null}>
+          <DomainDetailPage
+            hostname={domain}
+            tab={detailTab}
+            onTab={(next) => {
+              void navigate({ search: { app: '', tab: next }, replace: true })
+            }}
+          />
+        </Suspense>
+      </div>
     )
   }
   return (
     <div className="space-y-4">
       <DomainManagedByStackBanner domain={domain} />
       {app ? <StuckPanel kind="domain" name={domain} appName={app} /> : null}
+      <DomainServingPath appName={app} />
       <DomainPolicyPage
         app={app}
         domain={domain}
