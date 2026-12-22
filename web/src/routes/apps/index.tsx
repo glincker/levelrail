@@ -1,4 +1,5 @@
-import { RecordedInPlaceCard } from '../../components/apps/RecordedInPlaceCard'
+import { ExternalAppsCard } from '../../components/externalApps/ExternalAppsCard'
+import { useExternalApps } from '../../queries/externalApps'
 import { RecentlyDeletedCard } from '../../components/apps/RecentlyDeletedCard'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { pollMs } from '../../lib/pollTier'
@@ -113,6 +114,7 @@ function AppListPage() {
   useEnvironmentScope()
   const { t } = useTranslation('common')
   const { data: staticSites } = useQuery(staticSitesQueryOptions())
+  const hasExternalApps = (useExternalApps().data ?? []).length > 0
   const search = Route.useSearch()
   const status = search.status ?? null
   const labelSelector = search.labels ?? ''
@@ -291,6 +293,7 @@ function AppListPage() {
   // Unknown counts must not flash the first run screen.
   const noApps =
     totalApps === 0 &&
+    !hasExternalApps &&
     !summaryPending &&
     !pages.isPending &&
     staticSites?.length === 0
@@ -494,7 +497,7 @@ function AppListPage() {
           />
         </div>
       )}
-      <RecordedInPlaceCard />
+      <ExternalAppsCard />
       <StaticSitesCard />
       <Suspense fallback={null}>
         <SleepSchedulesSection />

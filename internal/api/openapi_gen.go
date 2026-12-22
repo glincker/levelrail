@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3192 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3199 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1922,6 +1922,13 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/export/destinations/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetExportDestination", Description: ""},
 	{Method: "PATCH", Path: "/api/v1/export/destinations/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleUpdateExportDestination", Description: ""},
 	{Method: "POST", Path: "/api/v1/export/destinations/{id}/test", Ability: "AbilityRoot", Group: "Other", Handler: "handleTestExportDestination", Description: "Sends one probe."},
+	{Method: "GET", Path: "/api/v1/external-apps", Ability: "AbilityRoot", Group: "Other", Handler: "handleListExternalApps", Description: "Lists external apps with the live state of their containers."},
+	{Method: "DELETE", Path: "/api/v1/external-apps/{name}", Ability: "AbilityRoot", Group: "Other", Handler: "handleReleaseExternalApp", Description: "Forgets the app. Its containers keep running."},
+	{Method: "GET", Path: "/api/v1/external-apps/{name}", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetExternalApp", Description: "Returns one external app."},
+	{Method: "GET", Path: "/api/v1/external-apps/{name}/logs", Ability: "AbilityRoot", Group: "Other", Handler: "handleExternalAppLogs", Description: "Returns recent output of one container of the app."},
+	{Method: "PUT", Path: "/api/v1/external-apps/{name}/project", Ability: "AbilityRoot", Group: "Other", Handler: "handleSetExternalAppProject", Description: "Files the app under a project, or under none."},
+	{Method: "POST", Path: "/api/v1/external-apps/{name}/start", Ability: "AbilityRoot", Group: "Other", Handler: "handleStartExternalApp", Description: "Starts the app's stopped containers. Nothing is created."},
+	{Method: "POST", Path: "/api/v1/external-apps/{name}/stop", Ability: "AbilityRoot", Group: "Other", Handler: "handleStopExternalApp", Description: "Stops the app's running containers. Nothing is removed."},
 	{Method: "GET", Path: "/api/v1/external-databases", Ability: "AbilityRead", Group: "Other", Handler: "handleListExternalDatabases", Description: "External databases: connected, never run, by this platform. Anything that dials out or reveals a credential is admin only."},
 	{Method: "POST", Path: "/api/v1/external-databases", Ability: "AbilityRoot", Group: "Other", Handler: "handleCreateExternalDatabase", Description: ""},
 	{Method: "POST", Path: "/api/v1/external-databases/adopt", Ability: "AbilityRoot", Group: "Other", Handler: "handleAdoptExternalDatabase", Description: ""},

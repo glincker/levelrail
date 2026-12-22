@@ -259,6 +259,9 @@ func (c *Client) prunableContainers(ctx context.Context, keep []string) ([]conta
 	if err != nil {
 		return nil, fmt.Errorf("docker: list stopped containers: %w", err)
 	}
+	if summaries, err = c.withoutExternal(ctx, summaries); err != nil {
+		return nil, err
+	}
 	return stoppedNotKept(summaries, keep), nil
 }
 

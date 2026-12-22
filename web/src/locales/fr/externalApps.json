@@ -1,0 +1,31 @@
+{
+  "title": "Applications externes",
+  "hint": "Exécutées par un autre outil sur ce serveur. Levelrail les affiche, les démarre et les arrête, sans jamais créer ni supprimer leurs conteneurs.",
+  "running": "{{running}} sur {{total}} en cours",
+  "start": "Démarrer",
+  "stop": "Arrêter",
+  "startLabel": "Démarrer {{name}}",
+  "stopLabel": "Arrêter {{name}}",
+  "stopTitle": "Arrêter {{name}} ?",
+  "stopBody": "Ses conteneurs sont arrêtés. Ils ne sont pas supprimés et leurs données restent.",
+  "containers": "Conteneurs",
+  "container": "Conteneur",
+  "logs": "Journaux",
+  "loading": "Chargement",
+  "noLogs": "Aucune sortie pour le moment.",
+  "release": "Libérer",
+  "releaseTitle": "Libérer {{name}} ?",
+  "releaseBody": "Seule l’entrée dans Levelrail est supprimée. Les conteneurs continuent de tourner et leurs données ne sont pas touchées.",
+  "missingTitle": "Ses conteneurs ont disparu",
+  "missingBody": "Un autre outil les a supprimés. Recréez-les là-bas et ils réapparaîtront ici, ou libérez cette application.",
+  "duplicate": "Une application utilise la même image : {{name}}. S’il s’agit d’une ancienne copie vide, supprimez-la depuis sa page. Ce conteneur et ses données ne sont pas touchés.",
+  "badge": "Externe : {{name}}",
+  "status": {
+    "running": "En cours",
+    "partial": "Partiellement en cours",
+    "paused": "En pause",
+    "stopped": "Arrêtée",
+    "missing": "Disparue"
+  },
+  "explain": "Affiche cette pile comme application externe avec son état, ses journaux, le démarrage et l’arrêt. Rien n’est redémarré, copié ou recréé."
+}

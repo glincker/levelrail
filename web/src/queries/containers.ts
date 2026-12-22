@@ -34,6 +34,8 @@ export interface ContainerResource {
   running: boolean
   ports: ContainerPort[]
   managed: boolean
+  // The external app this container belongs to.
+  external_app?: string
 }
 
 // 501 means no ContainerLister was wired up at startup (WithContainerLister

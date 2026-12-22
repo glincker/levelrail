@@ -2,6 +2,7 @@
 // managed here (internal/api/adopt.go). Env values are never sent, only names.
 
 import { useQuery } from '@tanstack/react-query'
+import { containerKeys } from './containers'
 import { useApiMutation } from './useApiMutation'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 
@@ -31,7 +32,7 @@ export interface AdoptCandidate {
   name: string
   kind: AdoptKind
   containers: AdoptContainer[]
-  // Recorded as left running where it is; no app exists for it.
+  // Already kept as an external app.
   adopted?: boolean
   would_create: {
     type: 'app' | 'database' | 'compose_app'
@@ -57,10 +58,14 @@ async function fetchAdoptReport(): Promise<AdoptReport> {
   return (await res.json()) as AdoptReport
 }
 
+interface AdoptInPlaceResponse {
+  plan: { records: { name: string }[] }
+}
+
 export const adoptDiscoveryKey = ['migrate', 'adopt-discovery']
 
-// Records a stack (by stack or container name) as it is; no container is touched.
-async function recordInPlace(name: string): Promise<void> {
+// Shows a stack as an external app; no container is touched. The candidate ID is never ambiguous.
+async function recordInPlace(name: string): Promise<AdoptInPlaceResponse> {
   const res = await fetch('/api/v1/migration/adopt/in-place', {
     method: 'POST',
     credentials: 'same-origin',
@@ -69,12 +74,13 @@ async function recordInPlace(name: string): Promise<void> {
   })
   if (!res.ok)
     throw new ApiError(res.status, await readErrorMessage(res, res.statusText))
+  return (await res.json()) as AdoptInPlaceResponse
 }
 
 export function useRecordInPlace() {
   return useApiMutation({
     fn: recordInPlace,
-    invalidate: [adoptDiscoveryKey],
+    invalidate: [adoptDiscoveryKey, ['external-apps'], containerKeys.all],
     meta: { errorToast: false },
   })
 }

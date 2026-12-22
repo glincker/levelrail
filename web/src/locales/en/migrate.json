@@ -346,13 +346,6 @@
   "inPlace": {
     "keep": "Keep it as it is",
     "recorded": "Recorded, running as before",
-    "explain": "Records its ports and mounts. Nothing is restarted, copied or recreated. No app page is created, so logs and redeploys stay with the tool that runs it now.",
-    "title": "Containers kept as they are",
-    "hint": "Recorded here but not run by Levelrail. You can see their state and stop them.",
-    "stop": "Stop",
-    "stopTitle": "Stop {{name}}?",
-    "stopBody": "The container is stopped. It is not removed and its data stays.",
-    "duplicate": "An app uses the same image: {{name}}. If it is an earlier empty copy, delete it from its page; this container and its data are not touched.",
     "dialogTitle": "Claim {{name}}",
     "choiceKeep": "Keep it as it is (recommended)",
     "choiceCopy": "Create a new app as a copy",

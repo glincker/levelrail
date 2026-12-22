@@ -7,6 +7,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/orphans"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 // containerPortResource mirrors docker.PortBinding exactly, no invented
@@ -40,6 +41,8 @@ type containerResource struct {
 	// cleaned up; the orphaned-container routes (containers_orphaned.go)
 	// only ever act on the latter kind.
 	Managed bool `json:"managed"`
+	// ExternalApp names the external app this container belongs to.
+	ExternalApp string `json:"external_app,omitempty"`
 }
 
 func toContainerResource(c docker.ContainerState, managed bool) containerResource {
@@ -80,6 +83,13 @@ func (rt *Router) handleListContainers(w http.ResponseWriter, r *http.Request) {
 	}
 
 	isRoot := rt.callerHasAbility(r, AbilityRoot)
+	var external []store.ExternalApp
+	if isRoot && rt.externalApps != nil {
+		if external, err = rt.externalApps.ListExternalApps(r.Context()); err != nil {
+			rt.internalError(w, "api: list containers: load external apps failed", err)
+			return
+		}
+	}
 	out := make([]containerResource, 0, len(containers))
 	for _, c := range containers {
 		if containerHidden(c.Name, hidden) {
@@ -89,7 +99,11 @@ func (rt *Router) handleListContainers(w http.ResponseWriter, r *http.Request) {
 		if !managed && !isRoot {
 			continue
 		}
-		out = append(out, toContainerResource(c, managed))
+		res := toContainerResource(c, managed)
+		if !managed {
+			res.ExternalApp = externalAppOf(external, c)
+		}
+		out = append(out, res)
 	}
 	writeJSON(w, http.StatusOK, out)
 }

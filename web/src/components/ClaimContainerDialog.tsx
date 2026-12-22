@@ -30,6 +30,7 @@ function ClaimBody({
   onClose: () => void
 }) {
   const { t } = useTranslation('migrate')
+  const { t: tx } = useTranslation('externalApps')
   const [choice, setChoice] = useState<Choice>('keep')
   const [name, setName] = useState(() => slugFromContainerName(containerName))
   const [accepted, setAccepted] = useState(false)
@@ -38,9 +39,12 @@ function ClaimBody({
   const record = useRecordInPlace()
   const claim = useClaimOrphanedContainer()
 
-  const found = discovery.data?.candidates
-    .flatMap((c) => c.containers)
-    .find((c) => c.name.replace(/^\//, '') === containerName)
+  const isThis = (c: { name: string }) =>
+    c.name.replace(/^\//, '') === containerName
+  const stack = discovery.data?.candidates.find((c) =>
+    c.containers.some(isThis),
+  )
+  const found = stack?.containers.find(isThis)
   const mounts = found?.mounts.map((m) => m.target) ?? []
   const env = found?.env.map((e) => e.name) ?? []
   const pending = record.isPending || claim.isPending
@@ -52,9 +56,11 @@ function ClaimBody({
 
   function submit() {
     if (choice === 'keep') {
-      record.mutate(containerName, {
-        onSuccess: () => {
+      record.mutate(stack?.id ?? containerName, {
+        onSuccess: (res) => {
           onClose()
+          const kept = res.plan.records[0]?.name ?? containerName
+          void navigate({ to: '/external-apps/$name', params: { name: kept } })
           toast.add({
             title: t('inPlace.done', { name: containerName }),
             type: 'success',
@@ -92,9 +98,7 @@ function ClaimBody({
           <RadioGroupItem value="keep" />
           <span>
             <span className="font-medium">{t('inPlace.choiceKeep')}</span>
-            <span className="text-muted-foreground block">
-              {t('inPlace.explain')}
-            </span>
+            <span className="text-muted-foreground block">{tx('explain')}</span>
           </span>
         </label>
         <label className="flex items-start gap-2">

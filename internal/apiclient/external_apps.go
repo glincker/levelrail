@@ -1,0 +1,98 @@
+package apiclient
+
+import (
+	"context"
+	"net/http"
+	"net/url"
+	"strconv"
+)
+
+// ExternalAppContainer is one container of an external app and its live state.
+type ExternalAppContainer struct {
+	Name    string `json:"name"`
+	Service string `json:"service,omitempty"`
+	Image   string `json:"image"`
+	State   string `json:"state"`
+	Health  string `json:"health,omitempty"`
+	Ports   []struct {
+		ContainerPort int    `json:"container_port"`
+		HostPort      int    `json:"host_port"`
+		Protocol      string `json:"protocol"`
+	} `json:"ports"`
+}
+
+// ExternalApp is a stack another tool runs, shown and controlled here but never owned.
+type ExternalApp struct {
+	Name           string                 `json:"name"`
+	ComposeProject string                 `json:"compose_project,omitempty"`
+	ProjectID      string                 `json:"project_id,omitempty"`
+	Status         string                 `json:"status"`
+	Running        int                    `json:"running"`
+	Containers     []ExternalAppContainer `json:"containers"`
+	ClaimedAt      string                 `json:"claimed_at"`
+}
+
+// ExternalAppLogs is the recent output of one container.
+type ExternalAppLogs struct {
+	Container string `json:"container"`
+	Logs      string `json:"logs"`
+}
+
+func externalAppPath(name string) string {
+	return "/api/v1/external-apps/" + url.PathEscape(name)
+}
+
+// ClaimExternalApp calls POST /api/v1/migration/adopt/in-place for one stack, by candidate ID, stack or container name.
+func (c *Client) ClaimExternalApp(ctx context.Context, name string) (AdoptInPlace, error) {
+	var out AdoptInPlace
+	err := c.do(ctx, http.MethodPost, "/api/v1/migration/adopt/in-place", map[string]any{"apply": true, "name": name}, &out)
+	return out, err
+}
+
+// ListExternalApps calls GET /api/v1/external-apps.
+func (c *Client) ListExternalApps(ctx context.Context) ([]ExternalApp, error) {
+	return getJSON[[]ExternalApp](ctx, c, "/api/v1/external-apps")
+}
+
+// GetExternalApp calls GET /api/v1/external-apps/{name}.
+func (c *Client) GetExternalApp(ctx context.Context, name string) (ExternalApp, error) {
+	return getJSON[ExternalApp](ctx, c, externalAppPath(name))
+}
+
+// ExternalAppLogs calls GET /api/v1/external-apps/{name}/logs; an empty container means the first one.
+func (c *Client) ExternalAppLogs(ctx context.Context, name, container string, lines int) (ExternalAppLogs, error) {
+	q := url.Values{}
+	if container != "" {
+		q.Set("container", container)
+	}
+	if lines > 0 {
+		q.Set("lines", strconv.Itoa(lines))
+	}
+	return getJSON[ExternalAppLogs](ctx, c, externalAppPath(name)+"/logs?"+q.Encode())
+}
+
+// StartExternalApp calls POST /api/v1/external-apps/{name}/start.
+func (c *Client) StartExternalApp(ctx context.Context, name string) (ExternalApp, error) {
+	var out ExternalApp
+	err := c.do(ctx, http.MethodPost, externalAppPath(name)+"/start", nil, &out)
+	return out, err
+}
+
+// StopExternalApp calls POST /api/v1/external-apps/{name}/stop.
+func (c *Client) StopExternalApp(ctx context.Context, name string) (ExternalApp, error) {
+	var out ExternalApp
+	err := c.do(ctx, http.MethodPost, externalAppPath(name)+"/stop", nil, &out)
+	return out, err
+}
+
+// SetExternalAppProject calls PUT /api/v1/external-apps/{name}/project; an empty id takes it out.
+func (c *Client) SetExternalAppProject(ctx context.Context, name, projectID string) (ExternalApp, error) {
+	var out ExternalApp
+	err := c.do(ctx, http.MethodPut, externalAppPath(name)+"/project", map[string]string{"project_id": projectID}, &out)
+	return out, err
+}
+
+// ReleaseExternalApp calls DELETE /api/v1/external-apps/{name}. The containers stay.
+func (c *Client) ReleaseExternalApp(ctx context.Context, name string) error {
+	return c.del(ctx, externalAppPath(name))
+}

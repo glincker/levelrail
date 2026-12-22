@@ -131,5 +131,9 @@ func (rt *Router) storeLocalConnector(ctx context.Context, fetch func(context.Co
 	if err := rt.cloudflareTunnelSecrets.SetValue(ctx, store.CloudflareTunnelSecretsKey(), store.CloudflareTunnelTokenEnvKey, token); err != nil {
 		return errTunnelTokenStore
 	}
-	return rt.cloudflareTunnel.UpdateCloudflareTunnelSettings(ctx, store.CloudflareTunnelSettings{Enabled: true})
+	if err := rt.cloudflareTunnel.UpdateCloudflareTunnelSettings(ctx, store.CloudflareTunnelSettings{Enabled: true}); err != nil {
+		return err
+	}
+	rt.tunnelConfigChanged(ctx, true)
+	return nil
 }

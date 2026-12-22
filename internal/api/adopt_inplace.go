@@ -3,21 +3,20 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/adopt"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/store"
 )
 
-// adoptNotesKind keys in-place adoption records in the shared notes table, so no new table is needed.
-const adoptNotesKind = "adopted"
-
 type adoptInPlaceRequest struct {
 	Apply bool `json:"apply"`
-	// Name limits the call to one stack, by stack or container name.
+	// Name limits the call to one stack, by candidate ID, stack name or container name.
 	Name string `json:"name,omitempty"`
 }
 
@@ -63,16 +62,22 @@ func (h adoptHostView) StartStamp(ctx context.Context, id string) (string, error
 	return fmt.Sprintf("%s/%d", st.StartedAt.UTC().Format("2006-01-02T15:04:05.000000000Z"), st.RestartCount), nil
 }
 
-type adoptNotesRecords struct {
-	notes resourceNotesStore
-}
+// externalAppRecords keeps an in-place adoption as an external app.
+type externalAppRecords struct{ store ExternalAppStore }
 
-func (s adoptNotesRecords) Put(ctx context.Context, r adopt.Record) error {
+func (s externalAppRecords) Put(ctx context.Context, r adopt.Record) error {
+	if len(r.Containers) == 0 {
+		return adopt.ErrNotAdoptable
+	}
 	b, err := json.Marshal(r)
 	if err != nil {
 		return err
 	}
-	return s.notes.SetResourceNotes(ctx, adoptNotesKind, r.Name, store.ResourceNotes{Description: "adopted in place", Notes: string(b), UpdatedBy: "adopt"})
+	a := store.ExternalApp{Name: r.Name, ComposeProject: r.Containers[0].ComposeProject, Record: string(b)}
+	if a.ComposeProject == "" {
+		a.ContainerName = strings.TrimPrefix(r.Containers[0].Name, "/")
+	}
+	return s.store.PutExternalApp(ctx, a)
 }
 
 // handleAdoptInPlace plans, or with apply records, in-place adoption of running stacks. No container is touched.
@@ -93,19 +98,21 @@ func (rt *Router) handleAdoptInPlace(w http.ResponseWriter, r *http.Request) {
 	}
 	resp := adoptInPlaceResponse{Plan: adopt.PlanInPlace(adopt.Build(hosts))}
 	if req.Name != "" {
-		resp.Plan = adopt.PlanInPlaceFor(adopt.Build(hosts), req.Name)
+		if resp.Plan, err = adopt.PlanInPlaceFor(adopt.Build(hosts), req.Name); err != nil {
+			writeError(w, http.StatusConflict, err.Error())
+			return
+		}
 		if len(resp.Plan.Records) == 0 {
 			writeError(w, http.StatusNotFound, "no unmanaged container or stack named "+req.Name)
 			return
 		}
 	}
 	if req.Apply {
-		notes := rt.resourceNotes()
-		if notes == nil {
-			writeError(w, http.StatusNotImplemented, "adoption records are not available on this server")
+		res, err := adopt.ApplyInPlace(ctx, adoptHostView{rt: rt, runtime: runtime}, externalAppRecords{store: rt.externalApps}, resp.Plan)
+		if errors.Is(err, store.ErrExternalAppExists) {
+			writeError(w, http.StatusConflict, "an external app with this name already points at other containers; release it first")
 			return
 		}
-		res, err := adopt.ApplyInPlace(ctx, adoptHostView{rt: rt, runtime: runtime}, adoptNotesRecords{notes: notes}, resp.Plan)
 		if err != nil {
 			rt.internalError(w, "api: adopt in place failed", err)
 			return
@@ -115,19 +122,25 @@ func (rt *Router) handleAdoptInPlace(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, resp)
 }
 
-// markAdopted flags the stacks already recorded as managed where they are.
+// markAdopted flags the stacks already kept as external apps.
 func (rt *Router) markAdopted(ctx context.Context, rep *adopt.Report) {
-	notes := rt.resourceNotes()
-	if notes == nil {
+	if rt.externalApps == nil {
+		return
+	}
+	apps, err := rt.externalApps.ListExternalApps(ctx)
+	if err != nil {
+		rt.logger.Warn("api: adopt discovery: read external apps failed", slog.String("error", err.Error()))
 		return
 	}
 	for i := range rep.Candidates {
-		n, err := notes.GetResourceNotes(ctx, adoptNotesKind, rep.Candidates[i].Name)
-		if err != nil {
-			rt.logger.Warn("api: adopt discovery: read record failed", slog.String("error", err.Error()))
-			continue
+		c := rep.Candidates[i].Containers[0]
+		for _, a := range apps {
+			match := a.ComposeProject == c.ComposeProject
+			if c.ComposeProject == "" {
+				match = match && a.ContainerName == strings.TrimPrefix(c.Name, "/")
+			}
+			rep.Candidates[i].Adopted = rep.Candidates[i].Adopted || match
 		}
-		rep.Candidates[i].Adopted = n.Notes != ""
 	}
 }
 
@@ -136,18 +149,18 @@ func (rt *Router) handleAdoptInPlaceExport(w http.ResponseWriter, r *http.Reques
 	if !rt.adoptFolderCaller(w, r) {
 		return
 	}
-	notes, app := rt.resourceNotes(), r.URL.Query().Get("app")
-	if notes == nil || app == "" {
+	app := r.URL.Query().Get("app")
+	if app == "" {
 		writeError(w, http.StatusBadRequest, "app is required")
 		return
 	}
-	n, err := notes.GetResourceNotes(r.Context(), adoptNotesKind, app)
-	if err != nil {
+	ext, err := rt.externalApps.GetExternalApp(r.Context(), app)
+	if err != nil && !errors.Is(err, store.ErrExternalAppNotFound) {
 		rt.internalError(w, "api: adopt export: read record failed", err)
 		return
 	}
 	var rec adopt.Record
-	if n.Notes == "" || json.Unmarshal([]byte(n.Notes), &rec) != nil {
+	if err != nil || json.Unmarshal([]byte(ext.Record), &rec) != nil {
 		writeError(w, http.StatusNotFound, "no in-place adoption named "+app)
 		return
 	}

@@ -19,6 +19,7 @@ import { ApiError } from '../../lib/apiError'
 import { useContainers } from '../../queries/containers'
 import type { ContainerPort, ContainerResource } from '../../queries/containers'
 import { ContainerRowActions } from '../../components/ContainerRowActions'
+import { ExternalAppBadge } from '../../components/externalApps/ExternalAppBadge'
 import { useTranslation } from 'react-i18next'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { OrphanReaperCard } from '../../components/OrphanReaperCard'
@@ -84,11 +85,14 @@ const COLUMNS: ResponsiveColumn<ContainerResource>[] = [
     header: 'Ownership',
     width: 'w-28',
     priority: 2,
-    cell: (c) => (
-      <Badge variant={c.managed ? 'outline' : 'warning'}>
-        {c.managed ? 'Managed' : 'Orphaned'}
-      </Badge>
-    ),
+    cell: (c) =>
+      c.external_app ? (
+        <ExternalAppBadge name={c.external_app} />
+      ) : (
+        <Badge variant={c.managed ? 'outline' : 'warning'}>
+          {c.managed ? 'Managed' : 'Orphaned'}
+        </Badge>
+      ),
   },
   {
     id: 'image',
@@ -181,6 +185,7 @@ function ContainersPage() {
                 getRowId={(c) => c.name}
                 ariaLabel={t('containersPage.title')}
                 renderActions={(c) => {
+                  if (c.external_app) return null
                   if (!c.managed) return <ContainerRowActions name={c.name} />
                   const app = appFromContainer(c.name, appNames)
                   return app ? (

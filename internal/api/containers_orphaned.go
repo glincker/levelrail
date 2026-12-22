@@ -62,6 +62,17 @@ func (rt *Router) handleOrphanedContainerAction(w http.ResponseWriter, r *http.R
 	if !ok {
 		return
 	}
+	if rt.externalApps != nil {
+		apps, err := rt.externalApps.ListExternalApps(r.Context())
+		if err != nil {
+			rt.internalError(w, "api: "+verb+" container: load external apps failed", err)
+			return
+		}
+		if app := externalAppOf(apps, c); app != "" {
+			writeError(w, http.StatusConflict, "container belongs to the external app "+app+"; use its page, or release it first")
+			return
+		}
+	}
 	if err := do(r.Context(), c.ID); err != nil {
 		rt.internalError(w, "api: "+verb+" orphaned container failed", err, slog.String("container", name))
 		return
@@ -167,7 +178,12 @@ func (rt *Router) handleClaimOrphanedContainer(w http.ResponseWriter, r *http.Re
 		return
 	}
 	if len(lost) > 0 && !req.AcceptLosses {
-		writeError(w, http.StatusConflict, "a copy would not get the data mounted at "+strings.Join(lost, ", ")+"; manage the container where it is, or send accept_losses to create a stopped copy")
+		// Host mounts are root only and never shown to agents; others learn only that some exist.
+		where := "this container has mounted"
+		if _, restricted := rt.restrictedAgent(r); !restricted && !rt.callerIsAgent(r) && rt.callerHasAbility(r, AbilityRoot) {
+			where = "mounted at " + strings.Join(lost, ", ")
+		}
+		writeError(w, http.StatusConflict, "a copy would not get the data "+where+"; manage the container where it is, or send accept_losses to create a stopped copy")
 		return
 	}
 	ctx := r.Context()

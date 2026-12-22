@@ -205,6 +205,7 @@ type Store interface {
 	NetworkShareStore
 	NASSNMPStore
 	NetworkDeviceStore
+	ExternalAppStore
 	FirewallRuleStore
 	AppStreamStore
 	BackupHistoryStore

@@ -101,6 +101,7 @@ function Notes({
 
 function CandidateCard({ candidate }: { candidate: AdoptCandidate }) {
   const { t } = useTranslation('migrate')
+  const { t: tx } = useTranslation('externalApps')
   const record = useRecordInPlace()
   const creates = candidate.would_create.map(
     (r) => `${t(`adopt.resource.${r.type}`)} ${r.name}`,
@@ -121,7 +122,7 @@ function CandidateCard({ candidate }: { candidate: AdoptCandidate }) {
               className="ms-auto"
               disabled={record.isPending}
               onClick={() => {
-                record.mutate(candidate.name)
+                record.mutate(candidate.id)
               }}
             >
               {t('inPlace.keep')}
@@ -130,7 +131,7 @@ function CandidateCard({ candidate }: { candidate: AdoptCandidate }) {
         )}
       </div>
       {candidate.kind !== 'unknown' && !candidate.adopted && (
-        <p className="text-muted-foreground text-sm">{t('inPlace.explain')}</p>
+        <p className="text-muted-foreground text-sm">{tx('explain')}</p>
       )}
       {record.isError && (
         <Banner variant="critical" title={record.error.message} />

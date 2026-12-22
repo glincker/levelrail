@@ -712,6 +712,7 @@ type Router struct {
 	nasScanBusy                  atomic.Bool   // one network scan at a time
 	nasSNMP                      NASSNMPStore
 	networkDevices               NetworkDeviceStore
+	externalApps                 ExternalAppStore
 	networkDeviceDial            func(context.Context, string, string) (net.Conn, error)
 	nasDial                      synology.Dialer       // nil means a real SNMPv3 session
 	privateNetworks              *PrivateNetworkConfig // nil is valid: /api/v1/private-networks returns 501, see WithPrivateNetworks
@@ -1227,6 +1228,7 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 		networkShares:               s,
 		nasSNMP:                     s,
 		networkDevices:              s,
+		externalApps:                s,
 		firewallRules:               s,
 		appStreams:                  s,
 		firewallRequiredPorts:       firewall.DefaultRequiredPorts,

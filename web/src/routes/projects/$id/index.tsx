@@ -60,6 +60,8 @@ import {
 } from '../../../components/canvas/zones/useCanvasZonesView'
 import { useCanvasImmersive } from '../../../components/canvasShell/useCanvasImmersive'
 import { ProjectServicesPanel } from '../../../components/projects/ProjectServicesPanel'
+import { ExternalAppsCard } from '../../../components/externalApps/ExternalAppsCard'
+import { useExternalApps } from '../../../queries/externalApps'
 import { ProjectEnvEditor } from '../../../components/ProjectEnvEditor'
 import { SharedEnvSecretsCard } from '../../../components/SharedEnvSecretsCard'
 import { ProjectNewMenu } from '../../../components/projects/ProjectNewMenu'
@@ -174,7 +176,11 @@ function ProjectDetailPage() {
     (o) => o.id === project.org_id,
   )?.name
 
-  const isEmpty = projectApps.length === 0 && projectDatabases.length === 0
+  const externalApps = useExternalApps().data ?? []
+  const isEmpty =
+    projectApps.length === 0 &&
+    projectDatabases.length === 0 &&
+    !externalApps.some((a) => a.project_id === id)
 
   // Phones in the canvas shell get the touch map on the Architecture tab.
   const phoneMap =
@@ -267,6 +273,7 @@ function ProjectDetailPage() {
       ) : (
         <>
           <ProjectServicesPanel projectId={id} />
+          <ExternalAppsCard projectId={id} />
           {focus && focusPath ? (
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
               <span>

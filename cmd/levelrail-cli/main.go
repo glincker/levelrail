@@ -299,6 +299,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runRegistryCredentials(prog, args[1:], stdout, stderr, lookupEnv)
 	case "nas":
 		return runNAS(prog, args[1:], stdout, stderr, lookupEnv)
+	case "external-apps":
+		return runExternalApps(prog, args[1:], stdout, stderr, lookupEnv)
 	case "network-devices":
 		return runNetworkDevices(prog, args[1:], stdout, stderr, lookupEnv)
 	case "network-shares":
@@ -696,6 +698,7 @@ Usage:
   %[1]s registry-credentials list|get|create|update|delete [flags]   manage private container registry pull credentials
   %[1]s network-shares discover|list|get|create|update|delete|test   manage NFS/CIFS shares, find NAS hosts
   %[1]s nas list|set|health|delete [flags]                      NAS disk and volume health over SNMPv3
+  %[1]s external-apps list|claim|get|logs|start|stop|set-project|release   stacks another tool runs, shown as they are
   %[1]s network-devices list|add|update|delete [flags]          routers, switches and other gear, and whether they answer
   %[1]s private-networks list|map|create|set|delete|allow|deny|apply [flags]    private networks and app to app allow rules
   %[1]s firewall list|allow|deny|delete [flags]                 manage declarative host firewall rules

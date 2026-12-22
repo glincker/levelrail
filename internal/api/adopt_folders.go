@@ -55,12 +55,17 @@ type volumeChecker interface {
 // adoptFolderCaller refuses everyone but an instance admin: the folder is the host's own disk.
 func (rt *Router) adoptFolderCaller(w http.ResponseWriter, r *http.Request) bool {
 	// ref: 0f05fd82dced
+	return rt.hostAdminCaller(w, r, "only an instance admin can read folders on this server")
+}
+
+// hostAdminCaller refuses agents and everyone but an instance admin, with denied as the reason.
+func (rt *Router) hostAdminCaller(w http.ResponseWriter, r *http.Request, denied string) bool {
 	if _, restricted := rt.restrictedAgent(r); restricted || rt.callerIsAgent(r) {
 		writeError(w, http.StatusForbidden, msgAgentNoHostRead)
 		return false
 	}
 	if !callerIsInstance(r) {
-		writeError(w, http.StatusForbidden, "only an instance admin can read folders on this server")
+		writeError(w, http.StatusForbidden, denied)
 		return false
 	}
 	return true

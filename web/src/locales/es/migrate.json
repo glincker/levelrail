@@ -346,13 +346,6 @@
   "inPlace": {
     "keep": "Dejarlo como está",
     "recorded": "Registrado, funciona como antes",
-    "explain": "Registra sus puertos y montajes. No se reinicia, copia ni recrea nada. No se crea una página de app: los registros y redespliegues siguen en la herramienta actual.",
-    "title": "Contenedores dejados como están",
-    "hint": "Registrados aquí, pero Levelrail no los ejecuta. Puede ver su estado y detenerlos.",
-    "stop": "Detener",
-    "stopTitle": "¿Detener {{name}}?",
-    "stopBody": "El contenedor se detiene. No se elimina y sus datos se conservan.",
-    "duplicate": "Una app usa la misma imagen: {{name}}. Si es una copia vacía anterior, elimínela desde su página; este contenedor y sus datos no se tocan.",
     "dialogTitle": "Reclamar {{name}}",
     "choiceKeep": "Dejarlo como está (recomendado)",
     "choiceCopy": "Crear una app nueva como copia",

@@ -1,0 +1,31 @@
+{
+  "title": "外部应用",
+  "hint": "由此服务器上的其他工具运行。Levelrail 可以查看、启动和停止它们,但绝不会创建或删除其容器。",
+  "running": "{{total}} 个中有 {{running}} 个在运行",
+  "start": "启动",
+  "stop": "停止",
+  "startLabel": "启动 {{name}}",
+  "stopLabel": "停止 {{name}}",
+  "stopTitle": "停止 {{name}}?",
+  "stopBody": "其容器将停止。不会删除,数据保留。",
+  "containers": "容器",
+  "container": "容器",
+  "logs": "日志",
+  "loading": "加载中",
+  "noLogs": "暂无输出。",
+  "release": "解除",
+  "releaseTitle": "解除 {{name}}?",
+  "releaseBody": "仅删除 Levelrail 中的记录。容器继续运行,数据不受影响。",
+  "missingTitle": "其容器已不存在",
+  "missingBody": "其他工具已将其删除。在该工具中重新创建后会再次显示在此处,或解除此应用。",
+  "duplicate": "有应用使用相同镜像: {{name}}。如果它是之前的空副本,请在其页面删除。此容器及其数据不受影响。",
+  "badge": "外部: {{name}}",
+  "status": {
+    "running": "运行中",
+    "partial": "部分运行",
+    "paused": "已暂停",
+    "stopped": "已停止",
+    "missing": "已不存在"
+  },
+  "explain": "将此堆栈显示为外部应用,可查看状态和日志,并启动或停止。不会重启、复制或重建任何内容。"
+}

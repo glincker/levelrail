@@ -109,6 +109,7 @@ func (s *bootState) openDocker() error {
 			logger.Error("closing docker client", slog.String("error", cerr.Error()))
 		}
 	})
+	client.SetExternalApps(externalAppSource(db))
 	dockerguard.LogPrivilege(ctx, logger, client)
 
 	// Must run before anything below can create a new deploy attempt:

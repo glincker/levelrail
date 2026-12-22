@@ -346,13 +346,6 @@
   "inPlace": {
     "keep": "Laisser tel quel",
     "recorded": "Enregistré, fonctionne comme avant",
-    "explain": "Enregistre ses ports et montages. Rien n’est redémarré, copié ou recréé. Aucune page d’application n’est créée : les journaux et redéploiements restent dans l’outil actuel.",
-    "title": "Conteneurs laissés tels quels",
-    "hint": "Enregistrés ici, mais non exécutés par Levelrail. Vous pouvez voir leur état et les arrêter.",
-    "stop": "Arrêter",
-    "stopTitle": "Arrêter {{name}} ?",
-    "stopBody": "Le conteneur est arrêté. Il n’est pas supprimé et ses données restent.",
-    "duplicate": "Une application utilise la même image : {{name}}. S’il s’agit d’une ancienne copie vide, supprimez-la depuis sa page ; ce conteneur et ses données ne sont pas touchés.",
     "dialogTitle": "Revendiquer {{name}}",
     "choiceKeep": "Laisser tel quel (recommandé)",
     "choiceCopy": "Créer une nouvelle application en copie",

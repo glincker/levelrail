@@ -3421,6 +3421,13 @@ Routes that do not fit an existing group.
 | DELETE | /api/v1/network-devices/{id} | AbilityRoot | handleDeleteNetworkDevice |
 | GET | /api/v1/nas/snmp/history | AbilityRead | handleNASHistory |
 | PUT | /api/v1/cloudflare/local-connector | AbilityRoot | handleRunCloudflareTunnelHere |
+| GET | /api/v1/external-apps | AbilityRoot | handleListExternalApps |
+| GET | /api/v1/external-apps/{name} | AbilityRoot | handleGetExternalApp |
+| GET | /api/v1/external-apps/{name}/logs | AbilityRoot | handleExternalAppLogs |
+| POST | /api/v1/external-apps/{name}/start | AbilityRoot | handleStartExternalApp |
+| POST | /api/v1/external-apps/{name}/stop | AbilityRoot | handleStopExternalApp |
+| PUT | /api/v1/external-apps/{name}/project | AbilityRoot | handleSetExternalAppProject |
+| DELETE | /api/v1/external-apps/{name} | AbilityRoot | handleReleaseExternalApp |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

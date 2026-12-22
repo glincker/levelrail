@@ -430,6 +430,7 @@ var DispatchedVerbs = []string{
 	"exposure",
 	"extend",
 	"extensions",
+	"external-apps",
 	"external-parse",
 	"failed",
 	"failure",
