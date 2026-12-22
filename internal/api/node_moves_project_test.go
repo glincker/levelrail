@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/dbbranch"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -52,6 +53,14 @@ func TestProjectMove(t *testing.T) {
 	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "nothing was moved") || len(moves()) != 0 {
 		t.Fatalf("refused move = %d %s, moves %v", rec.Code, rec.Body.String(), moves())
 	}
+
+	now := "2026-01-01T00:00:00Z"
+	must(db.CreateDatabaseBranch(ctx, store.DatabaseBranch{ID: "bch_1", DatabaseName: "main", ParentName: "src", RootName: "src", Mode: "schema", Source: "live", State: dbbranch.StateFailed, CreatedAt: now, UpdatedAt: now}))
+	rec = mnDo(t, rt, cookie, http.MethodPost, "/api/v1/projects/p1/move", `{"node_id":"n1"}`)
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "branch_not_ready") || len(moves()) != 0 {
+		t.Fatalf("unready branch move = %d %s, moves %v", rec.Code, rec.Body.String(), moves())
+	}
+	must(db.DeleteDatabaseBranch(ctx, "main"))
 
 	rec = mnDo(t, rt, cookie, http.MethodPost, "/api/v1/projects/p1/move", `{"node_id":"n1"}`)
 	var res projectMoveResult

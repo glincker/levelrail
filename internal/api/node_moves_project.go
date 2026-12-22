@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/glincker/levelrail/internal/dbbranch"
 	"github.com/glincker/levelrail/internal/nodemove"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -70,9 +71,35 @@ func (rt *Router) projectMoveMembers(w http.ResponseWriter, r *http.Request, nod
 			apiError: apiError{Error: "you are not allowed to move every app and database in this project"}, Denied: denied,
 		})
 	default:
-		return items, true
+		return items, rt.requireBranchesReady(w, r, items)
 	}
 	return nil, false
+}
+
+// requireBranchesReady is withBranchReadyGate for project routes, whose path names no database.
+func (rt *Router) requireBranchesReady(w http.ResponseWriter, r *http.Request, items []projectMoveItem) bool {
+	bs, ok := rt.databases.(branchAPIStore)
+	if !ok {
+		return true
+	}
+	for _, it := range items {
+		if it.Kind != store.NodeMoveKindDatabase {
+			continue
+		}
+		b, err := bs.GetDatabaseBranch(r.Context(), it.Name)
+		if errors.Is(err, store.ErrDatabaseBranchNotFound) {
+			continue
+		}
+		if err != nil {
+			rt.internalError(w, "api: project move: branch ready check failed", err, slog.String("name", it.Name))
+			return false
+		}
+		if !dbbranch.Reachable(b.State) {
+			writeCodedError(w, http.StatusConflict, "branch_not_ready", "branch "+it.Name+" is "+b.State+" and not available yet")
+			return false
+		}
+	}
+	return true
 }
 
 func (rt *Router) authorizedProjectItems(r *http.Request) ([]projectMoveItem, []projectLifecycleDenial, error) {
@@ -221,6 +248,7 @@ func (rt *Router) handleStartProjectMove(w http.ResponseWriter, r *http.Request)
 		rt.internalError(w, "api: project move: start failed", err, slog.String("name", next.Name))
 		return
 	}
+	setAuditDetail(w, map[string]string{"kind": next.Kind, "name": next.Name, "node_id": req.NodeID, "move_id": m.ID})
 	res := rt.moveResource(m)
 	res.Method = plan.method
 	out.Move, out.Remaining = &res, len(pending)-1
