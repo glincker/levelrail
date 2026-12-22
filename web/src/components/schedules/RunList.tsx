@@ -28,12 +28,12 @@ export function RunList({ runs }: { runs: DayRun[] }) {
               <TruncatedText
                 as="span"
                 text={e.targets.join(', ')}
-                className="min-w-0 truncate"
+                className="min-w-0"
               />
               <TruncatedText
                 as="span"
                 text={e.label ?? ''}
-                className="ml-auto truncate text-muted-foreground"
+                className="ml-auto text-muted-foreground"
               />
             </div>
             {run.clashes.length > 0 ? (

@@ -167,9 +167,9 @@ export function FleetMap({
               variant={o.id === project ? 'secondary' : 'ghost'}
               aria-pressed={o.id === project}
               onClick={() => onProjectChange(o.id)}
-              className="max-w-full"
+              className="h-auto max-w-full whitespace-normal"
             >
-              <span className="truncate">{o.name}</span>
+              <span className="min-w-0 break-all">{o.name}</span>
               <span className="text-muted-foreground tabular-nums">
                 {o.total}
               </span>

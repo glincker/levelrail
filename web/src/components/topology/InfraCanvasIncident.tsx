@@ -61,7 +61,9 @@ export default function InfraCanvasIncident({ kind, name, variant }: Props) {
             className="size-3 shrink-0"
             aria-hidden="true"
           />
-          {variant === 'chip' ? <span className="truncate">{name}</span> : null}
+          {variant === 'chip' ? (
+            <span className="min-w-0 break-all">{name}</span>
+          ) : null}
           {open.length > 1 ? (
             <span aria-hidden="true">{open.length}</span>
           ) : null}

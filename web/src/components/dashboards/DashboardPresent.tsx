@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Dialog as PresentPrimitive } from '@base-ui/react/dialog'
 import {
   ArrowLeftGlassIcon,
   ArrowRightGlassIcon,
@@ -9,6 +8,7 @@ import {
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import {
@@ -123,91 +123,92 @@ export function PresentStage({
       : t('stage.rotating', { seconds })
 
   return (
-    <PresentPrimitive.Root
+    <Dialog
       open
       onOpenChange={(open) => {
         if (!open) onExit()
       }}
     >
-      <PresentPrimitive.Portal>
-        <PresentPrimitive.Popup
-          ref={popupRef}
-          initialFocus={popupRef}
-          onKeyDown={(e) => {
-            if (e.key === 'ArrowRight') step(1)
-            else if (e.key === 'ArrowLeft') step(-1)
+      <DialogContent
+        ref={popupRef}
+        initialFocus={popupRef}
+        size="fullscreen"
+        glass={false}
+        showCloseButton={false}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowRight') step(1)
+          else if (e.key === 'ArrowLeft') step(-1)
+        }}
+        className="bg-background p-6 sm:inset-0 sm:rounded-none sm:pb-6"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <DialogTitle className="min-w-0 break-words text-4xl font-semibold">
+            {current?.name}
+          </DialogTitle>
+          <div className="flex items-center gap-2">
+            <p role="status" className="text-sm text-muted-foreground">
+              {t('stage.position', {
+                current: (index % count) + 1,
+                total: count,
+              })}
+              {', '}
+              {status}
+            </p>
+            <Button
+              variant="outline"
+              size="icon-sm"
+              disabled={count < 2}
+              aria-label={t('stage.previous')}
+              onClick={() => step(-1)}
+            >
+              <ArrowLeftGlassIcon size="1.4em" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon-sm"
+              disabled={count < 2}
+              aria-label={t('stage.next')}
+              onClick={() => step(1)}
+            >
+              <ArrowRightGlassIcon size="1.4em" />
+            </Button>
+            {reduced ? null : (
+              <Button
+                variant="outline"
+                size="sm"
+                aria-pressed={held}
+                onClick={() => setHeld((v) => !v)}
+              >
+                {t('stage.pause')}
+              </Button>
+            )}
+            <Button variant="outline" size="sm" onClick={onExit}>
+              <XGlassIcon size="1.4em" data-icon="inline-start" />
+              {t('stage.exit')}
+            </Button>
+          </div>
+        </div>
+        <div
+          role="region"
+          aria-label={current?.name}
+          tabIndex={0}
+          onFocus={() => setFocused(true)}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false)
           }}
-          className="fixed inset-0 z-50 flex flex-col gap-4 bg-background p-6 text-foreground outline-none motion-safe:animate-in motion-safe:fade-in-0"
+          className="min-h-0 flex-1 overflow-y-auto rounded-lg p-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <PresentPrimitive.Title className="min-w-0 truncate text-4xl font-semibold">
-              {current?.name}
-            </PresentPrimitive.Title>
-            <div className="flex items-center gap-2">
-              <p role="status" className="text-sm text-muted-foreground">
-                {t('stage.position', {
-                  current: (index % count) + 1,
-                  total: count,
-                })}
-                {', '}
-                {status}
-              </p>
-              <Button
-                variant="outline"
-                size="icon-sm"
-                disabled={count < 2}
-                aria-label={t('stage.previous')}
-                onClick={() => step(-1)}
-              >
-                <ArrowLeftGlassIcon size="1.4em" />
-              </Button>
-              <Button
-                variant="outline"
-                size="icon-sm"
-                disabled={count < 2}
-                aria-label={t('stage.next')}
-                onClick={() => step(1)}
-              >
-                <ArrowRightGlassIcon size="1.4em" />
-              </Button>
-              {reduced ? null : (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  aria-pressed={held}
-                  onClick={() => setHeld((v) => !v)}
-                >
-                  {t('stage.pause')}
-                </Button>
-              )}
-              <Button variant="outline" size="sm" onClick={onExit}>
-                <XGlassIcon size="1.4em" data-icon="inline-start" />
-                {t('stage.exit')}
-              </Button>
+          {current ? (
+            <div
+              key={current.id}
+              className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-500"
+            >
+              <BoardPanel doc={current.doc} />
             </div>
-          </div>
-          <div
-            role="region"
-            aria-label={current?.name}
-            tabIndex={0}
-            onFocus={() => setFocused(true)}
-            onBlur={(e) => {
-              if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false)
-            }}
-            className="min-h-0 flex-1 overflow-y-auto rounded-lg p-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {current ? (
-              <div
-                key={current.id}
-                className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-500"
-              >
-                <BoardPanel doc={current.doc} />
-              </div>
-            ) : null}
-          </div>
-        </PresentPrimitive.Popup>
-      </PresentPrimitive.Portal>
-    </PresentPrimitive.Root>
+          ) : null}
+        </div>
+      </DialogContent>
+    </Dialog>
   )
 }
 

@@ -31,7 +31,7 @@ export function DayStrip({
           <div key={kind} data-lane={kind} className="flex items-center gap-2">
             <span className="flex w-5 shrink-0 items-center gap-1.5 text-xs sm:w-28">
               <Icon className="size-4 shrink-0" aria-hidden="true" />
-              <span className="hidden truncate sm:inline">
+              <span className="hidden min-w-0 break-words sm:inline">
                 {t(`kinds.${kind}`)}
               </span>
             </span>

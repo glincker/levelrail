@@ -149,7 +149,7 @@ export function FleetMapWidget() {
                             <TruncatedText
                               as="span"
                               text={s.name}
-                              className="max-w-40 truncate"
+                              className="max-w-40"
                             />
                             <span
                               className={
