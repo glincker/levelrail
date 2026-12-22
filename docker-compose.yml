@@ -16,6 +16,8 @@ services:
       # sign-in with `ssh -L 8080:127.0.0.1:8080 <host>`, or set
       # LEVELRAIL_HTTP_BIND=0.0.0.0 to expose it on all interfaces.
       APP_HTTP_ADDR: "${LEVELRAIL_HTTP_BIND:-127.0.0.1}:8080"
+      # Agent port stays private; set LEVELRAIL_AGENT_BIND=0.0.0.0 to add a second server.
+      APP_AGENT_ADDR: "${LEVELRAIL_AGENT_BIND:-127.0.0.1}:9443"
       # Optional: if something else already uses 80 or 443 (a NAS, another proxy),
       # uncomment these and forward 80 and 443 to the new ports.
       # APP_INGRESS_HTTP_ADDR: ":18080"
