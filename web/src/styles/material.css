@@ -15,11 +15,6 @@
     var(--glinr-specular), var(--glinr-glass-inner), var(--glinr-shadow-float);
 }
 
-.glass-ultrathin {
-  --glass-fill: var(--glinr-material-ultrathin);
-  --glass-blur: var(--glinr-blur-ultrathin);
-  --glass-sat: var(--glinr-saturate-ultrathin);
-}
 .glass-thin {
   --glass-fill: var(--glinr-material-thin);
   --glass-blur: var(--glinr-blur-thin);
@@ -34,11 +29,6 @@
   --glass-fill: var(--glinr-material-thick);
   --glass-blur: var(--glinr-blur-thick);
   --glass-sat: var(--glinr-saturate-thick);
-}
-.glass-tinted {
-  --glass-fill: var(--glinr-material-tinted);
-  --glass-blur: var(--glinr-blur-tinted);
-  --glass-sat: var(--glinr-saturate-tinted);
 }
 
 /* Without backdrop-filter the translucent fills would show content through, so keep them solid. */

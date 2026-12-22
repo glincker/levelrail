@@ -12,6 +12,10 @@
 /* Test-only class names must not reach the shipped sheet. */
 @source not './**/*.test.{ts,tsx}';
 @source not './test';
+/* Token names in the JSON would otherwise ship as unused utilities. */
+@source not './styles/tokens';
+/* Plain words in code that Tailwind reads as utilities; none is used as a class. */
+@source not inline('transition shadow transform blur filter ring outline container !running !paused');
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant look-glass (html:not([data-look='restrained']) &);
@@ -75,11 +79,6 @@
   --input: oklch(0.922 0 0);
   --ring: oklch(0.516 0.095 227);
   --brand-link: var(--brand-accent);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
   --chart-series-1: oklch(0.52 0.12 215);
   --chart-series-2: oklch(0.63 0.15 75);
   --chart-series-3: oklch(0.6 0.15 150);
@@ -91,13 +90,6 @@
   --radius: var(--glinr-radius);
   --sidebar: color-mix(in oklab, var(--brand-accent) 4%, oklch(0.965 0 0));
   --sidebar-raised: color-mix(in oklab, var(--background) 70%, var(--sidebar));
-  --sidebar-hue-overview: oklch(0.5 0.09 220);
-  --sidebar-hue-build: oklch(0.52 0.1 255);
-  --sidebar-hue-data: oklch(0.5 0.09 150);
-  --sidebar-hue-network: oklch(0.52 0.1 295);
-  --sidebar-hue-fleet: oklch(0.5 0.08 70);
-  --sidebar-hue-security: oklch(0.52 0.1 12);
-  --sidebar-hue-ai: oklch(0.5 0.08 190);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
@@ -157,18 +149,6 @@ body {
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
   --color-sidebar-raised: var(--sidebar-raised);
-  --color-sidebar-hue-overview: var(--sidebar-hue-overview);
-  --color-sidebar-hue-build: var(--sidebar-hue-build);
-  --color-sidebar-hue-data: var(--sidebar-hue-data);
-  --color-sidebar-hue-network: var(--sidebar-hue-network);
-  --color-sidebar-hue-fleet: var(--sidebar-hue-fleet);
-  --color-sidebar-hue-security: var(--sidebar-hue-security);
-  --color-sidebar-hue-ai: var(--sidebar-hue-ai);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-brand: var(--brand-link);
   --color-input: var(--input);
@@ -222,11 +202,6 @@ body {
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.716 0.123 224);
   --brand-link: var(--brand-accent-dark);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
   --chart-series-1: oklch(0.78 0.12 215);
   --chart-series-2: oklch(0.8 0.15 80);
   --chart-series-3: oklch(0.75 0.15 150);
@@ -241,13 +216,6 @@ body {
     var(--sidebar-foreground) 6%,
     var(--sidebar)
   );
-  --sidebar-hue-overview: oklch(0.78 0.09 220);
-  --sidebar-hue-build: oklch(0.76 0.1 255);
-  --sidebar-hue-data: oklch(0.78 0.09 150);
-  --sidebar-hue-network: oklch(0.76 0.1 295);
-  --sidebar-hue-fleet: oklch(0.8 0.09 75);
-  --sidebar-hue-security: oklch(0.76 0.1 12);
-  --sidebar-hue-ai: oklch(0.8 0.08 190);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: var(--brand-accent-dark);
   --sidebar-primary-foreground: oklch(0.985 0 0);
@@ -273,12 +241,6 @@ body {
   --sidebar-ring: var(--brand-accent-dark);
 }
 
-/* Brand banner is a fixed dark panel in both themes. */
-:root {
-  --banner-bg: oklch(0 0 0);
-  --banner-fg: oklch(0.85 0.004 285);
-  --banner-strong: oklch(1 0 0);
-}
 
 /* Kit tokens. Tones: success, warning, danger, info, accent, neutral, each with
    fg (text/icon), soft (tinted surface), border, solid (dots, bars).
@@ -348,9 +310,6 @@ body {
   --color-tone-info-soft: var(--tone-info-soft);
   --color-tone-info-border: var(--tone-info-border);
   --color-tone-info-solid: var(--tone-info-solid);
-  --color-banner: var(--banner-bg);
-  --color-banner-fg: var(--banner-fg);
-  --color-banner-strong: var(--banner-strong);
   --color-tone-accent: var(--tone-accent-fg);
   --color-tone-accent-soft: var(--tone-accent-soft);
   --color-tone-accent-border: var(--tone-accent-border);
