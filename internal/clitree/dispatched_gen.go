@@ -666,6 +666,7 @@ var DispatchedVerbs = []string{
 	"moves",
 	"nameservers",
 	"namespaces",
+	"nas",
 	"netlify",
 	"network",
 	"network-shares",

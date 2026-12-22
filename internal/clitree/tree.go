@@ -421,6 +421,7 @@ var Tree = map[string]*Node{
 	"registry-credentials": {Subs: map[string]*Node{"test-new": nil, "test-dockerhub": nil, "test-preset": nil, "list": nil, "get": nil, "create": nil, "update": nil, "delete": nil, "test": nil, "repositories": nil, "tags": nil, "status": nil, "limits": nil}},
 	"private-networks":     {Subs: map[string]*Node{"list": nil, "map": nil, "create": nil, "set": nil, "delete": nil, "allow": nil, "deny": nil, "apply": nil}},
 	"network-shares":       {Subs: map[string]*Node{"discover": nil, "list": nil, "get": nil, "create": nil, "update": nil, "delete": nil, "test": nil}},
+	"nas":                  {Subs: map[string]*Node{"list": nil, "set": nil, "health": nil, "delete": nil}},
 	"registry": {Subs: map[string]*Node{"dockerhub-search": nil, "dockerhub-tags": nil,
 		"status": nil, "enable": nil, "disable": nil, "repositories": nil, "tags": nil,
 		"credentials":        {Subs: map[string]*Node{"list": nil, "vendors": nil, "add": nil, "test": nil, "delete": nil}},

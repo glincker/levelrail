@@ -1,0 +1,107 @@
+{
+  "title": "NAS",
+  "description": "Zustand, Freigaben und Backups.",
+  "connectNas": "NAS verbinden",
+  "hosts": "NAS-Hosts",
+  "empty": "Noch kein NAS. Verbinde eines oder füge eine Netzwerkfreigabe hinzu.",
+  "notConnected": "Zustand unbekannt. Verbinde SNMPv3, um ihn zu lesen.",
+  "notLoaded": "Konnte nicht geladen werden.",
+  "checking": "NAS wird gelesen...",
+  "checkedAt": "Gelesen um {{time}}",
+  "refresh": "Aktualisieren",
+  "edit": "Bearbeiten",
+  "readHealth": "Zustand lesen",
+  "openDsm": "DSM öffnen",
+  "cancel": "Abbrechen",
+  "problems": "Gemeldete Probleme",
+  "level": {
+    "ok": "In Ordnung",
+    "unknown": "Unbekannt",
+    "warning": "Warnung",
+    "critical": "Kritisch"
+  },
+  "verdict": {
+    "ok": "Alle gemeldeten Teile sind normal.",
+    "unknown": "Der Zustand ist unbekannt. Gehe nicht davon aus, dass alles gut ist.",
+    "warning": "Etwas braucht Aufmerksamkeit.",
+    "critical": "Jetzt handeln: Daten sind gefährdet."
+  },
+  "redundancy": {
+    "title": "Ein Laufwerk, keine Redundanz.",
+    "body": "Fällt es aus, sind die Daten verloren. Halte eine Kopie auf einem anderen Gerät."
+  },
+  "partition": {
+    "title": "{{disk}}: Systempartition fehlgeschlagen.",
+    "body": "Jetzt sichern, dann das Laufwerk in DSM reparieren oder ersetzen."
+  },
+  "disks": {
+    "title": "Laufwerke ({{count}})",
+    "none": "Das NAS hat keine Laufwerksdaten geliefert.",
+    "health": "Gesundheit {{value}}"
+  },
+  "volumes": {
+    "title": "Volumes",
+    "none": "Das NAS hat keine Volume-Daten geliefert.",
+    "free": "{{free}} frei von {{total}}",
+    "sizeUnknown": "Größe unbekannt",
+    "used": "{{name}} zu {{percent}}% belegt"
+  },
+  "shares": {
+    "title": "Freigaben in Levelrail",
+    "none": "Für diesen Host sind keine Freigaben registriert.",
+    "manage": "Verwalten"
+  },
+  "backups": {
+    "title": "Backups auf diesem NAS",
+    "none": "Kein Backup-Ziel nutzt dieses NAS.",
+    "manage": "Verwalten"
+  },
+  "connect": {
+    "title": "NAS-Zustand lesen",
+    "subtitle": "SNMPv3, nur lesend. Keine DSM-Anmeldung nötig.",
+    "host": "Host",
+    "port": "UDP-Port",
+    "username": "SNMP-Benutzer",
+    "auth_password": "Authentifizierungspasswort",
+    "auth_protocol": "Authentifizierungsprotokoll",
+    "priv_password": "Verschlüsselungspasswort",
+    "priv_protocol": "Verschlüsselungsprotokoll",
+    "steps": "In DSM: Systemsteuerung, Terminal & SNMP, SNMP, SNMPv3 aktivieren.",
+    "save": "Speichern",
+    "saving": "Speichert..."
+  },
+  "remove": {
+    "action": "Trennen",
+    "title": "Dieses NAS nicht mehr lesen?",
+    "body": "Gespeicherte SNMP-Passwörter werden gelöscht. Freigaben und Backups bleiben."
+  },
+  "state": {
+    "normal": "Normal",
+    "initialized": "Initialisiert",
+    "not_initialized": "Nicht initialisiert",
+    "system_partition_failed": "Systempartition fehlgeschlagen",
+    "crashed": "Abgestürzt",
+    "warning": "Warnung",
+    "critical": "Kritisch",
+    "failing": "Fällt aus",
+    "unknown": "Unbekannt",
+    "repairing": "Wird repariert",
+    "migrating": "Wird migriert",
+    "expanding": "Wird erweitert",
+    "deleting": "Wird gelöscht",
+    "creating": "Wird erstellt",
+    "syncing": "Synchronisiert",
+    "parity_checking": "Paritätsprüfung",
+    "assembling": "Wird zusammengesetzt",
+    "canceling": "Wird abgebrochen",
+    "degraded": "Eingeschränkt",
+    "data_scrubbing": "Datenbereinigung",
+    "deploying": "Wird bereitgestellt",
+    "undeploying": "Wird entfernt",
+    "mounting_cache": "Cache wird eingebunden",
+    "unmounting_cache": "Cache wird ausgehängt",
+    "expanding_unfinished_shr": "Erweiterung unvollständig",
+    "converting_shr_to_pool": "Umwandlung in Pool",
+    "migrating_shr": "Wird migriert"
+  }
+}

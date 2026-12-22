@@ -90,6 +90,7 @@ import (
 	"github.com/glincker/levelrail/internal/hostpressure"
 	"github.com/glincker/levelrail/internal/imagesig"
 	"github.com/glincker/levelrail/internal/imageupdate"
+	"github.com/glincker/levelrail/internal/nas/synology"
 	"github.com/glincker/levelrail/internal/nodefailure"
 	"github.com/glincker/levelrail/internal/nodeinsight"
 	"github.com/glincker/levelrail/internal/nodemaint"
@@ -705,9 +706,11 @@ type Router struct {
 	hostFirewallSSHPorts         []int
 	exposure                     *exposure.Manager // nil is valid: /api/v1/firewall/exposure returns 501, see WithExposure
 	exposureStore                ExposureStore
-	exposureMu                   sync.Mutex            // orders trial, keep, confirm and remove on stored restrictions
-	lanProbes                    lanProbeCache         // recent open-network preview probes
-	nasScanBusy                  atomic.Bool           // one network scan at a time
+	exposureMu                   sync.Mutex    // orders trial, keep, confirm and remove on stored restrictions
+	lanProbes                    lanProbeCache // recent open-network preview probes
+	nasScanBusy                  atomic.Bool   // one network scan at a time
+	nasSNMP                      NASSNMPStore
+	nasDial                      synology.Dialer       // nil means a real SNMPv3 session
 	privateNetworks              *PrivateNetworkConfig // nil is valid: /api/v1/private-networks returns 501, see WithPrivateNetworks
 	dbAccess                     DatabaseAccessStore   // nil is valid: database users, temporary credentials and network controls return 501, see WithDatabaseAccess
 	dbRotationStore              dbrotate.Store        // nil is valid: database password rotation routes return 501, see WithDatabasePasswordRotation
@@ -1218,6 +1221,7 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 		backupTargets:               s,
 		registryCredentials:         s,
 		networkShares:               s,
+		nasSNMP:                     s,
 		firewallRules:               s,
 		appStreams:                  s,
 		firewallRequiredPorts:       firewall.DefaultRequiredPorts,

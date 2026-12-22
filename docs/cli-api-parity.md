@@ -2,7 +2,7 @@
 
 # CLI and API parity
 
-245 of 3171 API routes have no CLI verb that names their path. Call any of them with the raw verb: `levelrail-cli api <path>` (add `-X POST` and `-f key=value` or `--input` where the route needs a body).
+245 of 3175 API routes have no CLI verb that names their path. Call any of them with the raw verb: `levelrail-cli api <path>` (add `-X POST` and `-f key=value` or `--input` where the route needs a body).
 
 The count is matched by path literals in the CLI sources, so it can over-report routes the CLI builds dynamically. A ratchet test fails when the count grows.
 

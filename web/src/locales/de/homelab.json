@@ -1,0 +1,155 @@
+{
+  "title": "Homelab",
+  "description": "Ihre Server, NAS, Netzwerk und Backups.",
+  "health": "Gesamtzustand",
+  "checking": "Wird geprüft...",
+  "partial": "Einige Daten wurden nicht geladen.",
+  "verdict": {
+    "critical": "Jetzt handeln",
+    "warning": "Prüfen",
+    "unknown": "Zu wenig Daten",
+    "ok": "Alles in Ordnung"
+  },
+  "counts": {
+    "critical_one": "{{count}} kritisch",
+    "critical_other": "{{count}} kritisch",
+    "warning_one": "{{count}} Warnung",
+    "warning_other": "{{count}} Warnungen"
+  },
+  "group": {
+    "nas": "NAS",
+    "servers": "Server",
+    "network": "Netzwerk"
+  },
+  "level": {
+    "ok": "Gesund",
+    "unknown": "Unbekannt",
+    "warning": "Warnung",
+    "critical": "Kritisch"
+  },
+  "attention": "Braucht Aufmerksamkeit",
+  "nothing": "Derzeit ist nichts zu tun.",
+  "add": {
+    "server": "Server hinzufügen",
+    "nas": "NAS hinzufügen",
+    "share": "Freigabe hinzufügen",
+    "target": "Backup-Ziel hinzufügen"
+  },
+  "problem": {
+    "systemPartition": {
+      "title": "{{disk}}: Systempartition fehlerhaft",
+      "hint": "Jetzt sichern, dann das Laufwerk reparieren oder ersetzen",
+      "fix": "NAS reparieren"
+    },
+    "disk": {
+      "title": "{{disk}}: {{status}}",
+      "hint": "Das Laufwerk meldet einen Fehler",
+      "fix": "Laufwerk prüfen"
+    },
+    "volume": {
+      "title": "{{volume}} ist zu {{percent}}% voll",
+      "hint": "Speicher freigeben oder erweitern",
+      "fix": "NAS öffnen"
+    },
+    "noRedundancy": {
+      "title": "Ein Laufwerk, keine Redundanz",
+      "hint": "Bei Laufwerksausfall sind die Daten verloren",
+      "fix": "Backup-Ziel hinzufügen"
+    },
+    "nasReported": {
+      "title": "{{detail}}",
+      "hint": "Vom NAS gemeldet",
+      "fix": "NAS öffnen"
+    },
+    "unreachable": {
+      "title": "Zustand des NAS nicht lesbar",
+      "hint": "Strom, Netzwerk und SNMP prüfen",
+      "fix": "Verbindung prüfen"
+    },
+    "notMonitored": {
+      "title": "NAS wird nicht überwacht",
+      "hint": "Sein Zustand ist unbekannt",
+      "fix": "SNMPv3 verbinden"
+    },
+    "serverOffline": {
+      "title": "Server ist offline",
+      "hint": "Strom und Netzwerk prüfen",
+      "fix": "Server öffnen"
+    },
+    "serverCordoned": {
+      "title": "Server nimmt keine neuen Apps an",
+      "hint": "Er ist gesperrt",
+      "fix": "Server öffnen"
+    },
+    "serverPending": {
+      "title": "Beitritt des Servers nicht abgeschlossen",
+      "hint": "Einrichtung abschließen",
+      "fix": "Einrichtung abschließen"
+    },
+    "deviceOffline": {
+      "title": "Gerät ist offline",
+      "hint": "Strom und Verkabelung prüfen",
+      "fix": "Admin-Seite öffnen"
+    },
+    "backupFailing": {
+      "title": "Fehlgeschlagene Backups: {{count}}",
+      "hint": "Der letzte Lauf war nicht erfolgreich",
+      "fix": "Backups reparieren"
+    },
+    "backupNever": {
+      "title": "Nie ausgeführte Backups: {{count}}",
+      "hint": "Einmal ausführen, um die Funktion zu belegen",
+      "fix": "Backups ausführen"
+    },
+    "backupUnprotected": {
+      "title": "Ungeschützte Daten: {{count}}",
+      "hint": "Kein Backup-Zeitplan",
+      "fix": "Schützen"
+    }
+  },
+  "noReading": "Kein Messwert",
+  "bays": "Laufwerksschächte",
+  "used": "{{percent}}% belegt",
+  "usedLabel": "{{name}} belegt",
+  "openNas": "NAS öffnen",
+  "connectSnmp": "SNMPv3 verbinden",
+  "server": {
+    "online": "Online",
+    "offline": "Offline",
+    "cordoned": "Gesperrt",
+    "pending": "Ausstehend"
+  },
+  "meter": {
+    "cpu": "CPU",
+    "memory": "Speicher",
+    "disk": "Datenträger"
+  },
+  "noData": "Keine Daten",
+  "backups": "Backups",
+  "targets_one": "{{count}} Ziel",
+  "targets_other": "{{count}} Ziele",
+  "notLoaded": "Konnte nicht geladen werden.",
+  "noBackups": "Noch nichts zu sichern.",
+  "protected": "geschützt",
+  "backup": {
+    "failing": "Fehlgeschlagen: {{count}}",
+    "neverRan": "Nie ausgeführt: {{count}}",
+    "unprotected": "Ungeschützt: {{count}}",
+    "unverified": "Wiederherstellung ungetestet: {{count}}"
+  },
+  "lastSuccess": "Letztes erfolgreiches Backup",
+  "openBackups": "Backups öffnen",
+  "demo": "Demodaten",
+  "noNetwork": "Die Überwachung von Netzwerkgeräten ist noch nicht verfügbar.",
+  "online": "Online",
+  "offline": "Offline",
+  "kind": {
+    "router": "Router",
+    "switch": "Switch",
+    "accessPoint": "Access Point",
+    "iot": "IoT"
+  },
+  "openFirewall": "Server-Firewall",
+  "noNas": "Noch kein NAS.",
+  "noServers": "Noch keine Server."
+}

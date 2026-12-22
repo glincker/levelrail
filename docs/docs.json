@@ -402,6 +402,7 @@
               "builtin-object-storage",
               "asset-buckets",
               "network-shares",
+              "synology",
               "log-explorer",
               "log-search-syntax",
               "custom-dashboards",

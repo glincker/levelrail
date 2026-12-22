@@ -295,6 +295,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runRegistries(prog, args[1:], stdout, stderr, lookupEnv)
 	case "registry-credentials":
 		return runRegistryCredentials(prog, args[1:], stdout, stderr, lookupEnv)
+	case "nas":
+		return runNAS(prog, args[1:], stdout, stderr, lookupEnv)
 	case "network-shares":
 		return runNetworkShares(prog, args[1:], stdout, stderr, lookupEnv)
 	case "private-networks":
@@ -689,6 +691,7 @@ Usage:
   %[1]s registries dockerhub tags <image> [flags]   browse Docker Hub tags with size, update time and pull limit
   %[1]s registry-credentials list|get|create|update|delete [flags]   manage private container registry pull credentials
   %[1]s network-shares discover|list|get|create|update|delete|test   manage NFS/CIFS shares, find NAS hosts
+  %[1]s nas list|set|health|delete [flags]                      NAS disk and volume health over SNMPv3
   %[1]s private-networks list|map|create|set|delete|allow|deny|apply [flags]    private networks and app to app allow rules
   %[1]s firewall list|allow|deny|delete [flags]                 manage declarative host firewall rules
   %[1]s security posture|host|sessions|policy                   security score, sessions and devices, security policy

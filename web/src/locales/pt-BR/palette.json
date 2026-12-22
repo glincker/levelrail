@@ -135,6 +135,8 @@
       "nav-backups": "Agendamentos de backup e pontos de restauração dos seus dados.",
       "nav-launch": "Abra seus apps com um toque.",
       "nav-assets": "Envie arquivos para o seu próprio bucket, copie URLs e veja quanto custa.",
+      "nav-homelab": "Servidores, NAS, rede e backups de casa, problemas primeiro.",
+      "nav-nas": "Saúde dos discos do NAS, compartilhamentos e backups.",
       "nav-pages": "Publique sites estáticos: solte uma pasta, reverta, defina domínios e rotas.",
       "nav-domains": "Domínios, certificados e roteamento dos seus apps.",
       "nav-dns": "Zonas e registros DNS.",

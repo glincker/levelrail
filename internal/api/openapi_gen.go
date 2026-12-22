@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3171 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3175 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2337,6 +2337,10 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PATCH", Path: "/api/v1/monitors/{id}", Ability: "AbilityWrite", Group: "Other", Handler: "handleUpdateMonitorLink", Description: "Change a monitor's status page link, or pause and resume it with the enabled flag."},
 	{Method: "GET", Path: "/api/v1/monitors/{id}/results", Ability: "AbilityRead", Group: "Other", Handler: "handleMonitorResults", Description: "Recent raw results and hourly rollups for a monitor (window and limit query parameters)."},
 	{Method: "POST", Path: "/api/v1/monitors/{id}/rotate-token", Ability: "AbilityWrite", Group: "Other", Handler: "handleRotateHeartbeat", Description: "Replace a heartbeat monitor's secret ping URL; the old one stops working at once and the new one is shown once."},
+	{Method: "DELETE", Path: "/api/v1/nas/snmp", Ability: "AbilityRoot", Group: "Other", Handler: "handleDeleteNASSNMP", Description: "Stops monitoring a host and removes its stored passwords."},
+	{Method: "GET", Path: "/api/v1/nas/snmp", Ability: "AbilityRead", Group: "Other", Handler: "handleListNASSNMP", Description: "Lists NAS hosts monitored over SNMPv3, never their passwords."},
+	{Method: "PUT", Path: "/api/v1/nas/snmp", Ability: "AbilityRoot", Group: "Other", Handler: "handleSaveNASSNMP", Description: "Adds or updates a host's SNMPv3 monitoring; blank passwords keep the stored ones."},
+	{Method: "GET", Path: "/api/v1/nas/snmp/health", Ability: "AbilityRead", Group: "Other", Handler: "handleNASHealth", Description: "Reads a NAS's disk, volume and temperature health now."},
 	{Method: "GET", Path: "/api/v1/network-shares", Ability: "AbilityRead", Group: "Other", Handler: "handleListNetworkShares", Description: "Network shares (network_shares.go): an NFS/CIFS export mountable as a Docker local-driver volume. Same ability tiers as registry credentials just above: POST/PUT/DELETE handle a live CIFS password, test is a read-only reachability dial."},
 	{Method: "POST", Path: "/api/v1/network-shares", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleCreateNetworkShare", Description: ""},
 	{Method: "GET", Path: "/api/v1/network-shares/discover", Ability: "AbilityRoot", Group: "Other", Handler: "handleNASDiscoverPlan", Description: "Reports which private subnets a network scan would cover."},

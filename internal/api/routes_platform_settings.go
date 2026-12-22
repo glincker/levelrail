@@ -252,6 +252,16 @@ func (rt *Router) registerSettingsRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/v1/network-shares/{id}", rt.requireAbility(AbilityWriteSensitive, rt.handleUpdateNetworkShare))
 	mux.HandleFunc("DELETE /api/v1/network-shares/{id}", rt.requireAbility(AbilityWriteSensitive, rt.handleDeleteNetworkShare))
 	mux.HandleFunc("POST /api/v1/network-shares/{id}/test", rt.requireAbility(AbilityRead, rt.handleTestNetworkShare))
+	// NAS health over SNMPv3 (nas_snmp.go). Root for changes: they point the control plane at an address and take live passwords.
+
+	// Lists NAS hosts monitored over SNMPv3, never their passwords.
+	mux.HandleFunc("GET /api/v1/nas/snmp", rt.requireAbility(AbilityRead, rt.handleListNASSNMP))
+	// Adds or updates a host's SNMPv3 monitoring; blank passwords keep the stored ones.
+	mux.HandleFunc("PUT /api/v1/nas/snmp", rt.requireAbility(AbilityRoot, rt.handleSaveNASSNMP))
+	// Stops monitoring a host and removes its stored passwords.
+	mux.HandleFunc("DELETE /api/v1/nas/snmp", rt.requireAbility(AbilityRoot, rt.handleDeleteNASSNMP))
+	// Reads a NAS's disk, volume and temperature health now.
+	mux.HandleFunc("GET /api/v1/nas/snmp/health", rt.requireAbility(AbilityRead, rt.handleNASHealth))
 	// Network shares attached to an app (app_shares.go), with the last mount status.
 	mux.HandleFunc("GET /api/v1/apps/{name}/shares", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListAppShares))
 	// Replace the app's attached shares. Sensitive: shares are instance-wide and may carry a password.

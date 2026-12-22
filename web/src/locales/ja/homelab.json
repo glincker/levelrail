@@ -1,0 +1,155 @@
+{
+  "title": "Homelab",
+  "description": "サーバー、NAS、ネットワーク、バックアップ。",
+  "health": "全体の状態",
+  "checking": "確認中...",
+  "partial": "一部のデータを読み込めませんでした。",
+  "verdict": {
+    "critical": "今すぐ対応",
+    "warning": "要確認",
+    "unknown": "データ不足",
+    "ok": "すべて正常"
+  },
+  "counts": {
+    "critical_one": "重大 {{count}} 件",
+    "critical_other": "重大 {{count}} 件",
+    "warning_one": "警告 {{count}} 件",
+    "warning_other": "警告 {{count}} 件"
+  },
+  "group": {
+    "nas": "NAS",
+    "servers": "サーバー",
+    "network": "ネットワーク"
+  },
+  "level": {
+    "ok": "正常",
+    "unknown": "不明",
+    "warning": "警告",
+    "critical": "重大"
+  },
+  "attention": "対応が必要",
+  "nothing": "現在対応が必要な項目はありません。",
+  "add": {
+    "server": "サーバーを追加",
+    "nas": "NAS を追加",
+    "share": "共有を追加",
+    "target": "バックアップ先を追加"
+  },
+  "problem": {
+    "systemPartition": {
+      "title": "{{disk}}: システムパーティション障害",
+      "hint": "今すぐバックアップし、ドライブを修復または交換してください",
+      "fix": "NAS を修復"
+    },
+    "disk": {
+      "title": "{{disk}}: {{status}}",
+      "hint": "ドライブが障害を報告しています",
+      "fix": "ドライブを確認"
+    },
+    "volume": {
+      "title": "{{volume}} の使用率は {{percent}}% です",
+      "hint": "空き容量を確保するか容量を追加してください",
+      "fix": "NAS を開く"
+    },
+    "noRedundancy": {
+      "title": "ドライブ1台、冗長性なし",
+      "hint": "ドライブが故障するとデータが失われます",
+      "fix": "バックアップ先を追加"
+    },
+    "nasReported": {
+      "title": "{{detail}}",
+      "hint": "NAS からの報告",
+      "fix": "NAS を開く"
+    },
+    "unreachable": {
+      "title": "NAS の状態を読み取れません",
+      "hint": "電源、ネットワーク、SNMP を確認してください",
+      "fix": "接続を確認"
+    },
+    "notMonitored": {
+      "title": "NAS は監視されていません",
+      "hint": "状態は不明です",
+      "fix": "SNMPv3 を接続"
+    },
+    "serverOffline": {
+      "title": "サーバーがオフラインです",
+      "hint": "電源とネットワークを確認してください",
+      "fix": "サーバーを開く"
+    },
+    "serverCordoned": {
+      "title": "サーバーは新しいアプリを受け付けません",
+      "hint": "隔離 (cordon) されています",
+      "fix": "サーバーを開く"
+    },
+    "serverPending": {
+      "title": "サーバーの参加が完了していません",
+      "hint": "セットアップを完了してください",
+      "fix": "セットアップを完了"
+    },
+    "deviceOffline": {
+      "title": "デバイスがオフラインです",
+      "hint": "電源と配線を確認してください",
+      "fix": "管理画面を開く"
+    },
+    "backupFailing": {
+      "title": "失敗しているバックアップ: {{count}}",
+      "hint": "直近の実行が成功していません",
+      "fix": "バックアップを修正"
+    },
+    "backupNever": {
+      "title": "未実行のバックアップ: {{count}}",
+      "hint": "一度実行して動作を確認してください",
+      "fix": "バックアップを実行"
+    },
+    "backupUnprotected": {
+      "title": "未保護のデータ: {{count}}",
+      "hint": "バックアップのスケジュールがありません",
+      "fix": "保護する"
+    }
+  },
+  "noReading": "測定値なし",
+  "bays": "ドライブベイ",
+  "used": "{{percent}}% 使用中",
+  "usedLabel": "{{name}} の使用量",
+  "openNas": "NAS を開く",
+  "connectSnmp": "SNMPv3 を接続",
+  "server": {
+    "online": "オンライン",
+    "offline": "オフライン",
+    "cordoned": "隔離中",
+    "pending": "保留中"
+  },
+  "meter": {
+    "cpu": "CPU",
+    "memory": "メモリ",
+    "disk": "ディスク"
+  },
+  "noData": "データなし",
+  "backups": "バックアップ",
+  "targets_one": "保存先 {{count}} 件",
+  "targets_other": "保存先 {{count}} 件",
+  "notLoaded": "読み込めませんでした。",
+  "noBackups": "バックアップ対象はまだありません。",
+  "protected": "保護済み",
+  "backup": {
+    "failing": "失敗: {{count}}",
+    "neverRan": "未実行: {{count}}",
+    "unprotected": "未保護: {{count}}",
+    "unverified": "復元テスト未実施: {{count}}"
+  },
+  "lastSuccess": "最後に成功したバックアップ",
+  "openBackups": "バックアップを開く",
+  "demo": "デモデータ",
+  "noNetwork": "ネットワーク機器の監視はまだ利用できません。",
+  "online": "オンライン",
+  "offline": "オフライン",
+  "kind": {
+    "router": "ルーター",
+    "switch": "スイッチ",
+    "accessPoint": "アクセスポイント",
+    "iot": "IoT"
+  },
+  "openFirewall": "サーバーのファイアウォール",
+  "noNas": "NAS はまだありません。",
+  "noServers": "サーバーはまだありません。"
+}

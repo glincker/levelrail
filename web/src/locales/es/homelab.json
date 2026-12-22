@@ -1,0 +1,155 @@
+{
+  "title": "Homelab",
+  "description": "Tus servidores, NAS, red y copias de seguridad.",
+  "health": "Estado general",
+  "checking": "Comprobando...",
+  "partial": "Algunos datos no se cargaron.",
+  "verdict": {
+    "critical": "Actúa ahora",
+    "warning": "Revisar",
+    "unknown": "Faltan datos",
+    "ok": "Todo bien"
+  },
+  "counts": {
+    "critical_one": "{{count}} crítico",
+    "critical_other": "{{count}} críticos",
+    "warning_one": "{{count}} aviso",
+    "warning_other": "{{count}} avisos"
+  },
+  "group": {
+    "nas": "NAS",
+    "servers": "Servidores",
+    "network": "Red"
+  },
+  "level": {
+    "ok": "Correcto",
+    "unknown": "Desconocido",
+    "warning": "Aviso",
+    "critical": "Crítico"
+  },
+  "attention": "Requiere atención",
+  "nothing": "No hay nada pendiente ahora.",
+  "add": {
+    "server": "Añadir servidor",
+    "nas": "Añadir NAS",
+    "share": "Añadir recurso compartido",
+    "target": "Añadir destino de copia"
+  },
+  "problem": {
+    "systemPartition": {
+      "title": "{{disk}}: fallo en la partición del sistema",
+      "hint": "Haz una copia ya y repara o sustituye el disco",
+      "fix": "Reparar NAS"
+    },
+    "disk": {
+      "title": "{{disk}}: {{status}}",
+      "hint": "El disco informa de un fallo",
+      "fix": "Revisar disco"
+    },
+    "volume": {
+      "title": "{{volume}} está al {{percent}}%",
+      "hint": "Libera espacio o amplía la capacidad",
+      "fix": "Abrir NAS"
+    },
+    "noRedundancy": {
+      "title": "Un solo disco, sin redundancia",
+      "hint": "Si el disco falla se pierden los datos",
+      "fix": "Añadir destino de copia"
+    },
+    "nasReported": {
+      "title": "{{detail}}",
+      "hint": "Informado por el NAS",
+      "fix": "Abrir NAS"
+    },
+    "unreachable": {
+      "title": "No se pudo leer el estado del NAS",
+      "hint": "Revisa alimentación, red y SNMP",
+      "fix": "Revisar conexión"
+    },
+    "notMonitored": {
+      "title": "El NAS no está monitorizado",
+      "hint": "Su estado es desconocido",
+      "fix": "Conectar SNMPv3"
+    },
+    "serverOffline": {
+      "title": "Servidor sin conexión",
+      "hint": "Revisa alimentación y red",
+      "fix": "Abrir servidor"
+    },
+    "serverCordoned": {
+      "title": "El servidor no acepta apps nuevas",
+      "hint": "Está acordonado",
+      "fix": "Abrir servidor"
+    },
+    "serverPending": {
+      "title": "El servidor no terminó de unirse",
+      "hint": "Termina la configuración",
+      "fix": "Terminar configuración"
+    },
+    "deviceOffline": {
+      "title": "Dispositivo sin conexión",
+      "hint": "Revisa alimentación y cableado",
+      "fix": "Abrir página de administración"
+    },
+    "backupFailing": {
+      "title": "Copias con fallos: {{count}}",
+      "hint": "La última ejecución no terminó bien",
+      "fix": "Arreglar copias"
+    },
+    "backupNever": {
+      "title": "Copias nunca ejecutadas: {{count}}",
+      "hint": "Ejecuta una para comprobar que funciona",
+      "fix": "Ejecutar copias"
+    },
+    "backupUnprotected": {
+      "title": "Datos sin proteger: {{count}}",
+      "hint": "Sin programación de copias",
+      "fix": "Proteger"
+    }
+  },
+  "noReading": "Sin lectura",
+  "bays": "Bahías de disco",
+  "used": "{{percent}}% usado",
+  "usedLabel": "{{name}} usado",
+  "openNas": "Abrir NAS",
+  "connectSnmp": "Conectar SNMPv3",
+  "server": {
+    "online": "En línea",
+    "offline": "Sin conexión",
+    "cordoned": "Acordonado",
+    "pending": "Pendiente"
+  },
+  "meter": {
+    "cpu": "CPU",
+    "memory": "Memoria",
+    "disk": "Disco"
+  },
+  "noData": "Sin datos",
+  "backups": "Copias de seguridad",
+  "targets_one": "{{count}} destino",
+  "targets_other": "{{count}} destinos",
+  "notLoaded": "No se pudo cargar.",
+  "noBackups": "Aún no hay nada que copiar.",
+  "protected": "protegidos",
+  "backup": {
+    "failing": "Con fallos: {{count}}",
+    "neverRan": "Nunca ejecutadas: {{count}}",
+    "unprotected": "Sin proteger: {{count}}",
+    "unverified": "Restauración sin probar: {{count}}"
+  },
+  "lastSuccess": "Última copia correcta",
+  "openBackups": "Abrir copias",
+  "demo": "Datos de demostración",
+  "noNetwork": "La monitorización de dispositivos de red aún no está disponible.",
+  "online": "En línea",
+  "offline": "Sin conexión",
+  "kind": {
+    "router": "Router",
+    "switch": "Conmutador",
+    "accessPoint": "Punto de acceso",
+    "iot": "IoT"
+  },
+  "openFirewall": "Cortafuegos del servidor",
+  "noNas": "Aún no hay NAS.",
+  "noServers": "Aún no hay servidores."
+}

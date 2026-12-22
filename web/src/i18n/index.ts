@@ -169,6 +169,8 @@ export const NAMESPACES = [
   'archives',
   'jobs',
   'network',
+  'nas',
+  'homelab',
   'fixit',
   'envEditor',
   'envContract',

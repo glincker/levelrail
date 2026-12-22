@@ -1,0 +1,155 @@
+{
+  "title": "Homelab",
+  "description": "Seus servidores, NAS, rede e backups.",
+  "health": "Saúde geral",
+  "checking": "Verificando...",
+  "partial": "Alguns dados não foram carregados.",
+  "verdict": {
+    "critical": "Aja agora",
+    "warning": "Verifique",
+    "unknown": "Dados insuficientes",
+    "ok": "Tudo certo"
+  },
+  "counts": {
+    "critical_one": "{{count}} crítico",
+    "critical_other": "{{count}} críticos",
+    "warning_one": "{{count}} alerta",
+    "warning_other": "{{count}} alertas"
+  },
+  "group": {
+    "nas": "NAS",
+    "servers": "Servidores",
+    "network": "Rede"
+  },
+  "level": {
+    "ok": "Saudável",
+    "unknown": "Desconhecido",
+    "warning": "Alerta",
+    "critical": "Crítico"
+  },
+  "attention": "Precisa de atenção",
+  "nothing": "Nada precisa de atenção agora.",
+  "add": {
+    "server": "Adicionar servidor",
+    "nas": "Adicionar NAS",
+    "share": "Adicionar compartilhamento",
+    "target": "Adicionar destino de backup"
+  },
+  "problem": {
+    "systemPartition": {
+      "title": "{{disk}}: falha na partição de sistema",
+      "hint": "Faça backup agora e repare ou troque o disco",
+      "fix": "Reparar NAS"
+    },
+    "disk": {
+      "title": "{{disk}}: {{status}}",
+      "hint": "O disco informa uma falha",
+      "fix": "Verificar disco"
+    },
+    "volume": {
+      "title": "{{volume}} está {{percent}}% cheio",
+      "hint": "Libere espaço ou aumente a capacidade",
+      "fix": "Abrir NAS"
+    },
+    "noRedundancy": {
+      "title": "Um disco, sem redundância",
+      "hint": "Uma falha do disco perde os dados",
+      "fix": "Adicionar destino de backup"
+    },
+    "nasReported": {
+      "title": "{{detail}}",
+      "hint": "Informado pelo NAS",
+      "fix": "Abrir NAS"
+    },
+    "unreachable": {
+      "title": "Não foi possível ler a saúde do NAS",
+      "hint": "Verifique energia, rede e SNMP",
+      "fix": "Verificar conexão"
+    },
+    "notMonitored": {
+      "title": "O NAS não é monitorado",
+      "hint": "A saúde dele é desconhecida",
+      "fix": "Conectar SNMPv3"
+    },
+    "serverOffline": {
+      "title": "Servidor offline",
+      "hint": "Verifique energia e rede",
+      "fix": "Abrir servidor"
+    },
+    "serverCordoned": {
+      "title": "O servidor não aceita novos apps",
+      "hint": "Ele está isolado",
+      "fix": "Abrir servidor"
+    },
+    "serverPending": {
+      "title": "O servidor não terminou de entrar",
+      "hint": "Conclua a configuração",
+      "fix": "Concluir configuração"
+    },
+    "deviceOffline": {
+      "title": "Dispositivo offline",
+      "hint": "Verifique energia e cabos",
+      "fix": "Abrir página de administração"
+    },
+    "backupFailing": {
+      "title": "Backups com falha: {{count}}",
+      "hint": "A última execução não teve sucesso",
+      "fix": "Corrigir backups"
+    },
+    "backupNever": {
+      "title": "Backups nunca executados: {{count}}",
+      "hint": "Execute um para comprovar que funciona",
+      "fix": "Executar backups"
+    },
+    "backupUnprotected": {
+      "title": "Dados desprotegidos: {{count}}",
+      "hint": "Sem agendamento de backup",
+      "fix": "Proteger"
+    }
+  },
+  "noReading": "Sem leitura",
+  "bays": "Baias de disco",
+  "used": "{{percent}}% usado",
+  "usedLabel": "{{name}} usado",
+  "openNas": "Abrir NAS",
+  "connectSnmp": "Conectar SNMPv3",
+  "server": {
+    "online": "Online",
+    "offline": "Offline",
+    "cordoned": "Isolado",
+    "pending": "Pendente"
+  },
+  "meter": {
+    "cpu": "CPU",
+    "memory": "Memória",
+    "disk": "Disco"
+  },
+  "noData": "Sem dados",
+  "backups": "Backups",
+  "targets_one": "{{count}} destino",
+  "targets_other": "{{count}} destinos",
+  "notLoaded": "Não foi possível carregar.",
+  "noBackups": "Ainda não há nada para copiar.",
+  "protected": "protegidos",
+  "backup": {
+    "failing": "Com falha: {{count}}",
+    "neverRan": "Nunca executados: {{count}}",
+    "unprotected": "Desprotegidos: {{count}}",
+    "unverified": "Restauração não testada: {{count}}"
+  },
+  "lastSuccess": "Último backup com sucesso",
+  "openBackups": "Abrir backups",
+  "demo": "Dados de demonstração",
+  "noNetwork": "O monitoramento de dispositivos de rede ainda não está disponível.",
+  "online": "Online",
+  "offline": "Offline",
+  "kind": {
+    "router": "Roteador",
+    "switch": "Switch",
+    "accessPoint": "Ponto de acesso",
+    "iot": "IoT"
+  },
+  "openFirewall": "Firewall do servidor",
+  "noNas": "Nenhum NAS ainda.",
+  "noServers": "Nenhum servidor ainda."
+}

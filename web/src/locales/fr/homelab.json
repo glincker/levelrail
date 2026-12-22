@@ -1,0 +1,155 @@
+{
+  "title": "Homelab",
+  "description": "Vos serveurs, NAS, réseau et sauvegardes.",
+  "health": "État général",
+  "checking": "Vérification...",
+  "partial": "Certaines données n'ont pas été chargées.",
+  "verdict": {
+    "critical": "Agissez maintenant",
+    "warning": "À vérifier",
+    "unknown": "Données insuffisantes",
+    "ok": "Tout va bien"
+  },
+  "counts": {
+    "critical_one": "{{count}} critique",
+    "critical_other": "{{count}} critiques",
+    "warning_one": "{{count}} avertissement",
+    "warning_other": "{{count}} avertissements"
+  },
+  "group": {
+    "nas": "NAS",
+    "servers": "Serveurs",
+    "network": "Réseau"
+  },
+  "level": {
+    "ok": "Sain",
+    "unknown": "Inconnu",
+    "warning": "Avertissement",
+    "critical": "Critique"
+  },
+  "attention": "À traiter",
+  "nothing": "Rien à traiter pour le moment.",
+  "add": {
+    "server": "Ajouter un serveur",
+    "nas": "Ajouter un NAS",
+    "share": "Ajouter un partage",
+    "target": "Ajouter une cible de sauvegarde"
+  },
+  "problem": {
+    "systemPartition": {
+      "title": "{{disk}} : partition système défaillante",
+      "hint": "Sauvegardez, puis réparez ou remplacez le disque",
+      "fix": "Réparer le NAS"
+    },
+    "disk": {
+      "title": "{{disk}} : {{status}}",
+      "hint": "Le disque signale un défaut",
+      "fix": "Vérifier le disque"
+    },
+    "volume": {
+      "title": "{{volume}} est plein à {{percent}}%",
+      "hint": "Libérez de l'espace ou ajoutez de la capacité",
+      "fix": "Ouvrir le NAS"
+    },
+    "noRedundancy": {
+      "title": "Un seul disque, aucune redondance",
+      "hint": "Une panne du disque perd les données",
+      "fix": "Ajouter une cible de sauvegarde"
+    },
+    "nasReported": {
+      "title": "{{detail}}",
+      "hint": "Signalé par le NAS",
+      "fix": "Ouvrir le NAS"
+    },
+    "unreachable": {
+      "title": "Impossible de lire l'état du NAS",
+      "hint": "Vérifiez alimentation, réseau et SNMP",
+      "fix": "Vérifier la connexion"
+    },
+    "notMonitored": {
+      "title": "Le NAS n'est pas surveillé",
+      "hint": "Son état est inconnu",
+      "fix": "Connecter SNMPv3"
+    },
+    "serverOffline": {
+      "title": "Serveur hors ligne",
+      "hint": "Vérifiez alimentation et réseau",
+      "fix": "Ouvrir le serveur"
+    },
+    "serverCordoned": {
+      "title": "Le serveur ne prend plus de nouvelles apps",
+      "hint": "Il est isolé",
+      "fix": "Ouvrir le serveur"
+    },
+    "serverPending": {
+      "title": "Le serveur n'a pas fini de rejoindre",
+      "hint": "Terminez la configuration",
+      "fix": "Terminer la configuration"
+    },
+    "deviceOffline": {
+      "title": "Appareil hors ligne",
+      "hint": "Vérifiez alimentation et câblage",
+      "fix": "Ouvrir la page d'administration"
+    },
+    "backupFailing": {
+      "title": "Sauvegardes en échec : {{count}}",
+      "hint": "La dernière exécution a échoué",
+      "fix": "Réparer les sauvegardes"
+    },
+    "backupNever": {
+      "title": "Sauvegardes jamais exécutées : {{count}}",
+      "hint": "Lancez-en une pour prouver qu'elle marche",
+      "fix": "Lancer les sauvegardes"
+    },
+    "backupUnprotected": {
+      "title": "Données non protégées : {{count}}",
+      "hint": "Aucune planification de sauvegarde",
+      "fix": "Protéger"
+    }
+  },
+  "noReading": "Aucune mesure",
+  "bays": "Baies de disque",
+  "used": "{{percent}}% utilisé",
+  "usedLabel": "{{name}} utilisé",
+  "openNas": "Ouvrir le NAS",
+  "connectSnmp": "Connecter SNMPv3",
+  "server": {
+    "online": "En ligne",
+    "offline": "Hors ligne",
+    "cordoned": "Isolé",
+    "pending": "En attente"
+  },
+  "meter": {
+    "cpu": "CPU",
+    "memory": "Mémoire",
+    "disk": "Disque"
+  },
+  "noData": "Aucune donnée",
+  "backups": "Sauvegardes",
+  "targets_one": "{{count}} cible",
+  "targets_other": "{{count}} cibles",
+  "notLoaded": "Chargement impossible.",
+  "noBackups": "Rien à sauvegarder pour le moment.",
+  "protected": "protégées",
+  "backup": {
+    "failing": "En échec : {{count}}",
+    "neverRan": "Jamais exécutées : {{count}}",
+    "unprotected": "Non protégées : {{count}}",
+    "unverified": "Restauration non testée : {{count}}"
+  },
+  "lastSuccess": "Dernière sauvegarde réussie",
+  "openBackups": "Ouvrir les sauvegardes",
+  "demo": "Données de démonstration",
+  "noNetwork": "La surveillance des appareils réseau n'est pas encore disponible.",
+  "online": "En ligne",
+  "offline": "Hors ligne",
+  "kind": {
+    "router": "Routeur",
+    "switch": "Commutateur",
+    "accessPoint": "Point d'accès",
+    "iot": "IoT"
+  },
+  "openFirewall": "Pare-feu serveur",
+  "noNas": "Aucun NAS pour le moment.",
+  "noServers": "Aucun serveur pour le moment."
+}

@@ -1,0 +1,147 @@
+{
+  "title": "Homelab",
+  "description": "Your servers, NAS, network and backups.",
+  "health": "Overall health",
+  "checking": "Checking...",
+  "partial": "Some data did not load.",
+  "verdict": {
+    "critical": "Act now",
+    "warning": "Needs a look",
+    "unknown": "Not enough data",
+    "ok": "All good"
+  },
+  "counts": {
+    "critical_one": "{{count}} critical",
+    "critical_other": "{{count}} critical",
+    "warning_one": "{{count}} warning",
+    "warning_other": "{{count}} warnings"
+  },
+  "group": { "nas": "NAS", "servers": "Servers", "network": "Network" },
+  "level": {
+    "ok": "Healthy",
+    "unknown": "Unknown",
+    "warning": "Warning",
+    "critical": "Critical"
+  },
+  "attention": "Needs attention",
+  "nothing": "Nothing needs attention right now.",
+  "add": {
+    "server": "Add server",
+    "nas": "Add NAS",
+    "share": "Add share",
+    "target": "Add backup target"
+  },
+  "problem": {
+    "systemPartition": {
+      "title": "{{disk}}: system partition failed",
+      "hint": "Back up now, then repair or replace the drive",
+      "fix": "Repair NAS"
+    },
+    "disk": {
+      "title": "{{disk}}: {{status}}",
+      "hint": "The drive reports a fault",
+      "fix": "Check drive"
+    },
+    "volume": {
+      "title": "{{volume}} is {{percent}}% full",
+      "hint": "Free up space or add capacity",
+      "fix": "Open NAS"
+    },
+    "noRedundancy": {
+      "title": "One drive, no redundancy",
+      "hint": "A drive failure loses the data",
+      "fix": "Add backup target"
+    },
+    "nasReported": {
+      "title": "{{detail}}",
+      "hint": "Reported by the NAS",
+      "fix": "Open NAS"
+    },
+    "unreachable": {
+      "title": "NAS health could not be read",
+      "hint": "Check power, network and SNMP",
+      "fix": "Check connection"
+    },
+    "notMonitored": {
+      "title": "NAS is not monitored",
+      "hint": "Its health is unknown",
+      "fix": "Connect SNMPv3"
+    },
+    "serverOffline": {
+      "title": "Server is offline",
+      "hint": "Check power and network",
+      "fix": "Open server"
+    },
+    "serverCordoned": {
+      "title": "Server takes no new apps",
+      "hint": "It is cordoned",
+      "fix": "Open server"
+    },
+    "serverPending": {
+      "title": "Server has not finished joining",
+      "hint": "Finish the setup",
+      "fix": "Finish setup"
+    },
+    "deviceOffline": {
+      "title": "Device is offline",
+      "hint": "Check power and cabling",
+      "fix": "Open admin page"
+    },
+    "backupFailing": {
+      "title": "Failing backups: {{count}}",
+      "hint": "The last run did not succeed",
+      "fix": "Fix backups"
+    },
+    "backupNever": {
+      "title": "Backups that never ran: {{count}}",
+      "hint": "Run one to prove it works",
+      "fix": "Run backups"
+    },
+    "backupUnprotected": {
+      "title": "Unprotected data: {{count}}",
+      "hint": "No backup schedule",
+      "fix": "Protect"
+    }
+  },
+  "noReading": "No reading",
+  "bays": "Drive bays",
+  "used": "{{percent}}% used",
+  "usedLabel": "{{name}} used",
+  "openNas": "Open NAS",
+  "connectSnmp": "Connect SNMPv3",
+  "server": {
+    "online": "Online",
+    "offline": "Offline",
+    "cordoned": "Cordoned",
+    "pending": "Pending"
+  },
+  "meter": { "cpu": "CPU", "memory": "Memory", "disk": "Disk" },
+  "noData": "No data",
+  "backups": "Backups",
+  "targets_one": "{{count}} target",
+  "targets_other": "{{count}} targets",
+  "notLoaded": "Could not load this.",
+  "noBackups": "Nothing to back up yet.",
+  "protected": "protected",
+  "backup": {
+    "failing": "Failing: {{count}}",
+    "neverRan": "Never ran: {{count}}",
+    "unprotected": "Unprotected: {{count}}",
+    "unverified": "Not restore tested: {{count}}"
+  },
+  "lastSuccess": "Last successful backup",
+  "openBackups": "Open backups",
+  "demo": "Demo data",
+  "noNetwork": "Network device monitoring is not available yet.",
+  "online": "Online",
+  "offline": "Offline",
+  "kind": {
+    "router": "Router",
+    "switch": "Switch",
+    "accessPoint": "Access point",
+    "iot": "IoT"
+  },
+  "openFirewall": "Server firewall",
+  "noNas": "No NAS yet.",
+  "noServers": "No servers yet."
+}

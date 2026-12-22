@@ -1,0 +1,107 @@
+{
+  "title": "NAS",
+  "description": "État, partages et sauvegardes.",
+  "connectNas": "Connecter un NAS",
+  "hosts": "Hôtes NAS",
+  "empty": "Aucun NAS. Connectez-en un ou ajoutez un partage réseau.",
+  "notConnected": "État inconnu. Connectez SNMPv3 pour le lire.",
+  "notLoaded": "Chargement impossible.",
+  "checking": "Lecture du NAS...",
+  "checkedAt": "Lu à {{time}}",
+  "refresh": "Actualiser",
+  "edit": "Modifier",
+  "readHealth": "Lire l'état",
+  "openDsm": "Ouvrir DSM",
+  "cancel": "Annuler",
+  "problems": "Problèmes signalés",
+  "level": {
+    "ok": "Sain",
+    "unknown": "Inconnu",
+    "warning": "Avertissement",
+    "critical": "Critique"
+  },
+  "verdict": {
+    "ok": "Tous les éléments signalés sont normaux.",
+    "unknown": "L'état est inconnu. Ne supposez pas que tout va bien.",
+    "warning": "Un point demande votre attention.",
+    "critical": "Agissez maintenant : les données sont en danger."
+  },
+  "redundancy": {
+    "title": "Un seul disque, aucune redondance.",
+    "body": "S'il tombe en panne, les données sont perdues. Gardez une copie ailleurs."
+  },
+  "partition": {
+    "title": "{{disk}} : partition système défaillante.",
+    "body": "Sauvegardez maintenant, puis réparez ou remplacez le disque dans DSM."
+  },
+  "disks": {
+    "title": "Disques ({{count}})",
+    "none": "Le NAS n'a renvoyé aucune donnée de disque.",
+    "health": "santé {{value}}"
+  },
+  "volumes": {
+    "title": "Volumes",
+    "none": "Le NAS n'a renvoyé aucune donnée de volume.",
+    "free": "{{free}} libres sur {{total}}",
+    "sizeUnknown": "taille inconnue",
+    "used": "{{name}} utilisé à {{percent}} %"
+  },
+  "shares": {
+    "title": "Partages dans Levelrail",
+    "none": "Aucun partage enregistré pour cet hôte.",
+    "manage": "Gérer"
+  },
+  "backups": {
+    "title": "Sauvegardes sur ce NAS",
+    "none": "Aucune cible de sauvegarde n'utilise ce NAS.",
+    "manage": "Gérer"
+  },
+  "connect": {
+    "title": "Lire l'état du NAS",
+    "subtitle": "SNMPv3, lecture seule. Aucune connexion DSM requise.",
+    "host": "Hôte",
+    "port": "Port UDP",
+    "username": "Utilisateur SNMP",
+    "auth_password": "Mot de passe d'authentification",
+    "auth_protocol": "Protocole d'authentification",
+    "priv_password": "Mot de passe de confidentialité",
+    "priv_protocol": "Protocole de confidentialité",
+    "steps": "Dans DSM : Panneau de configuration, Terminal et SNMP, SNMP, activez SNMPv3.",
+    "save": "Enregistrer",
+    "saving": "Enregistrement..."
+  },
+  "remove": {
+    "action": "Déconnecter",
+    "title": "Ne plus lire ce NAS ?",
+    "body": "Les mots de passe SNMP enregistrés sont supprimés. Partages et sauvegardes sont conservés."
+  },
+  "state": {
+    "normal": "Normal",
+    "initialized": "Initialisé",
+    "not_initialized": "Non initialisé",
+    "system_partition_failed": "Partition système défaillante",
+    "crashed": "En panne",
+    "warning": "Avertissement",
+    "critical": "Critique",
+    "failing": "Défaillant",
+    "unknown": "Inconnu",
+    "repairing": "Réparation",
+    "migrating": "Migration",
+    "expanding": "Extension",
+    "deleting": "Suppression",
+    "creating": "Création",
+    "syncing": "Synchronisation",
+    "parity_checking": "Vérification de parité",
+    "assembling": "Assemblage",
+    "canceling": "Annulation",
+    "degraded": "Dégradé",
+    "data_scrubbing": "Nettoyage des données",
+    "deploying": "Déploiement",
+    "undeploying": "Retrait",
+    "mounting_cache": "Montage du cache",
+    "unmounting_cache": "Démontage du cache",
+    "expanding_unfinished_shr": "Extension inachevée",
+    "converting_shr_to_pool": "Conversion en groupe",
+    "migrating_shr": "Migration"
+  }
+}

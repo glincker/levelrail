@@ -22,6 +22,7 @@ import { isBoolRecord, readJson, writeJson } from './persist'
 const EXPECTED_GLOBAL = [
   '/launch',
   '/',
+  '/homelab',
   '/hubs',
   '/hubs/cloudflare',
   '/status',
@@ -63,6 +64,7 @@ const EXPECTED_GLOBAL = [
   '/settings/registry',
   '/settings/registry-credentials',
   '/settings/network-shares',
+  '/storage/nas',
   '/settings/node-providers',
   '/settings/iam-policies',
   '/security',

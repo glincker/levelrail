@@ -24,6 +24,7 @@ export type GlobalTo =
   | '/storage'
   | '/builds'
   | '/hub'
+  | '/homelab'
   | '/hubs'
   | '/hubs/cloudflare'
   | '/hubs/hetzner'
@@ -77,6 +78,7 @@ export type GlobalTo =
   | '/settings/registry'
   | '/settings/registry-credentials'
   | '/settings/network-shares'
+  | '/storage/nas'
   | '/settings/node-providers'
   | '/help'
 
@@ -290,7 +292,7 @@ export const GLOBAL_NAV_GROUPS: GlobalNavGroup[] = [
         label: 'Storage',
         to: '/storage',
         icon: glass('Archive'),
-        alsoActive: ['/settings/network-shares', '/assets'],
+        alsoActive: ['/settings/network-shares', '/assets', '/storage/nas'],
       },
     ],
   },
@@ -360,7 +362,7 @@ export const GLOBAL_NAV_GROUPS: GlobalNavGroup[] = [
         label: 'Servers',
         to: '/nodes',
         icon: glass('Server'),
-        alsoActive: ['/update-center', '/map'],
+        alsoActive: ['/homelab', '/update-center', '/map'],
       },
       {
         id: 'clusters',
@@ -444,6 +446,8 @@ export const FOLDED_GLOBAL_PAGES: GlobalNavItem[] = [
     glass('Folder'),
   ),
   folded('update-center', 'Update center', '/update-center', glass('Upload')),
+  folded('homelab', 'Homelab', '/homelab', glass('Server')),
+  folded('nas', 'NAS', '/storage/nas', glass('Archive')),
   folded('assets', 'Assets', '/assets', glass('Images')),
   folded('fleet', 'Fleet', '/fleet', glass('ShieldCheck')),
   folded('fleet-map', 'Fleet map', '/map', glass('Globe'), {

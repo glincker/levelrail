@@ -3400,6 +3400,10 @@ Routes that do not fit an existing group.
 | GET | /api/v1/connections/compatible | AbilityWriteSensitive | handleCompatibleConnections |
 | POST | /api/v1/node-moves/{id}/cancel | AbilityRoot | handleCancelNodeMove |
 | GET | /api/v1/fleet/summary | AbilityRead | handleFleetSummary |
+| GET | /api/v1/nas/snmp | AbilityRead | handleListNASSNMP |
+| PUT | /api/v1/nas/snmp | AbilityRoot | handleSaveNASSNMP |
+| DELETE | /api/v1/nas/snmp | AbilityRoot | handleDeleteNASSNMP |
+| GET | /api/v1/nas/snmp/health | AbilityRead | handleNASHealth |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

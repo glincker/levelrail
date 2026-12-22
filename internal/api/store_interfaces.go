@@ -203,6 +203,7 @@ type Store interface {
 	BackupTargetStore
 	RegistryCredentialStore
 	NetworkShareStore
+	NASSNMPStore
 	FirewallRuleStore
 	AppStreamStore
 	BackupHistoryStore

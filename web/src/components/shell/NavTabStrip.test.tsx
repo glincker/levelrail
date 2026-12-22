@@ -112,6 +112,7 @@ describe('NavTabStrip', () => {
     renderAt('/nodes/bootstrap-scripts')
     expect(labels()).toEqual([
       'Servers',
+      'Homelab',
       'Kubernetes',
       'Cloud providers',
       'Bootstrap scripts',

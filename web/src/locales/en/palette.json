@@ -135,6 +135,8 @@
       "nav-backups": "Backup schedules and restore points for your data.",
       "nav-launch": "Open your apps with one tap.",
       "nav-assets": "Upload files to your own bucket, copy URLs and see what it costs.",
+      "nav-homelab": "Servers, NAS, network and backups of your home setup, problems first.",
+      "nav-nas": "NAS disk health, shares and backups.",
       "nav-pages": "Publish static sites: drop a folder, roll back, set domains and routes.",
       "nav-domains": "Domains, certificates and routing for your apps.",
       "nav-dns": "DNS zones and records.",

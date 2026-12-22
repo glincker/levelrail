@@ -1,0 +1,155 @@
+{
+  "title": "Homelab",
+  "description": "你的服务器、NAS、网络和备份。",
+  "health": "总体健康状况",
+  "checking": "检查中...",
+  "partial": "部分数据未能加载。",
+  "verdict": {
+    "critical": "立即处理",
+    "warning": "需要查看",
+    "unknown": "数据不足",
+    "ok": "一切正常"
+  },
+  "counts": {
+    "critical_one": "{{count}} 个严重",
+    "critical_other": "{{count}} 个严重",
+    "warning_one": "{{count}} 个警告",
+    "warning_other": "{{count}} 个警告"
+  },
+  "group": {
+    "nas": "NAS",
+    "servers": "服务器",
+    "network": "网络"
+  },
+  "level": {
+    "ok": "健康",
+    "unknown": "未知",
+    "warning": "警告",
+    "critical": "严重"
+  },
+  "attention": "需要关注",
+  "nothing": "目前没有需要处理的事项。",
+  "add": {
+    "server": "添加服务器",
+    "nas": "添加 NAS",
+    "share": "添加共享",
+    "target": "添加备份目标"
+  },
+  "problem": {
+    "systemPartition": {
+      "title": "{{disk}}：系统分区故障",
+      "hint": "立即备份，然后修复或更换硬盘",
+      "fix": "修复 NAS"
+    },
+    "disk": {
+      "title": "{{disk}}：{{status}}",
+      "hint": "硬盘报告故障",
+      "fix": "检查硬盘"
+    },
+    "volume": {
+      "title": "{{volume}} 已使用 {{percent}}%",
+      "hint": "释放空间或扩容",
+      "fix": "打开 NAS"
+    },
+    "noRedundancy": {
+      "title": "单块硬盘，无冗余",
+      "hint": "硬盘故障将丢失数据",
+      "fix": "添加备份目标"
+    },
+    "nasReported": {
+      "title": "{{detail}}",
+      "hint": "由 NAS 报告",
+      "fix": "打开 NAS"
+    },
+    "unreachable": {
+      "title": "无法读取 NAS 健康状况",
+      "hint": "检查电源、网络和 SNMP",
+      "fix": "检查连接"
+    },
+    "notMonitored": {
+      "title": "NAS 未受监控",
+      "hint": "健康状况未知",
+      "fix": "连接 SNMPv3"
+    },
+    "serverOffline": {
+      "title": "服务器离线",
+      "hint": "检查电源和网络",
+      "fix": "打开服务器"
+    },
+    "serverCordoned": {
+      "title": "服务器不接受新应用",
+      "hint": "它已被隔离",
+      "fix": "打开服务器"
+    },
+    "serverPending": {
+      "title": "服务器尚未完成加入",
+      "hint": "请完成设置",
+      "fix": "完成设置"
+    },
+    "deviceOffline": {
+      "title": "设备离线",
+      "hint": "检查电源和线缆",
+      "fix": "打开管理页面"
+    },
+    "backupFailing": {
+      "title": "失败的备份：{{count}}",
+      "hint": "最近一次运行未成功",
+      "fix": "修复备份"
+    },
+    "backupNever": {
+      "title": "从未运行的备份：{{count}}",
+      "hint": "运行一次以验证可用",
+      "fix": "运行备份"
+    },
+    "backupUnprotected": {
+      "title": "未受保护的数据：{{count}}",
+      "hint": "没有备份计划",
+      "fix": "保护"
+    }
+  },
+  "noReading": "暂无读数",
+  "bays": "硬盘仓位",
+  "used": "已用 {{percent}}%",
+  "usedLabel": "{{name}} 使用量",
+  "openNas": "打开 NAS",
+  "connectSnmp": "连接 SNMPv3",
+  "server": {
+    "online": "在线",
+    "offline": "离线",
+    "cordoned": "已隔离",
+    "pending": "等待中"
+  },
+  "meter": {
+    "cpu": "CPU",
+    "memory": "内存",
+    "disk": "磁盘"
+  },
+  "noData": "暂无数据",
+  "backups": "备份",
+  "targets_one": "{{count}} 个目标",
+  "targets_other": "{{count}} 个目标",
+  "notLoaded": "加载失败。",
+  "noBackups": "还没有需要备份的内容。",
+  "protected": "已保护",
+  "backup": {
+    "failing": "失败：{{count}}",
+    "neverRan": "从未运行：{{count}}",
+    "unprotected": "未保护：{{count}}",
+    "unverified": "未做恢复测试：{{count}}"
+  },
+  "lastSuccess": "最近一次成功备份",
+  "openBackups": "打开备份",
+  "demo": "演示数据",
+  "noNetwork": "网络设备监控尚不可用。",
+  "online": "在线",
+  "offline": "离线",
+  "kind": {
+    "router": "路由器",
+    "switch": "交换机",
+    "accessPoint": "接入点",
+    "iot": "IoT"
+  },
+  "openFirewall": "服务器防火墙",
+  "noNas": "还没有 NAS。",
+  "noServers": "还没有服务器。"
+}
