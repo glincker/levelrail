@@ -186,6 +186,10 @@ func (m *Manager) sidecarSpec() docker.ContainerSpec {
 // ensureSidecar makes the proxy container exist and run on both networks.
 func (m *Manager) ensureSidecar(ctx context.Context) error {
 	if strings.TrimSpace(m.cfg.EgressImage) == "" {
+		// A sidecar left by an older build keeps restarting until it is removed.
+		if st, _ := m.docker.InspectByName(ctx, m.egressName()); st != nil {
+			_ = m.docker.Remove(ctx, st.ID, true)
+		}
 		return fmt.Errorf("%w: set %s or switch plugins.egress_mode to open", ErrEgressUnavailable, EnvEgressImage)
 	}
 	if err := m.ensurePluginNetwork(ctx); err != nil {

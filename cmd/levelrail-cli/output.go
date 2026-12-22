@@ -358,6 +358,12 @@ func printAppHuman(out io.Writer, a appResource) {
 			_, _ = fmt.Fprintf(out, "replicas: %d, spread over %d servers (%s)\n", a.Replicas, distinctNodes(a.ReplicaNodes), replicaNodeList(a.ReplicaNodes))
 		} else {
 			_, _ = fmt.Fprintf(out, "replicas: %d, all on the same server (extra replicas add capacity there, not protection if it goes down)\n", a.Replicas)
+			if n := a.ReplicaSpread; n != nil {
+				_, _ = fmt.Fprintf(out, "  why:    %s\n", n.Reason)
+				if n.Fix != "" {
+					_, _ = fmt.Fprintf(out, "  fix:    %s\n", n.Fix)
+				}
+			}
 		}
 	}
 	if a.EnvDirty {

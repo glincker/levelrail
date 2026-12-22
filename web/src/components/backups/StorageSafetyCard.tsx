@@ -23,6 +23,9 @@ import {
 } from '../../queries/backupProtection'
 import type { CoverageEncryption } from '../../types/backupCoverage'
 
+// Mirrors backup.DrillNotApplicable in the API.
+const PROBE_NOT_APPLICABLE = 'not applicable to local targets'
+
 function useCopyPublicKey(recipient: string | undefined) {
   const { t } = useTranslation('backups')
   return () => {
@@ -118,8 +121,10 @@ export function StorageSafetyCard({
   const { t } = useTranslation('backups')
   const health = useBackupHealth()
   const refresh = useRefreshBackupProtection()
+  // Local targets cannot be probed at all, which is not something to warn about.
   const warnings = (health.data?.targets ?? []).filter(
-    (x) => x.warning || x.probe_error,
+    (x) =>
+      x.warning || (x.probe_error && x.probe_error !== PROBE_NOT_APPLICABLE),
   )
 
   return (

@@ -129,3 +129,49 @@ func TestSetAsideCanceledLeavesNoPartialCopy(t *testing.T) {
 		t.Fatalf("target volumes = %v, want only the earlier data", dst.volumes)
 	}
 }
+
+// strayRuntime is a node whose container can be stopped and removed.
+type strayRuntime struct{ moveNodeRuntime }
+
+func (n *strayRuntime) ListByPrefix(context.Context, string) ([]docker.ContainerState, error) {
+	return nil, nil
+}
+func (n *strayRuntime) RemoveNetwork(context.Context, string) error { return nil }
+func (n *strayRuntime) Stop(context.Context, string, time.Duration) error {
+	n.container.Running = false
+	return nil
+}
+func (n *strayRuntime) Remove(context.Context, string, bool) error {
+	n.container = nil
+	return nil
+}
+
+func TestFinalizeRemovesAStrayFromTheSourceOnly(t *testing.T) {
+	ctx := context.Background()
+	stray := func() *docker.ContainerState { return &docker.ContainerState{ID: "c1", Name: "db-main", Running: true} }
+	src, dst := &strayRuntime{moveNodeRuntime{container: stray()}}, &strayRuntime{moveNodeRuntime{container: stray()}}
+	db := openTestDB(t)
+	nodes := map[string]docker.Runtime{"a": src, "b": dst}
+	e := NewRouter(discardLogger(), testBrand(), db,
+		WithExecRuntime(func(id string) (docker.Runtime, error) { return nodes[id], nil }),
+		WithMultiNode(db, nodemove.Config{}, 21000, 21999)).moveExec()
+	if err := errors.Join(
+		db.SaveDesiredDatabase(ctx, store.DesiredDatabase{Name: "main", Engine: store.EnginePostgres, Version: "16"}),
+		db.UpdateDatabaseNode(ctx, "main", "a"),
+	); err != nil {
+		t.Fatal(err)
+	}
+	m := store.NodeMove{ID: "mv_1", Kind: store.NodeMoveKindDatabase, Resource: "main", FromNodeID: "a", ToNodeID: "b", Stateful: true}
+	if err := e.Finalize(ctx, m); err != nil || src.container == nil {
+		t.Fatalf("err %v, container %v: a database placed back on the source must be left alone", err, src.container)
+	}
+	if err := db.UpdateDatabaseNode(ctx, "main", "b"); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.Finalize(ctx, m); err != nil {
+		t.Fatal(err)
+	}
+	if src.container != nil || dst.container == nil {
+		t.Fatalf("source %v target %v, want only the source cleared", src.container, dst.container)
+	}
+}

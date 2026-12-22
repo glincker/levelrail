@@ -303,6 +303,7 @@ type Controller struct {
 	wakeProbeInterval      time.Duration
 	liveness               *LivenessTracker                                          // per-container liveness failure counts, in memory only, see LivenessTracker
 	fenceCtx               func(ctx context.Context, service string) context.Context // nil means unfenced
+	homeNode               *string                                                   // nil means unchecked, see WithHomeNode
 	spreadNodes            *SpreadNodeState                                          // set only on teardown controllers
 	instanceID             string                                                    // empty means no instance-ownership check, see WithInstanceID
 	// egressReadyBudget/egressReadyPollInterval override
@@ -741,6 +742,10 @@ const ReasonMaintenanceHold = "MaintenanceHold"
 func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	ctx = c.fenced(ctx)
 	started, err := c.store.GetDesiredService(ctx, c.serviceName)
+	if err == nil && c.builtForOtherHome(started) {
+		// The move owns the containers left here, and the pass its nudge queued runs on the new node.
+		return reconcile.Result{}, nil
+	}
 	c.deviceSkips = nil
 	c.mountNote = ""
 	result, rerr := c.reconcileDesired(ctx, started, err)
@@ -1416,6 +1421,9 @@ func (c *Controller) ensureReplicaRunning(ctx context.Context, target string, in
 			return replicaOutcome{reason: reasonSidecarFailed}, c.abortHandoff(ctx, target, released, err)
 		}
 		if err := c.createAndStart(ctx, target, desired, released); err != nil {
+			if errors.Is(err, errSuperseded) {
+				return replicaOutcome{reason: reasonSuperseded}, c.abortSuperseded(ctx, target, released)
+			}
 			reason, err := c.createFailure(err)
 			c.traceAbort(ctx, desired, target, reason, err)
 			// Without this a blocked create leaves the optimistic "succeeded" attempt in place.
@@ -1908,6 +1916,9 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 		spec.OnPull = ct.onPull
 	}
 	waitPrePull()
+	if !c.mayCreate(ctx, desired) {
+		return fmt.Errorf("create %q: %w", name, errSuperseded)
+	}
 	stopWatch := c.watchLifecycle(ctx, tr, name, c.effectiveReadyBudget(desired))
 	id, err := c.createContainer(ctx, spec)
 	ct.created(id, err)
@@ -1919,6 +1930,14 @@ func (c *Controller) createAndStart(ctx context.Context, name string, desired *s
 		stopWatch()
 		_ = c.removeContainer(ctx, id)
 		return fmt.Errorf("create %q: %w", name, err)
+	}
+	// Create pulls the image, so a move or a stop may have landed since the check above.
+	if !c.mayCreate(ctx, desired) {
+		stopWatch()
+		if rerr := c.removeContainer(ctx, id); rerr != nil {
+			slog.Warn("application: superseded container not removed", slog.String("container", name), slog.String("error", rerr.Error()))
+		}
+		return fmt.Errorf("start %q after create: %w", name, errSuperseded)
 	}
 	c.holdApplied(name, c.appliedSnapshot(ctx, name, desired))
 	startSpan := tr.Begin(ctx, deploytrace.StepContainerStart, "starting "+name)
@@ -3129,9 +3148,9 @@ func (c *Controller) awaitReady(ctx context.Context, desired *store.DesiredServi
 	}
 }
 
-// errSuperseded ends a readiness wait whose desired state changed under it.
+// errSuperseded ends a create or a readiness wait whose desired state changed under it.
 // It is not a failure of the old release: nothing is recorded against it.
-var errSuperseded = errors.New("desired state changed during the readiness wait")
+var errSuperseded = errors.New("desired state changed during this pass")
 
 // desiredSuperseded reports whether the stored desired state now differs from
 // what this pass began with in a way that makes the pass's work moot. A store
@@ -3145,7 +3164,7 @@ func (c *Controller) desiredSuperseded(ctx context.Context, began *store.Desired
 }
 
 func desiredChanged(a, b *store.DesiredService) bool {
-	return a.Image != b.Image || a.RestartNonce != b.RestartNonce || a.Replicas != b.Replicas || a.Suspended != b.Suspended || a.MaintenanceHold != b.MaintenanceHold
+	return a.Image != b.Image || a.RestartNonce != b.RestartNonce || a.Replicas != b.Replicas || a.Suspended != b.Suspended || a.MaintenanceHold != b.MaintenanceHold || a.NodeID != b.NodeID
 }
 
 // abortSuperseded stops the candidate without recording a failure or arming

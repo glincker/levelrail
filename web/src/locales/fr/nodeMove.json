@@ -1,5 +1,8 @@
 {
   "move": {
+    "copied": "{{copied}} copiés",
+    "copiedOfTotal": "{{copied}} sur {{total}} copiés",
+    "timeLeft": "environ {{time}} restantes",
     "trigger": "Déplacer",
     "title": "Déplacer \"{{name}}\" vers un autre node",
     "descriptionApp": "Le déplacement est vérifié à chaque étape et annulé automatiquement si la cible ne peut pas exécuter l'app. Le trafic est retenu pendant le démarrage de la cible.",

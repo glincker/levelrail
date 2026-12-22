@@ -1,5 +1,8 @@
 {
   "move": {
+    "copied": "已复制 {{copied}}",
+    "copiedOfTotal": "已复制 {{copied}}，共 {{total}}",
+    "timeLeft": "大约还需 {{time}}",
     "trigger": "迁移",
     "title": "将“{{name}}”迁移到另一个节点",
     "descriptionApp": "迁移的每一步都会被验证，如果目标节点无法运行应用，则会自动回滚。在目标节点启动期间，流量会被挂起。",

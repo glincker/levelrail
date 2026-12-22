@@ -70,6 +70,23 @@ describe('following a move', () => {
     expect(await screen.findByText(label)).toBeTruthy()
   })
 
+  it('shows copy progress and each step once', async () => {
+    const step = (outcome: string) => ({
+      phase: 'stop_source',
+      outcome,
+      at: outcome,
+    })
+    stubFetch(
+      move({
+        steps: [step('waiting'), step('ok')],
+        progress: { bytes_copied: 1024, total_bytes: 4096 },
+      }),
+    )
+    render()
+    expect(await screen.findByText('1.0 KiB of 4.0 KiB copied')).toBeTruthy()
+    expect(screen.getAllByText('Stopping on the source node')).toHaveLength(1)
+  })
+
   it('lists past moves with their route', async () => {
     stubFetch([move({ status: 'succeeded', phase: 'done' })])
     renderWithQueryI18n(<MoveHistory servers={[]} onClose={vi.fn()} />)

@@ -1,5 +1,8 @@
 {
   "move": {
+    "copied": "{{copied}} copied",
+    "copiedOfTotal": "{{copied}} of {{total}} copied",
+    "timeLeft": "about {{time}} left",
     "trigger": "Move",
     "title": "Move \"{{name}}\" to another node",
     "descriptionApp": "The move is verified at each step and rolled back automatically if the target can't run the app. Traffic is held while the target comes up.",

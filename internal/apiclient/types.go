@@ -88,6 +88,12 @@ type AppTarget struct {
 	Namespace string `json:"namespace,omitempty"`
 }
 
+// ReplicaSpreadNote is why an app's replicas share one server, and the fix.
+type ReplicaSpreadNote struct {
+	Reason string `json:"reason"`
+	Fix    string `json:"fix,omitempty"`
+}
+
 // AppResource mirrors internal/api's appResource (apps.go). Field order
 // and JSON tags match exactly, so a response decodes cleanly and a
 // request encodes into exactly what the server expects.
@@ -203,6 +209,8 @@ type AppResource struct {
 	// StrategyReason and MemoryFromTemplate mirror the GET app payload: why a template pinned the strategy, and whether the memory limit is the template's recommendation.
 	StrategyReason     string `json:"strategy_reason,omitempty"`
 	MemoryFromTemplate bool   `json:"memory_from_template,omitempty"`
+	// ReplicaSpread says why several replicas share one server (GET only).
+	ReplicaSpread *ReplicaSpreadNote `json:"replica_spread,omitempty"`
 	// Volumes mirrors internal/api's appResource.Volumes: this app's
 	// declared named Docker volumes, response-only (declared through
 	// app.yaml, not settable here).

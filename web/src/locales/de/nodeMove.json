@@ -1,5 +1,8 @@
 {
   "move": {
+    "copied": "{{copied}} kopiert",
+    "copiedOfTotal": "{{copied}} von {{total}} kopiert",
+    "timeLeft": "noch etwa {{time}}",
     "trigger": "Verschieben",
     "title": "\"{{name}}\" auf einen anderen Node verschieben",
     "descriptionApp": "Das Verschieben wird bei jedem Schritt verifiziert und automatisch zurückgerollt, wenn das Ziel die App nicht ausführen kann. Der Traffic wird zurückgehalten, während das Ziel hochkommt.",

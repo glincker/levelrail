@@ -1,5 +1,8 @@
 {
   "move": {
+    "copied": "{{copied}} コピー済み",
+    "copiedOfTotal": "{{total}} 中 {{copied}} コピー済み",
+    "timeLeft": "残り約 {{time}}",
     "trigger": "移動",
     "title": "「{{name}}」を別のノードに移動",
     "descriptionApp": "移動は各ステップで検証され、移動先がアプリを実行できない場合は、自動でロールバックされます。移動先が起動するまで、トラフィックは保留されます。",

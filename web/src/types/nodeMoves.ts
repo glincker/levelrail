@@ -40,6 +40,12 @@ export interface NodeMove {
   // Only on the start response: how stateful data is carried.
   method?: 'volume_copy' | 'logical_dump_restore'
   steps: NodeMoveStep[]
+  // Only while volume data is being copied; unknown values are omitted.
+  progress?: {
+    bytes_copied: number
+    total_bytes?: number
+    seconds_left?: number
+  }
   started_at: string
   updated_at: string
   finished_at?: string

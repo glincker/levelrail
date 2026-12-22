@@ -769,6 +769,9 @@
           },
           "type": "array"
         },
+        "replica_spread": {
+          "$ref": "#/components/schemas/ReplicaSpreadNote"
+        },
         "replicas": {
           "type": "integer"
         },
@@ -2195,6 +2198,20 @@
         "container_port",
         "host_port",
         "protocol"
+      ],
+      "type": "object"
+    },
+    "ReplicaSpreadNote": {
+      "properties": {
+        "fix": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason"
       ],
       "type": "object"
     },

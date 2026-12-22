@@ -481,9 +481,44 @@ func (e *moveExecutor) RemoveFrom(ctx context.Context, kind, name, nodeID string
 	return err
 }
 
-// Finalize restarts a moved database's dependents so they pick up its new
-// address; their connection name and port stay the same.
+// sweepSource removes what a pass already in flight created on the source after a stateful move
+// stopped it there. It leaves the node alone when the resource runs there again.
+func (e *moveExecutor) sweepSource(ctx context.Context, m store.NodeMove) error {
+	if !m.Stateful {
+		return nil
+	}
+	home, err := e.rt.currentNode(ctx, m.Kind, m.Resource)
+	if isResourceNotFound(err) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("check the source node for leftovers: %w", err)
+	}
+	if e.sameNode(home, m.FromNodeID) {
+		return nil
+	}
+	if m.Kind == store.NodeMoveKindApp {
+		svc, err := e.rt.apps.GetDesiredService(ctx, m.Resource)
+		if err != nil {
+			return fmt.Errorf("check the source node for leftovers: %w", err)
+		}
+		if slices.ContainsFunc(svc.ReplicaNodes, func(n string) bool { return e.sameNode(n, m.FromNodeID) }) {
+			return nil
+		}
+	}
+	if err := e.RemoveFrom(ctx, m.Kind, m.Resource, m.FromNodeID); err != nil {
+		return fmt.Errorf("remove leftovers on the source node: %w", err)
+	}
+	return nil
+}
+
+// Finalize clears the source node, then restarts a moved database's dependents so they
+// pick up its new address; their connection name and port stay the same.
 func (e *moveExecutor) Finalize(ctx context.Context, m store.NodeMove) error {
+	return errors.Join(e.sweepSource(ctx, m), e.restartDependents(ctx, m))
+}
+
+func (e *moveExecutor) restartDependents(ctx context.Context, m store.NodeMove) error {
 	if m.Kind != store.NodeMoveKindDatabase {
 		return nil
 	}

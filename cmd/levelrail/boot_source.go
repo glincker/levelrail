@@ -676,7 +676,7 @@ func appControllersFor(ctx context.Context, deps dynamicSourceDeps, services []s
 			}
 			continue
 		}
-		svcOpts := append(appOpts[:len(appOpts):len(appOpts)], application.WithPassSnapshot(snap, nodeID), application.WithImageIDCache(deps.imageIDs, nodeID), application.WithNodeRecovering(nodeRecentlyRecovered(ctx, deps, svc.NodeID)))
+		svcOpts := append(appOpts[:len(appOpts):len(appOpts)], application.WithHomeNode(svc.NodeID), application.WithPassSnapshot(snap, nodeID), application.WithImageIDCache(deps.imageIDs, nodeID), application.WithNodeRecovering(nodeRecentlyRecovered(ctx, deps, svc.NodeID)))
 		appCtl := reconcile.Controller(application.New(svc.Name, deps.db, svcRuntime, svcOpts...))
 		if svc.NodeID != "" {
 			// Only a placed app can have attempts queued for an offline node.
@@ -739,7 +739,7 @@ func databaseControllersFor(ctx context.Context, deps dynamicSourceDeps, databas
 		if deps.restartPolicy != nil {
 			dbOpts = append(dbOpts, database.WithRestartPolicy(deps.restartPolicy))
 		}
-		dbOpts = append(dbOpts, database.WithSharedState(databaseSharedState()), database.WithRemoteNode(runtimeNodeID(deps, desired.NodeID) != ""))
+		dbOpts = append(dbOpts, database.WithHomeNode(desired.NodeID), database.WithSharedState(databaseSharedState()), database.WithRemoteNode(runtimeNodeID(deps, desired.NodeID) != ""))
 		dbOpts = append(dbOpts, database.WithAgentVersion(agentVersionLookup(deps)))
 		dbOpts = append(dbOpts, database.WithParamsMaxMemory(func() int {
 			if svc := deps.settingsService(); svc != nil {

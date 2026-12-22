@@ -1,5 +1,8 @@
 {
   "move": {
+    "copied": "{{copied}} copiados",
+    "copiedOfTotal": "{{copied}} de {{total}} copiados",
+    "timeLeft": "quedan aproximadamente {{time}}",
     "trigger": "Mover",
     "title": "Mover \"{{name}}\" a otro nodo",
     "descriptionApp": "El movimiento se verifica en cada paso y se revierte automáticamente si el destino no puede ejecutar la app. El tráfico queda en espera mientras el destino arranca.",
