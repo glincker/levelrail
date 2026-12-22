@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -107,9 +108,7 @@ func (rt *Router) handleStartMove(kind string) http.HandlerFunc {
 			rt.writeMovePlanError(w, kind, name, "api: start move failed", err)
 			return
 		}
-		req.NodeID = plan.pinned
-		from, target, volumes, method := plan.from, plan.to, plan.volumes, plan.method
-		m, err := rt.multiNode.runner.Start(r.Context(), nodemove.Request{Kind: kind, Resource: name, FromNodeID: from, ToNodeID: target, Volumes: volumes})
+		m, err := rt.startPlannedMove(r.Context(), kind, name, plan)
 		switch {
 		case errors.Is(err, store.ErrNodeMoveInProgress):
 			writeError(w, http.StatusConflict, kind+" is already being moved")
@@ -121,15 +120,24 @@ func (rt *Router) handleStartMove(kind string) http.HandlerFunc {
 			rt.internalError(w, "api: start move failed", err, slog.String("name", name))
 			return
 		}
-		if req.NodeID != "" {
-			rt.recordPinned(r.Context(), kind, name, req.NodeID, placementTriggerMove)
-		}
-		rt.logger.Info("api: node move started", slog.String("move_id", m.ID), slog.String("kind", kind), slog.String("name", name),
-			slog.String("from_node_id", from), slog.String("to_node_id", target))
 		out := rt.moveResource(m)
-		out.Method = method
+		out.Method = plan.method
 		writeJSON(w, http.StatusAccepted, out)
 	}
+}
+
+// startPlannedMove stores a move planMove accepted and records a node the caller named.
+func (rt *Router) startPlannedMove(ctx context.Context, kind, name string, plan movePlan) (store.NodeMove, error) {
+	m, err := rt.multiNode.runner.Start(ctx, nodemove.Request{Kind: kind, Resource: name, FromNodeID: plan.from, ToNodeID: plan.to, Volumes: plan.volumes})
+	if err != nil {
+		return m, err
+	}
+	if plan.pinned != "" {
+		rt.recordPinned(ctx, kind, name, plan.pinned, placementTriggerMove)
+	}
+	rt.logger.Info("api: node move started", slog.String("move_id", m.ID), slog.String("kind", kind), slog.String("name", name),
+		slog.String("from_node_id", plan.from), slog.String("to_node_id", plan.to))
+	return m, nil
 }
 
 // movePlan is what a move resolves to before it starts; pinned is the node the caller named.

@@ -869,6 +869,8 @@ var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names 
 	"POST /api/v1/projects/{id}/restart":                                                    "requireAbility, handler checks scope: handleRestartProject",
 	"POST /api/v1/projects/{id}/start":                                                      "requireAbility, handler checks scope: handleStartProject",
 	"POST /api/v1/projects/{id}/stop":                                                       "requireAbility, handler checks scope: handleStopProject",
+	"POST /api/v1/projects/{id}/move":                                                       "requireAbility, handler checks scope: handleStartProjectMove (project, each app and database, target node)",
+	"GET /api/v1/projects/{id}/move/preview":                                                "requireAbility, handler checks scope: handlePreviewProjectMove (project, each app and database, target node)",
 	"POST /api/v1/registry-credentials/{id}/refresh":                                        "requireAbility, handler checks scope: handleRefreshRegistryCredential",
 	"POST /api/v1/registry-credentials/{id}/test":                                           "requireAbility, handler checks scope: handleTestRegistryCredential",
 	"POST /api/v1/resource-advisor/findings/{id}/apply":                                     "requireAbility, handler checks scope: handleResourceAdvisorApply",

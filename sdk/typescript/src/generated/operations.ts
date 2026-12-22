@@ -2434,6 +2434,8 @@ export const operations = {
   handleGetImageSigning: ["GET","/api/v1/projects/{id}/image-signing",0,0],
   handleSetImageSigning: ["PUT","/api/v1/projects/{id}/image-signing",1,0],
   handleVerifyImageSigning: ["POST","/api/v1/projects/{id}/image-signing/verify",1,0],
+  handleStartProjectMove: ["POST","/api/v1/projects/{id}/move",1,0],
+  handlePreviewProjectMove: ["GET","/api/v1/projects/{id}/move/preview",0,0],
   handleSetProjectOrganization: ["PUT","/api/v1/projects/{id}/organization",1,0],
   handleListProjectPipelines: ["GET","/api/v1/projects/{id}/pipelines",0,0],
   handleGetProjectPipeline: ["GET","/api/v1/projects/{id}/pipelines/{pname}",0,0],

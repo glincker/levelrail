@@ -66,6 +66,9 @@ func runNodesAdd(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 
 // runNodesMove implements "nodes move <app|database> <name> [--to NODE] [--wait] [--dry-run]".
 func runNodesMove(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	if len(args) > 0 && args[0] == "project" {
+		return runNodesMoveProject(prog, args[1:], stdout, stderr, lookupEnv)
+	}
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "nodes move", "print the move as JSON", stderr)
 	var to string
 	var wait, dryRun bool
@@ -536,7 +539,7 @@ func nodesAddUsage(prog string) string {
 
 func nodesMoveUsage(prog string) string {
 	return nodesSimpleUsage(prog, "move <app|database> <name> [--to NODE-ID] [--wait] [--dry-run]",
-		"Moves an app or database to another node. A stateless app starts on the target, is\nverified ready, then stops on the source. An app with volumes, or a database, stops,\nhas its volumes copied, then starts on the target. A target that never becomes ready\nrolls the move back. --dry-run only reports the method, downtime, data size and any\nrefusal, and exits non-zero when the move would be refused. --wait exits non-zero when the move fails or rolls back.\n--timeout DURATION bounds how long --wait waits (default 15m); --poll-interval DURATION sets how often it polls (default 2s).")
+		"Moves an app or database to another node. A stateless app starts on the target, is\nverified ready, then stops on the source. An app with volumes, or a database, stops,\nhas its volumes copied, then starts on the target. A target that never becomes ready\nrolls the move back. --dry-run only reports the method, downtime, data size and any\nrefusal, and exits non-zero when the move would be refused. --wait exits non-zero when the move fails or rolls back.\n--timeout DURATION bounds how long --wait waits (default 15m); --poll-interval DURATION sets how often it polls (default 2s).\nA whole project moves with \"nodes move project <id> --to NODE-ID\".")
 }
 
 func nodesSimpleUsage(prog, synopsis, about string) string {

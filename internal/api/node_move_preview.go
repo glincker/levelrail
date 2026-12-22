@@ -45,32 +45,40 @@ func (rt *Router) handlePreviewMove(kind string) http.HandlerFunc {
 			return
 		}
 		name := r.PathValue("name")
-		plan, err := rt.planMove(w, r, kind, name, r.URL.Query().Get("node_id"), true)
-		var refused *moveRefusal
-		if err != nil && !errors.As(err, &refused) {
+		out, err := rt.previewMoveFor(w, r, kind, name, r.URL.Query().Get("node_id"))
+		if err != nil {
 			rt.writeMovePlanError(w, kind, name, "api: preview move failed", err)
 			return
-		}
-		volumes := plan.volumes
-		if volumes == nil {
-			volumes = []string{}
-		}
-		out := movePreviewResource{
-			Kind: kind, Resource: name, FromNodeID: plan.from, ToNodeID: plan.to, Volumes: volumes,
-			Stateful: kind == store.NodeMoveKindDatabase || len(volumes) > 0,
-		}
-		if refused != nil {
-			out.Refusal = refused.msg
-		} else if err := rt.previewPreflight(r.Context(), &out, plan); err != nil {
-			rt.writeMovePlanError(w, kind, name, "api: preview move failed", err)
-			return
-		}
-		out.Allowed = out.Refusal == ""
-		if out.Stateful {
-			out.DataSizeBytes = rt.knownDataSize(r.Context(), kind, name, volumes)
 		}
 		writeJSON(w, http.StatusOK, out)
 	}
+}
+
+// previewMoveFor is one dry run. A refusal is part of the result, not an error.
+func (rt *Router) previewMoveFor(w http.ResponseWriter, r *http.Request, kind, name, nodeID string) (movePreviewResource, error) {
+	plan, err := rt.planMove(w, r, kind, name, nodeID, true)
+	var refused *moveRefusal
+	if err != nil && !errors.As(err, &refused) {
+		return movePreviewResource{}, err
+	}
+	volumes := plan.volumes
+	if volumes == nil {
+		volumes = []string{}
+	}
+	out := movePreviewResource{
+		Kind: kind, Resource: name, FromNodeID: plan.from, ToNodeID: plan.to, Volumes: volumes,
+		Stateful: kind == store.NodeMoveKindDatabase || len(volumes) > 0,
+	}
+	if refused != nil {
+		out.Refusal = refused.msg
+	} else if err := rt.previewPreflight(r.Context(), &out, plan); err != nil {
+		return out, err
+	}
+	out.Allowed = out.Refusal == ""
+	if out.Stateful {
+		out.DataSizeBytes = rt.knownDataSize(r.Context(), kind, name, volumes)
+	}
+	return out, nil
 }
 
 // previewPreflight fills in the refusal the started move would hit, and how it would run.

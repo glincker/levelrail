@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3169 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3171 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2847,6 +2847,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/projects/{id}/image-signing", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleGetImageSigning", Description: "Returns a project's image signature mode and trusted public keys."},
 	{Method: "PUT", Path: "/api/v1/projects/{id}/image-signing", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetImageSigning", Description: "Replaces a project's image signature mode and trusted public keys."},
 	{Method: "POST", Path: "/api/v1/projects/{id}/image-signing/verify", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleVerifyImageSigning", Description: "Checks an image against the project's keys without deploying anything."},
+	{Method: "POST", Path: "/api/v1/projects/{id}/move", Ability: "AbilityRoot", Group: "Projects / Organizations / Environments", Handler: "handleStartProjectMove", Description: "Starts the next move of a project, databases first, and nothing when any item is refused."},
+	{Method: "GET", Path: "/api/v1/projects/{id}/move/preview", Ability: "AbilityRoot", Group: "Projects / Organizations / Environments", Handler: "handlePreviewProjectMove", Description: "Dry run of moving every database and app of a project to one node, changing nothing."},
 	{Method: "PUT", Path: "/api/v1/projects/{id}/organization", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleSetProjectOrganization", Description: "Moves a project to another team, or previews the move with ?dry_run=true."},
 	{Method: "GET", Path: "/api/v1/projects/{id}/pipelines", Ability: "AbilityRead", Group: "Projects / Organizations / Environments", Handler: "handleListProjectPipelines", Description: "Lists the pipeline definitions stored on a project."},
 	{Method: "DELETE", Path: "/api/v1/projects/{id}/pipelines/{pname}", Ability: "AbilityWrite", Group: "Projects / Organizations / Environments", Handler: "handleDeleteProjectPipeline", Description: "Removes a stored project pipeline definition."},

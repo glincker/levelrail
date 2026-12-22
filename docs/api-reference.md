@@ -1438,6 +1438,8 @@ Endpoints for:
 | POST | /api/v1/projects/{id}/canvas-views | AbilityWrite | handleCreateCanvasView |
 | PATCH | /api/v1/projects/{id}/canvas-views/{viewId} | AbilityWrite | handlePatchCanvasView |
 | DELETE | /api/v1/projects/{id}/canvas-views/{viewId} | AbilityWrite | handleDeleteCanvasView |
+| GET | /api/v1/projects/{id}/move/preview | AbilityRoot | handlePreviewProjectMove |
+| POST | /api/v1/projects/{id}/move | AbilityRoot | handleStartProjectMove |
 
 ## Nodes
 
