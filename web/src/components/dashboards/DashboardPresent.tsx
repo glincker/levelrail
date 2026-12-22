@@ -145,8 +145,11 @@ export function PresentStage({
           <DialogTitle className="min-w-0 break-words text-4xl font-semibold">
             {current?.name}
           </DialogTitle>
-          <div className="flex items-center gap-2">
-            <p role="status" className="text-sm text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-2">
+            <p
+              role="status"
+              className="text-sm text-muted-foreground max-sm:w-full"
+            >
               {t('stage.position', {
                 current: (index % count) + 1,
                 total: count,

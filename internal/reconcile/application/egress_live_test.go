@@ -105,7 +105,7 @@ func TestEgress_Live_BlocksDisallowedAllowsAllowed(t *testing.T) {
 		if len(result.Conditions) < 2 {
 			t.Fatalf("Reconcile() result = %+v, want at least 2 conditions (Ready, EgressPolicyReady)", result)
 		}
-		cond := result.Conditions[1]
+		cond := result.Conditions[len(result.Conditions)-1]
 		lastResult = string(cond.Status) + "/" + cond.Reason + ": " + cond.Message
 
 		if cond.Status == "True" && cond.Reason == "PoliciesApplied" {

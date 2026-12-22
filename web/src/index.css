@@ -241,7 +241,6 @@ body {
   --sidebar-ring: var(--brand-accent-dark);
 }
 
-
 /* Kit tokens. Tones: success, warning, danger, info, accent, neutral, each with
    fg (text/icon), soft (tinted surface), border, solid (dots, bars).
    Spacing: 8px scale (gap-2/4/6). Radii: rounded-inner (8), rounded-element (12), rounded-container (16). */
@@ -314,6 +313,11 @@ body {
   --color-tone-accent-soft: var(--tone-accent-soft);
   --color-tone-accent-border: var(--tone-accent-border);
   --color-tone-accent-solid: var(--tone-accent-solid);
+  /* Plain status names are used across the app; without these the classes emit nothing. */
+  --color-success: var(--tone-success-fg);
+  --color-warning: var(--tone-warning-fg);
+  --color-warning-foreground: var(--tone-warning-fg);
+  --color-info: var(--tone-info-fg);
   --shadow-raised: var(--elev-1);
   --shadow-floating: var(--elev-2);
 }

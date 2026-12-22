@@ -14,6 +14,7 @@ import (
 	"strings"
 
 	"github.com/glincker/levelrail/internal/experimental"
+	"github.com/glincker/levelrail/internal/version"
 )
 
 type docsNode struct {
@@ -137,6 +138,10 @@ func helpFor(path []string) string {
 	// run sets cliProg, so pin the canonical name for generated docs and restore it after.
 	saved := cliProg
 	defer func() { cliProg = saved }()
+	// A stamped build plus a cached server version would add an "older CLI" hint to the docs.
+	savedVersion := version.Version
+	defer func() { version.Version = savedVersion }()
+	version.Version = "dev"
 	code := run(canonicalProg, args, &out, &errb, func(string) (string, bool) { return "", false })
 	text := out.String()
 	if text == "" && code == exitOK {
