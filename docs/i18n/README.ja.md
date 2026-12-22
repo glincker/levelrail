@@ -1,4 +1,4 @@
-<!-- translated-from: README.md blob:7b655bc1342179cd70f5b89eba88e43a73460a30 lang:ja -->
+<!-- translated-from: README.md blob:36a79e5156bf8fd08fa9ecd87b8ddbb43c1791f8 lang:ja -->
 <div align="center">
 <p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup-dark.svg"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup.svg" alt="Levelrail by GLINR Studios" height="72"></picture></a></p>
 <h3>Levelrail：オープンソースのセルフホスト型 PaaS、Vercel と Coolify の代替</h3>
@@ -6,7 +6,7 @@
 無料の HTTPS、マネージドデータベース、プレビュー環境、ロールバック、660+ のワンクリックアプリを、1 つの Go 製バイナリで。</p>
 <p>
   <a href="https://github.com/glincker/levelrail/stargazers"><img src="https://img.shields.io/github/stars/glincker/levelrail?style=flat&logo=github" alt="GitHub スター数"></a>
-  <a href="https://github.com/glincker/levelrail/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fglincker%2Flevelrail%2Fstats%2Flatest.json&amp;query=%24.downloads_total&amp;label=downloads&amp;color=2f6feb" alt="総ダウンロード数"></a>
+  <a href="https://github.com/glincker/levelrail/releases"><img src="https://img.shields.io/github/downloads/glincker/levelrail/total?label=release%20downloads&amp;color=2f6feb" alt="Release downloads"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/glincker/levelrail" alt="ライセンス：Apache 2.0"></a>
   <a href="https://github.com/glincker/levelrail/releases"><img src="https://img.shields.io/github/v/release/glincker/levelrail?include_prereleases&label=release" alt="最新リリース"></a>
   <a href="https://formulae.brew.sh/formula/levelrail"><img src="https://img.shields.io/homebrew/v/levelrail?logo=homebrew&amp;label=homebrew" alt="Homebrew formula"></a>
@@ -27,7 +27,7 @@
 <!-- i18n-nav:end -->
 </p>
 
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="../assets/readme/hero.gif" alt="Levelrail: dashboard, app page, fleet map" width="100%"></a></p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="../../docs/assets/readme/hero.gif" alt="Levelrail: dashboard, app page, fleet map" width="100%"></a></p>
 
 <p><b>Linux にサーバーをインストール</b>、または<a href="https://demo.levelrail.com">ライブデモを試す</a>：</p>
 ```sh
@@ -43,7 +43,7 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 <p align="center"><strong>Levelrail は、アプリ、データベース、AI ツール、ドメインのための、あなた自身のセルフホスティングプラットフォームです。</strong><br />
 サーバーにインストールし、<code>git push</code> するかワンクリックアプリを選ぶだけで、HTTPS で公開されます。オープンソースの Go 製単一バイナリ（Apache 2.0）を、ダッシュボード、CLI、API、Terraform、MCP から操作できます。</p>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme-stats-ja-dark.svg"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme-stats-ja-light.svg" alt="660+ のワンクリックアプリ、13 のデータベースエンジン、276 の MCP ツール、アイドル時 223 MB の RAM、スリープから 1.2 秒で復帰、1 ユーザーあたり $0" width="100%"></picture>
+<p align="center">660+ のワンクリックアプリ、13 のデータベースエンジン、276 の MCP ツール、アイドル時 223 MB の RAM、スリープから 1.2 秒で復帰、1 ユーザーあたり $0</p>
 
 <table>
   <tr>
@@ -66,7 +66,7 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
   <tr>
     <td width="33%" align="center" valign="top">
       <a href="../../docs/domains-and-ingress.md"><strong>ドメインと HTTPS</strong></a><br />
-      ワイルドカード証明書と、Cloudflare、Route 53、Google Cloud の DNS。<br /><br />
+      ワイルドカード証明書と、Cloudflare、Route 53 の DNS。<br /><br />
       <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/cloudflare/default.svg" alt="Cloudflare" title="Cloudflare" width="22" height="22">&nbsp;&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/amazon-web-services/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/amazon-web-services/light.svg" alt="Route 53" title="Route 53" width="22" height="22"></picture>&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/google-cloud/default.svg" alt="Google Cloud DNS" title="Google Cloud DNS" width="22" height="22">
     </td>
     <td width="33%" align="center" valign="top">
@@ -103,7 +103,7 @@ What you get
 * Deploys from GitHub, GitLab, Bitbucket or Gitea, with previews and rollback
 * 660+ one-click apps and 13 database engines with backups and restore drills
 * Database branches with data masking, a schema map and a SQL editor
-* Domains, wildcard certificates and DNS (Cloudflare, Route 53, Google Cloud)
+* Domains, wildcard certificates and DNS (Cloudflare, Route 53)
 * Metrics, logs, traces, alerts and a request inspector
 * Passkeys, OIDC, IAM and a hash-chained audit log
 * 276 MCP tools, so coding agents can deploy and operate it
@@ -316,8 +316,8 @@ flowchart LR
 
 ```text
 Install Levelrail on this server: run `sudo sh install.sh` (download and verify it first, see [GitHub release](https://github.com/glincker/levelrail/releases/latest)).
-Open the setup link it prints and tell me, because I choose the password myself.
-Then run `levelrail-cli doctor` and `levelrail-cli status` and report anything that fails.
+Tell me the dashboard address it prints. The setup token is a secret, so do not read it: I will run `sudo APP_DATA_DIR=/var/lib/levelrail-data levelrail setup-token` myself and choose the password.
+Then run `sudo levelrail-cli doctor` and report anything that fails. Skip `levelrail-cli status` until I have signed the CLI in.
 Do not write any token or password to a file or into this chat.
 ```
 
@@ -362,9 +362,8 @@ Do not write any token or password to a file or into this chat.
 <details>
 <summary>テンプレートの詳細</summary>
 
-- 22 カテゴリに 660+ のカタログエントリ。
-- 346 件のエントリに、実エンジンでの実行記録があります。
-- 228 件のエントリはプレビューとしてマークされています：インストールは可能ですが、実行記録はまだありません。
+- 660+ のカタログエントリ。
+- 340 件を超えるエントリに、実エンジンでの実行記録があります。
 </details>
 <details>
 <summary>エッジ機能の一覧</summary>
@@ -373,7 +372,6 @@ Do not write any token or password to a file or into this chat.
 - ドメインごとのヘッダー、フォワーダー、地域ルール、キャッシュ、リダイレクト。[ドメインのトラフィック制御](../../docs/domain-traffic-controls.md)を参照してください。
 - ファイアウォールルール、IP リスト、ブラウザーチャレンジ、ボットリスト、アタックモード。[ファイアウォール](../../docs/firewall.md)を参照してください。
 - アプリごとのレート制限と拒否リスト。[不正利用対策](../../docs/abuse-defense.md)を参照してください。
-- レプリカ間のラウンドロビン負荷分散。[ロードバランシング](../../docs/load-balancing.md)を参照してください。
 - プライベートネットワークと WireGuard メッシュ。[マルチノード](../../docs/multi-node.md)を参照してください。
 </details>
 <details>
@@ -387,7 +385,7 @@ Do not write any token or password to a file or into this chat.
 <details>
 <summary>データとバックアップ機能の一覧</summary>
 
-- コード上で 13 のデータベースエンジンに対応。9 件は実環境で検証済み。4 件（Meilisearch、Qdrant、Typesense、Memcached）は実装済みですが、まだ実環境で検証されていません。
+- 13 のデータベースエンジンに対応（Postgres、MySQL、MariaDB、MongoDB、Redis を含む）。
 - S3 互換、R2、ローカルのターゲットへのバックアップ。[バックアップとストレージ](../../docs/backups-and-storage.md)を参照してください。
 - バックアップが機能することを証明するリストアの訓練。[バックアップが機能することを証明する](../../docs/prove-your-backups-work.md)を参照してください。
 - Postgres のポイントインタイムリカバリ。
@@ -464,7 +462,7 @@ Do not write any token or password to a file or into this chat.
 
 **はじめる：** [Linux サーバーに 1 行でインストール](#インストール)するか、まず[ライブデモを試す](https://demo.levelrail.com)か、[最初の 15 分](../../docs/first-15-minutes.md)に沿って進めてください。Coolify、Dokku、Dokploy、CapRover、Kamal、Heroku、Railway、Netlify、Vercel、Cloud Run からの乗り換えですか？[比較ページ](../../docs/comparison.md)でそれぞれを取り上げています：[Coolify](../../docs/coolify-alternative.md)、[Dokku](../../docs/dokku-alternative.md)、[Dokploy](../../docs/dokploy-alternative.md)、[CapRover](../../docs/caprover-alternative.md)、[Kamal](../../docs/kamal-alternative.md)、[Heroku](../../docs/heroku-alternative.md)、[Railway](../../docs/railway-alternative.md)、[Netlify](../../docs/netlify-alternative.md)、[Vercel](../../docs/vercel-alternative.md)、[Cloud Run](../../docs/cloud-run-alternative.md)。
 
-v1.x。安定版で、本番運用可能です。Levelrail は、すでにお持ちの Kubernetes クラスターやクラウドアカウントとも連携します。各機能の根拠は[機能ステータス](../../docs/feature-status.md)を参照してください。
+v1.x。Levelrail は、すでにお持ちの Kubernetes クラスターやクラウドアカウントとも連携します。各機能の根拠は[機能ステータス](../../docs/feature-status.md)を参照してください。
 
 <p align="center"><sub>Levelrail は <a href="https://glinr.com">GLINR Studios</a> が積極的にメンテナンスしている製品で、頻繁にリリースしています。<a href="https://github.com/glincker/levelrail/releases">リリース</a>と<a href="../../CHANGELOG.md">変更履歴</a>を参照してください。</sub></p>
 

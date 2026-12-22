@@ -1,4 +1,4 @@
-<!-- translated-from: README.md blob:7b655bc1342179cd70f5b89eba88e43a73460a30 lang:zh-Hans -->
+<!-- translated-from: README.md blob:36a79e5156bf8fd08fa9ecd87b8ddbb43c1791f8 lang:zh-Hans -->
 <div align="center">
 <p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup-dark.svg"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup.svg" alt="GLINR Studios 出品的 Levelrail" height="72"></picture></a></p>
 <h3>Levelrail：开源自托管 PaaS，Vercel 和 Coolify 的替代方案</h3>
@@ -6,7 +6,7 @@
 免费 HTTPS、托管数据库、预览环境、回滚，以及 660+ 个一键应用，全部在一个 Go 二进制文件中。</p>
 <p>
   <a href="https://github.com/glincker/levelrail/stargazers"><img src="https://img.shields.io/github/stars/glincker/levelrail?style=flat&logo=github" alt="GitHub 星标"></a>
-  <a href="https://github.com/glincker/levelrail/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fglincker%2Flevelrail%2Fstats%2Flatest.json&amp;query=%24.downloads_total&amp;label=downloads&amp;color=2f6feb" alt="总下载量"></a>
+  <a href="https://github.com/glincker/levelrail/releases"><img src="https://img.shields.io/github/downloads/glincker/levelrail/total?label=release%20downloads&amp;color=2f6feb" alt="Release downloads"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/glincker/levelrail" alt="许可证：Apache 2.0"></a>
   <a href="https://github.com/glincker/levelrail/releases"><img src="https://img.shields.io/github/v/release/glincker/levelrail?include_prereleases&label=release" alt="最新版本"></a>
   <a href="https://formulae.brew.sh/formula/levelrail"><img src="https://img.shields.io/homebrew/v/levelrail?logo=homebrew&amp;label=homebrew" alt="Homebrew formula"></a>
@@ -27,7 +27,7 @@
 <!-- i18n-nav:end -->
 </p>
 
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="../assets/readme/hero.gif" alt="Levelrail: dashboard, app page, fleet map" width="100%"></a></p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="../../docs/assets/readme/hero.gif" alt="Levelrail: dashboard, app page, fleet map" width="100%"></a></p>
 
 <p><b>在 Linux 上安装服务器</b>，或<a href="https://demo.levelrail.com">试用在线演示</a>：</p>
 ```sh
@@ -43,7 +43,7 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 <p align="center"><strong>Levelrail 是属于你自己的自托管平台，用于运行应用、数据库、AI 工具和域名。</strong><br />
 把它安装到你的服务器上，执行 <code>git push</code> 或选择一个一键应用，它就能通过 HTTPS 上线。一个开源的 Go 二进制文件（Apache 2.0），可通过仪表盘、CLI、API、Terraform 或 MCP 操作。</p>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme-stats-zh-Hans-dark.svg"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme-stats-zh-Hans-light.svg" alt="660+ 个一键应用、13 种数据库引擎、276 个 MCP 工具、空闲时 223 MB 内存、1.2 秒从休眠中唤醒、每席位 $0" width="100%"></picture>
+<p align="center">660+ 个一键应用、13 种数据库引擎、276 个 MCP 工具、空闲时 223 MB 内存、1.2 秒从休眠中唤醒、每席位 $0</p>
 
 <table>
   <tr>
@@ -66,7 +66,7 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
   <tr>
     <td width="33%" align="center" valign="top">
       <a href="../../docs/domains-and-ingress.md"><strong>域名与 HTTPS</strong></a><br />
-      通配符证书，DNS 支持 Cloudflare、Route 53 或 Google Cloud。<br /><br />
+      通配符证书，DNS 支持 Cloudflare 或 Route 53。<br /><br />
       <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/cloudflare/default.svg" alt="Cloudflare" title="Cloudflare" width="22" height="22">&nbsp;&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/amazon-web-services/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/amazon-web-services/light.svg" alt="Route 53" title="Route 53" width="22" height="22"></picture>&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/google-cloud/default.svg" alt="Google Cloud DNS" title="Google Cloud DNS" width="22" height="22">
     </td>
     <td width="33%" align="center" valign="top">
@@ -103,7 +103,7 @@ What you get
 * Deploys from GitHub, GitLab, Bitbucket or Gitea, with previews and rollback
 * 660+ one-click apps and 13 database engines with backups and restore drills
 * Database branches with data masking, a schema map and a SQL editor
-* Domains, wildcard certificates and DNS (Cloudflare, Route 53, Google Cloud)
+* Domains, wildcard certificates and DNS (Cloudflare, Route 53)
 * Metrics, logs, traces, alerts and a request inspector
 * Passkeys, OIDC, IAM and a hash-chained audit log
 * 276 MCP tools, so coding agents can deploy and operate it
@@ -316,8 +316,8 @@ flowchart LR
 
 ```text
 Install Levelrail on this server: run `sudo sh install.sh` (download and verify it first, see [GitHub release](https://github.com/glincker/levelrail/releases/latest)).
-Open the setup link it prints and tell me, because I choose the password myself.
-Then run `levelrail-cli doctor` and `levelrail-cli status` and report anything that fails.
+Tell me the dashboard address it prints. The setup token is a secret, so do not read it: I will run `sudo APP_DATA_DIR=/var/lib/levelrail-data levelrail setup-token` myself and choose the password.
+Then run `sudo levelrail-cli doctor` and report anything that fails. Skip `levelrail-cli status` until I have signed the CLI in.
 Do not write any token or password to a file or into this chat.
 ```
 
@@ -362,9 +362,8 @@ Do not write any token or password to a file or into this chat.
 <details>
 <summary>全部模板详情</summary>
 
-- 22 个分类中共 660+ 个目录条目。
-- 346 个条目有真实引擎上的运行记录。
-- 228 个条目标记为预览：可以安装，但尚无运行记录。
+- 共 660+ 个目录条目。
+- 超过 340 个条目有真实引擎上的运行记录。
 </details>
 <details>
 <summary>全部边缘功能</summary>
@@ -373,7 +372,6 @@ Do not write any token or password to a file or into this chat.
 - 按域名设置的响应头、转发器、地理规则、缓存和重定向。参见[域名流量控制](../../docs/domain-traffic-controls.md)。
 - 防火墙规则、IP 名单、浏览器验证、机器人名单和攻击模式。参见[防火墙](../../docs/firewall.md)。
 - 按应用的速率限制和拒绝名单。参见[滥用防御](../../docs/abuse-defense.md)。
-- 跨副本的轮询负载均衡。参见[负载均衡](../../docs/load-balancing.md)。
 - 私有网络和 WireGuard 网格。参见[多节点](../../docs/multi-node.md)。
 </details>
 <details>
@@ -387,7 +385,7 @@ Do not write any token or password to a file or into this chat.
 <details>
 <summary>全部数据与备份功能</summary>
 
-- 代码中有 13 种数据库引擎，其中 9 种已通过实机验证，4 种（Meilisearch、Qdrant、Typesense、Memcached）已实现但尚未通过实机验证。
+- 13 种数据库引擎，包括 Postgres、MySQL、MariaDB、MongoDB 和 Redis。
 - 备份到 S3 兼容存储、R2 或本地目标。参见[备份与存储](../../docs/backups-and-storage.md)。
 - 用恢复演练证明备份可用。参见[证明你的备份可用](../../docs/prove-your-backups-work.md)。
 - Postgres 时间点恢复。
@@ -464,7 +462,7 @@ Do not write any token or password to a file or into this chat.
 
 **开始使用：**[用一行命令安装到 Linux 服务器](#安装)，或先[试用在线演示](https://demo.levelrail.com)，也可以按照[前 15 分钟](../../docs/first-15-minutes.md)操作。正在使用 Coolify、Dokku、Dokploy、CapRover、Kamal、Heroku、Railway、Netlify、Vercel 或 Cloud Run？[逐项对比页面](../../docs/comparison.md)涵盖了每一个：[Coolify](../../docs/coolify-alternative.md)、[Dokku](../../docs/dokku-alternative.md)、[Dokploy](../../docs/dokploy-alternative.md)、[CapRover](../../docs/caprover-alternative.md)、[Kamal](../../docs/kamal-alternative.md)、[Heroku](../../docs/heroku-alternative.md)、[Railway](../../docs/railway-alternative.md)、[Netlify](../../docs/netlify-alternative.md)、[Vercel](../../docs/vercel-alternative.md)、[Cloud Run](../../docs/cloud-run-alternative.md)。
 
-v1.x，稳定且可用于生产环境。Levelrail 可与你已有的 Kubernetes 集群和云账户配合使用。每个功能背后的依据参见[功能状态](../../docs/feature-status.md)。
+v1.x。Levelrail 可与你已有的 Kubernetes 集群和云账户配合使用。每个功能背后的依据参见[功能状态](../../docs/feature-status.md)。
 
 <p align="center"><sub>Levelrail 是 <a href="https://glinr.com">GLINR Studios</a> 积极维护的产品，发布频繁。参见<a href="https://github.com/glincker/levelrail/releases">发布版本</a>和<a href="../../CHANGELOG.md">更新日志</a>。</sub></p>
 

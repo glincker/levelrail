@@ -5,7 +5,7 @@
 Free HTTPS, managed databases, preview environments, rollbacks and 660+ one-click apps in one Go binary.</p>
 <p>
   <a href="https://github.com/glincker/levelrail/stargazers"><img src="https://img.shields.io/github/stars/glincker/levelrail?style=flat&logo=github" alt="GitHub stars"></a>
-  <a href="https://github.com/glincker/levelrail/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fglincker%2Flevelrail%2Fstats%2Flatest.json&amp;query=%24.downloads_total&amp;label=downloads&amp;color=2f6feb" alt="Total downloads"></a>
+  <a href="https://github.com/glincker/levelrail/releases"><img src="https://img.shields.io/github/downloads/glincker/levelrail/total?label=release%20downloads&amp;color=2f6feb" alt="Release downloads"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/glincker/levelrail" alt="License: Apache 2.0"></a>
   <a href="https://github.com/glincker/levelrail/releases"><img src="https://img.shields.io/github/v/release/glincker/levelrail?include_prereleases&label=release" alt="Latest release"></a>
   <a href="https://formulae.brew.sh/formula/levelrail"><img src="https://img.shields.io/homebrew/v/levelrail?logo=homebrew&amp;label=homebrew" alt="Homebrew formula"></a>
@@ -44,7 +44,7 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 <p align="center"><strong>Levelrail is your own self-hosting platform for apps, databases, AI tools and domains.</strong><br />
 Install it on your server, <code>git push</code> or pick a one-click app, and it is live with HTTPS. One open source Go binary (Apache 2.0), driven from the dashboard, CLI, API, Terraform or MCP.</p>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme-stats-dark.svg"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme-stats-light.svg" alt="660+ one-click apps, 13 database engines, 276 MCP tools, 223 MB RAM at idle, 1.2 s wake from sleep, $0 per seat" width="100%"></picture>
+<p align="center">660+ one-click apps, 13 database engines, 276 MCP tools, 223 MB RAM at idle, 1.2 s wake from sleep, $0 per seat</p>
 
 <table>
   <tr>
@@ -67,7 +67,7 @@ Install it on your server, <code>git push</code> or pick a one-click app, and it
   <tr>
     <td width="33%" align="center" valign="top">
       <a href="docs/domains-and-ingress.md"><strong>Domains and HTTPS</strong></a><br />
-      Wildcard certificates and DNS at Cloudflare, Route 53 or Google Cloud.<br /><br />
+      Wildcard certificates and DNS at Cloudflare or Route 53.<br /><br />
       <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/cloudflare/default.svg" alt="Cloudflare" title="Cloudflare" width="22" height="22">&nbsp;&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/amazon-web-services/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/amazon-web-services/light.svg" alt="Route 53" title="Route 53" width="22" height="22"></picture>&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/google-cloud/default.svg" alt="Google Cloud DNS" title="Google Cloud DNS" width="22" height="22">
     </td>
     <td width="33%" align="center" valign="top">
@@ -104,7 +104,7 @@ What you get
 * Deploys from GitHub, GitLab, Bitbucket or Gitea, with previews and rollback
 * 660+ one-click apps and 13 database engines with backups and restore drills
 * Database branches with data masking, a schema map and a SQL editor
-* Domains, wildcard certificates and DNS (Cloudflare, Route 53, Google Cloud)
+* Domains, wildcard certificates and DNS (Cloudflare, Route 53)
 * Metrics, logs, traces, alerts and a request inspector
 * Passkeys, OIDC, IAM and a hash-chained audit log
 * 276 MCP tools, so coding agents can deploy and operate it
@@ -365,9 +365,8 @@ Maturity of each area is in [Feature status](docs/feature-status.md).
 <details>
 <summary>All template details</summary>
 
-- 660+ catalog entries in 22 categories.
-- 346 entries have a recorded real-engine pass.
-- 228 entries are marked preview: installable, with no recorded pass yet.
+- 660+ catalog entries.
+- Over 340 entries have a recorded real-engine pass.
 </details>
 <details>
 <summary>All edge features</summary>
@@ -376,7 +375,6 @@ Maturity of each area is in [Feature status](docs/feature-status.md).
 - Per-domain headers, forwarders, geo rules, caching and redirects. See [Domain traffic controls](docs/domain-traffic-controls.md).
 - Firewall rules, IP lists, browser challenge, bot lists and attack mode. See [Firewall](docs/firewall.md).
 - Per-app rate limits and deny lists. See [Abuse defense](docs/abuse-defense.md).
-- Round-robin balancing across replicas. See [Load balancing](docs/load-balancing.md).
 - Private networks and a WireGuard mesh. See [Multi-node](docs/multi-node.md).
 </details>
 <details>
@@ -390,7 +388,7 @@ Maturity of each area is in [Feature status](docs/feature-status.md).
 <details>
 <summary>All data and backup features</summary>
 
-- 13 database engines in code. 9 are live-verified. 4 (Meilisearch, Qdrant, Typesense, Memcached) are built but not yet live-verified.
+- 13 database engines, including Postgres, MySQL, MariaDB, MongoDB and Redis.
 - Backups to S3-compatible, R2 or local targets. See [Backups and storage](docs/backups-and-storage.md).
 - Restore drills that prove a backup works. See [Prove your backups work](docs/prove-your-backups-work.md).
 - Point-in-time recovery for Postgres.
@@ -467,7 +465,7 @@ Moving from another platform: [Migrate to Levelrail](docs/migrate-to-levelrail.m
 
 **Get started:** [install on a Linux server in one line](#install), [try the live demo](https://demo.levelrail.com) first, or follow [First 15 minutes](docs/first-15-minutes.md). Coming from Coolify, Dokku, Dokploy, CapRover, Kamal, Heroku, Railway, Netlify, Vercel or Cloud Run? The [side by side pages](docs/comparison.md) cover each: [Coolify](docs/coolify-alternative.md), [Dokku](docs/dokku-alternative.md), [Dokploy](docs/dokploy-alternative.md), [CapRover](docs/caprover-alternative.md), [Kamal](docs/kamal-alternative.md), [Heroku](docs/heroku-alternative.md), [Railway](docs/railway-alternative.md), [Netlify](docs/netlify-alternative.md), [Vercel](docs/vercel-alternative.md), [Cloud Run](docs/cloud-run-alternative.md).
 
-v1.x, stable and production ready. Levelrail works with the Kubernetes clusters and cloud accounts you already have. See [Feature status](docs/feature-status.md) for the evidence behind each feature.
+v1.x. Levelrail works with the Kubernetes clusters and cloud accounts you already have. See [Feature status](docs/feature-status.md) for the evidence behind each feature.
 
 <p align="center"><sub>Levelrail is an actively maintained product of <a href="https://glinr.com">GLINR Studios</a>, with frequent releases. See the <a href="https://github.com/glincker/levelrail/releases">releases</a> and the <a href="CHANGELOG.md">changelog</a>.</sub></p>
 

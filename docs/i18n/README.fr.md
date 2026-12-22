@@ -1,4 +1,4 @@
-<!-- translated-from: README.md blob:7b655bc1342179cd70f5b89eba88e43a73460a30 lang:fr -->
+<!-- translated-from: README.md blob:36a79e5156bf8fd08fa9ecd87b8ddbb43c1791f8 lang:fr -->
 <div align="center">
 <p><a href="https://levelrail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup-dark.svg"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/brand/levelrail-lockup.svg" alt="Levelrail par GLINR Studios" height="72"></picture></a></p>
 <h3>Levelrail : un PaaS open source auto-hébergé, une alternative à Vercel et Coolify</h3>
@@ -6,7 +6,7 @@
 HTTPS gratuit, bases de données managées, environnements de prévisualisation, rollbacks et 660+ apps en un clic dans un seul binaire Go.</p>
 <p>
   <a href="https://github.com/glincker/levelrail/stargazers"><img src="https://img.shields.io/github/stars/glincker/levelrail?style=flat&logo=github" alt="Étoiles GitHub"></a>
-  <a href="https://github.com/glincker/levelrail/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fglincker%2Flevelrail%2Fstats%2Flatest.json&amp;query=%24.downloads_total&amp;label=downloads&amp;color=2f6feb" alt="Nombre total de téléchargements"></a>
+  <a href="https://github.com/glincker/levelrail/releases"><img src="https://img.shields.io/github/downloads/glincker/levelrail/total?label=release%20downloads&amp;color=2f6feb" alt="Release downloads"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/glincker/levelrail" alt="Licence : Apache 2.0"></a>
   <a href="https://github.com/glincker/levelrail/releases"><img src="https://img.shields.io/github/v/release/glincker/levelrail?include_prereleases&label=release" alt="Dernière version"></a>
   <a href="https://formulae.brew.sh/formula/levelrail"><img src="https://img.shields.io/homebrew/v/levelrail?logo=homebrew&amp;label=homebrew" alt="Formule Homebrew"></a>
@@ -27,7 +27,7 @@ HTTPS gratuit, bases de données managées, environnements de prévisualisation,
 <!-- i18n-nav:end -->
 </p>
 
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="../assets/readme/hero.gif" alt="Levelrail: dashboard, app page, fleet map" width="100%"></a></p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="../../docs/assets/readme/hero.gif" alt="Levelrail: dashboard, app page, fleet map" width="100%"></a></p>
 
 <p><b>Installez le serveur sous Linux</b>, ou <a href="https://demo.levelrail.com">essayez la démo en ligne</a> :</p>
 ```sh
@@ -43,7 +43,7 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 <p align="center"><strong>Levelrail est votre propre plateforme d'auto-hébergement pour les apps, les bases de données, les outils d'IA et les domaines.</strong><br />
 Installez-le sur votre serveur, faites un <code>git push</code> ou choisissez une app en un clic, et elle est en ligne en HTTPS. Un seul binaire Go open source (Apache 2.0), piloté depuis le tableau de bord, la CLI, l'API, Terraform ou MCP.</p>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme-stats-fr-dark.svg"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme-stats-fr-light.svg" alt="660+ apps en un clic, 13 moteurs de base de données, 276 outils MCP, 223 Mo de RAM au repos, réveil en 1,2 s après mise en veille, 0 $ par utilisateur" width="100%"></picture>
+<p align="center">660+ apps en un clic, 13 moteurs de base de données, 276 outils MCP, 223 Mo de RAM au repos, réveil en 1,2 s après mise en veille, 0 $ par utilisateur</p>
 
 <table>
   <tr>
@@ -66,7 +66,7 @@ Installez-le sur votre serveur, faites un <code>git push</code> ou choisissez un
   <tr>
     <td width="33%" align="center" valign="top">
       <a href="../../docs/domains-and-ingress.md"><strong>Domaines et HTTPS</strong></a><br />
-      Certificats wildcard et DNS chez Cloudflare, Route 53 ou Google Cloud.<br /><br />
+      Certificats wildcard et DNS chez Cloudflare ou Route 53.<br /><br />
       <img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/cloudflare/default.svg" alt="Cloudflare" title="Cloudflare" width="22" height="22">&nbsp;&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/amazon-web-services/dark.svg"><img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/amazon-web-services/light.svg" alt="Route 53" title="Route 53" width="22" height="22"></picture>&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/glincker/thesvg@a7c5ddd3f529accdf86519cc8fb96cb76cef4efd/public/icons/google-cloud/default.svg" alt="Google Cloud DNS" title="Google Cloud DNS" width="22" height="22">
     </td>
     <td width="33%" align="center" valign="top">
@@ -103,7 +103,7 @@ What you get
 * Deploys from GitHub, GitLab, Bitbucket or Gitea, with previews and rollback
 * 660+ one-click apps and 13 database engines with backups and restore drills
 * Database branches with data masking, a schema map and a SQL editor
-* Domains, wildcard certificates and DNS (Cloudflare, Route 53, Google Cloud)
+* Domains, wildcard certificates and DNS (Cloudflare, Route 53)
 * Metrics, logs, traces, alerts and a request inspector
 * Passkeys, OIDC, IAM and a hash-chained audit log
 * 276 MCP tools, so coding agents can deploy and operate it
@@ -316,8 +316,8 @@ Fonctionne avec n'importe quel client MCP. Choisissez le vôtre :
 
 ```text
 Install Levelrail on this server: run `sudo sh install.sh` (download and verify it first, see [GitHub release](https://github.com/glincker/levelrail/releases/latest)).
-Open the setup link it prints and tell me, because I choose the password myself.
-Then run `levelrail-cli doctor` and `levelrail-cli status` and report anything that fails.
+Tell me the dashboard address it prints. The setup token is a secret, so do not read it: I will run `sudo APP_DATA_DIR=/var/lib/levelrail-data levelrail setup-token` myself and choose the password.
+Then run `sudo levelrail-cli doctor` and report anything that fails. Skip `levelrail-cli status` until I have signed the CLI in.
 Do not write any token or password to a file or into this chat.
 ```
 
@@ -362,9 +362,8 @@ La maturité de chaque domaine figure dans [Feature status](../../docs/feature-s
 <details>
 <summary>Tous les détails sur les templates</summary>
 
-- 660+ entrées de catalogue dans 22 catégories.
-- 346 entrées ont une exécution enregistrée sur un moteur réel.
-- 228 entrées sont marquées en prévisualisation : installables, sans exécution enregistrée pour l'instant.
+- 660+ entrées de catalogue.
+- Plus de 340 entrées ont une exécution enregistrée sur un moteur réel.
 </details>
 <details>
 <summary>Toutes les fonctionnalités d'edge</summary>
@@ -373,7 +372,6 @@ La maturité de chaque domaine figure dans [Feature status](../../docs/feature-s
 - En-têtes, redirecteurs, règles géographiques, cache et redirections par domaine. Voir [Contrôles du trafic par domaine](../../docs/domain-traffic-controls.md).
 - Règles de pare-feu, listes d'IP, défi navigateur, listes de bots et mode attaque. Voir [Pare-feu](../../docs/firewall.md).
 - Limites de débit et listes de blocage par app. Voir [Défense contre les abus](../../docs/abuse-defense.md).
-- Répartition round-robin entre les réplicas. Voir [Répartition de charge](../../docs/load-balancing.md).
 - Réseaux privés et maillage WireGuard. Voir [Multi-nœud](../../docs/multi-node.md).
 </details>
 <details>
@@ -387,7 +385,7 @@ La maturité de chaque domaine figure dans [Feature status](../../docs/feature-s
 <details>
 <summary>Toutes les fonctionnalités de données et de sauvegardes</summary>
 
-- 13 moteurs de base de données dans le code. 9 sont vérifiés en réel. 4 (Meilisearch, Qdrant, Typesense, Memcached) sont construits mais pas encore vérifiés en réel.
+- 13 moteurs de base de données, dont Postgres, MySQL, MariaDB, MongoDB et Redis.
 - Sauvegardes vers des cibles compatibles S3, R2 ou locales. Voir [Sauvegardes et stockage](../../docs/backups-and-storage.md).
 - Exercices de restauration qui prouvent qu'une sauvegarde fonctionne. Voir [Prouvez que vos sauvegardes fonctionnent](../../docs/prove-your-backups-work.md).
 - Récupération à un instant donné pour Postgres.
@@ -464,7 +462,7 @@ Venir d'une autre plateforme : [Migrer vers Levelrail](../../docs/migrate-to-lev
 
 **Pour commencer :** [installez-le sur un serveur Linux en une ligne](#installation), [essayez d'abord la démo en ligne](https://demo.levelrail.com), ou suivez [Les 15 premières minutes](../../docs/first-15-minutes.md). Vous venez de Coolify, Dokku, Dokploy, CapRover, Kamal, Heroku, Railway, Netlify, Vercel ou Cloud Run ? Les [pages de comparaison côte à côte](../../docs/comparison.md) couvrent chacun d'eux : [Coolify](../../docs/coolify-alternative.md), [Dokku](../../docs/dokku-alternative.md), [Dokploy](../../docs/dokploy-alternative.md), [CapRover](../../docs/caprover-alternative.md), [Kamal](../../docs/kamal-alternative.md), [Heroku](../../docs/heroku-alternative.md), [Railway](../../docs/railway-alternative.md), [Netlify](../../docs/netlify-alternative.md), [Vercel](../../docs/vercel-alternative.md), [Cloud Run](../../docs/cloud-run-alternative.md).
 
-v1.x, stable et prêt pour la production. Levelrail fonctionne avec les clusters Kubernetes et les comptes cloud que vous avez déjà. Consultez [Feature status](../../docs/feature-status.md) pour les preuves derrière chaque fonctionnalité.
+v1.x. Levelrail fonctionne avec les clusters Kubernetes et les comptes cloud que vous avez déjà. Consultez [Feature status](../../docs/feature-status.md) pour les preuves derrière chaque fonctionnalité.
 
 <p align="center"><sub>Levelrail est un produit activement maintenu par <a href="https://glinr.com">GLINR Studios</a>, avec des releases fréquentes. Voir les <a href="https://github.com/glincker/levelrail/releases">releases</a> et le <a href="../../CHANGELOG.md">changelog</a>.</sub></p>
 
