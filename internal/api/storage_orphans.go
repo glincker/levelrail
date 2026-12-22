@@ -12,7 +12,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -259,9 +258,9 @@ func (rt *Router) purgeVolumes(ctx context.Context, owner string, names []string
 }
 
 // appDeleteDataPlan resolves ?delete_data for an app delete: whether to purge
-// and which Docker volumes belong to it. A missing app is left for deleteApp
-// to answer 404.
-func (rt *Router) appDeleteDataPlan(w http.ResponseWriter, r *http.Request, name string) (purge bool, volumes []string, ok bool) {
+// and which volumes on which servers belong to it. A missing app is left for
+// deleteApp to answer 404.
+func (rt *Router) appDeleteDataPlan(w http.ResponseWriter, r *http.Request, name string) (purge bool, targets []volumeTarget, ok bool) {
 	if r.URL.Query().Get("delete_data") != "true" {
 		return false, nil, true
 	}
@@ -273,30 +272,32 @@ func (rt *Router) appDeleteDataPlan(w http.ResponseWriter, r *http.Request, name
 		rt.internalError(w, "api: delete app: load failed", err, slog.String("name", name))
 		return false, nil, false
 	}
-	purge, ok = rt.requireDeleteDataConfirm(w, r, name, svc.NodeID, false)
+	purge, ok = rt.requireDeleteDataConfirm(w, r, name)
 	if !ok {
 		return false, nil, false
 	}
-	for _, v := range svc.Volumes {
-		if v.Name == deploy.NextImageCacheVolume(name) {
-			continue // removed by deleteApp, it is a cache
-		}
-		volumes = append(volumes, v.Name)
+	targets, err = rt.appDataTargets(r.Context(), *svc)
+	if err != nil {
+		rt.internalError(w, "api: delete app: plan data removal failed", err, slog.String("name", name))
+		return false, nil, false
 	}
-	return purge, volumes, true
+	// Refused before anything changes: an app delete has no later retry for its data.
+	if node := rt.volumeNode(svc.NodeID); node != "" && len(targets) > 0 {
+		if _, err := rt.listVolumesOn(r.Context(), node); err != nil {
+			rt.logger.Warn("api: delete app: server not reachable for delete_data", slog.String("name", name), slog.String("node_id", node), slog.String("error", err.Error()))
+			writeError(w, http.StatusConflict, "the server running this app could not be reached, nothing was deleted; retry when it is back, or delete without delete_data")
+			return false, nil, false
+		}
+	}
+	return purge, targets, true
 }
 
 // requireDeleteDataConfirm validates ?delete_data=true on a database or app
-// delete: the typed confirmation must equal the resource name, the caller
-// must hold write:sensitive, and the resource must live on this node because
-// only the local Docker daemon is managed here. It writes the error itself.
-func (rt *Router) requireDeleteDataConfirm(w http.ResponseWriter, r *http.Request, name, nodeID string, remoteOK bool) (purge, ok bool) {
+// delete: the typed confirmation must equal the resource name and the caller
+// must hold write:sensitive. It writes the error itself.
+func (rt *Router) requireDeleteDataConfirm(w http.ResponseWriter, r *http.Request, name string) (purge, ok bool) {
 	if r.URL.Query().Get("delete_data") != "true" {
 		return false, true
-	}
-	if !remoteOK && !rt.isLocalNode(nodeID) {
-		writeError(w, http.StatusBadRequest, "delete_data only works for resources on the control plane's own node; delete without it and remove the volume on that node")
-		return false, false
 	}
 	if r.URL.Query().Get("confirm") != name {
 		writeError(w, http.StatusBadRequest, "delete_data needs confirm set to the exact resource name: the data is destroyed and cannot be recovered")

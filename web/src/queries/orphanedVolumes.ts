@@ -18,6 +18,10 @@ export interface OrphanedVolume {
   name: string
   size_bytes?: number
   created_at?: string
+  node_id?: string
+  node_name?: string
+  moved_from?: string
+  unreachable?: boolean
 }
 
 export interface CleanupOrphanedVolumesResult {
@@ -45,7 +49,9 @@ async function fetchOrphanedVolumes(): Promise<OrphanedVolume[]> {
       ),
     )
   }
-  return ((await res.json()) as OrphanedVolume[] | null) ?? []
+  const all = ((await res.json()) as OrphanedVolume[] | null) ?? []
+  // The card cleans the control plane server only; other servers go through the CLI.
+  return all.filter((v) => !v.node_id && !v.unreachable)
 }
 
 // useOrphanedVolumes is a plain (non-suspense) query: the General

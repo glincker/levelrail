@@ -152,6 +152,10 @@ Deleting a database or app does not delete its Docker volumes, so a mistaken del
 - **Inspect** shows the volume, its role (data, certificates, WAL archive), its creation time and its last backup.
 - **Reclaim** deletes the volume after you type its name. The server re-checks that it is still orphaned and not mounted, so a volume an app started using again is refused. Database volumes (`db-*`) are listed but locked: reclaim refuses them.
 
+`delete_data` also works for an app or database on another server. It removes the volumes there, plus the copies that this app's or database's own moves left on earlier servers. An app delete is refused when the app's server cannot be reached. Anything that could not be removed is named in the response (`volumes_kept`), never reported as deleted.
+
+`levelrail-cli volumes-orphaned` checks every server and also lists the copy a move left behind, with its server. Remove an app volume with `levelrail-cli volumes-orphaned-cleanup --node <node id> --names <volume>`. Database volumes (`db-*`) are refused: they are removed by deleting the database with `delete_data`. A volume on another server with no move history is shown as unverified, because it may belong to someone else, and cleanup refuses it. The dashboard card shows the control plane server only.
+
 Wiping a stopped app's volume (`POST /api/v1/apps/{name}/volumes/{volume}/wipe`) deletes only the copy on the node the app runs on. Copies left on other nodes the app ran on earlier are not removed, and the response says so.
 - Nothing is ever deleted automatically.
 - When orphaned data exceeds `APP_ATTENTION_ORPHAN_BYTES` (default 1 GiB), a recommendation appears on the dashboard.

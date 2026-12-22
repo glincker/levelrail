@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"strings"
 	"text/tabwriter"
 )
 
@@ -37,15 +38,31 @@ func printOrphanedVolumesHuman(out io.Writer, volumes []orphanedVolumeResource) 
 		return
 	}
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
-	_, _ = fmt.Fprintln(tw, "NAME\tSIZE_BYTES\tCREATED_AT")
+	_, _ = fmt.Fprintln(tw, "NAME\tSIZE_BYTES\tCREATED_AT\tSERVER\tNODE_ID\tLEFT_BY_MOVE_OF")
 	for _, v := range volumes {
+		if v.Unreachable {
+			continue
+		}
 		size := "unknown"
 		if v.SizeBytes != nil {
 			size = fmt.Sprintf("%d", *v.SizeBytes)
 		}
-		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", v.Name, size, v.CreatedAt)
+		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", v.Name, size, v.CreatedAt, v.NodeName, v.NodeID, v.MovedFrom)
 	}
 	_ = tw.Flush()
+	database := false
+	for _, v := range volumes {
+		database = database || strings.HasPrefix(v.Name, "db-")
+		if v.Unverified {
+			_, _ = fmt.Fprintf(out, "unverified: %s on server %s is not proven to be this control plane's, cleanup refuses it\n", v.Name, v.NodeName)
+		}
+		if v.Unreachable {
+			_, _ = fmt.Fprintf(out, "server %s (%s) could not be checked, its volumes are not listed\n", v.NodeName, v.NodeID)
+		}
+	}
+	if database {
+		_, _ = fmt.Fprintln(out, "db- volumes are locked: cleanup refuses them, they are removed by deleting the database with delete_data")
+	}
 }
 
 func volumesOrphanedUsage(prog string) string {
@@ -56,7 +73,10 @@ Lists every named Docker volume this control plane created (an app's
 storage attachment, a database's data volume) that no current app,
 database, or storage attachment references any more: the app or
 database was deleted, and Docker never removes a named volume on its
-own. Detection only, nothing is deleted; use "%[1]s volumes-orphaned-cleanup"
+own. Every server is checked, and copies a move left on its source server
+are listed too; a server that cannot be reached is reported. A volume on another server
+with no move history is shown as unverified and cannot be cleaned up. db- volumes are removed by
+deleting the database with delete_data. Detection only, nothing is deleted; use "%[1]s volumes-orphaned-cleanup"
 to remove one after reviewing this list.
 
 Flags:

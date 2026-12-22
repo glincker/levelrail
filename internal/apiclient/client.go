@@ -1025,6 +1025,16 @@ type DeleteAppResult struct {
 	Error   string `json:"error,omitempty"`
 	// WillNotRestore names credential categories an undo cannot bring back.
 	WillNotRestore []string `json:"will_not_restore,omitempty"`
+	// VolumesKept names the data a delete_data delete could not remove.
+	VolumesKept []KeptVolume `json:"volumes_kept,omitempty"`
+}
+
+// KeptVolume mirrors internal/api's keptVolume.
+type KeptVolume struct {
+	Name     string `json:"name"`
+	NodeID   string `json:"node_id,omitempty"`
+	NodeName string `json:"node_name,omitempty"`
+	Reason   string `json:"reason"`
 }
 
 // DeleteAppResult calls DELETE /api/v1/apps/{name} and reports whether
@@ -4341,8 +4351,13 @@ func (c *Client) ListOrphanedVolumes(ctx context.Context) ([]OrphanedVolumeResou
 // volumes, after the control plane re-confirms each one is still
 // genuinely orphaned.
 func (c *Client) CleanupOrphanedVolumes(ctx context.Context, names []string) (CleanupOrphanedVolumesResult, error) {
+	return c.CleanupOrphanedVolumesOn(ctx, "", names)
+}
+
+// CleanupOrphanedVolumesOn is CleanupOrphanedVolumes for the server nodeID.
+func (c *Client) CleanupOrphanedVolumesOn(ctx context.Context, nodeID string, names []string) (CleanupOrphanedVolumesResult, error) {
 	var out CleanupOrphanedVolumesResult
-	err := c.do(ctx, http.MethodPost, "/api/v1/system/volumes/orphaned/cleanup", CleanupOrphanedVolumesRequest{Names: names}, &out)
+	err := c.do(ctx, http.MethodPost, "/api/v1/system/volumes/orphaned/cleanup", CleanupOrphanedVolumesRequest{Names: names, NodeID: nodeID}, &out)
 	return out, err
 }
 

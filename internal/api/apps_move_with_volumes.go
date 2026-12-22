@@ -29,6 +29,7 @@ type AppVolumeMoveStore interface {
 	ListAppVolumeMoves(ctx context.Context, serviceName string) ([]store.AppVolumeMove, error)
 	ListAppVolumeMovesPage(ctx context.Context, serviceName string, limit, offset int) ([]store.AppVolumeMove, error)
 	CountAppVolumeMoves(ctx context.Context, serviceName string) (int, error)
+	ListAllAppVolumeMoves(ctx context.Context) ([]store.AppVolumeMove, error)
 }
 
 // appVolumeMoveStepResource mirrors store.AppVolumeMoveStep.
@@ -259,7 +260,7 @@ func (rt *Router) runAppVolumeMove(ctx context.Context, moveID, serviceName, fro
 
 	for _, volumeName := range volumeNames {
 		volumeName := volumeName
-		if rt.runMoveStep(ctx, steps, moveID, "move_volume:"+volumeName, func() error {
+		if rt.runMoveStep(ctx, steps, moveID, appMoveVolumeStep+volumeName, func() error {
 			return backup.MoveVolume(ctx, archiver, restorer, volumeName)
 		}) {
 			return

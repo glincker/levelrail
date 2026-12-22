@@ -910,6 +910,8 @@ export interface DeleteAppResult {
   // gone (HTTP 202); the control plane keeps retrying the teardown.
   teardownPending: boolean
   error: string
+  /** Server message naming data that was not removed, empty when all of it was. */
+  dataKept: string
 }
 
 export interface DeleteAppInput {
@@ -935,11 +937,20 @@ export async function deleteApp(
       await readErrorMessage(res, `delete app failed: ${res.status}`),
     )
   }
-  if (res.status === 202) {
-    const body = (await res.json()) as { error?: string }
-    return { teardownPending: true, error: body.error ?? '' }
+  if (res.status === 204) {
+    return { teardownPending: false, error: '', dataKept: '' }
   }
-  return { teardownPending: false, error: '' }
+  const body = (await res.json()) as {
+    error?: string
+    message?: string
+    volumes_kept?: unknown[] | null
+  }
+  const dataKept = body.volumes_kept?.length ? (body.message ?? '') : ''
+  return {
+    teardownPending: res.status === 202,
+    error: body.error ?? '',
+    dataKept,
+  }
 }
 
 // Mirrors useDeleteDatabase's cache-invalidation shape exactly: the

@@ -596,9 +596,16 @@ func (rt *Router) handleDeleteDatabase(w http.ResponseWriter, r *http.Request) {
 	if err := rt.checkDatabaseDeletable(r.Context(), name); writeBranchBlock(w, err) {
 		return
 	}
-	purge, ok := rt.requireDeleteDataConfirm(w, r, name, existing.NodeID, true)
+	purge, ok := rt.requireDeleteDataConfirm(w, r, name)
 	if !ok {
 		return
+	}
+	var movedCopies []volumeTarget
+	if purge {
+		if movedCopies, err = rt.databaseMovedCopies(r.Context(), *existing); err != nil {
+			rt.internalError(w, "api: delete database: plan data removal failed", err, slog.String("name", name))
+			return
+		}
 	}
 
 	// An undo keeps the credentials parked, so a reused name sees nothing; a final delete erases them below.
@@ -638,6 +645,7 @@ func (rt *Router) handleDeleteDatabase(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rowGone = true
+	kept := rt.removeDataVolumes(context.WithoutCancel(r.Context()), "database/"+name, movedCopies)
 	rt.invalidateDatabaseRefs(r.Context(), w, r, name)
 	// Under the name lock, right after the row went: a same-name create cannot write what this erase removes.
 	var credErr error
@@ -661,10 +669,15 @@ func (rt *Router) handleDeleteDatabase(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if terr := rt.runDatabaseTeardown(r.Context(), name, existing.NodeID, purge); terr != nil {
-		writeJSON(w, http.StatusAccepted, map[string]string{
-			"status":  "teardown_pending",
-			"message": "database removed from desired state, but its container could not be stopped yet and will be retried: " + terr.Error(),
+		writeJSON(w, http.StatusAccepted, map[string]any{
+			"status":       "teardown_pending",
+			"message":      "database removed from desired state, but its container or data could not be removed yet and will be retried: " + terr.Error(),
+			"volumes_kept": kept,
 		})
+		return
+	}
+	if len(kept) > 0 {
+		writeJSON(w, http.StatusOK, dataKeptBody(kept))
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)

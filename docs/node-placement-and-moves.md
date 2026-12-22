@@ -102,12 +102,9 @@ While the target comes up, ingress holds incoming requests instead of failing th
 
 ### The old copy stays on the source
 
-A successful move never deletes the data on the server it left, so you have a fallback. This covers both kinds of move and both apps and databases. The finished move's last step (`nodes move --wait`, `nodes moves`) names the node and the volumes, and `apps set-node --with-volumes` prints the same. Deleting the app or database afterwards does not remove that old copy either.
+A successful move never deletes the data on the server it left, so you have a fallback. This covers both kinds of move and both apps and databases. The finished move's last step (`nodes move --wait`, `nodes moves`) names the node and the volumes, and `apps set-node --with-volumes` prints the same. Deleting the app or database afterwards removes that old copy only with `delete_data`. `levelrail-cli volumes-orphaned` lists these copies and `volumes-orphaned-cleanup --node <node id>` removes app copies. Database volumes (`db-*`) are locked there: they are removed by deleting the database with `delete_data`.
 
-Remove it once the new copy is good:
-
-- Source was the control plane server: `levelrail-cli volumes rm <volume> --force`.
-- Source was another server: run `docker volume rm <volume>` on that server. Levelrail cannot list or delete volumes there.
+Remove an app's old copy once the new copy is good, with `levelrail-cli volumes-orphaned-cleanup --names <volume>` (add `--node <node id>` for another server). A database's old copy goes when you delete the database with `delete_data`.
 
 ### Safety copies
 

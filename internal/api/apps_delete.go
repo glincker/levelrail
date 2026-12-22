@@ -41,7 +41,7 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, "this is a retained copy of an earlier deploy that the platform manages; it is removed automatically")
 		return
 	}
-	purge, volumes, ok := rt.appDeleteDataPlan(w, r, name)
+	purge, targets, ok := rt.appDeleteDataPlan(w, r, name)
 	if !ok {
 		return
 	}
@@ -93,8 +93,13 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 	if teardownErr == nil {
 		rt.dropVolumeBackups(context.WithoutCancel(r.Context()), name)
 	}
+	var kept []unremovedVolume
 	if purge && teardownErr == nil {
-		rt.purgeVolumes(context.WithoutCancel(r.Context()), "app/"+name, volumes)
+		kept = rt.removeDataVolumes(context.WithoutCancel(r.Context()), "app/"+name, targets)
+	} else if purge {
+		for _, t := range targets {
+			kept = append(kept, unremovedVolume{Name: t.name, NodeID: t.node, NodeName: rt.volumeNodeName(r.Context(), t.node), Reason: "containers are not removed yet"})
+		}
 	}
 	rt.changes.Publish(changeApps, name)
 	rt.purgeAppAccess(name)
@@ -105,7 +110,12 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 			"message":          "app deleted, but its containers are not removed yet; teardown retries automatically",
 			"error":            teardownErr.Error(),
 			"will_not_restore": nonNilStrings(willNotRestore),
+			"volumes_kept":     kept,
 		})
+		return
+	}
+	if len(kept) > 0 {
+		writeJSON(w, http.StatusOK, dataKeptBody(kept))
 		return
 	}
 	if len(willNotRestore) > 0 {

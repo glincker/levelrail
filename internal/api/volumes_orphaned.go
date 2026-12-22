@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -45,6 +46,15 @@ type orphanedVolumeResource struct {
 	// Engine and Version are the database engine and major the volume's data directory was written by, when readable.
 	Engine  string `json:"engine,omitempty"`
 	Version string `json:"version,omitempty"`
+	// NodeID and NodeName are empty for the control plane's own server.
+	NodeID   string `json:"node_id,omitempty"`
+	NodeName string `json:"node_name,omitempty"`
+	// MovedFrom is "kind/name" when a finished move left this copy behind.
+	MovedFrom string `json:"moved_from,omitempty"`
+	// Unverified marks a volume on another server that nothing proves this control plane made; cleanup refuses it.
+	Unverified bool `json:"unverified,omitempty"`
+	// Unreachable marks a server that could not be checked; Name is empty.
+	Unreachable bool `json:"unreachable,omitempty"`
 }
 
 func toOrphanedVolumeResource(v docker.NamedVolume) orphanedVolumeResource {
@@ -71,17 +81,13 @@ func (rt *Router) handleListOrphanedVolumes(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	orphans, err := rt.computeOrphanedVolumes(r.Context())
+	out, err := rt.leftoverVolumes(r.Context())
 	if err != nil {
 		rt.internalError(w, "api: list orphaned volumes failed", err)
 		return
 	}
-
-	out := make([]orphanedVolumeResource, 0, len(orphans))
-	for _, v := range orphans {
-		res := toOrphanedVolumeResource(v)
-		res.Engine, res.Version = rt.orphanVolumeEngineMajor(r.Context(), v.Name)
-		out = append(out, res)
+	if out == nil {
+		out = []orphanedVolumeResource{}
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -97,6 +103,8 @@ func (rt *Router) handleListOrphanedVolumes(w http.ResponseWriter, r *http.Reque
 // back.
 type cleanupOrphanedVolumesRequest struct {
 	Names []string `json:"names"`
+	// NodeID is the server holding the names, empty for the control plane's own.
+	NodeID string `json:"node_id,omitempty"`
 }
 
 // cleanupOrphanedVolumesResponse reports exactly what happened per
@@ -113,6 +121,11 @@ type cleanupOrphanedVolumesResponse struct {
 	Skipped []string `json:"skipped,omitempty"`
 	Errors  []string `json:"errors,omitempty"`
 }
+
+const (
+	unverifiedVolume     = "not verified as a volume of this control plane, not removed"
+	lockedDatabaseVolume = "database volumes are removed by deleting the database with delete_data"
+)
 
 // handleCleanupOrphanedVolumes handles POST
 // /api/v1/system/volumes/orphaned/cleanup: deletes exactly the volumes
@@ -136,31 +149,38 @@ func (rt *Router) handleCleanupOrphanedVolumes(w http.ResponseWriter, r *http.Re
 		return
 	}
 
-	orphans, err := rt.computeOrphanedVolumes(r.Context())
+	node := rt.volumeNode(req.NodeID)
+	removable, unverified, err := rt.removableOn(r.Context(), node)
+	if errors.Is(err, errServerUnreachable) {
+		writeError(w, http.StatusBadGateway, "that server could not be reached, nothing was removed")
+		return
+	}
 	if err != nil {
 		rt.internalError(w, "api: cleanup orphaned volumes: compute failed", err)
 		return
-	}
-	stillOrphaned := make(map[string]docker.NamedVolume, len(orphans))
-	for _, v := range orphans {
-		stillOrphaned[v.Name] = v
 	}
 
 	resp := cleanupOrphanedVolumesResponse{
 		Removed: []string{},
 		Skipped: []string{},
 	}
+	var refused []string
 	for _, name := range req.Names {
-		v, ok := stillOrphaned[name]
-		if !ok {
+		v, ok := removable[name]
+		prot, why := rt.volumeLock(name)
+		switch {
+		case prot && strings.HasPrefix(name, "db-"):
+			refused = append(refused, name+": "+lockedDatabaseVolume)
+		case prot:
+			refused = append(refused, name+": "+why)
+		case unverified[name]:
+			refused = append(refused, name+": "+unverifiedVolume)
+		}
+		if !ok || prot {
 			resp.Skipped = append(resp.Skipped, name)
 			continue
 		}
-		if prot, _ := rt.volumeLock(name); prot {
-			resp.Skipped = append(resp.Skipped, name)
-			continue
-		}
-		if err := rt.orphanedVolumes.RemoveVolume(r.Context(), name); err != nil {
+		if err := rt.removeVolumeOn(r.Context(), volumeTarget{node: node, name: name}); err != nil {
 			resp.Errors = append(resp.Errors, fmt.Sprintf("%s: %v", name, err))
 			continue
 		}
@@ -175,6 +195,7 @@ func (rt *Router) handleCleanupOrphanedVolumes(w http.ResponseWriter, r *http.Re
 	if len(resp.Errors) > 0 {
 		rt.logger.Error("api: cleanup orphaned volumes: one or more removals failed", slog.Any("errors", resp.Errors))
 	}
+	resp.Errors = append(resp.Errors, refused...)
 
 	writeJSON(w, http.StatusOK, resp)
 }
@@ -202,10 +223,14 @@ func (rt *Router) computeOrphanedVolumes(ctx context.Context) ([]docker.NamedVol
 	if err != nil {
 		return nil, err
 	}
+	busy, err := rt.busyVolumes(ctx)
+	if err != nil {
+		return nil, err
+	}
 
 	var orphans []docker.NamedVolume
 	for _, v := range all {
-		if desired[v.Name] || v.Mounted {
+		if desired[v.Name] || busy[v.Name] || v.Mounted {
 			continue
 		}
 		orphans = append(orphans, v)

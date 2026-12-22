@@ -146,6 +146,22 @@ func (db *DB) ListAppVolumeMovesPage(ctx context.Context, serviceName string, li
 	if err != nil {
 		return nil, fmt.Errorf("store: list app volume moves for %q: %w", serviceName, err)
 	}
+	return scanAppVolumeMoves(rows)
+}
+
+// ListAllAppVolumeMoves returns every app's move attempts.
+func (db *DB) ListAllAppVolumeMoves(ctx context.Context) ([]AppVolumeMove, error) {
+	rows, err := db.QueryContext(ctx, `
+		SELECT id, service_name, from_node_id, to_node_id, status, error, steps, started_at, finished_at
+		FROM app_volume_moves
+	`)
+	if err != nil {
+		return nil, fmt.Errorf("store: list app volume moves: %w", err)
+	}
+	return scanAppVolumeMoves(rows)
+}
+
+func scanAppVolumeMoves(rows *sql.Rows) ([]AppVolumeMove, error) {
 	defer func() {
 		_ = rows.Close()
 	}()

@@ -3958,6 +3958,12 @@ type OrphanedVolumeResource struct {
 	Name      string `json:"name"`
 	SizeBytes *int64 `json:"size_bytes,omitempty"`
 	CreatedAt string `json:"created_at,omitempty"`
+	// NodeID and NodeName are empty for the control plane's own server.
+	NodeID      string `json:"node_id,omitempty"`
+	NodeName    string `json:"node_name,omitempty"`
+	MovedFrom   string `json:"moved_from,omitempty"`
+	Unreachable bool   `json:"unreachable,omitempty"`
+	Unverified  bool   `json:"unverified,omitempty"`
 }
 
 // SystemVolumeResource mirrors internal/api's systemVolumeResource.
@@ -3988,6 +3994,8 @@ type DockerEventResource struct {
 // volume names to remove.
 type CleanupOrphanedVolumesRequest struct {
 	Names []string `json:"names"`
+	// NodeID is the server holding the names, empty for the control plane's own.
+	NodeID string `json:"node_id,omitempty"`
 }
 
 // CleanupOrphanedVolumesResult mirrors internal/api's

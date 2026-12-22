@@ -95,7 +95,8 @@ export function DeleteAppDialog({
                       }
                     : {
                         title: t('deleteApp.deleted', { name }),
-                        type: 'success',
+                        description: result.dataKept || undefined,
+                        type: result.dataKept ? 'warning' : 'success',
                       },
                 )
                 void navigate({ to: '/apps' })

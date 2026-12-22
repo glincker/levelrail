@@ -252,7 +252,7 @@ export async function deleteDatabase({
   name,
   force,
   deleteData,
-}: DeleteDatabaseInput): Promise<void> {
+}: DeleteDatabaseInput): Promise<string> {
   const params = new URLSearchParams()
   if (force) params.set('force', 'true')
   if (deleteData) {
@@ -270,6 +270,10 @@ export async function deleteDatabase({
       await readErrorMessage(res, `delete database failed: ${res.status}`),
     )
   }
+  // A message means the database is gone but some of its data is not.
+  if (!deleteData || res.status === 204) return ''
+  const body = (await res.json()) as { message?: string }
+  return body.message ?? ''
 }
 
 export function useDeleteDatabase() {

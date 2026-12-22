@@ -60,9 +60,17 @@ export function DeleteDatabaseDialog({
         deleteDatabase.mutate(
           { name, force: inUse, deleteData },
           {
-            onSuccess: () => {
+            onSuccess: (dataKept) => {
               onOpenChange(false)
-              toast.add({ title: t('delete.toast', { name }), type: 'success' })
+              toast.add(
+                dataKept
+                  ? {
+                      title: t('delete.toast', { name }),
+                      description: dataKept,
+                      type: 'warning',
+                    }
+                  : { title: t('delete.toast', { name }), type: 'success' },
+              )
               void navigate({ to: '/databases' })
             },
           },
