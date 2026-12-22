@@ -515,11 +515,6 @@
     "afternoonPlain": "Boa tarde",
     "eveningPlain": "Boa noite",
     "latePlain": "Trabalhando até tarde",
-    "weather": {
-      "clear": "Céu limpo na frota",
-      "cloudy": "Nublado: há itens para conferir",
-      "stormy": "Tempestade: algo está falhando"
-    },
     "failing_many": "{{count}} apps estão falhando",
     "failing_one": "{{count}} app está falhando",
     "failing_other": "{{count}} apps estão falhando",
@@ -634,7 +629,7 @@
     "showGuide": "Mostrar guia de configuração",
     "hideTrack": "Ocultar trilha",
     "showTrack": "Mostrar trilha",
-    "hideHero": "Ocultar saudação e clima",
-    "showHero": "Mostrar saudação e clima"
+    "hideHero": "Ocultar saudação",
+    "showHero": "Mostrar saudação"
   }
 }

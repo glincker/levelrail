@@ -555,7 +555,6 @@
       "refuses": "Cannot move here",
       "unknown": "Could not check"
     },
-    "open": "Open",
     "openNamed": "Open {{name}}",
     "moveShort": "Move",
     "action": {

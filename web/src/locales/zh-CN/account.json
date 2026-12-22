@@ -45,8 +45,6 @@
     "landingDeploymentsHint": "最近和正在运行的部署",
     "landingAlertsHint": "未处理的告警",
     "landingAccountHint": "此页面",
-    "gravatarShort": "默认关闭。",
-    "gravatarMore": "这有什么作用",
     "reset": "恢复默认值"
   },
   "activity": {
@@ -121,7 +119,6 @@
   "email": {
     "title": "邮箱地址",
     "description": "更改你登录所用的地址。确认链接会先发送到新地址。",
-    "current": "当前地址",
     "newEmail": "新邮箱地址",
     "password": "当前密码",
     "code": "验证器代码",

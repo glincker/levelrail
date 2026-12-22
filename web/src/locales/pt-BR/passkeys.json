@@ -5,18 +5,12 @@
     "statusEnabled_one": "O login com passkey está ativado, {{count}} passkey registrada",
     "statusEnabled_many": "O login com passkey está ativado, {{count}} passkeys registradas",
     "statusEnabled_other": "O login com passkey está ativado, {{count}} passkeys registradas",
-    "statusOff": "O login com passkey fica desativado até você adicionar uma passkey",
     "retry": "Tentar novamente",
     "add": "Adicionar uma passkey",
     "test": "Testar login",
     "testing": "Aguardando sua passkey...",
     "testOk": "Passkey verificada. Nada mais foi alterado.",
     "testFailedTitle": "O teste da passkey não passou"
-  },
-  "empty": {
-    "title": "Ainda não há passkeys",
-    "body": "As passkeys resistem a phishing, são mais rápidas que uma senha e ficam no seu dispositivo ou gerenciador de senhas. Adicione uma para entrar com um toque ou um olhar.",
-    "action": "Adicionar sua primeira passkey"
   },
   "nudge": {
     "backupTitle": "Adicione uma segunda passkey como backup",

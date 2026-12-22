@@ -491,11 +491,6 @@
     "afternoonPlain": "Good afternoon",
     "eveningPlain": "Good evening",
     "latePlain": "Working late",
-    "weather": {
-      "clear": "Clear skies across the fleet",
-      "cloudy": "Cloudy: a few things to look at",
-      "stormy": "Stormy: something is failing"
-    },
     "failing_one": "{{count}} app is failing",
     "failing_other": "{{count}} apps are failing",
     "disk": "Disk is {{percent}}% full",
@@ -603,7 +598,7 @@
     "showGuide": "Show setup guide",
     "hideTrack": "Hide track",
     "showTrack": "Show track",
-    "hideHero": "Hide greeting and weather",
-    "showHero": "Show greeting and weather"
+    "hideHero": "Hide greeting",
+    "showHero": "Show greeting"
   }
 }

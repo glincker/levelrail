@@ -14,6 +14,7 @@ import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { cn } from '@/lib/utils'
 import { useCanvasHud } from '../../canvasShell/hudContext'
 import { HudSlot } from '../../canvasShell/HudSlot'
+import { providerDisplayName } from '../../../lib/nodeProviders/displayName'
 import { nodeProviderBrand } from '../../../lib/providerBrands'
 import {
   movePreviewQueryOptions,
@@ -178,29 +179,43 @@ export function ServerZones({
   const summary = (
     <>
       <ZoneHeadline stats={stats} risks={risks} />
-      {canMove && servers.length > 1 ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="pointer-events-auto"
-          onClick={() => setHistoryOpen(true)}
-        >
-          <ClockGlassIcon className="size-4" aria-hidden="true" />
-          {t('zones.follow.history')}
-        </Button>
-      ) : null}
-      {many && !many.open ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="pointer-events-auto"
-          onClick={() => setMany({ ...many, open: true })}
-        >
-          {t('zones.many.view')}
-        </Button>
-      ) : null}
+      <div className="flex flex-wrap gap-2 empty:hidden">
+        {servers.length > 1 ? (
+          <Button
+            variant="outline"
+            size="sm"
+            className="pointer-events-auto"
+            title={t('zones.addHint')}
+            render={<Link to="/nodes" search={{ add: 1, return: mapHref }} />}
+          >
+            <PlusGlassIcon className="size-4" aria-hidden="true" />
+            {t('zones.addServer')}
+          </Button>
+        ) : null}
+        {canMove && servers.length > 1 ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="pointer-events-auto"
+            onClick={() => setHistoryOpen(true)}
+          >
+            <ClockGlassIcon className="size-4" aria-hidden="true" />
+            {t('zones.follow.history')}
+          </Button>
+        ) : null}
+        {many && !many.open ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="pointer-events-auto"
+            onClick={() => setMany({ ...many, open: true })}
+          >
+            {t('zones.many.view')}
+          </Button>
+        ) : null}
+      </div>
       {!many && picked.length > 0 ? (
         <div
           role="group"
@@ -259,7 +274,9 @@ export function ServerZones({
         ) : null}
         {zones.map((zone) => {
           const brand = nodeProviderBrand(zone.provider)
-          const label = zone.provider || t('zones.unlabeledCloud')
+          const label = zone.provider
+            ? providerDisplayName({ provider: zone.provider })
+            : t('zones.unlabeledCloud')
           const count = zone.regions.reduce((n, r) => n + r.servers.length, 0)
           return (
             <section
@@ -275,13 +292,11 @@ export function ServerZones({
                     <CloudGlassIcon className="size-7" aria-hidden="true" />
                   )}
                 </span>
-                <span className="capitalize">{label}</span>
-                <span className="ml-auto text-sm font-normal text-muted-foreground">
+                <span>{label}</span>
+                <span className="ml-auto text-sm font-normal whitespace-nowrap text-muted-foreground">
                   {t('zones.serverCount', { total: count })}
                 </span>
-              </h2>
-              {zone.provider ? (
-                <div className="-mt-2 mb-2 flex justify-end">
+                {zone.provider ? (
                   <AreaWhatIfButton
                     name={label}
                     onClick={() =>
@@ -291,8 +306,8 @@ export function ServerZones({
                       })
                     }
                   />
-                </div>
-              ) : null}
+                ) : null}
+              </h2>
               <div className="flex flex-wrap items-stretch justify-center gap-3">
                 {zone.regions.map((region) => (
                   <div
@@ -365,17 +380,19 @@ export function ServerZones({
           )
         })}
 
-        <div className="flex w-64 max-w-full flex-col items-center gap-2 self-start rounded-2xl border-2 border-dashed border-border bg-background/40 p-4 text-center max-sm:w-full">
-          <Button
-            render={<Link to="/nodes" search={{ add: 1, return: mapHref }} />}
-          >
-            <PlusGlassIcon className="size-4" aria-hidden="true" />
-            {t('zones.addServer')}
-          </Button>
-          <p className="text-sm text-muted-foreground">
-            {t(servers.length < 2 ? 'zones.singleServer' : 'zones.addHint')}
-          </p>
-        </div>
+        {servers.length < 2 ? (
+          <div className="flex w-64 max-w-full flex-col items-center gap-2 self-start rounded-2xl border-2 border-dashed border-border bg-background/40 p-4 text-center max-sm:w-full">
+            <Button
+              render={<Link to="/nodes" search={{ add: 1, return: mapHref }} />}
+            >
+              <PlusGlassIcon className="size-4" aria-hidden="true" />
+              {t('zones.addServer')}
+            </Button>
+            <p className="text-sm text-muted-foreground">
+              {t('zones.singleServer')}
+            </p>
+          </div>
+        ) : null}
       </ZoneStage>
 
       {Object.values(moves)

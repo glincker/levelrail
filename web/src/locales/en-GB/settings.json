@@ -282,11 +282,7 @@
     },
     "profile": {
       "emailVerifiedTip": "This email address is confirmed.",
-      "emailUnverifiedTip": "This email address is not confirmed yet.",
-      "authPassword": "Password",
-      "authPasskey": "Passkey",
-      "authSso": "Single sign-on",
-      "authLabel": "Sign-in methods"
+      "emailUnverifiedTip": "This email address is not confirmed yet."
     }
   },
   "avatarPicker": {

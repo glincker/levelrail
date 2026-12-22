@@ -4,18 +4,12 @@
     "description": "Inicia sesión con Touch ID, Windows Hello, tu teléfono o una llave de seguridad en lugar de una contraseña.",
     "statusEnabled_one": "El inicio de sesión con passkey está activado, {{count}} passkey registrada",
     "statusEnabled_other": "El inicio de sesión con passkey está activado, {{count}} passkeys registradas",
-    "statusOff": "El inicio de sesión con passkey está desactivado hasta que añadas una passkey",
     "retry": "Reintentar",
     "add": "Añadir una passkey",
     "test": "Probar inicio de sesión",
     "testing": "Esperando tu passkey...",
     "testOk": "Passkey verificada. No cambió nada más.",
     "testFailedTitle": "La prueba de la passkey no se superó"
-  },
-  "empty": {
-    "title": "Aún no hay passkeys",
-    "body": "Las passkeys resisten el phishing, son más rápidas que una contraseña y permanecen en tu dispositivo o en tu gestor de contraseñas. Añade una para iniciar sesión con un toque o una mirada.",
-    "action": "Añade tu primera passkey"
   },
   "nudge": {
     "backupTitle": "Añade una segunda passkey como respaldo",

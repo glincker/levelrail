@@ -3,18 +3,12 @@
     "title": "通行密钥",
     "description": "使用 Touch ID、Windows Hello、手机或安全密钥登录，无需密码。",
     "statusEnabled_other": "已开启通行密钥登录，已注册 {{count}} 个通行密钥",
-    "statusOff": "添加通行密钥之前，通行密钥登录处于关闭状态",
     "retry": "重试",
     "add": "添加通行密钥",
     "test": "测试登录",
     "testing": "正在等待你的通行密钥...",
     "testOk": "通行密钥已验证。其他内容均未更改。",
     "testFailedTitle": "通行密钥测试未通过"
-  },
-  "empty": {
-    "title": "还没有通行密钥",
-    "body": "通行密钥可防钓鱼，比密码更快，并且保存在你的设备或密码管理器中。添加一个，即可通过触碰或扫脸登录。",
-    "action": "添加你的第一个通行密钥"
   },
   "nudge": {
     "backupTitle": "再添加一个通行密钥作为备份",

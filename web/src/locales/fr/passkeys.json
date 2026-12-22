@@ -5,18 +5,12 @@
     "statusEnabled_one": "La connexion par passkey est activée, {{count}} passkey enregistrée",
     "statusEnabled_other": "La connexion par passkey est activée, {{count}} passkeys enregistrées",
     "statusEnabled_many": "La connexion par passkey est activée, {{count}} passkeys enregistrées",
-    "statusOff": "La connexion par passkey est désactivée tant que vous n'ajoutez pas de passkey",
     "retry": "Réessayer",
     "add": "Ajouter une passkey",
     "test": "Tester la connexion",
     "testing": "En attente de votre passkey...",
     "testOk": "Passkey vérifiée. Rien d'autre n'a changé.",
     "testFailedTitle": "Le test de la passkey a échoué"
-  },
-  "empty": {
-    "title": "Aucune passkey pour l'instant",
-    "body": "Les passkeys résistent à l'hameçonnage, sont plus rapides qu'un mot de passe et restent sur votre appareil ou dans votre gestionnaire de mots de passe. Ajoutez-en une pour vous connecter d'un geste ou d'un regard.",
-    "action": "Ajouter votre première passkey"
   },
   "nudge": {
     "backupTitle": "Ajoutez une seconde passkey comme secours",

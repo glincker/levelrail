@@ -1739,16 +1739,10 @@
   },
   "accountPage": {
     "title": "アカウント",
-    "description": "プロフィール、サインインのセキュリティ、セッション、管理できる内容です。",
     "profile": {
-      "title": "プロフィール",
-      "description": "ご自身の情報です。管理できる内容は、下の「自分のアクセス権」に表示されます。",
-      "email": "メール",
       "emailVerified": "確認済み",
       "emailUnverified": "未確認",
       "displayName": "表示名",
-      "hasPassword": "このアカウントはパスワードでサインインします。",
-      "noPassword": "このアカウントにはパスワードが設定されておらず、OAuth サインインのみです。",
       "edit": "表示名を編集",
       "save": "保存",
       "cancel": "キャンセル",
@@ -1757,11 +1751,7 @@
       "counter": "{{used}} / {{max}} 文字",
       "saveError": "表示名を保存できませんでした。接続を確認して、もう一度お試しください。",
       "emailVerifiedTip": "This email address is confirmed.",
-      "emailUnverifiedTip": "This email address is not confirmed yet.",
-      "authPassword": "Password",
-      "authPasskey": "Passkey",
-      "authSso": "Single sign-on",
-      "authLabel": "Sign-in methods"
+      "emailUnverifiedTip": "This email address is not confirmed yet."
     },
     "loading": "読み込み中...",
     "loadError": "このセクションを読み込めませんでした。",
@@ -1875,7 +1865,6 @@
       "confirm": "新しいパスワード(確認)",
       "tooShort": "新しいパスワードは {{min}} 文字以上にしてください",
       "mismatch": "パスワードが一致しません",
-      "minHint": "{{min}} 文字以上。",
       "changed": "パスワードを変更しました",
       "changedBody": "他のセッションはサインアウトされました。このセッションはサインインしたままです。",
       "saving": "保存中...",
@@ -1903,7 +1892,6 @@
       "description": "サインイン時にパスワードに加えて、認証アプリのコードを求めます。",
       "enabled_one": "有効です。残りのリカバリーコードは {{count}} 個です。",
       "enabled_other": "有効です。残りのリカバリーコードは {{count}} 個です。",
-      "disabledHint": "有効になっていません。2 段階目を追加すると、盗まれたパスワードだけではサインインできなくなります。",
       "enable": "二要素認証を有効にする",
       "setupTitle": "二要素認証を設定",
       "setupBody": "認証アプリ（1Password、Google Authenticator、Authy など）に追加し、表示される 6 桁のコードを入力して確定してください。",
@@ -1952,6 +1940,21 @@
       "tip": "Photo rules",
       "change": "Change profile photo",
       "gravatarOn": "Use Gravatar"
+    },
+    "signIn": {
+      "title": "サインインとセキュリティ",
+      "on": "オン",
+      "off": "オフ",
+      "set": "設定済み",
+      "notSet": "未設定",
+      "change": "変更",
+      "setAction": "設定",
+      "add": "追加",
+      "manage": "管理",
+      "enable": "有効にする",
+      "password": "パスワード",
+      "sso": "シングルサインオン",
+      "changeEmail": "メールを変更"
     }
   },
   "apiExplorerPage": {

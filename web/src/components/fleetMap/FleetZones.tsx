@@ -3,6 +3,7 @@ import { CloudGlassIcon, MapPinGlassIcon } from '@thesvg/ui-react'
 import { BrandIcon, isBrandIconName } from '@/components/BrandIcon'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { cn } from '@/lib/utils'
+import { providerDisplayName } from '../../lib/nodeProviders/displayName'
 import { nodeProviderBrand } from '../../lib/providerBrands'
 import type { MeshConnectivity } from '../../types/nodeMoves'
 import type { NodeAllocation } from '../../types/placementDecision'
@@ -42,7 +43,9 @@ export function FleetZones({
   const t = useUntypedNamespaceT('canvas')
   return zones.map((zone) => {
     const brand = nodeProviderBrand(zone.provider)
-    const label = zone.provider || t('zones.unlabeledCloud')
+    const label = zone.provider
+      ? providerDisplayName({ provider: zone.provider })
+      : t('zones.unlabeledCloud')
     const count = zone.regions.reduce((n, r) => n + r.servers.length, 0)
     return (
       <section
@@ -58,8 +61,8 @@ export function FleetZones({
               <CloudGlassIcon className="size-7" aria-hidden="true" />
             )}
           </span>
-          <span className="capitalize">{label}</span>
-          <span className="ml-auto text-sm font-normal text-muted-foreground">
+          <span>{label}</span>
+          <span className="ml-auto text-sm font-normal whitespace-nowrap text-muted-foreground">
             {t('zones.serverCount', { total: count })}
           </span>
         </h2>

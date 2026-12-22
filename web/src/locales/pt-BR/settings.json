@@ -1769,16 +1769,10 @@
   },
   "accountPage": {
     "title": "Conta",
-    "description": "Seu perfil, segurança de login, sessões e o que você pode gerenciar.",
     "profile": {
-      "title": "Perfil",
-      "description": "Seus próprios dados. O que você pode gerenciar está listado em Meu acesso abaixo.",
-      "email": "E-mail",
       "emailVerified": "Verificado",
       "emailUnverified": "Não verificado",
       "displayName": "Nome de exibição",
-      "hasPassword": "Esta conta faz login com senha.",
-      "noPassword": "Esta conta não tem senha definida, apenas login com OAuth.",
       "edit": "Editar nome de exibição",
       "save": "Salvar",
       "cancel": "Cancelar",
@@ -1787,11 +1781,7 @@
       "counter": "{{used}} de {{max}} caracteres",
       "saveError": "Não foi possível salvar seu nome de exibição. Verifique sua conexão e tente novamente.",
       "emailVerifiedTip": "This email address is confirmed.",
-      "emailUnverifiedTip": "This email address is not confirmed yet.",
-      "authPassword": "Password",
-      "authPasskey": "Passkey",
-      "authSso": "Single sign-on",
-      "authLabel": "Sign-in methods"
+      "emailUnverifiedTip": "This email address is not confirmed yet."
     },
     "loading": "Carregando...",
     "loadError": "Não foi possível carregar esta seção.",
@@ -1907,7 +1897,6 @@
       "confirm": "Confirmar nova senha",
       "tooShort": "A nova senha deve ter pelo menos {{min}} caracteres",
       "mismatch": "As senhas não coincidem",
-      "minHint": "Pelo menos {{min}} caracteres.",
       "changed": "Senha alterada",
       "changedBody": "Suas outras sessões foram deslogadas. Esta continua logada.",
       "saving": "Salvando...",
@@ -1936,7 +1925,6 @@
       "enabled_one": "Ativada. {{count}} código de recuperação restante.",
       "enabled_many": "Ativada. {{count}} códigos de recuperação restantes.",
       "enabled_other": "Ativada. {{count}} códigos de recuperação restantes.",
-      "disabledHint": "Não ativada. Adicione uma segunda etapa para que uma senha roubada sozinha não consiga fazer login.",
       "enable": "Ativar autenticação em dois fatores",
       "setupTitle": "Configurar autenticação em dois fatores",
       "setupBody": "Adicione isto a um app autenticador (1Password, Google Authenticator, Authy) e informe o código de 6 dígitos que ele mostra para confirmar.",
@@ -1985,6 +1973,21 @@
       "tip": "Photo rules",
       "change": "Change profile photo",
       "gravatarOn": "Use Gravatar"
+    },
+    "signIn": {
+      "title": "Login e segurança",
+      "on": "Ativado",
+      "off": "Desativado",
+      "set": "Definida",
+      "notSet": "Não definida",
+      "change": "Alterar",
+      "setAction": "Definir",
+      "add": "Adicionar",
+      "manage": "Gerenciar",
+      "enable": "Ativar",
+      "password": "Senha",
+      "sso": "Login único",
+      "changeEmail": "Alterar e-mail"
     }
   },
   "apiExplorerPage": {

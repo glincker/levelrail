@@ -559,7 +559,6 @@
       "refuses": "Déplacement impossible ici",
       "unknown": "Vérification impossible"
     },
-    "open": "Ouvrir",
     "openNamed": "Ouvrir {{name}}",
     "moveShort": "Déplacer",
     "action": {

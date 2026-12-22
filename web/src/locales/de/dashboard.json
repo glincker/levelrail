@@ -491,11 +491,6 @@
     "afternoonPlain": "Guten Tag",
     "eveningPlain": "Guten Abend",
     "latePlain": "Noch spät am Werk",
-    "weather": {
-      "clear": "Klarer Himmel über der Flotte",
-      "cloudy": "Bewölkt: einiges sollte geprüft werden",
-      "stormy": "Stürmisch: etwas schlägt fehl"
-    },
     "failing_one": "{{count}} App schlägt fehl",
     "failing_other": "{{count}} Apps schlagen fehl",
     "disk": "Datenträger zu {{percent}} % belegt",
@@ -603,7 +598,7 @@
     "showGuide": "Einrichtungshilfe anzeigen",
     "hideTrack": "Leiste ausblenden",
     "showTrack": "Leiste anzeigen",
-    "hideHero": "Begrüßung und Wetter ausblenden",
-    "showHero": "Begrüßung und Wetter anzeigen"
+    "hideHero": "Begrüßung ausblenden",
+    "showHero": "Begrüßung anzeigen"
   }
 }

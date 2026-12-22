@@ -1,18 +1,13 @@
 import { useId, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import {
-  InfoGlassIcon,
-  RotateCcwGlassIcon,
-  TriangleAlertGlassIcon,
-} from '@thesvg/ui-react'
+import { RotateCcwGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
   Card,
   CardAction,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
@@ -20,11 +15,7 @@ import { SaveStatus } from '@/components/ui/save-status'
 import { SearchSelect } from '@/components/ui/search-select'
 import { SettingRow, SettingRows } from '@/components/ui/setting-row'
 import { Switch } from '@/components/ui/switch'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@/components/ui/tooltip'
+import { InfoTip } from '@/components/ui/info-tip'
 import { SettingsCardSkeleton } from '../settings/SettingsSkeletons'
 import { DEFAULT_PREFERENCES } from './preferenceDefaults'
 import { LanguageSelect } from '../language/LanguageSelect'
@@ -49,7 +40,11 @@ function QuickstartRow({ className }: { className: string }) {
     <SettingRow
       className={className}
       title={t('quickstart.title')}
-      description={t('quickstart.showAgainHint')}
+      badge={
+        <InfoTip label={t('quickstart.title')}>
+          {t('quickstart.showAgainHint')}
+        </InfoTip>
+      }
     >
       <Button
         type="button"
@@ -78,13 +73,18 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
     JSON.stringify(draft) === JSON.stringify(DEFAULT_PREFERENCES)
 
   const themeValue: ThemeValue = draft.theme === '' ? 'system' : draft.theme
-  const rowCls = 'py-3 xl:grid-cols-[minmax(0,1fr)_20rem]'
+  const rowCls =
+    'items-center py-2.5 sm:grid-cols-[minmax(0,1fr)_20rem] md:grid-cols-[minmax(0,1fr)_20rem] lg:grid-cols-[minmax(0,1fr)_20rem]'
 
   return (
     <>
       <CardHeader>
-        <CardTitle>{t('preferences.title')}</CardTitle>
-        <CardDescription>{t('preferences.description')}</CardDescription>
+        <CardTitle className="flex items-center gap-2">
+          {t('preferences.title')}
+          <InfoTip label={t('preferences.title')}>
+            {t('preferences.description')}
+          </InfoTip>
+        </CardTitle>
         <CardAction className="flex items-center gap-2">
           <SaveStatus
             state={
@@ -108,7 +108,11 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
           <SettingRow
             className={rowCls}
             title={<label htmlFor={zoneId}>{t('preferences.timezone')}</label>}
-            description={t('preferences.timezoneHint')}
+            badge={
+              <InfoTip label={t('preferences.timezone')}>
+                {t('preferences.timezoneHint')}
+              </InfoTip>
+            }
           >
             <SearchSelect
               id={zoneId}
@@ -131,7 +135,11 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
             title={
               <label htmlFor={languageId}>{t('preferences.language')}</label>
             }
-            description={t('preferences.languageHint')}
+            badge={
+              <InfoTip label={t('preferences.language')}>
+                {t('preferences.languageHint')}
+              </InfoTip>
+            }
           >
             <LanguageSelect
               id={languageId}
@@ -143,7 +151,11 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
           <SettingRow
             className={rowCls}
             title={<span id={themeLabelId}>{t('preferences.theme')}</span>}
-            description={t('preferences.themeHint')}
+            badge={
+              <InfoTip label={t('preferences.theme')}>
+                {t('preferences.themeHint')}
+              </InfoTip>
+            }
           >
             <ThemeChoice
               value={themeValue}
@@ -156,7 +168,11 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
             title={
               <label htmlFor={landingId}>{t('preferences.landing')}</label>
             }
-            description={t('preferences.landingHint')}
+            badge={
+              <InfoTip label={t('preferences.landing')}>
+                {t('preferences.landingHint')}
+              </InfoTip>
+            }
           >
             <LandingSelect
               id={landingId}
@@ -169,22 +185,10 @@ function PreferencesForm({ saved }: { saved: Preferences }) {
             title={
               <label htmlFor={gravatarId}>{t('preferences.gravatar')}</label>
             }
-            description={
-              <span className="inline-flex items-center gap-1">
-                {t('preferences.gravatarShort')}
-                <Tooltip>
-                  <TooltipTrigger
-                    type="button"
-                    aria-label={t('preferences.gravatarMore')}
-                    className="rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <InfoGlassIcon size="1.4em" aria-hidden="true" />
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    {t('preferences.gravatarHint')}
-                  </TooltipContent>
-                </Tooltip>
-              </span>
+            badge={
+              <InfoTip label={t('preferences.gravatar')}>
+                {t('preferences.gravatarHint')}
+              </InfoTip>
             }
           >
             <Switch

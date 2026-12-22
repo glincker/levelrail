@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Display } from '@/components/ui/typography'
@@ -11,8 +11,12 @@ import { NamePrompt } from './NamePrompt'
 import { RailProblem } from './RailProblem'
 import { ScopeIndicator } from './ScopeIndicator'
 import { UpdateChip } from './UpdateChip'
-import { WeatherMark } from './WeatherMark'
 import { useFleetHeadline } from './useFleetHeadline'
+
+// Its icons would not fit the dashboard route's size budget.
+const SkyMark = lazy(() =>
+  import('./SkyMark').then((m) => ({ default: m.SkyMark })),
+)
 
 const MINUTE_MS = 60_000
 
@@ -66,12 +70,9 @@ export function DashboardGreeting({ actions }: { actions?: ReactNode }) {
   return (
     <header className="space-y-3">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        {fleet.weather ? (
-          <WeatherMark
-            weather={fleet.weather}
-            label={t(`greeting.weather.${fleet.weather}`)}
-          />
-        ) : null}
+        <Suspense fallback={<span className="block size-13 shrink-0" />}>
+          <SkyMark part={part} />
+        </Suspense>
         <div className="min-w-0 flex-1 basis-48 sm:basis-72">
           <Display as="h1" className={HEADING}>
             {before}

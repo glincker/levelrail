@@ -1,20 +1,19 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { CircleCheckGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
+import {
+  CircleCheckGlassIcon,
+  MailGlassIcon,
+  TriangleAlertGlassIcon,
+} from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { cn } from '@/lib/utils'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { SettingsCardSkeleton } from '../settings/SettingsSkeletons'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
+import { CardError, SecurityRow } from './AccountCardStates'
 import {
   emailChangeStatusQueryOptions,
   useConfirmEmailChange,
@@ -98,12 +97,67 @@ function ConfirmBanner({ token }: { token: string }) {
   )
 }
 
-export function EmailChangeCard() {
+export function EmailRow() {
   const { t } = useTranslation('account')
+  const { t: ts } = useTranslation('settings')
   const { data: session } = useSession()
   const status = useQuery(emailChangeStatusQueryOptions())
-  const request = useRequestEmailChange()
   const [token] = useState(readConfirmToken)
+  const [open, setOpen] = useState(false)
+  const available = status.data?.available
+
+  return (
+    <SecurityRow
+      icon={<MailGlassIcon />}
+      title={t('email.title')}
+      info={
+        available === false ? t('email.notConfigured') : t('email.description')
+      }
+      hint={
+        <>
+          <p>{session.username}</p>
+          {available && !session.has_password ? (
+            <p>{t('email.passwordRequired')}</p>
+          ) : null}
+        </>
+      }
+      actions={
+        available === false ? (
+          <Link
+            to="/settings/email"
+            className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
+          >
+            {t('email.configure')}
+          </Link>
+        ) : available && session.has_password ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            aria-label={ts('accountPage.signIn.changeEmail')}
+            onClick={() => setOpen(true)}
+          >
+            {ts('accountPage.signIn.change')}
+          </Button>
+        ) : null
+      }
+    >
+      {token !== '' ? <ConfirmBanner token={token} /> : null}
+      {status.isError ? (
+        <CardError
+          retrying={status.isFetching}
+          onRetry={() => void status.refetch()}
+        />
+      ) : null}
+      {open ? <EmailModal onClose={() => setOpen(false)} /> : null}
+    </SecurityRow>
+  )
+}
+
+function EmailModal({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation('account')
+  const formId = useId()
+  const request = useRequestEmailChange()
   const [newEmail, setNewEmail] = useState('')
   const [password, setPassword] = useState('')
   const [code, setCode] = useState('')
@@ -132,125 +186,83 @@ export function EmailChangeCard() {
     )
   }
 
-  if (status.isPending) return <SettingsCardSkeleton rows={2} />
-
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t('email.title')}</CardTitle>
-        <CardDescription>{t('email.description')}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {token !== '' ? <ConfirmBanner token={token} /> : null}
-        <div className="space-y-1 text-sm">
-          <p className="text-xs font-medium text-muted-foreground">
-            {t('email.current')}
-          </p>
-          <p>{session.username}</p>
-        </div>
-        {status.isError ? (
-          <Alert variant="destructive">
-            <TriangleAlertGlassIcon
-              className="text-tone-warning"
-              size="1.7em"
+    <ModalShell
+      open
+      onOpenChange={(next) => {
+        if (!next) onClose()
+      }}
+      size="sm"
+      title={t('email.title')}
+      subtitle={t('email.description')}
+    >
+      {request.isSuccess ? (
+        <Alert>
+          <CircleCheckGlassIcon className="text-tone-success" size="1.4em" />
+          <AlertDescription>{t('email.sent')}</AlertDescription>
+        </Alert>
+      ) : (
+        <form id={formId} className="space-y-3" onSubmit={submit}>
+          <div className="space-y-1.5">
+            <Label htmlFor="new-email">{t('email.newEmail')}</Label>
+            <Input
+              id="new-email"
+              type="email"
+              autoComplete="email"
+              required
+              value={newEmail}
+              onChange={(e) => setNewEmail(e.target.value)}
             />
-            <AlertDescription className="flex items-center justify-between gap-3">
-              <span>{t('email.statusFailed')}</span>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => void status.refetch()}
-              >
-                {t('common.retry')}
-              </Button>
-            </AlertDescription>
-          </Alert>
-        ) : !status.data.available ? (
-          <Alert>
-            <TriangleAlertGlassIcon
-              className="text-tone-warning"
-              size="1.7em"
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="new-email-password">{t('email.password')}</Label>
+            <Input
+              id="new-email-password"
+              type="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
             />
-            <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
-              <span>{t('email.notConfigured')}</span>
-              <Link
-                to="/settings/email"
-                className={buttonVariants({ variant: 'outline', size: 'sm' })}
-              >
-                {t('email.configure')}
-              </Link>
-            </AlertDescription>
-          </Alert>
-        ) : !session.has_password ? (
-          <Alert>
-            <TriangleAlertGlassIcon
-              className="text-tone-warning"
-              size="1.7em"
-            />
-            <AlertDescription>{t('email.passwordRequired')}</AlertDescription>
-          </Alert>
-        ) : request.isSuccess ? (
-          <Alert>
-            <CircleCheckGlassIcon className="text-tone-success" size="1.4em" />
-            <AlertDescription>{t('email.sent')}</AlertDescription>
-          </Alert>
-        ) : (
-          <form className="max-w-md space-y-3" onSubmit={submit}>
+          </div>
+          {needCode ? (
             <div className="space-y-1.5">
-              <Label htmlFor="new-email">{t('email.newEmail')}</Label>
+              <Label htmlFor="new-email-code">{t('email.code')}</Label>
               <Input
-                id="new-email"
-                type="email"
-                autoComplete="email"
-                required
-                value={newEmail}
-                onChange={(e) => setNewEmail(e.target.value)}
+                id="new-email-code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
               />
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="new-email-password">{t('email.password')}</Label>
-              <Input
-                id="new-email-password"
-                type="password"
-                autoComplete="current-password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
+          ) : null}
+          {error ? (
+            <Alert variant="destructive" role="alert">
+              <TriangleAlertGlassIcon
+                className="text-tone-warning"
+                size="1.7em"
               />
-            </div>
-            {needCode ? (
-              <div className="space-y-1.5">
-                <Label htmlFor="new-email-code">{t('email.code')}</Label>
-                <Input
-                  id="new-email-code"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                />
-              </div>
-            ) : null}
-            {error ? (
-              <Alert variant="destructive" role="alert">
-                <TriangleAlertGlassIcon
-                  className="text-tone-warning"
-                  size="1.7em"
-                />
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            ) : null}
-            <Button
-              type="submit"
-              size="sm"
-              disabled={request.isPending}
-              writeAction
-            >
-              {request.isPending ? t('email.sending') : t('email.send')}
-            </Button>
-          </form>
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          ) : null}
+        </form>
+      )}
+      <ModalFooter>
+        <Button type="button" variant="outline" onClick={onClose}>
+          {t('common.cancel')}
+        </Button>
+        {request.isSuccess ? null : (
+          <Button
+            type="submit"
+            form={formId}
+            disabled={request.isPending}
+            writeAction
+          >
+            {request.isPending ? t('email.sending') : t('email.send')}
+          </Button>
         )}
-      </CardContent>
-    </Card>
+      </ModalFooter>
+    </ModalShell>
   )
 }

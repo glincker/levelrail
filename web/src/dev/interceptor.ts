@@ -264,6 +264,24 @@ export function answerGet(data: ScenarioData, url: URL): Response | null {
 
   if (path === '/api/v1/projects') return json(data.projects)
   if (/^\/api\/v1\/projects\/[^/]+\/groups$/.test(path)) return json([])
+  const projServices = /^\/api\/v1\/projects\/([^/]+)\/services$/.exec(path)
+  if (projServices) {
+    const id = decodeURIComponent(projServices[1] ?? '')
+    const node = (
+      kind: 'app' | 'database',
+      name: string,
+      health = { label: 'Running', variant: 'success' },
+    ) => ({ ref: `${kind}:${name}`, kind, name, health, dns_names: [name] })
+    const mine = <T extends { project_id?: string }>(rows: T[]) =>
+      rows.filter((r) => r.project_id === id)
+    return json({
+      nodes: [
+        ...mine(data.apps).map((a) => node('app', a.name, a.status)),
+        ...mine(data.databases).map((d) => node('database', d.name)),
+      ],
+      edges: [],
+    })
+  }
   const projOne = /^\/api\/v1\/projects\/([^/]+)$/.exec(path)
   if (projOne) {
     const hit = data.projects.find(

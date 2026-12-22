@@ -549,7 +549,6 @@
       "refuses": "ここには移動できません",
       "unknown": "確認できません"
     },
-    "open": "開く",
     "openNamed": "{{name}}を開く",
     "moveShort": "移動",
     "action": {

@@ -559,7 +559,6 @@
       "refuses": "Não pode mover para cá",
       "unknown": "Não foi possível verificar"
     },
-    "open": "Abrir",
     "openNamed": "Abrir {{name}}",
     "moveShort": "Mover",
     "action": {

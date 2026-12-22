@@ -1,5 +1,4 @@
 export type DayPart = 'morning' | 'afternoon' | 'evening' | 'late'
-export type Weather = 'clear' | 'cloudy' | 'stormy'
 
 export function dayPart(date: Date): DayPart {
   const hour = date.getHours()
@@ -11,19 +10,6 @@ export function dayPart(date: Date): DayPart {
 
 export function greetingName(displayName: string, username: string): string {
   return displayName.trim() || (username.split('@')[0] ?? username)
-}
-
-// Null means not enough is known yet, so no weather is claimed.
-export function fleetWeather(input: {
-  failing?: number
-  level: 'ok' | 'warning' | 'critical'
-  complete: boolean
-  problems: number
-}): Weather | null {
-  if ((input.failing ?? 0) > 0 || input.level === 'critical') return 'stormy'
-  if (input.level === 'warning' || input.problems > 0) return 'cloudy'
-  if (input.failing === undefined || !input.complete) return null
-  return 'clear'
 }
 
 export function deploysSince(

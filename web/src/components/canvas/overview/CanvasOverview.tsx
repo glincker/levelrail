@@ -12,6 +12,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { cn } from '@/lib/utils'
 import { useScreenWakeLock } from '../../../hooks/useMapMode'
+import { providerDisplayName } from '../../../lib/nodeProviders/displayName'
 import { nodeProviderBrand } from '../../../lib/providerBrands'
 import { failedDeploysQueryOptions } from '../../../queries/failedDeploys'
 import type { ProjectTopologyNode } from '../../../types/projectTopology'
@@ -352,8 +353,12 @@ export function CanvasOverview({
                             />
                           )}
                           <h3 className="min-w-0 text-base font-semibold">
-                            <span className={cn(zone.provider && 'capitalize')}>
-                              {zone.provider || t('zones.unlabeledCloud')}
+                            <span>
+                              {zone.provider
+                                ? providerDisplayName({
+                                    provider: zone.provider,
+                                  })
+                                : t('zones.unlabeledCloud')}
                             </span>
                             {region.region ? (
                               <span className="font-normal text-muted-foreground">

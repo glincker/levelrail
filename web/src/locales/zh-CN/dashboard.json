@@ -466,11 +466,6 @@
     "afternoonPlain": "下午好",
     "eveningPlain": "晚上好",
     "latePlain": "夜深了还在忙",
-    "weather": {
-      "clear": "集群晴朗",
-      "cloudy": "多云：有几项需要查看",
-      "stormy": "风暴：有服务出现故障"
-    },
     "failing_other": "{{count}} 个应用出现故障",
     "disk": "磁盘已用 {{percent}}%",
     "backups_other": "{{count}} 个资源需要检查备份",
@@ -571,7 +566,7 @@
     "showGuide": "显示设置指南",
     "hideTrack": "隐藏轨道",
     "showTrack": "显示轨道",
-    "hideHero": "隐藏问候和天气",
-    "showHero": "显示问候和天气"
+    "hideHero": "隐藏问候语",
+    "showHero": "显示问候语"
   }
 }

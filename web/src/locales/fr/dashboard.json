@@ -515,11 +515,6 @@
     "afternoonPlain": "Bon après-midi",
     "eveningPlain": "Bonsoir",
     "latePlain": "Encore au travail",
-    "weather": {
-      "clear": "Ciel dégagé sur la flotte",
-      "cloudy": "Nuageux : quelques points à vérifier",
-      "stormy": "Orageux : quelque chose échoue"
-    },
     "failing_many": "{{count}} applications en échec",
     "failing_one": "{{count}} application en échec",
     "failing_other": "{{count}} applications en échec",
@@ -634,7 +629,7 @@
     "showGuide": "Afficher le guide de configuration",
     "hideTrack": "Masquer la ligne",
     "showTrack": "Afficher la ligne",
-    "hideHero": "Masquer l'accueil et la météo",
-    "showHero": "Afficher l'accueil et la météo"
+    "hideHero": "Masquer les salutations",
+    "showHero": "Afficher les salutations"
   }
 }

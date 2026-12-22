@@ -6,18 +6,12 @@
     "statusEnabled_few": "Вход по passkey включен, зарегистрировано {{count}} passkey",
     "statusEnabled_many": "Вход по passkey включен, зарегистрировано {{count}} passkey",
     "statusEnabled_other": "Вход по passkey включен, зарегистрировано {{count}} passkey",
-    "statusOff": "Вход по passkey выключен, пока вы не добавите passkey",
     "retry": "Повторить",
     "add": "Добавить passkey",
     "test": "Проверить вход",
     "testing": "Ожидание вашего passkey...",
     "testOk": "Passkey подтвержден. Больше ничего не изменилось.",
     "testFailedTitle": "Проверка passkey не пройдена"
-  },
-  "empty": {
-    "title": "Passkey пока нет",
-    "body": "Passkey защищены от фишинга, быстрее пароля и хранятся на вашем устройстве или в менеджере паролей. Добавьте один, чтобы входить касанием или взглядом.",
-    "action": "Добавить первый passkey"
   },
   "nudge": {
     "backupTitle": "Добавьте второй passkey как резервный",

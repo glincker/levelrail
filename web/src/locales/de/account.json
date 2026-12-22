@@ -45,8 +45,6 @@
     "landingDeploymentsHint": "Letzte und laufende Deployments",
     "landingAlertsHint": "Offene Alarme",
     "landingAccountHint": "Diese Seite",
-    "gravatarShort": "Standardmäßig aus.",
-    "gravatarMore": "Was das bewirkt",
     "reset": "Auf Standards zurücksetzen"
   },
   "activity": {
@@ -121,7 +119,6 @@
   "email": {
     "title": "E-Mail-Adresse",
     "description": "Ändern Sie die Adresse, mit der Sie sich anmelden. Ein Bestätigungslink geht zuerst an die neue Adresse.",
-    "current": "Aktuelle Adresse",
     "newEmail": "Neue E-Mail-Adresse",
     "password": "Aktuelles Passwort",
     "code": "Authenticator-Code",

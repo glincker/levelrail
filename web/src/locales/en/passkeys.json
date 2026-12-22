@@ -4,18 +4,12 @@
     "description": "Sign in with Touch ID, Windows Hello, your phone or a security key instead of a password.",
     "statusEnabled_one": "Passkey sign-in is on, {{count}} passkey registered",
     "statusEnabled_other": "Passkey sign-in is on, {{count}} passkeys registered",
-    "statusOff": "Passkey sign-in is off until you add a passkey",
     "retry": "Retry",
     "add": "Add a passkey",
     "test": "Test sign-in",
     "testing": "Waiting for your passkey...",
     "testOk": "Passkey verified. Nothing else changed.",
     "testFailedTitle": "The passkey test did not pass"
-  },
-  "empty": {
-    "title": "No passkeys yet",
-    "body": "Passkeys are phishing resistant, faster than a password and stay on your device or password manager. Add one to sign in with a touch or a glance.",
-    "action": "Add your first passkey"
   },
   "nudge": {
     "backupTitle": "Add a second passkey as a backup",

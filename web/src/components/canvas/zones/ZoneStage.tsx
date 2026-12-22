@@ -55,8 +55,14 @@ export function ZoneStage({
     const inner = content.current
     if (!outer || !inner) return
     inner.style.zoom = '1'
+    const wide = outer.clientWidth >= NARROW_PX
+    // One row wins over wrapping whenever it still fits at a readable scale.
+    inner.style.maxWidth = wide ? 'none' : ''
+    if (inner.offsetWidth * FIT_MIN > outer.clientWidth) {
+      inner.style.maxWidth = ''
+    }
     const { offsetWidth: w, offsetHeight: h } = inner
-    if (w && h && outer.clientWidth >= NARROW_PX) {
+    if (w && h && wide) {
       const next = Math.min(outer.clientWidth / w, outer.clientHeight / h)
       setFit(clamp(next, FIT_MIN, FIT_MAX))
     } else setFit(1)
@@ -142,7 +148,7 @@ export function ZoneStage({
         <div
           className={cn(
             'glass glass-regular flex items-center gap-1 rounded-xl p-1 max-sm:hidden',
-            !hud && 'absolute right-3 bottom-3',
+            !hud && 'absolute bottom-3 left-3',
           )}
         >
           <Button

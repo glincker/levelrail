@@ -45,8 +45,6 @@
     "landingDeploymentsHint": "Despliegues recientes y en curso",
     "landingAlertsHint": "Alertas abiertas",
     "landingAccountHint": "Esta página",
-    "gravatarShort": "Desactivado por defecto.",
-    "gravatarMore": "Qué hace esto",
     "reset": "Restablecer los valores por defecto"
   },
   "activity": {
@@ -121,7 +119,6 @@
   "email": {
     "title": "Dirección de correo",
     "description": "Cambia la dirección con la que inicias sesión. Primero se envía un enlace de confirmación a la dirección nueva.",
-    "current": "Dirección actual",
     "newEmail": "Nueva dirección de correo",
     "password": "Contraseña actual",
     "code": "Código del autenticador",

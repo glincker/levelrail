@@ -1739,16 +1739,10 @@
   },
   "accountPage": {
     "title": "账户",
-    "description": "你的资料、登录安全、会话，以及你可以管理的内容。",
     "profile": {
-      "title": "资料",
-      "description": "你自己的详细信息。你可以管理的内容列在下方的“我的访问权限”中。",
-      "email": "邮箱",
       "emailVerified": "已验证",
       "emailUnverified": "未验证",
       "displayName": "显示名称",
-      "hasPassword": "此账户使用密码登录。",
-      "noPassword": "此账户未设置密码，仅使用 OAuth 登录。",
       "edit": "编辑显示名称",
       "save": "保存",
       "cancel": "取消",
@@ -1757,11 +1751,7 @@
       "counter": "{{used}} / {{max}} 个字符",
       "saveError": "无法保存你的显示名称。请检查网络连接后重试。",
       "emailVerifiedTip": "This email address is confirmed.",
-      "emailUnverifiedTip": "This email address is not confirmed yet.",
-      "authPassword": "Password",
-      "authPasskey": "Passkey",
-      "authSso": "Single sign-on",
-      "authLabel": "Sign-in methods"
+      "emailUnverifiedTip": "This email address is not confirmed yet."
     },
     "loading": "加载中...",
     "loadError": "无法加载此部分。",
@@ -1875,7 +1865,6 @@
       "confirm": "确认新密码",
       "tooShort": "新密码至少需要 {{min}} 个字符",
       "mismatch": "两次输入的密码不一致",
-      "minHint": "至少 {{min}} 个字符。",
       "changed": "密码已更改",
       "changedBody": "你的其他会话已退出登录。此会话保持登录状态。",
       "saving": "保存中...",
@@ -1903,7 +1892,6 @@
       "description": "登录时，除密码之外，还需要验证器应用中的代码。",
       "enabled_one": "已启用。剩余 {{count}} 个恢复代码。",
       "enabled_other": "已启用。还剩 {{count}} 个恢复码。",
-      "disabledHint": "未启用。添加第二步验证，使被盗的密码无法单独登录。",
       "enable": "启用双重验证",
       "setupTitle": "设置双重验证",
       "setupBody": "将此添加到验证器应用（1Password、Google Authenticator、Authy），然后输入它显示的 6 位代码进行确认。",
@@ -1952,6 +1940,21 @@
       "tip": "Photo rules",
       "change": "Change profile photo",
       "gravatarOn": "Use Gravatar"
+    },
+    "signIn": {
+      "title": "登录与安全",
+      "on": "已开启",
+      "off": "已关闭",
+      "set": "已设置",
+      "notSet": "未设置",
+      "change": "更改",
+      "setAction": "设置",
+      "add": "添加",
+      "manage": "管理",
+      "enable": "启用",
+      "password": "密码",
+      "sso": "单点登录",
+      "changeEmail": "更改邮箱"
     }
   },
   "apiExplorerPage": {

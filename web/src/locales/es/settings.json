@@ -968,7 +968,6 @@
       },
       "title": "Mi acceso"
     },
-    "description": "Tu perfil, la seguridad de tu inicio de sesión, tus sesiones y lo que puedes administrar.",
     "loadError": "No se pudo cargar esta sección.",
     "loading": "Cargando...",
     "password": {
@@ -979,7 +978,6 @@
       "currentRequired": "La contraseña actual es obligatoria",
       "descChange": "Cambiar tu contraseña cierra todas las demás sesiones activas de esta cuenta. Este navegador sigue con la sesión iniciada.",
       "descSet": "Esta cuenta actualmente inicia sesión solo mediante OAuth. Definir una contraseña agrega una segunda forma de iniciar sesión.",
-      "minHint": "Al menos {{min}} caracteres.",
       "mismatch": "Las contraseñas no coinciden",
       "new": "Contraseña nueva",
       "rules": {
@@ -1008,25 +1006,16 @@
     "profile": {
       "cancel": "Cancelar",
       "counter": "{{used}} de {{max}} caracteres",
-      "description": "Tus propios datos. Lo que puedes administrar aparece en Mi acceso, más abajo.",
       "displayName": "Nombre para mostrar",
       "edit": "Editar el nombre para mostrar",
-      "email": "Correo",
       "emailUnverified": "Sin verificar",
       "emailVerified": "Verificado",
-      "hasPassword": "Esta cuenta inicia sesión con una contraseña.",
-      "noPassword": "Esta cuenta no tiene contraseña definida, solo inicio de sesión con OAuth.",
       "save": "Guardar",
       "saveError": "No se pudo guardar tu nombre para mostrar. Revisa tu conexión e inténtalo de nuevo.",
       "saved": "Nombre para mostrar actualizado",
       "saving": "Guardando...",
-      "title": "Perfil",
       "emailVerifiedTip": "This email address is confirmed.",
-      "emailUnverifiedTip": "This email address is not confirmed yet.",
-      "authPassword": "Password",
-      "authPasskey": "Passkey",
-      "authSso": "Single sign-on",
-      "authLabel": "Sign-in methods"
+      "emailUnverifiedTip": "This email address is not confirmed yet."
     },
     "providers": {
       "configure": "Configurar proveedores",
@@ -1110,7 +1099,6 @@
       "disableAction": "Desactivar",
       "disableBody": "Después, iniciar sesión solo requerirá una contraseña. Escribe un código vigente para confirmar.",
       "disableTitle": "¿Desactivar la autenticación en dos pasos?",
-      "disabledHint": "No está activada. Agrega un segundo paso para que una contraseña robada no baste para iniciar sesión.",
       "disabling": "Desactivando...",
       "done": "Listo",
       "enable": "Activar la autenticación en dos pasos",
@@ -1151,6 +1139,21 @@
       "tip": "Photo rules",
       "change": "Change profile photo",
       "gravatarOn": "Use Gravatar"
+    },
+    "signIn": {
+      "title": "Inicio de sesión y seguridad",
+      "on": "Activado",
+      "off": "Desactivado",
+      "set": "Definida",
+      "notSet": "Sin definir",
+      "change": "Cambiar",
+      "setAction": "Definir",
+      "add": "Añadir",
+      "manage": "Gestionar",
+      "enable": "Activar",
+      "password": "Contraseña",
+      "sso": "Inicio de sesión único",
+      "changeEmail": "Cambiar correo"
     }
   },
   "controlPlaneHealth": {

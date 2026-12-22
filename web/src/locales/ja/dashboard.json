@@ -466,11 +466,6 @@
     "afternoonPlain": "こんにちは",
     "eveningPlain": "こんばんは",
     "latePlain": "遅くまでお疲れさまです",
-    "weather": {
-      "clear": "フリート全体は快晴です",
-      "cloudy": "曇り: 確認が必要な項目があります",
-      "stormy": "荒天: 失敗しているものがあります"
-    },
     "failing_other": "{{count}} 件のアプリが失敗しています",
     "disk": "ディスク使用率 {{percent}}%",
     "backups_other": "{{count}} 件のリソースでバックアップの確認が必要です",
@@ -571,7 +566,7 @@
     "showGuide": "セットアップガイドを表示",
     "hideTrack": "ラインを非表示",
     "showTrack": "ラインを表示",
-    "hideHero": "挨拶と天気を非表示",
-    "showHero": "挨拶と天気を表示"
+    "hideHero": "挨拶を非表示",
+    "showHero": "挨拶を表示"
   }
 }

@@ -4,16 +4,12 @@ import { useTranslation } from 'react-i18next'
 import {
   BadgeCheckGlassIcon,
   CircleAlertGlassIcon,
-  KeyGlassIcon,
-  LockGlassIcon,
-  GlobeGlassIcon,
   PencilGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { InfoTip } from '@/components/ui/info-tip'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from '@/components/ui/toast'
@@ -24,18 +20,17 @@ import {
 } from '@/components/ui/tooltip'
 import { useSession } from '../../queries/security'
 import { useUpdateDisplayName } from '../../queries/myAccess'
-import { passkeysQueryOptions } from '../../queries/passkeys'
 import { teamListQueryOptions } from '../../queries/teams'
 import { TeamRoleBadge } from '../teams/TeamRoleBadge'
 import { MAX_DISPLAY_NAME } from './profileLimits'
 import { ProfilePhotoControl } from './ProfilePhotoControl'
+import { Display } from '@/components/ui/typography'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export function ProfileCard() {
   const { t } = useTranslation('settings')
   const { data: session } = useSession()
-  const passkeys = useQuery(passkeysQueryOptions()).data
   const teams = useQuery(teamListQueryOptions()).data
   const role = teams?.length === 1 ? teams[0]?.role : undefined
   const update = useUpdateDisplayName()
@@ -44,9 +39,7 @@ export function ProfileCard() {
   const [photoError, setPhotoError] = useState('')
   const editRef = useRef<HTMLButtonElement>(null)
   const inputId = useId()
-  const titleId = useId()
   const name = session.display_name || session.username
-  const hasPasskey = (passkeys?.length ?? 0) > 0
 
   const close = () => {
     setEditing(false)
@@ -71,164 +64,115 @@ export function ProfileCard() {
   const verified = session.email_verified
   const VerifiedIcon = verified ? BadgeCheckGlassIcon : CircleAlertGlassIcon
   return (
-    <section
-      aria-labelledby={titleId}
-      className="glinr-surface flex flex-col gap-3 p-4"
-    >
-      <h2 id={titleId} className="glinr-panel-header">
-        {t('accountPage.profile.title')}
-        <InfoTip label={t('accountPage.profile.title')}>
-          {t('accountPage.profile.description')}
-        </InfoTip>
-      </h2>
-      <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
-        <ProfilePhotoControl
-          name={name}
-          username={session.username}
-          onError={setPhotoError}
-        />
-        <div className="min-w-0 flex-1 space-y-1.5 text-center sm:text-left">
-          {editing ? (
-            <div className="space-y-1">
-              <Label htmlFor={inputId} className="sr-only">
-                {t('accountPage.profile.displayName')}
-              </Label>
-              <form
-                className="flex max-w-md items-center gap-2"
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  save()
-                }}
-              >
-                <Input
-                  id={inputId}
-                  value={draft}
-                  maxLength={MAX_DISPLAY_NAME}
-                  autoFocus
-                  aria-invalid={update.isError}
-                  onChange={(e) => setDraft(e.target.value)}
+    <header className="flex items-center gap-4">
+      <ProfilePhotoControl
+        name={name}
+        username={session.username}
+        onError={setPhotoError}
+      />
+      <div className="min-w-0 flex-1 space-y-1">
+        {editing ? (
+          <div className="space-y-1">
+            <h1 className="sr-only">{name}</h1>
+            <Label htmlFor={inputId} className="sr-only">
+              {t('accountPage.profile.displayName')}
+            </Label>
+            <form
+              className="flex max-w-md items-center gap-2"
+              onSubmit={(e) => {
+                e.preventDefault()
+                save()
+              }}
+            >
+              <Input
+                id={inputId}
+                value={draft}
+                maxLength={MAX_DISPLAY_NAME}
+                autoFocus
+                aria-invalid={update.isError}
+                onChange={(e) => setDraft(e.target.value)}
+              />
+              <Button type="submit" size="sm" disabled={update.isPending}>
+                {update.isPending
+                  ? t('accountPage.profile.saving')
+                  : t('accountPage.profile.save')}
+              </Button>
+              <Button type="button" size="sm" variant="outline" onClick={close}>
+                {t('accountPage.profile.cancel')}
+              </Button>
+            </form>
+            <p className="text-xs text-muted-foreground" aria-live="polite">
+              {t('accountPage.profile.counter', {
+                used: draft.length,
+                max: MAX_DISPLAY_NAME,
+              })}
+            </p>
+            {update.isError ? (
+              <Alert variant="destructive" className="max-w-md">
+                <TriangleAlertGlassIcon
+                  className="text-tone-warning"
+                  size="1.7em"
+                  aria-hidden="true"
                 />
-                <Button type="submit" size="sm" disabled={update.isPending}>
-                  {update.isPending
-                    ? t('accountPage.profile.saving')
-                    : t('accountPage.profile.save')}
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={close}
-                >
-                  {t('accountPage.profile.cancel')}
-                </Button>
-              </form>
-              <p className="text-xs text-muted-foreground" aria-live="polite">
-                {t('accountPage.profile.counter', {
-                  used: draft.length,
-                  max: MAX_DISPLAY_NAME,
-                })}
-              </p>
-              {update.isError ? (
-                <Alert variant="destructive" className="max-w-md">
-                  <TriangleAlertGlassIcon
-                    className="text-tone-warning"
-                    size="1.7em"
-                    aria-hidden="true"
-                  />
-                  <AlertDescription>
-                    {t('accountPage.profile.saveError')}
-                  </AlertDescription>
-                </Alert>
-              ) : null}
-            </div>
-          ) : (
-            <button
+                <AlertDescription>
+                  {t('accountPage.profile.saveError')}
+                </AlertDescription>
+              </Alert>
+            ) : null}
+          </div>
+        ) : (
+          <div className="flex min-w-0 items-center gap-1">
+            <Display as="h1" className="min-w-0 truncate">
+              <ClipReveal text={name} />
+              {name}
+            </Display>
+            <Button
               ref={editRef}
               type="button"
+              size="icon-sm"
+              variant="ghost"
               aria-label={t('accountPage.profile.edit')}
               onClick={() => {
                 setDraft(session.display_name)
                 setEditing(true)
               }}
-              className="group inline-flex max-w-full items-center gap-1.5 rounded-md text-xl font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <span className="truncate">
-                <ClipReveal text={name} />
-                {name}
-              </span>
-              <PencilGlassIcon
-                size="1.1em"
-                aria-hidden="true"
-                className="text-muted-foreground opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
-              />
-            </button>
-          )}
-          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-muted-foreground sm:justify-start">
-            <TruncatedText
-              as="span"
-              text={session.username}
-              className="truncate"
-            />
-            <Tooltip>
-              <TooltipTrigger
-                type="button"
-                className="rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <Badge variant={verified ? 'success' : 'muted'}>
-                  <VerifiedIcon size="1.3em" aria-hidden="true" />
-                  {verified
-                    ? t('accountPage.profile.emailVerified')
-                    : t('accountPage.profile.emailUnverified')}
-                </Badge>
-              </TooltipTrigger>
-              <TooltipContent>
-                {verified
-                  ? t('accountPage.profile.emailVerifiedTip')
-                  : t('accountPage.profile.emailUnverifiedTip')}
-              </TooltipContent>
-            </Tooltip>
+              <PencilGlassIcon size="1.1em" aria-hidden="true" />
+            </Button>
           </div>
-          <ul
-            aria-label={t('accountPage.profile.authLabel')}
-            className="flex flex-wrap items-center justify-center gap-1.5 sm:justify-start"
-          >
-            {session.has_password ? (
-              <li>
-                <Badge variant="muted">
-                  <LockGlassIcon size="1.3em" aria-hidden="true" />
-                  {t('accountPage.profile.authPassword')}
-                </Badge>
-              </li>
-            ) : null}
-            {hasPasskey ? (
-              <li>
-                <Badge variant="muted">
-                  <KeyGlassIcon size="1.3em" aria-hidden="true" />
-                  {t('accountPage.profile.authPasskey')}
-                </Badge>
-              </li>
-            ) : null}
-            {!session.has_password && !hasPasskey ? (
-              <li>
-                <Badge variant="muted">
-                  <GlobeGlassIcon size="1.3em" aria-hidden="true" />
-                  {t('accountPage.profile.authSso')}
-                </Badge>
-              </li>
-            ) : null}
-            {role ? (
-              <li>
-                <TeamRoleBadge role={role} />
-              </li>
-            ) : null}
-          </ul>
-          {photoError ? (
-            <p role="alert" className="text-xs text-tone-danger-fg">
-              {photoError}
-            </p>
-          ) : null}
+        )}
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+          <TruncatedText
+            as="span"
+            text={session.username}
+            className="truncate"
+          />
+          <Tooltip>
+            <TooltipTrigger
+              type="button"
+              className="rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Badge variant={verified ? 'success' : 'muted'}>
+                <VerifiedIcon size="1.3em" aria-hidden="true" />
+                {verified
+                  ? t('accountPage.profile.emailVerified')
+                  : t('accountPage.profile.emailUnverified')}
+              </Badge>
+            </TooltipTrigger>
+            <TooltipContent>
+              {verified
+                ? t('accountPage.profile.emailVerifiedTip')
+                : t('accountPage.profile.emailUnverifiedTip')}
+            </TooltipContent>
+          </Tooltip>
+          {role ? <TeamRoleBadge role={role} /> : null}
         </div>
+        {photoError ? (
+          <p role="alert" className="text-xs text-tone-danger-fg">
+            {photoError}
+          </p>
+        ) : null}
       </div>
-    </section>
+    </header>
   )
 }

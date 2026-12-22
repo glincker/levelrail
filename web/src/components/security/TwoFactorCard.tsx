@@ -1,4 +1,4 @@
-import { type FormEvent, lazy, Suspense, useState } from 'react'
+import { type FormEvent, lazy, Suspense, useId, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
@@ -6,7 +6,7 @@ import {
   CircleCheckGlassIcon,
   CopyGlassIcon,
   KeyGlassIcon,
-  LockGlassIcon,
+  ShieldCheckGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
 import {
@@ -18,27 +18,16 @@ import {
 } from '../../queries/twoFactor'
 import { QrCode } from './QrCode'
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { CardError, CardLoading } from '../account/AccountCardStates'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+  CardError,
+  CardLoading,
+  SecurityRow,
+} from '../account/AccountCardStates'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 
 // Loaded on demand: only an open codes step needs it, and the account route is near its budget.
 const RecoveryCodesStep = lazy(async () => ({
@@ -52,7 +41,7 @@ const RecoveryCodesStep = lazy(async () => ({
 // hidden here: an operator who hasn't configured one yet should still
 // see the feature and understand why it's unavailable, not have it
 // silently missing from the page.
-export function TwoFactorCard() {
+export function TwoFactorRow({ id }: { id: string }) {
   const { t } = useTranslation('settings')
   const {
     data: status,
@@ -63,53 +52,51 @@ export function TwoFactorCard() {
   } = useQuery(twoFactorStatusQueryOptions())
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <LockGlassIcon
-            className="size-5 text-muted-foreground"
-            aria-hidden="true"
-          />
-          {t('accountPage.twoFactor.title')}
-        </CardTitle>
-        <CardDescription>
-          {t('accountPage.twoFactor.description')}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {isPending ? <CardLoading /> : null}
-        {isError ? (
-          <CardError
-            retrying={isFetching}
-            onRetry={() => {
-              void refetch()
-            }}
-          />
-        ) : null}
-        {status?.enabled ? (
-          <>
-            <p className="text-sm text-muted-foreground">
-              {t('accountPage.twoFactor.enabled', {
-                count: status.recovery_codes_remaining,
-              })}
-            </p>
-            <div className="flex flex-wrap gap-2">
+    <SecurityRow
+      id={id}
+      icon={<ShieldCheckGlassIcon />}
+      title={t('accountPage.twoFactor.title')}
+      info={t('accountPage.twoFactor.description')}
+      badge={
+        status
+          ? {
+              label: status.enabled
+                ? t('accountPage.signIn.on')
+                : t('accountPage.signIn.off'),
+              on: status.enabled,
+            }
+          : undefined
+      }
+      hint={
+        status?.enabled
+          ? t('accountPage.twoFactor.enabled', {
+              count: status.recovery_codes_remaining,
+            })
+          : undefined
+      }
+      actions={
+        <>
+          {status?.enabled ? (
+            <>
               <RegenerateRecoveryCodesDialog />
               <DisableTwoFactorDialog />
-            </div>
-          </>
-        ) : null}
-        {status && !status.enabled ? (
-          <>
-            <p className="text-sm text-muted-foreground">
-              {t('accountPage.twoFactor.disabledHint')}
-            </p>
-          </>
-        ) : null}
-        {/* Stays mounted after enabling, or the status refetch drops the codes. */}
-        {status ? <EnableTwoFactorDialog enabled={status.enabled} /> : null}
-      </CardContent>
-    </Card>
+            </>
+          ) : null}
+          {/* Stays mounted after enabling, or the status refetch drops the codes. */}
+          {status ? <EnableTwoFactorDialog enabled={status.enabled} /> : null}
+        </>
+      }
+    >
+      {isPending ? <CardLoading rows={1} /> : null}
+      {isError ? (
+        <CardError
+          retrying={isFetching}
+          onRetry={() => {
+            void refetch()
+          }}
+        />
+      ) : null}
+    </SecurityRow>
   )
 }
 
@@ -162,6 +149,7 @@ function EnableTwoFactorDialog({ enabled }: { enabled: boolean }) {
   const [recoveryCodes, setRecoveryCodes] = useState<string[]>([])
   const setup = useSetupTwoFactor()
   const confirm = useConfirmTwoFactor()
+  const formId = useId()
 
   const [closeWarning, setCloseWarning] = useState(false)
 
@@ -197,132 +185,140 @@ function EnableTwoFactorDialog({ enabled }: { enabled: boolean }) {
     })
   }
 
+  const inSetup = step === 'setup'
+
   return (
-    <Dialog open={open} onOpenChange={requestOpenChange}>
+    <>
       {enabled ? null : (
-        <DialogTrigger render={<Button />}>
-          <LockGlassIcon size="1.4em" />
-          {t('accountPage.twoFactor.enable')}
-        </DialogTrigger>
+        <Button
+          size="sm"
+          variant="outline"
+          aria-label={t('accountPage.twoFactor.enable')}
+          onClick={() => handleOpenChange(true)}
+        >
+          {t('accountPage.signIn.enable')}
+        </Button>
       )}
-      <DialogContent className="sm:max-w-md">
-        {step === 'setup' ? (
-          <>
-            <DialogHeader>
-              <DialogTitle>{t('accountPage.twoFactor.setupTitle')}</DialogTitle>
-              <DialogDescription>
-                {t('accountPage.twoFactor.setupBody')}
-              </DialogDescription>
-            </DialogHeader>
-            {setup.isPending ? (
-              <CardLoading rows={2} />
-            ) : setup.isError ? (
+      <ModalShell
+        open={open}
+        onOpenChange={requestOpenChange}
+        size={inSetup ? 'md' : 'sm'}
+        logo={
+          inSetup ? undefined : (
+            <CircleCheckGlassIcon className="size-6 text-tone-success" />
+          )
+        }
+        title={
+          inSetup
+            ? t('accountPage.twoFactor.setupTitle')
+            : t('accountPage.twoFactor.enabledTitle')
+        }
+        subtitle={
+          inSetup
+            ? t('accountPage.twoFactor.setupBody')
+            : t('accountPage.twoFactor.recoveryBody')
+        }
+        aside={
+          inSetup && setup.data ? (
+            <>
+              <QrCode value={setup.data.provisioning_uri} />
+              <p className="text-center text-xs text-muted-foreground">
+                {t('accountPage.twoFactor.qrFallback')}
+              </p>
+            </>
+          ) : undefined
+        }
+      >
+        {!inSetup ? (
+          <Suspense fallback={<CardLoading rows={2} />}>
+            <RecoveryCodesStep
+              codes={recoveryCodes}
+              closeWarning={closeWarning}
+              confirmLabel={t('accountPage.twoFactor.saved')}
+              onClose={() => {
+                handleOpenChange(false)
+              }}
+            />
+          </Suspense>
+        ) : setup.isPending ? (
+          <CardLoading rows={2} />
+        ) : setup.isError ? (
+          <Alert variant="destructive">
+            <TriangleAlertGlassIcon
+              className="text-tone-warning"
+              size="1.7em"
+            />
+            <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+              <span>{setup.error.message}</span>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setup.mutate()
+                }}
+              >
+                {t('accountPage.retry')}
+              </Button>
+            </AlertDescription>
+          </Alert>
+        ) : setup.data ? (
+          <form id={formId} onSubmit={handleConfirm} className="space-y-3">
+            <CopyableValue
+              value={setup.data.secret}
+              label={t('accountPage.twoFactor.setupKey')}
+            />
+            <CopyableValue
+              value={setup.data.provisioning_uri}
+              label={t('accountPage.twoFactor.setupLink')}
+            />
+            <Field>
+              <FieldLabel htmlFor="totp-confirm-code">
+                {t('accountPage.twoFactor.codeLabel')}
+              </FieldLabel>
+              <Input
+                id="totp-confirm-code"
+                autoComplete="one-time-code"
+                value={code}
+                onChange={(e) => {
+                  setCode(e.target.value)
+                }}
+                placeholder={t('accountPage.twoFactor.codePlaceholder')}
+              />
+            </Field>
+            {confirm.isError ? (
               <Alert variant="destructive">
                 <TriangleAlertGlassIcon
                   className="text-tone-warning"
                   size="1.7em"
                 />
-                <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
-                  <span>{setup.error.message}</span>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      setup.mutate()
-                    }}
-                  >
-                    {t('accountPage.retry')}
-                  </Button>
-                </AlertDescription>
+                <AlertDescription>{confirm.error.message}</AlertDescription>
               </Alert>
-            ) : setup.data ? (
-              <form onSubmit={handleConfirm} className="space-y-3">
-                <QrCode value={setup.data.provisioning_uri} />
-                <p className="text-center text-xs text-muted-foreground">
-                  {t('accountPage.twoFactor.qrFallback')}
-                </p>
-                <CopyableValue
-                  value={setup.data.secret}
-                  label={t('accountPage.twoFactor.setupKey')}
-                />
-                <CopyableValue
-                  value={setup.data.provisioning_uri}
-                  label={t('accountPage.twoFactor.setupLink')}
-                />
-                <Field>
-                  <FieldLabel htmlFor="totp-confirm-code">
-                    {t('accountPage.twoFactor.codeLabel')}
-                  </FieldLabel>
-                  <Input
-                    id="totp-confirm-code"
-                    autoComplete="one-time-code"
-                    value={code}
-                    onChange={(e) => {
-                      setCode(e.target.value)
-                    }}
-                    placeholder={t('accountPage.twoFactor.codePlaceholder')}
-                  />
-                </Field>
-                {confirm.isError ? (
-                  <Alert variant="destructive">
-                    <TriangleAlertGlassIcon
-                      className="text-tone-warning"
-                      size="1.7em"
-                    />
-                    <AlertDescription>{confirm.error.message}</AlertDescription>
-                  </Alert>
-                ) : null}
-                <DialogFooter>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => {
-                      handleOpenChange(false)
-                    }}
-                  >
-                    {t('accountPage.twoFactor.cancel')}
-                  </Button>
-                  <Button
-                    type="submit"
-                    disabled={confirm.isPending || code === ''}
-                  >
-                    {confirm.isPending
-                      ? t('accountPage.twoFactor.verifying')
-                      : t('accountPage.twoFactor.verify')}
-                  </Button>
-                </DialogFooter>
-              </form>
             ) : null}
-          </>
-        ) : (
-          <>
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <CircleCheckGlassIcon
-                  size="1.4em"
-                  className="text-green-700 dark:text-green-400"
-                />
-                {t('accountPage.twoFactor.enabledTitle')}
-              </DialogTitle>
-              <DialogDescription>
-                {t('accountPage.twoFactor.recoveryBody')}
-              </DialogDescription>
-            </DialogHeader>
-            <Suspense fallback={<CardLoading rows={2} />}>
-              <RecoveryCodesStep
-                codes={recoveryCodes}
-                closeWarning={closeWarning}
-                confirmLabel={t('accountPage.twoFactor.saved')}
-                onClose={() => {
+            <ModalFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
                   handleOpenChange(false)
                 }}
-              />
-            </Suspense>
-          </>
-        )}
-      </DialogContent>
-    </Dialog>
+              >
+                {t('accountPage.twoFactor.cancel')}
+              </Button>
+              <Button
+                type="submit"
+                form={formId}
+                disabled={confirm.isPending || code === ''}
+              >
+                {confirm.isPending
+                  ? t('accountPage.twoFactor.verifying')
+                  : t('accountPage.twoFactor.verify')}
+              </Button>
+            </ModalFooter>
+          </form>
+        ) : null}
+      </ModalShell>
+    </>
   )
 }
 
@@ -337,6 +333,7 @@ function RegenerateRecoveryCodesDialog() {
   const [code, setCode] = useState('')
   const [recoveryCodes, setRecoveryCodes] = useState<string[]>([])
   const regenerate = useRegenerateRecoveryCodes()
+  const formId = useId()
 
   const [closeWarning, setCloseWarning] = useState(false)
 
@@ -370,21 +367,42 @@ function RegenerateRecoveryCodesDialog() {
     })
   }
 
+  const confirming = step === 'confirm'
+
   return (
-    <Dialog open={open} onOpenChange={requestOpenChange}>
-      <DialogTrigger render={<Button variant="outline" />}>
+    <>
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={() => handleOpenChange(true)}
+      >
         <KeyGlassIcon size="1.4em" />
         {t('accountPage.twoFactor.regenerate')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        {step === 'confirm' ? (
-          <form onSubmit={handleSubmit} className="space-y-3">
-            <DialogHeader>
-              <DialogTitle>{t('accountPage.twoFactor.regenerate')}</DialogTitle>
-              <DialogDescription>
-                {t('accountPage.twoFactor.regenerateBody')}
-              </DialogDescription>
-            </DialogHeader>
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={requestOpenChange}
+        size="sm"
+        logo={
+          confirming ? (
+            <KeyGlassIcon className="size-6" />
+          ) : (
+            <CircleCheckGlassIcon className="size-6 text-tone-success" />
+          )
+        }
+        title={
+          confirming
+            ? t('accountPage.twoFactor.regenerate')
+            : t('accountPage.twoFactor.regeneratedTitle')
+        }
+        subtitle={
+          confirming
+            ? t('accountPage.twoFactor.regenerateBody')
+            : t('accountPage.twoFactor.regeneratedBody')
+        }
+      >
+        {confirming ? (
+          <form id={formId} onSubmit={handleSubmit} className="space-y-3">
             <Field>
               <FieldLabel htmlFor="regenerate-code">
                 {t('accountPage.twoFactor.codeLabel')}
@@ -408,7 +426,7 @@ function RegenerateRecoveryCodesDialog() {
                 <AlertDescription>{regenerate.error.message}</AlertDescription>
               </Alert>
             ) : null}
-            <DialogFooter>
+            <ModalFooter>
               <Button
                 type="button"
                 variant="outline"
@@ -420,42 +438,29 @@ function RegenerateRecoveryCodesDialog() {
               </Button>
               <Button
                 type="submit"
+                form={formId}
                 disabled={regenerate.isPending || code === ''}
               >
                 {regenerate.isPending
                   ? t('accountPage.twoFactor.regenerating')
                   : t('accountPage.twoFactor.regenerateAction')}
               </Button>
-            </DialogFooter>
+            </ModalFooter>
           </form>
         ) : (
-          <>
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <CircleCheckGlassIcon
-                  size="1.4em"
-                  className="text-green-700 dark:text-green-400"
-                />
-                {t('accountPage.twoFactor.regeneratedTitle')}
-              </DialogTitle>
-              <DialogDescription>
-                {t('accountPage.twoFactor.regeneratedBody')}
-              </DialogDescription>
-            </DialogHeader>
-            <Suspense fallback={<CardLoading rows={2} />}>
-              <RecoveryCodesStep
-                codes={recoveryCodes}
-                closeWarning={closeWarning}
-                confirmLabel={t('accountPage.twoFactor.done')}
-                onClose={() => {
-                  handleOpenChange(false)
-                }}
-              />
-            </Suspense>
-          </>
+          <Suspense fallback={<CardLoading rows={2} />}>
+            <RecoveryCodesStep
+              codes={recoveryCodes}
+              closeWarning={closeWarning}
+              confirmLabel={t('accountPage.twoFactor.done')}
+              onClose={() => {
+                handleOpenChange(false)
+              }}
+            />
+          </Suspense>
         )}
-      </DialogContent>
-    </Dialog>
+      </ModalShell>
+    </>
   )
 }
 
@@ -469,6 +474,7 @@ function DisableTwoFactorDialog() {
   const [useRecoveryCode, setUseRecoveryCode] = useState(false)
   const [code, setCode] = useState('')
   const disable = useDisableTwoFactor()
+  const formId = useId()
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
@@ -488,21 +494,23 @@ function DisableTwoFactorDialog() {
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button variant="outline" />}>
+    <>
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={() => handleOpenChange(true)}
+      >
         {t('accountPage.twoFactor.disable')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
-        <form onSubmit={handleSubmit} className="space-y-3">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <TriangleAlertGlassIcon className="size-6 text-destructive" />
-              {t('accountPage.twoFactor.disableTitle')}
-            </DialogTitle>
-            <DialogDescription>
-              {t('accountPage.twoFactor.disableBody')}
-            </DialogDescription>
-          </DialogHeader>
+      </Button>
+      <ModalShell
+        open={open}
+        onOpenChange={handleOpenChange}
+        size="sm"
+        logo={<TriangleAlertGlassIcon className="size-6 text-destructive" />}
+        title={t('accountPage.twoFactor.disableTitle')}
+        subtitle={t('accountPage.twoFactor.disableBody')}
+      >
+        <form id={formId} onSubmit={handleSubmit} className="space-y-3">
           <Field>
             <FieldLabel htmlFor="disable-code">
               {useRecoveryCode
@@ -544,28 +552,29 @@ function DisableTwoFactorDialog() {
               <AlertDescription>{disable.error.message}</AlertDescription>
             </Alert>
           ) : null}
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                handleOpenChange(false)
-              }}
-            >
-              {t('accountPage.twoFactor.cancel')}
-            </Button>
-            <Button
-              type="submit"
-              variant="destructive"
-              disabled={disable.isPending || code === ''}
-            >
-              {disable.isPending
-                ? t('accountPage.twoFactor.disabling')
-                : t('accountPage.twoFactor.disableAction')}
-            </Button>
-          </DialogFooter>
         </form>
-      </DialogContent>
-    </Dialog>
+        <ModalFooter>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              handleOpenChange(false)
+            }}
+          >
+            {t('accountPage.twoFactor.cancel')}
+          </Button>
+          <Button
+            type="submit"
+            form={formId}
+            variant="destructive"
+            disabled={disable.isPending || code === ''}
+          >
+            {disable.isPending
+              ? t('accountPage.twoFactor.disabling')
+              : t('accountPage.twoFactor.disableAction')}
+          </Button>
+        </ModalFooter>
+      </ModalShell>
+    </>
   )
 }

@@ -285,10 +285,15 @@ export function ServerCard({
                 ) : (
                   <Icon className="size-5 shrink-0" aria-hidden="true" />
                 )}
-                <TruncatedText
-                  text={w.name}
-                  className="min-w-0 flex-1 text-sm font-medium"
-                />
+                <Link
+                  to={w.kind === 'app' ? '/apps/$name' : '/databases/$name'}
+                  params={{ name: w.name }}
+                  aria-label={t('zones.openNamed', { name: w.name })}
+                  title={w.name}
+                  className="min-w-0 flex-1 rounded-sm py-1 text-sm font-medium break-words hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  {w.name}
+                </Link>
                 {w.status && w.status.variant !== 'success' ? (
                   <StatusPill
                     tone={
@@ -308,19 +313,6 @@ export function ServerCard({
                     )}
                   />
                 ) : null}
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  render={
-                    <Link
-                      to={w.kind === 'app' ? '/apps/$name' : '/databases/$name'}
-                      params={{ name: w.name }}
-                      aria-label={t('zones.openNamed', { name: w.name })}
-                    />
-                  }
-                >
-                  {t('zones.open')}
-                </Button>
                 {movable ? (
                   <Button
                     type="button"

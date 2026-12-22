@@ -1739,16 +1739,10 @@
   },
   "accountPage": {
     "title": "Konto",
-    "description": "Ihr Profil, die Sicherheit der Anmeldung, Sitzungen und was Sie verwalten können.",
     "profile": {
-      "title": "Profil",
-      "description": "Ihre eigenen Angaben. Was Sie verwalten können, steht unten unter Mein Zugriff.",
-      "email": "E-Mail",
       "emailVerified": "Bestätigt",
       "emailUnverified": "Nicht bestätigt",
       "displayName": "Anzeigename",
-      "hasPassword": "Dieses Konto meldet sich mit einem Passwort an.",
-      "noPassword": "Für dieses Konto ist kein Passwort gesetzt, nur OAuth-Anmeldung.",
       "edit": "Anzeigenamen bearbeiten",
       "save": "Speichern",
       "cancel": "Abbrechen",
@@ -1757,11 +1751,7 @@
       "counter": "{{used}} von {{max}} Zeichen",
       "saveError": "Ihr Anzeigename konnte nicht gespeichert werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
       "emailVerifiedTip": "This email address is confirmed.",
-      "emailUnverifiedTip": "This email address is not confirmed yet.",
-      "authPassword": "Password",
-      "authPasskey": "Passkey",
-      "authSso": "Single sign-on",
-      "authLabel": "Sign-in methods"
+      "emailUnverifiedTip": "This email address is not confirmed yet."
     },
     "loading": "Wird geladen...",
     "loadError": "Dieser Bereich konnte nicht geladen werden.",
@@ -1875,7 +1865,6 @@
       "confirm": "Neues Passwort bestätigen",
       "tooShort": "Das neue Passwort muss mindestens {{min}} Zeichen lang sein",
       "mismatch": "Die Passwörter stimmen nicht überein",
-      "minHint": "Mindestens {{min}} Zeichen.",
       "changed": "Passwort geändert",
       "changedBody": "Ihre anderen Sitzungen wurden abgemeldet. Diese hier bleibt angemeldet.",
       "saving": "Wird gespeichert...",
@@ -1903,7 +1892,6 @@
       "description": "Verlangt beim Anmelden zusätzlich zum Passwort einen Code aus einer Authenticator-App.",
       "enabled_one": "Aktiviert. {{count}} Wiederherstellungscode übrig.",
       "enabled_other": "Aktiviert. {{count}} Wiederherstellungscodes übrig.",
-      "disabledHint": "Nicht aktiviert. Fügen Sie einen zweiten Schritt hinzu, damit ein gestohlenes Passwort allein keinen Zugang gibt.",
       "enable": "Zwei-Faktor-Authentifizierung aktivieren",
       "setupTitle": "Zwei-Faktor-Authentifizierung einrichten",
       "setupBody": "Fügen Sie dies einer Authenticator-App hinzu (1Password, Google Authenticator, Authy) und geben Sie dann den 6-stelligen Code ein, den sie anzeigt, zur Bestätigung.",
@@ -1952,6 +1940,21 @@
       "tip": "Photo rules",
       "change": "Change profile photo",
       "gravatarOn": "Use Gravatar"
+    },
+    "signIn": {
+      "title": "Anmeldung und Sicherheit",
+      "on": "An",
+      "off": "Aus",
+      "set": "Festgelegt",
+      "notSet": "Nicht festgelegt",
+      "change": "Ändern",
+      "setAction": "Festlegen",
+      "add": "Hinzufügen",
+      "manage": "Verwalten",
+      "enable": "Aktivieren",
+      "password": "Passwort",
+      "sso": "Single Sign-on",
+      "changeEmail": "E-Mail ändern"
     }
   },
   "apiExplorerPage": {

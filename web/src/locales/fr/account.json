@@ -45,8 +45,6 @@
     "landingDeploymentsHint": "Déploiements récents et en cours",
     "landingAlertsHint": "Alertes ouvertes",
     "landingAccountHint": "Cette page",
-    "gravatarShort": "Désactivé par défaut.",
-    "gravatarMore": "Ce que cela fait",
     "reset": "Rétablir les valeurs par défaut"
   },
   "activity": {
@@ -121,7 +119,6 @@
   "email": {
     "title": "Adresse e-mail",
     "description": "Modifiez l'adresse avec laquelle vous vous connectez. Un lien de confirmation est d'abord envoyé à la nouvelle adresse.",
-    "current": "Adresse actuelle",
     "newEmail": "Nouvelle adresse e-mail",
     "password": "Mot de passe actuel",
     "code": "Code d'authentification",

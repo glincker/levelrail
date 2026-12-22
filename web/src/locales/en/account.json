@@ -45,8 +45,6 @@
     "landingDeploymentsHint": "Recent and running deploys",
     "landingAlertsHint": "Open alerts",
     "landingAccountHint": "This page",
-    "gravatarShort": "Off by default.",
-    "gravatarMore": "What this does",
     "reset": "Reset to defaults"
   },
   "activity": {
@@ -121,7 +119,6 @@
   "email": {
     "title": "Email address",
     "description": "Change the address you sign in with. A confirmation link goes to the new address first.",
-    "current": "Current address",
     "newEmail": "New email address",
     "password": "Current password",
     "code": "Authenticator code",

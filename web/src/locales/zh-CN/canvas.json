@@ -548,7 +548,6 @@
       "refuses": "无法迁移到此处",
       "unknown": "无法检查"
     },
-    "open": "打开",
     "openNamed": "打开 {{name}}",
     "moveShort": "迁移",
     "action": {

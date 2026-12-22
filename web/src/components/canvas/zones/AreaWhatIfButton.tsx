@@ -14,12 +14,12 @@ export function AreaWhatIfButton({
     <Button
       type="button"
       variant="ghost"
-      size="sm"
+      size="icon-sm"
       aria-label={t('zones.area.ask', { name })}
+      title={t('zones.area.ask', { name })}
       onClick={onClick}
     >
       <ZapGlassIcon className="size-4" aria-hidden="true" />
-      {t('zones.whatIf')}
     </Button>
   )
 }

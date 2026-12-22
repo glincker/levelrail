@@ -1811,16 +1811,10 @@
   },
   "accountPage": {
     "title": "Аккаунт",
-    "description": "Ваш профиль, безопасность входа, сессии и то, чем вы можете управлять.",
     "profile": {
-      "title": "Профиль",
-      "description": "Ваши данные. То, чем вы можете управлять, перечислено ниже в разделе «Мой доступ».",
-      "email": "Почта",
       "emailVerified": "Подтверждена",
       "emailUnverified": "Не подтверждена",
       "displayName": "Отображаемое имя",
-      "hasPassword": "Этот аккаунт входит с паролем.",
-      "noPassword": "У этого аккаунта нет пароля, только вход через OAuth.",
       "edit": "Изменить отображаемое имя",
       "save": "Сохранить",
       "cancel": "Отмена",
@@ -1829,11 +1823,7 @@
       "counter": "{{used}} из {{max}} символов",
       "saveError": "Не удалось сохранить отображаемое имя. Проверьте подключение и повторите.",
       "emailVerifiedTip": "This email address is confirmed.",
-      "emailUnverifiedTip": "This email address is not confirmed yet.",
-      "authPassword": "Password",
-      "authPasskey": "Passkey",
-      "authSso": "Single sign-on",
-      "authLabel": "Sign-in methods"
+      "emailUnverifiedTip": "This email address is not confirmed yet."
     },
     "loading": "Загрузка...",
     "loadError": "Не удалось загрузить этот раздел.",
@@ -1951,7 +1941,6 @@
       "confirm": "Подтвердите новый пароль",
       "tooShort": "Новый пароль должен содержать не менее {{min}} символов",
       "mismatch": "Пароли не совпадают",
-      "minHint": "Не менее {{min}} символов.",
       "changed": "Пароль изменён",
       "changedBody": "Ваши другие сессии завершены. Эта остаётся активной.",
       "saving": "Сохранение...",
@@ -1981,7 +1970,6 @@
       "enabled_few": "Включена. Осталось {{count}} резервных кода.",
       "enabled_many": "Включена. Осталось {{count}} резервных кодов.",
       "enabled_other": "Включена. Осталось {{count}} резервного кода.",
-      "disabledHint": "Не включена. Добавьте второй шаг, чтобы украденный пароль не позволял войти сам по себе.",
       "enable": "Включить двухфакторную аутентификацию",
       "setupTitle": "Настройка двухфакторной аутентификации",
       "setupBody": "Добавьте это в приложение-аутентификатор (1Password, Google Authenticator, Authy), затем введите показанный им 6-значный код для подтверждения.",
@@ -2030,6 +2018,21 @@
       "tip": "Photo rules",
       "change": "Change profile photo",
       "gravatarOn": "Use Gravatar"
+    },
+    "signIn": {
+      "title": "Вход и безопасность",
+      "on": "Вкл.",
+      "off": "Выкл.",
+      "set": "Задан",
+      "notSet": "Не задан",
+      "change": "Изменить",
+      "setAction": "Задать",
+      "add": "Добавить",
+      "manage": "Управлять",
+      "enable": "Включить",
+      "password": "Пароль",
+      "sso": "Единый вход",
+      "changeEmail": "Изменить email"
     }
   },
   "apiExplorerPage": {

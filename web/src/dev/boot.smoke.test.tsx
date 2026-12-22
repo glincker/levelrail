@@ -231,8 +231,8 @@ describe.skipIf(!routeTree)('scenario boot', () => {
     for (const name of FLEET_SERVERS)
       expect(run.view.getAllByText(name).length).toBeGreaterThan(0)
     expect(run.view.getAllByText(/offline/i).length).toBeGreaterThan(0)
-    expect(run.view.getByRole('region', { name: 'hetzner' })).toBeTruthy()
-    expect(run.view.getByRole('region', { name: 'digitalocean' })).toBeTruthy()
+    expect(run.view.getByRole('region', { name: 'Hetzner' })).toBeTruthy()
+    expect(run.view.getByRole('region', { name: 'DigitalOcean' })).toBeTruthy()
     await waitFor(
       () => expect(run.view.getByText('Copying volumes')).toBeTruthy(),
       { timeout: IDLE_TIMEOUT_MS },
