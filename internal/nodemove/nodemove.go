@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/eventhook/eventtypes"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -154,6 +155,7 @@ type Runner struct {
 	meters sync.Map
 	// nextSweep is only touched by Tick, which never runs twice at once.
 	nextSweep time.Time
+	notify    func(Event)
 }
 
 // Option configures a Runner.
@@ -209,6 +211,7 @@ func (r *Runner) Start(ctx context.Context, req Request) (store.NodeMove, error)
 	if err := r.store.CreateNodeMove(ctx, m); err != nil {
 		return store.NodeMove{}, err
 	}
+	r.emitMove(eventtypes.MoveStarted, m)
 	r.Kick()
 	return m, nil
 }
@@ -284,6 +287,10 @@ func (r *Runner) Advance(ctx context.Context, id string) (store.NodeMove, error)
 		canceled, err := r.commit(ctx, &m, before, stepCtx.Err() != nil && ctx.Err() == nil)
 		if err != nil {
 			return m, err
+		}
+		// begin only hands out running moves, so an end is seen here exactly once.
+		if m.Status != store.NodeMoveStatusRunning {
+			r.emitMove(endType(m), m)
 		}
 		if !progressed && !canceled {
 			break

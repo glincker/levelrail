@@ -17,7 +17,7 @@ func registerAgentActivityTools(server *mcp.Server, client *apiclient.Client) {
 	// ref: 3d062a6069bf
 	addTool(server, &mcp.Tool{
 		Name:        "list_agent_activity",
-		Description: "What tokens, MCP clients and AI agents did, newest first, with approvals decided and an undo call on risky actions. Filter: agent, agent_id, q, status=failed, since, until.",
+		Description: "What tokens and agents did, newest first, with approvals and undo calls. Filter: agent, agent_id, q, status=failed, since, until.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in agentActivityInput) (*mcp.CallToolResult, []apiclient.AgentActivityEntryResource, error) {
 		entries, err := client.ListAgentActivity(ctx, apiclient.ListAuditLogOptions{
 			Limit:      in.Limit,

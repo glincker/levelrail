@@ -29,7 +29,7 @@ type aiControlStatusOutput struct {
 func registerAIControlTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        aiControlStatusTool,
-		Description: "Show the AI control mode an administrator set for agents on this instance (off, observe, operate, admin) and what it allows. Read-only.",
+		Description: "The admin's AI control mode for agents (off, observe, operate, admin) and what it allows.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, aiControlStatusOutput, error) {
 		mode, kinds, _, err := fetchAIControl(ctx, client)
 		if err != nil {

@@ -291,6 +291,9 @@ func (s *bootState) startAlerting() {
 	alertingEngine.SetEmailDelivery(db)
 	alertingEngine.SetCleanup(apiRouter)
 	alertingEngine.SetUPSPower(apiRouter)
+	alertingEngine.SetMeshLinks(apiRouter, func(c context.Context) time.Duration {
+		return apiRouter.RuntimeSettings().Duration(c, runtimesettings.KeyAlertsMeshLinkHold)
+	})
 	alertingEngine.SetQueryWatches(apiRouter)
 	alertingEngine.SetDatabaseHealth(apiRouter)
 	alertingEngine.SetDatabaseAlerts(apiRouter, apiRouter.DatabaseAlertPolicy)

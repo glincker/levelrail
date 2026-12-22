@@ -54,7 +54,7 @@ func WithMultiNode(s PlacementStore, cfg nodemove.Config, meshPortMin, meshPortM
 		}
 		rt.multiNode = &multiNodeState{
 			store:   s,
-			runner:  nodemove.NewRunner(s, exec, cfg, rt.logger, nodemove.WithDrainPlanner(exec)),
+			runner:  nodemove.NewRunner(s, exec, cfg, rt.logger, nodemove.WithDrainPlanner(exec), nodemove.WithNotify(exec.notify)),
 			portMin: meshPortMin,
 			portMax: meshPortMax,
 		}

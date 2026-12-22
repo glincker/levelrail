@@ -62,6 +62,7 @@ func setupAgentMesh(ctx context.Context, nodeID string, logger *slog.Logger) (*m
 		if err := os.Remove(statePath); err != nil && !os.IsNotExist(err) {
 			logger.Warn("could not remove the saved mesh config", slog.String("error", err.Error()))
 		}
+		_ = os.Remove(meshStatusPath())
 		return nil, nil
 	}
 
@@ -107,9 +108,12 @@ func setupAgentMesh(ctx context.Context, nodeID string, logger *slog.Logger) (*m
 		logger.Info("mesh restored from the saved config", slog.String("node_id", nodeID))
 	}
 
+	stopStatus := publishMeshStatus(ctx, sink.Status, meshStatusPath(), meshStatusPeriod(), logger)
+
 	return &meshAgentSetup{
 		sink: sink,
 		close: func() {
+			stopStatus()
 			if err := device.Close(); err != nil {
 				logger.Error("closing mesh device", slog.String("error", err.Error()))
 			}

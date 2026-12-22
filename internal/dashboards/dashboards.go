@@ -44,6 +44,7 @@ const (
 	WidgetDeployActivity = "deploy_activity"
 	WidgetFleetCapacity  = "fleet_capacity"
 	WidgetAttention      = "attention"
+	WidgetFleetMap       = "fleet_map"
 
 	// Cluster types read every connected Kubernetes cluster, so they take no target either.
 	WidgetClusterHealth    = "cluster_health"

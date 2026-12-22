@@ -5,7 +5,7 @@ time_range: 24h
 refresh_seconds: 60
 pack:
   id: leadership
-  version: "1"
+  version: "2"
 widgets:
   - id: health
     type: fleet_health
@@ -13,6 +13,9 @@ widgets:
   - id: attention
     type: attention
     size: M
+  - id: servers
+    type: fleet_map
+    size: L
   - id: activity
     type: deploy_activity
     size: M

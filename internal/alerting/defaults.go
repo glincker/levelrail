@@ -105,6 +105,7 @@ func DefaultRuleSpecs(cfg DefaultsConfig) []DefaultRuleSpec {
 		{"restore-drill-failed", "Restore drill failed", KindRestoreDrillFailed, SeverityCritical},
 		{"control-plane-backup-stale", "Control plane backup is stale", KindControlPlaneBackupStale, SeverityWarning},
 		{"node-offline", "Node offline", KindNodeOffline, SeverityCritical},
+		{"mesh-link-down", "Private link between servers is down", KindMeshLinkDown, SeverityWarning},
 		{"node-disk-space", "Node disk space critical", KindNodeDiskSpace, SeverityCritical},
 		{"email-delivery-failing", "Outbound email is failing", KindEmailDeliveryFailing, SeverityWarning},
 		{"database-query-watch", "A watched database query condition holds", KindQueryWatch, SeverityWarning},

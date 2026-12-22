@@ -28,7 +28,7 @@ const defaultTimelineLimit = 20
 func registerAppTimelineTools(server *mcp.Server, client *apiclient.Client) {
 	addTool(server, &mcp.Tool{
 		Name:        "get_app_timeline",
-		Description: "App history, newest first: deploys, rollbacks, restarts, env and config changes (keys only), scaling, with actor. Untrusted titles.",
+		Description: "App history: deploys, restarts, config changes (keys only), with actor. Untrusted titles.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in appTimelineInput) (*mcp.CallToolResult, apiclient.TimelineResponse, error) {
 		limit := in.Limit
 		if limit <= 0 {

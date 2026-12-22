@@ -38,7 +38,7 @@ func registerSearchTools(server *mcp.Server, client *apiclient.Client) {
 
 	addTool(server, &mcp.Tool{
 		Name:        "search_actions",
-		Description: "Find actions the token may run on an app or database. Each hit names mcp_tool and mcp_args; empty mcp_tool means use the href. Runs nothing.",
+		Description: "Find actions on an app or database. Hits name mcp_tool and mcp_args, else use href. Runs nothing.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in searchActionsInput) (*mcp.CallToolResult, searchOutput, error) {
 		resp, err := client.Search(ctx, in.Query, "action", in.Limit, "")
 		if err != nil {

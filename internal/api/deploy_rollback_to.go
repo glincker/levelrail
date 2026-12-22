@@ -31,7 +31,14 @@ func (rt *Router) rollbackPin(ctx context.Context, target store.DeployAttempt) *
 // content target recorded, or an HTTP status and message when it cannot.
 func (rt *Router) rollbackImageRef(ctx context.Context, target store.DeployAttempt, pin *store.RollbackPin) (ref string, status int, msg string) {
 	inspector, _ := rt.imageResolver.(docker.ImageInspector)
-	return rollbackref.Resolve(ctx, inspector, rt.logger, target, pin)
+	ref, status, msg = rollbackref.Resolve(ctx, inspector, rt.logger, target, pin)
+	if status == 0 {
+		// Refused here, before anything stops or changes.
+		if why := rt.rollbackRefArch(ctx, target, pin, ref); why != "" {
+			return "", http.StatusConflict, why
+		}
+	}
+	return ref, status, msg
 }
 
 // handleRollbackToDeploy handles POST /api/v1/apps/{name}/deploys/{deployId}/rollback:

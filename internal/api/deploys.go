@@ -163,6 +163,13 @@ func (rt *Router) handleTriggerDeploy(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if req.Rollback {
+		if why := rt.rollbackNamedArch(r.Context(), name, req.Image); why != "" {
+			writeError(w, http.StatusConflict, why)
+			return
+		}
+	}
+
 	target := *existing
 	if req.Rollback {
 		target = rt.withRollbackProcesses(r.Context(), target, "", req.Image)

@@ -107,6 +107,7 @@
             "log_archive_stale",
             "log_level_rate",
             "log_pattern",
+            "mesh_link_down",
             "monitor_down",
             "monitor_unknown",
             "node_cert_expiring",

@@ -65,10 +65,19 @@ func (rt *Router) handleMeshConnectivity(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusNotImplemented, "mesh networking is not enabled on this control plane")
 		return
 	}
-	nodes, err := rt.nodes.ListNodes(r.Context())
+	out, err := rt.meshMatrix(r.Context())
 	if err != nil {
 		rt.internalError(w, "api: mesh connectivity: list nodes failed", err)
 		return
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+// meshMatrix asks every mesh node for its view of the others; callers check the mesh is on.
+func (rt *Router) meshMatrix(ctx context.Context) (meshConnectivityResource, error) {
+	nodes, err := rt.nodes.ListNodes(ctx)
+	if err != nil {
+		return meshConnectivityResource{}, err
 	}
 	var members []store.Node
 	for _, n := range nodes {
@@ -80,7 +89,7 @@ func (rt *Router) handleMeshConnectivity(w http.ResponseWriter, r *http.Request)
 	out := meshConnectivityResource{Nodes: []meshNodeView{}, Pairs: []meshPairResource{}, CheckedAt: time.Now().UTC()}
 	for _, n := range members {
 		start := time.Now()
-		st, err := rt.meshViewOf(r.Context(), n.ID)
+		st, err := rt.meshViewOf(ctx, n.ID)
 		took := time.Since(start)
 		v := meshNodeView{ID: n.ID, Name: n.Name, MeshAddress: n.MeshAddress}
 		// The control plane's own view never crosses the network, so it has no round trip.
@@ -103,7 +112,7 @@ func (rt *Router) handleMeshConnectivity(w http.ResponseWriter, r *http.Request)
 			out.Pairs = append(out.Pairs, pair)
 		}
 	}
-	writeJSON(w, http.StatusOK, out)
+	return out, nil
 }
 
 func (rt *Router) meshViewOf(ctx context.Context, nodeID string) (network.Status, error) {

@@ -38,7 +38,7 @@ var completeFlagKinds = map[string]string{
 var completeFlagEnums = map[string][]string{
 	"--output":  {"json", "yaml", "table", "wide", "name"},
 	"--status":  {"open", "resolved", "ignored", "succeeded", "failed", "running", "rolled_back", "pending", "fired", "canceled"},
-	"--kind":    {"threshold", "crashloop", "cert_expiry", "node_offline", "slo_burn", "backup_missing", "domain_health", "audit", "deploys", "pipelines"},
+	"--kind":    {"threshold", "crashloop", "cert_expiry", "node_offline", "mesh_link_down", "slo_burn", "backup_missing", "domain_health", "audit", "deploys", "pipelines"},
 	"--context": {"production", "deploy-preview", "branch-deploy"},
 }
 

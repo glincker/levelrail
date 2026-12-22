@@ -7,6 +7,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/eventhook/eventtypes"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/kit/ids"
 )
@@ -58,6 +59,7 @@ func (r *Runner) StartDrain(ctx context.Context, nodeID, explicitTarget string) 
 	if err := r.store.CreateNodeDrain(ctx, d); err != nil {
 		return store.NodeDrain{}, err
 	}
+	r.emitDrain(eventtypes.DrainStarted, d)
 	r.Kick()
 	return d, nil
 }
@@ -149,7 +151,11 @@ func (r *Runner) AdvanceDrain(ctx context.Context, id string) error {
 
 func (r *Runner) finishDrain(ctx context.Context, d *store.NodeDrain, status, msg string) error {
 	d.Status, d.Error, d.FinishedAt = status, msg, r.stamp()
-	return r.saveDrain(ctx, d)
+	if err := r.saveDrain(ctx, d); err != nil {
+		return err
+	}
+	r.emitDrain(eventtypes.DrainFinished, *d)
+	return nil
 }
 
 func (r *Runner) saveDrain(ctx context.Context, d *store.NodeDrain) error {

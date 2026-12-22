@@ -15,10 +15,16 @@ const (
 	EventCloudflareDrift            = "cloudflare.drift"
 	EventDatabasesCreate            = "databases.create"
 	EventDatabasesDelete            = "databases.delete"
+	EventDrainsFinished             = "drains.finished"
+	EventDrainsStarted              = "drains.started"
 	EventGitConnectionsExpiring     = "git_connections.expiring"
 	EventGitConnectionsReauthNeeded = "git_connections.reauth_needed"
 	EventIacDriftCleared            = "iac.drift_cleared"
 	EventIacDriftDetected           = "iac.drift_detected"
+	EventMovesCanceled              = "moves.canceled"
+	EventMovesFinished              = "moves.finished"
+	EventMovesRolledBack            = "moves.rolled_back"
+	EventMovesStarted               = "moves.started"
 	EventSettingsUpdate             = "settings.update"
 	EventStacksApplied              = "stacks.applied"
 	EventStacksApplyFailed          = "stacks.apply_failed"
@@ -54,10 +60,16 @@ var EventTypes = []string{
 	EventCloudflareDrift,
 	EventDatabasesCreate,
 	EventDatabasesDelete,
+	EventDrainsFinished,
+	EventDrainsStarted,
 	EventGitConnectionsExpiring,
 	EventGitConnectionsReauthNeeded,
 	EventIacDriftCleared,
 	EventIacDriftDetected,
+	EventMovesCanceled,
+	EventMovesFinished,
+	EventMovesRolledBack,
+	EventMovesStarted,
 	EventSettingsUpdate,
 	EventStacksApplied,
 	EventStacksApplyFailed,

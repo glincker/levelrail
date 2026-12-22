@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/glincker/levelrail/internal/core"
+	"net/http"
 	"slices"
 	"sort"
 	"strings"
@@ -13,6 +14,7 @@ import (
 	"github.com/glincker/levelrail/internal/agent"
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/eventhook"
 	"github.com/glincker/levelrail/internal/gpu"
 	"github.com/glincker/levelrail/internal/models"
 	"github.com/glincker/levelrail/internal/nodemove"
@@ -41,6 +43,35 @@ func (e *moveExecutor) sameNode(a, b string) bool {
 }
 
 func (e *moveExecutor) meshEnabled() bool { return e.rt.localNodeID != "" }
+
+// notify hands a move or drain event to webhooks and the change stream.
+// Neither blocks, and nothing here reports back to the runner.
+func (e *moveExecutor) notify(ev nodemove.Event) {
+	status := http.StatusOK
+	topic, name := changeNodes, ""
+	switch {
+	case ev.Move != nil:
+		name, topic = ev.Move.Resource, changeApps
+		if ev.Move.Kind == store.NodeMoveKindDatabase {
+			topic = changeDatabases
+		}
+		if ev.Move.Status == store.NodeMoveStatusFailed {
+			status = http.StatusInternalServerError
+		}
+	case ev.Drain != nil:
+		name = ev.Drain.NodeID
+		if ev.Drain.Status == store.NodeMoveStatusFailed {
+			status = http.StatusInternalServerError
+		}
+	}
+	e.rt.changes.PublishDetail(topic, name, ev.Type, status)
+	if ev.Move != nil {
+		e.rt.changes.Publish(changeNodes, "")
+	}
+	if e.rt.eventWebhooks != nil {
+		e.rt.eventWebhooks.Emit(eventhook.Event{Type: ev.Type, Data: ev.Data()})
+	}
+}
 
 // Preflight refuses moves that cannot work and prepares database mesh
 // endpoints for any connection the move makes cross-node.

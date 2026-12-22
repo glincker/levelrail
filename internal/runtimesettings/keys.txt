@@ -92,6 +92,7 @@ alerts.duration_regression_baseline
 alerts.duration_regression_percent
 alerts.duration_regression_recent
 alerts.group_window_seconds
+alerts.mesh_link_hold
 alerts.notify_on_sleep
 alerts.renotify_interval
 alerts.rule_action_cooldown_minutes

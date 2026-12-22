@@ -41,3 +41,42 @@ func TestWeeklyDigestDriftAndCost(t *testing.T) {
 		}
 	}
 }
+
+type fakeFleet struct{ now time.Time }
+
+func (fakeFleet) ListNodes(context.Context) ([]store.Node, error) {
+	return []store.Node{{ID: "n1", Name: "edge"}, {ID: "n2", Name: "worker", Status: store.NodeStatusOffline}}, nil
+}
+
+func (f fakeFleet) ListNodeMoves(context.Context, store.NodeMoveFilter) ([]store.NodeMove, error) {
+	at := f.now.Add(-time.Hour).Format(time.RFC3339)
+	old := f.now.Add(-30 * 24 * time.Hour).Format(time.RFC3339)
+	return []store.NodeMove{
+		{Status: store.NodeMoveStatusSucceeded, StartedAt: at},
+		{Status: store.NodeMoveStatusRolledBack, StartedAt: at},
+		{Status: store.NodeMoveStatusSucceeded, StartedAt: old},
+	}, nil
+}
+
+func (f fakeFleet) ListBackupDrills(context.Context, string, string, string, int) ([]store.BackupDrill, error) {
+	at := f.now.Add(-time.Hour).Format(time.RFC3339)
+	return []store.BackupDrill{
+		{Status: store.DrillStatusPassed, DatabaseName: "orders", StartedAt: at},
+		{Status: store.DrillStatusFailed, ServiceName: "web", VolumeName: "data", StartedAt: at},
+	}, nil
+}
+
+func TestWeeklyDigestServersMovesAndRestoreProof(t *testing.T) {
+	now := time.Date(2026, 11, 23, 8, 0, 0, 0, time.UTC)
+	fleet := fakeFleet{now: now}
+	_, text, _ := RenderWeeklyDigest(CollectWeeklyFacts(context.Background(), WeeklySources{Nodes: fleet, Moves: fleet, Drills: fleet}, now))
+	for _, want := range []string{
+		"Servers: 2, 1 offline: worker",
+		"Moves between servers: 1 succeeded, 1 failed, 0 still running",
+		"Restore proof: 1 drills passed, 1 failed: web/data",
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("text missing %q:\n%s", want, text)
+		}
+	}
+}

@@ -991,6 +991,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ALERTS_DEFAULTS_ENABLED` | [`alerts.defaults_enabled`](/runtime-settings#observability) | `true` |
 | `APP_ALERTS_DIGEST_SCHEDULE` | [`alerts.digest_schedule`](/runtime-settings#observability) | `off` |
 | `APP_ALERT_GROUP_WINDOW` | [`alerts.group_window_seconds`](/runtime-settings#observability) | `0` |
+| `APP_ALERTS_MESH_LINK_HOLD` | [`alerts.mesh_link_hold`](/runtime-settings#observability) | `5m` |
 | `APP_ALERTS_NOTIFY_ON_SLEEP` | [`alerts.notify_on_sleep`](/runtime-settings#observability) | `false` |
 | `APP_ALERTS_RENOTIFY_INTERVAL` | [`alerts.renotify_interval`](/runtime-settings#observability) | `0` |
 | `APP_ALERTS_RULE_ACTION_COOLDOWN_MINUTES` | [`alerts.rule_action_cooldown_minutes`](/runtime-settings#observability) | `30` |
@@ -1979,6 +1980,7 @@ These tune `levelrail-cli doctor` and the structured diagnosis of failed deploys
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `APP_MESH_KEY_FILE` | `levelrail-agent-mesh.key` in the same directory as the agent identity file | Path where the agent stores its WireGuard private key. Only used when `APP_MESH_ENABLED=1`. Agent. See [Network topology](/network-topology). |
+| `APP_MESH_STATUS_INTERVAL` | `30s` | How often the agent saves the peer and handshake snapshot that `levelrail-agent mesh status` reads. Holds no keys. Agent. See [Network topology](/network-topology). |
 | `APP_MESH_DNS_ADDR` | ``:5390`` | Address the mesh DNS server listens on. The port is unprivileged so the process can bind without root. Control plane. |
 
 ## App networks

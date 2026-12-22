@@ -260,6 +260,8 @@ var toolTable = map[string]Meta{
 	"verify_audit_log":                      {clsR, "audit", 0},
 	"list_inbox":                            {clsR, "inbox", unt},
 	"simulate_placement":                    {clsR, "nodes", 0},
+	"preview_move":                          {clsR, "nodes", 0},
+	"get_fleet_summary":                     {clsR, "nodes", 0},
 	"get_cdn_overview":                      {clsR, "metrics", 0},
 	"whoami":                                {clsR, "account", 0},
 	"get_my_access":                         {clsR, "account", 0},
