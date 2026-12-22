@@ -65,6 +65,37 @@
         "label": "Admin",
         "caption": "Alles, auch Benutzer und Tokens"
       }
+    },
+    "trigger": "Mitglied einladen",
+    "subtitle": "Sende einen Einladungslink für ein neues Konto mit der unten gewählten Rolle.",
+    "email": "E-Mail",
+    "emailPlaceholder": "z. B. teammate@example.com",
+    "send": "Einladung senden",
+    "sending": "Einladung wird gesendet...",
+    "created": {
+      "title": "Einladung erstellt",
+      "copy": "Link kopieren",
+      "done": "Fertig",
+      "showFull": "Ganzen Link anzeigen",
+      "hideFull": "Ganzen Link ausblenden",
+      "email": "Per E-Mail senden",
+      "share": "Teilen",
+      "shareSubject": "Deine Einladung",
+      "shareText": "Nimm deine Einladung über diesen Link an:",
+      "expires": "Läuft ab {{when}}",
+      "expiresExact": "Läuft ab am {{date}}",
+      "localOnly": "{{host}} ist eine private Netzwerkadresse. Nur Personen in diesem Netzwerk können den Link öffnen.",
+      "plainHttp": "Dieser Link nutzt unverschlüsseltes HTTP.",
+      "mail": {
+        "checking": "Prüfe, ob eine E-Mail gesendet werden kann...",
+        "unknown": "E-Mail-Versand konnte nicht geprüft werden. Teile den Link selbst.",
+        "notConfigured": "Es wurde keine E-Mail gesendet: E-Mail ist nicht eingerichtet. Teile den Link selbst.",
+        "queued": "E-Mail ist eingerichtet. Die Einladung an {{email}} wurde übergeben, die Zustellung ist noch nicht bestätigt.",
+        "sent": "Einladung per E-Mail an {{email}} gesendet.",
+        "failed": "Die Einladung an {{email}} konnte nicht gesendet werden. Teile den Link selbst.",
+        "setup": "E-Mail einrichten",
+        "log": "E-Mail-Protokoll öffnen"
+      }
     }
   },
   "moveNode": {

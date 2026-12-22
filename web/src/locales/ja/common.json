@@ -519,6 +519,7 @@
         "assets": "アセット",
         "networkShares": "ネットワーク共有",
         "homelab": "Homelab",
+        "serverLinks": "サーバー連携",
         "nas": "NAS",
         "domains": "ドメイン",
         "dns": "DNS",
@@ -675,6 +676,7 @@
       "registry-credentials": "認証情報",
       "network-shares": "ネットワーク共有",
       "homelab": "Homelab",
+      "server-links": "サーバー連携",
       "nas": "NAS",
       "node-providers": "クラウドプロバイダー",
       "iam-policies": "IAMポリシー",
@@ -1964,5 +1966,9 @@
     "confirm": "予算を削除",
     "pending": "削除中",
     "done": "予算を削除しました。"
+  },
+  "clipboard": {
+    "copied": "コピーしました",
+    "failed": "コピーできませんでした。下のテキストを選択してください。"
   }
 }

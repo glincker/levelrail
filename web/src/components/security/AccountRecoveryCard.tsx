@@ -9,6 +9,7 @@ import {
   KeyGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
+import { useQuery } from '@tanstack/react-query'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import {
@@ -20,6 +21,10 @@ import { TruncatedText } from '@/components/ui/TruncatedText'
 import { SettingsSection } from '../settingsKit/SettingsSection'
 import { StepUpDialog } from '../env/StepUpDialog'
 import { CopyLine } from '../LockedOutDialog'
+import { ContainerNameHint } from '../ContainerNameHint'
+import { useBrand } from '../../hooks/useBrand'
+import { containerCommand, isContainerInstall } from '../../lib/cliCommand'
+import { loginOptionsQueryOptions } from '../../queries/signIn'
 import { useErrorText } from '../../lib/errorText'
 import { formatAbsolute } from '../../lib/dateFormat'
 import { useStepUpGate } from '../../hooks/useStepUpGate'
@@ -59,6 +64,11 @@ function useTestEmailError() {
     }
     return errorText(err).message
   }
+}
+
+// Server usage lines start with the binary name, which docker replaces.
+function subcommand(usage: string): string {
+  return usage.replace(/^(sudo )?\S+ /, '')
 }
 
 function FixAction({
@@ -120,6 +130,10 @@ function FixAction({
 }
 
 export function AccountRecoveryCard() {
+  const brand = useBrand()
+  const inContainer = isContainerInstall(
+    useQuery(loginOptionsQueryOptions()).data?.install_kind,
+  )
   const { t } = useTranslation('accountRecovery')
   const { data } = useRecoveryStatus()
   const send = useSendRecoveryTestEmail()
@@ -230,10 +244,17 @@ export function AccountRecoveryCard() {
                     text={cmd.name}
                     className="block text-xs font-medium text-foreground"
                   />
-                  <CopyLine value={cmd.usage} />
+                  <CopyLine
+                    value={
+                      inContainer
+                        ? containerCommand(brand, subcommand(cmd.usage))
+                        : cmd.usage
+                    }
+                  />
                 </li>
               ))}
             </ul>
+            {inContainer ? <ContainerNameHint /> : null}
           </CollapsiblePanel>
         </Collapsible>
       ) : null}

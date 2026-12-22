@@ -711,6 +711,8 @@ type Router struct {
 	lanProbes                    lanProbeCache // recent open-network preview probes
 	nasScanBusy                  atomic.Bool   // one network scan at a time
 	nasSNMP                      NASSNMPStore
+	networkDevices               NetworkDeviceStore
+	networkDeviceDial            func(context.Context, string, string) (net.Conn, error)
 	nasDial                      synology.Dialer       // nil means a real SNMPv3 session
 	privateNetworks              *PrivateNetworkConfig // nil is valid: /api/v1/private-networks returns 501, see WithPrivateNetworks
 	dbAccess                     DatabaseAccessStore   // nil is valid: database users, temporary credentials and network controls return 501, see WithDatabaseAccess
@@ -1224,6 +1226,7 @@ func NewRouter(logger *slog.Logger, b *brand.Brand, s Store, opts ...Option) *Ro
 		registryCredentials:         s,
 		networkShares:               s,
 		nasSNMP:                     s,
+		networkDevices:              s,
 		firewallRules:               s,
 		appStreams:                  s,
 		firewallRequiredPorts:       firewall.DefaultRequiredPorts,

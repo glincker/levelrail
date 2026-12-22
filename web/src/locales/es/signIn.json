@@ -344,7 +344,11 @@
     "stay": "Mantener la sesión"
   },
   "setup": {
-    "tokenHint": "Se muestra al final de la instalación. Para verlo de nuevo, ejecute esto en el servidor:"
+    "tokenHint": "Se muestra al final de la instalación. Para verlo de nuevo, ejecute esto en el servidor y abra el enlace que sigue a \"open:\":",
+    "logHint": "Abra el enlace de configuración en el registro del contenedor (Synology Container Manager: Contenedor, su contenedor, Registro). O ejecute esto:",
+    "containerName": "Sustituya CONTAINER_NAME por el nombre de su contenedor. sudo docker ps lo muestra.",
+    "synology": "En Synology, ejecútelo por SSH (Panel de control, Terminal y SNMP).",
+    "presetAdmin": "No hace falta terminal si APP_ADMIN_USERNAME y APP_ADMIN_PASSWORD están definidos en el archivo compose antes del primer inicio de sesión."
   },
   "register": {
     "token": "Token de configuración",
@@ -362,20 +366,30 @@
     "submitting": "Creando cuenta..."
   },
   "invite": {
-    "title": "Aceptar tu invitación",
-    "description": "Elige una contraseña para terminar de crear tu cuenta.",
-    "missingToken": "A este enlace le falta el token de invitación. Pide a quien te invitó que envíe uno nuevo.",
-    "back": "Volver a iniciar sesión",
-    "invalid": "Esta invitación ya no es válida. Pide a quien te invitó que envíe una nueva.",
-    "account": "Cuenta",
-    "role": "Rol",
-    "expires": "Caduca",
+    "title": "Te han invitado a {{name}}",
+    "description": "Define una contraseña para unirte.",
+    "account": "Tu cuenta",
+    "role": "Rol: {{role}}",
+    "expires": "Caduca {{when}}",
     "password": "Contraseña",
     "confirm": "Confirmar contraseña",
-    "minLength": "Al menos {{min}} caracteres.",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "match": "Las contraseñas coinciden",
+    "noMatch": "Las contraseñas aún no coinciden",
     "tooShort": "La contraseña debe tener al menos {{min}} caracteres",
     "mismatch": "Las contraseñas no coinciden",
     "submit": "Aceptar invitación",
-    "submitting": "Creando cuenta..."
+    "submitting": "Creando cuenta...",
+    "back": "Volver a iniciar sesión",
+    "missingToken": "A este enlace le falta el token de invitación. Pide a quien te invitó que envíe uno nuevo.",
+    "invalidTitle": "Esta invitación no se puede usar",
+    "invalid": "Puede que haya caducado, ya se haya usado o se haya retirado. Pide una nueva a quien te invitó.",
+    "expiredTitle": "Esta invitación ha caducado",
+    "expired": "Pide una nueva a quien te invitó.",
+    "usedTitle": "Esta invitación ya se ha usado",
+    "used": "Se ha aceptado o retirado. Si ya definiste una contraseña, inicia sesión.",
+    "existsTitle": "Ya tienes una cuenta",
+    "exists": "Ya existe una cuenta con este correo. Inicia sesión."
   }
 }

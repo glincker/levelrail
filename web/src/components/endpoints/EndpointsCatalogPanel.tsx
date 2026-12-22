@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CopyGlassIcon, CheckGlassIcon } from '@thesvg/ui-react'
@@ -13,15 +14,11 @@ function CopyUrl({ name, url }: { name: string; url: string }) {
   const { t } = useTranslation('endpointsCatalog')
   const [copied, setCopied] = useState(false)
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(url)
-      setCopied(true)
-      window.setTimeout(() => {
-        setCopied(false)
-      }, COPY_FEEDBACK_MS)
-    } catch {
+    if (!(await copyText(url))) return
+    setCopied(true)
+    window.setTimeout(() => {
       setCopied(false)
-    }
+    }, COPY_FEEDBACK_MS)
   }
   return (
     <Button

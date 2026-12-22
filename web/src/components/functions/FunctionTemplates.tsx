@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
@@ -16,7 +17,7 @@ export function CopyButton({ text }: Readonly<{ text: string }>) {
       size="sm"
       variant="outline"
       onClick={() => {
-        void navigator.clipboard.writeText(text).then(() => {
+        void copyText(text, () => {
           setCopied(true)
         })
       }}

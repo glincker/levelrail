@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -123,7 +124,7 @@ export function OrgHome({ organization, actions }: OrgHomeProps) {
 
   function copySlug() {
     if (!organization.slug) return
-    void navigator.clipboard.writeText(organization.slug).then(() => {
+    void copyText(organization.slug, () => {
       setCopied(true)
       window.setTimeout(() => setCopied(false), 1500)
     })

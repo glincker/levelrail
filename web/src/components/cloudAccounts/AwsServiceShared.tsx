@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CopyGlassIcon } from '@thesvg/ui-react'
@@ -22,7 +23,7 @@ export function CopyButton({
     setBusy(true)
     try {
       const value = getText ? await getText() : (text ?? '')
-      await navigator.clipboard.writeText(value)
+      if (!(await copyText(value))) return
       setDone(true)
       window.setTimeout(() => {
         setDone(false)

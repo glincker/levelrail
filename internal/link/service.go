@@ -9,10 +9,12 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
 
+	api "github.com/glincker/levelrail/coreapi"
 	"github.com/glincker/levelrail/internal/identity"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -41,7 +43,11 @@ const (
 	AuditSuspended     = "link.suspended"
 	AuditResumed       = "link.resumed"
 	AuditRevoked       = "link.revoked"
+	AuditPeerNotified  = "link.peer_notified"
+	AuditNoticeExpired = "link.revoke_notice_expired"
 	AuditRefused       = "link.request_refused"
+	AuditConnected     = "link.peer_connected"
+	AuditDisconnected  = "link.peer_disconnected"
 	AuditDeploy        = "link.deploy_allowed"
 	AuditNeedsApproval = "link.deploy_needs_approval"
 )
@@ -377,7 +383,7 @@ func (s *Service) PeerRevoked(ctx context.Context, id string) error {
 		return err
 	}
 	if l.State == store.LinkRevoked {
-		return nil
+		return s.PeerNotified(ctx, id)
 	}
 	return s.revoke(ctx, peerActor(l), id, "revoked by the other side", closePeerRevoked)
 }
@@ -387,11 +393,70 @@ func (s *Service) revoke(ctx context.Context, a Actor, id, reason, closeReason s
 	if err != nil {
 		return err
 	}
-	if err := s.DB.RevokeLink(ctx, id, reason, s.now(), entry); err != nil {
+	// Without any engine nobody could ever tell the peer, so there is no reason to keep the keys.
+	_, none := s.engine().(Unavailable)
+	was, notify, err := s.DB.RevokeLink(ctx, id, reason, closeReason == closeRevoked && !none, s.now(), entry)
+	if err != nil {
 		return err
+	}
+	if notify && was.State == store.LinkSuspended {
+		// The process forgot this link when it was suspended and must load it again to tell the peer.
+		if err := s.engine().OpenLink(context.WithoutCancel(ctx), id); err != nil {
+			s.warn("link: tell the peer about the revoke", id, err)
+		}
+		return nil
 	}
 	s.closeSession(ctx, id, closeReason)
 	return nil
+}
+
+// PeerNotified deletes the keys of a revoked link once its peer knows. A repeat is ignored.
+func (s *Service) PeerNotified(ctx context.Context, id string) error {
+	return s.finishRevoke(ctx, id, AuditPeerNotified)
+}
+
+func (s *Service) finishRevoke(ctx context.Context, id, action string) error {
+	entry, err := s.audit(systemActor(), action, id, 200, nil)
+	if err != nil {
+		return err
+	}
+	if err := s.DB.FinishRevokeLink(ctx, id, entry); err != nil && !errors.Is(err, store.ErrLinkState) {
+		return err
+	}
+	return nil
+}
+
+// pendingNotices returns revoked links whose peer still has to be told, and those that waited too long.
+func (s *Service) pendingNotices(ctx context.Context) (waiting, overdue []store.Link, err error) {
+	links, err := s.DB.RevokedLinksWithKeys(ctx)
+	for _, l := range links {
+		if s.now().Before(l.UpdatedAt.Add(s.Limits.RevokeNoticeTTL)) {
+			waiting = append(waiting, l)
+		} else {
+			overdue = append(overdue, l)
+		}
+	}
+	return waiting, overdue, err
+}
+
+// NoticePending reports whether the peer of a revoked link still has to be told.
+func (s *Service) NoticePending(ctx context.Context, id string) (bool, error) {
+	waiting, _, err := s.pendingNotices(ctx)
+	return slices.ContainsFunc(waiting, func(l store.Link) bool { return l.ID == id }), err
+}
+
+// ExpireNotices deletes the keys of revoked links whose peer never came back.
+func (s *Service) ExpireNotices(ctx context.Context) error {
+	_, overdue, err := s.pendingNotices(ctx)
+	errs := []error{err}
+	for _, l := range overdue {
+		if err := s.finishRevoke(ctx, l.ID, AuditNoticeExpired); err != nil {
+			errs = append(errs, err)
+			continue
+		}
+		s.closeSession(ctx, l.ID, closeNoticeExpired)
+	}
+	return errors.Join(errs...)
 }
 
 // closeSession is best effort: the store already refuses the link, whatever the engine does.
@@ -428,12 +493,12 @@ type State struct {
 	LinkID  string
 	Version int64
 	Blob    []byte
-	// Pending marks a pairing that is not confirmed on both sides yet.
-	Pending bool
+	// Phase is one of the contract's link phases.
+	Phase string
 }
 
-// EngineStates returns the state of every active link and running pairing, for starting the engine. Suspended
-// links are left out. One unreadable link is logged and skipped so it cannot block the others.
+// EngineStates returns the state of every active link, running pairing and revoked link whose peer was not
+// told yet, for starting the engine. Suspended links are left out. One unreadable link is logged and skipped so it cannot block the others.
 func (s *Service) EngineStates(ctx context.Context) ([]State, error) {
 	if s.Sealer == nil {
 		return nil, ErrNoMasterKey
@@ -442,10 +507,21 @@ func (s *Service) EngineStates(ctx context.Context) ([]State, error) {
 	if err != nil {
 		return nil, err
 	}
+	notices, _, err := s.pendingNotices(ctx)
+	if err != nil {
+		return nil, err
+	}
 	var out []State
 	for _, l := range links {
-		pending := l.State == store.LinkPending && l.BlobVersion > 0 && s.now().Before(l.PairExpiresAt)
-		if l.State != store.LinkActive && !pending {
+		var phase string
+		switch {
+		case l.State == store.LinkActive:
+			phase = api.LinkPhaseActive
+		case l.State == store.LinkPending && l.BlobVersion > 0 && s.now().Before(l.PairExpiresAt):
+			phase = api.LinkPhasePending
+		case slices.ContainsFunc(notices, func(n store.Link) bool { return n.ID == l.ID }):
+			phase = api.LinkPhaseRevoked
+		default:
 			continue
 		}
 		plain, err := s.Sealer.Resolve(ctx, store.LinkSecretsKey(l.ID), store.LinkStateKey)
@@ -458,7 +534,7 @@ func (s *Service) EngineStates(ctx context.Context) ([]State, error) {
 			s.warn("link: decode state", l.ID, errors.New("stored state is not valid"))
 			continue
 		}
-		out = append(out, State{LinkID: l.ID, Version: l.BlobVersion, Blob: blob, Pending: pending})
+		out = append(out, State{LinkID: l.ID, Version: l.BlobVersion, Blob: blob, Phase: phase})
 	}
 	return out, nil
 }

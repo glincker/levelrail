@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -113,7 +114,7 @@ export function ReenrollNodeDialog({
                   size="sm"
                   variant="outline"
                   onClick={() => {
-                    void navigator.clipboard.writeText(command).then(() => {
+                    void copyText(command, () => {
                       setCopied(true)
                     })
                   }}

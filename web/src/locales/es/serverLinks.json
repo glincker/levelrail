@@ -1,0 +1,124 @@
+{
+  "title": "Enlaces entre servidores",
+  "description": "Conecta este servidor con otro servidor Levelrail y elige lo que puede ver.",
+  "loading": "Cargando",
+  "cancel": "Cancelar",
+  "close": "Cerrar",
+  "compare": "Comparar frase",
+  "unknownPeer": "el otro servidor",
+  "lastSeen": "Visto por última vez {{at}}",
+  "stepUp": "Confirma que eres tú para cambiar lo que puede hacer un servidor enlazado.",
+  "field": {
+    "name": "Nombre en este servidor"
+  },
+  "state": {
+    "pending": "Esperando confirmación",
+    "active": "Enlazado",
+    "suspended": "Suspendido",
+    "revoked": "Revocado"
+  },
+  "role": {
+    "dial": "Te conectas a {{peer}}",
+    "listen": "{{peer}} se conecta contigo"
+  },
+  "confirmed": {
+    "here": {
+      "yes": "Has confirmado",
+      "no": "No has confirmado"
+    },
+    "there": {
+      "yes": "El otro servidor confirmó",
+      "no": "El otro servidor no ha confirmado"
+    }
+  },
+  "action": {
+    "compare": "Comparar frase",
+    "access": "Acceso",
+    "suspend": "Suspender",
+    "resume": "Reanudar",
+    "revoke": "Revocar",
+    "cancelInvite": "Cancelar invitación"
+  },
+  "actionFor": {
+    "compare": "Comparar la frase de {{name}}",
+    "access": "Cambiar el acceso de {{name}}",
+    "suspend": "Suspender {{name}}",
+    "resume": "Reanudar {{name}}",
+    "revoke": "Revocar {{name}}"
+  },
+  "grants": {
+    "legend": "Proyectos que puede ver",
+    "hint": "Solo lectura. No se comparte nada hasta que elijas un proyecto.",
+    "none": "Aún no hay proyectos.",
+    "loadError": "No se pudieron cargar los proyectos.",
+    "nothing": "Ningún proyecto compartido",
+    "chip": "{{project}}: solo lectura"
+  },
+  "invite": {
+    "open": "Crear invitación",
+    "title": "Crear invitación",
+    "subtitle": "Genera un código de un solo uso para el otro servidor.",
+    "copyNow": "Cópialo ahora. Solo se muestra una vez.",
+    "defaultName": "Segundo servidor",
+    "address": "Dirección que usa el otro servidor para llegar a este",
+    "addressHint": "Host y puerto, por ejemplo home.example.com:7443.",
+    "submit": "Crear",
+    "code": "Invitación de un solo uso",
+    "expires": "Válida hasta {{at}}."
+  },
+  "accept": {
+    "open": "Aceptar invitación",
+    "title": "Aceptar invitación",
+    "subtitle": "Pega el código creado en el otro servidor.",
+    "defaultName": "Otro servidor",
+    "code": "Código de invitación",
+    "submit": "Aceptar"
+  },
+  "pairing": {
+    "title": "Compara la frase",
+    "subtitle": "Ambos servidores deben mostrar las mismas palabras.",
+    "phrase": "Frase de emparejamiento",
+    "peer": "Se identifica como {{name}}, clave",
+    "matches": "El otro servidor muestra las mismas palabras",
+    "mismatch": "Si las palabras difieren, cierra y revoca.",
+    "waiting": "Esperando a que el otro servidor use la invitación.",
+    "confirm": "Confirmar"
+  },
+  "access": {
+    "title": "Lo que {{name}} puede ver",
+    "save": "Guardar acceso"
+  },
+  "revoke": {
+    "title": "¿Revocar {{name}}?",
+    "body": "La conexión se cierra para siempre. Para volver a enlazar, crea una invitación nueva."
+  },
+  "withdraw": {
+    "title": "¿Cancelar la invitación para {{name}}?",
+    "body": "El código de invitación dejará de funcionar. Crea uno nuevo para volver a enlazar.",
+    "keep": "Conservar"
+  },
+  "blocked": {
+    "locked": {
+      "title": "El bloqueo de emergencia está activo",
+      "body": "Los enlaces aún se pueden reducir, suspender y revocar. No se puede añadir nada."
+    },
+    "off": {
+      "title": "El enlace está desactivado",
+      "body": "Actívalo para crear o aceptar invitaciones.",
+      "action": "Abrir el ajuste"
+    },
+    "missing": {
+      "title": "El enlace no está disponible",
+      "body": "El componente de enlace está desactivado o no está instalado en este servidor."
+    },
+    "other": {
+      "title": "No se puede enlazar ahora"
+    }
+  },
+  "empty": {
+    "title": "Enlaza dos servidores en tres pasos",
+    "one": "Crea una invitación en un servidor.",
+    "two": "Acéptala en el otro.",
+    "three": "Comprueba que la frase coincide y confirma en ambos."
+  }
+}

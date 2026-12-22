@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useCallback, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -68,7 +69,7 @@ function CopyRow({ value, label }: { value: string; label: string }) {
           size="sm"
           variant="outline"
           onClick={() => {
-            void navigator.clipboard.writeText(value).then(() => {
+            void copyText(value, () => {
               setCopied(true)
               setTimeout(() => setCopied(false), 2000)
             })

@@ -136,6 +136,7 @@
       "nav-launch": "Abre tus apps con un toque.",
       "nav-assets": "Sube archivos a tu propio bucket, copia las URLs y mira cuánto cuesta.",
       "nav-homelab": "Servidores, NAS, red y copias de casa, los problemas primero.",
+      "nav-server-links": "Enlaza dos servidores, confirma la frase y elige qué puede ver cada uno.",
       "nav-nas": "Estado de discos del NAS, recursos y copias.",
       "nav-pages": "Publica sitios estáticos: suelta una carpeta, vuelve atrás, define dominios y rutas.",
       "nav-domains": "Dominios, certificados y enrutamiento de tus apps.",

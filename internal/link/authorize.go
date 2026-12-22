@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -102,8 +103,13 @@ func (s *Service) Recheck(ctx context.Context, linkID string, d Decision) error 
 	if reason == "" {
 		return nil
 	}
-	e, err := s.audit(peerActor(f.Link), AuditRefused, f.Link.ID, 403,
-		map[string]string{"app": claim(d.App), "kind": store.LinkGrantDeployExisting, "reason": string(reason)})
+	return s.refuseAtRecheck(ctx, f.Link, reason, map[string]string{"app": claim(d.App), "kind": store.LinkGrantDeployExisting})
+}
+
+// refuseAtRecheck audits a refusal made after the first decision and returns it.
+func (s *Service) refuseAtRecheck(ctx context.Context, l store.Link, reason Reason, detail map[string]string) error {
+	detail["reason"] = string(reason)
+	e, err := s.audit(peerActor(l), AuditRefused, l.ID, 403, detail)
 	if err == nil {
 		err = s.DB.SaveAuditEntry(ctx, e)
 	}
@@ -111,6 +117,38 @@ func (s *Service) Recheck(ctx context.Context, linkID string, d Decision) error 
 		return fmt.Errorf("link: recheck: %w", err)
 	}
 	return &Refusal{Reason: reason}
+}
+
+// recheckStatus refuses a status whose link or grants no longer allow every project in it.
+func (s *Service) recheckStatus(ctx context.Context, linkID string, d Decision) error {
+	f, err := s.DB.LinkExecutionFacts(ctx, linkID)
+	if errors.Is(err, store.ErrLinkNotFound) {
+		return &Refusal{Reason: ReasonUnknownLink}
+	}
+	if err != nil {
+		return fmt.Errorf("link: recheck status: %w", err)
+	}
+	reason := statusReason(d, f)
+	if reason == "" {
+		return nil
+	}
+	return s.refuseAtRecheck(ctx, f.Link, reason, map[string]string{"kind": store.LinkGrantStatus})
+}
+
+func statusReason(d Decision, f store.LinkRequestFacts) Reason {
+	switch {
+	case f.Link.State != store.LinkActive:
+		return ReasonNotActive
+	case f.Locked:
+		return ReasonLocked
+	}
+	now, _ := evaluateStatus(Request{}, f.Grants)
+	for _, p := range d.Projects {
+		if !slices.Contains(now.Projects, p) {
+			return ReasonNotAvailable
+		}
+	}
+	return ""
 }
 
 func recheck(d Decision, f store.LinkRequestFacts) Reason {

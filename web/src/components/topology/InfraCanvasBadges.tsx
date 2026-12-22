@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -63,7 +64,7 @@ export function InfraCanvasBadges({
   const [copiedId, setCopiedId] = useState<string | null>(null)
   // Domain nodes carry no published-port fact, so only the https URL is copied.
   const copyUrl = (d: ProjectTopologyNode) => {
-    void navigator.clipboard.writeText(`https://${d.label}`).then(() => {
+    void copyText(`https://${d.label}`, () => {
       setCopiedId(d.id)
       window.setTimeout(() => setCopiedId(null), COPY_FEEDBACK_MS)
     })

@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -49,7 +50,7 @@ export function RotateWebhookSecretDialog({ appName }: { appName: string }) {
 
   function copySecret() {
     if (!revealed) return
-    void navigator.clipboard.writeText(revealed).then(() => {
+    void copyText(revealed, () => {
       setCopied(true)
     })
   }

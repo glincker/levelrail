@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -11,7 +12,6 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
-import { toast } from '@/components/ui/toast'
 import { ApiError } from '@/lib/apiError'
 import {
   useBranchSchemaDiff,
@@ -55,9 +55,7 @@ export function SchemaDiffDrawer({
 
   function copySql() {
     if (!diff.data) return
-    void navigator.clipboard.writeText(diff.data.sql).then(() => {
-      toast.add({ title: t('schemaDiff.copied'), type: 'success' })
-    })
+    void copyText(diff.data.sql, undefined, { title: t('schemaDiff.copied') })
   }
 
   return (

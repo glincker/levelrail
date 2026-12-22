@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -189,7 +190,7 @@ export function LogSearchPanel({
     })
     params.set('tab', 'search')
     const url = `${window.location.origin}${window.location.pathname}?${params.toString()}`
-    void navigator.clipboard.writeText(url).then(() => {
+    void copyText(url, () => {
       setCopied(true)
       window.setTimeout(() => {
         setCopied(false)

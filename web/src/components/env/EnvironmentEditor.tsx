@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ListGlassIcon, RefreshCwGlassIcon } from '@thesvg/ui-react'
@@ -293,9 +294,7 @@ export function EnvironmentEditor({
   }
 
   const copy = (value: string) => {
-    void navigator.clipboard.writeText(value).then(() => {
-      toast.add({ title: t('actions.copied'), type: 'success' })
-    })
+    void copyText(value, undefined, { title: t('actions.copied') })
   }
 
   const renderRow = (row: EnvRow) => (

@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { formatDateTime } from '@/lib/formatDate'
 import { useTranslation } from 'react-i18next'
@@ -89,9 +90,7 @@ export function GuestLinkCard({ appName }: { appName: string }) {
               variant="outline"
               size="sm"
               onClick={() => {
-                void navigator.clipboard
-                  .writeText(url)
-                  .then(() => toast.add({ title: t('guestLink.copied') }))
+                void copyText(url, undefined, { title: t('guestLink.copied') })
               }}
             >
               {t('guestLink.copy')}

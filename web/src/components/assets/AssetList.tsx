@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -95,8 +96,9 @@ function AssetRow({
         toast.add({ title: t('items.copyFailed'), type: 'error' })
         return
       }
-      await navigator.clipboard.writeText(copySnippet(format, url, name))
-      toast.add({ title: t('items.copied'), type: 'success' })
+      await copyText(copySnippet(format, url, name), undefined, {
+        title: t('items.copied'),
+      })
     } catch (err) {
       toast.add({
         title: t('items.copyFailed'),

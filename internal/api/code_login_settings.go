@@ -42,6 +42,8 @@ type loginOptionsResponse struct {
 	Passkeys bool `json:"passkeys"`
 	// LocalVM is true inside the Mac app's VM, where host recovery commands differ.
 	LocalVM bool `json:"local_vm"`
+	// InstallKind is host, container or synology, so first run shows a command that works.
+	InstallKind string `json:"install_kind"`
 }
 
 // handleGetCodeLoginSettings handles GET /api/v1/settings/auth/code-login,
@@ -111,6 +113,7 @@ func (rt *Router) handleLoginOptions(w http.ResponseWriter, r *http.Request) {
 	out := loginOptionsResponse{CodeLogin: s.Admins || s.Others, EmailConfigured: rt.emailReady(r.Context())}
 	out.Passkeys = rt.mfaLib != nil && rt.mfaLib.mfa != nil && rt.mfaLib.mfa.PasskeysAvailable()
 	out.LocalVM = localVM()
+	out.InstallKind = installKind()
 	out.SSORoute = rt.routeSSODomain(r)
 	out.SSOAutoRedirect, out.SSOProvider = rt.ssoAutoRedirect(r)
 	if rt.newDeviceApproval {

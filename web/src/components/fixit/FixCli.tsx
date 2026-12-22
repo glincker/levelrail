@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { Summary } from '@/components/ui/summary'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -27,7 +28,7 @@ export function CliLine({ step }: { step: CliStep }) {
           variant="outline"
           className="shrink-0"
           onClick={() => {
-            void navigator.clipboard.writeText(step.command).then(() => {
+            void copyText(step.command, () => {
               setCopied(true)
             })
           }}

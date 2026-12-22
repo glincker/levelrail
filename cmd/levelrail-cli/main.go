@@ -299,6 +299,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runRegistryCredentials(prog, args[1:], stdout, stderr, lookupEnv)
 	case "nas":
 		return runNAS(prog, args[1:], stdout, stderr, lookupEnv)
+	case "network-devices":
+		return runNetworkDevices(prog, args[1:], stdout, stderr, lookupEnv)
 	case "network-shares":
 		return runNetworkShares(prog, args[1:], stdout, stderr, lookupEnv)
 	case "private-networks":
@@ -694,6 +696,7 @@ Usage:
   %[1]s registry-credentials list|get|create|update|delete [flags]   manage private container registry pull credentials
   %[1]s network-shares discover|list|get|create|update|delete|test   manage NFS/CIFS shares, find NAS hosts
   %[1]s nas list|set|health|delete [flags]                      NAS disk and volume health over SNMPv3
+  %[1]s network-devices list|add|update|delete [flags]          routers, switches and other gear, and whether they answer
   %[1]s private-networks list|map|create|set|delete|allow|deny|apply [flags]    private networks and app to app allow rules
   %[1]s firewall list|allow|deny|delete [flags]                 manage declarative host firewall rules
   %[1]s security posture|host|sessions|policy                   security score, sessions and devices, security policy
@@ -839,7 +842,7 @@ Usage:
   %[1]s profile list [flags]           list configured credentials profiles and their API URLs
   %[1]s tokens create|list|revoke [flags]   manage API tokens (requires a live session, see "%[1]s tokens -h")
   %[1]s mobile pair|devices [flags]   pair a phone with the mobile app and manage paired phones
-  %[1]s server-links list|show|invite|accept|phrase|confirm|grants|suspend|resume|revoke [flags]   link this server to another one and choose what it may see or deploy
+  %[1]s server-links list|show|status|invite|accept|phrase|confirm|grants|suspend|resume|revoke [flags]   link this server to another one and choose what it may see or deploy
   %[1]s pairings list|revoke [flags]   list and revoke pending CLI, mobile and node pairing codes
   %[1]s plugins list|show|inspect|install|upgrade|approve|enable|disable|restart|uninstall|run|trust [flags]   signed plugins (needs the plugins experimental feature)
   %[1]s import apps --from coolify|dokploy|caprover --url URL --token-stdin --plan   move apps from another platform (start here)

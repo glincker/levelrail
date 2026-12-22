@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -53,7 +54,7 @@ function Value({ text, strong }: { text: string; strong?: boolean }) {
         aria-label={t('diff.copyValue', { value: text })}
         className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         onClick={() => {
-          void navigator.clipboard.writeText(text).then(() => setCopied(true))
+          void copyText(text, () => setCopied(true))
         }}
       >
         {copied ? (

@@ -519,6 +519,7 @@
         "assets": "Assets",
         "networkShares": "Network shares",
         "homelab": "Homelab",
+        "serverLinks": "Server links",
         "nas": "NAS",
         "domains": "Domains",
         "dns": "DNS",
@@ -675,6 +676,7 @@
       "registry-credentials": "Credentials",
       "network-shares": "Network shares",
       "homelab": "Homelab",
+      "server-links": "Server links",
       "nas": "NAS",
       "node-providers": "Cloud providers",
       "iam-policies": "IAM policies",
@@ -1965,5 +1967,9 @@
     "confirm": "Delete budget",
     "pending": "Deleting",
     "done": "Budget deleted."
+  },
+  "clipboard": {
+    "copied": "Copied",
+    "failed": "Could not copy. Select the text below."
   }
 }

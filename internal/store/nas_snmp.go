@@ -88,8 +88,13 @@ func (db *DB) ListNASSNMPHosts(ctx context.Context) ([]NASSNMPHost, error) {
 	return out, nil
 }
 
-// DeleteNASSNMPHost removes a host's settings.
+// DeleteNASSNMPHost removes a host's settings, history and alert state.
 func (db *DB) DeleteNASSNMPHost(ctx context.Context, host string) error {
+	for _, q := range []string{`DELETE FROM nas_health_history WHERE host = ?`, `DELETE FROM nas_health_state WHERE host = ?`} {
+		if _, err := db.ExecContext(ctx, q, host); err != nil {
+			return fmt.Errorf("store: delete nas health: %w", err)
+		}
+	}
 	res, err := db.ExecContext(ctx, `DELETE FROM nas_snmp_hosts WHERE host = ?`, host)
 	if err != nil {
 		return fmt.Errorf("store: delete nas snmp host: %w", err)

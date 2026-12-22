@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CopyGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
@@ -64,15 +65,9 @@ export function CliServerCard({
             variant="outline"
             size="sm"
             onClick={() => {
-              void navigator.clipboard
-                .writeText(data.instance_id)
-                .then(() => {
-                  toast.add({
-                    title: t('cliAccessPage.server.copied'),
-                    type: 'success',
-                  })
-                })
-                .catch(() => undefined)
+              void copyText(data.instance_id, undefined, {
+                title: t('cliAccessPage.server.copied'),
+              })
             }}
           >
             <CopyGlassIcon size="1.4em" />

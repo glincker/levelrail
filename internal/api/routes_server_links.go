@@ -10,6 +10,8 @@ func (rt *Router) registerServerLinkRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/server-links", rt.requireAbility(AbilityReadSensitive, rt.handleListServerLinks))
 	// One link with the access it has.
 	mux.HandleFunc("GET /api/v1/server-links/{id}", rt.requireAbility(AbilityReadSensitive, rt.handleGetServerLink))
+	// What the other server shares about itself, asked live. Information, not proof.
+	mux.HandleFunc("GET /api/v1/server-links/{id}/status", rt.requireAbility(AbilityReadSensitive, rt.handleGetServerLinkStatus))
 	// The phrase to compare with the other server before confirming.
 	mux.HandleFunc("GET /api/v1/server-links/{id}/pairing", rt.requireAbility(AbilityRoot, rt.handleGetServerLinkPairing))
 	// Creates a one-time invitation, returned once and never stored.

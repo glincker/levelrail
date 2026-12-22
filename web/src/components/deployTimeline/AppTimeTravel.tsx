@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import {
@@ -283,7 +284,7 @@ export function AppTimeTravel({
   const copyLink = () => {
     const url = new URL(window.location.href)
     url.searchParams.set(LINK_PARAM, at)
-    void navigator.clipboard.writeText(url.toString()).then(() => {
+    void copyText(url.toString(), () => {
       setCopied(true)
       copyTimer.current = window.setTimeout(() => {
         setCopied(false)

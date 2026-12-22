@@ -519,6 +519,7 @@
         "assets": "Ressources",
         "networkShares": "Partages réseau",
         "homelab": "Homelab",
+        "serverLinks": "Liaisons de serveurs",
         "nas": "NAS",
         "domains": "Domaines",
         "dns": "DNS",
@@ -676,6 +677,7 @@
       "registry-credentials": "Identifiants",
       "network-shares": "Partages réseau",
       "homelab": "Homelab",
+      "server-links": "Liaisons de serveurs",
       "nas": "NAS",
       "node-providers": "Fournisseurs cloud",
       "iam-policies": "Politiques IAM",
@@ -1968,5 +1970,9 @@
     "confirm": "Supprimer le budget",
     "pending": "Suppression",
     "done": "Budget supprimé."
+  },
+  "clipboard": {
+    "copied": "Copié",
+    "failed": "Copie impossible. Sélectionnez le texte ci-dessous."
   }
 }

@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -49,9 +50,7 @@ function CopyField({ label, value }: { label: string; value: string }) {
           variant="outline"
           aria-label={`${t('webhook.copy')}: ${label}`}
           onClick={() =>
-            void navigator.clipboard.writeText(value).then(() => {
-              toast.add({ title: t('webhook.copied'), type: 'success' })
-            })
+            void copyText(value, undefined, { title: t('webhook.copied') })
           }
         >
           <CopyGlassIcon size="1.4em" aria-hidden="true" />

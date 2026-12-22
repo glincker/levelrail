@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useVirtualizer } from '@tanstack/react-virtual'
@@ -57,11 +58,7 @@ export function BucketFileList({
       { id: bucketId, key, method: 'GET', expiresSeconds: LINK_SECONDS },
       {
         onSuccess: (res) => {
-          void navigator.clipboard
-            .writeText(res.url)
-            .then(() =>
-              toast.add({ title: t('browser.linkCopied'), type: 'success' }),
-            )
+          void copyText(res.url, undefined, { title: t('browser.linkCopied') })
         },
         onError: (error) =>
           toast.add({

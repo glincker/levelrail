@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
@@ -129,19 +130,14 @@ function useRowActions() {
                 tls: net.tls.enabled,
                 revealPlaceholder: true,
               }).uri
-              return navigator.clipboard.writeText(uri)
+              return copyText(uri, undefined, { title: t('rowActions.copied') })
             })
-            .then(
-              () => {
-                toast.add({ title: t('rowActions.copied'), type: 'success' })
-              },
-              (err: unknown) => {
-                toast.add({
-                  title: err instanceof Error ? err.message : String(err),
-                  type: 'error',
-                })
-              },
-            )
+            .catch((err: unknown) => {
+              toast.add({
+                title: err instanceof Error ? err.message : String(err),
+                type: 'error',
+              })
+            })
         },
       },
     ]

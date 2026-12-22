@@ -155,6 +155,7 @@ export function useInvitePreview(token: string) {
   return useQuery<InvitePreview, ApiError>({
     queryKey: [...inviteKeys.all, 'preview', token],
     queryFn: () => previewInvite(token),
+    enabled: token !== '',
     retry: false,
     staleTime: Infinity,
     gcTime: 0,

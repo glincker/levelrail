@@ -37,6 +37,7 @@ func TestServerLinksGrantsAndInvitation(t *testing.T) {
 			`"grants":[{"kind":"status","target":"p1"},{"kind":"deploy-existing","target":"web","mode":"ask"},{"kind":"deploy-existing","target":"api","mode":"auto"}]`},
 		{"none clears", []string{"grants", "lnk_1", "--none"}, exitOK, "PUT /api/v1/server-links/lnk_1/grants", `"grants":[]`},
 		{"no flags sends nothing", []string{"grants", "lnk_1"}, exitUsage, "", ""},
+		{"status asks the other server", []string{"status", "lnk_1"}, exitOK, "GET /api/v1/server-links/lnk_1/status", ""},
 		{"unknown mode sends nothing", []string{"grants", "lnk_1", "--deploy", "web:always"}, exitUsage, "", ""},
 		{"confirm without a terminal needs the phrase", []string{"confirm", "lnk_1"}, exitUsage, "", ""},
 		{"confirm grants nothing by default", []string{"confirm", "lnk_1", "--phrase", "alpha bravo"}, exitOK, "POST /api/v1/server-links/lnk_1/confirm", `"phrase":"alpha bravo","grants":[]`},

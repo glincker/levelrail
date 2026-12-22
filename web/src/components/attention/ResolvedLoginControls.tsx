@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -44,11 +45,9 @@ export function ResolvedLoginControls({
             aria-label={t(copied ? 'deviceLogin.copied' : 'deviceLogin.copy')}
             title={cliSnippets.deviceLogin()}
             onClick={() => {
-              void navigator.clipboard
-                .writeText(cliSnippets.deviceLogin())
-                .then(() => {
-                  setCopied(true)
-                })
+              void copyText(cliSnippets.deviceLogin(), () => {
+                setCopied(true)
+              })
             }}
           >
             {copied ? (

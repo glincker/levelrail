@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
@@ -27,7 +28,7 @@ export function Fingerprint({ value }: { value?: string }) {
         size="icon-xs"
         aria-label={t('trust.copyFingerprint')}
         onClick={() => {
-          void navigator.clipboard.writeText(value).then(() => {
+          void copyText(value, () => {
             setCopied(true)
             window.setTimeout(() => {
               setCopied(false)

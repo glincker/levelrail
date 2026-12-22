@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import * as React from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
@@ -303,11 +304,9 @@ function useCanvasNodeActions(): PaletteItem[] {
     if (domain) {
       out.push(
         item('copyUrl', domain, () => {
-          void navigator.clipboard
-            .writeText(`https://${domain}`)
-            .then(() =>
-              toast.add({ title: t('nodeActions.copied'), type: 'success' }),
-            )
+          void copyText(`https://${domain}`, undefined, {
+            title: t('nodeActions.copied'),
+          })
         }),
       )
     }

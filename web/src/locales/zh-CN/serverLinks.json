@@ -1,0 +1,124 @@
+{
+  "title": "服务器互联",
+  "description": "将此服务器连接到另一台 Levelrail 服务器,并选择对方可查看的内容。",
+  "loading": "加载中",
+  "cancel": "取消",
+  "close": "关闭",
+  "compare": "核对短语",
+  "unknownPeer": "对方服务器",
+  "lastSeen": "上次在线 {{at}}",
+  "stepUp": "请确认身份后再更改互联服务器的权限。",
+  "field": {
+    "name": "在本服务器上的名称"
+  },
+  "state": {
+    "pending": "等待确认",
+    "active": "已互联",
+    "suspended": "已暂停",
+    "revoked": "已撤销"
+  },
+  "role": {
+    "dial": "本机连接到 {{peer}}",
+    "listen": "{{peer}} 连接到本机"
+  },
+  "confirmed": {
+    "here": {
+      "yes": "你已确认",
+      "no": "你尚未确认"
+    },
+    "there": {
+      "yes": "对方已确认",
+      "no": "对方尚未确认"
+    }
+  },
+  "action": {
+    "compare": "核对短语",
+    "access": "访问权限",
+    "suspend": "暂停",
+    "resume": "恢复",
+    "revoke": "撤销",
+    "cancelInvite": "取消邀请"
+  },
+  "actionFor": {
+    "compare": "核对 {{name}} 的短语",
+    "access": "更改 {{name}} 的访问权限",
+    "suspend": "暂停 {{name}}",
+    "resume": "恢复 {{name}}",
+    "revoke": "撤销 {{name}}"
+  },
+  "grants": {
+    "legend": "对方可查看的项目",
+    "hint": "只读。在选择项目之前不会共享任何内容。",
+    "none": "还没有项目。",
+    "loadError": "无法加载项目。",
+    "nothing": "未共享任何项目",
+    "chip": "{{project}}:只读"
+  },
+  "invite": {
+    "open": "创建邀请",
+    "title": "创建邀请",
+    "subtitle": "为对方服务器生成一次性代码。",
+    "copyNow": "请立即复制,它只显示一次。",
+    "defaultName": "第二台服务器",
+    "address": "对方访问本服务器所用的地址",
+    "addressHint": "主机和端口,例如 home.example.com:7443。",
+    "submit": "创建",
+    "code": "一次性邀请",
+    "expires": "有效期至 {{at}}。"
+  },
+  "accept": {
+    "open": "接受邀请",
+    "title": "接受邀请",
+    "subtitle": "粘贴在对方服务器上生成的代码。",
+    "defaultName": "对方服务器",
+    "code": "邀请代码",
+    "submit": "接受"
+  },
+  "pairing": {
+    "title": "核对短语",
+    "subtitle": "两台服务器必须显示相同的词语。",
+    "phrase": "配对短语",
+    "peer": "对方自称 {{name}},密钥",
+    "matches": "对方服务器显示相同的词语",
+    "mismatch": "如果词语不同,请关闭并撤销。",
+    "waiting": "正在等待对方服务器使用邀请。",
+    "confirm": "确认"
+  },
+  "access": {
+    "title": "{{name}} 可查看的内容",
+    "save": "保存权限"
+  },
+  "revoke": {
+    "title": "撤销 {{name}}?",
+    "body": "连接将永久关闭。如需重新互联,请创建新的邀请。"
+  },
+  "withdraw": {
+    "title": "取消给 {{name}} 的邀请?",
+    "body": "邀请码将失效。如需重新连接,请创建新的邀请。",
+    "keep": "保留"
+  },
+  "blocked": {
+    "locked": {
+      "title": "紧急锁定已开启",
+      "body": "仍可缩减、暂停和撤销互联,但不能新增。"
+    },
+    "off": {
+      "title": "互联功能已关闭",
+      "body": "开启后才能创建或接受邀请。",
+      "action": "打开设置"
+    },
+    "missing": {
+      "title": "互联功能不可用",
+      "body": "本服务器上的互联组件已关闭或未安装。"
+    },
+    "other": {
+      "title": "暂时无法互联"
+    }
+  },
+  "empty": {
+    "title": "三步连接两台服务器",
+    "one": "在一台服务器上创建邀请。",
+    "two": "在另一台上接受。",
+    "three": "确认短语一致,并在两端都确认。"
+  }
+}

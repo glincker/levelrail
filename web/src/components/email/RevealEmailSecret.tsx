@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -70,7 +71,7 @@ export function RevealEmailSecret({ providerId, field }: Readonly<Props>) {
 
   const copy = () => {
     if (!value) return
-    void navigator.clipboard.writeText(value).then(() => {
+    void copyText(value, () => {
       setCopied(true)
       window.setTimeout(() => {
         setCopied(false)

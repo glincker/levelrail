@@ -31,7 +31,8 @@
     "server": "Server hinzufügen",
     "nas": "NAS hinzufügen",
     "share": "Freigabe hinzufügen",
-    "target": "Backup-Ziel hinzufügen"
+    "target": "Backup-Ziel hinzufügen",
+    "device": "Netzwerkgerät hinzufügen"
   },
   "problem": {
     "systemPartition": {
@@ -108,14 +109,14 @@
   },
   "noData": "Keine Daten",
   "notLoaded": "Konnte nicht geladen werden.",
-  "demo": "Demodaten",
   "online": "Online",
   "offline": "Offline",
   "kind": {
     "router": "Router",
     "switch": "Switch",
-    "accessPoint": "Access Point",
-    "iot": "IoT"
+    "access_point": "Access Point",
+    "iot": "IoT",
+    "other": "Sonstiges"
   },
   "noNas": "Noch kein NAS.",
   "noServers": "Noch keine Server.",
@@ -153,5 +154,23 @@
       "neverRan": "Backups ausführen",
       "sameDisk": "Weiteres Ziel hinzufügen"
     }
+  },
+  "noDevices": "Noch keine Netzwerkgeräte.",
+  "unknown": "Noch nicht geprüft",
+  "device": {
+    "addTitle": "Netzwerkgerät hinzufügen",
+    "editTitle": "Netzwerkgerät bearbeiten",
+    "subtitle": "Levelrail prüft, ob es antwortet. Es wird nichts gescannt.",
+    "name": "Name",
+    "address": "Adresse",
+    "addressHint": "IP-Adresse oder Hostname, optional mit :Port.",
+    "kind": "Typ",
+    "admin_url": "URL der Admin-Seite (optional)",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "remove": "Entfernen",
+    "removeTitle": "{{name}} entfernen?",
+    "removeBody": "Es wird nicht mehr geprüft. Das Gerät selbst bleibt unverändert.",
+    "edit": "Gerät bearbeiten"
   }
 }

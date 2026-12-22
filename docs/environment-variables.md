@@ -421,6 +421,11 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_NAS_DISCOVER_TIMEOUT_SECONDS` | [`nas.discover.timeout_seconds`](/runtime-settings#networking) | `30` |
 | `APP_NAS_DISCOVER_WORKERS` | [`nas.discover.workers`](/runtime-settings#networking) | `64` |
 | `APP_NET_OUTBOUND_TIMEOUT` | [`net.outbound_timeout`](/runtime-settings#networking) | `30s` |
+| `APP_NETWORK_DEVICES_CHECK_INTERVAL` | [`network.devices.check_interval`](/runtime-settings#networking) | `1m` |
+| `APP_NETWORK_DEVICES_CHECK_PORTS` | [`network.devices.check_ports`](/runtime-settings#networking) | `80:443:22:53` |
+| `APP_NETWORK_DEVICES_CHECK_TIMEOUT` | [`network.devices.check_timeout`](/runtime-settings#networking) | `3s` |
+| `APP_NETWORK_DEVICES_CHECK_WORKERS` | [`network.devices.check_workers`](/runtime-settings#networking) | `8` |
+| `APP_NETWORK_DEVICES_MAX` | [`network.devices.max`](/runtime-settings#networking) | `100` |
 | `APP_NETWORK_GC_MAX_REMOVALS` | [`network.gc_max_removals`](/runtime-settings#networking) | `20` |
 | `APP_PAGES_IMAGE_RESIZE` | [`pages.image_resize`](/runtime-settings#networking) | `false` |
 | `APP_PAGES_IMAGE_RESIZE_CACHE_BYTES` | [`pages.image_resize_cache_bytes`](/runtime-settings#networking) | `67108864` |
@@ -1244,6 +1249,14 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_MONITORS_ENABLED` | [`monitors.enabled`](/runtime-settings#observability) | `false` |
 | `APP_MONITOR_RAW_RETENTION` | [`monitors.raw_retention`](/runtime-settings#observability) | `48h` |
 | `APP_MONITOR_UNKNOWN_ALERT_ROUNDS` | [`monitors.unknown_alert_rounds`](/runtime-settings#observability) | `5` |
+| `APP_NAS_DISK_TEMP_CRIT_C` | [`nas.disk_temp_crit_c`](/runtime-settings#observability) | `60` |
+| `APP_NAS_DISK_TEMP_WARN_C` | [`nas.disk_temp_warn_c`](/runtime-settings#observability) | `50` |
+| `APP_NAS_HEALTH_CONFIRM_READINGS` | [`nas.health_confirm_readings`](/runtime-settings#observability) | `2` |
+| `APP_NAS_HEALTH_HISTORY_KEEP` | [`nas.health_history_keep`](/runtime-settings#observability) | `720h` |
+| `APP_NAS_HEALTH_POLL_ENABLED` | [`nas.health_poll_enabled`](/runtime-settings#observability) | `true` |
+| `APP_NAS_HEALTH_POLL_INTERVAL` | [`nas.health_poll_interval`](/runtime-settings#observability) | `5m` |
+| `APP_NAS_VOLUME_CRIT_PERCENT` | [`nas.volume_crit_percent`](/runtime-settings#observability) | `90` |
+| `APP_NAS_VOLUME_WARN_PERCENT` | [`nas.volume_warn_percent`](/runtime-settings#observability) | `80` |
 | `APP_NODE_AGENT_AUTO_UPDATE` | [`nodes.agent_auto_update`](/runtime-settings#observability) | `false` |
 | `APP_NODE_AGENT_BUFFER_MAX_BYTES` | [`nodes.agent_buffer_max_bytes`](/runtime-settings#observability) | `4194304` |
 | `APP_NODE_AGENT_BUFFER_MAX_ITEMS` | [`nodes.agent_buffer_max_items`](/runtime-settings#observability) | `2000` |

@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -75,7 +76,7 @@ function CopyId({ id }: { id: string }) {
         variant="ghost"
         aria-label={copied ? t('copied') : t('copyId')}
         onClick={() => {
-          void navigator.clipboard.writeText(id).then(() => {
+          void copyText(id, () => {
             setCopied(true)
           })
         }}

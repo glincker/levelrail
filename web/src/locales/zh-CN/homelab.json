@@ -31,7 +31,8 @@
     "server": "添加服务器",
     "nas": "添加 NAS",
     "share": "添加共享",
-    "target": "添加备份目标"
+    "target": "添加备份目标",
+    "device": "添加网络设备"
   },
   "problem": {
     "systemPartition": {
@@ -108,14 +109,14 @@
   },
   "noData": "暂无数据",
   "notLoaded": "加载失败。",
-  "demo": "演示数据",
   "online": "在线",
   "offline": "离线",
   "kind": {
     "router": "路由器",
     "switch": "交换机",
-    "accessPoint": "接入点",
-    "iot": "IoT"
+    "access_point": "接入点",
+    "iot": "IoT",
+    "other": "其他"
   },
   "noNas": "还没有 NAS。",
   "noServers": "还没有服务器。",
@@ -153,5 +154,23 @@
       "neverRan": "运行备份",
       "sameDisk": "添加其他目标"
     }
+  },
+  "noDevices": "还没有网络设备。",
+  "unknown": "尚未检查",
+  "device": {
+    "addTitle": "添加网络设备",
+    "editTitle": "编辑网络设备",
+    "subtitle": "Levelrail 只检查设备是否响应，不做任何扫描。",
+    "name": "名称",
+    "address": "地址",
+    "addressHint": "IP 地址或主机名，可附带 :端口。",
+    "kind": "类型",
+    "admin_url": "管理页面网址（可选）",
+    "save": "保存",
+    "cancel": "取消",
+    "remove": "移除",
+    "removeTitle": "移除 {{name}}？",
+    "removeBody": "将停止检查该设备，设备本身不受影响。",
+    "edit": "编辑设备"
   }
 }

@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
@@ -19,7 +20,13 @@ import {
 } from '@/components/ui/dialog'
 import { useBrand } from '../hooks/useBrand'
 import { loginOptionsQueryOptions } from '../queries/signIn'
-import { clientLongName, recoveryCommand, usernameArg } from '../lib/cliCommand'
+import {
+  clientLongName,
+  isContainerInstall,
+  recoveryCommand,
+  usernameArg,
+} from '../lib/cliCommand'
+import { ContainerNameHint } from './ContainerNameHint'
 
 interface Route {
   id: 'password' | 'twofactor' | 'token' | 'vm.app' | 'vm.terminal'
@@ -41,15 +48,12 @@ export function CopyLine({ value }: { value: string }) {
         variant="ghost"
         aria-label={t('lockedOut.copy')}
         onClick={() => {
-          void navigator.clipboard
-            .writeText(value)
-            .then(() => {
-              setCopied(true)
-              window.setTimeout(() => {
-                setCopied(false)
-              }, 1500)
-            })
-            .catch(() => undefined)
+          void copyText(value, () => {
+            setCopied(true)
+            window.setTimeout(() => {
+              setCopied(false)
+            }, 1500)
+          })
         }}
       >
         {copied ? (
@@ -66,9 +70,12 @@ export function CopyLine({ value }: { value: string }) {
 export function LockedOutDialog({ username }: { username?: string }) {
   const { t } = useTranslation('common')
   const brand = useBrand()
-  const localVM = useQuery(loginOptionsQueryOptions()).data?.local_vm === true
+  const options = useQuery(loginOptionsQueryOptions()).data
+  const localVM = options?.local_vm === true
+  const installKind = options?.install_kind
   const who = usernameArg(username)
-  const run = (args: string) => recoveryCommand(brand, args, localVM)
+  const run = (args: string) =>
+    recoveryCommand(brand, args, localVM, installKind)
   const serverRoutes: Route[] = [
     {
       id: 'password',
@@ -146,6 +153,7 @@ export function LockedOutDialog({ username }: { username?: string }) {
             </li>
           ))}
         </ol>
+        {isContainerInstall(installKind) ? <ContainerNameHint /> : null}
         <p className="text-xs text-muted-foreground">
           {localVM ? null : t('lockedOut.approvalNote')}
           {brand.DocsURL ? (

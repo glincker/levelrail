@@ -109,6 +109,7 @@ export function loginOptionsQueryOptions() {
         sso_provider?: string
         passkeys?: boolean
         local_vm?: boolean
+        install_kind?: 'host' | 'container' | 'synology'
       }>('GET', '/api/v1/auth/login-options'),
     staleTime: 60_000,
   })

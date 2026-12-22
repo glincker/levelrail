@@ -459,5 +459,10 @@
     "save": "保存流水线",
     "saved": "流水线已保存。",
     "changes_other": "{{count}} 处更改"
+  },
+  "stepList": {
+    "copied": "链接已复制",
+    "finally": "始终执行",
+    "copyLink": "复制步骤 {{name}} 的链接"
   }
 }

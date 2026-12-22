@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -29,7 +30,7 @@ function CopySnippet({ text }: { text: string }) {
         size="sm"
         variant="outline"
         onClick={() => {
-          void navigator.clipboard.writeText(text).then(() => {
+          void copyText(text, () => {
             setCopied(true)
             setTimeout(() => {
               setCopied(false)

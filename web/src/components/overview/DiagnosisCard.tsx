@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useId, useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -247,11 +248,9 @@ export function DiagnosisCard({
                     variant="outline"
                     size="xs"
                     onClick={() => {
-                      void navigator.clipboard
-                        .writeText(failureLinesToText(lines))
-                        .then(() => {
-                          setCopied(true)
-                        })
+                      void copyText(failureLinesToText(lines), () => {
+                        setCopied(true)
+                      })
                     }}
                   >
                     {copied ? (

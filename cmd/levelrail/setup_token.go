@@ -72,8 +72,7 @@ func listenPort(addr string) string {
 }
 
 // ensureSetupToken creates the first-admin setup token when no user exists
-// yet. The token never goes to the log (journald keeps it); only its file
-// and the subcommand that prints it do.
+// yet. It never goes to the structured log; containers also get announceSetupLink.
 func ensureSetupToken(ctx context.Context, logger *slog.Logger, db *store.DB) {
 	recordListenAddr(logger, dataDirFromEnv(), httpAddr())
 	token, _, err := api.EnsureSetupTokenTTL(ctx, db, dataDirFromEnv(), setupTokenTTL(ctx, db))
@@ -87,6 +86,34 @@ func ensureSetupToken(ctx context.Context, logger *slog.Logger, db *store.DB) {
 	logger.Warn("no admin account exists yet: print the setup token with the setup-token subcommand",
 		slog.String("file", api.SetupTokenPath(dataDirFromEnv())),
 	)
+	announceSetupLink(ctx, os.Stderr, db, runningInContainer())
+}
+
+// envSetupLinkLog turns off the container log setup link; no admin exists to change a setting yet.
+const envSetupLinkLog = "APP_SETUP_LINK_LOG"
+
+// announceSetupLink writes the one-time link to the container log, the only
+// place a container user can read it without a terminal. Never on bare metal.
+func announceSetupLink(ctx context.Context, w io.Writer, db *store.DB, inContainer bool) {
+	if !inContainer {
+		return
+	}
+	// Fails closed: any set value that is not explicitly true turns the link off.
+	if v := os.Getenv(envSetupLinkLog); v != "" {
+		if on, err := strconv.ParseBool(v); err != nil || !on {
+			return
+		}
+	}
+	// Returns "" once any user exists, and replaces an expired token.
+	token, _, err := api.EnsureSetupTokenTTL(ctx, db, dataDirFromEnv(), setupTokenTTL(ctx, db))
+	if err != nil || token == "" {
+		return
+	}
+	link := chooseSetupLink(hostLinkInput(ctx, db, httpAddr(), setupURLPath(token)))
+	_, _ = fmt.Fprintf(w, "first admin setup\nopen: %s\ntoken: %s\n", link.URL, token)
+	if link.Reason != "" {
+		_, _ = fmt.Fprintf(w, "note: %s\nnext: %s\n", link.Reason, link.Command)
+	}
 }
 
 // setupTokenTTL reads the live lifetime from runtime settings; the store is the resolver's backing.
@@ -126,16 +153,8 @@ func runSetupToken(ctx context.Context, stdout io.Writer, plain, rotate bool, op
 		_, _ = fmt.Fprintln(stdout, token)
 		return nil
 	}
-	host := publicHost()
-	link := chooseSetupLink(SetupLinkInput{
-		PublicIP:      host,
-		IngressOwns:   ingressOwnsWebPorts(),
-		Coexist:       !ingressOwnsWebPorts(),
-		Cert:          probeCertState(ctx, db, sslipName(host)),
-		DashboardPort: listenPort(runningHTTPAddr(ctx, dataDirFromEnv())),
-		SetupPath:     setupURLPath(token),
-	})
-	_, _ = fmt.Fprintf(stdout, "open: %s\n%s\n", link.URL, token)
+	link := chooseSetupLink(hostLinkInput(ctx, db, runningHTTPAddr(ctx, dataDirFromEnv()), setupURLPath(token)))
+	_, _ = fmt.Fprintf(stdout, "open: %s\ntoken: %s\n", link.URL, token)
 	if link.Reason != "" {
 		_, _ = fmt.Fprintf(stdout, "note: %s\nnext: %s\n", link.Reason, link.Command)
 	}

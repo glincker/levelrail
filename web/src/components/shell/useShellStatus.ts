@@ -18,7 +18,8 @@ export function useShellStatus(): ShellStatus {
   const upgrade = useUpgradeStatus()
   const restart = useRestartState()
   return deriveShellStatus({
-    level: summary.isLoading ? null : summary.level,
+    // A problem already found is real; only "ok" has to wait for every source.
+    level: summary.isLoading && summary.level === 'ok' ? null : summary.level,
     updateAvailable: updates.data?.update_available === true,
     upgrading: upgrade.state === 'running' || upgrade.state === 'reconnecting',
     restarting: restart?.phase === 'restarting',

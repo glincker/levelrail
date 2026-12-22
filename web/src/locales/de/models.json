@@ -369,5 +369,36 @@
     "detachDescription": "Die App erhält die Umgebungsvariablen für {{model}} ab dem nächsten Containerstart nicht mehr, und der Schlüssel wird widerrufen.",
     "detached": "Modell getrennt.",
     "detachFailed": "Modell konnte nicht getrennt werden."
+  },
+  "keyReveal": {
+    "title": "API-Schlüssel für „{{name}}“",
+    "description": "Kopieren Sie diesen Schlüssel jetzt. Er wird nicht erneut angezeigt; Sie können ihn später rotieren, um einen neuen zu erhalten.",
+    "copy": "Kopieren",
+    "keyCopied": "API-Schlüssel kopiert.",
+    "baseUrlCopied": "Basis-URL kopiert.",
+    "tryIt": "Ausprobieren",
+    "baseUrl": "OpenAI-kompatible Basis-URL:",
+    "noHostname": "Dieses Modell hat noch keinen öffentlichen Hostnamen. Legen Sie beim Deployment eine Domain fest oder setzen Sie APP_PUBLIC_HOST auf eine öffentliche IP, um ohne Konfiguration einen zu erhalten.",
+    "saved": "Ich habe den Schlüssel gespeichert"
+  },
+  "overview": {
+    "engine": "Engine",
+    "model": "Modell",
+    "node": "Knoten",
+    "compute": "Rechenressource",
+    "gpu": "GPU",
+    "contextLength": "Kontextlänge",
+    "engineDefault": "Engine-Standard",
+    "quantization": "Quantisierung",
+    "fromModel": "aus dem Modell",
+    "endpoint": "Endpunkt",
+    "copy": "Kopieren",
+    "copyEndpoint": "Endpunkt-URL kopieren",
+    "endpointCopied": "Endpunkt-URL kopiert.",
+    "copyCurl": "curl-Beispiel kopieren",
+    "curlCopied": "curl-Beispiel kopiert.",
+    "apiKeyHint": "Setzen Sie API_KEY auf einen der Schlüssel dieses Modells (Tab „Schlüssel“).",
+    "pending": "Der Endpunkt erscheint, sobald die Engine erreichbar ist.",
+    "deployed": "Bereitgestellt"
   }
 }

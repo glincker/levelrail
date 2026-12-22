@@ -670,6 +670,7 @@ var DispatchedVerbs = []string{
 	"nas",
 	"netlify",
 	"network",
+	"network-devices",
 	"network-shares",
 	"networks",
 	"next",

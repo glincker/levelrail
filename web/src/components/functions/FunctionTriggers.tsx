@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { NativeSelect } from '@/components/ui/native-select'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
@@ -49,7 +50,7 @@ function WebhookCard({ name }: Readonly<{ name: string }>) {
     )
   }
   const copy = (text: string) => {
-    void navigator.clipboard.writeText(text)
+    void copyText(text)
   }
 
   return (

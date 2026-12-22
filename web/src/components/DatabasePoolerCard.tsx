@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
@@ -19,7 +20,7 @@ function CopyRow({ label, value }: { label: string; value: string }) {
   const { t } = useTranslation('databases')
   const [copied, setCopied] = useState(false)
   function copy() {
-    void navigator.clipboard.writeText(value).then(() => {
+    void copyText(value, () => {
       setCopied(true)
       window.setTimeout(() => setCopied(false), 1500)
     })

@@ -204,6 +204,7 @@ type Store interface {
 	RegistryCredentialStore
 	NetworkShareStore
 	NASSNMPStore
+	NetworkDeviceStore
 	FirewallRuleStore
 	AppStreamStore
 	BackupHistoryStore

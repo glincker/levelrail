@@ -372,5 +372,36 @@
     "detachDescription": "L'application ne reçoit plus les variables de {{model}} au prochain démarrage du conteneur et sa clé est révoquée.",
     "detached": "Modèle dissocié.",
     "detachFailed": "Impossible de dissocier le modèle."
+  },
+  "keyReveal": {
+    "title": "Clé API pour « {{name}} »",
+    "description": "Copiez cette clé maintenant. Elle ne sera plus affichée ; vous pourrez la renouveler plus tard pour en obtenir une nouvelle.",
+    "copy": "Copier",
+    "keyCopied": "Clé API copiée.",
+    "baseUrlCopied": "URL de base copiée.",
+    "tryIt": "Essayer",
+    "baseUrl": "URL de base compatible OpenAI :",
+    "noHostname": "Ce modèle n’a pas encore de nom d’hôte public. Définissez un domaine au déploiement, ou affectez une IP publique à APP_PUBLIC_HOST pour en obtenir un sans configuration.",
+    "saved": "J’ai enregistré la clé"
+  },
+  "overview": {
+    "engine": "Moteur",
+    "model": "Modèle",
+    "node": "Nœud",
+    "compute": "Calcul",
+    "gpu": "GPU",
+    "contextLength": "Longueur de contexte",
+    "engineDefault": "valeur par défaut du moteur",
+    "quantization": "Quantification",
+    "fromModel": "selon le modèle",
+    "endpoint": "Point de terminaison",
+    "copy": "Copier",
+    "copyEndpoint": "Copier l’URL du point de terminaison",
+    "endpointCopied": "URL du point de terminaison copiée.",
+    "copyCurl": "Copier l’exemple curl",
+    "curlCopied": "Exemple curl copié.",
+    "apiKeyHint": "Définissez API_KEY avec l’une des clés de ce modèle (onglet Clés).",
+    "pending": "Le point de terminaison apparaît dès que le moteur est joignable.",
+    "deployed": "Déployé"
   }
 }

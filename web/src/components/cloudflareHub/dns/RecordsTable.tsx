@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -24,7 +25,7 @@ function CopyContent({ value }: Readonly<{ value: string }>) {
   const { t } = useTranslation('cloudflareHub')
   const [done, setDone] = useState(false)
   const copy = () => {
-    void navigator.clipboard.writeText(value).then(() => {
+    void copyText(value, () => {
       setDone(true)
       window.setTimeout(() => setDone(false), 1500)
     })

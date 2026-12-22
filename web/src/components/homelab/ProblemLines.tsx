@@ -48,12 +48,7 @@ function FixLink({
       )
     case 'device':
       return (
-        <a
-          href={`http://${fix.ip}`}
-          target="_blank"
-          rel="noreferrer noopener"
-          {...props}
-        >
+        <a href={fix.url} target="_blank" rel="noreferrer noopener" {...props}>
           {label}
           <ExternalLinkGlassIcon className="size-3.5" aria-hidden="true" />
         </a>

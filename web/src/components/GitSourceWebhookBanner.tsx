@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { CheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -38,7 +39,7 @@ export function GitSourceWebhookBanner({
             size="sm"
             variant="outline"
             onClick={() => {
-              void navigator.clipboard.writeText(webhookUrl).then(() => {
+              void copyText(webhookUrl, () => {
                 setUrlCopied(true)
               })
             }}
@@ -60,7 +61,7 @@ export function GitSourceWebhookBanner({
             size="sm"
             variant="outline"
             onClick={() => {
-              void navigator.clipboard.writeText(webhookSecret).then(() => {
+              void copyText(webhookSecret, () => {
                 setSecretCopied(true)
               })
             }}

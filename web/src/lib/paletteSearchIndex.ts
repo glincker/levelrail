@@ -17,6 +17,8 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
     'sandbox sandboxes preview branch temporary try ref commit ephemeral expire',
   'nav-homelab':
     'homelab home lab hub nas servers network devices router switch backups iot health',
+  'nav-server-links':
+    'server links link pair pairing invitation connect another instance phrase access',
   'nav-nas': 'nas synology disk drive health snmp volume temperature dsm share',
   'nav-assets': 'assets cdn images bucket r2 s3 upload files media static',
   'settings-backup-targets': 'backup s3 bucket storage restore destination',

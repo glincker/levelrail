@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
@@ -48,10 +49,7 @@ function CopyCommand({ command }: Readonly<{ command: string }>) {
         aria-label={t('copyCommand')}
         title={copied ? t('copied') : t('copyCommand')}
         onClick={() => {
-          void navigator.clipboard
-            .writeText(command)
-            .then(() => setCopied(true))
-            .catch(() => undefined)
+          void copyText(command, () => setCopied(true))
         }}
       >
         <Icon className="size-3.5" aria-hidden="true" />

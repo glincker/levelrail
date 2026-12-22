@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
@@ -13,6 +14,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/nas/synology"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -22,6 +24,11 @@ type NASSNMPStore interface {
 	GetNASSNMPHost(ctx context.Context, host string) (store.NASSNMPHost, error)
 	ListNASSNMPHosts(ctx context.Context) ([]store.NASSNMPHost, error)
 	DeleteNASSNMPHost(ctx context.Context, host string) error
+	AddNASHealthSample(ctx context.Context, s store.NASHealthSample) error
+	ListNASHealthSamples(ctx context.Context, host string, limit int) ([]store.NASHealthSample, error)
+	PruneNASHealthSamples(ctx context.Context, before string) error
+	GetNASHealthState(ctx context.Context, host string) (store.NASHealthState, error)
+	SaveNASHealthState(ctx context.Context, host string, s store.NASHealthState) error
 }
 
 type nasSNMPSecrets interface {
@@ -40,37 +47,26 @@ const (
 
 var nasHostRe = regexp.MustCompile(`^[a-z0-9]([a-z0-9._-]{0,251}[a-z0-9])?$`)
 
-// nasSNMPDefaults are env seeds; a host's own non zero setting wins.
-func nasSNMPDefaults() store.NASSNMPHost {
+// effectiveNASSettings fills a host's zero settings from the live server defaults.
+func (rt *Router) effectiveNASSettings(ctx context.Context, h store.NASSNMPHost) store.NASSNMPHost {
 	env := func(key string, def int) int {
 		if v, err := strconv.Atoi(os.Getenv(key)); err == nil && v > 0 {
 			return v
 		}
 		return def
 	}
-	return store.NASSNMPHost{
-		TimeoutSeconds:    env("APP_NAS_SNMP_TIMEOUT_SECONDS", 5),
-		Retries:           env("APP_NAS_SNMP_RETRIES", 1),
-		DiskTempWarnC:     env("APP_NAS_DISK_TEMP_WARN_C", 50),
-		DiskTempCritC:     env("APP_NAS_DISK_TEMP_CRIT_C", 60),
-		VolumeWarnPercent: env("APP_NAS_VOLUME_WARN_PERCENT", 80),
-		VolumeCritPercent: env("APP_NAS_VOLUME_CRIT_PERCENT", 90),
-	}
-}
-
-func effectiveNASSettings(h store.NASSNMPHost) store.NASSNMPHost {
-	d := nasSNMPDefaults()
 	pick := func(v *int, def int) {
 		if *v == 0 {
 			*v = def
 		}
 	}
-	pick(&h.TimeoutSeconds, d.TimeoutSeconds)
-	pick(&h.Retries, d.Retries)
-	pick(&h.DiskTempWarnC, d.DiskTempWarnC)
-	pick(&h.DiskTempCritC, d.DiskTempCritC)
-	pick(&h.VolumeWarnPercent, d.VolumeWarnPercent)
-	pick(&h.VolumeCritPercent, d.VolumeCritPercent)
+	setting := func(key string) int { return rt.runtimeSettings.Int(ctx, key) }
+	pick(&h.TimeoutSeconds, env("APP_NAS_SNMP_TIMEOUT_SECONDS", 5))
+	pick(&h.Retries, env("APP_NAS_SNMP_RETRIES", 1))
+	pick(&h.DiskTempWarnC, setting(runtimesettings.KeyNASDiskHeatWarnC))
+	pick(&h.DiskTempCritC, setting(runtimesettings.KeyNASDiskHeatCritC))
+	pick(&h.VolumeWarnPercent, setting(runtimesettings.KeyNASVolumeWarnPercent))
+	pick(&h.VolumeCritPercent, setting(runtimesettings.KeyNASVolumeCritPercent))
 	return h
 }
 
@@ -108,8 +104,8 @@ type nasHealthResponse struct {
 	synology.Report
 }
 
-func toNASSettings(h store.NASSNMPHost) nasSNMPSettings {
-	h = effectiveNASSettings(h)
+func (rt *Router) toNASSettings(ctx context.Context, h store.NASSNMPHost) nasSNMPSettings {
+	h = rt.effectiveNASSettings(ctx, h)
 	return nasSNMPSettings{
 		Host: h.Host, Port: h.Port, Username: h.Username, AuthProtocol: h.AuthProtocol, PrivProtocol: h.PrivProtocol,
 		TimeoutSeconds: h.TimeoutSeconds, Retries: h.Retries, DiskTempWarnC: h.DiskTempWarnC, DiskTempCritC: h.DiskTempCritC,
@@ -162,7 +158,7 @@ func (rt *Router) handleListNASSNMP(w http.ResponseWriter, r *http.Request) {
 	}
 	out := nasSNMPListResponse{Hosts: make([]nasSNMPSettings, 0, len(hosts))}
 	for _, h := range hosts {
-		out.Hosts = append(out.Hosts, toNASSettings(h))
+		out.Hosts = append(out.Hosts, rt.toNASSettings(r.Context(), h))
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -222,7 +218,7 @@ func (rt *Router) handleSaveNASSNMP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	cfg := nasConfig(row, auth, priv)
+	cfg := nasConfig(rt.effectiveNASSettings(r.Context(), row), auth, priv)
 	if err := cfg.Validate(); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
@@ -241,7 +237,7 @@ func (rt *Router) handleSaveNASSNMP(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: save nas snmp failed", err, slog.String("host", host))
 		return
 	}
-	writeJSON(w, http.StatusOK, toNASSettings(row))
+	writeJSON(w, http.StatusOK, rt.toNASSettings(r.Context(), row))
 }
 
 // handleDeleteNASSNMP handles DELETE /api/v1/nas/snmp?host=.
@@ -275,7 +271,6 @@ func (rt *Router) handleDeleteNASSNMP(w http.ResponseWriter, r *http.Request) {
 }
 
 func nasConfig(h store.NASSNMPHost, auth, priv string) synology.Config {
-	h = effectiveNASSettings(h)
 	return synology.Config{
 		Host: h.Host, Port: uint16(h.Port), //nolint:gosec // range checked on save
 		Username: h.Username, AuthProtocol: h.AuthProtocol, AuthPassword: auth, PrivProtocol: h.PrivProtocol, PrivPassword: priv,
@@ -304,20 +299,30 @@ func (rt *Router) handleNASHealth(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotImplemented, "NAS monitoring is not configured on this control plane (no master key set)")
 		return
 	}
-	auth, err := sec.Resolve(r.Context(), store.NASSNMPSecretsKey(host), nasAuthPasswordKey)
-	var priv string
-	if err == nil {
-		priv, err = sec.Resolve(r.Context(), store.NASSNMPSecretsKey(host), nasPrivPasswordKey)
-	}
+	out, err := rt.readNASHealth(r.Context(), sec, row)
 	if err != nil {
 		rt.internalError(w, "api: nas health: read stored password failed", err, slog.String("host", host))
 		return
 	}
+	writeJSON(w, http.StatusOK, out)
+}
 
-	cfg := nasConfig(row, auth, priv)
-	eff := effectiveNASSettings(row)
+// readNASHealth reads one NAS now. An unreachable NAS is an unknown report; only a secret failure errors.
+func (rt *Router) readNASHealth(ctx context.Context, sec nasSNMPSecrets, row store.NASSNMPHost) (nasHealthResponse, error) {
+	host := row.Host
+	auth, err := sec.Resolve(ctx, store.NASSNMPSecretsKey(host), nasAuthPasswordKey)
+	var priv string
+	if err == nil {
+		priv, err = sec.Resolve(ctx, store.NASSNMPSecretsKey(host), nasPrivPasswordKey)
+	}
+	if err != nil {
+		return nasHealthResponse{}, fmt.Errorf("resolve nas passwords: %w", err)
+	}
+
+	eff := rt.effectiveNASSettings(ctx, row)
+	cfg := nasConfig(eff, auth, priv)
 	// Three requests per read (system, disks, volumes), each with its retries.
-	ctx, cancel := context.WithTimeout(r.Context(), cfg.Timeout*time.Duration(3*(cfg.Retries+1)))
+	ctx, cancel := context.WithTimeout(ctx, cfg.Timeout*time.Duration(3*(cfg.Retries+1)))
 	defer cancel()
 	dial := rt.nasDial
 	if dial == nil {
@@ -333,5 +338,5 @@ func (rt *Router) handleNASHealth(w http.ResponseWriter, r *http.Request) {
 		out.Message = "No SNMP answer. Check that SNMPv3 is on, UDP " + strconv.Itoa(row.Port) + " is reachable, and the user, protocols and passwords match."
 		out.Report = synology.Report{Status: synology.LevelUnknown, Problems: []string{}, Disks: []synology.Disk{}, Volumes: []synology.Volume{}, System: synology.System{Status: synology.LevelUnknown}}
 	}
-	writeJSON(w, http.StatusOK, out)
+	return out, nil
 }

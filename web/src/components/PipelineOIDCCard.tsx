@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { CheckGlassIcon, CopyGlassIcon, KeyGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -44,11 +45,9 @@ export function PipelineOIDCCard() {
             size="sm"
             variant="outline"
             onClick={() => {
-              void navigator.clipboard
-                .writeText(data.jwks_url ?? '')
-                .then(() => {
-                  setCopied(true)
-                })
+              void copyText(data.jwks_url ?? '', () => {
+                setCopied(true)
+              })
             }}
           >
             {copied ? (

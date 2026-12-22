@@ -1,6 +1,7 @@
+import { useTranslation } from 'react-i18next'
+import { copyText } from '@/lib/clipboard'
 import { CopyGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import { toast } from '@/components/ui/toast'
 import { RelativeTime } from '@/components/kit'
 import { gpuSummary, nodeLabel } from '../../lib/models'
 import { chatCurlExample } from '../../lib/modelPresentation'
@@ -11,12 +12,6 @@ import { ModelCpuPanel } from './ModelCpuPanel'
 import { ModelFitCard } from './ModelFitCard'
 import { ModelResidencyCard } from './ModelResidencyCard'
 import { TruncatedText } from '@/components/ui/TruncatedText'
-
-function copy(value: string, label: string) {
-  void navigator.clipboard.writeText(value).then(() => {
-    toast.add({ title: `${label} copied.`, type: 'success' })
-  })
-}
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
@@ -31,24 +26,34 @@ function Fact({ label, value }: { label: string; value: string }) {
   )
 }
 
-function CopyButton({ value, label }: { value: string; label: string }) {
+function CopyButton({
+  value,
+  label,
+  copied,
+}: {
+  value: string
+  label: string
+  copied: string
+}) {
+  const { t } = useTranslation('models')
   return (
     <Button
       type="button"
       variant="outline"
       size="sm"
-      aria-label={`Copy ${label}`}
+      aria-label={label}
       onClick={() => {
-        copy(value, label)
+        void copyText(value, undefined, { title: copied })
       }}
     >
       <CopyGlassIcon size="1.4em" aria-hidden="true" />
-      Copy
+      {t('overview.copy')}
     </Button>
   )
 }
 
 export function ModelOverviewTab({ model }: { model: ModelResource }) {
+  const { t } = useTranslation('models')
   const url = model.endpoint_url
   const curl = url
     ? chatCurlExample(url, model.external?.models[0] ?? model.model)
@@ -63,24 +68,28 @@ export function ModelOverviewTab({ model }: { model: ModelResource }) {
       ) : (
         <>
           <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <Fact label="Engine" value={model.engine} />
-            <Fact label="Model" value={model.model} />
-            <Fact label="Node" value={nodeLabel(model.node_id)} />
+            <Fact label={t('overview.engine')} value={model.engine} />
+            <Fact label={t('overview.model')} value={model.model} />
+            <Fact label={t('overview.node')} value={nodeLabel(model.node_id)} />
             <Fact
-              label={model.compute === 'cpu' ? 'Compute' : 'GPU'}
+              label={
+                model.compute === 'cpu'
+                  ? t('overview.compute')
+                  : t('overview.gpu')
+              }
               value={gpuSummary(model)}
             />
             <Fact
-              label="Context length"
+              label={t('overview.contextLength')}
               value={
                 model.context_length
                   ? String(model.context_length)
-                  : 'engine default'
+                  : t('overview.engineDefault')
               }
             />
             <Fact
-              label="Quantization"
-              value={model.quantization || 'from model'}
+              label={t('overview.quantization')}
+              value={model.quantization || t('overview.fromModel')}
             />
           </dl>
           <ModelResidencyCard
@@ -95,8 +104,8 @@ export function ModelOverviewTab({ model }: { model: ModelResource }) {
           <ModelEnginePanel modelName={model.name} engine={model.engine} />
         </>
       )}
-      <section aria-label="Endpoint" className="space-y-2">
-        <h3 className="text-sm font-semibold">Endpoint</h3>
+      <section aria-label={t('overview.endpoint')} className="space-y-2">
+        <h3 className="text-sm font-semibold">{t('overview.endpoint')}</h3>
         {url ? (
           <>
             <div className="flex items-center gap-2">
@@ -105,26 +114,34 @@ export function ModelOverviewTab({ model }: { model: ModelResource }) {
                 text={url}
                 className="min-w-0 flex-1 truncate rounded-md border border-border bg-muted px-3 py-2 font-mono text-xs"
               />
-              <CopyButton value={url} label="endpoint URL" />
+              <CopyButton
+                value={url}
+                label={t('overview.copyEndpoint')}
+                copied={t('overview.endpointCopied')}
+              />
             </div>
             <div className="flex items-start gap-2">
               <pre className="min-w-0 flex-1 overflow-x-auto rounded-md border border-border bg-muted p-3 font-mono text-xs">
                 {curl}
               </pre>
-              <CopyButton value={curl} label="curl example" />
+              <CopyButton
+                value={curl}
+                label={t('overview.copyCurl')}
+                copied={t('overview.curlCopied')}
+              />
             </div>
             <p className="text-xs text-muted-foreground">
-              Set API_KEY to one of this model&apos;s keys (Keys tab).
+              {t('overview.apiKeyHint')}
             </p>
           </>
         ) : (
           <p className="text-sm text-muted-foreground">
-            The endpoint appears once the engine is reachable.
+            {t('overview.pending')}
           </p>
         )}
       </section>
       <p className="text-xs text-muted-foreground">
-        Deployed <RelativeTime at={model.created_at} />
+        {t('overview.deployed')} <RelativeTime at={model.created_at} />
       </p>
     </div>
   )

@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -200,18 +201,13 @@ export function ProvisioningView({
   }, [])
 
   function copyDetails() {
-    void navigator.clipboard
-      ?.writeText(stepLog(attempt))
-      .then(() => {
-        setCopied(true)
-        window.clearTimeout(copyTimer.current)
-        copyTimer.current = window.setTimeout(() => {
-          setCopied(false)
-        }, 2000)
-      })
-      .catch(() => {
+    void copyText(stepLog(attempt), () => {
+      setCopied(true)
+      window.clearTimeout(copyTimer.current)
+      copyTimer.current = window.setTimeout(() => {
         setCopied(false)
-      })
+      }, 2000)
+    })
   }
 
   function runFix(f: ProvisionFix) {

@@ -4,16 +4,11 @@ import { useBackupCoverage } from '../../queries/backupCoverage'
 import { backupTargetListQueryOptions } from '../../queries/backupTargets'
 import { useFleetResourceUsage } from '../../queries/fleetResourceUsage'
 import { nasKeys, useNasHosts, type NasHealth } from '../../queries/nas'
+import { useNetworkDevices } from '../../queries/networkDevices'
 import { networkShareListQueryOptions } from '../../queries/networkShares'
 import { nodeListQueryOptions } from '../../queries/nodes'
 import { knownHosts } from '../nas/nasModel'
-import type { NasUnit, NetworkDevice } from './homelabModel'
-
-// No API covers network gear yet, so only DEV builds get demo devices.
-async function demoDevices(): Promise<NetworkDevice[]> {
-  if (!import.meta.env.DEV) return []
-  return (await import('../../dev/fixtures/homelabDemo')).DEMO_DEVICES
-}
+import type { NasUnit } from './homelabModel'
 
 export function useHomelab() {
   const nodes = useQuery({ ...nodeListQueryOptions(), retry: false })
@@ -22,11 +17,7 @@ export function useHomelab() {
   const shares = useQuery(networkShareListQueryOptions())
   const targets = useQuery(backupTargetListQueryOptions())
   const coverage = useBackupCoverage()
-  const devices = useQuery({
-    queryKey: ['homelab', 'demo-devices'],
-    queryFn: demoDevices,
-    staleTime: Infinity,
-  })
+  const devices = useNetworkDevices()
 
   const hosts = knownHosts(monitored.data ?? [], shares.data ?? [])
   const isMonitored = (host: string) =>
@@ -60,14 +51,19 @@ export function useHomelab() {
     shares,
     targets,
     coverage,
-    devices: devices.data ?? [],
+    devices,
     loading:
       nodes.isPending ||
       monitored.isPending ||
       shares.isPending ||
+      devices.isPending ||
       health.some((q, i) => q.isPending && isMonitored(hosts[i] ?? '')),
     failed:
-      nodes.isError || monitored.isError || shares.isError || coverage.isError,
+      nodes.isError ||
+      monitored.isError ||
+      shares.isError ||
+      devices.isError ||
+      coverage.isError,
   }
 }
 

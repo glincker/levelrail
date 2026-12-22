@@ -31,6 +31,8 @@ const (
 	closePeerRevoked = "ended by the peer"
 	closeSuspended   = "suspended"
 	closeCancelled   = "pairing cancelled"
+	// closeNoticeExpired makes the engine forget a revoked link whose peer never came back.
+	closeNoticeExpired = "notice expired"
 )
 
 // Pairing is what an admin compares before confirming. The name is a claim by the other side.
@@ -46,7 +48,8 @@ type Engine interface {
 	// ConfirmPairing names the peer key the admin saw, so a different peer can never be confirmed.
 	// It reports whether the other side has confirmed too.
 	ConfirmPairing(ctx context.Context, linkID, peerKeyHash string) (active bool, err error)
-	// OpenLink connects a stored link that became active outside pairing.
+	// OpenLink loads a stored link again: one that became active outside pairing, or a suspended one that was
+	// revoked and whose peer must be told.
 	OpenLink(ctx context.Context, linkID string) error
 	// CloseLink drops the session and forgets the link's keys held in memory. The peer is told only when
 	// the reason starts with closeRevoked.

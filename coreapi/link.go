@@ -19,6 +19,9 @@ const (
 const (
 	LinkPhasePending = "pending"
 	LinkPhaseActive  = "active"
+	// LinkPhaseRevoked is a link the server revoked while the peer was away. It serves nothing; the role only
+	// tells the peer on the next connection and then reports LinkEventPeerNotified.
+	LinkPhaseRevoked = "revoked"
 )
 
 // Link error codes. An unknown code is treated as LinkCodeInternal.
@@ -46,6 +49,8 @@ const (
 	LinkEventInviteAttempt  = "invite_attempt"
 	LinkEventKeyRotated     = "key_rotated"
 	LinkEventRequestRefused = "request_refused"
+	// LinkEventPeerNotified means the peer learned that this server revoked the link, so its keys can go.
+	LinkEventPeerNotified = "peer_notified"
 )
 
 // Deploy outcomes a receiver reports.
@@ -159,6 +164,8 @@ type LinkCore interface {
 	CancelPairing(ctx context.Context, linkID string) error
 	QueryStatus(ctx context.Context, linkID string) (LinkStatus, error)
 	RequestDeploy(ctx context.Context, d LinkDeploy) (LinkDeployResult, error)
+	// CloseLink ends the session now. A reason that starts with "revoked" also tells the peer, at once or when it
+	// returns, until CloseLink is called with another reason.
 	CloseLink(ctx context.Context, linkID, reason string) error
 }
 

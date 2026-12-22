@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -146,7 +147,7 @@ function ProjectCard({
           <DropdownMenuContent>
             <DropdownMenuItem
               onClick={() => {
-                void navigator.clipboard.writeText(project.id)
+                void copyText(project.id)
               }}
             >
               {t('organizationDetail.copyId')}

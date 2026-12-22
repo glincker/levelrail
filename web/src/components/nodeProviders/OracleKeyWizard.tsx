@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -84,7 +85,7 @@ export function OracleKeyWizard({
   }
 
   function copy(id: string, text: string) {
-    void navigator.clipboard.writeText(text).then(() => {
+    void copyText(text, () => {
       setCopied(id)
       window.setTimeout(() => setCopied(''), 1500)
     })

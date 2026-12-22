@@ -31,7 +31,8 @@
     "server": "Adicionar servidor",
     "nas": "Adicionar NAS",
     "share": "Adicionar compartilhamento",
-    "target": "Adicionar destino de backup"
+    "target": "Adicionar destino de backup",
+    "device": "Adicionar dispositivo de rede"
   },
   "problem": {
     "systemPartition": {
@@ -108,14 +109,14 @@
   },
   "noData": "Sem dados",
   "notLoaded": "Não foi possível carregar.",
-  "demo": "Dados de demonstração",
   "online": "Online",
   "offline": "Offline",
   "kind": {
     "router": "Roteador",
     "switch": "Switch",
-    "accessPoint": "Ponto de acesso",
-    "iot": "IoT"
+    "access_point": "Ponto de acesso",
+    "iot": "IoT",
+    "other": "Outro"
   },
   "noNas": "Nenhum NAS ainda.",
   "noServers": "Nenhum servidor ainda.",
@@ -153,5 +154,23 @@
       "neverRan": "Executar backups",
       "sameDisk": "Adicionar outro destino"
     }
+  },
+  "noDevices": "Nenhum dispositivo de rede ainda.",
+  "unknown": "Ainda não verificado",
+  "device": {
+    "addTitle": "Adicionar dispositivo de rede",
+    "editTitle": "Editar dispositivo de rede",
+    "subtitle": "O Levelrail verifica se ele responde. Nada é escaneado.",
+    "name": "Nome",
+    "address": "Endereço",
+    "addressHint": "Endereço IP ou nome de host, com :porta opcional.",
+    "kind": "Tipo",
+    "admin_url": "URL de administração (opcional)",
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "remove": "Remover",
+    "removeTitle": "Remover {{name}}?",
+    "removeBody": "Ele deixa de ser verificado. O dispositivo em si não é alterado.",
+    "edit": "Editar dispositivo"
   }
 }

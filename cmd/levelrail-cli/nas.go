@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"strings"
 	"text/tabwriter"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -30,6 +31,8 @@ func runNAS(prog string, args []string, stdout, stderr io.Writer, lookupEnv func
 		return runNASSet(prog, args[1:], stdout, stderr, lookupEnv)
 	case "health":
 		return runNASHealth(prog, args[1:], stdout, stderr, lookupEnv)
+	case "history":
+		return runNASHistory(prog, args[1:], stdout, stderr, lookupEnv)
 	case "delete":
 		return runNASDelete(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
@@ -44,6 +47,7 @@ func nasUsage(prog string) string {
   %[1]s nas list [flags]                                        list NAS hosts monitored over SNMPv3
   %[1]s nas set <host> --username NAME [flags]                  add or update a host's SNMPv3 monitoring
   %[1]s nas health <host> [flags]                               read disk, volume and temperature health now
+  %[1]s nas history <host> [--limit N] [flags]                  show scheduled health readings, newest first
   %[1]s nas delete <host> [flags]                               stop monitoring a host and drop its passwords
 
 Passwords can come from %[2]s and %[3]s instead of flags.
@@ -163,6 +167,28 @@ func printNASHealth(out io.Writer, h apiclient.NASHealth) {
 	for _, p := range h.Problems {
 		_, _ = fmt.Fprintf(out, "problem: %s\n", p)
 	}
+}
+
+func runNASHistory(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	var limit int
+	client, host, jsonOut, of, code, ok := parseNAS(prog, "history", args, true, func(fs *flag.FlagSet) {
+		fs.IntVar(&limit, "limit", 0, "number of readings (0 uses the server default)")
+	}, stderr, lookupEnv)
+	if !ok {
+		return code
+	}
+	samples, err := client.GetNASHistory(context.Background(), host, limit)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("read nas history %q: %w", host, err))
+	}
+	return renderNAS(stdout, stderr, of, samples, func() {
+		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
+		_, _ = fmt.Fprintln(tw, "CHECKED\tSTATUS\tDISK TEMP\tVOLUME USE\tPROBLEMS")
+		for _, s := range samples {
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%d C\t%d%%\t%s\n", s.CheckedAt, s.Status, s.MaxDiskTempC, s.MaxVolumeUsedPercent, strings.Join(s.Problems, "; "))
+		}
+		_ = tw.Flush()
+	})
 }
 
 func runNASDelete(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

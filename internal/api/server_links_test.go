@@ -12,6 +12,7 @@ import (
 
 	coreapi "github.com/glincker/levelrail/coreapi"
 	"github.com/glincker/levelrail/internal/link"
+	"github.com/glincker/levelrail/internal/reconcile"
 	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -23,6 +24,7 @@ func serverLinksDenyFeature() authzDenyFeature {
 		routes: []authzDenyRoute{
 			{http.MethodGet, "/api/v1/server-links", "", AbilityReadSensitive, false},
 			{http.MethodGet, "/api/v1/server-links/{id}", "", AbilityReadSensitive, false},
+			{http.MethodGet, "/api/v1/server-links/{id}/status", "", AbilityReadSensitive, false},
 			{http.MethodGet, "/api/v1/server-links/{id}/pairing", "", AbilityRoot, false},
 			{http.MethodPost, "/api/v1/server-links/invitations", `{}`, AbilityRoot, true},
 			{http.MethodPost, "/api/v1/server-links/accept", `{}`, AbilityRoot, true},
@@ -46,9 +48,19 @@ func TestAuthzDeny_ServerLinks(t *testing.T) { runAuthzDeny(t, serverLinksDenyFe
 
 const testInvitation = "invitation-secret-value"
 
-type fakeLinkCore struct{ coreapi.LinkCore }
+type fakeLinkCore struct {
+	coreapi.LinkCore
+	role *fakeLinkRole
+}
 
-func (fakeLinkCore) CreateInvitation(context.Context, coreapi.LinkInviteRequest) (coreapi.LinkInvitation, error) {
+func (c fakeLinkCore) QueryStatus(context.Context, string) (coreapi.LinkStatus, error) {
+	return c.role.peer, c.role.peerErr
+}
+
+func (fakeLinkCore) CreateInvitation(_ context.Context, r coreapi.LinkInviteRequest) (coreapi.LinkInvitation, error) {
+	if r.Address == "198.51.100.7:7443" {
+		return coreapi.LinkInvitation{}, &coreapi.LinkError{Code: coreapi.LinkCodeUnavailable}
+	}
 	return coreapi.LinkInvitation{Invitation: testInvitation}, nil
 }
 func (fakeLinkCore) ConfirmPairing(context.Context, string, string) (bool, error) { return true, nil }
@@ -57,9 +69,11 @@ func (fakeLinkCore) CloseLink(context.Context, string, string) error            
 type fakeLinkRole struct {
 	enabled bool
 	missing string
+	peer    coreapi.LinkStatus
+	peerErr error
 }
 
-func (r *fakeLinkRole) Core() (coreapi.LinkCore, error) { return fakeLinkCore{}, nil }
+func (r *fakeLinkRole) Core() (coreapi.LinkCore, error) { return fakeLinkCore{role: r}, nil }
 func (r *fakeLinkRole) Health() (bool, string)          { return r.missing == "", r.missing }
 func (r *fakeLinkRole) SetEnabled(on bool)              { r.enabled = on }
 func (r *fakeLinkRole) SetNeeded(bool)                  {}
@@ -120,6 +134,7 @@ func TestServerLinksPairGrantLockRevoke(t *testing.T) {
 	has(call(http.MethodGet, "", "", http.StatusOK), `"available":false`, "not installed", `"links":[]`)
 	role.missing = ""
 	call(http.MethodPost, "/invitations", strings.Replace(invite, "nas.example.com:7443", "0.0.0.0:7443", 1), http.StatusBadRequest)
+	has(call(http.MethodPost, "/invitations", strings.Replace(invite, "nas.example.com:7443", "198.51.100.7:7443", 1), http.StatusConflict), "cannot listen on that address")
 
 	var inv serverLinkInvitationResponse
 	if err := json.Unmarshal([]byte(call(http.MethodPost, "/invitations", invite, http.StatusCreated)), &inv); err != nil || inv.Invitation != testInvitation {
@@ -178,6 +193,86 @@ func TestServerLinksPairGrantLockRevoke(t *testing.T) {
 			t.Errorf("no audit row for %s", a)
 		}
 	}
+}
+
+// A peer reads the apps of granted projects and nothing that names an address, a value or another project.
+func TestServerLinkStatusShowsOnlyWhatWasGranted(t *testing.T) {
+	ctx := context.Background()
+	rt, users := newTestRouter(t)
+	cookie := loginTestSession(t, rt, users)
+	role := &fakeLinkRole{}
+	conn, db := installTestLinks(t, rt, role)
+	must := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	must(db.SaveProject(ctx, store.Project{ID: "proj_b", Name: "hidden-project"}))
+	for app, project := range map[string]string{"photos": "proj_a", "payroll": "proj_b", "stray": ""} {
+		must(db.SaveDesiredService(ctx, store.DesiredService{
+			Name: app, Image: "registry.internal:5000/team/" + app + ":1.4", BindAddress: "10.0.0.9",
+			Env: map[string]string{"DB_URL": "value-of-env"}, Domains: []string{app + ".lan.example"},
+		}))
+		if project != "" {
+			must(db.UpdateServiceProject(ctx, app, project))
+		}
+		must(db.UpsertConditions(ctx, applicationControllerName(app), []reconcile.Condition{
+			{Type: reconcile.ConditionTypeReady, Status: reconcile.ConditionFalse, Reason: "ProbeFailed", Message: "dial 10.0.0.9:80"},
+		}))
+		must(db.SaveDeployAttempt(ctx, store.DeployAttempt{ID: "att-" + app, ServiceName: app, Image: "x", Status: store.DeployAttemptStatusFailed, StartedAt: time.Unix(1_700_000_000, 0), Error: "dial 10.0.0.9"}))
+	}
+	pair := func(key string, grants ...store.LinkGrant) string {
+		l, _, err := conn.Service.Invite(ctx, link.Actor{Name: "root"}, "nas", "")
+		must(err)
+		must(conn.ReportEvent(ctx, l.ID, coreapi.LinkEvent{Kind: coreapi.LinkEventPairingReady, Pairing: &coreapi.LinkPairing{PeerKeyHash: strings.Repeat(key, 64)}}))
+		_, err = conn.Service.Confirm(ctx, link.Actor{Name: "root"}, l.ID, grants)
+		must(err)
+		return l.ID
+	}
+	none := pair("a")
+	st, err := conn.ReadStatus(ctx, none)
+	must(err)
+	if len(st.Apps)+len(st.Nodes) != 0 || st.ServerVersion != "" {
+		t.Fatalf("a link without grants reads %+v", st)
+	}
+	id := pair("b", store.LinkGrant{Kind: store.LinkGrantStatus, Target: "proj_a"})
+	st, err = conn.ReadStatus(ctx, id)
+	must(err)
+	want := coreapi.LinkAppStatus{Project: "a", Name: "photos", Health: "down", Version: "1.4", LastDeployAtUnix: 1_700_000_000, LastDeployResult: "failed"}
+	if len(st.Apps) != 1 || st.Apps[0] != want || len(st.Nodes) != 0 {
+		t.Fatalf("status = %+v, want only %+v", st, want)
+	}
+	must(conn.Service.SetGrants(ctx, link.Actor{Name: "root"}, id, nil))
+	if st, err = conn.ReadStatus(ctx, id); err != nil || len(st.Apps) != 0 {
+		t.Fatalf("after the grant was removed: %+v, %v", st, err)
+	}
+
+	// The other direction: what this server shows of the peer.
+	get := func(path string, want int) string {
+		t.Helper()
+		rec := serveMobile(rt, authedRequest(t, cookie, http.MethodGet, "/api/v1/server-links/"+id+path, ""))
+		if rec.Code != want {
+			t.Fatalf("GET %s = %d %s, want %d", path, rec.Code, rec.Body.String(), want)
+		}
+		return rec.Body.String()
+	}
+	must(conn.ReportEvent(ctx, id, coreapi.LinkEvent{Kind: coreapi.LinkEventConnected}))
+	if body := get("", http.StatusOK); !strings.Contains(body, `"connection":{"connected":true`) || !strings.Contains(body, `"last_seen_at"`) {
+		t.Fatalf("connection is not shown: %s", body)
+	}
+	role.peer = coreapi.LinkStatus{ServerVersion: "2.0.0", ObservedAtUnix: 1 << 60, Apps: []coreapi.LinkAppStatus{{Project: "p", Name: "x\u202ey", Health: "healthy", LastDeployAtUnix: 5}}}
+	if body := get("/status", http.StatusOK); !strings.Contains(body, `"health":"healthy"`) || strings.Contains(body, "\u202e") || strings.Contains(body, "observed_at") {
+		t.Fatalf("peer status = %s", body)
+	}
+	role.peerErr = &coreapi.LinkError{Code: coreapi.LinkCodeUnavailable, Message: "private text"}
+	if body := get("/status", http.StatusServiceUnavailable); !strings.Contains(body, errCodeLinkPeerOffline) || strings.Contains(body, "private text") {
+		t.Fatalf("offline peer = %s", body)
+	}
+	role.peerErr = &coreapi.LinkError{Code: coreapi.LinkCodeRefused}
+	get("/status", http.StatusConflict)
+	must(conn.Service.Suspend(ctx, link.Actor{Name: "root"}, id, "pause"))
+	get("/status", http.StatusConflict)
 }
 
 func TestServerLinkChangeByTokenAuditsTheToken(t *testing.T) {

@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
@@ -34,7 +35,7 @@ export function GitSourceCopyField({
           size="sm"
           variant="outline"
           onClick={() => {
-            void navigator.clipboard.writeText(value).then(() => {
+            void copyText(value, () => {
               setCopied(true)
             })
           }}

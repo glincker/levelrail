@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -33,7 +34,7 @@ export default function SiteHookCard({ name }: Readonly<{ name: string }>) {
   }
 
   function onCopy() {
-    void navigator.clipboard.writeText(shown).then(() => setCopied(true))
+    void copyText(shown, () => setCopied(true))
   }
 
   return (

@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
@@ -27,8 +28,7 @@ function FixAction({ check }: { check: TakeoverCheck }) {
         size="sm"
         variant="outline"
         onClick={() => {
-          void navigator.clipboard.writeText(value)
-          setCopied(true)
+          void copyText(value, () => setCopied(true))
         }}
       >
         {copied ? (

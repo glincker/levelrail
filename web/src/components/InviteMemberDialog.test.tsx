@@ -10,6 +10,12 @@ import connectSetupEn from '../locales/en/connectSetup.json'
 import { roleKeys, type RoleResource } from '../queries/roles'
 import { createTestQueryClient } from '@/test/testQueryClient'
 
+// The created view links to email settings; no router is mounted here.
+vi.mock('@tanstack/react-router', async (original) => ({
+  ...(await original<typeof import('@tanstack/react-router')>()),
+  Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
+}))
+
 const testI18n = i18next.createInstance()
 void testI18n.use(initReactI18next).init({
   lng: 'en',
@@ -84,6 +90,10 @@ describe('InviteMemberDialog', () => {
       email: 'a@example.com',
       role: 'viewer',
     })
+    expect(
+      await screen.findByRole('button', { name: 'Copy link' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('note')).toHaveTextContent('plain HTTP')
   })
 
   it('keeps the full role picker under Advanced', async () => {

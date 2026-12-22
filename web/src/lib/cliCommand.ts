@@ -65,11 +65,26 @@ export function usernameArg(username = ''): string {
   return `--username ${usable ? shellQuote(name) : 'YOUR_USERNAME'}`
 }
 
-// Host recovery commands, runnable as shown.
+// The server cannot know its container name, so it stays a placeholder.
+export function containerCommand(brand: ClientBrand, args: string): string {
+  const bin = brand.BinaryName || 'levelrail'
+  return `sudo docker exec CONTAINER_NAME /app/${bin} ${args}`
+}
+
+export type InstallKind = 'host' | 'container' | 'synology'
+
+export function isContainerInstall(kind?: InstallKind): boolean {
+  return kind === 'container' || kind === 'synology'
+}
+
+// Recovery commands for however the server was installed.
 export function recoveryCommand(
   brand: ClientBrand,
   args: string,
   localVM = false,
+  installKind?: InstallKind,
 ): string {
-  return hostCommand(brand, args, localVM)
+  return isContainerInstall(installKind)
+    ? containerCommand(brand, args)
+    : hostCommand(brand, args, localVM)
 }

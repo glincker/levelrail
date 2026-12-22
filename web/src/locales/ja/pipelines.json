@@ -459,5 +459,10 @@
     "save": "パイプラインを保存",
     "saved": "パイプラインを保存しました。",
     "changes_other": "{{count}} 件の変更"
+  },
+  "stepList": {
+    "copied": "リンクをコピーしました",
+    "finally": "常に実行",
+    "copyLink": "ステップ {{name}} へのリンクをコピー"
   }
 }

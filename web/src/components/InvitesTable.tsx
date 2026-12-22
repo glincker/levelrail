@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import {
   CopyGlassIcon,
@@ -15,7 +16,6 @@ import {
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { toast } from '@/components/ui/toast'
 import { RevokeInviteDialog } from './RevokeInviteDialog'
 import type { InviteResource } from '../queries/invites'
 import { formatDate } from '@/lib/formatDate'
@@ -94,9 +94,7 @@ function InviteRow({
   const [revokeOpen, setRevokeOpen] = useState(false)
 
   function copyLink(value: string) {
-    void navigator.clipboard.writeText(value).then(() => {
-      toast.add({ title: t('usersPage.invites.copied'), type: 'success' })
-    })
+    void copyText(value, undefined, { title: t('usersPage.invites.copied') })
   }
 
   return (

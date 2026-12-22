@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import {
   useEffect,
   useRef,
@@ -104,7 +105,7 @@ function CopyLine({ text, label }: Readonly<{ text: string; label: string }>) {
         size="sm"
         variant="ghost"
         onClick={() => {
-          void navigator.clipboard.writeText(text).then(() => {
+          void copyText(text, () => {
             setCopied(true)
           })
         }}

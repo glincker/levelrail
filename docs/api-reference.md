@@ -3414,6 +3414,12 @@ Routes that do not fit an existing group.
 | POST | /api/v1/server-links/{id}/suspend | AbilityRoot | handleSuspendServerLink |
 | POST | /api/v1/server-links/{id}/resume | AbilityRoot | handleResumeServerLink |
 | DELETE | /api/v1/server-links/{id} | AbilityRoot | handleRevokeServerLink |
+| GET | /api/v1/server-links/{id}/status | AbilityReadSensitive | handleGetServerLinkStatus |
+| GET | /api/v1/network-devices | AbilityRead | handleListNetworkDevices |
+| POST | /api/v1/network-devices | AbilityRoot | handleCreateNetworkDevice |
+| PUT | /api/v1/network-devices/{id} | AbilityRoot | handleUpdateNetworkDevice |
+| DELETE | /api/v1/network-devices/{id} | AbilityRoot | handleDeleteNetworkDevice |
+| GET | /api/v1/nas/snmp/history | AbilityRead | handleNASHistory |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

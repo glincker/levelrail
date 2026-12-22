@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CopyGlassIcon, SquarePenGlassIcon } from '@thesvg/ui-react'
@@ -6,7 +7,6 @@ import { useReleaseNotes } from '../queries/releaseNotes'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { CodeBlock } from '@/components/ui/code-block'
-import { toast } from '@/components/ui/toast'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export function DeployCompareCommitsCard({
@@ -32,12 +32,7 @@ export function DeployCompareCommitsCard({
   const toDigest = compare.to.image_digest
 
   const copy = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text)
-      toast.add({ title: t('releaseNotes.copied'), type: 'success' })
-    } catch {
-      toast.add({ title: t('releaseNotes.copyFailed'), type: 'error' })
-    }
+    await copyText(text, undefined, { title: t('releaseNotes.copied') })
   }
 
   return (

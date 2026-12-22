@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -101,7 +102,7 @@ export function AppQrPanel({
           type="button"
           size="sm"
           onClick={() =>
-            void navigator.clipboard.writeText(target).then(() => {
+            void copyText(target, () => {
               setCopied(true)
             })
           }
@@ -130,7 +131,7 @@ export function AppQrPanel({
             size="sm"
             variant="outline"
             onClick={() =>
-              void navigator.clipboard.writeText(
+              void copyText(
                 `${t('launch.shareText', { name: appName })} ${shareUrl}`,
               )
             }

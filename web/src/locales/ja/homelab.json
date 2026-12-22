@@ -31,7 +31,8 @@
     "server": "サーバーを追加",
     "nas": "NAS を追加",
     "share": "共有を追加",
-    "target": "バックアップ先を追加"
+    "target": "バックアップ先を追加",
+    "device": "ネットワーク機器を追加"
   },
   "problem": {
     "systemPartition": {
@@ -108,14 +109,14 @@
   },
   "noData": "データなし",
   "notLoaded": "読み込めませんでした。",
-  "demo": "デモデータ",
   "online": "オンライン",
   "offline": "オフライン",
   "kind": {
     "router": "ルーター",
     "switch": "スイッチ",
-    "accessPoint": "アクセスポイント",
-    "iot": "IoT"
+    "access_point": "アクセスポイント",
+    "iot": "IoT",
+    "other": "その他"
   },
   "noNas": "NAS はまだありません。",
   "noServers": "サーバーはまだありません。",
@@ -153,5 +154,23 @@
       "neverRan": "バックアップを実行",
       "sameDisk": "別の保存先を追加"
     }
+  },
+  "noDevices": "ネットワーク機器はまだありません。",
+  "unknown": "未確認",
+  "device": {
+    "addTitle": "ネットワーク機器を追加",
+    "editTitle": "ネットワーク機器を編集",
+    "subtitle": "Levelrail は応答の有無を確認します。スキャンは行いません。",
+    "name": "名前",
+    "address": "アドレス",
+    "addressHint": "IP アドレスまたはホスト名。:ポート は任意です。",
+    "kind": "種類",
+    "admin_url": "管理画面の URL（任意）",
+    "save": "保存",
+    "cancel": "キャンセル",
+    "remove": "削除",
+    "removeTitle": "{{name}} を削除しますか？",
+    "removeBody": "確認を停止します。機器自体には影響しません。",
+    "edit": "機器を編集"
   }
 }

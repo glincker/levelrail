@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useId, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -50,7 +51,7 @@ function CopyButton({ value }: { value: string }) {
       size="icon-sm"
       aria-label={copied ? t('www.copied') : t('www.copy', { value })}
       onClick={() => {
-        void navigator.clipboard.writeText(value).then(() => setCopied(true))
+        void copyText(value, () => setCopied(true))
       }}
     >
       {copied ? (

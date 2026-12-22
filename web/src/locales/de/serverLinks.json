@@ -1,0 +1,124 @@
+{
+  "title": "Serververknüpfungen",
+  "description": "Diesen Server mit einem anderen Levelrail-Server verbinden und festlegen, was er sehen darf.",
+  "loading": "Wird geladen",
+  "cancel": "Abbrechen",
+  "close": "Schließen",
+  "compare": "Wortfolge vergleichen",
+  "unknownPeer": "dem anderen Server",
+  "lastSeen": "Zuletzt gesehen {{at}}",
+  "stepUp": "Bestätigen Sie Ihre Identität, um die Rechte eines verknüpften Servers zu ändern.",
+  "field": {
+    "name": "Name auf diesem Server"
+  },
+  "state": {
+    "pending": "Wartet auf Bestätigung",
+    "active": "Verknüpft",
+    "suspended": "Pausiert",
+    "revoked": "Widerrufen"
+  },
+  "role": {
+    "dial": "Sie verbinden sich mit {{peer}}",
+    "listen": "{{peer}} verbindet sich mit Ihnen"
+  },
+  "confirmed": {
+    "here": {
+      "yes": "Sie haben bestätigt",
+      "no": "Sie haben nicht bestätigt"
+    },
+    "there": {
+      "yes": "Anderer Server hat bestätigt",
+      "no": "Anderer Server hat nicht bestätigt"
+    }
+  },
+  "action": {
+    "compare": "Wortfolge vergleichen",
+    "access": "Zugriff",
+    "suspend": "Pausieren",
+    "resume": "Fortsetzen",
+    "revoke": "Widerrufen",
+    "cancelInvite": "Einladung zurückziehen"
+  },
+  "actionFor": {
+    "compare": "Wortfolge für {{name}} vergleichen",
+    "access": "Zugriff für {{name}} ändern",
+    "suspend": "{{name}} pausieren",
+    "resume": "{{name}} fortsetzen",
+    "revoke": "{{name}} widerrufen"
+  },
+  "grants": {
+    "legend": "Sichtbare Projekte",
+    "hint": "Nur lesend. Nichts wird geteilt, bis Sie ein Projekt wählen.",
+    "none": "Noch keine Projekte.",
+    "loadError": "Projekte konnten nicht geladen werden.",
+    "nothing": "Keine Projekte geteilt",
+    "chip": "{{project}}: nur lesen"
+  },
+  "invite": {
+    "open": "Einladung erstellen",
+    "title": "Einladung erstellen",
+    "subtitle": "Einen Einmalcode für den anderen Server erzeugen.",
+    "copyNow": "Jetzt kopieren. Er wird nur einmal angezeigt.",
+    "defaultName": "Zweiter Server",
+    "address": "Adresse, unter der der andere Server diesen erreicht",
+    "addressHint": "Host und Port, zum Beispiel home.example.com:7443.",
+    "submit": "Erstellen",
+    "code": "Einmalige Einladung",
+    "expires": "Gültig bis {{at}}."
+  },
+  "accept": {
+    "open": "Einladung annehmen",
+    "title": "Einladung annehmen",
+    "subtitle": "Den auf dem anderen Server erzeugten Code einfügen.",
+    "defaultName": "Anderer Server",
+    "code": "Einladungscode",
+    "submit": "Annehmen"
+  },
+  "pairing": {
+    "title": "Wortfolge vergleichen",
+    "subtitle": "Beide Server müssen dieselben Wörter zeigen.",
+    "phrase": "Kopplungswortfolge",
+    "peer": "Nennt sich {{name}}, Schlüssel",
+    "matches": "Der andere Server zeigt dieselben Wörter",
+    "mismatch": "Bei Abweichung schließen und widerrufen.",
+    "waiting": "Warten, bis der andere Server die Einladung nutzt.",
+    "confirm": "Bestätigen"
+  },
+  "access": {
+    "title": "Was {{name}} sehen darf",
+    "save": "Zugriff speichern"
+  },
+  "revoke": {
+    "title": "{{name}} widerrufen?",
+    "body": "Die Verbindung wird dauerhaft getrennt. Für eine neue Verknüpfung ist eine neue Einladung nötig."
+  },
+  "withdraw": {
+    "title": "Einladung für {{name}} zurückziehen?",
+    "body": "Der Einladungscode funktioniert dann nicht mehr. Erstellen Sie zum Verknüpfen einen neuen.",
+    "keep": "Behalten"
+  },
+  "blocked": {
+    "locked": {
+      "title": "Notfallsperre ist aktiv",
+      "body": "Verknüpfungen können weiter eingeschränkt, pausiert und widerrufen werden. Neues kommt nicht hinzu."
+    },
+    "off": {
+      "title": "Verknüpfen ist ausgeschaltet",
+      "body": "Zum Erstellen oder Annehmen von Einladungen einschalten.",
+      "action": "Einstellung öffnen"
+    },
+    "missing": {
+      "title": "Verknüpfen ist nicht verfügbar",
+      "body": "Die Verknüpfungskomponente ist auf diesem Server aus oder nicht installiert."
+    },
+    "other": {
+      "title": "Verknüpfen ist derzeit nicht möglich"
+    }
+  },
+  "empty": {
+    "title": "Zwei Server in drei Schritten verknüpfen",
+    "one": "Auf einem Server eine Einladung erstellen.",
+    "two": "Auf dem anderen annehmen.",
+    "three": "Wortfolge prüfen und auf beiden bestätigen."
+  }
+}

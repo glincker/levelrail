@@ -366,5 +366,36 @@
     "detachDescription": "次回のコンテナ起動から {{model}} の環境変数は渡されなくなり、キーは失効します。",
     "detached": "モデルの接続を解除しました。",
     "detachFailed": "モデルの接続を解除できませんでした。"
+  },
+  "keyReveal": {
+    "title": "「{{name}}」の API キー",
+    "description": "このキーを今すぐコピーしてください。再表示はされません。後でローテーションして新しいキーを取得できます。",
+    "copy": "コピー",
+    "keyCopied": "API キーをコピーしました。",
+    "baseUrlCopied": "ベース URL をコピーしました。",
+    "tryIt": "試してみる",
+    "baseUrl": "OpenAI 互換のベース URL:",
+    "noHostname": "このモデルにはまだ公開ホスト名がありません。デプロイ時にドメインを設定するか、APP_PUBLIC_HOST にパブリック IP を設定すると設定不要のホスト名が使えます。",
+    "saved": "キーを保存しました"
+  },
+  "overview": {
+    "engine": "エンジン",
+    "model": "モデル",
+    "node": "ノード",
+    "compute": "コンピュート",
+    "gpu": "GPU",
+    "contextLength": "コンテキスト長",
+    "engineDefault": "エンジンの既定値",
+    "quantization": "量子化",
+    "fromModel": "モデルの設定",
+    "endpoint": "エンドポイント",
+    "copy": "コピー",
+    "copyEndpoint": "エンドポイント URL をコピー",
+    "endpointCopied": "エンドポイント URL をコピーしました。",
+    "copyCurl": "curl の例をコピー",
+    "curlCopied": "curl の例をコピーしました。",
+    "apiKeyHint": "API_KEY にはこのモデルのキーのいずれかを設定してください（キータブ）。",
+    "pending": "エンジンに到達できるようになるとエンドポイントが表示されます。",
+    "deployed": "デプロイ:"
   }
 }

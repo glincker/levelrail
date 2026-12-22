@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import {
   lazy,
   memo,
@@ -120,13 +121,9 @@ export function IacStudio({ seed }: Readonly<{ seed?: StudioSeed }>) {
     viewRefs.current[next]?.focus()
   }
   async function copyYaml() {
-    try {
-      await navigator.clipboard.writeText(yaml)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 1500)
-    } catch {
-      setCopied(false)
-    }
+    if (!(await copyText(yaml))) return
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 1500)
   }
   const debounced = useDebouncedValue(yaml, PLAN_DEBOUNCE_MS)
   const planIac = usePlanIac()

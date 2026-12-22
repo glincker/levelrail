@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { EmptyState } from '@/components/ui/empty-state'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -59,13 +60,9 @@ export function IacExportView({ result, fileName }: IacExportViewProps) {
   }
 
   async function copy() {
-    try {
-      await navigator.clipboard.writeText(text)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 1500)
-    } catch {
-      setCopied(false)
-    }
+    if (!(await copyText(text))) return
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 1500)
   }
 
   return (

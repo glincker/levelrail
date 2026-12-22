@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
@@ -139,7 +140,7 @@ export function DatabasePublicAccessCard({
     if (!connectionString) {
       return
     }
-    void navigator.clipboard.writeText(connectionString).then(() => {
+    void copyText(connectionString, () => {
       setCopied(true)
     })
   }

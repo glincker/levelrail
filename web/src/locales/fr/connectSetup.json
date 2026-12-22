@@ -65,6 +65,37 @@
         "label": "Admin",
         "caption": "Tout, y compris utilisateurs et jetons"
       }
+    },
+    "trigger": "Inviter un membre",
+    "subtitle": "Envoyez un lien d’invitation pour un nouveau compte avec le rôle choisi ci-dessous.",
+    "email": "E-mail",
+    "emailPlaceholder": "ex. : teammate@example.com",
+    "send": "Envoyer l’invitation",
+    "sending": "Envoi de l’invitation...",
+    "created": {
+      "title": "Invitation créée",
+      "copy": "Copier le lien",
+      "done": "Terminé",
+      "showFull": "Afficher le lien complet",
+      "hideFull": "Masquer le lien complet",
+      "email": "Envoyer par e-mail",
+      "share": "Partager",
+      "shareSubject": "Votre invitation",
+      "shareText": "Utilisez ce lien pour accepter votre invitation :",
+      "expires": "Expire {{when}}",
+      "expiresExact": "Expire le {{date}}",
+      "localOnly": "{{host}} est une adresse de réseau privé. Seules les personnes sur ce réseau peuvent ouvrir ce lien.",
+      "plainHttp": "Ce lien utilise HTTP sans chiffrement.",
+      "mail": {
+        "checking": "Vérification de l’envoi d’e-mail...",
+        "unknown": "Impossible de vérifier l’envoi. Partagez le lien vous-même.",
+        "notConfigured": "Aucun e-mail envoyé : l’e-mail n’est pas configuré. Partagez le lien vous-même.",
+        "queued": "L’e-mail est configuré. L’invitation à {{email}} a été transmise, envoi non confirmé.",
+        "sent": "E-mail d’invitation envoyé à {{email}}.",
+        "failed": "L’e-mail d’invitation à {{email}} a échoué. Partagez le lien vous-même.",
+        "setup": "Configurer l’e-mail",
+        "log": "Ouvrir le journal e-mail"
+      }
     }
   },
   "moveNode": {

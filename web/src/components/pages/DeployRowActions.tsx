@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -33,7 +34,7 @@ export default function DeployRowActions({
             aria-label={copied ? t('deployUrl.copied') : t('deployUrl.copy')}
             title={url}
             onClick={() => {
-              void navigator.clipboard.writeText(url).then(() => {
+              void copyText(url, () => {
                 setCopied(true)
                 setTimeout(() => setCopied(false), 1500)
               })

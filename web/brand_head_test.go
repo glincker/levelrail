@@ -1,6 +1,7 @@
 package web
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -62,7 +63,7 @@ func TestIndex_InjectsBrandHead(t *testing.T) {
 	}
 	for _, want := range []string{
 		"<title>A&lt;c&gt;me</title>",
-		`og:image" content="https://dash.example.com/apple-touch-icon.png"`,
+		`og:image" content="https://dash.example.com/og-preview.jpg"`,
 		`og:site_name" content="A&lt;c&gt;me"`,
 		`theme-color" content="#123456"`,
 		`twitter:card`,
@@ -130,7 +131,41 @@ func TestHeadOptions_ZeroValueIsUnchanged(t *testing.T) {
 	if rec.Body.String() != string(plain) {
 		t.Error("default handler output differs from zero HeadOptions")
 	}
-	if !strings.Contains(string(plain), `content="summary"`) || strings.Contains(string(plain), "canonical") {
+	if !strings.Contains(string(plain), `content="summary_large_image"`) || strings.Contains(string(plain), "canonical") {
 		t.Errorf("default head changed: %s", plain)
+	}
+}
+
+func TestIndex_LinkPreview(t *testing.T) {
+	b := &brand.Brand{Name: "Acme"}
+	get := func(path, host, configured string) string {
+		req := httptest.NewRequest(http.MethodGet, path, nil)
+		req.Host = host
+		page := injectBrandHead([]byte(shell), b, req, HeadOptions{}, func(context.Context) string { return configured })
+		return string(page)
+	}
+	for _, host := range []string{`x"><script>alert(1)</script>`, "a b", "evil.com/path", "u@evil.com", "h:99999", ""} {
+		body := get("/", host, "")
+		if strings.Contains(body, "og:image") || strings.Contains(body, "<script>") || (host != "" && strings.Contains(body, host)) {
+			t.Errorf("host %q leaked into page:\n%s", host, body)
+		}
+	}
+	for _, host := range []string{"192.168.1.238:8080", "[::1]:8080", "dash.example.com"} {
+		if body := get("/", host, ""); !strings.Contains(body, `content="http://`+host+`/og-preview.jpg"`) {
+			t.Errorf("host %q: missing image:\n%s", host, body)
+		}
+	}
+	body := get("/accept-invite", "evil.example", "https://dash.example.com/")
+	for _, want := range []string{
+		`content="https://dash.example.com/og-preview.jpg"`,
+		"<title>You&#39;re invited to Acme</title>",
+		inviteDescription,
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("missing %q:\n%s", want, body)
+		}
+	}
+	if strings.Contains(body, "evil.example") {
+		t.Errorf("request host used despite configured URL")
 	}
 }

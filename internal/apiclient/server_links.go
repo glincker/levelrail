@@ -33,6 +33,36 @@ type ServerLink struct {
 	CreatedBy        string            `json:"created_by"`
 	CreatedAt        time.Time         `json:"created_at"`
 	LastSeenAt       *time.Time        `json:"last_seen_at,omitempty"`
+	// Connection is set for an active link.
+	Connection *ServerLinkConnection `json:"connection,omitempty"`
+	// PeerNoticePending is true for a revoked link whose other server was away and is told when it returns.
+	PeerNoticePending bool `json:"peer_notice_pending,omitempty"`
+}
+
+// ServerLinkConnection is whether the other server is connected now, since when, and why not.
+type ServerLinkConnection struct {
+	Connected bool       `json:"connected"`
+	Since     *time.Time `json:"since,omitempty"`
+	Detail    string     `json:"detail,omitempty"`
+}
+
+// ServerLinkPeerApp is one app the other server shares.
+type ServerLinkPeerApp struct {
+	Project          string     `json:"project"`
+	Name             string     `json:"name"`
+	Health           string     `json:"health"`
+	Version          string     `json:"version,omitempty"`
+	LastDeployResult string     `json:"last_deploy_result,omitempty"`
+	LastDeployAt     *time.Time `json:"last_deploy_at,omitempty"`
+}
+
+// ServerLinkPeerStatus is what the other server says about itself.
+type ServerLinkPeerStatus struct {
+	LinkID        string              `json:"link_id"`
+	ServerVersion string              `json:"server_version,omitempty"`
+	ObservedAt    *time.Time          `json:"observed_at,omitempty"`
+	Apps          []ServerLinkPeerApp `json:"apps"`
+	Truncated     bool                `json:"truncated"`
 }
 
 // ServerLinks lists the links and says whether linking can run now.
@@ -97,6 +127,11 @@ func (c *Client) ListServerLinks(ctx context.Context) (ServerLinks, error) {
 // GetServerLink calls GET /api/v1/server-links/{id}.
 func (c *Client) GetServerLink(ctx context.Context, id string) (ServerLink, error) {
 	return getJSON[ServerLink](ctx, c, serverLinkPath(id, ""))
+}
+
+// GetServerLinkStatus calls GET /api/v1/server-links/{id}/status, which asks the other server.
+func (c *Client) GetServerLinkStatus(ctx context.Context, id string) (ServerLinkPeerStatus, error) {
+	return getJSON[ServerLinkPeerStatus](ctx, c, serverLinkPath(id, "status"))
 }
 
 // GetServerLinkPairing calls GET /api/v1/server-links/{id}/pairing.

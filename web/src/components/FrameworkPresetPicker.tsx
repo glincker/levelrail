@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { LiftCheck } from './ui/lift-check'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -45,10 +46,9 @@ export function FrameworkPresetPicker({
 
   const copyDockerfile = async (preset: FrameworkPreset) => {
     try {
-      await navigator.clipboard.writeText(
-        await fetchFrameworkDockerfile(preset.id),
-      )
-      toast.add({ title: t('dockerfileCopied'), type: 'success' })
+      await copyText(await fetchFrameworkDockerfile(preset.id), undefined, {
+        title: t('dockerfileCopied'),
+      })
     } catch {
       toast.add({ title: t('dockerfileFailed'), type: 'error' })
     }

@@ -369,5 +369,36 @@
     "detachDescription": "The app stops getting the env vars for {{model}} at its next container start, and its key is revoked.",
     "detached": "Model detached.",
     "detachFailed": "Could not detach the model."
+  },
+  "keyReveal": {
+    "title": "API key for “{{name}}”",
+    "description": "Copy this key now. It is not shown again; you can rotate it later to get a new one.",
+    "copy": "Copy",
+    "keyCopied": "API key copied.",
+    "baseUrlCopied": "Base URL copied.",
+    "tryIt": "Try it",
+    "baseUrl": "OpenAI-compatible base URL:",
+    "noHostname": "This model has no public hostname yet. Set a domain when deploying, or set APP_PUBLIC_HOST to a public IP for a zero-config one.",
+    "saved": "I have saved the key"
+  },
+  "overview": {
+    "engine": "Engine",
+    "model": "Model",
+    "node": "Node",
+    "compute": "Compute",
+    "gpu": "GPU",
+    "contextLength": "Context length",
+    "engineDefault": "engine default",
+    "quantization": "Quantization",
+    "fromModel": "from model",
+    "endpoint": "Endpoint",
+    "copy": "Copy",
+    "copyEndpoint": "Copy endpoint URL",
+    "endpointCopied": "endpoint URL copied.",
+    "copyCurl": "Copy curl example",
+    "curlCopied": "curl example copied.",
+    "apiKeyHint": "Set API_KEY to one of this model's keys (Keys tab).",
+    "pending": "The endpoint appears once the engine is reachable.",
+    "deployed": "Deployed"
   }
 }

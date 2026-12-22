@@ -460,5 +460,10 @@
     "saved": "Pipeline saved.",
     "changes_one": "{{count}} change",
     "changes_other": "{{count}} changes"
+  },
+  "stepList": {
+    "copied": "Link copied",
+    "finally": "finally",
+    "copyLink": "Copy link to step {{name}}"
   }
 }

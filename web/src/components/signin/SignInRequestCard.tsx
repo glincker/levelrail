@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -12,7 +13,6 @@ import {
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
 import { ApiError } from '../../lib/apiError'
 import { ipScope, isValidMatch, secondsLeft } from '../../lib/signInRequest'
@@ -93,12 +93,7 @@ function RequestDetails({ id }: { id: string }) {
             variant="ghost"
             aria-label={t('request.copyId')}
             onClick={() => {
-              void navigator.clipboard
-                .writeText(id)
-                .then(() =>
-                  toast.add({ title: t('request.copied'), type: 'success' }),
-                )
-                .catch(() => undefined)
+              void copyText(id, undefined, { title: t('request.copied') })
             }}
           >
             <CopyGlassIcon size="1.4em" aria-hidden="true" />

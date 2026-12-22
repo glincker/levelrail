@@ -1,7 +1,17 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import i18next from 'i18next'
+import { initReactI18next } from 'react-i18next'
+import pipelinesEn from '../locales/en/pipelines.json'
 import type { PipelineJob } from '../types/pipelines'
 import { PipelineStepList } from './PipelineStepList'
+
+void i18next.use(initReactI18next).init({
+  lng: 'en',
+  ns: ['pipelines'],
+  resources: { en: { pipelines: pipelinesEn } },
+  interpolation: { escapeValue: false },
+})
 
 const job: PipelineJob = {
   key: 'test',

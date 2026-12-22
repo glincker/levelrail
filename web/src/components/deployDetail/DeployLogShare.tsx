@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { CopyGlassIcon, ShareGlassIcon, XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -8,7 +9,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import { toast } from '@/components/ui/toast'
 import {
   useCreateDeployLogShare,
   useDeployLogShares,
@@ -60,9 +60,7 @@ export function DeployLogShare({
     })
   }
   const copy = () => {
-    void navigator.clipboard
-      .writeText(link)
-      .catch(() => toast.add({ title: t('share.copyFailed'), type: 'error' }))
+    void copyText(link)
   }
 
   return (

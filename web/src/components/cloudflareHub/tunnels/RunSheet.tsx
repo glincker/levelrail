@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
@@ -21,7 +22,7 @@ function Snippet({
   const { t } = useTranslation('cloudflareHub')
   const [copied, setCopied] = useState(false)
   const copy = () => {
-    void navigator.clipboard.writeText(text).then(() => setCopied(true))
+    void copyText(text, () => setCopied(true))
   }
   return (
     <section className="grid gap-1">

@@ -19,17 +19,17 @@ const SEVERITY = {
   critical: {
     Icon: CircleAlertGlassIcon,
     cls: 'text-tone-danger',
-    row: 'border-l-tone-danger bg-tone-danger/10 hover:bg-tone-danger/15',
+    row: 'bg-tone-danger/10 hover:bg-tone-danger/15',
   },
   warning: {
     Icon: TriangleAlertGlassIcon,
     cls: 'text-tone-warning',
-    row: 'border-l-tone-warning bg-tone-warning/10 hover:bg-tone-warning/15',
+    row: 'bg-tone-warning/10 hover:bg-tone-warning/15',
   },
   info: {
     Icon: InfoGlassIcon,
     cls: 'text-tone-info',
-    row: 'border-l-tone-info bg-tone-info/10 hover:bg-tone-info/15',
+    row: 'bg-tone-info/10 hover:bg-tone-info/15',
   },
 } as const satisfies Record<AttentionSeverity, unknown>
 
@@ -64,7 +64,7 @@ export function AttentionWidget() {
               <Link
                 to={hrefForTarget(i.target)}
                 className={cn(
-                  'flex items-start gap-2 rounded-md border-l-2 px-2 py-1.5 transition-colors focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none motion-reduce:transition-none',
+                  'flex items-start gap-2 rounded-md px-2 py-1.5 transition-colors focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none motion-reduce:transition-none',
                   row,
                 )}
               >

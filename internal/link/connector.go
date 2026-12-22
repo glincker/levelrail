@@ -2,6 +2,7 @@ package link
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"slices"
 	"sync"
@@ -46,6 +47,8 @@ type Connector struct {
 	syncMu   sync.Mutex
 	mu       sync.Mutex
 	pairings map[string]Pairing
+	peers    map[string]Connection
+	refusals map[string]refusalWindow
 }
 
 var (
@@ -60,16 +63,19 @@ func (c *Connector) Attach() {
 	c.Role.SetBackend(c)
 }
 
-// Tick applies the switch and drops expired pairings. Any failure leaves linking off.
+// Tick applies the switch and drops expired pairings and revoke notices. Any failure leaves linking off.
 func (c *Connector) Tick(ctx context.Context) error {
+	// Keys of a revoked link must not outlive their limit, also while linking is off.
+	expired := c.Service.ExpireNotices(ctx)
 	on, err := c.Sync(ctx)
 	if err != nil || !on {
-		return err
+		return errors.Join(expired, err)
 	}
-	return c.Service.ExpirePairings(ctx)
+	return errors.Join(expired, c.Service.ExpirePairings(ctx))
 }
 
-// Sync lets the link process run only while linking is enabled and a pending or active link exists.
+// Sync lets the link process run only while linking is enabled and a pending or active link exists, or the
+// peer of a revoked one still has to be told.
 func (c *Connector) Sync(ctx context.Context) (bool, error) {
 	c.syncMu.Lock()
 	defer c.syncMu.Unlock()
@@ -86,9 +92,13 @@ func (c *Connector) Sync(ctx context.Context) (bool, error) {
 
 func (c *Connector) needed(ctx context.Context) (bool, error) {
 	links, err := c.Service.DB.ListLinks(ctx)
-	return slices.ContainsFunc(links, func(l store.Link) bool {
+	if err != nil || slices.ContainsFunc(links, func(l store.Link) bool {
 		return l.State == store.LinkActive || l.State == store.LinkPending
-	}), err
+	}) {
+		return err == nil, err
+	}
+	notices, _, err := c.Service.pendingNotices(ctx)
+	return len(notices) > 0, err
 }
 
 // Availability reports whether links can be made and used now, or why not.
@@ -179,6 +189,7 @@ func (c *Connector) OpenLink(ctx context.Context, _ string) error {
 func (c *Connector) CloseLink(ctx context.Context, linkID, reason string) error {
 	c.mu.Lock()
 	delete(c.pairings, linkID)
+	delete(c.peers, linkID)
 	c.mu.Unlock()
 	lc, err := c.Role.Core()
 	if err == nil {

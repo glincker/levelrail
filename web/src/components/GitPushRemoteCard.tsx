@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -45,7 +46,7 @@ function CopyLine({ text, label }: { text: string; label: string }) {
         variant="outline"
         aria-label={label}
         onClick={() => {
-          void navigator.clipboard.writeText(text).then(() => {
+          void copyText(text, () => {
             setCopied(true)
           })
         }}

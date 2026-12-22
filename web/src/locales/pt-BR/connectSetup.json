@@ -65,6 +65,37 @@
         "label": "Admin",
         "caption": "Tudo, incluindo usuários e tokens"
       }
+    },
+    "trigger": "Convidar membro",
+    "subtitle": "Envie um link de convite para uma nova conta com a função escolhida abaixo.",
+    "email": "E-mail",
+    "emailPlaceholder": "ex.: teammate@example.com",
+    "send": "Enviar convite",
+    "sending": "Enviando convite...",
+    "created": {
+      "title": "Convite criado",
+      "copy": "Copiar link",
+      "done": "Concluir",
+      "showFull": "Mostrar link completo",
+      "hideFull": "Ocultar link completo",
+      "email": "Enviar por e-mail",
+      "share": "Compartilhar",
+      "shareSubject": "Seu convite",
+      "shareText": "Use este link para aceitar seu convite:",
+      "expires": "Expira {{when}}",
+      "expiresExact": "Expira em {{date}}",
+      "localOnly": "{{host}} é um endereço de rede privada. Somente quem está nessa rede pode abrir este link.",
+      "plainHttp": "Este link usa HTTP sem criptografia.",
+      "mail": {
+        "checking": "Verificando se é possível enviar e-mail...",
+        "unknown": "Não foi possível verificar o envio. Compartilhe o link você mesmo.",
+        "notConfigured": "Nenhum e-mail foi enviado: o e-mail não está configurado. Compartilhe o link você mesmo.",
+        "queued": "O e-mail está configurado. O convite para {{email}} foi repassado; envio ainda não confirmado.",
+        "sent": "E-mail de convite enviado para {{email}}.",
+        "failed": "O e-mail de convite para {{email}} falhou. Compartilhe o link você mesmo.",
+        "setup": "Configurar e-mail",
+        "log": "Abrir log de e-mail"
+      }
     }
   },
   "moveNode": {

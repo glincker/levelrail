@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -99,9 +100,7 @@ export function PreviewGatePasswordRow({
   }
 
   function copy(value: string) {
-    void navigator.clipboard.writeText(value).then(() => {
-      toast.add({ title: t('gate.copied'), type: 'success' })
-    })
+    void copyText(value, undefined, { title: t('gate.copied') })
   }
 
   function runRotate(close: () => void) {

@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { useMemo, useRef, useState } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
@@ -15,7 +16,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { CodeBlock } from '@/components/ui/code-block'
-import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
 import { inferColumnType } from '../../lib/sqlConsole/inferType'
 import type { DbCell } from '../../types/databaseViewer'
@@ -329,20 +329,9 @@ function GridCell({
           title={t('viewer.console.results.copyCell')}
           aria-label={t('viewer.console.results.copyCell')}
           onClick={() => {
-            navigator.clipboard.writeText(value).then(
-              () => {
-                toast.add({
-                  title: t('viewer.console.results.copied'),
-                  type: 'success',
-                })
-              },
-              () => {
-                toast.add({
-                  title: t('viewer.console.results.copyFailed'),
-                  type: 'error',
-                })
-              },
-            )
+            void copyText(value, undefined, {
+              title: t('viewer.console.results.copied'),
+            })
           }}
         >
           <CopyGlassIcon className="size-4" aria-hidden="true" />

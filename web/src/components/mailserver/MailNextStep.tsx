@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CopyGlassIcon, CircleCheckGlassIcon } from '@thesvg/ui-react'
@@ -31,7 +32,7 @@ export function MailNextStep({
   if (status.admin_reachable) done.push('admin')
 
   const copy = () => {
-    void navigator.clipboard?.writeText(cmd).then(() => {
+    void copyText(cmd, () => {
       setCopied(true)
       window.setTimeout(() => setCopied(false), COPY_FEEDBACK_MS)
     })

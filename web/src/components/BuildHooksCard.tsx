@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -96,11 +97,7 @@ export function BuildHooksCard({ appName }: { appName: string }) {
   }
 
   function copy(url: string) {
-    void navigator.clipboard.writeText(url).then(
-      () => toast.add({ title: t('buildHooks.toast.copied'), type: 'success' }),
-      () =>
-        toast.add({ title: t('buildHooks.toast.copyFailed'), type: 'error' }),
-    )
+    void copyText(url, undefined, { title: t('buildHooks.toast.copied') })
   }
 
   const revealedUrl = revealed?.path

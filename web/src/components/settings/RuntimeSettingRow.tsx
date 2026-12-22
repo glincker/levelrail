@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CopyGlassIcon, RotateCcwGlassIcon } from '@thesvg/ui-react'
@@ -339,7 +340,7 @@ export function RuntimeSettingRow({
               title={t('row.envCopy', { env: setting.env })}
               aria-label={t('row.envCopy', { env: setting.env })}
               onClick={() => {
-                void navigator.clipboard.writeText(setting.env)
+                void copyText(setting.env)
               }}
             >
               {setting.env}

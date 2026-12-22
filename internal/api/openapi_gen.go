@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3185 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3191 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2341,6 +2341,11 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/nas/snmp", Ability: "AbilityRead", Group: "Other", Handler: "handleListNASSNMP", Description: "Lists NAS hosts monitored over SNMPv3, never their passwords."},
 	{Method: "PUT", Path: "/api/v1/nas/snmp", Ability: "AbilityRoot", Group: "Other", Handler: "handleSaveNASSNMP", Description: "Adds or updates a host's SNMPv3 monitoring; blank passwords keep the stored ones."},
 	{Method: "GET", Path: "/api/v1/nas/snmp/health", Ability: "AbilityRead", Group: "Other", Handler: "handleNASHealth", Description: "Reads a NAS's disk, volume and temperature health now."},
+	{Method: "GET", Path: "/api/v1/nas/snmp/history", Ability: "AbilityRead", Group: "Other", Handler: "handleNASHistory", Description: "Lists the scheduled health readings of a NAS, newest first."},
+	{Method: "GET", Path: "/api/v1/network-devices", Ability: "AbilityRead", Group: "Other", Handler: "handleListNetworkDevices", Description: "Lists added network devices with their last reachability check."},
+	{Method: "POST", Path: "/api/v1/network-devices", Ability: "AbilityRoot", Group: "Other", Handler: "handleCreateNetworkDevice", Description: "Adds a network device and checks it at once."},
+	{Method: "DELETE", Path: "/api/v1/network-devices/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleDeleteNetworkDevice", Description: "Removes a network device."},
+	{Method: "PUT", Path: "/api/v1/network-devices/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleUpdateNetworkDevice", Description: "Changes a network device and checks it again."},
 	{Method: "GET", Path: "/api/v1/network-shares", Ability: "AbilityRead", Group: "Other", Handler: "handleListNetworkShares", Description: "Network shares (network_shares.go): an NFS/CIFS export mountable as a Docker local-driver volume. Same ability tiers as registry credentials just above: POST/PUT/DELETE handle a live CIFS password, test is a read-only reachability dial."},
 	{Method: "POST", Path: "/api/v1/network-shares", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleCreateNetworkShare", Description: ""},
 	{Method: "GET", Path: "/api/v1/network-shares/discover", Ability: "AbilityRoot", Group: "Other", Handler: "handleNASDiscoverPlan", Description: "Reports which private subnets a network scan would cover."},
@@ -2538,6 +2543,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/server-links/{id}/grants", Ability: "AbilityRoot", Group: "Other", Handler: "handleSetServerLinkGrants", Description: "Replaces what the other server may do here."},
 	{Method: "GET", Path: "/api/v1/server-links/{id}/pairing", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetServerLinkPairing", Description: "The phrase to compare with the other server before confirming."},
 	{Method: "POST", Path: "/api/v1/server-links/{id}/resume", Ability: "AbilityRoot", Group: "Other", Handler: "handleResumeServerLink", Description: "Allows a suspended link again, for example after a restore."},
+	{Method: "GET", Path: "/api/v1/server-links/{id}/status", Ability: "AbilityReadSensitive", Group: "Other", Handler: "handleGetServerLinkStatus", Description: "What the other server shares about itself, asked live. Information, not proof."},
 	{Method: "POST", Path: "/api/v1/server-links/{id}/suspend", Ability: "AbilityRoot", Group: "Other", Handler: "handleSuspendServerLink", Description: "Stops a link until it is resumed. No step-up, because it only removes access."},
 	{Method: "GET", Path: "/api/v1/service-map", Ability: "AbilityRead", Group: "Other", Handler: "handleGetServiceMap", Description: "App to app calls seen in stored spans, limited to apps the caller can read."},
 	{Method: "GET", Path: "/api/v1/setup/access", Ability: "AbilityRead", Group: "Other", Handler: "handleGetAccessSetup", Description: "Returns how the server is reached, what is missing and the suggested domain settings."},

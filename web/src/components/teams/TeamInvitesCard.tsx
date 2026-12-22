@@ -1,7 +1,7 @@
+import { CopyButton } from '@/components/ui/copy-button'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { CopyGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -226,21 +226,7 @@ export function TeamInvitesCard({
               text={link}
               className="flex-1 truncate text-xs"
             />
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                void navigator.clipboard
-                  .writeText(link)
-                  .then(() =>
-                    toast.add({ title: t('invites.copied'), type: 'success' }),
-                  )
-              }}
-            >
-              <CopyGlassIcon size="1.4em" aria-hidden="true" />
-              {t('invites.copy')}
-            </Button>
+            <CopyButton value={link}>{t('invites.copy')}</CopyButton>
           </div>
         )}
         {invites.length === 0 ? (

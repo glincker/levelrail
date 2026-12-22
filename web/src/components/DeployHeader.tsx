@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { Display } from '@/components/ui/typography'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
@@ -91,7 +92,7 @@ export function DeployHeader({
         : t(`deployRail.result.${outcome}`)
 
   const copyId = () => {
-    void navigator.clipboard.writeText(attempt.id).then(() => {
+    void copyText(attempt.id, () => {
       setCopied(true)
       window.setTimeout(() => {
         setCopied(false)

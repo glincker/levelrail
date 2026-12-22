@@ -1,5 +1,6 @@
 // id: dfa336b2c0e9
 
+import { copyText } from '@/lib/clipboard'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -394,7 +395,7 @@ function CopyRow({ label, value }: Readonly<{ label: string; value: string }>) {
           size="icon-sm"
           aria-label={t('webhook.copy', { what: label })}
           onClick={() => {
-            void navigator.clipboard.writeText(value).then(() => {
+            void copyText(value, () => {
               setCopied(true)
               window.setTimeout(() => {
                 setCopied(false)

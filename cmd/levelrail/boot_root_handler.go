@@ -524,8 +524,20 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		wh.SetAfterBuildFinish(rt.AfterBuildFinish)
 	}
 	apiChain := rt.Handler()
-	shell := rt.WithHSTS(rt.DashboardAuthGate(apiChain, web.Handler(b)))
+	shell := rt.WithHSTS(rt.DashboardAuthGate(apiChain, web.HandlerWithPublicURL(b, previewURL(db))))
 	return api.IngressHopMiddleware(rt.StatusHostHandler(modelGateway.Middleware(composeMux(apiChain, webhookHandler, shell)))), rt
+}
+
+// previewURL reads the saved dashboard URL live, then the env override; never a guessed address.
+func previewURL(db *store.DB) web.PublicURLFunc {
+	return func(ctx context.Context) string {
+		if db != nil {
+			if u, err := db.GetDashboardURL(ctx); err == nil && u != "" {
+				return u
+			}
+		}
+		return os.Getenv("APP_DASHBOARD_URL")
+	}
 }
 
 // Registers /healthz explicitly: otherwise it falls through to the SPA and probers get HTML instead of JSON.

@@ -535,6 +535,7 @@
         "assets": "Ресурсы",
         "networkShares": "Сетевые ресурсы",
         "homelab": "Homelab",
+        "serverLinks": "Связи серверов",
         "nas": "NAS",
         "domains": "Домены",
         "dns": "DNS",
@@ -693,6 +694,7 @@
       "registry-credentials": "Учетные данные",
       "network-shares": "Сетевые ресурсы",
       "homelab": "Homelab",
+      "server-links": "Связи серверов",
       "nas": "NAS",
       "node-providers": "Облачные провайдеры",
       "iam-policies": "Политики IAM",
@@ -1995,5 +1997,9 @@
     "confirm": "Удалить бюджет",
     "pending": "Удаление",
     "done": "Бюджет удалён."
+  },
+  "clipboard": {
+    "copied": "Скопировано",
+    "failed": "Не удалось скопировать. Выделите текст ниже."
   }
 }

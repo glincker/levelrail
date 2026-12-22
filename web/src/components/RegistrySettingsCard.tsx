@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import {
   CheckGlassIcon,
@@ -118,7 +119,7 @@ export function RegistrySettingsCard({
     if (!revealedPassword) {
       return
     }
-    void navigator.clipboard.writeText(revealedPassword).then(() => {
+    void copyText(revealedPassword, () => {
       setCopied(true)
     })
   }

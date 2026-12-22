@@ -28,8 +28,13 @@ const (
 	errCodeLinkInvitation     = "link_invitation_refused"
 )
 
-// SetServerLinks installs linking. Without it the routes answer that linking is unavailable.
-func (rt *Router) SetServerLinks(c *link.Connector) { rt.serverLinks = c }
+// SetServerLinks installs linking and what a peer may read. Without it the routes answer that linking is unavailable.
+func (rt *Router) SetServerLinks(c *link.Connector) {
+	if c != nil && c.Status == nil {
+		c.Status = peerStatusSource(c.Service.DB)
+	}
+	rt.serverLinks = c
+}
 
 // syncServerLinks applies a changed emergency lock to the link process now instead of at the next tick.
 func (rt *Router) syncServerLinks(ctx context.Context) {
@@ -64,6 +69,10 @@ type serverLinkResource struct {
 	CreatedBy        string            `json:"created_by"`
 	CreatedAt        time.Time         `json:"created_at"`
 	LastSeenAt       *time.Time        `json:"last_seen_at,omitempty"`
+	// Connection is set for an active link.
+	Connection *serverLinkConnection `json:"connection,omitempty"`
+	// PeerNoticePending is true for a revoked link whose other server was away and is told when it returns.
+	PeerNoticePending bool `json:"peer_notice_pending,omitempty"`
 }
 
 type serverLinksResponse struct {
@@ -147,6 +156,17 @@ func (rt *Router) serverLinkResource(ctx context.Context, l store.Link) (serverL
 	}
 	if l.State == store.LinkPending {
 		out.PairingExpiresAt = linkTimePtr(l.PairExpiresAt)
+	}
+	switch l.State {
+	case store.LinkActive:
+		c := rt.serverLinks.Connection(l.ID)
+		out.Connection = &serverLinkConnection{Connected: c.Connected, Since: linkTimePtr(c.Since), Detail: c.Detail}
+	case store.LinkRevoked:
+		waiting, err := rt.serverLinks.Service.NoticePending(ctx, l.ID)
+		if err != nil {
+			return out, err
+		}
+		out.PeerNoticePending = waiting
 	}
 	grants, err := rt.serverLinks.Service.DB.ListLinkGrants(ctx, l.ID)
 	if err != nil {
@@ -368,6 +388,12 @@ func (rt *Router) handleInviteServerLink(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	l, code, err := rt.serverLinks.Service.Invite(r.Context(), actor, req.Name, req.Address)
+	var ce *coreapi.LinkError
+	if errors.As(err, &ce) && ce.Code == coreapi.LinkCodeUnavailable {
+		// No other server is involved yet, so the general text would send the admin the wrong way.
+		writeCodedError(w, http.StatusConflict, errCodeLinkingUnavailable, "this server cannot listen on that address; use an address that belongs to this server and a free port")
+		return
+	}
 	if err != nil {
 		rt.writeLinkError(w, "create link invitation", err)
 		return

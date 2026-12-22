@@ -14,16 +14,16 @@ import { StatusShape } from '../kit/StatusShape'
 import { NasChassis, VolumeGauges } from '../nas/NasChassis'
 import { LEVEL_STATE, type NasLevel } from '../nas/nasModel'
 import {
+  deviceLevel,
   deviceProblems,
   nasProblems,
   nasUnitLevel,
   nodeLevel,
   nodeProblems,
-  type DeviceKind,
   type NasUnit,
-  type NetworkDevice,
 } from './homelabModel'
-import { ProblemLines } from './ProblemLines'
+import { fixClass, ProblemLines } from './ProblemLines'
+import type { DeviceKind, NetworkDevice } from '../../queries/networkDevices'
 
 const NAME_LINK =
   'rounded-sm text-sm font-semibold wrap-anywhere outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring'
@@ -208,11 +208,15 @@ export function NasBox({
 const GEAR_ICON: Record<DeviceKind, typeof RouterGlassIcon> = {
   router: RouterGlassIcon,
   switch: NetworkGlassIcon,
-  accessPoint: WifiHighGlassIcon,
+  access_point: WifiHighGlassIcon,
   iot: SensorNodeGlassIcon,
+  other: NetworkGlassIcon,
 }
 
-export function GearUnit({ device }: Readonly<{ device: NetworkDevice }>) {
+export function GearUnit({
+  device,
+  onEdit,
+}: Readonly<{ device: NetworkDevice; onEdit: () => void }>) {
   const { t } = useTranslation('homelab')
   const problems = deviceProblems(device)
   const troubled = problems.length > 0
@@ -228,12 +232,40 @@ export function GearUnit({ device }: Readonly<{ device: NetworkDevice }>) {
       <div className="flex items-center gap-2">
         <Icon aria-hidden="true" className="size-5 shrink-0" />
         <div className="min-w-0 flex-1">
-          <h3 className="text-sm font-semibold wrap-anywhere">{device.name}</h3>
-          <p className="font-mono text-xs text-muted-foreground">{device.ip}</p>
+          <h3 className="leading-5">
+            <button
+              type="button"
+              onClick={onEdit}
+              className={cn(NAME_LINK, 'text-left')}
+            >
+              {device.name}
+            </button>
+          </h3>
+          <p className="font-mono text-xs break-all text-muted-foreground">
+            {device.address}
+          </p>
         </div>
-        {troubled ? null : <Status level="ok" label={t('online')} />}
+        {troubled ? null : (
+          <Status level={deviceLevel(device)} label={t(device.status)} />
+        )}
       </div>
-      <ProblemLines problems={problems} className={BESIDE} />
+      <ProblemLines
+        problems={problems}
+        className={BESIDE}
+        action={
+          device.admin_url
+            ? undefined
+            : () => (
+                <button
+                  type="button"
+                  onClick={onEdit}
+                  className={fixClass('warning')}
+                >
+                  {t('device.edit')}
+                </button>
+              )
+        }
+      />
     </li>
   )
 }

@@ -36,18 +36,17 @@ func (c *Connector) LinkStart(ctx context.Context) (api.LinkStart, error) {
 	}
 	var out api.LinkStart
 	for _, l := range links {
-		live := l.State == store.LinkActive || (l.State == store.LinkPending && c.Service.now().Before(l.PairExpiresAt))
+		live := l.State == store.LinkPending && c.Service.now().Before(l.PairExpiresAt)
+		live = live || l.State == store.LinkActive || slices.ContainsFunc(states, func(s State) bool { return s.LinkID == l.ID })
 		if live && l.Role == store.LinkRoleListen && l.Address != "" && !slices.Contains(out.ListenAddresses, l.Address) {
 			out.ListenAddresses = append(out.ListenAddresses, l.Address)
 		}
 	}
 	for _, s := range states {
-		phase := api.LinkPhaseActive
-		if s.Pending {
-			phase = api.LinkPhasePending
-		}
-		out.Links = append(out.Links, api.LinkState{LinkID: s.LinkID, State: s.Blob, Version: s.Version, Phase: phase})
+		out.Links = append(out.Links, api.LinkState{LinkID: s.LinkID, State: s.Blob, Version: s.Version, Phase: s.Phase})
 	}
+	// A fresh process has no session yet.
+	c.forgetPeers()
 	return out, nil
 }
 
@@ -76,7 +75,15 @@ func (c *Connector) ReadStatus(ctx context.Context, linkID string) (api.LinkStat
 	if err != nil {
 		return api.LinkStatus{}, hostError(err)
 	}
-	return c.Status(ctx, dec.Projects)
+	st, err := c.Status(ctx, dec.Projects)
+	if err != nil {
+		return api.LinkStatus{}, err
+	}
+	// Reading takes time, so access that was removed meanwhile must not leave this server.
+	if err := c.Service.recheckStatus(ctx, linkID, dec); err != nil {
+		return api.LinkStatus{}, hostError(err)
+	}
+	return st, nil
 }
 
 // RequestDeploy decides on a peer's deploy, checks it again right before execution and starts it.
@@ -113,7 +120,7 @@ func refusedDeploy(err error) (api.LinkDeployResult, error) {
 	return api.LinkDeployResult{}, hostError(err)
 }
 
-// ReportEvent applies the events that change a stored link. Every other kind is information only.
+// ReportEvent applies the events that change a stored link or its connection. Every other kind is information only.
 func (c *Connector) ReportEvent(ctx context.Context, linkID string, e api.LinkEvent) error {
 	switch e.Kind {
 	case api.LinkEventPairingReady:
@@ -125,6 +132,10 @@ func (c *Connector) ReportEvent(ctx context.Context, linkID string, e api.LinkEv
 			return hostError(err)
 		}
 		c.remember(linkID, *e.Pairing)
+	case api.LinkEventConnected, api.LinkEventDisconnected, api.LinkEventRequestRefused:
+		return c.notePeer(ctx, linkID, e)
+	case api.LinkEventPeerNotified:
+		return hostError(c.Service.PeerNotified(ctx, linkID))
 	case api.LinkEventActive:
 		return hostError(c.Service.PeerConfirmed(ctx, linkID))
 	case api.LinkEventPairingFailed:

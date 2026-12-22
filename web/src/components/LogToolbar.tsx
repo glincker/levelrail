@@ -37,8 +37,8 @@ export function LogToolbar({
   shown: number
   total: number
   /** Copies the user's text selection, or the visible lines when none. */
-  onCopySelection: () => Promise<void>
-  onCopyAll: () => Promise<void>
+  onCopySelection: () => Promise<boolean | void>
+  onCopyAll: () => Promise<boolean | void>
   onDownload: () => void
   onJumpToError: () => void
   wrap: boolean
@@ -49,7 +49,8 @@ export function LogToolbar({
   const [copied, setCopied] = useState<'selection' | 'all' | null>(null)
 
   const handleCopy = async (kind: 'selection' | 'all') => {
-    await (kind === 'selection' ? onCopySelection() : onCopyAll())
+    const ok = await (kind === 'selection' ? onCopySelection() : onCopyAll())
+    if (ok === false) return
     setCopied(kind)
     window.setTimeout(() => {
       setCopied(null)

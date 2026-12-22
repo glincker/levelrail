@@ -31,7 +31,8 @@
     "server": "Add server",
     "nas": "Add NAS",
     "share": "Add share",
-    "target": "Add backup target"
+    "target": "Add backup target",
+    "device": "Add network device"
   },
   "problem": {
     "systemPartition": {
@@ -108,14 +109,14 @@
   },
   "noData": "No data",
   "notLoaded": "Could not load this.",
-  "demo": "Demo data",
   "online": "Online",
   "offline": "Offline",
   "kind": {
     "router": "Router",
     "switch": "Switch",
-    "accessPoint": "Access point",
-    "iot": "IoT"
+    "access_point": "Access point",
+    "iot": "IoT",
+    "other": "Other"
   },
   "noNas": "No NAS yet.",
   "noServers": "No servers yet.",
@@ -153,5 +154,23 @@
       "neverRan": "Run backups",
       "sameDisk": "Add another target"
     }
+  },
+  "noDevices": "No network devices yet.",
+  "unknown": "Not checked yet",
+  "device": {
+    "addTitle": "Add network device",
+    "editTitle": "Edit network device",
+    "subtitle": "Levelrail checks that it answers. Nothing is scanned.",
+    "name": "Name",
+    "address": "Address",
+    "addressHint": "IP address or host name, with an optional :port.",
+    "kind": "Type",
+    "admin_url": "Admin page URL (optional)",
+    "save": "Save",
+    "cancel": "Cancel",
+    "remove": "Remove",
+    "removeTitle": "Remove {{name}}?",
+    "removeBody": "It is no longer checked. The device itself is not touched.",
+    "edit": "Edit device"
   }
 }

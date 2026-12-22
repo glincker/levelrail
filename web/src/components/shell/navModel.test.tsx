@@ -7,7 +7,6 @@ import {
   GLOBAL_NAV_GROUPS,
   activeAppSection,
   allGlobalItems,
-  defaultGroupOpen,
   isGlobalItemActive,
   isItemDisclosed,
   isSingleItemGroup,
@@ -23,6 +22,7 @@ const EXPECTED_GLOBAL = [
   '/launch',
   '/',
   '/homelab',
+  '/server-links',
   '/hubs',
   '/hubs/cloudflare',
   '/status',
@@ -205,12 +205,6 @@ describe('global nav model', () => {
     for (const g of GLOBAL_NAV_GROUPS) {
       expect(g.items.length, g.id).toBeLessThanOrEqual(6)
     }
-  })
-
-  it('opens every group on tall viewports and only the active one on short ones', () => {
-    expect(defaultGroupOpen(900, false)).toBe(true)
-    expect(defaultGroupOpen(800, false)).toBe(false)
-    expect(defaultGroupOpen(800, true)).toBe(true)
   })
 
   it('aggregates domain and DNS attention onto Domains', () => {

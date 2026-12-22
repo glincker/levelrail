@@ -31,7 +31,8 @@
     "server": "Ajouter un serveur",
     "nas": "Ajouter un NAS",
     "share": "Ajouter un partage",
-    "target": "Ajouter une cible de sauvegarde"
+    "target": "Ajouter une cible de sauvegarde",
+    "device": "Ajouter un appareil réseau"
   },
   "problem": {
     "systemPartition": {
@@ -108,14 +109,14 @@
   },
   "noData": "Aucune donnée",
   "notLoaded": "Chargement impossible.",
-  "demo": "Données de démonstration",
   "online": "En ligne",
   "offline": "Hors ligne",
   "kind": {
     "router": "Routeur",
     "switch": "Commutateur",
-    "accessPoint": "Point d'accès",
-    "iot": "IoT"
+    "access_point": "Point d'accès",
+    "iot": "IoT",
+    "other": "Autre"
   },
   "noNas": "Aucun NAS pour le moment.",
   "noServers": "Aucun serveur pour le moment.",
@@ -153,5 +154,23 @@
       "neverRan": "Lancer les sauvegardes",
       "sameDisk": "Ajouter une autre cible"
     }
+  },
+  "noDevices": "Aucun appareil réseau pour le moment.",
+  "unknown": "Pas encore vérifié",
+  "device": {
+    "addTitle": "Ajouter un appareil réseau",
+    "editTitle": "Modifier l'appareil réseau",
+    "subtitle": "Levelrail vérifie qu'il répond. Rien n'est scanné.",
+    "name": "Nom",
+    "address": "Adresse",
+    "addressHint": "Adresse IP ou nom d'hôte, avec :port facultatif.",
+    "kind": "Type",
+    "admin_url": "URL d'administration (facultatif)",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "remove": "Retirer",
+    "removeTitle": "Retirer {{name}} ?",
+    "removeBody": "Il ne sera plus vérifié. L'appareil lui-même n'est pas modifié.",
+    "edit": "Modifier l'appareil"
   }
 }

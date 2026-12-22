@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useTranslation } from 'react-i18next'
@@ -22,7 +23,6 @@ import { LogStepHeader } from './LogStepHeader'
 import { useLogSteps } from '../hooks/useLogSteps'
 import { firstFailureLine } from '../lib/logSteps'
 import type { LineRange } from '../lib/logPermalink'
-import { toast } from './ui/toast'
 import { LogToolbar } from './LogToolbar'
 import { LogLevelStrip } from './LogLevelStrip'
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
@@ -305,21 +305,18 @@ export function LogTerminal({
           }
         : { start: line, end: line }
     setRange(next)
-    void navigator.clipboard.writeText(lineLink(next)).then(
-      () => toast.add({ title: tc('logs.step.linkCopied') }),
-      () => toast.add({ title: tc('logs.step.copyFailed'), type: 'error' }),
-    )
+    void copyText(lineLink(next), undefined, {
+      title: tc('logs.step.linkCopied'),
+    })
   }
 
   const handleCopyAll = useCallback(
-    () => navigator.clipboard.writeText(logLinesToText(lines)),
+    () => copyText(logLinesToText(lines)),
     [lines],
   )
   const handleCopySelection = useCallback(
     () =>
-      navigator.clipboard.writeText(
-        readLogSelection(parentRef.current) || logLinesToText(lines),
-      ),
+      copyText(readLogSelection(parentRef.current) || logLinesToText(lines)),
     [lines],
   )
   const handleDownload = useCallback(() => {

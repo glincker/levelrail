@@ -379,6 +379,17 @@ export const NAV_REGISTRY: readonly NavRegistryEntry[] = [
     sidebar: true,
   },
   {
+    id: 'server-links',
+    path: '/server-links',
+    area: 'infrastructure',
+    titleKey: 'shell.nav.server-links',
+    icon: 'Share2',
+    helpPath: null,
+    gated: null,
+    palette: true,
+    sidebar: true,
+  },
+  {
     id: 'fleet-map',
     path: '/map',
     area: 'infrastructure',

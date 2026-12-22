@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/url"
+	"strconv"
 )
 
 const nasSNMPPath = "/api/v1/nas/snmp"
@@ -94,4 +95,26 @@ func (c *Client) DeleteNASSNMP(ctx context.Context, host string) error {
 // GetNASHealth calls GET /api/v1/nas/snmp/health.
 func (c *Client) GetNASHealth(ctx context.Context, host string) (NASHealth, error) {
 	return getJSON[NASHealth](ctx, c, nasSNMPPath+"/health?host="+url.QueryEscape(host))
+}
+
+// NASHealthSample is one scheduled reading of a NAS.
+type NASHealthSample struct {
+	CheckedAt            string   `json:"checked_at"`
+	Reachable            bool     `json:"reachable"`
+	Status               string   `json:"status"`
+	Problems             []string `json:"problems"`
+	MaxDiskTempC         int      `json:"max_disk_temp_c,omitempty"`
+	MaxVolumeUsedPercent int      `json:"max_volume_used_percent,omitempty"`
+}
+
+// GetNASHistory calls GET /api/v1/nas/snmp/history; limit 0 uses the server default.
+func (c *Client) GetNASHistory(ctx context.Context, host string, limit int) ([]NASHealthSample, error) {
+	path := nasSNMPPath + "/history?host=" + url.QueryEscape(host)
+	if limit > 0 {
+		path += "&limit=" + strconv.Itoa(limit)
+	}
+	out, err := getJSON[struct {
+		Samples []NASHealthSample `json:"samples"`
+	}](ctx, c, path)
+	return out.Samples, err
 }

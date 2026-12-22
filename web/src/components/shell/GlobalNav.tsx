@@ -38,7 +38,6 @@ import { cn } from '@/lib/utils'
 import {
   activeGlobalItemId,
   chordFor,
-  defaultGroupOpen,
   isGlobalItemActive,
   isItemDisclosed,
   isSingleItemGroup,
@@ -46,6 +45,7 @@ import {
   linkTarget,
   pinnedGlobalItems,
   resolveOpen,
+  revealClippedTitle,
   visibleGlobalFooter,
   visibleGlobalGroups,
   type GlobalNavGroup,
@@ -164,7 +164,7 @@ function LockedNavLinkItem({
           />
         }
         tooltip={label}
-        title={label}
+        onPointerEnter={revealClippedTitle}
         className={cn(NAV_ROW_CLASS, 'text-sidebar-foreground/75')}
         data-locked="true"
       >
@@ -230,7 +230,7 @@ function NavLinkItem({
         }
         isActive={active}
         className={NAV_ROW_CLASS}
-        title={label}
+        onPointerEnter={revealClippedTitle}
         tooltip={{
           children: (
             <span className="flex flex-col gap-0.5">
@@ -329,36 +329,29 @@ export function GlobalNav() {
     onToggle: toggle,
   })
 
-  // Decided once on mount so navigating never flips a group the user did not touch.
-  const [initialOpen] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(
-      groups.map((gr) => {
-        const active = gr.items.some((i) => isGlobalItemActive(pathname, i))
-        return [
-          gr.id,
-          gr.id === MORE_ID
-            ? active
-            : defaultGroupOpen(window.innerHeight, active),
-        ]
-      }),
+  // Every section starts open; only the overflow "More" group starts closed.
+  const [moreActiveOnMount] = useState(() =>
+    groups.some(
+      (gr) =>
+        gr.id === MORE_ID &&
+        gr.items.some((i) => isGlobalItemActive(pathname, i)),
     ),
   )
 
-  // Reveal the current page by opening its group, and keep it open.
+  // Reveal the current page when it sits under "More"; a section the user closed stays closed.
   useEffect(() => {
-    for (const gr of groups) {
-      const active = gr.items.some((i) => isGlobalItemActive(pathname, i))
-      if (active && stored[gr.id] !== true && !(initialOpen[gr.id] ?? false)) {
-        setOpen(gr.id, true)
-      }
+    const more = groups.find((gr) => gr.id === MORE_ID)
+    const active = more?.items.some((i) => isGlobalItemActive(pathname, i))
+    if (active && stored[MORE_ID] !== true && !moreActiveOnMount) {
+      setOpen(MORE_ID, true)
     }
-  }, [pathname, groups, stored, initialOpen, setOpen])
+  }, [pathname, groups, stored, moreActiveOnMount, setOpen])
 
   return (
     <div className="flex max-h-full min-h-0 flex-col">
       <div
         data-sidebar-scroll=""
-        className="nav-scroll flex min-h-0 flex-col gap-0 overflow-x-hidden overflow-y-auto p-2 pt-0 group-data-[collapsible=icon]:items-center"
+        className="nav-scroll flex min-h-0 flex-col gap-0 overflow-x-hidden overflow-y-auto overscroll-contain p-2 pt-0 group-data-[collapsible=icon]:items-center"
       >
         {pinned.length > 0 ? (
           <CollapsibleSection
@@ -451,7 +444,7 @@ export function GlobalNav() {
               open={resolveOpen(
                 stored,
                 group.id,
-                initialOpen[group.id] ?? group.id !== MORE_ID,
+                group.id !== MORE_ID || moreActiveOnMount,
               )}
               onOpenChange={(open) => setOpen(group.id, open)}
               header={t(`shell.navGroup.${group.id}`, {

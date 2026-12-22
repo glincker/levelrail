@@ -32,6 +32,8 @@ type SetupLinkInput struct {
 	Cert          CertState
 	DashboardPort string
 	SetupPath     string // "/login#setup=<token>" or empty
+	ListenHost    string // host part of the dashboard listen address
+	LANHost       string // container on all interfaces: LAN address or a placeholder
 }
 
 // SetupLink is the best dashboard URL plus why it is not HTTPS and the one
@@ -53,6 +55,9 @@ func sslipName(ip string) string {
 }
 
 func chooseSetupLink(in SetupLinkInput) SetupLink {
+	if link, ok := boundSetupLink(in); ok {
+		return link
+	}
 	name := sslipName(in.PublicIP)
 	if name == "" {
 		return SetupLink{
@@ -96,6 +101,79 @@ func chooseSetupLink(in SetupLinkInput) SetupLink {
 func ingressOwnsWebPorts() bool {
 	return portOf(os.Getenv("APP_INGRESS_HTTP_ADDR"), "80") == "80" &&
 		portOf(os.Getenv("APP_INGRESS_HTTPS_ADDR"), "443") == "443"
+}
+
+// boundSetupLink is the link when the listen address itself says where the dashboard answers.
+func boundSetupLink(in SetupLinkInput) (SetupLink, bool) {
+	at := func(host string) string { return "http://" + net.JoinHostPort(host, in.DashboardPort) + in.SetupPath }
+	ip, err := netip.ParseAddr(in.ListenHost)
+	local := strings.EqualFold(in.ListenHost, "localhost")
+	// A hostname bind is used as is: it is where the operator chose to listen.
+	concrete := err == nil && !ip.IsUnspecified() && !ip.IsLoopback() ||
+		err != nil && in.ListenHost != "" && !local
+	switch {
+	case concrete && ip.IsPrivate():
+		return SetupLink{URL: at(in.ListenHost)}, true
+	case in.Cert == CertReady:
+		return SetupLink{}, false
+	case (local || ip.IsLoopback()) && !in.Coexist:
+		return SetupLink{
+			URL:     at("127.0.0.1"),
+			Reason:  "the dashboard listens on loopback only",
+			Command: "ssh -L " + in.DashboardPort + ":127.0.0.1:" + in.DashboardPort + " <user>@<server-ip>",
+		}, true
+	case concrete:
+		return SetupLink{URL: at(in.ListenHost)}, true
+	case in.LANHost != "":
+		return SetupLink{URL: at(in.LANHost)}, true
+	}
+	return SetupLink{}, false
+}
+
+const serverAddressPlaceholder = "<server-address>"
+
+// containerLANHost trusts the default route only with host networking, which
+// docker0 reveals; a bridged container sees only its own private address.
+func containerLANHost() string {
+	if _, err := net.InterfaceByName("docker0"); err != nil {
+		return serverAddressPlaceholder
+	}
+	// A UDP connect sends nothing; it only picks the outbound source address.
+	conn, err := (&net.Dialer{}).DialContext(context.Background(), "udp4", "192.0.2.1:9")
+	if err != nil {
+		return serverAddressPlaceholder
+	}
+	defer func() { _ = conn.Close() }()
+	if a, ok := conn.LocalAddr().(*net.UDPAddr); ok && a.IP.IsPrivate() {
+		return a.IP.String()
+	}
+	return serverAddressPlaceholder
+}
+
+// hostLinkInput gathers what chooseSetupLink needs for the dashboard listening on addr.
+func hostLinkInput(ctx context.Context, db *store.DB, addr, setupPath string) SetupLinkInput {
+	in := SetupLinkInput{DashboardPort: listenPort(addr), SetupPath: setupPath, ListenHost: listenHost(addr)}
+	ip, err := netip.ParseAddr(in.ListenHost)
+	if err == nil && ip.IsPrivate() {
+		return in
+	}
+	in.PublicIP = publicHost()
+	in.IngressOwns = ingressOwnsWebPorts()
+	in.Coexist = !in.IngressOwns
+	in.Cert = probeCertState(ctx, db, sslipName(in.PublicIP))
+	allInterfaces := in.ListenHost == "" || (err == nil && ip.IsUnspecified())
+	if allInterfaces && os.Getenv("APP_PUBLIC_HOST") == "" && runningInContainer() {
+		in.LANHost = containerLANHost()
+	}
+	return in
+}
+
+func listenHost(addr string) string {
+	host, _, err := net.SplitHostPort(addr)
+	if err != nil {
+		return ""
+	}
+	return host
 }
 
 func portOf(addr, def string) string {

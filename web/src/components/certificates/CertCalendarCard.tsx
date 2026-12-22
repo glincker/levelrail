@@ -1,11 +1,8 @@
+import { CopyButton } from '@/components/ui/copy-button'
 import { useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import {
-  CalendarClockGlassIcon,
-  CopyGlassIcon,
-  TrashGlassIcon,
-} from '@thesvg/ui-react'
+import { CalendarClockGlassIcon, TrashGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -126,17 +123,7 @@ function NewFeed() {
                 e.target.select()
               }}
             />
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                void navigator.clipboard.writeText(feedUrl(made.path))
-              }}
-            >
-              <CopyGlassIcon size="1em" />
-              {t('feed.copy')}
-            </Button>
+            <CopyButton value={feedUrl(made.path)}>{t('feed.copy')}</CopyButton>
           </div>
         </div>
       ) : null}

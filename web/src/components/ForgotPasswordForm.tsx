@@ -6,7 +6,12 @@ import { useForgotPassword } from '../queries/passwordReset'
 import { brandQueryOptions } from '../queries/brand'
 import { loginOptionsQueryOptions } from '../queries/signIn'
 import { CopyLine } from './LockedOutDialog'
-import { recoveryCommand, usernameArg } from '../lib/cliCommand'
+import {
+  isContainerInstall,
+  recoveryCommand,
+  usernameArg,
+} from '../lib/cliCommand'
+import { ContainerNameHint } from './ContainerNameHint'
 import { getLastUsername } from '../lib/authStore'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
@@ -17,7 +22,9 @@ import { Alert, AlertDescription, AlertTitle } from './ui/alert'
 function OtherWaysIn({ username }: { username: string }) {
   const { t } = useTranslation('signIn')
   const brand = useQuery(brandQueryOptions())
-  const localVM = useQuery(loginOptionsQueryOptions()).data?.local_vm === true
+  const options = useQuery(loginOptionsQueryOptions()).data
+  const localVM = options?.local_vm === true
+  const installKind = options?.install_kind
   return (
     <div className="space-y-2 text-sm text-muted-foreground">
       <p>{t('forgot.otherWaysAdmin')}</p>
@@ -27,8 +34,10 @@ function OtherWaysIn({ username }: { username: string }) {
           brand.data ?? {},
           `recover-admin ${usernameArg(username)}`,
           localVM,
+          installKind,
         )}
       />
+      {isContainerInstall(installKind) ? <ContainerNameHint /> : null}
       <p>{t('forgot.resetTwoFactor')}</p>
     </div>
   )

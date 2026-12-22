@@ -10,6 +10,7 @@ import { previewGateRead } from './previewGateFixtures'
 import { hubRead } from './hubFixtures'
 import { serverTrendRead } from './serverTrendFixtures'
 import { nasRead } from './nasFixtures'
+import { serverLinksRead } from './serverLinksFixtures'
 
 export const AREA_READS: AreaRead[] = [
   systemRead,
@@ -21,6 +22,7 @@ export const AREA_READS: AreaRead[] = [
   hubRead,
   serverTrendRead,
   nasRead,
+  serverLinksRead,
 ]
 
 export function areaRead(data: ScenarioData, url: URL): unknown {

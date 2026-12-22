@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { CopyGlassIcon, PauseGlassIcon, PlayGlassIcon } from '@thesvg/ui-react'
 import { useCallback } from 'react'
 import { Button } from '@/components/ui/button'
@@ -24,7 +25,7 @@ export function StageLogPanel({
   const url = buildStageLogUrl(appName, deployId, stage)
   const { lines, isPaused, pause, resume, connectionState } = useLogStream(url)
   const copy = useCallback(() => {
-    void navigator.clipboard.writeText(logLinesToText(lines))
+    void copyText(logLinesToText(lines))
   }, [lines])
   const stageName = t(`buildStages.stage.${stage}`)
   return (

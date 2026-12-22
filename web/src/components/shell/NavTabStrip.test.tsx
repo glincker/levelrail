@@ -113,6 +113,7 @@ describe('NavTabStrip', () => {
     expect(labels()).toEqual([
       'Servers',
       'Homelab',
+      'Server links',
       'Kubernetes',
       'Cloud providers',
       'Bootstrap scripts',

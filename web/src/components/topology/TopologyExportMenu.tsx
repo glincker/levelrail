@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useTranslation } from 'react-i18next'
 import { CopyGlassIcon, DownloadGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
@@ -60,8 +61,7 @@ export default function TopologyExportMenu({
     try {
       const text = await fetchTopologyText(format.id, scope)
       if (action === 'copy') {
-        await navigator.clipboard.writeText(text)
-        toast.add({ title: t('export.copied'), type: 'success' })
+        await copyText(text, undefined, { title: t('export.copied') })
       } else {
         saveBlobAs(
           new Blob([text], { type: 'text/plain' }),

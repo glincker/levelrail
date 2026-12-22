@@ -262,6 +262,8 @@ func (rt *Router) registerSettingsRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /api/v1/nas/snmp", rt.requireAbility(AbilityRoot, rt.handleDeleteNASSNMP))
 	// Reads a NAS's disk, volume and temperature health now.
 	mux.HandleFunc("GET /api/v1/nas/snmp/health", rt.requireAbility(AbilityRead, rt.handleNASHealth))
+	// Lists the scheduled health readings of a NAS, newest first.
+	mux.HandleFunc("GET /api/v1/nas/snmp/history", rt.requireAbility(AbilityRead, rt.handleNASHistory))
 	// Network shares attached to an app (app_shares.go), with the last mount status.
 	mux.HandleFunc("GET /api/v1/apps/{name}/shares", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListAppShares))
 	// Replace the app's attached shares. Sensitive: shares are instance-wide and may carry a password.

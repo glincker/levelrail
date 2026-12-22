@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { LiftCheck } from '@/components/ui/lift-check'
 import { optionCardClass } from '@/components/ui/option-card'
 import { useState } from 'react'
@@ -90,7 +91,7 @@ export function SSHHostKeyVerify({
               }
               onClick={(e) => {
                 e.preventDefault()
-                void navigator.clipboard.writeText(k.fingerprint).then(() => {
+                void copyText(k.fingerprint, () => {
                   setCopied(k.fingerprint)
                 })
               }}

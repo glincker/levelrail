@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { FieldLabel, SectionTitle } from '@/components/ui/typography'
 import {
@@ -201,7 +202,7 @@ function FallbackURLRow({ url }: { url: string }) {
           size="sm"
           variant="outline"
           onClick={() => {
-            void navigator.clipboard.writeText(url).then(() => {
+            void copyText(url, () => {
               setCopied(true)
               setTimeout(() => setCopied(false), 2000)
             })

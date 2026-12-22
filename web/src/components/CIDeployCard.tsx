@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { EmptyState } from '@/components/ui/empty-state'
 import { RequiredChecksList } from './ciWorkflow/RequiredChecksList'
 import { useState } from 'react'
@@ -206,14 +207,9 @@ function WorkflowPanel({
   const workflow = useCIWorkflow(appName)
 
   function copy() {
-    navigator.clipboard.writeText(workflow.data.yaml).then(
-      () => {
-        toast.add({ title: t('ciDeploy.toast.copied'), type: 'success' })
-      },
-      () => {
-        toast.add({ title: t('ciDeploy.toast.copyFailed'), type: 'error' })
-      },
-    )
+    void copyText(workflow.data.yaml, undefined, {
+      title: t('ciDeploy.toast.copied'),
+    })
   }
 
   return (

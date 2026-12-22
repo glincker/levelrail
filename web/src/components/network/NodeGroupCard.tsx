@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
@@ -29,7 +30,7 @@ function CopyAddress({ value }: { value: string }) {
   const { t } = useTranslation('network')
   const [copied, setCopied] = useState(false)
   function copy() {
-    void navigator.clipboard.writeText(value).then(() => {
+    void copyText(value, () => {
       setCopied(true)
       window.setTimeout(() => setCopied(false), 1500)
     })

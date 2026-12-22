@@ -25,6 +25,7 @@ export type NavTabId =
   | 'firewall'
   | 'gitWriteback'
   | 'homelab'
+  | 'serverLinks'
   | 'iam'
   | 'images'
   | 'imageScanning'
@@ -142,6 +143,7 @@ export const NAV_TAB_GROUPS: readonly NavTabGroup[] = [
     tabs: [
       { id: 'nodes', to: '/nodes' },
       { id: 'homelab', to: '/homelab' },
+      { id: 'serverLinks', to: '/server-links' },
       { id: 'clusters', to: '/clusters' },
       { id: 'providers', to: '/settings/node-providers' },
       { id: 'bootstrapScripts', to: '/nodes/bootstrap-scripts' },

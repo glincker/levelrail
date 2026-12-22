@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"cmp"
 	"context"
 	"errors"
 	"flag"
@@ -18,7 +19,8 @@ func serverLinksUsage(prog string) string {
 	// ref: fdc176f76b3d
 	return fmt.Sprintf(`Usage:
   %[1]s server-links list [flags]                                  links, their state, and whether linking can run
-  %[1]s server-links show <id> [flags]                             one link and what the other server may do here
+  %[1]s server-links show <id> [flags]                             one link, its connection and what the other server may do here
+  %[1]s server-links status <id> [flags]                           what the other server shares with this one, asked live
   %[1]s server-links invite --name NAME --address HOST:PORT [flags]   create a one-time invitation for the other server
   %[1]s server-links accept --name NAME [--invitation-file PATH] [flags]   use an invitation; asks for it, or reads PATH ("-" is stdin)
   %[1]s server-links phrase <id> [flags]                           show the phrase to compare with the other server
@@ -97,6 +99,8 @@ func runServerLinks(prog string, args []string, stdout, stderr io.Writer, lookup
 		return c.list()
 	case "show":
 		return c.show()
+	case "status":
+		return c.status()
 	case "invite":
 		return c.invite()
 	case "accept":
@@ -132,12 +136,44 @@ func (c *serverLinkCmd) list() int {
 			return
 		}
 		tw := tabwriter.NewWriter(c.stdout, 0, 0, 2, ' ', 0)
-		_, _ = fmt.Fprintln(tw, "ID\tNAME\tOTHER SERVER\tSTATE\tGRANTS\tCREATED")
+		_, _ = fmt.Fprintln(tw, "ID\tNAME\tOTHER SERVER\tSTATE\tCONNECTION\tGRANTS\tCREATED")
 		for _, l := range res.Links {
-			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%d\t%s\n", l.ID, sanitizeServerText(l.Name), sanitizeServerText(l.PeerName), l.State, len(l.Grants), l.CreatedAt.Local().Format(time.DateTime))
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%d\t%s\n", l.ID, sanitizeServerText(l.Name), sanitizeServerText(l.PeerName), l.State, connectionWord(l), len(l.Grants), l.CreatedAt.Local().Format(time.DateTime))
 		}
 		_ = tw.Flush()
 	})
+}
+
+func connectionWord(l apiclient.ServerLink) string {
+	switch {
+	case l.PeerNoticePending:
+		return "not told yet"
+	case l.Connection == nil:
+		return "-"
+	case l.Connection.Connected:
+		return "connected"
+	}
+	return "not connected"
+}
+
+func (c *serverLinkCmd) printConnection(l apiclient.ServerLink) {
+	if l.PeerNoticePending {
+		c.say("notice        the other server was away; it is told when it returns\n")
+	}
+	if l.Connection == nil {
+		return
+	}
+	line := connectionWord(l)
+	if at := l.Connection.Since; at != nil {
+		line += " since " + at.Local().Format(time.DateTime)
+	}
+	if l.Connection.Detail != "" {
+		line += " (" + sanitizeServerText(l.Connection.Detail) + ")"
+	}
+	c.say("connection    %s\n", line)
+	if at := l.LastSeenAt; at != nil {
+		c.say("last contact  %s\n", at.Local().Format(time.DateTime))
+	}
 }
 
 func (c *serverLinkCmd) printLink(l apiclient.ServerLink) {
@@ -151,6 +187,7 @@ func (c *serverLinkCmd) printLink(l apiclient.ServerLink) {
 	if l.Address != "" {
 		c.say("address       %s\n", sanitizeServerText(l.Address))
 	}
+	c.printConnection(l)
 	if len(l.Grants) == 0 {
 		c.say("access        none\n")
 	}
@@ -169,6 +206,36 @@ func (c *serverLinkCmd) show() int {
 	}
 	l, err := c.client.GetServerLink(context.Background(), c.pos[0])
 	return c.finish(l, err, func() { c.printLink(l) })
+}
+
+func (c *serverLinkCmd) status() int {
+	if code, ok := c.parse(1, nil); !ok {
+		return code
+	}
+	st, err := c.client.GetServerLinkStatus(context.Background(), c.pos[0])
+	return c.finish(st, err, func() {
+		if st.ServerVersion != "" {
+			c.say("Version: %s\n", sanitizeServerText(st.ServerVersion))
+		}
+		if len(st.Apps) == 0 {
+			c.say("the other server shares no apps with this one\n")
+			return
+		}
+		tw := tabwriter.NewWriter(c.stdout, 0, 0, 2, ' ', 0)
+		_, _ = fmt.Fprintln(tw, "PROJECT\tAPP\tHEALTH\tVERSION\tLAST DEPLOY\tAT")
+		for _, a := range st.Apps {
+			at := "-"
+			if a.LastDeployAt != nil {
+				at = a.LastDeployAt.Local().Format(time.DateTime)
+			}
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", sanitizeServerText(a.Project), sanitizeServerText(a.Name),
+				sanitizeServerText(a.Health), cmp.Or(sanitizeServerText(a.Version), "-"), cmp.Or(sanitizeServerText(a.LastDeployResult), "-"), at)
+		}
+		_ = tw.Flush()
+		if st.Truncated {
+			c.say("The list was shortened.\n")
+		}
+	})
 }
 
 func (c *serverLinkCmd) invite() int {

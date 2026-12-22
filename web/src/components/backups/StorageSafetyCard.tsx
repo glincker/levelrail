@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -30,14 +31,7 @@ function useCopyPublicKey(recipient: string | undefined) {
   const { t } = useTranslation('backups')
   return () => {
     if (!recipient) return
-    navigator.clipboard.writeText(recipient).then(
-      () => {
-        toast.add({ title: t('safety.copied'), type: 'success' })
-      },
-      () => {
-        toast.add({ title: t('safety.copyFailed'), type: 'error' })
-      },
-    )
+    void copyText(recipient, undefined, { title: t('safety.copied') })
   }
 }
 

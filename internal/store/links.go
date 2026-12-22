@@ -132,8 +132,10 @@ func getLink(ctx context.Context, q linkQuerier, id string) (Link, error) {
 func (db *DB) GetLink(ctx context.Context, id string) (Link, error) { return getLink(ctx, db, id) }
 
 // ListLinks returns every link, revoked ones included, oldest first.
-func (db *DB) ListLinks(ctx context.Context) ([]Link, error) {
-	rows, err := db.QueryContext(ctx, `SELECT `+linkColumns+` FROM links ORDER BY created_at, id`)
+func (db *DB) ListLinks(ctx context.Context) ([]Link, error) { return db.queryLinks(ctx, "") }
+
+func (db *DB) queryLinks(ctx context.Context, where string) ([]Link, error) {
+	rows, err := db.QueryContext(ctx, `SELECT `+linkColumns+` FROM links `+where+` ORDER BY created_at, id`)
 	if err != nil {
 		return nil, fmt.Errorf("store: list links: %w", err)
 	}
@@ -443,26 +445,71 @@ func (db *DB) moveLink(ctx context.Context, id, from, to, reason string, now tim
 	})
 }
 
-// RevokeLink ends a link for good and deletes its keys and grants in the same transaction. The row stays
-// so its peer key cannot be used again. Revoking twice is not an error.
-func (db *DB) RevokeLink(ctx context.Context, id, reason string, now time.Time, audit AuditEntry) error {
-	return db.linkTx(ctx, "revoke link", audit, func(tx *sql.Tx) error {
-		if _, err := getLink(ctx, tx, id); err != nil {
+// RevokeLink ends a link for good and deletes its grants in the same transaction. The row stays so its peer
+// key cannot be used again. Revoking twice is not an error. With keepKeys the keys of a link that was in use
+// stay until FinishRevokeLink, only to tell the peer; otherwise they go now. It returns the link as it was.
+func (db *DB) RevokeLink(ctx context.Context, id, reason string, keepKeys bool, now time.Time, audit AuditEntry) (was Link, kept bool, err error) {
+	err = db.linkTx(ctx, "revoke link", audit, func(tx *sql.Tx) error {
+		if was, err = getLink(ctx, tx, id); err != nil {
 			return err
 		}
 		if err := linkExec(ctx, tx, "revoke link", `UPDATE links SET state = 'revoked', state_reason = ?, updated_at = ? WHERE id = ? AND state != 'revoked'`,
 			reason, now.Unix(), id); err != nil {
 			return err
 		}
+		if kept = keepKeys && was.BlobVersion > 0 && was.State != LinkPending; kept {
+			return clearLinkAccess(ctx, tx, id)
+		}
+		return clearLinkData(ctx, tx, id)
+	})
+	return was, kept, err
+}
+
+// RevokedLinksWithKeys returns revoked links whose peer was not told yet. UpdatedAt is the time of the revoke.
+func (db *DB) RevokedLinksWithKeys(ctx context.Context) ([]Link, error) {
+	return db.queryLinks(ctx, `WHERE state = 'revoked' AND EXISTS (SELECT 1 FROM service_secret_values v WHERE v.service_name = '`+linkSecretsPrefix+`' || links.id)`)
+}
+
+// FinishRevokeLink deletes the keys that were kept to tell the peer. It returns ErrLinkState when none are left.
+func (db *DB) FinishRevokeLink(ctx context.Context, id string, audit AuditEntry) error {
+	return db.linkTx(ctx, "finish link revoke", audit, func(tx *sql.Tx) error {
+		l, err := getLink(ctx, tx, id)
+		if err != nil {
+			return err
+		}
+		var keys int
+		if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM service_secret_values WHERE service_name = ?`, LinkSecretsKey(id)).Scan(&keys); err != nil {
+			return fmt.Errorf("store: finish link revoke: %w", err)
+		}
+		if l.State != LinkRevoked || keys == 0 {
+			return ErrLinkState
+		}
 		return clearLinkData(ctx, tx, id)
 	})
 }
 
-func clearLinkData(ctx context.Context, tx *sql.Tx, id string) error {
+// TouchLink records contact with the peer. It reports false when the link is not active.
+func (db *DB) TouchLink(ctx context.Context, id string, now time.Time) (bool, error) {
+	res, err := db.ExecContext(ctx, `UPDATE links SET last_seen_at = ? WHERE id = ? AND state = 'active'`, now.Unix(), id)
+	if err != nil {
+		return false, fmt.Errorf("store: touch link: %w", err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return false, fmt.Errorf("store: touch link: %w", err)
+	}
+	return n > 0, nil
+}
+
+func clearLinkAccess(ctx context.Context, tx *sql.Tx, id string) error {
 	if err := linkExec(ctx, tx, "delete link grants", `DELETE FROM link_grants WHERE link_id = ?`, id); err != nil {
 		return err
 	}
-	if err := linkExec(ctx, tx, "delete link requests", `DELETE FROM link_requests WHERE link_id = ?`, id); err != nil {
+	return linkExec(ctx, tx, "delete link requests", `DELETE FROM link_requests WHERE link_id = ?`, id)
+}
+
+func clearLinkData(ctx context.Context, tx *sql.Tx, id string) error {
+	if err := clearLinkAccess(ctx, tx, id); err != nil {
 		return err
 	}
 	return deleteServiceSecretsTx(ctx, tx, LinkSecretsKey(id))

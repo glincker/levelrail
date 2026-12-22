@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -29,7 +30,7 @@ export default function SiteCiCard({ name }: Readonly<{ name: string }>) {
   const error = create.error ?? revoke.error
 
   function copy(id: string, text: string) {
-    void navigator.clipboard.writeText(text).then(() => setCopied(id))
+    void copyText(text, () => setCopied(id))
   }
 
   return (

@@ -1,3 +1,4 @@
+import { CopyButton } from '@/components/ui/copy-button'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -57,13 +58,9 @@ function CheckRow({ c }: { c: CutoverCheck }) {
         ) : null}
       </span>
       {copy?.value ? (
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => void navigator.clipboard.writeText(copy.value ?? '')}
-        >
+        <CopyButton value={copy.value}>
           {t('appImport.cutover.guide.copyRecord')}
-        </Button>
+        </CopyButton>
       ) : null}
     </li>
   )

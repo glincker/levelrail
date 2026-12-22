@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
@@ -8,11 +8,11 @@ import {
   PlusGlassIcon,
   ServerGlassIcon,
 } from '@thesvg/ui-react'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuLinkItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
@@ -24,12 +24,14 @@ import { buildLanes, laneSeverities } from './backupLanes'
 import { GearUnit, NasBox, ServerUnit } from './DeviceUnits'
 import {
   byTrouble,
+  deviceLevel,
   deviceProblems,
   nasProblems,
   nasUnitLevel,
   nodeLevel,
   nodeProblems,
 } from './homelabModel'
+import { NetworkDeviceDialog } from './NetworkDeviceDialog'
 import { SQUARE } from './ProblemLines'
 import { useHomelab } from './useHomelab'
 
@@ -87,6 +89,9 @@ function Shelf({
 export function HomelabPage() {
   const { t } = useTranslation('homelab')
   const lab = useHomelab()
+  // null is closed, an empty id is a new device.
+  const [editing, setEditing] = useState<string | null>(null)
+  const devices = lab.devices.data?.devices ?? []
   const nodes = byTrouble(lab.nodes.data ?? [], nodeLevel)
   const nas = byTrouble(lab.nas, nasUnitLevel)
   const coverage = lab.coverage.data
@@ -105,7 +110,7 @@ export function HomelabPage() {
   const severities = [
     ...nas.flatMap(nasProblems).map((p) => p.severity),
     ...nodes.flatMap(nodeProblems).map((p) => p.severity),
-    ...lab.devices.flatMap(deviceProblems).map((p) => p.severity),
+    ...devices.flatMap(deviceProblems).map((p) => p.severity),
     ...laneSeverities(lanes),
   ]
   const critical = severities.filter((s) => s === 'critical').length
@@ -114,7 +119,11 @@ export function HomelabPage() {
   let verdict: NasLevel = 'ok'
   if (critical > 0) verdict = 'critical'
   else if (warning > 0) verdict = 'warning'
-  else if (lab.failed || loading || nodes.length + nas.length === 0)
+  else if (
+    lab.failed ||
+    loading ||
+    nodes.length + nas.length + devices.length === 0
+  )
     verdict = 'unknown'
   const summary = [
     loading ? t('checking') : t(`verdict.${verdict}`),
@@ -148,6 +157,9 @@ export function HomelabPage() {
                   {t(`add.${a.id}`)}
                 </DropdownMenuLinkItem>
               ))}
+              <DropdownMenuItem onClick={() => setEditing('')}>
+                {t('add.device')}
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         }
@@ -213,21 +225,27 @@ export function HomelabPage() {
             />
           ))}
         </Shelf>
-        {lab.devices.length > 0 ? (
-          <Shelf
-            icon={<NetworkGlassIcon aria-hidden="true" />}
-            label={t('group.network')}
-            count={lab.devices.length}
-            note={<Badge variant="muted">{t('demo')}</Badge>}
-            layout="flex flex-wrap gap-3"
-          >
-            {byTrouble(lab.devices, (d) => (d.online ? 'ok' : 'warning')).map(
-              (d) => (
-                <GearUnit key={d.id} device={d} />
-              ),
-            )}
-          </Shelf>
-        ) : null}
+        <Shelf
+          icon={<NetworkGlassIcon aria-hidden="true" />}
+          label={t('group.network')}
+          count={devices.length}
+          layout="flex flex-wrap gap-3"
+          empty={
+            devices.length > 0
+              ? undefined
+              : t(
+                  lab.devices.isError
+                    ? 'notLoaded'
+                    : lab.devices.isPending
+                      ? 'checking'
+                      : 'noDevices',
+                )
+          }
+        >
+          {byTrouble(devices, deviceLevel).map((d) => (
+            <GearUnit key={d.id} device={d} onEdit={() => setEditing(d.id)} />
+          ))}
+        </Shelf>
       </div>
 
       <BackupMap
@@ -237,6 +255,13 @@ export function HomelabPage() {
         coverage={coverage}
         failed={lab.coverage.isError}
       />
+
+      {editing === null ? null : (
+        <NetworkDeviceDialog
+          current={devices.find((d) => d.id === editing)}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </div>
   )
 }

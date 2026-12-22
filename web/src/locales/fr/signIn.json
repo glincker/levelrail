@@ -350,7 +350,11 @@
     "stay": "Rester connecté"
   },
   "setup": {
-    "tokenHint": "Affiché à la fin de l'installation. Pour le revoir, exécutez ceci sur le serveur :"
+    "tokenHint": "Affiché à la fin de l'installation. Pour le revoir, exécutez ceci sur le serveur et ouvrez le lien après « open: » :",
+    "logHint": "Ouvrez le lien de configuration dans le journal du conteneur (Synology Container Manager : Conteneur, votre conteneur, Journal). Ou exécutez ceci :",
+    "containerName": "Remplacez CONTAINER_NAME par le nom de votre conteneur. sudo docker ps l'affiche.",
+    "synology": "Sur Synology, exécutez-le en SSH (Panneau de configuration, Terminal et SNMP).",
+    "presetAdmin": "Aucun terminal n'est nécessaire si APP_ADMIN_USERNAME et APP_ADMIN_PASSWORD sont définis dans le fichier compose avant la première connexion."
   },
   "register": {
     "token": "Jeton de configuration",
@@ -368,20 +372,30 @@
     "submitting": "Création du compte..."
   },
   "invite": {
-    "title": "Acceptez votre invitation",
-    "description": "Choisissez un mot de passe pour finaliser la création de votre compte.",
-    "missingToken": "Ce lien ne contient pas le jeton d'invitation. Demandez à la personne qui vous a invité de vous en envoyer une nouvelle.",
-    "back": "Retour à la connexion",
-    "invalid": "Cette invitation n'est plus valide. Demandez à la personne qui vous a invité de vous en envoyer une nouvelle.",
-    "account": "Compte",
-    "role": "Rôle",
-    "expires": "Expire",
+    "title": "Vous êtes invité à rejoindre {{name}}",
+    "description": "Choisissez un mot de passe pour rejoindre.",
+    "account": "Votre compte",
+    "role": "Rôle : {{role}}",
+    "expires": "Expire {{when}}",
     "password": "Mot de passe",
     "confirm": "Confirmer le mot de passe",
-    "minLength": "Au moins {{min}} caractères.",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "match": "Les mots de passe correspondent",
+    "noMatch": "Les mots de passe ne correspondent pas encore",
     "tooShort": "Le mot de passe doit comporter au moins {{min}} caractères",
     "mismatch": "Les mots de passe ne correspondent pas",
     "submit": "Accepter l'invitation",
-    "submitting": "Création du compte..."
+    "submitting": "Création du compte...",
+    "back": "Retour à la connexion",
+    "missingToken": "Ce lien ne contient pas le jeton d'invitation. Demandez à la personne qui vous a invité de vous en envoyer une nouvelle.",
+    "invalidTitle": "Cette invitation est inutilisable",
+    "invalid": "Elle a peut-être expiré, déjà été utilisée ou été retirée. Demandez-en une nouvelle à la personne qui vous a invité.",
+    "expiredTitle": "Cette invitation a expiré",
+    "expired": "Demandez-en une nouvelle à la personne qui vous a invité.",
+    "usedTitle": "Cette invitation a déjà été utilisée",
+    "used": "Elle a été acceptée ou retirée. Si vous avez déjà choisi un mot de passe, connectez-vous.",
+    "existsTitle": "Vous avez déjà un compte",
+    "exists": "Un compte existe déjà pour cette adresse e-mail. Connectez-vous."
   }
 }

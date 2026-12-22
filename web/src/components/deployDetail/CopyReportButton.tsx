@@ -1,7 +1,7 @@
+import { copyText } from '@/lib/clipboard'
 import { useEffect, useRef, useState } from 'react'
 import { CheckGlassIcon, ClipboardListGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import { toast } from '@/components/ui/toast'
 import {
   buildDeployReport,
   type DeployReportInput,
@@ -22,18 +22,13 @@ export function CopyReportButton({
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
   const copy = () => {
-    void navigator.clipboard
-      .writeText(buildDeployReport(getInput()))
-      .then(() => {
-        setCopied(true)
-        window.clearTimeout(timer.current)
-        timer.current = window.setTimeout(() => {
-          setCopied(false)
-        }, COPY_FEEDBACK_MS)
-      })
-      .catch(() => {
-        toast.add({ title: t('report.failed'), type: 'error' })
-      })
+    void copyText(buildDeployReport(getInput()), () => {
+      setCopied(true)
+      window.clearTimeout(timer.current)
+      timer.current = window.setTimeout(() => {
+        setCopied(false)
+      }, COPY_FEEDBACK_MS)
+    })
   }
 
   return (

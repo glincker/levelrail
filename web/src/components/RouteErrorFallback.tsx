@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useParams, useRouter } from '@tanstack/react-router'
 import type { ErrorComponentProps } from '@tanstack/react-router'
@@ -39,18 +40,16 @@ function CopyDetailsButton({ error }: { error: unknown }) {
       variant="ghost"
       size="sm"
       onClick={() => {
-        void navigator.clipboard
-          .writeText(
-            errorReport(
-              error,
-              t('routeError.detailsHeader'),
-              updates.data?.current_version,
-            ),
-          )
-          .then(() => {
+        void copyText(
+          errorReport(
+            error,
+            t('routeError.detailsHeader'),
+            updates.data?.current_version,
+          ),
+          () => {
             setCopied(true)
-          })
-          .catch(() => undefined)
+          },
+        )
       }}
     >
       {copied ? (

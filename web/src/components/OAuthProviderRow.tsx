@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CopyGlassIcon, SettingsGlassIcon } from '@thesvg/ui-react'
@@ -20,7 +21,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from './ui/sheet'
-import { toast } from './ui/toast'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const STATE_BADGE = {
@@ -44,14 +44,7 @@ export function OAuthProviderRow({
   })
 
   const copyCallback = () => {
-    void navigator.clipboard.writeText(callback).then(
-      () => {
-        toast.add({ title: t('oauthPage.callbackCopied'), type: 'success' })
-      },
-      () => {
-        toast.add({ title: t('oauthPage.callbackCopyFailed'), type: 'error' })
-      },
-    )
+    void copyText(callback, undefined, { title: t('oauthPage.callbackCopied') })
   }
 
   return (

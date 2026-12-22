@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useTranslation } from 'react-i18next'
 import {
   CopyGlassIcon,
@@ -47,12 +48,12 @@ export function CardQuickActions({
 
   const copy = () => {
     if (!host) return
-    void navigator.clipboard.writeText(`https://${host}`).then(
+    void copyText(
+      `https://${host}`,
       () => {
-        toast.add({ title: t('quick.copied'), type: 'success' })
         onOpenChange(false)
       },
-      () => toast.add({ title: t('quick.copyFailed'), type: 'error' }),
+      { title: t('quick.copied') },
     )
   }
 

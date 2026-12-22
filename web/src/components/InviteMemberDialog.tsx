@@ -1,25 +1,15 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import {
-  CheckGlassIcon,
-  CopyGlassIcon,
   EyeGlassIcon,
   MailGlassIcon,
   RocketGlassIcon,
   ShieldGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -46,7 +36,8 @@ import { isFeatureVisible } from '../lib/experimental'
 import { hasAbility } from '../types/token'
 import type { Ability } from '../types/token'
 import type { CreateInviteResponse } from '../queries/invites'
-import { formatDateTime } from '@/lib/formatDate'
+import { InviteCreatedModal } from './invite/InviteCreatedModal'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 
 // AbilityWrite-gated (POST /api/v1/invites, internal/api/invites.go's
 // handleCreateInvite doc comment), not AbilityRoot: any session holding
@@ -100,7 +91,8 @@ export function InviteMemberDialog({
 }) {
   const [open, setOpen] = useState(false)
   const [created, setCreated] = useState<CreateInviteResponse | null>(null)
-  const [copied, setCopied] = useState(false)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const { t } = useTranslation('connectSetup')
   const [advancedOpen, setAdvancedOpen] = useState(false)
   const tRole = useUntypedNamespaceT('connectSetup')
   const createInvite = useCreateInvite()
@@ -142,7 +134,6 @@ export function InviteMemberDialog({
     setOpen(next)
     if (!next) {
       setCreated(null)
-      setCopied(false)
       setAdvancedOpen(false)
       reset()
       createInvite.reset()
@@ -161,176 +152,134 @@ export function InviteMemberDialog({
     )
   })
 
-  // An older server can answer with a bare path, which is useless once pasted elsewhere.
-  const inviteLink = created
-    ? new URL(created.link, window.location.origin).href
-    : ''
-
-  function copyLink() {
-    if (!created) {
-      return
-    }
-    void navigator.clipboard.writeText(inviteLink).then(() => {
-      setCopied(true)
-    })
-  }
-
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button />}>
+    <>
+      <Button
+        ref={triggerRef}
+        type="button"
+        onClick={() => {
+          setOpen(true)
+        }}
+      >
         <MailGlassIcon size="1.4em" />
-        Invite member
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        {created ? (
-          <>
-            <DialogHeader>
-              <DialogTitle>Invite created</DialogTitle>
-              <DialogDescription>
-                Send this link to &ldquo;{created.email}&rdquo;, or let the
-                email below reach them if this control plane has SMTP
-                configured.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="flex items-center gap-2 rounded-lg border border-input bg-muted/50 p-2">
-              <code className="min-w-0 flex-1 overflow-x-auto text-xs break-all">
-                {inviteLink}
-              </code>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={copyLink}
-              >
-                {copied ? (
-                  <CheckGlassIcon size="1.4em" />
-                ) : (
-                  <CopyGlassIcon size="1.4em" />
-                )}
-                {copied ? 'Copied' : 'Copy'}
-              </Button>
-            </div>
-            <p className="text-sm text-muted-foreground">
-              Expires {formatDateTime(new Date(created.expires_at))}. If no
-              email capability is configured, this link is the only way they can
-              accept.
-            </p>
-            <DialogFooter>
-              <Button
-                type="button"
-                onClick={() => {
-                  handleOpenChange(false)
-                }}
-              >
-                Done
-              </Button>
-            </DialogFooter>
-          </>
-        ) : (
-          <>
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <MailGlassIcon className="size-5 text-muted-foreground" />
-                Invite member
-              </DialogTitle>
-              <DialogDescription>
-                Send an invite link for a new account with the role you choose
-                below.
-              </DialogDescription>
-            </DialogHeader>
-            <form
-              onSubmit={(e) => {
-                void onSubmit(e)
-              }}
-              className="space-y-4"
-            >
-              <Field>
-                <FieldLabel htmlFor="invite-email">Email</FieldLabel>
-                <Input
-                  id="invite-email"
-                  type="email"
-                  placeholder="e.g. teammate@example.com"
-                  {...register('email')}
-                />
-                <FieldError errors={[formState.errors.email]} />
-              </Field>
-
-              <RecommendFirstShell
-                bare
-                label={tRole('invite.roleLabel')}
-                advancedOpen={advancedOpen}
-                onAdvancedChange={setAdvancedOpen}
-                advancedLabel={tRole('invite.advanced')}
-                onSubmit={() => undefined}
-                recommended={
-                  <PresetCards
-                    ariaLabel={tRole('invite.roleLabel')}
-                    className="grid-cols-1 sm:grid-cols-3 lg:grid-cols-3"
-                    value={selectedRole}
-                    onChange={(id) => {
-                      setValue('role', id)
-                    }}
-                    cards={roleCards}
-                  />
-                }
-                advanced={
-                  <Controller
-                    control={control}
-                    name="role"
-                    render={({ field }) => {
-                      const matched = grantableRoles.find(
-                        (r) => r.name === field.value,
-                      )
-                      return (
-                        <Field>
-                          <FieldLabel htmlFor="invite-role">Role</FieldLabel>
-                          <Select
-                            value={field.value}
-                            onValueChange={field.onChange}
-                          >
-                            <SelectTrigger id="invite-role" className="w-full">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {grantableRoles.map((role) => (
-                                <SelectItem key={role.name} value={role.name}>
-                                  {role.name.charAt(0).toUpperCase() +
-                                    role.name.slice(1)}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FieldDescription className="text-xs">
-                            {matched?.description}
-                          </FieldDescription>
-                        </Field>
-                      )
-                    }}
-                  />
-                }
+        {t('invite.trigger')}
+      </Button>
+      {created ? (
+        <InviteCreatedModal
+          open={open}
+          onOpenChange={handleOpenChange}
+          invite={created}
+          finalFocus={triggerRef}
+        />
+      ) : (
+        <ModalShell
+          open={open}
+          onOpenChange={handleOpenChange}
+          size="sm"
+          finalFocus={triggerRef}
+          logo={<MailGlassIcon className="size-5 text-muted-foreground" />}
+          title={t('invite.trigger')}
+          subtitle={t('invite.subtitle')}
+        >
+          <form
+            id="invite-member-form"
+            noValidate
+            onSubmit={(e) => {
+              void onSubmit(e)
+            }}
+            className="space-y-4"
+          >
+            <Field>
+              <FieldLabel htmlFor="invite-email">
+                {t('invite.email')}
+              </FieldLabel>
+              <Input
+                id="invite-email"
+                type="email"
+                placeholder={t('invite.emailPlaceholder')}
+                {...register('email')}
               />
+              <FieldError errors={[formState.errors.email]} />
+            </Field>
 
-              {createInvite.isError ? (
-                <Alert variant="destructive">
-                  <TriangleAlertGlassIcon
-                    className="text-tone-warning"
-                    size="1.7em"
-                  />
-                  <AlertDescription>
-                    {createInvite.error.message}
-                  </AlertDescription>
-                </Alert>
-              ) : null}
+            <RecommendFirstShell
+              bare
+              label={tRole('invite.roleLabel')}
+              advancedOpen={advancedOpen}
+              onAdvancedChange={setAdvancedOpen}
+              advancedLabel={tRole('invite.advanced')}
+              onSubmit={() => undefined}
+              recommended={
+                <PresetCards
+                  ariaLabel={tRole('invite.roleLabel')}
+                  className="grid-cols-1 sm:grid-cols-3 lg:grid-cols-3"
+                  value={selectedRole}
+                  onChange={(id) => {
+                    setValue('role', id)
+                  }}
+                  cards={roleCards}
+                />
+              }
+              advanced={
+                <Controller
+                  control={control}
+                  name="role"
+                  render={({ field }) => {
+                    const matched = grantableRoles.find(
+                      (r) => r.name === field.value,
+                    )
+                    return (
+                      <Field>
+                        <FieldLabel htmlFor="invite-role">Role</FieldLabel>
+                        <Select
+                          value={field.value}
+                          onValueChange={field.onChange}
+                        >
+                          <SelectTrigger id="invite-role" className="w-full">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {grantableRoles.map((role) => (
+                              <SelectItem key={role.name} value={role.name}>
+                                {role.name.charAt(0).toUpperCase() +
+                                  role.name.slice(1)}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FieldDescription className="text-xs">
+                          {matched?.description}
+                        </FieldDescription>
+                      </Field>
+                    )
+                  }}
+                />
+              }
+            />
 
-              <DialogFooter>
-                <Button type="submit" disabled={createInvite.isPending}>
-                  {createInvite.isPending ? 'Sending invite...' : 'Send invite'}
-                </Button>
-              </DialogFooter>
-            </form>
-          </>
-        )}
-      </DialogContent>
-    </Dialog>
+            {createInvite.isError ? (
+              <Alert variant="destructive">
+                <TriangleAlertGlassIcon
+                  className="text-tone-warning"
+                  size="1.7em"
+                />
+                <AlertDescription>
+                  {createInvite.error.message}
+                </AlertDescription>
+              </Alert>
+            ) : null}
+          </form>
+          <ModalFooter>
+            <Button
+              type="submit"
+              form="invite-member-form"
+              disabled={createInvite.isPending}
+            >
+              {createInvite.isPending ? t('invite.sending') : t('invite.send')}
+            </Button>
+          </ModalFooter>
+        </ModalShell>
+      )}
+    </>
   )
 }

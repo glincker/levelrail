@@ -3,22 +3,16 @@ package main
 import (
 	"log/slog"
 	"net"
-	"os"
 	"strings"
 	"sync"
+
+	"github.com/glincker/levelrail/internal/dockerguard"
 )
 
 const loopbackHTTPAddr = "127.0.0.1:8080"
 
 // runningInContainer is a variable so tests can pick either install shape.
-var runningInContainer = func() bool {
-	for _, marker := range []string{"/.dockerenv", "/run/.containerenv"} {
-		if _, err := os.Stat(marker); err == nil {
-			return true
-		}
-	}
-	return false
-}
+var runningInContainer = dockerguard.RunningInContainer
 
 // Loopback is the default only outside a container with an HTTPS dashboard URL.
 // Any other loopback default would lock the operator out of first sign-in.

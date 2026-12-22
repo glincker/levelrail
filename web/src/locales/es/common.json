@@ -517,6 +517,7 @@
       "registry-credentials": "Credenciales",
       "network-shares": "Recursos de red compartidos",
       "homelab": "Homelab",
+      "server-links": "Enlaces de servidores",
       "nas": "NAS",
       "node-providers": "Proveedores de nube",
       "iam-policies": "Políticas de IAM",
@@ -673,6 +674,7 @@
         "assets": "Recursos",
         "networkShares": "Recursos de red",
         "homelab": "Homelab",
+        "serverLinks": "Enlaces de servidores",
         "nas": "NAS",
         "domains": "Dominios",
         "dns": "DNS",
@@ -1965,5 +1967,9 @@
     "confirm": "Eliminar presupuesto",
     "pending": "Eliminando",
     "done": "Presupuesto eliminado."
+  },
+  "clipboard": {
+    "copied": "Copiado",
+    "failed": "No se pudo copiar. Selecciona el texto de abajo."
   }
 }

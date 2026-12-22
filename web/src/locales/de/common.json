@@ -519,6 +519,7 @@
         "assets": "Assets",
         "networkShares": "Netzwerkfreigaben",
         "homelab": "Homelab",
+        "serverLinks": "Serververknüpfungen",
         "nas": "NAS",
         "domains": "Domains",
         "dns": "DNS",
@@ -675,6 +676,7 @@
       "registry-credentials": "Zugangsdaten",
       "network-shares": "Netzwerkfreigaben",
       "homelab": "Homelab",
+      "server-links": "Serververknüpfungen",
       "nas": "NAS",
       "node-providers": "Cloud-Anbieter",
       "iam-policies": "IAM-Richtlinien",
@@ -1965,5 +1967,9 @@
     "confirm": "Budget löschen",
     "pending": "Wird gelöscht",
     "done": "Budget gelöscht."
+  },
+  "clipboard": {
+    "copied": "Kopiert",
+    "failed": "Kopieren fehlgeschlagen. Markiere den Text unten."
   }
 }

@@ -1,3 +1,4 @@
+import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
@@ -43,7 +44,7 @@ export function RemoteReadConnectionCard({
   const remoteReadURL = `${window.location.origin}${settings.remote_read_path}`
 
   function copyURL() {
-    void navigator.clipboard.writeText(remoteReadURL).then(() => {
+    void copyText(remoteReadURL, () => {
       setCopied(true)
     })
   }

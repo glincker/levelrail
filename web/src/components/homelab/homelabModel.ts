@@ -1,16 +1,7 @@
 import type { NasHealth } from '../../queries/nas'
+import type { NetworkDevice } from '../../queries/networkDevices'
 import type { NodeResource } from '../../types/nodeDetail'
 import { overallLevel, type NasLevel } from '../nas/nasModel'
-
-export type DeviceKind = 'router' | 'switch' | 'accessPoint' | 'iot'
-
-export interface NetworkDevice {
-  id: string
-  name: string
-  kind: DeviceKind
-  ip: string
-  online: boolean
-}
 
 export interface NasUnit {
   host: string
@@ -21,6 +12,11 @@ export interface NasUnit {
 
 export function nasUnitLevel(unit: NasUnit): NasLevel {
   return unit.monitored ? overallLevel(unit.health, unit.failed) : 'unknown'
+}
+
+export function deviceLevel(device: NetworkDevice): NasLevel {
+  if (device.status === 'offline') return 'warning'
+  return device.status === 'online' ? 'ok' : 'unknown'
 }
 
 export function nodeLevel(node: NodeResource): NasLevel {
@@ -34,7 +30,7 @@ export type Fix =
   | { kind: 'nas'; host: string }
   | { kind: 'backupTarget' }
   | { kind: 'server'; id: string }
-  | { kind: 'device'; ip: string }
+  | { kind: 'device'; url: string }
 
 export interface Problem {
   id: string
@@ -135,14 +131,14 @@ export function nodeProblems(node: NodeResource): Problem[] {
 }
 
 export function deviceProblems(device: NetworkDevice): Problem[] {
-  if (device.online) return []
+  if (device.status !== 'offline') return []
   return [
     {
       id: `device:${device.id}`,
       severity: 'warning',
       subject: device.name,
       key: 'deviceOffline',
-      fix: { kind: 'device', ip: device.ip },
+      fix: { kind: 'device', url: device.admin_url ?? '' },
     },
   ]
 }

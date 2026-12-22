@@ -179,14 +179,7 @@ func chooseLoginLinkBase(in loginLinkBaseInput) loginLinkBase {
 
 // hostSetupLink is the address setup-token would print for this host.
 func hostSetupLink(ctx context.Context, db *store.DB) SetupLink {
-	host := publicHost()
-	return chooseSetupLink(SetupLinkInput{
-		PublicIP:      host,
-		IngressOwns:   ingressOwnsWebPorts(),
-		Coexist:       !ingressOwnsWebPorts(),
-		Cert:          probeCertState(ctx, db, sslipName(host)),
-		DashboardPort: listenPort(loginLinkListenAddr(dataDirFromEnv())),
-	})
+	return chooseSetupLink(hostLinkInput(ctx, db, loginLinkListenAddr(dataDirFromEnv()), ""))
 }
 
 // loginLinkListenAddr reads the address the running server recorded, else APP_HTTP_ADDR.
