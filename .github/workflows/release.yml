@@ -482,6 +482,12 @@ jobs:
           # ever runs. Attach the built binaries to that existing release
           # instead of trying to create a second one for the same tag; fall
           # back to a fresh create for a tag pushed some other way.
+          # Installers pick the newest release without this flag, so set it before any upload.
+          pre=()
+          if [[ "$RELEASE_TAG" == *-* ]]; then
+            pre=(--prerelease)
+            gh release edit "$RELEASE_TAG" --repo "${{ github.repository }}" --prerelease --latest=false || true
+          fi
           if gh release view "${{ env.RELEASE_TAG }}" --repo "${{ github.repository }}" >/dev/null 2>&1; then
             gh release upload "${{ env.RELEASE_TAG }}" dist/* \
               --repo "${{ github.repository }}" \
@@ -489,13 +495,13 @@ jobs:
           else
             gh release create "${{ env.RELEASE_TAG }}" dist/* \
               --repo "${{ github.repository }}" \
-              --generate-notes
+              --generate-notes "${pre[@]}"
           fi
 
   publish-homebrew:
     name: Publish CLI and agent to Homebrew
     needs: release
-    if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
+    if: (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag') && !contains(github.event.inputs.tag || github.ref_name, '-')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -613,7 +619,7 @@ jobs:
     name: Attach AUR and Nix files
     needs: release
     # Off until AUR_NIX_ENABLED is set. Output is release assets only.
-    if: (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag') && vars.AUR_NIX_ENABLED == 'true'
+    if: (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag') && vars.AUR_NIX_ENABLED == 'true' && !contains(github.event.inputs.tag || github.ref_name, '-')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
