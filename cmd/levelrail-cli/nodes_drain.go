@@ -202,8 +202,11 @@ at a time. Each move is staged on the target and verified ready before
 the source stops; stateful resources are stopped, their volumes copied,
 and started on the target. Apps follow their database's node when it is
 eligible. The drain stops at the first move that fails (that move rolls
-back) and leaves the node cordoned. GPU apps need a GPU node; models
-cannot be moved and are reported as blocked.
+back) and leaves the node cordoned. The old data stays on <id>.
+
+Left in place and reported as blocked: models, read copies, databases with
+read copies, unfinished branches, databases being upgraded, and GPU apps no
+node can host. --dry-run lists them with the reason before anything moves.
 
 Flags:
   --target string          node id to move everything to (default: the scheduler spreads)

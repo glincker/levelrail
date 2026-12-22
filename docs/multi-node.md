@@ -359,7 +359,11 @@ levelrail-cli nodes drains <id>
 | Execution | Each resource is a verified move, run one after another. |
 | On failure | The drain stops at the first failed move and leaves the node cordoned. Fix the cause, then drain again or uncordon. |
 | GPU apps | Only move to a node with a working nvidia runtime and enough free GPUs. An app no node can host stays put and is listed under `blocked` with a per-node reason. See [GPU scheduling](/ai-models#gpu-scheduling). |
-| Models | Cannot be moved, so any model on the node is always listed as blocked. |
+| Databases | Move with the same checks as a single database move. One with read copies, an unfinished branch, or one being upgraded stays put and is listed as blocked. The old data stays on the drained node. |
+| Linked apps and databases | Without mesh networking, an app and its databases go to the same server. If one of them cannot move, all of them stay. |
+| Permission | The caller must be allowed to move every database on the node, also for a maintenance window that drains. Otherwise the request gets `403`. |
+| Read copies and models | Cannot be moved, so any on the node is always listed as blocked. |
+| Preview | `nodes drain <id> --dry-run` and `GET /api/v1/nodes/{id}/drain-plan` run the same checks and list everything that stays, with the reason. |
 
 Progress is a job: poll `GET /api/v1/node-drains/{id}`, or use `nodes drain <id> --wait`. `nodes drains <id>` and `GET /api/v1/nodes/{id}/drains` list the newest 20.
 

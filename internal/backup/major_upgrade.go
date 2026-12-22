@@ -52,6 +52,7 @@ type MajorUpgradeStore interface {
 	SaveDesiredDatabase(ctx context.Context, d store.DesiredDatabase) error
 	UpdateDatabaseSuspended(ctx context.Context, name string, suspended bool) error
 	StartMajorUpgrade(ctx context.Context, u store.MajorUpgrade) error
+	ReopenMajorUpgradeForRollback(ctx context.Context, u store.MajorUpgrade) error
 	UpdateMajorUpgradePhase(ctx context.Context, id, phase, snapshotVolume string) error
 	FinishMajorUpgrade(ctx context.Context, id, status, errMsg, finishedAt string) error
 	GetMajorUpgrade(ctx context.Context, id string) (store.MajorUpgrade, error)
@@ -318,6 +319,9 @@ func (r *MajorUpgradeRunner) Rollback(ctx context.Context, upgradeID string) err
 	run := &upgradeRun{
 		id: u.ID, name: u.DatabaseName, container: "db-" + u.DatabaseName, dataVolume: "db-" + u.DatabaseName + "-data",
 		from: u.FromVersion, to: u.ToVersion, snapshot: u.SnapshotVolume,
+	}
+	if err := r.Store.ReopenMajorUpgradeForRollback(ctx, u); err != nil {
+		return fmt.Errorf("roll back upgrade %q: %w", upgradeID, err)
 	}
 	if err := r.rollbackToSnapshot(ctx, run); err != nil {
 		_ = r.finish(u.ID, store.BackupStatusFailed, "ROLLBACK FAILED: "+err.Error())

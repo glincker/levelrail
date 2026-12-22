@@ -180,7 +180,7 @@ func (c *Client) StartNodeDrain(ctx context.Context, id, targetNodeID string) (N
 	return out, err
 }
 
-// NodeDrainPlanItem is one app, database or model on a node and where a drain would send it.
+// NodeDrainPlanItem is one app, database, read copy or model on a node and where a drain would send it.
 type NodeDrainPlanItem struct {
 	Kind       string `json:"kind"`
 	Name       string `json:"name"`

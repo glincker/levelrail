@@ -82,15 +82,15 @@ func (db *DB) CreateDBUpgradeRun(ctx context.Context, r DBUpgradeRun) error {
 	if err != nil {
 		return err
 	}
-	_, err = db.ExecContext(ctx, `INSERT INTO db_upgrade_runs (`+dbUpgradeRunColumns+`)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+	res, err := db.ExecContext(ctx, `INSERT INTO db_upgrade_runs (`+dbUpgradeRunColumns+`)
+		SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE `+databaseNotMoving,
 		r.ID, r.DatabaseName, r.Engine, r.FromVersion, r.ToVersion, r.Kind, r.Source, r.State, r.Phase,
 		boolToInt(r.VerifyAfter), boolToInt(r.RevertOnFailure), notify, r.BackupID, r.VerificationID, r.FromImageDigest,
-		r.SnapshotVolume, r.RevertPath, r.Reason, r.RequestedBy, timings, r.CreatedAt, r.PhaseStartedAt, r.FinishedAt)
+		r.SnapshotVolume, r.RevertPath, r.Reason, r.RequestedBy, timings, r.CreatedAt, r.PhaseStartedAt, r.FinishedAt, r.DatabaseName)
 	if err != nil {
 		return fmt.Errorf("store: create database upgrade run %q: %w", r.ID, err)
 	}
-	return nil
+	return movingUnlessChanged(res)
 }
 
 // UpdateDBUpgradeRun rewrites every mutable field of a run.

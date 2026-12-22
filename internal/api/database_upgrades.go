@@ -122,6 +122,8 @@ func (rt *Router) writeUpgradeError(w http.ResponseWriter, err error, logContext
 		writeError(w, http.StatusNotFound, "database not found")
 	case errors.Is(err, dbupgrade.ErrInvalid):
 		writeError(w, http.StatusBadRequest, err.Error())
+	case errors.Is(err, store.ErrDatabaseMoving):
+		writeError(w, http.StatusConflict, databaseMovingMessage)
 	case errors.Is(err, dbupgrade.ErrConflict):
 		writeError(w, http.StatusConflict, err.Error())
 	default:

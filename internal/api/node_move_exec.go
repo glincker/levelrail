@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/glincker/levelrail/internal/core"
+	"log/slog"
 	"net/http"
 	"slices"
 	"sort"
@@ -13,6 +13,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/agent"
 	"github.com/glincker/levelrail/internal/backup"
+	"github.com/glincker/levelrail/internal/core"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/eventhook"
 	"github.com/glincker/levelrail/internal/gpu"
@@ -31,11 +32,14 @@ type moveExecutor struct {
 	rt *Router
 	// dry makes target choice and preflight a preview: nothing is written.
 	dry bool
+	// leaving maps each database a drain preview already sends off the node to its target.
+	leaving map[string]string
 }
 
 var (
 	_ nodemove.Executor     = (*moveExecutor)(nil)
 	_ nodemove.DrainPlanner = (*moveExecutor)(nil)
+	_ nodemove.StopGuard    = (*moveExecutor)(nil)
 )
 
 func (e *moveExecutor) sameNode(a, b string) bool {
@@ -88,6 +92,11 @@ func (e *moveExecutor) Preflight(ctx context.Context, m store.NodeMove) error {
 	if err := e.rt.checkPlacement(ctx, m.Kind, m.Resource, m.ToNodeID); err != nil {
 		return nodemove.Permanent(err)
 	}
+	if m.Kind == store.NodeMoveKindDatabase {
+		if err := e.rt.databaseMoveBlock(ctx, m.Resource); err != nil {
+			return err
+		}
+	}
 	inDrain := m.DrainID != ""
 	if m.Kind == store.NodeMoveKindApp {
 		svc, err := e.rt.apps.GetDesiredService(ctx, m.Resource)
@@ -106,6 +115,10 @@ func (e *moveExecutor) Preflight(ctx context.Context, m store.NodeMove) error {
 				continue
 			} else if err != nil {
 				return err
+			}
+			// Databases go first in a drain, so one still on the source is staying there.
+			if inDrain && !e.meshEnabled() && e.sameNode(e.databaseNode(db), m.FromNodeID) {
+				return nodemove.Permanent(fmt.Errorf("app %q uses database %q, which stays on this server, and reaching it from another server needs mesh networking (APP_MESH_ENABLED=1)", m.Resource, db.Name))
 			}
 			if err := e.prepareCrossNode(ctx, db.Name, !e.sameNode(db.NodeID, m.ToNodeID), inDrain); err != nil {
 				return err
@@ -309,6 +322,14 @@ func (rt *Router) fenced(ctx context.Context, name string) context.Context {
 		return agent.FenceCtx(ctx, r.ServiceFenceToken, name)
 	}
 	return ctx
+}
+
+// BeforeStop implements nodemove.StopGuard.
+func (e *moveExecutor) BeforeStop(ctx context.Context, m store.NodeMove) error {
+	if m.Kind != store.NodeMoveKindDatabase {
+		return nil
+	}
+	return e.rt.databaseMoveBlock(ctx, m.Resource)
 }
 
 func (e *moveExecutor) Stop(ctx context.Context, kind, name, nodeID string) error {
@@ -587,11 +608,14 @@ func serviceVolumes(s store.DesiredService) []string {
 	return out
 }
 
-// PickTarget honors an explicit drain target, keeps an app with its
-// database when the database's node is eligible, sends GPU apps through
-// the GPU planner, and otherwise spreads.
+// PickTarget honors an explicit drain target, keeps linked resources together when there is no
+// mesh, sends GPU apps through the GPU planner, and otherwise spreads.
 func (e *moveExecutor) PickTarget(ctx context.Context, res nodemove.Resource, fromNodeID, explicit string) (string, error) {
-	target, err := e.pickTarget(ctx, res, fromNodeID, explicit)
+	group, err := e.drainGroup(ctx, res, fromNodeID)
+	if err != nil {
+		return "", err
+	}
+	target, err := e.pickTarget(ctx, res, group, fromNodeID, explicit)
 	if err != nil {
 		return "", err
 	}
@@ -601,20 +625,65 @@ func (e *moveExecutor) PickTarget(ctx context.Context, res nodemove.Resource, fr
 	} else if err != nil {
 		return "", err
 	}
-	return target, nil
+	if err := e.drainPreflight(ctx, res, fromNodeID, target); err != nil {
+		return "", err
+	}
+	return target, e.groupFits(ctx, res, group, fromNodeID, target)
 }
 
-func (e *moveExecutor) pickTarget(ctx context.Context, res nodemove.Resource, fromNodeID, explicit string) (string, error) {
+// preflightFor runs the move's own preflight without starting it. It reserves nothing.
+func (e *moveExecutor) preflightFor(ctx context.Context, res nodemove.Resource, from, to string, leaving map[string]string) error {
+	if e.rt.execRuntime == nil {
+		return nil
+	}
+	check := &moveExecutor{rt: e.rt, dry: true, leaving: leaving}
+	return check.Preflight(ctx, store.NodeMove{
+		Kind: res.Kind, Resource: res.Name, FromNodeID: from, ToNodeID: to, Volumes: res.Volumes,
+		Stateful: res.Kind == store.NodeMoveKindDatabase || len(res.Volumes) > 0, DrainID: "preflight",
+	})
+}
+
+// drainPreflight skips a resource that cannot move, with a reason, while its source still runs.
+func (e *moveExecutor) drainPreflight(ctx context.Context, res nodemove.Resource, from, to string) error {
+	err := e.preflightFor(ctx, res, from, to, e.leaving)
+	switch {
+	case err == nil:
+		return nil
+	case nodemove.IsPermanent(err):
+		return &nodemove.BlockedError{Reason: err.Error()}
+	case e.dry:
+		return e.uncheckedBlock(res, err)
+	default:
+		// The started move retries this and then stops the drain.
+		return nil
+	}
+}
+
+func (e *moveExecutor) uncheckedBlock(res nodemove.Resource, err error) error {
+	e.rt.logger.Warn("api: drain: move checks could not finish", slog.String("kind", res.Kind), slog.String("name", res.Name), slog.String("error", err.Error()))
+	return &nodemove.BlockedError{Reason: "the checks before the move could not finish: make sure both servers are online, then try again"}
+}
+
+func (e *moveExecutor) pickTarget(ctx context.Context, res nodemove.Resource, group drainGroup, fromNodeID, explicit string) (string, error) {
+	pinned := explicit != ""
+	switch {
+	case len(group.pins) > 1:
+		return "", &nodemove.BlockedError{Reason: "its databases already run on different servers, and reaching both needs mesh networking (APP_MESH_ENABLED=1)"}
+	case len(group.pins) == 1 && pinned && !e.sameNode(explicit, group.pins[0]):
+		return "", &nodemove.BlockedError{Reason: "a database it is linked to already runs on another server than the drain target, and reaching it needs mesh networking (APP_MESH_ENABLED=1)"}
+	case len(group.pins) == 1:
+		explicit, pinned = group.pins[0], true
+	}
 	if res.Kind == store.NodeMoveKindApp {
 		svc, err := e.rt.apps.GetDesiredService(ctx, res.Name)
 		if err != nil {
 			return "", err
 		}
 		if claim, ok := models.ServiceClaim(*svc); ok && e.rt.models != nil {
-			return e.pickGPU(ctx, fromNodeID, explicit, claim)
+			return e.pickGPU(ctx, fromNodeID, explicit, pinned, claim)
 		}
 	}
-	if explicit != "" {
+	if pinned {
 		if err := e.rt.checkPlacement(ctx, res.Kind, res.Name, explicit); err != nil {
 			return "", &nodemove.BlockedError{Reason: err.Error()}
 		}
@@ -665,8 +734,8 @@ func (e *moveExecutor) databaseNodes(ctx context.Context, svc *store.DesiredServ
 	return out
 }
 
-func (e *moveExecutor) pickGPU(ctx context.Context, fromNodeID, explicit string, claim gpu.Claim) (string, error) {
-	placer := &drainPlacer{rt: e.rt, fromID: fromNodeID, explicit: explicit != "", target: explicit}
+func (e *moveExecutor) pickGPU(ctx context.Context, fromNodeID, explicit string, pinned bool, claim gpu.Claim) (string, error) {
+	placer := &drainPlacer{rt: e.rt, fromID: fromNodeID, explicit: pinned, target: explicit}
 	target, err := placer.next(ctx, &claim, drainRef{})
 	var noGPU *errNoGPUTarget
 	if errors.As(err, &noGPU) {
@@ -680,6 +749,11 @@ func (e *moveExecutor) Blocked(ctx context.Context, nodeID string) ([]store.Node
 	if err != nil {
 		return nil, err
 	}
+	copies, err := e.rt.drainCopyBlocks(ctx, nodeID)
+	if err != nil {
+		return nil, err
+	}
+	blocks = append(blocks, copies...)
 	out := make([]store.NodeDrainBlocked, 0, len(blocks))
 	for _, b := range blocks {
 		out = append(out, store.NodeDrainBlocked{Kind: b.Kind, Name: b.Name, Reason: b.Reason})

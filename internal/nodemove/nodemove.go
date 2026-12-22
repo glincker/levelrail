@@ -81,6 +81,12 @@ type Executor interface {
 	Finalize(ctx context.Context, m store.NodeMove) error
 }
 
+// StopGuard is an Executor that checks again right before a stateful source stops, because
+// pulling the image can take long enough for the preflight answer to go stale.
+type StopGuard interface {
+	BeforeStop(ctx context.Context, m store.NodeMove) error
+}
+
 // Config tunes the runner; ConfigFromEnv reads it from APP_NODE_MOVE_*.
 type Config struct {
 	VerifyTimeout time.Duration
@@ -308,6 +314,12 @@ func (r *Runner) step(ctx context.Context, m *store.NodeMove) bool {
 		return r.preflight(ctx, m)
 	case PhasePrepull:
 		detail, err := r.exec.PrePull(ctx, *m)
+		if g, ok := r.exec.(StopGuard); ok && m.Stateful {
+			// Still in prepull, so a refusal ends the move with nothing touched.
+			if gerr := g.BeforeStop(ctx, *m); gerr != nil {
+				return r.do(m, gerr, PhasePrepull)
+			}
+		}
 		if errors.Is(err, ErrImageUndelivered) {
 			return r.do(m, err, PhasePrepull)
 		}

@@ -93,6 +93,9 @@ func (rt *Router) handleStartDrain(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	if rt.refuseDrainDenied(w, r, id) {
+		return
+	}
 	d, err := rt.multiNode.runner.StartDrain(r.Context(), id, target)
 	if errors.Is(err, store.ErrNodeMoveInProgress) {
 		writeError(w, http.StatusConflict, "node is already draining")

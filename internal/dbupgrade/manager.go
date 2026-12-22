@@ -124,6 +124,9 @@ func (m *Manager) scheduleOne(ctx context.Context, db store.DesiredDatabase) err
 		return err
 	}
 	_, err = m.createRun(ctx, db, target, store.DBUpgradeSourceAuto, "", policy)
+	if errors.Is(err, store.ErrDatabaseMoving) {
+		return nil // The next tick tries again once the move ended.
+	}
 	return err
 }
 

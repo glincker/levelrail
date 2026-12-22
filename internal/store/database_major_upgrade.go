@@ -36,14 +36,40 @@ func majorUpgradeScanArgs(u *MajorUpgrade) []any {
 
 // StartMajorUpgrade records an upgrade attempt as running.
 func (db *DB) StartMajorUpgrade(ctx context.Context, u MajorUpgrade) error {
-	_, err := db.ExecContext(ctx, `
+	res, err := db.ExecContext(ctx, `
 		INSERT INTO database_major_upgrades (id, database_name, from_version, to_version, status, phase, started_at)
-		VALUES (?, ?, ?, ?, ?, 'preflight', ?)
-	`, u.ID, u.DatabaseName, u.FromVersion, u.ToVersion, BackupStatusRunning, u.StartedAt)
+		SELECT ?, ?, ?, ?, ?, 'preflight', ? WHERE `+databaseNotMoving+`
+	`, u.ID, u.DatabaseName, u.FromVersion, u.ToVersion, BackupStatusRunning, u.StartedAt, u.DatabaseName)
 	if err != nil {
 		return fmt.Errorf("store: start major upgrade %q: %w", u.ID, err)
 	}
+	return movingUnlessChanged(res)
+}
+
+// databaseNotMoving is checked in the same statement as the upgrade write, so a move that is already
+// recorded always wins and one recorded later sees the upgrade in its preflight.
+const databaseNotMoving = `NOT EXISTS (SELECT 1 FROM node_moves WHERE kind = '` + NodeMoveKindDatabase + `' AND status = '` + NodeMoveStatusRunning + `' AND resource = ?)`
+
+func movingUnlessChanged(res sql.Result) error {
+	n, err := res.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("store: upgrade rows affected: %w", err)
+	}
+	if n == 0 {
+		return ErrDatabaseMoving
+	}
 	return nil
+}
+
+// ReopenMajorUpgradeForRollback marks a finished upgrade as running again while its snapshot is put
+// back, so no move can start meanwhile and a restart resumes the rollback.
+func (db *DB) ReopenMajorUpgradeForRollback(ctx context.Context, u MajorUpgrade) error {
+	res, err := db.ExecContext(ctx, `UPDATE database_major_upgrades SET status = ?, phase = 'rollback' WHERE id = ? AND status <> ? AND `+databaseNotMoving,
+		BackupStatusRunning, u.ID, BackupStatusRunning, u.DatabaseName)
+	if err != nil {
+		return fmt.Errorf("store: reopen major upgrade %q: %w", u.ID, err)
+	}
+	return movingUnlessChanged(res)
 }
 
 // UpdateMajorUpgradePhase records the phase an upgrade reached and, once one

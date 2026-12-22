@@ -177,7 +177,7 @@ func (e *failureExecutor) PickTarget(ctx context.Context, res nodefailure.Resour
 func (e *failureExecutor) pickNode(ctx context.Context, res nodefailure.Resource, from string, commit bool) (string, error) {
 	if commit {
 		// Not PickTarget: nothing is copied off a dead node, so the data method must not block a restore.
-		return e.move.pickTarget(ctx, nodemove.Resource{Kind: res.Kind, Name: res.Name, Volumes: res.Volumes}, from, "")
+		return e.move.pickTarget(ctx, nodemove.Resource{Kind: res.Kind, Name: res.Name, Volumes: res.Volumes}, drainGroup{}, from, "")
 	}
 	d, err := e.rt.spreadDecision(ctx, res.Kind, res.Name, from)
 	return d.NodeID, err

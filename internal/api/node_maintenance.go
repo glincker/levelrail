@@ -169,6 +169,10 @@ func (rt *Router) handleCreateNodeMaintenance(w http.ResponseWriter, r *http.Req
 		writeError(w, http.StatusBadRequest, msg)
 		return
 	}
+	// The window drains later without a caller, so the caller is checked here.
+	if req.Drain && rt.refuseDrainDenied(w, r, id) {
+		return
+	}
 	win, err := m.Store.InsertNodeMaintenance(r.Context(), store.NodeMaintenance{NodeID: id, StartsAt: req.StartsAt.UTC(),
 		EndsAt: req.EndsAt.UTC(), Reason: req.Reason, Weekly: req.Weekly, Drain: req.Drain, CreatedBy: rt.accessActor(r).id})
 	if err != nil {

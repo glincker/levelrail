@@ -37,7 +37,7 @@ type DrainPlanner interface {
 	// PickTarget chooses where res goes, honoring explicit when set. A
 	// *BlockedError skips res and records why.
 	PickTarget(ctx context.Context, res Resource, fromNodeID, explicit string) (string, error)
-	// Blocked lists resources on nodeID a drain can never move (e.g. models).
+	// Blocked lists resources on nodeID a drain can never move (e.g. models and read copies).
 	Blocked(ctx context.Context, nodeID string) ([]store.NodeDrainBlocked, error)
 }
 
@@ -92,14 +92,10 @@ func (r *Runner) AdvanceDrain(ctx context.Context, id string) error {
 	if err != nil {
 		return fmt.Errorf("nodemove: list resources on %s: %w", d.NodeID, err)
 	}
+	// Judged again every time: linked resources must be decided from one view, not from an old refusal.
+	d.Blocked = nil
 	skip := map[string]bool{}
-	for _, b := range d.Blocked {
-		skip[b.Kind+"/"+b.Name] = true
-	}
 	for _, res := range remaining {
-		if skip[res.Kind+"/"+res.Name] {
-			continue
-		}
 		target, err := r.drains.PickTarget(ctx, res, d.NodeID, d.TargetNodeID)
 		var blocked *BlockedError
 		if errors.As(err, &blocked) {

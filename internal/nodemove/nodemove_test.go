@@ -465,3 +465,27 @@ func TestMove_ResultNamesTheKeptSourceCopy(t *testing.T) {
 		t.Fatalf("finalize message = %q", last.Message)
 	}
 }
+
+type guardedExec struct{ *fakeExec }
+
+func (g guardedExec) BeforeStop(_ context.Context, m store.NodeMove) error {
+	return g.call("guard " + m.Resource)
+}
+
+func TestMoveRefusedBeforeStopTouchesNothing(t *testing.T) {
+	s, f := openStore(t), newFakeExec()
+	f.fail["guard"], f.permanent["guard"] = 1, true
+	r := newRunner(s, f, &clock{t: time.Date(2026, 10, 10, 0, 0, 0, 0, time.UTC)})
+	r.exec = guardedExec{f}
+	m, err := r.Start(context.Background(), Request{Kind: "database", Resource: "main", FromNodeID: "a", ToNodeID: "b", Volumes: []string{"v"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := r.Advance(context.Background(), m.ID)
+	if err != nil || got.Status != store.NodeMoveStatusFailed {
+		t.Fatalf("move = %s, %v, want failed", got.Status, err)
+	}
+	if ops := strings.Join(f.calls, "|"); strings.Contains(ops, "stop") || strings.Contains(ops, "resume") {
+		t.Fatalf("a refused move touched the source: %s", ops)
+	}
+}

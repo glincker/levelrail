@@ -54,6 +54,13 @@ func (s *upgradeStoreFake) StartMajorUpgrade(_ context.Context, u store.MajorUpg
 	return nil
 }
 
+func (s *upgradeStoreFake) ReopenMajorUpgradeForRollback(_ context.Context, u store.MajorUpgrade) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.upgrades[u.ID].Status = store.BackupStatusRunning
+	return nil
+}
+
 func (s *upgradeStoreFake) UpdateMajorUpgradePhase(_ context.Context, id, phase, snap string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()

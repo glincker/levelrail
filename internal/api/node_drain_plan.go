@@ -21,7 +21,7 @@ type drainPlanNode struct {
 	Name string `json:"name"`
 }
 
-// drainPlanItem is one app, database or model on the node and its planned fate.
+// drainPlanItem is one app, database, read copy or model on the node and its planned fate.
 type drainPlanItem struct {
 	Kind       string         `json:"kind"`
 	Name       string         `json:"name"`
@@ -101,7 +101,7 @@ func (rt *Router) handleGetDrainPlan(w http.ResponseWriter, r *http.Request) {
 // planViaExecutor asks the move executor the Drain button runs, in its order, so the plan names the
 // same targets. Dry mode skips only the placement decision write.
 func (rt *Router) planViaExecutor(ctx context.Context, id, target string, add func(kind, name, to, reason string), methods map[string]string) error {
-	e := &moveExecutor{rt: rt, dry: true}
+	e := &moveExecutor{rt: rt, dry: true, leaving: map[string]string{}}
 	remaining, err := e.Remaining(ctx, id)
 	if err != nil {
 		return fmt.Errorf("list resources: %w", err)
@@ -123,6 +123,9 @@ func (rt *Router) planViaExecutor(ctx context.Context, id, target string, add fu
 			}
 		}
 		add(res.Kind, res.Name, to, "")
+		if res.Kind == store.NodeMoveKindDatabase {
+			e.leaving[res.Name] = to
+		}
 		methods[res.Kind+"/"+res.Name] = method
 	}
 	blocks, err := e.Blocked(ctx, id)
@@ -178,7 +181,11 @@ func (rt *Router) planViaPlacer(ctx context.Context, id, target string, explicit
 	if err != nil {
 		return err
 	}
-	for _, b := range blocks {
+	copies, err := rt.drainCopyBlocks(ctx, id)
+	if err != nil {
+		return err
+	}
+	for _, b := range append(blocks, copies...) {
 		add(b.Kind, b.Name, "", b.Reason)
 	}
 	return nil
