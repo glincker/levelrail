@@ -94,11 +94,7 @@ export function systemDoctorQueryOptions() {
 
 /** The failing and warning checks only, which is all the shell banners read. */
 export async function fetchSystemDoctorAttention(): Promise<DoctorAttentionReport> {
-  const res = await asSlim(() =>
-    fetch('/api/v1/system/doctor', {
-      signal: AbortSignal.timeout(SERVER_CHECK_TIMEOUT_MS),
-    }),
-  )
+  const res = await asSlim(() => fetch('/api/v1/system/doctor'))
   if (!res.ok) {
     throw new ApiError(
       res.status,
