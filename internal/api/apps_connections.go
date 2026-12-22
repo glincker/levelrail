@@ -191,15 +191,23 @@ func (rt *Router) handleListAppConnections(w http.ResponseWriter, r *http.Reques
 
 // Resolves Host and MeshDNS the same way the application controller does at deploy time.
 func (rt *Router) toAppConnectionResource(envVar string, ref store.DatabaseEnvRef, desiredDB *store.DesiredDatabase, appNodeID string) appConnectionResource {
+	sameNode := application.SameNode(appNodeID, desiredDB.NodeID, rt.localNodeID)
 	host := application.DatabaseHost(ref.Database, rt.meshZone)
+	// With mesh databases on, the controller picks the host by placement, not by container DNS.
+	if rt.meshDatabaseZone != "" {
+		host = application.DatabaseHost(ref.Database, rt.meshDatabaseZone)
+		if sameNode {
+			host = database.ContainerName(ref.Database)
+		}
+	}
 	return appConnectionResource{
 		EnvVar:       envVar,
 		DatabaseName: ref.Database,
 		Field:        ref.Field,
 		Host:         host,
-		MeshDNS:      rt.meshZone != "",
+		MeshDNS:      host != database.ContainerName(ref.Database),
 		NodeID:       desiredDB.NodeID,
-		CrossNode:    desiredDB.NodeID != appNodeID,
+		CrossNode:    !sameNode,
 	}
 }
 

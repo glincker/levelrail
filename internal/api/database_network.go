@@ -396,14 +396,14 @@ func (rt *Router) fillTLS(ctx context.Context, resp *databaseNetworkResponse, d 
 
 // databaseMeshAddress is the name and port apps get for a database on another node.
 func (rt *Router) databaseMeshAddress(ctx context.Context, d *store.DesiredDatabase) *databaseInternalAddress {
-	if d.NodeID == "" || d.NodeID == rt.localNodeID || rt.meshZone == "" || rt.multiNode == nil {
+	if d.NodeID == "" || d.NodeID == rt.localNodeID || rt.meshDatabaseZone == "" || rt.multiNode == nil {
 		return nil
 	}
 	port, err := rt.multiNode.store.EnsureDatabaseMeshPort(ctx, d.Name, rt.multiNode.portMin, rt.multiNode.portMax)
 	if err != nil || port == 0 {
 		return nil
 	}
-	return &databaseInternalAddress{Host: application.DatabaseHost(d.Name, rt.meshZone), Port: port}
+	return &databaseInternalAddress{Host: application.DatabaseHost(d.Name, rt.meshDatabaseZone), Port: port}
 }
 
 // databaseClientPort is the port a client should dial: a TLS-only Redis closes its plain port.

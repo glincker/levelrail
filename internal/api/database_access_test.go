@@ -377,7 +377,7 @@ func TestDatabaseNetwork_RemoteDatabaseReportsMeshAddressForApps(t *testing.T) {
 		WithDatabaseAccess(db, dbaccess.DefaultTTLLimits()),
 		WithMultiNode(db, nodemove.Config{VerifyTimeout: time.Minute, MaxAttempts: 3, Interval: time.Second}, 21000, 21999),
 	)
-	rt.SetMeshZone("levelrail")
+	rt.SetMeshDatabaseZone("levelrail") // container DNS unbound
 	if err := db.SaveDesiredDatabase(context.Background(), store.DesiredDatabase{Name: "m1-db", Engine: store.EnginePostgres, Version: "16"}); err != nil {
 		t.Fatal(err)
 	}

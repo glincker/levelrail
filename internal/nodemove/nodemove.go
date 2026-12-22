@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"log/slog"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -346,7 +347,7 @@ func (r *Runner) step(ctx context.Context, m *store.NodeMove) bool {
 			r.record(m, PhaseFinalize, OutcomeFailed, err.Error())
 			m.Error = "moved, but follow-up failed: " + err.Error()
 		} else {
-			r.record(m, PhaseFinalize, OutcomeOK, "")
+			r.record(m, PhaseFinalize, OutcomeOK, keptSourceNote(*m))
 		}
 		r.discardDump(m)
 		r.finish(m, store.NodeMoveStatusSucceeded)
@@ -357,6 +358,27 @@ func (r *Runner) step(ctx context.Context, m *store.NodeMove) bool {
 		r.fail(m, store.NodeMoveStatusFailed, "unknown phase "+m.Phase)
 		return false
 	}
+}
+
+// SourceCopyNote says where a finished move left the old data and how to remove it.
+func SourceCopyNote(fromNodeID string, volumes []string) string {
+	if len(volumes) == 0 {
+		return ""
+	}
+	names := strings.Join(volumes, " ")
+	if fromNodeID == "" {
+		return "old copy kept on the control plane server in volume(s) " + names +
+			"; nothing deletes it, remove each with the CLI command `volumes rm <name> --force` once the new copy is good"
+	}
+	return "old copy kept on node " + fromNodeID + " in volume(s) " + names +
+		"; nothing deletes it, run `docker volume rm " + names + "` on that server once the new copy is good"
+}
+
+func keptSourceNote(m store.NodeMove) string {
+	if !m.Stateful {
+		return ""
+	}
+	return SourceCopyNote(m.FromNodeID, m.Volumes)
 }
 
 func (r *Runner) afterPreflight(m *store.NodeMove) string {

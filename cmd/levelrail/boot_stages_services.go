@@ -429,6 +429,9 @@ func (s *bootState) startMesh() error {
 	if meshDNSAddr != "" && meshCfg != nil && meshCfg.resolver != nil {
 		apiRouter.SetMeshZone(meshCfg.resolver.Zone())
 	}
+	if meshCfg != nil && meshCfg.resolver != nil {
+		apiRouter.SetMeshDatabaseZone(meshCfg.resolver.Zone())
+	}
 
 	previewLocalNodeID := ""
 	if meshCfg != nil {

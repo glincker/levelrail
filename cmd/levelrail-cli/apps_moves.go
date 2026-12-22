@@ -115,6 +115,7 @@ func printAppVolumeMoveHuman(out io.Writer, m appVolumeMoveResource) {
 	if m.FinishedAt != "" {
 		_, _ = fmt.Fprintf(out, "finished_at:  %s\n", m.FinishedAt)
 	}
+	printKeptSource(out, m)
 	if len(m.Steps) == 0 {
 		return
 	}

@@ -100,6 +100,15 @@ While the target comes up, ingress holds incoming requests instead of failing th
 - Before a stateful move touches a volume on the target, it removes any container of the same app or database that is still there. A move is only verified by a container that was not there before.
 - A rollback first brings the resource back on the source, then removes the containers and volumes the move created on the target. A volume is only deleted when the source is running and has that volume too. If something could not be cleaned up, the move's `error` says what is left.
 
+### The old copy stays on the source
+
+A successful move never deletes the data on the server it left, so you have a fallback. This covers both kinds of move and both apps and databases. The finished move's last step (`nodes move --wait`, `nodes moves`) names the node and the volumes, and `apps set-node --with-volumes` prints the same. Deleting the app or database afterwards does not remove that old copy either.
+
+Remove it once the new copy is good:
+
+- Source was the control plane server: `levelrail-cli volumes rm <volume> --force`.
+- Source was another server: run `docker volume rm <volume>` on that server. Levelrail cannot list or delete volumes there.
+
 ### Safety copies
 
 When a database moves by dump and restore to a node that still holds its data from an earlier stay, that data is first copied to a volume named `db-<name>-data-premove-<move id>` on the target. The move keeps it, whether it succeeds or rolls back.

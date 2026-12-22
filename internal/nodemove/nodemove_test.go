@@ -450,3 +450,18 @@ func TestMove_UndeliveredImageFailsBeforeTheSourceStops(t *testing.T) {
 		t.Fatalf("calls = %s, want nothing after preflight", calls)
 	}
 }
+
+func TestMove_ResultNamesTheKeptSourceCopy(t *testing.T) {
+	s, c := openStore(t), &clock{t: time.Unix(0, 0)}
+	f := newFakeExec()
+	r := newRunner(s, f, c)
+	m, err := r.Start(context.Background(), Request{Kind: "app", Resource: "api", FromNodeID: "a", ToNodeID: "b", Volumes: []string{"data"}})
+	if err != nil {
+		t.Fatalf("Start: %v", err)
+	}
+	got := runUntilDone(t, r, s, m.ID, c)
+	last := got.Steps[len(got.Steps)-1]
+	if want := SourceCopyNote("a", []string{"data"}); last.Message != want || !strings.Contains(want, "node a") {
+		t.Fatalf("finalize message = %q", last.Message)
+	}
+}

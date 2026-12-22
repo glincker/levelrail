@@ -81,7 +81,7 @@ levelrail-cli apps create --name web --image <your image> --port <port> \
 `public` publishes the app's port on every interface of each server that runs a copy. Anyone who can reach that port skips the ingress, including TLS and its access rules. Block the port from the internet in each cloud firewall, and leave it open on the mesh.
 </Warning>
 
-`--attach-database` sets `DATABASE_URL`. With the mesh on, it uses the database's [mesh name](/node-mesh#cross-node-database-connections), so the copy on the other server connects across the mesh. This app to database path was not part of the run above, so check it with a request that reads the database.
+`--attach-database` sets `DATABASE_URL`. With the mesh on, it uses the database's [mesh name](/node-mesh#cross-node-database-connections), so the copy on the other server connects across the mesh. On the two servers above this worked in both directions: an app on the x86_64 server wrote 100,000 rows over TLS to Postgres on the arm64 server, and an app on the arm64 server queried Postgres on the x86_64 server. Still check your own app with a request that reads the database.
 
 </Step>
 <Step title="Check the spread">
@@ -111,7 +111,7 @@ levelrail-cli nodes move database main --to <node id> --dry-run
 levelrail-cli nodes move database main --to <node id> --wait
 ```
 
-In the real run, a 2,000,000 row Postgres moved from the arm64 server to the x86_64 server in 66 seconds with matching data. Cancelling an earlier attempt during the copy rolled it back with the source intact. A dump and restore reports no byte progress.
+In the real run, a 2,000,000 row Postgres moved from the arm64 server to the x86_64 server in 66 seconds with matching data. Cancelling an earlier attempt during the copy rolled it back with the source intact. A dump and restore reports no byte progress. The old data stays on the server the database left, see [the old copy stays on the source](/node-placement-and-moves#the-old-copy-stays-on-the-source).
 
 ## Limits
 
