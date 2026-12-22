@@ -1,4 +1,5 @@
 import { toast } from '@/components/ui/toast'
+import { useNavigate } from '@tanstack/react-router'
 import {
   AUTO_NODE_VALUE,
   LOCAL_NODE_VALUE,
@@ -55,12 +56,17 @@ export function autoPlacementToastDescription(created: {
 // `navigate({ to: '/apps/$name', ... })` call inline instead. Shared by
 // CreateAppFields and CreateDatabaseFields' own onSuccess.
 export function buildCreateResourceSuccessHandler<
-  T extends { name: string; auto_placed?: boolean; node_id?: string },
+  T extends {
+    name: string
+    auto_placed?: boolean
+    node_id?: string
+    deploy_attempt_id?: string
+  },
 >(opts: {
   resourceLabel: string
   clearDraft: () => void
   onCreated: () => void
-  onNavigate: (name: string) => void
+  onNavigate: (name: string, deployAttemptId?: string) => void
 }) {
   return (created: T) => {
     opts.clearDraft()
@@ -70,6 +76,21 @@ export function buildCreateResourceSuccessHandler<
       description: autoPlacementToastDescription(created),
       type: 'success',
     })
-    opts.onNavigate(created.name)
+    opts.onNavigate(created.name, created.deploy_attempt_id)
+  }
+}
+
+// Lands on the new app's first deploy log, or its overview when none was recorded.
+export function useOpenCreatedApp() {
+  const navigate = useNavigate()
+  return (name: string, deployAttemptId?: string) => {
+    if (deployAttemptId) {
+      void navigate({
+        to: '/apps/$name/deploys/$deployId/logs',
+        params: { name, deployId: deployAttemptId },
+      })
+      return
+    }
+    void navigate({ to: '/apps/$name', params: { name } })
   }
 }

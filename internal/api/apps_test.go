@@ -741,6 +741,9 @@ func TestHandleCreateApp_RecordsDeployAttempt(t *testing.T) {
 	if len(attempts) != 1 {
 		t.Fatalf("expected 1 deploy attempt recorded, got %d", len(attempts))
 	}
+	if want := `"deploy_attempt_id":"` + attempts[0].ID + `"`; !strings.Contains(rec.Body.String(), want) {
+		t.Errorf("body = %s, want %s", rec.Body.String(), want)
+	}
 	if attempts[0].Image != "levelrail/web:1" {
 		t.Errorf("Image = %q, want %q", attempts[0].Image, "levelrail/web:1")
 	}

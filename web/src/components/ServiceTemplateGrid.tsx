@@ -260,7 +260,9 @@ export function ServiceTemplateGrid({
           ))}
           {filtered.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted-foreground">
-              {t('card.noMatch', { search })}
+              {templates.length === 0
+                ? t('marketplace.empty.catalogDescription')
+                : t('card.noMatch', { search })}
             </p>
           ) : null}
         </div>

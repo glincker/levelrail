@@ -78,6 +78,12 @@ import type { VolumeUsage } from '../../queries/volumeUsage'
 import type { BuildCacheSetting } from '../../types/storage'
 import type { GitProviderStatus } from '../../types/gitProviders'
 
+import {
+  DASHBOARD_TEMPLATES,
+  dashboardList,
+  scheduleOverview,
+} from './overviewFixtures'
+
 export { NO_FIXTURE }
 
 const NOW = new Date().toISOString()
@@ -652,6 +658,12 @@ export function staticRead(data: ScenarioData, path: string): unknown {
       return VACATION
     case '/api/v1/scheduled-maintenance':
       return []
+    case '/api/v1/schedules':
+      return scheduleOverview(data)
+    case '/api/v1/dashboards':
+      return dashboardList(data)
+    case '/api/v1/dashboards/templates':
+      return DASHBOARD_TEMPLATES
     case '/api/v1/traffic/summary':
       return TRAFFIC
     case '/api/v1/setup/guide':
@@ -701,8 +713,6 @@ export function staticRead(data: ScenarioData, path: string): unknown {
     case '/api/v1/saved-views':
       return { views: [] }
     case '/api/v1/alert-defaults':
-    case '/api/v1/dashboards':
-    case '/api/v1/dashboards/templates':
     case '/api/v1/database-engines':
     case '/api/v1/nodes/join-tokens':
     case '/api/v1/organizations':

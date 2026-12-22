@@ -237,3 +237,16 @@ describe('factories', () => {
     expect(data.apps.some((a) => a.summary === undefined)).toBe(true)
   })
 })
+
+describe('schedules and dashboards fixtures', () => {
+  it('has runs and boards to show outside the empty scenario', async () => {
+    const read = async (scenario: ScenarioName, path: string) =>
+      (await setup(scenario).fetchLike(path)).json() as Promise<unknown>
+    expect(await read('fleet', '/api/v1/dashboards')).toHaveLength(2)
+    expect(await read('empty', '/api/v1/dashboards')).toEqual([])
+    const plan = (await read('fleet', '/api/v1/schedules')) as {
+      items: unknown[]
+    }
+    expect(plan.items.length).toBeGreaterThan(0)
+  })
+})

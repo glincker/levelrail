@@ -26,6 +26,7 @@ function markOfferSeen() {
 }
 
 // One-time card offering Canvas to accounts that have not chosen a mode.
+// In the page flow on phones, so it never covers content there.
 export function CanvasOfferCard() {
   const t = useUntypedNamespaceT('canvas')
   const { mode, setMode, available, accountLoaded, accountShell } =
@@ -52,7 +53,7 @@ export function CanvasOfferCard() {
   return (
     <section
       aria-label={t('shell.offer.title')}
-      className="fixed right-4 bottom-20 z-40 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2 rounded-xl border border-border bg-card p-4 shadow-lg md:bottom-4"
+      className="mx-4 mt-3 flex shrink-0 flex-col gap-2 rounded-xl border border-border bg-card p-4 shadow-lg md:fixed md:right-4 md:bottom-4 md:z-40 md:m-0 md:w-80"
     >
       <div className="flex items-start justify-between gap-2">
         <h2 className="text-sm font-semibold">{t('shell.offer.title')}</h2>

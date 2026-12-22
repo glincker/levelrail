@@ -181,6 +181,8 @@ type AppResource struct {
 	// response-only, true when create left node_id unset and the server
 	// picked a non-local node for it via simple spread scheduling.
 	AutoPlaced bool `json:"auto_placed,omitempty"`
+	// DeployAttemptID is set by CreateApp only: the recorded first deploy.
+	DeployAttemptID string `json:"deploy_attempt_id,omitempty"`
 	// ProjectID mirrors internal/api's appResource.ProjectID:
 	// response-only, set via PUT /api/v1/apps/{name}/project.
 	ProjectID string `json:"project_id,omitempty"`

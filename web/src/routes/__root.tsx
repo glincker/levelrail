@@ -307,6 +307,9 @@ function AppShell() {
             <LayoutSync />
             <TwoFactorNudge />
           </React.Suspense>
+          <React.Suspense fallback={null}>
+            <CanvasOfferCard />
+          </React.Suspense>
           <main
             id={MAIN_CONTENT_ID}
             tabIndex={-1}
@@ -334,9 +337,6 @@ function AppShell() {
             <GetStartedBubble />
           </React.Suspense>
           <BottomTabBar />
-          <React.Suspense fallback={null}>
-            <CanvasOfferCard />
-          </React.Suspense>
         </SidebarInset>
       )}
     </SidebarProvider>

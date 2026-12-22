@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useId } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -10,7 +10,7 @@ import {
   TriangleAlertGlassIcon,
   UploadGlassIcon,
 } from '@thesvg/ui-react'
-import { DialogFooter } from '@/components/ui/dialog'
+import { ModalFooter } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -225,6 +225,7 @@ export function CreateComposeFields({
   onCreated: () => void
 }) {
   const { t } = useTranslation('compose')
+  const formId = useId()
   const deployCompose = useDeployCompose()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [fileError, setFileError] = useState<string | null>(null)
@@ -365,7 +366,11 @@ export function CreateComposeFields({
                 size="sm"
                 variant="outline"
                 render={
-                  <Link to="/apps/$name" params={{ name: service.name }} />
+                  <Link
+                    to="/apps/$name"
+                    params={{ name: service.name }}
+                    onClick={onCreated}
+                  />
                 }
                 nativeButton={false}
               >
@@ -374,7 +379,7 @@ export function CreateComposeFields({
             </li>
           ))}
         </ul>
-        <DialogFooter>
+        <ModalFooter>
           {services[0] ? (
             <Button
               type="button"
@@ -383,6 +388,7 @@ export function CreateComposeFields({
                 <Link
                   to="/apps/$name/services"
                   params={{ name: services[0].name }}
+                  onClick={onCreated}
                 />
               }
               nativeButton={false}
@@ -393,13 +399,14 @@ export function CreateComposeFields({
           <Button type="button" onClick={onCreated}>
             Done
           </Button>
-        </DialogFooter>
+        </ModalFooter>
       </div>
     )
   }
 
   return (
     <form
+      id={formId}
       onSubmit={(e) => {
         void onSubmit(e)
       }}
@@ -470,14 +477,15 @@ export function CreateComposeFields({
         <PublishedPortError error={deployCompose.error} />
       ) : null}
 
-      <DialogFooter>
+      <ModalFooter>
         <Button
           type="submit"
+          form={formId}
           disabled={deployCompose.isPending || target.status === 'loading'}
         >
           {deployCompose.isPending ? 'Deploying...' : 'Deploy'}
         </Button>
-      </DialogFooter>
+      </ModalFooter>
     </form>
   )
 }

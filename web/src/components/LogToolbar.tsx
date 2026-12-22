@@ -75,7 +75,7 @@ export function LogToolbar({
       </div>
       <SegmentedControl<LogLevelFilter>
         aria-label={t('logToolbar.level')}
-        className="shrink-0"
+        className="max-w-full shrink-0 overflow-x-auto"
         value={activeLevel}
         options={LEVELS.map((value) => ({
           value,

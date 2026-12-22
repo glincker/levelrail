@@ -140,6 +140,8 @@ type appResource struct {
 	// apps base domain attached <app>.<base> and created its record.
 	AutoDomain string           `json:"auto_domain,omitempty"`
 	DNS        *domainDNSResult `json:"dns,omitempty"`
+	// DeployAttemptID is response-only on create: the recorded first deploy, empty when none was recorded.
+	DeployAttemptID string `json:"deploy_attempt_id,omitempty"`
 	// ProjectID is response-only on PUT so an ordinary edit never moves an app
 	// between projects; create accepts it, PUT /api/v1/apps/{name}/project changes it.
 	ProjectID string `json:"project_id,omitempty"`

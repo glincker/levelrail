@@ -52,7 +52,8 @@ export async function deployCompose(
       await readErrorMessage(res, `deploy compose failed: ${res.status}`),
     )
   }
-  return (await res.json()) as ComposeDeployResponse
+  const body = (await res.json()) as ComposeDeployResponse
+  return { ...body, services: body.services ?? [] }
 }
 
 // Writes each returned service straight into its own app detail cache

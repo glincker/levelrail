@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { GitSourceConnectDialog } from '../../../components/GitSourceConnectDialog'
 import { useApp } from '../../../queries/apps'
+import { useGitSource } from '../../../queries/gitSources'
 import { GitSourceCard } from '../../../components/GitSourceCard'
 import { CommitSigningSlot } from '../../../components/CommitSigningSlot'
 import { InlineDockerfileSourceSlot } from '../../../components/InlineDockerfileSourceSlot'
@@ -28,6 +29,7 @@ export const Route = createFileRoute('/apps/$name/source')({
 function SourceSection() {
   const { name } = Route.useParams()
   const { data: app } = useApp(name)
+  const gitSource = useGitSource(name)
   const { connect } = Route.useSearch()
   const navigate = useNavigate({ from: Route.fullPath })
   const { t } = useTranslation('gitSource')
@@ -36,11 +38,14 @@ function SourceSection() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-end">
-        <Button type="button" size="sm" onClick={() => setConnect(true)}>
-          {t('dialog.open')}
-        </Button>
-      </div>
+      {/* A connected source is edited from its card, so "Connect" only shows without one. */}
+      {!gitSource.data && !gitSource.isLoading ? (
+        <div className="flex justify-end">
+          <Button type="button" size="sm" onClick={() => setConnect(true)}>
+            {t('dialog.open')}
+          </Button>
+        </div>
+      ) : null}
       <GitSourceConnectDialog
         appName={name}
         open={connect === true}

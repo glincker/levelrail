@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useId } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -10,7 +10,7 @@ import {
   ExternalLinkGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
-import { DialogFooter } from '@/components/ui/dialog'
+import { ModalFooter } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -119,6 +119,7 @@ export function BrowseTemplatesFields({
   const { t } = useTranslation('templates')
   const [acknowledged, setAcknowledged] = useState(false)
   const [promptValues, setPromptValues] = useState<Record<string, string>>({})
+  const formId = useId()
   const deployCompose = useDeployCompose()
   const deployTemplateNow = useDeployTemplateNow(undefined, {
     showResult: true,
@@ -246,7 +247,11 @@ export function BrowseTemplatesFields({
                 size="sm"
                 variant="outline"
                 render={
-                  <Link to="/apps/$name" params={{ name: service.name }} />
+                  <Link
+                    to="/apps/$name"
+                    params={{ name: service.name }}
+                    onClick={onCreated}
+                  />
                 }
                 nativeButton={false}
               >
@@ -255,11 +260,11 @@ export function BrowseTemplatesFields({
             </li>
           ))}
         </ul>
-        <DialogFooter>
+        <ModalFooter>
           <Button type="button" onClick={onCreated}>
             {t('wizard.done')}
           </Button>
-        </DialogFooter>
+        </ModalFooter>
       </div>
     )
   }
@@ -286,6 +291,7 @@ export function BrowseTemplatesFields({
           </Alert>
         ) : templateDetail.data ? (
           <form
+            id={formId}
             onSubmit={(e) => {
               void onSubmit(e)
             }}
@@ -389,9 +395,10 @@ export function BrowseTemplatesFields({
               </Alert>
             ) : null}
 
-            <DialogFooter>
+            <ModalFooter>
               <Button
                 type="submit"
+                form={formId}
                 disabled={
                   deployCompose.isPending ||
                   composePrompts.some((p) => !promptValues[p.key]) ||
@@ -403,7 +410,7 @@ export function BrowseTemplatesFields({
                   ? t('wizard.deploying')
                   : t('wizard.deploy')}
               </Button>
-            </DialogFooter>
+            </ModalFooter>
           </form>
         ) : null}
       </div>

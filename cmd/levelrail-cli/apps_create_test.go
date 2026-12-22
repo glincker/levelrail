@@ -951,6 +951,33 @@ func TestRun_AppsCreate_SecretFlag(t *testing.T) {
 	}
 }
 
+func TestRun_AppsCreate_PrintsDeployLogHint(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		res := appResource{Name: "web", Image: "web:v1", Port: 8080}
+		if r.Method == http.MethodPost {
+			res.DeployAttemptID = "dep_1"
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(res)
+	}))
+	defer srv.Close()
+
+	runCreate := func(extra ...string) (string, string) {
+		var stdout, stderr bytes.Buffer
+		args := append([]string{"apps", "create", "--name", "web", "--image", "web:v1", "--port", "8080", "--api-url", srv.URL}, extra...)
+		if got := run("levelrail-cli-test", args, &stdout, &stderr, envMap()); got != exitOK {
+			t.Fatalf("exit = %d, want %d (stderr=%q)", got, exitOK, stderr.String())
+		}
+		return stdout.String(), stderr.String()
+	}
+	if _, stderr := runCreate(); !strings.Contains(stderr, "apps deploys logs web dep_1") {
+		t.Errorf("stderr = %q, want the deploy log hint", stderr)
+	}
+	if stdout, _ := runCreate("--json"); !strings.Contains(stdout, `"deploy_attempt_id"`) {
+		t.Errorf("stdout = %q, want deploy_attempt_id", stdout)
+	}
+}
+
 func TestParseCreateFlags_VaultSecret(t *testing.T) {
 	var token, apiURL, profile string
 	f, err := parseCreateFlags("levelrail", []string{

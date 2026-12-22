@@ -197,6 +197,9 @@
           },
           "type": "array"
         },
+        "deploy_attempt_id": {
+          "type": "string"
+        },
         "description": {
           "type": "string"
         },
@@ -620,6 +623,9 @@
             "type": "string"
           },
           "type": "array"
+        },
+        "deploy_attempt_id": {
+          "type": "string"
         },
         "dns": {
           "$ref": "#/components/schemas/DomainDNSResult"

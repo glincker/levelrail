@@ -1,12 +1,12 @@
 // build: b34c59f110b7
 
 import { absoluteUrl } from '@/lib/utils'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useId } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { DialogFooter } from '@/components/ui/dialog'
+import { ModalFooter } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -133,6 +133,7 @@ export function CreateAppFromGitFields({
    *  submit button retries rather than dead-ending. */
   onCreated: () => void
 }) {
+  const formId = useId()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const createApp = useCreateApp()
@@ -385,6 +386,7 @@ export function CreateAppFromGitFields({
 
   return (
     <form
+      id={formId}
       onSubmit={(e) => {
         void onSubmit(e)
       }}
@@ -525,8 +527,8 @@ export function CreateAppFromGitFields({
         />
       ) : null}
 
-      <DialogFooter>
-        <Button type="submit" disabled={busy || envBlocked}>
+      <ModalFooter>
+        <Button type="submit" form={formId} disabled={busy || envBlocked}>
           {createApp.isPending
             ? 'Creating...'
             : connectSourceMutation.isPending
@@ -537,7 +539,7 @@ export function CreateAppFromGitFields({
                   ? 'Retry build'
                   : 'Build and deploy'}
         </Button>
-      </DialogFooter>
+      </ModalFooter>
     </form>
   )
 }

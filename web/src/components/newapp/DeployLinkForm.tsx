@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from '@tanstack/react-router'
 import { LinkGlassIcon } from '@thesvg/ui-react'
 import { ApiErrorAlert } from '../ApiErrorAlert'
 import { Banner } from '@/components/ui/banner'
@@ -8,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldHint, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
+import { useOpenCreatedApp } from '../../lib/createResourcePlacement'
 import { useCreateApp } from '../../queries/apps'
 import { healthCheckFrom } from '../../lib/healthCheckDefaults'
 import {
@@ -47,7 +47,7 @@ export function DeployLinkNotice({ prefill }: { prefill: DeployLinkPrefill }) {
  */
 export function DeployLinkForm({ prefill }: { prefill: DeployLinkPrefill }) {
   const { t } = useTranslation('newApp')
-  const navigate = useNavigate()
+  const openCreatedApp = useOpenCreatedApp()
   const createApp = useCreateApp()
   const [name, setName] = useState(prefill.name ?? '')
   const [image, setImage] = useState(prefill.image ?? '')
@@ -95,7 +95,7 @@ export function DeployLinkForm({ prefill }: { prefill: DeployLinkPrefill }) {
             title: t('toast.created', { name: created.name }),
             type: 'success',
           })
-          void navigate({ to: '/apps/$name', params: { name: created.name } })
+          openCreatedApp(created.name, created.deploy_attempt_id)
         },
       },
     )

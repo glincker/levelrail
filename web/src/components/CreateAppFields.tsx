@@ -1,13 +1,12 @@
 // id: 5fd764997dc4
 
 import { NewAppPreflight } from './PreflightPanel'
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Controller } from 'react-hook-form'
 import { z } from 'zod'
-import { useNavigate } from '@tanstack/react-router'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
-import { DialogFooter } from '@/components/ui/dialog'
+import { ModalFooter } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -43,6 +42,7 @@ import {
   buildCreateResourceSuccessHandler,
   resolveSubmittedNodeId,
   resolveSubmittedProjectId,
+  useOpenCreatedApp,
 } from '../lib/createResourcePlacement'
 import { CreateFormShell } from './CreateFormShell'
 import {
@@ -207,8 +207,9 @@ export function CreateAppFields({
    *  state; this component has no "open" concept of its own. */
   onCreated: () => void
 }) {
+  const formId = useId()
   const { t } = useTranslation('newApp')
-  const navigate = useNavigate()
+  const openCreatedApp = useOpenCreatedApp()
   const createApp = useCreateApp()
   const [k8sTarget, setK8sTarget] = useK8sTargetState(open)
   // Optional convenience only, see useNodeListOptional's own doc
@@ -326,9 +327,7 @@ export function CreateAppFields({
           resourceLabel: 'App',
           clearDraft,
           onCreated,
-          onNavigate: (name) => {
-            void navigate({ to: '/apps/$name', params: { name } })
-          },
+          onNavigate: openCreatedApp,
         }),
       },
     )
@@ -336,6 +335,7 @@ export function CreateAppFields({
 
   return (
     <CreateFormShell
+      id={formId}
       onSubmit={onSubmit}
       restoredFromDraft={restoredFromDraft}
       onDiscardDraft={discardDraft}
@@ -605,9 +605,10 @@ export function CreateAppFields({
         </Alert>
       ) : null}
 
-      <DialogFooter>
+      <ModalFooter>
         <Button
           type="submit"
+          form={formId}
           disabled={createApp.isPending || nameTaken || portOutOfRange}
         >
           {createApp.isPending
@@ -616,7 +617,7 @@ export function CreateAppFields({
               ? t('fields.createMissing', { missing: missing.join(', ') })
               : t('fields.create')}
         </Button>
-      </DialogFooter>
+      </ModalFooter>
     </CreateFormShell>
   )
 }

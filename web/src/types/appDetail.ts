@@ -107,6 +107,8 @@ export interface AppTarget {
 }
 
 export interface AppDetail {
+  // Create response only: the recorded first deploy.
+  deploy_attempt_id?: string
   // Live init step and sidecar state, on the single-app read only.
   helpers?: AppHelper[]
   helpers_note?: string

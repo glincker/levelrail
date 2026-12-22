@@ -330,8 +330,9 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 	// Skip the git-build path's ":pending" placeholder (cmd/levelrail-cli's
 	// pendingImageTag): its own POST .../builds call records the real
 	// history entry once a build actually succeeds.
+	req.DeployAttemptID = ""
 	if !spec.IsPendingImage(req.Image) {
-		rt.recordResolvedDeployAttempt(r.Context(), desired, desired.Image, store.DeployAttemptSourceImage, resolution, createTrace)
+		req.DeployAttemptID = rt.recordResolvedDeployAttempt(r.Context(), desired, desired.Image, store.DeployAttemptSourceImage, resolution, createTrace)
 	}
 	req.Volumes = toAppVolumeResources(desired)
 	req.Image = desired.Image

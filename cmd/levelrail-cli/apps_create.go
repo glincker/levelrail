@@ -839,7 +839,7 @@ func runAppsCreate(prog string, args []string, stdout, stderr io.Writer, lookupE
 		}
 	}
 
-	return fetchAndPrintCreatedApp(ctx, client, created.Name, prog, createPlanStopped(plan), stdout, stderr, of)
+	return fetchAndPrintCreatedApp(ctx, client, created, prog, createPlanStopped(plan), stdout, stderr, of)
 }
 
 // validatePlanVolumes rejects bind mounts, which the volumes endpoint cannot take. Compose deploys carry them.
@@ -941,16 +941,22 @@ func createPlanStopped(plan createPlan) bool {
 // fetchAndPrintCreatedApp re-fetches name's now-final state and prints
 // it, the shared tail of every "apps create" path once the app (and, if
 // applicable, its build) already succeeded. stopped is true when no build was started, so nothing runs until a deploy.
-func fetchAndPrintCreatedApp(ctx context.Context, client *Client, name, prog string, stopped bool, stdout, stderr io.Writer, of outputFlags) int {
+func fetchAndPrintCreatedApp(ctx context.Context, client *Client, created appResource, prog string, stopped bool, stdout, stderr io.Writer, of outputFlags) int {
+	name := created.Name
 	final, err := client.GetApp(ctx, name)
 	if err != nil {
 		// The app already exists here, so a failure only means the final state could not be shown. Still exits non-zero so scripts do not read it as success.
 		_, _ = fmt.Fprintf(stderr, "app %q created, but re-fetching its final state failed: %v\n", name, err)
 		return exitNetwork
 	}
+	// The read does not carry the create-only attempt id.
+	final.DeployAttemptID = created.DeployAttemptID
 
 	if err := renderResult(stdout, of.Format, of.Query, final, func() {
 		_, _ = fmt.Fprintf(stderr, "app %q created\n", final.Name)
+		if final.DeployAttemptID != "" {
+			_, _ = fmt.Fprintf(stderr, "deploy log: %s apps deploys logs %s %s\n", prog, final.Name, final.DeployAttemptID)
+		}
 		if stopped {
 			_, _ = fmt.Fprintf(stderr, "app %q stays stopped until it is deployed: run \"%s apps deploy %s --image IMAGE\" or \"%s up\" from your project folder\n", final.Name, prog, final.Name, prog)
 		}

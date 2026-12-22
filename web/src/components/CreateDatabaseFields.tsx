@@ -2,13 +2,13 @@
 
 import { cn } from '@/lib/utils'
 import { TONE } from '@/components/kit/tone'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Controller } from 'react-hook-form'
 import { z } from 'zod'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
-import { DialogFooter } from '@/components/ui/dialog'
+import { ModalFooter } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -170,6 +170,7 @@ export function CreateDatabaseFields({
   flavor?: PostgresFlavor | null
 }) {
   const navigate = useNavigate()
+  const formId = useId()
   const createDatabase = useCreateDatabase()
   // Optional convenience only, see useNodeListOptional's own doc
   // comment: a failure or empty list here must never block database
@@ -327,6 +328,7 @@ export function CreateDatabaseFields({
 
   return (
     <CreateFormShell
+      id={formId}
       onSubmit={onSubmit}
       restoredFromDraft={restoredFromDraft}
       onDiscardDraft={discardDraft}
@@ -589,11 +591,11 @@ export function CreateDatabaseFields({
         </Alert>
       ) : null}
 
-      <DialogFooter>
-        <Button type="submit" disabled={createDatabase.isPending}>
+      <ModalFooter>
+        <Button type="submit" form={formId} disabled={createDatabase.isPending}>
           {createDatabase.isPending ? 'Creating...' : 'Create database'}
         </Button>
-      </DialogFooter>
+      </ModalFooter>
     </CreateFormShell>
   )
 }
