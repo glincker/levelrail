@@ -94,6 +94,11 @@ var agentRefusedRoutes = refusedRoutes(map[string][]string{
 		"DELETE /api/v1/nodes/{id}/agent-update/hold",
 		"POST /api/v1/nodes/{id}/agent-update/override",
 		"POST /api/v1/cloud-accounts/{id}/aws/guard/kill-switch",
+		"POST /api/v1/server-links/invitations",
+		"POST /api/v1/server-links/accept",
+		"POST /api/v1/server-links/{id}/confirm",
+		"PUT /api/v1/server-links/{id}/grants",
+		"POST /api/v1/server-links/{id}/resume",
 		"POST /api/v1/security/emergency-unlock",
 		"PUT /api/v1/security/policy",
 		"PUT /api/v1/security/session-policies/{team_id}",
@@ -120,6 +125,7 @@ var (
 		"agent.",                           // agent.fence_required feeds the node agent fence
 		"nodes.",                           // node agent updates, patching and scale-in
 		"policy.",                          // deploy policy knobs, including the trusted image signers
+		"linking.",                         // whether other servers can link to this one, and how
 		"networking.lan_open_",             // temporary network openings, including the one without a subnet limit
 		"providers.hostinger.api_base_url", // where the Hostinger account token is sent
 	}

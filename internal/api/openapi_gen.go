@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3175 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3185 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -2529,6 +2529,16 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/sentry/api/{project}/envelope/", Ability: "Public", Group: "Other", Handler: "handleSentryEnvelope", Description: ""},
 	{Method: "OPTIONS", Path: "/api/v1/sentry/api/{project}/store/", Ability: "Public", Group: "Other", Handler: "handleSentryPreflight", Description: "Answers the browser SDK's CORS preflight."},
 	{Method: "POST", Path: "/api/v1/sentry/api/{project}/store/", Ability: "Public", Group: "Other", Handler: "handleSentryStore", Description: ""},
+	{Method: "GET", Path: "/api/v1/server-links", Ability: "AbilityReadSensitive", Group: "Other", Handler: "handleListServerLinks", Description: "Links with the access each one has, and whether linking can run now."},
+	{Method: "POST", Path: "/api/v1/server-links/accept", Ability: "AbilityRoot", Group: "Other", Handler: "handleAcceptServerLink", Description: "Uses an invitation from another server."},
+	{Method: "POST", Path: "/api/v1/server-links/invitations", Ability: "AbilityRoot", Group: "Other", Handler: "handleInviteServerLink", Description: "Creates a one-time invitation, returned once and never stored."},
+	{Method: "DELETE", Path: "/api/v1/server-links/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleRevokeServerLink", Description: "Cancels a pairing or revokes a link for good. Works without the engine, the other server or a step-up."},
+	{Method: "GET", Path: "/api/v1/server-links/{id}", Ability: "AbilityReadSensitive", Group: "Other", Handler: "handleGetServerLink", Description: "One link with the access it has."},
+	{Method: "POST", Path: "/api/v1/server-links/{id}/confirm", Ability: "AbilityRoot", Group: "Other", Handler: "handleConfirmServerLink", Description: "Confirms the pairing with the phrase and the access the other server gets, none by default."},
+	{Method: "PUT", Path: "/api/v1/server-links/{id}/grants", Ability: "AbilityRoot", Group: "Other", Handler: "handleSetServerLinkGrants", Description: "Replaces what the other server may do here."},
+	{Method: "GET", Path: "/api/v1/server-links/{id}/pairing", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetServerLinkPairing", Description: "The phrase to compare with the other server before confirming."},
+	{Method: "POST", Path: "/api/v1/server-links/{id}/resume", Ability: "AbilityRoot", Group: "Other", Handler: "handleResumeServerLink", Description: "Allows a suspended link again, for example after a restore."},
+	{Method: "POST", Path: "/api/v1/server-links/{id}/suspend", Ability: "AbilityRoot", Group: "Other", Handler: "handleSuspendServerLink", Description: "Stops a link until it is resumed. No step-up, because it only removes access."},
 	{Method: "GET", Path: "/api/v1/service-map", Ability: "AbilityRead", Group: "Other", Handler: "handleGetServiceMap", Description: "App to app calls seen in stored spans, limited to apps the caller can read."},
 	{Method: "GET", Path: "/api/v1/setup/access", Ability: "AbilityRead", Group: "Other", Handler: "handleGetAccessSetup", Description: "Returns how the server is reached, what is missing and the suggested domain settings."},
 	{Method: "PUT", Path: "/api/v1/setup/access", Ability: "AbilityRoot", Group: "Other", Handler: "handleUpdateAccessSetup", Description: "Records the chosen way to reach the server or dismisses the suggestion."},

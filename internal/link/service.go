@@ -52,13 +52,15 @@ type Sealer interface {
 	SetValueWith(ctx context.Context, serviceName, envKey, plaintext string, save func(ciphertext []byte) error) error
 }
 
-// Actor is who asked for a change. Callers check root and a fresh step-up before calling the service.
+// Actor is who asked for a change. Callers check root first, and a fresh step-up for anything that adds access.
 type Actor struct {
 	Type       string
 	ID         string
 	Name       string
 	RemoteAddr string
 	ClientKind string
+	// OwnerID is the user behind a token actor, empty when the actor is the user.
+	OwnerID string
 }
 
 // Service owns stored links. It works without an engine: links can always be listed, narrowed and revoked.
@@ -119,6 +121,9 @@ func (s *Service) audit(a Actor, action, linkID string, status int, detail map[s
 	d := map[string]string{"link_id": linkID}
 	for k, v := range detail {
 		d[k] = v
+	}
+	if a.OwnerID != "" {
+		d["owner_id"] = a.OwnerID
 	}
 	raw, err := json.Marshal(d)
 	if err != nil {

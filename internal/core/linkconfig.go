@@ -22,6 +22,7 @@ const (
 	EnvLinkMaxInflight   = "LEVELRAIL_CORE_LINK_MAX_INFLIGHT"
 	EnvLinkUser          = "LEVELRAIL_CORE_LINK_USER"
 	EnvLinkMemoryMax     = "LEVELRAIL_CORE_LINK_MEMORY_MAX_BYTES"
+	EnvLinkProcsMax      = "LEVELRAIL_CORE_LINK_PROCS_MAX"
 )
 
 // MinLinkEngineVersion is the oldest engine that may be given link state. It is compiled in on
@@ -39,8 +40,12 @@ type LinkConfig struct {
 	MaxInflight   int
 	// User is the unprivileged system account the process runs as; the installer creates it.
 	User string
-	// MemoryMaxBytes is a hard cap on the process's writable memory.
+	// MemoryMaxBytes caps memory: for all its processes together in a cgroup, else for each of them.
 	MemoryMaxBytes int
+	// ProcsMax caps its processes and threads together.
+	ProcsMax int
+	// Blocked, when set, is why the process must never start on this server.
+	Blocked string
 }
 
 const defaultLinkUser = "levelrail-link"
@@ -57,7 +62,7 @@ func LoadLinkConfig(getenv func(string) string, engine Config) LinkConfig {
 		name = defaultLinkUser
 	}
 	return LinkConfig{
-		User: name, MemoryMaxBytes: intEnv(getenv, EnvLinkMemoryMax, 512<<20),
+		User: name, MemoryMaxBytes: intEnv(getenv, EnvLinkMemoryMax, 512<<20), ProcsMax: intEnv(getenv, EnvLinkProcsMax, 256),
 		Engine:        engine,
 		Enabled:       engine.Mode != ModeOff && strings.EqualFold(strings.TrimSpace(getenv(EnvLinkMode)), "on"),
 		CallTimeout:   durationEnv(getenv, EnvLinkCallTimeout, 15*time.Second),

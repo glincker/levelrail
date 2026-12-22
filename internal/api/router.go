@@ -121,6 +121,7 @@ import (
 	"github.com/glincker/levelrail/internal/dnsstatus"
 	"github.com/glincker/levelrail/internal/dnszones"
 	"github.com/glincker/levelrail/internal/janitor"
+	"github.com/glincker/levelrail/internal/link"
 	"github.com/glincker/levelrail/internal/meshpath"
 	meshnet "github.com/glincker/levelrail/internal/network"
 	"github.com/glincker/levelrail/internal/orphans"
@@ -811,6 +812,7 @@ type Router struct {
 	migrationProber              *datamigrate.Prober                                   // nil means the real network, set in tests
 	sleepPortWake                appsleep.PortWaker                                    // nil disables port wake in the sleep routes
 	napReclaimCheck              func() string                                         // nil reports nothing about nap reclaim
+	serverLinks                  *link.Connector                                       // nil answers that linking is unavailable
 	sleepActivity                SleepActivity                                         // nil falls back to the stored idle baseline
 	wakeToken                    string                                                // empty disables the wake hook
 	canaries                     CanaryStore                                           // always set, in-flight canary releases

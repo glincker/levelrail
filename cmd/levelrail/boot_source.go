@@ -199,7 +199,7 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 			ingressreconcile.WithListenAddr(deps.ingressHTTPSAddr),
 			ingressreconcile.WithHostNetworkGrant(deps.hostNetworkGrant),
 			ingressreconcile.WithHTTPListenAddr(deps.ingressHTTPAddr),
-			ingressAdminOption(),
+			ingressreconcile.WithAdminListen(ingressAdminListen()),
 			ingressreconcile.WithHTTPRedirect(deps.httpRedirect),
 			ingressreconcile.WithRequestStats(),
 			ingressreconcile.WithFirewall(),

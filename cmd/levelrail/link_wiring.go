@@ -35,7 +35,7 @@ func (r linkRole) Health() (bool, string) {
 }
 
 // startLinking connects stored links to the link process. While the setting is off a tick only reads the setting.
-func startLinking(ctx context.Context, logger *slog.Logger, db *store.DB, sm *secrets.Manager, rs *runtimesettings.Service) {
+func startLinking(ctx context.Context, logger *slog.Logger, db *store.DB, sm *secrets.Manager, rs *runtimesettings.Service, install func(*link.Connector)) {
 	// ref: 524409f866e3
 	svc := &link.Service{DB: db, Limits: link.LoadLimits(os.Getenv), Logger: logger}
 	// A nil manager must stay a nil interface, which makes pairing unavailable.
@@ -50,9 +50,15 @@ func startLinking(ctx context.Context, logger *slog.Logger, db *store.DB, sm *se
 		Service: svc, Role: linkRole{core.LinkRole()}, LocalName: name,
 		Enabled: func(ctx context.Context) (bool, error) {
 			v, err := rs.StringChecked(ctx, runtimesettings.KeyLinkingEnabled)
-			return v == "true", err
+			if err != nil || v != "true" {
+				return false, err
+			}
+			// The emergency lock stops the link process as well, so no connection survives it.
+			lock, err := db.EmergencyLockState(ctx)
+			return err == nil && !lock.Locked, err
 		},
 	}
 	conn.Attach()
+	install(conn)
 	footprint.ScheduleNow(ctx, "server links", liveSettingsEvery, logger, conn.Tick)
 }

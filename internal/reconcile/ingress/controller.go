@@ -184,17 +184,9 @@ const (
 	// challenge off port 80 on the second one.
 	defaultHTTPListenAddr = ":80"
 
-	// defaultAdminListen pins Caddy's admin API to loopback only. Caddy's
-	// own default is already localhost:2019 (see internal/ingress's
-	// AdminConfig doc comment), so this doesn't change behavior; it makes
-	// the choice explicit in code rather than relying on an upstream
-	// default that could change. The admin listener itself is left
-	// enabled (not Disabled: true): local introspection into a running
-	// Caddy instance is genuinely useful for debugging a stuck ingress
-	// reconcile, and binding it to loopback only means it is never
-	// reachable off the machine the control plane runs on, so there is
-	// no real exposure to accept in exchange for that.
-	defaultAdminListen = "localhost:2019"
+	// defaultAdminListen keeps Caddy's unauthenticated admin API off unless the
+	// caller names an address: any local process could replace the config over TCP.
+	defaultAdminListen = ingress.AdminOff
 
 	// dashboardRouteOwner is the pseudo-owner name the platform primary
 	// domain's route claims in claimedHosts (firstDuplicateHost's
@@ -489,9 +481,8 @@ func WithHTTPListenAddr(addr string) Option {
 	return func(c *Controller) { c.httpListenAddr = addr }
 }
 
-// WithAdminListen overrides Caddy's admin API bind address. Defaults to
-// "localhost:2019"; see defaultAdminListen's doc comment for why that
-// default is loopback-only rather than disabled outright.
+// WithAdminListen sets Caddy's admin API bind address. It is off by default,
+// see defaultAdminListen.
 func WithAdminListen(addr string) Option {
 	return func(c *Controller) { c.adminListen = addr }
 }

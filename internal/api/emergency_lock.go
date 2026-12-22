@@ -159,6 +159,7 @@ func (rt *Router) handleEmergencyLock(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: set emergency lock failed", err)
 		return
 	}
+	rt.syncServerLinks(ctx)
 	res := emergencyLockResult{emergencyLockResource: emergencyLockResource{Locked: true, Reason: req.Reason, LockedBy: actor, LockedAt: &now}}
 	res.SessionsRevoked, res.SessionRevokeFailures = rt.revokeAllSessionsExceptCaller(ctx, r, actor)
 	func() {
@@ -268,6 +269,7 @@ func (rt *Router) handleEmergencyUnlock(w http.ResponseWriter, r *http.Request) 
 		rt.internalError(w, "api: clear emergency lock failed", err)
 		return
 	}
+	rt.syncServerLinks(ctx)
 	rt.logger.Warn("api: emergency lock lifted", slog.String("actor", actor), slog.Bool("was_locked", was))
 	rt.saveActionAudit(ctx, r, auditActionUnlock, auditActorSession, actor, http.StatusOK, map[string]any{"reason": req.Reason, "was_locked": was})
 	writeJSON(w, http.StatusOK, emergencyLockResource{Note: emergencyUnlockNote})

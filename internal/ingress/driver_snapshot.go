@@ -48,7 +48,7 @@ func (d *Driver) SnapshotStatus() SnapshotStatus {
 // error for the caller: it returns false and the normal reconcile path runs.
 func (d *Driver) RestoreSnapshot(ctx context.Context) (bool, error) {
 	d.mu.Lock()
-	store, fp := d.snapshot, d.snapshotFingerprint
+	store, fp, admin := d.snapshot, d.snapshotFingerprint, d.adminListen
 	d.mu.Unlock()
 	if store == nil {
 		return false, nil
@@ -62,6 +62,13 @@ func (d *Driver) RestoreSnapshot(ctx context.Context) (bool, error) {
 		return false, err
 	}
 	data.Config = refreshHopMarker(data.Config)
+	if admin != "" {
+		if data.Config, err = withAdmin(data.Config, admin); err != nil {
+			err = fmt.Errorf("ingress: restore snapshot: admin endpoint: %w", err)
+			d.noteRestoreFailure(err)
+			return false, err
+		}
+	}
 	if err := loadConfig(data.Config, true); err != nil {
 		err = fmt.Errorf("ingress: restore snapshot: load config: %w", err)
 		d.noteRestoreFailure(err)

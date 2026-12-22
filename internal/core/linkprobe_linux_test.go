@@ -6,8 +6,10 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strconv"
+	"syscall"
 	"time"
 
 	"golang.org/x/sys/unix"
@@ -36,6 +38,8 @@ func probeCage(l *fakecore.Link) {
 	groups, _ := unix.Getgroups()
 	var lim unix.Rlimit
 	_ = unix.Getrlimit(unix.RLIMIT_DATA, &lim)
+	var nproc unix.Rlimit
+	_ = unix.Getrlimit(unix.RLIMIT_NPROC, &nproc)
 	nnp, _ := unix.PrctlRetInt(unix.PR_GET_NO_NEW_PRIVS, 0, 0, 0, 0)
 	_, keyErr := os.ReadFile(secret) //nolint:gosec // test path
 	_, envErr := os.ReadFile(fmt.Sprintf("/proc/%d/environ", os.Getppid()))
@@ -58,5 +62,20 @@ func probeCage(l *fakecore.Link) {
 	report("no_new_privs", strconv.Itoa(nnp))
 	report("big allocation", big)
 	report("own dir", own)
+	report("processes", strconv.FormatUint(nproc.Cur, 10))
+	cg, _ := os.ReadFile("/proc/self/cgroup")
+	report("cgroup", string(cg))
+	// Both hold the output pipe open; the second one also leaves the process group.
+	for i, attr := range []*syscall.SysProcAttr{nil, {Setsid: true}} {
+		c := exec.Command("/bin/sleep", "300")
+		c.Stderr, c.SysProcAttr = os.Stderr, attr
+		detail := ""
+		if err := c.Start(); err != nil {
+			detail = err.Error()
+		} else {
+			detail = strconv.Itoa(c.Process.Pid)
+		}
+		report("child "+strconv.Itoa(i), detail)
+	}
 	report("done", "")
 }

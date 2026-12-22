@@ -18,6 +18,7 @@ const (
 	EnvHealthInterval = "LEVELRAIL_CORE_HEALTH_INTERVAL"
 	EnvHealthFailures = "LEVELRAIL_CORE_HEALTH_FAILURES"
 	EnvMaxMsgBytes    = "LEVELRAIL_CORE_MAX_MSG_BYTES"
+	EnvStopGrace      = "LEVELRAIL_CORE_STOP_GRACE"
 	// EnvSocket tells the child engine where to listen.
 	EnvSocket = "LEVELRAIL_CORE_SOCKET"
 	// EnvRole tells the child engine which role to run; unset means decider.
@@ -33,6 +34,8 @@ const (
 	ModeOff  Mode = "off"
 )
 
+const defaultStopGrace = 2 * time.Second
+
 // Config holds the engine settings. Env only seeds defaults; the public key is never read from env.
 type Config struct {
 	Mode           Mode
@@ -44,7 +47,9 @@ type Config struct {
 	HealthInterval time.Duration
 	HealthFailures int
 	MaxMsgBytes    int
-	Key            *ecdsa.PublicKey
+	// StopGrace bounds how long an exited engine may be held up by a child that kept its output open.
+	StopGrace time.Duration
+	Key       *ecdsa.PublicKey
 	// ChildEnv is extra environment for the child, set by tests only.
 	ChildEnv []string
 	// Shutdown closes on the stop signal, ahead of ctx, so an engine exit is not treated as a crash.
@@ -64,6 +69,7 @@ func LoadConfig(getenv func(string) string) Config {
 		HealthInterval: durationEnv(getenv, EnvHealthInterval, 5*time.Second),
 		HealthFailures: intEnv(getenv, EnvHealthFailures, 3),
 		MaxMsgBytes:    intEnv(getenv, EnvMaxMsgBytes, 4<<20),
+		StopGrace:      durationEnv(getenv, EnvStopGrace, defaultStopGrace),
 		Key:            EmbeddedKey(),
 	}
 	if strings.EqualFold(strings.TrimSpace(getenv(EnvMode)), string(ModeOff)) {

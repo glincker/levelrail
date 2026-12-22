@@ -24,6 +24,8 @@ func setupIngressSnapshot(ctx context.Context, logger *slog.Logger, driver *ingr
 		logger.Warn("ingress route snapshot is off", slog.String("error", err.Error()))
 		return status
 	}
+	// A snapshot saved by an older version can still name an open admin port.
+	driver.SetAdminListen(ingressAdminListen())
 	driver.SetSnapshot(store, edge.inherited.Fingerprint())
 	ingressdriver.SetActiveCertStorage(ingressdriver.NewSQLiteStorage(certs, logger))
 	if _, err := driver.RestoreSnapshot(ctx); err != nil {

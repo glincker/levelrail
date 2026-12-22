@@ -308,7 +308,7 @@ func (s *bootState) wireRouter() {
 	// The shared service sees API and CLI writes at once; the boot copy would not.
 	lazyWakeSettings.Store(lazySettings)
 	startWhenUsed(ctx, logger, "iac drift check", settingPositive(lazySettings, runtimesettings.KeyIaCDriftIntervalSecs), func() { apiRouter.StartIaCDriftCheck(ctx) })
-	startLinking(ctx, logger, db, secretsManager, lazySettings)
+	startLinking(ctx, logger, db, secretsManager, lazySettings, apiRouter.SetServerLinks)
 	apiRouter.StartTLSServedCheck(ctx)
 	startWhenUsed(ctx, logger, "tls digest", settingOn(lazySettings, runtimesettings.KeyTLSDigestEnabled), func() { apiRouter.StartTLSDigest(ctx) })
 	apiRouter.StartTLSLibraryRequestExpiry(ctx)

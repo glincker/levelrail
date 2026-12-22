@@ -143,6 +143,8 @@ func (s *LinkSupervisor) snapshot() (bool, int, <-chan struct{}) {
 
 // Run blocks until ctx ends; path is the engine binary, empty when none is installed.
 func (s *LinkSupervisor) Run(ctx context.Context, path string) {
+	// A killed server can leave processes behind, even when linking is off now.
+	sweepLinkTree(s.dir, s.cfg.Engine.StopGrace)
 	if s.cfg.Engine.Mode == ModeOff {
 		return
 	}
@@ -256,6 +258,9 @@ func checkLinkHello(h *corev1.HelloResponse) error {
 
 // runOnce runs one link process from verification to exit.
 func (s *LinkSupervisor) runOnce(ctx context.Context, backend LinkBackend) error {
+	if s.cfg.Blocked != "" {
+		return fmt.Errorf("%w: %s", errLinkIsolation, s.cfg.Blocked)
+	}
 	data, err := ReadVerified(s.enginePath(), s.cfg.Engine.Key)
 	if err != nil {
 		return err

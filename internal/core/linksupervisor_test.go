@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"net"
 	"os"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -263,6 +264,39 @@ func TestLinkRoleNeedsIsolation(t *testing.T) {
 	wantUnavailable(t, s)
 	if b.startCount() != 0 {
 		t.Fatal("link state was read without isolation")
+	}
+}
+
+type syncBuffer struct {
+	mu sync.Mutex
+	b  strings.Builder
+}
+
+func (s *syncBuffer) Write(p []byte) (int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.b.Write(p)
+}
+
+func (s *syncBuffer) String() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.b.String()
+}
+
+func TestLinkRoleStaysOffWhenBlocked(t *testing.T) {
+	path, cfg := linkEngine(t, core.MinLinkEngineVersion, "good")
+	var logs syncBuffer
+	s := core.NewLinkSupervisor(core.LinkConfig{Engine: cfg, Enabled: true, CallTimeout: time.Second, Blocked: "admin endpoint is open"},
+		shortDir(t), slog.New(slog.NewTextHandler(&logs, nil)))
+	runLink(t, s, path)
+	b := &testBackend{}
+	s.SetBackend(b)
+	s.SetNeeded(true)
+	waitLink(t, s, core.StateNotIsolated)
+	waitFor(t, "the reason in the log", func() bool { return strings.Contains(logs.String(), "admin endpoint is open") })
+	if b.startCount() != 0 {
+		t.Fatal("link state was read while linking is blocked")
 	}
 }
 

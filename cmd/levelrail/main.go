@@ -317,7 +317,9 @@ func startDecisionEngine(shutdown context.Context, logger *slog.Logger) func() {
 	cfg := core.LoadConfig(os.Getenv)
 	// The engine must outlive the signal so draining can use it; the supervisors only learn of it.
 	cfg.Shutdown = shutdown.Done()
-	link := core.NewLinkSupervisor(core.LoadLinkConfig(os.Getenv, cfg), dataDirFromEnv(), logger)
+	linkCfg := core.LoadLinkConfig(os.Getenv, cfg)
+	linkCfg.Blocked = linkAdminConflict()
+	link := core.NewLinkSupervisor(linkCfg, dataDirFromEnv(), logger)
 	core.SetLinkRole(link)
 	if cfg.Mode == core.ModeOff {
 		api.SetCoreStatusSource(func() (core.Mode, core.Status) { return core.ModeOff, core.Status{State: core.StateDisabled} })

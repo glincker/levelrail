@@ -50,7 +50,7 @@ A standalone domain lets anyone on the internet reach whatever the target is, so
 - Creating, editing or removing one needs the `write:sensitive` ability, the same tier as firewall rules. Every change is recorded in the audit log and shows in the domain's activity timeline.
 - Cloud metadata and link-local addresses (`169.254.0.0/16`, `fe80::/10`, `fd00:ec2::254`) are always refused, including through a hostname that resolves to one. Names are resolved again on every ingress pass, so a DNS change cannot slip one in later.
 - Loopback, private, mesh and container targets are allowed on purpose, but need an explicit confirmation (`confirm: true` in the API, `--confirm` in the CLI, a checkbox in the dashboard) that names the address this server will connect to. Editing other settings later does not ask again; a new target does.
-- This platform's own dashboard and agent ports need the same confirmation. The ingress admin API port can never be a target.
+- This platform's own dashboard and agent ports need the same confirmation. If you give the ingress admin API a port, it can never be a target.
 - A target that resolves to this server's own public address on 80 or 443, or to a local ingress port, is refused as a loop.
 - The domain must be free: an app, environment, preview, static site, the dashboard's primary domain, the built-in registry, the [status page](/status-page) or an AI model already using it is named in the error.
 

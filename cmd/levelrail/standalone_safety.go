@@ -13,8 +13,9 @@ func standaloneSafety() api.StandaloneSafety {
 		{Port: ingressPortFromAddr(httpAddr()), Label: "dashboard and API"},
 		{Port: ingressPortFromAddr(agentAddr()), Label: "agent gRPC listener"},
 	}
-	if admin := ingressAdminDialAddr(); admin != "" {
-		ports = append([]standalone.ControlPort{{Port: ingressPortFromAddr(admin), Label: "ingress admin API", AlwaysBlock: true}}, ports...)
+	// The managed admin endpoint is a socket without a port; only a configured address has one to block.
+	if port := ingressPortFromAddr(ingressAdminAddr()); port > 0 {
+		ports = append([]standalone.ControlPort{{Port: port, Label: "ingress admin API", AlwaysBlock: true}}, ports...)
 	}
 	return api.StandaloneSafety{
 		ControlPorts: ports,

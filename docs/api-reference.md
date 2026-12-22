@@ -3404,6 +3404,16 @@ Routes that do not fit an existing group.
 | PUT | /api/v1/nas/snmp | AbilityRoot | handleSaveNASSNMP |
 | DELETE | /api/v1/nas/snmp | AbilityRoot | handleDeleteNASSNMP |
 | GET | /api/v1/nas/snmp/health | AbilityRead | handleNASHealth |
+| GET | /api/v1/server-links | AbilityReadSensitive | handleListServerLinks |
+| GET | /api/v1/server-links/{id} | AbilityReadSensitive | handleGetServerLink |
+| GET | /api/v1/server-links/{id}/pairing | AbilityRoot | handleGetServerLinkPairing |
+| POST | /api/v1/server-links/invitations | AbilityRoot | handleInviteServerLink |
+| POST | /api/v1/server-links/accept | AbilityRoot | handleAcceptServerLink |
+| POST | /api/v1/server-links/{id}/confirm | AbilityRoot | handleConfirmServerLink |
+| PUT | /api/v1/server-links/{id}/grants | AbilityRoot | handleSetServerLinkGrants |
+| POST | /api/v1/server-links/{id}/suspend | AbilityRoot | handleSuspendServerLink |
+| POST | /api/v1/server-links/{id}/resume | AbilityRoot | handleResumeServerLink |
+| DELETE | /api/v1/server-links/{id} | AbilityRoot | handleRevokeServerLink |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

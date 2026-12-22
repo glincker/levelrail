@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -224,21 +225,36 @@ func writeEngine(dir string, data []byte, mode os.FileMode) (string, error) {
 	return bin, os.Chmod(bin, mode)
 }
 
-// startEngine runs cmd and connects to sock, accepting only a peer that runs as uid. It owns cleanup.
+// startEngine runs cmd and connects to sock, accepting only a peer that runs as uid. It owns cleanup, and
+// cmd.Cancel must kill everything cmd started.
 func startEngine(cfg Config, cmd *exec.Cmd, sock string, uid uint32, cleanup func(), extraEnv ...string) (*engineProc, error) {
 	p := &engineProc{cfg: cfg, cmd: cmd, sock: sock, tail: &tailBuffer{max: 300}, exited: make(chan struct{})}
 	cmd.Env = append(append([]string{EnvSocket + "=" + sock}, extraEnv...), cfg.ChildEnv...)
 	cmd.Stderr = p.tail
-	if err := cmd.Start(); err != nil {
+	if cmd.WaitDelay = cfg.StopGrace; cmd.WaitDelay <= 0 {
+		cmd.WaitDelay = defaultStopGrace
+	}
+	started := make(chan error, 1)
+	go func() {
+		// A parent-death signal follows the starting thread, so that thread must outlive the child.
+		runtime.LockOSThread()
+		defer runtime.UnlockOSThread()
+		err := cmd.Start()
+		started <- err
+		if err == nil {
+			_ = cmd.Wait()
+			close(p.exited)
+		}
+	}()
+	if err := <-started; err != nil {
 		cleanup()
 		return nil, err
 	}
-	go func() { _ = cmd.Wait(); close(p.exited) }()
 	p.stop = func() {
 		if p.conn != nil {
 			_ = p.conn.Close()
 		}
-		_ = cmd.Process.Kill()
+		_ = cmd.Cancel()
 		<-p.exited
 		_ = os.Remove(sock)
 		cleanup()

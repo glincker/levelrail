@@ -141,6 +141,7 @@ func (rt *Router) Handler() http.Handler {
 	rt.registerDeliveryRoutes(mux)
 	rt.registerLogExplorerRoutes(mux)
 	rt.registerMobileRoutes(mux)
+	rt.registerServerLinkRoutes(mux)
 	shell, shellLive := rt.registerShellRoutes(mux)
 	pageBundles := rt.registerPageBundleRoutes(mux)
 	mcpHTTP := rt.registerMCPHTTPRoutes(mux)

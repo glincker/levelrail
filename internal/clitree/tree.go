@@ -478,6 +478,7 @@ var Tree = map[string]*Node{
 	"receipts":                 {Subs: map[string]*Node{"verify": nil}},
 	"providers":                {Subs: map[string]*Node{"list": nil, "add": nil, "verify": nil, "rm": nil, "ssh-key": nil, "adopt": nil, "firewall": nil, "claim": nil, "machines": nil, "power": nil, "adoptions": nil, "release": nil, "profiles": {Subs: map[string]*Node{"list": nil, "show": nil, "create": nil, "update": nil, "rm": nil, "export": nil, "import": nil, "trust": nil, "untrust": nil, "trusted": nil}}}},
 	"signers":                  {Subs: map[string]*Node{"list": nil, "add": nil, "remove": nil, "test": nil}},
+	"server-links":             {Subs: map[string]*Node{"list": nil, "show": nil, "invite": nil, "accept": nil, "phrase": nil, "confirm": nil, "grants": nil, "suspend": nil, "resume": nil, "revoke": nil}},
 	"pairings":                 {Subs: map[string]*Node{"list": nil, "revoke": nil}},
 	"attention":                nil,
 	"inbox":                    {Subs: map[string]*Node{"list": nil, "read": nil, "archive": nil, "delete": nil, "clear": nil}},
