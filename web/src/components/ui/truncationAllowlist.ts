@@ -1109,7 +1109,6 @@ export const TRUNCATION_ALLOWLIST: Record<
   'components/usage/UsageTable.tsx': { max: 1, reason: 'pending-wrap' },
   'dev/design/DesignGallery.tsx': { max: 3, reason: 'pending-wrap' },
   'lib/destructiveSql.ts': { max: 3, reason: 'pending-wrap' },
-  'routes/schedules.tsx': { max: 2, reason: 'revealable' },
   'routes/settings/containers.tsx': { max: 3, reason: 'revealable' },
   'routes/settings/dr-report.tsx': { max: 1, reason: 'revealable' },
   'routes/settings/index.tsx': { max: 2, reason: 'pending-wrap' },
