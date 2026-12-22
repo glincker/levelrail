@@ -25,7 +25,7 @@ export function ProxyInstallPlanView({
   onConfirm: () => void
   onCancel: () => void
 }) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('domainProxy')
   return (
     <div className="min-w-0 space-y-3 rounded-lg border border-border bg-muted/30 p-4">
       <h4 className="text-sm font-medium text-foreground">

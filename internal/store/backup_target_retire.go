@@ -110,15 +110,23 @@ type queryer interface {
 	QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
 }
 
+type targetCheck struct{ label, query string }
+
+// These two hand the target's own key to an app, so they also block switching to a borrowed one.
+var (
+	appStorageCheck    = targetCheck{"app storage target", `SELECT name FROM desired_services WHERE storage_target_id = ?`}
+	storageBucketCheck = targetCheck{"storage bucket", `SELECT name FROM storage_buckets WHERE target_id = ?`}
+)
+
 // backupTargetBlockers names each live reference: schedules, policies,
 // running work, and history that belongs to a resource that still exists.
 func backupTargetBlockers(ctx context.Context, q queryer, id string) ([]string, error) {
-	checks := []struct{ label, query string }{
+	return runTargetChecks(ctx, q, id, []targetCheck{
 		{"database backup schedule", `SELECT name FROM desired_databases WHERE backup_target_id = ?`},
 		{"volume backup schedule", `SELECT service_name || '/' || volume_name FROM service_volume_backups WHERE backup_target_id = ?`},
-		{"app storage target", `SELECT name FROM desired_services WHERE storage_target_id = ?`},
+		appStorageCheck,
 		{"log archive policy", `SELECT CASE WHEN app_name = '' THEN 'global' ELSE app_name END FROM log_archive_policies WHERE target_id = ?`},
-		{"storage bucket", `SELECT name FROM storage_buckets WHERE target_id = ?`},
+		storageBucketCheck,
 		{"control plane DR backup", `SELECT 'settings' FROM control_plane_dr_settings WHERE target_id = ? OR escrow_target_id = ?`},
 		{"backup copy destination", `SELECT 'settings' FROM backup_copy_settings WHERE target_id = ?`},
 		{"control plane standby copy", `SELECT 'settings' FROM runtime_settings WHERE key = 'cp_standby.target' AND value = ?`},
@@ -133,7 +141,10 @@ func backupTargetBlockers(ctx context.Context, q queryer, id string) ([]string, 
 		{"pending volume restore", `SELECT h.service_name FROM volume_clone_restores c JOIN backup_history h ON h.id = c.backup_history_id WHERE h.target_id = ? AND c.status = 'running'`},
 		{"backup history of existing database", `SELECT DISTINCT h.database_name FROM backup_history h JOIN desired_databases d ON d.name = h.database_name WHERE h.target_id = ? AND h.resource_kind = 'database'`},
 		{"backup history of existing app", `SELECT DISTINCT h.service_name FROM backup_history h JOIN desired_services s ON s.name = h.service_name WHERE h.target_id = ? AND h.resource_kind = 'volume'`},
-	}
+	})
+}
+
+func runTargetChecks(ctx context.Context, q queryer, id string, checks []targetCheck) ([]string, error) {
 	var out []string
 	for _, c := range checks {
 		args := make([]any, strings.Count(c.query, "?"))

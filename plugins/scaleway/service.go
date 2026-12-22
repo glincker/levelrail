@@ -6,6 +6,7 @@ import (
 	"log"
 	"math"
 	"net/url"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -24,6 +25,7 @@ const (
 	bytesPerMB    = 1 << 20
 	defaultDiskGB = 10
 	pageSize      = "100"
+	pageLen       = 100
 	catalogPath   = "/product-catalog/v2alpha1/public-catalog/products"
 	// maxCatalogPages bounds the paging loop if total_count is ever wrong.
 	maxCatalogPages = 10
@@ -112,18 +114,8 @@ func (s *service) ListSizes(ctx context.Context, in *pluginpb.ListCloudSizesRequ
 	if err := zoneOK(in.GetRegion()); err != nil {
 		return nil, err
 	}
-	// The servers endpoint reports 0.0 for every price now, so it only supplies specs.
-	r, err := s.cl.call(ctx, c, "GET", instPath(in.GetRegion(), "/products/servers"), url.Values{"per_page": {pageSize}}, nil, true)
+	types, err := s.serverTypes(ctx, c, in.GetRegion())
 	if err != nil {
-		return nil, err
-	}
-	if !okCode(r.code) {
-		return nil, fail(c, r)
-	}
-	var body struct {
-		Servers map[string]serverType `json:"servers"`
-	}
-	if err := decode(r, &body); err != nil {
 		return nil, err
 	}
 	prices, err := s.catalogPrices(ctx, c, in.GetRegion())
@@ -132,7 +124,7 @@ func (s *service) ListSizes(ctx context.Context, in *pluginpb.ListCloudSizesRequ
 	}
 	out := []*pluginpb.CloudSize{}
 	unpriced := 0
-	for id, t := range body.Servers {
+	for id, t := range types {
 		if t.Arch != "" && t.Arch != "x86_64" || t.Ncpus == 0 || t.RAM == 0 || t.EndOfService {
 			continue
 		}
@@ -162,6 +154,33 @@ func (s *service) ListSizes(ctx context.Context, in *pluginpb.ListCloudSizesRequ
 	return &pluginpb.ListCloudSizesResponse{Sizes: out}, nil
 }
 
+// serverTypes reads every page of the zone types. The endpoint reports 0.0 prices now, so it only supplies specs.
+func (s *service) serverTypes(ctx context.Context, c creds, zone string) (map[string]serverType, error) {
+	out := map[string]serverType{}
+	for page := 1; page <= maxCatalogPages; page++ {
+		r, err := s.cl.call(ctx, c, "GET", instPath(zone, "/products/servers"), url.Values{"per_page": {pageSize}, "page": {strconv.Itoa(page)}}, nil, true)
+		if err != nil {
+			return nil, err
+		}
+		if !okCode(r.code) {
+			return nil, fail(c, r)
+		}
+		var body struct {
+			Servers map[string]serverType `json:"servers"`
+		}
+		if err := decode(r, &body); err != nil {
+			return nil, err
+		}
+		for id, t := range body.Servers {
+			out[id] = t
+		}
+		if len(body.Servers) < pageLen {
+			break
+		}
+	}
+	return out, nil
+}
+
 // flexInt reads a protobuf JSON int64 that may arrive as a number or a string.
 type flexInt int64
 
@@ -175,7 +194,12 @@ func (f *flexInt) UnmarshalJSON(b []byte) error {
 }
 
 type catalogProduct struct {
-	Product   string `json:"product"`
+	Product    string `json:"product"`
+	Properties struct {
+		Instance struct {
+			OfferID string `json:"offer_id"`
+		} `json:"instance"`
+	} `json:"properties"`
 	Status    string `json:"status"`
 	EndOfLife string `json:"end_of_life_at"`
 	Locality  struct {
@@ -237,8 +261,15 @@ func (s *service) catalogPrices(ctx context.Context, c creds, zone string) (map[
 			if p.Locality.Zone != "" && p.Locality.Zone != zone {
 				continue
 			}
-			if h, ok := p.hourly(now); ok && h > prices[p.Product] {
-				prices[p.Product] = h
+			h, ok := p.hourly(now)
+			if !ok {
+				continue
+			}
+			// The docs do not say which field holds the commercial type, so both are keys.
+			for _, k := range []string{p.Properties.Instance.OfferID, p.Product} {
+				if k != "" && h > prices[k] {
+					prices[k] = h
+				}
 			}
 		}
 		seen += len(body.Products)
@@ -261,7 +292,8 @@ type srvJSON struct {
 	PublicIP  *ipJSON  `json:"-"`
 	PublicIPs []ipJSON `json:"public_ips"`
 	Volumes   map[string]struct {
-		ID string `json:"id"`
+		ID   string `json:"id"`
+		Type string `json:"volume_type"`
 	} `json:"volumes"`
 }
 
@@ -315,20 +347,28 @@ func splitID(v string) (zone, id string, ok bool) {
 }
 
 func (s *service) findByTag(ctx context.Context, c creds, zone, tag string) ([]srvJSON, error) {
-	r, err := s.cl.call(ctx, c, "GET", instPath(zone, "/servers"), url.Values{"project": {c.ProjectID}, "tags": {tag}, "per_page": {pageSize}}, nil, true)
-	if err != nil {
-		return nil, err
+	var out []srvJSON
+	for page := 1; page <= maxCatalogPages; page++ {
+		q := url.Values{"project": {c.ProjectID}, "tags": {tag}, "per_page": {pageSize}, "page": {strconv.Itoa(page)}}
+		r, err := s.cl.call(ctx, c, "GET", instPath(zone, "/servers"), q, nil, true)
+		if err != nil {
+			return nil, err
+		}
+		if !okCode(r.code) {
+			return nil, fail(c, r)
+		}
+		var body struct {
+			Servers []srvJSON `json:"servers"`
+		}
+		if err := decode(r, &body); err != nil {
+			return nil, err
+		}
+		out = append(out, body.Servers...)
+		if len(body.Servers) < pageLen {
+			break
+		}
 	}
-	if !okCode(r.code) {
-		return nil, fail(c, r)
-	}
-	var body struct {
-		Servers []srvJSON `json:"servers"`
-	}
-	if err := decode(r, &body); err != nil {
-		return nil, err
-	}
-	return body.Servers, nil
+	return out, nil
 }
 
 // CreateServer looks the host tag up first, then creates once and powers on. It never retries.
@@ -377,7 +417,7 @@ func (s *service) CreateServer(ctx context.Context, in *pluginpb.CreateCloudServ
 	}
 	path := instPath(zone, "/servers/"+made.Server.ID)
 	if ud := in.GetUserData(); ud != "" {
-		if u, err := s.cl.call(ctx, c, "PUT", path+"/user_data/cloud-init", nil, ud, false); err != nil {
+		if u, err := s.cl.call(ctx, c, "PATCH", path+"/user_data/cloud-init", nil, ud, false); err != nil {
 			return nil, err
 		} else if !okCode(u.code) {
 			return nil, fail(c, u)
@@ -432,7 +472,7 @@ func (s *service) GetServer(ctx context.Context, in *pluginpb.GetCloudServerRequ
 	return &pluginpb.GetCloudServerResponse{State: stateOf(v.State), Ipv4: v.ipv4(), Detail: "state " + v.State}, nil
 }
 
-// DeleteServer terminates the server with its volumes, then releases any reserved IP so nothing keeps billing.
+// DeleteServer terminates the server, releases a reserved IP and deletes the block volumes that terminate only detaches.
 func (s *service) DeleteServer(ctx context.Context, in *pluginpb.DeleteCloudServerRequest) (*pluginpb.DeleteCloudServerResponse, error) {
 	c, err := parseCreds(in.GetCredential())
 	if err != nil {
@@ -446,15 +486,44 @@ func (s *service) DeleteServer(ctx context.Context, in *pluginpb.DeleteCloudServ
 	if err != nil {
 		return nil, err
 	}
-	if v == nil {
-		return &pluginpb.DeleteCloudServerResponse{}, nil
+	var own, shared []string
+	if v != nil {
+		v.ID = id
+		// Volumes are recorded first: a failure here leaves the server intact to retry.
+		if own, shared, err = s.markVolumes(ctx, c, zone, v); err != nil {
+			return nil, err
+		}
+		if err := s.terminate(ctx, c, zone, v); err != nil {
+			return nil, err
+		}
 	}
-	t, err := s.cl.call(ctx, c, "POST", instPath(zone, "/servers/"+id+"/action"), nil, map[string]string{"action": "terminate"}, false)
-	if err != nil {
+	marked, err := s.markedVolumes(ctx, c, zone, id)
+	// A live server without block volumes needs no block access to be destroyed.
+	if err != nil && (v == nil || len(own) > 0 || status.Code(err) != codes.PermissionDenied) {
 		return nil, err
 	}
+	for _, m := range marked {
+		if !slices.Contains(own, m) {
+			own = append(own, m)
+		}
+	}
+	left := s.deleteVolumes(ctx, c, zone, id, own)
+	for _, vol := range shared {
+		left = append(left, zone+"/"+vol+" ("+attachedElse+")")
+	}
+	if len(left) > 0 {
+		return nil, leftError(left)
+	}
+	return &pluginpb.DeleteCloudServerResponse{}, nil
+}
+
+func (s *service) terminate(ctx context.Context, c creds, zone string, v *srvJSON) error {
+	t, err := s.cl.call(ctx, c, "POST", instPath(zone, "/servers/"+v.ID+"/action"), nil, map[string]string{"action": "terminate"}, false)
+	if err != nil {
+		return err
+	}
 	if !okCode(t.code) && t.code != 404 {
-		return nil, fail(c, t)
+		return fail(c, t)
 	}
 	all := append([]ipJSON{}, v.PublicIPs...)
 	if v.PublicIP != nil {
@@ -466,13 +535,13 @@ func (s *service) DeleteServer(ctx context.Context, in *pluginpb.DeleteCloudServ
 		}
 		d, err := s.cl.call(ctx, c, "DELETE", instPath(zone, "/ips/"+ip.ID), nil, nil, false)
 		if err != nil {
-			return nil, err
+			return err
 		}
 		if !okCode(d.code) && d.code != 404 {
-			return nil, fail(c, d)
+			return fail(c, d)
 		}
 	}
-	return &pluginpb.DeleteCloudServerResponse{}, nil
+	return nil
 }
 
 func (s *service) ListServersByTag(ctx context.Context, in *pluginpb.ListCloudServersByTagRequest) (*pluginpb.ListCloudServersByTagResponse, error) {

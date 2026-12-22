@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Progress } from '@/components/ui/progress'
@@ -11,13 +12,14 @@ import { budgetPercent, formatMicros, worstBudget } from '@/lib/providerHub'
 import type { ProviderHub } from '@/lib/providerHub'
 import { decimalToMicros, microsToDecimal } from '@/lib/spendMoney'
 import {
+  useDeleteSpendBudget,
   usePutSpendBudget,
   useSpendBudgets,
   useSpendSummary,
   type SpendBudget,
   type SpendScope,
 } from '@/queries/spendBudgets'
-import { BUDGET_BAR, isActiveServer } from './hubFormat'
+import { BUDGET_BAR } from './hubFormat'
 
 const WARN_DEFAULT = Number(import.meta.env.VITE_SPEND_WARN_PERCENT ?? 80)
 const SCOPES: readonly SpendScope[] = ['instance', 'team', 'user']
@@ -38,6 +40,12 @@ export function SpendBudgetCard({ hub }: { hub: ProviderHub }) {
   const { can } = useAbilities()
   const budgets = useSpendBudgets()
   const put = usePutSpendBudget()
+  const remove = useDeleteSpendBudget()
+  const { t: tCommon } = useTranslation('common', {
+    keyPrefix: 'spendBudgetDelete',
+  })
+  // Held apart from the form so a refetch cannot swap the budget being confirmed.
+  const [doomed, setDoomed] = useState<SpendBudget | null>(null)
   const uid = useId()
   const summary = useSpendSummary().data ?? []
   const rows = (budgets.data ?? []).filter(
@@ -56,10 +64,8 @@ export function SpendBudgetCard({ hub }: { hub: ProviderHub }) {
   const shownCurrency = shown?.currency || hub.spend.currency
   const pct = worst ? budgetPercent(worst) : 0
   const state = worst?.state ?? 'ok'
-  const counted = hub.servers.items.filter(
-    (s) =>
-      s.countedInBudget && (isActiveServer(s) || s.state === 'unknown_outcome'),
-  )
+  // The API decides what counts, including failed servers that may still exist.
+  const counted = hub.servers.items.filter((s) => s.countedInBudget)
   const unknown = counted.filter((s) => s.state === 'unknown_outcome').length
   const canEdit = can('root')
 
@@ -129,6 +135,7 @@ export function SpendBudgetCard({ hub }: { hub: ProviderHub }) {
     e.preventDefault()
     if (invalid || unloaded) return
     pin()
+    remove.reset()
     put.mutate({
       scopeType: scope,
       scopeId: targetId,
@@ -140,6 +147,24 @@ export function SpendBudgetCard({ hub }: { hub: ProviderHub }) {
       maxPricePerServer: own?.maxPricePerServer ?? '',
       note: own?.note ?? '',
       version: own?.version ?? 0,
+    })
+  }
+
+  const askDelete = (b: SpendBudget) => {
+    remove.reset()
+    setDoomed(b)
+  }
+  const confirmDelete = () => {
+    if (!doomed) return
+    setPicked(target)
+    remove.mutate(doomed.id, {
+      onSuccess: () => {
+        put.reset()
+        setAmount(null)
+        setCurrency(null)
+        setEnforcement(null)
+        setDoomed(null)
+      },
     })
   }
 
@@ -318,6 +343,19 @@ export function SpendBudgetCard({ hub }: { hub: ProviderHub }) {
         >
           {put.isPending ? t('saving') : t('save')}
         </Button>
+        {canEdit && own?.id ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={put.isPending || remove.isPending}
+            onClick={() => {
+              askDelete(own)
+            }}
+          >
+            {tCommon('action')}
+          </Button>
+        ) : null}
         {!canEdit ? (
           <p className="text-xs text-muted-foreground">{t('viewerReason')}</p>
         ) : amountBad || currencyBad || idBad ? (
@@ -336,6 +374,32 @@ export function SpendBudgetCard({ hub }: { hub: ProviderHub }) {
           {t('saved')}
         </p>
       ) : null}
+      {remove.isSuccess ? (
+        <p role="status" className="text-xs text-tone-success">
+          {tCommon('done')}
+        </p>
+      ) : null}
+      <ConfirmDialog
+        open={doomed !== null}
+        onOpenChange={(open) => {
+          if (!open) setDoomed(null)
+        }}
+        tone="destructive"
+        title={tCommon('title')}
+        description={
+          doomed
+            ? tCommon('description', {
+                budget: budgetName(doomed),
+                amount: formatMicros(doomed.amountMicros, doomed.currency),
+              })
+            : undefined
+        }
+        confirmLabel={tCommon('confirm')}
+        pendingLabel={tCommon('pending')}
+        pending={remove.isPending}
+        error={remove.isError ? remove.error.message : null}
+        onConfirm={confirmDelete}
+      />
     </section>
   )
 }

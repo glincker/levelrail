@@ -79,6 +79,8 @@
       "blocked": "bloqueado"
     },
     "serverState": {
+      "active": "Activo",
+      "deleted": "Eliminado",
       "unknown_outcome": "Resultado desconocido",
       "running": "En marcha",
       "creating": "Creando",
@@ -198,6 +200,22 @@
       "refusedTitle": "Un presupuesto de gasto rechazó este servidor",
       "openBudget": "Abrir el presupuesto del proveedor",
       "otherScope": "Este tamaño supera un presupuesto que no cuenta tus servidores (quedan {{remaining}}), así que aún puedes crearlo."
+    },
+    "rowActions": {
+      "confirmGone": "Confirmar que no existe",
+      "confirmTitle": "¿Confirmar que \"{{name}}\" ya no existe?",
+      "confirmBody": "Se pregunta al proveedor si este servidor existe. El presupuesto solo se libera si ya no está.",
+      "consoleChecked": "Revisé la consola del proveedor y ese servidor no existe",
+      "released": "\"{{name}}\" se liberó del presupuesto.",
+      "stillExists": "El servidor \"{{name}}\" aún existe, así que sigue contando. Destrúyelo para liberar el presupuesto.",
+      "destroy": "Destruir",
+      "destroyTitle": "¿Destruir \"{{name}}\"?",
+      "destroyBody": "Esto elimina el servidor en el proveedor de forma permanente y libera su presupuesto. No se puede deshacer.",
+      "destroyConfirm": "Destruir servidor",
+      "destroying": "Destruyendo...",
+      "destroyed": "Servidor \"{{name}}\" destruido.",
+      "force": "Destruir de todos modos, aunque el nodo aún ejecute cargas de trabajo",
+      "checking": "Comprobando..."
     }
   }
 }

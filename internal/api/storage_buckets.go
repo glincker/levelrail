@@ -253,8 +253,13 @@ func (rt *Router) handleCreateStorageBucket(w http.ResponseWriter, r *http.Reque
 			writeError(w, http.StatusBadRequest, remoteNodeBucketMessage)
 			return
 		}
-		if !builtin && rt.refuseBorrowedKeyForApp(w, r, req.TargetID) {
-			return
+		if !builtin {
+			// Held through the bind, so the target cannot switch to a borrowed key after the check.
+			rt.backupTargetKeyMu.Lock()
+			defer rt.backupTargetKeyMu.Unlock()
+			if rt.refuseBorrowedKeyForApp(w, r, req.TargetID) {
+				return
+			}
 		}
 	}
 	id, err := randomLogArchiveID(storageBucketIDPrefix)
@@ -519,10 +524,14 @@ func (rt *Router) handleBindAppBucket(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, remoteNodeBucketMessage)
 		return
 	}
+	// Unlocked before the app restart, which needs no key ordering.
+	rt.backupTargetKeyMu.Lock()
 	if rt.refuseBorrowedKeyForApp(w, r, b.TargetID) {
+		rt.backupTargetKeyMu.Unlock()
 		return
 	}
 	err = d.Buckets.BindStorageBucket(r.Context(), b.ID, app, req.EnvPrefix)
+	rt.backupTargetKeyMu.Unlock()
 	if errors.Is(err, store.ErrStorageBucketExists) {
 		writeError(w, http.StatusConflict, "this app already uses that env prefix for another bucket")
 		return

@@ -233,8 +233,9 @@ function CertCell({
   cert?: CertificateStatus
 }) {
   const { t } = useTranslation('domains')
+  const { t: tp } = useTranslation('domainProxy')
   if (!cert && domain.tls_owner === 'proxy') {
-    return <Badge variant="info">{t('proxyManaged.badge')}</Badge>
+    return <Badge variant="info">{tp('proxyManaged.badge')}</Badge>
   }
   if (domain.fallback) {
     return (

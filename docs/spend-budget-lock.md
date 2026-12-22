@@ -22,6 +22,8 @@ levelrail-cli spend budget delete <budget-id>
 
 Creating, changing and deleting a budget needs a root token. The **Spend budget** card on a provider's hub page sets a budget for that provider.
 
+To delete a budget in the dashboard, open the card on the provider's hub page with that budget showing, choose **Delete limit**, then confirm with **Delete budget**. Only the limit is removed. Existing servers keep running. The button is shown to root only. The CLI form is `levelrail-cli spend budget delete <budget-id>`.
+
 | Option | Meaning |
 | --- | --- |
 | `--scope` | `instance` (the whole install), `team` or `user`. Team and user budgets need `--scope-id` |
@@ -101,6 +103,14 @@ The same check is asked for when the provider credential or cloud account was re
 The flag releases the budget on your word and records an audit entry with the outcome `forced`. If a server does exist, delete it in the console first. It never overrides a server the provider reports, a failed lookup or the wait after a slow create.
 
 The same action is `POST /api/v1/node-provisions/{id}/confirm-gone`. The override is the body `{"force_console_checked": true}`.
+
+### Confirm gone and destroy from the provider hub
+
+Root sees two actions on a server row of a provider's hub page. They do the same as the CLI commands above.
+
+- **Confirm gone** appears on a server whose create has an unknown outcome. The provider is asked, and the budget is released only if the server is gone. If it still exists, the row says so and shows **Destroy**. Where the provider needs a console check, the dialog first asks you to tick that you checked the provider console.
+- **Destroy** appears on a failed server that counts toward the budget, and on a server that a check found still exists. Type the server's name to confirm. It deletes the server at the provider and releases its budget. This cannot be undone.
+- If the destroy is refused because the node still runs workloads, the dialog offers to destroy anyway. Tick it only after you have checked what runs on the node.
 
 ### The cloud account was deleted
 

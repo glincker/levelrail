@@ -41,7 +41,7 @@ import type { IacFile, IacPlan, IacRequest } from '../../queries/iac'
 const pastedName = 'pasted.yaml'
 
 export function InfrastructurePage() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsIac')
   const planIac = usePlanIac()
   const applyIac = useApplyIac()
 
@@ -123,11 +123,11 @@ export function InfrastructurePage() {
       />
       <PageBanner
         icon={<FileCodeGlassIcon size="1.4em" />}
-        titleKey="settings:iacPage.title"
+        titleKey="settingsIac:iacPage.title"
         descriptionKey={
           hero
-            ? 'settings:iacPage.banner.description'
-            : 'settings:iacPage.description'
+            ? 'settingsIac:iacPage.banner.description'
+            : 'settingsIac:iacPage.description'
         }
         action={
           <>
@@ -326,7 +326,7 @@ function PlanCard({
   reviewed: IacPlan | null
   onRetry: () => void
 }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsIac')
   const error = planIac.error
   if (!error && !reviewed) return null
   return (
@@ -372,7 +372,7 @@ function ResultCard({
   applyIac: ReturnType<typeof useApplyIac>
   onReplan: () => void
 }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsIac')
   const { data, error } = applyIac
   if (!data && !error) return null
   return (

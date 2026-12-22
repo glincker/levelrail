@@ -88,15 +88,15 @@ func TestProbesAreDryRunAndCreateNothing(t *testing.T) {
 	if creates != 0 || insts != 0 {
 		t.Fatalf("a probe created something: creates=%d instances=%d", creates, insts)
 	}
-	for _, a := range []string{"RunInstances", "CreateVpc", "RunCommand"} {
+	for _, a := range []string{"RunInstances", "CreateVpc"} {
 		for _, r := range f.actions(a) {
 			if r.q.Get("DryRun") != "true" {
 				t.Fatalf("%s probe was sent without DryRun", a)
 			}
 		}
 	}
-	if dry != 3 {
-		t.Fatalf("dry runs = %d, want 3", dry)
+	if dry != 2 {
+		t.Fatalf("dry runs = %d, want 2", dry)
 	}
 }
 

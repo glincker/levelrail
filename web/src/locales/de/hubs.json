@@ -79,6 +79,8 @@
       "blocked": "gesperrt"
     },
     "serverState": {
+      "active": "Aktiv",
+      "deleted": "Gelöscht",
       "unknown_outcome": "Ergebnis unbekannt",
       "running": "Läuft",
       "creating": "Wird erstellt",
@@ -198,6 +200,22 @@
       "refusedTitle": "Ein Ausgabenbudget hat diesen Server abgelehnt",
       "openBudget": "Anbieterbudget öffnen",
       "otherScope": "Diese Größe überschreitet ein Budget, das Ihre Server nicht mitzählt ({{remaining}} übrig). Sie können sie trotzdem erstellen."
+    },
+    "rowActions": {
+      "confirmGone": "Entfernung bestätigen",
+      "confirmTitle": "Ist \"{{name}}\" wirklich weg?",
+      "confirmBody": "Der Anbieter wird gefragt, ob dieser Server existiert. Das Budget wird nur freigegeben, wenn er weg ist.",
+      "consoleChecked": "Ich habe die Anbieter-Konsole geprüft, dort gibt es keinen solchen Server",
+      "released": "\"{{name}}\" wurde aus dem Budget freigegeben.",
+      "stillExists": "Der Server \"{{name}}\" existiert noch und zählt weiter. Zerstöre ihn, um das Budget freizugeben.",
+      "destroy": "Zerstören",
+      "destroyTitle": "Server \"{{name}}\" zerstören?",
+      "destroyBody": "Dies löscht den Server beim Anbieter dauerhaft und gibt sein Budget frei. Das lässt sich nicht rückgängig machen.",
+      "destroyConfirm": "Server zerstören",
+      "destroying": "Wird zerstört...",
+      "destroyed": "Server \"{{name}}\" zerstört.",
+      "force": "Trotzdem zerstören, auch wenn der Knoten noch Workloads ausführt",
+      "checking": "Wird geprüft..."
     }
   }
 }

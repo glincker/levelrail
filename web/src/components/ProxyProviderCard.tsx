@@ -100,7 +100,7 @@ function DirField({
 // Network > Traffic card: pick the proxy provider, preview what it would
 // change, apply it and verify every domain.
 export function ProxyProviderCard() {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('domainProxy')
   const { data, isLoading, isError, isFetching, refetch, restartPolling } =
     useProxyIntegration()
   const isRoot = useIsRoot()

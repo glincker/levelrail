@@ -206,18 +206,18 @@ func TestDestroy_WorkloadsForceAndRetry(t *testing.T) {
 	if len(fake.deletedIDs) != 0 {
 		t.Fatalf("deleted despite workloads: %v", fake.deletedIDs)
 	}
-	// Failed delete leaves the row Destroying, and a retry from there succeeds.
+	// A failed delete restores the row, since the server still runs and bills, and a retry succeeds.
 	fake.deleteErr = &provision.ProviderError{Status: 500, Body: "boom"}
 	if rec := provReq(rt, cookie, t, http.MethodDelete, "/api/v1/node-provisions/npv_w?force=true", ""); rec.Code != http.StatusBadGateway {
 		t.Fatalf("force with provider failure status = %d, want 502", rec.Code)
 	}
-	if got, _ := db.GetNodeProvision(ctx, "npv_w"); got.Status != store.NodeProvisionStatusDestroying {
-		t.Fatalf("status = %q, want destroying", got.Status)
+	if got, _ := db.GetNodeProvision(ctx, "npv_w"); got.Status != store.NodeProvisionStatusReady || got.NodeID != "node_w" {
+		t.Fatalf("row = %+v, want it restored to ready", got)
 	}
 	// A provider 404 means it is already gone: idempotent success.
 	fake.deleteErr = &provision.ProviderError{Status: http.StatusNotFound, Body: "gone"}
 	if rec := provReq(rt, cookie, t, http.MethodDelete, "/api/v1/node-provisions/npv_w?force=true", ""); rec.Code != http.StatusOK {
-		t.Fatalf("retry from destroying status = %d, want 200", rec.Code)
+		t.Fatalf("retry status = %d, want 200", rec.Code)
 	}
 	if got, _ := db.GetNodeProvision(ctx, "npv_w"); got.Status != store.NodeProvisionStatusDestroyed {
 		t.Fatalf("status = %q, want destroyed", got.Status)

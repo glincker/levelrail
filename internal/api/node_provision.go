@@ -729,7 +729,16 @@ func (rt *Router) reconcileStaleNodeProvisions(ctx context.Context, rows []store
 	}
 }
 
+// retryLeakedDelete never deletes a server whose node still reports in or holds workloads: a create can time out and still succeed.
 func (rt *Router) retryLeakedDelete(ctx context.Context, p store.NodeProvision) {
+	if fail := rt.refuseLiveNode(ctx, p); fail != nil {
+		rt.logger.Warn("api: node provision: leaked server kept", slog.String("provision_id", p.ID), slog.String("reason", fail.Error()))
+		return
+	}
+	if busy, err := rt.provisionHasWorkloads(ctx, p); err != nil || busy {
+		rt.logger.Warn("api: node provision: leaked server kept, its node has workloads or could not be checked", slog.String("provision_id", p.ID))
+		return
+	}
 	provisioner, ok, _, _ := rt.resolveProvisionerForRow(ctx, p)
 	if !ok {
 		return
@@ -738,6 +747,7 @@ func (rt *Router) retryLeakedDelete(ctx context.Context, p store.NodeProvision) 
 		rt.logger.Error("api: node provision: retry delete failed", slog.String("provision_id", p.ID), slog.Int("provider_status", providerErrorStatus(err)))
 		return
 	}
+	rt.auditLeakedServerDelete(ctx, p)
 	_, _ = rt.transitionNodeProvision(ctx, p.ID, provisionServerLeaked, store.NodeProvisionStatusFailed, "", p.IPAddress, "", p.FailureReason+provisionServerDeletedNote)
 }
 

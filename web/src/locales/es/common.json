@@ -1956,5 +1956,13 @@
     "line": "{{os}}, {{arch}}",
     "cliVersion": "CLI {{version}}",
     "choose": "Elige tu equipo"
+  },
+  "spendBudgetDelete": {
+    "action": "Eliminar límite",
+    "title": "¿Eliminar este presupuesto?",
+    "description": "{{budget}}: se quita el límite mensual de {{amount}}. Los servidores existentes siguen funcionando.",
+    "confirm": "Eliminar presupuesto",
+    "pending": "Eliminando",
+    "done": "Presupuesto eliminado."
   }
 }

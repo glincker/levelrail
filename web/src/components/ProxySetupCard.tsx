@@ -30,7 +30,7 @@ function QuietNote({ children }: { children: React.ReactNode }) {
 // Domains page card. Hidden once every domain is live, except in the
 // session that just ran setup so the result stays on screen.
 export function ProxySetupCard() {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('domainProxy')
   const { data, isLoading, isError, restartPolling } = useProxyIntegration()
   const setup = useSetupProxyIntegration()
   const [confirming, setConfirming] = useState(false)
@@ -106,7 +106,7 @@ function SetupCardBody({
   setConfirming: (open: boolean) => void
   onConfirm: () => void
 }) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('domainProxy')
   const blocked =
     !data.detected.complete || data.steps.some((s) => s.state === 'blocked')
   return (

@@ -6,10 +6,12 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/glincker/levelrail/internal/objectstore"
 	"github.com/glincker/levelrail/internal/runtimesettings"
+	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -139,6 +141,36 @@ func TestBackupTargetCannotBorrowFromHiddenTarget(t *testing.T) {
 	if rec := bindingsDo(t, f.rt, http.MethodPost, "/api/v1/backup-targets", "borrow-member", body); rec.Code != http.StatusNotFound {
 		t.Errorf("borrow under strict isolation = %d %s, want 404", rec.Code, rec.Body.String())
 	}
+	const rename = `{"name":"renamed","provider":"aws","region":"us-east-1","bucket":"x"}`
+	if rec := bindingsDo(t, f.rt, http.MethodPut, "/api/v1/backup-targets/bt1", "borrow-member", rename); rec.Code != http.StatusNotFound {
+		t.Errorf("update under strict isolation = %d %s, want 404", rec.Code, rec.Body.String())
+	}
+}
+
+func TestBackupTargetDeleteTestProbeHiddenUnderStrictIsolation(t *testing.T) {
+	t.Parallel()
+	f := newTeamFixture(t)
+	ctx := context.Background()
+	bindingsMust(t, f.db.SaveBackupTarget(ctx, store.BackupTarget{ID: "bt1", Name: "old", Provider: "aws", Bucket: "x", CreatedAt: "2026-01-01T00:00:00Z"}))
+	abilities := []string{AbilityRead, AbilityReadSensitive, AbilityWrite, AbilityWriteSensitive}
+	u, err := f.rt.createLocalUserInTeam(ctx, "member@instance.test", "", teamMatrixPassword, abilities, store.DefaultTeamID, store.TeamRoleAdmin)
+	bindingsMust(t, err)
+	bindingsMust(t, f.db.SaveAPIToken(ctx, store.APIToken{ID: "tok-member", Name: "tok-member", TokenHash: hashToken("strict-member"), Abilities: abilities, OwnerUserID: u.ID}))
+	_, err = f.rt.runtimeSettings.Set(ctx, runtimesettings.KeyOrgsStrictIsolation, json.RawMessage("true"), "test")
+	bindingsMust(t, err)
+
+	for _, tc := range []struct{ method, path string }{
+		{http.MethodPost, "/api/v1/backup-targets/bt1/test"},
+		{http.MethodPost, "/api/v1/backup-targets/bt1/probe"},
+		{http.MethodDelete, "/api/v1/backup-targets/bt1"},
+	} {
+		if rec := bindingsDo(t, f.rt, tc.method, tc.path, "strict-member", ""); rec.Code != http.StatusNotFound {
+			t.Errorf("%s %s = %d %s, want 404", tc.method, tc.path, rec.Code, rec.Body.String())
+		}
+	}
+	if _, err := f.db.GetBackupTarget(ctx, "bt1"); err != nil {
+		t.Errorf("target gone after hidden delete: %v", err)
+	}
 }
 
 // seedBorrowingTarget stores a target the way create does, with only a reference to a connection.
@@ -198,5 +230,92 @@ func TestCloudAccountLendingItsKeyNeedsForceToDelete(t *testing.T) {
 				t.Fatalf("forced delete = %d %s, want 204", rec.Code, rec.Body.String())
 			}
 		})
+	}
+}
+
+func TestBackupTargetUpdateUseConnection(t *testing.T) {
+	t.Parallel()
+	rt, db, _ := newConnectionTargetEnv(t)
+	mem := useSealedBackupSecrets(t, rt, db)
+	root := testAdminTokenFor(t, db)
+	noGrant := seedMatrixToken(t, db, "no-grant", []string{AbilityRead, AbilityReadSensitive, AbilityWrite, AbilityWriteSensitive})
+	ctx := context.Background()
+	bindingsMust(t, db.SaveBackupTarget(ctx, store.BackupTarget{ID: "bt1", Name: "old", Provider: "aws", Region: "us-east-1", Bucket: "b1", CreatedAt: "2026-01-01T00:00:00Z"}))
+	bindingsMust(t, mem.SetValue(ctx, "backup-target/bt1", "access_key_id", "OWN"))
+	bindingsMust(t, mem.SetValue(ctx, "backup-target/bt1", "secret_access_key", "ownsecret"))
+
+	const path = "/api/v1/backup-targets/bt1"
+	const body = `{"name":"old","provider":"aws","region":"us-east-1","bucket":"b1","use_connection":"cloudaccount:prod"}`
+	for name, tc := range map[string]struct {
+		token, body string
+		want        int
+	}{
+		"no cloud account grant":    {noGrant, body, http.StatusNotFound},
+		"key and connection":        {root, strings.Replace(body, "{", `{"access_key_id":"A","secret_access_key":"S",`, 1), http.StatusBadRequest},
+		"endpoint outside provider": {root, strings.Replace(body, "{", `{"endpoint":"https://evil.example",`, 1), http.StatusBadRequest},
+		"own key as the source":     {root, strings.Replace(body, "cloudaccount:prod", "backup:bt1", 1), http.StatusBadRequest},
+	} {
+		if rec := bindingsDo(t, rt, http.MethodPut, path, tc.token, tc.body); rec.Code != tc.want {
+			t.Errorf("%s = %d %s, want %d", name, rec.Code, rec.Body.String(), tc.want)
+		}
+	}
+	bucket := `INSERT INTO storage_buckets (id, name, target_id, prefix, created_at) VALUES ('b1', 'media', 'bt1', 'p/', 'now')`
+	if _, err := db.ExecContext(ctx, bucket); err != nil {
+		t.Fatal(err)
+	}
+	if rec := bindingsDo(t, rt, http.MethodPut, path, root, body); rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "media") {
+		t.Errorf("switch with a bucket = %d %s, want 409 naming it", rec.Code, rec.Body.String())
+	}
+	if v, err := mem.Resolve(ctx, "backup-target/bt1", "access_key_id"); err != nil || v != "OWN" {
+		t.Fatalf("a refused update dropped the stored key: %v", err)
+	}
+	if _, err := db.ExecContext(ctx, `DELETE FROM storage_buckets`); err != nil {
+		t.Fatal(err)
+	}
+
+	rec := bindingsDo(t, rt, http.MethodPut, path, root, body)
+	var got backupTargetResource
+	bindingsMust(t, json.Unmarshal(rec.Body.Bytes(), &got))
+	if rec.Code != http.StatusOK || !got.UsesConnection || got.ConnectionRef != "cloudaccount:prod" || !slices.Contains(got.Warnings, "full_account_key") {
+		t.Fatalf("update = %d %s", rec.Code, rec.Body.String())
+	}
+	cfg, _, err := (&objectstore.Resolver{Store: db, Secrets: mem}).Config(ctx, "bt1")
+	if err != nil || cfg.AccessKeyID != "AKPROD" || cfg.SecretAccessKey != "accountsecret" {
+		t.Fatalf("resolved key id %q, err %v", cfg.AccessKeyID, err)
+	}
+}
+
+// useSealedBackupSecrets swaps in the real secrets manager, which a switch needs for its transaction.
+func useSealedBackupSecrets(t *testing.T, rt *Router, db *store.DB) *secrets.Manager {
+	t.Helper()
+	mk, err := secrets.GenerateMasterKey()
+	bindingsMust(t, err)
+	mgr := secrets.NewManager(db, mk)
+	rt.backupSecrets = mgr
+	bindingsMust(t, mgr.SetValue(context.Background(), "cloud-account/prod", store.NodeProviderTokenEnvKey, `{"access_key_id":"AKPROD","secret_access_key":"accountsecret"}`))
+	return mgr
+}
+
+func TestBackupTargetSwitchAndBorrowNeverBothWin(t *testing.T) {
+	t.Parallel()
+	rt, db, _ := newConnectionTargetEnv(t)
+	mgr := useSealedBackupSecrets(t, rt, db)
+	root := testAdminTokenFor(t, db)
+	ctx := context.Background()
+	bindingsMust(t, db.SaveBackupTarget(ctx, store.BackupTarget{ID: "bt1", Name: "old", Provider: "aws", Region: "us-east-1", Bucket: "b1", CreatedAt: "2026-01-01T00:00:00Z"}))
+	bindingsMust(t, mgr.SetValue(ctx, "backup-target/bt1", "access_key_id", "OWN"))
+	bindingsMust(t, mgr.SetValue(ctx, "backup-target/bt1", "secret_access_key", "ownsecret"))
+
+	var wg sync.WaitGroup
+	var borrow, change int
+	wg.Go(func() {
+		borrow = bindingsDo(t, rt, http.MethodPost, "/api/v1/backup-targets", root, strings.Replace(awsFromProd, "cloudaccount:prod", "backup:bt1", 1)).Code
+	})
+	wg.Go(func() {
+		change = bindingsDo(t, rt, http.MethodPut, "/api/v1/backup-targets/bt1", root, awsFromProd).Code
+	})
+	wg.Wait()
+	if (borrow == http.StatusCreated) == (change == http.StatusOK) {
+		t.Fatalf("borrow = %d, switch = %d, want exactly one to win", borrow, change)
 	}
 }

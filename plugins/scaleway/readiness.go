@@ -20,6 +20,7 @@ const (
 	billingPath     = "/billing/v2beta1/consumptions"
 	setInstances    = "InstancesFullAccess"
 	setBilling      = "BillingReadOnly"
+	setBlock        = "BlockStorageFullAccess"
 
 	stOK      = pluginpb.ReadinessState_READINESS_STATE_OK
 	stBlocked = pluginpb.ReadinessState_READINESS_STATE_BLOCKED
@@ -44,6 +45,7 @@ func probeSpecs(c creds, zone string) []probeSpec {
 		{"probe_group_read", setInstances, instPath(zone, "/security_groups"), owned},
 		{"probe_sizes", setInstances, instPath(zone, "/products/servers"), one},
 		{"probe_price", setInstances, catalogPath, url.Values{"page": {"1"}, "page_size": {"1"}}},
+		{"probe_block_read", setBlock, blockPath(zone, "/volumes"), url.Values{"project_id": {c.ProjectID}, "page_size": {"1"}}},
 		{"probe_billing", setBilling, billingPath, url.Values{"project_id": {c.ProjectID}, "page_size": {"1"}}},
 	}
 }

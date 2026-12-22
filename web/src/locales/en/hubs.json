@@ -79,6 +79,8 @@
       "blocked": "blocked"
     },
     "serverState": {
+      "active": "Active",
+      "deleted": "Deleted",
       "unknown_outcome": "Outcome unknown",
       "running": "Running",
       "creating": "Creating",
@@ -198,6 +200,22 @@
       "refusedTitle": "A spend budget refused this server",
       "openBudget": "Open the provider budget",
       "otherScope": "This size goes over a budget that does not count your servers ({{remaining}} left), so you can still create it."
+    },
+    "rowActions": {
+      "confirmGone": "Confirm gone",
+      "confirmTitle": "Confirm \"{{name}}\" is gone?",
+      "confirmBody": "The provider is asked whether this server exists. The budget is released only if it is gone.",
+      "consoleChecked": "I checked the provider console and no such server exists",
+      "released": "Released \"{{name}}\" from the budget.",
+      "stillExists": "The server \"{{name}}\" still exists, so it keeps counting. Destroy it to release the budget.",
+      "destroy": "Destroy",
+      "destroyTitle": "Destroy \"{{name}}\"?",
+      "destroyBody": "This permanently deletes the server at the provider and releases its budget. It cannot be undone.",
+      "destroyConfirm": "Destroy server",
+      "destroying": "Destroying...",
+      "destroyed": "Server \"{{name}}\" destroyed.",
+      "force": "Destroy anyway, even if the node still runs workloads",
+      "checking": "Checking..."
     }
   }
 }

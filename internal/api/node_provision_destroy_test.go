@@ -129,3 +129,89 @@ func TestDestroyRefusesUnknownOutcomeWithoutServer(t *testing.T) {
 		t.Fatalf("row = %+v, want it still failed and held", got)
 	}
 }
+
+func TestFailedDestroyKeepsLeakSweepRetrying(t *testing.T) {
+	fake := &fakeNodeProvisioner{deleteErr: &provision.ProviderError{Status: http.StatusInternalServerError}}
+	rt, db, cookie := guardFixture(t, fake)
+	const reason = "the provider reports this server errored"
+	saveProv(t, db, store.NodeProvision{ID: "npv_l", Name: "web-l", Status: store.NodeProvisionStatusFailed, ProviderServerID: "srv-l", FailureReason: reason})
+
+	if rec := provReq(rt, cookie, t, http.MethodDelete, "/api/v1/node-provisions/npv_l", ""); rec.Code != http.StatusBadGateway {
+		t.Fatalf("status = %d", rec.Code)
+	}
+	if got := getProv(t, db, "npv_l"); got.Status != store.NodeProvisionStatusFailed || got.FailureReason != reason || !spendHeld(got) {
+		t.Fatalf("row = %+v, want the failed status and reason back", got)
+	}
+	fake.deleteErr = nil
+	provReq(rt, cookie, t, http.MethodGet, "/api/v1/node-provisions", "")
+	if got := getProv(t, db, "npv_l"); spendHeld(got) {
+		t.Fatalf("row = %+v, want the sweep to delete the server", got)
+	}
+	audit, _ := db.ListAuditEntries(context.Background(), 20, nil, store.AuditEntryFilter{})
+	for _, e := range audit {
+		if e.Action == AuditActionNodeProvisionDestroy && e.ActorType == auditActorSystem && strings.Contains(e.Detail, "srv-l") {
+			return
+		}
+	}
+	t.Fatal("a sweep delete must be audited")
+}
+
+func TestDestroyChecksWorkloadsOfUnrecordedNode(t *testing.T) {
+	fake := &fakeNodeProvisioner{}
+	rt, db, cookie := guardFixture(t, fake)
+	saveProv(t, db, store.NodeProvision{ID: "npv_n", Name: "n", Status: store.NodeProvisionStatusFailed, ProviderServerID: "srv-n", FailureReason: "timeout"})
+	seenNode(t, db, "n")
+	ctx := context.Background()
+	if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "svc", Image: "img:1", Port: 3000}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.UpdateServiceNode(ctx, "svc", "node-n"); err != nil {
+		t.Fatal(err)
+	}
+	if rec := provReq(rt, cookie, t, http.MethodDelete, "/api/v1/node-provisions/npv_n", ""); rec.Code != http.StatusConflict {
+		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	if len(fake.deletedIDs) != 0 {
+		t.Fatalf("deleted a server with workloads: %v", fake.deletedIDs)
+	}
+}
+
+func TestLeakSweepSparesServersInUse(t *testing.T) {
+	ctx := context.Background()
+	for name, tc := range map[string]struct {
+		online, workload, claimed bool
+		deletes                   int
+	}{
+		"live node":                       {online: true},
+		"offline node with workloads":     {workload: true},
+		"offline idle node":               {deletes: 1},
+		"live node of a retried creation": {online: true, claimed: true, deletes: 1},
+	} {
+		t.Run(name, func(t *testing.T) {
+			fake := &fakeNodeProvisioner{}
+			rt, db, _ := guardFixture(t, fake)
+			row := store.NodeProvision{ID: "npv_s", Name: "s", Status: store.NodeProvisionStatusFailed, ProviderServerID: "srv-s", FailureReason: "timeout"}
+			saveProv(t, db, row)
+			if tc.online {
+				seenNode(t, db, "s")
+			} else if err := db.SaveNode(ctx, store.Node{ID: "node-s", Name: "s", Status: store.NodeStatusOffline, CreatedAt: time.Now()}); err != nil {
+				t.Fatal(err)
+			}
+			if tc.workload {
+				if err := db.SaveDesiredService(ctx, store.DesiredService{Name: "svc", Image: "img:1", Port: 3000}); err != nil {
+					t.Fatal(err)
+				}
+				if err := db.UpdateServiceNode(ctx, "svc", "node-s"); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if tc.claimed {
+				saveProv(t, db, store.NodeProvision{ID: "npv_s2", Name: "s", Status: store.NodeProvisionStatusReady, ProviderServerID: "srv-s2", NodeID: "node-s"})
+			}
+			rt.retryLeakedDelete(ctx, getProv(t, db, "npv_s"))
+			if len(fake.deletedIDs) != tc.deletes || spendHeld(getProv(t, db, "npv_s")) != (tc.deletes == 0) {
+				t.Fatalf("deleted = %v, want %d deletes", fake.deletedIDs, tc.deletes)
+			}
+		})
+	}
+}

@@ -11,7 +11,7 @@ abilities: [read]
 contract_version: 2
 readiness:
   capabilities:
-    - { id: servers_create_delete, needs: [InstancesFullAccess], unlocked_by: [InstancesFullAccess], checks: [probe_instance_read, probe_instance_write] }
+    - { id: servers_create_delete, needs: [InstancesFullAccess, BlockStorageFullAccess], unlocked_by: [InstancesFullAccess, BlockStorageFullAccess], checks: [probe_instance_read, probe_block_read, probe_instance_write] }
     - { id: account_network_prepare, needs: [InstancesFullAccess], unlocked_by: [InstancesFullAccess], checks: [probe_group_read, probe_instance_write] }
     - { id: sizes_prices, needs: [InstancesReadOnly], unlocked_by: [InstancesFullAccess], checks: [probe_sizes, probe_price] }
     - { id: billing_read, needs: [BillingReadOnly], unlocked_by: [BillingReadOnly], checks: [probe_billing] }
@@ -20,7 +20,7 @@ outbound_hosts:
 links:
   docs_home: https://www.scaleway.com/en/docs/
   console_home: https://console.scaleway.com/
-scopes: [InstancesFullAccess, ProjectReadOnly]
+scopes: [InstancesFullAccess, BlockStorageFullAccess, ProjectReadOnly]
 credential_fields:
   - { name: secret_key, label: Secret key, secret: true, required: true }
   - { name: project_id, label: Project ID, required: true }

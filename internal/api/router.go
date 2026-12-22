@@ -681,6 +681,7 @@ type Router struct {
 	backupTargets                BackupTargetStore               // always set, same "core Store interface" shape as certs/staticSites above: listing/getting/deleting a backup target needs no secrets configuration, only creating one does
 	storage                      *StorageDeps                    // nil is valid: /api/v1/storage and /api/v1/log-archive routes return 501
 	backupSecrets                BackupSecretsSetter             // nil is valid: POST /api/v1/backup-targets returns 501, same shape as secrets above
+	backupTargetKeyMu            sync.Mutex                      // orders borrowing, switching and retiring backup target keys
 	dataExport                   DataExportService               // nil is valid: export routes and GET /metrics return 501
 	cleanup                      *cleanup.Center                 // nil is valid: /api/v1/cleanup returns 501
 	eventWebhooks                EventWebhookService             // nil is valid: event webhook routes return 501

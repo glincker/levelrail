@@ -1,0 +1,29 @@
+{
+  "useSavedKey": {
+    "action": "Utiliser une clé enregistrée",
+    "title": "Clé enregistrée pour « {{name}} »",
+    "description": "Cette cible utilisera la clé enregistrée pour le bucket {{bucket}} et abandonnera la sienne.",
+    "loading": "Chargement des clés enregistrées...",
+    "none": "Aucune autre clé enregistrée ne convient à cette cible.",
+    "save": "Utiliser cette clé",
+    "saved": "« {{name}} » utilise désormais la clé enregistrée."
+  },
+  "ownKeys": {
+    "action": "Définir ses propres clés",
+    "title": "Clés propres pour « {{name}} »",
+    "description": "Cette cible utilisera cette paire de clés pour le bucket {{bucket}} au lieu de la connexion enregistrée.",
+    "accessKeyId": "ID de clé d'accès",
+    "secretAccessKey": "Clé d'accès secrète",
+    "writeOnly": "Les clés sont stockées chiffrées et ne sont plus jamais affichées.",
+    "cancel": "Annuler",
+    "save": "Enregistrer les clés",
+    "saving": "Enregistrement...",
+    "saved": "« {{name}} » utilise désormais ses propres clés.",
+    "source": {
+      "cloudAccount": "Clé du compte cloud {{name}}",
+      "nodeProvider": "Clé du fournisseur de nœuds {{name}}",
+      "backupTarget": "Clé de la cible de sauvegarde {{name}}",
+      "saved": "Emprunte une clé enregistrée"
+    }
+  }
+}

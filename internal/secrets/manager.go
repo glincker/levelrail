@@ -118,7 +118,20 @@ func (m *Manager) SetValue(ctx context.Context, serviceName, envKey, plaintext s
 	return m.setValue(ctx, serviceName, envKey, plaintext)
 }
 
+// SetValueWith is SetValue with the caller's own save, so the ciphertext can join a larger store
+// transaction. save runs under the rotation lock and must not call back into the Manager.
+func (m *Manager) SetValueWith(ctx context.Context, serviceName, envKey, plaintext string, save func(ciphertext []byte) error) error {
+	m.migrateLegacy(ctx, serviceName, envKey)
+	return m.setValueWith(ctx, serviceName, envKey, plaintext, save)
+}
+
 func (m *Manager) setValue(ctx context.Context, serviceName, envKey, plaintext string) error {
+	return m.setValueWith(ctx, serviceName, envKey, plaintext, func(ciphertext []byte) error {
+		return m.store.SaveSecretValue(ctx, serviceName, envKey, ciphertext)
+	})
+}
+
+func (m *Manager) setValueWith(ctx context.Context, serviceName, envKey, plaintext string, save func(ciphertext []byte) error) error {
 	m.valueMu.RLock()
 	defer m.valueMu.RUnlock()
 	dek, err := m.dekFor(ctx, serviceName)
@@ -131,7 +144,7 @@ func (m *Manager) setValue(ctx context.Context, serviceName, envKey, plaintext s
 		return fmt.Errorf("secrets: encrypt value for %q/%q: %w", serviceName, envKey, err)
 	}
 
-	if err := m.store.SaveSecretValue(ctx, serviceName, envKey, ciphertext); err != nil {
+	if err := save(ciphertext); err != nil {
 		return fmt.Errorf("secrets: save value for %q/%q: %w", serviceName, envKey, err)
 	}
 	secretmask.AddNamed(serviceName, envKey, plaintext)

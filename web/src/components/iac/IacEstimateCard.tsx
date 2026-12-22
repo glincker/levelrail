@@ -26,7 +26,7 @@ export default function IacEstimateCard({
 }: {
   estimate: IacPlanEstimate
 }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsIac')
   const { capacity } = estimate
   const verdict = toVerdict(capacity.verdict)
   // All-zero rows (unsized apps, no priced load) say nothing; the unsized line explains why.

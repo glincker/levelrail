@@ -1,4 +1,4 @@
-import { useId, useState, type SubmitEvent } from 'react'
+import { lazy, Suspense, useId, useState, type SubmitEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -9,6 +9,11 @@ import { SecretInput } from '@/components/ui/secret-input'
 import { toast } from '@/components/ui/toast'
 import { useSetBackupTargetKeys } from '../queries/backupTargets'
 import type { BackupTarget } from '../types/backupTarget'
+import { presetForEndpoint, type PresetId } from './backups/targetPresets'
+
+const SavedKeyModal = lazy(() =>
+  import('./backups/SavedKeyModal').then((m) => ({ default: m.SavedKeyModal })),
+)
 
 // Only S3 style targets can borrow a saved key, so only they can take one back.
 const KEY_PAIR_PROVIDERS: BackupTarget['provider'][] = ['aws', 'r2', 'custom']
@@ -26,7 +31,7 @@ export function BorrowedKeyBadge({
   target: BackupTarget
   targets: BackupTarget[]
 }) {
-  const { t } = useTranslation('backups')
+  const { t } = useTranslation('backupKeys')
   if (!target.uses_connection) return null
   const [kind = '', ...rest] = (target.connection_ref ?? '').split(':')
   const id = rest.join(':')
@@ -41,7 +46,7 @@ export function BorrowedKeyBadge({
 }
 
 export function SetOwnKeysButton({ target }: { target: BackupTarget }) {
-  const { t } = useTranslation('backups')
+  const { t } = useTranslation('backupKeys')
   const [open, setOpen] = useState(false)
   if (!target.uses_connection || !KEY_PAIR_PROVIDERS.includes(target.provider))
     return null
@@ -69,6 +74,46 @@ export function SetOwnKeysButton({ target }: { target: BackupTarget }) {
   )
 }
 
+// Mirrors connectionStorage on the server: an unknown custom endpoint takes no saved key.
+function targetPreset(target: BackupTarget): PresetId | null {
+  if (target.provider === 'aws' || target.provider === 'r2')
+    return target.provider
+  if (target.provider !== 'custom') return null
+  return presetForEndpoint(target.endpoint ?? '')
+}
+
+export function UseSavedKeyButton({ target }: { target: BackupTarget }) {
+  const { t } = useTranslation('backupKeys')
+  const [open, setOpen] = useState(false)
+  const preset = targetPreset(target)
+  if (!preset || !KEY_PAIR_PROVIDERS.includes(target.provider)) return null
+  return (
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          setOpen(true)
+        }}
+      >
+        {t('useSavedKey.action')}
+      </Button>
+      {open ? (
+        <Suspense fallback={null}>
+          <SavedKeyModal
+            target={target}
+            preset={preset}
+            onClose={() => {
+              setOpen(false)
+            }}
+          />
+        </Suspense>
+      ) : null}
+    </>
+  )
+}
+
 function OwnKeysModal({
   target,
   onClose,
@@ -76,7 +121,7 @@ function OwnKeysModal({
   target: BackupTarget
   onClose: () => void
 }) {
-  const { t } = useTranslation('backups')
+  const { t } = useTranslation('backupKeys')
   const id = useId()
   const save = useSetBackupTargetKeys()
   const [accessKey, setAccessKey] = useState('')

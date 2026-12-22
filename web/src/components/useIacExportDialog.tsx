@@ -15,7 +15,7 @@ export function useIacExportDialog(
   kind: 'app' | 'database' | 'node' | undefined,
   name: string | undefined,
 ) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsIac')
   const exportIac = useExportIac()
   const [open, setOpen] = useState(false)
 

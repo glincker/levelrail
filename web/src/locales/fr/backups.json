@@ -950,23 +950,5 @@
     "running": "Un test de restauration est déjà en cours",
     "seeAll": "Tout voir",
     "allFresh": "Tous les tests de restauration sont à jour"
-  },
-  "ownKeys": {
-    "action": "Définir ses propres clés",
-    "title": "Clés propres pour « {{name}} »",
-    "description": "Cette cible utilisera cette paire de clés pour le bucket {{bucket}} au lieu de la connexion enregistrée.",
-    "accessKeyId": "ID de clé d'accès",
-    "secretAccessKey": "Clé d'accès secrète",
-    "writeOnly": "Les clés sont stockées chiffrées et ne sont plus jamais affichées.",
-    "cancel": "Annuler",
-    "save": "Enregistrer les clés",
-    "saving": "Enregistrement...",
-    "saved": "« {{name}} » utilise désormais ses propres clés.",
-    "source": {
-      "cloudAccount": "Clé du compte cloud {{name}}",
-      "nodeProvider": "Clé du fournisseur de nœuds {{name}}",
-      "backupTarget": "Clé de la cible de sauvegarde {{name}}",
-      "saved": "Emprunte une clé enregistrée"
-    }
   }
 }

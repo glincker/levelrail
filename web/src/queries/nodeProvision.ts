@@ -380,6 +380,47 @@ export function useDestroyNodeProvision() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: nodeProvisionKeys.all })
       void queryClient.invalidateQueries({ queryKey: ['nodes'] })
+      void queryClient.invalidateQueries({ queryKey: nodeProviderKeys.all })
+    },
+  })
+}
+
+export interface ConfirmNodeProvisionGoneInput {
+  id: string
+  forceConsoleChecked?: boolean
+}
+
+// 200 with a status other than destroyed means the server still exists.
+async function confirmNodeProvisionGone(
+  input: ConfirmNodeProvisionGoneInput,
+): Promise<NodeProvisionResource> {
+  const res = await fetch(
+    `/api/v1/node-provisions/${encodeURIComponent(input.id)}/confirm-gone`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: input.forceConsoleChecked
+        ? JSON.stringify({ force_console_checked: true })
+        : undefined,
+    },
+  )
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      await readErrorMessage(res, `confirm gone failed: ${res.status}`),
+    )
+  }
+  return (await res.json()) as NodeProvisionResource
+}
+
+export function useConfirmNodeProvisionGone() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { errorToast: false },
+    mutationFn: confirmNodeProvisionGone,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: nodeProvisionKeys.all })
+      void queryClient.invalidateQueries({ queryKey: nodeProviderKeys.all })
     },
   })
 }

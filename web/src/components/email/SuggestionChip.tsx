@@ -10,7 +10,7 @@ interface Props {
 
 /** SuggestionChip offers a derived value; using it only fills the field, nothing is saved until the form is. */
 export function SuggestionChip({ value, current, onUse }: Readonly<Props>) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsEmail')
   if (!value || value === current.trim()) return null
   return (
     <button

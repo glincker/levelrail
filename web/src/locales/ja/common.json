@@ -1956,5 +1956,13 @@
     "line": "{{os}}、{{arch}}",
     "cliVersion": "CLI {{version}}",
     "choose": "使用中のコンピューターを選択"
+  },
+  "spendBudgetDelete": {
+    "action": "上限を削除",
+    "title": "この予算を削除しますか?",
+    "description": "{{budget}}: 月間上限 {{amount}} が削除されます。既存のサーバーは稼働を続けます。",
+    "confirm": "予算を削除",
+    "pending": "削除中",
+    "done": "予算を削除しました。"
   }
 }

@@ -54,9 +54,9 @@ fi
 push_refs=""
 if [ ! -t 0 ]; then push_refs="$(cat)"; fi
 
-hook_scripts="scripts/git-hooks/pre-push scripts/lib/prepush.sh scripts/lib/slot.sh scripts/preflight.sh"
+hook_scripts="scripts/git-hooks/pre-push scripts/lib/prepush.sh scripts/lib/slot.sh scripts/preflight.sh scripts/test-engine"
 # A pass at one strictness must not satisfy a run at another.
-export LEVELRAIL_VERIFIED_EXTRA="${LEVELRAIL_PUSH_SCOPE:-fast}|${LEVELRAIL_PUSH_COVERAGE:-off}|${LEVELRAIL_PUSH_WEB_TESTS:-off}|${LEVELRAIL_PUSH_BUNDLE:-on}|${LEVELRAIL_PUSH_PREFLIGHT:-on}"
+export LEVELRAIL_VERIFIED_EXTRA="${LEVELRAIL_PUSH_SCOPE:-fast}|${LEVELRAIL_PUSH_COVERAGE:-off}|${LEVELRAIL_PUSH_WEB_TESTS:-off}|${LEVELRAIL_PUSH_BUNDLE:-on}|${LEVELRAIL_PUSH_PREFLIGHT:-on}|${LEVELRAIL_PUSH_WEB_RELATED_MAX:-}"
 # shellcheck disable=SC2086 # hook_scripts is a fixed list of repo paths
 verified_key="$(prepush_verified_key "$base_ref" $hook_scripts || true)"
 if [ "${LEVELRAIL_PUSH_FORCE_FULL:-}" != 1 ] && [ -z "${LEVELRAIL_PUSH_DETACHED:-}" ] && [ -n "$verified_key" ] && prepush_verified_hit "$verified_key"; then

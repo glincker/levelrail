@@ -298,3 +298,24 @@ func TestRun_BackupTargetsCreate_UseConnection(t *testing.T) {
 		t.Errorf("mixing a key with a connection: exit = %d, request sent = %v", got, body != nil)
 	}
 }
+
+func TestRun_BackupTargetsUpdate_UseConnection(t *testing.T) {
+	var body map[string]any
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		_, _ = w.Write([]byte(`{"id":"bkt_1","name":"n","provider":"aws","uses_connection":true}`))
+	}))
+	t.Cleanup(srv.Close)
+	base := []string{"backup-targets", "update", "bkt_1", "--name", "n", "--provider", "aws", "--bucket", "b", "--use-connection", "cloudaccount:prod", "--api-url", srv.URL}
+
+	runCLIExpectOK(t, base)
+	if _, sent := body["secret_access_key"]; sent || body["use_connection"] != "cloudaccount:prod" {
+		t.Errorf("body = %v", body)
+	}
+
+	body = nil
+	var out, errOut bytes.Buffer
+	if got := run("levelrail-cli-test", append(base, "--secret-access-key", "S"), &out, &errOut, envMap()); got == exitOK || body != nil {
+		t.Errorf("mixing a key with a connection: exit = %d, request sent = %v", got, body != nil)
+	}
+}

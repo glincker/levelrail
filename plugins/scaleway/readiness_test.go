@@ -21,6 +21,7 @@ func TestReadinessProbes(t *testing.T) {
 	}{
 		{"all reads allowed", nil, map[string]pluginpb.ReadinessState{checkCredential: stOK, "probe_instance_read": stOK, "probe_billing": stOK}, "Allowed"},
 		{"billing denied names the set", map[string]int{billingPath: 403}, map[string]pluginpb.ReadinessState{"probe_billing": stBlocked, "probe_sizes": stOK}, "missing BillingReadOnly (read billing)"},
+		{"block denied names the set", map[string]int{"/volumes": 403}, map[string]pluginpb.ReadinessState{"probe_block_read": stBlocked, "probe_instance_read": stOK}, "missing BlockStorageFullAccess"},
 		{"instances denied keeps the key valid", map[string]int{"/servers": 403}, map[string]pluginpb.ReadinessState{checkCredential: stOK, "probe_instance_read": stBlocked}, "missing InstancesFullAccess"},
 		{"server error is unknown", map[string]int{billingPath: 500}, map[string]pluginpb.ReadinessState{"probe_billing": stUnknown}, "not checked"},
 		{"bad key stops early", map[string]int{"/servers": 401}, map[string]pluginpb.ReadinessState{checkCredential: stBlocked}, "rejected"},

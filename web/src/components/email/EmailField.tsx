@@ -25,7 +25,7 @@ export function EmailField({
   className?: string
   children: ReactNode
 }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsEmail')
   return (
     <Field data-invalid={error ? true : undefined} className={className}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>

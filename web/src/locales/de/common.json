@@ -1956,5 +1956,13 @@
     "line": "{{os}}, {{arch}}",
     "cliVersion": "CLI {{version}}",
     "choose": "Computer auswählen"
+  },
+  "spendBudgetDelete": {
+    "action": "Limit löschen",
+    "title": "Dieses Budget löschen?",
+    "description": "{{budget}}: Das monatliche Limit von {{amount}} wird entfernt. Vorhandene Server laufen weiter.",
+    "confirm": "Budget löschen",
+    "pending": "Wird gelöscht",
+    "done": "Budget gelöscht."
   }
 }

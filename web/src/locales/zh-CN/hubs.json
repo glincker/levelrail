@@ -77,6 +77,8 @@
       "blocked": "已阻止"
     },
     "serverState": {
+      "active": "活动",
+      "deleted": "已删除",
       "unknown_outcome": "结果未知",
       "running": "运行中",
       "creating": "创建中",
@@ -196,6 +198,22 @@
       "refusedTitle": "支出预算拒绝了此服务器",
       "openBudget": "打开提供商预算",
       "otherScope": "此规格超出了一项不计入您服务器的预算（剩余 {{remaining}}），因此仍可创建。"
+    },
+    "rowActions": {
+      "confirmGone": "确认已删除",
+      "confirmTitle": "确认“{{name}}”已不存在？",
+      "confirmBody": "将向服务商查询该服务器是否存在。仅当其不存在时才会释放预算。",
+      "consoleChecked": "我已检查服务商控制台，不存在该服务器",
+      "released": "已将“{{name}}”从预算中释放。",
+      "stillExists": "服务器“{{name}}”仍然存在，继续计入预算。销毁它即可释放预算。",
+      "destroy": "销毁",
+      "destroyTitle": "销毁“{{name}}”？",
+      "destroyBody": "此操作将永久删除服务商处的服务器并释放其预算，且无法撤销。",
+      "destroyConfirm": "销毁服务器",
+      "destroying": "正在销毁...",
+      "destroyed": "服务器“{{name}}”已销毁。",
+      "force": "即使节点仍在运行工作负载也要销毁",
+      "checking": "正在检查..."
     }
   }
 }

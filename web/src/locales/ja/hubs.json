@@ -77,6 +77,8 @@
       "blocked": "ブロック中"
     },
     "serverState": {
+      "active": "アクティブ",
+      "deleted": "削除済み",
       "unknown_outcome": "結果不明",
       "running": "稼働中",
       "creating": "作成中",
@@ -196,6 +198,22 @@
       "refusedTitle": "支出予算によりこのサーバーは拒否されました",
       "openBudget": "プロバイダーの予算を開く",
       "otherScope": "このサイズは、あなたのサーバーを対象としない予算を超えます（残り {{remaining}}）。そのまま作成できます。"
+    },
+    "rowActions": {
+      "confirmGone": "消滅を確認",
+      "confirmTitle": "\"{{name}}\" が存在しないことを確認しますか？",
+      "confirmBody": "このサーバーが存在するかプロバイダーに問い合わせます。存在しない場合のみ予算が解放されます。",
+      "consoleChecked": "プロバイダーのコンソールを確認し、該当するサーバーがないことを確認しました",
+      "released": "\"{{name}}\" を予算から解放しました。",
+      "stillExists": "サーバー \"{{name}}\" はまだ存在するため、予算に計上され続けます。解放するには破棄してください。",
+      "destroy": "破棄",
+      "destroyTitle": "\"{{name}}\" を破棄しますか？",
+      "destroyBody": "プロバイダー上のサーバーを完全に削除し、予算を解放します。元に戻せません。",
+      "destroyConfirm": "サーバーを破棄",
+      "destroying": "破棄しています...",
+      "destroyed": "サーバー \"{{name}}\" を破棄しました。",
+      "force": "ノードでワークロードが実行中でも破棄する",
+      "checking": "確認しています..."
     }
   }
 }

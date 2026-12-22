@@ -13,7 +13,7 @@ export function EmailPageShell({
   children: ReactNode
 }) {
   const backend = settings.backend
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsEmail')
 
   return (
     <PageTemplate

@@ -42,7 +42,7 @@ function EmailSettingsSkeleton() {
 }
 
 function EmailSettingsPage() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsEmail')
   const { data: settings } = useEmailSettings()
   const { data: providers } = useEmailProviders()
   const hasProviders = (providers ?? []).length > 0

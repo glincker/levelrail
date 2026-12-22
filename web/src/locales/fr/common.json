@@ -1958,5 +1958,13 @@
     "line": "{{os}}, {{arch}}",
     "cliVersion": "CLI {{version}}",
     "choose": "Choisissez votre ordinateur"
+  },
+  "spendBudgetDelete": {
+    "action": "Supprimer la limite",
+    "title": "Supprimer ce budget ?",
+    "description": "{{budget}} : la limite mensuelle de {{amount}} est retirée. Les serveurs existants continuent de fonctionner.",
+    "confirm": "Supprimer le budget",
+    "pending": "Suppression",
+    "done": "Budget supprimé."
   }
 }

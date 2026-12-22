@@ -2141,6 +2141,17 @@ func TestController_Reconcile_StorageTarget_NoSecretResolverConfigured_FailsLoud
 	}
 }
 
+func TestController_Reconcile_StorageTarget_EmptyKey_FailsLoudly(t *testing.T) {
+	rt := newFakeRuntime(0)
+	storageStore := &fakeStorageTargetStore{targets: map[string]store.BackupTarget{"bkt_1": {ID: "bkt_1", Provider: store.BackupProviderAWS, Bucket: "app-data"}}}
+	secretResolver := newFakeSecretResolver(map[string]string{"backup-target/bkt_1/access_key_id": "", "backup-target/bkt_1/secret_access_key": ""})
+	desired := &store.DesiredService{Name: "web", Image: "img:v1", Port: 80, StorageTargetID: "bkt_1"}
+	c := New("web", &fakeStore{svc: desired}, rt, WithStorageTargets(storageStore), WithSecretResolver(secretResolver))
+	if _, err := c.Reconcile(context.Background()); err == nil || rt.createCalls != 0 {
+		t.Fatalf("Reconcile() error = %v, createCalls = %d, want a failure and no container", err, rt.createCalls)
+	}
+}
+
 func TestController_Reconcile_StorageTarget_UnknownTarget_FailsLoudly(t *testing.T) {
 	rt := newFakeRuntime(0)
 	storageStore := &fakeStorageTargetStore{targets: map[string]store.BackupTarget{}} // empty: bkt_1 doesn't exist

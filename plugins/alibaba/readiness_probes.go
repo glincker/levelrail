@@ -17,7 +17,7 @@ import (
 
 const (
 	bssVersion   = "2017-12-14"
-	bssBaseURL   = "https://business.aliyuncs.com"
+	bssBaseURL   = "https://business.ap-southeast-1.aliyuncs.com"
 	sampleID     = "levelrailprobe"
 	dryRunCode   = "DryRunOperation"
 	sampleSize   = "ecs.g6.large"
@@ -61,6 +61,7 @@ func bssSend(ctx context.Context, s *service, c creds, _ string, q url.Values) (
 }
 
 // probeSpecs is the fixed, ordered list. Reads are plain reads, writes are DryRun or a lookup of an id that cannot exist.
+// RunCommand has no DryRun parameter, so it only ever targets the sample id.
 func probeSpecs() []probeSpec {
 	return []probeSpec{
 		{id: "probe_run_instances", label: "Permission ecs:RunInstances", dry: true, send: ecsSend("RunInstances"), params: func() url.Values {
@@ -79,8 +80,8 @@ func probeSpecs() []probeSpec {
 			return url.Values{"ResourceType": {"instance"}, "InstanceType": {sampleSize}, "SystemDisk.Category": {"cloud_essd"}}
 		}},
 		{id: "probe_billing", label: "Permission bss:DescribeAcccount", send: bssSend, params: func() url.Values { return url.Values{} }},
-		{id: "probe_run_command", label: "Permission ecs:RunCommand", dry: true, send: ecsSend("RunCommand"), params: func() url.Values {
-			return url.Values{"DryRun": {"true"}, "Type": {"RunShellScript"}, "CommandContent": {"true"}, "InstanceId.1": {"i-" + sampleID}}
+		{id: "probe_run_command", label: "Permission ecs:RunCommand", send: ecsSend("RunCommand"), params: func() url.Values {
+			return url.Values{"Type": {"RunShellScript"}, "CommandContent": {"true"}, "InstanceId.1": {"i-" + sampleID}}
 		}},
 	}
 }
@@ -114,7 +115,7 @@ func classifyProbe(c creds, p probeSpec, r reply, err error) *pluginpb.Readiness
 		ck.State, ck.Detail = stBlocked, permissionText(c, e)
 	case okCode(r.code) && !p.dry && !declined(r):
 		ck.State, ck.Detail = stOK, "Allowed"
-	case notFound(e.Code) && (p.dry || p.id == "probe_delete_instance" || p.id == "probe_price"):
+	case notFound(e.Code) && (p.dry || p.id == "probe_delete_instance" || p.id == "probe_price" || p.id == "probe_run_command"):
 		ck.State, ck.Detail = stOK, "Allowed (the sample id was refused after the permission check)"
 	default:
 		ck.State, ck.Detail = stUnknown, probeUnknown+"the answer did not decide it"

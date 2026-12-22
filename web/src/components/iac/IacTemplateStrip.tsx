@@ -15,7 +15,7 @@ const MAX_CARDS = 4
 export function IacTemplateStrip({
   onUse,
 }: Readonly<{ onUse: (yaml: string) => void }>) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsIac')
   const queryClient = useQueryClient()
   const { data } = useQuery(stackTemplatesQueryOptions())
   const [note, setNote] = useState('')

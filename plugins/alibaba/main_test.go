@@ -158,6 +158,8 @@ func (f *fakeAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		k := tmpKey{secret: fmt.Sprintf("tmpsecret/+%04d=", f.assumes), token: fmt.Sprintf("CAIStoken/+%04d==", f.assumes)}
 		f.tmp[tid] = k
 		out(map[string]any{"Credentials": map[string]string{"AccessKeyId": tid, "AccessKeySecret": k.secret, "SecurityToken": k.token, "Expiration": "2026-12-21T00:15:00Z"}})
+	case "RunCommand":
+		f.errOut(w, 404, "InvalidInstance.NotFound", "The specified instance does not exist.")
 	case "DescribeRegions":
 		out(map[string]any{"Regions": map[string]any{"Region": []map[string]string{{"RegionId": "ap-southeast-1"}, {"RegionId": "ap-northeast-1"}, {"RegionId": "cn-beijing"}}}})
 	case "DescribeZones":
@@ -182,9 +184,11 @@ func (f *fakeAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		t := func(id string, cpu int, mem float64, gpu int) map[string]any {
 			return map[string]any{"InstanceTypeId": id, "CpuCoreCount": cpu, "MemorySize": mem, "GPUAmount": gpu}
 		}
-		out(map[string]any{"InstanceTypes": map[string]any{"InstanceType": []map[string]any{
-			t("ecs.g6.large", 2, 8, 0), t("ecs.s6-c1m1.small", 1, 1, 0), t("ecs.nopriceerr.large", 2, 4, 0), t("ecs.zero.large", 2, 4, 0), t("ecs.gpu.large", 4, 16, 1),
-		}}})
+		page, next := []map[string]any{t("ecs.g6.large", 2, 8, 0), t("ecs.gpu.large", 4, 16, 1)}, "p2"
+		if q.Get("NextToken") == "p2" {
+			page, next = []map[string]any{t("ecs.s6-c1m1.small", 1, 1, 0), t("ecs.nopriceerr.large", 2, 4, 0), t("ecs.zero.large", 2, 4, 0)}, ""
+		}
+		out(map[string]any{"NextToken": next, "InstanceTypes": map[string]any{"InstanceType": page}})
 	case "DescribePrice":
 		prices := map[string]float64{"ecs.g6.large": 0.0965, "ecs.s6-c1m1.small": 0.0107, "ecs.zero.large": 0}
 		p, ok := prices[q.Get("InstanceType")]
@@ -381,7 +385,7 @@ func TestCreateRequestShape(t *testing.T) {
 	ud, _ := base64.StdEncoding.DecodeString(q.Get("UserData"))
 	checks := map[string]string{
 		"InstanceType": "ecs.g6.large", "ImageId": "ubuntu_24_04_x64_20G_alibase_20250101.vhd", "InstanceChargeType": "PostPaid",
-		"SystemDisk.DeleteWithInstance": "true", "InternetChargeType": "PayByTraffic", "Tag.1.Key": provisionKey, "Tag.1.Value": "prov-1",
+		"InternetChargeType": "PayByTraffic", "Tag.1.Key": provisionKey, "Tag.1.Value": "prov-1",
 		"Tag.2.Key": "levelrail", "ClientToken": clientToken("ap-southeast-1", "prov-1"), "RegionId": "ap-southeast-1", "UserData": q.Get("UserData"),
 	}
 	for k, v := range checks {
@@ -582,7 +586,7 @@ func TestManifestMatchesCode(t *testing.T) {
 	if !strings.Contains(m, "  - sts.aliyuncs.com\n") || !strings.Contains(m, "name: role_arn") {
 		t.Error("manifest lacks the STS host or the role_arn field")
 	}
-	if !strings.Contains(m, "  - business.aliyuncs.com\n") {
+	if !strings.Contains(m, "  - business.ap-southeast-1.aliyuncs.com\n") {
 		t.Error("manifest lacks the billing host")
 	}
 	if strings.Count(m, "aliyuncs.com\n") != 2*len(regions)+2 || strings.Contains(m, "*") {

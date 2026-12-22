@@ -965,23 +965,5 @@
     "running": "Um teste de restauração já está em andamento",
     "seeAll": "Ver tudo",
     "allFresh": "Todos os testes de restauração estão em dia"
-  },
-  "ownKeys": {
-    "action": "Definir chaves próprias",
-    "title": "Chaves próprias de \"{{name}}\"",
-    "description": "Este destino passará a usar este par de chaves no bucket {{bucket}} em vez da conexão salva.",
-    "accessKeyId": "ID da chave de acesso",
-    "secretAccessKey": "Chave de acesso secreta",
-    "writeOnly": "As chaves são armazenadas criptografadas e nunca são exibidas novamente.",
-    "cancel": "Cancelar",
-    "save": "Salvar chaves",
-    "saving": "Salvando...",
-    "saved": "\"{{name}}\" agora usa as próprias chaves.",
-    "source": {
-      "cloudAccount": "Chave da conta de nuvem {{name}}",
-      "nodeProvider": "Chave do provedor de nós {{name}}",
-      "backupTarget": "Chave do destino de backup {{name}}",
-      "saved": "Usa uma chave salva"
-    }
   }
 }

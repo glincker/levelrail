@@ -57,7 +57,7 @@ const HEALTH_VARIANT = {
 } as const satisfies Record<ProviderHealth, string>
 
 export function ProviderStatusChip({ provider }: { provider: EmailProvider }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsEmail')
   const health = providerHealth(provider)
   const Icon = HEALTH_ICON[health]
   return (
@@ -89,7 +89,7 @@ function ProviderRow({
   onEdit,
   onClose,
 }: Readonly<RowProps>) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsEmail')
   const update = useUpdateEmailProvider()
   const promote = usePromoteEmailProvider()
   const remove = useDeleteEmailProvider()
@@ -296,7 +296,7 @@ function AddSlot({
   role: EmailProviderRole
   onAdd: () => void
 }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsEmail')
   return (
     <li className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-border px-3 py-2">
       <div className="min-w-48 flex-1">
@@ -331,7 +331,7 @@ export function EmailProvidersCard({
   sharedFrom,
   sesRegions,
 }: Readonly<{ sharedFrom: string; sesRegions: string[] }>) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsEmail')
   const { data, isPending, isError, error, refetch } = useEmailProviders()
   const [flow, setFlow] = useState<Flow | null>(null)
   const close = () => {

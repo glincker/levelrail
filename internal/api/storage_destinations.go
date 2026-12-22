@@ -161,6 +161,13 @@ func (rt *Router) handleListStorageDestinations(w http.ResponseWriter, r *http.R
 	if !ok {
 		return
 	}
+	if hidden, err := rt.backupTargetsHidden(r); err != nil {
+		rt.internalError(w, "api: list storage destinations: resolve caller", err)
+		return
+	} else if hidden {
+		writeJSON(w, http.StatusOK, []storageDestinationResource{})
+		return
+	}
 	targets, err := rt.backupTargets.ListBackupTargets(r.Context())
 	if err != nil {
 		rt.internalError(w, "api: list storage destinations failed", err)
@@ -188,6 +195,9 @@ func (rt *Router) handleGetStorageDestination(w http.ResponseWriter, r *http.Req
 	if !ok {
 		return
 	}
+	if rt.storageTargetHidden(w, r) {
+		return
+	}
 	t, ok := rt.loadStorageTarget(w, r, r.PathValue("id"))
 	if !ok {
 		return
@@ -200,6 +210,19 @@ func (rt *Router) handleGetStorageDestination(w http.ResponseWriter, r *http.Req
 	res := rt.toStorageResource(r.Context(), d, t, o, has)
 	rt.storageDecorations(r.Context()).apply(&res)
 	writeJSON(w, http.StatusOK, res)
+}
+
+// storageTargetHidden answers 404 when strict isolation hides the ownerless targets from the caller.
+func (rt *Router) storageTargetHidden(w http.ResponseWriter, r *http.Request) bool {
+	hidden, err := rt.backupTargetsHidden(r)
+	if err != nil {
+		rt.internalError(w, "api: storage destination: resolve caller", err)
+		return true
+	}
+	if hidden {
+		writeError(w, http.StatusNotFound, "storage destination not found")
+	}
+	return hidden
 }
 
 func (rt *Router) loadStorageTarget(w http.ResponseWriter, r *http.Request, id string) (store.BackupTarget, bool) {
@@ -321,6 +344,9 @@ func (rt *Router) handleUpdateStorageDestination(w http.ResponseWriter, r *http.
 	if !ok {
 		return
 	}
+	if rt.storageTargetHidden(w, r) {
+		return
+	}
 	existing, ok := rt.loadStorageTarget(w, r, r.PathValue("id"))
 	if !ok {
 		return
@@ -356,6 +382,9 @@ func (rt *Router) handleUpdateStorageDestination(w http.ResponseWriter, r *http.
 		return
 	}
 	preset, _ := objectstore.PresetByID(req.Preset)
+	// Held through the row update, so a new own key cannot interleave with a switch.
+	rt.backupTargetKeyMu.Lock()
+	defer rt.backupTargetKeyMu.Unlock()
 	if req.AccessKeyID == "" {
 		moved := existing
 		moved.Provider, moved.Endpoint, moved.Region, moved.Bucket = preset.Provider, res.Endpoint, res.Region, req.Bucket
@@ -402,6 +431,9 @@ func (rt *Router) handleDeleteStorageDestination(w http.ResponseWriter, r *http.
 	if !ok {
 		return
 	}
+	if rt.storageTargetHidden(w, r) {
+		return
+	}
 	id := r.PathValue("id")
 	if n, err := d.Archive.CountLogArchivePoliciesForTarget(r.Context(), id); err == nil && n > 0 {
 		writeError(w, http.StatusConflict, "storage destination is used by a log archive policy; remove the policy first")
@@ -416,6 +448,9 @@ func (rt *Router) handleDeleteStorageDestination(w http.ResponseWriter, r *http.
 func (rt *Router) handleTestStorageDestination(w http.ResponseWriter, r *http.Request) {
 	d, ok := rt.storageOrNotImplemented(w)
 	if !ok {
+		return
+	}
+	if rt.storageTargetHidden(w, r) {
 		return
 	}
 	id := r.PathValue("id")

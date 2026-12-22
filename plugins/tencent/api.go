@@ -129,12 +129,12 @@ func sleepCtx(ctx context.Context, d time.Duration) error {
 	}
 }
 
-// globalHosts serve every region from one host, which keeps the egress list within the manifest cap.
+// globalHosts serve every region from one international host, which keeps the egress list within the manifest cap.
 var globalHosts = map[string]bool{svcTAT: true, svcBilling: true}
 
 func hostFor(service, region string) string {
 	if globalHosts[service] {
-		return service + hostSuffix
+		return service + ".intl" + hostSuffix
 	}
 	return service + "." + region + hostSuffix
 }

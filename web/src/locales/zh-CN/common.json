@@ -1956,5 +1956,13 @@
     "line": "{{os}}，{{arch}}",
     "cliVersion": "CLI {{version}}",
     "choose": "选择您的电脑"
+  },
+  "spendBudgetDelete": {
+    "action": "删除限额",
+    "title": "删除此预算?",
+    "description": "{{budget}}:每月 {{amount}} 的限额将被移除。现有服务器继续运行。",
+    "confirm": "删除预算",
+    "pending": "正在删除",
+    "done": "预算已删除。"
   }
 }

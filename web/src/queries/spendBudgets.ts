@@ -162,4 +162,15 @@ export function usePutSpendBudget() {
   })
 }
 
+export function useDeleteSpendBudget() {
+  return useApiMutation({
+    fn: (id: string) =>
+      apiRequest(`/api/v1/spend-budgets/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        fallbackMessage: 'delete spend budget failed',
+      }),
+    invalidate: [spendBudgetKeys.all, ['node-providers', 'hub']],
+  })
+}
+
 // ref: 67ecbd92c0e7

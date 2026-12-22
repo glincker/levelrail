@@ -14,6 +14,7 @@ import { EmailDeliveryCard } from './EmailDeliveryCard'
 import { EmailSenderCard } from './EmailSenderCard'
 import { EmailStatusHeader } from './EmailStatusHeader'
 import settingsEn from '../../locales/en/settings.json'
+import settingsEmailEn from '../../locales/en/settingsEmail.json'
 import commonEn from '../../locales/en/common.json'
 
 const testI18n = i18next.createInstance()
@@ -21,7 +22,13 @@ void testI18n.use(initReactI18next).init({
   lng: 'en',
   ns: ['settings', 'common'],
   defaultNS: 'settings',
-  resources: { en: { settings: settingsEn, common: commonEn } },
+  resources: {
+    en: {
+      settings: settingsEn,
+      settingsEmail: settingsEmailEn,
+      common: commonEn,
+    },
+  },
   interpolation: { escapeValue: false },
 })
 

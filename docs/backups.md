@@ -147,6 +147,23 @@ For R2, only a saved R2 backup target can lend its key. To create a key from a c
 
 A target with a borrowed key cannot be attached to an app as its storage, and cannot take incremental backups of a volume on another node. Give the target its own key for those.
 
+### Switch an existing target to a saved key
+
+An existing target can switch to a saved key without being recreated. Its own stored key is dropped, so the saved key is the only one it uses.
+
+```bash
+levelrail-cli backup-targets update <id> --name offsite --provider aws --bucket my-bucket \
+  --use-connection cloudaccount:<account-id>
+```
+
+- `--use-connection` works with `aws`, `r2` and `custom` only, and cannot be combined with `--access-key-id`, `--secret-access-key`, `--private-key-file`, `--private-key-passphrase` or `--clear-ca-bundle`.
+- The same lending rules as above apply. A target whose key other targets borrow is refused with `409`, and the error names those targets. Give them their own keys first.
+- A target that an app uses as its storage, or that holds a storage bucket, is also refused with `409`, because those need the target's own key. Detach the app and remove the bucket first.
+- The change is all or nothing: if it fails, the target keeps its own key and its old settings.
+- The command prints a warning when the saved key is a full account key.
+- The API is `PUT /api/v1/backup-targets/{id}` with `use_connection` in the body. It needs a token with `write:sensitive`.
+- In the dashboard, choose **Use saved key** on the backup target's row and pick one of the keys that fit. The button is shown for `aws`, `r2` and `custom` targets whose endpoint belongs to a known storage provider.
+
 ### Full account keys
 
 An AWS or Scaleway account key reaches every bucket in the account, not only the one you name. `connections compatible` shows `full_account_key` under `WARNINGS`, and creating the target prints a warning. To limit what a target can reach, create a key scoped to one bucket at the provider and pass it with `--access-key-id` and `--secret-access-key`. A key borrowed from another backup target reaches whatever that key reaches.

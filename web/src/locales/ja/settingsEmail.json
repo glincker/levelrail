@@ -1,0 +1,491 @@
+{
+  "email": {
+    "title": "メール",
+    "description": "バックエンドのアラート通知とパスワード再設定メールの送信に使われます。既定ではオフです。APP_SMTP_* 環境変数で起動したコントロールプレーンは、この設定を保存するまで引き続き動作します。",
+    "helpLabel": "メール通知のヘルプ",
+    "backendLabel": "バックエンド",
+    "backendNotConfigured": "未設定",
+    "smtp": {
+      "label": "SMTP",
+      "presetsLabel": "既知のプロバイダーをクイック入力",
+      "host": "ホスト",
+      "port": "ポート",
+      "username": "ユーザー名",
+      "from": "送信元アドレス",
+      "password": "パスワード",
+      "passwordSet": "パスワードは設定済みです。そのまま残す場合は空欄のままにしてください。",
+      "passwordUnset": "パスワードはまだ設定されていません。"
+    },
+    "ses": {
+      "label": "AWS SES",
+      "region": "リージョン",
+      "accessKeyId": "アクセスキー ID",
+      "from": "送信元アドレス",
+      "secretAccessKey": "シークレットアクセスキー",
+      "secretSet": "シークレットキーは設定済みです。そのまま残す場合は空欄のままにしてください。",
+      "secretUnset": "シークレットキーはまだ設定されていません。"
+    },
+    "resend": {
+      "label": "Resend",
+      "from": "送信元アドレス",
+      "apiKey": "API キー",
+      "apiKeySet": "API キーは設定済みです。そのまま残す場合は空欄のままにしてください。",
+      "apiKeyUnset": "API キーはまだ設定されていません。"
+    },
+    "save": "保存",
+    "saving": "保存中...",
+    "saveSuccess": "メール設定を保存しました。",
+    "test": {
+      "title": "テストメールを送信",
+      "description": "上で保存したバックエンドを使って実際のメールを 1 通送信します。アラート通知やパスワード再設定と同じ経路を使います。",
+      "placeholder": "you@yourdomain.com",
+      "send": "テストメールを送信",
+      "sending": "送信中...",
+      "success": "{{to}} にテストメールを送信しました。"
+    },
+    "comingSoon": "通知の選択肢は今後追加予定です。カスタムメールテンプレート、送信レート制限、アラートごとの頻度設定などを検討しています。",
+    "channelsCta": "代わりに Slack、Discord、Webhook の通知をお探しですか？",
+    "channelsLink": "通知チャネル",
+    "wizard": {
+      "intro": "パスワード再設定とアラートメールは SMTP サーバー経由で送信されます。サーバー情報を入力して保存し、次に進む前に実際の受信トレイへテストメールを送信してください。",
+      "configured": "保存済みのバックエンド: {{backend}}。",
+      "others": "代わりに AWS SES や Resend を使いますか？",
+      "othersLink": "メール設定の全体を開きます。"
+    }
+  },
+  "emailPage": {
+    "eyebrow": "通知",
+    "title": "メール",
+    "description": "アラート通知、招待、パスワード再設定のリンクを送信するプロバイダーです。",
+    "help": "メール通知のガイド",
+    "status": {
+      "none": "未設定"
+    }
+  },
+  "emailDelivery": {
+    "title": "メールの配信",
+    "validation": {
+      "fromRequired": "送信元アドレスは必須です",
+      "hostRequired": "ホストは必須です",
+      "portRequired": "ポートは必須です",
+      "regionRequired": "AWS のリージョンを選んでください",
+      "accessKeyRequired": "アクセスキー ID は必須です",
+      "smtpUsernameRequired": "SMTP のユーザー名は必須です",
+      "domainRequired": "送信ドメインは必須です",
+      "emailInvalid": "有効なメールアドレスを入力してください"
+    },
+    "secretSet": "設定済みです。そのまま残す場合は空欄のままにしてください。",
+    "secretUnset": "まだ設定されていません。",
+    "username": "ユーザー名",
+    "password": "パスワード",
+    "apiKey": "API キー",
+    "providers": {
+      "smtp": "SMTP",
+      "ses": "AWS SES（API）",
+      "ses_smtp": "AWS SES（SMTP）",
+      "resend": "Resend",
+      "postmark": "Postmark",
+      "sendgrid": "SendGrid",
+      "mailgun": "Mailgun"
+    },
+    "sender": {
+      "title": "送信者",
+      "description": "メールの送信元です。すべてのプロバイダーで使われます。",
+      "fromName": "送信者名",
+      "fromAddress": "送信元アドレス",
+      "replyTo": "返信先アドレス",
+      "envelopeFrom": "エンベロープ送信者",
+      "envelopeHelp": "バウンスの送り先です。空欄にすると送信元アドレスを使います。",
+      "optional": "任意です。"
+    },
+    "provider": {
+      "title": "プロバイダー",
+      "description": "メールの配信方法です。1 つ選んで詳細を入力してください。"
+    },
+    "smtp": {
+      "presets": "既知のリレーをクイック入力",
+      "host": "ホスト",
+      "hostPlaceholder": "smtp.example.com",
+      "port": "ポート"
+    },
+    "ses": {
+      "region": "リージョン",
+      "regionHelp": "送信者 ID が検証されている AWS のリージョンです。",
+      "regionPlaceholder": "リージョンを選択",
+      "accessKeyId": "アクセスキー ID",
+      "secretAccessKey": "シークレットアクセスキー"
+    },
+    "sesSmtp": {
+      "credentialsTitle": "SES の SMTP 認証情報は IAM のキーではありません",
+      "credentialsBody": "SES コンソール（SMTP 設定）で SMTP 認証情報を作成し、そのユーザー名とパスワードをここに入力してください。IAM のアクセスキーは拒否されます。",
+      "derivedHost": "email-smtp.{{region}}.amazonaws.com に接続します。",
+      "port587": "587（STARTTLS）",
+      "port465": "465（TLS）"
+    },
+    "mailgun": {
+      "domain": "送信ドメイン",
+      "domainPlaceholder": "mg.example.com",
+      "region": "リージョン",
+      "us": "米国",
+      "eu": "欧州"
+    },
+    "postmark": {
+      "token": "サーバートークン"
+    },
+    "limits": {
+      "title": "配信の上限",
+      "description": "暴走したループからプロバイダーのアカウントを守るための上限です。上限を超えた送信は即座に失敗し、ログに表示されます。",
+      "perMinute": "1 分あたりの送信数",
+      "perDay": "1 日あたりの送信数",
+      "zeroHelp": "0 はサーバーの既定値を使います。設定されていなければ無制限です。"
+    },
+    "security": {
+      "title": "セキュリティ",
+      "description": "メールサーバーへの接続をどのように保護するかです。",
+      "tlsMode": "TLS モード",
+      "modes": {
+        "auto": "自動（提供されていれば STARTTLS）",
+        "starttls": "STARTTLS を必須にする",
+        "tls": "最初から TLS（ポート 465）",
+        "none": "暗号化なし"
+      },
+      "verify": "サーバー証明書を検証する",
+      "verifyOff": "証明書の検証はオフです。このサーバーとメールサーバーの間にいる誰でも、メールを読んだり変更したりできます。信頼できるプライベートネットワークでのみ行ってください。",
+      "apiNote": "このプロバイダーには、検証済み証明書を使う HTTPS で接続します。ここで設定するものはありません。"
+    },
+    "status": {
+      "configured": "設定済み",
+      "fromEnv": "SMTP はサーバーの環境変数から",
+      "openLog": "配信ログ",
+      "lastSuccess": "直近の送信成功",
+      "lastFailure": "直近の失敗",
+      "never": "なし",
+      "sent24h": "24 時間以内の送信",
+      "failed24h": "24 時間以内の失敗"
+    },
+    "test": {
+      "title": "テストメールを送信",
+      "description": "保存済みのプロバイダーを使って実際のメッセージを 1 通送信します。アラートやパスワード再設定と同じ経路です。アドレスを空欄にすると、自分宛てに送信されます。",
+      "placeholder": "自分のアドレス",
+      "send": "テストメールを送信",
+      "sending": "送信中...",
+      "success": "{{to}} にテストメールを送信しました。",
+      "response": "プロバイダー: {{provider}}。メッセージ ID: {{id}}。",
+      "noId": "返された ID はありません",
+      "fix": "対処:"
+    },
+    "failure": {
+      "auth_failed": {
+        "title": "プロバイダーが認証情報を拒否しました",
+        "fix": "パスワードまたは API キーを入力し直して、もう一度保存してください。ユーザー名が同じアカウントのものか確認してください。",
+        "fixSesSmtp": "SES の SMTP 認証情報は SES コンソールで生成されるもので、IAM のアクセスキーとは異なります。そこで SMTP 認証情報を作成し、ユーザー名とパスワードをここに貼り付けてください。"
+      },
+      "sender_not_verified": {
+        "title": "送信元アドレスが検証されていません",
+        "fix": "プロバイダーのコンソールで送信元アドレス、またはドメイン全体を検証してから、テスト送信をやり直してください。"
+      },
+      "region_mismatch": {
+        "title": "送信者は別のリージョンで検証されています",
+        "fix": "送信者 ID が検証されているリージョンを選ぶか、選択したリージョンで検証してください。"
+      },
+      "port_blocked": {
+        "title": "メールサーバーに接続できませんでした",
+        "fix": "ホストとポートを確認してください。多くのクラウドはポート 25 をブロックするため、587 または 465 を試してください。このサーバーの前にあるファイアウォールも確認してください。"
+      },
+      "tls_error": {
+        "title": "セキュアな接続に失敗しました",
+        "fix": "TLS モードをポートに合わせてください（587 では STARTTLS、465 では TLS）。独自の証明書を持つプライベートサーバーの場合は、セキュリティの項目で証明書の検証をオフにしてください。"
+      },
+      "rate_limited": {
+        "title": "送信がレート制限されています",
+        "fix": "プロバイダー、またはここで設定した送信上限によって制限されています。1 分待ってから再試行するか、配信の上限で上限を上げてください。"
+      },
+      "not_configured": {
+        "title": "プロバイダーが設定されていません",
+        "fix": "テスト送信の前に、プロバイダーを選び、詳細を入力して保存してください。"
+      },
+      "other": {
+        "title": "送信に失敗しました",
+        "fix": "下のプロバイダーの応答を確認してください。内容がわからない場合は、拒否されたメッセージがプロバイダーのダッシュボードにないか確認してください。"
+      }
+    },
+    "domain": {
+      "title": "送信ドメインの確認",
+      "description": "送信元アドレスのドメインの SPF、DKIM、DMARC を調べて、メールが迷惑メールではなく受信トレイに届くようにします。",
+      "run": "ドメインを確認",
+      "recheck": "もう一度確認",
+      "checking": "確認中...",
+      "checked": "{{domain}} のレコードが見つかりました。",
+      "pass": "合格",
+      "warn": "対応が必要",
+      "types": {
+        "spf": "SPF",
+        "dkim": "DKIM",
+        "dmarc": "DMARC"
+      },
+      "codes": {
+        "spf_ok": "SPF レコードが公開されています。",
+        "spf_missing": "SPF レコードがありません。プロバイダーを許可する、v=spf1 で始まる TXT レコードを公開してください。",
+        "spf_multiple": "SPF レコードが複数あります。1 つにまとめてください。受信側は重複を拒否します。",
+        "spf_permissive": "SPF が +all で終わっているため、どの送信者も許可されています。~all または -all を使ってください。",
+        "spf_no_include": "SPF に {{include}} が含まれていません。プロバイダーが独自の Return-Path ドメインを使う場合を除き、include:{{include}} を追加してください。",
+        "dkim_found": "DKIM キーが公開されています。",
+        "dkim_not_found": "一般的なセレクターに DKIM キーが見つかりません。プロバイダーのドメイン検証ページに表示される DKIM レコードを追加してください。",
+        "dmarc_ok": "隔離または拒否を行う DMARC ポリシーが公開されています。",
+        "dmarc_monitor_only": "DMARC は監視モード（p=none）です。SPF と DKIM が合格したら、隔離または拒否に変更してください。",
+        "dmarc_missing": "DMARC レコードがありません。監視を始めるには、_dmarc に v=DMARC1; p=none を含む TXT レコードを公開してください。"
+      },
+      "providerHints": {
+        "ses": "SES: 「検証済みの ID」でドメインを検証し、示された 3 つの DKIM の CNAME レコードを公開してください。",
+        "ses_smtp": "SES: 「検証済みの ID」でドメインを検証し、示された 3 つの DKIM の CNAME レコードを公開してください。",
+        "resend": "Resend: 「Domains」でドメインを追加し、表示された SPF と DKIM のレコードを公開してから、「Verified」と表示されるまで待ってください。",
+        "postmark": "Postmark: 「Sender Signatures」でドメインを追加し、表示された DKIM と Return-Path のレコードを公開してください。",
+        "sendgrid": "SendGrid: 「Domain Authentication」を実行し、生成された CNAME レコードを公開してください。",
+        "mailgun": "Mailgun: 送信ドメインを追加し、その DNS ページにある SPF、DKIM、トラッキングのレコードを公開してください。"
+      }
+    },
+    "log": {
+      "title": "メール配信ログ",
+      "description": "送信の試行とその結果をすべて表示します。サーバーがフルアドレスを保持する設定でない限り、宛先は短縮されます。",
+      "back": "メールの設定",
+      "searchPlaceholder": "宛先、メッセージ ID、またはエラーで検索",
+      "allStatuses": "すべての状態",
+      "allProviders": "すべてのプロバイダー",
+      "columns": {
+        "time": "時刻",
+        "status": "状態",
+        "to": "宛先",
+        "provider": "プロバイダー",
+        "kind": "種類"
+      },
+      "statuses": {
+        "sent": "送信済み",
+        "failed": "失敗",
+        "bounced": "バウンス"
+      },
+      "noKind": "一般",
+      "emptyTitle": "配信はまだありません",
+      "emptyBody": "アラート、パスワード再設定、テストメールが送信されると、ここに表示されます。最初の行を見るには、設定ページからテストメールを送信してください。",
+      "retry": "再試行",
+      "detailTitle": "配信の詳細",
+      "attempts": "試行回数",
+      "messageId": "プロバイダーのメッセージ ID",
+      "failureKind": "失敗の理由",
+      "error": "プロバイダーの応答"
+    },
+    "reveal": {
+      "show": "表示",
+      "hide": "隠す",
+      "copy": "コピー",
+      "copied": "コピーしました",
+      "autoHide": "30 秒後に自動的に隠れます。表示のたびに監査ログに記録されます。",
+      "stepUp": "この認証情報を表示するには、パスワードと認証アプリのコードで本人確認をしてください。",
+      "needsTwoFactor": "認証情報の表示には二要素認証が必要です。先にアカウントのセキュリティで設定してください。",
+      "failed": "認証情報を表示できませんでした。"
+    }
+  },
+  "emailBranding": {
+    "title": "ブランディング",
+    "description": "パスワード再設定、招待、アラート、お知らせなど、リッチなメールすべてで共有されるロゴ、アクセントカラー、フッターです。",
+    "logo": "ロゴの URL",
+    "logoHint": "https の画像 URL です。サーバーはこれを取得しないため、リモートのロゴはメッセージが開かれたことをそのホストに伝えます。",
+    "color": "アクセントカラー",
+    "colorHint": "#107292 のような 6 桁の 16 進数です。ブランドカラーを使う場合は空欄にしてください。",
+    "footerText": "フッターのテキスト",
+    "footerHint": "プレーンテキストのみです。変数: {{variables}}。",
+    "address": "郵便番号と住所",
+    "links": "フッターのリンク",
+    "linkLabel": "ラベル",
+    "linkUrl": "https のリンク",
+    "addLink": "リンクを追加",
+    "removeLink": "リンクを削除",
+    "poweredBy": "「Powered by」の行を表示する",
+    "save": "ブランディングを保存",
+    "saving": "保存中...",
+    "saved": "メールのブランディングを保存しました。",
+    "preview": "プレビュー",
+    "previewTitle": "メールのブランディングのプレビュー",
+    "invalidHttps": "https:// で始まる完全なアドレスを使ってください。http などのプレーンなスキームは拒否されます。",
+    "invalidColor": "#107292 のような 6 桁の 16 進数のカラーを使ってください。",
+    "templates": {
+      "label": "テンプレートから始める",
+      "dashboardLink": "ダッシュボードを開く",
+      "minimal": {
+        "name": "シンプル",
+        "text": "送信元: {{brand_name}}"
+      },
+      "standard": {
+        "name": "標準",
+        "text": "{{instance_name}} から {{brand_name}} が送信。ご質問は {{support_email}} まで。{{year}}"
+      },
+      "compliance": {
+        "name": "コンプライアンス",
+        "text": "このメッセージは {{instance_name}} での操作に基づいて送信されています。ご質問は {{support_email}} まで。{{year}} {{brand_name}}",
+        "address": "{{brand_name}}、この行を郵便の住所に置き換えてください"
+      }
+    }
+  },
+  "emailProviders": {
+    "title": "プロバイダー",
+    "description": "メインのプロバイダーがすべてのメールを送信します。失敗した場合、メインが復旧するまでバックアップが引き継ぎます。",
+    "loadError": "プロバイダーを読み込めませんでした: {{message}}",
+    "retry": "再試行",
+    "roles": {
+      "primary": "メイン",
+      "backup": "バックアップ"
+    },
+    "health": {
+      "healthy": "正常",
+      "failing": "失敗",
+      "paused": "一時停止中",
+      "untested": "まだテストしていません",
+      "none": "未設定"
+    },
+    "runningOnBackup": "バックアップで実行中",
+    "status": {
+      "lastError": "直近のエラー",
+      "noError": "なし"
+    },
+    "row": {
+      "noFrom": "送信元アドレスはまだありません",
+      "lastOk": "{{when}} に送信",
+      "neverOk": "まだ送信していません",
+      "enabledLabel": "{{name}} を有効にする",
+      "edit": "編集",
+      "editLabel": "{{name}} を編集",
+      "test": "テスト",
+      "testLabel": "{{name}} でテストを送信",
+      "promote": "メインに設定",
+      "promoteLabel": "{{name}} をメインに設定",
+      "promoted": "{{name}} がメインになりました",
+      "remove": "削除",
+      "removeLabel": "{{name}} を削除",
+      "lastError": "直近のエラー: {{kind}}。修正方法を確認するには、テストを実行してください。"
+    },
+    "secret": {
+      "set": "設定済み",
+      "replace": "置き換え",
+      "replaceLabel": "{{label}} を置き換え",
+      "replaceHint": "新しい値を入力してください。保存すると、保存されていた値は上書きされます。",
+      "keep": "保存されている値を維持"
+    },
+    "panel": {
+      "editTitle": "{{role}} プロバイダーを編集",
+      "addTitle": "{{role}} プロバイダーを追加",
+      "backend": "プロバイダー",
+      "name": "ラベル",
+      "fromOverride": "このプロバイダーの送信元アドレス",
+      "fromOverrideHelp": "任意です。空欄の場合は {{from}} として送信されます。",
+      "fromOverrideNoShared": "下で送信元アドレスを設定しない限り必要です。",
+      "sesSmtpNote": "SES の SMTP 認証情報は、SES コンソール（SMTP 設定）で取得します。IAM のキーではありません。",
+      "needsSender": "このプロバイダーにはまだ送信元アドレスがありません。保存する前に設定してください。",
+      "needsSenderLink": "送信者の ID に移動",
+      "save": "プロバイダーを保存",
+      "add": "プロバイダーを追加",
+      "cancel": "キャンセル"
+    },
+    "remove": {
+      "title": "{{name}} を削除しますか？",
+      "description": "プロバイダーと、保存された認証情報が削除されます。",
+      "primaryWithBackup": "バックアップがある間は、メインを削除できません。先にバックアップをメインに設定するか、バックアップを削除してください。",
+      "consequenceCredentials": "認証情報は削除され、復元できません。",
+      "consequenceNoFailover": "メインが失敗した場合、メールにはもう代替がありません。",
+      "consequenceNoMail": "プロバイダーを追加するまで、アラート、招待、パスワード再設定は送信されなくなります。",
+      "confirm": "プロバイダーを削除",
+      "removing": "削除中...",
+      "done": "{{name}} を削除しました"
+    },
+    "add": {
+      "primary": {
+        "title": "プロバイダーを追加",
+        "body": "アラート、招待、パスワード再設定の送信元を選んでください。",
+        "action": "プロバイダーを追加"
+      },
+      "backup": {
+        "title": "バックアップのプロバイダーを追加",
+        "body": "メインが失敗し始めると、メールは自動的にこちらへ切り替わります。",
+        "action": "バックアップを追加"
+      }
+    }
+  },
+  "emailSender": {
+    "title": "送信者の ID と上限",
+    "optional": "任意",
+    "fromPlaceholder": "noreply@your-domain.com",
+    "envelopePlaceholder": "任意です。既定では送信元アドレスになります",
+    "capsHelp": "送信の上限: 0 はサーバーの既定値を使います。設定されていなければ無制限です。",
+    "useSuggestion": "候補: {{value}}",
+    "useSuggestionLabel": "候補の値 {{value}} を使う",
+    "domainHint": "{{domain}} がプロバイダーで検証済みであることを確認してください。",
+    "mailgunMismatch": "{{domain}} は Mailgun のドメイン {{mailgun}} の配下にないため、Mailgun に拒否される可能性が高いです。",
+    "domainHintLink": "SPF、DKIM、DMARC を確認"
+  },
+  "emailTest": {
+    "title": "配信の確認",
+    "description": "フェイルオーバーなしで、1 つのプロバイダーだけを使って実際のメッセージを送信し、その送信ドメインが SPF、DKIM、DMARC を公開しているか確認します。",
+    "noProviders": "テストの送信とドメインの確認を行うには、上でプロバイダーを追加してください。",
+    "provider": "送信に使うプロバイダー",
+    "to": "送信先",
+    "domainFor": "{{name}} のドメイン"
+  },
+  "emailPresets": {
+    "intro": "プロバイダーを選んでください。接続情報は自動で入力されるため、認証情報と送信元を追加するだけです。",
+    "docs": "プロバイダーのドキュメント",
+    "items": {
+      "resend": {
+        "name": "Resend",
+        "bestFor": "確認済みのドメインを使った、シンプルな API 送信です。",
+        "credentialHint": "Resend のダッシュボードの「API Keys」で API キーを作成してください。"
+      },
+      "ses": {
+        "name": "Amazon SES（API）",
+        "bestFor": "IAM キーで SES API を使いたい AWS アカウントです。",
+        "credentialHint": "SES で送信することを許可された IAM アクセスキーのシークレットを使ってください。"
+      },
+      "ses_smtp": {
+        "name": "Amazon SES（SMTP）",
+        "bestFor": "SMTP の認証情報を使いたい AWS アカウントです。",
+        "credentialHint": "SES コンソールの「SMTP settings」で SMTP 認証情報を作成してください。IAM のキーではありません。"
+      },
+      "postmark": {
+        "name": "Postmark",
+        "bestFor": "確認済みの送信者署名を使ったトランザクションメールです。",
+        "credentialHint": "Postmark のサーバーから Server API token をコピーしてください。"
+      },
+      "sendgrid": {
+        "name": "SendGrid",
+        "bestFor": "ドメイン認証を使っている既存の SendGrid アカウントです。",
+        "credentialHint": "Settings、API Keys で、Mail Send のアクセス権を持つ API キーを作成してください。"
+      },
+      "mailgun": {
+        "name": "Mailgun",
+        "bestFor": "Mailgun で確認済みのドメインからの送信です。",
+        "credentialHint": "Mailgun のダッシュボードから送信用の API キーをコピーし、送信ドメインを入力してください。"
+      },
+      "gmail": {
+        "name": "Google Workspace または Gmail",
+        "bestFor": "Google アカウントからの少量のメール送信です。",
+        "credentialHint": "アカウントのアプリパスワードを使ってください。ユーザー名はアカウントの完全なアドレスにしてください。"
+      },
+      "microsoft365": {
+        "name": "Microsoft 365",
+        "bestFor": "Microsoft 365 のメールボックスからの少量のメール送信です。",
+        "credentialHint": "メールボックスのパスワードまたはアプリパスワードを使ってください。ユーザー名はメールボックスの完全なアドレスにしてください。"
+      },
+      "brevo": {
+        "name": "Brevo",
+        "bestFor": "SMTP リレーを使って送信する Brevo アカウントです。",
+        "credentialHint": "Brevo アカウントで SMTP キーを作成してください。ユーザー名は Brevo のログインです。"
+      },
+      "smtp": {
+        "name": "その他の SMTP サーバー",
+        "bestFor": "SMTP に対応した任意のメールサーバーまたはリレーです。",
+        "credentialHint": "メールサーバーから受け取ったパスワードを使ってください。"
+      }
+    },
+    "ownMailServer": {
+      "name": "自分のメールサーバーを使う",
+      "bestFor": "メールページから、自分のドメインの noreply として送信します。"
+    }
+  }
+}

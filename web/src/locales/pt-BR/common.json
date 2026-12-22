@@ -1966,5 +1966,13 @@
     "line": "{{os}}, {{arch}}",
     "cliVersion": "CLI {{version}}",
     "choose": "Escolha o seu computador"
+  },
+  "spendBudgetDelete": {
+    "action": "Excluir limite",
+    "title": "Excluir este orçamento?",
+    "description": "{{budget}}: o limite mensal de {{amount}} será removido. Os servidores existentes continuam em execução.",
+    "confirm": "Excluir orçamento",
+    "pending": "Excluindo",
+    "done": "Orçamento excluído."
   }
 }

@@ -19,7 +19,7 @@ export function ProxyProviderResult({
   result: ProxySetupResult | null
   failure: ProxyFailure | null
 }) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('domainProxy')
   if (failure) {
     return (
       <Alert variant="destructive">

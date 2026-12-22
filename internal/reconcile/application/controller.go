@@ -2791,6 +2791,9 @@ func (c *Controller) resolveStorageEnv(ctx context.Context, targetID string) (ma
 	if err != nil {
 		return nil, fmt.Errorf("resolve storage target secret key: %w", err)
 	}
+	if accessKeyID == "" || secretAccessKey == "" {
+		return nil, fmt.Errorf("storage target %q holds no key of its own", targetID)
+	}
 
 	env := map[string]string{
 		envKeyS3Bucket:    target.Bucket,

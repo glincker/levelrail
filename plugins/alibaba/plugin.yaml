@@ -34,7 +34,7 @@ outbound_hosts:
   - vpc.us-east-1.aliyuncs.com
   - vpc.us-west-1.aliyuncs.com
   - sts.aliyuncs.com
-  - business.aliyuncs.com
+  - business.ap-southeast-1.aliyuncs.com
 link_domains: [alibabacloud.com]
 links:
   docs_home: https://www.alibabacloud.com/help/en/ecs

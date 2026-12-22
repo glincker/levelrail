@@ -87,6 +87,9 @@ func (rt *Router) handleSetAppStorage(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: set app storage: look up backup target failed", err, slog.String("storage_target_id", req.StorageTargetID))
 		return
 	}
+	// Held through the attach, so the target cannot switch to a borrowed key after the check.
+	rt.backupTargetKeyMu.Lock()
+	defer rt.backupTargetKeyMu.Unlock()
 	if rt.refuseBorrowedKeyForApp(w, r, req.StorageTargetID) {
 		return
 	}

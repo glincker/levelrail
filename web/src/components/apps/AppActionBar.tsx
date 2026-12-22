@@ -66,7 +66,7 @@ export function AppActionBar({
   const { t: tn } = useTranslation('newApp')
   const { t: tm } = useTranslation('maintenance')
   const inMaintenance = useAppInMaintenance(app.name)
-  const { t: ts } = useTranslation('settings')
+  const { t: ts } = useTranslation('settingsIac')
   const publishLockItem = usePublishLockMenuItem(app.name)
   const exportDialog = useIacExportDialog('app', app.name)
   const [importOpen, setImportOpen] = useState(false)

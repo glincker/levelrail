@@ -142,12 +142,6 @@
       }
     }
   },
-  "emailBranding": {
-    "description": "The logo, accent colour and footer every rich email shares: password resets, invites, alerts and announcements.",
-    "color": "Accent colour",
-    "colorHint": "A six digit hex value such as #107292. Leave empty to use the brand colour.",
-    "invalidColor": "Use a six digit hex colour such as #107292."
-  },
   "appearancePage": {
     "theme": {
       "title": "Colour mode"

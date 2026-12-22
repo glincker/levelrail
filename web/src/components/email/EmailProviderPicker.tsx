@@ -20,7 +20,7 @@ interface Props {
 
 /** EmailProviderPicker lists provider templates; choosing one opens the edit panel already filled. */
 export function EmailProviderPicker({ onPick, onCancel }: Readonly<Props>) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsEmail')
   const experimental = useExperimentalFeatures()
   // Shares the Mail page cache key; no retry, a 404 just means the mail feature is off.
   const mail = useQuery({

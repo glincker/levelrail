@@ -12,7 +12,7 @@ type IacExportButtonProps =
 // never offers to include them.
 export function IacExportButton(props: Readonly<IacExportButtonProps>) {
   const { kind, name, onExported } = props
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsIac')
   const exportIac = useExportIac()
   const dialog = useIacExportDialog(kind, name)
 

@@ -17,7 +17,11 @@ import { toast } from '@/components/ui/toast'
 import { DeleteBackupTargetDialog } from './DeleteBackupTargetDialog'
 import { PROVIDER_LABEL } from './backupTargetProvider'
 import { BackupProviderTile } from './BackupProviderTile'
-import { BorrowedKeyBadge, SetOwnKeysButton } from './BackupTargetOwnKeys'
+import {
+  BorrowedKeyBadge,
+  SetOwnKeysButton,
+  UseSavedKeyButton,
+} from './BackupTargetOwnKeys'
 import {
   DumpEncryptionBadge,
   EnableDumpEncryptionButton,
@@ -255,6 +259,7 @@ export function BackupTargetTable({
           <EnableDumpEncryptionButton target={target} />
           <IncrementalToggleButton target={target} />
           <SetOwnKeysButton target={target} />
+          <UseSavedKeyButton target={target} />
           <TestButton target={target} />
           <DrillButton
             target={target}

@@ -29,7 +29,7 @@ export default function IacStudioForm({
   onChange: (text: string) => void
   onEditYaml: () => void
 }>) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsIac')
   const [schema, setSchema] = useState<IacSchema | null>(null)
   useEffect(() => {
     void import('../../../../docs/schemas/resources.schema.json').then((m) =>

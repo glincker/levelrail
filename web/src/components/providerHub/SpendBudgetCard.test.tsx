@@ -151,4 +151,47 @@ describe('SpendBudgetCard', () => {
       ])
     })
   })
+
+  it('deletes the shown budget only after confirming', async () => {
+    const calls: string[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        await Promise.resolve()
+        if (init?.method === 'DELETE') {
+          calls.push(url)
+          return new Response(null, { status: 204 })
+        }
+        const items = [{ ...row('instance', '', 'scaleway', 3), id: 'b1' }]
+        return new Response(JSON.stringify({ items }), { status: 200 })
+      }),
+    )
+    renderWithQueryI18n(<SpendBudgetCard hub={hub} />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete limit' }))
+    expect(calls).toHaveLength(0)
+    fireEvent.click(screen.getByRole('button', { name: 'Delete budget' }))
+    await screen.findByText('Budget deleted.')
+    expect(calls).toEqual(['/api/v1/spend-budgets/b1'])
+  })
+
+  it('counts every server the API counts, failed rows included', () => {
+    stub([])
+    const server = (state: string, countedInBudget: boolean) => ({
+      state,
+      countedInBudget,
+      releasedAt: '',
+    })
+    const withServers = {
+      ...hub,
+      servers: {
+        items: [
+          server('running', true),
+          server('failed', true),
+          server('failed', false),
+        ],
+      },
+    } as unknown as ProviderHub
+    renderWithQueryI18n(<SpendBudgetCard hub={withServers} />)
+    expect(screen.getByText('2 servers counted')).toBeTruthy()
+  })
 })

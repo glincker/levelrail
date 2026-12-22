@@ -146,17 +146,16 @@ export function useCreateBackupTarget() {
   })
 }
 
-export interface SetBackupTargetKeys {
-  target: BackupTarget
-  access_key_id: string
-  secret_access_key: string
-}
+// Either a typed key pair or the ref of a saved connection, never both.
+export type SetBackupTargetKeys = { target: BackupTarget } & (
+  | { access_key_id: string; secret_access_key: string }
+  | { use_connection: string }
+)
 
-// PUT replaces the whole destination, so it is sent back unchanged with the new key pair.
+// PUT replaces the whole destination, so it is sent back unchanged with the new key.
 export async function setBackupTargetKeys({
   target,
-  access_key_id,
-  secret_access_key,
+  ...key
 }: SetBackupTargetKeys): Promise<BackupTarget> {
   const { id, name, provider, endpoint, region, bucket } = target
   const res = await fetch(`/api/v1/backup-targets/${encodeURIComponent(id)}`, {
@@ -168,8 +167,7 @@ export async function setBackupTargetKeys({
       endpoint,
       region,
       bucket,
-      access_key_id,
-      secret_access_key,
+      ...key,
     }),
   })
   if (!res.ok) {

@@ -26,6 +26,7 @@ import {
   isActiveServer,
   serverVariant,
 } from './hubFormat'
+import { HubServerRowActions } from './HubServerRowActions'
 
 const CARD = 'rounded-(--glinr-radius-card) border border-border bg-card'
 
@@ -149,6 +150,7 @@ function ServerRow({
           </span>
         </p>
       ) : null}
+      <HubServerRowActions server={server} />
     </li>
   )
 }

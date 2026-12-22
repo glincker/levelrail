@@ -50,7 +50,7 @@ function toValues(s: EmailSettings): FormInput {
 export function EmailSenderCard({
   settings,
 }: Readonly<{ settings: EmailSettings }>) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsEmail')
   const save = useUpdateEmailSettings()
   const { data: providers } = useEmailProviders()
   const suggestions = useEmailSuggestions()

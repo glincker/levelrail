@@ -146,9 +146,51 @@ func heldWithoutAccount(p store.NodeProvision) bool {
 	return spendHeld(p) && p.Status != store.NodeProvisionStatusCreating
 }
 
+// nodesForProvision lists the nodes that may belong to the row. With no recorded id it drops nodes another provision
+// claims, because a retry may reuse the name of a failed create.
+func (rt *Router) nodesForProvision(ctx context.Context, p store.NodeProvision) ([]store.Node, error) {
+	nodes, err := rt.nodes.ListNodes(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list nodes: %w", err)
+	}
+	if p.NodeID != "" {
+		return nodes, nil
+	}
+	rows, err := rt.nodeProvisions.ListNodeProvisions(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list node provisions: %w", err)
+	}
+	claimed := map[string]bool{}
+	for _, r := range rows {
+		if r.ID != p.ID && r.NodeID != "" {
+			claimed[r.NodeID] = true
+		}
+	}
+	mine := make([]store.Node, 0, len(nodes))
+	for _, n := range nodes {
+		if !claimed[n.ID] {
+			mine = append(mine, n)
+		}
+	}
+	return mine, nil
+}
+
+// provisionNodeID returns the recorded node id, or the id of the node that enrolled before a refresh could record it.
+func (rt *Router) provisionNodeID(ctx context.Context, p store.NodeProvision) (string, error) {
+	if p.NodeID != "" {
+		return p.NodeID, nil
+	}
+	nodes, err := rt.nodesForProvision(ctx, p)
+	if err != nil {
+		return "", err
+	}
+	n, _ := findProvisionedNode(nodes, p.Name, p.CreatedAt)
+	return n.ID, nil
+}
+
 // refuseLiveNode refuses while the server's node still reports in, since that proves the server exists.
 func (rt *Router) refuseLiveNode(ctx context.Context, p store.NodeProvision) *provisionFailure {
-	nodes, err := rt.nodes.ListNodes(ctx)
+	nodes, err := rt.nodesForProvision(ctx, p)
 	if err != nil {
 		return provisionInternal("api: confirm gone: list nodes failed", err)
 	}
@@ -228,11 +270,18 @@ func (rt *Router) confirmProvisionGone(ctx context.Context, p store.NodeProvisio
 			}
 			return rt.releaseOnProviderAnswer(ctx, p, consoleChecked)
 		}
-		// The server exists: record its id so the leak sweep can delete it, the row keeps counting.
-		if err := rt.nodeProvisions.UpdateNodeProvisionStatus(ctx, p.ID, store.NodeProvisionStatusFailed, serverID, p.IPAddress, p.NodeID, p.FailureReason, time.Now()); err != nil {
+		// Recording the id hands the server to the leak sweep, so a node that still reports in must block it.
+		if fail := rt.refuseLiveNode(ctx, p); fail != nil {
+			return p, "", fail
+		}
+		nodeID, err := rt.provisionNodeID(ctx, p)
+		if err != nil {
+			return p, "", provisionInternal("api: confirm gone: match node failed", err)
+		}
+		if err := rt.nodeProvisions.UpdateNodeProvisionStatus(ctx, p.ID, store.NodeProvisionStatusFailed, serverID, p.IPAddress, nodeID, p.FailureReason, time.Now()); err != nil {
 			return p, "", provisionInternal("api: confirm gone: adopt server failed", err)
 		}
-		p.ProviderServerID = serverID
+		p.ProviderServerID, p.NodeID = serverID, nodeID
 		return p, "adopted", nil
 	}
 }

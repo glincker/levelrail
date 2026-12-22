@@ -29,7 +29,7 @@ function RecordRow({
   record: EmailRecordCheck
   include?: string
 }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsEmail')
   const pass = record.status === 'pass'
   return (
     <li className="space-y-1 rounded-md border border-border bg-background/40 p-2">
@@ -76,7 +76,7 @@ export function DomainCheckInline({
   providerId,
   backend,
 }: Readonly<{ providerId?: string; backend: string }>) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsEmail')
   const check = useEmailDomainCheck()
   const data = check.data
 

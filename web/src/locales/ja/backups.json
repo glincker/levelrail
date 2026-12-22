@@ -931,23 +931,5 @@
     "running": "復元テストは実行中です",
     "seeAll": "すべて表示",
     "allFresh": "すべての復元テストが最新です"
-  },
-  "ownKeys": {
-    "action": "専用キーを設定",
-    "title": "「{{name}}」の専用キー",
-    "description": "このターゲットは、保存済みの接続の代わりに、このキーペアをバケット {{bucket}} に使用します。",
-    "accessKeyId": "アクセスキー ID",
-    "secretAccessKey": "シークレットアクセスキー",
-    "writeOnly": "キーは暗号化して保存され、再表示されることはありません。",
-    "cancel": "キャンセル",
-    "save": "キーを保存",
-    "saving": "保存中...",
-    "saved": "「{{name}}」は専用キーを使用するようになりました。",
-    "source": {
-      "cloudAccount": "クラウドアカウント {{name}} のキー",
-      "nodeProvider": "ノードプロバイダー {{name}} のキー",
-      "backupTarget": "バックアップ先 {{name}} のキー",
-      "saved": "保存済みのキーを借用"
-    }
   }
 }

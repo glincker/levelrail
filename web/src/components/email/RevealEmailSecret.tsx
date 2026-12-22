@@ -26,7 +26,7 @@ interface Props {
 
 /** RevealEmailSecret shows one stored credential for 30 seconds after a step-up with two-factor. */
 export function RevealEmailSecret({ providerId, field }: Readonly<Props>) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsEmail')
   const [value, setValue] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)

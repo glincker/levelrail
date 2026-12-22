@@ -69,5 +69,24 @@ echo 'process.exit(1)' >"$bw/scripts/bundle-report.js"
 prepush_bundle_checks "$bw" >/dev/null && { echo "FAIL: chunk ratchet failure passed"; fail=1; }
 rm -rf "$bw"
 
+# Web test selection: related under the cap, own tests only over it or on shared files.
+wt="$(mktemp -d)"
+mkdir -p "$wt/src/lib/__tests__"
+touch "$wt/src/lib/a.test.ts" "$wt/src/lib/__tests__/b.test.tsx" "$wt/src/lib/\$id.test.ts"
+plan() { printf '%s\n' "$@" | LEVELRAIL_PUSH_WEB_RELATED_MAX=2 prepush_web_test_plan "$wt"; }
+body() { plan "$@" | sed 1d | tr '\n' ' ' | sed 's/ $//'; }
+mode() { plan "$@" | sed -n '1s/ .*//p'; }
+check "web under cap" related "$(mode web/src/lib/a.ts web/src/lib/c.ts)"
+check "web under cap files" "src/lib/a.ts src/lib/c.ts" "$(body web/src/lib/a.ts web/src/lib/c.ts)"
+check "web over cap" run "$(mode web/src/lib/a.ts web/src/lib/b.tsx web/src/lib/c.ts)"
+check "web over cap siblings" "src/lib/__tests__/b.test.tsx src/lib/a.test.ts" "$(body web/src/lib/a.ts web/src/lib/b.tsx web/src/lib/c.ts)"
+check "web shared file" run "$(mode web/src/test/setup.ts web/src/lib/a.ts)"
+check "web shared file tests" "src/lib/a.test.ts" "$(body web/src/test/setup.ts web/src/lib/a.ts)"
+check "web shared locale only" skip "$(mode web/src/locales/en/common.json)"
+check "web still over cap" skip "$(mode web/src/lib/a.ts web/src/lib/b.tsx 'web/src/lib/$id.ts')"
+check "web skip says why" yes "$(plan web/src/components/ui/card.tsx | grep -q 'shared file changed.*left to CI' && echo yes || echo no)"
+check "web nothing" none "$(mode web/src/routeTree.gen.ts)"
+rm -rf "$wt"
+
 [ "$fail" -eq 0 ] && echo "prepush_test: ok"
 exit "$fail"

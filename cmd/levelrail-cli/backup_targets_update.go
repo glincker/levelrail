@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 	"os"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // Unlike create, omitted credentials keep the stored ones; given together they rotate them.
@@ -12,7 +14,7 @@ func runBackupTargetsUpdate(prog string, args []string, stdout, stderr io.Writer
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "backup-targets update", "print the updated backup target as JSON to stdout and nothing else", stderr)
 	var name, provider, endpoint, region, bucket, accessKeyID, secretAccessKey string
 	var clearCABundle bool
-	var hostKey, privateKeyFile, passphrase string
+	var hostKey, privateKeyFile, passphrase, useConnection string
 	fs.StringVar(&hostKey, "host-key", "", "pinned SSH host key (sftp; required for sftp targets, changing it needs new credentials)")
 	fs.StringVar(&privateKeyFile, "private-key-file", "", "new SSH private key file (sftp, with --access-key-id)")
 	fs.StringVar(&passphrase, "private-key-passphrase", "", "passphrase of the new private key (sftp)")
@@ -23,6 +25,7 @@ func runBackupTargetsUpdate(prog string, args []string, stdout, stderr io.Writer
 	fs.StringVar(&bucket, "bucket", "", "bucket name (required)")
 	fs.StringVar(&accessKeyID, "access-key-id", "", "new access key id; set together with --secret-access-key to rotate credentials, omit to keep the existing ones")
 	fs.StringVar(&secretAccessKey, "secret-access-key", "", "new secret access key; set together with --access-key-id to rotate credentials, omit to keep the existing ones")
+	fs.StringVar(&useConnection, "use-connection", "", "switch to the key of this saved connection (its ref) and drop the stored one")
 	fs.BoolVar(&clearCABundle, "clear-ca-bundle", false, "drop the stored custom CA bundle of a WebDAV target")
 	fs.Usage = func() { _, _ = fmt.Fprint(stderr, backupTargetsUpdateUsage(prog)) }
 
@@ -45,6 +48,14 @@ func runBackupTargetsUpdate(prog string, args []string, stdout, stderr io.Writer
 	if bucket == "" && provider != "sftp" {
 		return reportError(stdout, stderr, jsonOut, newValidationError("--bucket is required"))
 	}
+	if useConnection != "" {
+		if accessKeyID != "" || secretAccessKey != "" || privateKeyFile != "" || passphrase != "" || clearCABundle {
+			return reportError(stdout, stderr, jsonOut, newValidationError("--use-connection cannot be combined with key flags: the key comes from the connection"))
+		}
+		if provider != "aws" && provider != "r2" && provider != "custom" {
+			return reportError(stdout, stderr, jsonOut, newValidationError("--use-connection works with the aws, r2 and custom providers only"))
+		}
+	}
 	if provider == "sftp" {
 		if hostKey == "" {
 			return reportError(stdout, stderr, jsonOut, newValidationError("--host-key is required for sftp"))
@@ -54,6 +65,27 @@ func runBackupTargetsUpdate(prog string, args []string, stdout, stderr io.Writer
 	}
 
 	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	if useConnection != "" {
+		updated, err := client.UpdateBackupTargetFromConnection(context.Background(), id, apiclient.ConnectionBackupTargetUpdate{
+			Name: name, Provider: provider, Endpoint: endpoint, Region: region, Bucket: bucket, UseConnection: useConnection,
+		})
+		if err != nil {
+			return reportError(stdout, stderr, jsonOut, fmt.Errorf("update backup target %q: %w", id, err))
+		}
+		for _, warning := range updated.Warnings {
+			if warning == "full_account_key" {
+				_, _ = fmt.Fprintln(stderr, "warning: this connection's key reaches every bucket in the account, not only this one")
+			}
+		}
+		if err := renderResult(stdout, of.Format, of.Query, updated, func() {
+			_, _ = fmt.Fprintf(stdout, "backup target %q (id %s) updated, using the key of %s\n", updated.Name, updated.ID, useConnection)
+		}); err != nil {
+			_, _ = fmt.Fprintln(stderr, err)
+			return exitCodeForError(err)
+		}
+		return exitOK
+	}
+
 	privateKey := ""
 	if privateKeyFile != "" {
 		raw, rerr := os.ReadFile(privateKeyFile) //nolint:gosec // operator chosen key path
@@ -88,6 +120,8 @@ func backupTargetsUpdateUsage(prog string) string {
 Updates a backup target's name/provider/endpoint/region/bucket. Add
 --access-key-id and --secret-access-key together to rotate its stored
 credentials in the same call; omit both to leave them unchanged.
+--use-connection takes the key from a saved connection instead and drops the
+target's own key (aws, r2 and custom only).
 
 Flags:
   --name string                  display name for the backup target (required)
@@ -97,6 +131,7 @@ Flags:
   --bucket string                 bucket name (required)
   --access-key-id string          new access key id, set together with --secret-access-key to rotate
   --secret-access-key string      new secret access key, set together with --access-key-id to rotate
+  --use-connection string         take the key from this saved connection (its ref), not with key flags
   --host-key string               pinned SSH host key (sftp, required)
   --private-key-file string       new SSH private key file (sftp, with --access-key-id)
   --private-key-passphrase string passphrase of the new private key (sftp)

@@ -36,7 +36,7 @@ export function ProxyProviderPicker({
   value: ProxyProviderKind
   onChange: (kind: ProxyProviderKind) => void
 }) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('domainProxy')
   return (
     <fieldset className="space-y-2">
       <legend className="text-sm font-medium text-foreground">

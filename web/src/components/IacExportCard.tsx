@@ -17,7 +17,7 @@ import { IacExportView } from './IacExportView'
 // Reads live state and renders it as resource files. Secret values are never
 // in the output: secret env vars come back as secretRef.
 export function IacExportCard() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsIac')
   const exportIac = useExportIac()
   const [project, setProject] = useState('')
   const [app, setApp] = useState('')

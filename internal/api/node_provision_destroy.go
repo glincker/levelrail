@@ -68,8 +68,9 @@ func (rt *Router) destroyProvision(ctx context.Context, p store.NodeProvision, f
 		return p, provisionRefused(http.StatusConflict, "the create outcome is unknown and no server id was recorded, so destroy cannot tell whether a server exists. Run nodes provisions confirm-gone "+p.ID+"; if it asks for a console check, repeat it with force_console_checked (CLI: --force-console-checked)")
 	}
 
-	if p.NodeID != "" && !force {
-		if busy, err := rt.provisionedNodeHasWorkloads(ctx, p.NodeID); err != nil {
+	if !force {
+		// A node matched only by name gates the delete, but its record is never removed on that guess.
+		if busy, err := rt.provisionHasWorkloads(ctx, p); err != nil {
 			return p, &provisionFailure{Status: http.StatusInternalServerError, Msg: "internal error", LogMsg: "api: destroy node provision: workload check failed", Err: err}
 		} else if busy {
 			return p, provisionRefused(http.StatusConflict, "the node still runs workloads, drain it or pass force=true")
@@ -81,7 +82,8 @@ func (rt *Router) destroyProvision(ctx context.Context, p store.NodeProvision, f
 		if !ok {
 			return p, provisionRefused(status, msg)
 		}
-		if err := rt.markProvisionDestroying(ctx, p); errors.Is(err, errProvisionStatusChanged) {
+		prev, err := rt.markProvisionDestroying(ctx, p)
+		if errors.Is(err, errProvisionStatusChanged) {
 			return p, provisionRefused(http.StatusConflict, "the provision changed while destroying, retry the destroy")
 		} else if err != nil {
 			return p, &provisionFailure{Status: http.StatusInternalServerError, Msg: "internal error", LogMsg: "api: destroy node provision: mark destroying failed", Err: err}
@@ -89,6 +91,7 @@ func (rt *Router) destroyProvision(ctx context.Context, p store.NodeProvision, f
 		if err := deleteRecordedServer(ctx, provisioner, p.ProviderServerID); err != nil {
 			// The provider error can echo request detail, so only its status code is logged.
 			rt.logger.Error("api: destroy node provision: provider delete failed", slog.String("provision_id", id), slog.String("provider", p.Provider), slog.Int("provider_status", providerErrorStatus(err)))
+			rt.restoreAfterFailedDestroy(ctx, prev)
 			return p, &provisionFailure{Status: http.StatusBadGateway, Msg: "the provider could not delete the server, retry the destroy", Err: err, ScopeCap: "instances.delete"}
 		}
 		rt.recordProviderCapabilityLearned(p.Provider, "instances.delete", nil)
@@ -128,15 +131,31 @@ func (rt *Router) resolveProvisionerForRow(ctx context.Context, p store.NodeProv
 	return rt.resolveNodeProvisionerForAccount(ctx, p.Provider, p.AccountID)
 }
 
-func (rt *Router) markProvisionDestroying(ctx context.Context, p store.NodeProvision) error {
+// markProvisionDestroying returns the row as it was before the mark, so a failed delete can put it back.
+func (rt *Router) markProvisionDestroying(ctx context.Context, p store.NodeProvision) (store.NodeProvision, error) {
 	if p.Status == store.NodeProvisionStatusDestroying {
-		return nil
+		return p, nil
 	}
+	prev := p
 	notCreating := func(c store.NodeProvision) bool {
+		prev = c
 		return c.Status != store.NodeProvisionStatusDestroyed && (c.Status != store.NodeProvisionStatusCreating || c.ProviderServerID != "")
 	}
 	_, err := rt.transitionNodeProvision(ctx, p.ID, notCreating, store.NodeProvisionStatusDestroying, "", p.IPAddress, p.NodeID, "")
-	return err
+	return prev, err
+}
+
+// restoreAfterFailedDestroy puts back the status and reason from before the destroy: the server still bills, and only
+// a failed row is retried by the leak sweep. It outlives the request, whose disconnect may be what failed the delete.
+func (rt *Router) restoreAfterFailedDestroy(ctx context.Context, prev store.NodeProvision) {
+	if prev.Status == store.NodeProvisionStatusDestroying {
+		return
+	}
+	stillDestroying := func(c store.NodeProvision) bool { return c.Status == store.NodeProvisionStatusDestroying }
+	_, err := rt.transitionNodeProvision(context.WithoutCancel(ctx), prev.ID, stillDestroying, prev.Status, "", prev.IPAddress, prev.NodeID, prev.FailureReason)
+	if err != nil && !errors.Is(err, errProvisionStatusChanged) {
+		rt.logger.Error("api: destroy node provision: restore status failed", slog.String("provision_id", prev.ID), slog.String("error", err.Error()))
+	}
 }
 
 // deleteRecordedServer treats a provider 404 as success so a retry after a
@@ -148,6 +167,14 @@ func deleteRecordedServer(ctx context.Context, p NodeProvisioner, serverID strin
 		return nil
 	}
 	return err
+}
+
+func (rt *Router) provisionHasWorkloads(ctx context.Context, p store.NodeProvision) (bool, error) {
+	nodeID, err := rt.provisionNodeID(ctx, p)
+	if err != nil || nodeID == "" {
+		return false, err
+	}
+	return rt.provisionedNodeHasWorkloads(ctx, nodeID)
 }
 
 func (rt *Router) provisionedNodeHasWorkloads(ctx context.Context, nodeID string) (bool, error) {
@@ -183,5 +210,26 @@ func (rt *Router) auditNodeProvisionDestroy(r *http.Request, p store.NodeProvisi
 	}
 	if err := rt.auditLog.SaveAuditEntry(context.WithoutCancel(r.Context()), entry); err != nil {
 		rt.logger.Warn("api: destroy node provision audit save failed", slog.String("error", err.Error()))
+	}
+}
+
+// auditLeakedServerDelete records a delete the leak sweep made on its own, which no request audit covers.
+func (rt *Router) auditLeakedServerDelete(ctx context.Context, p store.NodeProvision) {
+	if rt.auditLog == nil {
+		return
+	}
+	id, err := store.NewAuditEntryID()
+	if err != nil {
+		rt.logger.Warn("api: leak sweep audit id failed", slog.String("error", err.Error()))
+		return
+	}
+	entry := store.AuditEntry{
+		ID: id, ActorType: auditActorSystem, ActorID: "node-provision-sweep", ActorName: "leaked server sweep",
+		Ability: AbilityRoot, Method: http.MethodDelete, Path: "/api/v1/node-provisions/" + p.ID, StatusCode: http.StatusOK,
+		CreatedAt: store.FormatAuditTime(time.Now()), ClientKind: "system",
+		Action: AuditActionNodeProvisionDestroy, Detail: fmt.Sprintf(`{"provider":%q,"name":%q,"server_id":%q}`, p.Provider, p.Name, p.ProviderServerID),
+	}
+	if err := rt.auditLog.SaveAuditEntry(context.WithoutCancel(ctx), entry); err != nil {
+		rt.logger.Warn("api: leak sweep audit save failed", slog.String("error", err.Error()))
 	}
 }

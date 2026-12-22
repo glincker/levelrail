@@ -955,23 +955,5 @@
     "running": "A restore test is already running",
     "seeAll": "See all",
     "allFresh": "All restore tests are fresh"
-  },
-  "ownKeys": {
-    "action": "Set own keys",
-    "title": "Own keys for \"{{name}}\"",
-    "description": "This target will use this key pair for bucket {{bucket}} instead of the saved connection.",
-    "accessKeyId": "Access key ID",
-    "secretAccessKey": "Secret access key",
-    "writeOnly": "Keys are stored encrypted and never shown again.",
-    "cancel": "Cancel",
-    "save": "Save keys",
-    "saving": "Saving...",
-    "saved": "\"{{name}}\" now uses its own keys.",
-    "source": {
-      "cloudAccount": "Key from cloud account {{name}}",
-      "nodeProvider": "Key from node provider {{name}}",
-      "backupTarget": "Key from backup target {{name}}",
-      "saved": "Borrows a saved key"
-    }
   }
 }

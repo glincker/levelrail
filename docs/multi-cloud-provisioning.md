@@ -74,11 +74,11 @@ Scaleway Instances are provisioned by the Scaleway plugin, which you install fro
 | Setting | Value |
 | --- | --- |
 | Credential | Secret key and project id, entered in the provider form |
-| API key permissions | `InstancesFullAccess` and `ProjectReadOnly`, limited to one project |
+| API key permissions | `InstancesFullAccess`, `BlockStorageFullAccess` and `ProjectReadOnly`, limited to one project |
 | Regions | Zones such as `fr-par-1`, `nl-ams-1` and `pl-waw-1` |
 | Price currency | EUR, hourly rate from the server type list |
 
-Create the API key in the Scaleway console under IAM, API keys, attach a policy for the one project, and paste the secret key and the project id when you store the credential. Deleting a node's server terminates it with its volumes and releases a reserved IP, so nothing keeps billing. Servers bill by the hour while they exist, so set the spend lock before you provision.
+Create the API key in the Scaleway console under IAM, API keys, attach a policy for the one project, and paste the secret key and the project id when you store the credential. Deleting a node's server terminates it, releases a reserved IP and deletes the block volumes that were attached to it. If a volume cannot be deleted the destroy fails and names it, so you can retry or remove it in the console. Servers bill by the hour while they exist, so set the spend lock before you provision.
 
 ## Alibaba Cloud (plugin)
 

@@ -26,7 +26,7 @@ interface Props {
 
 /** EmailTestOutcome announces a test send result (live region) with the typed reason and its fix. */
 export function EmailTestOutcome({ data, error, backend }: Readonly<Props>) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsEmail')
   const failure =
     error instanceof EmailTestError && KNOWN_FAILURES.includes(error.code)
       ? error.code

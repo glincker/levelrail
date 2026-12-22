@@ -59,7 +59,7 @@ function RegionSelect({
   id: string
   regions: string[]
 }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsEmail')
   return (
     <Controller
       control={form.control}
@@ -93,7 +93,7 @@ export function EmailProviderPanel({
   sesRegions,
   onClose,
 }: Readonly<Props>) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsEmail')
   const uid = useId()
   const create = useCreateEmailProvider()
   const update = useUpdateEmailProvider()

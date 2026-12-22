@@ -158,9 +158,17 @@ func (f *fakeAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case "CreateSecurityGroupPolicies":
 		gid := p["SecurityGroupId"].(string)
 		set := p["SecurityGroupPolicySet"].(map[string]any)
+		if len(set) != 1 {
+			f.errOut(w, "InvalidParameter.Coexist", "one direction per request")
+			return
+		}
+		dir := "Ingress"
+		if set[dir] == nil {
+			dir = "Egress"
+		}
 		dup := false
-		for _, x := range set["Ingress"].([]any) {
-			k := gid + "/" + x.(map[string]any)["Port"].(string)
+		for _, x := range set[dir].([]any) {
+			k := gid + "/" + dir + "/" + x.(map[string]any)["Port"].(string)
 			dup = dup || f.rules[k]
 			f.rules[k] = true
 		}
@@ -335,7 +343,7 @@ func TestCreateRequestShape(t *testing.T) {
 		t.Fatalf("params %v", p)
 	}
 	pol := f.actions("CreateSecurityGroupPolicies")
-	if len(pol) != 1 || len(pol[0].p["SecurityGroupPolicySet"].(map[string]any)["Ingress"].([]any)) != 3 || pol[0].service != "vpc" {
+	if len(pol) != 2 || len(pol[0].p["SecurityGroupPolicySet"].(map[string]any)["Ingress"].([]any)) != 3 || pol[0].service != "vpc" {
 		t.Fatalf("policies %v", pol)
 	}
 	for _, call := range f.calls {
@@ -520,12 +528,12 @@ func TestEnsureFirewallConvergesAndSkipsSSHByDefault(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if f.rules[a.GetFirewallId()+"/22"] || !f.rules[a.GetFirewallId()+"/443"] {
+	if f.rules[a.GetFirewallId()+"/Ingress/22"] || !f.rules[a.GetFirewallId()+"/Ingress/443"] {
 		t.Fatalf("rules %v", f.rules)
 	}
 	req.AllowSshInbound = true
 	b, err := c.EnsureFirewall(context.Background(), req)
-	if err != nil || a.GetFirewallId() != b.GetFirewallId() || len(f.actions("CreateSecurityGroup")) != 1 || !f.rules[a.GetFirewallId()+"/22"] {
+	if err != nil || a.GetFirewallId() != b.GetFirewallId() || len(f.actions("CreateSecurityGroup")) != 1 || !f.rules[a.GetFirewallId()+"/Ingress/22"] {
 		t.Fatalf("ensure: %v %v %v", a, b, err)
 	}
 }

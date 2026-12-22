@@ -40,7 +40,7 @@ export function DomainTLSCertControl({
   // certificate yet, or the proxy manages it): the Automatic TLS badge is hidden.
   autoIssued?: boolean
 }) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('domainProxy')
   const compact = useCompactSettings()
   const { data: cert, isLoading } = useDomainTLSCert(appName, domain)
   const [open, setOpen] = useState(false)

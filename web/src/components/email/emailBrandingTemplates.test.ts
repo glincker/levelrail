@@ -5,7 +5,7 @@ import {
   KNOWN_BRANDING_VARIABLES,
   variablesIn,
 } from './emailBrandingTemplates'
-import settingsEn from '../../locales/en/settings.json'
+import settingsEn from '../../locales/en/settingsEmail.json'
 
 const templates = settingsEn.emailBranding.templates
 

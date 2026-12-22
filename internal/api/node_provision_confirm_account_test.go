@@ -163,3 +163,26 @@ func TestConfirmGoneAbsentProviderReleasesAnyHeldRow(t *testing.T) {
 		t.Fatalf("kept: %d %s", rec.Code, rec.Body.String())
 	}
 }
+
+func TestConfirmGoneAdoptionRespectsNode(t *testing.T) {
+	for name, online := range map[string]bool{"live node refuses": true, "offline node is recorded": false} {
+		t.Run(name, func(t *testing.T) {
+			rt, db, cookie := tagFixture(t, &tagFake{refs: []plugin.ServerRef{{ID: "srv-9"}}})
+			saveUnknown(t, db, unknownRow("n"))
+			wantCode, wantServer, wantNode := http.StatusConflict, "", ""
+			if online {
+				seenNode(t, db, "n")
+			} else {
+				wantCode, wantServer, wantNode = http.StatusOK, "srv-9", "node-n"
+				if err := db.SaveNode(context.Background(), store.Node{ID: "node-n", Name: "n", Status: store.NodeStatusOffline, CreatedAt: time.Now()}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			code, body := confirmGone(rt, cookie, t, "n")
+			got := getProv(t, db, "n")
+			if code != wantCode || got.ProviderServerID != wantServer || got.NodeID != wantNode || !spendHeld(got) {
+				t.Fatalf("%d %s row = %+v", code, body, got)
+			}
+		})
+	}
+}

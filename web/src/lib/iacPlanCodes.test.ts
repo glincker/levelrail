@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import en from '../locales/en/settings.json'
+import en from '../locales/en/settingsIac.json'
 import { IAC_CODE_KEYS } from './iacPlanCodes'
 
 // The published list is the generated errors page, so a new server code fails here until mapped.

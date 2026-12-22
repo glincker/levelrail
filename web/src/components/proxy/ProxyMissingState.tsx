@@ -74,7 +74,7 @@ export default function ProxyMissingState({
   onSaveManual: (settings: ProxySettings) => void
   onRecheck: () => void
 }) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('domainProxy')
   const install = useInstallProxy()
   const [plan, setPlan] = useState<ProxyInstallPlan | null>(null)
   const [refusal, setRefusal] = useState('')

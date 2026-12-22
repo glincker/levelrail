@@ -666,17 +666,19 @@ func (s *service) allowRules(ctx context.Context, c creds, region, id string, ss
 	if ssh {
 		in = append([]policy{allow("22")}, in...)
 	}
-	set := map[string]any{
-		"Ingress": in,
-		"Egress":  []policy{{Protocol: "ALL", CidrBlock: "0.0.0.0/0", Action: "ACCEPT", PolicyDescription: "Levelrail"}},
-	}
-	r, err := s.cl.call(ctx, c, svcVPC, region, "CreateSecurityGroupPolicies", map[string]any{"SecurityGroupId": id, "SecurityGroupPolicySet": set}, false)
-	if err != nil {
-		return "", err
-	}
-	code := errOf(r).Code
-	if !r.ok() && !strings.Contains(code, "Duplicate") && !strings.Contains(code, "Exist") {
-		return "", fail(c, r)
+	// The API accepts one direction per request.
+	for _, set := range []map[string]any{
+		{"Ingress": in},
+		{"Egress": []policy{{Protocol: "ALL", Port: "all", CidrBlock: "0.0.0.0/0", Action: "ACCEPT", PolicyDescription: "Levelrail"}}},
+	} {
+		r, err := s.cl.call(ctx, c, svcVPC, region, "CreateSecurityGroupPolicies", map[string]any{"SecurityGroupId": id, "SecurityGroupPolicySet": set}, false)
+		if err != nil {
+			return "", err
+		}
+		code := errOf(r).Code
+		if !r.ok() && !strings.Contains(code, "Duplicate") && !strings.Contains(code, "Exist") {
+			return "", fail(c, r)
+		}
 	}
 	return id, nil
 }

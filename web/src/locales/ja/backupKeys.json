@@ -1,0 +1,29 @@
+{
+  "useSavedKey": {
+    "action": "保存済みキーを使う",
+    "title": "「{{name}}」の保存済みキー",
+    "description": "このターゲットはバケット {{bucket}} に保存済みキーを使用し、専用キーは削除されます。",
+    "loading": "保存済みキーを読み込み中...",
+    "none": "このターゲットで使える他の保存済みキーはありません。",
+    "save": "このキーを使う",
+    "saved": "「{{name}}」は保存済みキーを使用するようになりました。"
+  },
+  "ownKeys": {
+    "action": "専用キーを設定",
+    "title": "「{{name}}」の専用キー",
+    "description": "このターゲットは、保存済みの接続の代わりに、このキーペアをバケット {{bucket}} に使用します。",
+    "accessKeyId": "アクセスキー ID",
+    "secretAccessKey": "シークレットアクセスキー",
+    "writeOnly": "キーは暗号化して保存され、再表示されることはありません。",
+    "cancel": "キャンセル",
+    "save": "キーを保存",
+    "saving": "保存中...",
+    "saved": "「{{name}}」は専用キーを使用するようになりました。",
+    "source": {
+      "cloudAccount": "クラウドアカウント {{name}} のキー",
+      "nodeProvider": "ノードプロバイダー {{name}} のキー",
+      "backupTarget": "バックアップ先 {{name}} のキー",
+      "saved": "保存済みのキーを借用"
+    }
+  }
+}

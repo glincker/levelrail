@@ -81,6 +81,8 @@
       "blocked": "bloqué"
     },
     "serverState": {
+      "active": "Actif",
+      "deleted": "Supprimé",
       "unknown_outcome": "Résultat inconnu",
       "running": "En marche",
       "creating": "Création",
@@ -200,6 +202,22 @@
       "refusedTitle": "Un budget de dépenses a refusé ce serveur",
       "openBudget": "Ouvrir le budget du fournisseur",
       "otherScope": "Cette taille dépasse un budget qui ne compte pas vos serveurs ({{remaining}} restant), vous pouvez donc quand même la créer."
+    },
+    "rowActions": {
+      "confirmGone": "Confirmer la disparition",
+      "confirmTitle": "Confirmer que \"{{name}}\" n'existe plus ?",
+      "confirmBody": "Le fournisseur est interrogé sur l'existence de ce serveur. Le budget n'est libéré que s'il a disparu.",
+      "consoleChecked": "J'ai vérifié la console du fournisseur et ce serveur n'existe pas",
+      "released": "\"{{name}}\" a été retiré du budget.",
+      "stillExists": "Le serveur \"{{name}}\" existe toujours et continue de compter. Détruisez-le pour libérer le budget.",
+      "destroy": "Détruire",
+      "destroyTitle": "Détruire \"{{name}}\" ?",
+      "destroyBody": "Le serveur est supprimé définitivement chez le fournisseur et son budget est libéré. Cette action est irréversible.",
+      "destroyConfirm": "Détruire le serveur",
+      "destroying": "Destruction...",
+      "destroyed": "Serveur \"{{name}}\" détruit.",
+      "force": "Détruire quand même, même si le nœud exécute encore des charges de travail",
+      "checking": "Vérification..."
     }
   }
 }

@@ -10,11 +10,14 @@ export function SavedKeyPicker({
   brand,
   value,
   onChange,
+  allowNew = true,
 }: Readonly<{
   data: CompatibleConnections
   brand: string
   value: string
   onChange: (ref: string) => void
+  /** Offer typing a new key next to the saved ones. */
+  allowNew?: boolean
 }>) {
   const { t } = useTranslation('backups')
   const group = useId()
@@ -39,7 +42,7 @@ export function SavedKeyPicker({
         {t('target.savedKey.label')}
       </legend>
       <div className="flex flex-wrap gap-2">
-        {[...data.candidates, null].map((c) => {
+        {[...data.candidates, ...(allowNew ? [null] : [])].map((c) => {
           const ref = c?.ref ?? ''
           return (
             <label

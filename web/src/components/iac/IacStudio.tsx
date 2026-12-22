@@ -81,7 +81,7 @@ const LineGutter = memo(function LineGutter({
 const VIEWS: readonly StudioView[] = ['yaml', 'form']
 
 export function IacStudio({ seed }: Readonly<{ seed?: StudioSeed }>) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsIac')
   const [yaml, setYaml] = useState(seed?.text ?? '')
   const [seedId, setSeedId] = useState(seed?.id)
   const [view, setView] = useState<StudioView>(readView)

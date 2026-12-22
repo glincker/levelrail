@@ -24,7 +24,7 @@ export function ProxySetupConfirm({
   pending: boolean
   onConfirm: () => void
 }) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('domainProxy')
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">

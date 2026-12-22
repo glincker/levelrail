@@ -17,16 +17,17 @@ import (
 // Leftover ids ride in CloudServerRef.server_id because the contract has no kind field.
 // Plain "<region>/<id>" is an instance, "disk:", "eip:" are billable and deletable, "vpc:", "vsw:", "sg:" are kept.
 const (
-	leftoverTag   = "levelrail-leftovers"
-	prefixDisk    = "disk:"
-	prefixEIP     = "eip:"
-	prefixVpc     = "vpc:"
-	prefixVsw     = "vsw:"
-	prefixSG      = "sg:"
-	keptReason    = "kept, shared network is never deleted"
-	pageSizeEnv   = "ALIBABA_PAGE_SIZE"
-	defaultPage   = 50
-	maxPageSize   = 100
+	leftoverTag = "levelrail-leftovers"
+	prefixDisk  = "disk:"
+	prefixEIP   = "eip:"
+	prefixVpc   = "vpc:"
+	prefixVsw   = "vsw:"
+	prefixSG    = "sg:"
+	keptReason  = "kept, shared network is never deleted"
+	pageSizeEnv = "ALIBABA_PAGE_SIZE"
+	defaultPage = 50
+	// DescribeVpcs and DescribeVSwitches cap a page at 50.
+	maxPageSize   = 50
 	maxLeftPages  = 40
 	diskAvailable = "Available"
 )

@@ -944,23 +944,5 @@
     "running": "恢复测试正在运行",
     "seeAll": "查看全部",
     "allFresh": "所有恢复测试都是最新的"
-  },
-  "ownKeys": {
-    "action": "设置独立密钥",
-    "title": "“{{name}}”的独立密钥",
-    "description": "此目标将对存储桶 {{bucket}} 使用这组密钥，而不再使用已保存的连接。",
-    "accessKeyId": "访问密钥 ID",
-    "secretAccessKey": "秘密访问密钥",
-    "writeOnly": "密钥以加密方式存储，之后不会再显示。",
-    "cancel": "取消",
-    "save": "保存密钥",
-    "saving": "正在保存...",
-    "saved": "“{{name}}”现在使用自己的密钥。",
-    "source": {
-      "cloudAccount": "密钥来自云账户 {{name}}",
-      "nodeProvider": "密钥来自节点提供商 {{name}}",
-      "backupTarget": "密钥来自备份目标 {{name}}",
-      "saved": "借用已保存的密钥"
-    }
   }
 }

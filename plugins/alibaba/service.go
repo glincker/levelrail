@@ -26,6 +26,7 @@ const (
 	bandwidthOut   = "5"
 	pageSize       = "100"
 	maxImagePages  = 5
+	maxTypePages   = 20
 	maxPriced      = 24
 	maxTypeCPU     = "8"
 	maxTypeMemGiB  = "32"
@@ -237,6 +238,28 @@ type typeJSON struct {
 	GPU       int     `json:"GPUAmount"`
 }
 
+// instanceTypes follows NextToken, since one page does not hold every small type.
+func (s *service) instanceTypes(ctx context.Context, c creds, region string, q url.Values) ([]typeJSON, error) {
+	var all []typeJSON
+	for range maxTypePages {
+		var body struct {
+			NextToken     string `json:"NextToken"`
+			InstanceTypes struct {
+				InstanceType []typeJSON `json:"InstanceType"`
+			} `json:"InstanceTypes"`
+		}
+		if err := s.cl.get(ctx, c, region, "DescribeInstanceTypes", q, &body); err != nil {
+			return nil, err
+		}
+		all = append(all, body.InstanceTypes.InstanceType...)
+		if body.NextToken == "" {
+			break
+		}
+		q.Set("NextToken", body.NextToken)
+	}
+	return all, nil
+}
+
 func (s *service) ListSizes(ctx context.Context, in *pluginpb.ListCloudSizesRequest) (*pluginpb.ListCloudSizesResponse, error) {
 	c, err := parseCreds(in.GetCredential())
 	if err != nil {
@@ -247,16 +270,12 @@ func (s *service) ListSizes(ctx context.Context, in *pluginpb.ListCloudSizesRequ
 		return nil, err
 	}
 	q := url.Values{"CpuArchitecture": {"X86"}, "MinimumCpuCoreCount": {"1"}, "MaximumCpuCoreCount": {maxTypeCPU}, "MinimumMemorySize": {"1"}, "MaximumMemorySize": {maxTypeMemGiB}, "MaxResults": {pageSize}}
-	var body struct {
-		InstanceTypes struct {
-			InstanceType []typeJSON `json:"InstanceType"`
-		} `json:"InstanceTypes"`
-	}
-	if err := s.cl.get(ctx, c, region, "DescribeInstanceTypes", q, &body); err != nil {
+	all, err := s.instanceTypes(ctx, c, region, q)
+	if err != nil {
 		return nil, err
 	}
 	types := []typeJSON{}
-	for _, t := range body.InstanceTypes.InstanceType {
+	for _, t := range all {
 		if t.ID != "" && t.CPU > 0 && t.MemoryGiB >= 1 && t.GPU == 0 {
 			types = append(types, t)
 		}
@@ -477,7 +496,7 @@ func (s *service) CreateServer(ctx context.Context, in *pluginpb.CreateCloudServ
 	q := url.Values{
 		"ImageId": {image}, "InstanceType": {in.GetSize()}, "SecurityGroupId": {net.GroupID}, "VSwitchId": {net.VSwitchID}, "InstanceName": {pluginTrim(name, 128)},
 		"InstanceChargeType": {"PostPaid"}, "InternetChargeType": {"PayByTraffic"}, "InternetMaxBandwidthOut": {bandwidthOut},
-		"SystemDisk.Category": {pl.category}, "SystemDisk.Size": {strconv.FormatUint(diskGiB, 10)}, "SystemDisk.DeleteWithInstance": {"true"},
+		"SystemDisk.Category": {pl.category}, "SystemDisk.Size": {strconv.FormatUint(diskGiB, 10)},
 		"Amount": {"1"}, "ClientToken": {clientToken(region, in.GetProvisionId())},
 	}
 	if ud := in.GetUserData(); ud != "" {

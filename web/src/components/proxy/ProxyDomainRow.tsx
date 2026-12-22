@@ -36,7 +36,7 @@ function formatClock(iso: string): string {
 // The single pill for a domain behind a proxy: certificate ready, waiting,
 // served the proxy default, or route not wired.
 export function ProxyStateBadge({ row }: { row: ProxyDomain }) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('domainProxy')
   const kind = tlsSummary(row)
   const since = row.first_seen ? formatClock(row.first_seen) : ''
   return (
@@ -53,7 +53,7 @@ function formatCertDate(iso: string): string {
 }
 
 export function ProxyCertificateLine({ row }: { row: ProxyDomain }) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('domainProxy')
   if (domainLiveState(row) === 'todo') return null
   const cert = row.certificate
   const text = cert
@@ -66,7 +66,7 @@ export function ProxyCertificateLine({ row }: { row: ProxyDomain }) {
 }
 
 export function ProxyVerifyButton({ row }: { row: ProxyDomain }) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('domainProxy')
   const verify = useVerifyProxyDomain()
   const domain = row.domain
   return (
@@ -109,7 +109,7 @@ export function ProxyVerifyButton({ row }: { row: ProxyDomain }) {
 }
 
 export function ProxyRetryButton({ row }: { row: ProxyDomain }) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('domainProxy')
   const retry = useRetryProxyCert()
   return (
     <Button
@@ -138,7 +138,7 @@ export function ProxyRetryButton({ row }: { row: ProxyDomain }) {
 }
 
 export function ProxyDiagnosis({ row }: { row: ProxyDomain }) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('domainProxy')
   const copy = useCopyToClipboard()
   if (!row.diagnosis && !row.hint) return null
   return (
@@ -173,7 +173,7 @@ export function ProxyDiagnosis({ row }: { row: ProxyDomain }) {
 }
 
 export function ProxyDomainRow({ row }: { row: ProxyDomain }) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('domainProxy')
   const checked = row.checked_at
     ? t('proxySetup.domains.checked', {
         time: formatTime(new Date(row.checked_at)),

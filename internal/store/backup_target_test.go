@@ -324,3 +324,60 @@ func TestRetireBackupTarget_WipeIsAtomic(t *testing.T) {
 		t.Fatal("credentials deleted by a failed retire")
 	}
 }
+
+func TestSwitchBackupTargetToConnection(t *testing.T) {
+	ownKeys := []string{"access_key_id", "secret_access_key", "private_key", "key_passphrase", "ca_bundle"}
+	for name, tc := range map[string]struct {
+		seed   string
+		inUse  bool
+		failed bool
+	}{
+		"free":            {},
+		"app storage":     {seed: `UPDATE desired_services SET storage_target_id = 'bkt_test1' WHERE name = 'web'`, inUse: true, failed: true},
+		"storage bucket":  {seed: `INSERT INTO storage_buckets (id, name, target_id, prefix, created_at) VALUES ('b1', 'media', 'bkt_test1', 'p/', 'now')`, inUse: true, failed: true},
+		"failure mid way": {seed: `CREATE TRIGGER fail_drop BEFORE DELETE ON service_secret_values WHEN OLD.env_key = 'ca_bundle' BEGIN SELECT RAISE(ABORT, 'boom'); END`, failed: true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			db := openTestDB(t)
+			ctx := context.Background()
+			target := seedBackupTarget(t, db)
+			key := BackupTargetSecretsKey(target.ID)
+			if err := db.SaveDesiredService(ctx, DesiredService{Name: "web", Image: "nginx", Port: 80}); err != nil {
+				t.Fatal(err)
+			}
+			if err := db.SaveServiceDEK(ctx, key, []byte("dek")); err != nil {
+				t.Fatal(err)
+			}
+			for _, k := range append([]string{"restic_password"}, ownKeys...) {
+				if err := db.SaveSecretValue(ctx, key, k, []byte("sealed")); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if _, err := db.ExecContext(ctx, tc.seed); err != nil {
+				t.Fatal(err)
+			}
+
+			moved := target
+			moved.Name = "moved"
+			err := db.SwitchBackupTargetToConnection(ctx, moved, "connection_ref", []byte("ref"))
+			var inUse *BackupTargetInUseError
+			if (err != nil) != tc.failed || errors.As(err, &inUse) != tc.inUse {
+				t.Fatalf("SwitchBackupTargetToConnection() error = %v", err)
+			}
+			for _, k := range ownKeys {
+				if ok, _ := db.HasSecretValue(ctx, key, k); ok != tc.failed {
+					t.Errorf("%s stored = %v, want %v", k, ok, tc.failed)
+				}
+			}
+			if ok, _ := db.HasSecretValue(ctx, key, "connection_ref"); ok == tc.failed {
+				t.Errorf("reference stored = %v after error %v", ok, err)
+			}
+			if ok, _ := db.HasSecretValue(ctx, key, "restic_password"); !ok {
+				t.Error("the repository password was dropped")
+			}
+			if got, _ := db.GetBackupTarget(ctx, target.ID); (got.Name == "moved") == tc.failed {
+				t.Errorf("row name = %q after error %v", got.Name, err)
+			}
+		})
+	}
+}

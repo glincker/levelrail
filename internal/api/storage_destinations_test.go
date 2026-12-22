@@ -13,6 +13,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/objectstore"
 	"github.com/glincker/levelrail/internal/objectstore/objectstoretest"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
 	"github.com/glincker/levelrail/kit/netguard"
@@ -227,5 +228,37 @@ func TestStorageRoutesRequireAuthAndConfig(t *testing.T) {
 	rt2.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodGet, "/api/v1/storage/destinations", ""))
 	if rec.Code != http.StatusNotImplemented {
 		t.Fatalf("unconfigured status = %d, want 501", rec.Code)
+	}
+}
+
+func TestStorageDestinationRoutesHiddenUnderStrictIsolation(t *testing.T) {
+	t.Parallel()
+	f := newTeamFixture(t)
+	f.rt.SetStorage(StorageDeps{Options: f.db, Archive: f.db})
+	ctx := context.Background()
+	bindingsMust(t, f.db.SaveBackupTarget(ctx, store.BackupTarget{ID: "bt1", Name: "old", Provider: "aws", Bucket: "x", CreatedAt: "2026-01-01T00:00:00Z"}))
+	abilities := []string{AbilityRead, AbilityReadSensitive, AbilityWrite, AbilityWriteSensitive}
+	u, err := f.rt.createLocalUserInTeam(ctx, "member@instance.test", "", teamMatrixPassword, abilities, store.DefaultTeamID, store.TeamRoleAdmin)
+	bindingsMust(t, err)
+	bindingsMust(t, f.db.SaveAPIToken(ctx, store.APIToken{ID: "tok-member", Name: "tok-member", TokenHash: hashToken("strict-member"), Abilities: abilities, OwnerUserID: u.ID}))
+	_, err = f.rt.runtimeSettings.Set(ctx, runtimesettings.KeyOrgsStrictIsolation, json.RawMessage("true"), "test")
+	bindingsMust(t, err)
+
+	rec := bindingsDo(t, f.rt, http.MethodGet, "/api/v1/storage/destinations", "strict-member", "")
+	if rec.Code != http.StatusOK || strings.TrimSpace(rec.Body.String()) != "[]" {
+		t.Errorf("list = %d %s, want an empty list", rec.Code, rec.Body.String())
+	}
+	for _, tc := range []struct{ method, path string }{
+		{http.MethodGet, "/api/v1/storage/destinations/bt1"},
+		{http.MethodPut, "/api/v1/storage/destinations/bt1"},
+		{http.MethodPost, "/api/v1/storage/destinations/bt1/test"},
+		{http.MethodDelete, "/api/v1/storage/destinations/bt1"},
+	} {
+		if rec := bindingsDo(t, f.rt, tc.method, tc.path, "strict-member", `{}`); rec.Code != http.StatusNotFound {
+			t.Errorf("%s %s = %d %s, want 404", tc.method, tc.path, rec.Code, rec.Body.String())
+		}
+	}
+	if _, err := f.db.GetBackupTarget(ctx, "bt1"); err != nil {
+		t.Errorf("target gone after hidden delete: %v", err)
 	}
 }

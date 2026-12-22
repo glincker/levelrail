@@ -45,7 +45,7 @@ export function EmailSecretField({
   hint,
   className,
 }: Readonly<Props>) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsEmail')
   const [replacing, setReplacing] = useState(false)
   const stored = Boolean(isSet && providerId)
 

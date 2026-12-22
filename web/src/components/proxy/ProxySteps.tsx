@@ -37,7 +37,7 @@ function displayState(
 }
 
 export function ProxySteps({ steps }: { steps: ProxyStep[] }) {
-  const { t } = useTranslation('domains')
+  const { t } = useTranslation('domainProxy')
   return (
     <ol className="min-w-0 space-y-0" aria-label={t('proxySetup.title')}>
       {steps.map((step, i) => {

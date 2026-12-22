@@ -15,7 +15,7 @@ export function IacRevisionTimeline({
   selected: number | null
   onSelect: (n: number) => void
 }>) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('settingsIac')
   const { t: ts } = useTranslation('stacks')
   if (revisions.length === 0) {
     return (

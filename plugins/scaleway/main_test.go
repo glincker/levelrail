@@ -54,6 +54,8 @@ type fakeAPI struct {
 	catalog     []map[string]any // nil means the default catalog
 	catalogSt   int              // non zero forces this status on catalog calls
 	catalogPage int              // when set, the page size the fake serves
+	volumes     map[string]*fakeVol
+	blockDenied bool
 }
 
 func catProd(id, status, unit, cur string, units, nanos int64, extra map[string]any) map[string]any {
@@ -61,7 +63,7 @@ func catProd(id, status, unit, cur string, units, nanos int64, extra map[string]
 		"sku": "sku-" + id, "product": id, "status": status, "locality": map[string]any{"zone": "fr-par-1"},
 		"unit_of_measure": map[string]any{"unit": unit, "size": 1},
 		"price":           map[string]any{"retail_price": map[string]any{"currency_code": cur, "units": units, "nanos": nanos}},
-		"properties":      map[string]any{"instance": map[string]any{}},
+		"properties":      map[string]any{"instance": map[string]any{"offer_id": id}},
 	}
 	for k, v := range extra {
 		p[k] = v
@@ -98,7 +100,7 @@ func (f *fakeAPI) serveCatalog(w http.ResponseWriter, r *http.Request) {
 }
 
 func newFake() *fakeAPI {
-	return &fakeAPI{servers: map[string]*fakeSrv{}, bodies: map[string]string{}, fail429: map[string]int{}, userData: map[string]string{}, groups: map[string]string{}}
+	return &fakeAPI{servers: map[string]*fakeSrv{}, bodies: map[string]string{}, fail429: map[string]int{}, userData: map[string]string{}, groups: map[string]string{}, volumes: map[string]*fakeVol{}}
 }
 
 func (f *fakeAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -127,6 +129,10 @@ func (f *fakeAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.URL.Path == "/product-catalog/v2alpha1/public-catalog/products" {
 		f.serveCatalog(w, r)
+		return
+	}
+	if strings.HasPrefix(r.URL.Path, "/block/v1/zones/") {
+		f.serveBlock(w, r, raw)
 		return
 	}
 	parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/instance/v1/zones/"), "/")
@@ -164,7 +170,7 @@ func (f *fakeAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		s.Volumes = map[string]map[string]string{"0": {"id": "vol"}}
 		f.servers[zone+"/"+id] = s
 		out(201, map[string]any{"server": s})
-	case strings.HasSuffix(rest, "/user_data/cloud-init"):
+	case strings.HasSuffix(rest, "/user_data/cloud-init") && r.Method == "PATCH":
 		f.userData[rest] = string(raw)
 		out(204, nil)
 	case strings.HasSuffix(rest, "/action"):
@@ -180,6 +186,7 @@ func (f *fakeAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			out(202, map[string]any{"task": map[string]string{}})
 		case b["action"] == "terminate":
 			s.State = "deleted"
+			f.detach(id)
 			out(202, map[string]any{"task": map[string]string{}})
 		}
 	case strings.HasPrefix(rest, "/servers/") && r.Method == "GET":

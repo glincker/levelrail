@@ -49,7 +49,13 @@ type BackupTargetStore interface {
 	GetBackupTarget(ctx context.Context, id string) (store.BackupTarget, error)
 	ListBackupTargets(ctx context.Context) ([]store.BackupTarget, error)
 	UpdateBackupTarget(ctx context.Context, id, name, provider, endpoint, region, bucket string) error
+	SwitchBackupTargetToConnection(ctx context.Context, t store.BackupTarget, refKey string, sealedRef []byte) error
 	RetireBackupTarget(ctx context.Context, id string) (store.RetireResult, error)
+}
+
+// backupSecretsSealer lets a sealed value be saved inside a store transaction.
+type backupSecretsSealer interface {
+	SetValueWith(ctx context.Context, serviceName, envKey, plaintext string, save func(ciphertext []byte) error) error
 }
 
 // BackupSecretsSetter is the surface backup target creation needs from
@@ -462,14 +468,24 @@ type updateBackupTargetRequest struct {
 	HostKey              string `json:"host_key,omitempty"`
 	// ShareID is the id or name of a registered network share (provider share).
 	ShareID string `json:"share_id,omitempty"`
+	// UseConnection switches the target to a saved connection's key and drops its own.
+	UseConnection string `json:"use_connection,omitempty"`
 }
 
 func validateUpdateBackupTargetRequest(ctx context.Context, req updateBackupTargetRequest) error {
+	if req.UseConnection != "" && (req.AccessKeyID != "" || req.SecretAccessKey != "" || req.PrivateKey != "" ||
+		req.PrivateKeyPassphrase != "" || req.CABundle != "" || req.ClearCABundle) {
+		return errors.New("use_connection cannot be combined with keys in the same request")
+	}
 	if err := descriptorProblem(map[string]string{
 		"name": req.Name, "provider": req.Provider, "endpoint": req.Endpoint, "region": req.Region, "bucket": req.Bucket,
 		"private_key": req.PrivateKey, "host_key": req.HostKey, "share_id": req.ShareID,
 	}, "access_key_id", "secret_access_key", "private_key"); err != nil {
 		return err
+	}
+	if req.UseConnection != "" {
+		// The shared field check refuses every provider that is not plain S3.
+		return validateBackupTargetFields(req.Name, req.Provider, req.Endpoint, req.Region, req.Bucket)
 	}
 	if req.Provider == backupProviderShare {
 		return validateShareTarget(req.Name, req.ShareID, req.Bucket)
@@ -634,8 +650,13 @@ func (rt *Router) createBackupTarget(w http.ResponseWriter, r *http.Request, req
 
 		IncrementalVolumes: req.IncrementalVolumes,
 	}
-	if req.UseConnection != "" && !rt.authorizeTargetConnection(w, r, target, req.UseConnection) {
-		return store.BackupTarget{}, false
+	if req.UseConnection != "" {
+		// Held until the row is saved, so the lender cannot switch or retire in between.
+		rt.backupTargetKeyMu.Lock()
+		defer rt.backupTargetKeyMu.Unlock()
+		if !rt.authorizeTargetConnection(w, r, target, req.UseConnection) {
+			return store.BackupTarget{}, false
+		}
 	}
 	if req.IncrementalVolumes {
 		if err := rt.ensureResticPassword(r.Context(), id); err != nil {
@@ -702,6 +723,13 @@ func (rt *Router) createBackupTarget(w http.ResponseWriter, r *http.Request, req
 // handleCreateBackupTarget's own doc comment establishes.
 func (rt *Router) handleUpdateBackupTarget(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
+	if hidden, err := rt.backupTargetsHidden(r); err != nil {
+		rt.internalError(w, "api: update backup target: resolve caller", err)
+		return
+	} else if hidden {
+		writeError(w, http.StatusNotFound, "backup target not found")
+		return
+	}
 
 	current, err := rt.userBackupTarget(r.Context(), id)
 	if errors.Is(err, store.ErrBackupTargetNotFound) {
@@ -743,10 +771,20 @@ func (rt *Router) handleUpdateBackupTarget(w http.ResponseWriter, r *http.Reques
 		shareStored(&t, shareID, req.Bucket)
 		provider, endpoint, region, bucket = t.Provider, t.Endpoint, t.Region, t.Bucket
 	}
+	moved := current
+	moved.Provider, moved.Endpoint, moved.Region, moved.Bucket = provider, endpoint, region, bucket
+	if req.UseConnection != "" {
+		moved.Name = req.Name
+		if rt.switchToConnection(w, r, moved, req.UseConnection) {
+			rt.writeUpdatedBackupTarget(w, r, id, req.UseConnection)
+		}
+		return
+	}
+	// Held through the row update, so a new own key cannot interleave with a switch.
+	rt.backupTargetKeyMu.Lock()
+	defer rt.backupTargetKeyMu.Unlock()
 	// A share target holds no key: the password stays with the registered share.
 	if req.Provider != backupProviderShare && req.AccessKeyID == "" {
-		moved := current
-		moved.Provider, moved.Endpoint, moved.Region, moved.Bucket = provider, endpoint, region, bucket
 		if !rt.authorizeKeptKey(w, r, current, moved) {
 			return
 		}
@@ -800,13 +838,62 @@ func (rt *Router) handleUpdateBackupTarget(w http.ResponseWriter, r *http.Reques
 		rt.internalError(w, "api: update backup target failed", err, slog.String("id", id))
 		return
 	}
+	rt.writeUpdatedBackupTarget(w, r, id, "")
+}
 
+// writeUpdatedBackupTarget answers an update; ref is the connection it just switched to, if any.
+func (rt *Router) writeUpdatedBackupTarget(w http.ResponseWriter, r *http.Request, id, ref string) {
 	updated, err := rt.backupTargets.GetBackupTarget(r.Context(), id)
 	if err != nil {
 		rt.internalError(w, "api: update backup target: reload after update failed", err, slog.String("id", id))
 		return
 	}
-	rt.writeBackupTarget(w, r, updated)
+	out, err := rt.backupTargetView(r, updated)
+	if err != nil {
+		rt.internalError(w, "api: backup target: connection access", err, slog.String("id", id))
+		return
+	}
+	if ref != "" {
+		out.Warnings = connectionWarnings(updated, ref)
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+// switchToConnection saves moved with a saved connection's reference and drops its own key, which
+// would otherwise win over the reference. It writes the error answer itself.
+func (rt *Router) switchToConnection(w http.ResponseWriter, r *http.Request, moved store.BackupTarget, ref string) bool {
+	rt.backupTargetKeyMu.Lock()
+	defer rt.backupTargetKeyMu.Unlock()
+	if !rt.authorizeTargetConnection(w, r, moved, ref) {
+		return false
+	}
+	borrowers, err := rt.targetsBorrowingFrom(r.Context(), store.ConnectionRefBackupTarget+moved.ID)
+	if err != nil {
+		rt.internalError(w, "api: update backup target: list borrowers failed", err, slog.String("id", moved.ID))
+		return false
+	}
+	if len(borrowers) > 0 {
+		writeError(w, http.StatusConflict, "this target lends its key to: "+strings.Join(borrowers, ", "))
+		return false
+	}
+	sealer, ok := rt.backupSecrets.(backupSecretsSealer)
+	if !ok {
+		writeError(w, http.StatusNotImplemented, "saved connections cannot be used for backup targets on this control plane")
+		return false
+	}
+	err = sealer.SetValueWith(r.Context(), store.BackupTargetSecretsKey(moved.ID), objectstore.ConnectionRefKey, ref, func(sealed []byte) error {
+		return rt.backupTargets.SwitchBackupTargetToConnection(r.Context(), moved, objectstore.ConnectionRefKey, sealed)
+	})
+	var inUse *store.BackupTargetInUseError
+	switch {
+	case errors.Is(err, store.ErrBackupTargetNotFound):
+		writeError(w, http.StatusNotFound, "backup target not found")
+	case errors.As(err, &inUse):
+		writeError(w, http.StatusConflict, "this target must keep its own key while it is used by "+strings.Join(inUse.Blockers, "; ")+"; detach the apps and remove the buckets first")
+	case err != nil:
+		rt.internalError(w, "api: update backup target: switch to connection failed", err, slog.String("id", moved.ID))
+	}
+	return err == nil
 }
 
 // storageCreds is nil when this control plane cannot read stored credentials back.
@@ -1018,6 +1105,13 @@ func (rt *Router) targetsBorrowingFrom(ctx context.Context, refs ...string) ([]s
 // even though this handler itself never reads the credential values.
 // The retire wipes the stored credentials in the same transaction.
 func (rt *Router) handleDeleteBackupTarget(w http.ResponseWriter, r *http.Request) {
+	if hidden, err := rt.backupTargetsHidden(r); err != nil {
+		rt.internalError(w, "api: delete backup target: resolve caller", err)
+		return
+	} else if hidden {
+		writeError(w, http.StatusNotFound, "backup target not found")
+		return
+	}
 	rt.retireBackupTarget(w, r, r.PathValue("id"), "backup target")
 }
 
@@ -1032,6 +1126,8 @@ func (rt *Router) retireBackupTarget(w http.ResponseWriter, r *http.Request, id,
 	if rt.refuseStandbyTargetChange(w, r, id) {
 		return
 	}
+	rt.backupTargetKeyMu.Lock()
+	defer rt.backupTargetKeyMu.Unlock()
 	if borrowers, err := rt.targetsBorrowingFrom(r.Context(), store.ConnectionRefBackupTarget+id); err != nil {
 		rt.internalError(w, "api: delete "+noun+": check borrowed keys failed", err, slog.String("id", id))
 		return
@@ -1143,6 +1239,13 @@ func (rt *Router) handleScanSFTPHostKey(w http.ResponseWriter, r *http.Request) 
 // demand" shape handleTestRegistryCredential already establishes for
 // registry credentials.
 func (rt *Router) handleTestBackupTarget(w http.ResponseWriter, r *http.Request) {
+	if hidden, err := rt.backupTargetsHidden(r); err != nil {
+		rt.internalError(w, "api: test backup target: resolve caller", err)
+		return
+	} else if hidden {
+		writeError(w, http.StatusNotFound, "backup target not found")
+		return
+	}
 	if rt.backupTargetTester == nil {
 		writeError(w, http.StatusNotImplemented, "backup target testing is not configured on this control plane (no master key set)")
 		return
@@ -1174,6 +1277,13 @@ type BackupTargetProber interface {
 // handleProbeBackupTarget handles POST /api/v1/backup-targets/{id}/probe: the test-connection
 // check, answering 200 with {ok, latency_ms, free_bytes?} instead of an empty 204.
 func (rt *Router) handleProbeBackupTarget(w http.ResponseWriter, r *http.Request) {
+	if hidden, err := rt.backupTargetsHidden(r); err != nil {
+		rt.internalError(w, "api: probe backup target: resolve caller", err)
+		return
+	} else if hidden {
+		writeError(w, http.StatusNotFound, "backup target not found")
+		return
+	}
 	prober, ok := rt.backupTargetTester.(BackupTargetProber)
 	if !ok || rt.backupTargetTester == nil {
 		writeError(w, http.StatusNotImplemented, "backup target testing is not configured on this control plane (no master key set)")

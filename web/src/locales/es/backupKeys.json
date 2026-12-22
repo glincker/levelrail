@@ -1,0 +1,29 @@
+{
+  "useSavedKey": {
+    "action": "Usar clave guardada",
+    "title": "Clave guardada para \"{{name}}\"",
+    "description": "Este destino usará la clave guardada para el bucket {{bucket}} y descartará la suya.",
+    "loading": "Cargando claves guardadas...",
+    "none": "Ninguna otra clave guardada sirve para este destino.",
+    "save": "Usar esta clave",
+    "saved": "\"{{name}}\" ahora usa la clave guardada."
+  },
+  "ownKeys": {
+    "action": "Definir claves propias",
+    "title": "Claves propias para \"{{name}}\"",
+    "description": "Este destino usará este par de claves para el bucket {{bucket}} en lugar de la conexión guardada.",
+    "accessKeyId": "ID de clave de acceso",
+    "secretAccessKey": "Clave de acceso secreta",
+    "writeOnly": "Las claves se guardan cifradas y no se vuelven a mostrar.",
+    "cancel": "Cancelar",
+    "save": "Guardar claves",
+    "saving": "Guardando...",
+    "saved": "\"{{name}}\" ahora usa sus propias claves.",
+    "source": {
+      "cloudAccount": "Clave de la cuenta en la nube {{name}}",
+      "nodeProvider": "Clave del proveedor de nodos {{name}}",
+      "backupTarget": "Clave del destino de copias {{name}}",
+      "saved": "Usa una clave guardada"
+    }
+  }
+}
