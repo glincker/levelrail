@@ -1,7 +1,15 @@
-import { describe, expect, it } from 'vitest'
+import { screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
 import type { TFunction } from 'i18next'
+import '../../i18n'
+import { renderWithQuery } from '../../test/renderWithQuery'
+import { RestoreTestRow } from './RestoreTestRow'
 import { restoreTestSummary } from './restoreTestSummary'
 import type { BackupDrill } from '../../types/backupProtection'
+
+vi.mock('@/hooks/useAbilities', () => ({
+  useAbilities: () => ({ can: () => true }),
+}))
 
 const base = {
   id: 'bkd_1',
@@ -15,6 +23,29 @@ const base = {
 } as unknown as BackupDrill
 
 const t = ((key: string) => key) as unknown as TFunction<'backups'>
+
+describe('RestoreTestRow', () => {
+  it('shows the off-server step when the newest backup is local', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) => {
+        const url = input instanceof Request ? input.url : String(input)
+        const body = url.includes('backup-targets')
+          ? [{ id: 't1', provider: 'local', endpoint: 'local://' }]
+          : url.includes('/backups')
+            ? [{ id: 'b1', target_id: 't1', status: 'succeeded' }]
+            : []
+        return Promise.resolve(new Response(JSON.stringify(body)))
+      }),
+    )
+    renderWithQuery(<RestoreTestRow databaseName="pg" />)
+    expect(
+      await screen.findByRole('button', { name: 'Add off-server target' }),
+    ).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /restore test/i })).toBeNull()
+    vi.unstubAllGlobals()
+  })
+})
 
 describe('restoreTestSummary', () => {
   it('reports never run', () => {

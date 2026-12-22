@@ -263,6 +263,18 @@ Azure and GCP also bill for the networking resources created next to the VM: a p
 
 The size picker shows a live monthly price for Hetzner, DigitalOcean, Vultr and Linode, because each returns it from their APIs. For AWS, Azure and GCP it shows "pricing varies, see provider console", since those catalogs need a separate pricing API that Levelrail does not call. A `build` role node benefits from more CPU and memory.
 
+### Server prices on the costs page
+
+The **Servers** card on the Cost explorer tab gives each server a monthly price:
+
+1. A price you set in [Usage and cost](/usage-and-cost) or in the `advisor.node_prices` setting wins.
+2. Without one, a server Levelrail created uses the cloud's list price, recorded when the server was created.
+3. With neither, the server is listed as unknown and left out of the totals.
+
+A list price in a currency other than your usage settings is shown as is. It is not converted and not counted in any total.
+
+[Cost budgets](/cost-explorer#budgets) use only your own prices from Usage and cost, never the cloud's list price.
+
 ## Known limitations
 
 <AccordionGroup>

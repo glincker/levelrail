@@ -10,8 +10,8 @@ import (
 )
 
 // costServerShares shares each node's bill out per app. A server Levelrail
-// created uses the provider's price, then the usage cost nodes, then the
-// advisor's advisor.node_prices; with none it stays unpriced, never guessed.
+// created uses the usage cost nodes, then the advisor's advisor.node_prices,
+// then the provider's price; with none it stays unpriced, never guessed.
 func (rt *Router) costServerShares(ctx context.Context, rows []usagecost.DailyCost, nodes map[string]usagecost.NodePrice, s usagecost.Settings, now time.Time) []usagecost.ServerShare {
 	merged := make(map[string]usagecost.NodePrice, len(nodes))
 	for id, n := range nodes {
@@ -43,8 +43,8 @@ func (rt *Router) costServerShares(ctx context.Context, rows []usagecost.DailyCo
 	return usagecost.ServerShares(usagecost.ServerSharesInput{Rows: norm, Nodes: merged, Settings: s, Savings: savings, Created: created})
 }
 
-// createdServerPrices writes the provider price of each held server into prices
-// and describes those servers. A price in another currency is only reported.
+// createdServerPrices describes each held server and writes its provider price
+// into prices where the operator set none. Another currency is only reported.
 func (rt *Router) createdServerPrices(ctx context.Context, prices map[string]usagecost.NodePrice, currency string, now time.Time) map[string]usagecost.ServerMeta {
 	if rt.nodeProvisions == nil {
 		return nil
@@ -67,9 +67,12 @@ func (rt *Router) createdServerPrices(ctx context.Context, prices map[string]usa
 			price := float64(p.PriceMonthlyMicros) / 1e6
 			if strings.EqualFold(p.PriceCurrency, currency) {
 				n := prices[p.NodeID]
-				n.NodeID, n.MonthlyPrice = p.NodeID, price
+				n.NodeID = p.NodeID
+				if n.MonthlyPrice <= 0 {
+					n.MonthlyPrice = price
+					meta.FromProvider = true
+				}
 				prices[p.NodeID] = rt.withNodeCapacity(ctx, n, now)
-				meta.FromProvider = true
 			} else {
 				meta.ListPrice, meta.ListCurrency = &price, strings.ToUpper(p.PriceCurrency)
 			}

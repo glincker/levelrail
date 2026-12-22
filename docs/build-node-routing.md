@@ -37,7 +37,7 @@ The strategy and both timings are runtime settings: change them under Settings, 
 
 ## Apps for another CPU type
 
-An app's image must match the CPU type of the server it runs on. A build node of that type is chosen first, and the control plane builds it when it has emulation. When neither can, the build runs on the app's own server, even if that server does not accept build workloads. It must still be online, not draining and allowed to build for the app's environment. A pinned build node, or an app set to build on the control plane, is never overridden.
+An app's image must match the CPU type of the server it runs on. A build node of that type is chosen first, and the control plane builds it when it has emulation. When neither can, the build runs on the app's own server, even if that server does not accept build workloads. It must still be online, not draining and allowed to build for the app's environment. It must also pass the same disk, label, build driver and pressure checks as any build node. If the control plane can build for that CPU type, the app's server is not used this way. A pinned build node, or an app set to build on the control plane, is never overridden.
 
 If nothing can build the image, the deploy is refused with what to add: a build node of that CPU type, builds turned on for a server you have, or emulation on the build host.
 

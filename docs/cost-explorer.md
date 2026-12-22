@@ -24,7 +24,7 @@ Daily granularity covers month to date, the last 30 days or last month. Monthly 
 
 ## Server prices
 
-The **Servers** card shares each server's monthly price out by what its apps use. A server Levelrail created at a cloud uses the provider's own list price, recorded when the server was created. Any other server uses the price from [Usage and cost](/usage-and-cost) or the `advisor.node_prices` setting.
+The **Servers** card shares each server's monthly price out by what its apps use. A price you set in [Usage and cost](/usage-and-cost) or in the `advisor.node_prices` setting always wins. A server Levelrail created at a cloud with no price of yours uses the provider's own list price, recorded when the server was created.
 
 Servers are grouped by cloud and then by region, with a monthly subtotal for each that adds up to the servers total. A server you added yourself has no cloud recorded and is grouped under that heading.
 

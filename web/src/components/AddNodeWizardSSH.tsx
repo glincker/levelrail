@@ -1,8 +1,9 @@
 import { WizardStepFooter } from './kit/WizardStepFooter'
 import { optionCardClass } from '@/components/ui/option-card'
 import { LiftCheck } from '@/components/ui/lift-check'
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { AddNodeDone } from './addNode/AddNodeDone'
+import { MapReturnContext } from './addNode/mapReturn'
 import { StepHeader, useFocusStepTitle } from './addNode/WizardShell'
 import { useTranslation } from 'react-i18next'
 import {
@@ -69,6 +70,8 @@ export function SSHEnrollFields({
     () => `${window.location.hostname}:9443`,
   )
   const [provisionId, setProvisionId] = useState<string | null>(null)
+
+  const map = useContext(MapReturnContext)
 
   const preflight = usePreflightSSHNodeProvision()
   const createProvision = useCreateSSHNodeProvision()
@@ -452,6 +455,8 @@ export function SSHEnrollFields({
                 {
                   onSuccess: (created) => {
                     setProvisionId(created.id)
+                    // Closing mid provisioning still marks it on the map.
+                    map?.arrive(name)
                     setPhase('progress')
                   },
                 },

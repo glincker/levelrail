@@ -279,6 +279,33 @@ describe('AddNodeWizard', () => {
     window.history.pushState({}, '', '/')
   })
 
+  it('marks the SSH server on the map when closed while provisioning', async () => {
+    window.history.pushState({}, '', '/nodes?return=%2Fapps%3Fview%3Dmap')
+    createSSHNodeProvisionMutate.mockImplementation(
+      (_input: unknown, opts: { onSuccess: (r: { id: string }) => void }) => {
+        opts.onSuccess({ id: 'nsp_1' })
+      },
+    )
+    renderWithQuery(<AddNodeWizard />)
+    fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
+    fireEvent.click(screen.getByRole('radio', { name: /Connect over SSH/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    await verifySSHHost()
+    fireEvent.change(screen.getByLabelText('Private key'), {
+      target: { value: 'k' },
+    })
+    fireEvent.change(screen.getByLabelText('Name'), {
+      target: { value: 'home' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Connect' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(navigateMock).toHaveBeenCalledWith({
+      to: '/apps',
+      search: { view: 'map', arriving: 'home' },
+    })
+    window.history.pushState({}, '', '/')
+  })
+
   it('switches to the manual join-token flow', async () => {
     renderWithQuery(<AddNodeWizard />)
     fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
