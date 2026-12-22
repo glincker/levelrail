@@ -53,6 +53,7 @@ Node routes require the `root` ability, not `read` or `write`, because node mana
 | `POST` | `/api/v1/databases/{name}/move` | `root` |
 | `GET` | `/api/v1/node-moves?kind=&resource=&drain_id=&status=&limit=` | `root` |
 | `GET` | `/api/v1/node-moves/{id}` | `root` |
+| `POST` | `/api/v1/node-moves/{id}/cancel` (`202`, or `409` once the new copy is taking over) | `root` (checked against the move's app or database) |
 | `GET` | `/api/v1/nodes/{id}/drains` | `root` |
 | `GET` | `/api/v1/node-drains/{id}` | `root` |
 | `GET` | `/api/v1/nodes/zones` | `root` |

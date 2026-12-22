@@ -36,8 +36,29 @@ type nodeMoveResource struct {
 	StartedAt  string                 `json:"started_at"`
 	UpdatedAt  string                 `json:"updated_at"`
 	FinishedAt string                 `json:"finished_at,omitempty"`
+	// CancelRequested stays true once someone asked to cancel the move.
+	CancelRequested bool `json:"cancel_requested,omitempty"`
 	// SafetyCopy is a volume still on the target node with the data that was there before the move.
 	SafetyCopy string `json:"safety_copy,omitempty"`
+	// Progress is present only while volume data is being copied.
+	Progress *nodeMoveProgress `json:"progress,omitempty"`
+}
+
+type nodeMoveProgress struct {
+	BytesCopied int64 `json:"bytes_copied"`
+	TotalBytes  int64 `json:"total_bytes,omitempty"`
+	SecondsLeft int64 `json:"seconds_left,omitempty"`
+}
+
+func (rt *Router) moveResource(m store.NodeMove) nodeMoveResource {
+	out := toNodeMoveResource(m)
+	if rt.multiNode != nil && rt.multiNode.runner != nil {
+		if p, ok := rt.multiNode.runner.Progress(m.ID); ok {
+			v := nodeMoveProgress(p)
+			out.Progress = &v
+		}
+	}
+	return out
 }
 
 func toNodeMoveResource(m store.NodeMove) nodeMoveResource {
@@ -52,7 +73,7 @@ func toNodeMoveResource(m store.NodeMove) nodeMoveResource {
 	return nodeMoveResource{
 		ID: m.ID, Kind: m.Kind, Resource: m.Resource, FromNodeID: m.FromNodeID, ToNodeID: m.ToNodeID,
 		Stateful: m.Stateful, Volumes: vols, Method: nodemove.MethodOf(m), Phase: m.Phase, Status: m.Status, Error: m.Error, DrainID: m.DrainID,
-		Steps: steps, StartedAt: m.StartedAt, UpdatedAt: m.UpdatedAt, FinishedAt: m.FinishedAt, SafetyCopy: nodemove.SafetyCopy(m),
+		Steps: steps, StartedAt: m.StartedAt, UpdatedAt: m.UpdatedAt, FinishedAt: m.FinishedAt, SafetyCopy: nodemove.SafetyCopy(m), CancelRequested: nodemove.CancelRequested(m),
 	}
 }
 
@@ -105,7 +126,7 @@ func (rt *Router) handleStartMove(kind string) http.HandlerFunc {
 		}
 		rt.logger.Info("api: node move started", slog.String("move_id", m.ID), slog.String("kind", kind), slog.String("name", name),
 			slog.String("from_node_id", from), slog.String("to_node_id", target))
-		out := toNodeMoveResource(m)
+		out := rt.moveResource(m)
 		out.Method = method
 		writeJSON(w, http.StatusAccepted, out)
 	}
@@ -231,7 +252,7 @@ func (rt *Router) handleListNodeMoves(w http.ResponseWriter, r *http.Request) {
 	}
 	out := make([]nodeMoveResource, 0, len(moves))
 	for _, m := range moves {
-		out = append(out, toNodeMoveResource(m))
+		out = append(out, rt.moveResource(m))
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -249,5 +270,37 @@ func (rt *Router) handleGetNodeMove(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: get node move failed", err)
 		return
 	}
-	writeJSON(w, http.StatusOK, toNodeMoveResource(m))
+	writeJSON(w, http.StatusOK, rt.moveResource(m))
+}
+
+// handleCancelNodeMove handles POST /api/v1/node-moves/{id}/cancel. The runner
+// acts on the request, so the answer is 202 and the move ends as rolled_back.
+func (rt *Router) handleCancelNodeMove(w http.ResponseWriter, r *http.Request) {
+	if !rt.requireMultiNode(w) {
+		return
+	}
+	id := r.PathValue("id")
+	m, err := rt.multiNode.store.GetNodeMove(r.Context(), id)
+	if err == nil {
+		ref := appRef(m.Resource)
+		if m.Kind == store.NodeMoveKindDatabase {
+			ref = databaseRef(m.Resource)
+		}
+		if !rt.authorizeRefs(w, r, AbilityRoot, notFoundAs(http.StatusNotFound, "move not found"), ref) {
+			return
+		}
+		m, err = rt.multiNode.runner.Cancel(r.Context(), id)
+	}
+	var refused *nodemove.CancelRefusedError
+	switch {
+	case errors.Is(err, store.ErrNodeMoveNotFound):
+		writeError(w, http.StatusNotFound, "move not found")
+	case errors.As(err, &refused):
+		writeError(w, http.StatusConflict, refused.Reason)
+	case err != nil:
+		rt.internalError(w, "api: cancel node move failed", err, slog.String("move_id", id))
+	default:
+		rt.logger.Info("api: node move cancel requested", slog.String("move_id", id), slog.String("kind", m.Kind), slog.String("name", m.Resource))
+		writeJSON(w, http.StatusAccepted, rt.moveResource(m))
+	}
 }

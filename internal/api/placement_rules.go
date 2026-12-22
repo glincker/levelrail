@@ -12,6 +12,8 @@ import (
 type placementRules struct {
 	Tolerations []placement.Toleration
 	Affinity    *placement.Affinity
+	// ImageArchs is set for a create only; a saved app's are read from its row.
+	ImageArchs []string
 }
 
 func rulesOf(s store.DesiredService) placementRules {
@@ -41,6 +43,9 @@ func (r placementRules) request(req placement.Request) placement.Request {
 	if r.Affinity != nil {
 		req.Affinity = *r.Affinity
 	}
+	if len(r.ImageArchs) > 0 {
+		req.ImageArchs = r.ImageArchs
+	}
 	return req
 }
 
@@ -55,7 +60,7 @@ func (rt *Router) ruledRequest(ctx context.Context, kind, name string, cands []p
 	if err != nil {
 		return cands, req, err
 	}
-	cands = rt.sameArchCandidates(ctx, kind, name, cands)
+	cands, req = rt.withImageArch(ctx, kind, name, cands, req)
 	out, err := rt.withWorkloads(ctx, rules, name, cands)
 	return out, rules.request(req), err
 }

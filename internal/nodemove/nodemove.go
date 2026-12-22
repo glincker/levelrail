@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"log/slog"
 	"strconv"
+	"sync"
 	"time"
 
 	"github.com/glincker/levelrail/internal/store"
@@ -146,6 +147,11 @@ type Runner struct {
 	now    func() time.Time
 	newID  func(prefix string) (string, error)
 	kick   chan struct{}
+	// mu serializes cancel requests with the saves of a running move.
+	mu         sync.Mutex
+	interrupts map[string]context.CancelFunc
+	// meters holds the running volume copies by move ID, in memory only.
+	meters sync.Map
 	// nextSweep is only touched by Tick, which never runs twice at once.
 	nextSweep time.Time
 }
@@ -167,7 +173,7 @@ func NewRunner(s Store, exec Executor, cfg Config, logger *slog.Logger, opts ...
 	if logger == nil {
 		logger = slog.Default()
 	}
-	r := &Runner{store: s, exec: exec, cfg: cfg, logger: logger, now: time.Now, newID: randomID, kick: make(chan struct{}, 1)}
+	r := &Runner{store: s, exec: exec, cfg: cfg, logger: logger, now: time.Now, newID: randomID, kick: make(chan struct{}, 1), interrupts: map[string]context.CancelFunc{}}
 	for _, o := range opts {
 		o(r)
 	}
@@ -263,18 +269,23 @@ const maxPhasesPerAdvance = 10
 // Advance runs phases of one move until it waits, finishes, or a phase
 // needs a retry. It returns the persisted move.
 func (r *Runner) Advance(ctx context.Context, id string) (store.NodeMove, error) {
-	m, err := r.store.GetNodeMove(ctx, id)
-	if err != nil {
-		return m, fmt.Errorf("nodemove: load %s: %w", id, err)
-	}
-	for i := 0; i < maxPhasesPerAdvance && m.Status == store.NodeMoveStatusRunning; i++ {
-		before := m.Phase
-		progressed := r.step(ctx, &m)
-		m.UpdatedAt = r.stamp()
-		if err := r.store.SaveNodeMove(ctx, m); err != nil {
-			return m, fmt.Errorf("nodemove: save %s after %s: %w", id, before, err)
+	var m store.NodeMove
+	for range maxPhasesPerAdvance {
+		var stepCtx context.Context
+		var err error
+		m, stepCtx, err = r.begin(ctx, id)
+		if err != nil || m.Status != store.NodeMoveStatusRunning {
+			return m, err
 		}
-		if !progressed {
+		before, progressed := m.Phase, false
+		if !cancelable(before) || !CancelRequested(m) {
+			progressed = r.step(stepCtx, &m)
+		}
+		canceled, err := r.commit(ctx, &m, before, stepCtx.Err() != nil && ctx.Err() == nil)
+		if err != nil {
+			return m, err
+		}
+		if !progressed && !canceled {
 			break
 		}
 	}

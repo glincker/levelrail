@@ -378,13 +378,8 @@ func TestDevice_StatusNamesPeersByNodeID(t *testing.T) {
 	}
 }
 
-// TestDevice_ReportsTheDetectedBackend pins the honest half of the
-// kernel gap NewDevice documents: a node where Detect says "kernel" still
-// runs wireguard-go today, and Status has to say "kernel" because that is
-// what was detected, so an operator reading it can tell that the fast
-// path was available. When the kernel backend is actually implemented,
-// this test is what stops the two from silently diverging.
-func TestDevice_ReportsTheDetectedBackend(t *testing.T) {
+// A node with the kernel module still runs wireguard-go, and Status must say so.
+func TestDevice_StatusReportsTheRunningBackend(t *testing.T) {
 	m, err := NewDevice(context.Background(), fakeProbe{os: "linux", moduleLoad: true, privileged: true},
 		WithLogger(quietLogger()), WithShortName("acme"),
 		withFakes(&fakeTUN{name: "acme0"}, &fakeWG{}, BackendKernel))
@@ -397,8 +392,8 @@ func TestDevice_ReportsTheDetectedBackend(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Status: %v", err)
 	}
-	if st.Backend != BackendKernel {
-		t.Errorf("Backend = %q, want %q", st.Backend, BackendKernel)
+	if st.Backend != BackendUserspace {
+		t.Errorf("Backend = %q, want %q", st.Backend, BackendUserspace)
 	}
 }
 

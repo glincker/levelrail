@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"io"
@@ -177,10 +178,26 @@ func printMoveHuman(out io.Writer, m apiclient.NodeMoveResource) {
 		}
 		_, _ = fmt.Fprintln(out, line)
 	}
+	printMoveProgress(out, m)
 	if m.Error != "" {
 		_, _ = fmt.Fprintf(out, "error: %s\n", m.Error)
 	}
 	printSafetyCopies(out, []apiclient.NodeMoveResource{m})
+}
+
+func printMoveProgress(out io.Writer, m apiclient.NodeMoveResource) {
+	p := m.Progress
+	if p == nil {
+		return
+	}
+	line := "copied " + humanBytes(p.BytesCopied)
+	if p.TotalBytes > 0 {
+		line += " of " + humanBytes(p.TotalBytes)
+	}
+	if p.SecondsLeft > 0 {
+		line += ", about " + (time.Duration(p.SecondsLeft) * time.Second).String() + " left"
+	}
+	_, _ = fmt.Fprintf(out, "  %s\n", line)
 }
 
 // printSafetyCopies lists volumes that moves left on purpose, so nobody has to find them by hand.
@@ -194,6 +211,9 @@ func printSafetyCopies(out io.Writer, moves []apiclient.NodeMoveResource) {
 
 // runNodesMoves implements "nodes moves [--kind K] [--resource NAME] [--status S]".
 func runNodesMoves(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	if len(args) > 0 && args[0] == "cancel" {
+		return runNodesMovesCancel(prog, args[1:], stdout, stderr, lookupEnv)
+	}
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "nodes moves", "print moves as JSON", stderr)
 	var kind, resource, status string
 	fs.StringVar(&kind, "kind", "", "app or database")
@@ -218,6 +238,12 @@ func runNodesMoves(prog string, args []string, stdout, stderr io.Writer, lookupE
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", m.ID, m.Kind, m.Resource, nodeLabel(m.FromNodeID), nodeLabel(m.ToNodeID), m.Status, m.Phase, m.StartedAt)
 		}
 		_ = tw.Flush()
+		for _, m := range moves {
+			if m.Progress != nil {
+				_, _ = fmt.Fprintf(stdout, "move %s:\n", m.ID)
+				printMoveProgress(stdout, m)
+			}
+		}
 		printSafetyCopies(stdout, moves)
 	}); err != nil {
 		_, _ = fmt.Fprintln(stderr, err)
@@ -444,7 +470,7 @@ func runNodesPlacement(prog string, args []string, stdout, stderr io.Writer, loo
 func runNodesConnectivity(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "nodes connectivity", "print the pair matrix as JSON", stderr)
 	fs.Usage = func() {
-		_, _ = fmt.Fprint(stderr, nodesSimpleUsage(prog, "connectivity", "Shows the WireGuard handshake state of every node pair, as each node sees it."))
+		_, _ = fmt.Fprint(stderr, nodesSimpleUsage(prog, "connectivity", "Shows the WireGuard handshake state of every node pair, as each node sees it.\nRTT is the control plane to server round trip, not the latency between two servers."))
 	}
 	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
 	if !ok {
@@ -458,9 +484,16 @@ func runNodesConnectivity(prog string, args []string, stdout, stderr io.Writer, 
 	bad := false
 	if err := renderResult(stdout, of.Format, of.Query, res, func() {
 		tw := tabwriter.NewWriter(stdout, 0, 2, 2, ' ', 0)
-		_, _ = fmt.Fprintln(tw, "A\tB\tSTATUS\tA->B\tB->A\tHINT")
+		rtt := map[string]string{}
+		for _, n := range res.Nodes {
+			if n.ControlRTTMS != nil {
+				rtt[n.ID] = fmt.Sprintf("%.1fms", *n.ControlRTTMS)
+			}
+		}
+		_, _ = fmt.Fprintln(tw, "A\tB\tSTATUS\tA->B\tB->A\tRTT A\tRTT B\tHINT")
 		for _, p := range res.Pairs {
-			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", p.A, p.B, p.Status, p.AToB.State, p.BToA.State, p.Hint)
+			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", p.A, p.B, p.Status, p.AToB.State, p.BToA.State,
+				cmp.Or(rtt[p.A], "-"), cmp.Or(rtt[p.B], "-"), p.Hint)
 		}
 		_ = tw.Flush()
 		for _, n := range res.Nodes {

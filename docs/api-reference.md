@@ -3396,6 +3396,8 @@ Routes that do not fit an existing group.
 | GET | /api/v1/node-providers/{provider}/readiness | AbilityRead | handleGetNodeProviderReadiness |
 | POST | /api/v1/node-providers/{provider}/readiness/prepare | AbilityWriteSensitive | handlePrepareNodeProviderReadiness |
 | GET | /api/v1/connections/compatible | AbilityWriteSensitive | handleCompatibleConnections |
+| POST | /api/v1/node-moves/{id}/cancel | AbilityRoot | handleCancelNodeMove |
+| GET | /api/v1/fleet/summary | AbilityRead | handleFleetSummary |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

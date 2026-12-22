@@ -25,6 +25,8 @@ Everything on this page is optional. A fresh install runs entirely on the contro
 | Check whether a node is healthy | [Node health and heartbeat](#node-health-and-heartbeat) |
 | Take a node out of rotation | [Cordon, drain, uncordon](#cordon-drain-uncordon) |
 | Move an app or database | [Verified moves](/node-placement-and-moves#verified-moves) |
+| Mix x86_64 and arm64 servers | [CPU types](#cpu-types) |
+| Decide what happens when a server dies | [Failover is off by default](#failover-is-off-by-default) |
 | Control where things run | [Labels and placement selectors](/node-placement-and-moves#labels-and-placement-selectors) |
 | Turn on cross-node networking | [WireGuard mesh and internal DNS](/node-mesh#wireguard-mesh-and-internal-dns) |
 | Fix an expiring or expired agent certificate | [Agent certificates: renewal and re-enrollment](/node-security-and-upkeep#agent-certificates-renewal-and-re-enrollment) |
@@ -306,6 +308,27 @@ levelrail-cli nodes events <id> [--limit N]
 ```
 
 `GET /api/v1/nodes/{id}/events?limit=N` returns the same list, newest first.
+
+## The server page
+
+Open a server from the Nodes page, or by its name in the canvas [Servers view](/canvas#servers-view). The page holds its status, region, agent and certificate, what it may run, apps and databases on it, mesh, labels and taints, drains, maintenance, **Failure handling**, patches, history, checks and metrics. The control plane's own server has a shorter page.
+
+## Moving things between servers
+
+Every move can be previewed first: `levelrail-cli nodes move app <name> --to <node-id> --dry-run`, or the dialog in the dashboard. The canvas [Servers view](/canvas#servers-view) (beta) also lets you drag an app or database onto another server. A preview changes nothing. See [verified moves](/node-placement-and-moves#verified-moves).
+
+## CPU types
+
+Servers can mix x86_64 (`amd64`) and arm64.
+
+- An app image that Levelrail built runs on one CPU type. A move to a server with a different one is refused with the reason, and automatic target choice skips those servers. `APP_PLATFORM_MISMATCH=warn` turns this off.
+- An image from a public registry is looked up when your servers have different CPU types. Automatic placement, replica spread, drains and failover skip servers it has no build for and say why. Servers or images whose CPU type is not known, such as images in private registries, are never skipped for this.
+- Every image is checked again when it starts. It is refused when it does not match the server and the server has no emulation.
+- Database files are not copied across CPU types, including a database kept in an app's own volumes. See [tuning and guarantees](/node-placement-and-moves#tuning-and-guarantees).
+
+## Failover is off by default
+
+If a server stops responding, nothing moves by itself. Turn a policy on per server in the **Failure handling** card on its page, or with `levelrail-cli nodes failure-policy set <id> --mode notify|auto`. Even in `auto`, databases and apps with volumes wait for your decision. See [when a node stays unreachable](/node-placement-and-moves#when-a-node-stays-unreachable-beta).
 
 ## Cordon, drain, uncordon
 

@@ -167,7 +167,24 @@ func (e *moveExecutor) SetAside(ctx context.Context, m store.NodeMove) (string, 
 	if err := runtime.EnsureVolume(ctx, name); err != nil {
 		return "", err
 	}
-	return name, backup.CopyVolume(ctx, runtime, volume, name)
+	if err := backup.CopyVolume(ctx, runtime, volume, name); err != nil {
+		return "", errors.Join(err, e.dropPartialCopy(ctx, m.ToNodeID, name))
+	}
+	return name, nil
+}
+
+// dropPartialCopy removes an unfinished safety copy, also after a cancel. The
+// original volume is not wiped until a finished copy is recorded.
+func (e *moveExecutor) dropPartialCopy(ctx context.Context, nodeID, name string) error {
+	if e.rt.isLocalNode(nodeID) && e.rt.orphanedVolumes == nil {
+		return fmt.Errorf("unfinished copy left in volume %q: volume removal is not configured", name)
+	}
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), leftoverVolumeTimeout())
+	defer cancel()
+	if err := e.rt.removeNodeVolume(ctx, nodeID, name); err != nil {
+		return fmt.Errorf("unfinished copy left in volume %q: %w", name, err)
+	}
+	return nil
 }
 
 // WipeTarget implements nodemove.LogicalExecutor.

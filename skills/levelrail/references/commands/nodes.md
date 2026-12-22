@@ -26,6 +26,7 @@ Usage:
   levelrail-cli nodes resources <id> [flags]                                 list the apps and databases placed on a node
   levelrail-cli nodes move <app|database> <name> [--to ID] [--wait] [flags]  move one app or database, verified, with rollback
   levelrail-cli nodes moves [--kind K] [--resource N] [flags]                list node moves
+  levelrail-cli nodes moves cancel <move-id> [--wait] [flags]                cancel a move before the new copy takes over
   levelrail-cli nodes groups list | show <key=value[,key=value]> [flags]      device groups (label selectors)
   levelrail-cli nodes labels <id> [key=value ...] [flags]                    show or replace a node's labels
   levelrail-cli nodes label <id> <amd64|arm64|key[=value]|-key> ...           add or remove labels a pipeline runs_on can match

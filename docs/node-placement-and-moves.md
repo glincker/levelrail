@@ -96,6 +96,7 @@ While the target comes up, ingress holds incoming requests instead of failing th
 - Apps with host bind mounts are refused, because only Docker named volumes can be copied.
 - A database moves with its data volume (and its WAL archive when point-in-time recovery is on). Apps that depend on it are restarted afterwards.
 - Database files are only copied between nodes with the same CPU type. Between `amd64` and `arm64` the move dumps and restores the database instead, or is refused with the reason when the engine has no dump path here. When a node's CPU type is not known, the move is refused until its agent reports it. The preview and the drain plan show the same reason.
+- The same rule covers databases running inside an app's own volumes (for example a template with an embedded Postgres, MySQL or MongoDB), found by the image or the mount path. There is no dump path for these, so a move, drain or volume restore to a different or unknown CPU type is refused. Dump the database from the running app and restore it on the new node.
 - Before a stateful move touches a volume on the target, it removes any container of the same app or database that is still there. A move is only verified by a container that was not there before.
 - A rollback first brings the resource back on the source, then removes the containers and volumes the move created on the target. A volume is only deleted when the source is running and has that volume too. If something could not be cleaned up, the move's `error` says what is left.
 

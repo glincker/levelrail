@@ -141,10 +141,18 @@ func (rt *Router) candidatesFrom(ctx context.Context, inv placementInventory) ([
 			ID:               n.ID, Name: n.Name, Labels: nodeLabels, Schedulable: n.Schedulable && rt.nodeBlockReason(ctx, n.ID) == "",
 			Online: n.Status == store.NodeStatusOnline, RelayOnly: roles[n.ID] == store.NodeRoleClusterAgent, Load: load,
 			Capacity: rt.usableCapacity(ctx, n.ID), Requested: requested, Taints: toPlacementTaints(taints[n.ID]),
-			Unreachable: !rt.hasTrafficPath(ctx, n.ID),
+			Unreachable: !rt.hasTrafficPath(ctx, n.ID), Arch: rt.candidateArch(ctx, n),
 		})
 	}
 	return out, nil
+}
+
+// candidateArch is a node's CPU type, empty until its agent reports one.
+func (rt *Router) candidateArch(ctx context.Context, n store.Node) string {
+	if n.ID == controlHostID || n.ID == rt.localNodeID {
+		return rt.placedArch(ctx, "")
+	}
+	return placement.NormalizeArch(n.AgentArch)
 }
 
 // hasTrafficPath is the reachability fact the placement decider filters on: local, tunneled or a usable mesh path.

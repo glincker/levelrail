@@ -165,4 +165,5 @@ func (rt *Router) registerNodeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/v1/nodes/{id}/cert/renew", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleRenewNodeCert))
 	mux.HandleFunc("POST /api/v1/nodes/{id}/cert/drill", rt.requireAbilityForResource(AbilityRoot, nodeResourceFromPath, rt.handleNodeCertDrill))
 	rt.registerMultiNodeRoutes(mux)
+	rt.registerFleetRoutes(mux)
 }

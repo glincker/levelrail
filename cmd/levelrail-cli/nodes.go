@@ -196,6 +196,7 @@ func nodesUsage(prog string) string {
   %[1]s nodes resources <id> [flags]                                 list the apps and databases placed on a node
   %[1]s nodes move <app|database> <name> [--to ID] [--wait] [flags]  move one app or database, verified, with rollback
   %[1]s nodes moves [--kind K] [--resource N] [flags]                list node moves
+  %[1]s nodes moves cancel <move-id> [--wait] [flags]                cancel a move before the new copy takes over
   %[1]s nodes groups list | show <key=value[,key=value]> [flags]      device groups (label selectors)
   %[1]s nodes labels <id> [key=value ...] [flags]                    show or replace a node's labels
   %[1]s nodes label <id> <amd64|arm64|key[=value]|-key> ...           add or remove labels a pipeline runs_on can match

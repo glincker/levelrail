@@ -380,6 +380,9 @@ func (s *bootState) startMesh() error {
 	if meshCfg != nil {
 		meshEndpoints.Attach(meshCfg.coordinator, meshCfg.localNodeID)
 		wireMeshWake(meshCfg, s.engine.Nudge, agentRegistry, meshEndpoints)
+	} else if err == nil {
+		// Only when the mesh is off, never when it failed to start.
+		clearAgentMeshes(ctx, db, agentRegistry, agent.NewGRPCSink(agentRegistry, agent.WithApplyPolicy(meshApplyPolicy(apiRouter.RuntimeSettings()))), logger)
 	}
 	s.spreadNodes = application.NewSpreadNodeState(s.ctx)
 	apiRouter.SetAppTeardownOptions(application.WithNetworkPrefix(b.ShortName), application.WithInstanceID(instanceID), application.WithSpreadNodes(s.spreadNodes), removeAnonVolumesOption(func() *runtimesettings.Service { return apiRouter.RuntimeSettings() }))

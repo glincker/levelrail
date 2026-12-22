@@ -186,6 +186,7 @@ type Router struct {
 
 	statusBuckets statusBucketCache
 	summaries     fleetSummaryCache
+	imageArchs    imageArchCache
 
 	logger                 *slog.Logger
 	brand                  *brand.Brand

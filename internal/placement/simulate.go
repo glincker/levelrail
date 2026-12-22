@@ -32,6 +32,8 @@ type Workload struct {
 	Needs  Resources
 	// Selector is the label constraint the workload was placed under.
 	Selector Selector
+	// ImageArchs are the CPU types its image runs on; empty means unknown.
+	ImageArchs []string
 }
 
 // Simulate places count identical workloads one after another, each seeing the
@@ -96,7 +98,7 @@ func FailNodesWith(cands []Candidate, workloads []Workload, dead func(Candidate)
 	out := Simulation{Placed: make([]Placed, 0, len(moving))}
 	for _, w := range moving {
 		p := Placed{Name: w.Name, From: w.NodeID}
-		d, err := spread(work, Request{Selector: w.Selector, Needs: w.Needs, Exclude: w.NodeID})
+		d, err := spread(work, Request{Selector: w.Selector, Needs: w.Needs, Exclude: w.NodeID, ImageArchs: w.ImageArchs})
 		if err != nil {
 			p.Unplaced = refusal(d, err)
 			out.Unplaced++

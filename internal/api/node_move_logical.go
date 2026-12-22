@@ -34,11 +34,11 @@ func (e *moveExecutor) nodeArch(ctx context.Context, id string) (string, error) 
 	return normalizeDaemonArch(n.AgentArch), nil
 }
 
-// dataMethod copies a database's volumes only between nodes known to share a CPU type. Its
-// data files are not portable otherwise, so it is dumped or refused; an unknown type is refused.
+// dataMethod copies database files only between nodes known to share a CPU type. A managed
+// database is otherwise dumped or refused, an app holding database files is refused.
 func (e *moveExecutor) dataMethod(ctx context.Context, kind, name, from, to string) (string, error) {
 	if kind != store.NodeMoveKindDatabase {
-		return nodemove.MethodVolumeCopy, nil
+		return e.appDataMethod(ctx, name, from, to)
 	}
 	src, err := e.nodeArch(ctx, from)
 	if err != nil {

@@ -29,6 +29,8 @@ func (rt *Router) registerMultiNodeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/v1/databases/{name}/placement", rt.requireAbilityForResource(AbilityRoot, databaseResourceFromPath, rt.handleSetPlacement(store.NodeMoveKindDatabase)))
 	mux.HandleFunc("GET /api/v1/node-moves", rt.requireAbility(AbilityRoot, rt.handleListNodeMoves))
 	mux.HandleFunc("GET /api/v1/node-moves/{id}", rt.requireAbility(AbilityRoot, rt.handleGetNodeMove))
+	// Cancels a running move before the new copy takes over; the source starts again. 409 once it is too late.
+	mux.HandleFunc("POST /api/v1/node-moves/{id}/cancel", rt.requireAbility(AbilityRoot, rt.handleCancelNodeMove))
 	mux.HandleFunc("GET /api/v1/node-drains/{id}", rt.requireAbility(AbilityRoot, rt.handleGetNodeDrain))
 	mux.HandleFunc("GET /api/v1/nodes/{id}/drains", rt.requireAbility(AbilityRoot, rt.handleListNodeDrains))
 	mux.HandleFunc("GET /api/v1/node-pools", rt.requireAbility(AbilityRoot, rt.handleListNodePools))

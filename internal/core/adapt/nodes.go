@@ -9,14 +9,14 @@ import (
 func PlaceRequest(cands []placement.Candidate, req placement.Request) api.PlaceRequest {
 	// ref: 03ac93f9029c
 	regionWeight, providerWeight := spreadWeight(EnvRegionSpreadWeight), spreadWeight(EnvProviderSpreadWeight)
-	out := api.PlaceRequest{Candidates: make([]api.Candidate, 0, len(cands)), Selector: req.Selector, Exclude: req.Exclude, Prefer: req.Prefer,
+	out := api.PlaceRequest{Candidates: make([]api.Candidate, 0, len(cands)), Selector: req.Selector, Exclude: req.Exclude, Prefer: req.Prefer, ImageArchs: req.ImageArchs,
 		Needs: resToAPI(req.Needs), Peers: req.Peers,
 		Policy: api.PlacePolicy{CPUOvercommitPercent: req.Policy.CPUOvercommitPercent, MemoryOvercommitPercent: req.Policy.MemoryOvercommitPercent,
 			MinFreeDiskPercent: req.Policy.MinFreeDiskPercent, RejectUnknown: req.Policy.RejectUnknown, ScoreMode: req.Policy.ScoreMode,
 			RegionSpreadWeight: &regionWeight, ProviderSpreadWeight: &providerWeight}}
 	for _, c := range cands {
 		ac := api.Candidate{NodeID: c.ID, Labels: c.Labels, Name: c.Name, Schedulable: c.Schedulable, Online: c.Online, RelayOnly: c.RelayOnly,
-			Load: c.Load, Capacity: capToAPI(c.Capacity), Requested: resToAPI(c.Requested), Unreachable: c.Unreachable}
+			Load: c.Load, Capacity: capToAPI(c.Capacity), Requested: resToAPI(c.Requested), Unreachable: c.Unreachable, Arch: c.Arch}
 		for _, w := range c.Workloads {
 			ac.Workloads = append(ac.Workloads, api.LabelSet{Labels: w})
 		}
@@ -47,7 +47,7 @@ func PlaceRequestToDomain(r api.PlaceRequest) ([]placement.Candidate, placement.
 	cands := make([]placement.Candidate, 0, len(r.Candidates))
 	for _, c := range r.Candidates {
 		pc := placement.Candidate{ID: c.NodeID, Name: c.Name, Labels: c.Labels, Schedulable: c.Schedulable, Online: c.Online, RelayOnly: c.RelayOnly,
-			Load: c.Load, Capacity: capToDomain(c.Capacity), Requested: resToDomain(c.Requested), Unreachable: c.Unreachable}
+			Load: c.Load, Capacity: capToDomain(c.Capacity), Requested: resToDomain(c.Requested), Unreachable: c.Unreachable, Arch: c.Arch}
 		for _, w := range c.Workloads {
 			pc.Workloads = append(pc.Workloads, w.Labels)
 		}
@@ -56,7 +56,7 @@ func PlaceRequestToDomain(r api.PlaceRequest) ([]placement.Candidate, placement.
 		}
 		cands = append(cands, pc)
 	}
-	req := placement.Request{Selector: r.Selector, Exclude: r.Exclude, Prefer: r.Prefer, Needs: resToDomain(r.Needs), Peers: r.Peers,
+	req := placement.Request{Selector: r.Selector, Exclude: r.Exclude, Prefer: r.Prefer, Needs: resToDomain(r.Needs), Peers: r.Peers, ImageArchs: r.ImageArchs,
 		Policy: placement.Policy{CPUOvercommitPercent: r.Policy.CPUOvercommitPercent, MemoryOvercommitPercent: r.Policy.MemoryOvercommitPercent,
 			MinFreeDiskPercent: r.Policy.MinFreeDiskPercent, RejectUnknown: r.Policy.RejectUnknown, ScoreMode: r.Policy.ScoreMode}}
 	for _, t := range r.Tolerations {

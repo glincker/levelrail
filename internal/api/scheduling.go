@@ -62,6 +62,10 @@ func (rt *Router) autoPlaceNode(ctx context.Context, preferLocalIngress bool, ne
 		}
 		return "", &d, err
 	}
+	// The control plane host is the fallback, so it must be able to run the image too.
+	if len(req.ImageArchs) > 0 && !placement.RunsOn(rt.placedArch(ctx, ""), req.ImageArchs) {
+		return "", &d, err
+	}
 	return "", nil, nil
 }
 

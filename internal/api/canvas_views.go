@@ -37,7 +37,7 @@ var (
 	canvasViewIDRe     = regexp.MustCompile(`^v_[a-z2-7]{10}$`)
 	canvasViewLayerIDs = map[string]bool{"data": true, "domains": true, "network": true, "jobs": true, "pipelines": true, "hosts": true}
 	canvasViewMapModes = map[string]bool{"edit": true, "locked": true, "wall": true}
-	canvasViewUsage    = map[string]bool{"off": true, "cpu": true, "memory": true}
+	canvasViewUsage    = map[string]bool{"off": true, "cpu": true, "memory": true, "cost": true, "errors": true, "backups": true}
 	canvasViewIDEnc    = base32.StdEncoding.WithPadding(base32.NoPadding)
 )
 

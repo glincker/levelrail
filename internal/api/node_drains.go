@@ -42,7 +42,7 @@ func (rt *Router) drainResource(r *http.Request, d store.NodeDrain) (nodeDrainRe
 		out.Blocked = []store.NodeDrainBlocked{}
 	}
 	for i := len(moves) - 1; i >= 0; i-- {
-		out.Moves = append(out.Moves, toNodeMoveResource(moves[i]))
+		out.Moves = append(out.Moves, rt.moveResource(moves[i]))
 	}
 	in := nodeinsight.DrainInput{Status: d.Status, Blocked: len(d.Blocked), StartedAt: d.StartedAt, UpdatedAt: d.UpdatedAt, StallAfter: rt.drainStallAfter(r.Context())}
 	for _, m := range moves {

@@ -104,6 +104,21 @@ func (rt *Router) handleAppRestoreToNode(w http.ResponseWriter, r *http.Request)
 			continue
 		}
 		item.BackupID = b.ID
+		// The backup is a raw copy of files written on the app's node.
+		docker, known := store.ServiceVolumeDockerName(*svc, logical)
+		if !known {
+			docker = v.Name
+		}
+		why, err := rt.rawCopyRefusal(r.Context(), *svc, docker, svc.NodeID, req.NodeID)
+		if err != nil {
+			rt.internalError(w, "api: app restore-to-node: check volume data failed", err, slog.String("name", appName), slog.String("volume", logical))
+			return
+		}
+		if why != "" {
+			item.Status, item.Reason = restoreItemSkipped, why
+			resp.Items = append(resp.Items, item)
+			continue
+		}
 		if item.NewName, err = defaultVolumeCloneName(appName, logical); err != nil {
 			rt.internalError(w, "api: app restore-to-node: generate volume name failed", err)
 			return

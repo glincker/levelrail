@@ -47,7 +47,7 @@ Mesh failures (disabled, DNS not on 53, and so on) log warnings but never break 
 
 ### Multi-node mesh requirements
 
-The control plane sends `ApplyMesh` and `RotateMeshKey` requests to each enrolled agent, and the agent applies them to its own WireGuard device when started with `APP_MESH_ENABLED=1`. This has been exercised against fakes and a single host with a real TUN device, not between two real hosts, so treat cross-host mesh as lightly proven.
+The control plane sends `ApplyMesh` and `RotateMeshKey` requests to each enrolled agent, and the agent applies them to its own WireGuard device when started with `APP_MESH_ENABLED=1`. This has run between two real servers at different providers (2026-12-21), not with three or more or behind strict NAT, so treat cross-host mesh as lightly proven.
 
 <Steps>
 <Step title="Give every agent the privileges">
@@ -66,6 +66,8 @@ The interface name comes from the brand short name. The agent image carries the 
 
 </Step>
 </Steps>
+
+The agent saves its last peer list and mesh address (never the private key) next to its identity file, and applies them when it restarts, even while the control plane is down. Starting the agent with the mesh off deletes that file. This restore has unit tests only, with no run on a real host yet.
 
 Worker to worker WireGuard endpoints are recorded from where each agent connects, on UDP `51820`, so workers reach each other directly without extra configuration.
 

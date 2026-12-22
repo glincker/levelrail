@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"math"
 	"net/http"
 	"time"
 
@@ -44,6 +45,8 @@ type meshNodeView struct {
 	Name        string `json:"name"`
 	MeshAddress string `json:"mesh_address"`
 	ViewError   string `json:"view_error,omitempty"`
+	// Control plane to server round trip of the status call, not server to server latency.
+	ControlRTTMS *float64 `json:"control_rtt_ms,omitempty"`
 }
 
 type meshConnectivityResource struct {
@@ -76,8 +79,15 @@ func (rt *Router) handleMeshConnectivity(w http.ResponseWriter, r *http.Request)
 	views := make(map[string]network.Status, len(members))
 	out := meshConnectivityResource{Nodes: []meshNodeView{}, Pairs: []meshPairResource{}, CheckedAt: time.Now().UTC()}
 	for _, n := range members {
+		start := time.Now()
 		st, err := rt.meshViewOf(r.Context(), n.ID)
+		took := time.Since(start)
 		v := meshNodeView{ID: n.ID, Name: n.Name, MeshAddress: n.MeshAddress}
+		// The control plane's own view never crosses the network, so it has no round trip.
+		if err == nil && n.ID != rt.localNodeID {
+			ms := math.Round(float64(took.Microseconds())/100) / 10
+			v.ControlRTTMS = &ms
+		}
 		if err != nil {
 			v.ViewError = err.Error()
 		} else {

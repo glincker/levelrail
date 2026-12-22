@@ -5,7 +5,7 @@ description: "Current Levelrail limits by area: release status, multi-node, feat
 "og:url": "https://docs.levelrail.com/known-limits"
 ---
 
-Last updated 2026-11-08 (release/v0.9.5 branch).
+Multi-node section last updated 2026-12-21. Other sections date from 2026-11-08 or the date they name.
 
 Current limits, each with the page it comes from. Labels and evidence change with every release, so check [feature status](feature-status.md) for the latest.
 
@@ -18,8 +18,10 @@ Current limits, each with the page it comes from. Labels and evidence change wit
 
 ## Multi-node
 
-- The join flow is verified across two real Docker daemons, not across a real WAN. Source: [roadmap](roadmap.md), [multi-node](multi-node.md).
-- The WireGuard mesh and cross-host remote transport are unverified outside fakes and local Docker daemons. Source: [roadmap](roadmap.md).
+- Join, mesh, remote apps and database moves have run on two real servers only (2026-12-21). Downtime during moves, drains, failure policies, three or more servers and slow links are not verified. Source: [quickstart](multi-node-quickstart.md#what-has-been-verified).
+- With the mesh inside the agent, stopping the agent takes that node's apps offline through ingress even though their containers keep running. Source: [multi-node](multi-node.md#what-an-offline-node-means-for-its-apps).
+- Failover is off by default: nothing moves when a server dies until you set a policy, and databases are never moved automatically. Source: [multi-node](multi-node.md#failover-is-off-by-default).
+- An app built by Levelrail cannot be moved to a server with a different CPU type. Deploy it from source there instead. Source: [multi-node](multi-node.md#cpu-types).
 - Multi-cloud node onboarding has no run against a real cloud metadata endpoint. Source: [feature status](feature-status.md).
 - Capacity cleanup on a remote node needs an agent that advertises `node_cleanup`. An older agent monitors and blocks only, so upgrade it. Source: [feature status](feature-status.md).
 

@@ -63,8 +63,19 @@ type NodeMoveResource struct {
 	UpdatedAt  string         `json:"updated_at"`
 	FinishedAt string         `json:"finished_at,omitempty"`
 	Method     string         `json:"method,omitempty"`
+	// CancelRequested stays true once someone asked to cancel the move.
+	CancelRequested bool `json:"cancel_requested,omitempty"`
 	// SafetyCopy is a volume still on the target node with the data that was there before the move.
 	SafetyCopy string `json:"safety_copy,omitempty"`
+	// Progress is present only while volume data is being copied.
+	Progress *NodeMoveProgress `json:"progress,omitempty"`
+}
+
+// NodeMoveProgress is how far a volume copy has got. Unknown totals are omitted.
+type NodeMoveProgress struct {
+	BytesCopied int64 `json:"bytes_copied"`
+	TotalBytes  int64 `json:"total_bytes,omitempty"`
+	SecondsLeft int64 `json:"seconds_left,omitempty"`
 }
 
 // statusRunning is the in-flight status of a node move or drain.
@@ -346,6 +357,8 @@ type MeshConnectivityNode struct {
 	Name        string `json:"name"`
 	MeshAddress string `json:"mesh_address"`
 	ViewError   string `json:"view_error,omitempty"`
+	// ControlRTTMS is the control plane to server round trip, nil when unknown.
+	ControlRTTMS *float64 `json:"control_rtt_ms,omitempty"`
 }
 
 // MeshConnectivity mirrors GET /api/v1/mesh/connectivity.

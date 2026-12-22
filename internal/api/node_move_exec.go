@@ -316,7 +316,45 @@ func (e *moveExecutor) CopyVolume(ctx context.Context, fromNodeID, toNodeID, vol
 	if err := dst.EnsureVolume(ctx, volume); err != nil {
 		return fmt.Errorf("create volume on the target: %w", err)
 	}
+	ctx = backup.WithByteCounter(ctx, nodemove.ByteCounter(ctx))
 	return backup.MoveVolume(ctx, &backup.ContainerVolumeArchiver{Runtime: src}, &backup.ContainerVolumeRestorer{Runtime: dst}, volume)
+}
+
+// VolumeSizes reads the sizes the source node's Docker reports, all or nothing.
+func (e *moveExecutor) VolumeSizes(ctx context.Context, nodeID string, volumes []string) (int64, bool) {
+	runtime, err := e.rt.execRuntime(nodeID)
+	if err != nil {
+		return 0, false
+	}
+	var list []docker.NamedVolume
+	switch l := runtime.(type) {
+	case interface {
+		ListNodeVolumes(context.Context) ([]docker.NamedVolume, error)
+	}:
+		list, err = l.ListNodeVolumes(ctx)
+	case interface {
+		ListNamedVolumes(context.Context) ([]docker.NamedVolume, error)
+	}:
+		list, err = l.ListNamedVolumes(ctx)
+	default:
+		return 0, false
+	}
+	if err != nil {
+		return 0, false
+	}
+	sizes := make(map[string]int64, len(list))
+	for _, v := range list {
+		sizes[v.Name] = v.SizeBytes
+	}
+	var total int64
+	for _, name := range volumes {
+		size, ok := sizes[name]
+		if !ok || size < 0 {
+			return 0, false
+		}
+		total += size
+	}
+	return total, true
 }
 
 func (e *moveExecutor) Place(ctx context.Context, kind, name, nodeID string) error {

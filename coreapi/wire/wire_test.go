@@ -13,7 +13,7 @@ import (
 func sampleRequest() api.PlaceRequest {
 	return api.PlaceRequest{
 		Candidates: []api.Candidate{{
-			NodeID: "n1", Name: "a", Labels: map[string]string{"z": "1"}, Schedulable: true, Online: true, Load: 3,
+			NodeID: "n1", Name: "a", Labels: map[string]string{"z": "1"}, Schedulable: true, Online: true, Load: 3, Arch: "arm64",
 			Capacity:  api.PlaceCapacity{CPUMilli: api.PlaceAmount{Value: 4000, Known: true}, DiskFreeBytes: api.PlaceAmount{Value: 9}},
 			Requested: api.PlaceResources{CPUMilli: 1, MemoryBytes: 2, DiskBytes: 3},
 			Taints:    []api.PlaceTaint{{Key: "k", Value: "v", Effect: "NoSchedule"}},
@@ -23,6 +23,7 @@ func sampleRequest() api.PlaceRequest {
 		Needs:       api.PlaceResources{CPUMilli: 100, MemoryBytes: 200},
 		Policy:      api.PlacePolicy{CPUOvercommitPercent: 150, RejectUnknown: true, ScoreMode: "spread"},
 		Peers:       []string{"n2"},
+		ImageArchs:  []string{"arm64", "amd64"},
 		Tolerations: []api.PlaceToleration{{Key: "k", Operator: "Equal", Value: "v", Effect: "NoSchedule"}},
 		Affinity: api.PlaceAffinity{
 			NodeRequired:  []api.PlaceTerm{{Key: "k", Op: "In", Values: []string{"a"}}},

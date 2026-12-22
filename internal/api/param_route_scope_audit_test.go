@@ -833,6 +833,7 @@ var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names 
 	"POST /api/v1/migration/hub/sessions/{id}/apply":                                        "requireAbility, handler checks scope: handleApplyHubSession",
 	"POST /api/v1/migration/hub/sessions/{id}/items/{db}/reveal":                            "requireAbility, handler checks scope: handleHubReveal",
 	"POST /api/v1/migration/takeover/runs/{run}/rollback":                                   "requireAbility, handler checks scope: handleRollbackTakeover",
+	"POST /api/v1/node-moves/{id}/cancel":                                                   "requireAbility, handler checks scope: handleCancelNodeMove (app or database ref)",
 	"POST /api/v1/network-shares/{id}/test":                                                 "requireAbility, handler checks scope: handleTestNetworkShare",
 	"GET /api/v1/node-providers/{provider}/readiness":                                       "requireAbility, handler checks scope: handleGetNodeProviderReadiness",
 	"POST /api/v1/node-providers/{provider}/readiness/prepare":                              "requireAbility, handler checks scope: handlePrepareNodeProviderReadiness",

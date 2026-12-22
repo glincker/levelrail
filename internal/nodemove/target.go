@@ -45,7 +45,7 @@ const (
 	restoredMessage   = "placed back on the source node, waiting for it to run"
 )
 
-var pinnedPrefixes = []string{methodPrefix, pausedPrefix, stalePrefix, createdPrefix, keptPrefix, removedCopyPrefix, restoredMessage}
+var pinnedPrefixes = []string{methodPrefix, pausedPrefix, stalePrefix, createdPrefix, keptPrefix, removedCopyPrefix, restoredMessage, cancelPrefix}
 
 func pinned(s store.NodeMoveStep) bool {
 	// ref: 06d4793bff43
@@ -144,8 +144,10 @@ func (r *Runner) copyVolumes(ctx context.Context, m *store.NodeMove) bool {
 	if err != nil {
 		return r.do(m, err, PhasePlace)
 	}
+	copyCtx, done := r.measure(ctx, m)
+	defer done()
 	for _, v := range m.Volumes {
-		if err := r.exec.CopyVolume(ctx, m.FromNodeID, m.ToNodeID, v); err != nil {
+		if err := r.exec.CopyVolume(copyCtx, m.FromNodeID, m.ToNodeID, v); err != nil {
 			return r.do(m, fmt.Errorf("copy volume %s: %w", v, err), PhasePlace)
 		}
 	}

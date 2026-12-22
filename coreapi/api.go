@@ -325,11 +325,11 @@ type Deciders struct {
 // ref: 38379d7cbbbf
 
 // Decision contract protocol. Minor 1 added evacuation priority, needs and target capacity and
-// the drain order and reasons; minor 2 added the placement spread weights; minor 3 added candidate reachability; minor 4 added the optional canary rollout judge; minor 5 added the optional sleep policy. An older engine omits
+// the drain order and reasons; minor 2 added the placement spread weights; minor 3 added candidate reachability; minor 4 added the optional canary rollout judge; minor 5 added the optional sleep policy; minor 6 added node and image CPU types. An older engine omits
 // or ignores them and callers treat them as absent.
 const (
 	ProtocolMajor = 1
-	ProtocolMinor = 5
+	ProtocolMinor = 6
 )
 
 // ref: 0b0c68ee4839

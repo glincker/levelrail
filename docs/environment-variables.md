@@ -1654,6 +1654,8 @@ The control plane builds images with BuildKit. By default each build starts from
 | `APP_BUILD_CGROUP_ROOT` | `/sys/fs/cgroup` | Where the control plane creates the per-build cgroups that enforce the memory and CPU limits. |
 | `APP_REGISTRY_ALLOW_PRIVATE_NETWORKS` | unset (off) | Registries on private LAN ranges (RFC 1918, `fc00::/7`) work by default when you add or browse a registry credential. Set to `true` to also allow loopback registries. Link-local and cloud metadata addresses are always refused. Control plane. |
 | `APP_PLATFORM_MISMATCH` | `refuse-when-no-emulation` | What a deploy does when the image has no build for the node CPU architecture. `refuse-when-no-emulation` fails the deploy with a clear reason unless the node has qemu binfmt emulation for the image architecture (it then warns that the app runs under emulation and may be slow, and only warns if emulation cannot be checked). `warn` never refuses. `refuse` always refuses. Control plane. |
+| `APP_IMAGE_ARCH_LOOKUP_TIMEOUT` | `3s` | How long placement waits for a registry to say which CPU types an image supports. Asked only when servers have different CPU types; no answer means the image is allowed anywhere. Control plane. |
+| `APP_IMAGE_ARCH_CACHE_TTL` | `15m` | How long that answer, or a failed lookup, is reused. Control plane. |
 | `APP_BUILDKIT_IMAGE` | ``docker.io/moby/buildkit:v0.34.1-rootless`` | BuildKit image the build daemon runs. Control plane. |
 | `APP_BUILDKIT_SNAPSHOTTER` | ``auto`` | Snapshotter the build daemon uses. An unknown value fails startup. Control plane. |
 | `APP_BUILDKIT_GC_KEEP_DURATION` | computed | How long unused build cache is kept before garbage collection. Control plane. |
@@ -1662,6 +1664,15 @@ The control plane builds images with BuildKit. By default each build starts from
 | `APP_BUILDKIT_RESTART_BACKOFF` | computed | First wait before restarting a failed build daemon. Control plane. |
 | `APP_BUILDKIT_RESTART_BACKOFF_MAX` | computed | Longest wait between build daemon restart attempts. Control plane. |
 | `APP_BUILDKIT_UPGRADE_WAIT` | computed | How long an upgrade waits for the build daemon to finish before it is replaced. Control plane. |
+
+## Fleet summary
+
+Both apply to `GET /api/v1/fleet/summary` and `levelrail-cli fleet summary`.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `APP_FLEET_SUMMARY_CHANGE_WINDOW` | `168h` | How far back the recent changes list reaches. A Go duration such as `72h`. Control plane. |
+| `APP_FLEET_SUMMARY_MAX_CHANGES` | `20` | Most recent changes the summary lists. Control plane. |
 
 ## Source cache and git fetches
 

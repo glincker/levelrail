@@ -20,6 +20,8 @@ const (
 	// same name: same file format (network.Key.String()'s base64 form),
 	// same reasoning, different process's disk.
 	meshKeyFilename = "levelrail-agent-mesh.key"
+	// meshStateFilename holds the last applied peers and address, never the private key.
+	meshStateFilename = "levelrail-agent-mesh-state.json"
 )
 
 // meshAgentSetup is the mesh handle run() passes to agent.WithMesh; nil means mesh is off or unavailable here.
@@ -46,10 +48,20 @@ func meshKeyPath() string {
 	return filepath.Join(filepath.Dir(identityFilePath()), meshKeyFilename)
 }
 
+// Beside the identity file, because the saved config is only valid for that node ID.
+func meshStatePath() string {
+	return filepath.Join(filepath.Dir(identityFilePath()), meshStateFilename)
+}
+
 // setupAgentMesh brings up this node's WireGuard device behind a network.LocalSink for nodeID.
 // Nothing in network assumes a control-plane process, so the agent reuses the same LocalSink.
 func setupAgentMesh(ctx context.Context, nodeID string, logger *slog.Logger) (*meshAgentSetup, error) {
+	statePath := meshStatePath()
 	if !meshEnabled(logger) {
+		// Peers can be removed while the mesh is off, so an old peer list must not come back later.
+		if err := os.Remove(statePath); err != nil && !os.IsNotExist(err) {
+			logger.Warn("could not remove the saved mesh config", slog.String("error", err.Error()))
+		}
 		return nil, nil
 	}
 
@@ -76,13 +88,24 @@ func setupAgentMesh(ctx context.Context, nodeID string, logger *slog.Logger) (*m
 	sink, err := network.NewLocalSink(nodeID, device, key,
 		network.WithKeyPersistFunc(func(newKey network.Key) error {
 			return network.PersistKey(keyPath, newKey)
-		}))
+		}),
+		network.WithStateFile(statePath, logger))
 	if err != nil {
 		_ = device.Close()
 		return nil, fmt.Errorf("build local mesh sink: %w", err)
 	}
 
 	logger.Info("mesh networking enabled", slog.String("node_id", nodeID))
+
+	// A bad or foreign file only costs the early start: the control plane pushes the config on connect.
+	restored, err := sink.Restore(ctx)
+	switch {
+	case err != nil:
+		logger.Warn("saved mesh config not used, waiting for the control plane",
+			slog.String("node_id", nodeID), slog.String("error", err.Error()))
+	case restored:
+		logger.Info("mesh restored from the saved config", slog.String("node_id", nodeID))
+	}
 
 	return &meshAgentSetup{
 		sink: sink,

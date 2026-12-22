@@ -17,6 +17,8 @@ type Candidate struct {
 	Workloads   []LabelSet
 	// Unreachable marks a node the control plane has no traffic path to (mesh off, no tunnel).
 	Unreachable bool
+	// Arch is the node's CPU type (amd64, arm64), protocol 1.6; empty means unknown and never blocks.
+	Arch string
 }
 
 // LabelSet is the labels of one workload already on a node.
@@ -91,6 +93,8 @@ type PlaceRequest struct {
 	Peers       []string
 	Tolerations []PlaceToleration
 	Affinity    PlaceAffinity
+	// ImageArchs are the CPU types the image runs on, protocol 1.6; empty means unknown and never blocks.
+	ImageArchs []string
 }
 
 // PlaceDimension is one resource's fit on a node; unknown values carry Known false.

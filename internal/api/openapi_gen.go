@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3167 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3169 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -1966,6 +1966,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/fixes/{id}/apply", Ability: "AbilityRoot", Group: "Other", Handler: "handleApplyFix", Description: "Fixes prune Docker data, write settings and re-verify host state, so AbilityRoot."},
 	{Method: "POST", Path: "/api/v1/fixes/{id}/preview", Ability: "AbilityRead", Group: "Other", Handler: "handlePreviewFix", Description: ""},
 	{Method: "GET", Path: "/api/v1/fleet-audit", Ability: "AbilityRead", Group: "Other", Handler: "handleGetFleetAudit", Description: "Host port map and apps missing limits, probes or a pinned image tag."},
+	{Method: "GET", Path: "/api/v1/fleet/summary", Ability: "AbilityRead", Group: "Other", Handler: "handleFleetSummary", Description: "One view of servers, clouds, health, open risks, monthly cost and recent changes, filtered to the caller."},
 	{Method: "GET", Path: "/api/v1/forgejo-app/callback", Ability: "AbilityRoot", Group: "Other", Handler: "handleGitConnectCallback", Description: "Returns the handler of GET /api/v1/{provider}-app/callback."},
 	{Method: "GET", Path: "/api/v1/forgejo-app/connect", Ability: "AbilityRoot", Group: "Other", Handler: "handleStartGitConnect", Description: "Returns the handler of GET /api/v1/{provider}-app/connect: the redirect into the provider's OAuth2 authorization page for one connection."},
 	{Method: "OPTIONS", Path: "/api/v1/forms/{app}/{name}", Ability: "Public", Group: "Other", Handler: "handleFormPreflight", Description: ""},
@@ -2350,6 +2351,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/node-drains/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetNodeDrain", Description: ""},
 	{Method: "GET", Path: "/api/v1/node-moves", Ability: "AbilityRoot", Group: "Other", Handler: "handleListNodeMoves", Description: ""},
 	{Method: "GET", Path: "/api/v1/node-moves/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetNodeMove", Description: ""},
+	{Method: "POST", Path: "/api/v1/node-moves/{id}/cancel", Ability: "AbilityRoot", Group: "Other", Handler: "handleCancelNodeMove", Description: "Cancels a running move before the new copy takes over; the source starts again. 409 once it is too late."},
 	{Method: "GET", Path: "/api/v1/node-pools", Ability: "AbilityRoot", Group: "Other", Handler: "handleListNodePools", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/node-pools/{name}", Ability: "AbilityRoot", Group: "Other", Handler: "handleDeleteNodePool", Description: ""},
 	{Method: "PUT", Path: "/api/v1/node-pools/{name}", Ability: "AbilityRoot", Group: "Other", Handler: "handleSetNodePool", Description: ""},

@@ -117,6 +117,13 @@ func (rt *Router) handleMoveAppWithVolumes(w http.ResponseWriter, r *http.Reques
 	}
 
 	fromNodeID := existing.NodeID
+	if why, err := rt.rawCopyRefusal(r.Context(), *existing, "", fromNodeID, req.NodeID); err != nil {
+		rt.internalError(w, "api: move app with volumes: check volume data failed", err, slog.String("name", name))
+		return
+	} else if why != "" {
+		writeError(w, http.StatusConflict, why)
+		return
+	}
 	moveID, err := randomAppVolumeMoveID()
 	if err != nil {
 		rt.internalError(w, "api: move app with volumes: generate id failed", err)

@@ -381,6 +381,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runClusters(prog, args[1:], stdout, stderr, lookupEnv)
 	case "service-map":
 		return runServiceMap(prog, args[1:], stdout, stderr, lookupEnv)
+	case "fleet":
+		return runFleet(prog, args[1:], stdout, stderr, lookupEnv)
 	case "nodes":
 		return runNodes(prog, args[1:], stdout, stderr, lookupEnv)
 	case "status":

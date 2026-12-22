@@ -2809,7 +2809,9 @@ type Candidate struct {
 	Taints      []*PlaceTaint          `protobuf:"bytes,10,rep,name=taints,proto3" json:"taints,omitempty"`
 	Workloads   []*LabelSet            `protobuf:"bytes,11,rep,name=workloads,proto3" json:"workloads,omitempty"`
 	// unreachable marks a node the control plane cannot route traffic to; older engines ignore it.
-	Unreachable   bool `protobuf:"varint,12,opt,name=unreachable,proto3" json:"unreachable,omitempty"`
+	Unreachable bool `protobuf:"varint,12,opt,name=unreachable,proto3" json:"unreachable,omitempty"`
+	// arch is the node's CPU type (amd64, arm64), empty when unknown; older engines ignore it.
+	Arch          string `protobuf:"bytes,13,opt,name=arch,proto3" json:"arch,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2926,6 +2928,13 @@ func (x *Candidate) GetUnreachable() bool {
 		return x.Unreachable
 	}
 	return false
+}
+
+func (x *Candidate) GetArch() string {
+	if x != nil {
+		return x.Arch
+	}
+	return ""
 }
 
 type LabelSet struct {
@@ -3614,16 +3623,18 @@ func (x *PlaceAffinity) GetApart() []*PlaceWorkloadTerm {
 }
 
 type PlaceRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Candidates    []*Candidate           `protobuf:"bytes,1,rep,name=candidates,proto3" json:"candidates,omitempty"`
-	Selector      map[string]string      `protobuf:"bytes,2,rep,name=selector,proto3" json:"selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	Exclude       string                 `protobuf:"bytes,3,opt,name=exclude,proto3" json:"exclude,omitempty"`
-	Prefer        string                 `protobuf:"bytes,4,opt,name=prefer,proto3" json:"prefer,omitempty"`
-	Needs         *PlaceResources        `protobuf:"bytes,5,opt,name=needs,proto3" json:"needs,omitempty"`
-	Policy        *PlacePolicy           `protobuf:"bytes,6,opt,name=policy,proto3" json:"policy,omitempty"`
-	Peers         []string               `protobuf:"bytes,7,rep,name=peers,proto3" json:"peers,omitempty"`
-	Tolerations   []*PlaceToleration     `protobuf:"bytes,8,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
-	Affinity      *PlaceAffinity         `protobuf:"bytes,9,opt,name=affinity,proto3" json:"affinity,omitempty"`
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Candidates  []*Candidate           `protobuf:"bytes,1,rep,name=candidates,proto3" json:"candidates,omitempty"`
+	Selector    map[string]string      `protobuf:"bytes,2,rep,name=selector,proto3" json:"selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Exclude     string                 `protobuf:"bytes,3,opt,name=exclude,proto3" json:"exclude,omitempty"`
+	Prefer      string                 `protobuf:"bytes,4,opt,name=prefer,proto3" json:"prefer,omitempty"`
+	Needs       *PlaceResources        `protobuf:"bytes,5,opt,name=needs,proto3" json:"needs,omitempty"`
+	Policy      *PlacePolicy           `protobuf:"bytes,6,opt,name=policy,proto3" json:"policy,omitempty"`
+	Peers       []string               `protobuf:"bytes,7,rep,name=peers,proto3" json:"peers,omitempty"`
+	Tolerations []*PlaceToleration     `protobuf:"bytes,8,rep,name=tolerations,proto3" json:"tolerations,omitempty"`
+	Affinity    *PlaceAffinity         `protobuf:"bytes,9,opt,name=affinity,proto3" json:"affinity,omitempty"`
+	// image_archs are the CPU types the image runs on, empty when unknown; older engines ignore it.
+	ImageArchs    []string `protobuf:"bytes,10,rep,name=image_archs,json=imageArchs,proto3" json:"image_archs,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3717,6 +3728,13 @@ func (x *PlaceRequest) GetTolerations() []*PlaceToleration {
 func (x *PlaceRequest) GetAffinity() *PlaceAffinity {
 	if x != nil {
 		return x.Affinity
+	}
+	return nil
+}
+
+func (x *PlaceRequest) GetImageArchs() []string {
+	if x != nil {
+		return x.ImageArchs
 	}
 	return nil
 }
@@ -4425,7 +4443,7 @@ const file_proto_core_v1_core_proto_rawDesc = "" +
 	"\x10ScaleInCandidate\x12\x17\n" +
 	"\anode_id\x18\x01 \x01(\tR\x06nodeId\x12\x12\n" +
 	"\x04pool\x18\x02 \x01(\tR\x04pool\x12\x16\n" +
-	"\x06reason\x18\x03 \x01(\tR\x06reason\"\xb5\x04\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason\"\xc9\x04\n" +
 	"\tCandidate\x12\x17\n" +
 	"\anode_id\x18\x01 \x01(\tR\x06nodeId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12@\n" +
@@ -4440,7 +4458,8 @@ const file_proto_core_v1_core_proto_rawDesc = "" +
 	"\x06taints\x18\n" +
 	" \x03(\v2\x1d.levelrail.core.v1.PlaceTaintR\x06taints\x129\n" +
 	"\tworkloads\x18\v \x03(\v2\x1b.levelrail.core.v1.LabelSetR\tworkloads\x12 \n" +
-	"\vunreachable\x18\f \x01(\bR\vunreachable\x1a9\n" +
+	"\vunreachable\x18\f \x01(\bR\vunreachable\x12\x12\n" +
+	"\x04arch\x18\r \x01(\tR\x04arch\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x86\x01\n" +
@@ -4498,7 +4517,7 @@ const file_proto_core_v1_core_proto_rawDesc = "" +
 	"\rnode_required\x18\x01 \x03(\v2\x1c.levelrail.core.v1.PlaceTermR\fnodeRequired\x12K\n" +
 	"\x0enode_preferred\x18\x02 \x03(\v2$.levelrail.core.v1.PlaceWeightedTermR\rnodePreferred\x12@\n" +
 	"\btogether\x18\x03 \x03(\v2$.levelrail.core.v1.PlaceWorkloadTermR\btogether\x12:\n" +
-	"\x05apart\x18\x04 \x03(\v2$.levelrail.core.v1.PlaceWorkloadTermR\x05apart\"\x91\x04\n" +
+	"\x05apart\x18\x04 \x03(\v2$.levelrail.core.v1.PlaceWorkloadTermR\x05apart\"\xb2\x04\n" +
 	"\fPlaceRequest\x12<\n" +
 	"\n" +
 	"candidates\x18\x01 \x03(\v2\x1c.levelrail.core.v1.CandidateR\n" +
@@ -4510,7 +4529,10 @@ const file_proto_core_v1_core_proto_rawDesc = "" +
 	"\x06policy\x18\x06 \x01(\v2\x1e.levelrail.core.v1.PlacePolicyR\x06policy\x12\x14\n" +
 	"\x05peers\x18\a \x03(\tR\x05peers\x12D\n" +
 	"\vtolerations\x18\b \x03(\v2\".levelrail.core.v1.PlaceTolerationR\vtolerations\x12<\n" +
-	"\baffinity\x18\t \x01(\v2 .levelrail.core.v1.PlaceAffinityR\baffinity\x1a;\n" +
+	"\baffinity\x18\t \x01(\v2 .levelrail.core.v1.PlaceAffinityR\baffinity\x12\x1f\n" +
+	"\vimage_archs\x18\n" +
+	" \x03(\tR\n" +
+	"imageArchs\x1a;\n" +
 	"\rSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xea\x01\n" +

@@ -85,10 +85,10 @@ func (p *drainPlacer) next(ctx context.Context, claim *gpu.Claim, ref drainRef) 
 		return p.nextGPU(ctx, *claim)
 	}
 	if p.explicit {
-		return p.target, nil
+		return p.target, p.rt.checkImageArch(ctx, ref.kind, ref.name, p.target)
 	}
 	if !p.rt.autoPlacementEnabled {
-		return "", nil
+		return "", p.rt.checkImageArch(ctx, ref.kind, ref.name, "")
 	}
 	if err := p.load(ctx); err != nil {
 		return "", err
@@ -105,7 +105,7 @@ func (p *drainPlacer) next(ctx context.Context, claim *gpu.Claim, ref drainRef) 
 		if errors.Is(err, core.ErrPaused) || d.CapacityBlocked() {
 			return "", err
 		}
-		return "", nil
+		return "", p.rt.checkImageArch(ctx, ref.kind, ref.name, "")
 	}
 	picked := d.NodeID
 	p.pending = func(ctx context.Context) {

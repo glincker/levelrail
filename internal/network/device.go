@@ -117,17 +117,8 @@ func WithShortName(s string) DeviceOption {
 // returned as a *Disabled rather than an error: a node that cannot mesh
 // must still run (see Detect's doc comment for why).
 //
-// A BackendKernel result currently still runs wireguard-go. That is a
-// real, deliberate gap and not an oversight: driving the in-kernel module
-// means creating the interface over netlink (RTM_NEWLINK with a
-// "wireguard" link kind) and configuring it over the wireguard generic
-// netlink family, which is a second, Linux-only implementation of
-// everything in this file plus its own dependency. Detection is built
-// now, per ADR 006, because the decision point and its
-// reasoning are what a later change needs in place; the second backend
-// itself is worth landing on its own, against a real Linux node, rather
-// than written blind here. Status reports the backend actually in use,
-// so this never claims otherwise.
+// A BackendKernel result still runs wireguard-go: there is no kernel driver
+// yet (ADR 006). Status therefore reports userspace, the backend in use.
 func NewDevice(ctx context.Context, probe Probe, opts ...DeviceOption) (Mesh, error) {
 	o := deviceOptions{
 		logger:    slog.Default(),
@@ -154,7 +145,8 @@ func NewDevice(ctx context.Context, probe Probe, opts ...DeviceOption) (Mesh, er
 
 	o.logger.Info("bringing up mesh device",
 		slog.String("interface", iface),
-		slog.String("backend", string(detected.Backend)),
+		slog.String("backend", string(BackendUserspace)),
+		slog.String("detected", string(detected.Backend)),
 		slog.String("reason", detected.Reason))
 
 	t, err := o.newTUN(iface, o.mtu)
@@ -170,7 +162,7 @@ func NewDevice(ctx context.Context, probe Probe, opts ...DeviceOption) (Mesh, er
 	}
 
 	d := &Device{
-		backend: detected.Backend,
+		backend: BackendUserspace,
 		iface:   iface,
 		logger:  o.logger,
 		link:    o.link,
