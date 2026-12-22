@@ -257,6 +257,9 @@
       "team": "チーム:",
       "noTeam": "なし",
       "appSettings": "アプリの設定"
+    },
+    "hud": {
+      "menu": "キャンバスメニュー"
     }
   },
   "wall": {
@@ -432,5 +435,126 @@
     "reviewLabel": "テンプレートの確認",
     "reviewTitle_one": "{{name}}: {{count}} 件のサービス",
     "reviewTitle_other": "{{name}}: {{count}} 件のサービス"
+  },
+  "zones": {
+    "viewLabel": "キャンバス表示",
+    "viewMap": "マップ",
+    "viewServers": "サーバー",
+    "thisServer": "このサーバー",
+    "controlPlane": "コントロールプレーン",
+    "gpus": "GPU: {{total}}",
+    "health": {
+      "healthy": "正常",
+      "attention": "要確認",
+      "cordoned": "隔離中",
+      "offline": "オフライン",
+      "pending": "保留中",
+      "unknown": "不明"
+    },
+    "reserved": {
+      "cpu": "予約済み CPU",
+      "memory": "予約済みメモリ"
+    },
+    "dropHere": "アプリまたはデータベースをここにドロップ",
+    "empty": "このプロジェクトのものはここで動いていません",
+    "moveNamed": "{{name}} を別のサーバーに移動",
+    "moveToServer": "サーバーに移動",
+    "otherProjects": "他のプロジェクト: {{total}}",
+    "links": "メッシュ接続",
+    "link": {
+      "ok": "{{name}}: 接続中",
+      "degraded": "{{name}}: 低下",
+      "down": "{{name}}: 切断",
+      "unknown": "{{name}}: 不明"
+    },
+    "whatIf": "停止したらどうなる?",
+    "loading": "サーバーを読み込み中...",
+    "loadError": "サーバー表示を読み込めませんでした: {{reason}}",
+    "stats": {
+      "servers": "サーバー",
+      "clouds": "クラウド",
+      "regions": "リージョン",
+      "workloads": "ワークロード"
+    },
+    "risk": {
+      "replicas_one_zone": "{{name}} のレプリカ {{replicas}} 個がすべて 1 つのゾーンにあります。",
+      "replicas_one_provider": "{{name}} のレプリカ {{replicas}} 個がすべて 1 つのプロバイダーにあります。",
+      "noBackups": "{{name}} にバックアップがありません",
+      "backupFailing": "{{name}} のバックアップが失敗しています",
+      "workload": "{{name}} は対応が必要です",
+      "server": "{{name}} は正常ではありません",
+      "disk": "{{name}}: ディスク使用率 {{percent}}%",
+      "memory": "{{name}}: メモリ使用率 {{percent}}%"
+    },
+    "unlabeledCloud": "自己管理",
+    "singleServer": "すべて1台のサーバーで動作しています。2台目を追加すると、アプリやデータベースを移動できます。",
+    "addServer": "サーバーを追加",
+    "move": {
+      "from": "移動元: {{name}}。",
+      "checking": "移動できるか確認しています...",
+      "noCheck": "移動を確認できませんでした: {{reason}}",
+      "cannot": "そこには移動できません。",
+      "retryable": "自然に解消する場合があります。少ししてから再確認してください。",
+      "again": "再確認",
+      "offline": "データの移動中はオフラインになります。",
+      "online": "オンラインのままです。古いコピーを停止する前に新しいコピーを確認します。",
+      "data": {
+        "volume_copy": "保存データを新しいサーバーにコピーします。",
+        "logical_dump_restore": "データをエクスポートし、新しいサーバーの新しいコピーに読み込みます。"
+      },
+      "image_stream": {
+        "app": "このアプリはここでビルドされたため、新しいサーバーへ送ります。",
+        "database": "データベースソフトウェアを新しいサーバーへ送ります。"
+      },
+      "image_pull": {
+        "app": "新しいサーバーが先にアプリをダウンロードします。",
+        "database": "新しいサーバーが先にデータベースソフトウェアをダウンロードします。"
+      },
+      "size": "コピーするデータ: 約{{size}}。",
+      "sizeUnknown": "データ量はまだ分かりません。"
+    },
+    "failure": {
+      "title": "{{name}} が停止したら?",
+      "subtitle": "試行のみです。何も移動しません。",
+      "running": "シミュレーション中...",
+      "summary": "影響を受ける数: {{displaced}}。行き先がない数: {{unplaced}}。",
+      "stays": "移動できません: {{reason}}",
+      "movesTo": "{{name}} に移動します",
+      "close": "閉じる"
+    },
+    "headline": {
+      "ok": "すべて正常です",
+      "attention": "リスクのある項目: {{total}}",
+      "risks": "対応が必要な項目"
+    },
+    "meter": {
+      "cpu": "CPU",
+      "memory": "メモリ",
+      "disk": "ディスク",
+      "of": "{{total}} 中 {{used}}"
+    },
+    "serverCount": "サーバー: {{total}}",
+    "addHint": "アプリをより多くのクラウドとリージョンに分散できます。",
+    "stage": "サーバーキャンバス。ドラッグで移動します。",
+    "zoom": {
+      "in": "拡大",
+      "out": "縮小",
+      "fit": "画面に合わせる"
+    },
+    "drag": {
+      "checking": "確認中...",
+      "accepts": "ここに移動できます",
+      "refuses": "ここには移動できません",
+      "unknown": "確認できません"
+    },
+    "open": "開く",
+    "openNamed": "{{name}}を開く",
+    "moveShort": "移動",
+    "action": {
+      "setUpBackups": "バックアップを設定",
+      "fixBackups": "バックアップを修正",
+      "freeSpace": "空き容量を増やす",
+      "open": "表示"
+    }
   }
 }

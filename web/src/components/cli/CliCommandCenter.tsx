@@ -13,19 +13,17 @@ import {
   type TerminalLine,
 } from '@/components/ui/terminal-block'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import {
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
 import { useBrand } from '../../hooks/useBrand'
 import { useCliPairing, formatLeft } from '../../hooks/useCliPairing'
 import { cliOrigin, type CliStatus } from '../../lib/cliConnection'
-import { CLI_INSTALL_COMMAND } from '../../lib/cliInstall'
 import { useAppListOptional } from '../../queries/apps'
-import { CLI_INSTALL_COMMAND_WINDOWS, detectCliPlatform } from './cliPlatform'
+import { defaultInstallOS, installCommand } from './cliPlatform'
+import { CliInstallPicker } from './CliInstallPicker'
+import { ModalFooter } from '@/components/ui/modal-shell'
+import { platformFromParts } from '../../lib/clientPlatform'
+import { PlatformLine, PlatformMark } from '../PlatformMark'
 import { formatAbsoluteTime, formatRelativeTime } from '../../lib/relativeTime'
 import { myCredentialsKey, useCliTokenRows } from '../../queries/myCredentials'
 import { useRevokeToken } from '../../queries/tokens'
@@ -91,6 +89,11 @@ function CliCard({
   const { t } = useTranslation('signIn', { useSuspense: false })
   const origin = cliOrigin(tok.name)
   const expired = status === 'expired'
+  const platform = platformFromParts(
+    tok.client_os,
+    tok.client_arch,
+    tok.client_version,
+  )
   return (
     <li
       className={cn(
@@ -99,7 +102,11 @@ function CliCard({
       )}
     >
       <div className="flex min-w-0 items-start gap-2">
-        <TerminalGlassIcon aria-hidden="true" className="size-8 shrink-0" />
+        {platform.os === 'unknown' ? (
+          <TerminalGlassIcon aria-hidden="true" className="size-8 shrink-0" />
+        ) : (
+          <PlatformMark os={platform.os} className="size-8" />
+        )}
         <div className="min-w-0 flex-1">
           <TruncatedText
             as="p"
@@ -114,6 +121,12 @@ function CliCard({
             {t(`cliModal.manage.status.${status}`)}
             {origin ? ` · ${t(`cliModal.manage.origin.${origin}`)}` : ''}
           </p>
+          {platform.os === 'unknown' ? null : (
+            <PlatformLine
+              platform={platform}
+              className="text-xs text-muted-foreground"
+            />
+          )}
         </div>
         {latest ? (
           <Badge variant="success">{t('cliModal.summary.mostRecent')}</Badge>
@@ -211,31 +224,6 @@ function Step({
   )
 }
 
-function InstallBlock({ windows }: { windows: boolean }) {
-  const { t } = useTranslation('signIn', { useSuspense: false })
-  return (
-    <TerminalBlock
-      label={t('cliModal.install.label')}
-      prompt={windows ? '>' : '$'}
-      lines={[
-        {
-          kind: 'comment',
-          text: t(
-            windows
-              ? 'cliModal.install.commentWindows'
-              : 'cliModal.install.comment',
-          ),
-        },
-        { kind: 'command', text: installCommand(windows) },
-      ]}
-    />
-  )
-}
-
-function installCommand(windows: boolean): string {
-  return windows ? CLI_INSTALL_COMMAND_WINDOWS : CLI_INSTALL_COMMAND
-}
-
 function ConnectBlock({ p }: { p: Pairing }) {
   const { t } = useTranslation('signIn', { useSuspense: false })
   const lines: TerminalLine[] = p.live
@@ -319,7 +307,7 @@ export default function CliCommandCenter({
   const [target, setTarget] = useState<TokenResource | null>(null)
   const [rotateTarget, setRotateTarget] = useState<TokenResource | null>(null)
   const [setupOpen, setSetupOpen] = useState<boolean | null>(null)
-  const windows = useMemo(() => detectCliPlatform() === 'windows', [])
+  const [installOS, setInstallOS] = useState(defaultInstallOS)
 
   const connected = (rows ?? []).filter((r) => r.status !== 'expired').length
   const hasRows = (rows?.length ?? 0) > 0
@@ -342,7 +330,7 @@ export default function CliCommandCenter({
     t(`cliModal.commands.${key}`),
   )
   const allText = [
-    installCommand(windows),
+    installCommand(installOS),
     ...(p.live ? [p.command] : []),
     ...tryText.filter((l) => l.kind === 'command').map((l) => l.text),
   ].join('\n')
@@ -364,7 +352,7 @@ export default function CliCommandCenter({
           connected > 0 ? 'cliModal.step.done' : 'cliModal.step.installUnknown',
         )}
       >
-        <InstallBlock windows={windows} />
+        <CliInstallPicker selected={installOS} onSelect={setInstallOS} />
         <p className="text-xs text-muted-foreground">
           {t('cliModal.install.alias')}
         </p>
@@ -448,24 +436,6 @@ export default function CliCommandCenter({
 
   return (
     <div className="min-w-0 space-y-4">
-      <DialogHeader>
-        <div className="flex flex-wrap items-center gap-2 pr-8">
-          <TerminalGlassIcon aria-hidden="true" className="size-6" />
-          <DialogTitle>{t('cliModal.title')}</DialogTitle>
-          <Badge
-            data-testid="cli-status-chip"
-            variant={connected > 0 ? 'success' : 'muted'}
-          >
-            {isPending
-              ? t('cliModal.status.loading')
-              : connected > 0
-                ? t('cliModal.status.connected', { count: connected })
-                : t('cliModal.status.none')}
-          </Badge>
-        </div>
-        <DialogDescription>{t('cliModal.subtitle')}</DialogDescription>
-      </DialogHeader>
-
       {connected > 0 ? (
         <Tabs
           value={showSetup ? 'setup' : 'clis'}
@@ -498,13 +468,28 @@ export default function CliCommandCenter({
         </>
       )}
 
-      <Link
-        to="/settings/cli-access"
-        onClick={onFullPage}
-        className="inline-block rounded-sm text-sm text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      <ModalFooter
+        status={
+          <Badge
+            data-testid="cli-status-chip"
+            variant={connected > 0 ? 'success' : 'muted'}
+          >
+            {isPending
+              ? t('cliModal.status.loading')
+              : connected > 0
+                ? t('cliModal.status.connected', { count: connected })
+                : t('cliModal.status.none')}
+          </Badge>
+        }
       >
-        {t('cliModal.manage.fullPage')}
-      </Link>
+        <Link
+          to="/settings/cli-access"
+          onClick={onFullPage}
+          className="inline-block rounded-sm text-sm text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          {t('cliModal.manage.fullPage')}
+        </Link>
+      </ModalFooter>
 
       {rotateTarget ? (
         <RotateCliTokenDialog

@@ -36,11 +36,32 @@ export interface NodeMove {
   status: NodeMoveStatus
   error?: string
   drain_id?: string
+  // Only on the start response: how stateful data is carried.
+  method?: 'volume_copy' | 'logical_dump_restore'
   steps: NodeMoveStep[]
   started_at: string
   updated_at: string
   finished_at?: string
 }
+
+// Dry run of a move; method and image_transfer are absent when refused.
+export interface MovePreview {
+  kind: NodeMoveKind
+  resource: string
+  from_node_id: string
+  to_node_id: string
+  stateful: boolean
+  volumes: string[]
+  method?: 'volume_copy' | 'logical_dump_restore' | ImageTransfer
+  image_transfer?: ImageTransfer
+  downtime: boolean
+  data_size_bytes?: number
+  allowed: boolean
+  refusal?: string
+  retryable?: boolean
+}
+
+export type ImageTransfer = 'image_stream' | 'image_pull' | 'none'
 
 export interface NodeDrainPlanItem {
   kind: string

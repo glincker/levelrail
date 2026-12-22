@@ -8,6 +8,10 @@ vi.mock('@/i18n/untypedNamespaceT', () => ({
   useUntypedNamespaceT: () => (key: string) => key,
 }))
 vi.mock('../topology/InfraCanvas', () => ({ InfraCanvas: () => null }))
+vi.mock('@tanstack/react-query', async (original) => ({
+  ...(await original<typeof import('@tanstack/react-query')>()),
+  useQuery: () => ({ data: undefined }),
+}))
 vi.mock('../../queries/projectServices', () => ({
   useProjectServices: () => ({
     isSuccess: true,

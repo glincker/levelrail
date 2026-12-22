@@ -1,6 +1,15 @@
 // DEV only: bottom-left handle that opens scenario, viewport, locale, theme, motion, density and debugger controls.
-import { useEffect, useId, useState, type ReactNode } from 'react'
+import {
+  useEffect,
+  useId,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react'
+import { createPortal } from 'react-dom'
 import { SettingsGlassIcon, XGlassIcon } from '@thesvg/ui-react'
+import { NativeSelect } from '../../components/ui/native-select'
+import { Switch } from '../../components/ui/switch'
 import { SCENARIO_NAMES, type ScenarioName } from '../fixtures/scenarios'
 import {
   PREFS_KEY,
@@ -30,8 +39,7 @@ interface Props {
 }
 
 const LOCALES = [...SUPPORTED_LANGUAGES, PSEUDO_LOCALE]
-const SELECT_CLASS =
-  'h-7 rounded-md border border-border bg-background px-1.5 text-xs text-foreground'
+const SELECT_CLASS = 'h-8 w-36 text-xs'
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   const id = useId()
@@ -46,6 +54,14 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
     </div>
   )
 }
+
+// The canvas dock offers a slot, so the handle never sits on top of it.
+function watchDom(onChange: () => void) {
+  const mo = new MutationObserver(onChange)
+  mo.observe(document.body, { childList: true, subtree: true })
+  return () => mo.disconnect()
+}
+const dockSlot = () => document.querySelector('[data-dev-slot]')
 
 export function DevToolbar({
   scenario,
@@ -77,20 +93,29 @@ export function DevToolbar({
   }
   const shown = prefs.debugger ? scan : null
   const tall = shown !== null && shown.screens > 1.01
+  const slot = useSyncExternalStore(watchDom, dockSlot)
 
-  return (
+  const toolbar = (
     <div
       data-lr-dev
-      className="fixed bottom-3 left-3 z-[2147483000] flex flex-col items-start gap-2"
+      className={
+        slot
+          ? 'flex items-center'
+          : 'fixed bottom-3 left-1/2 z-[2147483000] flex -translate-x-1/2 flex-col items-center gap-2'
+      }
     >
       {open && (
         <div
           role="dialog"
           aria-label={'Dev scenario toolkit'}
-          className="flex w-64 flex-col gap-2 rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-lg"
+          className={`menu-surface flex w-72 flex-col gap-2 rounded-2xl p-3 text-popover-foreground ${
+            slot
+              ? 'fixed bottom-16 left-3 z-[2147483000] md:bottom-3 md:left-20'
+              : ''
+          }`}
         >
           <Row label={'Scenario'}>
-            <select
+            <NativeSelect
               className={SELECT_CLASS}
               value={scenario ?? 'off'}
               onChange={(e) =>
@@ -103,10 +128,10 @@ export function DevToolbar({
                   {s}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </Row>
           <Row label={'Width'}>
-            <select
+            <NativeSelect
               className={SELECT_CLASS}
               value={prefs.viewport}
               onChange={(e) =>
@@ -119,10 +144,10 @@ export function DevToolbar({
                   {w}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </Row>
           <Row label={'Locale'}>
-            <select
+            <NativeSelect
               className={SELECT_CLASS}
               value={locale}
               onChange={(e) => changeLocale(e.target.value)}
@@ -132,10 +157,10 @@ export function DevToolbar({
                   {l === PSEUDO_LOCALE ? `${l} (pseudo)` : l}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </Row>
           <Row label={'Theme'}>
-            <select
+            <NativeSelect
               className={SELECT_CLASS}
               value={theme}
               onChange={(e) => {
@@ -147,10 +172,10 @@ export function DevToolbar({
               <option value="light">light</option>
               <option value="dark">dark</option>
               <option value="oled">{'OLED'}</option>
-            </select>
+            </NativeSelect>
           </Row>
           <Row label={'Density'}>
-            <select
+            <NativeSelect
               className={SELECT_CLASS}
               value={density}
               onChange={(e) => {
@@ -161,23 +186,25 @@ export function DevToolbar({
             >
               <option value="compact">compact</option>
               <option value="comfortable">comfortable</option>
-            </select>
+            </NativeSelect>
           </Row>
           <Row label={'Reduced motion'}>
-            <input
-              type="checkbox"
+            <Switch
+              size="sm"
+              aria-label="Reduced motion"
               checked={reduced}
-              onChange={(e) => {
-                applyMotion(e.target.checked)
-                setReduced(e.target.checked)
+              onCheckedChange={(on) => {
+                applyMotion(on)
+                setReduced(on)
               }}
             />
           </Row>
           <Row label={'Overflow debugger'}>
-            <input
-              type="checkbox"
+            <Switch
+              size="sm"
+              aria-label="Overflow debugger"
               checked={prefs.debugger}
-              onChange={(e) => update({ debugger: e.target.checked })}
+              onCheckedChange={(on) => update({ debugger: on })}
             />
           </Row>
           {shown && (
@@ -186,7 +213,10 @@ export function DevToolbar({
               {shown.sparse}
             </p>
           )}
-          <a className="text-xs text-primary underline" href="/dev/design">
+          <a
+            className="rounded-md text-xs text-(--glinr-accent-solid) underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+            href="/dev/design"
+          >
             Open /dev/design
           </a>
         </div>
@@ -197,7 +227,7 @@ export function DevToolbar({
           aria-label={open ? 'Close dev toolkit' : 'Open dev toolkit'}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
-          className="flex size-7 max-sm:size-8 items-center justify-center rounded-full border border-border bg-popover text-muted-foreground opacity-70 shadow-sm hover:opacity-100 focus-visible:opacity-100"
+          className="flex size-7 max-sm:size-8 items-center justify-center rounded-full border border-border bg-popover text-muted-foreground opacity-70 shadow-sm hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring"
         >
           {open ? (
             <XGlassIcon className="size-3.5" />
@@ -221,4 +251,5 @@ export function DevToolbar({
       </div>
     </div>
   )
+  return slot ? createPortal(toolbar, slot) : toolbar
 }

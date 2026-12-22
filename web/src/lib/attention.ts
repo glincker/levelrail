@@ -231,7 +231,8 @@ export function buildAttentionItems({
         id: doctorSilenceKeys(check)[0],
         legacyIds: doctorSilenceKeys(check).slice(1),
         severity: check.status === 'fail' ? 'critical' : 'warning',
-        title: check.name,
+        title:
+          check.status === 'fail' ? `Failed check: ${check.name}` : check.name,
         detail: check.message,
         target: { kind: 'system' },
         class:

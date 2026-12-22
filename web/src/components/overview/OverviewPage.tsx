@@ -373,6 +373,10 @@ export function OverviewPage({
             attempts={attempts}
             appDown={appIsDown(conditions, serverOutcome)}
           />
+          {/* In the column, not below the grid, so the tall side column leaves no gap. */}
+          {main.map((id) => (
+            <Fragment key={id}>{sections[id]}</Fragment>
+          ))}
         </div>
         <div className="min-w-0 space-y-3 @2xl:sticky @2xl:top-4 @2xl:max-h-[calc(100dvh-2rem)] @2xl:overflow-y-auto">
           {preview}
@@ -382,9 +386,6 @@ export function OverviewPage({
           </Suspense>
         </div>
       </div>
-      {main.map((id) => (
-        <Fragment key={id}>{sections[id]}</Fragment>
-      ))}
       {sheet}
     </div>
   )

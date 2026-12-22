@@ -4,6 +4,9 @@ import { ApiError } from '@/lib/apiError'
 import { FleetTrafficWidget } from './FleetTrafficWidget'
 import { renderWidget } from './testKit'
 
+vi.mock('@tanstack/react-router', async () =>
+  (await import('./testKit')).routerMock(),
+)
 const state = vi.hoisted(() => ({ q: {} }))
 vi.mock('@/queries/appsMetrics', () => ({ useAppsMetrics: () => state.q }))
 

@@ -1,9 +1,13 @@
+import { useContext } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ChevronRightGlassIcon, HouseGlassIcon } from '@thesvg/ui-react'
 import { useProjectListOptional } from '../queries/projects'
 import { useOrganizationListOptional } from '../queries/organizations'
 import { useEnvironmentListOptional } from '../queries/environments'
+import { cn } from '@/lib/utils'
+import { BreadcrumbSlotContext } from './shell/breadcrumbSlot'
 
 interface BreadcrumbsProps {
   // Set directly on the organization detail route itself, where there is
@@ -44,6 +48,7 @@ export function Breadcrumbs({
   page,
 }: BreadcrumbsProps) {
   const { t } = useTranslation()
+  const slot = useContext(BreadcrumbSlotContext)
   const projectList = useProjectListOptional()
   const project = projectId
     ? projectList.data?.find((p) => p.id === projectId)
@@ -66,10 +71,18 @@ export function Breadcrumbs({
   const hasAfterEnvironment = Boolean(appName) || Boolean(page)
   const hasAfterApp = Boolean(page)
 
-  return (
+  if (slot?.hidden) return null
+
+  const trail = (
     <nav
       aria-label={t('shell.breadcrumb.label')}
-      className="flex flex-wrap items-center gap-1.5 text-xs"
+      className={cn(
+        'flex items-center gap-1.5',
+        // In the header: one line, and only the last two levels on a phone.
+        slot
+          ? 'min-w-0 overflow-hidden whitespace-nowrap p-1 text-sm max-sm:gap-1 max-sm:[&>*:nth-last-child(n+4)]:hidden [&>a]:truncate [&>span]:truncate'
+          : 'flex-wrap text-xs',
+      )}
     >
       <Link
         to="/"
@@ -116,7 +129,9 @@ export function Breadcrumbs({
       {projectId ? (
         <>
           <Separator />
-          {hasAfterProject ? (
+          {slot ? (
+            slot.renderProject(projectId)
+          ) : hasAfterProject ? (
             <Link
               to="/projects/$id"
               params={{ id: projectId }}
@@ -189,4 +204,6 @@ export function Breadcrumbs({
       ) : null}
     </nav>
   )
+  if (!slot) return trail
+  return slot.element ? createPortal(trail, slot.element) : null
 }

@@ -40,7 +40,7 @@ export interface ShellNotification {
 // the attention feed only contributes the rest.
 const OWN_SOURCE_PREFIXES = ['deploy:', 'approval:']
 
-function hrefForTarget(target: AttentionItem['target']): string {
+export function hrefForTarget(target: AttentionItem['target']): string {
   switch (target.kind) {
     case 'app':
       return `/apps/${target.name}`

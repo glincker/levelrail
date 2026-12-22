@@ -48,6 +48,8 @@ function VirtualEntries({
     count: entries.length,
     getScrollElement: () => scrollRef.current,
     estimateSize: () => ROW_HEIGHT,
+    // Rows with a description are taller than headers, so each one is measured.
+    measureElement: (el) => (el as HTMLElement).offsetHeight || ROW_HEIGHT,
     overscan: 8,
     initialRect: { width: 480, height: LIST_HEIGHT },
   })
@@ -66,6 +68,8 @@ function VirtualEntries({
         return (
           <div
             key={entry.key}
+            ref={virtualizer.measureElement}
+            data-index={row.index}
             className="absolute top-0 start-0 w-full"
             style={{ transform: `translateY(${row.start}px)` }}
           >

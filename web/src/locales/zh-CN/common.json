@@ -1935,5 +1935,26 @@
     "disconnect": "仍然断开",
     "delete": "仍然删除",
     "disconnectTitle": "{{name}} 仍在使用中"
+  },
+  "platform": {
+    "os": {
+      "mac": "Mac",
+      "windows": "Windows",
+      "linux": "Linux",
+      "ios": "iPhone 或 iPad",
+      "android": "Android",
+      "unknown": "未知设备"
+    },
+    "arch": {
+      "appleSilicon": "Apple 芯片",
+      "intel": "Intel",
+      "x64": "x64",
+      "arm64": "ARM64",
+      "arm": "ARM",
+      "x86": "x86"
+    },
+    "line": "{{os}}，{{arch}}",
+    "cliVersion": "CLI {{version}}",
+    "choose": "选择您的电脑"
   }
 }

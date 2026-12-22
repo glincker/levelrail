@@ -58,6 +58,7 @@ export function CanvasDock() {
   return (
     <nav
       aria-label={t('shell.dock.label')}
+      data-hud-slot="left-rail"
       className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-border bg-card px-2 py-1.5 md:inset-x-auto md:bottom-4 md:left-4 md:flex-col md:justify-start md:gap-1 md:rounded-xl md:border md:p-1.5 md:shadow-lg"
     >
       {ENTRIES.map(({ key, to, prefix, icon: Icon }) => {
@@ -101,6 +102,8 @@ export function CanvasDock() {
         </TooltipTrigger>
         <TooltipContent side="right">{t('shell.dock.classic')}</TooltipContent>
       </Tooltip>
+      {/* The dev toolkit button lands here in development builds. */}
+      <div data-dev-slot="" className="contents" />
     </nav>
   )
 }

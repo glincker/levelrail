@@ -128,6 +128,7 @@ function InfraCanvasEdgesBase({
   return (
     <svg
       ref={svgRef}
+      data-unfold-edges=""
       className="pointer-events-none absolute left-0 top-0 overflow-visible"
       width="1"
       height="1"

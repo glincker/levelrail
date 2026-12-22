@@ -2,14 +2,10 @@ import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
+import { PlatformMark } from '../PlatformMark'
+import { usePlatformText } from '../usePlatformText'
+import { platformFromUserAgent } from '../../lib/clientPlatform'
 import { toast } from '@/components/ui/toast'
 import {
   msUntilExpiry,
@@ -41,14 +37,55 @@ export function DeviceLoginConfirmDialog({
   const remaining = msUntilExpiry(request, now)
   const expired = remaining <= 0
   const name = requesterLabel(request) || t('deviceLogin.unknownDevice')
+  const platformText = usePlatformText()
+  const platform = platformFromUserAgent(request.user_agent)
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{t('deviceLogin.confirmTitle')}</DialogTitle>
-          <DialogDescription>{t('deviceLogin.confirmBody')}</DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={onOpenChange}
+      size="sm"
+      logo={<PlatformMark os={platform.os} className="size-8" />}
+      title={t('deviceLogin.confirmTitle')}
+      subtitle={t('deviceLogin.confirmBody')}
+      footer={
+        <>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              onOpenChange(false)
+            }}
+          >
+            {t('deviceLogin.cancel')}
+          </Button>
+          <Button
+            type="button"
+            disabled={expired || approve.isPending}
+            onClick={() => {
+              approve.mutate(request.user_code, {
+                onSuccess: () => {
+                  toast.add({
+                    title: t('deviceLogin.approved', { name }),
+                    type: 'success',
+                  })
+                  onOpenChange(false)
+                },
+                onError: (error) => {
+                  toast.add({ title: error.message, type: 'error' })
+                },
+              })
+            }}
+          >
+            {t('deviceLogin.confirmApprove')}
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-3">
+        <p className="text-center text-sm font-medium">
+          {platformText(platform)}
+        </p>
         <div className="rounded-lg border border-border bg-muted/50 p-4 text-center">
           <p className="text-xs text-muted-foreground">
             {t('deviceLogin.codeLabel')}
@@ -111,38 +148,7 @@ export function DeviceLoginConfirmDialog({
         <p className="text-xs text-muted-foreground">
           {t('deviceLogin.agentHint')}
         </p>
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              onOpenChange(false)
-            }}
-          >
-            {t('deviceLogin.cancel')}
-          </Button>
-          <Button
-            type="button"
-            disabled={expired || approve.isPending}
-            onClick={() => {
-              approve.mutate(request.user_code, {
-                onSuccess: () => {
-                  toast.add({
-                    title: t('deviceLogin.approved', { name }),
-                    type: 'success',
-                  })
-                  onOpenChange(false)
-                },
-                onError: (error) => {
-                  toast.add({ title: error.message, type: 'error' })
-                },
-              })
-            }}
-          >
-            {t('deviceLogin.confirmApprove')}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

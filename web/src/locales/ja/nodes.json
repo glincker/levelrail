@@ -364,7 +364,9 @@
     "emptyDescription": "すべてが、コントロールプレーンをホストしているマシンで動作しています。サーバーを追加すると、アプリとデータベースをマシン間で分散したり、ビルドを本番から切り離したり、このマシンのサイズを変えずに容量を追加したりできます。",
     "icon": "サーバー",
     "addServer": "サーバーを追加",
-    "addAnother": "別のサーバーを追加"
+    "addAnother": "別のサーバーを追加",
+    "thisMachine": "このマシン",
+    "agentBuiltIn": "内蔵"
   },
   "status": {
     "pending": "保留中",
@@ -1083,7 +1085,22 @@
     "emptyHelper": "ノート PC や余っているマシンを追加",
     "addAnother": "別のビルダーを追加",
     "noBuildYet": "ビルドはまだありません",
-    "loadFailed": "ビルダーを読み込めませんでした。"
+    "loadFailed": "ビルダーを読み込めませんでした。",
+    "addMachine": "ビルドマシンを追加",
+    "addMachineHint": "ビルドがこのサーバーから分離され、デプロイは速いままです。",
+    "local": {
+      "cores_one": "{{count}} コア",
+      "cores_other": "{{count}} コア",
+      "lastBuild": "前回のビルド {{when}}: {{app}}",
+      "noBuild": "ビルドはまだありません",
+      "status": {
+        "ready": "準備完了",
+        "busy": "ビルド中",
+        "pressure": "高負荷",
+        "draining": "ドレイン中",
+        "offline": "オフライン"
+      }
+    }
   },
   "installAgent": {
     "title": "別のマシンでビルドとアプリを実行する",
@@ -1448,5 +1465,17 @@
   "companion": {
     "title": "サーバーをさらに接続",
     "label": "サーバーを接続する方法"
+  },
+  "localHost": {
+    "description": "Levelrail 本体が動作しているサーバーです。",
+    "online": "オンライン",
+    "usage": "現在の使用状況",
+    "manage": "このサーバーを管理",
+    "updates": "アップデート",
+    "cleanup": "ディスクのクリーンアップ",
+    "status": "システムの状態",
+    "amount": "{{used}} / {{total}}",
+    "memory": "メモリ",
+    "disk": "ディスク"
   }
 }

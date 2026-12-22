@@ -1935,5 +1935,26 @@
     "disconnect": "それでも切断",
     "delete": "それでも削除",
     "disconnectTitle": "{{name}} はまだ使用中です"
+  },
+  "platform": {
+    "os": {
+      "mac": "Mac",
+      "windows": "Windows",
+      "linux": "Linux",
+      "ios": "iPhone または iPad",
+      "android": "Android",
+      "unknown": "不明なデバイス"
+    },
+    "arch": {
+      "appleSilicon": "Apple シリコン",
+      "intel": "Intel",
+      "x64": "x64",
+      "arm64": "ARM64",
+      "arm": "ARM",
+      "x86": "x86"
+    },
+    "line": "{{os}}、{{arch}}",
+    "cliVersion": "CLI {{version}}",
+    "choose": "使用中のコンピューターを選択"
   }
 }

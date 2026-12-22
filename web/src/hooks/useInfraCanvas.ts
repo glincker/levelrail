@@ -290,8 +290,12 @@ export function useInfraCanvas(
     }
   }, [containerRef])
 
-  if (fitInputs[0] !== positions || fitInputs[1] !== size) {
-    setFitInputs([positions, size])
+  if (
+    fitInputs[0] !== positions ||
+    fitInputs[1] !== size ||
+    fitInputs[2] !== inset
+  ) {
+    setFitInputs([positions, size, inset])
     if (
       !touched &&
       !holdFit &&

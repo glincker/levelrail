@@ -368,7 +368,9 @@
     "emptyTitle": "You have one server",
     "emptyDescription": "Everything runs on the machine hosting the control plane. Add a server to spread apps and databases across machines, keep builds off production, or add capacity without resizing this one.",
     "addServer": "Add server",
-    "addAnother": "Add another server"
+    "addAnother": "Add another server",
+    "thisMachine": "This machine",
+    "agentBuiltIn": "Built in"
   },
   "status": {
     "pending": "Pending",
@@ -1098,7 +1100,22 @@
     "emptyHelper": "Add a laptop or spare machine",
     "addAnother": "Add another builder",
     "noBuildYet": "No builds yet",
-    "loadFailed": "Could not load builders."
+    "loadFailed": "Could not load builders.",
+    "addMachine": "Add a build machine",
+    "addMachineHint": "Builds move off this server, so deploys stay fast.",
+    "local": {
+      "cores_one": "{{count}} core",
+      "cores_other": "{{count}} cores",
+      "lastBuild": "Last build {{when}}: {{app}}",
+      "noBuild": "No builds yet",
+      "status": {
+        "ready": "Ready",
+        "busy": "Busy",
+        "pressure": "Under pressure",
+        "draining": "Draining",
+        "offline": "Offline"
+      }
+    }
   },
   "installAgent": {
     "title": "Run builds and apps on another machine",
@@ -1465,5 +1482,17 @@
   "companion": {
     "title": "Connect more servers",
     "label": "Ways to connect more servers"
+  },
+  "localHost": {
+    "description": "The server Levelrail itself runs on.",
+    "online": "Online",
+    "usage": "Usage right now",
+    "manage": "Manage this server",
+    "updates": "Updates",
+    "cleanup": "Disk cleanup",
+    "status": "System status",
+    "amount": "{{used}} of {{total}}",
+    "memory": "Memory",
+    "disk": "Disk"
   }
 }

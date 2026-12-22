@@ -1,11 +1,9 @@
 import { useRouterState } from '@tanstack/react-router'
-import { useIsMobile } from '@/hooks/use-mobile'
 import { useShellMode } from '../../hooks/useViewMode'
 
-// Canvas shell plus the project Architecture tab on a desktop screen: the map owns the viewport.
+// Canvas shell plus the project Architecture tab: the map owns the viewport.
 export function useCanvasImmersive(projectId: string | undefined): boolean {
   const canvasShell = useShellMode().mode === 'canvas'
-  const isMobile = useIsMobile()
   const onArchitecture = useRouterState({
     select: (s) => {
       const tab = (s.location.search as Record<string, unknown>).tab
@@ -16,7 +14,7 @@ export function useCanvasImmersive(projectId: string | undefined): boolean {
       )
     },
   })
-  return canvasShell && !isMobile && onArchitecture
+  return canvasShell && onArchitecture
 }
 
 // ref: f292fde95a59

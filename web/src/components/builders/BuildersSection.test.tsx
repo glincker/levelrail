@@ -78,12 +78,23 @@ describe('BuildersSection', () => {
     ).toBeInTheDocument()
   })
 
-  it('shows the empty state with its call to action inside the first slot', async () => {
+  it('lists this server as a builder above the add row', async () => {
+    const runners = {
+      strategy: 'auto',
+      runners: [
+        { id: 'cp', kind: 'control_plane', status: 'ready', cpu_cores: 4 },
+      ],
+    }
     vi.stubGlobal(
       'fetch',
-      vi.fn(() =>
+      vi.fn((url: string) =>
         Promise.resolve(
-          new Response(JSON.stringify({ builders: [] }), { status: 200 }),
+          new Response(
+            JSON.stringify(
+              url.includes('runners') ? runners : { builders: [] },
+            ),
+            { status: 200 },
+          ),
         ),
       ),
     )
@@ -94,10 +105,11 @@ describe('BuildersSection', () => {
         </I18nextProvider>
       </QueryClientProvider>,
     )
-    expect(await screen.findByText('Build off this server')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Add builder' })).toBeNull()
+    expect(await screen.findByText('This server')).toBeInTheDocument()
+    expect(screen.getByText(/4 cores/)).toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: /Build off this server/ }),
+      screen.getByRole('button', { name: /Add a build machine/ }),
     ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Add builder' })).toBeNull()
   })
 })

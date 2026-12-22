@@ -78,7 +78,14 @@ function ResourceRows({ rows }: { rows: NodeResource[] }) {
 }
 
 /** NodeResourcesTab lists what is placed on a node and what a drain would move. */
-export function NodeResourcesTab({ nodeId }: { nodeId: string }) {
+export function NodeResourcesTab({
+  nodeId,
+  drainable = true,
+}: {
+  nodeId: string
+  /** False for the control plane host, which cannot be drained. */
+  drainable?: boolean
+}) {
   const { t } = useTranslation('nodes')
   const query = useNodeResources(nodeId)
   const rows = query.data?.resources ?? []
@@ -99,6 +106,15 @@ export function NodeResourcesTab({ nodeId }: { nodeId: string }) {
         <AlertDescription>{query.error.message}</AlertDescription>
       </Alert>
     )
+  } else if (!drainable) {
+    body =
+      rows.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          {t('resourcesTab.empty')}
+        </p>
+      ) : (
+        <ResourceRows rows={rows} />
+      )
   } else {
     body = (
       <Tabs defaultValue="placed">

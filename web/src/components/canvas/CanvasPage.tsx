@@ -36,6 +36,7 @@ import type {
   ProjectTopologyNode,
 } from '../../types/projectTopology'
 import { CanvasChangeBar } from './CanvasChangeBar'
+import { HudSlot } from '../canvasShell/HudSlot'
 import { CanvasNodeRemove } from './CanvasNodeRemove'
 import { StepUpDialog } from '../env/StepUpDialog'
 import { CanvasPalette } from './CanvasPalette'
@@ -84,6 +85,9 @@ import { useCanvasDraft, useSaveCanvasDraft } from '../../queries/canvasDraft'
 import { useLiveProjectTopology } from '../../queries/projectTopology'
 import { useProject } from '../../queries/projects'
 import { CanvasDraftPanel } from './CanvasDraftPanel'
+import { CanvasViewToggle } from './zones/CanvasViewToggle'
+import { ServerZones } from './zones/ServerZones'
+import { useCanvasZonesView } from './zones/useCanvasZonesView'
 import { CanvasCreateMenu } from './CanvasCreateMenu'
 import {
   CanvasComposeDialog,
@@ -177,6 +181,7 @@ export function CanvasPage({
     restored?.placements ?? {},
   )
   const isMobile = useIsMobile()
+  const [zonesView, setZonesView] = useCanvasZonesView()
   const serverDraft = useCanvasDraft(projectId)
   const saveMut = useSaveCanvasDraft()
   const baseHash = useRef('')
@@ -536,6 +541,11 @@ export function CanvasPage({
     </div>
   )
 
+  const viewToggle = (
+    <CanvasViewToggle view={zonesView} onChange={setZonesView} />
+  )
+  const serversView = zonesView === 'servers' && !wall
+
   const workspace = (
     <div
       data-canvas-workspace=""
@@ -571,48 +581,65 @@ export function CanvasPage({
         </header>
       )}
 
-      {iacOn || wall ? null : (
-        <Alert>
-          <AlertDescription className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="font-medium">{t('iacOff.title')}</span>
-            <span className="min-w-0 flex-1">{t('iacOff.description')}</span>
-            <Link
-              to={BETA_FEATURES_PATH}
-              search={lockedSearch('iac', `/projects/${projectId}/canvas`)}
-              className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
-            >
-              {t('iacOff.action')}
-            </Link>
-          </AlertDescription>
-        </Alert>
-      )}
+      <HudSlot name="notice">
+        {iacOn || wall ? null : (
+          <Alert>
+            <AlertDescription className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="font-medium">{t('iacOff.title')}</span>
+              <span className="min-w-0 flex-1">{t('iacOff.description')}</span>
+              <Link
+                to={BETA_FEATURES_PATH}
+                search={lockedSearch('iac', `/projects/${projectId}/canvas`)}
+                className={cn(
+                  buttonVariants({ variant: 'outline', size: 'sm' }),
+                )}
+              >
+                {t('iacOff.action')}
+              </Link>
+            </AlertDescription>
+          </Alert>
+        )}
 
-      {wall ? null : (
-        <CanvasChangeBar
-          ops={ops}
-          canReview={iacOn}
-          onRemoveOp={(id) => setOps((cur) => removeOp(cur, id))}
-          onDiscard={discard}
-          restored={showRestored}
-          note={note}
-          onNote={setNote}
-          onReview={review.review}
-        />
-      )}
-      {conflict ? (
-        <p role="status" className="px-1 text-xs text-muted-foreground">
-          {t('draft.conflict')}
-        </p>
-      ) : null}
-      {saveError ? (
-        <p role="alert" className="px-1 text-xs text-destructive">
-          {t('draft.saveFailed', { reason: saveError })}
-        </p>
-      ) : null}
+        {wall ? null : (
+          <CanvasChangeBar
+            ops={ops}
+            canReview={iacOn}
+            onRemoveOp={(id) => setOps((cur) => removeOp(cur, id))}
+            onDiscard={discard}
+            restored={showRestored}
+            note={note}
+            onNote={setNote}
+            onReview={review.review}
+          />
+        )}
+        {conflict ? (
+          <p role="status" className="px-1 text-xs text-muted-foreground">
+            {t('draft.conflict')}
+          </p>
+        ) : null}
+        {saveError ? (
+          <p role="alert" className="px-1 text-xs text-destructive">
+            {t('draft.saveFailed', { reason: saveError })}
+          </p>
+        ) : null}
+      </HudSlot>
 
-      {graph.nodes.length === 0 ? (
+      {serversView ? (
         <div
-          className="space-y-4"
+          className={cn(
+            'min-h-0 flex-1 overflow-hidden',
+            !fullscreen && !immersive && 'rounded-2xl border border-border',
+          )}
+        >
+          <ServerZones
+            nodes={graph.nodes}
+            canMove={canEdit && !locked}
+            toolbar={viewToggle}
+          />
+        </div>
+      ) : graph.nodes.length === 0 ? (
+        <div
+          className={cn('space-y-4', immersive && 'pt-(--hud-top,0px)')}
           onDragOver={(e) => {
             if (e.dataTransfer.types.includes(PALETTE_MIME)) e.preventDefault()
           }}
@@ -623,11 +650,14 @@ export function CanvasPage({
             startAdd(item)
           }}
         >
-          <div className="flex flex-wrap items-center gap-2">
-            {isMobile ? null : palette}
-            {canEdit && !wall ? composeButton : null}
-            {canEdit && !wall ? templateButton : null}
-          </div>
+          <HudSlot name="top-center">
+            <div className="flex flex-wrap items-center gap-2">
+              {viewToggle}
+              {isMobile ? null : palette}
+              {canEdit && !wall ? composeButton : null}
+              {canEdit && !wall ? templateButton : null}
+            </div>
+          </HudSlot>
           <EmptyState
             icon={<LayoutGridGlassIcon className="size-6" />}
             title={t('empty.title')}
@@ -652,9 +682,12 @@ export function CanvasPage({
             mapReadOnly={!canEdit}
             onMapModeChange={changeMapMode}
             overlay={
-              locked && !immersive ? undefined : (
+              wall ? undefined : (
                 <>
-                  {locked ? null : createMenu}
+                  {viewToggle}
+                  {locked && !(immersive && isMobile && canEdit)
+                    ? null
+                    : createMenu}
                   {immersive ? <CanvasRunPills projectId={projectId} /> : null}
                 </>
               )
@@ -681,7 +714,12 @@ export function CanvasPage({
         </div>
       )}
 
-      {isMobile && !wall && !fullscreen && canEdit ? (
+      {isMobile &&
+      !immersive &&
+      !wall &&
+      !fullscreen &&
+      canEdit &&
+      !serversView ? (
         <div className="flex shrink-0 flex-wrap items-center justify-center gap-2">
           {createMenu}
           <CanvasRunPills projectId={projectId} />

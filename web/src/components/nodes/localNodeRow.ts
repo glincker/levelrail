@@ -1,6 +1,15 @@
 import type { NodeResource } from '../../types/nodeDetail'
 import type { NodeResourceUsage } from '../../types/fleetResourceUsage'
 
+export const LOCAL_NODE_ID = 'local'
+
+// The control plane host as the usage feed reports it, when it has no node row.
+export function builtInHostUsage(
+  usageNodes: readonly NodeResourceUsage[],
+): NodeResourceUsage | undefined {
+  return usageNodes.find((u) => u.is_local && u.node_id === LOCAL_NODE_ID)
+}
+
 // With mesh off the host has no node row (its usage id is "local"), so the list adds one from the usage feed
 // to show the control plane host with its pressure.
 export function withLocalNodeRow(
@@ -8,7 +17,7 @@ export function withLocalNodeRow(
   usageNodes: readonly NodeResourceUsage[],
 ): NodeResource[] {
   if (nodes.some((n) => n.is_local)) return nodes
-  const local = usageNodes.find((u) => u.is_local && u.node_id === 'local')
+  const local = builtInHostUsage(usageNodes)
   if (!local) return nodes
   const row: NodeResource = {
     id: local.node_id,

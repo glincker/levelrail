@@ -37,7 +37,8 @@ import { HelpLink } from '../HelpLink'
 import { NODE_PROVIDER_REGISTRY } from '../../lib/nodeProviders/registry'
 import { OrbitScene, type OrbitRiderKind } from './OrbitScene'
 import { ConnectCompanion } from './ConnectCompanion'
-import { withLocalNodeRow } from './localNodeRow'
+import { LOCAL_NODE_ID, withLocalNodeRow } from './localNodeRow'
+import { useNodeResources } from '../../queries/nodeResources'
 import type { NodeResource } from '../../types/nodeDetail'
 import type { NodeResourceUsage } from '../../types/fleetResourceUsage'
 import { ListKeyboardHint } from '../ListKeyboardHint'
@@ -388,10 +389,20 @@ export function NodeListPage() {
     () => withLocalNodeRow(listed, usage?.nodes ?? []),
     [listed, usage],
   )
+  // The built-in host has no node row to carry a resource_count.
+  const builtIn = nodes.some((n) => n.synthetic)
+  const hosted = useNodeResources(LOCAL_NODE_ID, builtIn)
   // With mesh off the host row only exists once usage resolves; wait instead of flashing the empty scene.
   if (listed.length === 0 && usagePending) return <NodeListPending />
   const usageByNodeId = new Map((usage?.nodes ?? []).map((n) => [n.node_id, n]))
-  const counts = new Map(nodes.map((n) => [n.id, n.resource_count ?? 0]))
+  const counts = new Map(
+    nodes.flatMap((n) => {
+      const count = n.synthetic
+        ? hosted.data?.resources.length
+        : (n.resource_count ?? 0)
+      return count === undefined ? [] : [[n.id, count] as const]
+    }),
+  )
   return (
     <NodeListView
       nodes={nodes}

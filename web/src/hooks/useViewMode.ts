@@ -3,6 +3,7 @@ import { useNavigate, useRouterState } from '@tanstack/react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useExperimentalFeatures } from './useExperimental'
+import { unfold } from '../lib/unfoldTransition'
 import {
   putShellMode,
   putViewMode,
@@ -57,12 +58,14 @@ export function useViewMode(surface: ViewSurface) {
 
   const setMode = useCallback(
     (next: ViewMode) => {
-      writeDeviceViewMode(surface, next)
-      void navigate({
-        to: '.',
-        search: ((prev: Record<string, unknown>) =>
-          nextViewSearch(prev, next)) as never,
-        replace: true,
+      unfold(next === 'canvas' ? 'canvas' : 'classic', () => {
+        writeDeviceViewMode(surface, next)
+        void navigate({
+          to: '.',
+          search: ((prev: Record<string, unknown>) =>
+            nextViewSearch(prev, next)) as never,
+          replace: true,
+        })
       })
       void putViewMode(surface, next)
         .then(() =>
@@ -114,7 +117,13 @@ export function useShellMode() {
   })
   const setMode = useCallback(
     (next: ShellMode) => {
-      writeDeviceShellMode(next)
+      unfold(next, () => {
+        // The account copy wins over the device one, so update it at once.
+        queryClient.setQueryData(viewModeQueryOptions().queryKey, (prev) =>
+          prev?.available ? { ...prev, shell: next } : prev,
+        )
+        writeDeviceShellMode(next)
+      })
       void putShellMode(next)
         .then(() =>
           queryClient.invalidateQueries({

@@ -2023,7 +2023,7 @@
       "install": {
         "title": "Installer la CLI sur votre ordinateur",
         "body": "Pas sur le serveur. Il s'agit d'un petit binaire client pour votre ordinateur portable ou votre runner CI, distinct de l'installation du plan de contrôle.",
-        "note": "Pas besoin de root, installation dans ~/.local/bin. macOS et Linux uniquement pour l'instant ; sous Windows, lancez ceci depuis WSL.",
+        "note": "Pas besoin de droits root ou administrateur, l'installation ne concerne que votre utilisateur.",
         "alias": "{{cliName}} est le nom court. {{cliLongName}} fonctionne aussi."
       },
       "point": {

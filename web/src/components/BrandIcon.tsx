@@ -5,6 +5,7 @@ import {
   type ComponentType,
   type SVGProps,
 } from 'react'
+import { DARK_MARK_CLASS } from './brandDarkMarks'
 
 // Brand/service marks sourced from @thesvg/react, each its own lazy chunk so
 // a page only downloads the marks it renders. Distinct from the UI icons in @thesvg/ui-react
@@ -314,7 +315,12 @@ export function BrandIcon({
   'aria-hidden': ariaHidden,
   ...props
 }: BrandIconProps) {
-  const Logo = (mono ? MONO_LOGOS[name] : undefined) ?? DEFAULT_LOGOS[name]
+  const monoLogo = mono ? MONO_LOGOS[name] : undefined
+  const Logo = monoLogo ?? DEFAULT_LOGOS[name]
+  // A mono mark already follows the text colour.
+  const className = [props.className, monoLogo ? '' : DARK_MARK_CLASS[name]]
+    .filter(Boolean)
+    .join(' ')
   // A name from the wire that this build has no mark for renders blank, not a crash.
   if (!Logo) {
     return (
@@ -333,7 +339,11 @@ export function BrandIcon({
         />
       }
     >
-      <Logo aria-hidden={ariaHidden ?? 'true'} {...props} />
+      <Logo
+        aria-hidden={ariaHidden ?? 'true'}
+        {...props}
+        className={className}
+      />
     </Suspense>
   )
 }

@@ -1963,5 +1963,26 @@
     "disconnect": "Всё равно отключить",
     "delete": "Всё равно удалить",
     "disconnectTitle": "{{name}} всё ещё используется"
+  },
+  "platform": {
+    "os": {
+      "mac": "Mac",
+      "windows": "Windows",
+      "linux": "Linux",
+      "ios": "iPhone или iPad",
+      "android": "Android",
+      "unknown": "Неизвестное устройство"
+    },
+    "arch": {
+      "appleSilicon": "Apple silicon",
+      "intel": "Intel",
+      "x64": "x64",
+      "arm64": "ARM64",
+      "arm": "ARM",
+      "x86": "x86"
+    },
+    "line": "{{os}}, {{arch}}",
+    "cliVersion": "CLI {{version}}",
+    "choose": "Выберите свой компьютер"
   }
 }

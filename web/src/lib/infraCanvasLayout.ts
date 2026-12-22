@@ -1,6 +1,6 @@
 import { isAsleepStatus } from './appStatus'
 import { engineBrand } from './engineBrand'
-import type { BrandIconName } from '@/components/BrandIcon'
+import { isBrandIconName, type BrandIconName } from '@/components/BrandIcon'
 import type {
   ProjectTopologyEdge,
   ProjectTopologyGraph,
@@ -486,6 +486,8 @@ export function brandOfNode(
   engineByName: ReadonlyMap<string, string>,
 ): BrandIconName | null {
   if (node.kind === 'app') {
+    const icon = node.facts?.icon
+    if (icon && isBrandIconName(icon)) return icon
     const image = node.facts?.image
     return image ? engineBrand(image) : null
   }

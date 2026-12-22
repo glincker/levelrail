@@ -372,7 +372,9 @@
     "emptyDescription": "Tout s'exécute sur la machine qui héberge le control plane. Ajoutez un serveur pour répartir les apps et bases de données sur plusieurs machines, garder les builds hors de la production, ou ajouter de la capacité sans redimensionner celle-ci.",
     "icon": "Serveur",
     "addServer": "Ajouter un serveur",
-    "addAnother": "Ajouter un autre serveur"
+    "addAnother": "Ajouter un autre serveur",
+    "thisMachine": "Cette machine",
+    "agentBuiltIn": "Intégré"
   },
   "status": {
     "pending": "En attente",
@@ -1113,7 +1115,22 @@
     "emptyHelper": "Ajoutez un portable ou une machine libre",
     "addAnother": "Ajouter un autre builder",
     "noBuildYet": "Aucun build pour l’instant",
-    "loadFailed": "Impossible de charger les builders."
+    "loadFailed": "Impossible de charger les builders.",
+    "addMachine": "Ajouter une machine de build",
+    "addMachineHint": "Les builds quittent ce serveur, les déploiements restent rapides.",
+    "local": {
+      "cores_one": "{{count}} cœur",
+      "cores_other": "{{count}} cœurs",
+      "lastBuild": "Dernier build {{when}} : {{app}}",
+      "noBuild": "Aucun build pour le moment",
+      "status": {
+        "ready": "Prêt",
+        "busy": "Occupé",
+        "pressure": "Sous pression",
+        "draining": "Vidage en cours",
+        "offline": "Hors ligne"
+      }
+    }
   },
   "installAgent": {
     "title": "Exécuter des builds et des apps sur une autre machine",
@@ -1480,5 +1497,17 @@
   "companion": {
     "title": "Connecter plus de serveurs",
     "label": "Façons de connecter plus de serveurs"
+  },
+  "localHost": {
+    "description": "Le serveur sur lequel Levelrail s'exécute.",
+    "online": "En ligne",
+    "usage": "Utilisation actuelle",
+    "manage": "Gérer ce serveur",
+    "updates": "Mises à jour",
+    "cleanup": "Nettoyage du disque",
+    "status": "État du système",
+    "amount": "{{used}} sur {{total}}",
+    "memory": "Mémoire",
+    "disk": "Disque"
   }
 }

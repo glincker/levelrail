@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { LogOutGlassIcon, MonitorGlassIcon } from '@thesvg/ui-react'
+import { LogOutGlassIcon } from '@thesvg/ui-react'
 import {
   Card,
   CardContent,
@@ -42,6 +42,8 @@ import {
   useRevokeSession,
 } from '../../queries/securityCenter'
 import { formatDateTime } from '@/lib/formatDate'
+import { PlatformMark } from '../PlatformMark'
+import { platformFromLabel } from '../../lib/clientPlatform'
 
 const SELF = ''
 
@@ -105,7 +107,7 @@ function SessionsTable({
       primary: true,
       cell: (s) => (
         <span className="flex items-center gap-2">
-          <MonitorGlassIcon className="size-5 shrink-0" aria-hidden="true" />
+          <PlatformMark os={platformFromLabel(s.browser).os} />
           {s.browser}
           {s.current ? (
             <Badge variant="success">{t('sessions.current')}</Badge>
@@ -262,6 +264,7 @@ function DevicesAndTokens({ data }: { data: SecuritySessions }) {
             <ul className="divide-y divide-border text-sm">
               {data.trusted_devices.map((d) => (
                 <li key={d.id} className="flex items-center gap-3 py-2">
+                  <PlatformMark os={platformFromLabel(d.label).os} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">
                       {d.label}

@@ -133,6 +133,8 @@ import { cn } from '@/lib/utils'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { narrowFitViewport } from './narrowFit'
 import { SHEET_DOCK_QUERY, panToClearSheet } from '../canvasShell/sheetDock'
+import { useCanvasHud } from '../canvasShell/hudContext'
+import { HudSlot } from '../canvasShell/HudSlot'
 
 const SHEET_PAN_MARGIN = 24
 
@@ -300,6 +302,21 @@ export function InfraCanvas({
   const { collapsed, toggle: toggleGroup } = useCollapsedGroups(projectId)
   const facts = useCanvasNodeFacts(fullGraph)
   const isMobile = useIsMobile()
+  const hud = useCanvasHud()
+  const hudTop = hud?.top
+  const hudBottom = hud?.bottom
+  const hudInset = useMemo(
+    () =>
+      hudTop === undefined || hudBottom === undefined
+        ? undefined
+        : {
+            top: hudTop + 12,
+            bottom: hudBottom + 12,
+            left: isMobile ? 12 : 88,
+            right: isMobile ? 12 : 48,
+          },
+    [hudTop, hudBottom, isMobile],
+  )
   const phoneGroups = useMemo(
     () => defs.filter((d) => !collapsed.has(d.id)).map((d) => d.memberIds),
     [defs, collapsed],
@@ -326,9 +343,15 @@ export function InfraCanvas({
     containerRef,
     layerRef,
     placements,
-    isMobile ? INSET_NARROW : fullscreen || leftRail ? INSET_FULLSCREEN : INSET,
+    hudInset ??
+      (isMobile
+        ? INSET_NARROW
+        : fullscreen || leftRail
+          ? INSET_FULLSCREEN
+          : INSET),
     {
-      holdFit: dockOpen && !isMobile,
+      // In a canvas view the map refits around the sheet instead.
+      holdFit: dockOpen && !isMobile && !hud,
       fitWith: isMobile ? narrowFitViewport : undefined,
       phoneRows: isMobile,
       phoneGroups,
@@ -580,13 +603,17 @@ export function InfraCanvas({
   useEffect(() => {
     if (dockPrev.current === dockOpen) return
     dockPrev.current = dockOpen
+    if (hud) {
+      c.refit()
+      return
+    }
     if (!window.matchMedia(SHEET_DOCK_QUERY).matches) return
     dockWait.current = dockOpen
       ? 'open'
       : before.current || wasAuto.current
         ? 'close'
         : null
-  }, [dockOpen])
+  }, [dockOpen]) // eslint-disable-line react-hooks/exhaustive-deps
   const { restoreView, panBy, touched } = c
   const liveView = c.view
   const sizeW = c.size.width
@@ -821,7 +848,7 @@ export function InfraCanvas({
       failure={failure}
       className={cn(
         // Phones stack the map and the toolbar so nothing sits under the bar.
-        'relative block overflow-hidden max-sm:flex max-sm:flex-col [&_[data-find=dim]]:opacity-30 [&_[data-find=match]]:ring-2 [&_[data-find=match]]:ring-ring',
+        '@container relative block overflow-hidden max-sm:flex max-sm:flex-col [&_[data-find=dim]]:opacity-30 [&_[data-find=match]]:ring-2 [&_[data-find=match]]:ring-ring',
         fullBleed
           ? 'h-full bg-muted/20'
           : [
@@ -929,7 +956,12 @@ export function InfraCanvas({
             y: (e.clientY - rect.top - y) / scale - NODE_HEIGHT / 2,
           })
         }}
+        data-canvas-viewport=""
         className={cn(
+          // The map refits beside the open panel, so it covers no card.
+          selected && !wall && !(focusMode && focus.id === selected.id)
+            ? '@4xl:right-[31.5rem]'
+            : null,
           'absolute inset-0 max-sm:relative max-sm:inset-auto max-sm:min-h-0 max-sm:flex-1 touch-none cursor-grab bg-[radial-gradient(circle,var(--color-border)_1px,transparent_1px)] bg-[size:24px_24px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:cursor-grabbing',
           focusMode &&
             fullBleed &&
@@ -1187,229 +1219,248 @@ export function InfraCanvas({
         />
       ) : null}
 
-      {overlay && !wall ? (
+      {overlay && !wall && hud ? (
+        <HudSlot name="top-center">{overlay}</HudSlot>
+      ) : overlay && !wall ? (
         <div className="pointer-events-none absolute right-3 top-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center justify-end gap-2 [&>*]:pointer-events-auto">
           {overlay}
         </div>
       ) : null}
 
       {finding && !wall ? (
-        <InfraCanvasFind
-          nodes={graph.nodes}
-          rootRef={containerRef}
-          onFly={flyTo}
-          onClose={() => setFinding(false)}
-          leftRail={leftRail}
-        />
+        <HudSlot name="bottom-left">
+          <InfraCanvasFind
+            docked={hud !== null}
+            nodes={graph.nodes}
+            rootRef={containerRef}
+            onFly={flyTo}
+            onClose={() => setFinding(false)}
+            leftRail={leftRail}
+          />
+        </HudSlot>
       ) : null}
 
       {wall ? null : (
-        <div
-          className={cn(
-            'absolute bottom-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-2 max-sm:static max-sm:max-w-none max-sm:shrink-0 max-sm:flex-nowrap max-sm:items-center max-sm:gap-1 max-sm:border-t max-sm:border-border max-sm:bg-card/95 max-sm:px-3 max-sm:pt-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]',
-            leftRail && 'md:left-20',
-            // Phones: the hint takes its own row above the toolbar.
-            hidden > 0 && 'max-sm:flex-wrap',
-            // Leave the minimap column free so the bar wraps instead of sliding under it.
-            showMap && hidden > 0 && 'lg:max-w-[calc(100%-14rem)]',
-            // The left rail shifts the bar right, so reserve its width too.
-            leftRail && showMap && hidden > 0 && 'lg:max-w-[calc(100%-19rem)]',
-          )}
-        >
-          {hidden > 0 ? (
-            // Own full-width row of the wrapping bar, so it sits above the toolbar rows.
-            <div className="basis-full">
-              <p className="flex w-fit items-center gap-2 rounded-md bg-card px-2 py-1 text-xs text-muted-foreground">
-                {t('toolbar.hidden', { count: hidden })}
-                <Button variant="ghost" size="xs" onClick={refit}>
-                  {t('toolbar.fit')}
-                </Button>
-              </p>
-            </div>
-          ) : null}
+        <HudSlot name="bottom-left">
           <div
-            role="group"
-            aria-label={t('toolbar.zoomBar')}
-            className={cn(FLOAT_BAR, 'max-sm:shrink-0')}
+            className={cn(
+              hud
+                ? 'flex max-w-full flex-wrap items-center gap-2'
+                : 'absolute bottom-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-2 max-sm:static max-sm:max-w-none max-sm:shrink-0 max-sm:flex-nowrap max-sm:items-center max-sm:gap-1 max-sm:border-t max-sm:border-border max-sm:bg-card/95 max-sm:px-3 max-sm:pt-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]',
+              !hud && leftRail && 'md:left-20',
+              // Phones: the hint takes its own row above the toolbar.
+              hidden > 0 && 'max-sm:flex-wrap',
+              // Leave the minimap column free so the bar wraps instead of sliding under it.
+              showMap && hidden > 0 && 'lg:max-w-[calc(100%-14rem)]',
+              // The left rail shifts the bar right, so reserve its width too.
+              leftRail &&
+                showMap &&
+                hidden > 0 &&
+                'lg:max-w-[calc(100%-19rem)]',
+            )}
           >
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className="max-sm:hidden max-sm:size-11"
-              onClick={() => {
-                c.zoomBy(1 / 1.2)
-                setZoomNote(true)
-              }}
-              aria-label={t('toolbar.zoomOut')}
+            {hidden > 0 ? (
+              // Own full-width row of the wrapping bar, so it sits above the toolbar rows.
+              <div className="basis-full">
+                <p className="flex w-fit items-center gap-2 rounded-md bg-card px-2 py-1 text-xs text-muted-foreground">
+                  {t('toolbar.hidden', { count: hidden })}
+                  <Button variant="ghost" size="xs" onClick={refit}>
+                    {t('toolbar.fit')}
+                  </Button>
+                </p>
+              </div>
+            ) : null}
+            <div
+              role="group"
+              aria-label={t('toolbar.zoomBar')}
+              className={cn(FLOAT_BAR, 'max-sm:shrink-0')}
             >
-              <MinusGlassIcon className="size-4" aria-hidden="true" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="max-sm:hidden min-w-14 tabular-nums max-sm:h-11"
-              onClick={() => {
-                c.zoomTo(1)
-                setZoomNote(true)
-              }}
-              aria-label={t('toolbar.zoomReset')}
-              title={t('toolbar.zoomReset')}
-            >
-              <span>
-                {t('toolbar.zoomPercent', {
-                  percent: Math.round(c.view.scale * 100),
-                })}
-              </span>
-              {/* Announced only after a button press, never on wheel settles. */}
-              <span className="sr-only" aria-live="polite">
-                {zoomNote
-                  ? t('toolbar.zoomPercent', {
-                      percent: Math.round(c.view.scale * 100),
-                    })
-                  : ''}
-              </span>
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className="max-sm:hidden max-sm:size-11"
-              onClick={() => {
-                c.zoomBy(1.2)
-                setZoomNote(true)
-              }}
-              aria-label={t('toolbar.zoomIn')}
-            >
-              <PlusGlassIcon className="size-4" aria-hidden="true" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className="max-sm:size-11"
-              onClick={c.fit}
-              aria-label={t('toolbar.fit')}
-              title={t('toolbar.fit')}
-            >
-              <MinimizeGlassIcon className="size-4" aria-hidden="true" />
-            </Button>
-            {onFullscreenChange ? (
               <Button
-                variant={fullscreen ? 'secondary' : 'ghost'}
+                variant="ghost"
                 size="icon-sm"
                 className="max-sm:hidden max-sm:size-11"
-                aria-pressed={fullscreen}
-                onClick={() => onFullscreenChange(!fullscreen)}
-                aria-label={
-                  fullscreen
-                    ? t('toolbar.exitFullscreen')
-                    : t('toolbar.fullscreen')
-                }
-                title={
-                  fullscreen
-                    ? t('toolbar.exitFullscreen')
-                    : t('toolbar.fullscreen')
-                }
+                onClick={() => {
+                  c.zoomBy(1 / 1.2)
+                  setZoomNote(true)
+                }}
+                aria-label={t('toolbar.zoomOut')}
               >
-                {fullscreen ? (
-                  <Minimize2GlassIcon className="size-4" aria-hidden="true" />
-                ) : (
-                  <Maximize2GlassIcon className="size-4" aria-hidden="true" />
-                )}
+                <MinusGlassIcon className="size-4" aria-hidden="true" />
               </Button>
-            ) : null}
-          </div>
-          <div
-            role="group"
-            aria-label={t('toolbar.label')}
-            className={cn(FLOAT_BAR, 'max-sm:min-w-0 max-sm:flex-1')}
-          >
-            {onMapModeChange ? (
-              <InfraCanvasModeControl
-                mode={mapMode}
-                readOnly={mapReadOnly}
-                onChange={onMapModeChange}
-              />
-            ) : null}
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className="max-sm:hidden max-sm:size-11"
-              disabled={locked}
-              onClick={c.resetLayout}
-              aria-label={t('toolbar.resetLayout')}
-              title={t('toolbar.resetLayout')}
+              <Button
+                variant="ghost"
+                size="sm"
+                className="max-sm:hidden min-w-14 tabular-nums max-sm:h-11"
+                onClick={() => {
+                  c.zoomTo(1)
+                  setZoomNote(true)
+                }}
+                aria-label={t('toolbar.zoomReset')}
+                title={t('toolbar.zoomReset')}
+              >
+                <span>
+                  {t('toolbar.zoomPercent', {
+                    percent: Math.round(c.view.scale * 100),
+                  })}
+                </span>
+                {/* Announced only after a button press, never on wheel settles. */}
+                <span className="sr-only" aria-live="polite">
+                  {zoomNote
+                    ? t('toolbar.zoomPercent', {
+                        percent: Math.round(c.view.scale * 100),
+                      })
+                    : ''}
+                </span>
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="max-sm:hidden max-sm:size-11"
+                onClick={() => {
+                  c.zoomBy(1.2)
+                  setZoomNote(true)
+                }}
+                aria-label={t('toolbar.zoomIn')}
+              >
+                <PlusGlassIcon className="size-4" aria-hidden="true" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="max-sm:size-11"
+                onClick={c.fit}
+                aria-label={t('toolbar.fit')}
+                title={t('toolbar.fit')}
+              >
+                <MinimizeGlassIcon className="size-4" aria-hidden="true" />
+              </Button>
+              {onFullscreenChange ? (
+                <Button
+                  variant={fullscreen ? 'secondary' : 'ghost'}
+                  size="icon-sm"
+                  className="max-sm:hidden max-sm:size-11"
+                  aria-pressed={fullscreen}
+                  onClick={() => onFullscreenChange(!fullscreen)}
+                  aria-label={
+                    fullscreen
+                      ? t('toolbar.exitFullscreen')
+                      : t('toolbar.fullscreen')
+                  }
+                  title={
+                    fullscreen
+                      ? t('toolbar.exitFullscreen')
+                      : t('toolbar.fullscreen')
+                  }
+                >
+                  {fullscreen ? (
+                    <Minimize2GlassIcon className="size-4" aria-hidden="true" />
+                  ) : (
+                    <Maximize2GlassIcon className="size-4" aria-hidden="true" />
+                  )}
+                </Button>
+              ) : null}
+            </div>
+            <div
+              role="group"
+              aria-label={t('toolbar.label')}
+              className={cn(FLOAT_BAR, 'max-sm:min-w-0 max-sm:flex-1')}
             >
-              <RotateCcwGlassIcon className="size-4" aria-hidden="true" />
-            </Button>
-            <Button
-              variant={showMap ? 'secondary' : 'ghost'}
-              size="icon-sm"
-              className="max-sm:hidden max-sm:size-11"
-              aria-pressed={showMap}
-              onClick={() => setShowMap((v) => !v)}
-              aria-label={t('minimap.toggle')}
-              title={t('minimap.toggle')}
-            >
-              <MapGlassIcon className="size-4" aria-hidden="true" />
-            </Button>
-            <InfraCanvasLayersMenu
-              state={layerCtl.state}
-              showEmpty={showEmpty}
-              present={layersPresent}
-              onToggle={layerCtl.toggleLayer}
-              onShowEmpty={layerCtl.setShowEmpty}
-              latency={latencyOn(layerCtl.state)}
-              onLatency={layerCtl.toggleLatency}
-              hidden={layerFilter.hiddenIds.length}
-              failing={layerFilter.failingIds.length}
-              onReveal={layerCtl.reveal}
-              usageMode={usage.mode}
-              onUsageMode={usage.setMode}
-            />
-            {!wall ? (
-              <InfraCanvasViewsMenu
-                projectId={projectId}
-                readOnly={mapReadOnly}
-                layers={layerCtl.state}
-                mapMode={mapMode}
-                usageMode={usage.mode}
-                getCamera={c.getView}
-                onApply={applyView}
-              />
-            ) : null}
-            {!wall ? (
-              <InfraCanvasHiddenChip
+              {onMapModeChange ? (
+                <InfraCanvasModeControl
+                  mode={mapMode}
+                  readOnly={mapReadOnly}
+                  onChange={onMapModeChange}
+                />
+              ) : null}
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="max-sm:hidden max-sm:size-11"
+                disabled={locked}
+                onClick={c.resetLayout}
+                aria-label={t('toolbar.resetLayout')}
+                title={t('toolbar.resetLayout')}
+              >
+                <RotateCcwGlassIcon className="size-4" aria-hidden="true" />
+              </Button>
+              <Button
+                variant={showMap ? 'secondary' : 'ghost'}
+                size="icon-sm"
+                className="max-sm:hidden max-sm:size-11"
+                aria-pressed={showMap}
+                onClick={() => setShowMap((v) => !v)}
+                aria-label={t('minimap.toggle')}
+                title={t('minimap.toggle')}
+              >
+                <MapGlassIcon className="size-4" aria-hidden="true" />
+              </Button>
+              <InfraCanvasLayersMenu
+                state={layerCtl.state}
+                showEmpty={showEmpty}
+                present={layersPresent}
+                onToggle={layerCtl.toggleLayer}
+                onShowEmpty={layerCtl.setShowEmpty}
+                latency={latencyOn(layerCtl.state)}
+                onLatency={layerCtl.toggleLatency}
                 hidden={layerFilter.hiddenIds.length}
                 failing={layerFilter.failingIds.length}
                 onReveal={layerCtl.reveal}
+                usageMode={usage.mode}
+                onUsageMode={usage.setMode}
               />
-            ) : null}
-            <Suspense fallback={null}>
-              <TopologyExportMenu
-                projectId={projectId}
-                getMapElement={() => containerRef.current}
-              />
-              <ProjectSaveTemplateDialog projectId={projectId} />
-            </Suspense>
+              {!wall ? (
+                <InfraCanvasViewsMenu
+                  projectId={projectId}
+                  readOnly={mapReadOnly}
+                  layers={layerCtl.state}
+                  mapMode={mapMode}
+                  usageMode={usage.mode}
+                  getCamera={c.getView}
+                  onApply={applyView}
+                />
+              ) : null}
+              {!wall ? (
+                <InfraCanvasHiddenChip
+                  hidden={layerFilter.hiddenIds.length}
+                  failing={layerFilter.failingIds.length}
+                  onReveal={layerCtl.reveal}
+                />
+              ) : null}
+              <Suspense fallback={null}>
+                <TopologyExportMenu
+                  projectId={projectId}
+                  getMapElement={() => containerRef.current}
+                />
+                <ProjectSaveTemplateDialog projectId={projectId} />
+              </Suspense>
+            </div>
           </div>
-        </div>
+        </HudSlot>
       )}
 
       {/* Nothing to navigate when every card is on screen, and below lg it covers the map. */}
       {showMap && !wall && hidden > 0 ? (
-        <div className="absolute bottom-3 right-3 z-10 overflow-hidden rounded-xl border border-border bg-card/95 p-1 shadow-md max-lg:hidden">
-          <InfraCanvasMinimap
-            nodes={graph.nodes}
-            positions={c.positions}
-            health={healthOf}
-            viewRect={screenRect}
-            size={c.size}
-            watchView={c.watchView}
-            onCenter={c.centerOn}
-          />
-        </div>
+        <HudSlot name="bottom-right">
+          <div
+            className={cn(
+              'overflow-hidden rounded-xl border border-border bg-card/95 p-1 shadow-md max-lg:hidden',
+              !hud && 'absolute bottom-3 right-3 z-10',
+            )}
+          >
+            <InfraCanvasMinimap
+              nodes={graph.nodes}
+              positions={c.positions}
+              health={healthOf}
+              viewRect={screenRect}
+              size={c.size}
+              watchView={c.watchView}
+              onCenter={c.centerOn}
+            />
+          </div>
+        </HudSlot>
       ) : null}
 
-      {fullBleed && !wall ? (
+      {fullBleed && !wall && !hud ? (
         <p
           className={cn(
             'pointer-events-none absolute top-4 z-0 whitespace-nowrap rounded-full bg-card/80 px-3 py-1 text-xs text-muted-foreground max-2xl:hidden',

@@ -41,6 +41,7 @@ export interface ProjectTopologyStatus {
 
 // Mirrors topologyFacts in internal/api/topology_facts.go; every field is optional.
 export interface ProjectTopologyNodeFacts {
+  icon?: string
   state?: string
   cert_source?: string
   cert_status?: string

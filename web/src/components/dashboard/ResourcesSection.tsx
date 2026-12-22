@@ -210,7 +210,7 @@ function MemoryStack({ breakdown }: { breakdown: MemoryBreakdown }) {
     breakdown.totalBytes,
   )
   return (
-    <div className="space-y-2">
+    <div className={cn('flex-1 space-y-3 p-4', FLOATING_CARD)}>
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight)">
           {t('resources.memoryBreakdown')}
@@ -317,7 +317,7 @@ function ConsumerRow({
     </>
   )
   const cls =
-    'flex items-center gap-3 px-3 py-2 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none'
+    'flex items-center gap-3 px-4 py-2 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none'
   if (c.kind === 'other') {
     return (
       <Link to="/settings/containers" className={cls}>
@@ -350,8 +350,8 @@ export function TopConsumers({ consumers }: { consumers: Consumer[] }) {
       : first.cpuPercent
     : 0
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between gap-2">
+    <div className={cn('flex flex-col', FLOATING_CARD)}>
+      <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-2">
         <h3 className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight)">
           {t('resources.topConsumers')}
         </h3>
@@ -381,9 +381,7 @@ export function TopConsumers({ consumers }: { consumers: Consumer[] }) {
           ))}
         </div>
       </div>
-      <ul
-        className={cn('divide-y divide-border overflow-hidden', FLOATING_CARD)}
-      >
+      <ul className="divide-y divide-border border-t border-border">
         {shown.map((c) => (
           <li key={`${c.kind}:${c.name}`}>
             <ConsumerRow c={c} max={max} sort={sort} />
@@ -395,6 +393,7 @@ export function TopConsumers({ consumers }: { consumers: Consumer[] }) {
           type="button"
           size="sm"
           variant="ghost"
+          className="m-1 self-start"
           onClick={() => {
             setAll((v) => !v)
           }}
@@ -422,13 +421,22 @@ export function ResourcesView({ data }: { data: DashboardResources }) {
     data.consumers.length === 0 &&
     data.breakdown === undefined
   if (empty) return null
+  const single = data.gauges.length === 1
+  const ranked = rankConsumers(data.consumers, 'memory').length > 0
+  const hosts = data.gauges.map((g) => <HostCard key={g.id} host={g} />)
+  const memory = data.breakdown ? (
+    <MemoryStack breakdown={data.breakdown} />
+  ) : null
+  // With one server its card stacks over the breakdown so no column is left empty.
+  const aside = single || memory
   return (
-    <section aria-label={t('resources.title')} className="space-y-4">
+    <section aria-label={t('resources.title')} className="@container space-y-3">
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground">
           {t('resources.title')}
         </h2>
         <div className="flex items-baseline gap-3 text-xs text-muted-foreground">
+          <InstanceWideLabel />
           {data.gauges.length > 0 ? (
             <span>
               {t('resources.serversLine', { count: data.gauges.length })}
@@ -441,18 +449,25 @@ export function ResourcesView({ data }: { data: DashboardResources }) {
           ) : null}
         </div>
       </div>
-      {data.gauges.length > 0 ? (
-        <div className="space-y-2">
-          <InstanceWideLabel />
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 @4xl:grid-cols-4">
-            {data.gauges.map((g) => (
-              <HostCard key={g.id} host={g} />
-            ))}
-          </div>
+      {!single && data.gauges.length > 0 ? (
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(16rem,100%),1fr))] gap-3">
+          {hosts}
         </div>
       ) : null}
-      {data.breakdown ? <MemoryStack breakdown={data.breakdown} /> : null}
-      <TopConsumers consumers={data.consumers} />
+      <div
+        className={cn(
+          'grid grid-cols-1 gap-3',
+          aside && ranked && '@3xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]',
+        )}
+      >
+        {aside ? (
+          <div className="flex min-w-0 flex-col gap-3">
+            {single ? hosts : null}
+            {memory}
+          </div>
+        ) : null}
+        <TopConsumers consumers={data.consumers} />
+      </div>
     </section>
   )
 }

@@ -98,11 +98,11 @@ export function InfraCanvasPanel({
       <div
         {...headerProps}
         className={cn(
-          'flex items-start justify-between gap-2',
+          'flex flex-wrap items-start justify-between gap-2',
           headerProps?.className,
         )}
       >
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1 basis-32">
           <TruncatedText
             as="p"
             text={node.label}
@@ -116,24 +116,26 @@ export function InfraCanvasPanel({
           </p>
           {health === 'asleep' ? <AsleepStatus /> : null}
         </div>
-        {chrome}
-        <Button
-          variant="ghost"
-          size="icon"
-          className="max-sm:size-11"
-          onClick={onClose}
-          aria-label={t('panel.close')}
-        >
-          <XGlassIcon className="size-5" aria-hidden="true" />
-        </Button>
+        <div className="flex shrink-0 items-center gap-0.5">
+          <InfraCanvasQuickActions
+            node={node}
+            onOpenTab={setTab}
+            onQueueAction={onQueueAction}
+            queued={queuedActions}
+          />
+          {chrome}
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="size-8"
+            onClick={onClose}
+            aria-label={t('panel.close')}
+            title={t('panel.close')}
+          >
+            <XGlassIcon className="size-4" aria-hidden="true" />
+          </Button>
+        </div>
       </div>
-
-      <InfraCanvasQuickActions
-        node={node}
-        onOpenTab={setTab}
-        onQueueAction={onQueueAction}
-        queued={queuedActions}
-      />
 
       {isApp ? <NodeInspectorStrip tab={tab} onTabChange={setTab} /> : null}
 

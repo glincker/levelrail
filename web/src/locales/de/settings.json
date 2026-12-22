@@ -2015,7 +2015,7 @@
       "install": {
         "title": "CLI auf Ihrem Computer installieren",
         "body": "Nicht auf dem Server. Dies ist ein kleines Client-Programm für Ihren Laptop oder Ihren CI-Runner, getrennt von der Installation der Steuerungsebene.",
-        "note": "Keine Root-Rechte nötig, Installation nach ~/.local/bin. Derzeit nur macOS und Linux; unter Windows führen Sie dies in WSL aus.",
+        "note": "Keine Root- oder Administratorrechte nötig, die Installation gilt nur für Ihren Benutzer.",
         "alias": "{{cliName}} ist der Kurzname. {{cliLongName}} funktioniert ebenfalls."
       },
       "point": {

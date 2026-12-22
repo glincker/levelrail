@@ -12,7 +12,7 @@ import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { DashboardHome } from './DashboardHome'
 import { NextStepsView } from './NextSteps'
-import type { NextStep } from '../../lib/dashboardHome'
+import type { Problem } from '../../lib/dashboardProblems'
 import type { AppListEntry } from '../../types/appDetail'
 import commonEn from '../../locales/en/common.json'
 import dashboardEn from '../../locales/en/dashboard.json'
@@ -526,7 +526,9 @@ describe('DashboardHome', () => {
     })
     renderHome(apps)
     expect(await screen.findByText('web is failing')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Restart' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Restart: web is failing' }),
+    ).toBeInTheDocument()
     expect(
       screen.queryByRole('button', { name: 'Open logs' }),
     ).not.toBeInTheDocument()
@@ -535,56 +537,48 @@ describe('DashboardHome', () => {
 })
 
 describe('NextStepsView', () => {
-  const steps: NextStep[] = [
-    {
-      id: 'app:web',
-      source: 'attention',
-      tone: 'danger',
-      title: 'web is failing',
-      detail: 'Attention needed',
-      actionLabel: 'Restart',
-      spec: { kind: 'restart', app: 'web' },
-    },
-    {
-      id: 'setup:tls',
-      source: 'setup',
-      stepId: 'tls',
-      inProgress: false,
-      href: '/settings/certificates',
-    },
-  ]
+  const problem = (n: number): Problem => ({
+    id: `app:web${n}`,
+    ids: [`app:web${n}`],
+    tone: 'danger',
+    resource: 'app',
+    name: `web${n}`,
+    headline: { key: 'appStart', name: `web${n}`, count: 1, port: '' },
+    why: 'nameTaken',
+    action: { key: 'restart', spec: { kind: 'restart', app: `web${n}` } },
+    raw: 'docker: Error response from daemon',
+  })
   const quiet = { running: 3, total: 4, deploys: 2 }
 
-  function renderView(props: {
-    steps: NextStep[]
-    loading?: boolean
-    percent?: number
-    onRun?: (s: NextStep) => void
-  }) {
+  function renderView(problems: Problem[], onRun = vi.fn()) {
     return render(
       <I18nextProvider i18n={testI18n}>
         <NextStepsView
-          steps={props.steps}
-          loading={props.loading ?? false}
-          percent={props.percent}
+          problems={problems}
+          setup={undefined}
+          loading={false}
           quiet={quiet}
-          onRun={props.onRun ?? vi.fn()}
+          onRun={onRun}
         />
       </I18nextProvider>,
     )
   }
 
-  it('gives every step one action and reports which one ran', () => {
+  it('shows three plain rows, hides the rest and runs the fix', () => {
     const onRun = vi.fn()
-    renderView({ steps, onRun, percent: 40 })
-    expect(screen.getAllByRole('button')).toHaveLength(2)
-    expect(screen.getByText('Setup 40% ready')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Restart' }))
-    expect(onRun).toHaveBeenCalledWith(steps[0])
+    renderView([1, 2, 3, 4].map(problem), onRun)
+    expect(screen.queryByText('web4 cannot start')).not.toBeInTheDocument()
+    expect(screen.queryByText(/Error response/)).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '1 more' }))
+    expect(screen.getByText('web4 cannot start')).toBeInTheDocument()
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Restart: web1 cannot start' }),
+    )
+    expect(onRun).toHaveBeenCalledWith({ kind: 'restart', app: 'web1' })
   })
 
   it('celebrates quietly with real numbers when nothing is left', () => {
-    renderView({ steps: [] })
+    renderView([])
     expect(
       screen.getByText(
         'Nothing needs your attention. 3 of 4 apps are running, 2 updates in the last 24 hours.',

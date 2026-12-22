@@ -149,6 +149,9 @@ export function isDashboardMetric(m: string): m is DashboardMetric {
 }
 
 export const TEMPLATE_KEYS = [
+  'operations',
+  'leadership',
+  'capacity',
   'app-health',
   'fleet-overview',
   'cost',

@@ -84,7 +84,7 @@ export function InfraCanvasInspector({
 
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
     if (docked || e.button !== 0) return
-    if ((e.target as HTMLElement).closest('button:not([data-grip])')) return
+    if ((e.target as HTMLElement).closest('button:not([data-grip]), a')) return
     e.currentTarget.setPointerCapture(e.pointerId)
     drag.current = {
       px: e.clientX,
@@ -128,12 +128,12 @@ export function InfraCanvasInspector({
       }}
       className={cn(
         LAYER[Math.min(layer, LAYER.length - 1)],
-        'flex flex-col overflow-hidden bg-card text-card-foreground outline-none',
+        'menu-surface flex flex-col overflow-hidden text-popover-foreground outline-none',
         docked
-          ? 'absolute inset-y-0 right-0 border-l border-border'
+          ? 'absolute inset-y-0 right-0'
           : belowOverlay
-            ? 'absolute right-3 top-14 max-h-[calc(100%-4.5rem)] rounded-2xl border border-border shadow-xl ring-1 ring-foreground/5'
-            : 'absolute right-3 top-3 max-h-[calc(100%-1.5rem)] rounded-2xl border border-border shadow-xl ring-1 ring-foreground/5',
+            ? 'absolute right-3 top-14 max-h-[calc(100%-4.5rem)] rounded-2xl'
+            : 'absolute right-3 top-3 max-h-[calc(100%-1.5rem)] rounded-2xl',
         wide
           ? 'w-[min(52rem,calc(100%-1.5rem))]'
           : 'w-[min(30rem,calc(100%-1.5rem))]',
@@ -149,11 +149,12 @@ export function InfraCanvasInspector({
           className: docked ? undefined : 'cursor-grab active:cursor-grabbing',
         }}
         chrome={
-          <div className="flex shrink-0 items-center">
+          <div className="flex shrink-0 items-center gap-0.5">
             {docked ? null : (
               <Button
                 variant="ghost"
                 size="icon-sm"
+                className="size-8"
                 data-grip=""
                 aria-label={t('inspector.move')}
                 title={t('inspector.moveHint')}
@@ -180,6 +181,7 @@ export function InfraCanvasInspector({
             <Button
               variant={pinned ? 'secondary' : 'ghost'}
               size="icon-sm"
+              className="size-8"
               aria-pressed={pinned}
               aria-label={t('inspector.pin')}
               title={t('inspector.pin')}
@@ -190,6 +192,7 @@ export function InfraCanvasInspector({
             <Button
               variant={docked ? 'secondary' : 'ghost'}
               size="icon-sm"
+              className="size-8"
               aria-pressed={docked}
               aria-label={t('inspector.dock')}
               title={t('inspector.dock')}
@@ -203,6 +206,7 @@ export function InfraCanvasInspector({
             <Button
               variant="ghost"
               size="icon-sm"
+              className="size-8"
               aria-pressed={wide}
               aria-label={wide ? t('inspector.narrow') : t('inspector.expand')}
               title={wide ? t('inspector.narrow') : t('inspector.expand')}

@@ -57,10 +57,16 @@ export function NodeInspectorStrip({ tab, onTabChange }: StripProps) {
         )
       }}
     >
-      <TabsList aria-label={t('label')} className="max-w-full">
-        <TabsTrigger value="summary">{t('summary')}</TabsTrigger>
+      {/* Wraps instead of scrolling, so no tab is ever clipped. */}
+      <TabsList
+        aria-label={t('label')}
+        className="w-full flex-wrap justify-start group-data-horizontal/tabs:h-auto"
+      >
+        <TabsTrigger value="summary" className="h-7 flex-none">
+          {t('summary')}
+        </TabsTrigger>
         {INSPECTOR_TABS.map((id) => (
-          <TabsTrigger key={id} value={id}>
+          <TabsTrigger key={id} value={id} className="h-7 flex-none">
             {t(`tab.${id}`)}
           </TabsTrigger>
         ))}

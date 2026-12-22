@@ -14,8 +14,8 @@ import type { ProjectTopologyNode } from '../../types/projectTopology'
 import type { InspectorTab } from '../canvas/inspector/inspectorTabs'
 
 const BUTTON_CLASS = cn(
-  buttonVariants({ variant: 'ghost', size: 'icon' }),
-  'max-sm:size-8',
+  buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
+  'size-8',
 )
 
 export type QueueAppAction = 'restart' | 'redeploy'
@@ -46,7 +46,7 @@ export function InfraCanvasQuickActions({
     <div
       role="group"
       aria-label={t('panel.actions')}
-      className="flex items-center gap-1"
+      className="flex items-center gap-0.5"
     >
       {actions.map((a) => {
         if (a.kind === 'draft') {

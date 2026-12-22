@@ -364,7 +364,9 @@
     "emptyDescription": "所有内容都运行在托管控制平面的那台机器上。添加服务器，即可把应用和数据库分散到多台机器上，让构建远离生产环境，或者在不调整这台机器规格的情况下增加容量。",
     "icon": "服务器",
     "addServer": "添加服务器",
-    "addAnother": "添加另一台服务器"
+    "addAnother": "添加另一台服务器",
+    "thisMachine": "本机",
+    "agentBuiltIn": "内置"
   },
   "status": {
     "pending": "待处理",
@@ -1083,7 +1085,22 @@
     "emptyHelper": "添加一台笔记本或闲置机器",
     "addAnother": "再添加一个构建器",
     "noBuildYet": "还没有构建",
-    "loadFailed": "无法加载构建器。"
+    "loadFailed": "无法加载构建器。",
+    "addMachine": "添加构建机器",
+    "addMachineHint": "构建不再占用此服务器，部署保持快速。",
+    "local": {
+      "cores_one": "{{count}} 核",
+      "cores_other": "{{count}} 核",
+      "lastBuild": "上次构建 {{when}}：{{app}}",
+      "noBuild": "还没有构建",
+      "status": {
+        "ready": "就绪",
+        "busy": "忙碌",
+        "pressure": "压力过大",
+        "draining": "排空中",
+        "offline": "离线"
+      }
+    }
   },
   "installAgent": {
     "title": "在另一台机器上运行构建和应用",
@@ -1448,5 +1465,17 @@
   "companion": {
     "title": "连接更多服务器",
     "label": "连接更多服务器的方式"
+  },
+  "localHost": {
+    "description": "运行 Levelrail 本身的服务器。",
+    "online": "在线",
+    "usage": "当前用量",
+    "manage": "管理此服务器",
+    "updates": "更新",
+    "cleanup": "磁盘清理",
+    "status": "系统状态",
+    "amount": "{{used}} / {{total}}",
+    "memory": "内存",
+    "disk": "磁盘"
   }
 }

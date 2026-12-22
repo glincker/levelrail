@@ -257,6 +257,9 @@
       "team": "团队:",
       "noTeam": "无",
       "appSettings": "应用设置"
+    },
+    "hud": {
+      "menu": "画布菜单"
     }
   },
   "wall": {
@@ -431,5 +434,126 @@
     "failed": "无法读取模板。",
     "reviewLabel": "模板审阅",
     "reviewTitle_other": "{{name}}:{{count}} 个服务"
+  },
+  "zones": {
+    "viewLabel": "画布视图",
+    "viewMap": "关系图",
+    "viewServers": "服务器",
+    "thisServer": "当前服务器",
+    "controlPlane": "控制平面",
+    "gpus": "GPU:{{total}}",
+    "health": {
+      "healthy": "正常",
+      "attention": "需要关注",
+      "cordoned": "已封锁",
+      "offline": "离线",
+      "pending": "待处理",
+      "unknown": "未知"
+    },
+    "reserved": {
+      "cpu": "已预留 CPU",
+      "memory": "已预留内存"
+    },
+    "dropHere": "将应用或数据库拖到这里",
+    "empty": "本项目在此没有运行任何内容",
+    "moveNamed": "将 {{name}} 迁移到其他服务器",
+    "moveToServer": "迁移到服务器",
+    "otherProjects": "来自其他项目:{{total}}",
+    "links": "网格链路",
+    "link": {
+      "ok": "{{name}}:已连接",
+      "degraded": "{{name}}:质量下降",
+      "down": "{{name}}:已断开",
+      "unknown": "{{name}}:未知"
+    },
+    "whatIf": "如果它宕机会怎样?",
+    "loading": "正在加载服务器...",
+    "loadError": "无法加载服务器视图:{{reason}}",
+    "stats": {
+      "servers": "服务器",
+      "clouds": "云",
+      "regions": "区域",
+      "workloads": "工作负载"
+    },
+    "risk": {
+      "replicas_one_zone": "{{name}} 的全部 {{replicas}} 个副本都在同一可用区。",
+      "replicas_one_provider": "{{name}} 的全部 {{replicas}} 个副本都在同一服务商。",
+      "noBackups": "{{name}} 没有备份",
+      "backupFailing": "{{name}} 的备份失败",
+      "workload": "{{name}} 需要关注",
+      "server": "{{name}} 状态异常",
+      "disk": "{{name}}: 磁盘已用 {{percent}}%",
+      "memory": "{{name}}: 内存已用 {{percent}}%"
+    },
+    "unlabeledCloud": "自管理",
+    "singleServer": "所有内容运行在一台服务器上。添加第二台服务器后即可迁移应用和数据库。",
+    "addServer": "添加服务器",
+    "move": {
+      "from": "来源:{{name}}。",
+      "checking": "正在检查能否迁移...",
+      "noCheck": "无法检查此次迁移：{{reason}}",
+      "cannot": "无法迁移到那里。",
+      "retryable": "问题可能会自行解决。请稍后重新检查。",
+      "again": "重新检查",
+      "offline": "迁移数据期间它将处于离线状态。",
+      "online": "它保持在线：新副本通过检查后才停止旧副本。",
+      "data": {
+        "volume_copy": "已存储的数据会复制到新服务器。",
+        "logical_dump_restore": "数据会先导出，再导入到新服务器上的新副本。"
+      },
+      "image_stream": {
+        "app": "该应用在本机构建，因此会传送到新服务器。",
+        "database": "数据库软件会传送到新服务器。"
+      },
+      "image_pull": {
+        "app": "新服务器会先下载该应用。",
+        "database": "新服务器会先下载数据库软件。"
+      },
+      "size": "需要复制的数据：约 {{size}}。",
+      "sizeUnknown": "数据量暂时未知。"
+    },
+    "failure": {
+      "title": "如果 {{name}} 宕机会怎样?",
+      "subtitle": "仅模拟,不会迁移任何内容。",
+      "running": "正在模拟...",
+      "summary": "受影响:{{displaced}}。无处可去:{{unplaced}}。",
+      "stays": "无法迁移:{{reason}}",
+      "movesTo": "将迁移到 {{name}}",
+      "close": "关闭"
+    },
+    "headline": {
+      "ok": "一切正常",
+      "attention": "风险项: {{total}}",
+      "risks": "需要关注的内容"
+    },
+    "meter": {
+      "cpu": "CPU",
+      "memory": "内存",
+      "disk": "磁盘",
+      "of": "{{used}} / {{total}}"
+    },
+    "serverCount": "服务器: {{total}}",
+    "addHint": "将应用分布到更多云和区域。",
+    "stage": "服务器画布。拖动可平移。",
+    "zoom": {
+      "in": "放大",
+      "out": "缩小",
+      "fit": "适应屏幕"
+    },
+    "drag": {
+      "checking": "检查中...",
+      "accepts": "可迁移到此处",
+      "refuses": "无法迁移到此处",
+      "unknown": "无法检查"
+    },
+    "open": "打开",
+    "openNamed": "打开 {{name}}",
+    "moveShort": "迁移",
+    "action": {
+      "setUpBackups": "设置备份",
+      "fixBackups": "修复备份",
+      "freeSpace": "释放空间",
+      "open": "查看"
+    }
   }
 }

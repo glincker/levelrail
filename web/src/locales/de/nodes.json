@@ -368,7 +368,9 @@
     "emptyDescription": "Alles läuft auf dem Rechner, der die Control Plane hostet. Fügen Sie einen Server hinzu, um Apps und Datenbanken über Rechner zu verteilen, Builds von der Produktion fernzuhalten oder Kapazität hinzuzufügen, ohne diesen zu vergrößern.",
     "icon": "Server",
     "addServer": "Server hinzufügen",
-    "addAnother": "Weiteren Server hinzufügen"
+    "addAnother": "Weiteren Server hinzufügen",
+    "thisMachine": "Dieser Rechner",
+    "agentBuiltIn": "Integriert"
   },
   "status": {
     "pending": "Ausstehend",
@@ -1098,7 +1100,22 @@
     "emptyHelper": "Einen Laptop oder eine freie Maschine hinzufügen",
     "addAnother": "Weiteren Builder hinzufügen",
     "noBuildYet": "Noch keine Builds",
-    "loadFailed": "Builder konnten nicht geladen werden."
+    "loadFailed": "Builder konnten nicht geladen werden.",
+    "addMachine": "Build-Maschine hinzufügen",
+    "addMachineHint": "Builds laufen nicht mehr auf diesem Server, Deploys bleiben schnell.",
+    "local": {
+      "cores_one": "{{count}} Kern",
+      "cores_other": "{{count}} Kerne",
+      "lastBuild": "Letzter Build {{when}}: {{app}}",
+      "noBuild": "Noch keine Builds",
+      "status": {
+        "ready": "Bereit",
+        "busy": "Beschäftigt",
+        "pressure": "Unter Last",
+        "draining": "Wird geleert",
+        "offline": "Offline"
+      }
+    }
   },
   "installAgent": {
     "title": "Builds und Apps auf einem anderen Rechner ausführen",
@@ -1465,5 +1482,17 @@
   "companion": {
     "title": "Weitere Server verbinden",
     "label": "Möglichkeiten, weitere Server zu verbinden"
+  },
+  "localHost": {
+    "description": "Der Server, auf dem Levelrail selbst läuft.",
+    "online": "Online",
+    "usage": "Aktuelle Auslastung",
+    "manage": "Diesen Server verwalten",
+    "updates": "Updates",
+    "cleanup": "Speicher aufräumen",
+    "status": "Systemstatus",
+    "amount": "{{used}} von {{total}}",
+    "memory": "Arbeitsspeicher",
+    "disk": "Festplatte"
   }
 }

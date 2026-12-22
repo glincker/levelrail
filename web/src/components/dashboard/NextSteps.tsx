@@ -3,218 +3,106 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
   ChevronDownGlassIcon,
-  CircleAlertGlassIcon,
   CircleCheckGlassIcon,
   CircleDashedGlassIcon,
-  TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
 import { SkeletonList } from '@/components/kit'
-import { TONE } from '@/components/kit/tone'
 import { Button } from '@/components/ui/button'
-import { Progress } from '@/components/ui/progress'
-import { SnoozeButton } from './SnoozeButton'
 import { cn } from '@/lib/utils'
 import type { AppListEntry } from '../../types/appDetail'
 import type { AppsSummary } from '../../queries/appPages'
+import { buildNextSteps } from '../../lib/dashboardHome'
+import { buildProblems, type Problem } from '../../lib/dashboardProblems'
 import {
-  buildNextSteps,
-  type AttentionStep,
-  type NextStep,
-  type StepGroup,
-} from '../../lib/dashboardHome'
-import { attentionToSuggestions } from '../../lib/fleetSuggestions'
+  attentionToSuggestions,
+  type ActionSpec,
+} from '../../lib/fleetSuggestions'
 import {
   deploysPerHour,
   flattenAttempts,
   pickSampleApps,
 } from '../../lib/fleetStats'
-import { showGuideEntryPoints } from '../../lib/setupGuide'
+import {
+  showGuideEntryPoints,
+  type SetupGuideStepId,
+} from '../../lib/setupGuide'
 import { useMinuteNow } from '../../hooks/useMinuteNow'
 import { useFleetDeploys } from '../../queries/fleetTraffic'
 import { useSetupGuide } from '../../queries/setupGuide'
 import { useDashboardAttention } from './useDashboardAttention'
 import { SAMPLE_APP_CAP } from './FleetTiles'
 import { FLOATING_CARD } from './cardStyle'
+import { ProblemRow } from './ProblemRow'
 import { useSuggestionRunner } from './useSuggestionRunner'
 
-const MAX_SHOWN = 4
-const MAX_LABEL = 24
+const MAX_SHOWN = 3
 
-type SingleStep = Exclude<NextStep, StepGroup>
-
-function StepRow({
-  step,
-  onRun,
-  nested = false,
-}: {
-  step: SingleStep
-  onRun: () => void
-  nested?: boolean
-}) {
-  const { t } = useTranslation(['dashboard', 'getStarted'])
-  const attention = step.source === 'attention'
-  const tone = attention ? step.tone : 'neutral'
-  const Icon = !attention
-    ? CircleDashedGlassIcon
-    : tone === 'danger'
-      ? CircleAlertGlassIcon
-      : TriangleAlertGlassIcon
-  const title = attention
-    ? step.title
-    : t(`getStarted:steps.${step.stepId}.title`)
-  const detail = attention
-    ? step.detail
-    : t(`getStarted:steps.${step.stepId}.what`)
-  // A server next-step sentence is guidance, not a button label.
-  const sentence =
-    attention && step.actionLabel.length > MAX_LABEL ? step.actionLabel : ''
-  const label = attention
-    ? sentence
-      ? t('dashboard:nextSteps.review')
-      : step.actionLabel
-    : step.inProgress
-      ? t('dashboard:nextSteps.continue')
-      : t(`getStarted:steps.${step.stepId}.cta`)
-  return (
-    <li
-      className={cn(
-        '@container flex flex-col gap-3 py-3 @md:flex-row @md:items-center',
-        nested ? 'pl-8' : 'first:pt-0 last:pb-0',
-      )}
-    >
-      <div className="flex min-w-0 flex-1 items-start gap-3">
-        <span
-          aria-hidden="true"
-          className={cn('mt-0.5 shrink-0 [&_svg]:size-6', TONE[tone].text)}
-        >
-          <Icon size="1.4em" />
-        </span>
-        <span className="min-w-0">
-          <span className="block text-sm font-medium break-words text-foreground">
-            {title}
-          </span>
-          {detail ? (
-            <span className="mt-0.5 line-clamp-2 block text-sm text-muted-foreground">
-              {detail}
-            </span>
-          ) : null}
-          {sentence ? (
-            <span className="mt-0.5 line-clamp-2 block text-xs text-foreground/80">
-              {sentence}
-            </span>
-          ) : null}
-        </span>
-      </div>
-      <span className="flex shrink-0 items-center gap-1 self-start @md:self-auto">
-        <Button
-          size="sm"
-          variant={attention ? 'default' : 'outline'}
-          className="whitespace-nowrap"
-          onClick={onRun}
-        >
-          {label}
-        </Button>
-        {attention && tone !== 'danger' ? (
-          <SnoozeButton ids={[step.id]} />
-        ) : null}
-      </span>
-    </li>
-  )
+export interface SetupNext {
+  stepId: SetupGuideStepId
+  inProgress: boolean
+  href: string
+  percent: number | undefined
 }
 
-function GroupRow({
-  group,
+const LINK =
+  'text-xs text-muted-foreground hover:text-foreground max-sm:-my-1.5 max-sm:inline-flex max-sm:min-h-8 max-sm:items-center'
+
+function SetupRow({
+  setup,
   onRun,
 }: {
-  group: StepGroup
-  onRun: (step: AttentionStep) => void
+  setup: SetupNext
+  onRun: (spec: ActionSpec) => void
 }) {
-  const { t } = useTranslation('dashboard')
-  const [open, setOpen] = useState(false)
-  const count = group.items.length
+  const { t } = useTranslation(['dashboard', 'getStarted'])
   return (
-    <li className="py-3 first:pt-0 last:pb-0">
-      <div className="@container flex flex-col gap-3 @md:flex-row @md:items-center">
-        <div className="flex min-w-0 flex-1 items-start gap-3">
-          <span
-            aria-hidden="true"
-            className={cn(
-              'mt-0.5 shrink-0 [&_svg]:size-6',
-              TONE[group.tone].text,
-            )}
-          >
-            <TriangleAlertGlassIcon
-              className="text-tone-warning"
-              size="1.7em"
-            />
-          </span>
-          <span className="min-w-0">
-            <span className="block text-sm font-medium text-foreground">
-              {t('nextSteps.group.copy', { count })}
-            </span>
-            <span className="mt-0.5 line-clamp-2 block text-sm text-muted-foreground">
-              {group.detail}
-            </span>
-          </span>
-        </div>
-        <span className="flex shrink-0 items-center gap-1 self-start @md:self-auto">
-          <Button
-            size="sm"
-            variant="default"
-            aria-expanded={open}
-            className="whitespace-nowrap"
-            onClick={() => {
-              setOpen((v) => !v)
-            }}
-          >
-            {open
-              ? t('nextSteps.group.hide')
-              : t('nextSteps.group.show', { count })}
-            <ChevronDownGlassIcon
-              size="1.4em"
-              aria-hidden="true"
-              className={cn('transition-transform', open && 'rotate-180')}
-            />
-          </Button>
-          {group.tone !== 'danger' ? (
-            <SnoozeButton ids={group.items.map((i) => i.id)} />
-          ) : null}
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-muted/50 p-3">
+      <CircleDashedGlassIcon
+        aria-hidden="true"
+        className="size-8 shrink-0 text-muted-foreground"
+      />
+      <span className="min-w-0 flex-1 basis-40">
+        <span className="block text-sm font-medium break-words text-foreground">
+          {t(`getStarted:steps.${setup.stepId}.title`)}
         </span>
-      </div>
-      {open ? (
-        <ul className="mt-2 divide-y divide-border border-l border-border">
-          {group.items.map((item) => (
-            <StepRow
-              key={item.id}
-              step={item}
-              nested
-              onRun={() => {
-                onRun(item)
-              }}
-            />
-          ))}
-        </ul>
-      ) : null}
+        <span className="block text-sm text-muted-foreground">
+          {t(`getStarted:steps.${setup.stepId}.what`)}
+        </span>
+      </span>
+      <Button
+        size="sm"
+        className="ml-auto whitespace-nowrap"
+        onClick={() => {
+          onRun({ kind: 'path', to: setup.href })
+        }}
+      >
+        {setup.inProgress
+          ? t('dashboard:nextSteps.continue')
+          : t(`getStarted:steps.${setup.stepId}.cta`)}
+      </Button>
     </li>
   )
 }
 
 export function NextStepsView({
-  steps,
+  problems,
+  setup,
   loading,
-  percent,
   quiet,
+  apps = [],
   onRun,
 }: {
-  steps: NextStep[]
+  problems: Problem[]
+  setup: SetupNext | undefined
   loading: boolean
-  percent: number | undefined
   quiet: { running: number; total: number; deploys: number }
-  onRun: (step: SingleStep) => void
+  apps?: AppListEntry[]
+  onRun: (spec: ActionSpec) => void
 }) {
   const { t } = useTranslation('dashboard')
+  const [all, setAll] = useState(false)
   // All clear: one slim row instead of a tall empty card, and the board lets neighbours use the width.
-  if (!loading && steps.length === 0 && percent === undefined) {
+  if (!loading && problems.length === 0 && !setup) {
     return (
       <section
         aria-label={t('nextSteps.title')}
@@ -228,72 +116,82 @@ export function NextStepsView({
           aria-hidden="true"
           className="size-5 shrink-0 text-tone-success"
         />
+        <span className="text-sm font-medium text-foreground">
+          {t('problems.allClear')}
+        </span>
         <p className="min-w-0 flex-1 text-sm text-muted-foreground">
           {t('nextSteps.quiet', quiet)}
         </p>
-        <Link
-          to="/status"
-          className="text-xs text-muted-foreground hover:text-foreground max-sm:-my-1.5 max-sm:inline-flex max-sm:min-h-8 max-sm:items-center"
-        >
+        <Link to="/status" className={LINK}>
           {t('nextSteps.seeAll')}
         </Link>
       </section>
     )
   }
+  const shown = all ? problems : problems.slice(0, MAX_SHOWN)
+  const hidden = problems.length - MAX_SHOWN
   return (
     <section
       aria-label={t('nextSteps.title')}
-      className={cn('space-y-4 p-4 sm:p-5', FLOATING_CARD)}
+      className={cn('space-y-2 p-3 sm:p-4', FLOATING_CARD)}
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-1">
         <h2 className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground">
           {t('nextSteps.title')}
         </h2>
-        <Link
-          to="/status"
-          className="text-xs text-muted-foreground hover:text-foreground max-sm:-my-1.5 max-sm:inline-flex max-sm:min-h-8 max-sm:items-center"
-        >
-          {t('nextSteps.seeAll')}
-        </Link>
+        <span className="flex items-baseline gap-3">
+          {setup?.percent !== undefined ? (
+            <Link to={setup.href} className={cn(LINK, 'tabular-nums')}>
+              {t('nextSteps.setupProgress', { percent: setup.percent })}
+            </Link>
+          ) : null}
+          <Link to="/status" className={LINK}>
+            {t('nextSteps.seeAll')}
+          </Link>
+        </span>
       </div>
-      {percent !== undefined ? (
-        <Progress
-          value={percent}
-          aria-label={t('nextSteps.setupProgress', { percent })}
-          className="gap-1.5"
-        >
-          <span className="text-xs text-muted-foreground tabular-nums">
-            {t('nextSteps.setupProgress', { percent })}
-          </span>
-        </Progress>
-      ) : null}
       {loading ? (
         <SkeletonList rows={2} />
-      ) : steps.length === 0 ? (
-        <p className="flex items-start gap-2 text-sm text-muted-foreground">
-          <CircleCheckGlassIcon
-            aria-hidden="true"
-            className="mt-0.5 size-5 shrink-0 text-tone-success"
-          />
-          <span>{t('nextSteps.quiet', quiet)}</span>
-        </p>
       ) : (
-        <ul className="divide-y divide-border">
-          {steps.map((s) =>
-            s.source === 'group' ? (
-              <GroupRow key={s.id} group={s} onRun={onRun} />
-            ) : (
-              <StepRow
-                key={s.id}
-                step={s}
-                onRun={() => {
-                  onRun(s)
-                }}
-              />
-            ),
-          )}
+        <ul className="space-y-1">
+          {shown.map((p, i) => (
+            <ProblemRow
+              key={p.id}
+              problem={p}
+              focused={i === 0}
+              app={
+                p.resource === 'app'
+                  ? apps.find((a) => a.name === p.name)
+                  : undefined
+              }
+              onRun={onRun}
+            />
+          ))}
+          {problems.length === 0 && setup ? (
+            <SetupRow setup={setup} onRun={onRun} />
+          ) : null}
         </ul>
       )}
+      {!loading && hidden > 0 ? (
+        <Button
+          size="sm"
+          variant="ghost"
+          aria-expanded={all}
+          onClick={() => {
+            setAll((v) => !v)
+          }}
+        >
+          {all ? t('problems.less') : t('problems.more', { count: hidden })}
+          <ChevronDownGlassIcon
+            size="1.4em"
+            aria-hidden="true"
+            className={cn(
+              'motion-safe:transition-transform',
+              all && 'rotate-180',
+            )}
+          />
+        </Button>
+      ) : null}
     </section>
   )
 }
@@ -312,11 +210,19 @@ export function NextSteps({
   const now = useMinuteNow()
   const names = useMemo(() => pickSampleApps(sample, SAMPLE_APP_CAP), [sample])
   const deploys = useFleetDeploys(names)
-  const steps = buildNextSteps({
-    specs: attentionToSuggestions(visible, t),
-    guide,
-    limit: MAX_SHOWN,
-  })
+  const problems = buildProblems(visible, attentionToSuggestions(visible, t))
+  const next = buildNextSteps({ specs: [], guide, limit: 1 })[0]
+  const setup =
+    next?.source === 'setup'
+      ? {
+          stepId: next.stepId,
+          inProgress: next.inProgress,
+          href: next.href,
+          percent: showGuideEntryPoints(guide)
+            ? guide?.ready_percent
+            : undefined,
+        }
+      : undefined
   const quiet = {
     running: summary.running,
     total: summary.total,
@@ -324,13 +230,12 @@ export function NextSteps({
   }
   return (
     <NextStepsView
-      steps={steps}
+      problems={problems}
+      setup={setup}
       loading={isLoading}
-      percent={showGuideEntryPoints(guide) ? guide?.ready_percent : undefined}
       quiet={quiet}
-      onRun={(s) => {
-        run(s.source === 'attention' ? s.spec : { kind: 'path', to: s.href })
-      }}
+      apps={sample}
+      onRun={run}
     />
   )
 }

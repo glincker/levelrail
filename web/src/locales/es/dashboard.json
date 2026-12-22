@@ -166,15 +166,7 @@
     "seeAll": "Página de estado",
     "continue": "Continuar",
     "setupProgress": "Configuración al {{percent}}%",
-    "quiet": "Nada requiere tu atención. {{running}} de {{total}} aplicaciones en ejecución, {{deploys}} actualizaciones en las últimas 24 horas.",
-    "group": {
-      "copy_one": "Falló la copia de datos en {{count}} base de datos",
-      "copy_other": "Falló la copia de datos en {{count}} bases de datos",
-      "show_one": "Mostrar {{count}}",
-      "show_other": "Mostrar las {{count}}",
-      "hide": "Ocultar"
-    },
-    "review": "Revisar"
+    "quiet": "Nada requiere tu atención. {{running}} de {{total}} aplicaciones en ejecución, {{deploys}} actualizaciones en las últimas 24 horas."
   },
   "deploys": {
     "title": "Despliegues recientes",
@@ -310,18 +302,21 @@
     "hiddenSuffix": "{{name}} (oculto)",
     "addTitle": "Panel nuevo",
     "addDescription": "Empieza desde un panel ya preparado, o con uno vacío.",
-    "empty": "Panel vacío",
+    "empty": "En blanco",
     "metricsNote": "Totales de toda la flota. Personalízalo para crear tu propia copia.",
     "customize": "Personalizar",
     "emptyName": "Panel sin título",
     "metricsEmptyTitle": "Aún no hay métricas",
     "metricsEmptyBody": "Las métricas aparecen cuando tu primera aplicación está en ejecución. Despliega una para ver aquí CPU, memoria y tráfico.",
-    "metricsEmptyAction": "Despliega tu primera aplicación"
+    "metricsEmptyAction": "Despliega tu primera aplicación",
+    "actions": "Acciones de {{name}}",
+    "add": "Nuevo tablero",
+    "moveLeft": "Mover a la izquierda",
+    "moveRight": "Mover a la derecha",
+    "hide": "Ocultar pestaña",
+    "emptyHint": "Empieza vacío y añade widgets."
   },
   "manage": {
-    "label": "Administrar",
-    "new": "Tablero nuevo",
-    "starter": "Nuevo desde una plantilla inicial",
     "import": "Importar YAML o JSON",
     "importFile": "Archivo JSON del panel",
     "edit": "Editar tablero",
@@ -344,7 +339,8 @@
     "importSubmit": "Import",
     "importUrl": "O cargarlo desde una dirección https",
     "importUrlPlaceholder": "https://example.com/board.yaml",
-    "importFetch": "Cargar"
+    "importFetch": "Cargar",
+    "importHint": "Pega, elige un archivo o carga un enlace."
   },
   "updateStrip": {
     "label": "Actualización disponible",
@@ -491,5 +487,99 @@
     "noBackup": "Aún sin copia",
     "disabledReason": "Resuelve primero el bloqueo",
     "upgrade": "Actualizar"
+  },
+  "greeting": {
+    "morning": "Buenos días, {{name}}",
+    "afternoon": "Buenas tardes, {{name}}",
+    "evening": "Buenas noches, {{name}}",
+    "late": "Trabajando hasta tarde, {{name}}",
+    "morningPlain": "Buenos días",
+    "afternoonPlain": "Buenas tardes",
+    "eveningPlain": "Buenas noches",
+    "latePlain": "Trabajando hasta tarde",
+    "weather": {
+      "clear": "Cielo despejado en la flota",
+      "cloudy": "Nublado: hay cosas que revisar",
+      "stormy": "Tormenta: algo está fallando"
+    },
+    "failing_one": "{{count}} app está fallando",
+    "failing_other": "{{count}} apps están fallando",
+    "disk": "El disco está al {{percent}} %",
+    "backups_one": "{{count}} recurso necesita revisar su copia",
+    "backups_other": "{{count}} recursos necesitan revisar su copia",
+    "more_one": "y {{count}} más",
+    "more_other": "y {{count}} más",
+    "running_one": "{{running}} de {{count}} app en marcha",
+    "running_other": "{{running}} de {{count}} apps en marcha",
+    "deploys_one": "{{count}} despliegue hoy",
+    "deploys_other": "{{count}} despliegues hoy",
+    "updatedNow": "Actualizado ahora mismo",
+    "updatedAgo_one": "Actualizado hace {{count}} minuto",
+    "updatedAgo_other": "Actualizado hace {{count}} minutos",
+    "namePrompt": "¿Cómo quieres que te llamemos?",
+    "nameSave": "Guardar",
+    "nameDismiss": "Ahora no"
+  },
+  "problems": {
+    "allClear": "Todo en orden",
+    "critical": "Crítico",
+    "warning": "Advertencia",
+    "actionFor": "{{action}}: {{title}}",
+    "logs": "Abrir registros de {{name}}",
+    "details": "Detalles: {{title}}",
+    "output": "Salida del servidor",
+    "more": "{{count}} más",
+    "less": "Mostrar menos",
+    "headline": {
+      "appStart": "{{name}} no puede arrancar",
+      "appFailing": "{{name}} está fallando",
+      "updateFailed": "Falló la última actualización de {{name}}",
+      "copy_one": "Falló una copia de datos",
+      "copy_other": "Fallaron copias de datos en {{count}} bases de datos",
+      "portTaken": "El puerto {{port}} está ocupado",
+      "runtime": "El entorno de contenedores tiene soporte limitado",
+      "diskFull": "Disco casi lleno",
+      "diskLow": "Queda poco espacio en disco",
+      "check": "{{name}} necesita una revisión",
+      "backup_one": "{{count}} recurso no tiene copia de seguridad",
+      "backup_other": "{{count}} recursos no tienen copia de seguridad",
+      "tokens": "Se siguen usando tokens de API caducados",
+      "capacity": "{{name}} se está quedando sin espacio",
+      "plain": "{{name}}",
+      "generic": "{{name}} requiere atención"
+    },
+    "why": {
+      "nameTaken": "Un contenedor anterior ya usa su nombre.",
+      "portTaken": "Otro programa ya usa el puerto que necesita.",
+      "disk": "El disco está lleno.",
+      "memory": "Se quedó sin memoria.",
+      "image": "No se pudo descargar su imagen.",
+      "permission": "No se le permitió algo que necesita.",
+      "refused": "No pudo conectarse a algo que necesita.",
+      "timeout": "Tardó demasiado en responder.",
+      "exit": "Se detuvo con un error.",
+      "unknown": "Informó de un problema. Los detalles tienen la salida completa.",
+      "copy": "Los datos no se copiaron.",
+      "port": "Otro programa lo está usando, los sitios seguros pueden no cargar.",
+      "runtime": "Sirve para desarrollo, no para un servidor de producción.",
+      "check": "No se superó una comprobación de la configuración.",
+      "backup": "Si el servidor falla, no habría forma de recuperarlo.",
+      "tokens": "Un cliente puede dejar de funcionar hasta que los sustituyas.",
+      "capacity": "Queda poco disco o memoria libre.",
+      "node": "El servidor dejó de informar.",
+      "cert": "Los visitantes pueden ver una advertencia de seguridad.",
+      "generic": "Los detalles muestran lo que informó el servidor."
+    },
+    "action": {
+      "recreate": "Reiniciar con un contenedor nuevo",
+      "restart": "Reiniciar",
+      "rollback": "Revertir",
+      "redeploy": "Volver a desplegar",
+      "cleanup": "Liberar espacio",
+      "seeCheck": "Ver la comprobación",
+      "backup": "Configurar copias",
+      "review": "Revisar",
+      "retryCopy": "Reintentar copia"
+    }
   }
 }

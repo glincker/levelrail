@@ -203,6 +203,7 @@ export function AppSidebar() {
 
       <SidebarFooter className="gap-0 px-2 pt-1 group-data-[collapsible=icon]:items-center">
         <SidebarMenu>
+          {import.meta.env.DEV && <div data-dev-slot="" className="contents" />}
           <SidebarMenuItem>
             <ShellModeToggle />
           </SidebarMenuItem>

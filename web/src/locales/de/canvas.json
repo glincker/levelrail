@@ -258,6 +258,9 @@
       "team": "Team:",
       "noTeam": "Keins",
       "appSettings": "App-Einstellungen"
+    },
+    "hud": {
+      "menu": "Canvas-Menü"
     }
   },
   "wall": {
@@ -440,5 +443,126 @@
     "reviewLabel": "Vorlagenprüfung",
     "reviewTitle_one": "{{name}}: {{count}} Dienst",
     "reviewTitle_other": "{{name}}: {{count}} Dienste"
+  },
+  "zones": {
+    "viewLabel": "Canvas-Ansicht",
+    "viewMap": "Karte",
+    "viewServers": "Server",
+    "thisServer": "Dieser Server",
+    "controlPlane": "Steuerungsebene",
+    "gpus": "GPUs: {{total}}",
+    "health": {
+      "healthy": "Fehlerfrei",
+      "attention": "Braucht Aufmerksamkeit",
+      "cordoned": "Gesperrt",
+      "offline": "Offline",
+      "pending": "Ausstehend",
+      "unknown": "Unbekannt"
+    },
+    "reserved": {
+      "cpu": "CPU reserviert",
+      "memory": "Speicher reserviert"
+    },
+    "dropHere": "App oder Datenbank hier ablegen",
+    "empty": "Hier läuft nichts aus diesem Projekt",
+    "moveNamed": "{{name}} auf einen anderen Server verschieben",
+    "moveToServer": "Auf Server verschieben",
+    "otherProjects": "Aus anderen Projekten: {{total}}",
+    "links": "Mesh-Verbindungen",
+    "link": {
+      "ok": "{{name}}: verbunden",
+      "degraded": "{{name}}: eingeschränkt",
+      "down": "{{name}}: getrennt",
+      "unknown": "{{name}}: unbekannt"
+    },
+    "whatIf": "Was, wenn er ausfällt?",
+    "loading": "Server werden geladen...",
+    "loadError": "Die Serveransicht konnte nicht geladen werden: {{reason}}",
+    "stats": {
+      "servers": "Server",
+      "clouds": "Clouds",
+      "regions": "Regionen",
+      "workloads": "Workloads"
+    },
+    "risk": {
+      "replicas_one_zone": "Alle {{replicas}} Replikate von {{name}} liegen in einer Zone.",
+      "replicas_one_provider": "Alle {{replicas}} Replikate von {{name}} liegen bei einem Anbieter.",
+      "noBackups": "{{name}} hat keine Backups",
+      "backupFailing": "Backups von {{name}} schlagen fehl",
+      "workload": "{{name}} braucht Aufmerksamkeit",
+      "server": "{{name}} ist nicht fehlerfrei",
+      "disk": "{{name}}: Festplatte zu {{percent}}% voll",
+      "memory": "{{name}}: Arbeitsspeicher zu {{percent}}% belegt"
+    },
+    "unlabeledCloud": "Selbst verwaltet",
+    "singleServer": "Alles läuft auf einem Server. Mit einem zweiten Server können Sie Apps und Datenbanken verschieben.",
+    "addServer": "Server hinzufügen",
+    "move": {
+      "from": "Von {{name}}.",
+      "checking": "Es wird geprüft, ob der Umzug möglich ist...",
+      "noCheck": "Der Umzug konnte nicht geprüft werden: {{reason}}",
+      "cannot": "Dorthin kann nicht verschoben werden.",
+      "retryable": "Das kann sich von selbst lösen. Gleich erneut prüfen.",
+      "again": "Erneut prüfen",
+      "offline": "Während die Daten umziehen, ist der Dienst nicht erreichbar.",
+      "online": "Er bleibt erreichbar: Die neue Kopie wird geprüft, bevor die alte stoppt.",
+      "data": {
+        "volume_copy": "Die gespeicherten Daten werden auf den neuen Server kopiert.",
+        "logical_dump_restore": "Die Daten werden exportiert und in eine neue Kopie auf dem neuen Server geladen."
+      },
+      "image_stream": {
+        "app": "Die App wurde hier gebaut und wird daher an den neuen Server gesendet.",
+        "database": "Die Datenbanksoftware wird an den neuen Server gesendet."
+      },
+      "image_pull": {
+        "app": "Der neue Server lädt zuerst die App herunter.",
+        "database": "Der neue Server lädt zuerst die Datenbanksoftware herunter."
+      },
+      "size": "Zu kopierende Daten: etwa {{size}}.",
+      "sizeUnknown": "Die Datenmenge ist noch nicht bekannt."
+    },
+    "failure": {
+      "title": "Was, wenn {{name}} ausfällt?",
+      "subtitle": "Ein Testlauf. Nichts wird verschoben.",
+      "running": "Simulation läuft...",
+      "summary": "Verdrängt: {{displaced}}. Ohne Ziel: {{unplaced}}.",
+      "stays": "Kann nicht verschoben werden: {{reason}}",
+      "movesTo": "Würde nach {{name}} verschoben",
+      "close": "Schließen"
+    },
+    "headline": {
+      "ok": "Alles ist fehlerfrei",
+      "attention": "Risiken: {{total}}",
+      "risks": "Was Aufmerksamkeit braucht"
+    },
+    "meter": {
+      "cpu": "CPU",
+      "memory": "Arbeitsspeicher",
+      "disk": "Festplatte",
+      "of": "{{used}} von {{total}}"
+    },
+    "serverCount": "Server: {{total}}",
+    "addHint": "Verteilen Sie Ihre Apps auf weitere Clouds und Regionen.",
+    "stage": "Server-Canvas. Zum Verschieben ziehen.",
+    "zoom": {
+      "in": "Vergrößern",
+      "out": "Verkleinern",
+      "fit": "An Bildschirm anpassen"
+    },
+    "drag": {
+      "checking": "Wird geprüft...",
+      "accepts": "Kann hierher",
+      "refuses": "Kann nicht hierher",
+      "unknown": "Prüfung fehlgeschlagen"
+    },
+    "open": "Öffnen",
+    "openNamed": "{{name}} öffnen",
+    "moveShort": "Verschieben",
+    "action": {
+      "setUpBackups": "Backups einrichten",
+      "fixBackups": "Backups reparieren",
+      "freeSpace": "Speicher freigeben",
+      "open": "Ansehen"
+    }
   }
 }

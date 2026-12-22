@@ -1,4 +1,6 @@
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { ChartLineGlassIcon } from '@thesvg/ui-react'
 import { Sparkline } from '@/components/kit'
 import { ApiError } from '@/lib/apiError'
 import { ERROR_RATE_MIN_REQUESTS } from '@/lib/fleetThresholds'
@@ -20,7 +22,26 @@ export function FleetTrafficWidget() {
   }
   if (q.error || !q.data) return <Muted>{t('fleet.loadFailed')}</Muted>
   const sum = summarizeTraffic(q.data)
-  if (sum.reporting === 0) return <Muted>{t('fleet.traffic.empty')}</Muted>
+  if (sum.reporting === 0) {
+    return (
+      <div className="flex items-start gap-3">
+        <ChartLineGlassIcon
+          aria-hidden="true"
+          className="size-6 shrink-0 text-muted-foreground"
+        />
+        <div className="space-y-1">
+          <p className="text-sm font-medium">{t('fleet.traffic.empty')}</p>
+          <Muted>{t('fleet.traffic.emptyHint')}</Muted>
+          <Link
+            to="/domains"
+            className="rounded-sm text-sm underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+          >
+            {t('fleet.traffic.emptyAction')}
+          </Link>
+        </div>
+      </div>
+    )
+  }
   const err = errorReading(sum, ERROR_RATE_MIN_REQUESTS)
   // p95 across apps is weighted by each app's request rate.
   const p95 =

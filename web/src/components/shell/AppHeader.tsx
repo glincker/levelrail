@@ -49,7 +49,7 @@ export function AppHeader({ onSearch }: { onSearch: () => void }) {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 shadow-header transition-opacity duration-150 not-group-data-[scrolled=true]/bar:opacity-0 motion-reduce:transition-none"
         />
-        <div className="relative flex min-h-14 look-glass:min-h-(--glinr-bar-h) flex-wrap items-center gap-x-1 gap-y-2 px-3 py-2 @max-md:flex-nowrap @xl:gap-x-2 @xl:px-4 @6xl:flex-nowrap @6xl:py-0 @6xl:transition-transform @6xl:duration-150 motion-reduce:transition-none group-data-[scrolled=true]/bar:@6xl:-translate-y-1">
+        <div className="relative flex min-h-14 look-glass:min-h-(--glinr-bar-h) flex-wrap items-center gap-x-1 gap-y-2 px-3 py-2 @max-md:flex-nowrap @xl:gap-x-2 @xl:px-4 @6xl:flex-nowrap @6xl:py-0">
           <SidebarTrigger
             className="-ml-1 @max-md:size-10"
             aria-label={t('shell.toggleSidebar')}

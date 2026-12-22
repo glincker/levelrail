@@ -1,3 +1,5 @@
+import { PlatformLine } from './PlatformMark'
+import { platformFromParts } from '../lib/clientPlatform'
 import { EmptyState } from '@/components/ui/empty-state'
 import { useState } from 'react'
 import {
@@ -114,6 +116,16 @@ function TokenRows({ tokens, rotatableIds }: TokenTableProps) {
             <ClipReveal text={token.name} />
             {token.name}
           </span>
+          {token.client_os ? (
+            <PlatformLine
+              platform={platformFromParts(
+                token.client_os,
+                token.client_arch,
+                token.client_version,
+              )}
+              className="text-xs text-muted-foreground"
+            />
+          ) : null}
           {token.dev_fixture ? (
             <div className="flex flex-wrap items-center gap-1.5">
               <Badge variant="muted">{t('tokens.devFixtureBadge')}</Badge>

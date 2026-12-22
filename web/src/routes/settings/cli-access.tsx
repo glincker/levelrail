@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { tokenListQueryOptions } from '../../queries/tokens'
 import { useCliTokenRows } from '../../queries/myCredentials'
 import { TokenTable } from '../../components/TokenTable'
@@ -28,7 +28,8 @@ import { Banner } from '@/components/ui/banner'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { FormSection } from '@/components/ui/form-section'
-import { CLI_INSTALL_COMMAND } from '../../lib/cliInstall'
+import { CliInstallPicker } from '../../components/cli/CliInstallPicker'
+import { defaultInstallOS } from '../../components/cli/cliPlatform'
 import { CliAccessRail } from '../../components/settings/CliAccessRail'
 import { SettingsPageTitle } from '../../components/settings/SettingsPageTitle'
 import { SettingsSection } from '../../components/settingsKit/SettingsSection'
@@ -92,6 +93,7 @@ function CliAccessPage() {
   // Same origin the dashboard itself is served from: in production the
   // API and web UI are one embedded binary, so this is the address the CLI needs.
   const apiUrl = window.location.origin
+  const [installOS, setInstallOS] = useState(defaultInstallOS)
 
   return (
     <PageTemplate
@@ -195,7 +197,10 @@ function CliAccessPage() {
                   title={t('cliAccessPage.steps.install.title')}
                   description={t('cliAccessPage.steps.install.body')}
                 >
-                  <CommandBlock code={CLI_INSTALL_COMMAND} />
+                  <CliInstallPicker
+                    selected={installOS}
+                    onSelect={setInstallOS}
+                  />
                   <p className="text-xs text-muted-foreground">
                     {t('cliAccessPage.steps.install.note')}
                   </p>

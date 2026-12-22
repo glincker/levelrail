@@ -118,21 +118,13 @@ export function NodesTable({
           const gpuWarn = node.gpu?.present && !node.gpu.runtime_installed
           return (
             <span className="flex min-w-48 flex-col gap-1">
-              {node.synthetic ? (
-                <TruncatedText
-                  as="span"
-                  text={node.name}
-                  className="truncate text-[15px] font-semibold tracking-[-0.01em] text-foreground"
-                />
-              ) : (
-                <Link
-                  to="/nodes/$id"
-                  params={{ id: node.id }}
-                  className={`truncate text-[15px] font-semibold tracking-[-0.01em] text-foreground ${ROW_LINK_OVERLAY}`}
-                >
-                  {node.name}
-                </Link>
-              )}
+              <Link
+                to="/nodes/$id"
+                params={{ id: node.id }}
+                className={`truncate text-[15px] font-semibold tracking-[-0.01em] text-foreground ${ROW_LINK_OVERLAY}`}
+              >
+                {node.name}
+              </Link>
               <span className="block min-w-0 truncate text-xs text-muted-foreground">
                 {meta.map((item, i) => (
                   <Fragment key={item.key}>
@@ -193,7 +185,10 @@ export function NodesTable({
         cell: (node) => (
           <TruncatedText
             as="span"
-            text={node.address ?? t('list.addressNotSet')}
+            text={
+              node.address ??
+              t(node.is_local ? 'list.thisMachine' : 'list.addressNotSet')
+            }
             className="block truncate font-mono text-xs text-muted-foreground"
           />
         ),
@@ -234,7 +229,8 @@ export function NodesTable({
         cell: (node) => (
           <span className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
             <span className="font-mono">
-              {node.agent?.version ?? t('list.agentUnknown')}
+              {node.agent?.version ??
+                t(node.is_local ? 'list.agentBuiltIn' : 'list.agentUnknown')}
             </span>
             {node.agent?.outdated ? (
               <Badge

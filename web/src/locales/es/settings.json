@@ -2541,7 +2541,7 @@
     "steps": {
       "install": {
         "body": "No en el servidor. Es un pequeño binario cliente para tu portátil o ejecutor de CI, independiente de la instalación del plano de control.",
-        "note": "No necesita root, se instala en ~/.local/bin. Por ahora solo macOS y Linux; en Windows, ejecútalo desde WSL.",
+        "note": "No necesita root ni permisos de administrador, se instala solo para tu usuario.",
         "title": "Instala la CLI en tu equipo",
         "alias": "{{cliName}} es el nombre corto. {{cliLongName}} también funciona."
       },

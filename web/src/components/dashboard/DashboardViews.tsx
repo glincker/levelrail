@@ -14,7 +14,6 @@ import {
 import { useDashboards } from '@/queries/customDashboards'
 import { useSetupGuide } from '@/queries/setupGuide'
 import { DashboardTabBar } from './DashboardTabBar'
-import { ManageMenu } from './ManageMenu'
 import { ImportBoardDialog } from './ImportBoardDialog'
 import { NewDashboardDialog } from './NewDashboardDialog'
 import { RenameBoardDialog } from './RenameBoardDialog'
@@ -43,6 +42,7 @@ export function DashboardViews({
   hasApps,
   appCount = 0,
   board,
+  onTabChange,
 }: {
   start: ReactNode
   hasApps: boolean
@@ -50,6 +50,8 @@ export function DashboardViews({
   appCount?: number
   /** From ?board=: a saved board id, or "start" / "metrics". */
   board?: string
+  /** Reports a tab picked here so the route can put it in the URL. */
+  onTabChange?: (next: string, previous: string) => void
 }) {
   const { t } = useTranslation('dashboard')
   const list = useDashboards()
@@ -79,10 +81,14 @@ export function DashboardViews({
   const [importing, setImporting] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [editing, setEditing] = useState(false)
-  const actions = useBoardActions((id) => {
-    tabs.select(savedTabId(id))
-  })
   const { select } = tabs
+  const pick = (id: string) => {
+    select(id)
+    onTabChange?.(id, selected)
+  }
+  const actions = useBoardActions((id) => {
+    pick(savedTabId(id))
+  })
 
   useEffect(() => {
     if (board) select(boardTab(board))
@@ -116,10 +122,10 @@ export function DashboardViews({
         busy={actions.busy}
         hasApps={hasApps}
         onStart={() => {
-          tabs.select(START_TAB)
+          pick(START_TAB)
         }}
         onCustomize={() => {
-          actions.create(metricsDoc(t('tabs.metrics')))
+          setStarterOpen(true)
         }}
       />
     )
@@ -143,42 +149,37 @@ export function DashboardViews({
         labelOf={labelOf}
         onSelect={(id) => {
           setEditing(false)
-          tabs.select(id)
+          pick(id)
         }}
-        onHide={tabs.hide}
+        onHide={(id) => {
+          tabs.hide(id)
+          if (id === selected) onTabChange?.(START_TAB, selected)
+        }}
         onShow={tabs.show}
         onMove={tabs.move}
-        manage={
-          <ManageMenu
-            board={current ?? null}
-            editing={editing}
-            busy={actions.busy}
-            onNew={() => {
-              actions.create({
-                version: 1,
-                name: t('tabs.emptyName'),
-                widgets: [],
-              })
-            }}
-            onStarter={() => {
-              setStarterOpen(true)
-            }}
-            onImport={() => {
-              setImporting(true)
-            }}
-            onEdit={() => {
-              setEditing((e) => !e)
-            }}
-            onRename={() => {
-              setRenaming(true)
-            }}
-            onExport={(format) => {
-              if (current) actions.exportBoard(current, format)
-            }}
-            onDelete={() => {
-              setDeleting(true)
-            }}
-          />
+        onAdd={() => {
+          setStarterOpen(true)
+        }}
+        boardActions={
+          current
+            ? {
+                editable: current.editable,
+                editing,
+                busy: actions.busy,
+                onEdit: () => {
+                  setEditing((e) => !e)
+                },
+                onRename: () => {
+                  setRenaming(true)
+                },
+                onExport: (format) => {
+                  actions.exportBoard(current, format)
+                },
+                onDelete: () => {
+                  setDeleting(true)
+                },
+              }
+            : null
         }
       />
       <Suspense fallback={null}>
@@ -200,7 +201,14 @@ export function DashboardViews({
         open={starterOpen}
         busy={actions.busy}
         emptyName={t('tabs.emptyName')}
+        copyDoc={
+          selected === METRICS_TAB ? metricsDoc(t('tabs.metrics')) : undefined
+        }
         onOpenChange={setStarterOpen}
+        onImport={() => {
+          setStarterOpen(false)
+          setImporting(true)
+        }}
         onCreate={(doc) => {
           actions.create(doc, () => {
             setStarterOpen(false)

@@ -166,15 +166,7 @@
     "seeAll": "Status page",
     "continue": "Continue",
     "setupProgress": "Setup {{percent}}% ready",
-    "quiet": "Nothing needs your attention. {{running}} of {{total}} apps are running, {{deploys}} updates in the last 24 hours.",
-    "group": {
-      "copy_one": "Data copy failed on {{count}} database",
-      "copy_other": "Data copy failed on {{count}} databases",
-      "show_one": "Show {{count}}",
-      "show_other": "Show all {{count}}",
-      "hide": "Hide"
-    },
-    "review": "Review"
+    "quiet": "Nothing needs your attention. {{running}} of {{total}} apps are running, {{deploys}} updates in the last 24 hours."
   },
   "deploys": {
     "title": "Recent deploys",
@@ -310,18 +302,21 @@
     "hiddenSuffix": "{{name}} (hidden)",
     "addTitle": "New dashboard",
     "addDescription": "Start from a ready-made dashboard, or begin with an empty one.",
-    "empty": "Empty dashboard",
+    "empty": "Blank",
     "metricsNote": "Fleet-wide totals. Customize it to make your own copy.",
     "customize": "Customize",
     "emptyName": "Untitled dashboard",
     "metricsEmptyTitle": "No metrics yet",
     "metricsEmptyBody": "Metrics appear once your first app is running. Deploy one to see CPU, memory and traffic here.",
-    "metricsEmptyAction": "Deploy your first app"
+    "metricsEmptyAction": "Deploy your first app",
+    "actions": "Actions for {{name}}",
+    "add": "New board",
+    "moveLeft": "Move left",
+    "moveRight": "Move right",
+    "hide": "Hide tab",
+    "emptyHint": "Start empty and add widgets."
   },
   "manage": {
-    "label": "Manage",
-    "new": "New board",
-    "starter": "New from a starter",
     "import": "Import YAML or JSON",
     "importFile": "Dashboard file",
     "edit": "Edit board",
@@ -344,7 +339,8 @@
     "importSubmit": "Import",
     "importUrl": "Or load it from an https address",
     "importUrlPlaceholder": "https://example.com/board.yaml",
-    "importFetch": "Load"
+    "importFetch": "Load",
+    "importHint": "Paste, choose a file or load a link."
   },
   "updateStrip": {
     "label": "Update available",
@@ -491,5 +487,99 @@
     "noBackup": "No backup yet",
     "disabledReason": "Fix the blocker first",
     "upgrade": "Upgrade"
+  },
+  "greeting": {
+    "morning": "Good morning, {{name}}",
+    "afternoon": "Good afternoon, {{name}}",
+    "evening": "Good evening, {{name}}",
+    "late": "Working late, {{name}}",
+    "morningPlain": "Good morning",
+    "afternoonPlain": "Good afternoon",
+    "eveningPlain": "Good evening",
+    "latePlain": "Working late",
+    "weather": {
+      "clear": "Clear skies across the fleet",
+      "cloudy": "Cloudy: a few things to look at",
+      "stormy": "Stormy: something is failing"
+    },
+    "failing_one": "{{count}} app is failing",
+    "failing_other": "{{count}} apps are failing",
+    "disk": "Disk is {{percent}}% full",
+    "backups_one": "{{count}} resource needs a backup check",
+    "backups_other": "{{count}} resources need a backup check",
+    "more_one": "and {{count}} more",
+    "more_other": "and {{count}} more",
+    "running_one": "{{running}} of {{count}} app running",
+    "running_other": "{{running}} of {{count}} apps running",
+    "deploys_one": "{{count}} deploy today",
+    "deploys_other": "{{count}} deploys today",
+    "updatedNow": "Updated just now",
+    "updatedAgo_one": "Updated {{count}} minute ago",
+    "updatedAgo_other": "Updated {{count}} minutes ago",
+    "namePrompt": "What should we call you?",
+    "nameSave": "Save",
+    "nameDismiss": "Not now"
+  },
+  "problems": {
+    "allClear": "All clear",
+    "critical": "Critical",
+    "warning": "Warning",
+    "actionFor": "{{action}}: {{title}}",
+    "logs": "Open logs for {{name}}",
+    "details": "Details: {{title}}",
+    "output": "Server output",
+    "more": "{{count}} more",
+    "less": "Show less",
+    "headline": {
+      "appStart": "{{name}} cannot start",
+      "appFailing": "{{name}} is failing",
+      "updateFailed": "The last update of {{name}} failed",
+      "copy_one": "A data copy failed",
+      "copy_other": "Data copies failed on {{count}} databases",
+      "portTaken": "Port {{port}} is taken",
+      "runtime": "Container runtime is best effort",
+      "diskFull": "Disk almost full",
+      "diskLow": "Disk space is low",
+      "check": "{{name}} needs a look",
+      "backup_one": "{{count}} resource is not backed up",
+      "backup_other": "{{count}} resources are not backed up",
+      "tokens": "Expired API tokens are still in use",
+      "capacity": "{{name}} is running low on room",
+      "plain": "{{name}}",
+      "generic": "{{name}} needs attention"
+    },
+    "why": {
+      "nameTaken": "An older container already uses its name.",
+      "portTaken": "Another program already uses the port it needs.",
+      "disk": "The disk is full.",
+      "memory": "It ran out of memory.",
+      "image": "Its image could not be downloaded.",
+      "permission": "It was not allowed to do something it needs.",
+      "refused": "It could not connect to something it needs.",
+      "timeout": "It took too long to respond.",
+      "exit": "It stopped with an error.",
+      "unknown": "It reported a problem. Details has the full output.",
+      "copy": "The data was not copied over.",
+      "port": "Another program is using it, so secure sites may not load.",
+      "runtime": "Fine for development, not for a production server.",
+      "check": "A setup check did not pass.",
+      "backup": "Nothing would bring it back if this server failed.",
+      "tokens": "A client may stop working until you replace them.",
+      "capacity": "Free disk or memory is low.",
+      "node": "The server stopped reporting in.",
+      "cert": "Visitors may see a security warning.",
+      "generic": "Details has what the server reported."
+    },
+    "action": {
+      "recreate": "Restart with a new container",
+      "restart": "Restart",
+      "rollback": "Roll back",
+      "redeploy": "Redeploy",
+      "cleanup": "Free up space",
+      "seeCheck": "See the check",
+      "backup": "Set up backups",
+      "review": "Review",
+      "retryCopy": "Retry copy"
+    }
   }
 }

@@ -23,6 +23,9 @@ import { EditTokenNetworksDialog } from './EditTokenNetworksDialog'
 import { isPlatformToken, TOKEN_ABILITY_BADGE_VARIANT } from '../../types/token'
 import type { ServedToken } from '../../types/tokenList'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+import { PlatformMark } from '../PlatformMark'
+import { usePlatformText } from '../usePlatformText'
+import { platformFromParts } from '../../lib/clientPlatform'
 
 // Same grid for the header and every row so columns line up from md up; below it rows stack.
 export const ROW_GRID =
@@ -77,6 +80,12 @@ export const TokenRowItem = memo(function TokenRowItem({
   const revoked = token.status === 'revoked'
   const platform = isPlatformToken(token)
   const networks = token.allowed_networks ?? []
+  const platformText = usePlatformText()
+  const machine = platformFromParts(
+    token.client_os,
+    token.client_arch,
+    token.client_version,
+  )
   return (
     <li
       data-status={token.status}
@@ -103,6 +112,12 @@ export const TokenRowItem = memo(function TokenRowItem({
             className="size-4 shrink-0 text-muted-foreground"
             aria-hidden="true"
           />
+        ) : null}
+        {token.client_os ? (
+          <span title={platformText(machine)} className="inline-flex">
+            <PlatformMark os={machine.os} className="size-4" />
+            <span className="sr-only">{platformText(machine)}</span>
+          </span>
         ) : null}
         <span className="truncate font-medium">
           <ClipReveal text={token.name} />

@@ -301,6 +301,8 @@ function StartView({
                   className={cn(
                     'min-w-0 space-y-2 empty:hidden',
                     seg.packed && '@4xl:break-inside-avoid @4xl:pt-4',
+                    // Full width, so balancing leaves no hole under the shorter first column.
+                    seg.packed && id === 'apps' && '@4xl:[column-span:all]',
                   )}
                 >
                   {frame(id, start + i)}
@@ -415,10 +417,12 @@ export function DashboardHome({
   summary,
   sample,
   board,
+  onTabChange,
 }: {
   summary?: AppsSummary
   sample?: AppListEntry[]
   board?: string
+  onTabChange?: (next: string, previous: string) => void
 }) {
   const isRoot = useIsRoot()
   const anyApps = useQuery(anyAppsQueryOptions())
@@ -469,6 +473,7 @@ export function DashboardHome({
         hasApps={hasApps}
         appCount={total}
         board={board}
+        onTabChange={onTabChange}
       />
     )
   }
@@ -480,6 +485,7 @@ export function DashboardHome({
         hasApps
         appCount={total}
         board={board}
+        onTabChange={onTabChange}
       />
     </DashboardHero>
   )

@@ -258,6 +258,9 @@
       "team": "Team:",
       "noTeam": "None",
       "appSettings": "App settings"
+    },
+    "hud": {
+      "menu": "Canvas menu"
     }
   },
   "wall": {
@@ -440,5 +443,126 @@
     "reviewLabel": "Template review",
     "reviewTitle_one": "{{name}}: {{count}} service",
     "reviewTitle_other": "{{name}}: {{count}} services"
+  },
+  "zones": {
+    "viewLabel": "Canvas view",
+    "viewMap": "Map",
+    "viewServers": "Servers",
+    "thisServer": "This server",
+    "controlPlane": "Control plane",
+    "gpus": "GPUs: {{total}}",
+    "health": {
+      "healthy": "Healthy",
+      "attention": "Needs attention",
+      "cordoned": "Cordoned",
+      "offline": "Offline",
+      "pending": "Pending",
+      "unknown": "Unknown"
+    },
+    "reserved": {
+      "cpu": "CPU reserved",
+      "memory": "Memory reserved"
+    },
+    "dropHere": "Drop an app or database here",
+    "empty": "Nothing from this project runs here",
+    "moveNamed": "Move {{name}} to another server",
+    "moveToServer": "Move to server",
+    "otherProjects": "From other projects: {{total}}",
+    "links": "Mesh links",
+    "link": {
+      "ok": "{{name}}: connected",
+      "degraded": "{{name}}: degraded",
+      "down": "{{name}}: down",
+      "unknown": "{{name}}: unknown"
+    },
+    "whatIf": "What if it dies?",
+    "loading": "Loading servers...",
+    "loadError": "Could not load the servers view: {{reason}}",
+    "stats": {
+      "servers": "Servers",
+      "clouds": "Clouds",
+      "regions": "Regions",
+      "workloads": "Workloads"
+    },
+    "risk": {
+      "replicas_one_zone": "All {{replicas}} replicas of {{name}} are in one zone.",
+      "replicas_one_provider": "All {{replicas}} replicas of {{name}} are with one provider.",
+      "noBackups": "{{name}} has no backups",
+      "backupFailing": "Backups of {{name}} are failing",
+      "workload": "{{name}} needs attention",
+      "server": "{{name}} is not healthy",
+      "disk": "{{name}}: disk {{percent}}% full",
+      "memory": "{{name}}: memory {{percent}}% used"
+    },
+    "unlabeledCloud": "Self-managed",
+    "singleServer": "Everything runs on one server. A second server lets you move apps and databases.",
+    "addServer": "Add a server",
+    "move": {
+      "from": "From {{name}}.",
+      "checking": "Checking whether this can move...",
+      "noCheck": "Could not check this move: {{reason}}",
+      "cannot": "This cannot be moved there.",
+      "retryable": "This may clear up by itself. Check again in a moment.",
+      "again": "Check again",
+      "offline": "It will be offline while its data moves.",
+      "online": "It stays online: the new copy is checked before the old one stops.",
+      "data": {
+        "volume_copy": "Its stored data is copied to the new server.",
+        "logical_dump_restore": "Its data is exported, then loaded into a fresh copy on the new server."
+      },
+      "image_stream": {
+        "app": "The app was built here, so it is sent across to the new server.",
+        "database": "The database software is sent across to the new server."
+      },
+      "image_pull": {
+        "app": "The new server downloads the app first.",
+        "database": "The new server downloads the database software first."
+      },
+      "size": "Data to copy: about {{size}}.",
+      "sizeUnknown": "The amount of data is not known yet."
+    },
+    "failure": {
+      "title": "What if {{name}} dies?",
+      "subtitle": "A dry run. Nothing is moved.",
+      "running": "Simulating...",
+      "summary": "Displaced: {{displaced}}. With nowhere to go: {{unplaced}}.",
+      "stays": "Cannot move: {{reason}}",
+      "movesTo": "Would move to {{name}}",
+      "close": "Close"
+    },
+    "headline": {
+      "ok": "Everything is healthy",
+      "attention": "Things at risk: {{total}}",
+      "risks": "What needs attention"
+    },
+    "meter": {
+      "cpu": "CPU",
+      "memory": "Memory",
+      "disk": "Disk",
+      "of": "{{used}} of {{total}}"
+    },
+    "serverCount": "Servers: {{total}}",
+    "addHint": "Spread your apps across more clouds and regions.",
+    "stage": "Servers canvas. Drag to pan.",
+    "zoom": {
+      "in": "Zoom in",
+      "out": "Zoom out",
+      "fit": "Fit to screen"
+    },
+    "drag": {
+      "checking": "Checking...",
+      "accepts": "Can move here",
+      "refuses": "Cannot move here",
+      "unknown": "Could not check"
+    },
+    "open": "Open",
+    "openNamed": "Open {{name}}",
+    "moveShort": "Move",
+    "action": {
+      "setUpBackups": "Set up backups",
+      "fixBackups": "Fix backups",
+      "freeSpace": "Free up space",
+      "open": "View"
+    }
   }
 }

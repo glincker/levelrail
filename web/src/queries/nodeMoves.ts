@@ -10,6 +10,7 @@ import {
 } from '@tanstack/react-query'
 import type {
   MeshConnectivity,
+  MovePreview,
   NodeDrain,
   NodeDrainPlan,
   NodeLabels,
@@ -115,6 +116,55 @@ export function useNodeMove(id: string | null) {
     enabled: id !== null,
     refetchInterval: (query) =>
       query.state.data?.status === 'running' ? POLL_MS : false,
+  })
+}
+
+export async function fetchMovePreview(
+  kind: NodeMoveKind,
+  name: string,
+  nodeId: string,
+): Promise<MovePreview> {
+  const query = new URLSearchParams({ node_id: nodeId }).toString()
+  const res = await fetch(`${resourcePath(kind, name)}/move/preview?${query}`)
+  if (!res.ok) {
+    throw await failure(res, 'preview move')
+  }
+  return (await res.json()) as MovePreview
+}
+
+// Never cached: a verdict is only worth showing while it is current.
+export function movePreviewQueryOptions(
+  kind: NodeMoveKind,
+  name: string,
+  nodeId: string,
+) {
+  return queryOptions({
+    queryKey: [...nodeMoveKeys.forResource(kind, name), 'preview', nodeId],
+    queryFn: () => fetchMovePreview(kind, name, nodeId),
+    enabled: nodeId !== '',
+    gcTime: 0,
+    retry: false,
+  })
+}
+
+export async function fetchRunningNodeMoves(): Promise<NodeMove[]> {
+  const res = await fetch('/api/v1/node-moves?status=running')
+  if (!res.ok) {
+    throw await failure(res, 'list moves')
+  }
+  return ((await res.json()) as NodeMove[] | null) ?? []
+}
+
+// Picks up moves already in flight; each is then polled by its own id.
+export function useRunningNodeMoves(enabled: boolean) {
+  return useQuery({
+    queryKey: [...nodeMoveKeys.all, 'running'],
+    queryFn: fetchRunningNodeMoves,
+    enabled,
+    retry: false,
+    refetchOnWindowFocus: false,
+    staleTime: Infinity,
+    gcTime: 0,
   })
 }
 

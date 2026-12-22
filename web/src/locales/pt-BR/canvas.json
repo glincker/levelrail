@@ -259,6 +259,9 @@
       "team": "Equipe:",
       "noTeam": "Nenhuma",
       "appSettings": "Configurações do app"
+    },
+    "hud": {
+      "menu": "Menu do canvas"
     }
   },
   "wall": {
@@ -444,5 +447,126 @@
     "reviewLabel": "Revisão do modelo",
     "reviewTitle_one": "{{name}}: {{count}} serviço",
     "reviewTitle_other": "{{name}}: {{count}} serviços"
+  },
+  "zones": {
+    "viewLabel": "Visualização do canvas",
+    "viewMap": "Mapa",
+    "viewServers": "Servidores",
+    "thisServer": "Este servidor",
+    "controlPlane": "Plano de controle",
+    "gpus": "GPUs: {{total}}",
+    "health": {
+      "healthy": "Saudável",
+      "attention": "Requer atenção",
+      "cordoned": "Isolado",
+      "offline": "Offline",
+      "pending": "Pendente",
+      "unknown": "Desconhecido"
+    },
+    "reserved": {
+      "cpu": "CPU reservada",
+      "memory": "Memória reservada"
+    },
+    "dropHere": "Solte um app ou banco de dados aqui",
+    "empty": "Nada deste projeto roda aqui",
+    "moveNamed": "Mover {{name}} para outro servidor",
+    "moveToServer": "Mover para servidor",
+    "otherProjects": "De outros projetos: {{total}}",
+    "links": "Links da malha",
+    "link": {
+      "ok": "{{name}}: conectado",
+      "degraded": "{{name}}: degradado",
+      "down": "{{name}}: fora do ar",
+      "unknown": "{{name}}: desconhecido"
+    },
+    "whatIf": "E se ele cair?",
+    "loading": "Carregando servidores...",
+    "loadError": "Não foi possível carregar a visão de servidores: {{reason}}",
+    "stats": {
+      "servers": "Servidores",
+      "clouds": "Nuvens",
+      "regions": "Regiões",
+      "workloads": "Cargas"
+    },
+    "risk": {
+      "replicas_one_zone": "Todas as {{replicas}} réplicas de {{name}} estão em uma zona.",
+      "replicas_one_provider": "Todas as {{replicas}} réplicas de {{name}} estão em um provedor.",
+      "noBackups": "{{name}} não tem backups",
+      "backupFailing": "Os backups de {{name}} estão falhando",
+      "workload": "{{name}} precisa de atenção",
+      "server": "{{name}} não está saudável",
+      "disk": "{{name}}: disco {{percent}}% cheio",
+      "memory": "{{name}}: memória {{percent}}% em uso"
+    },
+    "unlabeledCloud": "Autogerenciado",
+    "singleServer": "Tudo roda em um servidor. Um segundo servidor permite mover apps e bancos de dados.",
+    "addServer": "Adicionar servidor",
+    "move": {
+      "from": "De {{name}}.",
+      "checking": "Verificando se dá para mover...",
+      "noCheck": "Não foi possível verificar a mudança: {{reason}}",
+      "cannot": "Não dá para mover para lá.",
+      "retryable": "Isso pode se resolver sozinho. Verifique novamente em instantes.",
+      "again": "Verificar novamente",
+      "offline": "Ficará fora do ar enquanto os dados são movidos.",
+      "online": "Continua no ar: a nova cópia é verificada antes de a antiga parar.",
+      "data": {
+        "volume_copy": "Os dados armazenados são copiados para o novo servidor.",
+        "logical_dump_restore": "Os dados são exportados e carregados em uma cópia nova no novo servidor."
+      },
+      "image_stream": {
+        "app": "O app foi compilado aqui, então é enviado para o novo servidor.",
+        "database": "O software do banco de dados é enviado para o novo servidor."
+      },
+      "image_pull": {
+        "app": "O novo servidor baixa o app primeiro.",
+        "database": "O novo servidor baixa o software do banco de dados primeiro."
+      },
+      "size": "Dados a copiar: cerca de {{size}}.",
+      "sizeUnknown": "A quantidade de dados ainda não é conhecida."
+    },
+    "failure": {
+      "title": "E se {{name}} cair?",
+      "subtitle": "Uma simulação. Nada é movido.",
+      "running": "Simulando...",
+      "summary": "Deslocadas: {{displaced}}. Sem destino: {{unplaced}}.",
+      "stays": "Não pode mover: {{reason}}",
+      "movesTo": "Iria para {{name}}",
+      "close": "Fechar"
+    },
+    "headline": {
+      "ok": "Tudo está saudável",
+      "attention": "Itens em risco: {{total}}",
+      "risks": "O que precisa de atenção"
+    },
+    "meter": {
+      "cpu": "CPU",
+      "memory": "Memória",
+      "disk": "Disco",
+      "of": "{{used}} de {{total}}"
+    },
+    "serverCount": "Servidores: {{total}}",
+    "addHint": "Distribua seus apps por mais nuvens e regiões.",
+    "stage": "Canvas de servidores. Arraste para mover.",
+    "zoom": {
+      "in": "Aumentar zoom",
+      "out": "Diminuir zoom",
+      "fit": "Ajustar à tela"
+    },
+    "drag": {
+      "checking": "Verificando...",
+      "accepts": "Pode mover para cá",
+      "refuses": "Não pode mover para cá",
+      "unknown": "Não foi possível verificar"
+    },
+    "open": "Abrir",
+    "openNamed": "Abrir {{name}}",
+    "moveShort": "Mover",
+    "action": {
+      "setUpBackups": "Configurar backups",
+      "fixBackups": "Corrigir backups",
+      "freeSpace": "Liberar espaço",
+      "open": "Ver"
+    }
   }
 }

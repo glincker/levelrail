@@ -1935,5 +1935,26 @@
     "disconnect": "Disconnect anyway",
     "delete": "Delete anyway",
     "disconnectTitle": "{{name}} is still in use"
+  },
+  "platform": {
+    "os": {
+      "mac": "Mac",
+      "windows": "Windows",
+      "linux": "Linux",
+      "ios": "iPhone or iPad",
+      "android": "Android",
+      "unknown": "Unknown device"
+    },
+    "arch": {
+      "appleSilicon": "Apple silicon",
+      "intel": "Intel",
+      "x64": "x64",
+      "arm64": "ARM64",
+      "arm": "ARM",
+      "x86": "x86"
+    },
+    "line": "{{os}}, {{arch}}",
+    "cliVersion": "CLI {{version}}",
+    "choose": "Choose your computer"
   }
 }

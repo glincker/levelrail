@@ -37,6 +37,7 @@ export function InfraCanvasFind({
   rootRef,
   onFly,
   onClose,
+  docked = false,
   leftRail = false,
 }: {
   nodes: readonly FindNode[]
@@ -44,6 +45,8 @@ export function InfraCanvasFind({
   onFly: (id: string) => void
   onClose: () => void
   // Same anchor as the map toolbar: clear of the fixed left nav rail.
+  // Placed by the canvas overlay rather than by itself.
+  docked?: boolean
   leftRail?: boolean
 }) {
   const t = useUntypedNamespaceT('infraCanvas')
@@ -116,8 +119,10 @@ export function InfraCanvasFind({
       role="search"
       onPointerDown={(e) => e.stopPropagation()}
       className={cn(
-        'absolute bottom-14 left-3 right-3 z-20 flex items-center gap-2 rounded-lg border border-border bg-card px-2 py-1 shadow-md sm:right-auto sm:w-72 max-sm:static max-sm:mx-3 max-sm:mt-2',
-        leftRail && 'md:left-20',
+        'flex items-center gap-2 rounded-lg border border-border bg-card px-2 py-1 shadow-md sm:w-72',
+        !docked &&
+          'absolute bottom-14 left-3 right-3 z-20 sm:right-auto max-sm:static max-sm:mx-3 max-sm:mt-2',
+        !docked && leftRail && 'md:left-20',
       )}
     >
       <SearchGlassIcon className="size-4 shrink-0 text-muted-foreground" />

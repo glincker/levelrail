@@ -368,7 +368,9 @@
     "emptyDescription": "Todo se ejecuta en la máquina que aloja el plano de control. Añade un servidor para repartir apps y bases de datos entre máquinas, mantener las compilaciones fuera de producción o sumar capacidad sin redimensionar esta.",
     "icon": "Servidor",
     "addServer": "Añadir servidor",
-    "addAnother": "Añadir otro servidor"
+    "addAnother": "Añadir otro servidor",
+    "thisMachine": "Esta máquina",
+    "agentBuiltIn": "Integrado"
   },
   "status": {
     "pending": "En espera",
@@ -1099,7 +1101,22 @@
     "emptyHelper": "Añade un portátil o una máquina libre",
     "addAnother": "Añadir otro compilador",
     "noBuildYet": "Aún no hay compilaciones",
-    "loadFailed": "No se pudieron cargar los compiladores."
+    "loadFailed": "No se pudieron cargar los compiladores.",
+    "addMachine": "Añadir una máquina de compilación",
+    "addMachineHint": "Las compilaciones salen de este servidor y los despliegues siguen rápidos.",
+    "local": {
+      "cores_one": "{{count}} núcleo",
+      "cores_other": "{{count}} núcleos",
+      "lastBuild": "Última compilación {{when}}: {{app}}",
+      "noBuild": "Aún no hay compilaciones",
+      "status": {
+        "ready": "Listo",
+        "busy": "Ocupado",
+        "pressure": "Bajo presión",
+        "draining": "Drenando",
+        "offline": "Sin conexión"
+      }
+    }
   },
   "installAgent": {
     "title": "Ejecuta compilaciones y apps en otra máquina",
@@ -1466,5 +1483,17 @@
   "companion": {
     "title": "Conecta más servidores",
     "label": "Formas de conectar más servidores"
+  },
+  "localHost": {
+    "description": "El servidor donde se ejecuta Levelrail.",
+    "online": "En línea",
+    "usage": "Uso actual",
+    "manage": "Administrar este servidor",
+    "updates": "Actualizaciones",
+    "cleanup": "Limpieza de disco",
+    "status": "Estado del sistema",
+    "amount": "{{used}} de {{total}}",
+    "memory": "Memoria",
+    "disk": "Disco"
   }
 }

@@ -1,0 +1,38 @@
+/* Classic and canvas switch: cards morph between their two places, the rest cross-fades. */
+html[data-unfold]::view-transition-group(*) {
+  animation-duration: 460ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+html[data-unfold]::view-transition-old(*),
+html[data-unfold]::view-transition-new(*) {
+  animation-duration: 300ms;
+}
+/* Rows and cards differ in shape, so crop the snapshots instead of stretching them. */
+html[data-unfold]::view-transition-old(*),
+html[data-unfold]::view-transition-new(*) {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: left center;
+  overflow: clip;
+}
+
+html[data-unfold] [data-canvas-viewport] {
+  animation: none;
+}
+html[data-unfold='canvas'] [data-unfold-edges] {
+  animation: unfold-edges 380ms ease-out 260ms both;
+}
+@keyframes unfold-edges {
+  from {
+    opacity: 0;
+  }
+}
+
+html[data-unfold='fade']::view-transition-group(*) {
+  animation: none;
+}
+html[data-unfold='fade']::view-transition-old(*),
+html[data-unfold='fade']::view-transition-new(*) {
+  animation-duration: 140ms;
+}

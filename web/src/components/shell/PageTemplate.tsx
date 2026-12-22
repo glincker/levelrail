@@ -114,7 +114,7 @@ export function PageTemplate({
           data-large-title={!breadcrumb && titleSize === 'page'}
           className="space-y-3"
         >
-          {breadcrumb ? <div>{breadcrumb}</div> : null}
+          {breadcrumb ? <div className="empty:hidden">{breadcrumb}</div> : null}
           <div
             data-slot="page-hero"
             data-wrapped={wrapped}

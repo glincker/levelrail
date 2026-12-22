@@ -2015,7 +2015,7 @@
       "install": {
         "title": "Install the CLI on your computer",
         "body": "Not the server. This is a small client binary for your laptop or CI runner, separate from the control plane install.",
-        "note": "No root needed, installs to ~/.local/bin. macOS and Linux only today; on Windows, run this from WSL.",
+        "note": "No root or admin rights needed, it installs for your user only.",
         "alias": "{{cliName}} is the short name. {{cliLongName}} works too."
       },
       "point": {

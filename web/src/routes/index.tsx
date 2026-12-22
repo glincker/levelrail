@@ -19,6 +19,7 @@ import { DashboardHome } from '../components/dashboard/DashboardHome'
 import { DashboardSiteDrop } from '../components/dashboard/DashboardSiteDrop'
 import { StaleDataNotice } from '../components/dashboard/StaleDataNotice'
 import { useShellMode } from '../hooks/useViewMode'
+import { METRICS_TAB, START_TAB, savedDashboardId } from '../lib/dashboardTabs'
 import { PanelHost } from '../components/plugins/PanelHost'
 import { DashboardPending } from '@/components/dashboard/DashboardPending'
 import { HOME_APPS_SHOWN } from '../components/dashboard/AppsPanel'
@@ -29,13 +30,17 @@ const ProjectWall = lazy(() => import('../components/projectWall/ProjectWall'))
 // and awaiting them held the whole page on a skeleton. Sections render as data lands.
 interface HomeSearch {
   board?: string
+  tab?: 'start' | 'metrics'
 }
 
 export const Route = createFileRoute('/')({
-  validateSearch: (search: Record<string, unknown>): HomeSearch =>
-    typeof search.board === 'string' && search.board
+  validateSearch: (search: Record<string, unknown>): HomeSearch => {
+    if (search.tab === 'start' || search.tab === 'metrics')
+      return { tab: search.tab }
+    return typeof search.board === 'string' && search.board
       ? { board: search.board }
-      : {},
+      : {}
+  },
   loader: ({ context: { queryClient } }) => {
     void queryClient.prefetchQuery(appsSummaryQueryOptions())
     void queryClient.prefetchQuery(appSampleQueryOptions())
@@ -53,6 +58,11 @@ export const Route = createFileRoute('/')({
   pendingComponent: DashboardPending,
 })
 
+function tabSearch(id: string): HomeSearch {
+  if (id === START_TAB || id === METRICS_TAB) return { tab: id }
+  return { board: savedDashboardId(id) ?? id }
+}
+
 function DashboardPage() {
   useEnvironmentScope()
   const summaryQuery = useQuery({
@@ -68,7 +78,15 @@ function DashboardPage() {
   })
   const summary = summaryQuery.data
   const sample = sampleQuery.data
-  const { board } = Route.useSearch()
+  const search = Route.useSearch()
+  const navigate = Route.useNavigate()
+  const board = search.tab ?? search.board
+  // A bare "/" is first stamped with the tab on screen, so Back returns to it.
+  const onTabChange = async (next: string, previous: string) => {
+    if (next === previous) return
+    if (!board) await navigate({ search: tabSearch(previous), replace: true })
+    await navigate({ search: tabSearch(next) })
+  }
   const { mode } = useShellMode()
   if (mode === 'canvas')
     return (
@@ -79,7 +97,12 @@ function DashboardPage() {
   return (
     <div className="space-y-6">
       <StaleDataNotice queries={[summaryQuery, sampleQuery]} />
-      <DashboardHome summary={summary} sample={sample} board={board} />
+      <DashboardHome
+        summary={summary}
+        sample={sample}
+        board={board}
+        onTabChange={(next, previous) => void onTabChange(next, previous)}
+      />
       <DashboardSiteDrop />
       <PanelHost slot="dashboard" />
     </div>

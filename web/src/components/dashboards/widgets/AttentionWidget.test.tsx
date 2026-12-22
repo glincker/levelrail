@@ -28,12 +28,27 @@ describe('AttentionWidget', () => {
     ).toBeInTheDocument()
   })
 
+  it('puts a raw error chain in plain words', () => {
+    state.r = {
+      items: [{ ...item(1), detail: 'deploy: run: connection refused' }],
+      isLoading: false,
+    }
+    renderWidget(<AttentionWidget />)
+    expect(screen.getByText('Could not connect to it.')).toBeInTheDocument()
+  })
+
   it('caps at four items and links to Status', () => {
     state.r = { items: [1, 2, 3, 4, 5, 6].map(item), isLoading: false }
     renderWidget(<AttentionWidget />)
     expect(screen.getByText('Issue 4')).toBeInTheDocument()
     expect(screen.queryByText('Issue 5')).toBeNull()
-    expect(screen.getByRole('link')).toHaveAttribute('href', '/status')
+    expect(
+      screen.getByRole('link', { name: /more on Status/ }),
+    ).toHaveAttribute('href', '/status')
+    expect(screen.getByRole('link', { name: /Issue 1/ })).toHaveAttribute(
+      'href',
+      '/settings/system-status',
+    )
     expect(screen.getByText('2 more on Status')).toBeInTheDocument()
   })
 })

@@ -14,6 +14,7 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from '@tanstack/react-query'
+import { projectTopologyKeys } from './projectTopology'
 import type {
   AppDetail,
   AppListEntry,
@@ -39,6 +40,8 @@ export const appKeys = {
 // Narrow invalidation helpers so mutations share one key shape.
 function invalidateAppList(queryClient: QueryClient) {
   void queryClient.invalidateQueries({ queryKey: appKeys.list() })
+  // Canvas cards draw the app's icon and name from the project map.
+  void queryClient.invalidateQueries({ queryKey: projectTopologyKeys.all })
 }
 
 function invalidateAppDetail(queryClient: QueryClient, name: string) {

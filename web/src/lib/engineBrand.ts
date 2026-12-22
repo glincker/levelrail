@@ -1,4 +1,5 @@
 import { isBrandIconName, type BrandIconName } from '@/components/BrandIcon'
+import { DARK_MARK_CLASS } from '@/components/brandDarkMarks'
 
 // Engine ids the registry may send that differ from the brand name.
 const ENGINE_ALIASES: Record<string, BrandIconName> = {
@@ -17,9 +18,8 @@ export function engineBrand(engine: string): BrandIconName | null {
   return isBrandIconName(id) ? id : null
 }
 
-// MySQL's mark is dark navy, so it is flattened to white on dark surfaces.
 export function brandSurfaceClass(brand: BrandIconName): string {
-  return brand === 'mysql' ? 'dark:brightness-0 dark:invert' : ''
+  return DARK_MARK_CLASS[brand] ?? ''
 }
 
 /** Two-letter initials for the fallback tile. */

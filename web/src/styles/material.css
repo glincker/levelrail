@@ -156,6 +156,31 @@
   }
 }
 
+/* Depth modals: the panel rises and tips upright, transform and opacity only. */
+@media (prefers-reduced-motion: no-preference) {
+  .motion-overlay.motion-depth {
+    transition-property: opacity, scale, translate, transform, display, overlay;
+    transition-duration: 280ms;
+    transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+    transform-origin: 50% 100%;
+    transform: none;
+  }
+  .motion-overlay.motion-depth[data-starting-style],
+  .motion-overlay.motion-depth[data-ending-style] {
+    scale: 0.94;
+    transform: perspective(1200px) translateY(1.25rem) rotateX(8deg);
+  }
+  .motion-overlay.motion-depth[data-ending-style] {
+    transition-duration: var(--glinr-motion-fast);
+  }
+  @starting-style {
+    .motion-overlay.motion-depth[data-open] {
+      scale: 0.94;
+      transform: perspective(1200px) translateY(1.25rem) rotateX(8deg);
+    }
+  }
+}
+
 /* Focus scrim behind an open menu or popover. Blur exists only while it is open. */
 .menu-scrim {
   position: fixed;

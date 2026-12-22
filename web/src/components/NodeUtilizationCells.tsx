@@ -33,6 +33,8 @@ export function HostCPULine({
 }) {
   const { t } = useTranslation('nodes')
   const show = (v?: number) => formatCpuPercent(v) ?? t('cpu.unknown')
+  // Some platforms never report steal, so a lone "Unknown" would be noise.
+  if (stealOnly && usage?.host_cpu_steal_percent === undefined) return null
   return (
     <span
       className="block text-xs text-pretty text-muted-foreground tabular-nums"

@@ -70,6 +70,20 @@ export function useFailureSimulation(zone: string | null) {
   })
 }
 
+export function useNodeFailureSimulation(nodeId: string | null) {
+  return useQuery({
+    queryKey: ['placement', 'failure', 'node', nodeId ?? ''] as const,
+    queryFn: () =>
+      getJson<FailureSimulation>(
+        `/api/v1/nodes/failure-simulation?node=${encodeURIComponent(nodeId ?? '')}`,
+        'simulate server failure',
+      ),
+    enabled: nodeId !== null,
+    retry: false,
+    staleTime: 0,
+  })
+}
+
 export function useZones() {
   return useQuery({
     queryKey: placementDecisionKeys.zones(),

@@ -262,7 +262,7 @@ function ModalShell({
           data-expanded={expanded ? '' : undefined}
           finalFocus={finalFocus}
           className={cn(
-            'menu-surface motion-overlay fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl bg-clip-padding text-sm text-foreground outline-none motion-reduce:duration-0',
+            'menu-surface motion-overlay motion-depth fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl bg-clip-padding text-sm text-foreground outline-none motion-reduce:duration-0',
             expanded ? MODAL_EXPANDED : MODAL_SIZE[size],
             className,
           )}

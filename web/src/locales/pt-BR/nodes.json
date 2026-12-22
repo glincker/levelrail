@@ -372,7 +372,9 @@
     "emptyDescription": "Tudo roda na máquina que hospeda o plano de controle. Adicione um servidor para distribuir apps e bancos de dados entre máquinas, manter os builds fora da produção ou ganhar capacidade sem redimensionar esta.",
     "icon": "Servidor",
     "addServer": "Adicionar servidor",
-    "addAnother": "Adicionar outro servidor"
+    "addAnother": "Adicionar outro servidor",
+    "thisMachine": "Esta máquina",
+    "agentBuiltIn": "Integrado"
   },
   "status": {
     "pending": "Pendente",
@@ -1113,7 +1115,22 @@
     "emptyHelper": "Adicione um notebook ou uma máquina sobrando",
     "addAnother": "Adicionar outro builder",
     "noBuildYet": "Nenhum build ainda",
-    "loadFailed": "Não foi possível carregar os builders."
+    "loadFailed": "Não foi possível carregar os builders.",
+    "addMachine": "Adicionar uma máquina de build",
+    "addMachineHint": "Os builds saem deste servidor e os deploys continuam rápidos.",
+    "local": {
+      "cores_one": "{{count}} núcleo",
+      "cores_other": "{{count}} núcleos",
+      "lastBuild": "Último build {{when}}: {{app}}",
+      "noBuild": "Nenhum build ainda",
+      "status": {
+        "ready": "Pronto",
+        "busy": "Ocupado",
+        "pressure": "Sob pressão",
+        "draining": "Drenando",
+        "offline": "Offline"
+      }
+    }
   },
   "installAgent": {
     "title": "Execute builds e apps em outra máquina",
@@ -1480,5 +1497,17 @@
   "companion": {
     "title": "Conecte mais servidores",
     "label": "Formas de conectar mais servidores"
+  },
+  "localHost": {
+    "description": "O servidor onde o próprio Levelrail é executado.",
+    "online": "Online",
+    "usage": "Uso agora",
+    "manage": "Gerenciar este servidor",
+    "updates": "Atualizações",
+    "cleanup": "Limpeza de disco",
+    "status": "Status do sistema",
+    "amount": "{{used}} de {{total}}",
+    "memory": "Memória",
+    "disk": "Disco"
   }
 }
