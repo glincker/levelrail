@@ -87,9 +87,6 @@ export function SampleAppDeploy() {
           <Button size="sm" disabled={deployNow.isPending} onClick={deploy}>
             {deployNow.isPending ? t('sample.deploying') : t('sample.deploy')}
           </Button>
-          <span className="text-xs text-muted-foreground">
-            {t('sample.other')}
-          </span>
           <Link
             to="/apps/new"
             className={buttonVariants({ size: 'sm', variant: 'ghost' })}

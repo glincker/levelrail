@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { ApiError } from '../../lib/apiError'
 import { SAMPLE_APP, firstAppAddress } from '../../lib/firstApp'
 import { buildFirstRun } from '../../lib/firstRunSteps'
+import { isLanHost } from '../../lib/urlReachability'
 import { healthCheckFrom } from '../../lib/healthCheckDefaults'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import { useCreateApp } from '../../queries/apps'
@@ -26,6 +28,7 @@ export function FirstRunStripLive({
   onStarted: () => void
   onDone: () => void
 }) {
+  const { t } = useTranslation('getStarted')
   const isRoot = useIsRoot()
   const createApp = useCreateApp()
   const [mountedAt] = useState(() => Date.now())
@@ -45,7 +48,7 @@ export function FirstRunStripLive({
     enabled: isRoot,
     retry: false,
   })
-  const { data: doctor } = useQuery({
+  const { data: doctor, isError: doctorFailed } = useQuery({
     ...systemDoctorAttentionQueryOptions(),
     enabled: isRoot,
     retry: false,
@@ -68,8 +71,16 @@ export function FirstRunStripLive({
         phase,
         address,
         sampleName: SAMPLE_APP.name,
+        serverNote: !isRoot
+          ? { state: 'todo', detail: t('strip.steps.server.adminOnly') }
+          : doctorFailed
+            ? { state: 'attention', detail: t('strip.steps.server.error') }
+            : undefined,
+        lanHost: isLanHost(window.location.hostname)
+          ? window.location.hostname
+          : undefined,
       }),
-    [doctor, https, app, phase, address],
+    [doctor, doctorFailed, isRoot, t, https, app, phase, address],
   )
 
   function deploy() {

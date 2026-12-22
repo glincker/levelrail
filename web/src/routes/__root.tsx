@@ -78,6 +78,9 @@ const TwoFactorNudge = React.lazy(
   () => import('../components/security/TwoFactorNudge'),
 )
 const DockPanel = React.lazy(() => import('../components/dock/DockPanel'))
+const OnboardingGate = React.lazy(
+  () => import('../components/onboarding/OnboardingGate'),
+)
 const GetStartedBubble = React.lazy(
   () => import('../components/getStarted/GetStartedBubble'),
 )
@@ -346,6 +349,7 @@ function AppShell() {
           <React.Suspense fallback={null}>
             <DockPanel />
             <GetStartedBubble />
+            <OnboardingGate />
           </React.Suspense>
           <BottomTabBar />
         </SidebarInset>

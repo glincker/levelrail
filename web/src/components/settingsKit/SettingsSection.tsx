@@ -289,7 +289,7 @@ export function SettingsSection({
             <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-warning" />
           ) : null}
         </span>
-        <div className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-baseline sm:gap-3">
+        <div className="flex min-w-24 flex-1 flex-col sm:min-w-0 sm:flex-row sm:items-baseline sm:gap-3">
           <h2 id={headingId} className="glinr-panel-header shrink-0">
             {titleNode}
           </h2>

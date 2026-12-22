@@ -24,7 +24,12 @@ import {
   policyQueryOptions,
   useDismissAutoNotice,
 } from '../../queries/upgradeSchedule'
-import { ONBOARDING_STEPS, stepIndex } from '../onboarding/onboardingSteps'
+import { useIsRoot } from '../../hooks/useIsRoot'
+import {
+  ADMIN_STEPS,
+  MEMBER_STEPS,
+  stepIndex,
+} from '../onboarding/onboardingSteps'
 import { AutoUpdateDetails } from './AutoUpdateDetails'
 import { NoticesBubble } from './NoticesBubble'
 import { QuietNotices, type QuietNotice } from './QuietNotices'
@@ -137,17 +142,18 @@ function useSetupNotice(): QuietNotice | null {
   const { t } = useTranslation(['onboarding', 'dashboard'])
   const { data } = useMeOnboarding()
   const dismiss = useSetOnboarding()
+  const steps = useIsRoot() ? ADMIN_STEPS : MEMBER_STEPS
   if (!onboardingActive(data)) return null
-  if (data.state !== 'not_started' && data.state !== 'in_progress') return null
-  const resuming = data.state === 'in_progress'
+  if (data.state === 'completed' || data.state === 'dismissed') return null
+  const resuming = data.state !== 'not_started'
   return {
     id: 'setup',
     icon: <SlidersHorizontalGlassIcon />,
     title: resuming ? t('card.resumeTitle') : t('card.title'),
     line: resuming
       ? t('card.resumeBody', {
-          current: stepIndex(data.current_step) + 1,
-          total: ONBOARDING_STEPS.length,
+          current: stepIndex(steps, data.current_step) + 1,
+          total: steps.length,
         })
       : t('card.body'),
     action: {

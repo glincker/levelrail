@@ -9,11 +9,6 @@
     "done": "erledigt"
   },
   "steps": {
-    "welcome": {
-      "label": "Willkommen",
-      "title": "Willkommen bei Levelrail",
-      "description": "Sie betreiben Apps auf diesem Server. Levelrail kümmert sich um sie."
-    },
     "usage": {
       "label": "Nutzung",
       "title": "Wie wirst du Levelrail nutzen?",
@@ -34,27 +29,42 @@
       "title": "Sie sind eingerichtet",
       "description": "Ihre Auswahl ist gespeichert. Zwei gute nächste Anlaufstellen."
     },
-    "language": {
-      "description": "Wählen Sie die Sprache für das Dashboard. Die Seite ändert sich bei Ihrer Auswahl.",
-      "label": "Sprache",
-      "title": "Wählen Sie Ihre Sprache"
+    "server": {
+      "label": "Server",
+      "title": "Serverprüfung",
+      "description": "Was der Server vor der ersten App braucht."
+    },
+    "address": {
+      "label": "Adresse",
+      "title": "Adresse und HTTPS",
+      "description": "So erreichen andere Ihre Apps."
+    },
+    "signin": {
+      "label": "Anmeldung",
+      "title": "Anmeldeanbieter",
+      "description": "Ihr Team kann sich über einen Identitätsanbieter anmelden."
+    },
+    "email": {
+      "label": "E-Mail",
+      "title": "Ausgehende E-Mail",
+      "description": "Für Einladungen, Zurücksetzen und Warnungen."
+    },
+    "backups": {
+      "label": "Backups",
+      "title": "Backups und Warnungen",
+      "description": "Wohin Backups gehen und wo Probleme gemeldet werden."
+    },
+    "tour": {
+      "label": "Tour",
+      "title": "Eine kurze Tour",
+      "description": "Wo Sie was finden."
     }
   },
   "footer": {
     "back": "Zurück",
     "skip": "Vorerst überspringen",
     "continue": "Weiter",
-    "start": "Starten",
-    "finish": "Abschließen"
-  },
-  "welcome": {
-    "deploy": "Deployen Sie Apps aus einem Repo, einem Image oder einer Vorlage.",
-    "protect": "Levelrail richtet HTTPS ein, erstellt Backups und meldet sich, wenn etwas ausfällt.",
-    "time": "Die Einrichtung dauert etwa 5 Minuten. Jeder Schritt kann übersprungen werden.",
-    "tunnelHint": "Dieses Dashboard ist nicht öffentlich. Öffne auf deinem Laptop einen Tunnel und rufe dann http://127.0.0.1:{{port}} im Browser auf.",
-    "tunnelLabel": "SSH-Tunnelbefehl",
-    "tunnelHost": "<server-ip>",
-    "tunnelUser": "<user>",
+    "finish": "Abschließen",
     "dismiss": "Nicht mehr anzeigen"
   },
   "profile": {
@@ -70,7 +80,6 @@
     "section": "Einstellungen"
   },
   "finish": {
-    "deploy": "Ihre erste App deployen",
     "guide": "Der Einrichtungsanleitung für HTTPS, Backups und Alarme folgen",
     "open": "Öffnen",
     "starter": {
@@ -81,7 +90,8 @@
     "starterLabel": "Schnellstarts",
     "actionsLabel": "Probieren Sie eines davon",
     "database": "Datenbank erstellen",
-    "agent": "KI-Werkzeug verbinden"
+    "agent": "KI-Werkzeug verbinden",
+    "source": "Quelle verbinden"
   },
   "card": {
     "title": "Dashboard einrichten",
@@ -102,11 +112,10 @@
   },
   "errors": {
     "save": "Ihr Fortschritt konnte nicht gespeichert werden. Versuchen Sie es erneut.",
-    "transition": "Dieser Schritt ist im Moment nicht erlaubt. Laden Sie die Seite neu und versuchen Sie es erneut."
-  },
-  "language": {
-    "hint": "Drücken Sie die Eingabetaste, um fortzufahren. Sie können dies jederzeit in der Kopfzeile oder in den Einstellungen ändern.",
-    "label": "Sprache"
+    "transition": "Dieser Schritt ist im Moment nicht erlaubt. Laden Sie die Seite neu und versuchen Sie es erneut.",
+    "step": "Dieser Schritt konnte nicht geladen werden. Überspringen Sie ihn und richten Sie ihn später in den Einstellungen ein.",
+    "role": "Ihre Kontorolle konnte nicht geprüft werden.",
+    "retry": "Erneut versuchen"
   },
   "usage": {
     "later": "Du kannst dies später in den Einstellungen ändern."
@@ -165,5 +174,28 @@
       "retry": "Erneut versuchen",
       "failed": "Bereitstellung konnte nicht gestartet werden: {{message}}"
     }
+  },
+  "optional": "(optional)",
+  "server": {
+    "checking": "Server wird geprüft...",
+    "failed": "Die Prüfung hat nicht rechtzeitig geantwortet. Versuchen Sie es erneut.",
+    "allGood": "Alle Prüfungen bestanden.",
+    "recheck": "Erneut prüfen"
+  },
+  "address": {
+    "lan": "Sie sind im Heimnetz: Apps sind ohne Domain unter {{host}} erreichbar.",
+    "tunnelHint": "Dieses Dashboard ist nicht öffentlich. Öffne auf deinem Laptop einen Tunnel und rufe dann http://127.0.0.1:{{port}} im Browser auf.",
+    "tunnelLabel": "SSH-Tunnelbefehl",
+    "tunnelHost": "<server-ip>",
+    "tunnelUser": "<user>"
+  },
+  "backups": {
+    "saved": "Backup-Speicher gespeichert.",
+    "notify": "Fügen Sie einen Kanal hinzu, um von Fehlern zu erfahren."
+  },
+  "tour": {
+    "apps": "Ihre Apps und Datenbanken stehen in der Seitenleiste.",
+    "search": "Mit Cmd oder Strg und K suchen und überall hinspringen.",
+    "help": "Hilfe und Doku finden Sie unten in der Seitenleiste."
   }
 }

@@ -9,16 +9,6 @@
     "done": "hecho"
   },
   "steps": {
-    "language": {
-      "label": "Idioma",
-      "title": "Elige tu idioma",
-      "description": "Elige el idioma del panel. La página cambia a medida que eliges."
-    },
-    "welcome": {
-      "label": "Bienvenida",
-      "title": "Te damos la bienvenida a Levelrail",
-      "description": "Ejecutas apps en este servidor. Levelrail se ocupa de ellas."
-    },
     "usage": {
       "label": "Uso",
       "title": "¿Cómo vas a usar Levelrail?",
@@ -38,23 +28,43 @@
       "label": "Final",
       "title": "Todo listo",
       "description": "Tus elecciones están guardadas. Dos buenos sitios para seguir."
+    },
+    "server": {
+      "label": "Servidor",
+      "title": "Comprobación del servidor",
+      "description": "Lo que el servidor necesita antes de la primera app."
+    },
+    "address": {
+      "label": "Dirección",
+      "title": "Dirección y HTTPS",
+      "description": "Cómo se accede a sus apps."
+    },
+    "signin": {
+      "label": "Acceso",
+      "title": "Proveedores de acceso",
+      "description": "Permita que su equipo entre con un proveedor de identidad."
+    },
+    "email": {
+      "label": "Correo",
+      "title": "Correo saliente",
+      "description": "Para invitaciones, restablecimientos y alertas."
+    },
+    "backups": {
+      "label": "Copias",
+      "title": "Copias y alertas",
+      "description": "Dónde van las copias y dónde se avisa de problemas."
+    },
+    "tour": {
+      "label": "Recorrido",
+      "title": "Un breve recorrido",
+      "description": "Dónde encontrar cada cosa."
     }
   },
   "footer": {
     "back": "Atrás",
     "skip": "Omitir por ahora",
     "continue": "Continuar",
-    "start": "Empezar",
-    "finish": "Terminar"
-  },
-  "welcome": {
-    "deploy": "Despliega apps desde un repositorio, una imagen o una plantilla.",
-    "protect": "Levelrail configura HTTPS, hace copias de seguridad y avisa cuando algo falla.",
-    "time": "La configuración tarda unos 5 minutos. Puedes omitir cualquier paso.",
-    "tunnelHint": "Este panel no es público. Desde tu portátil, abre un túnel y luego navega a http://127.0.0.1:{{port}}.",
-    "tunnelLabel": "Comando de túnel SSH",
-    "tunnelHost": "<server-ip>",
-    "tunnelUser": "<user>",
+    "finish": "Terminar",
     "dismiss": "No volver a mostrar"
   },
   "profile": {
@@ -70,7 +80,6 @@
     "section": "Preferencias"
   },
   "finish": {
-    "deploy": "Despliega tu primera app",
     "guide": "Sigue la guía de configuración para HTTPS, copias y alertas",
     "open": "Abrir",
     "starterLabel": "Inicios rápidos",
@@ -81,7 +90,8 @@
     },
     "actionsLabel": "Prueba una de estas opciones",
     "database": "Crear una base de datos",
-    "agent": "Conectar tu herramienta de IA"
+    "agent": "Conectar tu herramienta de IA",
+    "source": "Conectar un origen"
   },
   "card": {
     "title": "Configura tu panel",
@@ -102,11 +112,10 @@
   },
   "errors": {
     "save": "No se pudo guardar tu progreso. Inténtalo de nuevo.",
-    "transition": "Ese cambio no está permitido ahora. Recarga la página e inténtalo de nuevo."
-  },
-  "language": {
-    "label": "Idioma",
-    "hint": "Pulsa Intro para continuar. Puedes cambiarlo cuando quieras desde la cabecera o en Ajustes."
+    "transition": "Ese cambio no está permitido ahora. Recarga la página e inténtalo de nuevo.",
+    "step": "No se pudo cargar este paso. Sáltelo y configúrelo más tarde en Ajustes.",
+    "role": "No se pudo comprobar el rol de su cuenta.",
+    "retry": "Reintentar"
   },
   "usage": {
     "later": "Puedes cambiarlo más tarde en Ajustes."
@@ -165,5 +174,28 @@
       "retry": "Intentar de nuevo",
       "failed": "No se pudo iniciar el despliegue: {{message}}"
     }
+  },
+  "optional": "(opcional)",
+  "server": {
+    "checking": "Comprobando el servidor...",
+    "failed": "La comprobación no respondió a tiempo. Inténtelo de nuevo.",
+    "allGood": "Todas las comprobaciones son correctas.",
+    "recheck": "Comprobar de nuevo"
+  },
+  "address": {
+    "lan": "Está en una red doméstica: las apps son accesibles en {{host}} sin dominio.",
+    "tunnelHint": "Este panel no es público. Desde tu portátil, abre un túnel y luego navega a http://127.0.0.1:{{port}}.",
+    "tunnelLabel": "Comando de túnel SSH",
+    "tunnelHost": "<server-ip>",
+    "tunnelUser": "<user>"
+  },
+  "backups": {
+    "saved": "Almacenamiento de copias guardado.",
+    "notify": "Añada un canal para enterarse de los fallos."
+  },
+  "tour": {
+    "apps": "Sus apps y bases de datos están en la barra lateral.",
+    "search": "Pulse Cmd o Ctrl y K para buscar o ir a cualquier sitio.",
+    "help": "La ayuda y la documentación están al pie de la barra lateral."
   }
 }

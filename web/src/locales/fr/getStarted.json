@@ -231,7 +231,8 @@
       "git": "Connectez GitHub pour déployer à chaque push"
     },
     "url": {
-      "preview": "Sans domaine défini, l'app reçoit une adresse comme {{url}}."
+      "preview": "Sans domaine défini, l'app reçoit une adresse comme {{url}}.",
+      "previewLan": "Sans domaine, ouvrez l’application sur votre réseau à {{host}} avec le port attribué."
     },
     "status": {
       "liveDetail": "{{name}} a réussi son health check et sert du trafic.",
@@ -279,7 +280,9 @@
         "done": "Toutes les vérifications réussissent",
         "attention": "À examiner",
         "failed": "Une vérification a échoué",
-        "working": "Vérification..."
+        "working": "Vérification...",
+        "error": "La vérification du serveur n’a pas répondu",
+        "adminOnly": "Un administrateur vérifie le serveur"
       },
       "domain": {
         "title": "Adresse",

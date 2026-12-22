@@ -231,7 +231,8 @@
       "git": "连接 GitHub，每次推送都部署"
     },
     "url": {
-      "preview": "未设置域名时，应用会获得类似 {{url}} 的地址。"
+      "preview": "未设置域名时，应用会获得类似 {{url}} 的地址。",
+      "previewLan": "未设置域名时,在你的网络中用 {{host}} 和分配的端口打开应用。"
     },
     "status": {
       "liveDetail": "{{name}} 已通过健康检查并正在提供服务。",
@@ -279,7 +280,9 @@
         "done": "所有检查均通过",
         "attention": "需要关注",
         "failed": "有检查失败",
-        "working": "检查中..."
+        "working": "检查中...",
+        "error": "服务器检查未响应",
+        "adminOnly": "由管理员检查服务器"
       },
       "domain": {
         "title": "地址",

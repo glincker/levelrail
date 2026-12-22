@@ -231,7 +231,8 @@
       "git": "GitHub verbinden, um bei jedem Push zu deployen"
     },
     "url": {
-      "preview": "Ohne festgelegte Domain erhält die App eine Adresse wie {{url}}."
+      "preview": "Ohne festgelegte Domain erhält die App eine Adresse wie {{url}}.",
+      "previewLan": "Ohne Domain öffnen Sie die App in Ihrem Netzwerk unter {{host}} mit dem zugewiesenen Port."
     },
     "status": {
       "liveDetail": "{{name}} hat seinen Health-Check bestanden und liefert Traffic aus.",
@@ -279,7 +280,9 @@
         "done": "Alle Prüfungen bestanden",
         "attention": "Braucht einen Blick",
         "failed": "Eine Prüfung ist fehlgeschlagen",
-        "working": "Wird geprüft..."
+        "working": "Wird geprüft...",
+        "error": "Die Serverprüfung hat nicht geantwortet",
+        "adminOnly": "Ein Administrator prüft den Server"
       },
       "domain": {
         "title": "Adresse",

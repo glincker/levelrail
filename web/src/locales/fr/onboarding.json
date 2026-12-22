@@ -9,11 +9,6 @@
     "done": "terminé"
   },
   "steps": {
-    "welcome": {
-      "label": "Bienvenue",
-      "title": "Bienvenue sur Levelrail",
-      "description": "Vous exécutez des apps sur ce serveur. Levelrail s'en occupe."
-    },
     "usage": {
       "label": "Usage",
       "title": "Comment allez-vous utiliser Levelrail ?",
@@ -34,27 +29,42 @@
       "title": "Votre configuration est terminée",
       "description": "Vos choix sont enregistrés. Deux bons endroits où aller ensuite."
     },
-    "language": {
-      "description": "Choisissez la langue du tableau de bord. La page change au fur et à mesure de votre choix.",
-      "label": "Langue",
-      "title": "Choisissez votre langue"
+    "server": {
+      "label": "Serveur",
+      "title": "Vérification du serveur",
+      "description": "Ce dont le serveur a besoin avant la première application."
+    },
+    "address": {
+      "label": "Adresse",
+      "title": "Adresse et HTTPS",
+      "description": "Comment on accède à vos applications."
+    },
+    "signin": {
+      "label": "Connexion",
+      "title": "Fournisseurs de connexion",
+      "description": "Laissez votre équipe se connecter avec un fournisseur d’identité."
+    },
+    "email": {
+      "label": "E-mail",
+      "title": "E-mail sortant",
+      "description": "Pour les invitations, réinitialisations et alertes."
+    },
+    "backups": {
+      "label": "Sauvegardes",
+      "title": "Sauvegardes et alertes",
+      "description": "Où vont les sauvegardes et où les problèmes sont signalés."
+    },
+    "tour": {
+      "label": "Visite",
+      "title": "Une courte visite",
+      "description": "Où trouver les choses."
     }
   },
   "footer": {
     "back": "Retour",
     "skip": "Ignorer pour l'instant",
     "continue": "Continuer",
-    "start": "Commencer",
-    "finish": "Terminer"
-  },
-  "welcome": {
-    "deploy": "Deployez des apps depuis un dépôt, une image ou un modèle.",
-    "protect": "Levelrail configure HTTPS, fait des sauvegardes et vous prévient quand quelque chose casse.",
-    "time": "La configuration prend environ 5 minutes. Chaque étape peut être ignorée.",
-    "tunnelHint": "Ce tableau de bord n'est pas public. Depuis votre ordinateur portable, ouvrez un tunnel, puis accédez à http://127.0.0.1:{{port}}.",
-    "tunnelLabel": "Commande de tunnel SSH",
-    "tunnelHost": "<server-ip>",
-    "tunnelUser": "<user>",
+    "finish": "Terminer",
     "dismiss": "Ne plus afficher"
   },
   "profile": {
@@ -70,7 +80,6 @@
     "section": "Préférences"
   },
   "finish": {
-    "deploy": "Deployez votre première app",
     "guide": "Suivez le guide de configuration pour HTTPS, les sauvegardes et les alertes",
     "open": "Ouvrir",
     "starter": {
@@ -81,7 +90,8 @@
     "starterLabel": "Démarrages rapides",
     "actionsLabel": "Essayez l’une de ces actions",
     "database": "Créer une base de données",
-    "agent": "Connecter votre outil IA"
+    "agent": "Connecter votre outil IA",
+    "source": "Connecter une source"
   },
   "card": {
     "title": "Configurez votre tableau de bord",
@@ -102,11 +112,10 @@
   },
   "errors": {
     "save": "Impossible d'enregistrer votre progression. Réessayez.",
-    "transition": "Ce déplacement n'est pas autorisé pour le moment. Rechargez la page et réessayez."
-  },
-  "language": {
-    "hint": "Appuyez sur Entrée pour continuer. Vous pouvez le modifier à tout moment depuis l'en-tête ou dans les paramètres.",
-    "label": "Langue"
+    "transition": "Ce déplacement n'est pas autorisé pour le moment. Rechargez la page et réessayez.",
+    "step": "Cette étape n’a pas pu se charger. Passez-la et configurez-la plus tard dans les réglages.",
+    "role": "Impossible de vérifier le rôle de votre compte.",
+    "retry": "Réessayer"
   },
   "usage": {
     "later": "Vous pourrez le modifier dans les réglages."
@@ -165,5 +174,28 @@
       "retry": "Réessayer",
       "failed": "Impossible de lancer le déploiement : {{message}}"
     }
+  },
+  "optional": "(facultatif)",
+  "server": {
+    "checking": "Vérification du serveur...",
+    "failed": "La vérification n’a pas répondu à temps. Réessayez.",
+    "allGood": "Toutes les vérifications réussissent.",
+    "recheck": "Vérifier à nouveau"
+  },
+  "address": {
+    "lan": "Vous êtes sur un réseau domestique : les applications sont accessibles à {{host}} sans domaine.",
+    "tunnelHint": "Ce tableau de bord n'est pas public. Depuis votre ordinateur portable, ouvrez un tunnel, puis accédez à http://127.0.0.1:{{port}}.",
+    "tunnelLabel": "Commande de tunnel SSH",
+    "tunnelHost": "<server-ip>",
+    "tunnelUser": "<user>"
+  },
+  "backups": {
+    "saved": "Stockage des sauvegardes enregistré.",
+    "notify": "Ajoutez un canal pour être averti des pannes."
+  },
+  "tour": {
+    "apps": "Vos applications et bases de données sont dans la barre latérale.",
+    "search": "Appuyez sur Cmd ou Ctrl et K pour chercher ou aller partout.",
+    "help": "L’aide et la documentation sont en bas de la barre latérale."
   }
 }

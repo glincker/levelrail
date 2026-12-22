@@ -5,12 +5,10 @@ import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import { TemplateLogoTile } from '../TemplateLogoTile'
 import { SampleAppDeploy } from './SampleAppDeploy'
 
-const NEXT = [
-  { key: 'deploy', to: '/apps/new' },
-  { key: 'guide', to: '/get-started' },
-] as const
+const NEXT = [{ key: 'guide', to: '/get-started' }] as const
 
 const CONNECT = [
+  { key: 'source', to: '/settings/github-app', search: undefined },
   { key: 'database', to: '/databases', search: { create: '1' } },
   { key: 'agent', to: '/settings/agents', search: undefined },
 ] as const

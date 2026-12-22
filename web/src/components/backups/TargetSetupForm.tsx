@@ -157,7 +157,7 @@ export function TargetSetupForm({
                 setValues((prev) => ({ ...prev, region: '', endpoint: '' }))
               }}
               className={cn(
-                'flex items-center gap-3 rounded-lg border px-3 py-3 text-left text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                'flex flex-col items-start gap-2 rounded-lg border px-3 py-3 text-left sm:flex-row sm:items-center sm:gap-3 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                 p.id === presetId
                   ? 'border-state-accent bg-state-selected'
                   : 'border-border hover:bg-muted',
@@ -172,16 +172,10 @@ export function TargetSetupForm({
                 ) : undefined}
               </BrandTile>
               <span className="min-w-0">
-                <span
-                  className="block truncate font-medium"
-                  title={t(`target.preset.${p.id}.name`)}
-                >
+                <span className="block font-medium wrap-anywhere">
                   {t(`target.preset.${p.id}.name`)}
                 </span>
-                <span
-                  className="block truncate text-xs text-muted-foreground"
-                  title={t(`target.preset.${p.id}.hint`)}
-                >
+                <span className="block text-xs text-muted-foreground">
                   {t(`target.preset.${p.id}.hint`)}
                 </span>
               </span>

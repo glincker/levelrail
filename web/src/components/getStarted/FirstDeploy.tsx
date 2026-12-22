@@ -1,3 +1,4 @@
+import { isLanHost } from '../../lib/urlReachability'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
@@ -108,9 +109,11 @@ export function FirstDeploy({
   const createError =
     createApp.error && !conflict ? createApp.error.message : ''
   const live = Boolean(app) && phase === 'live'
-  const preview = https?.suggested_domain
-    ? `${https.state === 'issued' ? 'https' : 'http'}://${SAMPLE_APP.name}.${https.suggested_domain}`
-    : ''
+  const onLan = https?.state !== 'issued' && isLanHost(window.location.hostname)
+  const preview =
+    https?.suggested_domain && !onLan
+      ? `${https.state === 'issued' ? 'https' : 'http'}://${SAMPLE_APP.name}.${https.suggested_domain}`
+      : ''
 
   const paths = (
     <div className="grid gap-2 sm:grid-cols-3 sm:gap-3">
@@ -228,6 +231,11 @@ export function FirstDeploy({
           {createError ? (
             <p role="alert" className="text-xs text-destructive">
               {createError}
+            </p>
+          ) : null}
+          {onLan ? (
+            <p className="text-xs text-muted-foreground">
+              {t('first.url.previewLan', { host: window.location.hostname })}
             </p>
           ) : null}
           {preview ? (

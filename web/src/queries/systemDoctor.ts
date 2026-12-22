@@ -63,12 +63,18 @@ export interface DoctorAttentionReport {
   silenced?: number
 }
 
+// A slow or hung check must end in an error the page can retry.
+const SERVER_CHECK_TIMEOUT_MS =
+  Number(import.meta.env.VITE_SERVER_CHECK_TIMEOUT_MS) || 20_000
+
 export const systemDoctorKeys = {
   all: ['system-doctor'] as const,
 }
 
 export async function fetchSystemDoctor(): Promise<DoctorReport> {
-  const res = await fetch('/api/v1/system/doctor')
+  const res = await fetch('/api/v1/system/doctor', {
+    signal: AbortSignal.timeout(SERVER_CHECK_TIMEOUT_MS),
+  })
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -88,7 +94,11 @@ export function systemDoctorQueryOptions() {
 
 /** The failing and warning checks only, which is all the shell banners read. */
 export async function fetchSystemDoctorAttention(): Promise<DoctorAttentionReport> {
-  const res = await asSlim(() => fetch('/api/v1/system/doctor'))
+  const res = await asSlim(() =>
+    fetch('/api/v1/system/doctor', {
+      signal: AbortSignal.timeout(SERVER_CHECK_TIMEOUT_MS),
+    }),
+  )
   if (!res.ok) {
     throw new ApiError(
       res.status,

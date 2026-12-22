@@ -9,11 +9,6 @@
     "done": "已完成"
   },
   "steps": {
-    "welcome": {
-      "label": "欢迎",
-      "title": "欢迎使用 Levelrail",
-      "description": "你在这台服务器上运行应用,Levelrail 负责照看它们。"
-    },
     "usage": {
       "label": "使用方式",
       "title": "你打算如何使用 Levelrail？",
@@ -34,27 +29,42 @@
       "title": "设置完成",
       "description": "你的选择已保存。接下来有两个不错的去处。"
     },
-    "language": {
-      "description": "选择仪表盘的语言。页面会随您的选择实时切换。",
-      "label": "语言",
-      "title": "选择您的语言"
+    "server": {
+      "label": "服务器",
+      "title": "服务器检查",
+      "description": "部署第一个应用之前服务器需要的内容。"
+    },
+    "address": {
+      "label": "地址",
+      "title": "地址和 HTTPS",
+      "description": "别人如何访问你的应用。"
+    },
+    "signin": {
+      "label": "登录",
+      "title": "登录提供方",
+      "description": "让团队使用身份提供方登录。"
+    },
+    "email": {
+      "label": "邮件",
+      "title": "发件邮件",
+      "description": "用于邀请、重置和告警。"
+    },
+    "backups": {
+      "label": "备份",
+      "title": "备份和告警",
+      "description": "备份存到哪里,问题通知到哪里。"
+    },
+    "tour": {
+      "label": "导览",
+      "title": "简短导览",
+      "description": "在哪里找到功能。"
     }
   },
   "footer": {
     "back": "上一步",
     "skip": "暂时跳过",
     "continue": "继续",
-    "start": "开始",
-    "finish": "完成"
-  },
-  "welcome": {
-    "deploy": "从仓库、镜像或模板部署应用。",
-    "protect": "Levelrail 会配置 HTTPS、执行备份,并在出现故障时通知你。",
-    "time": "设置大约需要 5 分钟。每一步都可以跳过。",
-    "tunnelHint": "此仪表盘不对外公开。在你的笔记本电脑上打开一个隧道，然后访问 http://127.0.0.1:{{port}}。",
-    "tunnelLabel": "SSH 隧道命令",
-    "tunnelHost": "<server-ip>",
-    "tunnelUser": "<user>",
+    "finish": "完成",
     "dismiss": "不再显示"
   },
   "profile": {
@@ -70,7 +80,6 @@
     "section": "偏好"
   },
   "finish": {
-    "deploy": "部署你的第一个应用",
     "guide": "按照设置指南配置 HTTPS、备份和告警",
     "open": "打开",
     "starter": {
@@ -81,7 +90,8 @@
     "starterLabel": "快速开始",
     "actionsLabel": "试试以下操作",
     "database": "创建数据库",
-    "agent": "连接你的 AI 工具"
+    "agent": "连接你的 AI 工具",
+    "source": "连接代码源"
   },
   "card": {
     "title": "设置你的仪表盘",
@@ -102,11 +112,10 @@
   },
   "errors": {
     "save": "无法保存你的进度。请重试。",
-    "transition": "当前不允许该操作。请刷新页面后重试。"
-  },
-  "language": {
-    "hint": "按 Enter 键继续。您可以随时在顶部栏或设置中更改。",
-    "label": "语言"
+    "transition": "当前不允许该操作。请刷新页面后重试。",
+    "step": "此步骤无法加载。请跳过,稍后在设置中配置。",
+    "role": "无法检查你的账户角色。",
+    "retry": "重试"
   },
   "usage": {
     "later": "以后可以在设置中更改。"
@@ -165,5 +174,28 @@
       "retry": "重试",
       "failed": "无法开始部署:{{message}}"
     }
+  },
+  "optional": "(可选)",
+  "server": {
+    "checking": "正在检查服务器...",
+    "failed": "检查未及时响应,请重试。",
+    "allGood": "所有检查均通过。",
+    "recheck": "重新检查"
+  },
+  "address": {
+    "lan": "你在家庭网络中:无需域名即可通过 {{host}} 访问应用。",
+    "tunnelHint": "此仪表盘不对外公开。在你的笔记本电脑上打开一个隧道，然后访问 http://127.0.0.1:{{port}}。",
+    "tunnelLabel": "SSH 隧道命令",
+    "tunnelHost": "<server-ip>",
+    "tunnelUser": "<user>"
+  },
+  "backups": {
+    "saved": "备份存储已保存。",
+    "notify": "添加通知渠道以便获知故障。"
+  },
+  "tour": {
+    "apps": "应用和数据库位于侧边栏。",
+    "search": "按 Cmd 或 Ctrl 加 K 搜索或跳转。",
+    "help": "帮助和文档在侧边栏底部。"
   }
 }

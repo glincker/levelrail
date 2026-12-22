@@ -231,7 +231,8 @@
       "git": "Conecta GitHub para desplegar en cada push"
     },
     "url": {
-      "preview": "Sin un dominio definido, una aplicación recibe una dirección como {{url}}."
+      "preview": "Sin un dominio definido, una aplicación recibe una dirección como {{url}}.",
+      "previewLan": "Sin dominio, abra la app en su red en {{host}} con el puerto asignado."
     },
     "status": {
       "liveDetail": "{{name}} pasó su health check y está sirviendo tráfico.",
@@ -279,7 +280,9 @@
         "done": "Todas las comprobaciones pasan",
         "attention": "Requiere atención",
         "failed": "Una comprobación falló",
-        "working": "Revisando..."
+        "working": "Revisando...",
+        "error": "La comprobación del servidor no respondió",
+        "adminOnly": "Un administrador comprueba el servidor"
       },
       "domain": {
         "title": "Dirección",

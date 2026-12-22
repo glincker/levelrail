@@ -17,6 +17,7 @@ type MeOnboarding struct {
 	DismissedAt   *time.Time `json:"dismissed_at"`
 	Milestone     string     `json:"milestone"`
 	NextMilestone string     `json:"next_milestone"`
+	AutoOpen      bool       `json:"auto_open"`
 }
 
 // GetMeOnboarding calls GET /api/v1/me/onboarding.

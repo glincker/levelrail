@@ -7,6 +7,7 @@ import { SettingRow } from '@/components/ui/setting-row'
 import { SettingsSection } from '@/components/ui/settings-section'
 import { Skeleton } from '@/components/ui/skeleton'
 import { LandingSelect } from '../account/LandingSelect'
+import { useChangeLanguage } from '../../hooks/useChangeLanguage'
 import { useZoneOptions } from '../account/preferenceOptions'
 import { ThemeChoice, type ThemeValue } from '../account/ThemeChoice'
 import { LanguageSelect } from '../language/LanguageSelect'
@@ -41,6 +42,9 @@ function PreferenceRows({ saved }: { saved: Preferences }) {
     isDefault: v === 'compact',
     isRecommended: v === 'compact',
   }))
+  // Unset means "follow the browser", so show what that resolves to without saving it.
+  const { language } = useChangeLanguage()
+  const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone
   const themeValue: ThemeValue = draft.theme === '' ? 'system' : draft.theme
 
   return (
@@ -81,7 +85,7 @@ function PreferenceRows({ saved }: { saved: Preferences }) {
         <LanguageSelect
           id={languageId}
           allowDefault
-          value={draft.language}
+          value={draft.language || language}
           onChange={(v) => patch({ language: v })}
         />
       </SettingRow>
@@ -91,7 +95,7 @@ function PreferenceRows({ saved }: { saved: Preferences }) {
         <SearchSelect
           id={zoneId}
           options={zoneOptions}
-          value={draft.timezone}
+          value={draft.timezone || browserZone}
           onValueChange={(v) => patch({ timezone: v })}
           groupLabels={{
             common: ta('preferences.zonesCommon'),

@@ -22,6 +22,10 @@ export interface FirstRunInput {
   /** The one address the app can be opened at, when it has one. */
   address?: string
   sampleName: string
+  /** Why there is no doctor report and none is coming. */
+  serverNote?: { state: 'todo' | 'attention'; detail: string }
+  /** Set when the dashboard is open over a home network. */
+  lanHost?: string
 }
 
 export interface FirstRunModel {
@@ -34,8 +38,11 @@ export interface FirstRunModel {
   primary?: FirstRunStepId
 }
 
-function serverStep(doctor: DoctorAttentionReport | undefined): FirstRunStep {
-  if (!doctor) return { id: 'server', state: 'todo', detail: '' }
+function serverStep(input: FirstRunInput): FirstRunStep {
+  const { doctor, serverNote } = input
+  if (!doctor) {
+    return { id: 'server', state: 'todo', detail: '', ...serverNote }
+  }
   const bad = doctor.checks.find((c) => c.status === 'fail')
   if (bad) return { id: 'server', state: 'failed', detail: bad.message }
   const warn = doctor.checks.find((c) => c.status === 'warn')
@@ -54,6 +61,10 @@ function domainStep(input: FirstRunInput, hasDomain: boolean): FirstRunStep {
   }
   if (https?.state === 'issued') {
     return { id: 'domain', state: 'done', detail: https.domain ?? '' }
+  }
+  // A public-IP name is often unreachable from inside a home network.
+  if (input.lanHost) {
+    return { id: 'domain', state: 'todo', detail: input.lanHost }
   }
   const suggested = https?.suggested_domain
   return {
@@ -75,7 +86,7 @@ function deployStep(input: FirstRunInput): FirstRunStep {
 /** buildFirstRun folds the doctor, HTTPS and app queries into the three first-run steps. */
 export function buildFirstRun(input: FirstRunInput): FirstRunModel {
   const hasDomain = (input.app?.domains ?? []).length > 0
-  const server = serverStep(input.doctor)
+  const server = serverStep(input)
   const domain = domainStep(input, hasDomain)
   const deploy = deployStep(input)
   const live = input.phase === 'live' && Boolean(input.app)

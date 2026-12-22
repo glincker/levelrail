@@ -231,7 +231,8 @@
       "git": "Conecte o GitHub para fazer deploy a cada push"
     },
     "url": {
-      "preview": "Sem um domínio definido, o app recebe um endereço como {{url}}."
+      "preview": "Sem um domínio definido, o app recebe um endereço como {{url}}.",
+      "previewLan": "Sem domínio, abra o app na sua rede em {{host}} com a porta atribuída."
     },
     "status": {
       "liveDetail": "{{name}} passou no health check e está atendendo tráfego.",
@@ -279,7 +280,9 @@
         "done": "Todas as verificações passaram",
         "attention": "Precisa de atenção",
         "failed": "Uma verificação falhou",
-        "working": "Verificando..."
+        "working": "Verificando...",
+        "error": "A verificação do servidor não respondeu",
+        "adminOnly": "Um administrador verifica o servidor"
       },
       "domain": {
         "title": "Endereço",

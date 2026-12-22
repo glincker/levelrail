@@ -9,16 +9,6 @@
     "done": "done"
   },
   "steps": {
-    "language": {
-      "label": "Language",
-      "title": "Choose your language",
-      "description": "Pick the language for the dashboard. The page changes as you choose."
-    },
-    "welcome": {
-      "label": "Welcome",
-      "title": "Welcome to Levelrail",
-      "description": "You run apps on this server. Levelrail looks after them."
-    },
     "usage": {
       "label": "Usage",
       "title": "How will you use Levelrail?",
@@ -38,23 +28,43 @@
       "label": "Finish",
       "title": "You are set up",
       "description": "Your choices are saved. Two good places to go next."
+    },
+    "server": {
+      "label": "Server",
+      "title": "Server check",
+      "description": "What the server needs before the first app."
+    },
+    "address": {
+      "label": "Address",
+      "title": "Address and HTTPS",
+      "description": "How people reach your apps."
+    },
+    "signin": {
+      "label": "Sign-in",
+      "title": "Sign-in providers",
+      "description": "Let your team sign in with an identity provider."
+    },
+    "email": {
+      "label": "Email",
+      "title": "Outgoing email",
+      "description": "Used for invites, resets and alerts."
+    },
+    "backups": {
+      "label": "Backups",
+      "title": "Backups and alerts",
+      "description": "Where backups go and where problems are reported."
+    },
+    "tour": {
+      "label": "Tour",
+      "title": "A short tour",
+      "description": "Where to find things."
     }
   },
   "footer": {
     "back": "Back",
     "skip": "Skip for now",
     "continue": "Continue",
-    "start": "Start",
-    "finish": "Finish"
-  },
-  "welcome": {
-    "deploy": "Deploy apps from a repo, an image or a template.",
-    "protect": "Levelrail sets up HTTPS, takes backups and tells you when something breaks.",
-    "time": "Setup takes about 5 minutes. Every step can be skipped.",
-    "tunnelHint": "This dashboard is not public. From your laptop, open a tunnel, then browse to http://127.0.0.1:{{port}}.",
-    "tunnelLabel": "SSH tunnel command",
-    "tunnelHost": "<server-ip>",
-    "tunnelUser": "<user>",
+    "finish": "Finish",
     "dismiss": "Do not show this again"
   },
   "profile": {
@@ -70,7 +80,6 @@
     "section": "Preferences"
   },
   "finish": {
-    "deploy": "Deploy your first app",
     "guide": "Follow the setup guide for HTTPS, backups and alerts",
     "open": "Open",
     "starterLabel": "Quick starts",
@@ -81,7 +90,8 @@
     },
     "actionsLabel": "Try one of these",
     "database": "Create a database",
-    "agent": "Connect your AI tool"
+    "agent": "Connect your AI tool",
+    "source": "Connect a source"
   },
   "card": {
     "title": "Set up your dashboard",
@@ -102,11 +112,10 @@
   },
   "errors": {
     "save": "Could not save your progress. Try again.",
-    "transition": "That move is not allowed right now. Reload the page and try again."
-  },
-  "language": {
-    "label": "Language",
-    "hint": "Press Enter to continue. You can change this any time from the header or in Settings."
+    "transition": "That move is not allowed right now. Reload the page and try again.",
+    "step": "This step could not load. Skip it and set it up later in Settings.",
+    "role": "Could not check your account role.",
+    "retry": "Try again"
   },
   "usage": {
     "later": "You can change this later in Settings."
@@ -165,5 +174,28 @@
       "retry": "Try again",
       "failed": "Could not start the deploy: {{message}}"
     }
+  },
+  "optional": "(optional)",
+  "server": {
+    "checking": "Checking the server...",
+    "failed": "The check did not answer in time. Try again.",
+    "allGood": "All checks pass.",
+    "recheck": "Check again"
+  },
+  "address": {
+    "lan": "You are on a home network: apps are reachable at {{host}} without a domain.",
+    "tunnelHint": "This dashboard is not public. From your laptop, open a tunnel, then browse to http://127.0.0.1:{{port}}.",
+    "tunnelLabel": "SSH tunnel command",
+    "tunnelHost": "<server-ip>",
+    "tunnelUser": "<user>"
+  },
+  "backups": {
+    "saved": "Backup storage saved.",
+    "notify": "Add a channel to hear about failures."
+  },
+  "tour": {
+    "apps": "Your apps and databases are in the sidebar.",
+    "search": "Press Cmd or Ctrl and K to search or jump anywhere.",
+    "help": "Help and docs are a click away in the sidebar footer."
   }
 }
