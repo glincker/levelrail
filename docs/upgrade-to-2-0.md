@@ -75,7 +75,12 @@ docker pull ghcr.io/glincker/levelrail:latest
 docker compose up -d
 ```
 
-Then run `levelrail-cli doctor` and open the dashboard. Browser sessions end on upgrade, sign in again.
+Then run `levelrail-cli doctor` and open the dashboard.
+
+`install.sh upgrade` also makes two changes to the host:
+
+- If ufw or firewalld is already active, it allows inbound `51820/udp` and the agent port (`9443/tcp` unless `APP_AGENT_ADDR` says otherwise, skipped when that address is loopback). These are for a second server. Set `LEVELRAIL_OPEN_NODE_PORTS=0` to leave the firewall alone.
+- It creates a `levelrail-link` system user with no login shell, used only for linking servers.
 
 ## Roll back
 

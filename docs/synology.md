@@ -280,10 +280,10 @@ If your NAS runs the control plane and other machines should join it, set `APP_A
 ## NAS health monitoring
 
 <Note>
-**Arriving in 2.0.** This is not in the current release, so the commands below do not work on 1.x images.
+**New in 2.0.** The 1.x releases do not have these commands.
 </Note>
 
-Levelrail 2.0 will read disk, volume and temperature health from a Synology over SNMPv3, with authentication and privacy. Enable SNMPv3 in DSM under **Control Panel**, **Terminal & SNMP**, **SNMP**, then add the NAS:
+Levelrail reads disk, volume and temperature health from a Synology over SNMPv3, with authentication and privacy. Enable SNMPv3 in DSM under **Control Panel**, **Terminal & SNMP**, **SNMP**, then add the NAS:
 
 ```bash
 levelrail-cli nas set NAS_LAN_IP --username <snmp-user>
@@ -291,6 +291,8 @@ levelrail-cli nas health NAS_LAN_IP
 ```
 
 Pass the two SNMP passwords in the environment variables that `levelrail-cli nas set -h` names, so they stay out of your shell history.
+
+Levelrail then polls each added NAS, every 5 minutes by default. When its health changes, and two readings in a row confirm it by default, Levelrail sends an alert to your enabled notification channels that are not limited to one project. `levelrail-cli nas history NAS_LAN_IP` lists the saved readings. The interval, the number of readings and the on or off switch are [runtime settings](/runtime-settings) whose keys start with `nas.health_`.
 
 ## Troubleshooting
 
