@@ -53,7 +53,8 @@ func (rt *Router) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 	if !purge {
 		undo, _ = rt.apps.GetDesiredService(r.Context(), name)
 	}
-	delCtx := r.Context()
+	// A closed tab must not stop the cleanup halfway and leave orphaned rows.
+	delCtx := context.WithoutCancel(r.Context())
 	removeDNS := r.URL.Query().Get("remove_dns") == "true"
 	if removeDNS {
 		delCtx = context.WithValue(delCtx, removeDNSKey{}, true)
