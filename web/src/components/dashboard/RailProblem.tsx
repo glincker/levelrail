@@ -27,10 +27,13 @@ const ProblemList = lazy(() => import('./ProblemList'))
 export function RailProblem({
   summary,
   quiet = false,
+  counted = false,
 }: {
   summary?: AppsSummary
   /** The header is hidden: speak only when something is wrong. */
   quiet?: boolean
+  /** Healthy counts are already shown, so a calm line would repeat them. */
+  counted?: boolean
 }) {
   const { t } = useTranslation('dashboard')
   const { problems, snoozed, isLoading, incomplete } = useRailProblems()
@@ -40,6 +43,7 @@ export function RailProblem({
   if (quiet && !worst) return null
   if (isLoading || (!worst && !summary))
     return <div className="h-8" aria-hidden="true" />
+  if (counted && !worst && !incomplete && snoozed.length === 0) return null
 
   const Icon = incomplete ? TriangleAlertGlassIcon : CircleCheckGlassIcon
   const calm = incomplete

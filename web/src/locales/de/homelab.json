@@ -1,7 +1,6 @@
 {
   "title": "Homelab",
   "description": "Ihre Server, NAS, Netzwerk und Backups.",
-  "health": "Gesamtzustand",
   "checking": "Wird geprüft...",
   "partial": "Einige Daten wurden nicht geladen.",
   "verdict": {
@@ -27,9 +26,8 @@
     "warning": "Warnung",
     "critical": "Kritisch"
   },
-  "attention": "Braucht Aufmerksamkeit",
-  "nothing": "Derzeit ist nichts zu tun.",
   "add": {
+    "open": "Hinzufügen",
     "server": "Server hinzufügen",
     "nas": "NAS hinzufügen",
     "share": "Freigabe hinzufügen",
@@ -57,7 +55,7 @@
       "fix": "Backup-Ziel hinzufügen"
     },
     "nasReported": {
-      "title": "{{detail}}",
+      "title": "Das NAS meldet einen Fehler",
       "hint": "Vom NAS gemeldet",
       "fix": "NAS öffnen"
     },
@@ -91,28 +89,12 @@
       "hint": "Strom und Verkabelung prüfen",
       "fix": "Admin-Seite öffnen"
     },
-    "backupFailing": {
-      "title": "Fehlgeschlagene Backups: {{count}}",
-      "hint": "Der letzte Lauf war nicht erfolgreich",
-      "fix": "Backups reparieren"
-    },
-    "backupNever": {
-      "title": "Nie ausgeführte Backups: {{count}}",
-      "hint": "Einmal ausführen, um die Funktion zu belegen",
-      "fix": "Backups ausführen"
-    },
-    "backupUnprotected": {
-      "title": "Ungeschützte Daten: {{count}}",
-      "hint": "Kein Backup-Zeitplan",
-      "fix": "Schützen"
+    "volumeState": {
+      "title": "{{volume}}: {{status}}",
+      "hint": "Das Volume muss repariert werden",
+      "fix": "NAS öffnen"
     }
   },
-  "noReading": "Kein Messwert",
-  "bays": "Laufwerksschächte",
-  "used": "{{percent}}% belegt",
-  "usedLabel": "{{name}} belegt",
-  "openNas": "NAS öffnen",
-  "connectSnmp": "SNMPv3 verbinden",
   "server": {
     "online": "Online",
     "offline": "Offline",
@@ -125,22 +107,8 @@
     "disk": "Datenträger"
   },
   "noData": "Keine Daten",
-  "backups": "Backups",
-  "targets_one": "{{count}} Ziel",
-  "targets_other": "{{count}} Ziele",
   "notLoaded": "Konnte nicht geladen werden.",
-  "noBackups": "Noch nichts zu sichern.",
-  "protected": "geschützt",
-  "backup": {
-    "failing": "Fehlgeschlagen: {{count}}",
-    "neverRan": "Nie ausgeführt: {{count}}",
-    "unprotected": "Ungeschützt: {{count}}",
-    "unverified": "Wiederherstellung ungetestet: {{count}}"
-  },
-  "lastSuccess": "Letztes erfolgreiches Backup",
-  "openBackups": "Backups öffnen",
   "demo": "Demodaten",
-  "noNetwork": "Die Überwachung von Netzwerkgeräten ist noch nicht verfügbar.",
   "online": "Online",
   "offline": "Offline",
   "kind": {
@@ -149,7 +117,41 @@
     "accessPoint": "Access Point",
     "iot": "IoT"
   },
-  "openFirewall": "Server-Firewall",
   "noNas": "Noch kein NAS.",
-  "noServers": "Noch keine Server."
+  "noServers": "Noch keine Server.",
+  "allServers": "Alle Server",
+  "lastSeen": "Zuletzt gesehen",
+  "map": {
+    "title": "Was wohin gesichert wird",
+    "sources": "Gesicherte Daten",
+    "nowhere": "Nicht gesichert",
+    "protected": "{{protected}} von {{total}} geschützt",
+    "last": "Letztes Backup",
+    "empty": "Noch nichts zu sichern.",
+    "more_one": "+{{count}} weitere",
+    "more_other": "+{{count}} weitere",
+    "protect_one": "{{count}} schützen",
+    "protect_other": "{{count}} schützen",
+    "state": {
+      "verified": "Wiederherstellung getestet",
+      "unverified": "Wiederherstellung nicht getestet",
+      "never_ran": "Nie ausgeführt",
+      "failing": "Letztes Backup fehlgeschlagen",
+      "unprotected": "Nicht gesichert"
+    },
+    "issue": {
+      "failing": "Das letzte Backup ist fehlgeschlagen",
+      "failingNas": "Diese Kopien liegen auf einem defekten NAS",
+      "neverRan": "Einige Backups liefen noch nie",
+      "sameDisk": "Gleiche Festplatte wie der Server, keine echte Kopie",
+      "unprotected": "Kein Backup-Zeitplan, ein Ausfall vernichtet diese Daten",
+      "unused": "Hierher wird noch nichts kopiert"
+    },
+    "fix": {
+      "failing": "Backups reparieren",
+      "failingNas": "Zweites Ziel hinzufügen",
+      "neverRan": "Backups ausführen",
+      "sameDisk": "Weiteres Ziel hinzufügen"
+    }
+  }
 }

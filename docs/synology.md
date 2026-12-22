@@ -1,8 +1,15 @@
 ---
-title: "Run the agent on a Synology NAS"
-description: "Join a Synology NAS to your Levelrail control plane as a node with a Container Manager Project: outbound only, no privileged container, no inbound ports."
+title: "Run Levelrail on a Synology NAS"
+description: "Join a Synology NAS as a Levelrail node, or run the full server on it, with a Container Manager Project and no privileged container."
 "og:url": "https://docs.levelrail.com/synology"
 ---
+
+There are two ways to use a NAS:
+
+- **As a node** of a control plane you already run. This is the recommended setup and is described first.
+- **As its own server**, with the dashboard and ingress on the NAS. See [Run the full server on the NAS](#run-the-full-server-on-the-nas).
+
+Do not run both on the same NAS: two instances would compete for containers and ports.
 
 The node agent runs on a Synology NAS as a Container Manager Project and joins a control plane you already run. It dials out, so the NAS needs no open inbound port and no port forwarding.
 
@@ -61,6 +68,40 @@ The [node mesh](/node-mesh) is off by default. To reach an app on the NAS throug
 
 Import the new tar (or pull the new tag), then stop the Project and build it again. Agent self-update does not apply to a container.
 
+## Run the full server on the NAS
+
+Use [`deploy/synology/server/compose.yaml`](https://github.com/glincker/levelrail/blob/main/deploy/synology/server/compose.yaml). It uses host networking, which is required: from a bridge network the ingress cannot reach apps, and deployed apps return a gateway error.
+
+1. In File Station, create a folder such as `/volume1/docker/levelrail-server` and upload `compose.yaml`.
+2. In Container Manager open **Project**, choose **Create**, select that folder and use the existing file. Skip the web portal step.
+3. Open the dashboard (below), then read the setup token from the container's **Terminal** tab with `/app/levelrail setup-token`.
+
+The default ports leave DSM's 80, 443, 5000 and 5001 alone:
+
+| Listener | Default | Variable in `.env` |
+| --- | --- | --- |
+| Dashboard, plain HTTP | `127.0.0.1:18081` | `LEVELRAIL_DASHBOARD_ADDR` |
+| App traffic, HTTP | `:18080` | `LEVELRAIL_INGRESS_HTTP_ADDR` |
+| App traffic, HTTPS | `:18443` | `LEVELRAIL_INGRESS_HTTPS_ADDR` |
+| Node enrollment | `127.0.0.1:9443` | `LEVELRAIL_AGENT_ADDR` |
+
+### Reach the dashboard
+
+The dashboard listens on the NAS loopback only. Choose one:
+
+- In DSM open **Control Panel**, **Login Portal**, **Advanced**, **Reverse Proxy**, and forward an HTTPS source to `http://localhost:18081`.
+- Set `LEVELRAIL_DASHBOARD_ADDR` to the NAS LAN address, for example `192.168.1.20:18081`. Traffic is unencrypted, so do this only on a network you trust, and never forward that port from your router.
+
+### Public apps
+
+Forward router ports 80 and 443 to NAS ports 18080 and 18443, and point your domain at your public address. If you cannot open ports, use a [Cloudflare tunnel](/cloudflare-tunnel).
+
+### Check it
+
+Run `levelrail-cli doctor` against the server. The **Ingress to app network** check fails if the container is not on the host network.
+
+The server data is in the `data` volume, which DSM folder backups do not include. Set up [backups](/backups) before you rely on it.
+
 ## Troubleshooting
 
 | Problem | What to do |
@@ -68,4 +109,5 @@ Import the new tar (or pull the new tag), then stop the Project and build it aga
 | The container restarts and logs `APP_JOIN_TOKEN is not set` | The identity volume is empty. Create a new token. |
 | The node never connects | From another machine on the same network, check that TCP 9443 on the control plane is reachable, and that `APP_AGENT_ADVERTISE_HOST` matches the address in `agent.env`. |
 | An app fails to start with a `NanoCPUs` error | The DSM kernel has no CPU quota support. Clear the app's CPU limit and keep the memory limit. |
+| The server logs a permission error on `docker.sock` | Set `DOCKER_GID` in `.env` to the group of `/var/run/docker.sock` on the NAS. |
 | Docker reports the image is missing | Import the tar first, or set the image and pull policy as in step 1. |

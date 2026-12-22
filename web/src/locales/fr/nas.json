@@ -13,7 +13,6 @@
   "readHealth": "Lire l'état",
   "openDsm": "Ouvrir DSM",
   "cancel": "Annuler",
-  "problems": "Problèmes signalés",
   "level": {
     "ok": "Sain",
     "unknown": "Inconnu",
@@ -25,19 +24,6 @@
     "unknown": "L'état est inconnu. Ne supposez pas que tout va bien.",
     "warning": "Un point demande votre attention.",
     "critical": "Agissez maintenant : les données sont en danger."
-  },
-  "redundancy": {
-    "title": "Un seul disque, aucune redondance.",
-    "body": "S'il tombe en panne, les données sont perdues. Gardez une copie ailleurs."
-  },
-  "partition": {
-    "title": "{{disk}} : partition système défaillante.",
-    "body": "Sauvegardez maintenant, puis réparez ou remplacez le disque dans DSM."
-  },
-  "disks": {
-    "title": "Disques ({{count}})",
-    "none": "Le NAS n'a renvoyé aucune donnée de disque.",
-    "health": "santé {{value}}"
   },
   "volumes": {
     "title": "Volumes",
@@ -52,9 +38,7 @@
     "manage": "Gérer"
   },
   "backups": {
-    "title": "Sauvegardes sur ce NAS",
-    "none": "Aucune cible de sauvegarde n'utilise ce NAS.",
-    "manage": "Gérer"
+    "title": "Sauvegardes sur ce NAS"
   },
   "connect": {
     "title": "Lire l'état du NAS",
@@ -103,5 +87,10 @@
     "expanding_unfinished_shr": "Extension inachevée",
     "converting_shr_to_pool": "Conversion en groupe",
     "migrating_shr": "Migration"
-  }
+  },
+  "bays": "Baies de disque",
+  "noReading": "Aucune mesure",
+  "moreActions": "Plus d'actions",
+  "repairDsm": "Réparer dans DSM",
+  "checkSettings": "Vérifier les réglages"
 }

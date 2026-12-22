@@ -39,7 +39,6 @@ import {
 import { LazyTeamSwitcher } from '../teams/LazyTeamSwitcher'
 import { ScopePicker } from '../environments/ScopePicker'
 import { DockToggle } from '../dock/DockToggle'
-import { HelpMenu } from '../HelpMenu'
 import { ThemeToggle } from '../ThemeToggle'
 import { HeaderLanguageSelect } from '../language/HeaderLanguageSelect'
 import { CliStatusBadge } from '../cli/CliStatusBadge'
@@ -48,6 +47,11 @@ import { NotificationCenter } from './NotificationCenter'
 // Popover plus changelog parsing is not needed for first paint.
 const WhatsNewPanel = lazy(() =>
   import('./WhatsNewPanel').then((m) => ({ default: m.WhatsNewPanel })),
+)
+
+// Only the phone tray shows it, so its report and docs helpers load on open.
+const HelpMenu = lazy(() =>
+  import('../HelpMenu').then((m) => ({ default: m.HelpMenu })),
 )
 
 function LazyWhatsNewPanel() {
@@ -173,7 +177,9 @@ export function HeaderOverflow() {
           <NotificationCenter />
           <LazyWhatsNewPanel />
           <DockToggle />
-          <HelpMenu />
+          <Suspense fallback={<span aria-hidden="true" className="size-7" />}>
+            <HelpMenu />
+          </Suspense>
           <HeaderLanguageSelect />
           <ThemeToggle />
         </div>

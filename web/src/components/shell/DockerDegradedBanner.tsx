@@ -7,18 +7,7 @@ import { TelemetryLed } from '@/components/ui/TelemetryPanel'
 import { HelpLink } from '@/components/HelpLink'
 import type { useDockerDegraded } from './useDockerDegraded'
 import { TruncatedText } from '@/components/ui/TruncatedText'
-
-// Shared shell warning: a compact floating card, severity carried by ring and icon.
-export function FloatingBar({ children }: { children: React.ReactNode }) {
-  return (
-    <div
-      role="alert"
-      className="mx-3 mt-2 flex w-fit max-w-[calc(100%-1.5rem)] shrink-0 flex-nowrap items-center gap-2 self-center md:flex-wrap rounded-(--glinr-radius-card) bg-card py-1 pr-1 pl-3 text-sm text-foreground shadow-floating ring-1 ring-destructive/40 [&>[aria-hidden]]:text-tone-danger"
-    >
-      {children}
-    </div>
-  )
-}
+import { FloatingBar } from './ShellBanner'
 
 export function DockerDegradedBanner({
   state,

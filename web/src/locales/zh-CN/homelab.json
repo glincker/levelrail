@@ -1,7 +1,6 @@
 {
   "title": "Homelab",
   "description": "你的服务器、NAS、网络和备份。",
-  "health": "总体健康状况",
   "checking": "检查中...",
   "partial": "部分数据未能加载。",
   "verdict": {
@@ -27,9 +26,8 @@
     "warning": "警告",
     "critical": "严重"
   },
-  "attention": "需要关注",
-  "nothing": "目前没有需要处理的事项。",
   "add": {
+    "open": "添加",
     "server": "添加服务器",
     "nas": "添加 NAS",
     "share": "添加共享",
@@ -57,7 +55,7 @@
       "fix": "添加备份目标"
     },
     "nasReported": {
-      "title": "{{detail}}",
+      "title": "NAS 报告故障",
       "hint": "由 NAS 报告",
       "fix": "打开 NAS"
     },
@@ -91,28 +89,12 @@
       "hint": "检查电源和线缆",
       "fix": "打开管理页面"
     },
-    "backupFailing": {
-      "title": "失败的备份：{{count}}",
-      "hint": "最近一次运行未成功",
-      "fix": "修复备份"
-    },
-    "backupNever": {
-      "title": "从未运行的备份：{{count}}",
-      "hint": "运行一次以验证可用",
-      "fix": "运行备份"
-    },
-    "backupUnprotected": {
-      "title": "未受保护的数据：{{count}}",
-      "hint": "没有备份计划",
-      "fix": "保护"
+    "volumeState": {
+      "title": "{{volume}}：{{status}}",
+      "hint": "存储空间需要修复",
+      "fix": "打开 NAS"
     }
   },
-  "noReading": "暂无读数",
-  "bays": "硬盘仓位",
-  "used": "已用 {{percent}}%",
-  "usedLabel": "{{name}} 使用量",
-  "openNas": "打开 NAS",
-  "connectSnmp": "连接 SNMPv3",
   "server": {
     "online": "在线",
     "offline": "离线",
@@ -125,22 +107,8 @@
     "disk": "磁盘"
   },
   "noData": "暂无数据",
-  "backups": "备份",
-  "targets_one": "{{count}} 个目标",
-  "targets_other": "{{count}} 个目标",
   "notLoaded": "加载失败。",
-  "noBackups": "还没有需要备份的内容。",
-  "protected": "已保护",
-  "backup": {
-    "failing": "失败：{{count}}",
-    "neverRan": "从未运行：{{count}}",
-    "unprotected": "未保护：{{count}}",
-    "unverified": "未做恢复测试：{{count}}"
-  },
-  "lastSuccess": "最近一次成功备份",
-  "openBackups": "打开备份",
   "demo": "演示数据",
-  "noNetwork": "网络设备监控尚不可用。",
   "online": "在线",
   "offline": "离线",
   "kind": {
@@ -149,7 +117,41 @@
     "accessPoint": "接入点",
     "iot": "IoT"
   },
-  "openFirewall": "服务器防火墙",
   "noNas": "还没有 NAS。",
-  "noServers": "还没有服务器。"
+  "noServers": "还没有服务器。",
+  "allServers": "所有服务器",
+  "lastSeen": "最后在线",
+  "map": {
+    "title": "备份内容与去向",
+    "sources": "已备份的数据",
+    "nowhere": "未备份",
+    "protected": "已保护 {{protected}}/{{total}}",
+    "last": "最近备份",
+    "empty": "还没有需要备份的内容。",
+    "more_one": "另有 {{count}} 项",
+    "more_other": "另有 {{count}} 项",
+    "protect_one": "保护 {{count}} 项",
+    "protect_other": "保护 {{count}} 项",
+    "state": {
+      "verified": "已测试恢复",
+      "unverified": "未测试恢复",
+      "never_ran": "从未运行",
+      "failing": "上次备份失败",
+      "unprotected": "未备份"
+    },
+    "issue": {
+      "failing": "上次备份失败",
+      "failingNas": "这些副本位于有故障的 NAS 上",
+      "neverRan": "部分备份从未运行",
+      "sameDisk": "与服务器同一块磁盘，不算真正的副本",
+      "unprotected": "没有备份计划，一旦故障数据就会丢失",
+      "unused": "尚未向此处备份任何内容"
+    },
+    "fix": {
+      "failing": "修复备份",
+      "failingNas": "添加第二个目标",
+      "neverRan": "运行备份",
+      "sameDisk": "添加其他目标"
+    }
+  }
 }

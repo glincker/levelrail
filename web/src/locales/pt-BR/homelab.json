@@ -1,7 +1,6 @@
 {
   "title": "Homelab",
   "description": "Seus servidores, NAS, rede e backups.",
-  "health": "Saúde geral",
   "checking": "Verificando...",
   "partial": "Alguns dados não foram carregados.",
   "verdict": {
@@ -27,9 +26,8 @@
     "warning": "Alerta",
     "critical": "Crítico"
   },
-  "attention": "Precisa de atenção",
-  "nothing": "Nada precisa de atenção agora.",
   "add": {
+    "open": "Adicionar",
     "server": "Adicionar servidor",
     "nas": "Adicionar NAS",
     "share": "Adicionar compartilhamento",
@@ -57,7 +55,7 @@
       "fix": "Adicionar destino de backup"
     },
     "nasReported": {
-      "title": "{{detail}}",
+      "title": "O NAS informa uma falha",
       "hint": "Informado pelo NAS",
       "fix": "Abrir NAS"
     },
@@ -91,28 +89,12 @@
       "hint": "Verifique energia e cabos",
       "fix": "Abrir página de administração"
     },
-    "backupFailing": {
-      "title": "Backups com falha: {{count}}",
-      "hint": "A última execução não teve sucesso",
-      "fix": "Corrigir backups"
-    },
-    "backupNever": {
-      "title": "Backups nunca executados: {{count}}",
-      "hint": "Execute um para comprovar que funciona",
-      "fix": "Executar backups"
-    },
-    "backupUnprotected": {
-      "title": "Dados desprotegidos: {{count}}",
-      "hint": "Sem agendamento de backup",
-      "fix": "Proteger"
+    "volumeState": {
+      "title": "{{volume}}: {{status}}",
+      "hint": "O volume precisa de reparo",
+      "fix": "Abrir NAS"
     }
   },
-  "noReading": "Sem leitura",
-  "bays": "Baias de disco",
-  "used": "{{percent}}% usado",
-  "usedLabel": "{{name}} usado",
-  "openNas": "Abrir NAS",
-  "connectSnmp": "Conectar SNMPv3",
   "server": {
     "online": "Online",
     "offline": "Offline",
@@ -125,22 +107,8 @@
     "disk": "Disco"
   },
   "noData": "Sem dados",
-  "backups": "Backups",
-  "targets_one": "{{count}} destino",
-  "targets_other": "{{count}} destinos",
   "notLoaded": "Não foi possível carregar.",
-  "noBackups": "Ainda não há nada para copiar.",
-  "protected": "protegidos",
-  "backup": {
-    "failing": "Com falha: {{count}}",
-    "neverRan": "Nunca executados: {{count}}",
-    "unprotected": "Desprotegidos: {{count}}",
-    "unverified": "Restauração não testada: {{count}}"
-  },
-  "lastSuccess": "Último backup com sucesso",
-  "openBackups": "Abrir backups",
   "demo": "Dados de demonstração",
-  "noNetwork": "O monitoramento de dispositivos de rede ainda não está disponível.",
   "online": "Online",
   "offline": "Offline",
   "kind": {
@@ -149,7 +117,41 @@
     "accessPoint": "Ponto de acesso",
     "iot": "IoT"
   },
-  "openFirewall": "Firewall do servidor",
   "noNas": "Nenhum NAS ainda.",
-  "noServers": "Nenhum servidor ainda."
+  "noServers": "Nenhum servidor ainda.",
+  "allServers": "Todos os servidores",
+  "lastSeen": "Visto por último",
+  "map": {
+    "title": "O que é copiado e para onde",
+    "sources": "Dados com backup",
+    "nowhere": "Sem backup",
+    "protected": "{{protected}} de {{total}} protegidos",
+    "last": "Último backup",
+    "empty": "Ainda não há nada para copiar.",
+    "more_one": "+{{count}} a mais",
+    "more_other": "+{{count}} a mais",
+    "protect_one": "Proteger {{count}}",
+    "protect_other": "Proteger {{count}}",
+    "state": {
+      "verified": "Restauração testada",
+      "unverified": "Restauração não testada",
+      "never_ran": "Nunca executado",
+      "failing": "O último backup falhou",
+      "unprotected": "Sem backup"
+    },
+    "issue": {
+      "failing": "O último backup falhou",
+      "failingNas": "Estas cópias estão em um NAS com falha",
+      "neverRan": "Alguns backups nunca foram executados",
+      "sameDisk": "Mesmo disco do servidor, não é uma cópia real",
+      "unprotected": "Sem agendamento de backup, uma falha perde estes dados",
+      "unused": "Nada é copiado para cá ainda"
+    },
+    "fix": {
+      "failing": "Corrigir backups",
+      "failingNas": "Adicionar segundo destino",
+      "neverRan": "Executar backups",
+      "sameDisk": "Adicionar outro destino"
+    }
+  }
 }

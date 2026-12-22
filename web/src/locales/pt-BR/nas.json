@@ -13,7 +13,6 @@
   "readHealth": "Ler saúde",
   "openDsm": "Abrir DSM",
   "cancel": "Cancelar",
-  "problems": "Problemas informados",
   "level": {
     "ok": "Saudável",
     "unknown": "Desconhecido",
@@ -25,19 +24,6 @@
     "unknown": "A saúde é desconhecida. Não presuma que está tudo bem.",
     "warning": "Algo precisa de atenção.",
     "critical": "Aja agora: os dados estão em risco."
-  },
-  "redundancy": {
-    "title": "Um só disco, sem redundância.",
-    "body": "Se ele falhar, os dados são perdidos. Mantenha uma cópia em outro equipamento."
-  },
-  "partition": {
-    "title": "{{disk}}: a partição de sistema falhou.",
-    "body": "Faça backup agora e repare ou troque o disco no DSM."
-  },
-  "disks": {
-    "title": "Discos ({{count}})",
-    "none": "O NAS não retornou dados de disco.",
-    "health": "saúde {{value}}"
   },
   "volumes": {
     "title": "Volumes",
@@ -52,9 +38,7 @@
     "manage": "Gerenciar"
   },
   "backups": {
-    "title": "Backups neste NAS",
-    "none": "Nenhum destino de backup usa este NAS.",
-    "manage": "Gerenciar"
+    "title": "Backups neste NAS"
   },
   "connect": {
     "title": "Ler a saúde do NAS",
@@ -103,5 +87,10 @@
     "expanding_unfinished_shr": "Expansão incompleta",
     "converting_shr_to_pool": "Convertendo em pool",
     "migrating_shr": "Migrando"
-  }
+  },
+  "bays": "Baias de disco",
+  "noReading": "Sem leitura",
+  "moreActions": "Mais ações",
+  "repairDsm": "Reparar no DSM",
+  "checkSettings": "Verificar configurações"
 }

@@ -1,7 +1,6 @@
 {
   "title": "Homelab",
   "description": "サーバー、NAS、ネットワーク、バックアップ。",
-  "health": "全体の状態",
   "checking": "確認中...",
   "partial": "一部のデータを読み込めませんでした。",
   "verdict": {
@@ -27,9 +26,8 @@
     "warning": "警告",
     "critical": "重大"
   },
-  "attention": "対応が必要",
-  "nothing": "現在対応が必要な項目はありません。",
   "add": {
+    "open": "追加",
     "server": "サーバーを追加",
     "nas": "NAS を追加",
     "share": "共有を追加",
@@ -57,7 +55,7 @@
       "fix": "バックアップ先を追加"
     },
     "nasReported": {
-      "title": "{{detail}}",
+      "title": "NAS が障害を報告しています",
       "hint": "NAS からの報告",
       "fix": "NAS を開く"
     },
@@ -91,28 +89,12 @@
       "hint": "電源と配線を確認してください",
       "fix": "管理画面を開く"
     },
-    "backupFailing": {
-      "title": "失敗しているバックアップ: {{count}}",
-      "hint": "直近の実行が成功していません",
-      "fix": "バックアップを修正"
-    },
-    "backupNever": {
-      "title": "未実行のバックアップ: {{count}}",
-      "hint": "一度実行して動作を確認してください",
-      "fix": "バックアップを実行"
-    },
-    "backupUnprotected": {
-      "title": "未保護のデータ: {{count}}",
-      "hint": "バックアップのスケジュールがありません",
-      "fix": "保護する"
+    "volumeState": {
+      "title": "{{volume}}: {{status}}",
+      "hint": "ボリュームの修復が必要です",
+      "fix": "NAS を開く"
     }
   },
-  "noReading": "測定値なし",
-  "bays": "ドライブベイ",
-  "used": "{{percent}}% 使用中",
-  "usedLabel": "{{name}} の使用量",
-  "openNas": "NAS を開く",
-  "connectSnmp": "SNMPv3 を接続",
   "server": {
     "online": "オンライン",
     "offline": "オフライン",
@@ -125,22 +107,8 @@
     "disk": "ディスク"
   },
   "noData": "データなし",
-  "backups": "バックアップ",
-  "targets_one": "保存先 {{count}} 件",
-  "targets_other": "保存先 {{count}} 件",
   "notLoaded": "読み込めませんでした。",
-  "noBackups": "バックアップ対象はまだありません。",
-  "protected": "保護済み",
-  "backup": {
-    "failing": "失敗: {{count}}",
-    "neverRan": "未実行: {{count}}",
-    "unprotected": "未保護: {{count}}",
-    "unverified": "復元テスト未実施: {{count}}"
-  },
-  "lastSuccess": "最後に成功したバックアップ",
-  "openBackups": "バックアップを開く",
   "demo": "デモデータ",
-  "noNetwork": "ネットワーク機器の監視はまだ利用できません。",
   "online": "オンライン",
   "offline": "オフライン",
   "kind": {
@@ -149,7 +117,41 @@
     "accessPoint": "アクセスポイント",
     "iot": "IoT"
   },
-  "openFirewall": "サーバーのファイアウォール",
   "noNas": "NAS はまだありません。",
-  "noServers": "サーバーはまだありません。"
+  "noServers": "サーバーはまだありません。",
+  "allServers": "すべてのサーバー",
+  "lastSeen": "最終確認",
+  "map": {
+    "title": "バックアップの対象と保存先",
+    "sources": "バックアップ対象のデータ",
+    "nowhere": "バックアップなし",
+    "protected": "{{total}} 件中 {{protected}} 件を保護済み",
+    "last": "最新のバックアップ",
+    "empty": "バックアップ対象はまだありません。",
+    "more_one": "他 {{count}} 件",
+    "more_other": "他 {{count}} 件",
+    "protect_one": "{{count}} 件を保護",
+    "protect_other": "{{count}} 件を保護",
+    "state": {
+      "verified": "復元テスト済み",
+      "unverified": "復元テスト未実施",
+      "never_ran": "未実行",
+      "failing": "前回のバックアップが失敗",
+      "unprotected": "バックアップなし"
+    },
+    "issue": {
+      "failing": "前回のバックアップが失敗しました",
+      "failingNas": "これらのコピーは障害のある NAS 上にあります",
+      "neverRan": "一度も実行されていないバックアップがあります",
+      "sameDisk": "サーバーと同じディスクのため、実質的なコピーではありません",
+      "unprotected": "バックアップの予定がなく、障害時に失われます",
+      "unused": "ここにはまだ何もコピーされていません"
+    },
+    "fix": {
+      "failing": "バックアップを修正",
+      "failingNas": "2 つ目の保存先を追加",
+      "neverRan": "バックアップを実行",
+      "sameDisk": "別の保存先を追加"
+    }
+  }
 }

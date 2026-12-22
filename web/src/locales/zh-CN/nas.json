@@ -13,7 +13,6 @@
   "readHealth": "读取健康状态",
   "openDsm": "打开 DSM",
   "cancel": "取消",
-  "problems": "报告的问题",
   "level": {
     "ok": "正常",
     "unknown": "未知",
@@ -25,19 +24,6 @@
     "unknown": "健康状态未知。请勿认为一切正常。",
     "warning": "有项目需要关注。",
     "critical": "请立即处理:数据有风险。"
-  },
-  "redundancy": {
-    "title": "只有一块硬盘,没有冗余。",
-    "body": "硬盘一旦损坏,数据就会丢失。请在另一台设备上保留副本。"
-  },
-  "partition": {
-    "title": "{{disk}}:系统分区故障。",
-    "body": "请立即备份,然后在 DSM 中修复或更换硬盘。"
-  },
-  "disks": {
-    "title": "硬盘 ({{count}})",
-    "none": "NAS 未返回硬盘数据。",
-    "health": "健康度 {{value}}"
   },
   "volumes": {
     "title": "存储空间",
@@ -52,9 +38,7 @@
     "manage": "管理"
   },
   "backups": {
-    "title": "使用此 NAS 的备份",
-    "none": "没有备份目标使用此 NAS。",
-    "manage": "管理"
+    "title": "使用此 NAS 的备份"
   },
   "connect": {
     "title": "读取 NAS 健康状态",
@@ -103,5 +87,10 @@
     "expanding_unfinished_shr": "扩容未完成",
     "converting_shr_to_pool": "转换为存储池中",
     "migrating_shr": "迁移中"
-  }
+  },
+  "bays": "硬盘仓位",
+  "noReading": "暂无读数",
+  "moreActions": "更多操作",
+  "repairDsm": "在 DSM 中修复",
+  "checkSettings": "检查设置"
 }

@@ -1,145 +1,242 @@
+import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { PlusGlassIcon } from '@thesvg/ui-react'
-import { buttonVariants } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
+import {
+  ChevronDownGlassIcon,
+  DatabaseGlassIcon,
+  NetworkGlassIcon,
+  PlusGlassIcon,
+  ServerGlassIcon,
+} from '@thesvg/ui-react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLinkItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { PageBanner } from '../PageBanner'
-import { AttentionList } from './AttentionList'
-import { BackupsCard } from './BackupsCard'
-import { HealthSummary, type Group } from './HealthSummary'
-import { findProblems, nasUnitLevel, nodeLevel } from './homelabModel'
-import { NasCard } from './NasCard'
-import { NetworkCard } from './NetworkCard'
-import { ServerCard } from './ServerCard'
+import { StatusShape } from '../kit/StatusShape'
+import { LEVEL_STATE, type NasLevel } from '../nas/nasModel'
+import { BackupMap } from './BackupMap'
+import { buildLanes, laneSeverities } from './backupLanes'
+import { GearUnit, NasBox, ServerUnit } from './DeviceUnits'
+import {
+  byTrouble,
+  deviceProblems,
+  nasProblems,
+  nasUnitLevel,
+  nodeLevel,
+  nodeProblems,
+} from './homelabModel'
+import { SQUARE } from './ProblemLines'
 import { useHomelab } from './useHomelab'
 
 const ADD = [
   { id: 'server', to: '/nodes' },
   { id: 'nas', to: '/storage/nas' },
   { id: 'share', to: '/settings/network-shares' },
+  { id: 'target', to: '/settings/backup-targets' },
 ] as const
+
+// Trouble sorts first, so what a full shelf leaves out is healthy.
+const SHELF_MAX = 12
+
+function Shelf({
+  icon,
+  label,
+  count,
+  note,
+  layout = 'grid gap-3 sm:grid-cols-2 xl:grid-cols-3',
+  empty,
+  children,
+}: Readonly<{
+  icon: ReactNode
+  label: string
+  count: number
+  note?: ReactNode
+  layout?: string
+  empty?: string
+  children: ReactNode
+}>) {
+  return (
+    <section
+      aria-label={label}
+      className="grid gap-x-5 gap-y-2 p-(--glinr-card-pad) lg:grid-cols-[7rem_minmax(0,1fr)]"
+    >
+      <header className="flex items-center gap-2 lg:flex-col lg:items-start lg:gap-1">
+        <h2 className="flex items-center gap-2 text-sm font-semibold [&_svg]:size-5 [&_svg]:text-muted-foreground">
+          {icon}
+          {label}
+          <span className="font-normal text-muted-foreground tabular-nums">
+            {count}
+          </span>
+        </h2>
+        {note}
+      </header>
+      {empty ? (
+        <p className="text-sm text-muted-foreground">{empty}</p>
+      ) : (
+        <ul className={layout}>{children}</ul>
+      )}
+    </section>
+  )
+}
 
 export function HomelabPage() {
   const { t } = useTranslation('homelab')
   const lab = useHomelab()
-  const nodes = lab.nodes.data ?? []
-  const problems = findProblems({
-    nas: lab.nas,
-    nodes,
-    devices: lab.devices,
-    backups: lab.backups.data,
-  })
-  const groups: Group[] = [
-    { id: 'nas', levels: lab.nas.map(nasUnitLevel) },
-    { id: 'servers', levels: nodes.map(nodeLevel) },
-    {
-      id: 'network',
-      levels: lab.devices.map((d) => (d.online ? 'ok' : 'warning')),
-    },
+  const nodes = byTrouble(lab.nodes.data ?? [], nodeLevel)
+  const nas = byTrouble(lab.nas, nasUnitLevel)
+  const coverage = lab.coverage.data
+  const lanes = coverage
+    ? buildLanes({
+        coverage,
+        targets: lab.targets.data ?? [],
+        shares: lab.shares.data ?? [],
+        levelOf: (host) => {
+          const unit = lab.nas.find((n) => n.host === host)
+          return unit && nasUnitLevel(unit)
+        },
+      })
+    : []
+
+  const severities = [
+    ...nas.flatMap(nasProblems).map((p) => p.severity),
+    ...nodes.flatMap(nodeProblems).map((p) => p.severity),
+    ...lab.devices.flatMap(deviceProblems).map((p) => p.severity),
+    ...laneSeverities(lanes),
   ]
-  const critical = problems.filter((p) => p.severity === 'critical').length
+  const critical = severities.filter((s) => s === 'critical').length
+  const warning = severities.length - critical
+  const loading = lab.loading || lab.coverage.isPending
+  let verdict: NasLevel = 'ok'
+  if (critical > 0) verdict = 'critical'
+  else if (warning > 0) verdict = 'warning'
+  else if (lab.failed || loading || nodes.length + nas.length === 0)
+    verdict = 'unknown'
+  const summary = [
+    loading ? t('checking') : t(`verdict.${verdict}`),
+    critical > 0 ? t('counts.critical', { count: critical }) : null,
+    warning > 0 ? t('counts.warning', { count: warning }) : null,
+    lab.failed ? t('partial') : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
 
   return (
     <div className="mx-auto flex w-full max-w-(--glinr-content-max) min-w-0 flex-col gap-(--glinr-page-gap)">
       <PageBanner
         size="compact"
+        icon={<StatusShape state={LEVEL_STATE[verdict]} className="size-4" />}
         titleKey="homelab:title"
         descriptionKey="homelab:description"
+        descriptionText={summary}
         action={
-          <div className="flex flex-wrap gap-2">
-            {ADD.map((a) => (
-              <Link
-                key={a.id}
-                to={a.to}
-                className={cn(
-                  buttonVariants({ size: 'sm', variant: 'outline' }),
-                )}
-              >
-                <PlusGlassIcon className="size-3.5" aria-hidden="true" />
-                {t(`add.${a.id}`)}
-              </Link>
-            ))}
-          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={<Button variant="outline" className={SQUARE} />}
+            >
+              <PlusGlassIcon className="size-4" aria-hidden="true" />
+              {t('add.open')}
+              <ChevronDownGlassIcon className="size-4" aria-hidden="true" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              {ADD.map((a) => (
+                <DropdownMenuLinkItem key={a.id} render={<Link to={a.to} />}>
+                  {t(`add.${a.id}`)}
+                </DropdownMenuLinkItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         }
       />
 
-      <HealthSummary
-        groups={groups}
-        critical={critical}
-        warning={problems.length - critical}
-        loading={lab.loading}
-        failed={lab.failed}
-      />
-
-      {lab.loading && problems.length === 0 ? null : (
-        <AttentionList problems={problems} />
-      )}
-
-      <section
-        id="homelab-nas"
-        aria-label={t('group.nas')}
-        className="flex scroll-mt-20 flex-col gap-2"
-      >
-        <h2 className="text-sm font-semibold">{t('group.nas')}</h2>
-        {lab.nas.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            {t(
-              lab.monitored.isError
-                ? 'notLoaded'
-                : lab.loading
-                  ? 'checking'
-                  : 'noNas',
+      <div className="glinr-surface divide-y divide-border">
+        <Shelf
+          icon={<DatabaseGlassIcon aria-hidden="true" />}
+          label={t('group.nas')}
+          count={nas.length}
+          layout="flex flex-wrap gap-4"
+          empty={
+            nas.length > 0
+              ? undefined
+              : t(
+                  lab.monitored.isError
+                    ? 'notLoaded'
+                    : lab.monitored.isPending || lab.shares.isPending
+                      ? 'checking'
+                      : 'noNas',
+                )
+          }
+        >
+          {nas.map((unit) => (
+            <NasBox
+              key={unit.host}
+              unit={unit}
+              loading={unit.monitored && !unit.health && !unit.failed}
+            />
+          ))}
+        </Shelf>
+        <Shelf
+          icon={<ServerGlassIcon aria-hidden="true" />}
+          label={t('group.servers')}
+          count={nodes.length}
+          note={
+            nodes.length > SHELF_MAX ? (
+              <Link
+                to="/nodes"
+                className="rounded-sm text-xs underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {t('allServers')}
+              </Link>
+            ) : null
+          }
+          empty={
+            nodes.length > 0
+              ? undefined
+              : t(
+                  lab.nodes.isError
+                    ? 'notLoaded'
+                    : lab.nodes.isPending
+                      ? 'checking'
+                      : 'noServers',
+                )
+          }
+        >
+          {nodes.slice(0, SHELF_MAX).map((node) => (
+            <ServerUnit
+              key={node.id}
+              node={node}
+              usage={lab.usage?.nodes.find((u) => u.node_id === node.id)}
+            />
+          ))}
+        </Shelf>
+        {lab.devices.length > 0 ? (
+          <Shelf
+            icon={<NetworkGlassIcon aria-hidden="true" />}
+            label={t('group.network')}
+            count={lab.devices.length}
+            note={<Badge variant="muted">{t('demo')}</Badge>}
+            layout="flex flex-wrap gap-3"
+          >
+            {byTrouble(lab.devices, (d) => (d.online ? 'ok' : 'warning')).map(
+              (d) => (
+                <GearUnit key={d.id} device={d} />
+              ),
             )}
-          </p>
-        ) : (
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {lab.nas.map((unit) => (
-              <NasCard key={unit.host} unit={unit} />
-            ))}
-          </div>
-        )}
-      </section>
-
-      <section
-        id="homelab-servers"
-        aria-label={t('group.servers')}
-        className="flex scroll-mt-20 flex-col gap-2"
-      >
-        <h2 className="text-sm font-semibold">{t('group.servers')}</h2>
-        {nodes.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            {t(
-              lab.nodes.isError
-                ? 'notLoaded'
-                : lab.nodes.isPending
-                  ? 'checking'
-                  : 'noServers',
-            )}
-          </p>
-        ) : (
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {nodes.map((node) => (
-              <ServerCard
-                key={node.id}
-                node={node}
-                usage={lab.usage?.nodes.find((u) => u.node_id === node.id)}
-              />
-            ))}
-          </div>
-        )}
-      </section>
-
-      <div
-        id="homelab-network"
-        className="grid scroll-mt-20 gap-4 lg:grid-cols-2"
-      >
-        <NetworkCard devices={lab.devices} />
-        <BackupsCard
-          summary={lab.backups.data}
-          failed={lab.backups.isError}
-          targets={lab.targets.data?.length}
-        />
+          </Shelf>
+        ) : null}
       </div>
+
+      <BackupMap
+        totals
+        title={t('map.title')}
+        lanes={lanes}
+        coverage={coverage}
+        failed={lab.coverage.isError}
+      />
     </div>
   )
 }

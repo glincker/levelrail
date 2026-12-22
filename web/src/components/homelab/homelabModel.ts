@@ -1,4 +1,3 @@
-import type { BackupsSummary } from '../../queries/fleetSummaries'
 import type { NasHealth } from '../../queries/nas'
 import type { NodeResource } from '../../types/nodeDetail'
 import { overallLevel, type NasLevel } from '../nas/nasModel'
@@ -25,15 +24,15 @@ export function nasUnitLevel(unit: NasUnit): NasLevel {
 }
 
 export function nodeLevel(node: NodeResource): NasLevel {
-  if (node.status === 'online') return 'ok'
   if (node.status === 'offline') return 'critical'
-  return node.status === 'cordoned' ? 'warning' : 'unknown'
+  if (node.status === 'pending') return 'unknown'
+  // Cordon lives in schedulable; the status value is never set.
+  return node.status === 'cordoned' || !node.schedulable ? 'warning' : 'ok'
 }
 
 export type Fix =
   | { kind: 'nas'; host: string }
   | { kind: 'backupTarget' }
-  | { kind: 'backups' }
   | { kind: 'server'; id: string }
   | { kind: 'device'; ip: string }
 
@@ -45,6 +44,7 @@ export interface Problem {
     | 'systemPartition'
     | 'disk'
     | 'volume'
+    | 'volumeState'
     | 'noRedundancy'
     | 'nasReported'
     | 'unreachable'
@@ -53,14 +53,11 @@ export interface Problem {
     | 'serverCordoned'
     | 'serverPending'
     | 'deviceOffline'
-    | 'backupFailing'
-    | 'backupNever'
-    | 'backupUnprotected'
   values?: Record<string, string | number>
   fix: Fix
 }
 
-function nasProblems(unit: NasUnit): Problem[] {
+export function nasProblems(unit: NasUnit): Problem[] {
   const { host, health } = unit
   const fix: Fix = { kind: 'nas', host }
   const make = (
@@ -92,11 +89,13 @@ function nasProblems(unit: NasUnit): Problem[] {
   }
   for (const v of health.volumes) {
     if (v.level !== 'critical' && v.level !== 'warning') continue
+    // A broken volume must not read as merely full.
+    const key = v.status === 'normal' ? 'volume' : 'volumeState'
     out.push(
       make(
-        'volume',
+        key,
         v.level,
-        { volume: v.name, percent: v.used_percent },
+        { volume: v.name, percent: v.used_percent, status: v.status },
         `:${v.name}`,
       ),
     )
@@ -105,11 +104,7 @@ function nasProblems(unit: NasUnit): Problem[] {
     out.length === 0 &&
     (health.status === 'critical' || health.status === 'warning')
   ) {
-    out.push(
-      make('nasReported', health.status, {
-        detail: health.problems[0] ?? health.status,
-      }),
-    )
+    out.push(make('nasReported', health.status))
   }
   if (health.disks.length === 1) {
     out.push({
@@ -120,64 +115,48 @@ function nasProblems(unit: NasUnit): Problem[] {
   return out
 }
 
-export function findProblems(input: {
-  nas: NasUnit[]
-  nodes: NodeResource[]
-  devices: NetworkDevice[]
-  backups?: BackupsSummary
-}): Problem[] {
-  const out = input.nas.flatMap(nasProblems)
-  for (const node of input.nodes) {
-    if (node.status === 'online') continue
-    const key =
-      node.status === 'offline'
-        ? 'serverOffline'
-        : node.status === 'cordoned'
-          ? 'serverCordoned'
-          : 'serverPending'
-    out.push({
+export function nodeProblems(node: NodeResource): Problem[] {
+  const level = nodeLevel(node)
+  if (level === 'ok') return []
+  return [
+    {
       id: `server:${node.id}`,
-      severity: node.status === 'offline' ? 'critical' : 'warning',
+      severity: level === 'critical' ? 'critical' : 'warning',
       subject: node.name,
-      key,
+      key:
+        level === 'critical'
+          ? 'serverOffline'
+          : level === 'warning'
+            ? 'serverCordoned'
+            : 'serverPending',
       fix: { kind: 'server', id: node.id },
-    })
-  }
-  for (const d of input.devices.filter((x) => !x.online)) {
-    out.push({
-      id: `device:${d.id}`,
+    },
+  ]
+}
+
+export function deviceProblems(device: NetworkDevice): Problem[] {
+  if (device.online) return []
+  return [
+    {
+      id: `device:${device.id}`,
       severity: 'warning',
-      subject: d.name,
+      subject: device.name,
       key: 'deviceOffline',
-      fix: { kind: 'device', ip: d.ip },
-    })
-  }
-  const b = input.backups
-  const backup = (
-    key: Problem['key'],
-    severity: Problem['severity'],
-    count: number,
-  ) => {
-    if (count > 0) {
-      out.push({
-        id: key,
-        severity,
-        subject: '',
-        key,
-        values: { count },
-        fix: { kind: 'backups' },
-      })
-    }
-  }
-  if (b) {
-    backup('backupFailing', 'critical', b.failing)
-    backup('backupNever', 'warning', b.never_ran)
-    backup('backupUnprotected', 'warning', b.unprotected)
-  }
-  return out.sort(
-    (a, z) =>
-      Number(z.severity === 'critical') - Number(a.severity === 'critical'),
-  )
+      fix: { kind: 'device', ip: device.ip },
+    },
+  ]
+}
+
+const LEVEL_RANK: Record<NasLevel, number> = {
+  critical: 0,
+  warning: 1,
+  unknown: 2,
+  ok: 3,
+}
+
+/** Trouble first, so a capped shelf never hides it. */
+export function byTrouble<T>(items: T[], level: (item: T) => NasLevel): T[] {
+  return [...items].sort((a, z) => LEVEL_RANK[level(a)] - LEVEL_RANK[level(z)])
 }
 
 // ref: 94fbdd1ed0a3

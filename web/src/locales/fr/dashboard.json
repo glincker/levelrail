@@ -599,25 +599,9 @@
     }
   },
   "rail": {
-    "label": "Tout ce que vous faites tourner",
-    "app": "application",
-    "database": "base de données",
-    "server": "serveur",
-    "memory": "Mémoire {{percent}} %",
-    "disk": "Disque {{percent}} %",
-    "state": {
-      "failing": "En échec",
-      "noBackup": "Sans sauvegarde",
-      "checkBackup": "Sauvegarde à vérifier",
-      "deploying": "Déploiement",
-      "running": "En bonne santé",
-      "asleep": "En veille",
-      "stopped": "Arrêtée"
-    },
     "allRunning_many": "Les {{count}} applications sont actives",
     "allRunning_one": "{{count}} application active",
     "allRunning_other": "Les {{count}} applications sont actives",
-    "healthy": "+{{number}} en bonne santé",
     "problems": "Vous êtes attendu"
   },
   "dock": {
@@ -627,9 +611,21 @@
     "compose": "Compose",
     "more": "Plus d'options",
     "showGuide": "Afficher le guide de configuration",
-    "hideTrack": "Masquer la ligne",
-    "showTrack": "Afficher la ligne",
+    "hideTrack": "Masquer le résumé",
+    "showTrack": "Afficher le résumé",
     "hideHero": "Masquer les salutations",
     "showHero": "Afficher les salutations"
+  },
+  "runningSummary": {
+    "label": "Actifs en ce moment",
+    "apps_many": "{{count}} applications actives",
+    "apps_one": "{{count}} application active",
+    "apps_other": "{{count}} applications actives",
+    "databases_many": "{{count}} bases de données en bon état",
+    "databases_one": "{{count}} base de données en bon état",
+    "databases_other": "{{count}} bases de données en bon état",
+    "servers_many": "{{count}} serveurs en ligne",
+    "servers_one": "{{count}} serveur en ligne",
+    "servers_other": "{{count}} serveurs en ligne"
   }
 }

@@ -269,6 +269,7 @@ const MONO_NAMES: ReadonlySet<BrandIconName> = new Set<BrandIconName>([
   'codex',
   'windsurf',
   'glinr',
+  'synology',
 ])
 
 const NAME_SET: ReadonlySet<string> = new Set<string>(BRAND_ICON_NAMES)

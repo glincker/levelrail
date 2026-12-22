@@ -1,7 +1,6 @@
 {
   "title": "Homelab",
   "description": "Vos serveurs, NAS, réseau et sauvegardes.",
-  "health": "État général",
   "checking": "Vérification...",
   "partial": "Certaines données n'ont pas été chargées.",
   "verdict": {
@@ -27,9 +26,8 @@
     "warning": "Avertissement",
     "critical": "Critique"
   },
-  "attention": "À traiter",
-  "nothing": "Rien à traiter pour le moment.",
   "add": {
+    "open": "Ajouter",
     "server": "Ajouter un serveur",
     "nas": "Ajouter un NAS",
     "share": "Ajouter un partage",
@@ -57,7 +55,7 @@
       "fix": "Ajouter une cible de sauvegarde"
     },
     "nasReported": {
-      "title": "{{detail}}",
+      "title": "Le NAS signale un défaut",
       "hint": "Signalé par le NAS",
       "fix": "Ouvrir le NAS"
     },
@@ -91,28 +89,12 @@
       "hint": "Vérifiez alimentation et câblage",
       "fix": "Ouvrir la page d'administration"
     },
-    "backupFailing": {
-      "title": "Sauvegardes en échec : {{count}}",
-      "hint": "La dernière exécution a échoué",
-      "fix": "Réparer les sauvegardes"
-    },
-    "backupNever": {
-      "title": "Sauvegardes jamais exécutées : {{count}}",
-      "hint": "Lancez-en une pour prouver qu'elle marche",
-      "fix": "Lancer les sauvegardes"
-    },
-    "backupUnprotected": {
-      "title": "Données non protégées : {{count}}",
-      "hint": "Aucune planification de sauvegarde",
-      "fix": "Protéger"
+    "volumeState": {
+      "title": "{{volume}} : {{status}}",
+      "hint": "Le volume doit être réparé",
+      "fix": "Ouvrir le NAS"
     }
   },
-  "noReading": "Aucune mesure",
-  "bays": "Baies de disque",
-  "used": "{{percent}}% utilisé",
-  "usedLabel": "{{name}} utilisé",
-  "openNas": "Ouvrir le NAS",
-  "connectSnmp": "Connecter SNMPv3",
   "server": {
     "online": "En ligne",
     "offline": "Hors ligne",
@@ -125,22 +107,8 @@
     "disk": "Disque"
   },
   "noData": "Aucune donnée",
-  "backups": "Sauvegardes",
-  "targets_one": "{{count}} cible",
-  "targets_other": "{{count}} cibles",
   "notLoaded": "Chargement impossible.",
-  "noBackups": "Rien à sauvegarder pour le moment.",
-  "protected": "protégées",
-  "backup": {
-    "failing": "En échec : {{count}}",
-    "neverRan": "Jamais exécutées : {{count}}",
-    "unprotected": "Non protégées : {{count}}",
-    "unverified": "Restauration non testée : {{count}}"
-  },
-  "lastSuccess": "Dernière sauvegarde réussie",
-  "openBackups": "Ouvrir les sauvegardes",
   "demo": "Données de démonstration",
-  "noNetwork": "La surveillance des appareils réseau n'est pas encore disponible.",
   "online": "En ligne",
   "offline": "Hors ligne",
   "kind": {
@@ -149,7 +117,41 @@
     "accessPoint": "Point d'accès",
     "iot": "IoT"
   },
-  "openFirewall": "Pare-feu serveur",
   "noNas": "Aucun NAS pour le moment.",
-  "noServers": "Aucun serveur pour le moment."
+  "noServers": "Aucun serveur pour le moment.",
+  "allServers": "Tous les serveurs",
+  "lastSeen": "Vu pour la dernière fois",
+  "map": {
+    "title": "Ce qui est sauvegardé, et où",
+    "sources": "Données sauvegardées",
+    "nowhere": "Non sauvegardé",
+    "protected": "{{protected}} sur {{total}} protégés",
+    "last": "Dernière sauvegarde",
+    "empty": "Rien à sauvegarder pour le moment.",
+    "more_one": "+{{count}} de plus",
+    "more_other": "+{{count}} de plus",
+    "protect_one": "Protéger {{count}}",
+    "protect_other": "Protéger {{count}}",
+    "state": {
+      "verified": "Restauration testée",
+      "unverified": "Restauration non testée",
+      "never_ran": "Jamais exécutée",
+      "failing": "Dernière sauvegarde en échec",
+      "unprotected": "Non sauvegardé"
+    },
+    "issue": {
+      "failing": "La dernière sauvegarde a échoué",
+      "failingNas": "Ces copies sont sur un NAS défaillant",
+      "neverRan": "Certaines sauvegardes n'ont jamais été exécutées",
+      "sameDisk": "Même disque que le serveur, ce n'est pas une vraie copie",
+      "unprotected": "Aucune planification, une panne détruit ces données",
+      "unused": "Rien n'est encore copié ici"
+    },
+    "fix": {
+      "failing": "Réparer les sauvegardes",
+      "failingNas": "Ajouter une deuxième cible",
+      "neverRan": "Lancer les sauvegardes",
+      "sameDisk": "Ajouter une autre cible"
+    }
+  }
 }

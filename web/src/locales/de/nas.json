@@ -13,7 +13,6 @@
   "readHealth": "Zustand lesen",
   "openDsm": "DSM öffnen",
   "cancel": "Abbrechen",
-  "problems": "Gemeldete Probleme",
   "level": {
     "ok": "In Ordnung",
     "unknown": "Unbekannt",
@@ -25,19 +24,6 @@
     "unknown": "Der Zustand ist unbekannt. Gehe nicht davon aus, dass alles gut ist.",
     "warning": "Etwas braucht Aufmerksamkeit.",
     "critical": "Jetzt handeln: Daten sind gefährdet."
-  },
-  "redundancy": {
-    "title": "Ein Laufwerk, keine Redundanz.",
-    "body": "Fällt es aus, sind die Daten verloren. Halte eine Kopie auf einem anderen Gerät."
-  },
-  "partition": {
-    "title": "{{disk}}: Systempartition fehlgeschlagen.",
-    "body": "Jetzt sichern, dann das Laufwerk in DSM reparieren oder ersetzen."
-  },
-  "disks": {
-    "title": "Laufwerke ({{count}})",
-    "none": "Das NAS hat keine Laufwerksdaten geliefert.",
-    "health": "Gesundheit {{value}}"
   },
   "volumes": {
     "title": "Volumes",
@@ -52,9 +38,7 @@
     "manage": "Verwalten"
   },
   "backups": {
-    "title": "Backups auf diesem NAS",
-    "none": "Kein Backup-Ziel nutzt dieses NAS.",
-    "manage": "Verwalten"
+    "title": "Backups auf diesem NAS"
   },
   "connect": {
     "title": "NAS-Zustand lesen",
@@ -103,5 +87,10 @@
     "expanding_unfinished_shr": "Erweiterung unvollständig",
     "converting_shr_to_pool": "Umwandlung in Pool",
     "migrating_shr": "Wird migriert"
-  }
+  },
+  "bays": "Laufwerksschächte",
+  "noReading": "Kein Messwert",
+  "moreActions": "Weitere Aktionen",
+  "repairDsm": "In DSM reparieren",
+  "checkSettings": "Einstellungen prüfen"
 }

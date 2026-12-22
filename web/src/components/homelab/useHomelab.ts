@@ -1,8 +1,8 @@
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { apiRequest } from '../../lib/apiRequest'
+import { useBackupCoverage } from '../../queries/backupCoverage'
 import { backupTargetListQueryOptions } from '../../queries/backupTargets'
 import { useFleetResourceUsage } from '../../queries/fleetResourceUsage'
-import { useBackupsSummary } from '../../queries/fleetSummaries'
 import { nasKeys, useNasHosts, type NasHealth } from '../../queries/nas'
 import { networkShareListQueryOptions } from '../../queries/networkShares'
 import { nodeListQueryOptions } from '../../queries/nodes'
@@ -21,7 +21,7 @@ export function useHomelab() {
   const monitored = useNasHosts()
   const shares = useQuery(networkShareListQueryOptions())
   const targets = useQuery(backupTargetListQueryOptions())
-  const backups = useBackupsSummary()
+  const coverage = useBackupCoverage()
   const devices = useQuery({
     queryKey: ['homelab', 'demo-devices'],
     queryFn: demoDevices,
@@ -59,7 +59,7 @@ export function useHomelab() {
     monitored,
     shares,
     targets,
-    backups,
+    coverage,
     devices: devices.data ?? [],
     loading:
       nodes.isPending ||
@@ -67,7 +67,7 @@ export function useHomelab() {
       shares.isPending ||
       health.some((q, i) => q.isPending && isMonitored(hosts[i] ?? '')),
     failed:
-      nodes.isError || monitored.isError || shares.isError || backups.isError,
+      nodes.isError || monitored.isError || shares.isError || coverage.isError,
   }
 }
 

@@ -1,7 +1,6 @@
 {
   "title": "Homelab",
   "description": "Your servers, NAS, network and backups.",
-  "health": "Overall health",
   "checking": "Checking...",
   "partial": "Some data did not load.",
   "verdict": {
@@ -16,16 +15,19 @@
     "warning_one": "{{count}} warning",
     "warning_other": "{{count}} warnings"
   },
-  "group": { "nas": "NAS", "servers": "Servers", "network": "Network" },
+  "group": {
+    "nas": "NAS",
+    "servers": "Servers",
+    "network": "Network"
+  },
   "level": {
     "ok": "Healthy",
     "unknown": "Unknown",
     "warning": "Warning",
     "critical": "Critical"
   },
-  "attention": "Needs attention",
-  "nothing": "Nothing needs attention right now.",
   "add": {
+    "open": "Add",
     "server": "Add server",
     "nas": "Add NAS",
     "share": "Add share",
@@ -53,7 +55,7 @@
       "fix": "Add backup target"
     },
     "nasReported": {
-      "title": "{{detail}}",
+      "title": "The NAS reports a fault",
       "hint": "Reported by the NAS",
       "fix": "Open NAS"
     },
@@ -87,52 +89,26 @@
       "hint": "Check power and cabling",
       "fix": "Open admin page"
     },
-    "backupFailing": {
-      "title": "Failing backups: {{count}}",
-      "hint": "The last run did not succeed",
-      "fix": "Fix backups"
-    },
-    "backupNever": {
-      "title": "Backups that never ran: {{count}}",
-      "hint": "Run one to prove it works",
-      "fix": "Run backups"
-    },
-    "backupUnprotected": {
-      "title": "Unprotected data: {{count}}",
-      "hint": "No backup schedule",
-      "fix": "Protect"
+    "volumeState": {
+      "title": "{{volume}}: {{status}}",
+      "hint": "The volume needs repair",
+      "fix": "Open NAS"
     }
   },
-  "noReading": "No reading",
-  "bays": "Drive bays",
-  "used": "{{percent}}% used",
-  "usedLabel": "{{name}} used",
-  "openNas": "Open NAS",
-  "connectSnmp": "Connect SNMPv3",
   "server": {
     "online": "Online",
     "offline": "Offline",
     "cordoned": "Cordoned",
     "pending": "Pending"
   },
-  "meter": { "cpu": "CPU", "memory": "Memory", "disk": "Disk" },
-  "noData": "No data",
-  "backups": "Backups",
-  "targets_one": "{{count}} target",
-  "targets_other": "{{count}} targets",
-  "notLoaded": "Could not load this.",
-  "noBackups": "Nothing to back up yet.",
-  "protected": "protected",
-  "backup": {
-    "failing": "Failing: {{count}}",
-    "neverRan": "Never ran: {{count}}",
-    "unprotected": "Unprotected: {{count}}",
-    "unverified": "Not restore tested: {{count}}"
+  "meter": {
+    "cpu": "CPU",
+    "memory": "Memory",
+    "disk": "Disk"
   },
-  "lastSuccess": "Last successful backup",
-  "openBackups": "Open backups",
+  "noData": "No data",
+  "notLoaded": "Could not load this.",
   "demo": "Demo data",
-  "noNetwork": "Network device monitoring is not available yet.",
   "online": "Online",
   "offline": "Offline",
   "kind": {
@@ -141,7 +117,41 @@
     "accessPoint": "Access point",
     "iot": "IoT"
   },
-  "openFirewall": "Server firewall",
   "noNas": "No NAS yet.",
-  "noServers": "No servers yet."
+  "noServers": "No servers yet.",
+  "allServers": "All servers",
+  "lastSeen": "Last seen",
+  "map": {
+    "title": "What backs up where",
+    "sources": "Backed up data",
+    "nowhere": "Not backed up",
+    "protected": "{{protected}} of {{total}} protected",
+    "last": "Last backup",
+    "empty": "Nothing to back up yet.",
+    "more_one": "+{{count}} more",
+    "more_other": "+{{count}} more",
+    "protect_one": "Protect {{count}}",
+    "protect_other": "Protect {{count}}",
+    "state": {
+      "verified": "Restore tested",
+      "unverified": "Restore not tested",
+      "never_ran": "Never ran",
+      "failing": "Last backup failed",
+      "unprotected": "Not backed up"
+    },
+    "issue": {
+      "failing": "The last backup failed",
+      "failingNas": "These copies sit on a failing NAS",
+      "neverRan": "Some backups never ran",
+      "sameDisk": "Same disk as the server, not a real copy",
+      "unprotected": "No backup schedule, a failure loses this",
+      "unused": "Nothing is copied here yet"
+    },
+    "fix": {
+      "failing": "Fix backups",
+      "failingNas": "Add second target",
+      "neverRan": "Run backups",
+      "sameDisk": "Add another target"
+    }
+  }
 }

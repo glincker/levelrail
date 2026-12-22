@@ -569,24 +569,8 @@
     }
   },
   "rail": {
-    "label": "Todo lo que tienes en marcha",
-    "app": "aplicación",
-    "database": "base de datos",
-    "server": "servidor",
-    "memory": "Memoria {{percent}} %",
-    "disk": "Disco {{percent}} %",
-    "state": {
-      "failing": "Con fallos",
-      "noBackup": "Sin copia",
-      "checkBackup": "Revisar copia",
-      "deploying": "Desplegando",
-      "running": "En buen estado",
-      "asleep": "En reposo",
-      "stopped": "Detenida"
-    },
     "allRunning_one": "{{count}} aplicación en marcha",
     "allRunning_other": "Las {{count}} aplicaciones están en marcha",
-    "healthy": "+{{number}} en buen estado",
     "problems": "Te necesita"
   },
   "dock": {
@@ -596,9 +580,18 @@
     "compose": "Compose",
     "more": "Más opciones",
     "showGuide": "Mostrar guía de configuración",
-    "hideTrack": "Ocultar la línea",
-    "showTrack": "Mostrar la línea",
+    "hideTrack": "Ocultar el resumen",
+    "showTrack": "Mostrar el resumen",
     "hideHero": "Ocultar saludo",
     "showHero": "Mostrar saludo"
+  },
+  "runningSummary": {
+    "label": "En marcha ahora",
+    "apps_one": "{{count}} aplicación en marcha",
+    "apps_other": "{{count}} aplicaciones en marcha",
+    "databases_one": "{{count}} base de datos en buen estado",
+    "databases_other": "{{count}} bases de datos en buen estado",
+    "servers_one": "{{count}} servidor en línea",
+    "servers_other": "{{count}} servidores en línea"
   }
 }

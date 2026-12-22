@@ -599,25 +599,9 @@
     }
   },
   "rail": {
-    "label": "Tudo o que você executa",
-    "app": "app",
-    "database": "banco de dados",
-    "server": "servidor",
-    "memory": "Memória {{percent}}%",
-    "disk": "Disco {{percent}}%",
-    "state": {
-      "failing": "Com falha",
-      "noBackup": "Sem backup",
-      "checkBackup": "Verificar backup",
-      "deploying": "Implantando",
-      "running": "Saudável",
-      "asleep": "Em repouso",
-      "stopped": "Parado"
-    },
     "allRunning_many": "Todos os {{count}} apps em execução",
     "allRunning_one": "{{count}} app em execução",
     "allRunning_other": "Todos os {{count}} apps em execução",
-    "healthy": "+{{number}} saudáveis",
     "problems": "Precisa de você"
   },
   "dock": {
@@ -627,9 +611,21 @@
     "compose": "Compose",
     "more": "Mais opções",
     "showGuide": "Mostrar guia de configuração",
-    "hideTrack": "Ocultar trilha",
-    "showTrack": "Mostrar trilha",
+    "hideTrack": "Ocultar resumo",
+    "showTrack": "Mostrar resumo",
     "hideHero": "Ocultar saudação",
     "showHero": "Mostrar saudação"
+  },
+  "runningSummary": {
+    "label": "Em execução agora",
+    "apps_many": "{{count}} apps em execução",
+    "apps_one": "{{count}} app em execução",
+    "apps_other": "{{count}} apps em execução",
+    "databases_many": "{{count}} bancos de dados saudáveis",
+    "databases_one": "{{count}} banco de dados saudável",
+    "databases_other": "{{count}} bancos de dados saudáveis",
+    "servers_many": "{{count}} servidores online",
+    "servers_one": "{{count}} servidor online",
+    "servers_other": "{{count}} servidores online"
   }
 }

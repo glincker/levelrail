@@ -1,12 +1,17 @@
 import { lazy, Suspense, type ReactNode } from 'react'
+import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { CircleCheckGlassIcon } from '@thesvg/ui-react'
 import { Display } from '@/components/ui/typography'
 import { useDashboardLayout } from '../../hooks/useDashboardLayout'
 import { useMinuteNow } from '../../hooks/useMinuteNow'
+import { statusBucket } from '../../lib/appsListView'
 import { dayPart, greetingName } from '../../lib/dashboardGreeting'
+import { useDatabases } from '../../queries/databases'
+import { useNodeListOptional } from '../../queries/nodes'
 import { sessionQueryOptions } from '../../queries/security'
-import { DashboardRail } from './DashboardRail'
+import { nodeLevel } from '../homelab/homelabModel'
 import { NamePrompt } from './NamePrompt'
 import { RailProblem } from './RailProblem'
 import { ScopeIndicator } from './ScopeIndicator'
@@ -27,12 +32,38 @@ const HEADING =
 // Stands in for the name while translating, so each language keeps its own word order around it.
 const NAME_SLOT = '\uE000'
 
-/** The dashboard header: a greeting, the one thing to fix, the action dock and the track of what is in trouble. */
+/** What is up right now, by kind; a kind with nothing healthy is left out. */
+function useRunningCounts(runningApps = 0) {
+  const databases = useDatabases().data ?? []
+  const nodes = useNodeListOptional().data ?? []
+  return [
+    { kind: 'apps', to: '/apps', count: runningApps },
+    {
+      kind: 'databases',
+      to: '/databases',
+      count: databases.filter((d) => statusBucket(d) === 'running').length,
+    },
+    {
+      kind: 'servers',
+      to: '/nodes',
+      // A cordoned server is still online.
+      count: nodes.filter((n) => ['ok', 'warning'].includes(nodeLevel(n)))
+        .length,
+    },
+  ].filter((c) => c.count > 0) as {
+    kind: 'apps' | 'databases' | 'servers'
+    to: '/apps' | '/databases' | '/nodes'
+    count: number
+  }[]
+}
+
+/** The dashboard header: a greeting, what is running, the one thing to fix and the action dock. */
 export function DashboardGreeting({ actions }: { actions?: ReactNode }) {
   const { t } = useTranslation('dashboard')
   const now = useMinuteNow()
   const session = useQuery(sessionQueryOptions()).data
   const fleet = useFleetHeadline(now)
+  const counts = useRunningCounts(fleet.summary?.running)
   const { heroHidden } = useDashboardLayout()
   const part = dayPart(new Date(now))
   const minutes = Math.floor(Math.max(0, now - fleet.updatedAt) / MINUTE_MS)
@@ -55,6 +86,8 @@ export function DashboardGreeting({ actions }: { actions?: ReactNode }) {
         {actions}
       </header>
     )
+
+  const counted = !heroHidden('track') && counts.length > 0
 
   const facts = [
     fleet.deploysToday > 0 &&
@@ -89,8 +122,32 @@ export function DashboardGreeting({ actions }: { actions?: ReactNode }) {
         </div>
         {actions}
       </div>
-      <RailProblem summary={fleet.summary} />
-      {heroHidden('track') ? null : <DashboardRail />}
+      <div className="space-y-1.5">
+        {counted ? (
+          <ul
+            aria-label={t('runningSummary.label')}
+            className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-medium"
+          >
+            {counts.map((c, i) => (
+              <li key={c.kind} className="flex items-center gap-1.5">
+                {i === 0 ? (
+                  <CircleCheckGlassIcon
+                    aria-hidden="true"
+                    className="size-5 shrink-0 text-tone-success"
+                  />
+                ) : null}
+                <Link
+                  to={c.to}
+                  className="rounded-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {t(`runningSummary.${c.kind}`, { count: c.count })}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <RailProblem summary={fleet.summary} counted={counted} />
+      </div>
       {session && !session.display_name ? <NamePrompt /> : null}
     </header>
   )

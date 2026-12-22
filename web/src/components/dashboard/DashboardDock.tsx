@@ -71,7 +71,6 @@ function DockMenu({ onCustomize }: { onCustomize?: () => void }) {
             <DropdownMenuItem
               key={part}
               // Phones never draw the track.
-              className={part === 'track' ? 'max-sm:hidden' : undefined}
               onClick={() => {
                 hideHero(part, !hidden)
               }}

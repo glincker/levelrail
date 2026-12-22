@@ -1,3 +1,4 @@
+import type { StatusState } from '../kit/tone'
 import type { Tone } from '../kit/tone'
 import type { NasHealth } from '../../queries/nas'
 
@@ -21,6 +22,13 @@ export function overallLevel(
     health.volumes.length > 0 &&
     toLevel(health.system.status) !== 'unknown'
   return level === 'ok' && !complete ? 'unknown' : level
+}
+
+export const LEVEL_STATE: Record<NasLevel, StatusState> = {
+  ok: 'healthy',
+  unknown: 'pending',
+  warning: 'degraded',
+  critical: 'failed',
 }
 
 export const LEVEL_TONE: Record<NasLevel, Tone> = {

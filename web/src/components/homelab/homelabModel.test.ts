@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { NasHealth } from '../../queries/nas'
-import { findProblems } from './homelabModel'
+import { byTrouble, nasProblems, nasUnitLevel } from './homelabModel'
 
 const health: NasHealth = {
   host: 'nas',
@@ -15,29 +15,48 @@ const health: NasHealth = {
   volumes: [],
 }
 
-describe('findProblems', () => {
-  it('puts a failed single drive first and flags no redundancy', () => {
-    const out = findProblems({
-      nas: [
-        { host: 'other', monitored: false, failed: false },
-        { host: 'nas', monitored: true, failed: false, health },
-      ],
-      nodes: [],
-      devices: [],
+describe('nasProblems', () => {
+  it('flags a failed single drive and its missing redundancy', () => {
+    const out = nasProblems({
+      host: 'nas',
+      monitored: true,
+      failed: false,
+      health,
     })
-    expect(out.map((p) => p.key)).toEqual([
-      'systemPartition',
-      'notMonitored',
-      'noRedundancy',
-    ])
+    expect(out.map((p) => p.key)).toEqual(['systemPartition', 'noRedundancy'])
   })
 
   it('reports an unreadable NAS instead of staying silent', () => {
-    const out = findProblems({
-      nas: [{ host: 'nas', monitored: true, failed: true }],
-      nodes: [],
-      devices: [],
-    })
+    const out = nasProblems({ host: 'nas', monitored: true, failed: true })
     expect(out.map((p) => p.key)).toEqual(['unreachable'])
   })
+
+  it('calls a degraded volume broken, not full', () => {
+    const volume = {
+      name: 'Volume 1',
+      status: 'degraded',
+      total_bytes: 2,
+      free_bytes: 1,
+      used_percent: 50,
+      level: 'critical',
+    }
+    const out = nasProblems({
+      host: 'nas',
+      monitored: true,
+      failed: false,
+      health: { ...health, disks: [], volumes: [volume] },
+    })
+    expect(out.map((p) => p.key)).toEqual(['volumeState'])
+  })
+})
+
+it('sorts trouble first', () => {
+  const units = [
+    { host: 'other', monitored: false, failed: false },
+    { host: 'nas', monitored: true, failed: false, health },
+  ]
+  expect(byTrouble(units, nasUnitLevel).map((u) => u.host)).toEqual([
+    'nas',
+    'other',
+  ])
 })

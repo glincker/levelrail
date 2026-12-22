@@ -569,24 +569,8 @@
     }
   },
   "rail": {
-    "label": "Everything you run",
-    "app": "app",
-    "database": "database",
-    "server": "server",
-    "memory": "Memory {{percent}}%",
-    "disk": "Disk {{percent}}%",
-    "state": {
-      "failing": "Failing",
-      "noBackup": "No backup",
-      "checkBackup": "Check backup",
-      "deploying": "Deploying",
-      "running": "Healthy",
-      "asleep": "Asleep",
-      "stopped": "Stopped"
-    },
     "allRunning_one": "{{count}} app is running",
     "allRunning_other": "All {{count}} apps running",
-    "healthy": "+{{number}} healthy",
     "problems": "Needs you"
   },
   "dock": {
@@ -596,9 +580,18 @@
     "compose": "Compose",
     "more": "More options",
     "showGuide": "Show setup guide",
-    "hideTrack": "Hide track",
-    "showTrack": "Show track",
+    "hideTrack": "Hide running summary",
+    "showTrack": "Show running summary",
     "hideHero": "Hide greeting",
     "showHero": "Show greeting"
+  },
+  "runningSummary": {
+    "label": "Running now",
+    "apps_one": "{{count}} app is running",
+    "apps_other": "{{count}} apps running",
+    "databases_one": "{{count}} database healthy",
+    "databases_other": "{{count}} databases healthy",
+    "servers_one": "{{count}} server online",
+    "servers_other": "{{count}} servers online"
   }
 }

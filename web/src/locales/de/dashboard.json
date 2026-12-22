@@ -569,24 +569,8 @@
     }
   },
   "rail": {
-    "label": "Alles, was Sie betreiben",
-    "app": "App",
-    "database": "Datenbank",
-    "server": "Server",
-    "memory": "Speicher {{percent}} %",
-    "disk": "Datenträger {{percent}} %",
-    "state": {
-      "failing": "Fehlerhaft",
-      "noBackup": "Kein Backup",
-      "checkBackup": "Backup prüfen",
-      "deploying": "Wird bereitgestellt",
-      "running": "Fehlerfrei",
-      "asleep": "Schläft",
-      "stopped": "Gestoppt"
-    },
     "allRunning_one": "{{count}} App läuft",
     "allRunning_other": "Alle {{count}} Apps laufen",
-    "healthy": "+{{number}} fehlerfrei",
     "problems": "Braucht Sie"
   },
   "dock": {
@@ -596,9 +580,18 @@
     "compose": "Compose",
     "more": "Weitere Optionen",
     "showGuide": "Einrichtungshilfe anzeigen",
-    "hideTrack": "Leiste ausblenden",
-    "showTrack": "Leiste anzeigen",
+    "hideTrack": "Übersicht ausblenden",
+    "showTrack": "Übersicht anzeigen",
     "hideHero": "Begrüßung ausblenden",
     "showHero": "Begrüßung anzeigen"
+  },
+  "runningSummary": {
+    "label": "Läuft gerade",
+    "apps_one": "{{count}} App läuft",
+    "apps_other": "{{count}} Apps laufen",
+    "databases_one": "{{count}} Datenbank in Ordnung",
+    "databases_other": "{{count}} Datenbanken in Ordnung",
+    "servers_one": "{{count}} Server online",
+    "servers_other": "{{count}} Server online"
   }
 }

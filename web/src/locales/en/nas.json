@@ -13,7 +13,6 @@
   "readHealth": "Read health",
   "openDsm": "Open DSM",
   "cancel": "Cancel",
-  "problems": "Reported problems",
   "level": {
     "ok": "Healthy",
     "unknown": "Unknown",
@@ -25,19 +24,6 @@
     "unknown": "Health is unknown. Do not assume it is fine.",
     "warning": "Something needs attention.",
     "critical": "Act now: data is at risk."
-  },
-  "redundancy": {
-    "title": "One drive, no redundancy.",
-    "body": "If it fails, the data is lost. Keep a copy on another device."
-  },
-  "partition": {
-    "title": "{{disk}}: system partition failed.",
-    "body": "Back up now, then repair or replace the drive in DSM."
-  },
-  "disks": {
-    "title": "Disks ({{count}})",
-    "none": "The NAS returned no disk data.",
-    "health": "health {{value}}"
   },
   "volumes": {
     "title": "Volumes",
@@ -52,9 +38,7 @@
     "manage": "Manage"
   },
   "backups": {
-    "title": "Backups using this NAS",
-    "none": "No backup target uses this NAS.",
-    "manage": "Manage"
+    "title": "Backups using this NAS"
   },
   "connect": {
     "title": "Read NAS health",
@@ -103,5 +87,10 @@
     "expanding_unfinished_shr": "Expansion unfinished",
     "converting_shr_to_pool": "Converting to pool",
     "migrating_shr": "Migrating"
-  }
+  },
+  "bays": "Drive bays",
+  "noReading": "No reading",
+  "moreActions": "More actions",
+  "repairDsm": "Repair in DSM",
+  "checkSettings": "Check settings"
 }

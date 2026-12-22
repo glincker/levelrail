@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { lazy, Suspense, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useRouterState } from '@tanstack/react-router'
 import {
@@ -13,12 +13,30 @@ import {
   retryNow,
   subscribeConnection,
 } from '../../lib/connectionStore'
-import { DockerDegradedBanner, FloatingBar } from './DockerDegradedBanner'
 import { useDockerDegraded } from './useDockerDegraded'
 import { LazyCleanUpDockerDialog } from '../LazyCleanUpDockerDialog'
 import { pickBanner, type PlatformIssue } from './platformIssues'
 import { snoozeNow, useSnoozed } from './snoozeStore'
 import { usePlatformIssues } from './usePlatformIssues'
+
+// Rare state, so its brand mark and help link stay out of first load.
+const DockerDegradedBanner = lazy(() =>
+  import('./DockerDegradedBanner').then((m) => ({
+    default: m.DockerDegradedBanner,
+  })),
+)
+
+// Shared shell warning: a compact floating card, severity carried by ring and icon.
+export function FloatingBar({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      role="alert"
+      className="mx-3 mt-2 flex w-fit max-w-[calc(100%-1.5rem)] shrink-0 flex-nowrap items-center gap-2 self-center md:flex-wrap rounded-(--glinr-radius-card) bg-card py-1 pr-1 pl-3 text-sm text-foreground shadow-floating ring-1 ring-destructive/40 [&>[aria-hidden]]:text-tone-danger"
+    >
+      {children}
+    </div>
+  )
+}
 
 function Bar({
   icon,
@@ -98,7 +116,11 @@ export function ShellBanner() {
     )
   }
   if (degraded.active) {
-    return <DockerDegradedBanner state={degraded} />
+    return (
+      <Suspense fallback={null}>
+        <DockerDegradedBanner state={degraded} />
+      </Suspense>
+    )
   }
   if (kind === 'docker') {
     return (

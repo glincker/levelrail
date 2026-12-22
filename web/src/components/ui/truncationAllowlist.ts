@@ -405,7 +405,6 @@ export const TRUNCATION_ALLOWLIST: Record<
     max: 1,
     reason: 'revealable',
   },
-  'components/dashboard/DashboardRail.tsx': { max: 1, reason: 'revealable' },
   'components/dashboard/DashboardTabBar.tsx': {
     max: 1,
     reason: 'pending-wrap',
@@ -981,7 +980,6 @@ export const TRUNCATION_ALLOWLIST: Record<
   'components/shell/NotificationCenter.tsx': { max: 2, reason: 'revealable' },
   'components/shell/PageHeader.tsx': { max: 1, reason: 'pending-wrap' },
   'components/shell/SectionTabs.tsx': { max: 1, reason: 'revealable' },
-  'components/shell/ShellBanner.tsx': { max: 1, reason: 'pending-wrap' },
   'components/shell/SidebarCustomizeDialog.tsx': {
     max: 1,
     reason: 'revealable',

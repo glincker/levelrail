@@ -538,23 +538,7 @@
     }
   },
   "rail": {
-    "label": "稼働中のすべて",
-    "app": "アプリ",
-    "database": "データベース",
-    "server": "サーバー",
-    "memory": "メモリ {{percent}}%",
-    "disk": "ディスク {{percent}}%",
-    "state": {
-      "failing": "失敗",
-      "noBackup": "バックアップなし",
-      "checkBackup": "バックアップを確認",
-      "deploying": "デプロイ中",
-      "running": "正常",
-      "asleep": "スリープ中",
-      "stopped": "停止"
-    },
     "allRunning_other": "{{count}} 個のアプリすべてが稼働中",
-    "healthy": "正常 +{{number}}",
     "problems": "要対応"
   },
   "dock": {
@@ -564,9 +548,15 @@
     "compose": "Compose",
     "more": "その他のオプション",
     "showGuide": "セットアップガイドを表示",
-    "hideTrack": "ラインを非表示",
-    "showTrack": "ラインを表示",
+    "hideTrack": "稼働状況を非表示",
+    "showTrack": "稼働状況を表示",
     "hideHero": "挨拶を非表示",
     "showHero": "挨拶を表示"
+  },
+  "runningSummary": {
+    "label": "現在稼働中",
+    "apps_other": "稼働中のアプリ {{count}} 個",
+    "databases_other": "正常なデータベース {{count}} 個",
+    "servers_other": "オンラインのサーバー {{count}} 台"
   }
 }

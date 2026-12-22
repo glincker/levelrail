@@ -13,7 +13,6 @@
   "readHealth": "状態を読み取る",
   "openDsm": "DSM を開く",
   "cancel": "キャンセル",
-  "problems": "報告された問題",
   "level": {
     "ok": "正常",
     "unknown": "不明",
@@ -25,19 +24,6 @@
     "unknown": "状態は不明です。正常とは見なさないでください。",
     "warning": "確認が必要な項目があります。",
     "critical": "すぐに対応してください。データが危険です。"
-  },
-  "redundancy": {
-    "title": "ドライブは 1 台で、冗長性がありません。",
-    "body": "故障するとデータは失われます。別の機器にコピーを保管してください。"
-  },
-  "partition": {
-    "title": "{{disk}}: システムパーティションに障害があります。",
-    "body": "今すぐバックアップし、DSM でドライブを修復または交換してください。"
-  },
-  "disks": {
-    "title": "ディスク ({{count}})",
-    "none": "NAS からディスク情報が返りませんでした。",
-    "health": "健全性 {{value}}"
   },
   "volumes": {
     "title": "ボリューム",
@@ -52,9 +38,7 @@
     "manage": "管理"
   },
   "backups": {
-    "title": "この NAS を使うバックアップ",
-    "none": "この NAS を使うバックアップ先はありません。",
-    "manage": "管理"
+    "title": "この NAS を使うバックアップ"
   },
   "connect": {
     "title": "NAS の状態を読み取る",
@@ -103,5 +87,10 @@
     "expanding_unfinished_shr": "拡張が未完了",
     "converting_shr_to_pool": "プールへ変換中",
     "migrating_shr": "移行中"
-  }
+  },
+  "bays": "ドライブベイ",
+  "noReading": "測定値なし",
+  "moreActions": "その他の操作",
+  "repairDsm": "DSM で修復",
+  "checkSettings": "設定を確認"
 }

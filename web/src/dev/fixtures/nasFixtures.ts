@@ -1,4 +1,9 @@
-// DEV only: two demo NAS boxes, one failing single drive and one healthy pair, plus their shares.
+// DEV only: two demo NAS boxes, one failing single drive and one healthy pair, their shares, and what is backed up where.
+import type {
+  BackupCoverage,
+  CoverageRow,
+  CoverageState,
+} from '../../types/backupCoverage'
 import type { AreaRead } from './noFixture'
 import { NO_FIXTURE } from './noFixture'
 
@@ -68,6 +73,62 @@ const share = (id: string, name: string, host: string, path: string) => ({
   created_at: '2026-01-10T09:00:00Z',
 })
 
+const row = (
+  kind: CoverageRow['kind'],
+  name: string,
+  state: CoverageState,
+  target_id?: string,
+  app_name?: string,
+): CoverageRow => ({
+  kind,
+  name,
+  app_name,
+  state,
+  target_id,
+  primary_action: state === 'unprotected' ? 'protect' : 'backup_now',
+  last_backup_at:
+    target_id && state !== 'never_ran'
+      ? new Date(Date.now() - 9 * 3_600_000).toISOString()
+      : undefined,
+  total_bytes: 0,
+  backup_count: target_id && state !== 'never_ran' ? 7 : 0,
+  encrypted: true,
+})
+
+const ROWS = [
+  row('database', 'shop-db', 'verified', 'nas-target'),
+  row('volume', 'library', 'unverified', 'nas-target', 'photos'),
+  row('volume', 'uploads', 'unverified', 'nas-target', 'wiki'),
+  row('database', 'auth-db', 'verified', 'offsite-target'),
+  row('volume', 'vault', 'verified', 'offsite-target', 'passwords'),
+  row('database', 'notes-db', 'unprotected'),
+  row('volume', 'config', 'unprotected', undefined, 'home-assistant'),
+]
+
+const count = (state: CoverageState) =>
+  ROWS.filter((r) => r.state === state).length
+
+const coverage = (): BackupCoverage => ({
+  summary: {
+    total: ROWS.length,
+    protected: ROWS.length - count('unprotected'),
+    verified: count('verified'),
+    unverified: count('unverified'),
+    never_ran: 0,
+    failing: 0,
+    unprotected: count('unprotected'),
+    scratch: 0,
+    storage_bytes: 0,
+  },
+  resources: ROWS,
+  targets: [
+    { id: 'nas-target', name: 'NAS nightly', provider: 'share' },
+    { id: 'offsite-target', name: 'Offsite', provider: 'r2' },
+  ],
+  defaults: { schedule: '0 3 * * *', retain: 7, retain_days: 30 },
+  encryption: { enabled: true, key_stored_off_box: true },
+})
+
 export const nasRead: AreaRead = (data, url) => {
   const demo = data.apps.length > 0
   switch (url.pathname) {
@@ -94,8 +155,18 @@ export const nasRead: AreaRead = (data, url) => {
               created_at: '2026-01-10T09:00:00Z',
               encrypt_dumps: true,
             },
+            {
+              id: 'offsite-target',
+              name: 'Offsite',
+              provider: 'r2',
+              bucket: 'home-backups',
+              created_at: '2026-01-10T09:00:00Z',
+              encrypt_dumps: true,
+            },
           ]
         : NO_FIXTURE
+    case '/api/v1/backups/coverage':
+      return demo ? coverage() : NO_FIXTURE
     default:
       return NO_FIXTURE
   }
