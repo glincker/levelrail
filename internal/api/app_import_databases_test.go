@@ -8,6 +8,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/appimport"
 	"github.com/glincker/levelrail/internal/datamigrate"
+	"github.com/glincker/levelrail/internal/reconcile/database"
 
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -71,5 +72,31 @@ func TestAppImportComposeSkipDatabases(t *testing.T) {
 	}
 	if rec := h.call(http.MethodPut, appImportBase+"/sessions/"+v.ID+"/plan", `{"skip_databases":[]}`); !h.view(rec).Databases[0].Create {
 		t.Fatalf("ticking again must create: %s", rec.Body.String())
+	}
+}
+
+// A database on another server is mapped to its mesh name, not to a container name.
+func TestAppImportContextHost_RemoteDatabase(t *testing.T) {
+	rt, db := newTestRouter(t)
+	rt.SetLocalNodeID("local")
+	rt.SetMeshDatabaseZone("levelrail")
+	ctx := context.Background()
+	for name, node := range map[string]string{"far": "other", "near": "local"} {
+		if err := db.SaveDesiredDatabase(ctx, store.DesiredDatabase{Name: name, Engine: store.EnginePostgres, Version: "16"}); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.UpdateDatabaseNode(ctx, name, node); err != nil {
+			t.Fatal(err)
+		}
+	}
+	c, managed, err := rt.appImportContext(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := c.TargetHost("far"); got != "far.levelrail" || managed[got] != "far" {
+		t.Fatalf("remote database host = %q, managed %v", got, managed)
+	}
+	if got := c.TargetHost("near"); got != database.ContainerName("near") {
+		t.Fatalf("local database host = %q", got)
 	}
 }

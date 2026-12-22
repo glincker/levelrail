@@ -112,12 +112,17 @@ func (rt *Router) importLinkedDatabases(ctx context.Context, disc *platformimpor
 			if r.Target == "" {
 				continue
 			}
-			host := application.DatabaseHost(r.Target, rt.meshZone)
+			hosts := []string{application.DatabaseHost(r.Target, rt.meshZone)}
+			if rt.meshDatabaseZone != "" {
+				hosts = append(hosts, application.DatabaseHost(r.Target, rt.meshDatabaseZone))
+			}
 			for _, ref := range s.DatabaseEnv {
 				out[r.Target] = out[r.Target] || ref.Database == r.Target
 			}
 			for _, v := range s.Env {
-				out[r.Target] = out[r.Target] || appimport.ReferencesHost(v, host)
+				for _, host := range hosts {
+					out[r.Target] = out[r.Target] || (host != "" && appimport.ReferencesHost(v, host))
+				}
 			}
 		}
 	}

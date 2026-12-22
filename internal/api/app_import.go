@@ -167,6 +167,14 @@ func sourceBase(raw string) string {
 	return u.Scheme + "://" + u.Host
 }
 
+// Imported apps run on this server, so a database elsewhere is only reachable by its mesh name.
+func (rt *Router) importDatabaseHost(name, nodeID string) string {
+	if rt.meshDatabaseZone != "" && !application.SameNode("", nodeID, rt.localNodeID) {
+		return application.DatabaseHost(name, rt.meshDatabaseZone)
+	}
+	return application.DatabaseHost(name, rt.meshZone)
+}
+
 // appImportContext collects what already exists here so databases the
 // operator moved earlier are recognized and suggested as mapping targets.
 func (rt *Router) appImportContext(ctx context.Context) (appimport.Context, map[string]string, error) {
@@ -178,12 +186,14 @@ func (rt *Router) appImportContext(ctx context.Context) (appimport.Context, map[
 	if err != nil {
 		return appimport.Context{}, nil, fmt.Errorf("list databases: %w", err)
 	}
+	nodes := map[string]string{}
 	for _, d := range dbs {
 		if !allow(d.Name) {
 			continue
 		}
 		targets[strings.ToLower(d.Name)] = d.Name
-		h := application.DatabaseHost(d.Name, rt.meshZone)
+		nodes[d.Name] = d.NodeID
+		h := rt.importDatabaseHost(d.Name, d.NodeID)
 		hosts[d.Name] = h
 		managedHosts[h] = d.Name
 	}
@@ -216,7 +226,7 @@ func (rt *Router) appImportContext(ctx context.Context) (appimport.Context, map[
 				if it.Status == store.HubItemVerified && it.TargetName != "" && allow(it.TargetName) {
 					targets[strings.ToLower(it.SourceDB)] = it.TargetName
 					if _, ok := hosts[it.TargetName]; !ok {
-						hosts[it.TargetName] = application.DatabaseHost(it.TargetName, rt.meshZone)
+						hosts[it.TargetName] = rt.importDatabaseHost(it.TargetName, nodes[it.TargetName])
 					}
 				}
 			}
