@@ -4,7 +4,6 @@ import { CopyGlassIcon, RocketGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { toast } from '@/components/ui/toast'
 import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import { appListQueryOptions, useCreateApp } from '../../queries/apps'
 import { triggerBuild } from '../../queries/builds'
@@ -26,6 +25,7 @@ import {
   createAppFromGitSchema,
   repoSlugFrom,
 } from '../../lib/createAppFromGit'
+import { copyText } from '../../lib/clipboard'
 import { setVisibleInterval } from '../../lib/pageVisibility'
 import { FirstAppStatus } from '../getStarted/FirstAppStatus'
 
@@ -71,9 +71,7 @@ function CopyAddress({ appName }: { appName: string }) {
       variant="outline"
       className="max-sm:min-h-11"
       onClick={() => {
-        void navigator.clipboard.writeText(url).then(() => {
-          toast.add({ title: t('first.copied'), type: 'success' })
-        })
+        void copyText(url, undefined, { title: t('first.copied') })
       }}
     >
       <CopyGlassIcon aria-hidden="true" size="1.2em" />
