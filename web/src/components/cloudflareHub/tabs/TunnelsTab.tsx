@@ -24,7 +24,7 @@ import { TunnelCard } from '../tunnels/TunnelCard'
 type Modal =
   | { kind: 'none' }
   | { kind: 'create' }
-  | { kind: 'run'; name: string; run: TunnelRun }
+  | { kind: 'run'; tunnel: Tunnel; run: TunnelRun }
   | { kind: 'hostnames'; tunnel: Tunnel }
   | { kind: 'delete'; tunnel: Tunnel }
 
@@ -62,7 +62,7 @@ export default function TunnelsTab({
   const showRun = (tunnel: Tunnel) =>
     void stepUp.run(async () => {
       const res = await runMut.mutateAsync({ id: tunnel.id })
-      setModal({ kind: 'run', name: tunnel.name, run: res.run })
+      setModal({ kind: 'run', tunnel, run: res.run })
     })
   return (
     <div className="grid gap-3">
@@ -103,11 +103,16 @@ export default function TunnelsTab({
       {modal.kind === 'create' ? (
         <CreateSheet
           onClose={close}
-          onCreated={(name, run) => setModal({ kind: 'run', name, run })}
+          onCreated={(tunnel, run) => setModal({ kind: 'run', tunnel, run })}
         />
       ) : null}
       {modal.kind === 'run' ? (
-        <RunSheet name={modal.name} run={modal.run} onClose={close} />
+        <RunSheet
+          id={modal.tunnel.id}
+          name={modal.tunnel.name}
+          run={modal.run}
+          onClose={close}
+        />
       ) : null}
       {modal.kind === 'hostnames' ? (
         <HostnamesSheet

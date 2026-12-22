@@ -76,7 +76,7 @@ func cloudflareUsage(prog string) string {
   %[1]s cloudflare zones list|get|set            zones with settings toggles (set takes --dry-run)
   %[1]s cloudflare zone security get|set   ssl mode, always https, hsts and min TLS of a zone (set takes --dry-run and --otp)
   %[1]s cloudflare dns list|add|set|rm|export|import   DNS records of a zone, zone file import and export
-  %[1]s cloudflare tunnels list|create|delete|run|status|hostnames set   tunnels, their connector commands and public hostnames
+  %[1]s cloudflare tunnels list|create|delete|run|run-here|status|hostnames set   tunnels, their connector commands and public hostnames
   %[1]s cloudflare grants list|add|update|remove|me   team grants on Cloudflare scopes (see cloudflare grants help)
   %[1]s cloudflare certs list|issue|revoke|ssl-mode   edge and origin certificates, issue and revoke origin certs, zone SSL mode (see cloudflare certs help)
   %[1]s cloudflare access list|add|update|remove   Access applications and who may sign in (see cloudflare access help)

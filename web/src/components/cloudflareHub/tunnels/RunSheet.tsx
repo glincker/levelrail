@@ -14,14 +14,21 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ConnectorGuide } from '@/components/cloudflareTunnel/ConnectorGuide'
 import { tokenFromRunCommand } from '@/components/cloudflareTunnel/connectorCommands'
+import { RunHere } from './RunHere'
 import type { TunnelRun } from '../../../queries/cloudflareTunnels'
 
 // The token lives only in this component's props; closing drops it.
 export function RunSheet({
   run,
+  id,
   name,
   onClose,
-}: Readonly<{ run: TunnelRun; name: string; onClose: () => void }>) {
+}: Readonly<{
+  run: TunnelRun
+  id: string
+  name: string
+  onClose: () => void
+}>) {
   const { t } = useTranslation('cloudflareHub')
   const [where, setWhere] = useState('here')
   const token = tokenFromRunCommand(run.docker)
@@ -46,6 +53,7 @@ export function RunSheet({
             </TabsList>
             <TabsContent value="here">
               <div className="space-y-2">
+                <RunHere tunnelId={id} />
                 <p>{t('tunnels.run.hereBody')}</p>
                 <CommandBlock code={run.levelrail} secret wrap />
                 <p>{t('tunnels.run.hereSettings')}</p>

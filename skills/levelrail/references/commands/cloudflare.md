@@ -17,7 +17,7 @@ Usage:
   levelrail-cli cloudflare zones list|get|set            zones with settings toggles (set takes --dry-run)
   levelrail-cli cloudflare zone security get|set   ssl mode, always https, hsts and min TLS of a zone (set takes --dry-run and --otp)
   levelrail-cli cloudflare dns list|add|set|rm|export|import   DNS records of a zone, zone file import and export
-  levelrail-cli cloudflare tunnels list|create|delete|run|status|hostnames set   tunnels, their connector commands and public hostnames
+  levelrail-cli cloudflare tunnels list|create|delete|run|run-here|status|hostnames set   tunnels, their connector commands and public hostnames
   levelrail-cli cloudflare grants list|add|update|remove|me   team grants on Cloudflare scopes (see cloudflare grants help)
   levelrail-cli cloudflare certs list|issue|revoke|ssl-mode   edge and origin certificates, issue and revoke origin certs, zone SSL mode (see cloudflare certs help)
   levelrail-cli cloudflare access list|add|update|remove   Access applications and who may sign in (see cloudflare access help)
@@ -270,13 +270,14 @@ on stdout and is never stored. Turning auto renew off or unlocking a domain is c
 
 ## levelrail-cli cloudflare tunnels
 
-Subcommands: create, delete, hostnames, list, run, status
+Subcommands: create, delete, hostnames, list, run, run-here, status
 
 ```
 Usage:
   levelrail-cli cloudflare tunnels list                                  tunnels with status, connectors and hostnames
   levelrail-cli cloudflare tunnels create NAME [--dry-run]               create a tunnel and print its connector commands once
   levelrail-cli cloudflare tunnels run ID --otp CODE                     print the connector commands again (they carry the token)
+  levelrail-cli cloudflare tunnels run-here ID [--replace] --otp CODE     run it on this server's connector, the token stays there
   levelrail-cli cloudflare tunnels delete ID [--force] [--dry-run] --otp CODE   delete a tunnel and its Levelrail CNAMEs
   levelrail-cli cloudflare tunnels hostnames set ID --route HOST=SERVICE [--route ...] [--no-cname] [--dry-run] [--otp CODE]
   levelrail-cli cloudflare tunnels status ID                             live status and connectors
@@ -294,6 +295,7 @@ Usage:
   levelrail-cli cloudflare tunnels list                                  tunnels with status, connectors and hostnames
   levelrail-cli cloudflare tunnels create NAME [--dry-run]               create a tunnel and print its connector commands once
   levelrail-cli cloudflare tunnels run ID --otp CODE                     print the connector commands again (they carry the token)
+  levelrail-cli cloudflare tunnels run-here ID [--replace] --otp CODE     run it on this server's connector, the token stays there
   levelrail-cli cloudflare tunnels delete ID [--force] [--dry-run] --otp CODE   delete a tunnel and its Levelrail CNAMEs
   levelrail-cli cloudflare tunnels hostnames set ID --route HOST=SERVICE [--route ...] [--no-cname] [--dry-run] [--otp CODE]
   levelrail-cli cloudflare tunnels status ID                             live status and connectors

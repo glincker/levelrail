@@ -2660,6 +2660,7 @@ OPERATIONS: Dict[str, Operation] = {
     "handleRunAnalysisReport": Operation("POST", "/api/v1/apps/{name}/analysis/reports", True, False),
     "handleRunCTWatch": Operation("POST", "/api/v1/certificates/ct-watch/run", True, False),
     "handleRunCleanup": Operation("POST", "/api/v1/cleanup/{id}/run", True, False),
+    "handleRunCloudflareTunnelHere": Operation("PUT", "/api/v1/cloudflare/local-connector", True, False),
     "handleRunControlPlaneDRBackup": Operation("POST", "/api/v1/system/control-plane-dr/run", True, False),
     "handleRunControlPlaneDRDrill": Operation("POST", "/api/v1/system/control-plane-dr/drill", True, False),
     "handleRunDatabasePromotion": Operation("POST", "/api/v1/databases/{name}/replica/run", True, False),

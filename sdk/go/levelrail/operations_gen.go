@@ -2652,6 +2652,7 @@ var Operations = map[string]Operation{
 	"handleRunAnalysisReport":                  {Method: "POST", Path: "/api/v1/apps/{name}/analysis/reports", HasBody: true, Stream: false},
 	"handleRunCTWatch":                         {Method: "POST", Path: "/api/v1/certificates/ct-watch/run", HasBody: true, Stream: false},
 	"handleRunCleanup":                         {Method: "POST", Path: "/api/v1/cleanup/{id}/run", HasBody: true, Stream: false},
+	"handleRunCloudflareTunnelHere":            {Method: "PUT", Path: "/api/v1/cloudflare/local-connector", HasBody: true, Stream: false},
 	"handleRunControlPlaneDRBackup":            {Method: "POST", Path: "/api/v1/system/control-plane-dr/run", HasBody: true, Stream: false},
 	"handleRunControlPlaneDRDrill":             {Method: "POST", Path: "/api/v1/system/control-plane-dr/drill", HasBody: true, Stream: false},
 	"handleRunDatabasePromotion":               {Method: "POST", Path: "/api/v1/databases/{name}/replica/run", HasBody: true, Stream: false},

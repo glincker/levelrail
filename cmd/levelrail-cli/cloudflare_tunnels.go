@@ -28,6 +28,7 @@ func cloudflareTunnelsUsage(prog string) string {
   %[1]s cloudflare tunnels list                                  tunnels with status, connectors and hostnames
   %[1]s cloudflare tunnels create NAME [--dry-run]               create a tunnel and print its connector commands once
   %[1]s cloudflare tunnels run ID --otp CODE                     print the connector commands again (they carry the token)
+  %[1]s cloudflare tunnels run-here ID [--replace] --otp CODE     run it on this server's connector, the token stays there
   %[1]s cloudflare tunnels delete ID [--force] [--dry-run] --otp CODE   delete a tunnel and its Levelrail CNAMEs
   %[1]s cloudflare tunnels hostnames set ID --route HOST=SERVICE [--route ...] [--no-cname] [--dry-run] [--otp CODE]
   %[1]s cloudflare tunnels status ID                             live status and connectors
@@ -38,9 +39,9 @@ Only tunnels Levelrail created can be changed. Delete refuses while a connector 
 }
 
 type cloudflareTunnelFlags struct {
-	routes             stringList
-	otp                string
-	force, dry, noName bool
+	routes                      stringList
+	otp                         string
+	force, dry, noName, replace bool
 }
 
 func cloudflareTunnelCommands() map[string]apiCmd {
@@ -71,6 +72,17 @@ func cloudflareTunnelCommands() map[string]apiCmd {
 			run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
 				out, err := c.CloudflareTunnelRunCommands(apiclient.WithStepUpOTP(ctx, f.otp), pos[0])
 				return out, func(w io.Writer) { printCloudflareTunnelRun(w, out) }, stepUpHint(err)
+			}},
+		"run-here": {label: "cloudflare tunnels run-here", usage: cloudflareTunnelsUsage, args: 1,
+			setup: func(fs *flag.FlagSet) {
+				fs.BoolVar(&f.replace, "replace", false, "replace another tunnel this server already runs")
+				fs.StringVar(&f.otp, "otp", "", "authenticator code, needed to start the connector")
+			},
+			run: func(ctx context.Context, c *Client, pos []string) (any, func(io.Writer), error) {
+				out, err := c.RunCloudflareTunnelHere(apiclient.WithStepUpOTP(ctx, f.otp), pos[0], f.replace)
+				return out, func(w io.Writer) {
+					_, _ = fmt.Fprintf(w, "tunnel %s now runs on this server\n", out.TunnelID)
+				}, stepUpHint(err)
 			}},
 		"delete": {label: "cloudflare tunnels delete", usage: cloudflareTunnelsUsage, args: 1,
 			setup: func(fs *flag.FlagSet) {

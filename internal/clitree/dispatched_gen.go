@@ -960,6 +960,7 @@ var DispatchedVerbs = []string{
 	"rules-set",
 	"run",
 	"run-get",
+	"run-here",
 	"run-local",
 	"run-now",
 	"runbook",

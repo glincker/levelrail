@@ -106834,6 +106834,68 @@
         "x-required-ability": "root"
       }
     },
+    "/api/v1/cloudflare/local-connector": {
+      "put": {
+        "description": "Stores the tunnel token on the built-in connector and starts it; needs step-up and replace=true over another tunnel.\n\nNo authentication required.",
+        "operationId": "handleRunCloudflareTunnelHere",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful response. The body shape is not described in this document."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Client error."
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Server error."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error response."
+          }
+        },
+        "security": [],
+        "summary": "Stores the tunnel token on the built-in connector and starts it; needs step-up and replace=true over another tunnel.",
+        "tags": [
+          "Other"
+        ]
+      }
+    },
     "/api/v1/cloudflare/overview": {
       "get": {
         "description": "Returns the hub overview: connection health, open drift by kind, protection posture, expiring certificates and the latest activity; sections the caller cannot see come back empty.\n\nRequires the `read` ability.",

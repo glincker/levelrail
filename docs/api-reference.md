@@ -3420,6 +3420,7 @@ Routes that do not fit an existing group.
 | PUT | /api/v1/network-devices/{id} | AbilityRoot | handleUpdateNetworkDevice |
 | DELETE | /api/v1/network-devices/{id} | AbilityRoot | handleDeleteNetworkDevice |
 | GET | /api/v1/nas/snmp/history | AbilityRead | handleNASHistory |
+| PUT | /api/v1/cloudflare/local-connector | Public | handleRunCloudflareTunnelHere |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

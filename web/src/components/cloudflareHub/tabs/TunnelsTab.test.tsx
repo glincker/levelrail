@@ -109,6 +109,29 @@ describe('TunnelsTab', () => {
     )
   })
 
+  it('runs a tunnel on this server and confirms a replacement', async () => {
+    const bodies: string[] = []
+    stub((url, init) => {
+      if (url.endsWith('/t1/run'))
+        return json({
+          run: { docker: 'd', systemd: 's', levelrail: 'l' },
+        })
+      if (!url.endsWith('/local-connector')) return undefined
+      bodies.push(init?.body as string)
+      return bodies.length === 1
+        ? json({ error: 'connector_in_use', message: 'in use' }, 409)
+        : json({ tunnel_id: 't1', enabled: true })
+    })
+    renderWithQueryI18n(<TunnelsTab hub={hub} canWrite />)
+    fireEvent.click(await screen.findByText('Run command'))
+    fireEvent.click(await screen.findByText('Run on this server'))
+    fireEvent.click(await screen.findByText('Replace tunnel'))
+    expect(await screen.findByText(/now runs on this server/)).toBeTruthy()
+    expect(
+      bodies.map((b) => (JSON.parse(b) as { replace: boolean }).replace),
+    ).toEqual([false, true])
+  })
+
   it('blocks delete while a connector is up, then forces through step-up', async () => {
     let applies = 0
     const calls = stub((url, init) => {

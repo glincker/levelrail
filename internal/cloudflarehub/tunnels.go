@@ -387,11 +387,18 @@ func (t *TunnelClient) Run(ctx context.Context, id, name string, shownOnce bool)
 	if err := t.check(); err != nil {
 		return TunnelRun{}, err
 	}
-	var token string
-	if err := t.C.Do(ctx, http.MethodGet, t.path("/"+url.PathEscape(id)+"/token"), nil, nil, &token); err != nil {
+	token, err := t.Token(ctx, id)
+	if err != nil {
 		return TunnelRun{}, err
 	}
 	return RunSnippets(name, token, shownOnce), nil
+}
+
+// Token fetches the connector token of a tunnel; it must never be logged or sent to a client.
+func (t *TunnelClient) Token(ctx context.Context, id string) (string, error) {
+	var token string
+	err := t.C.Do(ctx, http.MethodGet, t.path("/"+url.PathEscape(id)+"/token"), nil, nil, &token)
+	return token, err
 }
 
 // RunSnippets renders the three ways to start a connector. The token is single quoted so a
