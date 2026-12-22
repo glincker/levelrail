@@ -56,28 +56,19 @@
     "templateLabel": "テンプレート",
     "paramLabel": "{{name}}",
     "paramPlaceholder": "例: env_dev",
-    "effectTitle": "このポリシーの効果",
-    "effectLine": "{{resources}} に対して {{actions}} を {{effect}}",
     "allow": "許可",
     "deny": "拒否",
     "previewTitle": "ポリシードキュメント",
     "attachTitle": "割り当て先",
-    "attachNone": "まだ割り当てない",
     "attachUser": "ユーザー",
     "attachToken": "トークン",
-    "attachIdLabel": "ユーザーまたはトークンの ID",
-    "attachIdRequired": "割り当て先の ID を入力するか、「まだ割り当てない」を選んでください。",
-    "paramRequired": "{{name}} は必須です。",
     "apply": "ポリシーを作成",
     "applying": "作成中です。",
-    "cancel": "キャンセル",
-    "toastCreated": "ポリシー「{{name}}」を作成しました。",
-    "toastCreatedAttached": "ポリシー「{{name}}」を作成して割り当てました。"
+    "cancel": "キャンセル"
   },
   "aiControl": {
     "title": "AI の制御",
     "description": "エージェントと組み込みアシスタントがこのインスタンスで何をできるかを決めます。トークンの権限に関係なく、サーバーがすべてのリクエストでこの設定を適用します。",
-    "navDescription": "エージェントのアクセスをオフ、読み取り専用、または許可に設定し、選んだ環境に限定します。",
     "modeLabel": "エージェントのアクセス",
     "modes": {
       "off": {
@@ -231,7 +222,6 @@
     "enabledToast": "ファイアウォールはオンです",
     "disabledToast": "ファイアウォールはオフです",
     "failedToast": "ファイアウォールを変更できませんでした",
-    "missingHelp": "このサーバーのファイアウォールをここから管理するには ufw をインストールしてください。または、クラウドプロバイダーのファイアウォールを使用してください。",
     "sshNote": "SSH が別のポートで動いていますか？この機能をオンにする前に、コントロールプレーンで APP_FIREWALL_SSH_PORTS を設定してください。",
     "published": "公開ポート",
     "allowed": "許可",
@@ -1960,10 +1950,8 @@
       "uploading": "Uploading photo",
       "hint": "PNG or JPEG, up to {{max}} KB.",
       "tip": "Photo rules",
-      "tipBody": "Your photo shows next to your name for other members. With Gravatar on in Preferences and an admin allowing it, the server uses your Gravatar when you have no photo.",
       "change": "Change profile photo",
-      "gravatarOn": "Use Gravatar",
-      "gravatarOff": "Stop using Gravatar"
+      "gravatarOn": "Use Gravatar"
     }
   },
   "apiExplorerPage": {
@@ -2223,10 +2211,8 @@
     "members": "メンバー",
     "viewMembers": "メンバーを表示",
     "projects": "プロジェクト",
-    "viewProjects": "プロジェクトを表示",
     "environments": "環境",
     "pendingInvites": "保留中の招待",
-    "viewInvites": "招待を管理",
     "workloads": "アプリとデータベース",
     "apps": "アプリ",
     "databases": "データベース",
@@ -2441,7 +2427,6 @@
     "sheetDescription": "ノードページからサーバーを作成して確認するためだけに使われます。日常の操作でクラウドアカウントが使われることはありません。",
     "apiToken": "API トークン",
     "azureCredential": "サービスプリンシパル（JSON）",
-    "gcpCredential": "サービスアカウントのキー（JSON）",
     "accessKeyId": "アクセスキー ID",
     "secretAccessKey": "シークレットアクセスキー",
     "sessionToken": "セッショントークン（任意）",
@@ -2451,7 +2436,6 @@
     "useAmbient": "保存されたキーの代わりに、このコントロールプレーン自身の AWS ID（環境変数、共有設定、または EC2 のインスタンスプロファイル）を使う",
     "storedReplace": "認証情報はすでに保存されています。置き換えるには新しいものを貼り付けてください。",
     "neverEchoed": "保存後は再表示されません。",
-    "azureFederation": "長期間有効なクライアントシークレットより、ワークロード ID フェデレーションを使いたいですか？代わりに「federated_token_file」キーを使ってください。詳細は",
     "azureFederationLink": "Azure のワークロード ID フェデレーション",
     "saved": "{{provider}} の認証情報を保存しました。",
     "saving": "保存中...",
@@ -2579,8 +2563,7 @@
     "loadErrorTitle": "ストレージの保存先を読み込めませんでした",
     "retry": "再試行",
     "logArchiveTitle": "すべてのアプリのログアーカイブ",
-    "logArchiveBody": "ノードのローカルログを、スケジュールに従って保存先に送ります。独自のポリシー（アプリのログ、アーカイブタブ）があるアプリは、別々に管理されます。",
-    "buildCacheTitle": "すべてのアプリのビルドキャッシュ"
+    "logArchiveBody": "ノードのローカルログを、スケジュールに従って保存先に送ります。独自のポリシー（アプリのログ、アーカイブタブ）があるアプリは、別々に管理されます。"
   },
   "doctorPage": {
     "title": "Doctor",
@@ -3089,7 +3072,6 @@
         }
       },
       "callbackLabel": "コールバック URL",
-      "callbackCopy": "コピー",
       "callbackCopied": "コピーしました",
       "instanceHelpAzure": "組織のアドレスです。例: https://dev.azure.com/ORG",
       "tokenHelpAzure": "ユーザー設定の個人アクセストークンで、Code（読み取りと書き込み）の範囲を選んでください。トークンは再表示されません。"

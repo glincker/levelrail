@@ -6,11 +6,7 @@
     "passwordNote": "Les mots de passe ne sont jamais affichés ici. Remplacez <password> par un identifiant de la page Accès.",
     "internal": "Depuis les apps de ce serveur",
     "public": "Depuis internet",
-    "copyUri": "Copier la chaîne de connexion",
-    "copyCommand": "Copier la commande",
-    "tunnelTitle": "Pas de port public ? Utilisez un tunnel",
-    "tunnelBody": "La CLI ouvre un port local qui relaie vers cette base de données via le plan de contrôle. Rien n'est exposé à internet.",
-    "tunnelAfter": "La commande affiche une chaîne de connexion pour le port local. Ajoutez --launch pour démarrer psql, mysql ou redis-cli automatiquement (définissez d'abord LEVELRAIL_DB_PASSWORD)."
+    "copyCommand": "Copier la commande"
   },
   "connect": {
     "title": "Se connecter à {{name}}",
@@ -188,7 +184,6 @@
       "pasteHint": "postgres://, mysql://, mongodb+srv:// ou rediss://. Le mot de passe est stocké chiffré et n'est plus jamais affiché.",
       "pasteParsed": "Champs remplis depuis la chaîne de connexion. Le mot de passe provient de la chaîne.",
       "orFields": "Ou renseignez les champs vous-même",
-      "hostLooksLike": "Ressemble à : {{hint}}",
       "docs": "Documentation de connexion {{provider}}",
       "caLink": "Télécharger le bundle CA de {{provider}}",
       "verifyNote": "Les certificats sont vérifiés avec les racines du système.",
@@ -328,10 +323,8 @@
     "started": "Mise à niveau majeure de \"{{name}}\" démarrée.",
     "history": "Historique des mises à niveau",
     "empty": "Aucune mise à niveau majeure pour l'instant.",
-    "colFrom": "De",
     "colTo": "Vers",
     "colStatus": "Statut",
-    "colPhase": "Phase",
     "status": {
       "running": "En cours",
       "succeeded": "Réussie",
@@ -472,13 +465,7 @@
       "writesOn": "Écritures activées",
       "writeToggle": "Autoriser les écritures",
       "writeToggleHint": "Admin uniquement. Exécute une instruction dans une transaction validée et est enregistré dans le journal d'audit.",
-      "writeConfirmTitle": "Autoriser les instructions d'écriture ?",
-      "writeConfirmDescription": "Les instructions exécutées dans cette console modifieront les données de \"{{name}}\" et sont validées immédiatement. Chacune est enregistrée dans le journal d'audit. Saisissez le nom de la base de données pour continuer.",
-      "writeConfirmLabel": "Nom de la base de données",
-      "writeConfirmAction": "Activer les écritures",
-      "writeDisable": "Retour en lecture seule",
       "cancel": "Annuler",
-      "tabResults": "Résultats",
       "tabHistory": "Historique",
       "tabSaved": "Enregistrées",
       "noResultsYet": "Exécutez une instruction pour voir les résultats ici.",
@@ -971,7 +958,6 @@
     "delete": "Supprimer...",
     "stopToast": "Arrêt de \"{{name}}\".",
     "startToast": "Démarrage de \"{{name}}\".",
-    "backToList": "Retour aux bases de données",
     "branch": "Branche"
   },
   "connection": {
@@ -1231,7 +1217,6 @@
     "submit": "Créer la base de données",
     "submitting": "Création...",
     "created": "La base de données \"{{name}}\" est en cours de création.",
-    "createdPartial": "Base de données \"{{name}}\" créée, mais la taille ou les sauvegardes n'ont pas pu être appliquées. Vérifiez ses réglages.",
     "dockerDown": "Docker ne répond pas sur ce serveur. Les bases de données ne peuvent pas être créées tant qu'il n'est pas revenu.",
     "commonEngines": "Moteurs courants",
     "moreEngines": {

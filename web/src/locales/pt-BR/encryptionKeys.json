@@ -19,8 +19,7 @@
     "current": "Atual",
     "rotate": "Rotacionar chave",
     "rotateAll": "Rotacionar todas as chaves",
-    "neverRotated": "Criada em {{date}}",
-    "rotatedOn": "Rotacionada em {{date}}"
+    "neverRotated": "Criada em {{date}}"
   },
   "lastRun": {
     "title": "Última execução de rotacionar tudo",

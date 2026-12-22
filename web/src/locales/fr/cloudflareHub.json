@@ -50,7 +50,6 @@
   "disconnectTitle": "Déconnecter Cloudflare ?",
   "disconnectConsequence": "Le jeton stocké est supprimé. DNS, tunnels et les autres fonctions qui l'utilisent s'arrêtent jusqu'à la reconnexion.",
   "addScope": "Ajouter",
-  "editToken": "Modifier le jeton",
   "state": {
     "ready": "Prêt",
     "missing": "Permission manquante",
@@ -86,8 +85,6 @@
     "workers": "Exécuter des fonctions edge",
     "access": "Protéger les apps derrière une connexion"
   },
-  "noActionReady": "Rien à modifier",
-  "noActionUnknown": "Aucun lien de modification disponible",
   "tabs": {
     "grants": "Accès",
     "overview": "Aperçu",
@@ -132,7 +129,6 @@
     "missing": "Manquante",
     "unchecked": "Non vérifiée"
   },
-  "dnsZone": "Zone",
   "dnsNoZones": "Aucune zone Cloudflare trouvée",
   "dnsNoZonesBody": "Le jeton ne peut lister aucune zone. Ajoutez la portée Zone: Read, puis revérifiez.",
   "dnsLoadError": "Impossible de charger les enregistrements DNS",
@@ -212,8 +208,7 @@
       "adopt": "Adopté comme nouvelle référence",
       "ignore": "Ignoré",
       "revert": "Rétabli"
-    },
-    "openCount": "{{count}} écarts ouverts"
+    }
   },
   "stepUp": {
     "description": "Ce changement demande une nouvelle confirmation.",

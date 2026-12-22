@@ -143,8 +143,6 @@
       "add": "Añadir dirección",
       "addPlaceholder": "nombre@example.com",
       "remove": "Quitar",
-      "reasonAdmin": "Añadida por un administrador",
-      "reasonUnsub": "Se dio de baja de un mensaje",
       "added": "Dirección añadida a la lista de bajas."
     }
   },

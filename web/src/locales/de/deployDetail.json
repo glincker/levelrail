@@ -413,7 +413,6 @@
   "runActions": {
     "cancel": "Build abbrechen",
     "cancelWhy": "Stoppt den laufenden Build.",
-    "cancelOff": "Nur ein laufendes oder wartendes Deployment kann abgebrochen werden.",
     "redeploy": "Erneut deployen",
     "retry": "Wiederholen",
     "redeployWhy": "Startet ein neues Deployment dieses Images.",

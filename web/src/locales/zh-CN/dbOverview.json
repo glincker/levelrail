@@ -30,8 +30,6 @@
   "dbHint": "此处运行的引擎和版本。可连接或打开浏览器来处理数据。",
   "connect": "连接",
   "explorer": "打开浏览器",
-  "statusReady": "运行中",
-  "statusIssue": "需要关注",
   "nodeLabel": "节点",
   "nodeNone": "无节点",
   "nodeHint": "此数据库运行的服务器。打开可查看其健康状态和其他工作负载。",

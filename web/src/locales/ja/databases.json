@@ -6,11 +6,7 @@
     "passwordNote": "パスワードはここには表示されません。<password>は、アクセスページの認証情報に置き換えてください。",
     "internal": "このサーバー上のアプリから",
     "public": "インターネットから",
-    "copyUri": "接続文字列をコピー",
-    "copyCommand": "コマンドをコピー",
-    "tunnelTitle": "公開ポートがない場合はトンネルを使用",
-    "tunnelBody": "CLIがローカルポートを開き、コントロールプレーン経由でこのデータベースに中継します。インターネットには何も公開されません。",
-    "tunnelAfter": "このコマンドは、ローカルポート用の接続文字列を出力します。--launchを付けると、psql、mysql、redis-cliが自動的に起動します(先にLEVELRAIL_DB_PASSWORDを設定してください)。"
+    "copyCommand": "コマンドをコピー"
   },
   "connect": {
     "title": "{{name}} に接続",
@@ -188,7 +184,6 @@
       "pasteHint": "postgres://、mysql://、mongodb+srv://、rediss:// に対応します。パスワードは暗号化して保存され、再表示されません。",
       "pasteParsed": "接続文字列から詳細を入力しました。パスワードは文字列から取得します。",
       "orFields": "または詳細を自分で入力",
-      "hostLooksLike": "例: {{hint}}",
       "docs": "{{provider}} の接続ドキュメント",
       "caLink": "{{provider}} の CA バンドルをダウンロード",
       "verifyNote": "証明書はシステムのルート証明書で検証されます。",
@@ -328,10 +323,8 @@
     "started": "「{{name}}」のメジャーアップグレードを開始しました。",
     "history": "アップグレード履歴",
     "empty": "メジャーアップグレードはまだありません。",
-    "colFrom": "移行元",
     "colTo": "移行先",
     "colStatus": "ステータス",
-    "colPhase": "フェーズ",
     "status": {
       "running": "実行中",
       "succeeded": "成功",
@@ -464,13 +457,7 @@
       "writesOn": "書き込み有効",
       "writeToggle": "書き込みを許可",
       "writeToggleHint": "管理者のみ。コミットされるトランザクションで1つの文を実行し、監査ログに記録されます。",
-      "writeConfirmTitle": "書き込み文を許可しますか?",
-      "writeConfirmDescription": "このコンソールで実行した文は「{{name}}」のデータを変更し、即座にコミットされます。すべて監査ログに記録されます。続行するにはデータベース名を入力してください。",
-      "writeConfirmLabel": "データベース名",
-      "writeConfirmAction": "書き込みを有効化",
-      "writeDisable": "読み取り専用に戻す",
       "cancel": "キャンセル",
-      "tabResults": "結果",
       "tabHistory": "履歴",
       "tabSaved": "保存済み",
       "noResultsYet": "文を実行すると、ここに結果が表示されます。",
@@ -955,7 +942,6 @@
     "delete": "削除...",
     "stopToast": "「{{name}}」を停止しています。",
     "startToast": "「{{name}}」を起動しています。",
-    "backToList": "データベース一覧に戻る",
     "branch": "ブランチ"
   },
   "connection": {
@@ -1215,7 +1201,6 @@
     "submit": "データベースを作成",
     "submitting": "作成中...",
     "created": "データベース「{{name}}」を作成しています。",
-    "createdPartial": "データベース「{{name}}」を作成しましたが、サイズまたはバックアップを適用できませんでした。設定を確認してください。",
     "dockerDown": "このサーバーでDockerが応答していません。復旧するまでデータベースを作成できません。",
     "commonEngines": "主要なエンジン",
     "moreEngines": {

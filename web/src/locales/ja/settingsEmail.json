@@ -13,8 +13,7 @@
       "username": "ユーザー名",
       "from": "送信元アドレス",
       "password": "パスワード",
-      "passwordSet": "パスワードは設定済みです。そのまま残す場合は空欄のままにしてください。",
-      "passwordUnset": "パスワードはまだ設定されていません。"
+      "passwordSet": "パスワードは設定済みです。そのまま残す場合は空欄のままにしてください。"
     },
     "ses": {
       "label": "AWS SES",
@@ -28,9 +27,7 @@
     "resend": {
       "label": "Resend",
       "from": "送信元アドレス",
-      "apiKey": "API キー",
-      "apiKeySet": "API キーは設定済みです。そのまま残す場合は空欄のままにしてください。",
-      "apiKeyUnset": "API キーはまだ設定されていません。"
+      "apiKey": "API キー"
     },
     "save": "保存",
     "saving": "保存中...",
@@ -49,8 +46,7 @@
     "wizard": {
       "intro": "パスワード再設定とアラートメールは SMTP サーバー経由で送信されます。サーバー情報を入力して保存し、次に進む前に実際の受信トレイへテストメールを送信してください。",
       "configured": "保存済みのバックエンド: {{backend}}。",
-      "others": "代わりに AWS SES や Resend を使いますか？",
-      "othersLink": "メール設定の全体を開きます。"
+      "others": "代わりに AWS SES や Resend を使いますか？"
     }
   },
   "emailPage": {
@@ -423,7 +419,6 @@
   "emailTest": {
     "title": "配信の確認",
     "description": "フェイルオーバーなしで、1 つのプロバイダーだけを使って実際のメッセージを送信し、その送信ドメインが SPF、DKIM、DMARC を公開しているか確認します。",
-    "noProviders": "テストの送信とドメインの確認を行うには、上でプロバイダーを追加してください。",
     "provider": "送信に使うプロバイダー",
     "to": "送信先",
     "domainFor": "{{name}} のドメイン"

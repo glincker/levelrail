@@ -163,9 +163,5 @@
     "sectionLabel": "Mises en sourdine",
     "emptyTitle": "Aucune mise en sourdine active",
     "emptyDescription": "Mettez une alerte en sourdine depuis sa ligne, ou créez une mise en sourdine ici pour un changement planifié."
-  },
-  "effects": {
-    "alertsSilenced": "Alertes d'indisponibilité, de DNS, de certificat et de requêtes en sourdine",
-    "statusOngoing": "Page de statut : en cours"
   }
 }

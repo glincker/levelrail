@@ -124,7 +124,6 @@
     "rollbackConfirm": "ロールバック",
     "rollbackPending": "ロールバック中",
     "rollbackToast": "ロールバックを開始しました。",
-    "rollbackError": "ロールバックできませんでした。",
     "noTarget": "ロールバック先として保持されている以前のリリースは、まだありません。"
   },
   "targets": {

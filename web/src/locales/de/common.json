@@ -67,7 +67,6 @@
     "rerunOf": "Wiederholung von {{id}}",
     "rerunOfLabel": "Logs von {{id}} öffnen, dem Deployment, das dieses wiederholt hat",
     "current": "Aktuell",
-    "rollbackBadge": "Rollback",
     "outcomeFailed": "Wird nicht ausgeliefert",
     "rollBack": "Zurückrollen",
     "selectToCompare": "Zum Vergleich auswählen",
@@ -186,7 +185,6 @@
   },
   "logs": {
     "previousContainerEnded": "Vorherige Container-Instanz beendet",
-    "copyLineAria": "Diese Logzeile kopieren",
     "copyLine": "Zeile kopieren",
     "copied": "Kopiert",
     "lineCopied": "Zeile kopiert",
@@ -368,7 +366,6 @@
     "restartConfirm": "Neu starten",
     "stopTitle": "{{name}} stoppen?",
     "stopDescription": "Die App nimmt keinen Datenverkehr mehr an, bis Sie sie wieder starten.",
-    "stopConsequence": "Konfiguration, Env-Variablen und Domains bleiben erhalten.",
     "stopConfirm": "Stoppen",
     "rollbackTitle": "{{name}} zurückrollen?",
     "rollbackDescription": "Stellt das vorherige Release erneut bereit: {{image}}.",
@@ -940,9 +937,7 @@
     "signInTitle": "Anmelden",
     "signInHint": "Geben Sie Ihre Zugangsdaten ein, um fortzufahren.",
     "setupTitle": "Administratorkonto einrichten",
-    "setupHint": "Legen Sie das erste Konto für diese Instanz an. Die Registrierung gilt nur für das erste Konto.",
-    "signInTab": "Anmelden",
-    "setupTab": "Administratorkonto einrichten"
+    "setupHint": "Legen Sie das erste Konto für diese Instanz an. Die Registrierung gilt nur für das erste Konto."
   },
   "localMode": {
     "title": "Läuft auf diesem Computer",
@@ -980,7 +975,6 @@
   },
   "foundation": {
     "signIn": {
-      "eyebrowSignIn": "Anmelden",
       "eyebrowSetup": "Erster Start",
       "titleSignIn": "Anmelden",
       "titleSetup": "Administratorkonto einrichten",
@@ -1014,7 +1008,6 @@
       "ssoContinue": "Mit SSO fortfahren",
       "ssoCheck": "Weiter",
       "ssoContinueWith": "Mit SSO fortfahren ({{name}})",
-      "ssoRouted": "Ihre Organisation meldet sich über {{provider}} an.",
       "ssoNoRoute": "Für diese E-Mail-Adresse ist kein Single Sign-on eingerichtet. Melden Sie sich mit Ihrem Passwort oder einer anderen Option an."
     },
     "banner": {

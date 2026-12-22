@@ -142,7 +142,6 @@
     "services": "服务：{{services}}",
     "elevatedWarning": "此模板请求对主机的提权访问。Levelrail 绝不会自动授予。",
     "acknowledge": "我了解并接受上面列出的提权访问",
-    "acknowledgeRequired": "部署前请确认提权访问。",
     "finding": {
       "privileged": "以特权模式运行，这会让容器获得近乎 root 的主机访问权限",
       "docker_socket": "挂载了 Docker socket，这等同于主机上的 root 权限",

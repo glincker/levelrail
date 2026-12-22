@@ -197,7 +197,6 @@
     "removeLabel": "Поставить в очередь удаление {{name}}",
     "undoLabel": "Отменить удаление {{name}}"
   },
-  "mobileNote": "Canvas недоступен на телефоне, показана панель.",
   "focus": {
     "selected": "Выбрано: {{kind}} {{name}}",
     "openTab": "Открыть {{tab}}",

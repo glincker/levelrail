@@ -67,7 +67,6 @@
     "rerunOf": "Nouvelle tentative de {{id}}",
     "rerunOfLabel": "Ouvrir les journaux de {{id}}, le déploiement que celui-ci a relancé",
     "current": "En cours",
-    "rollbackBadge": "Retour arrière",
     "outcomeFailed": "Ne sert pas le trafic",
     "rollBack": "Revenir",
     "selectToCompare": "Sélectionner pour comparer",
@@ -186,7 +185,6 @@
   },
   "logs": {
     "previousContainerEnded": "L'instance précédente du conteneur s'est terminée",
-    "copyLineAria": "Copier cette ligne de journal",
     "copyLine": "Copier la ligne",
     "copied": "Copié",
     "lineCopied": "Ligne copiée",
@@ -368,7 +366,6 @@
     "restartConfirm": "Redémarrer",
     "stopTitle": "Arrêter {{name}} ?",
     "stopDescription": "L'application cesse de servir le trafic jusqu'à son redémarrage.",
-    "stopConsequence": "La configuration, l'environnement et les domaines sont conservés.",
     "stopConfirm": "Arrêter",
     "rollbackTitle": "Revenir en arrière sur {{name}} ?",
     "rollbackDescription": "Redéploie la version précédente : {{image}}.",
@@ -942,9 +939,7 @@
     "signInTitle": "Connexion",
     "signInHint": "Saisissez vos identifiants pour continuer.",
     "setupTitle": "Configurer le compte administrateur",
-    "setupHint": "Créez le premier compte de cette instance. L'inscription ne concerne que le premier compte.",
-    "signInTab": "Connexion",
-    "setupTab": "Configurer le compte administrateur"
+    "setupHint": "Créez le premier compte de cette instance. L'inscription ne concerne que le premier compte."
   },
   "localMode": {
     "title": "Fonctionne sur cet ordinateur",
@@ -982,7 +977,6 @@
   },
   "foundation": {
     "signIn": {
-      "eyebrowSignIn": "Connexion",
       "eyebrowSetup": "Premier lancement",
       "titleSignIn": "Connexion",
       "titleSetup": "Configurer le compte administrateur",
@@ -1016,7 +1010,6 @@
       "ssoContinue": "Continuer avec le SSO",
       "ssoCheck": "Continuer",
       "ssoContinueWith": "Continuer avec le SSO ({{name}})",
-      "ssoRouted": "Votre organisation se connecte via {{provider}}.",
       "ssoNoRoute": "Aucune authentification unique n'est configurée pour cette adresse. Connectez-vous avec votre mot de passe ou une autre option."
     },
     "banner": {

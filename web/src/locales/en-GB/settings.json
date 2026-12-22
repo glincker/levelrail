@@ -277,10 +277,8 @@
       "uploading": "Uploading photo",
       "hint": "PNG or JPEG, up to {{max}} KB.",
       "tip": "Photo rules",
-      "tipBody": "Your photo shows next to your name for other members. With Gravatar on in Preferences and an admin allowing it, the server uses your Gravatar when you have no photo.",
       "change": "Change profile photo",
-      "gravatarOn": "Use Gravatar",
-      "gravatarOff": "Stop using Gravatar"
+      "gravatarOn": "Use Gravatar"
     },
     "profile": {
       "emailVerifiedTip": "This email address is confirmed.",

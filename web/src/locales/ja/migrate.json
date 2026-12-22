@@ -49,8 +49,7 @@
     "previewApp": "{{name}}、イメージ {{image}}、ポート {{port}}、環境変数{{env}}件、シークレット{{secrets}}件、ボリューム{{volumes}}件",
     "previewDomains": "ドメイン: {{domains}}",
     "previewDatabase": "{{name}}、{{engine}} {{version}}、空の状態で作成",
-    "dropped": "引き継がれないもの: {{keys}}",
-    "unselectable": "この項目は、ここではインポートできません"
+    "dropped": "引き継がれないもの: {{keys}}"
   },
   "fix": {
     "title": "修正",
@@ -102,7 +101,6 @@
     "checkingDns": "確認中",
     "dnsResult": "DNSチェック: {{verdict}}",
     "confirm": "それでも確定する",
-    "stepNote": "メモ(任意)",
     "undoAgent": "エージェントの検証を取り消す"
   },
   "steps": {

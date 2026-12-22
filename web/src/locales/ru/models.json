@@ -91,10 +91,7 @@
       "engine": "Ollama",
       "placement": "Этот хост",
       "status": "Готово",
-      "gpuName": "GPU NVIDIA",
       "vram": "24 ГиБ VRAM",
-      "gpuLabel": "Узел с GPU",
-      "modelLabel": "Модель",
       "cacheLabel": "Веса в кэше"
     }
   },

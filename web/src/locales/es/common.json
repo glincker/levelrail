@@ -41,7 +41,6 @@
     "rerunOf": "Reintento de {{id}}",
     "rerunOfLabel": "Abrir los registros de {{id}}, el despliegue que este repitió",
     "current": "Actual",
-    "rollbackBadge": "Reversión",
     "outcomeFailed": "Sin servicio",
     "rollBack": "Revertir",
     "selectToCompare": "Seleccionar para comparar",
@@ -152,7 +151,6 @@
   },
   "logs": {
     "previousContainerEnded": "La instancia anterior del contenedor terminó",
-    "copyLineAria": "Copiar esta línea del registro",
     "copyLine": "Copiar línea",
     "copied": "Copiado",
     "lineCopied": "Línea copiada",
@@ -319,7 +317,6 @@
     "restartConfirm": "Reiniciar",
     "stopTitle": "¿Detener {{name}}?",
     "stopDescription": "La aplicación deja de atender tráfico hasta que la inicies de nuevo.",
-    "stopConsequence": "Se conservan la configuración, las variables de entorno y los dominios.",
     "stopConfirm": "Detener",
     "rollbackTitle": "¿Revertir {{name}}?",
     "rollbackDescription": "Vuelve a desplegar la versión anterior: {{image}}.",
@@ -711,9 +708,7 @@
     "signInTitle": "Iniciar sesión",
     "signInHint": "Introduce tus credenciales para continuar.",
     "setupTitle": "Configurar la cuenta de administrador",
-    "setupHint": "Crea la primera cuenta de esta instancia. El registro es solo para la primera cuenta.",
-    "signInTab": "Iniciar sesión",
-    "setupTab": "Configurar cuenta de administrador"
+    "setupHint": "Crea la primera cuenta de esta instancia. El registro es solo para la primera cuenta."
   },
   "controlPlaneRestart": {
     "action": "Reiniciar el plano de control",
@@ -731,7 +726,6 @@
   },
   "foundation": {
     "signIn": {
-      "eyebrowSignIn": "Iniciar sesión",
       "eyebrowSetup": "Primer uso",
       "titleSignIn": "Iniciar sesión",
       "titleSetup": "Configurar la cuenta de administrador",
@@ -765,8 +759,7 @@
       "ssoContinue": "Continuar con SSO",
       "ssoContinueWith": "Continuar con SSO ({{name}})",
       "ssoEmail": "Correo de trabajo",
-      "ssoNoRoute": "No hay inicio de sesión único configurado para ese correo. Inicia sesión con tu contraseña o con otra opción.",
-      "ssoRouted": "Tu organización inicia sesión mediante {{provider}}."
+      "ssoNoRoute": "No hay inicio de sesión único configurado para ese correo. Inicia sesión con tu contraseña o con otra opción."
     },
     "banner": {
       "dismiss": "Descartar"

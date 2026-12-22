@@ -125,7 +125,6 @@
     "rollbackConfirm": "Roll back",
     "rollbackPending": "Rolling back",
     "rollbackToast": "Rollback started.",
-    "rollbackError": "Could not roll back.",
     "noTarget": "No retained earlier release to roll back to yet."
   },
   "targets": {

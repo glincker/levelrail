@@ -88,10 +88,7 @@
       "engine": "Ollama",
       "placement": "此主机",
       "status": "就绪",
-      "gpuName": "NVIDIA GPU",
       "vram": "24 GiB 显存",
-      "gpuLabel": "GPU 节点",
-      "modelLabel": "模型",
       "cacheLabel": "缓存的权重"
     }
   },

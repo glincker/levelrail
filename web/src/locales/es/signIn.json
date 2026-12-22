@@ -18,7 +18,6 @@
     "where": "Lo encuentras en el banner de cualquier panel donde hayas iniciado sesión, con {{cli}}, o en tu correo.",
     "expiresIn": "El código vence en {{time}}",
     "expiredHint": "Este código venció. Envía un código nuevo para continuar.",
-    "wrongFormat": "Ingresa el código completo de tu panel o correo. Los espacios y guiones no importan.",
     "noCodeHint": "¿No llega el código? Puede estar desactivado para algunas cuentas. Usa tu contraseña, tu terminal o \"¿Sin acceso?\""
   },
   "approval": {

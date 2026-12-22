@@ -142,7 +142,6 @@
     "services": "Services : {{services}}",
     "elevatedWarning": "Ce template demande un accès élevé à l'hôte. Levelrail ne l'accorde jamais automatiquement.",
     "acknowledge": "Je comprends et j'accepte l'accès élevé listé ci-dessus",
-    "acknowledgeRequired": "Reconnaissez l'accès élevé pour déployer.",
     "finding": {
       "privileged": "S'exécute en mode privilégié, ce qui donne au conteneur un accès quasi root à l'hôte",
       "docker_socket": "Monte le socket Docker, ce qui équivaut à root sur l'hôte",

@@ -62,7 +62,6 @@
     "deleteDescription": "La livraison s'arrête et ses identifiants stockés sont supprimés. Les données déjà livrées restent où elles sont.",
     "deleteConfirm": "Supprimer la destination",
     "deleting": "Suppression",
-    "secretsSet": "Identifiants stockés (en écriture seule)",
     "behind": "En retard : les livraisons échouent, les lignes d'audit attendent en sécurité dans le journal",
     "actions": "Actions pour {{name}}"
   },

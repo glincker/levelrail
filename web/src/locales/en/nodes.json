@@ -1051,7 +1051,6 @@
     },
     "tierFor": "Tier of {{name}}",
     "activeBuilds": "{{active}} building",
-    "slotsTotal": "{{total}} slots",
     "avg": "avg {{value}}",
     "load": "{{used}} of {{total}} build slots in use",
     "status": {
@@ -1446,7 +1445,6 @@
       "title": "Connecting over SSH",
       "progressBody": "This can take a few minutes: connecting, detecting the remote host, installing Docker if needed, then enrolling with this control plane.",
       "done": "Done",
-      "viewServer": "View server",
       "tryAgain": "Try again",
       "closeKeepsProvisioning": "Close (keeps provisioning)",
       "connectTitle": "Connect over SSH",

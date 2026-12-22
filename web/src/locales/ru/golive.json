@@ -8,7 +8,6 @@
   "loadFailed": "Не удалось загрузить чек-лист: {{message}}",
   "retry": "Повторить",
   "recheck": "Проверить снова",
-  "liveBanner": "В сети: {{url}}",
   "openSite": "Открыть {{url}}",
   "state": {
     "not_live": "Не в сети",

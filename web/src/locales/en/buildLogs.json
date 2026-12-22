@@ -13,7 +13,6 @@
   },
   "logSearch": {
     "allTime": "Search all time",
-    "allTimeActive": "Searching all time",
     "backToHour": "Back to last hour",
     "hint": "Showing the last hour for a fast first search."
   }

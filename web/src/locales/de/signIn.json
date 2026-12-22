@@ -18,7 +18,6 @@
     "where": "Sie finden ihn im Banner jedes Dashboards, in dem Sie angemeldet sind, mit {{cli}} oder in Ihrer E-Mail.",
     "expiresIn": "Der Code läuft in {{time}} ab",
     "expiredHint": "Dieser Code ist abgelaufen. Senden Sie einen neuen, um fortzufahren.",
-    "wrongFormat": "Geben Sie den vollständigen Code aus Ihrem Dashboard oder Ihrer E-Mail ein. Leerzeichen und Bindestriche sind in Ordnung.",
     "noCodeHint": "Kein Code? Bei manchen Konten sind Codes möglicherweise nicht verfügbar. Verwenden Sie Ihr Passwort, Ihr Terminal oder „Ausgesperrt?“."
   },
   "approval": {

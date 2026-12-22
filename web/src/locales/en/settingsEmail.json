@@ -13,8 +13,7 @@
       "username": "Username",
       "from": "From address",
       "password": "Password",
-      "passwordSet": "A password is already configured. Leave blank to keep it.",
-      "passwordUnset": "No password set yet."
+      "passwordSet": "A password is already configured. Leave blank to keep it."
     },
     "ses": {
       "label": "AWS SES",
@@ -28,9 +27,7 @@
     "resend": {
       "label": "Resend",
       "from": "From address",
-      "apiKey": "API key",
-      "apiKeySet": "An API key is already configured. Leave blank to keep it.",
-      "apiKeyUnset": "No API key set yet."
+      "apiKey": "API key"
     },
     "save": "Save",
     "saving": "Saving...",
@@ -49,8 +46,7 @@
     "wizard": {
       "intro": "Password resets and alert emails go out through an SMTP server. Enter yours, save, then send a test to a real inbox before moving on.",
       "configured": "Saved backend: {{backend}}.",
-      "others": "Using AWS SES or Resend instead?",
-      "othersLink": "Open the full email settings."
+      "others": "Using AWS SES or Resend instead?"
     }
   },
   "emailPage": {
@@ -423,7 +419,6 @@
   "emailTest": {
     "title": "Delivery check",
     "description": "Send a real message through one provider alone (no failover), then confirm its sender domain publishes SPF, DKIM and DMARC.",
-    "noProviders": "Add a provider above to send a test and check its domain.",
     "provider": "Send through",
     "to": "Send to",
     "domainFor": "Domain for {{name}}"

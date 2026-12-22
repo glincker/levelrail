@@ -15,8 +15,7 @@
     "body": "Connect Cloudflare, Route53 or Google Cloud DNS under Domains, DNS provider, then manage zones and records here with the same credentials.",
     "action": "Open Domains",
     "noZonesTitle": "No zones yet",
-    "noZonesBody": "Create a zone for a domain you own, then point your registrar at its name servers.",
-    "noZonesAction": "Add zone"
+    "noZonesBody": "Create a zone for a domain you own, then point your registrar at its name servers."
   },
   "zones": {
     "col": {

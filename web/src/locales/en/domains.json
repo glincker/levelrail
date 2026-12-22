@@ -521,7 +521,6 @@
     "saved": "Apps base domain saved",
     "invalid": "Enter a hostname such as apps.example.com.",
     "zoneChecking": "Looking for the zone at your DNS provider...",
-    "zoneFound": "Zone {{zone}} found at {{provider}}",
     "zoneNotFound": "No zone for this name at your DNS provider. Connect a provider that manages it first.",
     "noProvider": "No DNS provider is connected yet.",
     "noProviderAction": "Connect Cloudflare, Route53 or Google Cloud DNS below.",
@@ -678,7 +677,6 @@
     "removeConfirm": "Remove",
     "removing": "Removing...",
     "pageDescription": "Traffic controls for {{domain}}, proxied to {{target}}. Changes apply on the next ingress pass.",
-    "proxiesTo": "Proxies to",
     "doneLabel": "Done"
   },
   "serverAddress": {
@@ -1109,7 +1107,6 @@
     "routing": "Routing",
     "security": "Security",
     "pages": "Pages",
-    "seo": "SEO",
     "tls": "TLS",
     "breadcrumb": "Breadcrumb",
     "back": "Domains",

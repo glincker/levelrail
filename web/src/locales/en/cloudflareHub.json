@@ -51,7 +51,6 @@
   "disconnectTitle": "Disconnect Cloudflare?",
   "disconnectConsequence": "The stored token is deleted. DNS, tunnels and other features that use it stop working until you reconnect.",
   "addScope": "Add",
-  "editToken": "Edit token",
   "state": {
     "ready": "Ready",
     "missing": "Missing scope",
@@ -87,8 +86,6 @@
     "workers": "Run edge functions",
     "access": "Protect apps behind login"
   },
-  "noActionReady": "Nothing to change",
-  "noActionUnknown": "No edit link available",
   "tabs": {
     "grants": "Grants",
     "overview": "Overview",
@@ -133,7 +130,6 @@
     "missing": "Missing",
     "unchecked": "Not checked"
   },
-  "dnsZone": "Zone",
   "dnsNoZones": "No Cloudflare zones found",
   "dnsNoZonesBody": "The token can list no zones. Add the Zone: Read scope, then recheck.",
   "dnsLoadError": "Could not load DNS records",
@@ -213,8 +209,7 @@
       "adopt": "Adopted as the new baseline",
       "ignore": "Ignored",
       "revert": "Reverted"
-    },
-    "openCount": "{{count}} open drift"
+    }
   },
   "stepUp": {
     "description": "This change needs a fresh confirmation.",

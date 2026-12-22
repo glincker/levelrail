@@ -67,7 +67,6 @@
     "rerunOf": "{{id}}の再試行",
     "rerunOfLabel": "このデプロイが再実行した{{id}}のログを開く",
     "current": "現在",
-    "rollbackBadge": "ロールバック",
     "outcomeFailed": "配信されていません",
     "rollBack": "ロールバック",
     "selectToCompare": "比較用に選択",
@@ -186,7 +185,6 @@
   },
   "logs": {
     "previousContainerEnded": "前のコンテナインスタンスが終了しました",
-    "copyLineAria": "このログ行をコピー",
     "copyLine": "行をコピー",
     "copied": "コピーしました",
     "lineCopied": "行をコピーしました",
@@ -368,7 +366,6 @@
     "restartConfirm": "再起動",
     "stopTitle": "{{name}}を停止しますか?",
     "stopDescription": "再び開始するまで、アプリはトラフィックの配信を停止します。",
-    "stopConsequence": "設定、環境変数、ドメインは保持されます。",
     "stopConfirm": "停止",
     "rollbackTitle": "{{name}}をロールバックしますか?",
     "rollbackDescription": "前のリリース({{image}})を再デプロイします。",
@@ -940,9 +937,7 @@
     "signInTitle": "サインイン",
     "signInHint": "続行するには認証情報を入力してください。",
     "setupTitle": "管理者アカウントを設定",
-    "setupHint": "このインスタンスの最初のアカウントを作成します。登録できるのは最初のアカウントのみです。",
-    "signInTab": "サインイン",
-    "setupTab": "管理者アカウントを設定"
+    "setupHint": "このインスタンスの最初のアカウントを作成します。登録できるのは最初のアカウントのみです。"
   },
   "localMode": {
     "title": "このコンピューターで動作中",
@@ -980,7 +975,6 @@
   },
   "foundation": {
     "signIn": {
-      "eyebrowSignIn": "サインイン",
       "eyebrowSetup": "初回実行",
       "titleSignIn": "サインイン",
       "titleSetup": "管理者アカウントを設定",
@@ -1014,7 +1008,6 @@
       "ssoContinue": "SSOで続行",
       "ssoCheck": "続行",
       "ssoContinueWith": "SSO({{name}})で続行",
-      "ssoRouted": "お使いの組織は{{provider}}経由でサインインします。",
       "ssoNoRoute": "そのメールアドレスにはシングルサインオンが設定されていません。パスワードまたは他の方法でサインインしてください。"
     },
     "banner": {

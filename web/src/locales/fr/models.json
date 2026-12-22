@@ -90,10 +90,7 @@
       "engine": "Ollama",
       "placement": "Cet hôte",
       "status": "Prêt",
-      "gpuName": "GPU NVIDIA",
       "vram": "24 Gio de VRAM",
-      "gpuLabel": "Node GPU",
-      "modelLabel": "Modèle",
       "cacheLabel": "Poids en cache"
     }
   },

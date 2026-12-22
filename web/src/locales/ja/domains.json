@@ -515,7 +515,6 @@
     "saved": "アプリのベースドメインを保存しました",
     "invalid": "apps.example.com のようなホスト名を入力してください。",
     "zoneChecking": "DNS プロバイダーでゾーンを探しています...",
-    "zoneFound": "{{provider}} でゾーン {{zone}} が見つかりました",
     "zoneNotFound": "DNS プロバイダーにこの名前のゾーンがありません。先にこれを管理するプロバイダーを接続してください。",
     "noProvider": "DNS プロバイダーはまだ接続されていません。",
     "noProviderAction": "下で Cloudflare、Route53、または Google Cloud DNS を接続してください。",
@@ -671,7 +670,6 @@
     "removeConfirm": "削除",
     "removing": "削除中...",
     "pageDescription": "{{target}} にプロキシされる {{domain}} のトラフィック制御です。変更は次の ingress パスで適用されます。",
-    "proxiesTo": "プロキシ先",
     "doneLabel": "完了"
   },
   "serverAddress": {
@@ -1099,7 +1097,6 @@
     "routing": "ルーティング",
     "security": "セキュリティ",
     "pages": "ページ",
-    "seo": "SEO",
     "tls": "TLS",
     "breadcrumb": "パンくずリスト",
     "back": "ドメイン",

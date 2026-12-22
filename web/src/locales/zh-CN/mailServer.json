@@ -55,7 +55,6 @@
     "colName": "名称",
     "colType": "类型",
     "colValue": "值",
-    "colLive": "已生效",
     "tableLabel": "计划中的邮件 DNS 记录",
     "action": {
       "add": "添加",
@@ -159,9 +158,6 @@
     "resume": "恢复",
     "reset": "重置密码",
     "delete": "删除",
-    "suspendFor": "暂停 {{address}}",
-    "resumeFor": "恢复 {{address}}",
-    "resetFor": "重置 {{address}} 的密码",
     "deleteFor": "删除 {{address}}",
     "deleteTitle": "删除 {{address}}?",
     "deleteBody": "请输入该地址以确认。通常暂停是更好的选择。",
@@ -353,7 +349,6 @@
     "replaceHelp": "关闭你目前使用的提供商。禁用后会恢复。",
     "pinNote": "已固定:如果之后邮件设置发生更改,这里会显示为已更改,禁用会恢复之前的提供商。",
     "noLast": "尚未测试",
-    "testShort": "测试",
     "dnsReady": "DNS 就绪情况",
     "dnsRow": "{{name}}:{{value}}"
   },
@@ -429,7 +424,6 @@
     "created": "创建于 {{date}}",
     "team": "团队 {{team}}",
     "user": "关联:{{user}}",
-    "claimedDomains": "已认领的域名",
     "noDomains": "尚未认领任何域名。添加第一个邮箱时会认领。",
     "loading": "正在加载邮箱",
     "notUp": "邮件服务器运行后可用。",

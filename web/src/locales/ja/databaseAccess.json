@@ -48,7 +48,6 @@
       "disabled": "無効",
       "expired": "期限切れ"
     },
-    "connectionLimit": "上限 {{count}}",
     "unlimited": "上限なし",
     "never": "なし",
     "protectedNote": "プラットフォームのロールのため、ここでは変更できません",

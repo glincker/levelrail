@@ -13,8 +13,7 @@
       "username": "用户名",
       "from": "发件地址",
       "password": "密码",
-      "passwordSet": "已配置密码。留空则保持不变。",
-      "passwordUnset": "尚未设置密码。"
+      "passwordSet": "已配置密码。留空则保持不变。"
     },
     "ses": {
       "label": "AWS SES",
@@ -28,9 +27,7 @@
     "resend": {
       "label": "Resend",
       "from": "发件地址",
-      "apiKey": "API 密钥",
-      "apiKeySet": "已配置 API 密钥。留空则保持不变。",
-      "apiKeyUnset": "尚未设置 API 密钥。"
+      "apiKey": "API 密钥"
     },
     "save": "保存",
     "saving": "保存中...",
@@ -49,8 +46,7 @@
     "wizard": {
       "intro": "密码重置和告警邮件通过 SMTP 服务器发出。请输入你的服务器信息并保存，然后在继续之前向真实收件箱发送一封测试邮件。",
       "configured": "已保存的后端：{{backend}}。",
-      "others": "改用 AWS SES 或 Resend？",
-      "othersLink": "打开完整的邮件设置。"
+      "others": "改用 AWS SES 或 Resend？"
     }
   },
   "emailPage": {
@@ -423,7 +419,6 @@
   "emailTest": {
     "title": "投递检查",
     "description": "仅通过一个提供商发送真实邮件（不进行故障转移），然后确认其发件域名已发布 SPF、DKIM 和 DMARC。",
-    "noProviders": "请先在上方添加提供商，以发送测试邮件并检查其域名。",
     "provider": "发送途径",
     "to": "收件地址",
     "domainFor": "{{name}} 的域名"

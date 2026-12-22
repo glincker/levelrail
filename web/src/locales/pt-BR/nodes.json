@@ -1097,7 +1097,6 @@
       "unknown": "desconhecida",
       "warn": "alta"
     },
-    "slotsTotal": "{{total}} vagas",
     "status": {
       "busy": "Em build",
       "draining": "Drenando",
@@ -1461,7 +1460,6 @@
       "title": "Conectando por SSH",
       "progressBody": "Isso pode levar alguns minutos: conectar, detectar o host remoto, instalar o Docker se necessário e depois se registrar neste plano de controle.",
       "done": "Concluído",
-      "viewServer": "Ver servidor",
       "tryAgain": "Tentar novamente",
       "closeKeepsProvisioning": "Fechar (o provisionamento continua)",
       "connectTitle": "Conectar por SSH",

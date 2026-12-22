@@ -142,7 +142,6 @@
     "services": "サービス: {{services}}",
     "elevatedWarning": "このテンプレートは、ホストへの昇格されたアクセスを求めています。Levelrailがこれを自動で許可することはありません。",
     "acknowledge": "上に示された昇格されたアクセスを理解し、承諾します",
-    "acknowledgeRequired": "デプロイするには、昇格されたアクセスに同意してください。",
     "finding": {
       "privileged": "特権モードで動作し、コンテナにホストへのほぼroot相当のアクセスを与える",
       "docker_socket": "Dockerソケットをマウントする。これはホストのroot権限に相当する",

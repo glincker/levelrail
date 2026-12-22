@@ -143,8 +143,6 @@
       "add": "Ajouter une adresse",
       "addPlaceholder": "nom@example.com",
       "remove": "Retirer",
-      "reasonAdmin": "Ajoutée par un administrateur",
-      "reasonUnsub": "Désinscrit à partir d'un message",
       "added": "Adresse ajoutée à la liste de désinscription."
     }
   },

@@ -195,7 +195,6 @@
     "removeLabel": "Entfernen von {{name}} vormerken",
     "undoLabel": "Entfernen von {{name}} rückgängig machen"
   },
-  "mobileNote": "Canvas ist auf dem Telefon nicht verfügbar, das Dashboard wird angezeigt.",
   "focus": {
     "selected": "{{kind}} {{name}} ausgewählt",
     "openTab": "{{tab}} öffnen",

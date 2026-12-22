@@ -14,7 +14,6 @@
   "connectAction": "{{provider}} に接続",
   "openIn": "{{provider}} で開く",
   "foundValue": "検出: {{value}}",
-  "expectedValue": "期待値: {{value}}",
   "keepMine": "現在のものを維持",
   "replace": "置き換え",
   "group": {
@@ -96,7 +95,6 @@
     "whereUnknown": "これらを、ドメインのDNSを管理している場所に貼り付けてください。",
     "dashboard": "DNSダッシュボード",
     "copyAll": "すべてコピー",
-    "copyTable": "表としてコピー",
     "copyValue": "{{name}} の値をコピー",
     "ttl": "TTL {{ttl}}",
     "priority": "優先度 {{priority}}"

@@ -131,7 +131,6 @@
     "title": "障害のコンテキスト",
     "crashloopTitle": "このアプリはクラッシュループしています",
     "deployFailedTitle": "最新のデプロイが失敗しました",
-    "crashloopSummary": "直近 {{minutes}} 分間に {{count}} 回再起動しました。コンテナが最後に書き込んだ行を表示しています。",
     "deploySummary": "{{image}} のデプロイが完了しませんでした。その出力の最後の行を表示しています。",
     "copy": "行をコピー",
     "openDeployLogs": "デプロイログを開く",
@@ -189,10 +188,7 @@
       "database_connections_high": "開いている接続数が上限のこの割合以上の間、発火します。デフォルト(80)にするには0のままにしてください。",
       "database_down": "データベースが接続を受け付けていない間、発火します。",
       "database_backup_stale": "最新の成功したバックアップがこれより古い場合に発火します。デフォルト(26時間)にするには0のままにしてください。"
-    },
-    "pickDatabase": "監視するデータベースを選択してください",
-    "badPercent": "0から100の間で指定してください",
-    "badHours": "0から8760の間で指定してください"
+    }
   },
   "alertKinds": {
     "whatToDo": "対処方法",

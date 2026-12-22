@@ -189,10 +189,7 @@
       "changed": "Version geändert"
     },
     "initiator": "Von {{who}} mit {{method}}.",
-    "initiatorUnknown": "Auslöser unbekannt. Nichts hat festgehalten, wer die Version geändert hat (es wurde kein Installer-Hinweis hinterlassen).",
     "initiatorUnknownShort": "ein Operator",
-    "methodUnknown": "eine nicht aufgezeichnete Methode",
-    "schemaDelta": "Datenbankschema {{before}} auf {{after}}",
     "schemaUnknown": "Änderung des Datenbankschemas nicht aufgezeichnet",
     "schemaMoved": "Das Datenbankschema hat sich geändert. Die Rückkehr zur vorherigen Version erfordert eine Datenbank-Wiederherstellung, wodurch seither geschriebene Daten verloren gehen.",
     "backup": "Backup: {{name}}",
@@ -259,8 +256,6 @@
     "notesMissing": "Die Release-Notes konnten nicht abgerufen werden, daher lassen sich Breaking Changes von hier aus nicht prüfen. Lesen Sie sie zuerst und führen Sie dann den unten angezeigten Host-Befehl aus.",
     "breakingTitle": "Breaking Changes zwischen diesen Versionen",
     "noBreaking": "Zwischen diesen Versionen sind keine Breaking Changes deklariert.",
-    "ackRequired": "Zum Fortfahren bestätigen",
-    "ackFirst": "Bestätigen Sie jede Breaking Change, um das Upgrade zu aktivieren.",
     "safety": "Zuerst werden ein Snapshot der Datenbank und das aktuelle Programm aufbewahrt. Ein fehlerhaftes Release wird automatisch zurückgerollt. Daten, die während des Health-Fensters eines fehlgeschlagenen Upgrades in die Control Plane geschrieben werden, bleiben nicht erhalten.",
     "apply": "Auf {{version}} upgraden",
     "starting": "Wird gestartet...",
@@ -366,7 +361,6 @@
     "blockedTitle_one": "1 Prüfung erfordert Aufmerksamkeit, bevor Sie upgraden können",
     "blockedTitle_other": "{{count}} Prüfungen erfordern Aufmerksamkeit, bevor Sie upgraden können",
     "waitingTitle": "Warten, bis das Release fertig veröffentlicht ist",
-    "schemaBlockedTitle": "{{version}} wird nicht angeboten: Es ist älter als Ihre Datenbank",
     "hero": {
       "aheadTitle": "Sie nutzen einen Entwicklungs-Build",
       "aheadBody": "Sie nutzen einen Entwicklungs-Build (Schema {{schema}}). Das neueste Release, {{latest}}, ist älter als Ihre Daten, daher gibt es nichts, auf das upgegradet werden könnte. Das nächste Release, das Ihr Datenformat enthält, wird automatisch angeboten.",
@@ -478,14 +472,12 @@
     "minAgeLabel": "Mindestalter eines Releases (Tage)",
     "minAgeHelp": "Warten Sie nach der Veröffentlichung eines Releases so viele Tage, damit andere frühe Regressionen zuerst bemerken.",
     "notifyLabel": "Benachrichtigen",
-    "notifyNone": "Noch keine Benachrichtigungskanäle. Alarme gehen an jeden aktivierten Kanal, sobald Sie einen hinzufügen.",
     "notifyHelp": "Wohin Hinweise zu geplanten, zurückgehaltenen und fehlgeschlagenen Upgrades gehen. Ist keiner gewählt, wird jeder aktivierte Kanal verwendet.",
     "pauseLabel": "Automatische Upgrades pausieren",
     "nextWindow": "Nächstes Fenster: {{time}} ({{timezone}}).",
     "decision": "Letzte Entscheidung für {{version}}: {{decision}}",
     "save": "Speichern",
-    "saved": "Richtlinie für automatische Upgrades gespeichert.",
-    "edgeUnavailable": "Automatische Upgrades sind im Edge-Kanal nicht verfügbar. Edge-Builds sind Container-Images, keine signierten Release-Binaries. Wechseln Sie zu Beta oder Stabil, um sie zu nutzen."
+    "saved": "Richtlinie für automatische Upgrades gespeichert."
   },
   "channels": {
     "label": "Kanal",
@@ -512,9 +504,7 @@
     "edgeHostBinary": "Edge ist ein Kanal für Container-Images. Diese Control Plane läuft als Host-Binary, daher kann sie Edge nicht folgen.",
     "none": "Noch keine Releases veröffentlicht.",
     "viewRelease": "Release anzeigen",
-    "viewCommit": "Commit anzeigen",
-    "image": "Image: {{image}}",
-    "channelLine": "Kanal: {{channel}}"
+    "image": "Image: {{image}}"
   },
   "edge": {
     "title": "Edge ist ein Container-Image",
@@ -533,8 +523,7 @@
     "description": "Aktuelle Version, Release-Kanal und verfügbare Releases.",
     "errorTitle": "Update-Einstellungen konnten nicht geladen werden",
     "errorBody": "Die Updates-Seite konnte nicht geladen werden: {{message}}. Ihr Server läuft weiter. Versuchen Sie es gleich noch einmal.",
-    "retry": "Erneut versuchen",
-    "sourceNote": "Verglichen mit den auf GitHub veröffentlichten Releases."
+    "retry": "Erneut versuchen"
   },
   "status": {
     "state": {
@@ -565,7 +554,6 @@
     "versionLabel": "Version",
     "releasedLabel": "Veröffentlicht",
     "releasedUnknown": "Datum nicht veröffentlicht",
-    "notesToggle": "Release-Notes",
     "notesEmpty": "Release-Notes sind noch nicht verfügbar.",
     "safetyTitle": "Was passiert",
     "migrations": {
@@ -594,7 +582,6 @@
   },
   "settings": {
     "channelDescription": "Welchem Release-Strom dieser Server folgt.",
-    "channelActive": "Gespeicherter Kanal",
     "backgroundTitle": "Prüfungen im Hintergrund",
     "backgroundDescription": "Nach Zeitplan nach neuen Releases suchen und einen Hinweis anzeigen.",
     "backgroundLabel": "Im Hintergrund nach Updates suchen",
@@ -703,10 +690,7 @@
     "title": "Automatische Updates",
     "safety": "Prüfsumme, Signatur, Backup und Rollback laufen vor und nach jedem Update. Ein fehlgeschlagener Health-Check rollt automatisch zurück.",
     "state": "Automatische Updates",
-    "stateOn": "An",
     "stateOff": "Aus",
-    "statePaused": "Pausiert bis {{date}}",
-    "defaultApplied": "Für diese Installation standardmäßig aktiviert.",
     "modeLabel": "Modus",
     "mode": {
       "off": "Aus",
@@ -716,7 +700,6 @@
     "window": "Fenster (Cron)",
     "windowMinutes": "Länge (min)",
     "pause": "Pausieren (Tage)",
-    "pauseHelp": "0 setzt fort",
     "health": "Health-Fenster (s)",
     "channel": "Kanal",
     "save": "Speichern",

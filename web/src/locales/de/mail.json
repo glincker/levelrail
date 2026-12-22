@@ -143,8 +143,6 @@
       "add": "Adresse hinzufügen",
       "addPlaceholder": "name@example.com",
       "remove": "Entfernen",
-      "reasonAdmin": "Von einem Administrator hinzugefügt",
-      "reasonUnsub": "Von einer Nachricht abgemeldet",
       "added": "Adresse zur Abmeldeliste hinzugefügt."
     }
   },

@@ -6,11 +6,7 @@
     "passwordNote": "此处从不显示密码。请把 <password> 替换为访问页面中的凭据。",
     "internal": "来自此服务器上的应用",
     "public": "来自互联网",
-    "copyUri": "复制连接字符串",
-    "copyCommand": "复制命令",
-    "tunnelTitle": "没有公开端口？使用隧道",
-    "tunnelBody": "CLI 会打开一个本地端口，通过控制平面转发到此数据库。不会向互联网暴露任何内容。",
-    "tunnelAfter": "该命令会打印本地端口的连接字符串。添加 --launch 可自动启动 psql、mysql 或 redis-cli（请先设置 LEVELRAIL_DB_PASSWORD）。"
+    "copyCommand": "复制命令"
   },
   "connect": {
     "title": "连接到 {{name}}",
@@ -188,7 +184,6 @@
       "pasteHint": "支持 postgres://、mysql://、mongodb+srv:// 或 rediss://。密码加密保存,之后不会再显示。",
       "pasteParsed": "已根据连接字符串填入详情,密码取自该字符串。",
       "orFields": "或者自己填写详情",
-      "hostLooksLike": "类似:{{hint}}",
       "docs": "{{provider}} 连接文档",
       "caLink": "下载 {{provider}} 的 CA 证书包",
       "verifyNote": "证书将按系统根证书校验。",
@@ -328,10 +323,8 @@
     "started": "“{{name}}”的主版本升级已开始。",
     "history": "升级历史",
     "empty": "还没有主版本升级。",
-    "colFrom": "从",
     "colTo": "到",
     "colStatus": "状态",
-    "colPhase": "阶段",
     "status": {
       "running": "运行中",
       "succeeded": "成功",
@@ -464,13 +457,7 @@
       "writesOn": "已启用写入",
       "writeToggle": "允许写入",
       "writeToggleHint": "仅限管理员。在已提交的事务中运行一条语句，并记录在审计日志中。",
-      "writeConfirmTitle": "允许写入语句？",
-      "writeConfirmDescription": "在此控制台中运行的语句会更改“{{name}}”中的数据，并立即提交。每条语句都会记录在审计日志中。请输入数据库名称以继续。",
-      "writeConfirmLabel": "数据库名称",
-      "writeConfirmAction": "启用写入",
-      "writeDisable": "返回只读",
       "cancel": "取消",
-      "tabResults": "结果",
       "tabHistory": "历史",
       "tabSaved": "已保存",
       "noResultsYet": "运行一条语句即可在此查看结果。",
@@ -955,7 +942,6 @@
     "delete": "删除...",
     "stopToast": "正在停止“{{name}}”。",
     "startToast": "正在启动“{{name}}”。",
-    "backToList": "返回数据库",
     "branch": "分支"
   },
   "connection": {
@@ -1215,7 +1201,6 @@
     "submit": "创建数据库",
     "submitting": "创建中...",
     "created": "正在创建数据库“{{name}}”。",
-    "createdPartial": "数据库“{{name}}”已创建，但无法应用规格或备份。请检查其设置。",
     "dockerDown": "此服务器上的 Docker 没有响应。在其恢复之前无法创建数据库。",
     "commonEngines": "常用引擎",
     "moreEngines": {

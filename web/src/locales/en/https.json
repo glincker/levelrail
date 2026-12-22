@@ -107,8 +107,7 @@
     "portMapping": "{{host}} → {{container}}"
   },
   "wizard": {
-    "ownDomainTitle": "Or use your own domain",
-    "sslipReady": "HTTPS is ready on the free hostname. You can continue, or set up your own domain too."
+    "ownDomainTitle": "Or use your own domain"
   },
   "certBadge": {
     "type": {
@@ -130,12 +129,8 @@
   "certTable": {
     "internalBadge": "Internal CA",
     "internalHint": "Signed by this server's own short-lived CA and renewed automatically. Browsers show a warning until you enable HTTPS.",
-    "internalRenews": "Renews automatically",
-    "acmeBadge": "Let's Encrypt",
     "custom": "Custom",
     "proxyBadge": "Your proxy",
-    "proxyRenews": "Managed by your proxy, renews automatically.",
-    "proxyUnknown": "Managed by your proxy. Not seen yet: verify the route on the proxy page.",
     "proxyLink": "Open the proxy page",
     "getTrusted": "Get a trusted certificate",
     "useOwn": "Use my own certificate",

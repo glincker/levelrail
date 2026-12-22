@@ -195,7 +195,6 @@
     "removeLabel": "Poner en cola la eliminación de {{name}}",
     "undoLabel": "Deshacer la eliminación de {{name}}"
   },
-  "mobileNote": "Canvas no está disponible en el móvil, se muestra el panel.",
   "focus": {
     "selected": "{{kind}} {{name}} seleccionado",
     "openTab": "Abrir {{tab}}",

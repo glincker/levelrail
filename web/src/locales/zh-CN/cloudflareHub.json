@@ -50,7 +50,6 @@
   "disconnectTitle": "断开 Cloudflare?",
   "disconnectConsequence": "已保存的令牌将被删除。使用它的 DNS、隧道等功能在重新连接前将停止工作。",
   "addScope": "添加",
-  "editToken": "编辑令牌",
   "state": {
     "ready": "就绪",
     "missing": "缺少权限",
@@ -86,8 +85,6 @@
     "workers": "运行边缘函数",
     "access": "用登录保护应用"
   },
-  "noActionReady": "无需更改",
-  "noActionUnknown": "没有可用的编辑链接",
   "tabs": {
     "grants": "授权",
     "overview": "概览",
@@ -132,7 +129,6 @@
     "missing": "缺失",
     "unchecked": "未检查"
   },
-  "dnsZone": "区域",
   "dnsNoZones": "未找到 Cloudflare 区域",
   "dnsNoZonesBody": "该令牌无法列出区域。请添加 Zone: Read 权限范围后重新检查。",
   "dnsLoadError": "无法加载 DNS 记录",
@@ -212,8 +208,7 @@
       "adopt": "已采纳为新基线",
       "ignore": "已忽略",
       "revert": "已还原"
-    },
-    "openCount": "{{count}} 个未处理漂移"
+    }
   },
   "stepUp": {
     "description": "此更改需要重新确认。",

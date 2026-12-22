@@ -56,28 +56,19 @@
     "templateLabel": "模板",
     "paramLabel": "{{name}}",
     "paramPlaceholder": "例如 env_dev",
-    "effectTitle": "此策略的作用",
-    "effectLine": "对 {{resources}} {{effect}} {{actions}}",
     "allow": "允许",
     "deny": "拒绝",
     "previewTitle": "策略文档",
     "attachTitle": "附加到",
-    "attachNone": "暂不附加",
     "attachUser": "用户",
     "attachToken": "令牌",
-    "attachIdLabel": "用户或令牌 ID",
-    "attachIdRequired": "请输入要附加到的 ID，或选择“暂不附加”。",
-    "paramRequired": "{{name}}为必填项。",
     "apply": "创建策略",
     "applying": "创建中。",
-    "cancel": "取消",
-    "toastCreated": "策略“{{name}}”已创建。",
-    "toastCreatedAttached": "策略“{{name}}”已创建并附加。"
+    "cancel": "取消"
   },
   "aiControl": {
     "title": "AI 控制",
     "description": "决定 agent 和内置助手可以在此实例上做什么。无论令牌允许什么，服务器都会在每个请求上强制执行此设置。",
-    "navDescription": "将 agent 访问设为关闭、只读或开启，并限制在选定的环境中。",
     "modeLabel": "Agent 访问",
     "modes": {
       "off": {
@@ -231,7 +222,6 @@
     "enabledToast": "防火墙已开启",
     "disabledToast": "防火墙已关闭",
     "failedToast": "无法更改防火墙",
-    "missingHelp": "请在此服务器上安装 ufw，以便从这里管理其防火墙，或使用你的云服务商的防火墙。",
     "sshNote": "SSH 使用了不同的端口？请在开启之前，在控制平面上设置 APP_FIREWALL_SSH_PORTS。",
     "published": "已发布的端口",
     "allowed": "已允许",
@@ -1960,10 +1950,8 @@
       "uploading": "Uploading photo",
       "hint": "PNG or JPEG, up to {{max}} KB.",
       "tip": "Photo rules",
-      "tipBody": "Your photo shows next to your name for other members. With Gravatar on in Preferences and an admin allowing it, the server uses your Gravatar when you have no photo.",
       "change": "Change profile photo",
-      "gravatarOn": "Use Gravatar",
-      "gravatarOff": "Stop using Gravatar"
+      "gravatarOn": "Use Gravatar"
     }
   },
   "apiExplorerPage": {
@@ -2223,10 +2211,8 @@
     "members": "成员",
     "viewMembers": "查看成员",
     "projects": "项目",
-    "viewProjects": "查看项目",
     "environments": "环境",
     "pendingInvites": "待处理的邀请",
-    "viewInvites": "管理邀请",
     "workloads": "应用和数据库",
     "apps": "个应用",
     "databases": "个数据库",
@@ -2441,7 +2427,6 @@
     "sheetDescription": "仅用于在“节点”页面创建和查看服务器。日常运维从不涉及你的云账户。",
     "apiToken": "API 令牌",
     "azureCredential": "服务主体（JSON）",
-    "gcpCredential": "服务账户密钥（JSON）",
     "accessKeyId": "访问密钥 ID",
     "secretAccessKey": "秘密访问密钥",
     "sessionToken": "会话令牌（可选）",
@@ -2451,7 +2436,6 @@
     "useAmbient": "使用此控制平面自身的 AWS 身份（环境变量、共享配置或 EC2 实例配置文件），而不是已存储的密钥",
     "storedReplace": "已存储凭据。粘贴新的凭据即可替换。",
     "neverEchoed": "保存后不再显示。",
-    "azureFederation": "更倾向于工作负载身份联合，而不是长期有效的 client secret？请改用“federated_token_file”密钥，参见",
     "azureFederationLink": "Azure 工作负载身份联合",
     "saved": "{{provider}} 凭据已保存。",
     "saving": "保存中...",
@@ -2579,8 +2563,7 @@
     "loadErrorTitle": "无法加载存储目标",
     "retry": "重试",
     "logArchiveTitle": "所有应用的日志归档",
-    "logArchiveBody": "按计划将节点本地日志发送到目标位置。拥有自己策略的应用（应用日志中的“归档”标签页）则单独保存。",
-    "buildCacheTitle": "所有应用的构建缓存"
+    "logArchiveBody": "按计划将节点本地日志发送到目标位置。拥有自己策略的应用（应用日志中的“归档”标签页）则单独保存。"
   },
   "doctorPage": {
     "title": "诊断",
@@ -3089,7 +3072,6 @@
         }
       },
       "callbackLabel": "回调 URL",
-      "callbackCopy": "复制",
       "callbackCopied": "已复制",
       "instanceHelpAzure": "你的组织地址，例如 https://dev.azure.com/ORG。",
       "tokenHelpAzure": "用户设置 → 个人访问令牌，选择 Code（读写）权限范围。令牌之后不会再次显示。"

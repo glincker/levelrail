@@ -49,8 +49,7 @@
     "previewApp": "{{name}}, image {{image}}, port {{port}}, {{env}} variables d'environnement, {{secrets}} secrets, {{volumes}} volumes",
     "previewDomains": "Domaines : {{domains}}",
     "previewDatabase": "{{name}}, {{engine}} {{version}}, créée vide",
-    "dropped": "Non repris : {{keys}}",
-    "unselectable": "Cet élément ne peut pas être importé ici"
+    "dropped": "Non repris : {{keys}}"
   },
   "fix": {
     "title": "Corriger",
@@ -102,7 +101,6 @@
     "checkingDns": "Vérification",
     "dnsResult": "Vérification DNS : {{verdict}}",
     "confirm": "Confirmer quand même",
-    "stepNote": "Note (facultatif)",
     "undoAgent": "Annuler la vérification de l'agent"
   },
   "steps": {

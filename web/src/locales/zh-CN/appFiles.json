@@ -7,7 +7,6 @@
   "edit": "编辑 {{path}}",
   "delete": "删除 {{path}}",
   "redacted": "已脱敏",
-  "secretBadge": "密钥",
   "size": "{{count}} 字节",
   "loadError": "无法加载文件。",
   "dialog": {

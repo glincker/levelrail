@@ -515,7 +515,6 @@
     "saved": "应用基础域名已保存",
     "invalid": "请输入主机名,例如 apps.example.com。",
     "zoneChecking": "正在你的 DNS 提供商处查找区域...",
-    "zoneFound": "在 {{provider}} 找到区域 {{zone}}",
     "zoneNotFound": "你的 DNS 提供商处没有此名称的区域。请先连接管理它的提供商。",
     "noProvider": "尚未连接 DNS 提供商。",
     "noProviderAction": "请在下方连接 Cloudflare、Route53 或 Google Cloud DNS。",
@@ -671,7 +670,6 @@
     "removeConfirm": "移除",
     "removing": "正在移除...",
     "pageDescription": "{{domain}} 的流量控制,代理到 {{target}}。更改将在下一轮入口处理时生效。",
-    "proxiesTo": "代理到",
     "doneLabel": "完成"
   },
   "serverAddress": {
@@ -1099,7 +1097,6 @@
     "routing": "路由",
     "security": "安全",
     "pages": "页面",
-    "seo": "SEO",
     "tls": "TLS",
     "breadcrumb": "面包屑导航",
     "back": "域名",

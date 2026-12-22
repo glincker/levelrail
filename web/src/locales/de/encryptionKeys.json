@@ -16,8 +16,7 @@
     "current": "Aktuell",
     "rotate": "Schlüssel rotieren",
     "rotateAll": "Alle Schlüssel rotieren",
-    "neverRotated": "Erstellt {{date}}",
-    "rotatedOn": "Rotiert {{date}}"
+    "neverRotated": "Erstellt {{date}}"
   },
   "lastRun": {
     "title": "Letzter Durchlauf von Alle rotieren",

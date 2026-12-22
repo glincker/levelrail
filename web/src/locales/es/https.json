@@ -93,8 +93,7 @@
     "portMapping": "{{host}} → {{container}}"
   },
   "wizard": {
-    "ownDomainTitle": "O usa tu propio dominio",
-    "sslipReady": "HTTPS está listo en el nombre de host gratuito. Puedes continuar, o configurar también tu propio dominio."
+    "ownDomainTitle": "O usa tu propio dominio"
   },
   "certBadge": {
     "type": {
@@ -116,12 +115,8 @@
   "certTable": {
     "internalBadge": "CA interna",
     "internalHint": "Firmado por la CA propia de corta duración de este servidor y renovado automáticamente. Los navegadores muestran una advertencia hasta que actives HTTPS.",
-    "internalRenews": "Se renueva automáticamente",
-    "acmeBadge": "Let's Encrypt",
     "custom": "Personalizado",
     "proxyBadge": "Tu proxy",
-    "proxyRenews": "Lo administra tu proxy, se renueva automáticamente.",
-    "proxyUnknown": "Lo administra tu proxy. Aún no se ha visto: verifica la ruta en la página del proxy.",
     "proxyLink": "Abrir la página del proxy",
     "getTrusted": "Obtener un certificado de confianza",
     "useOwn": "Usar mi propio certificado",

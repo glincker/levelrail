@@ -13,8 +13,7 @@
       "username": "Nome de usuário",
       "from": "Endereço do remetente",
       "password": "Senha",
-      "passwordSet": "Já existe uma senha configurada. Deixe em branco para mantê-la.",
-      "passwordUnset": "Nenhuma senha definida ainda."
+      "passwordSet": "Já existe uma senha configurada. Deixe em branco para mantê-la."
     },
     "ses": {
       "label": "AWS SES",
@@ -28,9 +27,7 @@
     "resend": {
       "label": "Resend",
       "from": "Endereço do remetente",
-      "apiKey": "Chave de API",
-      "apiKeySet": "Já existe uma chave de API configurada. Deixe em branco para mantê-la.",
-      "apiKeyUnset": "Nenhuma chave de API definida ainda."
+      "apiKey": "Chave de API"
     },
     "save": "Salvar",
     "saving": "Salvando...",
@@ -49,8 +46,7 @@
     "wizard": {
       "intro": "Redefinições de senha e e-mails de alerta saem por um servidor SMTP. Informe o seu, salve e envie um teste para uma caixa de entrada real antes de continuar.",
       "configured": "Backend salvo: {{backend}}.",
-      "others": "Prefere usar AWS SES ou Resend?",
-      "othersLink": "Abrir as configurações completas de e-mail."
+      "others": "Prefere usar AWS SES ou Resend?"
     }
   },
   "emailPage": {
@@ -423,7 +419,6 @@
   "emailTest": {
     "title": "Verificação de entrega",
     "description": "Envie uma mensagem real por um único provedor (sem failover) e depois confirme que o domínio do remetente publica SPF, DKIM e DMARC.",
-    "noProviders": "Adicione um provedor acima para enviar um teste e verificar o domínio dele.",
     "provider": "Enviar por",
     "to": "Enviar para",
     "domainFor": "Domínio de {{name}}"

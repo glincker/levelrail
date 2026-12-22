@@ -409,7 +409,6 @@
   "runActions": {
     "cancel": "ビルドをキャンセル",
     "cancelWhy": "実行中のビルドを停止します。",
-    "cancelOff": "実行中または待機中のデプロイのみキャンセルできます。",
     "redeploy": "再デプロイ",
     "retry": "再試行",
     "redeployWhy": "このイメージを新たにデプロイします。",

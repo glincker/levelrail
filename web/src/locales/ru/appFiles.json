@@ -7,7 +7,6 @@
   "edit": "Изменить {{path}}",
   "delete": "Удалить {{path}}",
   "redacted": "Скрыто",
-  "secretBadge": "Секрет",
   "size": "{{count}} байт",
   "loadError": "Не удалось загрузить файлы.",
   "dialog": {

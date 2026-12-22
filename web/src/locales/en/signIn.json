@@ -18,7 +18,6 @@
     "where": "Find it in the banner of any dashboard you are signed in to, with {{cli}}, or in your email.",
     "expiresIn": "Code expires in {{time}}",
     "expiredHint": "This code has expired. Send a new one to continue.",
-    "wrongFormat": "Enter the full code from your dashboard or email. Spaces and hyphens are fine.",
     "noCodeHint": "No code? Codes can be off for some accounts. Use your password, your terminal, or Locked out?"
   },
   "approval": {

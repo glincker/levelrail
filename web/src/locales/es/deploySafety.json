@@ -125,7 +125,6 @@
     "rollbackConfirm": "Revertir",
     "rollbackPending": "Revirtiendo",
     "rollbackToast": "Reversión iniciada.",
-    "rollbackError": "No se pudo revertir.",
     "noTarget": "Todavía no hay una versión anterior conservada a la que revertir."
   },
   "targets": {

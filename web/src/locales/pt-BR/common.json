@@ -67,7 +67,6 @@
     "rerunOf": "Nova tentativa de {{id}}",
     "rerunOfLabel": "Abrir os logs de {{id}}, o deploy que este executou novamente",
     "current": "Atual",
-    "rollbackBadge": "Rollback",
     "outcomeFailed": "Não está atendendo",
     "rollBack": "Reverter",
     "selectToCompare": "Selecionar para comparar",
@@ -186,7 +185,6 @@
   },
   "logs": {
     "previousContainerEnded": "A instância anterior do container terminou",
-    "copyLineAria": "Copiar esta linha de log",
     "copyLine": "Copiar linha",
     "copied": "Copiado",
     "lineCopied": "Linha copiada",
@@ -373,7 +371,6 @@
     "restartConfirm": "Reiniciar",
     "stopTitle": "Parar {{name}}?",
     "stopDescription": "O app para de atender tráfego até você iniciá-lo novamente.",
-    "stopConsequence": "A configuração, as variáveis de ambiente e os domínios são mantidos.",
     "stopConfirm": "Parar",
     "rollbackTitle": "Fazer rollback de {{name}}?",
     "rollbackDescription": "Refaz o deploy da release anterior: {{image}}.",
@@ -947,9 +944,7 @@
     "signInTitle": "Entrar",
     "signInHint": "Informe suas credenciais para continuar.",
     "setupTitle": "Configure a conta de admin",
-    "setupHint": "Crie a primeira conta desta instância. O cadastro é apenas para a primeira conta.",
-    "signInTab": "Entrar",
-    "setupTab": "Configurar conta de admin"
+    "setupHint": "Crie a primeira conta desta instância. O cadastro é apenas para a primeira conta."
   },
   "localMode": {
     "title": "Rodando neste computador",
@@ -987,7 +982,6 @@
   },
   "foundation": {
     "signIn": {
-      "eyebrowSignIn": "Entrar",
       "eyebrowSetup": "Primeira execução",
       "titleSignIn": "Entrar",
       "titleSetup": "Configure a conta de admin",
@@ -1021,7 +1015,6 @@
       "ssoContinue": "Continuar com SSO",
       "ssoCheck": "Continuar",
       "ssoContinueWith": "Continuar com SSO ({{name}})",
-      "ssoRouted": "Sua organização faz login por {{provider}}.",
       "ssoNoRoute": "Nenhum login único está configurado para esse e-mail. Entre com sua senha ou outra opção."
     },
     "banner": {

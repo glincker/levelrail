@@ -127,7 +127,6 @@
     "rollbackConfirm": "Откатить",
     "rollbackPending": "Откатываем",
     "rollbackToast": "Откат запущен.",
-    "rollbackError": "Не удалось откатить.",
     "noTarget": "Сохранённого более раннего релиза для отката пока нет."
   },
   "targets": {

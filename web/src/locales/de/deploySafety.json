@@ -125,7 +125,6 @@
     "rollbackConfirm": "Zurückrollen",
     "rollbackPending": "Wird zurückgerollt",
     "rollbackToast": "Rollback gestartet.",
-    "rollbackError": "Der Rollback war nicht möglich.",
     "noTarget": "Noch kein aufbewahrtes früheres Release, auf das zurückgerollt werden kann."
   },
   "targets": {

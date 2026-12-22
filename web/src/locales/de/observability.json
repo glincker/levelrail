@@ -131,7 +131,6 @@
     "title": "Fehlerkontext",
     "crashloopTitle": "Diese App befindet sich im Crash-Loop",
     "deployFailedTitle": "Der letzte Deploy ist fehlgeschlagen",
-    "crashloopSummary": "{{count}} Neustarts in den letzten {{minutes}} Minuten. Dies sind die letzten Zeilen, die der Container geschrieben hat.",
     "deploySummary": "Der Deploy von {{image}} wurde nicht abgeschlossen. Dies sind die letzten Zeilen seiner Ausgabe.",
     "copy": "Zeilen kopieren",
     "openDeployLogs": "Deploy-Logs öffnen",
@@ -189,10 +188,7 @@
       "database_connections_high": "Löst aus, solange offene Verbindungen bei oder über diesem Prozentsatz des Limits liegen. 0 belassen für den Standard (80).",
       "database_down": "Löst aus, solange die Datenbank keine Verbindungen annimmt.",
       "database_backup_stale": "Löst aus, wenn das neueste erfolgreiche Backup älter ist. 0 belassen für den Standard (26 Stunden)."
-    },
-    "pickDatabase": "Wählen Sie, welche Datenbank überwacht wird",
-    "badPercent": "Muss zwischen 0 und 100 liegen",
-    "badHours": "Muss zwischen 0 und 8760 liegen"
+    }
   },
   "alertKinds": {
     "whatToDo": "Was zu tun ist",

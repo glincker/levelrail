@@ -30,8 +30,6 @@
   "dbHint": "Le moteur et la version utilisés ici. Connectez-vous ou ouvrez l'explorateur pour travailler sur les données.",
   "connect": "Se connecter",
   "explorer": "Ouvrir l'explorateur",
-  "statusReady": "En marche",
-  "statusIssue": "À examiner",
   "nodeLabel": "Nœud",
   "nodeNone": "Aucun nœud",
   "nodeHint": "Le serveur sur lequel tourne cette base. Ouvrez-le pour voir son état et ses autres charges.",

@@ -6,11 +6,7 @@
     "passwordNote": "As senhas nunca são exibidas aqui. Substitua <password> por uma credencial da página Acesso.",
     "internal": "De apps neste servidor",
     "public": "Da internet",
-    "copyUri": "Copiar string de conexão",
-    "copyCommand": "Copiar comando",
-    "tunnelTitle": "Sem porta pública? Use um túnel",
-    "tunnelBody": "A CLI abre uma porta local que repassa para este banco de dados pelo control plane. Nada é exposto à internet.",
-    "tunnelAfter": "O comando imprime uma string de conexão para a porta local. Adicione --launch para iniciar psql, mysql ou redis-cli automaticamente (defina LEVELRAIL_DB_PASSWORD primeiro)."
+    "copyCommand": "Copiar comando"
   },
   "connect": {
     "title": "Conectar a {{name}}",
@@ -188,7 +184,6 @@
       "pasteHint": "postgres://, mysql://, mongodb+srv:// ou rediss://. A senha é guardada criptografada e nunca mais é exibida.",
       "pasteParsed": "Detalhes preenchidos pela string de conexão. A senha vem da string.",
       "orFields": "Ou preencha os detalhes você mesmo",
-      "hostLooksLike": "Parece com: {{hint}}",
       "docs": "Documentação de conexão do {{provider}}",
       "caLink": "Baixar o pacote de CA do {{provider}}",
       "verifyNote": "Os certificados são verificados com as raízes do sistema.",
@@ -328,10 +323,8 @@
     "started": "Atualização maior de \"{{name}}\" iniciada.",
     "history": "Histórico de atualizações",
     "empty": "Nenhuma atualização maior ainda.",
-    "colFrom": "De",
     "colTo": "Para",
     "colStatus": "Status",
-    "colPhase": "Fase",
     "status": {
       "running": "Em execução",
       "succeeded": "Bem-sucedida",
@@ -472,13 +465,7 @@
       "writesOn": "Escritas ativadas",
       "writeToggle": "Permitir escritas",
       "writeToggleHint": "Somente admin. Executa uma instrução em uma transação confirmada e é registrada no log de auditoria.",
-      "writeConfirmTitle": "Permitir instruções de escrita?",
-      "writeConfirmDescription": "As instruções executadas neste console vão alterar dados em \"{{name}}\" e são confirmadas imediatamente. Cada uma é registrada no log de auditoria. Digite o nome do banco de dados para continuar.",
-      "writeConfirmLabel": "Nome do banco de dados",
-      "writeConfirmAction": "Ativar escritas",
-      "writeDisable": "Voltar para somente leitura",
       "cancel": "Cancelar",
-      "tabResults": "Resultados",
       "tabHistory": "Histórico",
       "tabSaved": "Salvas",
       "noResultsYet": "Execute uma instrução para ver os resultados aqui.",
@@ -971,7 +958,6 @@
     "delete": "Excluir...",
     "stopToast": "Parando \"{{name}}\".",
     "startToast": "Iniciando \"{{name}}\".",
-    "backToList": "Voltar aos bancos de dados",
     "branch": "Branch"
   },
   "connection": {
@@ -1231,7 +1217,6 @@
     "submit": "Criar banco de dados",
     "submitting": "Criando...",
     "created": "O banco de dados \"{{name}}\" está sendo criado.",
-    "createdPartial": "Banco de dados \"{{name}}\" criado, mas o tamanho ou os backups não puderam ser aplicados. Verifique as configurações dele.",
     "dockerDown": "O Docker não está respondendo neste servidor. Não é possível criar bancos de dados até ele voltar.",
     "commonEngines": "Mecanismos comuns",
     "moreEngines": {

@@ -1037,7 +1037,6 @@
     },
     "tierFor": "{{name}} のティア",
     "activeBuilds": "{{active}} 件ビルド中",
-    "slotsTotal": "{{total}} スロット",
     "avg": "平均 {{value}}",
     "load": "ビルドスロット {{total}} 件中 {{used}} 件使用中",
     "status": {
@@ -1429,7 +1428,6 @@
       "title": "SSH で接続中",
       "progressBody": "数分かかる場合があります。接続し、リモートホストを検出し、必要に応じて Docker をインストールしてから、このコントロールプレーンに登録します。",
       "done": "完了",
-      "viewServer": "サーバーを表示",
       "tryAgain": "再試行",
       "closeKeepsProvisioning": "閉じる (プロビジョニングは継続)",
       "connectTitle": "SSH で接続",

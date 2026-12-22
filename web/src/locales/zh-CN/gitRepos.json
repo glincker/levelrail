@@ -81,7 +81,6 @@
     "registration": {
       "registered": "Webhook 已在提供商上注册。",
       "failed": "Webhook 未能在提供商上注册：{{error}}",
-      "registerAgain": "重新注册",
       "registering": "注册中",
       "done": "Webhook 已注册。",
       "failedToast": "无法注册 Webhook。",

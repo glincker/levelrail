@@ -6,11 +6,7 @@
     "passwordNote": "Passwords are never shown here. Replace <password> with a credential from the Access page.",
     "internal": "From apps on this server",
     "public": "From the internet",
-    "copyUri": "Copy connection string",
-    "copyCommand": "Copy command",
-    "tunnelTitle": "No public port? Use a tunnel",
-    "tunnelBody": "The CLI opens a local port that relays to this database through the control plane. Nothing is exposed to the internet.",
-    "tunnelAfter": "The command prints a connection string for the local port. Add --launch to start psql, mysql or redis-cli automatically (set LEVELRAIL_DB_PASSWORD first)."
+    "copyCommand": "Copy command"
   },
   "connect": {
     "title": "Connect to {{name}}",
@@ -188,7 +184,6 @@
       "pasteHint": "postgres://, mysql://, mongodb+srv:// or rediss://. The password is stored encrypted and never shown again.",
       "pasteParsed": "Details filled in from the connection string. The password is taken from the string.",
       "orFields": "Or fill in the details yourself",
-      "hostLooksLike": "Looks like: {{hint}}",
       "docs": "{{provider}} connection docs",
       "caLink": "Download the {{provider}} CA bundle",
       "verifyNote": "Certificates are checked against the system roots.",
@@ -328,10 +323,8 @@
     "started": "Major upgrade of \"{{name}}\" started.",
     "history": "Upgrade history",
     "empty": "No major upgrades yet.",
-    "colFrom": "From",
     "colTo": "To",
     "colStatus": "Status",
-    "colPhase": "Phase",
     "status": {
       "running": "Running",
       "succeeded": "Succeeded",
@@ -468,13 +461,7 @@
       "writesOn": "Writes enabled",
       "writeToggle": "Allow writes",
       "writeToggleHint": "Admin only. Runs one statement in a committed transaction and is recorded in the audit log.",
-      "writeConfirmTitle": "Allow write statements?",
-      "writeConfirmDescription": "Statements run in this console will change data in \"{{name}}\" and are committed immediately. Each one is recorded in the audit log. Type the database name to continue.",
-      "writeConfirmLabel": "Database name",
-      "writeConfirmAction": "Enable writes",
-      "writeDisable": "Back to read-only",
       "cancel": "Cancel",
-      "tabResults": "Results",
       "tabHistory": "History",
       "tabSaved": "Saved",
       "noResultsYet": "Run a statement to see results here.",
@@ -963,7 +950,6 @@
     "delete": "Delete...",
     "stopToast": "Stopping \"{{name}}\".",
     "startToast": "Starting \"{{name}}\".",
-    "backToList": "Back to databases",
     "branch": "Branch"
   },
   "connection": {
@@ -1223,7 +1209,6 @@
     "submit": "Create database",
     "submitting": "Creating...",
     "created": "Database \"{{name}}\" is being created.",
-    "createdPartial": "Database \"{{name}}\" created, but size or backups could not be applied. Check its settings.",
     "dockerDown": "Docker is not responding on this server. Databases cannot be created until it is back.",
     "commonEngines": "Common engines",
     "moreEngines": {

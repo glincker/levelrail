@@ -62,7 +62,6 @@
     "deleteDescription": "Delivery stops and its stored credentials are removed. Data already delivered stays where it is.",
     "deleteConfirm": "Delete destination",
     "deleting": "Deleting",
-    "secretsSet": "Credentials stored (write-only)",
     "behind": "Behind: deliveries are failing, audit rows wait safely in the log",
     "actions": "Actions for {{name}}"
   },

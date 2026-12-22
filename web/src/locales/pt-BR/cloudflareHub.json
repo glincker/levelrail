@@ -50,7 +50,6 @@
   "disconnectTitle": "Desconectar o Cloudflare?",
   "disconnectConsequence": "O token guardado é excluído. DNS, túneis e outros recursos que o usam param de funcionar até você reconectar.",
   "addScope": "Adicionar",
-  "editToken": "Editar token",
   "state": {
     "ready": "Pronto",
     "missing": "Permissão ausente",
@@ -86,8 +85,6 @@
     "workers": "Executar funções edge",
     "access": "Proteger apps com login"
   },
-  "noActionReady": "Nada a alterar",
-  "noActionUnknown": "Sem link de edição",
   "tabs": {
     "grants": "Permissões",
     "overview": "Visão geral",
@@ -132,7 +129,6 @@
     "missing": "Ausente",
     "unchecked": "Não verificada"
   },
-  "dnsZone": "Zona",
   "dnsNoZones": "Nenhuma zona da Cloudflare encontrada",
   "dnsNoZonesBody": "O token não consegue listar zonas. Adicione o escopo Zone: Read e verifique de novo.",
   "dnsLoadError": "Não foi possível carregar os registros DNS",
@@ -212,8 +208,7 @@
       "adopt": "Adotado como nova base",
       "ignore": "Ignorado",
       "revert": "Revertido"
-    },
-    "openCount": "{{count}} desvios abertos"
+    }
   },
   "stepUp": {
     "description": "Esta alteração precisa de uma nova confirmação.",

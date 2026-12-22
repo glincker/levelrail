@@ -163,9 +163,5 @@
     "sectionLabel": "Silenciamentos",
     "emptyTitle": "Nenhum silenciamento ativo",
     "emptyDescription": "Silencie um alerta pela linha dele, ou crie um silenciamento aqui para uma mudança planejada."
-  },
-  "effects": {
-    "alertsSilenced": "Alertas de indisponibilidade, DNS, certificado e requisições silenciados",
-    "statusOngoing": "Página de status: em andamento"
   }
 }

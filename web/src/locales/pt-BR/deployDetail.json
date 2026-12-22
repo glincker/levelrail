@@ -421,7 +421,6 @@
   "runActions": {
     "cancel": "Cancelar build",
     "cancelWhy": "Interrompe o build em andamento.",
-    "cancelOff": "Só é possível cancelar um deploy em andamento ou na fila.",
     "redeploy": "Reimplantar",
     "retry": "Tentar de novo",
     "redeployWhy": "Inicia um novo deploy desta imagem.",

@@ -521,7 +521,6 @@
     "saved": "Domínio base dos apps salvo",
     "invalid": "Informe um hostname como apps.example.com.",
     "zoneChecking": "Procurando a zona no seu provedor de DNS...",
-    "zoneFound": "Zona {{zone}} encontrada em {{provider}}",
     "zoneNotFound": "Nenhuma zona para este nome no seu provedor de DNS. Conecte antes um provedor que a gerencie.",
     "noProvider": "Nenhum provedor de DNS está conectado ainda.",
     "noProviderAction": "Conecte a Cloudflare, a Route53 ou o Google Cloud DNS abaixo.",
@@ -678,7 +677,6 @@
     "removeConfirm": "Remover",
     "removing": "Removendo...",
     "pageDescription": "Controles de tráfego para {{domain}}, encaminhado para {{target}}. As alterações valem na próxima passagem do ingress.",
-    "proxiesTo": "Faz proxy para",
     "doneLabel": "Concluído"
   },
   "serverAddress": {
@@ -1109,7 +1107,6 @@
     "routing": "Roteamento",
     "security": "Segurança",
     "pages": "Páginas",
-    "seo": "SEO",
     "tls": "TLS",
     "breadcrumb": "Caminho de navegação",
     "back": "Domínios",

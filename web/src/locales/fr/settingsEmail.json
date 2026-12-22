@@ -13,8 +13,7 @@
       "username": "Nom d'utilisateur",
       "from": "Adresse d'expédition",
       "password": "Mot de passe",
-      "passwordSet": "Un mot de passe est déjà configuré. Laissez vide pour le conserver.",
-      "passwordUnset": "Aucun mot de passe défini pour l'instant."
+      "passwordSet": "Un mot de passe est déjà configuré. Laissez vide pour le conserver."
     },
     "ses": {
       "label": "AWS SES",
@@ -28,9 +27,7 @@
     "resend": {
       "label": "Resend",
       "from": "Adresse d'expédition",
-      "apiKey": "Clé API",
-      "apiKeySet": "Une clé API est déjà configurée. Laissez vide pour la conserver.",
-      "apiKeyUnset": "Aucune clé API définie pour l'instant."
+      "apiKey": "Clé API"
     },
     "save": "Enregistrer",
     "saving": "Enregistrement...",
@@ -49,8 +46,7 @@
     "wizard": {
       "intro": "Les réinitialisations de mot de passe et les e-mails d'alerte passent par un serveur SMTP. Saisissez le vôtre, enregistrez, puis envoyez un test vers une vraie boîte de réception avant de continuer.",
       "configured": "Backend enregistré : {{backend}}.",
-      "others": "Vous utilisez plutôt AWS SES ou Resend ?",
-      "othersLink": "Ouvrir les paramètres e-mail complets."
+      "others": "Vous utilisez plutôt AWS SES ou Resend ?"
     }
   },
   "emailPage": {
@@ -423,7 +419,6 @@
   "emailTest": {
     "title": "Contrôle de l'envoi",
     "description": "Envoie un vrai message via un seul fournisseur (sans secours), puis confirme que son domaine expéditeur publie SPF, DKIM et DMARC.",
-    "noProviders": "Ajoutez un fournisseur ci-dessus pour envoyer un test et vérifier son domaine.",
     "provider": "Envoyer via",
     "to": "Envoyer à",
     "domainFor": "Domaine pour {{name}}"

@@ -143,8 +143,6 @@
       "add": "Adicionar endereço",
       "addPlaceholder": "nome@example.com",
       "remove": "Remover",
-      "reasonAdmin": "Adicionado por um administrador",
-      "reasonUnsub": "Cancelou a inscrição em uma mensagem",
       "added": "Endereço adicionado à lista de quem optou por sair."
     }
   },

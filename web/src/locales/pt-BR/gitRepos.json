@@ -81,7 +81,6 @@
     "registration": {
       "registered": "Webhook registrado no provedor.",
       "failed": "O webhook não foi registrado no provedor: {{error}}",
-      "registerAgain": "Registrar novamente",
       "registering": "Registrando",
       "done": "Webhook registrado.",
       "failedToast": "Não foi possível registrar o webhook.",

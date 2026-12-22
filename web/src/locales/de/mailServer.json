@@ -55,7 +55,6 @@
     "colName": "Name",
     "colType": "Typ",
     "colValue": "Wert",
-    "colLive": "Aktiv",
     "tableLabel": "Geplante Mail-DNS-Records",
     "action": {
       "add": "Hinzufügen",
@@ -159,9 +158,6 @@
     "resume": "Entsperren",
     "reset": "Passwort zurücksetzen",
     "delete": "Löschen",
-    "suspendFor": "{{address}} sperren",
-    "resumeFor": "{{address}} entsperren",
-    "resetFor": "Passwort für {{address}} zurücksetzen",
     "deleteFor": "{{address}} löschen",
     "deleteTitle": "{{address}} löschen?",
     "deleteBody": "Geben Sie die Adresse zur Bestätigung ein. Sperren ist meist die bessere Wahl.",
@@ -354,7 +350,6 @@
     "replaceHelp": "Schaltet den Anbieter ab, den Sie heute verwenden. Deaktivieren stellt ihn wieder her.",
     "pinNote": "Gepinnt: Ändern sich die E-Mail-Einstellungen später, erscheint dies als geändert, und Deaktivieren stellt den früheren Anbieter wieder her.",
     "noLast": "Noch nicht getestet",
-    "testShort": "Test",
     "dnsReady": "DNS-Bereitschaft",
     "dnsRow": "{{name}}: {{value}}"
   },
@@ -430,7 +425,6 @@
     "created": "Erstellt {{date}}",
     "team": "Team {{team}}",
     "user": "Verknüpft: {{user}}",
-    "claimedDomains": "Beanspruchte Domains",
     "noDomains": "Noch keine Domain beansprucht. Sie wird beansprucht, wenn Sie das erste Postfach hinzufügen.",
     "loading": "Postfächer werden geladen",
     "notUp": "Verfügbar, sobald der Mailserver läuft.",

@@ -207,10 +207,7 @@
       "changed": "Version changed"
     },
     "initiator": "By {{who}} using {{method}}.",
-    "initiatorUnknown": "Initiator unknown. Nothing recorded who changed the version (no installer note was left).",
     "initiatorUnknownShort": "an operator",
-    "methodUnknown": "an unrecorded method",
-    "schemaDelta": "Database schema {{before}} to {{after}}",
     "schemaUnknown": "Database schema change not recorded",
     "schemaMoved": "The database schema changed. Returning to the previous version needs a database restore, which loses data written since.",
     "backup": "Backup: {{name}}",
@@ -277,8 +274,6 @@
     "notesMissing": "The release notes could not be fetched, so breaking changes can't be checked from here. Read them first, then run the host command shown below.",
     "breakingTitle": "Breaking changes between these versions",
     "noBreaking": "No breaking changes are declared between these versions.",
-    "ackRequired": "Acknowledge to continue",
-    "ackFirst": "Acknowledge every breaking change to enable the upgrade.",
     "safety": "A snapshot of the database and the current program are kept first. A bad release is rolled back automatically. Data written to the control plane during the health window of a failed upgrade is not kept.",
     "apply": "Upgrade to {{version}}",
     "starting": "Starting...",
@@ -384,7 +379,6 @@
     "blockedTitle_one": "1 check needs attention before you can upgrade",
     "blockedTitle_other": "{{count}} checks need attention before you can upgrade",
     "waitingTitle": "Waiting for the release to finish publishing",
-    "schemaBlockedTitle": "Not offering {{version}}: it is older than your database",
     "hero": {
       "aheadTitle": "You are running a development build",
       "aheadBody": "You are running a development build (schema {{schema}}). The latest release, {{latest}}, is older than your data, so there is nothing to upgrade to. The next release that includes your data format will be offered automatically.",
@@ -496,14 +490,12 @@
     "minAgeLabel": "Minimum release age (days)",
     "minAgeHelp": "Wait this many days after a release is published, so others catch early regressions first.",
     "notifyLabel": "Notify",
-    "notifyNone": "No notification channels yet. Alerts go to every enabled channel once you add one.",
     "notifyHelp": "Where scheduled, held and failed upgrade notices go. With none selected, every enabled channel is used.",
     "pauseLabel": "Pause automatic upgrades",
     "nextWindow": "Next window: {{time}} ({{timezone}}).",
     "decision": "Latest decision for {{version}}: {{decision}}",
     "save": "Save",
-    "saved": "Automatic upgrade policy saved.",
-    "edgeUnavailable": "Automatic upgrades are not available on the edge channel. Edge builds are container images, not signed release binaries. Switch to beta or stable to use them."
+    "saved": "Automatic upgrade policy saved."
   },
   "channels": {
     "label": "Channel",
@@ -530,9 +522,7 @@
     "edgeHostBinary": "Edge is a container image channel. This control plane runs as a host binary, so it can't follow edge.",
     "none": "No releases published yet.",
     "viewRelease": "View release",
-    "viewCommit": "View commit",
-    "image": "Image: {{image}}",
-    "channelLine": "Channel: {{channel}}"
+    "image": "Image: {{image}}"
   },
   "edge": {
     "title": "Edge is a container image",
@@ -551,8 +541,7 @@
     "description": "Current version, release channel and available releases.",
     "errorTitle": "Could not load update settings",
     "errorBody": "The updates page could not load: {{message}}. Your server keeps running. Try again in a moment.",
-    "retry": "Try again",
-    "sourceNote": "Compared against the published releases on GitHub."
+    "retry": "Try again"
   },
   "status": {
     "state": {
@@ -583,7 +572,6 @@
     "versionLabel": "Version",
     "releasedLabel": "Released",
     "releasedUnknown": "Date not published",
-    "notesToggle": "Release notes",
     "notesEmpty": "Release notes are not available yet.",
     "safetyTitle": "What happens",
     "migrations": {
@@ -612,7 +600,6 @@
   },
   "settings": {
     "channelDescription": "Which release stream this server follows.",
-    "channelActive": "Saved channel",
     "backgroundTitle": "Background checks",
     "backgroundDescription": "Look for new releases on a schedule and show a notice.",
     "backgroundLabel": "Check for updates in the background",
@@ -721,10 +708,7 @@
     "title": "Automatic updates",
     "safety": "Checksum, signature, backup and rollback run before and after every update. A failed health check rolls back automatically.",
     "state": "Automatic updates",
-    "stateOn": "On",
     "stateOff": "Off",
-    "statePaused": "Paused until {{date}}",
-    "defaultApplied": "Turned on by default for this install.",
     "modeLabel": "Mode",
     "mode": {
       "off": "Off",
@@ -734,7 +718,6 @@
     "window": "Window (cron)",
     "windowMinutes": "Length (min)",
     "pause": "Pause (days)",
-    "pauseHelp": "0 resumes",
     "health": "Health window (s)",
     "channel": "Channel",
     "save": "Save",

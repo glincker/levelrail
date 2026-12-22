@@ -18,7 +18,6 @@
     "where": "Trouvez-le dans la bannière de n'importe quel tableau de bord où vous êtes connecté, avec {{cli}}, ou dans votre e-mail.",
     "expiresIn": "Le code expire dans {{time}}",
     "expiredHint": "Ce code a expiré. Envoyez-en un nouveau pour continuer.",
-    "wrongFormat": "Saisissez le code complet de votre tableau de bord ou de votre e-mail. Les espaces et les tirets sont acceptés.",
     "noCodeHint": "Pas de code ? Les codes peuvent être désactivés pour certains comptes. Utilisez votre mot de passe, votre terminal ou « Compte verrouillé ? »."
   },
   "approval": {

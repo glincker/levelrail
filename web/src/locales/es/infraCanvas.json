@@ -54,7 +54,6 @@
     "fit": "Ajustar a la vista",
     "resetLayout": "Restablecer la disposición",
     "infra": "Infra",
-    "zoomLevel": "Zoom {{percent}} por ciento",
     "hidden_one": "{{count}} más fuera de la vista",
     "hidden_other": "{{count}} más fuera de la vista",
     "zoomBar": "Zoom",

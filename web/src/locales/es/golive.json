@@ -8,7 +8,6 @@
   "loadFailed": "No se pudo cargar la lista: {{message}}",
   "retry": "Reintentar",
   "recheck": "Comprobar de nuevo",
-  "liveBanner": "En vivo: {{url}}",
   "openSite": "Abrir {{url}}",
   "state": {
     "not_live": "No está en vivo",

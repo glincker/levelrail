@@ -48,7 +48,6 @@
       "disabled": "Отключён",
       "expired": "Срок истёк"
     },
-    "connectionLimit": "лимит {{count}}",
     "unlimited": "без лимита",
     "never": "Никогда",
     "protectedNote": "Роль платформы, здесь изменить нельзя",

@@ -7,7 +7,6 @@
   "edit": "{{path}}を編集",
   "delete": "{{path}}を削除",
   "redacted": "非表示",
-  "secretBadge": "シークレット",
   "size": "{{count}}バイト",
   "loadError": "ファイルを読み込めませんでした。",
   "dialog": {

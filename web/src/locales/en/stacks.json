@@ -99,7 +99,6 @@
     "hash": "Plan hash {{hash}}",
     "close": "Close",
     "git": "Commit {{sha}}",
-    "ciRun": "CI run",
     "loadFailed": "Could not load this revision."
   },
   "diff": {

@@ -99,7 +99,6 @@
     "hash": "Hash du plan {{hash}}",
     "close": "Fermer",
     "git": "Commit {{sha}}",
-    "ciRun": "Exécution CI",
     "loadFailed": "Impossible de charger cette révision."
   },
   "diff": {

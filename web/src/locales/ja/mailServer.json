@@ -55,7 +55,6 @@
     "colName": "名前",
     "colType": "種類",
     "colValue": "値",
-    "colLive": "現在",
     "tableLabel": "予定されているメールのDNSレコード",
     "action": {
       "add": "追加",
@@ -159,9 +158,6 @@
     "resume": "再開",
     "reset": "パスワードをリセット",
     "delete": "削除",
-    "suspendFor": "{{address}} を停止",
-    "resumeFor": "{{address}} を再開",
-    "resetFor": "{{address}} のパスワードをリセット",
     "deleteFor": "{{address}} を削除",
     "deleteTitle": "{{address}} を削除しますか?",
     "deleteBody": "確認のためアドレスを入力してください。通常は、停止のほうが適切な選択です。",
@@ -353,7 +349,6 @@
     "replaceHelp": "現在使用しているプロバイダーをオフにします。無効にすると元に戻ります。",
     "pinNote": "固定済み: 後でメール設定が変更されると、変更済みと表示され、無効にすると以前のプロバイダーに戻ります。",
     "noLast": "まだテストされていません",
-    "testShort": "テスト",
     "dnsReady": "DNSの準備状況",
     "dnsRow": "{{name}}: {{value}}"
   },
@@ -429,7 +424,6 @@
     "created": "作成日: {{date}}",
     "team": "チーム {{team}}",
     "user": "リンク先: {{user}}",
-    "claimedDomains": "登録済みのドメイン",
     "noDomains": "登録済みのドメインはまだありません。最初のメールボックスを追加すると登録されます。",
     "loading": "メールボックスを読み込み中",
     "notUp": "メールサーバーが実行されると利用できます。",

@@ -190,10 +190,7 @@
       "changed": "Versão alterada"
     },
     "initiator": "Por {{who}} usando {{method}}.",
-    "initiatorUnknown": "Iniciador desconhecido. Nada registrou quem alterou a versão (nenhuma nota do instalador foi deixada).",
     "initiatorUnknownShort": "um operador",
-    "methodUnknown": "um método não registrado",
-    "schemaDelta": "Esquema do banco de dados {{before}} para {{after}}",
     "schemaUnknown": "Alteração do esquema do banco de dados não registrada",
     "schemaMoved": "O esquema do banco de dados mudou. Voltar à versão anterior exige restaurar o banco de dados, o que perde os dados gravados desde então.",
     "backup": "Backup: {{name}}",
@@ -261,8 +258,6 @@
     "notesMissing": "Não foi possível buscar as notas da versão, então as alterações incompatíveis não podem ser verificadas daqui. Leia-as primeiro e depois execute o comando do host mostrado abaixo.",
     "breakingTitle": "Alterações incompatíveis entre estas versões",
     "noBreaking": "Nenhuma alteração incompatível é declarada entre estas versões.",
-    "ackRequired": "Confirme para continuar",
-    "ackFirst": "Confirme todas as alterações incompatíveis para habilitar a atualização.",
     "safety": "Um snapshot do banco de dados e o programa atual são mantidos primeiro. Uma versão ruim sofre rollback automaticamente. Os dados gravados no plano de controle durante a janela de saúde de uma atualização com falha não são mantidos.",
     "apply": "Atualizar para {{version}}",
     "starting": "Iniciando...",
@@ -371,7 +366,6 @@
     "blockedTitle_many": "{{count}} verificações precisam de atenção antes de você atualizar",
     "blockedTitle_other": "{{count}} verificações precisam de atenção antes de você atualizar",
     "waitingTitle": "Aguardando o término da publicação da versão",
-    "schemaBlockedTitle": "{{version}} não é oferecida: é mais antiga que o seu banco de dados",
     "hero": {
       "aheadTitle": "Você está executando um build de desenvolvimento",
       "aheadBody": "Você está executando um build de desenvolvimento (esquema {{schema}}). A versão mais recente, {{latest}}, é mais antiga que seus dados, então não há para onde atualizar. A próxima versão que incluir o seu formato de dados será oferecida automaticamente.",
@@ -484,14 +478,12 @@
     "minAgeLabel": "Idade mínima da versão (dias)",
     "minAgeHelp": "Aguarde esta quantidade de dias após a publicação de uma versão, para que outros encontrem regressões iniciais primeiro.",
     "notifyLabel": "Notificar",
-    "notifyNone": "Nenhum canal de notificação ainda. Os alertas vão para todos os canais ativados assim que você adicionar um.",
     "notifyHelp": "Para onde vão os avisos de atualização agendada, retida e com falha. Sem nenhum selecionado, todos os canais ativados são usados.",
     "pauseLabel": "Pausar atualizações automáticas",
     "nextWindow": "Próxima janela: {{time}} ({{timezone}}).",
     "decision": "Última decisão para {{version}}: {{decision}}",
     "save": "Salvar",
-    "saved": "Política de atualização automática salva.",
-    "edgeUnavailable": "As atualizações automáticas não estão disponíveis no canal edge. Os builds edge são images de container, não binários de versão assinados. Mude para beta ou estável para usá-las."
+    "saved": "Política de atualização automática salva."
   },
   "channels": {
     "label": "Canal",
@@ -518,9 +510,7 @@
     "edgeHostBinary": "Edge é um canal de images de container. Este plano de controle roda como um binário no host, então não pode acompanhar o edge.",
     "none": "Nenhuma versão publicada ainda.",
     "viewRelease": "Ver versão",
-    "viewCommit": "Ver commit",
-    "image": "Image: {{image}}",
-    "channelLine": "Canal: {{channel}}"
+    "image": "Image: {{image}}"
   },
   "edge": {
     "title": "Edge é uma image de container",
@@ -539,8 +529,7 @@
     "description": "Versão atual, canal de versões e versões disponíveis.",
     "errorTitle": "Não foi possível carregar as configurações de atualização",
     "errorBody": "Não foi possível carregar a página de atualizações: {{message}}. Seu servidor continua rodando. Tente novamente em instantes.",
-    "retry": "Tentar novamente",
-    "sourceNote": "Comparado com as versões publicadas no GitHub."
+    "retry": "Tentar novamente"
   },
   "status": {
     "state": {
@@ -571,7 +560,6 @@
     "versionLabel": "Versão",
     "releasedLabel": "Lançada",
     "releasedUnknown": "Data não publicada",
-    "notesToggle": "Notas da versão",
     "notesEmpty": "As notas da versão ainda não estão disponíveis.",
     "safetyTitle": "O que acontece",
     "migrations": {
@@ -601,7 +589,6 @@
   },
   "settings": {
     "channelDescription": "Qual fluxo de versões este servidor acompanha.",
-    "channelActive": "Canal salvo",
     "backgroundTitle": "Verificações em segundo plano",
     "backgroundDescription": "Procurar novas versões em um agendamento e exibir um aviso.",
     "backgroundLabel": "Verificar atualizações em segundo plano",
@@ -710,10 +697,7 @@
     "title": "Atualizações automáticas",
     "safety": "Checksum, assinatura, backup e rollback rodam antes e depois de cada atualização. Uma verificação de saúde com falha faz rollback automaticamente.",
     "state": "Atualizações automáticas",
-    "stateOn": "Ativadas",
     "stateOff": "Desativadas",
-    "statePaused": "Pausadas até {{date}}",
-    "defaultApplied": "Ativadas por padrão para esta instalação.",
     "modeLabel": "Modo",
     "mode": {
       "off": "Desativado",
@@ -723,7 +707,6 @@
     "window": "Janela (cron)",
     "windowMinutes": "Duração (min)",
     "pause": "Pausar (dias)",
-    "pauseHelp": "0 retoma",
     "health": "Janela de saúde (s)",
     "channel": "Canal",
     "save": "Salvar",

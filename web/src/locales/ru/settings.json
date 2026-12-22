@@ -64,28 +64,19 @@
     "templateLabel": "Шаблон",
     "paramLabel": "{{name}}",
     "paramPlaceholder": "например, env_dev",
-    "effectTitle": "Что делает эта политика",
-    "effectLine": "{{effect}} {{actions}} для {{resources}}",
     "allow": "Разрешить",
     "deny": "Запретить",
     "previewTitle": "Документ политики",
     "attachTitle": "Прикрепить к",
-    "attachNone": "Пока ни к чему",
     "attachUser": "Пользователю",
     "attachToken": "Токену",
-    "attachIdLabel": "ID пользователя или токена",
-    "attachIdRequired": "Введите ID, к которому прикрепить, или выберите «Пока ни к чему».",
-    "paramRequired": "Поле {{name}} обязательно.",
     "apply": "Создать политику",
     "applying": "Создание.",
-    "cancel": "Отмена",
-    "toastCreated": "Политика «{{name}}» создана.",
-    "toastCreatedAttached": "Политика «{{name}}» создана и прикреплена."
+    "cancel": "Отмена"
   },
   "aiControl": {
     "title": "Управление ИИ",
     "description": "Решите, что могут делать агенты и встроенный ассистент в этом экземпляре. Сервер проверяет это при каждом запросе, независимо от прав токена.",
-    "navDescription": "Отключайте доступ агентов, оставляйте только чтение или включайте его, и ограничивайте выбранными окружениями.",
     "modeLabel": "Доступ агентов",
     "modes": {
       "off": {
@@ -251,7 +242,6 @@
     "enabledToast": "Файервол включён",
     "disabledToast": "Файервол выключен",
     "failedToast": "Не удалось изменить файервол",
-    "missingHelp": "Установите ufw на этот сервер, чтобы управлять его файерволом отсюда, или используйте файервол своего облачного провайдера.",
     "sshNote": "SSH на другом порту? Перед включением задайте APP_FIREWALL_SSH_PORTS в панели управления.",
     "published": "Опубликованные порты",
     "allowed": "Разрешён",
@@ -2038,10 +2028,8 @@
       "uploading": "Uploading photo",
       "hint": "PNG or JPEG, up to {{max}} KB.",
       "tip": "Photo rules",
-      "tipBody": "Your photo shows next to your name for other members. With Gravatar on in Preferences and an admin allowing it, the server uses your Gravatar when you have no photo.",
       "change": "Change profile photo",
-      "gravatarOn": "Use Gravatar",
-      "gravatarOff": "Stop using Gravatar"
+      "gravatarOn": "Use Gravatar"
     }
   },
   "apiExplorerPage": {
@@ -2303,10 +2291,8 @@
     "members": "Участники",
     "viewMembers": "Показать участников",
     "projects": "Проекты",
-    "viewProjects": "Показать проекты",
     "environments": "Окружения",
     "pendingInvites": "Ожидающие приглашения",
-    "viewInvites": "Управление приглашениями",
     "workloads": "Приложения и базы данных",
     "apps": "приложений",
     "databases": "баз данных",
@@ -2523,7 +2509,6 @@
     "sheetDescription": "Используются только для создания и просмотра серверов со страницы «Узлы». Повседневная работа никогда не затрагивает ваш облачный аккаунт.",
     "apiToken": "Токен API",
     "azureCredential": "Сервисный принципал (JSON)",
-    "gcpCredential": "Ключ сервисного аккаунта (JSON)",
     "accessKeyId": "ID ключа доступа",
     "secretAccessKey": "Секретный ключ доступа",
     "sessionToken": "Токен сессии (необязательно)",
@@ -2533,7 +2518,6 @@
     "useAmbient": "Использовать собственную идентичность AWS этой панели управления (переменные окружения, общий конфиг или профиль экземпляра EC2) вместо сохранённого ключа",
     "storedReplace": "Учётные данные уже сохранены. Вставьте новые, чтобы заменить их.",
     "neverEchoed": "После сохранения больше не показываются.",
-    "azureFederation": "Предпочитаете федерацию идентичности рабочих нагрузок долгоживущему секрету клиента? Используйте ключ «federated_token_file», см.",
     "azureFederationLink": "Федерация идентичности рабочих нагрузок Azure",
     "saved": "Учётные данные {{provider}} сохранены.",
     "saving": "Сохранение...",
@@ -2661,8 +2645,7 @@
     "loadErrorTitle": "Не удалось загрузить места назначения хранилища",
     "retry": "Повторить",
     "logArchiveTitle": "Архив логов для всех приложений",
-    "logArchiveBody": "Отправляет локальные логи узлов в место назначения по расписанию. Приложения со своей политикой (вкладка «Логи», «Архив» приложения) остаются отдельно.",
-    "buildCacheTitle": "Кэш сборок для всех приложений"
+    "logArchiveBody": "Отправляет локальные логи узлов в место назначения по расписанию. Приложения со своей политикой (вкладка «Логи», «Архив» приложения) остаются отдельно."
   },
   "doctorPage": {
     "title": "Доктор",
@@ -3187,7 +3170,6 @@
         }
       },
       "callbackLabel": "URL обратного вызова",
-      "callbackCopy": "Копировать",
       "callbackCopied": "Скопировано",
       "instanceHelpAzure": "Адрес вашей организации, например https://dev.azure.com/ORG.",
       "tokenHelpAzure": "User settings, Personal access tokens, с областью Code (read and write). Токен больше не показывается."

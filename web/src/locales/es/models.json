@@ -89,10 +89,7 @@
       "engine": "Ollama",
       "placement": "Este host",
       "status": "Listo",
-      "gpuName": "GPU NVIDIA",
       "vram": "24 GiB de VRAM",
-      "gpuLabel": "Nodo con GPU",
-      "modelLabel": "Modelo",
       "cacheLabel": "Pesos en caché"
     }
   },

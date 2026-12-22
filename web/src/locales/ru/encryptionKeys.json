@@ -22,8 +22,7 @@
     "current": "Актуален",
     "rotate": "Обновить ключ",
     "rotateAll": "Обновить все ключи",
-    "neverRotated": "Создан {{date}}",
-    "rotatedOn": "Обновлён {{date}}"
+    "neverRotated": "Создан {{date}}"
   },
   "lastRun": {
     "title": "Последний запуск обновления всех ключей",

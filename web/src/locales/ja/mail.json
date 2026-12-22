@@ -143,8 +143,6 @@
       "add": "アドレスを追加",
       "addPlaceholder": "name@example.com",
       "remove": "削除",
-      "reasonAdmin": "管理者が追加",
-      "reasonUnsub": "メッセージから配信解除",
       "added": "アドレスを配信停止リストに追加しました。"
     }
   },

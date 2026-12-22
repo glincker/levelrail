@@ -56,28 +56,19 @@
     "templateLabel": "Vorlage",
     "paramLabel": "{{name}}",
     "paramPlaceholder": "z. B. env_dev",
-    "effectTitle": "Was diese Richtlinie bewirkt",
-    "effectLine": "{{effect}} {{actions}} auf {{resources}}",
     "allow": "Erlauben",
     "deny": "Verweigern",
     "previewTitle": "Richtliniendokument",
     "attachTitle": "Zuweisen an",
-    "attachNone": "Vorerst keine",
     "attachUser": "Einen Benutzer",
     "attachToken": "Ein Token",
-    "attachIdLabel": "Benutzer- oder Token-ID",
-    "attachIdRequired": "Geben Sie die ID ein, der die Richtlinie zugewiesen werden soll, oder wählen Sie Vorerst keine.",
-    "paramRequired": "{{name}} ist erforderlich.",
     "apply": "Richtlinie erstellen",
     "applying": "Wird erstellt.",
-    "cancel": "Abbrechen",
-    "toastCreated": "Richtlinie \"{{name}}\" erstellt.",
-    "toastCreatedAttached": "Richtlinie \"{{name}}\" erstellt und zugewiesen."
+    "cancel": "Abbrechen"
   },
   "aiControl": {
     "title": "KI-Steuerung",
     "description": "Legen Sie fest, was Agenten und der integrierte Assistent auf dieser Instanz tun dürfen. Der Server prüft dies bei jeder Anfrage, unabhängig davon, was das Token erlaubt.",
-    "navDescription": "Schalten Sie den Agentenzugriff aus, auf nur lesend oder ein, und begrenzen Sie ihn auf ausgewählte Umgebungen.",
     "modeLabel": "Agentenzugriff",
     "modes": {
       "off": {
@@ -231,7 +222,6 @@
     "enabledToast": "Firewall ist eingeschaltet",
     "disabledToast": "Firewall ist ausgeschaltet",
     "failedToast": "Firewall konnte nicht geändert werden",
-    "missingHelp": "Installieren Sie ufw auf diesem Server, um die Firewall von hier aus zu verwalten, oder nutzen Sie die Firewall Ihres Cloud-Anbieters.",
     "sshNote": "SSH läuft auf einem anderen Port? Setzen Sie APP_FIREWALL_SSH_PORTS auf der Steuerungsebene, bevor Sie dies einschalten.",
     "published": "Veröffentlichte Ports",
     "allowed": "Erlaubt",
@@ -1960,10 +1950,8 @@
       "uploading": "Uploading photo",
       "hint": "PNG or JPEG, up to {{max}} KB.",
       "tip": "Photo rules",
-      "tipBody": "Your photo shows next to your name for other members. With Gravatar on in Preferences and an admin allowing it, the server uses your Gravatar when you have no photo.",
       "change": "Change profile photo",
-      "gravatarOn": "Use Gravatar",
-      "gravatarOff": "Stop using Gravatar"
+      "gravatarOn": "Use Gravatar"
     }
   },
   "apiExplorerPage": {
@@ -2223,10 +2211,8 @@
     "members": "Mitglieder",
     "viewMembers": "Mitglieder ansehen",
     "projects": "Projekte",
-    "viewProjects": "Projekte ansehen",
     "environments": "Umgebungen",
     "pendingInvites": "Offene Einladungen",
-    "viewInvites": "Einladungen verwalten",
     "workloads": "Apps und Datenbanken",
     "apps": "Apps",
     "databases": "Datenbanken",
@@ -2441,7 +2427,6 @@
     "sheetDescription": "Sie dienen nur dazu, Server über die Seite Knoten zu erstellen und zu prüfen. Der laufende Betrieb berührt Ihr Cloud-Konto nie.",
     "apiToken": "API-Token",
     "azureCredential": "Dienstprinzipal (JSON)",
-    "gcpCredential": "Dienstkontoschlüssel (JSON)",
     "accessKeyId": "Zugriffsschlüssel-ID",
     "secretAccessKey": "Geheimer Zugriffsschlüssel",
     "sessionToken": "Sitzungstoken (optional)",
@@ -2451,7 +2436,6 @@
     "useAmbient": "Die eigene AWS-Identität dieser Steuerungsebene nutzen (Umgebungsvariablen, gemeinsame Konfiguration oder ein EC2-Instanzprofil) statt eines gespeicherten Schlüssels",
     "storedReplace": "Es sind bereits Zugangsdaten gespeichert. Fügen Sie neue ein, um sie zu ersetzen.",
     "neverEchoed": "Nach dem Speichern wird es nie wieder angezeigt.",
-    "azureFederation": "Sie bevorzugen Workload-Identity-Föderation statt eines langlebigen Client-Secrets? Verwenden Sie stattdessen einen Schlüssel \"federated_token_file\", siehe",
     "azureFederationLink": "Azure-Workload-Identity-Föderation",
     "saved": "Zugangsdaten für {{provider}} gespeichert.",
     "saving": "Wird gespeichert...",
@@ -2579,8 +2563,7 @@
     "loadErrorTitle": "Speicherziele konnten nicht geladen werden",
     "retry": "Erneut versuchen",
     "logArchiveTitle": "Log-Archiv für alle Apps",
-    "logArchiveBody": "Schickt Logs der Knoten nach Zeitplan an ein Ziel. Apps mit eigener Richtlinie (App-Logs, Tab Archiv) bleiben getrennt.",
-    "buildCacheTitle": "Build-Cache für alle Apps"
+    "logArchiveBody": "Schickt Logs der Knoten nach Zeitplan an ein Ziel. Apps mit eigener Richtlinie (App-Logs, Tab Archiv) bleiben getrennt."
   },
   "doctorPage": {
     "title": "Doctor",
@@ -3089,7 +3072,6 @@
         }
       },
       "callbackLabel": "Callback-URL",
-      "callbackCopy": "Kopieren",
       "callbackCopied": "Kopiert",
       "instanceHelpAzure": "Die Adresse Ihrer Organisation, zum Beispiel https://dev.azure.com/ORG.",
       "tokenHelpAzure": "Benutzereinstellungen, Persönliche Zugriffstoken, mit dem Umfang Code (Lesen und Schreiben). Das Token wird nie wieder angezeigt."

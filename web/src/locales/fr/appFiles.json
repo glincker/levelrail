@@ -7,7 +7,6 @@
   "edit": "Modifier {{path}}",
   "delete": "Supprimer {{path}}",
   "redacted": "Masqué",
-  "secretBadge": "Secret",
   "size": "{{count}} octets",
   "loadError": "Impossible de charger les fichiers.",
   "dialog": {

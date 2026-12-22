@@ -54,7 +54,6 @@
     "fit": "适应视图",
     "resetLayout": "重置布局",
     "infra": "基础设施",
-    "zoomLevel": "缩放 {{percent}}%",
     "hidden_other": "视图之外还有 {{count}} 个",
     "zoomBar": "缩放",
     "zoomReset": "将缩放重置为 100%",

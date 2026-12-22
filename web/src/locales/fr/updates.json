@@ -190,10 +190,7 @@
       "changed": "Version modifiée"
     },
     "initiator": "Par {{who}} via {{method}}.",
-    "initiatorUnknown": "Initiateur inconnu. Rien n'a enregistré qui a changé la version (aucune note d'installation n'a été laissée).",
     "initiatorUnknownShort": "un opérateur",
-    "methodUnknown": "une méthode non enregistrée",
-    "schemaDelta": "Schéma de base de données {{before}} vers {{after}}",
     "schemaUnknown": "Changement de schéma de base de données non enregistré",
     "schemaMoved": "Le schéma de base de données a changé. Revenir à la version précédente nécessite une restauration de la base de données, ce qui fait perdre les données écrites depuis.",
     "backup": "Sauvegarde : {{name}}",
@@ -261,8 +258,6 @@
     "notesMissing": "Les notes de version n'ont pas pu être récupérées, les changements majeurs ne peuvent donc pas être vérifiés d'ici. Lisez-les d'abord, puis exécutez la commande hôte indiquée ci-dessous.",
     "breakingTitle": "Changements majeurs entre ces versions",
     "noBreaking": "Aucun changement majeur n'est déclaré entre ces versions.",
-    "ackRequired": "Prenez acte pour continuer",
-    "ackFirst": "Prenez acte de chaque changement majeur pour activer la mise à niveau.",
     "safety": "Un snapshot de la base de données et le programme actuel sont d'abord conservés. Une mauvaise version est annulée automatiquement. Les données écrites dans le control plane pendant la fenêtre de santé d'une mise à niveau en échec ne sont pas conservées.",
     "apply": "Mettre à niveau vers {{version}}",
     "starting": "Démarrage...",
@@ -371,7 +366,6 @@
     "blockedTitle_other": "{{count}} vérifications nécessitent votre attention avant de pouvoir mettre à niveau",
     "blockedTitle_many": "{{count}} vérifications nécessitent votre attention avant de pouvoir mettre à niveau",
     "waitingTitle": "En attente de la fin de la publication de la version",
-    "schemaBlockedTitle": "{{version}} n'est pas proposée : elle est plus ancienne que votre base de données",
     "hero": {
       "aheadTitle": "Vous exécutez un build de développement",
       "aheadBody": "Vous exécutez un build de développement (schéma {{schema}}). La dernière version, {{latest}}, est plus ancienne que vos données, il n'y a donc rien vers quoi mettre à niveau. La prochaine version incluant votre format de données sera proposée automatiquement.",
@@ -484,14 +478,12 @@
     "minAgeLabel": "Âge minimal de la version (jours)",
     "minAgeHelp": "Attendez ce nombre de jours après la publication d'une version, pour que d'autres détectent d'abord les régressions précoces.",
     "notifyLabel": "Notifier",
-    "notifyNone": "Aucun canal de notification pour l'instant. Les alertes vont à tous les canaux activés dès que vous en ajoutez un.",
     "notifyHelp": "Où vont les avis de mises à niveau planifiées, retenues et en échec. Sans sélection, tous les canaux activés sont utilisés.",
     "pauseLabel": "Mettre en pause les mises à niveau automatiques",
     "nextWindow": "Prochaine fenêtre : {{time}} ({{timezone}}).",
     "decision": "Dernière décision pour {{version}} : {{decision}}",
     "save": "Enregistrer",
-    "saved": "Politique de mise à niveau automatique enregistrée.",
-    "edgeUnavailable": "Les mises à niveau automatiques ne sont pas disponibles sur le canal edge. Les builds edge sont des images de conteneur, pas des binaires de version signés. Passez à bêta ou stable pour les utiliser."
+    "saved": "Politique de mise à niveau automatique enregistrée."
   },
   "channels": {
     "label": "Canal",
@@ -518,9 +510,7 @@
     "edgeHostBinary": "Edge est un canal d'images de conteneur. Ce control plane s'exécute comme un binaire d'hôte, il ne peut donc pas suivre edge.",
     "none": "Aucune version publiée pour l'instant.",
     "viewRelease": "Voir la version",
-    "viewCommit": "Voir le commit",
-    "image": "Image : {{image}}",
-    "channelLine": "Canal : {{channel}}"
+    "image": "Image : {{image}}"
   },
   "edge": {
     "title": "Edge est une image de conteneur",
@@ -539,8 +529,7 @@
     "description": "Version actuelle, canal de versions et versions disponibles.",
     "errorTitle": "Impossible de charger les paramètres de mise à jour",
     "errorBody": "La page des mises à jour n'a pas pu se charger : {{message}}. Votre serveur continue de fonctionner. Réessayez dans un instant.",
-    "retry": "Réessayer",
-    "sourceNote": "Comparé aux versions publiées sur GitHub."
+    "retry": "Réessayer"
   },
   "status": {
     "state": {
@@ -571,7 +560,6 @@
     "versionLabel": "Version",
     "releasedLabel": "Publiée",
     "releasedUnknown": "Date non publiée",
-    "notesToggle": "Notes de version",
     "notesEmpty": "Les notes de version ne sont pas encore disponibles.",
     "safetyTitle": "Ce qui se passe",
     "migrations": {
@@ -601,7 +589,6 @@
   },
   "settings": {
     "channelDescription": "Quel flux de versions ce serveur suit.",
-    "channelActive": "Canal enregistré",
     "backgroundTitle": "Vérifications en arrière-plan",
     "backgroundDescription": "Recherche de nouvelles versions selon un calendrier et affichage d'un avis.",
     "backgroundLabel": "Rechercher des mises à jour en arrière-plan",
@@ -710,10 +697,7 @@
     "title": "Mises à jour automatiques",
     "safety": "La somme de contrôle, la signature, la sauvegarde et le rollback s'exécutent avant et après chaque mise à jour. Un health check en échec déclenche automatiquement un rollback.",
     "state": "Mises à jour automatiques",
-    "stateOn": "Activées",
     "stateOff": "Désactivées",
-    "statePaused": "En pause jusqu'au {{date}}",
-    "defaultApplied": "Activées par défaut pour cette installation.",
     "modeLabel": "Mode",
     "mode": {
       "off": "Désactivées",
@@ -723,7 +707,6 @@
     "window": "Fenêtre (cron)",
     "windowMinutes": "Durée (min)",
     "pause": "Pause (jours)",
-    "pauseHelp": "0 reprend",
     "health": "Fenêtre de santé (s)",
     "channel": "Canal",
     "save": "Enregistrer",

@@ -142,7 +142,6 @@
     "services": "Dienste: {{services}}",
     "elevatedWarning": "Diese Vorlage verlangt erhöhten Zugriff auf den Host. Levelrail gewährt ihn nie automatisch.",
     "acknowledge": "Ich verstehe und akzeptiere den oben aufgeführten erhöhten Zugriff",
-    "acknowledgeRequired": "Bestätigen Sie den erhöhten Zugriff, um zu deployen.",
     "finding": {
       "privileged": "Läuft im privilegierten Modus, was dem Container nahezu Root-Zugriff auf den Host gibt",
       "docker_socket": "Bindet den Docker-Socket ein, was Root auf dem Host entspricht",

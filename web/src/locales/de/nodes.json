@@ -1051,7 +1051,6 @@
     },
     "tierFor": "Stufe von {{name}}",
     "activeBuilds": "{{active}} im Build",
-    "slotsTotal": "{{total}} Slots",
     "avg": "Ø {{value}}",
     "load": "{{used}} von {{total}} Build-Slots belegt",
     "status": {
@@ -1446,7 +1445,6 @@
       "title": "SSH-Verbindung wird aufgebaut",
       "progressBody": "Das kann einige Minuten dauern: Verbindung aufbauen, den Remote-Host erkennen, bei Bedarf Docker installieren und dann bei dieser Control Plane registrieren.",
       "done": "Fertig",
-      "viewServer": "Server anzeigen",
       "tryAgain": "Erneut versuchen",
       "closeKeepsProvisioning": "Schließen (Bereitstellung läuft weiter)",
       "connectTitle": "Über SSH verbinden",

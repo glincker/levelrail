@@ -48,7 +48,6 @@
       "disabled": "Disabled",
       "expired": "Expired"
     },
-    "connectionLimit": "limit {{count}}",
     "unlimited": "no limit",
     "never": "Never",
     "protectedNote": "Platform role, cannot be changed here",

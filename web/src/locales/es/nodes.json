@@ -1051,7 +1051,6 @@
     },
     "tierFor": "Nivel de {{name}}",
     "activeBuilds": "{{active}} compilando",
-    "slotsTotal": "{{total}} ranuras",
     "avg": "media {{value}}",
     "load": "{{used}} de {{total}} ranuras de compilación en uso",
     "status": {
@@ -1447,7 +1446,6 @@
       "title": "Conectando por SSH",
       "progressBody": "Puede tardar unos minutos: conectar, detectar el host remoto, instalar Docker si hace falta y después registrarlo en este plano de control.",
       "done": "Listo",
-      "viewServer": "Ver servidor",
       "tryAgain": "Intentar de nuevo",
       "closeKeepsProvisioning": "Cerrar (la creación continúa)",
       "connectTitle": "Conectar por SSH",

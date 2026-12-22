@@ -79,7 +79,6 @@
     "dropped": "破棄",
     "queued": "待機中",
     "lastError": "最後のエラー",
-    "lastErrorAt": "{{time}}",
     "signingKey": "Signing key fingerprint",
     "keyId": "Key id {{id}}"
   },

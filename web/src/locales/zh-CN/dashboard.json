@@ -174,13 +174,8 @@
   "strip": {
     "unchecked": "无法完成全部检查,状态未知",
     "nodeOffline_other": "{{count}} 个节点离线:{{names}}",
-    "nodeOfflineSince": "自",
-    "nodeOfflineCount_one": "{{count}} 个节点离线",
-    "nodeOfflineCount_other": "{{count}} 个节点离线",
-    "nodeOfflineMore": "+{{count}}",
     "nodeOfflineMoreLabel_one": "另有 {{count}} 个离线节点,打开节点",
     "nodeOfflineMoreLabel_other": "另有 {{count}} 个离线节点,打开节点",
-    "nodeOfflineView": "查看节点",
     "ok_other": "全部 {{count}} 个应用健康",
     "issues_other": "{{count}} 项需要处理",
     "causes_other": "{{count}} 个问题,源自 {{causes}} 个根本原因",

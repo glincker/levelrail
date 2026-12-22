@@ -80,7 +80,6 @@
     "dropped": "Dropped",
     "queued": "Queued",
     "lastError": "Last error",
-    "lastErrorAt": "at {{time}}",
     "signingKey": "Signing key fingerprint",
     "keyId": "Key id {{id}}"
   },

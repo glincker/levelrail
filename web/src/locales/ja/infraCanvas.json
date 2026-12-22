@@ -54,7 +54,6 @@
     "fit": "全体を表示",
     "resetLayout": "レイアウトをリセット",
     "infra": "インフラ",
-    "zoomLevel": "ズーム {{percent}}パーセント",
     "hidden_other": "画面外にさらに{{count}}件",
     "zoomBar": "ズーム",
     "zoomReset": "ズームを100%に戻す",

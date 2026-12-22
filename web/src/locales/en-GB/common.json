@@ -17,11 +17,6 @@
     "maximize": "Maximise dock",
     "sheetHandle": "Drag down to minimise"
   },
-  "foundation": {
-    "signIn": {
-      "ssoRouted": "Your organisation signs in through {{provider}}."
-    }
-  },
   "cancelSuperseded": {
     "infoBody": "Only deploys still waiting in the queue are replaced, and only by a newer one for the same branch. A deploy that already started building is never cancelled automatically."
   },

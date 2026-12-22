@@ -49,8 +49,7 @@
     "previewApp": "{{name}}, image {{image}}, port {{port}}, {{env}} env vars, {{secrets}} secrets, {{volumes}} volumes",
     "previewDomains": "Domains: {{domains}}",
     "previewDatabase": "{{name}}, {{engine}} {{version}}, created empty",
-    "dropped": "Not carried over: {{keys}}",
-    "unselectable": "This item can't be imported here"
+    "dropped": "Not carried over: {{keys}}"
   },
   "fix": {
     "title": "Fix",
@@ -102,7 +101,6 @@
     "checkingDns": "Checking",
     "dnsResult": "DNS check: {{verdict}}",
     "confirm": "Confirm anyway",
-    "stepNote": "Note (optional)",
     "undoAgent": "Undo agent verification"
   },
   "steps": {

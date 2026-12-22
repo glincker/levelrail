@@ -13,8 +13,7 @@
       "username": "Benutzername",
       "from": "Absenderadresse",
       "password": "Passwort",
-      "passwordSet": "Ein Passwort ist bereits konfiguriert. Lassen Sie das Feld leer, um es beizubehalten.",
-      "passwordUnset": "Noch kein Passwort festgelegt."
+      "passwordSet": "Ein Passwort ist bereits konfiguriert. Lassen Sie das Feld leer, um es beizubehalten."
     },
     "ses": {
       "label": "AWS SES",
@@ -28,9 +27,7 @@
     "resend": {
       "label": "Resend",
       "from": "Absenderadresse",
-      "apiKey": "API-Schlüssel",
-      "apiKeySet": "Ein API-Schlüssel ist bereits konfiguriert. Lassen Sie das Feld leer, um ihn beizubehalten.",
-      "apiKeyUnset": "Noch kein API-Schlüssel festgelegt."
+      "apiKey": "API-Schlüssel"
     },
     "save": "Speichern",
     "saving": "Wird gespeichert...",
@@ -49,8 +46,7 @@
     "wizard": {
       "intro": "Passwort-Zurücksetzungen und Alarm-E-Mails werden über einen SMTP-Server versendet. Geben Sie Ihren Server ein, speichern Sie und senden Sie eine Test-E-Mail an ein echtes Postfach, bevor Sie fortfahren.",
       "configured": "Gespeichertes Backend: {{backend}}.",
-      "others": "Nutzen Sie stattdessen AWS SES oder Resend?",
-      "othersLink": "Öffnen Sie die vollständigen E-Mail-Einstellungen."
+      "others": "Nutzen Sie stattdessen AWS SES oder Resend?"
     }
   },
   "emailPage": {
@@ -423,7 +419,6 @@
   "emailTest": {
     "title": "Zustellungsprüfung",
     "description": "Senden Sie eine echte Nachricht über nur einen Anbieter (ohne Ausweichweg) und prüfen Sie dann, ob die Absenderdomain SPF, DKIM und DMARC veröffentlicht.",
-    "noProviders": "Fügen Sie oben einen Anbieter hinzu, um eine Test-E-Mail zu senden und seine Domain zu prüfen.",
     "provider": "Senden über",
     "to": "Senden an",
     "domainFor": "Domain für {{name}}"

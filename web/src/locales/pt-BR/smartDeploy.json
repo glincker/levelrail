@@ -20,7 +20,6 @@
     "redeploy": "Refazer deploy",
     "branch": "Branch",
     "branchOther": "Não é a branch conectada. Os deploys por push continuam seguindo {{branch}}.",
-    "byAuthor": "{{author}}, {{age}}",
     "noMessage": "Sem mensagem de commit",
     "refresh": "Atualizar commits",
     "noCommits": "Esta branch ainda não tem commits.",

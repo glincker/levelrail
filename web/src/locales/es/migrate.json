@@ -49,8 +49,7 @@
     "previewApp": "{{name}}, imagen {{image}}, puerto {{port}}, {{env}} variables de entorno, {{secrets}} secretos, {{volumes}} volúmenes",
     "previewDomains": "Dominios: {{domains}}",
     "previewDatabase": "{{name}}, {{engine}} {{version}}, se crea vacía",
-    "dropped": "No se trasladan: {{keys}}",
-    "unselectable": "Este elemento no se puede importar aquí"
+    "dropped": "No se trasladan: {{keys}}"
   },
   "fix": {
     "title": "Corregir",
@@ -102,7 +101,6 @@
     "checkingDns": "Comprobando",
     "dnsResult": "Comprobación de DNS: {{verdict}}",
     "confirm": "Confirmar de todos modos",
-    "stepNote": "Nota (opcional)",
     "undoAgent": "Deshacer la verificación del agente"
   },
   "steps": {

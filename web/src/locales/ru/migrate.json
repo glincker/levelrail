@@ -49,8 +49,7 @@
     "previewApp": "{{name}}, образ {{image}}, порт {{port}}, переменных окружения: {{env}}, секретов: {{secrets}}, томов: {{volumes}}",
     "previewDomains": "Домены: {{domains}}",
     "previewDatabase": "{{name}}, {{engine}} {{version}}, создаётся пустой",
-    "dropped": "Не переносится: {{keys}}",
-    "unselectable": "Этот элемент нельзя импортировать здесь"
+    "dropped": "Не переносится: {{keys}}"
   },
   "fix": {
     "title": "Исправить",
@@ -102,7 +101,6 @@
     "checkingDns": "Проверяем",
     "dnsResult": "Проверка DNS: {{verdict}}",
     "confirm": "Подтвердить всё равно",
-    "stepNote": "Заметка (необязательно)",
     "undoAgent": "Отменить проверку агентом"
   },
   "steps": {

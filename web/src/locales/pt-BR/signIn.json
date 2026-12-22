@@ -18,7 +18,6 @@
     "where": "Encontre-o no banner de qualquer painel em que você já esteja conectado, com {{cli}}, ou no seu e-mail.",
     "expiresIn": "O código expira em {{time}}",
     "expiredHint": "Este código expirou. Envie um novo para continuar.",
-    "wrongFormat": "Digite o código completo do seu painel ou e-mail. Espaços e hifens não atrapalham.",
     "noCodeHint": "Sem código? Os códigos podem estar desativados em algumas contas. Use sua senha, seu terminal ou \"Ficou sem acesso?\""
   },
   "approval": {

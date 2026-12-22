@@ -93,8 +93,7 @@
     "portMapping": "{{host}} → {{container}}"
   },
   "wizard": {
-    "ownDomainTitle": "または独自のドメインを使う",
-    "sslipReady": "無料のホスト名で、HTTPSの準備ができました。このまま続けることも、独自のドメインを設定することもできます。"
+    "ownDomainTitle": "または独自のドメインを使う"
   },
   "certBadge": {
     "type": {
@@ -116,12 +115,8 @@
   "certTable": {
     "internalBadge": "内部CA",
     "internalHint": "このサーバー自身の短期間有効なCAによって署名され、自動で更新されます。HTTPSを有効にするまで、ブラウザーには警告が表示されます。",
-    "internalRenews": "自動で更新されます",
-    "acmeBadge": "Let's Encrypt",
     "custom": "カスタム",
     "proxyBadge": "お使いのプロキシ",
-    "proxyRenews": "お使いのプロキシが管理し、自動で更新されます。",
-    "proxyUnknown": "お使いのプロキシが管理しています。まだ確認できていません。プロキシのページでルートを確認してください。",
     "proxyLink": "プロキシのページを開く",
     "getTrusted": "信頼される証明書を取得",
     "useOwn": "独自の証明書を使う",

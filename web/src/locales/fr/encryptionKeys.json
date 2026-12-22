@@ -19,8 +19,7 @@
     "current": "À jour",
     "rotate": "Renouveler la clé",
     "rotateAll": "Renouveler toutes les clés",
-    "neverRotated": "Créée le {{date}}",
-    "rotatedOn": "Renouvelée le {{date}}"
+    "neverRotated": "Créée le {{date}}"
   },
   "lastRun": {
     "title": "Dernière exécution de renouvellement global",

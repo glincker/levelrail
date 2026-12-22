@@ -56,28 +56,19 @@
     "templateLabel": "Template",
     "paramLabel": "{{name}}",
     "paramPlaceholder": "e.g. env_dev",
-    "effectTitle": "What this policy does",
-    "effectLine": "{{effect}} {{actions}} on {{resources}}",
     "allow": "Allow",
     "deny": "Deny",
     "previewTitle": "Policy document",
     "attachTitle": "Attach to",
-    "attachNone": "Nothing yet",
     "attachUser": "A user",
     "attachToken": "A token",
-    "attachIdLabel": "User or token ID",
-    "attachIdRequired": "Enter the ID to attach to, or choose Nothing yet.",
-    "paramRequired": "{{name}} is required.",
     "apply": "Create policy",
     "applying": "Creating.",
-    "cancel": "Cancel",
-    "toastCreated": "Policy \"{{name}}\" created.",
-    "toastCreatedAttached": "Policy \"{{name}}\" created and attached."
+    "cancel": "Cancel"
   },
   "aiControl": {
     "title": "AI control",
     "description": "Decide what agents and the built-in assistant may do on this instance. The server enforces this on every request, whatever the token allows.",
-    "navDescription": "Turn agent access off, read-only or on, and limit it to chosen environments.",
     "modeLabel": "Agent access",
     "modes": {
       "off": {
@@ -231,7 +222,6 @@
     "enabledToast": "Firewall is on",
     "disabledToast": "Firewall is off",
     "failedToast": "Could not change the firewall",
-    "missingHelp": "Install ufw on this server to manage its firewall from here, or use your cloud provider's firewall.",
     "sshNote": "SSH is on a different port? Set APP_FIREWALL_SSH_PORTS on the control plane before turning this on.",
     "published": "Published ports",
     "allowed": "Allowed",
@@ -1960,10 +1950,8 @@
       "uploading": "Uploading photo",
       "hint": "PNG or JPEG, up to {{max}} KB.",
       "tip": "Photo rules",
-      "tipBody": "Your photo shows next to your name for other members. With Gravatar on in Preferences and an admin allowing it, the server uses your Gravatar when you have no photo.",
       "change": "Change profile photo",
-      "gravatarOn": "Use Gravatar",
-      "gravatarOff": "Stop using Gravatar"
+      "gravatarOn": "Use Gravatar"
     }
   },
   "apiExplorerPage": {
@@ -2223,10 +2211,8 @@
     "members": "Members",
     "viewMembers": "View members",
     "projects": "Projects",
-    "viewProjects": "View projects",
     "environments": "Environments",
     "pendingInvites": "Pending invites",
-    "viewInvites": "Manage invites",
     "workloads": "Apps and databases",
     "apps": "apps",
     "databases": "databases",
@@ -2441,7 +2427,6 @@
     "sheetDescription": "Used only to create and inspect servers from the Nodes page. Day to day operation never touches your cloud account.",
     "apiToken": "API token",
     "azureCredential": "Service principal (JSON)",
-    "gcpCredential": "Service account key (JSON)",
     "accessKeyId": "Access key ID",
     "secretAccessKey": "Secret access key",
     "sessionToken": "Session token (optional)",
@@ -2451,7 +2436,6 @@
     "useAmbient": "Use this control plane's own AWS identity (env vars, shared config, or an EC2 instance profile) instead of a stored key",
     "storedReplace": "A credential is already stored. Paste a new one to replace it.",
     "neverEchoed": "Never shown again once saved.",
-    "azureFederation": "Prefer workload identity federation over a long-lived client secret? Use a \"federated_token_file\" key instead, see",
     "azureFederationLink": "Azure workload identity federation",
     "saved": "{{provider}} credential saved.",
     "saving": "Saving...",
@@ -2579,8 +2563,7 @@
     "loadErrorTitle": "Storage destinations could not be loaded",
     "retry": "Retry",
     "logArchiveTitle": "Log archive for all apps",
-    "logArchiveBody": "Ships node-local logs to a destination on a schedule. Apps with their own policy (app Logs, Archive tab) are kept separate.",
-    "buildCacheTitle": "Build cache for all apps"
+    "logArchiveBody": "Ships node-local logs to a destination on a schedule. Apps with their own policy (app Logs, Archive tab) are kept separate."
   },
   "doctorPage": {
     "title": "Doctor",
@@ -3089,7 +3072,6 @@
         }
       },
       "callbackLabel": "Callback URL",
-      "callbackCopy": "Copy",
       "callbackCopied": "Copied",
       "instanceHelpAzure": "Your organization address, for example https://dev.azure.com/ORG.",
       "tokenHelpAzure": "User settings, Personal access tokens, with Code (read and write) scope. The token is never shown again."

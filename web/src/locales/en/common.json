@@ -67,7 +67,6 @@
     "rerunOf": "Retry of {{id}}",
     "rerunOfLabel": "Open the logs of {{id}}, the deploy this one re-ran",
     "current": "Current",
-    "rollbackBadge": "Rollback",
     "outcomeFailed": "Not serving",
     "rollBack": "Roll back",
     "selectToCompare": "Select to compare",
@@ -186,7 +185,6 @@
   },
   "logs": {
     "previousContainerEnded": "Previous container instance ended",
-    "copyLineAria": "Copy this log line",
     "copyLine": "Copy line",
     "copied": "Copied",
     "lineCopied": "Line copied",
@@ -368,7 +366,6 @@
     "restartConfirm": "Restart",
     "stopTitle": "Stop {{name}}?",
     "stopDescription": "The app stops serving traffic until you start it again.",
-    "stopConsequence": "Config, env and domains are kept.",
     "stopConfirm": "Stop",
     "rollbackTitle": "Roll back {{name}}?",
     "rollbackDescription": "Redeploys the previous release: {{image}}.",
@@ -940,9 +937,7 @@
     "signInTitle": "Sign in",
     "signInHint": "Enter your credentials to continue.",
     "setupTitle": "Set up the admin account",
-    "setupHint": "Create the first account for this instance. Registration is for the first account only.",
-    "signInTab": "Sign in",
-    "setupTab": "Set up admin account"
+    "setupHint": "Create the first account for this instance. Registration is for the first account only."
   },
   "localMode": {
     "title": "Running on this computer",
@@ -980,7 +975,6 @@
   },
   "foundation": {
     "signIn": {
-      "eyebrowSignIn": "Sign in",
       "eyebrowSetup": "First run",
       "titleSignIn": "Sign in",
       "titleSetup": "Set up the admin account",
@@ -1014,7 +1008,6 @@
       "ssoContinue": "Continue with SSO",
       "ssoCheck": "Continue",
       "ssoContinueWith": "Continue with SSO ({{name}})",
-      "ssoRouted": "Your organization signs in through {{provider}}.",
       "ssoNoRoute": "No single sign-on is set up for that email. Sign in with your password or another option."
     },
     "banner": {

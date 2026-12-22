@@ -28,8 +28,7 @@
     "noContainer": "没有容器，因此不涉及 CPU 或内存。这里主要关注存储和流量。",
     "score": "站点检查",
     "failing_other": "{{count}} 项检查未通过",
-    "warning_other": "{{count}} 个警告",
-    "allPassing": "所有检查均通过"
+    "warning_other": "{{count}} 个警告"
   },
   "health": {
     "summary": "健康概览",

@@ -15,8 +15,7 @@
     "body": "Verbinden Sie Cloudflare, Route53 oder Google Cloud DNS unter Domains, DNS-Anbieter und verwalten Sie dann Zonen und Einträge hier mit denselben Zugangsdaten.",
     "action": "Domains öffnen",
     "noZonesTitle": "Noch keine Zonen",
-    "noZonesBody": "Erstellen Sie eine Zone für eine Domain, die Ihnen gehört, und richten Sie dann Ihren Registrar auf ihre Nameserver.",
-    "noZonesAction": "Zone hinzufügen"
+    "noZonesBody": "Erstellen Sie eine Zone für eine Domain, die Ihnen gehört, und richten Sie dann Ihren Registrar auf ihre Nameserver."
   },
   "zones": {
     "col": {

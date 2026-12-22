@@ -7,9 +7,6 @@
       "canceled": "This deploy was cancelled before it changed anything."
     }
   },
-  "runActions": {
-    "cancelOff": "Only a running or queued deploy can be cancelled."
-  },
   "repair": {
     "title": "Fix-it repair",
     "intro": "Get typed fix proposals for this failed deploy. Nothing changes until you approve one.",

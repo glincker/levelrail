@@ -60,28 +60,19 @@
     "templateLabel": "Modelo",
     "paramLabel": "{{name}}",
     "paramPlaceholder": "ex.: env_dev",
-    "effectTitle": "O que esta política faz",
-    "effectLine": "{{effect}} {{actions}} em {{resources}}",
     "allow": "Permitir",
     "deny": "Negar",
     "previewTitle": "Documento da política",
     "attachTitle": "Anexar a",
-    "attachNone": "Nada por enquanto",
     "attachUser": "Um usuário",
     "attachToken": "Um token",
-    "attachIdLabel": "ID do usuário ou token",
-    "attachIdRequired": "Informe o ID ao qual anexar, ou escolha Nada por enquanto.",
-    "paramRequired": "{{name}} é obrigatório.",
     "apply": "Criar política",
     "applying": "Criando.",
-    "cancel": "Cancelar",
-    "toastCreated": "Política \"{{name}}\" criada.",
-    "toastCreatedAttached": "Política \"{{name}}\" criada e anexada."
+    "cancel": "Cancelar"
   },
   "aiControl": {
     "title": "Controle de IA",
     "description": "Decida o que os agents e o assistente integrado podem fazer nesta instância. O servidor aplica isto em toda requisição, seja qual for a permissão do token.",
-    "navDescription": "Desative o acesso de agents, deixe somente leitura ou ative, e limite a ambientes escolhidos.",
     "modeLabel": "Acesso de agents",
     "modes": {
       "off": {
@@ -239,7 +230,6 @@
     "enabledToast": "O firewall está ativo",
     "disabledToast": "O firewall está inativo",
     "failedToast": "Não foi possível alterar o firewall",
-    "missingHelp": "Instale o ufw neste servidor para gerenciar o firewall daqui, ou use o firewall do seu provedor de nuvem.",
     "sshNote": "O SSH está em outra porta? Defina APP_FIREWALL_SSH_PORTS no control plane antes de ativar.",
     "published": "Portas publicadas",
     "allowed": "Permitida",
@@ -1993,10 +1983,8 @@
       "uploading": "Uploading photo",
       "hint": "PNG or JPEG, up to {{max}} KB.",
       "tip": "Photo rules",
-      "tipBody": "Your photo shows next to your name for other members. With Gravatar on in Preferences and an admin allowing it, the server uses your Gravatar when you have no photo.",
       "change": "Change profile photo",
-      "gravatarOn": "Use Gravatar",
-      "gravatarOff": "Stop using Gravatar"
+      "gravatarOn": "Use Gravatar"
     }
   },
   "apiExplorerPage": {
@@ -2257,10 +2245,8 @@
     "members": "Membros",
     "viewMembers": "Ver membros",
     "projects": "Projetos",
-    "viewProjects": "Ver projetos",
     "environments": "Ambientes",
     "pendingInvites": "Convites pendentes",
-    "viewInvites": "Gerenciar convites",
     "workloads": "Apps e bancos de dados",
     "apps": "apps",
     "databases": "bancos de dados",
@@ -2476,7 +2462,6 @@
     "sheetDescription": "Usadas apenas para criar e inspecionar servidores pela página Nodes. A operação do dia a dia nunca toca sua conta de nuvem.",
     "apiToken": "Token de API",
     "azureCredential": "Service principal (JSON)",
-    "gcpCredential": "Chave de conta de serviço (JSON)",
     "accessKeyId": "ID da chave de acesso",
     "secretAccessKey": "Chave de acesso secreta",
     "sessionToken": "Token de sessão (opcional)",
@@ -2486,7 +2471,6 @@
     "useAmbient": "Usar a própria identidade AWS deste control plane (variáveis de ambiente, configuração compartilhada ou um instance profile do EC2) em vez de uma chave armazenada",
     "storedReplace": "Já existe uma credencial armazenada. Cole uma nova para substituí-la.",
     "neverEchoed": "Nunca mostrada novamente depois de salva.",
-    "azureFederation": "Prefere federação de identidade de workload a um segredo de cliente de longa duração? Use uma chave \"federated_token_file\", veja",
     "azureFederationLink": "Federação de identidade de workload do Azure",
     "saved": "Credencial de {{provider}} salva.",
     "saving": "Salvando...",
@@ -2614,8 +2598,7 @@
     "loadErrorTitle": "Não foi possível carregar os destinos de armazenamento",
     "retry": "Tentar novamente",
     "logArchiveTitle": "Arquivo de logs de todos os apps",
-    "logArchiveBody": "Envia logs locais do node para um destino em um agendamento. Apps com política própria (aba Logs, Arquivo do app) são mantidos separados.",
-    "buildCacheTitle": "Cache de build de todos os apps"
+    "logArchiveBody": "Envia logs locais do node para um destino em um agendamento. Apps com política própria (aba Logs, Arquivo do app) são mantidos separados."
   },
   "doctorPage": {
     "title": "Doctor",
@@ -3132,7 +3115,6 @@
         }
       },
       "callbackLabel": "URL de callback",
-      "callbackCopy": "Copiar",
       "callbackCopied": "Copiado",
       "instanceHelpAzure": "O endereço da sua organização, por exemplo https://dev.azure.com/ORG.",
       "tokenHelpAzure": "User settings, Personal access tokens, com escopo Code (read and write). O token nunca é mostrado novamente."

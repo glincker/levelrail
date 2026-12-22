@@ -417,7 +417,6 @@
   "runActions": {
     "cancel": "Annuler le build",
     "cancelWhy": "Arrête le build en cours.",
-    "cancelOff": "Seul un déploiement en cours ou en file peut être annulé.",
     "redeploy": "Redéployer",
     "retry": "Réessayer",
     "redeployWhy": "Lance un nouveau déploiement de cette image.",

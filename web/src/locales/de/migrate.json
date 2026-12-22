@@ -49,8 +49,7 @@
     "previewApp": "{{name}}, Image {{image}}, Port {{port}}, {{env}} Umgebungsvariablen, {{secrets}} Secrets, {{volumes}} Volumes",
     "previewDomains": "Domains: {{domains}}",
     "previewDatabase": "{{name}}, {{engine}} {{version}}, leer erstellt",
-    "dropped": "Nicht übernommen: {{keys}}",
-    "unselectable": "Dieser Eintrag kann hier nicht importiert werden"
+    "dropped": "Nicht übernommen: {{keys}}"
   },
   "fix": {
     "title": "Beheben",
@@ -102,7 +101,6 @@
     "checkingDns": "Wird geprüft",
     "dnsResult": "DNS-Prüfung: {{verdict}}",
     "confirm": "Trotzdem bestätigen",
-    "stepNote": "Notiz (optional)",
     "undoAgent": "Agent-Verifizierung rückgängig machen"
   },
   "steps": {

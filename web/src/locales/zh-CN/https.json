@@ -93,8 +93,7 @@
     "portMapping": "{{host}} → {{container}}"
   },
   "wizard": {
-    "ownDomainTitle": "或使用你自己的域名",
-    "sslipReady": "免费主机名上的 HTTPS 已就绪。你可以继续，也可以同时设置你自己的域名。"
+    "ownDomainTitle": "或使用你自己的域名"
   },
   "certBadge": {
     "type": {
@@ -116,12 +115,8 @@
   "certTable": {
     "internalBadge": "内部 CA",
     "internalHint": "由此服务器自己的短期 CA 签发并自动续期。在你启用 HTTPS 之前，浏览器会显示警告。",
-    "internalRenews": "自动续期",
-    "acmeBadge": "Let's Encrypt",
     "custom": "自定义",
     "proxyBadge": "你的代理",
-    "proxyRenews": "由你的代理管理，自动续期。",
-    "proxyUnknown": "由你的代理管理。尚未看到：请在代理页面验证路由。",
     "proxyLink": "打开代理页面",
     "getTrusted": "获取受信任的证书",
     "useOwn": "使用我自己的证书",

@@ -126,7 +126,6 @@
     "rollbackConfirm": "Fazer rollback",
     "rollbackPending": "Fazendo rollback",
     "rollbackToast": "Rollback iniciado.",
-    "rollbackError": "Não foi possível fazer o rollback.",
     "noTarget": "Ainda não há uma versão anterior retida para o rollback."
   },
   "targets": {

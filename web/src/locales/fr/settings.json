@@ -56,28 +56,19 @@
     "templateLabel": "Modèle",
     "paramLabel": "{{name}}",
     "paramPlaceholder": "ex. env_dev",
-    "effectTitle": "Effet de cette politique",
-    "effectLine": "{{effect}} {{actions}} sur {{resources}}",
     "allow": "Autoriser",
     "deny": "Refuser",
     "previewTitle": "Document de politique",
     "attachTitle": "Attacher à",
-    "attachNone": "Rien pour l'instant",
     "attachUser": "Un utilisateur",
     "attachToken": "Un jeton",
-    "attachIdLabel": "ID de l'utilisateur ou du jeton",
-    "attachIdRequired": "Saisissez l'ID à laquelle attacher la politique, ou choisissez Rien pour l'instant.",
-    "paramRequired": "{{name}} est obligatoire.",
     "apply": "Créer la politique",
     "applying": "Création...",
-    "cancel": "Annuler",
-    "toastCreated": "Politique « {{name}} » créée.",
-    "toastCreatedAttached": "Politique « {{name}} » créée et attachée."
+    "cancel": "Annuler"
   },
   "aiControl": {
     "title": "Contrôle de l'IA",
     "description": "Décidez de ce que les agents et l'assistant intégré peuvent faire sur cette instance. Le serveur applique ce choix à chaque requête, quelles que soient les permissions du jeton.",
-    "navDescription": "Désactivez l'accès des agents, passez-le en lecture seule ou activez-le, et limitez-le à certains environnements.",
     "modeLabel": "Accès des agents",
     "modes": {
       "off": {
@@ -231,7 +222,6 @@
     "enabledToast": "Le pare-feu est activé",
     "disabledToast": "Le pare-feu est désactivé",
     "failedToast": "Impossible de modifier le pare-feu",
-    "missingHelp": "Installez ufw sur ce serveur pour gérer son pare-feu depuis cette page, ou utilisez le pare-feu de votre fournisseur cloud.",
     "sshNote": "SSH utilise un autre port ? Définissez APP_FIREWALL_SSH_PORTS sur le plan de contrôle avant d'activer ce réglage.",
     "published": "Ports publiés",
     "allowed": "Autorisé",
@@ -1971,10 +1961,8 @@
       "uploading": "Uploading photo",
       "hint": "PNG or JPEG, up to {{max}} KB.",
       "tip": "Photo rules",
-      "tipBody": "Your photo shows next to your name for other members. With Gravatar on in Preferences and an admin allowing it, the server uses your Gravatar when you have no photo.",
       "change": "Change profile photo",
-      "gravatarOn": "Use Gravatar",
-      "gravatarOff": "Stop using Gravatar"
+      "gravatarOn": "Use Gravatar"
     }
   },
   "apiExplorerPage": {
@@ -2234,10 +2222,8 @@
     "members": "Membres",
     "viewMembers": "Voir les membres",
     "projects": "Projets",
-    "viewProjects": "Voir les projets",
     "environments": "Environnements",
     "pendingInvites": "Invitations en attente",
-    "viewInvites": "Gérer les invitations",
     "workloads": "Applications et bases de données",
     "apps": "applications",
     "databases": "bases de données",
@@ -2452,7 +2438,6 @@
     "sheetDescription": "Utilisés uniquement pour créer et inspecter des serveurs depuis la page Nœuds. L'exploitation au quotidien ne touche jamais à votre compte cloud.",
     "apiToken": "Jeton API",
     "azureCredential": "Principal de service (JSON)",
-    "gcpCredential": "Clé de compte de service (JSON)",
     "accessKeyId": "ID de clé d'accès",
     "secretAccessKey": "Clé d'accès secrète",
     "sessionToken": "Jeton de session (facultatif)",
@@ -2462,7 +2447,6 @@
     "useAmbient": "Utiliser l'identité AWS propre à ce plan de contrôle (variables d'environnement, configuration partagée ou profil d'instance EC2) au lieu d'une clé enregistrée",
     "storedReplace": "Un identifiant est déjà enregistré. Collez-en un nouveau pour le remplacer.",
     "neverEchoed": "Jamais réaffiché une fois enregistré.",
-    "azureFederation": "Vous préférez la fédération d'identité de charge de travail à un secret client de longue durée ? Utilisez plutôt une clé « federated_token_file », voir",
     "azureFederationLink": "Fédération d'identité de charge de travail Azure",
     "saved": "Identifiant {{provider}} enregistré.",
     "saving": "Enregistrement...",
@@ -2590,8 +2574,7 @@
     "loadErrorTitle": "Impossible de charger les destinations de stockage",
     "retry": "Réessayer",
     "logArchiveTitle": "Archive des journaux pour toutes les applications",
-    "logArchiveBody": "Envoie les journaux locaux au nœud vers une destination selon un calendrier. Les applications ayant leur propre politique (onglet Archive des journaux de l'application) restent séparées.",
-    "buildCacheTitle": "Cache de build pour toutes les applications"
+    "logArchiveBody": "Envoie les journaux locaux au nœud vers une destination selon un calendrier. Les applications ayant leur propre politique (onglet Archive des journaux de l'application) restent séparées."
   },
   "doctorPage": {
     "title": "Diagnostic",
@@ -3100,7 +3083,6 @@
         }
       },
       "callbackLabel": "URL de rappel",
-      "callbackCopy": "Copier",
       "callbackCopied": "Copié",
       "instanceHelpAzure": "L'adresse de votre organisation, par exemple https://dev.azure.com/ORG.",
       "tokenHelpAzure": "Paramètres utilisateur, Jetons d'accès personnels, avec la permission Code (lecture et écriture). Le jeton n'est jamais réaffiché."

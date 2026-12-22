@@ -124,7 +124,6 @@
     "rollbackConfirm": "回滚",
     "rollbackPending": "回滚中",
     "rollbackToast": "回滚已开始。",
-    "rollbackError": "无法回滚。",
     "noTarget": "还没有可回滚到的已保留早期版本。"
   },
   "targets": {

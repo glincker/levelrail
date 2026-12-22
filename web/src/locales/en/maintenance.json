@@ -161,9 +161,5 @@
     "sectionLabel": "Silences",
     "emptyTitle": "No active silences",
     "emptyDescription": "Silence an alert from its row, or create a silence here for a planned change."
-  },
-  "effects": {
-    "alertsSilenced": "Down, DNS, certificate and request alerts muted",
-    "statusOngoing": "Status page: ongoing"
   }
 }

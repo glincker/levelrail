@@ -88,10 +88,7 @@
       "engine": "Ollama",
       "placement": "このホスト",
       "status": "準備完了",
-      "gpuName": "NVIDIA GPU",
       "vram": "24 GiBのVRAM",
-      "gpuLabel": "GPUノード",
-      "modelLabel": "モデル",
       "cacheLabel": "キャッシュされた重み"
     }
   },

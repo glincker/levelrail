@@ -30,8 +30,6 @@
   "dbHint": "El motor y la versión que se ejecutan aquí. Conéctate o abre el explorador para trabajar con los datos.",
   "connect": "Conectar",
   "explorer": "Abrir explorador",
-  "statusReady": "En ejecución",
-  "statusIssue": "Requiere atención",
   "nodeLabel": "Nodo",
   "nodeNone": "Sin nodo",
   "nodeHint": "El servidor donde se ejecuta esta base de datos. Ábrelo para ver su estado y otras cargas.",

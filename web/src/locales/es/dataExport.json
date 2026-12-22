@@ -62,7 +62,6 @@
     "deleteDescription": "La entrega se detiene y se eliminan sus credenciales guardadas. Los datos ya entregados se quedan donde están.",
     "deleteConfirm": "Eliminar destino",
     "deleting": "Eliminando",
-    "secretsSet": "Credenciales guardadas (solo escritura)",
     "behind": "Con retraso: las entregas están fallando, las filas de auditoría esperan a salvo en el registro",
     "actions": "Acciones de {{name}}"
   },

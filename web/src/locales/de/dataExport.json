@@ -62,7 +62,6 @@
     "deleteDescription": "Die Zustellung stoppt, und die gespeicherten Zugangsdaten werden entfernt. Bereits zugestellte Daten bleiben dort, wo sie sind.",
     "deleteConfirm": "Ziel löschen",
     "deleting": "Wird gelöscht",
-    "secretsSet": "Zugangsdaten gespeichert (nur schreibbar)",
     "behind": "Im Rückstand: Zustellungen schlagen fehl, Audit-Zeilen warten sicher im Log",
     "actions": "Aktionen für {{name}}"
   },

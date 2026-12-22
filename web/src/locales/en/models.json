@@ -89,10 +89,7 @@
       "engine": "Ollama",
       "placement": "This host",
       "status": "Ready",
-      "gpuName": "NVIDIA GPU",
       "vram": "24 GiB VRAM",
-      "gpuLabel": "GPU node",
-      "modelLabel": "Model",
       "cacheLabel": "Cached weights"
     }
   },

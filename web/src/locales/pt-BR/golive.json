@@ -8,7 +8,6 @@
   "loadFailed": "Não foi possível carregar a checklist: {{message}}",
   "retry": "Tentar novamente",
   "recheck": "Verificar de novo",
-  "liveBanner": "No ar: {{url}}",
   "openSite": "Abrir {{url}}",
   "state": {
     "not_live": "Fora do ar",

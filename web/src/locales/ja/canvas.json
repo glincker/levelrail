@@ -194,7 +194,6 @@
     "removeLabel": "{{name}} の削除を予約",
     "undoLabel": "{{name}} の削除を取り消す"
   },
-  "mobileNote": "Canvas はスマートフォンでは利用できないため、ダッシュボードを表示しています。",
   "focus": {
     "selected": "{{kind}} {{name}} を選択中",
     "openTab": "{{tab}} を開く",

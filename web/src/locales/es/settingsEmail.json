@@ -315,8 +315,6 @@
     "resend": {
       "label": "Resend",
       "apiKey": "Clave de API",
-      "apiKeySet": "Ya hay una clave de API configurada. Déjela en blanco para conservarla.",
-      "apiKeyUnset": "Todavía no hay una clave de API.",
       "from": "Dirección de remitente"
     },
     "save": "Guardar",
@@ -337,7 +335,6 @@
       "host": "Servidor",
       "password": "Contraseña",
       "passwordSet": "Ya hay una contraseña configurada. Déjela en blanco para conservarla.",
-      "passwordUnset": "Todavía no hay una contraseña.",
       "port": "Puerto",
       "presetsLabel": "Relleno rápido para un proveedor conocido",
       "username": "Usuario"
@@ -354,8 +351,7 @@
     "wizard": {
       "configured": "Backend guardado: {{backend}}.",
       "intro": "Los restablecimientos de contraseña y los correos de alerta salen a través de un servidor SMTP. Introduzca el suyo, guárdelo y envíe una prueba a una bandeja real antes de continuar.",
-      "others": "¿Usa AWS SES o Resend?",
-      "othersLink": "Abra la configuración completa de correo."
+      "others": "¿Usa AWS SES o Resend?"
     }
   },
   "emailBranding": {
@@ -483,7 +479,6 @@
   "emailTest": {
     "description": "Envíe un mensaje real a través de un solo proveedor (sin conmutación) y después confirme que su dominio de remitente publica SPF, DKIM y DMARC.",
     "domainFor": "Dominio de {{name}}",
-    "noProviders": "Añada un proveedor arriba para enviar una prueba y comprobar su dominio.",
     "provider": "Enviar a través de",
     "title": "Comprobación de entrega",
     "to": "Enviar a"

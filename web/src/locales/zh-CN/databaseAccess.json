@@ -48,7 +48,6 @@
       "disabled": "已禁用",
       "expired": "已过期"
     },
-    "connectionLimit": "上限 {{count}}",
     "unlimited": "无上限",
     "never": "从不",
     "protectedNote": "平台角色,无法在此更改",

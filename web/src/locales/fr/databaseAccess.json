@@ -48,7 +48,6 @@
       "disabled": "Désactivé",
       "expired": "Expiré"
     },
-    "connectionLimit": "limite {{count}}",
     "unlimited": "aucune limite",
     "never": "Jamais",
     "protectedNote": "Rôle de la plateforme, ne peut pas être modifié ici",

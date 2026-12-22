@@ -533,7 +533,6 @@
     "saved": "Базовый домен приложений сохранён",
     "invalid": "Введите имя хоста, например apps.example.com.",
     "zoneChecking": "Поиск зоны у вашего DNS-провайдера...",
-    "zoneFound": "Зона {{zone}} найдена у {{provider}}",
     "zoneNotFound": "У вашего DNS-провайдера нет зоны для этого имени. Сначала подключите провайдера, который ею управляет.",
     "noProvider": "DNS-провайдер пока не подключён.",
     "noProviderAction": "Подключите Cloudflare, Route53 или Google Cloud DNS ниже.",
@@ -692,7 +691,6 @@
     "removeConfirm": "Удалить",
     "removing": "Удаление...",
     "pageDescription": "Управление трафиком для {{domain}}, проксируемого на {{target}}. Изменения применяются при следующем проходе ingress.",
-    "proxiesTo": "Проксируется на",
     "doneLabel": "Готово"
   },
   "serverAddress": {
@@ -1129,7 +1127,6 @@
     "routing": "Маршрутизация",
     "security": "Безопасность",
     "pages": "Страницы",
-    "seo": "SEO",
     "tls": "TLS",
     "breadcrumb": "Навигационная цепочка",
     "back": "Домены",

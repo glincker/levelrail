@@ -188,10 +188,7 @@
       "changed": "版本已更改"
     },
     "initiator": "由 {{who}} 使用 {{method}}。",
-    "initiatorUnknown": "发起者未知。没有任何记录说明是谁更改了版本（未留下安装程序备注）。",
     "initiatorUnknownShort": "某位运维人员",
-    "methodUnknown": "一种未记录的方式",
-    "schemaDelta": "数据库 schema {{before}} 到 {{after}}",
     "schemaUnknown": "未记录数据库 schema 变化",
     "schemaMoved": "数据库 schema 已更改。回到之前的版本需要恢复数据库，这会丢失此后写入的数据。",
     "backup": "备份：{{name}}",
@@ -257,8 +254,6 @@
     "notesMissing": "无法获取发布说明，因此无法在这里检查破坏性变更。请先阅读它们，然后运行下方显示的主机命令。",
     "breakingTitle": "这些版本之间的破坏性变更",
     "noBreaking": "这些版本之间没有声明任何破坏性变更。",
-    "ackRequired": "确认以继续",
-    "ackFirst": "确认每一项破坏性变更后才能启用升级。",
     "safety": "会先保留数据库快照和当前程序。有问题的版本会被自动回滚。在升级失败的健康观察窗口内写入控制平面的数据不会被保留。",
     "apply": "升级到 {{version}}",
     "starting": "启动中...",
@@ -361,7 +356,6 @@
     "fixFirst": "请修复上方被阻塞的检查，以启用升级。",
     "blockedTitle_other": "有 {{count}} 项检查需要处理后才能升级",
     "waitingTitle": "正在等待版本发布完成",
-    "schemaBlockedTitle": "不提供 {{version}}：它比你的数据库更旧",
     "hero": {
       "aheadTitle": "你正在运行开发构建",
       "aheadBody": "你正在运行开发构建（schema {{schema}}）。最新版本 {{latest}} 比你的数据更旧，因此没有可升级的目标。包含你的数据格式的下一个版本发布后会自动提供。",
@@ -472,14 +466,12 @@
     "minAgeLabel": "最短发布时长（天）",
     "minAgeHelp": "在版本发布后等待这么多天，让其他人先发现早期的回归问题。",
     "notifyLabel": "通知",
-    "notifyNone": "还没有通知渠道。添加之后，告警会发送到每个已启用的渠道。",
     "notifyHelp": "已安排、已挂起和失败的升级通知发往哪里。如果一个都不选，则使用所有已启用的渠道。",
     "pauseLabel": "暂停自动升级",
     "nextWindow": "下一个窗口：{{time}}（{{timezone}}）。",
     "decision": "{{version}} 的最新决策：{{decision}}",
     "save": "保存",
-    "saved": "自动升级策略已保存。",
-    "edgeUnavailable": "edge 通道不提供自动升级。edge 构建是容器镜像，而不是已签名的发布二进制。请切换到 beta 或稳定版以使用它们。"
+    "saved": "自动升级策略已保存。"
   },
   "channels": {
     "label": "通道",
@@ -506,9 +498,7 @@
     "edgeHostBinary": "Edge 是容器镜像通道。此控制平面以主机二进制方式运行，因此无法跟随 edge。",
     "none": "尚未发布任何版本。",
     "viewRelease": "查看版本",
-    "viewCommit": "查看提交",
-    "image": "镜像：{{image}}",
-    "channelLine": "通道：{{channel}}"
+    "image": "镜像：{{image}}"
   },
   "edge": {
     "title": "Edge 是容器镜像",
@@ -527,8 +517,7 @@
     "description": "当前版本、发布通道和可用版本。",
     "errorTitle": "无法加载更新设置",
     "errorBody": "无法加载更新页面：{{message}}。你的服务器仍在运行。请稍后重试。",
-    "retry": "重试",
-    "sourceNote": "与 GitHub 上已发布的版本进行对比。"
+    "retry": "重试"
   },
   "status": {
     "state": {
@@ -559,7 +548,6 @@
     "versionLabel": "版本",
     "releasedLabel": "发布时间",
     "releasedUnknown": "未公布日期",
-    "notesToggle": "发布说明",
     "notesEmpty": "发布说明暂不可用。",
     "safetyTitle": "将会发生什么",
     "migrations": {
@@ -587,7 +575,6 @@
   },
   "settings": {
     "channelDescription": "此服务器跟随哪个发布通道。",
-    "channelActive": "已保存的通道",
     "backgroundTitle": "后台检查",
     "backgroundDescription": "按计划查找新版本并显示通知。",
     "backgroundLabel": "在后台检查更新",
@@ -696,10 +683,7 @@
     "title": "自动更新",
     "safety": "每次更新前后都会进行校验和、签名、备份和回滚。健康检查失败会自动回滚。",
     "state": "自动更新",
-    "stateOn": "开",
     "stateOff": "关",
-    "statePaused": "已暂停至 {{date}}",
-    "defaultApplied": "此安装默认已开启。",
     "modeLabel": "模式",
     "mode": {
       "off": "关闭",
@@ -709,7 +693,6 @@
     "window": "窗口（cron）",
     "windowMinutes": "时长（分钟）",
     "pause": "暂停（天）",
-    "pauseHelp": "0 表示恢复",
     "health": "健康观察窗口（秒）",
     "channel": "通道",
     "save": "保存",

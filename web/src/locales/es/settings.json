@@ -1149,10 +1149,8 @@
       "uploading": "Uploading photo",
       "hint": "PNG or JPEG, up to {{max}} KB.",
       "tip": "Photo rules",
-      "tipBody": "Your photo shows next to your name for other members. With Gravatar on in Preferences and an admin allowing it, the server uses your Gravatar when you have no photo.",
       "change": "Change profile photo",
-      "gravatarOn": "Use Gravatar",
-      "gravatarOff": "Stop using Gravatar"
+      "gravatarOn": "Use Gravatar"
     }
   },
   "controlPlaneHealth": {
@@ -1378,7 +1376,6 @@
       "application": "Aplicación OAuth",
       "applicationHelp": "Reutiliza la misma aplicación para iniciar sesión con otra cuenta en la misma instancia.",
       "callbackCopied": "Copiado",
-      "callbackCopy": "Copiar",
       "callbackLabel": "URL de retorno",
       "cancel": "Cancelar",
       "clientId": {
@@ -1551,7 +1548,6 @@
     "addNodeTitle": "Añadir un nodo a {{provider}}",
     "apiToken": "Token de API",
     "azureCredential": "Entidad de servicio (JSON)",
-    "azureFederation": "¿Prefieres la federación de identidad de carga de trabajo a un secreto de cliente de larga duración? Usa en su lugar una clave \"federated_token_file\", consulta",
     "azureFederationLink": "Federación de identidad de carga de trabajo de Azure",
     "configureFor": "Configurar {{provider}}",
     "confirmDisconnect": "Confirmar desconexión",
@@ -1566,7 +1562,6 @@
     "disconnected": "{{provider}} desconectado.",
     "empty": "No hay proveedores de nube configurados en este plano de control.",
     "firewallGuidance": "Permite TCP saliente al puerto del agente de este plano de control (9443 por defecto) y HTTPS saliente para descargar imágenes. El agente no necesita ninguna regla de entrada.",
-    "gcpCredential": "Clave de cuenta de servicio (JSON)",
     "hints": {
       "aws": "Clave de acceso, o la propia identidad de AWS de este plano de control.",
       "azure": "JSON de la entidad de servicio, o federación de identidad de carga de trabajo.",
@@ -2173,7 +2168,6 @@
         "label": "Operar"
       }
     },
-    "navDescription": "Desactiva el acceso de los agentes, déjalo en solo lectura o actívalo, y límitalo a los entornos elegidos.",
     "pause": "Pausar todos los agentes",
     "paused": "Todos los agentes en pausa.",
     "revoke": {
@@ -3005,7 +2999,6 @@
     "failedToast": "No se pudo cambiar el firewall",
     "guidance": "Comandos para revisar y ejecutar usted mismo en este servidor. Levelrail no los ejecuta.",
     "localOnly": "Solo local",
-    "missingHelp": "Instale ufw en este servidor para gestionar su firewall desde aquí, o use el firewall de su proveedor de nube.",
     "noneHelp": "No se encontró ninguna herramienta de firewall que este proceso pueda leer, así que cada puerto publicado es accesible salvo que su proveedor de nube lo filtre. Instale ufw aquí para gestionarlo desde esta página.",
     "notAllowed": "No permitido",
     "notChecked": "Sin comprobar",
@@ -3026,27 +3019,19 @@
     "allow": "Permitir",
     "apply": "Crear política",
     "applying": "Creando...",
-    "attachIdLabel": "ID de usuario o token",
-    "attachIdRequired": "Introduzca el ID al que adjuntar, o elija Todavía ninguno.",
-    "attachNone": "Todavía ninguno",
     "attachTitle": "Adjuntar a",
     "attachToken": "Un token",
     "attachUser": "Un usuario",
     "cancel": "Cancelar",
     "deny": "Denegar",
     "description": "Elija una política ya preparada. Puede adjuntarla a un usuario o token ahora, o más tarde desde la lista de políticas.",
-    "effectLine": "{{effect}} {{actions}} sobre {{resources}}",
-    "effectTitle": "Qué hace esta política",
     "loadError": "No se pudieron cargar las plantillas de políticas.",
     "loading": "Cargando plantillas.",
     "paramPlaceholder": "p. ej. env_dev",
-    "paramRequired": "{{name}} es obligatorio.",
     "previewTitle": "Documento de política",
     "templateLabel": "Plantilla",
     "paramLabel": "{{name}}",
     "title": "Añadir una política desde una plantilla",
-    "toastCreated": "Política \"{{name}}\" creada.",
-    "toastCreatedAttached": "Política \"{{name}}\" creada y adjuntada.",
     "trigger": "Añadir desde plantilla"
   },
   "mobileDevices": {
@@ -3108,10 +3093,8 @@
     "members": "Miembros",
     "viewMembers": "Ver miembros",
     "projects": "Proyectos",
-    "viewProjects": "Ver proyectos",
     "environments": "Entornos",
     "pendingInvites": "Invitaciones pendientes",
-    "viewInvites": "Gestionar invitaciones",
     "workloads": "Apps y bases de datos",
     "apps": "apps",
     "databases": "bases de datos",
@@ -3307,7 +3290,6 @@
     }
   },
   "storagePage": {
-    "buildCacheTitle": "Caché de compilación para todas las apps",
     "description": "Almacenamiento de objetos compatible con S3 para archivos de logs y copias de seguridad. AWS S3, Cloudflare R2, Backblaze B2, MinIO, Wasabi, Google Cloud Storage o cualquier endpoint personalizado.",
     "gcsHmacHint": "Use una clave HMAC, no un JSON de cuenta de servicio. En Google Cloud, abra Cloud Storage, Configuración, Interoperabilidad y cree una clave para una cuenta de servicio que pueda escribir en el bucket.",
     "loadErrorTitle": "No se pudieron cargar los destinos de almacenamiento",

@@ -67,7 +67,6 @@
     "rerunOf": "{{id}} 的重试",
     "rerunOfLabel": "打开 {{id}} 的日志，即本次重新运行的部署",
     "current": "当前",
-    "rollbackBadge": "回滚",
     "outcomeFailed": "未提供服务",
     "rollBack": "回滚",
     "selectToCompare": "选择以比较",
@@ -186,7 +185,6 @@
   },
   "logs": {
     "previousContainerEnded": "上一个容器实例已结束",
-    "copyLineAria": "复制此日志行",
     "copyLine": "复制行",
     "copied": "已复制",
     "lineCopied": "已复制该行",
@@ -368,7 +366,6 @@
     "restartConfirm": "重启",
     "stopTitle": "停止 {{name}}？",
     "stopDescription": "在你再次启动之前，应用将停止提供流量服务。",
-    "stopConsequence": "配置、环境变量和域名会保留。",
     "stopConfirm": "停止",
     "rollbackTitle": "回滚 {{name}}？",
     "rollbackDescription": "重新部署上一个版本：{{image}}。",
@@ -940,9 +937,7 @@
     "signInTitle": "登录",
     "signInHint": "输入你的凭据以继续。",
     "setupTitle": "设置管理员账户",
-    "setupHint": "为此实例创建第一个账户。仅限第一个账户注册。",
-    "signInTab": "登录",
-    "setupTab": "设置管理员账户"
+    "setupHint": "为此实例创建第一个账户。仅限第一个账户注册。"
   },
   "localMode": {
     "title": "正在本机上运行",
@@ -980,7 +975,6 @@
   },
   "foundation": {
     "signIn": {
-      "eyebrowSignIn": "登录",
       "eyebrowSetup": "首次运行",
       "titleSignIn": "登录",
       "titleSetup": "设置管理员账户",
@@ -1014,7 +1008,6 @@
       "ssoContinue": "使用 SSO 继续",
       "ssoCheck": "继续",
       "ssoContinueWith": "使用 SSO 继续（{{name}}）",
-      "ssoRouted": "你的组织通过 {{provider}} 登录。",
       "ssoNoRoute": "该邮箱未设置单点登录。请使用密码或其他方式登录。"
     },
     "banner": {

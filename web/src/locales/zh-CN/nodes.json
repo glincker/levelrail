@@ -1037,7 +1037,6 @@
     },
     "tierFor": "{{name}} 的层级",
     "activeBuilds": "{{active}} 个正在构建",
-    "slotsTotal": "{{total}} 个槽位",
     "avg": "平均 {{value}}",
     "load": "{{used}} / {{total}} 个构建槽位正在使用",
     "status": {
@@ -1429,7 +1428,6 @@
       "title": "正在通过 SSH 连接",
       "progressBody": "这可能需要几分钟：连接、检测远程主机、必要时安装 Docker，然后注册到此控制平面。",
       "done": "完成",
-      "viewServer": "查看服务器",
       "tryAgain": "重试",
       "closeKeepsProvisioning": "关闭（继续预配）",
       "connectTitle": "通过 SSH 连接",

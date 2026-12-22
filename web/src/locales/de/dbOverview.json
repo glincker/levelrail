@@ -30,8 +30,6 @@
   "dbHint": "Engine und Version, die hier laufen. Verbinde dich oder öffne den Explorer, um mit den Daten zu arbeiten.",
   "connect": "Verbinden",
   "explorer": "Explorer öffnen",
-  "statusReady": "Läuft",
-  "statusIssue": "Braucht Aufmerksamkeit",
   "nodeLabel": "Knoten",
   "nodeNone": "Kein Knoten",
   "nodeHint": "Der Server, auf dem diese Datenbank läuft. Öffne ihn für Zustand und weitere Workloads.",

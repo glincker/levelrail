@@ -50,7 +50,6 @@
   "disconnectTitle": "Cloudflare を切断しますか?",
   "disconnectConsequence": "保存されたトークンを削除します。再接続するまで、これを使う DNS やトンネルなどの機能は動作しません。",
   "addScope": "追加",
-  "editToken": "トークンを編集",
   "state": {
     "ready": "利用可能",
     "missing": "権限不足",
@@ -86,8 +85,6 @@
     "workers": "エッジ関数を実行",
     "access": "ログインでアプリを保護"
   },
-  "noActionReady": "変更の必要はありません",
-  "noActionUnknown": "編集リンクがありません",
   "tabs": {
     "grants": "権限",
     "overview": "概要",
@@ -132,7 +129,6 @@
     "missing": "不足",
     "unchecked": "未確認"
   },
-  "dnsZone": "ゾーン",
   "dnsNoZones": "Cloudflare のゾーンが見つかりません",
   "dnsNoZonesBody": "このトークンではゾーンを一覧できません。Zone: Read スコープを追加して再確認してください。",
   "dnsLoadError": "DNS レコードを読み込めませんでした",
@@ -212,8 +208,7 @@
       "adopt": "新しい基準として取り込みました",
       "ignore": "無視しました",
       "revert": "元に戻しました"
-    },
-    "openCount": "未解決のドリフト {{count}} 件"
+    }
   },
   "stepUp": {
     "description": "この変更には再確認が必要です。",

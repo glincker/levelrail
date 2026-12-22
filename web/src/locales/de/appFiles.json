@@ -7,7 +7,6 @@
   "edit": "{{path}} bearbeiten",
   "delete": "{{path}} löschen",
   "redacted": "Verborgen",
-  "secretBadge": "Secret",
   "size": "{{count}} Bytes",
   "loadError": "Dateien konnten nicht geladen werden.",
   "dialog": {

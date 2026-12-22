@@ -1065,7 +1065,6 @@
     },
     "tierFor": "Niveau de {{name}}",
     "activeBuilds": "{{active}} en build",
-    "slotsTotal": "{{total}} emplacements",
     "avg": "moy. {{value}}",
     "load": "{{used}} emplacements de build sur {{total}} utilisés",
     "status": {
@@ -1461,7 +1460,6 @@
       "title": "Connexion en SSH",
       "progressBody": "Cela peut prendre quelques minutes : connexion, détection de l'hôte distant, installation de Docker si nécessaire, puis inscription auprès de ce plan de contrôle.",
       "done": "Terminé",
-      "viewServer": "Voir le serveur",
       "tryAgain": "Réessayer",
       "closeKeepsProvisioning": "Fermer (la création continue)",
       "connectTitle": "Se connecter en SSH",

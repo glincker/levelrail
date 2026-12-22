@@ -18,7 +18,6 @@
     "redeploy": "重新部署",
     "branch": "分支",
     "branchOther": "不是已连接的分支。推送部署仍然跟随 {{branch}}。",
-    "byAuthor": "{{author}},{{age}}",
     "noMessage": "无提交说明",
     "refresh": "刷新提交",
     "noCommits": "此分支尚无提交。",

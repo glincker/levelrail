@@ -159,9 +159,5 @@
     "sectionLabel": "静默",
     "emptyTitle": "没有生效中的静默",
     "emptyDescription": "可在告警所在行静默该告警,或在此为计划内的变更创建静默。"
-  },
-  "effects": {
-    "alertsSilenced": "宕机、DNS、证书和请求告警已静默",
-    "statusOngoing": "状态页:进行中"
   }
 }

@@ -131,7 +131,6 @@
     "title": "Contexte de l'échec",
     "crashloopTitle": "Cette app est en crashloop",
     "deployFailedTitle": "Le dernier deploy a échoué",
-    "crashloopSummary": "{{count}} redémarrages dans les {{minutes}} dernières minutes. Voici les dernières lignes écrites par le container.",
     "deploySummary": "Le deploy de {{image}} ne s'est pas terminé. Voici les dernières lignes de sa sortie.",
     "copy": "Copier les lignes",
     "openDeployLogs": "Ouvrir les logs du deploy",
@@ -189,10 +188,7 @@
       "database_connections_high": "Se déclenche tant que les connexions ouvertes sont à ce pourcentage de la limite ou au-dessus. Laissez 0 pour la valeur par défaut (80).",
       "database_down": "Se déclenche tant que la base de données n'accepte pas de connexions.",
       "database_backup_stale": "Se déclenche quand la dernière sauvegarde réussie date de plus que cette valeur. Laissez 0 pour la valeur par défaut (26 heures)."
-    },
-    "pickDatabase": "Choisissez la base de données à surveiller",
-    "badPercent": "Doit être compris entre 0 et 100",
-    "badHours": "Doit être compris entre 0 et 8760"
+    }
   },
   "alertKinds": {
     "whatToDo": "Que faire",
