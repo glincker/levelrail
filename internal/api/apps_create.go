@@ -276,7 +276,12 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	if err := rt.apps.SaveDesiredService(r.Context(), desired); err != nil {
+	save := rt.apps.SaveDesiredService
+	if stopped, _ := r.Context().Value(createStoppedKey{}).(bool); stopped {
+		// Insert-only: a stopped adoption must never overwrite a row or fall back to a running save.
+		save = insertedSaver(rt.appCompose, true, noStoppedInsert)
+	}
+	if err := save(r.Context(), desired); err != nil {
 		rt.releaseImageRepoClaim(r.Context(), req.Name)
 		var domainTaken *store.ErrDomainTaken
 		if errors.As(err, &domainTaken) {
@@ -459,4 +464,8 @@ func (rt *Router) authorizeSpecRegistryCredentials(w http.ResponseWriter, r *htt
 		}
 	}
 	return true
+}
+
+func noStoppedInsert(context.Context, store.DesiredService) error {
+	return errors.New("this store cannot create an app in the stopped state")
 }

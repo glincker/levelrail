@@ -62,6 +62,23 @@ func PlanInPlace(rep Report) InPlacePlan {
 	return p
 }
 
+// PlanInPlaceFor plans only the stack called name, or holding a container called name.
+// Naming it is an explicit choice, so an unknown workload kind is recorded too.
+func PlanInPlaceFor(rep Report, name string) InPlacePlan {
+	p := InPlacePlan{Records: []Record{}, Skipped: []Note{}}
+	for _, c := range rep.Candidates {
+		match := c.Name == name
+		for _, ct := range c.Containers {
+			match = match || strings.TrimPrefix(ct.Name, "/") == name
+		}
+		if match && len(c.Containers) > 0 {
+			p.Records = append(p.Records, Record{Name: c.Name, Containers: c.Containers})
+			return p
+		}
+	}
+	return p
+}
+
 // ApplyInPlace records the plan and proves the host was left alone: no container
 // restarted and every port and mount still matches what was recorded.
 func ApplyInPlace(ctx context.Context, h Host, st Store, p InPlacePlan) (InPlaceResult, error) {

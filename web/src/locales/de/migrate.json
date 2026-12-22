@@ -342,5 +342,32 @@
       "databases": "Nur Datenbanken"
     },
     "docs": "Anleitung für {{name}} lesen"
+  },
+  "inPlace": {
+    "keep": "Unverändert belassen",
+    "recorded": "Erfasst, läuft wie bisher",
+    "explain": "Erfasst Ports und Einbindungen. Nichts wird neu gestartet, kopiert oder neu erstellt. Es entsteht keine App-Seite, Logs und erneute Bereitstellungen bleiben beim bisherigen Werkzeug.",
+    "title": "Unverändert belassene Container",
+    "hint": "Hier erfasst, aber nicht von Levelrail betrieben. Sie können den Status sehen und sie stoppen.",
+    "stop": "Stoppen",
+    "stopTitle": "{{name}} stoppen?",
+    "stopBody": "Der Container wird gestoppt. Er wird nicht entfernt, die Daten bleiben erhalten.",
+    "duplicate": "Eine App verwendet dasselbe Image: {{name}}. Falls es eine frühere leere Kopie ist, löschen Sie sie auf ihrer Seite; dieser Container und seine Daten bleiben unberührt.",
+    "dialogTitle": "{{name}} übernehmen",
+    "choiceKeep": "Unverändert belassen (empfohlen)",
+    "choiceCopy": "Neue App als Kopie erstellen",
+    "copyExplain": "Erstellt eine zweite App nur aus dem Image. Dieser Container läuft weiter, seine Daten werden nicht verschoben.",
+    "lostTitle": "Die Kopie erhält nicht",
+    "lostMounts": "Eingebundene Daten: {{list}}",
+    "lostEnv": "Variablen: {{list}}",
+    "lostUnknown": "Einbindungen und Variablen dieses Containers konnten nicht gelesen werden. Gehen Sie davon aus, dass nichts übernommen wird.",
+    "lostNone": "Keine Einbindungen oder Variablen gefunden.",
+    "accept": "Mir ist klar, dass die Kopie ohne diese startet",
+    "appName": "App-Name",
+    "cancel": "Abbrechen",
+    "record": "Unverändert belassen",
+    "create": "Kopie erstellen",
+    "done": "{{name}} erfasst. Nichts wurde geändert.",
+    "created": "App {{name}} erstellt."
   }
 }

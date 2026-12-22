@@ -135,13 +135,17 @@ export function useRemoveOrphanedContainer() {
 async function claimOrphanedContainer(
   containerName: string,
   name?: string,
+  acceptLosses?: boolean,
 ): Promise<AppDetail> {
   const res = await fetch(
     `/api/v1/system/containers/${encodeURIComponent(containerName)}/claim`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(name ? { name } : {}),
+      body: JSON.stringify({
+        ...(name ? { name } : {}),
+        ...(acceptLosses ? { accept_losses: true } : {}),
+      }),
     },
   )
   if (res.status === 501) {
@@ -166,10 +170,12 @@ export function useClaimOrphanedContainer() {
     mutationFn: ({
       containerName,
       name,
+      acceptLosses,
     }: {
       containerName: string
       name?: string
-    }) => claimOrphanedContainer(containerName, name),
+      acceptLosses?: boolean
+    }) => claimOrphanedContainer(containerName, name, acceptLosses),
     onSuccess: (created) => {
       queryClient.setQueryData(appKeys.detail(created.name), created)
       void queryClient.invalidateQueries({ queryKey: appKeys.list() })

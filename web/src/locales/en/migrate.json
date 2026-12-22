@@ -342,5 +342,32 @@
       "databases": "Databases only"
     },
     "docs": "Read the {{name}} guide"
+  },
+  "inPlace": {
+    "keep": "Keep it as it is",
+    "recorded": "Recorded, running as before",
+    "explain": "Records its ports and mounts. Nothing is restarted, copied or recreated. No app page is created, so logs and redeploys stay with the tool that runs it now.",
+    "title": "Containers kept as they are",
+    "hint": "Recorded here but not run by Levelrail. You can see their state and stop them.",
+    "stop": "Stop",
+    "stopTitle": "Stop {{name}}?",
+    "stopBody": "The container is stopped. It is not removed and its data stays.",
+    "duplicate": "An app uses the same image: {{name}}. If it is an earlier empty copy, delete it from its page; this container and its data are not touched.",
+    "dialogTitle": "Claim {{name}}",
+    "choiceKeep": "Keep it as it is (recommended)",
+    "choiceCopy": "Create a new app as a copy",
+    "copyExplain": "Creates a second app from the image only. This container keeps running and its data is not moved.",
+    "lostTitle": "The copy will not get",
+    "lostMounts": "Mounted data: {{list}}",
+    "lostEnv": "Variables: {{list}}",
+    "lostUnknown": "The mounts and variables of this container could not be read. Assume none of them carry over.",
+    "lostNone": "No mounts or variables were found.",
+    "accept": "I understand the copy starts without these",
+    "appName": "App name",
+    "cancel": "Cancel",
+    "record": "Keep as it is",
+    "create": "Create copy",
+    "done": "Recorded {{name}}. Nothing was changed.",
+    "created": "Created app {{name}}."
   }
 }

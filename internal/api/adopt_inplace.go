@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"net/http"
 
 	"github.com/glincker/levelrail/internal/adopt"
@@ -16,6 +17,8 @@ const adoptNotesKind = "adopted"
 
 type adoptInPlaceRequest struct {
 	Apply bool `json:"apply"`
+	// Name limits the call to one stack, by stack or container name.
+	Name string `json:"name,omitempty"`
 }
 
 type adoptInPlaceResponse struct {
@@ -89,6 +92,13 @@ func (rt *Router) handleAdoptInPlace(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	resp := adoptInPlaceResponse{Plan: adopt.PlanInPlace(adopt.Build(hosts))}
+	if req.Name != "" {
+		resp.Plan = adopt.PlanInPlaceFor(adopt.Build(hosts), req.Name)
+		if len(resp.Plan.Records) == 0 {
+			writeError(w, http.StatusNotFound, "no unmanaged container or stack named "+req.Name)
+			return
+		}
+	}
 	if req.Apply {
 		notes := rt.resourceNotes()
 		if notes == nil {
@@ -103,6 +113,22 @@ func (rt *Router) handleAdoptInPlace(w http.ResponseWriter, r *http.Request) {
 		resp.Result = &res
 	}
 	writeJSON(w, http.StatusOK, resp)
+}
+
+// markAdopted flags the stacks already recorded as managed where they are.
+func (rt *Router) markAdopted(ctx context.Context, rep *adopt.Report) {
+	notes := rt.resourceNotes()
+	if notes == nil {
+		return
+	}
+	for i := range rep.Candidates {
+		n, err := notes.GetResourceNotes(ctx, adoptNotesKind, rep.Candidates[i].Name)
+		if err != nil {
+			rt.logger.Warn("api: adopt discovery: read record failed", slog.String("error", err.Error()))
+			continue
+		}
+		rep.Candidates[i].Adopted = n.Notes != ""
+	}
 }
 
 // handleAdoptInPlaceExport renders the move-back compose files of an adopted stack.

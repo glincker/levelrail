@@ -342,5 +342,32 @@
       "databases": "仅数据库"
     },
     "docs": "阅读 {{name}} 指南"
+  },
+  "inPlace": {
+    "keep": "保持原样",
+    "recorded": "已记录,照常运行",
+    "explain": "记录其端口和挂载。不会重启、复制或重建任何内容。不会创建应用页面,日志和重新部署仍由现有工具处理。",
+    "title": "保持原样的容器",
+    "hint": "仅在此记录,并非由 Levelrail 运行。可以查看状态并停止。",
+    "stop": "停止",
+    "stopTitle": "停止 {{name}}?",
+    "stopBody": "容器将停止。不会删除,数据保留。",
+    "duplicate": "有应用使用相同镜像: {{name}}。如果它是之前的空副本,请在其页面删除;此容器及其数据不受影响。",
+    "dialogTitle": "认领 {{name}}",
+    "choiceKeep": "保持原样 (推荐)",
+    "choiceCopy": "新建一个副本应用",
+    "copyExplain": "仅用镜像创建第二个应用。此容器继续运行,数据不会移动。",
+    "lostTitle": "副本不会获得",
+    "lostMounts": "挂载的数据: {{list}}",
+    "lostEnv": "变量: {{list}}",
+    "lostUnknown": "无法读取此容器的挂载和变量。请视为均不会带过去。",
+    "lostNone": "未发现挂载或变量。",
+    "accept": "我了解副本启动时不包含这些内容",
+    "appName": "应用名称",
+    "cancel": "取消",
+    "record": "保持原样",
+    "create": "创建副本",
+    "done": "已记录 {{name}}。未做任何更改。",
+    "created": "已创建应用 {{name}}。"
   }
 }

@@ -59,3 +59,19 @@ func TestAdoptInPlaceThreeStacks(t *testing.T) {
 		t.Fatalf("export lost port or volume:\n%s", compose)
 	}
 }
+
+func TestPlanInPlaceFor(t *testing.T) {
+	rep := Report{Candidates: []Candidate{
+		{Name: "blog", Kind: KindCompose, Containers: []Container{{Name: "blog-web-1", State: "exited"}, {Name: "blog-db-1", State: "exited"}}},
+		{Name: "job", Kind: KindUnknown, Containers: []Container{{Name: "job"}}},
+	}}
+	if p := PlanInPlaceFor(rep, "blog-db-1"); len(p.Records) != 1 || p.Records[0].Name != "blog" || len(p.Records[0].Containers) != 2 {
+		t.Fatalf("stopped compose project by container name: %+v", p.Records)
+	}
+	if p := PlanInPlaceFor(rep, "job"); len(p.Records) != 1 {
+		t.Fatalf("named unknown workload: %+v", p.Records)
+	}
+	if p := PlanInPlaceFor(rep, "nope"); len(p.Records) != 0 {
+		t.Fatalf("no match: %+v", p.Records)
+	}
+}

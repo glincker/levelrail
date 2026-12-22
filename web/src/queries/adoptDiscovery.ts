@@ -2,6 +2,7 @@
 // managed here (internal/api/adopt.go). Env values are never sent, only names.
 
 import { useQuery } from '@tanstack/react-query'
+import { useApiMutation } from './useApiMutation'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 
 export type AdoptKind = 'app' | 'database' | 'compose_project' | 'unknown'
@@ -30,6 +31,8 @@ export interface AdoptCandidate {
   name: string
   kind: AdoptKind
   containers: AdoptContainer[]
+  // Recorded as left running where it is; no app exists for it.
+  adopted?: boolean
   would_create: {
     type: 'app' | 'database' | 'compose_app'
     name: string
@@ -54,9 +57,31 @@ async function fetchAdoptReport(): Promise<AdoptReport> {
   return (await res.json()) as AdoptReport
 }
 
+export const adoptDiscoveryKey = ['migrate', 'adopt-discovery']
+
+// Records a stack (by stack or container name) as it is; no container is touched.
+async function recordInPlace(name: string): Promise<void> {
+  const res = await fetch('/api/v1/migration/adopt/in-place', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ apply: true, name }),
+  })
+  if (!res.ok)
+    throw new ApiError(res.status, await readErrorMessage(res, res.statusText))
+}
+
+export function useRecordInPlace() {
+  return useApiMutation({
+    fn: recordInPlace,
+    invalidate: [adoptDiscoveryKey],
+    meta: { errorToast: false },
+  })
+}
+
 export function useAdoptDiscovery() {
   return useQuery({
-    queryKey: ['migrate', 'adopt-discovery'],
+    queryKey: adoptDiscoveryKey,
     queryFn: fetchAdoptReport,
     retry: false,
   })

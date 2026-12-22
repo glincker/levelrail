@@ -71,16 +71,18 @@ type Resource struct {
 
 // Candidate is one adoptable unit: a compose project or a standalone container.
 type Candidate struct {
-	ID                string      `json:"id"`
-	Name              string      `json:"name"`
-	Kind              Kind        `json:"kind"`
-	ComposeWorkingDir string      `json:"compose_working_dir,omitempty"`
-	ComposeFiles      string      `json:"compose_files,omitempty"`
-	Containers        []Container `json:"containers"`
-	WouldCreate       []Resource  `json:"would_create"`
-	CannotCarry       []Note      `json:"cannot_carry"`
-	Risks             []Note      `json:"risks"`
-	Unknowns          []Note      `json:"unknowns"`
+	ID                string `json:"id"`
+	Name              string `json:"name"`
+	Kind              Kind   `json:"kind"`
+	ComposeWorkingDir string `json:"compose_working_dir,omitempty"`
+	ComposeFiles      string `json:"compose_files,omitempty"`
+	// Adopted means the control plane already records this stack as managed where it is.
+	Adopted     bool        `json:"adopted,omitempty"`
+	Containers  []Container `json:"containers"`
+	WouldCreate []Resource  `json:"would_create"`
+	CannotCarry []Note      `json:"cannot_carry"`
+	Risks       []Note      `json:"risks"`
+	Unknowns    []Note      `json:"unknowns"`
 }
 
 // Report is the whole read-only discovery result.

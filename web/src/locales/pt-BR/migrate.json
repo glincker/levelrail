@@ -342,5 +342,32 @@
       "databases": "Somente bancos de dados"
     },
     "docs": "Ler o guia de {{name}}"
+  },
+  "inPlace": {
+    "keep": "Manter como está",
+    "recorded": "Registrado, rodando como antes",
+    "explain": "Registra portas e montagens. Nada é reiniciado, copiado ou recriado. Nenhuma página de app é criada: logs e novas implantações continuam na ferramenta atual.",
+    "title": "Contêineres mantidos como estão",
+    "hint": "Registrados aqui, mas não executados pelo Levelrail. Você pode ver o estado e pará-los.",
+    "stop": "Parar",
+    "stopTitle": "Parar {{name}}?",
+    "stopBody": "O contêiner é parado. Ele não é removido e os dados permanecem.",
+    "duplicate": "Um app usa a mesma imagem: {{name}}. Se for uma cópia vazia anterior, exclua-a pela página dela; este contêiner e os dados não são alterados.",
+    "dialogTitle": "Assumir {{name}}",
+    "choiceKeep": "Manter como está (recomendado)",
+    "choiceCopy": "Criar um novo app como cópia",
+    "copyExplain": "Cria um segundo app apenas a partir da imagem. Este contêiner continua rodando e os dados não são movidos.",
+    "lostTitle": "A cópia não receberá",
+    "lostMounts": "Dados montados: {{list}}",
+    "lostEnv": "Variáveis: {{list}}",
+    "lostUnknown": "Não foi possível ler as montagens e variáveis deste contêiner. Considere que nada é levado.",
+    "lostNone": "Nenhuma montagem ou variável encontrada.",
+    "accept": "Entendo que a cópia começa sem isso",
+    "appName": "Nome do app",
+    "cancel": "Cancelar",
+    "record": "Manter como está",
+    "create": "Criar cópia",
+    "done": "{{name}} registrado. Nada foi alterado.",
+    "created": "App {{name}} criado."
   }
 }

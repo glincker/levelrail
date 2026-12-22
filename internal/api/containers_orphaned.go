@@ -103,6 +103,35 @@ func containerClaimPort(c docker.ContainerState) int {
 
 type claimOrphanedContainerRequest struct {
 	Name string `json:"name"`
+	// AcceptLosses confirms that the copy gets none of the container's mounts.
+	AcceptLosses bool `json:"accept_losses,omitempty"`
+}
+
+// createStoppedKey marks a create request whose app must not be started yet.
+type createStoppedKey struct{}
+
+// claimLostMounts lists the container paths a new copy would not get. A runtime that
+// cannot inspect the host reports none.
+func (rt *Router) claimLostMounts(ctx context.Context, c docker.ContainerState) ([]string, error) {
+	runtime, ok := rt.localDockerRuntime()
+	inspector, can := runtime.(docker.HostContainerInspector)
+	if !ok || !can {
+		return nil, nil
+	}
+	hosts, err := inspector.InspectHostContainers(ctx, adoptEnvSecret)
+	if err != nil {
+		return nil, err
+	}
+	var out []string
+	for _, h := range hosts {
+		if h.ID != c.ID && strings.TrimPrefix(h.Name, "/") != c.Name {
+			continue
+		}
+		for _, m := range h.Mounts {
+			out = append(out, m.Target)
+		}
+	}
+	return out, nil
 }
 
 // Creates a real app (build.type: image) from the container's own image,
@@ -132,12 +161,26 @@ func (rt *Router) handleClaimOrphanedContainer(w http.ResponseWriter, r *http.Re
 		return
 	}
 
+	lost, err := rt.claimLostMounts(r.Context(), c)
+	if err != nil {
+		rt.internalError(w, "api: claim container: read mounts failed", err, slog.String("container", name))
+		return
+	}
+	if len(lost) > 0 && !req.AcceptLosses {
+		writeError(w, http.StatusConflict, "a copy would not get the data mounted at "+strings.Join(lost, ", ")+"; manage the container where it is, or send accept_losses to create a stopped copy")
+		return
+	}
+	ctx := r.Context()
+	if len(lost) > 0 {
+		ctx = context.WithValue(ctx, createStoppedKey{}, true)
+	}
+
 	createBody, err := json.Marshal(appResource{Name: appName, Image: c.Image, Port: containerClaimPort(c)})
 	if err != nil {
 		rt.internalError(w, "api: claim container: build create app request failed", err, slog.String("container", name))
 		return
 	}
-	createReq, err := http.NewRequestWithContext(r.Context(), http.MethodPost, "/api/v1/apps", bytes.NewReader(createBody))
+	createReq, err := http.NewRequestWithContext(ctx, http.MethodPost, "/api/v1/apps", bytes.NewReader(createBody))
 	if err != nil {
 		rt.internalError(w, "api: claim container: build create app request failed", err, slog.String("container", name))
 		return

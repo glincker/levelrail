@@ -1,3 +1,4 @@
+import { RecordedInPlaceCard } from '../../components/apps/RecordedInPlaceCard'
 import { RecentlyDeletedCard } from '../../components/apps/RecentlyDeletedCard'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { pollMs } from '../../lib/pollTier'
@@ -493,6 +494,7 @@ function AppListPage() {
           />
         </div>
       )}
+      <RecordedInPlaceCard />
       <StaticSitesCard />
       <Suspense fallback={null}>
         <SleepSchedulesSection />

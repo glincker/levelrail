@@ -104,11 +104,30 @@ func (rt *Router) handleDiagnoseApp(w http.ResponseWriter, r *http.Request) {
 	if attempt != nil {
 		attemptID = attempt.ID
 	}
-	resp := toDiagnosisResource(core.Diagnose(ctx, in), attemptID)
+	res, missingMount := diagnose.ApplyMissingMount(core.Diagnose(ctx, in), in, mountTargets(svc))
+	resp := toDiagnosisResource(res, attemptID)
 	resp.Failure = rt.diagnoseFailure(attempt, conditions, in)
+	if missingMount && resp.Failure != nil {
+		resp.Failure.Code = failure.CodeContainerCrashed
+		resp.Failure.Cause, resp.Failure.SuggestedFix = res.Explanation, res.Suggestion
+	}
 	recent := rt.changeAggregator().Collect(ctx, name, time.Now())
 	resp.RecentChanges = &recent
 	writeJSON(w, http.StatusOK, resp)
+}
+
+func mountTargets(svc *store.DesiredService) []string {
+	var out []string
+	for _, v := range svc.Volumes {
+		out = append(out, v.ContainerPath)
+	}
+	for _, m := range svc.BindMounts {
+		out = append(out, m.ContainerPath)
+	}
+	for _, f := range svc.Files {
+		out = append(out, f.Path)
+	}
+	return out
 }
 
 // diagnosisInput gathers the signals the deterministic diagnosis reads for one attempt.
