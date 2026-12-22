@@ -160,6 +160,7 @@
               "tutorials/rehearse-a-control-plane-restore",
               "tutorials/recover-an-app-after-losing-its-volume",
               "tutorials/survive-a-node-loss",
+              "tutorials/one-app-across-two-clouds",
               "multi-node-quickstart",
               "tutorials/self-host-vaultwarden",
               "troubleshooting",
