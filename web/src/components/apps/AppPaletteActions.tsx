@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/components/ui/toast'
+import { RollbackImpactPanel } from '../RollbackImpactPanel'
 import { useRollbackToDeploy } from '../../queries/deployControl'
 import { useRollbackTargets } from '../../queries/deployGate'
 import {
@@ -110,7 +111,13 @@ export function AppPaletteActions({
             },
           )
         }}
-      />
+      >
+        <RollbackImpactPanel
+          appName={app.name}
+          targetDeployId={previous?.deploy_id}
+          enabled={active === 'rollback'}
+        />
+      </ConfirmDialog>
     </>
   )
 }

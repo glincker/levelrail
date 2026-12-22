@@ -61,6 +61,9 @@ type createFlags struct {
 	nodeID           string
 	nodeIDSet        bool
 
+	// domain and https back --domain and --https; https requests a certificate after create.
+	domain string
+	https  bool
 	// attachDatabase* back --attach-database, applied with a separate PUT once the app exists.
 	attachDatabase       string
 	attachDatabaseEnvVar string
@@ -420,6 +423,12 @@ func planFromFileStatic(f createFlags, key string, svc spec.Service, detected de
 	if f.attachDatabase != "" {
 		unsupported = append(unsupported, "--attach-database")
 	}
+	if f.domain != "" {
+		unsupported = append(unsupported, "--domain")
+	}
+	if f.https {
+		unsupported = append(unsupported, "--https")
+	}
 	if len(f.vaultSecrets) > 0 {
 		unsupported = append(unsupported, "--vault-secret")
 	}
@@ -768,6 +777,12 @@ func runAppsCreate(prog string, args []string, stdout, stderr io.Writer, lookupE
 	if err := applyCreateHealth(f, &plan.CreateBody, plan.DeploySpec != nil); err != nil {
 		return reportError(stdout, stderr, f.jsonOut, err)
 	}
+	if f.domain != "" {
+		plan.CreateBody.Domains = []string{f.domain}
+	}
+	if f.https && (plan.DeploySpec != nil || len(plan.CreateBody.Domains) == 0) {
+		return reportError(stdout, stderr, f.jsonOut, newValidationError("--https needs an app with a domain: add --domain, or domains in --file"))
+	}
 	if len(f.secrets) > 0 {
 		plan.CreateBody.Secrets = f.secrets
 	}
@@ -816,6 +831,12 @@ func runAppsCreate(prog string, args []string, stdout, stderr io.Writer, lookupE
 		attachReq := setAppDatabaseRequest{DatabaseName: f.attachDatabase, EnvVar: f.attachDatabaseEnvVar, Field: f.attachDatabaseField}
 		if _, attachErr := client.SetAppDatabaseAttachment(ctx, created.Name, attachReq); attachErr != nil {
 			return reportError(stdout, stderr, f.jsonOut, fmt.Errorf("app %q was created but attaching database %q failed: %w", created.Name, f.attachDatabase, attachErr))
+		}
+	}
+
+	if f.https {
+		if certErr := requestCreateCert(ctx, client, created.Name, plan.CreateBody.Domains, stderr, f.jsonOut); certErr != nil {
+			return reportError(stdout, stderr, f.jsonOut, certErr)
 		}
 	}
 
@@ -1010,6 +1031,8 @@ func parseCreateFlags(prog string, args []string, errOut io.Writer, tokenFlag, a
 	fs.StringVar(&f.clusterNamespace, "cluster-namespace", "", "namespace on the cluster (default: the k8s.default_namespace setting); only with --cluster")
 	fs.StringVar(&f.strategy, "strategy", "", "deploy strategy: rolling, recreate, or blue-green (default blue-green, or the spec's strategy with --file)")
 	fs.StringVar(&f.nodeID, "node-id", "", "node to place this app on (default: auto-placed on the least-loaded registered node, or the local node if only one exists)")
+	fs.StringVar(&f.domain, "domain", "", "domain to route to this app (replaces the domains from --file)")
+	fs.BoolVar(&f.https, "https", false, "after create, request a real Let's Encrypt certificate for the app's domains; public certificates are a server setting, so this turns them on for every domain (root)")
 	fs.StringVar(&f.attachDatabase, "attach-database", "", "name of an existing managed database to attach after create (injects a connection env var, see --attach-database-env-var/--attach-database-field)")
 	fs.StringVar(&f.attachDatabaseEnvVar, "attach-database-env-var", "", "env var name the attached database's value is injected as (default: DATABASE_URL); only meaningful with --attach-database")
 	fs.StringVar(&f.attachDatabaseField, "attach-database-field", "", "which field to inject: url, host, port, username, password, or database (default: url); only meaningful with --attach-database")
@@ -1194,6 +1217,10 @@ Cluster target (existing-image path):
 Placement (any path above):
   --node-id string        node to place this app on; omitted auto-places it on the
                                     least-loaded registered node (or the local node if only one exists)
+
+Domain and HTTPS (container apps):
+  --domain string   domain to route to this app
+  --https           request a real certificate for it after create (root; applies to every domain)
 
 Database attachment (any path above):
   --attach-database string           name of an existing managed database to attach after create

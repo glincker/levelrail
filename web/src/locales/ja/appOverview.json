@@ -4,6 +4,8 @@
   "port": "ポート",
   "memoryLimit": "メモリ上限",
   "cpuLimit": "CPU上限",
+  "inUse": "使用中: {{value}}",
+  "inUseOfLimit": "使用中: {{value}} (上限の{{percent}}%)",
   "swapLimit": "スワップ上限",
   "cpuPinning": "CPUピン留め",
   "notSet": "未設定",

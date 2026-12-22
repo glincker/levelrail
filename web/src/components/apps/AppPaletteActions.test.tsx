@@ -25,6 +25,13 @@ vi.mock('../../queries/deploys', () => ({
     queryFn: () => [],
   }),
 }))
+const compare = vi.hoisted(() => vi.fn())
+vi.mock('../../queries/deployCompare', () => ({
+  useDeployCompareQuery: (...args: unknown[]) => {
+    compare(...args)
+    return { data: undefined, isPending: false }
+  },
+}))
 const rollbackMutate = vi.fn()
 vi.mock('../../queries/deployControl', () => ({
   useRollbackToDeploy: () => ({ mutate: rollbackMutate, isPending: false }),
@@ -99,6 +106,7 @@ describe('AppPaletteActions', () => {
   it('rollback targets the previous non-live release after confirm', async () => {
     setup('rollback')
     expect(rollbackMutate).not.toHaveBeenCalled()
+    expect(compare).toHaveBeenCalledWith('web', 'd1', true)
     await userEvent.click(confirmButton())
     expect(rollbackMutate).toHaveBeenCalledWith(
       { deployId: 'd1' },

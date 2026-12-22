@@ -480,5 +480,11 @@
     "sent": "Testereignis gesendet.",
     "cooldown": "Gerade wurde ein Test gesendet. Versuchen Sie es in einer Minute erneut.",
     "channels": "Ereignis-Webhooks"
+  },
+  "createCert": {
+    "label": "Echtes Zertifikat für HTTPS anfordern",
+    "help": "Fragt Let’s Encrypt an, sobald die App existiert. DNS muss bereits hierher zeigen. Dadurch werden öffentliche Zertifikate für alle Domains dieses Servers aktiviert.",
+    "requested": "Zertifikat für {{domain}} angefordert",
+    "failed": "Noch kein Zertifikat für {{domain}}"
   }
 }

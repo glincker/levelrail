@@ -480,5 +480,11 @@
     "sent": "Test event sent.",
     "cooldown": "A test was just sent. Try again in a minute.",
     "channels": "Event webhooks"
+  },
+  "createCert": {
+    "label": "Request a real certificate for HTTPS",
+    "help": "Asks Let’s Encrypt once the app exists. DNS must already point here. This turns on public certificates for every domain on this server.",
+    "requested": "Certificate requested for {{domain}}",
+    "failed": "No certificate yet for {{domain}}"
   }
 }

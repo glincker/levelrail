@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { ConfirmAction } from '@/components/ui/confirm-action'
 import { useRollbackOffer } from '../hooks/useRollbackOffer'
 import { useRollbackAttempt } from '../hooks/useRollbackAttempt'
+import { RollbackImpactPanel } from './RollbackImpactPanel'
 
 /**
  * One rollback button for a red app after a deploy. The banner shows it for any
@@ -48,7 +49,13 @@ export function RollbackOfferButton({
         rollback(offer.attempt, { requireExact: true })
         close()
       }}
-    />
+    >
+      <RollbackImpactPanel
+        appName={appName}
+        targetDeployId={offer.deployId}
+        enabled
+      />
+    </ConfirmAction>
   )
 }
 

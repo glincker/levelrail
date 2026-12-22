@@ -4,6 +4,8 @@
   "port": "Puerto",
   "memoryLimit": "Límite de memoria",
   "cpuLimit": "Límite de CPU",
+  "inUse": "En uso: {{value}}",
+  "inUseOfLimit": "En uso: {{value}} ({{percent}}% del límite)",
   "swapLimit": "Límite de swap",
   "cpuPinning": "Fijación de CPU",
   "notSet": "sin definir",

@@ -7,7 +7,12 @@ import type {
   DeployStrategy,
   ServiceProbe,
 } from '../types/appDetail'
-import { formatBytes, formatDurationNs, formatNanoCpus } from '../lib/format'
+import {
+  formatBytes,
+  formatDurationNs,
+  formatNanoCpus,
+  formatSize,
+} from '../lib/format'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { FieldLabel } from '@/components/ui/typography'
 import { Term } from '@/components/ui/term'
@@ -25,6 +30,7 @@ import { digestOfImage, unpinnedImage } from '../lib/imageDigest'
 import { GameStatusCard } from './apps/GameStatusCard'
 import { TunnelHint } from './apps/TunnelHint'
 import { VitalsCard } from './apps/VitalsCard'
+import { useAppMetricsRow } from '../queries/appsMetrics'
 
 // Maps the three backend strategy constants to i18n keys.
 const STRATEGY_KEYS = {
@@ -52,6 +58,19 @@ export function AppOverview({ app }: { app: AppDetail }) {
   const environmentName = (
     globalEnvironments ? globalList.data : environmentList.data
   )?.find((e) => e.id === app.environment_id)?.name
+  const usage = useAppMetricsRow(app.name).data
+  // No sample means no line: usage is never shown as zero when unknown.
+  const inUse = (
+    used: number | undefined,
+    limit: number | undefined,
+    format: (v: number) => string,
+  ) => {
+    if (used === undefined) return undefined
+    const value = format(used)
+    return limit
+      ? t('inUseOfLimit', { value, percent: Math.round((used / limit) * 100) })
+      : t('inUse', { value })
+  }
 
   return (
     <Card>
@@ -75,10 +94,23 @@ export function AppOverview({ app }: { app: AppDetail }) {
           <Field
             label={t('memoryLimit')}
             value={formatBytes(app.resources?.memory_bytes)}
+            hint={inUse(
+              usage?.memory_usage_bytes,
+              app.resources?.memory_bytes,
+              formatSize,
+            )}
           />
           <Field
             label={t('cpuLimit')}
             value={formatNanoCpus(app.resources?.nano_cpus)}
+            // cpu_percent is per core (100 = one core), like the limit in nano CPUs.
+            hint={inUse(
+              usage?.cpu_percent === undefined
+                ? undefined
+                : usage.cpu_percent * 1e7,
+              app.resources?.nano_cpus,
+              (v) => `${(v / 1e9).toFixed(2)} cores`,
+            )}
           />
           <Field
             label={t('swapLimit')}
@@ -199,9 +231,11 @@ function Field({
   value,
   mono,
   digest,
+  hint,
 }: {
   label: string
   value: string
+  hint?: string
   mono?: boolean
   digest?: string
 }) {
@@ -213,6 +247,11 @@ function Field({
       >
         {value}
         {digest ? <PinnedDigestBadge digest={digest} className="ml-2" /> : null}
+        {hint ? (
+          <span className="mt-0.5 block text-xs text-muted-foreground tabular-nums">
+            {hint}
+          </span>
+        ) : null}
       </dd>
     </div>
   )

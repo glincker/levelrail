@@ -22,6 +22,9 @@ vi.mock('@/components/ui/toast', () => ({
   toastAction: () => undefined,
 }))
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => vi.fn() }))
+vi.mock('../queries/deployCompare', () => ({
+  useDeployCompareQuery: () => ({ data: undefined, isPending: false }),
+}))
 vi.mock('../hooks/useRollbackOffer', () => ({
   useRollbackOffer: () => offer,
 }))

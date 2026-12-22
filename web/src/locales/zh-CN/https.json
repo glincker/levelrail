@@ -474,5 +474,11 @@
     "sent": "测试事件已发送。",
     "cooldown": "刚刚发送过测试，请一分钟后重试。",
     "channels": "事件 Webhook"
+  },
+  "createCert": {
+    "label": "申请用于 HTTPS 的正式证书",
+    "help": "应用创建后向 Let’s Encrypt 申请。DNS 必须已指向此服务器。这会为本服务器上的所有域名启用公共证书。",
+    "requested": "已为 {{domain}} 申请证书",
+    "failed": "{{domain}} 还没有证书"
   }
 }

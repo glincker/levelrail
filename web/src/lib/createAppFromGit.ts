@@ -16,7 +16,7 @@ const BUILD_TYPES = ['dockerfile', 'railpack', 'static', 'image'] as const
 // Same pattern DomainEditor.tsx validates a domain row against; kept as
 // a local copy rather than exported/imported from there since this form
 // only ever needs one domain, not that component's add/remove list.
-const DOMAIN_PATTERN =
+export const DOMAIN_PATTERN =
   /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/i
 
 // Mirrors validateAppResource plus the git fields POST .../builds requires.

@@ -44,6 +44,13 @@ vi.mock('../queries/deploys', () => ({
   useTriggerDeploy: () => ({ isPending: false, mutate: vi.fn() }),
 }))
 const rollbackMutate = vi.hoisted(() => vi.fn())
+const compare = vi.hoisted(() => vi.fn())
+vi.mock('../queries/deployCompare', () => ({
+  useDeployCompareQuery: (...args: unknown[]) => {
+    compare(...args)
+    return { data: undefined, isPending: false }
+  },
+}))
 vi.mock('../hooks/useRollbackOffer', () => ({ useRollbackOffer: () => null }))
 vi.mock('../queries/deployControl', () => ({
   useRollbackToDeploy: () => ({ isPending: false, mutate: rollbackMutate }),
@@ -110,6 +117,7 @@ describe('DeployAttemptRow rollback confirmation', () => {
     await user.click(screen.getByRole('button', { name: 'Roll back' }))
     expect(await screen.findByText(/Releases after it stay/)).toBeTruthy()
     expect(rollbackMutate).not.toHaveBeenCalled()
+    expect(compare).toHaveBeenCalledWith('web', 'dep_old', true)
     const dialog = screen.getByRole('dialog', { name: 'Roll back to web:1?' })
     await user.click(within(dialog).getByRole('button', { name: 'Roll back' }))
     expect(rollbackMutate).toHaveBeenCalledTimes(1)

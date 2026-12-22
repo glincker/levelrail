@@ -46,6 +46,8 @@ import {
   type GitRepoSourceValue,
 } from './GitRepoSourcePicker'
 import { CreateAppFromGitNetworkFields } from './CreateAppFromGitNetworkFields'
+import { CreateHttpsOption } from './CreateHttpsOption'
+import { useRequestHttps } from '../hooks/useRequestHttps'
 import { GitSourceWebhookBanner } from './GitSourceWebhookBanner'
 import { GitRepoEnvFields } from './GitRepoEnvFields'
 import { K8sTargetError, K8sTargetFields } from './newapp/K8sTargetFields'
@@ -153,6 +155,8 @@ export function CreateAppFromGitFields({
   // a pick) gets detected and ignored.
   const [source, setSource] = useState<GitRepoSourceValue | null>(null)
   const [k8sTarget, setK8sTarget] = useK8sTargetState(open)
+  const [wantsHttps, setWantsHttps] = useState(false)
+  const requestHttps = useRequestHttps()
   // Required env names the repo documents, filled in before the first deploy.
   const [envRows, setEnvRows] = useState<EnvHintRow[]>([])
   // The latest POST /api/v1/build/detect result for whatever repo/ref is
@@ -233,6 +237,7 @@ export function CreateAppFromGitFields({
       connectSourceMutation.reset()
       buildMutation.reset()
       setSource(null)
+      setWantsHttps(false)
       setEnvRows([])
       setDetectedFramework(undefined)
     }
@@ -359,6 +364,7 @@ export function CreateAppFromGitFields({
       },
       {
         onSuccess: (created) => {
+          if (wantsHttps) requestHttps(values.domain)
           proceedAfterCreate(created.name, values)
         },
       },
@@ -487,6 +493,14 @@ export function CreateAppFromGitFields({
         locked={locked}
         portSource={detectedPort ? (detectedPort.source ?? '') : null}
         onPortEdit={releasePort}
+        httpsOption={
+          <CreateHttpsOption
+            domain={watch('domain')}
+            checked={wantsHttps}
+            onCheckedChange={setWantsHttps}
+            disabled={locked}
+          />
+        }
       />
 
       {/* The target is immutable once the app record exists. */}

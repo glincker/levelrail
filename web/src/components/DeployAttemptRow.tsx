@@ -30,6 +30,7 @@ import { deployTriggerKind } from '../lib/deployHistorySummary'
 import { deployCopyOf } from '../lib/deployCopy'
 import { formatDeployDuration } from '../lib/deployDuration'
 import { CancelDeployDialog } from './CancelDeployDialog'
+import { RollbackImpactPanel } from './RollbackImpactPanel'
 import { RollbackOfferButton } from './RollbackOfferButton'
 import { RollbackTargetBadge } from './RollbackTargetBadge'
 import { RollbackWithDataDialog } from './RollbackWithDataDialog'
@@ -46,7 +47,6 @@ import { unpinnedImage } from '../lib/imageDigest'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { ConfirmAction } from '@/components/ui/confirm-action'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/components/ui/toast'
 import { CopyAsCommand } from './CopyAsCommand'
@@ -120,7 +120,9 @@ export function DeployAttemptRow({
   const { publish, rollbackAndLock } = usePublishLockActions(appName)
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false)
   const [dataDialogOpen, setDataDialogOpen] = useState(false)
-  const [menuRollbackOpen, setMenuRollbackOpen] = useState(false)
+  // Kept after closing so the dialog does not change text while it animates out.
+  const [rollbackTo, setRollbackTo] = useState(attempt)
+  const [rollbackOpen, setRollbackOpen] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const detailId = useId()
   const isCancelable =
@@ -165,6 +167,11 @@ export function DeployAttemptRow({
     (attempt.commit_message && commitSubject(attempt.commit_message)) ||
     shortTag(attempt.image)
   const ref = releaseLabel(attempt)
+  const rollbackRef = releaseLabel(rollbackTo)
+  const askRollback = (target: DeployAttempt) => {
+    setRollbackTo(target)
+    setRollbackOpen(true)
+  }
   const detail = {
     to: '/apps/$name/deploys/$deployId/logs' as const,
     params: { name: appName, deployId: attempt.id },
@@ -209,7 +216,7 @@ export function DeployAttemptRow({
             icon: <RotateCcwGlassIcon className="size-5" />,
             disabled: rollbackBlocked,
             onSelect: () => {
-              setMenuRollbackOpen(true)
+              askRollback(attempt)
             },
           },
           {
@@ -395,33 +402,16 @@ export function DeployAttemptRow({
             />
           ) : null}
           {canRollBack ? (
-            <ConfirmAction
-              trigger={(open) => (
-                <Button
-                  variant="ghost"
-                  size="xs"
-                  className="max-md:hidden"
-                  disabled={rollbackBlocked}
-                  onClick={open}
-                >
-                  <RotateCcwGlassIcon
-                    className="size-5"
-                    data-icon="inline-start"
-                  />
-                  {t('deployHistory.rollBack')}
-                </Button>
-              )}
-              title={tSafety('rollbackConfirm.title', { ref })}
-              description={tSafety('rollbackConfirm.description')}
-              consequences={[tSafety('rollbackConfirm.consequence', { ref })]}
-              confirmLabel={tSafety('rollbackConfirm.confirm')}
-              pendingLabel={tSafety('rollbackOffer.pending')}
-              pending={rollbackBlocked}
-              onConfirm={(close) => {
-                rollback(attempt)
-                close()
-              }}
-            />
+            <Button
+              variant="ghost"
+              size="xs"
+              className="max-md:hidden"
+              disabled={rollbackBlocked}
+              onClick={() => askRollback(attempt)}
+            >
+              <RotateCcwGlassIcon className="size-5" data-icon="inline-start" />
+              {t('deployHistory.rollBack')}
+            </Button>
           ) : null}
           <Button
             variant="ghost"
@@ -576,7 +566,7 @@ export function DeployAttemptRow({
                 stageLabel={stageLabel}
                 lastGood={lastGood}
                 onRollbackLastGood={
-                  lastGood ? () => rollback(lastGood) : undefined
+                  lastGood ? () => askRollback(lastGood) : undefined
                 }
                 rollbackBlocked={rollbackBlocked}
               />
@@ -594,22 +584,30 @@ export function DeployAttemptRow({
           onOpenChange={setCancelDialogOpen}
         />
       ) : null}
-      {canRollBack ? (
+      {canRollBack || lastGood ? (
         <ConfirmDialog
-          open={menuRollbackOpen}
-          onOpenChange={setMenuRollbackOpen}
-          title={tSafety('rollbackConfirm.title', { ref })}
+          open={rollbackOpen}
+          onOpenChange={setRollbackOpen}
+          title={tSafety('rollbackConfirm.title', { ref: rollbackRef })}
           description={tSafety('rollbackConfirm.description')}
-          consequences={[tSafety('rollbackConfirm.consequence', { ref })]}
+          consequences={[
+            tSafety('rollbackConfirm.consequence', { ref: rollbackRef }),
+          ]}
           confirmLabel={tSafety('rollbackConfirm.confirm')}
           pendingLabel={tSafety('rollbackOffer.pending')}
           tone="destructive"
           pending={rollbackBlocked}
           onConfirm={() => {
-            rollback(attempt)
-            setMenuRollbackOpen(false)
+            rollback(rollbackTo)
+            setRollbackOpen(false)
           }}
-        />
+        >
+          <RollbackImpactPanel
+            appName={appName}
+            targetDeployId={rollbackTo.id}
+            enabled
+          />
+        </ConfirmDialog>
       ) : null}
       {attempt.status === 'succeeded' && dataDialogOpen ? (
         <RollbackWithDataDialog

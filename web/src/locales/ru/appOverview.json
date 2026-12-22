@@ -4,6 +4,8 @@
   "port": "Порт",
   "memoryLimit": "Лимит памяти",
   "cpuLimit": "Лимит CPU",
+  "inUse": "Используется: {{value}}",
+  "inUseOfLimit": "Используется: {{value}} ({{percent}}% от лимита)",
   "swapLimit": "Лимит swap",
   "cpuPinning": "Привязка к CPU",
   "notSet": "не задано",

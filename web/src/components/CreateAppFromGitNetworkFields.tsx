@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type {
   FieldErrors,
@@ -63,6 +64,7 @@ export function CreateAppFromGitNetworkFields({
   locked,
   portSource,
   onPortEdit,
+  httpsOption,
 }: {
   register: UseFormRegister<FormInput>
   formState: { errors: FieldErrors<FormInput> }
@@ -72,6 +74,8 @@ export function CreateAppFromGitNetworkFields({
   /** Where a detected port came from, null when the user owns the field. */
   portSource: string | null
   onPortEdit: () => void
+  /** Rendered right under the domain field. */
+  httpsOption?: ReactNode
 }) {
   const { t } = useTranslation('gitSource')
   const [showMore, setShowMore] = usePersistedFlag('lr.fold.gitNetwork')
@@ -116,6 +120,7 @@ export function CreateAppFromGitNetworkFields({
           <FieldError errors={[formState.errors.domain]} />
           <FieldDescription>{t('network.domainDescription')}</FieldDescription>
         </Field>
+        {httpsOption}
       </div>
 
       <button

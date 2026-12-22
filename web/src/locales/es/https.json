@@ -480,5 +480,11 @@
     "sent": "Evento de prueba enviado.",
     "cooldown": "Se acaba de enviar una prueba. Vuelva a intentarlo en un minuto.",
     "channels": "Webhooks de eventos"
+  },
+  "createCert": {
+    "label": "Solicitar un certificado real para HTTPS",
+    "help": "Lo pide a Let’s Encrypt cuando la app ya existe. El DNS debe apuntar aquí. Activa los certificados públicos para todos los dominios de este servidor.",
+    "requested": "Certificado solicitado para {{domain}}",
+    "failed": "Aún no hay certificado para {{domain}}"
   }
 }

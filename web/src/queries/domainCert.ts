@@ -106,18 +106,23 @@ export function certStatusQueryOptions(domain: string, enabled: boolean) {
   })
 }
 
+export async function requestCertificate(
+  domain: string,
+  req: GetCertRequest,
+): Promise<DomainCertStatus> {
+  const res = await fetch(path(domain, ''), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(req),
+  })
+  if (!res.ok) throw await failure(res, 'get certificate')
+  return (await res.json()) as DomainCertStatus
+}
+
 export function useGetCertificate(domain: string) {
   const queryClient = useQueryClient()
   return useMutation<DomainCertStatus, ApiError, GetCertRequest>({
-    mutationFn: async (req) => {
-      const res = await fetch(path(domain, ''), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(req),
-      })
-      if (!res.ok) throw await failure(res, 'get certificate')
-      return (await res.json()) as DomainCertStatus
-    },
+    mutationFn: (req) => requestCertificate(domain, req),
     onSuccess: (status) => {
       queryClient.setQueryData(domainCertKeys.status(domain), status)
       void queryClient.invalidateQueries({ queryKey: certificatesKeys.all })

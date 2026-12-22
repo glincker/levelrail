@@ -4,6 +4,8 @@
   "port": "端口",
   "memoryLimit": "内存限制",
   "cpuLimit": "CPU 限制",
+  "inUse": "当前使用: {{value}}",
+  "inUseOfLimit": "当前使用: {{value}}(限制的 {{percent}}%)",
   "swapLimit": "Swap 限制",
   "cpuPinning": "CPU 绑核",
   "notSet": "未设置",
