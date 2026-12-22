@@ -4,6 +4,7 @@ import {
   ServerGlassIcon,
 } from '@thesvg/ui-react'
 import { cn } from '@/lib/utils'
+import '@/styles/orbitMotion.css'
 
 // Machine disc to core disc; the pulse is hidden by the orbit motion guard under reduced motion.
 export function AddBuilderScene({

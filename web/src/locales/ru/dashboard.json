@@ -191,8 +191,7 @@
     "title": "Рекомендуемые следующие шаги",
     "seeAll": "Страница статуса",
     "continue": "Продолжить",
-    "setupProgress": "Настройка готова на {{percent}}%",
-    "quiet": "Ничего не требует вашего внимания. Работает приложений: {{running}} из {{total}}, обновлений за последние 24 часа: {{deploys}}."
+    "setupProgress": "Настройка готова на {{percent}}%"
   },
   "deploys": {
     "title": "Последние деплои",
@@ -276,7 +275,7 @@
     "open": "Открыть {{domain}}"
   },
   "widgets": {
-    "attention": "Нужно ваше внимание",
+    "attention": "Рекомендуемые следующие шаги",
     "apps": "Приложения",
     "activity": "Последние деплои",
     "fleet": "Парк",
@@ -587,15 +586,12 @@
     "nameDismiss": "Не сейчас"
   },
   "problems": {
-    "allClear": "Всё в порядке",
     "critical": "Критично",
     "warning": "Предупреждение",
     "actionFor": "{{action}}: {{title}}",
     "logs": "Открыть журналы {{name}}",
     "details": "Подробности: {{title}}",
     "output": "Вывод сервера",
-    "more": "Ещё {{count}}",
-    "less": "Свернуть",
     "headline": {
       "appStart": "{{name}} не запускается",
       "appFailing": "Сбой в {{name}}",
@@ -651,5 +647,40 @@
       "review": "Проверить",
       "retryCopy": "Повторить копию"
     }
+  },
+  "rail": {
+    "label": "Всё, что у вас работает",
+    "app": "приложение",
+    "database": "база данных",
+    "server": "сервер",
+    "memory": "Память {{percent}}%",
+    "disk": "Диск {{percent}}%",
+    "state": {
+      "failing": "Сбой",
+      "noBackup": "Нет копии",
+      "checkBackup": "Проверьте копию",
+      "deploying": "Развёртывание",
+      "running": "Исправно",
+      "asleep": "Спит",
+      "stopped": "Остановлено"
+    },
+    "allRunning_few": "Все приложения работают: {{count}}",
+    "allRunning_many": "Все приложения работают: {{count}}",
+    "allRunning_one": "Все приложения работают: {{count}}",
+    "allRunning_other": "Все приложения работают: {{count}}",
+    "healthy": "Исправно: +{{number}}",
+    "problems": "Нужно ваше внимание"
+  },
+  "dock": {
+    "label": "Действия панели",
+    "git": "Git",
+    "template": "Шаблон",
+    "compose": "Compose",
+    "more": "Другие действия",
+    "showGuide": "Показать руководство по настройке",
+    "hideTrack": "Скрыть линию",
+    "showTrack": "Показать линию",
+    "hideHero": "Скрыть приветствие и погоду",
+    "showHero": "Показать приветствие и погоду"
   }
 }

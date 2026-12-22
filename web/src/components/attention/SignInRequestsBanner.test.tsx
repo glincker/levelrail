@@ -222,3 +222,36 @@ describe('SignInRequestsBanner states', () => {
     ).toBeInTheDocument()
   })
 })
+
+describe('SignInRequestsBanner decision exit', () => {
+  it('confirms an approval after the query drops it, then leaves', async () => {
+    const routes: Routes = {
+      'GET /api/v1/auth/sign-in-requests': {
+        codes: [],
+        approvals: waiting.approvals,
+      },
+    }
+    stubFetch(routes)
+    const { container } = renderBanner()
+    fireEvent.click(await screen.findByRole('button', { name: 'Approve' }))
+    fireEvent.change(screen.getByRole('textbox', { name: 'Digit 1 of 2' }), {
+      target: { value: '4' },
+    })
+    fireEvent.change(screen.getByRole('textbox', { name: 'Digit 2 of 2' }), {
+      target: { value: '2' },
+    })
+    routes['GET /api/v1/auth/sign-in-requests'] = { codes: [], approvals: [] }
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
+    expect(await screen.findByText('Approved')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Approved')
+    await waitFor(
+      () => {
+        expect(screen.queryByRole('article')).toBeNull()
+      },
+      { timeout: 4000 },
+    )
+    await waitFor(() => {
+      expect(container).toBeEmptyDOMElement()
+    })
+  })
+})

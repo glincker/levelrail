@@ -31,7 +31,7 @@ export function useSuggestionRunner(): (spec: ActionSpec) => void {
         void navigate({ to: spec.to })
         return
       case 'path':
-        void navigate({ to: spec.to })
+        void navigate({ to: spec.to, search: spec.search })
         return
       case 'copy-retry':
         openCopyRetry(spec.database)

@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import getStartedEn from '../../locales/en/getStarted.json'
+import { QuickstartBubble } from './QuickstartBubble'
 import { QuickstartCard } from './QuickstartCard'
 import type { MeQuickstart } from '../../queries/meQuickstart'
 
@@ -46,13 +47,11 @@ const base: MeQuickstart = {
   dismissed: false,
 }
 
-function renderCard() {
+function renderCard(ui: ReactNode = <QuickstartCard />) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <QueryClientProvider client={qc}>
-      <I18nextProvider i18n={i18n}>
-        <QuickstartCard />
-      </I18nextProvider>
+      <I18nextProvider i18n={i18n}>{ui}</I18nextProvider>
     </QueryClientProvider>,
   )
 }
@@ -110,5 +109,34 @@ describe('QuickstartCard', () => {
     renderCard()
     const link = await screen.findByRole('link', { name: /Connect/ })
     expect(link.getAttribute('href')).toBe('/settings/git-connections')
+  })
+
+  it('only hides for good from the labelled action, not by closing', async () => {
+    const fn = mockFetch(Response.json(base))
+    renderCard(<QuickstartBubble />)
+    const ring = await screen.findByRole('button', { name: /^First deploy/ })
+    fireEvent.click(ring)
+    fireEvent.keyDown(await screen.findByRole('dialog'), { key: 'Escape' })
+    await vi.waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
+    expect(fn.mock.calls.some(([, i]) => i?.method === 'POST')).toBe(false)
+    fireEvent.click(ring)
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Hide for good' }),
+    )
+    await vi.waitFor(() => {
+      expect(fn).toHaveBeenCalledWith(
+        '/api/v1/me/quickstart/dismiss',
+        expect.anything(),
+      )
+    })
+  })
+
+  it('leaves the dock once the required steps are done', async () => {
+    mockFetch(Response.json({ ...base, done: base.total }))
+    renderCard(<QuickstartBubble />)
+    await new Promise((r) => setTimeout(r, 20))
+    expect(screen.queryByRole('button')).toBeNull()
   })
 })

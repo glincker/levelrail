@@ -11,8 +11,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { DashboardHome } from './DashboardHome'
-import { NextStepsView } from './NextSteps'
-import type { Problem } from '../../lib/dashboardProblems'
+import { NextStepsView, type SetupStep } from './NextSteps'
 import type { AppListEntry } from '../../types/appDetail'
 import commonEn from '../../locales/en/common.json'
 import dashboardEn from '../../locales/en/dashboard.json'
@@ -89,6 +88,16 @@ function makeApp(name: string, healthy: boolean): AppListEntry {
       ? { label: 'Healthy', variant: 'success' }
       : { label: 'Attention needed', variant: 'destructive' },
   } as AppListEntry
+}
+
+const HEALTHY_SUMMARY = {
+  total: 1,
+  running: 1,
+  failing: 0,
+  deploying: 0,
+  stopped: 0,
+  attention: 0,
+  by_environment: {},
 }
 
 function routeFetch(handlers: Record<string, unknown>) {
@@ -326,7 +335,7 @@ describe('DashboardHome', () => {
     ).toBeInTheDocument()
   })
 
-  it('shows one quickstart card for an admin and no second checklist', async () => {
+  it('shows one quickstart bubble for an admin and no second checklist', async () => {
     root.value = true
     try {
       const apps = [makeApp('web', true)]
@@ -350,7 +359,7 @@ describe('DashboardHome', () => {
       })
       renderHome(apps)
       expect(
-        await screen.findAllByRole('region', { name: 'First deploy' }),
+        await screen.findAllByRole('button', { name: /^First deploy/ }),
       ).toHaveLength(1)
     } finally {
       root.value = false
@@ -360,6 +369,7 @@ describe('DashboardHome', () => {
   it('populated with no attention shows a healthy pill, tiles and app quick start', async () => {
     const apps = [makeApp('web', true)]
     routeFetch({
+      '/apps-summary': HEALTHY_SUMMARY,
       '=/api/v1/apps?status=failing&limit=100': apps,
       '/requests': SERIES,
       deploy: [],
@@ -370,19 +380,18 @@ describe('DashboardHome', () => {
       'system/status': { docker_connected: true },
     })
     renderHome(apps)
-    expect(await screen.findByText(/apps? healthy/)).toBeInTheDocument()
-    expect(screen.getAllByText('1 / 1')).toHaveLength(2)
+    expect(await screen.findByText('1 app is running')).toBeInTheDocument()
+    expect(screen.getAllByText('1 / 1')).toHaveLength(1)
+    // The header says it once, so no card repeats that nothing is wrong.
     expect(
-      screen.getByRole('region', { name: 'Recommended next steps' }),
-    ).toBeInTheDocument()
-    expect(
-      await screen.findByText(/Nothing needs your attention\. 1 of 1 apps/),
-    ).toBeInTheDocument()
+      screen.queryByRole('region', { name: 'Recommended next steps' }),
+    ).not.toBeInTheDocument()
   })
 
   it('puts setup and hardening advice on one quiet line, not in incidents', async () => {
     const apps = [makeApp('web', true)]
     routeFetch({
+      '/apps-summary': HEALTHY_SUMMARY,
       '=/api/v1/apps?status=failing&limit=100': apps,
       '/attention/feed': {
         items: [
@@ -440,7 +449,7 @@ describe('DashboardHome', () => {
       'system/status': { docker_connected: true },
     })
     renderHome(apps)
-    expect(await screen.findByText(/apps? healthy/)).toBeInTheDocument()
+    expect(await screen.findByText('1 app is running')).toBeInTheDocument()
     await waitFor(() => {
       expect(screen.getByText('2 recommendations')).toBeInTheDocument()
     })
@@ -526,63 +535,35 @@ describe('DashboardHome', () => {
     })
     renderHome(apps)
     expect(await screen.findByText('web is failing')).toBeInTheDocument()
-    expect(
-      screen.getByRole('button', { name: 'Restart: web is failing' }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Restart' })).toBeInTheDocument()
     expect(
       screen.queryByRole('button', { name: 'Open logs' }),
     ).not.toBeInTheDocument()
-    expect(screen.getByText('1 thing needs attention')).toBeInTheDocument()
   })
 })
 
 describe('NextStepsView', () => {
-  const problem = (n: number): Problem => ({
-    id: `app:web${n}`,
-    ids: [`app:web${n}`],
-    tone: 'danger',
-    resource: 'app',
-    name: `web${n}`,
-    headline: { key: 'appStart', name: `web${n}`, count: 1, port: '' },
-    why: 'nameTaken',
-    action: { key: 'restart', spec: { kind: 'restart', app: `web${n}` } },
-    raw: 'docker: Error response from daemon',
-  })
-  const quiet = { running: 3, total: 4, deploys: 2 }
-
-  function renderView(problems: Problem[], onRun = vi.fn()) {
-    return render(
+  const view = (steps: SetupStep[]) =>
+    render(
       <I18nextProvider i18n={testI18n}>
-        <NextStepsView
-          problems={problems}
-          setup={undefined}
-          loading={false}
-          quiet={quiet}
-          onRun={onRun}
-        />
+        <NextStepsView steps={steps} percent={40} />
       </I18nextProvider>,
     )
-  }
 
-  it('shows three plain rows, hides the rest and runs the fix', () => {
-    const onRun = vi.fn()
-    renderView([1, 2, 3, 4].map(problem), onRun)
-    expect(screen.queryByText('web4 cannot start')).not.toBeInTheDocument()
-    expect(screen.queryByText(/Error response/)).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: '1 more' }))
-    expect(screen.getByText('web4 cannot start')).toBeInTheDocument()
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Restart: web1 cannot start' }),
-    )
-    expect(onRun).toHaveBeenCalledWith({ kind: 'restart', app: 'web1' })
-  })
-
-  it('celebrates quietly with real numbers when nothing is left', () => {
-    renderView([])
-    expect(
-      screen.getByText(
-        'Nothing needs your attention. 3 of 4 apps are running, 2 updates in the last 24 hours.',
-      ),
-    ).toBeInTheDocument()
+  it('lists open setup steps and disappears once there are none', () => {
+    const { container, unmount } = view([
+      {
+        id: 'setup:first_database',
+        source: 'setup',
+        stepId: 'first_database',
+        inProgress: true,
+        href: '/backups',
+      },
+    ])
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeVisible()
+    expect(container).not.toBeEmptyDOMElement()
+    unmount()
+    expect(view([]).container).toBeEmptyDOMElement()
   })
 })

@@ -9,3 +9,5 @@ export const DARK_MARK_CLASS: Partial<Record<BrandIconName, string>> = {
   nextjs: 'dark:invert',
   rust: 'dark:invert',
 }
+
+// ref: 0c31e6efd474

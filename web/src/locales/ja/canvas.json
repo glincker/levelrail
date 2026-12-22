@@ -318,17 +318,6 @@
       },
       "count_other": "{{count}} 件",
       "more_other": "ほか {{count}} 件"
-    },
-    "changes": {
-      "deploys_other": "デプロイ{{count}}件",
-      "configs_other": "設定変更{{count}}件",
-      "win": "24時間以内",
-      "none": "24時間以内の変更なし",
-      "tip": "{{time}}、{{app}}、{{kind}}",
-      "strip": "過去24時間の変更",
-      "deploy": "デプロイ",
-      "config": "設定変更",
-      "capped": "先頭の{{count}}アプリのみ"
     }
   },
   "sheet": {
@@ -555,6 +544,49 @@
       "fixBackups": "バックアップを修正",
       "freeSpace": "空き容量を増やす",
       "open": "表示"
+    }
+  },
+  "board": {
+    "summary": {
+      "projects_other": "{{count}} 件のプロジェクト",
+      "today_other": "今日のデプロイ {{shown}} 件"
+    },
+    "chart_other": "過去 {{days}} 日間のデプロイ {{count}} 件、失敗 {{failed}} 件",
+    "chartDay_other": "{{date}}: デプロイ {{count}} 件、失敗 {{failed}} 件",
+    "chartSummary_other": "{{days}} 日間のデプロイ {{count}} 件",
+    "openMap": "マップを開く",
+    "mapEmpty": "アプリはまだありません",
+    "view": {
+      "label": "表示をカスタマイズ",
+      "summary": "サマリー行",
+      "maps": "カードのマップ",
+      "unassigned": "プロジェクト未所属",
+      "newTile": "新規プロジェクトのタイル",
+      "activity": "最近のアクティビティ"
+    },
+    "unassigned": {
+      "title_other": "プロジェクト未所属のリソース {{count}} 件",
+      "more_other": "他 {{count}} 件"
+    },
+    "tile": {
+      "text": "別のアプリとデータをまとめる",
+      "repo": "リポジトリからデプロイ",
+      "template": "テンプレートから始める"
+    },
+    "recent": {
+      "title": "最近のアクティビティ"
+    },
+    "status": {
+      "building": "ビルド中",
+      "queued": "待機中",
+      "ready": "公開中",
+      "failed": "失敗",
+      "canceled": "キャンセル",
+      "held": "保留中",
+      "awaiting_approval": "承認待ち",
+      "rolled_back": "ロールバック済み",
+      "superseded": "置き換え済み",
+      "refused": "拒否"
     }
   }
 }

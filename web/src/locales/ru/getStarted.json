@@ -330,7 +330,7 @@
   "quickstart": {
     "title": "Первый деплой",
     "progress": "{{done}} из {{total}}",
-    "dismiss": "Скрыть быстрый старт",
+    "dismiss": "Скрыть навсегда",
     "skip": "Пропустить",
     "unskip": "Вернуть",
     "optional": "Необязательно",

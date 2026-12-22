@@ -323,19 +323,6 @@
       "more_one": "+{{count}} más",
       "more_many": "+{{count}} más",
       "more_other": "+{{count}} más"
-    },
-    "changes": {
-      "deploys_one": "{{count}} despliegue",
-      "deploys_other": "{{count}} despliegues",
-      "configs_one": "{{count}} cambio de configuración",
-      "configs_other": "{{count}} cambios de configuración",
-      "win": "en 24 h",
-      "none": "Sin cambios en 24 h",
-      "tip": "{{time}}, {{app}}, {{kind}}",
-      "strip": "Cambios de las últimas 24 horas",
-      "deploy": "despliegue",
-      "config": "cambio de configuración",
-      "capped": "Solo las primeras {{count}} apps"
     }
   },
   "sheet": {
@@ -566,6 +553,63 @@
       "fixBackups": "Arreglar copias",
       "freeSpace": "Liberar espacio",
       "open": "Ver"
+    }
+  },
+  "board": {
+    "summary": {
+      "projects_one": "{{count}} proyecto",
+      "projects_other": "{{count}} proyectos",
+      "projects_many": "{{count}} proyectos",
+      "today_one": "{{shown}} despliegue hoy",
+      "today_other": "{{shown}} despliegues hoy",
+      "today_many": "{{shown}} despliegues hoy"
+    },
+    "chart_one": "{{count}} despliegues en los últimos {{days}} días, {{failed}} fallidos",
+    "chart_other": "{{count}} despliegues en los últimos {{days}} días, {{failed}} fallidos",
+    "chart_many": "{{count}} despliegues en los últimos {{days}} días, {{failed}} fallidos",
+    "chartDay_one": "{{date}}: {{count}} despliegues, {{failed}} fallidos",
+    "chartDay_other": "{{date}}: {{count}} despliegues, {{failed}} fallidos",
+    "chartDay_many": "{{date}}: {{count}} despliegues, {{failed}} fallidos",
+    "chartSummary_one": "{{count}} despliegue en {{days}} días",
+    "chartSummary_other": "{{count}} despliegues en {{days}} días",
+    "chartSummary_many": "{{count}} despliegues en {{days}} días",
+    "openMap": "Abrir mapa",
+    "mapEmpty": "Aún no hay apps",
+    "view": {
+      "label": "Personalizar vista",
+      "summary": "Línea de resumen",
+      "maps": "Mapas en tarjetas",
+      "unassigned": "Sin proyecto",
+      "newTile": "Tarjeta de proyecto nuevo",
+      "activity": "Actividad reciente"
+    },
+    "unassigned": {
+      "title_one": "{{count}} recurso sin proyecto",
+      "title_other": "{{count}} recursos sin proyecto",
+      "title_many": "{{count}} recursos sin proyecto",
+      "more_one": "{{count}} más",
+      "more_other": "{{count}} más",
+      "more_many": "{{count}} más"
+    },
+    "tile": {
+      "text": "Agrupa otra app y sus datos",
+      "repo": "Desplegar desde un repositorio",
+      "template": "Empezar con una plantilla"
+    },
+    "recent": {
+      "title": "Actividad reciente"
+    },
+    "status": {
+      "building": "Compilando",
+      "queued": "En cola",
+      "ready": "Activo",
+      "failed": "Fallido",
+      "canceled": "Cancelado",
+      "held": "Retenido",
+      "awaiting_approval": "Pendiente de aprobación",
+      "rolled_back": "Revertido",
+      "superseded": "Reemplazado",
+      "refused": "Rechazado"
     }
   }
 }

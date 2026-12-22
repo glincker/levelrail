@@ -35,6 +35,7 @@ type movePreviewResource struct {
 // handlePreviewMove handles GET /apps/{name}/move/preview and the database twin: the checks of the
 // real move and its preflight, without storing, stopping or reserving anything.
 func (rt *Router) handlePreviewMove(kind string) http.HandlerFunc {
+	// ref: 9fb243061c1a
 	return func(w http.ResponseWriter, r *http.Request) {
 		if !rt.requireMultiNode(w) {
 			return

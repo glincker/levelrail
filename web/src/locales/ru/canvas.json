@@ -327,23 +327,6 @@
       "more_few": "ещё {{count}}",
       "more_many": "ещё {{count}}",
       "more_other": "ещё {{count}}"
-    },
-    "changes": {
-      "deploys_one": "{{count}} деплой",
-      "deploys_few": "{{count}} деплоя",
-      "deploys_many": "{{count}} деплоев",
-      "deploys_other": "{{count}} деплоя",
-      "configs_one": "{{count}} изменение конфигурации",
-      "configs_few": "{{count}} изменения конфигурации",
-      "configs_many": "{{count}} изменений конфигурации",
-      "configs_other": "{{count}} изменения конфигурации",
-      "win": "за 24 ч",
-      "none": "Нет изменений за 24 ч",
-      "tip": "{{time}}, {{app}}, {{kind}}",
-      "strip": "Изменения за последние 24 часа",
-      "deploy": "деплой",
-      "config": "изменение конфигурации",
-      "capped": "Только первые {{count}} приложений"
     }
   },
   "sheet": {
@@ -581,6 +564,70 @@
       "fixBackups": "Исправить копии",
       "freeSpace": "Освободить место",
       "open": "Посмотреть"
+    }
+  },
+  "board": {
+    "summary": {
+      "projects_one": "{{count}} проект",
+      "projects_other": "{{count}} проектов",
+      "projects_few": "{{count}} проектов",
+      "projects_many": "{{count}} проектов",
+      "today_one": "Развёртываний сегодня: {{shown}}",
+      "today_other": "Развёртываний сегодня: {{shown}}",
+      "today_few": "Развёртываний сегодня: {{shown}}",
+      "today_many": "Развёртываний сегодня: {{shown}}"
+    },
+    "chart_one": "Развёртываний за {{days}} дн.: {{count}}, с ошибкой: {{failed}}",
+    "chart_other": "Развёртываний за {{days}} дн.: {{count}}, с ошибкой: {{failed}}",
+    "chart_few": "Развёртываний за {{days}} дн.: {{count}}, с ошибкой: {{failed}}",
+    "chart_many": "Развёртываний за {{days}} дн.: {{count}}, с ошибкой: {{failed}}",
+    "chartDay_one": "{{date}}: развёртываний {{count}}, с ошибкой {{failed}}",
+    "chartDay_other": "{{date}}: развёртываний {{count}}, с ошибкой {{failed}}",
+    "chartDay_few": "{{date}}: развёртываний {{count}}, с ошибкой {{failed}}",
+    "chartDay_many": "{{date}}: развёртываний {{count}}, с ошибкой {{failed}}",
+    "chartSummary_one": "Развёртываний за {{days}} дн.: {{count}}",
+    "chartSummary_other": "Развёртываний за {{days}} дн.: {{count}}",
+    "chartSummary_few": "Развёртываний за {{days}} дн.: {{count}}",
+    "chartSummary_many": "Развёртываний за {{days}} дн.: {{count}}",
+    "openMap": "Открыть карту",
+    "mapEmpty": "Приложений пока нет",
+    "view": {
+      "label": "Настроить вид",
+      "summary": "Сводка",
+      "maps": "Карты в карточках",
+      "unassigned": "Вне проектов",
+      "newTile": "Плитка нового проекта",
+      "activity": "Недавние действия"
+    },
+    "unassigned": {
+      "title_one": "Ресурсов вне проектов: {{count}}",
+      "title_other": "Ресурсов вне проектов: {{count}}",
+      "title_few": "Ресурсов вне проектов: {{count}}",
+      "title_many": "Ресурсов вне проектов: {{count}}",
+      "more_one": "Ещё {{count}}",
+      "more_other": "Ещё {{count}}",
+      "more_few": "Ещё {{count}}",
+      "more_many": "Ещё {{count}}"
+    },
+    "tile": {
+      "text": "Объедините ещё одно приложение и его данные",
+      "repo": "Развернуть из репозитория",
+      "template": "Начать с шаблона"
+    },
+    "recent": {
+      "title": "Недавние действия"
+    },
+    "status": {
+      "building": "Сборка",
+      "queued": "В очереди",
+      "ready": "Работает",
+      "failed": "Ошибка",
+      "canceled": "Отменено",
+      "held": "Задержано",
+      "awaiting_approval": "Ожидает одобрения",
+      "rolled_back": "Откачено",
+      "superseded": "Заменено",
+      "refused": "Отклонено"
     }
   }
 }

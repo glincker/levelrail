@@ -5,7 +5,9 @@ import {
   moveWidget,
   normalizeLayout,
   placeWidget,
+  setHeroHidden,
   type DashboardLayout,
+  type HeroPart,
   type WidgetId,
   type WidgetPlace,
 } from '../lib/dashboardLayout'
@@ -35,6 +37,10 @@ export function useDashboardLayout() {
     },
     place: (id: WidgetId, place: WidgetPlace) => {
       save(placeWidget(layout, id, place))
+    },
+    heroHidden: (part: HeroPart) => layout.hidden?.includes(part) === true,
+    hideHero: (part: HeroPart, hide: boolean) => {
+      save(setHeroHidden(layout, part, hide))
     },
     reset: () => {
       writeRaw(LAYOUT_KEYS.cards, null)

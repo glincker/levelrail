@@ -152,7 +152,7 @@ export function CleanupPlanDrawer({ open, onOpenChange }: Props) {
             <HistoryList enabled={open} />
           </TabsContent>
         </Tabs>
-        <SheetFooter className="sticky bottom-0 gap-2 border-t bg-popover">
+        <SheetFooter className="gap-2">
           {confirming ? (
             <div
               role="alertdialog"

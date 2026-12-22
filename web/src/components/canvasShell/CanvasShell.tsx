@@ -61,11 +61,7 @@ function ProjectSwitcher({ id }: { id: string }) {
         aria-label={t('shell.top.switchProject')}
         className="inline-flex h-9 max-md:min-h-11 max-w-48 items-center gap-1 rounded-md px-1.5 sm:px-2 sm:gap-1.5 text-sm font-medium outline-hidden hover:bg-foreground/[0.06] focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <TruncatedText
-          as="span"
-          text={current?.name ?? id}
-          className="truncate"
-        />
+        <TruncatedText as="span" text={current?.name ?? id} />
         <ChevronDownGlassIcon aria-hidden="true" className="size-4 shrink-0" />
       </DropdownMenuTrigger>
       <DropdownMenuContent
@@ -203,9 +199,10 @@ export function CanvasShell({ onSearch }: { onSearch: () => void }) {
         className="ml-auto h-9 shrink-0 justify-start gap-2 rounded-full bg-card/60 text-muted-foreground max-lg:size-9 max-lg:justify-center max-lg:px-0 max-md:size-11 lg:w-56 lg:px-3 xl:w-72"
       >
         <SearchGlassIcon aria-hidden="true" />
-        <span className="flex-1 truncate text-left max-lg:hidden">
-          {tc('shell.search.placeholder')}
-        </span>
+        <TruncatedText
+          text={tc('shell.search.placeholder')}
+          className="flex-1 text-left max-lg:hidden"
+        />
         <span className="inline-flex max-lg:hidden">
           <Kbd keys={[isMac ? '⌘' : 'Ctrl', 'K']} />
         </span>

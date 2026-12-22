@@ -152,8 +152,7 @@
     "title": "おすすめの次のステップ",
     "seeAll": "ステータスページ",
     "continue": "続ける",
-    "setupProgress": "セットアップ {{percent}}% 完了",
-    "quiet": "対応が必要なものはありません。{{total}} 件中 {{running}} 件のアプリが実行中で、直近24時間の更新は {{deploys}} 件です。"
+    "setupProgress": "セットアップ {{percent}}% 完了"
   },
   "deploys": {
     "title": "最近のデプロイ",
@@ -212,7 +211,7 @@
     "open": "{{domain}} を開く"
   },
   "widgets": {
-    "attention": "要対応",
+    "attention": "おすすめの次のステップ",
     "apps": "アプリ",
     "activity": "最近のデプロイ",
     "fleet": "フリート",
@@ -490,15 +489,12 @@
     "nameDismiss": "後で"
   },
   "problems": {
-    "allClear": "問題ありません",
     "critical": "重大",
     "warning": "警告",
     "actionFor": "{{action}}: {{title}}",
     "logs": "{{name}} のログを開く",
     "details": "詳細: {{title}}",
     "output": "サーバー出力",
-    "more": "他 {{count}} 件",
-    "less": "折りたたむ",
     "headline": {
       "appStart": "{{name}} を起動できません",
       "appFailing": "{{name}} で障害が発生しています",
@@ -550,5 +546,37 @@
       "review": "確認",
       "retryCopy": "コピーを再試行"
     }
+  },
+  "rail": {
+    "label": "稼働中のすべて",
+    "app": "アプリ",
+    "database": "データベース",
+    "server": "サーバー",
+    "memory": "メモリ {{percent}}%",
+    "disk": "ディスク {{percent}}%",
+    "state": {
+      "failing": "失敗",
+      "noBackup": "バックアップなし",
+      "checkBackup": "バックアップを確認",
+      "deploying": "デプロイ中",
+      "running": "正常",
+      "asleep": "スリープ中",
+      "stopped": "停止"
+    },
+    "allRunning_other": "{{count}} 個のアプリすべてが稼働中",
+    "healthy": "正常 +{{number}}",
+    "problems": "要対応"
+  },
+  "dock": {
+    "label": "ダッシュボードの操作",
+    "git": "Git",
+    "template": "テンプレート",
+    "compose": "Compose",
+    "more": "その他のオプション",
+    "showGuide": "セットアップガイドを表示",
+    "hideTrack": "ラインを非表示",
+    "showTrack": "ラインを表示",
+    "hideHero": "挨拶と天気を非表示",
+    "showHero": "挨拶と天気を表示"
   }
 }

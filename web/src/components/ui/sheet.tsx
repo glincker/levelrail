@@ -2,6 +2,7 @@ import '@/styles/material.css'
 import * as React from 'react'
 import { Dialog as SheetPrimitive } from '@base-ui/react/dialog'
 import { XGlassIcon } from '@thesvg/ui-react'
+import { CornerButton, CornerTab } from '@/components/ui/corner-tab'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/lib/utils'
@@ -145,12 +146,14 @@ function SheetContent({
       >
         {children}
         {_showCloseButton !== false && (
-          <SheetPrimitive.Close
-            aria-label={t('sheet.close')}
-            className="absolute top-3 right-3 z-30 grid size-8 place-items-center rounded-full bg-foreground/6 text-foreground outline-none hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-(--glinr-accent-ring)"
-          >
-            <XGlassIcon size="1.2em" />
-          </SheetPrimitive.Close>
+          <CornerTab className="rounded-se-[inherit]">
+            <SheetPrimitive.Close
+              aria-label={t('sheet.close')}
+              render={<CornerButton data-tab="close" />}
+            >
+              <XGlassIcon size="1.2em" />
+            </SheetPrimitive.Close>
+          </CornerTab>
         )}
       </SheetPrimitive.Popup>
     </SheetPortal>
@@ -213,7 +216,7 @@ function SheetFooter({ className, ...props }: React.ComponentProps<'div'>) {
     <div
       data-slot="sheet-footer"
       className={cn(
-        'sticky bottom-0 mt-auto flex flex-col-reverse gap-2 border-t border-foreground/8 bg-foreground/3 p-4 sm:flex-row sm:justify-end',
+        'sticky bottom-0 mt-auto flex flex-col-reverse gap-2 border-t border-foreground/10 bg-(--menu-solid,var(--color-popover)) bg-linear-to-b from-foreground/3 to-foreground/3 p-4 sm:flex-row sm:justify-end',
         className,
       )}
       {...props}

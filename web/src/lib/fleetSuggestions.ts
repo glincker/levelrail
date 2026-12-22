@@ -12,7 +12,7 @@ export type ActionSpec =
   | { kind: 'node'; id: string }
   | { kind: 'domains' }
   | { kind: 'route'; to: '/settings/cli-access' | '/approvals' }
-  | { kind: 'path'; to: string }
+  | { kind: 'path'; to: string; search?: Record<string, string> }
   | { kind: 'copy-retry'; database: string }
   | { kind: 'system' }
   | { kind: 'cleanup' }

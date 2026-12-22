@@ -22,16 +22,44 @@ const state = vi.hoisted(() => ({
 vi.mock('@tanstack/react-router', () => ({
   useSearch: () => undefined,
   useNavigate: () => vi.fn(),
-  Link: ({
-    children,
-    params,
-  }: {
-    children?: ReactNode
-    params?: { id: string }
-  }) => <a href={`/projects/${params?.id}`}>{children}</a>,
+  Link: ({ children, to }: { children?: ReactNode; to?: string }) => (
+    <a href={to}>{children}</a>
+  ),
+}))
+vi.mock('./boardData', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./boardData')>()),
+  useBoardData: () => ({
+    apps: [],
+    databases: [],
+    deploys: [],
+    projectByApp: new Map(),
+    now: 0,
+    since: 0,
+    today: 0,
+    todayIsFloor: false,
+    ready: false,
+    deploysReady: false,
+  }),
+}))
+vi.mock('../../hooks/useViewMode', () => ({
+  useShellMode: () => ({ mode: 'canvas' }),
+}))
+vi.mock('../../hooks/useAuthUsername', () => ({
+  useAuthUsername: () => 'dana',
+}))
+vi.mock('../../hooks/useAbilities', () => ({
+  useAbilities: () => ({ can: () => false }),
+}))
+vi.mock('../../hooks/useListKeyboard', () => ({
+  useListKeyboard: () => ({
+    setContainer: () => {},
+    hintOpen: false,
+    closeHint: () => {},
+  }),
 }))
 vi.mock('../../queries/projects', () => ({
   useProjects: () => ({ data: state.list }),
+  useRenameProject: () => ({}),
 }))
 vi.mock('../CreateProjectDialog', () => ({
   CreateProjectDialog: () => <button type="button">New</button>,
@@ -81,16 +109,17 @@ describe('ProjectWall', () => {
     render(<ProjectWall />)
     expect(screen.getByText('wall.empty.title')).toBeTruthy()
     expect(screen.getByText('wall.empty.templates')).toBeTruthy()
-    expect(screen.getByText('New')).toBeTruthy()
+    expect(screen.getAllByText('New').length).toBeGreaterThan(0)
   })
 
   it('renders cards, filters by search and toggles the list layout', () => {
     render(<ProjectWall />)
-    expect(screen.getAllByRole('link')).toHaveLength(2)
+    const cards = () => screen.queryAllByRole('listitem')
+    expect(cards()).toHaveLength(2)
     fireEvent.change(screen.getByLabelText('wall.search'), {
       target: { value: 'alp' },
     })
-    expect(screen.getAllByRole('link')).toHaveLength(1)
+    expect(cards()).toHaveLength(1)
     fireEvent.change(screen.getByLabelText('wall.search'), {
       target: { value: 'zzz' },
     })
@@ -114,6 +143,18 @@ describe('ProjectWall', () => {
     render(<ProjectWall />)
     expect(state.seen.has('beta')).toBe(true)
     expect(state.seen.size).toBe(1)
+  })
+
+  it('remembers hidden sections per user', () => {
+    const { unmount } = render(<ProjectWall />)
+    expect(screen.getByText('board.tile.text')).toBeTruthy()
+    fireEvent.click(screen.getByText('board.view.label'))
+    fireEvent.click(
+      screen.getByRole('menuitemcheckbox', { name: 'board.view.newTile' }),
+    )
+    unmount()
+    render(<ProjectWall />)
+    expect(screen.queryByText('board.tile.text')).toBeNull()
   })
 
   it('shows environments, last deploy and known stack logos only', () => {

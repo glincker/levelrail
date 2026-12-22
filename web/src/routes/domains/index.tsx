@@ -25,7 +25,7 @@ import { DomainAttachButton } from '../../components/domainAttach/DomainAttachAc
 import { serverAddressQueryOptions } from '../../queries/serverAddress'
 import { useProxyIntegration } from '../../queries/proxyIntegration'
 import { proxyCertStatus } from '../../lib/certStatus'
-import { DASHBOARD_URL_ANCHOR } from '../../components/DashboardUrlCard'
+import { DASHBOARD_URL_ANCHOR } from '../../queries/dashboardUrl'
 import { HelpLink } from '../../components/HelpLink'
 import { PageBanner } from '../../components/PageBanner'
 import { LazyDomainsDiagram } from '../../components/banners/LazyDiagrams'

@@ -8,6 +8,7 @@ import {
 } from '@/components/BrandIcon'
 import { cn } from '@/lib/utils'
 import { ORBIT_PROVIDERS } from '@/lib/nodeProviders/registry'
+import '@/styles/orbitMotion.css'
 
 export type OrbitRiderKind =
   'host' | 'cloud' | 'cluster' | 'network' | 'builder'

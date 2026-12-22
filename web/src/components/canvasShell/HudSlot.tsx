@@ -14,3 +14,5 @@ export function HudSlot({
   const target = hud.slots[name]
   return target ? createPortal(children, target) : null
 }
+
+// ref: b4fc9f2cbd29

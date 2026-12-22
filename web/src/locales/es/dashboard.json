@@ -165,8 +165,7 @@
     "title": "Próximos pasos recomendados",
     "seeAll": "Página de estado",
     "continue": "Continuar",
-    "setupProgress": "Configuración al {{percent}}%",
-    "quiet": "Nada requiere tu atención. {{running}} de {{total}} aplicaciones en ejecución, {{deploys}} actualizaciones en las últimas 24 horas."
+    "setupProgress": "Configuración al {{percent}}%"
   },
   "deploys": {
     "title": "Despliegues recientes",
@@ -232,7 +231,7 @@
     "open": "Abrir {{domain}}"
   },
   "widgets": {
-    "attention": "Te necesita",
+    "attention": "Próximos pasos recomendados",
     "apps": "Aplicaciones",
     "activity": "Despliegues recientes",
     "fleet": "Flota",
@@ -521,15 +520,12 @@
     "nameDismiss": "Ahora no"
   },
   "problems": {
-    "allClear": "Todo en orden",
     "critical": "Crítico",
     "warning": "Advertencia",
     "actionFor": "{{action}}: {{title}}",
     "logs": "Abrir registros de {{name}}",
     "details": "Detalles: {{title}}",
     "output": "Salida del servidor",
-    "more": "{{count}} más",
-    "less": "Mostrar menos",
     "headline": {
       "appStart": "{{name}} no puede arrancar",
       "appFailing": "{{name}} está fallando",
@@ -581,5 +577,38 @@
       "review": "Revisar",
       "retryCopy": "Reintentar copia"
     }
+  },
+  "rail": {
+    "label": "Todo lo que tienes en marcha",
+    "app": "aplicación",
+    "database": "base de datos",
+    "server": "servidor",
+    "memory": "Memoria {{percent}} %",
+    "disk": "Disco {{percent}} %",
+    "state": {
+      "failing": "Con fallos",
+      "noBackup": "Sin copia",
+      "checkBackup": "Revisar copia",
+      "deploying": "Desplegando",
+      "running": "En buen estado",
+      "asleep": "En reposo",
+      "stopped": "Detenida"
+    },
+    "allRunning_one": "{{count}} aplicación en marcha",
+    "allRunning_other": "Las {{count}} aplicaciones están en marcha",
+    "healthy": "+{{number}} en buen estado",
+    "problems": "Te necesita"
+  },
+  "dock": {
+    "label": "Acciones del panel",
+    "git": "Git",
+    "template": "Template",
+    "compose": "Compose",
+    "more": "Más opciones",
+    "showGuide": "Mostrar guía de configuración",
+    "hideTrack": "Ocultar la línea",
+    "showTrack": "Mostrar la línea",
+    "hideHero": "Ocultar saludo y clima",
+    "showHero": "Mostrar saludo y clima"
   }
 }

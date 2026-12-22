@@ -2,6 +2,7 @@ package nodefailure
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -120,6 +121,13 @@ func (c *Controller) preview(ctx context.Context, nodeID string) ([]store.NodeFa
 // MarkLost declares an unreachable node lost: stateless apps move now and the
 // rest wait for a per-resource decision. With dryRun it only returns the plan.
 func (c *Controller) MarkLost(ctx context.Context, nodeID string, dryRun bool) (Status, error) {
+	if !dryRun {
+		unlock, err := c.lock(ctx)
+		if err != nil {
+			return Status{}, err
+		}
+		defer unlock()
+	}
 	n, err := c.store.GetNode(ctx, nodeID)
 	if err != nil {
 		return Status{}, err
@@ -163,6 +171,11 @@ func (c *Controller) MarkLost(ctx context.Context, nodeID string, dryRun bool) (
 // ResolveRestore places it on target (or a picked node) so its data can be
 // restored from backup there; the old copy is fenced when the node returns.
 func (c *Controller) Resolve(ctx context.Context, nodeID, kind, name, action, target string) (Status, error) {
+	unlock, err := c.lock(ctx)
+	if err != nil {
+		return Status{}, err
+	}
+	defer unlock()
 	n, err := c.store.GetNode(ctx, nodeID)
 	if err != nil {
 		return Status{}, err
@@ -183,19 +196,36 @@ func (c *Controller) Resolve(ctx context.Context, nodeID, kind, name, action, ta
 	if a == nil {
 		return Status{}, ErrNoSuchAction
 	}
+	if err := c.stillHere(ctx, *st, a); err != nil {
+		return Status{}, err
+	}
 	switch action {
 	case ResolveWait:
 		a.Status, a.Reason = store.NodeFailureActionWaiting, "operator chose to wait for the node to return"
 	case ResolveRestore:
+		// The saved phase lags by a tick. Status turns online at connect, before last seen is written.
+		_, grace, err := c.policy(ctx, *n)
+		if err != nil {
+			return Status{}, err
+		}
+		if n.Status == store.NodeStatusOnline || !c.unreachable(*n, grace) {
+			return Status{}, ErrNodeHealthy
+		}
 		if target == "" {
 			if target, err = c.exec.PickTarget(ctx, Resource{Kind: kind, Name: name}, nodeID, true); err != nil {
 				return Status{}, fmt.Errorf("pick target: %w", err)
 			}
 		}
-		if err := c.exec.Place(ctx, kind, name, target); err != nil {
-			return Status{}, fmt.Errorf("place %s %s on %s: %w", kind, name, target, err)
+		// Saved before placing, so a restart in between still fences the old copy.
+		a.Status, a.Target = store.NodeFailureActionMoving, target
+		if err := c.store.SaveNodeFailureState(ctx, *st); err != nil {
+			return Status{}, fmt.Errorf("record restore of %s %s: %w", kind, name, err)
 		}
-		a.Status, a.Target, a.Reason = store.NodeFailureActionMoved, target, "placed on "+target+" for restore from backup"
+		if err := c.place(ctx, nodeID, a, target); err != nil {
+			err = fmt.Errorf("place %s %s on %s: %w", kind, name, targetLabel(target), err)
+			return Status{}, errors.Join(err, c.store.SaveNodeFailureState(ctx, *st))
+		}
+		a.Status, a.Reason = store.NodeFailureActionMoved, "placed on "+targetLabel(target)+" for restore from backup"
 	default:
 		return Status{}, fmt.Errorf("nodefailure: unknown action %q", action)
 	}
@@ -204,6 +234,23 @@ func (c *Controller) Resolve(ctx context.Context, nodeID, kind, name, action, ta
 		return Status{}, err
 	}
 	return c.statusFor(ctx, *n)
+}
+
+// stillHere refuses a decision about a resource that already left the failed node: overwriting its
+// move record would leave the old copy running next to the new one when the node returns.
+func (c *Controller) stillHere(ctx context.Context, st store.NodeFailureState, a *store.NodeFailureAction) error {
+	if a.Status == store.NodeFailureActionMoved || a.Status == store.NodeFailureActionFenced {
+		return ErrAlreadyMoved
+	}
+	cur, err := c.exec.NodeOf(ctx, a.Kind, a.Name)
+	if err != nil {
+		return fmt.Errorf("read placement of %s %s: %w", a.Kind, a.Name, err)
+	}
+	if cur == st.NodeID {
+		return nil
+	}
+	a.Status, a.Target, a.Reason = store.NodeFailureActionMoved, cur, "moved to "+targetLabel(cur)
+	return errors.Join(ErrAlreadyMoved, c.store.SaveNodeFailureState(ctx, st))
 }
 
 // SetPolicy stores a node's policy override; an empty mode and zero grace restore the defaults.

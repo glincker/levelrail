@@ -4,7 +4,7 @@ import { certificatesQueryOptions } from '../../queries/certificates'
 import { nodeListQueryOptions } from '../../queries/nodes'
 import { systemDoctorAttentionQueryOptions } from '../../queries/systemDoctor'
 import { systemStatusQueryOptions } from '../../queries/systemStatus'
-import { DASHBOARD_URL_ANCHOR } from '../DashboardUrlCard'
+import { DASHBOARD_URL_ANCHOR } from '../../queries/dashboardUrl'
 import { derivePlatformIssues, type PlatformIssue } from './platformIssues'
 
 const REFRESH_MS = 30_000

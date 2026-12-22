@@ -81,3 +81,13 @@ func TestLogicalMovePhases(t *testing.T) {
 		})
 	}
 }
+
+func TestStoredRawCopyIsStoppedWhenItIsNoLongerSafe(t *testing.T) {
+	f := &logicalFake{fakeExec: newFakeExec()}
+	r := &Runner{exec: f, cfg: Config{MaxAttempts: 3, VerifyTimeout: 1}, now: time.Now}
+	m := store.NodeMove{Kind: store.NodeMoveKindDatabase, Resource: "pg", FromNodeID: "a", ToNodeID: "b", Stateful: true, Volumes: []string{"v"}, Phase: PhaseCopyVolumes, Status: store.NodeMoveStatusRunning}
+	r.step(context.Background(), &m)
+	if m.Phase != PhaseRollback || strings.Contains(strings.Join(f.calls, "|"), "copy") {
+		t.Fatalf("phase = %s, calls %v, want a rollback and no copy", m.Phase, f.calls)
+	}
+}

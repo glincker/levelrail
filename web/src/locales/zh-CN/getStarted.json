@@ -330,7 +330,7 @@
   "quickstart": {
     "title": "首次部署",
     "progress": "已完成 {{done}} / {{total}}",
-    "dismiss": "关闭快速入门",
+    "dismiss": "不再显示",
     "skip": "跳过",
     "unskip": "撤销",
     "optional": "可选",

@@ -1,10 +1,5 @@
-import { DiskChip } from './DiskChip'
-import { Suspense, lazy, useState, type ReactNode } from 'react'
-import {
-  ChevronDownGlassIcon,
-  ChevronRightGlassIcon,
-  SlidersHorizontalGlassIcon,
-} from '@thesvg/ui-react'
+import { Suspense, lazy, useEffect, useState, type ReactNode } from 'react'
+import { ChevronDownGlassIcon, ChevronRightGlassIcon } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import type { AppListEntry } from '../../types/appDetail'
@@ -27,21 +22,18 @@ import { SkeletonLine, SkeletonTile } from '@/components/kit'
 import { cn } from '@/lib/utils'
 import { DashboardHero } from './DashboardHero'
 import { FleetKpis } from './FleetKpis'
-import { RecoveryChip } from './RecoveryChip'
 import { ModeCard } from '../mode/ModeCard'
 import { NextSteps } from './NextSteps'
 import { RecentActivity } from './RecentActivity'
 import { AppsPanel } from './AppsPanel'
 import { PhoneStatusList } from './PhoneStatusList'
 import { CopyRetryDialog } from './CopyRetryDialog'
-import { StatusStrip } from './StatusStrip'
 import { UpdateCard } from './UpdateCard'
 import { WidgetFrame } from './WidgetFrame'
 import { ResourcesSection } from './ResourcesSection'
 import { RecommendationsLine } from './RecommendationsLine'
 import { ResourceAdvisorTile } from '../resourceAdvisor/ResourceAdvisorTile'
 import { DashboardViews } from './DashboardViews'
-import { ScopeIndicator } from './ScopeIndicator'
 import { useEnvironmentScope } from '../../lib/environmentScope'
 
 const QuickstartCard = lazy(() => import('./QuickstartCard'))
@@ -164,8 +156,8 @@ function SectionPending({
     <div aria-busy="true" className={className}>
       {shape === 'tiles' ? (
         <div className="@container">
-          <div className="grid grid-cols-2 gap-2 @2xl:grid-cols-3 @5xl:grid-cols-5 [&>:last-child:nth-child(odd)]:col-span-2 @2xl:[&>:last-child:nth-child(odd)]:col-span-1">
-            {Array.from({ length: 5 }, (_, i) => (
+          <div className="grid grid-cols-2 gap-2 @3xl:grid-cols-4">
+            {Array.from({ length: 4 }, (_, i) => (
               <Skeleton key={i} className="h-15 rounded-xl" />
             ))}
           </div>
@@ -181,27 +173,31 @@ function SectionPending({
 }
 
 function StartView({
-  summary,
   sample,
+  editing,
+  onEditingDone,
+  onShown,
 }: {
-  summary?: AppsSummary
   sample?: AppListEntry[]
+  editing: boolean
+  onEditingDone: () => void
+  /** Tells the hero whether the cards it can rearrange are on screen. */
+  onShown: (shown: boolean) => void
 }) {
   const { t } = useTranslation('dashboard')
+  useEffect(() => {
+    onShown(true)
+    return () => {
+      onShown(false)
+    }
+  }, [onShown])
   const { cards, move, place, reset } = useDashboardLayout()
   const refocus = useRefocus()
   const [moreOpen, setMoreOpen] = useState(false)
   useEnvironmentScope()
-  const isRoot = useIsRoot()
-  const [editing, setEditing] = useState(false)
 
   const widgets: Record<WidgetId, ReactNode> = {
-    attention:
-      summary && sample ? (
-        <NextSteps summary={summary} sample={sample} />
-      ) : (
-        <SectionPending shape="list" />
-      ),
+    attention: <NextSteps />,
     apps: (
       <>
         <PhoneStatusList />
@@ -215,12 +211,11 @@ function StartView({
     ) : (
       <SectionPending shape="list" />
     ),
-    fleet:
-      summary && sample ? (
-        <FleetKpis summary={summary} sample={sample} />
-      ) : (
-        <SectionPending shape="tiles" />
-      ),
+    fleet: sample ? (
+      <FleetKpis sample={sample} />
+    ) : (
+      <SectionPending shape="tiles" />
+    ),
     sleep: (
       <Suspense fallback={null}>
         <SleepSummaryCard />
@@ -321,51 +316,19 @@ function StartView({
 
   return (
     <div className="flex flex-col gap-(--glinr-page-gap)">
+      {editing ? (
+        <div className="flex items-center justify-end gap-2">
+          <Button size="sm" variant="ghost" onClick={reset}>
+            {t('customize.reset')}
+          </Button>
+          <Button size="sm" onClick={onEditingDone}>
+            {t('customize.done')}
+          </Button>
+        </div>
+      ) : null}
       {lead.length > 0 ? grid(lead, true) : null}
-      <div className="flex flex-col gap-2">
-        <StatusStrip
-          apps={summary?.total}
-          chips={<RecoveryChip />}
-          trailing={
-            <span className="flex items-center gap-1">
-              <ScopeIndicator />
-              {editing ? (
-                <Button size="sm" variant="ghost" onClick={reset}>
-                  {t('customize.reset')}
-                </Button>
-              ) : null}
-              <Button
-                size="sm"
-                variant={editing ? 'default' : 'ghost'}
-                aria-pressed={editing}
-                aria-label={editing ? t('customize.done') : t('customize.edit')}
-                onClick={() => {
-                  setEditing((v) => !v)
-                }}
-              >
-                <SlidersHorizontalGlassIcon size="1.4em" />
-                {editing ? (
-                  t('customize.done')
-                ) : (
-                  <span aria-hidden="true" className="max-sm:hidden">
-                    {t('customize.edit')}
-                  </span>
-                )}
-              </Button>
-            </span>
-          }
-        />
-        <Suspense fallback={null}>
-          <DashboardNotices />
-        </Suspense>
+      <div className="flex flex-col gap-2 empty:hidden">
         <UpdateCard />
-        <DiskChip />
-        <ModeCard compact />
-        {isRoot ? (
-          <Suspense fallback={null}>
-            <QuickstartCard />
-          </Suspense>
-        ) : null}
       </div>
       {grid(rest, true, lead.length)}
       <RecommendationsLine showSetup={false} />
@@ -428,6 +391,8 @@ export function DashboardHome({
   const anyApps = useQuery(anyAppsQueryOptions())
   const [deployStarted, setDeployStarted] = useState(false)
   const [firstRunDone, setFirstRunDone] = useState(false)
+  const [startShown, setStartShown] = useState(false)
+  const [editing, setEditing] = useState(false)
   const total = summary?.total ?? 0
   const hasApps = total > 0 || anyApps.data === true
 
@@ -479,9 +444,26 @@ export function DashboardHome({
   }
 
   return (
-    <DashboardHero>
+    <DashboardHero
+      onCustomize={
+        startShown
+          ? () => {
+              setEditing(true)
+            }
+          : undefined
+      }
+    >
       <DashboardViews
-        start={<StartView summary={summary} sample={sample} />}
+        start={
+          <StartView
+            sample={sample}
+            editing={editing}
+            onEditingDone={() => {
+              setEditing(false)
+            }}
+            onShown={setStartShown}
+          />
+        }
         hasApps
         appCount={total}
         board={board}

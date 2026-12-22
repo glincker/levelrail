@@ -188,7 +188,10 @@ export function DashboardViews({
           onAdd={(doc) => actions.create(doc)}
         />
       </Suspense>
+      {/* Keyed so each tab settles in rather than snapping into place. */}
       <div
+        key={selected}
+        className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300 motion-safe:ease-out"
         role="tabpanel"
         id="dashboard-tabpanel"
         aria-labelledby={`dashboard-tab-${selected}`}

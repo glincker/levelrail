@@ -253,6 +253,7 @@ export function answerGet(data: ScenarioData, url: URL): Response | null {
   }
 
   if (path === '/api/v1/projects') return json(data.projects)
+  if (/^\/api\/v1\/projects\/[^/]+\/groups$/.test(path)) return json([])
   const projOne = /^\/api\/v1\/projects\/([^/]+)$/.exec(path)
   if (projOne) {
     const hit = data.projects.find(

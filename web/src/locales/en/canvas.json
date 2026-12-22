@@ -321,19 +321,6 @@
       "count_other": "{{count}} items",
       "more_one": "+{{count}} more",
       "more_other": "+{{count}} more"
-    },
-    "changes": {
-      "deploys_one": "{{count}} deploy",
-      "deploys_other": "{{count}} deploys",
-      "configs_one": "{{count}} config change",
-      "configs_other": "{{count}} config changes",
-      "win": "in 24h",
-      "none": "No changes in 24h",
-      "tip": "{{time}}, {{app}}, {{kind}}",
-      "strip": "Changes in the last 24 hours",
-      "deploy": "deploy",
-      "config": "config change",
-      "capped": "First {{count}} apps only"
     }
   },
   "sheet": {
@@ -563,6 +550,56 @@
       "fixBackups": "Fix backups",
       "freeSpace": "Free up space",
       "open": "View"
+    }
+  },
+  "board": {
+    "summary": {
+      "projects_one": "{{count}} project",
+      "projects_other": "{{count}} projects",
+      "today_one": "{{shown}} deploy today",
+      "today_other": "{{shown}} deploys today"
+    },
+    "chart_one": "{{count}} deploys in the last {{days}} days, {{failed}} failed",
+    "chart_other": "{{count}} deploys in the last {{days}} days, {{failed}} failed",
+    "chartDay_one": "{{date}}: {{count}} deploys, {{failed}} failed",
+    "chartDay_other": "{{date}}: {{count}} deploys, {{failed}} failed",
+    "chartSummary_one": "{{count}} deploy in {{days}} days",
+    "chartSummary_other": "{{count}} deploys in {{days}} days",
+    "openMap": "Open map",
+    "mapEmpty": "No apps yet",
+    "view": {
+      "label": "Customize view",
+      "summary": "Summary line",
+      "maps": "Card maps",
+      "unassigned": "Not in a project",
+      "newTile": "New project tile",
+      "activity": "Recent activity"
+    },
+    "unassigned": {
+      "title_one": "{{count}} resource not in a project",
+      "title_other": "{{count}} resources not in a project",
+      "more_one": "{{count}} more",
+      "more_other": "{{count}} more"
+    },
+    "tile": {
+      "text": "Group another app and its data",
+      "repo": "Deploy from a repository",
+      "template": "Start from a template"
+    },
+    "recent": {
+      "title": "Recent activity"
+    },
+    "status": {
+      "building": "Building",
+      "queued": "Queued",
+      "ready": "Live",
+      "failed": "Failed",
+      "canceled": "Canceled",
+      "held": "Held",
+      "awaiting_approval": "Awaiting approval",
+      "rolled_back": "Rolled back",
+      "superseded": "Superseded",
+      "refused": "Refused"
     }
   }
 }

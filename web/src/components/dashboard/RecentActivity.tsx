@@ -18,7 +18,7 @@ import type { DeployAttempt } from '../../types/deployAttempt'
 import { deployRows, type DeployRow } from '../../lib/dashboardHome'
 import { pickSampleApps } from '../../lib/fleetStats'
 import { useFleetDeploys } from '../../queries/fleetTraffic'
-import { BrandTile } from '../BrandLogoBadge'
+import { AppLogo } from '../apps/AppMetaChips'
 import { FLOATING_CARD } from './cardStyle'
 import { useScopeName } from './useScopeName'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
@@ -61,7 +61,15 @@ const STATUS_VIEW: Record<
   pending: { tone: 'warning', icon: <CirclePauseGlassIcon size="1.4em" /> },
 }
 
-function Row({ row, last }: { row: DeployRow; last: boolean }) {
+function Row({
+  row,
+  icon,
+  last,
+}: {
+  row: DeployRow
+  icon?: string
+  last: boolean
+}) {
   const { t } = useTranslation('dashboard')
   const view = STATUS_VIEW[row.status]
   return (
@@ -72,7 +80,7 @@ function Row({ row, last }: { row: DeployRow; last: boolean }) {
           className="absolute top-8 bottom-0 left-4 w-px -translate-x-1/2 bg-border"
         />
       )}
-      <BrandTile name={row.brand.name} label={row.brand.label} size="sm" />
+      <AppLogo image={row.image} icon={icon} />
       <Link
         to="/apps/$name/deploys"
         params={{ name: row.app }}
@@ -137,7 +145,12 @@ export function RecentActivity({ sample }: { sample: AppListEntry[] }) {
       ) : (
         <ol className="flex flex-col">
           {rows.map((row, i) => (
-            <Row key={row.id} row={row} last={i === rows.length - 1} />
+            <Row
+              key={row.id}
+              row={row}
+              icon={sample.find((a) => a.name === row.app)?.icon}
+              last={i === rows.length - 1}
+            />
           ))}
         </ol>
       )}

@@ -178,8 +178,7 @@
     "title": "Prochaines étapes recommandées",
     "seeAll": "Page de statut",
     "continue": "Continuer",
-    "setupProgress": "Configuration prête à {{percent}} %",
-    "quiet": "Rien ne demande votre attention. {{running}} apps sur {{total}} en marche, {{deploys}} mises à jour au cours des dernières 24 heures."
+    "setupProgress": "Configuration prête à {{percent}} %"
   },
   "deploys": {
     "title": "Deploys récents",
@@ -252,7 +251,7 @@
     "open": "Ouvrir {{domain}}"
   },
   "widgets": {
-    "attention": "Vous êtes attendu",
+    "attention": "Prochaines étapes recommandées",
     "apps": "Apps",
     "activity": "Deploys récents",
     "fleet": "Flotte",
@@ -551,15 +550,12 @@
     "nameDismiss": "Pas maintenant"
   },
   "problems": {
-    "allClear": "Tout va bien",
     "critical": "Critique",
     "warning": "Avertissement",
     "actionFor": "{{action}} : {{title}}",
     "logs": "Ouvrir les journaux de {{name}}",
     "details": "Détails : {{title}}",
     "output": "Sortie du serveur",
-    "more": "{{count}} de plus",
-    "less": "Afficher moins",
     "headline": {
       "appStart": "{{name}} ne peut pas démarrer",
       "appFailing": "{{name}} est en échec",
@@ -611,5 +607,39 @@
       "review": "Examiner",
       "retryCopy": "Relancer la copie"
     }
+  },
+  "rail": {
+    "label": "Tout ce que vous faites tourner",
+    "app": "application",
+    "database": "base de données",
+    "server": "serveur",
+    "memory": "Mémoire {{percent}} %",
+    "disk": "Disque {{percent}} %",
+    "state": {
+      "failing": "En échec",
+      "noBackup": "Sans sauvegarde",
+      "checkBackup": "Sauvegarde à vérifier",
+      "deploying": "Déploiement",
+      "running": "En bonne santé",
+      "asleep": "En veille",
+      "stopped": "Arrêtée"
+    },
+    "allRunning_many": "Les {{count}} applications sont actives",
+    "allRunning_one": "{{count}} application active",
+    "allRunning_other": "Les {{count}} applications sont actives",
+    "healthy": "+{{number}} en bonne santé",
+    "problems": "Vous êtes attendu"
+  },
+  "dock": {
+    "label": "Actions du tableau de bord",
+    "git": "Git",
+    "template": "Modèle",
+    "compose": "Compose",
+    "more": "Plus d'options",
+    "showGuide": "Afficher le guide de configuration",
+    "hideTrack": "Masquer la ligne",
+    "showTrack": "Afficher la ligne",
+    "hideHero": "Masquer l'accueil et la météo",
+    "showHero": "Afficher l'accueil et la météo"
   }
 }

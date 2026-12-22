@@ -165,8 +165,7 @@
     "title": "Recommended next steps",
     "seeAll": "Status page",
     "continue": "Continue",
-    "setupProgress": "Setup {{percent}}% ready",
-    "quiet": "Nothing needs your attention. {{running}} of {{total}} apps are running, {{deploys}} updates in the last 24 hours."
+    "setupProgress": "Setup {{percent}}% ready"
   },
   "deploys": {
     "title": "Recent deploys",
@@ -232,7 +231,7 @@
     "open": "Open {{domain}}"
   },
   "widgets": {
-    "attention": "Needs you",
+    "attention": "Recommended next steps",
     "apps": "Apps",
     "activity": "Recent deploys",
     "fleet": "Fleet",
@@ -521,15 +520,12 @@
     "nameDismiss": "Not now"
   },
   "problems": {
-    "allClear": "All clear",
     "critical": "Critical",
     "warning": "Warning",
     "actionFor": "{{action}}: {{title}}",
     "logs": "Open logs for {{name}}",
     "details": "Details: {{title}}",
     "output": "Server output",
-    "more": "{{count}} more",
-    "less": "Show less",
     "headline": {
       "appStart": "{{name}} cannot start",
       "appFailing": "{{name}} is failing",
@@ -581,5 +577,38 @@
       "review": "Review",
       "retryCopy": "Retry copy"
     }
+  },
+  "rail": {
+    "label": "Everything you run",
+    "app": "app",
+    "database": "database",
+    "server": "server",
+    "memory": "Memory {{percent}}%",
+    "disk": "Disk {{percent}}%",
+    "state": {
+      "failing": "Failing",
+      "noBackup": "No backup",
+      "checkBackup": "Check backup",
+      "deploying": "Deploying",
+      "running": "Healthy",
+      "asleep": "Asleep",
+      "stopped": "Stopped"
+    },
+    "allRunning_one": "{{count}} app is running",
+    "allRunning_other": "All {{count}} apps running",
+    "healthy": "+{{number}} healthy",
+    "problems": "Needs you"
+  },
+  "dock": {
+    "label": "Dashboard actions",
+    "git": "Git",
+    "template": "Template",
+    "compose": "Compose",
+    "more": "More options",
+    "showGuide": "Show setup guide",
+    "hideTrack": "Hide track",
+    "showTrack": "Show track",
+    "hideHero": "Hide greeting and weather",
+    "showHero": "Show greeting and weather"
   }
 }

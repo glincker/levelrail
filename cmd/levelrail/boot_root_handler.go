@@ -23,7 +23,6 @@ import (
 	"github.com/glincker/levelrail/internal/cpbackup"
 	"github.com/glincker/levelrail/internal/dbaccess"
 	"github.com/glincker/levelrail/internal/dbmask"
-	"github.com/glincker/levelrail/internal/dbnode"
 	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/deploylog"
 	"github.com/glincker/levelrail/internal/docker"
@@ -455,7 +454,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 				Identities: backupIdentities(backupRunner),
 				Nudge:      engine.Nudge,
 			}),
-			api.WithMajorUpgrader(newMajorUpgradeRunner(db, dbnode.LocalOnly(client, d.db, func(nodeID string) (docker.Runtime, error) {
+			api.WithMajorUpgrader(newMajorUpgradeRunner(db, newLocalOnlyDBRuntime(client, d.db, func(nodeID string) (docker.Runtime, error) {
 				return resolveNodeTransport(client, agentRegistry, nodeID)
 			}, "a major version upgrade"), engine.Nudge, logger)),
 		)

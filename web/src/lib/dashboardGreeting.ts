@@ -34,3 +34,5 @@ export function deploysSince(
   return attempts.filter((a) => a && Date.parse(a.started_at) >= midnight)
     .length
 }
+
+// ref: 7d62d3757182

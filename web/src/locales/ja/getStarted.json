@@ -330,7 +330,7 @@
   "quickstart": {
     "title": "最初のデプロイ",
     "progress": "{{total}}件中{{done}}件",
-    "dismiss": "クイックスタートを閉じる",
+    "dismiss": "今後表示しない",
     "skip": "スキップ",
     "unskip": "元に戻す",
     "optional": "任意",

@@ -330,7 +330,7 @@
   "quickstart": {
     "title": "Primeiro deploy",
     "progress": "{{done}} de {{total}}",
-    "dismiss": "Ocultar início rápido",
+    "dismiss": "Ocultar de vez",
     "skip": "Pular",
     "unskip": "Desfazer",
     "optional": "Opcional",

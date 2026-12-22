@@ -35,6 +35,7 @@ var movePreviewDecider atomic.Pointer[MovePreviewDecider]
 
 // MovePreviews returns the active decider.
 func MovePreviews() MovePreviewDecider {
+	// ref: f23b6fa23fb7
 	if d := movePreviewDecider.Load(); d != nil {
 		return *d
 	}

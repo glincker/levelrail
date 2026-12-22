@@ -10,7 +10,7 @@ import {
 
 import '@/styles/material.css'
 import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
+import { CornerButton, CornerTab } from '@/components/ui/corner-tab'
 import {
   Dialog,
   DialogDescription,
@@ -89,29 +89,6 @@ export function ModalFooter({
   )
 }
 
-function ControlButton({
-  label,
-  className,
-  children,
-  ...props
-}: React.ComponentProps<typeof Button> & { label: string }) {
-  return (
-    <Button
-      variant="ghost"
-      size="icon-sm"
-      aria-label={label}
-      title={label}
-      className={cn(
-        'size-7 rounded-full hover:bg-foreground/10 max-sm:size-8',
-        className,
-      )}
-      {...props}
-    >
-      {children}
-    </Button>
-  )
-}
-
 // Same control plate as the sheets. Minimize is sheet only: a modal blocks the page, so a docked chip would contradict that.
 function ModalControls({
   expanded,
@@ -121,17 +98,15 @@ function ModalControls({
   onToggle: () => void
 }) {
   const { t } = useTranslation('common')
+  const expandLabel = expanded
+    ? t('sheet.shrink', { defaultValue: 'Shrink' })
+    : t('sheet.expand', { defaultValue: 'Expand' })
+  const closeLabel = t('sheet.close', { defaultValue: 'Close' })
   return (
-    <div
-      data-slot="modal-controls"
-      className="absolute top-0 right-0 z-30 flex items-center gap-0.5 rounded-tr-2xl rounded-bl-2xl bg-foreground/6 p-1.5 pr-2 pl-2"
-    >
-      <ControlButton
-        label={
-          expanded
-            ? t('sheet.shrink', { defaultValue: 'Shrink' })
-            : t('sheet.expand', { defaultValue: 'Expand' })
-        }
+    <CornerTab data-slot="modal-controls">
+      <CornerButton
+        aria-label={expandLabel}
+        title={expandLabel}
         aria-pressed={expanded}
         onClick={onToggle}
         className="max-sm:hidden"
@@ -141,25 +116,26 @@ function ModalControls({
         ) : (
           <Maximize2GlassIcon size="1.2em" />
         )}
-      </ControlButton>
+      </CornerButton>
       <ModalPrimitive.Close
         data-slot="modal-close"
         render={
-          <ControlButton
-            label={t('sheet.close', { defaultValue: 'Close' })}
-            className="pointer-fine:w-auto pointer-fine:gap-1.5 pointer-fine:px-1.5"
+          <CornerButton
+            data-tab="close"
+            aria-label={closeLabel}
+            title={closeLabel}
           />
         }
       >
         <XGlassIcon size="1.2em" />
         <kbd
           aria-hidden="true"
-          className="hidden text-xs leading-none font-medium text-muted-foreground pointer-fine:inline"
+          className="hidden text-xs leading-none font-medium opacity-70 pointer-fine:inline"
         >
           {t('sheet.esc', { defaultValue: 'esc' })}
         </kbd>
       </ModalPrimitive.Close>
-    </div>
+    </CornerTab>
   )
 }
 
@@ -208,7 +184,10 @@ function ScrollBody({
       <div
         ref={rootRef}
         data-slot="modal-body"
-        className={cn('min-h-0 flex-1 overflow-y-auto', className)}
+        className={cn(
+          'me-0.5 min-h-0 flex-1 overflow-y-auto [&::-webkit-scrollbar-track]:my-2',
+          className,
+        )}
       >
         <div ref={topRef} aria-hidden className="-mb-px h-px shrink-0" />
         {children}
@@ -309,7 +288,7 @@ function ModalShell({
           <div
             data-slot="modal-footer"
             hidden={!(used || footer || footerStatus)}
-            className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-foreground/8 bg-foreground/3 px-4 py-3 [&[hidden]]:hidden"
+            className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-foreground/10 bg-(--menu-solid) bg-linear-to-b from-foreground/3 to-foreground/3 px-4 py-3 [&[hidden]]:hidden"
           >
             <div
               ref={setStatusEl}

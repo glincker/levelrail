@@ -13,6 +13,7 @@ var clientPlatformPattern = regexp.MustCompile(`^(?:` +
 
 // clientPlatformFromUserAgent reads a self-reported platform; display only, never authorization.
 func clientPlatformFromUserAgent(userAgent string) store.ClientPlatform {
+	// ref: 55e974f4113a
 	m := clientPlatformPattern.FindStringSubmatch(userAgent)
 	if m == nil {
 		return store.ClientPlatform{}

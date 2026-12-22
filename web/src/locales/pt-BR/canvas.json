@@ -324,19 +324,6 @@
       "more_one": "+{{count}} a mais",
       "more_many": "+{{count}} a mais",
       "more_other": "+{{count}} a mais"
-    },
-    "changes": {
-      "deploys_one": "{{count}} implantação",
-      "deploys_other": "{{count}} implantações",
-      "configs_one": "{{count}} mudança de configuração",
-      "configs_other": "{{count}} mudanças de configuração",
-      "win": "em 24 h",
-      "none": "Sem mudanças em 24 h",
-      "tip": "{{time}}, {{app}}, {{kind}}",
-      "strip": "Mudanças nas últimas 24 horas",
-      "deploy": "implantação",
-      "config": "mudança de configuração",
-      "capped": "Somente os primeiros {{count}} apps"
     }
   },
   "sheet": {
@@ -567,6 +554,63 @@
       "fixBackups": "Corrigir backups",
       "freeSpace": "Liberar espaço",
       "open": "Ver"
+    }
+  },
+  "board": {
+    "summary": {
+      "projects_one": "{{count}} projeto",
+      "projects_other": "{{count}} projetos",
+      "projects_many": "{{count}} projetos",
+      "today_one": "{{shown}} deploy hoje",
+      "today_other": "{{shown}} deploys hoje",
+      "today_many": "{{shown}} deploys hoje"
+    },
+    "chart_one": "{{count}} deploys nos últimos {{days}} dias, {{failed}} com falha",
+    "chart_other": "{{count}} deploys nos últimos {{days}} dias, {{failed}} com falha",
+    "chart_many": "{{count}} deploys nos últimos {{days}} dias, {{failed}} com falha",
+    "chartDay_one": "{{date}}: {{count}} deploys, {{failed}} com falha",
+    "chartDay_other": "{{date}}: {{count}} deploys, {{failed}} com falha",
+    "chartDay_many": "{{date}}: {{count}} deploys, {{failed}} com falha",
+    "chartSummary_one": "{{count}} deploy em {{days}} dias",
+    "chartSummary_other": "{{count}} deploys em {{days}} dias",
+    "chartSummary_many": "{{count}} deploys em {{days}} dias",
+    "openMap": "Abrir mapa",
+    "mapEmpty": "Nenhum app ainda",
+    "view": {
+      "label": "Personalizar visualização",
+      "summary": "Linha de resumo",
+      "maps": "Mapas nos cartões",
+      "unassigned": "Sem projeto",
+      "newTile": "Bloco de novo projeto",
+      "activity": "Atividade recente"
+    },
+    "unassigned": {
+      "title_one": "{{count}} recurso sem projeto",
+      "title_other": "{{count}} recursos sem projeto",
+      "title_many": "{{count}} recursos sem projeto",
+      "more_one": "mais {{count}}",
+      "more_other": "mais {{count}}",
+      "more_many": "mais {{count}}"
+    },
+    "tile": {
+      "text": "Agrupe outro app e seus dados",
+      "repo": "Implantar de um repositório",
+      "template": "Começar com um modelo"
+    },
+    "recent": {
+      "title": "Atividade recente"
+    },
+    "status": {
+      "building": "Compilando",
+      "queued": "Na fila",
+      "ready": "No ar",
+      "failed": "Falhou",
+      "canceled": "Cancelado",
+      "held": "Retido",
+      "awaiting_approval": "Aguardando aprovação",
+      "rolled_back": "Revertido",
+      "superseded": "Substituído",
+      "refused": "Recusado"
     }
   }
 }

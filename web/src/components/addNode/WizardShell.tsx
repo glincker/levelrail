@@ -7,6 +7,7 @@ import {
   type BrandIconName,
 } from '@/components/BrandIcon'
 import { cn } from '@/lib/utils'
+import '@/styles/orbitMotion.css'
 
 // Moves focus to the dialog title when dep changes (not on mount) so each step is announced.
 // eslint-disable-next-line react-refresh/only-export-components

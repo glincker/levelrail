@@ -8,6 +8,31 @@ import (
 	"testing"
 )
 
+func TestDaemonArchIsEmptyWhenTheDaemonCannotTell(t *testing.T) {
+	for _, tt := range []struct {
+		name, want string
+		code       int
+	}{{"reported", "arm64", http.StatusOK}, {"failing", "", http.StatusInternalServerError}} {
+		t.Run(tt.name, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(tt.code)
+				_, _ = w.Write([]byte(`{"Arch":"arm64"}`))
+			}))
+			defer srv.Close()
+			t.Setenv("DOCKER_HOST", "tcp://"+strings.TrimPrefix(srv.URL, "http://"))
+			c, err := NewClient()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer func() { _ = c.Close() }()
+			if got := c.DaemonArch(context.Background()); got != tt.want {
+				t.Fatalf("DaemonArch = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
 // TestNewClient_NegotiatesAPIVersion proves NewClient adapts to whatever
 // API version a connected daemon actually reports rather than assuming a
 // fixed one: a fake daemon advertises an unusual version on /_ping, and

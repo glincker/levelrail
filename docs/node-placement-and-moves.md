@@ -65,7 +65,7 @@ The API equivalent is `GET /api/v1/apps/{name}/move/preview?node_id=` (and the s
 | Field | Meaning |
 | --- | --- |
 | `from_node_id`, `to_node_id` | Source and chosen target. |
-| `method` | `volume_copy` or `logical_dump` for stateful resources. For stateless apps `image_stream` (sent from this server), `image_pull` (the target pulls it) or `none` (already there). A move never rebuilds. |
+| `method` | `volume_copy` or `logical_dump_restore` for stateful resources. For stateless apps `image_stream` (sent from this server), `image_pull` (the target pulls it) or `none` (already there). A move never rebuilds. |
 | `image_transfer` | How the image reaches the target. |
 | `downtime` | `true` when the resource stops while its data is moved. |
 | `data_size_bytes` | Latest sampled size, omitted when not every part has a sample. |
@@ -95,6 +95,7 @@ While the target comes up, ingress holds incoming requests instead of failing th
 - Moves resume after a control plane restart, and there is one move per resource at a time.
 - Apps with host bind mounts are refused, because only Docker named volumes can be copied.
 - A database moves with its data volume (and its WAL archive when point-in-time recovery is on). Apps that depend on it are restarted afterwards.
+- Database files are only copied between nodes with the same CPU type. Between `amd64` and `arm64` the move dumps and restores the database instead, or is refused with the reason when the engine has no dump path here. When a node's CPU type is not known, the move is refused until its agent reports it. The preview and the drain plan show the same reason.
 - Before a stateful move touches a volume on the target, it removes any container of the same app or database that is still there. A move is only verified by a container that was not there before.
 - A rollback first brings the resource back on the source, then removes the containers and volumes the move created on the target. A volume is only deleted when the source is running and has that volume too. If something could not be cleaned up, the move's `error` says what is left.
 
@@ -200,6 +201,8 @@ An opt-in, deterministic policy decides what happens once a node has sent no hea
 - Stateless apps (no volumes) are placed on a healthy node by the normal scheduler.
 - Apps with node-local volumes and all databases are never moved automatically, because that would lose or split their data. They show as **needs your decision** with three choices: **Wait**, **Restore on another node** (places it on a healthy node, then restore its data from a backup there) or **Mark node lost**, which also moves the stateless apps now.
 - A node that drops again while recovering does not cause new moves. When it returns, stale copies of anything moved are stopped first, and the node is made schedulable again after a hold period.
+- After the control plane itself was down, every node gets a full grace period to report again before it counts as unreachable.
+- While a node is offline, its apps and databases report `NodeOffline` instead of their last known status.
 - Every automatic action is written to the audit log. The node page and `nodes failure-timeline <id>` read those rows back as a timeline, newest first: phase changes (unreachable, recovering, lost, resolved) and each move, fence, wait or failure.
 
 ```bash

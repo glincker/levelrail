@@ -321,19 +321,6 @@
       "count_other": "{{count}} Einträge",
       "more_one": "+{{count}} weitere",
       "more_other": "+{{count}} weitere"
-    },
-    "changes": {
-      "deploys_one": "{{count}} Deployment",
-      "deploys_other": "{{count}} Deployments",
-      "configs_one": "{{count}} Konfigurationsänderung",
-      "configs_other": "{{count}} Konfigurationsänderungen",
-      "win": "in 24 Std.",
-      "none": "Keine Änderungen in 24 Std.",
-      "tip": "{{time}}, {{app}}, {{kind}}",
-      "strip": "Änderungen der letzten 24 Stunden",
-      "deploy": "Deployment",
-      "config": "Konfigurationsänderung",
-      "capped": "Nur die ersten {{count}} Apps"
     }
   },
   "sheet": {
@@ -563,6 +550,56 @@
       "fixBackups": "Backups reparieren",
       "freeSpace": "Speicher freigeben",
       "open": "Ansehen"
+    }
+  },
+  "board": {
+    "summary": {
+      "projects_one": "{{count}} Projekt",
+      "projects_other": "{{count}} Projekte",
+      "today_one": "{{shown}} Deployment heute",
+      "today_other": "{{shown}} Deployments heute"
+    },
+    "chart_one": "{{count}} Deployments in den letzten {{days}} Tagen, {{failed}} fehlgeschlagen",
+    "chart_other": "{{count}} Deployments in den letzten {{days}} Tagen, {{failed}} fehlgeschlagen",
+    "chartDay_one": "{{date}}: {{count}} Deployments, {{failed}} fehlgeschlagen",
+    "chartDay_other": "{{date}}: {{count}} Deployments, {{failed}} fehlgeschlagen",
+    "chartSummary_one": "{{count}} Deployment in {{days}} Tagen",
+    "chartSummary_other": "{{count}} Deployments in {{days}} Tagen",
+    "openMap": "Karte öffnen",
+    "mapEmpty": "Noch keine Apps",
+    "view": {
+      "label": "Ansicht anpassen",
+      "summary": "Zusammenfassung",
+      "maps": "Karten-Vorschau",
+      "unassigned": "Ohne Projekt",
+      "newTile": "Kachel für neues Projekt",
+      "activity": "Letzte Aktivität"
+    },
+    "unassigned": {
+      "title_one": "{{count}} Ressource ohne Projekt",
+      "title_other": "{{count}} Ressourcen ohne Projekt",
+      "more_one": "{{count}} weitere",
+      "more_other": "{{count}} weitere"
+    },
+    "tile": {
+      "text": "Eine weitere App mit ihren Daten gruppieren",
+      "repo": "Aus einem Repository bereitstellen",
+      "template": "Mit einer Vorlage starten"
+    },
+    "recent": {
+      "title": "Letzte Aktivität"
+    },
+    "status": {
+      "building": "Wird gebaut",
+      "queued": "In Warteschlange",
+      "ready": "Live",
+      "failed": "Fehlgeschlagen",
+      "canceled": "Abgebrochen",
+      "held": "Angehalten",
+      "awaiting_approval": "Wartet auf Freigabe",
+      "rolled_back": "Zurückgesetzt",
+      "superseded": "Ersetzt",
+      "refused": "Abgelehnt"
     }
   }
 }

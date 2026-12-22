@@ -330,7 +330,7 @@
   "quickstart": {
     "title": "Premier déploiement",
     "progress": "{{done}} sur {{total}}",
-    "dismiss": "Masquer le démarrage rapide",
+    "dismiss": "Masquer définitivement",
     "skip": "Passer",
     "unskip": "Annuler",
     "optional": "Facultatif",

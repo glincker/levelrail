@@ -176,7 +176,8 @@ func (e *failureExecutor) PickTarget(ctx context.Context, res nodefailure.Resour
 
 func (e *failureExecutor) pickNode(ctx context.Context, res nodefailure.Resource, from string, commit bool) (string, error) {
 	if commit {
-		return e.move.PickTarget(ctx, nodemove.Resource{Kind: res.Kind, Name: res.Name, Volumes: res.Volumes}, from, "")
+		// Not PickTarget: nothing is copied off a dead node, so the data method must not block a restore.
+		return e.move.pickTarget(ctx, nodemove.Resource{Kind: res.Kind, Name: res.Name, Volumes: res.Volumes}, from, "")
 	}
 	d, err := e.rt.spreadDecision(ctx, res.Kind, res.Name, from)
 	return d.NodeID, err
@@ -219,12 +220,18 @@ func (rt *Router) requireNodeFailure(w http.ResponseWriter) bool {
 }
 
 func (rt *Router) failureError(w http.ResponseWriter, err error) {
+	var blocked *nodemove.BlockedError
 	switch {
+	case errors.As(err, &blocked):
+		writeError(w, http.StatusConflict, blocked.Reason)
+	case errors.Is(err, store.ErrDatabaseHasCopies):
+		writeError(w, http.StatusConflict, databaseHasCopiesMessage)
 	case errors.Is(err, store.ErrNodeNotFound):
 		writeError(w, http.StatusNotFound, "node not found")
 	case errors.Is(err, nodefailure.ErrNodeHealthy):
 		writeError(w, http.StatusConflict, "node is reachable, nothing to do")
-	case errors.Is(err, nodefailure.ErrNoFailure), errors.Is(err, nodefailure.ErrNoSuchAction):
+	case errors.Is(err, nodefailure.ErrNoFailure), errors.Is(err, nodefailure.ErrNoSuchAction), errors.Is(err, nodefailure.ErrAlreadyMoved),
+		errors.Is(err, nodefailure.ErrStillStopping):
 		writeError(w, http.StatusConflict, err.Error())
 	default:
 		rt.internalError(w, "api: node failure failed", err)

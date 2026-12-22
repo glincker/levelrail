@@ -359,7 +359,7 @@ export function CreateResourceWizard({
           <div className="contents">
             {/* Pinned while the card grid scrolls; negative margins make
                 it span the dialog's own padding. */}
-            <div className="sticky -top-4 z-10 -mx-4 -mt-4 space-y-3 border-b border-border bg-popover px-4 pt-4 pb-3">
+            <div className="sticky top-0 z-10 -mx-(--glinr-dialog-pad) space-y-3 border-b border-border bg-popover px-(--glinr-dialog-pad) pb-3">
               <DialogHeader>
                 <DialogTitle>{pickerTitle}</DialogTitle>
                 <DialogDescription>{pickerDescription}</DialogDescription>

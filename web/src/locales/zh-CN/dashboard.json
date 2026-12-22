@@ -152,8 +152,7 @@
     "title": "推荐的下一步",
     "seeAll": "状态页",
     "continue": "继续",
-    "setupProgress": "设置已就绪 {{percent}}%",
-    "quiet": "没有需要你处理的内容。{{total}} 个应用中有 {{running}} 个在运行,最近 24 小时有 {{deploys}} 次更新。"
+    "setupProgress": "设置已就绪 {{percent}}%"
   },
   "deploys": {
     "title": "最近的部署",
@@ -212,7 +211,7 @@
     "open": "打开 {{domain}}"
   },
   "widgets": {
-    "attention": "需要你处理",
+    "attention": "推荐的下一步",
     "apps": "应用",
     "activity": "最近的部署",
     "fleet": "集群",
@@ -490,15 +489,12 @@
     "nameDismiss": "暂不"
   },
   "problems": {
-    "allClear": "一切正常",
     "critical": "严重",
     "warning": "警告",
     "actionFor": "{{action}}:{{title}}",
     "logs": "打开 {{name}} 的日志",
     "details": "详情:{{title}}",
     "output": "服务器输出",
-    "more": "还有 {{count}} 项",
-    "less": "收起",
     "headline": {
       "appStart": "{{name}} 无法启动",
       "appFailing": "{{name}} 运行异常",
@@ -550,5 +546,37 @@
       "review": "查看",
       "retryCopy": "重试复制"
     }
+  },
+  "rail": {
+    "label": "您运行的所有内容",
+    "app": "应用",
+    "database": "数据库",
+    "server": "服务器",
+    "memory": "内存 {{percent}}%",
+    "disk": "磁盘 {{percent}}%",
+    "state": {
+      "failing": "故障",
+      "noBackup": "无备份",
+      "checkBackup": "检查备份",
+      "deploying": "部署中",
+      "running": "正常",
+      "asleep": "休眠",
+      "stopped": "已停止"
+    },
+    "allRunning_other": "全部 {{count}} 个应用正在运行",
+    "healthy": "+{{number}} 个正常",
+    "problems": "需要你处理"
+  },
+  "dock": {
+    "label": "概览操作",
+    "git": "Git",
+    "template": "模板",
+    "compose": "Compose",
+    "more": "更多选项",
+    "showGuide": "显示设置指南",
+    "hideTrack": "隐藏轨道",
+    "showTrack": "显示轨道",
+    "hideHero": "隐藏问候和天气",
+    "showHero": "显示问候和天气"
   }
 }

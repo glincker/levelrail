@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { BrandIcon, type BrandIconName } from '@/components/BrandIcon'
 import { cn } from '@/lib/utils'
 import type { ConnectMode } from './ConnectGuide'
+import '@/styles/orbitMotion.css'
 
 interface Rider {
   brand: BrandIconName

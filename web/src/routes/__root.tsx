@@ -33,6 +33,7 @@ import { RouteAnnouncer } from '../components/shell/RouteAnnouncer'
 import { useResetMainScroll } from '../components/shell/useResetMainScroll'
 import { SidebarInset, SidebarProvider } from '../components/ui/sidebar'
 import { Toaster } from '../components/ui/toast'
+import { loadDeferredStyles } from '@/lib/deferredStyles'
 
 // The shortcuts overlay is only needed once someone opens it.
 // Conditional banners render nothing until data says otherwise, so they stay off the first load.
@@ -181,6 +182,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 // fetching in the component body. Brand hydration and auth-awareness were
 // both flagged as deferred work on this file; both land in this pass.
 function RootLayout() {
+  React.useEffect(loadDeferredStyles, [])
   return (
     <ThemeProvider>
       <BrandProvider>

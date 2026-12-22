@@ -39,8 +39,9 @@ describe('DialogContent material', () => {
       </Dialog>,
     )
     const dialog = screen.getByRole('dialog')
-    expect(dialog).toHaveClass('overflow-x-hidden', 'overflow-y-auto')
-    expect(dialog).not.toHaveClass('overflow-x-auto')
+    const body = dialog.querySelector('[data-slot="dialog-body"]')
+    expect(body).toHaveClass('overflow-x-hidden', 'overflow-y-auto')
+    expect(dialog).toHaveClass('overflow-hidden!')
   })
 })
 
@@ -61,5 +62,6 @@ describe('DialogContent close control', () => {
     const header = document.querySelector('[data-slot="dialog-header"]')
     expect(header).toHaveClass('pe-14')
     expect(header).not.toHaveClass('-mx-(--glinr-dialog-pad)')
+    expect(header?.closest('[data-slot="dialog-body"]')).toBeNull()
   })
 })

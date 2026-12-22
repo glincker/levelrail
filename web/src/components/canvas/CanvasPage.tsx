@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
@@ -17,12 +17,18 @@ import { Breadcrumbs } from '../Breadcrumbs'
 import { ViewModeSwitch } from '../viewMode/ViewModeSwitch'
 import { ProjectViewActions } from '../viewMode/ProjectViewActions'
 import { InfraCanvas, PALETTE_MIME } from '../topology/InfraCanvas'
+import type { PendingConnect, PendingDomain } from './CanvasFlowConfirm'
 import {
+  AddAppDialog,
+  AddDatabaseDialog,
+  CanvasComposeDialog,
+  CanvasComposeReview,
   CanvasConnectConfirm,
   CanvasDomainConfirm,
-  type PendingConnect,
-  type PendingDomain,
-} from './CanvasFlowConfirm'
+  CanvasTemplateDialog,
+  CanvasTemplateReview,
+  ServerZones,
+} from './canvasLazy'
 import {
   connectEnvVar,
   serviceRefEnvVar,
@@ -86,20 +92,11 @@ import { useLiveProjectTopology } from '../../queries/projectTopology'
 import { useProject } from '../../queries/projects'
 import { CanvasDraftPanel } from './CanvasDraftPanel'
 import { CanvasViewToggle } from './zones/CanvasViewToggle'
-import { ServerZones } from './zones/ServerZones'
 import { useCanvasZonesView } from './zones/useCanvasZonesView'
 import { CanvasCreateMenu } from './CanvasCreateMenu'
-import {
-  CanvasComposeDialog,
-  CanvasComposeReview,
-  type ComposeStaged,
-} from './CanvasCompose'
+import type { ComposeStaged } from './CanvasCompose'
 import { stackNameFrom, withComposeGhosts } from '../../lib/canvasComposeGhosts'
-import {
-  CanvasTemplateDialog,
-  CanvasTemplateReview,
-  type TemplateStaged,
-} from './CanvasTemplate'
+import type { TemplateStaged } from './CanvasTemplate'
 import { CanvasMiniSidebar } from './CanvasMiniSidebar'
 import { useShellMode } from '../../hooks/useViewMode'
 import { useCanvasFullscreen } from '../../hooks/useCanvasFullscreen'
@@ -112,7 +109,6 @@ import {
 } from '../../hooks/useMapMode'
 import { CanvasRunPills } from '../canvasShell/CanvasRunPills'
 import { CanvasReviewDialog } from './CanvasReviewDialog'
-import { AddAppDialog, AddDatabaseDialog } from './CanvasForms'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
 let opCounter = 0
@@ -631,11 +627,13 @@ export function CanvasPage({
             !fullscreen && !immersive && 'rounded-2xl border border-border',
           )}
         >
-          <ServerZones
-            nodes={graph.nodes}
-            canMove={canEdit && !locked}
-            toolbar={viewToggle}
-          />
+          <Suspense fallback={null}>
+            <ServerZones
+              nodes={graph.nodes}
+              canMove={canEdit && !locked}
+              toolbar={viewToggle}
+            />
+          </Suspense>
         </div>
       ) : graph.nodes.length === 0 ? (
         <div
@@ -727,86 +725,102 @@ export function CanvasPage({
       ) : null}
 
       {composeStaged ? (
-        <CanvasComposeReview
-          key={composeStaged.name}
-          staged={composeStaged}
-          projectId={projectId}
-          onClose={() => {
-            setComposeStaged(null)
-            // The review unmounts with focus inside it, so hand focus back.
-            requestAnimationFrame(() => composeTriggerRef.current?.focus())
-          }}
-        />
+        <Suspense fallback={null}>
+          <CanvasComposeReview
+            key={composeStaged.name}
+            staged={composeStaged}
+            projectId={projectId}
+            onClose={() => {
+              setComposeStaged(null)
+              // The review unmounts with focus inside it, so hand focus back.
+              requestAnimationFrame(() => composeTriggerRef.current?.focus())
+            }}
+          />
+        </Suspense>
       ) : null}
       {templateStaged ? (
-        <CanvasTemplateReview
-          key={templateStaged.template.id}
-          staged={templateStaged}
-          projectId={projectId}
-          onClose={() => setTemplateStaged(null)}
-        />
+        <Suspense fallback={null}>
+          <CanvasTemplateReview
+            key={templateStaged.template.id}
+            staged={templateStaged}
+            projectId={projectId}
+            onClose={() => setTemplateStaged(null)}
+          />
+        </Suspense>
       ) : null}
       {templateOpen ? (
-        <CanvasTemplateDialog
-          onOpenChange={setTemplateOpen}
-          onStaged={setTemplateStaged}
-        />
+        <Suspense fallback={null}>
+          <CanvasTemplateDialog
+            onOpenChange={setTemplateOpen}
+            onStaged={setTemplateStaged}
+          />
+        </Suspense>
       ) : null}
       {composeOpen ? (
-        <CanvasComposeDialog
-          key={`compose-${project.name}`}
-          open
-          onOpenChange={setComposeOpen}
-          defaultName={stackNameFrom(project.name)}
-          onStaged={setComposeStaged}
-        />
+        <Suspense fallback={null}>
+          <CanvasComposeDialog
+            key={`compose-${project.name}`}
+            open
+            onOpenChange={setComposeOpen}
+            defaultName={stackNameFrom(project.name)}
+            onStaged={setComposeStaged}
+          />
+        </Suspense>
       ) : null}
-      <AddAppDialog
-        key={`app-${adding.item === 'app' ? adding.seq : 0}`}
-        open={adding.open && adding.item === 'app'}
-        initialName={suggestName('app', graph, 'app')}
-        graph={graph}
-        onOpenChange={closeAdd}
-        onAdd={(name, image, port) => {
-          setOps((cur) => [
-            ...cur,
-            { id: nextId(), type: 'add-app', name, image, port },
-          ])
-          place(appNodeId(name))
-        }}
-      />
-      <AddDatabaseDialog
-        key={`db-${adding.item === 'app' ? 0 : adding.seq}`}
-        open={adding.open && adding.item !== 'app'}
-        initialName={suggestName(dbEngine(adding.item), graph, 'database')}
-        initialEngine={dbEngine(adding.item)}
-        graph={graph}
-        onOpenChange={closeAdd}
-        onAdd={(name, engine, version) => {
-          setOps((cur) => [
-            ...cur,
-            { id: nextId(), type: 'add-database', name, engine, version },
-          ])
-          place(databaseNodeId(name))
-        }}
-      />
+      {adding.seq > 0 ? (
+        <Suspense fallback={null}>
+          <AddAppDialog
+            key={`app-${adding.item === 'app' ? adding.seq : 0}`}
+            open={adding.open && adding.item === 'app'}
+            initialName={suggestName('app', graph, 'app')}
+            graph={graph}
+            onOpenChange={closeAdd}
+            onAdd={(name, image, port) => {
+              setOps((cur) => [
+                ...cur,
+                { id: nextId(), type: 'add-app', name, image, port },
+              ])
+              place(appNodeId(name))
+            }}
+          />
+          <AddDatabaseDialog
+            key={`db-${adding.item === 'app' ? 0 : adding.seq}`}
+            open={adding.open && adding.item !== 'app'}
+            initialName={suggestName(dbEngine(adding.item), graph, 'database')}
+            initialEngine={dbEngine(adding.item)}
+            graph={graph}
+            onOpenChange={closeAdd}
+            onAdd={(name, engine, version) => {
+              setOps((cur) => [
+                ...cur,
+                { id: nextId(), type: 'add-database', name, engine, version },
+              ])
+              place(databaseNodeId(name))
+            }}
+          />
+        </Suspense>
+      ) : null}
       {pendingConnect ? (
-        <CanvasConnectConfirm
-          key={`${pendingConnect.app}>${pendingConnect.target}`}
-          pending={pendingConnect}
-          canApply={iacOn}
-          onApply={(envVar) => applyConnect(pendingConnect, envVar)}
-          onClose={() => setPendingConnect(null)}
-        />
+        <Suspense fallback={null}>
+          <CanvasConnectConfirm
+            key={`${pendingConnect.app}>${pendingConnect.target}`}
+            pending={pendingConnect}
+            canApply={iacOn}
+            onApply={(envVar) => applyConnect(pendingConnect, envVar)}
+            onClose={() => setPendingConnect(null)}
+          />
+        </Suspense>
       ) : null}
       {pendingDomain ? (
-        <CanvasDomainConfirm
-          key={`${pendingDomain.app}>${pendingDomain.host}`}
-          pending={pendingDomain}
-          canQueue={iacOn}
-          onQueue={(host) => applyDomain(pendingDomain, host)}
-          onClose={() => setPendingDomain(null)}
-        />
+        <Suspense fallback={null}>
+          <CanvasDomainConfirm
+            key={`${pendingDomain.app}>${pendingDomain.host}`}
+            pending={pendingDomain}
+            canQueue={iacOn}
+            onQueue={(host) => applyDomain(pendingDomain, host)}
+            onClose={() => setPendingDomain(null)}
+          />
+        </Suspense>
       ) : null}
       <CanvasReviewDialog
         open={review.open}

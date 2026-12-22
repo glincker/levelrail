@@ -1,0 +1,18 @@
+/* Keyframes for the dashboard rail. Callers gate them with motion-safe. */
+@keyframes rail-draw {
+  from {
+    clip-path: inset(-2rem 100% -2rem 0);
+  }
+  to {
+    clip-path: inset(-2rem 0 -2rem 0);
+  }
+}
+
+@keyframes rail-run {
+  from {
+    transform: translateX(-12%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}

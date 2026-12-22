@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogFooter,
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import {
@@ -331,7 +332,7 @@ export function DeployModelDialog({
                 {apiError}
               </p>
             ) : null}
-            <div className="sticky bottom-0 -mx-4 -mb-4 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-popover px-4 py-3">
+            <DialogFooter className="items-center sm:justify-between">
               <p className="min-w-0 flex-1 text-xs text-muted-foreground">
                 {summary}
               </p>
@@ -351,7 +352,7 @@ export function DeployModelDialog({
                     : t('deploy.actions.deploy')}
                 </Button>
               </div>
-            </div>
+            </DialogFooter>
           </form>
         )}
       </DialogContent>

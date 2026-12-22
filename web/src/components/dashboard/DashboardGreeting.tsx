@@ -1,171 +1,98 @@
 import type { ReactNode } from 'react'
-import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { CloudGlassIcon, SunGlassIcon, ZapGlassIcon } from '@thesvg/ui-react'
 import { Display } from '@/components/ui/typography'
-import { cn } from '@/lib/utils'
+import { useDashboardLayout } from '../../hooks/useDashboardLayout'
 import { useMinuteNow } from '../../hooks/useMinuteNow'
-import {
-  dayPart,
-  greetingName,
-  type Weather,
-} from '../../lib/dashboardGreeting'
+import { dayPart, greetingName } from '../../lib/dashboardGreeting'
 import { sessionQueryOptions } from '../../queries/security'
+import { DashboardRail } from './DashboardRail'
 import { NamePrompt } from './NamePrompt'
+import { RailProblem } from './RailProblem'
+import { ScopeIndicator } from './ScopeIndicator'
+import { UpdateChip } from './UpdateChip'
+import { WeatherMark } from './WeatherMark'
 import { useFleetHeadline } from './useFleetHeadline'
 
 const MINUTE_MS = 60_000
 
-const WEATHER = {
-  clear: {
-    Icon: SunGlassIcon,
-    box: 'bg-tone-success/15 text-tone-success',
-    motion: 'motion-safe:animate-[spin_24s_linear_infinite]',
-  },
-  cloudy: {
-    Icon: CloudGlassIcon,
-    box: 'bg-tone-warning/15 text-tone-warning',
-    motion: 'motion-safe:animate-[pulse_5s_ease-in-out_infinite]',
-  },
-  stormy: {
-    Icon: ZapGlassIcon,
-    box: 'bg-tone-danger/15 text-tone-danger',
-    motion: 'motion-safe:animate-[pulse_2.5s_ease-in-out_infinite]',
-  },
-} satisfies Record<Weather, object>
+// One crisp pixel of depth everywhere, plus a wide accent glow that only dark surfaces can carry.
+const HEADING =
+  'min-w-0 text-[1.625rem] leading-8 font-bold tracking-[-0.025em] break-words [text-shadow:0_1px_0_oklch(0_0_0/18%)] dark:[text-shadow:0_1px_0_oklch(0_0_0/70%),0_4px_22px_color-mix(in_oklab,var(--glinr-accent-solid)_38%,transparent)] contrast-more:[text-shadow:none] dark:contrast-more:[text-shadow:none]'
 
-const LINK =
-  'rounded-sm font-medium text-foreground underline decoration-state-accent decoration-2 underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring'
+// Stands in for the name while translating, so each language keeps its own word order around it.
+const NAME_SLOT = '\uE000'
 
-/** The dashboard header: a greeting, the fleet's weather and what needs a look. */
+/** The dashboard header: a greeting, the one thing to fix, the action dock and the track of what is in trouble. */
 export function DashboardGreeting({ actions }: { actions?: ReactNode }) {
   const { t } = useTranslation('dashboard')
   const now = useMinuteNow()
   const session = useQuery(sessionQueryOptions()).data
   const fleet = useFleetHeadline(now)
-  const view = fleet.weather ? WEATHER[fleet.weather] : undefined
+  const { heroHidden } = useDashboardLayout()
   const part = dayPart(new Date(now))
   const minutes = Math.floor(Math.max(0, now - fleet.updatedAt) / MINUTE_MS)
-  const { summary } = fleet
+  const name = session
+    ? greetingName(session.display_name, session.username)
+    : ''
+  const [before, after = ''] = name
+    ? t(`greeting.${part}`, { name: NAME_SLOT }).split(NAME_SLOT)
+    : [t(`greeting.${part}Plain`)]
 
-  const facts: { key: string; node: ReactNode }[] = []
-  if (summary && summary.failing > 0)
-    facts.push({
-      key: 'failing',
-      node: (
-        <Link to="/apps" search={{ status: 'failing' }} className={LINK}>
-          {t('greeting.failing', { count: summary.failing })}
-        </Link>
-      ),
-    })
-  if (fleet.diskPercent !== undefined)
-    facts.push({
-      key: 'disk',
-      node: (
-        <Link to="/storage" search={{ drawer: 'cleanup' }} className={LINK}>
-          {t('greeting.disk', { percent: fleet.diskPercent })}
-        </Link>
-      ),
-    })
-  if (fleet.backups > 0)
-    facts.push({
-      key: 'backups',
-      node: (
-        <Link to="/backups" className={LINK}>
-          {t('greeting.backups', { count: fleet.backups })}
-        </Link>
-      ),
-    })
-  if (fleet.top)
-    facts.push({
-      key: 'top',
-      node: (
-        <>
-          <Link to={fleet.top.href} className={LINK}>
-            {fleet.top.title}
-          </Link>
-          {fleet.more > 0
-            ? ` ${t('greeting.more', { count: fleet.more })}`
-            : null}
-        </>
-      ),
-    })
-  if (summary && summary.total > 0)
-    facts.push({
-      key: 'running',
-      node: t('greeting.running', {
-        running: summary.running,
-        count: summary.total,
-      }),
-    })
-  if (fleet.deploysToday > 0)
-    facts.push({
-      key: 'deploys',
-      node: t('greeting.deploys', { count: fleet.deploysToday }),
-    })
+  if (heroHidden('hero'))
+    return (
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h1 className="sr-only">{`${before}${name}${after}`}</h1>
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3">
+          <RailProblem quiet />
+          <UpdateChip />
+          <ScopeIndicator />
+        </div>
+        {actions}
+      </header>
+    )
+
+  const facts = [
+    fleet.deploysToday > 0 &&
+      t('greeting.deploys', { count: fleet.deploysToday }),
+    fleet.updatedAt > 0 &&
+      (minutes === 0
+        ? t('greeting.updatedNow')
+        : t('greeting.updatedAgo', { count: minutes })),
+  ]
+    .filter(Boolean)
+    .join(' · ')
 
   return (
-    <header className="py-2">
-      <div className="flex flex-wrap items-start gap-4">
-        {view ? (
-          <span
-            role="img"
-            aria-label={t(`greeting.weather.${fleet.weather ?? 'clear'}`)}
-            title={t(`greeting.weather.${fleet.weather ?? 'clear'}`)}
-            className={cn(
-              'flex size-12 shrink-0 items-center justify-center rounded-xl',
-              view.box,
-            )}
-          >
-            <view.Icon
-              aria-hidden="true"
-              className={cn('size-8', view.motion)}
-            />
-          </span>
+    <header className="space-y-3">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        {fleet.weather ? (
+          <WeatherMark
+            weather={fleet.weather}
+            label={t(`greeting.weather.${fleet.weather}`)}
+          />
         ) : null}
-        <div className="min-w-0 flex-1 basis-56 space-y-1.5">
-          <Display as="h1" size="greeting" className="min-w-0 break-words">
-            {session
-              ? t(`greeting.${part}`, {
-                  name: greetingName(session.display_name, session.username),
-                })
-              : t(`greeting.${part}Plain`)}
+        <div className="min-w-0 flex-1 basis-48 sm:basis-72">
+          <Display as="h1" className={HEADING}>
+            {before}
+            {name ? (
+              <span className="text-(--glinr-accent-fg)">{name}</span>
+            ) : null}
+            {after}
           </Display>
-          {view ? (
-            <p className="text-sm font-medium text-muted-foreground">
-              {t(`greeting.weather.${fleet.weather ?? 'clear'}`)}
-            </p>
-          ) : null}
-          {facts.length > 0 ? (
-            <ul className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
-              {facts.map((fact, i) => (
-                <li key={fact.key} className="min-w-0 break-words">
-                  {fact.node}
-                  {i < facts.length - 1 ? (
-                    <span aria-hidden="true" className="ml-2">
-                      ·
-                    </span>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          {fleet.updatedAt > 0 ? (
-            <p className="text-xs text-muted-foreground">
-              {minutes === 0
-                ? t('greeting.updatedNow')
-                : t('greeting.updatedAgo', { count: minutes })}
-            </p>
-          ) : null}
+          <div className="flex min-h-5 flex-wrap items-center gap-x-3 text-sm leading-5 text-muted-foreground">
+            {facts}
+            <UpdateChip />
+            <ScopeIndicator />
+          </div>
         </div>
-        {actions ? <div className="shrink-0">{actions}</div> : null}
+        {actions}
       </div>
-      {session && !session.display_name ? (
-        <div className="mt-4 pt-1">
-          <NamePrompt />
-        </div>
-      ) : null}
+      <RailProblem summary={fleet.summary} />
+      {heroHidden('track') ? null : <DashboardRail />}
+      {session && !session.display_name ? <NamePrompt /> : null}
     </header>
   )
 }
+
+// ref: 4bf3479746a1

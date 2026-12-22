@@ -165,8 +165,7 @@
     "title": "Empfohlene nächste Schritte",
     "seeAll": "Statusseite",
     "continue": "Fortfahren",
-    "setupProgress": "Einrichtung zu {{percent}}% bereit",
-    "quiet": "Nichts braucht Ihre Aufmerksamkeit. {{running}} von {{total}} Apps laufen, {{deploys}} Updates in den letzten 24 Stunden."
+    "setupProgress": "Einrichtung zu {{percent}}% bereit"
   },
   "deploys": {
     "title": "Letzte Deploys",
@@ -232,7 +231,7 @@
     "open": "{{domain}} öffnen"
   },
   "widgets": {
-    "attention": "Braucht Sie",
+    "attention": "Empfohlene nächste Schritte",
     "apps": "Apps",
     "activity": "Letzte Deploys",
     "fleet": "Flotte",
@@ -521,15 +520,12 @@
     "nameDismiss": "Nicht jetzt"
   },
   "problems": {
-    "allClear": "Alles in Ordnung",
     "critical": "Kritisch",
     "warning": "Warnung",
     "actionFor": "{{action}}: {{title}}",
     "logs": "Protokolle von {{name}} öffnen",
     "details": "Details: {{title}}",
     "output": "Serverausgabe",
-    "more": "{{count}} weitere",
-    "less": "Weniger anzeigen",
     "headline": {
       "appStart": "{{name}} kann nicht starten",
       "appFailing": "{{name}} schlägt fehl",
@@ -581,5 +577,38 @@
       "review": "Prüfen",
       "retryCopy": "Kopie wiederholen"
     }
+  },
+  "rail": {
+    "label": "Alles, was Sie betreiben",
+    "app": "App",
+    "database": "Datenbank",
+    "server": "Server",
+    "memory": "Speicher {{percent}} %",
+    "disk": "Datenträger {{percent}} %",
+    "state": {
+      "failing": "Fehlerhaft",
+      "noBackup": "Kein Backup",
+      "checkBackup": "Backup prüfen",
+      "deploying": "Wird bereitgestellt",
+      "running": "Fehlerfrei",
+      "asleep": "Schläft",
+      "stopped": "Gestoppt"
+    },
+    "allRunning_one": "{{count}} App läuft",
+    "allRunning_other": "Alle {{count}} Apps laufen",
+    "healthy": "+{{number}} fehlerfrei",
+    "problems": "Braucht Sie"
+  },
+  "dock": {
+    "label": "Aktionen der Übersicht",
+    "git": "Git",
+    "template": "Vorlage",
+    "compose": "Compose",
+    "more": "Weitere Optionen",
+    "showGuide": "Einrichtungshilfe anzeigen",
+    "hideTrack": "Leiste ausblenden",
+    "showTrack": "Leiste anzeigen",
+    "hideHero": "Begrüßung und Wetter ausblenden",
+    "showHero": "Begrüßung und Wetter anzeigen"
   }
 }

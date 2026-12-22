@@ -594,14 +594,20 @@ func appOptionsFor(deps dynamicSourceDeps) []application.Option {
 
 // nodeOfflineControllerFor keeps an unreachable node's app from showing a stale Ready.
 func nodeOfflineControllerFor(ctx context.Context, deps dynamicSourceDeps, svc store.DesiredService) reconcile.Controller {
-	name, since := svc.NodeID, time.Time{}
-	if n, err := deps.db.GetNode(ctx, svc.NodeID); err == nil && n != nil {
-		name = n.Name
-		if n.LastSeenAt != nil {
-			since = *n.LastSeenAt
-		}
-	}
+	name, since := offlineNodeFacts(ctx, deps, svc.NodeID)
 	return application.NewNodeOfflineController(svc.Name, name, since)
+}
+
+// offlineNodeFacts is the node's name and when it was last seen, the id and zero when it has no row.
+func offlineNodeFacts(ctx context.Context, deps dynamicSourceDeps, nodeID string) (name string, since time.Time) {
+	n, err := deps.db.GetNode(ctx, nodeID)
+	if err != nil || n == nil {
+		return nodeID, time.Time{}
+	}
+	if n.LastSeenAt != nil {
+		since = *n.LastSeenAt
+	}
+	return n.Name, since
 }
 
 // nodeRecentlyRecovered is true when the node went back online within
@@ -714,6 +720,8 @@ func databaseControllersFor(ctx context.Context, deps dynamicSourceDeps, databas
 		if err != nil {
 			deps.logger.Warn("skipping database for this reconcile pass: node transport unavailable",
 				slog.String("database", desired.Name), slog.String("node_id", desired.NodeID), slog.String("error", err.Error()))
+			nodeName, since := offlineNodeFacts(ctx, deps, desired.NodeID)
+			controllers = append(controllers, database.NewNodeOfflineController(desired.Name, nodeName, since))
 			continue
 		}
 		dbOpts := databaseCredentialOpts(ctx, deps, desired)

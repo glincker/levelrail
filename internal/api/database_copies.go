@@ -184,6 +184,22 @@ func (rt *Router) handleAddDatabaseCopy(w http.ResponseWriter, r *http.Request) 
 	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusConflict, "you are not allowed to place a copy on the eligible node"), nodeRef(nodeID)) {
 		return
 	}
+	// The first sync is a raw copy of the primary's files, which only the same CPU type can read.
+	exec := rt.moveExec()
+	src, srcErr := exec.nodeArch(ctx, primaryNode)
+	dst, dstErr := exec.nodeArch(ctx, nodeID)
+	if err := errors.Join(srcErr, dstErr); err != nil {
+		rt.internalError(w, "api: add database copy: read node CPU type failed", err, slog.String("name", d.Name))
+		return
+	}
+	if src == "" || dst == "" {
+		writeError(w, http.StatusConflict, "the CPU type of the primary's node or of the copy's node is not known: update or reconnect the agent there, then try again")
+		return
+	}
+	if src != dst {
+		writeError(w, http.StatusConflict, "a copy needs the same CPU type as the primary ("+src+"), and the chosen node is "+dst+": pick another node")
+		return
+	}
 	if err := copies.AddDatabaseCopy(ctx, d.Name, primaryZone, nodeID, zone); errors.Is(err, store.ErrDatabaseCopyConflict) {
 		writeError(w, http.StatusConflict, "that zone or node already holds this database")
 		return

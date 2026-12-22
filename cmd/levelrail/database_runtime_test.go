@@ -1,4 +1,4 @@
-package dbnode
+package main
 
 import (
 	"context"
@@ -37,7 +37,7 @@ func (f fakeDatabases) ListDesiredDatabases(context.Context) ([]store.DesiredDat
 	return f, nil
 }
 
-func TestRuntimeRoutesByDatabaseNode(t *testing.T) {
+func TestDBRuntimeRoutesByDatabaseNode(t *testing.T) {
 	ctx := context.Background()
 	local, remote := &fakeRT{}, &fakeRT{}
 	dbs := fakeDatabases{{Name: "orders", NodeID: "n2"}, {Name: "cache"}, {Name: "gone", NodeID: "n3"}}
@@ -48,7 +48,7 @@ func TestRuntimeRoutesByDatabaseNode(t *testing.T) {
 		}
 		return remote, nil
 	}
-	r := New(local, dbs, resolve)
+	r := newDBRuntime(local, dbs, resolve)
 
 	for _, ref := range []string{"db-orders", "db-cache", "web"} {
 		if _, err := r.Exec(ctx, ref, nil); err != nil {
@@ -76,8 +76,8 @@ func TestRuntimeRoutesByDatabaseNode(t *testing.T) {
 	if _, err := r.Exec(ctx, "db-gone", nil); !errors.Is(err, offline) || !strings.Contains(err.Error(), "offline") {
 		t.Fatalf("offline error = %v", err)
 	}
-	only := LocalOnly(local, fakeDatabases{{Name: "orders", NodeID: "n2"}}, resolve, "major upgrade")
-	if _, err := only.Exec(ctx, "db-orders", nil); !errors.Is(err, ErrRemoteUnsupported) {
+	only := newLocalOnlyDBRuntime(local, fakeDatabases{{Name: "orders", NodeID: "n2"}}, resolve, "major upgrade")
+	if _, err := only.Exec(ctx, "db-orders", nil); !errors.Is(err, errDBRemoteUnsupported) {
 		t.Fatalf("local only error = %v", err)
 	}
 }

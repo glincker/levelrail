@@ -1,5 +1,5 @@
 import { Checkbox } from '@/components/ui/checkbox'
-import { Fragment, useEffect, useId, useState } from 'react'
+import { Fragment, Suspense, lazy, useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import { PresetCards } from './schedule/PresetCards'
@@ -31,14 +31,12 @@ import {
   useSavedKey,
   useTestBackupTarget,
 } from '../queries/backupTargets'
-import { NasGuide } from './NasGuide'
 import { NasShareField } from './NasShareField'
 import { useQuery } from '@tanstack/react-query'
 import { backupTargetFieldsQueryOptions } from '../queries/fieldDescriptors'
 import { DescriptorFields } from './DescriptorFields'
 import { PROVIDER_LABEL } from './backupTargetProvider'
 import { BackupProviderTile } from './BackupProviderTile'
-import { SftpHostKeyCheck } from './SftpHostKeyCheck'
 import { SavedKeyPicker } from './backups/SavedKeyPicker'
 import {
   presetBrand,
@@ -46,6 +44,14 @@ import {
   presetStorage,
 } from './backups/targetPresets'
 import type { BackupProvider } from '../types/backupTarget'
+
+// SFTP and share helpers load on demand, to keep the page chunk in budget.
+const NasGuide = lazy(() =>
+  import('./NasGuide').then((m) => ({ default: m.NasGuide })),
+)
+const SftpHostKeyCheck = lazy(() =>
+  import('./SftpHostKeyCheck').then((m) => ({ default: m.SftpHostKeyCheck })),
+)
 
 // Mirrors validateCreateBackupTargetRequest (internal/api/
 // backup_targets.go) so an obviously-invalid submission never round-
@@ -590,21 +596,23 @@ export function CreateBackupTargetDialog() {
                   if (f.id === 'sftp.host_key') {
                     return (
                       <div key={f.id} className="space-y-2">
-                        <SftpHostKeyCheck
-                          endpoint={watch('endpoint') ?? ''}
-                          hostKey={watch('host_key') ?? ''}
-                          confirmed={watch('host_key_confirmed')}
-                          onHostKey={(key) => {
-                            setValue('host_key', key, {
-                              shouldValidate: true,
-                            })
-                          }}
-                          onConfirmed={(ok) => {
-                            setValue('host_key_confirmed', ok, {
-                              shouldValidate: true,
-                            })
-                          }}
-                        />
+                        <Suspense fallback={null}>
+                          <SftpHostKeyCheck
+                            endpoint={watch('endpoint') ?? ''}
+                            hostKey={watch('host_key') ?? ''}
+                            confirmed={watch('host_key_confirmed')}
+                            onHostKey={(key) => {
+                              setValue('host_key', key, {
+                                shouldValidate: true,
+                              })
+                            }}
+                            onConfirmed={(ok) => {
+                              setValue('host_key_confirmed', ok, {
+                                shouldValidate: true,
+                              })
+                            }}
+                          />
+                        </Suspense>
                         <FieldError errors={[formState.errors.host_key]} />
                       </div>
                     )
@@ -675,7 +683,9 @@ export function CreateBackupTargetDialog() {
             )}
 
             {watchedProvider === 'share' || watchedProvider === 'sftp' ? (
-              <NasGuide sftp={watchedProvider === 'sftp'} />
+              <Suspense fallback={null}>
+                <NasGuide sftp={watchedProvider === 'sftp'} />
+              </Suspense>
             ) : null}
 
             {incrementalAllowed ? (

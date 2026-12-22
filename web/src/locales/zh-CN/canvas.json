@@ -318,17 +318,6 @@
       },
       "count_other": "{{count}} 项",
       "more_other": "另有 {{count}} 项"
-    },
-    "changes": {
-      "deploys_other": "{{count}} 次部署",
-      "configs_other": "{{count}} 项配置变更",
-      "win": "24 小时内",
-      "none": "24 小时内无变更",
-      "tip": "{{time}}，{{app}}，{{kind}}",
-      "strip": "过去 24 小时的变更",
-      "deploy": "部署",
-      "config": "配置变更",
-      "capped": "仅前 {{count}} 个应用"
     }
   },
   "sheet": {
@@ -554,6 +543,49 @@
       "fixBackups": "修复备份",
       "freeSpace": "释放空间",
       "open": "查看"
+    }
+  },
+  "board": {
+    "summary": {
+      "projects_other": "{{count}} 个项目",
+      "today_other": "今天部署 {{shown}} 次"
+    },
+    "chart_other": "过去 {{days}} 天部署 {{count}} 次，失败 {{failed}} 次",
+    "chartDay_other": "{{date}}：部署 {{count}} 次，失败 {{failed}} 次",
+    "chartSummary_other": "{{days}} 天内部署 {{count}} 次",
+    "openMap": "打开拓扑图",
+    "mapEmpty": "还没有应用",
+    "view": {
+      "label": "自定义视图",
+      "summary": "摘要行",
+      "maps": "卡片缩略图",
+      "unassigned": "未归入项目",
+      "newTile": "新建项目卡片",
+      "activity": "最近活动"
+    },
+    "unassigned": {
+      "title_other": "{{count}} 个资源未归入项目",
+      "more_other": "另外 {{count}} 个"
+    },
+    "tile": {
+      "text": "将另一个应用及其数据归为一组",
+      "repo": "从代码仓库部署",
+      "template": "从模板开始"
+    },
+    "recent": {
+      "title": "最近活动"
+    },
+    "status": {
+      "building": "构建中",
+      "queued": "排队中",
+      "ready": "已上线",
+      "failed": "失败",
+      "canceled": "已取消",
+      "held": "已暂停",
+      "awaiting_approval": "等待审批",
+      "rolled_back": "已回滚",
+      "superseded": "已被取代",
+      "refused": "已拒绝"
     }
   }
 }

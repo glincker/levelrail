@@ -113,6 +113,14 @@
     inset 0 0 0 1px var(--menu-ring),
     var(--menu-shadow);
 }
+/* Light modals and sheets are near solid, so page content never muddies a form. */
+.menu-surface:is(
+  [data-slot='dialog-content'],
+  [data-slot='modal-shell'],
+  [data-slot='sheet-content']
+) {
+  --menu-fill: oklch(1 0 0 / 0.97);
+}
 .dark .menu-surface,
 [data-mode='dark'] .menu-surface,
 .menu-surface:where(.dark *) {

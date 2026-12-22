@@ -7,6 +7,7 @@ import { useProjectListOptional } from '../queries/projects'
 import { useOrganizationListOptional } from '../queries/organizations'
 import { useEnvironmentListOptional } from '../queries/environments'
 import { cn } from '@/lib/utils'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 import { BreadcrumbSlotContext } from './shell/breadcrumbSlot'
 
 interface BreadcrumbsProps {
@@ -80,7 +81,7 @@ export function Breadcrumbs({
         'flex items-center gap-1.5',
         // In the header: one line, and only the last two levels on a phone.
         slot
-          ? 'min-w-0 overflow-hidden whitespace-nowrap p-1 text-sm max-sm:gap-1 max-sm:[&>*:nth-last-child(n+4)]:hidden [&>a]:truncate [&>span]:truncate'
+          ? 'min-w-0 overflow-hidden whitespace-nowrap p-1 text-sm max-sm:gap-1 max-sm:[&>*:nth-last-child(n+4)]:hidden'
           : 'flex-wrap text-xs',
       )}
     >
@@ -95,15 +96,21 @@ export function Breadcrumbs({
       {settingsTrail ? (
         <>
           <Separator />
-          <Link to="/settings" className={CRUMB_LINK_CLASS}>
-            {t('shell.breadcrumb.settings', { defaultValue: 'Settings' })}
-          </Link>
+          <TruncatedText
+            as={Link}
+            text={t('shell.breadcrumb.settings', { defaultValue: 'Settings' })}
+            className={CRUMB_LINK_CLASS}
+            tagProps={{ to: '/settings' }}
+          />
           <Separator />
-          <Link to="/settings/organizations" className={CRUMB_LINK_CLASS}>
-            {t('shell.breadcrumb.organizations', {
+          <TruncatedText
+            as={Link}
+            text={t('shell.breadcrumb.organizations', {
               defaultValue: 'Organizations',
             })}
-          </Link>
+            className={CRUMB_LINK_CLASS}
+            tagProps={{ to: '/settings/organizations' }}
+          />
         </>
       ) : null}
 
@@ -111,17 +118,21 @@ export function Breadcrumbs({
         <>
           <Separator />
           {hasAfterOrg ? (
-            <Link
-              to="/organizations/$id"
-              params={{ id: resolvedOrgId }}
+            <TruncatedText
+              as={Link}
+              text={organization?.name ?? resolvedOrgId}
               className={CRUMB_LINK_CLASS}
-            >
-              {organization?.name ?? resolvedOrgId}
-            </Link>
+              tagProps={{
+                to: '/organizations/$id',
+                params: { id: resolvedOrgId },
+              }}
+            />
           ) : (
-            <span aria-current="page" className={CRUMB_CURRENT_CLASS}>
-              {organization?.name ?? resolvedOrgId}
-            </span>
+            <TruncatedText
+              text={organization?.name ?? resolvedOrgId}
+              className={CRUMB_CURRENT_CLASS}
+              tagProps={{ 'aria-current': 'page' }}
+            />
           )}
         </>
       ) : null}
@@ -132,17 +143,18 @@ export function Breadcrumbs({
           {slot ? (
             slot.renderProject(projectId)
           ) : hasAfterProject ? (
-            <Link
-              to="/projects/$id"
-              params={{ id: projectId }}
+            <TruncatedText
+              as={Link}
+              text={project?.name ?? projectId}
               className={CRUMB_LINK_CLASS}
-            >
-              {project?.name ?? projectId}
-            </Link>
+              tagProps={{ to: '/projects/$id', params: { id: projectId } }}
+            />
           ) : (
-            <span aria-current="page" className={CRUMB_CURRENT_CLASS}>
-              {project?.name ?? projectId}
-            </span>
+            <TruncatedText
+              text={project?.name ?? projectId}
+              className={CRUMB_CURRENT_CLASS}
+              tagProps={{ 'aria-current': 'page' }}
+            />
           )}
         </>
       ) : null}
@@ -152,25 +164,30 @@ export function Breadcrumbs({
           <Separator />
           {projectId ? (
             hasAfterEnvironment ? (
-              <Link
-                to="/projects/$id/environments/$envId"
-                params={{ id: projectId, envId: environmentId }}
+              <TruncatedText
+                as={Link}
+                text={environment?.name ?? environmentId}
                 className={CRUMB_LINK_CLASS}
-              >
-                {environment?.name ?? environmentId}
-              </Link>
+                tagProps={{
+                  to: '/projects/$id/environments/$envId',
+                  params: { id: projectId, envId: environmentId },
+                }}
+              />
             ) : (
-              <span aria-current="page" className={CRUMB_CURRENT_CLASS}>
-                {environment?.name ?? environmentId}
-              </span>
+              <TruncatedText
+                text={environment?.name ?? environmentId}
+                className={CRUMB_CURRENT_CLASS}
+                tagProps={{ 'aria-current': 'page' }}
+              />
             )
           ) : (
             // No project id to build /projects/$id/environments/$envId
             // from: render the label without a link rather than guess a
             // broken path.
-            <span className="italic text-muted-foreground">
-              {environment?.name ?? environmentId}
-            </span>
+            <TruncatedText
+              text={environment?.name ?? environmentId}
+              className="italic text-muted-foreground"
+            />
           )}
         </>
       ) : null}
@@ -179,17 +196,21 @@ export function Breadcrumbs({
         <>
           <Separator />
           {hasAfterApp ? (
-            <Link
-              to="/apps/$name/overview"
-              params={{ name: appName }}
+            <TruncatedText
+              as={Link}
+              text={appName}
               className={CRUMB_LINK_CLASS}
-            >
-              {appName}
-            </Link>
+              tagProps={{
+                to: '/apps/$name/overview',
+                params: { name: appName },
+              }}
+            />
           ) : (
-            <span aria-current="page" className={CRUMB_CURRENT_CLASS}>
-              {appName}
-            </span>
+            <TruncatedText
+              text={appName}
+              className={CRUMB_CURRENT_CLASS}
+              tagProps={{ 'aria-current': 'page' }}
+            />
           )}
         </>
       ) : null}
@@ -197,9 +218,11 @@ export function Breadcrumbs({
       {page ? (
         <>
           <Separator />
-          <span aria-current="page" className={CRUMB_CURRENT_CLASS}>
-            {page}
-          </span>
+          <TruncatedText
+            text={page}
+            className={CRUMB_CURRENT_CLASS}
+            tagProps={{ 'aria-current': 'page' }}
+          />
         </>
       ) : null}
     </nav>

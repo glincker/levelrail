@@ -29,3 +29,5 @@ export function shortError(detail: string): string {
   const last = parts.length > 2 ? (parts[parts.length - 1] ?? line) : line
   return last.length > MAX_PLAIN ? `${last.slice(0, MAX_PLAIN)}...` : last
 }
+
+// ref: 05a05aefe6ee

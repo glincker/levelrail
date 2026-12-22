@@ -5,28 +5,23 @@ import {
   assessCleanupDisk,
   percentSetting,
 } from '../../lib/cleanupDisk'
-import { attentionHref } from '../../lib/attentionSummary'
+import { statusBucket } from '../../lib/appsListView'
 import { deploysSince, fleetWeather } from '../../lib/dashboardGreeting'
 import {
   appSampleQueryOptions,
   appsSummaryQueryOptions,
 } from '../../queries/appPages'
 import { useBackupReadiness } from '../../queries/backupReadiness'
+import { useDatabases } from '../../queries/databases'
 import { useFleetDeploys } from '../../queries/fleetTraffic'
 import { useRuntimeSettings } from '../../queries/runtimeSettings'
 import { useDockerHealthPoll } from '../../queries/systemStatus'
 import { useDashboardAttention } from './useDashboardAttention'
 
-/** The live facts behind the greeting; anything not yet known stays undefined. */
-export function useFleetHeadline(now: number) {
-  const summaryQuery = useQuery(appsSummaryQueryOptions())
-  const summary = summaryQuery.data
-  const sample = useQuery(appSampleQueryOptions()).data
-  const attention = useDashboardAttention()
+/** Disk use in percent once it is past the cleanup threshold, otherwise undefined. */
+export function useDiskOver(): number | undefined {
   const status = useDockerHealthPoll().data
   const settings = useRuntimeSettings([CLEANUP_LOW_DISK_KEY])
-  const readiness = useBackupReadiness().data
-
   const disk = assessCleanupDisk(
     status?.data_dir_total_bytes,
     status?.data_dir_free_bytes,
@@ -36,21 +31,25 @@ export function useFleetHeadline(now: number) {
       DEFAULT_LOW_DISK_PERCENT,
     ),
   )
-  const diskPercent =
-    disk?.state === 'over' ? Math.round(disk.usedPercent) : undefined
+  return disk?.state === 'over' ? Math.round(disk.usedPercent) : undefined
+}
+
+/** The live facts behind the greeting and its weather; anything not yet known stays undefined. */
+export function useFleetHeadline(now: number) {
+  const summaryQuery = useQuery(appsSummaryQueryOptions())
+  const summary = summaryQuery.data
+  const sample = useQuery(appSampleQueryOptions()).data
+  const attention = useDashboardAttention()
+  const diskPercent = useDiskOver()
+  const databases = useDatabases().data
+  const readiness = useBackupReadiness().data
+
+  const failingDatabases = (databases ?? []).filter(
+    (d) => statusBucket(d) === 'failing',
+  ).length
   const backups = readiness
     ? readiness.summary.not_ready + readiness.summary.at_risk
     : 0
-  const failing = summary?.failing ?? 0
-
-  // Items already named by another clause are not repeated.
-  const others = attention.visible.filter(
-    (i) =>
-      !(failing > 0 && ['app', 'deploy'].includes(i.target.kind)) &&
-      !(diskPercent !== undefined && i.id.includes('disk')) &&
-      !(backups > 0 && i.id.includes('backup')),
-  )
-  const top = others.find((i) => i.severity === 'critical') ?? others[0]
 
   // A partial sample would undercount, so deploys show only when it covers every app.
   const covered =
@@ -63,18 +62,14 @@ export function useFleetHeadline(now: number) {
   return {
     summary,
     updatedAt: summaryQuery.dataUpdatedAt,
-    diskPercent,
-    backups,
-    top: top
-      ? { title: top.title, href: attentionHref(top.target) }
-      : undefined,
-    more: Math.max(0, others.length - 1),
     deploysToday,
     weather: fleetWeather({
-      failing: summary?.failing,
+      failing: summary && summary.failing + failingDatabases,
       level: attention.level,
       complete: !attention.isLoading && !attention.incomplete,
       problems: (diskPercent === undefined ? 0 : 1) + backups,
     }),
   }
 }
+
+// ref: ceb84f48dae0

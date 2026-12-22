@@ -2,12 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { SuggestionSpec } from './fleetSuggestions'
 import type { SetupGuide, SetupGuideStep } from './setupGuide'
 import type { DeployAttempt } from '../types/deployAttempt'
-import {
-  buildNextSteps,
-  dayPeriod,
-  deployBrand,
-  deployRows,
-} from './dashboardHome'
+import { buildNextSteps, dayPeriod, deployRows } from './dashboardHome'
 
 describe('dayPeriod', () => {
   it.each([
@@ -109,16 +104,6 @@ describe('buildNextSteps', () => {
       limit: 2,
     })
     expect(out).toHaveLength(2)
-  })
-})
-
-describe('deployBrand', () => {
-  it.each([
-    ['ghcr.io/acme/web:1', 'github'],
-    ['registry.gitlab.com/acme/web', 'gitlab'],
-    ['nginx:latest', 'docker'],
-  ] as const)('%s maps to %s', (image, want) => {
-    expect(deployBrand(image).name).toBe(want)
   })
 })
 

@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	goruntime "runtime"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/backup"
@@ -16,11 +15,15 @@ import (
 
 var _ nodemove.LogicalExecutor = (*moveExecutor)(nil)
 
-// nodeArch returns a node's CPU architecture, empty when its agent never reported one.
+// nodeArch returns a node's CPU architecture in GOARCH form, empty when it is not known.
 func (e *moveExecutor) nodeArch(ctx context.Context, id string) (string, error) {
 	// ref: 0824714c0490
 	if id == "" || id == e.rt.localNodeID {
-		return goruntime.GOARCH, nil
+		// No process arch fallback: the daemon may run elsewhere, and a wrong guess corrupts data files.
+		return e.rt.daemonArch(ctx), nil
+	}
+	if e.rt.nodes == nil {
+		return "", nil
 	}
 	n, err := e.rt.nodes.GetNode(ctx, id)
 	if errors.Is(err, store.ErrNodeNotFound) {
@@ -28,13 +31,13 @@ func (e *moveExecutor) nodeArch(ctx context.Context, id string) (string, error) 
 	} else if err != nil {
 		return "", err
 	}
-	return n.AgentArch, nil
+	return normalizeDaemonArch(n.AgentArch), nil
 }
 
-// dataMethod copies volumes unless a database crosses CPU architectures, where its
-// data files are not portable and only a logical dump is safe.
+// dataMethod copies a database's volumes only between nodes known to share a CPU type. Its
+// data files are not portable otherwise, so it is dumped or refused; an unknown type is refused.
 func (e *moveExecutor) dataMethod(ctx context.Context, kind, name, from, to string) (string, error) {
-	if kind != store.NodeMoveKindDatabase || e.rt.nodes == nil {
+	if kind != store.NodeMoveKindDatabase {
 		return nodemove.MethodVolumeCopy, nil
 	}
 	src, err := e.nodeArch(ctx, from)
@@ -45,7 +48,7 @@ func (e *moveExecutor) dataMethod(ctx context.Context, kind, name, from, to stri
 	if err != nil {
 		return "", err
 	}
-	if src == "" || dst == "" || src == dst {
+	if src != "" && src == dst {
 		return nodemove.MethodVolumeCopy, nil
 	}
 	db, err := e.rt.databases.GetDesiredDatabase(ctx, name)
@@ -54,6 +57,13 @@ func (e *moveExecutor) dataMethod(ctx context.Context, kind, name, from, to stri
 	}
 	if db.Engine == store.EngineMemcached {
 		return nodemove.MethodVolumeCopy, nil
+	}
+	if src == "" || dst == "" {
+		side := "target"
+		if src == "" {
+			side = "source"
+		}
+		return "", nodemove.Permanent(fmt.Errorf("database %q cannot be moved: the CPU type of the %s node is not known, and data files copied to a different CPU type can be corrupted: update or reconnect the agent on that node (on the control plane server, check that Docker answers), then try again", name, side))
 	}
 	refuse := func(why string) (string, error) {
 		return "", nodemove.Permanent(fmt.Errorf("database %q cannot be moved from %s to %s: %s", name, src, dst, why))

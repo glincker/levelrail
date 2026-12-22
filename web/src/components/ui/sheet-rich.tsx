@@ -8,6 +8,7 @@ import {
   ShrinkGlassIcon,
   XGlassIcon,
 } from '@thesvg/ui-react'
+import { CornerButton, CornerTab } from '@/components/ui/corner-tab'
 
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -310,18 +311,21 @@ function RichSheetContent({
           </div>
         )}
         {!minimized && showCloseButton && (
-          <div
+          <CornerTab
             data-slot="sheet-controls"
-            className={cn(
-              'absolute top-0 right-0 z-30 flex items-center gap-0.5 rounded-tr-[inherit] rounded-bl-2xl bg-muted p-1.5 pr-2 pl-2 shadow-[-1px_1px_0_0_oklch(1_0_0/0.06)]',
-            )}
+            className="rounded-se-[inherit]"
           >
-            <PillButton label={t('sheet.minimize')} onClick={minimize}>
+            <CornerButton
+              aria-label={t('sheet.minimize')}
+              title={t('sheet.minimize')}
+              onClick={minimize}
+            >
               <MinimizeGlassIcon size="1.2em" />
-            </PillButton>
+            </CornerButton>
             {resizable && (
-              <PillButton
-                label={expanded ? t('sheet.shrink') : t('sheet.expand')}
+              <CornerButton
+                aria-label={expanded ? t('sheet.shrink') : t('sheet.expand')}
+                title={expanded ? t('sheet.shrink') : t('sheet.expand')}
                 aria-pressed={expanded}
                 onClick={() => setExpanded((v) => !v)}
                 className="max-sm:hidden"
@@ -331,24 +335,25 @@ function RichSheetContent({
                 ) : (
                   <Maximize2GlassIcon size="1.2em" />
                 )}
-              </PillButton>
+              </CornerButton>
             )}
             <SheetPrimitive.Close
               data-slot="sheet-close"
               ref={closeRef}
               render={
-                <PillButton
-                  label={t('sheet.close')}
-                  className="pointer-fine:w-auto pointer-fine:gap-1.5 pointer-fine:px-1.5"
+                <CornerButton
+                  data-tab="close"
+                  aria-label={t('sheet.close')}
+                  title={t('sheet.close')}
                 />
               }
             >
               <XGlassIcon size="1.2em" />
-              <kbd className="hidden text-[0.625rem] leading-none font-medium text-muted-foreground pointer-fine:inline">
+              <kbd className="hidden text-[0.625rem] leading-none font-medium opacity-70 pointer-fine:inline">
                 {t('sheet.esc')}
               </kbd>
             </SheetPrimitive.Close>
-          </div>
+          </CornerTab>
         )}
       </SheetPrimitive.Popup>
     </SheetPortal>

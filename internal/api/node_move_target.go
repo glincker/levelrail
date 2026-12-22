@@ -24,6 +24,7 @@ var _ nodemove.SafetyCopyKeeper = (*moveExecutor)(nil)
 const safetyCopyMark = "-premove-"
 
 func safetyCopyName(m store.NodeMove) string {
+	// ref: 8dea80c17ca5
 	return database.DataVolumeName(m.Resource) + safetyCopyMark + m.ID
 }
 

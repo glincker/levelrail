@@ -182,6 +182,29 @@ const VACATION: VacationFreeze = { active: false, days_left: 0 }
 const TRAFFIC: TrafficSummary = {}
 const FUNCTIONS: FunctionsList = { window_seconds: 3600, functions: [] }
 const LOCAL: LocalModeInfo = { enabled: false, reset_supported: false }
+const QUICKSTART = {
+  steps: [
+    {
+      id: 'first_deploy',
+      done: true,
+      skipped: false,
+      href: '/apps',
+      optional: false,
+    },
+    {
+      id: 'open_app',
+      done: false,
+      skipped: false,
+      href: '/apps',
+      optional: false,
+    },
+  ],
+  done: 1,
+  total: 2,
+  next_step: 'open_app',
+  dismissed: false,
+}
+
 const ONBOARDING: MeOnboarding = {
   state: 'completed',
   current_step: '',
@@ -625,6 +648,8 @@ export function staticRead(data: ScenarioData, path: string): unknown {
       return LOCAL
     case '/api/v1/me/onboarding':
       return ONBOARDING
+    case '/api/v1/me/quickstart':
+      return QUICKSTART
     case '/api/v1/me/preferences/appearance':
       return APPEARANCE
     case '/api/v1/me/preferences/layout':

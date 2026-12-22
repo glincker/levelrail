@@ -3,7 +3,6 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
   ChevronDownGlassIcon,
-  CircleCheckGlassIcon,
   CircleXGlassIcon,
   CopyGlassIcon,
   CountdownGlassIcon,
@@ -21,6 +20,7 @@ import {
   useDecideApproval,
   type SignInApprovalRequest,
 } from '../../queries/signIn'
+import { DecisionExit, DecisionMark } from './SignInDecision'
 import { MatchDigits } from './MatchDigits'
 import { SignInRequestFacts } from './SignInRequestFacts'
 import { deviceTitle, useNow } from './signInRequestHooks'
@@ -113,10 +113,14 @@ export function SignInRequestCard({
   request,
   compact = false,
   gone = false,
+  onHold,
+  onDone,
 }: {
   request: SignInApprovalRequest
   compact?: boolean
   gone?: boolean
+  onHold?: (id: string) => void
+  onDone?: (id: string) => void
 }) {
   const { t } = useTranslation('signIn', { useSuspense: false })
   const decide = useDecideApproval()
@@ -132,12 +136,17 @@ export function SignInRequestCard({
   const left = secondsLeft(request.expires_at, now)
   const device = deviceTitle(request.user_agent, t)
 
+  // The refetch drops the request before our own decision resolves.
+  const goneState = decide.isPending ? null : error ? 'failed' : 'handled'
   const state: Outcome | null =
-    outcome ??
-    (gone ? (error ? 'failed' : 'handled') : left === 0 ? 'expired' : null)
+    outcome ?? (gone ? goneState : left === 0 ? 'expired' : null)
+  // In the banner a decision we made confirms itself and then leaves.
+  const decided = compact && outcome !== null
 
   const act = (approve: boolean) => {
     setError('')
+    // Keeps the banner mounted: the mutation callbacks die with the card.
+    onHold?.(request.id)
     decide.mutate(
       byPassword && approve
         ? { id: request.id, approve, password, code: totp }
@@ -149,12 +158,6 @@ export function SignInRequestCard({
       {
         onSuccess: () => {
           setOutcome(approve ? 'approved' : 'denied')
-          if (compact) {
-            toast.add({
-              title: approve ? t('requests.approved') : t('requests.denied'),
-              type: 'success',
-            })
-          }
         },
         onError: (err) => {
           if (err instanceof ApiError && GONE_STATUSES.has(err.status)) {
@@ -170,12 +173,12 @@ export function SignInRequestCard({
   }
 
   const body = (() => {
-    switch (state) {
+    switch (decided ? null : state) {
       case 'approved':
         return (
           <Result
             tone="success"
-            icon={<CircleCheckGlassIcon className="size-6 text-tone-success" />}
+            icon={<DecisionMark approved />}
             title={t('request.approvedTitle', { device })}
           >
             <p>{t('request.approvedBody')}</p>
@@ -300,16 +303,47 @@ export function SignInRequestCard({
     </header>
   )
 
-  return (
+  const confirmation = decided ? (
+    <>
+      {outcome === 'handled' ? (
+        <InfoGlassIcon aria-hidden="true" className="size-6 text-tone-info" />
+      ) : (
+        <DecisionMark approved={outcome === 'approved'} />
+      )}
+      <p className="font-semibold">
+        {outcome === 'approved'
+          ? t('request.confirmApproved')
+          : outcome === 'denied'
+            ? t('request.confirmDenied')
+            : t('request.handledTitle')}
+      </p>
+      {outcome === 'approved' ? (
+        <p className="text-xs text-muted-foreground">
+          {t('request.approvedTitle', { device })}
+        </p>
+      ) : outcome === 'denied' ? (
+        <Link to="/security" className="text-xs underline underline-offset-2">
+          {t('request.reviewSecurity')}
+        </Link>
+      ) : null}
+    </>
+  ) : null
+
+  const card = (
     <article
       aria-label={t('request.cardLabel', { device })}
       className={cn(
-        'rounded-xl bg-linear-to-b from-card to-muted/50 text-card-foreground shadow-card ring-1 ring-foreground/10',
+        'relative rounded-xl bg-linear-to-b from-card to-muted/50 text-card-foreground shadow-card ring-1 ring-foreground/10',
         compact ? 'space-y-2 p-2.5' : 'space-y-3 p-4',
       )}
     >
       {compact ? (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div
+          className={cn(
+            'flex flex-wrap items-center gap-x-4 gap-y-2',
+            decided && 'invisible',
+          )}
+        >
           {header}
           <SignInRequestFacts request={request} now={now} compact />
           {slim ? actions : null}
@@ -324,11 +358,13 @@ export function SignInRequestCard({
         ? null
         : (body ?? (
             <div
-              className={
+              className={cn(
                 compact
                   ? 'flex flex-wrap items-end gap-x-4 gap-y-2'
-                  : 'space-y-2.5'
-              }
+                  : 'space-y-2.5',
+                // Kept for its height, so the confirmation causes no jump.
+                decided && 'invisible',
+              )}
             >
               <p
                 className={cn(
@@ -431,6 +467,29 @@ export function SignInRequestCard({
             </div>
           ))}
       {compact ? null : <RequestDetails id={request.id} />}
+      {compact ? (
+        <div
+          role="status"
+          className={
+            decided
+              ? 'absolute inset-0 flex flex-wrap content-center items-center justify-center gap-x-3 px-3'
+              : 'sr-only'
+          }
+        >
+          {confirmation}
+        </div>
+      ) : null}
     </article>
+  )
+
+  if (!compact) return card
+  return (
+    <DecisionExit
+      decided={decided}
+      onDone={() => onDone?.(request.id)}
+      className="pt-3"
+    >
+      {card}
+    </DecisionExit>
   )
 }

@@ -1,3 +1,4 @@
+import { DialogFooter } from '@/components/ui/dialog'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
@@ -327,7 +328,7 @@ export function CpuDeployForm({
           {apiError}
         </p>
       ) : null}
-      <div className="sticky bottom-0 -mx-4 -mb-4 flex flex-wrap items-center justify-end gap-2 border-t border-border bg-popover px-4 py-3">
+      <DialogFooter>
         <Button type="button" variant="outline" onClick={onCancel}>
           {t('deploy.actions.cancel')}
         </Button>
@@ -336,7 +337,7 @@ export function CpuDeployForm({
             ? t('deploy.actions.deploying')
             : t('cpu.deploy.submit')}
         </Button>
-      </div>
+      </DialogFooter>
     </form>
   )
 }

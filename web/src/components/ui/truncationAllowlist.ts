@@ -257,7 +257,6 @@ export const TRUNCATION_ALLOWLIST: Record<
   'components/canvas/CanvasMobileList.tsx': { max: 2, reason: 'pending-wrap' },
   'components/canvas/CanvasPage.tsx': { max: 1, reason: 'revealable' },
   'components/canvas/TemplatePicker.tsx': { max: 2, reason: 'revealable' },
-  'components/canvasShell/CanvasShell.tsx': { max: 1, reason: 'revealable' },
   'components/canvasShell/DeployChangeChips.tsx': {
     max: 1,
     reason: 'pending-wrap',
@@ -406,12 +405,11 @@ export const TRUNCATION_ALLOWLIST: Record<
     max: 1,
     reason: 'revealable',
   },
+  'components/dashboard/DashboardRail.tsx': { max: 1, reason: 'revealable' },
   'components/dashboard/DashboardTabBar.tsx': {
     max: 1,
     reason: 'pending-wrap',
   },
-  'components/dashboard/NextSteps.tsx': { max: 3, reason: 'pending-wrap' },
-  'components/dashboard/QuickstartCard.tsx': { max: 1, reason: 'revealable' },
   'components/dashboard/RecentActivity.tsx': { max: 2, reason: 'revealable' },
   'components/dashboard/RecoveryCard.tsx': { max: 1, reason: 'revealable' },
   'components/dashboard/ReservedBreakdown.tsx': {
@@ -421,7 +419,6 @@ export const TRUNCATION_ALLOWLIST: Record<
   'components/dashboard/ResourcesSection.tsx': { max: 1, reason: 'revealable' },
   'components/dashboard/ScopeIndicator.tsx': { max: 1, reason: 'revealable' },
   'components/dashboard/SleepFleetCard.tsx': { max: 1, reason: 'pending-wrap' },
-  'components/dashboard/StatusStrip.tsx': { max: 1, reason: 'pending-wrap' },
   'components/dashboard/StorageUsageCard.tsx': {
     max: 2,
     reason: 'static-label',
@@ -429,10 +426,6 @@ export const TRUNCATION_ALLOWLIST: Record<
   'components/dashboard/UpdateCard.tsx': { max: 1, reason: 'revealable' },
   'components/dashboards/DashboardGrid.tsx': { max: 1, reason: 'revealable' },
   'components/dashboards/WidgetBody.tsx': { max: 4, reason: 'revealable' },
-  'components/dashboards/widgets/AttentionWidget.tsx': {
-    max: 1,
-    reason: 'revealable',
-  },
   'components/dashboards/widgets/ClusterWidgets.tsx': {
     max: 4,
     reason: 'pending-wrap',
@@ -847,10 +840,6 @@ export const TRUNCATION_ALLOWLIST: Record<
   },
   'components/projectGroups/ProjectGroupsDialog.tsx': {
     max: 2,
-    reason: 'revealable',
-  },
-  'components/projectWall/ProjectWallCard.tsx': {
-    max: 1,
     reason: 'revealable',
   },
   'components/projects/CloneProjectDialog.tsx': {

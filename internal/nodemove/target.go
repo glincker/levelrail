@@ -48,6 +48,7 @@ const (
 var pinnedPrefixes = []string{methodPrefix, pausedPrefix, stalePrefix, createdPrefix, keptPrefix, removedCopyPrefix, restoredMessage}
 
 func pinned(s store.NodeMoveStep) bool {
+	// ref: 06d4793bff43
 	return slices.ContainsFunc(pinnedPrefixes, func(p string) bool { return strings.HasPrefix(s.Message, p) })
 }
 
@@ -126,6 +127,16 @@ func (r *Runner) targetClear(ctx context.Context, m *store.NodeMove) error {
 }
 
 func (r *Runner) copyVolumes(ctx context.Context, m *store.NodeMove) bool {
+	if l, ok := r.exec.(LogicalExecutor); ok {
+		// Asked again because a move stored by an older version may carry a choice that is unsafe now.
+		method, err := l.Method(ctx, *m)
+		if err == nil && method != MethodVolumeCopy {
+			err = Permanent(errors.New("the data files cannot be copied between these nodes, start the move again"))
+		}
+		if err != nil {
+			return r.do(m, err, PhasePlace)
+		}
+	}
 	saveFirst, err := r.claimTarget(ctx, m)
 	if saveFirst {
 		return true

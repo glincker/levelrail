@@ -16,7 +16,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { cn } from '@/lib/utils'
 import { CreateResourceWizard } from './CreateResourceWizard'
+import { DockTip } from './dashboard/DockTip'
+
+// No inner borders, so the two halves meet on one hairline.
+const HALF = 'border-y-0 border-r-0 bg-clip-border focus-visible:z-10'
+const QUICK_START =
+  'h-10 gap-1.5 rounded-full px-3 hover:border-border hover:bg-foreground/8 active:bg-foreground/12 active:shadow-inner max-sm:hidden [&_svg]:transition-colors hover:[&_svg]:text-state-accent focus-visible:[&_svg]:text-state-accent'
 
 type Quick =
   | { kind: 'start' }
@@ -30,8 +37,15 @@ type Quick =
     }
   | { kind: 'database' }
 
+const QUICK_STARTS = ['git', 'template', 'compose'] as const
+
 /** NewAppMenu is the New app button plus a caret that jumps straight to a deploy source, skipping the picker step. */
-export function NewAppMenu() {
+export function NewAppMenu({
+  quickStarts = false,
+}: {
+  /** Also show the most used sources as buttons; phones keep them in the caret menu. */
+  quickStarts?: boolean
+}) {
   const { t } = useTranslation('dashboard')
   const [quick, setQuick] = useState<Quick | null>(null)
   const items = [
@@ -74,28 +88,41 @@ export function NewAppMenu() {
   return (
     <>
       <span className="inline-flex">
-        <Button
-          size="sm"
-          className="rounded-r-none"
-          onClick={() => {
-            setQuick({ kind: 'start' })
-          }}
-        >
-          <PlusGlassIcon size="1.4em" />
-          {t('newApp.label')}
-        </Button>
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button
-                size="sm"
-                aria-label={t('newApp.more')}
-                className="rounded-l-none border-l border-primary-foreground/20 px-1.5"
-              />
-            }
+        <DockTip label={t('newApp.label')}>
+          <Button
+            size="sm"
+            aria-haspopup="dialog"
+            className={cn(
+              HALF,
+              'rounded-r-none!',
+              quickStarts && 'h-10 pl-3.5 max-sm:h-10',
+            )}
+            onClick={() => {
+              setQuick({ kind: 'start' })
+            }}
           >
-            <ChevronDownGlassIcon size="1.4em" />
-          </DropdownMenuTrigger>
+            <PlusGlassIcon size="1.4em" />
+            {t('newApp.label')}
+          </Button>
+        </DockTip>
+        <DropdownMenu>
+          <DockTip label={t('newApp.more')}>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  size="sm"
+                  aria-label={t('newApp.more')}
+                  className={cn(
+                    HALF,
+                    'rounded-l-none! border-l-(--glinr-accent-ink)/35 px-2.5 aria-expanded:bg-(--glinr-accent-solid-active) motion-safe:[&_svg]:transition-transform aria-expanded:[&_svg]:rotate-180',
+                    quickStarts && 'h-10 max-sm:h-10',
+                  )}
+                />
+              }
+            >
+              <ChevronDownGlassIcon size="1.4em" />
+            </DropdownMenuTrigger>
+          </DockTip>
           <DropdownMenuContent className="w-60">
             {items.map((i) => (
               <DropdownMenuItem
@@ -116,6 +143,29 @@ export function NewAppMenu() {
           </DropdownMenuContent>
         </DropdownMenu>
       </span>
+      {quickStarts
+        ? QUICK_STARTS.map((key) => {
+            const item = items.find((i) => i.key === key)
+            if (!item) return null
+            return (
+              <DockTip key={key} label={item.title}>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  aria-haspopup="dialog"
+                  data-motion={key}
+                  className={QUICK_START}
+                  onClick={() => {
+                    setQuick(item.to)
+                  }}
+                >
+                  {item.icon}
+                  {t(`dock.${key}`)}
+                </Button>
+              </DockTip>
+            )
+          })
+        : null}
       {quick ? (
         <CreateResourceWizard
           key={JSON.stringify(quick)}

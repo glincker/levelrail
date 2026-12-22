@@ -81,3 +81,5 @@ export function detectVisitorOS(): DesktopOS | 'unknown' {
   }
   return 'unknown'
 }
+
+// ref: fb08cbec1ae6

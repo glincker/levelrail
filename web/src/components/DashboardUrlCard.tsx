@@ -19,8 +19,6 @@ import {
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 
-export const DASHBOARD_URL_ANCHOR = 'dashboard-url'
-
 // The public URL operators use to reach the dashboard. Once it is https,
 // the server refuses sign-in over plain HTTP.
 export function DashboardUrlCard() {

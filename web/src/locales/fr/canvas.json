@@ -324,19 +324,6 @@
       "more_one": "+{{count}} de plus",
       "more_many": "+{{count}} de plus",
       "more_other": "+{{count}} de plus"
-    },
-    "changes": {
-      "deploys_one": "{{count}} déploiement",
-      "deploys_other": "{{count}} déploiements",
-      "configs_one": "{{count}} changement de configuration",
-      "configs_other": "{{count}} changements de configuration",
-      "win": "en 24 h",
-      "none": "Aucun changement en 24 h",
-      "tip": "{{time}}, {{app}}, {{kind}}",
-      "strip": "Changements des dernières 24 heures",
-      "deploy": "déploiement",
-      "config": "changement de configuration",
-      "capped": "Seulement les {{count}} premières apps"
     }
   },
   "sheet": {
@@ -567,6 +554,63 @@
       "fixBackups": "Réparer les sauvegardes",
       "freeSpace": "Libérer de l’espace",
       "open": "Voir"
+    }
+  },
+  "board": {
+    "summary": {
+      "projects_one": "{{count}} projet",
+      "projects_other": "{{count}} projets",
+      "projects_many": "{{count}} projets",
+      "today_one": "{{shown}} déploiement aujourd'hui",
+      "today_other": "{{shown}} déploiements aujourd'hui",
+      "today_many": "{{shown}} déploiements aujourd'hui"
+    },
+    "chart_one": "{{count}} déploiements sur les {{days}} derniers jours, {{failed}} en échec",
+    "chart_other": "{{count}} déploiements sur les {{days}} derniers jours, {{failed}} en échec",
+    "chart_many": "{{count}} déploiements sur les {{days}} derniers jours, {{failed}} en échec",
+    "chartDay_one": "{{date}} : {{count}} déploiements, {{failed}} en échec",
+    "chartDay_other": "{{date}} : {{count}} déploiements, {{failed}} en échec",
+    "chartDay_many": "{{date}} : {{count}} déploiements, {{failed}} en échec",
+    "chartSummary_one": "{{count}} déploiement en {{days}} jours",
+    "chartSummary_other": "{{count}} déploiements en {{days}} jours",
+    "chartSummary_many": "{{count}} déploiements en {{days}} jours",
+    "openMap": "Ouvrir la carte",
+    "mapEmpty": "Pas encore d'applications",
+    "view": {
+      "label": "Personnaliser l'affichage",
+      "summary": "Ligne de résumé",
+      "maps": "Cartes des projets",
+      "unassigned": "Hors projet",
+      "newTile": "Tuile nouveau projet",
+      "activity": "Activité récente"
+    },
+    "unassigned": {
+      "title_one": "{{count}} ressource hors projet",
+      "title_other": "{{count}} ressources hors projet",
+      "title_many": "{{count}} ressources hors projet",
+      "more_one": "{{count}} de plus",
+      "more_other": "{{count}} de plus",
+      "more_many": "{{count}} de plus"
+    },
+    "tile": {
+      "text": "Regroupez une autre application et ses données",
+      "repo": "Déployer depuis un dépôt",
+      "template": "Partir d'un modèle"
+    },
+    "recent": {
+      "title": "Activité récente"
+    },
+    "status": {
+      "building": "Construction",
+      "queued": "En file",
+      "ready": "En ligne",
+      "failed": "Échec",
+      "canceled": "Annulé",
+      "held": "En attente",
+      "awaiting_approval": "En attente d'approbation",
+      "rolled_back": "Restauré",
+      "superseded": "Remplacé",
+      "refused": "Refusé"
     }
   }
 }

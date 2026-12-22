@@ -1,5 +1,4 @@
 import type { Tone } from '@/components/kit'
-import type { BrandIconName } from '../components/BrandIcon'
 import type { ActionSpec, SuggestionSpec } from './fleetSuggestions'
 import type { DeployAttempt } from '../types/deployAttempt'
 import { isOpen, type SetupGuide, type SetupGuideStepId } from './setupGuide'
@@ -131,34 +130,13 @@ export function buildNextSteps(input: {
   return out.slice(0, input.limit)
 }
 
-export interface DeployBrand {
-  name: BrandIconName
-  label: string
-}
-
-const REGISTRY_BRANDS: { prefix: string; brand: DeployBrand }[] = [
-  { prefix: 'ghcr.io/', brand: { name: 'github', label: 'GitHub' } },
-  {
-    prefix: 'registry.gitlab.com/',
-    brand: { name: 'gitlab', label: 'GitLab' },
-  },
-]
-
-const ENGINE_BRAND: DeployBrand = { name: 'docker', label: 'Docker' }
-
-/** deployBrand picks the provider mark a registry host implies, else the container engine. */
-export function deployBrand(image: string): DeployBrand {
-  const hit = REGISTRY_BRANDS.find((r) => image.startsWith(r.prefix))
-  return hit ? hit.brand : ENGINE_BRAND
-}
-
 export interface DeployRow {
   id: string
   app: string
   at: string
   status: DeployAttempt['status']
   detail: string
-  brand: DeployBrand
+  image: string
 }
 
 /** deployRows flattens per-app attempts into the newest-first rows the dashboard timeline shows. */
@@ -177,7 +155,7 @@ export function deployRows(
         at: a.finished_at ?? a.started_at,
         status: a.status,
         detail: detail || (a.source ?? ''),
-        brand: deployBrand(a.image),
+        image: a.image,
       })
     }
   }

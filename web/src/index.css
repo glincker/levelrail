@@ -8,10 +8,10 @@
 @import './styles/glinr-theme.css';
 @import './styles/glinr-utilities.css';
 @import './styles/look.css';
-@import './styles/orbitMotion.css';
-@import './styles/unfold.css';
 @import './styles/scrollbar.css';
-@import './styles/select.css';
+/* Test-only class names must not reach the shipped sheet. */
+@source not './**/*.test.{ts,tsx}';
+@source not './test';
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant look-glass (html:not([data-look='restrained']) &);
@@ -357,95 +357,6 @@ body {
   --color-tone-accent-solid: var(--tone-accent-solid);
   --shadow-raised: var(--elev-1);
   --shadow-floating: var(--elev-2);
-}
-
-@keyframes kit-shimmer {
-  from {
-    background-position: 200% 0;
-  }
-  to {
-    background-position: -200% 0;
-  }
-}
-
-@keyframes kit-pulse-ring {
-  0% {
-    transform: scale(1);
-    opacity: 0.55;
-  }
-  100% {
-    transform: scale(2.6);
-    opacity: 0;
-  }
-}
-
-@keyframes kit-enter {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes kit-exit {
-  from {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-}
-
-.kit-shimmer {
-  background-image: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in oklch, var(--foreground) 7%, transparent) 50%,
-    transparent 100%
-  );
-  background-size: 200% 100%;
-  animation: kit-shimmer 1.6s linear infinite;
-}
-
-@keyframes status-ping {
-  from {
-    transform: scale(1);
-    opacity: 0.55;
-  }
-  to {
-    transform: scale(2.4);
-    opacity: 0;
-  }
-}
-.status-ping {
-  animation: status-ping var(--glinr-dur-ping) var(--glinr-ease-out) infinite;
-}
-.kit-pulse-ring {
-  animation: kit-pulse-ring 1.8s var(--motion-ease) infinite;
-}
-.kit-enter {
-  animation: kit-enter var(--motion-slow) var(--motion-ease) both;
-}
-.kit-exit {
-  animation: kit-exit var(--motion-base) var(--motion-ease) both;
-}
-@keyframes kit-tile-enter {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-.kit-tile-enter {
-  animation: kit-tile-enter var(--motion-base) var(--motion-ease) both;
 }
 
 /* data-motion: 'on' forces reduced motion, 'off' opts out of the system preference. */

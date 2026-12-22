@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils'
+import '@/styles/select.css'
 
 // Opaque tokens and an explicit color-scheme keep the native option list
 // readable in dark mode, where a transparent select shows a white list.

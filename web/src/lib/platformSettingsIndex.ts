@@ -1,6 +1,6 @@
 // Single typed index of every platform setting. The overview search, the
 // command palette and the card anchors all read from here so they cannot drift.
-import { DASHBOARD_URL_ANCHOR } from '../components/DashboardUrlCard'
+import { DASHBOARD_URL_ANCHOR } from '../queries/dashboardUrl'
 import type platformEn from '../locales/en/platformSettings.json'
 
 export type PlatformSettingId = keyof (typeof platformEn)['index']

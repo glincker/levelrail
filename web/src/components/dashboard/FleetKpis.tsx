@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query'
 import {
   ActivityGlassIcon,
   CpuGlassIcon,
-  PackageGlassIcon,
   RocketGlassIcon,
   ServerGlassIcon,
   TriangleAlertGlassIcon,
@@ -17,7 +16,6 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { pollMs } from '@/lib/pollTier'
 import type { AppListEntry } from '../../types/appDetail'
-import type { AppsSummary } from '../../queries/appPages'
 import { ERROR_RATE_MIN_REQUESTS, errorTone } from '../../lib/fleetThresholds'
 import {
   deploysPerHour,
@@ -117,13 +115,7 @@ function Kpi({
 }
 
 /** FleetKpis is the one-row KPI strip: label and number share a line, trends come from data already queried. */
-export function FleetKpis({
-  summary,
-  sample,
-}: {
-  summary: AppsSummary
-  sample: AppListEntry[]
-}) {
+export function FleetKpis({ sample }: { sample: AppListEntry[] }) {
   const navigate = useNavigate()
   const { t: tr } = useTranslation('dashboard')
   const now = useMinuteNow()
@@ -153,15 +145,8 @@ export function FleetKpis({
       <div
         role="group"
         aria-label={tr('widgets.fleet')}
-        className="grid grid-cols-2 gap-2 @2xl:grid-cols-3 @5xl:grid-cols-5 [&>:last-child:nth-child(odd)]:col-span-2 @2xl:[&>:last-child:nth-child(odd)]:col-span-1"
+        className="grid grid-cols-2 gap-2 @3xl:grid-cols-4 [&>:last-child:nth-child(odd)]:col-span-2 @3xl:[&>:last-child:nth-child(odd)]:col-span-1"
       >
-        <Kpi
-          label={tr('tiles.appsRunning')}
-          icon={<PackageGlassIcon />}
-          value={`${summary.running} / ${summary.total}`}
-          tone={summary.failing > 0 ? 'danger' : 'success'}
-          action={{ run: go('/apps') }}
-        />
         <Kpi
           label={tr('tiles.requests')}
           icon={<ActivityGlassIcon />}

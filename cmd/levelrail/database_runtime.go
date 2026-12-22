@@ -1,6 +1,4 @@
-// Package dbnode routes container and volume calls for a managed database to
-// the node that database lives on, resolved on every call so a moved one follows.
-package dbnode
+package main
 
 import (
 	"context"
@@ -16,33 +14,34 @@ import (
 	"github.com/glincker/levelrail/internal/store"
 )
 
-// ErrRemoteUnsupported marks an operation that only works on the control plane node.
-var ErrRemoteUnsupported = errors.New("not supported for a database on another node yet")
+// errDBRemoteUnsupported marks an operation that only works on the control plane node.
+var errDBRemoteUnsupported = errors.New("not supported for a database on another node yet")
 
-// Databases lists the desired databases and their node placement.
-type Databases interface {
+// databaseLister lists the desired databases and their node placement.
+type databaseLister interface {
 	ListDesiredDatabases(ctx context.Context) ([]store.DesiredDatabase, error)
 }
 
-// Runtime is a docker.Runtime that sends each database's calls to its own node.
+// dbRuntime is a docker.Runtime that sends each database's calls to its own node.
 // Anything that is not a database container or volume stays local.
-type Runtime struct {
+type dbRuntime struct {
 	docker.Runtime
-	databases Databases
+	databases databaseLister
 	resolve   func(nodeID string) (docker.Runtime, error)
 	localOnly string
 	// ids remembers where a container ID was seen, since later calls carry no name.
 	ids sync.Map
 }
 
-// New routes through resolve, which answers for any node ID.
-func New(local docker.Runtime, databases Databases, resolve func(nodeID string) (docker.Runtime, error)) *Runtime {
-	return &Runtime{Runtime: local, databases: databases, resolve: resolve}
+// newDBRuntime routes through resolve, which answers for any node ID.
+func newDBRuntime(local docker.Runtime, databases databaseLister, resolve func(nodeID string) (docker.Runtime, error)) *dbRuntime {
+	// ref: d5d2d9cc7ef6
+	return &dbRuntime{Runtime: local, databases: databases, resolve: resolve}
 }
 
-// LocalOnly refuses databases on other nodes, naming the operation in the error.
-func LocalOnly(local docker.Runtime, databases Databases, resolve func(nodeID string) (docker.Runtime, error), operation string) *Runtime {
-	r := New(local, databases, resolve)
+// newLocalOnlyDBRuntime refuses databases on other nodes, naming the operation in the error.
+func newLocalOnlyDBRuntime(local docker.Runtime, databases databaseLister, resolve func(nodeID string) (docker.Runtime, error), operation string) *dbRuntime {
+	r := newDBRuntime(local, databases, resolve)
 	r.localOnly = operation
 	return r
 }
@@ -67,7 +66,7 @@ func volumeOf(ref, db string) bool {
 }
 
 // lookup returns the runtime for ref, or nil when ref is local.
-func (r *Runtime) lookup(ctx context.Context, ref string, match func(ref, db string) bool) (docker.Runtime, error) {
+func (r *dbRuntime) lookup(ctx context.Context, ref string, match func(ref, db string) bool) (docker.Runtime, error) {
 	if !strings.HasPrefix(ref, "db-") {
 		return nil, nil
 	}
@@ -90,7 +89,7 @@ func (r *Runtime) lookup(ctx context.Context, ref string, match func(ref, db str
 			return nil, nil
 		}
 		if r.localOnly != "" {
-			return nil, fmt.Errorf("database %q is on node %q: %s is %w", d.Name, d.NodeID, r.localOnly, ErrRemoteUnsupported)
+			return nil, fmt.Errorf("database %q is on node %q: %s is %w", d.Name, d.NodeID, r.localOnly, errDBRemoteUnsupported)
 		}
 		return rt, nil
 	}
@@ -98,7 +97,7 @@ func (r *Runtime) lookup(ctx context.Context, ref string, match func(ref, db str
 }
 
 // container picks the runtime for a container name or a previously seen ID.
-func (r *Runtime) container(ctx context.Context, ref string) (docker.Runtime, error) {
+func (r *dbRuntime) container(ctx context.Context, ref string) (docker.Runtime, error) {
 	if rt, ok := r.ids.Load(ref); ok {
 		return rt.(docker.Runtime), nil
 	}
@@ -109,7 +108,7 @@ func (r *Runtime) container(ctx context.Context, ref string) (docker.Runtime, er
 	return r.Runtime, nil
 }
 
-func (r *Runtime) volume(ctx context.Context, name string) (docker.Runtime, error) {
+func (r *dbRuntime) volume(ctx context.Context, name string) (docker.Runtime, error) {
 	rt, err := r.lookup(ctx, name, volumeOf)
 	if err != nil || rt != nil {
 		return rt, err
@@ -117,14 +116,14 @@ func (r *Runtime) volume(ctx context.Context, name string) (docker.Runtime, erro
 	return r.Runtime, nil
 }
 
-func (r *Runtime) remember(id string, rt docker.Runtime) {
+func (r *dbRuntime) remember(id string, rt docker.Runtime) {
 	if id != "" && rt != r.Runtime {
 		r.ids.Store(id, rt)
 	}
 }
 
 // InspectByName implements docker.Runtime.
-func (r *Runtime) InspectByName(ctx context.Context, name string) (*docker.ContainerState, error) {
+func (r *dbRuntime) InspectByName(ctx context.Context, name string) (*docker.ContainerState, error) {
 	rt, err := r.container(ctx, name)
 	if err != nil {
 		return nil, err
@@ -137,7 +136,7 @@ func (r *Runtime) InspectByName(ctx context.Context, name string) (*docker.Conta
 }
 
 // Create places a helper beside the database whose volume it mounts.
-func (r *Runtime) Create(ctx context.Context, spec docker.ContainerSpec) (string, error) {
+func (r *dbRuntime) Create(ctx context.Context, spec docker.ContainerSpec) (string, error) {
 	var target docker.Runtime
 	for _, v := range spec.Volumes {
 		rt, err := r.lookup(ctx, v.Name, volumeOf)
@@ -164,7 +163,7 @@ func (r *Runtime) Create(ctx context.Context, spec docker.ContainerSpec) (string
 }
 
 // Start implements docker.Runtime.
-func (r *Runtime) Start(ctx context.Context, id string) error {
+func (r *dbRuntime) Start(ctx context.Context, id string) error {
 	rt, err := r.container(ctx, id)
 	if err != nil {
 		return err
@@ -173,7 +172,7 @@ func (r *Runtime) Start(ctx context.Context, id string) error {
 }
 
 // Stop implements docker.Runtime.
-func (r *Runtime) Stop(ctx context.Context, id string, timeout time.Duration) error {
+func (r *dbRuntime) Stop(ctx context.Context, id string, timeout time.Duration) error {
 	rt, err := r.container(ctx, id)
 	if err != nil {
 		return err
@@ -182,7 +181,7 @@ func (r *Runtime) Stop(ctx context.Context, id string, timeout time.Duration) er
 }
 
 // Remove implements docker.Runtime.
-func (r *Runtime) Remove(ctx context.Context, id string, force bool) error {
+func (r *dbRuntime) Remove(ctx context.Context, id string, force bool) error {
 	rt, err := r.container(ctx, id)
 	if err != nil {
 		return err
@@ -195,7 +194,7 @@ func (r *Runtime) Remove(ctx context.Context, id string, force bool) error {
 }
 
 // Exec implements docker.Runtime.
-func (r *Runtime) Exec(ctx context.Context, ref string, cmd []string) (io.ReadCloser, error) {
+func (r *dbRuntime) Exec(ctx context.Context, ref string, cmd []string) (io.ReadCloser, error) {
 	rt, err := r.container(ctx, ref)
 	if err != nil {
 		return nil, err
@@ -204,7 +203,7 @@ func (r *Runtime) Exec(ctx context.Context, ref string, cmd []string) (io.ReadCl
 }
 
 // ExecWithInput implements docker.Runtime.
-func (r *Runtime) ExecWithInput(ctx context.Context, ref string, cmd []string, stdin io.Reader) (io.ReadCloser, error) {
+func (r *dbRuntime) ExecWithInput(ctx context.Context, ref string, cmd []string, stdin io.Reader) (io.ReadCloser, error) {
 	rt, err := r.container(ctx, ref)
 	if err != nil {
 		return nil, err
@@ -213,7 +212,7 @@ func (r *Runtime) ExecWithInput(ctx context.Context, ref string, cmd []string, s
 }
 
 // EnsureVolume implements docker.Runtime.
-func (r *Runtime) EnsureVolume(ctx context.Context, name string) error {
+func (r *dbRuntime) EnsureVolume(ctx context.Context, name string) error {
 	rt, err := r.volume(ctx, name)
 	if err != nil {
 		return err
@@ -222,27 +221,27 @@ func (r *Runtime) EnsureVolume(ctx context.Context, name string) error {
 }
 
 // RemoveVolume removes a volume on the node that holds it.
-func (r *Runtime) RemoveVolume(ctx context.Context, name string) error {
+func (r *dbRuntime) RemoveVolume(ctx context.Context, name string) error {
 	rt, err := r.volume(ctx, name)
 	if err != nil {
 		return err
 	}
 	v, ok := rt.(volumeRemover)
 	if !ok {
-		return fmt.Errorf("remove volume %q: %w", name, ErrRemoteUnsupported)
+		return fmt.Errorf("remove volume %q: %w", name, errDBRemoteUnsupported)
 	}
 	return v.RemoveVolume(ctx, name)
 }
 
 // VolumeExists checks the node that holds the volume.
-func (r *Runtime) VolumeExists(ctx context.Context, name string) (bool, error) {
+func (r *dbRuntime) VolumeExists(ctx context.Context, name string) (bool, error) {
 	rt, err := r.volume(ctx, name)
 	if err != nil {
 		return false, err
 	}
 	v, ok := rt.(volumeChecker)
 	if !ok {
-		return false, fmt.Errorf("this restore needs to check volume %q, which is %w", name, ErrRemoteUnsupported)
+		return false, fmt.Errorf("this restore needs to check volume %q, which is %w", name, errDBRemoteUnsupported)
 	}
 	return v.VolumeExists(ctx, name)
 }

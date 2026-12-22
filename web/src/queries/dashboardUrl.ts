@@ -7,6 +7,8 @@ import {
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
 
+export const DASHBOARD_URL_ANCHOR = 'dashboard-url'
+
 export interface DashboardUrlSetting {
   dashboard_url: string
 }

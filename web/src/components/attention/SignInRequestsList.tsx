@@ -11,15 +11,20 @@ import {
   type SignInCodeRequest,
 } from '../../queries/signIn'
 import { formatDateTime } from '@/lib/formatDate'
+import { cn } from '@/lib/utils'
 
 export function SignInRequestsList({
   codes,
   approvals,
   compact = false,
+  onHold,
+  onRelease,
 }: {
   codes: SignInCodeRequest[]
   approvals: SignInApprovalRequest[]
   compact?: boolean
+  onHold?: (id: string) => void
+  onRelease?: (id: string) => void
 }) {
   const { t } = useTranslation('signIn', { useSuspense: false })
   // Decided requests leave the server list; keep them so the result stays visible.
@@ -31,11 +36,16 @@ export function SignInRequestsList({
     }))
   }
   const live = new Set(approvals.map((a) => a.id))
+  const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set())
   const shown = [
     ...approvals,
     ...Object.values(seen).filter((a) => !live.has(a.id)),
-  ]
-  if (codes.length === 0 && shown.length === 0) {
+  ].filter((a) => !dismissed.has(a.id))
+  const dismiss = (id: string) => {
+    setDismissed((s) => new Set(s).add(id))
+    onRelease?.(id)
+  }
+  if (!compact && codes.length === 0 && shown.length === 0) {
     return (
       <EmptyState
         compact
@@ -45,9 +55,9 @@ export function SignInRequestsList({
     )
   }
   return (
-    <ul className="space-y-3">
+    <ul className={compact ? undefined : 'space-y-3'}>
       {codes.map((c) => (
-        <CodeRow key={c.id} request={c} />
+        <CodeRow key={c.id} request={c} compact={compact} />
       ))}
       {shown.map((a) => (
         <li key={a.id}>
@@ -55,6 +65,8 @@ export function SignInRequestsList({
             request={a}
             compact={compact}
             gone={!live.has(a.id)}
+            onHold={onHold}
+            onDone={dismiss}
           />
         </li>
       ))}
@@ -86,11 +98,22 @@ function RequestContext({
   )
 }
 
-function CodeRow({ request }: { request: SignInCodeRequest }) {
+function CodeRow({
+  request,
+  compact,
+}: {
+  request: SignInCodeRequest
+  compact: boolean
+}) {
   const { t } = useTranslation('signIn', { useSuspense: false })
   const [code, setCode] = useState<string | null>(null)
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-2">
+    <li
+      className={cn(
+        'flex flex-wrap items-center gap-x-4 gap-y-2',
+        compact && 'pt-3',
+      )}
+    >
       <KeyGlassIcon aria-hidden="true" className="size-6 shrink-0" />
       <div className="min-w-0 flex-1">
         <p className="font-medium">{t('requests.codeTitle')}</p>

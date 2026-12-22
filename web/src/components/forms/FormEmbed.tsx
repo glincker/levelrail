@@ -6,7 +6,7 @@ import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { DASHBOARD_URL_ANCHOR } from '../DashboardUrlCard'
+import { DASHBOARD_URL_ANCHOR } from '../../queries/dashboardUrl'
 import type { AppForm } from '../../queries/forms'
 import { buildFetch, buildHtml, type FormSchema } from '../../lib/formSnippet'
 
