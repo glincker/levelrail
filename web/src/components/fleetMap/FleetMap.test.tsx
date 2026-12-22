@@ -5,7 +5,17 @@ import { renderWithQueryI18n } from '../../test/renderWithQuery'
 import { FleetMap } from './FleetMap'
 
 vi.mock('@tanstack/react-router', () => ({
-  Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
+  Link: ({
+    children,
+    'aria-label': label,
+  }: {
+    children: React.ReactNode
+    'aria-label'?: string
+  }) => (
+    <a href="/" aria-label={label}>
+      {children}
+    </a>
+  ),
   useRouter: () => null,
 }))
 
@@ -34,6 +44,17 @@ function respond(url: string): unknown {
     return [
       { id: 'p1', name: 'shop' },
       { id: 'p2', name: 'blog' },
+    ]
+  if (url.endsWith('/incidents'))
+    return [
+      {
+        id: 'inc-1',
+        title: 'web down',
+        source: 'alert',
+        source_ref: 'rule:r1|web',
+        internal_state: 'triggered',
+        starts_at: '2026-01-01T00:00:00Z',
+      },
     ]
   if (url.includes('/databases')) return [row('orders', 'p1', 'alpha')]
   if (url.includes('/apps'))
@@ -66,8 +87,12 @@ describe('FleetMap', () => {
 
     for (const name of ['alpha', 'beta', 'gamma'])
       expect(await screen.findAllByRole('article', { name })).toHaveLength(1)
+    expect(
+      await screen.findByRole('link', { name: /open incident on web/ }),
+    ).toBeDefined()
+    // The marked app is named twice: on its row and on the incident chip.
     for (const name of ['orders', 'web', 'posts'])
-      expect(screen.getAllByText(name)).toHaveLength(1)
+      expect(screen.getAllByText(name)).toHaveLength(name === 'web' ? 2 : 1)
 
     fireEvent.click(await screen.findByRole('button', { name: /^blog/ }))
     expect(screen.queryByText('orders')).toBeNull()

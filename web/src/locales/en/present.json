@@ -1,0 +1,24 @@
+{
+  "button": "Present",
+  "setup": {
+    "title": "Present dashboards",
+    "description": "Full screen, rotating through the tabs you pick. Press Escape to leave.",
+    "tabs": "Tabs to show",
+    "interval": "Change every",
+    "seconds": "{{seconds}} seconds",
+    "pickOne": "Pick at least one tab.",
+    "cancel": "Cancel",
+    "start": "Start presenting"
+  },
+  "stage": {
+    "position": "{{current}} of {{total}}",
+    "rotating": "changes every {{seconds}} seconds",
+    "paused": "paused",
+    "reducedMotion": "rotation off (reduced motion)",
+    "pause": "Pause",
+    "previous": "Previous tab",
+    "next": "Next tab",
+    "exit": "Exit",
+    "empty": "This dashboard has no widgets."
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "variables": {
+    "search": "Поиск переменных и проектов",
+    "gapsOnly": "Только пробелы",
+    "gaps_one": "{{count}} пробел",
+    "gaps_few": "{{count}} пробела",
+    "gaps_many": "{{count}} пробелов",
+    "gaps_other": "{{count}} пробелов",
+    "unavailable": "Недоступно",
+    "noMatch": "Ничего не найдено.",
+    "linkTo": "Ссылка на {{key}}",
+    "secret": "Секрет",
+    "fromOrg": "Организация",
+    "fromProject": "Проект",
+    "missing": "{{env}}: нет",
+    "set": "{{env}}: задана",
+    "inherited": "{{env}}: унаследована",
+    "addTo": "Добавить {{key}} в {{env}}",
+    "value": "Значение {{key}} в {{env}}",
+    "save": "Сохранить",
+    "saving": "Сохранение",
+    "cancel": "Отмена"
+  },
+  "sources": {
+    "search": "Поиск провайдеров",
+    "attentionOnly": "Требуют внимания",
+    "attention_one": "{{count}} требует внимания",
+    "attention_few": "{{count}} требуют внимания",
+    "attention_many": "{{count}} требуют внимания",
+    "attention_other": "{{count}} требуют внимания",
+    "noMatch": "Ничего не найдено.",
+    "connect": "Подключить",
+    "reconnect": "Переподключить"
+  }
+}

@@ -14,6 +14,25 @@ For a continuous copy of the whole audit log to a SIEM, syslog server or bucket,
 
 Every successful change made through the API becomes one event, named `<resource>.<verb>`, for example `apps.create`, `apps.delete`, `apps.deploy`, `users.update`. Failed requests and read requests produce no event. A subscription can list exact types, a family such as `apps.*`, or nothing to receive every event.
 
+## Moves and drains
+
+Node moves and drains run in the background, so they send their own events when they start and end, whether a person, a drain or a failure policy began them. Each is sent once per move or drain.
+
+| Type | Sent when |
+| --- | --- |
+| `moves.started` | A move is recorded |
+| `moves.finished` | A move ends; `status` is `succeeded` or `failed` |
+| `moves.rolled_back` | A move failed and the resource went back to its source |
+| `moves.canceled` | A canceled move gave the resource back to its source |
+| `drains.started` | A node drain begins |
+| `drains.finished` | A drain ends; `status` is `succeeded`, `partial` or `failed` |
+
+`data` for a move holds `move_id`, `kind`, `resource`, `from_node_id`, `to_node_id`, `drain_id`, `stateful` and `status`. A drain holds `drain_id`, `node_id`, `target_node_id`, `status` and `blocked`, the number of resources it could not move. Error texts are not included: read them with the API.
+
+The live change stream (`GET /api/v1/events/changes`) carries the same types to callers who may read the resource.
+
+A control plane that stops between saving a state and queuing its event does not send that event.
+
 ## Add a webhook
 
 From **Settings, Event webhooks** in the dashboard, or:

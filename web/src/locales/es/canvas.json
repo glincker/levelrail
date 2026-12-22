@@ -617,6 +617,26 @@
       "trigger": "Reanudar",
       "title": "¿Reanudar asignaciones en {{name}}?",
       "preview": "Apps y bases de datos aquí: {{total}}. Se podrán colocar otras nuevas. No se devuelve nada."
+    },
+    "many": {
+      "select": "Seleccionar {{name}} para mover juntos",
+      "selected": "Seleccionados: {{total}}",
+      "move": "Mover juntos",
+      "clear": "Quitar selección",
+      "view": "Ver el traslado en grupo",
+      "title": "Mover varios a la vez",
+      "subtitle": "Las bases de datos se mueven primero, de una en una. El primer rechazo detiene el resto.",
+      "target": "Mover a",
+      "already": "Ya está allí",
+      "blocked": "No se moverá: uno anterior fue rechazado.",
+      "queued": "Esperando su turno",
+      "moving": "Moviendo...",
+      "moved": "Movido",
+      "stopped": "Detenido aquí: {{reason}}",
+      "cancelled": "Cancelado, el resto no se inició.",
+      "notMoved": "No se movió",
+      "start": "Mover {{total}}",
+      "keepOpen": "Puedes cerrar esta ventana. Si sales de la vista de servidores, los que esperan no se iniciarán."
     }
   },
   "board": {

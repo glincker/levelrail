@@ -437,5 +437,9 @@
     "queueRestart": "Reiniciar (entra no rascunho para revisão)",
     "queueRedeploy": "Reimplantar (entra no rascunho para revisão)",
     "queued": "{{action}}: na fila do rascunho"
+  },
+  "incident": {
+    "open_one": "{{count}} incidente aberto em {{name}}, abrir incidente",
+    "open_other": "{{count}} incidentes abertos em {{name}}, abrir o mais recente"
   }
 }

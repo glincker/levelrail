@@ -27,6 +27,7 @@
       "top_apps": "Топ приложений",
       "deploy_activity": "Активность деплоев",
       "fleet_capacity": "Ресурсы парка",
+      "fleet_map": "Карта парка",
       "attention": "Требует внимания",
       "cluster_health": "Cluster health",
       "cluster_nodes": "Cluster nodes",
@@ -204,6 +205,15 @@
     "exportFailed": "Could not export the dashboard"
   },
   "fleet": {
+    "map": {
+      "online": "Серверы в сети: {{online}} из {{total}}",
+      "workloads": "Приложения и базы данных: {{total}}",
+      "more": "Ещё серверов: {{total}}",
+      "open": "Открыть карту парка",
+      "empty": "Пока нет серверов.",
+      "noAccess": "Ваша роль не позволяет видеть серверы.",
+      "server": "Сервер {{index}}"
+    },
     "loadFailed": "Не удалось загрузить эти данные.",
     "health": {
       "empty": "Приложений пока нет.",

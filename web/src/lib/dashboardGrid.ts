@@ -21,6 +21,7 @@ export const WIDGET_TYPES: WidgetType[] = [
   'top_apps',
   'deploy_activity',
   'fleet_capacity',
+  'fleet_map',
   'attention',
   'cluster_health',
   'cluster_nodes',

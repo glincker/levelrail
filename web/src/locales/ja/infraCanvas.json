@@ -431,5 +431,9 @@
     "queueRestart": "再起動(レビュー用に下書きへ追加)",
     "queueRedeploy": "再デプロイ(レビュー用に下書きへ追加)",
     "queued": "{{action}}: 下書きに追加済み"
+  },
+  "incident": {
+    "open_one": "{{name}} に未解決のインシデント {{count}} 件、インシデントを開く",
+    "open_other": "{{name}} に未解決のインシデント {{count}} 件、インシデントを開く"
   }
 }

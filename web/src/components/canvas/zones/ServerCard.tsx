@@ -79,6 +79,8 @@ export function ServerCard({
   moves,
   onDrag,
   onDismissMove,
+  selected,
+  onSelect,
 }: {
   server: ZoneServer
   // Just added from this map: highlighted and scrolled into view.
@@ -98,6 +100,9 @@ export function ServerCard({
   moves: Record<string, string>
   onDrag: (workload: ZoneWorkload | null) => void
   onDismissMove: (key: string) => void
+  // `kind:name` keys picked to move together; no checkboxes without onSelect.
+  selected?: ReadonlySet<string>
+  onSelect?: (key: string, on: boolean) => void
 }) {
   const t = useUntypedNamespaceT('canvas')
   const [over, setOver] = useState(false)
@@ -256,8 +261,18 @@ export function ServerCard({
                 className={cn(
                   'flex min-h-10 flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-border bg-muted/40 py-0.5 pr-1 pl-2.5 shadow-sm',
                   movable && 'cursor-grab active:cursor-grabbing',
+                  selected?.has(key) && 'border-ring bg-accent',
                 )}
               >
+                {movable && onSelect ? (
+                  <input
+                    type="checkbox"
+                    className="size-4 shrink-0 accent-primary focus-visible:ring-2 focus-visible:ring-ring"
+                    aria-label={t('zones.many.select', { name: w.name })}
+                    checked={selected?.has(key) ?? false}
+                    onChange={(e) => onSelect(key, e.target.checked)}
+                  />
+                ) : null}
                 {w.brand ? (
                   <BrandIcon
                     name={w.brand}

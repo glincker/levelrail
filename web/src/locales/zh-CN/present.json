@@ -1,0 +1,24 @@
+{
+  "button": "演示",
+  "setup": {
+    "title": "演示仪表板",
+    "description": "全屏显示并轮换所选标签页。按 Escape 退出。",
+    "tabs": "要显示的标签页",
+    "interval": "切换间隔",
+    "seconds": "{{seconds}} 秒",
+    "pickOne": "请至少选择一个标签页。",
+    "cancel": "取消",
+    "start": "开始演示"
+  },
+  "stage": {
+    "position": "{{current}}/{{total}}",
+    "rotating": "每 {{seconds}} 秒切换",
+    "paused": "已暂停",
+    "reducedMotion": "已关闭轮换（减弱动态效果）",
+    "pause": "暂停",
+    "previous": "上一个标签页",
+    "next": "下一个标签页",
+    "exit": "退出",
+    "empty": "此仪表板没有组件。"
+  }
+}

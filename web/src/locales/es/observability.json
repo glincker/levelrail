@@ -78,6 +78,11 @@
       "description": "Se activa mientras los correos salientes sigan fallando al enviarse.",
       "action": "Revisa la configuración del proveedor de correo y los errores de entrega recientes, y envía un correo de prueba."
     },
+    "mesh_link_down": {
+      "label": "Enlace privado caído",
+      "description": "Se activa cuando el enlace privado entre dos servidores sigue caído.",
+      "action": "Compruebe que UDP 51820 esté abierto entre los dos servidores y abra Red para ver qué enlace está caído."
+    },
     "ups_on_battery": {
       "label": "SAI en batería",
       "description": "Se activa mientras el SAI indica que funciona con batería.",

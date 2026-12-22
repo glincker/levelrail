@@ -614,6 +614,26 @@
       "trigger": "Fortsetzen",
       "title": "Platzierungen auf {{name}} fortsetzen?",
       "preview": "Apps und Datenbanken hier: {{total}}. Neue können wieder platziert werden. Nichts wird zurückverschoben."
+    },
+    "many": {
+      "select": "{{name}} zum gemeinsamen Verschieben auswählen",
+      "selected": "Ausgewählt: {{total}}",
+      "move": "Zusammen verschieben",
+      "clear": "Auswahl aufheben",
+      "view": "Gruppenverschiebung ansehen",
+      "title": "Mehrere auf einmal verschieben",
+      "subtitle": "Datenbanken werden zuerst verschoben, eine nach der anderen. Die erste Ablehnung stoppt den Rest.",
+      "target": "Verschieben nach",
+      "already": "Bereits dort",
+      "blocked": "Wird nicht verschoben: ein früherer Eintrag wurde abgelehnt.",
+      "queued": "Wartet, bis es dran ist",
+      "moving": "Wird verschoben...",
+      "moved": "Verschoben",
+      "stopped": "Hier angehalten: {{reason}}",
+      "cancelled": "Abgebrochen, der Rest wurde nicht gestartet.",
+      "notMoved": "Nicht verschoben",
+      "start": "{{total}} verschieben",
+      "keepOpen": "Du kannst dieses Fenster schließen. Wenn du die Serveransicht verlässt, werden die wartenden nicht mehr gestartet."
     }
   },
   "board": {

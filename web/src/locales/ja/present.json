@@ -1,0 +1,24 @@
+{
+  "button": "プレゼン表示",
+  "setup": {
+    "title": "ダッシュボードをプレゼン表示",
+    "description": "全画面で、選んだタブを順に切り替えます。Escape で終了します。",
+    "tabs": "表示するタブ",
+    "interval": "切り替え間隔",
+    "seconds": "{{seconds}} 秒",
+    "pickOne": "タブを 1 つ以上選んでください。",
+    "cancel": "キャンセル",
+    "start": "表示を開始"
+  },
+  "stage": {
+    "position": "{{current}} / {{total}}",
+    "rotating": "{{seconds}} 秒ごとに切り替え",
+    "paused": "一時停止中",
+    "reducedMotion": "自動切り替えオフ（視差効果を減らす設定）",
+    "pause": "一時停止",
+    "previous": "前のタブ",
+    "next": "次のタブ",
+    "exit": "終了",
+    "empty": "このダッシュボードにはウィジェットがありません。"
+  }
+}

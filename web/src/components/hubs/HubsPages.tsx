@@ -1,137 +1,29 @@
-import { useQueries, useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
-  BracesGlassIcon,
   PlugGlassIcon,
   ShieldAlertGlassIcon,
   ShieldCheckGlassIcon,
 } from '@thesvg/ui-react'
-import { buttonVariants } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
+import { Input } from '@/components/ui/input'
 import { StatusBadge } from '@/components/ui/status-badge'
 import { BrandTile } from '@/components/BrandLogoBadge'
 import { PageTemplate } from '@/components/shell/PageTemplate'
-import { organizationEnvQueryOptions } from '@/queries/organizationEnv'
-import { organizationListQueryOptions } from '@/queries/organizations'
-import { projectEnvQueryOptions } from '@/queries/projectEnv'
-import { projectListQueryOptions } from '@/queries/projects'
 import { gitProvidersQueryOptions } from '@/queries/gitProviders'
-import type { GitProviderName } from '@/types/gitProviders'
+import type { GitProviderStatus, GitProviderName } from '@/types/gitProviders'
 import type { Tone } from '@/components/kit/tone'
+import { matches, useHashTarget } from './HubsPagesFind'
+
+export { VariablesHub } from './HubsPagesVariables'
 
 const LINK = buttonVariants({ variant: 'outline', size: 'sm' })
 const ROW =
-  'flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2'
-
-// Only key counts are read; values from the env endpoints are never rendered.
-function countKeys(data: Record<string, string> | undefined): number | null {
-  return data ? Object.keys(data).length : null
-}
-
-export function VariablesHub() {
-  const { t } = useTranslation('hubs', { keyPrefix: 'variables' })
-  const orgs = useQuery(organizationListQueryOptions())
-  const projects = useQuery(projectListQueryOptions())
-  const orgList = orgs.data ?? []
-  const projectList = projects.data ?? []
-  const orgEnvs = useQueries({
-    queries: orgList.map((o) => organizationEnvQueryOptions(o.id)),
-  })
-  const projectEnvs = useQueries({
-    queries: projectList.map((p) => projectEnvQueryOptions(p.id)),
-  })
-  const count = (n: number | null) =>
-    n === null ? t('count.unknown') : t('count.vars', { count: n })
-  return (
-    <PageTemplate title={t('page.title')} description={t('page.description')}>
-      <div className="space-y-6">
-        <section aria-labelledby="vars-org" className="space-y-2">
-          <h2 id="vars-org" className="text-sm font-medium">
-            {t('org.title')}
-          </h2>
-          {orgList.length === 0 ? (
-            <EmptyState
-              compact
-              icon={<BracesGlassIcon className="size-6" />}
-              title={t('org.empty.title')}
-              description={t('org.empty.description')}
-            />
-          ) : (
-            <ul className="space-y-2">
-              {orgList.map((o, i) => (
-                <li key={o.id} className={ROW}>
-                  <span className="text-sm">{o.name}</span>
-                  <span className="flex items-center gap-3">
-                    <span className="text-sm text-muted-foreground">
-                      {count(countKeys(orgEnvs[i]?.data))}
-                    </span>
-                    <Link
-                      to="/organizations/$id"
-                      params={{ id: o.id }}
-                      className={LINK}
-                    >
-                      {t('open')}
-                    </Link>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-        <section aria-labelledby="vars-project" className="space-y-2">
-          <h2 id="vars-project" className="text-sm font-medium">
-            {t('project.title')}
-          </h2>
-          {projectList.length === 0 ? (
-            <EmptyState
-              compact
-              icon={<BracesGlassIcon className="size-6" />}
-              title={t('project.empty.title')}
-              description={t('project.empty.description')}
-            />
-          ) : (
-            <ul className="space-y-2">
-              {projectList.map((p, i) => (
-                <li key={p.id} className={ROW}>
-                  <span className="text-sm">{p.name}</span>
-                  <span className="flex items-center gap-3">
-                    <span className="text-sm text-muted-foreground">
-                      {count(countKeys(projectEnvs[i]?.data))}
-                    </span>
-                    <Link
-                      to="/projects/$id"
-                      params={{ id: p.id }}
-                      className={LINK}
-                    >
-                      {t('open')}
-                    </Link>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className="text-sm text-muted-foreground">
-            {t('project.environments')}
-          </p>
-        </section>
-        <section aria-labelledby="vars-apps" className="space-y-2">
-          <h2 id="vars-apps" className="text-sm font-medium">
-            {t('apps.title')}
-          </h2>
-          <div className={ROW}>
-            <span className="text-sm text-muted-foreground">
-              {t('apps.note')}
-            </span>
-            <Link to="/apps" className={LINK}>
-              {t('apps.open')}
-            </Link>
-          </div>
-        </section>
-      </div>
-    </PageTemplate>
-  )
-}
+  'flex flex-wrap items-center justify-between gap-3 rounded-md border px-3 py-2 outline-none'
 
 type ProviderTo =
   | '/settings/github-app'
@@ -170,9 +62,32 @@ const GIT_PROVIDER_BRAND: Record<GitProviderName, string> = {
   azure_devops: 'azure',
 }
 
+function toneOf(p: GitProviderStatus): Tone {
+  return p.connected ? healthTone(p.connection?.status) : 'neutral'
+}
+
+const RANK: Record<string, number> = { danger: 0, warning: 1, success: 2 }
+
+function needsFix(p: GitProviderStatus): boolean {
+  const tone = toneOf(p)
+  return tone === 'danger' || tone === 'warning'
+}
+
 export function SourcesHub() {
   const { t } = useTranslation('hubs', { keyPrefix: 'sources' })
+  const { t: f } = useTranslation('hubsFind', { keyPrefix: 'sources' })
   const providers = useQuery(gitProvidersQueryOptions())
+  const [query, setQuery] = useState('')
+  const [attentionOnly, setAttentionOnly] = useState(false)
+  const all = providers.data ?? []
+  const attention = all.filter(needsFix).length
+  const shown = all
+    .filter(
+      (p) =>
+        (!attentionOnly || needsFix(p)) &&
+        matches(query, t(`provider.${p.provider}`), p.provider),
+    )
+    .sort((a, b) => (RANK[toneOf(a)] ?? 3) - (RANK[toneOf(b)] ?? 3))
   return (
     <PageTemplate title={t('page.title')} description={t('page.description')}>
       {providers.isPending ? (
@@ -181,54 +96,123 @@ export function SourcesHub() {
         <p role="alert" className="text-sm text-destructive">
           {t('error')}
         </p>
-      ) : providers.data.length === 0 ? (
+      ) : all.length === 0 ? (
         <EmptyState
           icon={<PlugGlassIcon className="size-6" />}
           title={t('empty.title')}
           description={t('empty.description')}
         />
       ) : (
-        <ul className="space-y-2">
-          {providers.data.map((p) => {
-            const status = p.connection?.status
-            const tone: Tone = p.connected ? healthTone(status) : 'neutral'
-            const label = !p.connected
-              ? t('status.notConnected')
-              : t(`status.${status ?? 'ok'}`)
-            return (
-              <li key={p.provider} className={ROW}>
-                <span className="flex items-center gap-2.5 text-sm font-medium">
-                  <BrandTile
-                    name={GIT_PROVIDER_BRAND[p.provider]}
-                    label={t(`provider.${p.provider}`)}
-                    size="sm"
-                  />
-                  {t(`provider.${p.provider}`)}
-                </span>
-                <span className="flex items-center gap-3">
-                  <StatusBadge
-                    tone={tone}
-                    label={label}
-                    icon={
-                      tone === 'success'
-                        ? ShieldCheckGlassIcon
-                        : tone === 'neutral'
-                          ? PlugGlassIcon
-                          : ShieldAlertGlassIcon
-                    }
-                  />
-                  <span className="text-sm text-muted-foreground">
-                    {t('accounts', { count: p.connections ?? 0 })}
-                  </span>
-                  <Link to={PROVIDER_TO[p.provider]} className={LINK}>
-                    {t('manage')}
-                  </Link>
-                </span>
-              </li>
-            )
-          })}
-        </ul>
+        <div className="space-y-3">
+          <div role="search" className="flex flex-wrap items-center gap-2">
+            <Input
+              type="search"
+              className="min-w-0 flex-1 sm:max-w-xs"
+              aria-label={f('search')}
+              placeholder={f('search')}
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value)
+              }}
+            />
+            <Button
+              variant={attentionOnly ? 'default' : 'outline'}
+              size="sm"
+              aria-pressed={attentionOnly}
+              onClick={() => {
+                setAttentionOnly((v) => !v)
+              }}
+            >
+              {f('attentionOnly')}
+            </Button>
+            <span role="status">
+              {attention > 0 ? (
+                <Badge variant="warning">
+                  {f('attention', { count: attention })}
+                </Badge>
+              ) : null}
+            </span>
+          </div>
+          {shown.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{f('noMatch')}</p>
+          ) : (
+            <ul className="space-y-2">
+              {shown.map((p) => (
+                <SourceRow key={p.provider} provider={p} />
+              ))}
+            </ul>
+          )}
+        </div>
       )}
     </PageTemplate>
+  )
+}
+
+function SourceRow({ provider: p }: { provider: GitProviderStatus }) {
+  const { t } = useTranslation('hubs', { keyPrefix: 'sources' })
+  const { t: f } = useTranslation('hubsFind', { keyPrefix: 'sources' })
+  const id = `source-${p.provider}`
+  const { attach, active } = useHashTarget(id)
+  const tone = toneOf(p)
+  const status = p.connection?.status
+  const name = t(`provider.${p.provider}`)
+  const label = !p.connected
+    ? t('status.notConnected')
+    : t(`status.${status ?? 'ok'}`)
+  const reconnect = status === 'revoked' || status === 'needs_reauthorize'
+  const action = !p.connected
+    ? f('connect')
+    : reconnect
+      ? f('reconnect')
+      : t('manage')
+  return (
+    <li
+      id={id}
+      ref={attach}
+      tabIndex={-1}
+      aria-current={active ? 'location' : undefined}
+      className={`${ROW} ${
+        tone === 'danger'
+          ? 'border-tone-danger-border'
+          : tone === 'warning'
+            ? 'border-tone-warning-border'
+            : 'border-border'
+      } ${active ? 'ring-2 ring-ring' : ''}`}
+    >
+      <a
+        href={`#${id}`}
+        className="flex items-center gap-2.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring"
+      >
+        <BrandTile
+          name={GIT_PROVIDER_BRAND[p.provider]}
+          label={name}
+          size="sm"
+        />
+        {name}
+      </a>
+      <span className="flex flex-wrap items-center gap-3">
+        <StatusBadge
+          tone={tone}
+          label={label}
+          icon={
+            tone === 'success'
+              ? ShieldCheckGlassIcon
+              : tone === 'neutral'
+                ? PlugGlassIcon
+                : ShieldAlertGlassIcon
+          }
+        />
+        <span className="text-sm text-muted-foreground">
+          {t('accounts', { count: p.connections ?? 0 })}
+        </span>
+        <Link
+          to={PROVIDER_TO[p.provider]}
+          aria-label={`${action}: ${name}`}
+          className={reconnect ? buttonVariants({ size: 'sm' }) : LINK}
+        >
+          {action}
+        </Link>
+      </span>
+    </li>
   )
 }

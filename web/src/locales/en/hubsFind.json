@@ -1,0 +1,31 @@
+{
+  "variables": {
+    "search": "Search variables or projects",
+    "gapsOnly": "Only gaps",
+    "gaps_one": "{{count}} gap",
+    "gaps_other": "{{count}} gaps",
+    "unavailable": "Unavailable",
+    "noMatch": "Nothing matches.",
+    "linkTo": "Link to {{key}}",
+    "secret": "Secret",
+    "fromOrg": "Organization",
+    "fromProject": "Project",
+    "missing": "{{env}}: missing",
+    "set": "{{env}}: set",
+    "inherited": "{{env}}: inherited",
+    "addTo": "Add {{key}} to {{env}}",
+    "value": "Value of {{key}} in {{env}}",
+    "save": "Save",
+    "saving": "Saving",
+    "cancel": "Cancel"
+  },
+  "sources": {
+    "search": "Search providers",
+    "attentionOnly": "Needs attention",
+    "attention_one": "{{count}} needs attention",
+    "attention_other": "{{count}} need attention",
+    "noMatch": "Nothing matches.",
+    "connect": "Connect",
+    "reconnect": "Reconnect"
+  }
+}

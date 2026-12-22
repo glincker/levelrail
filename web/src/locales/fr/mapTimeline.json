@@ -1,0 +1,25 @@
+{
+  "open": "Parcourir la dernière journée",
+  "title": "Historique de la carte",
+  "live": "En direct",
+  "now": "Maintenant",
+  "close": "Fermer l'historique",
+  "slider": "Heure dans les {{hours}} dernières heures",
+  "loading": "Chargement de l'historique",
+  "error": "Impossible de charger l'historique",
+  "partial": "Les événements plus anciens ne sont pas affichés.",
+  "event": {
+    "deploy": "Déploiement de {{app}} : {{detail}}",
+    "failed": "Échec du déploiement de {{app}} : {{detail}}",
+    "alert": "Alerte {{app}} : {{detail}}"
+  },
+  "inWindow_one": "{{count}} événement sur cette période",
+  "inWindow_many": "{{count}} d'événements sur cette période",
+  "inWindow_other": "{{count}} événements sur cette période",
+  "deploys_one": "{{count}} déploiement",
+  "deploys_many": "{{count}} de déploiements",
+  "deploys_other": "{{count}} déploiements",
+  "failures_one": "{{count}} échec",
+  "failures_many": "{{count}} d'échecs",
+  "failures_other": "{{count}} échecs"
+}

@@ -3,8 +3,10 @@
 // apps|databases/{name}/move|placement, mesh/connectivity).
 
 import {
+  QueryObserver,
   queryOptions,
   useMutation,
+  type QueryClient,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
@@ -160,6 +162,32 @@ export function useNodeMove(id: string | null) {
     enabled: id !== null,
     refetchInterval: (query) =>
       query.state.data?.status === 'running' ? POLL_MS : false,
+  })
+}
+
+// Resolves once a started move ends, sharing the cache entry its card polls.
+export function waitForNodeMove(
+  client: QueryClient,
+  move: NodeMove,
+  signal: AbortSignal,
+): Promise<NodeMove> {
+  client.setQueryData(nodeMoveKeys.detail(move.id), move)
+  if (move.status !== 'running') return Promise.resolve(move)
+  return new Promise((resolve, reject) => {
+    const observer = new QueryObserver(client, {
+      queryKey: nodeMoveKeys.detail(move.id),
+      queryFn: () => fetchNodeMove(move.id),
+      refetchInterval: POLL_MS,
+    })
+    const stop = observer.subscribe(({ data }) => {
+      if (!data || data.status === 'running') return
+      stop()
+      resolve(data)
+    })
+    signal.addEventListener('abort', () => {
+      stop()
+      reject(new Error('aborted'))
+    })
   })
 }
 

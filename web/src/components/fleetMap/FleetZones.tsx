@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { CloudGlassIcon, MapPinGlassIcon } from '@thesvg/ui-react'
 import { BrandIcon, isBrandIconName } from '@/components/BrandIcon'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
@@ -7,6 +8,10 @@ import type { MeshConnectivity } from '../../types/nodeMoves'
 import type { NodeAllocation } from '../../types/placementDecision'
 import { ServerCard, type ServerLink } from '../canvas/zones/ServerCard'
 import type { ProviderZone, ZoneServer } from '../canvas/zones/zoneModel'
+
+const InfraCanvasIncident = lazy(
+  () => import('../topology/InfraCanvasIncident'),
+)
 
 function linksFor(
   mesh: MeshConnectivity | undefined,
@@ -76,21 +81,37 @@ export function FleetZones({
               ) : null}
               <div className="flex flex-wrap items-stretch gap-3">
                 {region.servers.map((server) => (
-                  <ServerCard
+                  <div
                     key={server.id}
-                    server={server}
-                    allocation={allocations.find(
-                      (a) => a.node_id === server.id,
-                    )}
-                    links={linksFor(mesh, server.id)}
-                    canMove={false}
-                    canDrop={false}
-                    onMove={ignore}
-                    onWhatIf={onWhatIf}
-                    moves={{}}
-                    onDrag={ignore}
-                    onDismissMove={ignore}
-                  />
+                    className="flex max-w-full flex-col gap-1 max-sm:w-full [&>:first-child]:flex-1"
+                  >
+                    <ServerCard
+                      server={server}
+                      allocation={allocations.find(
+                        (a) => a.node_id === server.id,
+                      )}
+                      links={linksFor(mesh, server.id)}
+                      canMove={false}
+                      canDrop={false}
+                      onMove={ignore}
+                      onWhatIf={onWhatIf}
+                      moves={{}}
+                      onDrag={ignore}
+                      onDismissMove={ignore}
+                    />
+                    <div className="flex flex-wrap gap-1 empty:hidden">
+                      <Suspense fallback={null}>
+                        {server.workloads.map((w) => (
+                          <InfraCanvasIncident
+                            key={`${w.kind}:${w.name}`}
+                            kind={w.kind}
+                            name={w.name}
+                            variant="chip"
+                          />
+                        ))}
+                      </Suspense>
+                    </div>
+                  </div>
                 ))}
               </div>
             </div>

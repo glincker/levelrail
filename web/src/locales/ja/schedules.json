@@ -16,5 +16,11 @@
     "wake": "起動",
     "maintenance": "メンテナンス",
     "pipeline": "パイプライン"
-  }
+  },
+  "daysLabel": "日付",
+  "hasClash": "競合あり",
+  "clashTotal": "競合している実行: {{total}}",
+  "clashesWith": "{{others}} と競合",
+  "noRuns": "この日の実行はありません。",
+  "stripLabel": "24時間の帯。実行: {{total}}、競合: {{clashes}}。"
 }

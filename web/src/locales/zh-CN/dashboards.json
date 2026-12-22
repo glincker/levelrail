@@ -27,6 +27,7 @@
       "top_apps": "热门应用",
       "deploy_activity": "部署活动",
       "fleet_capacity": "集群容量",
+      "fleet_map": "集群地图",
       "attention": "需要处理",
       "cluster_health": "Cluster health",
       "cluster_nodes": "Cluster nodes",
@@ -204,6 +205,15 @@
     "exportFailed": "Could not export the dashboard"
   },
   "fleet": {
+    "map": {
+      "online": "在线服务器：{{online}}/{{total}}",
+      "workloads": "应用和数据库：{{total}}",
+      "more": "其他服务器：{{total}}",
+      "open": "打开集群地图",
+      "empty": "暂无可显示的服务器。",
+      "noAccess": "您的角色无权查看服务器。",
+      "server": "服务器 {{index}}"
+    },
     "loadFailed": "无法加载此数据。",
     "health": {
       "empty": "暂无应用。",

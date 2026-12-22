@@ -167,6 +167,7 @@ const CardQuickActions = lazy(() =>
 const ProjectSaveTemplateDialog = lazy(
   () => import('./ProjectSaveTemplateDialog'),
 )
+const InfraCanvasTimeline = lazy(() => import('./InfraCanvasTimeline'))
 
 export function InfraCanvas({
   projectId,
@@ -1435,6 +1436,13 @@ export function InfraCanvas({
                   getMapElement={() => containerRef.current}
                 />
                 <ProjectSaveTemplateDialog projectId={projectId} />
+                {wall ? null : (
+                  <InfraCanvasTimeline
+                    projectId={projectId}
+                    nodes={graph.nodes}
+                    rootRef={containerRef}
+                  />
+                )}
               </Suspense>
             </div>
           </div>

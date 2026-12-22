@@ -27,6 +27,7 @@
       "top_apps": "上位のアプリ",
       "deploy_activity": "デプロイのアクティビティ",
       "fleet_capacity": "フリートの容量",
+      "fleet_map": "フリートマップ",
       "attention": "要対応",
       "cluster_health": "Cluster health",
       "cluster_nodes": "Cluster nodes",
@@ -204,6 +205,15 @@
     "exportFailed": "Could not export the dashboard"
   },
   "fleet": {
+    "map": {
+      "online": "オンラインのサーバー: {{total}} 台中 {{online}} 台",
+      "workloads": "アプリとデータベース: {{total}}",
+      "more": "ほかのサーバー: {{total}}",
+      "open": "フリートマップを開く",
+      "empty": "表示できるサーバーはまだありません。",
+      "noAccess": "このロールではサーバーを表示できません。",
+      "server": "サーバー {{index}}"
+    },
     "loadFailed": "このデータを読み込めませんでした。",
     "health": {
       "empty": "アプリはまだありません。",

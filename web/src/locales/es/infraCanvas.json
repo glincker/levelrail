@@ -436,5 +436,9 @@
     "queueRestart": "Reiniciar (se añade al borrador para revisar)",
     "queueRedeploy": "Volver a desplegar (se añade al borrador para revisar)",
     "queued": "{{action}}: en cola en el borrador"
+  },
+  "incident": {
+    "open_one": "{{count}} incidente abierto en {{name}}, abrir incidente",
+    "open_other": "{{count}} incidentes abiertos en {{name}}, abrir el último"
   }
 }

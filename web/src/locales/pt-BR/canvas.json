@@ -618,6 +618,26 @@
       "trigger": "Retomar",
       "title": "Retomar alocações em {{name}}?",
       "preview": "Apps e bancos de dados aqui: {{total}}. Novos podem ser alocados de novo. Nada é movido de volta."
+    },
+    "many": {
+      "select": "Selecionar {{name}} para mover em conjunto",
+      "selected": "Selecionados: {{total}}",
+      "move": "Mover juntos",
+      "clear": "Limpar seleção",
+      "view": "Ver a movimentação em grupo",
+      "title": "Mover vários de uma vez",
+      "subtitle": "Os bancos de dados são movidos primeiro, um de cada vez. A primeira recusa interrompe o restante.",
+      "target": "Mover para",
+      "already": "Já está lá",
+      "blocked": "Não será movido: um item anterior foi recusado.",
+      "queued": "Aguardando a vez",
+      "moving": "Movendo...",
+      "moved": "Movido",
+      "stopped": "Parou aqui: {{reason}}",
+      "cancelled": "Cancelado, o restante não foi iniciado.",
+      "notMoved": "Não movido",
+      "start": "Mover {{total}}",
+      "keepOpen": "Você pode fechar esta janela. Sair da visão de servidores interrompe os que ainda aguardam."
     }
   },
   "board": {

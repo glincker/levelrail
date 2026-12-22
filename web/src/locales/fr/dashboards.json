@@ -27,6 +27,7 @@
       "top_apps": "Apps principales",
       "deploy_activity": "Activité de deploy",
       "fleet_capacity": "Capacité de la flotte",
+      "fleet_map": "Carte de la flotte",
       "attention": "Nécessite votre attention",
       "cluster_health": "Cluster health",
       "cluster_nodes": "Cluster nodes",
@@ -204,6 +205,15 @@
     "exportFailed": "Could not export the dashboard"
   },
   "fleet": {
+    "map": {
+      "online": "Serveurs en ligne : {{online}} sur {{total}}",
+      "workloads": "Applications et bases de données : {{total}}",
+      "more": "Autres serveurs : {{total}}",
+      "open": "Ouvrir la carte de la flotte",
+      "empty": "Aucun serveur à afficher pour le moment.",
+      "noAccess": "Votre rôle ne permet pas de voir les serveurs.",
+      "server": "Serveur {{index}}"
+    },
     "loadFailed": "Impossible de charger ces données.",
     "health": {
       "empty": "Aucune app pour l'instant.",

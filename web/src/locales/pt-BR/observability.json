@@ -251,6 +251,11 @@
       "description": "Dispara enquanto os e-mails de saída continuam falhando no envio.",
       "action": "Verifique as configurações do provedor de e-mail e os erros de entrega recentes e depois envie um e-mail de teste."
     },
+    "mesh_link_down": {
+      "label": "Link privado fora do ar",
+      "description": "Dispara quando o link privado entre dois servidores continua fora do ar.",
+      "action": "Verifique se a porta UDP 51820 está aberta entre os dois servidores e abra Rede para ver qual link está fora."
+    },
     "ups_on_battery": {
       "label": "Nobreak na bateria",
       "description": "Dispara enquanto o nobreak informa que está usando a bateria.",

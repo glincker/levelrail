@@ -45,6 +45,7 @@ export type AlertRuleKind =
   | 'backup_missing'
   | 'control_plane_backup_stale'
   | 'node_offline'
+  | 'mesh_link_down'
   | 'node_cert_expiring'
   | 'log_archive_stale'
   | 'registry_refresh_failing'

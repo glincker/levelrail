@@ -436,5 +436,9 @@
     "queueRestart": "Restart (adds to the draft for review)",
     "queueRedeploy": "Redeploy (adds to the draft for review)",
     "queued": "{{action}}: queued in the draft"
+  },
+  "incident": {
+    "open_one": "{{count}} open incident on {{name}}, open the incident",
+    "open_other": "{{count}} open incidents on {{name}}, open the latest"
   }
 }

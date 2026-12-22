@@ -65,6 +65,9 @@ export function formatCondition(rule: AlertRule): string {
   if (rule.kind === 'node_offline') {
     return 'any node offline (platform-wide)'
   }
+  if (rule.kind === 'mesh_link_down') {
+    return 'the private link between two servers is down (platform-wide)'
+  }
   if (rule.kind === 'node_cert_expiring') {
     return "any node's agent certificate close to expiry or expired (platform-wide)"
   }
@@ -174,6 +177,9 @@ export function formatLastValue(rule: AlertRule): string {
   }
   if (rule.kind === 'node_offline') {
     return `${rule.last_value} node(s) offline`
+  }
+  if (rule.kind === 'mesh_link_down') {
+    return `${rule.last_value} private link(s) down`
   }
   if (rule.kind === 'node_cert_expiring') {
     return `${rule.last_value.toFixed(1)} days left (soonest node certificate)`

@@ -16,5 +16,11 @@
     "wake": "Réveil",
     "maintenance": "Maintenance",
     "pipeline": "Pipeline"
-  }
+  },
+  "daysLabel": "Jours",
+  "hasClash": "Contient des conflits",
+  "clashTotal": "Exécutions en conflit : {{total}}",
+  "clashesWith": "En conflit avec {{others}}",
+  "noRuns": "Rien ne s'exécute ce jour-là.",
+  "stripLabel": "Frise de 24 heures. Exécutions : {{total}}, en conflit : {{clashes}}."
 }

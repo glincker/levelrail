@@ -27,6 +27,7 @@
       "top_apps": "Top apps",
       "deploy_activity": "Deploy activity",
       "fleet_capacity": "Fleet capacity",
+      "fleet_map": "Fleet map",
       "attention": "Needs attention",
       "cluster_health": "Cluster health",
       "cluster_nodes": "Cluster nodes",
@@ -204,6 +205,15 @@
     "exportFailed": "Could not export the dashboard"
   },
   "fleet": {
+    "map": {
+      "online": "Servers online: {{online}} of {{total}}",
+      "workloads": "Apps and databases: {{total}}",
+      "more": "More servers: {{total}}",
+      "open": "Open fleet map",
+      "empty": "No servers to show yet.",
+      "noAccess": "Your role cannot see servers.",
+      "server": "Server {{index}}"
+    },
     "loadFailed": "Could not load this data.",
     "health": {
       "empty": "No apps yet.",

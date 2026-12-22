@@ -249,6 +249,8 @@ export function EditAlertRuleDialog({
             <AlertKindGuidance kind="cleanup_failing" />
           ) : kind === 'cert_served_mismatch' ? (
             <AlertKindGuidance kind="cert_served_mismatch" />
+          ) : kind === 'mesh_link_down' ? (
+            <AlertKindGuidance kind="mesh_link_down" />
           ) : kind === 'ups_on_battery' ? (
             <AlertKindGuidance kind="ups_on_battery" />
           ) : kind === 'deploy_duration_regression' ? (

@@ -1,4 +1,4 @@
-import { memo, useRef } from 'react'
+import { lazy, memo, Suspense, useRef } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -36,6 +36,8 @@ import {
   type UsageMode,
 } from './useUsageLayer'
 import { ClipReveal } from '@/components/ui/ClipReveal'
+
+const InfraCanvasIncident = lazy(() => import('./InfraCanvasIncident'))
 
 // Shape and icon carry the kind too, so it never relies on color alone.
 const KIND_CLASS: Partial<Record<ProjectTopologyNode['kind'], string>> = {
@@ -358,6 +360,17 @@ function InfraCanvasNodeBase({
           )}
         </button>
         <InfraCanvasAlertBadge node={node} lod={lod} />
+        {(node.kind === 'app' || node.kind === 'database') &&
+        !node.draft &&
+        !node.removed ? (
+          <Suspense fallback={null}>
+            <InfraCanvasIncident
+              kind={node.kind}
+              name={node.label}
+              variant={lod}
+            />
+          </Suspense>
+        ) : null}
         {node.kind === 'node' && lod === 'full' ? (
           <InfraCanvasHostPressure node={node} />
         ) : null}

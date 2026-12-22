@@ -251,6 +251,11 @@
       "description": "Fires while outbound emails keep failing to send.",
       "action": "Check the email provider's settings and recent delivery errors, then send a test email."
     },
+    "mesh_link_down": {
+      "label": "Private link down",
+      "description": "Fires when the private link between two servers stays down.",
+      "action": "Check that UDP 51820 is open between the two servers, then open Network to see which link is down."
+    },
     "ups_on_battery": {
       "label": "UPS on battery",
       "description": "Fires while the UPS reports that the server is running on battery.",

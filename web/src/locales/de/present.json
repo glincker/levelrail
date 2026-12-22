@@ -1,0 +1,24 @@
+{
+  "button": "Präsentieren",
+  "setup": {
+    "title": "Dashboards präsentieren",
+    "description": "Vollbild mit Wechsel zwischen den gewählten Tabs. Mit Escape beenden.",
+    "tabs": "Anzuzeigende Tabs",
+    "interval": "Wechsel alle",
+    "seconds": "{{seconds}} Sekunden",
+    "pickOne": "Wähle mindestens einen Tab.",
+    "cancel": "Abbrechen",
+    "start": "Präsentation starten"
+  },
+  "stage": {
+    "position": "{{current}} von {{total}}",
+    "rotating": "Wechsel alle {{seconds}} Sekunden",
+    "paused": "angehalten",
+    "reducedMotion": "Wechsel aus (reduzierte Bewegung)",
+    "pause": "Pause",
+    "previous": "Vorheriger Tab",
+    "next": "Nächster Tab",
+    "exit": "Beenden",
+    "empty": "Dieses Dashboard hat keine Widgets."
+  }
+}

@@ -251,6 +251,11 @@
       "description": "Löst aus, solange das Senden ausgehender E-Mails weiter fehlschlägt.",
       "action": "Prüfen Sie die Einstellungen des E-Mail-Anbieters und die letzten Zustellungsfehler und senden Sie dann eine Test-E-Mail."
     },
+    "mesh_link_down": {
+      "label": "Private Verbindung unterbrochen",
+      "description": "Wird ausgelöst, wenn die private Verbindung zwischen zwei Servern unterbrochen bleibt.",
+      "action": "Prüfen Sie, ob UDP 51820 zwischen beiden Servern offen ist, und sehen Sie unter Netzwerk nach, welche Verbindung unterbrochen ist."
+    },
     "ups_on_battery": {
       "label": "USV im Batteriebetrieb",
       "description": "Wird ausgelöst, solange die USV Batteriebetrieb meldet.",

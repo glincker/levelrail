@@ -1,0 +1,19 @@
+{
+  "open": "回看过去一天",
+  "title": "地图历史",
+  "live": "实时",
+  "now": "现在",
+  "close": "关闭历史",
+  "slider": "过去 {{hours}} 小时内的时间",
+  "loading": "正在加载历史",
+  "error": "无法加载历史",
+  "partial": "更早的事件未显示。",
+  "event": {
+    "deploy": "{{app}} 部署：{{detail}}",
+    "failed": "{{app}} 部署失败：{{detail}}",
+    "alert": "{{app}} 告警：{{detail}}"
+  },
+  "inWindow_other": "此时间段内 {{count}} 个事件",
+  "deploys_other": "{{count}} 次部署",
+  "failures_other": "{{count}} 次失败"
+}

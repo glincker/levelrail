@@ -45,6 +45,10 @@ const WhatIfDialog = lazy(() =>
   import('./WhatIfDialog').then((m) => ({ default: m.WhatIfDialog })),
 )
 
+const MoveManyDialog = lazy(() =>
+  import('./MoveManyDialog').then((m) => ({ default: m.MoveManyDialog })),
+)
+
 const AreaWhatIfDialog = lazy(() => import('./AreaWhatIfDialog'))
 
 const MoveHistory = lazy(() =>
@@ -85,6 +89,13 @@ export function ServerZones({
   const [lostArea, setLostArea] = useState<FailureArea | null>(null)
 
   const [historyOpen, setHistoryOpen] = useState(false)
+
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
+  // Stays mounted while hidden, so a running queue carries on.
+  const [many, setMany] = useState<{
+    items: ZoneWorkload[]
+    open: boolean
+  } | null>(null)
 
   const [dragging, setDragging] = useState<ZoneWorkload | null>(null)
   const dropTargets = dragging
@@ -141,6 +152,15 @@ export function ServerZones({
       return [{ id: other, name, status: p.status }]
     })
 
+  const select = (key: string, on: boolean) =>
+    setSelected((prev) => {
+      const next = new Set(prev)
+      if (on) next.add(key)
+      else next.delete(key)
+      return next
+    })
+  const picked = workloads.filter((w) => selected.has(`${w.kind}:${w.name}`))
+
   const stats = [
     { id: 'servers', value: servers.length },
     { id: 'clouds', value: zones.filter((z) => z.provider).length },
@@ -169,6 +189,43 @@ export function ServerZones({
           <ClockGlassIcon className="size-4" aria-hidden="true" />
           {t('zones.follow.history')}
         </Button>
+      ) : null}
+      {many && !many.open ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="pointer-events-auto"
+          onClick={() => setMany({ ...many, open: true })}
+        >
+          {t('zones.many.view')}
+        </Button>
+      ) : null}
+      {!many && picked.length > 0 ? (
+        <div
+          role="group"
+          aria-label={t('zones.many.title')}
+          className="pointer-events-auto flex flex-wrap items-center gap-2"
+        >
+          <span role="status" className="text-sm font-medium">
+            {t('zones.many.selected', { total: picked.length })}
+          </span>
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => setMany({ items: picked, open: true })}
+          >
+            {t('zones.many.move')}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setSelected(new Set())}
+          >
+            {t('zones.many.clear')}
+          </Button>
+        </div>
       ) : null}
       {loadError ? (
         <Alert variant="destructive">
@@ -291,6 +348,10 @@ export function ServerZones({
                           verdict={verdictFor(server.id)}
                           moves={moves}
                           onDrag={setDragging}
+                          selected={selected}
+                          onSelect={
+                            canMove && servers.length > 1 ? select : undefined
+                          }
                           onDismissMove={(key) =>
                             setStarted((prev) => ({ ...prev, [key]: '' }))
                           }
@@ -343,6 +404,22 @@ export function ServerZones({
           }
           onClose={() => setMoving(null)}
         />
+      ) : null}
+      {many ? (
+        <Suspense fallback={null}>
+          <MoveManyDialog
+            open={many.open}
+            items={many.items}
+            servers={servers}
+            onStarted={(key, id) => {
+              setSelected(new Set())
+              setStarted((prev) => ({ ...prev, [key]: id }))
+            }}
+            onClose={(running) =>
+              setMany(running ? { ...many, open: false } : null)
+            }
+          />
+        </Suspense>
       ) : null}
       {simulating ? (
         <Suspense fallback={null}>

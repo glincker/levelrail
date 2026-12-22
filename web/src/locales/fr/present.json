@@ -1,0 +1,24 @@
+{
+  "button": "Présenter",
+  "setup": {
+    "title": "Présenter les tableaux de bord",
+    "description": "Plein écran, avec rotation des onglets choisis. Appuyez sur Échap pour quitter.",
+    "tabs": "Onglets à afficher",
+    "interval": "Changer toutes les",
+    "seconds": "{{seconds}} secondes",
+    "pickOne": "Choisissez au moins un onglet.",
+    "cancel": "Annuler",
+    "start": "Lancer la présentation"
+  },
+  "stage": {
+    "position": "{{current}} sur {{total}}",
+    "rotating": "change toutes les {{seconds}} secondes",
+    "paused": "en pause",
+    "reducedMotion": "rotation désactivée (mouvement réduit)",
+    "pause": "Pause",
+    "previous": "Onglet précédent",
+    "next": "Onglet suivant",
+    "exit": "Quitter",
+    "empty": "Ce tableau de bord n'a aucun widget."
+  }
+}

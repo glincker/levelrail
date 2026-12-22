@@ -607,6 +607,26 @@
       "trigger": "恢复",
       "title": "恢复在 {{name}} 上部署？",
       "preview": "此处现有应用和数据库：{{total}}。可以再次新增部署，不会迁回任何内容。"
+    },
+    "many": {
+      "select": "选择 {{name}} 一起迁移",
+      "selected": "已选择：{{total}}",
+      "move": "一起迁移",
+      "clear": "清除选择",
+      "view": "查看批量迁移",
+      "title": "一次迁移多个",
+      "subtitle": "先逐个迁移数据库。遇到第一次拒绝即停止其余项目。",
+      "target": "迁移到",
+      "already": "已在该服务器上",
+      "blocked": "不会迁移：前面的项目被拒绝。",
+      "queued": "等待中",
+      "moving": "正在迁移...",
+      "moved": "已迁移",
+      "stopped": "在此停止：{{reason}}",
+      "cancelled": "已取消，其余项目未开始。",
+      "notMoved": "未迁移",
+      "start": "迁移 {{total}} 项",
+      "keepOpen": "可以关闭此窗口。离开服务器视图后，仍在等待的项目将不会开始。"
     }
   },
   "board": {

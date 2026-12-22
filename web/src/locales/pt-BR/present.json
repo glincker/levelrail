@@ -1,0 +1,24 @@
+{
+  "button": "Apresentar",
+  "setup": {
+    "title": "Apresentar painéis",
+    "description": "Tela cheia, alternando entre as abas escolhidas. Pressione Escape para sair.",
+    "tabs": "Abas a mostrar",
+    "interval": "Trocar a cada",
+    "seconds": "{{seconds}} segundos",
+    "pickOne": "Escolha pelo menos uma aba.",
+    "cancel": "Cancelar",
+    "start": "Iniciar apresentação"
+  },
+  "stage": {
+    "position": "{{current}} de {{total}}",
+    "rotating": "troca a cada {{seconds}} segundos",
+    "paused": "pausado",
+    "reducedMotion": "rotação desligada (movimento reduzido)",
+    "pause": "Pausar",
+    "previous": "Aba anterior",
+    "next": "Próxima aba",
+    "exit": "Sair",
+    "empty": "Este painel não tem widgets."
+  }
+}

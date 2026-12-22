@@ -79,6 +79,7 @@ export const ALERT_ROUTE_KINDS = Object.keys({
   log_archive_stale: 0,
   log_level_rate: 0,
   log_pattern: 0,
+  mesh_link_down: 0,
   monitor_down: 0,
   monitor_unknown: 0,
   node_cert_expiring: 0,

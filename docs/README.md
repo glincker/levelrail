@@ -117,6 +117,7 @@ Four main types, plus two Levelrail-specific categories:
 | [service-topology-graph.md](/service-topology-graph) | A project's apps, databases, and shared volumes drawn as a diagram, with real derived edges |
 | [service-map.md](/service-map) | App to app calls, error share and p95 latency from stored traces |
 | [canvas.md](/canvas) | The beta Canvas editor: add apps and databases, connect them, review the plan, then apply; what it cannot do yet |
+| [fleet-map.md](/fleet-map) | The fleet map, leadership view, moves, private network lines, fleet summary, present mode and the time scrubber |
 | [identity-and-access.md](/identity-and-access) | Users, roles, abilities, IAM policies, invites, tokens, 2FA, OAuth, and audit logging |
 | [tags.md](/tags) | Label and organize apps with arbitrary tags for filtering and grouping |
 

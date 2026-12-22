@@ -31,6 +31,7 @@ import { AttentionWidget } from './widgets/AttentionWidget'
 import { DeployActivityWidget } from './widgets/DeployActivityWidget'
 import { FleetCapacityWidget } from './widgets/FleetCapacityWidget'
 import { FleetHealthWidget } from './widgets/FleetHealthWidget'
+import { FleetMapWidget } from './widgets/FleetMapWidget'
 import { FleetTrafficWidget } from './widgets/FleetTrafficWidget'
 import {
   AppsOnClustersWidget,
@@ -430,6 +431,8 @@ export function WidgetBody({
       return <DeployActivityWidget />
     case 'fleet_capacity':
       return <FleetCapacityWidget />
+    case 'fleet_map':
+      return <FleetMapWidget />
     case 'attention':
       return <AttentionWidget />
     case 'cluster_health':

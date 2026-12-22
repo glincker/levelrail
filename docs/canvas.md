@@ -87,6 +87,7 @@ Beta. Unit tests cover the draft-to-plan mapping, the connection step runner and
 
 ## See also
 
+- [Fleet map and leadership view](/fleet-map) - every project on every server
 - [Project topology graph](/service-topology-graph) - the read-only view Canvas builds on
 - [Platform as code](/platform-as-code) - the plan and apply path, and its limits
 - [Connecting apps to databases](/connecting-apps-to-databases) - the connections Canvas creates and removes

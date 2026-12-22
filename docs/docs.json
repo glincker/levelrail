@@ -367,6 +367,7 @@
               "service-topology-graph",
               "service-map",
               "canvas",
+              "fleet-map",
               "build-node-routing"
             ],
             "icon": "/assets/icons/globe-hemisphere-west.svg"

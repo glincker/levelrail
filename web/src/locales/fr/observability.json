@@ -251,6 +251,11 @@
       "description": "Se déclenche tant que les e-mails sortants échouent à l'envoi.",
       "action": "Vérifiez les réglages du fournisseur d'e-mail et les erreurs de livraison récentes, puis envoyez un e-mail de test."
     },
+    "mesh_link_down": {
+      "label": "Liaison privée coupée",
+      "description": "Se déclenche quand la liaison privée entre deux serveurs reste coupée.",
+      "action": "Vérifiez que le port UDP 51820 est ouvert entre les deux serveurs, puis ouvrez Réseau pour voir quelle liaison est coupée."
+    },
     "ups_on_battery": {
       "label": "Onduleur sur batterie",
       "description": "Se déclenche tant que l'onduleur signale un fonctionnement sur batterie.",

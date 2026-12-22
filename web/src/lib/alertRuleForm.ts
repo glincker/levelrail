@@ -7,6 +7,7 @@ import {
   GaugeGlassIcon,
   GlobeGlassIcon,
   MailGlassIcon,
+  NetworkGlassIcon,
   RocketGlassIcon,
   RotateCcwGlassIcon,
   ServerGlassIcon,
@@ -90,6 +91,7 @@ export const ALERT_KIND_OPTIONS: {
     Icon: ArchiveGlassIcon,
   },
   { value: 'node_offline', label: 'Node offline', Icon: ServerGlassIcon },
+  { value: 'mesh_link_down', Icon: NetworkGlassIcon },
   {
     value: 'node_cert_expiring',
     label: 'Node agent certificate expiring',
@@ -170,6 +172,7 @@ export const alertRuleFormSchema = z
       'database_down',
       'database_backup_stale',
       'node_offline',
+      'mesh_link_down',
       'node_cert_expiring',
       'control_plane_backup_stale',
       'log_archive_stale',
@@ -219,6 +222,7 @@ export const alertRuleFormSchema = z
       data.kind === 'node_disk_space' ||
       data.kind === 'node_resource_usage' ||
       data.kind === 'node_offline' ||
+      data.kind === 'mesh_link_down' ||
       data.kind === 'node_cert_expiring' ||
       data.kind === 'control_plane_backup_stale' ||
       data.kind === 'log_archive_stale' ||

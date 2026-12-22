@@ -431,5 +431,9 @@
     "queueRestart": "重启(加入草稿等待审阅)",
     "queueRedeploy": "重新部署(加入草稿等待审阅)",
     "queued": "{{action}}:已在草稿中排队"
+  },
+  "incident": {
+    "open_one": "{{name}} 有 {{count}} 个未解决的事件，打开事件",
+    "open_other": "{{name}} 有 {{count}} 个未解决的事件，打开事件"
   }
 }

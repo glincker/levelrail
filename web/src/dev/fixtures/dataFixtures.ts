@@ -109,6 +109,21 @@ function topology(data: ScenarioData, projectId: string): ProjectTopologyGraph {
   return { nodes, edges }
 }
 
+function movePreview(url: URL, isApp: boolean, name = '') {
+  return {
+    kind: isApp ? 'app' : 'database',
+    resource: decodeURIComponent(name),
+    from_node_id: '',
+    to_node_id: url.searchParams.get('node_id') ?? '',
+    stateful: !isApp,
+    volumes: [],
+    method: isApp ? undefined : 'volume_copy',
+    image_transfer: 'image_pull',
+    downtime: !isApp,
+    allowed: true,
+  }
+}
+
 export function dataRead(data: ScenarioData, url: URL): unknown {
   const path = url.pathname.replace(/^\/api\/v1/, '')
   if (path === '/backup-targets/field-descriptors') return BACKUP_FIELDS
@@ -123,6 +138,8 @@ export function dataRead(data: ScenarioData, url: URL): unknown {
   if (path === '/mesh/connectivity')
     return data.mesh ?? { nodes: [], pairs: [], checked_at: ago(0) }
   if (path === '/node-moves') return data.moves ?? []
+  const check = /^\/(apps|databases)\/([^/]+)\/move\/preview$/.exec(path)
+  if (check && data.mesh) return movePreview(url, check[1] === 'apps', check[2])
   if (path === '/usage/settings' && data.usagePrices) return data.usagePrices
   const move = /^\/node-moves\/([^/]+)$/.exec(path)
   if (move) return data.moves?.find((m) => m.id === move[1]) ?? NO_FIXTURE

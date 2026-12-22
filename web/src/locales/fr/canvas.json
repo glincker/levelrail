@@ -618,6 +618,26 @@
       "trigger": "Reprendre",
       "title": "Reprendre les placements sur {{name}} ?",
       "preview": "Applications et bases ici : {{total}}. De nouvelles peuvent à nouveau être placées. Rien n'est ramené."
+    },
+    "many": {
+      "select": "Sélectionner {{name}} pour un déplacement groupé",
+      "selected": "Sélectionnés : {{total}}",
+      "move": "Déplacer ensemble",
+      "clear": "Effacer la sélection",
+      "view": "Voir le déplacement groupé",
+      "title": "Déplacer plusieurs éléments à la fois",
+      "subtitle": "Les bases de données passent en premier, une par une. Le premier refus arrête le reste.",
+      "target": "Déplacer vers",
+      "already": "Déjà sur place",
+      "blocked": "Ne sera pas déplacé : un élément précédent est refusé.",
+      "queued": "En attente de son tour",
+      "moving": "Déplacement...",
+      "moved": "Déplacé",
+      "stopped": "Arrêt ici : {{reason}}",
+      "cancelled": "Annulé, le reste n'a pas été lancé.",
+      "notMoved": "Non déplacé",
+      "start": "Déplacer {{total}}",
+      "keepOpen": "Vous pouvez fermer cette fenêtre. Quitter la vue des serveurs arrête ceux qui attendent encore."
     }
   },
   "board": {

@@ -103,6 +103,11 @@ export const ALERT_KIND_COPY = {
     description: 'alertKinds.cleanup_failing.description',
     action: 'alertKinds.cleanup_failing.action',
   },
+  mesh_link_down: {
+    label: 'alertKinds.mesh_link_down.label',
+    description: 'alertKinds.mesh_link_down.description',
+    action: 'alertKinds.mesh_link_down.action',
+  },
   ups_on_battery: {
     label: 'alertKinds.ups_on_battery.label',
     description: 'alertKinds.ups_on_battery.description',

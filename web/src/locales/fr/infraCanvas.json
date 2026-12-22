@@ -437,5 +437,9 @@
     "queueRestart": "Redémarrer (ajouté au brouillon pour relecture)",
     "queueRedeploy": "Redéployer (ajouté au brouillon pour relecture)",
     "queued": "{{action}} : en attente dans le brouillon"
+  },
+  "incident": {
+    "open_one": "{{count}} incident ouvert sur {{name}}, ouvrir l'incident",
+    "open_other": "{{count}} incidents ouverts sur {{name}}, ouvrir le dernier"
   }
 }

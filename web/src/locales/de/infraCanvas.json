@@ -436,5 +436,9 @@
     "queueRestart": "Neu starten (kommt zur Prüfung in den Entwurf)",
     "queueRedeploy": "Neu bereitstellen (kommt zur Prüfung in den Entwurf)",
     "queued": "{{action}}: im Entwurf vorgemerkt"
+  },
+  "incident": {
+    "open_one": "{{count}} offener Vorfall bei {{name}}, Vorfall öffnen",
+    "open_other": "{{count}} offene Vorfälle bei {{name}}, neuesten öffnen"
   }
 }

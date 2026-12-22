@@ -31,6 +31,11 @@ const DashboardView = lazy(() =>
 const MetricsView = lazy(() =>
   import('./MetricsView').then((m) => ({ default: m.MetricsView })),
 )
+const DashboardPresent = lazy(() =>
+  import('@/components/dashboards/DashboardPresent').then((m) => ({
+    default: m.DashboardPresent,
+  })),
+)
 // Renders nothing until there is a suggestion, so it stays off the route chunk.
 const PackSuggestion = lazy(() =>
   import('./PackSuggestion').then((m) => ({ default: m.PackSuggestion })),
@@ -112,6 +117,15 @@ export function DashboardViews({
       selected !== START_TAB &&
       guide.isLoading)
   const current = rows.find((d) => d.id === savedDashboardId(selected))
+  const presentable = shown.flatMap((id) => {
+    if (id === METRICS_TAB) {
+      return hasApps
+        ? [{ id, name: labelOf(id), doc: metricsDoc(labelOf(id)) }]
+        : []
+    }
+    const row = rows.find((d) => d.id === savedDashboardId(id))
+    return row ? [{ id, name: row.name, doc: row.doc }] : []
+  })
 
   let body: ReactNode = start
   // Only the panel waits: the tab bar above is already live.
@@ -142,46 +156,51 @@ export function DashboardViews({
 
   return (
     <div className="space-y-6">
-      <DashboardTabBar
-        shown={shown}
-        hidden={hidden}
-        selected={selected}
-        labelOf={labelOf}
-        onSelect={(id) => {
-          setEditing(false)
-          pick(id)
-        }}
-        onHide={(id) => {
-          tabs.hide(id)
-          if (id === selected) onTabChange?.(START_TAB, selected)
-        }}
-        onShow={tabs.show}
-        onMove={tabs.move}
-        onAdd={() => {
-          setStarterOpen(true)
-        }}
-        boardActions={
-          current
-            ? {
-                editable: current.editable,
-                editing,
-                busy: actions.busy,
-                onEdit: () => {
-                  setEditing((e) => !e)
-                },
-                onRename: () => {
-                  setRenaming(true)
-                },
-                onExport: (format) => {
-                  actions.exportBoard(current, format)
-                },
-                onDelete: () => {
-                  setDeleting(true)
-                },
-              }
-            : null
-        }
-      />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <DashboardTabBar
+          shown={shown}
+          hidden={hidden}
+          selected={selected}
+          labelOf={labelOf}
+          onSelect={(id) => {
+            setEditing(false)
+            pick(id)
+          }}
+          onHide={(id) => {
+            tabs.hide(id)
+            if (id === selected) onTabChange?.(START_TAB, selected)
+          }}
+          onShow={tabs.show}
+          onMove={tabs.move}
+          onAdd={() => {
+            setStarterOpen(true)
+          }}
+          boardActions={
+            current
+              ? {
+                  editable: current.editable,
+                  editing,
+                  busy: actions.busy,
+                  onEdit: () => {
+                    setEditing((e) => !e)
+                  },
+                  onRename: () => {
+                    setRenaming(true)
+                  },
+                  onExport: (format) => {
+                    actions.exportBoard(current, format)
+                  },
+                  onDelete: () => {
+                    setDeleting(true)
+                  },
+                }
+              : null
+          }
+        />
+        <Suspense fallback={null}>
+          <DashboardPresent boards={presentable} />
+        </Suspense>
+      </div>
       <Suspense fallback={null}>
         <PackSuggestion
           busy={actions.busy}
