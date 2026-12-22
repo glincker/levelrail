@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import type { PhaseView } from '../../../lib/upgradePhases'
 import { formatElapsed } from '../../../lib/upgradeTime'
 import { ENTER_DELAYS } from './progressScale'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 interface Props {
   phase: PhaseView
@@ -75,12 +76,13 @@ export function UpgradeStageNode({
           />
         ) : null}
         {running ? (
-          <span
+          <LevelrailLoader
+            size="inline"
+            decorative
             className={cn(
-              'absolute inset-0 rounded-full border-2 border-transparent border-t-primary',
-              motion && 'animate-spin motion-reduce:animate-none',
+              'absolute inset-0 size-full text-primary',
+              !motion && 'opacity-0',
             )}
-            aria-hidden
           />
         ) : null}
         {fx === 'done' && motion ? (

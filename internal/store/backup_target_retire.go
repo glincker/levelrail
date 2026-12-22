@@ -97,6 +97,9 @@ func (db *DB) retireBackupTarget(ctx context.Context, id string) (int, int, erro
 	if err := deleteServiceSecretsTx(ctx, tx, BackupTargetSecretsKey(id)); err != nil {
 		return 0, 0, err
 	}
+	if err := forgetConnectionRef(ctx, tx, ConnectionRefBackupTarget+id); err != nil {
+		return 0, 0, err
+	}
 	if err := tx.Commit(); err != nil {
 		return 0, 0, fmt.Errorf("store: retire backup target %q: %w", id, err)
 	}

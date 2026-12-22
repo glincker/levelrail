@@ -33,6 +33,7 @@ import { RotateCliTokenDialog } from './RotateCliTokenDialog'
 import type { TokenResource } from '../../types/token'
 import { clientName } from '../../lib/cliCommand'
 import { cliSnippets } from '../../lib/cliSnippets'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const STATUS_DOT: Record<CliStatus, string> = {
   active: 'bg-tone-success-solid',
@@ -69,7 +70,7 @@ function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="truncate text-sm">{value}</dd>
+      <TruncatedText as="dd" text={value} className="truncate text-sm" />
     </div>
   )
 }
@@ -100,7 +101,11 @@ function CliCard({
       <div className="flex min-w-0 items-start gap-2">
         <TerminalGlassIcon aria-hidden="true" className="size-8 shrink-0" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium">{tok.name}</p>
+          <TruncatedText
+            as="p"
+            text={tok.name}
+            className="truncate text-sm font-medium"
+          />
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <span
               aria-hidden="true"

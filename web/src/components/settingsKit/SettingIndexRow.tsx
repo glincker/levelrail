@@ -9,6 +9,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { settingRowId } from './settingRowId'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export interface SettingValueChip {
   label: string
@@ -74,9 +75,11 @@ export function SettingIndexRow({
                 </>
               ) : null}
             </span>
-            <span className="block truncate text-xs text-muted-foreground">
-              {description}
-            </span>
+            <TruncatedText
+              as="span"
+              text={description}
+              className="block truncate text-xs text-muted-foreground"
+            />
           </span>
           {value === undefined ? (
             <span className="text-xs text-muted-foreground">

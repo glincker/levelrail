@@ -29,6 +29,7 @@ import { useTokenExpiryPolicy } from '../hooks/useTokenExpiryPolicy'
 import { RevokeTokenDialog } from './RevokeTokenDialog'
 import { isPlatformToken, TOKEN_ABILITY_BADGE_VARIANT } from '../types/token'
 import type { TokenResource } from '../types/token'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Revoked tokens are never hidden from this list (GET /api/v1/auth/tokens
 // keeps returning them per tokens.go's own doc comment on
@@ -109,10 +110,8 @@ function TokenRows({ tokens, rotatableIds }: TokenTableProps) {
       header: t('tokens.name'),
       cell: (token) => (
         <div className="space-y-1">
-          <span
-            className="block max-w-64 min-w-32 truncate font-medium text-foreground"
-            title={token.name}
-          >
+          <span className="block max-w-64 min-w-32 truncate font-medium text-foreground">
+            <ClipReveal text={token.name} />
             {token.name}
           </span>
           {token.dev_fixture ? (

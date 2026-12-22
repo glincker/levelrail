@@ -33,6 +33,7 @@ import { OrganizationEnvEditor } from '../OrganizationEnvEditor'
 import { SharedEnvSecretsCard } from '../SharedEnvSecretsCard'
 import { DeleteOrganizationDialog } from '../DeleteOrganizationDialog'
 import type { OrgAccess } from '@/lib/orgAccess'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const MEMBER_STACK_MAX = 8
 
@@ -121,7 +122,11 @@ function ProjectCard({
           <FolderGlassIcon className="size-5" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate font-medium">{project.name}</p>
+          <TruncatedText
+            as="p"
+            text={project.name}
+            className="truncate font-medium"
+          />
           <p className="text-xs text-muted-foreground">
             {t('organizationsList.created', {
               defaultValue: 'Created {{when}}',

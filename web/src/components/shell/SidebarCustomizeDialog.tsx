@@ -43,6 +43,7 @@ import {
 } from './navModel'
 import { useExperimentalFeatures } from '@/hooks/useExperimental'
 import { resetNavPersonalization, useNavPrefs } from './useNavPrefsParsed'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const ICON_BTN =
   'inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-hidden hover:bg-state-accent/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring disabled:cursor-not-allowed disabled:opacity-40 pointer-coarse:size-10 [&_svg]:size-4'
@@ -113,14 +114,14 @@ function ReorderRow({
           <GripVerticalGlassIcon className="size-4" />
         </span>
       ) : null}
-      <span
+      <TruncatedText
+        as="span"
+        text={row.label}
         className={cn(
           'min-w-0 flex-1 truncate text-sm',
           row.hidden && 'text-muted-foreground',
         )}
-      >
-        {row.label}
-      </span>
+      />
       {!row.canHide ? (
         <span id={reasonId} className="shrink-0 text-xs text-muted-foreground">
           {hideReason}

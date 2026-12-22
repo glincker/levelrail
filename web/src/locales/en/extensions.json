@@ -1,0 +1,227 @@
+{
+  "sheet": {
+    "title": "Install {{name}}",
+    "subtitle": "Adds {{name}} as a server provider."
+  },
+  "trust": {
+    "verified": "Verified",
+    "community": "Community",
+    "unverified": "Unverified"
+  },
+  "facts": {
+    "publisher": "Publisher",
+    "size": "Size",
+    "license": "License",
+    "unknown": "Not listed"
+  },
+  "egress": {
+    "title": "May call only these hosts",
+    "none": "No outbound hosts declared"
+  },
+  "credentials": {
+    "title": "Will ask for",
+    "secret": "secret"
+  },
+  "warning": "This provider can create billed servers",
+  "readOnly": "Only an admin can install provider plugins.",
+  "install": "Install",
+  "retry": "Retry",
+  "done": "Done",
+  "progress": {
+    "title": "Install progress"
+  },
+  "steps": {
+    "downloading": "Downloading",
+    "verifying": "Verifying signature",
+    "starting": "Starting",
+    "health": "Health check",
+    "ready": "Ready"
+  },
+  "state": {
+    "done": "done",
+    "active": "in progress",
+    "pending": "waiting",
+    "failed": "failed"
+  },
+  "failed": {
+    "generic": "The install did not finish."
+  },
+  "tile": {
+    "review": "Review and install here.",
+    "needsNewer": "Needs a newer Levelrail"
+  },
+  "providers": {
+    "title": "Plugin providers",
+    "listLabel": "Plugin cloud providers",
+    "badge": "Plugin",
+    "connect": "Connect",
+    "update": "Update",
+    "connected": "Connected",
+    "notConnected": "Not connected",
+    "connectFor": "Connect {{name}}",
+    "installFor": "Install {{name}}"
+  },
+  "cred": {
+    "title": "{{name}} credentials",
+    "description": "Sent to the server and kept sealed. Values are never shown again.",
+    "none": "This provider asks for no credentials.",
+    "note": "Secrets are masked and cleared after saving.",
+    "save": "Save and connect",
+    "saving": "Connecting",
+    "optional": "optional",
+    "fillRequired": "Fill the required fields to save",
+    "modeLabel": "Credential type",
+    "recommended": "Recommended",
+    "modeDocs": "{{name}} setup guide",
+    "test": "Test connection",
+    "testing": "Testing",
+    "cancel": "Cancel",
+    "verified": "Verified.",
+    "connectedAs": "Connected as {{who}}",
+    "connected": "{{name}} connected",
+    "openHub": "Open hub",
+    "fix": {
+      "mainAccount": "Create a RAM user and use its key, not the main account key.",
+      "permission": "Grant the missing permission {{action}} to this key and test again.",
+      "badKey": "Check the key ID and secret for typos, then test again.",
+      "network": "Could not reach the provider. Check the server network and try again."
+    },
+    "hint": {
+      "spaces": "Contains spaces: paste only the value.",
+      "trimmed": "Leading or trailing spaces are removed on save.",
+      "looksSecret": "This looks like a secret, not a key ID.",
+      "looksId": "This looks like a key ID, not a secret."
+    },
+    "retry": "Retry",
+    "timeout": "The test got no answer in time. Check the server network and retry.",
+    "unknownField": "This provider plugin does not accept that field. Update the plugin.",
+    "contacting": "Contacting {{name}}",
+    "stillWaiting": "Still waiting for {{name}}. Gives up after {{seconds}}s",
+    "seconds": "{{n}}s",
+    "draft": {
+      "label": "Keep what I typed if this page reloads",
+      "off": "Off",
+      "tab": "Until I close this tab",
+      "minutes": "{{n}} min",
+      "hours": "Trusted device, {{n}} h",
+      "warning": "Kept encrypted in this browser until it expires. Use it only on a device you trust.",
+      "restored": "Restored from your draft, expires in {{n}} min",
+      "clear": "Clear draft"
+    }
+  },
+  "picker": {
+    "search": "Filter providers",
+    "none": "No provider matches",
+    "billed": "Billed servers",
+    "groups": {
+      "connected": "Connected",
+      "available": "Available",
+      "installable": "Plugins you can install"
+    },
+    "chips": {
+      "connected": "Connected",
+      "plugin": "Plugin",
+      "install": "Install",
+      "needsNewer": "Needs newer Levelrail"
+    }
+  },
+  "intro": {
+    "label": "{{name}} overview",
+    "docs": "Docs",
+    "console": "Open console",
+    "docsFor": "Docs for {{name}}",
+    "consoleFor": "Open the {{name}} console",
+    "scopes": "Token needs",
+    "summary": {
+      "hetzner": "European cloud and bare metal servers.",
+      "vultr": "Global cloud compute with an API.",
+      "linode": "Cloud servers from Akamai.",
+      "digitalocean": "Droplets and managed cloud services.",
+      "aws": "Amazon Web Services cloud compute.",
+      "azure": "Microsoft cloud virtual machines.",
+      "gcp": "Google Cloud Compute Engine servers.",
+      "oracle": "Oracle Cloud Infrastructure compute.",
+      "custom": "Any machine you manage yourself."
+    },
+    "docsLabel": "{{name}} docs",
+    "consoleLabel": "{{name}} console",
+    "newTab": "Opens in a new tab"
+  },
+  "hubActions": {
+    "menu": "Provider actions",
+    "noForm": "This provider has no credential form to show.",
+    "rotate": {
+      "menu": "Rotate credentials",
+      "title": "Rotate {{name}} credentials",
+      "subtitle": "Test the new keys first, then save. Running servers keep working.",
+      "saved": "{{name}} credentials rotated"
+    },
+    "update": {
+      "menu": "Update credentials",
+      "title": "Update {{name}} credentials",
+      "subtitle": "Test the new values first, then save.",
+      "saved": "{{name}} credentials updated"
+    },
+    "disconnect": {
+      "menu": "Disconnect",
+      "title": "Disconnect {{name}}?",
+      "stays": "Stays: servers keep running and nothing is deleted at the provider.",
+      "stops": "Stops: provisioning new servers and price lookups until you connect again.",
+      "confirm": "Disconnect",
+      "pending": "Disconnecting",
+      "done": "{{name}} disconnected",
+      "fix": "Check your connection and permissions, then try again."
+    },
+    "uninstall": {
+      "menu": "Uninstall plugin",
+      "title": "Uninstall the {{name}} plugin?",
+      "body": "This removes the plugin from this Levelrail.",
+      "stops": "Provisioning, price lookups and credential checks stop.",
+      "credential": "The stored credential is no longer usable.",
+      "stays": "Servers at the provider are not touched.",
+      "confirm": "Uninstall",
+      "pending": "Uninstalling",
+      "done": "{{name}} plugin uninstalled",
+      "fix": "Check that you have root access, then try again."
+    },
+    "reason": {
+      "notConnected": "Connect the provider first.",
+      "readOnly": "Your role is read only.",
+      "inUse": "Servers still use it. Release them first."
+    },
+    "palette": {
+      "open": "Open {{name}} hub",
+      "rotate": "Rotate {{name}} credentials",
+      "update": "Update {{name}} credentials",
+      "disconnect": "Disconnect {{name}}",
+      "uninstall": "Uninstall {{name}} plugin",
+      "keywords": "provider cloud credentials key token"
+    }
+  },
+  "capabilities": {
+    "title": "Account permissions",
+    "summary": "{{enabled}} of {{total}} enabled",
+    "cannotCreate": "You can connect, but Levelrail cannot create servers with this key.",
+    "needs": "Needs",
+    "unlockedBy": "Unlocked by",
+    "recheck": "Recheck permissions",
+    "copy": "Copy {{value}}",
+    "genericLabel": "Other capability",
+    "addBlocked": "This key cannot create servers.",
+    "fix": "Fix permissions",
+    "label": {
+      "servers_create_delete": "Create and delete servers",
+      "account_network_prepare": "Prepare account networking",
+      "sizes_prices": "Read sizes and prices",
+      "billing_read": "Read billing",
+      "remote_setup": "Set up servers remotely",
+      "object_storage": "Object storage"
+    },
+    "state": {
+      "enabled": "Enabled",
+      "partial": "Partial",
+      "off": "Off",
+      "unknown": "Not checked"
+    }
+  }
+}

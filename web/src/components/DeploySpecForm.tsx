@@ -33,6 +33,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Badge } from '@/components/ui/badge'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const buildTypeValues = [
   'dockerfile',
@@ -464,9 +465,11 @@ function DeploySpecResultSummary({ result }: { result: DeploySpecResult }) {
             {s.error ? (
               <span className="text-xs text-destructive">{s.error}</span>
             ) : (
-              <span className="truncate text-xs text-muted-foreground">
-                {s.image}
-              </span>
+              <TruncatedText
+                as="span"
+                text={s.image ?? ''}
+                className="truncate text-xs text-muted-foreground"
+              />
             )}
           </li>
         ))}

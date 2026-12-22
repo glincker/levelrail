@@ -27,6 +27,7 @@ import {
 import { useRemovePlugin } from '../../queries/plugins'
 import { MarketplaceInstallDialog } from './MarketplaceInstallDialog'
 import { MarketplaceSourcesCard, SourceProblem } from './MarketplaceSourcesCard'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const PAGE_SIZE = 24
 
@@ -53,7 +54,11 @@ function EntryCard({
         <div className="flex items-start gap-3">
           <BrandTile name={entry.icon} label={entry.name} size="sm" />
           <div className="min-w-0 flex-1">
-            <p className="truncate font-medium">{entry.name}</p>
+            <TruncatedText
+              as="p"
+              text={entry.name}
+              className="truncate font-medium"
+            />
             <p className="truncate text-xs text-muted-foreground">
               {t('publisher', { publisher: entry.publisher })} · {entry.version}
             </p>

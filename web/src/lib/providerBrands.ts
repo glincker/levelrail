@@ -20,6 +20,13 @@ export function dnsProviderBrand(provider: string): string {
 const NODE_PROVIDER_BRAND: Record<string, string> = {
   hostinger: 'hostinger',
   akamai: 'akamai',
+  // Plugin providers have no registry row; the cloud glyph covers fakecloud via the empty brand.
+  alibaba: 'alibaba-cloud',
+  aliyun: 'alibaba-cloud',
+  tencent: 'tencent',
+  'tencent-cloud': 'tencent',
+  'alibaba-cloud': 'alibaba-cloud',
+  scaleway: 'scaleway',
   ...Object.fromEntries(NODE_PROVIDER_REGISTRY.map((e) => [e.id, e.brand])),
 }
 

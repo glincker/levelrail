@@ -22,6 +22,8 @@ levelrail-cli upgrade --plan
 
 | Area | In 2.0 |
 | --- | --- |
+| Previews | Password protected by default. See [below](#previews-are-password-protected). |
+| Cloud server spend | Spend budgets can refuse a new server. A `lock` budget can also refuse creates while an older server it covers has no stored price. Providers added by a plugin need an instance budget first. See [Spend budget lock](/spend-budget-lock). |
 | Canvas | A visual project editor and map. It is beta and off by default. Turn it on in Settings, Beta features (the `canvas` switch). It applies at once. Review and Apply also need `iac` on. See [Canvas](/canvas). |
 | Project groups | Group projects in the API, CLI, wall and project switcher. See [Projects and organizations](/projects-and-organizations). |
 | Saved views | Named Canvas views and saved positions per project. See [Canvas and dashboard views](/canvas-and-dashboard-views). |
@@ -37,6 +39,20 @@ New runtime settings, change them live with `levelrail-cli settings runtime set 
 | `projects.groups_max`, `projects.group_name_max_length`, `projects.group_members_max` | Project group limits. |
 | `canvas.layout_max_bytes`, `canvas.layout_max_nodes`, `canvas.layout_coord_bound` | Saved Canvas layout limits. |
 | `canvas.views_max_per_project`, `canvas.views_max_bytes`, `canvas.views_zoom_min_pct`, `canvas.views_zoom_max_pct` | Saved Canvas view limits. |
+
+## Previews are password protected
+
+In 2.0, pull request previews and branch deploys ask for a username and password unless the app's saved preview policy has it turned off.
+
+- An app that never saved a preview policy gets protection. Previews and branch deploys from before the upgrade keep running and do not need a redeploy: Levelrail generates the app's password and puts it in front of them when 2.0 starts routing.
+- A preview is never served without its password while protection is on. If the password cannot be created, for example because the control plane has no master key, the preview stays offline until that is fixed.
+- A preview without its own domain asks for the same password on its automatic address.
+- An app with a saved policy keeps the setting stored there, on or off.
+- The username is `preview`. To see the generated password, select **Reveal** next to **Preview password** on the app's Previews page, or run `levelrail-cli apps preview-policy reveal-gate-password <app>`.
+- To turn protection off for an app, run `levelrail-cli apps previews settings <app> --gate=false`, or clear **Require basic auth on previews** on the Previews page.
+- Tell anyone who reviews previews, and update automated checks that open a preview URL, so they send the password.
+
+See [Password protection](/previews#password-protection).
 
 ## Upgrade
 
@@ -55,7 +71,7 @@ sudo sh install.sh upgrade
 On a Docker install, pull the new tag and recreate the container:
 
 ```bash
-docker pull ghcr.io/glincker/levelrail:beta
+docker pull ghcr.io/glincker/levelrail:latest
 docker compose up -d
 ```
 
@@ -72,12 +88,14 @@ levelrail-cli updates restore-points list
 levelrail-cli updates restore-points restore <id> --yes
 ```
 
-To restore only the control plane backup from `backup-now`:
+To go back to 1.8 with the backup from `backup-now`, restore the old binary and the data together. `--dry-run` lists the local backups:
 
 ```bash
-sudo systemctl stop levelrail
-sudo levelrail restore-db <data dir>/control-plane-backups/<backup file>
-sudo systemctl start levelrail
+sudo levelrail rollback --to v1.8.2 --dry-run
+sudo levelrail rollback --to v1.8.2 \
+  --restore-backup <name> --confirm-data-loss <name>
 ```
+
+Use the version you upgraded from. If the host did not keep that release, [fetch it first](/rollback#applying-on-the-server).
 
 Changes made after the backup are lost. See [Rolling back the control plane](/rollback#which-rollback-command-do-i-use) and [A binary older than the database](/upgrade-safely#a-binary-older-than-the-database).

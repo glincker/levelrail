@@ -6,6 +6,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { useAbilities } from '../../hooks/useAbilities'
 import { useNodeListOptional } from '../../queries/nodes'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 /**
  * One finish step for every Add server method. The status comes from the
@@ -51,7 +52,11 @@ export function AddNodeDone({
           {t('done.title')}
         </h3>
         {name ? (
-          <span className="truncate text-sm text-muted-foreground">{name}</span>
+          <TruncatedText
+            as="span"
+            text={name}
+            className="truncate text-sm text-muted-foreground"
+          />
         ) : null}
         <Badge variant={tone} className="ml-auto" role="status">
           {online ? t('done.online') : t(`done.${status}`)}

@@ -5,6 +5,7 @@ import { buttonVariants } from '@/components/ui/button'
 import { BrandTile } from '@/components/BrandLogoBadge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PageTemplate } from '@/components/shell/PageTemplate'
+import { ProviderHubCards } from '@/components/providerHub/ProviderHubCards'
 import {
   HUBS,
   hubStatusFromHealth,
@@ -185,6 +186,7 @@ export function HubIndexPage() {
           )
         })}
       </ul>
+      <ProviderHubCards />
     </PageTemplate>
   )
 }

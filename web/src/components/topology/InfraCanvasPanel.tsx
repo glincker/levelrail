@@ -24,6 +24,8 @@ import {
   type InspectorTab,
 } from '../canvas/inspector/inspectorTabs'
 import type { ViewContext } from '../../lib/viewContext'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 interface Props {
   node: ProjectTopologyNode
@@ -101,7 +103,11 @@ export function InfraCanvasPanel({
         )}
       >
         <div className="min-w-0">
-          <p className="truncate font-medium text-foreground">{node.label}</p>
+          <TruncatedText
+            as="p"
+            text={node.label}
+            className="truncate font-medium text-foreground"
+          />
           <p className="text-xs text-muted-foreground">
             {t(`kind.${node.kind}`)}
             {node.status && health !== 'asleep'
@@ -164,6 +170,7 @@ export function InfraCanvasPanel({
                     className="flex w-full flex-col rounded-md px-2 py-1.5 text-left hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <span className="truncate text-sm text-foreground">
+                      <ClipReveal text={other.label} />
                       {other.label}
                     </span>
                     <span className="text-xs text-muted-foreground">

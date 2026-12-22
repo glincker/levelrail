@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge'
 import { DnsHostTile } from '@/components/dns/DnsHostChip'
 import type { DnsZone } from '@/types/dns'
 import { delegationChipKey, hostKey, type ProviderId } from './providers'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const CHIP: Record<string, 'success' | 'warning' | 'muted'> = {
   delegated: 'success',
@@ -86,11 +87,13 @@ export function ZonesTable({
             </span>
             <span role="cell" className="flex min-w-0 items-center gap-2">
               <DnsHostTile provider={hostKey(z.provider)} size="xs" />
-              <span className="truncate">
-                {t(`providers.${z.provider as ProviderId}`, {
+              <TruncatedText
+                as="span"
+                text={t(`providers.${z.provider as ProviderId}`, {
                   defaultValue: z.provider,
                 })}
-              </span>
+                className="truncate"
+              />
             </span>
             <span role="cell" className="hidden sm:block">
               {z.private ? t('zones.private') : t('zones.public')}

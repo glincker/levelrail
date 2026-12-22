@@ -27,6 +27,7 @@ import { DeploySuggestions } from './DeploySuggestions'
 import { PendingChangesCard } from './PendingChangesCard'
 import { ProtectedDeployNotice } from './ProtectedDeployNotice'
 import { useDeployActions } from './useDeployActions'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function liveStatusLine(
   t: TFunction<'smartDeploy'>,
@@ -176,9 +177,11 @@ export function GitDeployPanel({
             {data.head ? (
               <>
                 <div className="min-w-0">
-                  <p className="truncate text-sm">
-                    {data.head.message || t('git.noMessage')}
-                  </p>
+                  <TruncatedText
+                    as="p"
+                    text={data.head.message || t('git.noMessage')}
+                    className="truncate text-sm"
+                  />
                   <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
                     <code className="font-mono">
                       {data.head.sha.slice(0, 7)}

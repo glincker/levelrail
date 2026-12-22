@@ -18,5 +18,9 @@
     "deploy": "このサーバーにデプロイ",
     "deployWaiting": "オンラインになると使えます。",
     "deployingTo": "デプロイ先: {{name}}"
+  },
+  "picker": {
+    "more": "その他のプロバイダー",
+    "fewer": "表示を減らす"
   }
 }

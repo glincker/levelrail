@@ -235,7 +235,8 @@
       "nav-hubs-cloudflare-activity": "Opens this tab of the Cloudflare hub.",
       "nav-hubs-cloudflare-registrar": "Opens this tab of the Cloudflare hub.",
       "settings-trusted-cas": "Manage the root CA certificates this server trusts.",
-      "settings-own-certificates": "Upload your own wildcard or internal CA certificates."
+      "settings-own-certificates": "Upload your own wildcard or internal CA certificates.",
+      "action-account-recovery": "Check and fix your ways back in if you are ever locked out."
     },
     "logs": "Logs",
     "deploys": "Deploys",
@@ -400,5 +401,20 @@
     "copyUrl": "Copy the URL of {{name}}",
     "classic": "Open {{name}} in Classic",
     "copied": "URL copied."
+  },
+  "cloud": {
+    "keywords": "cloud provider hetzner digitalocean vultr linode aws oracle alibaba tencent",
+    "connect": "Connect a cloud provider",
+    "addServer": "Add server",
+    "addServerKeywords": "new node create vps",
+    "budget": "Spend budget",
+    "budgetKeywords": "cost cap limit money spending",
+    "installPlugin": "Install a plugin",
+    "pluginKeywords": "marketplace extension add",
+    "pluginLocked": "Turn on Plugins in Beta features",
+    "builtin": "Cloud provider",
+    "installed": "Cloud provider plugin, installed",
+    "installable": "Cloud provider plugin, install from the marketplace",
+    "providerKeywords": "cloud provider server vps"
   }
 }

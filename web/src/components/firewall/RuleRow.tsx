@@ -8,6 +8,7 @@ import { Sparkline, StatusPill } from '@/components/kit'
 import type { FwRule } from '../../queries/firewallEdge'
 import { conditionText } from './firewallRuleModel'
 import { ACTION_TONE, formatCount } from './firewallFormat'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 /** RuleRow is one compact rule: position, name, what it matches, action, hits, an enabled switch and a menu. */
 export function RuleRow({
@@ -45,21 +46,18 @@ export function RuleRow({
         {rule.position}
       </span>
       <div className="min-w-0 flex-1 basis-48">
-        <p className="truncate font-medium" title={rule.name}>
+        <p className="truncate font-medium">
+          <ClipReveal text={rule.name} />
           {rule.name}
         </p>
-        <p
-          className="truncate font-mono text-xs text-muted-foreground"
-          title={when}
-        >
+        <p className="truncate font-mono text-xs text-muted-foreground">
+          <ClipReveal text={when} />
           {when}
         </p>
       </div>
       {rule.scope ? (
-        <span
-          className="max-w-40 truncate font-mono text-xs text-muted-foreground"
-          title={rule.scope}
-        >
+        <span className="max-w-40 truncate font-mono text-xs text-muted-foreground">
+          <ClipReveal text={rule.scope} />
           {rule.scope}
         </span>
       ) : null}

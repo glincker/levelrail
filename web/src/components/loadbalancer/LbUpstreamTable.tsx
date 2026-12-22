@@ -25,6 +25,7 @@ import {
   upstreamShares,
   upstreamView,
 } from './rollup'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 interface Props {
   upstreams: LiveUpstream[]
@@ -154,10 +155,8 @@ export function LbUpstreamTable({
                   icon={<StateGlyphIcon glyph={view.glyph} />}
                 />
                 {view.glyph !== 'ok' ? (
-                  <p
-                    className="truncate text-xs text-muted-foreground"
-                    title={view.reason}
-                  >
+                  <p className="truncate text-xs text-muted-foreground">
+                    <ClipReveal text={view.reason} />
                     {view.reason}
                   </p>
                 ) : null}

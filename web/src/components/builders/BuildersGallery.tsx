@@ -4,6 +4,7 @@ import { PlusGlassIcon } from '@thesvg/ui-react'
 import { cn } from '@/lib/utils'
 import type { Builder } from '../../queries/builders'
 import { BuilderCardView } from './BuilderCardView'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Pure gallery: builders arrive as props and each card comes from renderCard, so a preview can use fixtures.
 export function BuildersGallery({
@@ -38,9 +39,11 @@ export function BuildersGallery({
             </span>
             <span className="min-w-0">
               <span className="block truncate text-sm font-medium text-foreground">
+                <ClipReveal text={t('builders.emptyHeadline')} />
                 {t('builders.emptyHeadline')}
               </span>
               <span className="block truncate text-xs text-muted-foreground">
+                <ClipReveal text={t('builders.emptyHelper')} />
                 {t('builders.emptyHelper')}
               </span>
             </span>

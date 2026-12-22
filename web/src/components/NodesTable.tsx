@@ -40,6 +40,7 @@ import { NodeTrends } from './nodes/NodeTrends'
 import { NodeHealthGlyph } from './nodes/NodeHealthGlyph'
 import { NodeUsageGauges } from './nodes/NodeUsageGauges'
 import { formatDateTime } from '@/lib/formatDate'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Rare path (alert off or writable); keeps alert queries out of the nodes chunk.
 const NodeDiskAlertBar = lazy(() => import('./nodes/NodeDiskAlertBar'))
@@ -118,9 +119,11 @@ export function NodesTable({
           return (
             <span className="flex min-w-48 flex-col gap-1">
               {node.synthetic ? (
-                <span className="truncate text-[15px] font-semibold tracking-[-0.01em] text-foreground">
-                  {node.name}
-                </span>
+                <TruncatedText
+                  as="span"
+                  text={node.name}
+                  className="truncate text-[15px] font-semibold tracking-[-0.01em] text-foreground"
+                />
               ) : (
                 <Link
                   to="/nodes/$id"
@@ -188,9 +191,11 @@ export function NodesTable({
         priority: 3,
         width: 'w-36',
         cell: (node) => (
-          <span className="block truncate font-mono text-xs text-muted-foreground">
-            {node.address ?? t('list.addressNotSet')}
-          </span>
+          <TruncatedText
+            as="span"
+            text={node.address ?? t('list.addressNotSet')}
+            className="block truncate font-mono text-xs text-muted-foreground"
+          />
         ),
       },
       {

@@ -4,6 +4,7 @@ import { StatusPill } from '@/components/kit'
 import { formatDurationMs } from '../../lib/deployDuration'
 import { barTone, type TimelineDeploy } from '../../lib/deployTimeline'
 import { CARD_WIDTH, type CardPlacement } from '../../lib/timelineLayout'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const SHA_LENGTH = 7
 
@@ -11,7 +12,7 @@ function Field({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="truncate text-sm">{value}</dd>
+      <TruncatedText as="dd" text={value} className="truncate text-sm" />
     </div>
   )
 }
@@ -34,7 +35,11 @@ export function TimelineHoverCard({ anchor }: { anchor: CardAnchor | null }) {
       style={{ left: placement.x, top: placement.y, width: CARD_WIDTH }}
     >
       <div className="mb-1.5 flex flex-wrap items-center gap-2">
-        <span className="truncate text-sm font-medium">{deploy.app}</span>
+        <TruncatedText
+          as="span"
+          text={deploy.app}
+          className="truncate text-sm font-medium"
+        />
         <StatusPill
           size="sm"
           tone={barTone(deploy)}

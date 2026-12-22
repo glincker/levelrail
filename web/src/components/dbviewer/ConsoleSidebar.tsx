@@ -14,6 +14,7 @@ import {
 } from '../../queries/databaseViewer'
 import { formatDateTime } from '@/lib/formatDate'
 import { QueryWatchControl } from './QueryWatchControl'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const PREVIEW_CHARS = 100
 
@@ -88,9 +89,11 @@ export function ConsoleSidebar({
                   }}
                 >
                   <span className="block truncate text-sm font-medium">
+                    <ClipReveal text={q.name} />
                     {q.name}
                   </span>
                   <span className="block truncate font-mono text-xs text-muted-foreground">
+                    <ClipReveal text={preview(q.sql)} />
                     {preview(q.sql)}
                   </span>
                 </button>
@@ -165,6 +168,7 @@ export function ConsoleSidebar({
                   }}
                 >
                   <span className="block truncate font-mono text-xs">
+                    <ClipReveal text={preview(h.sql)} />
                     {preview(h.sql)}
                   </span>
                   <span className="text-xs text-muted-foreground">

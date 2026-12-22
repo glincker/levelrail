@@ -17,6 +17,7 @@ import {
 import { ruleText, useHetznerT } from './hetznerFormat'
 import { RulesDiff } from './planDiff'
 import { WriteFlow } from './WriteFlow'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export function FirewallSheet({
   item,
@@ -72,9 +73,11 @@ export function FirewallSheet({
                       {ruleText(r, t)}
                     </span>
                     {r.description ? (
-                      <span className="hidden truncate text-muted-foreground sm:inline">
-                        {r.description}
-                      </span>
+                      <TruncatedText
+                        as="span"
+                        text={r.description}
+                        className="hidden truncate text-muted-foreground sm:inline"
+                      />
                     ) : null}
                     <Button
                       type="button"

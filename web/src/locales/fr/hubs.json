@@ -63,5 +63,143 @@
     "accounts_many": "{{count}} comptes",
     "accounts_other": "{{count}} comptes",
     "manage": "Gérer"
+  },
+  "providerHub": {
+    "strip": {
+      "label": "Chiffres du fournisseur",
+      "active": "{{servers}} actifs",
+      "burn": "Coût par heure",
+      "committed": "Engagé sur la période",
+      "budget": "Budget utilisé",
+      "noBudget": "Aucun budget",
+      "perHour": "{{price}}/h",
+      "budgetBar": "Budget {{state}}"
+    },
+    "budget": {
+      "ok": "dans la limite",
+      "warning": "proche de la limite",
+      "blocked": "bloqué"
+    },
+    "serverState": {
+      "unknown_outcome": "Résultat inconnu",
+      "running": "En marche",
+      "creating": "Création",
+      "failed": "Échec",
+      "released": "Libéré"
+    },
+    "row": {
+      "meta": "{{actor}}, {{when}}",
+      "system": "système",
+      "counts": "Compte dans le budget",
+      "unknownOutcome": "Le fournisseur n'a pas confirmé {{server}}. Vérifiez sa console, il peut encore être facturé."
+    },
+    "servers": {
+      "title": "{{Servers}}",
+      "emptyTitle": "Pas encore de {{servers}}",
+      "emptyBody": "Ajoutez {{server}} et il apparaîtra ici avec son prix et son effet sur le budget.",
+      "more": "Charger plus"
+    },
+    "activity": {
+      "title": "Activité",
+      "empty": "Rien ne s'est encore passé.",
+      "unknown": "inconnu"
+    },
+    "conn": {
+      "notConnected": "Non connecté",
+      "invalid": "Identifiant invalide",
+      "ok": "Connecté",
+      "unknown": "Pas encore vérifié"
+    },
+    "menu": {
+      "label": "Actions du fournisseur",
+      "rotate": "Renouveler l'identifiant",
+      "update": "Mettre à jour le plugin",
+      "disconnect": "Déconnecter",
+      "uninstall": "Désinstaller le plugin"
+    },
+    "header": {
+      "label": "Aperçu de {{name}}",
+      "version": "v{{v}}",
+      "signed": "Signé",
+      "update": "Mise à jour disponible",
+      "docs": "Docs",
+      "console": "Console"
+    },
+    "credential": {
+      "stored": "Identifiant vérifié {{when}}",
+      "none": "Connectez un identifiant pour ajouter {{server}}.",
+      "never": "jamais"
+    },
+    "readOnly": "Votre rôle est en lecture seule pour cette action.",
+    "add": "Ajouter {{server}}",
+    "connect": "Connecter",
+    "unavailable": {
+      "title": "Hub indisponible",
+      "body": "Ce fournisseur n'a aucune donnée de hub sur ce serveur. Vérifiez la connexion et réessayez.",
+      "back": "Retour aux hubs"
+    },
+    "index": {
+      "title": "Hubs des fournisseurs",
+      "spend": "{{price}}/h",
+      "noSpend": "Aucune dépense",
+      "open": "Ouvrir"
+    },
+    "budgetCard": {
+      "label": "Budget de dépenses",
+      "title": "Budget de dépenses",
+      "edit": "Modifier le budget de dépenses",
+      "state": {
+        "ok": "Dans la limite",
+        "warning": "Proche de la limite",
+        "blocked": "Verrouillé",
+        "none": "Aucun budget"
+      },
+      "counted_one": "{{count}} serveur compté",
+      "counted_other": "{{count}} serveur compté",
+      "unknown_one": "({{count}} au résultat inconnu)",
+      "unknown_other": "({{count}} au résultat inconnu)",
+      "bar": "Budget utilisé à {{used}} pour cent",
+      "usage": "{{used}} sur {{limit}}, alerte à {{warn}} pour cent",
+      "none": "Aucune limite pour ce fournisseur. Les serveurs ne sont pas plafonnés.",
+      "scope": "Portée",
+      "scopeId": "ID d'équipe ou d'utilisateur",
+      "scopes": {
+        "instance": "Instance",
+        "team": "Équipe",
+        "user": "Utilisateur"
+      },
+      "limit": "Limite mensuelle",
+      "currency": "Devise",
+      "save": "Enregistrer la limite",
+      "saving": "Enregistrement",
+      "saved": "Budget enregistré.",
+      "viewerReason": "Seul un administrateur peut modifier un budget.",
+      "errors": {
+        "amount": "Saisissez un montant positif. ",
+        "currency": "Utilisez un code de devise à 3 lettres. ",
+        "scopeId": "Saisissez l'ID de l'équipe ou de l'utilisateur."
+      },
+      "appliesTo": "S’applique à",
+      "targets": {
+        "provider": "Ce fournisseur",
+        "all": "Tous les fournisseurs"
+      },
+      "enforcement": "À la limite",
+      "enforcements": {
+        "lock": "Bloquer les nouveaux serveurs",
+        "warn": "Avertir seulement"
+      },
+      "shown": "Affiché : {{budget}}",
+      "blocking": "Bloque les nouveaux serveurs : {{budgets}}"
+    },
+    "guidance": {
+      "estimate": "Estimé à {{hourly}}/h, environ {{monthly}} par mois",
+      "headroom": "Marge du budget : {{remaining}} restants",
+      "exceeds": "Cette taille dépasserait le budget ({{remaining}} restants). Choisissez plus petit ou relevez la limite.",
+      "warnOver": "Cette taille dépasse le budget (reste {{remaining}}). Le budget ne fait qu'avertir, vous pouvez quand même le créer.",
+      "refusedTitle": "Un budget de dépenses a refusé ce serveur",
+      "openBudget": "Ouvrir le budget du fournisseur",
+      "otherScope": "Cette taille dépasse un budget qui ne compte pas vos serveurs ({{remaining}} restant), vous pouvez donc quand même la créer."
+    }
   }
 }

@@ -17,6 +17,7 @@ import { doneStages, isLive, runNode, statusTone } from '../../lib/hubView'
 import { HubJobActions } from './HubJobActions'
 import { HubRunActions } from './HubRunActions'
 import type { HubCacheState, HubNode, HubRun } from '../../queries/hub'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const CACHE_TONE: Record<HubCacheState, string> = {
   hit: 'border-tone-success-border bg-tone-success-soft text-tone-success',
@@ -134,9 +135,13 @@ export function HubRunRow({
         title={run.reason}
       />
       <RunLink run={run}>
-        <span className="truncate">{run.app}</span>
+        <TruncatedText as="span" text={run.app} className="truncate" />
         {run.name ? (
-          <span className="truncate text-muted-foreground">{run.name}</span>
+          <TruncatedText
+            as="span"
+            text={run.name}
+            className="truncate text-muted-foreground"
+          />
         ) : null}
         <ArrowRightGlassIcon className="size-3.5 shrink-0" aria-hidden="true" />
         <span className="sr-only">{t('openRun')}</span>

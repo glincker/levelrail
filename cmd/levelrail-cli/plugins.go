@@ -31,6 +31,8 @@ func pluginsUsage(prog string) string {
                                                           run a command the plugin declares in its manifest (shows data or presses a button)
   %[1]s plugins trust add --name NAME --public-key B64 [flags]   trust a publisher's ed25519 public key
   %[1]s plugins trust list|remove <key-id> [flags]        show or revoke trusted keys
+  %[1]s plugins install-jobs start|list|get ...            background marketplace installs with progress and rollback (start --wait)
+  %[1]s plugins orphans clean <plugin> [flags]            remove leftovers of a plugin that is not installed
   %[1]s plugins marketplace search|info|install|update|refresh|sources ...
                                                           browse and one-step install from signed indexes (run it with no arguments for details)
 
@@ -87,6 +89,10 @@ func runPlugins(prog string, args []string, stdout, stderr io.Writer, lookupEnv 
 		return runPluginsRun(prog, rest, stdout, stderr, lookupEnv)
 	case "trust":
 		return runPluginsTrust(prog, rest, stdout, stderr, lookupEnv)
+	case "install-jobs":
+		return runPluginsInstallJobs(prog, rest, stdout, stderr, lookupEnv)
+	case "orphans":
+		return runPluginsOrphans(prog, rest, stdout, stderr, lookupEnv)
 	case "marketplace":
 		return runPluginsMarketplace(prog, rest, stdout, stderr, lookupEnv)
 	default:

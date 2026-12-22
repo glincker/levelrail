@@ -385,8 +385,35 @@ func (s *resticSession) backup(ctx context.Context, args []string) (resticSummar
 	}
 }
 
+// ErrBorrowedKeyRemote refuses to hand a saved connection's key to another server.
+var ErrBorrowedKeyRemote = errors.New("backup: this target uses a saved connection's key, which is not sent to another server: give the target its own access key to back up this app incrementally")
+
+// keyBorrower is how a secrets resolver says a target borrows its key; objectstore.StorageCreds does.
+type keyBorrower interface {
+	ConnectionRef(ctx context.Context, targetID string) (string, error)
+}
+
+// keyMayReach guards rt, nil for this server: a borrowed key can open far more than the backup bucket.
+func (s *Restic) keyMayReach(ctx context.Context, rt docker.Runtime, targetID string) error {
+	b, ok := s.Secrets.(keyBorrower)
+	if !ok || rt == nil {
+		return nil
+	}
+	ref, err := b.ConnectionRef(ctx, targetID)
+	if err != nil {
+		return fmt.Errorf("backup: check whose key the target uses: %w", err)
+	}
+	if ref != "" {
+		return ErrBorrowedKeyRemote
+	}
+	return nil
+}
+
 // Backup snapshots one volume, creating the repository on first use. rt is the volume's node, nil for this server.
 func (s *Restic) Backup(ctx context.Context, rt docker.Runtime, d Destination, src ResticSource) (ResticSnapshot, error) {
+	if err := s.keyMayReach(ctx, rt, d.TargetID); err != nil {
+		return ResticSnapshot{}, err
+	}
 	sess, err := s.open(ctx, rt, d, src.DockerVolume)
 	if err != nil {
 		return ResticSnapshot{}, err

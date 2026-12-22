@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"maps"
 	"net/http"
 	"slices"
@@ -43,6 +44,9 @@ type userCall struct {
 }
 
 type userCacheKey struct{}
+
+// errSharedRead is what waiters see when the caller doing the shared read panicked.
+var errSharedRead = errors.New("api: shared read did not finish")
 
 // carryUserCache hands the parent's user rows to a replayed sub-request of the
 // same caller (same headers, inside the parent's lifetime, read only parent);
@@ -111,22 +115,29 @@ func (m *userCache) load(ctx context.Context, id string, read func(context.Conte
 		u := copyUser(*c.user)
 		return &u, nil
 	}
-	c := &userCall{gen: m.gen, done: make(chan struct{})}
+	c := &userCall{gen: m.gen, done: make(chan struct{}), err: errSharedRead}
 	if m.flight == nil {
 		m.flight = map[string]*userCall{}
 	}
 	m.flight[id] = c
 	m.mu.Unlock()
-	c.user, c.err = read(ctx, id)
-	m.mu.Lock()
-	if m.flight[id] == c {
-		delete(m.flight, id)
-	}
-	if c.err == nil && c.user != nil && m.gen == c.gen {
-		m.users[c.user.ID] = copyUser(*c.user)
-	}
-	m.mu.Unlock()
-	close(c.done)
+	// Deferred so a panicking read still releases the waiters.
+	func() {
+		defer func() {
+			m.mu.Lock()
+			if m.flight[id] == c {
+				delete(m.flight, id)
+			}
+			m.mu.Unlock()
+			close(c.done)
+		}()
+		c.user, c.err = read(ctx, id)
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		if c.err == nil && c.user != nil && m.gen == c.gen {
+			m.users[c.user.ID] = copyUser(*c.user)
+		}
+	}()
 	if c.err != nil || c.user == nil {
 		return c.user, c.err
 	}
@@ -333,23 +344,30 @@ func memoRead[T any](ctx context.Context, m *userCache, key string, get func() (
 		// A failed shared read is never reused: read again.
 		m.mu.Lock()
 	}
-	c := &memoCall{gen: m.gen, done: make(chan struct{})}
+	c := &memoCall{gen: m.gen, done: make(chan struct{}), err: errSharedRead}
 	if m.calls == nil {
 		m.calls = map[string]*memoCall{}
 	}
 	m.calls[key] = c
 	m.mu.Unlock()
+	// Deferred so a panicking read still releases the waiters, who then read again.
+	defer func() {
+		m.mu.Lock()
+		if m.calls[key] == c {
+			delete(m.calls, key)
+		}
+		m.mu.Unlock()
+		close(c.done)
+	}()
 	v, err := read(ctx)
-	m.mu.Lock()
-	if m.calls[key] == c {
-		delete(m.calls, key)
-	}
-	if err == nil && m.gen == c.gen && keep(v) {
-		put(clone(v))
-	}
-	m.mu.Unlock()
+	func() {
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		if err == nil && m.gen == c.gen && keep(v) {
+			put(clone(v))
+		}
+	}()
 	c.val, c.err = clone(v), err
-	close(c.done)
 	if err != nil {
 		return zero, err
 	}

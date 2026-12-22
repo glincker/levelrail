@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"net/url"
 	"path"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -19,7 +20,9 @@ import (
 	smithyhttp "github.com/aws/smithy-go/transport/http"
 
 	"github.com/glincker/levelrail/internal/backup"
+	"github.com/glincker/levelrail/internal/connhub"
 	"github.com/glincker/levelrail/internal/fielddesc"
+	"github.com/glincker/levelrail/internal/objectstore"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -88,6 +91,12 @@ type backupTargetResource struct {
 	HostKey string `json:"host_key,omitempty"`
 	// ShareID is the registered network share a share target is stored on; bucket is the folder in it.
 	ShareID string `json:"share_id,omitempty"`
+	// UsesConnection is true when the key comes from a saved connection instead of this target.
+	UsesConnection bool `json:"uses_connection"`
+	// ConnectionRef names that connection, only for callers who may read it.
+	ConnectionRef string `json:"connection_ref,omitempty"`
+	// Warnings is set on create, for example full_account_key.
+	Warnings []string `json:"warnings,omitempty"`
 }
 
 // backupProviderLocal is the API-only provider name for a host directory target.
@@ -249,6 +258,8 @@ type createBackupTargetRequest struct {
 	HostKey              string `json:"host_key,omitempty"`
 	// ShareID is the id or name of a registered network share (provider share).
 	ShareID string `json:"share_id,omitempty"`
+	// UseConnection is the ref of a saved connection to take the key from, instead of sending one.
+	UseConnection string `json:"use_connection,omitempty"`
 }
 
 // validateCreateBackupTargetRequest checks everything except whether the
@@ -337,11 +348,22 @@ func descriptorProblem(values map[string]string, skip ...string) error {
 }
 
 func validateCreateBackupTargetRequest(ctx context.Context, req createBackupTargetRequest) error {
+	var skip []string
+	if req.UseConnection != "" {
+		if req.AccessKeyID != "" || req.SecretAccessKey != "" || req.PrivateKey != "" || req.PrivateKeyPassphrase != "" || req.CABundle != "" {
+			return errors.New("use_connection cannot be combined with keys in the same request")
+		}
+		skip = []string{"access_key_id", "secret_access_key", "private_key"}
+	}
 	if err := descriptorProblem(map[string]string{
 		"name": req.Name, "provider": req.Provider, "endpoint": req.Endpoint, "region": req.Region, "bucket": req.Bucket,
 		"access_key_id": req.AccessKeyID, "secret_access_key": req.SecretAccessKey, "private_key": req.PrivateKey, "host_key": req.HostKey, "share_id": req.ShareID,
-	}); err != nil {
+	}, skip...); err != nil {
 		return err
+	}
+	if req.UseConnection != "" {
+		// The shared field check refuses every provider that is not plain S3.
+		return validateBackupTargetFields(req.Name, req.Provider, req.Endpoint, req.Region, req.Bucket)
 	}
 	if req.Provider == backupProviderShare {
 		return validateShareTarget(req.Name, req.ShareID, req.Bucket)
@@ -510,7 +532,12 @@ func (rt *Router) handleListBackupTargets(w http.ResponseWriter, r *http.Request
 	}
 	out := make([]backupTargetResource, 0, len(targets))
 	for _, t := range targets {
-		out = append(out, toBackupTargetResource(t))
+		view, err := rt.backupTargetView(r, t)
+		if err != nil {
+			rt.internalError(w, "api: list backup targets: connection access", err, slog.String("id", t.ID))
+			return
+		}
+		out = append(out, view)
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -535,7 +562,7 @@ func (rt *Router) handleGetBackupTarget(w http.ResponseWriter, r *http.Request) 
 		rt.internalError(w, "api: get backup target failed", err, slog.String("id", id))
 		return
 	}
-	writeJSON(w, http.StatusOK, toBackupTargetResource(t))
+	rt.writeBackupTarget(w, r, t)
 }
 
 // handleCreateBackupTarget handles POST /api/v1/backup-targets.
@@ -560,9 +587,15 @@ func (rt *Router) handleCreateBackupTarget(w http.ResponseWriter, r *http.Reques
 	if !decodeReq(w, r, &req) {
 		return
 	}
-	if target, ok := rt.createBackupTarget(w, r, req); ok {
-		writeJSON(w, http.StatusCreated, toBackupTargetResource(target))
+	target, ok := rt.createBackupTarget(w, r, req)
+	if !ok {
+		return
 	}
+	out := toBackupTargetResource(target)
+	if req.UseConnection != "" {
+		out.UsesConnection, out.ConnectionRef, out.Warnings = true, req.UseConnection, connectionWarnings(target, req.UseConnection)
+	}
+	writeJSON(w, http.StatusCreated, out)
 }
 
 // createBackupTarget validates and stores one target with its secrets. It writes the error
@@ -601,6 +634,9 @@ func (rt *Router) createBackupTarget(w http.ResponseWriter, r *http.Request, req
 
 		IncrementalVolumes: req.IncrementalVolumes,
 	}
+	if req.UseConnection != "" && !rt.authorizeTargetConnection(w, r, target, req.UseConnection) {
+		return store.BackupTarget{}, false
+	}
 	if req.IncrementalVolumes {
 		if err := rt.ensureResticPassword(r.Context(), id); err != nil {
 			rt.internalError(w, "api: create backup target: set repository password failed", err, slog.String("id", id))
@@ -624,10 +660,17 @@ func (rt *Router) createBackupTarget(w http.ResponseWriter, r *http.Request, req
 			return store.BackupTarget{}, false
 		}
 	default:
+		secretsKey := store.BackupTargetSecretsKey(id)
+		if req.UseConnection != "" {
+			if err := rt.backupSecrets.SetValue(r.Context(), secretsKey, objectstore.ConnectionRefKey, req.UseConnection); err != nil {
+				rt.internalError(w, "api: create backup target: set connection failed", err, slog.String("id", id))
+				return store.BackupTarget{}, false
+			}
+			break
+		}
 		if req.Provider == backupProviderWebDAV {
 			webDAVStored(&target, req.Endpoint, req.Bucket)
 		}
-		secretsKey := store.BackupTargetSecretsKey(id)
 		if req.CABundle != "" {
 			if err := rt.backupSecrets.SetValue(r.Context(), secretsKey, "ca_bundle", req.CABundle); err != nil {
 				rt.internalError(w, "api: create backup target: set ca_bundle failed", err, slog.String("id", id))
@@ -700,11 +743,13 @@ func (rt *Router) handleUpdateBackupTarget(w http.ResponseWriter, r *http.Reques
 		shareStored(&t, shareID, req.Bucket)
 		provider, endpoint, region, bucket = t.Provider, t.Endpoint, t.Region, t.Bucket
 	}
-	// Stored credentials only follow an unchanged destination; a new one needs its own.
-	// A share target holds none: the password stays with the registered share.
-	if req.Provider != backupProviderShare && req.AccessKeyID == "" && backupTargetDestination(current.Provider, current.Endpoint, current.Region) != backupTargetDestination(provider, endpoint, region) {
-		writeError(w, http.StatusBadRequest, "changing the provider or endpoint requires access_key_id and secret_access_key in the same request")
-		return
+	// A share target holds no key: the password stays with the registered share.
+	if req.Provider != backupProviderShare && req.AccessKeyID == "" {
+		moved := current
+		moved.Provider, moved.Endpoint, moved.Region, moved.Bucket = provider, endpoint, region, bucket
+		if !rt.authorizeKeptKey(w, r, current, moved) {
+			return
+		}
 	}
 	if req.Provider == backupProviderWebDAV {
 		if (req.CABundle != "" || req.ClearCABundle) && req.AccessKeyID == "" {
@@ -761,7 +806,210 @@ func (rt *Router) handleUpdateBackupTarget(w http.ResponseWriter, r *http.Reques
 		rt.internalError(w, "api: update backup target: reload after update failed", err, slog.String("id", id))
 		return
 	}
-	writeJSON(w, http.StatusOK, toBackupTargetResource(updated))
+	rt.writeBackupTarget(w, r, updated)
+}
+
+// storageCreds is nil when this control plane cannot read stored credentials back.
+func (rt *Router) storageCreds() *objectstore.StorageCreds {
+	reader, ok := rt.backupSecrets.(backup.SecretsResolver)
+	if !ok {
+		return nil
+	}
+	conns, _ := any(rt.apps).(objectstore.ConnectionStore)
+	return &objectstore.StorageCreds{Store: conns, Secrets: reader}
+}
+
+// connectionStorage names the compatibility rule for a target: its provider, or the one its endpoint belongs to.
+func connectionStorage(t store.BackupTarget) string {
+	if t.Provider != store.BackupProviderCustom {
+		return t.Provider
+	}
+	u, err := url.Parse(t.Endpoint)
+	if err != nil {
+		return ""
+	}
+	host := strings.ToLower(u.Hostname())
+	for _, rule := range connhub.StorageRules() {
+		for _, hint := range rule.HostHints {
+			if strings.Contains(host, hint) {
+				return rule.Storage
+			}
+		}
+	}
+	return ""
+}
+
+// connectionWarnings repeats what the compatible connections list said about ref.
+func connectionWarnings(t store.BackupTarget, ref string) []string {
+	if strings.HasPrefix(ref, connhub.KindBackup+":") {
+		return nil
+	}
+	storage := connectionStorage(t)
+	for _, rule := range connhub.StorageRules() {
+		if rule.Storage == storage && rule.FullAccountKey {
+			return []string{connhub.WarnFullAccountKey}
+		}
+	}
+	return nil
+}
+
+// connectionSourceVisible applies the source's own access rule on top of the hub's: cloud accounts
+// have grants and an owning team, and strict isolation hides backup targets.
+func (rt *Router) connectionSourceVisible(r *http.Request, ref string) (bool, error) {
+	kind, id, _ := strings.Cut(ref, ":")
+	switch kind {
+	case connhub.KindBackup:
+		hidden, err := rt.backupTargetsHidden(r)
+		return err == nil && !hidden, err
+	case connhub.KindCloudAccount, connhub.KindNodeProvider:
+	default:
+		return true, nil
+	}
+	st, ok := rt.cloudAcctStore()
+	if !ok {
+		return false, nil
+	}
+	if kind == connhub.KindNodeProvider {
+		// The default account holds the same secret as the provider connection.
+		id = store.DefaultCloudAccountID(id)
+	}
+	a, err := st.GetCloudAccount(r.Context(), id)
+	if errors.Is(err, store.ErrCloudAccountNotFound) {
+		return kind == connhub.KindNodeProvider, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("load cloud account: %w", err)
+	}
+	seen, err := rt.cloudAccountVisible(r, st, []store.CloudAccount{a})
+	return len(seen) == 1, err
+}
+
+// authorizeTargetConnection lets a target borrow a key only when the compatible connections list
+// would offer that connection to this caller, and the key can really be used. It writes the answer itself.
+func (rt *Router) authorizeTargetConnection(w http.ResponseWriter, r *http.Request, t store.BackupTarget, ref string) bool {
+	creds := rt.storageCreds()
+	if creds == nil {
+		writeError(w, http.StatusNotImplemented, "saved connections cannot be used for backup targets on this control plane")
+		return false
+	}
+	c, ok := rt.loadBindableConnection(w, r, ref)
+	if !ok {
+		return false
+	}
+	if visible, err := rt.connectionSourceVisible(r, ref); err != nil {
+		rt.internalError(w, "api: backup target: connection source access", err)
+		return false
+	} else if !visible {
+		writeError(w, http.StatusNotFound, msgConnectionNotFound)
+		return false
+	}
+	// The checks above already proved access to this one connection.
+	list := connhub.ReusableFor(connhub.Consumer{Storage: connectionStorage(t)}, []connhub.Connection{c},
+		connhub.Target{Type: consumerBackupTarget}, func(connhub.Connection) bool { return true })
+	if len(list.Candidates) == 0 {
+		writeError(w, http.StatusBadRequest, "this connection cannot be used for this backup target")
+		return false
+	}
+	if err := creds.Check(r.Context(), t, ref); errors.Is(err, objectstore.ErrConnectionUnusable) {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return false
+	} else if err != nil {
+		rt.internalError(w, "api: backup target: check connection failed", err)
+		return false
+	}
+	return true
+}
+
+// authorizeKeptKey guards an update that sends no new key: the stored one only follows an unchanged
+// provider and endpoint, and a borrowed one needs access to its connection for any new use. It writes the answer itself.
+func (rt *Router) authorizeKeptKey(w http.ResponseWriter, r *http.Request, current, moved store.BackupTarget) bool {
+	if backupTargetDestination(current.Provider, current.Endpoint, current.Region) != backupTargetDestination(moved.Provider, moved.Endpoint, moved.Region) {
+		writeError(w, http.StatusBadRequest, "changing the provider or endpoint requires access_key_id and secret_access_key in the same request")
+		return false
+	}
+	creds := rt.storageCreds()
+	if creds == nil || moved == current {
+		return true
+	}
+	ref, err := creds.ConnectionRef(r.Context(), current.ID)
+	if err != nil {
+		rt.internalError(w, "api: update backup target: read connection failed", err, slog.String("id", current.ID))
+		return false
+	}
+	return ref == "" || rt.authorizeTargetConnection(w, r, moved, ref)
+}
+
+// backupTargetView adds where the key comes from; the ref is left out for callers who may not read that connection.
+func (rt *Router) backupTargetView(r *http.Request, t store.BackupTarget) (backupTargetResource, error) {
+	out := toBackupTargetResource(t)
+	creds := rt.storageCreds()
+	if creds == nil {
+		return out, nil
+	}
+	ref, err := creds.ConnectionRef(r.Context(), t.ID)
+	if err != nil {
+		// The view grants nothing, and one unreadable key must not hide every target.
+		rt.logger.Warn("api: backup target: read connection failed", slog.String("id", t.ID), slog.String("error", err.Error()))
+		return out, nil
+	}
+	if ref == "" {
+		return out, nil
+	}
+	out.UsesConnection = true
+	c, err := rt.connectionHub().Get(r.Context(), ref)
+	if errors.Is(err, connhub.ErrNotFound) {
+		return out, nil
+	}
+	if err != nil {
+		return out, fmt.Errorf("load connection: %w", err)
+	}
+	ok, err := rt.connectionReadable(r, c)
+	if err == nil && ok {
+		ok, err = rt.connectionSourceVisible(r, ref)
+	}
+	if err != nil {
+		return out, err
+	}
+	if ok {
+		out.ConnectionRef = ref
+	}
+	return out, nil
+}
+
+func (rt *Router) writeBackupTarget(w http.ResponseWriter, r *http.Request, t store.BackupTarget) {
+	out, err := rt.backupTargetView(r, t)
+	if err != nil {
+		rt.internalError(w, "api: backup target: connection access", err, slog.String("id", t.ID))
+		return
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+// targetsBorrowingFrom names the targets that take their key from any of refs.
+func (rt *Router) targetsBorrowingFrom(ctx context.Context, refs ...string) ([]string, error) {
+	creds := rt.storageCreds()
+	if creds == nil {
+		return nil, nil
+	}
+	targets, err := rt.backupTargets.ListBackupTargets(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list backup targets: %w", err)
+	}
+	var names []string
+	for _, t := range targets {
+		// A target cannot borrow from itself, and its own unreadable key must not block its removal.
+		if slices.Contains(refs, store.ConnectionRefBackupTarget+t.ID) {
+			continue
+		}
+		ref, err := creds.ConnectionRef(ctx, t.ID)
+		if err != nil {
+			return nil, fmt.Errorf("read connection: %w", err)
+		}
+		if ref != "" && slices.Contains(refs, ref) {
+			names = append(names, t.Name)
+		}
+	}
+	return names, nil
 }
 
 // handleDeleteBackupTarget handles DELETE /api/v1/backup-targets/{id}.
@@ -782,6 +1030,13 @@ func (rt *Router) retireBackupTarget(w http.ResponseWriter, r *http.Request, id,
 		return
 	}
 	if rt.refuseStandbyTargetChange(w, r, id) {
+		return
+	}
+	if borrowers, err := rt.targetsBorrowingFrom(r.Context(), store.ConnectionRefBackupTarget+id); err != nil {
+		rt.internalError(w, "api: delete "+noun+": check borrowed keys failed", err, slog.String("id", id))
+		return
+	} else if len(borrowers) > 0 {
+		writeError(w, http.StatusConflict, noun+" is still in use: its key is used by backup targets "+strings.Join(borrowers, ", ")+"; give those their own keys or remove them first")
 		return
 	}
 	res, err := rt.backupTargets.RetireBackupTarget(r.Context(), id)

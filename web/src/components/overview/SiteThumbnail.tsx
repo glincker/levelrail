@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { GlobeGlassIcon } from '@thesvg/ui-react'
 import { RelativeTime } from '@/components/kit'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function faviconOf(url: string): string | undefined {
   try {
@@ -44,9 +45,11 @@ export function SiteThumbnail({
           <span className="size-2 rounded-full bg-border" />
           <span className="size-2 rounded-full bg-border" />
         </span>
-        <span className="min-w-0 flex-1 truncate rounded bg-muted px-2 py-0.5 text-center text-xs text-muted-foreground">
-          {hostOf(url)}
-        </span>
+        <TruncatedText
+          as="span"
+          text={hostOf(url)}
+          className="min-w-0 flex-1 truncate rounded bg-muted px-2 py-0.5 text-center text-xs text-muted-foreground"
+        />
       </div>
       <div className="flex flex-1 flex-col items-center justify-center gap-2 px-4 text-center">
         {icon && !iconFailed ? (
@@ -63,7 +66,11 @@ export function SiteThumbnail({
             <GlobeGlassIcon className="size-6" aria-hidden="true" />
           </span>
         )}
-        <p className="max-w-full truncate text-base font-semibold">{title}</p>
+        <TruncatedText
+          as="p"
+          text={title}
+          className="max-w-full truncate text-base font-semibold"
+        />
         {deployedAt ? (
           <p className="text-xs text-muted-foreground">
             {t('preview.deployedAgo')} <RelativeTime at={deployedAt} />

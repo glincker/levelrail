@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export type ThemeValue = 'system' | 'light' | 'dark'
 export type ThemeChoiceValue = ThemeValue | 'oled'
@@ -97,7 +98,10 @@ export function ThemeChoice<V extends ThemeChoiceValue = ThemeValue>({
                 c.swatch,
               )}
             />
-            <span className="truncate">{t(c.key)}</span>
+            <span className="truncate">
+              <ClipReveal text={t(c.key)} />
+              {t(c.key)}
+            </span>
           </button>
         )
       })}

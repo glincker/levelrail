@@ -8,6 +8,7 @@ import { useCopyToClipboard } from '../../hooks/useCopyToClipboard'
 import type { Deployment } from '../../types/deployment'
 import { pinnedRef } from '../../lib/deploymentPresentation'
 import { shortDigest } from '../../lib/imageDigest'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 /** Shows the image by digest. The copy button only ever copies a verified `repo@sha256` ref, never a tag. */
 export function ImageRefChip({ d }: { d: Deployment }) {
@@ -24,11 +25,15 @@ export function ImageRefChip({ d }: { d: Deployment }) {
             className="size-5 shrink-0"
             aria-hidden="true"
           />
-          <span className="truncate">
-            {ref
-              ? `${ref.split('@')[0]}@sha256:${shortDigest(d.image_digest)}`
-              : d.image}
-          </span>
+          <TruncatedText
+            as="span"
+            text={
+              ref
+                ? `${ref.split('@')[0]}@sha256:${shortDigest(d.image_digest)}`
+                : d.image
+            }
+            className="truncate"
+          />
         </span>
         <Button
           variant="outline"

@@ -235,7 +235,8 @@
       "nav-hubs-cloudflare-activity": "Cloudflare ハブのこのタブを開きます。",
       "nav-hubs-cloudflare-registrar": "Cloudflare ハブのこのタブを開きます。",
       "settings-trusted-cas": "このサーバーが信頼するルートCA証明書を管理します。",
-      "settings-own-certificates": "独自のワイルドカード証明書や社内 CA 証明書をアップロードします。"
+      "settings-own-certificates": "独自のワイルドカード証明書や社内 CA 証明書をアップロードします。",
+      "action-account-recovery": "ロックアウトされたときに戻る手段を確認して整えます。"
     },
     "logs": "ログ",
     "deploys": "デプロイ",
@@ -399,5 +400,20 @@
     "copyUrl": "{{name}} の URL をコピー",
     "classic": "{{name}} を Classic で開く",
     "copied": "URL をコピーしました。"
+  },
+  "cloud": {
+    "keywords": "クラウド プロバイダー hetzner digitalocean vultr linode aws oracle alibaba tencent",
+    "connect": "クラウドプロバイダーに接続",
+    "addServer": "サーバーを追加",
+    "addServerKeywords": "新規 ノード 作成 vps",
+    "budget": "支出予算",
+    "budgetKeywords": "コスト 上限 制限 お金 支出",
+    "installPlugin": "プラグインをインストール",
+    "pluginKeywords": "マーケットプレイス 拡張 追加",
+    "pluginLocked": "ベータ機能でプラグインをオンにしてください",
+    "builtin": "クラウドプロバイダー",
+    "installed": "クラウドプロバイダープラグイン、インストール済み",
+    "installable": "クラウドプロバイダープラグイン、マーケットプレイスからインストール",
+    "providerKeywords": "クラウド プロバイダー サーバー vps"
   }
 }

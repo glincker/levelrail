@@ -33,6 +33,7 @@ import {
 } from '../../queries/appsBulk'
 import { appKeys } from '../../queries/apps'
 import { SleepBulkActions } from '../sleep/SleepBulkActions'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 type OwnAction = 'scale' | 'rollback' | 'set-memory' | 'set-cpu' | 'set-env'
 
@@ -103,22 +104,30 @@ function ResultList({ results }: { results: BulkAppResult[] }) {
           key={r.name}
           className="flex flex-wrap items-baseline gap-x-2 px-3 py-1.5"
         >
-          <span className="min-w-0 flex-1 truncate font-medium">{r.name}</span>
+          <TruncatedText
+            as="span"
+            text={r.name}
+            className="min-w-0 flex-1 truncate font-medium"
+          />
           <span className={STATUS_STYLE[r.status]}>
             {t(`bulkBar.status.${r.status}`)}
           </span>
           {r.before !== undefined && r.after !== undefined ? (
-            <span className="w-full truncate text-xs text-muted-foreground sm:w-auto sm:max-w-[45%]">
-              {t('appBulkResources:change', {
+            <TruncatedText
+              as="span"
+              text={t('appBulkResources:change', {
                 before: r.before,
                 after: r.after,
               })}
-            </span>
+              className="w-full truncate text-xs text-muted-foreground sm:w-auto sm:max-w-[45%]"
+            />
           ) : null}
           {r.message && r.before === undefined ? (
-            <span className="w-full truncate text-xs text-muted-foreground sm:w-auto sm:max-w-[45%]">
-              {r.message}
-            </span>
+            <TruncatedText
+              as="span"
+              text={r.message}
+              className="w-full truncate text-xs text-muted-foreground sm:w-auto sm:max-w-[45%]"
+            />
           ) : null}
         </li>
       ))}

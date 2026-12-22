@@ -378,5 +378,10 @@
     "verifyFail": "凭据检查失败",
     "noProbe": "此账户类型没有访问检查。",
     "check": "检查访问"
+  },
+  "fault": {
+    "title": "无法显示 {{provider}}。",
+    "copy": "复制详情",
+    "copied": "已复制"
   }
 }

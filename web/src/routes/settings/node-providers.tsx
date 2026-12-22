@@ -10,6 +10,7 @@ import {
   nodeProviderListQueryOptions,
   useNodeProviders,
 } from '../../queries/nodeProvision'
+import { PluginProviderTiles } from '../../components/nodeProviders/PluginProviderTiles'
 import { NodeProviderCredentialsCard } from '../../components/NodeProviderCredentialsCard'
 import {
   SettingsCardSkeleton,
@@ -80,6 +81,7 @@ function NodeProvidersSettingsPage() {
     >
       <div className="@container mx-auto flex w-full min-w-0 max-w-(--glinr-content-max) flex-col gap-(--glinr-page-gap)">
         <NodeProviderCredentialsCard onConnect={connect} />
+        <PluginProviderTiles />
       </div>
     </PageTemplate>
   )

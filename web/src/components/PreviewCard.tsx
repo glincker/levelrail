@@ -1,4 +1,5 @@
 import type { PreviewCardMeta } from '../types/preview'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export interface PreviewCardProps {
   appName: string
@@ -30,9 +31,11 @@ export function PreviewCard({
             <rect width="10" height="10" fill={meta.theme_color} />
           </svg>
         ) : null}
-        <span className="truncate text-xs font-medium text-foreground">
-          {appName}
-        </span>
+        <TruncatedText
+          as="span"
+          text={appName}
+          className="truncate text-xs font-medium text-foreground"
+        />
       </div>
       {meta?.title ? (
         <p className="line-clamp-2 text-xs leading-snug text-foreground">

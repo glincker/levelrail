@@ -143,7 +143,10 @@
     "showLess": "Afficher moins",
     "databasesLine_one": "{{count}} base de données",
     "databasesLine_many": "{{count}} bases de données",
-    "databasesLine_other": "{{count}} bases de données"
+    "databasesLine_other": "{{count}} bases de données",
+    "serversLine_one": "{{count}} serveur",
+    "serversLine_many": "{{count}} serveurs",
+    "serversLine_other": "{{count}} serveurs"
   },
   "recommendations": {
     "line_one": "{{count}} recommandation",

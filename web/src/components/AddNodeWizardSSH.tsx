@@ -3,19 +3,14 @@ import { optionCardClass } from '@/components/ui/option-card'
 import { LiftCheck } from '@/components/ui/lift-check'
 import { useState } from 'react'
 import { AddNodeDone } from './addNode/AddNodeDone'
-import { useFocusStepTitle } from './addNode/WizardShell'
+import { StepHeader, useFocusStepTitle } from './addNode/WizardShell'
 import { useTranslation } from 'react-i18next'
 import {
   KeyGlassIcon,
   ShieldCheckGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
-import {
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -93,10 +88,10 @@ export function SSHEnrollFields({
     const status = provision.data?.status
     return (
       <>
-        <DialogHeader>
-          <DialogTitle>{t('wizard.ssh.title')}</DialogTitle>
-          <DialogDescription>{t('wizard.ssh.progressBody')}</DialogDescription>
-        </DialogHeader>
+        <StepHeader
+          title={t('wizard.ssh.title')}
+          description={t('wizard.ssh.progressBody')}
+        />
         <SSHProvisionProgress
           status={status}
           detectedOS={provision.data?.detected_os}
@@ -105,7 +100,7 @@ export function SSHEnrollFields({
           failureReason={provision.data?.failure_reason}
           target={{ host: host.trim(), user: username.trim(), port }}
         />
-        <DialogFooter>
+        <ModalFooter>
           {status === 'ready' ? (
             <AddNodeDone nodeId={provision.data?.node_id} onClose={onDone} />
           ) : status === 'failed' ? (
@@ -117,20 +112,18 @@ export function SSHEnrollFields({
               {t('wizard.ssh.closeKeepsProvisioning')}
             </Button>
           )}
-        </DialogFooter>
+        </ModalFooter>
       </>
     )
   }
 
   const header = (
-    <DialogHeader>
-      <DialogTitle>
-        {phase === 'verify'
-          ? t('sshVerify.title')
-          : t('wizard.ssh.connectTitle')}
-      </DialogTitle>
-      <DialogDescription>{t('wizard.ssh.header')}</DialogDescription>
-    </DialogHeader>
+    <StepHeader
+      title={
+        phase === 'verify' ? t('sshVerify.title') : t('wizard.ssh.connectTitle')
+      }
+      description={t('wizard.ssh.header')}
+    />
   )
 
   if (phase === 'target') {
@@ -169,13 +162,16 @@ export function SSHEnrollFields({
             </Alert>
           ) : null}
         </div>
-        <DialogFooter>
-          <Button type="button" variant="ghost" onClick={onBack}>
-            {t('wizard.ssh.back')}
-          </Button>
+        <ModalFooter
+          status={
+            <Button type="button" variant="ghost" onClick={onBack}>
+              {t('wizard.ssh.back')}
+            </Button>
+          }
+        >
           <Button
             type="button"
-            className="sm:ml-auto"
+
             disabled={host.trim() === '' || preflight.isPending}
             onClick={() => {
               preflight.mutate(
@@ -195,7 +191,7 @@ export function SSHEnrollFields({
               ? t('sshVerify.verifying')
               : t('sshVerify.verifyButton')}
           </Button>
-        </DialogFooter>
+        </ModalFooter>
       </>
     )
   }
@@ -215,19 +211,22 @@ export function SSHEnrollFields({
             onConfirmedChange={setConfirmed}
           />
         </div>
-        <DialogFooter>
-          <Button type="button" variant="ghost" onClick={backToTarget}>
-            {t('wizard.ssh.back')}
-          </Button>
+        <ModalFooter
+          status={
+            <Button type="button" variant="ghost" onClick={backToTarget}>
+              {t('wizard.ssh.back')}
+            </Button>
+          }
+        >
           <Button
             type="button"
-            className="sm:ml-auto"
+
             disabled={!confirmed || fingerprint === ''}
             onClick={() => setPhase('form')}
           >
             {t('sshVerify.continue')}
           </Button>
-        </DialogFooter>
+        </ModalFooter>
       </>
     )
   }
@@ -408,15 +407,18 @@ export function SSHEnrollFields({
           </Alert>
         ) : null}
       </div>
-      <DialogFooter>
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={() => setPhase('verify')}
-        >
-          {t('wizard.ssh.back')}
-        </Button>
-        <div className="min-w-0 sm:ml-auto">
+      <ModalFooter
+        status={
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => setPhase('verify')}
+          >
+            {t('wizard.ssh.back')}
+          </Button>
+        }
+      >
+        <div className="min-w-0">
           <WizardStepFooter
             canContinue={formValid}
             pending={createProvision.isPending}
@@ -457,7 +459,7 @@ export function SSHEnrollFields({
             }}
           />
         </div>
-      </DialogFooter>
+      </ModalFooter>
     </>
   )
 }

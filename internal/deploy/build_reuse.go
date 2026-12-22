@@ -10,6 +10,7 @@ import (
 	"sync/atomic"
 
 	"github.com/glincker/levelrail/internal/build"
+	"github.com/glincker/levelrail/internal/store"
 )
 
 // reuseSource reads the live build.reuse_unchanged setting, nil means on.
@@ -88,6 +89,26 @@ func (p *Pipeline) reusableBuild(ctx context.Context, tag, settings string, noCa
 		return nil, false
 	}
 	return &build.Result{Tag: tag}, true
+}
+
+// platformKey keeps an image built for one architecture from being reused after a move to another.
+func (p *Pipeline) platformKey(ctx context.Context, app string) string {
+	nodes, ok := p.store.(interface {
+		GetDesiredService(context.Context, string) (*store.DesiredService, error)
+		GetNode(context.Context, string) (*store.Node, error)
+	})
+	if !ok {
+		return build.PlatformFrom(ctx)
+	}
+	svc, err := nodes.GetDesiredService(ctx, app)
+	if err != nil || svc == nil || svc.NodeID == "" {
+		return build.PlatformFrom(ctx)
+	}
+	n, err := nodes.GetNode(ctx, svc.NodeID)
+	if err != nil {
+		return build.PlatformFrom(ctx)
+	}
+	return build.PlatformFrom(ctx) + " " + n.AgentOS + "/" + n.AgentArch
 }
 
 // rememberBuild records a finished local build so an identical redeploy can skip it.

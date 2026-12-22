@@ -26,6 +26,7 @@ type nodeMoveResource struct {
 	ToNodeID   string                 `json:"to_node_id"`
 	Stateful   bool                   `json:"stateful"`
 	Volumes    []string               `json:"volumes"`
+	Method     string                 `json:"method,omitempty"`
 	Phase      string                 `json:"phase"`
 	Status     string                 `json:"status"`
 	Error      string                 `json:"error,omitempty"`
@@ -47,7 +48,7 @@ func toNodeMoveResource(m store.NodeMove) nodeMoveResource {
 	}
 	return nodeMoveResource{
 		ID: m.ID, Kind: m.Kind, Resource: m.Resource, FromNodeID: m.FromNodeID, ToNodeID: m.ToNodeID,
-		Stateful: m.Stateful, Volumes: vols, Phase: m.Phase, Status: m.Status, Error: m.Error, DrainID: m.DrainID,
+		Stateful: m.Stateful, Volumes: vols, Method: nodemove.MethodOf(m), Phase: m.Phase, Status: m.Status, Error: m.Error, DrainID: m.DrainID,
 		Steps: steps, StartedAt: m.StartedAt, UpdatedAt: m.UpdatedAt, FinishedAt: m.FinishedAt,
 	}
 }
@@ -110,6 +111,17 @@ func (rt *Router) handleStartMove(kind string) http.HandlerFunc {
 			rt.internalError(w, "api: start move: list volumes failed", err, slog.String("name", name))
 			return
 		}
+		var method string
+		if kind == store.NodeMoveKindDatabase || len(volumes) > 0 {
+			method, err = rt.moveExec().dataMethod(r.Context(), kind, name, from, target)
+			if nodemove.IsPermanent(err) {
+				writeError(w, http.StatusBadRequest, err.Error())
+				return
+			} else if err != nil {
+				rt.internalError(w, "api: start move: choose data method failed", err, slog.String("name", name))
+				return
+			}
+		}
 		m, err := rt.multiNode.runner.Start(r.Context(), nodemove.Request{Kind: kind, Resource: name, FromNodeID: from, ToNodeID: target, Volumes: volumes})
 		switch {
 		case errors.Is(err, store.ErrNodeMoveInProgress):
@@ -127,7 +139,9 @@ func (rt *Router) handleStartMove(kind string) http.HandlerFunc {
 		}
 		rt.logger.Info("api: node move started", slog.String("move_id", m.ID), slog.String("kind", kind), slog.String("name", name),
 			slog.String("from_node_id", from), slog.String("to_node_id", target))
-		writeJSON(w, http.StatusAccepted, toNodeMoveResource(m))
+		out := toNodeMoveResource(m)
+		out.Method = method
+		writeJSON(w, http.StatusAccepted, out)
 	}
 }
 

@@ -30,6 +30,27 @@ describe('scenario fetch', () => {
     expect(await (await empty.fetchLike('/api/v1/apps')).json()).toEqual([])
   })
 
+  it('plays the preview gate reveal behind a stubbed step up', async () => {
+    const { fetchLike } = setup('rich')
+    const apps = (await (await fetchLike('/api/v1/apps')).json()) as {
+      name: string
+    }[]
+    const base = `/api/v1/apps/${apps[0]?.name ?? ''}/preview-policy`
+    const policy = (await (await fetchLike(base)).json()) as {
+      gate_generated: boolean
+    }
+    expect(policy.gate_generated).toBe(true)
+    const post = { method: 'POST' }
+    expect((await fetchLike(`${base}/reveal-gate-password`, post)).status).toBe(
+      403,
+    )
+    await fetchLike('/api/v1/auth/step-up', post)
+    const ok = (await (
+      await fetchLike(`${base}/reveal-gate-password`, post)
+    ).json()) as { password: string }
+    expect(ok.password).toBe('dev-preview-xxxx')
+  })
+
   it('pages nodes and reports the total', async () => {
     const { fetchLike } = setup('rich')
     const res = await fetchLike('/api/v1/nodes?limit=2&offset=0')

@@ -34,6 +34,7 @@ import {
 } from './notifications'
 import { setReadIds, useReadIds } from './readStore'
 import { snoozeNow, unsnoozeNow, useSnoozed } from './snoozeStore'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const SEVERITY_DOT: Record<ShellNotification['severity'], string> = {
   critical: 'bg-destructive',
@@ -163,7 +164,6 @@ export function NotificationCenter() {
                         />
                         <span className="min-w-0 flex-1">
                           <span
-                            title={n.title}
                             className={cn(
                               'block truncate text-sm',
                               set.has(n.id)
@@ -171,12 +171,11 @@ export function NotificationCenter() {
                                 : 'font-medium',
                             )}
                           >
+                            <ClipReveal text={n.title} />
                             {n.title}
                           </span>
-                          <span
-                            title={n.detail}
-                            className="line-clamp-2 block text-xs break-words text-muted-foreground"
-                          >
+                          <span className="line-clamp-2 block text-xs break-words text-muted-foreground">
+                            <ClipReveal text={n.detail} />
                             {n.detail}
                           </span>
                         </span>

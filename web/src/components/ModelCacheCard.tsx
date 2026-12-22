@@ -10,6 +10,7 @@ import { useModelCache } from '../queries/modelPreflight'
 import type { CacheEntry, CacheNode } from '../types/modelPreflight'
 import { InfoTip, RelativeTime, SkeletonList, StatusPill } from './kit'
 import { PruneModelCacheDialog } from './PruneModelCacheDialog'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const ROW_HEIGHT = 60
 const VIRTUALIZE_ABOVE = 50
@@ -35,10 +36,8 @@ function CacheRow({
   return (
     <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-4 py-2 text-sm last:border-b-0">
       <div className="min-w-0">
-        <p
-          className="truncate font-mono text-xs text-foreground"
-          title={entry.volume}
-        >
+        <p className="truncate font-mono text-xs text-foreground">
+          <ClipReveal text={entry.volume} />
           {entry.volume}
         </p>
         <p className="truncate text-xs text-muted-foreground">

@@ -9,6 +9,7 @@ import { useBuilders } from '../../queries/builders'
 import { AddBuilderButton } from './AddBuilderButton'
 import { BuilderCard } from './BuilderCard'
 import { BuildersGallery } from './BuildersGallery'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // The dialog chunk loads on first open so the nodes page stays light.
 const AddBuilderDialog = lazy(() => import('./AddBuilderDialog'))
@@ -63,9 +64,11 @@ export function BuildersSection({
       </div>
       {isError && builders.length === 0 ? (
         <div className="flex h-24 items-center gap-3 rounded-(--glinr-radius-card) bg-muted/30 px-4 text-sm text-muted-foreground">
-          <span className="min-w-0 flex-1 truncate">
-            {t('builders.loadFailed')}
-          </span>
+          <TruncatedText
+            as="span"
+            text={t('builders.loadFailed')}
+            className="min-w-0 flex-1 truncate"
+          />
           <Button
             type="button"
             variant="outline"

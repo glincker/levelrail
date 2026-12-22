@@ -1,6 +1,5 @@
 import { useMemo, type Dispatch, type SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LoaderGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import {
@@ -27,6 +26,7 @@ import {
   AdditionalServicesField,
   ServicesMapField,
 } from './GitSourceServicesFields'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 function matchesService(path: string, name: string): boolean {
   return path === `services.${name}` || path.startsWith(`services.${name}.`)
@@ -256,7 +256,7 @@ export function GitSourceEditForm({
 
       <div className="flex gap-2">
         <Button type="button" size="sm" disabled={pending} onClick={onSubmit}>
-          {pending ? <LoaderGlassIcon className="size-5 animate-spin" /> : null}
+          {pending ? <LevelrailLoader size="row" decorative /> : null}
           {notConnected ? t('edit.connect') : t('edit.save')}
         </Button>
         {!notConnected ? (

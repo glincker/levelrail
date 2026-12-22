@@ -21,6 +21,7 @@ import {
   type CertState,
   type SatelliteMode,
 } from '../../lib/canvasSatellites'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const CERT_TONE: Record<CertState, Tone> = {
   valid: 'success',
@@ -123,7 +124,10 @@ export function InfraCanvasBadges({
                     aria-hidden="true"
                   />
                   {mode === 'names' ? (
-                    <span className="truncate">{d.label}</span>
+                    <span className="truncate">
+                      <ClipReveal text={d.label} />
+                      {d.label}
+                    </span>
                   ) : null}
                 </>
               )}

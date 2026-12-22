@@ -1927,5 +1927,13 @@
       "drift": "未解决的漂移:{{count}}"
     },
     "loadError": "无法加载服务中心状态,仅显示列表。"
+  },
+  "loader": {
+    "label": "加载中"
+  },
+  "forceAction": {
+    "disconnect": "仍然断开",
+    "delete": "仍然删除",
+    "disconnectTitle": "{{name}} 仍在使用中"
   }
 }

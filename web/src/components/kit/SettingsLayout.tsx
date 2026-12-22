@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next'
 import { MAIN_CONTENT_ID } from '@/components/shell/SkipLink'
 import { prefersReducedMotion } from '@/lib/reducedMotion'
 import { cn } from '@/lib/utils'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export interface SectionNavItem {
   id: string
@@ -173,7 +174,10 @@ export function SectionNav({
                       {it.icon}
                     </span>
                   ) : null}
-                  <span className="truncate">{it.label}</span>
+                  <span className="truncate">
+                    <ClipReveal text={it.label} />
+                    {it.label}
+                  </span>
                 </a>
               </li>
             )

@@ -13,6 +13,7 @@ import {
   type AccessReviewItem,
 } from '../../queries/compliance'
 import { formatDate } from '../../lib/format'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function ItemRow({
   item,
@@ -27,7 +28,11 @@ function ItemRow({
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 px-3 py-2">
       <div className="min-w-0 space-y-0.5">
-        <p className="truncate text-sm font-medium">{item.label}</p>
+        <TruncatedText
+          as="p"
+          text={item.label}
+          className="truncate text-sm font-medium"
+        />
         <p className="text-xs text-muted-foreground">
           {t(`kind.${item.kind}`)}
           {item.role ? ` · ${item.role}` : ''} · {t('review.lastActive')}:{' '}

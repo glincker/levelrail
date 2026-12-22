@@ -22,6 +22,7 @@ import { ErrorIssueDetail } from './ErrorIssueDetail'
 import { ErrorTrackingSetupCard } from './ErrorTrackingSetupCard'
 import { SourceMapList } from './SourceMapList'
 import { formatDateTime } from '@/lib/formatDate'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const STATUSES = ['all', 'open', 'resolved', 'ignored'] as const
 const WINDOWS = ['1', '24', '168', '720'] as const
@@ -157,6 +158,7 @@ export function ErrorsPanel({ app }: { app: string }) {
                     >
                       <span className="min-w-0">
                         <span className="block truncate font-medium text-foreground">
+                          <ClipReveal text={issue.title} />
                           {issue.title}
                         </span>
                         <span className="block text-xs text-muted-foreground">

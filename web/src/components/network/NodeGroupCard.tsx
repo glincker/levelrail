@@ -1,3 +1,4 @@
+import { TruncatedText } from '@/components/ui/TruncatedText'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -80,21 +81,19 @@ function ResourceRow({
 
   const title =
     kind === 'app' ? (
-      <Link
-        to="/apps/$name/overview"
-        params={{ name }}
-        className="truncate font-medium text-foreground hover:underline"
-      >
-        {name}
-      </Link>
+      <TruncatedText
+        as={Link}
+        tagProps={{ to: '/apps/$name/overview', params: { name } }}
+        text={name}
+        className="font-medium text-foreground hover:underline"
+      />
     ) : (
-      <Link
-        to="/databases/$name"
-        params={{ name }}
-        className="truncate font-medium text-foreground hover:underline"
-      >
-        {name}
-      </Link>
+      <TruncatedText
+        as={Link}
+        tagProps={{ to: '/databases/$name', params: { name } }}
+        text={name}
+        className="font-medium text-foreground hover:underline"
+      />
     )
 
   return (
@@ -126,20 +125,19 @@ function ResourceRow({
       </div>
       {address ? (
         <div className="flex min-w-0 items-center gap-1">
-          <span className="truncate font-mono text-xs text-muted-foreground">
-            {address}
-          </span>
+          <TruncatedText
+            text={address}
+            className="font-mono text-xs text-muted-foreground"
+          />
           <CopyAddress value={address} />
         </div>
       ) : null}
       {connections.map((c) => (
-        <span
+        <TruncatedText
           key={`${c.app}:${c.database}:${c.env_var ?? ''}`}
-          className="truncate text-xs text-muted-foreground"
-        >
-          {t('resource.connectsTo', { database: c.database })}
-          {c.env_var ? ` (${c.env_var})` : ''}
-        </span>
+          text={`${t('resource.connectsTo', { database: c.database })}${c.env_var ? ` (${c.env_var})` : ''}`}
+          className="text-xs text-muted-foreground"
+        />
       ))}
     </li>
   )
@@ -173,7 +171,7 @@ export function NodeGroupCard({
         className="size-5 shrink-0 text-muted-foreground"
         aria-hidden="true"
       />
-      <span className="truncate">{title}</span>
+      <TruncatedText text={title} />
     </span>
   )
 
@@ -222,9 +220,11 @@ export function NodeGroupCard({
           </Link>
         </div>
       ) : secondary ? (
-        <p className="truncate font-mono text-xs text-muted-foreground">
-          {secondary}
-        </p>
+        <TruncatedText
+          as="p"
+          text={secondary}
+          className="font-mono text-xs text-muted-foreground"
+        />
       ) : meshEnabled && !isLocal ? (
         <p className="text-xs text-muted-foreground">
           {t('group.noMeshAddress')}

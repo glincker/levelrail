@@ -11,6 +11,7 @@ import { CloneProjectDialog } from './projects/CloneProjectDialog'
 import { DeleteProjectDialog } from './DeleteProjectDialog'
 import type { ProjectResource } from '../types/projectDetail'
 import { formatDateTime } from '@/lib/formatDate'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Shared column grid between the sticky header (routes/projects/index.tsx)
 // and every row below, mirroring NODE_LIST_GRID's own shape: unlike
@@ -45,13 +46,17 @@ export function ProjectRow({
         <FolderGlassIcon className="size-5" aria-hidden="true" />
       </span>
 
-      <span className="min-w-0 truncate text-sm font-medium text-foreground">
-        {project.name}
-      </span>
+      <TruncatedText
+        as="span"
+        text={project.name}
+        className="min-w-0 truncate text-sm font-medium text-foreground"
+      />
 
-      <span className="min-w-0 truncate text-xs text-muted-foreground">
-        {formatProjectDate(project.created_at)}
-      </span>
+      <TruncatedText
+        as="span"
+        text={formatProjectDate(project.created_at)}
+        className="min-w-0 truncate text-xs text-muted-foreground"
+      />
 
       <span className="flex shrink-0 items-center gap-2 justify-self-end">
         {onTogglePin ? (

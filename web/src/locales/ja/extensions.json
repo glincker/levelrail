@@ -1,0 +1,227 @@
+{
+  "sheet": {
+    "title": "{{name}} をインストール",
+    "subtitle": "{{name}} をサーバープロバイダーとして追加します。"
+  },
+  "trust": {
+    "verified": "検証済み",
+    "community": "コミュニティ",
+    "unverified": "未検証"
+  },
+  "facts": {
+    "publisher": "発行元",
+    "size": "サイズ",
+    "license": "ライセンス",
+    "unknown": "記載なし"
+  },
+  "egress": {
+    "title": "次のホストにのみ接続できます",
+    "none": "外部ホストは宣言されていません"
+  },
+  "credentials": {
+    "title": "入力が必要な項目",
+    "secret": "シークレット"
+  },
+  "warning": "このプロバイダーは課金対象のサーバーを作成できます",
+  "readOnly": "プロバイダープラグインをインストールできるのは管理者のみです。",
+  "install": "インストール",
+  "retry": "再試行",
+  "done": "完了",
+  "progress": {
+    "title": "インストールの進行状況"
+  },
+  "steps": {
+    "downloading": "ダウンロード中",
+    "verifying": "署名を検証中",
+    "starting": "起動中",
+    "health": "ヘルスチェック",
+    "ready": "準備完了"
+  },
+  "state": {
+    "done": "完了",
+    "active": "進行中",
+    "pending": "待機中",
+    "failed": "失敗"
+  },
+  "failed": {
+    "generic": "インストールが完了しませんでした。"
+  },
+  "tile": {
+    "review": "ここで確認してインストールします。",
+    "needsNewer": "より新しい Levelrail が必要です"
+  },
+  "providers": {
+    "title": "プラグインプロバイダー",
+    "listLabel": "プラグインのクラウドプロバイダー",
+    "badge": "プラグイン",
+    "connect": "接続",
+    "update": "更新",
+    "connected": "接続済み",
+    "notConnected": "未接続",
+    "connectFor": "{{name}}を接続",
+    "installFor": "{{name}}をインストール"
+  },
+  "cred": {
+    "title": "{{name}}の認証情報",
+    "description": "サーバーに送信され、暗号化して保存されます。値は再表示されません。",
+    "none": "このプロバイダーは認証情報を必要としません。",
+    "note": "シークレットはマスクされ、保存後に消去されます。",
+    "save": "保存して接続",
+    "saving": "接続中",
+    "optional": "任意",
+    "fillRequired": "保存するには必須項目を入力してください",
+    "modeLabel": "認証情報の種類",
+    "recommended": "推奨",
+    "modeDocs": "{{name}} のセットアップガイド",
+    "test": "接続をテスト",
+    "testing": "テスト中",
+    "cancel": "キャンセル",
+    "verified": "確認しました。",
+    "connectedAs": "{{who}} として接続しました",
+    "connected": "{{name}} に接続しました",
+    "openHub": "ハブを開く",
+    "fix": {
+      "mainAccount": "メインアカウントのキーではなく、RAM ユーザーを作成してそのキーを使ってください。",
+      "permission": "このキーに不足している権限 {{action}} を付与して、もう一度テストしてください。",
+      "badKey": "キー ID とシークレットに入力ミスがないか確認して、もう一度テストしてください。",
+      "network": "プロバイダーに接続できません。サーバーのネットワークを確認して、もう一度お試しください。"
+    },
+    "hint": {
+      "spaces": "空白が含まれています。値だけを貼り付けてください。",
+      "trimmed": "前後の空白は保存時に取り除かれます。",
+      "looksSecret": "キー ID ではなくシークレットのようです。",
+      "looksId": "シークレットではなくキー ID のようです。"
+    },
+    "retry": "再試行",
+    "timeout": "テストに時間内の応答がありませんでした。サーバーのネットワークを確認して再試行してください。",
+    "unknownField": "このプロバイダープラグインはそのフィールドに対応していません。プラグインを更新してください。",
+    "contacting": "{{name}} に接続中",
+    "stillWaiting": "{{name}} の応答を待っています。{{seconds}} 秒で中止します",
+    "seconds": "{{n}} 秒",
+    "draft": {
+      "label": "ページを再読み込みしても入力内容を保持する",
+      "off": "オフ",
+      "tab": "このタブを閉じるまで",
+      "minutes": "{{n}} 分",
+      "hours": "信頼できる端末、{{n}} 時間",
+      "warning": "期限までこのブラウザーに暗号化して保存します。信頼できる端末でのみ使ってください。",
+      "restored": "下書きを復元しました。あと {{n}} 分で期限切れです",
+      "clear": "下書きを消去"
+    }
+  },
+  "picker": {
+    "search": "プロバイダーを絞り込む",
+    "none": "一致するプロバイダーはありません",
+    "billed": "課金されるサーバー",
+    "groups": {
+      "connected": "接続済み",
+      "available": "利用可能",
+      "installable": "インストールできるプラグイン"
+    },
+    "chips": {
+      "connected": "接続済み",
+      "plugin": "プラグイン",
+      "install": "インストール",
+      "needsNewer": "新しい Levelrail が必要"
+    }
+  },
+  "intro": {
+    "label": "{{name}} の概要",
+    "docs": "ドキュメント",
+    "console": "コンソールを開く",
+    "docsFor": "{{name}} のドキュメント",
+    "consoleFor": "{{name}} のコンソールを開く",
+    "scopes": "トークンに必要な権限",
+    "summary": {
+      "hetzner": "ヨーロッパのクラウドとベアメタルサーバー。",
+      "vultr": "API 付きのグローバルなクラウドコンピューティング。",
+      "linode": "Akamai のクラウドサーバー。",
+      "digitalocean": "Droplet とマネージドクラウドサービス。",
+      "aws": "Amazon Web Services のクラウドコンピューティング。",
+      "azure": "Microsoft クラウドの仮想マシン。",
+      "gcp": "Google Cloud Compute Engine のサーバー。",
+      "oracle": "Oracle Cloud Infrastructure のコンピュート。",
+      "custom": "自分で管理する任意のマシン。"
+    },
+    "docsLabel": "{{name}} ドキュメント",
+    "consoleLabel": "{{name}} コンソール",
+    "newTab": "新しいタブで開きます"
+  },
+  "hubActions": {
+    "menu": "プロバイダーの操作",
+    "noForm": "このプロバイダーには認証情報フォームがありません。",
+    "rotate": {
+      "menu": "認証情報をローテーション",
+      "title": "{{name}}の認証情報をローテーション",
+      "subtitle": "新しいキーをテストしてから保存します。稼働中のサーバーは動き続けます。",
+      "saved": "{{name}}の認証情報をローテーションしました"
+    },
+    "update": {
+      "menu": "認証情報を更新",
+      "title": "{{name}}の認証情報を更新",
+      "subtitle": "新しい値をテストしてから保存します。",
+      "saved": "{{name}}の認証情報を更新しました"
+    },
+    "disconnect": {
+      "menu": "接続解除",
+      "title": "{{name}}の接続を解除しますか?",
+      "stays": "維持されるもの: サーバーは稼働を続け、プロバイダー側では何も削除されません。",
+      "stops": "停止するもの: 再接続するまで新規サーバーの作成と価格取得。",
+      "confirm": "接続解除",
+      "pending": "解除中",
+      "done": "{{name}}の接続を解除しました",
+      "fix": "接続と権限を確認してから、もう一度お試しください。"
+    },
+    "uninstall": {
+      "menu": "プラグインをアンインストール",
+      "title": "{{name}}プラグインをアンインストールしますか?",
+      "body": "この Levelrail からプラグインを削除します。",
+      "stops": "サーバー作成、価格取得、認証情報の確認が停止します。",
+      "credential": "保存済みの認証情報は使えなくなります。",
+      "stays": "プロバイダー側のサーバーには触れません。",
+      "confirm": "アンインストール",
+      "pending": "アンインストール中",
+      "done": "{{name}}プラグインをアンインストールしました",
+      "fix": "root 権限を確認してから、もう一度お試しください。"
+    },
+    "reason": {
+      "notConnected": "先にプロバイダーを接続してください。",
+      "readOnly": "ロールが読み取り専用です。",
+      "inUse": "サーバーが使用中です。先に解放してください。"
+    },
+    "palette": {
+      "open": "{{name}}のハブを開く",
+      "rotate": "{{name}}の認証情報をローテーション",
+      "update": "{{name}}の認証情報を更新",
+      "disconnect": "{{name}}の接続を解除",
+      "uninstall": "{{name}}プラグインをアンインストール",
+      "keywords": "プロバイダー クラウド 認証情報 キー トークン"
+    }
+  },
+  "capabilities": {
+    "title": "アカウントの権限",
+    "summary": "{{total}}件中{{enabled}}件が有効",
+    "cannotCreate": "接続はできますが、このキーではLevelrailはサーバーを作成できません。",
+    "needs": "必要な権限",
+    "unlockedBy": "解除するポリシー",
+    "recheck": "権限を再確認",
+    "copy": "{{value}}をコピー",
+    "genericLabel": "その他の機能",
+    "addBlocked": "このキーではサーバーを作成できません。",
+    "fix": "権限を修正",
+    "label": {
+      "servers_create_delete": "サーバーの作成と削除",
+      "account_network_prepare": "アカウントのネットワーク準備",
+      "sizes_prices": "サイズと価格の取得",
+      "billing_read": "請求情報の読み取り",
+      "remote_setup": "サーバーのリモート設定",
+      "object_storage": "オブジェクトストレージ"
+    },
+    "state": {
+      "enabled": "有効",
+      "partial": "一部",
+      "off": "無効",
+      "unknown": "未確認"
+    }
+  }
+}

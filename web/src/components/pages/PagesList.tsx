@@ -23,6 +23,7 @@ import {
 import { PreviewFrame } from './SitePreview'
 import { EntryCards } from './EntryCards'
 import { NewSiteDialog } from './NewSiteDialog'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function SiteCard({
   site,
@@ -70,9 +71,11 @@ function SiteCard({
             />
           ) : null}
         </div>
-        <p className="truncate font-mono text-xs text-muted-foreground">
-          {domain ?? t('list.noUrl')}
-        </p>
+        <TruncatedText
+          as="p"
+          text={domain ?? t('list.noUrl')}
+          className="truncate font-mono text-xs text-muted-foreground"
+        />
         <p className="text-xs text-muted-foreground tabular-nums">
           {lastAt ? formatAge(lastAt) : t('list.none')}
           {sizeBytes === undefined ? '' : ` · ${formatSize(sizeBytes)}`}

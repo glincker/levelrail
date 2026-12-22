@@ -1,4 +1,7 @@
 // DEV only: the data each scenario serves. Latency and error modes live in the interceptor.
+import { PROVIDER_CATALOG_FIXTURE } from './providerCatalog'
+import { EXPERIMENTAL_IDS, pluginRows } from './pluginFixtures'
+import type { Plugin } from '../../queries/plugins'
 import type { AppListEntry } from '../../types/appDetail'
 import type { DatabaseListEntry } from '../../types/databaseDetail'
 import type { Deployment, DeploymentStatus } from '../../types/deployment'
@@ -37,6 +40,8 @@ export const SCENARIO_NAMES = [
   'empty',
   'single',
   'rich',
+  'connected',
+  'viewer',
   'stress',
   'slow',
   'error',
@@ -54,10 +59,14 @@ export interface ScenarioData {
   builders: Builder[]
   clusters: Cluster[]
   providers: NodeProviderResource[]
+  providerCatalog: Record<string, unknown>[]
   cloudAccounts: CloudAccount[]
   teams: TeamResource[]
   users: UserResource[]
   alerts: AlertRule[]
+  // Beta switches the dev-mode read reports as on; drives the sidebar and the Plugins page guard.
+  experimental: string[]
+  plugins: Plugin[]
 }
 
 const PROVIDER_IDS = [
@@ -66,14 +75,18 @@ const PROVIDER_IDS = [
   'aws',
   'gcp',
   'azure',
-  'oci',
+  'oracle',
   'vultr',
   'linode',
 ]
 const OWNER = makeUser('u-1', 'Dana Whitfield', {
   role: 'owner',
   is_first_user: true,
+  abilities: ['root'],
 })
+
+// The signed in demo user, so ability gated controls (install, admin sheets) are clickable.
+export const DEV_USERNAME = OWNER.email
 
 function localNode(): NodeFixture {
   return makeNode('local', {
@@ -94,6 +107,7 @@ function emptyData(): ScenarioData {
     builders: [],
     clusters: [],
     providers: PROVIDER_IDS.map((p) => makeProvider(p, false)),
+    providerCatalog: [],
     cloudAccounts: [],
     teams: [
       makeTeam('t-1', 'Personal', {
@@ -104,6 +118,8 @@ function emptyData(): ScenarioData {
     ],
     users: [OWNER],
     alerts: [],
+    experimental: [],
+    plugins: [],
   }
 }
 
@@ -282,6 +298,7 @@ function richData(): ScenarioData {
       makeCluster('staging-gke', { last_check_class: 'unreachable' }),
     ],
     providers: PROVIDER_IDS.map((p, i) => makeProvider(p, i < 3)),
+    providerCatalog: PROVIDER_CATALOG_FIXTURE,
     cloudAccounts: accounts,
     teams: [
       makeTeam('t-1', 'Acme Engineering', {
@@ -304,6 +321,44 @@ function richData(): ScenarioData {
         last_value: i < 2 ? 94 : 40,
       }),
     ),
+    experimental: [...EXPERIMENTAL_IDS],
+    plugins: pluginRows(false),
+  }
+}
+
+// Scaleway installed, enabled and connected, with one server already provisioned.
+function connectedData(): ScenarioData {
+  const base = richData()
+  return {
+    ...base,
+    nodes: [
+      makeNode('scw-par-1', {
+        region: 'scaleway-fr-par',
+        provider: 'scaleway',
+        resource_count: 3,
+      }),
+      ...base.nodes,
+    ],
+    providers: [
+      ...base.providers,
+      makeProvider('scaleway', true, { label: 'Scaleway prod' }),
+    ],
+    providerCatalog: base.providerCatalog.map((row) =>
+      row.id === 'scaleway'
+        ? { ...row, source: 'plugin', installed: true }
+        : row,
+    ),
+    plugins: pluginRows(true),
+  }
+}
+
+// Same data as rich, signed in as a read only user.
+function viewerData(): ScenarioData {
+  const base = richData()
+  const viewer = { ...OWNER, role: 'viewer', abilities: ['read' as const] }
+  return {
+    ...base,
+    users: [viewer, ...base.users.filter((u) => u.id !== OWNER.id)],
   }
 }
 
@@ -408,5 +463,9 @@ export function buildScenario(name: ScenarioName): ScenarioData {
     case 'slow':
     case 'rich':
       return richData()
+    case 'connected':
+      return connectedData()
+    case 'viewer':
+      return viewerData()
   }
 }

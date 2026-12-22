@@ -9,6 +9,7 @@ import {
   type UiIcon,
 } from '@thesvg/ui-react'
 import { cn } from '@/lib/utils'
+import { SpinIcon } from '@/components/ui/levelrail-loader'
 
 export type StepState = 'todo' | 'active' | 'done' | 'failed' | 'skipped'
 
@@ -87,13 +88,13 @@ export function StepList({
                 orientation === 'horizontal' && 'sm:flex-1',
               )}
             >
-              <StepIcon
+              <SpinIcon
+                icon={StepIcon}
                 aria-hidden="true"
                 className={cn(
                   'mt-0.5 size-5 shrink-0',
                   STATE_TONE[step.state],
-                  step.state === 'active' &&
-                    'animate-spin motion-reduce:animate-none',
+                  step.state === 'active' && 'lr-spin',
                 )}
               />
               <div className="min-w-0 flex-1 space-y-0.5">

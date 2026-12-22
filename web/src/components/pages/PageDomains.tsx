@@ -26,6 +26,7 @@ import {
   fetchSiteDomainStatus,
   type SiteDomainSetup,
 } from '../../queries/pagesSites'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const DomainChecklist = lazy(() => import('./DomainChecklist'))
 
@@ -39,7 +40,8 @@ function CopyCell({
   const { copied, copy } = useCopyToClipboard()
   return (
     <span className="flex min-w-0 items-center gap-1">
-      <code className="truncate font-mono text-xs" title={value}>
+      <code className="truncate font-mono text-xs">
+        <ClipReveal text={value} />
         {value}
       </code>
       <Button

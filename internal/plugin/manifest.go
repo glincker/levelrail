@@ -30,6 +30,7 @@ const ManifestAPIVersion = 1
 const (
 	maxManifestBytes = 32 << 10
 	maxOutboundHosts = 16
+	maxLinkDomains   = 4
 )
 
 var (
@@ -43,11 +44,13 @@ var (
 
 // Manifest is the plugin.yaml a publisher signs together with the image digest.
 type Manifest struct {
-	APIVersion    int      `yaml:"api_version" json:"api_version"`
-	Name          string   `yaml:"name" json:"name"`
-	Version       string   `yaml:"version" json:"version"`
-	Kind          string   `yaml:"kind" json:"kind"`
-	Publisher     string   `yaml:"publisher" json:"publisher"`
+	APIVersion int    `yaml:"api_version" json:"api_version"`
+	Name       string `yaml:"name" json:"name"`
+	Version    string `yaml:"version" json:"version"`
+	Kind       string `yaml:"kind" json:"kind"`
+	Publisher  string `yaml:"publisher" json:"publisher"`
+	// DisplayName is the human name the UI shows, 40 printable characters at most. Name stays the id.
+	DisplayName   string   `yaml:"display_name" json:"display_name,omitempty"`
 	Description   string   `yaml:"description" json:"description"`
 	Image         string   `yaml:"image" json:"image"`
 	Abilities     []string `yaml:"abilities" json:"abilities"`
@@ -55,6 +58,27 @@ type Manifest struct {
 	// OutboundHostsFromConfig names config fields whose values are hosts or URLs the plugin may reach.
 	OutboundHostsFromConfig []string `yaml:"outbound_hosts_from_config" json:"outbound_hosts_from_config"`
 	Contributes             Contrib  `yaml:"contributes" json:"contributes"`
+	// CredentialFields and ContractVersion apply to kind cloud_provider only.
+	CredentialFields []CredentialField `yaml:"credential_fields" json:"credential_fields,omitempty"`
+	ContractVersion  int               `yaml:"contract_version" json:"contract_version,omitempty"`
+	// CredentialModes are alternative ways to connect, each with its own fields. Exclusive with CredentialFields.
+	CredentialModes []CredentialMode `yaml:"credential_modes" json:"credential_modes,omitempty"`
+	// Summary, Links and Scopes describe a cloud_provider in its credential dialog.
+	Summary string        `yaml:"summary" json:"summary,omitempty"`
+	Links   ProviderLinks `yaml:"links" json:"links"`
+	Scopes  []string      `yaml:"scopes" json:"scopes,omitempty"`
+	// LinkDomains only widen which hosts links and docs_url may point at. They never reach egress.
+	LinkDomains []string `yaml:"link_domains" json:"link_domains,omitempty"`
+	// Readiness is optional and opts a cloud_provider into account readiness (contract 2).
+	Readiness ReadinessBlock `yaml:"readiness" json:"readiness"`
+}
+
+// ReadinessBlock declares what a provider may do for account readiness.
+// PrepareAccount creates free tagged resources only, and the host refuses the call without this flag.
+type ReadinessBlock struct {
+	PrepareAccount bool `yaml:"prepare_account" json:"prepare_account,omitempty"`
+	// Capabilities maps the fixed capability ids to the probe checks that decide them.
+	Capabilities []CapabilityDecl `yaml:"capabilities" json:"capabilities,omitempty"`
 }
 
 // Contrib lists the UI a plugin adds. It is data the core renders with its own
@@ -124,11 +148,17 @@ func (m *Manifest) validate() error {
 	if !versionRegexp.MatchString(m.Version) {
 		return invalid("version is missing or malformed")
 	}
-	if m.Kind != KindNotificationChannel && m.Kind != KindPanelProvider && m.Kind != KindDNSProvider {
-		return invalid("kind %q is not supported, want %s, %s or %s", m.Kind, KindNotificationChannel, KindPanelProvider, KindDNSProvider)
+	if m.Kind != KindNotificationChannel && m.Kind != KindPanelProvider && m.Kind != KindDNSProvider && m.Kind != KindCloudProvider {
+		return invalid("kind %q is not supported, want %s, %s, %s or %s", m.Kind, KindNotificationChannel, KindPanelProvider, KindDNSProvider, KindCloudProvider)
 	}
 	if strings.TrimSpace(m.Publisher) == "" || len(m.Publisher) > 80 {
 		return invalid("publisher is required (80 characters at most)")
+	}
+	if err := validateDisplayName(m.DisplayName); err != nil {
+		return err
+	}
+	if err := m.Readiness.validateCapabilities(); err != nil {
+		return err
 	}
 	if len(m.Description) > 400 {
 		return invalid("description is 400 characters at most")
@@ -146,6 +176,9 @@ func (m *Manifest) validate() error {
 	m.Abilities = abilities
 	if len(m.OutboundHosts) > maxOutboundHosts {
 		return invalid("at most %d outbound_hosts", maxOutboundHosts)
+	}
+	if err := m.checkCloudHosts(m.OutboundHosts); err != nil {
+		return err
 	}
 	hosts := make([]string, 0, len(m.OutboundHosts))
 	for _, h := range m.OutboundHosts {
@@ -170,6 +203,9 @@ func (m *Manifest) validate() error {
 	}
 	sort.Strings(fields)
 	m.OutboundHostsFromConfig = dedupe(fields)
+	if err := m.validateCloudProvider(); err != nil {
+		return err
+	}
 	if m.Contributes.Panels == nil {
 		m.Contributes.Panels = []Panel{}
 	}

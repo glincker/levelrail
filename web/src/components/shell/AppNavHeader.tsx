@@ -11,6 +11,7 @@ import { useRequestRateSpark } from './useRequestRateSpark'
 import { useTranslation } from 'react-i18next'
 import { useHealthVerdict } from '../health/useHealthVerdict'
 import { VERDICT_TONE } from '../health/verdictStyle'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export function AppNavHeader({ name }: { name: string }) {
   // A missing app is the route's own errorComponent to show; any other error still throws.
@@ -35,9 +36,11 @@ export function AppNavHeader({ name }: { name: string }) {
       {rail ? null : (
         <div className="flex flex-col gap-1.5 rounded-xl border border-sidebar-border bg-sidebar-raised px-3 py-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="truncate text-sm font-semibold text-sidebar-foreground">
-              {app?.name ?? name}
-            </span>
+            <TruncatedText
+              as="span"
+              text={app?.name ?? name}
+              className="truncate text-sm font-semibold text-sidebar-foreground"
+            />
             <StatusPill
               tone={VERDICT_TONE[verdict.state]}
               label={t(`healthPage.state.${verdict.label}`)}

@@ -16,6 +16,7 @@ import {
 } from '@/lib/dashboardGrid'
 import { cn } from '@/lib/utils'
 import type { DashboardWidget } from '@/types/dashboards'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 /** A responsive four column grid; edit mode adds keyboard reachable move, resize and remove buttons. */
 export function DashboardGrid({
@@ -47,7 +48,11 @@ export function DashboardGrid({
             )}
           >
             <div className="mb-3 flex items-start justify-between gap-2">
-              <h3 className="truncate text-sm font-medium">{title}</h3>
+              <TruncatedText
+                as="h3"
+                text={title}
+                className="truncate text-sm font-medium"
+              />
               {editing ? (
                 <div
                   className="flex shrink-0 items-center gap-1"

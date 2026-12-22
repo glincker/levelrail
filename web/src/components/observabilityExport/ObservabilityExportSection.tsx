@@ -16,6 +16,7 @@ import {
 } from '../../queries/observabilityExports'
 import { PresetGlyph } from './presetBrand'
 import { TestResults } from './TestResults'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // The dialog and its field rendering only load once a preset is picked.
 const ExportPresetDialog = lazy(() =>
@@ -157,9 +158,11 @@ export function ObservabilityExportSection() {
                 <PresetGlyph id={p.id} />
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-medium">
+                    <ClipReveal text={p.name} />
                     {p.name}
                   </span>
                   <span className="block truncate text-xs text-muted-foreground">
+                    <ClipReveal text={p.description} />
                     {p.description}
                   </span>
                 </span>

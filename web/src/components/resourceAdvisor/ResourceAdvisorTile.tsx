@@ -10,6 +10,7 @@ import {
 } from '../../queries/resourceAdvisor'
 import { splitPending } from '../../lib/resourceAdvisor'
 import { formatBytes } from '../../lib/format'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Dashboard summary that links into the advisor; renders nothing while the
 // beta is off.
@@ -40,9 +41,11 @@ export function ResourceAdvisorTile() {
                 : ''}
             </p>
             {top ? (
-              <p className="truncate text-xs text-muted-foreground">
-                {top.title}
-              </p>
+              <TruncatedText
+                as="p"
+                text={top.title}
+                className="truncate text-xs text-muted-foreground"
+              />
             ) : null}
           </div>
         </div>

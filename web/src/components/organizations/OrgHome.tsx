@@ -24,6 +24,7 @@ import {
 import { OrgAvatar } from './OrgAvatar'
 import { OrgBanner } from './OrgDesign'
 import { resolveAccent, resolveBanner } from '@/lib/orgPresets'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function CountChip({
   icon,
@@ -149,9 +150,11 @@ export function OrgHome({ organization, actions }: OrgHomeProps) {
               className="-mt-10 size-20 rounded-2xl text-2xl shadow-md ring-2 ring-white/80 dark:ring-white/15"
             />
             <div className="min-w-0 flex-1 self-end">
-              <h2 className="truncate text-xl font-semibold">
-                {organization.name}
-              </h2>
+              <TruncatedText
+                as="h2"
+                text={organization.name}
+                className="truncate text-xl font-semibold"
+              />
               <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                 {organization.slug ? (
                   <>

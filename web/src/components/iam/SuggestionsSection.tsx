@@ -9,6 +9,7 @@ import { toast } from '@/components/ui/toast'
 import { iamSuggestionsQueryOptions } from '../../queries/iamBuilder'
 import type { IamTokenSuggestion } from '../../queries/iamBuilder'
 import { useRevokeToken } from '../../queries/tokens'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 /** SuggestionsSection lists tokens holding abilities the audit log never saw them use, with a revoke fix for idle ones. */
 export function SuggestionsSection({
@@ -64,7 +65,7 @@ export function SuggestionsSection({
             >
               <div className="min-w-0 flex-1 space-y-1">
                 <p className="flex items-center gap-2 text-sm font-medium text-foreground">
-                  <span className="truncate">{s.name}</span>
+                  <TruncatedText as="span" text={s.name} className="truncate" />
                   <Badge
                     variant={s.risk === 'high' ? 'destructive' : 'warning'}
                   >

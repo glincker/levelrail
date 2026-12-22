@@ -41,6 +41,7 @@ import {
 import { parseCertBytes, type ParsedFile } from './certImportParse'
 import { ExpiryRing } from './CertRowParts'
 import { formatDay } from './trustedCaDates'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 type RowState = 'idle' | 'checking' | 'saving' | 'done' | 'failed'
 
@@ -274,10 +275,8 @@ function Review({
                     </p>
                   ))}
                 </TableCell>
-                <TableCell
-                  className="max-w-48 truncate text-xs"
-                  title={p.names.join(', ')}
-                >
+                <TableCell className="max-w-48 truncate text-xs">
+                  <ClipReveal text={p.names.join(', ')} />
                   {p.names.slice(0, 3).join(', ')}
                   {p.names.length > 3 ? ` +${String(p.names.length - 3)}` : ''}
                 </TableCell>

@@ -125,7 +125,8 @@
     "requestTrend": "{{name}} 的请求趋势",
     "viewAll_other": "查看全部 {{count}} 项",
     "showLess": "收起",
-    "databasesLine_other": "{{count}} 个数据库"
+    "databasesLine_other": "{{count}} 个数据库",
+    "serversLine_other": "{{count}} 台服务器"
   },
   "recommendations": {
     "line_other": "{{count}} 条建议"

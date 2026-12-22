@@ -58,8 +58,9 @@ type Executor interface {
 	Preflight(ctx context.Context, m store.NodeMove) error
 	// PrePull pulls the resource's image onto the target before the source
 	// stops. It is best effort: an error is recorded and the move goes on,
-	// because placing the resource pulls the image anyway. The detail says
-	// what happened, e.g. a skip reason.
+	// because placing the resource pulls the image anyway. The exception is
+	// ErrImageUndelivered, which is retried and then fails the move. The detail
+	// says what happened, e.g. a skip reason.
 	PrePull(ctx context.Context, m store.NodeMove) (detail string, err error)
 	// Stop suspends the resource and removes its containers from nodeID.
 	Stop(ctx context.Context, kind, name, nodeID string) error
@@ -108,6 +109,9 @@ type permanentError struct{ err error }
 
 func (e *permanentError) Error() string { return e.err.Error() }
 func (e *permanentError) Unwrap() error { return e.err }
+
+// ErrImageUndelivered means the image has no registry and did not reach the target, so the source must keep serving.
+var ErrImageUndelivered = errors.New("the image could not be sent to the target node")
 
 // Permanent marks err as not worth retrying.
 func Permanent(err error) error {
@@ -270,9 +274,12 @@ func (r *Runner) Advance(ctx context.Context, id string) (store.NodeMove, error)
 func (r *Runner) step(ctx context.Context, m *store.NodeMove) bool {
 	switch m.Phase {
 	case PhasePreflight:
-		return r.do(m, r.exec.Preflight(ctx, *m), PhasePrepull)
+		return r.preflight(ctx, m)
 	case PhasePrepull:
 		detail, err := r.exec.PrePull(ctx, *m)
+		if errors.Is(err, ErrImageUndelivered) {
+			return r.do(m, err, PhasePrepull)
+		}
 		if err != nil {
 			r.record(m, PhasePrepull, OutcomeFailed, "image not pre-pulled, the target pulls it on start: "+err.Error())
 			m.Phase, m.Attempts = r.afterPreflight(m), 0
@@ -282,8 +289,14 @@ func (r *Runner) step(ctx context.Context, m *store.NodeMove) bool {
 		m.Phase, m.Attempts = r.afterPreflight(m), 0
 		return true
 	case PhaseStopSource:
+		if l, ok := r.logical(m); ok {
+			return r.pause(ctx, m, l)
+		}
 		return r.do(m, r.exec.Stop(ctx, m.Kind, m.Resource, m.FromNodeID), PhaseCopyVolumes)
 	case PhaseCopyVolumes:
+		if l, ok := r.logical(m); ok {
+			return r.dump(ctx, m, l)
+		}
 		for _, v := range m.Volumes {
 			if err := r.exec.CopyVolume(ctx, m.FromNodeID, m.ToNodeID, v); err != nil {
 				return r.do(m, fmt.Errorf("copy volume %s: %w", v, err), PhasePlace)
@@ -294,16 +307,23 @@ func (r *Runner) step(ctx context.Context, m *store.NodeMove) bool {
 		return r.place(ctx, m)
 	case PhaseVerify:
 		return r.verify(ctx, m)
+	case PhaseRestore:
+		l, ok := r.logical(m)
+		if !ok {
+			return r.do(m, Permanent(errors.New("this control plane cannot restore the dump")), PhaseFinalize)
+		}
+		return r.do(m, l.RestoreTarget(ctx, *m), PhaseFinalize)
 	case PhaseStopOld:
 		return r.do(m, r.exec.RemoveFrom(ctx, m.Kind, m.Resource, m.FromNodeID), PhaseFinalize)
 	case PhaseFinalize:
-		if err := r.exec.Finalize(ctx, *m); err != nil {
+		if err := errors.Join(r.resumeClients(ctx, m), r.exec.Finalize(ctx, *m)); err != nil {
 			// The move itself is verified; a dependent restart failing must not undo it.
 			r.record(m, PhaseFinalize, OutcomeFailed, err.Error())
 			m.Error = "moved, but follow-up failed: " + err.Error()
 		} else {
 			r.record(m, PhaseFinalize, OutcomeOK, "")
 		}
+		r.discardDump(m)
 		r.finish(m, store.NodeMoveStatusSucceeded)
 		return false
 	case PhaseRollback:
@@ -336,7 +356,8 @@ func (r *Runner) do(m *store.NodeMove, err error, next string) bool {
 		return false
 	}
 	r.record(m, m.Phase, OutcomeFailed, err.Error())
-	if m.Phase == PhasePreflight {
+	// Nothing has been touched yet in these phases, so there is nothing to roll back.
+	if m.Phase == PhasePreflight || m.Phase == PhasePrepull {
 		r.fail(m, store.NodeMoveStatusFailed, err.Error())
 		return false
 	}
@@ -383,6 +404,9 @@ func (r *Runner) verify(ctx context.Context, m *store.NodeMove) bool {
 }
 
 func (r *Runner) afterVerify(m *store.NodeMove) string {
+	if _, ok := r.logical(m); ok {
+		return PhaseRestore
+	}
 	if m.Stateful {
 		return PhaseFinalize
 	}
@@ -410,6 +434,10 @@ func (r *Runner) rollback(ctx context.Context, m *store.NodeMove) bool {
 		}
 	}
 	if err == nil {
+		err = r.resumeClients(ctx, m)
+	}
+	if err == nil {
+		r.discardDump(m)
 		r.record(m, PhaseRollback, OutcomeOK, "back on the source node")
 		r.finish(m, store.NodeMoveStatusRolledBack)
 		return false
@@ -438,12 +466,16 @@ func (r *Runner) finish(m *store.NodeMove, status string) {
 func (r *Runner) record(m *store.NodeMove, phase, outcome, msg string) {
 	m.Steps = append(m.Steps, store.NodeMoveStep{Phase: phase, Outcome: outcome, Message: msg, At: r.stamp()})
 	if len(m.Steps) > maxSteps {
-		m.Steps = m.Steps[len(m.Steps)-maxSteps:]
+		// The first steps hold the method and the paused app list, so trim after them.
+		m.Steps = append(m.Steps[:keepSteps:keepSteps], m.Steps[len(m.Steps)-(maxSteps-keepSteps):]...)
 	}
 }
 
 // maxSteps caps history so a long verify wait cannot grow the row unbounded.
 const maxSteps = 50
+
+// keepSteps is how much of the start of the history is never trimmed.
+const keepSteps = 10
 
 func lastStep(m *store.NodeMove) *store.NodeMoveStep {
 	if len(m.Steps) == 0 {

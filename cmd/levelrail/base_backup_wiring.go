@@ -9,17 +9,16 @@ import (
 
 	"github.com/glincker/levelrail/internal/backup"
 	"github.com/glincker/levelrail/internal/docker"
-	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/store"
 )
 
 // newBaseBackupRunner builds the physical base backup runner shared by the
 // manual trigger and the scheduler, with retention so a PITR-enabled
 // database's WAL archive and base backups stay bounded.
-func newBaseBackupRunner(db *store.DB, secretsManager *secrets.Manager, client *docker.Client, runner *backup.Runner, logger *slog.Logger) *backup.BaseBackupRunner {
+func newBaseBackupRunner(db *store.DB, creds backup.SecretsResolver, client *docker.Client, runner *backup.Runner, logger *slog.Logger) *backup.BaseBackupRunner {
 	return &backup.BaseBackupRunner{
 		Store:        db,
-		Secrets:      secretsManager,
+		Secrets:      creds,
 		BaseBackuper: &backup.ContainerBaseBackuper{Runtime: client},
 		ByEngine: map[string]backup.BaseBackuper{
 			store.EngineMySQL:   &backup.MySQLBaseBackuper{Runtime: client},
@@ -137,10 +136,10 @@ func databaseEngineOf(db *store.DB) func(ctx context.Context, name string) (stri
 }
 
 // newMySQLPITRRunner builds the binlog replay restore for MySQL and MariaDB.
-func newMySQLPITRRunner(db *store.DB, secretsManager *secrets.Manager, client *docker.Client, downloader backup.Downloader, logger *slog.Logger) *backup.MySQLPITRRunner {
+func newMySQLPITRRunner(db *store.DB, creds backup.SecretsResolver, client *docker.Client, downloader backup.Downloader, logger *slog.Logger) *backup.MySQLPITRRunner {
 	return &backup.MySQLPITRRunner{
 		Store:      db,
-		Secrets:    secretsManager,
+		Secrets:    creds,
 		Downloader: downloader,
 		Lister:     backup.S3Lister{},
 		Restorer:   &backup.ContainerRestorer{Runtime: client, Fences: db},

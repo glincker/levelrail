@@ -212,6 +212,7 @@ type Router struct {
 	nodeProviderConns      NodeProviderConnectionStore // always set, connection metadata for node providers
 	nodeProvisions         NodeProvisionStore          // always set, same "core Store interface" shape as cloudflareDNS above
 	nodeProviderSecrets    NodeProviderSecrets         // nil is valid: POST /api/v1/node-providers and every node-providers/{provider}/... route return 501, same shape as cloudflareDNSSecrets above
+	readinessSummary       readinessSummaryCache       // last account readiness counts per provider, in memory only
 	nodeProviderCatalog    *providerCatalogCache       // always set (NewRouter constructs one unconditionally); purely in-memory, brief cache, see its own doc comment
 	providerCaps           providerCapCache            // zero value usable; in-memory permission probe cache and learned write results
 	oracleTestBase         string                      // plain HTTP fake endpoint for tests, empty in production
@@ -227,6 +228,7 @@ type Router struct {
 	envProtect             envProtection
 	egressDenials          EgressDenialReader
 	plugins                *plugin.Manager     // plugin runtime, nil until SetPluginManager, see plugins.go
+	cloudPlugins           cloudPluginHost     // overrides plugins for provider lookups in tests
 	pluginFetch            plugin.FetchFunc    // nil uses plugin.Fetch, overridable in tests
 	marketplace            *plugin.Marketplace // signed plugin index and one-click install, see plugins_marketplace.go
 	cliConsole             *cliConsoleState    // web CLI console limits and config, see cli_console.go

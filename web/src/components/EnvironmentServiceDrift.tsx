@@ -11,6 +11,8 @@ import {
   type ServiceDrift,
 } from '../lib/environmentServiceDrift'
 import type { EnvironmentResource } from '../types/environment'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 function Side({
   label,
@@ -25,7 +27,8 @@ function Side({
     <div className="min-w-0 rounded-md bg-muted/40 px-2.5 py-1.5">
       <p className="text-xs font-medium text-muted-foreground">{label}</p>
       {service ? (
-        <p className="truncate font-mono text-xs" title={service.image}>
+        <p className="truncate font-mono text-xs">
+          <ClipReveal text={service.image} />
           {service.image} x{service.replicas}
         </p>
       ) : (
@@ -121,7 +124,11 @@ export function EnvironmentServiceDrift({
                 key={row.key}
                 className="grid gap-2 rounded-lg border p-2.5 sm:grid-cols-[minmax(0,10rem)_1fr_1fr_auto] sm:items-center"
               >
-                <span className="truncate text-sm font-medium">{row.key}</span>
+                <TruncatedText
+                  as="span"
+                  text={row.key}
+                  className="truncate text-sm font-medium"
+                />
                 <Side
                   label={a.name}
                   service={row.a}

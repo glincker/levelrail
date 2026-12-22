@@ -266,6 +266,9 @@ func (rt *Router) deployBranchInner(ctx context.Context, appName string, gs stor
 		deployErr      error
 	)
 	runDeploy := func(domain string) (string, bool, error) {
+		if err := rt.preGatePreviewContainer(ctx, appName, row.DeployAppID, domain, policy); err != nil {
+			return "", false, err
+		}
 		if len(gs.Services) > 0 {
 			return rt.deployPreviewMulti(ctx, appName, row.DeployAppID, gs, sourceDir, ev.After, domain, vars)
 		}
@@ -291,7 +294,15 @@ func (rt *Router) deployBranchInner(ctx context.Context, appName string, gs stor
 		rt.logger.Error("api: branch deploy: tag environment failed", slog.String("error", tagErr.Error()), slog.String("app_name", appName))
 	}
 
-	notes := rt.finishPreviewExposure(ctx, appName, row.DeployAppID, usedDomain, policy)
+	notes, gateErr := rt.finishPreviewExposure(ctx, appName, row.DeployAppID, usedDomain, policy)
+	if gateErr != nil {
+		reason := "branch deploy not published: " + gateErr.Error()
+		if left := rt.closePreviewExposure(ctx, appName, row.DeployAppID, usedDomain, func() []string { return rt.teardownPreviewApp(ctx, row.DeployAppID) }); len(left) > 0 {
+			row.Domain, reason = usedDomain, cleanupPendingReason(reason, left)
+		}
+		rt.failBranchDeploy(ctx, row, reason)
+		return http.StatusInternalServerError, "deploy gate failed\n"
+	}
 	row.Status, row.Domain, row.StatusReason = store.BranchDeployActive, usedDomain, strings.Join(notes, "; ")
 	statusCode := http.StatusOK
 	if domainConflict {

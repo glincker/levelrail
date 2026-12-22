@@ -390,3 +390,28 @@ func TestMove_PrePullRunsBeforeStopAndNeverFailsTheMove(t *testing.T) {
 		}
 	}
 }
+
+// undeliveredExec cannot get a built image to the target.
+type undeliveredExec struct{ *fakeExec }
+
+func (u undeliveredExec) PrePull(context.Context, store.NodeMove) (string, error) {
+	return "", fmt.Errorf("%w: agent too old", ErrImageUndelivered)
+}
+
+func TestMove_UndeliveredImageFailsBeforeTheSourceStops(t *testing.T) {
+	s := openStore(t)
+	c := &clock{t: time.Unix(1_700_000_000, 0)}
+	f := newFakeExec()
+	r := newRunner(s, undeliveredExec{f}, c)
+	m, err := r.Start(context.Background(), Request{Kind: "app", Resource: "api", FromNodeID: "a", ToNodeID: "b"})
+	if err != nil {
+		t.Fatalf("Start: %v", err)
+	}
+	m = runUntilDone(t, r, s, m.ID, c)
+	if m.Status != store.NodeMoveStatusFailed || !strings.Contains(m.Error, "agent too old") {
+		t.Fatalf("status %q error %q, want failed with the reason", m.Status, m.Error)
+	}
+	if calls := strings.Join(f.calls, ","); calls != "preflight api" {
+		t.Fatalf("calls = %s, want nothing after preflight", calls)
+	}
+}

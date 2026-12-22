@@ -54,6 +54,8 @@ import type { DashboardWidget } from '@/types/dashboards'
 import type { MetricName } from '@/types/metrics'
 import type { NodeMetricName } from '@/types/nodeMetrics'
 import { formatDateTime, formatTime } from '@/lib/formatDate'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const LOG_LINES = 50
 const TIMELINE_ROWS = 8
@@ -237,7 +239,7 @@ function DeployWidget({ app }: { app: string }) {
     <ul className="space-y-1.5 text-sm">
       {rows.map((r) => (
         <li key={r.id} className="flex items-baseline justify-between gap-3">
-          <span className="truncate">{r.title}</span>
+          <TruncatedText as="span" text={r.title} className="truncate" />
           <span className="shrink-0 text-xs text-muted-foreground">
             {r.status} {formatDateTime(new Date(r.at))}
           </span>
@@ -301,9 +303,11 @@ function CostWidget() {
     <ul className="space-y-1.5 text-sm">
       {rows.map((r) => (
         <li key={r.key} className="flex justify-between gap-3">
-          <span className="truncate">
-            {r.key === 'untagged' ? t('widget.untagged') : r.key}
-          </span>
+          <TruncatedText
+            as="span"
+            text={r.key === 'untagged' ? t('widget.untagged') : r.key}
+            className="truncate"
+          />
           <span className="tabular-nums">
             {formatMoney(r.total, q.data.currency)}
           </span>
@@ -370,9 +374,11 @@ function LinkWidget({ w }: { w: DashboardWidget }) {
     >
       <span className="min-w-0">
         <span className="block truncate font-medium text-foreground">
-          {w.title}
+          <ClipReveal text={w.title ?? ''} />
+          {w.title ?? ''}
         </span>
         <span className="block truncate text-xs text-muted-foreground">
+          <ClipReveal text={new URL(url).host} />
           {new URL(url).host}
         </span>
       </span>

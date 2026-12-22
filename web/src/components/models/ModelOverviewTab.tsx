@@ -10,6 +10,7 @@ import { ModelEnginePanel } from './ModelEnginePanel'
 import { ModelCpuPanel } from './ModelCpuPanel'
 import { ModelFitCard } from './ModelFitCard'
 import { ModelResidencyCard } from './ModelResidencyCard'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function copy(value: string, label: string) {
   void navigator.clipboard.writeText(value).then(() => {
@@ -21,9 +22,11 @@ function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-md border border-border p-3">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 truncate font-mono text-sm text-foreground">
-        {value}
-      </dd>
+      <TruncatedText
+        as="dd"
+        text={value}
+        className="mt-0.5 truncate font-mono text-sm text-foreground"
+      />
     </div>
   )
 }
@@ -97,9 +100,11 @@ export function ModelOverviewTab({ model }: { model: ModelResource }) {
         {url ? (
           <>
             <div className="flex items-center gap-2">
-              <code className="min-w-0 flex-1 truncate rounded-md border border-border bg-muted px-3 py-2 font-mono text-xs">
-                {url}
-              </code>
+              <TruncatedText
+                as="code"
+                text={url}
+                className="min-w-0 flex-1 truncate rounded-md border border-border bg-muted px-3 py-2 font-mono text-xs"
+              />
               <CopyButton value={url} label="endpoint URL" />
             </div>
             <div className="flex items-start gap-2">

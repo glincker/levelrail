@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/responsive-table'
 import { ServiceActions } from './ServiceActions'
 import type { AppDetail } from '../types/appDetail'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // A suspense query primed by the route's loader; fetch failures surface
 // through the route's errorComponent (routes/apps/$name.tsx), not locally.
@@ -58,9 +59,11 @@ export function AppServicesPanel({ appName }: { appName: string }) {
         header: 'Image',
         priority: 2,
         cell: (svc) => (
-          <span className="block truncate font-mono text-xs text-muted-foreground">
-            {svc.image}
-          </span>
+          <TruncatedText
+            as="span"
+            text={svc.image}
+            className="block truncate font-mono text-xs text-muted-foreground"
+          />
         ),
       },
       {

@@ -9,6 +9,7 @@ import { useGitRepoList } from '../../../queries/gitRepos'
 import type { GitRepoItem } from '../../../types/gitRepos'
 import { FieldHelp } from './FieldMessage'
 import { sortRecentFirst } from './logic'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const SEARCH_DEBOUNCE_MS = 250
 const PICKER_LIMIT = 30
@@ -71,7 +72,10 @@ export function RepoPicker({
                   selected && 'bg-muted',
                 )}
               >
-                <span className="truncate">{repo.full_name}</span>
+                <span className="truncate">
+                  <ClipReveal text={repo.full_name} />
+                  {repo.full_name}
+                </span>
                 <span className="flex shrink-0 items-center gap-1.5">
                   {repo.private ? (
                     <Badge variant="outline">

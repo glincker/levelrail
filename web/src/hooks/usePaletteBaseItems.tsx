@@ -26,6 +26,7 @@ import {
   domainFromPath,
   useTrafficPaletteItems,
 } from '../components/trafficPaletteItems'
+import { useAccountRecoveryPaletteItems } from '../components/accountRecoveryPaletteItems'
 import { useMailPaletteItems } from '../components/mailPaletteItems'
 import { useResourcePaletteItems } from '../components/resourcePaletteItems'
 import { useAppTabPaletteItems } from '../components/apps/useAppTabPaletteItems'
@@ -35,6 +36,8 @@ import { useSettingsPaletteEntries } from '../lib/settingsPaletteEntries'
 import { useExperimentalFeatures } from './useExperimental'
 import { usePalettePageActions } from './usePalettePageActions'
 import { useProblemPaletteItems } from './useProblemPaletteItems'
+import { usePaletteProviderItems } from './usePaletteProviderItems'
+import { usePaletteHubItems } from './usePaletteHubItems'
 
 const NEXT_THEME: Record<Theme, Theme> = {
   light: 'dark',
@@ -47,6 +50,7 @@ const NO_DOMAINS: readonly never[] = []
 // Client-only entries (routes, page actions, theme); entities come from the search service.
 export function usePaletteBaseItems(
   onShowShortcuts?: () => void,
+  searching = false,
 ): PaletteItem[] {
   const navigate = useNavigate()
   const { t } = useTranslation('palette')
@@ -68,9 +72,12 @@ export function usePaletteBaseItems(
   const appSettingItems = useAppSettingPaletteItems()
   const statusSettingItems = useStatusSettingPaletteItems()
   const mailItems = useMailPaletteItems()
+  const recoveryItems = useAccountRecoveryPaletteItems()
   const pageActionItems = usePalettePageActions()
   const problemItems = useProblemPaletteItems()
   const settingsEntries = useSettingsPaletteEntries()
+  const providerItems = usePaletteProviderItems(searching)
+  const hubItems = usePaletteHubItems(searching)
   const { data: orgs } = useQuery(teamListQueryOptions())
   const multiOrg = (orgs?.length ?? 0) > 1
 
@@ -164,8 +171,11 @@ export function usePaletteBaseItems(
       ...appSettingItems,
       ...statusSettingItems,
       ...mailItems,
+      ...recoveryItems,
       ...pageActionItems,
       ...problemItems,
+      ...providerItems,
+      ...hubItems,
     )
     return items
   }, [
@@ -178,8 +188,11 @@ export function usePaletteBaseItems(
     appSettingItems,
     statusSettingItems,
     mailItems,
+    recoveryItems,
     pageActionItems,
     problemItems,
+    providerItems,
+    hubItems,
     multiOrg,
     onShowShortcuts,
     pageActions,

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { AppStatusSummary } from '../../types/appDetail'
 import { failureReason } from '../../lib/failureReason'
 import { fixTarget, type FixTarget } from '../../lib/appFailureFix'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const LABEL_KEY = {
   deploys: 'failing.fixLabel',
@@ -69,7 +70,7 @@ export function FixLink({
   }
 }
 
-/** The failure reason (first line, full text in the title) plus a Fix link; nothing unless failing. */
+/** The failure reason on one line (revealable when clipped) plus a Fix link; nothing unless failing. */
 export function FailureReason({
   status,
   name,
@@ -84,11 +85,9 @@ export function FailureReason({
   const text = failureReason(status) ?? t('failing.fallback')
   return (
     <>
-      <span
-        className="max-w-full min-w-0 truncate text-xs text-muted-foreground"
-        title={text}
-      >
-        {text.split('\n')[0]}
+      <span className="max-w-full min-w-0 truncate text-xs text-muted-foreground">
+        <ClipReveal text={text} />
+        {text}
       </span>
       <FixLink name={name} target={fixTarget(status, isStatic)} />
     </>

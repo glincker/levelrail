@@ -1,13 +1,17 @@
 ---
-title: "Preview environments per pull request"
-sidebarTitle: "Preview environments"
-description: "Per pull request preview environments on your own servers, with their own domain and DNS record, safe data and secret defaults, a TTL and cap, and idle sleep."
+title: "Pull request preview defaults and safety"
+sidebarTitle: "Preview defaults and safety"
+description: "What a pull request preview gets by default: domain and DNS record, data and secret defaults, password protection, TTL, cap and idle sleep."
 "og:url": "https://docs.levelrail.com/previews"
 ---
 
 Open a pull request and Levelrail builds its head commit, deploys it as `<app>-pr-<n>` on its own domain, and posts one comment on the pull request with the URL. Push again and the same preview updates. Close or merge the pull request and everything the preview created is removed, including its DNS record.
 
-This page covers the lifecycle and the safety defaults. For the git hosts that support previews and the status reporting each one gets, see [Preview environments](/preview-environments) and [Git integrations](/git-integrations).
+This page covers the lifecycle and the safety defaults. Related pages:
+
+- [Preview environments](/preview-environments): setup, limits, branch deploys and pull request comment commands.
+- [Deploy thumbnails](/deploy-previews): the small picture of an app saved after a deploy, not a running preview.
+- [Git integrations](/git-integrations): the git hosts that support previews and the status reporting each one gets.
 
 ## Turn it on
 
@@ -22,6 +26,7 @@ Connect a git source to the app, then enable previews on the app's Previews page
 | DNS | A record is created when automatic DNS is on, and removed on teardown. A wildcard record for the base domain already covers the one-label host, so nothing is written then |
 | Resources | `256Mi` memory and `0.25` CPU, never more than the app itself has |
 | Idle | Sleeps after 30 idle minutes and wakes on the next request |
+| Access | Password protected: user `preview` and a generated password, on preview domains |
 | Search engines | Hidden: `X-Robots-Tag` and a deny-all `robots.txt` |
 | Database | None: no database credentials reach the preview |
 | Fork pull requests | Wait for approval and get no environment variables |
@@ -79,11 +84,29 @@ A pull request from a fork never deploys on its own, and never receives the app'
 
 A new push from the fork needs a new approval.
 
-## Basic auth gate
+## Password protection
 
-Turn on the gate to put one username and password in front of every preview of an app. The password is stored encrypted with the app's other secrets and copied to each preview domain when it is deployed. It needs the control plane master key.
+Previews and branch deploys are password protected by default. The username is `preview` and Levelrail generates the password for each app. It is stored encrypted with the app's other secrets and applied to each preview domain when it deploys, so the control plane needs its master key. If the password cannot be applied, the preview is not published and is marked failed with the reason. Static site previews work the same way.
 
-Static site previews get the same gate. If it cannot be created (no username, no stored password or no master key), the preview is not published and is marked failed with the reason.
+An app whose preview policy was already saved keeps the setting stored there, on or off. See [Upgrade to 2.0](/upgrade-to-2-0#previews-are-password-protected) if you are upgrading.
+
+### Reveal the password
+
+- **Dashboard:** open the app's Previews page and select **Reveal** next to **Preview password**. You are asked to confirm your password. The row appears once the app has a preview password.
+- **CLI:** `levelrail-cli apps preview-policy reveal-gate-password <app>` prints the username and password after asking for your password.
+
+Revealing needs the read sensitive ability and is recorded in the audit log. An API token needs the `secrets:reveal` ability, an owning user and that user's password. A control plane with `APP_SECRET_REVEAL=disabled`, or an app with write-only secrets, does not allow reveal.
+
+Only a generated password can be revealed. A password you set yourself cannot be read back. **Rotate** (or `levelrail-cli apps preview-policy rotate-gate-password <app>`) generates a new one and applies it to running protected previews.
+
+### Set your own password, or turn protection off
+
+```sh
+levelrail-cli apps previews settings web --gate-username reviewer --gate-password "$PREVIEW_GATE_PASSWORD"
+levelrail-cli apps previews settings web --gate=false
+```
+
+In the dashboard, use **Require basic auth on previews** in the preview policy card on the app's Previews page. Turning it off removes the password from running previews at once. A password you set by hand on a preview's domain is kept.
 
 ## CLI
 
@@ -98,7 +121,7 @@ levelrail-cli previews settings <app> [flags]
 levelrail-cli previews approve <app> <pr> --yes [--share-secrets]
 ```
 
-`previews` is the same command as `apps previews`. `settings` shows the policy, or changes it when you give flags: `--max-previews`, `--ttl-hours`, `--memory`, `--cpu`, `--idle-sleep-minutes`, `--database none|shared|fresh|seed`, `--seed-database`, `--allow-forks`, `--fork-secrets`, `--gate --gate-username --gate-password`, `--allow-indexing`.
+`previews` is the same command as `apps previews`. `settings` shows the policy, or changes it when you give flags: `--max-previews`, `--ttl-hours`, `--memory`, `--cpu`, `--idle-sleep-minutes`, `--database none|shared|fresh|seed`, `--seed-database`, `--allow-forks`, `--fork-secrets`, `--gate` (on by default, `--gate=false` turns it off), `--gate-username`, `--gate-password`, `--allow-indexing`.
 
 ### Previews from an image your CI built
 

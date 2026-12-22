@@ -21,6 +21,7 @@ import {
   type ConsoleResource,
 } from '@/queries/resources'
 import { useTags } from '@/queries/tags'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const MAX_LISTED = 8
 const BLOCKED = ['denied', 'not_found', 'error']
@@ -55,7 +56,7 @@ function Preview({ result }: { result: BulkTagResponse }) {
               key={`${r.kind}:${r.name}`}
               className="flex items-center justify-between gap-2"
             >
-              <span className="truncate">{r.name}</span>
+              <TruncatedText as="span" text={r.name} className="truncate" />
               <Badge variant={badgeTone(r.status)}>
                 {t(`status.${r.status}`)}
               </Badge>

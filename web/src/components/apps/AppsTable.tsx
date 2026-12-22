@@ -25,6 +25,7 @@ import {
 } from './AppMetricCells'
 import { AppQuickActions } from './AppQuickActions'
 import { useAppRowMetrics } from './useAppRowMetrics'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 type MetricKind = 'traffic' | 'p95' | 'errors' | 'deployed'
 
@@ -71,8 +72,8 @@ export function AppsTable({
                   to="/pages/$name"
                   params={{ name: app.name }}
                   className={`max-sm:min-h-8 max-sm:py-1 truncate text-sm font-medium text-foreground ${ROW_LINK_OVERLAY}`}
-                  title={app.name}
                 >
+                  <ClipReveal text={app.name} />
                   {app.name}
                 </Link>
               ) : (
@@ -80,8 +81,8 @@ export function AppsTable({
                   to="/apps/$name"
                   params={{ name: app.name }}
                   className={`max-sm:min-h-8 max-sm:py-1 truncate text-sm font-medium text-foreground ${ROW_LINK_OVERLAY}`}
-                  title={app.name}
                 >
+                  <ClipReveal text={app.name} />
                   {app.name}
                 </Link>
               )}
@@ -106,10 +107,8 @@ export function AppsTable({
         priority: 2,
         width: 'w-44',
         cell: (app) => (
-          <span
-            className="block min-w-0 truncate"
-            title={app.node_name ?? app.node_id}
-          >
+          <span className="block min-w-0 truncate">
+            <ClipReveal text={app.node_name ?? app.node_id} />
             <PlacementLabel
               nodeId={app.node_id}
               nodeName={app.node_name}

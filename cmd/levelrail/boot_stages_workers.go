@@ -412,6 +412,7 @@ func (s *bootState) startSchedulers() {
 	meshCfg := s.meshCfg
 	scheduledTaskRunner := s.scheduledTaskRunner
 	secretsManager := s.secretsManager
+	creds := backupCreds(db, secretsManager)
 	telemetryDB := s.telemetryDB
 	rtSettings := apiRouter.RuntimeSettings()
 	// Gated on backupRunner: a scheduled backup needs the same master-key-backed credentials as a manual one.
@@ -440,14 +441,14 @@ func (s *bootState) startSchedulers() {
 			return s.apiRouter.RuntimeSettings().Int(context.Background(), runtimesettings.KeyBackupUploadKBPerSec)
 		})
 		scheduler.ComposeServices = newComposeServiceBackupRunner(db, client, agentRegistry, backupRunner)
-		scheduler.BaseBackups = newBaseBackupRunner(db, secretsManager, client, backupRunner, logger)
+		scheduler.BaseBackups = newBaseBackupRunner(db, creds, client, backupRunner, logger)
 		walShip := newWALShipScheduler(db, client, backupRunner, func(nodeID string) bool {
 			return nodeID == "" || (meshCfg != nil && nodeID == meshCfg.localNodeID)
 		}, logger)
 		apiRouter.SetWALShipStatus(walShip)
 		startWhenWork(ctx, logger, "backups", hasScheduledBackups(db), func() {
-			startBackupDrills(ctx, logger, db, newBackupProtection(db, secretsManager, client, routedStorage(agentRegistry), backupRunner, logger), alertingEngine)
-			startBackupCopies(ctx, logger, db, secretsManager, routedStorage(agentRegistry))
+			startBackupDrills(ctx, logger, db, newBackupProtection(db, creds, client, routedStorage(agentRegistry), backupRunner, logger), alertingEngine)
+			startBackupCopies(ctx, logger, db, creds, routedStorage(agentRegistry))
 			startSqliteCopies(ctx, logger, &backup.SqliteContinuous{
 				Store: db, Runner: backupRunner, Local: client,
 				Deleter: routedStorage(agentRegistry), Tombstones: db, Logger: logger,
@@ -595,7 +596,7 @@ func (s *bootState) startSchedulers() {
 
 	startSecretRotation(ctx, logger, db, apiRouter, secretsManager != nil)
 
-	startDatabaseUpgrades(ctx, logger, db, secretsManager, client, routedStorage(agentRegistry), engine.Nudge, backupRunner, backupVerifyRunner, alertingDB, deployDispatcher,
+	startDatabaseUpgrades(ctx, logger, db, creds, client, routedStorage(agentRegistry), engine.Nudge, backupRunner, backupVerifyRunner, alertingDB, deployDispatcher,
 		func(nodeID string) bool { return nodeID == "" || (meshCfg != nil && nodeID == meshCfg.localNodeID) }, apiRouter)
 
 	startWhenUsed(ctx, logger, "database password rotation", anyRows(db.ListDesiredDatabases), func() {

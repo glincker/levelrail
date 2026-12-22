@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -54,5 +55,20 @@ func TestPluginEgressSidecarRunsAndStops(t *testing.T) {
 		}
 	case <-time.After(10 * time.Second):
 		t.Fatal("sidecar did not stop")
+	}
+}
+
+func TestPluginEgressControlVerbs(t *testing.T) {
+	ctx := context.Background()
+	none := func(string) (string, bool) { return "", false }
+	if err := runPluginEgressControl(ctx, "push", strings.NewReader("{}"), io.Discard, none); err == nil {
+		t.Fatal("a missing socket env must fail")
+	}
+	sockEnv := func(string) (string, bool) { return "/nonexistent/p.sock", true }
+	if err := runPluginEgressControl(ctx, "bogus", strings.NewReader(""), io.Discard, sockEnv); err == nil || !strings.Contains(err.Error(), "unknown") {
+		t.Fatalf("unknown verb: %v", err)
+	}
+	if err := runPluginEgressControl(ctx, "push", strings.NewReader("not json"), io.Discard, sockEnv); err == nil {
+		t.Fatal("a bad policy must be refused before any socket use")
 	}
 }

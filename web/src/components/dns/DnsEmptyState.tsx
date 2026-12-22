@@ -27,6 +27,7 @@ import { useProviderStates } from '../platform/dns-providers/useProviderStates'
 import { DnsHostTile } from './DnsHostChip'
 import { normalizeDomain } from './dnsSetup'
 import { useCopy } from './useCopy'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export type DnsEmptyKind = 'noDomains' | 'noProvider' | 'noZones'
 
@@ -177,10 +178,16 @@ function ElsewhereRecords({ initialDomain }: { initialDomain: string }) {
                   <Badge variant="outline" className="w-14 justify-center">
                     {r.type}
                   </Badge>
-                  <span className="w-28 truncate font-mono">{r.name}</span>
-                  <span className="min-w-0 flex-1 truncate font-mono text-muted-foreground">
-                    {r.value}
-                  </span>
+                  <TruncatedText
+                    as="span"
+                    text={r.name}
+                    className="w-28 truncate font-mono"
+                  />
+                  <TruncatedText
+                    as="span"
+                    text={r.value}
+                    className="min-w-0 flex-1 truncate font-mono text-muted-foreground"
+                  />
                   {r.alternative ? (
                     <Badge variant="muted">
                       {t('emptyState.elsewhere.alternative')}
@@ -305,7 +312,10 @@ export default function DnsEmptyState({
                 onClick={() => setSheet(id)}
               >
                 <DnsHostTile provider={hostKey(id)} size="sm" />
-                <span className="min-w-0 truncate">
+                <span
+                  className="min-w-0 truncate"
+                  title={tp(`providers.${id}`)}
+                >
                   {tp(`providers.${id}`)}
                 </span>
               </button>

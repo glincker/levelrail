@@ -63,6 +63,10 @@ func (rt *Router) destroyProvision(ctx context.Context, p store.NodeProvision, f
 	if p.Status == store.NodeProvisionStatusCreating && p.ProviderServerID == "" {
 		return p, provisionRefused(http.StatusConflict, "the server is still being created, retry the destroy shortly")
 	}
+	// With no id there is nothing to delete, so only confirm-gone may release the held budget.
+	if p.ProviderServerID == "" && outcomeUnknownRow(p) {
+		return p, provisionRefused(http.StatusConflict, "the create outcome is unknown and no server id was recorded, so destroy cannot tell whether a server exists. Run nodes provisions confirm-gone "+p.ID+"; if it asks for a console check, repeat it with force_console_checked (CLI: --force-console-checked)")
+	}
 
 	if p.NodeID != "" && !force {
 		if busy, err := rt.provisionedNodeHasWorkloads(ctx, p.NodeID); err != nil {

@@ -23,6 +23,7 @@ import { cloudChoices, type CloudChoice } from './cloudChoices'
 import { AddNodeWizard, type ProviderId } from '../AddNodeWizard'
 import { PlusGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export function PlacementCloud() {
   const { t } = useTranslation('databases')
@@ -92,10 +93,16 @@ function ProviderChip({
         muted={!choice.connected}
       />
       <span className="min-w-0">
-        <span className="block truncate text-xs font-medium">{label}</span>
-        <span className="block truncate text-xs text-muted-foreground">
-          {status}
-        </span>
+        <TruncatedText
+          as="span"
+          text={label}
+          className="block truncate text-xs font-medium"
+        />
+        <TruncatedText
+          as="span"
+          text={status}
+          className="block truncate text-xs text-muted-foreground"
+        />
       </span>
     </>
   )

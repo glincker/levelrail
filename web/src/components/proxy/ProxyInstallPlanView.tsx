@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import { LoaderGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import type { ProxyInstallPlan } from '../../queries/proxyInstall'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -62,13 +62,7 @@ export function ProxyInstallPlanView({
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <Button type="button" disabled={applying} onClick={onConfirm}>
-          {applying ? (
-            <LoaderGlassIcon
-              size="1.4em"
-              className="animate-spin motion-reduce:animate-none"
-              aria-hidden="true"
-            />
-          ) : null}
+          {applying ? <LevelrailLoader size="row" decorative /> : null}
           {applying
             ? t('proxyMissing.plan.installing')
             : t('proxyMissing.plan.confirm')}

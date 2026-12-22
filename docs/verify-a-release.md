@@ -60,7 +60,7 @@ Stop at the first step that fails and do not run the binary.
 ## Verify an image
 
 ```bash
-cosign verify ghcr.io/glincker/levelrail:beta \
+cosign verify ghcr.io/glincker/levelrail:latest \
   --certificate-identity-regexp '^https://github\.com/glincker/levelrail/\.github/workflows/release\.yml@refs/(tags/v.*|heads/main)$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
@@ -80,8 +80,8 @@ Image tags carry no `v`; git and GitHub release tags keep it. Releases up to 1.6
 SBOM (SPDX) and provenance (SLSA) are BuildKit attestations inside the image. `cosign download sbom` does not find them. Read them with:
 
 ```bash
-docker buildx imagetools inspect ghcr.io/glincker/levelrail:beta --format '{{ json .SBOM }}'
-docker buildx imagetools inspect ghcr.io/glincker/levelrail:beta --format '{{ json .Provenance }}'
+docker buildx imagetools inspect ghcr.io/glincker/levelrail:latest --format '{{ json .SBOM }}'
+docker buildx imagetools inspect ghcr.io/glincker/levelrail:latest --format '{{ json .Provenance }}'
 ```
 
 ## What the server checks for you

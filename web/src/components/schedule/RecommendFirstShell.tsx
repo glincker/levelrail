@@ -39,7 +39,7 @@ export function RecommendFirstShell({
               onSubmit()
             }
       }
-      className="space-y-3 border-t border-border pt-3"
+      className={bare ? 'space-y-3' : 'space-y-3 border-t border-border pt-3'}
     >
       {recommended}
       <div>
@@ -60,7 +60,7 @@ export function RecommendFirstShell({
         </div>
       </div>
       {footer ? (
-        <DialogFooter className="bottom-0 mx-0 mb-0 flex-row flex-wrap items-center justify-end gap-2 bg-card p-0 py-2 before:hidden">
+        <DialogFooter className="bottom-0 mx-0 mb-0 flex-row flex-wrap items-center justify-end gap-2 p-0 py-2">
           {footer}
         </DialogFooter>
       ) : null}

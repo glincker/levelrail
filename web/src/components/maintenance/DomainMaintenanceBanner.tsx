@@ -15,6 +15,7 @@ import { isEnforced } from '../../lib/domainEnforcement'
 import { elapsedSince, formatElapsed } from '../../lib/maintenanceElapsed'
 import { pollMs } from '@/lib/pollTier'
 import { formatDateTime } from '@/lib/formatDate'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const MAX_SHOWN = 3
 const TICK_MS = 30_000
@@ -74,8 +75,10 @@ function DomainRow({
   return (
     <Banner
       variant="warning"
+      // Narrow screens drop the actions under the text so words are never cut.
+      className="max-sm:flex-wrap max-sm:*:last:w-full max-sm:*:last:pl-9"
       title={
-        <span title={line} className="block max-sm:truncate">
+        <span className="block wrap-break-word">
           {enforced
             ? t('domainBanner.title', { domain })
             : t('domainBanner.titleNotEnforced', { domain })}
@@ -118,7 +121,8 @@ function DomainRow({
         </div>
       }
     >
-      <p className="truncate max-sm:sr-only" title={line}>
+      <p className="sm:truncate">
+        <ClipReveal text={line} />
         {line}
       </p>
     </Banner>

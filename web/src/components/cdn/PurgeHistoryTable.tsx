@@ -11,6 +11,7 @@ import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { RelativeTime } from '@/components/kit/RelativeTime'
 import { useCachePurges, type PurgeRecord } from '../../queries/cdnCache'
 import { formatCount } from './format'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const COLUMN_COUNT = 5
 
@@ -52,10 +53,8 @@ export function PurgeHistoryTable({ app }: Readonly<{ app: string }>) {
       header: t('history.domain'),
       priority: 2,
       cell: (r) => (
-        <span
-          className="block max-w-56 truncate font-mono text-xs"
-          title={r.domain}
-        >
+        <span className="block max-w-56 truncate font-mono text-xs">
+          <ClipReveal text={r.domain} />
           {r.domain}
         </span>
       ),
@@ -69,10 +68,8 @@ export function PurgeHistoryTable({ app }: Readonly<{ app: string }>) {
             {t(`purge.scope.${r.scope}.title`)}
           </Badge>
           {r.value ? (
-            <span
-              className="min-w-0 truncate font-mono text-xs text-muted-foreground"
-              title={r.value}
-            >
+            <span className="min-w-0 truncate font-mono text-xs text-muted-foreground">
+              <ClipReveal text={r.value} />
               {r.value}
             </span>
           ) : null}

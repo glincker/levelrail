@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
 import { DnsHostTile } from './DnsHostChip'
 import { apexSuggestion, normalizeDomain, providerLabel } from './dnsSetup'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export interface PickCandidate {
   domain: string
@@ -72,7 +73,10 @@ export function DnsPickStep({
                   )}
                 >
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-mono">{c.domain}</span>
+                    <span className="block truncate font-mono">
+                      <ClipReveal text={c.domain} />
+                      {c.domain}
+                    </span>
                     <span className="flex flex-wrap gap-1 pt-0.5">
                       {c.sources.map((s) => (
                         <Badge key={s} variant="muted">

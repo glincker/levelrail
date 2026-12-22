@@ -77,6 +77,7 @@ type Server struct {
 	secCfg   SecurityConfig
 	sec      *securityRecorder
 	fence    FenceHooks
+	images   *imageDeliverer
 }
 
 type liveSession struct {
@@ -336,6 +337,7 @@ func (s *Server) Session(stream agentpb.AgentService_SessionServer) error {
 	tp := newGRPCTransportWithCaps(m, caps)
 	tp.attachTunnels(s.tunnels, nodeID)
 	tp.fence = s.fence
+	tp.images = s.images
 	s.registry.Register(nodeID, tp)
 	s.observeSession(ctx, nodeID)
 	s.logger.Info("agent: node connected", slog.String("node_id", nodeID))

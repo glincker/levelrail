@@ -8,6 +8,11 @@ import type { Brand } from '../types/brand'
 import type { SessionInfo } from '../queries/security'
 import type { ScenarioData, ScenarioName } from './fixtures/scenarios'
 import { NO_FIXTURE, isAbsentRead, staticRead } from './fixtures/reads'
+import { areaRead } from './fixtures/areaReads'
+import { DEV_PREVIEW_GATE_PASSWORD } from './fixtures/previewGateFixtures'
+import { capabilityFixture } from './fixtures/hubFixtures'
+import { createInstallJobs } from './fixtures/providerCatalog'
+import { createProvisions } from './fixtures/pluginFixtures'
 
 export type FetchLike = typeof fetch
 
@@ -268,10 +273,13 @@ export function answerGet(data: ScenarioData, url: URL): Response | null {
   }
 
   if (path === '/api/v1/clusters') return json({ clusters: data.clusters })
-  if (path === '/api/v1/node-providers') return json(data.providers)
+  if (path === '/api/v1/node-providers')
+    return json([...data.providers, ...data.providerCatalog])
   if (path === '/api/v1/cloud-accounts') return json(data.cloudAccounts)
   if (path === '/api/v1/teams') return json(data.teams)
   if (path === '/api/v1/users') return json(data.users)
+  const area = areaRead(data, url)
+  if (area !== NO_FIXTURE) return json(area)
   if (isAbsentRead(path))
     return json({ error: 'not available in a scenario' }, 404)
   const body = staticRead(data, path)
@@ -298,9 +306,30 @@ export function emptyFallback(path: string): Response {
   return json({ error: 'no scenario fixture for this read' }, 404)
 }
 
+async function readJsonBody(
+  input: RequestInfo | URL,
+  init?: RequestInit,
+): Promise<unknown> {
+  try {
+    const raw =
+      typeof init?.body === 'string'
+        ? init.body
+        : input instanceof Request
+          ? await input.clone().text()
+          : ''
+    return raw ? (JSON.parse(raw) as unknown) : null
+  } catch {
+    return null
+  }
+}
+
 export function createScenarioFetch(opts: InterceptorOptions): FetchLike {
   const random = opts.random ?? Math.random
+  const installJobs = createInstallJobs()
+  const provisions = createProvisions()
   const sleep = opts.sleep ?? defaultSleep
+  // The stubbed step up lasts for the page session, like a real grant would.
+  let stepUpDone = false
 
   return async (input, init) => {
     const url = requestUrl(input)
@@ -312,9 +341,87 @@ export function createScenarioFetch(opts: InterceptorOptions): FetchLike {
     const signal =
       init?.signal ?? (input instanceof Request ? input.signal : null)
 
+    // The one write the demo plays out, so the install flow can be clicked through.
+    if (
+      method === 'POST' &&
+      url.pathname === '/api/v1/plugins/install-jobs' &&
+      opts.data.providerCatalog.length > 0
+    ) {
+      const body = (await readJsonBody(input, init)) as { id?: unknown } | null
+      const plugin = typeof body?.id === 'string' ? body.id : 'plugin'
+      return json({ job_id: installJobs.start(plugin) })
+    }
+    // Provider flows play out in the catalog scenarios so the wizard can be walked end to end.
+    if (opts.data.providerCatalog.length > 0) {
+      if (method === 'POST' && url.pathname === '/api/v1/nodes/provision') {
+        const body = (await readJsonBody(input, init)) as Record<
+          string,
+          unknown
+        > | null
+        return json(provisions.start(body ?? {}))
+      }
+      if (
+        method === 'POST' &&
+        /^\/api\/v1\/node-providers\/[^/]+\/test$/.test(url.pathname)
+      )
+        return json({
+          ok: true,
+          message: 'Credentials accepted.',
+          tested_at: new Date().toISOString(),
+          capability_matrix: capabilityFixture(globalThis.location?.search),
+        })
+      const provisionRead = /^\/api\/v1\/node-provisions\/([^/]+)$/.exec(
+        url.pathname,
+      )
+      if (method === 'GET' && provisionRead) {
+        const hit = provisions.read(decodeURIComponent(provisionRead[1] ?? ''))
+        return hit ? json(hit) : json({ error: 'provision not found' }, 404)
+      }
+    }
+    const gateWrite =
+      /^\/api\/v1\/apps\/[^/]+\/preview-policy\/(reveal|rotate)-gate-password$/.exec(
+        url.pathname,
+      )
+    if (
+      method === 'POST' &&
+      url.pathname === '/api/v1/auth/recovery-status/test-email'
+    ) {
+      return json({
+        to: 'g***@example.com',
+        provider: 'smtp',
+        verified_at: new Date().toISOString(),
+      })
+    }
+    if (method === 'POST' && url.pathname === '/api/v1/auth/step-up') {
+      stepUpDone = true
+      return json({})
+    }
+    if (method === 'POST' && gateWrite) {
+      if (!stepUpDone)
+        return json(
+          { error: 'step up required', code: 'step_up_required' },
+          403,
+        )
+      opts.onMutation(method, url.pathname)
+      return gateWrite[1] === 'reveal'
+        ? json({
+            username: 'preview',
+            password: DEV_PREVIEW_GATE_PASSWORD,
+            generated: true,
+            hide_after_seconds: 20,
+          })
+        : json({ rotated: true, previews_updated: 2, failed_domains: [] })
+    }
     if (method !== 'GET' && method !== 'HEAD') {
       opts.onMutation(method, url.pathname)
       return json({})
+    }
+    const jobRead = /^\/api\/v1\/plugins\/install-jobs\/([^/]+)$/.exec(
+      url.pathname,
+    )
+    if (jobRead && opts.data.providerCatalog.length > 0) {
+      const job = installJobs.read(decodeURIComponent(jobRead[1] ?? ''))
+      return job ? json(job) : json({ error: 'job not found' }, 404)
     }
     if (matchesPrefix(url.pathname, ALWAYS_OK))
       return (

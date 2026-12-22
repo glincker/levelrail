@@ -12,6 +12,7 @@ import type { ProbeTarget } from '../../queries/appExposure'
 import { ProbeNote, ScopeChip, SecurityChip } from './ReachParts'
 import { useCopyAddress } from './useCopyAddress'
 import { resolveSecurity, type ReachAddress } from './reachModel'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const DOT_CLASS = {
   ok: 'bg-tone-success',
@@ -56,10 +57,8 @@ export function ReachRow({
           <SecurityChip security={resolveSecurity(addr, probe)} />
         </div>
         {addr.display ? (
-          <code
-            title={addr.display}
-            className="block truncate font-mono text-sm"
-          >
+          <code className="block truncate font-mono text-sm">
+            <ClipReveal text={addr.display} />
             {addr.display}
           </code>
         ) : null}

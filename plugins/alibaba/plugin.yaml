@@ -1,0 +1,61 @@
+api_version: 1
+name: alibaba
+display_name: Alibaba Cloud
+version: 0.1.0
+kind: cloud_provider
+publisher: GLINCKER
+description: Creates, reads and deletes Alibaba Cloud ECS instances with a per call RAM user access key, or a short lived STS role.
+summary: Alibaba Cloud ECS pay as you go servers in the international regions.
+image: ghcr.io/glincker/levelrail-plugin-alibaba@sha256:0000000000000000000000000000000000000000000000000000000000000000
+abilities: [read]
+contract_version: 2
+readiness:
+  prepare_account: true
+  capabilities:
+    - { id: servers_create_delete, needs: [ecs:RunInstances, ecs:DeleteInstance], unlocked_by: [AliyunECSFullAccess], checks: [probe_run_instances, probe_delete_instance] }
+    - { id: account_network_prepare, needs: [vpc:CreateVpc, vpc:DescribeVpcs, ecs:DescribeSecurityGroups], unlocked_by: [AliyunVPCFullAccess, AliyunECSFullAccess], checks: [probe_create_vpc, probe_vpc_read, probe_sg_read] }
+    - { id: sizes_prices, needs: [ecs:DescribeInstanceTypes, ecs:DescribePrice], unlocked_by: [AliyunECSFullAccess], checks: [probe_sizes, probe_price] }
+    - { id: billing_read, needs: [bss:DescribeAcccount], unlocked_by: [AliyunBSSReadOnlyAccess], checks: [probe_billing] }
+    - { id: remote_setup, needs: [ecs:RunCommand], unlocked_by: [AliyunECSFullAccess], checks: [probe_run_command] }
+    - { id: object_storage, needs: [oss:PutObject], unlocked_by: [AliyunOSSFullAccess] }
+outbound_hosts:
+  - ecs.ap-northeast-1.aliyuncs.com
+  - ecs.ap-southeast-1.aliyuncs.com
+  - ecs.ap-southeast-5.aliyuncs.com
+  - ecs.cn-hongkong.aliyuncs.com
+  - ecs.eu-central-1.aliyuncs.com
+  - ecs.us-east-1.aliyuncs.com
+  - ecs.us-west-1.aliyuncs.com
+  - vpc.ap-northeast-1.aliyuncs.com
+  - vpc.ap-southeast-1.aliyuncs.com
+  - vpc.ap-southeast-5.aliyuncs.com
+  - vpc.cn-hongkong.aliyuncs.com
+  - vpc.eu-central-1.aliyuncs.com
+  - vpc.us-east-1.aliyuncs.com
+  - vpc.us-west-1.aliyuncs.com
+  - sts.aliyuncs.com
+  - business.aliyuncs.com
+link_domains: [alibabacloud.com]
+links:
+  docs_home: https://www.alibabacloud.com/help/en/ecs
+  console_home: https://home.console.alibabacloud.com/
+scopes: [AliyunECSFullAccess]
+credential_modes:
+  - id: ram-user
+    label: RAM user access key
+    summary: A RAM user with the ECS policy and its access key pair.
+    recommended: true
+    docs_url: https://www.alibabacloud.com/help/en/ram/user-guide/create-a-ram-user
+    fields:
+      - { name: access_key_id, label: Access key ID, required: true, hint: "AccessKey ID of a RAM user, not the main account" }
+      - { name: access_key_secret, label: Access key secret, secret: true, required: true, hint: Shown once when the key is created }
+      - { name: region_default, label: Default region, placeholder: ap-southeast-1, hint: Used for account level reads }
+  - id: sts-role
+    label: RAM role via STS
+    summary: RAM user key that assumes a role per call
+    docs_url: https://www.alibabacloud.com/help/en/ram/user-guide/create-a-ram-user
+    fields:
+      - { name: access_key_id, label: Access key ID, required: true, hint: AccessKey ID of the RAM user that may assume the role }
+      - { name: access_key_secret, label: Access key secret, secret: true, required: true }
+      - { name: role_arn, label: RAM role ARN, required: true, placeholder: "acs:ram::<account id>:role/<role name>", hint: Role the key assumes for each call }
+      - { name: region_default, label: Default region, placeholder: ap-southeast-1 }

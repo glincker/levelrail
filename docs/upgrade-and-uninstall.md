@@ -86,7 +86,7 @@ Re-running the installer without arguments also works: it repairs the installati
 Pull the new tag and recreate the container:
 
 ```bash
-docker pull ghcr.io/glincker/levelrail:beta
+docker pull ghcr.io/glincker/levelrail:latest
 docker compose up -d
 ```
 

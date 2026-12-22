@@ -1,0 +1,82 @@
+{
+  "title": "账户恢复",
+  "description": "忘记密码或丢失第二重验证时的回到账户的办法。验证码会发送到 {{email}}。",
+  "noEmail": "未登记邮箱",
+  "keywords": "恢复 锁定 邮件 otp 验证码 备份 管理员 重置 忘记 访问",
+  "listLabel": "恢复途径",
+  "level": {
+    "safe": "安全",
+    "at_risk": "有风险",
+    "exposed": "暴露"
+  },
+  "state": {
+    "ok": "就绪",
+    "missing": "缺失",
+    "warn": "需检查"
+  },
+  "verifiedAt": "上次送达检查 {{at}}",
+  "path": {
+    "email_delivery": {
+      "title": "邮件送达",
+      "ok": "测试邮件已送达，登录验证码能到达你。",
+      "missing": "未设置邮件服务，验证码无法到达你。",
+      "warn": "邮件已设置，但从未确认送达。"
+    },
+    "account_email_verified": {
+      "title": "你的邮箱地址",
+      "ok": "地址已登记并确认。",
+      "missing": "你的账户没有邮箱地址。",
+      "warn": "你的地址尚未确认。"
+    },
+    "login_code_enabled": {
+      "title": "邮件验证码登录",
+      "ok": "可使用邮件发送的一次性验证码登录。",
+      "missing": "邮件验证码登录已关闭。",
+      "warn": "需要邮件送达正常。"
+    },
+    "mfa_recovery_codes": {
+      "title": "恢复码",
+      "ok": "你持有未使用的第二重验证恢复码。",
+      "missing": "你没有第二重验证的恢复码。",
+      "warn": "恢复码所剩不多。"
+    },
+    "second_admin": {
+      "title": "第二位管理员",
+      "ok": "另一位管理员可以让你重新进入。",
+      "missing": "你是唯一的管理员。",
+      "warn": "另一位管理员也无法登录。"
+    },
+    "host_recovery_documented": {
+      "title": "服务器访问",
+      "ok": "服务器所有者可以在主机上重置访问。",
+      "missing": "没有人确认过此服务器的主机访问。",
+      "warn": "主机访问未确认。"
+    }
+  },
+  "fix": {
+    "send_test_email": "发送测试邮件",
+    "setup_email": "设置邮件",
+    "add_account_email": "添加邮箱",
+    "regenerate_recovery_codes": "获取新恢复码",
+    "enable_login_code": "开启",
+    "invite_second_admin": "邀请管理员"
+  },
+  "testEmail": {
+    "notConfigured": "邮件尚未设置，请先设置。",
+    "noAccountEmail": "你的账户没有邮箱，请先添加。",
+    "sent": "已于 {{at}} 通过 {{provider}} 向 {{to}} 发送测试邮件。",
+    "stepUp": "发送测试邮件前请先确认是你本人。"
+  },
+  "locked": {
+    "title": "如果你被锁在外面",
+    "body": "请以服务器所有者身份在服务器本机运行这些命令。"
+  },
+  "banner": {
+    "at_risk": "你可能被锁在外面：缺少一个恢复步骤。",
+    "exposed": "忘记密码后你将无路可回。",
+    "fix": "立即修复"
+  },
+  "palette": {
+    "label": "账户恢复"
+  }
+}

@@ -7,7 +7,6 @@ import {
   EllipsisGlassIcon,
   KeyGlassIcon,
   LinkGlassIcon,
-  LoaderGlassIcon,
   PauseGlassIcon,
   PlayGlassIcon,
   RocketGlassIcon,
@@ -41,6 +40,7 @@ import { useIacExportDialog } from '../useIacExportDialog'
 import { IacImportPreview } from '../IacImportPreview'
 import { ExportToGitDialog } from './ExportToGitDialog'
 import { usePublishLockMenuItem } from '../usePublishLockMenuItem'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 // One primary action, Restart beside it, everything else behind the overflow
 // menu so Delete never carries the same visual weight as Deploy.
@@ -125,11 +125,7 @@ export function AppActionBar({
           onClick={actions.restart}
         >
           {actions.restarting || actions.slowRestart ? (
-            <LoaderGlassIcon
-              size="1.4em"
-              aria-hidden="true"
-              className="animate-spin motion-reduce:animate-none"
-            />
+            <LevelrailLoader size="row" decorative />
           ) : (
             <RotateCwGlassIcon size="1.4em" aria-hidden="true" />
           )}

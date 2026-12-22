@@ -22,6 +22,7 @@ import { ViewAccessAction } from '../access/ViewAccessAction'
 import { EditTokenNetworksDialog } from './EditTokenNetworksDialog'
 import { isPlatformToken, TOKEN_ABILITY_BADGE_VARIANT } from '../../types/token'
 import type { ServedToken } from '../../types/tokenList'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Same grid for the header and every row so columns line up from md up; below it rows stack.
 export const ROW_GRID =
@@ -103,7 +104,8 @@ export const TokenRowItem = memo(function TokenRowItem({
             aria-hidden="true"
           />
         ) : null}
-        <span className="truncate font-medium" title={token.name}>
+        <span className="truncate font-medium">
+          <ClipReveal text={token.name} />
           {token.name}
         </span>
       </div>

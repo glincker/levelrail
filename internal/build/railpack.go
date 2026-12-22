@@ -58,6 +58,8 @@ type RailpackRequest struct {
 	Env map[string]string
 	// CacheID scopes Railpack cache mounts (.next/cache, package stores) to one app. Empty derives it from Tag.
 	CacheID string
+	// Platform is the os/arch to build for, empty for the builder's own. Set by the Router.
+	Platform string
 	// Provider, when set, is the provider the app's build settings require.
 	Provider string
 
@@ -220,7 +222,7 @@ func newRailpackSolveOpt(ctx context.Context, plan *rpplan.BuildPlan, req Railpa
 	if !req.perAppCache {
 		cacheID = ""
 	}
-	platform, err := rpbuildkit.ParsePlatformWithDefaults("")
+	platform, err := rpbuildkit.ParsePlatformWithDefaults(req.Platform)
 	if err != nil {
 		return nil, nil, fmt.Errorf("build: railpack: resolve build platform: %w", err)
 	}

@@ -180,5 +180,28 @@
     "stopSuccess": "Превью PR #{{number}} остановлено.",
     "wakeSuccess": "Превью PR #{{number}} запускается.",
     "error": "Не удалось обновить превью."
+  },
+  "gate": {
+    "label": "Пароль предпросмотра",
+    "generated": "Сгенерирован",
+    "custom": "Задан свой пароль",
+    "reveal": "Показать",
+    "hide": "Скрыть",
+    "show": "Показать",
+    "hideValue": "Скрыть значение",
+    "copy": "Копировать",
+    "copied": "Скопировано в буфер обмена.",
+    "rotate": "Сменить",
+    "rotating": "Смена...",
+    "needsReadSensitive": "Для показа нужно право read:sensitive.",
+    "needsWriteSensitive": "Для смены нужно право write:sensitive.",
+    "rotateTitle": "Сменить пароль предпросмотра?",
+    "rotateConsequenceUpdate": "Запущенные предпросмотры сразу получат новый пароль.",
+    "rotateConsequenceLinks": "Старые ссылки и сохранённые входы перестанут работать.",
+    "rotated": "Обновлено предпросмотров: {{count}}",
+    "failedDomains": "Не обновлено: {{domains}}",
+    "keptDomains": "У этих доменов свой пароль, поэтому они не изменены: {{domains}}",
+    "revealError": "Не удалось показать пароль.",
+    "notGenerated": "Показать можно только сгенерированный пароль."
   }
 }

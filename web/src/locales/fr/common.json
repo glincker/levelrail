@@ -1929,5 +1929,13 @@
       "drift": "Dérives ouvertes : {{count}}"
     },
     "loadError": "Impossible de charger le statut des hubs. Seule la liste est affichée."
+  },
+  "loader": {
+    "label": "Chargement"
+  },
+  "forceAction": {
+    "disconnect": "Déconnecter quand même",
+    "delete": "Supprimer quand même",
+    "disconnectTitle": "{{name}} est encore utilisé"
   }
 }

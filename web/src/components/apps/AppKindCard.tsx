@@ -16,6 +16,8 @@ import { logoIdForImage } from '../../lib/imageLogo'
 import type { AppListEntry, AppListSummary } from '../../types/appDetail'
 import { formatBytes } from '../migrationHubFormat'
 import { TemplateLogo } from '../TemplateLogo'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 type Glyph = ComponentType<SVGProps<SVGSVGElement>>
 
@@ -173,9 +175,11 @@ function DatabaseBody({ app }: Readonly<{ app: AppListEntry }>) {
   return (
     <>
       <Row>
-        <span className="truncate font-mono text-foreground">
-          {engine ?? app.image}
-        </span>
+        <TruncatedText
+          as="span"
+          text={engine ?? app.image}
+          className="truncate font-mono text-foreground"
+        />
       </Row>
       <Row>
         <Readiness app={app} failing={failing} />
@@ -208,10 +212,8 @@ function ServiceBody({
         <DeployAge at={app.summary?.last_deploy_at} />
       </Row>
       {kind === 'api' && path ? (
-        <span
-          title={path}
-          className="max-w-full self-start truncate rounded border border-border px-1.5 py-px text-xs font-mono text-muted-foreground"
-        >
+        <span className="max-w-full self-start truncate rounded border border-border px-1.5 py-px text-xs font-mono text-muted-foreground">
+          <ClipReveal text={path} />
           {path}
         </span>
       ) : null}

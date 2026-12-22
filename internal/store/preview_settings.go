@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"sync"
 	"time"
 )
 
@@ -140,9 +141,43 @@ func scanPreviewSettings(scan func(dest ...any) error) (PreviewAppSettings, erro
 	return s, err
 }
 
+// DefaultPreviewGateUsername is the basic auth user of an app whose gate was never configured.
+const DefaultPreviewGateUsername = "preview"
+
+// Secret keys of an app's preview gate password. The marker is "1" while the password is a generated one.
+const (
+	PreviewGatePasswordEnvKey  = "password"
+	PreviewGateGeneratedEnvKey = "generated"
+)
+
+// PreviewGateCopyEnvKey sits beside a domain's password and says who wrote it. It decides alone when present,
+// so a password set by hand never counts as the gate's even when it equals the app's.
+const PreviewGateCopyEnvKey = "preview_gate_copy"
+
+// Values of PreviewGateCopyEnvKey.
+const (
+	PreviewGateCopyByGate     = "gate"
+	PreviewGateCopyByOperator = "operator"
+)
+
+// PreviewGateSecretsKey is the secrets namespace of an app's preview gate password.
+func PreviewGateSecretsKey(appName string) string {
+	return "preview-gate/" + appName
+}
+
+var previewGateMu sync.Mutex
+
+// LockPreviewGate serializes every writer of a preview gate password and its marker, API and reconciler alike,
+// so a generated password never replaces an operator's one and an operator's one is never marked generated.
+func LockPreviewGate() (unlock func()) {
+	previewGateMu.Lock()
+	return previewGateMu.Unlock
+}
+
 // DefaultPreviewAppSettings is the policy an app has before anyone saves one.
+// The basic auth gate is on: a saved row, including an explicit off, always wins.
 func DefaultPreviewAppSettings(appName string) PreviewAppSettings {
-	return PreviewAppSettings{AppName: appName, OnLimit: PreviewOnLimitEvictOldest, DatabaseStrategy: PreviewDatabaseStrategyNone}
+	return PreviewAppSettings{AppName: appName, OnLimit: PreviewOnLimitEvictOldest, DatabaseStrategy: PreviewDatabaseStrategyNone, GateBasicAuth: true, GateUsername: DefaultPreviewGateUsername}
 }
 
 // GetPreviewAppSettings returns appName's saved policy, or the defaults

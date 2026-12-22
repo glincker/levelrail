@@ -28,12 +28,17 @@ import {
 import type { EventWebhook } from '../../types/eventWebhooks'
 import { EventWebhookDeliveries } from './EventWebhookDeliveries'
 import { WebhookAttempts } from '../webhookAttempts/WebhookAttempts'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="truncate text-sm text-foreground">{value}</dd>
+      <TruncatedText
+        as="dd"
+        text={value}
+        className="truncate text-sm text-foreground"
+      />
     </div>
   )
 }

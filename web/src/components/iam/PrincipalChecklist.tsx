@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { principalKey } from '../../lib/iamDraft'
 import type { IamPrincipal } from '../../queries/iamBuilder'
 import { VirtualRows } from './VirtualRows'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 /** PrincipalChecklist picks users and tokens, with a search box and a select-all-tokens shortcut for bulk attach. */
 export function PrincipalChecklist({
@@ -102,9 +103,11 @@ export function PrincipalChecklist({
               />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm text-foreground">
+                  <ClipReveal text={p.name} />
                   {p.name}
                 </span>
                 <span className="block truncate text-xs text-muted-foreground">
+                  <ClipReveal text={p.detail || p.principal_id} />
                   {p.detail || p.principal_id}
                 </span>
               </span>

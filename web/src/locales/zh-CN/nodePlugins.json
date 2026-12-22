@@ -18,5 +18,9 @@
     "deploy": "部署到此服务器",
     "deployWaiting": "上线后可用。",
     "deployingTo": "部署到 {{name}}"
+  },
+  "picker": {
+    "more": "更多服务商",
+    "fewer": "收起"
   }
 }

@@ -1,3 +1,4 @@
+import { TruncatedText } from '@/components/ui/TruncatedText'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -109,12 +110,11 @@ function BanRow({
         onCheckedChange={onToggle}
         aria-label={t('bans.select', { ip: ban.ip })}
       />
-      <span className="truncate font-mono text-[13px]" title={ban.ip}>
-        {ban.ip}
-      </span>
-      <span className="truncate text-muted-foreground">
-        {reasons[ban.reason] ?? ban.reason}
-      </span>
+      <TruncatedText text={ban.ip} className="font-mono text-[13px]" />
+      <TruncatedText
+        text={reasons[ban.reason] ?? ban.reason}
+        className="text-muted-foreground"
+      />
       <span className="text-right tabular-nums">{formatCount(ban.hits)}</span>
       <span className="truncate text-muted-foreground">
         <RelativeTime at={ban.started} />

@@ -8,6 +8,7 @@ import { toast } from '@/components/ui/toast'
 import { formatChangeValue } from '../lib/diagnosisFix'
 import { useApplyDiagnosisFix, useDiagnosis } from '../queries/diagnosis'
 import type { DiagnosisCause, DiagnosisFix } from '../types/diagnosis'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Typed causes from the deterministic diagnosis, each with evidence and
 // fixes. A fix is previewed as a field diff and applied through the normal
@@ -77,9 +78,8 @@ function CauseCard({
             <li
               key={`${e.source}-${i}`}
               className="truncate font-mono text-xs text-muted-foreground"
-              title={e.excerpt}
             >
-              [{e.source}] {e.excerpt}
+              <ClipReveal text={e.excerpt} />[{e.source}] {e.excerpt}
             </li>
           ))}
         </ul>

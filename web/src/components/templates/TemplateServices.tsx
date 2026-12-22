@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { envKind, imagePin } from '../../lib/templateTrust'
 import type { EnvKind } from '../../lib/templateTrust'
 import type { ComposePreviewService } from '../../types/compose'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const ENV_STYLE: Record<EnvKind, string> = {
   required: 'border-state-selected-border text-foreground',
@@ -69,9 +70,11 @@ export function TemplateServices({
                 ) : null}
               </div>
               {s.image ? (
-                <p className="mt-1 truncate font-mono text-xs text-muted-foreground">
-                  {s.image}
-                </p>
+                <TruncatedText
+                  as="p"
+                  text={s.image}
+                  className="mt-1 truncate font-mono text-xs text-muted-foreground"
+                />
               ) : null}
               {volumes.length > 0 ? (
                 <p className="mt-1 flex items-start gap-1.5 text-xs text-muted-foreground">

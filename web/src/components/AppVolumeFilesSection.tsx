@@ -21,6 +21,7 @@ import {
 } from '../queries/volumeFiles'
 import type { AppVolume } from '../types/appDetail'
 import { VolumeFileEditor } from './VolumeFileEditor'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Text edits go through the whole-file PUT, so keep them to small files.
 const EDIT_MAX_BYTES = 256 * 1024
@@ -128,7 +129,11 @@ function FilesBrowser({
                   {e.name}
                 </button>
               ) : (
-                <span className="min-w-0 truncate text-sm">{e.name}</span>
+                <TruncatedText
+                  as="span"
+                  text={e.name}
+                  className="min-w-0 truncate text-sm"
+                />
               )}
               <span className="ml-auto shrink-0 font-mono text-xs text-muted-foreground">
                 {e.type === 'file' ? e.size : e.type}

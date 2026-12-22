@@ -30,6 +30,7 @@ import {
   useSelfAvatarVersion,
 } from '../../queries/accountAvatar'
 import { teamListQueryOptions } from '../../queries/teams'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // The dialog chunk loads on first open so it never weighs on the first paint.
 const SidebarCustomizeDialog = lazy(() =>
@@ -108,10 +109,8 @@ export function AccountMenu({
         >
           {avatar}
           <span className="flex min-w-0 flex-1 flex-col items-start text-left group-data-[collapsible=icon]:hidden">
-            <span
-              title={name}
-              className="max-w-full truncate text-sm leading-4 font-medium"
-            >
+            <span className="max-w-full truncate text-sm leading-4 font-medium">
+              <ClipReveal text={name} />
               {name}
             </span>
             {subline ? (

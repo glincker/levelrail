@@ -1,4 +1,5 @@
 import type { NodeProviderMethod } from '../../types/nodeProvision'
+import type { ProviderCatalogEntry } from './catalog'
 
 // The one place that knows which providers the wizard, picker, orbit and
 // permission panels offer. A new provider is one entry here plus its locale
@@ -11,6 +12,8 @@ export interface NodeProviderEntry {
   label: string
   nameKey: string
   hintKey: string
+  /** Short intro shown when the API sent no summary; the one place built ins carry it. */
+  summaryKey: string
   /** Least privilege copy, absent when the provider ships none. */
   permissionKey?: string
   /** Methods shown when the API sent no list. */
@@ -27,6 +30,7 @@ export const NODE_PROVIDER_REGISTRY = [
     label: 'Hetzner',
     nameKey: 'nodeProviders.names.hetzner',
     hintKey: 'nodeProviders.hints.hetzner',
+    summaryKey: 'extensions:intro.summary.hetzner',
     permissionKey: 'nodeProviders.permissions.hetzner',
     methods: ['api_token'],
     orbit: 0,
@@ -37,6 +41,7 @@ export const NODE_PROVIDER_REGISTRY = [
     label: 'Vultr',
     nameKey: 'nodeProviders.names.vultr',
     hintKey: 'nodeProviders.hints.vultr',
+    summaryKey: 'extensions:intro.summary.vultr',
     permissionKey: 'nodeProviders.permissions.vultr',
     methods: ['api_token'],
     orbit: 5,
@@ -48,6 +53,7 @@ export const NODE_PROVIDER_REGISTRY = [
     label: 'Linode',
     nameKey: 'nodeProviders.names.linode',
     hintKey: 'nodeProviders.hints.linode',
+    summaryKey: 'extensions:intro.summary.linode',
     permissionKey: 'nodeProviders.permissions.linode',
     methods: ['api_token'],
     orbit: 6,
@@ -58,6 +64,7 @@ export const NODE_PROVIDER_REGISTRY = [
     label: 'DigitalOcean',
     nameKey: 'nodeProviders.names.digitalocean',
     hintKey: 'nodeProviders.hints.digitalocean',
+    summaryKey: 'extensions:intro.summary.digitalocean',
     permissionKey: 'nodeProviders.permissions.digitalocean',
     methods: ['api_token'],
     orbit: 1,
@@ -68,6 +75,7 @@ export const NODE_PROVIDER_REGISTRY = [
     label: 'AWS',
     nameKey: 'nodeProviders.names.aws',
     hintKey: 'nodeProviders.hints.aws',
+    summaryKey: 'extensions:intro.summary.aws',
     permissionKey: 'nodeProviders.permissions.aws',
     methods: ['access_key', 'assume_role', 'ambient'],
     orbit: 2,
@@ -78,6 +86,7 @@ export const NODE_PROVIDER_REGISTRY = [
     label: 'Azure',
     nameKey: 'nodeProviders.names.azure',
     hintKey: 'nodeProviders.hints.azure',
+    summaryKey: 'extensions:intro.summary.azure',
     permissionKey: 'nodeProviders.permissions.azure',
     methods: ['service_account_json', 'workload_identity_federation'],
     orbit: 4,
@@ -88,16 +97,19 @@ export const NODE_PROVIDER_REGISTRY = [
     label: 'Google Cloud',
     nameKey: 'nodeProviders.names.gcp',
     hintKey: 'nodeProviders.hints.gcp',
+    summaryKey: 'extensions:intro.summary.gcp',
     permissionKey: 'nodeProviders.permissions.gcp',
     methods: ['service_account_json'],
     orbit: 3,
   },
   {
     id: 'oracle',
-    brand: 'oracle',
+    // The square badge: the wordmark is 8:1 and shrinks to a few pixels inside a round logo disc.
+    brand: 'oracle-badge',
     label: 'Oracle Cloud',
     nameKey: 'nodes:oracle.name',
     hintKey: 'nodes:oracle.hint',
+    summaryKey: 'extensions:intro.summary.oracle',
     methods: ['api_key'],
     orbit: 7,
   },
@@ -112,6 +124,7 @@ const CUSTOM_ENTRY: NodeProviderEntry = {
   label: 'Custom',
   nameKey: 'nodeProviders.names.custom',
   hintKey: 'nodeProviders.hints.custom',
+  summaryKey: 'extensions:intro.summary.custom',
   permissionKey: 'nodeProviders.permissions.custom',
   methods: ['manual'],
 }
@@ -150,6 +163,8 @@ export interface PluginProviderEntry {
   /** BrandIcon key, empty when unknown so the tile shows a generic mark. */
   brand: string
   state: PluginProviderState
+  /** Catalog detail when the server sent it; its absence keeps the settings link. */
+  catalog?: ProviderCatalogEntry
 }
 
 export type ProviderListItem =
@@ -213,4 +228,32 @@ export function mergeProviderList(
     .filter((p) => !BY_ID.has(p.id))
     .map((entry) => ({ source: 'plugin', entry }))
   return [...builtin, ...extra]
+}
+
+// Layers the server catalog over the plugin and marketplace entries: installable rows get the in place sheet,
+// installed rows behave like built ins, and a built in id can never be shadowed.
+export function withProviderCatalog(
+  entries: readonly PluginProviderEntry[],
+  catalog: readonly ProviderCatalogEntry[],
+  brandOf: (slug: string) => string,
+): PluginProviderEntry[] {
+  const out = new Map(entries.map((e) => [e.id, e]))
+  for (const c of catalog) {
+    if (c.source === 'builtin' || BY_ID.has(c.id)) continue
+    const prev = out.get(c.id)
+    const installed = c.installed || c.source === 'plugin'
+    out.set(c.id, {
+      id: c.id,
+      source: 'plugin',
+      label: c.name,
+      brand: brandOf(c.logo) || prev?.brand || '',
+      state: installed
+        ? prev?.state === 'installed'
+          ? 'installed'
+          : 'enabled'
+        : 'available',
+      catalog: c,
+    })
+  }
+  return [...out.values()]
 }

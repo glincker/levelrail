@@ -48,11 +48,14 @@ if [ -n "$go_files" ]; then
 	pkgs=""
 	for d in $(printf '%s\n' "$go_files" | xargs -n1 dirname | sort -u); do
 		# Nested modules cannot be vetted from the root module.
-		case "$d" in kit | kit/* | coreapi | coreapi/*) continue ;; esac
+		case "$d" in kit | kit/* | coreapi | coreapi/* | tools | tools/*) continue ;; esac
 		pkgs="$pkgs ./$d"
 	done
 	# shellcheck disable=SC2086
 	[ -n "$pkgs" ] && step "go vet" go vet $pkgs
+	if printf '%s\n' "$go_files" | grep -q '^tools/'; then
+		step "go vet tools" go -C tools vet ./...
+	fi
 	guards="$(grep -v '^#' "$here/fast-guards.txt" | grep -v '^$' | paste -sd'|' -)"
 	if [ -n "$guards" ]; then
 		step "guard tests" go test ./internal/api -short -run "^($guards)\$"

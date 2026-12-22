@@ -125,7 +125,8 @@
     "requestTrend": "{{name}} のリクエスト推移",
     "viewAll_other": "{{count}} 件すべてを表示",
     "showLess": "表示を減らす",
-    "databasesLine_other": "データベース {{count}} 件"
+    "databasesLine_other": "データベース {{count}} 件",
+    "serversLine_other": "サーバー {{count}} 台"
   },
   "recommendations": {
     "line_other": "おすすめ {{count}} 件"

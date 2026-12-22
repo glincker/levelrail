@@ -23,6 +23,8 @@ import {
   SHORT_SHA,
   splitDuration,
 } from './overviewHelpers'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const DeployRowActions = lazy(() => import('./DeployRowActions'))
 const DeployLogDialog = lazy(() => import('./DeployLogDialog'))
@@ -200,7 +202,8 @@ function DeployRow({
           <CopySha attempt={a} />
         </TableCell>
         <TableCell>
-          <span className="block max-w-56 truncate text-xs" title={message}>
+          <span className="block max-w-56 truncate text-xs">
+            <ClipReveal text={message} />
             {a.live ? (
               <Badge className="mr-1.5">{t('recent.live')}</Badge>
             ) : null}
@@ -222,7 +225,7 @@ function DeployRow({
         <TableCell className="hidden sm:table-cell">
           {a.branch ? (
             <Badge variant="outline" className="max-w-32">
-              <span className="truncate">{a.branch}</span>
+              <TruncatedText as="span" text={a.branch} className="truncate" />
             </Badge>
           ) : null}
         </TableCell>

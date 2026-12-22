@@ -288,7 +288,14 @@
     "placeholder": {
       "name": "例如 offsite-backups"
     },
-    "missing": "{{field}}为必填项。"
+    "missing": "{{field}}为必填项。",
+    "savedKey": {
+      "label": "已保存的密钥",
+      "newKey": "输入新密钥",
+      "fullAccount": "这是完整的账户密钥。它可以访问所有存储桶，而不仅是此存储桶。",
+      "backupOnly": "这里只能复用已随备份目标保存的密钥。",
+      "createKey": "创建存储密钥"
+    }
   },
   "protectAll": {
     "title": "保护所有资源",
@@ -937,5 +944,23 @@
     "running": "恢复测试正在运行",
     "seeAll": "查看全部",
     "allFresh": "所有恢复测试都是最新的"
+  },
+  "ownKeys": {
+    "action": "设置独立密钥",
+    "title": "“{{name}}”的独立密钥",
+    "description": "此目标将对存储桶 {{bucket}} 使用这组密钥，而不再使用已保存的连接。",
+    "accessKeyId": "访问密钥 ID",
+    "secretAccessKey": "秘密访问密钥",
+    "writeOnly": "密钥以加密方式存储，之后不会再显示。",
+    "cancel": "取消",
+    "save": "保存密钥",
+    "saving": "正在保存...",
+    "saved": "“{{name}}”现在使用自己的密钥。",
+    "source": {
+      "cloudAccount": "密钥来自云账户 {{name}}",
+      "nodeProvider": "密钥来自节点提供商 {{name}}",
+      "backupTarget": "密钥来自备份目标 {{name}}",
+      "saved": "借用已保存的密钥"
+    }
   }
 }

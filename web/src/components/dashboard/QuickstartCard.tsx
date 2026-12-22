@@ -17,6 +17,7 @@ import {
   type QuickstartStepId,
 } from '../../queries/meQuickstart'
 import { Summary } from '@/components/ui/summary'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const ghost =
   'rounded px-1.5 py-0.5 text-xs text-muted-foreground hover:text-foreground pointer-coarse:min-h-10'
@@ -62,9 +63,11 @@ export function QuickstartCardView({
           aria-hidden
           className="size-5 shrink-0 text-tone-success"
         />
-        <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
-          {t('quickstart.title')}
-        </h2>
+        <TruncatedText
+          as="h2"
+          text={t('quickstart.title')}
+          className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground"
+        />
         <span className="text-xs text-muted-foreground tabular-nums">
           {t('quickstart.progress', { done: data.done, total: data.total })}
         </span>

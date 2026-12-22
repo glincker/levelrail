@@ -17,6 +17,7 @@ import {
 } from '../../queries/storageBuckets'
 import type { BucketObject } from '../../types/storageBuckets'
 import { formatDate } from '@/lib/formatDate'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const GRID =
   'grid grid-cols-[minmax(0,1fr)_5.5rem_9rem_7rem] items-center gap-3 px-3'
@@ -119,7 +120,8 @@ export function BucketFileList({
                     transform: `translateY(${v.start}px)`,
                   }}
                 >
-                  <span className="truncate font-mono text-xs" title={o.key}>
+                  <span className="truncate font-mono text-xs">
+                    <ClipReveal text={o.key} />
                     {o.key}
                   </span>
                   <span className="text-muted-foreground tabular-nums">

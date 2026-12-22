@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatDateTime } from '@/lib/formatDate'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // One row's worth of columns, actions in their own trailing column (not
 // folded into the health cell like NodeMeshCard's own PeerRow): this
@@ -66,9 +67,11 @@ function PeerRow({
             </span>
           ) : null}
         </div>
-        <div className="truncate font-mono text-xs text-muted-foreground">
-          {peer.mesh_address || 'No mesh address yet'}
-        </div>
+        <TruncatedText
+          as="div"
+          text={peer.mesh_address || 'No mesh address yet'}
+          className="truncate font-mono text-xs text-muted-foreground"
+        />
       </div>
       <div>
         {!peer.live ? (
@@ -88,11 +91,15 @@ function PeerRow({
           </Badge>
         )}
       </div>
-      <div className="truncate text-xs text-muted-foreground">
-        {peer.live
-          ? formatHandshake(peer.last_handshake_at)
-          : 'No live peer entry'}
-      </div>
+      <TruncatedText
+        as="div"
+        text={
+          peer.live
+            ? formatHandshake(peer.last_handshake_at)
+            : 'No live peer entry'
+        }
+        className="truncate text-xs text-muted-foreground"
+      />
       <PeerActionsRow peer={peer} isLocal={isLocal} />
     </div>
   )

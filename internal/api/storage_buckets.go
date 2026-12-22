@@ -253,6 +253,9 @@ func (rt *Router) handleCreateStorageBucket(w http.ResponseWriter, r *http.Reque
 			writeError(w, http.StatusBadRequest, remoteNodeBucketMessage)
 			return
 		}
+		if !builtin && rt.refuseBorrowedKeyForApp(w, r, req.TargetID) {
+			return
+		}
 	}
 	id, err := randomLogArchiveID(storageBucketIDPrefix)
 	if err != nil {
@@ -514,6 +517,9 @@ func (rt *Router) handleBindAppBucket(w http.ResponseWriter, r *http.Request) {
 	}
 	if b.BackendBucket != "" && rt.appOnRemoteNode(svc.NodeID) {
 		writeError(w, http.StatusConflict, remoteNodeBucketMessage)
+		return
+	}
+	if rt.refuseBorrowedKeyForApp(w, r, b.TargetID) {
 		return
 	}
 	err = d.Buckets.BindStorageBucket(r.Context(), b.ID, app, req.EnvPrefix)

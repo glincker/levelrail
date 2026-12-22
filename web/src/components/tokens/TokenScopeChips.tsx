@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { projectListQueryOptions } from '../../queries/projects'
 import { teamListQueryOptions } from '../../queries/teams'
 import type { TokenResource } from '../../types/token'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Chips for the team and project a token is pinned to; an id stands in until names load.
 export function TokenScopeChips({ scope }: { scope: TokenResource['scope'] }) {
@@ -26,17 +27,21 @@ export function TokenScopeChips({ scope }: { scope: TokenResource['scope'] }) {
   return (
     <>
       <Badge variant="outline" className="max-w-full">
-        <span className="truncate">
-          {t('tokens.scopeChip.team', { name: team ?? scope.team_id })}
-        </span>
+        <TruncatedText
+          as="span"
+          text={t('tokens.scopeChip.team', { name: team ?? scope.team_id })}
+          className="truncate"
+        />
       </Badge>
       {scope.project_id ? (
         <Badge variant="outline" className="max-w-full">
-          <span className="truncate">
-            {t('tokens.scopeChip.project', {
+          <TruncatedText
+            as="span"
+            text={t('tokens.scopeChip.project', {
               name: project ?? scope.project_id,
             })}
-          </span>
+            className="truncate"
+          />
         </Badge>
       ) : null}
     </>

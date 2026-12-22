@@ -1,11 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import {
-  CheckGlassIcon,
-  CircleXGlassIcon,
-  LoaderGlassIcon,
-} from '@thesvg/ui-react'
+import { CheckGlassIcon, CircleXGlassIcon } from '@thesvg/ui-react'
 import { cn } from '@/lib/utils'
 import type { GitStep } from './pagesGitLogic'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 /** Four-step build progress with real per-step states; unknown stays neutral like pending. */
 export function GitSteps({ steps }: Readonly<{ steps: GitStep[] }>) {
@@ -36,10 +33,7 @@ export function GitSteps({ steps }: Readonly<{ steps: GitStep[] }>) {
               aria-hidden="true"
             />
           ) : s.state === 'running' ? (
-            <LoaderGlassIcon
-              className="size-3.5 shrink-0 motion-safe:animate-spin"
-              aria-hidden="true"
-            />
+            <LevelrailLoader size="inline" className="shrink-0" decorative />
           ) : (
             <span
               className="size-3.5 shrink-0 rounded-full border border-border"

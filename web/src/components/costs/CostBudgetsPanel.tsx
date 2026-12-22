@@ -20,6 +20,7 @@ import type {
   CostBudgetStatus,
 } from '../../types/costExplorer'
 import { AddCostBudget } from './AddCostBudget'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const LEVEL_VARIANT: Record<
   CostBudgetLevel,
@@ -116,7 +117,11 @@ function BudgetRow({ b }: { b: CostBudgetStatus }) {
     <li className="space-y-2 py-3 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium">{b.name}</p>
+          <TruncatedText
+            as="p"
+            text={b.name}
+            className="truncate text-sm font-medium"
+          />
           <p className="truncate text-xs text-muted-foreground">
             {t(`budgets.scopes.${b.scope}`)}: {b.scope_value}
           </p>

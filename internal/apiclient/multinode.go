@@ -62,6 +62,7 @@ type NodeMoveResource struct {
 	StartedAt  string         `json:"started_at"`
 	UpdatedAt  string         `json:"updated_at"`
 	FinishedAt string         `json:"finished_at,omitempty"`
+	Method     string         `json:"method,omitempty"`
 }
 
 // statusRunning is the in-flight status of a node move or drain.
@@ -149,6 +150,7 @@ type NodeDrainPlanItem struct {
 		Name string `json:"name"`
 	} `json:"target_node"`
 	Reason string `json:"reason,omitempty"`
+	Method string `json:"method,omitempty"`
 }
 
 // NodeDrainPlan is the read only preview of a drain: nothing changed.

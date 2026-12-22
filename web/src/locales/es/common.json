@@ -1927,5 +1927,13 @@
       "drift": "Desviaciones abiertas: {{count}}"
     },
     "loadError": "No se pudo cargar el estado de los hubs. Solo se muestra la lista."
+  },
+  "loader": {
+    "label": "Cargando"
+  },
+  "forceAction": {
+    "disconnect": "Desconectar de todos modos",
+    "delete": "Eliminar de todos modos",
+    "disconnectTitle": "{{name}} todavía está en uso"
   }
 }

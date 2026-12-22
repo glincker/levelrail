@@ -58,10 +58,10 @@ func (s *bootState) buildRunners() error {
 	// manual verify trigger (api.WithBackupVerifier) and the scheduler's
 	// automatic post-backup check below.
 	var backupVerifyRunner *backup.VerifyRunner
-	if secretsManager != nil {
+	if creds := backupCreds(db, secretsManager); creds != nil {
 		volumeRestic = &backup.Restic{
 			Runtime:     client,
-			Secrets:     secretsManager,
+			Secrets:     creds,
 			LocalRootFn: backup.ResolvedLocalRoot,
 			Shares:      db,
 			Image: func(ctx context.Context) string {
@@ -74,7 +74,7 @@ func (s *bootState) buildRunners() error {
 		backupRunner = &backup.Runner{
 			Restic:  volumeRestic,
 			Store:   db,
-			Secrets: secretsManager,
+			Secrets: creds,
 			Dumper:  &backup.ContainerDumper{Runtime: client},
 			// Shared by database and service volume backups, so both use one upload, history, and scheduling pipeline.
 			VolumeArchiver:    &backup.ContainerVolumeArchiver{Runtime: client},
@@ -85,7 +85,7 @@ func (s *bootState) buildRunners() error {
 		backupRunner.Nodes = appVolumeNodes(db, client, agentRegistry)
 		backupVerifyRunner = &backup.VerifyRunner{
 			Store:      db,
-			Secrets:    secretsManager,
+			Secrets:    creds,
 			Downloader: routedStorage(agentRegistry),
 		}
 		volumeBackupOpts, err := newVolumeBackupOptions(db, client, agentRegistry, logger, func() *runtimesettings.Service {
@@ -581,6 +581,7 @@ func (s *bootState) startReconciler() {
 			domain, confirmed, keep, hosts := s.apiRouter.PreviewWildcardState(c)
 			return ingressreconcile.PreviewWildcardState{Domain: domain, Confirmed: confirmed, Keep: keep, Hosts: hosts}
 		},
+		previewGateRequired: s.apiRouter.PreviewGateRequiredServices,
 		lanDomain: func(c context.Context) string {
 			return s.apiRouter.RuntimeSettings().String(c, runtimesettings.KeyIngressLANDomain)
 		},

@@ -32,6 +32,7 @@ import {
   scheduleResetSidebarScroll,
   scheduleScrollActiveNavItem,
 } from './shell/scrollActiveNavItem'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Lazy: exactly one of these three renders at a time (mutually exclusive
 // by pathname below), so a session that never visits /databases or
@@ -154,9 +155,9 @@ export function AppSidebar() {
               to="/"
               tabIndex={-1}
               aria-hidden="true"
-              title={brand.ShortName || brand.Name}
               className="truncate text-base leading-5 font-semibold tracking-tight"
             >
+              <ClipReveal text={brand.ShortName || brand.Name} />
               {brand.ShortName || brand.Name}
             </Link>
             <VersionFooter />

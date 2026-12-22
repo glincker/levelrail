@@ -1,3 +1,4 @@
+import { TruncatedText } from '@/components/ui/TruncatedText'
 import {
   CheckGlassIcon,
   CopyGlassIcon,
@@ -64,7 +65,7 @@ export function UrlLine({
           className="inline-flex min-w-0 items-center gap-1.5 truncate text-sm font-medium text-primary hover:underline"
         >
           <GlobeGlassIcon className="size-5 shrink-0" aria-hidden="true" />
-          <span className="truncate">{url.replace(/^https?:\/\//, '')}</span>
+          <TruncatedText text={url.replace(/^https?:\/\//, '')} />
           <ExternalLinkGlassIcon
             className="size-5 shrink-0"
             aria-hidden="true"
@@ -76,7 +77,7 @@ export function UrlLine({
           className="inline-flex min-w-0 items-center gap-1.5 truncate text-sm text-muted-foreground"
         >
           <GlobeGlassIcon className="size-5 shrink-0" aria-hidden="true" />
-          <span className="truncate">{url.replace(/^https?:\/\//, '')}</span>
+          <TruncatedText text={url.replace(/^https?:\/\//, '')} />
         </span>
       )}
       {reach && reach.state !== 'reachable' ? (

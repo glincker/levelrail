@@ -1,0 +1,82 @@
+{
+  "title": "Recuperación de la cuenta",
+  "description": "Formas de volver a entrar si pierdes la contraseña o el segundo factor. Los códigos van a {{email}}.",
+  "noEmail": "sin dirección registrada",
+  "keywords": "recuperación bloqueado correo otp código copia admin restablecer olvidé acceso",
+  "listLabel": "Vías de recuperación",
+  "level": {
+    "safe": "Segura",
+    "at_risk": "En riesgo",
+    "exposed": "Expuesta"
+  },
+  "state": {
+    "ok": "Lista",
+    "missing": "Falta",
+    "warn": "Revisar"
+  },
+  "verifiedAt": "Última comprobación de entrega {{at}}",
+  "path": {
+    "email_delivery": {
+      "title": "Entrega de correo",
+      "ok": "Llegó un correo de prueba, así que los códigos te llegarán.",
+      "missing": "No hay proveedor de correo, ningún código puede llegarte.",
+      "warn": "El correo está configurado pero nunca se confirmó la entrega."
+    },
+    "account_email_verified": {
+      "title": "Tu correo",
+      "ok": "Tu dirección está registrada y confirmada.",
+      "missing": "Tu cuenta no tiene dirección de correo.",
+      "warn": "Tu dirección aún no está confirmada."
+    },
+    "login_code_enabled": {
+      "title": "Acceso con código por correo",
+      "ok": "Puedes entrar con un código de un solo uso por correo.",
+      "missing": "El acceso con código por correo está desactivado.",
+      "warn": "Necesita una entrega de correo que funcione."
+    },
+    "mfa_recovery_codes": {
+      "title": "Códigos de recuperación",
+      "ok": "Tienes códigos de recuperación sin usar para el segundo factor.",
+      "missing": "No tienes códigos de recuperación del segundo factor.",
+      "warn": "Quedan pocos códigos de recuperación."
+    },
+    "second_admin": {
+      "title": "Un segundo administrador",
+      "ok": "Otro administrador puede devolverte el acceso.",
+      "missing": "Eres el único administrador.",
+      "warn": "El otro administrador tampoco puede entrar."
+    },
+    "host_recovery_documented": {
+      "title": "Acceso al servidor",
+      "ok": "El dueño del servidor puede restablecer el acceso desde el host.",
+      "missing": "Nadie ha confirmado el acceso al host de este servidor.",
+      "warn": "El acceso al host no está confirmado."
+    }
+  },
+  "fix": {
+    "send_test_email": "Enviar correo de prueba",
+    "setup_email": "Configurar correo",
+    "add_account_email": "Añadir correo",
+    "regenerate_recovery_codes": "Obtener códigos nuevos",
+    "enable_login_code": "Activar",
+    "invite_second_admin": "Invitar admin"
+  },
+  "testEmail": {
+    "notConfigured": "El correo aún no está configurado. Configúralo primero.",
+    "noAccountEmail": "Tu cuenta no tiene correo. Añade uno primero.",
+    "sent": "Correo de prueba enviado a {{to}} con {{provider}} el {{at}}.",
+    "stepUp": "Confirma que eres tú antes de enviar un correo de prueba."
+  },
+  "locked": {
+    "title": "Si te quedas fuera",
+    "body": "Ejecuta esto en el propio servidor, como dueño del servidor."
+  },
+  "banner": {
+    "at_risk": "Podrías quedarte fuera: falta un paso de recuperación.",
+    "exposed": "No tienes forma de volver a entrar si pierdes la contraseña.",
+    "fix": "Arreglar ahora"
+  },
+  "palette": {
+    "label": "Recuperación de la cuenta"
+  }
+}

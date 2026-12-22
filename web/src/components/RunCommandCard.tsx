@@ -21,6 +21,7 @@ import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { toast } from '@/components/ui/toast'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Whitespace split with simple quote grouping, no shell semantics: the
 // server runs the argv directly, as the CLI's apps run does.
@@ -264,7 +265,11 @@ export function RunCommandCard({
                   >
                     {h.job.state}
                   </Badge>
-                  <code className="flex-1 truncate font-mono">{h.command}</code>
+                  <TruncatedText
+                    as="code"
+                    text={h.command}
+                    className="flex-1 truncate font-mono"
+                  />
                   {h.job.exit_code !== undefined ? (
                     <span className="text-muted-foreground">
                       {t('exitCode')} {h.job.exit_code}

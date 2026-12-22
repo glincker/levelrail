@@ -32,6 +32,7 @@ import {
 } from '../../queries/buildRunners'
 import { activeClient } from '../../lib/cliCommand'
 import { Summary } from '@/components/ui/summary'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Past this many rows the list defers rendering of off-screen rows.
 const LONG_LIST = 50
@@ -198,7 +199,11 @@ function PlacementForm({ data }: Readonly<{ data: BuildPlacement }>) {
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2">
-            <span className="truncate text-sm font-medium">{node.name}</span>
+            <TruncatedText
+              as="span"
+              text={node.name}
+              className="truncate text-sm font-medium"
+            />
             <Badge variant="muted">
               {t(`buildPlacement.kind.${node.kind}`)}
             </Badge>

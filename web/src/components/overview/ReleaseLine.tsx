@@ -6,6 +6,7 @@ import { imageTagOf } from './imageTag'
 import { commitSubject } from '../../lib/deploymentPresentation'
 import type { AppDetail } from '../../types/appDetail'
 import type { DeployAttempt } from '../../types/deployAttempt'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export function ReleaseLine({
   app,
@@ -23,10 +24,8 @@ export function ReleaseLine({
   return (
     <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
       <PackageGlassIcon className="size-5" aria-hidden="true" />
-      <span
-        className="max-w-full truncate font-medium text-foreground"
-        title={latest?.commit_message || app.image}
-      >
+      <span className="max-w-full truncate font-medium text-foreground">
+        <ClipReveal text={latest?.commit_message || app.image} />
         {subject}
       </span>
       {latest?.commit_sha ? (

@@ -29,6 +29,7 @@ import { InfraCanvasBadges } from './InfraCanvasBadges'
 import { InfraCanvasHostPressure } from './InfraCanvasHostPressure'
 import { InfraCanvasAlertBadge } from './InfraCanvasAlertBadge'
 import { InfraCanvasBackupBadge } from './InfraCanvasBackupBadge'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Shape and icon carry the kind too, so it never relies on color alone.
 const KIND_CLASS: Partial<Record<ProjectTopologyNode['kind'], string>> = {
@@ -287,6 +288,7 @@ function InfraCanvasNodeBase({
                       node.removed && 'line-through',
                     )}
                   >
+                    <ClipReveal text={node.label} />
                     {middleEllipsis(node.label)}
                   </span>
                   {node.label.length <= KIND_CHIP_MAX && lod === 'full' ? (
@@ -402,7 +404,10 @@ function InfraCanvasNodeBase({
                   className="size-3 shrink-0"
                   aria-hidden="true"
                 />
-                <span className="truncate">{v.label}</span>
+                <span className="truncate">
+                  <ClipReveal text={v.label} />
+                  {v.label}
+                </span>
               </button>
             </li>
           ))}

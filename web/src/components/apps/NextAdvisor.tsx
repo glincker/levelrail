@@ -10,6 +10,7 @@ import {
   type AdvisorFinding,
   type AdvisorSeverity,
 } from '../../queries/nextReport'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const SEVERITY_VARIANT: Record<
   AdvisorSeverity,
@@ -39,9 +40,11 @@ function CopyableCommand({ command }: { command: string }) {
   }
   return (
     <span className="flex min-w-0 items-center gap-1">
-      <code className="min-w-0 truncate rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs">
-        {command}
-      </code>
+      <TruncatedText
+        as="code"
+        text={command}
+        className="min-w-0 truncate rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs"
+      />
       <Button
         type="button"
         variant="ghost"

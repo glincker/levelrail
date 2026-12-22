@@ -13,6 +13,7 @@ import {
 } from '../../queries/functionTriggers'
 import type { FunctionItem } from '../../queries/functions'
 import { DeadLetters } from './DeadLetters'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function WebhookCard({ name }: Readonly<{ name: string }>) {
   const { t } = useTranslation('functions')
@@ -67,9 +68,11 @@ function WebhookCard({ name }: Readonly<{ name: string }>) {
               })}
             </p>
             <div className="flex items-center gap-2">
-              <code className="min-w-0 flex-1 truncate rounded bg-muted px-2 py-1 text-xs">
-                {fullUrl}
-              </code>
+              <TruncatedText
+                as="code"
+                text={fullUrl}
+                className="min-w-0 flex-1 truncate rounded bg-muted px-2 py-1 text-xs"
+              />
               <Button
                 type="button"
                 size="sm"

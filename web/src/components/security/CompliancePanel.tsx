@@ -27,6 +27,7 @@ import {
 } from '../../queries/compliance'
 import { formatDate } from '../../lib/format'
 import { AccessReviewDetailView } from './AccessReviewDetail'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function ReviewsCard() {
   const { t } = useTranslation('compliance')
@@ -110,7 +111,11 @@ function ReviewsCard() {
               <li key={r.id} className="space-y-3 px-3 py-2">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">{r.name}</p>
+                    <TruncatedText
+                      as="p"
+                      text={r.name}
+                      className="truncate text-sm font-medium"
+                    />
                     <p className="text-xs text-muted-foreground">
                       {t('review.due')}: {formatDate(r.due_at, '')} ·{' '}
                       {r.decided}/{r.total}
@@ -221,7 +226,11 @@ function PacksCard() {
                 className="flex flex-wrap items-center justify-between gap-3 px-3 py-2"
               >
                 <div className="min-w-0">
-                  <p className="truncate font-mono text-sm">{p.id}</p>
+                  <TruncatedText
+                    as="p"
+                    text={p.id}
+                    className="truncate font-mono text-sm"
+                  />
                   <p className="text-xs text-muted-foreground">
                     {p.range_from.slice(0, 10)} {t('packs.rangeTo')}{' '}
                     {p.range_to.slice(0, 10)} ·{' '}

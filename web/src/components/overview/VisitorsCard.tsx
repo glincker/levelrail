@@ -23,6 +23,7 @@ import {
   trendValues,
   type TrendMode,
 } from '../../lib/visitorsView'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const WINDOWS: VisitorsWindow[] = ['1h', '24h', '7d', '30d']
 const TOP_LIMIT = 5
@@ -40,7 +41,8 @@ function TopList({ title, rows }: { title: string; rows: VisitorCount[] }) {
         <ul className="space-y-0.5 text-xs">
           {rows.slice(0, TOP_LIMIT).map((r) => (
             <li key={r.label} className="flex justify-between gap-2">
-              <span className="truncate font-mono" title={r.label}>
+              <span className="truncate font-mono">
+                <ClipReveal text={r.label} />
                 {r.label}
               </span>
               <span className="tabular-nums text-muted-foreground">

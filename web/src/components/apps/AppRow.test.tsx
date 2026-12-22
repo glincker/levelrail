@@ -167,10 +167,7 @@ describe('AppRow failing reason', () => {
       variant: 'destructive',
       message: 'image pull failed',
     })
-    expect(screen.getByText('image pull failed')).toHaveAttribute(
-      'title',
-      'image pull failed',
-    )
+    expect(screen.getByText('image pull failed')).toBeVisible()
     expect(screen.getByRole('link', { name: /View deploys/ })).toBeVisible()
   })
 

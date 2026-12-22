@@ -25,6 +25,7 @@ import {
 } from '../lib/deployContextText'
 import type { ContextConfig } from '../types/deployContext'
 import { EffectiveConfigPanel } from './EffectiveConfigPanel'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 type Kind = 'deploy-preview' | 'branch-deploy' | 'branch'
 const KINDS: Kind[] = ['deploy-preview', 'branch-deploy', 'branch']
@@ -302,7 +303,11 @@ export function DeployContextsCard({ appName }: { appName: string }) {
                   className="flex flex-wrap items-center justify-between gap-2 py-2"
                 >
                   <div className="min-w-0">
-                    <p className="truncate font-mono text-sm">{c.context}</p>
+                    <TruncatedText
+                      as="p"
+                      text={c.context}
+                      className="truncate font-mono text-sm"
+                    />
                     <p className="text-xs text-muted-foreground">
                       {t('saved.summary', {
                         env: Object.keys(c.env).length,

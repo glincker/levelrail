@@ -17,6 +17,7 @@ import {
   type PlacementNode,
 } from './placementPick'
 import { formatCpuNumber } from '../../lib/cpuAlerts'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Cloud and datacenter panels pull in provider queries and the join flow,
 // so they load only when one of those two choices is picked.
@@ -100,10 +101,16 @@ export function Placement({
             {kind === id ? <LiftCheck /> : null}
             <Icon aria-hidden="true" className="size-6 shrink-0" />
             <span className="min-w-0">
-              <span className="block truncate text-sm font-medium">
+              <span
+                className="block truncate text-sm font-medium"
+                title={t(`flow.placement.kinds.${id}.title`)}
+              >
                 {t(`flow.placement.kinds.${id}.title`)}
               </span>
-              <span className="block truncate text-xs text-muted-foreground">
+              <span
+                className="block truncate text-xs text-muted-foreground"
+                title={t(`flow.placement.kinds.${id}.note`)}
+              >
                 {t(`flow.placement.kinds.${id}.note`)}
               </span>
             </span>
@@ -258,8 +265,12 @@ function NodeRow({
       )}
     >
       {selected ? <LiftCheck /> : null}
-      <span className="truncate text-sm font-medium">{title}</span>
+      <span className="truncate text-sm font-medium">
+        <ClipReveal text={title} />
+        {title}
+      </span>
       <span className="min-w-0 truncate text-xs text-muted-foreground">
+        <ClipReveal text={reason ?? detail} />
         {reason ?? detail}
       </span>
     </button>

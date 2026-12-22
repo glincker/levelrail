@@ -17,6 +17,7 @@ import {
   type AppImportSession,
 } from '../queries/appImport'
 import { formatBytes } from './migrationHubFormat'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const imageVariant: Record<
   AppImportImageState,
@@ -49,9 +50,11 @@ function ImageRow({ img }: { img: AppImportImage }) {
           </span>
         ) : null}
       </div>
-      <p className="truncate font-mono text-xs text-muted-foreground">
-        {img.image}
-      </p>
+      <TruncatedText
+        as="p"
+        text={img.image}
+        className="truncate font-mono text-xs text-muted-foreground"
+      />
       {img.source_image_id ? (
         <p className="text-xs text-muted-foreground">
           {img.loaded_image_id

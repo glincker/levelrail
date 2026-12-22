@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/selectable-card'
 import type { NormalizedRepoOption } from '../lib/gitRepoOptions'
 import { BrandIcon, isBrandIconName } from './BrandIcon'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // The owner is its own dimmed prefix so two repos with one name under
 // different owners are told apart at a glance.
@@ -73,7 +74,12 @@ export function GitRepoCard({
               aria-hidden="true"
             />
           )}
-          <span className="truncate">
+          <span
+            className="truncate"
+            title={t('picker.account', {
+              name: option.account || option.connectionLabel,
+            })}
+          >
             {t('picker.account', {
               name: option.account || option.connectionLabel,
             })}
@@ -82,7 +88,10 @@ export function GitRepoCard({
       ) : null}
       <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
         <GitBranchGlassIcon className="size-4.5 shrink-0" aria-hidden="true" />
-        <span className="truncate font-mono">{option.defaultBranch}</span>
+        <span className="truncate font-mono">
+          <ClipReveal text={option.defaultBranch} />
+          {option.defaultBranch}
+        </span>
         {option.archived ? (
           <Badge variant="muted">{t('picker.badges.archived')}</Badge>
         ) : null}
@@ -96,7 +105,10 @@ export function GitRepoCard({
             className="size-5 shrink-0 text-tone-success"
             aria-hidden="true"
           />
-          <span className="truncate">
+          <span
+            className="truncate"
+            title={t('picker.badges.running', { name: runningAs })}
+          >
             {t('picker.badges.running', { name: runningAs })}
           </span>
         </span>

@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/select'
 import { useEffectiveConfig } from '../queries/deployContexts'
 import type { ConfigSource } from '../types/deployContext'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const CONTEXTS = ['production', 'deploy-preview', 'branch-deploy'] as const
 type EffectiveContext = (typeof CONTEXTS)[number]
@@ -39,7 +40,11 @@ function Row({
   const { t } = useTranslation('deployContexts')
   return (
     <li className="flex flex-wrap items-center justify-between gap-2 py-2">
-      <span className="min-w-0 truncate font-mono text-sm">{label}</span>
+      <TruncatedText
+        as="span"
+        text={label}
+        className="min-w-0 truncate font-mono text-sm"
+      />
       <span className="flex min-w-0 items-center gap-2">
         {secret ? (
           <LockGlassIcon
@@ -47,9 +52,11 @@ function Row({
             aria-label={t('effective.secret')}
           />
         ) : null}
-        <span className="truncate font-mono text-sm text-muted-foreground">
-          {value === '' ? t('effective.none') : value}
-        </span>
+        <TruncatedText
+          as="span"
+          text={value === '' ? t('effective.none') : value}
+          className="truncate font-mono text-sm text-muted-foreground"
+        />
         <SourceTag source={source} />
       </span>
     </li>

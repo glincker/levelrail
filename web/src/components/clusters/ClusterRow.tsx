@@ -18,6 +18,7 @@ import { toast } from '@/components/ui/toast'
 import { useDisconnectCluster, useTestCluster } from '../../queries/clusters'
 import type { Cluster } from '../../types/clusters'
 import { ClusterDetail } from './ClusterDetail'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const KNOWN_CLASSES = [
   'ok',
@@ -75,8 +76,12 @@ export function ClusterRow({ cluster }: Readonly<{ cluster: Cluster }>) {
             <BrandIcon name="kubernetes" className="size-5" />
           </span>
           <span className="min-w-0">
-            <span className="block truncate font-medium">{cluster.name}</span>
+            <span className="block truncate font-medium">
+              <ClipReveal text={cluster.name} />
+              {cluster.name}
+            </span>
             <span className="block truncate text-xs text-muted-foreground">
+              <ClipReveal text={cluster.server} />
               {cluster.server}
             </span>
           </span>

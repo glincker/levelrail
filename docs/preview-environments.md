@@ -1,5 +1,6 @@
 ---
-title: "Preview environments"
+title: "Preview environments: setup and controls"
+sidebarTitle: "Preview environments"
 description: Run a copy of an app for each pull request with its own URL, caps and optional database, and have it torn down automatically when the pull request closes.
 "og:url": "https://docs.levelrail.com/preview-environments"
 ---
@@ -7,6 +8,10 @@ description: Run a copy of an app for each pull request with its own URL, caps a
 A preview environment is a running copy of an app for one pull request. Levelrail deploys it when the pull request opens or gets new commits, and tears it down when the pull request closes or merges.
 
 Previews are off until you turn them on for an app. Each app opts in on its own.
+
+For the default resources, data, secrets and password rules in one place, see [Preview defaults and safety](/previews). The thumbnail of an app shown in its deploy history is a different feature, see [Deploy thumbnails](/deploy-previews).
+
+Previews are password protected by default. The username is `preview`. Get the generated password with **Reveal** on the app's Previews page or with `levelrail-cli apps preview-policy reveal-gate-password web`. To share a preview openly, run `levelrail-cli apps previews settings web --gate=false`. Details are in [Password protection](/previews#password-protection).
 
 <CardGroup cols={3}>
 <Card title="Use it for" icon="code-pull-request">
@@ -120,11 +125,11 @@ The strategy applies to single-service apps. A multi-service app, or an app whos
 - Each preview gets 256Mi of memory and 0.25 CPU by default. Change them with `--memory` and `--cpu`.
 - A preview sleeps after 30 minutes without requests. Change it with `--idle-sleep-minutes`, or for the control plane with `APP_PREVIEW_IDLE_SLEEP_MINUTES`.
 - Search engines do not index preview URLs by default. Add `--allow-indexing` to allow it.
-- Put basic auth in front of every preview of an app with `--gate`, plus `--gate-username` and `--gate-password`. The password is write-only: it is stored, not shown again. The previews list shows a badge per preview with a domain: Basic auth on or Public, read from that preview's own `gated` flag. Against an older server without the flag, it falls back to the app setting (including Gate needs a password when the gate is on and no password is stored). The previews list API and the CLI table also carry a per-preview `gated` flag (GATED column), true when that preview's own domain currently sits behind basic auth or a sign-in gate. It is a flag only, never the credentials, and read-only users see it too.
+- Basic auth is on by default, with the username `preview` and a generated password you can [reveal](/previews#reveal-the-password). Set your own with `--gate-username` and `--gate-password` (a password you set cannot be read back), or turn it off with `--gate=false`. The previews list shows a badge per preview with a domain: Basic auth on or Public, read from that preview's own `gated` flag. Against an older server without the flag, it falls back to the app setting (including Gate needs a password when the gate is on and no password is stored). The previews list API and the CLI table also carry a per-preview `gated` flag (GATED column), true when that preview's own domain currently sits behind basic auth or a sign-in gate. It is a flag only, never the credentials, and read-only users see it too.
 
 ```sh
 levelrail-cli apps previews settings web --memory 512Mi --cpu 0.5 --idle-sleep-minutes 60
-levelrail-cli apps previews settings web --gate --gate-username reviewer --gate-password "$PREVIEW_GATE_PASSWORD"
+levelrail-cli apps previews settings web --gate-username reviewer --gate-password "$PREVIEW_GATE_PASSWORD"
 ```
 
 Run `levelrail-cli apps previews settings web` with no policy flag to see the current values.
@@ -178,7 +183,7 @@ Two optional settings per app, both off by default. They are set through `PUT /a
 
 ## Static site previews
 
-When an app's build type is static (single service), a preview publishes the pull request's head commit as its own static site named `<app>-pr-<number>`. The live site, its route and its release history are not touched. Closing the pull request, the stale sweep and `apps previews teardown` remove the preview's site row, route and files. The basic auth gate (`--gate`) is created and enforced on static previews the same way as on container previews. If the gate cannot be created (no username, no stored password, no master key), the preview is not published and is marked failed with the reason, rather than served publicly. A forward-auth gate on the preview's domain is not enforced on static routes, so the preview is refused with a clear error instead. Built and tested, not proven on a real host.
+When an app's build type is static (single service), a preview publishes the pull request's head commit as its own static site named `<app>-pr-<number>`. The live site, its route and its release history are not touched. Closing the pull request, the stale sweep and `apps previews teardown` remove the preview's site row, route and files. The basic auth gate (on by default) is created and enforced on static previews the same way as on container previews. If the gate cannot be created (no username, no stored password, no master key), the preview is not published and is marked failed with the reason, rather than served publicly. A forward-auth gate on the preview's domain is not enforced on static routes, so the preview is refused with a clear error instead. Built and tested, not proven on a real host.
 
 ## Pull request comment commands
 

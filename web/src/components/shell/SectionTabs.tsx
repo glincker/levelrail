@@ -6,6 +6,7 @@ import type { PlatformTabTo } from '@/lib/platformSettingsIndex'
 import type { GlobalTo } from './navModel'
 import { TAB_CLASS, MORE_CLASS, TabOverflowMenu } from './TabOverflowMenu'
 import { useOverflowTabs } from './useOverflowTabs'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export interface SectionTabItem {
   to: GlobalTo | PlatformTabTo
@@ -50,7 +51,8 @@ export function SectionTabs({
                   : 'border-transparent text-muted-foreground hover:text-foreground',
               )}
             >
-              <span className="truncate" title={item.label}>
+              <span className="truncate">
+                <ClipReveal text={item.label} />
                 {item.label}
               </span>
             </Link>

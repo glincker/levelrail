@@ -25,6 +25,8 @@ import {
   subtitle,
 } from '../../lib/deploymentPresentation'
 import { Author, EnvPill, RowThumb, StatusCell } from './DeploymentRow'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export const VIRTUALIZE_AFTER = 50
 
@@ -79,7 +81,8 @@ function TitleCell({ d }: { d: Deployment }) {
             aria-hidden="true"
           />
         ) : null}
-        <span className="truncate" title={headline(d)}>
+        <span className="truncate">
+          <ClipReveal text={headline(d)} />
           {headline(d)}
         </span>
       </span>
@@ -91,8 +94,8 @@ function TitleCell({ d }: { d: Deployment }) {
               ? 'text-tone-danger'
               : 'text-muted-foreground',
           )}
-          title={sub}
         >
+          <ClipReveal text={sub} />
           {sub}
         </span>
       ) : null}
@@ -133,7 +136,8 @@ export function DeploymentList({
         cell: (d) => (
           <span className="flex min-w-0 items-center gap-2">
             <AppLogo image={d.image} />
-            <span className="truncate text-sm text-foreground" title={d.app}>
+            <span className="truncate text-sm text-foreground">
+              <ClipReveal text={d.app} />
               {d.app}
             </span>
           </span>
@@ -174,7 +178,7 @@ export function DeploymentList({
                 className="size-5 shrink-0"
                 aria-hidden="true"
               />
-              <span className="truncate">{d.branch}</span>
+              <TruncatedText as="span" text={d.branch} className="truncate" />
             </span>
           ) : null,
       },

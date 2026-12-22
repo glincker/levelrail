@@ -10,6 +10,7 @@ import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import type { ComposePreviewService } from '../types/compose'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const PREVIEW_DEBOUNCE_MS = 600
 
@@ -156,9 +157,11 @@ function PreviewServiceRow({ svc }: { svc: ComposePreviewService }) {
         </div>
       ) : null}
       {svc.healthcheck ? (
-        <p className="truncate font-mono text-muted-foreground">
-          {t('preview.healthcheck', { command: svc.healthcheck })}
-        </p>
+        <TruncatedText
+          as="p"
+          text={t('preview.healthcheck', { command: svc.healthcheck })}
+          className="truncate font-mono text-muted-foreground"
+        />
       ) : null}
     </li>
   )

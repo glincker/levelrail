@@ -27,6 +27,7 @@ type drainPlanItem struct {
 	Name       string         `json:"name"`
 	TargetNode *drainPlanNode `json:"target_node"`
 	Reason     string         `json:"reason,omitempty"`
+	Method     string         `json:"method,omitempty"`
 }
 
 type drainPlanResponse struct {
@@ -82,7 +83,11 @@ func (rt *Router) handleGetDrainPlan(w http.ResponseWriter, r *http.Request) {
 	}
 	var err error
 	if rt.multiNode != nil {
-		err = rt.planViaExecutor(ctx, id, target, add)
+		methods := map[string]string{}
+		err = rt.planViaExecutor(ctx, id, target, add, methods)
+		for i := range out.Items {
+			out.Items[i].Method = methods[out.Items[i].Kind+"/"+out.Items[i].Name]
+		}
 	} else {
 		err = rt.planViaPlacer(ctx, id, target, targetSpecified, add)
 	}
@@ -95,7 +100,7 @@ func (rt *Router) handleGetDrainPlan(w http.ResponseWriter, r *http.Request) {
 
 // planViaExecutor asks the move executor the Drain button runs, in its order, so the plan names the
 // same targets. Dry mode skips only the placement decision write.
-func (rt *Router) planViaExecutor(ctx context.Context, id, target string, add func(kind, name, to, reason string)) error {
+func (rt *Router) planViaExecutor(ctx context.Context, id, target string, add func(kind, name, to, reason string), methods map[string]string) error {
 	e := &moveExecutor{rt: rt, dry: true}
 	remaining, err := e.Remaining(ctx, id)
 	if err != nil {
@@ -111,7 +116,14 @@ func (rt *Router) planViaExecutor(ctx context.Context, id, target string, add fu
 			add(res.Kind, res.Name, "", reason)
 			continue
 		}
+		var method string
+		if res.Kind == store.NodeMoveKindDatabase || len(res.Volumes) > 0 {
+			if method, err = e.dataMethod(ctx, res.Kind, res.Name, id, to); err != nil {
+				return fmt.Errorf("data method for %s %s: %w", res.Kind, res.Name, err)
+			}
+		}
 		add(res.Kind, res.Name, to, "")
+		methods[res.Kind+"/"+res.Name] = method
 	}
 	blocks, err := e.Blocked(ctx, id)
 	if err != nil {

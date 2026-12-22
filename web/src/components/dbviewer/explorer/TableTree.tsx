@@ -21,6 +21,7 @@ import {
 } from '../../../lib/explorerTree'
 import type { DbSchemaNode } from '../../../types/databaseViewer'
 import { ExplorerNoMatches } from './ExplorerStates'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const ROW_HEIGHT_PX = 32
 const OVERSCAN_ROWS = 10
@@ -236,7 +237,11 @@ export function TableTree({
                           aria-hidden="true"
                         />
                       )}
-                      <span className="truncate">{item.schema}</span>
+                      <TruncatedText
+                        as="span"
+                        text={item.schema}
+                        className="truncate"
+                      />
                       <span className="ml-auto tabular-nums">{item.count}</span>
                     </>
                   ) : (
@@ -252,9 +257,11 @@ export function TableTree({
                           aria-hidden="true"
                         />
                       )}
-                      <span className="min-w-0 flex-1 truncate">
-                        {item.table.name}
-                      </span>
+                      <TruncatedText
+                        as="span"
+                        text={item.table.name}
+                        className="min-w-0 flex-1 truncate"
+                      />
                       <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
                         {item.table.kind === 'table'
                           ? `${formatRowEstimate(item.table.row_estimate)} / ${formatSize(item.table.size_bytes)}`

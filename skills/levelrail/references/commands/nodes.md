@@ -181,7 +181,7 @@ Flags:
 
 ## levelrail-cli nodes providers
 
-Subcommands: capabilities, connect, disconnect, list, regions, servers, set-credential, sizes, test
+Subcommands: capabilities, connect, disconnect, list, modes, prepare, regions, servers, set-credential, sizes, test
 
 ```
 Usage:
@@ -192,7 +192,11 @@ Usage:
   levelrail-cli nodes providers servers --provider NAME [--region ID] [--refresh] [flags]   list machines already in the account (for nodes import)
   levelrail-cli nodes providers test --provider NAME [flags]                          run a read-only connection test against the stored credential
   levelrail-cli nodes providers capabilities --provider NAME [--refresh] [flags]      show which permissions the stored token has (granted, missing, unknown)
-  levelrail-cli nodes providers disconnect --provider NAME [flags]                    remove the stored credential
+  levelrail-cli nodes providers modes NAME [flags]                                    list a provider plugin's credential modes, fields and docs links
+  levelrail-cli nodes providers hub --provider NAME [flags]                           one summary: plugin, credential state, servers, spend and recent activity
+  levelrail-cli nodes providers readiness ID [--region ID] [flags]                    list what a provider plugin account still lacks before servers can be created
+  levelrail-cli nodes providers prepare ID --check CHECK... [--region ID] [--yes]     create the missing free resources for those checks
+  levelrail-cli nodes providers disconnect --provider NAME [--force] [flags]          remove the stored credential
   levelrail-cli nodes providers set-credential --provider NAME --provider-token TOKEN [flags]   store (or replace) a provider's API token without testing
 
 NAME must be "hetzner", "digitalocean", "vultr", "linode", "hostinger", "aws", "azure", "gcp", "oracle" or "custom".
@@ -204,13 +208,15 @@ Run "levelrail-cli nodes providers <subcommand> -h" for a subcommand's own flags
 
 ## levelrail-cli nodes provisions
 
-Subcommands: destroy, list, show
+Subcommands: confirm-gone, destroy, list, show
 
 ```
 Usage:
   levelrail-cli nodes provisions list [flags]        list every cloud node provision, last known status
   levelrail-cli nodes provisions show <id> [flags]   show one provision, refreshed live against the provider and the node registry
   levelrail-cli nodes provisions destroy <id> [--force] [--yes] [flags]   delete the cloud server this provision created
+
+  levelrail-cli nodes provisions confirm-gone <id> [flags]   release the budget of a failed provision once the provider confirms no server exists
 
 Run "levelrail-cli nodes provisions <subcommand> -h" for a subcommand's own flags.
 ```

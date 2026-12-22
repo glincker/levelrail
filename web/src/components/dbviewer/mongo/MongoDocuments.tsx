@@ -25,6 +25,7 @@ import type { JsonValue, MongoFindParams } from '../../../types/databaseMongo'
 import { useCopy } from '../explorer/useCopy'
 import { JsonTree, type ExpandSignal } from './JsonTree'
 import { MongoDocSheet } from './MongoDocSheet'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const LIMIT_CHOICES = [10, 25, 50, 100, 250, 500]
 const DEFAULT_LIMIT = 50
@@ -319,9 +320,11 @@ export function MongoDocuments({
               className="rounded-lg border border-border bg-card p-2"
             >
               <div className="flex items-center gap-1">
-                <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground">
-                  {documentTitle(doc)}
-                </span>
+                <TruncatedText
+                  as="span"
+                  text={documentTitle(doc)}
+                  className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground"
+                />
                 <Button
                   type="button"
                   size="sm"

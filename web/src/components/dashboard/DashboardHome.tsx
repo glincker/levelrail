@@ -83,8 +83,8 @@ function pairHalves(ids: readonly WidgetId[]): WidgetId[] {
   return rest
 }
 
-// Cards that may share a balanced two column run on wide boards; apps and resources join so a tall
-// card never leaves a hole under its short neighbour.
+// Cards that may share a balanced two column run on wide boards. Resources stays full width: as one
+// tall block it left a blank column under it and squeezed its server cards.
 const PACKABLE: readonly WidgetId[] = [
   'attention',
   'activity',
@@ -92,7 +92,6 @@ const PACKABLE: readonly WidgetId[] = [
   'advisor',
   'alerts',
   'apps',
-  'resources',
 ]
 
 type Segment = { packed: boolean; ids: WidgetId[] }
@@ -288,9 +287,9 @@ function StartView({
               data-segment={seg.packed ? 'packed' : 'single'}
               className={cn(
                 'not-has-[>*:not(:empty)]:hidden',
-                // Margins on the cards plus a negative tail keep hidden cards from leaving a stray gap.
+                // Card padding with a negative lead: column breaks drop margins, and hidden cards add no gap.
                 seg.packed &&
-                  'flex flex-col gap-4 @4xl:block @4xl:-mb-4 @4xl:gap-4',
+                  'flex flex-col gap-4 @4xl:-mt-4 @4xl:block @4xl:gap-x-4',
                 seg.packed &&
                   seg.ids.length > 1 &&
                   '@4xl:columns-2 @4xl:has-[[data-quiet]]:columns-1',
@@ -301,7 +300,7 @@ function StartView({
                   key={id}
                   className={cn(
                     'min-w-0 space-y-2 empty:hidden',
-                    seg.packed && '@4xl:mb-4 @4xl:break-inside-avoid',
+                    seg.packed && '@4xl:break-inside-avoid @4xl:pt-4',
                   )}
                 >
                   {frame(id, start + i)}

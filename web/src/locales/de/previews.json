@@ -180,5 +180,28 @@
     "stopSuccess": "Vorschau für PR #{{number}} gestoppt.",
     "wakeSuccess": "Vorschau für PR #{{number}} wird aufgeweckt.",
     "error": "Die Vorschau konnte nicht aktualisiert werden."
+  },
+  "gate": {
+    "label": "Vorschau-Passwort",
+    "generated": "Generiert",
+    "custom": "Eigenes Passwort gesetzt",
+    "reveal": "Anzeigen",
+    "hide": "Ausblenden",
+    "show": "Zeigen",
+    "hideValue": "Wert ausblenden",
+    "copy": "Kopieren",
+    "copied": "In die Zwischenablage kopiert.",
+    "rotate": "Erneuern",
+    "rotating": "Wird erneuert...",
+    "needsReadSensitive": "Zum Anzeigen ist die Berechtigung read:sensitive nötig.",
+    "needsWriteSensitive": "Zum Erneuern ist die Berechtigung write:sensitive nötig.",
+    "rotateTitle": "Vorschau-Passwort erneuern?",
+    "rotateConsequenceUpdate": "Laufende Vorschauen erhalten sofort das neue Passwort.",
+    "rotateConsequenceLinks": "Alte Links und gespeicherte Logins funktionieren nicht mehr.",
+    "rotated": "Aktualisierte Vorschauen: {{count}}",
+    "failedDomains": "Nicht aktualisiert: {{domains}}",
+    "keptDomains": "Diese Domains haben ein eigenes Passwort und wurden nicht geändert: {{domains}}",
+    "revealError": "Das Passwort konnte nicht angezeigt werden.",
+    "notGenerated": "Nur ein generiertes Passwort kann angezeigt werden."
   }
 }

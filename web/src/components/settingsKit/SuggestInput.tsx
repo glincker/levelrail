@@ -7,6 +7,7 @@ import {
 } from 'react'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export interface SuggestItem {
   key: string
@@ -139,9 +140,11 @@ export const SuggestInput = forwardRef<HTMLInputElement, SuggestInputProps>(
                 </span>
               ) : null}
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-mono text-foreground">
-                  {item.label ?? item.value}
-                </span>
+                <TruncatedText
+                  as="span"
+                  text={item.label ?? item.value}
+                  className="block truncate font-mono text-foreground"
+                />
                 <span className="block truncate text-xs text-muted-foreground">
                   {item.reason}
                 </span>

@@ -1,3 +1,4 @@
+import { TruncatedText } from '@/components/ui/TruncatedText'
 import { useMemo, useRef, useState } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useTranslation } from 'react-i18next'
@@ -18,6 +19,7 @@ import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
 import { inferColumnType } from '../../lib/sqlConsole/inferType'
 import type { DbCell } from '../../types/databaseViewer'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const ROW_HEIGHT_PX = 32
 const OVERSCAN_ROWS = 12
@@ -105,16 +107,21 @@ export function ResultGrid({
                     <button
                       type="button"
                       className="flex w-full items-center gap-1 truncate text-left font-medium hover:text-foreground"
-                      title={
-                        active && !sortDesc
-                          ? t('viewer.grid.sortDescending')
-                          : t('viewer.grid.sortAscending')
-                      }
                       onClick={() => {
                         onSort(column)
                       }}
                     >
-                      <span className="truncate">{column}</span>
+                      <ClipReveal
+                        text={
+                          active && !sortDesc
+                            ? t('viewer.grid.sortDescending')
+                            : t('viewer.grid.sortAscending')
+                        }
+                      />
+                      <span className="truncate">
+                        <ClipReveal text={column} />
+                        {column}
+                      </span>
                       {active ? (
                         sortDesc ? (
                           <ChevronDownGlassIcon
@@ -130,7 +137,11 @@ export function ResultGrid({
                       ) : null}
                     </button>
                   ) : (
-                    <span className="truncate font-medium">{column}</span>
+                    <TruncatedText
+                      as="span"
+                      text={column}
+                      className="truncate font-medium"
+                    />
                   )}
                   {enhanced ? (
                     <>
@@ -301,15 +312,15 @@ function GridCell({
         <button
           type="button"
           className="w-full truncate text-left hover:text-primary"
-          title={t('viewer.grid.expand')}
           onClick={() => {
             onExpand(value)
           }}
         >
+          <ClipReveal text={t('viewer.grid.expand')} />
           {shown}
         </button>
       ) : (
-        <span className="truncate">{shown}</span>
+        <TruncatedText text={shown} />
       )}
       {copyable ? (
         <button

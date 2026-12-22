@@ -15,8 +15,9 @@ const previewDatabaseSourceKey = "preview"
 
 // finishPreviewExposure runs the steps that make a freshly deployed preview
 // reachable and safe: DNS record, search visibility, basic auth gate and idle
-// sleep. Each failure becomes a note on the preview, never a failed deploy.
-func (rt *Router) finishPreviewExposure(ctx context.Context, appName, previewName, domain string, s store.PreviewAppSettings) []string {
+// sleep. Failures become notes, except a requested basic auth gate that cannot
+// be applied: that returns an error so the caller does not publish the preview.
+func (rt *Router) finishPreviewExposure(ctx context.Context, appName, previewName, domain string, s store.PreviewAppSettings) ([]string, error) {
 	var notes []string
 	if domain != "" {
 		res := rt.previewDNS(ctx, previewName, domain)
@@ -25,9 +26,13 @@ func (rt *Router) finishPreviewExposure(ctx context.Context, appName, previewNam
 			notes = append(notes, "the DNS record could not be created: "+res.Message)
 		}
 	}
-	notes = append(notes, rt.secureReachablePreview(ctx, appName, domain, s)...)
+	secNotes, err := rt.secureReachablePreview(ctx, appName, domain, s)
+	notes = append(notes, secNotes...)
+	if err != nil {
+		return notes, err
+	}
 	rt.sleepIdlePreview(ctx, previewName, s)
-	return notes
+	return notes, nil
 }
 
 // applyPreviewDatabaseStrategy connects a single-service preview to its

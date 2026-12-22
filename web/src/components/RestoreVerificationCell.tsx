@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { useRestoreVerification } from '../queries/restoreVerification'
 import type { RestoreChecksumState } from '../queries/restoreVerification'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const CHECKSUM_KEYS = {
   matched: 'checksum.matched',
@@ -54,10 +55,8 @@ export function RestoreVerificationCell({
         </span>
       </div>
       {data.verdict === 'fail' && data.reason ? (
-        <span
-          className="max-w-[24rem] truncate text-xs text-destructive"
-          title={data.reason}
-        >
+        <span className="max-w-[24rem] truncate text-xs text-destructive">
+          <ClipReveal text={data.reason} />
           {data.reason}
         </span>
       ) : null}

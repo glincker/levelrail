@@ -18,6 +18,8 @@ import {
   type WallGap,
 } from '../../lib/buildStages'
 import { CacheChip } from './CacheChip'
+import { SpinIcon } from '@/components/ui/levelrail-loader'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const BAR_CLASS = {
   running: 'fill-primary',
@@ -32,7 +34,7 @@ const ICON: Record<BuildStageStatus, UiIcon> = {
 }
 
 const ICON_CLASS: Record<BuildStageStatus, string> = {
-  running: 'text-primary animate-spin motion-reduce:animate-none',
+  running: 'text-primary lr-spin',
   done: 'text-tone-success',
   failed: 'text-tone-danger',
 }
@@ -80,7 +82,8 @@ function SingleBuildRow({
       className="flex flex-wrap items-center gap-2 py-1 text-xs"
     >
       {Icon && stage ? (
-        <Icon
+        <SpinIcon
+          icon={Icon}
           className={`size-3.5 shrink-0 ${ICON_CLASS[stage.status]}`}
           aria-hidden="true"
         />
@@ -153,11 +156,15 @@ export function StageWaterfall({
                 }}
                 className={`flex min-w-0 items-center gap-1.5 rounded px-1 py-0.5 text-left text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${selected === row.stage ? 'bg-muted' : 'hover:bg-muted/60'}`}
               >
-                <Icon
+                <SpinIcon
+                  icon={Icon}
                   className={`size-3.5 shrink-0 ${ICON_CLASS[row.status]}`}
                   aria-hidden="true"
                 />
-                <span className="truncate">{name}</span>
+                <span className="truncate">
+                  <ClipReveal text={name} />
+                  {name}
+                </span>
               </button>
               <svg
                 viewBox="0 0 100 6"

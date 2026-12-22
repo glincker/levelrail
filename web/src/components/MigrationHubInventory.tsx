@@ -13,6 +13,7 @@ import {
   type HubSession,
 } from '../queries/migrationHub'
 import { formatBytes } from './migrationHubFormat'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const VIRTUAL_THRESHOLD = 50
 const ROW_HEIGHT = 52
@@ -40,7 +41,11 @@ function Row({
         disabled={locked}
         onCheckedChange={(v) => onToggle(v === true)}
       />
-      <span className="truncate font-medium">{item.source_db}</span>
+      <TruncatedText
+        as="span"
+        text={item.source_db}
+        className="truncate font-medium"
+      />
       <span className="tabular-nums">{formatBytes(item.size_bytes)}</span>
       <span className="tabular-nums">{item.tables}</span>
       <span className="flex flex-wrap gap-1">

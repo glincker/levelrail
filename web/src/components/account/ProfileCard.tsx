@@ -29,6 +29,8 @@ import { teamListQueryOptions } from '../../queries/teams'
 import { TeamRoleBadge } from '../teams/TeamRoleBadge'
 import { MAX_DISPLAY_NAME } from './profileLimits'
 import { ProfilePhotoControl } from './ProfilePhotoControl'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export function ProfileCard() {
   const { t } = useTranslation('settings')
@@ -150,7 +152,10 @@ export function ProfileCard() {
               }}
               className="group inline-flex max-w-full items-center gap-1.5 rounded-md text-xl font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <span className="truncate">{name}</span>
+              <span className="truncate">
+                <ClipReveal text={name} />
+                {name}
+              </span>
               <PencilGlassIcon
                 size="1.1em"
                 aria-hidden="true"
@@ -159,7 +164,11 @@ export function ProfileCard() {
             </button>
           )}
           <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-muted-foreground sm:justify-start">
-            <span className="truncate">{session.username}</span>
+            <TruncatedText
+              as="span"
+              text={session.username}
+              className="truncate"
+            />
             <Tooltip>
               <TooltipTrigger
                 type="button"

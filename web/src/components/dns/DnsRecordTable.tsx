@@ -27,6 +27,7 @@ import {
   type RowStatus,
 } from './dnsSetup'
 import { useCopy } from './useCopy'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export type ChipStatus = RowStatus | 'willAdd'
 
@@ -232,8 +233,8 @@ export function DnsRecordTable({
                     <span
                       role="cell"
                       className={cn(C_NAME, 'truncate font-mono text-[13px]')}
-                      title={c.set.name}
                     >
+                      <ClipReveal text={c.set.name} />
                       {c.set.name}
                       <span className="text-xs text-muted-foreground sm:hidden">
                         {` · ${t('manual.ttl', { ttl: c.set.ttl })}`}
@@ -262,11 +263,11 @@ export function DnsRecordTable({
                       )}
                       <button
                         type="button"
-                        title={value}
                         aria-label={t('manual.copyValue', { name: c.set.name })}
                         onClick={() => copy(id, value)}
                         className="min-w-0 flex-1 truncate rounded text-left font-mono text-[13px] focus-visible:outline-2 focus-visible:outline-ring"
                       >
+                        <ClipReveal text={value} />
                         {value}
                       </button>
                       {long && (

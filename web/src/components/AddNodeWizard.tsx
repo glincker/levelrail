@@ -1,18 +1,12 @@
+import { useBudgetGuidance } from '../hooks/useBudgetGuidance'
 import { LiftCheck } from '@/components/ui/lift-check'
-import { useState } from 'react'
+import { Suspense, lazy, useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useCreateGate } from '@/components/providerHub/useCreateGate'
 import { ApiError } from '../lib/apiError'
-import { useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { PlusGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
 import { optionCardClass } from '@/components/ui/option-card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -27,26 +21,27 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { SkeletonList } from './kit/Skeleton'
-import { ManualEnrollFields } from './AddNodeDialog'
-import { SSHEnrollFields } from './AddNodeWizardSSH'
+import { AddNodeMethodList } from './addNode/AddNodeMethodList'
 import {
-  AddNodeMethodList,
-  type MethodChoice,
-} from './addNode/AddNodeMethodList'
-import {
+  StepHeader,
   WizardShell,
   useFocusStepTitle,
   type WizardPhase,
 } from './addNode/WizardShell'
 import { WizardStepFooter } from './kit/WizardStepFooter'
-import { AddNodeDone } from './addNode/AddNodeDone'
-import { OracleFlexSizes } from './addNode/OracleFlexSizes'
-import { OracleGuardNotice } from './addNode/OracleGuardNotice'
 import { splitOracleSizes } from '../lib/oracleProvision'
 import { isProviderConnected } from '../lib/providerConnectionState'
 import { useMarketplace } from '../queries/pluginMarketplace'
 import { usePluginAction, usePlugins } from '../queries/plugins'
-import { pluginProviderEntries } from '@/lib/nodeProviders/registry'
+import {
+  pluginProviderEntries,
+  withProviderCatalog,
+} from '@/lib/nodeProviders/registry'
+import { isBrandIconName } from '@/components/BrandIcon'
+import {
+  useProviderCatalog,
+  useRefreshProviders,
+} from '../queries/providerCatalog'
 import { nodeProviderBrand } from '../lib/providerBrands'
 import { ProvisionProgress, StepShell } from './AddNodeWizardSteps'
 import {
@@ -60,6 +55,66 @@ import {
   nodeProviderEntry,
   type NodeProviderId,
 } from '@/lib/nodeProviders/registry'
+
+// Nothing below shows on the first step, so it loads on demand.
+const BudgetGuidance = lazy(() =>
+  import('./nodeProviders/BudgetGuidance').then((m) => ({
+    default: m.BudgetGuidance,
+  })),
+)
+const BudgetRefusal = lazy(() =>
+  import('./nodeProviders/BudgetGuidance').then((m) => ({
+    default: m.BudgetRefusal,
+  })),
+)
+const AddNodeDone = lazy(() =>
+  import('./addNode/AddNodeDone').then((m) => ({ default: m.AddNodeDone })),
+)
+const OracleFlexSizes = lazy(() =>
+  import('./addNode/OracleFlexSizes').then((m) => ({
+    default: m.OracleFlexSizes,
+  })),
+)
+const OracleGuardNotice = lazy(() =>
+  import('./addNode/OracleGuardNotice').then((m) => ({
+    default: m.OracleGuardNotice,
+  })),
+)
+const ManualEnrollFields = lazy(() =>
+  import('./AddNodeDialog').then((m) => ({ default: m.ManualEnrollFields })),
+)
+const SSHEnrollFields = lazy(() =>
+  import('./AddNodeWizardSSH').then((m) => ({ default: m.SSHEnrollFields })),
+)
+
+// The step title effect runs before a lazy step exists, so focus once it mounts.
+function FocusTitleOnLoad({ active }: { active: boolean }) {
+  useEffect(() => {
+    if (!active) return
+    document
+      .querySelector<HTMLElement>('[data-slot="wizard-step-title"]')
+      ?.focus()
+  }, [active])
+  return null
+}
+
+function LazyStep({
+  focus,
+  children,
+}: {
+  focus: boolean
+  children: ReactNode
+}) {
+  return (
+    <Suspense fallback={<SkeletonList rows={3} />}>
+      {children}
+      <FocusTitleOnLoad active={focus} />
+    </Suspense>
+  )
+}
+
+// The server cap and price cap 409s carry no code, only these messages.
+const SERVER_LIMIT_REFUSAL = /^(provision limit reached|size price )/
 
 export type ProviderId = NodeProviderId
 type Step =
@@ -76,7 +131,7 @@ type Step =
 // this point in the wizard, e.g. "hetzner-fsn1". Always starts with the
 // provider id (a fixed lowercase word), so the result always satisfies
 // the name field's own ^[a-z][a-z0-9-]*$ pattern below.
-function nodeNameFrom(provider: ProviderId, region: string): string {
+function nodeNameFrom(provider: string, region: string): string {
   return `${provider}-${region}`
     .toLowerCase()
     .replace(/[^a-z0-9-]+/g, '-')
@@ -128,14 +183,19 @@ export function AddNodeWizard({
     onOpenChange?.(next)
   }
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <>
       {controlled ? null : (
-        <DialogTrigger render={<Button size="sm" />}>
+        <Button size="sm" onClick={() => setOpen(true)}>
           <PlusGlassIcon size="1.4em" />
           {triggerLabel ?? t('list.addServer')}
-        </DialogTrigger>
+        </Button>
       )}
-      <DialogContent className="sm:max-w-[min(92vw,56rem)]">
+      <ModalShell
+        open={open}
+        onOpenChange={setOpen}
+        size="xl"
+        title={t('wizard.title')}
+      >
         <WizardBody
           key={open ? 'open' : 'closed'}
           preselect={preselect}
@@ -146,8 +206,8 @@ export function AddNodeWizard({
           onBuildMachine={onBuildMachine}
           onClose={() => setOpen(false)}
         />
-      </DialogContent>
-    </Dialog>
+      </ModalShell>
+    </>
   )
 }
 
@@ -169,6 +229,7 @@ function WizardBody({
   onBuildMachine?: () => void
 }) {
   const { t } = useTranslation('nodes')
+  const { t: tx } = useTranslation('extensions')
   const navigate = useNavigate()
   const [step, setStep] = useState<Step>(
     sshHost || preselect === 'ssh'
@@ -179,8 +240,9 @@ function WizardBody({
           ? 'region'
           : 'method',
   )
-  const [picked, setPicked] = useState<MethodChoice | null>(null)
-  const [provider, setProvider] = useState<ProviderId | null>(
+  const [initialStep] = useState(step)
+  const [picked, setPicked] = useState<string | null>(null)
+  const [provider, setProvider] = useState<string | null>(
     preselect && preselect !== 'custom' && preselect !== 'ssh' && !highlight
       ? preselect
       : null,
@@ -202,10 +264,16 @@ function WizardBody({
   const installedPlugins = usePlugins()
   const catalog = useMarketplace()
   const enablePlugin = usePluginAction('enable')
-  const pluginProviders = pluginProviderEntries(
-    installedPlugins.data,
-    catalog.data?.entries,
-    nodeProviderBrand,
+  const providerCatalog = useProviderCatalog()
+  const refreshProviders = useRefreshProviders()
+  const pluginProviders = withProviderCatalog(
+    pluginProviderEntries(
+      installedPlugins.data,
+      catalog.data?.entries,
+      nodeProviderBrand,
+    ),
+    providerCatalog.data ?? [],
+    (slug) => (isBrandIconName(slug) ? slug : ''),
   )
   const regions = useNodeProviderRegions(provider ?? '', step === 'region')
   const sizes = useNodeProviderSizes(provider ?? '', region, step === 'size')
@@ -215,22 +283,33 @@ function WizardBody({
     provider === 'oracle'
       ? splitOracleSizes(sizes.data ?? [])
       : { fixed: sizes.data ?? [], flex: [] }
+  const guidance = useBudgetGuidance(
+    provider,
+    (sizes.data ?? []).find((x) => x.id === size),
+  )
   const provision = useNodeProvision(step === 'progress' ? provisionId : null)
 
   const connectedSet = new Set(
     (providers.data ?? []).filter(isProviderConnected).map((x) => x.provider),
   )
   // A highlighted provider only counts once it is known to be connected, else SSH stays chosen.
-  const highlighted: MethodChoice =
+  const highlighted: string =
     highlight &&
     preselect &&
     preselect !== 'custom' &&
     connectedSet.has(preselect)
       ? preselect
       : 'ssh'
-  const choice: MethodChoice = picked ?? highlighted
+  // A built in id, a connected plugin provider id, or an own machine method.
+  const choice: string = picked ?? highlighted
+  const isCloud = choice !== 'ssh' && choice !== 'command'
+  const gate = useCreateGate(choice, isCloud && connectedSet.has(choice))
   const canContinue =
-    choice === 'ssh' || choice === 'command' || connectedSet.has(choice)
+    choice === 'ssh' ||
+    choice === 'command' ||
+    (connectedSet.has(choice) && !gate.blocked)
+
+  const pluginOf = (id: string) => pluginProviders.find((p) => p.id === id)
 
   const phase: WizardPhase =
     step === 'method'
@@ -249,10 +328,12 @@ function WizardBody({
           ? 'linux'
           : choice === 'command'
             ? 'docker'
-            : nodeProviderBrand(provider ?? choice)
+            : (pluginOf(provider ?? choice)?.brand ??
+              nodeProviderBrand(provider ?? choice))
 
   return (
     <WizardShell
+      title={null}
       phase={phase}
       brand={chosenBrand}
       skipped={
@@ -266,30 +347,36 @@ function WizardBody({
   function renderStep() {
     if (step === 'manual') {
       return (
-        <ManualEnrollFields onDone={onClose} onBack={() => setStep('method')} />
+        <LazyStep focus={step !== initialStep}>
+          <ManualEnrollFields
+            inShell
+            onDone={onClose}
+            onBack={() => setStep('method')}
+          />
+        </LazyStep>
       )
     }
 
     if (step === 'ssh') {
       return (
-        <SSHEnrollFields
-          initialHost={sshHost}
-          initialName={sshName}
-          onDone={onClose}
-          onBack={() => setStep('method')}
-        />
+        <LazyStep focus={step !== initialStep}>
+          <SSHEnrollFields
+            initialHost={sshHost}
+            initialName={sshName}
+            onDone={onClose}
+            onBack={() => setStep('method')}
+          />
+        </LazyStep>
       )
     }
 
     if (step === 'method') {
       return (
         <>
-          <DialogHeader>
-            <DialogTitle>{t('wizard.step1Title')}</DialogTitle>
-            <DialogDescription>
-              {t('wizard.step1Description')}
-            </DialogDescription>
-          </DialogHeader>
+          <StepHeader
+            title={t('wizard.step1Title')}
+            description={t('wizard.step1Description')}
+          />
           <AddNodeMethodList
             connected={connectedSet}
             loading={providers.isLoading}
@@ -308,9 +395,25 @@ function WizardBody({
               void navigate({ to: '/clusters' })
             }}
             pluginProviders={pluginProviders}
+            onChoosePlugin={setPicked}
             onEnablePlugin={(id) => enablePlugin.mutate(id)}
+            onPluginInstalled={() => void refreshProviders()}
           />
-          <DialogFooter>
+          {gate.blocked ? (
+            <p role="status" className="text-xs text-tone-warning">
+              {tx('capabilities.addBlocked')}{' '}
+              <Link
+                to="/hubs/provider/$providerId"
+                params={{ providerId: choice }}
+                hash="hub-capabilities"
+                onClick={onClose}
+                className="underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                {tx('capabilities.fix')}
+              </Link>
+            </p>
+          ) : null}
+          <ModalFooter>
             <WizardStepFooter
               canContinue={canContinue}
               onContinue={() => {
@@ -323,7 +426,7 @@ function WizardBody({
               }}
               reasonId="add-node-method-reason"
             />
-          </DialogFooter>
+          </ModalFooter>
         </>
       )
     }
@@ -453,11 +556,13 @@ function WizardBody({
                 </button>
               ))}
               {provider === 'oracle' ? (
-                <OracleFlexSizes
-                  shapes={oracleSplit.flex}
-                  value={size}
-                  onChange={setSize}
-                />
+                <Suspense fallback={<SkeletonList rows={2} />}>
+                  <OracleFlexSizes
+                    shapes={oracleSplit.flex}
+                    value={size}
+                    onChange={setSize}
+                  />
+                </Suspense>
               ) : null}
             </div>
           )}
@@ -575,15 +680,20 @@ function WizardBody({
               ? t('wizard.cloud.creating')
               : t('wizard.cloud.create')
           }
-          continueDisabled={createProvision.isPending}
+          continueDisabled={createProvision.isPending || guidance.blocked}
         >
+          <Suspense fallback={null}>
+            <BudgetGuidance g={guidance} />
+          </Suspense>
           <dl className="grid grid-cols-2 gap-y-2 text-sm">
             <dt className="text-muted-foreground">
               {t('wizard.cloud.summaryProvider')}
             </dt>
             <dd>
               {provider
-                ? (nodeProviderEntry(provider)?.label ?? provider)
+                ? (nodeProviderEntry(provider)?.label ??
+                  pluginOf(provider)?.label ??
+                  provider)
                 : '-'}
             </dd>
             <dt className="text-muted-foreground">
@@ -615,39 +725,50 @@ function WizardBody({
               </>
             ) : null}
           </dl>
-          {createProvision.isError &&
-          provider === 'oracle' &&
-          createProvision.error instanceof ApiError &&
-          createProvision.error.status === 409 ? (
-            <OracleGuardNotice message={createProvision.error.message} />
-          ) : createProvision.isError ? (
-            <Alert variant="destructive">
-              <TriangleAlertGlassIcon
-                className="text-destructive"
-                size="1.7em"
+          <Suspense fallback={<SkeletonList rows={1} />}>
+            {createProvision.error instanceof ApiError &&
+            createProvision.error.code?.startsWith('budget_') &&
+            provider ? (
+              <BudgetRefusal
+                message={createProvision.error.message}
+                providerId={provider}
+                onNavigate={onClose}
               />
-              <AlertDescription>
-                {createProvision.error instanceof ApiError &&
-                createProvision.error.status === 409 ? (
-                  <>
-                    <span className="block font-medium">
-                      {t('provisionGuard.title')}
-                    </span>
-                    <span className="block">
-                      {t('provisionGuard.body', {
-                        reason: createProvision.error.message,
-                      })}
-                    </span>
-                    <span className="block text-muted-foreground">
-                      {t('provisionGuard.hint')}
-                    </span>
-                  </>
-                ) : (
-                  createProvision.error.message
-                )}
-              </AlertDescription>
-            </Alert>
-          ) : null}
+            ) : createProvision.isError &&
+              provider === 'oracle' &&
+              createProvision.error instanceof ApiError &&
+              createProvision.error.status === 409 ? (
+              <OracleGuardNotice message={createProvision.error.message} />
+            ) : createProvision.isError ? (
+              <Alert variant="destructive">
+                <TriangleAlertGlassIcon
+                  className="text-destructive"
+                  size="1.7em"
+                />
+                <AlertDescription>
+                  {createProvision.error instanceof ApiError &&
+                  createProvision.error.status === 409 &&
+                  SERVER_LIMIT_REFUSAL.test(createProvision.error.message) ? (
+                    <>
+                      <span className="block font-medium">
+                        {t('provisionGuard.title')}
+                      </span>
+                      <span className="block">
+                        {t('provisionGuard.body', {
+                          reason: createProvision.error.message,
+                        })}
+                      </span>
+                      <span className="block text-muted-foreground">
+                        {t('provisionGuard.hint')}
+                      </span>
+                    </>
+                  ) : (
+                    createProvision.error.message
+                  )}
+                </AlertDescription>
+              </Alert>
+            ) : null}
+          </Suspense>
         </StepShell>
       )
     }
@@ -656,19 +777,19 @@ function WizardBody({
     const status = provision.data?.status
     return (
       <>
-        <DialogHeader>
-          <DialogTitle>{t('wizard.cloud.creatingNode')}</DialogTitle>
-          <DialogDescription>
-            {t('wizard.cloud.creatingNodeBody')}
-          </DialogDescription>
-        </DialogHeader>
+        <StepHeader
+          title={t('wizard.cloud.creatingNode')}
+          description={t('wizard.cloud.creatingNodeBody')}
+        />
         <ProvisionProgress
           status={status}
           failureReason={provision.data?.failure_reason}
         />
-        <DialogFooter>
+        <ModalFooter>
           {status === 'ready' ? (
-            <AddNodeDone nodeId={provision.data?.node_id} onClose={onClose} />
+            <Suspense fallback={null}>
+              <AddNodeDone nodeId={provision.data?.node_id} onClose={onClose} />
+            </Suspense>
           ) : status === 'failed' ? (
             <>
               <Button
@@ -687,7 +808,7 @@ function WizardBody({
               {t('wizard.cloud.closeKeepsProvisioning')}
             </Button>
           )}
-        </DialogFooter>
+        </ModalFooter>
       </>
     )
   }

@@ -9,6 +9,8 @@ import (
 	"strings"
 	"text/tabwriter"
 	"time"
+
+	"github.com/glincker/levelrail/internal/apiclient"
 )
 
 // runNodesProvisions dispatches "nodes provisions <verb> [flags]" to one
@@ -30,6 +32,8 @@ func runNodesProvisions(prog string, args []string, stdout, stderr io.Writer, lo
 		return runNodesProvisionsShow(prog, args[1:], stdout, stderr, lookupEnv)
 	case "destroy":
 		return runNodesProvisionsDestroy(prog, args[1:], os.Stdin, stdinIsTerminal(), stdout, stderr, lookupEnv)
+	case "confirm-gone":
+		return runNodesProvisionsConfirmGone(prog, args[1:], stdout, stderr, lookupEnv)
 	default:
 		_, _ = fmt.Fprintf(stderr, "%s: unknown nodes provisions subcommand %q\n\n", prog, args[0])
 		_, _ = fmt.Fprint(stderr, nodesProvisionsUsage(prog))
@@ -42,6 +46,8 @@ func nodesProvisionsUsage(prog string) string {
   %[1]s nodes provisions list [flags]        list every cloud node provision, last known status
   %[1]s nodes provisions show <id> [flags]   show one provision, refreshed live against the provider and the node registry
   %[1]s nodes provisions destroy <id> [--force] [--yes] [flags]   delete the cloud server this provision created
+
+  %[1]s nodes provisions confirm-gone <id> [flags]   release the budget of a failed provision once the provider confirms no server exists
 
 Run "%[1]s nodes provisions <subcommand> -h" for a subcommand's own flags.
 `, prog)
@@ -217,6 +223,8 @@ func nodesProvisionsDestroyUsage(prog string) string {
 Deletes the cloud server this control plane created for the provision.
 Repeating the call on an already destroyed provision is a no-op. The
 call is refused while the node still runs workloads unless --force.
+A provision with an unknown create outcome and no server id is refused:
+use nodes provisions confirm-gone for it.
 
 Flags:
   --force                   destroy even when the node still runs workloads
@@ -229,4 +237,33 @@ Flags:
   --query string           JMESPath expression to filter the result before printing
   -h, --help               show this help
 `, prog, apiTokenEnvHelp, apiURLEnvHelp, defaultAPIURL)
+}
+
+func runNodesProvisionsConfirmGone(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "nodes provisions confirm-gone", "print the provision as JSON to stdout and nothing else", stderr)
+	checked := fs.Bool("force-console-checked", false, "state that you found no server in the provider console; only used when the provider cannot be asked, or its credential or account changed or was deleted after the create")
+	fs.Usage = func() {
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s nodes provisions confirm-gone <id> [--force-console-checked] [flags]\n\nAsks the provider whether the server of a failed provision with an unknown outcome exists. A provider answer that none exists releases its spend.\nWhen the provider cannot be searched, or its credential or account changed after the create, check the\nconsole of the original account first, then pass --force-console-checked. The same applies to any held\nprovision whose cloud account was deleted, or with no account and no credential or plugin left: the release\nis then recorded as not checked with the provider. No release happens while the server's node reports in.\n", prog)
+	}
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
+	if !ok {
+		return exitCode
+	}
+	id, ok := requireOneArg(fs, stderr, prog, "nodes provisions confirm-gone", "provision id")
+	if !ok {
+		return exitUsage
+	}
+	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	p, err := client.ConfirmNodeProvisionGone(context.Background(), id, *checked)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("confirm node provision %q gone: %w", id, err))
+	}
+	if strings.HasPrefix(p.FailureReason, apiclient.NodeProvisionUncheckedNote) {
+		_, _ = fmt.Fprintln(stderr, "warning: budget released on your console check only. The provider was not asked, so a server may still exist and bill.")
+	}
+	if err := renderResult(stdout, of.Format, of.Query, p, func() { printNodeProvisionHuman(stdout, p) }); err != nil {
+		_, _ = fmt.Fprintln(stderr, err)
+		return exitCodeForError(err)
+	}
+	return exitOK
 }

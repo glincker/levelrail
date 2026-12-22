@@ -8,6 +8,7 @@ import { useAppsMetrics } from '@/queries/appsMetrics'
 import type { AppMetricsSummary } from '@/types/appsMetrics'
 import { Muted, WidgetSkeleton } from './parts'
 import { formatCpuPercent } from '../../../lib/cpuAlerts'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const TOP_ROWS = 5
 const SORTS = ['cpu', 'memory', 'requests'] as const
@@ -75,7 +76,10 @@ export function TopAppsWidget() {
                 params={{ name: r.name }}
                 className="flex justify-between gap-3 rounded-sm hover:underline focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
               >
-                <span className="truncate">{r.name}</span>
+                <span className="truncate">
+                  <ClipReveal text={r.name} />
+                  {r.name}
+                </span>
                 <span className="shrink-0 tabular-nums text-muted-foreground">
                   {show(sort, r)}
                 </span>

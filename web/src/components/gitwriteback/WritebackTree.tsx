@@ -9,6 +9,8 @@ import { Alert } from '@/components/ui/alert'
 import { Skeleton } from '@/components/ui/skeleton'
 import { parentPath } from '@/lib/gitWriteback'
 import { writebackTreeQueryOptions } from '@/queries/gitWriteback'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const ROW =
   'flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-1'
@@ -65,7 +67,10 @@ export function WritebackTree({
                 ) : (
                   <FileTextGlassIcon aria-hidden="true" className="size-4" />
                 )}
-                <span className="truncate">{name}</span>
+                <span className="truncate">
+                  <ClipReveal text={name} />
+                  {name}
+                </span>
               </button>
             </li>
           )
@@ -76,9 +81,11 @@ export function WritebackTree({
 
   return (
     <nav aria-label={t('label')} className="space-y-1">
-      <p className="truncate px-2 font-mono text-xs text-muted-foreground">
-        {dir || t('root')}
-      </p>
+      <TruncatedText
+        as="p"
+        text={dir || t('root')}
+        className="truncate px-2 font-mono text-xs text-muted-foreground"
+      />
       {dir ? (
         <button
           type="button"

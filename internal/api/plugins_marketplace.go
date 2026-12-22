@@ -8,7 +8,12 @@ import (
 )
 
 // SetPluginMarketplace enables the plugin marketplace routes.
-func (rt *Router) SetPluginMarketplace(m *plugin.Marketplace) { rt.marketplace = m }
+func (rt *Router) SetPluginMarketplace(m *plugin.Marketplace) {
+	rt.marketplace = m
+	if m != nil {
+		m.Jobs().SetLimits(rt.installJobLimits)
+	}
+}
 
 func (rt *Router) marketplaceService(w http.ResponseWriter) (*plugin.Marketplace, bool) {
 	if rt.marketplace == nil {
@@ -117,9 +122,9 @@ func (rt *Router) handleMarketplaceInstall(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusBadRequest, "request body must be JSON")
 		return
 	}
-	res, err := m.Install(r.Context(), req, rt.pluginActor(r))
+	res, err := m.Jobs().RunAndWait(r.Context(), req, rt.pluginActor(r))
 	if err != nil {
-		rt.writeMarketplaceError(w, "install", err)
+		rt.writeInstallJobError(w, err)
 		return
 	}
 	writeJSON(w, http.StatusCreated, struct {

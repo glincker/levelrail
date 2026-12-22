@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 import type { PipelineJob } from '../types/pipelines'
 import { formatDuration, stepLink } from '../lib/pipelineStatus'
 import { PipelineStatusIcon } from './PipelineStatusBadge'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 async function copyStepLink(job: string, step?: number) {
   try {
@@ -46,7 +47,10 @@ export function PipelineStepList({
                 status={s.status}
                 className="size-5 shrink-0"
               />
-              <span className="truncate text-foreground">{s.name}</span>
+              <span className="truncate text-foreground">
+                <ClipReveal text={s.name} />
+                {s.name}
+              </span>
               <span className="text-xs text-muted-foreground">{s.kind}</span>
               {s.finally ? (
                 <span className="shrink-0 rounded-sm border border-border px-1 text-xs text-muted-foreground">
@@ -55,6 +59,7 @@ export function PipelineStepList({
               ) : null}
               {s.reason ? (
                 <span className="truncate text-xs text-muted-foreground">
+                  <ClipReveal text={s.reason} />
                   {s.reason}
                 </span>
               ) : null}

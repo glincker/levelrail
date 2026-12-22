@@ -13,6 +13,7 @@ import {
   type ProviderId,
 } from './providers'
 import { useDetections } from './useDetections'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export function DomainsUsing({
   query,
@@ -71,7 +72,11 @@ export function DomainsUsing({
                 key={n}
                 className="flex flex-wrap items-center gap-2 px-3 py-2"
               >
-                <span className="min-w-0 flex-1 truncate font-mono">{n}</span>
+                <TruncatedText
+                  as="span"
+                  text={n}
+                  className="min-w-0 flex-1 truncate font-mono"
+                />
                 {waiting ? (
                   <span className="text-xs text-muted-foreground">
                     {t('domains.detecting')}

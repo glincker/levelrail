@@ -1,6 +1,6 @@
 import { lazy, Suspense, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeftRightGlassIcon, LoaderGlassIcon } from '@thesvg/ui-react'
+import { ArrowLeftRightGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -38,6 +38,7 @@ import {
 import { ProxyProviderPicker } from './proxy/ProxyProviderPicker'
 import { ProxySteps } from './proxy/ProxySteps'
 import { isAbsoluteDir, manualDefaults } from '../lib/proxyManualFields'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 const ProxyMissingState = lazy(() => import('./proxy/ProxyMissingState'))
 
@@ -338,11 +339,7 @@ export function ProxyProviderCard() {
                   onClick={() => run(true)}
                 >
                   {setup.isPending && setup.variables?.confirm ? (
-                    <LoaderGlassIcon
-                      size="1.4em"
-                      className="animate-spin motion-reduce:animate-none"
-                      aria-hidden="true"
-                    />
+                    <LevelrailLoader size="row" decorative />
                   ) : null}
                   {setup.isPending && setup.variables?.confirm
                     ? t('proxyPicker.applying')

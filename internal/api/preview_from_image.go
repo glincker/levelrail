@@ -30,20 +30,24 @@ func isImagePreview(p store.PreviewEnvironment) bool {
 
 // removeImagePreviewService undoes a deploy whose row vanished. An app group this run did not
 // create is left alone and only the preview's own service goes.
-func (rt *Router) removeImagePreviewService(ctx context.Context, previewName string, appExisted bool) {
+func (rt *Router) removeImagePreviewService(ctx context.Context, previewName string, appExisted bool) []string {
 	if !appExisted {
-		rt.teardownPreviewApp(ctx, previewName)
-		return
+		return rt.teardownPreviewApp(ctx, previewName)
 	}
 	svc, err := rt.apps.GetDesiredService(ctx, previewName)
+	if errors.Is(err, store.ErrServiceNotFound) {
+		return nil
+	}
 	if err != nil {
-		return
+		rt.logger.Error("api: create preview from image: load service failed", slog.String("error", err.Error()), slog.String("service", previewName))
+		return []string{previewName}
 	}
 	if err := rt.apps.DeleteDesiredService(ctx, previewName); err != nil && !errors.Is(err, store.ErrServiceNotFound) {
 		rt.logger.Error("api: create preview from image: remove service failed", slog.String("error", err.Error()), slog.String("service", previewName))
-		return
+		return []string{previewName}
 	}
 	rt.teardownServiceContainers(previewName, svc.NodeID)
+	return nil
 }
 
 type previewNoEvictKey struct{}
@@ -213,7 +217,12 @@ func (rt *Router) deployPreviewFromImage(ctx context.Context, appName string, gs
 		return nil, http.StatusInternalServerError, "deploy failed"
 	}
 
-	usedDomain, domainConflict, err := rt.deployPreviewSingle(ctx, appName, previewName, gs, "", req.SHA, wantDomain, vars)
+	var usedDomain string
+	var domainConflict bool
+	err = rt.preGatePreviewContainer(ctx, appName, previewName, wantDomain, policy)
+	if err == nil {
+		usedDomain, domainConflict, err = rt.deployPreviewSingle(ctx, appName, previewName, gs, "", req.SHA, wantDomain, vars)
+	}
 	if err != nil {
 		rt.logger.Error("api: create preview from image: deploy failed", slog.String("error", err.Error()), slog.String("app_name", appName), slog.Int("pr_number", req.PRNumber))
 		// No git host notification: the SHA and pull request are unverified and the error text can name registries.
@@ -233,7 +242,20 @@ func (rt *Router) deployPreviewFromImage(ctx context.Context, appName string, gs
 		preview.EnvironmentID = environmentID
 	}
 
-	notes := rt.finishPreviewExposure(ctx, appName, previewName, usedDomain, policy)
+	notes, gateErr := rt.finishPreviewExposure(ctx, appName, previewName, usedDomain, policy)
+	if gateErr != nil {
+		left := rt.closePreviewExposure(ctx, appName, previewName, usedDomain, func() []string { return rt.removeImagePreviewService(ctx, previewName, appExisted) })
+		preview.Status, preview.StatusReason = store.PreviewStatusFailed, "preview not published: "+gateErr.Error()
+		preview.Domain = ""
+		if len(left) > 0 {
+			preview.Domain, preview.StatusReason = usedDomain, cleanupPendingReason(preview.StatusReason, left)
+		}
+		preview.UpdatedAt = time.Now().UTC().Format(time.RFC3339Nano)
+		if updErr := rt.previewEnvironments.UpdatePreviewEnvironment(ctx, *preview); updErr != nil {
+			rt.logger.Error("api: create preview from image: mark failed failed", slog.String("error", updErr.Error()), slog.String("preview_id", preview.ID))
+		}
+		return nil, http.StatusInternalServerError, "preview gate failed"
+	}
 	preview.Status, preview.Domain, preview.StatusReason = store.PreviewStatusActive, usedDomain, strings.Join(notes, "; ")
 	if !rt.previewContainerRunning(ctx, previewName) {
 		preview.StatusReason = previewNotRunningReason(preview.StatusReason)

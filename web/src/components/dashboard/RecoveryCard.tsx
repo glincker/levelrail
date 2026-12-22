@@ -35,6 +35,7 @@ import {
   type RecoverySource,
   type RecoveryState,
 } from './recoveryVerdict'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const SHOWN_ROWS = 3
 // Few gaps are shown straight away; a long list starts collapsed.
@@ -219,7 +220,11 @@ function GapRow({
           />
         )}
       </span>
-      <span className="min-w-0 truncate text-sm font-medium">{name}</span>
+      <TruncatedText
+        as="span"
+        text={name}
+        className="min-w-0 truncate text-sm font-medium"
+      />
       <span className="min-w-0 flex-1 text-xs text-muted-foreground">
         {detail}
       </span>

@@ -10,6 +10,7 @@ import {
 import type { PipelineStatus } from '../types/pipelines'
 import { STATUS_LABEL, STATUS_VARIANT } from '../lib/pipelineStatus'
 import { Badge } from '@/components/ui/badge'
+import { SpinIcon } from '@/components/ui/levelrail-loader'
 
 export function PipelineStatusIcon({
   status,
@@ -39,13 +40,10 @@ export function PipelineStatusIcon({
       )
     case 'running':
       return (
-        <LoaderCircleGlassIcon
+        <SpinIcon
+          icon={LoaderCircleGlassIcon}
           size="1.4em"
-          className={
-            spin
-              ? `${className ?? ''} animate-spin motion-reduce:animate-none`
-              : className
-          }
+          className={spin ? `${className ?? ''} lr-spin` : className}
           aria-hidden="true"
         />
       )

@@ -68,7 +68,7 @@ Phase 5 (chaos testing, upgrade and downgrade testing across versions, security 
 - Deploy strategies: rolling, recreate, blue-green. Rollback to retained images, deploy history, deploy comparison, and deterministic build-failure diagnosis.
 - Pre and post-deploy hooks. A failing pre-deploy hook blocks cutover and keeps the old container serving.
 - Git providers: GitHub (App flow, including GitHub Enterprise Server), GitLab, Bitbucket Cloud and Gitea, with HMAC-verified webhooks and webhook delivery history with replay. See [git integrations](/git-integrations).
-- [Preview environments](/previews) per pull request (opt-in), with optional ephemeral databases and PR status comments. See [deploy previews](/deploy-previews).
+- [Preview environments](/previews) per pull request (opt-in), with optional ephemeral databases and PR status comments. See [preview environments](/preview-environments).
 - Embedded Caddy ingress: automatic TLS (internal issuer by default, public ACME toggleable), zero-config `sslip.io` hostnames, per-domain bring-your-own certificates. See [domains and ingress](/domains-and-ingress).
 - Envelope-encrypted secrets with master-key rotation. See [security](/security).
 - Codespaces: a dev container config in `.devcontainer` for a one-click dev setup.

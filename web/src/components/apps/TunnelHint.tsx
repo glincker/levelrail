@@ -3,6 +3,7 @@ import { CheckGlassIcon, CopyGlassIcon, PlugGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard'
 import { activeClient } from '../../lib/cliCommand'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 interface TunnelHintProps {
   appName: string
@@ -66,9 +67,11 @@ export function TunnelHint({ appName, port, publishedPorts }: TunnelHintProps) {
           const command = tunnelCommand(appName, p)
           return (
             <li key={p} className="flex items-center gap-2">
-              <code className="min-w-0 flex-1 truncate font-mono text-xs text-foreground">
-                {command}
-              </code>
+              <TruncatedText
+                as="code"
+                text={command}
+                className="min-w-0 flex-1 truncate font-mono text-xs text-foreground"
+              />
               <CopyCommand command={command} port={p} />
             </li>
           )

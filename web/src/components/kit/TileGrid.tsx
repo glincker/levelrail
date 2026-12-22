@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { prefersReducedMotion } from '@/lib/reducedMotion'
 import { cn } from '@/lib/utils'
 import { SkeletonLine } from './Skeleton'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export type TileSize = 'S' | 'M' | 'L'
 
@@ -108,7 +109,11 @@ export function Tile({
             {icon}
           </span>
         ) : null}
-        <h3 className="min-w-0 flex-1 truncate text-sm font-medium">{title}</h3>
+        <TruncatedText
+          as="h3"
+          text={title}
+          className="min-w-0 flex-1 truncate text-sm font-medium"
+        />
         {action ? <div className="shrink-0">{action}</div> : null}
       </header>
       <div className="min-h-0 flex-1">

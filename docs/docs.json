@@ -500,6 +500,7 @@
               "cost-explorer",
               "resource-advisor",
               "spend-caps",
+              "spend-budget-lock",
               "cleanup-center",
               "integrations",
               "cloud-integrations",

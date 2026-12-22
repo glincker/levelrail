@@ -30,6 +30,7 @@ import { databaseKeys } from '../queries/databases'
 import { backupHistoryKeys } from '../queries/backupHistory'
 import { postDatabasesBulk } from '../queries/databasesBulk'
 import type { DatabaseListEntry } from '../types/databaseDetail'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const STATUS_STYLE: Record<ItemStatus, string> = {
   planned: 'text-foreground',
@@ -47,16 +48,24 @@ function ResultList({ results }: { results: ItemResult[] }) {
     <ul className="max-h-64 divide-y divide-border overflow-auto rounded-md border border-border text-sm">
       {results.map((r) => (
         <li key={r.name} className="flex items-baseline gap-2 px-3 py-1.5">
-          <span className="min-w-0 flex-1 truncate font-medium">{r.name}</span>
+          <TruncatedText
+            as="span"
+            text={r.name}
+            className="min-w-0 flex-1 truncate font-medium"
+          />
           <span className={STATUS_STYLE[r.status]}>
             {t(`bulk.result.${r.status}`)}
           </span>
           {r.reason ? (
-            <span className="max-w-[45%] truncate text-xs text-muted-foreground">
-              {r.status === 'skipped'
-                ? t(`bulk.skip.${r.reason as SkipReason}`)
-                : r.reason}
-            </span>
+            <TruncatedText
+              as="span"
+              text={
+                r.status === 'skipped'
+                  ? t(`bulk.skip.${r.reason as SkipReason}`)
+                  : r.reason
+              }
+              className="max-w-[45%] truncate text-xs text-muted-foreground"
+            />
           ) : null}
         </li>
       ))}

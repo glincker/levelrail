@@ -5,6 +5,7 @@ import { RocketGlassIcon } from '@thesvg/ui-react'
 import { useIsRoot } from '../../hooks/useIsRoot'
 import { showGuideEntryPoints, stepCount } from '../../lib/setupGuide'
 import { useSetupGuide } from '../../queries/setupGuide'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Shown until the operator hides the guide or every step is settled.
 export function GetStartedNavItem() {
@@ -27,6 +28,7 @@ export function GetStartedNavItem() {
       <span className="flex items-center gap-2 text-sm font-medium">
         <RocketGlassIcon aria-hidden="true" className="size-4 shrink-0" />
         <span className="min-w-0 truncate group-data-[collapsible=icon]:hidden">
+          <ClipReveal text={t('nav.label')} />
           {t('nav.label')}
         </span>
         <span

@@ -5,7 +5,6 @@ import {
   CircleAlertGlassIcon,
   CircleCheckGlassIcon,
   CircleMinusGlassIcon,
-  LoaderCircleGlassIcon,
   LockGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
@@ -33,6 +32,7 @@ import type {
   PreflightItem,
 } from '../queries/domainCert'
 import { formatDate, formatDateTime } from '@/lib/formatDate'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 const PORTS_CODE = 'ports'
 
@@ -192,10 +192,7 @@ function Progress({
   return (
     <div className="space-y-2" role="status">
       <p className="flex items-center gap-2 text-sm font-medium">
-        <LoaderCircleGlassIcon
-          className="size-5 animate-spin motion-reduce:animate-none"
-          aria-hidden="true"
-        />
+        <LevelrailLoader size="row" decorative />
         {t('domainCert.progress.pendingTitle')}
       </p>
       <p className="text-sm text-muted-foreground">
@@ -254,10 +251,7 @@ function Review({
         <PreflightList items={data.items} />
       ) : (
         <p className="flex items-center gap-2 text-sm" role="status">
-          <LoaderCircleGlassIcon
-            className="size-5 animate-spin motion-reduce:animate-none"
-            aria-hidden="true"
-          />
+          <LevelrailLoader size="row" decorative />
           {t('domainCert.checking')}
         </p>
       )}

@@ -24,6 +24,7 @@ import {
   useRollbackDataPreview,
   useRollbackWithData,
 } from '../queries/predeploySnapshot'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Mirrors the server's usable-snapshot filter so the button is disabled before the 409.
 function usableSnapshots<
@@ -118,9 +119,11 @@ export function RollbackWithDataDialog({
                 key={p.id}
                 className="flex items-center justify-between gap-3 px-3 py-2"
               >
-                <span className="min-w-0 truncate font-medium text-foreground">
-                  {p.database_name}
-                </span>
+                <TruncatedText
+                  as="span"
+                  text={p.database_name}
+                  className="min-w-0 truncate font-medium text-foreground"
+                />
                 <span className="shrink-0 text-muted-foreground">
                   {t('rollbackWithData.takenAt')}{' '}
                   <RelativeTime at={p.created_at} />

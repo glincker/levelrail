@@ -30,6 +30,7 @@ import { BetaBadge } from './BetaBadge'
 import { useDatabase, useDatabaseStatus } from '../queries/databases'
 import { useExplorerCapabilities } from '../queries/databaseViewer'
 import { summarizeDatabaseStatus } from '../lib/databaseStatus'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const MONITORING_PATHS = ['/metrics', '/logs', '/slow-queries']
 const SETTINGS_PATHS = ['/settings']
@@ -83,9 +84,11 @@ export function DatabaseScopedSidebar({ name }: { name: string }) {
       <SidebarGroup>
         <SidebarGroupLabel className="flex h-auto items-center gap-2 py-1.5">
           <EngineMark engine={database.engine} className="size-4 shrink-0" />
-          <span className="truncate font-semibold text-sidebar-foreground">
-            {database.name}
-          </span>
+          <TruncatedText
+            as="span"
+            text={database.name}
+            className="truncate font-semibold text-sidebar-foreground"
+          />
           <Badge variant={status.variant} className="shrink-0">
             {status.label}
           </Badge>

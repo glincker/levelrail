@@ -22,6 +22,7 @@ import {
   type ScheduleEntry,
   type ScheduleKind,
 } from '@/queries/schedules'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export const Route = createFileRoute('/schedules')({
   component: SchedulesPage,
@@ -116,12 +117,16 @@ function SchedulesPage() {
                       <span className="shrink-0 font-medium">
                         {t(`kinds.${e.kind}`)}
                       </span>
-                      <span className="min-w-0 truncate">
-                        {e.targets.join(', ')}
-                      </span>
-                      <span className="ml-auto truncate text-muted-foreground">
-                        {e.label}
-                      </span>
+                      <TruncatedText
+                        as="span"
+                        text={e.targets.join(', ')}
+                        className="min-w-0 truncate"
+                      />
+                      <TruncatedText
+                        as="span"
+                        text={e.label ?? ''}
+                        className="ml-auto truncate text-muted-foreground"
+                      />
                     </li>
                   )
                 })}

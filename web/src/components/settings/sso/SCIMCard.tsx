@@ -43,6 +43,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { toast } from '@/components/ui/toast'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 /** SCIMCard shows the SCIM endpoint, the directory default role and the tokens. */
 export function SCIMCard({
@@ -157,9 +158,11 @@ export function SCIMCard({
               key={tok.id}
               className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3"
             >
-              <span className="min-w-0 flex-1 truncate text-sm font-medium">
-                {tok.name}
-              </span>
+              <TruncatedText
+                as="span"
+                text={tok.name}
+                className="min-w-0 flex-1 truncate text-sm font-medium"
+              />
               <code className="font-mono text-xs text-muted-foreground">
                 {tok.prefix}
               </code>

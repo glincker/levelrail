@@ -59,5 +59,143 @@
     },
     "accounts_other": "{{count}} 个账户",
     "manage": "管理"
+  },
+  "providerHub": {
+    "strip": {
+      "label": "服务商数据",
+      "active": "活跃的{{servers}}",
+      "burn": "每小时费用",
+      "committed": "本期已承诺",
+      "budget": "预算已用",
+      "noBudget": "无预算",
+      "perHour": "{{price}}/小时",
+      "budgetBar": "预算{{state}}"
+    },
+    "budget": {
+      "ok": "在限额内",
+      "warning": "接近限额",
+      "blocked": "已阻止"
+    },
+    "serverState": {
+      "unknown_outcome": "结果未知",
+      "running": "运行中",
+      "creating": "创建中",
+      "failed": "失败",
+      "released": "已释放"
+    },
+    "row": {
+      "meta": "{{actor}}，{{when}}",
+      "system": "系统",
+      "counts": "计入预算",
+      "unknownOutcome": "服务商未确认该{{server}}。请检查其控制台，可能仍在计费。"
+    },
+    "servers": {
+      "title": "{{Servers}}",
+      "emptyTitle": "暂无{{servers}}",
+      "emptyBody": "添加{{server}}后，它会连同价格和预算影响显示在这里。",
+      "more": "加载更多"
+    },
+    "activity": {
+      "title": "活动",
+      "empty": "尚无活动。",
+      "unknown": "未知"
+    },
+    "conn": {
+      "notConnected": "未连接",
+      "invalid": "凭据无效",
+      "ok": "已连接",
+      "unknown": "尚未验证"
+    },
+    "menu": {
+      "label": "服务商操作",
+      "rotate": "轮换凭据",
+      "update": "更新插件",
+      "disconnect": "断开连接",
+      "uninstall": "卸载插件"
+    },
+    "header": {
+      "label": "{{name}}概览",
+      "version": "v{{v}}",
+      "signed": "已签名",
+      "update": "有可用更新",
+      "docs": "文档",
+      "console": "控制台"
+    },
+    "credential": {
+      "stored": "凭据于{{when}}验证",
+      "none": "连接凭据后才能添加{{server}}。",
+      "never": "从未"
+    },
+    "readOnly": "你的角色对此操作为只读。",
+    "add": "添加{{server}}",
+    "connect": "连接",
+    "unavailable": {
+      "title": "中心不可用",
+      "body": "此服务器上没有该服务商的中心数据。请检查连接后重试。",
+      "back": "返回中心"
+    },
+    "index": {
+      "title": "服务商中心",
+      "spend": "{{price}}/小时",
+      "noSpend": "无支出",
+      "open": "打开"
+    },
+    "budgetCard": {
+      "label": "支出预算",
+      "title": "支出预算",
+      "edit": "编辑支出预算",
+      "state": {
+        "ok": "在限额内",
+        "warning": "接近限额",
+        "blocked": "已锁定",
+        "none": "无预算"
+      },
+      "counted_one": "已计入 {{count}} 台服务器",
+      "counted_other": "已计入 {{count}} 台服务器",
+      "unknown_one": "({{count}} 台结果未知)",
+      "unknown_other": "({{count}} 台结果未知)",
+      "bar": "预算已使用 {{used}}%",
+      "usage": "{{limit}} 中已用 {{used}},达到 {{warn}}% 时提醒",
+      "none": "此提供商未设置限额,服务器不受限制。",
+      "scope": "范围",
+      "scopeId": "团队或用户 ID",
+      "scopes": {
+        "instance": "实例",
+        "team": "团队",
+        "user": "用户"
+      },
+      "limit": "每月限额",
+      "currency": "币种",
+      "save": "保存限额",
+      "saving": "保存中",
+      "saved": "预算已保存。",
+      "viewerReason": "只有管理员可以更改预算。",
+      "errors": {
+        "amount": "请输入正数金额。",
+        "currency": "请使用 3 位币种代码。",
+        "scopeId": "请输入团队或用户 ID。"
+      },
+      "appliesTo": "适用于",
+      "targets": {
+        "provider": "此提供商",
+        "all": "所有提供商"
+      },
+      "enforcement": "达到上限时",
+      "enforcements": {
+        "lock": "锁定新服务器",
+        "warn": "仅警告"
+      },
+      "shown": "当前显示：{{budget}}",
+      "blocking": "正在阻止新服务器：{{budgets}}"
+    },
+    "guidance": {
+      "estimate": "预计 {{hourly}}/小时,约每月 {{monthly}}",
+      "headroom": "预算余量:剩余 {{remaining}}",
+      "exceeds": "此规格将超出预算(剩余 {{remaining}})。请选择更小的规格或提高限额。",
+      "warnOver": "此规格将超出预算(剩余 {{remaining}})。该预算仅发出警告,您仍可创建。",
+      "refusedTitle": "支出预算拒绝了此服务器",
+      "openBudget": "打开提供商预算",
+      "otherScope": "此规格超出了一项不计入您服务器的预算（剩余 {{remaining}}），因此仍可创建。"
+    }
   }
 }

@@ -235,7 +235,8 @@
       "nav-hubs-cloudflare-activity": "Abre esta pestaña del hub de Cloudflare.",
       "nav-hubs-cloudflare-registrar": "Abre esta pestaña del hub de Cloudflare.",
       "settings-trusted-cas": "Administre los certificados de CA raíz en los que confía este servidor.",
-      "settings-own-certificates": "Sube tus certificados comodín o de CA interna."
+      "settings-own-certificates": "Sube tus certificados comodín o de CA interna.",
+      "action-account-recovery": "Revisa y arregla tus vías de vuelta si alguna vez te quedas fuera."
     },
     "logs": "Registros",
     "deploys": "Despliegues",
@@ -400,5 +401,20 @@
     "copyUrl": "Copiar la URL de {{name}}",
     "classic": "Abrir {{name}} en Classic",
     "copied": "URL copiada."
+  },
+  "cloud": {
+    "keywords": "nube proveedor cloud hetzner digitalocean vultr linode aws oracle alibaba tencent",
+    "connect": "Conectar un proveedor de nube",
+    "addServer": "Añadir servidor",
+    "addServerKeywords": "nuevo nodo crear vps",
+    "budget": "Presupuesto de gasto",
+    "budgetKeywords": "coste límite dinero gasto",
+    "installPlugin": "Instalar un plugin",
+    "pluginKeywords": "marketplace extensión añadir",
+    "pluginLocked": "Activa Plugins en las funciones beta",
+    "builtin": "Proveedor de nube",
+    "installed": "Plugin de proveedor de nube, instalado",
+    "installable": "Plugin de proveedor de nube, instalar desde el marketplace",
+    "providerKeywords": "nube proveedor cloud servidor vps"
   }
 }

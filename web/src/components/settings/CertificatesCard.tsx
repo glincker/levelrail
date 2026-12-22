@@ -18,6 +18,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useCertificates } from '@/queries/certificates'
 import type { CertificateStatus } from '@/queries/certificates'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // certStatusMeta maps internal/api/certificates.go's three Status
 // values to a Badge variant and label. No fourth "renewal failed" state:
@@ -53,7 +54,11 @@ function CertificateRow({ cert }: { cert: CertificateStatus }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 py-2 text-sm">
       <div className="min-w-0">
-        <p className="truncate font-medium text-foreground">{cert.domain}</p>
+        <TruncatedText
+          as="p"
+          text={cert.domain}
+          className="truncate font-medium text-foreground"
+        />
         <p className="text-xs text-muted-foreground">
           {cert.status === 'expired' ? 'Expired' : 'Expires'}{' '}
           {notAfter.toLocaleDateString()}

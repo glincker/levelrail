@@ -44,6 +44,7 @@ import {
   teamListQueryOptions,
   teamMembersQueryOptions,
 } from '../../queries/teams'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const MAX_KB = Math.round(ACCOUNT_AVATAR_MAX_BYTES / 1024)
 
@@ -207,14 +208,22 @@ export function AvatarPickerDialog({
               aria-label={t('accountPage.photo.upload')}
               icon={<UploadGlassIcon aria-hidden="true" />}
             >
-              <span className="truncate">{t('avatarPicker.upload')}</span>
+              <TruncatedText
+                as="span"
+                text={t('avatarPicker.upload')}
+                className="truncate"
+              />
             </TabsTrigger>
             <TabsTrigger
               value="gravatar"
               aria-label={t('avatarPicker.gravatar')}
               icon={<BrandIcon name="gravatar" className="size-4" />}
             >
-              <span className="truncate">{t('avatarPicker.gravatar')}</span>
+              <TruncatedText
+                as="span"
+                text={t('avatarPicker.gravatar')}
+                className="truncate"
+              />
             </TabsTrigger>
             {urlSupported ? (
               <TabsTrigger
@@ -222,7 +231,11 @@ export function AvatarPickerDialog({
                 aria-label={t('imageUpload.fromUrl')}
                 icon={<LinkGlassIcon aria-hidden="true" />}
               >
-                <span className="truncate">{t('avatarPicker.url')}</span>
+                <TruncatedText
+                  as="span"
+                  text={t('avatarPicker.url')}
+                  className="truncate"
+                />
               </TabsTrigger>
             ) : null}
             <TabsTrigger
@@ -230,7 +243,11 @@ export function AvatarPickerDialog({
               aria-label={t('avatarPicker.generated')}
               icon={<SparklesGlassIcon aria-hidden="true" />}
             >
-              <span className="truncate">{t('avatarPicker.style')}</span>
+              <TruncatedText
+                as="span"
+                text={t('avatarPicker.style')}
+                className="truncate"
+              />
             </TabsTrigger>
           </TabsList>
           <TabsContent value="upload" className={cn(bodyCls, 'pt-3')}>

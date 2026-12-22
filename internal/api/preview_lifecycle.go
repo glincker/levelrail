@@ -2,6 +2,9 @@ package api
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/base64"
+	"errors"
 	"fmt"
 	"log/slog"
 	"os"
@@ -26,6 +29,8 @@ const (
 
 	previewGateSecretPrefix = "preview-gate/"
 	previewGateSecretKey    = "password"
+	// previewGateGeneratedKey holds "1" while the password is the generated one, "0" once an operator sets their own.
+	previewGateGeneratedKey = "generated"
 )
 
 // previewResourceLimits is the memory and cpu ceiling for an app's previews:
@@ -239,23 +244,26 @@ func (rt *Router) removePreviewDNS(ctx context.Context, preview store.PreviewEnv
 // secureReachablePreview applies the exposure policy to a deployed preview
 // domain: hidden from search engines unless the app allows indexing, and
 // behind basic auth when the app's gate is on.
-func (rt *Router) secureReachablePreview(ctx context.Context, appName, domain string, s store.PreviewAppSettings) (notes []string) {
+func (rt *Router) secureReachablePreview(ctx context.Context, appName, domain string, s store.PreviewAppSettings) (notes []string, err error) {
 	if domain == "" {
-		return nil
+		return nil, nil
 	}
 	if err := rt.domainSearchVisibility.SetDomainHidden(ctx, domain, !s.AllowIndexing); err != nil {
 		rt.logger.Error("api: preview search visibility failed", slog.String("error", err.Error()), slog.String("domain", domain))
 		notes = append(notes, "could not hide the preview from search engines")
 	}
 	if !s.GateBasicAuth {
-		return notes
+		return notes, nil
 	}
-	if err := rt.gatePreviewDomain(ctx, appName, domain, s); err != nil {
-		rt.logger.Error("api: preview basic auth gate failed", slog.String("error", err.Error()), slog.String("domain", domain))
-		notes = append(notes, "the basic auth gate could not be applied")
+	if gateErr := rt.gatePreviewDomain(ctx, appName, domain, s); gateErr != nil {
+		rt.logger.Error("api: preview basic auth gate failed", slog.String("error", gateErr.Error()), slog.String("domain", domain))
+		// Fail closed: an ungated preview must never stay reachable.
+		return notes, errPreviewGateNotApplied
 	}
-	return notes
+	return notes, nil
 }
+
+var errPreviewGateNotApplied = errors.New("preview gate could not be applied")
 
 func (rt *Router) gatePreviewDomain(ctx context.Context, appName, domain string, s store.PreviewAppSettings) error {
 	if rt.secrets == nil || rt.domainBasicAuthSecrets == nil || rt.domainBasicAuth == nil {
@@ -264,18 +272,134 @@ func (rt *Router) gatePreviewDomain(ctx context.Context, appName, domain string,
 	if s.GateUsername == "" {
 		return fmt.Errorf("no gate username is set for %q", appName)
 	}
-	password, err := rt.secrets.Resolve(ctx, previewGateSecretPrefix+appName, previewGateSecretKey)
-	if err != nil || password == "" {
-		return fmt.Errorf("no gate password is set for %q", appName)
+	// Held across read and copy, so a concurrent set or rotate cannot be overwritten with the old password.
+	defer store.LockPreviewGate()()
+	password, err := rt.ensurePreviewGatePasswordLocked(ctx, appName)
+	if err != nil {
+		return err
 	}
-	key := store.DomainBasicAuthSecretsKey(domain)
-	if err := rt.domainBasicAuthSecrets.SetValue(ctx, key, store.DomainBasicAuthPasswordEnvKey, password); err != nil {
+	_, gated, err := rt.domainBasicAuth.GetDomainBasicAuth(ctx, domain)
+	if err != nil {
+		return fmt.Errorf("read gate: %w", err)
+	}
+	if gated {
+		managed, exists, err := rt.previewGateCopyLocked(ctx, domain, password)
+		if err != nil {
+			return fmt.Errorf("read gate password: %w", err)
+		}
+		// The host already sits behind a password of its own, which a redeploy never replaces.
+		if exists && !managed {
+			return nil
+		}
+	}
+	if err := rt.writePreviewGateCopyLocked(ctx, domain, password); err != nil {
 		return fmt.Errorf("store gate password: %w", err)
 	}
 	if err := rt.domainBasicAuth.SetDomainBasicAuth(ctx, domain, s.GateUsername); err != nil {
 		return fmt.Errorf("enable gate: %w", err)
 	}
 	return nil
+}
+
+// ensurePreviewGatePassword returns the app's gate password, generating and
+// storing a random one the first time none exists so the default gate works
+// without setup. It never logs or returns the value anywhere but to its caller.
+func (rt *Router) ensurePreviewGatePassword(ctx context.Context, appName string) (string, error) {
+	defer store.LockPreviewGate()()
+	return rt.ensurePreviewGatePasswordLocked(ctx, appName)
+}
+
+func (rt *Router) ensurePreviewGatePasswordLocked(ctx context.Context, appName string) (string, error) {
+	service := previewGateSecretPrefix + appName
+	exists, err := rt.secrets.Exists(ctx, service, previewGateSecretKey)
+	if err != nil {
+		return "", fmt.Errorf("check gate password for %q: %w", appName, err)
+	}
+	if exists {
+		password, err := rt.secrets.Resolve(ctx, service, previewGateSecretKey)
+		if err != nil || password == "" {
+			return "", fmt.Errorf("no gate password is set for %q", appName)
+		}
+		// A password without a marker is never revealed, so a half finished write cannot hide it forever.
+		if marked, merr := rt.secrets.Exists(ctx, service, previewGateGeneratedKey); merr == nil && !marked {
+			if err := rt.secrets.SetValueGuarded(ctx, service, previewGateGeneratedKey, "0", true); err != nil {
+				return "", fmt.Errorf("repair gate password marker: %w", err)
+			}
+		}
+		return password, nil
+	}
+	password, err := randomPreviewGatePassword()
+	if err != nil {
+		return "", fmt.Errorf("generate gate password: %w", err)
+	}
+	// Marker first: a crash between the two writes leaves a marker with no password, which the next call regenerates.
+	if err := rt.secrets.SetValueGuarded(ctx, service, previewGateGeneratedKey, "1", true); err != nil {
+		return "", fmt.Errorf("mark generated gate password: %w", err)
+	}
+	if err := rt.secrets.SetValueGuarded(ctx, service, previewGateSecretKey, password, true); err != nil {
+		return "", fmt.Errorf("store generated gate password: %w", err)
+	}
+	return password, nil
+}
+
+// setOperatorPreviewGatePassword stores an operator's own password, never revealable,
+// and pushes it to every host the preview gate manages for the app.
+func (rt *Router) setOperatorPreviewGatePassword(ctx context.Context, appName, password string) (gateResync, error) {
+	res, err := rt.storeOperatorPreviewGatePassword(ctx, appName, password)
+	rt.applyAccessChange(ctx, res.updated...)
+	return res, previewResyncErr(res, err)
+}
+
+// resyncPreviewGateUsername pushes a changed gate username to the managed hosts.
+func (rt *Router) resyncPreviewGateUsername(ctx context.Context, appName string) (gateResync, error) {
+	res, err := func() (gateResync, error) {
+		defer store.LockPreviewGate()()
+		password, err := rt.currentPreviewGatePasswordLocked(ctx, appName)
+		if err != nil || password == "" {
+			return gateResync{}, err
+		}
+		return rt.resyncGatedPreviewsLocked(ctx, appName, password, password)
+	}()
+	rt.applyAccessChange(ctx, res.updated...)
+	return res, previewResyncErr(res, err)
+}
+
+func previewResyncErr(res gateResync, err error) error {
+	if err == nil && len(res.failed) > 0 {
+		return fmt.Errorf("%w: %s", errPreviewGateNotResynced, strings.Join(res.failed, ", "))
+	}
+	return err
+}
+
+var errPreviewGateNotResynced = errors.New("policy saved, but these previews were not updated, save it again")
+
+func (rt *Router) storeOperatorPreviewGatePassword(ctx context.Context, appName, password string) (gateResync, error) {
+	defer store.LockPreviewGate()()
+	service := previewGateSecretPrefix + appName
+	old, err := rt.currentPreviewGatePasswordLocked(ctx, appName)
+	if err != nil {
+		return gateResync{}, err
+	}
+	if err := rt.markPreviewGateCopiesLocked(ctx, appName, old); err != nil {
+		return gateResync{}, err
+	}
+	// Marker first so a crash in between never leaves an operator password marked as generated.
+	if err := rt.secrets.SetValueGuarded(ctx, service, previewGateGeneratedKey, "0", true); err != nil {
+		return gateResync{}, fmt.Errorf("clear generated gate marker: %w", err)
+	}
+	if err := rt.secrets.SetValueGuarded(ctx, service, previewGateSecretKey, password, true); err != nil {
+		return gateResync{}, fmt.Errorf("save gate password: %w", err)
+	}
+	return rt.resyncGatedPreviewsLocked(ctx, appName, old, password)
+}
+
+// randomPreviewGatePassword is 32 random bytes as 43 URL safe characters.
+func randomPreviewGatePassword() (string, error) {
+	b := make([]byte, 32)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
+	}
+	return base64.RawURLEncoding.EncodeToString(b), nil
 }
 
 // sleepIdlePreview enables sleep-when-idle on every service of a preview.

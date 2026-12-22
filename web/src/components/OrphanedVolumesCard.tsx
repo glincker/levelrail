@@ -19,6 +19,7 @@ import {
   useCleanupOrphanedVolumes,
   useOrphanedVolumes,
 } from '../queries/orphanedVolumes'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // OrphanedVolumesCard is the System Prune page's companion for a gap
 // POST /system/prune deliberately never closes: a named Docker volume
@@ -85,9 +86,11 @@ export function OrphanedVolumesCard() {
                   toggle(v.name)
                 }}
               />
-              <span className="truncate font-mono text-sm text-foreground">
-                {v.name}
-              </span>
+              <TruncatedText
+                as="span"
+                text={v.name}
+                className="truncate font-mono text-sm text-foreground"
+              />
             </span>
             <span className="shrink-0 text-xs text-muted-foreground">
               {formatBytes(v.size_bytes)}

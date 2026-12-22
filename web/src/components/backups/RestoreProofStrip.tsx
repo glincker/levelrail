@@ -16,6 +16,7 @@ import {
 } from '../../queries/backupProtection'
 import type { CoverageRow } from '../../types/backupCoverage'
 import { rowLabel } from './coverageHelpers'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function toApps(rows: CoverageRow[]): RestoreProofApp[] {
   return rows
@@ -117,7 +118,11 @@ export function RestoreProofStrip({
         </p>
       </div>
       <div className="flex min-w-0 items-center gap-2 text-sm">
-        <span className="truncate font-medium">{worst.app}</span>
+        <TruncatedText
+          as="span"
+          text={worst.app}
+          className="truncate font-medium"
+        />
         <Badge variant={worst.state === 'failed' ? 'destructive' : 'warning'}>
           {chip}
         </Badge>

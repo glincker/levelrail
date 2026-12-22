@@ -9,6 +9,7 @@ import {
   useApplyControlPlaneFix,
   type CPHealthGuard,
 } from '../../queries/controlPlaneHealth'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export function ReconcileGuardCard({ guard }: { guard: CPHealthGuard }) {
   const { t } = useTranslation('settings')
@@ -44,9 +45,11 @@ export function ReconcileGuardCard({ guard }: { guard: CPHealthGuard }) {
               <div className="min-w-0">
                 <span className="font-medium">{b.name}</span>
                 {b.last_error ? (
-                  <p className="truncate text-xs text-muted-foreground">
-                    {b.last_error}
-                  </p>
+                  <TruncatedText
+                    as="p"
+                    text={b.last_error}
+                    className="truncate text-xs text-muted-foreground"
+                  />
                 ) : null}
               </div>
               <div className="flex items-center gap-2 text-xs text-muted-foreground tabular-nums">

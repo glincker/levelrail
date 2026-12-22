@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { SetupGuideStep, SetupGuideState } from '../../lib/setupGuide'
 import { isOpen } from '../../lib/setupGuide'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const STATE_ICON: Record<SetupGuideState, ReactNode> = {
   todo: <CircleDashedGlassIcon className="size-6 text-muted-foreground" />,
@@ -67,9 +68,11 @@ export function StepCard({
         <span aria-hidden="true" className="shrink-0">
           {STATE_ICON[step.state]}
         </span>
-        <h3 className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
-          {t(`steps.${step.id}.title`)}
-        </h3>
+        <TruncatedText
+          as="h3"
+          text={t(`steps.${step.id}.title`)}
+          className="min-w-0 flex-1 truncate text-sm font-medium text-foreground"
+        />
         {step.reason ? (
           <span className="text-xs text-muted-foreground">
             {t(`reason.${step.reason}`)}

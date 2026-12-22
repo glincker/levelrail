@@ -1,6 +1,7 @@
-import { LoaderGlassIcon, SparklesGlassIcon } from '@thesvg/ui-react'
+import { SparklesGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import type { DetectFrameworkResult } from '../queries/buildDetect'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 // DetectionStatus is the inline "Detected: Next.js" (or "nothing
 // detected") indicator GitBuildSourceFields shows next to the build-pack
@@ -17,10 +18,7 @@ export function DetectionStatus({
   if (pending) {
     return (
       <span className="flex items-center gap-1 text-xs text-muted-foreground">
-        <LoaderGlassIcon
-          className="size-5 animate-spin motion-reduce:animate-none"
-          aria-hidden="true"
-        />
+        <LevelrailLoader size="row" decorative />
         Detecting...
       </span>
     )

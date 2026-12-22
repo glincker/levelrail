@@ -109,6 +109,7 @@ import {
 import { CanvasRunPills } from '../canvasShell/CanvasRunPills'
 import { CanvasReviewDialog } from './CanvasReviewDialog'
 import { AddAppDialog, AddDatabaseDialog } from './CanvasForms'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 let opCounter = 0
 const nextId = () => `op-${++opCounter}`
@@ -554,9 +555,11 @@ export function CanvasPage({
           <div className="min-w-0 flex-1">
             <Breadcrumbs projectId={projectId} />
             <div className="flex min-w-0 items-center gap-2">
-              <h1 className="truncate text-lg font-semibold text-foreground">
-                {project.name}
-              </h1>
+              <TruncatedText
+                as="h1"
+                text={project.name}
+                className="truncate text-lg font-semibold text-foreground"
+              />
               <Badge variant="info">{t('beta')}</Badge>
             </div>
           </div>

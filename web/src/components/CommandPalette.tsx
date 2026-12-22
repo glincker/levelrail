@@ -48,6 +48,8 @@ import { pinEntryFor } from '@/lib/paletteBubbleLayout'
 import { usePaletteBubbleLayout } from '../hooks/usePaletteBubbleLayout'
 import { usePaletteLanguage } from '../hooks/usePaletteLanguage'
 import { SaveSearchButton, SaveSearchForm } from './paletteSaveSearch'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 // Below this width the preview pane drops out and the list is the only column.
 const PREVIEW_QUERY = '(min-width: 768px)'
@@ -105,7 +107,7 @@ export function CommandPalette({
   const ps = usePaletteSearch(open)
   const navigate = useNavigate()
   const layout = usePaletteBubbleLayout()
-  const coreItems = usePaletteBaseItems(onShowShortcuts)
+  const coreItems = usePaletteBaseItems(onShowShortcuts, ps.text.trim() !== '')
   const openLanguageStep = React.useCallback(() => {
     setStep('language')
     setPanelForced(true)
@@ -423,7 +425,7 @@ export function CommandPalette({
             <div className="flex flex-wrap items-center gap-3">
               <div
                 data-slot="command-palette-field"
-                className="banner-edge palette-pill relative flex min-w-0 flex-1 basis-56 items-center gap-3 rounded-full px-5 transition-shadow focus-within:ring-2 focus-within:ring-ring motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-3 motion-safe:duration-200"
+                className="menu-surface relative flex min-w-0 flex-1 basis-56 items-center gap-3 rounded-full px-5 transition-shadow focus-within:ring-2 focus-within:ring-ring motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-3 motion-safe:duration-200"
               >
                 {canDrag ? (
                   <button
@@ -486,11 +488,9 @@ export function CommandPalette({
                   className="h-14 min-w-32 flex-1 border-0 bg-transparent p-0 shadow-none text-base text-foreground outline-none placeholder:text-muted-foreground"
                 />
                 {searching && ps.search.isFetching ? (
-                  <span
-                    role="status"
-                    aria-label={t('loading')}
-                    className="size-4 shrink-0 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-foreground motion-reduce:animate-none"
-                  />
+                  <span role="status" aria-label={t('loading')}>
+                    <LevelrailLoader size="inline" decorative />
+                  </span>
                 ) : null}
                 {ps.text !== '' ? (
                   <button
@@ -567,7 +567,7 @@ export function CommandPalette({
                 if (!panelOpen) setExited(true)
               }}
               className={cn(
-                'banner-edge absolute inset-x-0 top-full z-10 mt-2 flex max-h-(--pal-maxh,calc(100dvh-12rem)) min-h-0 flex-col overflow-hidden rounded-3xl group-data-[dragging=true]/popup:invisible group-data-[flip=up]/popup:top-auto group-data-[flip=up]/popup:bottom-full group-data-[flip=up]/popup:mt-0 group-data-[flip=up]/popup:mb-2 motion-safe:duration-200 motion-safe:ease-out motion-safe:fill-mode-forwards palette-panel',
+                'absolute inset-x-0 top-full z-10 mt-2 flex max-h-(--pal-maxh,calc(100dvh-12rem)) min-h-0 flex-col overflow-hidden rounded-3xl group-data-[dragging=true]/popup:invisible group-data-[flip=up]/popup:top-auto group-data-[flip=up]/popup:bottom-full group-data-[flip=up]/popup:mt-0 group-data-[flip=up]/popup:mb-2 motion-safe:duration-200 motion-safe:ease-out motion-safe:fill-mode-forwards menu-surface',
                 panelOpen
                   ? 'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-2 group-data-[flip=up]/popup:motion-safe:slide-in-from-bottom-2'
                   : 'motion-safe:animate-out motion-safe:fade-out-0 motion-safe:slide-out-to-top-2 group-data-[flip=up]/popup:motion-safe:slide-out-to-bottom-2',
@@ -579,9 +579,11 @@ export function CommandPalette({
                   className="flex items-center gap-2 border-b border-border bg-muted/50 px-3 py-2"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium">
-                      {t('confirm.title', { action: pending.label })}
-                    </p>
+                    <TruncatedText
+                      as="p"
+                      text={t('confirm.title', { action: pending.label })}
+                      className="truncate font-medium"
+                    />
                     <p className="text-xs text-muted-foreground">
                       {t('confirm.description')}
                     </p>

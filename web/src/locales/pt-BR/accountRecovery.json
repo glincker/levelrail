@@ -1,0 +1,82 @@
+{
+  "title": "Recuperação da conta",
+  "description": "Formas de voltar se você perder a senha ou o segundo fator. Os códigos vão para {{email}}.",
+  "noEmail": "sem endereço cadastrado",
+  "keywords": "recuperação bloqueado e-mail otp código backup admin redefinir esqueci acesso",
+  "listLabel": "Caminhos de recuperação",
+  "level": {
+    "safe": "Seguro",
+    "at_risk": "Em risco",
+    "exposed": "Exposto"
+  },
+  "state": {
+    "ok": "Pronto",
+    "missing": "Faltando",
+    "warn": "Verificar"
+  },
+  "verifiedAt": "Última verificação de entrega {{at}}",
+  "path": {
+    "email_delivery": {
+      "title": "Entrega de e-mail",
+      "ok": "Um e-mail de teste chegou, então os códigos chegarão até você.",
+      "missing": "Nenhum provedor de e-mail configurado, nenhum código chega até você.",
+      "warn": "O e-mail está configurado, mas a entrega nunca foi confirmada."
+    },
+    "account_email_verified": {
+      "title": "Seu e-mail",
+      "ok": "Seu endereço está cadastrado e confirmado.",
+      "missing": "Sua conta não tem endereço de e-mail.",
+      "warn": "Seu endereço ainda não foi confirmado."
+    },
+    "login_code_enabled": {
+      "title": "Login por código de e-mail",
+      "ok": "Você pode entrar com um código de uso único por e-mail.",
+      "missing": "O login por código de e-mail está desligado.",
+      "warn": "Precisa de uma entrega de e-mail funcionando."
+    },
+    "mfa_recovery_codes": {
+      "title": "Códigos de recuperação",
+      "ok": "Você tem códigos de recuperação não usados do segundo fator.",
+      "missing": "Você não tem códigos de recuperação do segundo fator.",
+      "warn": "Restam poucos códigos de recuperação."
+    },
+    "second_admin": {
+      "title": "Um segundo administrador",
+      "ok": "Outro administrador pode devolver seu acesso.",
+      "missing": "Você é o único administrador.",
+      "warn": "O outro administrador também não consegue entrar."
+    },
+    "host_recovery_documented": {
+      "title": "Acesso ao servidor",
+      "ok": "O dono do servidor pode redefinir o acesso pelo host.",
+      "missing": "Ninguém confirmou o acesso ao host deste servidor.",
+      "warn": "O acesso ao host não está confirmado."
+    }
+  },
+  "fix": {
+    "send_test_email": "Enviar e-mail de teste",
+    "setup_email": "Configurar e-mail",
+    "add_account_email": "Adicionar e-mail",
+    "regenerate_recovery_codes": "Gerar novos códigos",
+    "enable_login_code": "Ativar",
+    "invite_second_admin": "Convidar admin"
+  },
+  "testEmail": {
+    "notConfigured": "O e-mail ainda não está configurado. Configure primeiro.",
+    "noAccountEmail": "Sua conta não tem e-mail. Adicione um primeiro.",
+    "sent": "E-mail de teste enviado para {{to}} via {{provider}} em {{at}}.",
+    "stepUp": "Confirme que é você antes de enviar um e-mail de teste."
+  },
+  "locked": {
+    "title": "Se você ficar trancado para fora",
+    "body": "Execute isto no próprio servidor, como dono do servidor."
+  },
+  "banner": {
+    "at_risk": "Você pode ficar trancado para fora: falta um passo de recuperação.",
+    "exposed": "Você não tem como voltar se perder a senha.",
+    "fix": "Corrigir agora"
+  },
+  "palette": {
+    "label": "Recuperação da conta"
+  }
+}

@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { EngineMark } from '../EngineMark'
 import { AppLogo } from '../apps/AppMetaChips'
 import type { OwnerMarks } from './useOwnerMarks'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export function StorageOwner({
   app,
@@ -33,7 +34,7 @@ export function StorageOwner({
   return (
     <span className="flex min-w-0 items-center gap-1.5">
       <AppLogo image={marks.images.get(app) ?? ''} />
-      <span className="truncate">{app}</span>
+      <TruncatedText as="span" text={app} className="truncate" />
     </span>
   )
 }

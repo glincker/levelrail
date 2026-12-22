@@ -6,6 +6,7 @@ import { formatAge } from '../../lib/format'
 import type { InboxEntry } from '../../lib/inboxEntries'
 import { fetchDeployAttemptsCoalesced } from '../../queries/deployAttemptsBatch'
 import { entryApp, isFiringAlert } from './alertScope'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const CAUSE_STALE_MS = 60_000
 
@@ -27,12 +28,14 @@ export function AlertCauseLine({ entry }: Readonly<{ entry: InboxEntry }>) {
   return (
     <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
       <RocketIcon className="size-3.5 shrink-0" aria-hidden="true" />
-      <span className="min-w-0 truncate">
-        {t('page.row.causeAfterDeploy', {
+      <TruncatedText
+        as="span"
+        text={t('page.row.causeAfterDeploy', {
           ref: cause.ref,
           age: formatAge(cause.finishedAt),
         })}
-      </span>
+        className="min-w-0 truncate"
+      />
     </p>
   )
 }

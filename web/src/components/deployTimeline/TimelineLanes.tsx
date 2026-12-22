@@ -26,6 +26,7 @@ import {
   ClusterCollapse,
   type ActiveHandler,
 } from './TimelineMarkers'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const ROW_HEIGHT = 40
 const OVERSCAN = 8
@@ -253,10 +254,16 @@ function LaneRow({
           />
         ) : null}
         <div className="min-w-0">
-          <div className="truncate text-sm font-medium">{lane.app}</div>
-          <div className="truncate text-xs text-muted-foreground">
-            {project || t('chart.unknownProject')}
-          </div>
+          <TruncatedText
+            as="div"
+            text={lane.app}
+            className="truncate text-sm font-medium"
+          />
+          <TruncatedText
+            as="div"
+            text={project || t('chart.unknownProject')}
+            className="truncate text-xs text-muted-foreground"
+          />
         </div>
       </div>
       <div

@@ -16,6 +16,7 @@ import {
   useRestoreRecentlyDeleted,
 } from '../../queries/recentlyDeleted'
 import { formatDate } from '@/lib/formatDate'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Inline rows stay capped so a long list never lengthens the page; Show all opens a dialog.
 const SHOWN = 4
@@ -35,10 +36,8 @@ export function RecentlyDeletedCard() {
       className="flex flex-wrap items-center justify-between gap-2 py-2"
     >
       <div className="min-w-0">
-        <p
-          className="truncate text-sm font-medium text-foreground"
-          title={entry.name}
-        >
+        <p className="truncate text-sm font-medium text-foreground">
+          <ClipReveal text={entry.name} />
           {entry.name}
         </p>
         <p className="text-xs text-muted-foreground">

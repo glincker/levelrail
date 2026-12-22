@@ -36,6 +36,7 @@ func parityWave3Verbs() map[string]map[string]extraVerb {
 			"dockerhub-tags":   {pv: pathVerb{mGet, "/api/v1/dockerhub/repositories/%s/%s/tags", "<namespace> <repo>", 2, "tags of a Docker Hub repository", false}, params: true},
 		},
 		"nodes": {
+			"provider-hub":   {pv: pathVerb{mGet, "/api/v1/node-providers/%s/hub", "<provider>", 1, "one summary of a provider: plugin, credential state, servers, spend and activity", false}, params: true},
 			"provider-spend": {pv: pathVerb{mGet, "/api/v1/node-providers/%s/spend", "<provider>", 1, "what a node provider has billed this month", false}, params: true},
 		},
 		"settings": {

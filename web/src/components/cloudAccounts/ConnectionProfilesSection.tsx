@@ -30,6 +30,7 @@ import type {
   ConnectionProfile,
   ProfileImportResult,
 } from '../../types/connectionProfiles'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const PROVIDERS = ['ssh', 'hostinger', 'oracle', 'aws'] as const
 const SEALED_MARK = '-----BEGIN AGE'
@@ -402,9 +403,11 @@ function TrustedList() {
               className="flex flex-wrap items-center gap-x-3 px-3 py-1.5"
             >
               <span className="font-mono text-xs">{r.keyId}</span>
-              <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
-                {r.label}
-              </span>
+              <TruncatedText
+                as="span"
+                text={r.label}
+                className="min-w-0 flex-1 truncate text-xs text-muted-foreground"
+              />
               <Button
                 variant="outline"
                 size="sm"
@@ -531,9 +534,11 @@ export function ConnectionProfilesSection() {
               key={p.id}
               className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2"
             >
-              <span className="min-w-0 flex-1 truncate text-sm font-medium">
-                {p.name}
-              </span>
+              <TruncatedText
+                as="span"
+                text={p.name}
+                className="min-w-0 flex-1 truncate text-sm font-medium"
+              />
               <span className="text-xs text-muted-foreground">
                 {t(`providers.${p.provider}`, { defaultValue: p.provider })}
               </span>

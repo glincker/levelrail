@@ -1,6 +1,7 @@
 import { FolderGlassIcon } from '@thesvg/ui-react'
 import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import type { ProjectGroup } from '../../queries/projectGroups'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const MAX_FOLDERS = 4
 
@@ -21,7 +22,7 @@ export function ProjectGroupFolders({ groups }: { groups: ProjectGroup[] }) {
           className="inline-flex max-w-full items-center gap-1 rounded-md bg-muted/60 px-1.5 py-0.5 text-xs text-muted-foreground"
         >
           <FolderGlassIcon aria-hidden="true" className="size-3.5 shrink-0" />
-          <span className="truncate">{g.name}</span>
+          <TruncatedText as="span" text={g.name} className="truncate" />
           <span>{g.members.length}</span>
         </li>
       ))}

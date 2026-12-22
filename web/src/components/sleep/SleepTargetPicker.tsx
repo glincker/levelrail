@@ -10,6 +10,7 @@ import { useDatabases } from '../../queries/databases'
 import { useProjectListOptional } from '../../queries/projects'
 import { useApiMutation } from '../../queries/useApiMutation'
 import { ENABLE_IDLE_MINUTES } from './sleepPresets'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const toggle = (list: string[], name: string) =>
   list.includes(name) ? list.filter((n) => n !== name) : [...list, name]
@@ -173,7 +174,8 @@ export function SleepTargetPicker({
       ) : null}
       {off.length > 0 ? (
         <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <span className="min-w-0 truncate" title={off.join(', ')}>
+          <span className="min-w-0 truncate">
+            <ClipReveal text={off.join(', ')} />
             {t('targets.off', { count: off.length })}
           </span>
           <Button

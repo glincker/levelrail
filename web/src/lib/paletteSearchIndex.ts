@@ -31,6 +31,8 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'action-mail-add': 'mail email new add create mailbox address inbox',
   'action-mail-backup': 'mail email backup now snapshot run',
   'action-mail-webmail': 'mail email webmail open inbox read',
+  'action-account-recovery':
+    'recovery locked out lockout email otp code backup admin reset forgot access',
   'action-mail-queue': 'mail email queue outbox held delivery retry',
   'settings-registry-credentials':
     'container registry docker image images ghcr hub pull credentials runtime',
@@ -120,6 +122,10 @@ export const ITEM_KEYWORDS: Readonly<Record<string, string>> = {
   'settings-platform-cloudflare-dns': 'cloudflare dns token zone provider',
   'settings-platform-route53': 'route 53 route53 aws amazon dns hosted zone',
   'settings-platform-google-cloud-dns': 'google cloud gcp dns service account',
+  'settings-node-providers':
+    'cloud provider providers hetzner digitalocean vultr linode aws scaleway oracle alibaba tencent token credentials server vps hosting plugin connect',
+  'settings-plugins':
+    'plugin plugins extension extensions marketplace install provider cloud scaleway signed trust publisher key',
   'settings-addons': 'addon add-on language pack translation locale',
   'settings-tokens': 'api token key secret pat access',
   'settings-security': 'secret secrets password 2fa mfa auth session',

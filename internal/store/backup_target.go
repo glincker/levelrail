@@ -177,6 +177,9 @@ func (db *DB) DeleteBackupTarget(ctx context.Context, id string) error {
 	if err := deleteServiceSecretsTx(ctx, tx, BackupTargetSecretsKey(id)); err != nil {
 		return err
 	}
+	if err := forgetConnectionRef(ctx, tx, ConnectionRefBackupTarget+id); err != nil {
+		return err
+	}
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("store: delete backup target %q: %w", id, err)
 	}

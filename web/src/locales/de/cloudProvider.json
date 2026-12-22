@@ -378,5 +378,10 @@
     "verifyFail": "Prüfung der Zugangsdaten fehlgeschlagen",
     "noProbe": "Für diesen Kontotyp gibt es keine Zugriffsprüfungen.",
     "check": "Zugriff prüfen"
+  },
+  "fault": {
+    "title": "{{provider}} konnte nicht angezeigt werden.",
+    "copy": "Details kopieren",
+    "copied": "Kopiert"
   }
 }

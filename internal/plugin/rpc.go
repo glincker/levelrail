@@ -39,7 +39,10 @@ type grpcClient struct {
 	notify pluginpb.NotificationChannelServiceClient
 	panel  pluginpb.PanelServiceClient
 	dns    pluginpb.DnsProviderServiceClient
+	cloud  pluginpb.CloudProviderServiceClient
 }
+
+func (g grpcClient) cloudAPI() cloudAPI { return g.cloud }
 
 func (g grpcClient) Describe(ctx context.Context, r *pluginpb.DescribeRequest) (*pluginpb.DescribeResponse, error) {
 	return g.svc.Describe(ctx, r)
@@ -83,12 +86,17 @@ func (g grpcClient) VerifyRecord(ctx context.Context, r *pluginpb.VerifyRecordRe
 
 // dialUnix connects lazily over a unix socket. Message size caps apply in both directions.
 func dialUnix(_ context.Context, socketPath string, maxSend, maxRecv int) (rpcClient, io.Closer, error) {
-	conn, err := grpc.NewClient("unix://"+socketPath,
+	return newGRPCClient("unix://"+socketPath, maxSend, maxRecv)
+}
+
+func newGRPCClient(target string, maxSend, maxRecv int, extra ...grpc.DialOption) (rpcClient, io.Closer, error) {
+	opts := append([]grpc.DialOption{
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithDefaultCallOptions(grpc.MaxCallSendMsgSize(maxSend), grpc.MaxCallRecvMsgSize(maxRecv)),
-	)
+	}, extra...)
+	conn, err := grpc.NewClient(target, opts...)
 	if err != nil {
-		return nil, nil, fmt.Errorf("plugin: dial %s: %w", socketPath, err)
+		return nil, nil, fmt.Errorf("plugin: dial %s: %w", target, err)
 	}
-	return grpcClient{svc: pluginpb.NewPluginServiceClient(conn), notify: pluginpb.NewNotificationChannelServiceClient(conn), panel: pluginpb.NewPanelServiceClient(conn), dns: pluginpb.NewDnsProviderServiceClient(conn)}, conn, nil
+	return grpcClient{svc: pluginpb.NewPluginServiceClient(conn), notify: pluginpb.NewNotificationChannelServiceClient(conn), panel: pluginpb.NewPanelServiceClient(conn), dns: pluginpb.NewDnsProviderServiceClient(conn), cloud: pluginpb.NewCloudProviderServiceClient(conn)}, conn, nil
 }

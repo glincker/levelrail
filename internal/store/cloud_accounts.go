@@ -149,11 +149,25 @@ func (db *DB) MarkCloudAccountVerified(ctx context.Context, id string, at time.T
 
 // DeleteCloudAccount removes the account; its grants cascade, provisions keep their account_id.
 func (db *DB) DeleteCloudAccount(ctx context.Context, id string) error {
-	res, err := db.ExecContext(ctx, `DELETE FROM cloud_accounts WHERE id = ?`, id)
+	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("store: delete cloud account %q: %w", id, err)
 	}
-	return rowsAffectedOrNotFound(res, ErrCloudAccountNotFound, "delete cloud account %q", id)
+	defer func() { _ = tx.Rollback() }()
+	res, err := tx.ExecContext(ctx, `DELETE FROM cloud_accounts WHERE id = ?`, id)
+	if err != nil {
+		return fmt.Errorf("store: delete cloud account %q: %w", id, err)
+	}
+	if err := rowsAffectedOrNotFound(res, ErrCloudAccountNotFound, "delete cloud account %q", id); err != nil {
+		return err
+	}
+	if err := forgetConnectionRef(ctx, tx, ConnectionRefCloudAccount+id); err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("store: delete cloud account %q: %w", id, err)
+	}
+	return nil
 }
 
 func normalizeCloudConfig(c json.RawMessage) (string, error) {

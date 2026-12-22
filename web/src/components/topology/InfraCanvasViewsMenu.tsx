@@ -24,6 +24,7 @@ import {
   type CanvasViewMapMode,
   type CanvasViewUsageMode,
 } from '../../queries/canvasViews'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const NAME_MAX = 48
 const SWITCH_SLOTS = 9
@@ -200,7 +201,10 @@ export function InfraCanvasViewsMenu({
                         setOpen(false)
                       }}
                     >
-                      <span className="truncate">{v.name}</span>
+                      <span className="truncate">
+                        <ClipReveal text={v.name} />
+                        {v.name}
+                      </span>
                       {i < SWITCH_SLOTS ? (
                         <kbd
                           aria-hidden="true"

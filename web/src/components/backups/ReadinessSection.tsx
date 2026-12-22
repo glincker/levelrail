@@ -10,6 +10,7 @@ import type {
   ReadinessResource,
   ReadinessVerdict,
 } from '../../types/backupReadiness'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const COLLAPSED_ROWS = 5
 
@@ -48,9 +49,13 @@ function ReadinessRow({ row }: { row: ReadinessResource }) {
   return (
     <li className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2">
       <VerdictBadge verdict={row.verdict} />
-      <span className="min-w-0 truncate text-sm font-medium">
-        {row.kind === 'volume' ? `${row.app_name ?? ''}/${row.name}` : row.name}
-      </span>
+      <TruncatedText
+        as="span"
+        text={
+          row.kind === 'volume' ? `${row.app_name ?? ''}/${row.name}` : row.name
+        }
+        className="min-w-0 truncate text-sm font-medium"
+      />
       <span className="text-xs text-muted-foreground">
         {t('readiness.lossWindow', {
           window: lossWindow(row.loss_window_seconds),

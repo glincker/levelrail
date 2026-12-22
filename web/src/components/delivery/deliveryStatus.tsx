@@ -1,5 +1,6 @@
 import { TONE } from '@/components/kit/tone'
 import { statusLook } from '../../lib/deliveryStatus'
+import { SpinIcon } from '@/components/ui/levelrail-loader'
 
 // The label is rendered by the caller so the colour is never the only signal.
 export function StatusIcon({
@@ -12,9 +13,10 @@ export function StatusIcon({
   const look = statusLook(status)
   const Icon = look.icon
   return (
-    <Icon
+    <SpinIcon
+      icon={Icon}
       aria-hidden="true"
-      className={`${className} ${TONE[look.tone].text} ${look.spin ? 'animate-spin motion-reduce:animate-none' : ''}`}
+      className={`${className} ${TONE[look.tone].text} ${look.spin ? 'lr-spin' : ''}`}
     />
   )
 }

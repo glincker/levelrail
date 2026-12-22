@@ -1,3 +1,4 @@
+import { normalizeNodeProviders } from '../lib/nodeProviders/normalize'
 import {
   queryOptions,
   useMutation,
@@ -37,7 +38,8 @@ async function fetchNodeProviders(): Promise<NodeProviderResource[]> {
       await readErrorMessage(res, `fetch node providers failed: ${res.status}`),
     )
   }
-  return ((await res.json()) as NodeProviderResource[] | null) ?? []
+  // Catalog rows share the route and carry no provider id, so they drop out here.
+  return normalizeNodeProviders(await res.json())
 }
 
 export function nodeProviderListQueryOptions() {
@@ -47,8 +49,8 @@ export function nodeProviderListQueryOptions() {
   })
 }
 
-export function useNodeProviders() {
-  return useQuery(nodeProviderListQueryOptions())
+export function useNodeProviders(enabled = true) {
+  return useQuery({ ...nodeProviderListQueryOptions(), enabled })
 }
 
 // The fields after token are aws-only: hetzner/digitalocean use token
@@ -142,9 +144,18 @@ export function useTestNodeProvider() {
   })
 }
 
-async function disconnectNodeProvider(provider: string): Promise<void> {
+export interface DisconnectNodeProviderInput {
+  provider: string
+  force?: boolean
+}
+
+async function disconnectNodeProvider({
+  provider,
+  force,
+}: DisconnectNodeProviderInput): Promise<void> {
+  const query = force ? '?force=true' : ''
   const res = await fetch(
-    `/api/v1/node-providers/${encodeURIComponent(provider)}`,
+    `/api/v1/node-providers/${encodeURIComponent(provider)}${query}`,
     { method: 'DELETE' },
   )
   if (!res.ok) {

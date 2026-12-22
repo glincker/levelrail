@@ -33,6 +33,7 @@ import { CertHubBadges, IssuerLogo } from './CertHubBadges'
 import { CertExportDialog } from './CertExportDialog'
 import { HttpsFixCheck } from './HttpsFixCheck'
 import { ServedHostRow } from './ServedCheck'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function when(iso?: string): string {
   if (!iso) return '-'
@@ -306,7 +307,11 @@ export function CertDetailSheet({
             <SheetHeader className="border-b border-border pr-12">
               <SheetTitle className="flex min-w-0 items-center gap-2">
                 <IssuerLogo issuer={row.cert?.issuer} kind={row.cert?.kind} />
-                <span className="truncate font-mono">{row.domain}</span>
+                <TruncatedText
+                  as="span"
+                  text={row.domain}
+                  className="truncate font-mono"
+                />
               </SheetTitle>
               <SheetDescription>
                 {t('certHub.detail.description')}

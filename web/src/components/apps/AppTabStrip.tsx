@@ -26,6 +26,7 @@ import {
 } from '../shell/TabOverflowMenu'
 import { useOverflowTabs } from '../shell/useOverflowTabs'
 import { useAppTabs } from './useAppTabs'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 type GroupIcon = ComponentType<SVGProps<SVGSVGElement> & { size?: number }>
 
@@ -52,9 +53,11 @@ export function AppTabStrip({ name }: { name: string }) {
       <span aria-hidden="true" className="inline-flex shrink-0 [&_svg]:size-4">
         {item.icon}
       </span>
-      <span className="truncate">
-        {t(`appTabs.items.${item.slug}`, { defaultValue: item.label })}
-      </span>
+      <TruncatedText
+        as="span"
+        text={t(`appTabs.items.${item.slug}`, { defaultValue: item.label })}
+        className="truncate"
+      />
       {item.beta ? <BetaBadge /> : null}
     </>
   )

@@ -22,6 +22,10 @@ import {
 } from '@/components/ui/select'
 import { toast } from '@/components/ui/toast'
 import { SkeletonLine } from './kit'
+import {
+  KeptGateDomains,
+  PreviewGatePasswordRow,
+} from './PreviewGatePasswordRow'
 import { useGitSource } from '../queries/gitSources'
 import { usePreviewPolicy, useSetPreviewPolicy } from '../queries/previewPolicy'
 import type {
@@ -145,6 +149,7 @@ function LifecycleForm({
   const [gate, setGate] = useState(policy.gate_basic_auth)
   const [gateUser, setGateUser] = useState(policy.gate_username)
   const [gatePass, setGatePass] = useState('')
+  const [keptDomains, setKeptDomains] = useState<string[]>([])
 
   const numbers = [maxPreviews, cpu, idle].map(Number)
   const numbersValid = numbers.every((n) => Number.isFinite(n) && n >= 0)
@@ -168,8 +173,9 @@ function LifecycleForm({
     }
     if (gatePass !== '') update.gate_password = gatePass
     setPolicy.mutate(update, {
-      onSuccess: () => {
+      onSuccess: (saved) => {
         setGatePass('')
+        setKeptDomains(saved.gate_kept_domains ?? [])
         toast.add({ title: t('lifecycle.saved'), type: 'success' })
       },
       onError: (error) => {
@@ -380,6 +386,9 @@ function LifecycleForm({
                 }}
               />
             </Field>
+            {policy.gate_basic_auth && policy.gate_password_set ? (
+              <PreviewGatePasswordRow appName={appName} policy={policy} />
+            ) : null}
             {!gateReady ? (
               <p className="text-xs text-muted-foreground sm:col-span-2">
                 {t('lifecycle.exposure.gateNeedsPassword')}
@@ -388,6 +397,8 @@ function LifecycleForm({
           </div>
         ) : null}
       </div>
+
+      <KeptGateDomains domains={keptDomains} />
 
       <Button
         type="button"

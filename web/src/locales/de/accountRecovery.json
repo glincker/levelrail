@@ -1,0 +1,82 @@
+{
+  "title": "Konto-Wiederherstellung",
+  "description": "Wege zurück, wenn du Passwort oder zweiten Faktor verlierst. Codes gehen an {{email}}.",
+  "noEmail": "keine Adresse hinterlegt",
+  "keywords": "wiederherstellung ausgesperrt sperre e-mail otp code backup admin zurücksetzen vergessen zugang",
+  "listLabel": "Wiederherstellungswege",
+  "level": {
+    "safe": "Sicher",
+    "at_risk": "Gefährdet",
+    "exposed": "Ungeschützt"
+  },
+  "state": {
+    "ok": "Bereit",
+    "missing": "Fehlt",
+    "warn": "Prüfen"
+  },
+  "verifiedAt": "Letzte Zustellprüfung {{at}}",
+  "path": {
+    "email_delivery": {
+      "title": "E-Mail-Zustellung",
+      "ok": "Eine Test-E-Mail ist angekommen, Anmeldecodes erreichen dich.",
+      "missing": "Kein E-Mail-Anbieter eingerichtet, kein Code kann dich erreichen.",
+      "warn": "E-Mail ist eingerichtet, aber die Zustellung wurde nie bestätigt."
+    },
+    "account_email_verified": {
+      "title": "Deine E-Mail-Adresse",
+      "ok": "Deine Adresse ist hinterlegt und bestätigt.",
+      "missing": "Dein Konto hat keine E-Mail-Adresse.",
+      "warn": "Deine Adresse ist noch nicht bestätigt."
+    },
+    "login_code_enabled": {
+      "title": "Anmeldung per E-Mail-Code",
+      "ok": "Du kannst dich mit einem Einmalcode per E-Mail anmelden.",
+      "missing": "Die Anmeldung per E-Mail-Code ist aus.",
+      "warn": "Dafür muss die E-Mail-Zustellung funktionieren."
+    },
+    "mfa_recovery_codes": {
+      "title": "Wiederherstellungscodes",
+      "ok": "Du hast ungenutzte Wiederherstellungscodes für den zweiten Faktor.",
+      "missing": "Du hast keine Wiederherstellungscodes für den zweiten Faktor.",
+      "warn": "Nur noch wenige Wiederherstellungscodes übrig."
+    },
+    "second_admin": {
+      "title": "Ein zweiter Administrator",
+      "ok": "Ein anderer Administrator kann dich wieder hineinlassen.",
+      "missing": "Du bist der einzige Administrator.",
+      "warn": "Der andere Administrator kann sich auch nicht anmelden."
+    },
+    "host_recovery_documented": {
+      "title": "Serverzugang",
+      "ok": "Der Serverbetreiber kann den Zugang auf dem Host zurücksetzen.",
+      "missing": "Niemand hat den Hostzugang zu diesem Server bestätigt.",
+      "warn": "Der Hostzugang ist nicht bestätigt."
+    }
+  },
+  "fix": {
+    "send_test_email": "Test-E-Mail senden",
+    "setup_email": "E-Mail einrichten",
+    "add_account_email": "E-Mail hinzufügen",
+    "regenerate_recovery_codes": "Neue Codes holen",
+    "enable_login_code": "Einschalten",
+    "invite_second_admin": "Admin einladen"
+  },
+  "testEmail": {
+    "notConfigured": "E-Mail ist noch nicht eingerichtet. Richte sie zuerst ein.",
+    "noAccountEmail": "Dein Konto hat keine E-Mail-Adresse. Füge zuerst eine hinzu.",
+    "sent": "Test-E-Mail an {{to}} über {{provider}} am {{at}} gesendet.",
+    "stepUp": "Bestätige, dass du es bist, bevor eine Test-E-Mail gesendet wird."
+  },
+  "locked": {
+    "title": "Wenn du ausgesperrt bist",
+    "body": "Führe diese Befehle auf dem Server selbst aus, als Serverbetreiber."
+  },
+  "banner": {
+    "at_risk": "Du könntest ausgesperrt werden: ein Wiederherstellungsschritt fehlt.",
+    "exposed": "Du hast keinen Weg zurück, wenn du dein Passwort verlierst.",
+    "fix": "Jetzt beheben"
+  },
+  "palette": {
+    "label": "Konto-Wiederherstellung"
+  }
+}

@@ -12,6 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { BrandTile } from '../../BrandLogoBadge'
 import { hostBrand } from '../../../lib/repoImport'
 import type { PreviewLanguage, RepoPreview } from '../../../queries/repoPreview'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const SEGMENT_FILL = [
   'fill-sky-500',
@@ -76,7 +77,11 @@ function LanguageBar({ languages }: { languages: PreviewLanguage[] }) {
               aria-hidden="true"
               className={`size-2 shrink-0 rounded-full ${SEGMENT_BG[i % SEGMENT_BG.length]}`}
             />
-            <span className="truncate text-foreground">{l.name}</span>
+            <TruncatedText
+              as="span"
+              text={l.name}
+              className="truncate text-foreground"
+            />
             {l.percent.toFixed(1)}%
           </li>
         ))}
@@ -172,9 +177,11 @@ export function RepoPreviewCard({
       {commit ? (
         <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-xs text-muted-foreground">
           <code className="font-mono text-foreground">{commit.sha}</code>
-          <span className="min-w-0 truncate text-foreground">
-            {commit.message}
-          </span>
+          <TruncatedText
+            as="span"
+            text={commit.message}
+            className="min-w-0 truncate text-foreground"
+          />
           <span>
             {t('import.card.commitBy', {
               author: commit.author,

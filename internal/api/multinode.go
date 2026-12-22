@@ -136,6 +136,9 @@ func (rt *Router) placementInput(ctx context.Context, kind, name, exclude string
 // known, schedulable, online node whose labels satisfy the selector. ""
 // (the local node without mesh) is always allowed.
 func (rt *Router) checkPlacement(ctx context.Context, kind, name, nodeID string) error {
+	if err := rt.checkImageArch(ctx, kind, name, nodeID); err != nil {
+		return err
+	}
 	if nodeID == "" {
 		return nil
 	}

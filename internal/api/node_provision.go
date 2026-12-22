@@ -14,6 +14,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/glincker/levelrail/internal/plugin"
 	"github.com/glincker/levelrail/internal/provision"
 	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
@@ -353,6 +354,8 @@ type createNodeProvisionRequest struct {
 	AccountID string `json:"account_id,omitempty"`
 	// BootstrapScriptID optionally names a saved bootstrap script run after the built-in bootstrap.
 	BootstrapScriptID string `json:"bootstrap_script_id,omitempty"`
+	// TeamID names the team charged against its spend budget; the caller must belong to it. Needed only when several teams have a budget.
+	TeamID string `json:"team_id,omitempty"`
 }
 
 // handleCreateNodeProvision handles POST /api/v1/nodes/provision: mints
@@ -366,7 +369,7 @@ func (rt *Router) handleCreateNodeProvision(w http.ResponseWriter, r *http.Reque
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
-	if !isKnownNodeProvider(req.Provider) {
+	if !rt.isKnownProviderID(r.Context(), req.Provider) {
 		writeError(w, http.StatusBadRequest, unknownNodeProviderMessage())
 		return
 	}
@@ -388,12 +391,72 @@ func (rt *Router) handleCreateNodeProvision(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	rec, fail := rt.provisionNode(r.Context(), provisionInput{Req: req, Role: role, Actor: rt.nodeProviderActor(r)})
+	who, rfail := rt.requesterOrRefuse(r.Context(), r, req.Provider)
+	if rfail != nil {
+		rt.writeProvisionFailure(w, req.Provider, rfail)
+		return
+	}
+	if msg := rt.createServersBlockedMessage(r.Context(), req.Provider, req.Region); msg != "" {
+		writeError(w, http.StatusConflict, msg)
+		return
+	}
+	var notices []string
+	rec, fail := rt.provisionNode(r.Context(), provisionInput{Req: req, Role: role, Actor: rt.nodeProviderActor(r), Requester: who, Notices: &notices})
 	if fail != nil {
 		rt.writeProvisionFailure(w, req.Provider, fail)
 		return
 	}
+	if len(notices) > 0 {
+		w.Header().Set("X-Spend-Warning", strings.Join(notices, ","))
+	}
 	writeJSON(w, http.StatusCreated, toNodeProvisionResource(rec))
+}
+
+// createServersBlockedMessage mirrors the dashboard's create gate: only a definite "off" refuses.
+// Partial, unknown, a failed read and built in providers (no readiness matrix) all pass.
+func (rt *Router) createServersBlockedMessage(ctx context.Context, provider, region string) string {
+	if !rt.isPluginProvider(ctx, provider) {
+		return ""
+	}
+	for _, c := range rt.regionCapabilityMatrix(ctx, provider, region) {
+		if c.ID != plugin.CapServersCreateDelete || c.State != plugin.CapOff {
+			continue
+		}
+		msg := "the connected " + provider + " credential cannot create servers"
+		if len(c.Needs) > 0 {
+			msg += ", it needs " + strings.Join(c.Needs, ", ")
+		}
+		return msg
+	}
+	return ""
+}
+
+// regionCapabilityMatrix reads readiness in the region being created in; anything unreadable gives no verdict.
+func (rt *Router) regionCapabilityMatrix(ctx context.Context, provider, region string) []plugin.Capability {
+	rec, err := rt.pluginRecord(ctx, provider)
+	if err != nil {
+		return nil
+	}
+	man, err := plugin.ParseManifest([]byte(rec.Manifest))
+	if err != nil {
+		return nil
+	}
+	p, perr := rt.resolvePluginProvisioner(ctx, provider, nil)
+	if perr != nil {
+		return nil
+	}
+	rp, ok := p.cloudPluginProvisioner.(readinessProvisioner)
+	if !ok {
+		return nil
+	}
+	cctx, cancel := context.WithTimeout(ctx, nodeProviderTestTimeout)
+	defer cancel()
+	checks, err := rp.DescribeReadiness(cctx, region)
+	if err != nil {
+		rt.logger.Warn("api: create gate readiness read failed", slog.String("provider", provider), slog.String("reason", providerErrorText(err)))
+		return nil
+	}
+	return plugin.BuildCapabilityMatrix(man, checks)
 }
 
 // normalizeNodeRole validates and normalizes a node provision's role
@@ -652,7 +715,7 @@ func (rt *Router) reconcileStaleNodeProvisions(ctx context.Context, rows []store
 		switch {
 		case p.Status == store.NodeProvisionStatusCreating && p.ProviderServerID == "" && time.Since(p.CreatedAt) > timeout+grace:
 			done++
-			reason := "the control plane stopped before the server was recorded, check the provider console for a server named " + p.Name
+			reason := "the control plane stopped before the server was recorded, check the provider console for a server named " + p.Name + store.NodeProvisionOutcomeUnknownNote
 			_, _ = rt.transitionNodeProvision(ctx, p.ID, func(c store.NodeProvision) bool {
 				return c.Status == store.NodeProvisionStatusCreating && c.ProviderServerID == ""
 			}, store.NodeProvisionStatusFailed, "", "", "", reason)
@@ -678,15 +741,18 @@ func (rt *Router) retryLeakedDelete(ctx context.Context, p store.NodeProvision) 
 	_, _ = rt.transitionNodeProvision(ctx, p.ID, provisionServerLeaked, store.NodeProvisionStatusFailed, "", p.IPAddress, "", p.FailureReason+provisionServerDeletedNote)
 }
 
-// oracleTagLookup is implemented by the Oracle driver only.
-type oracleTagLookup interface {
+// regionTagLookup is implemented by compiled in drivers that tag servers with the provision id.
+type regionTagLookup interface {
 	FindServerByTag(ctx context.Context, region, tag string) (string, error)
 }
 
 // findTaggedServer looks for an instance a failed create left behind, found by
 // the provision id tag, so it can be deleted instead of billing unseen.
 func (rt *Router) findTaggedServer(ctx context.Context, p NodeProvisioner, region, provisionID, failure string) (string, string) {
-	l, ok := p.(oracleTagLookup)
+	if tl, ok := p.(tagLookup); ok {
+		return rt.pluginTaggedServer(ctx, tl, provisionID, failure)
+	}
+	l, ok := p.(regionTagLookup)
 	if !ok {
 		return "", failure
 	}

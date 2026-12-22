@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils'
 import { BrandTile, type BrandTileSize } from '../BrandLogoBadge'
 import { monogramTint } from '../cloudflareHub/zonePicker/zoneMonogram'
 import { resolveBrand } from './brandRegistry'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 type BadgeSize = Extract<BrandTileSize, 'xs' | 'sm' | 'md'>
 
@@ -55,7 +56,7 @@ export function BrandBadge({
       )}
     >
       {tile}
-      <span className="truncate">{name}</span>
+      <TruncatedText as="span" text={name} className="truncate" />
     </span>
   )
 }

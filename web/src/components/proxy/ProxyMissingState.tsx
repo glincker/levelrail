@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import {
   DownloadGlassIcon,
   InfoGlassIcon,
-  LoaderGlassIcon,
   SettingsGlassIcon,
   UndoGlassIcon,
 } from '@thesvg/ui-react'
@@ -21,6 +20,7 @@ import type {
 } from '../../queries/proxyIntegration'
 import { ProxyInstallPlanView } from './ProxyInstallPlanView'
 import { ProxyManualFields } from './ProxyManualFields'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 function Choice({
   icon,
@@ -171,13 +171,7 @@ export default function ProxyMissingState({
               disabled={!canChange || busy || install.isPending}
               onClick={showPlan}
             >
-              {loadingPlan ? (
-                <LoaderGlassIcon
-                  size="1.4em"
-                  className="animate-spin motion-reduce:animate-none"
-                  aria-hidden="true"
-                />
-              ) : null}
+              {loadingPlan ? <LevelrailLoader size="row" decorative /> : null}
               {t('proxyMissing.install.action', { proxy: proxyName })}
             </Button>
           ) : null}

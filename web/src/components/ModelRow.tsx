@@ -1,3 +1,4 @@
+import { TruncatedText } from '@/components/ui/TruncatedText'
 import { Link } from '@tanstack/react-router'
 import {
   CircleAlertGlassIcon,
@@ -20,6 +21,7 @@ import { ModelKeyRevealDialog } from './ModelKeyRevealDialog'
 import { EndpointHealthBadge } from './models/EndpointHealthBadge'
 import { ModelDownloadProgress } from './models/ModelDownloadProgress'
 import { useState } from 'react'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Shared column grid between the sticky header (routes/models/index.tsx)
 // and every row, so header labels line up with row content.
@@ -76,17 +78,20 @@ export function ModelRow({ model }: { model: ModelResource }) {
       className={`${MODEL_LIST_GRID} h-full w-full border-b border-border px-4 py-3`}
     >
       <span className="min-w-0">
-        <Link
-          to="/models/$name"
-          params={{ name: model.name }}
-          search={{ tab: 'overview' }}
-          className="block truncate text-sm font-medium text-foreground hover:underline"
-        >
-          {model.name}
-        </Link>
-        <span className="block truncate font-mono text-xs text-muted-foreground">
-          {model.external ? model.external.base_url : model.model}
-        </span>
+        <TruncatedText
+          as={Link}
+          tagProps={{
+            to: '/models/$name',
+            params: { name: model.name },
+            search: { tab: 'overview' },
+          }}
+          text={model.name}
+          className="text-sm font-medium text-foreground hover:underline"
+        />
+        <TruncatedText
+          text={model.external ? model.external.base_url : model.model}
+          className="font-mono text-xs text-muted-foreground"
+        />
       </span>
       <span className="min-w-0">
         <Badge variant="outline" className="font-mono text-xs">
@@ -99,13 +104,15 @@ export function ModelRow({ model }: { model: ModelResource }) {
         ) : null}
       </span>
       <span className="min-w-0 text-xs text-muted-foreground">
-        <span className="block truncate">
-          {model.external
-            ? model.external.models.slice(0, 3).join(', ')
-            : `${nodeLabel(model.node_id)}, ${gpuSummary(model)}`}
-        </span>
+        <TruncatedText
+          text={
+            model.external
+              ? model.external.models.slice(0, 3).join(', ')
+              : `${nodeLabel(model.node_id)}, ${gpuSummary(model)}`
+          }
+        />
         {model.endpoint_url ? (
-          <span className="block truncate font-mono">{model.endpoint_url}</span>
+          <TruncatedText text={model.endpoint_url} className="font-mono" />
         ) : null}
       </span>
       <span className="min-w-0">
@@ -115,10 +122,8 @@ export function ModelRow({ model }: { model: ModelResource }) {
           <ModelStatusBadge model={model} />
         )}
       </span>
-      <span
-        className="min-w-0 truncate text-xs text-muted-foreground"
-        title={model.status.message}
-      >
+      <span className="min-w-0 truncate text-xs text-muted-foreground">
+        <ClipReveal text={model.status.message} />
         {model.download && model.status.reason === 'Downloading' ? (
           <ModelDownloadProgress download={model.download} compact />
         ) : (

@@ -21,6 +21,7 @@ import {
 import { filterRecords, RECORD_TYPES, recordId } from '../../lib/dnsRecords'
 import type { DnsRecordSet } from '../../types/dns'
 import { VirtualRows } from './VirtualRows'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const GRID =
   'grid grid-cols-[minmax(0,2fr)_4rem_4.5rem_minmax(0,4fr)_minmax(0,1.5fr)_4.5rem] items-center gap-3 px-4'
@@ -45,7 +46,8 @@ function RecordRow({
     <div
       className={`${GRID} min-h-12 border-b border-border py-2 text-sm last:border-b-0`}
     >
-      <span className="truncate font-mono" title={record.name}>
+      <span className="truncate font-mono">
+        <ClipReveal text={record.name} />
         {record.name}
       </span>
       <span className="font-mono">{record.type}</span>
@@ -54,7 +56,8 @@ function RecordRow({
       </span>
       <span className="min-w-0 font-mono text-xs break-all">
         {values.map((v) => (
-          <span key={v} className="block truncate" title={v}>
+          <span key={v} className="block truncate">
+            <ClipReveal text={v} />
             {v}
           </span>
         ))}

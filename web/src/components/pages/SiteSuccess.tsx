@@ -17,6 +17,7 @@ import { formatDurationMs } from '../../lib/deployDuration'
 import { appDetailQueryOptions } from '../../queries/apps'
 import { pagesSiteDetailQueryOptions } from '../../queries/pagesSites'
 import { visibleSuccessChips, type SuccessChipId } from './successChips'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 /** Live URL as a chip with Open and Copy. Renders a no-domain hint when the site has none yet. */
 export function SiteUrlChip({ name }: Readonly<{ name: string }>) {
@@ -32,7 +33,11 @@ export function SiteUrlChip({ name }: Readonly<{ name: string }>) {
   const url = `https://${domain}`
   return (
     <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-border bg-muted/50 py-0.5 pr-1 pl-3 text-sm">
-      <span className="truncate font-mono text-xs">{domain}</span>
+      <TruncatedText
+        as="span"
+        text={domain}
+        className="truncate font-mono text-xs"
+      />
       <Button
         size="xs"
         variant="ghost"

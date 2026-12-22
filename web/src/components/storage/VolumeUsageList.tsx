@@ -5,6 +5,7 @@ import { TONE } from '@/components/kit/tone'
 import { buttonVariants } from '@/components/ui/button'
 import { formatBytes } from '../../lib/format'
 import { useVolumeUsage, type VolumeUsage } from '../../queries/volumeUsage'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // The server sends the live alert limit; without it no level is claimed.
 type LevelKey =
@@ -40,7 +41,11 @@ function VolumeRow({ v }: { v: VolumeUsage }) {
   return (
     <li className="space-y-1 py-2 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <span className="min-w-0 truncate font-medium">{name}</span>
+        <TruncatedText
+          as="span"
+          text={name}
+          className="min-w-0 truncate font-medium"
+        />
         <span className="flex gap-1">
           {actions.map((a) => (
             <Link

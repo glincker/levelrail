@@ -3,6 +3,7 @@ import { LayoutGridGlassIcon } from '@thesvg/ui-react'
 import { cn } from '@/lib/utils'
 import { ALL_CATEGORIES } from '../../lib/templateCatalogView'
 import { categoryStyle } from '../../lib/templateCategoryStyle'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 /** TemplateCategoryRail is the md+ vertical category filter with tinted icons and counts. */
 export function TemplateCategoryRail({
@@ -59,7 +60,10 @@ export function TemplateCategoryRail({
                 className={cn('size-5 shrink-0', tone)}
                 aria-hidden="true"
               />
-              <span className="min-w-0 flex-1 truncate">{label}</span>
+              <span className="min-w-0 flex-1 truncate">
+                <ClipReveal text={label} />
+                {label}
+              </span>
               <span className="text-xs tabular-nums text-foreground/60">
                 {count}
               </span>

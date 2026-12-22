@@ -10,6 +10,7 @@ import {
   healthState,
 } from '../../lib/connections'
 import type { Connection } from '../../types/connections'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Shown only when something needs action; an all-green hub stays quiet.
 export function AttentionStrip({
@@ -38,6 +39,7 @@ export function AttentionStrip({
                 className="group flex min-h-(--glinr-control-h) items-center gap-3 rounded-(--glinr-radius-sm) px-2 py-1.5 text-foreground transition-colors duration-(--glinr-motion-fast) hover:bg-background/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none"
               >
                 <span className="min-w-0 flex-1 truncate font-medium">
+                  <ClipReveal text={c.label} />
                   {c.label}
                 </span>
                 <StatusBadge

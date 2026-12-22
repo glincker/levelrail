@@ -72,9 +72,9 @@ describe('DeployDiffPanel empty and long values', () => {
     expect(screen.getByRole('status').textContent).toBe('diff.noChanges')
   })
 
-  it('keeps the full value in a title and offers a copy button', () => {
+  it('shows the full value and offers a copy button', () => {
     render(<DeployDiffPanel compare={compare} />)
-    expect(screen.getByTitle('a:2')).toBeTruthy()
+    expect(screen.getAllByText('a:2').length).toBeGreaterThan(0)
     expect(
       screen.getAllByRole('button', { name: /diff.copyValue/ }).length,
     ).toBeGreaterThan(0)

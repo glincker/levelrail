@@ -3,6 +3,7 @@ import { FunnelGlassIcon, GlobeGlassIcon, XGlassIcon } from '@thesvg/ui-react'
 import { useEnvironmentScope } from '../../lib/environmentScope'
 import { useProjectScope } from '../../lib/projectScope'
 import { clearScope, useScopeName } from './useScopeName'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 /** ScopeIndicator names the active Project / Environment scope with a one-click clear; it renders nothing when no scope is picked. */
 export function ScopeIndicator() {
@@ -12,7 +13,11 @@ export function ScopeIndicator() {
   return (
     <span className="inline-flex items-center gap-1 rounded-full bg-muted py-0.5 pr-0.5 pl-2 text-xs text-foreground">
       <FunnelGlassIcon aria-hidden="true" className="size-4.5" />
-      <span className="max-w-48 truncate">{t('scope.label', { name })}</span>
+      <TruncatedText
+        as="span"
+        text={t('scope.label', { name })}
+        className="max-w-48 truncate"
+      />
       <button
         type="button"
         aria-label={t('scope.clear')}

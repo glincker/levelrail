@@ -16,6 +16,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { UpdateState } from './updateState'
+import { SpinIcon } from '@/components/ui/levelrail-loader'
 
 const STATE_TONE: Record<UpdateState, Tone> = {
   upToDate: 'success',
@@ -38,9 +39,10 @@ function StateIcon({ state }: { state: UpdateState }) {
       return <ClockGlassIcon size="1.4em" className={cls} />
     case 'inProgress':
       return (
-        <LoaderCircleGlassIcon
+        <SpinIcon
+          icon={LoaderCircleGlassIcon}
           size="1.4em"
-          className={cn(cls, 'animate-spin motion-reduce:animate-none')}
+          className={cn(cls, 'lr-spin')}
         />
       )
     case 'checkFailed':

@@ -37,6 +37,7 @@ import {
   type PlanRow,
 } from './cleanupPlan'
 import { formatDateTime } from '@/lib/formatDate'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 interface Props {
   open: boolean
@@ -308,7 +309,8 @@ function PlanRowItem({
         )}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate font-mono text-sm" title={row.name}>
+        <p className="truncate font-mono text-sm">
+          <ClipReveal text={row.name} />
           {row.name}
         </p>
         {reason && <p className="text-xs text-muted-foreground">{reason}</p>}

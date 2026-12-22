@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils'
 import type { DnsRecord } from '../../../queries/cloudflareDnsEditor'
 import { ManagedByChip } from '../ManagedByChip'
 import { isProxiable } from './dnsValidate'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const TTL_AUTO = 1
 const COLS =
@@ -94,21 +95,16 @@ export function RecordsTable({
               {r.type}
             </Badge>
           </span>
-          <span
-            role="cell"
-            className="min-w-0 truncate font-mono text-sm"
-            title={r.name}
-          >
+          <span role="cell" className="min-w-0 truncate font-mono text-sm">
+            <ClipReveal text={r.name} />
             {r.name}
           </span>
           <span
             role="cell"
             className="col-span-3 flex min-w-0 items-center gap-1 md:col-span-1"
           >
-            <span
-              className="min-w-0 truncate font-mono text-xs text-muted-foreground"
-              title={r.content}
-            >
+            <span className="min-w-0 truncate font-mono text-xs text-muted-foreground">
+              <ClipReveal text={r.content} />
               {r.priority === undefined ? '' : `${r.priority} `}
               {r.content}
             </span>

@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/table'
 import type { WidgetView } from '../../queries/pluginPanels'
 import { SafeMarkdown } from './SafeMarkdown'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const PAGE = 50
 
@@ -156,7 +157,11 @@ function ChartLegend({ w }: Readonly<{ w: WidgetView }>) {
     <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
       {points.map((p, i) => (
         <div key={i} className="flex justify-between gap-2">
-          <dt className="truncate text-muted-foreground">{p.label}</dt>
+          <TruncatedText
+            as="dt"
+            text={p.label}
+            className="truncate text-muted-foreground"
+          />
           <dd>{p.value}</dd>
         </div>
       ))}

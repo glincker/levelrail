@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import settingsEn from '../locales/en/settings.json'
@@ -31,6 +32,12 @@ const providers: NodeProviderResource[] = [
     methods: ['service_account_json', 'workload_identity_federation'],
   },
   { provider: 'custom', has_token: false, methods: ['manual'] },
+  {
+    provider: 'alibaba',
+    has_token: false,
+    methods: ['api_token'],
+    plugin: true,
+  },
 ]
 
 const testI18n = i18next.createInstance()
@@ -99,9 +106,11 @@ vi.mock('../queries/providerCapabilities', () => ({
 
 function renderCard() {
   return render(
-    <I18nextProvider i18n={testI18n}>
-      <NodeProviderCredentialsCard />
-    </I18nextProvider>,
+    <QueryClientProvider client={new QueryClient()}>
+      <I18nextProvider i18n={testI18n}>
+        <NodeProviderCredentialsCard />
+      </I18nextProvider>
+    </QueryClientProvider>,
   )
 }
 
@@ -147,6 +156,14 @@ describe('NodeProviderCredentialsCard', () => {
       screen.getByRole('button', { name: 'Configure Hetzner' }),
     ).toHaveTextContent('Update')
     expect(screen.getByText('Connected by Ada')).toBeVisible()
+  })
+
+  it('leaves plugin providers to their own section so each id is listed once', () => {
+    renderCard()
+    expect(
+      screen.queryByRole('button', { name: /Configure .*alibaba/i }),
+    ).toBeNull()
+    expect(screen.getAllByRole('listitem')).toHaveLength(5)
   })
 
   it('opens from the URL and writes the param when a row is clicked', () => {

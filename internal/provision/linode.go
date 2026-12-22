@@ -254,21 +254,41 @@ func (i linodeInstance) publicIPv4() string {
 	return ""
 }
 
-// findByTag looks for an instance already tagged for this provision.
-func (l *Linode) findByTag(ctx context.Context, tag string) (*linodeInstance, error) {
+// findByTag looks for an instance already tagged for this provision; rows is how many the filtered search returned.
+func (l *Linode) findByTag(ctx context.Context, tag string) (match *linodeInstance, rows int, err error) {
 	var out struct {
 		Data []linodeInstance `json:"data"`
 	}
 	hdr := map[string]string{"X-Filter": `{"tags":"` + tag + `"}`}
 	if _, err := l.client.doHeaders(ctx, http.MethodGet, "/linode/instances?page_size=500", hdr, nil, &out); err != nil {
-		return nil, l.linodeError("find instance", err)
+		return nil, 0, l.linodeError("find instance", err)
 	}
 	for i := range out.Data {
 		if linodeHasString(out.Data[i].Tags, tag) {
-			return &out.Data[i], nil
+			return &out.Data[i], len(out.Data), nil
 		}
 	}
-	return nil, nil
+	return nil, len(out.Data), nil
+}
+
+// FindServerByTag returns the instance tagged for a provision row id, or "" when none exists.
+// Instance tags are account wide, so region is unused.
+func (l *Linode) FindServerByTag(ctx context.Context, _, provisionID string) (string, error) {
+	if provisionID == "" {
+		return "", errors.New("provision: linode find instance: empty provision id")
+	}
+	in, rows, err := l.findByTag(ctx, linodeTag(provisionID))
+	if err != nil {
+		return "", err
+	}
+	if in == nil {
+		if rows > 0 {
+			// The search is filtered by tag, so other rows mean the filter or the tags cannot be trusted.
+			return "", errors.New("provision: linode find instance: the tag search returned instances without the tag")
+		}
+		return "", nil
+	}
+	return strconv.Itoa(in.ID), nil
 }
 
 // CreateServer calls POST /linode/instances. Linode has no idempotency key,
@@ -277,7 +297,7 @@ func (l *Linode) findByTag(ctx context.Context, tag string) (*linodeInstance, er
 // AllowSSHInbound is ignored: an account may have a default Cloud Firewall; this driver attaches none.
 func (l *Linode) CreateServer(ctx context.Context, opts CreateOpts) (serverID, ipAddr string, err error) {
 	if opts.ProvisionID != "" {
-		existing, err := l.findByTag(ctx, linodeTag(opts.ProvisionID))
+		existing, _, err := l.findByTag(ctx, linodeTag(opts.ProvisionID))
 		if err != nil {
 			return "", "", err
 		}

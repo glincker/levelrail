@@ -28,6 +28,8 @@ import {
 } from './certHealth'
 import { daysLeft, formatDay } from './trustedCaDates'
 import { TrustSettingsCard } from './TrustSettingsCard'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const caRowId = (id: string) => `trusted-ca-${id}`
 
@@ -49,13 +51,13 @@ function CaRow({
         <ShieldCheckGlassIcon size="0.9em" aria-hidden="true" />
       </span>
       <div className="flex min-w-0 flex-1 basis-56 flex-col gap-0.5">
-        <span className="truncate text-sm font-medium text-foreground">
-          {ca.name}
-        </span>
-        <span
-          className="truncate text-xs text-muted-foreground"
-          title={ca.subject}
-        >
+        <TruncatedText
+          as="span"
+          text={ca.name}
+          className="truncate text-sm font-medium text-foreground"
+        />
+        <span className="truncate text-xs text-muted-foreground">
+          <ClipReveal text={ca.subject} />
           {ca.subject}
         </span>
       </div>

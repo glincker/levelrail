@@ -1,8 +1,9 @@
 # Static performance budgets (scripts/check-perf-budget.sh). Lowering a number is the
 # goal; raising one needs a reason in the PR. Idle values are baseline +10%.
-web_dist_mb 33
-embedded_js_kb 29537
-embedded_css_kb 125
+# 2.0: size limits raised for the new preview, provider, budget, recovery and canvas screens.
+web_dist_mb 34
+embedded_js_kb 30400
+embedded_css_kb 135
 embedded_svg_kb 106
 embedded_map_kb 0
 idle_rss_mb 238

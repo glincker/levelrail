@@ -839,3 +839,28 @@ services:
 		t.Fatalf("submitted literal mount with approval: %v", err)
 	}
 }
+
+func TestDeploySpec_PreviewDropsRuntimeOptionsProductionKeepsThem(t *testing.T) {
+	runtime := &spec.RuntimeOptions{CapAdd: []string{"NET_ADMIN"}, ExtraHosts: []string{"db.internal:10.0.0.9"}, Sysctls: map[string]string{"net.core.somaxconn": "1024"}}
+	for _, tc := range []struct {
+		name    string
+		preview bool
+		want    bool
+	}{{"preview", true, false}, {"production", false, true}} {
+		t.Run(tc.name, func(t *testing.T) {
+			svcStore := &fakeServiceStore{}
+			p := New(&fakeBuilder{result: &build.Result{Tag: "t:sha"}}, svcStore, WithAppStore(newFakeAppStore()))
+			_, err := p.DeploySpec(context.Background(), MultiRequest{
+				AppName: "myapp", Preview: tc.preview, SourceDir: "/src", CommitSHA: "sha1", ImageRepoBase: "levelrail/myapp",
+				Services: map[string]spec.Service{"web": {Build: spec.Build{Type: spec.BuildDockerfile}, Port: 3000, Runtime: runtime}},
+			}, nil)
+			if err != nil {
+				t.Fatalf("DeploySpec() error = %v", err)
+			}
+			got := svcStore.savedByName["myapp-web"].Runtime
+			if kept := got != nil && len(got.CapAdd) == 1 && len(got.ExtraHosts) == 1 && len(got.Sysctls) == 1; kept != tc.want {
+				t.Fatalf("stored runtime = %+v, kept = %v, want %v", got, kept, tc.want)
+			}
+		})
+	}
+}

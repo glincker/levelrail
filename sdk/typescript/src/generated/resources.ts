@@ -1243,6 +1243,8 @@ export function createResources(op: Bind) {
       retryPipelineJob: op("handleRetryPipelineJob"),
       /** Reveal and full export need read:sensitive plus a step-up (or the allow policy); the handlers enforce the r... Requires `read:sensitive`. POST /api/v1/apps/{name}/env/reveal */
       revealEnv: op("handleRevealEnv"),
+      /** Reveal needs read:sensitive plus a step-up and is audited; rotate needs write:sensitive plus a step-up. Requires `read:sensitive`. POST /api/v1/apps/{name}/preview-policy/reveal-gate-password */
+      revealPreviewGatePassword: op("handleRevealPreviewGatePassword"),
       /** Reveal Secret Requires `read:sensitive`. POST /api/v1/apps/{name}/secrets/{key}/reveal */
       revealSecret: op("handleRevealSecret"),
       /** Revert App Requires `write`. POST /api/v1/apps/{name}/revert */
@@ -1269,6 +1271,8 @@ export function createResources(op: Bind) {
       rotateImageUpdateWebhook: op("handleRotateImageUpdateWebhook"),
       /** Handles POST .../webhook/rotate. Requires `write:sensitive`. POST /api/v1/apps/{name}/pipelines/{pname}/webhook/rotate */
       rotatePipelineWebhook: op("handleRotatePipelineWebhook"),
+      /** Replaces the generated preview gate password and pushes it to every gated preview and branch deploy of the... Requires `write:sensitive`. POST /api/v1/apps/{name}/preview-policy/rotate-gate-password */
+      rotatePreviewGatePassword: op("handleRotatePreviewGatePassword"),
       /** Rotate Secret Now Requires `write:sensitive`. POST /api/v1/apps/{name}/secrets/{key}/rotation/rotate */
       rotateSecretNow: op("handleRotateSecretNow"),
       /** Rotate Secret Value Requires `write:sensitive`. POST /api/v1/apps/{name}/secrets/{key}/rotate */

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 // Same markup as the static splash in index.html, so boot never changes shape.
 export function RootFallback() {
@@ -10,10 +11,7 @@ export function RootFallback() {
       aria-label={t('pageLoading.label', 'Loading')}
       className="flex min-h-svh items-center justify-center bg-background"
     >
-      <div
-        aria-hidden="true"
-        className="size-8 animate-spin rounded-full border-2 border-border border-t-foreground motion-reduce:animate-none"
-      />
+      <LevelrailLoader size="page" decorative />
     </div>
   )
 }

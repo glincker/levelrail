@@ -15,6 +15,7 @@ import { NodeGlyph } from '../topology/InfraCanvasGlyph'
 import { InfraCanvasNodeLinks } from '../topology/InfraCanvasNodeLinks'
 import { TONE } from '@/components/kit/tone'
 import { cn } from '@/lib/utils'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const KINDS: readonly ProjectTopologyNodeKind[] = [
   'app',
@@ -129,6 +130,7 @@ function Row({
             node.removed && 'line-through',
           )}
         >
+          <ClipReveal text={node.label} />
           {node.label}
         </span>
         {status ? (

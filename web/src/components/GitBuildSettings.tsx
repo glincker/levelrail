@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LoaderGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
+import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -32,6 +32,7 @@ import type {
   WorkspacePackage,
 } from '../types/gitSource'
 import { Alert } from '@/components/ui/alert'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 const BUILD_TYPES: GitSourceBuildType[] = ['railpack', 'dockerfile', 'static']
 
@@ -436,7 +437,7 @@ export function GitBuildSettings({ appName, source }: GitBuildSettingsProps) {
               }}
             >
               {save.isPending ? (
-                <LoaderGlassIcon className="size-5 animate-spin motion-reduce:animate-none" />
+                <LevelrailLoader size="row" decorative />
               ) : null}
               {save.isPending ? t('saving') : t('save')}
             </Button>

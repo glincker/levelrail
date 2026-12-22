@@ -97,6 +97,8 @@ export interface PreviewPolicy {
   gate_basic_auth: boolean
   gate_username: string
   gate_password_set: boolean
+  // Absent on older servers: treated as an operator set password.
+  gate_generated?: boolean
   allow_indexing: boolean
   migrate_command: string
   migrate_timeout_seconds: number
@@ -108,6 +110,8 @@ export interface PreviewPolicy {
   head_include: string[]
   head_exclude: string[]
   require_labels: string[]
+  // Only on a change response: hosts left alone, they have their own password.
+  gate_kept_domains?: string[]
 }
 
 export type PreviewDatabaseStrategy = 'none' | 'shared' | 'fresh' | 'seed'
@@ -137,4 +141,20 @@ export interface PreviewPolicyUpdate {
   head_include?: string[]
   head_exclude?: string[]
   require_labels?: string[]
+}
+
+// POST .../preview-policy/reveal-gate-password. Never cached: the caller
+// holds it in component state only.
+export interface PreviewGateCredentials {
+  username: string
+  password: string
+  hideAfterSeconds: number
+}
+
+// POST .../preview-policy/rotate-gate-password.
+export interface PreviewGateRotation {
+  rotated: boolean
+  previewsUpdated: number
+  failedDomains: string[]
+  keptDomains: string[]
 }

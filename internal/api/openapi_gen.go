@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3148 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3165 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -518,6 +518,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "PUT", Path: "/api/v1/apps/{name}/preview-env-exclude/{key}", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetAppPreviewEnvExclude", Description: "Handles PUT and DELETE on preview-env-exclude/{key}: keeps one env var out of new preview environments, or puts it back."},
 	{Method: "GET", Path: "/api/v1/apps/{name}/preview-policy", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleGetPreviewPolicy", Description: ""},
 	{Method: "PUT", Path: "/api/v1/apps/{name}/preview-policy", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleSetPreviewPolicy", Description: ""},
+	{Method: "POST", Path: "/api/v1/apps/{name}/preview-policy/reveal-gate-password", Ability: "AbilityReadSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRevealPreviewGatePassword", Description: "Reveal needs read:sensitive plus a step-up and is audited; rotate needs write:sensitive plus a step-up."},
+	{Method: "POST", Path: "/api/v1/apps/{name}/preview-policy/rotate-gate-password", Ability: "AbilityWriteSensitive", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleRotatePreviewGatePassword", Description: "Replaces the generated preview gate password and pushes it to every gated preview and branch deploy of the app (POST .../preview-policy/rotate-gate-password), after step-up."},
 	{Method: "POST", Path: "/api/v1/apps/{name}/preview/capture", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleCapturePreview", Description: ""},
 	{Method: "GET", Path: "/api/v1/apps/{name}/preview/history", Ability: "AbilityRead", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handleListPreviews", Description: ""},
 	{Method: "POST", Path: "/api/v1/apps/{name}/preview/prune", Ability: "AbilityWrite", Group: "Apps CRUD / Lifecycle / Deploy", Handler: "handlePrunePreview", Description: ""},
@@ -749,6 +751,8 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/auth/preferences", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleGetPreferences", Description: ""},
 	{Method: "PUT", Path: "/api/v1/auth/preferences", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handlePutPreferences", Description: ""},
 	{Method: "PATCH", Path: "/api/v1/auth/profile", Ability: "Session", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleUpdateProfile", Description: ""},
+	{Method: "GET", Path: "/api/v1/auth/recovery-status", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleAccountRecoveryStatus", Description: "Which ways back into the account work, with a safe, at risk or exposed level; masked email, no secrets."},
+	{Method: "POST", Path: "/api/v1/auth/recovery-status/test-email", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleAccountRecoveryTestEmail", Description: "Root plus step-up: sends one test email to the caller's own address only and records it as proof delivery works."},
 	{Method: "POST", Path: "/api/v1/auth/register", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleRegister", Description: ""},
 	{Method: "POST", Path: "/api/v1/auth/reset-password", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleResetPassword", Description: ""},
 	{Method: "GET", Path: "/api/v1/auth/saml/providers", Ability: "Public", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleListPublicSAMLProviders", Description: "Lists enabled, fully configured connections for the login screen."},
@@ -1792,6 +1796,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/connection-profiles/{id}/claim", Ability: "AbilityRoot", Group: "Other", Handler: "handleClaimProfile", Description: "Takes over a released node: it checks the record, then runs the adoption flow for the machine."},
 	{Method: "GET", Path: "/api/v1/connections", Ability: "AbilityReadSensitive", Group: "Other", Handler: "handleListConnections", Description: ""},
 	{Method: "GET", Path: "/api/v1/connections/catalog", Ability: "AbilityRead", Group: "Other", Handler: "handleConnectionCatalog", Description: ""},
+	{Method: "GET", Path: "/api/v1/connections/compatible", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleCompatibleConnections", Description: "Lists saved connections whose keys can be reused to set up a backup target."},
 	{Method: "GET", Path: "/api/v1/connections/{ref}", Ability: "AbilityReadSensitive", Group: "Other", Handler: "handleGetConnection", Description: ""},
 	{Method: "PUT", Path: "/api/v1/connections/{ref}/meta", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleSetConnectionMeta", Description: ""},
 	{Method: "POST", Path: "/api/v1/control-plane/rehydrate/plan", Ability: "AbilityRoot", Group: "Other", Handler: "handleRehydratePlan", Description: "Whole-server recovery: plan is a dry run, run pulls data back over live databases and volumes. Operator only."},
@@ -2350,6 +2355,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/node-providers", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleSetNodeProviderCredential", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/node-providers/{provider}", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handleDisconnectNodeProvider", Description: ""},
 	{Method: "GET", Path: "/api/v1/node-providers/{provider}/capabilities", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetNodeProviderCapabilities", Description: ""},
+	{Method: "GET", Path: "/api/v1/node-providers/{provider}/hub", Ability: "AbilityRead", Group: "Other", Handler: "handleNodeProviderHub", Description: "One read for a provider page: plugin state, credential state, its servers, spend and activity, scoped to the caller."},
+	{Method: "GET", Path: "/api/v1/node-providers/{provider}/readiness", Ability: "AbilityRead", Group: "Other", Handler: "handleGetNodeProviderReadiness", Description: "Account readiness: what a plugin provider account still lacks, and one click prepare. Owner only, enforced in the handlers."},
+	{Method: "POST", Path: "/api/v1/node-providers/{provider}/readiness/prepare", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handlePrepareNodeProviderReadiness", Description: "Create the missing free resources for the named checks. Never deletes and never makes billable resources."},
 	{Method: "GET", Path: "/api/v1/node-providers/{provider}/regions", Ability: "AbilityRead", Group: "Other", Handler: "handleListNodeProviderRegions", Description: ""},
 	{Method: "GET", Path: "/api/v1/node-providers/{provider}/resources", Ability: "AbilityRoot", Group: "Other", Handler: "handleListNodeProviderResources", Description: ""},
 	{Method: "GET", Path: "/api/v1/node-providers/{provider}/sizes", Ability: "AbilityRead", Group: "Other", Handler: "handleListNodeProviderSizes", Description: ""},
@@ -2358,6 +2366,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/node-provisions", Ability: "AbilityRoot", Group: "Other", Handler: "handleListNodeProvisions", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/node-provisions/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleDestroyNodeProvision", Description: ""},
 	{Method: "GET", Path: "/api/v1/node-provisions/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetNodeProvision", Description: ""},
+	{Method: "POST", Path: "/api/v1/node-provisions/{id}/confirm-gone", Ability: "AbilityRoot", Group: "Other", Handler: "handleConfirmNodeProvisionGone", Description: "Asks the provider whether a failed provision with an unknown outcome has a server; only a no answer releases its spend."},
 	{Method: "GET", Path: "/api/v1/observability/exports", Ability: "AbilityRoot", Group: "Other", Handler: "handleListObservabilityExports", Description: ""},
 	{Method: "POST", Path: "/api/v1/observability/exports", Ability: "AbilityRoot", Group: "Other", Handler: "handleCreateObservabilityExport", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/observability/exports/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleDeleteObservabilityExport", Description: ""},
@@ -2414,11 +2423,15 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/plugins", Ability: "AbilityRoot", Group: "Other", Handler: "handleListPlugins", Description: "Plugins run third-party code beside the control plane, so lifecycle routes are AbilityRoot. Panel reads and button presses only reach a plugin through its declared, approved source."},
 	{Method: "POST", Path: "/api/v1/plugins", Ability: "AbilityRoot", Group: "Other", Handler: "handleInstallPlugin", Description: ""},
 	{Method: "POST", Path: "/api/v1/plugins/inspect", Ability: "AbilityRoot", Group: "Other", Handler: "handleInspectPlugin", Description: ""},
+	{Method: "GET", Path: "/api/v1/plugins/install-jobs", Ability: "AbilityRoot", Group: "Other", Handler: "handleListInstallJobs", Description: "Lists recent plugin install jobs, newest first."},
+	{Method: "POST", Path: "/api/v1/plugins/install-jobs", Ability: "AbilityRoot", Group: "Other", Handler: "handleStartInstallJob", Description: "Starts a signed plugin install in the background and returns a job id to poll."},
+	{Method: "GET", Path: "/api/v1/plugins/install-jobs/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetInstallJob", Description: "Shows one plugin install job with its steps and any rollback outcome."},
 	{Method: "DELETE", Path: "/api/v1/plugins/{name}", Ability: "AbilityRoot", Group: "Other", Handler: "handleRemovePlugin", Description: ""},
 	{Method: "GET", Path: "/api/v1/plugins/{name}", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetPlugin", Description: ""},
 	{Method: "POST", Path: "/api/v1/plugins/{name}/approve", Ability: "AbilityRoot", Group: "Other", Handler: "handleApprovePlugin", Description: ""},
 	{Method: "POST", Path: "/api/v1/plugins/{name}/disable", Ability: "AbilityRoot", Group: "Other", Handler: "handleDisablePlugin", Description: ""},
 	{Method: "POST", Path: "/api/v1/plugins/{name}/enable", Ability: "AbilityRoot", Group: "Other", Handler: "handleEnablePlugin", Description: ""},
+	{Method: "DELETE", Path: "/api/v1/plugins/{name}/orphans", Ability: "AbilityRoot", Group: "Other", Handler: "handleCleanPluginOrphans", Description: "Removes leftover files and containers of a plugin id that has no installed record."},
 	{Method: "POST", Path: "/api/v1/plugins/{name}/panels/{panel}/actions/{action}", Ability: "AbilityWriteSensitive", Group: "Other", Handler: "handlePluginPanelAction", Description: ""},
 	{Method: "GET", Path: "/api/v1/plugins/{name}/panels/{panel}/data", Ability: "AbilityRead", Group: "Other", Handler: "handlePluginPanelData", Description: ""},
 	{Method: "POST", Path: "/api/v1/plugins/{name}/restart", Ability: "AbilityRoot", Group: "Other", Handler: "handleRestartPlugin", Description: ""},
@@ -2534,6 +2547,10 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "POST", Path: "/api/v1/sleep/schedules/{id}/resume", Ability: "AbilityDeploy", Group: "Other", Handler: "handleResumeSleepSchedule", Description: "Resume a paused sleep schedule; runs missed while paused are not replayed."},
 	{Method: "POST", Path: "/api/v1/sleep/schedules/{id}/run", Ability: "AbilityDeploy", Group: "Other", Handler: "handleRunSleepSchedule", Description: "Run a sleep schedule now, sleep or wake, with the caller's own permissions."},
 	{Method: "GET", Path: "/api/v1/slo/summary", Ability: "AbilityRead", Group: "Other", Handler: "handleSLOSummary", Description: ""},
+	{Method: "GET", Path: "/api/v1/spend-budgets", Ability: "AbilityRead", Group: "Other", Handler: "handleListSpendBudgets", Description: "Spend lock: reads follow team visibility, writes are root only."},
+	{Method: "PUT", Path: "/api/v1/spend-budgets", Ability: "AbilityRoot", Group: "Other", Handler: "handlePutSpendBudget", Description: "Creates or updates the spend budget of one scope and provider; a stale version is refused with 409."},
+	{Method: "GET", Path: "/api/v1/spend-budgets/summary", Ability: "AbilityRead", Group: "Other", Handler: "handleSpendBudgetSummary", Description: "Returns committed spend, remaining room and state per visible scope, with the servers counted for scopes the caller may see."},
+	{Method: "DELETE", Path: "/api/v1/spend-budgets/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleDeleteSpendBudget", Description: "Removes one spend budget by id."},
 	{Method: "GET", Path: "/api/v1/ssh-node-provisions", Ability: "AbilityRoot", Group: "Other", Handler: "handleListSSHNodeProvisions", Description: ""},
 	{Method: "GET", Path: "/api/v1/ssh-node-provisions/{id}", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetSSHNodeProvision", Description: ""},
 	{Method: "GET", Path: "/api/v1/ssh-node-provisions/{id}/host-key", Ability: "AbilityRoot", Group: "Other", Handler: "handleGetSSHProvisionHostKey", Description: "Returns the pinned and pending host key of one ssh provision."},

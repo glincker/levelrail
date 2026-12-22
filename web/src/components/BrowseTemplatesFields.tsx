@@ -33,6 +33,7 @@ import {
   useServiceTemplate,
   type ServiceTemplateListItem,
 } from '../queries/serviceTemplates'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Same app-name shape CreateComposeFields validates against
 // (validateAppResource, internal/api/apps.go).
@@ -227,14 +228,18 @@ export function BrowseTemplatesFields({
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="truncate text-sm font-medium text-foreground">
-                    {service.name}
-                  </span>
+                  <TruncatedText
+                    as="span"
+                    text={service.name}
+                    className="truncate text-sm font-medium text-foreground"
+                  />
                   <Badge variant="success">{t('wizard.created')}</Badge>
                 </div>
-                <p className="truncate text-xs text-muted-foreground">
-                  {service.image}
-                </p>
+                <TruncatedText
+                  as="p"
+                  text={service.image}
+                  className="truncate text-xs text-muted-foreground"
+                />
               </div>
               <Button
                 type="button"

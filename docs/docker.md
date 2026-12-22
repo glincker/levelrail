@@ -34,7 +34,7 @@ docker run -d \
   -e APP_DATA_DIR=/var/lib/levelrail-data \
   -e APP_ADMIN_USERNAME=admin \
   -e APP_ADMIN_PASSWORD=change-me \
-  ghcr.io/glincker/levelrail:beta
+  ghcr.io/glincker/levelrail:latest
 ```
 
 </Tab>
@@ -76,7 +76,7 @@ docker run -d \
   -e APP_JOIN_TOKEN=your-one-time-join-token \
   -e APP_CA_FINGERPRINT=control-plane-ca-fingerprint \
   -e APP_AGENT_IDENTITY_FILE=/var/lib/levelrail-agent/identity.json \
-  ghcr.io/glincker/levelrail-agent:beta
+  ghcr.io/glincker/levelrail-agent:latest
 ```
 
 **`APP_JOIN_TOKEN`** and **`APP_CA_FINGERPRINT`** are only needed for first enrollment (the fingerprint is printed next to the token, see [Multi-node](/multi-node)). After that, the agent saves its mTLS identity to `APP_AGENT_IDENTITY_FILE`. Mount that path on a named volume, or the agent will have to re-enroll on every container restart.

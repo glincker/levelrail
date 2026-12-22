@@ -18,5 +18,9 @@
     "deploy": "Auf diesem Server bereitstellen",
     "deployWaiting": "Verfügbar, sobald er online ist.",
     "deployingTo": "Bereitstellung auf {{name}}"
+  },
+  "picker": {
+    "more": "Weitere Anbieter",
+    "fewer": "Weniger anzeigen"
   }
 }

@@ -3,7 +3,6 @@ import {
   CircleAlertGlassIcon,
   CircleCheckGlassIcon,
   CircleXGlassIcon,
-  LoaderCircleGlassIcon,
   LockGlassIcon,
 } from '@thesvg/ui-react'
 import { Switch } from '@/components/ui/switch'
@@ -12,6 +11,7 @@ import { cn } from '@/lib/utils'
 import { TONE } from '../kit/tone'
 import type { PolicyDocument } from '../../queries/iamPolicies'
 import type { FieldIssue, IamFinding } from '../../queries/iamBuilder'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 const PLANNED_KEYS = ['sourceIp', 'timeWindow', 'mfa'] as const
 
@@ -77,7 +77,7 @@ export function JsonPanel({
           )}
         >
           {checking ? (
-            <LoaderCircleGlassIcon className="size-5 animate-spin motion-reduce:animate-none" />
+            <LevelrailLoader size="row" decorative />
           ) : valid ? (
             <CircleCheckGlassIcon className="size-5 text-tone-success" />
           ) : (

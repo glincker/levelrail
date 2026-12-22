@@ -46,6 +46,7 @@ type PreviewPolicyResource struct {
 	GateBasicAuth             bool    `json:"gate_basic_auth"`
 	GateUsername              string  `json:"gate_username"`
 	GatePasswordSet           bool    `json:"gate_password_set"`
+	GateGenerated             bool    `json:"gate_generated"`
 	AllowIndexing             bool    `json:"allow_indexing"`
 
 	MigrateCommand                 string   `json:"migrate_command"`
@@ -60,6 +61,8 @@ type PreviewPolicyResource struct {
 	HeadInclude                    []string `json:"head_include"`
 	HeadExclude                    []string `json:"head_exclude"`
 	RequireLabels                  []string `json:"require_labels"`
+	// GateKeptDomains is set only by a change: hosts left alone because they have their own password.
+	GateKeptDomains []string `json:"gate_kept_domains,omitempty"`
 }
 
 // SetPreviewPolicyRequest is PUT .../preview-policy's body; nil fields are left unchanged.
@@ -176,5 +179,40 @@ func (c *Client) previewSuspendAction(ctx context.Context, appName string, prNum
 	var out PreviewEnvironmentResource
 	path := fmt.Sprintf("/api/v1/apps/%s/previews/%d/%s", PathEscape(appName), prNumber, action)
 	err := c.do(ctx, http.MethodPost, path, nil, &out)
+	return out, err
+}
+
+// PreviewGateReveal is the generated preview gate password after a step-up.
+type PreviewGateReveal struct {
+	Username         string `json:"username"`
+	Password         string `json:"password"`
+	Generated        bool   `json:"generated"`
+	HideAfterSeconds int    `json:"hide_after_seconds"`
+}
+
+// PreviewGateRotation reports a rotation; the new value is never returned.
+type PreviewGateRotation struct {
+	Rotated         bool     `json:"rotated"`
+	PreviewsUpdated int      `json:"previews_updated"`
+	FailedDomains   []string `json:"failed_domains,omitempty"`
+	// KeptDomains have their own password, which rotate never replaces.
+	KeptDomains []string `json:"kept_domains,omitempty"`
+}
+
+type previewGateStepUpBody struct {
+	StepUp *StepUpProof `json:"step_up,omitempty"`
+}
+
+// RevealPreviewGatePassword calls POST /api/v1/apps/{name}/preview-policy/reveal-gate-password.
+func (c *Client) RevealPreviewGatePassword(ctx context.Context, app string, proof *StepUpProof) (PreviewGateReveal, error) {
+	var out PreviewGateReveal
+	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(app)+"/preview-policy/reveal-gate-password", previewGateStepUpBody{StepUp: proof}, &out)
+	return out, err
+}
+
+// RotatePreviewGatePassword calls POST /api/v1/apps/{name}/preview-policy/rotate-gate-password.
+func (c *Client) RotatePreviewGatePassword(ctx context.Context, app string, proof *StepUpProof) (PreviewGateRotation, error) {
+	var out PreviewGateRotation
+	err := c.do(ctx, http.MethodPost, "/api/v1/apps/"+PathEscape(app)+"/preview-policy/rotate-gate-password", previewGateStepUpBody{StepUp: proof}, &out)
 	return out, err
 }

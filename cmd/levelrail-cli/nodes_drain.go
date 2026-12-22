@@ -136,6 +136,9 @@ func printDrainPreview(out io.Writer, p apiclient.NodeDrainPlan) {
 		to := "stays: " + it.Reason
 		if it.TargetNode != nil {
 			to = it.TargetNode.Name
+			if it.Method != "" {
+				to += " (" + it.Method + ")"
+			}
 		}
 		_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\n", it.Kind, it.Name, to)
 	}

@@ -16,6 +16,7 @@ import type { NotificationChannel } from '../types/notificationChannel'
 import { formatDateTime } from '@/lib/formatDate'
 import { formatRelativeTime } from '@/lib/relativeTime'
 import { NotificationDeliveryTimeline } from './NotificationDeliveryTimeline'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 function formatDate(iso: string): string {
   return formatDateTime(new Date(iso))
@@ -104,10 +105,8 @@ export function NotificationDeliveryHistoryDialog({
                     )}
                   </div>
                   {!delivery.success && delivery.error ? (
-                    <p
-                      className="mt-1.5 truncate text-xs text-destructive"
-                      title={delivery.error}
-                    >
+                    <p className="mt-1.5 truncate text-xs text-destructive">
+                      <ClipReveal text={delivery.error} />
                       {truncateError(delivery.error)}
                     </p>
                   ) : null}

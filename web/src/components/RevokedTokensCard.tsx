@@ -20,6 +20,7 @@ import {
 } from '../queries/runtimeSettings'
 import { useCleanupTokens } from '../queries/tokens'
 import type { TokenResource } from '../types/token'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export const REVOKED_TOKEN_SETTING = 'retention.revoked_token_days'
 
@@ -112,7 +113,7 @@ export function RevokedTokensCard({ tokens }: { tokens: TokenResource[] }) {
                 key={tok.id}
                 className="flex items-center justify-between gap-3 py-1.5"
               >
-                <span className="truncate">{tok.name}</span>
+                <TruncatedText as="span" text={tok.name} className="truncate" />
                 {tok.revoked_at ? (
                   <span className="shrink-0 text-xs text-muted-foreground">
                     {t('tokensPage.revoked.revokedAt')}{' '}

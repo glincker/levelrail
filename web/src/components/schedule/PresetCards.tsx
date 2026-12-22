@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { LiftCheck } from '@/components/ui/lift-check'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export interface PresetCard {
   id: string
@@ -94,7 +95,10 @@ export function PresetCards({
           ) : null}
           <span className="flex min-w-0 items-center gap-1.5">
             {card.icon}
-            <span className="truncate text-sm font-medium">{card.label}</span>
+            <span className="truncate text-sm font-medium">
+              <ClipReveal text={card.label} />
+              {card.label}
+            </span>
           </span>
           <span className="text-xs text-muted-foreground">{card.caption}</span>
         </button>

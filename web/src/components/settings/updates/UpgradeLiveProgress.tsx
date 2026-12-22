@@ -1,9 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import {
-  LoaderCircleGlassIcon,
-  TriangleAlertGlassIcon,
-  WifiOffGlassIcon,
-} from '@thesvg/ui-react'
+import { TriangleAlertGlassIcon, WifiOffGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import {
@@ -12,6 +8,8 @@ import {
   type ActionState,
 } from '@/lib/upgradeControl'
 import { formatElapsed } from '@/lib/upgradeTime'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 export interface UpgradeLiveProgressProps {
   step: string
@@ -125,12 +123,12 @@ export function UpgradeLiveProgress({
         <div className="space-y-1.5 rounded-md border border-border p-3">
           <div className="flex items-center justify-between gap-2 text-sm">
             <span className="flex min-w-0 items-center gap-2 font-medium">
-              <LoaderCircleGlassIcon
-                size="1.4em"
-                className="shrink-0 text-primary motion-safe:animate-spin"
-                aria-hidden="true"
+              <LevelrailLoader
+                size="row"
+                className="shrink-0 text-primary"
+                decorative
               />
-              <span className="truncate">{stepName}</span>
+              <TruncatedText as="span" text={stepName} className="truncate" />
             </span>
             <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
               {t('control.elapsed', {

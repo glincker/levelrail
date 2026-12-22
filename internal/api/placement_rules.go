@@ -55,6 +55,7 @@ func (rt *Router) ruledRequest(ctx context.Context, kind, name string, cands []p
 	if err != nil {
 		return cands, req, err
 	}
+	cands = rt.sameArchCandidates(ctx, kind, name, cands)
 	out, err := rt.withWorkloads(ctx, rules, name, cands)
 	return out, rules.request(req), err
 }

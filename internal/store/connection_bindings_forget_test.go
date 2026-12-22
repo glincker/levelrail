@@ -57,3 +57,53 @@ func TestBindingRowsFollowTheirAppOrgAndConnection(t *testing.T) {
 		t.Errorf("second delete err = %v, want not found", err)
 	}
 }
+
+// Every deletable kind the hub projects drops its bindings and sidecar, so a
+// reconnected provider starts at the instance default.
+func TestDeletingStorageConnectionsForgetsTheirRef(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	must := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	target := func(id string) BackupTarget {
+		b := newTestBackupTarget()
+		b.ID, b.Name = id, id
+		return b
+	}
+	bucket := StorageBucket{ID: "sb_forget", Name: "forget"}
+	cases := []struct {
+		ref    string
+		create func() error
+		remove func() error
+	}{
+		{"nodeprovider:aws", func() error { return db.SaveNodeProviderConnection(ctx, NodeProviderConnection{Provider: "aws"}) },
+			func() error { return db.DeleteNodeProviderConnection(ctx, "aws") }},
+		{"cfhub:cloudflare", func() error { return db.SaveCloudflareHub(ctx, CloudflareHub{SecretRef: "r", TokenType: "user"}) },
+			func() error { return db.DeleteCloudflareHub(ctx) }},
+		{"cloudaccount:aws-prod", func() error { return db.CreateCloudAccount(ctx, CloudAccount{ID: "aws-prod", Provider: "aws"}) },
+			func() error { return db.DeleteCloudAccount(ctx, "aws-prod") }},
+		{"backup:bt_del", func() error { return db.SaveBackupTarget(ctx, target("bt_del")) },
+			func() error { return db.DeleteBackupTarget(ctx, "bt_del") }},
+		{"backup:bt_retire", func() error { return db.SaveBackupTarget(ctx, target("bt_retire")) },
+			func() error { _, err := db.RetireBackupTarget(ctx, "bt_retire"); return err }},
+		{"backup:" + BuiltinTargetID(bucket.ID), func() error { _, err := db.CreateBuiltinBucket(ctx, bucket); return err },
+			func() error { return db.DeleteBuiltinBucket(ctx, bucket.ID) }},
+	}
+	for _, tc := range cases {
+		must(tc.create())
+		must(db.UpsertConnectionMeta(ctx, ConnectionMeta{Ref: tc.ref, ScopeType: ConnectionScopeInstance}))
+		_, err := db.CreateConnectionBinding(ctx, ConnectionBinding{Ref: tc.ref, TargetType: BindingTargetOrg, TargetID: DefaultTeamID, Role: "dns"})
+		must(err)
+		must(tc.remove())
+		if rows, _ := db.ListConnectionBindingsByRef(ctx, tc.ref); len(rows) != 0 {
+			t.Errorf("%s: %d bindings left after delete", tc.ref, len(rows))
+		}
+		if _, err := db.GetConnectionMeta(ctx, tc.ref); !errors.Is(err, ErrConnectionMetaNotFound) {
+			t.Errorf("%s: meta after delete err = %v, want not found", tc.ref, err)
+		}
+	}
+}

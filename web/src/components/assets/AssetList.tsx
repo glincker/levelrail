@@ -33,6 +33,7 @@ import {
   type CopyFormat,
 } from '../../lib/assetsFormat'
 import type { AssetBucket, AssetItem } from '../../types/assets'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 type UrlKind = 'origin' | 'cdn'
 
@@ -109,7 +110,8 @@ function AssetRow({
     <li className="flex items-center gap-2.5 rounded-lg border border-border bg-card px-2.5 py-2">
       <Thumb bucketId={bucket.id} item={item} />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium" title={item.key}>
+        <p className="truncate text-sm font-medium">
+          <ClipReveal text={item.key} />
           {item.key}
         </p>
         <p className="truncate text-xs text-muted-foreground">

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import { useServiceTemplates } from '../../queries/serviceTemplates'
 import { TemplateLogoTile } from '../TemplateLogoTile'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const RELATED_COUNT = 4
 
@@ -35,9 +36,11 @@ export function RelatedTemplates({
               <TemplateLogoTile id={tpl.id} name={tpl.name} size="md" />
               <span className="min-w-0">
                 <span className="block truncate text-sm font-medium">
+                  <ClipReveal text={tpl.name} />
                   {tpl.name}
                 </span>
                 <span className="block truncate text-xs text-muted-foreground">
+                  <ClipReveal text={tpl.slogan} />
                   {tpl.slogan}
                 </span>
               </span>

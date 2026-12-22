@@ -1,8 +1,4 @@
-import {
-  LoaderGlassIcon,
-  ShieldAlertGlassIcon,
-  ShieldCheckGlassIcon,
-} from '@thesvg/ui-react'
+import { ShieldAlertGlassIcon, ShieldCheckGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
@@ -12,6 +8,7 @@ import {
 } from '../queries/backupVerification'
 import type { BackupHistoryRecord } from '../types/backupHistory'
 import type { BackupVerificationStatus } from '../types/backupVerification'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 // One succeeded backup's verification status plus a "Verify" action,
 // rendered alongside DownloadBackupLink/RestoreBackupDialog in
@@ -126,10 +123,7 @@ function VerificationStatusBadge({
   if (status === 'running') {
     return (
       <Badge variant="muted" className="rounded-full">
-        <LoaderGlassIcon
-          className="size-4.5 animate-spin motion-reduce:animate-none"
-          aria-hidden="true"
-        />
+        <LevelrailLoader size="inline" decorative />
         {auto ? 'Auto-verifying...' : 'Verifying...'}
       </Badge>
     )

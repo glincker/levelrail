@@ -2,8 +2,10 @@ package provision
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"strconv"
 )
 
@@ -129,8 +131,9 @@ type doDropletResponse struct {
 }
 
 type doDroplet struct {
-	ID       int64  `json:"id"`
-	Status   string `json:"status"`
+	ID       int64    `json:"id"`
+	Status   string   `json:"status"`
+	Tags     []string `json:"tags"`
 	Networks struct {
 		V4 []struct {
 			IPAddress string `json:"ip_address"`
@@ -157,6 +160,45 @@ func doDropletTags(provisionID string) []string {
 	}
 	return tags
 }
+
+// FindServerByTag returns the droplet tagged for a provision row id, or "" when none exists.
+// Droplet tags are account wide, so region is unused.
+func (d *DigitalOcean) FindServerByTag(ctx context.Context, _, provisionID string) (string, error) {
+	if provisionID == "" {
+		return "", errors.New("provision: digitalocean find droplet: empty provision id")
+	}
+	tag := doDropletTags(provisionID)[1]
+	path := "/droplets?per_page=200&tag_name=" + url.QueryEscape(tag)
+	rows := 0
+	for i := 0; i < doMaxTagPages; i++ {
+		var out struct {
+			Droplets []doDroplet `json:"droplets"`
+			doLinks
+		}
+		if err := d.client.do(ctx, http.MethodGet, path, nil, &out); err != nil {
+			return "", fmt.Errorf("provision: digitalocean find droplet: %w", err)
+		}
+		for _, dr := range out.Droplets {
+			if containsString(dr.Tags, tag) {
+				return strconv.FormatInt(dr.ID, 10), nil
+			}
+		}
+		rows += len(out.Droplets)
+		if out.Links.Pages.Next == "" {
+			if rows > 0 {
+				// The search is filtered by tag, so other rows mean the filter or the tags cannot be trusted.
+				return "", errors.New("provision: digitalocean find droplet: the tag search returned droplets without the tag")
+			}
+			return "", nil
+		}
+		path = d.client.relativePath(out.Links.Pages.Next)
+	}
+	// An unread page is not a "no such server" answer.
+	return "", errors.New("provision: digitalocean find droplet: too many pages")
+}
+
+// doMaxTagPages bounds a tag search.
+const doMaxTagPages = 20
 
 // CreateServer calls POST /v2/droplets.
 func (d *DigitalOcean) CreateServer(ctx context.Context, opts CreateOpts) (serverID, ipAddr string, err error) {

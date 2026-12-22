@@ -40,6 +40,7 @@ import { DeliveryCard, ProtectionCard } from './DomainSettingsCards'
 import { CompactSettingsProvider } from './compactSettings'
 import { useDomainCheckState } from './useDomainCheckState'
 import { useRecheckCountdown } from './useRecheckCountdown'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const STATE_VARIANT: Record<
   PageState,
@@ -137,10 +138,8 @@ export function DomainDetailPage({
         )}
       >
         <div className="min-w-0">
-          <h1
-            className="truncate font-mono text-base font-semibold"
-            title={domain}
-          >
+          <h1 className="truncate font-mono text-base font-semibold">
+            <ClipReveal text={domain} />
             {domain}
           </h1>
           <p className="text-xs text-muted-foreground">

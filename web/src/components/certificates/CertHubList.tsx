@@ -32,6 +32,7 @@ import {
   domainRowId,
   type CertHealth,
 } from './certHealth'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 function HubRow({
   row,
@@ -82,10 +83,8 @@ function HubRow({
         aria-label={t('certHub.openDetail', { domain })}
         className="flex min-w-0 flex-1 basis-48 flex-col items-start rounded text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <span
-          className="w-full truncate font-mono text-sm font-medium text-foreground"
-          title={domain}
-        >
+        <span className="w-full truncate font-mono text-sm font-medium text-foreground">
+          <ClipReveal text={domain} />
           {domain}
         </span>
         <span className="w-full truncate text-xs text-muted-foreground">

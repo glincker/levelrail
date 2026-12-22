@@ -4,7 +4,6 @@ import {
   CircleCheckGlassIcon,
   CircleGlassIcon,
   FingerprintPatternGlassIcon,
-  LoaderCircleGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
 import {
@@ -31,6 +30,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { PasskeyProviderIcon } from './PasskeyProviderIcon'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 type Stage = 'name' | RegisterPhase | 'done'
 
@@ -134,7 +134,7 @@ export function AddPasskeyDialog({
                   {state === 'done' ? (
                     <CircleCheckGlassIcon className="size-5 text-tone-success" />
                   ) : state === 'active' && working ? (
-                    <LoaderCircleGlassIcon className="size-5 animate-spin motion-reduce:animate-none" />
+                    <LevelrailLoader size="row" decorative />
                   ) : (
                     <CircleGlassIcon className="size-5" />
                   )}

@@ -21,6 +21,7 @@ import { NewAppMenu } from '../NewAppMenu'
 import { FLOATING_CARD } from './cardStyle'
 import { clearScope, useScopeName } from './useScopeName'
 import { Button } from '@/components/ui/button'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // The home route prefetches this exact page size, so it must stay shared.
 export const HOME_APPS_SHOWN = 12
@@ -52,19 +53,24 @@ function AppTile({ app, list }: { app: AppListEntry; list: boolean }) {
       )}
     >
       <AppLogo image={app.image} />
-      <span className="flex min-w-0 flex-1 flex-col">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <Link
           to="/apps/$name"
           params={{ name: app.name }}
-          className="truncate text-sm font-medium text-foreground after:absolute after:inset-0"
+          className="text-sm font-medium wrap-anywhere text-foreground after:absolute after:inset-0"
         >
           {app.name}
         </Link>
-        <span className="truncate font-mono text-xs text-muted-foreground">
-          {domain ?? imageTag(app.image)}
+        <span className="flex min-w-0 items-center gap-2">
+          <AppStatusText app={app} />
+          {/* Above the tile's link overlay so a clipped value can be revealed. */}
+          <TruncatedText
+            as="span"
+            text={domain ?? imageTag(app.image)}
+            className="relative z-10 font-mono text-xs text-muted-foreground"
+          />
         </span>
       </span>
-      <AppStatusText app={app} />
       {domain ? (
         <Button
           size="icon-sm"
@@ -178,7 +184,7 @@ export function AppsPanel() {
           className={cn(
             list
               ? 'divide-y divide-border'
-              : 'grid gap-2 @2xl:grid-cols-2 @5xl:grid-cols-3',
+              : 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-2',
           )}
         >
           {rows.slice(0, SHOWN).map((app) => (

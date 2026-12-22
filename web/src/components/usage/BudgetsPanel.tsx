@@ -18,6 +18,7 @@ import {
 import { formatMoney } from '../../lib/usageFormat'
 import type { BudgetLevel, UsageBudget } from '../../types/usage'
 import { SegmentedControl } from '@/components/ui/segmented-control'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const LEVEL_VARIANT: Record<
   BudgetLevel,
@@ -36,7 +37,11 @@ function BudgetRow({ b }: { b: UsageBudget }) {
   return (
     <li className="space-y-2 py-3 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="min-w-0 truncate text-sm font-medium">{b.name}</p>
+        <TruncatedText
+          as="p"
+          text={b.name}
+          className="min-w-0 truncate text-sm font-medium"
+        />
         <div className="flex items-center gap-2">
           <Badge variant={LEVEL_VARIANT[b.level]}>
             {t(`budgets.state.${level}`)}

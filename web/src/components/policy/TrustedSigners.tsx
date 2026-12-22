@@ -13,6 +13,7 @@ import {
   useRemoveTrustedSigner,
   useTestTrustedSigners,
 } from '../../queries/trustedSigners'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 type AddMode = 'key' | 'keyless'
 
@@ -57,11 +58,15 @@ export function TrustedSigners({ disabled }: { disabled: boolean }) {
             >
               <div className="flex min-w-0 items-center gap-2">
                 <Badge variant="outline">{t(`trusted.kind.${s.kind}`)}</Badge>
-                <span className="truncate font-mono text-xs">
-                  {s.kind === 'key'
-                    ? s.fingerprint
-                    : `${s.issuer ?? ''} ${s.subject ?? ''}`}
-                </span>
+                <TruncatedText
+                  as="span"
+                  text={
+                    (s.kind === 'key'
+                      ? s.fingerprint
+                      : `${s.issuer ?? ''} ${s.subject ?? ''}`) ?? ''
+                  }
+                  className="truncate font-mono text-xs"
+                />
               </div>
               <Button
                 variant="ghost"

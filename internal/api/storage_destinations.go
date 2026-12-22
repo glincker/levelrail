@@ -355,7 +355,14 @@ func (rt *Router) handleUpdateStorageDestination(w http.ResponseWriter, r *http.
 	if rt.refuseStandbyTargetChange(w, r, existing.ID) {
 		return
 	}
-	if req.AccessKeyID != "" {
+	preset, _ := objectstore.PresetByID(req.Preset)
+	if req.AccessKeyID == "" {
+		moved := existing
+		moved.Provider, moved.Endpoint, moved.Region, moved.Bucket = preset.Provider, res.Endpoint, res.Region, req.Bucket
+		if !rt.authorizeKeptKey(w, r, existing, moved) {
+			return
+		}
+	} else {
 		if rt.backupSecrets == nil {
 			writeError(w, http.StatusNotImplemented, "storage destinations need a master key configured on this control plane")
 			return
@@ -368,7 +375,6 @@ func (rt *Router) handleUpdateStorageDestination(w http.ResponseWriter, r *http.
 			}
 		}
 	}
-	preset, _ := objectstore.PresetByID(req.Preset)
 	if err := rt.backupTargets.UpdateBackupTarget(r.Context(), existing.ID, req.Name, preset.Provider, res.Endpoint, res.Region, req.Bucket); err != nil {
 		rt.internalError(w, "api: update storage destination failed", err, slog.String("id", existing.ID))
 		return

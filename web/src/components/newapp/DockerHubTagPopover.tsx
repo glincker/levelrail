@@ -12,6 +12,7 @@ import { dockerHubBrowseName, withImageTag } from '../../lib/dockerHubImage'
 import { formatBytes } from '../../lib/format'
 import { formatRelativeTime } from '../../lib/relativeTime'
 import { useDockerHubTagBrowse } from '../../queries/dockerhubTags'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const FILTER_DEBOUNCE_MS = 300
 
@@ -80,7 +81,10 @@ export function DockerHubTagPopover({
                   setOpen(false)
                 }}
               >
-                <span className="truncate font-mono">{tag.name}</span>
+                <span className="truncate font-mono">
+                  <ClipReveal text={tag.name} />
+                  {tag.name}
+                </span>
                 <span className="shrink-0 text-muted-foreground">
                   {formatBytes(tag.size_bytes)}
                   {tag.updated_at

@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/progress'
 import { formatMiB, vramPercent } from '../lib/models'
 import type { GpuNode } from '../types/models'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // One GPU node: driver, per-GPU VRAM used vs total, and how many models
 // run there. A node with a GPU but no nvidia container runtime shows the
@@ -26,7 +27,7 @@ export function GpuNodeCard({ node }: { node: GpuNode }) {
         <div className="min-w-0">
           <h3 className="flex items-center gap-2 text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground">
             <CpuGlassIcon className="size-5 shrink-0" aria-hidden="true" />
-            <span className="truncate">{node.name}</span>
+            <TruncatedText as="span" text={node.name} className="truncate" />
             {node.is_local ? <Badge variant="outline">this host</Badge> : null}
           </h3>
           <p className="mt-0.5 text-xs text-muted-foreground">

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '../../lib/apiError'
 import { useRequiredChecks } from './useRequiredChecks'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Names to mark as required in branch protection so a pull request waits for the pipeline.
 export function RequiredChecksList({ appName }: { appName: string }) {
@@ -30,9 +31,9 @@ export function RequiredChecksList({ appName }: { appName: string }) {
             {q.data.checks.map((c) => (
               <li
                 key={c.name}
-                title={c.name}
                 className="max-w-full truncate rounded-md border px-2 py-0.5 font-mono text-xs"
               >
+                <ClipReveal text={c.name} />
                 {c.name}
               </li>
             ))}

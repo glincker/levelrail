@@ -1,0 +1,18 @@
+api_version: 1
+name: fakecloud
+version: 0.1.0
+kind: cloud_provider
+publisher: Example Org
+description: An in memory cloud for proving the provider contract and the host's spend paths with no account.
+summary: In memory test cloud. Three sizes from 0.006 USD per hour, no real servers.
+image: registry.example.com/example/plugin-fakecloud@sha256:0000000000000000000000000000000000000000000000000000000000000000
+abilities: [read]
+contract_version: 1
+outbound_hosts:
+  - api.fakecloud.example
+links:
+  docs_home: https://docs.fakecloud.example/
+  console_home: https://console.fakecloud.example/
+scopes: [Read regions and sizes, Create and delete servers]
+credential_fields:
+  - { name: token, label: API token, secret: true, required: true }

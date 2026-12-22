@@ -15,6 +15,7 @@ import {
   type CanvasHealth,
   type GroupFrame,
 } from '../../lib/infraCanvasLayout'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const DOT: Record<CanvasHealth, string> = {
   healthy: TONE.success.solid,
@@ -174,9 +175,13 @@ function InfraCanvasGroupsBase({
           {labels ? (
             <span className="min-w-0 flex-1">
               <span className="block truncate font-medium text-foreground">
+                <ClipReveal text={f.name} />
                 {f.name}
               </span>
-              <span className="block truncate text-xs text-muted-foreground">
+              <span
+                className="block truncate text-xs text-muted-foreground"
+                title={t('group.members', { count: f.count })}
+              >
                 {t('group.members', { count: f.count })}
               </span>
             </span>

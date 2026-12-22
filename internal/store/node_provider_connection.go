@@ -58,7 +58,18 @@ func (db *DB) RecordNodeProviderTest(ctx context.Context, provider string, ok bo
 
 // DeleteNodeProviderConnection removes the row; absent is not an error.
 func (db *DB) DeleteNodeProviderConnection(ctx context.Context, provider string) error {
-	if _, err := db.ExecContext(ctx, `DELETE FROM node_provider_connections WHERE provider = ?`, provider); err != nil {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("store: delete node provider connection %q: %w", provider, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	if _, err := tx.ExecContext(ctx, `DELETE FROM node_provider_connections WHERE provider = ?`, provider); err != nil {
+		return fmt.Errorf("store: delete node provider connection %q: %w", provider, err)
+	}
+	if err := forgetConnectionRef(ctx, tx, ConnectionRefNodeProvider+provider); err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("store: delete node provider connection %q: %w", provider, err)
 	}
 	return nil

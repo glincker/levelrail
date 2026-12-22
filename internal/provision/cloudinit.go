@@ -3,6 +3,7 @@ package provision
 import (
 	"fmt"
 	"os"
+	"regexp"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/registrypin"
@@ -56,13 +57,16 @@ func (p CloudInitParams) dockerInstallCmd() (string, error) {
 	return "curl -fsSL https://get.docker.com | sh -s -- --mirror " + m, nil
 }
 
+// commitSuffix mirrors the one in internal/version.
+var commitSuffix = regexp.MustCompile(`-((\d+-g)?[0-9a-f]{7,40}(-dirty)?|dirty)$`)
+
 func (p CloudInitParams) agentImage() string {
 	if p.AgentImage != "" {
 		return p.AgentImage
 	}
 	// Same rule as version.ImageTag, repeated to keep this package's dependencies small.
 	tag := strings.TrimPrefix(p.AgentVersion, "v")
-	if tag == "" || tag == "dev" || strings.Contains(tag, "-dev.") {
+	if tag == "" || tag == "dev" || strings.Contains(tag, "-dev.") || commitSuffix.MatchString(tag) {
 		tag = "edge"
 	}
 	return registrymirror.Apply(agentImageOwner+p.AgentName+":"+tag, p.RegistryMirrorPrefix)

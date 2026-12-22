@@ -6,6 +6,7 @@ import { BrandIcon } from '@/components/BrandIcon'
 import { TelemetryLed } from '@/components/ui/TelemetryPanel'
 import { HelpLink } from '@/components/HelpLink'
 import type { useDockerDegraded } from './useDockerDegraded'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Shared shell warning: a compact floating card, severity carried by ring and icon.
 export function FloatingBar({ children }: { children: React.ReactNode }) {
@@ -30,9 +31,10 @@ export function DockerDegradedBanner({
     <FloatingBar>
       <BrandIcon name="docker" className="size-5 shrink-0" />
       <TelemetryLed state="fault" />
-      <span className="min-w-0 truncate md:whitespace-normal">
-        {t('dockerDegraded.message')}
-      </span>
+      <TruncatedText
+        text={t('dockerDegraded.message')}
+        className="min-w-0 md:whitespace-normal"
+      />
       <HelpLink
         path="/troubleshooting"
         label={t('dockerDegraded.guide')}

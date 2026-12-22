@@ -15,6 +15,7 @@ import {
   type DockerGuardStatus,
 } from '../queries/dockerGuard'
 import { SettingsFormAlerts } from './SettingsCard'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const MODES: DockerGuardMode[] = ['enforce', 'audit', 'off']
 
@@ -152,9 +153,11 @@ function DockerGuardForm({ status }: { status: DockerGuardStatus }) {
                       denied: r.denied,
                     })}
                   </span>
-                  <span className="truncate font-mono text-xs text-muted-foreground">
-                    {r.last_path}
-                  </span>
+                  <TruncatedText
+                    as="span"
+                    text={r.last_path}
+                    className="truncate font-mono text-xs text-muted-foreground"
+                  />
                 </li>
               ))}
             </ul>

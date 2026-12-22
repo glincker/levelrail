@@ -172,30 +172,7 @@ func (rt *Router) handleSetDomainBasicAuth(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	key := store.DomainBasicAuthSecretsKey(domain)
-	hasPassword := req.Password != ""
-	if !hasPassword {
-		exists, err := rt.domainBasicAuthSecrets.Exists(r.Context(), key, store.DomainBasicAuthPasswordEnvKey)
-		if err != nil {
-			rt.internalError(w, "api: check domain basic auth password failed", err, slog.String("domain", domain))
-			return
-		}
-		hasPassword = exists
-	}
-	if !hasPassword {
-		writeError(w, http.StatusBadRequest, "password is required the first time basic auth is enabled on a domain")
-		return
-	}
-
-	if req.Password != "" {
-		if err := rt.domainBasicAuthSecrets.SetValue(r.Context(), key, store.DomainBasicAuthPasswordEnvKey, req.Password); err != nil {
-			rt.internalError(w, "api: save domain basic auth password failed", err, slog.String("domain", domain))
-			return
-		}
-	}
-
-	if err := rt.domainBasicAuth.SetDomainBasicAuth(r.Context(), domain, req.Username); err != nil {
-		rt.internalError(w, "api: set domain basic auth failed", err, slog.String("domain", domain))
+	if !rt.saveDomainBasicAuth(w, r, domain, req) {
 		return
 	}
 
@@ -206,6 +183,44 @@ func (rt *Router) handleSetDomainBasicAuth(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	writeJSON(w, http.StatusOK, rt.toDomainBasicAuthResource(r.Context(), domain, auth, found))
+}
+
+// saveDomainBasicAuth writes under the preview gate lock, so the gate never mistakes a half written
+// operator password for its own. It reports false after writing the error response.
+func (rt *Router) saveDomainBasicAuth(w http.ResponseWriter, r *http.Request, domain string, req setDomainBasicAuthRequest) bool {
+	defer store.LockPreviewGate()()
+	key := store.DomainBasicAuthSecretsKey(domain)
+	hasPassword := req.Password != ""
+	if !hasPassword {
+		exists, err := rt.domainBasicAuthSecrets.Exists(r.Context(), key, store.DomainBasicAuthPasswordEnvKey)
+		if err != nil {
+			rt.internalError(w, "api: check domain basic auth password failed", err, slog.String("domain", domain))
+			return false
+		}
+		hasPassword = exists
+	}
+	if !hasPassword {
+		writeError(w, http.StatusBadRequest, "password is required the first time basic auth is enabled on a domain")
+		return false
+	}
+
+	if req.Password != "" {
+		// Marked before the write, so the preview gate never takes a hand set password for its own.
+		if err := rt.domainBasicAuthSecrets.SetValue(r.Context(), key, store.PreviewGateCopyEnvKey, store.PreviewGateCopyByOperator); err != nil {
+			rt.internalError(w, "api: mark domain basic auth password failed", err, slog.String("domain", domain))
+			return false
+		}
+		if err := rt.domainBasicAuthSecrets.SetValue(r.Context(), key, store.DomainBasicAuthPasswordEnvKey, req.Password); err != nil {
+			rt.internalError(w, "api: save domain basic auth password failed", err, slog.String("domain", domain))
+			return false
+		}
+	}
+
+	if err := rt.domainBasicAuth.SetDomainBasicAuth(r.Context(), domain, req.Username); err != nil {
+		rt.internalError(w, "api: set domain basic auth failed", err, slog.String("domain", domain))
+		return false
+	}
+	return true
 }
 
 // handleClearDomainBasicAuth handles DELETE
@@ -224,14 +239,22 @@ func (rt *Router) handleClearDomainBasicAuth(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	if err := rt.domainBasicAuthSecrets.DeleteAll(r.Context(), store.DomainBasicAuthSecretsKey(domain)); err != nil {
-		rt.internalError(w, "api: clear domain basic auth password failed", err, slog.String("domain", domain))
-		return
-	}
-	if err := rt.domainBasicAuth.DeleteDomainBasicAuth(r.Context(), domain); err != nil {
-		rt.internalError(w, "api: clear domain basic auth failed", err, slog.String("domain", domain))
+	if !rt.deleteDomainBasicAuth(w, r, domain) {
 		return
 	}
 	rt.applyAccessChange(r.Context(), domain)
 	writeJSON(w, http.StatusOK, domainBasicAuthResource{Domain: domain})
+}
+
+func (rt *Router) deleteDomainBasicAuth(w http.ResponseWriter, r *http.Request, domain string) bool {
+	defer store.LockPreviewGate()()
+	if err := rt.domainBasicAuthSecrets.DeleteAll(r.Context(), store.DomainBasicAuthSecretsKey(domain)); err != nil {
+		rt.internalError(w, "api: clear domain basic auth password failed", err, slog.String("domain", domain))
+		return false
+	}
+	if err := rt.domainBasicAuth.DeleteDomainBasicAuth(r.Context(), domain); err != nil {
+		rt.internalError(w, "api: clear domain basic auth failed", err, slog.String("domain", domain))
+		return false
+	}
+	return true
 }

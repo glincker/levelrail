@@ -26,6 +26,7 @@ import type {
   TrafficExportSink,
   TrafficExportSinkStatus,
 } from '../../types/trafficExport'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const CHIP_VARIANT = {
   active: 'success',
@@ -94,7 +95,11 @@ export function TrafficExportRow({ sink, status, onEdit }: Props) {
         </span>
       )}
       <div className="min-w-40 flex-1">
-        <p className="truncate text-sm font-medium">{sink.name}</p>
+        <TruncatedText
+          as="p"
+          text={sink.name}
+          className="truncate text-sm font-medium"
+        />
         <p className="truncate text-xs text-muted-foreground">
           {t(`kinds.${sink.kind}`)}
           {sink.target_host

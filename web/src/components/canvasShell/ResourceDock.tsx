@@ -22,6 +22,7 @@ import {
   readSheetWidth,
   writeSheetWidth,
 } from './sheetDock'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export interface DockEntry {
   key: string
@@ -201,9 +202,11 @@ export function ResourceDock({
         </span>
       </div>
       <div className="flex h-11 shrink-0 items-center gap-1 border-b border-border px-3">
-        <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">
-          {title}
-        </h2>
+        <TruncatedText
+          as="h2"
+          text={title}
+          className="min-w-0 flex-1 truncate text-sm font-semibold"
+        />
         <Button
           variant={pinned ? 'secondary' : 'ghost'}
           size="icon-sm"

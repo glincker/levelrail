@@ -235,7 +235,8 @@
       "nav-hubs-cloudflare-activity": "Öffnet diesen Tab des Cloudflare-Hubs.",
       "nav-hubs-cloudflare-registrar": "Öffnet diesen Tab des Cloudflare-Hubs.",
       "settings-trusted-cas": "Verwalten Sie die Stamm-CA-Zertifikate, denen dieser Server vertraut.",
-      "settings-own-certificates": "Eigene Wildcard- oder interne CA-Zertifikate hochladen."
+      "settings-own-certificates": "Eigene Wildcard- oder interne CA-Zertifikate hochladen.",
+      "action-account-recovery": "Prüfe und behebe deine Wege zurück, falls du je ausgesperrt wirst."
     },
     "logs": "Logs",
     "deploys": "Deploys",
@@ -400,5 +401,20 @@
     "copyUrl": "URL von {{name}} kopieren",
     "classic": "{{name}} in Classic öffnen",
     "copied": "URL kopiert."
+  },
+  "cloud": {
+    "keywords": "cloud anbieter provider hetzner digitalocean vultr linode aws oracle alibaba tencent",
+    "connect": "Cloud-Anbieter verbinden",
+    "addServer": "Server hinzufügen",
+    "addServerKeywords": "neu node erstellen vps",
+    "budget": "Ausgabenbudget",
+    "budgetKeywords": "kosten limit geld ausgaben",
+    "installPlugin": "Plugin installieren",
+    "pluginKeywords": "marktplatz erweiterung hinzufügen",
+    "pluginLocked": "Plugins in den Beta-Funktionen aktivieren",
+    "builtin": "Cloud-Anbieter",
+    "installed": "Cloud-Anbieter-Plugin, installiert",
+    "installable": "Cloud-Anbieter-Plugin, über den Marktplatz installieren",
+    "providerKeywords": "cloud anbieter provider server vps"
   }
 }

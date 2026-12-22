@@ -25,6 +25,7 @@ import {
   AttachParkedDialog,
   DeleteParkedDialog,
 } from './DomainLifecycleDialogs'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const DNS_VARIANT = {
   pointing: 'success',
@@ -155,10 +156,8 @@ export function ParkedDomainsGroup() {
                 setSelected((s) => toggleKey(s, p.domain))
               }}
             />
-            <span
-              className="min-w-0 flex-1 truncate font-mono text-sm"
-              title={p.domain}
-            >
+            <span className="min-w-0 flex-1 truncate font-mono text-sm">
+              <ClipReveal text={p.domain} />
               {p.domain}
             </span>
             {p.parked_from ? (

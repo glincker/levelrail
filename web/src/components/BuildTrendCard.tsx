@@ -6,6 +6,7 @@ import { BuildSpeedAdvice } from './BuildSpeedAdvice'
 import { AppBuildCacheRow } from './AppBuildCacheRow'
 import { formatBuildSeconds } from '../lib/buildDuration'
 import { useBuildStats, type BuildRun } from '../queries/buildPerformance'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const BAR_W = 6
 const BAR_GAP = 2
@@ -76,10 +77,8 @@ export function BuildTrendCard({ appName }: { appName: string }) {
         </p>
       ) : null}
       {data && data.trend.builds === 0 ? (
-        <p
-          className="min-w-0 truncate text-xs text-muted-foreground"
-          title={t('trend.empty')}
-        >
+        <p className="min-w-0 truncate text-xs text-muted-foreground">
+          <ClipReveal text={t('trend.empty')} />
           {t('trend.emptyShort')}
         </p>
       ) : null}

@@ -44,7 +44,13 @@ const ScopeServiceSecret = "service_secret"
 
 // ErrValueNotFound means no secret value has been set for a given
 // (service, env key) pair, whether the DEK or the ciphertext is missing.
-var ErrValueNotFound = errors.New("secrets: value not found")
+var ErrValueNotFound error = valueNotFound{}
+
+// valueNotFound carries a marker method so leaf packages can match it without importing this one.
+type valueNotFound struct{}
+
+func (valueNotFound) Error() string        { return "secrets: value not found" }
+func (valueNotFound) SecretValueNotFound() {}
 
 // ErrSecretLocked is returned by SetValueGuarded when overwriting an
 // existing, locked value without overwriteLocked=true; callers surface

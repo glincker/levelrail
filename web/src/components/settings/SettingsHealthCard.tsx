@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { FixAction } from '../fixit/FixAction'
 import { useSettingsFixes } from '../../queries/fixit'
 import { SettingsSection } from '../settingsKit/SettingsSection'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 /** Segmented score bar: one segment per check, lit when the check passes. */
 function ScoreBar({ passing, total }: { passing: number; total: number }) {
@@ -104,7 +105,8 @@ export function SettingsHealthCard({ children }: { children?: ReactNode }) {
                     className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground"
                   >
                     <TelemetryLed state="ok" />
-                    <span className="truncate" title={f.detail || f.title}>
+                    <span className="truncate">
+                      <ClipReveal text={f.detail || f.title} />
                       {f.title}
                     </span>
                   </li>

@@ -32,6 +32,7 @@ import {
   fetchAppChanges,
   type AppChange,
 } from '../../queries/appChanges'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Env seeds the window and page size; the API caps the window at 24h.
 const WINDOW = String(import.meta.env.VITE_ACTIVITY_WINDOW ?? '24h')
@@ -158,10 +159,8 @@ export function ProjectActivity({ apps }: Readonly<{ apps: string[] }>) {
                       className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1.5"
                     >
                       <span aria-hidden="true">{KIND_ICON[r.kind]}</span>
-                      <span
-                        className="min-w-0 flex-1 truncate"
-                        title={r.detail}
-                      >
+                      <span className="min-w-0 flex-1 truncate">
+                        <ClipReveal text={r.detail} />
                         {r.title}
                         {r.actor ? (
                           <span className="text-muted-foreground">

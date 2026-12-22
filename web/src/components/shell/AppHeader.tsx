@@ -19,6 +19,7 @@ import { StatusChip } from './StatusChip'
 import { isMacPlatform } from '@/lib/platform'
 import { usePageTitle } from './pageTitleStore'
 import { useMainScrolled } from './useMainScrolled'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const isMac = isMacPlatform()
 
@@ -68,6 +69,7 @@ export function AppHeader({ onSearch }: { onSearch: () => void }) {
           >
             <SearchGlassIcon size="1.4em" />
             <span className="hidden flex-1 truncate text-left @xl:inline">
+              <ClipReveal text={t('shell.search.placeholder')} />
               {t('shell.search.placeholder')}
             </span>
             <span className="hidden @xl:inline-flex">

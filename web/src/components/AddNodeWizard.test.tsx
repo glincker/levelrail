@@ -1,19 +1,16 @@
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  within,
-} from '@testing-library/react'
+import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { UserEvent } from '@testing-library/user-event'
 import i18next from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import hubsEn from '../locales/en/hubs.json'
 import nodesEn from '../locales/en/nodes.json'
 import nodePluginsEn from '../locales/en/nodePlugins.json'
 import settingsEn from '../locales/en/settings.json'
 import { AddNodeWizard } from './AddNodeWizard'
+import { ApiError } from '../lib/apiError'
+import { renderWithQuery } from '../test/renderWithQuery'
 import type { Brand } from '../types/brand'
 import type {
   NodeProviderRegionResource,
@@ -29,10 +26,15 @@ import type {
 void i18next.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
-  ns: ['nodes', 'settings', 'nodePlugins'],
+  ns: ['nodes', 'settings', 'nodePlugins', 'hubs'],
   defaultNS: 'nodes',
   resources: {
-    en: { nodes: nodesEn, settings: settingsEn, nodePlugins: nodePluginsEn },
+    en: {
+      nodes: nodesEn,
+      settings: settingsEn,
+      nodePlugins: nodePluginsEn,
+      hubs: hubsEn,
+    },
   },
   interpolation: { escapeValue: false },
 })
@@ -124,11 +126,16 @@ vi.mock('../queries/plugins', () => ({
   usePlugins: () => ({ data: pluginList }),
   usePluginAction: () => ({ mutate: vi.fn() }),
 }))
+vi.mock('../queries/providerCatalog', () => ({
+  useProviderCatalog: () => ({ data: [] }),
+  useRefreshProviders: () => vi.fn(),
+}))
 vi.mock('../queries/pluginMarketplace', () => ({
   useMarketplace: () => ({ data: { entries: catalogEntries, sources: [] } }),
 }))
 
 const createNodeProvisionMutate = vi.fn()
+let createError: Error | null = null
 vi.mock('../queries/nodeProvision', () => ({
   useNodeProviders: () => ({ data: providers, isLoading: false }),
   useNodeProviderRegions: () => ({
@@ -144,7 +151,8 @@ vi.mock('../queries/nodeProvision', () => ({
   useCreateNodeProvision: () => ({
     mutate: createNodeProvisionMutate,
     isPending: false,
-    isError: false,
+    isError: createError !== null,
+    error: createError,
   }),
   useNodeProvision: () => ({ data: undefined }),
 }))
@@ -190,7 +198,7 @@ async function pickOption(
 }
 
 // Walks the SSH path's host and verify steps, returning on the credentials form.
-function verifySSHHost() {
+async function verifySSHHost() {
   preflightSSHMutate.mockImplementation(
     (
       _input: unknown,
@@ -203,7 +211,7 @@ function verifySSHHost() {
       })
     },
   )
-  fireEvent.change(screen.getByLabelText('Host'), {
+  fireEvent.change(await screen.findByLabelText('Host'), {
     target: { value: '192.0.2.10' },
   })
   fireEvent.click(screen.getByRole('button', { name: 'Verify server' }))
@@ -227,6 +235,7 @@ describe('AddNodeWizard', () => {
   afterEach(() => {
     cleanup()
     createNodeProvisionMutate.mockReset()
+    createError = null
     createSSHNodeProvisionMutate.mockReset()
     preflightSSHMutate.mockReset()
     sshProvisionData = undefined
@@ -236,15 +245,19 @@ describe('AddNodeWizard', () => {
   })
 
   it('opens on the method step, offering a connect action for a provider with no stored token', () => {
-    render(<AddNodeWizard />)
+    renderWithQuery(<AddNodeWizard />)
     fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
 
     const hetzner = screen.getByRole('radio', { name: /Hetzner/ })
     expect(hetzner).toBeEnabled()
     expect(within(hetzner).getByText('Connected')).toBeVisible()
-    expect(screen.queryByRole('button', { name: /DigitalOcean/ })).toBeNull()
-    expect(screen.getAllByRole('link', { name: 'Connect' })).toHaveLength(2)
-    fireEvent.click(screen.getByRole('button', { name: /more/i }))
+    expect(screen.queryByText('DigitalOcean')).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Connect' })).toBeNull()
+    const more = screen.getByRole('button', { name: 'More providers' })
+    expect(
+      more.querySelector('[data-provider-mark="digitalocean"]'),
+    ).not.toBeNull()
+    fireEvent.click(more)
     expect(screen.getAllByRole('link', { name: 'Connect' })).toHaveLength(6)
     expect(
       screen.getByRole('radio', { name: /Enroll with a join token/ }),
@@ -254,8 +267,8 @@ describe('AddNodeWizard', () => {
     ).toBeEnabled()
   })
 
-  it('switches to the manual join-token flow', () => {
-    render(<AddNodeWizard />)
+  it('switches to the manual join-token flow', async () => {
+    renderWithQuery(<AddNodeWizard />)
     fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
     fireEvent.click(
       screen.getByRole('radio', { name: /Enroll with a join token/ }),
@@ -263,7 +276,7 @@ describe('AddNodeWizard', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
     expect(
-      screen.getByRole('button', { name: 'Generate join token' }),
+      await screen.findByRole('button', { name: 'Generate join token' }),
     ).toBeVisible()
   })
 
@@ -289,7 +302,7 @@ describe('AddNodeWizard', () => {
       },
     )
 
-    render(<AddNodeWizard />)
+    renderWithQuery(<AddNodeWizard />)
     fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
     fireEvent.click(screen.getByRole('radio', { name: /Hetzner/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
@@ -335,7 +348,7 @@ describe('AddNodeWizard', () => {
 
   it('shows a live price for a size that has one, and a fallback for one that does not', async () => {
     const user = userEvent.setup()
-    render(<AddNodeWizard />)
+    renderWithQuery(<AddNodeWizard />)
     fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
     fireEvent.click(screen.getByRole('radio', { name: /Hetzner/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
@@ -352,11 +365,56 @@ describe('AddNodeWizard', () => {
     ).toBeVisible()
   })
 
+  async function reachConfirm() {
+    const user = userEvent.setup()
+    renderWithQuery(<AddNodeWizard />)
+    fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
+    fireEvent.click(screen.getByRole('radio', { name: /Hetzner/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    await pickOption(
+      user,
+      document.querySelector('[data-slot="select-trigger"]') as Element,
+      'Falkenstein',
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    fireEvent.click(screen.getByText(/cx22 · 2 vCPU/))
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    fireEvent.change(screen.getByLabelText('Name'), {
+      target: { value: 'web-1' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+  }
+
+  it('titles a spend budget refusal as one and links the provider', async () => {
+    createError = new ApiError(409, 'instance budget reached', {
+      code: 'budget_exceeded',
+    })
+    await reachConfirm()
+
+    expect(
+      await screen.findByText('A spend budget refused this server'),
+    ).toBeVisible()
+    expect(screen.queryByText('Server limit reached')).toBeNull()
+    expect(
+      screen.getByRole('link', { name: 'Open the provider budget' }),
+    ).toBeVisible()
+  })
+
+  it('keeps the server limit title for the cap only', async () => {
+    createError = new ApiError(
+      409,
+      'provision limit reached: 2 of 2 servers exist',
+    )
+    await reachConfirm()
+
+    expect(screen.getByText('Server limit reached')).toBeVisible()
+  })
+
   it('opts an AWS provision into SSH inbound via the wizard toggle', async () => {
     const user = userEvent.setup()
     createNodeProvisionMutate.mockImplementation(() => {})
 
-    render(<AddNodeWizard />)
+    renderWithQuery(<AddNodeWizard />)
     fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
     fireEvent.click(screen.getByRole('radio', { name: /AWS/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
@@ -389,7 +447,7 @@ describe('AddNodeWizard', () => {
     )
   })
 
-  it('walks the SSH path through to creating a provision', () => {
+  it('walks the SSH path through to creating a provision', async () => {
     const created: SSHNodeProvisionResource = {
       id: 'sshp_1',
       name: 'home-server',
@@ -409,13 +467,13 @@ describe('AddNodeWizard', () => {
       },
     )
 
-    render(<AddNodeWizard />)
+    renderWithQuery(<AddNodeWizard />)
     fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
     fireEvent.click(screen.getByRole('radio', { name: /Connect over SSH/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
 
-    expect(screen.getByText('Connect over SSH')).toBeVisible()
-    verifySSHHost()
+    expect(await screen.findByText('Connect over SSH')).toBeVisible()
+    await verifySSHHost()
     fireEvent.change(screen.getByLabelText('Username'), {
       target: { value: 'root' },
     })
@@ -447,13 +505,13 @@ describe('AddNodeWizard', () => {
     expect(screen.getByText('Connecting over SSH')).toBeVisible()
   })
 
-  it('requires a name and a credential before the SSH Connect button enables', () => {
-    render(<AddNodeWizard />)
+  it('requires a name and a credential before the SSH Connect button enables', async () => {
+    renderWithQuery(<AddNodeWizard />)
     fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
     fireEvent.click(screen.getByRole('radio', { name: /Connect over SSH/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
 
-    verifySSHHost()
+    await verifySSHHost()
     fireEvent.change(screen.getByLabelText('Username'), {
       target: { value: 'root' },
     })
@@ -473,21 +531,23 @@ describe('AddNodeWizard', () => {
     expect(screen.getByRole('button', { name: 'Connect' })).toBeEnabled()
   })
 
-  it('never shows credential fields before the host key is confirmed', () => {
-    render(<AddNodeWizard />)
+  it('never shows credential fields before the host key is confirmed', async () => {
+    renderWithQuery(<AddNodeWizard />)
     fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
     fireEvent.click(screen.getByRole('radio', { name: /Connect over SSH/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
 
     expect(screen.queryByLabelText('Private key')).toBeNull()
     expect(screen.queryByLabelText('Password')).toBeNull()
-    expect(screen.getByRole('button', { name: 'Verify server' })).toBeDisabled()
+    expect(
+      await screen.findByRole('button', { name: 'Verify server' }),
+    ).toBeDisabled()
     expect(createSSHNodeProvisionMutate).not.toHaveBeenCalled()
   })
 
   it('shows no plugin tiles when the server knows no provider plugins', () => {
     pluginList = [{ name: 'dns-x', kind: 'dns_provider', state: 'enabled' }]
-    render(<AddNodeWizard />)
+    renderWithQuery(<AddNodeWizard />)
     fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
     fireEvent.click(screen.getByRole('button', { name: /more/i }))
     expect(screen.getAllByRole('link', { name: 'Connect' })).toHaveLength(6)
@@ -504,7 +564,7 @@ describe('AddNodeWizard', () => {
         installed: false,
       },
     ]
-    render(<AddNodeWizard />)
+    renderWithQuery(<AddNodeWizard />)
     fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
     expect(screen.queryByText('Scaleway')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: /more/i }))
@@ -513,5 +573,20 @@ describe('AddNodeWizard', () => {
       'href',
       '/settings/plugins',
     )
+  })
+
+  it('starts the region step for a connected provider plugin', () => {
+    pluginList = [
+      { name: 'scaleway', kind: 'cloud_provider', state: 'enabled' },
+    ]
+    providers.push({ provider: 'scaleway', has_token: true })
+    renderWithQuery(<AddNodeWizard />)
+    fireEvent.click(screen.getByRole('button', { name: /Add server/ }))
+    const tile = screen.getByRole('radio', { name: /scaleway/ })
+    fireEvent.click(tile)
+    expect(tile).toHaveAttribute('aria-checked', 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(screen.getByText('Choose a region')).toBeVisible()
+    providers.pop()
   })
 })

@@ -18,6 +18,7 @@ import { htmlLang } from '../../i18n/direction'
 import { languageFlag } from '../../lib/languageFlags'
 import { useAddonLanguages } from '../../hooks/useAddonLanguages'
 import { isSupportedLanguage, supportedLanguages } from '../../lib/languages'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export interface LanguageMenuProps {
   value: string
@@ -105,9 +106,11 @@ export function LanguageMenu({
               <Flag code={suggestion} />
               <span className="flex min-w-0 flex-1 flex-col leading-tight">
                 <span className="truncate font-medium">
+                  <ClipReveal text={t('language.useBrowser')} />
                   {t('language.useBrowser')}
                 </span>
                 <span className="truncate text-xs text-muted-foreground">
+                  <ClipReveal text={nameOf(suggestion)} />
                   {nameOf(suggestion)}
                 </span>
               </span>
@@ -132,6 +135,7 @@ export function LanguageMenu({
               <Flag code={o.code} />
               <span className="flex min-w-0 flex-1 flex-col leading-tight">
                 <span className="truncate font-medium">
+                  <ClipReveal text={entry?.native ?? o.name} />
                   {entry?.native ?? o.name}
                 </span>
                 <span className="truncate text-xs text-muted-foreground">

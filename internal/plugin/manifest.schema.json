@@ -8,13 +8,97 @@
     "api_version": { "const": 1 },
     "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,39}$" },
     "version": { "type": "string", "pattern": "^[0-9A-Za-z][0-9A-Za-z._+-]{0,39}$" },
-    "kind": { "enum": ["notification_channel", "panel_provider", "dns_provider"] },
+    "kind": { "enum": ["notification_channel", "panel_provider", "dns_provider", "cloud_provider"] },
+    "display_name": { "type": "string", "maxLength": 40 },
     "publisher": { "type": "string", "minLength": 1, "maxLength": 80 },
     "description": { "type": "string", "maxLength": 400 },
     "image": { "type": "string", "pattern": "@sha256:[0-9a-f]{64}$" },
     "abilities": { "type": "array", "items": { "type": "string" } },
     "outbound_hosts": { "type": ["array", "null"], "maxItems": 16, "items": { "type": "string" } },
     "outbound_hosts_from_config": { "type": ["array", "null"], "maxItems": 8, "items": { "type": "string" } },
+    "contract_version": { "type": "integer", "minimum": 1 },
+    "readiness": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "prepare_account": { "type": "boolean" },
+        "capabilities": {
+          "type": ["array", "null"],
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "needs": { "type": ["array", "null"], "maxItems": 8, "items": { "type": "string" } },
+              "unlocked_by": { "type": ["array", "null"], "maxItems": 4, "items": { "type": "string" } },
+              "checks": { "type": ["array", "null"], "maxItems": 12, "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
+    "summary": { "type": "string", "maxLength": 160 },
+    "links": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "docs_home": { "type": "string", "maxLength": 512 },
+        "console_home": { "type": "string", "maxLength": 512 }
+      }
+    },
+    "link_domains": { "type": ["array", "null"], "maxItems": 4, "items": { "type": "string", "maxLength": 253 } },
+    "scopes": { "type": ["array", "null"], "maxItems": 8, "items": { "type": "string", "maxLength": 80 } },
+    "credential_fields": {
+      "type": ["array", "null"],
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$" },
+          "label": { "type": "string", "maxLength": 80 },
+          "secret": { "type": "boolean" },
+          "required": { "type": "boolean" },
+          "placeholder": { "type": "string", "maxLength": 120 },
+          "hint": { "type": "string", "maxLength": 120 }
+        }
+      }
+    },
+    "credential_modes": {
+      "type": ["array", "null"],
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$" },
+          "label": { "type": "string", "maxLength": 60 },
+          "summary": { "type": "string", "maxLength": 160 },
+          "recommended": { "type": "boolean" },
+          "docs_url": { "type": "string", "maxLength": 512, "pattern": "^https://" },
+          "fields": {
+            "type": ["array", "null"],
+            "maxItems": 12,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name"],
+              "properties": {
+                "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$" },
+                "label": { "type": "string", "maxLength": 80 },
+                "secret": { "type": "boolean" },
+                "required": { "type": "boolean" },
+                "placeholder": { "type": "string", "maxLength": 120 },
+                "hint": { "type": "string", "maxLength": 120 }
+              }
+            }
+          }
+        }
+      }
+    },
     "contributes": {
       "type": ["object", "null"],
       "additionalProperties": false,

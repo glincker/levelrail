@@ -129,6 +129,8 @@ type Query struct {
 	Mode string
 	// TargetArch is the "os/arch" the image will run on, empty when unknown.
 	TargetArch string
+	// TargetLocal is true when the app runs on the control plane itself.
+	TargetLocal bool
 	// Labels every chosen runner must carry; an empty value only requires the key.
 	Labels map[string]string
 	// Preferred is a soft preference, Pinned a hard one: a pinned runner that is
@@ -376,6 +378,12 @@ func chooseBuildNode(nodes []NodeInfo, q Query, p Policy) Decision {
 			return Decision{Reason: "control plane: no runner offers build driver " + q.Driver, Kind: FallbackDriverMissing, Arch: q.TargetArch}
 		}
 	}
+	if q.TargetArch != "" {
+		live = filterNodes(live, func(n NodeInfo) bool { return n.Arch == "" || archFits(n.Arch, q.TargetArch) })
+		if len(live) == 0 {
+			return Decision{Reason: "control plane: no runner builds for " + q.TargetArch, Kind: FallbackPlatformMissing, Arch: q.TargetArch}
+		}
+	}
 	if p.Strategy == StrategyFirst || p.Strategy == "" {
 		if len(q.Labels) > 0 {
 			live = filterNodes(live, func(n NodeInfo) bool { return n.hasLabels(q.Labels) })
@@ -393,12 +401,6 @@ func chooseBuildNode(nodes []NodeInfo, q Query, p Policy) Decision {
 		live = filterNodes(live, func(n NodeInfo) bool { return n.hasLabels(q.Labels) })
 		if len(live) == 0 {
 			return Decision{Reason: "control plane: no runner carries labels " + labelString(q.Labels), Kind: FallbackLabelMissing}
-		}
-	}
-	if q.TargetArch != "" {
-		live = filterNodes(live, func(n NodeInfo) bool { return n.Arch == "" || archFits(n.Arch, q.TargetArch) })
-		if len(live) == 0 {
-			return Decision{Reason: "control plane: no runner builds for " + q.TargetArch, Kind: FallbackPlatformMissing, Arch: q.TargetArch}
 		}
 	}
 	if p.PressureHold {

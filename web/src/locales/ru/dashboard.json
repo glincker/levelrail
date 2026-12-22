@@ -152,7 +152,11 @@
     "databasesLine_one": "{{count}} база данных",
     "databasesLine_few": "{{count}} базы данных",
     "databasesLine_many": "{{count}} баз данных",
-    "databasesLine_other": "{{count}} базы данных"
+    "databasesLine_other": "{{count}} базы данных",
+    "serversLine_one": "{{count}} сервер",
+    "serversLine_few": "{{count}} сервера",
+    "serversLine_many": "{{count}} серверов",
+    "serversLine_other": "{{count}} сервера"
   },
   "recommendations": {
     "line_one": "{{count}} рекомендация",

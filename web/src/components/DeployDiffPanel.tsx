@@ -17,6 +17,7 @@ import { deployDiff, envValueVisible } from '../lib/deployDiff'
 import { formatBytes, formatNanoCpus } from '../lib/format'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const STATUS_VARIANT: Record<
   DeployCompareEnvChange['status'],
@@ -42,9 +43,9 @@ function Value({ text, strong }: { text: string; strong?: boolean }) {
   return (
     <span className="flex min-w-0 items-center gap-1">
       <span
-        title={text}
         className={`min-w-0 truncate font-mono text-xs ${strong ? 'text-foreground' : 'text-muted-foreground'}`}
       >
+        <ClipReveal text={text} />
         {text}
       </span>
       <button
@@ -119,7 +120,8 @@ function EnvRows({ rows }: { rows: DeployCompareEnvChange[] }) {
         <li key={c.key} className="flex flex-wrap items-center gap-2 text-sm">
           <span className="flex w-36 shrink-0 items-center gap-1 font-mono text-xs font-medium text-foreground">
             <KindIcon kind={c.kind} />
-            <span className="truncate" title={c.key}>
+            <span className="truncate">
+              <ClipReveal text={c.key} />
               {c.key}
             </span>
           </span>

@@ -8,6 +8,7 @@ import "net/http"
 func (rt *Router) registerConnectionRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/connections", rt.requireAbility(AbilityReadSensitive, rt.handleListConnections))
 	mux.HandleFunc("GET /api/v1/connections/catalog", rt.requireAbility(AbilityRead, rt.handleConnectionCatalog))
+	mux.HandleFunc("GET /api/v1/connections/compatible", rt.requireAbility(AbilityWriteSensitive, rt.handleCompatibleConnections))
 	mux.HandleFunc("GET /api/v1/connections/{ref}", rt.requireAbility(AbilityReadSensitive, rt.handleGetConnection))
 	mux.HandleFunc("PUT /api/v1/connections/{ref}/meta", rt.requireAbility(AbilityWriteSensitive, rt.handleSetConnectionMeta))
 	mux.HandleFunc("GET /api/v1/apps/{name}/bindings", rt.requireAbilityForResource(AbilityRead, appResourceFromPath, rt.handleListAppBindings))

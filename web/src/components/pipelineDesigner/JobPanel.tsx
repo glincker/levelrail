@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import type { PipelineEditOp, PipelineGraphNode } from '../../types/pipelines'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Only kinds that are valid without extra arguments.
 const STEP_KINDS = ['run', 'build', 'deploy', 'approval', 'rollback'] as const
@@ -172,9 +173,11 @@ export default function JobPanel({
       <ol aria-label={t('definitionGraph.steps')} className="space-y-1">
         {steps.map((step, i) => (
           <li key={`${i}-${step}`} className="flex items-center gap-1">
-            <span className="min-w-0 flex-1 truncate font-mono text-xs">
-              {`${i + 1}. ${step}`}
-            </span>
+            <TruncatedText
+              as="span"
+              text={`${i + 1}. ${step}`}
+              className="min-w-0 flex-1 truncate font-mono text-xs"
+            />
             <Button
               size="sm"
               variant="ghost"

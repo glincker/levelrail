@@ -18,6 +18,7 @@ import {
   type Suggestion,
 } from '../../lib/sqlConsole/complete'
 import type { DbSchemaNode } from '../../types/databaseViewer'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const LIST_ROW_PX = 28
 const LIST_PAD_PX = 8
@@ -189,9 +190,11 @@ export function SqlEditor({
               >
                 {s.label}
               </span>
-              <span className="truncate text-xs text-muted-foreground">
-                {s.detail ?? ''}
-              </span>
+              <TruncatedText
+                as="span"
+                text={s.detail ?? ''}
+                className="truncate text-xs text-muted-foreground"
+              />
             </li>
           ))}
         </ul>

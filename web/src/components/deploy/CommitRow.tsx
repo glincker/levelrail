@@ -7,6 +7,7 @@ import type {
   CommitDeployStatus,
   GitCommit,
 } from '../../queries/gitSourceCommits'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const STATUS_TONE: Record<CommitDeployStatus, Tone> = {
   deployed: 'success',
@@ -43,10 +44,8 @@ export function CommitRow({
   return (
     <li className="flex items-center gap-3 py-2">
       <div className="min-w-0 flex-1">
-        <p
-          className="truncate text-sm font-medium"
-          title={commit.message || t('git.noMessage')}
-        >
+        <p className="truncate text-sm font-medium">
+          <ClipReveal text={commit.message || t('git.noMessage')} />
           {commit.message || t('git.noMessage')}
         </p>
         <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">

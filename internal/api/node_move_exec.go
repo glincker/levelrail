@@ -65,6 +65,9 @@ func (e *moveExecutor) Preflight(ctx context.Context, m store.NodeMove) error {
 		if len(svc.BindMounts) > 0 {
 			return nodemove.Permanent(fmt.Errorf("app %q mounts host directories, which cannot be copied between nodes: replace them with named volumes or move the data by hand", m.Resource))
 		}
+		if err := e.checkImageDelivery(ctx, svc, m.ToNodeID); err != nil {
+			return err
+		}
 		for _, dbName := range serviceDatabaseRefs(svc) {
 			db, err := e.rt.databases.GetDesiredDatabase(ctx, dbName)
 			if errors.Is(err, store.ErrDatabaseNotFound) {
@@ -93,15 +96,59 @@ func (e *moveExecutor) Preflight(ctx context.Context, m store.NodeMove) error {
 		if _, err := e.rt.execRuntime(m.FromNodeID); err != nil {
 			return fmt.Errorf("source node is not reachable, its data cannot be copied yet: %w", err)
 		}
+		if err := e.checkDataMethod(ctx, m); err != nil {
+			return err
+		}
 	}
 	return nil
 }
 
-// PrePull pulls the image onto the target while the source still serves, so a
-// large image adds no downtime. Images that a pull on the target cannot
-// reproduce (built here, or behind a stored login) are skipped.
+// imageReceiver is a remote node the control plane can send its own builds to.
+type imageReceiver interface {
+	CheckImageDelivery(ctx context.Context, ref string) error
+}
+
+// checkImageDelivery refuses a move whose image was built here and cannot get to the target.
+func (e *moveExecutor) checkImageDelivery(ctx context.Context, svc *store.DesiredService, toNodeID string) error {
+	if svc.LocalImageID() == "" {
+		return nil
+	}
+	runtime, err := e.rt.execRuntimeFor(toNodeID)
+	if err != nil {
+		return fmt.Errorf("the target node is not reachable, so the image of app %q cannot be sent to it yet: %w", svc.Name, err)
+	}
+	if node, ok := runtime.(imageReceiver); ok {
+		err = node.CheckImageDelivery(ctx, svc.Image)
+	} else if images, ok := runtime.(docker.ImageInspector); ok {
+		var id string
+		if id, err = images.InspectImageID(ctx, svc.Image); err == nil && id == "" {
+			err = agent.ErrImageSourceMissing
+		}
+	}
+	if err == nil {
+		return nil
+	}
+	err = fmt.Errorf("the image of app %q cannot be sent to the target node: %w", svc.Name, err)
+	if errors.Is(err, agent.ErrImageDeliveryUnsupported) || errors.Is(err, agent.ErrImageSourceMissing) {
+		return nodemove.Permanent(err)
+	}
+	return err
+}
+
+// PrePull puts the image on the target while the source still serves, so a
+// large image adds no downtime. An image behind a stored login is skipped, and
+// one built here is always sent, because the target has no other way to get it.
 func (e *moveExecutor) PrePull(ctx context.Context, m store.NodeMove) (string, error) {
 	rs := e.rt.RuntimeSettings()
+	if m.Kind == store.NodeMoveKindApp {
+		svc, err := e.rt.apps.GetDesiredService(ctx, m.Resource)
+		if err != nil {
+			return "", err
+		}
+		if svc.LocalImageID() != "" {
+			return e.sendBuiltImage(ctx, svc.Image, m.ToNodeID)
+		}
+	}
 	if !rs.Bool(ctx, runtimesettings.KeyNodeMovePrepull) {
 		return "pre-pull is turned off", nil
 	}
@@ -120,8 +167,6 @@ func (e *moveExecutor) PrePull(ctx context.Context, m store.NodeMove) (string, e
 		switch {
 		case svc.Image == "":
 			return "no image to pull", nil
-		case svc.ImageID != "" && svc.ImageIDRef == svc.Image:
-			return "image was built on the control plane, so it is not pulled", nil
 		case svc.RegistryCredentialID != "":
 			return "image needs a stored registry login, so the target pulls it on start", nil
 		}
@@ -144,6 +189,22 @@ func (e *moveExecutor) PrePull(ctx context.Context, m store.NodeMove) (string, e
 		return "", err
 	}
 	return "pulled " + ref + " on the target node", nil
+}
+
+// sendBuiltImage has its own time limit (image_delivery.timeout), applied by the transport.
+func (e *moveExecutor) sendBuiltImage(ctx context.Context, ref, toNodeID string) (string, error) {
+	runtime, err := e.rt.execRuntimeFor(toNodeID)
+	if err != nil {
+		return "", fmt.Errorf("%w: resolve target runtime: %w", nodemove.ErrImageUndelivered, err)
+	}
+	puller, ok := runtime.(docker.ImagePuller)
+	if _, remote := runtime.(imageReceiver); !ok || !remote {
+		return "image was built on the control plane and is already there", nil
+	}
+	if err := puller.PullImage(ctx, ref, nil); err != nil {
+		return "", fmt.Errorf("%w: %w", nodemove.ErrImageUndelivered, err)
+	}
+	return "sent " + ref + " to the target node", nil
 }
 
 // prepareCrossNode allocates dbName's mesh port when a connection to it
@@ -408,6 +469,20 @@ func serviceVolumes(s store.DesiredService) []string {
 // database when the database's node is eligible, sends GPU apps through
 // the GPU planner, and otherwise spreads.
 func (e *moveExecutor) PickTarget(ctx context.Context, res nodemove.Resource, fromNodeID, explicit string) (string, error) {
+	target, err := e.pickTarget(ctx, res, fromNodeID, explicit)
+	if err != nil {
+		return "", err
+	}
+	// A drain skips what cannot cross architectures and says why, instead of failing on it.
+	if _, err := e.dataMethod(ctx, res.Kind, res.Name, fromNodeID, target); nodemove.IsPermanent(err) {
+		return "", &nodemove.BlockedError{Reason: err.Error()}
+	} else if err != nil {
+		return "", err
+	}
+	return target, nil
+}
+
+func (e *moveExecutor) pickTarget(ctx context.Context, res nodemove.Resource, fromNodeID, explicit string) (string, error) {
 	if res.Kind == store.NodeMoveKindApp {
 		svc, err := e.rt.apps.GetDesiredService(ctx, res.Name)
 		if err != nil {

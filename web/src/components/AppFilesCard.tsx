@@ -30,6 +30,7 @@ import {
   usePutAppFile,
   type AppFile,
 } from '../queries/appFiles'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const MODE_PATTERN = /^0?[0-7]{3,4}$/
 const DEFAULT_MODE = '0644'
@@ -82,9 +83,11 @@ export function AppFilesCard({ appName }: { appName: string }) {
                 className="flex items-center justify-between gap-3 px-3 py-2"
               >
                 <div className="flex min-w-0 items-center gap-2">
-                  <span className="truncate font-mono text-sm">
-                    {file.path}
-                  </span>
+                  <TruncatedText
+                    as="span"
+                    text={file.path}
+                    className="truncate font-mono text-sm"
+                  />
                   <Badge variant="outline" className="font-mono">
                     {file.mode}
                   </Badge>

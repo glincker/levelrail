@@ -12,6 +12,7 @@ import {
   useStorageOrphans,
 } from '../../queries/backupCoverage'
 import type { StorageOrphan } from '../../types/backupCoverage'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function ownerLabel(o: StorageOrphan): string {
   const b = o.belonged_to
@@ -33,7 +34,11 @@ function OrphanRow({
     <li className="space-y-2 border-b border-border px-3 py-3 last:border-b-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="truncate font-medium">{ownerLabel(orphan)}</p>
+          <TruncatedText
+            as="p"
+            text={ownerLabel(orphan)}
+            className="truncate font-medium"
+          />
           <p className="text-xs text-muted-foreground">
             {t(`orphans.role.${orphan.belonged_to.role}`, {
               defaultValue: orphan.belonged_to.role,

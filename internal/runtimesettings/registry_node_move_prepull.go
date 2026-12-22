@@ -13,7 +13,7 @@ func init() {
 		Key: KeyNodeMovePrepull, Category: CategoryDeploys, Kind: KindBool, Default: "true",
 		Apply:       ApplyLive,
 		Title:       "Pre-pull the image before a move stops the source",
-		Description: "A move or drain pulls the image on the target node before it stops the source, so a large image does not add to the downtime. A failed pre-pull never fails the move. Images built on the control plane and images that need a stored registry login are not pre-pulled. The next move uses a changed value.",
+		Description: "A move or drain pulls the image on the target node before it stops the source, so a large image does not add to the downtime. A failed pre-pull never fails the move. Images that need a stored registry login are not pre-pulled, and an image built on the control plane is always sent first. The next move uses a changed value.",
 	})
 	Register(Definition{
 		Key: KeyNodeMovePrepullTimeout, Category: CategoryDeploys, Kind: KindDuration, Default: "10m",

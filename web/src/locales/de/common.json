@@ -1927,5 +1927,13 @@
       "drift": "Offene Abweichungen: {{count}}"
     },
     "loadError": "Der Hub-Status konnte nicht geladen werden. Es wird nur die Liste angezeigt."
+  },
+  "loader": {
+    "label": "Wird geladen"
+  },
+  "forceAction": {
+    "disconnect": "Trotzdem trennen",
+    "delete": "Trotzdem löschen",
+    "disconnectTitle": "{{name}} wird noch verwendet"
   }
 }

@@ -30,6 +30,7 @@ import {
   type ProjectGroupMember,
 } from '../../queries/projectGroups'
 import { useWallTopology } from '../projectWall/wallTopology'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const NONE = ''
 
@@ -83,9 +84,11 @@ function GroupRow({
         </form>
       ) : (
         <>
-          <span className="min-w-0 flex-1 truncate font-medium">
-            {group.name}
-          </span>
+          <TruncatedText
+            as="span"
+            text={group.name}
+            className="min-w-0 flex-1 truncate font-medium"
+          />
           <span className="text-xs text-muted-foreground">
             {t('wall.groups.count', { count: group.members.length })}
           </span>
@@ -168,7 +171,11 @@ function ResourceRow({
 
   return (
     <li className="flex items-center gap-2 text-sm">
-      <span className="min-w-0 flex-1 truncate">{member.name}</span>
+      <TruncatedText
+        as="span"
+        text={member.name}
+        className="min-w-0 flex-1 truncate"
+      />
       <span className="text-xs text-muted-foreground">
         {t(`wall.groups.kind.${member.kind}`)}
       </span>

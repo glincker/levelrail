@@ -2,6 +2,7 @@ import { useMemo, useState, type MouseEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/components/ui/toast'
+import { isBorrowedKeyConflict } from '@/lib/apiError'
 import { useUrlDialog } from '../kit/useUrlDialog'
 import { CONNECT_DIALOG_PARAMS } from '../nodeProviders/connectDialogParams'
 import { NodeProviderConnectDialog } from '../nodeProviders/NodeProviderConnectDialog'
@@ -23,11 +24,13 @@ export function useProviderConnection(
   name: string,
 ): ProviderConnection {
   const { t } = useTranslation('cloudProvider')
+  const { t: tCommon } = useTranslation('common')
   const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null)
   const focusReturn = useMemo(() => ({ current: trigger }), [trigger])
   const dialog = useUrlDialog(provider.id, 'connect', CONNECT_DIALOG_PARAMS)
   const disconnect = useDisconnectNodeProvider()
   const [confirming, setConfirming] = useState(false)
+  const inUse = isBorrowedKeyConflict(disconnect.error)
 
   const dialogs = (
     <>
@@ -39,23 +42,33 @@ export function useProviderConnection(
       />
       <ConfirmDialog
         open={confirming}
-        onOpenChange={setConfirming}
+        onOpenChange={(open) => {
+          setConfirming(open)
+          if (!open) disconnect.reset()
+        }}
         title={t('connection.disconnectTitle', { name })}
         description={t('connection.disconnectBody')}
-        confirmLabel={t('connection.disconnectConfirm')}
+        confirmLabel={
+          inUse
+            ? tCommon('forceAction.disconnect')
+            : t('connection.disconnectConfirm')
+        }
         tone="destructive"
         pending={disconnect.isPending}
         error={disconnect.isError ? disconnect.error.message : null}
         onConfirm={() =>
-          disconnect.mutate(provider.id, {
-            onSuccess: () => {
-              setConfirming(false)
-              toast.add({
-                title: t('connection.disconnected', { name }),
-                type: 'success',
-              })
+          disconnect.mutate(
+            { provider: provider.id, force: inUse },
+            {
+              onSuccess: () => {
+                setConfirming(false)
+                toast.add({
+                  title: t('connection.disconnected', { name }),
+                  type: 'success',
+                })
+              },
             },
-          })
+          )
         }
       />
     </>

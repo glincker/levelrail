@@ -1789,7 +1789,6 @@ PUT /api/v1/organizations/{id}/env/secrets/{key}
 PUT /api/v1/private-networks/{id}
 PUT /api/v1/projects/{id}/env
 PUT /api/v1/projects/{id}/env/secrets/{key}
-PUT /api/v1/projects/{id}/organization
 PUT /api/v1/projects/{id}/quota
 PUT /api/v1/registry-credentials/{id}
 PUT /api/v1/roles/{id}

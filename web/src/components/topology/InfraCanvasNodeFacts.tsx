@@ -11,6 +11,7 @@ import {
   formatRate,
   type CanvasNodeFacts,
 } from '../../lib/canvasNodeFacts'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Third card line: only facts the API returned, nothing guessed.
 export function NodeFactsLine({
@@ -76,7 +77,8 @@ export function NodeFactsLine({
   return (
     <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
       {parts.length > 0 ? (
-        <span className="min-w-0 truncate" title={parts.join(' · ')}>
+        <span className="min-w-0 truncate">
+          <ClipReveal text={parts.join(' · ')} />
           {parts.join(' · ')}
         </span>
       ) : null}

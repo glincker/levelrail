@@ -378,5 +378,10 @@
     "verifyFail": "Échec de la vérification des identifiants",
     "noProbe": "Aucune vérification d'accès pour ce type de compte.",
     "check": "Vérifier l'accès"
+  },
+  "fault": {
+    "title": "{{provider}} n'a pas pu être affiché.",
+    "copy": "Copier les détails",
+    "copied": "Copié"
   }
 }

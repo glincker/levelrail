@@ -22,6 +22,8 @@ import { AttachDialog } from './AttachDialog'
 import { EffectivePermissions } from './EffectivePermissions'
 import { principalKey } from '../../lib/iamDraft'
 import { VirtualRows } from './VirtualRows'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 type Filter = 'all' | 'user' | 'token'
 const FILTERS: Filter[] = ['all', 'user', 'token']
@@ -66,9 +68,11 @@ function PrincipalRow({
         <Icon className="size-5 shrink-0 text-muted-foreground" />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm text-foreground">
+            <ClipReveal text={p.name} />
             {p.name}
           </span>
           <span className="block truncate text-xs text-muted-foreground">
+            <ClipReveal text={p.detail || p.principal_id} />
             {p.detail || p.principal_id}
           </span>
         </span>
@@ -258,9 +262,11 @@ export function AccessPanel({ initialKey }: { initialKey?: string }) {
                       key={pol.id}
                       className="flex items-center justify-between gap-2 px-3 py-2"
                     >
-                      <span className="min-w-0 truncate text-sm text-foreground">
-                        {pol.name}
-                      </span>
+                      <TruncatedText
+                        as="span"
+                        text={pol.name}
+                        className="min-w-0 truncate text-sm text-foreground"
+                      />
                       <Button
                         type="button"
                         variant="ghost"

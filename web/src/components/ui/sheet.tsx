@@ -78,7 +78,7 @@ function Sheet({
 }
 
 export const SHEET_BASE =
-  'fixed z-50 bg-popover ring-1 ring-foreground/12 shadow-dialog motion-sheet flex flex-col gap-4 bg-clip-padding text-sm text-foreground data-ending-style:opacity-0 data-starting-style:opacity-0 data-[dragging]:transition-none'
+  'fixed z-50 menu-surface motion-sheet flex flex-col gap-4 bg-clip-padding text-sm text-foreground data-ending-style:opacity-0 data-starting-style:opacity-0 data-[dragging]:transition-none'
 
 // Below sm a left or right sheet becomes a bottom sheet; from sm up it floats inset 12px.
 export const SHEET_SIDE: Record<'top' | 'right' | 'bottom' | 'left', string> = {
@@ -213,7 +213,7 @@ function SheetFooter({ className, ...props }: React.ComponentProps<'div'>) {
     <div
       data-slot="sheet-footer"
       className={cn(
-        'sticky bottom-0 mt-auto flex flex-col-reverse gap-2 border-t bg-popover p-4 sm:flex-row sm:justify-end',
+        'sticky bottom-0 mt-auto flex flex-col-reverse gap-2 border-t border-foreground/8 bg-foreground/3 p-4 sm:flex-row sm:justify-end',
         className,
       )}
       {...props}

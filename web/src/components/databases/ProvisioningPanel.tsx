@@ -35,6 +35,7 @@ import {
   type ProvisionConnection,
 } from '../../lib/provisionConnection'
 import { formatTime } from '@/lib/formatDate'
+import { SpinIcon } from '@/components/ui/levelrail-loader'
 
 const isDone = (s: ProvisionStep) =>
   s.status === 'done' || s.status === 'skipped'
@@ -88,10 +89,11 @@ function StepGlyph({ status }: { status: ProvisionStep['status'] }) {
       )
     case 'started':
       return (
-        <LoaderCircleGlassIcon
+        <SpinIcon
+          icon={LoaderCircleGlassIcon}
           size="1.4em"
           aria-hidden="true"
-          className={`${cls} animate-spin text-primary`}
+          className={`${cls} lr-spin text-primary`}
         />
       )
     case 'failed':

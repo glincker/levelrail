@@ -26,6 +26,7 @@ import {
   CardTitle,
   CardDescription,
 } from '../../components/ui/card'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export const Route = createFileRoute('/settings/')({
   component: SettingsHubPage,
@@ -86,7 +87,10 @@ function CompactHubLink({ item }: { item: LabelledSettingsItem }) {
       className="flex h-8 min-w-0 items-center gap-2 rounded-md px-2 text-sm text-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
     >
       <item.icon className="size-4 shrink-0 text-muted-foreground" />
-      <span className="truncate">{item.title}</span>
+      <span className="truncate">
+        <ClipReveal text={item.title} />
+        {item.title}
+      </span>
       <span id={descId} className="sr-only">
         {item.description}
       </span>

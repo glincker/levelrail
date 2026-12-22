@@ -24,6 +24,7 @@ import {
   type FixResult,
   type FixRisk,
 } from '../../queries/fixit'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const RISK_VARIANT: Record<FixRisk, 'success' | 'warning' | 'destructive'> = {
   safe: 'success',
@@ -110,10 +111,8 @@ export function FixAction({
             <p className="shrink-0 text-sm font-medium text-foreground">
               {fix.title}
             </p>
-            <p
-              className="min-w-0 truncate text-xs text-muted-foreground"
-              title={note}
-            >
+            <p className="min-w-0 truncate text-xs text-muted-foreground">
+              <ClipReveal text={note} />
               {note}
             </p>
           </div>

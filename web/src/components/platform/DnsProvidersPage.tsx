@@ -144,7 +144,10 @@ export function DnsProvidersPage() {
               >
                 <DnsHostTile provider={hostKey(id)} size="md" />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium">
+                  <span
+                    className="block truncate text-sm font-medium"
+                    title={t(`providers.${id}`)}
+                  >
                     {t(`providers.${id}`)}
                   </span>
                   <span className="block truncate text-xs text-muted-foreground">

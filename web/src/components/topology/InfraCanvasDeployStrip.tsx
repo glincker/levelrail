@@ -30,6 +30,8 @@ import {
   NODE_WIDTH,
   type Point,
 } from '../../lib/infraCanvasLayout'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const DOT: Record<StageStatus, string> = {
   pending: 'bg-muted-foreground/30',
@@ -233,19 +235,19 @@ function InfraCanvasDeployStripBase({
             {t('stages.failed')}
           </span>
           {state.cause ? (
-            <span
-              title={state.cause}
-              className="order-last min-w-0 basis-full truncate text-xs text-foreground"
-            >
+            <span className="order-last min-w-0 basis-full truncate text-xs text-foreground">
+              <ClipReveal text={state.cause} />
               {state.cause}
             </span>
           ) : null}
           {state.lastDeployAt ? (
-            <span className="order-last min-w-0 basis-full truncate text-xs text-muted-foreground">
-              {t('stages.lastGood', {
+            <TruncatedText
+              as="span"
+              text={t('stages.lastGood', {
                 time: formatDateTime(state.lastDeployAt),
               })}
-            </span>
+              className="order-last min-w-0 basis-full truncate text-xs text-muted-foreground"
+            />
           ) : null}
           {state.rollbackTo ? (
             <Rollback app={app} to={state.rollbackTo} />

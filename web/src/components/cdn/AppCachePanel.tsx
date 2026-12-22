@@ -32,6 +32,7 @@ import { AppProxyCard } from './AppProxyCard'
 import { HitRateChart } from './HitRateChart'
 import { PurgeHistoryTable } from './PurgeHistoryTable'
 import { PurgePanel } from './PurgePanel'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const TILE_GRID = 'grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-4'
 
@@ -79,10 +80,8 @@ function DomainsTable({
       header: t('app.domain'),
       primary: true,
       cell: (d) => (
-        <span
-          className="block max-w-64 truncate font-mono text-xs"
-          title={d.domain}
-        >
+        <span className="block max-w-64 truncate font-mono text-xs">
+          <ClipReveal text={d.domain} />
           {d.domain}
         </span>
       ),

@@ -49,6 +49,7 @@ import { ConnectChip } from './ConnectChip'
 import { ConnectCodeBlock } from './ConnectCodeBlock'
 import { CONNECT_MODE_ICONS, ConnectIcon } from './connectIcons'
 import { StackPicker } from './StackPicker'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const HIDE_AFTER_MS = 30_000
 const DOWNLOADS: ConnectDownload[] = ['env', 'properties', 'yaml']
@@ -295,10 +296,8 @@ export function ConnectDialog({
                   <span className="text-xs text-muted-foreground">
                     {t('connect.password')}
                   </span>
-                  <span
-                    className="min-w-0 truncate font-mono text-[13px]"
-                    title={password ?? undefined}
-                  >
+                  <span className="min-w-0 truncate font-mono text-[13px]">
+                    <ClipReveal text={password ?? undefined} />
                     {password ?? '••••••••'}
                   </span>
                   <Button

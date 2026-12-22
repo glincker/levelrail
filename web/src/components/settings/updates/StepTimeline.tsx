@@ -3,12 +3,12 @@ import {
   CircleCheckGlassIcon,
   CircleMinusGlassIcon,
   CircleXGlassIcon,
-  LoaderCircleGlassIcon,
 } from '@thesvg/ui-react'
 import { cn } from '@/lib/utils'
 import { formatElapsed } from '@/lib/upgradeTime'
 import { dedupeReason } from '@/lib/upgradeAttempts'
 import type { SelfUpgradeAttempt, SelfUpgradeStep } from '@/queries/selfUpgrade'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 type Row =
   | SelfUpgradeStep
@@ -32,12 +32,7 @@ function StepIcon({ status }: { status: Row['status'] }) {
     )
   }
   if (status === 'running') {
-    return (
-      <LoaderCircleGlassIcon
-        className="size-5 text-primary motion-safe:animate-spin"
-        aria-hidden="true"
-      />
-    )
+    return <LevelrailLoader size="row" className="text-primary" decorative />
   }
   return (
     <CircleCheckGlassIcon

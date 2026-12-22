@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label'
 import { Progress } from '@/components/ui/progress'
 import { useUploadAsset } from '../../queries/assets'
 import { cn } from '@/lib/utils'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 type UploadStatus = 'queued' | 'uploading' | 'done' | 'failed'
 
@@ -149,7 +150,11 @@ export function UploadZone({ bucketId }: Readonly<{ bucketId: string }>) {
         <ul className="space-y-1.5" aria-live="polite">
           {rows.map((r) => (
             <li key={r.id} className="flex items-center gap-3 text-xs">
-              <span className="w-40 truncate">{r.name}</span>
+              <TruncatedText
+                as="span"
+                text={r.name}
+                className="w-40 truncate"
+              />
               {r.status === 'failed' ? (
                 <span className="text-destructive">
                   {t('upload.failed', { message: r.error ?? '' })}

@@ -8,6 +8,7 @@ import {
 import { Badge, type badgeVariants } from '@/components/ui/badge'
 import type { BackupStatus } from '../types/backupHistory'
 import type { RestoreStatus } from '../types/restoreHistory'
+import { SpinIcon } from '@/components/ui/levelrail-loader'
 
 // Shared between BackupsSection's backup and restore history tables: both
 // status unions (BackupStatus, RestoreStatus) are the identical three
@@ -44,12 +45,9 @@ export function StatusBadge({ status }: { status: AttemptStatus }) {
   const StatusIcon = STATUS_ICON[status]
   return (
     <Badge variant={STATUS_BADGE_VARIANT[status]} className="rounded-full">
-      <StatusIcon
-        className={
-          status === 'running'
-            ? 'size-3.5 animate-spin motion-reduce:animate-none'
-            : 'size-3.5'
-        }
+      <SpinIcon
+        icon={StatusIcon}
+        className={status === 'running' ? 'size-3.5 lr-spin' : 'size-3.5'}
         aria-hidden="true"
       />
       {STATUS_LABEL[status]}

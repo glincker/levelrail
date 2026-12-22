@@ -11,6 +11,7 @@ import {
   type PrivateNetworkMapEdge,
 } from '../../../queries/privateNetworks'
 import { useIsRoot } from '../../../hooks/useIsRoot'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const BADGE = {
   allowed: 'success',
@@ -139,9 +140,11 @@ function PathRow({
       onBlur={() => onActive(null)}
     >
       <div className="min-w-0">
-        <p className="truncate text-sm font-medium">
-          {t('paths.pair', { a, b })}
-        </p>
+        <TruncatedText
+          as="p"
+          text={t('paths.pair', { a, b })}
+          className="truncate text-sm font-medium"
+        />
         <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
           <Badge variant={BADGE[tone]}>{status}</Badge>
           {edge.cross_node ? <span>{t('paths.crossNode')}</span> : null}

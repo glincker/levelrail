@@ -328,10 +328,11 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		// this block.
 		opts = append(opts, api.WithOAuthSecrets(secretsManager))
 		// Skipped without a master key: backup targets store and read credentials through secretsManager.
+		creds := backupCreds(db, secretsManager)
 		probeSettings := runtimesettings.New(db, nil)
 		restoreRunner := &backup.RestoreRunner{
 			Store:            db,
-			Secrets:          secretsManager,
+			Secrets:          creds,
 			Downloader:       routedStorage(agentRegistry),
 			Restorer:         &backup.ContainerRestorer{Runtime: client, Fences: d.db},
 			VolumeRestorer:   &backup.ContainerVolumeRestorer{Runtime: client},
@@ -347,10 +348,10 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 			},
 		}
 		// pitrRunner's Nudge is the engine, so a PITR wipe's suspend and unsuspend are picked up immediately.
-		baseBackupRunner := newBaseBackupRunner(db, secretsManager, client, backupRunner, logger)
+		baseBackupRunner := newBaseBackupRunner(db, creds, client, backupRunner, logger)
 		pitrRunner := &backup.PITRRunner{
 			Store:      db,
-			Secrets:    secretsManager,
+			Secrets:    creds,
 			Downloader: routedStorage(agentRegistry),
 			Restorer:   &backup.ContainerPITRRestorer{Runtime: client},
 			WAL:        &backup.WALFetcher{Runtime: client, Lister: backup.S3Lister{}, Downloader: backup.S3Downloader{}},
@@ -385,7 +386,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 			// Waits for the new database to come up, unlike the restore it sits beside.
 			api.WithCloneRestoreRunner(&backup.CloneRestoreRunner{
 				Store:      db,
-				Secrets:    secretsManager,
+				Secrets:    creds,
 				Downloader: routedStorage(agentRegistry),
 				Restorer:   &backup.ContainerRestorer{Runtime: client, Fences: d.db},
 				Identities: backupIdentities(backupRunner),
@@ -395,24 +396,24 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 			// Creates the volume synchronously: a bare volume has no reconciler to wait on.
 			api.WithVolumeCloneRestoreRunner(&backup.VolumeCloneRestoreRunner{
 				Store:          db,
-				Secrets:        secretsManager,
+				Secrets:        creds,
 				Downloader:     routedStorage(agentRegistry),
 				VolumeRestorer: &backup.ContainerVolumeRestorer{Runtime: client},
 				Nodes:          appVolumeNodes(db, client, agentRegistry),
 				Volumes:        client,
 				Identities:     backupIdentities(backupRunner),
 			}),
-			api.WithBackupProtection(newBackupProtection(db, secretsManager, client, routedStorage(agentRegistry), backupRunner, logger), db),
+			api.WithBackupProtection(newBackupProtection(db, creds, client, routedStorage(agentRegistry), backupRunner, logger), db),
 			// Streams the object straight back rather than into a container's stdin.
 			api.WithBackupDownloader(&backup.DownloadRunner{
 				Store:      db,
-				Secrets:    secretsManager,
+				Secrets:    creds,
 				Downloader: routedStorage(agentRegistry),
 			}),
 			// Shares the retention scheduler's deleter, so manual and automatic deletes clean up the same way.
 			api.WithBackupDeleter(&backup.DeleteRunner{
 				Store:      db,
-				Secrets:    secretsManager,
+				Secrets:    creds,
 				Deleter:    routedStorage(agentRegistry),
 				Tombstones: db,
 				Logger:     logger,
@@ -426,7 +427,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 			// nil-interface hazard as everything else in this block.
 			api.WithBackupTargetTester(&backup.TargetTester{
 				Store:   db,
-				Secrets: secretsManager,
+				Secrets: creds,
 				Tester:  routedStorage(agentRegistry),
 			}),
 			// Reads and writes through secretsManager directly, so no separate runner type is needed.
@@ -441,10 +442,10 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 			// restore endpoint.
 			api.WithBaseBackupRunner(baseBackupRunner),
 			api.WithPITRRestoreRunner(pitrRunner),
-			api.WithMySQLPITRRestoreRunner(newMySQLPITRRunner(db, secretsManager, client, routedStorage(agentRegistry), logger)),
+			api.WithMySQLPITRRestoreRunner(newMySQLPITRRunner(db, creds, client, routedStorage(agentRegistry), logger)),
 			api.WithMongoPITRRestoreRunner(&backup.MongoPITRRunner{
 				Store:      db,
-				Secrets:    secretsManager,
+				Secrets:    creds,
 				Downloader: routedStorage(agentRegistry),
 				Lister:     backup.S3Lister{},
 				Restorer:   &backup.ContainerRestorer{Runtime: client, Fences: d.db},

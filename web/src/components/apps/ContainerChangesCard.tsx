@@ -1,10 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import {
-  LoaderGlassIcon,
-  RotateCwGlassIcon,
-  TriangleAlertGlassIcon,
-} from '@thesvg/ui-react'
+import { RotateCwGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -25,6 +21,7 @@ import type {
 } from '../../types/containerChanges'
 import { useAppPower } from './useAppPower'
 import { useAbilities } from '@/hooks/useAbilities'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 // File names come from inside the container: show control and bidi characters
 // as escapes so a crafted name cannot disguise itself.
@@ -243,13 +240,7 @@ export function ContainerChangesCard({
             void refetch()
           }}
         >
-          {isFetching ? (
-            <LoaderGlassIcon
-              size="1.4em"
-              aria-hidden="true"
-              className="animate-spin motion-reduce:animate-none"
-            />
-          ) : null}
+          {isFetching ? <LevelrailLoader size="row" decorative /> : null}
           {t(checked ? 'changes.again' : 'changes.check')}
         </Button>
       }

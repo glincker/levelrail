@@ -8,7 +8,6 @@ import {
   EllipsisGlassIcon,
   ExternalLinkGlassIcon,
   FileSearchGlassIcon,
-  LoaderCircleGlassIcon,
   LockGlassIcon,
   RefreshCwGlassIcon,
   StethoscopeGlassIcon,
@@ -65,6 +64,8 @@ import { DomainConnectButton } from './platform/DomainConnectButton'
 import { ServerAddressLine } from './domains/ServerAddressCard'
 import { AddDomainWizard } from './domains/AddDomainWizard'
 import { StandaloneAddBody } from './domains/StandaloneAddBody'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 const DomainDiagnosePanel = lazy(() =>
   import('./domains/DomainDiagnosePanel').then((m) => ({
@@ -102,7 +103,11 @@ function ResultRow({
           aria-hidden="true"
         />
         <div className="min-w-0">
-          <p className="truncate font-mono">{outcome.domain}</p>
+          <TruncatedText
+            as="p"
+            text={outcome.domain}
+            className="truncate font-mono"
+          />
           <FieldError className="text-xs">{outcome.error}</FieldError>
         </div>
       </li>
@@ -139,9 +144,11 @@ function ResultRow({
           className="size-5 shrink-0 text-emerald-600"
           aria-hidden="true"
         />
-        <span className="min-w-0 flex-1 truncate font-mono">
-          {outcome.domain}
-        </span>
+        <TruncatedText
+          as="span"
+          text={outcome.domain}
+          className="min-w-0 flex-1 truncate font-mono"
+        />
         <DomainDnsStatusBadge status={check.data?.status} />
         {primaryAction}
         <DropdownMenu>
@@ -516,13 +523,7 @@ function AddDomainsBody({
 
       <DialogFooter>
         <Button type="submit" disabled={!canSubmit}>
-          {isSubmitting ? (
-            <LoaderCircleGlassIcon
-              size="1.4em"
-              className="animate-spin motion-reduce:animate-none"
-              aria-hidden="true"
-            />
-          ) : null}
+          {isSubmitting ? <LevelrailLoader size="row" decorative /> : null}
           {isSubmitting
             ? t('page.addDialog.submitting')
             : t('page.addDialog.submit', { count: analysis.domains.length })}
@@ -547,7 +548,7 @@ function ModeSwitch({
       value={mode}
       onValueChange={onMode}
       aria-label={t('standalone.modeLabel')}
-      className="grid w-full"
+      className="grid w-full pe-12"
       options={[
         { value: 'app', label: t('standalone.modeApp') },
         { value: 'proxy', label: t('standalone.modeProxy') },

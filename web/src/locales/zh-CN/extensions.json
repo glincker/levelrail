@@ -1,0 +1,227 @@
+{
+  "sheet": {
+    "title": "安装 {{name}}",
+    "subtitle": "将 {{name}} 添加为服务器提供商。"
+  },
+  "trust": {
+    "verified": "已验证",
+    "community": "社区",
+    "unverified": "未验证"
+  },
+  "facts": {
+    "publisher": "发布者",
+    "size": "大小",
+    "license": "许可证",
+    "unknown": "未提供"
+  },
+  "egress": {
+    "title": "只能访问以下主机",
+    "none": "未声明出站主机"
+  },
+  "credentials": {
+    "title": "将要求填写",
+    "secret": "密钥"
+  },
+  "warning": "此提供商可以创建计费服务器",
+  "readOnly": "只有管理员可以安装提供商插件。",
+  "install": "安装",
+  "retry": "重试",
+  "done": "完成",
+  "progress": {
+    "title": "安装进度"
+  },
+  "steps": {
+    "downloading": "下载中",
+    "verifying": "正在验证签名",
+    "starting": "正在启动",
+    "health": "健康检查",
+    "ready": "就绪"
+  },
+  "state": {
+    "done": "已完成",
+    "active": "进行中",
+    "pending": "等待中",
+    "failed": "失败"
+  },
+  "failed": {
+    "generic": "安装未完成。"
+  },
+  "tile": {
+    "review": "在此查看并安装。",
+    "needsNewer": "需要更新版本的 Levelrail"
+  },
+  "providers": {
+    "title": "插件提供商",
+    "listLabel": "插件云提供商",
+    "badge": "插件",
+    "connect": "连接",
+    "update": "更新",
+    "connected": "已连接",
+    "notConnected": "未连接",
+    "connectFor": "连接 {{name}}",
+    "installFor": "安装 {{name}}"
+  },
+  "cred": {
+    "title": "{{name}} 凭据",
+    "description": "发送到服务器并加密保存。值不会再次显示。",
+    "none": "此提供商不需要凭据。",
+    "note": "密钥已遮盖,保存后会清除。",
+    "save": "保存并连接",
+    "saving": "正在连接",
+    "optional": "可选",
+    "fillRequired": "填写必填项后才能保存",
+    "modeLabel": "凭据类型",
+    "recommended": "推荐",
+    "modeDocs": "{{name}} 设置指南",
+    "test": "测试连接",
+    "testing": "正在测试",
+    "cancel": "取消",
+    "verified": "已验证。",
+    "connectedAs": "已连接为 {{who}}",
+    "connected": "{{name}} 已连接",
+    "openHub": "打开中心",
+    "fix": {
+      "mainAccount": "请创建 RAM 用户并使用其密钥,不要使用主账号密钥。",
+      "permission": "请为此密钥授予缺少的权限 {{action}} 后重新测试。",
+      "badKey": "请检查密钥 ID 和密钥是否有拼写错误,然后重新测试。",
+      "network": "无法连接到服务商。请检查服务器网络后重试。"
+    },
+    "hint": {
+      "spaces": "包含空格:请只粘贴值本身。",
+      "trimmed": "保存时会去掉首尾空格。",
+      "looksSecret": "这看起来像密钥,而不是密钥 ID。",
+      "looksId": "这看起来像密钥 ID,而不是密钥。"
+    },
+    "retry": "重试",
+    "timeout": "测试未在时限内得到响应。请检查服务器网络后重试。",
+    "unknownField": "此服务商插件不接受该字段。请更新插件。",
+    "contacting": "正在连接 {{name}}",
+    "stillWaiting": "仍在等待 {{name}}。{{seconds}} 秒后放弃",
+    "seconds": "{{n}} 秒",
+    "draft": {
+      "label": "页面重新加载时保留我输入的内容",
+      "off": "关闭",
+      "tab": "直到关闭此标签页",
+      "minutes": "{{n}} 分钟",
+      "hours": "可信设备,{{n}} 小时",
+      "warning": "加密保存在此浏览器中直到过期。仅在你信任的设备上使用。",
+      "restored": "已从草稿恢复,{{n}} 分钟后过期",
+      "clear": "清除草稿"
+    }
+  },
+  "picker": {
+    "search": "筛选提供商",
+    "none": "没有匹配的提供商",
+    "billed": "计费服务器",
+    "groups": {
+      "connected": "已连接",
+      "available": "可用",
+      "installable": "可安装的插件"
+    },
+    "chips": {
+      "connected": "已连接",
+      "plugin": "插件",
+      "install": "安装",
+      "needsNewer": "需要更新的 Levelrail"
+    }
+  },
+  "intro": {
+    "label": "{{name}} 概览",
+    "docs": "文档",
+    "console": "打开控制台",
+    "docsFor": "{{name}} 文档",
+    "consoleFor": "打开 {{name}} 控制台",
+    "scopes": "令牌所需权限",
+    "summary": {
+      "hetzner": "欧洲云服务器和裸金属服务器。",
+      "vultr": "提供 API 的全球云计算。",
+      "linode": "Akamai 的云服务器。",
+      "digitalocean": "Droplet 和托管云服务。",
+      "aws": "Amazon Web Services 云计算。",
+      "azure": "Microsoft 云虚拟机。",
+      "gcp": "Google Cloud Compute Engine 服务器。",
+      "oracle": "Oracle Cloud Infrastructure 计算。",
+      "custom": "由你自己管理的任何机器。"
+    },
+    "docsLabel": "{{name}} 文档",
+    "consoleLabel": "{{name}} 控制台",
+    "newTab": "在新标签页中打开"
+  },
+  "hubActions": {
+    "menu": "提供商操作",
+    "noForm": "该提供商没有凭据表单。",
+    "rotate": {
+      "menu": "轮换凭据",
+      "title": "轮换 {{name}} 凭据",
+      "subtitle": "先测试新密钥再保存。运行中的服务器不受影响。",
+      "saved": "已轮换 {{name}} 凭据"
+    },
+    "update": {
+      "menu": "更新凭据",
+      "title": "更新 {{name}} 凭据",
+      "subtitle": "先测试新值再保存。",
+      "saved": "已更新 {{name}} 凭据"
+    },
+    "disconnect": {
+      "menu": "断开连接",
+      "title": "断开 {{name}}?",
+      "stays": "保留:服务器继续运行,提供商处不会删除任何内容。",
+      "stops": "停止:创建新服务器和价格查询,直到重新连接。",
+      "confirm": "断开连接",
+      "pending": "正在断开",
+      "done": "已断开 {{name}}",
+      "fix": "请检查连接和权限后重试。"
+    },
+    "uninstall": {
+      "menu": "卸载插件",
+      "title": "卸载 {{name}} 插件?",
+      "body": "这会从此 Levelrail 移除该插件。",
+      "stops": "创建服务器、价格查询和凭据检查将停止。",
+      "credential": "已保存的凭据将无法再使用。",
+      "stays": "提供商处的服务器不受影响。",
+      "confirm": "卸载",
+      "pending": "正在卸载",
+      "done": "已卸载 {{name}} 插件",
+      "fix": "请确认拥有 root 权限后重试。"
+    },
+    "reason": {
+      "notConnected": "请先连接提供商。",
+      "readOnly": "你的角色为只读。",
+      "inUse": "仍有服务器在使用,请先释放。"
+    },
+    "palette": {
+      "open": "打开 {{name}} 中心",
+      "rotate": "轮换 {{name}} 凭据",
+      "update": "更新 {{name}} 凭据",
+      "disconnect": "断开 {{name}}",
+      "uninstall": "卸载 {{name}} 插件",
+      "keywords": "提供商 云 凭据 密钥 令牌"
+    }
+  },
+  "capabilities": {
+    "title": "账户权限",
+    "summary": "已启用 {{enabled}} / {{total}}",
+    "cannotCreate": "可以连接，但 Levelrail 无法使用此密钥创建服务器。",
+    "needs": "需要",
+    "unlockedBy": "由以下策略开启",
+    "recheck": "重新检查权限",
+    "copy": "复制 {{value}}",
+    "genericLabel": "其他能力",
+    "addBlocked": "此密钥无法创建服务器。",
+    "fix": "修复权限",
+    "label": {
+      "servers_create_delete": "创建和删除服务器",
+      "account_network_prepare": "准备账户网络",
+      "sizes_prices": "读取规格和价格",
+      "billing_read": "读取账单",
+      "remote_setup": "远程配置服务器",
+      "object_storage": "对象存储"
+    },
+    "state": {
+      "enabled": "已启用",
+      "partial": "部分",
+      "off": "已关闭",
+      "unknown": "未检查"
+    }
+  }
+}

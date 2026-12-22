@@ -1,11 +1,7 @@
 import { useState } from 'react'
 import { Alert } from '@/components/ui/alert'
 import { useTranslation } from 'react-i18next'
-import {
-  GitBranchGlassIcon,
-  LoaderGlassIcon,
-  TriangleAlertGlassIcon,
-} from '@thesvg/ui-react'
+import { GitBranchGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { toast } from '@/components/ui/toast'
@@ -32,6 +28,7 @@ import { GitSourceSwitchPlan } from './GitSourceSwitchPlan'
 import { GitSourceDeployNow } from './GitSourceDeployNow'
 import { setGitBuild } from '../queries/gitBuildSettings'
 import type { GitSourcePlanSuggestion } from '../queries/gitSourceConnect'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 // Git source connect/manage card, PUT/GET/DELETE
 // /api/v1/apps/{name}/git-source (internal/api/git_sources.go): the
@@ -203,7 +200,7 @@ export function GitSourceCard({ app }: { app: AppDetail }) {
       <CardContent className="space-y-4">
         {query.isLoading ? (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <LoaderGlassIcon className="size-5 animate-spin" />
+            <LevelrailLoader size="row" decorative />
             {t('card.loading')}
           </p>
         ) : null}

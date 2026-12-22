@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { CodeBlock } from '@/components/ui/code-block'
 import { toast } from '@/components/ui/toast'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export function DeployCompareCommitsCard({
   appName,
@@ -66,7 +67,11 @@ export function DeployCompareCommitsCard({
                   <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 font-mono text-xs">
                     {c.sha.slice(0, 7)}
                   </span>
-                  <span className="truncate">{c.message.split('\n')[0]}</span>
+                  <TruncatedText
+                    as="span"
+                    text={c.message.split('\n')[0] ?? ''}
+                    className="truncate"
+                  />
                 </li>
               ))}
             </ul>

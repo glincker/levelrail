@@ -289,7 +289,14 @@
     "placeholder": {
       "name": "z. B. offsite-backups"
     },
-    "missing": "{{field}} ist erforderlich."
+    "missing": "{{field}} ist erforderlich.",
+    "savedKey": {
+      "label": "Gespeicherter Schlüssel",
+      "newKey": "Neuen Schlüssel eingeben",
+      "fullAccount": "Dies ist ein vollständiger Kontoschlüssel. Er gilt für alle Buckets, nicht nur für diesen.",
+      "backupOnly": "Hier können nur Schlüssel wiederverwendet werden, die bereits mit einem Sicherungsziel gespeichert sind.",
+      "createKey": "Speicherschlüssel erstellen"
+    }
   },
   "protectAll": {
     "title": "Alles schützen",
@@ -933,5 +940,23 @@
     "running": "Ein Wiederherstellungstest läuft bereits",
     "seeAll": "Alle anzeigen",
     "allFresh": "Alle Wiederherstellungstests sind aktuell"
+  },
+  "ownKeys": {
+    "action": "Eigene Schlüssel setzen",
+    "title": "Eigene Schlüssel für „{{name}}“",
+    "description": "Dieses Ziel verwendet für den Bucket {{bucket}} dann dieses Schlüsselpaar statt der gespeicherten Verbindung.",
+    "accessKeyId": "Zugriffsschlüssel-ID",
+    "secretAccessKey": "Geheimer Zugriffsschlüssel",
+    "writeOnly": "Schlüssel werden verschlüsselt gespeichert und nie wieder angezeigt.",
+    "cancel": "Abbrechen",
+    "save": "Schlüssel speichern",
+    "saving": "Wird gespeichert...",
+    "saved": "„{{name}}“ verwendet jetzt eigene Schlüssel.",
+    "source": {
+      "cloudAccount": "Schlüssel aus Cloud-Konto {{name}}",
+      "nodeProvider": "Schlüssel vom Node-Anbieter {{name}}",
+      "backupTarget": "Schlüssel aus Backup-Ziel {{name}}",
+      "saved": "Nutzt einen gespeicherten Schlüssel"
+    }
   }
 }

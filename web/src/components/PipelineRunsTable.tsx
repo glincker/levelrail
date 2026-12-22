@@ -14,6 +14,7 @@ import { PipelineReportLink } from './PipelineReportLink'
 import { PipelineStatusBadge } from './PipelineStatusBadge'
 import { formatDateTime } from '@/lib/formatDate'
 import { PipelineUpstream } from './PipelineUpstream'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export function PipelineRunsTable({
   appName,
@@ -68,9 +69,11 @@ export function PipelineRunsTable({
         header: 'Ref',
         priority: 2,
         cell: (r) => (
-          <span className="block max-w-48 truncate font-mono text-xs text-muted-foreground">
-            {r.ref ?? ''}
-          </span>
+          <TruncatedText
+            as="span"
+            text={r.ref ?? ''}
+            className="block max-w-48 truncate font-mono text-xs text-muted-foreground"
+          />
         ),
       },
       {

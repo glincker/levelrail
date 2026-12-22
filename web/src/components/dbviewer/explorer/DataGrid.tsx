@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils'
 import { needsDetail, type ColumnKind } from '../../../lib/explorerData'
 import type { DbCell } from '../../../types/databaseViewer'
 import { ColumnTypeIcon } from './ColumnTypeIcon'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const ROW_HEIGHT_PX = 32
 const OVERSCAN_ROWS = 12
@@ -84,7 +85,8 @@ function Cell({
       style={{ width }}
       onDoubleClick={long ? onOpen : undefined}
     >
-      <span className="truncate" title={long ? t('viewer.grid.expand') : value}>
+      <span className="truncate">
+        <ClipReveal text={long ? t('viewer.grid.expand') : value} />
         {value.replace(/\s+/g, ' ')}
       </span>
     </div>
@@ -319,7 +321,10 @@ export function DataGrid({
                       }
                     }}
                   >
-                    <span className="truncate">{col.name}</span>
+                    <span className="truncate">
+                      <ClipReveal text={col.name} />
+                      {col.name}
+                    </span>
                     {active ? (
                       sort.desc ? (
                         <ChevronDownGlassIcon

@@ -21,6 +21,8 @@ import {
   splitDuration,
 } from '../pages/overviewHelpers'
 import { rowView } from './deployState'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const SHOWN = 5
 
@@ -148,10 +150,8 @@ export function AppDeploys({
                   <CopySha attempt={a} />
                 </TableCell>
                 <TableCell>
-                  <span
-                    className="block max-w-20 truncate text-xs @md:max-w-56"
-                    title={a.commit_message?.split('\n')[0]}
-                  >
+                  <span className="block max-w-20 truncate text-xs @md:max-w-56">
+                    <ClipReveal text={a.commit_message?.split('\n')[0]} />
                     {rowView(a, appDown).showLive ? (
                       <Badge className="mr-1.5">{t('deploys.live')}</Badge>
                     ) : null}
@@ -177,7 +177,11 @@ export function AppDeploys({
                 <TableCell className="hidden @md:table-cell">
                   {a.branch ? (
                     <Badge variant="outline" className="max-w-32">
-                      <span className="truncate">{a.branch}</span>
+                      <TruncatedText
+                        as="span"
+                        text={a.branch}
+                        className="truncate"
+                      />
                     </Badge>
                   ) : null}
                 </TableCell>

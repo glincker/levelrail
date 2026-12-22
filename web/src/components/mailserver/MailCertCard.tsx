@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { StatusPill } from '@/components/kit'
 import { toast } from '@/components/ui/toast'
 import { useMailCert, useObtainMailCert } from '../../queries/mailCert'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 /** MailCertCard shows the certificate the mail ports serve and can ask for a new one. */
 export function MailCertCard({ installed }: { installed: boolean }) {
@@ -73,7 +74,8 @@ export function MailCertCard({ installed }: { installed: boolean }) {
             .map(([k, v]) => (
               <div key={k} className="contents">
                 <dt className="text-muted-foreground">{k}</dt>
-                <dd className="truncate font-mono" title={v}>
+                <dd className="truncate font-mono">
+                  <ClipReveal text={v} />
                   {v}
                 </dd>
               </div>

@@ -325,6 +325,9 @@ func (p *Pipeline) Deploy(ctx context.Context, req Request, progress func(build.
 		return "", err
 	}
 	ctx = build.WithAttempt(ctx, req.AttemptID)
+	if r := req.Service.Runtime; r != nil && req.Service.Build.Type != spec.BuildStatic {
+		ctx = build.WithPlatform(ctx, r.Platform)
+	}
 	req.baseline = p.captureBaseline(ctx, req.ServiceName)
 	switch req.Service.Build.Type {
 	case spec.BuildDockerfile:
@@ -417,7 +420,7 @@ func (p *Pipeline) deployDockerfile(ctx context.Context, req Request, progress f
 		cacheDone()
 		return "", fmt.Errorf("deploy: service %q: %w", req.ServiceName, err)
 	}
-	settings := buildSettingsHash("dockerfile", dfPath, req.Target, sortedPairs(buildArgs), srcReceipt.Hash())
+	settings := buildSettingsHash("dockerfile", dfPath, req.Target, sortedPairs(buildArgs), srcReceipt.Hash(), p.platformKey(ctx, req.ServiceName))
 	if res, ok := p.reusableBuild(ctx, tag, settings, req.NoCache, len(req.Service.Build.Secrets) > 0); ok {
 		cacheDone()
 		if progress != nil {

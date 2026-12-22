@@ -225,6 +225,11 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 	)
 	static := isStaticPreviewSource(gs)
 	runDeploy := func(domain string) (string, bool, error) {
+		if !static {
+			if err := rt.preGatePreviewContainer(ctx, appName, previewName, domain, policy); err != nil {
+				return "", false, err
+			}
+		}
 		switch {
 		case len(gs.Services) > 0:
 			return rt.deployPreviewMulti(ctx, appName, previewName, gs, sourceDir, ev.HeadSHA, domain, vars)
@@ -283,12 +288,24 @@ func (rt *Router) deployPreviewEnvironmentInner(ctx context.Context, appName str
 		notes, exposeErr = rt.finishStaticPreviewExposure(ctx, appName, previewName, usedDomain, policy)
 		if exposeErr != nil {
 			rt.logger.Error("api: pull request webhook: static preview exposure failed", slog.String("error", exposeErr.Error()), slog.String("app_name", appName), slog.Int("pr_number", ev.Number))
-			rt.teardownPreviewStatic(ctx, previewName)
-			rt.finishPreviewFailed(ctx, gs, preview, "preview not published: "+exposeErr.Error())
+			reason := "preview not published: " + exposeErr.Error()
+			if left := rt.closePreviewExposure(ctx, appName, previewName, usedDomain, func() []string { return rt.teardownPreviewStatic(ctx, previewName) }); len(left) > 0 {
+				preview.Domain, reason = usedDomain, cleanupPendingReason(reason, left)
+			}
+			rt.finishPreviewFailed(ctx, gs, preview, reason)
 			return http.StatusInternalServerError, "deploy failed\n"
 		}
 	} else {
-		notes = rt.finishPreviewExposure(ctx, appName, previewName, usedDomain, policy)
+		var gateErr error
+		notes, gateErr = rt.finishPreviewExposure(ctx, appName, previewName, usedDomain, policy)
+		if gateErr != nil {
+			reason := "preview not published: " + gateErr.Error()
+			if left := rt.closePreviewExposure(ctx, appName, previewName, usedDomain, func() []string { return rt.teardownPreviewApp(ctx, previewName) }); len(left) > 0 {
+				preview.Domain, reason = usedDomain, cleanupPendingReason(reason, left)
+			}
+			rt.finishPreviewFailed(ctx, gs, preview, reason)
+			return http.StatusInternalServerError, "preview gate failed\n"
+		}
 		notes = append(notes, seedNotes...)
 		strategyNotes, createdDB, migrateErr := rt.applyPreviewDatabaseStrategyReady(ctx, preview, appName, previewName, gs, policy, policy.MigrateCommand != "")
 		notes = append(notes, strategyNotes...)
@@ -663,6 +680,8 @@ func previewServicesSpec(services map[string]spec.Service, domain string) (map[s
 	primaryKey := ""
 	for _, k := range keys {
 		svc := services[k]
+		// Previews never inherit extra container privileges, matching the single service path.
+		svc.Runtime = nil
 		hadDomain := len(svc.Domains) > 0
 		svc.Domains = nil
 		if hadDomain && primaryKey == "" && domain != "" {

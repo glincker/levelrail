@@ -82,7 +82,7 @@ function DialogOverlay({
 // treatment rather than a true edge-to-edge one, and sidesteps the
 // mismatch entirely by never changing the radius at all.
 const dialogContentVariants = cva(
-  'fixed z-50 grid grid-cols-[minmax(0,1fr)] gap-4 bg-popover ring-1 ring-foreground/12 shadow-dialog motion-overlay rounded-container p-(--glinr-dialog-pad) text-sm text-foreground outline-none',
+  'fixed z-50 grid grid-cols-[minmax(0,1fr)] gap-4 menu-surface motion-overlay rounded-container p-(--glinr-dialog-pad) text-sm text-foreground outline-none',
   {
     variants: {
       size: {
@@ -139,25 +139,29 @@ function DialogContent({
         data-slot="dialog-content"
         className={cn(
           dialogContentVariants({ size, className }),
-          !glass && 'glass-solid',
+          !glass && 'menu-surface-solid',
         )}
         {...props}
       >
         {children}
         {showCloseButton && (
           // Zero-height sticky row: visually first, last in tab order so initial focus skips Close.
-          <div className="order-first sticky top-3 z-10 -mb-4 h-0 justify-self-end">
+          // Absolute, so layout overrides on the popup (flex, grid, overflow) can never move it off the corner.
+          <div
+            data-slot="dialog-controls"
+            className="absolute end-0 top-0 z-10 flex items-center gap-0.5 rounded-es-2xl rounded-se-container bg-foreground/6 p-1.5 ps-2 pe-2"
+          >
             <DialogPrimitive.Close
               data-slot="dialog-close"
               render={
                 <Button
                   variant="ghost"
-                  className="-mt-2 -mr-2 size-8 hover:bg-foreground/10"
+                  className="size-7 rounded-full hover:bg-foreground/10 max-sm:size-8"
                   size="icon-sm"
                 />
               }
             >
-              <XGlassIcon size="1.4em" />
+              <XGlassIcon size="1.2em" />
               <span className="sr-only">Close</span>
             </DialogPrimitive.Close>
           </div>
@@ -171,7 +175,10 @@ function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn('flex flex-col gap-1.5 pr-10', className)}
+      className={cn(
+        'relative flex flex-col gap-1.5 pe-14 pb-3 after:pointer-events-none after:absolute after:inset-y-0 after:inset-x-[calc(-1*var(--glinr-dialog-pad))] after:border-b after:border-foreground/8',
+        className,
+      )}
       {...props}
     />
   )
@@ -189,7 +196,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        'sticky bottom-[calc(-1*var(--glinr-dialog-pad))] before:pointer-events-none before:absolute before:inset-x-0 before:-top-3 before:h-3 before:bg-linear-to-b before:from-transparent before:to-popover -mx-(--glinr-dialog-pad) -mb-(--glinr-dialog-pad) flex flex-col-reverse gap-2 border-t border-foreground/10 bg-popover p-(--glinr-dialog-pad) max-sm:*:data-[slot=button]:w-full sm:flex-row sm:justify-end',
+        'sticky bottom-[calc(-1*var(--glinr-dialog-pad))] z-10 flex flex-col-reverse gap-2 py-3 after:pointer-events-none after:absolute after:inset-x-[calc(-1*var(--glinr-dialog-pad))] after:top-0 after:-bottom-(--glinr-dialog-pad) after:-z-10 after:border-t after:border-foreground/8 after:bg-(--menu-fill) max-sm:*:data-[slot=button]:w-full sm:flex-row sm:justify-end',
         className,
       )}
       {...props}

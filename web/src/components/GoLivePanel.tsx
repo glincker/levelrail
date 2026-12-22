@@ -19,6 +19,7 @@ import {
   type GoLiveStep,
 } from '../queries/goLive'
 import { formatDate } from '@/lib/formatDate'
+import { SpinIcon } from '@/components/ui/levelrail-loader'
 
 function StepIcon({ state }: { state: GoLiveStep['state'] }) {
   const cls = 'mt-0.5 size-4 shrink-0'
@@ -33,9 +34,10 @@ function StepIcon({ state }: { state: GoLiveStep['state'] }) {
       )
     case 'pending':
       return (
-        <LoaderCircleGlassIcon
+        <SpinIcon
+          icon={LoaderCircleGlassIcon}
           size="1.4em"
-          className={`${cls} text-muted-foreground motion-safe:animate-spin`}
+          className={`${cls} text-muted-foreground lr-spin`}
           aria-hidden="true"
         />
       )

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/apiclient"
+	"github.com/glincker/levelrail/internal/nodemove"
 	"github.com/glincker/levelrail/internal/placement"
 )
 
@@ -122,7 +123,9 @@ func parseMoveKind(s string, stderr io.Writer, prog string) (string, bool) {
 
 func printMoveHuman(out io.Writer, m apiclient.NodeMoveResource) {
 	_, _ = fmt.Fprintf(out, "move %s: %s %s from %s to %s: %s (phase %s)\n", m.ID, m.Kind, m.Resource, nodeLabel(m.FromNodeID), nodeLabel(m.ToNodeID), m.Status, m.Phase)
-	if m.Stateful {
+	if m.Method == nodemove.MethodLogical {
+		_, _ = fmt.Fprintf(out, "stateful: the CPU architectures differ, so %s is dumped on the source and restored on the target\n", m.Resource)
+	} else if m.Stateful {
 		_, _ = fmt.Fprintf(out, "stateful: stops on the source, copies %s, then starts on the target\n", strings.Join(m.Volumes, ", "))
 	}
 	for _, s := range m.Steps {

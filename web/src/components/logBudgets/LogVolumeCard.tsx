@@ -24,6 +24,7 @@ import type { LogUsageApp } from '../../types/logBudgets'
 import { LogBudgetEditor } from './LogBudgetEditor'
 import { TrimLogsButton } from './TrimLogsButton'
 import { splitBytes } from './format'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const PAGE_SIZE = 25
 
@@ -90,7 +91,8 @@ function useColumns(canEdit: boolean): ResponsiveColumn<LogUsageApp>[] {
       header: t('columns.app'),
       primary: true,
       cell: (row) => (
-        <span className="block truncate font-medium" title={row.app}>
+        <span className="block truncate font-medium">
+          <ClipReveal text={row.app} />
           {row.app}
         </span>
       ),

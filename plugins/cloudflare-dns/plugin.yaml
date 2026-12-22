@@ -1,5 +1,6 @@
 api_version: 1
 name: cloudflare-dns
+display_name: Cloudflare DNS
 version: 0.1.0
 kind: dns_provider
 publisher: GLINCKER

@@ -123,6 +123,8 @@ type dynamicSourceDeps struct {
 	staleRouteMaxAge func() time.Duration
 	// previewWildcard reads the live previews.domain and whether its wildcard record is confirmed.
 	previewWildcard func(context.Context) ingressreconcile.PreviewWildcardState
+	// previewGateRequired lists the preview services that must be gated before they are routed.
+	previewGateRequired func(context.Context) ([]string, error)
 	// lanDomain reads the live ingress.lan_domain setting.
 	lanDomain func(context.Context) string
 	// internalSuffixes reads the live ingress.internal_suffixes list.
@@ -261,7 +263,7 @@ func dynamicSource(deps dynamicSourceDeps) reconcile.Source {
 		}
 		ingressOpts = append(ingressOpts, ingressreconcile.WithAppWake(deps.db, dashboardDialAddr(httpAddr()), appWakeToken()), ingressreconcile.WithSleepGate(appsleep.Routes))
 		ingressOpts = append(ingressOpts, ingressreconcile.WithCanaries(deps.db), ingressreconcile.WithCanaryDials(canary.DefaultDials()))
-		ingressOpts = append(ingressOpts, ingressreconcile.WithDNS01AllHosts(deps.dns01AllHosts), ingressreconcile.WithStableSleepRoutes(deps.stableSleepRoutes), ingressreconcile.WithPreviewWildcard(deps.previewWildcard), ingressreconcile.WithLANDomain(deps.lanDomain), ingressreconcile.WithFallbackCerts(deps.fallbackCerts), ingressreconcile.WithInternalSuffixes(deps.internalSuffixes), ingressreconcile.WithIssueForWildcardDNSHosts(deps.issueWildcardDNS))
+		ingressOpts = append(ingressOpts, ingressreconcile.WithDNS01AllHosts(deps.dns01AllHosts), ingressreconcile.WithStableSleepRoutes(deps.stableSleepRoutes), ingressreconcile.WithPreviewWildcard(deps.previewWildcard), ingressreconcile.WithPreviewGateRequired(deps.previewGateRequired), ingressreconcile.WithLANDomain(deps.lanDomain), ingressreconcile.WithFallbackCerts(deps.fallbackCerts), ingressreconcile.WithInternalSuffixes(deps.internalSuffixes), ingressreconcile.WithIssueForWildcardDNSHosts(deps.issueWildcardDNS))
 		ingressOpts = append(ingressOpts, ingressreconcile.WithTLSLibrarySettings(deps.tlsLibrarySettings))
 		controllers = append(controllers, ingressreconcile.New(deps.db, deps.runtime, deps.driver, ingressOpts...))
 		if deps.proxySyncer != nil {

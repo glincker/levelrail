@@ -16,6 +16,8 @@ import { ProbeNote, ScopeChip, SecurityChip } from './ReachParts'
 import { useCopyAddress } from './useCopyAddress'
 import { resolveSecurity, type ReachAddress } from './reachModel'
 import { useAppAsleep } from '../../queries/appSleep'
+import { SpinIcon } from '@/components/ui/levelrail-loader'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 type HeroStatus =
   'live' | 'down' | 'unchecked' | 'checking' | 'stopped' | 'asleep'
@@ -33,12 +35,11 @@ function StatusPill({ status }: { status: HeroStatus }) {
   const { variant, Icon } = map[status]
   return (
     <Badge variant={variant} role="status">
-      <Icon
+      <SpinIcon
+        icon={Icon}
         size="1.4em"
         aria-hidden="true"
-        className={
-          status === 'checking' ? 'animate-spin motion-reduce:animate-none' : ''
-        }
+        className={status === 'checking' ? 'lr-spin' : ''}
       />
       {t(`status.${status}`)}
     </Badge>
@@ -86,10 +87,8 @@ export function ReachHero({
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
         <StatusPill status={status} />
-        <code
-          title={addr.display}
-          className="min-w-0 flex-[1_1_14rem] truncate font-mono text-sm font-medium"
-        >
+        <code className="min-w-0 flex-[1_1_14rem] truncate font-mono text-sm font-medium">
+          <ClipReveal text={addr.display} />
           {addr.display}
         </code>
         <SecurityChip security={resolveSecurity(addr, probe)} />

@@ -34,6 +34,7 @@ import { formatCount, formatHitRate } from './format'
 import { HitRateChart } from './HitRateChart'
 import { PurgeHistoryTable } from './PurgeHistoryTable'
 import { PurgePanel } from './PurgePanel'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const TILE_GRID = 'grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-4'
 
@@ -110,8 +111,8 @@ function AppsTable({ apps }: Readonly<{ apps: SystemCacheApp[] }>) {
           to="/apps/$name/cache"
           params={{ name: a.app }}
           className="block max-w-56 truncate font-medium underline-offset-4 hover:underline"
-          title={a.app}
         >
+          <ClipReveal text={a.app} />
           {a.app}
         </Link>
       ),

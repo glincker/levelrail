@@ -11,6 +11,7 @@ import { useDockerEvents } from '@/hooks/useDockerEvents'
 import { useIsRoot } from '@/hooks/useIsRoot'
 import { useNodeListOptional } from '@/queries/nodes'
 import { formatTime } from '@/lib/formatDate'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const BAD_ACTIONS = new Set(['die', 'oom', 'kill'])
 
@@ -98,7 +99,11 @@ export function EventsPanel() {
               >
                 {ev.action}
               </Badge>
-              <span className="truncate font-medium">{ev.name}</span>
+              <TruncatedText
+                as="span"
+                text={ev.name}
+                className="truncate font-medium"
+              />
               {ev.app ? (
                 <span className="text-muted-foreground">{ev.app}</span>
               ) : null}

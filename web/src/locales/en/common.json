@@ -1927,5 +1927,13 @@
       "drift": "Open drift: {{count}}"
     },
     "loadError": "Hub status could not be loaded. Showing the list only."
+  },
+  "loader": {
+    "label": "Loading"
+  },
+  "forceAction": {
+    "disconnect": "Disconnect anyway",
+    "delete": "Delete anyway",
+    "disconnectTitle": "{{name}} is still in use"
   }
 }

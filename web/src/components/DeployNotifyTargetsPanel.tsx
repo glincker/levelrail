@@ -11,6 +11,7 @@ import { CreateDeployNotifyTargetDialog } from './CreateDeployNotifyTargetDialog
 import { DeleteDeployNotifyTargetDialog } from './DeleteDeployNotifyTargetDialog'
 import { useDeployNotifyTargets } from '../queries/deployNotify'
 import type { DeployNotifyTarget } from '../types/deployNotify'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Deploy-outcome notifications section for the app detail page (wave-2
 // roadmap item #5), wired against GET/POST/DELETE
@@ -52,10 +53,8 @@ export function DeployNotifyTargetsPanel({ appName }: { appName: string }) {
         id: 'destination',
         header: 'Destination',
         cell: (target) => (
-          <span
-            className="block truncate font-mono text-xs text-muted-foreground"
-            title={target.notify_url}
-          >
+          <span className="block truncate font-mono text-xs text-muted-foreground">
+            <ClipReveal text={target.notify_url} />
             {target.notify_url ? maskNotifyUrl(target.notify_url) : '-'}
           </span>
         ),

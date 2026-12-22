@@ -37,6 +37,7 @@ import {
   useStoredRaw,
   writeRaw,
 } from '@/lib/usage/localStore'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 interface PinControl {
   pinned: boolean
@@ -290,7 +291,8 @@ export function SettingsScopedSidebar() {
                           )}
                           aria-hidden="true"
                         />
-                        <span className="truncate" title={section.title}>
+                        <span className="truncate">
+                          <ClipReveal text={section.title} />
                           {section.title}
                         </span>
                         <span

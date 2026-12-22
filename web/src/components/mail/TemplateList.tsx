@@ -19,6 +19,7 @@ import {
   type MailLayout,
   type MailTemplate,
 } from '../../queries/mail'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function LayoutCard({ layout }: { layout: MailLayout }) {
   const { t } = useTranslation('mail')
@@ -141,9 +142,11 @@ export function TemplateList({
                 <p className="text-sm text-muted-foreground">
                   {tpl.description}
                 </p>
-                <p className="truncate font-mono text-xs text-muted-foreground">
-                  {tpl.current.subject}
-                </p>
+                <TruncatedText
+                  as="p"
+                  text={tpl.current.subject}
+                  className="truncate font-mono text-xs text-muted-foreground"
+                />
               </div>
               <Button
                 type="button"

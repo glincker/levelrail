@@ -225,3 +225,67 @@
     }
   }
 }
+
+@media (forced-colors: active) {
+  .menu-surface {
+    background-color: Canvas;
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+}
+
+/* Levelrail loader: a spirit level whose bubble slides, overshoots and settles dead centre, then the ticks lock.
+   Transform and opacity only. Reduced motion shows the settled state. */
+@keyframes lr-level-slide {
+  0% {
+    transform: translateX(-6.5px);
+  }
+  34% {
+    transform: translateX(6.5px);
+  }
+  54% {
+    transform: translateX(-3.5px);
+  }
+  70% {
+    transform: translateX(1.8px);
+  }
+  82%,
+  100% {
+    transform: translateX(0);
+  }
+}
+@keyframes lr-level-lock {
+  0%,
+  70% {
+    opacity: 0.35;
+  }
+  84%,
+  100% {
+    opacity: 1;
+  }
+}
+.lr-loader-bubble {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lr-level-slide 1.7s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+.lr-loader-ticks {
+  animation: lr-level-lock 1.7s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lr-loader-bubble {
+    animation: none;
+  }
+  .lr-loader-ticks {
+    animation: none;
+    opacity: 1;
+  }
+}
+@media (forced-colors: active) {
+  .lr-loader-bubble {
+    fill: CanvasText;
+  }
+}

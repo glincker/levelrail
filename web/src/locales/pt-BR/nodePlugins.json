@@ -18,5 +18,9 @@
     "deploy": "Implantar neste servidor",
     "deployWaiting": "Disponível quando estiver online.",
     "deployingTo": "Implantando em {{name}}"
+  },
+  "picker": {
+    "more": "Mais provedores",
+    "fewer": "Mostrar menos"
   }
 }

@@ -13,6 +13,7 @@ import { MiniMap } from './MiniMap'
 import { summarize, useWallTopology } from './wallTopology'
 import { useInViewOnce } from './useInViewOnce'
 import { ProjectCardChanges } from './ProjectCardChanges'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const MAX_LOGOS = 3
 
@@ -74,7 +75,10 @@ export function ProjectWallCard({
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className="truncate text-sm font-medium">{project.name}</span>
+            <span className="truncate text-sm font-medium">
+              <ClipReveal text={project.name} />
+              {project.name}
+            </span>
             <span className="ms-auto flex shrink-0 items-center gap-1">
               {brands.map((b) => (
                 <BrandIcon

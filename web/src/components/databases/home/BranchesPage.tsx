@@ -34,6 +34,7 @@ import {
   type BranchResource,
 } from '../../../queries/databaseBranches'
 import { formatDateTime } from '@/lib/formatDate'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const MODES = ['full', 'schema', 'anonymized'] as const
 const EXPIRIES = ['1d', '7d', '30d', 'never'] as const
@@ -346,7 +347,11 @@ export function BranchesPage({ name }: Readonly<{ name: string }>) {
                     {'└'.padStart(depth + 1, ' ')}
                   </span>
                 ) : null}
-                <span className="truncate font-medium">{b.name}</span>
+                <TruncatedText
+                  as="span"
+                  text={b.name}
+                  className="truncate font-medium"
+                />
               </span>
               <Badge variant="muted">
                 {t(`mode.${b.mode}` as 'mode.full', { defaultValue: b.mode })}

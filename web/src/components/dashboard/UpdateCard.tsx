@@ -21,6 +21,7 @@ import {
   type PreflightVerdict,
 } from '../../lib/updateCardVerdict'
 import { FLOATING_CARD } from './cardStyle'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const VERDICT_BADGE = {
   ready: 'success',
@@ -84,9 +85,9 @@ export function UpdateCardView({
       {verdict ? (
         <Badge
           variant={VERDICT_BADGE[verdict.kind]}
-          title={verdictText}
           className="max-w-full min-w-0 truncate"
         >
+          <ClipReveal text={verdictText} />
           {verdictText}
         </Badge>
       ) : (

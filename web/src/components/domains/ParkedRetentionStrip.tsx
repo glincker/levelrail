@@ -30,6 +30,7 @@ import type { ParkedDomain } from '../../queries/parkedDomains'
 import { formatDateTime } from '../../lib/formatDate'
 import { useSetRuntimeSetting } from '../../queries/runtimeSettings'
 import { SELECTED_CHOICE, SelectedMark } from './selectedChoice'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const DEFAULT_DAYS = 30
 
@@ -129,9 +130,11 @@ function RetentionPreview({ retention, parked, days, onDays }: PickerProps) {
         <ul className="max-h-40 divide-y divide-border overflow-auto rounded-md bg-muted/40 text-sm">
           {list.map((c) => (
             <li key={c.domain} className="flex items-center gap-2 px-2 py-1">
-              <span className="min-w-0 flex-1 truncate font-mono">
-                {c.domain}
-              </span>
+              <TruncatedText
+                as="span"
+                text={c.domain}
+                className="min-w-0 flex-1 truncate font-mono"
+              />
               <span className="text-xs text-muted-foreground">
                 {t('retention.age', { count: c.age_days })}
               </span>

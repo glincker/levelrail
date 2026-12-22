@@ -3,7 +3,6 @@ import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   GitBranchGlassIcon,
-  LoaderGlassIcon,
   RocketGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
@@ -41,6 +40,8 @@ import { useComposeStack } from '../queries/composeStack'
 import type { ComposePhase } from '../types/compose'
 import type { GitSourceTriggerMode } from '../types/gitSource'
 import { GitSourceCopyField } from './GitSourceCopyField'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 type BadgeVariant = 'success' | 'warning' | 'destructive' | 'muted' | 'info'
 
@@ -157,7 +158,7 @@ export default function ComposeSourceCard({ appName }: { appName: string }) {
       <CardContent className="space-y-4">
         {query.isLoading ? (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <LoaderGlassIcon className="size-5 animate-spin motion-reduce:animate-none" />
+            <LevelrailLoader size="row" decorative />
             {t('source.loading')}
           </p>
         ) : null}
@@ -296,7 +297,7 @@ export default function ComposeSourceCard({ appName }: { appName: string }) {
                 aria-busy={save.isPending || undefined}
               >
                 {save.isPending ? (
-                  <LoaderGlassIcon className="size-5 animate-spin motion-reduce:animate-none" />
+                  <LevelrailLoader size="row" decorative />
                 ) : null}
                 {source ? t('source.save') : t('source.connect')}
               </Button>
@@ -321,15 +322,25 @@ export default function ComposeSourceCard({ appName }: { appName: string }) {
           <div className="space-y-3">
             <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1.5 text-sm">
               <dt className="text-muted-foreground">{t('source.repoUrl')}</dt>
-              <dd className="min-w-0 truncate font-mono">{source.repo_url}</dd>
+              <TruncatedText
+                as="dd"
+                text={source.repo_url}
+                className="min-w-0 truncate font-mono"
+              />
               <dt className="text-muted-foreground">{t('source.branch')}</dt>
-              <dd className="min-w-0 truncate font-mono">{source.branch}</dd>
+              <TruncatedText
+                as="dd"
+                text={source.branch}
+                className="min-w-0 truncate font-mono"
+              />
               <dt className="text-muted-foreground">
                 {t('source.composePath')}
               </dt>
-              <dd className="min-w-0 truncate font-mono">
-                {source.compose_path}
-              </dd>
+              <TruncatedText
+                as="dd"
+                text={source.compose_path ?? ''}
+                className="min-w-0 truncate font-mono"
+              />
               <dt className="text-muted-foreground">
                 {t('source.triggerLabel')}
               </dt>
@@ -369,7 +380,7 @@ export default function ComposeSourceCard({ appName }: { appName: string }) {
                 onClick={runDeploy}
               >
                 {deploy.isPending ? (
-                  <LoaderGlassIcon className="size-5 animate-spin motion-reduce:animate-none" />
+                  <LevelrailLoader size="row" decorative />
                 ) : (
                   <RocketGlassIcon className="size-5" />
                 )}
@@ -398,7 +409,7 @@ export default function ComposeSourceCard({ appName }: { appName: string }) {
                     onClick={runDisconnect}
                   >
                     {disconnect.isPending ? (
-                      <LoaderGlassIcon className="size-5 animate-spin motion-reduce:animate-none" />
+                      <LevelrailLoader size="row" decorative />
                     ) : null}
                     {t('source.confirmDisconnect')}
                   </Button>

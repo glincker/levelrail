@@ -17,6 +17,7 @@ import {
   type DiskCategoryInput,
   type DiskSegment,
 } from './diskBar'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Static class names so Tailwind generates them.
 const FILL: Record<DiskCategory, string> = {
@@ -79,7 +80,7 @@ function SegmentCard({ s }: { s: DiskSegment }) {
             <ul className="flex flex-col gap-0.5 text-xs">
               {s.topItems.map((i) => (
                 <li key={i.name} className="flex justify-between gap-3">
-                  <span className="truncate">{i.name}</span>
+                  <TruncatedText as="span" text={i.name} className="truncate" />
                   <span className="tabular-nums opacity-80">
                     {sizeLabel(i.bytes)}
                   </span>

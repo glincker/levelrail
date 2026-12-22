@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dialog'
 import { toast } from '@/components/ui/toast'
 import { useBulkApps, type BulkResponse } from '@/queries/appsBulk'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export type BulkAppAction = 'restart' | 'redeploy'
 
@@ -52,7 +53,7 @@ function Summary({ result }: { result: BulkResponse }) {
               key={r.name}
               className="flex flex-wrap items-center justify-between gap-x-2"
             >
-              <span className="truncate">{r.name}</span>
+              <TruncatedText as="span" text={r.name} className="truncate" />
               <Badge variant={badgeTone(r.status)}>
                 {t(`status.${r.status}`)}
               </Badge>

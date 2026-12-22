@@ -134,7 +134,9 @@
     "viewAll_other": "Alle {{count}} anzeigen",
     "showLess": "Weniger anzeigen",
     "databasesLine_one": "{{count}} Datenbank",
-    "databasesLine_other": "{{count}} Datenbanken"
+    "databasesLine_other": "{{count}} Datenbanken",
+    "serversLine_one": "{{count}} Server",
+    "serversLine_other": "{{count}} Server"
   },
   "recommendations": {
     "line_one": "{{count}} Empfehlung",

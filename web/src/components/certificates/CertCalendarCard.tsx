@@ -27,6 +27,7 @@ import {
   type CreatedCalendarToken,
 } from '../../queries/tlsCalendar'
 import { RuntimeNumberSettings } from './RuntimeNumberSettings'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const ALARM_KEY = 'tls.calendar.alarm_days'
 const ENABLED_KEY = 'tls.digest.enabled'
@@ -155,9 +156,11 @@ function TokenList() {
     <ul className="divide-y divide-border rounded-md border border-border">
       {tokens.map((tok) => (
         <li key={tok.id} className="flex items-center gap-2 px-3 py-2 text-sm">
-          <span className="min-w-0 flex-1 truncate font-medium">
-            {tok.name}
-          </span>
+          <TruncatedText
+            as="span"
+            text={tok.name}
+            className="min-w-0 flex-1 truncate font-medium"
+          />
           <Badge variant="outline">{t(`feed.scopes.${tok.scope}`)}</Badge>
           <span className="hidden text-xs text-muted-foreground sm:inline">
             {tok.last_used_at

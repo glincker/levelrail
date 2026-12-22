@@ -7,6 +7,7 @@ import { formatNumber } from '@/lib/formatDate'
 import { useLatestBuildAttestation } from '../queries/buildAttestation'
 import { useSbom, useSupplyChainSettings } from '../queries/supplyChain'
 import type { AttestationVerification } from '../types/buildAttestation'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 type ProvenanceT = (key: string, options?: Record<string, unknown>) => string
 
@@ -36,10 +37,8 @@ function CopyCommand({ command }: Readonly<{ command: string }>) {
   const Icon = copied ? CheckGlassIcon : CopyGlassIcon
   return (
     <div className="flex items-center gap-1 rounded-md border border-border px-2 py-0.5">
-      <code
-        className="min-w-0 flex-1 truncate font-mono text-xs"
-        title={command}
-      >
+      <code className="min-w-0 flex-1 truncate font-mono text-xs">
+        <ClipReveal text={command} />
         {command}
       </code>
       <Button

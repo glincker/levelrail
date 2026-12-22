@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils'
 import type { DeployAction, DeployState } from '../../lib/deployState'
 import { useDeployDetailT } from './useDeployDetailT'
 import { FieldLabel } from '@/components/ui/typography'
+import { SpinIcon } from '@/components/ui/levelrail-loader'
 
 const TONE_ICON: Record<Tone, UiIcon> = {
   neutral: InfoGlassIcon,
@@ -48,13 +49,12 @@ export function DeployStatusCard({
       )}
     >
       <div className="flex items-start gap-3">
-        <StateIcon
+        <SpinIcon
+          icon={StateIcon}
           className={cn(
             'mt-0.5 size-6 shrink-0',
             TONE[state.tone].text,
-            spinning &&
-              !state.stuck &&
-              'animate-spin motion-reduce:animate-none',
+            spinning && !state.stuck && 'lr-spin',
           )}
           aria-hidden="true"
         />

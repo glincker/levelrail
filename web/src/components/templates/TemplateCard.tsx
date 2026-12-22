@@ -21,6 +21,7 @@ import { TemplateLogoTile } from '../TemplateLogoTile'
 import { TemplateCompatBadges } from './TemplateCompatBadges'
 import { TemplateFactBadges } from './TemplateFactBadges'
 import { TemplateVerifiedBadge } from './TemplateVerifiedBadge'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export interface TemplateCardProps {
   template: ServiceTemplateListItem
@@ -190,6 +191,7 @@ export function TemplateCard(props: TemplateCardProps & { compact?: boolean }) {
       </span>
       <span className="min-w-0">
         <span className="block truncate text-base font-semibold text-foreground">
+          <ClipReveal text={template.name} />
           {template.name}
         </span>
         <span

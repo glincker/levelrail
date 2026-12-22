@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { useInbox, useMarkInboxRead } from '../../queries/inbox'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 /** Confirm step behind the push "Acknowledge" action; nothing is written until the click. */
 export function AckAlertPrompt() {
@@ -41,7 +42,11 @@ function AckConfirm({ ruleId }: Readonly<{ ruleId: string }>) {
           {t('ack.title')}
         </h2>
         {found[0] ? (
-          <p className="truncate text-sm">{found[0].rule_name}</p>
+          <TruncatedText
+            as="p"
+            text={found[0].rule_name}
+            className="truncate text-sm"
+          />
         ) : null}
         <p aria-live="polite" className="text-sm text-muted-foreground">
           {message}

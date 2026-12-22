@@ -195,6 +195,41 @@ type vultrInstanceResponse struct {
 	} `json:"instance"`
 }
 
+type vultrInstancesResponse struct {
+	Instances []struct {
+		ID   string   `json:"id"`
+		Tags []string `json:"tags"`
+	} `json:"instances"`
+	vultrMeta
+}
+
+// FindServerByTag returns the instance tagged for a provision row id, or "" when none exists.
+// Instance tags are account wide, so region is unused.
+func (v *Vultr) FindServerByTag(ctx context.Context, _, provisionID string) (string, error) {
+	if provisionID == "" {
+		return "", errors.New("provision: vultr find instance: empty provision id")
+	}
+	tag := vultrTags(provisionID)[1]
+	found, next := "", ""
+	err := vultrPages(ctx, v, "find instance", "/instances",
+		func(r *vultrInstancesResponse) string { next = r.Meta.Links.Next; return next },
+		func(r *vultrInstancesResponse) {
+			for _, in := range r.Instances {
+				if found == "" && containsString(in.Tags, tag) {
+					found = in.ID
+				}
+			}
+		})
+	if err != nil {
+		return "", err
+	}
+	// An unread page is not a "no such server" answer.
+	if found == "" && next != "" {
+		return "", errors.New("provision: vultr find instance: too many pages")
+	}
+	return found, nil
+}
+
 func vultrIP(ip string) string {
 	if ip == vultrUnassignedIP {
 		return ""

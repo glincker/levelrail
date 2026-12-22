@@ -15,12 +15,15 @@ import { backupCoverageKeys } from '../../queries/backupCoverage'
 import {
   backupTargetListQueryOptions,
   useCreateBackupTarget,
+  useSavedKey,
 } from '../../queries/backupTargets'
 import type { BackupTarget } from '../../types/backupTarget'
+import { SavedKeyPicker } from './SavedKeyPicker'
 import {
   buildTargetRequest,
   presetBrand,
   presetById,
+  presetStorage,
   resolveEndpoint,
   TARGET_PRESETS,
   type PresetId,
@@ -66,6 +69,8 @@ const EMPTY: TargetFormValues = {
   secretAccessKey: '',
 }
 
+const KEY_FIELD_IDS = ['s3.access_key_id', 's3.secret_access_key']
+
 /** TargetSetupForm connects an S3-compatible destination from a provider preset. */
 export function TargetSetupForm({
   onCreated,
@@ -90,6 +95,11 @@ export function TargetSetupForm({
   const [values, setValues] = useState<TargetFormValues>(EMPTY)
   const [missing, setMissing] = useState<keyof TargetFormValues | null>(null)
   const preset = presetById(presetId)
+  const {
+    data: savedKeys,
+    useConnection,
+    setPicked,
+  } = useSavedKey(presetStorage(presetId))
 
   function set<K extends keyof TargetFormValues>(key: K, v: string) {
     setValues((prev) => ({ ...prev, [key]: v }))
@@ -98,7 +108,7 @@ export function TargetSetupForm({
 
   function submit(event: React.FormEvent) {
     event.preventDefault()
-    const built = buildTargetRequest(preset, values)
+    const built = buildTargetRequest(preset, values, useConnection)
     if ('missing' in built) {
       setMissing(built.missing)
       return
@@ -139,6 +149,8 @@ export function TargetSetupForm({
             aria-checked={p.id === presetId}
             onClick={() => {
               setPresetId(p.id)
+              setPicked(null)
+              setMissing(null)
               setValues((prev) => ({ ...prev, region: '', endpoint: '' }))
             }}
             className={cn(
@@ -157,10 +169,16 @@ export function TargetSetupForm({
               ) : undefined}
             </BrandTile>
             <span className="min-w-0">
-              <span className="block truncate font-medium">
+              <span
+                className="block truncate font-medium"
+                title={t(`target.preset.${p.id}.name`)}
+              >
                 {t(`target.preset.${p.id}.name`)}
               </span>
-              <span className="block truncate text-xs text-muted-foreground">
+              <span
+                className="block truncate text-xs text-muted-foreground"
+                title={t(`target.preset.${p.id}.hint`)}
+              >
                 {t(`target.preset.${p.id}.hint`)}
               </span>
             </span>
@@ -177,6 +195,18 @@ export function TargetSetupForm({
           />
           <AlertDescription>{t('target.localWarning')}</AlertDescription>
         </Alert>
+      ) : null}
+
+      {savedKeys ? (
+        <SavedKeyPicker
+          data={savedKeys}
+          brand={presetBrand(presetId)}
+          value={useConnection}
+          onChange={(ref) => {
+            setPicked(ref)
+            setMissing(null)
+          }}
+        />
       ) : null}
 
       {descriptors.length === 0 ? (
@@ -202,6 +232,7 @@ export function TargetSetupForm({
             renderField={(f) => {
               if (f.id === 's3.endpoint' && preset.provider === 'aws')
                 return null
+              if (useConnection && KEY_FIELD_IDS.includes(f.id)) return null
               if (f.id !== 's3.secret_access_key') return undefined
               return (
                 <Field key={f.id}>

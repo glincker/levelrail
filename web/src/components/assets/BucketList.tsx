@@ -5,6 +5,7 @@ import { useAssetUsage } from '../../queries/assets'
 import { sizeLabel } from '../../lib/assetsFormat'
 import type { AssetBucket } from '../../types/assets'
 import { PresetLabel, ServingBadge, VisibilityBadge } from './AssetBadges'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 function BucketSize({ id }: Readonly<{ id: string }>) {
   const { t } = useTranslation('assets')
@@ -38,6 +39,7 @@ export function BucketList({
             className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <span className="min-w-0 flex-1 truncate font-medium">
+              <ClipReveal text={b.name} />
               {b.name}
             </span>
             <span className="hidden text-muted-foreground sm:inline">

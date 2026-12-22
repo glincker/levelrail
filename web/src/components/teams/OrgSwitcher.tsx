@@ -25,6 +25,8 @@ import {
 } from '../../lib/orgSwitcherStore'
 import type { TeamResource } from '../../queries/teams'
 import { OrgAvatar } from '../organizations/OrgAvatar'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export interface OrgSwitcherProps {
   teams: TeamResource[]
@@ -172,6 +174,9 @@ export function OrgSwitcher({ teams, value, onChange }: OrgSwitcherProps) {
           <UsersGlassIcon size="1.4em" aria-hidden="true" />
         )}
         <span className="min-w-0 flex-1 truncate text-left">
+          <ClipReveal
+            text={current ? label(current) : t('switcher.allTeams')}
+          />
           {current ? label(current) : t('switcher.allTeams')}
         </span>
         <ChevronDownGlassIcon
@@ -252,9 +257,11 @@ export function OrgSwitcher({ teams, value, onChange }: OrgSwitcherProps) {
                       ) : (
                         <UsersGlassIcon size="1.4em" aria-hidden="true" />
                       )}
-                      <span className="min-w-0 flex-1 truncate">
-                        {row.name}
-                      </span>
+                      <TruncatedText
+                        as="span"
+                        text={row.name}
+                        className="min-w-0 flex-1 truncate"
+                      />
                       {row.id === value && (
                         <CheckGlassIcon
                           className="size-5 shrink-0"

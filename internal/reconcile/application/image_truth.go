@@ -104,7 +104,8 @@ func (c *Controller) verifyImage(ctx context.Context, state *docker.ContainerSta
 	if err != nil || want == "" {
 		return err
 	}
-	if want != state.ImageID {
+	// A node with another image store type names the same sent image by another ID.
+	if want != state.ImageID && state.Labels[docker.SourceImageLabel] != want {
 		return &imageMismatchError{container: state.Name, want: want, got: state.ImageID}
 	}
 	return nil

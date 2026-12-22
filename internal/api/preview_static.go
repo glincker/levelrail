@@ -152,7 +152,8 @@ func (rt *Router) finishStaticPreviewExposure(ctx context.Context, appName, prev
 	}
 	gateRequested := s.GateBasicAuth && domain != ""
 	s.GateBasicAuth = false
-	notes = append(notes, rt.secureReachablePreview(ctx, appName, domain, s)...)
+	secNotes, _ := rt.secureReachablePreview(ctx, appName, domain, s)
+	notes = append(notes, secNotes...)
 	if gateRequested {
 		if err := rt.gatePreviewDomain(ctx, appName, domain, store.PreviewAppSettings{GateUsername: s.GateUsername}); err != nil {
 			return notes, fmt.Errorf("apply basic auth gate: %w", err)

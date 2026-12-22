@@ -29,6 +29,7 @@ import {
   type StatusComponent,
   type StatusComponentKind,
 } from '../queries/statusPage'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const NO_GROUP = '__none__'
 
@@ -223,9 +224,11 @@ export function StatusComponentsPanel() {
         id: 'target',
         header: tp('components.target'),
         cell: (c) => (
-          <span className="block truncate font-mono text-xs text-muted-foreground">
-            {c.target}
-          </span>
+          <TruncatedText
+            as="span"
+            text={c.target}
+            className="block truncate font-mono text-xs text-muted-foreground"
+          />
         ),
       },
     ],

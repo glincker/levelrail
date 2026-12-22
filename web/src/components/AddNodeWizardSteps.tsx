@@ -1,5 +1,6 @@
 import { CircleCheckGlassIcon, CircleXGlassIcon } from '@thesvg/ui-react'
-import { DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { ModalFooter } from '@/components/ui/modal-shell'
+import { StepHeader } from './addNode/WizardShell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { StatusPill } from './kit/StatusPill'
@@ -35,24 +36,23 @@ export function StepShell({
   const { t } = useTranslation('nodes')
   return (
     <>
-      <DialogHeader>
-        <DialogTitle>{title}</DialogTitle>
-      </DialogHeader>
+      <StepHeader title={title} />
       <div className="space-y-4">{children}</div>
-      <DialogFooter>
-        <Button type="button" variant="ghost" onClick={onBack}>
-          {t('wizard.cloud.back')}
-        </Button>
-        <div className="min-w-0 sm:ml-auto">
-          <WizardStepFooter
-            canContinue={!continueDisabled}
-            reason={continueDisabled ? continueReason : undefined}
-            onContinue={onContinue}
-            continueLabel={continueLabel ?? t('wizard.cloud.continue')}
-            reasonId="add-node-continue-reason"
-          />
-        </div>
-      </DialogFooter>
+      <ModalFooter
+        status={
+          <Button type="button" variant="ghost" onClick={onBack}>
+            {t('wizard.cloud.back')}
+          </Button>
+        }
+      >
+        <WizardStepFooter
+          canContinue={!continueDisabled}
+          reason={continueDisabled ? continueReason : undefined}
+          onContinue={onContinue}
+          continueLabel={continueLabel ?? t('wizard.cloud.continue')}
+          reasonId="add-node-continue-reason"
+        />
+      </ModalFooter>
     </>
   )
 }

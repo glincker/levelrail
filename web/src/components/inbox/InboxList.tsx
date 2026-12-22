@@ -20,6 +20,7 @@ import { InboxAlertActions } from './InboxAlertActions'
 import { InboxRowAction } from './InboxRowAction'
 import { InboxRowLogo } from './InboxRowLogo'
 import { SignInDecision } from './SignInDecision'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const SEVERITY_DOT: Record<InboxEntry['severity'], string> = {
   critical: 'bg-destructive',
@@ -171,7 +172,13 @@ function GroupRow({
         ) : (
           <ChevronRightGlassIcon size="1.4em" />
         )}
-        <span className="truncate font-medium">
+        <span
+          className="truncate font-medium"
+          title={t('page.group.label', {
+            title: head.title,
+            count: ids.length,
+          })}
+        >
           {t('page.group.label', { title: head.title, count: ids.length })}
         </span>
         <span className="shrink-0 text-xs text-muted-foreground">
@@ -263,6 +270,7 @@ function EntryRow({
                   e.read ? 'text-muted-foreground' : 'font-medium',
                 )}
               >
+                <ClipReveal text={e.title} />
                 {e.title}
               </span>
               <span className="block truncate text-xs text-muted-foreground">

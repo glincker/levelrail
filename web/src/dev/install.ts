@@ -8,7 +8,8 @@ import {
   installWebSocketGuard,
   installXhrGuard,
 } from './guards'
-import { buildScenario } from './fixtures/scenarios'
+import { DEV_USERNAME, buildScenario } from './fixtures/scenarios'
+import { setStoredUsername } from '../lib/authStore'
 import { resolveScenario } from './state'
 import { DevToolbar } from './toolbar/DevToolbar'
 
@@ -44,6 +45,7 @@ export function installDev(): void {
   const scenario = resolveScenario(window.location.search, window.localStorage)
   if (scenario) {
     const data = buildScenario(scenario)
+    setStoredUsername(DEV_USERNAME)
     const base = window.fetch.bind(window)
     const onMutation = () => {
       toast.add({ title: NOTICE, type: 'info' })

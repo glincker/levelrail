@@ -180,5 +180,28 @@
     "stopSuccess": "Vista previa de PR #{{number}} detenida.",
     "wakeSuccess": "Vista previa de PR #{{number}} reactivándose.",
     "error": "No se pudo actualizar la vista previa."
+  },
+  "gate": {
+    "label": "Contraseña de la vista previa",
+    "generated": "Generada",
+    "custom": "Contraseña personalizada definida",
+    "reveal": "Revelar",
+    "hide": "Ocultar",
+    "show": "Mostrar",
+    "hideValue": "Ocultar valor",
+    "copy": "Copiar",
+    "copied": "Copiado al portapapeles.",
+    "rotate": "Rotar",
+    "rotating": "Rotando...",
+    "needsReadSensitive": "Requiere la capacidad read:sensitive para revelar.",
+    "needsWriteSensitive": "Requiere la capacidad write:sensitive para rotar.",
+    "rotateTitle": "¿Rotar la contraseña de la vista previa?",
+    "rotateConsequenceUpdate": "Las vistas previas en ejecución reciben la nueva contraseña de inmediato.",
+    "rotateConsequenceLinks": "Los enlaces antiguos y los accesos guardados dejan de funcionar.",
+    "rotated": "Vistas previas actualizadas: {{count}}",
+    "failedDomains": "Sin actualizar: {{domains}}",
+    "keptDomains": "Estos dominios tienen su propia contraseña y no se han modificado: {{domains}}",
+    "revealError": "No se pudo revelar la contraseña.",
+    "notGenerated": "Solo se puede revelar una contraseña generada."
   }
 }

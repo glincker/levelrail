@@ -10,7 +10,7 @@ import (
 )
 
 // TestWakeHoldAndReplayRecordOncePerCall boots the real chain: one held 307
-// and its replay must each leave exactly one edge record.
+// and its replay must each leave one edge record, both showing the client's own request.
 func TestWakeHoldAndReplayRecordOncePerCall(t *testing.T) {
 	skipUnderLoad(t)
 	SetWakePairLimits(time.Minute, 16)
@@ -46,7 +46,7 @@ func TestWakeHoldAndReplayRecordOncePerCall(t *testing.T) {
 
 	client := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	do := func() int {
-		req, _ := http.NewRequest(http.MethodGet, "http://"+addr+"/x", nil)
+		req, _ := http.NewRequest(http.MethodPost, "http://"+addr+"/x", nil)
 		req.Host = "fn.test"
 		resp, err := client.Do(req)
 		if err != nil {
@@ -67,5 +67,13 @@ func TestWakeHoldAndReplayRecordOncePerCall(t *testing.T) {
 	recs := DefaultAccessLog().Query(DefaultRequestStats().KeysForApp("fn"), AccessFilter{})
 	if len(recs) != 2 {
 		t.Fatalf("records = %d, want 2: %+v", len(recs), recs)
+	}
+	for _, rec := range recs {
+		if rec.Method != http.MethodPost || rec.Path != "/x" {
+			t.Errorf("record %d = %s %s, want POST /x", rec.Status, rec.Method, rec.Path)
+		}
+	}
+	if recs[0].RequestID != recs[1].RequestID {
+		t.Errorf("held call and replay ids differ: %q, %q", recs[0].RequestID, recs[1].RequestID)
 	}
 }

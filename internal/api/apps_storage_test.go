@@ -5,8 +5,10 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
+	"github.com/glincker/levelrail/internal/objectstore"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -152,5 +154,41 @@ func TestHandleClearAppStorage_Success(t *testing.T) {
 	}
 	if saved.StorageTargetID != "" {
 		t.Errorf("StorageTargetID = %q, want empty after clear", saved.StorageTargetID)
+	}
+}
+
+func TestAppStorageRefusesABorrowedKey(t *testing.T) {
+	t.Parallel()
+	rt, db, mem := newConnectionTargetEnv(t)
+	rt.SetStorage(StorageDeps{Options: db, Buckets: db, Clients: &objectstore.Resolver{Store: db, Secrets: mem}})
+	seedWebAppForTest(t, db)
+	root := testAdminTokenFor(t, db)
+
+	rec := bindingsDo(t, rt, http.MethodPost, "/api/v1/backup-targets", root, awsFromProd)
+	var target backupTargetResource
+	bindingsMust(t, json.Unmarshal(rec.Body.Bytes(), &target))
+	rec = bindingsDo(t, rt, http.MethodPost, "/api/v1/storage/buckets", root, `{"name":"uploads","target_id":"`+target.ID+`"}`)
+	var bucket storageBucketResource
+	bindingsMust(t, json.Unmarshal(rec.Body.Bytes(), &bucket))
+	if target.ID == "" || rec.Code != http.StatusCreated {
+		t.Fatalf("setup = %d %s", rec.Code, rec.Body.String())
+	}
+
+	for name, tc := range map[string]struct{ method, path, body string }{
+		"attach destination":    {http.MethodPut, "/api/v1/apps/web/storage", `{"storage_target_id":"` + target.ID + `"}`},
+		"bind bucket":           {http.MethodPut, "/api/v1/apps/web/buckets/" + bucket.ID, `{}`},
+		"create a bound bucket": {http.MethodPost, "/api/v1/storage/buckets", `{"name":"media","app_name":"web","target_id":"` + target.ID + `"}`},
+	} {
+		rec := bindingsDo(t, rt, tc.method, tc.path, root, tc.body)
+		if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "saved connection") {
+			t.Errorf("%s = %d %s, want 400", name, rec.Code, rec.Body.String())
+		}
+	}
+	svc, err := db.GetDesiredService(context.Background(), "web")
+	bindingsMust(t, err)
+	bound, err := db.ListStorageBucketBindings(context.Background(), "web")
+	bindingsMust(t, err)
+	if svc.StorageTargetID != "" || len(bound) != 0 {
+		t.Errorf("a refused attach was saved: target %q, %d buckets", svc.StorageTargetID, len(bound))
 	}
 }

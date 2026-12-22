@@ -399,6 +399,8 @@ Endpoints for:
 | POST | /api/v1/auth/login-links/redeem | Public | handleRedeemLoginLink |
 | GET | /api/v1/settings/object-storage | AbilityRead | handleGetObjectStorageSettings |
 | PUT | /api/v1/settings/object-storage | AbilityWriteSensitive | handleUpdateObjectStorageSettings |
+| GET | /api/v1/auth/recovery-status | Public | handleAccountRecoveryStatus |
+| POST | /api/v1/auth/recovery-status/test-email | AbilityRoot | handleAccountRecoveryTestEmail |
 | GET | /api/v1/auth/2fa | Session |  |
 | POST | /api/v1/auth/2fa/setup | Session |  |
 | POST | /api/v1/auth/2fa/confirm | Session |  |
@@ -997,6 +999,8 @@ Endpoints for:
 | DELETE | /api/v1/apps/{name}/container-files | AbilityRoot | handleContainerFilesDelete |
 | GET | /api/v1/apps/{name}/auto-promote | AbilityRead | handleGetAutoPromote |
 | PUT | /api/v1/apps/{name}/auto-promote | AbilityDeploy | handlePutAutoPromote |
+| POST | /api/v1/apps/{name}/preview-policy/reveal-gate-password | AbilityReadSensitive | handleRevealPreviewGatePassword |
+| POST | /api/v1/apps/{name}/preview-policy/rotate-gate-password | AbilityWriteSensitive | handleRotatePreviewGatePassword |
 | GET | /api/v1/apps/{name}/bundle | AbilityRead |  |
 | GET | /api/v1/apps/{name}/notes | AbilityRead |  |
 | PUT | /api/v1/apps/{name}/notes | AbilityWrite |  |
@@ -3377,6 +3381,19 @@ Routes that do not fit an existing group.
 | POST | /api/v1/tls/trust | AbilityRoot | handleAddTLSTrust |
 | DELETE | /api/v1/tls/trust/{id} | AbilityRoot | handleDeleteTLSTrust |
 | GET | /api/v1/tls/trust/bundle.pem | AbilityReadSensitive | handleTLSTrustBundle |
+| GET | /api/v1/spend-budgets | AbilityRead | handleListSpendBudgets |
+| PUT | /api/v1/spend-budgets | AbilityRoot | handlePutSpendBudget |
+| GET | /api/v1/spend-budgets/summary | AbilityRead | handleSpendBudgetSummary |
+| DELETE | /api/v1/spend-budgets/{id} | AbilityRoot | handleDeleteSpendBudget |
+| POST | /api/v1/node-provisions/{id}/confirm-gone | AbilityRoot | handleConfirmNodeProvisionGone |
+| POST | /api/v1/plugins/install-jobs | AbilityRoot | handleStartInstallJob |
+| GET | /api/v1/plugins/install-jobs | AbilityRoot | handleListInstallJobs |
+| GET | /api/v1/plugins/install-jobs/{id} | AbilityRoot | handleGetInstallJob |
+| DELETE | /api/v1/plugins/{name}/orphans | AbilityRoot | handleCleanPluginOrphans |
+| GET | /api/v1/node-providers/{provider}/hub | AbilityRead | handleNodeProviderHub |
+| GET | /api/v1/node-providers/{provider}/readiness | AbilityRead | handleGetNodeProviderReadiness |
+| POST | /api/v1/node-providers/{provider}/readiness/prepare | AbilityWriteSensitive | handlePrepareNodeProviderReadiness |
+| GET | /api/v1/connections/compatible | AbilityWriteSensitive | handleCompatibleConnections |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

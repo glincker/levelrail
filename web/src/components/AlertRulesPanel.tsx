@@ -59,6 +59,7 @@ import { StateDot } from './AlertStateDot'
 import { useAlertRules } from '../queries/alerts'
 import type { AlertRule } from '../types/alerts'
 import type { AppVolume } from '../types/appDetail'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Alert rules for the app detail page. A firing crashloop rule links to the
 // app's own log view: the API has no endpoint returning the log lines that
@@ -74,10 +75,8 @@ function NotifyChannelCell({ rule }: { rule: AlertRule }) {
   return (
     <div className="flex flex-col gap-0.5">
       <Badge variant="outline">{rule.notify_kind ?? t('rules.generic')}</Badge>
-      <span
-        className="max-w-[16rem] truncate font-mono text-xs text-muted-foreground"
-        title={rule.notify_url}
-      >
+      <span className="max-w-[16rem] truncate font-mono text-xs text-muted-foreground">
+        <ClipReveal text={rule.notify_url} />
         {maskNotifyUrl(rule.notify_url)}
       </span>
     </div>

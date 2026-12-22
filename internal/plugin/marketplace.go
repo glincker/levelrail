@@ -107,7 +107,9 @@ type Marketplace struct {
 	now            func() time.Time
 	controlVersion string
 
-	mu sync.Mutex
+	mu       sync.Mutex
+	jobs     *InstallJobs
+	jobsOnce sync.Once
 }
 
 // NewMarketplace builds the service. mgr may be nil, which leaves browsing on
@@ -595,27 +597,86 @@ type MarketInstallResult struct {
 // Install trusts the publisher key if confirmed, installs or upgrades, approves
 // exactly the confirmed abilities and enables, rolling back what it added on failure.
 func (m *Marketplace) Install(ctx context.Context, req MarketInstallRequest, actor string) (MarketInstallResult, error) {
+	return m.installStaged(ctx, req, actor, installOpts{})
+}
+
+// installOpts shapes one install run. The zero value is the blocking, confirmed install.
+type installOpts struct {
+	// step is told each stage as it begins.
+	step func(name string)
+	// fill takes version, digest and abilities from the verified listing when the request omits them.
+	fill bool
+	// waitStart makes the starting stage bring the container up and require a handshake.
+	waitStart bool
+	// version is told the listing version once it is verified.
+	version func(v string)
+	// rolledBack is set when a failure undid something this run had done.
+	rolledBack *bool
+}
+
+func (o installOpts) at(name string) {
+	if o.step != nil {
+		o.step(name)
+	}
+}
+
+func (o installOpts) undone() {
+	if o.rolledBack != nil {
+		*o.rolledBack = true
+	}
+}
+
+func (m *Marketplace) installStaged(ctx context.Context, req MarketInstallRequest, actor string, o installOpts) (MarketInstallResult, error) {
 	if m.mgr == nil {
 		return MarketInstallResult{}, ErrNoRuntime
 	}
 	m.mu.Lock()
-	defer m.mu.Unlock()
+	locked := true
+	unlock := func() {
+		if locked {
+			m.mu.Unlock()
+			locked = false
+		}
+	}
+	defer unlock()
+	o.at(StepDownload)
 	r, err := m.resolve(ctx, req.SourceID, req.ID)
 	if err != nil {
 		return MarketInstallResult{}, err
 	}
-	shown, err := normalizeAbilities(req.Abilities)
-	if err != nil {
-		return MarketInstallResult{}, err
+	o.at(StepVerify)
+	if o.version != nil {
+		o.version(r.entry.Version)
+	}
+	if o.fill {
+		if req.Version == "" {
+			req.Version = r.entry.Version
+		}
+		if req.Digest == "" {
+			req.Digest = r.entry.Digest
+		}
+	}
+	explicit := req.Abilities != nil
+	shown := append([]string{}, r.entry.Abilities...)
+	if explicit || !o.fill {
+		if shown, err = normalizeAbilities(req.Abilities); err != nil {
+			return MarketInstallResult{}, err
+		}
 	}
 	if req.Version != r.entry.Version || req.Digest != r.entry.Digest || !slices.Equal(shown, r.entry.Abilities) {
 		return MarketInstallResult{}, ErrChanged
 	}
-	_, upgrade, err := m.existing(ctx, r)
+	// A job approves only what the operator named, plus a cloud provider, which holds no abilities.
+	approve := shown
+	if o.fill && !explicit && r.man.Kind != KindCloudProvider {
+		approve = nil
+	}
+	prev, upgrade, err := m.existing(ctx, r)
 	if err != nil {
 		return MarketInstallResult{}, err
 	}
 	res := MarketInstallResult{Action: "install"}
+	o.at(StepInstall)
 	if !m.trusted(ctx, r.key.KeyID) {
 		if req.TrustKeyID != r.key.KeyID {
 			return MarketInstallResult{}, invalid("trust the publisher key %s to install from this source", r.key.KeyID)
@@ -630,28 +691,55 @@ func (m *Marketplace) Install(ctx context.Context, req MarketInstallRequest, act
 		}
 		res.TrustAdded = true
 	}
-	ir := InstallRequest{Manifest: r.manifest, Signature: r.entry.ManifestSignature, KeyID: r.key.KeyID, ExpectedDigest: r.entry.Digest, Approve: shown}
+	ir := InstallRequest{Manifest: r.manifest, Signature: r.entry.ManifestSignature, KeyID: r.key.KeyID, ExpectedDigest: r.entry.Digest, Approve: approve}
 	if upgrade {
 		res.Action = "upgrade"
 		res.Plugin, err = m.mgr.Upgrade(ctx, ir, actor)
+		if err == nil {
+			o.at(StepStart)
+			unlock()
+			if o.waitStart && res.Plugin.State == StateEnabled {
+				if err = m.mgr.startAndCheck(ctx, res.Plugin.Name, true); err != nil {
+					// The previous version goes back on disk and back to running.
+					m.mgr.restoreRecord(ctx, prev)
+					o.undone()
+				}
+			}
+		}
 	} else {
 		res.Plugin, err = m.mgr.Install(ctx, ir, actor)
-		if err == nil {
+		if err != nil {
+			// A record written before the failure (for example the audit row) must not outlive the job.
+			if _, gerr := m.mgr.Get(ctx, r.entry.ID); gerr == nil {
+				_ = m.mgr.Remove(ctx, r.entry.ID, actor)
+				o.undone()
+			}
+		}
+		if err == nil && approve != nil {
+			o.at(StepStart)
+			unlock()
 			res.Plugin, err = m.mgr.Enable(ctx, r.entry.ID, actor)
+			if err == nil && o.waitStart {
+				err = m.mgr.startAndCheck(ctx, r.entry.ID, false)
+			}
 			if err != nil {
 				_ = m.mgr.Remove(ctx, r.entry.ID, actor)
+				o.undone()
 			}
+		} else if err == nil {
+			o.at(StepStart)
 		}
 	}
 	if err != nil {
 		if res.TrustAdded {
 			_ = m.mgr.TrustRemove(ctx, r.key.KeyID, actor)
+			o.undone()
 		}
 		return MarketInstallResult{}, err
 	}
 	aerr := m.mgr.audit.Record(ctx, AuditEvent{Action: AuditMarketplaceInstall, Actor: actor, Plugin: r.entry.ID, Detail: map[string]string{
 		"source": r.src.ID, "version": r.entry.Version, "digest": r.entry.Digest, "key_id": r.key.KeyID,
-		"approved": strings.Join(shown, ","), "trust_added": boolString(res.TrustAdded), "action": res.Action,
+		"approved": strings.Join(approve, ","), "trust_added": boolString(res.TrustAdded), "action": res.Action,
 	}})
 	return res, aerr
 }

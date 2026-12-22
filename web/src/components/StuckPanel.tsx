@@ -19,6 +19,7 @@ import {
   type StuckKind,
 } from '../queries/stuck'
 import { formatDateTime } from '@/lib/formatDate'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 function formatDuration(seconds: number): string {
   if (seconds < 90) return `${Math.max(seconds, 0)}s`
@@ -156,8 +157,8 @@ export function CauseCard({
             <li
               key={e}
               className="truncate font-mono text-xs text-muted-foreground"
-              title={e}
             >
+              <ClipReveal text={e} />
               {e}
             </li>
           ))}

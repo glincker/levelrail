@@ -131,6 +131,14 @@ func (p *Pipeline) DeploySpec(ctx context.Context, req MultiRequest, progress fu
 		return nil, fmt.Errorf("deploy: app %q: %w", req.AppName, err)
 	}
 	req.Services = services
+	if req.Preview {
+		// Compose expansion can add runtime options from the repo; a preview never runs with them.
+		for key, svc := range req.Services {
+			svc.Runtime = nil
+			req.Services[key] = svc
+		}
+		previewDomainsFromCompose(req.Services, submitted)
+	}
 	fromRepo := make(map[string]spec.Service)
 	for key, svc := range services {
 		if orig, ok := submitted[key]; !ok || orig.Build.Type == spec.BuildCompose {
@@ -289,6 +297,43 @@ func expandComposeServices(services map[string]spec.Service, sourceDir string) (
 		}
 	}
 	return out, warnings, nil
+}
+
+// previewDomainsFromCompose keeps a preview from claiming any host a compose file names: every service
+// expanded from a compose file loses its domains, and the one host the caller gave the compose service
+// goes to the first expanded service (sorted) that asked for a domain.
+func previewDomainsFromCompose(services, submitted map[string]spec.Service) {
+	var host string
+	submittedKeys := make([]string, 0, len(submitted))
+	for key := range submitted {
+		submittedKeys = append(submittedKeys, key)
+	}
+	// Map order must not pick the host: the first sorted compose service that asked for one wins.
+	sort.Strings(submittedKeys)
+	for _, key := range submittedKeys {
+		if svc := submitted[key]; svc.Build.Type == spec.BuildCompose && len(svc.Domains) > 0 {
+			host = svc.Domains[0]
+			break
+		}
+	}
+	keys := make([]string, 0, len(services))
+	for key := range services {
+		if orig, ok := submitted[key]; !ok || orig.Build.Type == spec.BuildCompose {
+			keys = append(keys, key)
+		}
+	}
+	sort.Strings(keys)
+	assigned := false
+	for _, key := range keys {
+		svc := services[key]
+		wantsDomain := len(svc.Domains) > 0
+		svc.Domains = nil
+		if host != "" && !assigned && wantsDomain {
+			svc.Domains = []string{host}
+			assigned = true
+		}
+		services[key] = svc
+	}
 }
 
 // ensureApp returns name's store.App ID, creating the row (ID == Name)

@@ -1,0 +1,21 @@
+api_version: 1
+name: alidns
+display_name: Alibaba Cloud DNS
+version: 0.1.0
+kind: dns_provider
+publisher: GLINCKER
+description: Lists zones and manages DNS records in Alibaba Cloud DNS with a per call RAM user access key, or a short lived STS role.
+image: ghcr.io/glincker/levelrail-plugin-alidns@sha256:0000000000000000000000000000000000000000000000000000000000000000
+abilities: [read]
+outbound_hosts:
+  - alidns.aliyuncs.com
+  - sts.aliyuncs.com
+contributes:
+  panels:
+    - id: provider
+      title: DNS provider
+      description: What this plugin does and what it needs.
+      rows:
+        - { label: Manages, value: DNS records in your Alibaba Cloud DNS zones }
+        - { label: Credential, value: "RAM user access key (JSON), optional role_arn, sent per call" }
+        - { label: Not supported, value: "Proxied or CDN records, TTL below the plan minimum" }

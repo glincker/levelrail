@@ -6,6 +6,7 @@ import {
 } from '../queries/healthDiscovery'
 import { Button } from '@/components/ui/button'
 import { FieldDescription } from '@/components/ui/field'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 interface HealthCheckAutoDetectProps {
   appName: string
@@ -108,9 +109,11 @@ function HealthDiscoveryResultView({
             <span className="font-mono">{a.path}</span>
           </span>
           <span className="flex items-center gap-2 text-xs text-muted-foreground">
-            <span className="truncate">
-              {a.success ? `${a.latency_ms}ms` : a.error}
-            </span>
+            <TruncatedText
+              as="span"
+              text={(a.success ? `${a.latency_ms}ms` : a.error) ?? ''}
+              className="truncate"
+            />
             {a.success ? (
               <Button
                 type="button"

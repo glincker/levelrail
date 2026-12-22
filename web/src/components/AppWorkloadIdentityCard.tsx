@@ -19,6 +19,7 @@ import {
   useSetAppWorkloadIdentity,
   type TrustSnippet,
 } from '../queries/appWorkloadIdentity'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const PROVIDER_LABEL: Record<TrustSnippet['provider'], string> = {
   aws: 'AWS',
@@ -31,7 +32,8 @@ function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex min-w-0 items-center gap-2">
       <span className="shrink-0 text-xs text-muted-foreground">{label}</span>
-      <code className="min-w-0 flex-1 truncate font-mono text-xs" title={value}>
+      <code className="min-w-0 flex-1 truncate font-mono text-xs">
+        <ClipReveal text={value} />
         {value}
       </code>
       <TerminalCopyButton text={value} variant="ghost" />

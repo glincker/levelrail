@@ -378,5 +378,10 @@
     "verifyFail": "Falha na verificação da credencial",
     "noProbe": "Não há verificações de acesso para este tipo de conta.",
     "check": "Verificar acesso"
+  },
+  "fault": {
+    "title": "Não foi possível mostrar {{provider}}.",
+    "copy": "Copiar detalhes",
+    "copied": "Copiado"
   }
 }

@@ -48,7 +48,7 @@ internal/edgefw 25
 internal/email 39
 internal/envredact 85
 internal/envsensitive 115
-internal/experimental 36
+internal/experimental 38
 internal/extdb 38
 internal/footprint 230
 internal/frameworks 61
@@ -74,6 +74,8 @@ internal/pipeline 25
 internal/pkgregistry 31
 internal/placement 228
 internal/platformimport 49
+# Each provider plugin imports the generated plugin contract.
+internal/plugin/pluginpb 26
 internal/policy 219
 internal/probemark 219
 internal/quota 216
@@ -104,7 +106,7 @@ internal/whlog 231
 kit/cronexpr 227
 kit/diskspace 54
 kit/forecast 25
-kit/httpx 23
+kit/httpx 28
 kit/ids 100
 kit/netguard 241
 kit/pathfilter 29

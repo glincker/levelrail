@@ -5,12 +5,17 @@ import { Share2GlassIcon } from '@thesvg/ui-react'
 import type { NetworkTopologyResponse } from '../../types/networkTopology'
 import { EmptyState } from '@/components/ui/empty-state'
 import { NodeGroupCard } from './NodeGroupCard'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function SummaryTile({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg border border-border bg-card px-3 py-2">
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="truncate text-sm font-semibold text-foreground">{value}</p>
+      <TruncatedText
+        as="p"
+        text={value}
+        className="truncate text-sm font-semibold text-foreground"
+      />
     </div>
   )
 }

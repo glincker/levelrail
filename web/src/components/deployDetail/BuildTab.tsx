@@ -16,6 +16,7 @@ import { BuildStepList } from './BuildStepList'
 import { deployLogLineURL } from '../../lib/logPermalink'
 import { useDeployDetailT } from './useDeployDetailT'
 import { Summary } from '@/components/ui/summary'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 function heightFor(count: number): string {
   if (count <= 12) return 'h-80'
@@ -28,7 +29,8 @@ function Fact({ label, value }: { label: string; value?: string }) {
   return (
     <div className="min-w-0">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="truncate font-mono text-sm text-foreground" title={value}>
+      <dd className="truncate font-mono text-sm text-foreground">
+        <ClipReveal text={value} />
         {value}
       </dd>
     </div>

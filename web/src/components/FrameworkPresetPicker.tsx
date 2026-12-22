@@ -18,6 +18,7 @@ import {
 } from '../queries/frameworks'
 import { presetDiffers } from '../lib/frameworkPreset'
 import { BrandIcon } from './BrandIcon'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export function FrameworkPresetPicker({
   detectedId,
@@ -81,7 +82,10 @@ export function FrameworkPresetPicker({
             className="glinr-lift flex items-center gap-2 px-3 py-2 text-left text-sm outline-none disabled:opacity-50"
           >
             <BrandIcon name={p.icon} className="size-4 shrink-0" />
-            <span className="min-w-0 flex-1 truncate">{p.name}</span>
+            <span className="min-w-0 flex-1 truncate">
+              <ClipReveal text={p.name} />
+              {p.name}
+            </span>
             {p.id === detectedId ? (
               <Badge variant="info" className="shrink-0 gap-1 text-xs">
                 <SparklesGlassIcon className="size-4" aria-hidden="true" />

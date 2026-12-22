@@ -50,6 +50,8 @@ import { ConfirmAction } from '@/components/ui/confirm-action'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/components/ui/toast'
 import { CopyAsCommand } from './CopyAsCommand'
+import { SpinIcon } from '@/components/ui/levelrail-loader'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const TONE_TEXT: Record<string, string> = {
   success: 'text-tone-success',
@@ -296,12 +298,9 @@ export function DeployAttemptRow({
             TONE_TEXT[tone],
           )}
         >
-          <StatusIcon
-            className={cn(
-              'size-5',
-              attempt.status === 'running' &&
-                'animate-spin motion-reduce:animate-none',
-            )}
+          <SpinIcon
+            icon={StatusIcon}
+            className={cn('size-5', attempt.status === 'running' && 'lr-spin')}
             aria-label={DEPLOY_ATTEMPT_STATUS_LABEL[attempt.status]}
           />
         </span>
@@ -311,15 +310,13 @@ export function DeployAttemptRow({
             'min-w-0 truncate text-sm font-medium text-foreground after:absolute after:inset-0 hover:underline',
             cause ? 'max-md:flex-1 md:max-w-[40%] md:shrink-0' : 'flex-1',
           )}
-          title={attempt.commit_message || attempt.image}
         >
+          <ClipReveal text={attempt.commit_message || attempt.image} />
           {title}
         </Link>
         {cause ? (
-          <span
-            className="hidden min-w-0 flex-1 truncate text-xs font-medium text-tone-danger md:block"
-            title={cause}
-          >
+          <span className="hidden min-w-0 flex-1 truncate text-xs font-medium text-tone-danger md:block">
+            <ClipReveal text={cause} />
             {cause}
           </span>
         ) : null}
@@ -500,10 +497,8 @@ export function DeployAttemptRow({
         )}
       >
         {cause ? (
-          <span
-            className="min-w-0 truncate font-medium text-tone-danger md:hidden"
-            title={cause}
-          >
+          <span className="min-w-0 truncate font-medium text-tone-danger md:hidden">
+            <ClipReveal text={cause} />
             {cause}
           </span>
         ) : null}

@@ -1,3 +1,4 @@
+import { NODE_PROVIDER_IDS } from './nodeProviders/registry'
 import { nodeProviderBrand } from './providerBrands'
 
 // Sections the landing page can render. A later slice (discovery, spend,
@@ -6,17 +7,7 @@ import { nodeProviderBrand } from './providerBrands'
 export type CloudProviderFeature =
   'connection' | 'capabilities' | 'servers' | 'create' | 'resources' | 'spend'
 
-export const CLOUD_PROVIDER_IDS = [
-  'digitalocean',
-  'hetzner',
-  'vultr',
-  'linode',
-  'aws',
-  'azure',
-  'gcp',
-  'oracle',
-  'custom',
-] as const
+export const CLOUD_PROVIDER_IDS = [...NODE_PROVIDER_IDS, 'custom'] as const
 
 export type CloudProviderId = (typeof CLOUD_PROVIDER_IDS)[number]
 

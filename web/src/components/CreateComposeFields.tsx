@@ -28,6 +28,7 @@ import { NodeTargetChip } from './NodeTargetChip'
 import { useNodeParam } from '../hooks/useNodeParam'
 import { ComposePreviewPanel } from './ComposePreviewPanel'
 import { useTranslation } from 'react-i18next'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Same app-name shape validateAppResource (internal/api/apps.go)
 // ultimately enforces server-side; this is fast client-side feedback
@@ -340,9 +341,11 @@ export function CreateComposeFields({
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="truncate text-sm font-medium text-foreground">
-                    {service.name}
-                  </span>
+                  <TruncatedText
+                    as="span"
+                    text={service.name}
+                    className="truncate text-sm font-medium text-foreground"
+                  />
                   <Badge variant="success">Created</Badge>
                   {service.replicas > 1 ? (
                     <Badge variant="outline">{service.replicas} replicas</Badge>
@@ -351,9 +354,11 @@ export function CreateComposeFields({
                     <Badge variant="outline">always pulls latest</Badge>
                   ) : null}
                 </div>
-                <p className="truncate text-xs text-muted-foreground">
-                  {service.image}
-                </p>
+                <TruncatedText
+                  as="p"
+                  text={service.image}
+                  className="truncate text-xs text-muted-foreground"
+                />
               </div>
               <Button
                 type="button"

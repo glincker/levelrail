@@ -1,5 +1,6 @@
 // build: 1d1ad4741a05
 
+import { TruncatedText } from '@/components/ui/TruncatedText'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { lazy, Suspense, useId, useState } from 'react'
@@ -294,11 +295,11 @@ function ExpiryLine({
         })()
   if (!cert) {
     return days === undefined ? null : (
-      <span
+      <TruncatedText
+        as="span"
+        text={days}
         className={cn('block max-w-full truncate text-xs', daysClass(daysLeft))}
-      >
-        {days}
-      </span>
+      />
     )
   }
   if (isInternalCert(cert)) return null
@@ -501,34 +502,37 @@ export function DomainNameCell({
     <div className="min-w-0">
       <div className="flex min-w-0 flex-wrap items-center gap-1.5">
         {domain.kind === 'cloudflare' ? (
-          <Link
-            to="/domains/$domain"
-            params={{ domain: domain.domain }}
-            search={{ app: '' }}
-            title={domain.domain}
+          <TruncatedText
+            as={Link}
+            tagProps={{
+              to: '/domains/$domain',
+              params: { domain: domain.domain },
+              search: { app: '' },
+            }}
+            text={domain.domain}
             className={NAME_LINK}
-          >
-            {domain.domain}
-          </Link>
+          />
         ) : isStandaloneDomain(domain) ? (
-          <Link
-            to="/domains/$domain"
-            params={{ domain: domain.domain }}
-            search={{ app: domainScope(domain) }}
-            title={domain.domain}
+          <TruncatedText
+            as={Link}
+            tagProps={{
+              to: '/domains/$domain',
+              params: { domain: domain.domain },
+              search: { app: domainScope(domain) },
+            }}
+            text={domain.domain}
             className={NAME_LINK}
-          >
-            {domain.domain}
-          </Link>
+          />
         ) : (
-          <Link
-            to="/apps/$name/domains/$domain"
-            params={{ name: domainScope(domain), domain: domain.domain }}
-            title={domain.domain}
+          <TruncatedText
+            as={Link}
+            tagProps={{
+              to: '/apps/$name/domains/$domain',
+              params: { name: domainScope(domain), domain: domain.domain },
+            }}
+            text={domain.domain}
             className={NAME_LINK}
-          >
-            {domain.domain}
-          </Link>
+          />
         )}
         <a
           href={`https://${domain.domain.replace(/^\*\./, '')}`}
@@ -581,7 +585,7 @@ export function DomainNameCell({
             className="size-4.5 shrink-0 text-tone-warning"
             aria-hidden="true"
           />
-          <span className="min-w-0 truncate">{warning.text}</span>
+          <TruncatedText text={warning.text} />
           {warning.dns ? (
             <Button
               type="button"
@@ -641,13 +645,12 @@ export function DomainTargetCell({ domain }: { domain: Domain }) {
   if (isStandaloneDomain(domain))
     return <StandaloneTargetCell domain={domain} />
   return (
-    <Link
-      to="/apps/$name"
-      params={{ name: domain.service_name }}
-      className="block min-w-0 truncate text-sm text-muted-foreground hover:text-foreground hover:underline"
-    >
-      {domain.service_name}
-    </Link>
+    <TruncatedText
+      as={Link}
+      tagProps={{ to: '/apps/$name', params: { name: domain.service_name } }}
+      text={domain.service_name}
+      className="text-sm text-muted-foreground hover:text-foreground hover:underline"
+    />
   )
 }
 
@@ -714,11 +717,7 @@ export function DomainEnvironmentCell({ domain }: { domain: Domain }) {
   if (!domain.environment) {
     return <span className="text-xs text-muted-foreground/60">-</span>
   }
-  return (
-    <span className="block truncate text-xs" title={domain.environment}>
-      {domain.environment}
-    </span>
-  )
+  return <TruncatedText text={domain.environment} className="text-xs" />
 }
 
 export { SearchVisibilityCell as DomainVisibilityCell }

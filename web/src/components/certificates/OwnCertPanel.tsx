@@ -45,6 +45,7 @@ import { wildcardFirst } from './ownCertNames'
 import { OwnCertUploadDialog } from './OwnCertUploadDialog'
 import { OwnCertVersionsDialog } from './OwnCertVersionsDialog'
 import { formatDay } from './trustedCaDates'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 type Action = 'replace' | 'versions' | 'remove' | 'rotate' | 'rotateIssuer'
 
@@ -70,9 +71,11 @@ function CertRow({
     <li id={rowId(cert.id)} tabIndex={-1} data-list-row className={ROW_CLASS}>
       <IssuerLogo issuer={cert.issuer} />
       <div className="flex min-w-0 flex-1 basis-56 flex-col gap-0.5">
-        <span className="truncate text-sm font-medium text-foreground">
-          {cert.name}
-        </span>
+        <TruncatedText
+          as="span"
+          text={cert.name}
+          className="truncate text-sm font-medium text-foreground"
+        />
         <NameChips names={wildcardFirst(cert.sans ?? [])} />
       </div>
       <span className="flex shrink-0 items-center gap-1.5">

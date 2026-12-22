@@ -12,6 +12,7 @@ import {
   useRestartState,
 } from '../lib/restartTracker'
 import { fetchSystemRestart } from '../queries/systemRestart'
+import { SpinIcon } from '@/components/ui/levelrail-loader'
 
 const PROBE_TIMEOUT_MS = 3_000
 const BACK_LINGER_MS = 4_000
@@ -98,8 +99,9 @@ export function RestartBanner() {
   return (
     <Alert role="status" aria-live="polite" className="mx-4 mt-2 md:mx-6">
       <AlertDescription className="flex items-center gap-2">
-        <RefreshCwGlassIcon
-          className="size-5 motion-safe:animate-spin"
+        <SpinIcon
+          icon={RefreshCwGlassIcon}
+          className="size-5 lr-spin"
           aria-hidden="true"
         />
         {state.sawDown

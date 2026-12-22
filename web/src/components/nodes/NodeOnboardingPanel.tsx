@@ -4,7 +4,6 @@ import {
   CircleGlassIcon,
   CircleMinusGlassIcon,
   CircleXGlassIcon,
-  LoaderCircleGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
@@ -20,6 +19,7 @@ import type {
   PreflightStatus,
 } from '../../types/nodeOnboarding'
 import { CommandBlock } from './CommandBlock'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 type StepState = 'done' | 'active' | 'pending' | 'attention'
 
@@ -60,7 +60,11 @@ function StepIcon({ state }: { state: StepState }) {
   }
   if (state === 'active') {
     return (
-      <LoaderCircleGlassIcon className="size-5 animate-spin text-muted-foreground motion-reduce:animate-none" />
+      <LevelrailLoader
+        size="row"
+        className="text-muted-foreground"
+        decorative
+      />
     )
   }
   if (state === 'attention') {

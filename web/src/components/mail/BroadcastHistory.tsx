@@ -19,6 +19,7 @@ import {
   type MailBroadcastStatus,
 } from '../../queries/mail'
 import { formatDateTime } from '@/lib/formatDate'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const STATUS_VARIANT: Record<
   MailBroadcastStatus,
@@ -114,7 +115,11 @@ export function BroadcastHistory({
             <li key={b.id} className="space-y-2 px-4 py-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="flex min-w-0 flex-wrap items-center gap-2 text-sm font-medium">
-                  <span className="truncate">{b.subject}</span>
+                  <TruncatedText
+                    as="span"
+                    text={b.subject}
+                    className="truncate"
+                  />
                   <Badge variant={STATUS_VARIANT[b.status]}>
                     {t(`messages.status.${b.status}`)}
                   </Badge>

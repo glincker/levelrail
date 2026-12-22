@@ -12,6 +12,7 @@ import type { AlertHistoryEntry } from '../types/alertNoise'
 import { RecentChanges } from './RecentChanges'
 import { SilenceRuleMenu } from './SilenceRuleMenu'
 import { formatDateTime } from '@/lib/formatDate'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const ROW_CAP = 5
 
@@ -39,9 +40,11 @@ function AlertRow({ entry }: { entry: AlertHistoryEntry }) {
             </button>
           ) : null}
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-foreground">
-              {entry.rule_name}
-            </p>
+            <TruncatedText
+              as="p"
+              text={entry.rule_name}
+              className="truncate text-sm font-medium text-foreground"
+            />
             <p className="text-xs text-muted-foreground">
               {entry.app ?? 'platform'} &middot;{' '}
               {formatDateTime(new Date(entry.at))}

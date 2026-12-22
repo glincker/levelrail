@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useNodeProviders } from '../queries/nodeProvision'
+import { useProviderCatalog } from '../queries/providerCatalog'
 import { isProviderConnected } from '../lib/providerConnectionState'
 import { ProviderCard } from './nodeProviders/ProviderCard'
 import { ProviderEmptyState } from './nodeProviders/ProviderEmptyState'
@@ -21,6 +22,7 @@ export function NodeProviderCredentialsCard({
 }) {
   const { t } = useTranslation('settings')
   const providers = useNodeProviders()
+  const catalog = useProviderCatalog().data
 
   if (providers.isLoading) {
     return (
@@ -56,7 +58,12 @@ export function NodeProviderCredentialsCard({
     )
   }
 
-  const data = providers.data ?? []
+  // Plugin providers are listed once, in their own section with the catalog trust badges.
+  const data = (providers.data ?? []).filter(
+    (p) =>
+      !p.plugin &&
+      !catalog?.some((e) => e.id === p.provider && e.source === 'plugin'),
+  )
   if (data.length === 0) {
     return (
       <Card>

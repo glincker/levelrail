@@ -33,6 +33,7 @@ import type {
 } from '../../types/dataExport'
 import { TestFixPanel } from './TestFixPanel'
 import { formatDateTime } from '@/lib/formatDate'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const KIND_KEYS = {
   logs_http: 'kinds.logs_http',
@@ -158,16 +159,20 @@ export function DataExportDestinationCard({
           )}
           <span className="min-w-0">
             <span className="flex flex-wrap items-center gap-2">
-              <span className="truncate text-sm font-medium">
-                {destination.name}
-              </span>
+              <TruncatedText
+                as="span"
+                text={destination.name}
+                className="truncate text-sm font-medium"
+              />
               <Badge variant="muted">{t(KIND_KEYS[destination.kind])}</Badge>
               {health}
             </span>
             {endpoint ? (
-              <span className="block truncate text-xs text-muted-foreground">
-                {endpoint}
-              </span>
+              <TruncatedText
+                as="span"
+                text={endpoint}
+                className="block truncate text-xs text-muted-foreground"
+              />
             ) : null}
           </span>
         </span>

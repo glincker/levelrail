@@ -107,3 +107,25 @@ func TestHandleCreateNodeProvision_SpendGuard(t *testing.T) {
 		t.Fatalf("createCalls = %d, want 1: refused creates must not reach the provider", fake.createCalls)
 	}
 }
+
+// An unknown create outcome has no server id to delete, so destroy must not release its budget unasked.
+func TestDestroyRefusesUnknownOutcomeWithoutServer(t *testing.T) {
+	fake := &fakeNodeProvisioner{}
+	rt, db, cookie := guardFixture(t, fake)
+	saveProv(t, db, store.NodeProvision{
+		ID: "npv_u1", Name: "web-u1", Status: store.NodeProvisionStatusFailed,
+		FailureReason: "could not create the server" + store.NodeProvisionOutcomeUnknownNote,
+	})
+
+	for _, path := range []string{"/api/v1/node-provisions/npv_u1", "/api/v1/node-provisions/npv_u1?force=true"} {
+		rec := provReq(rt, cookie, t, http.MethodDelete, path, "")
+		body := rec.Body.String()
+		if rec.Code != http.StatusConflict || !strings.Contains(body, "confirm-gone") || !strings.Contains(body, "--force-console-checked") {
+			t.Fatalf("%s: status = %d, body = %s", path, rec.Code, body)
+		}
+	}
+	got, _ := db.GetNodeProvision(context.Background(), "npv_u1")
+	if got.Status != store.NodeProvisionStatusFailed || !spendHeld(got) {
+		t.Fatalf("row = %+v, want it still failed and held", got)
+	}
+}

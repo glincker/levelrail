@@ -30,7 +30,10 @@ export function BottomTabBar() {
           activeProps={{ 'aria-current': 'page', className: 'active' }}
         >
           <Icon size="1.4em" />
-          <span className="max-w-full truncate">
+          <span
+            className="max-w-full truncate"
+            title={t(`phoneHome.tabs.${id}`)}
+          >
             {t(`phoneHome.tabs.${id}`)}
           </span>
         </Link>

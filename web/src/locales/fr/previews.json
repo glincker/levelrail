@@ -180,5 +180,28 @@
     "stopSuccess": "Aperçu de la PR #{{number}} arrêté.",
     "wakeSuccess": "Aperçu de la PR #{{number}} en réveil.",
     "error": "Impossible de mettre à jour l'aperçu."
+  },
+  "gate": {
+    "label": "Mot de passe de l'aperçu",
+    "generated": "Généré",
+    "custom": "Mot de passe personnalisé défini",
+    "reveal": "Révéler",
+    "hide": "Masquer",
+    "show": "Afficher",
+    "hideValue": "Masquer la valeur",
+    "copy": "Copier",
+    "copied": "Copié dans le presse-papiers.",
+    "rotate": "Renouveler",
+    "rotating": "Renouvellement...",
+    "needsReadSensitive": "Nécessite la capacité read:sensitive pour révéler.",
+    "needsWriteSensitive": "Nécessite la capacité write:sensitive pour renouveler.",
+    "rotateTitle": "Renouveler le mot de passe de l'aperçu ?",
+    "rotateConsequenceUpdate": "Les aperçus en cours reçoivent le nouveau mot de passe immédiatement.",
+    "rotateConsequenceLinks": "Les anciens liens et connexions enregistrées cessent de fonctionner.",
+    "rotated": "Aperçus mis à jour : {{count}}",
+    "failedDomains": "Non mis à jour : {{domains}}",
+    "keptDomains": "Ces domaines ont leur propre mot de passe et n'ont pas été modifiés : {{domains}}",
+    "revealError": "Impossible de révéler le mot de passe.",
+    "notGenerated": "Seul un mot de passe généré peut être révélé."
   }
 }

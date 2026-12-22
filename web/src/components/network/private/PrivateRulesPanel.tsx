@@ -25,6 +25,7 @@ import {
   type PrivateNetworkRule,
 } from '../../../queries/privateNetworks'
 import { MemberDnsNames } from './PrivateNetworksPanel'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function AppSelect({
   label,
@@ -145,9 +146,11 @@ export function PrivateRulesPanel({
                     {r.from} / {r.to}
                   </p>
                   {r.note ? (
-                    <p className="truncate text-xs text-muted-foreground">
-                      {r.note}
-                    </p>
+                    <TruncatedText
+                      as="p"
+                      text={r.note}
+                      className="truncate text-xs text-muted-foreground"
+                    />
                   ) : null}
                   <MemberDnsNames
                     members={[r.from, r.to]}

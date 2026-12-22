@@ -49,6 +49,7 @@ const ALLOWLIST: Record<string, string> = {
   '/oauth/complete': 'callback',
   '/oauth/consent': 'callback',
   '/dev/design': 'dev',
+  '/dev/loaders': 'dev',
   '/dashboards': 'redirect',
   '/images': 'redirect',
   '/databases/new': 'redirect',

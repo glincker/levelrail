@@ -14,6 +14,7 @@ import { toast } from '@/components/ui/toast'
 import { formatBytes } from '../lib/modelPreflight'
 import { usePruneModelCache } from '../queries/modelPreflight'
 import type { CachePruneResult } from '../types/modelPreflight'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Two steps: opening the dialog runs a dry run and lists exactly what would
 // go, and the confirm button removes only those volumes. The server rechecks
@@ -111,7 +112,11 @@ export function PruneModelCacheDialog({
             >
               {outcome.skipped.map((k) => (
                 <li key={k.volume} className="space-y-0.5">
-                  <span className="block truncate font-mono">{k.volume}</span>
+                  <TruncatedText
+                    as="span"
+                    text={k.volume}
+                    className="block truncate font-mono"
+                  />
                   <span className="text-muted-foreground">{k.reason}</span>
                 </li>
               ))}
@@ -135,7 +140,11 @@ export function PruneModelCacheDialog({
           >
             {candidates.map((c) => (
               <li key={c.volume} className="flex justify-between gap-3">
-                <span className="truncate font-mono">{c.volume}</span>
+                <TruncatedText
+                  as="span"
+                  text={c.volume}
+                  className="truncate font-mono"
+                />
                 <span className="text-muted-foreground">
                   {c.size_bytes === null
                     ? 'size unknown'

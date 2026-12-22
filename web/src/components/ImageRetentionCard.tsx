@@ -17,6 +17,7 @@ import {
   usePreviewImageRetention,
   useSetImageRetention,
 } from '../queries/imageRetention'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Per-app image keep-last count. Saving is only offered after a dry run.
 export function ImageRetentionCard({ appName }: { appName: string }) {
@@ -127,9 +128,11 @@ export function ImageRetentionCard({ appName }: { appName: string }) {
               <ul className="max-h-48 space-y-1 overflow-y-auto text-sm text-muted-foreground">
                 {preview.data.remove.map((c) => (
                   <li key={c.id} className="flex justify-between gap-3">
-                    <span className="truncate font-mono">
-                      {c.tags[0] ?? c.id.slice(7, 19)}
-                    </span>
+                    <TruncatedText
+                      as="span"
+                      text={c.tags[0] ?? c.id.slice(7, 19)}
+                      className="truncate font-mono"
+                    />
                     <span>{formatBytes(c.reclaim_bytes)}</span>
                   </li>
                 ))}

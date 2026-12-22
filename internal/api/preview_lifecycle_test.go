@@ -12,6 +12,7 @@ import (
 	"github.com/libdns/libdns"
 
 	"github.com/glincker/levelrail/internal/dnsrecords"
+	"github.com/glincker/levelrail/internal/secrets"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -204,6 +205,11 @@ func newLifecycleFixture(t *testing.T) *lifecycleFixture {
 		return &dnsTarget{Manager: mgr, Provider: "fake", Zone: "example.com."}, nil
 	}
 	rt.domainAuto.proxy = func(context.Context, *http.Request) *proxyIntegrationView { return nil }
+	// The gate is on by default, so a realistic control plane has a master key to store its generated password.
+	withPreviewSecrets(t, rt)
+	if m, ok := rt.secrets.(*secrets.Manager); ok {
+		rt.domainBasicAuthSecrets = m
+	}
 	return &lifecycleFixture{rt: rt, db: db, secret: secret, builder: builder, dns: mgr, fake: fake}
 }
 
@@ -450,7 +456,7 @@ func TestPreviewLifecycle_ExtendAndPolicyRoutes(t *testing.T) {
 	if pol.DatabaseStrategy != "fresh" || pol.MaxPerApp != 3 || pol.EffectiveMemory != "512Mi" || !pol.AllowIndexing {
 		t.Errorf("policy = %+v", pol)
 	}
-	for _, bad := range []string{`{"database_strategy":"prod"}`, `{"max_previews":500}`, `{"memory_limit":"1Ki"}`, `{"gate_basic_auth":true}`} {
+	for _, bad := range []string{`{"database_strategy":"prod"}`, `{"max_previews":500}`, `{"memory_limit":"1Ki"}`, `{"gate_basic_auth":true,"gate_username":""}`} {
 		if rec := call(http.MethodPut, "/api/v1/apps/web/preview-policy", bad); rec.Code != http.StatusBadRequest {
 			t.Errorf("policy %s: status = %d, want 400", bad, rec.Code)
 		}

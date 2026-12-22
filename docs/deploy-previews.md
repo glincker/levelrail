@@ -1,10 +1,13 @@
 ---
-title: "Deploy previews"
+title: "Deploy thumbnails (deploy previews)"
+sidebarTitle: "Deploy thumbnails"
 description: "Deploy thumbnails in three tiers, from free page metadata to a real screenshot in a short-lived browser container, with costs, cleanup and settings."
 "og:url": "https://docs.levelrail.com/deploy-previews"
 ---
 
 When a deploy goes live, the control plane can save a small thumbnail of the running app and show it in the app's deploy history. There are three modes per app. By default, app cards show a real screenshot of the running page, rendered once and cached, so the app list shows what your app actually looks like.
+
+These are pictures, not running copies of your app. For a copy per pull request, see [Preview environments](/preview-environments) and [Preview defaults and safety](/previews).
 
 ```mermaid
 flowchart TD

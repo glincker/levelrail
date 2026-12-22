@@ -14,6 +14,7 @@ import { usePagesSiteDetail } from '../../queries/pagesSites'
 import type { DeployAttempt } from '../../types/deployAttempt'
 import { ERROR_RATE_DANGER } from './config'
 import { DEPLOY_STATE, errorShare } from './staticStripModel'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const DASH = '-'
 const TILE =
@@ -43,7 +44,7 @@ function Tile({
     <>
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
         {dot ? <StatusShape state={dot} /> : null}
-        <span className="truncate">{label}</span>
+        <TruncatedText as="span" text={label} className="truncate" />
       </p>
       <p
         className={cn(

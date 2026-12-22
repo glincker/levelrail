@@ -27,6 +27,7 @@ import {
 import { useStepUpGate } from '../../hooks/useStepUpGate'
 import { StepUpDialog } from '../env/StepUpDialog'
 import { formatDateTime } from '@/lib/formatDate'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export function IntegrityCard() {
   const { t } = useTranslation('settings')
@@ -160,9 +161,11 @@ export function IntegrityCard() {
                 key={c.name}
                 className="flex flex-wrap items-center justify-between gap-2 text-sm"
               >
-                <span className="min-w-0 truncate font-mono text-xs">
-                  {c.name}
-                </span>
+                <TruncatedText
+                  as="span"
+                  text={c.name}
+                  className="min-w-0 truncate font-mono text-xs"
+                />
                 <span className="flex items-center gap-2">
                   <Badge variant={c.verified ? 'success' : 'warning'}>
                     {t(

@@ -29,7 +29,7 @@ async function throwEnvError(res: Response, fallback: string): Promise<never> {
   throw new EnvApiError(res.status, body?.error ?? fallback, body?.code ?? '')
 }
 
-async function postJSON<T>(url: string, body: unknown): Promise<T> {
+export async function postJSON<T>(url: string, body: unknown): Promise<T> {
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

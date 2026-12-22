@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LoaderGlassIcon, PlugGlassIcon } from '@thesvg/ui-react'
+import { PlugGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -21,6 +21,7 @@ import { ProxyDetectedFacts } from './proxy/ProxyDetectedFacts'
 import { ProxyDomainRow } from './proxy/ProxyDomainRow'
 import { ProxySetupConfirm } from './proxy/ProxySetupConfirm'
 import { ProxySteps } from './proxy/ProxySteps'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 function QuietNote({ children }: { children: React.ReactNode }) {
   return <p className="px-1 text-xs text-muted-foreground">{children}</p>
@@ -140,13 +141,7 @@ function SetupCardBody({
             disabled={blocked || pending}
             onClick={() => setConfirming(true)}
           >
-            {pending ? (
-              <LoaderGlassIcon
-                size="1.4em"
-                className="animate-spin motion-reduce:animate-none"
-                aria-hidden="true"
-              />
-            ) : null}
+            {pending ? <LevelrailLoader size="row" decorative /> : null}
             {pending ? t('proxySetup.settingUp') : t('proxySetup.setup')}
           </Button>
         </div>

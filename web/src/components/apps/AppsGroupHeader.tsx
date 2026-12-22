@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { ChevronDownGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Header row for one group: collapse toggle, name, count and a group bulk select.
 export function AppsGroupHeader({
@@ -36,7 +37,10 @@ export function AppsGroupHeader({
           )}
           aria-hidden="true"
         />
-        <span className="truncate">{label}</span>
+        <span className="truncate">
+          <ClipReveal text={label} />
+          {label}
+        </span>
         <span className="text-xs font-normal text-muted-foreground">
           {t('group.count', { count })}
         </span>

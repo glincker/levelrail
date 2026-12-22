@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import type { DnsPlanResult } from '../../types/dns'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const ACTION_VARIANT = {
   create: 'success',
@@ -37,9 +38,11 @@ export function PlanView({ result }: { result: DnsPlanResult }) {
                 <span className="font-mono">
                   {c.set.name} {c.set.type}
                 </span>
-                <span className="min-w-0 truncate font-mono text-xs text-muted-foreground">
-                  {c.set.values.join(' | ')}
-                </span>
+                <TruncatedText
+                  as="span"
+                  text={c.set.values.join(' | ')}
+                  className="min-w-0 truncate font-mono text-xs text-muted-foreground"
+                />
               </div>
               {c.issues?.map((is) => (
                 <p

@@ -323,7 +323,7 @@ export function SettingsSection({
       <div
         id={bodyId}
         hidden={!open}
-        className={cn('divide-y divide-border', 'border-t border-border')}
+        className="glinr-section-body divide-y divide-border border-t border-border"
       >
         {children}
       </div>

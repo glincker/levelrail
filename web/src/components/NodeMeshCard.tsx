@@ -24,6 +24,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { formatDateTime } from '@/lib/formatDate'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function formatHandshake(t: TFunction<'statePlaceholders'>, iso?: string) {
   if (!iso) {
@@ -52,10 +53,16 @@ function PeerRow({ peer }: { peer: MeshPeerResource }) {
   return (
     <TableRow>
       <TableCell className="max-w-0 min-w-40">
-        <div className="truncate font-medium text-foreground">{label}</div>
-        <div className="truncate font-mono text-xs text-muted-foreground">
-          {peer.mesh_address || t('mesh.noMeshAddress')}
-        </div>
+        <TruncatedText
+          as="div"
+          text={label}
+          className="truncate font-medium text-foreground"
+        />
+        <TruncatedText
+          as="div"
+          text={peer.mesh_address || t('mesh.noMeshAddress')}
+          className="truncate font-mono text-xs text-muted-foreground"
+        />
       </TableCell>
       <TableCell>
         {!peer.live ? (
@@ -196,9 +203,11 @@ export function NodeMeshCard({
             <dt className="text-xs text-muted-foreground">
               {t('mesh.publicKey')}
             </dt>
-            <dd className="mt-1 truncate font-mono text-sm text-foreground">
-              {publicKey || t('mesh.notGenerated')}
-            </dd>
+            <TruncatedText
+              as="dd"
+              text={publicKey || t('mesh.notGenerated')}
+              className="mt-1 truncate font-mono text-sm text-foreground"
+            />
           </div>
           {!isLocalNode ? (
             <>

@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LoaderGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { useCheckGitSourceAffected } from '../queries/gitBuildSettings'
 import type { WorkspacePackage } from '../types/gitSource'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 interface GitWorkspacePackagesProps {
   appName: string
@@ -124,9 +124,7 @@ export function GitWorkspacePackages({
           disabled={check.isPending || files.trim() === ''}
           onClick={runCheck}
         >
-          {check.isPending ? (
-            <LoaderGlassIcon className="size-5 animate-spin motion-reduce:animate-none" />
-          ) : null}
+          {check.isPending ? <LevelrailLoader size="row" decorative /> : null}
           {check.isPending ? t('workspace.checking') : t('workspace.check')}
         </Button>
         {verdict ? (

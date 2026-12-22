@@ -16,11 +16,33 @@ export function useFocusStepTitle(dep: string) {
     if (prev.current === dep) return
     prev.current = dep
     document
-      .querySelector<HTMLElement>(
-        '[data-slot="dialog-content"] [data-slot="dialog-title"]',
-      )
+      .querySelector<HTMLElement>('[data-slot="wizard-step-title"]')
       ?.focus()
   }, [dep])
+}
+
+// Step heading under the modal title; focusable so a step change is announced.
+export function StepHeader({
+  title,
+  description,
+}: {
+  title: ReactNode
+  description?: ReactNode
+}) {
+  return (
+    <div className="space-y-1">
+      <h3
+        data-slot="wizard-step-title"
+        tabIndex={-1}
+        className="flex items-center gap-2 text-base font-medium text-foreground outline-none"
+      >
+        {title}
+      </h3>
+      {description ? (
+        <p className="text-sm text-muted-foreground">{description}</p>
+      ) : null}
+    </div>
+  )
 }
 
 export type WizardPhase = 'choose' | 'prepare' | 'review' | 'connect'
@@ -78,7 +100,8 @@ export function WizardShell({
   phase: WizardPhase
   brand: string | null
   /** Aside title; defaults to the Add server title. */
-  title?: string
+  /** null when the surrounding modal already names the flow. */
+  title?: string | null
   /** Phase label overrides; unset phases keep the Add server labels. */
   phases?: Partial<Record<WizardPhase, string>>
   /** Phases this flow never visits: they stay in the list, muted, so the step count never changes. */
@@ -95,11 +118,16 @@ export function WizardShell({
     <div className="min-w-0 @container">
       <div className="grid gap-4 grid-cols-[minmax(0,1fr)] @xl:grid-cols-[10rem_minmax(0,1fr)] @xl:gap-6">
         <aside className="flex items-center gap-3 pr-10 @xl:pr-0 @xl:flex-col @xl:items-start @xl:gap-4">
-          <MiniScene brand={brand} />
+          {/* In a titled modal the scene is decoration a phone has no room for. */}
+          <div className={cn(title === null && 'hidden @xl:block')}>
+            <MiniScene brand={brand} />
+          </div>
           <div className="min-w-0">
-            <p className="text-sm font-medium text-foreground">
-              {title ?? t('wizard.title')}
-            </p>
+            {title === null ? null : (
+              <p className="text-sm font-medium text-foreground">
+                {title ?? t('wizard.title')}
+              </p>
+            )}
             <p className="text-xs text-muted-foreground @xl:hidden">
               {t('wizard.stepOf', {
                 current: (visitedAt < 0 ? current : visitedAt) + 1,

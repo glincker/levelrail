@@ -13,6 +13,7 @@ import {
   useGuestLinks,
   useRevokeGuestLink,
 } from '../../queries/guestLinks'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const DURATIONS = ['1d', '7d', '30d'] as const
 
@@ -79,9 +80,11 @@ export function GuestLinkCard({ appName }: { appName: string }) {
         <div className="space-y-1">
           <p className="text-xs text-muted-foreground">{t('guestLink.once')}</p>
           <div className="flex items-center gap-2">
-            <code className="min-w-0 flex-1 truncate rounded bg-background px-2 py-1 text-xs">
-              {url}
-            </code>
+            <TruncatedText
+              as="code"
+              text={url}
+              className="min-w-0 flex-1 truncate rounded bg-background px-2 py-1 text-xs"
+            />
             <Button
               variant="outline"
               size="sm"

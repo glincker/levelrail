@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { useServiceTemplates } from '../../queries/serviceTemplates'
 import { pickFeatured } from '../../lib/featuredTemplates'
 import { TemplateLogoTile } from '../TemplateLogoTile'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const COUNT = 8
 
@@ -48,7 +49,10 @@ export function PopularTemplatesRow({
               className="flex h-full items-center gap-2 rounded-container border border-border bg-card p-2 text-sm font-medium text-foreground shadow-card transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:transition-none"
             >
               <TemplateLogoTile id={tpl.id} name={tpl.name} size="sm" />
-              <span className="min-w-0 truncate">{tpl.name}</span>
+              <span className="min-w-0 truncate">
+                <ClipReveal text={tpl.name} />
+                {tpl.name}
+              </span>
             </Link>
           </li>
         ))}

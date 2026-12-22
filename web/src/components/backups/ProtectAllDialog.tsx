@@ -26,6 +26,7 @@ import type {
   ProtectPlanItem,
 } from '../../types/backupCoverage'
 import { TargetSetupForm } from './TargetSetupForm'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const SCHEDULE_CHOICES = [
   { id: 'daily', cron: '0 3 * * *' },
@@ -265,9 +266,11 @@ export function ProtectAllDialog({
                       key={`${item.kind}:${itemLabel(item)}`}
                       className="flex items-center justify-between gap-2 rounded border border-border px-2 py-1"
                     >
-                      <span className="truncate font-medium">
-                        {itemLabel(item)}
-                      </span>
+                      <TruncatedText
+                        as="span"
+                        text={itemLabel(item)}
+                        className="truncate font-medium"
+                      />
                       <span className="shrink-0 text-xs text-muted-foreground">
                         {t(`protectAll.kind.${item.kind}`)}
                       </span>

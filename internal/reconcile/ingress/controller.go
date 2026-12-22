@@ -324,6 +324,10 @@ type Controller struct {
 	stableSleepRoutes func(context.Context) bool
 	// previewWildcard is read every pass so previews.domain changes apply without a restart; nil means off.
 	previewWildcard func(context.Context) PreviewWildcardState
+	// previewGateRequired names the preview services that must not be routed before their gate row exists.
+	previewGateRequired func(context.Context) ([]string, error)
+	// previewFallbackGates maps a gated preview's fallback host to its app, rebuilt every pass.
+	previewFallbackGates map[string]string
 	// lanDomain is read every pass; nil or empty means off.
 	lanDomain func(context.Context) string
 	// fallbackCerts returns the ingress.fallback_certs mode; nil means eager.
@@ -875,7 +879,10 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	if err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: list domain basic auth: %w", err)
 	}
-	c.basicAuthHashes.retain(authByDomain)
+	gateRequired, err := c.previewGateSet(ctx)
+	if err != nil {
+		return notReady("StoreError", err), fmt.Errorf("ingress: list gated previews: %w", err)
+	}
 	maintenanceByDomain, err := c.domainMaintenanceSet(ctx)
 	if err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: list domain maintenance: %w", err)
@@ -962,6 +969,13 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	if err != nil {
 		return notReady("StoreError", err), fmt.Errorf("ingress: apply spend caps: %w", err)
 	}
+	c.ensurePreviewGates(ctx, gateRequired, previewGateTargets(services, staticSites, siteGates, envDomainSets), authByDomain, func(name string) (string, bool) {
+		if settings.FallbackDomainsDisabled {
+			return "", false
+		}
+		return fallbackResolver.Domain(name)
+	})
+	c.basicAuthHashes.retain(authByDomain)
 	derived, primaryHosts := splitDerivedServices(services, envDomainSets)
 	c.remoteDials.keep(services)
 	for _, svc := range services {
@@ -969,6 +983,12 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 			continue
 		}
 		configuredHosts := routedDomains(svc, envDomainSets)
+		if len(configuredHosts) > 0 && gateRequired.covers(svc.Name) {
+			// Fail closed: a gated preview host without its gate row stays unrouted until the row exists.
+			if configuredHosts = gatedHostsOnly(configuredHosts, authByDomain); len(configuredHosts) == 0 {
+				continue
+			}
+		}
 		if derived[svc.Name] {
 			// A per-deploy preview service must never claim a host its
 			// primary app owns, whatever the service list order is.
@@ -996,6 +1016,9 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 			}
 			fallback, ok := fallbackResolver.Domain(svc.Name)
 			if !ok {
+				continue
+			}
+			if _, gated := authByDomain[fallback]; !gated && gateRequired.covers(svc.Name) {
 				continue
 			}
 			hosts = []string{fallback}
@@ -1246,6 +1269,11 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		if !settings.FallbackDomainsDisabled {
 			deployHost, _ = fallbackResolver.Domain(site.Name)
 		}
+		if len(site.Domains) > 0 && gateRequired.covers(site.Name) {
+			if site.Domains = gatedHostsOnly(site.Domains, authByDomain); len(site.Domains) == 0 {
+				continue
+			}
+		}
 		if len(site.Domains) == 0 {
 			// Same zero-config hostname a container service gets, derived each
 			// pass and never persisted, so a published site is reachable at once.
@@ -1254,6 +1282,9 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 			}
 			fallback, ok := fallbackResolver.Domain(site.Name)
 			if !ok {
+				continue
+			}
+			if _, gated := authByDomain[fallback]; !gated && siteGates[site.Name] == nil && gateRequired.covers(site.Name) {
 				continue
 			}
 			site.Domains = []string{fallback}
@@ -2163,7 +2194,11 @@ func (c *Controller) resolveBasicAuthAccount(ctx context.Context, domain string,
 		c.issues.note(domain, store.DomainCondBasicAuthUnresolved, store.DomainConditionDropped, "basic auth is configured but no master key is set, so the domain is not routed rather than served unprotected")
 		return nil, false
 	}
-	password, err := c.basicAuthSecrets.Resolve(ctx, store.DomainBasicAuthSecretsKey(domain), store.DomainBasicAuthPasswordEnvKey)
+	secretService, secretKey := store.DomainBasicAuthSecretsKey(domain), store.DomainBasicAuthPasswordEnvKey
+	if app, ok := c.previewFallbackGates[domain]; ok {
+		secretService, secretKey = store.PreviewGateSecretsKey(app), store.PreviewGatePasswordEnvKey
+	}
+	password, err := c.basicAuthSecrets.Resolve(ctx, secretService, secretKey)
 	if err != nil {
 		c.logger.WarnContext(ctx, "ingress: resolve domain basic auth password failed, domain will not be routed this pass",
 			slog.String("domain", domain), slog.String("error", err.Error()))

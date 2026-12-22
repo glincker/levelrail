@@ -4,6 +4,7 @@ import { formatRelative } from '../kit/formatRelative'
 import { useCleanupRuns } from '../../queries/cleanup'
 import type { CleanupRunFilters, CleanupTarget } from '../../types/cleanup'
 import { UsageBar } from './UsageBar'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const REAL_RUNS: CleanupRunFilters = {
   target: '',
@@ -40,9 +41,11 @@ export function CleanupRecentRuns({ targets }: { targets: CleanupTarget[] }) {
               key={r.id}
               className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 px-3 py-2 sm:px-4"
             >
-              <p className="min-w-0 truncate text-sm text-foreground">
-                {title(r.target)}
-              </p>
+              <TruncatedText
+                as="p"
+                text={title(r.target)}
+                className="min-w-0 truncate text-sm text-foreground"
+              />
               <p className="text-xs text-muted-foreground tabular-nums">
                 {r.error
                   ? t('disk.recent.failed', {

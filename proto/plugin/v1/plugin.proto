@@ -41,6 +41,34 @@ service DnsProviderService {
   rpc VerifyRecord(VerifyRecordRequest) returns (VerifyRecordResponse);
 }
 
+// CloudProviderService is served by plugins whose kind is cloud_provider.
+// Every request carries the credential for that one call in credential, which
+// the plugin must not persist or log. The host renders cloud-init and mints the
+// join token; the plugin only creates, reads and deletes servers.
+service CloudProviderService {
+  rpc DescribeProvider(DescribeProviderRequest) returns (DescribeProviderResponse);
+  rpc ValidateCredential(ValidateCredentialRequest) returns (ValidateCredentialResponse);
+  rpc ListRegions(ListCloudRegionsRequest) returns (ListCloudRegionsResponse);
+  rpc ListSizes(ListCloudSizesRequest) returns (ListCloudSizesResponse);
+  rpc ListImages(ListCloudImagesRequest) returns (ListCloudImagesResponse);
+  rpc CreateServer(CreateCloudServerRequest) returns (CreateCloudServerResponse);
+  rpc GetServer(GetCloudServerRequest) returns (GetCloudServerResponse);
+  // DeleteServer treats a server that is already gone as success.
+  rpc DeleteServer(DeleteCloudServerRequest) returns (DeleteCloudServerResponse);
+  rpc ListServersByTag(ListCloudServersByTagRequest) returns (ListCloudServersByTagResponse);
+  // EnsureFirewall is only called when DescribeProvider reports firewall.
+  rpc EnsureFirewall(EnsureCloudFirewallRequest) returns (EnsureCloudFirewallResponse);
+  // DescribeReadiness (contract 2, optional) lists what the account still needs
+  // before a server can be created. A plugin that does not serve it answers
+  // Unimplemented and the host reads that as readiness not supported.
+  rpc DescribeReadiness(DescribeReadinessRequest) returns (DescribeReadinessResponse);
+  // PrepareAccount (contract 2, optional) creates the missing resources for the
+  // given check ids. It is idempotent, never deletes, and MUST NOT create
+  // anything that bills: only free, tagged resources such as a network or a
+  // security group. The host refuses it unless the manifest declares it.
+  rpc PrepareAccount(PrepareAccountRequest) returns (PrepareAccountResponse);
+}
+
 message DnsRecord {
   // Name relative to the zone, "@" for the apex.
   string name = 1;
@@ -185,4 +213,206 @@ message PanelActionRequest {
 message PanelActionResponse {
   bool ok = 1;
   string message = 2;
+}
+
+// CredentialField describes one input the operator supplies for a provider.
+message CloudCredentialField {
+  string name = 1;
+  string label = 2;
+  bool secret = 3;
+  bool required = 4;
+  string placeholder = 5;
+}
+
+message DescribeProviderRequest {}
+
+message DescribeProviderResponse {
+  string id = 1;
+  string display_name = 2;
+  // Logo slug from the thesvg library.
+  string logo_slug = 3;
+  repeated CloudCredentialField credential_fields = 4;
+  bool supports_firewall = 5;
+  bool supports_tags = 6;
+  uint32 contract_version = 7;
+}
+
+message ValidateCredentialRequest {
+  bytes credential = 1;
+}
+
+message ValidateCredentialResponse {
+  bool ok = 1;
+  string detail = 2;
+}
+
+message CloudRegion {
+  string id = 1;
+  string name = 2;
+}
+
+message ListCloudRegionsRequest {
+  bytes credential = 1;
+}
+
+message ListCloudRegionsResponse {
+  repeated CloudRegion regions = 1;
+}
+
+message CloudSize {
+  string id = 1;
+  string name = 2;
+  uint32 vcpu = 3;
+  uint64 memory_mb = 4;
+  uint64 disk_gb = 5;
+  double monthly_price = 6;
+  string currency = 7;
+}
+
+message ListCloudSizesRequest {
+  bytes credential = 1;
+  string region = 2;
+}
+
+message ListCloudSizesResponse {
+  repeated CloudSize sizes = 1;
+}
+
+message CloudImage {
+  string id = 1;
+  string name = 2;
+}
+
+message ListCloudImagesRequest {
+  bytes credential = 1;
+  string region = 2;
+}
+
+message ListCloudImagesResponse {
+  repeated CloudImage images = 1;
+}
+
+message CreateCloudServerRequest {
+  bytes credential = 1;
+  string region = 2;
+  string size = 3;
+  string image = 4;
+  string name = 5;
+  string user_data = 6;
+  string provision_id = 7;
+  bool allow_ssh_inbound = 8;
+  repeated string tags = 9;
+}
+
+message CreateCloudServerResponse {
+  string server_id = 1;
+  string ipv4 = 2;
+}
+
+enum CloudServerState {
+  CLOUD_SERVER_STATE_UNSPECIFIED = 0;
+  CLOUD_SERVER_STATE_PENDING = 1;
+  CLOUD_SERVER_STATE_RUNNING = 2;
+  CLOUD_SERVER_STATE_ERROR = 3;
+  CLOUD_SERVER_STATE_GONE = 4;
+}
+
+message GetCloudServerRequest {
+  bytes credential = 1;
+  string server_id = 2;
+}
+
+message GetCloudServerResponse {
+  CloudServerState state = 1;
+  string ipv4 = 2;
+  string detail = 3;
+}
+
+message DeleteCloudServerRequest {
+  bytes credential = 1;
+  string server_id = 2;
+}
+
+message DeleteCloudServerResponse {}
+
+message ListCloudServersByTagRequest {
+  bytes credential = 1;
+  string tag = 2;
+}
+
+message CloudServerRef {
+  string server_id = 1;
+  string name = 2;
+  string ipv4 = 3;
+  CloudServerState state = 4;
+}
+
+message ListCloudServersByTagResponse {
+  repeated CloudServerRef servers = 1;
+}
+
+message EnsureCloudFirewallRequest {
+  bytes credential = 1;
+  string region = 2;
+  string name = 3;
+  bool allow_ssh_inbound = 4;
+}
+
+message EnsureCloudFirewallResponse {
+  string firewall_id = 1;
+}
+
+enum ReadinessState {
+  READINESS_STATE_UNSPECIFIED = 0;
+  READINESS_STATE_OK = 1;
+  READINESS_STATE_MISSING = 2;
+  READINESS_STATE_BLOCKED = 3;
+  READINESS_STATE_UNKNOWN = 4;
+}
+
+enum ReadinessFix {
+  READINESS_FIX_UNSPECIFIED = 0;
+  READINESS_FIX_NONE = 1;
+  READINESS_FIX_PREPARE = 2;
+  READINESS_FIX_MANUAL = 3;
+}
+
+message ReadinessCheck {
+  // id is snake_case, at most 40 characters.
+  string id = 1;
+  string label = 2;
+  ReadinessState state = 3;
+  // detail is short plain text and must not contain the credential.
+  string detail = 4;
+  ReadinessFix fix = 5;
+  // manual_url is an https link for fix manual, on a host the manifest lists.
+  string manual_url = 6;
+}
+
+message DescribeReadinessRequest {
+  bytes credential = 1;
+  string region = 2;
+}
+
+message DescribeReadinessResponse {
+  repeated ReadinessCheck checks = 1;
+}
+
+message PrepareAccountRequest {
+  bytes credential = 1;
+  string region = 2;
+  repeated string check_ids = 3;
+}
+
+message PrepareCheckResult {
+  string check_id = 1;
+  // state after the attempt: ok, or the state it is still in.
+  ReadinessState state = 2;
+  string detail = 3;
+  // created_ids are the ids of resources this call made, empty when it found them.
+  repeated string created_ids = 4;
+}
+
+message PrepareAccountResponse {
+  repeated PrepareCheckResult results = 1;
 }

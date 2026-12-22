@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   CircleCheckGlassIcon,
-  LoaderCircleGlassIcon,
   LockGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
@@ -33,6 +32,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from '@/components/ui/toast'
 import { formatDate } from '@/lib/formatDate'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 const HTTPS_SCHEME = 'https:'
 
@@ -147,7 +148,7 @@ function StatusBody({
     return (
       <div className="space-y-3">
         <p className="flex items-center gap-2 text-sm" role="status">
-          <LoaderCircleGlassIcon className="size-5 animate-spin motion-reduce:animate-none" />
+          <LevelrailLoader size="row" decorative />
           {t('card.pending', { domain: status.domain })}
         </p>
         <HttpsPreflightLights />
@@ -248,7 +249,11 @@ export function EnableHttpsCard({ compact = false }: { compact?: boolean }) {
         <CardContent className="grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-0.5">
           <p className="flex min-w-0 items-center gap-2 text-sm font-medium">
             <LockGlassIcon aria-hidden="true" className="size-5 shrink-0" />
-            <span className="truncate">{t('card.title')}</span>
+            <TruncatedText
+              as="span"
+              text={t('card.title')}
+              className="truncate"
+            />
           </p>
           <Button
             type="button"

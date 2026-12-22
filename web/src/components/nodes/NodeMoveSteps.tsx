@@ -3,7 +3,6 @@ import {
   CircleCheckGlassIcon,
   CircleXGlassIcon,
   ClockGlassIcon,
-  LoaderCircleGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
@@ -12,6 +11,7 @@ import type {
   NodeMoveOutcome,
   NodeMoveStatus,
 } from '../../types/nodeMoves'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 const MOVE_STATUS_VARIANT: Record<
   NodeMoveStatus,
@@ -96,10 +96,7 @@ export function NodeMoveSteps({ move }: { move: NodeMove }) {
       ))}
       {move.status === 'running' ? (
         <li className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <LoaderCircleGlassIcon
-            className="size-5 shrink-0 animate-spin motion-reduce:animate-none"
-            aria-hidden="true"
-          />
+          <LevelrailLoader size="row" className="shrink-0" decorative />
           {t(`phase.${move.phase}`)}
         </li>
       ) : null}

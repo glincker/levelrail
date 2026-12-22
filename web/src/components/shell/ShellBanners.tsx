@@ -1,6 +1,7 @@
 import { AnnouncementBanner } from '../announcements/AnnouncementBanner'
 import { DeviceLoginBanner } from '../attention/DeviceLoginBanner'
 import { SignInRequestsBanner } from '../attention/SignInRequestsBanner'
+import { AccountRecoveryBanner } from '../security/AccountRecoveryBanner'
 import { EmergencyLockBanner } from '../security/EmergencyLockBanner'
 import { InstallCard } from '../InstallCard'
 import { LocalModeBanner } from '../LocalModeBanner'
@@ -24,6 +25,7 @@ export default function ShellBanners() {
       <DomainMaintenanceBanner />
       <DeviceLoginBanner />
       <EmergencyLockBanner />
+      <AccountRecoveryBanner />
       <SignInRequestsBanner />
       <InstallCard />
     </>

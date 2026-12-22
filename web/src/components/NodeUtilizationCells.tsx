@@ -3,6 +3,7 @@ import { formatCpuPercent } from '../lib/cpuAlerts'
 import type { NodeResourceUsage } from '../types/fleetResourceUsage'
 import { formatBytes } from '../lib/format'
 import { Progress } from '@/components/ui/progress'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Three small cells the node list's grid renders side by side (CPU,
 // Memory, Disk), all reading one shared NodeResourceUsage row so
@@ -68,9 +69,11 @@ export function NodeMemoryCell({ usage }: { usage?: NodeResourceUsage }) {
   }
   if (usage.memory_total_bytes === undefined || usage.memory_total_bytes <= 0) {
     return (
-      <span className="truncate text-xs text-muted-foreground tabular-nums">
-        {formatBytes(usage.memory_usage_bytes)}
-      </span>
+      <TruncatedText
+        as="span"
+        text={formatBytes(usage.memory_usage_bytes)}
+        className="truncate text-xs text-muted-foreground tabular-nums"
+      />
     )
   }
   const pct = (usage.memory_usage_bytes / usage.memory_total_bytes) * 100

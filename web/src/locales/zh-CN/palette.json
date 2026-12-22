@@ -235,7 +235,8 @@
       "nav-hubs-cloudflare-activity": "打开 Cloudflare 中心的此标签页。",
       "nav-hubs-cloudflare-registrar": "打开 Cloudflare 中心的此标签页。",
       "settings-trusted-cas": "管理本服务器信任的根 CA 证书。",
-      "settings-own-certificates": "上传自己的通配符证书或内部 CA 证书。"
+      "settings-own-certificates": "上传自己的通配符证书或内部 CA 证书。",
+      "action-account-recovery": "检查并修复你被锁在外面时的回退途径。"
     },
     "logs": "日志",
     "deploys": "部署",
@@ -399,5 +400,20 @@
     "copyUrl": "复制 {{name}} 的 URL",
     "classic": "在 Classic 中打开 {{name}}",
     "copied": "URL 已复制。"
+  },
+  "cloud": {
+    "keywords": "云 提供商 cloud hetzner digitalocean vultr linode aws oracle alibaba tencent",
+    "connect": "连接云提供商",
+    "addServer": "添加服务器",
+    "addServerKeywords": "新建 节点 创建 vps",
+    "budget": "支出预算",
+    "budgetKeywords": "成本 上限 限额 金钱 支出",
+    "installPlugin": "安装插件",
+    "pluginKeywords": "市场 扩展 添加",
+    "pluginLocked": "请在测试版功能中开启插件",
+    "builtin": "云提供商",
+    "installed": "云提供商插件，已安装",
+    "installable": "云提供商插件，从市场安装",
+    "providerKeywords": "云 提供商 cloud 服务器 vps"
   }
 }

@@ -104,7 +104,11 @@ func (m requestStatsModule) ServeHTTP(w http.ResponseWriter, r *http.Request, ne
 			}
 		}
 	}
+	// Handlers behind rewrite r in place (the wake chain points it at the hook), so keep the client's own line.
+	method, target := r.Method, *r.URL
 	err := next.ServeHTTP(rec, r)
+	sent := r.WithContext(r.Context())
+	sent.Method, sent.URL = method, &target
 
 	status := rec.status
 	upstreamErr := false
@@ -123,31 +127,31 @@ func (m requestStatsModule) ServeHTTP(w http.ResponseWriter, r *http.Request, ne
 		status = http.StatusOK
 	}
 	if rec.cold && status == http.StatusTemporaryRedirect {
-		defaultWakePairs.put(r, requestID, start)
+		defaultWakePairs.put(sent, requestID, start)
 	}
 	in := r.ContentLength
 	if in < 0 {
 		in = 0
 	}
 	elapsed := time.Since(start)
-	path := accesslog.RedactSecretPath(r.URL.Path)
+	path := accesslog.RedactSecretPath(target.Path)
 	finishCapture(status, elapsed)
 	if rec.cold {
 		// A held or waking answer is not the app's error or latency: SLOs and deploy watches must not see it.
 		DefaultRequestStats().ObserveWaking(m.Key)
 	} else {
 		DefaultRequestStats().ObserveRequest(m.Key, RequestObservation{
-			Method: r.Method, Path: path, Status: status, Duration: elapsed, BytesIn: in, BytesOut: rec.bytes,
+			Method: method, Path: path, Status: status, Duration: elapsed, BytesIn: in, BytesOut: rec.bytes,
 			UpstreamErr: upstreamErr, Upstream: upstreamHostport(r), RequestID: requestID, At: start,
 			Referrer: requestReferrerHost(r), Country: requestCountry(r),
 		})
 	}
 	ar := AccessRecord{
-		Time: start, Host: r.Host, Method: r.Method, Path: path, Status: status,
+		Time: start, Host: r.Host, Method: method, Path: path, Status: status,
 		Millis: float64(elapsed) / float64(time.Millisecond), BytesIn: in, BytesOut: rec.bytes,
 		RequestID: requestID, TraceID: traceID, Upstream: upstreamErr, Cold: rec.cold,
 		Client: requestClientAddr(r), UserAgent: truncate(r.UserAgent(), maxRecordedAgent),
-		Referrer: requestReferrerHost(r), Class: requestClass(m.Key, r, rec.contentType, status),
+		Referrer: requestReferrerHost(r), Class: requestClass(m.Key, sent, rec.contentType, status),
 	}
 	if DefaultAccessLog().IdentityWanted() {
 		ip := ""

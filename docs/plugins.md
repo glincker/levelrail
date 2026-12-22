@@ -311,7 +311,6 @@ levelrail-cli plugins marketplace sources add --url https://plugins.example.com/
 - CDN providers and other kinds, Route53 as a DNS plugin, and plugins on remote nodes.
 - A supply chain scan of the plugin image.
 - Rootless Docker uid mapping for the socket directory.
-- Cloud provider plugins (create and delete servers at providers that are not built in).
 
 ## Restricting plugin egress
 
@@ -322,6 +321,12 @@ Declared hosts are enforced by default (`plugins.egress_mode` is `proxy`; change
 - Switching between modes replaces the plugin network once, so plugins with declared hosts restart.
 - Plugins must use their HTTP client's default proxy handling. A plugin that opens raw sockets, or ignores `HTTPS_PROXY`, cannot reach the network in proxy mode.
 - Refused requests are logged by the proxy (plugin, host, port, reason, no payload) and counted per plugin and reason.
+
+### Developing plugins locally on macOS
+
+Docker Desktop cannot carry a unix socket through a bind mount, so a sidecar started the production way cannot be reached from the host. `scripts/dev-local.sh` builds a sidecar image from your checkout, sets `APP_PLUGIN_EGRESS_IMAGE` to it and, on macOS only, sets `APP_PLUGIN_EGRESS_CONTROL=exec`. The control plane then pushes the policy and reads denial counts with `docker exec` into the sidecar, whose socket lives on its own in-container tmpfs. Nothing new listens on any address, enforcement and deny by default are unchanged, and production images never use this path (the default is the bind mounted socket).
+
+The plugin RPC channel has the same problem and the same fix. With `APP_PLUGIN_RPC_CONTROL=exec` (exactly that value, set by `scripts/dev-local.sh` on macOS only) the plugin's socket lives on its own container tmpfs, with no host bind mount, and the control plane reaches it through `docker exec -i <plugin> /plugin rpc-bridge`, a stdio relay built into every first-party plugin. No listener and no host port exist, and a Docker client that cannot exec makes the plugin fail to start instead of falling back. Production keeps the bind mounted socket. Because the registry digests pinned in the manifests are not pullable on a laptop, `scripts/dev-plugins-local.sh` builds the provider plugins from your checkout, signs them with a throwaway key kept outside the repo and reinstalls them into the local control plane.
 
 ### What each mode enforces
 

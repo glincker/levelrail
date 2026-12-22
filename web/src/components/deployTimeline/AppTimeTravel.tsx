@@ -28,6 +28,7 @@ import {
   type TimePoint,
   type TimePointKind,
 } from './timeTravelPoints'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const DASH = '-'
 const SHORT_SHA = 7
@@ -129,7 +130,8 @@ function Fact({
   return (
     <div className="flex min-w-0 max-w-64 gap-1">
       <dt className="shrink-0 text-muted-foreground">{label}</dt>
-      <dd className="truncate font-mono text-foreground" title={children}>
+      <dd className="truncate font-mono text-foreground">
+        <ClipReveal text={children} />
         {children}
       </dd>
     </div>
@@ -202,7 +204,8 @@ function DiffList({ changes }: Readonly<{ changes: readonly Change[] }>) {
             >
               {t(classify(c))}
             </span>
-            <span className="truncate" title={line(c)}>
+            <span className="truncate">
+              <ClipReveal text={line(c)} />
               {line(c)}
             </span>
           </li>

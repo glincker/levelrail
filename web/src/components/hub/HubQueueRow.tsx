@@ -7,6 +7,7 @@ import { formatDurationMs } from '../../lib/deployDuration'
 import { formatAbsolute } from '../../lib/dateFormat'
 import type { HubQueueItem } from '../../queries/hubQueue'
 import { HubLogsLink } from './HubLogsLink'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const LINK =
   'min-w-0 truncate rounded text-sm font-medium hover:underline focus-visible:ring-2 focus-visible:ring-ring'
@@ -34,7 +35,13 @@ function WorkLink({ item }: Readonly<{ item: HubQueueItem }>) {
       </Link>
     )
   }
-  return <span className="truncate text-sm font-medium">{item.app}</span>
+  return (
+    <TruncatedText
+      as="span"
+      text={item.app}
+      className="truncate text-sm font-medium"
+    />
+  )
 }
 
 export function HubQueueRow({
@@ -57,9 +64,11 @@ export function HubQueueRow({
       />
       <WorkLink item={item} />
       {item.title ? (
-        <span className="truncate text-sm text-muted-foreground">
-          {item.title}
-        </span>
+        <TruncatedText
+          as="span"
+          text={item.title}
+          className="truncate text-sm text-muted-foreground"
+        />
       ) : null}
       <Badge variant="outline">{t(`queue.type.${item.kind}`)}</Badge>
       {blocker ? (

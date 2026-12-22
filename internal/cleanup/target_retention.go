@@ -93,9 +93,9 @@ func retentionDefs() []retentionDef {
 			runtimesettings.KeyDeployAttemptDays, CategoryDeploys,
 			[]store.RetentionTable{store.RetentionDeployAttempts}, []store.RetentionTable{store.RetentionDeployAttempts}},
 		{TargetNodeEvents, "Node events",
-			"Node status changes and node security events.",
+			"Node status changes, node security events and spend budget events.",
 			runtimesettings.KeyNodeEventDays, CategoryObservability,
-			[]store.RetentionTable{store.RetentionNodeStatus, store.RetentionNodeSecurity}, nil},
+			[]store.RetentionTable{store.RetentionNodeStatus, store.RetentionNodeSecurity, store.RetentionSpendEvents}, nil},
 	}
 }
 

@@ -411,7 +411,7 @@ Image tags carry no `v`. Git and GitHub release tags keep it. Releases up to 1.6
 Every image is signed keylessly with [cosign](https://docs.sigstore.dev/cosign/overview/) via GitHub Actions OIDC (no long-lived signing key). Verify a pulled image against this repository's release workflow:
 
 ```bash
-cosign verify ghcr.io/glincker/levelrail:beta \
+cosign verify ghcr.io/glincker/levelrail:latest \
   --certificate-identity-regexp 'https://github.com/glincker/levelrail/\.github/workflows/release\.yml@.*' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
@@ -423,8 +423,8 @@ Swap in `levelrail-agent` and any tag from the table above.
 SBOM (SPDX) and provenance (SLSA) are attached as build attestations, not the older `cosign attach-sbom` format, so `cosign download sbom` does not find them. Read them with `docker buildx imagetools inspect`:
 
 ```bash
-docker buildx imagetools inspect ghcr.io/glincker/levelrail:beta --format '{{ json .SBOM }}'
-docker buildx imagetools inspect ghcr.io/glincker/levelrail:beta --format '{{ json .Provenance }}'
+docker buildx imagetools inspect ghcr.io/glincker/levelrail:latest --format '{{ json .SBOM }}'
+docker buildx imagetools inspect ghcr.io/glincker/levelrail:latest --format '{{ json .Provenance }}'
 ```
 
 </Accordion>

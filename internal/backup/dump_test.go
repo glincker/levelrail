@@ -52,6 +52,12 @@ type fakeExecRuntime struct {
 	gotStopID    string
 	gotStartID   string
 	callOrder    []string
+
+	// cmds records every Exec; cmdErr fails those containing errOn, after errAfter matches.
+	cmds     [][]string
+	errOn    string
+	errAfter int
+	cmdErr   error
 }
 
 func (f *fakeExecRuntime) Exec(_ context.Context, containerID string, cmd []string) (io.ReadCloser, error) {
@@ -59,6 +65,13 @@ func (f *fakeExecRuntime) Exec(_ context.Context, containerID string, cmd []stri
 	f.callOrder = append(f.callOrder, "Exec")
 	f.gotContainer = containerID
 	f.gotCmd = cmd
+	f.cmds = append(f.cmds, cmd)
+	if f.errOn != "" && strings.Contains(strings.Join(cmd, " "), f.errOn) {
+		if f.errAfter == 0 {
+			return nil, f.cmdErr
+		}
+		f.errAfter--
+	}
 	if f.err != nil {
 		return nil, f.err
 	}

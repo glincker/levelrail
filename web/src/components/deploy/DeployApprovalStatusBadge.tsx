@@ -3,11 +3,11 @@ import {
   CircleMinusGlassIcon,
   CircleXGlassIcon,
   CountdownGlassIcon,
-  LoaderCircleGlassIcon,
 } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { isKnownDeployApprovalStatus } from '../../lib/deployApprovalStatus'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 // An unknown status from a newer server renders as a neutral badge with
 // its raw value, so the list never crashes on a status this build predates.
@@ -33,10 +33,7 @@ export function DeployApprovalStatusBadge({ status }: { status: string }) {
     case 'approving':
       return (
         <Badge variant="muted" data-status={status}>
-          <LoaderCircleGlassIcon
-            className="size-4.5 animate-spin motion-reduce:animate-none"
-            aria-hidden="true"
-          />
+          <LevelrailLoader size="inline" decorative />
           {label}
         </Badge>
       )

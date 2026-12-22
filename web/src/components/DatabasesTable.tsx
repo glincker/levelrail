@@ -30,6 +30,7 @@ import { BrandTile } from './BrandLogoBadge'
 import { DatabaseLocationBadge } from './DatabaseLocationBadge'
 import { DatabaseSizeTrend } from './databases/DatabaseSizeTrend'
 import { ManagedByStackTag } from './stacks/ManagedByStackNotice'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const MIB = 1024 * 1024
 const GIB = 1024 * MIB
@@ -200,11 +201,15 @@ export function DatabasesTable({
             <span className="text-xs font-medium text-foreground capitalize">
               {db.engine}
             </span>
-            <span className="truncate font-mono text-xs text-muted-foreground">
-              {db.external
-                ? `${db.external.host}:${db.external.port}`
-                : db.version}
-            </span>
+            <TruncatedText
+              as="span"
+              text={
+                db.external
+                  ? `${db.external.host}:${db.external.port}`
+                  : db.version
+              }
+              className="truncate font-mono text-xs text-muted-foreground"
+            />
           </span>
         ),
       },

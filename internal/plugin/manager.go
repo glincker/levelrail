@@ -9,9 +9,11 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/experimental"
 	"github.com/glincker/levelrail/internal/plugin/egress"
 )
 
@@ -38,8 +40,10 @@ type Manager struct {
 	now    func() time.Time
 	dial   dialFunc
 
-	mu        sync.Mutex
-	instances map[string]*instance
+	mu          sync.Mutex
+	instances   map[string]*instance
+	installBusy func(id string) bool
+	orphanAge   func() time.Duration
 
 	// egMu guards the proxy credentials and the pending policy flag.
 	egMu       sync.Mutex
@@ -54,6 +58,9 @@ type Manager struct {
 	pushFn       func(ctx context.Context, socket string, p egress.Policy) error
 	denials      denialsCache
 	denialsFn    func(ctx context.Context, socket string, timeout time.Duration) ([]egress.DenialCount, error)
+
+	// reservedCloud holds provider ids a cloud_provider plugin may not take.
+	reservedCloud atomic.Pointer[map[string]struct{}]
 }
 
 // NewManager builds a Manager. audit and docker must be non-nil.
@@ -61,10 +68,14 @@ func NewManager(store Store, dk Containers, audit Auditor, cfg Config, log *slog
 	if log == nil {
 		log = slog.Default()
 	}
-	return &Manager{
+	m := &Manager{
 		store: store, docker: dk, audit: audit, cfg: cfg.withDefaults(), log: log,
 		now: time.Now, dial: dialUnix, instances: map[string]*instance{}, pushFn: egress.PushPolicy, denialsFn: egress.FetchDenials, chown: os.Chown,
 	}
+	if m.execControl() {
+		m.pushFn, m.denialsFn = m.execPush, m.execDenials
+	}
+	return m
 }
 
 // InstallRequest is everything an operator submits to install or upgrade a plugin.
@@ -85,6 +96,9 @@ func stamp(t time.Time) string { return t.UTC().Format(time.RFC3339Nano) }
 func (m *Manager) Install(ctx context.Context, req InstallRequest, actor string) (Record, error) {
 	man, err := ParseManifest(req.Manifest)
 	if err != nil {
+		return Record{}, err
+	}
+	if err := m.admitKind(man); err != nil {
 		return Record{}, err
 	}
 	ver, keyID, err := m.verify(ctx, req, man)
@@ -200,7 +214,11 @@ func (m *Manager) Enable(ctx context.Context, name, actor string) (Record, error
 	if rec.State == StateRemoving {
 		return Record{}, ErrState
 	}
-	if rec.ApprovedAt == "" || !slices.Contains(rec.ApprovedAbilities, AbilityRead) {
+	if rec.Kind == KindCloudProvider && !experimental.Enabled(experimental.Plugins) {
+		return Record{}, invalid("%s", ErrCloudFlagOff.Error())
+	}
+	// A cloud_provider needs no ability: the host passes its credential per call.
+	if rec.ApprovedAt == "" || (rec.Kind != KindCloudProvider && !slices.Contains(rec.ApprovedAbilities, AbilityRead)) {
 		return Record{}, ErrNotApproved
 	}
 	rec.State, rec.LastError, rec.UpdatedAt = StateEnabled, "", stamp(m.now())

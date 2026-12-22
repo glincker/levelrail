@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glincker/levelrail/internal/plugin"
 	"github.com/glincker/levelrail/internal/provision"
 	"github.com/glincker/levelrail/internal/store"
 )
@@ -81,7 +82,33 @@ func methodAllowed(provider, method string) bool {
 // nodeProviderResource is the wire shape for GET /api/v1/node-providers.
 // No credential value is ever part of it.
 type nodeProviderResource struct {
-	Provider       string     `json:"provider"`
+	Provider string `json:"provider"`
+	// ID repeats Provider under the registry's name for it.
+	ID               string                   `json:"id"`
+	Name             string                   `json:"name"`
+	DisplayName      string                   `json:"display_name,omitempty"`
+	Source           string                   `json:"source"`
+	Installed        bool                     `json:"installed"`
+	Logo             string                   `json:"logo"`
+	CredentialFields []plugin.CredentialField `json:"credential_fields"`
+	// CredentialModes are the ways a plugin can be connected, one implicit default for field only plugins, empty for built ins.
+	CredentialModes []plugin.CredentialMode `json:"credential_modes"`
+	// CredentialMode is the mode id a connected plugin provider was set up with.
+	CredentialMode string `json:"credential_mode,omitempty"`
+	// Summary, Links and Scopes come from the plugin and are sanitized, empty for built ins.
+	Summary string               `json:"summary"`
+	Links   plugin.ProviderLinks `json:"links"`
+	Scopes  []string             `json:"scopes"`
+	// SizeBytes is 0 until a source reports an image size.
+	SizeBytes   int64    `json:"size_bytes"`
+	ContractOK  bool     `json:"contract_ok"`
+	TrustTier   string   `json:"trust_tier,omitempty"`
+	Publisher   string   `json:"publisher,omitempty"`
+	License     string   `json:"license,omitempty"`
+	EgressHosts []string `json:"egress_hosts,omitempty"`
+	Abilities   []string `json:"abilities,omitempty"`
+	// PluginState is the plugin lifecycle state for source plugin entries.
+	PluginState    string     `json:"plugin_state,omitempty"`
 	HasToken       bool       `json:"has_token"`
 	Status         string     `json:"status"`
 	Methods        []string   `json:"methods"`
@@ -101,6 +128,8 @@ type nodeProviderResource struct {
 	// Capabilities is set only on the save response, so the panel can render
 	// right after a token is stored.
 	Capabilities *provision.ProviderCapabilities `json:"capabilities,omitempty"`
+	// CapabilityMatrix is what a plugin account's permissions enable, six ids in fixed order.
+	CapabilityMatrix []plugin.Capability `json:"capability_matrix,omitempty"`
 }
 
 // nodeProviderAccount is the safe summary of one cloud account under a provider.
@@ -135,10 +164,22 @@ func (rt *Router) nodeProviderResources(ctx context.Context) ([]nodeProviderReso
 			conns[c.Provider] = c
 		}
 	}
-	names := append(append([]string{}, nodeProviderNames...), nodeProviderCustom)
-	out := make([]nodeProviderResource, 0, len(names))
-	for _, p := range names {
-		res := nodeProviderResource{Provider: p, Methods: nodeProviderMethods[p], Status: nodeProviderStatusNotConnected}
+	entries := make([]nodeProviderResource, 0, len(nodeProviderNames)+1)
+	for _, name := range builtinProviderIDs() {
+		entries = append(entries, builtinProviderEntry(name))
+	}
+	plugins, err := rt.pluginProviderEntries(ctx)
+	if err != nil {
+		return nil, err
+	}
+	entries = append(entries, plugins...)
+	out := make([]nodeProviderResource, 0, len(entries))
+	for _, res := range entries {
+		p := res.ID
+		res.Provider, res.Methods, res.Status = p, nodeProviderMethods[p], nodeProviderStatusNotConnected
+		if res.Source == providerSourcePlugin {
+			res.Methods = []string{methodPlugin}
+		}
 		c, hasRow := conns[p]
 		if p == nodeProviderCustom {
 			res.HasToken = hasRow
@@ -151,6 +192,9 @@ func (rt *Router) nodeProviderResources(ctx context.Context) ([]nodeProviderReso
 		}
 		if res.HasToken {
 			res.Status = nodeProviderStatusConnected
+		}
+		if res.HasToken && res.Source == providerSourcePlugin {
+			res.CredentialMode = rt.storedPluginMode(ctx, p, res.CredentialModes)
 		}
 		if hasRow && res.HasToken {
 			connectedAt := c.ConnectedAt
@@ -177,6 +221,14 @@ func (rt *Router) handleListNodeProviders(w http.ResponseWriter, r *http.Request
 	if err != nil {
 		rt.internalError(w, "api: list node providers failed", err)
 		return
+	}
+	taken := map[string]bool{}
+	for _, e := range out {
+		taken[e.ID] = true
+	}
+	for _, e := range rt.installableProviderEntries(r.Context(), taken) {
+		e.Provider, e.Methods, e.Status = e.ID, []string{}, nodeProviderStatusNotConnected
+		out = append(out, e)
 	}
 	rt.attachNodeProviderAccounts(r, out)
 	writeJSON(w, http.StatusOK, out)
@@ -233,7 +285,11 @@ type setNodeProviderCredentialRequest struct {
 	Token    string `json:"token"`
 	// Verify runs the read-only connection test first and refuses to
 	// store anything when it fails.
-	Verify                bool   `json:"verify,omitempty"`
+	Verify bool `json:"verify,omitempty"`
+	// Credentials carries a provider plugin's declared credential fields, sealed as one JSON object.
+	Credentials map[string]string `json:"credentials,omitempty"`
+	// Mode picks one of the plugin's credential modes, default the recommended or only mode.
+	Mode                  string `json:"mode,omitempty"`
 	SecretAccessKey       string `json:"secret_access_key,omitempty"`
 	SessionToken          string `json:"session_token,omitempty"`
 	Region                string `json:"region,omitempty"`
@@ -364,6 +420,8 @@ type nodeProviderTestResult struct {
 	Needs string `json:"needs,omitempty"`
 	// Capabilities is the read-only permission check run with the tested credential.
 	Capabilities *provision.ProviderCapabilities `json:"capabilities,omitempty"`
+	// CapabilityMatrix is what a plugin account's permissions enable, six ids in fixed order.
+	CapabilityMatrix []plugin.Capability `json:"capability_matrix,omitempty"`
 }
 
 // testNodeProviderValue runs one read-only call (list regions) against the
@@ -377,6 +435,10 @@ func (rt *Router) testNodeProviderValue(ctx context.Context, provider, value str
 // testNodeProviderScope is testNodeProviderValue plus the missing scope when
 // the provider refused for one, so callers can answer with a fixed code.
 func (rt *Router) testNodeProviderScope(ctx context.Context, provider, value string) (ok bool, message string, scope *provision.ScopeMissingError) {
+	if rt.isPluginProvider(ctx, provider) {
+		ok, message = rt.testPluginCredential(ctx, provider, value)
+		return ok, message, nil
+	}
 	factory := rt.nodeProvisionerFactory
 	if factory == nil {
 		factory = rt.defaultNodeProvisionerFactory
@@ -418,7 +480,7 @@ func (rt *Router) nodeProviderActor(r *http.Request) string {
 }
 
 // decodeNodeProviderRequest reads and normalizes a connect or test body.
-func decodeNodeProviderRequest(r *http.Request, provider string) (setNodeProviderCredentialRequest, string) {
+func (rt *Router) decodeNodeProviderRequest(r *http.Request, provider string) (setNodeProviderCredentialRequest, string) {
 	var req setNodeProviderCredentialRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		return req, "invalid request body"
@@ -426,14 +488,21 @@ func decodeNodeProviderRequest(r *http.Request, provider string) (setNodeProvide
 	if provider != "" {
 		req.Provider = provider
 	}
-	if req.Provider != nodeProviderCustom && !isKnownNodeProvider(req.Provider) {
+	if req.Provider != nodeProviderCustom && !rt.isKnownProviderID(r.Context(), req.Provider) {
 		return req, unknownNodeProviderMessage() + ", " + nodeProviderCustom
 	}
-	if req.Method == "" {
-		req.Method = inferNodeProviderMethod(req)
-	}
-	if !methodAllowed(req.Provider, req.Method) {
-		return req, "method " + req.Method + " is not supported for " + req.Provider + ", want one of " + strings.Join(nodeProviderMethods[req.Provider], ", ")
+	if rt.isPluginProvider(r.Context(), req.Provider) {
+		if req.Method != "" && req.Method != methodPlugin {
+			return req, "method " + req.Method + " is not supported for " + req.Provider + ", want " + methodPlugin
+		}
+		req.Method = methodPlugin
+	} else {
+		if req.Method == "" {
+			req.Method = inferNodeProviderMethod(req)
+		}
+		if !methodAllowed(req.Provider, req.Method) {
+			return req, "method " + req.Method + " is not supported for " + req.Provider + ", want one of " + strings.Join(nodeProviderMethods[req.Provider], ", ")
+		}
 	}
 	if len(req.Label) > nodeProviderMaxMetaLen || len(req.Location) > nodeProviderMaxMetaLen || len(req.Notes) > nodeProviderMaxMetaLen {
 		return req, "label, location and notes are limited to 500 characters"
@@ -445,7 +514,7 @@ func decodeNodeProviderRequest(r *http.Request, provider string) (setNodeProvide
 // connects (or replaces) one provider. With verify=true the read-only
 // test runs first and nothing is stored when it fails.
 func (rt *Router) handleSetNodeProviderCredential(w http.ResponseWriter, r *http.Request) {
-	req, msg := decodeNodeProviderRequest(r, "")
+	req, msg := rt.decodeNodeProviderRequest(r, "")
 	if msg != "" {
 		writeError(w, http.StatusBadRequest, msg)
 		return
@@ -462,10 +531,19 @@ func (rt *Router) handleSetNodeProviderCredential(w http.ResponseWriter, r *http
 		writeError(w, http.StatusNotImplemented, "node provisioning is not configured on this control plane (no master key set)")
 		return
 	}
-	value, msg := nodeProviderCredentialValue(req)
+	isPlugin := rt.isPluginProvider(r.Context(), req.Provider)
+	var value string
+	if isPlugin {
+		value, msg = rt.pluginCredentialValue(r.Context(), req)
+	} else {
+		value, msg = nodeProviderCredentialValue(req)
+	}
 	if msg != "" {
 		writeError(w, http.StatusBadRequest, msg)
 		return
+	}
+	if isPlugin {
+		setAuditDetail(w, map[string]string{"provider": req.Provider, "credential_mode": pluginModeOf(value)})
 	}
 	if req.Verify {
 		if ok, detail := rt.testNodeProviderValue(r.Context(), req.Provider, value); !ok {
@@ -480,7 +558,9 @@ func (rt *Router) handleSetNodeProviderCredential(w http.ResponseWriter, r *http
 	rt.nodeProviderCatalog.invalidate(req.Provider)
 	rt.providerCaps.invalidate(req.Provider)
 	rt.saveNodeProviderConnection(r, req)
-	rt.ensureDefaultCloudAccount(r.Context(), req.Provider, req.Method, strings.TrimSpace(req.Label), rt.nodeProviderActor(r))
+	if !isPlugin {
+		rt.ensureDefaultCloudAccount(r.Context(), req.Provider, req.Method, strings.TrimSpace(req.Label), rt.nodeProviderActor(r))
+	}
 	res := rt.nodeProviderResourceFor(r.Context(), req.Provider)
 	res.Capabilities = rt.storedCredentialCapabilities(r.Context(), req.Provider)
 	writeJSON(w, http.StatusOK, res)
@@ -569,7 +649,7 @@ func (rt *Router) handleTestNodeProvider(w http.ResponseWriter, r *http.Request)
 		writeError(w, http.StatusBadRequest, "a manual data center has no cloud API to test")
 		return
 	}
-	if !isKnownNodeProvider(provider) {
+	if !rt.isKnownProviderID(r.Context(), provider) {
 		writeError(w, http.StatusNotFound, "unknown provider")
 		return
 	}
@@ -580,13 +660,18 @@ func (rt *Router) handleTestNodeProvider(w http.ResponseWriter, r *http.Request)
 	var value string
 	candidate := r.ContentLength != 0
 	if candidate {
-		req, msg := decodeNodeProviderRequest(r, provider)
+		req, msg := rt.decodeNodeProviderRequest(r, provider)
 		if msg != "" {
 			writeError(w, http.StatusBadRequest, msg)
 			return
 		}
 		var vmsg string
-		if value, vmsg = nodeProviderCredentialValue(req); vmsg != "" {
+		if rt.isPluginProvider(r.Context(), provider) {
+			value, vmsg = rt.pluginCredentialValue(r.Context(), req)
+		} else {
+			value, vmsg = nodeProviderCredentialValue(req)
+		}
+		if vmsg != "" {
 			writeError(w, http.StatusBadRequest, vmsg)
 			return
 		}
@@ -606,6 +691,13 @@ func (rt *Router) handleTestNodeProvider(w http.ResponseWriter, r *http.Request)
 		}
 	}
 	res := nodeProviderTestResult{OK: ok, Message: message, TestedAt: now}
+	if ok && rt.isPluginProvider(r.Context(), provider) {
+		var src plugin.CredentialSource
+		if candidate {
+			src = candidateCredentialSource(value)
+		}
+		res.CapabilityMatrix = rt.pluginCapabilityMatrix(r.Context(), provider, src)
+	}
 	if candidate {
 		res.Capabilities = rt.candidateCapabilities(r.Context(), provider, value)
 	} else {
@@ -617,11 +709,48 @@ func (rt *Router) handleTestNodeProvider(w http.ResponseWriter, r *http.Request)
 	writeJSON(w, http.StatusOK, res)
 }
 
+// refuseLendingProviderDisconnect answers 409 while backup targets take their key from what a disconnect removes.
+func (rt *Router) refuseLendingProviderDisconnect(w http.ResponseWriter, r *http.Request, provider string) bool {
+	if provider == nodeProviderCustom {
+		return false
+	}
+	refs := []string{store.ConnectionRefNodeProvider + provider, store.ConnectionRefCloudAccount + store.DefaultCloudAccountID(provider)}
+	// Any account on the shared secret loses its key with it.
+	siblings, err := rt.sharedSecretAccountRefs(r.Context(), provider)
+	if err != nil {
+		rt.internalError(w, "api: disconnect node provider: list accounts failed", err, slog.String("provider", provider))
+		return true
+	}
+	refs = append(refs, siblings...)
+	borrowers, err := rt.targetsBorrowingFrom(r.Context(), refs...)
+	if err != nil {
+		rt.internalError(w, "api: disconnect node provider: check borrowed keys failed", err, slog.String("provider", provider))
+		return true
+	}
+	if len(borrowers) == 0 {
+		return false
+	}
+	hidden, err := rt.backupTargetsHidden(r)
+	if err != nil {
+		rt.internalError(w, "api: disconnect node provider: resolve caller", err)
+		return true
+	}
+	names := " " + strings.Join(borrowers, ", ")
+	if hidden {
+		names = ""
+	}
+	writeError(w, http.StatusConflict, "backup targets"+names+" still use this provider's key and would stop working, give them their own keys or pass force=true to disconnect anyway")
+	return true
+}
+
 // handleDisconnectNodeProvider handles DELETE /api/v1/node-providers/{provider}.
 func (rt *Router) handleDisconnectNodeProvider(w http.ResponseWriter, r *http.Request) {
 	provider := r.PathValue("provider")
-	if provider != nodeProviderCustom && !isKnownNodeProvider(provider) {
+	if provider != nodeProviderCustom && !rt.isKnownProviderID(r.Context(), provider) {
 		writeError(w, http.StatusNotFound, "unknown provider")
+		return
+	}
+	if r.URL.Query().Get("force") != "true" && rt.refuseLendingProviderDisconnect(w, r, provider) {
 		return
 	}
 	if provider != nodeProviderCustom && rt.nodeProviderSecrets != nil {
@@ -643,8 +772,19 @@ func (rt *Router) handleDisconnectNodeProvider(w http.ResponseWriter, r *http.Re
 			return
 		}
 	}
-	rt.removeDefaultCloudAccount(r.Context(), provider)
+	if !rt.isPluginProvider(r.Context(), provider) {
+		rt.removeDefaultCloudAccount(r.Context(), provider)
+	}
 	rt.nodeProviderCatalog.invalidate(provider)
 	rt.providerCaps.invalidate(provider)
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// pluginModeOf reads the mode id out of a value pluginCredentialValue built.
+func pluginModeOf(value string) string {
+	var env struct {
+		Mode string `json:"mode"`
+	}
+	_ = json.Unmarshal([]byte(value), &env)
+	return env.Mode
 }

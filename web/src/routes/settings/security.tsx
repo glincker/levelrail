@@ -14,6 +14,7 @@ import {
 } from '../../queries/twoFactor'
 import { passkeysQueryOptions, usePasskeys } from '../../queries/passkeys'
 import { CheckFix } from '../../components/fixit/FixAction'
+import { AccountRecoveryCard } from '../../components/security/AccountRecoveryCard'
 import { AuthEngineCard } from '../../components/AuthEngineCard'
 import { DockerGuardCard } from '../../components/DockerGuardCard'
 import { PrivateAccessCard } from '../../components/settings/PrivateAccessCard'
@@ -126,6 +127,7 @@ function SecuritySettingsPage() {
               </Link>
             </SettingsSection>
 
+            <AccountRecoveryCard />
             <SignInAccessCard />
             <SignInSecurityCards />
             <PendingPairingsCard />

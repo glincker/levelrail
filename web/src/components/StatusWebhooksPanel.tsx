@@ -26,6 +26,7 @@ import {
 } from '../queries/fieldDescriptors'
 import { DescriptorFields } from './DescriptorFields'
 import { formatDateTime } from '@/lib/formatDate'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function SecretBanner({
   secret,
@@ -129,10 +130,16 @@ function WebhookRow({
     <li className="space-y-2 py-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-foreground">
-            {hook.label || hook.url}
-          </p>
-          <p className="truncate text-xs text-muted-foreground">{hook.url}</p>
+          <TruncatedText
+            as="p"
+            text={hook.label || hook.url}
+            className="truncate text-sm font-medium text-foreground"
+          />
+          <TruncatedText
+            as="p"
+            text={hook.url}
+            className="truncate text-xs text-muted-foreground"
+          />
           <p className="text-xs text-muted-foreground">{events}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

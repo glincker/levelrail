@@ -26,6 +26,7 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/backups/drills/{id}",
 	"GET /api/v1/compose",
 	"GET /api/v1/connections",
+	"GET /api/v1/connections/compatible",
 	"GET /api/v1/connections/{ref}",
 	"GET /api/v1/deploy-approvals",
 	"GET /api/v1/deploy-approvals/{id}",

@@ -1,3 +1,4 @@
+import { TruncatedText } from '@/components/ui/TruncatedText'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { ChartColumnGlassIcon } from '@thesvg/ui-react'
@@ -110,13 +111,12 @@ export function TopResourceConsumers({ apps }: { apps: AppListEntry[] }) {
               key={usage.name}
               className="flex items-center gap-3 px-4 py-2.5 text-sm"
             >
-              <Link
-                to="/apps/$name"
-                params={{ name: usage.name }}
-                className="min-w-0 flex-1 truncate font-medium text-foreground hover:underline"
-              >
-                {usage.name}
-              </Link>
+              <TruncatedText
+                as={Link}
+                tagProps={{ to: '/apps/$name', params: { name: usage.name } }}
+                text={usage.name}
+                className="flex-1 font-medium text-foreground hover:underline"
+              />
               <span className="shrink-0 font-mono text-xs text-muted-foreground">
                 {formatValue(usage, rankBy)}
               </span>

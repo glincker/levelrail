@@ -5,12 +5,17 @@ import { Button } from '@/components/ui/button'
 import { formatDate, formatSize } from '../../lib/format'
 import type { CoverageSummary as Summary } from '../../types/backupCoverage'
 import { coverageHeadline } from './coverageHelpers'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="truncate text-sm font-medium">{value}</dd>
+      <TruncatedText
+        as="dd"
+        text={value}
+        className="truncate text-sm font-medium"
+      />
     </div>
   )
 }

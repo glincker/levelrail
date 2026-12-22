@@ -1,6 +1,7 @@
 import { DownloadGlassIcon, FilesGlassIcon } from '@thesvg/ui-react'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
 import { logArchiveDownloadUrl, useLogArchiveObjects } from '../queries/storage'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function formatBytes(n: number): string {
   if (n < 1024) return `${n} B`
@@ -48,9 +49,11 @@ export function LogArchiveObjects({
               key={o.key}
               className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-3 py-2 text-sm last:border-b-0"
             >
-              <span className="min-w-0 truncate font-mono text-xs text-foreground">
-                {o.key}
-              </span>
+              <TruncatedText
+                as="span"
+                text={o.key}
+                className="min-w-0 truncate font-mono text-xs text-foreground"
+              />
               <span className="flex shrink-0 items-center gap-3 text-muted-foreground">
                 {formatBytes(o.size)}
                 <a

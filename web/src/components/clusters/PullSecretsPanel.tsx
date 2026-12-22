@@ -13,6 +13,7 @@ import {
   useDeletePullSecret,
   usePullSecrets,
 } from '../../queries/clusters'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const NAME_RE = /^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$/
 
@@ -85,10 +86,16 @@ export function PullSecretsPanel({ cluster }: Readonly<{ cluster: string }>) {
               key={s.name}
               className="flex flex-wrap items-center gap-x-3 py-1 text-sm"
             >
-              <span className="min-w-0 truncate font-medium">{s.name}</span>
-              <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
-                {s.registry}
-              </span>
+              <TruncatedText
+                as="span"
+                text={s.name}
+                className="min-w-0 truncate font-medium"
+              />
+              <TruncatedText
+                as="span"
+                text={s.registry}
+                className="min-w-0 flex-1 truncate text-xs text-muted-foreground"
+              />
               <Button
                 type="button"
                 size="sm"

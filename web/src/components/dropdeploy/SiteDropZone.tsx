@@ -12,6 +12,7 @@ import {
   selectionFromFileList,
   type DropSelection,
 } from '../../lib/zipSite'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const DIRECTORY_INPUT_ATTRS = { webkitdirectory: '', directory: '' }
 
@@ -60,9 +61,11 @@ export function SiteDropZone({
           <p className="text-sm font-medium text-foreground @lg:text-left">
             {t('drop.dropHere')}
           </p>
-          <p className="line-clamp-2 max-w-md text-xs text-muted-foreground">
-            {t('drop.hint')}
-          </p>
+          <TruncatedText
+            as="p"
+            text={t('drop.hint')}
+            className="line-clamp-2 max-w-md text-xs text-muted-foreground"
+          />
         </div>
         <div className="flex w-full flex-col justify-center gap-2 @xs:w-auto @xs:flex-row">
           <Button

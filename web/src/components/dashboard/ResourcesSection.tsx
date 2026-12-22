@@ -9,6 +9,7 @@ import {
 import { Progress as ProgressPrimitive } from '@base-ui/react/progress'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 import { SkeletonTile, Sparkline } from '@/components/kit'
 import { TONE, type Tone } from '../kit/tone'
 import { cn } from '@/lib/utils'
@@ -62,63 +63,75 @@ function Bar({
   )
 }
 
+// One shared row grid: fixed label column, right aligned unsplittable value,
+// bar below, so every card lines up across a grid row.
+const GAUGE_ROW =
+  'grid grid-cols-[4.5rem_minmax(0,1fr)] items-baseline gap-x-2 gap-y-1 text-xs'
+
 function Gauge({
   label,
   value,
   detail,
+  hint,
 }: {
   label: string
-  value: number
+  value?: number
   detail: string
+  hint?: string
 }) {
   return (
-    <div className="space-y-1">
-      <div className="flex items-baseline justify-between gap-2 text-xs">
-        <span className="text-muted-foreground">{label}</span>
-        <span className="tabular-nums text-foreground">{detail}</span>
+    <div className={GAUGE_ROW}>
+      <TruncatedText text={label} className="text-muted-foreground" />
+      <span
+        title={hint}
+        className="text-right whitespace-nowrap tabular-nums text-foreground"
+      >
+        {detail}
+      </span>
+      <div className="col-span-2 h-1.5">
+        {value === undefined ? null : (
+          <Bar value={value} tone={gaugeTone(value)} label={label} />
+        )}
       </div>
-      <Bar value={value} tone={gaugeTone(value)} label={label} />
     </div>
   )
 }
 
-function HostCard({ host }: { host: HostGauge }) {
+export function HostCard({ host }: { host: HostGauge }) {
   const { t } = useTranslation('dashboard')
   const cpuRatio = host.cpu?.cores
     ? ratio(host.cpu.percent / 100, host.cpu.cores)
     : undefined
   return (
     <div className={cn('space-y-3 p-4', FLOATING_CARD)}>
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="truncate text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight)">
-          {host.name}
-        </h3>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:flex-nowrap">
+        <TruncatedText
+          as="h3"
+          text={host.name}
+          className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight)"
+        />
         {host.isLocal ? (
-          <span className="text-xs text-muted-foreground">
+          <Badge variant="outline" className="shrink-0 whitespace-nowrap">
             {t('resources.controlPlane')}
-          </span>
+          </Badge>
         ) : null}
       </div>
       {host.cpu ? (
-        cpuRatio !== undefined ? (
-          <Gauge
-            label={t('resources.cpu')}
-            value={cpuRatio}
-            detail={t('resources.cpuOfCores', {
-              percent: formatCpuNumber(host.cpu.percent),
-              cores: host.cpu.cores,
-            })}
-          />
-        ) : (
-          <div className="flex items-baseline justify-between text-xs">
-            <span className="text-muted-foreground">{t('resources.cpu')}</span>
-            <span className="tabular-nums">
-              {t('resources.cpuContainers', {
-                percent: formatCpuNumber(host.cpu.percent),
-              })}
-            </span>
-          </div>
-        )
+        <Gauge
+          label={t('resources.cpu')}
+          value={cpuRatio}
+          detail={
+            host.cpu.cores
+              ? t('resources.cpuOfCores', {
+                  percent: formatCpuNumber(host.cpu.percent),
+                  cores: host.cpu.cores,
+                })
+              : `${formatCpuNumber(host.cpu.percent)}%`
+          }
+          hint={t('resources.cpuContainers', {
+            percent: formatCpuNumber(host.cpu.percent),
+          })}
+        />
       ) : null}
       {host.memory ? (
         <Gauge
@@ -264,9 +277,11 @@ function ConsumerRow({
         aria-label={t(`resources.kind.${c.kind}`)}
         className="size-5 shrink-0 text-muted-foreground"
       />
-      <span className="min-w-0 flex-1 truncate text-sm font-medium">
-        {c.name}
-      </span>
+      <TruncatedText
+        as="span"
+        text={c.name}
+        className="min-w-0 flex-1 truncate text-sm font-medium"
+      />
       {c.kind === 'other' ? (
         <Badge variant="warning">{t('resources.notManaged', { brand })}</Badge>
       ) : null}
@@ -413,14 +428,18 @@ export function ResourcesView({ data }: { data: DashboardResources }) {
         <h2 className="text-(length:--glinr-type-size-section) leading-(--glinr-type-leading-section) font-(weight:--glinr-type-heading-weight) text-foreground">
           {t('resources.title')}
         </h2>
-        {data.databaseCount > 0 ? (
-          <Link
-            to="/databases"
-            className="text-xs text-muted-foreground hover:text-foreground"
-          >
-            {t('resources.databasesLine', { count: data.databaseCount })}
-          </Link>
-        ) : null}
+        <div className="flex items-baseline gap-3 text-xs text-muted-foreground">
+          {data.gauges.length > 0 ? (
+            <span>
+              {t('resources.serversLine', { count: data.gauges.length })}
+            </span>
+          ) : null}
+          {data.databaseCount > 0 ? (
+            <Link to="/databases" className="hover:text-foreground">
+              {t('resources.databasesLine', { count: data.databaseCount })}
+            </Link>
+          ) : null}
+        </div>
       </div>
       {data.gauges.length > 0 ? (
         <div className="space-y-2">

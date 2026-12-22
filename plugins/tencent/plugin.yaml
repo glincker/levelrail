@@ -1,0 +1,46 @@
+api_version: 1
+name: tencent
+display_name: Tencent Cloud
+version: 0.1.0
+kind: cloud_provider
+publisher: GLINCKER
+description: Creates, reads and deletes Tencent Cloud CVM instances with a per call API key.
+summary: Tencent Cloud CVM pay as you go servers in the international regions.
+image: ghcr.io/glincker/levelrail-plugin-tencent@sha256:0000000000000000000000000000000000000000000000000000000000000000
+abilities: [read]
+contract_version: 2
+readiness:
+  prepare_account: true
+  capabilities:
+    - { id: servers_create_delete, needs: [cvm:RunInstances, cvm:TerminateInstances], unlocked_by: [QcloudCVMFullAccess], checks: [probe_run_instances, probe_terminate_instances] }
+    - { id: account_network_prepare, needs: [vpc:DescribeVpcs, vpc:DescribeSecurityGroups, vpc:CreateSecurityGroup, vpc:CreateSecurityGroupPolicies], unlocked_by: [QcloudVPCFullAccess], checks: [probe_vpc_read, probe_sg_read, probe_create_sg, probe_sg_rules] }
+    - { id: sizes_prices, needs: [cvm:DescribeInstanceTypeConfigs, cvm:InquiryPriceRunInstances], unlocked_by: [QcloudCVMFullAccess], checks: [probe_sizes, probe_price] }
+    - { id: billing_read, needs: [finance:DescribeAccountBalance], unlocked_by: [QcloudFinanceFullAccess], checks: [probe_billing] }
+    - { id: remote_setup, needs: [tat:RunCommand], unlocked_by: [QcloudTATFullAccess], checks: [probe_run_command] }
+    - { id: object_storage, needs: [cos:PutObject], unlocked_by: [QcloudCOSFullAccess] }
+outbound_hosts:
+  - cvm.ap-singapore.tencentcloudapi.com
+  - vpc.ap-singapore.tencentcloudapi.com
+  - cvm.ap-hongkong.tencentcloudapi.com
+  - vpc.ap-hongkong.tencentcloudapi.com
+  - cvm.ap-tokyo.tencentcloudapi.com
+  - vpc.ap-tokyo.tencentcloudapi.com
+  - cvm.na-siliconvalley.tencentcloudapi.com
+  - vpc.na-siliconvalley.tencentcloudapi.com
+  - cvm.na-ashburn.tencentcloudapi.com
+  - vpc.na-ashburn.tencentcloudapi.com
+  - cvm.eu-frankfurt.tencentcloudapi.com
+  - vpc.eu-frankfurt.tencentcloudapi.com
+  - cvm.ap-jakarta.tencentcloudapi.com
+  - vpc.ap-jakarta.tencentcloudapi.com
+  - tat.tencentcloudapi.com
+  - billing.tencentcloudapi.com
+link_domains: [tencentcloud.com]
+links:
+  docs_home: https://www.tencentcloud.com/document/product/213
+  console_home: https://console.tencentcloud.com/
+scopes: [QcloudCVMFullAccess]
+credential_fields:
+  - { name: secret_key, label: Secret key, secret: true, required: true }
+  - { name: secret_id, label: Secret ID, required: true }
+  - { name: region_default, label: Default region }

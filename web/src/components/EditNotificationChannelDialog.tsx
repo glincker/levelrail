@@ -46,6 +46,7 @@ import {
   fieldDescriptorsQueryOptions,
 } from '../queries/fieldDescriptors'
 import { isFieldVisible } from '../types/fieldDescriptor'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const editChannelSchema = z
   .object({
@@ -312,6 +313,7 @@ export function EditNotificationChannelDialog({
                           />
                         ) : null}
                         <span className="truncate">
+                          <ClipReveal text={CHANNEL_KIND_LABEL[option]} />
                           {CHANNEL_KIND_LABEL[option]}
                         </span>
                       </button>

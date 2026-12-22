@@ -28,7 +28,8 @@ export function supportedMethods(
   provider: string,
   fromApi: NodeProviderMethod[] | undefined,
 ): NodeProviderMethod[] {
-  if (fromApi && fromApi.length > 0) return fromApi
+  const listed = (fromApi ?? []).filter((m) => ALL.includes(m))
+  if (listed.length > 0) return listed
   const known = nodeProviderEntry(provider)
   return known ? [...known.methods] : ['api_token']
 }

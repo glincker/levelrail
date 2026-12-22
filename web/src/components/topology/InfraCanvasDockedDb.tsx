@@ -16,6 +16,7 @@ import {
 import { HEALTH_DOT } from '../../lib/infraCanvasTone'
 import { middleEllipsis } from './nodeLabel'
 import { NodeGlyph } from './InfraCanvasGlyph'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // A database used by one app, attached under its card. It stays its own node:
 // click opens it exactly like a database card.
@@ -77,6 +78,7 @@ function InfraCanvasDockedDbBase({
           <NodeGlyph kind="database" brand={brand} />
         </span>
         <span className="min-w-0 flex-1 truncate font-medium text-foreground">
+          <ClipReveal text={middleEllipsis(node.label)} />
           {middleEllipsis(node.label)}
         </span>
         <span

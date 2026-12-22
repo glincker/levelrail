@@ -1937,5 +1937,13 @@
       "drift": "Desvios abertos: {{count}}"
     },
     "loadError": "Não foi possível carregar o status dos hubs. Mostrando apenas a lista."
+  },
+  "loader": {
+    "label": "Carregando"
+  },
+  "forceAction": {
+    "disconnect": "Desconectar mesmo assim",
+    "delete": "Excluir mesmo assim",
+    "disconnectTitle": "{{name}} ainda está em uso"
   }
 }

@@ -9,6 +9,7 @@ import { spanIndices } from '@/lib/paletteGroups'
 import type { SearchSpan } from '@/queries/search'
 import { chipLabel, type Chip } from '@/lib/paletteQuery'
 import type { PaletteItem } from './commandPaletteData'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function Highlighted({
   text,
@@ -114,14 +115,14 @@ export function ResultRow({
           />
         </span>
         {item.subtitle ? (
-          <span
+          <TruncatedText
+            as="span"
+            text={item.subtitle}
             className={cn(
               'truncate text-xs text-muted-foreground',
               item.stacked ? '' : 'ms-2',
             )}
-          >
-            {item.subtitle}
-          </span>
+          />
         ) : null}
       </span>
       {item.locked ? (

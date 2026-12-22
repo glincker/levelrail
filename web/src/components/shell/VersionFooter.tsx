@@ -7,6 +7,7 @@ import type { ShellStatus } from '@/lib/shellStatus'
 import { displayVersion } from '../../lib/updateBehind'
 import { updatesQueryOptions } from '../../queries/updates'
 import { useShellStatus } from './useShellStatus'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const STATUS_TONE: Record<ShellStatus, Tone> = {
   healthy: 'success',
@@ -59,7 +60,10 @@ export function VersionFooterView({
       className="flex h-4 w-fit max-w-full cursor-pointer items-center gap-1.5 rounded-sm text-xs leading-4 text-muted-foreground transition-colors duration-150 ease-out hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none motion-reduce:transition-none"
     >
       {version ? (
-        <span className="min-w-0 truncate font-mono">{version}</span>
+        <span className="min-w-0 truncate font-mono">
+          <ClipReveal text={version} />
+          {version}
+        </span>
       ) : null}
       {shown ? (
         <>

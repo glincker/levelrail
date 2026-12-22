@@ -1,7 +1,6 @@
 import { formatDate } from '@/lib/formatDate'
 import { useTranslation } from 'react-i18next'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
-import { LoaderGlassIcon } from '@thesvg/ui-react'
 import { Badge, type badgeVariants } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
@@ -18,6 +17,7 @@ import {
   type ProxyDomain,
 } from '../../queries/proxyIntegration'
 import { formatTime } from '@/lib/formatDate'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 type BadgeVariant = VariantProps<typeof badgeVariants>['variant']
 
@@ -100,13 +100,7 @@ export function ProxyVerifyButton({ row }: { row: ProxyDomain }) {
         })
       }}
     >
-      {verify.isPending ? (
-        <LoaderGlassIcon
-          size="1.4em"
-          className="animate-spin motion-reduce:animate-none"
-          aria-hidden="true"
-        />
-      ) : null}
+      {verify.isPending ? <LevelrailLoader size="row" decorative /> : null}
       {verify.isPending
         ? t('proxySetup.domains.verifying')
         : t('proxySetup.domains.verify')}

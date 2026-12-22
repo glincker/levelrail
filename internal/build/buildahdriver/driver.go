@@ -98,7 +98,7 @@ func (d *Driver) BuildRailpack(context.Context, build.RailpackRequest, func(buil
 
 // Build runs a Dockerfile build and delivers the image to the registry or the local Docker daemon.
 func (d *Driver) Build(ctx context.Context, req build.Request, progress func(build.ProgressEvent)) (*build.Result, error) {
-	return d.run(ctx, req, "", nil, progress)
+	return d.run(ctx, req, req.Platform, nil, progress)
 }
 
 // run is Build plus the node path: a non-nil out receives the image as a docker-save tar when there is no push grant.

@@ -1,12 +1,5 @@
 import type { ReactNode, RefObject } from 'react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
-import { cn } from '@/lib/utils'
+import { ModalShell, type ModalShellSize } from '@/components/ui/modal-shell'
 import { DEFAULT_DIALOG_PARAM } from '../../lib/urlDialog'
 import { useUrlDialog } from './useUrlDialog'
 
@@ -21,7 +14,9 @@ export interface UrlDialogProps {
   description?: ReactNode
   /** Element focus returns to on close, usually the opening button. */
   returnFocusRef?: RefObject<HTMLElement | null>
-  className?: string
+  size?: ModalShellSize
+  /** Left column (provider card, steps) beside the form from md up. */
+  aside?: ReactNode
   children: ReactNode
 }
 
@@ -32,32 +27,24 @@ export function UrlDialog({
   title,
   description,
   returnFocusRef,
-  className,
+  size = 'lg',
+  aside,
   children,
 }: UrlDialogProps) {
   const { isOpen, close } = useUrlDialog(value, param, ownedParams)
   return (
-    <Dialog
+    <ModalShell
       open={isOpen}
       onOpenChange={(next) => {
         if (!next) close()
       }}
+      size={size}
+      title={title}
+      subtitle={description}
+      aside={aside}
+      finalFocus={returnFocusRef}
     >
-      <DialogContent
-        finalFocus={returnFocusRef}
-        className={cn(
-          'sm:max-w-xl motion-reduce:duration-0 motion-reduce:data-open:animate-none motion-reduce:data-closed:animate-none',
-          className,
-        )}
-      >
-        <DialogHeader className="pr-8">
-          <DialogTitle>{title}</DialogTitle>
-          {description ? (
-            <DialogDescription>{description}</DialogDescription>
-          ) : null}
-        </DialogHeader>
-        {children}
-      </DialogContent>
-    </Dialog>
+      {children}
+    </ModalShell>
   )
 }

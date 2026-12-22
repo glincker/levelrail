@@ -1,5 +1,6 @@
 api_version: 1
 name: twilio-sms
+display_name: Twilio SMS
 version: 0.1.0
 kind: notification_channel
 publisher: GLINCKER

@@ -20,6 +20,8 @@ import {
   ResponsiveTable,
   type ResponsiveColumn,
 } from '@/components/ui/responsive-table'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const ComposeSchedulesCard = lazy(() =>
   import('./ComposeSchedulesCard').then((m) => ({
@@ -74,10 +76,8 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
               {t(`stack.ready.${svc.ready}`)}
             </Badge>
             {svc.reason ? (
-              <p
-                className="mt-1 truncate text-xs text-muted-foreground"
-                title={svc.message}
-              >
+              <p className="mt-1 truncate text-xs text-muted-foreground">
+                <ClipReveal text={svc.message} />
                 {svc.reason}
                 {svc.message ? `: ${svc.message}` : ''}
               </p>
@@ -90,9 +90,11 @@ export function ComposeStackPanel({ appId }: { appId?: string }) {
         header: t('stack.columns.image'),
         priority: 2,
         cell: (svc) => (
-          <span className="block truncate font-mono text-xs text-muted-foreground">
-            {svc.image}
-          </span>
+          <TruncatedText
+            as="span"
+            text={svc.image}
+            className="block truncate font-mono text-xs text-muted-foreground"
+          />
         ),
       },
       {

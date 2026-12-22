@@ -32,6 +32,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Renders the actual, live traffic path for an app: domain (if any)
 // through the embedded Caddy ingress, to whatever host port Docker
@@ -323,9 +324,17 @@ function PathNode({
     >
       <NodeIcon className="size-5 shrink-0" />
       <div className="min-w-0 leading-tight">
-        <p className="truncate text-xs font-medium">{label}</p>
+        <TruncatedText
+          as="p"
+          text={label}
+          className="truncate text-xs font-medium"
+        />
         {sublabel ? (
-          <p className="truncate text-xs text-muted-foreground">{sublabel}</p>
+          <TruncatedText
+            as="p"
+            text={sublabel}
+            className="truncate text-xs text-muted-foreground"
+          />
         ) : null}
       </div>
     </div>

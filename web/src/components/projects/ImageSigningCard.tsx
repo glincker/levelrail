@@ -22,6 +22,7 @@ import {
   type ImageSigning,
   type ImageSigningMode,
 } from '../../queries/projectImageSigning'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 type SigningT = (key: string, options?: Record<string, unknown>) => string
 
@@ -213,10 +214,8 @@ function Form({
                 key={`${k.fingerprint ?? 'new'}-${i}`}
                 className="flex items-center gap-1 rounded-md border px-2 py-0.5"
               >
-                <code
-                  className="min-w-0 flex-1 truncate font-mono text-xs"
-                  title={k.fingerprint}
-                >
+                <code className="min-w-0 flex-1 truncate font-mono text-xs">
+                  <ClipReveal text={k.fingerprint} />
                   {k.fingerprint
                     ? shortFingerprint(k.fingerprint)
                     : t('pendingKey')}

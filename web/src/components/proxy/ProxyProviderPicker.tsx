@@ -57,7 +57,10 @@ export function ProxyProviderPicker({
             />
             <ProviderMark kind={p.kind} />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium text-foreground">
+              <span
+                className="block truncate text-sm font-medium text-foreground"
+                title={t(`proxyPicker.provider.${p.kind}`)}
+              >
                 {t(`proxyPicker.provider.${p.kind}`)}
               </span>
               <span className="block text-xs text-muted-foreground">

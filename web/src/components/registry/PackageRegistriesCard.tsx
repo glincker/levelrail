@@ -36,6 +36,7 @@ import type {
   PackageRegistry,
   PackageRegistryScope,
 } from '../../types/registryVendor'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export const PACKAGE_DIALOG_VALUE = 'package-registry'
 const DIALOG_PARAMS = ['ecosystem'] as const
@@ -297,9 +298,11 @@ function Row({ registry }: { registry: PackageRegistry }) {
         />
         <div className="min-w-0 flex-1 basis-56">
           <p className="text-sm font-medium">{registry.name}</p>
-          <p className="truncate font-mono text-xs text-muted-foreground">
-            {registry.url}
-          </p>
+          <TruncatedText
+            as="p"
+            text={registry.url}
+            className="truncate font-mono text-xs text-muted-foreground"
+          />
           <p className="text-xs text-muted-foreground">
             {t(SCOPE_LABEL_KEYS[registry.scope_kind])}
             {registry.scope_ref ? `: ${registry.scope_ref}` : ''}

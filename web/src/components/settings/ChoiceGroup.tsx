@@ -2,6 +2,7 @@ import { useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { LiftCheck } from '@/components/ui/lift-check'
 import { cn } from '@/lib/utils'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export interface Choice<T extends string> {
   value: T
@@ -115,10 +116,8 @@ export function ChoiceGroup<T extends string>({
                   ) : null}
                 </span>
                 {o.hint ? (
-                  <span
-                    title={o.hint}
-                    className="block truncate text-xs text-muted-foreground"
-                  >
+                  <span className="block truncate text-xs text-muted-foreground">
+                    <ClipReveal text={o.hint} />
                     {o.hint}
                   </span>
                 ) : null}

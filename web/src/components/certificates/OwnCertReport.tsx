@@ -13,6 +13,7 @@ import { CertMessages } from './CertMessages'
 import { ExpiryRing, NameChips } from './CertRowParts'
 import { formatDay } from './trustedCaDates'
 import { wildcardFirst } from './ownCertNames'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function Pill({ tone, children }: { tone: ExpiryTone; children: string }) {
   return (
@@ -77,9 +78,11 @@ function ChainSteps({
             ) : null}
           </span>
           <span className="flex min-w-0 flex-col pb-1 leading-tight">
-            <span className="truncate font-mono text-xs text-foreground">
-              {s.label}
-            </span>
+            <TruncatedText
+              as="span"
+              text={s.label}
+              className="truncate font-mono text-xs text-foreground"
+            />
             <span className="text-[0.6875rem] text-muted-foreground">
               {s.hint}
             </span>

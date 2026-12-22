@@ -26,6 +26,8 @@ type GRPCTransport struct {
 	tunnels *tunnelHub
 	nodeID  string
 	fence   FenceHooks
+	// images is set by the server; nil means this transport never sends images.
+	images *imageDeliverer
 }
 
 // capSet holds what an agent advertised in its hello. It is shared with the
@@ -150,6 +152,17 @@ func (t *GRPCTransport) Create(ctx context.Context, spec docker.ContainerSpec) (
 	if spec.RegistryAuth != nil && spec.RegistryAuth.Bearer != "" && !t.caps.has(CapRegistryBearer) {
 		// The older agent would ignore the token, so keep the secret off the wire.
 		spec.RegistryAuth = nil
+	}
+	sourceID, sent, err := t.deliverImage(ctx, spec.Image)
+	if err != nil {
+		return "", err
+	}
+	if sent {
+		// No registry has this image, so the node must never pull it.
+		spec.ForcePull = false
+		if sourceID != "" {
+			spec.Labels = withSourceImageLabel(spec.Labels, sourceID)
+		}
 	}
 	resp, err := t.mux.Call(ctx, &agentpb.AgentRequest{
 		Op: &agentpb.AgentRequest_Create{Create: &agentpb.CreateRequest{Spec: containerSpecToPB(spec)}},
@@ -288,9 +301,13 @@ type execAttach struct {
 	file    *agentpb.FileOp
 	// volumeFile selects a confined volume file operation.
 	volumeFile *agentpb.VolumeFileOp
-	stdin      bool
-	tty        bool
-	opts       docker.ExecTTYOptions
+	// imageLoad feeds stdin into the node's image store.
+	imageLoad *agentpb.ImageLoadOp
+	// chunk is the stdin frame size, 0 means execChunkBytes.
+	chunk int
+	stdin bool
+	tty   bool
+	opts  docker.ExecTTYOptions
 }
 
 func (t *GRPCTransport) startExec(ctx context.Context, containerID string, cmd []string, stdin io.Reader, attach execAttach) (io.ReadCloser, error) {
@@ -320,6 +337,7 @@ func (t *GRPCTransport) startExecAck(ctx context.Context, containerID string, cm
 		Archive:     attach.archive,
 		File:        attach.file,
 		VolumeFile:  attach.volumeFile,
+		ImageLoad:   attach.imageLoad,
 	}
 	if attach.tty {
 		req.Env = attach.opts.Env
@@ -341,7 +359,7 @@ func (t *GRPCTransport) startExecAck(ctx context.Context, containerID string, cm
 	s := &execStream{mux: t.mux, execID: execID, sub: sub, ctx: ctx, done: make(chan struct{})}
 	go s.watchContext()
 	if attach.stdin {
-		go s.pumpStdin(stdin)
+		go s.pumpStdin(stdin, attach.chunk)
 	}
 	return s, ack, nil
 }
@@ -460,8 +478,11 @@ func (s *execStream) creditOne() {
 }
 
 // A read failure is sent as an explicit error, not EOF, so a truncated restore fails instead of looking complete.
-func (s *execStream) pumpStdin(r io.Reader) {
-	buf := make([]byte, execChunkBytes)
+func (s *execStream) pumpStdin(r io.Reader, chunkBytes int) {
+	if chunkBytes <= 0 {
+		chunkBytes = execChunkBytes
+	}
+	buf := make([]byte, chunkBytes)
 	credit := uint32(execWindowFrames)
 
 	for {

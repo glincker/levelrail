@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import type { Plugin } from 'vite'
 
 const PART_PREFIX = '\0docs-raw-part:'
-const MAX_PART_BYTES = Number(process.env.DOCS_RAW_PART_BYTES) || 60_000
+const MAX_PART_BYTES = Number(process.env.DOCS_RAW_PART_BYTES) || 50_000
 
 export function splitLines(text: string, maxBytes: number): string[] {
   const parts: string[] = []

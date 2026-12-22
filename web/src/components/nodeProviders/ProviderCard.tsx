@@ -1,3 +1,4 @@
+import { providerDisplayName } from '../../lib/nodeProviders/displayName'
 import { useRef } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -19,6 +20,7 @@ import type { NodeProviderResource } from '../../types/nodeProvision'
 import { CONNECT_DIALOG_PARAMS } from './connectDialogParams'
 import { NodeProviderAccounts } from './NodeProviderAccounts'
 import { NodeProviderConnectDialog } from './NodeProviderConnectDialog'
+import { ProviderFaultBoundary } from './ProviderFault'
 import { providerHintKey, providerNameKey } from './providerKeys'
 
 const RING = {
@@ -58,7 +60,7 @@ function LogoDisc({
   )
 }
 
-export function ProviderCard({ provider }: { provider: NodeProviderResource }) {
+function ProviderCardBody({ provider }: { provider: NodeProviderResource }) {
   const { t } = useTranslation(['settings', 'nodes'])
   const { t: tc } = useTranslation('cloudProvider')
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -69,7 +71,7 @@ export function ProviderCard({ provider }: { provider: NodeProviderResource }) {
   )
   const nameKey = providerNameKey(provider.provider)
   const hintKey = providerHintKey(provider.provider)
-  const label = nameKey ? t(nameKey) : provider.provider
+  const label = nameKey ? t(nameKey) : providerDisplayName(provider)
   const connected = isProviderConnected(provider)
   const failed = providerStatus(provider) === 'test_failed'
   const accounts = providerAccounts(provider)
@@ -182,6 +184,15 @@ export function ProviderCard({ provider }: { provider: NodeProviderResource }) {
         returnFocusRef={triggerRef}
       />
     </li>
+  )
+}
+
+// A render fault in one provider shows a small notice and leaves the rest of the list alone.
+export function ProviderCard({ provider }: { provider: NodeProviderResource }) {
+  return (
+    <ProviderFaultBoundary provider={provider.provider} asListItem>
+      <ProviderCardBody provider={provider} />
+    </ProviderFaultBoundary>
   )
 }
 

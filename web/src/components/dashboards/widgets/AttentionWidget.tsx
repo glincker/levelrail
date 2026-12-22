@@ -9,6 +9,7 @@ import {
 import type { AttentionSeverity } from '@/lib/attention'
 import { useAttentionItems } from '@/queries/attention'
 import { WidgetSkeleton } from './parts'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const MAX_ITEMS = 4
 
@@ -45,7 +46,11 @@ export function AttentionWidget() {
               <span className="sr-only">
                 {t(`fleet.attention.${i.severity}`)}
               </span>
-              <span className="min-w-0 truncate">{i.title}</span>
+              <TruncatedText
+                as="span"
+                text={i.title}
+                className="min-w-0 truncate"
+              />
             </li>
           )
         })}

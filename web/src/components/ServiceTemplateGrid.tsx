@@ -38,6 +38,7 @@ import {
   useServiceTemplates,
   type ServiceTemplateListItem,
 } from '../queries/serviceTemplates'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // internal/catalog/catalog.go's current Category values. Unlisted or
 // future categories fall back to PackageIcon. Shared with the /templates
@@ -109,9 +110,10 @@ function TemplateCard({
         className="flex w-full min-w-0 items-start gap-2 rounded-md focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         <TemplateLogoTile id={template.id} name={template.name} />
-        <span className="line-clamp-2 min-w-0 text-sm font-medium break-words text-foreground hover:underline">
-          {template.name}
-        </span>
+        <TruncatedText
+          text={template.name}
+          className="line-clamp-2 min-w-0 text-sm font-medium break-words text-foreground hover:underline"
+        />
       </Link>
       <button
         type="button"

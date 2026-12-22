@@ -11,6 +11,7 @@ import {
   useNodeResources,
   type NodeResource,
 } from '../../queries/nodeResources'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function ResourceName({ r }: { r: NodeResource }) {
   return r.kind === 'app' ? (
@@ -43,9 +44,11 @@ function ResourceRows({ rows }: { rows: NodeResource[] }) {
         >
           <Badge variant="outline">{t(`resourcesTab.kind.${r.kind}`)}</Badge>
           <ResourceName r={r} />
-          <span className="min-w-0 truncate text-muted-foreground">
-            {r.detail}
-          </span>
+          <TruncatedText
+            as="span"
+            text={r.detail}
+            className="min-w-0 truncate text-muted-foreground"
+          />
           <span className="ml-auto flex items-center gap-3 text-xs text-muted-foreground tabular-nums">
             <span>
               {r.memory_bytes

@@ -1,3 +1,4 @@
+import { TruncatedText } from '@/components/ui/TruncatedText'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
@@ -46,12 +47,10 @@ function PreviewPlaceholder({
       <AppLogo image={app.image} />
       <span className="text-xs text-muted-foreground">{label}</span>
       {reason ? (
-        <span
-          className="max-w-full truncate text-xs text-muted-foreground/80"
-          title={reason}
-        >
-          {reason}
-        </span>
+        <TruncatedText
+          text={reason}
+          className="text-xs text-muted-foreground/80"
+        />
       ) : null}
     </div>
   )
@@ -175,23 +174,19 @@ export function AppPreviewCard({
         <div className="flex items-center gap-2">
           <StatusDot status={app.status} />
           {isStatic ? (
-            <Link
-              to="/pages/$name"
-              params={{ name: app.name }}
+            <TruncatedText
+              as={Link}
+              tagProps={{ to: '/pages/$name', params: { name: app.name } }}
+              text={app.name}
               className={linkClass}
-              title={app.name}
-            >
-              {app.name}
-            </Link>
+            />
           ) : (
-            <Link
-              to="/apps/$name"
-              params={{ name: app.name }}
+            <TruncatedText
+              as={Link}
+              tagProps={{ to: '/apps/$name', params: { name: app.name } }}
+              text={app.name}
               className={linkClass}
-              title={app.name}
-            >
-              {app.name}
-            </Link>
+            />
           )}
           <span className="relative z-10 ml-auto flex items-center gap-1">
             <Checkbox
@@ -204,11 +199,9 @@ export function AppPreviewCard({
             <AppRowActions app={app} />
           </span>
         </div>
-        <p className="flex items-center gap-1 truncate font-mono text-xs text-muted-foreground">
+        <p className="flex items-center gap-1 font-mono text-xs text-muted-foreground">
           <GlobeGlassIcon className="size-3.5 shrink-0" aria-hidden="true" />
-          <span className="truncate" title={address}>
-            {address ?? t('card.noDomain')}
-          </span>
+          <TruncatedText text={address ?? t('card.noDomain')} />
         </p>
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
           {failing ? (
@@ -220,11 +213,14 @@ export function AppPreviewCard({
           ) : isAsleepStatus(app.status) ? (
             <AsleepStatus since={app.sleep?.since} />
           ) : (
-            <span className="truncate text-xs text-muted-foreground">
-              {isStatic
-                ? `${app.status.label} · ${t('card.staticSite')}`
-                : app.status.label}
-            </span>
+            <TruncatedText
+              text={
+                isStatic
+                  ? `${app.status.label} · ${t('card.staticSite')}`
+                  : app.status.label
+              }
+              className="text-xs text-muted-foreground"
+            />
           )}
           <RolloutPill rollout={app.summary?.rollout} />
         </div>

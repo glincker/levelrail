@@ -9,7 +9,19 @@ import (
 
 // NodeProviderResource mirrors internal/api's nodeProviderResource.
 type NodeProviderResource struct {
-	Provider       string     `json:"provider"`
+	Provider string `json:"provider"`
+	// ID, Source, Installed and the fields after them describe where the provider comes from:
+	// builtin, an installed plugin or an installable listing.
+	ID             string     `json:"id,omitempty"`
+	Name           string     `json:"name,omitempty"`
+	Source         string     `json:"source,omitempty"`
+	Installed      bool       `json:"installed"`
+	ContractOK     bool       `json:"contract_ok"`
+	TrustTier      string     `json:"trust_tier,omitempty"`
+	Publisher      string     `json:"publisher,omitempty"`
+	EgressHosts    []string   `json:"egress_hosts,omitempty"`
+	Abilities      []string   `json:"abilities,omitempty"`
+	PluginState    string     `json:"plugin_state,omitempty"`
 	HasToken       bool       `json:"has_token"`
 	Status         string     `json:"status,omitempty"`
 	Methods        []string   `json:"methods,omitempty"`
@@ -23,7 +35,32 @@ type NodeProviderResource struct {
 	LastTestOK     *bool      `json:"last_test_ok,omitempty"`
 	LastTestDetail string     `json:"last_test_detail,omitempty"`
 
+	// CredentialModes are the ways a plugin provider can be connected; empty for built ins.
+	CredentialModes []NodeProviderCredentialMode `json:"credential_modes,omitempty"`
+	// CredentialMode is the mode id a connected plugin provider uses.
+	CredentialMode string `json:"credential_mode,omitempty"`
+
 	Capabilities *ProviderCapabilities `json:"capabilities,omitempty"`
+}
+
+// NodeProviderCredentialField is one input a credential mode asks for.
+type NodeProviderCredentialField struct {
+	Name        string `json:"name"`
+	Label       string `json:"label"`
+	Secret      bool   `json:"secret"`
+	Required    bool   `json:"required"`
+	Placeholder string `json:"placeholder,omitempty"`
+	Hint        string `json:"hint,omitempty"`
+}
+
+// NodeProviderCredentialMode is one way to connect a plugin provider.
+type NodeProviderCredentialMode struct {
+	ID          string                        `json:"id"`
+	Label       string                        `json:"label"`
+	Summary     string                        `json:"summary,omitempty"`
+	Recommended bool                          `json:"recommended"`
+	DocsURL     string                        `json:"docs_url,omitempty"`
+	Fields      []NodeProviderCredentialField `json:"fields"`
 }
 
 // ProviderCapability mirrors internal/provision's Capability.
@@ -111,6 +148,9 @@ type SetNodeProviderCredentialRequest struct {
 	Label                 string `json:"label,omitempty"`
 	Location              string `json:"location,omitempty"`
 	Notes                 string `json:"notes,omitempty"`
+	// Credentials and Mode connect a provider plugin: the chosen mode's declared fields.
+	Credentials map[string]string `json:"credentials,omitempty"`
+	Mode        string            `json:"mode,omitempty"`
 	// Oracle API key fields. The private key is sent once and never echoed back.
 	TenancyOCID     string `json:"tenancy_ocid,omitempty"`
 	UserOCID        string `json:"user_ocid,omitempty"`
@@ -160,6 +200,11 @@ func (c *Client) DisconnectNodeProvider(ctx context.Context, provider string) er
 	return c.del(ctx, nodeProvidersPath()+"/"+PathEscape(provider))
 }
 
+// ForceDisconnectNodeProvider disconnects even when backup targets still use the provider's key.
+func (c *Client) ForceDisconnectNodeProvider(ctx context.Context, provider string) error {
+	return c.del(ctx, nodeProvidersPath()+"/"+PathEscape(provider)+"?force=true")
+}
+
 // ListNodeProviderRegions calls GET /api/v1/node-providers/{provider}/regions.
 func (c *Client) ListNodeProviderRegions(ctx context.Context, provider string) ([]NodeProviderRegionResource, error) {
 	return getJSON[[]NodeProviderRegionResource](ctx, c, nodeProvidersPath()+"/"+PathEscape(provider)+"/regions")
@@ -207,6 +252,21 @@ func (c *Client) DestroyNodeProvision(ctx context.Context, id string, force bool
 	return out, err
 }
 
+// NodeProvisionUncheckedNote starts FailureReason when the budget was released without a provider check.
+const NodeProvisionUncheckedNote = "released without a provider check"
+
+// ConfirmNodeProvisionGone calls POST /api/v1/node-provisions/{id}/confirm-gone.
+// consoleChecked states the caller found no server in the provider console; it applies only when the provider cannot be asked, including after its cloud account was deleted.
+func (c *Client) ConfirmNodeProvisionGone(ctx context.Context, id string, consoleChecked bool) (NodeProvisionResource, error) {
+	var out NodeProvisionResource
+	var body any
+	if consoleChecked {
+		body = map[string]bool{"force_console_checked": true}
+	}
+	err := c.do(ctx, http.MethodPost, nodeProvisionsPath()+"/"+PathEscape(id)+"/confirm-gone", body, &out)
+	return out, err
+}
+
 // GetNodeProviderCapabilities calls GET /api/v1/node-providers/{provider}/capabilities,
 // with ?refresh=1 to force a new probe.
 func (c *Client) GetNodeProviderCapabilities(ctx context.Context, provider string, refresh bool) (ProviderCapabilities, error) {
@@ -215,4 +275,12 @@ func (c *Client) GetNodeProviderCapabilities(ctx context.Context, provider strin
 		path += "?refresh=1"
 	}
 	return getJSON[ProviderCapabilities](ctx, c, path)
+}
+
+// NodeProviderHub is the loosely typed hub summary; the CLI prints named fields and passes the rest through.
+type NodeProviderHub = map[string]any
+
+// GetNodeProviderHub reads GET /api/v1/node-providers/{provider}/hub.
+func (c *Client) GetNodeProviderHub(ctx context.Context, provider string) (NodeProviderHub, error) {
+	return getJSON[NodeProviderHub](ctx, c, nodeProvidersPath()+"/"+PathEscape(provider)+"/hub")
 }

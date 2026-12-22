@@ -7,13 +7,18 @@ import { useAdvisorFindings } from '../../queries/resourceAdvisor'
 import { splitPending } from '../../lib/resourceAdvisor'
 import type { AdvisorFinding } from '../../types/resourceAdvisor'
 import { ApplyFindingDialog } from './ApplyFindingDialog'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function Row({ finding }: { finding: AdvisorFinding }) {
   const { t } = useTranslation('appAdvisor')
   const [open, setOpen] = useState(false)
   return (
     <li className="flex items-center justify-between gap-3 text-sm">
-      <span className="min-w-0 truncate">{finding.title}</span>
+      <TruncatedText
+        as="span"
+        text={finding.title}
+        className="min-w-0 truncate"
+      />
       {finding.can_apply ? (
         <>
           <Button

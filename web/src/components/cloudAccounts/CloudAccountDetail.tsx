@@ -5,6 +5,7 @@ import { CloudGlassIcon } from '@thesvg/ui-react'
 import { PageTemplate } from '@/components/shell/PageTemplate'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { isBorrowedKeyConflict } from '@/lib/apiError'
 import { StatusBadge } from '@/components/ui/status-badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useCloudAccountActions } from '../../hooks/useCloudAccountActions'
@@ -36,6 +37,7 @@ function messageOf(e: unknown): string {
 
 export function CloudAccountDetail({ id }: Readonly<{ id: string }>) {
   const { t } = useTranslation('cloudAccounts')
+  const { t: tCommon } = useTranslation('common')
   const navigate = useNavigate()
   const actions = useCloudAccountActions(id)
   const account = useCloudAccount(id)
@@ -74,6 +76,7 @@ export function CloudAccountDetail({ id }: Readonly<{ id: string }>) {
   const a = account.data
   const isAwsRole = a.provider === 'aws' && a.method === 'role_assumption'
   const confirmName = deleteConfirmName(a)
+  const inUse = isBorrowedKeyConflict(remove.error)
 
   return (
     <PageTemplate
@@ -269,21 +272,29 @@ export function CloudAccountDetail({ id }: Readonly<{ id: string }>) {
       </Tabs>
       <ConfirmDialog
         open={confirmOpen}
-        onOpenChange={setConfirmOpen}
+        onOpenChange={(open) => {
+          setConfirmOpen(open)
+          if (!open) remove.reset()
+        }}
         title={t('detail.deleteTitle', { name: confirmName })}
         description={t('detail.deleteBody')}
-        confirmLabel={t('detail.delete')}
+        confirmLabel={
+          inUse ? tCommon('forceAction.delete') : t('detail.delete')
+        }
         tone="destructive"
         requireTyped={confirmName}
         pending={remove.isPending}
         error={remove.isError ? messageOf(remove.error) : null}
         onConfirm={() => {
-          remove.mutate(id, {
-            onSuccess: () => {
-              setConfirmOpen(false)
-              void navigate({ to: '/integrations' })
+          remove.mutate(
+            { id, force: inUse },
+            {
+              onSuccess: () => {
+                setConfirmOpen(false)
+                void navigate({ to: '/integrations' })
+              },
             },
-          })
+          )
         }}
       />
     </PageTemplate>

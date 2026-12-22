@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { isLinkRender, nativeButtonFromRender } from '@/lib/nativeButton'
 import { useIsDemo } from '@/hooks/useDemo'
 import { DemoBlockedTip } from '@/components/ui/demo-blocked-tip'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
 const buttonVariants = cva(
   "group/button inline-flex shrink-0 items-center justify-center relative rounded-(--glinr-radius-control) border border-transparent bg-clip-padding look-glass:rounded-(--glinr-radius-pill) text-sm font-medium whitespace-nowrap transition-transform duration-(--glinr-dur-press) ease-(--glinr-ease-out) outline-none select-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-(--glinr-accent-ring) focus-visible:ring-offset-(--glinr-surface-bg) active:not-aria-[haspopup]:not-disabled:not-aria-busy:scale-(--glinr-press-scale) motion-reduce:transition-none motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 aria-disabled:not-aria-busy:cursor-not-allowed aria-disabled:not-aria-busy:opacity-55 aria-busy:cursor-progress aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
@@ -97,13 +98,7 @@ function Button({
           <span className="invisible inline-flex items-center gap-[inherit]">
             {children}
           </span>
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 16 16"
-            className="absolute size-4 animate-spin fill-none stroke-current stroke-2 motion-reduce:animate-none"
-          >
-            <path d="M8 2a6 6 0 1 0 6 6" strokeLinecap="round" />
-          </svg>
+          <LevelrailLoader size="inline" decorative className="absolute" />
         </>
       ) : (
         children

@@ -13,6 +13,7 @@ import { docsSourceUrl } from '@/lib/docsPathMapper'
 import { cn } from '@/lib/utils'
 import { docsNeighbours, type Neighbour } from '@/lib/docsPaths'
 import type { DocsManifest } from '../types/docs'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 function PagerLink({
   neighbour,
@@ -38,7 +39,10 @@ function PagerLink({
       </span>
       <span className="flex max-w-full items-center gap-1 font-medium">
         {dir === 'prev' ? <Arrow className="size-4 shrink-0" /> : null}
-        <span className="truncate">{neighbour.title}</span>
+        <span className="truncate">
+          <ClipReveal text={neighbour.title} />
+          {neighbour.title}
+        </span>
         {dir === 'next' ? <Arrow className="size-4 shrink-0" /> : null}
       </span>
     </Link>

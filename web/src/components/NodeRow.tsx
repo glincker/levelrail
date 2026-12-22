@@ -29,6 +29,8 @@ import { NodeNeverConnectedBadge } from './NodeNeverConnected'
 import { NodeCPUCell, NodeMemoryCell } from './NodeUtilizationCells'
 import { CopyAsCommand } from './CopyAsCommand'
 import { formatDateTime } from '@/lib/formatDate'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Same anatomy as DATABASE_LIST_GRID: icon, name with status beneath, lg-only
 // columns, trailing kebab. Shared by the sticky header and every row.
@@ -114,15 +116,19 @@ export function NodeRow({
           ) : null}
           <NodeNeverConnectedBadge node={node} />
           <NodeCertBadge cert={node.cert} showOk={false} />
-          <span className="min-w-0 truncate font-mono text-xs text-muted-foreground lg:hidden">
-            {node.address ?? ''}
-          </span>
+          <TruncatedText
+            as="span"
+            text={node.address ?? ''}
+            className="min-w-0 truncate font-mono text-xs text-muted-foreground lg:hidden"
+          />
         </span>
       </span>
 
-      <span className="hidden min-w-0 truncate font-mono text-xs text-muted-foreground lg:block">
-        {node.address ?? t('list.addressNotSet')}
-      </span>
+      <TruncatedText
+        as="span"
+        text={node.address ?? t('list.addressNotSet')}
+        className="hidden min-w-0 truncate font-mono text-xs text-muted-foreground lg:block"
+      />
 
       <span className="hidden min-w-0 lg:grid lg:gap-2">
         <NodeCPUCell usage={usage} />
@@ -149,10 +155,8 @@ export function NodeRow({
         ) : null}
       </span>
 
-      <span
-        className="hidden min-w-0 truncate text-xs text-muted-foreground lg:block"
-        title={lastSeen}
-      >
+      <span className="hidden min-w-0 truncate text-xs text-muted-foreground lg:block">
+        <ClipReveal text={lastSeen} />
         {formatAge(node.last_seen_at, t('list.never'))}
       </span>
 

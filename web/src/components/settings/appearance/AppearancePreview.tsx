@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useDensity } from '@/lib/density'
 import { cn } from '@/lib/utils'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const NAV = ['apps', 'deployments', 'servers'] as const
 
@@ -47,7 +48,11 @@ export function AppearancePreview() {
               key={name}
               className={cn('flex items-center justify-between gap-2', row)}
             >
-              <span className="truncate text-sm font-medium">{name}</span>
+              <TruncatedText
+                as="span"
+                text={name}
+                className="truncate text-sm font-medium"
+              />
               <Badge variant={i === 0 ? 'accent' : 'outline'}>
                 {t(
                   i === 0

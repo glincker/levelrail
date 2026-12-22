@@ -209,7 +209,7 @@ mobile model-cache model-catalog model-endpoints models monitors network network
 node-providers node-provisions nodes notification-channels connection-profiles pairings peer-backups provider-pool secrets observability onboarding openapi.json organizations package-registries pages
 pipeline-runs pipelines plugin-keys plugin-marketplace plugin-panels plugins preflight preview-groups previews private-networks
 project-templates projects prometheus template-upgrades recently-deleted registries registry registry-credentials registry-vendors resilience roles sandboxes scheduled-maintenance scim
-search secret-rotation security service-templates settings setup silences ssh-node-provisions slo sso stack-templates stacks
+search secret-rotation security service-templates settings setup silences spend-budgets ssh-node-provisions slo sso stack-templates stacks
 service-map static-sites status-page status-reasons storage storage-env-keys supply-chain system tags teams templates tls tokens topology unused-report updates usage users`)
 
 func orgRouteClass(key, pattern string) string {

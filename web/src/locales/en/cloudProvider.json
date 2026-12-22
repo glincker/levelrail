@@ -378,5 +378,10 @@
     "verifyFail": "Credential check failed",
     "noProbe": "No access checks for this account type.",
     "check": "Check access"
+  },
+  "fault": {
+    "title": "{{provider}} could not be shown.",
+    "copy": "Copy details",
+    "copied": "Copied"
   }
 }

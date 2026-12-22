@@ -1,0 +1,227 @@
+{
+  "sheet": {
+    "title": "Installer {{name}}",
+    "subtitle": "Ajoute {{name}} comme fournisseur de serveurs."
+  },
+  "trust": {
+    "verified": "Vérifié",
+    "community": "Communauté",
+    "unverified": "Non vérifié"
+  },
+  "facts": {
+    "publisher": "Éditeur",
+    "size": "Taille",
+    "license": "Licence",
+    "unknown": "Non indiqué"
+  },
+  "egress": {
+    "title": "Ne peut appeler que ces hôtes",
+    "none": "Aucun hôte sortant déclaré"
+  },
+  "credentials": {
+    "title": "Demandera",
+    "secret": "secret"
+  },
+  "warning": "Ce fournisseur peut créer des serveurs facturés",
+  "readOnly": "Seul un administrateur peut installer des plugins de fournisseur.",
+  "install": "Installer",
+  "retry": "Réessayer",
+  "done": "Terminé",
+  "progress": {
+    "title": "Progression de l'installation"
+  },
+  "steps": {
+    "downloading": "Téléchargement",
+    "verifying": "Vérification de la signature",
+    "starting": "Démarrage",
+    "health": "Contrôle de santé",
+    "ready": "Prêt"
+  },
+  "state": {
+    "done": "terminé",
+    "active": "en cours",
+    "pending": "en attente",
+    "failed": "échoué"
+  },
+  "failed": {
+    "generic": "L'installation n'a pas abouti."
+  },
+  "tile": {
+    "review": "Examinez et installez ici.",
+    "needsNewer": "Nécessite une version plus récente de Levelrail"
+  },
+  "providers": {
+    "title": "Fournisseurs plugin",
+    "listLabel": "Fournisseurs cloud en plugin",
+    "badge": "Plugin",
+    "connect": "Connecter",
+    "update": "Mettre à jour",
+    "connected": "Connecté",
+    "notConnected": "Non connecté",
+    "connectFor": "Connecter {{name}}",
+    "installFor": "Installer {{name}}"
+  },
+  "cred": {
+    "title": "Identifiants {{name}}",
+    "description": "Envoyés au serveur et conservés chiffrés. Les valeurs ne sont plus jamais affichées.",
+    "none": "Ce fournisseur ne demande aucun identifiant.",
+    "note": "Les secrets sont masqués et effacés après l'enregistrement.",
+    "save": "Enregistrer et connecter",
+    "saving": "Connexion",
+    "optional": "facultatif",
+    "fillRequired": "Remplissez les champs obligatoires pour enregistrer",
+    "modeLabel": "Type d'identifiants",
+    "recommended": "Recommandé",
+    "modeDocs": "Guide de configuration : {{name}}",
+    "test": "Tester la connexion",
+    "testing": "Test en cours",
+    "cancel": "Annuler",
+    "verified": "Vérifié.",
+    "connectedAs": "Connecté en tant que {{who}}",
+    "connected": "{{name}} connecté",
+    "openHub": "Ouvrir le hub",
+    "fix": {
+      "mainAccount": "Créez un utilisateur RAM et utilisez sa clé, pas celle du compte principal.",
+      "permission": "Accordez à cette clé la permission manquante {{action}} puis testez à nouveau.",
+      "badKey": "Vérifiez l'ID et le secret de la clé, puis testez à nouveau.",
+      "network": "Le fournisseur est injoignable. Vérifiez le réseau du serveur et réessayez."
+    },
+    "hint": {
+      "spaces": "Contient des espaces : collez uniquement la valeur.",
+      "trimmed": "Les espaces au début ou à la fin sont retirés à l'enregistrement.",
+      "looksSecret": "Cela ressemble à un secret, pas à un ID de clé.",
+      "looksId": "Cela ressemble à un ID de clé, pas à un secret."
+    },
+    "retry": "Réessayer",
+    "timeout": "Le test est resté sans réponse. Vérifiez le réseau du serveur et réessayez.",
+    "unknownField": "Ce plugin de fournisseur n'accepte pas ce champ. Mettez le plugin à jour.",
+    "contacting": "Connexion à {{name}}",
+    "stillWaiting": "Toujours en attente de {{name}}. Abandon après {{seconds}} s",
+    "seconds": "{{n}} s",
+    "draft": {
+      "label": "Garder ma saisie si la page se recharge",
+      "off": "Non",
+      "tab": "Jusqu'à la fermeture de l'onglet",
+      "minutes": "{{n}} min",
+      "hours": "Appareil de confiance, {{n}} h",
+      "warning": "Conservé chiffré dans ce navigateur jusqu'à expiration. À utiliser uniquement sur un appareil de confiance.",
+      "restored": "Restauré depuis votre brouillon, expire dans {{n}} min",
+      "clear": "Effacer le brouillon"
+    }
+  },
+  "picker": {
+    "search": "Filtrer les fournisseurs",
+    "none": "Aucun fournisseur trouvé",
+    "billed": "Serveurs facturés",
+    "groups": {
+      "connected": "Connectés",
+      "available": "Disponibles",
+      "installable": "Plugins à installer"
+    },
+    "chips": {
+      "connected": "Connecté",
+      "plugin": "Plugin",
+      "install": "Installer",
+      "needsNewer": "Levelrail plus récent requis"
+    }
+  },
+  "intro": {
+    "label": "Présentation de {{name}}",
+    "docs": "Docs",
+    "console": "Ouvrir la console",
+    "docsFor": "Documentation de {{name}}",
+    "consoleFor": "Ouvrir la console de {{name}}",
+    "scopes": "Le jeton requiert",
+    "summary": {
+      "hetzner": "Serveurs cloud et bare metal européens.",
+      "vultr": "Calcul cloud mondial avec API.",
+      "linode": "Serveurs cloud d'Akamai.",
+      "digitalocean": "Droplets et services cloud gérés.",
+      "aws": "Calcul cloud d'Amazon Web Services.",
+      "azure": "Machines virtuelles du cloud Microsoft.",
+      "gcp": "Serveurs Google Cloud Compute Engine.",
+      "oracle": "Calcul Oracle Cloud Infrastructure.",
+      "custom": "Toute machine que vous gérez vous-même."
+    },
+    "docsLabel": "Documentation {{name}}",
+    "consoleLabel": "Console {{name}}",
+    "newTab": "S'ouvre dans un nouvel onglet"
+  },
+  "hubActions": {
+    "menu": "Actions du fournisseur",
+    "noForm": "Ce fournisseur n'a pas de formulaire d'identifiants.",
+    "rotate": {
+      "menu": "Renouveler les identifiants",
+      "title": "Renouveler les identifiants {{name}}",
+      "subtitle": "Testez les nouvelles clés, puis enregistrez. Les serveurs en marche continuent.",
+      "saved": "Identifiants {{name}} renouvelés"
+    },
+    "update": {
+      "menu": "Mettre à jour les identifiants",
+      "title": "Mettre à jour les identifiants {{name}}",
+      "subtitle": "Testez les nouvelles valeurs, puis enregistrez.",
+      "saved": "Identifiants {{name}} mis à jour"
+    },
+    "disconnect": {
+      "menu": "Déconnecter",
+      "title": "Déconnecter {{name}} ?",
+      "stays": "Reste : les serveurs continuent de tourner et rien n'est supprimé chez le fournisseur.",
+      "stops": "S'arrête : création de serveurs et consultation des prix jusqu'à la reconnexion.",
+      "confirm": "Déconnecter",
+      "pending": "Déconnexion",
+      "done": "{{name}} déconnecté",
+      "fix": "Vérifiez la connexion et les droits, puis réessayez."
+    },
+    "uninstall": {
+      "menu": "Désinstaller le plugin",
+      "title": "Désinstaller le plugin {{name}} ?",
+      "body": "Cela retire le plugin de ce Levelrail.",
+      "stops": "La création de serveurs, les prix et la vérification des identifiants s'arrêtent.",
+      "credential": "L'identifiant enregistré n'est plus utilisable.",
+      "stays": "Les serveurs chez le fournisseur ne sont pas touchés.",
+      "confirm": "Désinstaller",
+      "pending": "Désinstallation",
+      "done": "Plugin {{name}} désinstallé",
+      "fix": "Vérifiez l'accès root, puis réessayez."
+    },
+    "reason": {
+      "notConnected": "Connectez d'abord le fournisseur.",
+      "readOnly": "Votre rôle est en lecture seule.",
+      "inUse": "Des serveurs l'utilisent encore. Libérez-les d'abord."
+    },
+    "palette": {
+      "open": "Ouvrir le hub {{name}}",
+      "rotate": "Renouveler les identifiants {{name}}",
+      "update": "Mettre à jour les identifiants {{name}}",
+      "disconnect": "Déconnecter {{name}}",
+      "uninstall": "Désinstaller le plugin {{name}}",
+      "keywords": "fournisseur cloud identifiants clé jeton"
+    }
+  },
+  "capabilities": {
+    "title": "Autorisations du compte",
+    "summary": "{{enabled}} sur {{total}} actives",
+    "cannotCreate": "Vous pouvez vous connecter, mais Levelrail ne peut pas créer de serveurs avec cette clé.",
+    "needs": "Nécessite",
+    "unlockedBy": "Débloqué par",
+    "recheck": "Revérifier les autorisations",
+    "copy": "Copier {{value}}",
+    "genericLabel": "Autre capacité",
+    "addBlocked": "Cette clé ne peut pas créer de serveurs.",
+    "fix": "Corriger les autorisations",
+    "label": {
+      "servers_create_delete": "Créer et supprimer des serveurs",
+      "account_network_prepare": "Préparer le réseau du compte",
+      "sizes_prices": "Lire les tailles et les prix",
+      "billing_read": "Lire la facturation",
+      "remote_setup": "Configurer les serveurs à distance",
+      "object_storage": "Stockage d'objets"
+    },
+    "state": {
+      "enabled": "Active",
+      "partial": "Partielle",
+      "off": "Désactivée",
+      "unknown": "Non vérifié"
+    }
+  }
+}

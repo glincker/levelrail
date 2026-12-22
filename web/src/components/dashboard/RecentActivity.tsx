@@ -7,7 +7,6 @@ import {
   CirclePauseGlassIcon,
   CircleXGlassIcon,
   HandGlassIcon,
-  LoaderCircleGlassIcon,
   RocketGlassIcon,
   ShieldAlertGlassIcon,
 } from '@thesvg/ui-react'
@@ -22,6 +21,8 @@ import { useFleetDeploys } from '../../queries/fleetTraffic'
 import { BrandTile } from '../BrandLogoBadge'
 import { FLOATING_CARD } from './cardStyle'
 import { useScopeName } from './useScopeName'
+import { LevelrailLoader } from '@/components/ui/levelrail-loader'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const ACTIVITY_APP_CAP = 6
 const ROWS_SHOWN = 6
@@ -40,12 +41,7 @@ const STATUS_VIEW: Record<
   },
   running: {
     tone: 'info',
-    icon: (
-      <LoaderCircleGlassIcon
-        size="1.4em"
-        className="animate-spin motion-reduce:animate-none"
-      />
-    ),
+    icon: <LevelrailLoader size="row" decorative />,
   },
   held: { tone: 'warning', icon: <CirclePauseGlassIcon size="1.4em" /> },
   awaiting_approval: {
@@ -84,10 +80,12 @@ function Row({ row, last }: { row: DeployRow; last: boolean }) {
       >
         <span className="min-w-0 flex-1 basis-40">
           <span className="block truncate text-sm font-medium text-foreground">
+            <ClipReveal text={row.app} />
             {row.app}
           </span>
           {row.detail ? (
             <span className="block truncate font-mono text-xs text-muted-foreground">
+              <ClipReveal text={row.detail} />
               {row.detail}
             </span>
           ) : null}

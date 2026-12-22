@@ -29,6 +29,7 @@ import {
   type GoLivePolicy,
   type GoLiveResult,
 } from '../queries/goLive'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 type BoolKey =
   | 'auto_dns'
@@ -148,9 +149,11 @@ function History() {
       <ul className="divide-y divide-border">
         {runs.data?.map((run) => (
           <li key={run.id} className="flex items-center gap-2 py-1.5 text-xs">
-            <span className="min-w-0 flex-1 truncate font-mono">
-              {run.domain}
-            </span>
+            <TruncatedText
+              as="span"
+              text={run.domain}
+              className="min-w-0 flex-1 truncate font-mono"
+            />
             <span className="hidden text-muted-foreground sm:inline">
               {run.steps
                 .filter((s) => s.state === 'done')

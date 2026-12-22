@@ -52,6 +52,10 @@ func (rt *Router) connectionHub() *connhub.Service {
 	src.Cloud, _ = st.(connhub.CloudReader)
 	src.Webhooks, _ = st.(connhub.WebhookReader)
 	src.Meta, _ = st.(connhub.MetaReader)
+	src.NodeProviders, _ = st.(connhub.NodeProviderReader)
+	src.CloudAccounts, _ = st.(connhub.CloudAccountReader)
+	src.BackupTargets, _ = st.(connhub.BackupTargetReader)
+	src.CloudflareHub, _ = st.(connhub.CloudflareHubReader)
 	if rt.notificationChannels != nil {
 		src.Notify = notifyChannelReader{rt.notificationChannels}
 	}
@@ -85,10 +89,19 @@ func (rt *Router) handleListConnections(w http.ResponseWriter, r *http.Request) 
 		rt.internalError(w, "api: list connections failed", err)
 		return
 	}
-	if list == nil {
-		list = []connhub.Connection{}
+	visible := make([]connhub.Connection, 0, len(list))
+	viewer := rt.newConnectionViewer(r)
+	for _, c := range list {
+		ok, err := viewer.readable(c)
+		if err != nil {
+			rt.internalError(w, "api: list connections: access check failed", err)
+			return
+		}
+		if ok {
+			visible = append(visible, c)
+		}
 	}
-	writeJSON(w, http.StatusOK, connectionListResponse{Connections: list})
+	writeJSON(w, http.StatusOK, connectionListResponse{Connections: visible})
 }
 
 func (rt *Router) handleConnectionCatalog(w http.ResponseWriter, _ *http.Request) {
@@ -103,6 +116,14 @@ func (rt *Router) handleGetConnection(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		rt.internalError(w, "api: get connection failed", err)
+		return
+	}
+	// Same 404 as a missing ref so the endpoint is no existence oracle.
+	if ok, aerr := rt.connectionReadable(r, c); aerr != nil {
+		rt.internalError(w, "api: get connection: access check failed", aerr)
+		return
+	} else if !ok {
+		writeError(w, http.StatusNotFound, "connection not found")
 		return
 	}
 	writeJSON(w, http.StatusOK, c)
@@ -134,6 +155,13 @@ func (rt *Router) handleSetConnectionMeta(w http.ResponseWriter, r *http.Request
 		rt.internalError(w, "api: set connection meta: load connection failed", err)
 		return
 	}
+	if ok, aerr := rt.connectionReadable(r, conn); aerr != nil {
+		rt.internalError(w, "api: set connection meta: access check failed", aerr)
+		return
+	} else if !ok {
+		writeError(w, http.StatusNotFound, "connection not found")
+		return
+	}
 	var req connectionMetaRequest
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<14)).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
@@ -145,6 +173,10 @@ func (rt *Router) handleSetConnectionMeta(w http.ResponseWriter, r *http.Request
 		return
 	}
 	cur.Ref = ref
+	if cur.ScopeType == "" {
+		// No stored row: start from the connection's own scope so an expiry edit cannot widen it to the instance.
+		cur.ScopeType, cur.ScopeID = conn.ScopeType, conn.ScopeID
+	}
 	oldType, oldID := cur.ScopeType, cur.ScopeID
 	if oldType == "" {
 		oldType = store.ConnectionScopeInstance

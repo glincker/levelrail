@@ -18,6 +18,8 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
+import { TruncatedText } from '@/components/ui/TruncatedText'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 export function FileTile({
   icon: Icon,
@@ -54,9 +56,11 @@ export function FileTile({
         className={filled ? 'text-tone-success' : 'text-muted-foreground'}
       />
       <span className="flex min-w-0 flex-1 flex-col leading-tight">
-        <span className="truncate text-xs font-medium text-foreground">
-          {label}
-        </span>
+        <TruncatedText
+          as="span"
+          text={label}
+          className="truncate text-xs font-medium text-foreground"
+        />
         <span
           className={cn(
             'flex items-center gap-1 truncate text-[0.6875rem]',
@@ -72,7 +76,8 @@ export function FileTile({
           ) : optional ? null : (
             <CircleAlertGlassIcon size="1em" aria-hidden="true" />
           )}
-          <span className="truncate" title={fileName}>
+          <span className="truncate">
+            <ClipReveal text={fileName} />
             {filled
               ? (fileName ?? t('upload.tile.pasted'))
               : optional

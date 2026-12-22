@@ -195,7 +195,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Split testing](/split-testing): Send a share of an app's visitors to a branch deploy or a retained release, sticky per visitor, then promote the winner.
 - [Deployments page](/deployments-page): The cross-app Deployments page lists every deploy live, with filters kept in the URL, a details drawer, redeploy and rollback actions, and keyboard shortcuts.
 - [Images](/images): See every container image on a node with its size, layers and deploy lineage, promote images by digest without a rebuild, and check signatures.
-- [Deploy previews](/deploy-previews): Deploy thumbnails in three tiers, from free page metadata to a real screenshot in a short-lived browser container, with costs, cleanup and settings.
+- [Deploy thumbnails (deploy previews)](/deploy-previews): Deploy thumbnails in three tiers, from free page metadata to a real screenshot in a short-lived browser container, with costs, cleanup and settings.
 - [Preview domains](/preview-domains): Give every preview an automatic name under one wildcard certificate by setting a preview domain. Settings, CLI, dashboard and DNS-01 token needs. Experimental.
 - [Framework presets](/frameworks): Deploy Next.js, Go, React/Vite, Spring Boot and many more frameworks with the right port, health path, storage and env hints already filled in.
 - [Deploy a Next.js app](/nextjs): Run a Next.js app on Levelrail with the standalone output, build time variables, the cache volume and health checks, and know the limits of multiple replicas.
@@ -206,7 +206,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Deploy links and badge](/deploy-link): Put a Deploy with button in your README. A visitor enters their own server once and lands on a create-app form with your image, port and env names prefilled.
 - [Deploy timeline](/deploy-timeline): The fleet deploy timeline shows every deploy across your apps as bars on one time axis, with live updates, filters, a hover card and a matching CLI command.
 - [Deploy receipts](/deploy-receipts): A downloadable record of one deploy, with the commit, image digest, who asked, who approved and which gates ran.
-- [Preview environments per pull request](/previews): Per pull request preview environments on your own servers, with their own domain and DNS record, safe data and secret defaults, a TTL and cap, and idle sleep.
+- [Pull request preview defaults and safety](/previews): What a pull request preview gets by default: domain and DNS record, data and secret defaults, password protection, TTL, cap and idle sleep.
 - [Chat-interactive deploy approvals](/chat-deploy-approvals): Approve or deny a protected-environment deploy directly from the Slack or Discord notification, without opening the dashboard.
 - [Supply chain visibility](/supply-chain): A software bill of materials per Dockerfile build, an optional vulnerability scan in a short-lived container and a gate that can block a release. Costs, limits.
 - [Secret scanning](/secret-scanning): Find credentials committed to a repo or stored as plain env variables before a deploy builds, with a per-app off, warn or block policy and an allow-list.
@@ -216,7 +216,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Zero-downtime deploys with Docker: readiness-gated cutover and rollback](/zero-downtime-deploys): How Levelrail ships without downtime: blue-green, rolling or recreate strategies gated on real readiness probes and digest-pinned images.
 - [Rollout control](/rollout-control): Tune rolling deploys with max_surge and max_unavailable, and protect running replicas with a min_available disruption budget.
 - [Staged agent update waves](/agent-update-waves): Update node agents in waves sized by a count or a percent, with a health gate between waves and pause, resume and abort from the CLI or API.
-- [Preview environments](/preview-environments): Run a copy of an app for each pull request with its own URL, caps and optional database, and have it torn down automatically when the pull request closes.
+- [Preview environments: setup and controls](/preview-environments): Run a copy of an app for each pull request with its own URL, caps and optional database, and have it torn down automatically when the pull request closes.
 - [Sandboxes](/sandboxes): A sandbox is a short-lived copy of an environment or a single app, running on a git ref you choose.
 - [Build patches](/build-patches): Two per-app build settings change what gets built from a git checkout without touching the repository: a Dockerfile override and an ordered list of source patches.
 - [Time travel](/time-travel): See what an app looked like at a past moment, what changed between two moments, and put its settings back.
@@ -395,6 +395,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [Cost explorer and budgets](/cost-explorer): Explore cost by app, project, tag, node or kind, see a month end forecast, and set budgets that alert at thresholds or pause and throttle apps.
 - [Resource advisor](/resource-advisor): The resource advisor suggests memory and CPU limits, flags idle apps, memory growth and disk pressure, and sizes database settings from local telemetry.
 - [Spend caps](/spend-caps): Set a monthly egress and cost limit per app, get alerts at 50, 80 and 100 percent, and choose whether the app is throttled or paused when the limit is reached.
+- [Spend budget lock](/spend-budget-lock): Set a monthly limit on the cloud servers Levelrail creates, refuse creates that would pass it, and release the budget held by a failed create.
 - [Cleanup center](/cleanup-center): Keep control plane data bounded with per-data-type retention, a scheduled cleanup with preview mode, floors for security data, and an exportable run history.
 - [Integrations](/integrations): Attach curated third-party tools (PostHog, Sentry, Datadog, and more) to an app, injecting their env vars automatically at deploy time.
 - [Cloud integrations](/cloud-integrations): What works today with AWS, Google Cloud, Azure, Cloudflare, DigitalOcean and Hetzner for nodes, DNS, backups, registries and events, and what is not built.

@@ -21,6 +21,7 @@ import {
 } from '../../queries/templateUpgrade'
 import { TemplateUpgradeConfirm } from '../apps/TemplateUpgradeConfirm'
 import { versionChanges } from './versionChanges'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const RUNS_COLLAPSED = 6
 
@@ -104,10 +105,8 @@ function FleetRow({
         <span className="text-xs text-muted-foreground">
           {item.template_id}
         </span>
-        <span
-          className="min-w-0 truncate font-mono text-xs text-muted-foreground"
-          title={change}
-        >
+        <span className="min-w-0 truncate font-mono text-xs text-muted-foreground">
+          <ClipReveal text={change} />
           {change}
         </span>
       </div>

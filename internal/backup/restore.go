@@ -2,8 +2,11 @@ package backup
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
+	"os"
+	"strconv"
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
@@ -40,7 +43,24 @@ type ContainerRestorer struct {
 const (
 	defaultRestoreReadyTimeout  = 3 * time.Minute
 	defaultRestoreReadyInterval = 2 * time.Second
+	envRestoreReadyTimeout      = "APP_RESTORE_READY_TIMEOUT"
 )
+
+// ErrRestoredServerDown means the server never answered after loading the restored file,
+// so another restore into the same container cannot help.
+var ErrRestoredServerDown = errors.New("the server did not come back after loading the restored data")
+
+func restoreReadyTimeout() time.Duration {
+	if d, err := time.ParseDuration(os.Getenv(envRestoreReadyTimeout)); err == nil && d > 0 {
+		return d
+	}
+	return defaultRestoreReadyTimeout
+}
+
+// PING is refused while a snapshot loads, and key counts read before that are partial.
+func redisReadyCmd(probe, cli string) []string {
+	return []string{"sh", "-c", probe + ` [ "$(` + cli + ` $RTLS PING)" = PONG ] && ! ` + cli + ` $RTLS INFO persistence | grep -q '^loading:1'`}
+}
 
 // readyCmds are TCP-level liveness probes: the official images run a
 // socket-only temporary server during first-boot init, so a socket probe
@@ -51,6 +71,10 @@ var readyCmds = map[string][]string{
 	store.EngineMariaDB:    {"sh", "-c", `exec mariadb-admin ping -h 127.0.0.1 -uroot -p"$MARIADB_ROOT_PASSWORD" --silent`},
 	store.EngineMongoDB:    {"sh", "-c", `exec mongosh --quiet --host 127.0.0.1 --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --eval 'db.adminCommand("ping")'`},
 	store.EngineClickHouse: {"sh", "-c", `exec clickhouse-client --host 127.0.0.1 --user "$CLICKHOUSE_USER" --password "$CLICKHOUSE_PASSWORD" --query "SELECT 1"`},
+	store.EngineRedis:      redisReadyCmd(redisTLSProbe, redisCLIBin),
+	store.EngineValkey:     redisReadyCmd(redisTLSProbe, redisCLIBin),
+	store.EngineKeyDB:      redisReadyCmd(redisTLSProbe, keydbCLIBin),
+	store.EngineDragonfly:  redisReadyCmd(dragonflyTLSProbe, redisCLIBin),
 }
 
 // waitEngineReady blocks until the database accepts TCP connections, so a
@@ -66,7 +90,7 @@ func (r *ContainerRestorer) waitEngineReady(ctx context.Context, engine, contain
 	}
 	timeout, interval := r.ReadyTimeout, r.ReadyInterval
 	if timeout <= 0 {
-		timeout = defaultRestoreReadyTimeout
+		timeout = restoreReadyTimeout()
 	}
 	if interval <= 0 {
 		interval = defaultRestoreReadyInterval
@@ -115,13 +139,13 @@ func (r *ContainerRestorer) Restore(ctx context.Context, engine, containerName s
 		}
 		return nil
 	case store.EngineRedis:
-		return r.restoreRedisLike(ctx, containerName, dump, redisCLIBin, redisDisableAutoSaveCmd)
+		return r.restoreRedisLike(ctx, engine, containerName, dump, redisInstallCmd)
 	case store.EngineKeyDB:
-		return r.restoreRedisLike(ctx, containerName, dump, keydbCLIBin, keydbDisableAutoSaveCmd)
+		return r.restoreRedisLike(ctx, engine, containerName, dump, keydbInstallCmd)
 	case store.EngineValkey:
-		return r.restoreRedisLike(ctx, containerName, dump, redisCLIBin, redisDisableAutoSaveCmd)
+		return r.restoreRedisLike(ctx, engine, containerName, dump, redisInstallCmd)
 	case store.EngineDragonfly:
-		return r.restoreRedisLike(ctx, containerName, dump, redisCLIBin, dragonflyDisableAutoSaveCmd)
+		return r.restoreRedisLike(ctx, engine, containerName, dump, dragonflyInstallCmd)
 	case store.EngineNATS:
 		return r.restoreNATS(ctx, containerName, dump)
 	}
@@ -178,48 +202,90 @@ const (
 	keydbCLIBin = "keydb-cli"
 )
 
-// redisDisableAutoSaveCmd/keydbDisableAutoSaveCmd clear save points so the
-// SIGTERM shutdown snapshot doesn't overwrite the restored RDB file a
-// moment before the process exits.
+// redisStagedDump holds the incoming snapshot until it is verified, so a bad one
+// never replaces the file the server starts from.
+const redisStagedDump = "/data/dump.rdb.restore"
+
+// redisTrimMarker drops the end marker that older piped backups carry: 40 hex
+// characters after the RDB footer (0xFF and an 8 byte checksum).
+const redisTrimMarker = `s=$(wc -c < "$f" | tr -d ' '); ` +
+	`if [ "$s" -gt 49 ] && tail -c 40 "$f" | grep -qx '[0-9a-f]\{40\}' && [ "$(tail -c 49 "$f" | head -c 1 | od -An -tx1 | tr -d ' ')" = ff ]; ` +
+	`then head -c $((s - 40)) "$f" > "$f.trim" && mv -f "$f.trim" "$f" || fail "could not trim the end marker"; fi; `
+
+// redisVerifyCmd checks the staged file against the bytes sent ($1) and, where the
+// image ships a checker, that this server version can read it.
+var redisVerifyCmd = `f=` + redisStagedDump + `; fail() { echo "$1" >&2; rm -f "$f"; exit 1; }; ` +
+	`got=$(wc -c < "$f" | tr -d ' '); [ "$got" = "$1" ] || fail "snapshot is cut off: $got of $1 bytes arrived"; ` +
+	redisTrimMarker +
+	`c=$(command -v redis-check-rdb || command -v valkey-check-rdb || command -v keydb-check-rdb || true); ` +
+	`[ -z "$c" ] || out=$("$c" "$f" 2>&1) || fail "this server cannot read the snapshot: $(printf '%s' "$out" | tail -n 8)"`
+
+// redisInstall clears save points before the swap so the shutdown snapshot cannot
+// overwrite it. A server on an append only file would ignore the snapshot, so it refuses.
+func redisInstall(probe, cli, disable string) []string {
+	return []string{"sh", "-c", probe + ` if ` + cli + ` $RTLS CONFIG GET appendonly | grep -q '^yes'; then ` +
+		`echo "this server starts from its append only file, so a snapshot would not be loaded" >&2; exit 1; fi; ` +
+		cli + ` $RTLS CONFIG SET ` + disable + ` && mv -f ` + redisStagedDump + ` /data/dump.rdb`}
+}
+
 var (
-	redisDisableAutoSaveCmd = []string{"sh", "-c", redisTLSProbe + ` exec redis-cli $RTLS CONFIG SET save ""`}
-	keydbDisableAutoSaveCmd = []string{"sh", "-c", redisTLSProbe + ` exec keydb-cli $RTLS CONFIG SET save ""`}
+	redisInstallCmd = redisInstall(redisTLSProbe, redisCLIBin, `save ""`)
+	keydbInstallCmd = redisInstall(redisTLSProbe, keydbCLIBin, `save ""`)
+	// Dragonfly's shutdown snapshot is gated by dbfilename rather than a save point.
+	dragonflyInstallCmd = redisInstall(dragonflyTLSProbe, redisCLIBin, `dbfilename ""`)
 )
 
-// dragonflyDisableAutoSaveCmd suppresses Dragonfly's shutdown snapshot,
-// which is gated by dbfilename rather than a Redis-style save point.
-var dragonflyDisableAutoSaveCmd = []string{"sh", "-c", dragonflyTLSProbe + ` exec redis-cli $RTLS CONFIG SET dbfilename ""`}
+type sentReader struct {
+	src io.Reader
+	n   int64
+}
 
-// restoreRedisLike loads an RDB snapshot the only way Redis-protocol
-// engines actually support one: write it to /data/dump.rdb while the
-// container is still running, then stop and start the container so it
-// loads the file during its own startup sequence.
-func (r *ContainerRestorer) restoreRedisLike(ctx context.Context, containerName string, dump io.Reader, cliBin string, disableAutoSaveCmd []string) error {
+func (c *sentReader) Read(p []byte) (int, error) {
+	n, err := c.src.Read(p)
+	c.n += int64(n)
+	return n, err
+}
+
+// restoreRedisLike stages an RDB snapshot, verifies it, then restarts the server
+// so it loads the file during its own startup, and waits until it has.
+func (r *ContainerRestorer) restoreRedisLike(ctx context.Context, engine, containerName string, dump *guardedReader, installCmd []string) error {
+	wrap := func(step string, err error) error {
+		return fmt.Errorf("backup: restore %s container %q: %s: %w", engine, containerName, step, err)
+	}
 	// Refused before the dump is touched: a copy that may not start must not be stopped.
 	if err := r.checkStartAllowed(ctx, containerName); err != nil {
-		return fmt.Errorf("backup: restore %s container %q: %w", cliBin, containerName, err)
+		return wrap("start check", err)
 	}
-	if err := r.drainExec(ctx, containerName, disableAutoSaveCmd); err != nil {
-		return fmt.Errorf("backup: restore %s container %q: disable auto-save: %w", cliBin, containerName, err)
+	if err := r.waitEngineReady(ctx, engine, containerName); err != nil {
+		return wrap("wait for server", err)
 	}
-
-	rc, err := r.Runtime.ExecWithInput(ctx, containerName, redisRestoreWriteCmd, dump)
+	sent := &sentReader{src: dump}
+	rc, err := r.Runtime.ExecWithInput(ctx, containerName, redisRestoreWriteCmd, sent)
 	if err != nil {
-		return fmt.Errorf("backup: restore %s container %q: write dump.rdb: %w", cliBin, containerName, err)
+		return wrap("write snapshot", err)
 	}
-	writeErr := func() error {
-		defer func() { _ = rc.Close() }()
-		_, err := io.Copy(io.Discard, rc)
+	_, err = io.Copy(io.Discard, rc)
+	_ = rc.Close()
+	if err == nil {
+		err = dump.err // never restart the server onto a cut off snapshot
+	}
+	if err != nil {
+		return wrap("write snapshot", err)
+	}
+	verify := []string{"sh", "-c", redisVerifyCmd, "sh", strconv.FormatInt(sent.n, 10)}
+	if err := r.drainExec(ctx, containerName, verify); err != nil {
+		return wrap("verify snapshot", err)
+	}
+	if err := r.drainExec(ctx, containerName, installCmd); err != nil {
+		return wrap("install snapshot", err)
+	}
+	if err := r.restartForRestore(ctx, engine, containerName); err != nil {
 		return err
-	}()
-	if g, ok := dump.(*guardedReader); ok && writeErr == nil {
-		writeErr = g.err // never restart the server onto a cut off snapshot
 	}
-	if writeErr != nil {
-		return fmt.Errorf("backup: restore %s container %q: write dump.rdb: %w", cliBin, containerName, writeErr)
+	if err := r.waitEngineReady(ctx, engine, containerName); err != nil {
+		return wrap("after restart", errors.Join(ErrRestoredServerDown, err))
 	}
-
-	return r.restartForRestore(ctx, cliBin, containerName)
+	return nil
 }
 
 // restartForRestore stops and starts a database so it loads the restored files.
@@ -276,7 +342,7 @@ func (r *ContainerRestorer) restoreNATS(ctx context.Context, containerName strin
 // redisRestoreWriteCmd streams ExecWithInput's stdin straight onto disk
 // as the RDB file loaded at the next startup. Engine-agnostic: a plain
 // shell redirect, no CLI binary involved.
-var redisRestoreWriteCmd = []string{"sh", "-c", "cat > /data/dump.rdb"}
+var redisRestoreWriteCmd = []string{"sh", "-c", "cat > " + redisStagedDump}
 
 // drainExec runs cmd via Exec and discards its output, surfacing only
 // whether it failed.

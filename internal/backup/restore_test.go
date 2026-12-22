@@ -96,7 +96,7 @@ func TestContainerRestorer_Restore_Redis(t *testing.T) {
 	if rt.gotInputContainer != "db-cache" {
 		t.Errorf("ExecWithInput container = %q, want %q", rt.gotInputContainer, "db-cache")
 	}
-	wantCmd := []string{"sh", "-c", "cat > /data/dump.rdb"}
+	wantCmd := []string{"sh", "-c", "cat > /data/dump.rdb.restore"}
 	if !reflect.DeepEqual(rt.gotInputCmd, wantCmd) {
 		t.Errorf("ExecWithInput cmd = %v, want %v", rt.gotInputCmd, wantCmd)
 	}
@@ -109,13 +109,13 @@ func TestContainerRestorer_Restore_Redis(t *testing.T) {
 	if rt.gotStartID != "container-id-123" {
 		t.Errorf("Start id = %q, want %q", rt.gotStartID, "container-id-123")
 	}
-	wantOrder := []string{"Exec", "ExecWithInput", "InspectByName", "Stop", "Start"}
+	wantOrder := []string{"Exec", "ExecWithInput", "Exec", "Exec", "InspectByName", "Stop", "Start", "Exec"}
 	if !reflect.DeepEqual(rt.callOrder, wantOrder) {
 		t.Errorf("call order = %v, want %v", rt.callOrder, wantOrder)
 	}
-	wantDisableSaveCmd := redisDisableAutoSaveCmd
-	if !reflect.DeepEqual(rt.gotCmd, wantDisableSaveCmd) {
-		t.Errorf("Exec cmd = %v, want %v", rt.gotCmd, wantDisableSaveCmd)
+	wantInstallCmd := redisInstallCmd
+	if !reflect.DeepEqual(rt.cmds[2], wantInstallCmd) {
+		t.Errorf("Exec cmd = %v, want %v", rt.cmds[2], wantInstallCmd)
 	}
 }
 
@@ -155,15 +155,15 @@ func TestContainerRestorer_Restore_KeyDB(t *testing.T) {
 		t.Fatalf("Restore() error = %v", err)
 	}
 
-	wantCmd := []string{"sh", "-c", "cat > /data/dump.rdb"}
+	wantCmd := []string{"sh", "-c", "cat > /data/dump.rdb.restore"}
 	if !reflect.DeepEqual(rt.gotInputCmd, wantCmd) {
 		t.Errorf("ExecWithInput cmd = %v, want %v", rt.gotInputCmd, wantCmd)
 	}
-	wantDisableSaveCmd := keydbDisableAutoSaveCmd
-	if !reflect.DeepEqual(rt.gotCmd, wantDisableSaveCmd) {
-		t.Errorf("Exec cmd = %v, want %v", rt.gotCmd, wantDisableSaveCmd)
+	wantInstallCmd := keydbInstallCmd
+	if !reflect.DeepEqual(rt.cmds[2], wantInstallCmd) {
+		t.Errorf("Exec cmd = %v, want %v", rt.cmds[2], wantInstallCmd)
 	}
-	wantOrder := []string{"Exec", "ExecWithInput", "InspectByName", "Stop", "Start"}
+	wantOrder := []string{"Exec", "ExecWithInput", "Exec", "Exec", "InspectByName", "Stop", "Start", "Exec"}
 	if !reflect.DeepEqual(rt.callOrder, wantOrder) {
 		t.Errorf("call order = %v, want %v", rt.callOrder, wantOrder)
 	}
@@ -177,7 +177,7 @@ func TestContainerRestorer_Restore_KeyDB(t *testing.T) {
 // file with the live pre-restore state on the way down).
 func TestContainerRestorer_Restore_Redis_DisableSaveError(t *testing.T) {
 	wantErr := errors.New("exec: command exited 1")
-	rt := &fakeExecRuntime{err: wantErr, inspectState: &docker.ContainerState{ID: "container-id-123"}}
+	rt := &fakeExecRuntime{errOn: "CONFIG SET", cmdErr: wantErr, inspectState: &docker.ContainerState{ID: "container-id-123"}}
 	r := &ContainerRestorer{Runtime: rt, ReadyTimeout: time.Millisecond, ReadyInterval: time.Millisecond}
 
 	err := r.Restore(context.Background(), store.EngineRedis, "db-cache", strings.NewReader("x"))
@@ -187,8 +187,8 @@ func TestContainerRestorer_Restore_Redis_DisableSaveError(t *testing.T) {
 	if !errors.Is(err, wantErr) {
 		t.Errorf("Restore() error = %v, want it to wrap %v", err, wantErr)
 	}
-	if !reflect.DeepEqual(rt.callOrder, []string{"Exec"}) {
-		t.Errorf("call order = %v, want only Exec, ExecWithInput/Stop/Start must not run", rt.callOrder)
+	if !reflect.DeepEqual(rt.callOrder, []string{"Exec", "ExecWithInput", "Exec", "Exec"}) {
+		t.Errorf("call order = %v, Stop/Start must not run", rt.callOrder)
 	}
 }
 
@@ -221,7 +221,7 @@ func TestContainerRestorer_Restore_Redis_InspectError(t *testing.T) {
 	if !errors.Is(err, wantErr) {
 		t.Errorf("Restore() error = %v, want it to wrap %v", err, wantErr)
 	}
-	if !reflect.DeepEqual(rt.callOrder, []string{"Exec", "ExecWithInput", "InspectByName"}) {
+	if !reflect.DeepEqual(rt.callOrder, []string{"Exec", "ExecWithInput", "Exec", "Exec", "InspectByName"}) {
 		t.Errorf("call order = %v, want Exec, ExecWithInput, InspectByName only, Stop/Start must not run", rt.callOrder)
 	}
 }
@@ -234,7 +234,7 @@ func TestContainerRestorer_Restore_Redis_NotFound(t *testing.T) {
 	if err == nil {
 		t.Fatal("Restore() error = nil, want an error when the restore target container doesn't exist")
 	}
-	if !reflect.DeepEqual(rt.callOrder, []string{"Exec", "ExecWithInput", "InspectByName"}) {
+	if !reflect.DeepEqual(rt.callOrder, []string{"Exec", "ExecWithInput", "Exec", "Exec", "InspectByName"}) {
 		t.Errorf("call order = %v, want Exec, ExecWithInput, InspectByName only, Stop/Start must not run", rt.callOrder)
 	}
 }
@@ -251,7 +251,7 @@ func TestContainerRestorer_Restore_Redis_StopError(t *testing.T) {
 	if !errors.Is(err, wantErr) {
 		t.Errorf("Restore() error = %v, want it to wrap %v", err, wantErr)
 	}
-	wantOrder := []string{"Exec", "ExecWithInput", "InspectByName", "Stop"}
+	wantOrder := []string{"Exec", "ExecWithInput", "Exec", "Exec", "InspectByName", "Stop"}
 	if !reflect.DeepEqual(rt.callOrder, wantOrder) {
 		t.Errorf("call order = %v, want %v, Start must not run after a failed Stop", rt.callOrder, wantOrder)
 	}
@@ -269,7 +269,7 @@ func TestContainerRestorer_Restore_Redis_StartError(t *testing.T) {
 	if !errors.Is(err, wantErr) {
 		t.Errorf("Restore() error = %v, want it to wrap %v", err, wantErr)
 	}
-	wantOrder := []string{"Exec", "ExecWithInput", "InspectByName", "Stop", "Start"}
+	wantOrder := []string{"Exec", "ExecWithInput", "Exec", "Exec", "InspectByName", "Stop", "Start"}
 	if !reflect.DeepEqual(rt.callOrder, wantOrder) {
 		t.Errorf("call order = %v, want %v", rt.callOrder, wantOrder)
 	}
@@ -290,18 +290,18 @@ func TestContainerRestorer_Restore_Dragonfly(t *testing.T) {
 		t.Fatalf("Restore() error = %v", err)
 	}
 
-	wantCmd := []string{"sh", "-c", "cat > /data/dump.rdb"}
+	wantCmd := []string{"sh", "-c", "cat > /data/dump.rdb.restore"}
 	if !reflect.DeepEqual(rt.gotInputCmd, wantCmd) {
 		t.Errorf("ExecWithInput cmd = %v, want %v", rt.gotInputCmd, wantCmd)
 	}
 	if rt.gotStdin != dump {
 		t.Errorf("stdin = %q, want %q", rt.gotStdin, dump)
 	}
-	wantDisableSaveCmd := dragonflyDisableAutoSaveCmd
-	if !reflect.DeepEqual(rt.gotCmd, wantDisableSaveCmd) {
-		t.Errorf("Exec cmd = %v, want %v", rt.gotCmd, wantDisableSaveCmd)
+	wantInstallCmd := dragonflyInstallCmd
+	if !reflect.DeepEqual(rt.cmds[2], wantInstallCmd) {
+		t.Errorf("Exec cmd = %v, want %v", rt.cmds[2], wantInstallCmd)
 	}
-	wantOrder := []string{"Exec", "ExecWithInput", "InspectByName", "Stop", "Start"}
+	wantOrder := []string{"Exec", "ExecWithInput", "Exec", "Exec", "InspectByName", "Stop", "Start", "Exec"}
 	if !reflect.DeepEqual(rt.callOrder, wantOrder) {
 		t.Errorf("call order = %v, want %v", rt.callOrder, wantOrder)
 	}
@@ -466,5 +466,22 @@ func TestContainerRestorer_Restore_CutOffDumpFails(t *testing.T) {
 				t.Error("server was restarted onto a cut off snapshot")
 			}
 		})
+	}
+}
+
+func TestContainerRestorer_Restore_Redis_BadSnapshotAndDeadServer(t *testing.T) {
+	wantErr := errors.New("exec: command exited 1")
+	for _, tt := range []struct {
+		errOn   string
+		after   int
+		stopped bool
+		dead    bool
+	}{{errOn: "check-rdb"}, {errOn: "PING", after: 1, stopped: true, dead: true}} {
+		rt := &fakeExecRuntime{errOn: tt.errOn, errAfter: tt.after, cmdErr: wantErr, inspectState: &docker.ContainerState{ID: "id"}}
+		r := &ContainerRestorer{Runtime: rt, ReadyTimeout: time.Millisecond, ReadyInterval: time.Millisecond}
+		err := r.Restore(context.Background(), store.EngineRedis, "db-cache", strings.NewReader("x"))
+		if !errors.Is(err, wantErr) || errors.Is(err, ErrRestoredServerDown) != tt.dead || (rt.gotStopID != "") != tt.stopped {
+			t.Errorf("%s: err = %v, stopped %q", tt.errOn, err, rt.gotStopID)
+		}
 	}
 }

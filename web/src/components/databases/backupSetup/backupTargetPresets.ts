@@ -109,6 +109,7 @@ export function buildTargetRequest(
   preset: Preset,
   name: string,
   v: PresetValues,
+  useConnection = '',
 ): CreateBackupTargetRequest | null {
   if (name.trim() === '') return null
   if (preset.id === 'local') {
@@ -121,14 +122,16 @@ export function buildTargetRequest(
       secret_access_key: '',
     }
   }
-  if (v.accessKey.trim() === '' || v.secret === '' || v.bucket.trim() === '') {
+  if (!useConnection && (v.accessKey.trim() === '' || v.secret === '')) {
     return null
   }
+  if (v.bucket.trim() === '') return null
   const base = {
     name: name.trim(),
     bucket: v.bucket.trim(),
-    access_key_id: v.accessKey.trim(),
-    secret_access_key: v.secret,
+    access_key_id: useConnection ? '' : v.accessKey.trim(),
+    secret_access_key: useConnection ? '' : v.secret,
+    ...(useConnection ? { use_connection: useConnection } : {}),
   }
   if (preset.id === 'aws') {
     return v.region ? { ...base, provider: 'aws', region: v.region } : null

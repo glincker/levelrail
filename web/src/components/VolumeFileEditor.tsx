@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { useUploadVolumeFile, useVolumeFileText } from '../queries/volumeFiles'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export function VolumeFileEditor({
   appName,
@@ -29,9 +30,11 @@ export function VolumeFileEditor({
 
   return (
     <div className="space-y-2 rounded-lg border p-3">
-      <p className="truncate font-mono text-xs text-muted-foreground">
-        {t('volumeFiles.editing', { path })}
-      </p>
+      <TruncatedText
+        as="p"
+        text={t('volumeFiles.editing', { path })}
+        className="truncate font-mono text-xs text-muted-foreground"
+      />
       {failure ? (
         <p role="alert" className="text-sm text-destructive">
           {failure.message}

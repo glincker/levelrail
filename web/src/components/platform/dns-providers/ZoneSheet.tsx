@@ -20,6 +20,7 @@ import { RecordDeleteDialog } from './RecordDeleteDialog'
 import { ZoneDelegationBanner } from './ZoneDelegationBanner'
 import { ZoneRecords } from './ZoneRecords'
 import { hostKey } from './providers'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 type Modal =
   | { kind: 'none' }
@@ -92,7 +93,11 @@ function NameServers({ zone }: { zone: DnsZone }) {
                 key={ns}
                 className="flex items-center justify-between gap-2 px-3 py-1.5"
               >
-                <span className="truncate font-mono text-sm">{ns}</span>
+                <TruncatedText
+                  as="span"
+                  text={ns}
+                  className="truncate font-mono text-sm"
+                />
                 <Button
                   size="sm"
                   variant="ghost"
@@ -131,7 +136,11 @@ function UsedBy({ zone }: { zone: DnsZone }) {
     <ul className="divide-y divide-border rounded-md border border-border text-sm">
       {rows.map((d) => (
         <li key={d.domain} className="flex justify-between gap-2 px-3 py-2">
-          <span className="truncate font-mono">{d.domain}</span>
+          <TruncatedText
+            as="span"
+            text={d.domain}
+            className="truncate font-mono"
+          />
           {d.managed_by_stack ? (
             <span className="text-muted-foreground">
               {t('zone.usedStack', { stack: d.managed_by_stack })}

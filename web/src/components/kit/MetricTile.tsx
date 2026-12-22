@@ -14,6 +14,7 @@ import { SkeletonTile } from './Skeleton'
 import { Sparkline } from './Sparkline'
 import { deltaTone, type MetricDelta } from './metricDelta'
 import { TONE, type Tone } from './tone'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 export interface MetricTileProps {
   label: string
@@ -76,7 +77,7 @@ export function MetricTile({
     <>
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
         {icon && <span className="[&_svg]:size-5">{icon}</span>}
-        <span className="truncate">{label}</span>
+        <TruncatedText as="span" text={label} className="truncate" />
       </div>
       <div className="flex items-baseline gap-1.5">
         <Display as="span" size="page" className="tabular-nums">

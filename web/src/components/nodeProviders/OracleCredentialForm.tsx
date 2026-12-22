@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ModalFooter } from '@/components/ui/modal-shell'
 import {
   ChevronRightGlassIcon,
   CircleCheckGlassIcon,
@@ -12,6 +13,8 @@ import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { toast } from '@/components/ui/toast'
+import { isBorrowedKeyConflict } from '@/lib/apiError'
+import { ForceDisconnectDialog } from './ForceDisconnectDialog'
 import {
   Collapsible,
   CollapsiblePanel,
@@ -222,20 +225,29 @@ export function OracleCredentialForm({
       ? connect.error.message
       : test.isError
         ? test.error.message
-        : disconnect.isError
+        : disconnect.isError && !isBorrowedKeyConflict(disconnect.error)
           ? disconnect.error.message
           : null
 
+  function afterDisconnect() {
+    toast.add({
+      title: t('nodeOracle:form.disconnected', { provider: label }),
+      type: 'success',
+    })
+    onSaved()
+  }
+
+  const formId = 'oracle-credential-form'
   const modeToggle = (
     <div
       role="group"
       aria-label={t('nodeOracle:session.modeLabel')}
-      className="flex flex-wrap gap-2"
+      className="inline-flex w-fit gap-0.5 rounded-lg bg-foreground/6 p-0.5"
     >
       <Button
         type="button"
         size="sm"
-        variant={mode === 'api_key' ? 'default' : 'outline'}
+        variant={mode === 'api_key' ? 'default' : 'ghost'}
         aria-pressed={mode === 'api_key'}
         onClick={() => setMode('api_key')}
       >
@@ -244,7 +256,7 @@ export function OracleCredentialForm({
       <Button
         type="button"
         size="sm"
-        variant={mode === 'session' ? 'default' : 'outline'}
+        variant={mode === 'session' ? 'default' : 'ghost'}
         aria-pressed={mode === 'session'}
         onClick={() => setMode('session')}
       >
@@ -263,16 +275,34 @@ export function OracleCredentialForm({
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3" autoComplete="off">
+    <form
+      id={formId}
+      onSubmit={submit}
+      className="space-y-3"
+      autoComplete="off"
+    >
       {modeToggle}
-      <ol className="list-inside list-decimal space-y-0.5 rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground">
-        <li className="font-medium text-foreground">
+      <section
+        aria-label={t('nodeOracle:form.howTitle')}
+        className="rounded-lg border border-foreground/10 bg-foreground/4 p-3"
+      >
+        <p className="mb-2 text-xs font-medium text-foreground">
           {t('nodeOracle:form.howTitle')}
-        </li>
-        <li>{t('nodeOracle:form.how1')}</li>
-        <li>{t('nodeOracle:form.how2')}</li>
-        <li>{t('nodeOracle:form.how3')}</li>
-      </ol>
+        </p>
+        <ol className="grid gap-2 text-xs text-muted-foreground md:grid-cols-3">
+          {(['how1', 'how2', 'how3'] as const).map((k, i) => (
+            <li key={k} className="flex min-w-0 items-start gap-2">
+              <span
+                aria-hidden="true"
+                className="grid size-5 shrink-0 place-items-center rounded-full bg-(--glinr-accent-soft) text-xs font-semibold text-(--glinr-accent-fg)"
+              >
+                {i + 1}
+              </span>
+              <span className="min-w-0">{t(`nodeOracle:form.${k}`)}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
       <div className="grid gap-3 md:grid-cols-2">
         <Field>
           <div className="flex items-center justify-between gap-2">
@@ -303,7 +333,7 @@ export function OracleCredentialForm({
             rows={5}
             spellCheck={false}
             placeholder={CONFIG_PLACEHOLDER}
-            className="font-mono text-xs"
+            className="min-h-32 font-mono text-xs break-all"
           />
           {!showFields && configText.trim() === '' ? (
             <FieldDescription>
@@ -347,7 +377,7 @@ export function OracleCredentialForm({
                 ? t('nodeOracle:form.keyStored')
                 : '-----BEGIN PRIVATE KEY-----'
             }
-            className="font-mono text-xs"
+            className="min-h-32 font-mono text-xs break-all"
           />
           <FieldDescription>
             {errs.key
@@ -558,9 +588,10 @@ export function OracleCredentialForm({
         </p>
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-2">
+      <ModalFooter>
         <Button
           type="submit"
+          form={formId}
           disabled={!canSubmit || connect.isPending || createAccount.isPending}
         >
           {connect.isPending || createAccount.isPending
@@ -604,17 +635,10 @@ export function OracleCredentialForm({
                 setConfirmDisconnect(true)
                 return
               }
-              disconnect.mutate('oracle', {
-                onSuccess: () => {
-                  toast.add({
-                    title: t('nodeOracle:form.disconnected', {
-                      provider: label,
-                    }),
-                    type: 'success',
-                  })
-                  onSaved()
-                },
-              })
+              disconnect.mutate(
+                { provider: 'oracle' },
+                { onSuccess: afterDisconnect },
+              )
             }}
           >
             {confirmDisconnect
@@ -622,7 +646,14 @@ export function OracleCredentialForm({
               : t('nodeOracle:form.disconnect')}
           </Button>
         ) : null}
-      </div>
+      </ModalFooter>
+      <ForceDisconnectDialog
+        disconnect={disconnect}
+        provider="oracle"
+        label={label}
+        onClose={() => setConfirmDisconnect(false)}
+        onDone={afterDisconnect}
+      />
     </form>
   )
 }

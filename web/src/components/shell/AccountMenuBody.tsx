@@ -34,6 +34,7 @@ import { useCanShowGuideBubble } from '../../lib/getStartedBubble'
 import { InstallAppRow } from './InstallAppRow'
 import { useAttentionSummary } from './useAttentionSummary'
 import type { ReactNode } from 'react'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const THEMES: { value: Theme; icon: UiIcon }[] = [
   { value: 'system', icon: MonitorGlassIcon },
@@ -95,16 +96,18 @@ function StatusRow() {
           ok ? 'bg-tone-info-solid' : 'bg-tone-danger-solid',
         )}
       />
-      <span
+      <TruncatedText
+        as="span"
+        text={
+          ok
+            ? t('shell.accountMenu.allNormal')
+            : t('shell.accountMenu.issues', { count })
+        }
         className={cn(
           'min-w-0 flex-1 truncate',
           ok ? 'text-muted-foreground' : 'text-tone-danger',
         )}
-      >
-        {ok
-          ? t('shell.accountMenu.allNormal')
-          : t('shell.accountMenu.issues', { count })}
-      </span>
+      />
       <ChevronRightGlassIcon aria-hidden="true" className="!size-4" />
     </DropdownMenuLinkItem>
   )
@@ -153,13 +156,19 @@ export default function AccountMenuBody({
         {avatar}
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="flex min-w-0 items-center gap-2">
-            <span className="truncate text-sm font-semibold">{name}</span>
+            <TruncatedText
+              as="span"
+              text={name}
+              className="truncate text-sm font-semibold"
+            />
             {role ? <TeamRoleBadge role={role} /> : null}
           </span>
           {email ? (
-            <span className="truncate text-xs text-muted-foreground">
-              {email}
-            </span>
+            <TruncatedText
+              as="span"
+              text={email}
+              className="truncate text-xs text-muted-foreground"
+            />
           ) : null}
         </span>
         <Link

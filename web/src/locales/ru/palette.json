@@ -235,7 +235,8 @@
       "nav-hubs-cloudflare-activity": "Открывает эту вкладку хаба Cloudflare.",
       "nav-hubs-cloudflare-registrar": "Открывает эту вкладку хаба Cloudflare.",
       "settings-trusted-cas": "Управляйте корневыми сертификатами ЦС, которым доверяет этот сервер.",
-      "settings-own-certificates": "Загрузите свои wildcard-сертификаты или сертификаты внутреннего CA."
+      "settings-own-certificates": "Загрузите свои wildcard-сертификаты или сертификаты внутреннего CA.",
+      "action-account-recovery": "Проверьте и исправьте способы вернуться, если вы потеряете доступ."
     },
     "logs": "Логи",
     "deploys": "Деплои",
@@ -402,5 +403,20 @@
     "copyUrl": "Скопировать URL {{name}}",
     "classic": "Открыть {{name}} в Classic",
     "copied": "URL скопирован."
+  },
+  "cloud": {
+    "keywords": "облако провайдер cloud hetzner digitalocean vultr linode aws oracle alibaba tencent",
+    "connect": "Подключить облачного провайдера",
+    "addServer": "Добавить сервер",
+    "addServerKeywords": "новый узел создать vps",
+    "budget": "Бюджет расходов",
+    "budgetKeywords": "стоимость лимит деньги расходы",
+    "installPlugin": "Установить плагин",
+    "pluginKeywords": "маркетплейс расширение добавить",
+    "pluginLocked": "Включите Плагины в бета-функциях",
+    "builtin": "Облачный провайдер",
+    "installed": "Плагин облачного провайдера, установлен",
+    "installable": "Плагин облачного провайдера, установить из маркетплейса",
+    "providerKeywords": "облако провайдер cloud сервер vps"
   }
 }

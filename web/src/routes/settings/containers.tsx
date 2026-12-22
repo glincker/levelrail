@@ -32,6 +32,7 @@ import { ContainerFilesSheet } from '../../components/containerManager/Container
 import { ManagedContainerActions } from '../../components/containerManager/ManagedContainerActions'
 import { appFromContainer } from '../../components/containerManager/appFromContainer'
 import { useAppListOptional } from '../../queries/apps'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Web equivalent of "levelrail-cli containers": GET
 // /api/v1/system/containers, every container Docker knows about on this
@@ -57,10 +58,8 @@ const COLUMNS: ResponsiveColumn<ContainerResource>[] = [
     header: 'Name',
     primary: true,
     cell: (c) => (
-      <span
-        className="block truncate font-medium text-foreground"
-        title={c.name}
-      >
+      <span className="block truncate font-medium text-foreground">
+        <ClipReveal text={c.name} />
         {c.name}
       </span>
     ),
@@ -96,10 +95,8 @@ const COLUMNS: ResponsiveColumn<ContainerResource>[] = [
     header: 'Image',
     priority: 2,
     cell: (c) => (
-      <span
-        className="block truncate font-mono text-muted-foreground"
-        title={c.image}
-      >
+      <span className="block truncate font-mono text-muted-foreground">
+        <ClipReveal text={c.image} />
         {c.image}
       </span>
     ),
@@ -109,10 +106,8 @@ const COLUMNS: ResponsiveColumn<ContainerResource>[] = [
     header: 'Ports',
     priority: 3,
     cell: (c) => (
-      <span
-        className="block truncate font-mono text-muted-foreground"
-        title={formatPorts(c.ports)}
-      >
+      <span className="block truncate font-mono text-muted-foreground">
+        <ClipReveal text={formatPorts(c.ports)} />
         {formatPorts(c.ports)}
       </span>
     ),

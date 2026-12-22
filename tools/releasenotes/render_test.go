@@ -166,3 +166,18 @@ func TestSameStream(t *testing.T) {
 		t.Fatal("stream grouping wrong")
 	}
 }
+
+func TestRenderKeepsUpgradeMetadata(t *testing.T) {
+	var a Change
+	a.ApplyPR("x\n<!-- levelrail-upgrade: {\"breaking\":[{\"id\":\"a\",\"summary\":\"one\",\"ack\":false}]} -->", "", nil)
+	b := Change{Upgrade: []UpgradeEntry{{ID: "b", Summary: "two"}}}
+	out := Render(Release{Tag: "v2.0.0", Changes: []Change{a, b}})
+	for _, want := range []string{
+		`<!-- levelrail-upgrade: {"breaking":[{"id":"a","summary":"one","ack":false},{"id":"b","summary":"two"}]} -->`,
+		"## Upgrade notes", "- one\n- two",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %q in:\n%s", want, out)
+		}
+	}
+}

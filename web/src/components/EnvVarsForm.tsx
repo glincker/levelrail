@@ -32,6 +32,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const envSchema = z
   .object({
@@ -353,9 +354,11 @@ export function EnvVarsForm({
                     className="flex flex-wrap items-center gap-2 text-sm"
                   >
                     <span className="font-mono text-foreground">{row.key}</span>
-                    <span className="max-w-[16rem] truncate font-mono text-muted-foreground">
-                      {row.value}
-                    </span>
+                    <TruncatedText
+                      as="span"
+                      text={row.value}
+                      className="max-w-[16rem] truncate font-mono text-muted-foreground"
+                    />
                     {row.badge}
                   </div>
                 ))}

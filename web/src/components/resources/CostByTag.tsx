@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/card'
 import { formatMoney } from '@/lib/usageFormat'
 import { useUsageReport } from '@/queries/usage'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const TOP = 5
 
@@ -41,9 +42,11 @@ export function CostByTag({ onPickTag }: { onPickTag: (tag: string) => void }) {
                 <li key={r.key} className="space-y-1">
                   <div className="flex items-center justify-between gap-2 text-sm">
                     {untagged ? (
-                      <span className="truncate text-muted-foreground">
-                        {label}
-                      </span>
+                      <TruncatedText
+                        as="span"
+                        text={label}
+                        className="truncate text-muted-foreground"
+                      />
                     ) : (
                       <button
                         type="button"

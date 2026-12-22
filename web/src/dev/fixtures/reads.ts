@@ -55,8 +55,17 @@ import type {
   SloSummary,
 } from '../../queries/fleetSummaries'
 import type { ScenarioData } from './scenarios'
+import { NO_FIXTURE } from './noFixture'
+import { recoveryFixture } from './recoveryFixtures'
 import type { ZonesView } from '../../types/placementDecision'
 import type { NodeDomains } from '../../types/nodeOnboarding'
+import {
+  MARKETPLACE,
+  PLUGIN_KEYS,
+  SCALEWAY_REGIONS,
+  SCALEWAY_SIZES,
+  betaFeatureRows,
+} from './pluginFixtures'
 import { takeChosenLanguage } from '../../lib/languages'
 import type { ProviderCapabilities } from '../../lib/providerCapabilities'
 import type { UptimeReportRow } from '../../queries/statusUptime'
@@ -68,8 +77,7 @@ import type { VolumeUsage } from '../../queries/volumeUsage'
 import type { BuildCacheSetting } from '../../types/storage'
 import type { GitProviderStatus } from '../../types/gitProviders'
 
-// Marks a path no fixture covers, since undefined is not a body either.
-export const NO_FIXTURE = Symbol('no-fixture')
+export { NO_FIXTURE }
 
 const NOW = new Date().toISOString()
 
@@ -591,10 +599,28 @@ export function staticRead(data: ScenarioData, path: string): unknown {
       return CREDENTIALS
     case '/api/v1/auth/2fa':
       return TWO_FACTOR
+    case '/api/v1/auth/recovery-status':
+      return recoveryFixture(data, window.location.search) ?? NO_FIXTURE
     case '/api/v1/announcements/banner':
       return { items: [] }
     case '/api/v1/dev-mode':
-      return { enabled: false, experimental: [] }
+      return { enabled: false, experimental: data.experimental }
+    case '/api/v1/settings/beta-features':
+      return betaFeatureRows(data.experimental)
+    case '/api/v1/plugins':
+      return data.plugins
+    case '/api/v1/plugin-keys':
+      return PLUGIN_KEYS
+    case '/api/v1/plugin-marketplace':
+      return MARKETPLACE
+    case '/api/v1/settings/dns-provider-plugin':
+      return { plugin: '', provider: '' }
+    case '/api/v1/node-providers/scaleway/regions':
+      return SCALEWAY_REGIONS
+    case '/api/v1/node-providers/scaleway/sizes':
+      return SCALEWAY_SIZES
+    case '/api/v1/node-providers/scaleway/capabilities':
+      return EMPTY_CAPABILITIES
     case '/api/v1/local-mode':
       return LOCAL
     case '/api/v1/me/onboarding':
@@ -662,6 +688,7 @@ export function staticRead(data: ScenarioData, path: string): unknown {
     case '/api/v1/nodes/join-tokens':
     case '/api/v1/organizations':
     case '/api/v1/plugin-panels':
+    case '/api/v1/environments':
     case '/api/v1/recently-deleted':
     case '/api/v1/static-sites':
     case '/api/v1/tags':

@@ -94,7 +94,9 @@ export function MigrateStart({
               onClick={() => onPick(s)}
             >
               <BrandIcon name={SOURCE_MARKS[s]} className="size-5 shrink-0" />
-              <span className="truncate">{t(`start.source.${s}`)}</span>
+              <span className="truncate" title={t(`start.source.${s}`)}>
+                {t(`start.source.${s}`)}
+              </span>
             </Button>
           </li>
         ))}

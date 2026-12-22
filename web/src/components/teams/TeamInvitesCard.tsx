@@ -29,6 +29,7 @@ import {
   type TeamResource,
   type TeamRole,
 } from '../../queries/teams'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function inviteRoles(myRole: TeamResource['role'], root: boolean): TeamRole[] {
   return root || myRole === 'owner'
@@ -220,7 +221,11 @@ export function TeamInvitesCard({
         </form>
         {link !== '' && (
           <div className="flex items-center gap-2 rounded-md bg-muted/50 px-3 py-2">
-            <code className="flex-1 truncate text-xs">{link}</code>
+            <TruncatedText
+              as="code"
+              text={link}
+              className="flex-1 truncate text-xs"
+            />
             <Button
               type="button"
               size="sm"

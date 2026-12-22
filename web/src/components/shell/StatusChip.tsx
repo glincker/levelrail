@@ -21,6 +21,7 @@ import type { AttentionItem } from '../../lib/attention'
 import { attentionHref, type AttentionLevel } from '../../lib/attentionSummary'
 import { unsnoozeNow } from './snoozeStore'
 import { useAttentionSummary } from './useAttentionSummary'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 // Only needed once the popover shows an issue.
 const SilenceMenu = lazy(() =>
@@ -47,13 +48,12 @@ function IssueRow({ issue }: { issue: AttentionItem }) {
         }`}
       />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium" title={issue.title}>
+        <p className="truncate text-sm font-medium">
+          <ClipReveal text={issue.title} />
           {issue.title}
         </p>
-        <p
-          className="line-clamp-3 text-xs break-words text-muted-foreground"
-          title={issue.detail}
-        >
+        <p className="line-clamp-3 text-xs break-words text-muted-foreground">
+          <ClipReveal text={issue.detail} />
           {issue.detail}
         </p>
         <div className="mt-1.5 flex flex-wrap items-center gap-1.5">

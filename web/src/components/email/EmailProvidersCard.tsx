@@ -40,6 +40,7 @@ import { providerFromAddress, toUnchangedPayload } from './emailProviderForm'
 import { providerById } from './emailProviders'
 import { providerHealth, type ProviderHealth } from './providerHealth'
 import { CARD_FLOAT, PRESS } from './emailStyles'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const HEALTH_ICON = {
   healthy: CircleCheckGlassIcon,
@@ -112,14 +113,20 @@ function ProviderRow({
           />
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <span className="truncate text-sm font-medium">{name}</span>
+              <TruncatedText
+                as="span"
+                text={name}
+                className="truncate text-sm font-medium"
+              />
               <Badge variant={role === 'primary' ? 'accent' : 'outline'}>
                 {t(`emailProviders.roles.${role}`)}
               </Badge>
             </div>
-            <div className="truncate text-xs text-muted-foreground">
-              {from || t('emailProviders.row.noFrom')}
-            </div>
+            <TruncatedText
+              as="div"
+              text={from || t('emailProviders.row.noFrom')}
+              className="truncate text-xs text-muted-foreground"
+            />
           </div>
         </div>
         <div className="w-28 text-xs text-muted-foreground">

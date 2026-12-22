@@ -6,6 +6,7 @@ import {
 } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import { DOT, type WireTone } from '../../pages/tlsDot'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 const LINE: Record<WireTone, string> = {
   ok: 'bg-tone-success-solid',
@@ -107,10 +108,12 @@ export function WireCard({
                 {label}
               </span>
               <span className="block truncate text-sm leading-5 font-medium">
+                <ClipReveal text={value} />
                 {value}
               </span>
               {sub ? (
                 <span className="block truncate text-xs leading-4 text-muted-foreground">
+                  <ClipReveal text={sub} />
                   {sub}
                 </span>
               ) : null}

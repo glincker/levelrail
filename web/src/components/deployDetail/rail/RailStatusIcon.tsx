@@ -10,6 +10,7 @@ import {
 } from '@thesvg/ui-react'
 import { cn } from '@/lib/utils'
 import type { RailStatus } from '../../../lib/deployRail'
+import { SpinIcon } from '@/components/ui/levelrail-loader'
 
 const ICON: Record<RailStatus, UiIcon> = {
   done: CircleCheckGlassIcon,
@@ -23,7 +24,7 @@ const ICON: Record<RailStatus, UiIcon> = {
 
 const CLASS: Record<RailStatus, string> = {
   done: 'text-tone-success',
-  running: 'text-tone-info animate-spin motion-reduce:animate-none',
+  running: 'text-tone-info lr-spin',
   failed: 'text-tone-danger',
   warning: 'text-tone-warning',
   skipped: 'text-tone-neutral',
@@ -40,7 +41,8 @@ export function RailStatusIcon({
 }) {
   const Icon = ICON[status]
   return (
-    <Icon
+    <SpinIcon
+      icon={Icon}
       className={cn('size-4 shrink-0', CLASS[status], className)}
       aria-hidden="true"
       data-status={status}

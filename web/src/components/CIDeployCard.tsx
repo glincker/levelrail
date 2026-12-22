@@ -31,6 +31,7 @@ import { useUpdateDashboardUrl } from '../queries/dashboardUrl'
 import { ciProviderOf, jobSnippet, type CIProvider } from '../lib/ciProviders'
 import { CIProviderPicker, CITrustForm } from './CITrustForm'
 import { activeClient } from '../lib/cliCommand'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 function TrustList({ appName }: { appName: string }) {
   const { t } = useTranslation('deploys')
@@ -58,7 +59,11 @@ function TrustList({ appName }: { appName: string }) {
               <span className="rounded bg-muted px-1.5 py-0.5 text-xs">
                 {t(`ciDeploy.providers.${ciProviderOf(trust.provider)}`)}
               </span>
-              <span className="truncate font-medium">{trust.repository}</span>
+              <TruncatedText
+                as="span"
+                text={trust.repository}
+                className="truncate font-medium"
+              />
               <span className="truncate text-muted-foreground">
                 {trust.ref_pattern}
                 {trust.environment !== '' &&
@@ -66,9 +71,11 @@ function TrustList({ appName }: { appName: string }) {
               </span>
             </span>
             {trust.issuer && (
-              <span className="block truncate text-xs text-muted-foreground">
-                {t('ciDeploy.issuerShown', { issuer: trust.issuer })}
-              </span>
+              <TruncatedText
+                as="span"
+                text={t('ciDeploy.issuerShown', { issuer: trust.issuer })}
+                className="block truncate text-xs text-muted-foreground"
+              />
             )}
             {ciProviderOf(trust.provider) === 'gitlab' &&
               trust.protected_ref_only === false && (

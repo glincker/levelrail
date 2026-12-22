@@ -5,6 +5,7 @@ import {
   SpreadsheetGlassIcon,
 } from '@thesvg/ui-react'
 import type { DbForeignKey } from '../../../types/databaseViewer'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 function TableNode({
   schema,
@@ -32,6 +33,7 @@ function TableNode({
         </span>
       </span>
       <span className="truncate font-mono text-xs text-muted-foreground">
+        <ClipReveal text={detail} />
         {detail}
       </span>
     </button>

@@ -8,6 +8,7 @@ import {
   useDeleteStatusSubscriber,
   useStatusSubscribers,
 } from '../queries/statusPage'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 // Mailing list of the public status page: count, CSV export and removal.
 export function StatusSubscribersCard() {
@@ -58,7 +59,11 @@ export function StatusSubscribersCard() {
               key={s.id}
               className="flex items-center justify-between gap-2 py-1.5"
             >
-              <span className="truncate text-sm">{s.email}</span>
+              <TruncatedText
+                as="span"
+                text={s.email}
+                className="truncate text-sm"
+              />
               <span className="flex items-center gap-2">
                 <Badge variant={s.status === 'confirmed' ? 'success' : 'muted'}>
                   {s.status === 'confirmed'

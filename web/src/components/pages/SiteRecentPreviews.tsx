@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { formatAge } from '../../lib/format'
 import { usePagePreviews } from '../../queries/pagePreviews'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 /** Newest previews shown on the overview. */
 const SHOWN = 4
@@ -48,9 +49,11 @@ export function SiteRecentPreviews({ name }: Readonly<{ name: string }>) {
                   {p.branch}
                 </a>
               ) : (
-                <span className="min-w-0 flex-1 truncate font-medium">
-                  {p.branch}
-                </span>
+                <TruncatedText
+                  as="span"
+                  text={p.branch}
+                  className="min-w-0 flex-1 truncate font-medium"
+                />
               )}
               <span className="shrink-0 text-muted-foreground">
                 {formatAge(p.updated_at)}

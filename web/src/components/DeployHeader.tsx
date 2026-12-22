@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button'
 import { RunnerChip } from './buildRunners/RunnerChip'
 import { ImageBloatNote } from './builds/ImageBloatNote'
 import type { BuildRunnerInfo } from '../queries/buildRunners'
+import { TruncatedText } from '@/components/ui/TruncatedText'
 
 const OUTCOME_STATUS: Record<DeployOutcome, RailStatus> = {
   deploying: 'running',
@@ -187,9 +188,11 @@ export function DeployHeader({
             </span>
           ) : null}
           {attempt.commit_message ? (
-            <span className="max-w-full truncate text-foreground">
-              {commitSubject(attempt.commit_message)}
-            </span>
+            <TruncatedText
+              as="span"
+              text={commitSubject(attempt.commit_message)}
+              className="max-w-full truncate text-foreground"
+            />
           ) : null}
           <RunnerChip info={build} />
           <ImageBloatNote bloat={build?.image_bloat} />

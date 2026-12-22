@@ -20,6 +20,7 @@ import { ActionButton, CauseCard } from '../StuckPanel'
 import { ContainerExitBanner } from '../ContainerExitBanner'
 import { DiagnosisFixes } from '../DiagnosisFixes'
 import { formatDateTime } from '@/lib/formatDate'
+import { ClipReveal } from '@/components/ui/ClipReveal'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   const [open, setOpen] = useState(false)
@@ -137,8 +138,8 @@ export function DiagnosisCard({
                 <li
                   key={e}
                   className="truncate font-mono text-xs text-muted-foreground"
-                  title={e}
                 >
+                  <ClipReveal text={e} />
                   {e}
                 </li>
               ))}

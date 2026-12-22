@@ -110,7 +110,7 @@ docker run -d --name levelrail-agent --restart unless-stopped --network host \
   -e APP_CA_FINGERPRINT=<ca fingerprint from step 1> \
   -e APP_NODE_NAME=worker-1 \
   -e APP_AGENT_IDENTITY_FILE=/var/lib/levelrail-agent-data/identity.json \
-  ghcr.io/glincker/levelrail-agent:beta
+  ghcr.io/glincker/levelrail-agent:latest
 ```
 
 Add `--user 0:0` for images older than `v0.2.0-beta.16`, which defaulted to a non-root user that could not write into a root-owned directory.
