@@ -27,7 +27,7 @@
 <!-- i18n-nav:end -->
 </p>
 
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/site-sky.webp" alt="Levelrail: your server, own your cloud. levelrail.com going from night to day and back while an app deploys" width="100%"></a></p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="../assets/readme/hero.gif" alt="Levelrail: dashboard, app page, fleet map" width="100%"></a></p>
 
 <p><b>Linux にサーバーをインストール</b>、または<a href="https://demo.levelrail.com">ライブデモを試す</a>：</p>
 ```sh
@@ -37,10 +37,6 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 </div>
 
 > この翻訳は AI によって生成されており、誤りが含まれている可能性があります。修正を歓迎します：[docs/i18n/README.md](README.md) を参照してください。
-
-## ダッシュボードをひと目で
-
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-light.webp" alt="Levelrail ダッシュボードのツアー：全体の概要、デプロイのビルドログ、アプリのトラフィック、テンプレートカタログ、利用コスト" width="100%"></picture></p>
 
 ## Levelrail とは
 

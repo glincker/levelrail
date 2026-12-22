@@ -27,7 +27,7 @@ HTTPS gratuit, bases de données managées, environnements de prévisualisation,
 <!-- i18n-nav:end -->
 </p>
 
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/site-sky.webp" alt="Levelrail: your server, own your cloud. levelrail.com going from night to day and back while an app deploys" width="100%"></a></p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="../assets/readme/hero.gif" alt="Levelrail: dashboard, app page, fleet map" width="100%"></a></p>
 
 <p><b>Installez le serveur sous Linux</b>, ou <a href="https://demo.levelrail.com">essayez la démo en ligne</a> :</p>
 ```sh
@@ -37,10 +37,6 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
 </div>
 
 > This translation was generated with AI and may contain mistakes. Corrections are welcome: see [docs/i18n/README.md](README.md).
-
-## Un aperçu du tableau de bord
-
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-light.webp" alt="Visite du tableau de bord Levelrail : vue de la flotte, journal de build d'un déploiement, trafic d'une application, catalogue de modèles et coût d'usage" width="100%"></picture></p>
 
 ## Qu'est-ce que Levelrail ?
 

@@ -29,7 +29,7 @@ Free HTTPS, managed databases, preview environments, rollbacks and 660+ one-clic
 <!-- i18n-nav:end -->
 </p>
 
-<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/og-home.png"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/og-home-light.png" alt="Levelrail: your own Vercel on your server, the lightweight self-hosted alternative to Vercel, Heroku and Coolify" width="900"></picture></a></p>
+<p><a href="https://levelrail.com?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=hero"><img src="docs/assets/readme/hero.gif" alt="Levelrail: your own Vercel on your server, the lightweight self-hosted alternative to Vercel, Heroku and Coolify" width="100%"></a></p>
 
 <p><b>Install the server on Linux</b>, or <a href="https://demo.levelrail.com">try the live demo</a>:</p>
 
@@ -38,10 +38,6 @@ curl -fsSLO https://github.com/glincker/levelrail/releases/latest/download/insta
   sudo sh install.sh
 ```
 </div>
-
-## A quick look at the dashboard
-
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-dark.webp"><img src="https://raw.githubusercontent.com/glincker/levelrail/main/docs/assets/readme/carousel-light.webp" alt="Levelrail dashboard tour: fleet dashboard, deploy build log, app traffic, template catalog and usage cost" width="100%"></picture></p>
 
 ## What is Levelrail?
 
@@ -86,8 +82,6 @@ Install it on your server, <code>git push</code> or pick a one-click app, and it
     </td>
   </tr>
 </table>
-
-**Products:** [AP1 Apps](https://docs.levelrail.com/products/ap1), [DB1 Databases](https://docs.levelrail.com/products/db1), [BR2 Backups](https://docs.levelrail.com/products/br2), [DG1 Domains](https://docs.levelrail.com/products/dg1), [PT1 Tunnels](https://docs.levelrail.com/products/pt1), [LB1 Balancer](https://docs.levelrail.com/products/lb1), [NC2 Nodes](https://docs.levelrail.com/products/nc2), [P2 Placement](https://docs.levelrail.com/products/p2), [SK1 Secrets](https://docs.levelrail.com/products/sk1), [I2 Incidents](https://docs.levelrail.com/products/i2), [CT1 Costs](https://docs.levelrail.com/products/ct1), [IA2 Approvals](https://docs.levelrail.com/products/ia2), [IR1 Images](https://docs.levelrail.com/products/ir1), [AC1 Catalog](https://docs.levelrail.com/products/ac1), [SA1 Stacks](https://docs.levelrail.com/products/sa1), [PN1 Networks](https://docs.levelrail.com/products/pn1), [OB1 Buckets](https://docs.levelrail.com/products/ob1), [OC1 Console](https://docs.levelrail.com/products/oc1). [How the codes work](https://docs.levelrail.com/products).
 
 <p align="center"><strong>Moving from another platform?</strong><br /><a href="docs/migrate-from-coolify.md">Coolify</a> · <a href="docs/migrate-from-vercel.md">Vercel</a> · <a href="docs/migrate-from-heroku.md">Heroku</a> · <a href="docs/migrate-from-netlify.md">Netlify</a> · <a href="docs/migrate-from-railway.md">Railway</a> · <a href="docs/migrate-from-render.md">Render</a> · <a href="docs/migrate-from-dokploy.md">Dokploy</a> · <a href="docs/migrate-from-caprover.md">CapRover</a> · <a href="docs/migrate-from-dokku.md">Dokku</a> · <a href="docs/migrate-from-portainer.md">Portainer</a></p>
 
@@ -334,6 +328,8 @@ Do not write any token or password to a file or into this chat.
 
 <details>
 <summary><b>Everything built in: git deploys, databases, AI, domains, access control, clouds and more</b></summary>
+
+**Products:** [AP1 Apps](https://docs.levelrail.com/products/ap1), [DB1 Databases](https://docs.levelrail.com/products/db1), [BR2 Backups](https://docs.levelrail.com/products/br2), [DG1 Domains](https://docs.levelrail.com/products/dg1), [PT1 Tunnels](https://docs.levelrail.com/products/pt1), [LB1 Balancer](https://docs.levelrail.com/products/lb1), [NC2 Nodes](https://docs.levelrail.com/products/nc2), [P2 Placement](https://docs.levelrail.com/products/p2), [SK1 Secrets](https://docs.levelrail.com/products/sk1), [I2 Incidents](https://docs.levelrail.com/products/i2), [CT1 Costs](https://docs.levelrail.com/products/ct1), [IA2 Approvals](https://docs.levelrail.com/products/ia2), [IR1 Images](https://docs.levelrail.com/products/ir1), [AC1 Catalog](https://docs.levelrail.com/products/ac1), [SA1 Stacks](https://docs.levelrail.com/products/sa1), [PN1 Networks](https://docs.levelrail.com/products/pn1), [OB1 Buckets](https://docs.levelrail.com/products/ob1), [OC1 Console](https://docs.levelrail.com/products/oc1). [How the codes work](https://docs.levelrail.com/products).
 
 | Built in | What it means for you | Works with |
 | --- | --- | --- |
