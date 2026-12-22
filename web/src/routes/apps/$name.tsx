@@ -150,7 +150,7 @@ function AppDetailLayout() {
         }}
       />
       <AppPaletteActions app={app} action={action} onDeploy={setDeployTab} />
-      {isOverview ? null : (
+      {isOverview || app.suspended ? null : (
         <StuckPanel
           kind="app"
           name={app.name}

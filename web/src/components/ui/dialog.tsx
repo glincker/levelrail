@@ -65,7 +65,8 @@ const dialogContentVariants = cva(
           'inset-x-0 bottom-0 max-h-[90dvh] w-full rounded-b-none pb-[max(var(--glinr-dialog-pad),env(safe-area-inset-bottom))] sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:max-h-[85vh] sm:max-w-(--glinr-dialog-w-form) sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-b-container sm:pb-(--glinr-dialog-pad)',
         // Confirm and rich reuse the centered default and only change the width token.
         confirm:
-          'inset-x-0 bottom-0 max-h-[90dvh] w-full rounded-b-none pb-[max(var(--glinr-dialog-pad),env(safe-area-inset-bottom))] sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:max-h-[85vh] sm:max-w-(--glinr-dialog-w-confirm) sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-b-container sm:pb-(--glinr-dialog-pad)',
+          // wrap-anywhere: image digests have no break points and would clip.
+          'wrap-anywhere inset-x-0 bottom-0 max-h-[90dvh] w-full rounded-b-none pb-[max(var(--glinr-dialog-pad),env(safe-area-inset-bottom))] sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:max-h-[85vh] sm:max-w-(--glinr-dialog-w-confirm) sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-b-container sm:pb-(--glinr-dialog-pad)',
         rich: 'inset-x-0 bottom-0 max-h-[90dvh] w-full rounded-b-none pb-[max(var(--glinr-dialog-pad),env(safe-area-inset-bottom))] sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:max-h-[85vh] sm:max-w-(--glinr-dialog-w-rich) sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-b-container sm:pb-(--glinr-dialog-pad)',
         // Inset, not edge to edge, so the footer radius still matches the popup corners.
         fullscreen:

@@ -55,6 +55,8 @@ export function LaunchSuccessCard({
   const succeeded = attempts.filter((a) => a.status === 'succeeded').length
   const { reach, shareUrl } = useUrlReachability(app, url)
   const diagnosisShown = useDiagnosisShown(app.name)
+  // A stopped app is neither live nor waiting on a next step.
+  if (app.suspended) return null
   // Only a ready app earns the success banner; a down or pending one stays quiet.
   if (
     dismissed ||

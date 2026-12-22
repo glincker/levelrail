@@ -99,7 +99,8 @@ export function OverviewPage({
     latest,
     conditions,
   )
-  const diagnosisShown = useDiagnosisShown(app.name)
+  // Stopped on purpose is not a failure to diagnose.
+  const diagnosisShown = useDiagnosisShown(app.name) && !app.suspended
   // The Diagnosis card already states the failure, so its twin suggestions are dropped.
   const suggestions = diagnosisShown
     ? {
@@ -217,7 +218,9 @@ export function OverviewPage({
         ) : null}
       </div>
     ),
-    diagnosis: <DiagnosisCard appName={app.name} latest={latest} />,
+    diagnosis: app.suspended ? null : (
+      <DiagnosisCard appName={app.name} latest={latest} />
+    ),
     health: <AppHealthScorePanel appName={app.name} />,
     activity: (
       <div className="space-y-6">
