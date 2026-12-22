@@ -124,6 +124,9 @@ func (rt *Router) handleSetBuildCache(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	if rt.refuseHiddenTargetWrite(w, r) {
+		return
+	}
 	if _, ok := rt.loadStorageTarget(w, r, req.TargetID); !ok {
 		return
 	}
@@ -151,6 +154,9 @@ func (rt *Router) handleSetBuildCache(w http.ResponseWriter, r *http.Request) {
 func (rt *Router) handleDeleteBuildCache(w http.ResponseWriter, r *http.Request) {
 	d, ok := rt.buildCacheOrNotImplemented(w)
 	if !ok {
+		return
+	}
+	if rt.refuseHiddenTargetWrite(w, r) {
 		return
 	}
 	app := r.URL.Query().Get("app")

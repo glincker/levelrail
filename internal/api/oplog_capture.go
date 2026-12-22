@@ -109,7 +109,7 @@ func (rt *Router) handleEnableOplogCapture(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusBadRequest, "target_id is required when the database has no backup target")
 		return
 	}
-	target, err := rt.userBackupTarget(r.Context(), targetID)
+	target, err := rt.callerBackupTarget(r, targetID, db.OplogTargetID, db.BackupTargetID)
 	if errors.Is(err, store.ErrBackupTargetNotFound) {
 		writeError(w, http.StatusNotFound, "backup target not found")
 		return

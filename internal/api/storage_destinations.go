@@ -286,6 +286,9 @@ func (rt *Router) handleCreateStorageDestination(w http.ResponseWriter, r *http.
 		writeError(w, http.StatusNotImplemented, "storage destinations need a master key configured on this control plane")
 		return
 	}
+	if rt.refuseHiddenTargetWrite(w, r) {
+		return
+	}
 	var req storageDestinationRequest
 	if !decodeReq(w, r, &req) {
 		return

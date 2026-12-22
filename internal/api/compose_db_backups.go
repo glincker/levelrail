@@ -173,7 +173,7 @@ func (rt *Router) handleSetComposeDBBackupSchedule(w http.ResponseWriter, r *htt
 	if !validateBackupScheduleRequest(w, req.TargetID, req.Schedule, req.Retain, req.RetainDays) {
 		return
 	}
-	if !rt.loadBackupTarget(w, r, req.TargetID, "api: set compose db backup schedule: load backup target failed") {
+	if !rt.loadBackupTarget(w, r, req.TargetID, "api: set compose db backup schedule: load backup target failed", rt.composeBackupTargetID(r.Context(), app, service)) {
 		return
 	}
 	cfg := store.ComposeServiceBackup{
@@ -305,7 +305,7 @@ func (rt *Router) handleTriggerComposeDBBackup(w http.ResponseWriter, r *http.Re
 			req.TargetID = cfg.BackupTargetID
 		}
 	}
-	runID, ok := rt.prepareComposeDBTrigger(w, r, req.TargetID)
+	runID, ok := rt.prepareComposeDBTrigger(w, r, req.TargetID, rt.composeBackupTargetID(r.Context(), app, service))
 	if !ok {
 		return
 	}
@@ -317,12 +317,21 @@ func (rt *Router) handleTriggerComposeDBBackup(w http.ResponseWriter, r *http.Re
 	writeJSON(w, http.StatusAccepted, composeDBBackupRunResource{ID: runID, Service: service, TargetID: req.TargetID, Status: store.BackupStatusRunning})
 }
 
-func (rt *Router) prepareComposeDBTrigger(w http.ResponseWriter, r *http.Request, targetID string) (string, bool) {
+// composeBackupTargetID is the target already scheduled for a compose database; a lookup failure grants nothing.
+func (rt *Router) composeBackupTargetID(ctx context.Context, app, service string) string {
+	cfg, err := rt.composeDBBackups.GetComposeServiceBackup(ctx, app, service)
+	if err != nil {
+		return ""
+	}
+	return cfg.BackupTargetID
+}
+
+func (rt *Router) prepareComposeDBTrigger(w http.ResponseWriter, r *http.Request, targetID, assigned string) (string, bool) {
 	if targetID == "" {
 		writeError(w, http.StatusBadRequest, "target_id is required")
 		return "", false
 	}
-	if !rt.loadBackupTarget(w, r, targetID, "api: trigger compose db backup: load backup target failed") {
+	if !rt.loadBackupTarget(w, r, targetID, "api: trigger compose db backup: load backup target failed", assigned) {
 		return "", false
 	}
 	if err := backup.CheckWorkDirSpace(); err != nil {

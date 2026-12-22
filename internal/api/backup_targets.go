@@ -530,6 +530,19 @@ func (rt *Router) backupTargetsHidden(r *http.Request) (bool, error) {
 	return v != nil && !v.instanceWide, nil
 }
 
+// refuseHiddenTargetWrite stops a caller who cannot see the ownerless targets from creating or pointing data at one.
+func (rt *Router) refuseHiddenTargetWrite(w http.ResponseWriter, r *http.Request) bool {
+	hidden, err := rt.backupTargetsHidden(r)
+	if err != nil {
+		rt.internalError(w, "api: backup target write: resolve caller", err)
+		return true
+	}
+	if hidden {
+		writeError(w, http.StatusNotFound, "storage destinations are not available under strict isolation")
+	}
+	return hidden
+}
+
 // handleListBackupTargets handles GET /api/v1/backup-targets.
 func (rt *Router) handleListBackupTargets(w http.ResponseWriter, r *http.Request) {
 	hidden, err := rt.backupTargetsHidden(r)
@@ -603,6 +616,10 @@ func (rt *Router) handleCreateBackupTarget(w http.ResponseWriter, r *http.Reques
 	if !decodeReq(w, r, &req) {
 		return
 	}
+	// A borrowed key is judged first by the connection rules, then refused in createBackupTarget.
+	if req.UseConnection == "" && rt.refuseHiddenTargetWrite(w, r) {
+		return
+	}
 	target, ok := rt.createBackupTarget(w, r, req)
 	if !ok {
 		return
@@ -654,7 +671,7 @@ func (rt *Router) createBackupTarget(w http.ResponseWriter, r *http.Request, req
 		// Held until the row is saved, so the lender cannot switch or retire in between.
 		rt.backupTargetKeyMu.Lock()
 		defer rt.backupTargetKeyMu.Unlock()
-		if !rt.authorizeTargetConnection(w, r, target, req.UseConnection) {
+		if !rt.authorizeTargetConnection(w, r, target, req.UseConnection) || rt.refuseHiddenTargetWrite(w, r) {
 			return store.BackupTarget{}, false
 		}
 	}

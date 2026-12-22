@@ -234,7 +234,8 @@ func TestStorageRoutesRequireAuthAndConfig(t *testing.T) {
 func TestStorageDestinationRoutesHiddenUnderStrictIsolation(t *testing.T) {
 	t.Parallel()
 	f := newTeamFixture(t)
-	f.rt.SetStorage(StorageDeps{Options: f.db, Archive: f.db})
+	f.rt.SetStorage(StorageDeps{Options: f.db, Archive: f.db, BuildCacheSettings: f.db, Policy: f.db, BuildCache: struct{ BuildCacheService }{}})
+	f.rt.backupSecrets = &memSecrets{}
 	ctx := context.Background()
 	bindingsMust(t, f.db.SaveBackupTarget(ctx, store.BackupTarget{ID: "bt1", Name: "old", Provider: "aws", Bucket: "x", CreatedAt: "2026-01-01T00:00:00Z"}))
 	abilities := []string{AbilityRead, AbilityReadSensitive, AbilityWrite, AbilityWriteSensitive}
@@ -256,6 +257,22 @@ func TestStorageDestinationRoutesHiddenUnderStrictIsolation(t *testing.T) {
 	} {
 		if rec := bindingsDo(t, f.rt, tc.method, tc.path, "strict-member", `{}`); rec.Code != http.StatusNotFound {
 			t.Errorf("%s %s = %d %s, want 404", tc.method, tc.path, rec.Code, rec.Body.String())
+		}
+	}
+	for _, tc := range []struct{ method, path, body string }{
+		{http.MethodPost, "/api/v1/storage/destinations", `{"name":"n","bucket":"b","access_key_id":"a","secret_access_key":"s"}`},
+		{http.MethodPost, "/api/v1/backup-targets", `{}`},
+		{http.MethodPut, "/api/v1/build-cache", `{"target_id":"bt1"}`},
+		{http.MethodPut, "/api/v1/log-archive/policy", `{"target_id":"bt1"}`},
+		{http.MethodPost, "/api/v1/log-archive/dump", `{"target_id":"bt1","from":"2026-01-01T00:00:00Z","to":"2026-01-02T00:00:00Z"}`},
+		{http.MethodPut, "/api/v1/storage/defaults/backups", `{"target_id":"bt1"}`},
+		{http.MethodDelete, "/api/v1/storage/defaults/backups", ``},
+		{http.MethodDelete, "/api/v1/build-cache", ``},
+		{http.MethodDelete, "/api/v1/log-archive/policy", ``},
+	} {
+		rec := bindingsDo(t, f.rt, tc.method, tc.path, "strict-member", tc.body)
+		if rec.Code != http.StatusNotFound || !strings.Contains(rec.Body.String(), "strict isolation") {
+			t.Errorf("%s %s = %d %s, want the strict isolation 404", tc.method, tc.path, rec.Code, rec.Body.String())
 		}
 	}
 	if _, err := f.db.GetBackupTarget(ctx, "bt1"); err != nil {

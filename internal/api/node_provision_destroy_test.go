@@ -215,3 +215,31 @@ func TestLeakSweepSparesServersInUse(t *testing.T) {
 		})
 	}
 }
+
+func TestListFinishesStuckDestroyUnlessNodeIsLive(t *testing.T) {
+	for name, tc := range map[string]struct {
+		online bool
+		want   string
+	}{
+		"idle server is deleted": {want: store.NodeProvisionStatusDestroyed},
+		"live node keeps it":     {online: true, want: store.NodeProvisionStatusDestroying},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Setenv(nodeProvisionCreateTimeoutEnv, "1ns")
+			fake := &fakeNodeProvisioner{}
+			rt, db, cookie := guardFixture(t, fake)
+			saveProv(t, db, store.NodeProvision{ID: "npv_x", Name: "x", Status: store.NodeProvisionStatusDestroying, ProviderServerID: "srv-x", CreatedAt: time.Now().Add(-time.Hour)})
+			if tc.online {
+				seenNode(t, db, "x")
+			}
+			provReq(rt, cookie, t, http.MethodGet, "/api/v1/node-provisions", "")
+			got := getProv(t, db, "npv_x")
+			if got.Status != tc.want || (len(fake.deletedIDs) == 0) != tc.online {
+				t.Fatalf("row = %+v, deleted = %v", got, fake.deletedIDs)
+			}
+			if tc.online && !strings.Contains(got.FailureReason, "force=true") {
+				t.Fatalf("reason = %q, want it to say how to retry", got.FailureReason)
+			}
+		})
+	}
+}

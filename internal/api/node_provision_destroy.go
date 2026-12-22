@@ -158,6 +158,26 @@ func (rt *Router) restoreAfterFailedDestroy(ctx context.Context, prev store.Node
 	}
 }
 
+// retryStuckDestroy never forces: a live or loaded node keeps its server, and the row says why so the user can act.
+// Writing the reason also moves UpdatedAt, which spaces out the next try.
+func (rt *Router) retryStuckDestroy(ctx context.Context, p store.NodeProvision) {
+	fail := rt.refuseLiveNode(ctx, p)
+	if fail == nil {
+		_, fail = rt.destroyProvision(ctx, p, false)
+	}
+	if fail == nil {
+		rt.auditLeakedServerDelete(ctx, p)
+		return
+	}
+	rt.logger.Warn("api: node provision: unfinished destroy not completed", slog.String("provision_id", p.ID), slog.String("reason", fail.Msg))
+	stillDestroying := func(c store.NodeProvision) bool { return c.Status == store.NodeProvisionStatusDestroying }
+	reason := "destroy did not finish: " + fail.Msg + ". Run destroy again, with force=true if the server should go anyway"
+	_, err := rt.transitionNodeProvision(context.WithoutCancel(ctx), p.ID, stillDestroying, p.Status, "", p.IPAddress, p.NodeID, reason)
+	if err != nil && !errors.Is(err, errProvisionStatusChanged) {
+		rt.logger.Error("api: node provision: record unfinished destroy failed", slog.String("provision_id", p.ID), slog.String("error", err.Error()))
+	}
+}
+
 // deleteRecordedServer treats a provider 404 as success so a retry after a
 // half-finished destroy stays idempotent.
 func deleteRecordedServer(ctx context.Context, p NodeProvisioner, serverID string) error {

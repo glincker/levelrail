@@ -80,7 +80,7 @@ func (rt *Router) handleSetAppStorage(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "unknown storage_target_id")
 		return
 	}
-	if _, err := rt.userBackupTarget(r.Context(), req.StorageTargetID); errors.Is(err, store.ErrBackupTargetNotFound) {
+	if _, err := rt.callerBackupTarget(r, req.StorageTargetID); errors.Is(err, store.ErrBackupTargetNotFound) {
 		writeError(w, http.StatusBadRequest, "unknown storage_target_id")
 		return
 	} else if err != nil {

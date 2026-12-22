@@ -68,7 +68,11 @@ export const PROVIDER_CATALOG_FIXTURE: Row[] = [
       docs_home: 'https://www.scaleway.com/en/docs/',
       console_home: 'https://console.scaleway.com/',
     },
-    scopes: ['InstancesFullAccess', 'ProjectReadOnly'],
+    scopes: [
+      'InstancesFullAccess',
+      'BlockStorageFullAccess',
+      'ProjectReadOnly',
+    ],
     credential_fields: [
       { name: 'secret_key', label: 'Secret key', secret: true, required: true },
       {

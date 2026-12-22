@@ -228,7 +228,7 @@ func (rt *Router) handleCreateStorageBucket(w http.ResponseWriter, r *http.Reque
 	}
 	builtin := req.TargetID == builtinTargetName || req.TargetID == ""
 	if !builtin {
-		_, err := rt.userBackupTarget(r.Context(), req.TargetID)
+		_, err := rt.callerBackupTarget(r, req.TargetID)
 		if errors.Is(err, store.ErrBackupTargetNotFound) {
 			writeError(w, http.StatusBadRequest, "unknown target_id")
 			return

@@ -702,8 +702,8 @@ func (rt *Router) deleteOrphanedServer(ctx context.Context, p NodeProvisioner, p
 const reconcileBatch = 5
 
 // reconcileStaleNodeProvisions runs on list: it fails Creating rows with no
-// recorded server past the enroll timeout, and retries the delete of any
-// recorded server that a failed or timed-out row never lost track of.
+// recorded server past the enroll timeout, retries the delete of any recorded
+// server that a failed row still tracks, and finishes destroys cut off midway.
 func (rt *Router) reconcileStaleNodeProvisions(ctx context.Context, rows []store.NodeProvision) {
 	timeout := rt.nodeProvisionTimeout(ctx)
 	grace := envDurationOr(nodeProvisionCreateTimeoutEnv, defaultNodeProvisionCreateTimeout)
@@ -722,6 +722,10 @@ func (rt *Router) reconcileStaleNodeProvisions(ctx context.Context, rows []store
 		case provisionServerLeaked(p):
 			done++
 			rt.retryLeakedDelete(ctx, p)
+		// The elastic worker resumes its own rows.
+		case p.Status == store.NodeProvisionStatusDestroying && !p.Elastic && time.Since(p.UpdatedAt) > grace:
+			done++
+			rt.retryStuckDestroy(ctx, p)
 		case !nodeProvisionSettled(p.Status) && p.ProviderServerID != "" && time.Since(p.CreatedAt) > timeout:
 			done++
 			rt.refreshNodeProvision(ctx, p)

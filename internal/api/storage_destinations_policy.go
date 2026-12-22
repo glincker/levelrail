@@ -312,6 +312,9 @@ func (rt *Router) handleSetStorageDefault(w http.ResponseWriter, r *http.Request
 	if !ok {
 		return
 	}
+	if rt.refuseHiddenTargetWrite(w, r) {
+		return
+	}
 	class := r.PathValue("class")
 	if !validStorageClass(class) {
 		writeError(w, http.StatusBadRequest, "unknown data class: use one of "+strings.Join(storageDataClasses, ", "))
@@ -343,6 +346,9 @@ func (rt *Router) handleSetStorageDefault(w http.ResponseWriter, r *http.Request
 func (rt *Router) handleClearStorageDefault(w http.ResponseWriter, r *http.Request) {
 	d, ok := rt.storagePolicyOrNotImplemented(w)
 	if !ok {
+		return
+	}
+	if rt.refuseHiddenTargetWrite(w, r) {
 		return
 	}
 	class := r.PathValue("class")
