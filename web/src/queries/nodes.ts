@@ -250,7 +250,11 @@ export function nodeCapacityForecastQueryOptions(id: string) {
 }
 
 export function useNodeCapacityForecast(id: string) {
-  return useQuery({ ...nodeCapacityForecastQueryOptions(id), retry: false })
+  return useQuery({
+    ...nodeCapacityForecastQueryOptions(id),
+    retry: false,
+    enabled: id !== '',
+  })
 }
 
 export interface NodeStatusEvent {

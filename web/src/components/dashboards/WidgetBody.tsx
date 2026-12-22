@@ -232,6 +232,7 @@ function DeployWidget({ app }: { app: string }) {
     queryKey: ['custom-dashboards', 'timeline', app],
     queryFn: () => fetchTimeline(app),
     retry: false,
+    enabled: app !== '',
   })
   if (q.isLoading) return <Skeleton className="h-24 w-full" />
   const rows = (q.data ?? []).slice(0, TIMELINE_ROWS)

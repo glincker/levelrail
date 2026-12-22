@@ -106,7 +106,7 @@ export async function fetchPendingChanges(
 /** Resolves to null when the backend has no timeline endpoint yet. */
 export function useAppTimeline(appName: string, enabled = true) {
   return useQuery({
-    enabled,
+    enabled: enabled && appName !== '',
     queryKey: timelineKeys.list(appName),
     queryFn: () => fetchTimeline(appName),
     refetchInterval: TIMELINE_REFETCH_MS,
