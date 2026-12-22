@@ -467,9 +467,27 @@
       "systemd": "systemd",
       "levelrail": "Levelrail",
       "copy": "Copiar",
-      "done": "Concluir"
+      "done": "Concluir",
+      "where": "Onde deve ser executado?",
+      "here": "Este servidor",
+      "other": "Outra máquina",
+      "hereBody": "Em um terminal com a CLI conectada a este servidor, execute:",
+      "hereSettings": "Ou copie o token, cole em Configurações, Cloudflare Tunnel, e salve.",
+      "copyToken": "Copiar token",
+      "openSettings": "Abrir configurações do túnel"
     },
-    "criticalNote": "Este plano redireciona um registro existente, então aplicá-lo pede uma nova confirmação."
+    "criticalNote": "Este plano redireciona um registro existente, então aplicá-lo pede uma nova confirmação.",
+    "serviceHint": "A URL do serviço é vista pelo conector. Para este painel use {{url}}.",
+    "steps": {
+      "label": "Etapas do túnel",
+      "created": "Túnel criado",
+      "connector": "Conector conectado",
+      "connectorNext": "Ver como executar",
+      "hostname": "Nome de host adicionado",
+      "hostnameNext": "Definir nome de host",
+      "dns": "Registros DNS corretos",
+      "dnsNext": "Corrigir registros DNS"
+    }
   },
   "activity": {
     "area": "Área",

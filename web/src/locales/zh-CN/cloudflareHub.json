@@ -467,9 +467,27 @@
       "systemd": "systemd",
       "levelrail": "Levelrail",
       "copy": "复制",
-      "done": "完成"
+      "done": "完成",
+      "where": "在哪里运行？",
+      "here": "本服务器",
+      "other": "另一台机器",
+      "hereBody": "在已登录本服务器的 CLI 终端中运行:",
+      "hereSettings": "或复制令牌，粘贴到“设置”中的 Cloudflare Tunnel 并保存。",
+      "copyToken": "复制令牌",
+      "openSettings": "打开隧道设置"
     },
-    "criticalNote": "此计划会重新指向现有记录,应用时需要再次确认。"
+    "criticalNote": "此计划会重新指向现有记录,应用时需要再次确认。",
+    "serviceHint": "服务 URL 以连接器的视角为准。此控制面板请使用 {{url}}。",
+    "steps": {
+      "label": "隧道设置步骤",
+      "created": "已创建隧道",
+      "connector": "连接器已连接",
+      "connectorNext": "查看运行方法",
+      "hostname": "已添加主机名",
+      "hostnameNext": "设置主机名",
+      "dns": "DNS 记录正常",
+      "dnsNext": "修复 DNS 记录"
+    }
   },
   "activity": {
     "area": "范围",

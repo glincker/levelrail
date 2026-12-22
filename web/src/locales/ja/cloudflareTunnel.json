@@ -18,7 +18,8 @@
     "route": "トンネルの Routes > Add route > Published application を開き、次のいずれかのサービス URL を指定します。",
     "appsLabel": "アプリ",
     "dashboardLabel": "ダッシュボード",
-    "originNote": "https の URL では Origin Server Name にドメインを設定してください。ダッシュボードが 127.0.0.1 のみで待ち受けている場合、ダッシュボードの URL は使えないためアプリの URL 経由にしてください。"
+    "originNote": "https の URL では Origin Server Name にドメインを設定してください。ダッシュボードが 127.0.0.1 のみで待ち受けている場合、ダッシュボードの URL は使えないためアプリの URL 経由にしてください。",
+    "lanNote": "ダッシュボードが LAN アドレスのみで待ち受けている場合は {{url}} を使います。"
   },
   "form": {
     "tokenLabel": "トンネルトークン",
@@ -61,5 +62,41 @@
   "blocked": {
     "title": "訪問者がこのサーバーに到達できません",
     "body": "Cloudflare には接続されていますが、このホストのファイアウォールがコネクターのネットワーク {{network}}（サブネット {{subnet}}）を遮断しています。サーバーで次を実行するか、同じルールをファイアウォールに追加してください。自動では実行されません。この通知は次の確認で消えます。"
+  },
+  "guide": {
+    "pick": "コネクタを実行するマシンのシステムを選んでください。このコンピュータと異なる場合があります。",
+    "systems": "オペレーティングシステム",
+    "system": {
+      "linux": "Linux",
+      "macos": "macOS",
+      "windows": "Windows",
+      "docker": "Docker"
+    },
+    "install": {
+      "linux": "cloudflared をインストールします (Debian と Ubuntu。他のディストリビューションは Cloudflare のパッケージリポジトリを参照)。",
+      "macos": "Homebrew で cloudflared をインストールします。",
+      "windows": "インストーラーをダウンロードして実行します。",
+      "docker": "Docker が必要です。イメージは初回実行時に取得されます。"
+    },
+    "run": {
+      "linux": "トークンを指定してサービスとして登録します。",
+      "macos": "トークンを指定してサービスとして登録します。",
+      "windows": "管理者として開いた PowerShell でサービスを登録します。",
+      "docker": "コネクタのコンテナを起動します。"
+    },
+    "verify": "動作を確認します。1 分以内にトンネルに接続済みコネクタが表示されます。",
+    "download": "Windows 用インストーラーをダウンロード",
+    "elsewhere": "代わりに別のマシンでコネクタを実行する"
+  },
+  "progress": {
+    "label": "セットアップの進行状況",
+    "done": "完了",
+    "todo": "未完了",
+    "created": "トンネル作成とトークン保存",
+    "createdNext": "下にトークンまたはインストールコマンド全体を貼り付けます",
+    "connected": "コネクタ接続済み",
+    "connectedNext": "有効にして保存します",
+    "hostname": "ホスト名の追加と DNS 設定",
+    "hostnameNext": "Cloudflare ハブでホスト名を追加"
   }
 }

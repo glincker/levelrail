@@ -18,7 +18,8 @@
     "route": "En el túnel, abre Routes > Add route > Published application y usa una de estas URL de servicio:",
     "appsLabel": "Apps",
     "dashboardLabel": "Panel",
-    "originNote": "Para la URL https, pon tu dominio en Origin Server Name. La URL del panel no funciona si el panel solo escucha en 127.0.0.1; enrútalo por la URL de apps."
+    "originNote": "Para la URL https, pon tu dominio en Origin Server Name. La URL del panel no funciona si el panel solo escucha en 127.0.0.1; enrútalo por la URL de apps.",
+    "lanNote": "Si el panel solo escucha en tu dirección LAN, usa {{url}}."
   },
   "form": {
     "tokenLabel": "Token del túnel",
@@ -61,5 +62,41 @@
   "blocked": {
     "title": "Los visitantes no pueden llegar a este servidor",
     "body": "Cloudflare está conectado, pero un cortafuegos en este host bloquea la red del conector {{network}} (subred {{subnet}}). Ejecute esto en el servidor o añada la misma regla a su cortafuegos. No se ejecuta por usted, y este aviso desaparece en la siguiente comprobación."
+  },
+  "guide": {
+    "pick": "Elige el sistema de la máquina que ejecutará el conector. Puede ser distinto de este equipo.",
+    "systems": "Sistema operativo",
+    "system": {
+      "linux": "Linux",
+      "macos": "macOS",
+      "windows": "Windows",
+      "docker": "Docker"
+    },
+    "install": {
+      "linux": "Instala cloudflared (Debian y Ubuntu; otras distribuciones: consulta el repositorio de paquetes de Cloudflare).",
+      "macos": "Instala cloudflared con Homebrew.",
+      "windows": "Descarga y ejecuta el instalador.",
+      "docker": "Docker debe estar instalado. La imagen se descarga en el primer arranque."
+    },
+    "run": {
+      "linux": "Instálalo como servicio con el token.",
+      "macos": "Instálalo como servicio con el token.",
+      "windows": "En PowerShell como administrador, instala el servicio.",
+      "docker": "Inicia el contenedor del conector."
+    },
+    "verify": "Comprueba que está en marcha. El túnel muestra un conector conectado en un minuto.",
+    "download": "Descargar el instalador para Windows",
+    "elsewhere": "Ejecutar el conector en otra máquina"
+  },
+  "progress": {
+    "label": "Progreso de la configuración",
+    "done": "hecho",
+    "todo": "pendiente",
+    "created": "Túnel creado y token guardado",
+    "createdNext": "Pega abajo el token o el comando de instalación completo",
+    "connected": "Conector conectado",
+    "connectedNext": "Actívalo y guarda",
+    "hostname": "Nombre de host añadido y DNS listo",
+    "hostnameNext": "Añade un nombre de host en el centro de Cloudflare"
   }
 }

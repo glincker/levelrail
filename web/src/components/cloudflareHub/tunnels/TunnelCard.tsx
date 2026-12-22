@@ -9,6 +9,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { formatDate } from '@/lib/formatDate'
+import { TunnelSteps } from './TunnelSteps'
 import {
   useTunnelStatus,
   type Tunnel,
@@ -85,6 +86,14 @@ export function TunnelCard({
           </div>
         ) : null}
       </div>
+      {editable ? (
+        <TunnelSteps
+          connected={connectors.length > 0}
+          hostnames={tunnel.hostnames}
+          onRun={onRun}
+          onHostnames={onHostnames}
+        />
+      ) : null}
       <div className="flex flex-wrap items-center gap-1.5 text-xs">
         <span className="text-muted-foreground">
           {t('tunnels.connectors', { count: connectors.length })}

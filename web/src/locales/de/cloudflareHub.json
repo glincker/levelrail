@@ -467,9 +467,27 @@
       "systemd": "systemd",
       "levelrail": "Levelrail",
       "copy": "Kopieren",
-      "done": "Fertig"
+      "done": "Fertig",
+      "where": "Wo soll er laufen?",
+      "here": "Dieser Server",
+      "other": "Anderer Rechner",
+      "hereBody": "In einem Terminal, in dem die CLI an diesem Server angemeldet ist, ausführen:",
+      "hereSettings": "Oder Token kopieren, unter Einstellungen, Cloudflare Tunnel einfügen und speichern.",
+      "copyToken": "Token kopieren",
+      "openSettings": "Tunnel-Einstellungen öffnen"
     },
-    "criticalNote": "Dieser Plan leitet einen bestehenden Eintrag um, daher fragt das Anwenden nach einer erneuten Bestätigung."
+    "criticalNote": "Dieser Plan leitet einen bestehenden Eintrag um, daher fragt das Anwenden nach einer erneuten Bestätigung.",
+    "serviceHint": "Die Dienst-URL gilt aus Sicht des Connectors. Für dieses Dashboard: {{url}}.",
+    "steps": {
+      "label": "Schritte zur Tunnel-Einrichtung",
+      "created": "Tunnel erstellt",
+      "connector": "Connector verbunden",
+      "connectorNext": "Anleitung zum Starten",
+      "hostname": "Hostname hinzugefügt",
+      "hostnameNext": "Hostname festlegen",
+      "dns": "DNS-Einträge in Ordnung",
+      "dnsNext": "DNS-Einträge reparieren"
+    }
   },
   "activity": {
     "area": "Bereich",

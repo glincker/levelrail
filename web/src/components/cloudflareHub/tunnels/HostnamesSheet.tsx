@@ -15,6 +15,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { toast } from '@/components/ui/toast'
+import { lanServiceUrl } from '@/components/cloudflareTunnel/connectorCommands'
 import { CfApiError } from '../../../queries/cloudflareApi'
 import type { DnsFocus } from '../tabRegistry'
 import { hubStepUpMessage, useHubStepUp } from '../../../hooks/useHubStepUp'
@@ -56,6 +57,8 @@ export function HostnamesSheet({
 }>) {
   const { t } = useTranslation('cloudflareHub')
   const save = useSaveHostnames()
+  const lan = lanServiceUrl()
+  const presets: readonly string[] = lan ? [lan, ...PRESETS] : PRESETS
   const [rows, setRows] = useState<Row[]>(() =>
     tunnel.hostnames.length > 0
       ? tunnel.hostnames.map((h) =>
@@ -134,6 +137,11 @@ export function HostnamesSheet({
           <SheetDescription>{tunnel.name}</SheetDescription>
         </SheetHeader>
         <div className="grid gap-3 px-4 pb-4">
+          <p className="text-xs text-muted-foreground">
+            {t('tunnels.serviceHint', {
+              url: lan ?? 'http://host.docker.internal:8080',
+            })}
+          </p>
           <ul className="grid gap-2">
             {rows.map((r, i) => (
               <li
@@ -158,18 +166,14 @@ export function HostnamesSheet({
                 />
                 <NativeSelect
                   aria-label={t('tunnels.preset', { n: i + 1 })}
-                  value={
-                    (PRESETS as readonly string[]).includes(r.service)
-                      ? r.service
-                      : CUSTOM
-                  }
+                  value={presets.includes(r.service) ? r.service : CUSTOM}
                   onChange={(e) =>
                     e.target.value !== CUSTOM &&
                     edit(r.key, { service: e.target.value })
                   }
                 >
                   <option value={CUSTOM}>{t('tunnels.custom')}</option>
-                  {PRESETS.map((p) => (
+                  {presets.map((p) => (
                     <option key={p} value={p}>
                       {p}
                     </option>

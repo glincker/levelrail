@@ -78,15 +78,19 @@ func saveRolloutState(ctx context.Context, rs protectRolloutStore, row *store.Hu
 
 // protectOrigin is where the connector forwards the hostname, as seen from inside its container.
 func (rt *Router) protectOrigin(target string) string {
-	port := protectDefaultOriginPort
+	host, port := "host.docker.internal", protectDefaultOriginPort
 	if target == cloudflarehub.ProtectTargetApp && rt.ingressBoundPorts != nil {
 		if h, _ := rt.ingressBoundPorts(); h > 0 {
 			port = strconv.Itoa(h)
 		}
-	} else if _, p, err := net.SplitHostPort(rt.dashboardListenAddr); err == nil && p != "" {
+	} else if h, p, err := net.SplitHostPort(rt.dashboardListenAddr); err == nil && p != "" {
 		port = p
+		// A listener bound to one address is not reachable through the host gateway.
+		if ip := net.ParseIP(h); target != cloudflarehub.ProtectTargetApp && ip != nil && !ip.IsLoopback() && !ip.IsUnspecified() {
+			host = ip.String()
+		}
 	}
-	return "http://host.docker.internal:" + port
+	return "http://" + net.JoinHostPort(host, port)
 }
 
 func (rt *Router) protectApplier(ctx context.Context, c *cloudflarehub.Console, target string) *cloudflarehub.Applier {

@@ -26,9 +26,12 @@ import { ConfirmAction } from '@/components/ui/confirm-action'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { BrandIcon } from './BrandIcon'
+import { StepList } from './cloudflareTunnel/StepList'
+import { extractTunnelToken } from './cloudflareTunnel/connectorCommands'
 import { TunnelLogs } from './cloudflareTunnel/TunnelLogs'
 import {
   TunnelBlockedNotice,
+  TunnelElsewhere,
   TunnelFirewallHelp,
   TunnelSetupSteps,
 } from './cloudflareTunnel/TunnelHelp'
@@ -112,6 +115,37 @@ export function CloudflareTunnelCard({
           <TunnelBlockedNotice settings={settings} />
         ) : null}
 
+        <StepList
+          label={t('progress.label')}
+          steps={[
+            {
+              key: 'token',
+              label: t('progress.created'),
+              done: settings.has_token,
+              next: t('progress.createdNext'),
+            },
+            {
+              key: 'connector',
+              label: t('progress.connected'),
+              done: state === 'connected' || state === 'degraded',
+              next: t('progress.connectedNext'),
+            },
+            {
+              key: 'hostname',
+              label: t('progress.hostname'),
+              done: false,
+              next: (
+                <a
+                  href="/hubs/cloudflare?tab=tunnels"
+                  className="underline underline-offset-2"
+                >
+                  {t('progress.hostnameNext')}
+                </a>
+              ),
+            },
+          ]}
+        />
+
         <TunnelSetupSteps defaultOpen={!settings.has_token} />
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -125,7 +159,7 @@ export function CloudflareTunnelCard({
               autoComplete="off"
               value={token}
               onChange={(e) => {
-                setToken(e.target.value)
+                setToken(extractTunnelToken(e.target.value))
               }}
               disabled={pending}
               placeholder={
@@ -190,6 +224,8 @@ export function CloudflareTunnelCard({
             )}
           />
         </form>
+
+        <TunnelElsewhere />
 
         <TunnelFirewallHelp
           network={settings.network}

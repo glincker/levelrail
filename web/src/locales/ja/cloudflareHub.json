@@ -467,9 +467,27 @@
       "systemd": "systemd",
       "levelrail": "Levelrail",
       "copy": "コピー",
-      "done": "完了"
+      "done": "完了",
+      "where": "どこで実行しますか？",
+      "here": "このサーバー",
+      "other": "別のマシン",
+      "hereBody": "このサーバーにサインインした CLI のターミナルで実行します:",
+      "hereSettings": "またはトークンをコピーし、設定の Cloudflare Tunnel に貼り付けて保存します。",
+      "copyToken": "トークンをコピー",
+      "openSettings": "トンネル設定を開く"
     },
-    "criticalNote": "このプランは既存のレコードを付け替えるため、適用時に再確認が必要です。"
+    "criticalNote": "このプランは既存のレコードを付け替えるため、適用時に再確認が必要です。",
+    "serviceHint": "サービス URL はコネクタから見たものです。このダッシュボードには {{url}} を使います。",
+    "steps": {
+      "label": "トンネルの設定手順",
+      "created": "トンネル作成",
+      "connector": "コネクタ接続",
+      "connectorNext": "実行方法を表示",
+      "hostname": "ホスト名の追加",
+      "hostnameNext": "ホスト名を設定",
+      "dns": "DNS レコード確認",
+      "dnsNext": "DNS レコードを修正"
+    }
   },
   "activity": {
     "area": "領域",

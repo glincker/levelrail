@@ -18,7 +18,8 @@
     "route": "Öffnen Sie im Tunnel Routes > Add route > Published application und verwenden Sie eine dieser Service-URLs:",
     "appsLabel": "Apps",
     "dashboardLabel": "Dashboard",
-    "originNote": "Setzen Sie für die https-URL Origin Server Name auf Ihre Domain. Die Dashboard-URL funktioniert nicht, wenn das Dashboard nur auf 127.0.0.1 lauscht; leiten Sie es dann über die Apps-URL."
+    "originNote": "Setzen Sie für die https-URL Origin Server Name auf Ihre Domain. Die Dashboard-URL funktioniert nicht, wenn das Dashboard nur auf 127.0.0.1 lauscht; leiten Sie es dann über die Apps-URL.",
+    "lanNote": "Falls das Dashboard nur auf der LAN-Adresse lauscht, nutze dafür {{url}}."
   },
   "form": {
     "tokenLabel": "Tunnel-Token",
@@ -61,5 +62,41 @@
   "blocked": {
     "title": "Besucher erreichen diesen Server nicht",
     "body": "Cloudflare ist verbunden, aber eine Firewall auf diesem Host blockiert das Connector-Netzwerk {{network}} (Subnetz {{subnet}}). Führen Sie dies auf dem Server aus oder legen Sie dieselbe Regel in Ihrer Firewall an. Es wird nicht automatisch ausgeführt, und der Hinweis verschwindet bei der nächsten Prüfung."
+  },
+  "guide": {
+    "pick": "Wähle das System des Rechners, auf dem der Connector laufen soll. Es kann sich von diesem Computer unterscheiden.",
+    "systems": "Betriebssystem",
+    "system": {
+      "linux": "Linux",
+      "macos": "macOS",
+      "windows": "Windows",
+      "docker": "Docker"
+    },
+    "install": {
+      "linux": "cloudflared installieren (Debian und Ubuntu; andere Distributionen: siehe Cloudflare-Paketquelle).",
+      "macos": "cloudflared mit Homebrew installieren.",
+      "windows": "Installationsprogramm herunterladen und ausführen.",
+      "docker": "Docker muss installiert sein. Das Image wird beim ersten Start geladen."
+    },
+    "run": {
+      "linux": "Mit dem Token als Dienst installieren.",
+      "macos": "Mit dem Token als Dienst installieren.",
+      "windows": "In PowerShell als Administrator den Dienst installieren.",
+      "docker": "Connector-Container starten."
+    },
+    "verify": "Prüfe, ob er läuft. Der Tunnel zeigt innerhalb einer Minute einen verbundenen Connector.",
+    "download": "Windows-Installationsprogramm herunterladen",
+    "elsewhere": "Connector stattdessen auf einem anderen Rechner ausführen"
+  },
+  "progress": {
+    "label": "Einrichtungsfortschritt",
+    "done": "erledigt",
+    "todo": "offen",
+    "created": "Tunnel erstellt und Token gespeichert",
+    "createdNext": "Füge unten das Token oder den ganzen Installationsbefehl ein",
+    "connected": "Connector verbunden",
+    "connectedNext": "Aktivieren und speichern",
+    "hostname": "Hostname hinzugefügt und DNS eingerichtet",
+    "hostnameNext": "Hostname im Cloudflare-Hub hinzufügen"
   }
 }

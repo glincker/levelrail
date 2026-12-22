@@ -1,8 +1,8 @@
-import { copyText } from '@/lib/clipboard'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { CommandBlock } from '@/components/ui/code-block'
+import { CopyButton } from '@/components/ui/copy-button'
 import {
   Sheet,
   SheetContent,
@@ -11,34 +11,10 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { ConnectorGuide } from '@/components/cloudflareTunnel/ConnectorGuide'
+import { tokenFromRunCommand } from '@/components/cloudflareTunnel/connectorCommands'
 import type { TunnelRun } from '../../../queries/cloudflareTunnels'
-
-const KINDS = ['docker', 'systemd', 'levelrail'] as const
-
-function Snippet({
-  kind,
-  text,
-}: Readonly<{ kind: (typeof KINDS)[number]; text: string }>) {
-  const { t } = useTranslation('cloudflareHub')
-  const [copied, setCopied] = useState(false)
-  const copy = () => {
-    void copyText(text, () => setCopied(true))
-  }
-  return (
-    <section className="grid gap-1">
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="text-xs font-medium">{t(`tunnels.run.${kind}`)}</h3>
-        <Button type="button" size="sm" variant="ghost" onClick={copy}>
-          {copied ? <CheckGlassIcon /> : <CopyGlassIcon />}
-          {copied ? t('copied') : t('tunnels.run.copy')}
-        </Button>
-      </div>
-      <pre className="overflow-x-auto rounded-lg bg-muted p-2 font-mono text-xs break-all whitespace-pre-wrap">
-        {text}
-      </pre>
-    </section>
-  )
-}
 
 // The token lives only in this component's props; closing drops it.
 export function RunSheet({
@@ -47,6 +23,8 @@ export function RunSheet({
   onClose,
 }: Readonly<{ run: TunnelRun; name: string; onClose: () => void }>) {
   const { t } = useTranslation('cloudflareHub')
+  const [where, setWhere] = useState('here')
+  const token = tokenFromRunCommand(run.docker)
   return (
     <Sheet open onOpenChange={(o) => !o && onClose()}>
       <SheetContent className="overflow-y-auto sm:max-w-xl">
@@ -61,9 +39,35 @@ export function RunSheet({
           >
             {t('tunnels.run.shownOnce')}
           </p>
-          {KINDS.map((k) => (
-            <Snippet key={k} kind={k} text={run[k]} />
-          ))}
+          <Tabs value={where} onValueChange={(v) => setWhere(String(v))}>
+            <TabsList aria-label={t('tunnels.run.where')}>
+              <TabsTrigger value="here">{t('tunnels.run.here')}</TabsTrigger>
+              <TabsTrigger value="other">{t('tunnels.run.other')}</TabsTrigger>
+            </TabsList>
+            <TabsContent value="here">
+              <div className="space-y-2">
+                <p>{t('tunnels.run.hereBody')}</p>
+                <CommandBlock code={run.levelrail} secret wrap />
+                <p>{t('tunnels.run.hereSettings')}</p>
+                <div className="flex flex-wrap items-center gap-3">
+                  {token ? (
+                    <CopyButton value={token}>
+                      {t('tunnels.run.copyToken')}
+                    </CopyButton>
+                  ) : null}
+                  <a
+                    href="/settings/cloudflare-tunnel"
+                    className="underline underline-offset-2"
+                  >
+                    {t('tunnels.run.openSettings')}
+                  </a>
+                </div>
+              </div>
+            </TabsContent>
+            <TabsContent value="other">
+              <ConnectorGuide token={token} />
+            </TabsContent>
+          </Tabs>
         </div>
         <SheetFooter className="flex-row justify-end">
           <Button type="button" onClick={onClose}>

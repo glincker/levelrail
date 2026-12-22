@@ -468,9 +468,27 @@
       "systemd": "systemd",
       "levelrail": "Levelrail",
       "copy": "Copy",
-      "done": "Done"
+      "done": "Done",
+      "where": "Where should it run?",
+      "here": "This server",
+      "other": "Another machine",
+      "hereBody": "In a terminal where the CLI is signed in to this server, run:",
+      "hereSettings": "Or copy the token, paste it in Settings, Cloudflare Tunnel, and save.",
+      "copyToken": "Copy token",
+      "openSettings": "Open tunnel settings"
     },
-    "criticalNote": "This plan repoints an existing record, so applying it asks for a fresh confirmation."
+    "criticalNote": "This plan repoints an existing record, so applying it asks for a fresh confirmation.",
+    "serviceHint": "The service URL is as seen from the connector. For this dashboard use {{url}}.",
+    "steps": {
+      "label": "Tunnel setup steps",
+      "created": "Tunnel created",
+      "connector": "Connector connected",
+      "connectorNext": "Show how to run it",
+      "hostname": "Hostname added",
+      "hostnameNext": "Set a hostname",
+      "dns": "DNS records OK",
+      "dnsNext": "Fix DNS records"
+    }
   },
   "activity": {
     "area": "Area",

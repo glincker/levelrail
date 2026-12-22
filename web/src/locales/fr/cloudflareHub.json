@@ -467,9 +467,27 @@
       "systemd": "systemd",
       "levelrail": "Levelrail",
       "copy": "Copier",
-      "done": "Terminé"
+      "done": "Terminé",
+      "where": "Où doit-il s’exécuter ?",
+      "here": "Ce serveur",
+      "other": "Autre machine",
+      "hereBody": "Dans un terminal où la CLI est connectée à ce serveur, exécutez :",
+      "hereSettings": "Ou copiez le jeton, collez-le dans Paramètres, Cloudflare Tunnel, puis enregistrez.",
+      "copyToken": "Copier le jeton",
+      "openSettings": "Ouvrir les réglages du tunnel"
     },
-    "criticalNote": "Ce plan redirige un enregistrement existant, l’application demande donc une nouvelle confirmation."
+    "criticalNote": "Ce plan redirige un enregistrement existant, l’application demande donc une nouvelle confirmation.",
+    "serviceHint": "L’URL du service est vue depuis le connecteur. Pour ce tableau de bord, utilisez {{url}}.",
+    "steps": {
+      "label": "Étapes du tunnel",
+      "created": "Tunnel créé",
+      "connector": "Connecteur connecté",
+      "connectorNext": "Voir comment le lancer",
+      "hostname": "Nom d’hôte ajouté",
+      "hostnameNext": "Définir un nom d’hôte",
+      "dns": "Enregistrements DNS corrects",
+      "dnsNext": "Corriger les enregistrements DNS"
+    }
   },
   "activity": {
     "area": "Zone",

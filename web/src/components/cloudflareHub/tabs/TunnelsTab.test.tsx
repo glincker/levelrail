@@ -97,15 +97,15 @@ describe('TunnelsTab', () => {
     renderWithQueryI18n(<TunnelsTab hub={hub} canWrite />)
     fireEvent.click(await screen.findByText('Add tunnel'))
     fireEvent.click(await screen.findByText('Create'))
-    expect(
-      await screen.findByText('docker run cloudflared --token SECRET'),
-    ).toBeTruthy()
-    expect(screen.getByText(/Shown once/)).toBeTruthy()
+    expect(await screen.findByText(/Shown once/)).toBeTruthy()
+    expect(screen.queryByText(/levelrail SECRET/)).toBeNull()
+    fireEvent.click(screen.getByRole('tab', { name: 'Another machine' }))
+    fireEvent.click(await screen.findByRole('tab', { name: 'Docker' }))
+    fireEvent.click(await screen.findByText('Reveal'))
+    expect(document.body.textContent).toContain('run --token SECRET')
     fireEvent.click(screen.getByText('Done'))
     await waitFor(() =>
-      expect(
-        screen.queryByText('docker run cloudflared --token SECRET'),
-      ).toBeNull(),
+      expect(screen.queryByRole('tab', { name: 'Another machine' })).toBeNull(),
     )
   })
 

@@ -18,7 +18,8 @@
     "route": "在隧道中打开 Routes > Add route > Published application，并使用以下服务 URL 之一：",
     "appsLabel": "应用",
     "dashboardLabel": "控制台",
-    "originNote": "对于 https URL，请将 Origin Server Name 设为您的域名。如果控制台仅监听 127.0.0.1，控制台 URL 无法使用，请改走应用 URL。"
+    "originNote": "对于 https URL，请将 Origin Server Name 设为您的域名。如果控制台仅监听 127.0.0.1，控制台 URL 无法使用，请改走应用 URL。",
+    "lanNote": "如果控制面板只监听局域网地址，请使用 {{url}}。"
   },
   "form": {
     "tokenLabel": "隧道令牌",
@@ -61,5 +62,41 @@
   "blocked": {
     "title": "访问者无法访问此服务器",
     "body": "Cloudflare 已连接，但此主机上的防火墙阻止了连接器网络 {{network}}（子网 {{subnet}}）。请在服务器上运行以下命令，或在防火墙中添加相同的规则。系统不会代为执行，下次检查后此提示会消失。"
+  },
+  "guide": {
+    "pick": "请选择将运行连接器的机器的系统。它可能与当前电脑不同。",
+    "systems": "操作系统",
+    "system": {
+      "linux": "Linux",
+      "macos": "macOS",
+      "windows": "Windows",
+      "docker": "Docker"
+    },
+    "install": {
+      "linux": "安装 cloudflared (Debian 和 Ubuntu；其他发行版请参阅 Cloudflare 软件包仓库)。",
+      "macos": "使用 Homebrew 安装 cloudflared。",
+      "windows": "下载并运行安装程序。",
+      "docker": "需要先安装 Docker。首次运行时会拉取镜像。"
+    },
+    "run": {
+      "linux": "使用令牌将其安装为服务。",
+      "macos": "使用令牌将其安装为服务。",
+      "windows": "在以管理员身份运行的 PowerShell 中安装服务。",
+      "docker": "启动连接器容器。"
+    },
+    "verify": "检查是否正在运行。一分钟内隧道会显示已连接的连接器。",
+    "download": "下载 Windows 安装程序",
+    "elsewhere": "改为在另一台机器上运行连接器"
+  },
+  "progress": {
+    "label": "设置进度",
+    "done": "已完成",
+    "todo": "待完成",
+    "created": "已创建隧道并保存令牌",
+    "createdNext": "在下方粘贴令牌或完整的安装命令",
+    "connected": "连接器已连接",
+    "connectedNext": "启用并保存",
+    "hostname": "已添加主机名并配置 DNS",
+    "hostnameNext": "在 Cloudflare 中心添加主机名"
   }
 }

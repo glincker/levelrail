@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { CommandBlock } from '@/components/ui/code-block'
 import type { CloudflareTunnelSettings } from '@/queries/cloudflareTunnel'
 import { Summary } from '@/components/ui/summary'
+import { ConnectorGuide } from './ConnectorGuide'
+import { lanServiceUrl } from './connectorCommands'
 
 const DASHBOARD_URL = 'https://dash.cloudflare.com/?to=/:account/tunnels'
 const INGRESS_SERVICE_URL = 'https://host.docker.internal:443'
@@ -60,6 +62,7 @@ export function TunnelSetupSteps({
   defaultOpen,
 }: Readonly<{ defaultOpen: boolean }>) {
   const { t } = useTranslation('cloudflareTunnel')
+  const lan = lanServiceUrl()
   return (
     <Disclosure title={t('steps.title')} defaultOpen={defaultOpen}>
       <ol className="list-decimal space-y-2 pl-5">
@@ -89,8 +92,18 @@ export function TunnelSetupSteps({
             </dd>
           </dl>
           <p>{t('steps.originNote')}</p>
+          {lan ? <p>{t('steps.lanNote', { url: lan })}</p> : null}
         </li>
       </ol>
+    </Disclosure>
+  )
+}
+
+export function TunnelElsewhere() {
+  const { t } = useTranslation('cloudflareTunnel')
+  return (
+    <Disclosure title={t('guide.elsewhere')} defaultOpen={false}>
+      <ConnectorGuide />
     </Disclosure>
   )
 }

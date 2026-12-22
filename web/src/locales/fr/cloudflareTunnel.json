@@ -18,7 +18,8 @@
     "route": "Dans le tunnel, ouvrez Routes > Add route > Published application et utilisez l'une de ces URL de service :",
     "appsLabel": "Applications",
     "dashboardLabel": "Tableau de bord",
-    "originNote": "Pour l'URL https, indiquez votre domaine dans Origin Server Name. L'URL du tableau de bord ne fonctionne pas s'il écoute seulement sur 127.0.0.1 ; passez alors par l'URL des applications."
+    "originNote": "Pour l'URL https, indiquez votre domaine dans Origin Server Name. L'URL du tableau de bord ne fonctionne pas s'il écoute seulement sur 127.0.0.1 ; passez alors par l'URL des applications.",
+    "lanNote": "Si le tableau de bord n’écoute que sur l’adresse du réseau local, utilisez {{url}}."
   },
   "form": {
     "tokenLabel": "Jeton du tunnel",
@@ -61,5 +62,41 @@
   "blocked": {
     "title": "Les visiteurs ne peuvent pas atteindre ce serveur",
     "body": "Cloudflare est connecté, mais un pare-feu sur cet hôte bloque le réseau du connecteur {{network}} (sous-réseau {{subnet}}). Exécutez ceci sur le serveur ou ajoutez la même règle à votre pare-feu. Rien n'est exécuté à votre place, et cet avis disparaît à la prochaine vérification."
+  },
+  "guide": {
+    "pick": "Choisissez le système de la machine qui exécutera le connecteur. Il peut différer de cet ordinateur.",
+    "systems": "Système d’exploitation",
+    "system": {
+      "linux": "Linux",
+      "macos": "macOS",
+      "windows": "Windows",
+      "docker": "Docker"
+    },
+    "install": {
+      "linux": "Installez cloudflared (Debian et Ubuntu ; autres distributions : voir le dépôt de paquets Cloudflare).",
+      "macos": "Installez cloudflared avec Homebrew.",
+      "windows": "Téléchargez et lancez l’installateur.",
+      "docker": "Docker doit être installé. L’image est téléchargée au premier lancement."
+    },
+    "run": {
+      "linux": "Installez-le comme service avec le jeton.",
+      "macos": "Installez-le comme service avec le jeton.",
+      "windows": "Dans PowerShell en administrateur, installez le service.",
+      "docker": "Démarrez le conteneur du connecteur."
+    },
+    "verify": "Vérifiez qu’il fonctionne. Le tunnel affiche un connecteur connecté en moins d’une minute.",
+    "download": "Télécharger l’installateur Windows",
+    "elsewhere": "Exécuter plutôt le connecteur sur une autre machine"
+  },
+  "progress": {
+    "label": "Progression de la configuration",
+    "done": "terminé",
+    "todo": "à faire",
+    "created": "Tunnel créé et jeton enregistré",
+    "createdNext": "Collez ci-dessous le jeton ou la commande d’installation complète",
+    "connected": "Connecteur connecté",
+    "connectedNext": "Activez-le et enregistrez",
+    "hostname": "Nom d’hôte ajouté et DNS en place",
+    "hostnameNext": "Ajoutez un nom d’hôte dans le hub Cloudflare"
   }
 }
