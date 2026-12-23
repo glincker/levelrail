@@ -3,6 +3,7 @@ package build
 import (
 	"archive/tar"
 	"bytes"
+	"context"
 	"io"
 	"strings"
 	"testing"
@@ -131,7 +132,7 @@ func TestAttestSniffer_NeverBlocksTheImageStream(t *testing.T) {
 
 func TestNewSolveOpt_AttestAttrs(t *testing.T) {
 	for _, attest := range []bool{false, true} {
-		opt, err := newSolveOpt(Request{ContextDir: "testdata", Tag: "t:1", Attest: attest}, CacheConfig{}, discardWriteCloser{io.Discard})
+		opt, err := newSolveOpt(context.Background(), Request{ContextDir: "testdata", Tag: "t:1", Attest: attest}, CacheConfig{}, discardWriteCloser{io.Discard})
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -4,7 +4,6 @@ package diagbundle
 
 import (
 	"encoding/json"
-	"net/url"
 	"regexp"
 	"strings"
 )
@@ -74,9 +73,9 @@ func RedactTree(v any, token string) any {
 	return v
 }
 
-// RedactEnv keeps only names with one of the prefixes and masks every secret-looking value. Names in
-// sensitive (env names of sensitive runtime settings) are masked too, and any *_URL value is cut to scheme and host.
-func RedactEnv(environ []string, sensitive map[string]bool, prefixes ...string) map[string]string {
+// RedactEnv lists the names with one of the prefixes. A value is shown only when its name is in safe
+// and does not look like a secret; every other set value reads as NotShown.
+func RedactEnv(environ []string, safe map[string]bool, prefixes ...string) map[string]string {
 	out := map[string]string{}
 	for _, kv := range environ {
 		name, val, ok := strings.Cut(kv, "=")
@@ -84,50 +83,15 @@ func RedactEnv(environ []string, sensitive map[string]bool, prefixes ...string) 
 			continue
 		}
 		switch {
-		case IsSensitiveName(name) || sensitive[name]:
-			if val != "" {
-				val = Redacted
-			}
-		case strings.HasSuffix(strings.ToUpper(name), "_URL"):
-			val = hostOnly(val)
-		default:
+		case val == "":
+		case safe[name] && !IsSensitiveName(name):
 			val = RedactText(val)
+		default:
+			val = NotShown
 		}
 		out[name] = val
 	}
 	return out
-}
-
-// hostOnly keeps scheme and host of a URL; paths and queries often carry tokens.
-func hostOnly(raw string) string {
-	if raw == "" {
-		return raw
-	}
-	u, err := url.Parse(raw)
-	if err != nil || u.Scheme == "" || u.Host == "" {
-		return Redacted
-	}
-	return u.Scheme + "://" + u.Host
-}
-
-// ScrubNodes drops the address and certificate fingerprint of every node, so a shared bundle does not map the fleet.
-func ScrubNodes(v any) (any, error) {
-	tree, err := toTree(v)
-	if err != nil {
-		return nil, err
-	}
-	list, ok := tree.([]any)
-	if !ok {
-		return tree, nil
-	}
-	for _, item := range list {
-		if m, ok := item.(map[string]any); ok {
-			for _, k := range []string{"address", "mesh_address", "cert_fingerprint"} {
-				delete(m, k)
-			}
-		}
-	}
-	return list, nil
 }
 
 func hasAnyPrefix(name string, prefixes []string) bool {

@@ -15,7 +15,7 @@ func (c *Client) ReadVolumeFile(ctx context.Context, volumeName, relPath string)
 		return nil, err
 	}
 	resp, err := c.cli.ContainerCreate(ctx,
-		&container.Config{Image: chownHelperImage, Labels: c.withInstanceLabel(nil)},
+		&container.Config{Image: c.runRef(ctx, chownHelperImage), Labels: c.withInstanceLabel(nil)},
 		&container.HostConfig{Mounts: []mount.Mount{{Type: mount.TypeVolume, Source: volumeName, Target: "/v", ReadOnly: true}}},
 		nil, nil, "")
 	if err != nil {

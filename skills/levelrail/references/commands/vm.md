@@ -19,9 +19,17 @@ Usage:
   levelrail-cli vm set <memory|cpus|disk|dashboard-port|ingress-port|shares-max|isolation-recheck> <value>
   (check and change ports with a restart and automatic restore: levelrail-cli ports, levelrail-cli ports set --runtime vm)
   levelrail-cli vm set docker-socket <on|off>   (off by default; ISOLATION IS REDUCED while on)
+  levelrail-cli vm set private-hosts-max <N>
+  levelrail-cli vm set proxy <http://host:port|-|off>   (- reads the URL from standard input, needed when it has a password)
+  levelrail-cli vm set no-proxy <host,.domain,range|off>
+  levelrail-cli vm set ca-file <PEM file|off>   (company root certificates the VM should trust)
+  levelrail-cli vm egress add <host:port>   (let the VM reach one private host; everything else private stays blocked)
+  levelrail-cli vm egress rm <host:port>
+  levelrail-cli vm egress refresh   (look the names up again and take over changed addresses)
+  levelrail-cli vm egress list [--json]
   levelrail-cli vm docker-context [--apply]
   levelrail-cli vm recheck   (run the isolation check now; a failure stops the VM)
-  levelrail-cli vm watch     (recheck on the interval while host Docker access is on; vm start runs it)
+  levelrail-cli vm watch     (recheck on the interval while host Docker access is on or a private host is open; vm start runs it)
   levelrail-cli vm share add <absolute folder> [--guest-path /mnt/shares/NAME]
   levelrail-cli vm share rm <host folder|guest path>
   levelrail-cli vm share list [--json]
@@ -48,6 +56,16 @@ APP_ADMIN_USERNAME, default admin) at vm init to create the admin without regist
 Runs Levelrail in a private Linux VM with no host folders mounted unless you share one (macOS, experimental).
 Shared folders are opt in, always read-only and apply on the next start.
 Enable with APP_VM_EXPERIMENTAL=on. Settings live in a host file; env only seeds it at init.
+
+Work network: the VM reaches no private address until you name one with vm egress add. An entry is one
+exact host and TCP port. Names are looked up on this computer when added and pinned, so a later DNS
+change opens nothing until vm egress refresh. Loopback, link local, cloud metadata and this
+computer's own addresses are always refused. If an open address later becomes one of this computer's,
+the VM is cut off from it within isolation-recheck seconds. Egress changes apply at once; the proxy, no-proxy and
+CA apply on the next start, before the first download on a new VM. A proxy with a private address is
+opened by setting it, and apps can then reach whatever the proxy allows. HTTP_PROXY and similar
+variables on this computer are never copied into the VM. These settings live on this computer only:
+the dashboard and API inside the VM cannot change them.
 
 Host Docker access (docker-socket on) gives the docker command on this Mac the VM's engine through
 a private unix socket. Isolation is reduced while it is on: containers started that way skip
@@ -84,6 +102,8 @@ creation; it cannot change or delete an existing database. It lasts APP_VM_LOGIN
 one. The token is never printed, and is sent only while the VM forward holds the dashboard port.
 
 Seeds: APP_VM_DOCKER_SOCKET (off), APP_VM_ISOLATION_RECHECK_SEC (300), read at vm init only.
+Seeds: APP_VM_PRIVATE_HOSTS (host:port, comma separated), APP_VM_PRIVATE_HOSTS_MAX (16, at most 64),
+APP_VM_PROXY, APP_VM_NO_PROXY, APP_VM_CA_FILE, read at the first vm init only.
 Limits: APP_VM_UPGRADE_HEALTH_TIMEOUT (5m, stored in the settings file), APP_VM_SOCKET_PATH_MAX (104).
 Limits: APP_VM_WATCH_LIST_ERRORS (3, stored in the settings file): failed VM listings in a row before
 the watcher stops a VM with host Docker access on.

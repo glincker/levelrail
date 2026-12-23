@@ -263,6 +263,10 @@
       "mode": {
         "title": "Zugriffsmodus für Agenten",
         "description": "Legen Sie fest, was KI-Agenten tun dürfen und in welchen Umgebungen."
+      },
+      "permissions": {
+        "title": "Agentenberechtigungen",
+        "description": "Legen Sie fest, wo Agenten schreiben dürfen und welche Aktionen eine Person freigeben muss."
       }
     }
   },

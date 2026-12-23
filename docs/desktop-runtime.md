@@ -43,6 +43,7 @@ Init creates these files and folders, all under `~/Library/Application Support/L
 - `settings.json`: the VM settings (memory, CPUs, disk, ports).
 - `admin-credentials`: only for headless installs (see below), mode `0600`.
 - `levelrail.yaml`: the VM template, mode `0600`.
+- `proxy-url` and `company-ca.pem`: only when you set a proxy or a company CA, mode `0600`.
 - `lima/`: a private Lima home. The VM instance lives in `lima/levelrail`.
 
 ### Create your account
@@ -157,6 +158,49 @@ While it is on, the isolation check is repeated every 300 seconds (`vm set isola
 
 Turn it off with `levelrail-cli vm set docker-socket off`, restart the VM, and remove the context with `docker context rm levelrail`. This has not been tried on a real Mac yet.
 
+## Work network: private hosts, proxy and company CA
+
+By default the VM reaches the internet but no private address. On a company network you can open single hosts, set a proxy and add your company's root certificates. All of it is off until you set it.
+
+```bash
+levelrail-cli vm egress add git.corp.example:443
+levelrail-cli vm egress add 10.20.0.15:5432
+levelrail-cli vm egress list
+levelrail-cli vm egress rm git.corp.example:443
+
+levelrail-cli vm set proxy http://proxy.corp.example:3128
+levelrail-cli vm set no-proxy .corp.example,10.0.0.0/8
+levelrail-cli vm set ca-file ~/Downloads/company-root.pem
+```
+
+**Private hosts.** One entry opens one exact host on one TCP port, for the VM and every app in it. Wildcards and address ranges are refused, and so are loopback, link local and cloud metadata addresses, the VM's own networks and every address of your Mac. Only IPv4 is supported. A change applies to a running VM at once, and removing a host also cuts its open connections. `vm status` and `vm egress list` show a removed host as `closing` while the VM may still reach it, and `unknown` when a start did not finish. Restart the VM in that case.
+
+**Names are pinned.** Your Mac looks a name up when you add it, and only those addresses are opened. If DNS later gives another answer, nothing new opens. `vm start` prints a warning, and `vm egress refresh` looks all names up again, shows what changed and takes it over. An address can belong to another device on another network, so remove hosts you no longer need. If an open address becomes one of your Mac's own, for example after joining another Wi-Fi, a background `vm watch` process closes it at its next check, every 300 seconds by default (`vm set isolation-recheck`). It stays closed until `vm egress refresh` or the next start. If it cannot be closed, the VM is stopped.
+
+**Proxy.** It is used by the package installer, the Docker engine and the control plane in the VM, from the first boot on. A proxy on a private address is opened for you. A proxy on your Mac's own loopback cannot be used. If the proxy needs a password, run `vm set proxy -` and enter the URL there, so it does not land in your shell history. The password is kept in private files on your Mac and in the VM, and is never shown by `vm status` or included in `vm export`. Running apps do not get the proxy setting or the password. Image builds get a proxy only when it has no password, see below. The Docker engine and the control plane do use the password on behalf of whoever can deploy: an image reference such as `registry.corp.example/app`, or a Git address, is fetched through the proxy with it. So anyone who can deploy in this VM can make it contact whatever the proxy allows your account to reach. Apps can still connect to the proxy's address, and through it reach whatever the proxy allows without a password. Named private hosts are contacted directly.
+
+**Company CA.** The file must hold only CA certificates in PEM format. A copy is stored, so a later change to your file has no effect until you set it again. The VM and its Docker engine then trust these certificates for every connection. App containers and builds do not get them yet.
+
+**Image builds.** A proxy without a password is given to build steps, so `RUN npm install` or `pip install` can download through it. For Dockerfiles it is passed as the standard `HTTP_PROXY` build arguments, which are left out of the image history and the cache key. If a Dockerfile declares `ARG HTTP_PROXY`, or copies it into `ENV` or a file, the proxy address ends up in that image. A build argument you set yourself wins.
+
+A proxy with a password is never given to build steps: any step could print it or save it in the image. The build log says so, and steps that download fail behind such a proxy. Point the VM at a proxy without a password, such as a local authenticating relay on your network, if you need builds to download.
+
+The company CA works differently for the two builders. Automatic (Railpack) builds mount it into every step and do not save it in the image. There is no clean way to do that for a Dockerfile, so it is offered as a build secret that each downloading step has to ask for:
+
+```dockerfile
+RUN --mount=type=secret,id=levelrail-ca,target=/run/secrets/levelrail-ca.pem \
+    SSL_CERT_FILE=/run/secrets/levelrail-ca.pem NODE_EXTRA_CA_CERTS=/run/secrets/levelrail-ca.pem \
+    npm ci
+```
+
+`pip` reads `SSL_CERT_FILE` in recent versions, older ones need `PIP_CERT`. The secret is never part of a layer. The app itself does not trust the CA at run time.
+
+The proxy, `no-proxy` and the CA apply on the next start. Use `off` to remove one. Your Mac's own `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY` are never copied into the VM.
+
+To set these before the first boot, run `vm init --no-start`, set them, then `vm start`. For scripts, `APP_VM_PRIVATE_HOSTS` (comma separated), `APP_VM_PRIVATE_HOSTS_MAX`, `APP_VM_PROXY`, `APP_VM_NO_PROXY` and `APP_VM_CA_FILE` seed the first `vm init` and are ignored afterwards.
+
+These settings live on your Mac, and neither the dashboard nor the API in the VM can change them. The list is enforced by the firewall inside the VM, so the `private_hosts` check fails when an address is open that you did not name. A program that gains root in the VM could still change that firewall, and fake the check.
+
 ## Shared folders
 
 Nothing is shared until you add a folder. Every share is read-only, and writable shares do not exist.
@@ -211,7 +255,8 @@ levelrail-cli vm set isolation-recheck 300
 | ingress-port | 8880, else the next free loopback port | 1024 or higher, not in use | `APP_VM_INGRESS_PORT` |
 | shares-max | 8 | 1 to 32 shared folders | `APP_VM_SHARES_MAX` |
 | docker-socket | off | on or off, reduces isolation | `APP_VM_DOCKER_SOCKET` |
-| isolation-recheck | 300 seconds | 60 to 3600, used while docker-socket is on | `APP_VM_ISOLATION_RECHECK_SEC` |
+| private-hosts-max | 16 | 1 to 64 private hosts | `APP_VM_PRIVATE_HOSTS_MAX` |
+| isolation-recheck | 300 seconds | 60 to 3600, used while docker-socket is on or a private host is open | `APP_VM_ISOLATION_RECHECK_SEC` |
 
 A change to memory, CPUs, ports or shared folders takes effect on the next start. `vm set` says so when the VM is running. The boot timeout defaults to 180 seconds and is set with `APP_VM_BOOT_TIMEOUT`.
 
@@ -230,7 +275,7 @@ Real use with apps such as OpenClaw, and use on an 8 GB machine, is not measured
 
 ## What the isolation guarantees
 
-On every start, the guest runs an eleven-check self-check, and `vm status` shows the result. The checks are `docker_socket`, `rules_loaded`, `publish_loopback`, `no_wildcard_publish`, `no_docker_tcp`, `app_pool_allowed`, `host_mounts`, `shares_readonly`, `host_unreachable`, `lan_unreachable` and `dns_allowed`. A failing check stops the VM.
+On every start, the guest runs a twelve-check self-check, and `vm status` shows the result. The checks are `docker_socket`, `rules_loaded`, `private_hosts`, `publish_loopback`, `no_wildcard_publish`, `no_docker_tcp`, `app_pool_allowed`, `host_mounts`, `shares_readonly`, `host_unreachable`, `lan_unreachable` and `dns_allowed`. A failing check stops the VM.
 
 - **No host files by default.** Nothing from your Mac is mounted unless you share a folder, and your home folder cannot be shared.
 - **Shares are read-only.** `host_mounts` checks the number of mounts and `shares_readonly` checks that each is mounted read-only in the guest. Root inside the guest could try to remount one; whether the Mac side also refuses writes is not yet proven.
@@ -238,7 +283,7 @@ On every start, the guest runs an eleven-check self-check, and `vm status` shows
 - **Links are withheld from a port squatter.** Browsers try `[::1]` first for `*.localhost`. While the VM runs, the CLI and desktop app print or open the dashboard or registration link only when the VM itself holds that address. If it is unheld or another program listens there, the link is withheld. A taken port is replaced at the next start. This is not yet proven on a real Mac.
 - **No Docker socket on the host,** unless you turn on [host Docker CLI access](#host-docker-cli-access). The host needs no Docker installation.
 - **No host clipboard or sound device.**
-- **The guest cannot reach your Mac.** Guest and container traffic to the Mac's loopback is blocked, including through the gateway address and from containers that use host networking. The guest also cannot reach private and LAN addresses. Internet access works, and DNS works through the gateway.
+- **The guest cannot reach your Mac.** Guest and container traffic to the Mac's loopback is blocked, including through the gateway address and from containers that use host networking. The guest also cannot reach private and LAN addresses, except the exact hosts you [name yourself](#work-network-private-hosts-proxy-and-company-ca). Internet access works, and DNS works through the gateway.
 - **App networks stay reachable.** The control plane unit sets `APP_NETWORK_POOL=172.30.0.0/15`, inside the Docker range the firewall allows. A pool in a dropped range (for example the default `10.88.0.0/14`) would make every app time out, so `app_pool_allowed` fails the check if `/etc/levelrail/controlplane.env` overrides it outside that range. `vm upgrade` rewrites the unit, so existing VMs pick the pool up.
 - **Direct app access.** Apps are reached through ingress at `<app>.localhost`, with the normal ingress shield and authentication.
 
@@ -310,6 +355,8 @@ levelrail-cli vm start
 - Intel Macs.
 - Windows, and WSL2, which is design only.
 - Linux desktops, which have no VM and no isolation claim.
+- Builds behind the proxy and with the company CA on a real VM.
+- Private hosts, the proxy and the company CA on a real VM. The firewall rules were tested in a Linux container only.
 - Shared folders on a real Mac: the mounts, read-only enforcement by the Mac side, switching an existing VM out of plain mode and back, and symlinks inside a shared folder.
 - Upgrading an existing VM. The old guest unit stays until provisioning runs again, and only a fresh `vm init` was tested.
 - Amd64 images, and Rosetta.

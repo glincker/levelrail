@@ -1,6 +1,7 @@
 package build
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"path/filepath"
@@ -25,7 +26,7 @@ import (
 // whatever the previous build left in each configured backend, then
 // updates it. A zero-value cache disables caching for this build
 // entirely, not an empty-but-present cache.
-func newSolveOpt(req Request, cache CacheConfig, out io.WriteCloser) (*bkclient.SolveOpt, error) {
+func newSolveOpt(ctx context.Context, req Request, cache CacheConfig, out io.WriteCloser) (*bkclient.SolveOpt, error) {
 	if err := req.Validate(); err != nil {
 		return nil, err
 	}
@@ -105,12 +106,13 @@ func newSolveOpt(req Request, cache CacheConfig, out io.WriteCloser) (*bkclient.
 		},
 	}
 
-	if err := applyPush(opt, req.Push, cache); err != nil {
+	if err := applyPush(ctx, opt, req.Push, cache); err != nil {
 		return nil, err
 	}
 	if req.Push == nil {
-		applyCacheAuth(opt, req.CacheAuth, cache)
+		applyCacheAuth(ctx, opt, req.CacheAuth, cache)
 	}
+	applyImageMirror(ctx, opt, dockerfilePath, req.BuildArgs)
 	if len(req.Secrets) > 0 {
 		opt.Session = append(opt.Session, secretsprovider.FromMap(req.Secrets))
 	}

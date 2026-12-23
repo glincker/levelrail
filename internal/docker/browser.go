@@ -92,7 +92,7 @@ func (c *Client) StartBrowser(ctx context.Context, spec BrowserSpec) (*Browser, 
 		return nil, fmt.Errorf("docker: browser debug port %d: %w", spec.DebugPort, err)
 	}
 	cfg := &container.Config{
-		Image:        spec.Image,
+		Image:        c.runRef(ctx, spec.Image),
 		Cmd:          spec.Command,
 		Env:          toDockerEnv(spec.Env),
 		Labels:       c.workloadLabels(spec.Labels),
@@ -135,7 +135,7 @@ func (b *Browser) Close() {
 // EnsureImageID makes ref available locally and returns its image ID. pulled
 // reports whether this call had to pull it.
 func (c *Client) EnsureImageID(ctx context.Context, ref string) (id string, pulled bool, err error) {
-	if inspected, ierr := c.cli.ImageInspect(ctx, ref); ierr == nil {
+	if inspected, ierr := c.inspectImage(ctx, ref); ierr == nil {
 		return inspected.ID, false, nil
 	} else if !cerrdefs.IsNotFound(ierr) {
 		return "", false, fmt.Errorf("docker: inspect image %q: %w", ref, ierr)
@@ -143,7 +143,7 @@ func (c *Client) EnsureImageID(ctx context.Context, ref string) (id string, pull
 	if err := c.ensureImage(ctx, ref, nil, false, nil); err != nil {
 		return "", false, err
 	}
-	inspected, err := c.cli.ImageInspect(ctx, ref)
+	inspected, err := c.inspectImage(ctx, ref)
 	if err != nil {
 		return "", false, fmt.Errorf("docker: inspect pulled image %q: %w", ref, err)
 	}

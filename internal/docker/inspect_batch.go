@@ -35,7 +35,7 @@ func (c *Client) InspectManyByName(ctx context.Context, names []string) (map[str
 			return nil, fmt.Errorf("docker: list %d containers by name: %w", end-start, err)
 		}
 		for _, s := range summaries {
-			state := toContainerState(s)
+			state := toContainerState(ctx, s)
 			if _, asked := out[state.Name]; !asked || out[state.Name] != nil {
 				continue
 			}

@@ -219,9 +219,15 @@ func (e *vmEnv) shareShow(ctx context.Context, jsonOut bool, stdout io.Writer, l
 	return nil
 }
 
-func (e *vmEnv) isRunning(ctx context.Context) bool {
+// running reports a failed lookup apart from a stopped VM.
+func (e *vmEnv) running(ctx context.Context) (bool, error) {
 	inst, err := e.instance(ctx)
-	return err == nil && inst != nil && inst.Status == "Running"
+	return err == nil && inst != nil && inst.Status == "Running", err
+}
+
+func (e *vmEnv) isRunning(ctx context.Context) bool {
+	on, _ := e.running(ctx)
+	return on
 }
 
 func (e *vmEnv) printRestartHint(ctx context.Context, stdout io.Writer) {

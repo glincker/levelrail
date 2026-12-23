@@ -190,7 +190,7 @@ type vmDeletion struct {
 }
 
 func (e *vmEnv) deletionPlan(uninstall, keepCreds bool) vmDeletion {
-	d := vmDeletion{paths: []string{e.instanceDir(), filepath.Join(e.dataDir, "levelrail.yaml"), e.settingsPath, filepath.Join(e.dataDir, vmWatchOwner), filepath.Join(e.dataDir, vmWatchLog)}}
+	d := vmDeletion{paths: []string{e.instanceDir(), filepath.Join(e.dataDir, "levelrail.yaml"), e.settingsPath, vmruntime.ProxyPath(e.dataDir), vmruntime.CompanyCAPath(e.dataDir), filepath.Join(e.dataDir, vmWatchOwner), filepath.Join(e.dataDir, vmWatchLog)}}
 	d.paths = append(d.paths, vmruntime.LockPath(e.settingsPath))
 	locks, _ := filepath.Glob(filepath.Join(e.dataDir, vmWatchLockPrefix+"*"))
 	d.paths = append(d.paths, locks...)
@@ -257,6 +257,8 @@ type guestChange struct {
 // reprovision rewrites the unit and egress files that differ and reports what changed.
 func (e *vmEnv) reprovision(ctx context.Context, s vmruntime.Settings) (egress, units bool, err error) {
 	ls := s.ToLima()
+	// The check must expect what runs now. Pending changes come with the next start.
+	ls.Guest.Network = guest.Network{Allowed: openPairs(s)}
 	files, err := guest.Files(ls.Guest, vmSidecar(s))
 	if err != nil {
 		return false, false, err
@@ -340,6 +342,9 @@ func (e *vmEnv) upgrade(ctx context.Context, bin string, stdout io.Writer, looku
 	if p := s.Pending(); slices.Contains(p, "docker-socket") || slices.Contains(p, "isolation-recheck") {
 		return errors.New("host Docker access settings changed since the last start; run `" + cliProg + " vm stop` and `" + cliProg + " vm start` first")
 	}
+	if s.Applied == nil || (s.Applied.Network != nil && s.Applied.Network.Unconfirmed) {
+		return errors.New("it is not certain which private hosts the running VM can reach; run `" + cliProg + " vm stop` and `" + cliProg + " vm start` first")
+	}
 	yaml, err := e.render(s, l)
 	if err != nil {
 		return err
@@ -365,6 +370,12 @@ func (e *vmEnv) upgrade(ctx context.Context, bin string, stdout io.Writer, looku
 	if egress {
 		if err := e.guestSh(ctx, "sudo", "systemctl", "restart", guest.IsolationUnit); err != nil {
 			return err
+		}
+		// Fresh rules allow no private host, so the running list is loaded again.
+		if a := s.Applied; a != nil && a.Network != nil && len(a.Network.Pairs())+len(a.Network.Revoked) > 0 {
+			if err := e.pushAllowed(ctx, s, a.Network.Hosts, a.Network.ProxyPairs, nil); err != nil {
+				return fmt.Errorf("restore access to the private hosts: %w", err)
+			}
 		}
 	}
 	stamp := time.Now().UTC().Format(vmBackupStamp)

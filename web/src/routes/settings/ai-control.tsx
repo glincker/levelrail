@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ShieldCheckGlassIcon } from '@thesvg/ui-react'
 import { aiControlQueryOptions, useAiControl } from '../../queries/aiControl'
 import { AiControlCard } from '../../components/AiControlCard'
+import { AgentPermissionsSection } from '../../components/settings/AgentPermissionsSection'
 import {
   SettingsCardSkeleton,
   SettingsHeaderSkeleton,
@@ -68,6 +69,7 @@ function AiControlPage() {
                 embedded
               />
             </SettingsSection>
+            <AgentPermissionsSection />
           </SettingsSectionList>
         </div>
       </SettingsPage>

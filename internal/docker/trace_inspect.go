@@ -39,7 +39,7 @@ type ImageDetailInspector interface {
 
 // InspectImageDetails implements ImageDetailInspector.
 func (c *Client) InspectImageDetails(ctx context.Context, ref string) (*ImageDetails, error) {
-	info, err := c.cli.ImageInspect(ctx, ref)
+	info, err := c.inspectImage(ctx, ref)
 	if err != nil {
 		return nil, fmt.Errorf("docker: inspect image %q: %w", ref, err)
 	}

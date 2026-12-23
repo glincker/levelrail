@@ -3878,5 +3878,22 @@
       "disconnectTitle": "{{account}} trennen?",
       "disconnectEffect": "Aus diesem Konto gewählte Apps klonen erst wieder nach erneuter Anmeldung."
     }
+  },
+  "imageMirror": {
+    "title": "Image-Spiegel",
+    "description": "Images über einen Firmenspiegel wie Artifactory laden.",
+    "summary": "Woher Images geladen werden",
+    "prefixLabel": "Spiegel-Präfix",
+    "prefixHint": "Wird für die Images von Node-Agent und BuildKit vor den Registry-Host gesetzt.",
+    "allLabel": "Präfix für alle öffentlichen Downloads verwenden",
+    "allHint": "Apps, Datenbanken, Vorlagen, Hilfs-Images und FROM-Zeilen in Builds. Images mit eigenem Login werden direkt geladen.",
+    "rulesLabel": "Spiegel pro Registry",
+    "rulesHint": "Ein Eintrag registry=host/pfad pro Zeile. Eine Regel hat Vorrang vor dem Präfix.",
+    "credentialLabel": "Spiegel-Login",
+    "credentialHint": "Ein gespeicherter Login für den Spiegel-Host. Nutze ein Konto nur mit Leserechten auf die gespiegelten Repositorys.",
+    "anonymous": "Anonym",
+    "save": "Spiegel speichern",
+    "saved": "Image-Spiegel gespeichert",
+    "error": "Image-Spiegel konnte nicht gespeichert werden"
   }
 }

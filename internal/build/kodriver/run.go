@@ -13,6 +13,7 @@ import (
 )
 
 // childEnvNames and childEnvPrefixes are the only variables a ko child inherits, so no control plane secret reaches it.
+// A proxy URL with credentials stays out too, see carriesProxyCredentials.
 var (
 	childEnvPrefixes = []string{"XDG_"}
 	childEnvNames    = map[string]bool{
@@ -24,16 +25,26 @@ var (
 	}
 )
 
+// carriesProxyCredentials looks for userinfo by its separator, so a URL without a scheme or one that
+// does not parse is caught as well.
+func carriesProxyCredentials(name, value string) bool {
+	switch strings.ToUpper(name) {
+	case "HTTP_PROXY", "HTTPS_PROXY":
+		return strings.Contains(value, "@")
+	}
+	return false
+}
+
 // childEnv drops GOFLAGS on purpose: a flag such as -toolexec would run a program on the node.
 func childEnv() []string {
 	var out []string
 	for _, kv := range os.Environ() {
-		name, _, _ := strings.Cut(kv, "=")
+		name, value, _ := strings.Cut(kv, "=")
 		ok := childEnvNames[name]
 		for _, p := range childEnvPrefixes {
 			ok = ok || strings.HasPrefix(name, p)
 		}
-		if ok {
+		if ok && !carriesProxyCredentials(name, value) {
 			out = append(out, kv)
 		}
 	}

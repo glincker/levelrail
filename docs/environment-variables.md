@@ -62,6 +62,7 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_ABUSE_SUGGEST_CLIENT_SHARE` | [`abuse.suggest_client_share`](/runtime-settings-security#abuse) | `0.25` |
 | `APP_ACCOUNT_AVATAR_MAX_BYTES` | [`account.avatar_max_bytes`](/runtime-settings-security#account) | `262144` |
 | `APP_ACCOUNT_AVATAR_MAX_DIMENSION` | [`account.avatar_max_dimension`](/runtime-settings-security#account) | `1024` |
+| `APP_AGENT_DESTRUCTIVE_APPROVAL` | [`agent.destructive_approval`](/runtime-settings-security#agent) | `false` |
 | `APP_AGENT_IDENTITY_DEFAULT_DAYS` | [`agent.identity_default_days`](/runtime-settings-security#agent) | `30` |
 | `APP_AGENT_IDENTITY_MAX_DAYS` | [`agent.identity_max_days`](/runtime-settings-security#agent) | `90` |
 | `APP_AGENT_SIGN_IN_APPROVER_MISSES_PER_HOUR` | [`agent.sign_in_approver_misses_per_hour`](/runtime-settings-security#agent) | `10` |
@@ -72,6 +73,8 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_AGENT_SIGN_IN_PENDING_PER_IP_MAX` | [`agent.sign_in_pending_per_ip_max`](/runtime-settings-security#agent) | `3` |
 | `APP_AGENT_SIGN_IN_POLL_INTERVAL_SECONDS` | [`agent.sign_in_poll_interval_seconds`](/runtime-settings-security#agent) | `5` |
 | `APP_AGENT_SIGN_IN_START_PER_IP_PER_HOUR` | [`agent.sign_in_start_per_ip_per_hour`](/runtime-settings-security#agent) | `10` |
+| `APP_AGENT_WRITE_PROJECTS` | [`agent.write_projects`](/runtime-settings-security#agent) | empty |
+| `APP_AGENT_WRITE_SCOPE` | [`agent.write_scope`](/runtime-settings-security#agent) | `all` |
 | `APP_API_RATE_LIMIT_FAILED_AUTH_RPM` | [`api.rate_limit_failed_auth_rpm`](/runtime-settings-security#api) | `30` |
 | `APP_API_RATE_LIMIT_READ_RPM` | [`api.rate_limit_read_rpm`](/runtime-settings-security#api) | `600` |
 | `APP_API_RATE_LIMIT_TOKEN_REDEEM_RPM` | [`api.rate_limit_redeem_rpm`](/runtime-settings-security#api) | `10` |
@@ -861,8 +864,11 @@ These variables only seed the default of a [runtime setting](/runtime-settings).
 | `APP_REGISTRY_DOCKERHUB_TAG_MAX_LIMIT` | [`registry.dockerhub.tag_max_limit`](/runtime-settings-deploys#registry) | `100` |
 | `APP_REGISTRY_DOCKERHUB_TAG_PAGE_SIZE` | [`registry.dockerhub.tag_page_size`](/runtime-settings-deploys#registry) | `25` |
 | `APP_REGISTRY_DOCKERHUB_USE_CREDENTIAL` | [`registry.dockerhub.use_credential`](/runtime-settings-deploys#registry) | `true` |
+| `APP_REGISTRY_MIRROR_ALL_PULLS` | [`registry.mirror_all_pulls`](/runtime-settings-deploys#registry) | `false` |
+| `APP_REGISTRY_MIRROR_CREDENTIAL` | [`registry.mirror_credential`](/runtime-settings-deploys#registry) | empty |
 | `APP_REGISTRY_MIRROR_FALLBACKS` | [`registry.mirror_fallbacks`](/runtime-settings-deploys#registry) | empty |
 | `APP_REGISTRY_MIRROR_PREFIX` | [`registry.mirror_prefix`](/runtime-settings-deploys#registry) | empty |
+| `APP_REGISTRY_MIRROR_RULES` | [`registry.mirror_rules`](/runtime-settings-deploys#registry) | empty |
 | `APP_LINKS_MAX` | [`resources.app_links_max`](/runtime-settings-deploys#resources) | `10` |
 | `APP_RESOURCE_DESCRIPTION_MAX_CHARS` | [`resources.description_max_chars`](/runtime-settings-deploys#resources) | `280` |
 | `APP_RESOURCE_NOTES_MAX_BYTES` | [`resources.notes_max_bytes`](/runtime-settings-deploys#resources) | `65536` |

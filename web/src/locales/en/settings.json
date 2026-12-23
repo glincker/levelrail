@@ -3878,5 +3878,22 @@
       "disconnectTitle": "Disconnect {{account}}?",
       "disconnectEffect": "Apps picked from this account stop cloning until it signs in again."
     }
+  },
+  "imageMirror": {
+    "title": "Image mirror",
+    "description": "Pull images through a company mirror such as Artifactory.",
+    "summary": "Where images are pulled from",
+    "prefixLabel": "Mirror prefix",
+    "prefixHint": "Put in front of the registry host for the node agent and BuildKit images.",
+    "allLabel": "Use the prefix for every public pull",
+    "allHint": "Apps, databases, templates, helper images and build FROM lines. Images with their own login are pulled directly.",
+    "rulesLabel": "Mirrors per registry",
+    "rulesHint": "One registry=host/path entry per line. A rule wins over the prefix.",
+    "credentialLabel": "Mirror login",
+    "credentialHint": "A saved login for the mirror host. Use a read only account limited to the mirrored repositories.",
+    "anonymous": "Anonymous",
+    "save": "Save mirror",
+    "saved": "Image mirror saved",
+    "error": "Could not save the image mirror"
   }
 }

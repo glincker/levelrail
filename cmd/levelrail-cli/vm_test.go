@@ -7,6 +7,7 @@ import (
 	"errors"
 	"github.com/glincker/levelrail/internal/vmruntime/guest"
 	"io"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -20,16 +21,17 @@ import (
 const fakeBoot = "boot-123"
 
 type fakeLima struct {
-	calls     []string
-	status    string // limactl list status, empty means no instance
-	isoResult string
-	bootID    string
-	failStart bool
-	hook      func(line string)
-	recheck   string // result printed by a host run check, empty means pass; "broken" prints nothing
-	listErr   bool
-	token     string
-	setup     string // setup-token output, empty means the command fails
+	calls      []string
+	status     string // limactl list status, empty means no instance
+	isoResult  string
+	bootID     string
+	failStart  bool
+	failScript bool // the script that changes the private host list fails
+	hook       func(line string)
+	recheck    string // result printed by a host run check, empty means pass; "broken" prints nothing
+	listErr    bool
+	token      string
+	setup      string // setup-token output, empty means the command fails
 }
 
 func (f *fakeLima) Run(_ context.Context, args ...string) ([]byte, error) {
@@ -39,6 +41,8 @@ func (f *fakeLima) Run(_ context.Context, args ...string) ([]byte, error) {
 		f.hook(line)
 	}
 	switch {
+	case f.failScript && strings.Contains(line, "-- sudo bash /tmp/lr-egress-"):
+		return nil, errors.New("nft failed")
 	case strings.Contains(line, "-- sudo bash /tmp/lr-host-recheck-"):
 		if f.recheck == "broken" {
 			return nil, errors.New("ssh: connection refused")
@@ -139,6 +143,7 @@ func testVM(t *testing.T) (*vmEnv, *fakeLima) {
 		docker:     func(context.Context, ...string) ([]byte, error) { return nil, errDockerCLIMissing },
 		probe:      func(context.Context, int) error { return nil },
 		sleep:      func(time.Duration) {},
+		ownAddrs:   func() ([]netip.Addr, error) { return []netip.Addr{netip.MustParseAddr("192.168.1.20")}, nil },
 		needsSetup: func(context.Context, int) (bool, error) { return true, nil },
 	}, f
 }

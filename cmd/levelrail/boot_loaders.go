@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
@@ -217,7 +218,8 @@ func masterKeyPath(dataDir string) (string, error) {
 		if err := os.MkdirAll(filepath.Dir(keyPath), 0o700); err != nil { //nolint:gosec // operator-set absolute path from startup config
 			return "", fmt.Errorf("create directory for %s: %w", envMasterKeyFile, err)
 		}
-		if st, err := os.Stat(keyPath); err == nil && st.Mode().Perm()&0o077 != 0 { //nolint:gosec // operator-set absolute path from startup config
+		// Windows reports 0666 for every file; access there is governed by ACLs.
+		if st, err := os.Stat(keyPath); err == nil && runtime.GOOS != "windows" && st.Mode().Perm()&0o077 != 0 { //nolint:gosec // operator-set absolute path from startup config
 			return "", fmt.Errorf("%s %s has mode %o, want 0600: run chmod 600 on it", envMasterKeyFile, keyPath, st.Mode().Perm())
 		}
 	}

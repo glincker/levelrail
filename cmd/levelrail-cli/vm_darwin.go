@@ -135,6 +135,9 @@ func newVMEnv(lookup func(string) (string, bool)) (*vmEnv, error) {
 		probe:        httpProbe,
 		needsSetup:   httpNeedsSetup,
 		sleep:        time.Sleep,
+		resolve:      hostResolve,
+		ownAddrs:     hostOwnAddrs,
+		secretInput:  readHiddenLine,
 		hostLabel:    macModelFamily(context.Background()),
 	}, nil
 }

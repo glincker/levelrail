@@ -405,7 +405,7 @@ func serveSession(ctx context.Context, stream agentClientStream, rt docker.Runti
 				continue
 			}
 			if b := req.GetBuild(); b != nil {
-				builds.Start(ctx, req.GetRequestId(), b)
+				builds.Start(withRequestMirror(ctx, req.GetImageMirror()), req.GetRequestId(), b)
 				continue
 			}
 			if am := req.GetApplyMesh(); am != nil {

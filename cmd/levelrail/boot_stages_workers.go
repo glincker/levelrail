@@ -328,6 +328,7 @@ func (s *bootState) startAlerting() {
 	if rs != nil {
 		db.SetTouchFlushInterval(rs.Duration(ctx, runtimesettings.KeyStoreTouchFlush))
 	}
+	wireImageMirror(rs, db, s.secretsManager, logger)
 	runLiveSettings(ctx, rs, logger)
 	go func() {
 		if err := api.RunSpoolSweeper(ctx, logger); err != nil && !errors.Is(err, context.Canceled) {

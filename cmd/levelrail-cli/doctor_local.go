@@ -8,12 +8,16 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"runtime"
 	"strconv"
 	"strings"
 	"syscall"
 	"time"
 
+	dockerclient "github.com/docker/docker/client"
+
 	"github.com/glincker/levelrail/internal/cliupdate"
+	"github.com/glincker/levelrail/internal/localmode"
 	"github.com/glincker/levelrail/kit/diskspace"
 )
 
@@ -55,6 +59,9 @@ func dockerSocketPath(lookupEnv func(string) (string, bool)) string {
 
 func localDockerCheck(ctx context.Context, lookupEnv func(string) (string, bool)) doctorCheckResource {
 	c := doctorCheckResource{Code: "docker", Name: "Docker daemon", Group: localDoctorGroupHost}
+	if runtime.GOOS == "windows" {
+		return windowsEngineCheck(ctx, c, lookupEnv)
+	}
 	sock := dockerSocketPath(lookupEnv)
 	client := &http.Client{
 		Timeout: localDockerTimeout,
@@ -75,6 +82,37 @@ func localDockerCheck(ctx context.Context, lookupEnv func(string) (string, bool)
 	}
 	_ = resp.Body.Close()
 	c.Status, c.Message = "ok", "reachable at "+sock
+	return c
+}
+
+// windowsEngineCheck asks the engine for its OS type, since a Windows containers engine cannot run our images.
+func windowsEngineCheck(ctx context.Context, c doctorCheckResource, lookupEnv func(string) (string, bool)) doctorCheckResource {
+	env := localmode.RealDockerEnv("windows")
+	env.Getenv = func(k string) string { v, _ := lookupEnv(k); return v }
+	host, err := localmode.DetectDocker(env)
+	if err != nil {
+		c.Status, c.Message, c.Fix = "fail", "no container engine found", err.Error()
+		return c
+	}
+	ctx, cancel := context.WithTimeout(ctx, localDockerTimeout)
+	defer cancel()
+	cli, err := dockerclient.NewClientWithOpts(dockerclient.WithHost(host), dockerclient.WithAPIVersionNegotiation())
+	if err != nil {
+		c.Status, c.Message = "fail", err.Error()
+		return c
+	}
+	defer func() { _ = cli.Close() }()
+	info, err := cli.Info(ctx)
+	switch {
+	case err != nil:
+		c.Status, c.Message, c.Evidence = "fail", "cannot reach the container engine at "+host, err.Error()
+		c.Fix = localmode.DockerFix("windows", nil)
+	case info.OSType != "linux":
+		c.Status, c.Message = "fail", "the engine at "+host+" runs "+info.OSType+" containers"
+		c.Fix = "switch the engine to Linux containers"
+	default:
+		c.Status, c.Message = "ok", "reachable at "+host
+	}
 	return c
 }
 
@@ -113,9 +151,13 @@ func localPortCheck(ctx context.Context, port int) doctorCheckResource {
 	case err == nil:
 		_ = ln.Close()
 		c.Status, c.Message = "ok", "available"
-	case errors.Is(err, syscall.EADDRINUSE):
+	// 10048 is Windows' WSAEADDRINUSE, which syscall.EADDRINUSE does not match there.
+	case errors.Is(err, syscall.EADDRINUSE), runtime.GOOS == "windows" && errors.Is(err, syscall.Errno(10048)):
 		c.Status, c.Message = "warn", "in use, expected if the control plane or another web server runs on this host"
 		c.Fix = "if the control plane is not running here, find the holder with: ss -ltnp 'sport = :" + strconv.Itoa(port) + "'"
+		if runtime.GOOS == "windows" {
+			c.Fix = "if the control plane is not running here, find the holder with: netstat -ano | findstr :" + strconv.Itoa(port)
+		}
 	case errors.Is(err, os.ErrPermission):
 		c.Status, c.Message = "unknown", "cannot check without elevated privileges"
 	default:

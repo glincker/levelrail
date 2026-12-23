@@ -8,6 +8,7 @@ import {
   pickNextStep,
   readNextStepDismissed,
   writeNextStepDismissed,
+  deployIsHealthy,
 } from '../../lib/nextStepBanner'
 import { useSetupGuide } from '../../queries/setupGuide'
 import type { AppDetail } from '../../types/appDetail'
@@ -32,7 +33,7 @@ export function NextStepBanner({
     appName: app.name,
     // An instance off the internet gets no domain suggestion.
     hasDomain: noDomains || (app.domains?.length ?? 0) > 0,
-    deploySucceeded: latest?.status === 'succeeded',
+    deploySucceeded: deployIsHealthy(latest),
     guide,
     dismissed,
   })

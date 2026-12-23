@@ -16,6 +16,7 @@ import (
 	"github.com/glincker/levelrail/internal/agent/agentpb"
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/network"
+	"github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
 )
 
 // GRPCTransport is the control-plane side of a reverse-dialed agent connection, built on the agent's session mux.
@@ -89,7 +90,11 @@ func newGRPCTransport(m *mux) *GRPCTransport {
 }
 
 func newGRPCTransportWithCaps(m *mux, caps *capSet) *GRPCTransport {
-	return &GRPCTransport{mux: m, caps: caps}
+	t := &GRPCTransport{mux: m, caps: caps}
+	if m != nil {
+		m.decorate = t.attachImageMirror
+	}
+	return t
 }
 
 var (
@@ -148,6 +153,10 @@ func (t *GRPCTransport) Create(ctx context.Context, spec docker.ContainerSpec) (
 	}
 	if spec.NeedsFilesCapability() && !t.caps.has(CapContainerSpecFiles) {
 		return "", ErrAgentLacksCapability
+	}
+	if spec.RegistryAuth != nil {
+		// An image with its own credential is pulled directly.
+		ctx = registrymirror.WithOverride(ctx, registrymirror.Mirror{}, nil)
 	}
 	if spec.RegistryAuth != nil && spec.RegistryAuth.Bearer != "" && !t.caps.has(CapRegistryBearer) {
 		// The older agent would ignore the token, so keep the secret off the wire.

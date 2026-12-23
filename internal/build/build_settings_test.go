@@ -1,6 +1,7 @@
 package build
 
 import (
+	"context"
 	"io"
 	"strings"
 	"testing"
@@ -27,7 +28,7 @@ func TestBuildSettingsValidate(t *testing.T) {
 func TestBuildSettingsReachSolveOpt(t *testing.T) {
 	req := Request{ContextDir: "testdata", Tag: "levelrail-spike:latest"}
 	Settings{Target: "runtime", NoCache: true}.Apply(&req)
-	opt, err := newSolveOpt(req, CacheConfig{}, nopWriteCloser{io.Discard})
+	opt, err := newSolveOpt(context.Background(), req, CacheConfig{}, nopWriteCloser{io.Discard})
 	if err != nil {
 		t.Fatalf("newSolveOpt: %v", err)
 	}

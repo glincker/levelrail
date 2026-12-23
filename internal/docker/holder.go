@@ -120,7 +120,7 @@ func (c *Client) CreateImageHolder(ctx context.Context, spec HolderSpec) error {
 	if !c.hasInstanceLabel() {
 		return ErrHoldersDisabled
 	}
-	img, err := c.cli.ImageInspect(ctx, spec.Image)
+	img, err := c.inspectImage(ctx, spec.Image)
 	if err != nil {
 		return fmt.Errorf("docker: holder %q: inspect image %q: %w", spec.Name, spec.Image, err)
 	}
@@ -132,7 +132,7 @@ func (c *Client) CreateImageHolder(ctx context.Context, spec HolderSpec) error {
 		}
 	}
 	cfg := &container.Config{
-		Image:      spec.Image,
+		Image:      c.runRef(ctx, spec.Image),
 		Entrypoint: []string{holderEntrypoint},
 		Labels:     c.withInstanceLabel(map[string]string{HolderLabel: holderValue, holderAppLabel: spec.App, holderDeployLabel: spec.DeployID}),
 	}

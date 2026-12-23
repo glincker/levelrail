@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -95,7 +96,11 @@ func LocateBinary(binaryName string) (string, error) {
 	if resolved, rerr := filepath.EvalSymlinks(self); rerr == nil {
 		self = resolved
 	}
-	return vetBinary(filepath.Join(filepath.Dir(self), binaryName+"-cli"))
+	name := binaryName + "-cli"
+	if runtime.GOOS == "windows" {
+		name += ".exe"
+	}
+	return vetBinary(filepath.Join(filepath.Dir(self), name))
 }
 
 // vetBinary refuses a relative path, a non regular file, a non executable or
@@ -108,12 +113,26 @@ func vetBinary(p string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("%w at %s: set %s or install it next to the control plane", ErrBinaryMissing, p, EnvBinary)
 	}
-	mode := fi.Mode()
-	if !mode.IsRegular() || mode.Perm()&0o111 == 0 {
-		return "", fmt.Errorf("%w: %s is not an executable file", ErrBinaryMissing, p)
-	}
-	if mode.Perm()&0o022 != 0 {
-		return "", fmt.Errorf("%w: %s is group or world writable", ErrBinaryMissing, p)
+	if err := vetMode(runtime.GOOS, p, fi.Mode()); err != nil {
+		return "", err
 	}
 	return p, nil
+}
+
+// vetMode judges executability. Windows has no exec bit and Go reports every
+// writable file as 0666 there (ACLs guard writes), so only the extension counts.
+func vetMode(goos, p string, mode os.FileMode) error {
+	if goos == "windows" {
+		if !mode.IsRegular() || !strings.EqualFold(filepath.Ext(p), ".exe") {
+			return fmt.Errorf("%w: %s is not an executable file", ErrBinaryMissing, p)
+		}
+		return nil
+	}
+	if !mode.IsRegular() || mode.Perm()&0o111 == 0 {
+		return fmt.Errorf("%w: %s is not an executable file", ErrBinaryMissing, p)
+	}
+	if mode.Perm()&0o022 != 0 {
+		return fmt.Errorf("%w: %s is group or world writable", ErrBinaryMissing, p)
+	}
+	return nil
 }

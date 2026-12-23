@@ -1,6 +1,7 @@
 package build
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"testing"
@@ -13,7 +14,7 @@ func TestSolveOptRootContainment(t *testing.T) {
 		t.Fatal(err)
 	}
 	req := Request{ContextDir: filepath.Join(src, "leak"), Tag: "x:y", RootDir: src}
-	if _, err := newSolveOpt(req, CacheConfig{}, nil); err == nil {
+	if _, err := newSolveOpt(context.Background(), req, CacheConfig{}, nil); err == nil {
 		t.Fatal("context resolving outside the root should be refused")
 	}
 }

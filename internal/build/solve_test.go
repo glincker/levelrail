@@ -1,6 +1,7 @@
 package build
 
 import (
+	"context"
 	"errors"
 	"io"
 	"reflect"
@@ -78,22 +79,22 @@ func TestNewSolveOpt(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			out := discardWriteCloser{io.Discard}
-			opt, err := newSolveOpt(tt.req, tt.cache, out)
+			opt, err := newSolveOpt(context.Background(), tt.req, tt.cache, out)
 
 			if tt.wantErr != nil {
 				if !errors.Is(err, tt.wantErr) {
-					t.Fatalf("newSolveOpt() err = %v, want %v", err, tt.wantErr)
+					t.Fatalf("newSolveOpt(context.Background(), ) err = %v, want %v", err, tt.wantErr)
 				}
 				return
 			}
 			if tt.wantErrAny {
 				if err == nil {
-					t.Fatalf("newSolveOpt() err = nil, want a non-nil error")
+					t.Fatalf("newSolveOpt(context.Background(), ) err = nil, want a non-nil error")
 				}
 				return
 			}
 			if err != nil {
-				t.Fatalf("newSolveOpt() unexpected error: %v", err)
+				t.Fatalf("newSolveOpt(context.Background(), ) unexpected error: %v", err)
 			}
 
 			if opt.Frontend != "dockerfile.v0" {
@@ -152,9 +153,9 @@ func TestNewSolveOpt(t *testing.T) {
 func TestNewSolveOpt_SecretsAttachedNotInFrontendAttrs(t *testing.T) {
 	const val = "tok-never-in-attrs"
 	req := Request{ContextDir: "testdata", Tag: "levelrail-spike:latest", Secrets: map[string][]byte{"NPM_TOKEN": []byte(val)}}
-	opt, err := newSolveOpt(req, CacheConfig{}, discardWriteCloser{io.Discard})
+	opt, err := newSolveOpt(context.Background(), req, CacheConfig{}, discardWriteCloser{io.Discard})
 	if err != nil {
-		t.Fatalf("newSolveOpt() error = %v", err)
+		t.Fatalf("newSolveOpt(context.Background(), ) error = %v", err)
 	}
 	if len(opt.Session) != 1 {
 		t.Fatalf("Session = %d attachables, want the secrets provider", len(opt.Session))

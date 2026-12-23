@@ -3878,5 +3878,22 @@
       "disconnectTitle": "要断开 {{account}} 吗？",
       "disconnectEffect": "从此账户选择的应用在重新登录前将无法克隆。"
     }
+  },
+  "imageMirror": {
+    "title": "镜像加速源",
+    "description": "通过 Artifactory 等公司镜像源拉取镜像。",
+    "summary": "镜像从哪里拉取",
+    "prefixLabel": "镜像源前缀",
+    "prefixHint": "在节点代理和 BuildKit 镜像的仓库主机名前添加。",
+    "allLabel": "所有公共镜像拉取都使用此前缀",
+    "allHint": "应用、数据库、模板、辅助镜像以及构建中的 FROM 行。带有自己凭据的镜像直接拉取。",
+    "rulesLabel": "按仓库设置镜像源",
+    "rulesHint": "每行一条 registry=host/path。规则优先于前缀。",
+    "credentialLabel": "镜像源凭据",
+    "credentialHint": "为镜像源主机保存的凭据。请使用仅限镜像仓库的只读账号。",
+    "anonymous": "匿名",
+    "save": "保存镜像源",
+    "saved": "镜像源已保存",
+    "error": "无法保存镜像源"
   }
 }

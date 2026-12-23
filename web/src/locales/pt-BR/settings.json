@@ -3923,5 +3923,22 @@
       "disconnectTitle": "Desconectar {{account}}?",
       "disconnectEffect": "Os apps escolhidos desta conta param de clonar até que ela entre novamente."
     }
+  },
+  "imageMirror": {
+    "title": "Espelho de imagens",
+    "description": "Baixe imagens por um espelho da empresa, como o Artifactory.",
+    "summary": "De onde as imagens são baixadas",
+    "prefixLabel": "Prefixo do espelho",
+    "prefixHint": "Colocado antes do host do registro nas imagens do agente de nó e do BuildKit.",
+    "allLabel": "Usar o prefixo em todos os downloads públicos",
+    "allHint": "Aplicativos, bancos de dados, modelos, imagens auxiliares e linhas FROM dos builds. Imagens com credencial própria são baixadas diretamente.",
+    "rulesLabel": "Espelhos por registro",
+    "rulesHint": "Uma entrada registro=host/caminho por linha. Uma regra tem prioridade sobre o prefixo.",
+    "credentialLabel": "Credencial do espelho",
+    "credentialHint": "Uma credencial salva para o host do espelho. Use uma conta somente leitura limitada aos repositórios espelhados.",
+    "anonymous": "Anônimo",
+    "save": "Salvar espelho",
+    "saved": "Espelho de imagens salvo",
+    "error": "Não foi possível salvar o espelho de imagens"
   }
 }

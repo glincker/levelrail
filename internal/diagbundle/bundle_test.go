@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"errors"
 	"io"
+	"log/slog"
 	"strings"
 	"testing"
 	"time"
@@ -12,7 +13,7 @@ import (
 
 // A bundle must never carry a secret env var, a bearer token in a log line or a DSN password.
 func TestWrite_RedactsEnvBearerAndDSN(t *testing.T) {
-	env := RedactEnv([]string{"APP_SMTP_PASSWORD=hunter2", "APP_LOG_LEVEL=debug", "HOME=/root"}, nil, "APP_")
+	env := RedactEnv([]string{"APP_SMTP_PASSWORD=hunter2", "APP_LOG_LEVEL=debug", "HOME=/root"}, map[string]bool{"APP_LOG_LEVEL": true}, "APP_")
 	log := "GET /x Authorization: Bearer abcdef123456\nretry bearer tok-9999 failed\ndb postgres://app:s3cretpw@db:5432/app ok\n-----BEGIN PRIVATE KEY-----\nMIIBVQ\n-----END PRIVATE KEY-----\n" //nolint:gosec // synthetic test values
 	var buf bytes.Buffer
 	err := Write(&buf, Options{
@@ -61,16 +62,31 @@ func TestWrite_SizeCap(t *testing.T) {
 	}
 }
 
-func TestRedactEnv_SensitiveSettingAndURLs(t *testing.T) {
-	env := RedactEnv([]string{"APP_CUSTOM_PING=abc123", "APP_HEARTBEAT_URL=https://hc.example.com/ping/uuid-xyz?t=1", "APP_PLAIN=ok"}, map[string]bool{"APP_CUSTOM_PING": true}, "APP_")
-	if env["APP_CUSTOM_PING"] != Redacted {
-		t.Errorf("declared sensitive env kept: %v", env)
+// Only allowlisted env names, setting kinds and log attributes may carry a value into the bundle.
+func TestAllowlists(t *testing.T) {
+	env := RedactEnv([]string{"APP_CUSTOM_PING=abc123", "APP_PLAIN=ok", "APP_API_TOKEN=t0k"}, map[string]bool{"APP_PLAIN": true, "APP_API_TOKEN": true}, "APP_")
+	if env["APP_CUSTOM_PING"] != NotShown || env["APP_API_TOKEN"] != NotShown || env["APP_PLAIN"] != "ok" {
+		t.Errorf("env allowlist wrong: %v", env)
 	}
-	if env["APP_HEARTBEAT_URL"] != "https://hc.example.com" {
-		t.Errorf("url not cut to host: %v", env)
+	got, err := ScrubSettings(map[string]any{"settings": []any{
+		map[string]any{"kind": "string", "value": "https://hc.example.com/ping/uuid"},
+		map[string]any{"kind": "int", "value": 5},
+	}})
+	if err != nil {
+		t.Fatal(err)
 	}
-	if env["APP_PLAIN"] != "ok" {
-		t.Errorf("plain value changed: %v", env)
+	list := got.(map[string]any)["settings"].([]any)
+	if list[0].(map[string]any)["value"] != NotShown || list[1].(map[string]any)["value"] != float64(5) {
+		t.Errorf("settings allowlist wrong: %v", list)
+	}
+	ring := NewLogRing(2)
+	log := slog.New(ring.Handler(slog.NewTextHandler(io.Discard, nil)))
+	log.Info("dropped")
+	log.With("app", "web").Info("boot", "value", "rawvalue")
+	log.Error("db", "error", "dial postgres://u:dbpw@h/x")
+	text := ring.Text()
+	if strings.Contains(text, "rawvalue") || strings.Contains(text, "dbpw") || strings.Contains(text, "dropped") || !strings.Contains(text, `"app":"web"`) {
+		t.Errorf("log ring wrong: %s", text)
 	}
 }
 

@@ -156,7 +156,7 @@ func (s *Supervisor) reconcile(ctx context.Context) error {
 	}
 	s.image = s.cfg.Image
 	if s.cfg.MirrorPrefix != nil {
-		s.image = registrymirror.Apply(s.cfg.Image, s.cfg.MirrorPrefix(ctx))
+		s.image = registrymirror.Platform(ctx, s.cfg.Image, s.cfg.MirrorPrefix(ctx))
 	}
 	s.pids = 0
 	if s.cfg.PidsLimit != nil {

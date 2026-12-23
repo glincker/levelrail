@@ -2932,6 +2932,13 @@ levelrail-cli vm lima install --yes
 levelrail-cli vm shell
 levelrail-cli vm set <memory|cpus|disk|dashboard-port|ingress-port|shares-max|isolation-recheck> <value>
 levelrail-cli vm set docker-socket <on|off>
+levelrail-cli vm set private-hosts-max <N>
+levelrail-cli vm set proxy <http://host:port|-|off>
+levelrail-cli vm set no-proxy <host,.domain,range|off>
+levelrail-cli vm set ca-file <PEM file|off>
+levelrail-cli vm egress add|rm <host:port>
+levelrail-cli vm egress refresh
+levelrail-cli vm egress list [--json]
 levelrail-cli vm docker-context [--apply]
 levelrail-cli vm recheck
 levelrail-cli vm watch
@@ -2952,6 +2959,8 @@ A new VM has no account. On a terminal, `vm init` and `vm start` print a one tim
 Runs Levelrail in a private Linux VM on macOS with no host folders mounted unless you add one with `vm share add`. Shares are opt in, read-only and apply on the next start; the limit is `shares-max` (seeded by `APP_VM_SHARES_MAX`, default 8, at most 32). See [Shared folders](/desktop-runtime#shared-folders). `vm shell` opens a guest shell where the VM user has passwordless sudo, so the VM is the boundary. Settings live in a host file, and the environment only seeds it at `init`. An export archive holds the control plane database and its secrets. Keep it private; without `--encrypt` it is clear text. `vm logs` prints the control plane journal from the guest (`APP_VM_LOG_LINES`, default 200). See [Desktop runtime](/desktop-runtime) and [macOS runtime](/macos-runtime).
 
 `vm lima install` downloads the pinned Lima into the Levelrail data folder when you have no `limactl`. The archive is checked against a checksum built into the CLI, and an interrupted download resumes. `APP_LIMA_DOWNLOAD_BASE` points at a mirror.
+
+`vm egress add` lets the VM reach one private host on one TCP port; every other private address stays blocked. Names are pinned to the addresses they have on your Mac, and `vm egress refresh` takes over a change. `vm set proxy`, `no-proxy` and `ca-file` set a company proxy and root certificates for the VM and its Docker engine; `vm set proxy -` reads a URL with a password from standard input. See [Work network](/desktop-runtime#work-network-private-hosts-proxy-and-company-ca).
 
 `vm set docker-socket on` (off by default) lets the `docker` command on your Mac use the engine in the VM. Isolation is reduced while it is on. The Mac rechecks isolation and stops the VM when a check fails: `vm watch` does it on the interval and `vm recheck` once. `vm docker-context` never changes your current docker context. See [Host Docker CLI access](/desktop-runtime#host-docker-cli-access).
 

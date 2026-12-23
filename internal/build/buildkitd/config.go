@@ -6,8 +6,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -240,6 +242,17 @@ func (c Config) tomlBody(total int64) string {
 		fmt.Fprintf(&b, "  snapshotter = %q\n", c.Snapshotter)
 	}
 	b.WriteString(c.gcPolicyTOML(total))
+	b.WriteString(mirrorTOML(registrymirror.Current(context.Background())))
+	return b.String()
+}
+
+// mirrorTOML points the daemon's base image and frontend pulls at the image mirror.
+func mirrorTOML(m registrymirror.Mirror) string {
+	targets := m.Targets()
+	var b strings.Builder
+	for _, host := range slices.Sorted(maps.Keys(targets)) {
+		fmt.Fprintf(&b, "[registry.%q]\n  mirrors = [%q]\n", host, targets[host])
+	}
 	return b.String()
 }
 

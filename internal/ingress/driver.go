@@ -56,8 +56,49 @@ import (
 	_ "github.com/mholt/caddy-l4/modules/l4proxy"
 )
 
-// loadConfig is caddy.Load, replaceable in tests.
-var loadConfig = caddy.Load
+// loadConfig is caddy.Load with storage cleaning off, replaceable in tests.
+var loadConfig = func(payload []byte, force bool) error {
+	payload, err := withoutStorageClean(payload)
+	if err != nil {
+		return err
+	}
+	return caddy.Load(payload, force)
+}
+
+// withoutStorageClean turns off Caddy's storage cleaner, which deletes every
+// expired certificate in storage, including ones for domains this install does
+// not own. It adds the tls app, since the http app would load one with it on.
+func withoutStorageClean(payload []byte) ([]byte, error) {
+	var cfg, apps, tls map[string]json.RawMessage
+	if err := json.Unmarshal(payload, &cfg); err != nil {
+		return nil, fmt.Errorf("ingress: decode config: %w", err)
+	}
+	if raw, ok := cfg["apps"]; ok {
+		if err := json.Unmarshal(raw, &apps); err != nil {
+			return nil, fmt.Errorf("ingress: decode apps: %w", err)
+		}
+	}
+	if len(apps) == 0 {
+		return payload, nil
+	}
+	if raw, ok := apps["tls"]; ok {
+		if err := json.Unmarshal(raw, &tls); err != nil {
+			return nil, fmt.Errorf("ingress: decode tls app: %w", err)
+		}
+	}
+	if tls == nil {
+		tls = map[string]json.RawMessage{}
+	}
+	tls["disable_storage_clean"] = json.RawMessage("true")
+	var err error
+	if apps["tls"], err = json.Marshal(tls); err != nil {
+		return nil, fmt.Errorf("ingress: encode tls app: %w", err)
+	}
+	if cfg["apps"], err = json.Marshal(apps); err != nil {
+		return nil, fmt.Errorf("ingress: encode apps: %w", err)
+	}
+	return json.Marshal(cfg)
+}
 
 // validateConfig provisions payload without starting it, replaceable in tests.
 var validateConfig = func(payload []byte) error {

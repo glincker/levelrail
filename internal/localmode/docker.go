@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/glincker/levelrail/internal/docker"
 )
 
 const dockerDialTimeout = 2 * time.Second
@@ -27,6 +29,12 @@ func RealDockerEnv(goos string) DockerEnv {
 		Getenv: os.Getenv,
 		Exists: func(p string) bool { _, err := os.Stat(p); return err == nil },
 		Dial: func(p string) error {
+			if strings.HasPrefix(p, "npipe://") {
+				if !docker.PipeReachable(p) {
+					return errors.New("no engine is listening")
+				}
+				return nil
+			}
 			c, err := (&net.Dialer{Timeout: dockerDialTimeout}).DialContext(context.Background(), "unix", p)
 			if err != nil {
 				return err //nolint:wrapcheck // wrapped by the caller with the socket path
@@ -67,8 +75,34 @@ func DockerSocketCandidates(env DockerEnv) []string {
 	return out
 }
 
+// detectWindowsEngine returns a full host URL; an explicit setting is never second guessed.
+func detectWindowsEngine(env DockerEnv) (string, error) {
+	for _, key := range []string{"APP_CONTAINER_RUNTIME_SOCKET", "DOCKER_HOST"} {
+		h := strings.TrimSpace(env.Getenv(key))
+		if h == "" {
+			continue
+		}
+		if strings.HasPrefix(h, "npipe://") {
+			if err := env.Dial(h); err != nil {
+				return "", fmt.Errorf("%w: %s=%s: %w. %s", ErrDockerUnreachable, key, h, err, DockerFix(env.GOOS, nil))
+			}
+		}
+		return h, nil
+	}
+	for _, h := range docker.WindowsPipes {
+		if env.Dial(h) == nil {
+			return h, nil
+		}
+	}
+	return "", fmt.Errorf("%w: %s", ErrDockerUnreachable, DockerFix(env.GOOS, nil))
+}
+
 // DetectDocker returns the first socket that exists and accepts a connection.
+// On Windows the result is a host URL such as npipe:////./pipe/docker_engine.
 func DetectDocker(env DockerEnv) (string, error) {
+	if env.GOOS == "windows" {
+		return detectWindowsEngine(env)
+	}
 	var tried []string
 	for _, p := range DockerSocketCandidates(env) {
 		if !env.Exists(p) {
@@ -91,6 +125,9 @@ func DockerFix(goos string, tried []string) string {
 		fix = "start Docker Desktop (or Colima / Rancher Desktop) and wait for the whale icon to settle"
 	case "linux":
 		fix = "start the daemon with 'sudo systemctl start docker' and make sure your user is in the docker group"
+	case "windows":
+		fix = "no container engine answered on a named pipe: run 'podman machine start', or start Rancher Desktop " +
+			"with the dockerd (moby) engine, or Docker Desktop (Linux containers)"
 	default:
 		fix = "start Docker and make sure its socket is reachable"
 	}

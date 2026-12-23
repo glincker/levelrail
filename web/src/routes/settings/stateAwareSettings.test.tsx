@@ -53,6 +53,9 @@ vi.mock('../../components/RegistryCredentialTable', () => ({
 vi.mock('../../components/CreateRegistryCredentialDialog', () => ({
   CreateRegistryCredentialDialog: () => null,
 }))
+vi.mock('../../components/ImageMirrorCard', () => ({
+  ImageMirrorCard: () => null,
+}))
 vi.mock('../../components/registry/RegistryVendorGrid', () => ({
   RegistryVendorGrid: () => null,
 }))

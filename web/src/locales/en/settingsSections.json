@@ -263,6 +263,10 @@
       "mode": {
         "title": "Agent access mode",
         "description": "Choose what AI agents may do and in which environments."
+      },
+      "permissions": {
+        "title": "Agent permissions",
+        "description": "Limit where agents write and which actions need a person."
       }
     }
   },

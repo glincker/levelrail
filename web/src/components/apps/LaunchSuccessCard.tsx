@@ -16,6 +16,7 @@ import { useUrlReachability } from '../overview/useUrlReachability'
 import { useAppUrl } from '../overview/useAppUrl'
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard'
 import {
+  deployIsHealthy,
   readNextStepDismissed,
   writeNextStepDismissed,
 } from '../../lib/nextStepBanner'
@@ -62,11 +63,13 @@ export function LaunchSuccessCard({
     dismissed ||
     diagnosisShown ||
     succeeded !== 1 ||
-    attempts[0]?.status !== 'succeeded' ||
+    !deployIsHealthy(attempts[0]) ||
     !url ||
     (reach.state !== 'reachable' && reach.state !== 'local_only')
   ) {
-    return <NextStepBanner app={app} latest={attempts[0]} />
+    // The banner's first title says the app is live, so a down app gets none.
+    const latest = reach.state === 'down' ? undefined : attempts[0]
+    return <NextStepBanner app={app} latest={latest} />
   }
   return (
     <section

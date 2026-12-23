@@ -82,6 +82,8 @@ type Options struct {
 	HostLabel string
 	// LoopbackRelayPorts get a guest [::1] listener relaying to 127.0.0.1, so the host can forward [::1] too.
 	LoopbackRelayPorts []int
+	// Network is the opt-in access to named private hosts, a proxy and a company CA.
+	Network Network
 }
 
 // DefaultOptions returns the ADR baseline.
@@ -178,7 +180,7 @@ func (o Options) Validate() error {
 	if o.ExpectedShares < 0 {
 		return fmt.Errorf("expected shares must not be negative")
 	}
-	return nil
+	return o.validateNetwork()
 }
 
 // plainIPv4 rejects IPv6 and zoned values: a zone is free text that would reach
@@ -365,6 +367,8 @@ func ProvisionScript(o Options, sc Sidecar) (string, error) {
 		fmt.Fprintf(&b, "cat > %s <<'%s'\n%s%s\n", f.Path, delim, ensureTrailingNewline(f.Content), delim)
 		fmt.Fprintf(&b, "chmod %s %s\n", f.Mode, f.Path)
 	}
+	b.WriteString(networkScript(o))
+	b.WriteString(loadAllowed(o, true))
 	b.WriteString("export DEBIAN_FRONTEND=noninteractive\n")
 	// A boot that was cut off mid install leaves dpkg half done, which blocks every later apt run.
 	// The units are loaded first, so a package configured here still starts behind the baseline.
@@ -374,9 +378,11 @@ func ProvisionScript(o Options, sc Sidecar) (string, error) {
 	b.WriteString("lr_stage firewall\napt-get install -y --no-install-recommends nftables iproute2\n")
 	// restart, not enable --now: an already active unit would keep stale rules.
 	b.WriteString("systemctl daemon-reload\nsystemctl enable " + IsolationUnit + "\nsystemctl restart " + IsolationUnit + "\n")
+	b.WriteString(loadAllowed(o, false))
 	b.WriteString("systemctl try-restart " + ClockService + " || true\n")
 	b.WriteString("lr_stage docker\napt-get install -y --no-install-recommends docker.io\n")
 	b.WriteString("systemctl enable --now docker.service\n")
+	b.WriteString(restartForNetwork(sc))
 	b.WriteString(socketAccess(o))
 	if sc.UnitContent != "" {
 		fmt.Fprintf(&b, "if [ -x %s ]; then systemctl enable --now %s; fi\n", sc.BinaryPath, sc.UnitName)
@@ -408,6 +414,9 @@ type cloudFile struct {
 func UserData(o Options, sc Sidecar) (string, error) {
 	if o.DockerSocket {
 		return "", fmt.Errorf("host Docker access is only supported under Lima")
+	}
+	if !o.Network.empty() {
+		return "", fmt.Errorf("private hosts, a proxy and a company CA are only supported under Lima")
 	}
 	files, err := Files(o, sc)
 	if err != nil {

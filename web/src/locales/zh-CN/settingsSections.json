@@ -259,6 +259,10 @@
       "mode": {
         "title": "智能体访问模式",
         "description": "选择 AI 智能体可执行的操作及其可用环境。"
+      },
+      "permissions": {
+        "title": "代理权限",
+        "description": "限制代理可写入的范围，以及哪些操作需要人工批准。"
       }
     }
   },

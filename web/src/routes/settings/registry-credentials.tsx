@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { KeyGlassIcon } from '@thesvg/ui-react'
 import { registryCredentialListQueryOptions } from '../../queries/registryCredentials'
 import { RegistryCredentialTable } from '../../components/RegistryCredentialTable'
+import { ImageMirrorCard } from '../../components/ImageMirrorCard'
 import { CreateRegistryCredentialDialog } from '../../components/CreateRegistryCredentialDialog'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { PageTemplate } from '@/components/shell/PageTemplate'
@@ -151,6 +152,18 @@ function RegistryCredentialsPage() {
                 <RegistryCredentialTable credentials={credentials} />
                 <RegistryVendorGrid />
               </div>
+            </SettingsSection>
+            <SettingsSection
+              id="image-mirror"
+              icon={<KeyGlassIcon className="size-5" />}
+              title={t('imageMirror.title')}
+              description={t('imageMirror.description')}
+              summary={t('imageMirror.summary')}
+              keywords="image mirror artifactory proxy pull through cache prefix rules"
+            >
+              <ImageMirrorCard
+                credentialNames={credentials.map((c) => c.name)}
+              />
             </SettingsSection>
             {extras ? <PackageRegistriesCard /> : null}
           </SettingsSectionList>

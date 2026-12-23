@@ -29,7 +29,8 @@ func runningVM(t *testing.T) (*vmEnv, *fakeLima) {
 	t.Helper()
 	e, f := testVM(t)
 	f.status = "Running"
-	s := vmruntime.Settings{Version: 1, MemoryMiB: 3072, CPUs: 2, DiskGiB: 30, DashboardPort: 18080, IngressPort: 18880, UpgradeHealth: "60ms"}
+	s := vmruntime.Settings{Version: 1, MemoryMiB: 3072, CPUs: 2, DiskGiB: 30, DashboardPort: 18080, IngressPort: 18880, UpgradeHealth: "60ms",
+		Applied: &vmruntime.Applied{MemoryMiB: 3072, CPUs: 2, DiskGiB: 30, DashboardPort: 18080, IngressPort: 18880}}
 	if err := vmruntime.Save(e.settingsPath, s); err != nil {
 		t.Fatal(err)
 	}

@@ -118,6 +118,11 @@ func (c *Client) solveDockerfile(ctx context.Context, req Request, cache CacheCo
 	if req.Network, nerr = EffectiveNetwork(ctx, req.Network); nerr != nil {
 		return nil, nerr
 	}
+	wn := loadWorkNetwork()
+	req = wn.applyDockerfile(req)
+	for _, line := range wn.dockerfileNotes() {
+		progress(ProgressEvent{Step: "work network", Log: line, Stream: "stdout"})
+	}
 	return solveFailOpen(ctx, cache, out, progress, func(cache CacheConfig, out io.Writer) (*Result, error) {
 		return c.runSolve(ctx, req, cache, out, progress)
 	})
@@ -131,7 +136,7 @@ func (c *Client) runSolve(ctx context.Context, req Request, cache CacheConfig, o
 		sniffer = newAttestSniffer(0)
 		out = io.MultiWriter(out, sniffer)
 	}
-	solveOpt, err := newSolveOpt(req, cache, nopWriteCloser{out})
+	solveOpt, err := newSolveOpt(ctx, req, cache, nopWriteCloser{out})
 	if err != nil {
 		if sniffer != nil {
 			sniffer.Finish()

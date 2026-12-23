@@ -62,6 +62,30 @@ Add Docker Hub under Integrations with your Docker Hub user name and an access t
 
 Settings (applied live, the environment variable only seeds the default): `registry.dockerhub.limit_warn_percent`, `registry.dockerhub.limits_cache_seconds`, `registry.dockerhub.tag_page_size` and `registry.dockerhub.use_credential`, the switch that turns the token off for docker.io pulls. Doctor reports a rejected token and a low or empty pull limit.
 
+## Pull everything through a company mirror
+
+Point image pulls at Artifactory or another pull-through mirror. Set it in Settings, Registry credentials, Image mirror, or with `levelrail-cli settings runtime set KEY VALUE`.
+
+1. Save a registry credential whose host is the mirror (skip for anonymous mirrors). Use a read only account limited to the mirrored repositories.
+2. Set the mirror:
+
+| Setting | Example | Result for `nginx` |
+| --- | --- | --- |
+| `registry.mirror_prefix` with `registry.mirror_all_pulls` on | `art.example.com/remote` | `art.example.com/remote/docker.io/library/nginx` |
+| `registry.mirror_rules` | `docker.io=art.example.com/dockerhub` | `art.example.com/dockerhub/library/nginx` |
+
+3. Set `registry.mirror_credential` to the credential name.
+
+`registry.mirror_all_pulls` is off by default. With it off, `registry.mirror_prefix` covers only the node agent and BuildKit images, and only rules redirect other pulls. The prefix covers Docker Hub, ghcr.io, quay.io, registry.k8s.io, gcr.io, public.ecr.aws, mcr.microsoft.com, lscr.io, docker.elastic.co and registry.gitlab.com. Digests are kept. An image with its own registry credential is pulled directly, and that credential is never sent to the mirror.
+
+### Remote servers and builds
+
+Remote servers follow the same mirror. The policy and login travel with each request over the agent's authenticated connection and are kept in memory only. Older agents are not sent them and pull as before, so update the agent. Buildah builds use the mirror too. On a Linux host the login is written to a memory backed directory (`$XDG_RUNTIME_DIR` or `/run`) for the length of the build. Without one, or with `chroot` isolation, the build pulls anonymously.
+
+In builds, the login is granted only to pull requests for repositories under a mirror path. BuildKit builds therefore need a mirror that issues bearer tokens: a mirror that only accepts basic authentication must allow anonymous pulls for builds. A rule whose target is a bare host covers every repository on it, so add a path.
+
+Not covered: ko builds, `# syntax=` frontends on the engine's built in BuildKit, registry lookups for update checks and signatures, and images a pipeline step or your own command pulls.
+
 ## Run your own registry
 
 The catalog has a template for the open source Docker registry with basic auth, `docker-registry-auth` (image `registry:3`, port 5000, data in the `registry_auth_data` volume). There is also an open one, `registry`, with no auth. Do not expose that one to the internet. Levelrail also has a built in registry, see `levelrail-cli registry enable` in the [CLI reference](/cli-reference#registry).

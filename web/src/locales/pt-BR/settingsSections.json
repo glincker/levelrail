@@ -263,6 +263,10 @@
       "mode": {
         "title": "Modo de acesso dos agentes",
         "description": "Escolha o que os agentes de IA podem fazer e em quais ambientes."
+      },
+      "permissions": {
+        "title": "Permissões dos agentes",
+        "description": "Limite onde os agentes escrevem e quais ações exigem uma pessoa."
       }
     }
   },

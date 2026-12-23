@@ -29,6 +29,7 @@ const (
 	devRestartExit    = 75
 	devLogFileName    = "control-plane.log"
 	devLogTailLines   = 20
+	devStopFileName   = "stop.request"
 	envDevDataDir     = "APP_DEV_DATA_DIR"
 	envDevControlPlan = "APP_DEV_CONTROL_PLANE_BIN"
 )
@@ -171,6 +172,14 @@ type devEnvConfig struct {
 	DockerSock string
 }
 
+// engineHost keeps a full host URL (npipe, tcp) and treats a bare path as a unix socket.
+func engineHost(sock string) string {
+	if strings.Contains(sock, "://") {
+		return sock
+	}
+	return "unix://" + sock
+}
+
 // devChildEnv layers the local-instance settings over base and drops settings that would defeat them.
 func devChildEnv(base []string, c devEnvConfig) []string {
 	drop := map[string]bool{
@@ -201,7 +210,7 @@ func devChildEnv(base []string, c devEnvConfig) []string {
 		"APP_INGRESS_HTTP_REDIRECT=false",
 		"APP_PUBLIC_HOST=localhost",
 		"APP_ALLOW_INSECURE_LOGIN=true",
-		"APP_CONTAINER_RUNTIME_SOCKET=unix://"+c.DockerSock,
+		"APP_CONTAINER_RUNTIME_SOCKET="+engineHost(c.DockerSock),
 	)
 }
 
@@ -275,7 +284,9 @@ func devStart(prog string, o devOptions, stdout, stderr io.Writer, lookupEnv fun
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	sup := &devSupervisor{prog: prog, opts: o, bin: bin, sock: sock, ports: ports, probe: hostPorts.probe, stdout: stdout, stderr: stderr}
+	ctx, halt := context.WithCancel(ctx)
+	defer halt()
+	sup := &devSupervisor{halt: halt, prog: prog, opts: o, bin: bin, sock: sock, ports: ports, probe: hostPorts.probe, stdout: stdout, stderr: stderr}
 	return sup.run(ctx)
 }
 
@@ -286,12 +297,14 @@ type devSupervisor struct {
 	ports          localmode.Ports
 	probe          func(ctx context.Context, port int) localmode.PortState
 	change         *portSwitch
+	halt           context.CancelFunc // ends the run on a stop request file
 	stdout, stderr io.Writer
 }
 
 func (s *devSupervisor) run(ctx context.Context) int {
 	first := true
 	localmode.ClearPortExchange(s.opts.dataDir)
+	takeStopRequest(s.opts.dataDir) // drop a stale one
 	for {
 		// Only instances that already have a generated admin keep it; new ones use the setup link.
 		admin, _, err := localmode.LoadAdmin(s.opts.dataDir)
@@ -341,7 +354,8 @@ func (s *devSupervisor) runOnce(ctx context.Context, admin localmode.Admin, firs
 	cmd := exec.CommandContext(ctx, s.bin) //nolint:gosec // the binary is the operator's own control plane
 	cmd.Env = devChildEnv(os.Environ(), devEnvConfig{DataDir: s.opts.dataDir, Ports: s.ports, Admin: admin, DockerSock: s.sock})
 	cmd.Stdout, cmd.Stderr = logFile, logFile
-	cmd.Cancel = func() error { return cmd.Process.Signal(os.Interrupt) }
+	prepareChild(cmd)
+	cmd.Cancel = func() error { return interruptProcess(cmd.Process) }
 	cmd.WaitDelay = devChildGrace
 	if err := cmd.Start(); err != nil {
 		_, _ = fmt.Fprintf(s.stderr, "%s dev: start control plane: %v\n", s.prog, err)
@@ -408,6 +422,10 @@ func (s *devSupervisor) waitForExit(ctx context.Context, cmd *exec.Cmd, exited <
 		case <-tick.C:
 		}
 		if ctx.Err() != nil {
+			continue
+		}
+		if takeStopRequest(s.opts.dataDir) {
+			s.halt()
 			continue
 		}
 		if req, ok := localmode.TakePortRequest(s.opts.dataDir); ok {
@@ -545,7 +563,7 @@ func devStop(prog string, o devOptions, stdout, stderr io.Writer) int {
 		_, _ = fmt.Fprintf(stdout, "not running (data dir %s)\nif it was started with a custom directory, pass the same --data-dir\n", o.dataDir)
 		return exitOK
 	}
-	if err := terminateProcess(st.PID); err != nil {
+	if err := terminateProcess(st.PID, o.dataDir); err != nil {
 		_, _ = fmt.Fprintf(stderr, "%s dev stop: %v\n", prog, err)
 		return exitNetwork
 	}
@@ -559,6 +577,11 @@ func devStop(prog string, o devOptions, stdout, stderr io.Writer) int {
 	}
 	_, _ = fmt.Fprintf(stderr, "%s dev stop: pid %d is still shutting down after %s\n", prog, st.PID, devStopTimeout)
 	return exitNetwork
+}
+
+// takeStopRequest consumes the file "dev stop" leaves where it cannot signal.
+func takeStopRequest(dataDir string) bool {
+	return os.Remove(filepath.Join(dataDir, devStopFileName)) == nil
 }
 
 var devHTTPClient = &http.Client{Timeout: 2 * time.Second}

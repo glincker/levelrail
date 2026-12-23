@@ -3889,5 +3889,22 @@
       "disconnectTitle": "Déconnecter {{account}} ?",
       "disconnectEffect": "Les applications choisies depuis ce compte ne clonent plus tant qu'il n'est pas reconnecté."
     }
+  },
+  "imageMirror": {
+    "title": "Miroir d'images",
+    "description": "Télécharger les images via un miroir d’entreprise tel qu’Artifactory.",
+    "summary": "D’où les images sont téléchargées",
+    "prefixLabel": "Préfixe du miroir",
+    "prefixHint": "Placé devant l’hôte du registre pour les images de l’agent de nœud et de BuildKit.",
+    "allLabel": "Utiliser le préfixe pour tous les téléchargements publics",
+    "allHint": "Applications, bases de données, modèles, images auxiliaires et lignes FROM des builds. Les images avec leur propre identifiant sont téléchargées directement.",
+    "rulesLabel": "Miroirs par registre",
+    "rulesHint": "Une entrée registre=hôte/chemin par ligne. Une règle l’emporte sur le préfixe.",
+    "credentialLabel": "Identifiant du miroir",
+    "credentialHint": "Un identifiant enregistré pour l’hôte du miroir. Utilisez un compte en lecture seule limité aux dépôts répliqués.",
+    "anonymous": "Anonyme",
+    "save": "Enregistrer le miroir",
+    "saved": "Miroir d'images enregistré",
+    "error": "Impossible d'enregistrer le miroir d'images"
   }
 }

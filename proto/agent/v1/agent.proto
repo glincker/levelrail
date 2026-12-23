@@ -398,6 +398,18 @@ message AgentRequest {
     // only to agents advertising "image_load".
     InspectImageRequest inspect_image = 35;
   }
+  // image_mirror is the control plane's mirror policy for this one request. The agent keeps it
+  // in memory only. Sent only to agents advertising "image_mirror".
+  ImageMirror image_mirror = 36;
+}
+
+// ImageMirror mirrors the registry.mirror_* settings. The login is set only on requests that pull.
+message ImageMirror {
+  string prefix = 1;
+  repeated string rules = 2;
+  string login_host = 3;
+  string username = 4;
+  string password = 5;
 }
 
 // AgentResponse is the agent's answer to exactly one AgentRequest,

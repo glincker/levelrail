@@ -103,13 +103,13 @@ func (c *Client) InspectLocalContainer(ctx context.Context, name string) (LocalC
 	if err != nil {
 		return LocalContainer{}, fmt.Errorf("docker: inspect %q: %w", name, err)
 	}
-	return localFromInspect(resp), nil
+	return localFromInspect(ctx, resp), nil
 }
 
-func localFromInspect(resp container.InspectResponse) LocalContainer {
+func localFromInspect(ctx context.Context, resp container.InspectResponse) LocalContainer {
 	var lc LocalContainer
 	if resp.Config != nil {
-		lc.Image = resp.Config.Image
+		lc.Image = requestedImage(ctx, resp.Config.Labels, resp.Config.Image)
 		lc.Labels = resp.Config.Labels
 		lc.Args = append(lc.Args, resp.Config.Entrypoint...)
 		lc.Args = append(lc.Args, resp.Config.Cmd...)

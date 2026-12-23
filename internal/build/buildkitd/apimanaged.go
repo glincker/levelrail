@@ -105,7 +105,7 @@ func (m *APIManager) imageRef(ctx context.Context) string {
 	if m.cfg.MirrorPrefix == nil {
 		return m.cfg.Image
 	}
-	return registrymirror.Apply(m.cfg.Image, m.cfg.MirrorPrefix(ctx))
+	return registrymirror.Platform(ctx, m.cfg.Image, m.cfg.MirrorPrefix(ctx))
 }
 
 func (m *APIManager) dataPath(ref string) string {

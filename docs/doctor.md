@@ -117,7 +117,7 @@ Fixes never delete user data or volumes. The cleanup fix removes only unreferenc
 
 ## Diagnostics bundle
 
-`levelrail-cli doctor --bundle` writes a redacted zip (versions, doctor checks, runtime settings, node state, a masked environment) to attach to a bug report. When a control plane is reachable the CLI downloads the zip the server builds from `GET /api/v1/system/diagnostics-bundle`; otherwise it collects the sections itself. The same download is the Download diagnostics button on the Doctor page (Settings > System status).
+`levelrail-cli doctor --bundle` writes a redacted zip (versions, doctor checks, runtime settings, node state, environment variable names, Docker and process facts, recent control plane log lines) to attach to a bug report. When a control plane is reachable the CLI downloads the zip the server builds from `GET /api/v1/system/diagnostics-bundle`; otherwise it collects the sections itself. Values are allowlisted: only booleans, numbers and durations show for environment variables and settings, everything else reads `[set]`, and log attributes outside a fixed list are dropped. `APP_SYSTEM_DIAGNOSTICS_LOG_LINES` sets how many log lines are kept (default 500). The same download is the Download diagnostics button on the Doctor page (Settings > System status).
 
 The route needs a root token, is audited, and builds one bundle at a time (a second request gets 429). Secret-looking environment values, tokens, Authorization headers, passwords inside connection URLs and private keys are replaced with `[redacted]`, and master key files are never read. Skim the zip before sharing it. The size limit is the runtime setting `system.diagnostics_bundle_max_mb` (default 50).
 

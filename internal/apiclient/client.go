@@ -306,6 +306,9 @@ func decodeResponse(resp *http.Response, out any) error {
 		}
 		return &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header), Code: coded.Code, RequestID: coded.RequestID, Fix: coded.fixText(), MissingVariables: coded.MissingVariables, Issues: coded.Issues, Tags: coded.Tags, Firewall: FirewallBlockOf(resp, data)}
 	}
+	if err := heldForApproval(resp.StatusCode, data); err != nil {
+		return err
+	}
 	if raw, ok := out.(*rawBody); ok {
 		raw.data = data
 		return nil
@@ -316,6 +319,22 @@ func decodeResponse(resp *http.Response, out any) error {
 		}
 	}
 	return nil
+}
+
+// CodeHeldForApproval marks a request the server parked for a person instead of running it.
+const CodeHeldForApproval = "held_for_approval"
+
+// heldForApproval turns a held 202 into an error, so no caller reports the action as done.
+func heldForApproval(status int, data []byte) error {
+	var held struct {
+		Held       bool   `json:"held"`
+		ApprovalID string `json:"approval_id"`
+		Message    string `json:"message"`
+	}
+	if status != http.StatusAccepted || json.Unmarshal(data, &held) != nil || !held.Held || held.ApprovalID == "" {
+		return nil
+	}
+	return &APIError{StatusCode: status, Code: CodeHeldForApproval, Message: held.Message}
 }
 
 // ExtractErrorMessage parses the control plane's {"error": "..."} body

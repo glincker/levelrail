@@ -9,6 +9,8 @@ import (
 	cerrdefs "github.com/containerd/errdefs"
 	"github.com/distribution/reference"
 	"github.com/docker/docker/api/types/registry"
+
+	"github.com/glincker/levelrail/internal/runtimesettings/registrymirror"
 )
 
 // ImageSource says where ResolveImage got an image's content identity.
@@ -104,7 +106,16 @@ func (c *Client) ResolveImage(ctx context.Context, ref string, auth *RegistryAut
 			return ResolvedImage{}, fmt.Errorf("docker: resolve image %q: encode auth: %w", ref, err)
 		}
 	}
-	info, regErr := c.cli.DistributionInspect(ctx, ref, encoded)
+	from, mirrored := mirrorFrom(ctx, ref, auth)
+	if mirrored {
+		encoded = ""
+		if a := mirrorAuth(ctx, from); a != nil {
+			if encoded, err = registry.EncodeAuthConfig(a.authConfig()); err != nil {
+				return ResolvedImage{}, fmt.Errorf("docker: resolve image %q: encode auth: %w", ref, err)
+			}
+		}
+	}
+	info, regErr := c.cli.DistributionInspect(ctx, from, encoded)
 	if regErr == nil && info.Descriptor.Digest != "" {
 		d := info.Descriptor.Digest.String()
 		return ResolvedImage{Ref: PinImageRef(ref, d), Digest: d, Source: ImageSourceRegistry}, nil
@@ -124,7 +135,7 @@ func (c *Client) ResolveImage(ctx context.Context, ref string, auth *RegistryAut
 		return ResolvedImage{}, fmt.Errorf("docker: resolve image %q from registry: %w", ref, regErr)
 	}
 
-	local, err := c.cli.ImageInspect(ctx, ref)
+	local, err := c.inspectImage(ctx, ref)
 	if err != nil {
 		if cerrdefs.IsNotFound(err) {
 			if registrySaysMissing(regErr) {
@@ -134,7 +145,7 @@ func (c *Client) ResolveImage(ctx context.Context, ref string, auth *RegistryAut
 		}
 		return ResolvedImage{}, fmt.Errorf("docker: resolve image %q: inspect local: %w", ref, err)
 	}
-	if d := repoDigestFor(named, local.RepoDigests); d != "" {
+	if d := localDigest(ctx, named, local.RepoDigests); d != "" {
 		return ResolvedImage{Ref: PinImageRef(ref, d), Digest: d, Source: ImageSourceCache, RegistryErr: regErr}, nil
 	}
 	return ResolvedImage{Ref: ref, LocalID: local.ID, Source: ImageSourceCache, RegistryErr: regErr}, nil
@@ -165,11 +176,11 @@ func (c *Client) pullForDigest(ctx context.Context, named reference.Named, ref s
 		}
 		return "", err
 	}
-	local, err := c.cli.ImageInspect(ctx, ref)
+	local, err := c.inspectImage(ctx, ref)
 	if err != nil {
 		return "", fmt.Errorf("inspect pulled image: %w", err)
 	}
-	d := repoDigestFor(named, local.RepoDigests)
+	d := localDigest(ctx, named, local.RepoDigests)
 	if d == "" {
 		return "", errors.New("the engine reported no repo digest for the pulled image")
 	}
@@ -197,6 +208,19 @@ func registrySaysMissing(err error) bool {
 	return strings.Contains(m, "manifest unknown") || strings.Contains(m, "not found")
 }
 
+// localDigest also accepts the repo digest recorded under the mirror name.
+func localDigest(ctx context.Context, named reference.Named, repoDigests []string) string {
+	if d := repoDigestFor(named, repoDigests); d != "" {
+		return d
+	}
+	if to, ok := registrymirror.Current(ctx).Rewrite(named.String()); ok {
+		if m, err := reference.ParseNormalizedNamed(to); err == nil {
+			return repoDigestFor(m, repoDigests)
+		}
+	}
+	return ""
+}
+
 // repoDigestFor picks the digest of the repo digest entry matching named.
 func repoDigestFor(named reference.Named, repoDigests []string) string {
 	for _, rd := range repoDigests {
@@ -214,7 +238,7 @@ func repoDigestFor(named reference.Named, repoDigests []string) string {
 
 // InspectImageID implements ImageInspector.
 func (c *Client) InspectImageID(ctx context.Context, ref string) (string, error) {
-	resp, err := c.cli.ImageInspect(ctx, ref)
+	resp, err := c.inspectImage(ctx, ref)
 	if err != nil {
 		if cerrdefs.IsNotFound(err) {
 			return "", nil
@@ -232,7 +256,7 @@ type ImageConfigInspector interface {
 
 // InspectImageConfig implements ImageConfigInspector.
 func (c *Client) InspectImageConfig(ctx context.Context, ref string) (env, history []string, found bool, err error) {
-	resp, err := c.cli.ImageInspect(ctx, ref)
+	resp, err := c.inspectImage(ctx, ref)
 	if err != nil {
 		if cerrdefs.IsNotFound(err) {
 			return nil, nil, false, nil
@@ -254,7 +278,7 @@ func (c *Client) InspectImageConfig(ctx context.Context, ref string) (env, histo
 
 // InspectImageLayers implements ImageLayerInspector.
 func (c *Client) InspectImageLayers(ctx context.Context, ref string) ([]string, error) {
-	resp, err := c.cli.ImageInspect(ctx, ref)
+	resp, err := c.inspectImage(ctx, ref)
 	if err != nil {
 		if cerrdefs.IsNotFound(err) {
 			return nil, nil

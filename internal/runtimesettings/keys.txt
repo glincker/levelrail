@@ -36,6 +36,7 @@ advisor.auto_min_memory_mb
 advisor.auto_verify_minutes
 advisor.idle_hours
 advisor.node_prices
+agent.destructive_approval
 agent.fence_required
 agent.identity_default_days
 agent.identity_max_days
@@ -47,6 +48,8 @@ agent.sign_in_pending_max
 agent.sign_in_pending_per_ip_max
 agent.sign_in_poll_interval_seconds
 agent.sign_in_start_per_ip_per_hour
+agent.write_projects
+agent.write_scope
 alerting.self_heartbeat_interval
 alerting.self_heartbeat_url
 alerts.action_link_ttl
@@ -1310,8 +1313,11 @@ registry.dockerhub.tag_max_limit
 registry.dockerhub.tag_page_size
 registry.dockerhub.use_credential
 registry.match_credentials_by_host
+registry.mirror_all_pulls
+registry.mirror_credential
 registry.mirror_fallbacks
 registry.mirror_prefix
+registry.mirror_rules
 registry.token_rate_limit_rpm
 request_inspector.default_duration
 request_inspector.max_body_bytes

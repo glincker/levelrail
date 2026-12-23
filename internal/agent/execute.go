@@ -18,6 +18,7 @@ import (
 // Errors travel as plain strings because the gRPC boundary cannot carry %w wrapping.
 func Execute(ctx context.Context, rt docker.Runtime, req *agentpb.AgentRequest, emitEvent func(*agentpb.ProxiedEvent)) *agentpb.AgentResponse {
 	resp := &agentpb.AgentResponse{RequestId: req.GetRequestId()}
+	ctx = withRequestMirror(ctx, req.GetImageMirror())
 
 	switch op := req.GetOp().(type) {
 	case *agentpb.AgentRequest_InspectByName:

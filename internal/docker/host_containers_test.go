@@ -1,6 +1,7 @@
 package docker
 
 import (
+	"context"
 	"fmt"
 	"strings"
 	"testing"
@@ -28,7 +29,7 @@ func TestHostFromInspectKeepsNoValues(t *testing.T) {
 		},
 		Mounts: []container.MountPoint{{Type: mount.TypeVolume, Name: "data", Destination: "/data", RW: true}},
 	}
-	h := hostFromInspect(resp, "me", func(name, _ string) bool { return strings.Contains(name, "TOKEN") })
+	h := hostFromInspect(context.Background(), resp, "me", func(name, _ string) bool { return strings.Contains(name, "TOKEN") })
 	if strings.Contains(fmt.Sprintf("%+v", h), "value-") {
 		t.Fatalf("a value leaked: %+v", h)
 	}

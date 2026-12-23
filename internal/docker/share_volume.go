@@ -88,7 +88,7 @@ func (c *Client) probeShareMount(ctx context.Context, name string) error {
 		return err
 	}
 	resp, err := c.cli.ContainerCreate(ctx,
-		&container.Config{Image: chownHelperImage, Cmd: []string{"true"}, Labels: c.withInstanceLabel(nil)},
+		&container.Config{Image: c.runRef(ctx, chownHelperImage), Cmd: []string{"true"}, Labels: c.withInstanceLabel(nil)},
 		&container.HostConfig{
 			CapDrop: []string{"ALL"},
 			Mounts:  []mount.Mount{{Type: mount.TypeVolume, Source: name, Target: "/share", VolumeOptions: &mount.VolumeOptions{NoCopy: true}}},
