@@ -1,5 +1,67 @@
 # Changelog
 
+## [2.0.0](https://github.com/glincker/levelrail/compare/kit/v1.8.0...kit/v2.0.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* previews and branch deploys are password protected by default
+
+### Features
+
+* account recovery checks (beta) and new two-factor dialogs ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* add Linode servers from the dashboard, API and CLI ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* Canvas mode with a project wall, live project map and plan before save editor (beta, off by default) ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* clearer app creation and deploy pages, HTTPS at create time and the deploy log after creating from an image ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* CLI commands for domain diagnosis, file download, follow streams and project templates, and an MCP map tool ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* Cloudflare Tunnel setup guide, one click hub tunnel, route health and dashboard domain mapping ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* dashboard update card with preflight checks and backup age ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* domain diagnosis, next step per domain, certificate retry and inline renew ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* drain shows where apps and databases will move before you confirm ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* fleet map (beta) and fleet summary in the API and CLI ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* full-screen first-run setup with server checks and optional sign-in, email and backup steps ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* General settings in tabs and better search ranking ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* guided add builder dialog and builds on remote nodes ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* guided add server wizard and redesigned servers and cloud provider pages ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* idle previews expire with notice, and preview trigger, cap and size are live settings ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* Levelrail v2.0.0, Canvas mode (beta), guided setup, app moves and safer rollbacks ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* live app usage on the app pages ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* move apps, databases and whole projects between servers with a preview, progress and rollback ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* one card lists the next steps after the first app is running ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* one click alert fixes and notification attempt history ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* passkeys apply a new dashboard domain without a restart ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* pre-deploy hook time limit is a live setting ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* previews and branch deploys are password protected by default ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* project groups in the API, CLI and project switcher ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* publish an app through the tunnel from the CLI and API ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* readiness timeouts name the ports and metric charts mark deploy and config changes ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* redesigned dashboard with shared cards and tables, attention list, templates and tabs ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* redirects can target a public HTTPS port, and HTTPS upstream apps are detected ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* restore proof on the backups page and switching of saved backup keys ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* roll back with a preview or in one click after a failed deploy ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* run the full server on a NAS, with a homelab view and a Synology guide ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* spend budgets (beta) for cloud servers and clearer server costs ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* stacks run by other tools show as external apps, and adopt manages containers in place ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* Synology disk, volume and temperature health over SNMPv3 ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* template installs prefill defaults and domain, and projects can be saved as team templates ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* volume wipe (beta) for stopped apps ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+
+
+### Bug Fixes
+
+* better phone and tablet layouts, tap targets, keyboard and screen reader support ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* custom domains on Pages sites route, get certificates and survive redeploys ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* database force delete cleans up and deletes wait for a running upgrade ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* deleting an app or database removes its data on remote servers ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* Synology empty bays, team invite sign in, app links, port import and DNS provider routing ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* the Docker Compose install serves apps and databases, using host networking; replace your docker-compose.yml when upgrading ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+
+
+### Performance
+
+* idle background loops start only when needed ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+* pages paint first and the app overview answers in 134 ms instead of 1.3 s ([1c4dbef](https://github.com/glincker/levelrail/commit/1c4dbefb3f24fc5aa9973ad8ed45660abc0be51d))
+
 ## [1.8.0](https://github.com/glincker/levelrail/compare/kit/v1.7.6...kit/v1.8.0) (2026-12-17)
 
 
