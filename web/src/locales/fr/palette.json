@@ -34,7 +34,8 @@
     "Ask": "Introuvable ?",
     "Page actions": "Page actions",
     "Jump": "Jump to",
-    "Problems": "À traiter"
+    "Problems": "À traiter",
+    "Best": "Pages et réglages"
   },
   "kind": {
     "app": "Apps",
@@ -422,5 +423,62 @@
     "installed": "Plugin de fournisseur cloud, installé",
     "installable": "Plugin de fournisseur cloud, à installer depuis le marketplace",
     "providerKeywords": "cloud fournisseur serveur vps"
+  },
+  "crumb": {
+    "root": "Réglages",
+    "area": "Réglages › {{area}}"
+  },
+  "fallback": {
+    "docs": "Chercher \"{{term}}\" dans la documentation",
+    "settings": "Voir tous les réglages"
+  },
+  "fields": {
+    "password": {
+      "label": "Mot de passe",
+      "keywords": "changer réinitialiser connexion"
+    },
+    "passkeys": {
+      "label": "Clés d'accès",
+      "keywords": "passkey webauthn clé de sécurité"
+    },
+    "two-factor": {
+      "label": "Connexion à deux facteurs",
+      "keywords": "2fa mfa otp totp authentificateur"
+    },
+    "sessions": {
+      "label": "Sessions ouvertes",
+      "keywords": "appareils déconnexion"
+    },
+    "theme": {
+      "label": "Thème et couleurs",
+      "keywords": "sombre clair mode couleur"
+    },
+    "text-size": {
+      "label": "Taille du texte et police",
+      "keywords": "police plus grande petite"
+    },
+    "invite": {
+      "label": "Inviter un utilisateur",
+      "keywords": "ajouter membre"
+    },
+    "auto-updates": {
+      "label": "Mises à jour automatiques",
+      "keywords": "mise à niveau"
+    },
+    "volumes": {
+      "label": "Volumes inutilisés",
+      "keywords": "volumes orphelins nettoyer disque"
+    },
+    "secrets": {
+      "label": "Clés de chiffrement",
+      "keywords": "secrets clé maîtresse"
+    },
+    "areas": {
+      "account": "Compte",
+      "appearance": "Apparence",
+      "users": "Utilisateurs",
+      "updates": "Mises à jour",
+      "general": "Général"
+    }
   }
 }

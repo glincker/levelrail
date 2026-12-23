@@ -16,5 +16,9 @@
   "save": "Save brand",
   "saving": "Saving...",
   "reset": "Reset to brand file",
-  "saved": "Brand saved."
+  "saved": "Brand saved.",
+  "resetConfirm": {
+    "title": "Reset branding?",
+    "description": "Every custom name, color, logo and link is removed."
+  }
 }

@@ -6,6 +6,7 @@ import {
   FolderGlassIcon,
   GlobeGlassIcon,
   KeyboardGlassIcon,
+  SettingsGlassIcon,
   TerminalGlassIcon,
   UsersGlassIcon,
 } from '@thesvg/ui-react'
@@ -38,6 +39,7 @@ import { usePalettePageActions } from './usePalettePageActions'
 import { useProblemPaletteItems } from './useProblemPaletteItems'
 import { usePaletteProviderItems } from './usePaletteProviderItems'
 import { usePaletteHubItems } from './usePaletteHubItems'
+import { PALETTE_FIELDS } from '../lib/paletteFields'
 
 const NEXT_THEME: Record<Theme, Theme> = {
   light: 'dark',
@@ -108,6 +110,26 @@ export function usePaletteBaseItems(
         tCommon('shell.locked.paletteSubtitle'),
       ),
     )
+    // Breadcrumb under each settings row says where it leads.
+    for (const i of items) {
+      if (i.group !== 'Settings' || i.locked || i.key === 'settings-hub')
+        continue
+      i.subtitle = i.subtitle
+        ? t('crumb.area', { area: i.subtitle })
+        : t('crumb.root')
+    }
+    for (const f of PALETTE_FIELDS) {
+      items.push({
+        key: `field-${f.id}`,
+        label: t(`fields.${f.id}.label`),
+        keywords: t(`fields.${f.id}.keywords`),
+        subtitle: t('crumb.area', { area: t(`fields.areas.${f.area}`) }),
+        group: 'Settings',
+        icon: <SettingsGlassIcon size="1.4em" />,
+        preview: { kind: 'page', path: f.to },
+        run: go(f.to, undefined, undefined, f.hash),
+      })
+    }
     const createWords = t('create.keywords')
     for (const i of items) {
       if (i.key.startsWith('action-create-') || i.key === 'action-new-app') {

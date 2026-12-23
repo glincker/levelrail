@@ -34,7 +34,8 @@
     "Ask": "見つかりませんか?",
     "Page actions": "Page actions",
     "Jump": "Jump to",
-    "Problems": "要対応"
+    "Problems": "要対応",
+    "Best": "ページと設定"
   },
   "kind": {
     "app": "アプリ",
@@ -420,5 +421,62 @@
     "installed": "クラウドプロバイダープラグイン、インストール済み",
     "installable": "クラウドプロバイダープラグイン、マーケットプレイスからインストール",
     "providerKeywords": "クラウド プロバイダー サーバー vps"
+  },
+  "crumb": {
+    "root": "設定",
+    "area": "設定 › {{area}}"
+  },
+  "fallback": {
+    "docs": "ドキュメントで「{{term}}」を検索",
+    "settings": "すべての設定を見る"
+  },
+  "fields": {
+    "password": {
+      "label": "パスワード",
+      "keywords": "変更 リセット ログイン"
+    },
+    "passkeys": {
+      "label": "パスキー",
+      "keywords": "passkey webauthn セキュリティキー"
+    },
+    "two-factor": {
+      "label": "二要素認証",
+      "keywords": "2fa mfa otp totp 認証アプリ"
+    },
+    "sessions": {
+      "label": "ログイン中のセッション",
+      "keywords": "端末 ログアウト"
+    },
+    "theme": {
+      "label": "テーマと色",
+      "keywords": "ダーク ライト モード 色"
+    },
+    "text-size": {
+      "label": "文字サイズとフォント",
+      "keywords": "フォント 大きく 小さく"
+    },
+    "invite": {
+      "label": "ユーザーを招待",
+      "keywords": "メンバー追加"
+    },
+    "auto-updates": {
+      "label": "自動更新",
+      "keywords": "アップグレード"
+    },
+    "volumes": {
+      "label": "未使用のボリューム",
+      "keywords": "孤立ボリューム 整理 ディスク"
+    },
+    "secrets": {
+      "label": "暗号化キー",
+      "keywords": "シークレット マスターキー"
+    },
+    "areas": {
+      "account": "アカウント",
+      "appearance": "外観",
+      "users": "ユーザー",
+      "updates": "更新",
+      "general": "全般"
+    }
   }
 }

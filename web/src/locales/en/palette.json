@@ -34,7 +34,8 @@
     "Ask": "Not found?",
     "Page actions": "Page actions",
     "Jump": "Jump to",
-    "Problems": "Needs attention"
+    "Problems": "Needs attention",
+    "Best": "Pages and settings"
   },
   "kind": {
     "app": "Apps",
@@ -421,5 +422,62 @@
     "installed": "Cloud provider plugin, installed",
     "installable": "Cloud provider plugin, install from the marketplace",
     "providerKeywords": "cloud provider server vps"
+  },
+  "crumb": {
+    "root": "Settings",
+    "area": "Settings › {{area}}"
+  },
+  "fallback": {
+    "docs": "Search the docs for \"{{term}}\"",
+    "settings": "Browse all settings"
+  },
+  "fields": {
+    "password": {
+      "label": "Password",
+      "keywords": "change reset login sign in"
+    },
+    "passkeys": {
+      "label": "Passkeys",
+      "keywords": "passkey webauthn touch id face id security key"
+    },
+    "two-factor": {
+      "label": "Two-factor sign-in",
+      "keywords": "2fa mfa otp totp authenticator"
+    },
+    "sessions": {
+      "label": "Signed-in sessions",
+      "keywords": "devices logout sign out"
+    },
+    "theme": {
+      "label": "Theme and colors",
+      "keywords": "dark light mode color accent"
+    },
+    "text-size": {
+      "label": "Text size and font",
+      "keywords": "font size larger smaller"
+    },
+    "invite": {
+      "label": "Invite a user",
+      "keywords": "add member teammate"
+    },
+    "auto-updates": {
+      "label": "Automatic updates",
+      "keywords": "upgrade auto update"
+    },
+    "volumes": {
+      "label": "Unused volumes",
+      "keywords": "orphaned volume cleanup disk"
+    },
+    "secrets": {
+      "label": "Encryption keys",
+      "keywords": "secrets master key"
+    },
+    "areas": {
+      "account": "Account",
+      "appearance": "Appearance",
+      "users": "Users",
+      "updates": "Updates",
+      "general": "General"
+    }
   }
 }

@@ -285,7 +285,8 @@ export function CommandPalette({
   // On the Canvas shell the idle list is the page actions, so show it without a keypress.
   const shell = useShellMode()
   const onCanvas = shell.available && shell.mode === 'canvas'
-  const panelOpen =
+  // Escape peels these off; recents alone do not count, or it could never close.
+  const layered =
     panelForced ||
     hasNodeActions ||
     onCanvas ||
@@ -294,7 +295,7 @@ export function CommandPalette({
     saving ||
     ps.text !== '' ||
     ps.chips.length > 0
-  const layered = panelOpen
+  const panelOpen = layered || recentKeys.length > 0
   // Keep the panel mounted until its exit animation ends so it slides away instead of vanishing.
   const [exited, setExited] = React.useState(true)
   if (panelOpen && exited) setExited(false)

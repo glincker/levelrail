@@ -34,7 +34,8 @@
     "Languages": "Idiomas",
     "Page actions": "Page actions",
     "Jump": "Jump to",
-    "Problems": "Precisa de atenção"
+    "Problems": "Precisa de atenção",
+    "Best": "Páginas e configurações"
   },
   "kind": {
     "app": "Apps",
@@ -421,5 +422,62 @@
     "installed": "Plugin de provedor de nuvem, instalado",
     "installable": "Plugin de provedor de nuvem, instalar pelo marketplace",
     "providerKeywords": "nuvem provedor cloud servidor vps"
+  },
+  "crumb": {
+    "root": "Configurações",
+    "area": "Configurações › {{area}}"
+  },
+  "fallback": {
+    "docs": "Buscar \"{{term}}\" na documentação",
+    "settings": "Ver todas as configurações"
+  },
+  "fields": {
+    "password": {
+      "label": "Senha",
+      "keywords": "alterar redefinir login"
+    },
+    "passkeys": {
+      "label": "Chaves de acesso",
+      "keywords": "passkey webauthn chave de segurança"
+    },
+    "two-factor": {
+      "label": "Login em duas etapas",
+      "keywords": "2fa mfa otp totp autenticador"
+    },
+    "sessions": {
+      "label": "Sessões abertas",
+      "keywords": "dispositivos sair"
+    },
+    "theme": {
+      "label": "Tema e cores",
+      "keywords": "escuro claro modo cor"
+    },
+    "text-size": {
+      "label": "Tamanho do texto e fonte",
+      "keywords": "fonte maior menor"
+    },
+    "invite": {
+      "label": "Convidar um usuário",
+      "keywords": "adicionar membro"
+    },
+    "auto-updates": {
+      "label": "Atualizações automáticas",
+      "keywords": "atualizar versão"
+    },
+    "volumes": {
+      "label": "Volumes sem uso",
+      "keywords": "volumes órfãos limpar disco"
+    },
+    "secrets": {
+      "label": "Chaves de criptografia",
+      "keywords": "segredos chave mestra"
+    },
+    "areas": {
+      "account": "Conta",
+      "appearance": "Aparência",
+      "users": "Usuários",
+      "updates": "Atualizações",
+      "general": "Geral"
+    }
   }
 }

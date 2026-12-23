@@ -1,4 +1,5 @@
 import type { SearchHit, SearchSpan } from '../queries/search'
+import { PALETTE_EXTRA_MAX } from './paletteConfig'
 
 export interface HitGroup {
   kind: string
@@ -7,7 +8,11 @@ export interface HitGroup {
 }
 
 const DEFAULT_CAP = 4
-const CAPS: Record<string, number> = { action: 6 }
+const CAPS: Record<string, number> = {
+  action: 6,
+  doc: PALETTE_EXTRA_MAX,
+  template: PALETTE_EXTRA_MAX,
+}
 
 export function capFor(kind: string): number {
   return CAPS[kind] ?? DEFAULT_CAP

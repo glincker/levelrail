@@ -268,7 +268,7 @@ export function EncryptionKeysCard() {
   const rotatingAll = target?.all === true
 
   return (
-    <Card>
+    <Card className="rounded-none bg-transparent shadow-none ring-0">
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">

@@ -19,7 +19,8 @@
     "sections": {
       "index": "Zu einem Abschnitt springen",
       "health": {
-        "title": "Zustand"
+        "title": "Zustand",
+        "empty": "Keine Prüfungen gemeldet."
       },
       "platform": {
         "title": "Plattform"
@@ -46,7 +47,11 @@
       },
       "storage": {
         "title": "Speicherplatz",
-        "summary": "{{used}} von {{total}} belegt"
+        "summary": "{{used}} von {{total}} belegt",
+        "dataDir": "Datenverzeichnis",
+        "dataDirHint": "Hier liegen Apps, Datenbanken und der Zustand der Steuerungsebene.",
+        "usedPercent": "{{used}} von {{total}} belegt ({{percent}}%), {{free}} frei",
+        "unavailable": "Diese Instanz meldet keine Speicherbelegung."
       },
       "docker": {
         "title": "Docker-Speicher",
@@ -54,7 +59,13 @@
         "summary": "{{total}} belegt, {{reclaimable}} freigebbar",
         "keywords": "docker images container volumes build cache bereinigen aufräumen speicher",
         "fallback": "Nutzungsdetails sind nicht verfügbar, die Bereinigung funktioniert aber weiterhin.",
-        "cleanup": "Docker bereinigen"
+        "cleanup": "Docker bereinigen",
+        "images": "Images",
+        "containers": "Container",
+        "volumes": "Volumes",
+        "buildCache": "Build-Cache",
+        "reclaimable": "{{size}} freigebbar",
+        "note": "Freigebbar zählt alles, was Docker als ungenutzt ansieht. Jetzt bereinigen ist vorsichtiger: getaggte Images und benannte Volumes bleiben erhalten, daher wird eventuell weniger frei."
       },
       "branding": {
         "title": "Branding",
@@ -69,18 +80,38 @@
       "volumes": {
         "title": "Verwaiste Volumes",
         "summary": "Volumes, die kein Container nutzt",
-        "description": "Benannte Volumes, deren App oder Datenbank gelöscht wurde. \"Jetzt bereinigen\" oben berührt sie nie; prüfen und entfernen Sie sie hier."
+        "description": "Benannte Volumes, deren App oder Datenbank gelöscht wurde. \"Jetzt bereinigen\" oben berührt sie nie; prüfen und entfernen Sie sie hier.",
+        "none": "Keine verwaisten Volumes.",
+        "loadError": "Verwaiste Volumes konnten nicht geladen werden."
       },
       "certificates": {
         "title": "Zertifikate",
         "none": "Noch keine Zertifikate ausgestellt",
         "summary": "{{healthy}} von {{total}} in Ordnung",
-        "attention": "{{count}} laufen ab oder sind abgelaufen"
+        "attention": "{{count}} laufen ab oder sind abgelaufen",
+        "manage": "Verwalten",
+        "healthy": "Gültig",
+        "expiringSoon": "Läuft bald ab",
+        "expired": "Abgelaufen",
+        "expiresOn": "Läuft ab am {{date}}",
+        "expiredOn": "Abgelaufen am {{date}}"
       },
       "secrets": {
         "title": "Geheimnisse und Schlüssel",
         "summary": "Hauptschlüssel, Verschlüsselungsschlüssel und Secret-Bindungen",
-        "keywords": "geheimnisse hauptschlüssel rotieren verschlüsselung schlüssel bindungen"
+        "keywords": "geheimnisse hauptschlüssel rotieren verschlüsselung schlüssel bindungen",
+        "masterKey": "Hauptschlüssel",
+        "masterKeyHint": "Rotieren Sie den Schlüssel, der alle gespeicherten Secrets verschlüsselt.",
+        "masterKeyGuide": "Anleitung zur Rotation des Hauptschlüssels",
+        "binding": "Bindung von Secrets an ihren Platz",
+        "bindingHint": "Gebundene Werte lassen sich nur für die App und den Schlüssel entschlüsseln, für die sie gesetzt wurden.",
+        "bindNow": "Jetzt binden",
+        "binding_busy": "Wird gebunden...",
+        "legacy": "{{total}} ungebunden",
+        "allBound": "Alle gebunden",
+        "boundOf": "{{bound}} von {{total}} Secret-Werten gebunden",
+        "bound": "{{rebound}} Wert(e) gebunden.",
+        "boundPartial": "{{rebound}} Wert(e) gebunden, {{failed}} konnten nicht gebunden werden."
       },
       "multiServer": {
         "title": "Mehrere Server",
@@ -125,7 +156,28 @@
           }
         }
       }
-    }
+    },
+    "tabs": {
+      "label": "Einstellungsgruppen",
+      "overview": "Übersicht",
+      "preferences": "Voreinstellungen",
+      "branding": "Branding",
+      "storage": "Speicher",
+      "security": "Sicherheit",
+      "attention": "erfordert Aufmerksamkeit",
+      "unsaved": "nicht gespeicherte Änderungen"
+    },
+    "instance": {
+      "version": "Version",
+      "releases": "Updates",
+      "dashboardUrl": "Dashboard-URL",
+      "dashboardUrlHint": "Die öffentliche Adresse dieses Dashboards.",
+      "unset": "Nicht festgelegt",
+      "change": "Ändern",
+      "setUrl": "URL festlegen",
+      "help": "Hilfe"
+    },
+    "loadError": "Diese Einstellungen konnten nicht geladen werden."
   },
   "notificationsPage": {
     "sections": {

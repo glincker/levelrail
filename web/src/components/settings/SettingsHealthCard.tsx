@@ -53,7 +53,7 @@ export function SettingsHealthCard({ children }: { children?: ReactNode }) {
       summary={summary}
       attention={failing.length > 0 ? { label: summary } : undefined}
       status={
-        isPending ? null : (
+        isPending || fixes.length === 0 ? null : (
           <>
             <ScoreBar passing={healthy.length} total={fixes.length} />
             <span className="font-mono text-xs text-foreground tabular-nums">
@@ -68,6 +68,11 @@ export function SettingsHealthCard({ children }: { children?: ReactNode }) {
     >
       <div id="settings-health" className="space-y-2 px-4 py-3">
         {children}
+        {!isPending && fixes.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            {ts('general.sections.health.empty', { ns: 'settingsSections' })}
+          </p>
+        ) : null}
         {failing.map((f) => (
           <FixAction key={f.id} fix={f} compact />
         ))}

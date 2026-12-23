@@ -34,7 +34,8 @@
     "Ask": "Nicht gefunden?",
     "Page actions": "Page actions",
     "Jump": "Jump to",
-    "Problems": "Braucht Aufmerksamkeit"
+    "Problems": "Braucht Aufmerksamkeit",
+    "Best": "Seiten und Einstellungen"
   },
   "kind": {
     "app": "Apps",
@@ -421,5 +422,62 @@
     "installed": "Cloud-Anbieter-Plugin, installiert",
     "installable": "Cloud-Anbieter-Plugin, über den Marktplatz installieren",
     "providerKeywords": "cloud anbieter provider server vps"
+  },
+  "crumb": {
+    "root": "Einstellungen",
+    "area": "Einstellungen › {{area}}"
+  },
+  "fallback": {
+    "docs": "Doku nach \"{{term}}\" durchsuchen",
+    "settings": "Alle Einstellungen ansehen"
+  },
+  "fields": {
+    "password": {
+      "label": "Passwort",
+      "keywords": "kennwort ändern zurücksetzen anmelden"
+    },
+    "passkeys": {
+      "label": "Passkeys",
+      "keywords": "passkey webauthn sicherheitsschlüssel"
+    },
+    "two-factor": {
+      "label": "Zwei-Faktor-Anmeldung",
+      "keywords": "2fa mfa otp totp authenticator"
+    },
+    "sessions": {
+      "label": "Angemeldete Sitzungen",
+      "keywords": "geräte abmelden"
+    },
+    "theme": {
+      "label": "Design und Farben",
+      "keywords": "dunkel hell modus farbe"
+    },
+    "text-size": {
+      "label": "Textgröße und Schrift",
+      "keywords": "schriftgröße größer kleiner"
+    },
+    "invite": {
+      "label": "Benutzer einladen",
+      "keywords": "mitglied hinzufügen"
+    },
+    "auto-updates": {
+      "label": "Automatische Updates",
+      "keywords": "aktualisierung upgrade"
+    },
+    "volumes": {
+      "label": "Ungenutzte Volumes",
+      "keywords": "verwaiste volumes aufräumen speicher"
+    },
+    "secrets": {
+      "label": "Verschlüsselungsschlüssel",
+      "keywords": "geheimnisse hauptschlüssel"
+    },
+    "areas": {
+      "account": "Konto",
+      "appearance": "Darstellung",
+      "users": "Benutzer",
+      "updates": "Updates",
+      "general": "Allgemein"
+    }
   }
 }

@@ -11,6 +11,7 @@ import { toast } from '@/components/ui/toast'
 import { parseMode } from '@/lib/paletteMode'
 import { usePaletteModeItems } from './usePaletteModes'
 import { rankItems, relatedFor } from '@/lib/paletteSearch'
+import { arrangeResults } from '@/lib/paletteRank'
 import { STARTER_KEYS } from '@/lib/paletteSearchIndex'
 import { groupHits } from '@/lib/paletteGroups'
 import { KIND_VALUES, scopeKeyCompletions, type Chip } from '@/lib/paletteQuery'
@@ -49,6 +50,7 @@ const STATIC_SEARCH_GROUPS = new Set([
   'Page actions',
   'Languages',
 ])
+const PATH_QUERY = /\?.*$/
 const CREATE_INTENT = /^(?:new|create|add)\b/i
 const CREATE_KEYS = [
   'action-create-app',
@@ -57,7 +59,6 @@ const CREATE_KEYS = [
   'action-create-project',
 ] as const
 export const NODE_ACTION_PREFIX = 'node-action-'
-const MAX_STATIC_MATCHES = 5
 const MAX_VALUE_SUGGESTIONS = 5
 const STARTER_FALLBACK_COUNT = 3
 
@@ -103,8 +104,11 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
   const searching = ps.serverQuery !== ''
   const failed = searching && ps.search.isError
   const hits = React.useMemo<SearchHit[]>(
-    () => (searching && !ps.search.isError ? (ps.search.data?.hits ?? []) : []),
-    [searching, ps.search.isError, ps.search.data],
+    () =>
+      searching && !ps.search.isError && !ps.stale
+        ? (ps.search.data?.hits ?? [])
+        : [],
+    [searching, ps.search.isError, ps.stale, ps.search.data],
   )
   const savedRows = saved.data
   const related = React.useMemo(() => relatedFor(ps.text), [ps.text])
@@ -284,6 +288,14 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
         groupLabel('Problems'),
         baseItemsIdle.filter((i) => i.group === 'Problems'),
       )
+      push(
+        'recent',
+        groupLabel('Recent'),
+        recentKeys.flatMap((k) => {
+          const item = byKey.get(k)
+          return item ? [{ ...item, key: `recent-${k}`, group: 'Recent' }] : []
+        }),
+      )
       // Node actions sit first so they are visible without scrolling the idle list.
       push(
         'nodeActions',
@@ -373,16 +385,6 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
     }
 
     const byKey = new Map(baseItems.map((i) => [i.key, i]))
-    const relatedItems: PaletteItem[] =
-      ps.chips.length > 0
-        ? []
-        : related.keys.flatMap((k) => {
-            const item = byKey.get(k)
-            return item
-              ? [{ ...item, key: `related-${item.key}`, group: 'Suggested' }]
-              : []
-          })
-    const relatedKeys = new Set(related.keys)
     // Matching node actions lead, so "restart" finds the focused node before generic rows.
     const nodeMatches =
       ps.chips.length > 0 || q === ''
@@ -393,11 +395,7 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
             (i) => i.keywords,
           )
     push('nodeMatches', groupLabel('Page actions'), nodeMatches)
-    push('related', groupLabel('Suggested'), relatedItems)
 
-    // Client-only matches: the built-in fallback when search fails, and a
-    // supplement to server hits otherwise. Chips mean a scoped search, so
-    // static entries would only add noise.
     const createItems: PaletteItem[] = CREATE_INTENT.test(q)
       ? CREATE_KEYS.flatMap((k) => {
           const item = byKey.get(k)
@@ -409,20 +407,16 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
     const createKeys = new Set<string>(CREATE_KEYS)
     push('create', t('groups.Create'), createItems)
 
-    const clientItems = (hideSettings: boolean): PaletteItem[] => {
-      if (ps.chips.length > 0 || q === '') return []
-      const counts = new Map<string, number>()
-      return rankItems(baseItems, q, (i) => i.keywords).filter((i) => {
-        if (!STATIC_SEARCH_GROUPS.has(i.group)) return false
-        if (relatedKeys.has(i.key)) return false
-        if (i.key.startsWith(NODE_ACTION_PREFIX)) return false
-        if (createItems.length > 0 && createKeys.has(i.key)) return false
-        if (hideSettings && i.group === 'Settings') return false
-        const n = (counts.get(i.group) ?? 0) + 1
-        counts.set(i.group, n)
-        return n <= MAX_STATIC_MATCHES
-      })
-    }
+    // Chips mean a scoped search, so built-in entries would only add noise.
+    const builtIn =
+      ps.chips.length > 0 || q === ''
+        ? []
+        : baseItems.filter(
+            (i) =>
+              STATIC_SEARCH_GROUPS.has(i.group) &&
+              !i.key.startsWith(NODE_ACTION_PREFIX) &&
+              !(createItems.length > 0 && createKeys.has(i.key)),
+          )
 
     // A matched node action replaces the generic server row for the same app.
     const nodeHitKeys = new Map(
@@ -438,33 +432,24 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
       const sub = nodeHitKeys.get(key)
       return sub !== undefined && sub.endsWith(` ${h.app_name ?? ''}`)
     }
-    const shownHits = hits.filter((h) => !duplicatesNodeAction(h))
-
-    const hitTitles = new Set(shownHits.map((h) => h.title.toLowerCase()))
-    push(
-      'jump',
-      t('groups.Jump'),
-      jumpItems.filter((i) => !hitTitles.has(i.label.toLowerCase())),
+    // The built-in settings entry wins over a server hit for the same page.
+    const pagePaths = new Set(builtIn.map((i) => i.preview?.path))
+    const shownHits = hits.filter(
+      (h) =>
+        !duplicatesNodeAction(h) &&
+        !(
+          h.kind === 'setting' && pagePaths.has(h.href?.replace(PATH_QUERY, ''))
+        ),
     )
-
-    if (failed) {
-      pushStatic(clientItems(false))
-      push('Templates', groupLabel('Templates'), templateItems)
-      return out
-    }
 
     const applySaved = (hit: SearchHit) => {
       const row = savedRows?.find((s) => `saved:${s.id}` === hit.ref)
       if (row) ps.applyQuery(row.query)
     }
-    // A language query is a command, not a search: list it above any server hits.
-    const staticEarly = clientItems(false).some(
-      (i) => i.group === 'Languages' || i.key === 'action-change-language',
-    )
-    if (staticEarly)
-      pushStatic(clientItems(hits.some((h) => h.kind === 'setting')))
-    for (const g of groupHits(shownHits, expanded)) {
-      const items = g.hits.map((h) => ({
+    const hitTitles = new Set(shownHits.map((h) => h.title.toLowerCase()))
+    const jumps = jumpItems.filter((i) => !hitTitles.has(i.label.toLowerCase()))
+    const resources = groupHits(shownHits, expanded).map((g) => {
+      const items: PaletteItem[] = g.hits.map((h) => ({
         ...hitToItem(h, {
           t,
           navigate: looseNavigate,
@@ -486,26 +471,54 @@ export function usePaletteEntries(input: Input): PaletteEntry[] {
           run: () => expand(g.kind),
         })
       }
-      push(
-        `kind-${g.kind}`,
-        t(`kind.${g.kind}` as 'kind.app', { defaultValue: g.kind }),
-        items,
-      )
-    }
-    const staticItems = clientItems(hits.some((h) => h.kind === 'setting'))
-    if (!staticEarly) pushStatic(staticItems)
+      return { kind: g.kind, items }
+    })
+    if (jumps.length > 0) resources.unshift({ kind: 'app', items: jumps })
+
     const serverTemplates = new Set(
-      hits
+      shownHits
         .filter((h) => h.kind === 'template')
         .map((h) => h.title.toLowerCase()),
     )
-    push(
-      'Templates',
-      groupLabel('Templates'),
-      templateItems.filter((i) => !serverTemplates.has(i.label.toLowerCase())),
+    const sections = arrangeResults<PaletteItem>({
+      query: q,
+      items: builtIn,
+      related: ps.chips.length > 0 ? [] : related.keys,
+      resources,
+      templates: templateItems.filter(
+        (i) => !serverTemplates.has(i.label.toLowerCase()),
+      ),
+      expandedTemplates: expanded.has('template'),
+    })
+    const sectionLabel = (id: string) => {
+      if (id === 'best') return t('groups.Best')
+      if (id === 'Languages') return groupLabel(id)
+      if (id === 'template') return groupLabel('Templates')
+      return t(`kind.${id}` as 'kind.app', { defaultValue: id })
+    }
+    sections.forEach((s, at) =>
+      push(`s${at}-${s.id}`, sectionLabel(s.id), s.items),
     )
+
     if (out.length === 0 && ps.chips.length === 0 && q !== '') {
-      push('ask', t('groups.Ask'), [askAssistant(q)])
+      push('ask', t('groups.Ask'), [
+        askAssistant(q),
+        {
+          key: 'fallback-search-docs',
+          label: t('fallback.docs', { term: q }),
+          group: 'ask',
+          icon: kindIcon('doc'),
+          keepOpen: true,
+          run: () => ps.setInput(`/${q}`),
+        },
+        {
+          key: 'fallback-all-settings',
+          label: t('fallback.settings'),
+          group: 'ask',
+          icon: kindIcon('setting'),
+          run: () => void navigate({ to: '/settings' }),
+        },
+      ])
     }
     return out
   }, [

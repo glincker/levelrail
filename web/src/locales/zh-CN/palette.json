@@ -34,7 +34,8 @@
     "Ask": "没有找到？",
     "Page actions": "Page actions",
     "Jump": "Jump to",
-    "Problems": "需要处理"
+    "Problems": "需要处理",
+    "Best": "页面和设置"
   },
   "kind": {
     "app": "应用",
@@ -420,5 +421,62 @@
     "installed": "云提供商插件，已安装",
     "installable": "云提供商插件，从市场安装",
     "providerKeywords": "云 提供商 cloud 服务器 vps"
+  },
+  "crumb": {
+    "root": "设置",
+    "area": "设置 › {{area}}"
+  },
+  "fallback": {
+    "docs": "在文档中搜索“{{term}}”",
+    "settings": "浏览所有设置"
+  },
+  "fields": {
+    "password": {
+      "label": "密码",
+      "keywords": "修改 重置 登录"
+    },
+    "passkeys": {
+      "label": "通行密钥",
+      "keywords": "passkey webauthn 安全密钥"
+    },
+    "two-factor": {
+      "label": "双重验证",
+      "keywords": "2fa mfa otp totp 验证器"
+    },
+    "sessions": {
+      "label": "已登录会话",
+      "keywords": "设备 退出登录"
+    },
+    "theme": {
+      "label": "主题和颜色",
+      "keywords": "深色 浅色 模式 颜色"
+    },
+    "text-size": {
+      "label": "文字大小和字体",
+      "keywords": "字体 放大 缩小"
+    },
+    "invite": {
+      "label": "邀请用户",
+      "keywords": "添加成员"
+    },
+    "auto-updates": {
+      "label": "自动更新",
+      "keywords": "升级 版本"
+    },
+    "volumes": {
+      "label": "未使用的卷",
+      "keywords": "孤立卷 清理 磁盘"
+    },
+    "secrets": {
+      "label": "加密密钥",
+      "keywords": "机密 主密钥"
+    },
+    "areas": {
+      "account": "账户",
+      "appearance": "外观",
+      "users": "用户",
+      "updates": "更新",
+      "general": "通用"
+    }
   }
 }

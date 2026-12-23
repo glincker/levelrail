@@ -1,9 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PaletteGlassIcon, SaveGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { FieldError } from '@/components/ui/field'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { StickySaveBar } from '@/components/ui/sticky-save-bar'
+import { PendingSection } from './general/PendingSection'
+import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { SettingRow } from '../settingsKit/SettingRow'
 import { SettingsSection } from '../settingsKit/SettingsSection'
 import { Input } from '@/components/ui/input'
@@ -27,17 +30,41 @@ const TEXT_FIELDS = [
 
 const COLOR_FIELDS = ['primary_color', 'primary_color_dark'] as const
 
+const isColorField = (k: keyof BrandFields) =>
+  (COLOR_FIELDS as readonly string[]).includes(k)
+
 /** BrandSettingsCard edits the name, colors, logo and links the dashboard shows. Empty fields inherit the brand file. */
-export function BrandSettingsCard() {
-  const { data } = useBrandSettings()
-  if (!data) return null
-  return <BrandSettingsForm saved={data.overrides} base={data.base} />
+export function BrandSettingsCard({ onDirtyChange }: DirtyProps) {
+  const { data, isError } = useBrandSettings()
+  const { t } = useTranslation('settingsSections')
+  if (!data) {
+    return (
+      <PendingSection
+        id="branding"
+        icon={<PaletteGlassIcon size="1.4em" />}
+        title={t('general.sections.branding.title')}
+        failed={isError}
+      />
+    )
+  }
+  return (
+    <BrandSettingsForm
+      saved={data.overrides}
+      base={data.base}
+      onDirtyChange={onDirtyChange}
+    />
+  )
+}
+
+interface DirtyProps {
+  onDirtyChange?: (dirty: boolean) => void
 }
 
 function BrandSettingsForm({
   saved,
   base,
-}: {
+  onDirtyChange,
+}: DirtyProps & {
   saved: BrandFields
   base: BrandFields
 }) {
@@ -58,12 +85,20 @@ function BrandSettingsForm({
   }
   const colorInvalid = (v: string) => v.trim() !== '' && !HEX.test(v.trim())
   const invalid = COLOR_FIELDS.some((k) => colorInvalid(draft[k]))
-  const dirty = edits !== null
+  const dirtyCount = (Object.keys(EMPTY) as (keyof BrandFields)[]).filter(
+    (k) => draft[k] !== saved[k],
+  ).length
+  const [confirmReset, setConfirmReset] = useState(false)
+
+  useEffect(() => {
+    onDirtyChange?.(dirtyCount > 0)
+  }, [dirtyCount, onDirtyChange])
 
   const save = (next: BrandFields) =>
     update.mutate(next, {
       onSuccess: () => {
         setEdits(null)
+        setConfirmReset(false)
         toast.add({ title: t('saved'), type: 'success' })
       },
     })
@@ -87,6 +122,13 @@ function BrandSettingsForm({
       description={t('description')}
       summary={summary}
       modified={modified}
+      status={
+        dirtyCount > 0 ? (
+          <span className="text-xs text-warning">
+            {ts('general.tabs.unsaved', { ns: 'settingsSections' })}
+          </span>
+        ) : null
+      }
       keywords={ts('general.sections.branding.keywords', {
         ns: 'settingsSections',
       })}
@@ -98,43 +140,24 @@ function BrandSettingsForm({
           </Alert>
         </div>
       ) : null}
-      {TEXT_FIELDS.map((k) => (
-        <SettingRow
-          key={k}
-          label={labels[k]}
-          htmlFor={`brand-${k}`}
-          control={
-            <Input
-              id={`brand-${k}`}
-              value={draft[k]}
-              onChange={(e) => set({ [k]: e.target.value })}
-              placeholder={base[k]}
-              className="sm:w-72"
-            />
-          }
-        />
-      ))}
-      {COLOR_FIELDS.map((k) => (
-        <SettingRow
-          key={k}
-          label={labels[k]}
-          htmlFor={`brand-${k}`}
-          control={
-            <Input
-              id={`brand-${k}`}
-              value={draft[k]}
-              onChange={(e) => set({ [k]: e.target.value })}
-              placeholder={base[k]}
-              aria-invalid={colorInvalid(draft[k])}
-              className="sm:w-40"
-            />
-          }
-        >
-          {colorInvalid(draft[k]) ? (
-            <FieldError>{t('invalidColor')}</FieldError>
-          ) : null}
-        </SettingRow>
-      ))}
+      <div className="grid gap-x-4 gap-y-3 px-4 py-3 sm:grid-cols-2">
+        {[...TEXT_FIELDS, ...COLOR_FIELDS].map((k) => {
+          const bad = isColorField(k) && colorInvalid(draft[k])
+          return (
+            <Field key={k}>
+              <FieldLabel htmlFor={`brand-${k}`}>{labels[k]}</FieldLabel>
+              <Input
+                id={`brand-${k}`}
+                value={draft[k]}
+                onChange={(e) => set({ [k]: e.target.value })}
+                placeholder={base[k]}
+                aria-invalid={bad}
+              />
+              {bad ? <FieldError>{t('invalidColor')}</FieldError> : null}
+            </Field>
+          )
+        })}
+      </div>
       <SettingRow
         label={t('fields.logoSvg')}
         htmlFor="brand-logo_svg"
@@ -142,16 +165,16 @@ function BrandSettingsForm({
       >
         <Textarea
           id="brand-logo_svg"
-          rows={4}
+          rows={3}
           className="font-mono text-xs"
           value={draft.logo_svg}
           onChange={(e) => set({ logo_svg: e.target.value })}
         />
       </SettingRow>
-      <div className="flex flex-wrap gap-2 px-4 py-3">
+      <div className="flex flex-wrap items-center gap-2 px-4 py-3">
         <Button
           type="button"
-          disabled={!dirty || invalid || update.isPending}
+          disabled={dirtyCount === 0 || invalid || update.isPending}
           onClick={() => save(draft)}
         >
           <SaveGlassIcon size="1.4em" />
@@ -160,12 +183,31 @@ function BrandSettingsForm({
         <Button
           type="button"
           variant="outline"
-          disabled={update.isPending}
-          onClick={() => save(EMPTY)}
+          disabled={!modified || update.isPending}
+          onClick={() => setConfirmReset(true)}
         >
           {t('reset')}
         </Button>
       </div>
+      <div className="px-4 empty:hidden">
+        <StickySaveBar
+          dirtyCount={dirtyCount}
+          saving={update.isPending}
+          onSave={() => {
+            if (!invalid) save(draft)
+          }}
+          onDiscard={() => setEdits(null)}
+        />
+      </div>
+      <ConfirmDialog
+        open={confirmReset}
+        onOpenChange={setConfirmReset}
+        title={t('resetConfirm.title')}
+        description={t('resetConfirm.description')}
+        confirmLabel={t('reset')}
+        pending={update.isPending}
+        onConfirm={() => save(EMPTY)}
+      />
     </SettingsSection>
   )
 }

@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import {
   CircleAlertGlassIcon,
   CircleCheckGlassIcon,
@@ -28,11 +29,14 @@ import { TruncatedText } from '@/components/ui/TruncatedText'
 // queries/certificates.ts's own CertificateStatus doc comment.
 const certStatusMeta: Record<
   CertificateStatus['status'],
-  { label: string; variant: 'success' | 'warning' | 'destructive' }
+  {
+    label: 'healthy' | 'expiringSoon' | 'expired'
+    variant: 'success' | 'warning' | 'destructive'
+  }
 > = {
-  healthy: { label: 'Healthy', variant: 'success' },
-  expiring_soon: { label: 'Expiring soon', variant: 'warning' },
-  expired: { label: 'Expired', variant: 'destructive' },
+  healthy: { label: 'healthy', variant: 'success' },
+  expiring_soon: { label: 'expiringSoon', variant: 'warning' },
+  expired: { label: 'expired', variant: 'destructive' },
 }
 
 function CertificateRow({ cert }: { cert: CertificateStatus }) {
@@ -42,6 +46,7 @@ function CertificateRow({ cert }: { cert: CertificateStatus }) {
   // between renders anyway). The absolute date plus the badge's
   // healthy/expiring_soon/expired state already carries the same
   // information without it.
+  const { t } = useTranslation('settingsSections')
   const notAfter = new Date(cert.not_after)
   const meta = certStatusMeta[cert.status]
   const StatusIcon =
@@ -60,13 +65,17 @@ function CertificateRow({ cert }: { cert: CertificateStatus }) {
           className="truncate font-medium text-foreground"
         />
         <p className="text-xs text-muted-foreground">
-          {cert.status === 'expired' ? 'Expired' : 'Expires'}{' '}
-          {notAfter.toLocaleDateString()}
+          {t(
+            cert.status === 'expired'
+              ? 'general.sections.certificates.expiredOn'
+              : 'general.sections.certificates.expiresOn',
+            { date: notAfter.toLocaleDateString() },
+          )}
         </p>
       </div>
       <Badge variant={meta.variant}>
         <StatusIcon size="1.4em" aria-hidden="true" />
-        {meta.label}
+        {t(`general.sections.certificates.${meta.label}`)}
       </Badge>
     </div>
   )
@@ -84,6 +93,7 @@ export function CertificatesCard({
   /** Drops the card chrome and header when a settings section already supplies them. */
   embedded?: boolean
 }) {
+  const { t } = useTranslation('settingsSections')
   const { data: certificates } = useCertificates()
 
   const manage = (
@@ -93,7 +103,7 @@ export function CertificatesCard({
       size="sm"
       render={<Link to="/domains/certificates" />}
     >
-      Manage
+      {t('general.sections.certificates.manage')}
     </Button>
   )
   const list =
@@ -101,7 +111,7 @@ export function CertificatesCard({
       <EmptyState
         compact
         icon={<ShieldCheckGlassIcon className="size-5" />}
-        title="No certificates issued yet."
+        title={t('general.sections.certificates.none')}
       />
     ) : (
       certificates.map((cert) => (

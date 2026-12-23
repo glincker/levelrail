@@ -33,7 +33,7 @@ import { TruncatedText } from '@/components/ui/TruncatedText'
 // pick which ones, confirm, then delete exactly those.
 export function OrphanedVolumesCard() {
   const { t } = useTranslation()
-  const { data: volumes, isLoading } = useOrphanedVolumes()
+  const { data: volumes, isLoading, isError } = useOrphanedVolumes()
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [confirmOpen, setConfirmOpen] = useState(false)
   const cleanup = useCleanupOrphanedVolumes()
@@ -41,8 +41,19 @@ export function OrphanedVolumesCard() {
   if (isLoading) {
     return null
   }
+  if (isError) {
+    return (
+      <p role="alert" className="px-4 py-3 text-sm text-destructive">
+        {t('general.sections.volumes.loadError', { ns: 'settingsSections' })}
+      </p>
+    )
+  }
   if (!volumes || volumes.length === 0) {
-    return null
+    return (
+      <p className="px-4 py-3 text-sm text-muted-foreground">
+        {t('general.sections.volumes.none', { ns: 'settingsSections' })}
+      </p>
+    )
   }
 
   function toggle(name: string) {
@@ -69,7 +80,7 @@ export function OrphanedVolumesCard() {
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 px-4 py-3">
       <p className="text-xs text-muted-foreground">
         {t('general.sections.volumes.description', { ns: 'settingsSections' })}
       </p>

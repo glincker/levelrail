@@ -16,5 +16,9 @@
   "save": "Guardar marca",
   "saving": "Guardando...",
   "reset": "Restablecer al archivo de marca",
-  "saved": "Marca guardada."
+  "saved": "Marca guardada.",
+  "resetConfirm": {
+    "title": "¿Restablecer la marca?",
+    "description": "Se eliminan todos los nombres, colores, logotipos y enlaces personalizados."
+  }
 }

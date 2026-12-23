@@ -19,7 +19,8 @@
     "sections": {
       "index": "Aller à une section",
       "health": {
-        "title": "Santé"
+        "title": "Santé",
+        "empty": "Aucune vérification signalée."
       },
       "platform": {
         "title": "Plateforme"
@@ -46,7 +47,11 @@
       },
       "storage": {
         "title": "Utilisation du disque",
-        "summary": "{{used}} sur {{total}} utilisés"
+        "summary": "{{used}} sur {{total}} utilisés",
+        "dataDir": "Répertoire de données",
+        "dataDirHint": "Emplacement des applications, des bases de données et de l’état du plan de contrôle.",
+        "usedPercent": "{{used}} utilisés sur {{total}} ({{percent}}%), {{free}} libres",
+        "unavailable": "Cette instance ne communique pas l’utilisation du disque."
       },
       "docker": {
         "title": "Stockage Docker",
@@ -54,7 +59,13 @@
         "summary": "{{total}} utilisés, {{reclaimable}} récupérables",
         "keywords": "docker images conteneurs volumes cache build nettoyer disque",
         "fallback": "Les détails d'utilisation sont indisponibles, mais le nettoyage fonctionne toujours.",
-        "cleanup": "Nettoyer Docker"
+        "cleanup": "Nettoyer Docker",
+        "images": "Images",
+        "containers": "Conteneurs",
+        "volumes": "Volumes",
+        "buildCache": "Cache de build",
+        "reclaimable": "{{size}} récupérables",
+        "note": "Récupérable compte tout ce que Docker juge inutilisé. Le nettoyage est plus prudent : il conserve les images taguées et les volumes nommés, et peut donc libérer moins."
       },
       "branding": {
         "title": "Image de marque",
@@ -69,18 +80,38 @@
       "volumes": {
         "title": "Volumes orphelins",
         "summary": "Volumes qu'aucun conteneur n'utilise",
-        "description": "Volumes nommés dont l'application ou la base a été supprimée. \"Nettoyer maintenant\" ci-dessus n'y touche jamais ; examinez-les et supprimez-les ici."
+        "description": "Volumes nommés dont l'application ou la base a été supprimée. \"Nettoyer maintenant\" ci-dessus n'y touche jamais ; examinez-les et supprimez-les ici.",
+        "none": "Aucun volume orphelin.",
+        "loadError": "Impossible de charger les volumes orphelins."
       },
       "certificates": {
         "title": "Certificats",
         "none": "Aucun certificat émis pour l'instant",
         "summary": "{{healthy}} sur {{total}} en bon état",
-        "attention": "{{count}} expirent bientôt ou ont expiré"
+        "attention": "{{count}} expirent bientôt ou ont expiré",
+        "manage": "Gérer",
+        "healthy": "Valide",
+        "expiringSoon": "Expire bientôt",
+        "expired": "Expiré",
+        "expiresOn": "Expire le {{date}}",
+        "expiredOn": "Expiré le {{date}}"
       },
       "secrets": {
         "title": "Secrets et clés",
         "summary": "Clé maître, clés de chiffrement et liaisons de secrets",
-        "keywords": "secrets clé maître rotation chiffrement clés liaisons"
+        "keywords": "secrets clé maître rotation chiffrement clés liaisons",
+        "masterKey": "Clé principale",
+        "masterKeyHint": "Renouvelez la clé qui chiffre tous les secrets enregistrés.",
+        "masterKeyGuide": "Guide de rotation de la clé principale",
+        "binding": "Liaison des secrets à leur emplacement",
+        "bindingHint": "Une valeur liée ne se déchiffre que pour l’application et la clé où elle a été définie.",
+        "bindNow": "Lier maintenant",
+        "binding_busy": "Liaison...",
+        "legacy": "{{total}} non liés",
+        "allBound": "Tous liés",
+        "boundOf": "{{bound}} valeurs secrètes liées sur {{total}}",
+        "bound": "Valeurs liées : {{rebound}}.",
+        "boundPartial": "Valeurs liées : {{rebound}} ; échecs : {{failed}}."
       },
       "multiServer": {
         "title": "Multiserveur",
@@ -125,7 +156,28 @@
           }
         }
       }
-    }
+    },
+    "tabs": {
+      "label": "Groupes de paramètres",
+      "overview": "Vue d’ensemble",
+      "preferences": "Préférences",
+      "branding": "Image de marque",
+      "storage": "Stockage",
+      "security": "Sécurité",
+      "attention": "à vérifier",
+      "unsaved": "modifications non enregistrées"
+    },
+    "instance": {
+      "version": "Version",
+      "releases": "Mises à jour",
+      "dashboardUrl": "URL du tableau de bord",
+      "dashboardUrlHint": "L’adresse publique de ce tableau de bord.",
+      "unset": "Non définie",
+      "change": "Modifier",
+      "setUrl": "Définir l’URL",
+      "help": "Aide"
+    },
+    "loadError": "Impossible de charger ces paramètres."
   },
   "notificationsPage": {
     "sections": {

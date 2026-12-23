@@ -19,7 +19,8 @@
     "sections": {
       "index": "跳转到章节",
       "health": {
-        "title": "健康状况"
+        "title": "健康状况",
+        "empty": "没有检查结果。"
       },
       "platform": {
         "title": "平台"
@@ -46,7 +47,11 @@
       },
       "storage": {
         "title": "磁盘用量",
-        "summary": "已用 {{used}} / {{total}}"
+        "summary": "已用 {{used}} / {{total}}",
+        "dataDir": "数据目录",
+        "dataDirHint": "应用、数据库和控制平面状态的存放位置。",
+        "usedPercent": "已用 {{used}},共 {{total}} ({{percent}}%),可用 {{free}}",
+        "unavailable": "此实例未报告磁盘用量。"
       },
       "docker": {
         "title": "Docker 存储",
@@ -54,7 +59,13 @@
         "summary": "已用 {{total}},可回收 {{reclaimable}}",
         "keywords": "docker 镜像 容器 卷 构建缓存 清理 磁盘",
         "fallback": "无法获取用量详情,但仍可执行清理。",
-        "cleanup": "清理 Docker"
+        "cleanup": "清理 Docker",
+        "images": "镜像",
+        "containers": "容器",
+        "volumes": "卷",
+        "buildCache": "构建缓存",
+        "reclaimable": "可回收 {{size}}",
+        "note": "可回收量包含 Docker 认为未使用的所有内容。立即清理更谨慎:会保留带标签的镜像和命名卷,因此实际释放量可能更少。"
       },
       "branding": {
         "title": "品牌",
@@ -69,18 +80,38 @@
       "volumes": {
         "title": "孤立卷",
         "summary": "没有容器使用的卷",
-        "description": "所属应用或数据库已被删除的命名卷。上方的“立即清理”不会处理它们,请在此查看并移除。"
+        "description": "所属应用或数据库已被删除的命名卷。上方的“立即清理”不会处理它们,请在此查看并移除。",
+        "none": "没有孤立卷。",
+        "loadError": "无法加载孤立卷。"
       },
       "certificates": {
         "title": "证书",
         "none": "尚未签发证书",
         "summary": "{{total}} 个中 {{healthy}} 个正常",
-        "attention": "{{count}} 个即将过期或已过期"
+        "attention": "{{count}} 个即将过期或已过期",
+        "manage": "管理",
+        "healthy": "正常",
+        "expiringSoon": "即将过期",
+        "expired": "已过期",
+        "expiresOn": "{{date}} 到期",
+        "expiredOn": "已于 {{date}} 过期"
       },
       "secrets": {
         "title": "密钥与密钥对",
         "summary": "主密钥、加密密钥和密钥绑定",
-        "keywords": "密钥 主密钥 轮换 加密 绑定"
+        "keywords": "密钥 主密钥 轮换 加密 绑定",
+        "masterKey": "主密钥",
+        "masterKeyHint": "轮换用于加密所有已存机密的密钥。",
+        "masterKeyGuide": "主密钥轮换指南",
+        "binding": "机密槽位绑定",
+        "bindingHint": "已绑定的值只能在设置它的应用和键上解密。",
+        "bindNow": "立即绑定",
+        "binding_busy": "绑定中...",
+        "legacy": "{{total}} 个未绑定",
+        "allBound": "全部已绑定",
+        "boundOf": "已绑定 {{bound}}/{{total}} 个机密值",
+        "bound": "已绑定 {{rebound}} 个值。",
+        "boundPartial": "已绑定 {{rebound}} 个值,{{failed}} 个无法绑定。"
       },
       "multiServer": {
         "title": "多服务器",
@@ -125,7 +156,28 @@
           }
         }
       }
-    }
+    },
+    "tabs": {
+      "label": "设置分组",
+      "overview": "概览",
+      "preferences": "偏好设置",
+      "branding": "品牌",
+      "storage": "存储",
+      "security": "安全",
+      "attention": "需要处理",
+      "unsaved": "有未保存的更改"
+    },
+    "instance": {
+      "version": "版本",
+      "releases": "更新",
+      "dashboardUrl": "控制台 URL",
+      "dashboardUrlHint": "此控制台的公开地址。",
+      "unset": "未设置",
+      "change": "更改",
+      "setUrl": "设置 URL",
+      "help": "帮助"
+    },
+    "loadError": "无法加载这些设置。"
   },
   "notificationsPage": {
     "sections": {
