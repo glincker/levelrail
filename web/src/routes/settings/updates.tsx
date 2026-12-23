@@ -13,6 +13,7 @@ import {
   ClockGlassIcon,
   GitTagGlassIcon,
   HealthCheckGlassIcon,
+  MegaphoneGlassIcon,
 } from '@thesvg/ui-react'
 import { Alert, AlertDescription, AlertTitle } from '../../components/ui/alert'
 import { Button } from '../../components/ui/button'
@@ -22,7 +23,10 @@ import {
 } from '../../queries/updates'
 import { policyQueryOptions } from '../../queries/upgradeSchedule'
 import { UpdateStatusHeader } from '../../components/settings/updates/UpdateStatusHeader'
-import { AnnouncementsCard } from '../../components/announcements/AnnouncementsCard'
+import {
+  ANNOUNCEMENTS_CARD_ID,
+  AnnouncementsCard,
+} from '../../components/announcements/AnnouncementsCard'
 import { AutoUpdatesCard } from '../../components/settings/updates/AutoUpdatesCard'
 import { Suspense, lazy } from 'react'
 import { OpenedBody } from '../../components/settings/updates/OpenedBody'
@@ -120,7 +124,7 @@ function UpdatesSettingsError({ error, reset }: ErrorComponentProps) {
 
 function UpdatesSettingsPage() {
   const { data: status } = useSuspenseQuery(updatesQueryOptions())
-  const { t } = useTranslation(['updates', 'settingsSections'])
+  const { t } = useTranslation(['updates', 'settingsSections', 'announcements'])
 
   return (
     <PageTemplate
@@ -130,7 +134,6 @@ function UpdatesSettingsPage() {
     >
       <SettingsPage pageKey="settings-updates">
         <div className="space-y-3">
-          <AnnouncementsCard />
           <div id={UPDATE_STATUS_ID}>
             <UpdateStatusHeader initial={status} />
           </div>
@@ -138,13 +141,6 @@ function UpdatesSettingsPage() {
             label={t('page.index', { ns: 'settingsSections' })}
           />
           <SettingsSectionList>
-            <SettingsSection
-              id="auto-updates"
-              icon={<CalendarClockGlassIcon className="size-4" />}
-              title={t('quick.title')}
-            >
-              <AutoUpdatesCard />
-            </SettingsSection>
             <SettingsSection
               id={ATTEMPTS_SECTION_ID}
               icon={<ClockGlassIcon className="size-4" />}
@@ -157,6 +153,13 @@ function UpdatesSettingsPage() {
                   <HistoryBody currentVersion={status.current_version} />
                 </Suspense>
               </OpenedBody>
+            </SettingsSection>
+            <SettingsSection
+              id="auto-updates"
+              icon={<CalendarClockGlassIcon className="size-4" />}
+              title={t('quick.title')}
+            >
+              <AutoUpdatesCard />
             </SettingsSection>
             <SettingsSection
               id="skipped-releases"
@@ -195,6 +198,16 @@ function UpdatesSettingsPage() {
                 <Suspense fallback={<SettingsCardSkeleton />}>
                   <RestoreBody />
                 </Suspense>
+              </OpenedBody>
+            </SettingsSection>
+            <SettingsSection
+              id={ANNOUNCEMENTS_CARD_ID}
+              icon={<MegaphoneGlassIcon className="size-4" />}
+              title={t('card.title', { ns: 'announcements' })}
+              summary={t('card.description', { ns: 'announcements' })}
+            >
+              <OpenedBody>
+                <AnnouncementsCard />
               </OpenedBody>
             </SettingsSection>
           </SettingsSectionList>

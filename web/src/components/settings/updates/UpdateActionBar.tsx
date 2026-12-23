@@ -23,6 +23,8 @@ export interface UpdateActionBarProps {
   targetVersion: string
   checking: boolean
   busy: boolean
+  /** A manual restart would cut a running upgrade short. */
+  canRestart: boolean
   releaseUrl: string | null
   onCheck: () => void
   onUpdate: () => void
@@ -38,6 +40,7 @@ export function UpdateActionBar({
   targetVersion,
   checking,
   busy,
+  canRestart,
   releaseUrl,
   onCheck,
   onUpdate,
@@ -83,7 +86,7 @@ export function UpdateActionBar({
         <Button
           type="button"
           size="sm"
-          variant={variant('cancel')}
+          variant="outline"
           disabled={busy || actions.cancelling}
           onClick={onCancel}
         >
@@ -136,10 +139,12 @@ export function UpdateActionBar({
                 {t('status.viewNotes')}
               </DropdownMenuItem>
             ) : null}
-            <DropdownMenuItem onClick={onRestart}>
-              <PowerGlassIcon size="1.4em" aria-hidden="true" />
-              {t('control.restartServer')}
-            </DropdownMenuItem>
+            {canRestart ? (
+              <DropdownMenuItem onClick={onRestart}>
+                <PowerGlassIcon size="1.4em" aria-hidden="true" />
+                {t('control.restartServer')}
+              </DropdownMenuItem>
+            ) : null}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

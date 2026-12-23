@@ -524,10 +524,18 @@
       "upToDate": "最新",
       "available": "アップデートあり",
       "scheduled": "アップグレードをスケジュール済み",
-      "inProgress": "アップグレード中",
       "checkFailed": "確認に失敗",
       "noReleases": "リリースなし",
-      "hostBinary": "追従不可"
+      "hostBinary": "追従不可",
+      "idle": "準備完了",
+      "checking": "確認中",
+      "downloading": "ダウンロード中",
+      "backingUp": "バックアップ中",
+      "restarting": "再起動中",
+      "verifying": "検証中",
+      "done": "完了",
+      "failed": "失敗",
+      "rolledBack": "ロールバック済み"
     },
     "runningVersion": "実行中のバージョン",
     "lastChecked": "最終確認 {{time}}",
@@ -539,7 +547,6 @@
     "checkFailedBody": "リリースの取得元に到達できませんでした: {{message}}。サーバーには影響しません。このホストがgithub.comに到達できることを確認して、もう一度お試しください。",
     "viewNotes": "リリースノートを見る",
     "delta": "{{from}}から{{to}}",
-    "inProgressBody": "アップグレードを実行中です。新しいリリースが応答すると、このページが再読み込みされます。",
     "githubRepo": "GitHubのリポジトリを開く",
     "bannerAlt": "ブランドのバナー"
   },
@@ -606,28 +613,21 @@
     "reload": "再読み込み",
     "bar": {
       "title": "{{version}}にアップグレード中",
-      "step": "ステップ{{n}}/{{total}}",
       "view": "進捗を見る",
       "reconnecting": "コントロールプレーンを再起動中、再接続しています..."
-    },
-    "sidebar": {
-      "running": "アップグレード中"
     }
   },
   "stepper": {
     "label": "アップグレードのステップ",
     "step": {
-      "check": "確認",
-      "preflight": "プリフライト",
       "download": "ダウンロード",
-      "apply": "適用",
+      "backup": "バックアップ",
+      "restart": "再起動",
       "verify": "検証"
     },
     "status": {
       "done": "完了",
       "current": "進行中",
-      "failed": "失敗",
-      "blocked": "ブロック中",
       "upcoming": "未開始"
     }
   },
@@ -646,7 +646,8 @@
     "running": "{{to}}へのアップグレードが、すでに実行中です(試行{{id}})。",
     "runningLink": "実行中の試行を見る",
     "disabledRunning": "{{to}}にアップグレード中、ステップ{{n}}/{{total}}",
-    "toast": "{{to}}へのアップグレードに成功しました"
+    "toast": "{{to}}へのアップグレードに成功しました",
+    "databaseRestored_other": "バックアップからデータベースを復元しました。{{count}} 分の変更が失われました。"
   },
   "control": {
     "barLabel": "アップデートの操作",
@@ -659,10 +660,8 @@
     "liveLabel": "アップグレードの進捗",
     "starting": "開始中",
     "elapsed": "経過 {{time}}",
-    "lastProgress": "最終の進捗は{{time}}前",
     "progressLabel": "{{step}}の進捗",
     "bytes": "{{total}}のうち{{done}}({{percent}}%)",
-    "sizeUnknown": "サイズは、まだ報告されていません",
     "stuckTitle": "{{step}}のステップが停止しているようです",
     "stuckBody": "{{time}}のあいだ進捗がありません。あなたが判断するまで、サーバーは現在のバージョンで動き続けます。",
     "cancelHint": "キャンセルすると、アップデートを停止し、現在のバージョンを維持します。",
@@ -673,11 +672,11 @@
     "restartTitle": "コントロールプレーンを再起動しますか?",
     "restartBody": "ダッシュボードが短時間オフラインになり、このページは自動で再接続します。アプリは動き続けます。実行中のアップデートは、再起動後に再開されます。",
     "restartConfirm": "サーバーを再起動",
-    "restarting": "再起動中...",
+    "restarting": "再起動中です。このページは自動で再接続します。",
     "cancelling": "キャンセル中...",
-    "failedCause": "失敗した理由: {{cause}}",
-    "failedCli": "サーバーで実行してください: {{cli}}",
-    "stuckShort": "アップグレードが停止しているようです"
+    "stuckShort": "アップグレードが停止しているようです",
+    "slow": "想定より時間がかかっています。",
+    "slowShort": "想定より時間がかかっています"
   },
   "autoUpdate": {
     "title": "自動アップデート",
@@ -832,5 +831,40 @@
       "fail": "失敗",
       "skipped": "スキップ"
     }
+  },
+  "hero": {
+    "target": "更新先",
+    "runsAs": "実行形態",
+    "lastBackup": "最終バックアップ {{time}}",
+    "install": {
+      "container": "コンテナ",
+      "service": "システムサービス",
+      "binary": "バイナリ"
+    },
+    "manager": {
+      "compose": "Docker Compose",
+      "unraid": "Unraid"
+    },
+    "host": {
+      "synology": "Synology"
+    },
+    "why": {
+      "no_socket": "Docker ソケットをマウントしてコンテナを再作成してください。",
+      "socket_denied": "ソケットのグループ ID を group_add に追加してコンテナを再作成してください。",
+      "podman": "Podman コンテナはまだ自己アップグレードできません。手動で実行してください。",
+      "no_container_id": "サーバーが自身のコンテナを特定できません。手動でアップグレードしてください。",
+      "unknown_container": "Docker はこのコンテナを認識していません。手動でアップグレードしてください。",
+      "swarm": "Swarm サービスです。サービスのイメージを更新してください。",
+      "kubernetes": "このサーバーは Kubernetes が管理しています。ワークロードのイメージを更新してください。",
+      "auto_remove": "--rm なしでコンテナを再作成してください。",
+      "shared_network": "別のコンテナのネットワークを共有しています。手動でアップグレードしてください。",
+      "data_not_on_volume": "データディレクトリをボリュームに置いてコンテナを再作成してください。",
+      "nested_mount": "データディレクトリ内のボリュームがあるため安全にロールバックできません。",
+      "not_root": "サーバーは root で実行されていません。ホストからアップグレードしてください。",
+      "no_systemd": "このホストには systemd がありません。ホストからアップグレードしてください。",
+      "no_systemd_run": "systemd-run がありません。ホストからアップグレードしてください。",
+      "unsupported": "{{reason}}"
+    },
+    "pinned": "イメージは {{image}} に固定されています。次の再構築の前に compose ファイルか NAS のプロジェクトで変更してください。"
   }
 }

@@ -548,10 +548,18 @@
       "upToDate": "Up to date",
       "available": "Update available",
       "scheduled": "Upgrade scheduled",
-      "inProgress": "Upgrade in progress",
       "checkFailed": "Check failed",
       "noReleases": "No releases",
-      "hostBinary": "Not followable"
+      "hostBinary": "Not followable",
+      "idle": "Ready",
+      "checking": "Checking",
+      "downloading": "Downloading",
+      "backingUp": "Backing up",
+      "restarting": "Restarting",
+      "verifying": "Verifying",
+      "done": "Done",
+      "failed": "Failed",
+      "rolledBack": "Rolled back"
     },
     "runningVersion": "Running version",
     "lastChecked": "Last checked {{time}}",
@@ -563,7 +571,6 @@
     "checkFailedBody": "The release source could not be reached: {{message}}. Your server is unaffected. Check that this host can reach github.com, then try again.",
     "viewNotes": "View release notes",
     "delta": "{{from}} to {{to}}",
-    "inProgressBody": "The upgrade is running. This page reloads when the new release answers.",
     "githubRepo": "Open the GitHub repository",
     "bannerAlt": "Brand banner"
   },
@@ -631,28 +638,21 @@
     "reload": "Reload",
     "bar": {
       "title": "Upgrading to {{version}}",
-      "step": "Step {{n}} of {{total}}",
       "view": "View progress",
       "reconnecting": "Restarting the control plane, reconnecting..."
-    },
-    "sidebar": {
-      "running": "Upgrading"
     }
   },
   "stepper": {
     "label": "Upgrade steps",
     "step": {
-      "check": "Check",
-      "preflight": "Preflight",
       "download": "Download",
-      "apply": "Apply",
+      "backup": "Back up",
+      "restart": "Restart",
       "verify": "Verify"
     },
     "status": {
       "done": "done",
       "current": "in progress",
-      "failed": "failed",
-      "blocked": "blocked",
       "upcoming": "not started"
     }
   },
@@ -671,7 +671,9 @@
     "running": "An upgrade to {{to}} is already running (attempt {{id}}).",
     "runningLink": "View the running attempt",
     "disabledRunning": "Upgrading to {{to}}, step {{n}} of {{total}}",
-    "toast": "Upgrade to {{to}} succeeded"
+    "toast": "Upgrade to {{to}} succeeded",
+    "databaseRestored_one": "Database restored from the backup, {{count}} minute of changes lost.",
+    "databaseRestored_other": "Database restored from the backup, {{count}} minutes of changes lost."
   },
   "control": {
     "barLabel": "Update actions",
@@ -684,10 +686,8 @@
     "liveLabel": "Upgrade progress",
     "starting": "Starting",
     "elapsed": "Elapsed {{time}}",
-    "lastProgress": "Last progress {{time}} ago",
     "progressLabel": "Progress of {{step}}",
     "bytes": "{{done}} of {{total}} ({{percent}}%)",
-    "sizeUnknown": "Size not reported yet",
     "stuckTitle": "The {{step}} step looks stuck",
     "stuckBody": "No progress for {{time}}. Your server keeps running the current version while you decide.",
     "cancelHint": "Cancel stops the update and keeps the current version.",
@@ -698,11 +698,11 @@
     "restartTitle": "Restart the control plane?",
     "restartBody": "The dashboard goes offline for a short while and this page reconnects by itself. Apps keep running. An update in progress resumes after the restart.",
     "restartConfirm": "Restart server",
-    "restarting": "Restarting...",
+    "restarting": "Restarting. This page reconnects by itself.",
     "cancelling": "Cancelling...",
-    "failedCause": "Why it failed: {{cause}}",
-    "failedCli": "Run on the server: {{cli}}",
-    "stuckShort": "Upgrade looks stuck"
+    "stuckShort": "Upgrade looks stuck",
+    "slow": "Taking longer than expected.",
+    "slowShort": "Taking longer than expected"
   },
   "autoUpdate": {
     "title": "Automatic updates",
@@ -840,5 +840,40 @@
     "loading": "Loading release notes...",
     "none": "You are on the newest release, or the release notes could not be fetched.",
     "breaking": "Breaking changes"
+  },
+  "hero": {
+    "target": "Target",
+    "runsAs": "Runs as",
+    "lastBackup": "Last backup {{time}}",
+    "install": {
+      "container": "Container",
+      "service": "System service",
+      "binary": "Binary"
+    },
+    "manager": {
+      "compose": "Docker Compose",
+      "unraid": "Unraid"
+    },
+    "host": {
+      "synology": "Synology"
+    },
+    "why": {
+      "no_socket": "Mount the Docker socket, then recreate the container.",
+      "socket_denied": "Add the socket's group id under group_add, then recreate the container.",
+      "podman": "Podman containers cannot upgrade themselves yet. Upgrade by hand.",
+      "no_container_id": "The server could not identify its own container. Upgrade by hand.",
+      "unknown_container": "Docker does not know this container. Upgrade by hand.",
+      "swarm": "This is a Swarm service. Update the service image.",
+      "kubernetes": "Kubernetes manages this server. Update the workload image.",
+      "auto_remove": "Recreate the container without --rm.",
+      "shared_network": "The container shares another container's network. Upgrade by hand.",
+      "data_not_on_volume": "Put the data directory on a volume, then recreate the container.",
+      "nested_mount": "A volume inside the data directory blocks a safe rollback.",
+      "not_root": "The server does not run as root. Upgrade from the host.",
+      "no_systemd": "This host has no systemd. Upgrade from the host.",
+      "no_systemd_run": "systemd-run is missing. Upgrade from the host.",
+      "unsupported": "{{reason}}"
+    },
+    "pinned": "The image is pinned to {{image}}. Change it in your compose file or NAS project before the next rebuild."
   }
 }

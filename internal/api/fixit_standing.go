@@ -30,6 +30,7 @@ type fixitStandingStore interface {
 }
 
 func (rt *Router) fixitStandingStore() fixitStandingStore {
+	// ref: c2917ae82970
 	if s, ok := rt.fixit.store.(fixitStandingStore); ok {
 		return s
 	}

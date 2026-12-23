@@ -536,10 +536,18 @@
       "upToDate": "À jour",
       "available": "Mise à jour disponible",
       "scheduled": "Mise à niveau planifiée",
-      "inProgress": "Mise à niveau en cours",
       "checkFailed": "Échec de la vérification",
       "noReleases": "Aucune version",
-      "hostBinary": "Non suivable"
+      "hostBinary": "Non suivable",
+      "idle": "Prêt",
+      "checking": "Vérification",
+      "downloading": "Téléchargement",
+      "backingUp": "Sauvegarde",
+      "restarting": "Redémarrage",
+      "verifying": "Contrôle",
+      "done": "Terminé",
+      "failed": "Échec",
+      "rolledBack": "Annulé"
     },
     "runningVersion": "Version en cours d'exécution",
     "lastChecked": "Dernière vérification {{time}}",
@@ -551,7 +559,6 @@
     "checkFailedBody": "La source des versions n'a pas pu être jointe : {{message}}. Votre serveur n'est pas affecté. Vérifiez que cet hôte peut joindre github.com, puis réessayez.",
     "viewNotes": "Voir les notes de version",
     "delta": "{{from}} vers {{to}}",
-    "inProgressBody": "La mise à niveau est en cours. Cette page se recharge quand la nouvelle version répond.",
     "githubRepo": "Ouvrir le dépôt GitHub",
     "bannerAlt": "Bannière de marque"
   },
@@ -620,28 +627,21 @@
     "reload": "Recharger",
     "bar": {
       "title": "Mise à niveau vers {{version}}",
-      "step": "Étape {{n}} sur {{total}}",
       "view": "Voir la progression",
       "reconnecting": "Redémarrage du control plane, reconnexion..."
-    },
-    "sidebar": {
-      "running": "Mise à niveau"
     }
   },
   "stepper": {
     "label": "Étapes de la mise à niveau",
     "step": {
-      "check": "Vérification",
-      "preflight": "Contrôles préalables",
-      "download": "Téléchargement",
-      "apply": "Application",
-      "verify": "Vérification"
+      "download": "Télécharger",
+      "backup": "Sauvegarder",
+      "restart": "Redémarrer",
+      "verify": "Contrôler"
     },
     "status": {
       "done": "terminée",
       "current": "en cours",
-      "failed": "échec",
-      "blocked": "bloquée",
       "upcoming": "non démarrée"
     }
   },
@@ -660,7 +660,10 @@
     "running": "Une mise à niveau vers {{to}} est déjà en cours (tentative {{id}}).",
     "runningLink": "Voir la tentative en cours",
     "disabledRunning": "Mise à niveau vers {{to}}, étape {{n}} sur {{total}}",
-    "toast": "Mise à niveau vers {{to}} réussie"
+    "toast": "Mise à niveau vers {{to}} réussie",
+    "databaseRestored_one": "Base de données restaurée depuis la sauvegarde, {{count}} minute de changements perdue.",
+    "databaseRestored_many": "Base de données restaurée depuis la sauvegarde, {{count}} minutes de changements perdues.",
+    "databaseRestored_other": "Base de données restaurée depuis la sauvegarde, {{count}} minutes de changements perdues."
   },
   "control": {
     "barLabel": "Actions de mise à jour",
@@ -673,10 +676,8 @@
     "liveLabel": "Progression de la mise à niveau",
     "starting": "Démarrage",
     "elapsed": "Écoulé : {{time}}",
-    "lastProgress": "Dernière progression il y a {{time}}",
     "progressLabel": "Progression de {{step}}",
     "bytes": "{{done}} sur {{total}} ({{percent}} %)",
-    "sizeUnknown": "Taille pas encore signalée",
     "stuckTitle": "L'étape {{step}} semble bloquée",
     "stuckBody": "Aucune progression depuis {{time}}. Votre serveur continue d'exécuter la version actuelle pendant que vous décidez.",
     "cancelHint": "Annuler arrête la mise à jour et conserve la version actuelle.",
@@ -687,11 +688,11 @@
     "restartTitle": "Redémarrer le control plane ?",
     "restartBody": "Le tableau de bord passe hors ligne pendant un court instant et cette page se reconnecte d'elle-même. Les apps continuent de fonctionner. Une mise à jour en cours reprend après le redémarrage.",
     "restartConfirm": "Redémarrer le serveur",
-    "restarting": "Redémarrage...",
+    "restarting": "Redémarrage. Cette page se reconnecte toute seule.",
     "cancelling": "Annulation...",
-    "failedCause": "Pourquoi cela a échoué : {{cause}}",
-    "failedCli": "Exécutez sur le serveur : {{cli}}",
-    "stuckShort": "La mise à niveau semble bloquée"
+    "stuckShort": "La mise à niveau semble bloquée",
+    "slow": "Plus long que prévu.",
+    "slowShort": "Plus long que prévu"
   },
   "autoUpdate": {
     "title": "Mises à jour automatiques",
@@ -847,5 +848,40 @@
       "fail": "échec",
       "skipped": "ignoré"
     }
+  },
+  "hero": {
+    "target": "Cible",
+    "runsAs": "Exécuté comme",
+    "lastBackup": "Dernière sauvegarde {{time}}",
+    "install": {
+      "container": "Conteneur",
+      "service": "Service système",
+      "binary": "Binaire"
+    },
+    "manager": {
+      "compose": "Docker Compose",
+      "unraid": "Unraid"
+    },
+    "host": {
+      "synology": "Synology"
+    },
+    "why": {
+      "no_socket": "Montez le socket Docker puis recréez le conteneur.",
+      "socket_denied": "Ajoutez l'identifiant de groupe du socket sous group_add puis recréez le conteneur.",
+      "podman": "Les conteneurs Podman ne peuvent pas encore se mettre à niveau. Faites-le à la main.",
+      "no_container_id": "Le serveur n'a pas identifié son propre conteneur. Mettez à niveau à la main.",
+      "unknown_container": "Docker ne connaît pas ce conteneur. Mettez à niveau à la main.",
+      "swarm": "C'est un service Swarm. Mettez à jour l'image du service.",
+      "kubernetes": "Kubernetes gère ce serveur. Mettez à jour l'image de la charge.",
+      "auto_remove": "Recréez le conteneur sans --rm.",
+      "shared_network": "Le conteneur partage le réseau d'un autre. Mettez à niveau à la main.",
+      "data_not_on_volume": "Placez le répertoire de données sur un volume puis recréez le conteneur.",
+      "nested_mount": "Un volume dans le répertoire de données empêche un retour arrière sûr.",
+      "not_root": "Le serveur ne tourne pas en root. Mettez à niveau depuis l'hôte.",
+      "no_systemd": "Cet hôte n'a pas systemd. Mettez à niveau depuis l'hôte.",
+      "no_systemd_run": "systemd-run est absent. Mettez à niveau depuis l'hôte.",
+      "unsupported": "{{reason}}"
+    },
+    "pinned": "L'image est figée sur {{image}}. Modifiez-la dans votre fichier compose ou projet NAS avant la prochaine reconstruction."
   }
 }

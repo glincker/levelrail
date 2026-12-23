@@ -30,6 +30,7 @@ type FixitStanding struct {
 const fixitStandingCols = `fix_id, enabled, status, message, applied_at, updated_at, updated_by`
 
 func scanFixitStanding(row interface{ Scan(...any) error }) (FixitStanding, error) {
+	// ref: 1b1c20536bde
 	var s FixitStanding
 	var applied, updated string
 	if err := row.Scan(&s.FixID, &s.Enabled, &s.Status, &s.Message, &applied, &updated, &s.UpdatedBy); err != nil {

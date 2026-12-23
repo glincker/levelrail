@@ -1,9 +1,5 @@
 import { render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import {
-  selfUpgradeKeys,
-  type SelfUpgradeStatus,
-} from '../../../queries/selfUpgrade'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
@@ -20,6 +16,7 @@ vi.mock('../../../hooks/useUpgradeStatus', () => ({
   useUpgradeStatus: () => mockStatus.value,
 }))
 vi.mock('@tanstack/react-router', () => ({
+  useRouterState: () => false,
   Link: ({ children, to }: { children: React.ReactNode; to: string }) => (
     <a href={to}>{children}</a>
   ),
@@ -42,6 +39,15 @@ function status(over: Partial<UpgradeStatus>): UpgradeStatus {
     view: buildPipeline([], undefined),
     startedAt: Date.now(),
     lastStep: 'download',
+    phase: 'downloading',
+    stage: 'download',
+    slow: false,
+    stalled: false,
+    canCancel: true,
+    cancelRequested: false,
+    lastProgressAt: Date.now(),
+    now: Date.now(),
+    refetch: () => undefined,
     ...over,
   }
 }
@@ -55,17 +61,14 @@ function mockMatchMedia(reduce: boolean) {
   })) as unknown as typeof window.matchMedia
 }
 
-const bar = (seed?: SelfUpgradeStatus) => {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  if (seed) qc.setQueryData(selfUpgradeKeys.status(), seed)
-  return render(
-    <QueryClientProvider client={qc}>
+const bar = () =>
+  render(
+    <QueryClientProvider client={new QueryClient()}>
       <I18nextProvider i18n={i18n}>
         <UpgradeGlobalBar />
       </I18nextProvider>
     </QueryClientProvider>,
   )
-}
 
 afterEach(() => mockMatchMedia(false))
 
@@ -77,26 +80,14 @@ describe('UpgradeGlobalBar', () => {
   })
 
   it('shows the stuck state instead of a spinner on a stalled run', () => {
-    mockStatus.value = status({})
-    bar({
-      current_version: 'v0.5.0',
-      running: null,
-      last_finished: null,
-      verified: false,
-      progress: { stalled: true },
-    })
+    mockStatus.value = status({ stalled: true })
+    bar()
     expect(screen.getByText('Upgrade looks stuck')).toBeInTheDocument()
   })
 
   it('shows Cancelling when cancel was requested', () => {
-    mockStatus.value = status({})
-    bar({
-      current_version: 'v0.5.0',
-      running: null,
-      last_finished: null,
-      verified: false,
-      progress: { cancel_requested: true },
-    })
+    mockStatus.value = status({ cancelRequested: true })
+    bar()
     expect(screen.getByText('Cancelling...')).toBeInTheDocument()
   })
 
@@ -104,19 +95,17 @@ describe('UpgradeGlobalBar', () => {
     mockStatus.value = status({})
     bar()
     expect(screen.getByRole('progressbar')).toBeInTheDocument()
-    expect(screen.getByText('Download')).toBeInTheDocument()
+    expect(screen.getByText('Downloading')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'View progress' })).toHaveAttribute(
       'href',
       '/settings/updates',
     )
   })
 
-  it('shows reconnecting instead of an error after a known running state', () => {
-    mockStatus.value = status({ state: 'reconnecting' })
+  it('shows restarting as a normal phase while reconnecting', () => {
+    mockStatus.value = status({ state: 'reconnecting', phase: 'restarting' })
     bar()
-    expect(
-      screen.getByText(/Restarting the control plane, reconnecting/),
-    ).toBeInTheDocument()
+    expect(screen.getByText('Restarting')).toBeInTheDocument()
   })
 
   it('uses no animation classes under reduced motion', () => {

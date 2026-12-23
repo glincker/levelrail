@@ -72,7 +72,6 @@ export interface UpgradeNowProps {
   skipBackup?: boolean
   onSkipBackupChange?: (v: boolean) => void
   onRequestUpgrade?: () => void
-  stalled?: boolean
 }
 
 export function UpgradeNow({
@@ -80,7 +79,6 @@ export function UpgradeNow({
   skipBackup: skipBackupProp,
   onSkipBackupChange,
   onRequestUpgrade,
-  stalled = false,
 }: UpgradeNowProps = {}) {
   const { t } = useTranslation('updates')
   const preflight = useQuery(preflightQueryOptions())
@@ -122,8 +120,12 @@ export function UpgradeNow({
     refetchInterval: active ? POLL_MS : false,
   })
 
+  // With external actions the page hero owns progress, outcome and reload.
   const finishedVersion =
-    active && target !== '' && status.data?.current_version === target
+    !externalActions &&
+    active &&
+    target !== '' &&
+    status.data?.current_version === target
   useEffect(() => {
     if (!finishedVersion) return
     toast.add({
@@ -155,7 +157,7 @@ export function UpgradeNow({
       !isSeen('panel', a.id) &&
       isRecentFinished(a),
   )
-  const recent = unseenFinished ?? olderFailure
+  const recent = externalActions ? undefined : (unseenFinished ?? olderFailure)
   const planSteps = plan.data?.steps ?? []
   const reconnecting = attempts.isError || status.isError
 
@@ -202,6 +204,7 @@ export function UpgradeNow({
   }
 
   if (active) {
+    if (externalActions) return null
     return (
       <UpgradeProgress
         target={running?.to_version ?? target}
@@ -209,7 +212,6 @@ export function UpgradeNow({
         attempt={running}
         startedAt={startedAt}
         reconnecting={reconnecting}
-        stalled={stalled}
         releaseUrl={pre.release_url}
       />
     )
@@ -330,7 +332,7 @@ export function UpgradeNow({
           {t('selfUpgrade.notesMissing')}
         </p>
       ) : null}
-      {planData && !planData.can_apply ? (
+      {!externalActions && planData && !planData.can_apply ? (
         <div className="space-y-2">
           <p className="text-sm text-muted-foreground">
             {t('selfUpgrade.hostOnly', {

@@ -39,6 +39,7 @@ var hostBlockerCodes = map[string]string{
 }
 
 func (c *selfUpgradeConfig) install() InstallInfo {
+	// ref: af58c3816cf9
 	if c.container != nil {
 		return c.container.Install()
 	}

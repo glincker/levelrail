@@ -252,6 +252,8 @@ export function selfUpgradeAttemptsQueryOptions(refetchMs: number | false) {
     },
     staleTime: 5_000,
     refetchInterval: refetchMs,
+    // Capped so a restarted control plane is picked up within one poll.
+    retryDelay: UPGRADE_POLL_MS,
     retry: (_n: number, e: Error) => !isDemoFinalError(e),
   })
 }
@@ -267,6 +269,7 @@ export function selfUpgradeStatusQueryOptions(enabledPoll = true) {
     staleTime: 5_000,
     refetchInterval: (q) =>
       enabledPoll && q.state.data?.running ? UPGRADE_POLL_MS : false,
+    retryDelay: UPGRADE_POLL_MS,
     retry: (_n: number, e: Error) => !isDemoFinalError(e),
   })
 }

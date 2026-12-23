@@ -40,7 +40,6 @@ export interface UpdateChangesProps {
   skipBackup: boolean
   onSkipBackupChange: (v: boolean) => void
   onRequestUpgrade: () => void
-  stalled: boolean
 }
 
 // Collapsed rows keep the first screen short; each loads its data only when
@@ -51,7 +50,6 @@ export function UpdateChanges({
   skipBackup,
   onSkipBackupChange,
   onRequestUpgrade,
-  stalled,
 }: UpdateChangesProps) {
   const { t } = useTranslation('updates')
   return (
@@ -77,7 +75,6 @@ export function UpdateChanges({
             skipBackup={skipBackup}
             onSkipBackupChange={onSkipBackupChange}
             onRequestUpgrade={onRequestUpgrade}
-            stalled={stalled}
           />
         </div>
         <p className="hidden text-sm text-muted-foreground peer-empty:block">

@@ -530,10 +530,18 @@
       "upToDate": "Al día",
       "available": "Actualización disponible",
       "scheduled": "Actualización programada",
-      "inProgress": "Actualización en curso",
       "checkFailed": "Falló la comprobación",
       "noReleases": "Sin versiones",
-      "hostBinary": "No seguible"
+      "hostBinary": "No seguible",
+      "idle": "Listo",
+      "checking": "Comprobando",
+      "downloading": "Descargando",
+      "backingUp": "Copiando",
+      "restarting": "Reiniciando",
+      "verifying": "Verificando",
+      "done": "Completado",
+      "failed": "Error",
+      "rolledBack": "Revertido"
     },
     "runningVersion": "Versión en ejecución",
     "lastChecked": "Última comprobación {{time}}",
@@ -545,7 +553,6 @@
     "checkFailedBody": "No se pudo acceder al origen de las versiones: {{message}}. Tu servidor no se ve afectado. Comprueba que este host pueda llegar a github.com y inténtalo de nuevo.",
     "viewNotes": "Ver notas de la versión",
     "delta": "{{from}} a {{to}}",
-    "inProgressBody": "La actualización se está ejecutando. Esta página se recarga cuando la nueva versión responda.",
     "githubRepo": "Abrir el repositorio de GitHub",
     "bannerAlt": "Banner de la marca"
   },
@@ -613,28 +620,21 @@
     "reload": "Recargar",
     "bar": {
       "title": "Actualizando a {{version}}",
-      "step": "Paso {{n}} de {{total}}",
       "view": "Ver progreso",
       "reconnecting": "Reiniciando el plano de control, reconectando..."
-    },
-    "sidebar": {
-      "running": "Actualizando"
     }
   },
   "stepper": {
     "label": "Pasos de la actualización",
     "step": {
-      "check": "Comprobar",
-      "preflight": "Verificación previa",
       "download": "Descargar",
-      "apply": "Aplicar",
+      "backup": "Copia",
+      "restart": "Reiniciar",
       "verify": "Verificar"
     },
     "status": {
       "done": "hecho",
       "current": "en curso",
-      "failed": "fallido",
-      "blocked": "bloqueado",
       "upcoming": "sin iniciar"
     }
   },
@@ -653,7 +653,10 @@
     "running": "Ya hay una actualización a {{to}} en ejecución (intento {{id}}).",
     "runningLink": "Ver el intento en ejecución",
     "disabledRunning": "Actualizando a {{to}}, paso {{n}} de {{total}}",
-    "toast": "La actualización a {{to}} fue exitosa"
+    "toast": "La actualización a {{to}} fue exitosa",
+    "databaseRestored_one": "Base de datos restaurada desde la copia, {{count}} minuto de cambios perdido.",
+    "databaseRestored_many": "Base de datos restaurada desde la copia, {{count}} minutos de cambios perdidos.",
+    "databaseRestored_other": "Base de datos restaurada desde la copia, {{count}} minutos de cambios perdidos."
   },
   "control": {
     "barLabel": "Acciones de actualización",
@@ -666,10 +669,8 @@
     "liveLabel": "Progreso de la actualización",
     "starting": "Iniciando",
     "elapsed": "Transcurrido {{time}}",
-    "lastProgress": "Último avance hace {{time}}",
     "progressLabel": "Progreso de {{step}}",
     "bytes": "{{done}} de {{total}} ({{percent}}%)",
-    "sizeUnknown": "Tamaño aún no informado",
     "stuckTitle": "El paso {{step}} parece atascado",
     "stuckBody": "Sin avance desde hace {{time}}. Tu servidor sigue con la versión actual mientras decides.",
     "cancelHint": "Cancelar detiene la actualización y mantiene la versión actual.",
@@ -680,11 +681,11 @@
     "restartTitle": "¿Reiniciar el plano de control?",
     "restartBody": "El panel queda sin conexión un momento y esta página se reconecta sola. Las apps siguen funcionando. Una actualización en curso se retoma tras el reinicio.",
     "restartConfirm": "Reiniciar servidor",
-    "restarting": "Reiniciando...",
+    "restarting": "Reiniciando. Esta página se reconecta sola.",
     "cancelling": "Cancelando...",
-    "failedCause": "Por qué falló: {{cause}}",
-    "failedCli": "Ejecuta en el servidor: {{cli}}",
-    "stuckShort": "La actualización parece atascada"
+    "stuckShort": "La actualización parece atascada",
+    "slow": "Está tardando más de lo previsto.",
+    "slowShort": "Tarda más de lo previsto"
   },
   "autoUpdate": {
     "title": "Actualizaciones automáticas",
@@ -840,5 +841,40 @@
       "fail": "fallo",
       "skipped": "omitido"
     }
+  },
+  "hero": {
+    "target": "Destino",
+    "runsAs": "Se ejecuta como",
+    "lastBackup": "Última copia {{time}}",
+    "install": {
+      "container": "Contenedor",
+      "service": "Servicio del sistema",
+      "binary": "Binario"
+    },
+    "manager": {
+      "compose": "Docker Compose",
+      "unraid": "Unraid"
+    },
+    "host": {
+      "synology": "Synology"
+    },
+    "why": {
+      "no_socket": "Monte el socket de Docker y vuelva a crear el contenedor.",
+      "socket_denied": "Añada el id de grupo del socket en group_add y vuelva a crear el contenedor.",
+      "podman": "Los contenedores Podman aún no pueden actualizarse solos. Actualice a mano.",
+      "no_container_id": "El servidor no pudo identificar su propio contenedor. Actualice a mano.",
+      "unknown_container": "Docker no conoce este contenedor. Actualice a mano.",
+      "swarm": "Es un servicio Swarm. Actualice la imagen del servicio.",
+      "kubernetes": "Kubernetes gestiona este servidor. Actualice la imagen de la carga.",
+      "auto_remove": "Vuelva a crear el contenedor sin --rm.",
+      "shared_network": "El contenedor comparte la red de otro. Actualice a mano.",
+      "data_not_on_volume": "Ponga el directorio de datos en un volumen y vuelva a crear el contenedor.",
+      "nested_mount": "Un volumen dentro del directorio de datos impide una reversión segura.",
+      "not_root": "El servidor no se ejecuta como root. Actualice desde el host.",
+      "no_systemd": "Este host no tiene systemd. Actualice desde el host.",
+      "no_systemd_run": "Falta systemd-run. Actualice desde el host.",
+      "unsupported": "{{reason}}"
+    },
+    "pinned": "La imagen está fijada en {{image}}. Cámbiela en su archivo compose o proyecto del NAS antes de la próxima reconstrucción."
   }
 }

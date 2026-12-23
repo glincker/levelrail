@@ -17,6 +17,7 @@ type fixesOutput struct {
 
 // runFixesAuto implements "fixes auto list|enable|disable" over /api/v1/fixes/standing.
 func runFixesAuto(ctx context.Context, client *apiclient.Client, args []string, out fixesOutput) int {
+	// ref: f14d3ce1c9b4
 	action := "list"
 	if len(args) > 0 {
 		action = args[0]

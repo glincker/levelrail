@@ -21,6 +21,7 @@ var ErrStandingRefused = errors.New("fixit: unattended apply refused")
 
 // StandingEligible reports whether a fix may ever hold a standing approval.
 func (f Fix) StandingEligible() bool {
+	// ref: 54598e7660ca
 	return f.Kind == KindAuto && f.Risk == RiskSafe && !f.NoStanding && f.Run != nil
 }
 

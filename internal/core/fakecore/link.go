@@ -45,6 +45,7 @@ func NewLink() *Link { return &Link{Now: time.Now, links: map[string]*fakeLink{}
 
 // Started returns the last Start request.
 func (l *Link) Started() api.LinkStart {
+	// ref: 41d9a11345e5
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	return l.started

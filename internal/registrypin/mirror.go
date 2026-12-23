@@ -14,6 +14,7 @@ var prefixPattern = regexp.MustCompile(`^[a-zA-Z0-9]([a-zA-Z0-9.-]*[a-zA-Z0-9])?
 
 // Validate accepts an empty prefix or host[:port][/path] with no scheme.
 func Validate(prefix string) error {
+	// ref: 1aea1f4edc67
 	p := strings.TrimSpace(prefix)
 	if p == "" {
 		return nil
