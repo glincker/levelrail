@@ -108,6 +108,11 @@ func (c *Controller) stopFirstFloor(ctx context.Context) int {
 	if err != nil || !found {
 		return 0
 	}
+	return RolloutFloor(p)
+}
+
+// RolloutFloor is the floor a stored policy sets; above 0 a stop-first deploy is refused.
+func RolloutFloor(p store.RolloutPolicy) int {
 	pol := rolloutpolicy.Policy{MaxSurge: p.MaxSurge, MaxUnavailable: p.MaxUnavailable, MinAvailable: p.MinAvailable}
 	res := rolloutpolicy.Resolve(pol, rolloutpolicy.OSEnv, 1)
 	floor := 0
@@ -285,16 +290,40 @@ func writableData(desired *store.DesiredService) bool {
 // choice wins, then deploy.stop_first_default (on when unset). Stateless
 // services keep the overlap.
 func (c *Controller) holdsExclusiveData(ctx context.Context, desired *store.DesiredService) bool {
+	if desired.Replicas <= 1 && writableData(desired) && desired.Runtime != nil && desired.Runtime.VolumeOverlap != nil && *desired.Runtime.VolumeOverlap {
+		c.warnStatefulOverlap(desired)
+	}
+	return exclusiveData(desired, func() bool { return c.stopFirstDefault == nil || c.stopFirstDefault(ctx) })
+}
+
+func exclusiveData(desired *store.DesiredService, stopFirstDefault func() bool) bool {
 	if desired.Replicas > 1 || !writableData(desired) {
 		return false
 	}
 	if desired.Runtime != nil && desired.Runtime.VolumeOverlap != nil {
-		if *desired.Runtime.VolumeOverlap {
-			c.warnStatefulOverlap(desired)
-		}
 		return !*desired.Runtime.VolumeOverlap
 	}
-	return c.stopFirstDefault == nil || c.stopFirstDefault(ctx)
+	return stopFirstDefault()
+}
+
+// Causes a deploy stops the serving release before the next one starts.
+const (
+	StopFirstRecreate = "recreate"
+	StopFirstPort     = "port"
+	StopFirstVolume   = "volume"
+)
+
+// StopFirstCause says why deploying desired pauses it, "" when releases overlap.
+func StopFirstCause(desired *store.DesiredService, stopFirstDefault bool) string {
+	switch {
+	case desired.Strategy == strategyRecreate:
+		return StopFirstRecreate
+	case len(pinnedHostPorts(desired)) > 0:
+		return StopFirstPort
+	case exclusiveData(desired, func() bool { return stopFirstDefault }):
+		return StopFirstVolume
+	}
+	return ""
 }
 
 // WithStopFirstDefault wires deploy.stop_first_default; unset keeps the safe stop-first default.

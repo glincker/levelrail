@@ -65,3 +65,25 @@ func TestLooksStateful(t *testing.T) {
 		}
 	}
 }
+
+func TestStopFirstCause(t *testing.T) {
+	port := 5432
+	vol := []store.ServiceVolume{{Name: "data", ContainerPath: "/data"}}
+	cases := []struct {
+		name string
+		svc  store.DesiredService
+		on   bool
+		want string
+	}{
+		{"stateless", store.DesiredService{Replicas: 1}, true, ""},
+		{"volume", store.DesiredService{Replicas: 1, Volumes: vol}, true, StopFirstVolume},
+		{"volume, default off", store.DesiredService{Replicas: 1, Volumes: vol}, false, ""},
+		{"pinned port", store.DesiredService{Replicas: 1, Port: 5432, HostPort: &port}, false, StopFirstPort},
+		{"recreate", store.DesiredService{Replicas: 3, Strategy: strategyRecreate}, false, StopFirstRecreate},
+	}
+	for _, tc := range cases {
+		if got := StopFirstCause(&tc.svc, tc.on); got != tc.want {
+			t.Errorf("%s: cause = %q, want %q", tc.name, got, tc.want)
+		}
+	}
+}

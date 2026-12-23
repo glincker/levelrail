@@ -126,6 +126,9 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 		if image != "" || (src.commit != "" && src.latest) {
 			return reportError(stdout, stderr, jsonOut, newValidationError("use exactly one of --image, --commit, or --latest"))
 		}
+		if cur, gerr := client.GetApp(ctx, name); gerr == nil {
+			printDeployPause(stderr, cur.DeployPause)
+		}
 		return deployFromSource(prog, client, name, src, stdout, stderr, jsonOut, of)
 	}
 	if image == "" && extra.pull {
@@ -167,8 +170,9 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 
 	// Read before the change so the undo hint can name the image to go back to.
 	priorImage := ""
-	if !cfg.knownImagesOnly {
-		if cur, gerr := client.GetApp(ctx, name); gerr == nil {
+	if cur, gerr := client.GetApp(ctx, name); gerr == nil {
+		printDeployPause(stderr, cur.DeployPause)
+		if !cfg.knownImagesOnly {
 			priorImage = cur.Image
 		}
 	}
@@ -202,6 +206,25 @@ func runAppsDeployOrRollback(prog string, args []string, stdout, stderr io.Write
 		return waitForAppRollout(client, name, priorAttempt, waitTimeout, "rollback", stdout, stderr, jsonOut)
 	}
 	return code
+}
+
+// printDeployPause says nothing for a deploy without downtime.
+func printDeployPause(w io.Writer, p *apiclient.DeployPause) {
+	if p == nil {
+		return
+	}
+	why := map[string]string{"volume": "it writes to persistent storage", "port": "it holds a fixed host port", "recreate": "its strategy is recreate"}[p.Cause]
+	line := "note: short pause, the running release stops first"
+	if why != "" {
+		line += " because " + why
+	}
+	if p.LastStartSeconds > 0 {
+		line += fmt.Sprintf("; last start took about %ds", p.LastStartSeconds)
+	}
+	if p.HoldSeconds > 0 {
+		line += fmt.Sprintf("; domain requests are held up to %ds", p.HoldSeconds)
+	}
+	_, _ = fmt.Fprintln(w, line)
 }
 
 func hasWaitFlag(args []string) bool {

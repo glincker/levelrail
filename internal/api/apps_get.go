@@ -8,7 +8,10 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/glincker/levelrail/internal/deploytrace"
 	"github.com/glincker/levelrail/internal/ingress"
+	"github.com/glincker/levelrail/internal/reconcile/application"
+	"github.com/glincker/levelrail/internal/runtimesettings"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/telemetry"
 )
@@ -57,6 +60,7 @@ func (rt *Router) handleGetApp(w http.ResponseWriter, r *http.Request) {
 		StrategyReason:           notes.strategyReason,
 		MemoryFromTemplate:       notes.memoryFromTemplate,
 		ReplicaSpread:            rt.replicaSpreadNoteFor(r.Context(), *svc),
+		DeployPause:              rt.deployPauseFor(r.Context(), *svc),
 	})
 }
 
@@ -99,6 +103,99 @@ type appWithRequests struct {
 	MemoryFromTemplate bool `json:"memory_from_template,omitempty"`
 	// ReplicaSpread says why several replicas share one server and what to change.
 	ReplicaSpread *replicaSpreadNote `json:"replica_spread,omitempty"`
+	// DeployPause is set only when the next deploy will interrupt the app.
+	DeployPause *deployPause `json:"deploy_pause,omitempty"`
+}
+
+// deployPause is why the next deploy stops the running release first.
+type deployPause struct {
+	// Cause is "volume", "port" or "recreate".
+	Cause string `json:"cause"`
+	// LastStartSeconds is the last successful start, create to ready; 0 when unmeasured.
+	LastStartSeconds int `json:"last_start_seconds,omitempty"`
+	// HoldSeconds is how long domain requests wait during the pause; 0 when not held.
+	HoldSeconds int `json:"hold_seconds,omitempty"`
+}
+
+// deployPauseFor is nil when releases overlap, nothing was ever released, or
+// the rollout budget would refuse the stop.
+func (rt *Router) deployPauseFor(ctx context.Context, svc store.DesiredService) *deployPause {
+	if svc.Suspended || svc.Replicas == 0 || svc.RunsToCompletion() {
+		return nil
+	}
+	cause := application.StopFirstCause(&svc, rt.runtimeSettings.Bool(ctx, runtimesettings.KeyDeployStopFirstDefault))
+	if cause == "" {
+		return nil
+	}
+	if src, ok := rt.apps.(application.RolloutPolicySource); ok && cause != application.StopFirstRecreate {
+		if p, found, err := src.GetRolloutPolicy(ctx, svc.Name); err == nil && found && application.RolloutFloor(p) > 0 {
+			return nil
+		}
+	}
+	last, ok := rt.lastSucceededAttempt(ctx, svc.Name)
+	if !ok {
+		return nil
+	}
+	out := &deployPause{Cause: cause, LastStartSeconds: startSeconds(rt.traceRows(ctx, last.ID))}
+	routed := ingress.ServesHTTP(svc) && (len(svc.Domains) > 0 || rt.fallbackURLFor(ctx, svc) != "")
+	if routed && svc.Replicas <= 1 && !store.IsCanaryService(svc.Name) {
+		window, _ := rt.runtimeSettings.DeployHold(ctx)
+		out.HoldSeconds = int(window / time.Second)
+	}
+	return out
+}
+
+// lastSucceededAttempt looks at the newest page of attempts only.
+func (rt *Router) lastSucceededAttempt(ctx context.Context, name string) (store.DeployAttempt, bool) {
+	if rt.deployAttempts == nil {
+		return store.DeployAttempt{}, false
+	}
+	var rows []store.DeployAttempt
+	var err error
+	if p, ok := rt.deployAttempts.(deployAttemptPager); ok {
+		rows, err = p.ListDeployAttemptsPage(ctx, name, nil, lastServingPage)
+	} else {
+		rows, err = rt.deployAttempts.ListDeployAttempts(ctx, name)
+	}
+	if err != nil {
+		rt.logger.Warn("api: deploy pause: list deploy attempts failed", slog.String("name", name), slog.String("error", err.Error()))
+		return store.DeployAttempt{}, false
+	}
+	for _, a := range rows {
+		if a.Status == store.DeployAttemptStatusSucceeded {
+			return a, true
+		}
+	}
+	return store.DeployAttempt{}, false
+}
+
+// startSeconds spans the create path (image pull included) to the last ready
+// or cutover mark, rounded up; 0 when the trace lacks either end.
+func startSeconds(trace []store.DeployTraceStep) int {
+	var from, to time.Time
+	started := false
+	for _, s := range trace {
+		switch s.Step {
+		case deploytrace.StepConfigValidate:
+			if from.IsZero() || s.StartedAt.Before(from) {
+				from = s.StartedAt
+			}
+		case deploytrace.StepContainerStart, deploytrace.StepReadinessGate, deploytrace.StepCutover:
+			if s.Status != store.TraceStatusDone {
+				continue
+			}
+			started = started || s.Step == deploytrace.StepContainerStart
+			for _, at := range []time.Time{s.StartedAt, s.EndedAt} {
+				if at.After(to) {
+					to = at
+				}
+			}
+		}
+	}
+	if !started || from.IsZero() || !to.After(from) {
+		return 0
+	}
+	return int((to.Sub(from) + time.Second - 1) / time.Second)
 }
 
 // fallbackURLFor returns the automatic https URL for svc, or "" when it has

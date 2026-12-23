@@ -317,3 +317,34 @@ describe('smart deploy sheet', () => {
     expect(deploy).toBeEnabled()
   })
 })
+
+describe('deploy pause line', () => {
+  it('shows the server reported pause and stays silent without one', async () => {
+    routes['GET /api/v1/apps/web'] = () =>
+      json({
+        ...baseApp,
+        deploy_pause: {
+          cause: 'volume',
+          last_start_seconds: 8,
+          hold_seconds: 30,
+        },
+      })
+    routes['GET /api/v1/apps/web/git-source'] = () => json({}, 404)
+
+    renderSheet('existing-image')
+
+    expect(await screen.findByRole('note')).toHaveTextContent(
+      /writes to persistent storage\. Last start took about 8 s\. .*up to 30 s/,
+    )
+  })
+
+  it('renders no note for a deploy without downtime', async () => {
+    routes['GET /api/v1/apps/web'] = () => json(baseApp)
+    routes['GET /api/v1/apps/web/git-source'] = () => json({}, 404)
+
+    renderSheet('existing-image')
+
+    await screen.findByRole('textbox')
+    expect(screen.queryByRole('note')).not.toBeInTheDocument()
+  })
+})

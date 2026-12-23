@@ -627,6 +627,9 @@
         "deploy_attempt_id": {
           "type": "string"
         },
+        "deploy_pause": {
+          "$ref": "#/components/schemas/DeployPause"
+        },
         "dns": {
           "$ref": "#/components/schemas/DomainDNSResult"
         },
@@ -1106,6 +1109,23 @@
         "message",
         "captured_at",
         "lines"
+      ],
+      "type": "object"
+    },
+    "DeployPause": {
+      "properties": {
+        "cause": {
+          "type": "string"
+        },
+        "hold_seconds": {
+          "type": "integer"
+        },
+        "last_start_seconds": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "cause"
       ],
       "type": "object"
     },

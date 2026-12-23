@@ -39,10 +39,26 @@ export function SmartDeployBody({
   }
 
   const connected = source.data
+  const pause = app.deploy_pause && (
+    <p role="note" className="text-sm text-muted-foreground">
+      {[
+        t(`pause.${app.deploy_pause.cause}`),
+        app.deploy_pause.last_start_seconds &&
+          t('pause.lastStart', {
+            seconds: app.deploy_pause.last_start_seconds,
+          }),
+        app.deploy_pause.hold_seconds &&
+          t('pause.held', { seconds: app.deploy_pause.hold_seconds }),
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    </p>
+  )
 
   if (connected && mode !== 'image') {
     return (
       <div className="space-y-4">
+        {pause}
         <GitDeployPanel app={app} source={connected} onClose={onClose} />
         <Button
           variant="ghost"
@@ -75,12 +91,15 @@ export function SmartDeployBody({
   }
 
   return (
-    <ImageDeployPanel
-      app={app}
-      onClose={onClose}
-      onConnectRepo={() => {
-        onModeChange(connected ? 'auto' : 'connect')
-      }}
-    />
+    <div className="space-y-4">
+      {pause}
+      <ImageDeployPanel
+        app={app}
+        onClose={onClose}
+        onConnectRepo={() => {
+          onModeChange(connected ? 'auto' : 'connect')
+        }}
+      />
+    </div>
   )
 }

@@ -89,6 +89,13 @@ type AppTarget struct {
 	Namespace string `json:"namespace,omitempty"`
 }
 
+// DeployPause mirrors internal/api's deployPause.
+type DeployPause struct {
+	Cause            string `json:"cause"`
+	LastStartSeconds int    `json:"last_start_seconds,omitempty"`
+	HoldSeconds      int    `json:"hold_seconds,omitempty"`
+}
+
 // ReplicaSpreadNote is why an app's replicas share one server, and the fix.
 type ReplicaSpreadNote struct {
 	Reason string `json:"reason"`
@@ -214,6 +221,8 @@ type AppResource struct {
 	MemoryFromTemplate bool   `json:"memory_from_template,omitempty"`
 	// ReplicaSpread says why several replicas share one server (GET only).
 	ReplicaSpread *ReplicaSpreadNote `json:"replica_spread,omitempty"`
+	// DeployPause is set only when the next deploy will interrupt the app (GET only).
+	DeployPause *DeployPause `json:"deploy_pause,omitempty"`
 	// Volumes mirrors internal/api's appResource.Volumes: this app's
 	// declared named Docker volumes, response-only (declared through
 	// app.yaml, not settable here).

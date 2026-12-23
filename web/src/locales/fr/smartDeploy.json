@@ -201,5 +201,12 @@
         "failed": "Échoué"
       }
     }
+  },
+  "pause": {
+    "volume": "Courte interruption : la version en cours s'arrête d'abord, car cette application écrit dans un stockage persistant.",
+    "port": "Courte interruption : la version en cours s'arrête d'abord, car cette application occupe un port fixe de l'hôte.",
+    "recreate": "Courte interruption : la version en cours s'arrête d'abord, car cette application utilise la stratégie recreate.",
+    "lastStart": "Le dernier démarrage a pris environ {{seconds}} s.",
+    "held": "Pendant ce temps, les requêtes vers son domaine attendent jusqu'à {{seconds}} s."
   }
 }
