@@ -575,7 +575,7 @@ func (rt *Router) pruneStaleComposeServices(ctx context.Context, appName string,
 			continue
 		}
 		rt.dropRotationPolicies(ctx, svc.Name)
-		rt.teardownServiceContainers(svc.Name, svc.NodeID)
+		rt.removePrunedService(svc.Name, svc.NodeID)
 		// A removed service must not leave encrypted values or its key behind.
 		if rt.secrets != nil && secrets.AppNamespace(svc.Name) == nil {
 			if err := rt.secrets.DeleteAll(ctx, svc.Name); err != nil {

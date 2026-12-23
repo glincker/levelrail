@@ -150,6 +150,9 @@ func (db *DB) PurgeRecentlyDeleted(ctx context.Context, cutoff time.Time) (int, 
 	if err != nil {
 		return 0, fmt.Errorf("store: purge recently deleted: %w", err)
 	}
+	if err := dropStrayPredeploySettings(ctx, tx); err != nil {
+		return 0, fmt.Errorf("store: purge recently deleted: %w", err)
+	}
 	if err := tx.Commit(); err != nil {
 		return 0, fmt.Errorf("store: purge recently deleted: %w", err)
 	}
@@ -254,7 +257,7 @@ func (db *DB) PurgeAppRevisions(ctx context.Context, name string) error {
 	return tx.Commit()
 }
 
-// dropAppRevisions removes env and config history; env snapshots are sealed per app name.
+// dropAppRevisions removes env and config history and name-keyed settings; env snapshots are sealed per app name.
 func dropAppRevisions(ctx context.Context, tx *sql.Tx, name string) error {
 	if _, err := tx.ExecContext(ctx, `DELETE FROM app_config_revisions WHERE app_name = ?`, name); err != nil {
 		return fmt.Errorf("config revisions: %w", err)
@@ -265,7 +268,7 @@ func dropAppRevisions(ctx context.Context, tx *sql.Tx, name string) error {
 	if _, err := tx.ExecContext(ctx, `DELETE FROM advisor_auto_apply WHERE app_name = ?`, name); err != nil {
 		return fmt.Errorf("advisor auto apply: %w", err)
 	}
-	return nil
+	return dropAppSettings(ctx, tx, name)
 }
 
 // dropFunctionData removes a function's webhook row and key-value data and token.

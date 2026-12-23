@@ -1,11 +1,18 @@
 import { ApiError } from './apiError'
 import { healthCheckFrom } from './healthCheckDefaults'
 import { SAMPLE_APP } from './firstApp'
-import { createApp, deleteApp, fetchApp, setAppDatabase } from '../queries/apps'
+import {
+  createApp,
+  deleteApp,
+  fetchApp,
+  fetchApps,
+  setAppDatabase,
+} from '../queries/apps'
 import {
   createDatabase,
   deleteDatabase,
   fetchDatabase,
+  fetchDatabases,
 } from '../queries/databases'
 import {
   createProject,
@@ -74,9 +81,18 @@ function writeOwned(owned: Owned | undefined): void {
   }
 }
 
-async function optional<T>(load: Promise<T>): Promise<T | undefined> {
+// Asks the list first, so a page view without the sample logs no 404s.
+async function optional<T>(
+  name: string,
+  list: () => Promise<{ name: string }[]>,
+  load: (name: string) => Promise<T>,
+): Promise<T | undefined> {
+  const known = await list()
+  if (Array.isArray(known) && !known.some((k) => k.name === name)) {
+    return undefined
+  }
   try {
-    return await load
+    return await load(name)
   } catch (err) {
     if (err instanceof ApiError && err.status === 404) return undefined
     throw err
@@ -91,8 +107,8 @@ export async function readSampleProject(): Promise<SampleState> {
     ? projects.find((p) => p.id === owned?.projectId)
     : undefined
   const [app, database] = await Promise.all([
-    optional(fetchApp(SAMPLE_PROJECT.app)),
-    optional(fetchDatabase(SAMPLE_PROJECT.database)),
+    optional(SAMPLE_PROJECT.app, () => fetchApps(), fetchApp),
+    optional(SAMPLE_PROJECT.database, () => fetchDatabases(), fetchDatabase),
   ])
   const ownApp =
     project &&

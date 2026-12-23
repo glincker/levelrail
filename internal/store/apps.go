@@ -180,6 +180,9 @@ func (db *DB) deleteAppRow(ctx context.Context, query, id string, args ...any) (
 	if _, err := tx.ExecContext(ctx, `DELETE FROM advisor_auto_apply WHERE app_name IN (SELECT name FROM desired_services WHERE app_id = ?)`, id); err != nil {
 		return 0, fmt.Errorf("advisor auto apply: %w", err)
 	}
+	if err := dropAppGroupSettings(ctx, tx, id); err != nil {
+		return 0, err
+	}
 	res, err := tx.ExecContext(ctx, query, args...)
 	if err != nil {
 		return 0, err
@@ -188,10 +191,12 @@ func (db *DB) deleteAppRow(ctx context.Context, query, id string, args ...any) (
 	if err != nil {
 		return 0, fmt.Errorf("rows affected: %w", err)
 	}
-	if n > 0 {
-		if _, err := tx.ExecContext(ctx, `DELETE FROM template_upgrade_runs WHERE app_id = ?`, id); err != nil {
-			return 0, fmt.Errorf("template upgrade runs: %w", err)
-		}
+	if n == 0 {
+		// The app stays, so the rollback keeps what its remaining services own.
+		return 0, nil
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM template_upgrade_runs WHERE app_id = ?`, id); err != nil {
+		return 0, fmt.Errorf("template upgrade runs: %w", err)
 	}
 	return n, tx.Commit()
 }

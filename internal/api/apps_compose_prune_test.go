@@ -45,3 +45,41 @@ func TestComposePruneDropsRotationPolicy(t *testing.T) {
 		t.Fatalf("policies after prune = %d, %v", len(ps), err)
 	}
 }
+
+func TestComposePruneDropsImageHoldersOfThatServiceOnly(t *testing.T) {
+	rt, db, _, daemon, _ := newGuardRouter(t)
+	ctx := context.Background()
+	seedApp(t, db, "worker")
+	daemon.refs["t-rollback/worker:dep_w"] = "sha256:w"
+	if err := db.SaveRollbackPin(ctx, store.RollbackPin{ServiceName: "worker", DeployAttemptID: "dep_w", Image: "worker:1", ImageID: "sha256:w", PinRef: "t-rollback/worker:dep_w", CreatedAt: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := rt.imageGuard.SyncHolders(ctx); err != nil || len(daemon.holders) != 2 {
+		t.Fatalf("sync = %v, holders %v", err, daemon.holders)
+	}
+	prev := []store.DesiredService{{Name: "web"}, {Name: "worker"}}
+	rt.pruneStaleComposeServices(ctx, "web", prev, prev[:1])
+	// The pin row goes after the holders, so its absence means the cleanup is done.
+	deadline := time.Now().Add(10 * time.Second)
+	for {
+		pins, err := db.ListRollbackPins(ctx, "worker")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(pins) == 0 {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("rollback pin of the pruned service was not removed")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if len(daemon.holders) != 1 {
+		t.Fatalf("holders = %v, want only the one of web", daemon.holders)
+	}
+	for _, h := range daemon.holders {
+		if h.App != "web" {
+			t.Fatalf("holder left for %q", h.App)
+		}
+	}
+}
