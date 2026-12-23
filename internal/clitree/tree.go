@@ -274,6 +274,7 @@ var Tree = map[string]*Node{
 		"standalone-candidates": nil, "standalone-validate": nil, "tls-check": nil,
 		"dns-status":           nil,
 		"publish":              nil,
+		"published":            nil,
 		"unpublish":            nil,
 		"connect":              nil,
 		"preview-domain":       {Subs: map[string]*Node{"status": nil, "set": nil, "clear": nil, "check": nil}},
