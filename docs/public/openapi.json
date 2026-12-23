@@ -166970,7 +166970,7 @@
     },
     "/api/v1/imports/platform/databases/{name}/copy": {
       "post": {
-        "description": "Requires the `write:sensitive` ability.",
+        "description": "Requires the `root` ability.",
         "operationId": "handleCopyDatabaseData",
         "parameters": [
           {
@@ -167056,7 +167056,7 @@
         "security": [
           {
             "bearerAuth": [
-              "write:sensitive"
+              "root"
             ]
           }
         ],
@@ -167064,12 +167064,12 @@
         "tags": [
           "Other"
         ],
-        "x-required-ability": "write:sensitive"
+        "x-required-ability": "root"
       }
     },
     "/api/v1/imports/platform/databases/{name}/hosted/preflight": {
       "post": {
-        "description": "Requires the `write:sensitive` ability.",
+        "description": "Requires the `root` ability.",
         "operationId": "handleHostedPreflight",
         "parameters": [
           {
@@ -167155,7 +167155,7 @@
         "security": [
           {
             "bearerAuth": [
-              "write:sensitive"
+              "root"
             ]
           }
         ],
@@ -167163,12 +167163,12 @@
         "tags": [
           "Other"
         ],
-        "x-required-ability": "write:sensitive"
+        "x-required-ability": "root"
       }
     },
     "/api/v1/imports/platform/databases/{name}/hosted/run": {
       "post": {
-        "description": "Requires the `write:sensitive` ability.",
+        "description": "Requires the `root` ability.",
         "operationId": "handleHostedRun",
         "parameters": [
           {
@@ -167254,7 +167254,7 @@
         "security": [
           {
             "bearerAuth": [
-              "write:sensitive"
+              "root"
             ]
           }
         ],
@@ -167262,7 +167262,7 @@
         "tags": [
           "Other"
         ],
-        "x-required-ability": "write:sensitive"
+        "x-required-ability": "root"
       }
     },
     "/api/v1/imports/platform/discover": {

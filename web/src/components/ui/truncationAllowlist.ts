@@ -974,7 +974,7 @@ export const TRUNCATION_ALLOWLIST: Record<
   'components/shell/BottomTabBar.tsx': { max: 1, reason: 'revealable' },
   'components/shell/CollapsibleSection.tsx': { max: 1, reason: 'pending-wrap' },
   'components/shell/GetStartedNavItem.tsx': { max: 1, reason: 'revealable' },
-  'components/shell/NotificationCenter.tsx': { max: 2, reason: 'revealable' },
+  'components/shell/NotificationPanel.tsx': { max: 2, reason: 'revealable' },
   'components/shell/PageHeader.tsx': { max: 1, reason: 'pending-wrap' },
   'components/shell/SectionTabs.tsx': { max: 1, reason: 'revealable' },
   'components/shell/SidebarCustomizeDialog.tsx': {
