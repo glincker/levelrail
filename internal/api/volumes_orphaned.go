@@ -149,6 +149,9 @@ func (rt *Router) handleCleanupOrphanedVolumes(w http.ResponseWriter, r *http.Re
 		return
 	}
 
+	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusNotFound, "server not found"), nodeRef(req.NodeID)) {
+		return
+	}
 	node := rt.volumeNode(req.NodeID)
 	removable, unverified, err := rt.removableOn(r.Context(), node)
 	if errors.Is(err, errServerUnreachable) {

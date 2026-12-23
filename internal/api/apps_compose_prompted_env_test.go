@@ -106,6 +106,10 @@ func TestComposeEnvelope_EmptyYAMLFallsBackToRawBody(t *testing.T) {
 	if code, body := sendPrompted(t, rt, cookie, raw, "application/json"); code != http.StatusOK {
 		t.Fatalf("raw JSON compose: %d %s", code, body)
 	}
+	yaml := "services:\n  web:\n    image: nginx:1.27\n"
+	if code, body := sendPrompted(t, rt, cookie, yaml, "application/json"); code != http.StatusOK {
+		t.Fatalf("raw YAML labeled as JSON: %d %s", code, body)
+	}
 }
 
 func TestPendingComposeSecrets_ChangedPromptedValueMarksNamespace(t *testing.T) {

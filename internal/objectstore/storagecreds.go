@@ -183,11 +183,11 @@ func (s *StorageCreds) fromAccount(ctx context.Context, target store.BackupTarge
 	if a.Status == store.CloudAccountStatusDisabled {
 		return keyPair{}, unusable("the account is disabled")
 	}
-	ns := a.CredentialRef
-	if ns == "" {
-		ns = store.NodeProviderSecretsKey(a.Provider)
+	credentialRef := a.CredentialRef
+	if credentialRef == "" {
+		credentialRef = store.NodeProviderSecretsKey(a.Provider)
 	}
-	return s.fromBundle(ctx, target, a.Provider, ns)
+	return s.fromBundle(ctx, target, a.Provider, credentialRef)
 }
 
 // accountHosts pins an account key to its provider's S3 hosts. Broader suffixes would admit
@@ -197,7 +197,11 @@ var accountHosts = map[string]*regexp.Regexp{
 	"scaleway": regexp.MustCompile(`^s3\.[a-z]{2}-[a-z]{3}\.scw\.cloud$`),
 }
 
-func (s *StorageCreds) fromBundle(ctx context.Context, target store.BackupTarget, provider, ns string) (keyPair, error) {
+func (s *StorageCreds) fromBundle(ctx context.Context, target store.BackupTarget, provider, credentialRef string) (keyPair, error) {
+	// App names cannot hold a slash, so this never reads an app's secrets.
+	if !strings.Contains(credentialRef, "/") {
+		return keyPair{}, unusable("its key could not be read, reconnect it")
+	}
 	hosts, ok := accountHosts[provider]
 	if !ok {
 		return keyPair{}, unusable(provider + " account keys do not work for object storage")
@@ -206,7 +210,7 @@ func (s *StorageCreds) fromBundle(ctx context.Context, target store.BackupTarget
 	if scheme != "https" || !hosts.MatchString(host) {
 		return keyPair{}, unusable("its key may only be sent to the provider's own storage endpoint over https")
 	}
-	raw, err := s.Secrets.Resolve(ctx, ns, store.NodeProviderTokenEnvKey)
+	raw, err := s.Secrets.Resolve(ctx, credentialRef, store.NodeProviderTokenEnvKey)
 	if err != nil || raw == "" {
 		return keyPair{}, unusable("its key could not be read, reconnect it")
 	}

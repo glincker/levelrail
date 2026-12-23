@@ -30,7 +30,7 @@ func projectRouteStatements(t *testing.T, paths []string) map[string]int64 {
 			req := httptest.NewRequest(http.MethodGet, p, nil).WithContext(ctx)
 			req.AddCookie(cookie)
 			rec := httptest.NewRecorder()
-			h.ServeHTTP(rec, req)
+			authMemoMiddleware(h).ServeHTTP(rec, req)
 			if rec.Code != http.StatusOK {
 				t.Fatalf("GET %s = %d %s", p, rec.Code, rec.Body.String())
 			}

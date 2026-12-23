@@ -46,7 +46,7 @@ func (db *DB) RecordNotificationDelivery(ctx context.Context, d NotificationDeli
 	_, err := db.ExecContext(ctx, `
 		INSERT INTO notification_deliveries (id, channel_id, trigger_reason, success, error, created_at)
 		VALUES (?, ?, ?, ?, ?, ?)
-	`, d.ID, d.ChannelID, d.Trigger, boolToInt(d.Success), RedactDeliveryError(d.Error), now)
+	`, d.ID, d.ChannelID, d.Trigger, boolToInt(d.Success), RedactDeliveryError(secretmask.Mask(d.Error)), now)
 	if err != nil {
 		return fmt.Errorf("alerting: record notification delivery %q: %w", d.ID, err)
 	}

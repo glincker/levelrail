@@ -1480,6 +1480,15 @@ func (c *Client) UnpublishApp(ctx context.Context, appID, hostname string, dryRu
 	return out, err
 }
 
+// ListPublished calls GET /api/v1/domains/published for one app.
+func (c *Client) ListPublished(ctx context.Context, appID string) ([]PublishedHost, error) {
+	var out struct {
+		Published []PublishedHost `json:"published"`
+	}
+	err := c.do(ctx, http.MethodGet, "/api/v1/domains/published?app_id="+url.QueryEscape(appID), nil, &out)
+	return out.Published, err
+}
+
 // SetDashboardTunnel calls POST /api/v1/settings/dashboard-tunnel; applying needs step-up.
 func (c *Client) SetDashboardTunnel(ctx context.Context, req DashboardTunnelRequest) (DashboardTunnel, error) {
 	var out DashboardTunnel

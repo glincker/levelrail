@@ -238,6 +238,9 @@ func (rt *Router) handleSetExternalAppProject(w http.ResponseWriter, r *http.Req
 	if !decodeReq(w, r, &req) {
 		return
 	}
+	if !rt.authorizeRefs(w, r, AbilityWrite, notFoundAs(http.StatusBadRequest, "project not found"), projectRef(req.ProjectID)) {
+		return
+	}
 	if req.ProjectID != "" {
 		if _, err := rt.projects.GetProject(r.Context(), req.ProjectID); errors.Is(err, store.ErrProjectNotFound) {
 			writeError(w, http.StatusBadRequest, "project not found")

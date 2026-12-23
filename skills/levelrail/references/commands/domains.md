@@ -12,6 +12,7 @@ Usage:
   levelrail-cli domains attach --app <name> <hostname>  point a hostname at an app: DNS, tunnel, domain and certificate
   levelrail-cli domains detach --app <name> <hostname>  remove it, with --remove-dns for the records Levelrail made
   levelrail-cli domains publish <hostname> --app <name> public through a Cloudflare tunnel, --dry-run shows the path
+  levelrail-cli domains published <app>                list the hostnames publish set up
   levelrail-cli domains unpublish <hostname> --app <name> remove only what publish created
   levelrail-cli domains cloudflare-dns <verb> [flags]   configure wildcard-domain ACME DNS-01 via Cloudflare
   levelrail-cli domains route53-dns <verb> [flags]      configure wildcard-domain ACME DNS-01 via Route53

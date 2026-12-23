@@ -815,6 +815,7 @@ var DispatchedVerbs = []string{
 	"public",
 	"public-access",
 	"publish",
+	"published",
 	"pull",
 	"pull-secret",
 	"purge",

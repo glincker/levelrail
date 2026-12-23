@@ -218,6 +218,17 @@ func TestProtectedEnvironment_Live_DeployBlockedThenAllowed(t *testing.T) {
 	approver := createE2EUser(t, svcStore, e2eProtectedEnvApproverEmail, e2eProtectedEnvApproverPassword, []string{api.AbilityDeploy})
 	approverClient := loginE2EClient(t, ts.URL, approver.Email, e2eProtectedEnvApproverPassword)
 
+	// A session decides only after confirming its password, as the dashboard does.
+	status, body = postJSON(t, approverClient, ts.URL+"/api/v1/deploy-approvals/"+approvalID+"/approve", "")
+	if status != http.StatusForbidden || !strings.Contains(body, "step_up_required") {
+		t.Fatalf("approve without step-up: status = %d, body = %s, want 403 step_up_required", status, body)
+	}
+	status, body = postJSON(t, approverClient, ts.URL+"/api/v1/auth/step-up",
+		`{"password":"`+e2eProtectedEnvApproverPassword+`","action":"manage","app":"`+serviceName+`"}`)
+	if status != http.StatusOK {
+		t.Fatalf("step-up: status = %d, body = %s", status, body)
+	}
+
 	status, body = postJSON(t, approverClient, ts.URL+"/api/v1/deploy-approvals/"+approvalID+"/approve", "")
 	if status != http.StatusOK {
 		t.Fatalf("approve: status = %d, want %d, body = %s", status, http.StatusOK, body)

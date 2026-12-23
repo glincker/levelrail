@@ -283,10 +283,7 @@ func (rt *Router) handleSetPreviewPolicy(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	kept, gerr := rt.applyPreviewGateHosts(ctx, name, req)
-	if errors.Is(gerr, errPreviewGateNotResynced) {
-		writeError(w, http.StatusInternalServerError, gerr.Error())
-		return
-	} else if gerr != nil {
+	if gerr != nil {
 		rt.internalError(w, "api: set preview policy: update preview gates", gerr, slog.String("name", name))
 		return
 	}

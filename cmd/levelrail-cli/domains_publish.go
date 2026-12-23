@@ -86,6 +86,36 @@ func runDomainsPublish(prog string, args []string, stdout, stderr io.Writer, loo
 	})
 }
 
+func runDomainsPublished(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains published", "print the result as JSON to stdout and nothing else", stderr)
+	fs.Usage = func() {
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s domains published APP [flags]\n\nLists the hostnames publishing set up for an app.\n\nFlags:\n", prog)
+		fs.PrintDefaults()
+	}
+	app, args := leadingArg(args)
+	tokenFlag, apiURLFlag, profileFlag, jsonOut, of, exitCode, ok := parseAPIFlags(fs, args, apiFlagPtrs{tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP}, prog, stderr)
+	if !ok {
+		return exitCode
+	}
+	if app == "" {
+		app = fs.Arg(0)
+	}
+	if app == "" {
+		fs.Usage()
+		return exitUsage
+	}
+	client := apiClientFromFlags(prog, apiURLFlag, tokenFlag, profileFlag, lookupEnv)
+	res, err := client.ListPublished(context.Background(), app)
+	if err != nil {
+		return reportError(stdout, stderr, jsonOut, fmt.Errorf("list published hostnames: %w", err))
+	}
+	return renderTunnelResult(stdout, stderr, of.Format, of.Query, res, func() {
+		for _, h := range res {
+			_, _ = fmt.Fprintf(stdout, "%s -> %s\n", h.Hostname, h.Service)
+		}
+	})
+}
+
 func runDomainsUnpublish(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "domains unpublish", "print the result as JSON to stdout and nothing else", stderr)
 	app := fs.String("app", "", "app the hostname was published for")

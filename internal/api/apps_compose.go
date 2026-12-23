@@ -931,11 +931,12 @@ type composeEnvelope struct {
 // prompts for, so it cannot override other interpolation variables.
 var promptedSecretKeyRe = regexp.MustCompile(`^[A-Z0-9_]+_(COMMAND|ENTRYPOINT)_SECRET_[0-9]+$`)
 
-// splitComposeEnvelope returns the YAML and the prompted values. A non JSON
-// body is plain YAML and passes through untouched; values are never logged.
+// splitComposeEnvelope returns the YAML and the prompted values. A body that is
+// not JSON stays raw YAML whatever its Content-Type says; values are never logged.
 func splitComposeEnvelope(w http.ResponseWriter, r *http.Request, body []byte) ([]byte, map[string]string, bool) {
 	mt, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
-	if mt != "application/json" {
+	// Older clients label raw YAML as application/json, so only real JSON is an envelope.
+	if mt != "application/json" || !json.Valid(body) {
 		return body, nil, true
 	}
 	var env composeEnvelope

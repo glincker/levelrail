@@ -161,15 +161,13 @@ func (rt *Router) handleListSpendBudgets(w http.ResponseWriter, r *http.Request)
 	}
 	all, err := st.ListSpendBudgets(r.Context())
 	if err != nil {
-		rt.logger.Error("api: list spend budgets failed", "error", err.Error())
-		writeError(w, http.StatusInternalServerError, "could not list spend budgets")
+		rt.internalError(w, "api: list spend budgets failed", err)
 		return
 	}
 	root := rt.callerHasAbility(r, AbilityRoot)
 	who, werr := rt.readRequesterFor(r)
 	if werr != nil {
-		rt.logger.Error("api: list spend budgets: resolve requester failed", "error", werr.Error())
-		writeError(w, http.StatusInternalServerError, "could not resolve who is asking")
+		rt.internalError(w, "api: list spend budgets: resolve requester failed", werr)
 		return
 	}
 	items := make([]spendBudgetResource, 0, len(all))
@@ -204,7 +202,7 @@ func (rt *Router) handlePutSpendBudget(w http.ResponseWriter, r *http.Request) {
 	now := time.Now()
 	id, err := randomSpendID("bud_")
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, "could not create spend budget")
+		rt.internalError(w, "api: create spend budget failed", err)
 		return
 	}
 	b.ID, b.Period, b.CreatedBy, b.UpdatedBy, b.CreatedAt, b.UpdatedAt = id, store.SpendPeriodMonthly, actor, actor, now, now
@@ -214,8 +212,7 @@ func (rt *Router) handlePutSpendBudget(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, "this budget changed since you loaded it, reload and try again")
 		return
 	case err != nil:
-		rt.logger.Error("api: save spend budget failed", "error", err.Error())
-		writeError(w, http.StatusInternalServerError, "could not save spend budget")
+		rt.internalError(w, "api: save spend budget failed", err)
 		return
 	}
 	rt.recordSpendEvent(r.Context(), store.SpendBudgetEvent{BudgetID: saved.ID, Event: store.SpendEventChanged, Detail: auditDetailJSON(map[string]string{
@@ -346,8 +343,7 @@ func (rt *Router) handleDeleteSpendBudget(w http.ResponseWriter, r *http.Request
 		err = st.DeleteSpendBudget(r.Context(), id)
 	}
 	if err != nil && !errors.Is(err, store.ErrSpendBudgetNotFound) {
-		rt.logger.Error("api: delete spend budget failed", "error", err.Error())
-		writeError(w, http.StatusInternalServerError, "could not delete spend budget")
+		rt.internalError(w, "api: delete spend budget failed", err)
 		return
 	}
 	rt.recordSpendEvent(r.Context(), store.SpendBudgetEvent{BudgetID: id, Event: store.SpendEventChanged, Detail: auditDetailJSON(map[string]string{
@@ -366,26 +362,24 @@ func (rt *Router) handleSpendBudgetSummary(w http.ResponseWriter, r *http.Reques
 	}
 	all, err := st.ListSpendBudgets(r.Context())
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, "could not read spend budgets")
+		rt.internalError(w, "api: spend summary: read budgets failed", err)
 		return
 	}
 	rows, err := rt.nodeProvisions.ListNodeProvisions(r.Context())
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, "could not read servers")
+		rt.internalError(w, "api: spend summary: read servers failed", err)
 		return
 	}
 	root := rt.callerHasAbility(r, AbilityRoot)
 	who, werr := rt.readRequesterFor(r)
 	if werr != nil {
-		rt.logger.Error("api: spend summary: resolve requester failed", "error", werr.Error())
-		writeError(w, http.StatusInternalServerError, "could not resolve who is asking")
+		rt.internalError(w, "api: spend summary: resolve requester failed", werr)
 		return
 	}
 	// The switcher narrows what is shown, never what a create is charged against.
 	charged, werr := rt.provisionRequesterFor(r)
 	if werr != nil {
-		rt.logger.Error("api: spend summary: resolve requester failed", "error", werr.Error())
-		writeError(w, http.StatusInternalServerError, "could not resolve who is asking")
+		rt.internalError(w, "api: spend summary: resolve charged requester failed", werr)
 		return
 	}
 	warnDefault := rt.tunableInt(r.Context(), runtimesettings.KeyProvisionBudgetWarnPercent, "APP_PROVISION_BUDGET_WARN_PERCENT", defaultBudgetWarnPercent)

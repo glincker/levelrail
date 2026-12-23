@@ -54,7 +54,7 @@ func TestStorageCredsFollowsTheReference(t *testing.T) {
 		return store.BackupTarget{ID: "t1", Provider: "custom", Endpoint: endpoint, Bucket: "b"}
 	}
 	minio := store.BackupTarget{ID: "src", Provider: "custom", Endpoint: "https://minio.example.com"}
-	acct := store.CloudAccount{ID: "prod", Provider: "aws", CredentialRef: "acct", Status: store.CloudAccountStatusActive}
+	acct := store.CloudAccount{ID: "prod", Provider: "aws", CredentialRef: "cloud-account/prod", Status: store.CloudAccountStatusActive}
 	with := func(mut func(*store.CloudAccount)) store.CloudAccount { a := acct; mut(&a); return a }
 
 	tests := []struct {
@@ -77,7 +77,7 @@ func TestStorageCredsFollowsTheReference(t *testing.T) {
 			meta: map[string]store.ConnectionMeta{"cloudaccount:prod": {ScopeType: store.ConnectionScopeInstance}}},
 		{name: "narrowed later", target: aws, ref: "cloudaccount:prod", meta: map[string]store.ConnectionMeta{"cloudaccount:prod": {ScopeType: store.ConnectionScopeApp, ScopeID: "web"}}},
 		{name: "disabled account", target: aws, ref: "cloudaccount:prod", account: with(func(a *store.CloudAccount) { a.Status = store.CloudAccountStatusDisabled })},
-		{name: "role only", target: aws, ref: "cloudaccount:prod", secrets: map[string]string{"acct/token": `{"access_key_id":"AK","secret_access_key":"SK","role_arn":"arn:x"}`}}, //nolint:gosec // test fixture
+		{name: "role only", target: aws, ref: "cloudaccount:prod", secrets: map[string]string{"cloud-account/prod/token": `{"access_key_id":"AK","secret_access_key":"SK","role_arn":"arn:x"}`}}, //nolint:gosec // test fixture
 		{name: "deleted account", target: aws, ref: "cloudaccount:gone"},
 		{name: "provider ref obeys its default account", target: aws, ref: "nodeprovider:aws", account: with(func(a *store.CloudAccount) { a.ID, a.TeamID = "aws-default", "org_x" })},
 		{name: "other target same endpoint", target: at("https://minio.example.com"), ref: "backup:src", source: minio, want: "SRC"},
@@ -89,7 +89,7 @@ func TestStorageCredsFollowsTheReference(t *testing.T) {
 			if tt.account.ID == "" {
 				tt.account = acct
 			}
-			secrets := fakeCredSecrets{ns + ConnectionRefKey: tt.ref, "acct/token": key,
+			secrets := fakeCredSecrets{ns + ConnectionRefKey: tt.ref, "cloud-account/prod/token": key,
 				"backup-target/src/" + accessKeyIDKey: "SRCID", "backup-target/src/" + secretAccessKeyKey: "SRC"}
 			for k, v := range tt.secrets {
 				secrets[k] = v

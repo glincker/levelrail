@@ -1,6 +1,7 @@
 package api
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -168,6 +169,8 @@ type refCaller struct {
 	visLoaded                  bool
 	vis                        store.Visibility
 	grantedProjects            map[string]bool
+	// project is the record the access gate already read, when there is one.
+	project store.Project
 }
 
 func (rt *Router) refAllowed(ctx context.Context, c *refCaller, ability string, ref resourceRef) (bool, error) {
@@ -275,7 +278,7 @@ func (rt *Router) projectRefAllowed(ctx context.Context, c *refCaller, ability, 
 	}
 	abilities := c.abilities
 	if c.teams != nil {
-		owner, err := rt.ownerOfObject(ctx, string(refKindProject), id)
+		owner, err := rt.projectOwner(ctx, c, id)
 		if errors.Is(err, store.ErrProjectNotFound) {
 			return false, nil
 		}
@@ -309,6 +312,13 @@ func (rt *Router) projectRefAllowed(ctx context.Context, c *refCaller, ability, 
 		}
 	}
 	return authorizeResource(abilities, c.policies, ability, "project:"+id), nil
+}
+
+func (rt *Router) projectOwner(ctx context.Context, c *refCaller, id string) (store.ResourceOwner, error) {
+	if id != "" && c.project.ID == id {
+		return store.ResourceOwner{TeamID: cmp.Or(c.project.OrgID, store.DefaultTeamID), ProjectID: id}, nil
+	}
+	return rt.ownerOfObject(ctx, string(refKindProject), id)
 }
 
 // authorizePlacementTarget is validatePlacementTarget for a request: a node

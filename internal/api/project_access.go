@@ -43,6 +43,13 @@ func (rt *Router) requireProjectAccess(ability string, next http.HandlerFunc) ht
 			rt.internalError(w, "api: resource ref authz", err)
 			return
 		}
+		// The team gate and the lookup above already read these for this request.
+		if scope, ok := r.Context().Value(teamScopeKey{}).(*teamScope); ok {
+			c.teams, c.teamsLoaded = scope, true
+		}
+		if found {
+			c.project = p
+		}
 		denied, err := rt.firstDeniedRefFor(r.Context(), c, ability, refs)
 		if err != nil {
 			rt.internalError(w, "api: resource ref authz", err)

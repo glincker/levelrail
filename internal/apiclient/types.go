@@ -839,6 +839,14 @@ type PublishAdvice struct {
 	Reason      string `json:"reason"`
 }
 
+// PublishedHost is one hostname publishing set up for an app.
+type PublishedHost struct {
+	Hostname string `json:"hostname"`
+	AppID    string `json:"app_id"`
+	TunnelID string `json:"tunnel_id"`
+	Service  string `json:"service"`
+}
+
 // PublishApp is the answer of the publish and unpublish routes.
 type PublishApp struct {
 	Hostname     string                  `json:"hostname,omitempty"`
