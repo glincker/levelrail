@@ -840,11 +840,7 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 		wildcardHosts, regularHosts := splitWildcardHosts(subjects)
 		switch {
 		case opts.ACMEEnabled:
-			tlsApp, err := acmeWithFallbackTLSApp(opts, wildcardHosts, regularHosts)
-			if err != nil {
-				return nil, err
-			}
-			cfg.Apps.TLS = tlsApp
+			cfg.Apps.TLS = acmeWithFallbackTLSApp(opts, wildcardHosts, regularHosts)
 			cfg.Apps.PKI = newInternalPKIApp()
 			cfg.Apps.ACMEEvents = &ACMEEventsApp{}
 			cfg.Logging = newACMELogTap()
