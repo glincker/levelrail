@@ -3,14 +3,15 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PlugGlassIcon } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Field, FieldHint, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -90,22 +91,26 @@ export function AddEndpointDialog({
 
   const result = probe.data
   return (
-    <Dialog
+    <ModalShell
       open={open}
       onOpenChange={(next) => {
         setOpen(next)
         if (!next) reset()
       }}
+      size="md"
+      trigger={
+        <DialogTrigger render={<Button size="sm" variant="outline" />}>
+          <PlugGlassIcon size="1.4em" aria-hidden="true" />
+          {t('endpoint.add.trigger')}
+        </DialogTrigger>
+      }
+      focusBody
     >
-      <DialogTrigger render={<Button size="sm" variant="outline" />}>
-        <PlugGlassIcon size="1.4em" aria-hidden="true" />
-        {t('endpoint.add.trigger')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-xl">
-        <DialogHeader>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('endpoint.add.title')}</DialogTitle>
           <DialogDescription>{t('endpoint.add.description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <form
           noValidate
           className="space-y-4"
@@ -263,7 +268,7 @@ export function AddEndpointDialog({
               {add.error.message}
             </p>
           ) : null}
-          <DialogFooter>
+          <ModalFooter>
             <Button
               type="button"
               variant="outline"
@@ -279,9 +284,9 @@ export function AddEndpointDialog({
                 ? t('endpoint.add.adding')
                 : t('endpoint.add.submit')}
             </Button>
-          </DialogFooter>
+          </ModalFooter>
         </form>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

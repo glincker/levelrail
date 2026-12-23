@@ -348,6 +348,7 @@ export function AlertSilencesPanel() {
           icon={<BellOffGlassIcon className="size-6" />}
           title={tm('silence.emptyTitle')}
           description={tm('silence.emptyDescription')}
+          action={<CreateSilenceDialog />}
         />
       ) : (
         <ResponsiveTable

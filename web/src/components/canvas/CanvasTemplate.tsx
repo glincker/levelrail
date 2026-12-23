@@ -3,14 +3,12 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { LayoutTemplateGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { NativeSelect } from '@/components/ui/native-select'
 import { TemplateDeployForm } from '../templates/TemplateDeployForm'
@@ -68,68 +66,66 @@ export function CanvasTemplateDialog({
   }
 
   return (
-    <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <form
-          className="space-y-3"
-          noValidate
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (id && !busy) void preview()
-          }}
-        >
-          <DialogHeader>
-            <DialogTitle>{t('template.title')}</DialogTitle>
-            <DialogDescription>{t('template.description')}</DialogDescription>
-          </DialogHeader>
-          <Field>
-            <FieldLabel htmlFor={`${uid}-tpl`}>{t('template.pick')}</FieldLabel>
-            <NativeSelect
-              id={`${uid}-tpl`}
-              value={id}
-              disabled={list.isPending}
-              onChange={(e) => setId(e.target.value)}
-              aria-describedby={error ? `${uid}-err` : undefined}
-              aria-invalid={error !== null}
-              className="w-full"
-            >
-              <option value="">{t('template.placeholder')}</option>
-              {options.map((tpl) => (
-                <option key={tpl.id} value={tpl.id}>
-                  {tpl.name}
-                </option>
-              ))}
-            </NativeSelect>
-          </Field>
-          {list.error ? (
-            <p role="alert" className="text-xs text-destructive">
-              {list.error.message}
-            </p>
-          ) : null}
-          {error ? (
-            <p
-              id={`${uid}-err`}
-              role="alert"
-              className="text-xs text-destructive"
-            >
-              {error}
-            </p>
-          ) : null}
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-            >
-              {t('compose.cancel')}
-            </Button>
-            <Button type="submit" disabled={!id || busy}>
-              {busy ? t('compose.previewing') : t('compose.preview')}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <ModalShell open onOpenChange={onOpenChange} size="sm" focusBody>
+      <form
+        className="space-y-3"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (id && !busy) void preview()
+        }}
+      >
+        <ModalHeader>
+          <DialogTitle>{t('template.title')}</DialogTitle>
+          <DialogDescription>{t('template.description')}</DialogDescription>
+        </ModalHeader>
+        <Field>
+          <FieldLabel htmlFor={`${uid}-tpl`}>{t('template.pick')}</FieldLabel>
+          <NativeSelect
+            id={`${uid}-tpl`}
+            value={id}
+            disabled={list.isPending}
+            onChange={(e) => setId(e.target.value)}
+            aria-describedby={error ? `${uid}-err` : undefined}
+            aria-invalid={error !== null}
+            className="w-full"
+          >
+            <option value="">{t('template.placeholder')}</option>
+            {options.map((tpl) => (
+              <option key={tpl.id} value={tpl.id}>
+                {tpl.name}
+              </option>
+            ))}
+          </NativeSelect>
+        </Field>
+        {list.error ? (
+          <p role="alert" className="text-xs text-destructive">
+            {list.error.message}
+          </p>
+        ) : null}
+        {error ? (
+          <p
+            id={`${uid}-err`}
+            role="alert"
+            className="text-xs text-destructive"
+          >
+            {error}
+          </p>
+        ) : null}
+        <ModalFooter>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+          >
+            {t('compose.cancel')}
+          </Button>
+          <Button type="submit" disabled={!id || busy}>
+            {busy ? t('compose.previewing') : t('compose.preview')}
+          </Button>
+        </ModalFooter>
+      </form>
+    </ModalShell>
   )
 }
 

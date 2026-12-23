@@ -3,14 +3,15 @@ import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeftGlassIcon, PlugGlassIcon } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import {
@@ -126,18 +127,27 @@ export function ConnectDatabaseDialog({
   const canSave = form.name !== '' && form.host !== '' && !saving
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={trigger ?? <Button size="sm" variant="outline" />}>
-        <PlugGlassIcon className="size-5" aria-hidden="true" />
-        {t('external.connect.trigger')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="md"
+      trigger={
+        <DialogTrigger
+          render={trigger ?? <Button size="sm" variant="outline" />}
+        >
+          <PlugGlassIcon className="size-5" aria-hidden="true" />
+          {t('external.connect.trigger')}
+        </DialogTrigger>
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('external.connect.title')}</DialogTitle>
           <DialogDescription>
             {t('external.connect.description')}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
 
         {step === 'source' ? (
           <div className="grid gap-2">
@@ -239,7 +249,7 @@ export function ConnectDatabaseDialog({
           />
         ) : null}
 
-        <DialogFooter>
+        <ModalFooter>
           {step !== 'source' ? (
             <Button
               type="button"
@@ -274,8 +284,8 @@ export function ConnectDatabaseDialog({
                 : t('external.connect.save')}
             </Button>
           ) : null}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

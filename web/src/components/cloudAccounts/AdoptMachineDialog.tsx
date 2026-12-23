@@ -3,14 +3,12 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import {
   providerPoolKeys,
   useAdoptMachines,
@@ -191,16 +189,16 @@ export function AdoptMachineDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={close}>
-      <DialogContent>
-        <DialogHeader>
+    <ModalShell open={open} onOpenChange={close} size="md" focusBody>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>
             {t('adopt.title', { count: machines.length })}
           </DialogTitle>
           <DialogDescription>
             {step === 1 ? t('adopt.stepHostKey') : t('adopt.stepProgress')}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {adopt.isError ? (
           <Alert variant="destructive">
             <AlertDescription>{adopt.error.message}</AlertDescription>
@@ -249,7 +247,7 @@ export function AdoptMachineDialog({
             {t('adopt.starting')}
           </p>
         )}
-        <DialogFooter>
+        <ModalFooter>
           {step === 2 && job && !settled ? (
             <Button
               variant="outline"
@@ -294,9 +292,9 @@ export function AdoptMachineDialog({
               {t('adopt.confirm')}
             </Button>
           ) : null}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
 

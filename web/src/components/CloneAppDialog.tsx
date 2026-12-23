@@ -6,14 +6,15 @@ import { z } from 'zod'
 import { useNavigate } from '@tanstack/react-router'
 import { CopyGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
@@ -163,24 +164,31 @@ export function CloneAppDialog({
   })
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      {control?.hideTrigger ? null : (
-        <DialogTrigger
-          render={<Button type="button" variant="outline" size="sm" />}
-        >
-          <CopyGlassIcon className="size-5" aria-hidden="true" />
-          Clone
-        </DialogTrigger>
-      )}
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="sm"
+      trigger={
+        control?.hideTrigger ? null : (
+          <DialogTrigger
+            render={<Button type="button" variant="outline" size="sm" />}
+          >
+            <CopyGlassIcon className="size-5" aria-hidden="true" />
+            Clone
+          </DialogTrigger>
+        )
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>Clone &ldquo;{name}&rdquo;</DialogTitle>
           <DialogDescription>
             Copies the app&apos;s configuration into a new app. Cloning never
             starts a deploy, so approvals and freeze windows apply when you
             first deploy the clone.
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <form
           onSubmit={(e) => {
             void onSubmit(e)
@@ -215,7 +223,7 @@ export function CloneAppDialog({
             </p>
           ) : null}
 
-          <DialogFooter>
+          <ModalFooter>
             <Button
               type="button"
               variant="outline"
@@ -228,9 +236,9 @@ export function CloneAppDialog({
             <Button type="submit" disabled={cloneApp.isPending}>
               {cloneApp.isPending ? 'Cloning...' : 'Clone app'}
             </Button>
-          </DialogFooter>
+          </ModalFooter>
         </form>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

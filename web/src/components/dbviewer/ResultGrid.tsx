@@ -8,13 +8,8 @@ import {
   ChevronUpGlassIcon,
   CopyGlassIcon,
 } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import { CodeBlock } from '@/components/ui/code-block'
 import { cn } from '@/lib/utils'
 import { inferColumnType } from '../../lib/sqlConsole/inferType'
@@ -240,31 +235,33 @@ export function ResultGrid({
         </div>
       </div>
 
-      <Dialog
+      <ModalShell
         open={expanded !== null}
         onOpenChange={(open) => {
           if (!open) {
             setExpanded(null)
           }
         }}
+        size="md"
+        focusBody
       >
-        <DialogContent className="sm:max-w-2xl">
-          <DialogHeader>
+        <div className="grid gap-4">
+          <ModalHeader>
             <DialogTitle>
               {t('viewer.grid.cellTitle', { column: expanded?.column ?? '' })}
             </DialogTitle>
             <DialogDescription>
               {t('viewer.grid.rowCount', { count: rows.length })}
             </DialogDescription>
-          </DialogHeader>
+          </ModalHeader>
           <CodeBlock
             code={expanded?.value ?? ''}
             wrap
             maxHeight="lg"
             wrapToggle={false}
           />
-        </DialogContent>
-      </Dialog>
+        </div>
+      </ModalShell>
     </>
   )
 }

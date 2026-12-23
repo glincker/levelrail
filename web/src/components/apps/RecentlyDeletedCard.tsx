@@ -1,12 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { DialogTitle } from '@/components/ui/dialog'
+import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/components/ui/toast'
@@ -152,11 +148,16 @@ export function RecentlyDeletedCard() {
             {t('recentlyDeleted.showAll', { count: data.length })}
           </Button>
         ) : null}
-        <Dialog open={showDialog} onOpenChange={setAllOpen}>
-          <DialogContent className="sm:max-w-2xl">
-            <DialogHeader>
+        <ModalShell
+          open={showDialog}
+          onOpenChange={setAllOpen}
+          size="md"
+          focusBody
+        >
+          <div className="grid gap-4">
+            <ModalHeader>
               <DialogTitle>{t('recentlyDeleted.title')}</DialogTitle>
-            </DialogHeader>
+            </ModalHeader>
             <ul
               aria-label={t('recentlyDeleted.tableLabel')}
               className="max-h-[60vh] divide-y divide-border overflow-y-auto"
@@ -164,8 +165,8 @@ export function RecentlyDeletedCard() {
               {data.map(renderRow)}
             </ul>
             {confirm}
-          </DialogContent>
-        </Dialog>
+          </div>
+        </ModalShell>
         {showDialog ? null : confirm}
       </CardContent>
     </Card>

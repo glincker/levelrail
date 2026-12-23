@@ -4,11 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { useUntypedNamespaceT } from '../../i18n/untypedNamespaceT'
 import { RecommendFirstShell } from '../schedule/RecommendFirstShell'
 import { CircleCheckGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
-import {
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { ModalHeader } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -245,10 +242,10 @@ export function DatabaseFlow({
       onSubmit={onSubmit}
       className="flex min-h-0 min-w-0 flex-1 flex-col gap-4"
     >
-      <DialogHeader>
+      <ModalHeader>
         <DialogTitle>{t('flow.title')}</DialogTitle>
         <DialogDescription>{t('flow.description')}</DialogDescription>
-      </DialogHeader>
+      </ModalHeader>
       <div className="-mx-(--glinr-dialog-pad) min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-(--glinr-dialog-pad)">
         <RecommendFirstShell
           bare

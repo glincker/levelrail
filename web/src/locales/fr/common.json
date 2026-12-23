@@ -760,6 +760,8 @@
       "fewer": "Afficher moins"
     },
     "notifications": {
+      "markAllRead": "Tout marquer comme lu",
+      "caughtUp": "Vous êtes à jour.",
       "title": "Notifications",
       "unread": "Notifications : {{count}} non lues",
       "allRead": "Notifications : tout est lu"

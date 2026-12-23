@@ -7,14 +7,15 @@ import {
   TrashGlassIcon,
 } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { toast } from '@/components/ui/toast'
@@ -59,7 +60,7 @@ export function DeleteExternalDatabaseDialog({ name }: { name: string }) {
     remove.error instanceof ApiError && remove.error.status === CONFLICT_STATUS
 
   return (
-    <Dialog
+    <ModalShell
       open={open}
       onOpenChange={(next) => {
         setOpen(next)
@@ -67,24 +68,28 @@ export function DeleteExternalDatabaseDialog({ name }: { name: string }) {
           remove.reset()
         }
       }}
+      size="sm"
+      trigger={
+        <DialogTrigger render={<Button variant="outline" size="sm" />}>
+          <TrashGlassIcon className="size-5" aria-hidden="true" />
+          {t('external.delete.trigger')}
+        </DialogTrigger>
+      }
+      focusBody
     >
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
-        <TrashGlassIcon className="size-5" aria-hidden="true" />
-        {t('external.delete.trigger')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('external.delete.title', { name })}</DialogTitle>
           <DialogDescription>
             {t('external.delete.description')}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {remove.isError ? (
           <p className="text-sm text-destructive" role="alert">
             {remove.error.message}
           </p>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -120,9 +125,9 @@ export function DeleteExternalDatabaseDialog({ name }: { name: string }) {
                 ? t('external.delete.confirmAnyway')
                 : t('external.delete.confirm')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
 

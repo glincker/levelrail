@@ -230,6 +230,7 @@ export function SandboxesPage() {
           icon={<FlaskConicalGlassIcon className="size-6" />}
           title={t('empty.title')}
           description={t('empty.description')}
+          action={canWrite ? <CreateSandboxDialog /> : null}
         />
       ) : (
         <ResponsiveTable

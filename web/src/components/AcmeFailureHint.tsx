@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { CircleAlertGlassIcon } from '@thesvg/ui-react'
 import { Summary } from '@/components/ui/summary'
 import type { AcmeFailure } from '../queries/domainCheck'
+import { BriefText } from '@/components/ui/brief-text'
 
 // Why a certificate is missing or stuck, in the CA's own words, with the
 // one concrete step that usually fixes it.
@@ -33,7 +34,10 @@ export function AcmeFailureHint({
           <code className="font-mono">{failure.error}</code>
         </details>
       )}
-      <p className="text-foreground">{t(`acme.action.${failure.action}`)}</p>
+      <BriefText
+        text={t(`acme.action.${failure.action}`)}
+        className="text-foreground"
+      />
     </div>
   )
 }

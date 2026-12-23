@@ -13,13 +13,11 @@ import {
   CollapsibleTrigger,
 } from '@/components/ui/collapsible'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import { ApiErrorAlert } from '../ApiErrorAlert'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -92,40 +90,45 @@ export function StarterTemplatesDialog({
     : ''
 
   return (
-    <Dialog>
-      {variant === 'row' ? (
-        <DialogTrigger
-          render={
-            <button
-              type="button"
-              className="flex w-full items-start gap-2.5 rounded-lg border border-border p-2 text-left transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+    <ModalShell
+      size="md"
+      trigger={
+        variant === 'row' ? (
+          <DialogTrigger
+            render={
+              <button
+                type="button"
+                className="flex w-full items-start gap-2.5 rounded-lg border border-border p-2 text-left transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+              />
+            }
+          >
+            <RocketGlassIcon
+              className="mt-0.5 size-6 shrink-0 text-muted-foreground"
+              aria-hidden="true"
             />
-          }
-        >
-          <RocketGlassIcon
-            className="mt-0.5 size-6 shrink-0 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <span className="min-w-0">
-            <span className="block text-sm font-medium text-foreground">
-              {t('starter.open')}
+            <span className="min-w-0">
+              <span className="block text-sm font-medium text-foreground">
+                {t('starter.open')}
+              </span>
+              <span className="block text-xs text-muted-foreground">
+                {t('starter.openHint')}
+              </span>
             </span>
-            <span className="block text-xs text-muted-foreground">
-              {t('starter.openHint')}
-            </span>
-          </span>
-        </DialogTrigger>
-      ) : (
-        <DialogTrigger render={<Button type="button" variant="outline" />}>
-          <RocketGlassIcon size="1.4em" aria-hidden="true" />
-          {t('starter.open')}
-        </DialogTrigger>
-      )}
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader>
+          </DialogTrigger>
+        ) : (
+          <DialogTrigger render={<Button type="button" variant="outline" />}>
+            <RocketGlassIcon size="1.4em" aria-hidden="true" />
+            {t('starter.open')}
+          </DialogTrigger>
+        )
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('starter.title')}</DialogTitle>
           <DialogDescription>{t('starter.description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
 
         {templates.isError ? (
           <ApiErrorAlert error={templates.error} />
@@ -245,7 +248,7 @@ export function StarterTemplatesDialog({
             </Collapsible>
           </div>
         ) : null}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

@@ -4,14 +4,12 @@ import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { StatusPill, type Tone } from '@/components/kit'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '../ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Button } from '../ui/button'
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert'
 import {
@@ -250,19 +248,21 @@ export function RollbackPlanDialog({
   const start = useStartRollback()
   const [confirming, setConfirming] = useState(false)
   return (
-    <Dialog
+    <ModalShell
       open={version !== null}
       onOpenChange={(open) => {
         if (!open) onClose()
       }}
+      size="md"
+      focusBody
     >
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>
             {t('plan.title', { version: version ?? '' })}
           </DialogTitle>
           <DialogDescription>{t('plan.description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {isPending ? (
           <p className="text-sm text-muted-foreground">{t('plan.loading')}</p>
         ) : isError ? (
@@ -284,7 +284,7 @@ export function RollbackPlanDialog({
         ) : (
           <PlanBody plan={data} />
         )}
-        <DialogFooter>
+        <ModalFooter>
           {data?.one_click && version ? (
             <Button
               type="button"
@@ -310,34 +310,34 @@ export function RollbackPlanDialog({
           <Button type="button" variant="outline" onClick={onClose}>
             {t('plan.close')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-      {version ? (
-        <ConfirmDialog
-          open={confirming}
-          onOpenChange={setConfirming}
-          title={t('plan.oneClick.confirmTitle', { version })}
-          description={t('plan.oneClick.confirmBody')}
-          confirmLabel={t('plan.oneClick.confirm')}
-          pendingLabel={t('plan.oneClick.pending')}
-          tone="destructive"
-          requireTyped={version}
-          pending={start.isPending}
-          error={start.isError ? start.error.message : null}
-          onConfirm={() => {
-            start.mutate(version, {
-              onSuccess: () => {
-                setConfirming(false)
-                toast.add({
-                  title: t('plan.oneClick.started', { version }),
-                  type: 'success',
-                })
-                onClose()
-              },
-            })
-          }}
-        />
-      ) : null}
-    </Dialog>
+        </ModalFooter>
+        {version ? (
+          <ConfirmDialog
+            open={confirming}
+            onOpenChange={setConfirming}
+            title={t('plan.oneClick.confirmTitle', { version })}
+            description={t('plan.oneClick.confirmBody')}
+            confirmLabel={t('plan.oneClick.confirm')}
+            pendingLabel={t('plan.oneClick.pending')}
+            tone="destructive"
+            requireTyped={version}
+            pending={start.isPending}
+            error={start.isError ? start.error.message : null}
+            onConfirm={() => {
+              start.mutate(version, {
+                onSuccess: () => {
+                  setConfirming(false)
+                  toast.add({
+                    title: t('plan.oneClick.started', { version }),
+                    type: 'success',
+                  })
+                  onClose()
+                },
+              })
+            }}
+          />
+        ) : null}
+      </div>
+    </ModalShell>
   )
 }

@@ -5,14 +5,12 @@ import {
   RotateCcwGlassIcon,
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -98,9 +96,9 @@ export function RollbackWithDataDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
+    <ModalShell open={open} onOpenChange={handleOpenChange} size="md" focusBody>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle className="flex items-center gap-1.5">
             <DatabaseGlassIcon className="size-5" aria-hidden="true" />
             {t('rollbackWithData.title')}
@@ -108,7 +106,7 @@ export function RollbackWithDataDialog({
           <DialogDescription>
             {t('rollbackWithData.description')}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {usable.length > 0 ? (
           <ul
             aria-label={t('rollbackWithData.snapshotsLabel')}
@@ -205,7 +203,7 @@ export function RollbackWithDataDialog({
             <AlertDescription>{rollback.error.message}</AlertDescription>
           </Alert>
         ) : null}
-        <DialogFooter className="flex-wrap">
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -239,8 +237,8 @@ export function RollbackWithDataDialog({
               ? t('rollbackWithData.working')
               : t('rollbackWithData.confirm')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

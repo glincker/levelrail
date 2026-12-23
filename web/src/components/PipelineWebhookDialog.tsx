@@ -10,13 +10,11 @@ import {
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
@@ -247,20 +245,27 @@ export function PipelineWebhookDialog({
   const { t } = useTranslation('pipelines')
   const [open, setOpen] = useState(false)
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
-        <WebhookGlassIcon size="1.4em" aria-hidden="true" />
-        {t('webhook.button')}
-      </DialogTrigger>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={setOpen}
+      size="md"
+      trigger={
+        <DialogTrigger render={<Button variant="outline" size="sm" />}>
+          <WebhookGlassIcon size="1.4em" aria-hidden="true" />
+          {t('webhook.button')}
+        </DialogTrigger>
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>
             {t('webhook.title', { name: pipeline.name })}
           </DialogTitle>
           <DialogDescription>{t('webhook.description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {open ? <WebhookBody appName={appName} pipeline={pipeline} /> : null}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

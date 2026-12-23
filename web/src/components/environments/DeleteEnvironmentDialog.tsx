@@ -1,14 +1,15 @@
 import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -63,15 +64,20 @@ export function DeleteEnvironmentDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={trigger} />
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={setOpen}
+      size="sm"
+      trigger={<DialogTrigger render={trigger} />}
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>
             {t('delete.title', { name: environment.name })}
           </DialogTitle>
           <DialogDescription>{t('delete.description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {inUse ? (
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">
@@ -113,7 +119,7 @@ export function DeleteEnvironmentDialog({
             )}
           </div>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -131,8 +137,8 @@ export function DeleteEnvironmentDialog({
           >
             {remove.isPending ? t('delete.deleting') : t('delete.confirm')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

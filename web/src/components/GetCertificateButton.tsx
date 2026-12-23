@@ -11,14 +11,12 @@ import {
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -147,11 +145,11 @@ function Progress({
             </AlertDescription>
           </Alert>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button type="button" onClick={onClose}>
             {t('domainCert.progress.close')}
           </Button>
-        </DialogFooter>
+        </ModalFooter>
       </div>
     )
   }
@@ -178,14 +176,14 @@ function Progress({
             ) : null}
           </AlertDescription>
         </Alert>
-        <DialogFooter>
+        <ModalFooter>
           <Button type="button" variant="outline" onClick={onClose}>
             {t('domainCert.progress.close')}
           </Button>
           <Button type="button" onClick={onRetry}>
             {t('domainCert.progress.tryAgain')}
           </Button>
-        </DialogFooter>
+        </ModalFooter>
       </div>
     )
   }
@@ -315,7 +313,7 @@ function Review({
           {t('domainCert.requestFailed')} {get.error.message}
         </p>
       ) : null}
-      <DialogFooter>
+      <ModalFooter>
         <Button
           type="button"
           variant="outline"
@@ -330,7 +328,7 @@ function Review({
         <Button type="button" onClick={submit} disabled={!canSubmit}>
           {get.isPending ? t('domainCert.requesting') : t('domainCert.submit')}
         </Button>
-      </DialogFooter>
+      </ModalFooter>
     </div>
   )
 }
@@ -387,19 +385,19 @@ export function GetCertificateButton({
           {t('domainCert.action')}
         </Button>
       )}
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
-          <DialogHeader>
+      <ModalShell open={open} onOpenChange={setOpen} size="md" focusBody>
+        <div className="grid gap-4">
+          <ModalHeader>
             <DialogTitle>{t('domainCert.title', { domain })}</DialogTitle>
             <DialogDescription className="sr-only">
               {t('domainCert.intro', { domain })}
             </DialogDescription>
-          </DialogHeader>
+          </ModalHeader>
           {open ? (
             <Flow domain={domain} onClose={() => setOpen(false)} />
           ) : null}
-        </DialogContent>
-      </Dialog>
+        </div>
+      </ModalShell>
     </>
   )
 }

@@ -2,14 +2,12 @@ import { useState } from 'react'
 import { type UntypedT, useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -93,14 +91,19 @@ export function CanvasReviewDialog(props: CanvasReviewDialogProps) {
     (serverPending || resolved.steps.length > 0 || removals.length > 0)
 
   return (
-    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={(next) => !next && onClose()}
+      size="md"
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('review.title')}</DialogTitle>
           <DialogDescription>
             {outcome ? t('review.descriptionApplied') : t('review.description')}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
 
         {planning ? (
           <div role="status" aria-live="polite" className="space-y-2">
@@ -331,7 +334,7 @@ export function CanvasReviewDialog(props: CanvasReviewDialogProps) {
           </section>
         ) : null}
 
-        <DialogFooter>
+        <ModalFooter>
           {outcome?.ok ? (
             <Button type="button" onClick={onClose}>
               {t('review.applied.done')}
@@ -348,9 +351,9 @@ export function CanvasReviewDialog(props: CanvasReviewDialogProps) {
               )}
             </>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
 

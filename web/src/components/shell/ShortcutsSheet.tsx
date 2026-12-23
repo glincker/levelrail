@@ -1,10 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { DialogTitle } from '@/components/ui/dialog'
+import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import { Kbd } from '@/components/kit'
 import { useExperimentalFeatures } from '@/hooks/useExperimental'
 import { isFeatureLocked } from '@/lib/experimental'
@@ -85,11 +81,11 @@ export function ShortcutsSheet({ open, onOpenChange }: ShortcutsSheetProps) {
   }))
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader>
+    <ModalShell open={open} onOpenChange={onOpenChange} size="md" focusBody>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('keyboardShortcuts')}</DialogTitle>
-        </DialogHeader>
+        </ModalHeader>
         <div className="flex flex-col gap-4">
           <Group title={t('shortcutsSheet.groups.global')} rows={globalRows} />
           <Group title={t('shortcutsSheet.groups.goTo')} rows={goRows} />
@@ -100,8 +96,8 @@ export function ShortcutsSheet({ open, onOpenChange }: ShortcutsSheetProps) {
             rows={deployRows}
           />
         </div>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }
 

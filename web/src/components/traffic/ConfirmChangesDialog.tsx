@@ -7,14 +7,12 @@ import {
   type UiIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
@@ -70,91 +68,91 @@ export function ConfirmChangesDialog({
   }
 
   return (
-    <Dialog
+    <ModalShell
       open={open}
       onOpenChange={(next) => {
         if (!next) setTyped('')
         onOpenChange(next)
       }}
+      size="sm"
+      initialFocus={cancelRef}
     >
-      <DialogContent initialFocus={cancelRef} className="sm:max-w-md">
-        <form onSubmit={submit} className="grid gap-4">
-          <DialogHeader>
-            <DialogTitle>{title}</DialogTitle>
-            {description ? (
-              <DialogDescription>{description}</DialogDescription>
-            ) : null}
-          </DialogHeader>
-          <div className="space-y-2">
-            <p className="text-sm font-medium">{t('confirm.intro')}</p>
-            <ul className="space-y-1.5">
-              {changes.map((change) => {
-                const KindIcon = KIND_ICON[change.kind]
-                return (
-                  <li
-                    key={`${change.kind}:${change.object}`}
-                    className="flex items-start gap-2 text-sm"
-                  >
-                    <KindIcon
-                      aria-hidden="true"
-                      className={
-                        change.kind === 'delete'
-                          ? 'mt-0.5 size-5 shrink-0 text-destructive'
-                          : 'mt-0.5 size-5 shrink-0 text-muted-foreground'
-                      }
-                    />
-                    <span className="min-w-0">
-                      <span className="sr-only">
-                        {t(`confirm.kind.${change.kind}`)}
-                        {': '}
-                      </span>
-                      <span className="font-mono text-[13px] break-all">
-                        {change.object}
-                      </span>
-                      {change.detail ? (
-                        <span className="block text-xs text-muted-foreground">
-                          {change.detail}
-                        </span>
-                      ) : null}
+      <form onSubmit={submit} className="grid gap-4">
+        <ModalHeader>
+          <DialogTitle>{title}</DialogTitle>
+          {description ? (
+            <DialogDescription>{description}</DialogDescription>
+          ) : null}
+        </ModalHeader>
+        <div className="space-y-2">
+          <p className="text-sm font-medium">{t('confirm.intro')}</p>
+          <ul className="space-y-1.5">
+            {changes.map((change) => {
+              const KindIcon = KIND_ICON[change.kind]
+              return (
+                <li
+                  key={`${change.kind}:${change.object}`}
+                  className="flex items-start gap-2 text-sm"
+                >
+                  <KindIcon
+                    aria-hidden="true"
+                    className={
+                      change.kind === 'delete'
+                        ? 'mt-0.5 size-5 shrink-0 text-destructive'
+                        : 'mt-0.5 size-5 shrink-0 text-muted-foreground'
+                    }
+                  />
+                  <span className="min-w-0">
+                    <span className="sr-only">
+                      {t(`confirm.kind.${change.kind}`)}
+                      {': '}
                     </span>
-                  </li>
-                )
-              })}
-            </ul>
+                    <span className="font-mono text-[13px] break-all">
+                      {change.object}
+                    </span>
+                    {change.detail ? (
+                      <span className="block text-xs text-muted-foreground">
+                        {change.detail}
+                      </span>
+                    ) : null}
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+        {typedName === undefined ? null : (
+          <div className="space-y-1.5">
+            <Label htmlFor="confirm-typed-name">
+              {t('confirm.typeToConfirm', { name: typedName })}
+            </Label>
+            <Input
+              id="confirm-typed-name"
+              value={typed}
+              autoComplete="off"
+              spellCheck={false}
+              onChange={(e) => setTyped(e.target.value)}
+            />
           </div>
-          {typedName === undefined ? null : (
-            <div className="space-y-1.5">
-              <Label htmlFor="confirm-typed-name">
-                {t('confirm.typeToConfirm', { name: typedName })}
-              </Label>
-              <Input
-                id="confirm-typed-name"
-                value={typed}
-                autoComplete="off"
-                spellCheck={false}
-                onChange={(e) => setTyped(e.target.value)}
-              />
-            </div>
-          )}
-          <DialogFooter>
-            <Button
-              ref={cancelRef}
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-            >
-              {t('confirm.cancel')}
-            </Button>
-            <Button
-              type="submit"
-              variant={destructive ? 'destructive' : 'default'}
-              disabled={!canConfirm}
-            >
-              {confirmLabel}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+        )}
+        <ModalFooter>
+          <Button
+            ref={cancelRef}
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+          >
+            {t('confirm.cancel')}
+          </Button>
+          <Button
+            type="submit"
+            variant={destructive ? 'destructive' : 'default'}
+            disabled={!canConfirm}
+          >
+            {confirmLabel}
+          </Button>
+        </ModalFooter>
+      </form>
+    </ModalShell>
   )
 }

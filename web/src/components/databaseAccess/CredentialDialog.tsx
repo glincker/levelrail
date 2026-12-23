@@ -3,14 +3,12 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckGlassIcon, CopyGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import type { DatabaseCredential } from '../../types/databaseAccess'
 import { formatDateTime } from '@/lib/formatDate'
 
@@ -60,21 +58,23 @@ export function CredentialDialog({
 }) {
   const { t } = useTranslation('databaseAccess')
   return (
-    <Dialog
+    <ModalShell
       open={credential !== null}
       onOpenChange={(open) => {
         if (!open) onClose()
       }}
+      size="md"
+      focusBody
     >
-      <DialogContent>
+      <div className="grid gap-4">
         {credential ? (
           <>
-            <DialogHeader>
+            <ModalHeader>
               <DialogTitle>{t('credential.title')}</DialogTitle>
               <DialogDescription>
                 {t('credential.description')}
               </DialogDescription>
-            </DialogHeader>
+            </ModalHeader>
             <div className="space-y-3">
               <CopyField
                 label={t('credential.username')}
@@ -112,12 +112,12 @@ export function CredentialDialog({
                 </p>
               ) : null}
             </div>
-            <DialogFooter>
+            <ModalFooter>
               <Button onClick={onClose}>{t('credential.done')}</Button>
-            </DialogFooter>
+            </ModalFooter>
           </>
         ) : null}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

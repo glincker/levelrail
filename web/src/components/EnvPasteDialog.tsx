@@ -10,14 +10,15 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 
@@ -144,21 +145,25 @@ export function EnvPasteDialog({
   }
 
   return (
-    <Dialog
+    <ModalShell
       open={open}
       onOpenChange={(next) => {
         setOpen(next)
         if (!next) reset()
       }}
+      size="md"
+      trigger={
+        <DialogTrigger
+          render={<Button type="button" variant="outline" size="sm" />}
+        >
+          <ClipboardListGlassIcon size="1.4em" />
+          Paste .env
+        </DialogTrigger>
+      }
+      focusBody
     >
-      <DialogTrigger
-        render={<Button type="button" variant="outline" size="sm" />}
-      >
-        <ClipboardListGlassIcon size="1.4em" />
-        Paste .env
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>Paste .env</DialogTitle>
           <DialogDescription>
             Paste raw .env-format text or load a .env file. Comments, an export
@@ -166,7 +171,7 @@ export function EnvPasteDialog({
             Review the preview, then Import to stage the rows. Click Save
             variables afterward to apply them.
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <div
           data-testid="env-file-dropzone"
           className={cn(
@@ -257,7 +262,7 @@ export function EnvPasteDialog({
             ) : null}
           </div>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -279,8 +284,8 @@ export function EnvPasteDialog({
           >
             Import
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

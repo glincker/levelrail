@@ -16,14 +16,12 @@ import {
 } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -285,9 +283,14 @@ export function InfrastructurePage() {
         </TabsContent>
       </Tabs>
 
-      <Dialog open={confirming} onOpenChange={setConfirming}>
-        <DialogContent>
-          <DialogHeader>
+      <ModalShell
+        open={confirming}
+        onOpenChange={setConfirming}
+        size="md"
+        focusBody
+      >
+        <div className="grid gap-4">
+          <ModalHeader>
             <DialogTitle>{t('iacPage.confirmTitle')}</DialogTitle>
             <DialogDescription>
               {reviewed
@@ -299,20 +302,20 @@ export function InfrastructurePage() {
                 : ''}{' '}
               {t('iacPage.confirmNote')}
             </DialogDescription>
-          </DialogHeader>
+          </ModalHeader>
           {reviewed && reviewed.summary.delete > 0 ? (
             <p className="text-sm text-tone-danger">
               {t('iacPage.confirmDeletes', { count: reviewed.summary.delete })}
             </p>
           ) : null}
-          <DialogFooter>
+          <ModalFooter>
             <Button variant="outline" onClick={() => setConfirming(false)}>
               {t('iacPage.cancel')}
             </Button>
             <Button onClick={handleApply}>{t('iacPage.apply')}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ModalFooter>
+        </div>
+      </ModalShell>
     </div>
   )
 }

@@ -7,14 +7,15 @@ import {
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -126,13 +127,20 @@ export function AttachIntegrationDialog({
   )
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button type="button" size="sm" />}>
-        <PlugGlassIcon className="size-5" aria-hidden="true" />
-        Attach integration
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="md"
+      trigger={
+        <DialogTrigger render={<Button type="button" size="sm" />}>
+          <PlugGlassIcon className="size-5" aria-hidden="true" />
+          Attach integration
+        </DialogTrigger>
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>
             {selected ? selected.name : 'Attach an integration'}
           </DialogTitle>
@@ -141,7 +149,7 @@ export function AttachIntegrationDialog({
               ? 'Fill in the field(s) this integration needs. Values are stored encrypted and never shown again.'
               : 'Env var injection only in this version, no deep webhook or API wiring.'}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
 
         {selected ? (
           <div className="space-y-4">
@@ -205,7 +213,7 @@ export function AttachIntegrationDialog({
               </Alert>
             ) : null}
 
-            <DialogFooter>
+            <ModalFooter>
               <Button
                 type="button"
                 disabled={attach.isPending}
@@ -213,7 +221,7 @@ export function AttachIntegrationDialog({
               >
                 {attach.isPending ? 'Attaching...' : 'Attach'}
               </Button>
-            </DialogFooter>
+            </ModalFooter>
           </div>
         ) : (
           <div className="space-y-4">
@@ -278,7 +286,7 @@ export function AttachIntegrationDialog({
             ) : null}
           </div>
         )}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

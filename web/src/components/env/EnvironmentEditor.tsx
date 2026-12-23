@@ -501,6 +501,17 @@ export function EnvironmentEditor({
                 icon={<ListGlassIcon size="1.4em" />}
                 title={t('empty.title')}
                 description={t('empty.description')}
+                action={
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => {
+                      setAdding({})
+                    }}
+                  >
+                    {t('toolbar.add')}
+                  </Button>
+                }
               />
             ) : (
               <EnvRowList

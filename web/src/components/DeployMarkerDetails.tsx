@@ -1,13 +1,8 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import type { DeployAttempt } from '../types/deployAttempt'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from './ui/dialog'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import { buttonVariants } from './ui/button'
 import { formatAttemptDuration } from '../lib/observabilityFormat'
 import { formatDateTime } from '@/lib/formatDate'
@@ -37,18 +32,20 @@ export function DeployMarkerDetails({
   const { t } = useTranslation('observability')
   const duration = attempt ? formatAttemptDuration(attempt) : null
   return (
-    <Dialog
+    <ModalShell
       open={attempt !== null}
       onOpenChange={(open) => {
         if (!open) {
           onClose()
         }
       }}
+      size="md"
+      focusBody
     >
-      <DialogContent>
+      <div className="grid gap-4">
         {attempt ? (
           <>
-            <DialogHeader>
+            <ModalHeader>
               <DialogTitle>
                 {t('deployDetails.title', {
                   status: t(`deployStatus.${attempt.status}`),
@@ -57,7 +54,7 @@ export function DeployMarkerDetails({
               <DialogDescription>
                 {formatDateTime(new Date(attempt.started_at))}
               </DialogDescription>
-            </DialogHeader>
+            </ModalHeader>
             <dl className="divide-y divide-border">
               <Row label={t('deployDetails.image')}>{attempt.image}</Row>
               {attempt.commit_sha ? (
@@ -84,7 +81,7 @@ export function DeployMarkerDetails({
             </Link>
           </>
         ) : null}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

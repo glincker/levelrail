@@ -577,6 +577,8 @@
       "fewer": "Mostrar menos"
     },
     "notifications": {
+      "markAllRead": "Marcar todo como leído",
+      "caughtUp": "Estás al día.",
       "title": "Notificaciones",
       "unread": "Notificaciones: {{count}} sin leer",
       "allRead": "Notificaciones: todas leídas"

@@ -13,14 +13,12 @@ import {
   TerminalGlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -158,17 +156,22 @@ export function AppRowActions({ app }: { app: AppListEntry }) {
           onClose={() => setPublishOpen(false)}
         />
       ) : null}
-      <Dialog open={confirmStop} onOpenChange={setConfirmStop}>
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader>
+      <ModalShell
+        open={confirmStop}
+        onOpenChange={setConfirmStop}
+        size="sm"
+        focusBody
+      >
+        <div className="grid gap-4">
+          <ModalHeader>
             <DialogTitle>
               {t('rowActions.stopTitle', { name: app.name })}
             </DialogTitle>
             <DialogDescription>
               {t('rowActions.stopDescription')}
             </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
+          </ModalHeader>
+          <ModalFooter>
             <Button variant="outline" onClick={() => setConfirmStop(false)}>
               {t('rowActions.cancel')}
             </Button>
@@ -185,9 +188,9 @@ export function AppRowActions({ app }: { app: AppListEntry }) {
             >
               {t('rowActions.stopApp')}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ModalFooter>
+        </div>
+      </ModalShell>
     </>
   )
 }

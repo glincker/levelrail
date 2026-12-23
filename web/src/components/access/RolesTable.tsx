@@ -25,6 +25,11 @@ export function RolesTable({
         icon={<IdCardLanyardGlassIcon className="size-6" />}
         title={t('roles.empty.title')}
         description={t('roles.empty.description')}
+        action={
+          canManage ? (
+            <RoleFormDialog trigger={<Button>{t('roles.create')}</Button>} />
+          ) : null
+        }
       />
     )
   }

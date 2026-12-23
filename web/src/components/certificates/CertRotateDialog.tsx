@@ -11,14 +11,12 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Label } from '@/components/ui/label'
 import {
   rotateJobQueryOptions,
@@ -278,17 +276,19 @@ export function CertRotateDialog({
   })
 
   return (
-    <Dialog
+    <ModalShell
       open={selection !== null}
       onOpenChange={(next) => {
         if (!next) close()
       }}
+      size="lg"
+      focusBody
     >
-      <DialogContent size="rich">
-        <DialogHeader>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('title')}</DialogTitle>
           <DialogDescription>{t('description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {jobId ? (
           <Progress jobId={jobId} />
         ) : plan.isPending ? (
@@ -388,7 +388,7 @@ export function CertRotateDialog({
             ) : null}
           </div>
         )}
-        <DialogFooter>
+        <ModalFooter>
           <Button variant="outline" onClick={close}>
             {t('close')}
           </Button>
@@ -407,9 +407,9 @@ export function CertRotateDialog({
                 : t('start', { count: items.length })}
             </Button>
           ) : null}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
 

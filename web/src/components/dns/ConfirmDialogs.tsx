@@ -3,14 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from '@/components/ui/toast'
@@ -59,16 +57,21 @@ export function DeleteZoneDialog({
   }
 
   return (
-    <Dialog open onOpenChange={(o) => (o ? undefined : onClose())}>
-      <DialogContent>
-        <DialogHeader>
+    <ModalShell
+      open
+      onOpenChange={(o) => (o ? undefined : onClose())}
+      size="md"
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('zone.deleteTitle', { zone: zoneName })}</DialogTitle>
           <DialogDescription>
             {needsForce
               ? t('zone.deleteHasRecords', { count: recordCount })
               : t('zone.deleteLead')}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <div className="space-y-3">
           <div className="space-y-1.5">
             <Label htmlFor="dns-zone-confirm">
@@ -92,7 +95,7 @@ export function DeleteZoneDialog({
             </div>
           ) : null}
         </div>
-        <DialogFooter>
+        <ModalFooter>
           <Button variant="outline" onClick={onClose}>
             {t('common.cancel')}
           </Button>
@@ -105,9 +108,9 @@ export function DeleteZoneDialog({
           >
             {t('zone.delete')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
 
@@ -123,17 +126,22 @@ export function DeleteRecordDialog({
   const { t } = useTranslation('dns')
   const del = useDeleteDnsRecord(zone)
   return (
-    <Dialog open onOpenChange={(o) => (o ? undefined : onClose())}>
-      <DialogContent>
-        <DialogHeader>
+    <ModalShell
+      open
+      onOpenChange={(o) => (o ? undefined : onClose())}
+      size="md"
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>
             {t('records.deleteTitle', { name: record.name, type: record.type })}
           </DialogTitle>
           <DialogDescription>
             {t('records.deleteLead', { count: record.values.length })}
           </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
+        </ModalHeader>
+        <ModalFooter>
           <Button variant="outline" onClick={onClose}>
             {t('common.cancel')}
           </Button>
@@ -161,8 +169,8 @@ export function DeleteRecordDialog({
           >
             {t('records.confirmDelete')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

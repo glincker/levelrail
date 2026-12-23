@@ -6,14 +6,15 @@ import {
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
@@ -145,22 +146,29 @@ export function MoveToNodeDialog({
   ]
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger
-        render={<Button type="button" variant="outline" size="sm" />}
-      >
-        <ArrowLeftRightGlassIcon className="size-5" aria-hidden="true" />
-        {t('move.trigger')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="sm"
+      trigger={
+        <DialogTrigger
+          render={<Button type="button" variant="outline" size="sm" />}
+        >
+          <ArrowLeftRightGlassIcon className="size-5" aria-hidden="true" />
+          {t('move.trigger')}
+        </DialogTrigger>
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('move.title', { name })}</DialogTitle>
           <DialogDescription>
             {kind === 'app'
               ? t('move.descriptionApp')
               : t('move.descriptionDatabase')}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
 
         {moveId === null ? (
           <>
@@ -305,7 +313,7 @@ export function MoveToNodeDialog({
           </Alert>
         ) : null}
 
-        <DialogFooter>
+        <ModalFooter>
           {status === 'succeeded' || failed ? (
             <Button type="button" onClick={() => handleOpenChange(false)}>
               {status === 'succeeded' ? t('move.done') : t('move.close')}
@@ -332,8 +340,8 @@ export function MoveToNodeDialog({
               ) : null}
             </>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

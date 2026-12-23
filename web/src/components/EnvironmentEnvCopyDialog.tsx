@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useUntypedNamespaceT } from '@/i18n/untypedNamespaceT'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -89,16 +87,16 @@ export function EnvironmentEnvCopyDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
+    <ModalShell open={open} onOpenChange={onOpenChange} size="md" focusBody>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>
             {t('compare.copyDialog.title', { from: fromName, to: toName })}
           </DialogTitle>
           <DialogDescription>
             {t('compare.copyDialog.description')}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
 
         {done ? (
           <p role="status" className="text-sm">
@@ -151,7 +149,7 @@ export function EnvironmentEnvCopyDialog({
           </div>
         )}
 
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -172,9 +170,9 @@ export function EnvironmentEnvCopyDialog({
               {t('compare.copyDialog.apply', { count: applicable.length })}
             </Button>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
 

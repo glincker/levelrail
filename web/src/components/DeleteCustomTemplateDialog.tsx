@@ -2,14 +2,15 @@ import { useState } from 'react'
 import type { DialogControl } from './dialogControl'
 import { TrashGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
@@ -45,23 +46,30 @@ export function DeleteCustomTemplateDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      {control?.hideTrigger ? null : (
-        <DialogTrigger
-          render={
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              aria-label={`Delete template "${name}"`}
-            />
-          }
-        >
-          <TrashGlassIcon className="size-5" aria-hidden="true" />
-        </DialogTrigger>
-      )}
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="sm"
+      trigger={
+        control?.hideTrigger ? null : (
+          <DialogTrigger
+            render={
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label={`Delete template "${name}"`}
+              />
+            }
+          >
+            <TrashGlassIcon className="size-5" aria-hidden="true" />
+          </DialogTrigger>
+        )
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle className="flex items-center gap-1.5 text-destructive">
             <TriangleAlertGlassIcon
               className="size-6 text-tone-warning"
@@ -74,7 +82,7 @@ export function DeleteCustomTemplateDialog({
             and any apps already deployed from it, are unaffected. This cannot
             be undone.
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {deleteTemplate.isError ? (
           <Alert variant="destructive">
             <TriangleAlertGlassIcon
@@ -84,7 +92,7 @@ export function DeleteCustomTemplateDialog({
             <AlertDescription>{deleteTemplate.error.message}</AlertDescription>
           </Alert>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -112,8 +120,8 @@ export function DeleteCustomTemplateDialog({
           >
             {deleteTemplate.isPending ? 'Deleting...' : 'Delete'}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

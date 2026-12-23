@@ -3,12 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
-import {
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { ModalHeader } from '@/components/ui/modal-shell'
 import { useConnectGitHubAppManually } from '../queries/githubApp'
 import {
   FormDialogFooter,
@@ -97,159 +93,157 @@ export function ManualConnectDialog({
       onOpenChange={onOpenChange}
       onReset={resetForm}
     >
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{t('githubManualDialog.title')}</DialogTitle>
-          <DialogDescription>
-            {t('githubManualDialog.descPrefix')}{' '}
-            <a
-              href="https://github.com/settings/apps/new"
-              target="_blank"
-              rel="noreferrer"
-              className="underline"
-            >
-              github.com/settings/apps/new
-            </a>{' '}
-            {t('githubManualDialog.descSuffix')}
-          </DialogDescription>
-        </DialogHeader>
-        <div className="max-h-[60vh] space-y-4 overflow-y-auto pr-1">
+      <ModalHeader>
+        <DialogTitle>{t('githubManualDialog.title')}</DialogTitle>
+        <DialogDescription>
+          {t('githubManualDialog.descPrefix')}{' '}
+          <a
+            href="https://github.com/settings/apps/new"
+            target="_blank"
+            rel="noreferrer"
+            className="underline"
+          >
+            github.com/settings/apps/new
+          </a>{' '}
+          {t('githubManualDialog.descSuffix')}
+        </DialogDescription>
+      </ModalHeader>
+      <div className="max-h-[60vh] space-y-4 overflow-y-auto pr-1">
+        <Field>
+          <FieldLabel htmlFor="gh-instance-url">
+            {t('githubManualDialog.instanceLabel')}
+          </FieldLabel>
+          <Input
+            id="gh-instance-url"
+            className="font-mono"
+            autoComplete="off"
+            spellCheck={false}
+            value={instanceURL}
+            onChange={(e) => {
+              setInstanceURL(e.target.value)
+            }}
+            placeholder="https://github.com"
+          />
+          <FieldDescription>
+            {t('githubManualDialog.instanceHint')}
+          </FieldDescription>
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="gh-app-id">
+            {t('githubManualDialog.appId')}
+          </FieldLabel>
+          <Input
+            id="gh-app-id"
+            type="number"
+            inputMode="numeric"
+            value={appID}
+            onChange={(e) => {
+              setAppID(e.target.value)
+            }}
+            placeholder="123456"
+          />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="gh-client-id">
+            {t('githubManualDialog.clientId')}
+          </FieldLabel>
+          <Input
+            id="gh-client-id"
+            value={clientID}
+            onChange={(e) => {
+              setClientID(e.target.value)
+            }}
+            placeholder="Iv1.abc123def456"
+          />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="gh-client-secret">
+            {t('githubManualDialog.clientSecret')}
+          </FieldLabel>
+          <Input
+            id="gh-client-secret"
+            type="password"
+            value={clientSecret}
+            onChange={(e) => {
+              setClientSecret(e.target.value)
+            }}
+          />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="gh-webhook-secret">
+            {t('githubManualDialog.webhookSecret')}
+          </FieldLabel>
+          <Input
+            id="gh-webhook-secret"
+            type="password"
+            value={webhookSecret}
+            onChange={(e) => {
+              setWebhookSecret(e.target.value)
+            }}
+          />
+          <FieldDescription>
+            {t('githubManualDialog.webhookHint')}
+          </FieldDescription>
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="gh-private-key">
+            {t('githubManualDialog.privateKey')}
+          </FieldLabel>
+          <Textarea
+            id="gh-private-key"
+            value={privateKey}
+            onChange={(e) => {
+              setPrivateKey(e.target.value)
+            }}
+            placeholder="-----BEGIN RSA PRIVATE KEY-----"
+            rows={6}
+            className="font-mono text-xs"
+          />
+          <FieldDescription>
+            {t('githubManualDialog.privateKeyHint')}
+          </FieldDescription>
+        </Field>
+        <div className="grid grid-cols-2 gap-4">
           <Field>
-            <FieldLabel htmlFor="gh-instance-url">
-              {t('githubManualDialog.instanceLabel')}
+            <FieldLabel htmlFor="gh-installation-id">
+              {t('githubManualDialog.installationId')}
             </FieldLabel>
             <Input
-              id="gh-instance-url"
-              className="font-mono"
-              autoComplete="off"
-              spellCheck={false}
-              value={instanceURL}
-              onChange={(e) => {
-                setInstanceURL(e.target.value)
-              }}
-              placeholder="https://github.com"
-            />
-            <FieldDescription>
-              {t('githubManualDialog.instanceHint')}
-            </FieldDescription>
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="gh-app-id">
-              {t('githubManualDialog.appId')}
-            </FieldLabel>
-            <Input
-              id="gh-app-id"
+              id="gh-installation-id"
               type="number"
               inputMode="numeric"
-              value={appID}
+              value={installationID}
               onChange={(e) => {
-                setAppID(e.target.value)
+                setInstallationID(e.target.value)
               }}
-              placeholder="123456"
             />
           </Field>
           <Field>
-            <FieldLabel htmlFor="gh-client-id">
-              {t('githubManualDialog.clientId')}
+            <FieldLabel htmlFor="gh-account-login">
+              {t('githubManualDialog.accountLogin')}
             </FieldLabel>
             <Input
-              id="gh-client-id"
-              value={clientID}
+              id="gh-account-login"
+              value={accountLogin}
               onChange={(e) => {
-                setClientID(e.target.value)
+                setAccountLogin(e.target.value)
               }}
-              placeholder="Iv1.abc123def456"
+              placeholder="octocat"
             />
           </Field>
-          <Field>
-            <FieldLabel htmlFor="gh-client-secret">
-              {t('githubManualDialog.clientSecret')}
-            </FieldLabel>
-            <Input
-              id="gh-client-secret"
-              type="password"
-              value={clientSecret}
-              onChange={(e) => {
-                setClientSecret(e.target.value)
-              }}
-            />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="gh-webhook-secret">
-              {t('githubManualDialog.webhookSecret')}
-            </FieldLabel>
-            <Input
-              id="gh-webhook-secret"
-              type="password"
-              value={webhookSecret}
-              onChange={(e) => {
-                setWebhookSecret(e.target.value)
-              }}
-            />
-            <FieldDescription>
-              {t('githubManualDialog.webhookHint')}
-            </FieldDescription>
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="gh-private-key">
-              {t('githubManualDialog.privateKey')}
-            </FieldLabel>
-            <Textarea
-              id="gh-private-key"
-              value={privateKey}
-              onChange={(e) => {
-                setPrivateKey(e.target.value)
-              }}
-              placeholder="-----BEGIN RSA PRIVATE KEY-----"
-              rows={6}
-              className="font-mono text-xs"
-            />
-            <FieldDescription>
-              {t('githubManualDialog.privateKeyHint')}
-            </FieldDescription>
-          </Field>
-          <div className="grid grid-cols-2 gap-4">
-            <Field>
-              <FieldLabel htmlFor="gh-installation-id">
-                {t('githubManualDialog.installationId')}
-              </FieldLabel>
-              <Input
-                id="gh-installation-id"
-                type="number"
-                inputMode="numeric"
-                value={installationID}
-                onChange={(e) => {
-                  setInstallationID(e.target.value)
-                }}
-              />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="gh-account-login">
-                {t('githubManualDialog.accountLogin')}
-              </FieldLabel>
-              <Input
-                id="gh-account-login"
-                value={accountLogin}
-                onChange={(e) => {
-                  setAccountLogin(e.target.value)
-                }}
-                placeholder="octocat"
-              />
-            </Field>
-          </div>
         </div>
-        <FormDialogFooter
-          onCancel={() => {
-            resetForm()
-            onOpenChange(false)
-          }}
-          submitDisabled={!canSubmit || connect.isPending}
-          pending={connect.isPending}
-          onSubmit={handleSubmit}
-          submitLabel={t('githubManualDialog.connect')}
-          pendingLabel={t('githubManualDialog.connecting')}
-        />
-      </DialogContent>
+      </div>
+      <FormDialogFooter
+        onCancel={() => {
+          resetForm()
+          onOpenChange(false)
+        }}
+        submitDisabled={!canSubmit || connect.isPending}
+        pending={connect.isPending}
+        onSubmit={handleSubmit}
+        submitLabel={t('githubManualDialog.connect')}
+        pendingLabel={t('githubManualDialog.connecting')}
+      />
     </ResettableDialog>
   )
 }

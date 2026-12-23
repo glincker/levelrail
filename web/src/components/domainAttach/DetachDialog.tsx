@@ -2,14 +2,12 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Label } from '@/components/ui/label'
 import { toast } from '@/components/ui/toast'
 import { hubStepUpMessage, useHubStepUp } from '../../hooks/useHubStepUp'
@@ -84,14 +82,20 @@ export function DetachDialog({
   const planned = plan?.dns?.planned ?? []
 
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-lg" glass={false}>
-        <DialogHeader>
+    <ModalShell
+      open
+      onOpenChange={(o) => !o && onClose()}
+      size="md"
+      focusBody
+      className="menu-surface-solid"
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('detachTitle', { host: hostname })}</DialogTitle>
           <DialogDescription>
             {t('detachBody', { app: appId })}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <div className="flex items-center gap-2">
           <Checkbox
             id="dd-dns"
@@ -130,7 +134,7 @@ export function DetachDialog({
             {error}
           </p>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button type="button" variant="ghost" onClick={onClose}>
             {t('cancel')}
           </Button>
@@ -146,10 +150,10 @@ export function DetachDialog({
           >
             {t('detach')}
           </Button>
-        </DialogFooter>
+        </ModalFooter>
         {stepUp.dialog}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }
 

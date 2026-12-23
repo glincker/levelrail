@@ -2,14 +2,12 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Textarea } from '@/components/ui/textarea'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { CodeBlock } from '@/components/ui/code-block'
@@ -118,40 +116,40 @@ export function ExposureRestrictDialog({
 
   if (trial) {
     return (
-      <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent>
-          <DialogHeader>
+      <ModalShell open={open} onOpenChange={onOpenChange} size="md" focusBody>
+        <div className="grid gap-4">
+          <ModalHeader>
             <DialogTitle>{t('dialog.trialTitle')}</DialogTitle>
             <DialogDescription>
               {t('dialog.trialBody', {
                 time: formatTime(new Date(trial.revert_at ?? '')),
               })}
             </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
+          </ModalHeader>
+          <ModalFooter>
             <Button variant="outline" onClick={() => onOpenChange(false)}>
               {t('dialog.letRevert')}
             </Button>
             <Button disabled={keep.isPending} onClick={onKeep}>
               {t('dialog.keep')}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ModalFooter>
+        </div>
+      </ModalShell>
     )
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
+    <ModalShell open={open} onOpenChange={onOpenChange} size="md" focusBody>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>
             {t('dialog.title', {
               port: `${finding.host_port}/${finding.protocol}`,
             })}
           </DialogTitle>
           <DialogDescription>{t('dialog.description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <div className="space-y-3 text-sm">
           <label className="block space-y-1">
             <span className="font-medium">{t('dialog.sources')}</span>
@@ -228,7 +226,7 @@ export function ExposureRestrictDialog({
             </div>
           ) : null}
         </div>
-        <DialogFooter>
+        <ModalFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             {t('dialog.cancel')}
           </Button>
@@ -250,8 +248,8 @@ export function ExposureRestrictDialog({
           >
             {t('dialog.apply')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

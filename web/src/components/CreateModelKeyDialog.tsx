@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { PlusGlassIcon } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Field, FieldHint, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -49,24 +50,28 @@ export function CreateModelKeyDialog({
   }
 
   return (
-    <Dialog
+    <ModalShell
       open={open}
       onOpenChange={(next) => {
         setOpen(next)
         if (!next) create.reset()
       }}
+      size="sm"
+      trigger={
+        <DialogTrigger render={<Button size="sm" variant="outline" />}>
+          <PlusGlassIcon size="1.4em" aria-hidden="true" />
+          New key
+        </DialogTrigger>
+      }
+      focusBody
     >
-      <DialogTrigger render={<Button size="sm" variant="outline" />}>
-        <PlusGlassIcon size="1.4em" aria-hidden="true" />
-        New key
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>New API key for &ldquo;{modelName}&rdquo;</DialogTitle>
           <DialogDescription>
             Leave a limit empty for no limit. The key is shown once.
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <form
           className="space-y-3"
           onSubmit={(e) => {
@@ -214,16 +219,16 @@ export function CreateModelKeyDialog({
               {create.error.message}
             </p>
           ) : null}
-          <DialogFooter>
+          <ModalFooter>
             <Button
               type="submit"
               disabled={form.name.trim() === '' || create.isPending}
             >
               Create key
             </Button>
-          </DialogFooter>
+          </ModalFooter>
         </form>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

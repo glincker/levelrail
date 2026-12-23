@@ -1006,6 +1006,10 @@
     "loginProtection": {
       "title": "Login protection",
       "body": "Failed sign-in attempts are rate limited per IP address and username, with each additional failure making the next allowed attempt wait longer than the last. A handful of mistyped passwords will never lock you out, but repeated automated guessing gets slower with every try."
+    },
+    "parts": {
+      "account": "Your account",
+      "server": "This server"
     }
   },
   "controlPlaneHealth": {

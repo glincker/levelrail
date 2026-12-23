@@ -757,6 +757,8 @@
       "fewer": "Show less"
     },
     "notifications": {
+      "markAllRead": "Mark all read",
+      "caughtUp": "You are all caught up.",
       "title": "Notifications",
       "unread": "Notifications: {{count}} unread",
       "allRead": "Notifications: all read"

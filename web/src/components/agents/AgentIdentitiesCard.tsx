@@ -109,6 +109,15 @@ export function AgentIdentitiesCard({
           icon={<BotGlassIcon size="1.4em" />}
           title={t('card.emptyTitle')}
           description={t('card.emptyDescription')}
+          action={
+            <Button
+              onClick={() => {
+                setDialog({ prefill: null })
+              }}
+            >
+              {t('card.create')}
+            </Button>
+          }
         />
       ) : null}
       {agents.length > 0 ? (

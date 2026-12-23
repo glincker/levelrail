@@ -10,13 +10,11 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import {
   Select,
   SelectContent,
@@ -86,15 +84,22 @@ function RerunDialog({ appName, run }: { appName: string; run: JobRun }) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
-        {t('history.rerun')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={setOpen}
+      size="md"
+      trigger={
+        <DialogTrigger render={<Button variant="outline" size="sm" />}>
+          {t('history.rerun')}
+        </DialogTrigger>
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('history.rerunTitle')}</DialogTitle>
           <DialogDescription>{t('history.rerunHint')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <label className="space-y-1 text-xs text-muted-foreground">
           {t('history.rerunCommand')}
           <Input
@@ -112,8 +117,8 @@ function RerunDialog({ appName, run }: { appName: string; run: JobRun }) {
         >
           {t('history.rerunSubmit')}
         </Button>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }
 
@@ -197,16 +202,23 @@ export function RunLogsDialog({
   const output = data?.output ?? ''
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      {trigger ? (
-        <DialogTrigger render={trigger} />
-      ) : (
-        <DialogTrigger render={<Button variant="outline" size="sm" />}>
-          {t('history.viewLogs')}
-        </DialogTrigger>
-      )}
-      <DialogContent className="sm:max-w-2xl">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={setOpen}
+      size="md"
+      trigger={
+        trigger ? (
+          <DialogTrigger render={trigger} />
+        ) : (
+          <DialogTrigger render={<Button variant="outline" size="sm" />}>
+            {t('history.viewLogs')}
+          </DialogTrigger>
+        )
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('history.logsTitle')}</DialogTitle>
           <DialogDescription>
             {run.job_name || run.task_id} {'· '}
@@ -214,7 +226,7 @@ export function RunLogsDialog({
             {' · '}
             {t('history.logsRedacted')}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {data?.message ? (
           <p className="text-sm text-muted-foreground">{data.message}</p>
         ) : null}
@@ -244,8 +256,8 @@ export function RunLogsDialog({
             {t('history.logsEmpty')}
           </p>
         )}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }
 

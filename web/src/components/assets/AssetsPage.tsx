@@ -43,6 +43,7 @@ export function AssetsPage({
           icon={<ImagesGlassIcon className="size-6" />}
           title={t('empty.title')}
           description={t('empty.description')}
+          action={<ConnectBucketDialog onCreated={onSelect} />}
         />
       ) : (
         <BucketList buckets={buckets} onOpen={onSelect} />

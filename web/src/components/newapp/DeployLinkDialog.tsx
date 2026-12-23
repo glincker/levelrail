@@ -6,13 +6,8 @@ import {
   GitBranchGlassIcon,
   RocketGlassIcon,
 } from '@thesvg/ui-react'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -113,9 +108,9 @@ export function DeployLinkDialog({
   const repoOk = repoIn !== '' && !bad('repo')
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl">
-        <DialogHeader>
+    <ModalShell open={open} onOpenChange={onOpenChange} size="md" focusBody>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle className="flex items-center gap-1.5">
             {t('deployLinkDialog.title')}
             <InfoTip label={t('deployLinkDialog.info')}>
@@ -123,7 +118,7 @@ export function DeployLinkDialog({
             </InfoTip>
           </DialogTitle>
           <DialogDescription>{t('deployLinkDialog.lead')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <div className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">
             {askRepo ? (
@@ -257,7 +252,7 @@ export function DeployLinkDialog({
             )}
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

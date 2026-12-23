@@ -3,14 +3,15 @@ import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import type { DialogControl } from './dialogControl'
 import { RocketGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -163,20 +164,27 @@ export function PromoteAppDialog({
     : false
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      {control?.hideTrigger ? null : (
-        <DialogTrigger
-          render={<Button type="button" variant="outline" size="sm" />}
-        >
-          <RocketGlassIcon className="size-5" aria-hidden="true" />
-          {tx('promote.trigger')}
-        </DialogTrigger>
-      )}
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="sm"
+      trigger={
+        control?.hideTrigger ? null : (
+          <DialogTrigger
+            render={<Button type="button" variant="outline" size="sm" />}
+          >
+            <RocketGlassIcon className="size-5" aria-hidden="true" />
+            {tx('promote.trigger')}
+          </DialogTrigger>
+        )
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{tx('promote.title', { name: appName })}</DialogTitle>
           <DialogDescription>{tx('promote.description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
 
         {!projectId ? (
           <p className="text-sm text-muted-foreground">
@@ -328,7 +336,7 @@ export function PromoteAppDialog({
           </Alert>
         ) : null}
 
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -352,8 +360,8 @@ export function PromoteAppDialog({
           >
             {promote.isPending ? tx('promote.promoting') : tx('promote.submit')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

@@ -11,14 +11,15 @@ import type { VariantProps } from 'class-variance-authority'
 import { Badge, type badgeVariants } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -199,24 +200,31 @@ export function RecordRow({
             <PencilGlassIcon size="1.4em" aria-hidden="true" />
             <span className="sr-only">{t('recordsControl.editRecord')}</span>
           </Button>
-          <Dialog open={confirmingDelete} onOpenChange={setConfirmingDelete}>
-            <DialogTrigger
-              render={
-                <Button
-                  type="button"
-                  size="icon-sm"
-                  variant="ghost"
-                  disabled={deleting}
-                />
-              }
-            >
-              <TrashGlassIcon size="1.4em" aria-hidden="true" />
-              <span className="sr-only">
-                {t('recordsControl.deleteRecord')}
-              </span>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-sm">
-              <DialogHeader>
+          <ModalShell
+            open={confirmingDelete}
+            onOpenChange={setConfirmingDelete}
+            size="sm"
+            trigger={
+              <DialogTrigger
+                render={
+                  <Button
+                    type="button"
+                    size="icon-sm"
+                    variant="ghost"
+                    disabled={deleting}
+                  />
+                }
+              >
+                <TrashGlassIcon size="1.4em" aria-hidden="true" />
+                <span className="sr-only">
+                  {t('recordsControl.deleteRecord')}
+                </span>
+              </DialogTrigger>
+            }
+            focusBody
+          >
+            <div className="grid gap-4">
+              <ModalHeader>
                 <DialogTitle className="flex items-center gap-1.5 text-destructive">
                   <TriangleAlertGlassIcon
                     className="size-6 text-tone-warning"
@@ -231,8 +239,8 @@ export function RecordRow({
                     value: record.value,
                   })}
                 </DialogDescription>
-              </DialogHeader>
-              <DialogFooter>
+              </ModalHeader>
+              <ModalFooter>
                 <Button
                   type="button"
                   variant="outline"
@@ -253,9 +261,9 @@ export function RecordRow({
                     ? t('recordsControl.deleting')
                     : t('recordsControl.delete')}
                 </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+              </ModalFooter>
+            </div>
+          </ModalShell>
         </div>
       </TableCell>
     </TableRow>

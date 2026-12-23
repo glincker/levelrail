@@ -5,13 +5,12 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
@@ -59,7 +58,7 @@ function EditorForm({
         onChange={(event) => setText(event.target.value)}
       />
       {save.isError ? <ErrorNote message={save.error.message} /> : null}
-      <DialogFooter>
+      <ModalFooter>
         <Button type="button" variant="outline" onClick={onClose}>
           {t('files.cancel')}
         </Button>
@@ -77,7 +76,7 @@ function EditorForm({
         >
           {save.isPending ? t('files.saving') : t('files.save')}
         </Button>
-      </DialogFooter>
+      </ModalFooter>
     </>
   )
 }
@@ -100,11 +99,16 @@ export function EditFileDialog({
     refetchOnWindowFocus: false,
   })
   return (
-    <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogContent className="sm:max-w-3xl">
-        <DialogHeader>
+    <ModalShell
+      open
+      onOpenChange={(open) => (open ? undefined : onClose())}
+      size="lg"
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle className="font-mono break-all">{path}</DialogTitle>
-        </DialogHeader>
+        </ModalHeader>
         {file.isLoading ? <ListSkeleton rows={5} /> : null}
         {file.isError ? <ErrorNote message={file.error.message} /> : null}
         {file.data === null ? (
@@ -118,8 +122,8 @@ export function EditFileDialog({
             onClose={onClose}
           />
         ) : null}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }
 
@@ -138,11 +142,16 @@ export function NewFolderDialog({
   const valid =
     name !== '' && name !== '.' && name !== '..' && !name.includes('/')
   return (
-    <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogContent size="confirm">
-        <DialogHeader>
+    <ModalShell
+      open
+      onOpenChange={(open) => (open ? undefined : onClose())}
+      size="sm"
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('files.newFolder')}</DialogTitle>
-        </DialogHeader>
+        </ModalHeader>
         <form
           className="space-y-3"
           onSubmit={(event) => {
@@ -168,7 +177,7 @@ export function NewFolderDialog({
             />
           </div>
           {make.isError ? <ErrorNote message={make.error.message} /> : null}
-          <DialogFooter>
+          <ModalFooter>
             <Button type="button" variant="outline" onClick={onClose}>
               {t('files.cancel')}
             </Button>
@@ -179,10 +188,10 @@ export function NewFolderDialog({
             >
               {t('files.create')}
             </Button>
-          </DialogFooter>
+          </ModalFooter>
         </form>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }
 

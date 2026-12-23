@@ -4,13 +4,12 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ShieldCheckGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
+import { DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { cn } from '@/lib/utils'
 import { BrandIcon } from '../BrandIcon'
 import { BrandMarkGlyph } from '../BrandMarkGlyph'
@@ -218,7 +217,7 @@ export function TwoFactorNudgeDialog({
 }) {
   const { t } = useTranslation('twoFactorNudge')
   return (
-    <Dialog
+    <ModalShell
       open={open}
       onOpenChange={(next, details) => {
         if (next) return
@@ -234,17 +233,15 @@ export function TwoFactorNudgeDialog({
         // Escape and the close button count as "remind me later".
         onRemind()
       }}
+      size="md"
+      focusBody
     >
-      <DialogContent
-        size="confirm"
-        data-two-factor-nudge=""
-        className="sm:max-w-[27.5rem]"
-      >
+      <div className="grid gap-4" data-two-factor-nudge="">
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-36 rounded-t-container bg-gradient-to-b from-amber-400/25 to-transparent"
         />
-        <DialogHeader className="relative items-center text-center">
+        <ModalHeader>
           <span className="relative">
             <span
               aria-hidden="true"
@@ -260,12 +257,12 @@ export function TwoFactorNudgeDialog({
             </span>
           </span>
           <DialogTitle>{t('title')}</DialogTitle>
-        </DialogHeader>
+        </ModalHeader>
         <NudgeBody />
         <p className="text-center text-xs text-muted-foreground">
           {t('future')}
         </p>
-        <DialogFooter className="flex-col sm:flex-col">
+        <ModalFooter>
           <Button type="button" className="w-full" onClick={onSetup}>
             {t('setup')}
           </Button>
@@ -277,9 +274,9 @@ export function TwoFactorNudgeDialog({
           >
             {t('remind')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
 

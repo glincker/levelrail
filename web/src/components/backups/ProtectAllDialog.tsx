@@ -4,14 +4,12 @@ import { useTranslation } from 'react-i18next'
 import { ShieldCheckGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from '@/components/ui/toast'
@@ -110,9 +108,9 @@ export function ProtectAllDialog({
   const addingFirst = targets.length === 0 || adding
 
   return (
-    <Dialog open={open} onOpenChange={close}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
-        <DialogHeader>
+    <ModalShell open={open} onOpenChange={close} size="md" focusBody>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle className="flex items-center gap-2">
             <ShieldCheckGlassIcon
               className="size-5 text-tone-success"
@@ -121,7 +119,7 @@ export function ProtectAllDialog({
             {t('protectAll.title')}
           </DialogTitle>
           <DialogDescription>{t('protectAll.description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
 
         <section className="space-y-2" aria-labelledby="protect-destination">
           <h3 id="protect-destination" className="text-sm font-medium">
@@ -296,7 +294,7 @@ export function ProtectAllDialog({
           </>
         ) : null}
 
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -321,8 +319,8 @@ export function ProtectAllDialog({
               ? t('protectAll.applying')
               : t('protectAll.apply', { count: items.length })}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

@@ -1,12 +1,8 @@
 import { useCallback, useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import {
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { ModalFooter, ModalHeader } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { DraftBanner } from '../../DraftBanner'
@@ -205,10 +201,10 @@ export function DeployFlow({ onClose }: Readonly<{ onClose: () => void }>) {
       onSubmit={onSubmit}
       className="flex min-h-0 min-w-0 flex-1 flex-col gap-4"
     >
-      <DialogHeader>
+      <ModalHeader>
         <DialogTitle>{t('deploy.title')}</DialogTitle>
         <DialogDescription>{t('deploy.description')}</DialogDescription>
-      </DialogHeader>
+      </ModalHeader>
       <ol className="hidden flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground sm:flex">
         {STEP_ORDER.map((s, i) => (
           <li
@@ -264,7 +260,7 @@ export function DeployFlow({ onClose }: Readonly<{ onClose: () => void }>) {
           </>
         ) : null}
       </div>
-      <DialogFooter className="sm:flex-wrap">
+      <ModalFooter>
         <Button type="button" variant="outline" onClick={onClose}>
           {t('deploy.cancel')}
         </Button>
@@ -290,7 +286,7 @@ export function DeployFlow({ onClose }: Readonly<{ onClose: () => void }>) {
             {deploy.isPending ? t('deploy.submitting') : t('deploy.submit')}
           </Button>
         ) : null}
-      </DialogFooter>
+      </ModalFooter>
     </form>
   )
 }

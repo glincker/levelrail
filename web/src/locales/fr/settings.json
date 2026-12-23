@@ -1006,6 +1006,10 @@
     "loginProtection": {
       "title": "Protection de la connexion",
       "body": "Les tentatives de connexion échouées sont limitées par adresse IP et par nom d'utilisateur, chaque échec supplémentaire faisant attendre plus longtemps la tentative suivante. Quelques mots de passe mal saisis ne vous bloqueront jamais, mais les essais automatisés répétés ralentissent à chaque tentative."
+    },
+    "parts": {
+      "account": "Votre compte",
+      "server": "Ce serveur"
     }
   },
   "controlPlaneHealth": {

@@ -3,14 +3,15 @@ import type { DialogControl } from './dialogControl'
 import { useTranslation } from 'react-i18next'
 import { MaximizeGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
@@ -93,24 +94,31 @@ export function DrainNodeDialog({
       : (otherNodes.find((n) => n.id === targetNodeId)?.name ?? targetNodeId)
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      {control?.hideTrigger ? null : (
-        <DialogTrigger
-          render={<Button type="button" variant="outline" size="sm" />}
-        >
-          <MaximizeGlassIcon className="size-5" aria-hidden="true" />
-          {t('drain.trigger')}
-        </DialogTrigger>
-      )}
-      <DialogContent className="sm:max-w-lg">
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="md"
+      trigger={
+        control?.hideTrigger ? null : (
+          <DialogTrigger
+            render={<Button type="button" variant="outline" size="sm" />}
+          >
+            <MaximizeGlassIcon className="size-5" aria-hidden="true" />
+            {t('drain.trigger')}
+          </DialogTrigger>
+        )
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
         {scope === 'zone' ? (
           <>
-            <DialogHeader>
+            <ModalHeader>
               <DialogTitle>{t('drain.zone.title')}</DialogTitle>
               <DialogDescription>
                 {t('drain.zone.description')}
               </DialogDescription>
-            </DialogHeader>
+            </ModalHeader>
             <Suspense fallback={null}>
               <ZoneDrainPanel
                 initialZone={node.zone ?? ''}
@@ -121,7 +129,7 @@ export function DrainNodeDialog({
           </>
         ) : drainId ? (
           <>
-            <DialogHeader>
+            <ModalHeader>
               <DialogTitle className="flex items-center gap-2">
                 {t('drain.title', { name: node.name })}
                 {current ? <DrainStatusBadge status={current.status} /> : null}
@@ -131,7 +139,7 @@ export function DrainNodeDialog({
                   ? t('drain.runningHint')
                   : null}
               </DialogDescription>
-            </DialogHeader>
+            </ModalHeader>
             {drain.isError ? (
               <Alert variant="destructive">
                 <TriangleAlertGlassIcon
@@ -142,15 +150,15 @@ export function DrainNodeDialog({
               </Alert>
             ) : null}
             {current ? <NodeDrainProgress drain={current} /> : null}
-            <DialogFooter>
+            <ModalFooter>
               <Button type="button" onClick={() => handleOpenChange(false)}>
                 {t('drain.close')}
               </Button>
-            </DialogFooter>
+            </ModalFooter>
           </>
         ) : (
           <>
-            <DialogHeader>
+            <ModalHeader>
               <DialogTitle className="flex items-center gap-1.5">
                 <TriangleAlertGlassIcon
                   className="size-6 text-amber-600"
@@ -159,7 +167,7 @@ export function DrainNodeDialog({
                 {t('drain.title', { name: node.name })}
               </DialogTitle>
               <DialogDescription>{t('drain.description')}</DialogDescription>
-            </DialogHeader>
+            </ModalHeader>
 
             <div className="space-y-1.5">
               <label
@@ -288,7 +296,7 @@ export function DrainNodeDialog({
               </Alert>
             ) : null}
 
-            <DialogFooter>
+            <ModalFooter>
               <Button
                 type="button"
                 variant="outline"
@@ -303,10 +311,10 @@ export function DrainNodeDialog({
               >
                 {start.isPending ? t('drain.starting') : t('drain.start')}
               </Button>
-            </DialogFooter>
+            </ModalFooter>
           </>
         )}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

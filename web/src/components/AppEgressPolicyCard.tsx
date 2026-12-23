@@ -16,14 +16,15 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { HelpLink } from '@/components/HelpLink'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Field, FieldError, FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -285,19 +286,23 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
                 {configured ? 'Edit rules' : 'Restrict outbound traffic'}
               </Button>
               {configured ? (
-                <Dialog
+                <ModalShell
                   open={confirmClearOpen}
                   onOpenChange={setConfirmClearOpen}
+                  size="sm"
+                  trigger={
+                    <DialogTrigger
+                      render={
+                        <Button type="button" size="sm" variant="outline" />
+                      }
+                    >
+                      Clear
+                    </DialogTrigger>
+                  }
+                  focusBody
                 >
-                  <DialogTrigger
-                    render={
-                      <Button type="button" size="sm" variant="outline" />
-                    }
-                  >
-                    Clear
-                  </DialogTrigger>
-                  <DialogContent className="sm:max-w-sm">
-                    <DialogHeader>
+                  <div className="grid gap-4">
+                    <ModalHeader>
                       <DialogTitle className="flex items-center gap-1.5 text-destructive">
                         <TriangleAlertGlassIcon
                           className="size-6 text-tone-warning"
@@ -312,8 +317,8 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
                         behavior for the running container, not just a saved
                         setting.
                       </DialogDescription>
-                    </DialogHeader>
-                    <DialogFooter>
+                    </ModalHeader>
+                    <ModalFooter>
                       <Button
                         type="button"
                         variant="outline"
@@ -331,9 +336,9 @@ export function AppEgressPolicyCard({ appName }: { appName: string }) {
                           ? 'Clearing...'
                           : 'Clear allowlist'}
                       </Button>
-                    </DialogFooter>
-                  </DialogContent>
-                </Dialog>
+                    </ModalFooter>
+                  </div>
+                </ModalShell>
               ) : null}
             </div>
           ) : null}

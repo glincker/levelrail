@@ -1,4 +1,4 @@
-import { DialogFooter } from '@/components/ui/dialog'
+import { ModalFooter } from '@/components/ui/modal-shell'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
@@ -328,7 +328,7 @@ export function CpuDeployForm({
           {apiError}
         </p>
       ) : null}
-      <DialogFooter>
+      <ModalFooter>
         <Button type="button" variant="outline" onClick={onCancel}>
           {t('deploy.actions.cancel')}
         </Button>
@@ -337,7 +337,7 @@ export function CpuDeployForm({
             ? t('deploy.actions.deploying')
             : t('cpu.deploy.submit')}
         </Button>
-      </DialogFooter>
+      </ModalFooter>
     </form>
   )
 }

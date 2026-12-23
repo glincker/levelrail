@@ -1,13 +1,11 @@
 import { useState } from 'react'
 import { RestoreGlassIcon } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { ListSkeleton } from '@/components/ui/list-skeleton'
@@ -59,22 +57,29 @@ export function NotificationDeliveryHistoryDialog({
   )
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        render={<Button type="button" variant="outline" size="sm" />}
-      >
-        <RestoreGlassIcon className="size-5" aria-hidden="true" />
-        History
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={setOpen}
+      size="md"
+      trigger={
+        <DialogTrigger
+          render={<Button type="button" variant="outline" size="sm" />}
+        >
+          <RestoreGlassIcon className="size-5" aria-hidden="true" />
+          History
+        </DialogTrigger>
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>
             &ldquo;{channel.name}&rdquo; delivery history
           </DialogTitle>
           <DialogDescription>
             Recent send attempts through this channel, newest first.
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {isLoading ? (
           <ListSkeleton rows={3} />
         ) : isError ? (
@@ -119,7 +124,7 @@ export function NotificationDeliveryHistoryDialog({
             No recorded deliveries yet. Use &ldquo;Test&rdquo; to send one.
           </p>
         )}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

@@ -14,6 +14,7 @@ import { CornerButton, CornerTab } from '@/components/ui/corner-tab'
 import {
   Dialog,
   DialogDescription,
+  DialogHeader,
   DialogOverlay,
   DialogPortal,
   DialogTitle,
@@ -31,12 +32,18 @@ export const MODAL_SIZE: Record<ModalShellSize, string> = {
 const MODAL_EXPANDED = 'max-w-[calc(100vw-3rem)] sm:h-[calc(100dvh-3rem)]'
 
 export type ModalShellProps = {
-  open: boolean
-  onOpenChange: (open: boolean) => void
+  open?: boolean
+  onOpenChange?: (
+    open: boolean,
+    details: ModalPrimitive.Root.ChangeEventDetails,
+  ) => void
+  /** A DialogTrigger rendered in place, so focus returns to it. */
+  trigger?: React.ReactNode
   /** Ignore outside presses and focus loss, so typed input is not dropped. */
   keepOpenOnOutsidePress?: boolean
   size?: ModalShellSize
-  title: React.ReactNode
+  /** Omit when the body renders a ModalHeader instead. */
+  title?: React.ReactNode
   subtitle?: React.ReactNode
   /** Leading logo or mark beside the title. */
   logo?: React.ReactNode
@@ -62,6 +69,7 @@ type FooterCtx = {
   statusEl: HTMLElement | null
   actionsEl: HTMLElement | null
   setUsed: (v: boolean) => void
+  headerEl: HTMLElement | null
 }
 const ModalFooterContext = React.createContext<FooterCtx | null>(null)
 
@@ -74,6 +82,20 @@ export function ModalFooter({
   children: React.ReactNode
 }) {
   const ctx = React.useContext(ModalFooterContext)
+  const markerRef = React.useRef<HTMLSpanElement>(null)
+  const actionsRef = React.useRef<HTMLDivElement>(null)
+  const formId = React.useId()
+  // The portal leaves the form's DOM, so submit buttons need an explicit owner.
+  React.useLayoutEffect(() => {
+    const form = markerRef.current?.closest('form')
+    if (!form) return
+    actionsRef.current
+      ?.querySelectorAll('[type="submit"]:not([form])')
+      .forEach((el) => {
+        if (!form.id) form.id = formId
+        el.setAttribute('form', form.id)
+      })
+  })
   const setUsed = ctx?.setUsed
   React.useLayoutEffect(() => {
     setUsed?.(true)
@@ -90,9 +112,24 @@ export function ModalFooter({
   return (
     <>
       {ctx.statusEl && status ? createPortal(status, ctx.statusEl) : null}
-      {ctx.actionsEl ? createPortal(children, ctx.actionsEl) : null}
+      <span ref={markerRef} hidden />
+      {ctx.actionsEl
+        ? createPortal(
+            <div ref={actionsRef} className="contents">
+              {children}
+            </div>,
+            ctx.actionsEl,
+          )
+        : null}
     </>
   )
+}
+
+/** Puts a DialogTitle and DialogDescription from the body into the shell header. */
+export function ModalHeader({ children }: { children?: React.ReactNode }) {
+  const ctx = React.useContext(ModalFooterContext)
+  if (!ctx) return <DialogHeader>{children}</DialogHeader>
+  return ctx.headerEl ? createPortal(children, ctx.headerEl) : null
 }
 
 // Same control plate as the sheets. Minimize is sheet only: a modal blocks the page, so a docked chip would contradict that.
@@ -215,6 +252,7 @@ const TABBABLE =
 function ModalShell({
   open,
   onOpenChange,
+  trigger,
   keepOpenOnOutsidePress,
   size = 'lg',
   title,
@@ -235,9 +273,10 @@ function ModalShell({
   const [statusEl, setStatusEl] = React.useState<HTMLElement | null>(null)
   const [actionsEl, setActionsEl] = React.useState<HTMLElement | null>(null)
   const [used, setUsed] = React.useState(false)
+  const [headerEl, setHeaderEl] = React.useState<HTMLElement | null>(null)
   const footerCtx = React.useMemo(
-    () => ({ statusEl, actionsEl, setUsed }),
-    [statusEl, actionsEl],
+    () => ({ statusEl, actionsEl, setUsed, headerEl }),
+    [statusEl, actionsEl, headerEl],
   )
   const popupRef = React.useRef<HTMLDivElement>(null)
   const firstInBody = () =>
@@ -261,10 +300,11 @@ function ModalShell({
       return
     }
     if (!next) setExpanded(false)
-    onOpenChange(next)
+    onOpenChange?.(next, details)
   }
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
+      {trigger}
       <DialogPortal>
         <DialogOverlay className="bg-black/45 supports-[backdrop-filter]:backdrop-blur-[3px]" />
         <ModalPrimitive.Popup
@@ -289,8 +329,11 @@ function ModalShell({
             className="flex shrink-0 items-start gap-3 border-b border-foreground/8 p-4 pr-28 sm:pr-36"
           >
             {logo ? <div className="shrink-0">{logo}</div> : null}
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <DialogTitle>{title}</DialogTitle>
+            <div
+              ref={setHeaderEl}
+              className="flex min-w-0 flex-1 flex-col gap-1"
+            >
+              {title ? <DialogTitle>{title}</DialogTitle> : null}
               {subtitle ? (
                 <DialogDescription>{subtitle}</DialogDescription>
               ) : null}

@@ -3,14 +3,15 @@ import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import {
   Select,
   SelectContent,
@@ -102,17 +103,22 @@ export function RoleFormDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={trigger} />
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="sm"
+      trigger={<DialogTrigger render={trigger} />}
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>
             {role
               ? t('roles.form.editTitle', { name: role.name })
               : t('roles.form.createTitle')}
           </DialogTitle>
           <DialogDescription>{t('roles.form.description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <div className="space-y-4">
           <Field>
             <FieldLabel htmlFor="role-name">{t('roles.form.name')}</FieldLabel>
@@ -191,7 +197,7 @@ export function RoleFormDialog({
             <AlertDescription>{mutation.error.message}</AlertDescription>
           </Alert>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -208,8 +214,8 @@ export function RoleFormDialog({
           >
             {mutation.isPending ? t('roles.form.saving') : t('roles.form.save')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

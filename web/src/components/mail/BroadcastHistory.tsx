@@ -3,13 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import { Progress } from '@/components/ui/progress'
 import { toast } from '@/components/ui/toast'
 import {
@@ -44,16 +39,16 @@ function DetailsDialog({ id, onClose }: { id: string; onClose: () => void }) {
   const { t } = useTranslation('mail')
   const { data } = useMailBroadcast(id)
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-xl">
-        <DialogHeader>
+    <ModalShell open onOpenChange={(o) => !o && onClose()} size="md" focusBody>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>
             {data?.broadcast.subject ?? t('messages.history.details')}
           </DialogTitle>
           <DialogDescription>
             {t('messages.history.recipients')}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <ul className="max-h-80 divide-y divide-border overflow-y-auto rounded-lg border border-border">
           {(data?.recipients ?? []).map((r) => (
             <li
@@ -88,8 +83,8 @@ function DetailsDialog({ id, onClose }: { id: string; onClose: () => void }) {
             </li>
           ))}
         </ul>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }
 

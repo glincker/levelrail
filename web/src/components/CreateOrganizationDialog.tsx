@@ -7,14 +7,15 @@ import {
   UniversityGlassIcon,
 } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -102,13 +103,20 @@ export function CreateOrganizationDialog() {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button size="sm" />}>
-        <PlusGlassIcon size="1.4em" />
-        {t('organizationDetail.newTitle')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={setOpen}
+      size="md"
+      trigger={
+        <DialogTrigger render={<Button size="sm" />}>
+          <PlusGlassIcon size="1.4em" />
+          {t('organizationDetail.newTitle')}
+        </DialogTrigger>
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle className="flex items-center gap-2">
             <UniversityGlassIcon className="size-5 text-muted-foreground" />
             {t('organizationDetail.newTitle')}
@@ -116,7 +124,7 @@ export function CreateOrganizationDialog() {
           <DialogDescription>
             {t('organizationDetail.newHint')}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div
             data-org-accent={accent}
@@ -181,7 +189,7 @@ export function CreateOrganizationDialog() {
             </Alert>
           ) : null}
 
-          <DialogFooter>
+          <ModalFooter>
             <Button
               type="submit"
               disabled={
@@ -192,9 +200,9 @@ export function CreateOrganizationDialog() {
                 ? t('organizationDetail.creating')
                 : t('organizationDetail.create')}
             </Button>
-          </DialogFooter>
+          </ModalFooter>
         </form>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

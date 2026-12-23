@@ -3,13 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
@@ -227,12 +222,12 @@ function ImportDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
+    <ModalShell open={open} onOpenChange={onOpenChange} size="md" focusBody>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('profiles.importTitle')}</DialogTitle>
           <DialogDescription>{t('profiles.importHelp')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <Textarea
           aria-label={t('profiles.importLabel')}
           value={text}
@@ -303,8 +298,8 @@ function ImportDialog({
             </Button>
           )}
         </div>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }
 
@@ -317,12 +312,12 @@ function SealedDialog({
   const [passphrase, setPassphrase] = useState('')
   const [password, setPassword] = useState('')
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
+    <ModalShell open={open} onOpenChange={onOpenChange} size="md" focusBody>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('profiles.sealedTitle')}</DialogTitle>
           <DialogDescription>{t('profiles.sealedHelp')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <form
           className="space-y-2"
           onSubmit={(e) => {
@@ -375,8 +370,8 @@ function SealedDialog({
             {t('profiles.sealedExport')}
           </Button>
         </form>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }
 

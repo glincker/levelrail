@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { LayersGlassIcon, PlusGlassIcon } from '@thesvg/ui-react'
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog'
+import { DialogTrigger } from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
@@ -52,55 +53,60 @@ export function CreateEnvironmentDialog({ projectId }: { projectId: string }) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button size="sm" variant="outline" />}>
-        <PlusGlassIcon size="1.4em" />
-        New environment
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
-        <CreateFlowShell
-          icon={<LayersGlassIcon className="size-5 text-muted-foreground" />}
-          title="New environment"
-          description={
-            <>
-              A staging/production-style label for this project. Tag an app with
-              it from the app&apos;s own Overview page.
-            </>
-          }
-          onSubmit={handleSubmit}
-          error={
-            createEnvironment.isError ? createEnvironment.error.message : null
-          }
-          submitLabel="Create environment"
-          submitPendingLabel="Creating..."
-          pending={createEnvironment.isPending}
-          submitDisabled={name.trim() === ''}
-        >
-          <Field>
-            <FieldLabel htmlFor="environment-name">Name</FieldLabel>
-            <Input
-              id="environment-name"
-              placeholder="e.g. staging"
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value)
-              }}
-              autoFocus
-            />
-          </Field>
+    <ModalShell
+      open={open}
+      onOpenChange={setOpen}
+      size="sm"
+      trigger={
+        <DialogTrigger render={<Button size="sm" variant="outline" />}>
+          <PlusGlassIcon size="1.4em" />
+          New environment
+        </DialogTrigger>
+      }
+      focusBody
+    >
+      <CreateFlowShell
+        icon={<LayersGlassIcon className="size-5 text-muted-foreground" />}
+        title="New environment"
+        description={
+          <>
+            A staging/production-style label for this project. Tag an app with
+            it from the app&apos;s own Overview page.
+          </>
+        }
+        onSubmit={handleSubmit}
+        error={
+          createEnvironment.isError ? createEnvironment.error.message : null
+        }
+        submitLabel="Create environment"
+        submitPendingLabel="Creating..."
+        pending={createEnvironment.isPending}
+        submitDisabled={name.trim() === ''}
+      >
+        <Field>
+          <FieldLabel htmlFor="environment-name">Name</FieldLabel>
+          <Input
+            id="environment-name"
+            placeholder="e.g. staging"
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value)
+            }}
+            autoFocus
+          />
+        </Field>
 
-          <label className="flex items-center gap-2 text-sm">
-            <Checkbox
-              checked={protectedFlag}
-              onCheckedChange={(checked) => {
-                setProtectedFlag(checked === true)
-              }}
-            />
-            Protected: require confirmation before a deploy, rollback, or
-            promote can target an app tagged with this environment
-          </label>
-        </CreateFlowShell>
-      </DialogContent>
-    </Dialog>
+        <label className="flex items-center gap-2 text-sm">
+          <Checkbox
+            checked={protectedFlag}
+            onCheckedChange={(checked) => {
+              setProtectedFlag(checked === true)
+            }}
+          />
+          Protected: require confirmation before a deploy, rollback, or promote
+          can target an app tagged with this environment
+        </label>
+      </CreateFlowShell>
+    </ModalShell>
   )
 }

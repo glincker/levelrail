@@ -5,14 +5,15 @@ import { CopyGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
@@ -168,7 +169,7 @@ export function CloneProjectDialog({
   }
 
   return (
-    <Dialog
+    <ModalShell
       open={open}
       onOpenChange={(next) => {
         setOpen(next)
@@ -177,26 +178,30 @@ export function CloneProjectDialog({
           clone.reset()
         }
       }}
+      size="sm"
+      trigger={
+        controlled ? null : (
+          <DialogTrigger
+            render={
+              <Button
+                variant="outline"
+                size={size}
+                aria-label={size === 'icon-sm' ? t('trigger') : undefined}
+              />
+            }
+          >
+            <CopyGlassIcon size="1.4em" aria-hidden="true" />
+            {size === 'icon-sm' ? null : t('trigger')}
+          </DialogTrigger>
+        )
+      }
+      focusBody
     >
-      {controlled ? null : (
-        <DialogTrigger
-          render={
-            <Button
-              variant="outline"
-              size={size}
-              aria-label={size === 'icon-sm' ? t('trigger') : undefined}
-            />
-          }
-        >
-          <CopyGlassIcon size="1.4em" aria-hidden="true" />
-          {size === 'icon-sm' ? null : t('trigger')}
-        </DialogTrigger>
-      )}
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('title')}</DialogTitle>
           <DialogDescription>{t('description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <div className="space-y-1">
           <label htmlFor="project-clone-name" className="text-sm font-medium">
             {t('name')}
@@ -246,7 +251,7 @@ export function CloneProjectDialog({
             <AlertDescription>{clone.error.message}</AlertDescription>
           </Alert>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>
             {t('cancel')}
           </Button>
@@ -262,8 +267,8 @@ export function CloneProjectDialog({
               {clone.isPending ? t('previewing') : t('preview')}
             </Button>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

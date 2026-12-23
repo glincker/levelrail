@@ -12,14 +12,15 @@ import {
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -237,17 +238,24 @@ export function CreateRegistryCredentialDialog() {
       : null
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button />}>Add credential</DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="sm"
+      trigger={
+        <DialogTrigger render={<Button />}>Add credential</DialogTrigger>
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
         {notConfigured ? (
           <>
-            <DialogHeader>
+            <ModalHeader>
               <DialogTitle className="flex items-center gap-2">
                 <PackageGlassIcon className="size-5 text-muted-foreground" />
                 Add credential
               </DialogTitle>
-            </DialogHeader>
+            </ModalHeader>
             <Alert variant="destructive">
               <AlertTitle>
                 Registry credentials are not configured on this server
@@ -258,7 +266,7 @@ export function CreateRegistryCredentialDialog() {
                 and restart the control plane to enable this.
               </AlertDescription>
             </Alert>
-            <DialogFooter>
+            <ModalFooter>
               <Button
                 type="button"
                 onClick={() => {
@@ -267,11 +275,11 @@ export function CreateRegistryCredentialDialog() {
               >
                 Close
               </Button>
-            </DialogFooter>
+            </ModalFooter>
           </>
         ) : (
           <>
-            <DialogHeader>
+            <ModalHeader>
               <DialogTitle className="flex items-center gap-2">
                 <PackageGlassIcon className="size-5 text-muted-foreground" />
                 Add credential
@@ -280,7 +288,7 @@ export function CreateRegistryCredentialDialog() {
                 Referenced by name from app.yaml's build.registryCredential
                 field, for pulling a private image with build.type: image.
               </DialogDescription>
-            </DialogHeader>
+            </ModalHeader>
             <form
               onSubmit={(e) => {
                 void onSubmit(e)
@@ -441,7 +449,7 @@ export function CreateRegistryCredentialDialog() {
             </form>
           </>
         )}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

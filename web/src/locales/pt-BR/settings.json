@@ -1015,6 +1015,10 @@
     "loginProtection": {
       "title": "Proteção de login",
       "body": "Tentativas de login com falha têm limite de taxa por endereço IP e nome de usuário, e cada falha adicional faz a próxima tentativa permitida esperar mais que a anterior. Algumas senhas digitadas errado nunca vão bloquear você, mas tentativas automatizadas repetidas ficam mais lentas a cada vez."
+    },
+    "parts": {
+      "account": "Sua conta",
+      "server": "Este servidor"
     }
   },
   "controlPlaneHealth": {

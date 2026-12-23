@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { PencilGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { AbilitiesField } from './AbilitiesField'
@@ -70,20 +71,27 @@ export function EditUserAbilitiesDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      {controlled ? null : (
-        <DialogTrigger render={<Button variant="outline" size="sm" />}>
-          <PencilGlassIcon size="1.4em" />
-          Edit abilities
-        </DialogTrigger>
-      )}
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="sm"
+      trigger={
+        controlled ? null : (
+          <DialogTrigger render={<Button variant="outline" size="sm" />}>
+            <PencilGlassIcon size="1.4em" />
+            Edit abilities
+          </DialogTrigger>
+        )
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>Edit abilities for {user.email}</DialogTitle>
           <DialogDescription>
             What this account can do on this control plane.
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
 
         <div className="space-y-4">
           <RoleSelect
@@ -104,7 +112,7 @@ export function EditUserAbilitiesDialog({
           </Alert>
         ) : null}
 
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -121,8 +129,8 @@ export function EditUserAbilitiesDialog({
           >
             {updateAbilities.isPending ? 'Saving...' : 'Save'}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

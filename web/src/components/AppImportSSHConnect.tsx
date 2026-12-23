@@ -23,6 +23,7 @@ import {
 } from '../queries/appImportSSH'
 import { AppImportSSHFix } from './AppImportSSHFix'
 import { Summary } from '@/components/ui/summary'
+import { BriefText } from '@/components/ui/brief-text'
 
 interface Props {
   reconnect?: { id: string; url: string }
@@ -149,13 +150,13 @@ export function AppImportSSHConnect({
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">
-        {t(
+      <BriefText
+        text={t(
           dokku
             ? 'appImport.ssh.dokkuDescription'
             : 'appImport.ssh.description',
         )}
-      </p>
+      />
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="space-y-1.5 sm:col-span-2">
           <Label htmlFor="appimport-ssh-host">{t('appImport.ssh.host')}</Label>

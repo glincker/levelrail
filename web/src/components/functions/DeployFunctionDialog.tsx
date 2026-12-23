@@ -1,7 +1,8 @@
 import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RocketGlassIcon } from '@thesvg/ui-react'
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog'
+import { DialogTrigger } from '@/components/ui/dialog'
+import { ModalShell } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { PageSpinner } from '@/components/ui/page-spinner'
 
@@ -13,20 +14,25 @@ export function DeployFunctionDialog() {
   const { t } = useTranslation('functions')
   const [open, setOpen] = useState(false)
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button type="button" />}>
-        <RocketGlassIcon size="1.4em" aria-hidden="true" />
-        {t('deploy.open')}
-      </DialogTrigger>
-      <DialogContent className="flex max-h-[90dvh] min-w-0 flex-col overflow-hidden sm:max-h-[90dvh] sm:max-w-xl">
-        <Suspense fallback={<PageSpinner />}>
-          <DeployFlow
-            onClose={() => {
-              setOpen(false)
-            }}
-          />
-        </Suspense>
-      </DialogContent>
-    </Dialog>
+    <ModalShell
+      open={open}
+      onOpenChange={setOpen}
+      size="md"
+      trigger={
+        <DialogTrigger render={<Button type="button" />}>
+          <RocketGlassIcon size="1.4em" aria-hidden="true" />
+          {t('deploy.open')}
+        </DialogTrigger>
+      }
+      focusBody
+    >
+      <Suspense fallback={<PageSpinner />}>
+        <DeployFlow
+          onClose={() => {
+            setOpen(false)
+          }}
+        />
+      </Suspense>
+    </ModalShell>
   )
 }

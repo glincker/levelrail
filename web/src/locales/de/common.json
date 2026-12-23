@@ -757,6 +757,8 @@
       "fewer": "Weniger anzeigen"
     },
     "notifications": {
+      "markAllRead": "Alle als gelesen markieren",
+      "caughtUp": "Alles erledigt.",
       "title": "Benachrichtigungen",
       "unread": "Benachrichtigungen: {{count}} ungelesen",
       "allRead": "Benachrichtigungen: alle gelesen"

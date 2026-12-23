@@ -5,14 +5,12 @@ import { useTranslation } from 'react-i18next'
 import { SocialGithubGlassIcon } from '@thesvg/ui-react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -87,15 +85,15 @@ function ReportBody({
   )
 
   return (
-    <DialogContent className="sm:max-w-xl">
-      <DialogHeader>
+    <>
+      <ModalHeader>
         <DialogTitle>{t('reportIssue.title')}</DialogTitle>
         <DialogDescription>
           {t('reportIssue.description', {
             template: t(`reportIssue.templates.${draft.template}`),
           })}
         </DialogDescription>
-      </DialogHeader>
+      </ModalHeader>
       <div className="max-h-[60vh] space-y-3 overflow-y-auto">
         <div className="space-y-1.5">
           <Label htmlFor="report-issue-title">
@@ -156,7 +154,7 @@ function ReportBody({
           {t('reportIssue.privacy')}
         </p>
       </div>
-      <DialogFooter className="items-center">
+      <ModalFooter>
         <p className="mr-auto text-xs text-muted-foreground" aria-live="polite">
           {t('reportIssue.count', { used: url.length, max })}
         </p>
@@ -181,8 +179,8 @@ function ReportBody({
           <SocialGithubGlassIcon size="1.4em" aria-hidden="true" />
           {t('reportIssue.open')}
         </a>
-      </DialogFooter>
-    </DialogContent>
+      </ModalFooter>
+    </>
   )
 }
 
@@ -190,8 +188,8 @@ function ReportBody({
 export function ReportIssueDialog(props: ReportIssueDialogProps) {
   const { open, onOpenChange, ...rest } = props
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <ModalShell open={open} onOpenChange={onOpenChange} size="md" focusBody>
       {open ? <ReportBody onOpenChange={onOpenChange} {...rest} /> : null}
-    </Dialog>
+    </ModalShell>
   )
 }

@@ -223,6 +223,7 @@ export function OrgProjectsSection({
           icon={<FolderGlassIcon className="size-6" />}
           title={t('organizationDetail.noProjects')}
           description={t('organizationDetail.noProjectsHint')}
+          action={access.canFileProjects ? fileLink : null}
         />
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

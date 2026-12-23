@@ -13,13 +13,11 @@ import {
   WebhookGlassIcon,
 } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
@@ -211,12 +209,19 @@ export function CreateNotificationChannelDialog({
   })
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button variant={triggerVariant} />}>
-        Connect channel
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="md"
+      trigger={
+        <DialogTrigger render={<Button variant={triggerVariant} />}>
+          Connect channel
+        </DialogTrigger>
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle className="flex items-center gap-2">
             <WebhookGlassIcon className="size-5 text-muted-foreground" />
             Connect a channel
@@ -225,7 +230,7 @@ export function CreateNotificationChannelDialog({
             Connect once here, then attach it from any app&apos;s deploy
             notifications instead of retyping the URL each time.
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <form
           onSubmit={(e) => {
             void onSubmit(e)
@@ -334,7 +339,7 @@ export function CreateNotificationChannelDialog({
             }
           />
         </form>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

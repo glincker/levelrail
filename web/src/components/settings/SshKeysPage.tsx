@@ -10,14 +10,12 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -131,12 +129,17 @@ function AddKeyDialog({
       },
     )
   return (
-    <Dialog open={open} onOpenChange={(o) => (o ? undefined : close())}>
-      <DialogContent>
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={(o) => (o ? undefined : close())}
+      size="md"
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('addTitle')}</DialogTitle>
           <DialogDescription>{t('addDescription')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {add.error ? (
           <Alert variant="destructive">
             <AlertDescription>{add.error.message}</AlertDescription>
@@ -164,7 +167,7 @@ function AddKeyDialog({
             onChange={(e) => setPublicKey(e.target.value)}
           />
         </Field>
-        <DialogFooter>
+        <ModalFooter>
           <Button type="button" variant="outline" onClick={close}>
             {t('cancel')}
           </Button>
@@ -175,9 +178,9 @@ function AddKeyDialog({
           >
             {add.isPending ? t('adding') : t('add')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
 
@@ -195,23 +198,25 @@ function RemoveKeyDialog({
     onClose()
   }
   return (
-    <Dialog
+    <ModalShell
       open={target !== null}
       onOpenChange={(o) => (o ? undefined : close())}
+      size="md"
+      focusBody
     >
-      <DialogContent>
-        <DialogHeader>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('removeTitle')}</DialogTitle>
           <DialogDescription>
             {t('removeDescription', { name: target?.name ?? '' })}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {del.error ? (
           <Alert variant="destructive">
             <AlertDescription>{del.error.message}</AlertDescription>
           </Alert>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button type="button" variant="outline" onClick={close}>
             {t('cancel')}
           </Button>
@@ -231,8 +236,8 @@ function RemoveKeyDialog({
           >
             {del.isPending ? t('removing') : t('remove')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

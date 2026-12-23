@@ -84,6 +84,13 @@ export function OnCallPage() {
           icon={<BellGlassIcon className="size-6" />}
           title={t('emptyTitle')}
           description={t('emptyDescription')}
+          action={
+            canWrite ? (
+              <Button type="button" onClick={() => setCreating(true)}>
+                {t('newSchedule')}
+              </Button>
+            ) : null
+          }
         />
       ) : (
         <div className="grid gap-4">

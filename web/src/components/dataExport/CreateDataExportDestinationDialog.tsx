@@ -10,14 +10,12 @@ import {
 import { ArrowLeftGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import {
@@ -159,7 +157,7 @@ export function CreateDataExportDestinationDialog({
   }
 
   return (
-    <Dialog
+    <ModalShell
       open={open}
       onOpenChange={(next) => {
         setOpen(next)
@@ -169,25 +167,27 @@ export function CreateDataExportDestinationDialog({
           setCustomizeOpen(false)
         }
       }}
+      size="md"
+      focusBody
     >
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <div className="grid gap-4">
         {!picked ? (
           <>
-            <DialogHeader>
+            <ModalHeader>
               <DialogTitle>{t('form.title')}</DialogTitle>
               <DialogDescription>{t('gallery.hint')}</DialogDescription>
-            </DialogHeader>
+            </ModalHeader>
             <DestinationGallery onPick={pick} />
           </>
         ) : (
           <form onSubmit={submit} className="space-y-3">
-            <DialogHeader>
+            <ModalHeader>
               <DialogTitle className="flex items-center gap-2">
                 <KindMark kind={kind} />
                 {t(KIND_KEYS[kind])}
               </DialogTitle>
               <DialogDescription>{t('form.description')}</DialogDescription>
-            </DialogHeader>
+            </ModalHeader>
             <RecommendFirstShell
               bare
               label={t('form.title')}
@@ -474,7 +474,7 @@ export function CreateDataExportDestinationDialog({
               </Alert>
             ) : null}
 
-            <DialogFooter>
+            <ModalFooter>
               <Button
                 type="button"
                 variant="outline"
@@ -488,10 +488,10 @@ export function CreateDataExportDestinationDialog({
               <Button type="submit" disabled={!canSubmit || create.isPending}>
                 {create.isPending ? t('form.submitting') : t('form.submit')}
               </Button>
-            </DialogFooter>
+            </ModalFooter>
           </form>
         )}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

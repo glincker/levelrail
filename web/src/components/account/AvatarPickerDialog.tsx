@@ -8,12 +8,8 @@ import {
   UploadGlassIcon,
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { DialogTitle } from '@/components/ui/dialog'
+import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import { InfoTip } from '@/components/ui/info-tip'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { BrandIcon } from '../BrandIcon'
@@ -182,9 +178,9 @@ export function AvatarPickerDialog({
     )
   const bodyCls = 'min-h-60'
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="confirm" className="sm:max-w-[32.5rem]">
-        <DialogHeader className="flex-row items-center gap-4 text-left">
+    <ModalShell open={open} onOpenChange={onOpenChange} size="md" focusBody>
+      <div className="grid gap-4">
+        <ModalHeader>
           <UserAvatar
             src={SELF_AVATAR_URL}
             version={version}
@@ -200,7 +196,7 @@ export function AvatarPickerDialog({
               {currentLabel}
             </Badge>
           </div>
-        </DialogHeader>
+        </ModalHeader>
         <Tabs defaultValue="upload">
           <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger
@@ -455,7 +451,7 @@ export function AvatarPickerDialog({
             {t('avatarPicker.done')}
           </Button>
         </div>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

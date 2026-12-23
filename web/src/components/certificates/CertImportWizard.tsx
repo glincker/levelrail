@@ -8,14 +8,12 @@ import {
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import {
   Table,
@@ -338,7 +336,7 @@ function Review({
           {t('summary', { ok: done, failed })}
         </p>
       ) : null}
-      <DialogFooter>
+      <ModalFooter>
         <Button type="button" variant="ghost" onClick={onClose}>
           {t('close')}
         </Button>
@@ -362,7 +360,7 @@ function Review({
               })
             : t('importN', { count: chosen.length })}
         </Button>
-      </DialogFooter>
+      </ModalFooter>
     </div>
   )
 }
@@ -393,12 +391,12 @@ export function CertImportWizard({
     onOpenChange(next)
   }
   return (
-    <Dialog open={open} onOpenChange={close}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-4xl">
-        <DialogHeader>
+    <ModalShell open={open} onOpenChange={close} size="xl" focusBody>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('title')}</DialogTitle>
           <DialogDescription>{t('description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {found ? (
           <Review
             found={found}
@@ -416,8 +414,8 @@ export function CertImportWizard({
             ) : null}
           </>
         )}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }
 

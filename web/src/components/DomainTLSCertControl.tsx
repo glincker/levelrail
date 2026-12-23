@@ -5,14 +5,15 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
@@ -230,21 +231,28 @@ export function DomainTLSCertControl({
               : t('proxySetup.byo.upload')}
           </Button>
           {uploaded ? (
-            <Dialog open={confirmingRevert} onOpenChange={setConfirmingRevert}>
-              <DialogTrigger
-                render={
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    disabled={pending}
-                  />
-                }
-              >
-                {t('proxySetup.byo.revert')}
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-sm">
-                <DialogHeader>
+            <ModalShell
+              open={confirmingRevert}
+              onOpenChange={setConfirmingRevert}
+              size="sm"
+              trigger={
+                <DialogTrigger
+                  render={
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={pending}
+                    />
+                  }
+                >
+                  {t('proxySetup.byo.revert')}
+                </DialogTrigger>
+              }
+              focusBody
+            >
+              <div className="grid gap-4">
+                <ModalHeader>
                   <DialogTitle className="flex items-center gap-1.5 text-destructive">
                     <TriangleAlertGlassIcon
                       className="size-6 text-tone-warning"
@@ -255,8 +263,8 @@ export function DomainTLSCertControl({
                   <DialogDescription>
                     {t('proxySetup.byo.revertBody')}
                   </DialogDescription>
-                </DialogHeader>
-                <DialogFooter>
+                </ModalHeader>
+                <ModalFooter>
                   <Button
                     type="button"
                     variant="outline"
@@ -293,9 +301,9 @@ export function DomainTLSCertControl({
                       ? t('proxySetup.byo.reverting')
                       : t('proxySetup.byo.revertConfirm')}
                   </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
+                </ModalFooter>
+              </div>
+            </ModalShell>
           ) : null}
         </div>
       </form>

@@ -719,7 +719,11 @@
       "open": "Solo contraseña",
       "protected": "Segundo factor activado"
     },
-    "title": "Seguridad de inicio de sesión"
+    "title": "Seguridad de inicio de sesión",
+    "parts": {
+      "account": "Tu cuenta",
+      "server": "Este servidor"
+    }
   },
   "tokens": {
     "scopeChip": {

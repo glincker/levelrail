@@ -11,13 +11,11 @@ import {
 } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import { useBrand } from '../hooks/useBrand'
 import { loginOptionsQueryOptions } from '../queries/signIn'
 import {
@@ -108,26 +106,31 @@ export function LockedOutDialog({ username }: { username?: string }) {
   const routes = localVM ? vmRoutes : serverRoutes
 
   return (
-    <Dialog>
-      <DialogTrigger
-        render={
-          <button
-            type="button"
-            className="inline-flex min-h-8 items-center text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
-          />
-        }
-      >
-        {t('lockedOut.link')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
+    <ModalShell
+      size="md"
+      trigger={
+        <DialogTrigger
+          render={
+            <button
+              type="button"
+              className="inline-flex min-h-8 items-center text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
+            />
+          }
+        >
+          {t('lockedOut.link')}
+        </DialogTrigger>
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>
             {t(localVM ? 'lockedOut.vm.title' : 'lockedOut.title')}
           </DialogTitle>
           <DialogDescription>
             {t(localVM ? 'lockedOut.vm.description' : 'lockedOut.description')}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <ol className="space-y-3">
           {routes.map((r, i) => (
             <li
@@ -172,7 +175,7 @@ export function LockedOutDialog({ username }: { username?: string }) {
             </>
           ) : null}
         </p>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

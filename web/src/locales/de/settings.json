@@ -1006,6 +1006,10 @@
     "loginProtection": {
       "title": "Anmeldeschutz",
       "body": "Fehlgeschlagene Anmeldeversuche sind pro IP-Adresse und Benutzername begrenzt, und jeder weitere Fehlversuch lässt die nächste erlaubte Anfrage länger warten als die vorherige. Ein paar falsch eingegebene Passwörter sperren Sie nie aus, aber wiederholtes automatisiertes Raten wird mit jedem Versuch langsamer."
+    },
+    "parts": {
+      "account": "Ihr Konto",
+      "server": "Dieser Server"
     }
   },
   "controlPlaneHealth": {

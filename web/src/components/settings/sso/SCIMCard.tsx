@@ -19,14 +19,12 @@ import { CopyField } from '@/components/traffic/CopyField'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import {
   Field,
   FieldDescription,
@@ -204,27 +202,29 @@ export function SCIMCard({
           ))}
         </ul>
       )}
-      <Dialog
+      <ModalShell
         open={shown !== null}
         onOpenChange={(open) => {
           if (!open) setShown(null)
         }}
+        size="md"
+        focusBody
       >
-        <DialogContent>
-          <DialogHeader>
+        <div className="grid gap-4">
+          <ModalHeader>
             <DialogTitle>{t('scim.shownOnceTitle')}</DialogTitle>
             <DialogDescription>{t('scim.shownOnceBody')}</DialogDescription>
-          </DialogHeader>
+          </ModalHeader>
           {shown ? (
             <CopyField value={shown.token} label={t('scim.shownOnceTitle')} />
           ) : null}
-          <DialogFooter>
+          <ModalFooter>
             <Button type="button" onClick={() => setShown(null)}>
               {t('scim.done')}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ModalFooter>
+        </div>
+      </ModalShell>
       <ConfirmDialog
         open={revoking !== null}
         onOpenChange={(open) => {

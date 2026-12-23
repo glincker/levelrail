@@ -3,14 +3,15 @@ import { useTranslation } from 'react-i18next'
 import { CascadeDeleteOption } from './CascadeDeleteOption'
 import { TrashGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { useDeleteOrganization } from '../queries/organizations'
@@ -54,15 +55,22 @@ export function DeleteOrganizationDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      {controlled ? null : (
-        <DialogTrigger render={<Button variant="destructive" size="sm" />}>
-          <TrashGlassIcon className="size-5" aria-hidden="true" />
-          Delete
-        </DialogTrigger>
-      )}
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="sm"
+      trigger={
+        controlled ? null : (
+          <DialogTrigger render={<Button variant="destructive" size="sm" />}>
+            <TrashGlassIcon className="size-5" aria-hidden="true" />
+            Delete
+          </DialogTrigger>
+        )
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle className="flex items-center gap-1.5 text-destructive">
             <TriangleAlertGlassIcon
               className="size-6 text-tone-warning"
@@ -75,7 +83,7 @@ export function DeleteOrganizationDialog({
             it keep running exactly as they are, they just become
             organization-less again. This cannot be undone from here.
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {projectCount !== undefined && projectCount > 0 ? (
           <p className="text-sm text-foreground">
             {t('organizationsList.deleteHolds', { count: projectCount })}
@@ -87,7 +95,7 @@ export function DeleteOrganizationDialog({
           </p>
         ) : null}
         <CascadeDeleteOption checked={cascade} onChange={setCascade} />
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -121,8 +129,8 @@ export function DeleteOrganizationDialog({
               ? 'Deleting...'
               : 'Delete organization'}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

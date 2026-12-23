@@ -756,6 +756,8 @@
       "fewer": "閉じる"
     },
     "notifications": {
+      "markAllRead": "すべて既読にする",
+      "caughtUp": "未読はありません。",
       "title": "通知",
       "unread": "通知: 未読{{count}}件",
       "allRead": "通知: すべて既読"

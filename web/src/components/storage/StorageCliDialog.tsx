@@ -2,13 +2,11 @@ import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ShieldCheckGlassIcon } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import { ModalHeader, ModalShell } from '@/components/ui/modal-shell'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { TerminalBlock } from '@/components/ui/terminal-block'
 import { useIsRoot } from '@/hooks/useIsRoot'
@@ -83,13 +81,16 @@ export function StorageCliDialog({
   const server = serverUrl ?? window.location.origin
   const [tab, setTab] = useState<StorageCliTab>('usage')
   return (
-    <Dialog>
-      <DialogTrigger render={children} />
-      <DialogContent className="sm:max-w-3xl">
-        <DialogHeader>
+    <ModalShell
+      size="lg"
+      trigger={<DialogTrigger render={children} />}
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('title')}</DialogTitle>
           <DialogDescription>{t('description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <p className="text-xs text-muted-foreground">
           {t('server', { server })}{' '}
           {t('yourRole', { role: t(`role.${effectiveRole}`) })}
@@ -135,7 +136,7 @@ export function StorageCliDialog({
             </TabsContent>
           ))}
         </Tabs>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

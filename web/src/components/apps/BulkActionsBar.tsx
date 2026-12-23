@@ -11,14 +11,12 @@ import {
   TriangleAlertGlassIcon,
   XGlassIcon,
 } from '@thesvg/ui-react'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
@@ -215,14 +213,16 @@ export function BulkDialog({
     : 0
 
   return (
-    <Dialog
+    <ModalShell
       open
       onOpenChange={(open) => {
         if (!open && !running) onClose(applied !== null)
       }}
+      size="md"
+      focusBody
     >
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>
             {applied
               ? t('bulkBar.resultsTitle', { action: label })
@@ -239,7 +239,7 @@ export function BulkDialog({
                 })
               : t('bulkBar.reviewDescription')}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {applied ? (
           <ResultList results={applied.results} />
         ) : plan ? (
@@ -305,7 +305,7 @@ export function BulkDialog({
             {error}
           </p>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -333,9 +333,9 @@ export function BulkDialog({
                   })}
             </Button>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
 

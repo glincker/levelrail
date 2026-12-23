@@ -9,14 +9,15 @@ import {
   TriangleAlertGlassIcon,
 } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -128,27 +129,34 @@ export function SaveAsTemplateDialog({
   })
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      {control?.hideTrigger ? null : (
-        <DialogTrigger
-          render={<Button type="button" variant="outline" size="sm" />}
-        >
-          <PackageGlassIcon className="size-5" aria-hidden="true" />
-          Save as template
-        </DialogTrigger>
-      )}
-      <DialogContent className="sm:max-w-sm">
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="sm"
+      trigger={
+        control?.hideTrigger ? null : (
+          <DialogTrigger
+            render={<Button type="button" variant="outline" size="sm" />}
+          >
+            <PackageGlassIcon className="size-5" aria-hidden="true" />
+            Save as template
+          </DialogTrigger>
+        )
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
         {saveAsTemplate.data ? (
           <>
-            <DialogHeader>
+            <ModalHeader>
               <DialogTitle>Template saved</DialogTitle>
               <DialogDescription>
                 &ldquo;{appName}&rdquo;&apos;s current configuration is now a
                 reusable template.
               </DialogDescription>
-            </DialogHeader>
+            </ModalHeader>
             <SavedTemplateSummary result={saveAsTemplate.data} />
-            <DialogFooter>
+            <ModalFooter>
               <Button
                 type="button"
                 onClick={() => {
@@ -157,11 +165,11 @@ export function SaveAsTemplateDialog({
               >
                 Done
               </Button>
-            </DialogFooter>
+            </ModalFooter>
           </>
         ) : (
           <>
-            <DialogHeader>
+            <ModalHeader>
               <DialogTitle>
                 Save &ldquo;{appName}&rdquo; as a template
               </DialogTitle>
@@ -171,7 +179,7 @@ export function SaveAsTemplateDialog({
                 Secret, database, and vault-backed env values are never
                 captured, only their key names.
               </DialogDescription>
-            </DialogHeader>
+            </ModalHeader>
             <form
               onSubmit={(e) => {
                 void onSubmit(e)
@@ -208,7 +216,7 @@ export function SaveAsTemplateDialog({
                 </p>
               ) : null}
 
-              <DialogFooter>
+              <ModalFooter>
                 <Button
                   type="button"
                   variant="outline"
@@ -221,11 +229,11 @@ export function SaveAsTemplateDialog({
                 <Button type="submit" disabled={saveAsTemplate.isPending}>
                   {saveAsTemplate.isPending ? 'Saving...' : 'Save template'}
                 </Button>
-              </DialogFooter>
+              </ModalFooter>
             </form>
           </>
         )}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

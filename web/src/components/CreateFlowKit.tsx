@@ -1,11 +1,7 @@
 import type { ComponentProps, FormEvent, ReactNode } from 'react'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
-import {
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { ModalFooter, ModalHeader } from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -25,7 +21,7 @@ export function CreateFlowHeader({
   description?: ReactNode
 }) {
   return (
-    <DialogHeader>
+    <ModalHeader>
       <DialogTitle className="flex items-center gap-2">
         {icon}
         {title}
@@ -33,7 +29,7 @@ export function CreateFlowHeader({
       {description ? (
         <DialogDescription>{description}</DialogDescription>
       ) : null}
-    </DialogHeader>
+    </ModalHeader>
   )
 }
 
@@ -171,7 +167,7 @@ export function CreateFlowShell({
       <form onSubmit={onSubmit} className="space-y-4">
         {children}
         <CreateFlowError message={error} id={errorId} />
-        <DialogFooter>
+        <ModalFooter>
           {secondaryFooter}
           <CreateFlowSubmitButton
             pending={pending}
@@ -180,7 +176,7 @@ export function CreateFlowShell({
           >
             {submitLabel}
           </CreateFlowSubmitButton>
-        </DialogFooter>
+        </ModalFooter>
       </form>
     </>
   )

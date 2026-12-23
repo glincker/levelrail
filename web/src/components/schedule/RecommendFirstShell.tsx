@@ -1,6 +1,6 @@
 import { useId, type FormEvent, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
-import { DialogFooter } from '@/components/ui/dialog'
+import { ModalFooter } from '@/components/ui/modal-shell'
 
 /** RecommendFirstShell shows the recommended choices, an Advanced toggle for the raw form, and a sticky action footer. */
 export function RecommendFirstShell({
@@ -59,11 +59,7 @@ export function RecommendFirstShell({
           {advancedOpen ? advanced : null}
         </div>
       </div>
-      {footer ? (
-        <DialogFooter className="bottom-0 mx-0 mb-0 last:mb-0 flex-row flex-wrap items-center justify-end gap-2 p-0 py-2">
-          {footer}
-        </DialogFooter>
-      ) : null}
+      {footer ? <ModalFooter>{footer}</ModalFooter> : null}
     </Root>
   )
 }

@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from './ui/dialog'
+} from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from './ui/alert'
 import { Button } from './ui/button'
 import { toast } from './ui/toast'
@@ -39,14 +40,21 @@ export function RemoveUserDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      {controlled ? null : (
-        <DialogTrigger render={<Button variant="destructive" size="sm" />}>
-          Remove
-        </DialogTrigger>
-      )}
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="sm"
+      trigger={
+        controlled ? null : (
+          <DialogTrigger render={<Button variant="destructive" size="sm" />}>
+            Remove
+          </DialogTrigger>
+        )
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle className="flex items-center gap-2">
             <TriangleAlertGlassIcon className="size-6 text-destructive" />
             Remove {user.email}?
@@ -55,7 +63,7 @@ export function RemoveUserDialog({
             This ends every active session for this account immediately. This
             cannot be undone.
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {deleteUser.isError ? (
           <Alert variant="destructive">
             <TriangleAlertGlassIcon
@@ -65,7 +73,7 @@ export function RemoveUserDialog({
             <AlertDescription>{deleteUser.error.message}</AlertDescription>
           </Alert>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -93,8 +101,8 @@ export function RemoveUserDialog({
           >
             {deleteUser.isPending ? 'Removing...' : 'Remove'}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

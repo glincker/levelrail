@@ -3,14 +3,15 @@ import { useUntypedNamespaceT } from '../i18n/untypedNamespaceT'
 import { useNavigate } from '@tanstack/react-router'
 import { CopyGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Field, FieldHint, FieldLabel } from '@/components/ui/field'
@@ -175,18 +176,25 @@ export function CloneEnvironmentDialog({
     (preview.data?.environment_secret_env_keys.length ?? 0) > 0
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button size="sm" variant="outline" />}>
-        <CopyGlassIcon className="size-5" aria-hidden="true" />
-        {tx('clone.trigger')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-2xl">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="md"
+      trigger={
+        <DialogTrigger render={<Button size="sm" variant="outline" />}>
+          <CopyGlassIcon className="size-5" aria-hidden="true" />
+          {tx('clone.trigger')}
+        </DialogTrigger>
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>
             {tx('clone.title', { name: environmentName })}
           </DialogTitle>
           <DialogDescription>{tx('clone.description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
 
         <RecommendFirstShell
           bare
@@ -379,7 +387,7 @@ export function CloneEnvironmentDialog({
           </Alert>
         ) : null}
 
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -401,8 +409,8 @@ export function CloneEnvironmentDialog({
           >
             {clone.isPending ? tx('clone.cloning') : tx('clone.submit')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

@@ -2,12 +2,8 @@ import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeftGlassIcon } from '@thesvg/ui-react'
-import {
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { ModalFooter, ModalHeader } from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { ApiError } from '@/lib/apiError'
@@ -185,7 +181,7 @@ export function HostedConnectFlow({
 
   return (
     <>
-      <DialogHeader>
+      <ModalHeader>
         <DialogTitle>{t('external.hosted.title')}</DialogTitle>
         <DialogDescription>
           {t('external.hosted.description')}{' '}
@@ -196,7 +192,7 @@ export function HostedConnectFlow({
             })}
           </span>
         </DialogDescription>
-      </DialogHeader>
+      </ModalHeader>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-px py-1">
         {step === 'provider' ? (
@@ -243,7 +239,7 @@ export function HostedConnectFlow({
         ) : null}
       </div>
 
-      <DialogFooter>
+      <ModalFooter>
         {step === 'provider' ? null : (
           <Button
             type="button"
@@ -277,7 +273,7 @@ export function HostedConnectFlow({
               : t('external.hosted.save')}
           </Button>
         ) : null}
-      </DialogFooter>
+      </ModalFooter>
     </>
   )
 }

@@ -21,14 +21,15 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import {
   Field,
   FieldError,
@@ -79,25 +80,32 @@ function DetachVolumeButton({
 }) {
   const [open, setOpen] = useState(false)
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        render={
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            disabled={disabled}
-            aria-label={`Detach ${volume.name}`}
+    <ModalShell
+      open={open}
+      onOpenChange={setOpen}
+      size="sm"
+      trigger={
+        <DialogTrigger
+          render={
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              disabled={disabled}
+              aria-label={`Detach ${volume.name}`}
+            />
+          }
+        >
+          <TrashGlassIcon
+            className="size-5 text-muted-foreground"
+            aria-hidden="true"
           />
-        }
-      >
-        <TrashGlassIcon
-          className="size-5 text-muted-foreground"
-          aria-hidden="true"
-        />
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
+        </DialogTrigger>
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle className="flex items-center gap-1.5 text-destructive">
             <TriangleAlertGlassIcon
               className="size-6 text-tone-warning"
@@ -110,8 +118,8 @@ function DetachVolumeButton({
             redeploy or restart. The volume itself is not deleted and can be
             reattached later.
           </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
+        </ModalHeader>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -129,9 +137,9 @@ function DetachVolumeButton({
           >
             Detach
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
 

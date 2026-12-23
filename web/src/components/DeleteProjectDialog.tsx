@@ -2,14 +2,15 @@ import { useState } from 'react'
 import { CascadeDeleteOption } from './CascadeDeleteOption'
 import { TrashGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { useDeleteProject } from '../queries/projects'
@@ -57,15 +58,22 @@ export function DeleteProjectDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      {controlled ? null : (
-        <DialogTrigger render={<Button variant="destructive" size="sm" />}>
-          <TrashGlassIcon className="size-5" aria-hidden="true" />
-          Delete
-        </DialogTrigger>
-      )}
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
+    <ModalShell
+      open={open}
+      onOpenChange={handleOpenChange}
+      size="sm"
+      trigger={
+        controlled ? null : (
+          <DialogTrigger render={<Button variant="destructive" size="sm" />}>
+            <TrashGlassIcon className="size-5" aria-hidden="true" />
+            Delete
+          </DialogTrigger>
+        )
+      }
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle className="flex items-center gap-1.5 text-destructive">
             <TriangleAlertGlassIcon
               className="size-6 text-tone-warning"
@@ -78,14 +86,14 @@ export function DeleteProjectDialog({
             under it keep running exactly as they are, they just become
             project-less again. This cannot be undone from here.
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {deleteProject.isError ? (
           <p className="text-sm text-destructive">
             {deleteProject.error.message}
           </p>
         ) : null}
         <CascadeDeleteOption checked={cascade} onChange={setCascade} />
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -117,8 +125,8 @@ export function DeleteProjectDialog({
           >
             {deleteProject.isPending ? 'Deleting...' : 'Delete project'}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

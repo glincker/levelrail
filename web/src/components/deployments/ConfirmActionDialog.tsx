@@ -1,12 +1,10 @@
 import { Button } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import type { PendingAction } from '../../hooks/useDeploymentActions'
 import { confirmCopy } from '../../lib/deploymentConfirmCopy'
 
@@ -25,22 +23,24 @@ export function ConfirmActionDialog({
 }: ConfirmActionDialogProps) {
   const copy = action ? confirmCopy(action) : null
   return (
-    <Dialog
+    <ModalShell
       open={action !== null}
       onOpenChange={(o) => {
         if (!o) onDismiss()
       }}
+      size="md"
+      focusBody
     >
-      <DialogContent>
+      <div className="grid gap-4">
         {copy && (
           <>
-            <DialogHeader>
+            <ModalHeader>
               <DialogTitle>{copy.title}</DialogTitle>
               <DialogDescription className="break-all">
                 {copy.description}
               </DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
+            </ModalHeader>
+            <ModalFooter>
               <Button variant="outline" onClick={onDismiss} disabled={busy}>
                 Keep as is
               </Button>
@@ -51,10 +51,10 @@ export function ConfirmActionDialog({
               >
                 {copy.confirm}
               </Button>
-            </DialogFooter>
+            </ModalFooter>
           </>
         )}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

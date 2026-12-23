@@ -4,14 +4,12 @@ import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { StatusBadge } from '@/components/ui/status-badge'
@@ -92,9 +90,14 @@ function ConfirmSheet({
   }
 
   return (
-    <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogContent>
-        <DialogHeader>
+    <ModalShell
+      open
+      onOpenChange={(open) => (open ? undefined : onClose())}
+      size="md"
+      focusBody
+    >
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>
             {t(
               upgrade
@@ -108,7 +111,7 @@ function ConfirmSheet({
           <DialogDescription>
             {t('marketplace.sheet.description')}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {preview.isError ? (
           <Alert variant="destructive">
             <AlertTitle>{t('marketplace.sheet.failed')}</AlertTitle>
@@ -223,7 +226,7 @@ function ConfirmSheet({
             ) : null}
           </div>
         )}
-        <DialogFooter>
+        <ModalFooter>
           <Button type="button" variant="outline" onClick={onClose}>
             {t('marketplace.cancel')}
           </Button>
@@ -240,8 +243,8 @@ function ConfirmSheet({
                     : 'marketplace.sheet.install',
                 )}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

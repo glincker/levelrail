@@ -14,14 +14,12 @@ import {
 } from '@thesvg/ui-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -332,15 +330,15 @@ function AddDomainsBody({
   if (apps.length === 0) {
     return (
       <>
-        <DialogHeader>
+        <ModalHeader>
           <DialogTitle>{t('page.addDialog.title')}</DialogTitle>
           <DialogDescription>{t('page.addDialog.noApps')}</DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
+        </ModalHeader>
+        <ModalFooter>
           <Button render={<Link to="/apps" />} nativeButton={false}>
             {t('page.empty.noAppsAction')}
           </Button>
-        </DialogFooter>
+        </ModalFooter>
       </>
     )
   }
@@ -350,12 +348,12 @@ function AddDomainsBody({
     const failedCount = outcomes.length - okCount
     return (
       <>
-        <DialogHeader>
+        <ModalHeader>
           <DialogTitle>{t('page.addDialog.resultsTitle')}</DialogTitle>
           <DialogDescription>
             {t('page.addDialog.resultsBody')}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <p className="text-xs text-muted-foreground">
           {t('page.addDialog.summary', { ok: okCount, failed: failedCount })}
         </p>
@@ -369,7 +367,7 @@ function AddDomainsBody({
             />
           ))}
         </ul>
-        <DialogFooter>
+        <ModalFooter>
           {failedCount > 0 ? (
             <Button
               type="button"
@@ -409,7 +407,7 @@ function AddDomainsBody({
           <Button type="button" onClick={onClose}>
             {t('page.addDialog.done')}
           </Button>
-        </DialogFooter>
+        </ModalFooter>
       </>
     )
   }
@@ -438,10 +436,10 @@ function AddDomainsBody({
         void submit(e)
       }}
     >
-      <DialogHeader>
+      <ModalHeader>
         <DialogTitle>{t('page.addDialog.title')}</DialogTitle>
         <DialogDescription>{t('page.addDialog.description')}</DialogDescription>
-      </DialogHeader>
+      </ModalHeader>
 
       <FormErrorSummary
         form={form}
@@ -523,14 +521,14 @@ function AddDomainsBody({
         </Alert>
       ) : null}
 
-      <DialogFooter>
+      <ModalFooter>
         <Button type="submit" disabled={!canSubmit}>
           {isSubmitting ? <LevelrailLoader size="row" decorative /> : null}
           {isSubmitting
             ? t('page.addDialog.submitting')
             : t('page.addDialog.submit', { count: analysis.domains.length })}
         </Button>
-      </DialogFooter>
+      </ModalFooter>
     </form>
   )
 }
@@ -636,8 +634,8 @@ export function AddDomainsDialog({
   initialApp?: string
 }) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+    <ModalShell open={open} onOpenChange={onOpenChange} size="md" focusBody>
+      <div className="grid gap-4">
         {open ? (
           <AddDomainsModes
             apps={apps}
@@ -648,7 +646,7 @@ export function AddDomainsDialog({
             }}
           />
         ) : null}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }

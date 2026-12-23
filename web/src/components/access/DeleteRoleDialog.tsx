@@ -2,14 +2,15 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
@@ -23,7 +24,7 @@ export function DeleteRoleDialog({ role }: { role: RoleResource }) {
   const inUse = (role.user_count ?? 0) > 0
 
   return (
-    <Dialog
+    <ModalShell
       open={open}
       onOpenChange={(next) => {
         setOpen(next)
@@ -31,12 +32,16 @@ export function DeleteRoleDialog({ role }: { role: RoleResource }) {
           del.reset()
         }
       }}
+      size="sm"
+      trigger={
+        <DialogTrigger render={<Button variant="destructive" size="sm" />}>
+          {t('roles.table.delete')}
+        </DialogTrigger>
+      }
+      focusBody
     >
-      <DialogTrigger render={<Button variant="destructive" size="sm" />}>
-        {t('roles.table.delete')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle className="flex items-center gap-2">
             <TriangleAlertGlassIcon className="size-6 text-destructive" />
             {t('roles.deleteDialog.title', { name: role.name })}
@@ -44,7 +49,7 @@ export function DeleteRoleDialog({ role }: { role: RoleResource }) {
           <DialogDescription>
             {t('roles.deleteDialog.description')}
           </DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         {inUse ? (
           <Alert variant="destructive">
             <TriangleAlertGlassIcon
@@ -65,7 +70,7 @@ export function DeleteRoleDialog({ role }: { role: RoleResource }) {
             <AlertDescription>{del.error.message}</AlertDescription>
           </Alert>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button
             type="button"
             variant="outline"
@@ -98,8 +103,8 @@ export function DeleteRoleDialog({ role }: { role: RoleResource }) {
               ? t('roles.deleteDialog.deleting')
               : t('roles.deleteDialog.confirm')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }

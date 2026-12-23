@@ -3,14 +3,15 @@ import { useTranslation } from 'react-i18next'
 import { ImportGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import {
-  Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  ModalFooter,
+  ModalHeader,
+  ModalShell,
+} from '@/components/ui/modal-shell'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 import { importBundle, type BundleImportResult } from '../../queries/appBundle'
@@ -56,22 +57,26 @@ export default function ImportBundleDialog() {
   }
 
   return (
-    <Dialog
+    <ModalShell
       open={open}
       onOpenChange={(next) => {
         setOpen(next)
         if (!next) reset()
       }}
+      size="sm"
+      trigger={
+        <DialogTrigger render={<Button variant="outline" size="sm" />}>
+          <ImportGlassIcon size="1.4em" aria-hidden="true" />
+          {t('bundleImport.open')}
+        </DialogTrigger>
+      }
+      focusBody
     >
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
-        <ImportGlassIcon size="1.4em" aria-hidden="true" />
-        {t('bundleImport.open')}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
+      <div className="grid gap-4">
+        <ModalHeader>
           <DialogTitle>{t('bundleImport.title')}</DialogTitle>
           <DialogDescription>{t('bundleImport.description')}</DialogDescription>
-        </DialogHeader>
+        </ModalHeader>
         <div className="flex flex-col gap-3">
           <Input
             type="file"
@@ -126,7 +131,7 @@ export default function ImportBundleDialog() {
             </p>
           ) : null}
         </div>
-        <DialogFooter>
+        <ModalFooter>
           {plan ? (
             <Button disabled={busy} onClick={() => void run(false)}>
               {t('bundleImport.confirm')}
@@ -136,8 +141,8 @@ export default function ImportBundleDialog() {
               {t('bundleImport.preview')}
             </Button>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ModalFooter>
+      </div>
+    </ModalShell>
   )
 }
