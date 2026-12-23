@@ -48,7 +48,11 @@ func (c *Client) Logs(ctx context.Context, containerID string, follow bool, sinc
 		opts.Since = fmt.Sprintf("%d.%09d", since.Unix(), since.Nanosecond())
 	}
 
-	reader, err := c.openLogs(ctx, containerID, opts)
+	var reader *logStream
+	tty, err := c.hasTTY(ctx, containerID)
+	if err == nil {
+		reader, err = c.openLogs(ctx, containerID, opts)
+	}
 	if err != nil {
 		errCh <- fmt.Errorf("docker: logs %s: %w", containerID, err)
 		close(out)
@@ -69,7 +73,13 @@ func (c *Client) Logs(ctx context.Context, containerID string, follow bool, sinc
 	// response body) until the stream ends; its two writers are the pipe
 	// write ends the two scan goroutines below read from, one per stream.
 	go func() {
-		_, copyErr := stdcopy.StdCopy(stdoutW, stderrW, reader)
+		var copyErr error
+		if tty {
+			// A terminal merges both streams, so all of it counts as stdout.
+			_, copyErr = io.Copy(stdoutW, reader)
+		} else {
+			_, copyErr = stdcopy.StdCopy(stdoutW, stderrW, reader)
+		}
 		_ = stdoutW.CloseWithError(copyErr)
 		_ = stderrW.CloseWithError(copyErr)
 	}()

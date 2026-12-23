@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"os"
 	"slices"
 	"sort"
 	"strconv"
@@ -282,13 +281,30 @@ func databasesFirst(a store.ExternalApp, members []docker.ContainerState) []dock
 	return out
 }
 
-// runsControlPlane spots this process's own container: Docker sets the hostname to its short id.
-func runsControlPlane(members []docker.ContainerState) bool {
-	host, err := os.Hostname()
-	if err != nil || len(host) < 12 {
+// readSelf is a variable so tests can place the control plane in a container.
+var readSelf = docker.ReadSelf
+
+// refuseOwnStack answers the request when stopping members would, or might, stop this process.
+// Removing counts as stopping.
+func (rt *Router) refuseOwnStack(w http.ResponseWriter, r *http.Request, members []docker.ContainerState) bool {
+	self := readSelf()
+	if self == (docker.Self{}) {
 		return false
 	}
-	return slices.ContainsFunc(members, func(c docker.ContainerState) bool { return strings.HasPrefix(c.ID, host) })
+	_, hosts, err := rt.adoptHostContainers(r.Context())
+	if err != nil {
+		rt.logger.Error("api: inspect containers before stop failed", slog.String("error", err.Error()))
+		writeError(w, http.StatusServiceUnavailable, "could not check whether this stack runs the control plane, so nothing was changed")
+		return true
+	}
+	own := adopt.FindOwn(hosts, self)
+	for _, c := range members {
+		if err := own[c.ID]; err != nil {
+			writeError(w, http.StatusConflict, err.Error())
+			return true
+		}
+	}
+	return false
 }
 
 func (rt *Router) handleRunExternalApp(w http.ResponseWriter, r *http.Request, start bool) {
@@ -308,8 +324,7 @@ func (rt *Router) handleRunExternalApp(w http.ResponseWriter, r *http.Request, s
 		writeError(w, http.StatusConflict, "no container of this app is left on the server; create it again with the tool that runs it")
 		return
 	}
-	if !start && runsControlPlane(members) {
-		writeError(w, http.StatusConflict, "this stack runs the control plane itself, so it cannot be stopped from here")
+	if !start && rt.refuseOwnStack(w, r, members) {
 		return
 	}
 	members = databasesFirst(a, members)

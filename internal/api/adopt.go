@@ -41,7 +41,7 @@ func (rt *Router) handleAdoptDiscovery(w http.ResponseWriter, r *http.Request) {
 		rt.internalError(w, "api: adopt discovery failed", err)
 		return
 	}
-	rep := adopt.Build(hosts)
+	rep := adopt.FindOwn(hosts, readSelf()).Hide(adopt.Build(hosts))
 	rt.markAdopted(ctx, &rep)
 	writeJSON(w, http.StatusOK, rep)
 }

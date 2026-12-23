@@ -40,6 +40,7 @@ func (f *fakeOrphanedContainerManager) Remove(_ context.Context, id string, _ bo
 
 func newTestRouterWithOrphanedContainers(t *testing.T, lister ContainerLister, mgr OrphanedContainerManager) (*Router, *store.DB) {
 	t.Helper()
+	setSelf(t, docker.Self{})
 	db := openTestDB(t)
 	return NewRouter(discardLogger(), testBrand(), db, WithContainerLister(lister), WithOrphanedContainerManager(mgr)), db
 }

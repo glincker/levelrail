@@ -96,7 +96,8 @@ func (rt *Router) handleAdoptInPlace(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusServiceUnavailable, "docker is not available on this control plane")
 		return
 	}
-	resp := adoptInPlaceResponse{Plan: adopt.PlanInPlace(adopt.Build(hosts))}
+	own := adopt.FindOwn(hosts, readSelf())
+	resp := adoptInPlaceResponse{Plan: own.Skip(adopt.PlanInPlace(adopt.Build(hosts)))}
 	if req.Name != "" {
 		if resp.Plan, err = adopt.PlanInPlaceFor(adopt.Build(hosts), req.Name); err != nil {
 			writeError(w, http.StatusConflict, err.Error())
@@ -104,6 +105,10 @@ func (rt *Router) handleAdoptInPlace(w http.ResponseWriter, r *http.Request) {
 		}
 		if len(resp.Plan.Records) == 0 {
 			writeError(w, http.StatusNotFound, "no unmanaged container or stack named "+req.Name)
+			return
+		}
+		if err := own.Refuse(resp.Plan.Records[0].Containers); err != nil {
+			writeError(w, http.StatusConflict, err.Error())
 			return
 		}
 	}

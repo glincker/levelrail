@@ -20,6 +20,7 @@ type externalFakeDocker struct {
 	docker.Runtime
 	states []docker.ContainerState
 	order  []string
+	mounts []docker.HostMount
 }
 
 func (f *externalFakeDocker) ListByPrefix(context.Context, string) ([]docker.ContainerState, error) {
@@ -31,7 +32,7 @@ func (f *externalFakeDocker) InspectHostContainers(context.Context, func(string,
 	for _, c := range f.states {
 		out = append(out, docker.HostContainer{
 			ID: c.ID, Name: c.Name, Image: c.Image, State: "exited", ComposeProject: "blog", ComposeService: docker.ComposeService(c.Labels),
-			Mounts: []docker.HostMount{{Type: "bind", Source: "/volume1/blog", Target: "/config"}},
+			Mounts: append([]docker.HostMount{{Type: "bind", Source: "/volume1/blog", Target: "/config"}}, f.mounts...),
 		})
 	}
 	return out, nil
@@ -123,6 +124,73 @@ func TestExternalAppLifecycle(t *testing.T) {
 	call(http.MethodGet, "/api/v1/external-apps/blog", "", http.StatusNotFound)
 	if len(fake.states) != 2 || len(fake.order) != 4 || len(mgr.removed)+len(mgr.stopped) != 0 {
 		t.Fatalf("release touched containers: %v, removed %v", fake.order, mgr.removed)
+	}
+}
+
+func setSelf(t *testing.T, s docker.Self) {
+	t.Helper()
+	was := readSelf
+	readSelf = func() docker.Self { return s }
+	t.Cleanup(func() { readSelf = was })
+}
+
+func TestExternalAppNeverTouchesTheControlPlane(t *testing.T) {
+	const claim = "/api/v1/migration/adopt/in-place"
+	socket := []docker.HostMount{{Type: "bind", Source: "/var/run/docker.sock", Target: "/var/run/docker.sock"}}
+	for name, tc := range map[string]struct {
+		self   docker.Self
+		mounts []docker.HostMount
+		status int
+		listed bool
+	}{
+		"own container is in the stack":          {docker.Self{ID: "db", InContainer: true}, nil, http.StatusConflict, false},
+		"own container unknown, has socket":      {docker.Self{InContainer: true}, socket, http.StatusConflict, true},
+		"own container unknown, no socket":       {docker.Self{InContainer: true}, nil, http.StatusOK, true},
+		"control plane runs outside a container": {docker.Self{}, socket, http.StatusOK, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			rt, db, fake, mgr := newExternalAppRouter(t)
+			setSelf(t, tc.self)
+			fake.mounts = tc.mounts
+			cookie := loginTestSession(t, rt, db)
+			call := func(method, path, body string) *httptest.ResponseRecorder {
+				rec := httptest.NewRecorder()
+				rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, method, path, body))
+				return rec
+			}
+			if rec := call(http.MethodGet, "/api/v1/migration/adopt/discovery", ""); rec.Code != http.StatusOK || strings.Contains(rec.Body.String(), "compose:blog") != tc.listed {
+				t.Errorf("discovery = %d %s, want listed %v", rec.Code, rec.Body.String(), tc.listed)
+			}
+			if rec := call(http.MethodPost, claim, `{"apply":true,"name":"blog"}`); rec.Code != tc.status {
+				t.Errorf("claim = %d, want %d: %s", rec.Code, tc.status, rec.Body.String())
+			}
+			// The unclaimed container's own stop and remove are guarded the same way.
+			if err := db.DeleteExternalApp(context.Background(), "blog"); err != nil && tc.status == http.StatusOK {
+				t.Fatal(err)
+			}
+			for _, verb := range []string{"stop", "remove"} {
+				if rec := call(http.MethodPost, "/api/v1/system/containers/blog-app-1/"+verb, ""); rec.Code != tc.status {
+					t.Errorf("container %s = %d, want %d: %s", verb, rec.Code, tc.status, rec.Body.String())
+				}
+			}
+			if changed := len(mgr.stopped)+len(mgr.removed) > 0; changed != (tc.status == http.StatusOK) {
+				t.Errorf("container changed = %v: %v %v", changed, mgr.stopped, mgr.removed)
+			}
+			// Claiming everything must skip the same stack.
+			call(http.MethodPost, claim, `{"apply":true}`)
+			if _, err := db.GetExternalApp(context.Background(), "blog"); (err == nil) != (tc.status == http.StatusOK) {
+				t.Errorf("record after claim: %v", err)
+			}
+			// A record made before this check existed must not allow a stop either.
+			if err := db.PutExternalApp(context.Background(), store.ExternalApp{Name: "blog", ComposeProject: "blog", Record: "{}"}); err != nil {
+				t.Fatal(err)
+			}
+			fake.states[0].Running = true
+			rec := call(http.MethodPost, "/api/v1/external-apps/blog/stop", "")
+			if rec.Code != tc.status || fake.states[0].Running != (tc.status != http.StatusOK) {
+				t.Errorf("stop = %d, want %d: %s, order %v", rec.Code, tc.status, rec.Body.String(), fake.order)
+			}
+		})
 	}
 }
 

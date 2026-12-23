@@ -27,8 +27,9 @@ type ImportEnvVar struct {
 
 // ImportPort mirrors internal/importplan's PortMapping.
 type ImportPort struct {
-	Host      int `json:"host,omitempty"`
-	Container int `json:"container"`
+	Host      int    `json:"host,omitempty"`
+	Container int    `json:"container"`
+	Protocol  string `json:"protocol,omitempty"`
 }
 
 // ImportVolume mirrors internal/importplan's VolumeMount.
@@ -48,20 +49,23 @@ type ImportWarning struct {
 
 // ImportService mirrors internal/importplan's ServicePlan.
 type ImportService struct {
-	Name        string         `json:"name"`
-	Image       string         `json:"image,omitempty"`
-	Build       string         `json:"build"`
-	BuildReason string         `json:"build_reason,omitempty"`
-	Port        int            `json:"port,omitempty"`
-	Ports       []ImportPort   `json:"ports,omitempty"`
-	Command     []string       `json:"command,omitempty"`
-	Entrypoint  []string       `json:"entrypoint,omitempty"`
-	HealthPath  string         `json:"health_path,omitempty"`
-	Env         []ImportEnvVar `json:"env,omitempty"`
-	Volumes     []ImportVolume `json:"volumes,omitempty"`
-	Restart     string         `json:"restart,omitempty"`
-	MemoryBytes int64          `json:"memory_bytes,omitempty"`
-	NanoCPUs    int64          `json:"nano_cpus,omitempty"`
+	Name        string       `json:"name"`
+	Image       string       `json:"image,omitempty"`
+	Build       string       `json:"build"`
+	BuildReason string       `json:"build_reason,omitempty"`
+	Port        int          `json:"port,omitempty"`
+	Ports       []ImportPort `json:"ports,omitempty"`
+	// HostPort and PublishedPorts are what an app create sends to honour Ports.
+	HostPort       int             `json:"host_port,omitempty"`
+	PublishedPorts []PublishedPort `json:"published_ports,omitempty"`
+	Command        []string        `json:"command,omitempty"`
+	Entrypoint     []string        `json:"entrypoint,omitempty"`
+	HealthPath     string          `json:"health_path,omitempty"`
+	Env            []ImportEnvVar  `json:"env,omitempty"`
+	Volumes        []ImportVolume  `json:"volumes,omitempty"`
+	Restart        string          `json:"restart,omitempty"`
+	MemoryBytes    int64           `json:"memory_bytes,omitempty"`
+	NanoCPUs       int64           `json:"nano_cpus,omitempty"`
 }
 
 // ImportPlan mirrors internal/importplan's DeploymentPlan.

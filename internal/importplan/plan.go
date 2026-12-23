@@ -131,6 +131,7 @@ func finalize(p *DeploymentPlan, in Input) {
 			}
 		}
 	}
+	applyPorts(p)
 	if p.Deploy == DeployCompose && p.Source == SourceDockerRun {
 		p.ComposeYAML = generateCompose(p.Services, in.Env)
 	}
@@ -225,18 +226,15 @@ func planDockerRun(in Input) (*DeploymentPlan, error) {
 		runtime: dr.runtimeKeys(),
 	}
 	warns := append(imageWarnings(dr.Image), dr.Warnings...)
-	switch {
-	case len(dr.Ports) > 0:
-		svc.Port = dr.Ports[0].Container
+	switch first := routedTCP(dr.Ports, nil); {
+	case first > 0:
+		svc.Port = first
 	default:
 		if port, ok := wellKnownPorts[imageBaseName(dr.Image)]; ok {
 			svc.Port = port
 		} else {
 			warns = append(warns, Warning{Code: "port_unknown", Message: "no -p flag was given, so no container port is known; set one before deploying"})
 		}
-	}
-	if len(dr.Ports) > 1 {
-		warns = append(warns, Warning{Code: "extra_ports", Message: "only the first published port is routed through the ingress; other ports are published on the host"})
 	}
 	deploy := DeployApp
 	if len(dr.Volumes) > 0 || len(dr.Command) > 0 || len(dr.Entrypoint) > 0 || dr.Restart != "" || len(svc.runtime) > 0 {

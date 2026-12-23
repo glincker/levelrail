@@ -1021,4 +1021,10 @@ var paramRouteScopeAllowlist = map[string]string{ //nolint:gosec // route names 
 	"POST /api/v1/server-links/{id}/resume":                                                 "requireAbility(AbilityRoot), instance level resource with no app or database scope: handleResumeServerLink",
 	"POST /api/v1/server-links/{id}/suspend":                                                "requireAbility(AbilityRoot), instance level resource with no app or database scope: handleSuspendServerLink",
 	"PUT /api/v1/server-links/{id}/grants":                                                  "requireAbility(AbilityRoot), instance level resource with no app or database scope: handleSetServerLinkGrants",
+	"GET /api/v1/external-apps/{name}":                                                      "requireAbility(AbilityRoot), host level stack owned by another tool, no app or database scope: handleGetExternalApp",
+	"GET /api/v1/external-apps/{name}/logs":                                                 "requireAbility(AbilityRoot), host level stack owned by another tool, no app or database scope: handleExternalAppLogs",
+	"POST /api/v1/external-apps/{name}/start":                                               "requireAbility(AbilityRoot), host level stack owned by another tool, no app or database scope: handleStartExternalApp",
+	"POST /api/v1/external-apps/{name}/stop":                                                "requireAbility(AbilityRoot), host level stack owned by another tool, no app or database scope: handleStopExternalApp",
+	"PUT /api/v1/external-apps/{name}/project":                                              "requireAbility(AbilityRoot), host level stack owned by another tool, no app or database scope: handleSetExternalAppProject",
+	"DELETE /api/v1/external-apps/{name}":                                                   "requireAbility(AbilityRoot), host level stack owned by another tool, no app or database scope: handleReleaseExternalApp",
 }

@@ -8,6 +8,7 @@ import { getDemoInfo } from '../lib/demoStore'
 import { buildDemoRepoPlan } from '../lib/demoImportSample'
 import { guessImportSource } from '../lib/importInput'
 import { createApp } from './apps'
+import type { PublishedPort } from '../types/publishedPort'
 import { deployCompose } from './compose'
 import { triggerBuild } from './builds'
 
@@ -28,6 +29,7 @@ export interface ImportEnvVar {
 export interface ImportPort {
   host?: number
   container: number
+  protocol?: 'udp'
 }
 
 export interface ImportVolume {
@@ -50,6 +52,8 @@ export interface ImportService {
   build_reason?: string
   port?: number
   ports?: ImportPort[]
+  host_port?: number
+  published_ports?: PublishedPort[]
   command?: string[]
   health_path?: string
   env?: ImportEnvVar[]
@@ -183,7 +187,11 @@ export async function deployImportPlan(
     const res = await deployCompose(name, final.compose_yaml ?? '')
     return { appName: res.services[0]?.name ?? name }
   }
-  const service = plan.services[0]
+  let service = plan.services[0]
+  // An edited port changes which mapping is routed, so ask the planner again.
+  if (service?.ports?.length && request.port && request.port !== service.port) {
+    service = (await planImport({ ...request, name })).services[0]
+  }
   if (!service || (plan.deploy !== 'app' && plan.deploy !== 'build')) {
     throw new Error('This input cannot be deployed on its own.')
   }
@@ -196,6 +204,10 @@ export async function deployImportPlan(
         ? `${name}${PENDING_BUILD_TAG}`
         : (service.image ?? ''),
     port: request.port ?? service.port ?? 0,
+    ...(service.host_port ? { host_port: service.host_port } : {}),
+    ...(service.published_ports
+      ? { published_ports: service.published_ports }
+      : {}),
     ...(service.health_path
       ? { health: { readiness: { path: service.health_path } } }
       : {}),

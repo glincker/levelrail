@@ -8,6 +8,7 @@ import (
 	"gopkg.in/yaml.v3"
 
 	"github.com/glincker/levelrail/internal/compose"
+	"github.com/glincker/levelrail/internal/spec"
 )
 
 // serviceSelectionRule returns the index of the service that should be routed
@@ -160,11 +161,14 @@ func servicePlanFromCompose(name string, s compose.Service, source string, warns
 		*warns = append(*warns, Warning{Code: "compose_build", Message: fmt.Sprintf("service %q builds from source, which a pasted compose file cannot do; import its repository instead", name)})
 	}
 	for _, pt := range s.Ports {
-		sp.Ports = append(sp.Ports, PortMapping{Host: pt.HostPort, Container: pt.ContainerPort})
+		pm := PortMapping{Host: pt.HostPort, Container: pt.ContainerPort}
+		if pt.Protocol == spec.PortProtocolUDP {
+			pm.Protocol = spec.PortProtocolUDP
+		}
+		sp.Ports = append(sp.Ports, pm)
 	}
-	if len(s.Ports) > 0 {
-		sp.Port = s.Ports[0].ContainerPort
-	}
+	sp.publishedTCP = s.PublishedTCP
+	sp.Port = routedTCP(sp.Ports, s.PublishedTCP)
 	for _, v := range s.Volumes {
 		sp.Volumes = append(sp.Volumes, VolumeMount{Name: v.Name, HostPath: v.HostPath, ContainerPath: v.ContainerPath, ReadOnly: v.ReadOnly, NeedsApproval: v.HostPath != ""})
 	}
@@ -240,6 +244,7 @@ type genService struct {
 	Entrypoint  []string          `yaml:"entrypoint,omitempty"`
 	Command     []string          `yaml:"command,omitempty"`
 	Ports       []string          `yaml:"ports,omitempty"`
+	Published   []int             `yaml:"x-levelrail-published-ports,omitempty"`
 	Environment map[string]string `yaml:"environment,omitempty"`
 	Volumes     []string          `yaml:"volumes,omitempty"`
 	Runtime     map[string]any    `yaml:",inline"`
@@ -257,13 +262,7 @@ func generateCompose(services []ServicePlan, supplied map[string]string) string 
 	f := genFile{Services: map[string]genService{}}
 	for _, s := range services {
 		g := genService{Image: s.Image, Restart: s.Restart, Entrypoint: s.Entrypoint, Command: s.Command}
-		for _, p := range s.Ports {
-			if p.Host > 0 {
-				g.Ports = append(g.Ports, fmt.Sprintf("%d:%d", p.Host, p.Container))
-			} else {
-				g.Ports = append(g.Ports, fmt.Sprintf("%d", p.Container))
-			}
-		}
+		g.Ports, g.Published = composePorts(s), s.publishedTCP
 		for _, e := range s.Env {
 			v, ok := supplied[e.Key]
 			if !ok {

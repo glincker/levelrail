@@ -60,7 +60,7 @@ func TestDockerRunRealWorld(t *testing.T) {
 		{"postgres", `docker run --name pg -e POSTGRES_PASSWORD=mysecret -p 5432:5432 -v pgdata:/var/lib/postgresql/data -d postgres:16`, "postgres:16", 5432, 1, nil, ""},
 		{"redis", `docker run -d --name redis -p 6379:6379 redis:7-alpine redis-server --appendonly yes`, "redis:7-alpine", 6379, 0, nil, ""},
 		{"nginx", `docker run -d -p 8080:80 -v /srv/site:/usr/share/nginx/html:ro nginx`, "nginx", 80, 1, []string{"bind_mount", "unpinned_tag"}, ""},
-		{"minio", `docker run -p 9000:9000 -p 9001:9001 --name minio -e "MINIO_ROOT_USER=admin" -e "MINIO_ROOT_PASSWORD=s3cretpass" -v /mnt/data:/data quay.io/minio/minio server /data --console-address ":9001"`, "quay.io/minio/minio", 9000, 1, []string{"extra_ports", "bind_mount", "unpinned_tag"}, ""},
+		{"minio", `docker run -p 9000:9000 -p 9001:9001 --name minio -e "MINIO_ROOT_USER=admin" -e "MINIO_ROOT_PASSWORD=s3cretpass" -v /mnt/data:/data quay.io/minio/minio server /data --console-address ":9001"`, "quay.io/minio/minio", 9000, 1, []string{"published_ports", "bind_mount", "unpinned_tag"}, ""},
 		{"portainer", `docker run -d -p 8000:8000 -p 9443:9443 --name portainer --restart=always -v /var/run/docker.sock:/var/run/docker.sock -v portainer_data:/data portainer/portainer-ce:latest`, "portainer/portainer-ce:latest", 8000, 2, []string{"docker_socket", "bind_mount"}, ""},
 		{"n8n", `docker run -it --rm --name n8n -p 5678:5678 -v n8n_data:/home/node/.n8n docker.n8n.io/n8nio/n8n`, "docker.n8n.io/n8nio/n8n", 5678, 1, nil, ""},
 		{"vaultwarden", `docker run -d --name vaultwarden -e SIGNUPS_ALLOWED=false -v /vw-data/:/data/ -p 80:80 vaultwarden/server:latest`, "vaultwarden/server:latest", 80, 1, []string{"bind_mount"}, ""},

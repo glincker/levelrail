@@ -73,6 +73,9 @@ func (rt *Router) handleOrphanedContainerAction(w http.ResponseWriter, r *http.R
 			return
 		}
 	}
+	if rt.refuseOwnStack(w, r, []docker.ContainerState{c}) {
+		return
+	}
 	if err := do(r.Context(), c.ID); err != nil {
 		rt.internalError(w, "api: "+verb+" orphaned container failed", err, slog.String("container", name))
 		return
