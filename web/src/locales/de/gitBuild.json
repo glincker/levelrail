@@ -103,6 +103,7 @@
     "deploys": "Deploy-Verlauf öffnen",
     "source": "Die Quelleneinstellungen prüfen",
     "freeSpace": "Festplattenplatz freigeben",
+    "snapshotSettings": "Snapshot-Einstellungen öffnen",
     "retry": "Deploy wiederholen"
   },
   "fromCache": {

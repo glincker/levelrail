@@ -96,7 +96,7 @@ type WorkersClient struct {
 func (w *WorkersClient) check() error {
 	// ref: b75366e89160
 	if w.AccountID == "" {
-		return errors.New("cloudflare account id is unknown, recheck the token")
+		return errors.New(AccountUnknownMessage(nil))
 	}
 	return nil
 }

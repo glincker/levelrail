@@ -50,6 +50,11 @@ would remove (count, size and names) and saves nothing.
 Subcommands: get, set
 
 ```
-levelrail-cli: images retention takes get or set
+Usage:
+  levelrail-cli images retention <subcommand> [flags]
+
+Subcommands: get, set
+
+Run "levelrail-cli images retention <subcommand> --help" for its flags.
 ```
 

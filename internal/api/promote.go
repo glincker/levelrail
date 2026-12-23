@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/deploy"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -232,6 +233,8 @@ func (rt *Router) handlePromoteApp(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusGone, "image "+image+" is no longer in its registry; rebuild or promote another release")
 		case errors.Is(err, store.ErrDesiredImageRefused):
 			writeError(w, http.StatusForbidden, imageRefusedMessage)
+		case errors.Is(err, deploy.ErrSnapshotRequired), errors.Is(err, deploy.ErrReleaseChanged):
+			rt.writeSnapshotError(w, err, res.target.Name)
 		default:
 			rt.internalError(w, "api: promote app failed", err, slog.String("source", name), slog.String("target", res.target.Name))
 		}
@@ -278,12 +281,11 @@ func (rt *Router) applyPromotion(ctx context.Context, res promoteResolution, rel
 			return store.DesiredService{}, fmt.Errorf("retarget binding: %w", err)
 		}
 	}
-	updated, err := rt.setDesiredImage(ctx, target, image)
+	updated, err := rt.promoteImage(ctx, target, image)
 	if err != nil {
 		undo()
 		return store.DesiredService{}, err
 	}
-	rt.recordInstantDeployAttempt(ctx, updated, image, store.DeployAttemptSourcePromote)
 	return updated, nil
 }
 

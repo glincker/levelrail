@@ -347,7 +347,7 @@
     "tokenHint": "Printed at the end of the install. To see it again, run this on the server and open the link after \"open:\":",
     "logHint": "Open the setup link in the container log (Synology Container Manager: Container, your container, Log). Or run this:",
     "containerName": "Replace CONTAINER_NAME with your container's name. sudo docker ps lists it.",
-    "synology": "On Synology, run it over SSH (Control Panel, Terminal & SNMP).",
+    "synology": "On Synology, run it over SSH (Control Panel, Terminal & SNMP). If the name differs, sudo docker ps shows it.",
     "presetAdmin": "No terminal needed if APP_ADMIN_USERNAME and APP_ADMIN_PASSWORD are set in the compose file before first sign-in."
   },
   "register": {

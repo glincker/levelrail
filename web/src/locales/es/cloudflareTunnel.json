@@ -1,13 +1,10 @@
 {
   "title": "Cloudflare Tunnel",
-  "pageDescription": "Expón este plano de control a internet sin abrir un puerto de entrada.",
+  "pageDescription": "Publica este servidor sin abrir puertos.",
   "steps": {
-    "title": "Pasos de configuración",
     "create": "En Cloudflare, ve a Networking > Tunnels y crea un túnel.",
     "openCloudflare": "Abrir Cloudflare",
     "copy": "Copia el token del túnel (solo el token, no todo el comando de instalación).",
-    "paste": "Pégalo abajo y guarda.",
-    "route": "En el túnel, abre Routes > Add route > Published application y usa una de estas URL de servicio:",
     "appsLabel": "Apps",
     "dashboardLabel": "Panel",
     "originNote": "Para la URL https, pon tu dominio en Origin Server Name. La URL del panel no funciona si el panel solo escucha en 127.0.0.1; enrútalo por la URL de apps."
@@ -16,7 +13,6 @@
     "tokenLabel": "Token del túnel",
     "tokenPlaceholder": "Pega el token del túnel",
     "tokenStored": "Hay un token guardado. Déjalo vacío para conservarlo.",
-    "tokenMissing": "Aún no hay token guardado.",
     "tokenRequired": "Se necesita un token para activar Cloudflare Tunnel.",
     "enabled": "Activado",
     "enabledHint": "Ejecuta el conector de tu túnel.",
@@ -52,8 +48,7 @@
     "unavailable": "No hay ningún conector en marcha, así que no hay registros."
   },
   "blocked": {
-    "title": "Los visitantes no pueden llegar a este servidor",
-    "body": "Cloudflare está conectado, pero un cortafuegos en este host bloquea la red del conector {{network}} (subred {{subnet}}). Ejecute esto en el servidor o añada la misma regla a su cortafuegos. No se ejecuta por usted, y este aviso desaparece en la siguiente comprobación.",
+    "body": "Un cortafuegos bloquea la red del conector {{network}} ({{subnet}}). Ejecuta esto en el servidor:",
     "dsm": "Un cortafuegos de este NAS bloquea la red del conector {{network}} (subred {{subnet}}). Permítela en DSM en Panel de control > Seguridad > Cortafuegos."
   },
   "guide": {
@@ -168,5 +163,12 @@
     "urlSet": "Listo. La URL del panel es ahora {{url}}.",
     "urlPending": "Configurado, la URL del panel aún no cambia.",
     "retry": "Comprobar de nuevo"
+  },
+  "setup": {
+    "create": "Crea un túnel",
+    "connect": "Conectar",
+    "connecting": "Conectando...",
+    "route": "En tu túnel, añade una ruta (Published application) a:",
+    "addresses": "Direcciones de servicio"
   }
 }

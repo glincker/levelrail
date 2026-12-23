@@ -171,7 +171,7 @@ func TestConnectNodeStep(t *testing.T) {
 			g := Derive(Input{RemoteNodes: c.nodes})
 			for _, s := range g.Steps {
 				if s.ID == StepConnectNode {
-					if s.State != c.want || !s.Optional || s.Href != "/nodes" {
+					if s.State != c.want || !s.Optional || s.Href != "/nodes?add=1" {
 						t.Fatalf("step = %+v, want state %s", s, c.want)
 					}
 					return

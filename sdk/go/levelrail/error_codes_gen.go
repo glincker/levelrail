@@ -240,6 +240,8 @@ const (
 	ErrorCodePortInvalid ErrorCode = "port_invalid"
 	// ErrorCodePortNotListening: The container started but nothing is listening on the configured port.
 	ErrorCodePortNotListening ErrorCode = "port_not_listening"
+	// ErrorCodePredeploySnapshotFailed: The app requires a database snapshot before each deploy and it could not be taken, so the deploy stopped and the previous release keeps serving.
+	ErrorCodePredeploySnapshotFailed ErrorCode = "predeploy_snapshot_failed"
 	// ErrorCodeProtectedResource: The resource is protected from this change.
 	ErrorCodeProtectedResource ErrorCode = "protected_resource"
 	// ErrorCodePruneGuard: Applying would delete more resources than the prune guard allows.

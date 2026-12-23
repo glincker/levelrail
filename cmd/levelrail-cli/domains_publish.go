@@ -77,7 +77,11 @@ func runDomainsPublish(prog string, args []string, stdout, stderr io.Writer, loo
 		printPublish(stdout, res)
 		switch {
 		case res.DryRun:
-			_, _ = fmt.Fprintf(stdout, "dry run, nothing changed. Needs confirmation: %s\n", orDash(strings.Join(res.NeedsConfirm, ", ")))
+			if len(res.NeedsConfirm) == 0 {
+				_, _ = fmt.Fprintln(stdout, "dry run, nothing changed")
+				return
+			}
+			_, _ = fmt.Fprintf(stdout, "dry run, nothing changed. Needs confirmation: %s\n", strings.Join(res.NeedsConfirm, ", "))
 		case res.CheckResult == "ok":
 			_, _ = fmt.Fprintf(stdout, "published: https://%s\n", res.Hostname)
 		default:

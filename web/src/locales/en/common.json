@@ -1020,7 +1020,8 @@
       "ssoNoRoute": "No single sign-on is set up for that email. Sign in with your password or another option."
     },
     "banner": {
-      "dismiss": "Dismiss"
+      "dismiss": "Dismiss",
+      "details": "Details"
     },
     "saveBar": {
       "label": "Unsaved changes",
@@ -1704,7 +1705,14 @@
   "kit": {
     "jumpTo": "Jump to",
     "onThisPage": "On this page",
-    "retry": "Retry"
+    "retry": "Retry",
+    "path": {
+      "ok": "working",
+      "busy": "connecting",
+      "warn": "needs attention",
+      "down": "not working",
+      "idle": "not in use"
+    }
   },
   "roleGate": {
     "needsAdmin": "Needs admin",

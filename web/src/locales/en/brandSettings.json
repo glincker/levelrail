@@ -20,5 +20,6 @@
   "resetConfirm": {
     "title": "Reset branding?",
     "description": "Every custom name, color, logo and link is removed."
-  }
+  },
+  "pickColor": "Pick: {{field}}"
 }

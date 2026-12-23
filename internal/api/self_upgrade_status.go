@@ -74,10 +74,10 @@ func stepPassed(steps []selfUpgradeStepItem, name string) bool {
 
 // runningSelfUpgradeID returns the id of an attempt the host journal says is
 // still running: the single-upgrade lock.
-func (rt *Router) runningSelfUpgradeID() string {
-	running, _ := selfupgrade.NewJournal(rt.dataDir).Running()
-	if len(running) == 0 {
-		return ""
+func (rt *Router) runningSelfUpgradeID() (string, error) {
+	running, err := selfupgrade.NewJournal(rt.dataDir).Running()
+	if err != nil || len(running) == 0 {
+		return "", err
 	}
-	return running[len(running)-1].ID
+	return running[len(running)-1].ID, nil
 }

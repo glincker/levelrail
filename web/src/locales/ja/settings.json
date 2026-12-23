@@ -343,6 +343,10 @@
         "title": "ワークスペース",
         "description": "プロフィール、組織、環境、セットアップ。"
       },
+      "deploys": {
+        "title": "ビルドとデプロイ",
+        "description": "ビルド上限、デプロイルール、凍結、環境、スタック。"
+      },
       "access": {
         "title": "ユーザーとアクセス",
         "description": "サインインできる人と、その権限。"
@@ -352,8 +356,8 @@
         "description": "シークレット保管庫、ホストファイアウォール、セキュリティ状況。"
       },
       "developer": {
-        "title": "開発者",
-        "description": "CLI と API のアクセス。"
+        "title": "開発者とプラグイン",
+        "description": "CLI、API、Webhook、プラグイン、アドオン。"
       },
       "ai": {
         "title": "AI とエージェント",
@@ -369,23 +373,19 @@
       },
       "notifications": {
         "title": "通知",
-        "description": "アラートチャンネル、メール、ステータスページ。"
+        "description": "アラートチャンネル、メール、ステータスページ、メンテナンス。"
       },
       "integrations": {
         "title": "Git とレジストリ",
         "description": "Git プロバイダーアプリとコンテナレジストリ。"
       },
-      "beta": {
-        "title": "ベータ機能",
-        "description": "動作はするが、まだ調整中の機能。"
-      },
       "updates": {
-        "title": "アップデート",
-        "description": "現在のバージョンと利用可能なリリース。"
+        "title": "アップデートとベータ",
+        "description": "新しいリリース、データベース更新、ベータ機能。"
       },
       "advanced": {
         "title": "システム",
-        "description": "プロバイダー、コンテナ、オブザーバビリティ、低レベルの制御。"
+        "description": "ヘルス、コンテナ、クリーンアップ、データエクスポート。"
       }
     },
     "items": {
@@ -398,11 +398,11 @@
         "description": "トークン自体の権限の上に重ねる、リソース単位の許可と拒否のアクセス制御です。"
       },
       "security": {
-        "title": "セキュリティ",
+        "title": "サインインのセキュリティ",
         "description": "セッションとログイン保護。"
       },
       "security-runtime": {
-        "title": "セキュリティとランタイム",
+        "title": "ランタイム設定",
         "description": "Webhook のリプレイ防止、バインドマウントの制限などの保護機能です。既定でオンです。"
       },
       "security-center": {
@@ -565,6 +565,10 @@
         "title": "Cloudflare Tunnel",
         "description": "受信ポートを開けずにこのコントロールプレーンを公開します。"
       },
+      "tailscale": {
+        "title": "Tailscale",
+        "description": "tailnet からダッシュボードとアプリに接続します。"
+      },
       "vault": {
         "title": "Vault",
         "description": "外部の HashiCorp Vault インスタンスから、アプリのシークレットをその場で解決します。"
@@ -670,7 +674,7 @@
         "description": "接続されているすべてのサービス、その状態と有効期限、追加できる場所です。"
       },
       "git-connections": {
-        "title": "Git 接続",
+        "title": "Git プロバイダー",
         "description": "GitHub、GitLab、Bitbucket、Gitea、Forgejo のアカウントを 1 か所で管理します。"
       },
       "benchmarks": {
@@ -718,7 +722,10 @@
     "retry": "再試行",
     "title": "設定",
     "description": "アカウント、チーム、プラットフォームの設定。",
-    "jumpTo": "領域へ移動"
+    "jumpTo": "領域へ移動",
+    "recent": "最近使った項目",
+    "showAll": "{{count}} 件すべて表示",
+    "showLess": "表示を減らす"
   },
   "mobileDevices": {
     "title": "モバイル端末",
@@ -980,7 +987,7 @@
       "passkeysLink": "パスキー"
     },
     "eyebrow": "アカウント",
-    "title": "セキュリティ",
+    "title": "サインインのセキュリティ",
     "description": "このアカウントのセッション、二要素認証、パスキー、ログイン保護です。",
     "help": "セキュリティガイド",
     "status": {
@@ -1059,14 +1066,15 @@
     },
     "guard": {
       "title": "再調整の保護",
-      "summary": "保留された実行 {{deferred}} 件、直近 5 分で制限された {{recent}} 件、開いているブレーカー {{open}} 件。",
-      "none": "ブレーカーが作動したり、レート制限に達したりしたコントローラーはありません。",
       "counts": "ブレーカー作動 {{trips}} 回、パニック {{panics}} 回、スロットル {{throttled}} 回",
       "state": {
         "closed": "閉じている",
         "open": "一時停止中",
         "half_open": "試行中"
-      }
+      },
+      "deferred": "延期されたパス",
+      "limited": "制限中（5分）",
+      "open": "作動中のブレーカー"
     },
     "metrics": {
       "goroutines": "ゴルーチン",
@@ -1165,14 +1173,6 @@
         "hint": "上限に達すると、新しいログとイベントのストリームは拒否されます。ホストに余裕がある場合は、実行時設定でライブストリームの上限を上げてください。"
       }
     },
-    "banner": {
-      "description": "このインスタンスの稼働状況です。検出された各項目には、ワンクリックの修正があります。",
-      "diagram": {
-        "database": "データベース",
-        "disk": "ディスク",
-        "certificates": "証明書"
-      }
-    },
     "recheck": "今すぐ再確認",
     "rechecking": "確認中",
     "errorTitle": "コントロールプレーンの状態を読み取れませんでした",
@@ -1211,12 +1211,16 @@
       "empty": "まだ上限を超えたステートメントはありません。",
       "loadError": "遅いステートメントを読み込めませんでした。",
       "row": "最長 {{max}} ms、前回 {{last}} ms、{{count}} 回確認"
+    },
+    "tabs": {
+      "runtime": "ランタイム",
+      "database": "データベース",
+      "storage": "ストレージ"
     }
   },
   "generalPage": {
-    "eyebrow": "プラットフォーム",
     "title": "一般",
-    "description": "このインスタンスが動作している環境、残りのディスク容量、設定済みの主な機能です。",
+    "description": "このインスタンスの状態、既定値、ブランド、ストレージ。",
     "help": "トラブルシューティングガイド",
     "density": {
       "title": "インターフェースの密度",
@@ -2566,12 +2570,10 @@
     "copyFailed": "クリップボードにコピーできませんでした",
     "noMatches": "この絞り込みに一致するチェックはありません。",
     "allPassedTitle": "すべてのチェックに合格しました",
-    "allPassedBody": "現在、対応が必要なものはありません。",
     "failedTitle_one": "{{count}} 件のチェックが失敗しました",
     "failedTitle_other": "{{count}} 件のチェックが失敗しました",
     "warnTitle_one": "{{count}} 件のチェックで確認が必要です",
     "warnTitle_other": "{{count}} 件のチェックで確認が必要です",
-    "reviewBelow": "下の各問題には、修正方法または次の手順と、「再チェック」ボタンがあります。",
     "progress": "{{total}} 件中 {{done}} 件のチェックが完了しました",
     "streamErrorTitle": "チェックのストリームが中断されました",
     "streamErrorBody": "ここまでの結果を表示しています。もう一度始めるには、「チェックを再実行」を使ってください。",
@@ -3111,7 +3113,7 @@
     }
   },
   "gitConnectionsHub": {
-    "title": "Git の接続",
+    "title": "Git プロバイダー",
     "description": "すべてのホストにわたって、このサーバーに接続されているすべての Git アカウントです。",
     "loadFailed": "Git アカウントを読み込めませんでした。しばらくしてから、もう一度お試しください。",
     "attention_one": "{{count}} 件のアカウントが対応を必要としています。そのアプリがデプロイを続けられるように、再接続してください。",

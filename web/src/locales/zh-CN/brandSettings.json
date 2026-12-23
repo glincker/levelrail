@@ -20,5 +20,6 @@
   "resetConfirm": {
     "title": "重置品牌设置?",
     "description": "所有自定义名称、颜色、徽标和链接都将被删除。"
-  }
+  },
+  "pickColor": "选择：{{field}}"
 }

@@ -1,5 +1,5 @@
 {
-  "title": "Segurança e runtime",
+  "title": "Configurações de runtime",
   "description": "As proteções vêm ativadas por padrão. Altere-as aqui, pela CLI ou pela API; um valor salvo prevalece sobre o ambiente, que prevalece sobre o padrão.",
   "loadError": "Não foi possível carregar as configurações de runtime: {{message}}",
   "retry": "Tentar novamente",

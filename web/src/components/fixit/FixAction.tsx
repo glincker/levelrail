@@ -111,7 +111,7 @@ export function FixAction({
             <p className="shrink-0 text-sm font-medium text-foreground">
               {fix.title}
             </p>
-            <p className="min-w-0 truncate text-xs text-muted-foreground">
+            <p className="min-w-0 truncate text-sm text-muted-foreground">
               <ClipReveal text={note} />
               {note}
             </p>

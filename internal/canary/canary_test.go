@@ -440,3 +440,43 @@ func TestReconcilerAdvanceKeepsOperatorPause(t *testing.T) {
 		t.Fatalf("operator pause lost: weight %d stage %d", got.Weight, got.StageIndex)
 	}
 }
+
+type blockingActions struct {
+	*fakeActions
+	started, release chan struct{}
+}
+
+func (b blockingActions) Promote(context.Context, store.CanaryRelease) error {
+	b.started <- struct{}{}
+	<-b.release
+	return errors.New("snapshot failed")
+}
+
+// A promotion that backs up data first must not stall the loop, start twice, or bring back an aborted canary.
+func TestReconcilerPromotesOffTheLoop(t *testing.T) {
+	h := newHarness(t)
+	rel := h.store.rels["web"]
+	rel.StageIndex, rel.Weight = 1, 50
+	h.store.rels["web"] = rel
+	acts := blockingActions{h.acts, make(chan struct{}, 2), make(chan struct{})}
+	h.rec.actions = acts
+	done := make(chan struct{})
+	h.rec.background = func(f func()) { go func() { f(); close(done) }() }
+	_ = h.tick(t, 0)
+	h.traffic(0)
+	for range 2 {
+		if err := h.tick(t, time.Minute); err != nil {
+			t.Fatal(err)
+		}
+	}
+	<-acts.started
+	delete(h.store.rels, "web")
+	close(acts.release)
+	<-done
+	if len(acts.started) != 0 {
+		t.Fatal("a second promotion started while one was running")
+	}
+	if _, ok := h.store.rels["web"]; ok {
+		t.Fatal("a failed promotion brought back an aborted canary")
+	}
+}

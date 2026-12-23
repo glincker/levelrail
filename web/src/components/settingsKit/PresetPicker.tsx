@@ -61,7 +61,7 @@ export function PresetPicker({
             >
               {o.visual}
               <span className="text-sm font-medium">{o.name}</span>
-              <span className="text-xs text-muted-foreground">{o.hint}</span>
+              <span className="text-sm text-muted-foreground">{o.hint}</span>
             </button>
           )
         })}

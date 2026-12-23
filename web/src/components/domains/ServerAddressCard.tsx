@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { BriefText } from '@/components/ui/brief-text'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
@@ -89,15 +90,12 @@ function Notes({ data }: { data: ServerAddress }) {
   return (
     <ul className="space-y-1">
       {notes.map((n) => (
-        <li
-          key={n}
-          className="flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-400"
-        >
+        <li key={n} className="flex items-start gap-1.5 text-sm">
           <CircleAlertGlassIcon
             className="mt-0.5 size-5 shrink-0 text-tone-danger"
             aria-hidden="true"
           />
-          <span>{n}</span>
+          <BriefText text={n} className="min-w-0 text-tone-warning" />
         </li>
       ))}
     </ul>

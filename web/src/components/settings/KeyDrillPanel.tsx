@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { InfoTip } from '@/components/ui/info-tip'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 import { useStepUpGate } from '../../hooks/useStepUpGate'
@@ -24,7 +25,7 @@ function DrillSummary({ report }: Readonly<{ report: KeyDrillReport }>) {
   const c = report.candidate
   return (
     <Alert variant={report.failed > 0 ? 'destructive' : 'default'}>
-      <AlertDescription className="space-y-1 text-xs">
+      <AlertDescription className="space-y-1 text-sm">
         <p>
           {t('drill.summary', {
             total: report.total,
@@ -72,7 +73,7 @@ function EscrowSummary({ report }: Readonly<{ report: KeyEscrowReport }>) {
   const { t } = useTranslation('encryptionKeys')
   return (
     <Alert variant={report.match ? 'default' : 'destructive'}>
-      <AlertDescription className="text-xs">
+      <AlertDescription className="text-sm">
         {report.match
           ? t('escrow.match', { path: report.path })
           : t(escrowProblemKey(report.problem), { path: report.path })}
@@ -112,12 +113,10 @@ export function KeyDrillPanel() {
 
   return (
     <div className="space-y-3">
-      <div>
-        <h3 className="text-sm font-medium">{t('drill.title')}</h3>
-        <p className="text-xs text-muted-foreground">
-          {t('drill.description')}
-        </p>
-      </div>
+      <h3 className="flex items-center gap-1.5 text-sm font-medium">
+        {t('drill.title')}
+        <InfoTip label={t('drill.title')}>{t('drill.description')}</InfoTip>
+      </h3>
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="flex gap-2">
           <Input

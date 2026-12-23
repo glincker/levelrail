@@ -49,13 +49,12 @@
         "title": "Uso de disco",
         "summary": "{{used}} de {{total}} usados",
         "dataDir": "Diretório de dados",
-        "dataDirHint": "Onde ficam apps, bancos de dados e o estado do plano de controle.",
-        "usedPercent": "{{used}} usados de {{total}} ({{percent}}%), {{free}} livres",
-        "unavailable": "Esta instância não informa o uso de disco."
+        "unavailable": "Esta instância não informa o uso de disco.",
+        "free": "{{free}} livres",
+        "used": "{{used}} de {{total}} em uso ({{percent}}%)"
       },
       "docker": {
         "title": "Armazenamento do Docker",
-        "description": "Espaço usado por imagens, contêineres, volumes e cache de build neste daemon.",
         "summary": "{{total}} usados, {{reclaimable}} recuperáveis",
         "keywords": "docker imagens contêineres volumes cache build limpar disco",
         "fallback": "Os detalhes de uso não estão disponíveis, mas a limpeza continua funcionando.",
@@ -79,7 +78,6 @@
       },
       "volumes": {
         "title": "Volumes órfãos",
-        "summary": "Volumes que nenhum contêiner usa",
         "description": "Volumes nomeados cuja aplicação ou banco de dados foi excluído. \"Limpar agora\" acima nunca os toca; revise e remova-os aqui.",
         "none": "Nenhum volume órfão.",
         "loadError": "Não foi possível carregar os volumes órfãos."
@@ -115,7 +113,6 @@
       },
       "multiServer": {
         "title": "Vários servidores",
-        "description": "As configurações que importam quando você usa mais de um servidor.",
         "summary_one": "{{count}} servidor adicionado",
         "summary_other": "{{count}} servidores adicionados",
         "keywords": "vários servidores nós agente endereço rede privada malha falha política mover cópias",
@@ -171,7 +168,6 @@
       "version": "Versão",
       "releases": "Atualizações",
       "dashboardUrl": "URL do painel",
-      "dashboardUrlHint": "O endereço público deste painel.",
       "unset": "Não definido",
       "change": "Alterar",
       "setUrl": "Definir URL",

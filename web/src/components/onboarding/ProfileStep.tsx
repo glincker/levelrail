@@ -63,10 +63,7 @@ function ProfileFields() {
       title={t('profile.section')}
       actions={<SaveStatus state={state} />}
     >
-      <SettingRow
-        title={<label htmlFor={nameId}>{t('profile.name')}</label>}
-        description={t('profile.nameHint', { max: MAX_DISPLAY_NAME })}
-      >
+      <SettingRow title={<label htmlFor={nameId}>{t('profile.name')}</label>}>
         <Input
           id={nameId}
           value={name}

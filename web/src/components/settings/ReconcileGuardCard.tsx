@@ -25,46 +25,53 @@ export function ReconcileGuardCard({ guard }: { guard: CPHealthGuard }) {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        <p className="text-sm text-muted-foreground">
-          {t('controlPlaneHealth.guard.summary', {
-            deferred: guard.passes_deferred,
-            recent: guard.recent_limited,
-            open: guard.open_breakers,
-          })}
-        </p>
-        {guard.breakers.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            {t('controlPlaneHealth.guard.none')}
-          </p>
-        ) : (
-          guard.breakers.map((b) => (
-            <div
-              key={b.name}
-              className="flex flex-wrap items-start justify-between gap-2 text-sm"
-            >
-              <div className="min-w-0">
-                <span className="font-medium">{b.name}</span>
-                {b.last_error ? (
-                  <TruncatedText
-                    as="p"
-                    text={b.last_error}
-                    className="truncate text-xs text-muted-foreground"
-                  />
-                ) : null}
-              </div>
-              <div className="flex items-center gap-2 text-xs text-muted-foreground tabular-nums">
-                <Badge variant={b.state === 'open' ? 'destructive' : 'warning'}>
-                  {t(`controlPlaneHealth.guard.state.${b.state}`)}
-                </Badge>
-                {t('controlPlaneHealth.guard.counts', {
-                  trips: b.trips,
-                  panics: b.panics,
-                  throttled: b.throttled,
-                })}
-              </div>
+        <dl className="grid grid-cols-3 gap-3">
+          {(
+            [
+              ['deferred', guard.passes_deferred],
+              ['limited', guard.recent_limited],
+              ['open', guard.open_breakers],
+            ] as const
+          ).map(([id, n]) => (
+            <div key={id}>
+              <dt className="text-sm text-muted-foreground">
+                {t(`controlPlaneHealth.guard.${id}`)}
+              </dt>
+              <dd className="text-lg font-medium tabular-nums">{n}</dd>
             </div>
-          ))
-        )}
+          ))}
+        </dl>
+        {guard.breakers.length > 0
+          ? guard.breakers.map((b) => (
+              <div
+                key={b.name}
+                className="flex flex-wrap items-start justify-between gap-2 text-sm"
+              >
+                <div className="min-w-0">
+                  <span className="font-medium">{b.name}</span>
+                  {b.last_error ? (
+                    <TruncatedText
+                      as="p"
+                      text={b.last_error}
+                      className="truncate text-sm text-muted-foreground"
+                    />
+                  ) : null}
+                </div>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground tabular-nums">
+                  <Badge
+                    variant={b.state === 'open' ? 'destructive' : 'warning'}
+                  >
+                    {t(`controlPlaneHealth.guard.state.${b.state}`)}
+                  </Badge>
+                  {t('controlPlaneHealth.guard.counts', {
+                    trips: b.trips,
+                    panics: b.panics,
+                    throttled: b.throttled,
+                  })}
+                </div>
+              </div>
+            ))
+          : null}
         {isRoot && (guard.open_breakers > 0 || guard.recent_limited > 0) ? (
           <Button
             size="sm"

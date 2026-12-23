@@ -3,6 +3,7 @@ package backup
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/store"
@@ -20,6 +21,10 @@ type ServiceGetter interface {
 func AppVolumeNodes(apps ServiceGetter, resolve func(nodeID string) (docker.Runtime, error)) VolumeNodeFunc {
 	// ref: 979b0811725f
 	return func(ctx context.Context, serviceName string) (docker.Runtime, error) {
+		// External apps run on this server and have no app record.
+		if IsExternalOwner(serviceName) {
+			return nil, nil
+		}
 		svc, err := apps.GetDesiredService(ctx, serviceName)
 		if err != nil {
 			return nil, fmt.Errorf("backup: find the node of app %q: %w", serviceName, err)
@@ -41,6 +46,15 @@ func (f VolumeNodeFunc) runtime(ctx context.Context, serviceName string) (docker
 	}
 	return f(ctx, serviceName)
 }
+
+// externalOwnerPrefix marks history of an external app's volume. App names cannot hold a colon.
+const externalOwnerPrefix = "external:"
+
+// ExternalOwner is the service name an external app's volume backups are recorded under.
+func ExternalOwner(app string) string { return externalOwnerPrefix + app }
+
+// IsExternalOwner reports whether a backup service name stands for an external app.
+func IsExternalOwner(service string) bool { return strings.HasPrefix(service, externalOwnerPrefix) }
 
 type nodeVolumeLister interface {
 	ListNodeVolumes(ctx context.Context) ([]docker.NamedVolume, error)

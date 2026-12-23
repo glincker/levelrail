@@ -6,14 +6,6 @@ import {
   CircleXGlassIcon,
   ShieldCheckGlassIcon,
 } from '@thesvg/ui-react'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardAction,
-} from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -57,14 +49,14 @@ function CertificateRow({ cert }: { cert: CertificateStatus }) {
         : CircleXGlassIcon
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 py-2 text-sm">
+    <div className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
       <div className="min-w-0">
         <TruncatedText
           as="p"
           text={cert.domain}
           className="truncate font-medium text-foreground"
         />
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {t(
             cert.status === 'expired'
               ? 'general.sections.certificates.expiredOn'
@@ -81,81 +73,40 @@ function CertificateRow({ cert }: { cert: CertificateStatus }) {
   )
 }
 
-// CertificatesCard is a passive summary only: for renewing a certificate
-// now or uploading a custom one, this links to domains/certificates.tsx
-// (the certificate center), which owns those actions. This project
-// treats "a cert renewal fails silently at 3am" as its central risk;
-// this card is the glanceable surface that makes an at-risk certificate
-// visible before that happens.
-export function CertificatesCard({
-  embedded = false,
-}: {
-  /** Drops the card chrome and header when a settings section already supplies them. */
-  embedded?: boolean
-}) {
+/** Links to the certificate center, which owns renewal and custom uploads. */
+export function ManageCertificatesButton() {
   const { t } = useTranslation('settingsSections')
-  const { data: certificates } = useCertificates()
-
-  const manage = (
+  return (
     <Button
       type="button"
       variant="outline"
       size="sm"
+      nativeButton={false}
       render={<Link to="/domains/certificates" />}
     >
       {t('general.sections.certificates.manage')}
     </Button>
   )
-  const list =
-    certificates.length === 0 ? (
+}
+
+/** Read-only list, so a failing certificate is seen before visitors see it. */
+export function CertificatesCard() {
+  const { t } = useTranslation('settingsSections')
+  const { data: certificates } = useCertificates()
+  if (certificates.length === 0) {
+    return (
       <EmptyState
         compact
         icon={<ShieldCheckGlassIcon className="size-5" />}
         title={t('general.sections.certificates.none')}
       />
-    ) : (
-      certificates.map((cert) => (
-        <CertificateRow key={cert.domain} cert={cert} />
-      ))
-    )
-
-  if (embedded) {
-    return (
-      <div className="space-y-1 px-4 py-3">
-        <div className="flex justify-end">{manage}</div>
-        <div
-          className={certificates.length > 0 ? 'divide-y divide-border' : ''}
-        >
-          {list}
-        </div>
-      </div>
     )
   }
-
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center gap-3">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-            <ShieldCheckGlassIcon
-              className="size-5 text-tone-success"
-              aria-hidden="true"
-            />
-          </div>
-          <div>
-            <CardTitle>TLS certificates</CardTitle>
-            <CardDescription>
-              Automatic HTTPS certificate status per domain.
-            </CardDescription>
-          </div>
-        </div>
-        <CardAction>{manage}</CardAction>
-      </CardHeader>
-      <CardContent
-        className={certificates.length > 0 ? 'divide-y divide-border' : ''}
-      >
-        {list}
-      </CardContent>
-    </Card>
+    <div className="divide-y divide-border px-4 py-1">
+      {certificates.map((cert) => (
+        <CertificateRow key={cert.domain} cert={cert} />
+      ))}
+    </div>
   )
 }

@@ -248,9 +248,11 @@ type Controller struct {
 	adminListen          string
 	storageDir           string
 
-	hardening *ingress.Hardening
-	inherited *ingress.InheritedSockets
-	holds     *ingress.HoldTracker
+	hardening    *ingress.Hardening
+	inherited    *ingress.InheritedSockets
+	holds        *ingress.HoldTracker
+	deployHolds  *ingress.DeployHolds
+	deployHoldOn func(context.Context) bool
 	// holdReasonGate reports whether hold pages may reveal the host's state.
 	holdReasonGate func(context.Context) bool
 
@@ -862,6 +864,7 @@ func (c *Controller) Name() string { return "ingress" }
 // container-free bypass, migrations/0015_static_sites.sql), builds one.
 func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	pass := ingress.BeginPass()
+	holdPass := c.beginDeployHoldPass()
 	c.issues.reset()
 	c.listing.Store(&containerListing{})
 	defer c.listing.Store(nil)
@@ -968,6 +971,8 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	sleepRows := c.sleepingApps(ctx, now, services)
 	stableOn := c.stableSleepRoutes != nil && c.stableSleepRoutes(ctx)
 	stableStates := map[string]ingress.StableState{}
+	holdOn := c.deployHoldEnabled(ctx)
+	liveDials := map[string]string{}
 	sleeping := sleepRows.asleep
 	showHoldReason := c.holdReasonGate != nil && c.holdReasonGate(ctx)
 	claimedHosts := make(map[string]string, len(services)+len(staticSites)) // host -> owning service/static site, this pass only
@@ -1113,6 +1118,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 			svcRoutes := c.routesForService(ctx, activeHosts, dial, authByDomain, wafByDomain, errorPagesByDomain, hiddenByDomain)
 			for i := range svcRoutes {
 				svcRoutes[i].Stable = svc.Name
+				svcRoutes[i].DeployHold = deployHoldFor(holdOn, svc)
 				svcRoutes[i].MaxBodyBytes = bodyLimits[svc.Name]
 			}
 			routes = append(routes, svcRoutes...)
@@ -1143,6 +1149,11 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 
 		// Taken before dialing, so only a wake already marked can be cleared by this backend.
 		wake, wakeAt, waking := c.waking(svc.Name)
+		if holdPass.Has(svc.Name) {
+			// The deploy stopped the old release, so its remembered address must not end the hold.
+			c.remoteDials.forgetLocal(svc.Name)
+			c.remoteDials.forget(svc.Name)
+		}
 		var lb *ingress.LBRoute
 		var dial string
 		var ok bool
@@ -1183,6 +1194,19 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 				wakeRoutes = append(wakeRoutes, c.guardedWakeRoutes(ctx, svc.Name, activeHosts, authByDomain, wafByDomain, hiddenByDomain)...)
 				continue
 			}
+			if !balancedApp && len(activeHosts) > 0 && c.deployHeld(holdOn, svc) {
+				// Between two releases: wait behind the host's own access checks, not the 503 page.
+				for _, host := range activeHosts {
+					claimedHosts[host] = svc.Name
+				}
+				svcRoutes := c.routesForService(ctx, activeHosts, "", authByDomain, wafByDomain, errorPagesByDomain, hiddenByDomain)
+				for i := range svcRoutes {
+					svcRoutes[i].DeployHold = &ingress.DeployHoldRoute{App: svc.Name, Only: true}
+					svcRoutes[i].MaxBodyBytes = bodyLimits[svc.Name]
+				}
+				routes = append(routes, svcRoutes...)
+				continue
+			}
 			if len(configuredHosts) > 0 {
 				var held []string
 				for _, host := range activeHosts {
@@ -1201,6 +1225,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 			}
 			continue
 		}
+		liveDials[svc.Name] = dial
 		if lb == nil {
 			lb = c.canaryRoute(ctx, dial, canaries[svc.Name], readyByService)
 		}
@@ -1230,6 +1255,9 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		for i := range svcRoutes {
 			svcRoutes[i].NextSkew = skew
 			svcRoutes[i].LB = lb
+			if lb == nil {
+				svcRoutes[i].DeployHold = deployHoldFor(holdOn, svc)
+			}
 			svcRoutes[i].MaxBodyBytes = bodyLimits[svc.Name]
 		}
 		routes = append(routes, svcRoutes...)
@@ -1462,6 +1490,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		Streams:              streamRoutes,
 	}
 	routesOpts.InternalTLSHosts = append(c.upstreamTLSHosts(ctx, settings.PrimaryDomain), c.publishedTunnelHosts(ctx, services)...)
+	routesOpts.InternalTLSHosts = c.applyReach(ctx, claimedHosts, routesOpts.InternalTLSHosts)
 	routesOpts.InternalSuffixes = c.internalSuffixesNow(ctx)
 	libSettings := c.tlsLibrarySettingsNow(ctx)
 	routesOpts.TLSLibrary = c.tlsLibraryCerts(ctx, libSettings)
@@ -1483,6 +1512,9 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	}
 	ingress.PublishStableBackends(stableStates)
 	ingress.PublishBackends(routesOpts.Routes, routesOpts.HoldRoutes, routesOpts.WakeRoutes)
+	for app, dial := range liveDials {
+		holdPass.Release(app, dial)
+	}
 	routesLive()
 	c.wokenAfterApply(woken)
 	ingress.EndPass(pass)

@@ -1,5 +1,5 @@
 {
-  "title": "Security and runtime",
+  "title": "Runtime settings",
   "description": "Protections ship on by default. Change them here, from the CLI or the API; a saved value wins over the environment, which wins over the default.",
   "loadError": "Could not load runtime settings: {{message}}",
   "retry": "Try again",

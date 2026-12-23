@@ -771,7 +771,8 @@
       "ssoNoRoute": "No hay inicio de sesión único configurado para ese correo. Inicia sesión con tu contraseña o con otra opción."
     },
     "banner": {
-      "dismiss": "Descartar"
+      "dismiss": "Descartar",
+      "details": "Detalles"
     },
     "saveBar": {
       "label": "Cambios sin guardar",
@@ -1704,7 +1705,14 @@
   "kit": {
     "jumpTo": "Ir a",
     "onThisPage": "En esta página",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "path": {
+      "ok": "funciona",
+      "busy": "conectando",
+      "warn": "requiere atención",
+      "down": "no funciona",
+      "idle": "sin uso"
+    }
   },
   "roleGate": {
     "needsAdmin": "Requiere administrador",

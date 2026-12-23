@@ -2,10 +2,10 @@ import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { createFileRoute } from '@tanstack/react-router'
 import {
-  ArrowRightGlassIcon,
   LayersGlassIcon,
-  LinkGlassIcon,
+  PaletteGlassIcon,
   ServerGlassIcon,
+  ShieldCheckGlassIcon,
 } from '@thesvg/ui-react'
 import { SettingsSection } from '../../components/settingsKit/SettingsSection'
 import {
@@ -30,12 +30,15 @@ import {
 } from '@/components/settings/SettingsSkeletons'
 import { DiskUsageCard } from '@/components/settings/DiskUsageCard'
 import { DockerDiskUsageCard } from '@/components/settings/DockerDiskUsageCard'
-import { CertificatesCard } from '@/components/settings/CertificatesCard'
+import {
+  CertificatesCard,
+  ManageCertificatesButton,
+} from '@/components/settings/CertificatesCard'
 import { MasterKeyCard } from '@/components/settings/MasterKeyCard'
 import { DecisionEngineChip } from '@/components/DecisionEngineChip'
 import { SettingsHealthCard } from '@/components/settings/SettingsHealthCard'
 import { ModeSettingsCard } from '@/components/mode/ModeSettingsCard'
-import { AppearanceLinkCard } from '@/components/settings/AppearanceLinkCard'
+import { AppearanceLinkButton } from '@/components/settings/AppearanceLinkCard'
 import { PanelHost } from '../../components/plugins/PanelHost'
 
 // Behind other tabs, split out to keep this route inside its chunk budget.
@@ -101,10 +104,10 @@ function GeneralSettingsPage() {
         panels={{
           overview: (
             <>
-              <InstanceSection />
               <SettingsHealthCard>
                 <DecisionEngineChip />
               </SettingsHealthCard>
+              <InstanceSection />
               <FeaturesSection status={status} />
               <PanelHost slot="settings" />
             </>
@@ -118,11 +121,10 @@ function GeneralSettingsPage() {
               </Suspense>
               <SettingsSection
                 id="appearance"
-                icon={<ArrowRightGlassIcon size="1.4em" />}
+                icon={<PaletteGlassIcon size="1.4em" />}
                 title={t('general.sections.appearance.title')}
-              >
-                <AppearanceLinkCard embedded />
-              </SettingsSection>
+                actions={<AppearanceLinkButton />}
+              />
             </>
           ),
           branding: <BrandSettingsCard onDirtyChange={setBrandDirty} />,
@@ -144,7 +146,7 @@ function GeneralSettingsPage() {
                 id="volumes"
                 icon={<LayersGlassIcon size="1.4em" />}
                 title={t('general.sections.volumes.title')}
-                description={t('general.sections.volumes.summary')}
+                info={t('general.sections.volumes.description')}
               >
                 <Suspense fallback={null}>
                   <OrphanedVolumesCard />
@@ -156,8 +158,9 @@ function GeneralSettingsPage() {
             <>
               <SettingsSection
                 id="certificates"
-                icon={<LinkGlassIcon size="1.4em" />}
+                icon={<ShieldCheckGlassIcon size="1.4em" />}
                 title={t('general.sections.certificates.title')}
+                actions={<ManageCertificatesButton />}
                 attention={
                   certAtRisk > 0
                     ? {
@@ -168,7 +171,7 @@ function GeneralSettingsPage() {
                     : undefined
                 }
               >
-                <CertificatesCard embedded />
+                <CertificatesCard />
               </SettingsSection>
               {status.secrets_configured ? (
                 <MasterKeyCard>

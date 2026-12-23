@@ -22,8 +22,9 @@ Usage:
   levelrail-cli settings dashboard-url get [flags]                show the public URL operators use to reach the dashboard
   levelrail-cli settings dashboard-url set --url URL [flags]      set it (https refuses plain-HTTP sign-in afterwards)
   levelrail-cli settings ai-assistant get [flags]                 show the current BYOK AI assistant settings
-  levelrail-cli settings ai-assistant set --model NAME --api-key KEY [flags]   configure the BYOK AI assistant
-  levelrail-cli settings ai-assistant clear [flags]               disable the AI assistant and forget the stored key
+  levelrail-cli settings ai-assistant providers list|set|test|remove|models [flags]   manage provider keys
+  levelrail-cli settings ai-assistant use <provider> <model> [flags]   pick the model the assistant uses
+  levelrail-cli settings ai-assistant fallback set [provider:model ...] [flags]   models tried when the first fails
   levelrail-cli settings updates get [flags]                      show the current release channel and auto-update-check setting
   levelrail-cli settings updates set --channel CHANNEL [--auto-update] [flags]   configure the release channel and auto-update checking
   levelrail-cli settings supply-chain get|set [flags]             instance-wide image scanning policy apps inherit

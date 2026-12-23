@@ -65,6 +65,16 @@ type BackupCoverageResponse struct {
 		Error     string `json:"error"`
 		CheckedAt string `json:"checked_at"`
 	} `json:"repository_problems,omitempty"`
+	Gaps     []CoverageGapResource `json:"gaps,omitempty"`
+	SameDisk bool                  `json:"same_disk,omitempty"`
+}
+
+// CoverageGapResource mirrors internal/api's coverageGapResource.
+type CoverageGapResource struct {
+	Kind   string `json:"kind"`
+	Name   string `json:"name,omitempty"`
+	Reason string `json:"reason"`
+	Action string `json:"action"`
 }
 
 // ProtectItem names one resource in a protect-all plan.

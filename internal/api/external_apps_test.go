@@ -21,6 +21,7 @@ type externalFakeDocker struct {
 	states []docker.ContainerState
 	order  []string
 	mounts []docker.HostMount
+	rm     bool
 }
 
 func (f *externalFakeDocker) ListByPrefix(context.Context, string) ([]docker.ContainerState, error) {
@@ -31,7 +32,7 @@ func (f *externalFakeDocker) InspectHostContainers(context.Context, func(string,
 	var out []docker.HostContainer
 	for _, c := range f.states {
 		out = append(out, docker.HostContainer{
-			ID: c.ID, Name: c.Name, Image: c.Image, State: "exited", ComposeProject: "blog", ComposeService: docker.ComposeService(c.Labels),
+			ID: c.ID, Name: c.Name, Image: c.Image, State: "exited", ComposeProject: "blog", ComposeService: docker.ComposeService(c.Labels), AutoRemove: f.rm,
 			Mounts: append([]docker.HostMount{{Type: "bind", Source: "/volume1/blog", Target: "/config"}}, f.mounts...),
 		})
 	}
@@ -229,4 +230,53 @@ func TestExternalAppsNeedAnInstanceAdmin(t *testing.T) {
 	if _, err := db.GetExternalApp(context.Background(), "blog"); err != nil || len(fake.order) != 0 {
 		t.Fatalf("a refused caller changed something: %v, %v", err, fake.order)
 	}
+}
+
+func TestClaimContainerKeepsItInPlace(t *testing.T) {
+	rt, db, fake, mgr := newExternalAppRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	claim := func(body string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, "/api/v1/system/containers/blog-app-1/claim", body))
+		return rec
+	}
+	if rec := claim(`{"name":"copy"}`); rec.Code != http.StatusBadRequest {
+		t.Fatalf("claim with a name = %d, want 400: %s", rec.Code, rec.Body.String())
+	}
+	if rec := claim(""); rec.Code != http.StatusOK {
+		t.Fatalf("claim = %d: %s", rec.Code, rec.Body.String())
+	}
+	if _, err := db.GetExternalApp(context.Background(), "blog"); err != nil {
+		t.Fatalf("external app not recorded: %v", err)
+	}
+	apps, err := db.ListDesiredServices(context.Background())
+	if err != nil || len(apps) != 0 || len(fake.order) != 0 || len(mgr.stopped)+len(mgr.removed) != 0 {
+		t.Fatalf("claim must only record: apps %v, changes %v, %v", apps, fake.order, err)
+	}
+}
+
+func TestExternalAppRestartNeedsConfirmAndSparesAutoRemove(t *testing.T) {
+	rt, db, fake, _ := newExternalAppRouter(t)
+	cookie := loginTestSession(t, rt, db)
+	call := func(path, body string, want int) {
+		t.Helper()
+		rec := httptest.NewRecorder()
+		rt.Handler().ServeHTTP(rec, authedRequest(t, cookie, http.MethodPost, path, body))
+		if rec.Code != want {
+			t.Fatalf("%s %s = %d, want %d: %s", path, body, rec.Code, want, rec.Body.String())
+		}
+	}
+	call("/api/v1/system/containers/blog-app-1/claim", "", http.StatusOK)
+	for i := range fake.states {
+		fake.states[i].Running = true
+	}
+	call("/api/v1/external-apps/blog/restart", "", http.StatusBadRequest)
+	fake.rm = true
+	call("/api/v1/external-apps/blog/restart", `{"confirm":true}`, http.StatusConflict)
+	call("/api/v1/external-apps/blog/stop", "", http.StatusConflict)
+	if len(fake.order) != 0 {
+		t.Fatalf("a --rm stack was touched: %v", fake.order)
+	}
+	fake.rm = false
+	call("/api/v1/external-apps/blog/restart", `{"confirm":true}`, http.StatusOK)
 }

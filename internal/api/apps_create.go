@@ -276,12 +276,7 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	save := rt.apps.SaveDesiredService
-	if stopped, _ := r.Context().Value(createStoppedKey{}).(bool); stopped {
-		// Insert-only: a stopped adoption must never overwrite a row or fall back to a running save.
-		save = insertedSaver(rt.appCompose, true, noStoppedInsert)
-	}
-	if err := save(r.Context(), desired); err != nil {
+	if err := rt.apps.SaveDesiredService(r.Context(), desired); err != nil {
 		rt.releaseImageRepoClaim(r.Context(), req.Name)
 		var domainTaken *store.ErrDomainTaken
 		if errors.As(err, &domainTaken) {

@@ -1,0 +1,75 @@
+{
+  "menu": "Publicar por túnel",
+  "title": "Publicar {{app}}",
+  "publish": "Publicar",
+  "publishing": "Publicando...",
+  "preview": "Ver cambios",
+  "cancel": "Cancelar",
+  "close": "Cerrar",
+  "name": "Nombre",
+  "zone": "Zona",
+  "tunnel": "Túnel",
+  "autoTunnel": "Automático",
+  "notConnected": "Conecta una cuenta de Cloudflare para publicar desde aquí.",
+  "connect": "Conectar Cloudflare",
+  "manual": "Para hacerlo a mano, apunta un nombre público del túnel a {{service}}.",
+  "willChange": "Esto es lo que ocurrirá",
+  "confirmReplace": "Quiero reemplazar lo que existe: {{items}}",
+  "section": {
+    "label": "Publicar con un túnel de Cloudflare",
+    "hint": "Pon esta app en un nombre público sin abrir puertos."
+  },
+  "unpublish": {
+    "action": "Retirar",
+    "actionFor": "Retirar {{host}}",
+    "title": "¿Retirar {{host}}?",
+    "description": "Solo se elimina lo que creó la publicación de este nombre."
+  },
+  "done": {
+    "live": "Publicada y respondiendo",
+    "pending": "Configurada, pero aún no responde."
+  },
+  "path": {
+    "label": "Recorrido del visitante hasta la app",
+    "visitor": "Visitante",
+    "cloudflare": "Cloudflare",
+    "tunnel": "Túnel",
+    "server": "Este servidor",
+    "app": "App"
+  },
+  "advice": {
+    "tunnel": "Se recomienda el túnel:",
+    "direct": "Apuntar el DNS aquí funciona:"
+  },
+  "reason": {
+    "nas": "Un NAS suele estar detrás de un router con los puertos 80 y 443 ocupados.",
+    "private_address": "Este servidor no tiene dirección pública.",
+    "nonstandard_ports": "Este servidor no sirve HTTPS en el puerto 443.",
+    "tunnel_connected": "Ya hay un túnel conectado.",
+    "public_address": "Este servidor tiene dirección pública, y un túnel también sirve."
+  },
+  "action": {
+    "create": "Crear",
+    "keep": "Conservar",
+    "replace": "Reemplazar",
+    "start": "Iniciar",
+    "internal": "Certificado propio",
+    "remove": "Eliminar"
+  },
+  "change": {
+    "tunnel": "Túnel",
+    "route": "Ruta del túnel",
+    "dns_record": "Registro DNS",
+    "connector": "Conector en este servidor",
+    "app_domain": "Dominio de la app",
+    "certificate": "Certificado"
+  },
+  "error": {
+    "app_not_found": "Esta app ya no existe.",
+    "not_connected": "Primero conecta la cuenta de Cloudflare e indica un nombre de host.",
+    "invalid_hostname": "Usa un nombre de host simple dentro de una zona de la cuenta conectada, como app.example.com.",
+    "domain_in_use": "Otra app ya atiende este nombre de host.",
+    "confirm_required": "Esto reemplazaría algo que existe. Revisa los cambios de nuevo y confirma.",
+    "not_published": "Este nombre de host no se publicó desde aquí."
+  }
+}

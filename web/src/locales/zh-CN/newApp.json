@@ -409,7 +409,18 @@
     "create": "创建应用",
     "nameTaken": "{{name}} is already taken. Pick another name.",
     "portRange": "Enter a port from 1 to 65535.",
-    "createMissing": "Add {{missing}}"
+    "createMissing": "Add {{missing}}",
+    "storage": "存储",
+    "storageHint": "写入此处的文件在重新部署后仍会保留。",
+    "storagePath": "容器内路径",
+    "storageName": "卷名称",
+    "storageRemove": "移除",
+    "storageAdd": "添加存储",
+    "storageError": {
+      "path": "请填写完整路径，例如 /data",
+      "name": "使用小写字母、数字和连字符，并以字母开头",
+      "duplicate": "该路径或名称已被使用"
+    }
   },
   "upload": {
     "title": "从你的电脑部署",

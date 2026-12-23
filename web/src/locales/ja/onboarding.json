@@ -1,7 +1,6 @@
 {
   "page": {
-    "title": "ダッシュボードをセットアップ",
-    "description": "いくつかの簡単な選択です。どれもスキップして、後から戻れます。"
+    "title": "ダッシュボードをセットアップ"
   },
   "rail": {
     "label": "セットアップの手順",
@@ -22,12 +21,12 @@
     "preferences": {
       "label": "環境設定",
       "title": "Levelrailの表示設定",
-      "description": "変更は操作と同時に反映されます。これらはすべて、後から設定で編集できます。"
+      "description": "変更はすぐに保存されます。"
     },
     "finish": {
       "label": "完了",
       "title": "セットアップが完了しました",
-      "description": "選択内容を保存しました。次におすすめの2つの場所です。"
+      "description": "選択内容は保存されました。"
     },
     "server": {
       "label": "サーバー",
@@ -62,26 +61,25 @@
   },
   "footer": {
     "back": "戻る",
-    "skip": "今はスキップ",
+    "skip": "あとで完了する",
     "continue": "続ける",
     "finish": "完了",
-    "dismiss": "今後表示しない"
+    "dismiss": "今後表示しない",
+    "skipStep": "この手順をスキップ"
   },
   "profile": {
     "section": "プロフィール",
     "name": "表示名",
-    "nameHint": "最大 {{max}} 文字です。",
     "avatar": "アバター",
-    "avatarHint": "アカウントから選ばれた色の上にイニシャルが表示されます。カスタムカラーは近日対応予定です。",
+    "avatarHint": "画像を追加するまではイニシャルを表示します。",
     "gravatar": "Gravatarを使用",
-    "gravatarHint": "gravatar.comから画像を読み込むため、お使いのブラウザがそのサイトに接続します。デフォルトではオフです。"
+    "gravatarHint": "ブラウザが gravatar.com に接続します。"
   },
   "preferences": {
     "section": "環境設定"
   },
   "finish": {
-    "guide": "HTTPS、バックアップ、アラートのセットアップガイドに従う",
-    "open": "開く",
+    "guide": "セットアップガイド",
     "starter": {
       "nginx": "静的サイト",
       "postgres": "データベース",
@@ -91,7 +89,11 @@
     "actionsLabel": "次のいずれかを試す",
     "database": "データベースを作成",
     "agent": "AI ツールを接続",
-    "source": "ソースを接続"
+    "source": "ソースを接続",
+    "bring": "稼働中のものを取り込む",
+    "invite": "チームメンバーを招待",
+    "statusLabel": "セットアップ状況",
+    "set": "設定済み"
   },
   "card": {
     "title": "ダッシュボードをセットアップ",
@@ -116,9 +118,6 @@
     "step": "このステップを読み込めませんでした。スキップして後で設定から行ってください。",
     "role": "アカウントの権限を確認できませんでした。",
     "retry": "再試行"
-  },
-  "usage": {
-    "later": "あとで設定から変更できます。"
   },
   "sample": {
     "label": "最初のアプリ",
@@ -183,19 +182,22 @@
     "recheck": "再確認"
   },
   "address": {
-    "lan": "ホームネットワークです。ドメインなしでも {{host}} でアプリにアクセスできます。",
-    "tunnelHint": "このダッシュボードは公開されていません。手元のノートPCからトンネルを開き、http://127.0.0.1:{{port}} にアクセスしてください。",
+    "lan": "ドメインなしで {{host}} からアプリを利用できます。",
+    "tunnelHint": "まだ公開されていません。トンネルを開き、http://127.0.0.1:{{port}} にアクセスしてください。",
     "tunnelLabel": "SSHトンネルコマンド",
     "tunnelHost": "<server-ip>",
-    "tunnelUser": "<user>"
+    "tunnelUser": "<user>",
+    "method": "ダッシュボードの公開方法",
+    "domain": "ドメイン",
+    "tunnel": "Cloudflare Tunnel"
   },
   "backups": {
-    "saved": "バックアップ先を保存しました。",
-    "notify": "障害を知るためのチャンネルを追加します。"
+    "saved": "バックアップ先を保存しました。"
   },
   "tour": {
     "apps": "アプリとデータベースはサイドバーにあります。",
     "search": "Cmd または Ctrl と K で検索や移動ができます。",
     "help": "ヘルプとドキュメントはサイドバー下部にあります。"
-  }
+  },
+  "setUp": "設定済み"
 }

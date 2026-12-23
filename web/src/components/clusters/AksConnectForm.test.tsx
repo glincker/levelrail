@@ -131,7 +131,7 @@ describe('AksConnectForm', () => {
     await user.click(screen.getByRole('button', { name: 'Connect Azure AKS' }))
     expect(await screen.findByText('Azure AKS is turned off.')).toBeVisible()
     expect(
-      screen.getByRole('link', { name: 'Open Security and runtime' }),
+      screen.getByRole('link', { name: 'Open Runtime settings' }),
     ).toHaveAttribute('href', '/settings/security-runtime')
     expect(screen.getByLabelText('Client secret')).toHaveValue('')
   })

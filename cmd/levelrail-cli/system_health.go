@@ -69,6 +69,10 @@ func printCPHealth(out io.Writer, h apiclient.CPHealth) {
 		}
 	}
 	for _, f := range h.Findings {
+		if f.Detail != "" {
+			_, _ = fmt.Fprintf(out, "  [%s] %s: %s\n    next: start Docker on the server, then run: doctor\n", f.Severity, f.ID, f.Detail)
+			continue
+		}
 		line := fmt.Sprintf("  [%s] %s: %.1f (limit %.1f)", f.Severity, f.ID, f.Value, f.Threshold)
 		if f.Fix != "" {
 			line += fmt.Sprintf("  fix: system health --fix %s", f.Fix)

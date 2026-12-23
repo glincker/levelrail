@@ -74,7 +74,7 @@ export function InfoTip({
         )}
       >
         <InfoGlassIcon
-          className={cn(compact ? 'size-3.5' : 'size-5 text-tone-info')}
+          className={cn(compact ? 'size-4' : 'size-5 text-tone-info')}
           aria-hidden="true"
         />
       </PopoverTrigger>
@@ -82,7 +82,7 @@ export function InfoTip({
         scrim={false}
         id={id}
         side={side}
-        className="w-64 max-w-[calc(100vw-2rem)] rounded-xl p-3 text-xs leading-relaxed shadow-floating"
+        className="w-64 max-w-[calc(100vw-2rem)] rounded-xl p-3 text-sm leading-relaxed shadow-floating"
       >
         {children}
         {helpPath ? (

@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { WrenchGlassIcon } from '@thesvg/ui-react'
+import { FillBar, InfoTip } from '@/components/kit'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { toast } from '@/components/ui/toast'
@@ -32,6 +33,7 @@ export function StoragePartsCard() {
   }
   const parts = space.data?.parts ?? []
   const busy = run.isPending || fix.isPending
+  const largest = Math.max(1, ...parts.map((p) => p.bytes))
 
   const done = (part: DBSpacePart, rows: number) => {
     void qc.invalidateQueries({ queryKey: dbSpaceKey })
@@ -73,8 +75,13 @@ export function StoragePartsCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t('title')}</CardTitle>
-        <p className="text-sm text-muted-foreground">{t('description')}</p>
+        <CardTitle className="flex items-center gap-2">
+          {t('title')}
+          <InfoTip compact>
+            <p>{t('description')}</p>
+            <p className="mt-2 font-mono">{t('cli')}</p>
+          </InfoTip>
+        </CardTitle>
       </CardHeader>
       <CardContent className="space-y-2">
         {parts.length === 0 ? (
@@ -85,10 +92,19 @@ export function StoragePartsCard() {
               key={p.id}
               className="flex flex-wrap items-center justify-between gap-3 text-sm"
             >
-              <span className="min-w-0 font-medium">{partLabel(p.id)}</span>
-              <span className="text-xs text-muted-foreground tabular-nums">
-                {formatBytes(p.bytes)}
-              </span>
+              <div className="min-w-0 flex-1 basis-48 space-y-1">
+                <p className="flex justify-between gap-2">
+                  <span className="font-medium">{partLabel(p.id)}</span>
+                  <span className="text-muted-foreground tabular-nums">
+                    {formatBytes(p.bytes)}
+                  </span>
+                </p>
+                <FillBar
+                  value={(p.bytes / largest) * 100}
+                  label={partLabel(p.id)}
+                  tone="accent"
+                />
+              </div>
               <Button
                 type="button"
                 size="sm"
@@ -103,7 +119,6 @@ export function StoragePartsCard() {
             </div>
           ))
         )}
-        <p className="text-xs text-muted-foreground">{t('cli')}</p>
       </CardContent>
     </Card>
   )

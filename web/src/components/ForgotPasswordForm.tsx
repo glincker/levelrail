@@ -37,7 +37,9 @@ function OtherWaysIn({ username }: { username: string }) {
           installKind,
         )}
       />
-      {isContainerInstall(installKind) ? <ContainerNameHint /> : null}
+      {isContainerInstall(installKind) ? (
+        <ContainerNameHint kind={installKind} />
+      ) : null}
       <p>{t('forgot.resetTwoFactor')}</p>
     </div>
   )

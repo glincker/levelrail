@@ -331,6 +331,7 @@ type Controller struct {
 	deployWindows        func(context.Context) deploysafety.Windows    // live override of the timings, see WithDeployWindows
 	restartPolicy        func(context.Context) string                  // stored runtime setting, read per container create
 	stopFirstDefault     func(context.Context) bool                    // nil means stop first, see WithStopFirstDefault
+	requestHolder        RequestHolder                                 // nil never pauses requests, see WithRequestHolder
 	overlapWarned        atomic.Bool                                   // the stateful overlap warning was already recorded
 	elevatedCaps         func(context.Context) bool                    // nil fails closed: no elevated capability is applied, see WithElevatedCaps
 	hostNetworkGrant     func(context.Context) bool                    // nil fails closed, see WithHostGrants
@@ -351,8 +352,7 @@ type Controller struct {
 	createdResolved  map[string]string               // resolved env and file fingerprint of new containers, guarded by unconfirmedMu
 	pinnedPortRetry  time.Duration                   // see WithPinnedPortRetry
 	reviveWatch      time.Duration                   // see WithReviveWatch
-	handoffMu        sync.Mutex                      // parallel replica starts share handoffFailed
-	handoffFailed    map[string]time.Time            // target name to the time its next pinned-port handoff may run
+	handoffBackoff   *HandoffBackoff                 // failed stop-first handoffs, see WithHandoffBackoff
 	pendingReady     *PendingReadiness               // nil keeps the blocking readiness wait, see WithReadinessRequeue
 	readinessRequeue time.Duration
 	deferReadiness   bool              // this run uses pendingReady: set per run from the strategy
@@ -695,13 +695,14 @@ func WithEgressReadyPollInterval(d time.Duration) Option {
 // New builds a Controller for serviceName.
 func New(serviceName string, svcStore ServiceStore, runtime docker.Runtime, opts ...Option) *Controller {
 	ctrl := &Controller{
-		serviceName: serviceName,
-		store:       svcStore,
-		runtime:     runtime,
-		httpClient:  &http.Client{Timeout: defaultHookTimeout, Transport: netguard.DefaultTrust.Transport(nil)},
-		readyBudget: defaultReadyBudget,
-		hookTimeout: defaultHookTimeout,
-		liveness:    NewLivenessTracker(),
+		serviceName:    serviceName,
+		store:          svcStore,
+		runtime:        runtime,
+		httpClient:     &http.Client{Timeout: defaultHookTimeout, Transport: netguard.DefaultTrust.Transport(nil)},
+		readyBudget:    defaultReadyBudget,
+		hookTimeout:    defaultHookTimeout,
+		liveness:       NewLivenessTracker(),
+		handoffBackoff: NewHandoffBackoff(),
 	}
 	if ts, ok := svcStore.(TraceStore); ok {
 		ctrl.traceStore = ts
@@ -1151,7 +1152,17 @@ func (c *Controller) reconcileRecreate(ctx context.Context, targets []string, de
 	// so the "already-running, already-current" targets staleContainers
 	// excluded above still need to go before ensureReplicaRunning
 	// recreates them fresh below.
-	if err := c.removeStale(ctx, nil); err != nil {
+	existing, err := c.staleContainers(ctx, nil)
+	if err != nil {
+		return notReady("CleanupFailed", err), fmt.Errorf("application/%s: list existing containers: %w", c.serviceName, err)
+	}
+	stopped := func() {}
+	if anyRunning(existing) {
+		stopped = c.holdRequests(ctx)
+	}
+	err = c.removeContainers(ctx, existing)
+	stopped()
+	if err != nil {
 		return notReady("CleanupFailed", err), fmt.Errorf("application/%s: stop existing containers: %w", c.serviceName, err)
 	}
 

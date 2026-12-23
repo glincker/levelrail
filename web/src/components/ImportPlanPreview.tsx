@@ -18,6 +18,14 @@ import {
 import { appKeys } from '../queries/apps'
 import { ImportEnvTable } from './ImportEnvTable'
 import { ImportFindingsReport } from './ImportFindingsReport'
+import { CreateAppStorageFields } from './CreateAppStorageFields'
+import { NewAppPreflight } from './PreflightPanel'
+import {
+  storagePaths,
+  storageRowsFrom,
+  storageRowsSchema,
+  volumesPayload,
+} from '../lib/createAppVolumes'
 
 const APP_NAME_PATTERN = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/
 
@@ -60,6 +68,10 @@ export function ImportPlanPreview({
   const single = plan.services.length === 1 ? plan.services[0] : undefined
   const [port, setPort] = useState(single?.port ? String(single.port) : '')
   const [values, setValues] = useState<Record<string, string>>({})
+  const [storage, setStorage] = useState(() =>
+    storageRowsFrom(plan.services[0]?.volumes ?? []),
+  )
+  const takesStorage = plan.deploy === 'app' || plan.deploy === 'build'
 
   const missing = requiredKeys(plan.services).filter(
     (k) => (values[k] ?? '').trim() === '',
@@ -72,7 +84,11 @@ export function ImportPlanPreview({
     !(port === '' && single.published_ports) &&
     !(portNumber > 0 && portNumber < 65536)
   const canDeploy =
-    plan.deploy !== 'none' && nameValid && missing.length === 0 && !portInvalid
+    plan.deploy !== 'none' &&
+    nameValid &&
+    missing.length === 0 &&
+    !portInvalid &&
+    storageRowsSchema.safeParse(storage).success
 
   const deploy = useMutation({
     meta: { errorToast: false },
@@ -85,6 +101,7 @@ export function ImportPlanPreview({
           ...(single && portNumber > 0 ? { port: portNumber } : {}),
         },
         values,
+        volumesPayload(storage),
       ),
     onSuccess: (result) => {
       void queryClient.invalidateQueries({ queryKey: appKeys.list() })
@@ -311,6 +328,23 @@ export function ImportPlanPreview({
         <p className="text-sm text-muted-foreground">
           {t('importPlan.nothing')}
         </p>
+      ) : null}
+
+      {takesStorage ? (
+        <CreateAppStorageFields value={storage} onChange={setStorage} />
+      ) : null}
+      {plan.deploy === 'app' && single?.image ? (
+        <NewAppPreflight
+          request={{
+            name,
+            image: single.image,
+            port: portNumber > 0 ? portNumber : undefined,
+            volume_paths: storagePaths(storage),
+          }}
+          onAddStorage={(path) => {
+            setStorage((prev) => [...prev, { name: '', path }])
+          }}
+        />
       ) : null}
 
       {missing.length > 0 ? (

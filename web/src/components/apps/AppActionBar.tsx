@@ -5,6 +5,7 @@ import {
   CodeGlassIcon,
   CopyGlassIcon,
   EllipsisGlassIcon,
+  GlobeGlassIcon,
   KeyGlassIcon,
   LinkGlassIcon,
   PauseGlassIcon,
@@ -39,6 +40,7 @@ import { CopyAsCommand } from '../CopyAsCommand'
 import { useIacExportDialog } from '../useIacExportDialog'
 import { IacImportPreview } from '../IacImportPreview'
 import { ExportToGitDialog } from './ExportToGitDialog'
+import PublishDialog from '../tunnelPublish/PublishDialog'
 import { usePublishLockMenuItem } from '../usePublishLockMenuItem'
 import { LevelrailLoader } from '@/components/ui/levelrail-loader'
 
@@ -57,6 +59,8 @@ export function AppActionBar({
   const asleep = useAppAsleep(app.name)
   const { wake } = useAppSleepActions(app.name)
   const [promoteOpen, setPromoteOpen] = useState(false)
+  const [publishOpen, setPublishOpen] = useState(false)
+  const { t: tp } = useTranslation('tunnelPublish')
   const [cloneOpen, setCloneOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [linkOpen, setLinkOpen] = useState(false)
@@ -190,6 +194,18 @@ export function AppActionBar({
                   onSelect: actions.toggleRunning,
                 },
               ]),
+          ...(isStatic
+            ? []
+            : [
+                {
+                  id: 'publish-tunnel',
+                  label: tp('menu'),
+                  icon: <GlobeGlassIcon size="1.4em" />,
+                  onSelect: () => {
+                    setPublishOpen(true)
+                  },
+                },
+              ]),
           {
             id: 'promote',
             label: t('appActions.promote', { defaultValue: 'Promote...' }),
@@ -264,6 +280,13 @@ export function AppActionBar({
           },
         ]}
       />
+      {publishOpen ? (
+        <PublishDialog
+          app={app.name}
+          domains={app.domains}
+          onClose={() => setPublishOpen(false)}
+        />
+      ) : null}
       {exportDialog.element}
       {gitExportOpen ? (
         <ExportToGitDialog

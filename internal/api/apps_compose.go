@@ -315,6 +315,18 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		}
 	}
 
+	finishSnapshot := map[string]func(context.Context, string){}
+	if opts.source != store.ComposeRevisionSourceRollback {
+		for _, prev := range previousServices {
+			finish, err := rt.BeforeRelease(r.Context(), prev.Name, "")
+			if err != nil {
+				rt.writeSnapshotError(w, err, prev.Name)
+				return composeDeployResponse{}, false
+			}
+			finishSnapshot[prev.Name] = finish
+		}
+	}
+
 	portsRelease, portsOK := rt.admitPublishedPorts(w, r, name, previousServices, services)
 	if !portsOK {
 		return composeDeployResponse{}, false
@@ -395,7 +407,10 @@ func (rt *Router) deployComposeBody(w http.ResponseWriter, r *http.Request, name
 		}
 		svcTrace := trace.Clone()
 		svcTrace.Note(r.Context(), deploytrace.StepComposeService, store.TraceStatusDone, "", composeServiceLine(svc))
-		rt.recordResolvedDeployAttempt(r.Context(), svc, svc.Image, store.DeployAttemptSourceCompose, deploy.ImageResolution{}, svcTrace)
+		attemptID := rt.recordResolvedDeployAttempt(r.Context(), svc, svc.Image, store.DeployAttemptSourceCompose, deploy.ImageResolution{}, svcTrace)
+		if finish := finishSnapshot[svc.Name]; finish != nil {
+			finish(r.Context(), attemptID)
+		}
 		rt.recreateIfConfigChanged(r.Context(), previousServices, svc, pending.changed[svc.Name])
 		out = append(out, toAppResource(svc))
 	}

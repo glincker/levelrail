@@ -45,6 +45,12 @@ import {
   useOpenCreatedApp,
 } from '../lib/createResourcePlacement'
 import { CreateFormShell } from './CreateFormShell'
+import { CreateAppStorageFields } from './CreateAppStorageFields'
+import {
+  storagePaths,
+  storageRowsSchema,
+  volumesPayload,
+} from '../lib/createAppVolumes'
 import {
   AUTO_NODE_VALUE,
   LOCAL_NODE_VALUE,
@@ -147,6 +153,7 @@ const createAppSchema = z
         'Enter a valid domain, e.g. app.example.com',
       ),
     https: z.boolean(),
+    volumes: storageRowsSchema,
   })
   .superRefine((values, ctx) => {
     if (!values.healthCheckEnabled) return
@@ -184,6 +191,7 @@ const BASE_VALUES: CreateAppFormInput = {
   healthCheckPath: HEALTH_CHECK_DEFAULT_PATH,
   domain: '',
   https: false,
+  volumes: [],
 }
 
 // New apps start in the project picked in the scope picker.
@@ -305,6 +313,7 @@ export function CreateAppFields({
         image: values.image.trim(),
         port: values.port,
         domains: values.domain ? [values.domain] : undefined,
+        volumes: volumesPayload(values.volumes),
         // Both left undefined (omitted from the request body entirely,
         // rather than sent as "" / 0) when the operator didn't touch
         // them, so the server's own default-fallthrough applies exactly
@@ -471,6 +480,17 @@ export function CreateAppFields({
         />
       </div>
 
+      <Controller
+        control={control}
+        name="volumes"
+        render={({ field }) => (
+          <CreateAppStorageFields
+            value={field.value ?? []}
+            onChange={field.onChange}
+          />
+        )}
+      />
+
       <div className="space-y-4">
         <FieldSectionLabel>{t('fields.healthCheck')}</FieldSectionLabel>
         <Field orientation="horizontal">
@@ -626,6 +646,14 @@ export function CreateAppFields({
           name: watch('name')?.trim() || undefined,
           image: watch('image')?.trim() || undefined,
           port: Number(watch('port')) || undefined,
+          volume_paths: storagePaths(watch('volumes')),
+        }}
+        onAddStorage={(path) => {
+          setValue(
+            'volumes',
+            [...(getValues('volumes') ?? []), { name: '', path }],
+            { shouldDirty: true },
+          )
         }}
       />
 

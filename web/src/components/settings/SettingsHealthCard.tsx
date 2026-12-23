@@ -56,7 +56,7 @@ export function SettingsHealthCard({ children }: { children?: ReactNode }) {
         isPending || fixes.length === 0 ? null : (
           <>
             <ScoreBar passing={healthy.length} total={fixes.length} />
-            <span className="font-mono text-xs text-foreground tabular-nums">
+            <span className="text-sm text-foreground tabular-nums">
               {t('settingsHealth.score', {
                 passing: healthy.length,
                 total: fixes.length,
@@ -107,7 +107,7 @@ export function SettingsHealthCard({ children }: { children?: ReactNode }) {
                 {healthy.map((f) => (
                   <li
                     key={f.id}
-                    className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground"
+                    className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground"
                   >
                     <TelemetryLed state="ok" />
                     <span className="truncate">

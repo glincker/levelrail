@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/glincker/levelrail/internal/docker"
+	"github.com/glincker/levelrail/internal/reconcile/tailscale"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -118,6 +119,10 @@ func TestHandleListOrphanedVolumes_FiltersDesiredAndMounted(t *testing.T) {
 	rt, db := newTestRouterWithOrphanedVolumeManager(t, fake)
 	cookie := loginTestSession(t, rt, db)
 	ctx := context.Background()
+	fake.volumes = append(fake.volumes, docker.NamedVolume{Name: tailscale.VolumeName(rt.brand.ShortName)}) // the connected node's identity
+	if err := db.UpdateTailscaleSettings(ctx, store.TailscaleSettings{Enabled: true}); err != nil {
+		t.Fatalf("seed tailscale: %v", err)
+	}
 
 	svc := store.DesiredService{
 		Name: "web", Image: "levelrail/web:v1", Port: 3000,

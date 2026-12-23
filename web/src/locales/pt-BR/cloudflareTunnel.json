@@ -1,13 +1,10 @@
 {
   "title": "Cloudflare Tunnel",
-  "pageDescription": "Exponha este plano de controle à internet sem abrir uma porta de entrada.",
+  "pageDescription": "Coloque este servidor online sem abrir portas.",
   "steps": {
-    "title": "Passos de configuração",
     "create": "Na Cloudflare, acesse Networking > Tunnels e crie um túnel.",
     "openCloudflare": "Abrir a Cloudflare",
     "copy": "Copie o token do túnel (apenas o token, não o comando de instalação inteiro).",
-    "paste": "Cole abaixo e salve.",
-    "route": "No túnel, abra Routes > Add route > Published application e use uma destas URLs de serviço:",
     "appsLabel": "Apps",
     "dashboardLabel": "Painel",
     "originNote": "Para a URL https, defina Origin Server Name com seu domínio. A URL do painel não funciona se o painel escutar apenas em 127.0.0.1; nesse caso use a URL de apps."
@@ -16,7 +13,6 @@
     "tokenLabel": "Token do túnel",
     "tokenPlaceholder": "Cole o token do túnel",
     "tokenStored": "Há um token salvo. Deixe em branco para mantê-lo.",
-    "tokenMissing": "Nenhum token salvo ainda.",
     "tokenRequired": "É preciso um token para ativar o Cloudflare Tunnel.",
     "enabled": "Ativado",
     "enabledHint": "Executa o conector do seu túnel.",
@@ -52,8 +48,7 @@
     "unavailable": "Nenhum conector está em execução, então não há logs."
   },
   "blocked": {
-    "title": "Os visitantes não conseguem acessar este servidor",
-    "body": "A Cloudflare está conectada, mas um firewall neste host bloqueia a rede do conector {{network}} (sub-rede {{subnet}}). Execute isto no servidor ou adicione a mesma regra ao seu firewall. Nada é executado por você, e este aviso some na próxima verificação.",
+    "body": "Um firewall bloqueia a rede do conector {{network}} ({{subnet}}). Execute isto no servidor:",
     "dsm": "Um firewall neste NAS bloqueia a rede do conector {{network}} (sub-rede {{subnet}}). Libere no DSM em Painel de Controle > Segurança > Firewall."
   },
   "guide": {
@@ -168,5 +163,12 @@
     "urlSet": "Pronto. A URL do painel agora é {{url}}.",
     "urlPending": "Configurado, a URL do painel ainda não mudou.",
     "retry": "Verificar novamente"
+  },
+  "setup": {
+    "create": "Crie um túnel",
+    "connect": "Conectar",
+    "connecting": "Conectando...",
+    "route": "No túnel, adicione uma rota (Published application) para:",
+    "addresses": "Endereços de serviço"
   }
 }

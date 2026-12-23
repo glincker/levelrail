@@ -36,6 +36,7 @@ const (
 	CodeSourceNotCached     = "source_not_cached"
 	CodeBuiltImageMissing   = "built_image_missing"
 	CodeImageSignatureBad   = "image_signature_invalid"
+	CodeSnapshotFailed      = "predeploy_snapshot_failed"
 	CodeUnknown             = "unknown"
 
 	docsPagePath = "/deploy-failures"
@@ -66,6 +67,13 @@ var classes = []class{
 		cause:    "The app's env contract is not met, so the deploy stopped before any container changed and the previous release keeps serving.",
 		fix:      "Open the env editor and set or correct the listed keys, then redeploy. The CLI can list them with apps env contract check.",
 		patterns: []string{"env contract not met"},
+	},
+	// The message carries the backup error, which would otherwise match a disk, registry or network class.
+	{
+		code: CodeSnapshotFailed, retryable: true,
+		cause:    "The app requires a database snapshot before each deploy and it could not be taken, so the deploy stopped and the previous release keeps serving.",
+		fix:      "Fix the backup target or the database named in the message, check it with backup-targets test, then redeploy. To deploy without a snapshot, set apps settings predeploy-snapshot to on or off.",
+		patterns: []string{"pre-deploy snapshot failed and this app requires one"},
 	},
 	// Ahead of the registry and image classes: the message names a digest and a key, not a pull problem.
 	{

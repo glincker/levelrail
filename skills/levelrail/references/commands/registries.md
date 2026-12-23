@@ -18,10 +18,6 @@ Run "levelrail-cli registries dockerhub tags -h" for the flags.
 Subcommands: tags
 
 ```
-error: unknown registries subcommand "dockerhub"
-why:   did you mean: levelrail-cli registries dockerhub?
-next:  levelrail-cli registries --help
-
 Usage:
   levelrail-cli registries dockerhub tags <image> [--q PREFIX] [--limit N] [flags]   browse Docker Hub tags with size and update time, and the pull limit left
 

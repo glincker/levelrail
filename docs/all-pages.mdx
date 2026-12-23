@@ -16,6 +16,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [What's new in Levelrail](/whats-new): The most useful features from Levelrail 1.6.0 to 1.6.2, each with a short guide: pipelines, recovery, alerts, deploy safety and AI agent sign-in.
 - [Sleep when idle](/sleep-when-idle): Idle apps stop using CPU and, by default, memory, then wake on the next request. Turn it on per app from the dashboard, CLI or an AI agent.
 - [Cloudflare Tunnel](/cloudflare-tunnel): Publish apps and the dashboard through your Cloudflare account with no open inbound port. Paste a tunnel token and Levelrail runs the connector.
+- [Tailscale](/tailscale): Reach the dashboard and your apps privately over your Tailscale network, with HTTPS and no open inbound port.
 - [Frequently asked questions](/faq): Short answers to the most common questions about Levelrail, a self-hosted deployment platform, with a docs link and a stable, beta or experimental label where one applies.
 - [First 15 minutes](/first-15-minutes): A short checklist for a new server: install Levelrail, open the setup link, turn on HTTPS, deploy an app, take a first backup and run the doctor check.
 - [What you need before you start](/what-you-need): A plain-language checklist for installing Levelrail: a Linux server, a few ports, and optionally a domain. No Kubernetes, no prior DevOps experience.
@@ -546,7 +547,7 @@ The complete index of the Levelrail docs. For a self-hosted app gallery, see the
 - [kubectl style CLI verbs](/cli-kubectl-parity): Use kubectl style get, describe, delete, edit, port-forward and cp verbs on apps, databases and nodes, and see the commands they map to.
 - [Terminal UI](/cli-tui): Run Levelrail from the terminal with a live, keyboard-driven UI for apps, databases, deploys, nodes, domains, alerts and backups.
 - [Environment variables](/environment-variables): Reference for operator-facing APP_ environment variables not covered on feature pages, with defaults, units, and which component reads each one.
-- [Runtime settings](/runtime-settings): Every runtime setting with its type, default, range, environment seed variable and where to change it.
+- [Runtime settings](/runtime-settings): Find a runtime setting by area and key prefix, and change it from the dashboard or CLI.
 - [API getting started: your first call](/api-getting-started): Point a client at your own control plane, check it is reachable, confirm who the token belongs to, and make the first authenticated call with curl or the CLI.
 - [API authentication: tokens and abilities](/api-authentication): Create a scoped API token, send it as a bearer credential from curl or the CLI, choose its abilities, and set its expiry and revocation.
 - [API recipes: apps, deploys, domains, DNS and health](/api-recipes): Five working recipes for the Levelrail API (list apps, create and deploy an app, read domains, list DNS records, check health) with curl and CLI examples.

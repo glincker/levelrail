@@ -343,6 +343,10 @@
         "title": "工作区",
         "description": "资料、组织、环境和设置。"
       },
+      "deploys": {
+        "title": "构建与部署",
+        "description": "构建限制、部署规则、冻结、环境和堆栈。"
+      },
       "access": {
         "title": "人员与访问",
         "description": "谁可以登录，以及他们可以做什么。"
@@ -352,8 +356,8 @@
         "description": "密钥保险库、主机防火墙和安全态势。"
       },
       "developer": {
-        "title": "开发者",
-        "description": "CLI 和 API 访问。"
+        "title": "开发者与插件",
+        "description": "CLI、API、Webhook、插件和附加组件。"
       },
       "ai": {
         "title": "AI 与 agent",
@@ -369,23 +373,19 @@
       },
       "notifications": {
         "title": "通知",
-        "description": "告警渠道、邮件和状态页。"
+        "description": "告警渠道、邮件、状态页和维护。"
       },
       "integrations": {
         "title": "Git 与镜像仓库",
         "description": "Git 提供商应用和容器镜像仓库。"
       },
-      "beta": {
-        "title": "Beta 功能",
-        "description": "可以使用但仍在调优的功能。"
-      },
       "updates": {
-        "title": "更新",
-        "description": "当前版本和可用版本。"
+        "title": "更新与 Beta",
+        "description": "新版本、数据库升级和 Beta 功能。"
       },
       "advanced": {
         "title": "系统",
-        "description": "提供商、容器、可观测性和底层控制。"
+        "description": "健康状况、容器、清理和数据导出。"
       }
     },
     "items": {
@@ -398,11 +398,11 @@
         "description": "按资源范围设置的允许或拒绝访问，叠加在令牌自身权限之上。"
       },
       "security": {
-        "title": "安全",
+        "title": "登录安全",
         "description": "会话和登录保护。"
       },
       "security-runtime": {
-        "title": "安全与运行时",
+        "title": "运行时设置",
         "description": "Webhook 重放防护、绑定挂载限制和其他默认开启的保护措施。"
       },
       "security-center": {
@@ -565,6 +565,10 @@
         "title": "Cloudflare Tunnel",
         "description": "无需开放入站端口即可暴露此控制平面。"
       },
+      "tailscale": {
+        "title": "Tailscale",
+        "description": "通过 tailnet 访问控制台和应用。"
+      },
       "vault": {
         "title": "Vault",
         "description": "从外部 HashiCorp Vault 实例实时解析应用密钥。"
@@ -670,7 +674,7 @@
         "description": "查看所有已连接的服务、其状态和到期时间，以及添加更多服务的位置。"
       },
       "git-connections": {
-        "title": "Git 连接",
+        "title": "Git 提供商",
         "description": "所有 GitHub、GitLab、Bitbucket、Gitea 和 Forgejo 账户集中在一处。"
       },
       "benchmarks": {
@@ -718,7 +722,10 @@
     "retry": "重试",
     "title": "设置",
     "description": "账户、团队和平台配置。",
-    "jumpTo": "跳转到某个区域"
+    "jumpTo": "跳转到某个区域",
+    "recent": "最近使用",
+    "showAll": "显示全部 {{count}} 项",
+    "showLess": "收起"
   },
   "mobileDevices": {
     "title": "移动设备",
@@ -980,7 +987,7 @@
       "passkeysLink": "通行密钥"
     },
     "eyebrow": "账户",
-    "title": "安全",
+    "title": "登录安全",
     "description": "此账户的会话、双重验证、通行密钥和登录保护。",
     "help": "安全指南",
     "status": {
@@ -1059,14 +1066,15 @@
     },
     "guard": {
       "title": "协调保护",
-      "summary": "{{deferred}} 次处理被推迟，最近 5 分钟内有 {{recent}} 次被限制，{{open}} 个熔断器已打开。",
-      "none": "没有任何控制器触发过熔断器或达到速率限制。",
       "counts": "触发 {{trips}} 次，panic {{panics}} 次，限流 {{throttled}} 次",
       "state": {
         "closed": "关闭",
         "open": "已暂停",
         "half_open": "试探"
-      }
+      },
+      "deferred": "延后的轮次",
+      "limited": "受限（5 分钟）",
+      "open": "已断开的熔断器"
     },
     "metrics": {
       "goroutines": "协程",
@@ -1165,14 +1173,6 @@
         "hint": "达到上限时，新的日志流和事件流会被拒绝。如果主机还有余量，请提高 APP_MAX_LIVE_STREAMS。"
       }
     },
-    "banner": {
-      "description": "此实例的实时饱和度，每项发现都有一键修复。",
-      "diagram": {
-        "database": "数据库",
-        "disk": "磁盘",
-        "certificates": "证书"
-      }
-    },
     "recheck": "立即重新检查",
     "rechecking": "检查中",
     "errorTitle": "无法读取控制平面健康状况",
@@ -1211,12 +1211,16 @@
       "empty": "还没有语句超过阈值。",
       "loadError": "无法加载慢语句。",
       "row": "最慢 {{max}} 毫秒，上次 {{last}} 毫秒，出现 {{count}} 次"
+    },
+    "tabs": {
+      "runtime": "运行时",
+      "database": "数据库",
+      "storage": "存储"
     }
   },
   "generalPage": {
-    "eyebrow": "平台",
     "title": "常规",
-    "description": "此实例运行在什么上、磁盘还剩多少，以及配置了哪些核心功能。",
+    "description": "此实例的健康状况、默认设置、品牌和存储。",
     "help": "故障排查指南",
     "density": {
       "title": "界面密度",
@@ -2564,12 +2568,10 @@
     "copyFailed": "无法复制到剪贴板",
     "noMatches": "没有符合此筛选条件的检查。",
     "allPassedTitle": "所有检查均已通过",
-    "allPassedBody": "目前没有需要处理的内容。",
     "failedTitle_one": "{{count}} 项检查失败",
     "failedTitle_other": "{{count}} 项检查失败",
     "warnTitle_one": "{{count}} 项检查需要关注",
     "warnTitle_other": "{{count}} 项检查需要关注",
-    "reviewBelow": "下方每个问题都附有修复方法或后续步骤，并提供“重新检查”按钮。",
     "progress": "已完成 {{total}} 项检查中的 {{done}} 项",
     "streamErrorTitle": "检查流被中断",
     "streamErrorBody": "已显示目前的结果。请使用“重新运行检查”重新开始。",
@@ -3111,7 +3113,7 @@
     }
   },
   "gitConnectionsHub": {
-    "title": "Git 连接",
+    "title": "Git 提供商",
     "description": "连接到此服务器的每个 Git 账户，涵盖所有主机。",
     "loadFailed": "无法加载你的 Git 账户，请稍后再试。",
     "attention_one": "{{count}} 个账户需要处理。请重新连接，以便其应用继续部署。",

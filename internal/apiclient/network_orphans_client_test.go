@@ -47,7 +47,7 @@ func TestClient_NetworkSharesTopologyAndOrphans(t *testing.T) {
 		{"stop", http.MethodPost, "/api/v1/system/containers/c1/stop", func() error { return c.StopOrphanedContainer(ctx, "c1") }},
 		{"remove", http.MethodPost, "/api/v1/system/containers/c1/remove", func() error { return c.RemoveOrphanedContainer(ctx, "c1") }},
 		{"claim", http.MethodPost, "/api/v1/system/containers/c1/claim", func() error {
-			_, e := c.ClaimOrphanedContainer(ctx, "c1", ClaimOrphanedContainerRequest{Name: "x"})
+			_, e := c.ClaimOrphanedContainer(ctx, "c1")
 			return e
 		}},
 	}

@@ -81,9 +81,6 @@ export function OrphanedVolumesCard() {
 
   return (
     <div className="space-y-3 px-4 py-3">
-      <p className="text-xs text-muted-foreground">
-        {t('general.sections.volumes.description', { ns: 'settingsSections' })}
-      </p>
       <div className="space-y-1 divide-y divide-border">
         {volumes.map((v) => (
           <Label

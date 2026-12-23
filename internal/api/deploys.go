@@ -234,6 +234,8 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 		}
 		req.contractDone = done
 	}
+	// Only a rollback to a deploy id is known to restore old content; a named image has to prove it.
+	trustedRollback := rollbackTo != ""
 	if rollbackTo == "" && req.Rollback {
 		rollbackTo = req.Image
 	}
@@ -289,12 +291,25 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 			writeError(w, st, msg)
 			return
 		}
+		finishSnapshot := func(context.Context, string) {}
+		if !trustedRollback && (rollbackTo == "" || !rt.ranBefore(r.Context(), name, docker.ImageDigestOf(req.Image))) {
+			var err error
+			if finishSnapshot, err = rt.BeforeRelease(r.Context(), name, ""); err != nil {
+				rt.writeSnapshotError(w, err, name)
+				return
+			}
+		}
 		updated, err := rt.setDesiredImage(r.Context(), existing, req.Image)
 		if err != nil {
+			finishSnapshot(r.Context(), "")
+			if msg, ok := deployRefusal(err); ok {
+				writeError(w, http.StatusConflict, msg)
+				return
+			}
 			rt.internalError(w, "api: queue deploy for offline node failed", err, slog.String("name", name))
 			return
 		}
-		rt.recordPendingAttempt(r.Context(), updated, req.Image, store.DeployAttemptSourceImage, lintNote)
+		finishSnapshot(r.Context(), rt.recordPendingAttempt(r.Context(), updated, req.Image, store.DeployAttemptSourceImage, lintNote))
 		if req.contractDone != nil && rollbackTo == "" {
 			req.contractDone()
 		}
@@ -306,21 +321,13 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 
 	note = strings.TrimSpace(note + " " + lintNote)
 
-	var snapshotIDs []string
-	if rollbackTo == "" {
-		var snapOK bool
-		if snapshotIDs, snapOK = rt.runPredeploySnapshots(r.Context(), w, existing); !snapOK {
-			return
-		}
-	}
 	undo, err := rt.retargetBinding(r.Context(), existing, req.releaseID, req.bindingReasonOr(bindingReasonRollback), rt.actorLabel(r), "")
 	if err != nil {
 		rt.internalError(w, "api: rollback: retarget binding failed", err, slog.String("name", name))
 		return
 	}
 	var attemptID string
-	updated, err := rt.executeConfirmedDeploy(r.Context(), existing, req.Image, confirmedDeployOptions{pull: req.Pull, reason: note, rerunOf: req.RerunOf, attemptID: &attemptID, release: req.release})
-	rt.attachPredeploySnapshots(r.Context(), name, snapshotIDs, attemptID)
+	updated, err := rt.executeConfirmedDeploy(r.Context(), existing, req.Image, confirmedDeployOptions{pull: req.Pull, reason: note, rerunOf: req.RerunOf, attemptID: &attemptID, release: req.release, rollback: trustedRollback, claimedRollback: rollbackTo != ""})
 	if err != nil {
 		undo()
 		rt.logger.Error("api: trigger deploy failed", slog.String("error", err.Error()), slog.String("name", name))
@@ -332,7 +339,7 @@ func (rt *Router) applyDeploy(w http.ResponseWriter, r *http.Request, existing s
 			writeError(w, http.StatusForbidden, imageRefusedMessage)
 			return
 		}
-		if msg, ok := signatureRefusal(err); ok {
+		if msg, ok := deployRefusal(err); ok {
 			writeError(w, http.StatusConflict, msg)
 			return
 		}
@@ -400,13 +407,33 @@ type confirmedDeployOptions struct {
 	source string
 	// attemptID, when set, receives the id of the attempt the deploy saved.
 	attemptID *string
+	// rollback marks a return to a known release, which no snapshot may block.
+	rollback bool
+	// claimedRollback is a rollback to an image the caller named; only content that ran before is exempt.
+	claimedRollback bool
+}
+
+// ranBefore reports whether digest is the content of a succeeded deploy of the app.
+func (rt *Router) ranBefore(ctx context.Context, name, digest string) bool {
+	if digest == "" || rt.deployAttempts == nil {
+		return false
+	}
+	attempts, err := rt.deployAttempts.ListDeployAttempts(ctx, name)
+	if err != nil {
+		rt.logger.Warn("api: rollback: list deploy attempts failed, snapshot kept", slog.String("name", name), slog.String("error", err.Error()))
+		return false
+	}
+	return deploy.SucceededDigest(attempts, digest)
 }
 
 func (rt *Router) executeConfirmedDeploy(ctx context.Context, existing store.DesiredService, image string, opts confirmedDeployOptions) (store.DesiredService, error) {
 	// Read before Deploy, which records its own newest attempt.
 	recreate := rt.redeployNeedsRecreate(ctx, existing)
 	trigger := rt.imageTrigger(ctx, existing, opts.pull, opts.reason)
-	trigger.RerunOf = opts.rerunOf
+	trigger.RerunOf, trigger.Rollback = opts.rerunOf, opts.rollback
+	if opts.claimedRollback {
+		trigger.KnownGood = func(ctx context.Context, digest string) bool { return rt.ranBefore(ctx, existing.Name, digest) }
+	}
 	if opts.attemptID != nil {
 		trigger.Store = attemptRecordingStore{deployTriggerImageStore{rt}, opts.attemptID}
 	}
@@ -640,11 +667,41 @@ func (rt *Router) setDesiredImage(ctx context.Context, existing store.DesiredSer
 	if st, msg := rt.checkServiceImageRepo(ctx, updated); st != 0 {
 		return store.DesiredService{}, errors.New(msg)
 	}
-	updated, err := store.SaveRebased(ctx, updated, rt.apps.GetDesiredService, rt.apps.SaveDesiredService, build)
+	updated, err := store.SaveRebased(ctx, updated, rt.getUnmoved(existing.Image), rt.apps.SaveDesiredService, build)
 	if err != nil {
 		return store.DesiredService{}, err
 	}
 	return updated, nil
+}
+
+// promoteImage makes image live on target after its snapshot policy ran, and records the attempt.
+func (rt *Router) promoteImage(ctx context.Context, target store.DesiredService, image string) (store.DesiredService, error) {
+	finish, err := rt.BeforeRelease(ctx, target.Name, "")
+	if err != nil {
+		return store.DesiredService{}, err
+	}
+	updated, attemptID, err := rt.restoreImage(ctx, target, image)
+	finish(ctx, attemptID)
+	return updated, err
+}
+
+// restoreImage is promoteImage without the snapshot: undoing a promotion returns to a release that
+// already ran, which no broken backup may block.
+func (rt *Router) restoreImage(ctx context.Context, target store.DesiredService, image string) (store.DesiredService, string, error) {
+	updated, err := rt.setDesiredImage(ctx, target, image)
+	if err != nil {
+		return store.DesiredService{}, "", err
+	}
+	return updated, rt.recordResolvedDeployAttempt(ctx, updated, image, store.DeployAttemptSourcePromote, deploy.ImageResolution{}, nil), nil
+}
+
+// writeSnapshotError answers a deploy BeforeRelease stopped.
+func (rt *Router) writeSnapshotError(w http.ResponseWriter, err error, name string) {
+	if msg, ok := snapshotRefusal(err); ok {
+		writeError(w, http.StatusConflict, msg)
+		return
+	}
+	rt.internalError(w, "api: pre-deploy snapshot check failed", err, slog.String("name", name))
 }
 
 // recordPlainDeployAttempt records a deploy_attempts row for the plain
@@ -655,8 +712,8 @@ func (rt *Router) setDesiredImage(ctx context.Context, existing store.DesiredSer
 // every real call site), snapshotted onto the row for
 // GET .../deploys/compare. See recordInstantDeployAttempt for the
 // mechanics.
-func (rt *Router) recordPlainDeployAttempt(ctx context.Context, svc store.DesiredService, image string) {
-	rt.recordInstantDeployAttempt(ctx, svc, image, store.DeployAttemptSourceImage)
+func (rt *Router) recordPlainDeployAttempt(ctx context.Context, svc store.DesiredService, image string) string {
+	return rt.recordResolvedDeployAttempt(ctx, svc, image, store.DeployAttemptSourceImage, deploy.ImageResolution{}, nil)
 }
 
 // recordInstantDeployAttempt saves and immediately finishes (as

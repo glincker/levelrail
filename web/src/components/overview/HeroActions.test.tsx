@@ -44,6 +44,9 @@ const staticSite = vi.hoisted(() => ({ value: false }))
 vi.mock('../../queries/staticSites', () => ({
   useIsStaticSite: () => staticSite.value,
 }))
+vi.mock('../usePublishLockMenuItem', () => ({
+  usePublishLockMenuItem: () => null,
+}))
 vi.mock('../PromoteAppDialog', () => ({ PromoteAppDialog: () => null }))
 vi.mock('../CloneAppDialog', () => ({ CloneAppDialog: () => null }))
 vi.mock('../DeleteAppDialog', () => ({ DeleteAppDialog: () => null }))

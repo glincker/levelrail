@@ -51,7 +51,9 @@ type Plan struct {
 	NotesAvailable bool
 	CanApply       bool
 	CannotApplyWhy string
-	PublishedAt    time.Time
+	// AutoHold says why automatic upgrades must leave this install alone; a person may still upgrade it.
+	AutoHold    string
+	PublishedAt time.Time
 	// FromFallback is set when the release was found without the releases API, so there are no notes.
 	FromFallback bool
 }
@@ -367,6 +369,10 @@ func (s *Scheduler) maybeFire(ctx context.Context, sc store.UpgradeSchedule) err
 	}
 	if !plan.CanApply {
 		s.finish(ctx, sc, store.UpgradeScheduleFailed, "this host cannot apply upgrades from the control plane: "+plan.CannotApplyWhy, from...)
+		return nil
+	}
+	if plan.AutoHold != "" && sc.Source == store.UpgradeSourceAuto {
+		s.finish(ctx, sc, store.UpgradeScheduleCancelled, plan.AutoHold, from...)
 		return nil
 	}
 	var acked []string

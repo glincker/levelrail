@@ -51,7 +51,7 @@ System endpoints for:
 | GET | /api/v1/updates/preflight | AbilityRead | handleUpdatePreflight |
 | POST | /api/v1/system/containers/{name}/stop | AbilityRoot | handleStopOrphanedContainer |
 | POST | /api/v1/system/containers/{name}/remove | AbilityRoot | handleRemoveOrphanedContainer |
-| POST | /api/v1/system/containers/{name}/claim | AbilityWrite | handleClaimOrphanedContainer |
+| POST | /api/v1/system/containers/{name}/claim | AbilityRoot | handleClaimOrphanedContainer |
 | GET | /api/v1/updates/settings | AbilityRoot | handleGetUpdateSettings |
 | PUT | /api/v1/updates/settings | AbilityRoot | handleUpdateSettings |
 | GET | /api/v1/system/orphans | AbilityRead | handleListOrphans |
@@ -402,6 +402,11 @@ Endpoints for:
 | GET | /api/v1/auth/recovery-status | Public | handleAccountRecoveryStatus |
 | POST | /api/v1/auth/recovery-status/test-email | AbilityRoot | handleAccountRecoveryTestEmail |
 | POST | /api/v1/settings/dashboard-tunnel | AbilityRoot | handleDashboardTunnel |
+| GET | /api/v1/settings/tailscale | AbilityRoot | handleGetTailscale |
+| PUT | /api/v1/settings/tailscale | AbilityRoot | handleUpdateTailscale |
+| DELETE | /api/v1/settings/tailscale | AbilityRoot | handleDisconnectTailscale |
+| PUT | /api/v1/settings/tailscale/serve | AbilityRoot | handleTailscaleServe |
+| DELETE | /api/v1/settings/tailscale/serve | AbilityRoot | handleTailscaleUnserve |
 | GET | /api/v1/auth/2fa | Session |  |
 | POST | /api/v1/auth/2fa/setup | Session |  |
 | POST | /api/v1/auth/2fa/confirm | Session |  |
@@ -1811,6 +1816,8 @@ Endpoints for:
 | POST | /api/v1/domains/publish | AbilityWrite | handlePublishThroughTunnel |
 | POST | /api/v1/domains/unpublish | AbilityWrite | handleUnpublishFromTunnel |
 | GET | /api/v1/domains/published | AbilityWrite | handleListPublished |
+| GET | /api/v1/domains/reach | AbilityRead | handleGetDomainReach |
+| PUT | /api/v1/domains/reach | AbilityRoot | handleSetDomainReach |
 
 ## Built-in Container Registry
 
@@ -3434,6 +3441,12 @@ Routes that do not fit an existing group.
 | POST | /api/v1/external-apps/{name}/stop | AbilityRoot | handleStopExternalApp |
 | PUT | /api/v1/external-apps/{name}/project | AbilityRoot | handleSetExternalAppProject |
 | DELETE | /api/v1/external-apps/{name} | AbilityRoot | handleReleaseExternalApp |
+| POST | /api/v1/ingress/reach-check | AbilityRoot | handleCheckIngressReach |
+| GET | /api/v1/ingress/forwarding | AbilityReadSensitive | handleGetIngressForwarding |
+| POST | /api/v1/external-apps/{name}/restart | AbilityRoot | handleRestartExternalApp |
+| GET | /api/v1/external-apps/{name}/volumes | AbilityRoot | handleListExternalAppVolumes |
+| POST | /api/v1/external-apps/{name}/volumes/{volume}/backups | AbilityRoot | handleBackupExternalAppVolume |
+| GET | /api/v1/external-apps/{name}/volumes/{volume}/backups/{historyId}/download | AbilityRoot | handleDownloadExternalAppBackup |
 | POST | /mcp | Public |  |
 | GET | /api/v1/home/bundle | AbilityRead |  |
 | GET | /api/v1/shell/live | AbilityRead |  |

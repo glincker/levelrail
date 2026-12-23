@@ -50,6 +50,8 @@ type Deps struct {
 	// SkipBackup lets a failed Backup continue with no snapshot: the binary
 	// still rolls back, the database does not. Set only by an explicit operator flag.
 	SkipBackup bool
+	// Container words a rollback for an image instead of a binary.
+	Container bool
 	// Engine delivers the optional decision engine for the target; its failures never fail the upgrade.
 	Engine      EngineUpdater
 	MigrateTest func(ctx context.Context, binary, snapshotPath string) (int, error)

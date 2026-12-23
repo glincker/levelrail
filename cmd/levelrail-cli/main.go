@@ -251,6 +251,8 @@ func runDispatch(prog string, args []string, stdout, stderr io.Writer, lookupEnv
 		return runAppVolumeBackups(prog, args[1:], stdout, stderr, lookupEnv)
 	case "cloudflare-tunnel":
 		return runCloudflareTunnel(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
+	case "tailscale":
+		return runTailscale(prog, args[1:], stdout, stderr, lookupEnv, os.Stdin)
 	case "vault":
 		return runVault(prog, args[1:], stdout, stderr, lookupEnv)
 	case "registry":
@@ -672,13 +674,14 @@ Usage:
   %[1]s pitr enable|disable|status|base-backups|restore <database> [flags]   point-in-time restore (postgres only)
   %[1]s app-volume-backups list|trigger|restore <app> <volume> [flags]   app volume backup history, manual trigger, and restore
   %[1]s cloudflare-tunnel get|set|disconnect [flags]   expose the control plane through a Cloudflare Tunnel
+  %[1]s tailscale status|connect|serve|unserve|disconnect [flags]   reach the dashboard and apps over your tailnet
   %[1]s vault get|set|disconnect [flags]               configure resolving app secrets from an external HashiCorp Vault
   %[1]s channels list|create|delete|test [flags]           manage notification channels (Slack, Discord, Telegram, email, Pushover, webhook)
   %[1]s push-subscriptions list|revoke [flags]             list or revoke registered browser push subscriptions
   %[1]s alerts silences|silence|maintenance|history        mute alerts, schedule maintenance windows, review alert history
   %[1]s status-page get|set|preview|components|incidents    manage the opt-in public status page
   %[1]s mcp-clients create|list|delete                      pre-register OAuth clients for remote MCP (experimental, root only)
-  %[1]s monitors create|list|results|delete                 uptime monitors (http, tcp, tls, dns, ping, heartbeat), turn on in Settings, Security and runtime
+  %[1]s monitors create|list|results|delete                 uptime monitors (http, tcp, tls, dns, ping, heartbeat), turn on in Settings, Runtime settings
   %[1]s commit-signing show|set <app> [--require] [--keys-file FILE]   deploy only commits signed by an allowed SSH key (off by default)
   %[1]s env pull|push <app> [--file .env] [flags]   sync an app's env vars with a local .env file
   %[1]s shared-env list|set|delete|usage|rotate --scope SCOPE --id ID [flags]   manage project/organization/environment-scoped shared env vars, plain or secret

@@ -1019,7 +1019,8 @@
       "ssoNoRoute": "该邮箱未设置单点登录。请使用密码或其他方式登录。"
     },
     "banner": {
-      "dismiss": "忽略"
+      "dismiss": "忽略",
+      "details": "详情"
     },
     "saveBar": {
       "label": "未保存的更改",
@@ -1703,7 +1704,14 @@
   "kit": {
     "jumpTo": "跳转到",
     "onThisPage": "本页内容",
-    "retry": "重试"
+    "retry": "重试",
+    "path": {
+      "ok": "正常",
+      "busy": "连接中",
+      "warn": "需要关注",
+      "down": "不可用",
+      "idle": "未使用"
+    }
   },
   "roleGate": {
     "needsAdmin": "需要管理员",

@@ -121,6 +121,9 @@ A required environment variable or secret has no value. Set it on the app and re
 ### env_contract_blocked
 The app's [env contract](/env-contract) is not met and `env.contract.mode` is `block`, so the deploy stopped before any container changed. The message lists key names and reasons, never values. Set or correct the keys in the env editor and redeploy.
 
+### predeploy_snapshot_failed
+The app's [pre-deploy snapshot](/predeploy-snapshot) mode is `require` and a database or volume could not be backed up, so the deploy stopped and the previous release keeps serving. The message names the database and the backup error. Fix the backup target (`levelrail-cli backup-targets test <id>`) or the database, then redeploy.
+
 ### registry_push_failed
 Pushing the built image failed. Retryable. Check the registry credential, repository permissions and reachability.
 

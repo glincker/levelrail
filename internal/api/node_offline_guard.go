@@ -54,11 +54,11 @@ func (rt *Router) refuseOfflineNode(ctx context.Context, w http.ResponseWriter, 
 
 // recordPendingAttempt stores a change accepted for an offline node as pending,
 // never as a succeeded rollout.
-func (rt *Router) recordPendingAttempt(ctx context.Context, svc store.DesiredService, image, source string, notes ...string) {
+func (rt *Router) recordPendingAttempt(ctx context.Context, svc store.DesiredService, image, source string, notes ...string) string {
 	id, err := store.NewDeployAttemptID()
 	if err != nil {
 		rt.logger.Error("api: record pending attempt: mint id failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
-		return
+		return ""
 	}
 	reason := "queued while the node is offline; applies when it reconnects"
 	if n := rt.offlineNodeFor(ctx, svc); n != nil {
@@ -71,5 +71,7 @@ func (rt *Router) recordPendingAttempt(ctx context.Context, svc store.DesiredSer
 		Snapshot: store.NewDeployAttemptSnapshot(svc), Reason: reason,
 	}); err != nil {
 		rt.logger.Error("api: record pending attempt failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
+		return ""
 	}
+	return id
 }

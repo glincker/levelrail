@@ -22,9 +22,8 @@ func WithPublishLocks(l PublishLocks) Option {
 	return func(p *Pipeline) { p.locks = l }
 }
 
-// holdForLock saves desired as a held build and reports true when the app is
-// locked. The lock is read from the store on every call, never cached.
-func (p *Pipeline) holdForLock(ctx context.Context, req Request, desired store.DesiredService) (bool, error) {
+// publishLocked reads the app's publish lock from the store, never a cache.
+func (p *Pipeline) publishLocked(ctx context.Context, req Request) (bool, error) {
 	if p.locks == nil {
 		return false, nil
 	}
@@ -32,11 +31,21 @@ func (p *Pipeline) holdForLock(ctx context.Context, req Request, desired store.D
 	if err != nil {
 		return false, fmt.Errorf("check publish lock: %w", err)
 	}
-	if lock == nil {
-		return false, nil
+	return lock != nil, nil
+}
+
+// holdForLock saves desired as a held build and reports true when the app is locked. A build that
+// was locked when its snapshot was skipped stays held; a lock set during the snapshot holds it too.
+func (p *Pipeline) holdForLock(ctx context.Context, req Request, desired store.DesiredService, locked bool) (bool, error) {
+	if !locked {
+		var err error
+		if locked, err = p.publishLocked(ctx, req); err != nil || !locked {
+			return false, err
+		}
 	}
 	id := req.AttemptID
 	if id == "" {
+		var err error
 		if id, err = store.NewDeployAttemptID(); err != nil {
 			return false, fmt.Errorf("mint held build id: %w", err)
 		}

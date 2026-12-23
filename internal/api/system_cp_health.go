@@ -300,7 +300,16 @@ func (rt *Router) cpHealthSnapshot() (cpHealthResource, bool) {
 	}
 	lagWarn := time.Duration(rt.changesSettings().Int(context.Background(), runtimesettings.KeyReconcileLagWarnSeconds)) * time.Second
 	res.Thresholds = cphealth.DefaultThresholds(os.Getenv)
+	var dockerErr string
+	if rt.dockerPinger != nil {
+		ctx, cancel := context.WithTimeout(context.Background(), dockerPingTimeout)
+		defer cancel()
+		if err := rt.pingDocker(ctx); err != nil {
+			dockerErr = err.Error()
+		}
+	}
 	res.Findings = cphealth.Evaluate(cphealth.Inputs{
+		DockerError:  dockerErr,
 		OpenBreakers: res.Reconcile.Guard.OpenBreakers, RecentLimited: res.Reconcile.Guard.RecentLimited, IntegrityFailed: integrityFailed,
 		Goroutines: res.Runtime.Goroutines, HeapBytes: res.Runtime.HeapBytes,
 		DBP95MS: res.DB.P95MS, DBWaitCount: res.DB.WaitCount, DBInUse: res.DB.InUse,

@@ -12,7 +12,7 @@ export function InfoTip({
   side?: 'top' | 'right' | 'bottom' | 'left'
 }) {
   return (
-    <KitInfoTip label={label} side={side}>
+    <KitInfoTip label={label} side={side} compact>
       {children}
     </KitInfoTip>
   )

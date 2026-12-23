@@ -146,9 +146,12 @@ Flags:
 Subcommands: refresh, set, status
 
 ```
-error: unknown databases catalog subcommand "--help"
-why:   no command with that name
-next:  levelrail-cli databases catalog --help
+Usage:
+  levelrail-cli databases catalog <subcommand> [flags]
+
+Subcommands: refresh, set, status
+
+Run "levelrail-cli databases catalog <subcommand> --help" for its flags.
 ```
 
 ## levelrail-cli databases dynamo

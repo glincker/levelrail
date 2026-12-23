@@ -1,15 +1,11 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DatabaseGlassIcon } from '@thesvg/ui-react'
+import { InfoTip } from '@/components/kit/InfoTip'
 import { Badge } from '@/components/ui/badge'
 import { Banner } from '@/components/ui/banner'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import {
-  Collapsible,
-  CollapsiblePanel,
-  CollapsibleTrigger,
-} from '@/components/ui/collapsible'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/components/ui/toast'
 import { useIsRoot } from '@/hooks/useIsRoot'
@@ -80,6 +76,12 @@ export function IntegrityCard() {
                 : 'controlPlaneHealth.integrity.damaged',
             )}
           </Badge>
+          <InfoTip compact>
+            {t('controlPlaneHealth.fixViaCli')}
+            <code className="block font-mono">
+              system integrity --restore latest
+            </code>
+          </InfoTip>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -164,7 +166,7 @@ export function IntegrityCard() {
                 <TruncatedText
                   as="span"
                   text={c.name}
-                  className="min-w-0 truncate font-mono text-xs"
+                  className="min-w-0 truncate font-mono text-sm"
                 />
                 <span className="flex items-center gap-2">
                   <Badge variant={c.verified ? 'success' : 'warning'}>
@@ -188,16 +190,6 @@ export function IntegrityCard() {
             ))
           )}
         </div>
-        <Collapsible>
-          <CollapsibleTrigger className="text-xs text-muted-foreground underline">
-            {t('controlPlaneHealth.fixViaCli')}
-          </CollapsibleTrigger>
-          <CollapsiblePanel>
-            <code className="mt-1 block text-xs">
-              system integrity --restore latest
-            </code>
-          </CollapsiblePanel>
-        </Collapsible>
       </CardContent>
       <ConfirmDialog
         open={target !== null}

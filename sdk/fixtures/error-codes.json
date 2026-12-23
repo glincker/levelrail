@@ -476,6 +476,10 @@
     "summary": "The container started but nothing is listening on the configured port."
   },
   {
+    "code": "predeploy_snapshot_failed",
+    "summary": "The app requires a database snapshot before each deploy and it could not be taken, so the deploy stopped and the previous release keeps serving."
+  },
+  {
     "code": "protected_resource",
     "summary": "The resource is protected from this change."
   },

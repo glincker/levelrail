@@ -28,6 +28,8 @@ import { SettingsPageTitle } from '../../components/settings/SettingsPageTitle'
 // CreateUserDialog/EditUserAbilitiesDialog's RoleSelect can read them via
 // useSuspenseQuery without a second loading state of their own.
 export const Route = createFileRoute('/settings/users')({
+  validateSearch: (search: Record<string, unknown>): { invite?: 1 } =>
+    search.invite === 1 || search.invite === '1' ? { invite: 1 } : {},
   loader: ({ context: { queryClient } }) =>
     Promise.all([
       queryClient.ensureQueryData(userListQueryOptions()),
@@ -53,6 +55,7 @@ function UsersSettingsPage() {
   // account is root. Backed by the same server-side enforcement either
   // way. POST /api/v1/invites shares that exact gate (handleCreateInvite's
   // own doc comment), so the invite trigger follows the same check.
+  const { invite } = Route.useSearch()
   const isRoot = useIsRoot()
   const ownEmail = useAuthUsername()
   const ownUser = users.find((u) => u.email === ownEmail)
@@ -89,6 +92,7 @@ function UsersSettingsPage() {
           <>
             <InviteMemberDialog
               callerAbilities={ownAbilities}
+              defaultOpen={invite === 1}
               onCreated={handleInviteCreated}
             />
             {isRoot ? <CreateUserDialog /> : null}

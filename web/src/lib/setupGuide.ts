@@ -153,3 +153,18 @@ export function stepCount(guide: SetupGuide | undefined): {
   const done = guide?.done ?? 0
   return { done, total, percent: total > 0 ? (done / total) * 100 : 0 }
 }
+
+// Guide hrefs may carry a query and hash that the router takes apart.
+export function stepLink(href: string): {
+  to: string
+  search?: Record<string, string>
+  hash?: string
+} {
+  const url = new URL(href, 'http://guide.invalid')
+  const search = Object.fromEntries(url.searchParams)
+  return {
+    to: url.pathname,
+    ...(url.search ? { search } : {}),
+    ...(url.hash ? { hash: url.hash.slice(1) } : {}),
+  }
+}

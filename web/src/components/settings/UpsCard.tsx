@@ -55,7 +55,7 @@ export function UpsCard() {
       id="ups"
       icon={<BatteryGlassIcon className="size-5" />}
       title={t('title')}
-      description={t('description')}
+      info={t('description')}
       summary={summary}
       attention={data.error ? { label: data.error } : undefined}
       status={

@@ -28,6 +28,10 @@ export const PALETTE_INTENTS: readonly {
     keys: ['settings-cloudflare-tunnel', 'nav-hubs-cloudflare-tunnels'],
   },
   {
+    terms: ['tailscale', 'tailnet', 'funnel'],
+    keys: ['settings-tailscale'],
+  },
+  {
     terms: ['https', 'ssl', 'enable https'],
     keys: ['settings-platform-enable-https', 'settings-certificates'],
   },

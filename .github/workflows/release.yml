@@ -1227,7 +1227,7 @@ jobs:
   sign-image-index:
     name: Sign the release image id index
     runs-on: ubuntu-latest
-    needs: [release, merge-image-levelrail-agent]
+    needs: [release, merge-image-levelrail, merge-image-levelrail-agent]
     if: (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag') && !inputs.dry_run
     timeout-minutes: 15
     permissions:

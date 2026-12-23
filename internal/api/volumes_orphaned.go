@@ -11,6 +11,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile/database"
+	"github.com/glincker/levelrail/internal/reconcile/tailscale"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -287,6 +288,13 @@ func (rt *Router) desiredVolumeNames(ctx context.Context) (map[string]bool, erro
 	}
 	for _, u := range snapshots {
 		names[u.SnapshotVolume] = true
+	}
+	platform, err := tailscale.DesiredVolumes(ctx, rt.tailscale, rt.brand.ShortName)
+	if err != nil {
+		return nil, fmt.Errorf("list platform volumes: %w", err)
+	}
+	for _, n := range platform {
+		names[n] = true
 	}
 	return names, nil
 }

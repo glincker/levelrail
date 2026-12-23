@@ -1,13 +1,10 @@
 {
   "title": "Cloudflare Tunnel",
-  "pageDescription": "Diese Control Plane ins Internet bringen, ohne einen eingehenden Port zu öffnen.",
+  "pageDescription": "Diesen Server ohne offenen Port online bringen.",
   "steps": {
-    "title": "Einrichtung",
     "create": "Gehen Sie in Cloudflare zu Networking > Tunnels und erstellen Sie einen Tunnel.",
     "openCloudflare": "Cloudflare öffnen",
     "copy": "Kopieren Sie das Tunnel-Token (nur das Token, nicht den ganzen Installationsbefehl).",
-    "paste": "Fügen Sie es unten ein und speichern Sie.",
-    "route": "Öffnen Sie im Tunnel Routes > Add route > Published application und verwenden Sie eine dieser Service-URLs:",
     "appsLabel": "Apps",
     "dashboardLabel": "Dashboard",
     "originNote": "Setzen Sie für die https-URL Origin Server Name auf Ihre Domain. Die Dashboard-URL funktioniert nicht, wenn das Dashboard nur auf 127.0.0.1 lauscht; leiten Sie es dann über die Apps-URL."
@@ -16,7 +13,6 @@
     "tokenLabel": "Tunnel-Token",
     "tokenPlaceholder": "Tunnel-Token einfügen",
     "tokenStored": "Ein Token ist gespeichert. Leer lassen, um es zu behalten.",
-    "tokenMissing": "Noch kein Token gespeichert.",
     "tokenRequired": "Zum Aktivieren des Cloudflare Tunnels ist ein Tunnel-Token nötig.",
     "enabled": "Aktiviert",
     "enabledHint": "Führt den Connector für Ihren Tunnel aus.",
@@ -52,8 +48,7 @@
     "unavailable": "Es läuft kein Connector, daher gibt es keine Logs."
   },
   "blocked": {
-    "title": "Besucher erreichen diesen Server nicht",
-    "body": "Cloudflare ist verbunden, aber eine Firewall auf diesem Host blockiert das Connector-Netzwerk {{network}} (Subnetz {{subnet}}). Führen Sie dies auf dem Server aus oder legen Sie dieselbe Regel in Ihrer Firewall an. Es wird nicht automatisch ausgeführt, und der Hinweis verschwindet bei der nächsten Prüfung.",
+    "body": "Eine Firewall blockiert das Connector-Netzwerk {{network}} ({{subnet}}). Führen Sie dies auf dem Server aus:",
     "dsm": "Eine Firewall auf diesem NAS blockiert das Connector-Netzwerk {{network}} (Subnetz {{subnet}}). In DSM unter Systemsteuerung > Sicherheit > Firewall erlauben."
   },
   "guide": {
@@ -168,5 +163,12 @@
     "urlSet": "Fertig. Die Dashboard-URL ist jetzt {{url}}.",
     "urlPending": "Eingerichtet, Dashboard-URL noch unverändert.",
     "retry": "Erneut prüfen"
+  },
+  "setup": {
+    "create": "Tunnel erstellen",
+    "connect": "Verbinden",
+    "connecting": "Verbinden...",
+    "route": "Fügen Sie im Tunnel eine Route (Published application) hinzu zu:",
+    "addresses": "Service-Adressen"
   }
 }

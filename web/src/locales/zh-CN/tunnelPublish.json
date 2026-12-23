@@ -1,0 +1,75 @@
+{
+  "menu": "通过隧道发布",
+  "title": "发布 {{app}}",
+  "publish": "发布",
+  "publishing": "正在发布...",
+  "preview": "预览更改",
+  "cancel": "取消",
+  "close": "关闭",
+  "name": "名称",
+  "zone": "区域",
+  "tunnel": "隧道",
+  "autoTunnel": "自动",
+  "notConnected": "连接 Cloudflare 账户后即可在此发布。",
+  "connect": "连接 Cloudflare",
+  "manual": "如需手动操作,请将隧道的公共主机名指向 {{service}}。",
+  "willChange": "将执行以下操作",
+  "confirmReplace": "我要替换现有内容:{{items}}",
+  "section": {
+    "label": "通过 Cloudflare 隧道发布",
+    "hint": "无需开放端口,即可用公共主机名访问此应用。"
+  },
+  "unpublish": {
+    "action": "取消发布",
+    "actionFor": "取消发布 {{host}}",
+    "title": "取消发布 {{host}}?",
+    "description": "仅删除发布此主机名时创建的内容。"
+  },
+  "done": {
+    "live": "已发布并可访问",
+    "pending": "已完成设置,但尚未响应。"
+  },
+  "path": {
+    "label": "从访问者到应用的路径",
+    "visitor": "访问者",
+    "cloudflare": "Cloudflare",
+    "tunnel": "隧道",
+    "server": "本服务器",
+    "app": "应用"
+  },
+  "advice": {
+    "tunnel": "建议使用隧道:",
+    "direct": "直接将 DNS 指向这里也可行:"
+  },
+  "reason": {
+    "nas": "NAS 通常位于路由器之后,且 80 和 443 端口已被占用。",
+    "private_address": "本服务器没有公网地址。",
+    "nonstandard_ports": "本服务器未在 443 端口提供 HTTPS。",
+    "tunnel_connected": "已有隧道处于连接状态。",
+    "public_address": "本服务器有公网地址,使用隧道同样可行。"
+  },
+  "action": {
+    "create": "创建",
+    "keep": "保留",
+    "replace": "替换",
+    "start": "启动",
+    "internal": "自有证书",
+    "remove": "删除"
+  },
+  "change": {
+    "tunnel": "隧道",
+    "route": "隧道路由",
+    "dns_record": "DNS 记录",
+    "connector": "本服务器上的连接器",
+    "app_domain": "应用域名",
+    "certificate": "证书"
+  },
+  "error": {
+    "app_not_found": "此应用已不存在。",
+    "not_connected": "请先连接 Cloudflare 账户并填写主机名。",
+    "invalid_hostname": "请使用已连接账户某个区域内的主机名,例如 app.example.com。",
+    "domain_in_use": "该主机名已由另一个应用使用。",
+    "confirm_required": "这会替换现有内容。请重新预览并确认。",
+    "not_published": "该主机名不是从这里发布的。"
+  }
+}

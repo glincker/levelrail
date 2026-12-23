@@ -7,6 +7,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -56,8 +57,12 @@ func (rt *Router) rollbackTargets(ctx context.Context, svc store.DesiredService)
 // checkRollbackTarget answers 400 with the valid targets when image was never
 // a previous deploy of svc. It reports whether the request may continue.
 func (rt *Router) checkRollbackTarget(w http.ResponseWriter, r *http.Request, svc store.DesiredService, image string) bool {
-	want := unpinnedRef(image)
-	if want == unpinnedRef(svc.Image) {
+	want, digest := unpinnedRef(image), docker.ImageDigestOf(image)
+	if want == unpinnedRef(svc.Image) && (digest == "" || digest == docker.ImageDigestOf(svc.Image)) {
+		return true
+	}
+	// A pinned request names exact content, so a matching tag alone is not enough.
+	if digest != "" && rt.ranBefore(r.Context(), svc.Name, digest) {
 		return true
 	}
 	targets, err := rt.rollbackTargets(r.Context(), svc)
@@ -66,7 +71,7 @@ func (rt *Router) checkRollbackTarget(w http.ResponseWriter, r *http.Request, sv
 		return false
 	}
 	for _, t := range targets {
-		if unpinnedRef(t) == want {
+		if unpinnedRef(t) == want && (digest == "" || docker.ImageDigestOf(t) == "") {
 			return true
 		}
 	}

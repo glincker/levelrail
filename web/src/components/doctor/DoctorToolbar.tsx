@@ -71,7 +71,7 @@ export function DoctorToolbar({
           {t('doctorPage.counts.unknown', { count: counts.unknown })}
         </Badge>
       ) : null}
-      <span className="ml-auto text-xs text-muted-foreground">
+      <span className="ml-auto text-sm text-muted-foreground">
         {running
           ? t('doctorPage.checking')
           : checkedAt

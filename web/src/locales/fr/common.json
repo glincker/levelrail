@@ -1023,7 +1023,8 @@
       "ssoNoRoute": "Aucune authentification unique n'est configurée pour cette adresse. Connectez-vous avec votre mot de passe ou une autre option."
     },
     "banner": {
-      "dismiss": "Ignorer"
+      "dismiss": "Ignorer",
+      "details": "Détails"
     },
     "saveBar": {
       "label": "Modifications non enregistrées",
@@ -1707,7 +1708,14 @@
   "kit": {
     "jumpTo": "Aller à",
     "onThisPage": "Sur cette page",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "path": {
+      "ok": "fonctionne",
+      "busy": "connexion en cours",
+      "warn": "à vérifier",
+      "down": "ne fonctionne pas",
+      "idle": "inactif"
+    }
   },
   "roleGate": {
     "needsAdmin": "Réservé aux administrateurs",

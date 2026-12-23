@@ -30,6 +30,17 @@ const TEXT_FIELDS = [
 
 const COLOR_FIELDS = ['primary_color', 'primary_color_dark'] as const
 
+// Name and colors share the first row, links fill the two below.
+const FIELD_ORDER = [
+  'name',
+  ...COLOR_FIELDS,
+  ...TEXT_FIELDS.filter((k) => k !== 'name'),
+] as const
+
+// A native color input only accepts a full hex value, else it shows black.
+const swatch = (value: string, fallback: string) =>
+  HEX.test(value.trim()) ? value.trim() : fallback
+
 const isColorField = (k: keyof BrandFields) =>
   (COLOR_FIELDS as readonly string[]).includes(k)
 
@@ -119,12 +130,12 @@ function BrandSettingsForm({
       id="branding"
       icon={<PaletteGlassIcon size="1.4em" />}
       title={ts('general.sections.branding.title', { ns: 'settingsSections' })}
-      description={t('description')}
+      info={t('description')}
       summary={summary}
       modified={modified}
       status={
         dirtyCount > 0 ? (
-          <span className="text-xs text-warning">
+          <span className="text-sm text-warning">
             {ts('general.tabs.unsaved', { ns: 'settingsSections' })}
           </span>
         ) : null
@@ -140,19 +151,37 @@ function BrandSettingsForm({
           </Alert>
         </div>
       ) : null}
-      <div className="grid gap-x-4 gap-y-3 px-4 py-3 sm:grid-cols-2">
-        {[...TEXT_FIELDS, ...COLOR_FIELDS].map((k) => {
+      <div className="grid gap-x-4 gap-y-3 px-4 py-4 sm:grid-cols-6">
+        {FIELD_ORDER.map((k) => {
           const bad = isColorField(k) && colorInvalid(draft[k])
           return (
-            <Field key={k}>
+            <Field
+              key={k}
+              className={
+                k.endsWith('_url') || k === 'support_email'
+                  ? 'sm:col-span-3'
+                  : 'sm:col-span-2'
+              }
+            >
               <FieldLabel htmlFor={`brand-${k}`}>{labels[k]}</FieldLabel>
-              <Input
-                id={`brand-${k}`}
-                value={draft[k]}
-                onChange={(e) => set({ [k]: e.target.value })}
-                placeholder={base[k]}
-                aria-invalid={bad}
-              />
+              <div className="flex items-center gap-2">
+                <Input
+                  id={`brand-${k}`}
+                  value={draft[k]}
+                  onChange={(e) => set({ [k]: e.target.value })}
+                  placeholder={base[k]}
+                  aria-invalid={bad}
+                />
+                {isColorField(k) ? (
+                  <input
+                    type="color"
+                    aria-label={t('pickColor', { field: labels[k] })}
+                    value={swatch(draft[k], base[k])}
+                    onChange={(e) => set({ [k]: e.target.value })}
+                    className="h-9 w-12 shrink-0 cursor-pointer rounded-lg border border-border bg-transparent p-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  />
+                ) : null}
+              </div>
               {bad ? <FieldError>{t('invalidColor')}</FieldError> : null}
             </Field>
           )
@@ -166,7 +195,7 @@ function BrandSettingsForm({
         <Textarea
           id="brand-logo_svg"
           rows={3}
-          className="font-mono text-xs"
+          className="font-mono text-sm"
           value={draft.logo_svg}
           onChange={(e) => set({ logo_svg: e.target.value })}
         />

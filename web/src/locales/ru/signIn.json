@@ -359,7 +359,7 @@
     "tokenHint": "Выводится в конце установки. Чтобы увидеть снова, выполните на сервере и откройте ссылку после \"open:\":",
     "logHint": "Откройте ссылку настройки в журнале контейнера (Synology Container Manager: Контейнер, ваш контейнер, Журнал). Или выполните:",
     "containerName": "Замените CONTAINER_NAME на имя вашего контейнера. Его покажет sudo docker ps.",
-    "synology": "На Synology выполните по SSH (Панель управления, Терминал и SNMP).",
+    "synology": "На Synology выполните по SSH (Панель управления, Терминал и SNMP). Если имя другое, его покажет sudo docker ps.",
     "presetAdmin": "Терминал не нужен, если APP_ADMIN_USERNAME и APP_ADMIN_PASSWORD заданы в файле compose до первого входа."
   },
   "register": {

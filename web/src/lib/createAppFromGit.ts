@@ -5,6 +5,7 @@ import { connectGitHubRepoAsSource } from '../queries/githubApp'
 import { connectRepoAsSource } from '../queries/gitConnections'
 import type { GitSourceBuildType, GitSourceResource } from '../types/gitSource'
 import { HEALTH_CHECK_DEFAULT_PATH } from './healthCheckDefaults'
+import { storageRowsSchema } from './createAppVolumes'
 import type { GitRepoSourceValue } from '@/components/GitRepoSourcePicker'
 
 // Build packs this form offers, matching GitBuildSourceFields' own tab
@@ -47,6 +48,7 @@ export const createAppFromGitSchema = z
       ),
     healthCheckEnabled: z.boolean(),
     healthCheckPath: z.string().trim(),
+    volumes: storageRowsSchema,
   })
   .superRefine((values, ctx) => {
     if (values.buildType === 'image') {
@@ -126,6 +128,7 @@ export const DEFAULT_VALUES: FormInput = {
   // /healthz convention.
   healthCheckEnabled: true,
   healthCheckPath: HEALTH_CHECK_DEFAULT_PATH,
+  volumes: [],
 }
 
 // build.path is dockerfile-only and image_repo is skipped for static, as the

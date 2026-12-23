@@ -1,0 +1,19 @@
+{
+  "title": "Sem backup",
+  "setUp": "Configurar",
+  "review": "Revisar",
+  "controlPlane": "Dados do plano de controle",
+  "schedule": "Agendar",
+  "addDestination": "Adicionar destino",
+  "unscheduled_one": "{{count}} banco de dados ou volume sem backup agendado",
+  "unscheduled_many": "{{count}} bancos de dados e volumes sem backup agendado",
+  "unscheduled_other": "{{count}} bancos de dados e volumes sem backup agendado",
+  "reason": {
+    "off": "backup configurado, mas desligado",
+    "not_configured": "não há backup fora do servidor",
+    "same_disk": "salvo apenas no disco deste servidor",
+    "failing": "os backups estão falhando",
+    "engine_unsupported": "não é possível fazer backup: engine não suportada",
+    "unmanaged": "executado por outra ferramenta e sem backup aqui"
+  }
+}

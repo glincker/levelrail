@@ -32,6 +32,8 @@ func (rt *Router) snapshotVolumes(ctx context.Context, app, prior, targetID stri
 			id, err := randomPredeploySnapshotID()
 			if err != nil {
 				rt.logger.Error("api: volume snapshot id failed", slog.String("error", err.Error()))
+				row.Error = err.Error()
+				rows = append(rows, row)
 				continue
 			}
 			row.ID = id
@@ -44,6 +46,10 @@ func (rt *Router) snapshotVolumes(ctx context.Context, app, prior, targetID stri
 			}
 			if err := rt.predeploySnapshots.SavePredeploySnapshot(ctx, row); err != nil {
 				rt.logger.Error("api: record volume snapshot failed", slog.String("id", row.ID), slog.String("error", err.Error()))
+				// Nothing could find this backup again, so it does not count as one.
+				rt.deleteSnapshotBackup(context.WithoutCancel(ctx), row.BackupHistoryID)
+				row.ID, row.BackupHistoryID, row.SizeBytes = "", "", 0
+				row.Status, row.Error = store.PredeploySnapshotFailed, "the snapshot could not be recorded"
 			}
 			rows = append(rows, row)
 		}

@@ -8,6 +8,7 @@ import {
   EllipsisGlassIcon,
   ExternalLinkGlassIcon,
   GitBranchGlassIcon,
+  GlobeGlassIcon,
   PackageGlassIcon,
   PauseGlassIcon,
   PlayGlassIcon,
@@ -24,6 +25,8 @@ import { CloneAppDialog } from '../CloneAppDialog'
 import { DeleteAppDialog } from '../DeleteAppDialog'
 import { LazyPromoteAppDialog } from '../LazyPromoteAppDialog'
 import { SaveAsTemplateDialog } from '../SaveAsTemplateDialog'
+import PublishDialog from '../tunnelPublish/PublishDialog'
+import { usePublishLockMenuItem } from '../usePublishLockMenuItem'
 import { useIsStaticSite } from '../../queries/staticSites'
 import type { AppDetail } from '../../types/appDetail'
 import type { DeployTab } from './DeploySheet'
@@ -55,6 +58,9 @@ export function HeroActions({
   const [saveAsTemplateOpen, setSaveAsTemplateOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [tagOpen, setTagOpen] = useState(false)
+  const [publishOpen, setPublishOpen] = useState(false)
+  const { t: tp } = useTranslation('tunnelPublish')
+  const publishLockItem = usePublishLockMenuItem(app.name)
   const { t } = useTranslation('common')
   const { t: tOverview } = useTranslation('appOverview')
   const { reach } = useUrlReachability(app, url)
@@ -239,6 +245,17 @@ export function HeroActions({
                   onSelect: actions.toggleRunning,
                 },
               ]),
+          ...(isStatic
+            ? []
+            : [
+                {
+                  id: 'publish-tunnel',
+                  label: tp('menu'),
+                  icon: <GlobeGlassIcon size="1.4em" />,
+                  onSelect: () => setPublishOpen(true),
+                },
+              ]),
+          ...(publishLockItem ? [publishLockItem] : []),
           {
             id: 'copy-url',
             label: 'Copy URL',
@@ -305,6 +322,13 @@ export function HeroActions({
           hideTrigger: true,
         }}
       />
+      {publishOpen ? (
+        <PublishDialog
+          app={app.name}
+          domains={app.domains}
+          onClose={() => setPublishOpen(false)}
+        />
+      ) : null}
       <SaveAsTemplateDialog
         appName={app.name}
         control={{

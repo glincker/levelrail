@@ -425,7 +425,18 @@
     "create": "Créer l'app",
     "nameTaken": "{{name}} is already taken. Pick another name.",
     "portRange": "Enter a port from 1 to 65535.",
-    "createMissing": "Add {{missing}}"
+    "createMissing": "Add {{missing}}",
+    "storage": "Stockage",
+    "storageHint": "Les fichiers écrits ici sont conservés entre les déploiements.",
+    "storagePath": "Chemin dans le conteneur",
+    "storageName": "Nom du volume",
+    "storageRemove": "Retirer",
+    "storageAdd": "Ajouter un stockage",
+    "storageError": {
+      "path": "Indiquez un chemin complet, ex. /data",
+      "name": "Minuscules, chiffres et tirets, en commençant par une lettre",
+      "duplicate": "Ce chemin ou ce nom est déjà utilisé"
+    }
   },
   "upload": {
     "title": "Déployer depuis votre ordinateur",

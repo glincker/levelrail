@@ -1,3 +1,4 @@
+import { BriefText } from '@/components/ui/brief-text'
 import { Summary } from '@/components/ui/summary'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -20,7 +21,7 @@ export function RestartNeeded() {
   const { data: info, refetch, isFetching } = useSystemRestartInfo()
   if (!isRoot) {
     return (
-      <p className="text-xs text-muted-foreground">{t('restart.askAdmin')}</p>
+      <p className="text-sm text-muted-foreground">{t('restart.askAdmin')}</p>
     )
   }
   return (
@@ -30,7 +31,7 @@ export function RestartNeeded() {
         <RestartControlPlaneButton variant="default" label={t('restart.now')} />
       ) : (
         <div className="space-y-2">
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {t('restart.unsupported')}
           </p>
           <Button
@@ -95,9 +96,7 @@ export function BetaFeatureCard({
         <Badge variant={feature.enabled ? 'success' : 'outline'}>{state}</Badge>
       </div>
       <div className="space-y-3">
-        <p className="text-sm text-muted-foreground">
-          {detail ?? feature.summary}
-        </p>
+        <BriefText text={detail ?? feature.summary} />
         <div className="space-y-2">
           <div className="flex items-center gap-3">
             <Switch
@@ -111,7 +110,7 @@ export function BetaFeatureCard({
             </Label>
           </div>
           {feature.locked ? (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               {t('toggle.lockedByEnv')}
             </p>
           ) : null}

@@ -1,3 +1,4 @@
+import { BriefText } from '@/components/ui/brief-text'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -158,7 +159,7 @@ export function DomainAuthGateControl({
       onEditingChange={setOpen}
     >
       <form onSubmit={handleSubmit} className="mt-3 space-y-3">
-        <p className="text-muted-foreground">{t('authGate.description')}</p>
+        <BriefText text={t('authGate.description')} />
         <Field orientation="horizontal">
           <FieldLabel htmlFor={id('enabled')}>
             {t('authGate.enabled')}

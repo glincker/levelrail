@@ -1,10 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
-import { Progress } from '@/components/ui/progress'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatBytes } from '@/lib/format'
-import { SettingRow } from '../settingsKit/SettingRow'
+import { ShareBar } from '../kit/ShareBar'
+import { pressureLevel } from '../nodes/pressureLevels'
 import type { SystemStatus } from '@/queries/systemStatus'
+
+const LEVEL_TONE = { ok: 'ok', warn: 'warn', critical: 'error' } as const
 
 export function DiskUsageSkeleton() {
   return (
@@ -41,19 +43,26 @@ export function DiskUsageCard({ status }: { status: SystemStatus }) {
   const used = total - free
   const percent = Math.round((used / total) * 100)
   return (
-    <SettingRow
-      label={t('general.sections.storage.dataDir')}
-      hint={t('general.sections.storage.dataDirHint')}
-    >
-      <Progress value={percent} />
-      <p className="mt-2 text-xs text-muted-foreground tabular-nums">
-        {t('general.sections.storage.usedPercent', {
-          used: formatBytes(used),
-          total: formatBytes(total),
-          percent,
-          free: formatBytes(free),
-        })}
-      </p>
-    </SettingRow>
+    <div className="space-y-3 px-4 py-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 tabular-nums">
+        <p className="text-2xl font-semibold text-foreground">
+          {t('general.sections.storage.free', { free: formatBytes(free) })}
+        </p>
+        <p className="text-sm text-muted-foreground">
+          {t('general.sections.storage.used', {
+            used: formatBytes(used),
+            total: formatBytes(total),
+            percent,
+          })}
+        </p>
+      </div>
+      <ShareBar
+        value={used}
+        max={total}
+        tone={LEVEL_TONE[pressureLevel(percent)]}
+        label={t('general.sections.storage.dataDir')}
+        className="[&_[data-slot=progress-track]]:h-3"
+      />
+    </div>
   )
 }

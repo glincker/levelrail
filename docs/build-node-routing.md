@@ -33,7 +33,7 @@ With `least_loaded` and `sticky_per_app`, a build for a given architecture only 
 
 When a build runs on another node, the built image is streamed back and loaded into the control plane's own image store, so the rest of the deploy works the same as for a local build.
 
-The strategy and both timings are runtime settings: change them under Settings, Security and runtime (deploys category). They apply live.
+The strategy and both timings are runtime settings: change them under Settings, Runtime settings (deploys category). They apply live.
 
 ## Apps for another CPU type
 

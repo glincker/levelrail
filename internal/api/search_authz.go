@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strings"
 	"sync"
 
@@ -112,6 +113,16 @@ func (a *searchAuthorizer) Allowed(prefix, name, ability string) bool {
 		return a.refAllowed(environmentRef(name), ability)
 	case searchPrefixProject:
 		return a.refAllowed(projectRef(name), ability)
+	case searchPrefixCertOwners:
+		if a.tenant() || !authorizeResource(a.abilities, a.policies, ability, searchPrefixGlobal+"certificate") {
+			return false
+		}
+		return !slices.ContainsFunc(strings.Split(name, ","), func(app string) bool { return !a.appAllowed(AbilityRead, app) })
+	case searchPrefixHostAdmin:
+		return a.hostAdmin() && authorizeResource(a.abilities, a.policies, ability, searchPrefixGlobal+name)
+	case searchPrefixBackupTarget:
+		hidden, err := a.rt.backupTargetsHidden(a.r)
+		return err == nil && !hidden && !a.tenant() && authorizeResource(a.abilities, a.policies, ability, searchPrefixGlobal+name)
 	}
 	if prefix == searchPrefixGlobal && a.tenant() && !tenantGlobalHit(name) {
 		return false
@@ -121,6 +132,12 @@ func (a *searchAuthorizer) Allowed(prefix, name, ability string) bool {
 
 func (a *searchAuthorizer) tenant() bool {
 	return a.scope != nil && a.scope.teams != nil && !a.scope.teams.instance
+}
+
+// hostAdmin mirrors hostAdminCaller: adopted host containers are never for agents or tenants.
+func (a *searchAuthorizer) hostAdmin() bool {
+	_, restricted := a.rt.restrictedAgent(a.r)
+	return !restricted && !a.rt.callerIsAgent(a.r) && callerIsInstance(a.r) && !a.tenant()
 }
 
 // tenantGlobalHit: tags and settings are instance wide, so a tenant only sees catalog and help hits.

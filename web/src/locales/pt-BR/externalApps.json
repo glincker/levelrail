@@ -1,6 +1,6 @@
 {
   "title": "Apps externos",
-  "hint": "Executados por outra ferramenta neste servidor. O Levelrail os mostra, inicia e para, e nunca cria nem remove os contêineres.",
+  "hint": "Executados por outra ferramenta neste servidor. O Levelrail nunca cria nem remove os contêineres deles.",
   "running": "{{running}} de {{total}} em execução",
   "start": "Iniciar",
   "stop": "Parar",
@@ -27,5 +27,29 @@
     "stopped": "Parado",
     "missing": "Não existe mais"
   },
-  "explain": "Mostra esta stack como app externo com estado, logs, iniciar e parar. Nada é reiniciado, copiado ou recriado."
+  "explain": "Mostra esta stack como app externo com estado, logs, iniciar e parar. Nada é reiniciado, copiado ou recriado.",
+  "restart": "Reiniciar",
+  "restartLabel": "Reiniciar {{name}}",
+  "restartTitle": "Reiniciar {{name}}?",
+  "restartBody": "Os contêineres em execução param e iniciam de novo. Nada é recriado.",
+  "domains": "Domínios",
+  "addDomain": "Adicionar domínio",
+  "addAnyway": "Adicionar mesmo assim",
+  "domain": "Domínio",
+  "port": "Porta do contêiner",
+  "domainNote": "O HTTPS é configurado para você. O contêiner não muda.",
+  "cancel": "Cancelar",
+  "backups": "Backups de volumes",
+  "backupNote": "Copiado em execução. Pare o app antes se for um banco de dados.",
+  "backUp": "Fazer backup",
+  "backUpLabel": "Fazer backup de {{name}}",
+  "target": "Destino",
+  "addTarget": "Adicionar destino de backup",
+  "download": "Baixar ({{size}})",
+  "backup": {
+    "running": "Fazendo backup",
+    "succeeded": "Backup feito",
+    "failed": "Falhou",
+    "never": "Sem backup ainda"
+  }
 }

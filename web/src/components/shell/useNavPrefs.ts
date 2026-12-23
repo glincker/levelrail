@@ -14,9 +14,17 @@ export function useNavRecentRaw() {
   return useStoredRaw(NAV_RECENT_STORAGE_KEY)
 }
 
-// Records an app or database detail visit; the matching code loads only then.
+// Records an app, database or settings page visit; the matching code loads only then.
 export function useRecordRecent(pathname: string) {
   useEffect(() => {
+    if (/^\/(settings\/|migrate|domains|security)/.test(pathname)) {
+      void import('@/lib/settingsRecent').then((m) => {
+        const key = m.SETTINGS_RECENT_KEY
+        const next = m.recordSettingsRecent(pathname, readRaw(key))
+        if (next !== null) writeRaw(key, next)
+      })
+      return
+    }
     if (!/^\/(apps|databases)\/[^/]/.test(pathname)) return
     void import('@/lib/navPrefs').then((m) => {
       const next = m.recordRecent(pathname, recentRaw())

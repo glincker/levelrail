@@ -1,4 +1,11 @@
 import { useTranslation } from 'react-i18next'
+import {
+  KeyGlassIcon,
+  LayoutDashboardGlassIcon,
+  LinkGlassIcon,
+  ShieldCheckGlassIcon,
+} from '@thesvg/ui-react'
+import { Button } from '@/components/ui/button'
 
 /** The zone a routed hostname belongs to, for prefilling the next forms. */
 function zoneOf(hostname: string): string {
@@ -12,26 +19,32 @@ export function NextSteps({ hostname }: Readonly<{ hostname?: string }>) {
   const links = [
     {
       key: 'dashboard',
+      Icon: LayoutDashboardGlassIcon,
       href: zone
         ? `/domains?tunnelZone=${encodeURIComponent(zone)}`
         : '/domains',
     },
-    { key: 'app', href: '/domains' },
-    { key: 'twoFactor', href: '/settings/account' },
-    { key: 'access', href: '/hubs/cloudflare?tab=access' },
+    { key: 'app', Icon: LinkGlassIcon, href: '/domains' },
+    { key: 'twoFactor', Icon: KeyGlassIcon, href: '/settings/account' },
+    {
+      key: 'access',
+      Icon: ShieldCheckGlassIcon,
+      href: '/hubs/cloudflare?tab=access',
+    },
   ]
   return (
-    <nav aria-label={t('next.title')} className="space-y-2">
-      <h3 className="text-sm font-semibold">{t('next.title')}</h3>
-      <ul className="grid gap-2 sm:grid-cols-2">
-        {links.map((l) => (
-          <li key={l.key}>
-            <a
-              href={l.href}
-              className="block rounded-lg border border-border p-3 text-sm font-medium text-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+    <nav aria-label={t('next.title')}>
+      <ul className="flex flex-wrap gap-2">
+        {links.map(({ key, href, Icon }) => (
+          <li key={key}>
+            <Button
+              variant="outline"
+              nativeButton={false}
+              render={<a href={href} />}
             >
-              {t(`next.${l.key}`)}
-            </a>
+              <Icon size="1.4em" aria-hidden="true" />
+              {t(`next.${key}`)}
+            </Button>
           </li>
         ))}
       </ul>

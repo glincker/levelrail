@@ -1,5 +1,5 @@
 {
-  "title": "Sécurité et runtime",
+  "title": "Réglages d'exécution",
   "description": "Les protections sont activées par défaut. Modifiez-les ici, depuis la CLI ou l'API ; une valeur enregistrée l'emporte sur l'environnement, qui l'emporte sur la valeur par défaut.",
   "loadError": "Impossible de charger les paramètres du runtime : {{message}}",
   "retry": "Réessayer",

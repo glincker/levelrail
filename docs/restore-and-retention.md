@@ -27,6 +27,17 @@ levelrail-cli settings runtime set volumes.restore_skip_safety_copy true
 levelrail-cli backups volumes restore <app> <volume> --backup ID [--target-app APP] [--node NODE] [--new-volume NAME]
 ```
 
+### Restore a whole app onto another server
+
+In the dashboard, open Backups and choose "Restore to a new server". Pick the app and the node, review, then start. Each volume and database ends as Done or Failed with the reason. The same from the CLI:
+
+```bash
+levelrail-cli backups restore-app <app> --node NODE --dry-run
+levelrail-cli backups restore-app <app> --node NODE
+```
+
+The command waits for every item and exits 5 if one fails, or 6 after `--timeout` (default `LEVELRAIL_RESTORE_WAIT_TIMEOUT`, else 30m; restores keep running). `--no-wait` returns at once. Results are new volumes and databases: point the app at them when you are ready.
+
 ### Instance-wide backup visibility
 
 `GET /api/v1/backups` (newest first, cursor-paginated with `?limit=&before=`) lists backups across every database and app volume. Each entry carries `resource_kind` (`database` or `volume`) and identity fields (`database_name`, or `service_name` and `volume_name`).

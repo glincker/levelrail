@@ -468,7 +468,7 @@ func (rt *Router) prCommandRollback(ctx context.Context, name string, ev webhook
 	if refusal != "" {
 		return prNotRun + "the env contract blocks this rollback: " + refusal + "."
 	}
-	if _, err := rt.executeConfirmedDeploy(ctx, restored, ref, confirmedDeployOptions{source: store.DeployAttemptSourcePRComment, reason: note, release: unlock}); err != nil {
+	if _, err := rt.executeConfirmedDeploy(ctx, restored, ref, confirmedDeployOptions{source: store.DeployAttemptSourcePRComment, reason: note, release: unlock, rollback: true}); err != nil {
 		rt.logger.Error("api: pr comment rollback failed", slog.String("error", err.Error()), slog.String("app_name", name))
 		return "Rollback failed. See the deploy history in the dashboard."
 	}

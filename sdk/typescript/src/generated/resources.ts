@@ -1927,6 +1927,8 @@ export function createResources(op: Bind) {
       getCert: op("handleGetCert"),
       /** Reads one hostname as a single aggregate; each section is scoped to the caller inside the handler. Requires `read`. GET /api/v1/domains/{hostname} */
       getDomainDetail: op("handleGetDomainDetail"),
+      /** Returns how visitors reach one domain (?domain=), with the source of that mode and the reason. Requires `read`. GET /api/v1/domains/reach */
+      getDomainReach: op("handleGetDomainReach"),
       /** List Automation Runs Requires `read`. GET /api/v1/domains/automation/runs */
       listAutomationRuns: op("handleListAutomationRuns"),
       /** List Domain Changes Requires `read`. GET /api/v1/domains/{domain}/changes */
@@ -1949,6 +1951,8 @@ export function createResources(op: Bind) {
       publishThroughTunnel: op("handlePublishThroughTunnel"),
       /** Rollback Domain Change Requires `root`. POST /api/v1/domains/{domain}/changes/{id}/rollback */
       rollbackDomainChange: op("handleRollbackDomainChange"),
+      /** Sets or previews the reach mode of one domain (?domain=). Requires `root`. PUT /api/v1/domains/reach */
+      setDomainReach: op("handleSetDomainReach"),
       /** Standalone Candidates Requires `write:sensitive`. GET /api/v1/domains/standalone/candidates */
       standaloneCandidates: op("handleStandaloneCandidates"),
       /** Undo Automation Run Requires `root`. POST /api/v1/domains/automation/runs/{id}/undo */

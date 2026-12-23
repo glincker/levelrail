@@ -103,6 +103,7 @@
     "deploys": "デプロイ履歴を開く",
     "source": "ソースの設定を確認",
     "freeSpace": "ディスク容量を確保",
+    "snapshotSettings": "スナップショット設定を開く",
     "retry": "デプロイを再試行"
   },
   "fromCache": {

@@ -50,7 +50,13 @@
     "setting": "设置",
     "doc": "文档",
     "action": "操作",
-    "saved": "已保存的搜索"
+    "saved": "已保存的搜索",
+    "external-app": "外部应用",
+    "volume": "存储卷",
+    "certificate": "证书",
+    "backup-target": "备份目标",
+    "tailscale": "Tailscale",
+    "env-var": "环境变量"
   },
   "showAll": "显示全部 {{count}} 项",
   "loading": "搜索中...",
@@ -206,6 +212,7 @@
       "settings-deploy-freezes": "在发布窗口或周末阻止部署。",
       "settings-ssh-keys": "列出、添加和移除账户的 SSH 公钥。",
       "settings-cloudflare-tunnel": "通过隧道访问应用，无需开放端口。",
+      "settings-tailscale": "通过 tailnet 访问控制台和应用。",
       "action-status": "平台和你的应用的健康状况。",
       "action-create-app": "通过仓库、镜像或模板创建新应用。",
       "action-new-app": "通过仓库、镜像或模板创建新应用。",

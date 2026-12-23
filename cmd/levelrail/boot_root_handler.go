@@ -278,6 +278,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		// Cloudflare Tunnel's token goes through the same secretsManager,
 		// same nil-interface hazard as everything else in this block.
 		opts = append(opts, api.WithCloudflareTunnelSecrets(secretsManager))
+		opts = append(opts, api.WithTailscaleSecrets(secretsManager))
 		// Cloudflare DNS-01's API token (a distinct credential from the
 		// Tunnel connector token above) goes through the same
 		// secretsManager, same nil-interface hazard.
@@ -481,6 +482,10 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		opts = append(opts, api.WithGitHubAppManifestConfig(manifestCfg))
 	}
 	opts = append(opts, api.WithChangelog(loadChangelog(logger)), api.WithUpgradeHistory(db), api.WithSelfUpgrade(db, nil))
+	if cu := newContainerUpgrader(dataDir, db, b, logger); cu != nil {
+		opts = append(opts, api.WithContainerSelfUpgrade(cu))
+		go cu.closeLostUpgrades(signatureCtx(d.ctx))
+	}
 	reapAbandonedUpgrades(dataDir, db, logger)
 
 	modelSvc, modelGateway, _ := modelWiring(db, secretsManager)
@@ -498,6 +503,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 	}
 	rt := api.NewRouter(logger, b, db, opts...)
 	db.SetChangeNotifier(rt.NoteStoreChange)
+	deploy.SetDefaultSnapshot(rt)
 	if alertingDB != nil {
 		alertingDB.SetHistoryNotifier(rt.NoteInboxChange)
 	}

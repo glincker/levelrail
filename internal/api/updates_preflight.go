@@ -177,6 +177,12 @@ func (rt *Router) evaluatePreflight(ctx context.Context, release *upgrade.Releas
 		}))
 	}
 	out.UpgradeCommand = upgradeCommand(upgradeTag)
+	if rt.selfUpgrade != nil && rt.selfUpgrade.container != nil {
+		out.UpgradeCommand, out.RollbackCommand = containerUpgradeCLI, ""
+		if upgradeTag != "" {
+			out.UpgradeCommand += " --version " + upgradeTag
+		}
+	}
 	rt.warmTrustRoot(out.UpdateAvailable && kind != upgrade.KindEdgeImage)
 	if out.Edge != nil {
 		out.UpgradeCommand = out.Edge.RecreateCommand

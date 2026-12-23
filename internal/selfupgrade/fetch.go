@@ -304,3 +304,21 @@ func ValidTag(tag string) bool {
 	}
 	return true
 }
+
+func (f Fetcher) fetchPair(ctx context.Context, base, tag, name, file, bundle string) error {
+	u, err := url.Parse(base)
+	if err != nil || u.Host == "" || (u.Scheme != "https" && (!f.AllowHTTP || u.Scheme != "http")) {
+		return errors.New("release base URL must be https")
+	}
+	stall := f.Stall
+	if stall <= 0 {
+		stall = DefaultLimits().Stall
+	}
+	root := strings.TrimRight(base, "/") + "/" + url.PathEscape(tag) + "/"
+	for src, dst := range map[string]string{name: file, name + ".sigstore.json": bundle} {
+		if _, err := get(ctx, f.client(), root+url.PathEscape(src), dst, smallMaxBytes, 0o600, stall, nil); err != nil {
+			return fmt.Errorf("download %s for %s: %w", src, tag, err)
+		}
+	}
+	return nil
+}

@@ -41,7 +41,7 @@ describe('CloudflareTunnelCard', () => {
     const fetchMock = renderCard(fresh)
 
     await user.type(await screen.findByLabelText('Tunnel token'), 'tok')
-    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await user.click(screen.getByRole('button', { name: 'Connect' }))
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalled())
     expect(fetchMock.mock.calls[0]?.[1]?.body).toBe(

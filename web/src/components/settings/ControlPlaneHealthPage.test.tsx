@@ -103,10 +103,10 @@ describe('ControlPlaneHealthPage', () => {
     mutate.mockClear()
   })
 
-  it('uses the compact banner when everything is under its threshold', () => {
+  it('shows a healthy state when everything is under its threshold', () => {
     state.health = health([])
     render(<ControlPlaneHealthPage />)
-    expect(screen.getByTestId('page-banner-compact')).toBeTruthy()
+    expect(screen.getByTestId('status-hero').dataset.tone).toBe('success')
     expect(
       screen.getByText(/Every measurement is under its threshold/),
     ).toBeTruthy()
@@ -121,7 +121,7 @@ describe('ControlPlaneHealthPage', () => {
       footprint: { ...h.footprint, loops: null },
     } as unknown as CPHealth
     render(<ControlPlaneHealthPage />)
-    expect(screen.getByTestId('page-banner-compact')).toBeTruthy()
+    expect(screen.getByTestId('status-hero')).toBeTruthy()
   })
 
   it('shows read pool queueing and usage when the pool is enabled', () => {
@@ -201,7 +201,7 @@ describe('ControlPlaneHealthPage', () => {
     expect(screen.getByText('Footprint')).toBeTruthy()
   })
 
-  it('uses the hero banner and a fix button when a finding needs attention', async () => {
+  it('shows a warning state and a fix button when a finding needs attention', async () => {
     state.health = health([
       {
         id: 'wal_size',
@@ -212,7 +212,7 @@ describe('ControlPlaneHealthPage', () => {
       },
     ])
     render(<ControlPlaneHealthPage />)
-    expect(screen.getByTestId('page-banner-full')).toBeTruthy()
+    expect(screen.getByTestId('status-hero').dataset.tone).toBe('warning')
     fireEvent.click(screen.getByRole('button', { name: /Checkpoint now/ }))
     await waitFor(() => expect(mutate).toHaveBeenCalledTimes(1))
   })

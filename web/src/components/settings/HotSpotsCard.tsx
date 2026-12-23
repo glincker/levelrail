@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { InfoTip } from '@/components/kit/InfoTip'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import type {
   CPHealthHotRoute,
@@ -16,14 +17,17 @@ export function HotSpotsCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t('routesTitle')}</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          {t('routesTitle')}
+          <InfoTip compact>{t('hint')}</InfoTip>
+        </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         {routes.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('noRoutes')}</p>
         ) : (
           routes.map((r) => (
-            <div key={`${r.method} ${r.route}`} className="space-y-0.5 text-xs">
+            <div key={`${r.method} ${r.route}`} className="space-y-0.5 text-sm">
               <code className="break-all">
                 {r.method} {r.route}
               </code>
@@ -44,7 +48,7 @@ export function HotSpotsCard({
           <p className="text-sm text-muted-foreground">{t('noStatements')}</p>
         ) : (
           statements.map((q) => (
-            <div key={q.sql} className="space-y-0.5 text-xs">
+            <div key={q.sql} className="space-y-0.5 text-sm">
               <code className="break-all">{q.sql}</code>
               <p className="text-muted-foreground tabular-nums">
                 {t('statementRow', {
@@ -57,7 +61,6 @@ export function HotSpotsCard({
             </div>
           ))
         )}
-        <p className="text-xs text-muted-foreground">{t('hint')}</p>
       </CardContent>
     </Card>
   )

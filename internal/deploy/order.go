@@ -107,6 +107,14 @@ func (p *Pipeline) saveDesired(ctx context.Context, req Request, desired store.D
 	if err := p.applyAutoscaleReplicas(ctx, req, &desired); err != nil {
 		return false, err
 	}
+	// Before any port or quota lock and the point of no return: a backup is slow and stays cancelable.
+	locked, err := p.publishLocked(ctx, req)
+	if err != nil {
+		return false, err
+	}
+	if err := p.snapshotBeforeSave(ctx, req, locked); err != nil {
+		return false, err
+	}
 	// A preview runs beside the main app, so it must not bind the same host ports.
 	if req.Preview {
 		desired.HostPort, desired.PublishedPorts = nil, nil
@@ -137,7 +145,7 @@ func (p *Pipeline) saveDesired(ctx context.Context, req Request, desired store.D
 		defer release()
 	}
 	desired.ProcessAttemptID = req.AttemptID
-	if held, err := p.holdForLock(ctx, req, desired); held || err != nil {
+	if held, err := p.holdForLock(ctx, req, desired, locked); held || err != nil {
 		return held, err
 	}
 	if err := p.saveStartAfter(ctx, req); err != nil {

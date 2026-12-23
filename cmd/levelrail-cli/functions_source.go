@@ -82,7 +82,7 @@ func deployFunctionFromRepo(ctx context.Context, client *Client, name string, po
 
 // runFunctionsInit writes a starter handler for a runtime into dir without overwriting anything.
 func runFunctionsInit(prog string, args []string, stdout, stderr io.Writer) int {
-	if len(args) < 1 || len(args) > 2 {
+	if len(args) < 1 || len(args) > 2 || isHelpArg(args[len(args)-1]) {
 		_, _ = fmt.Fprintf(stderr, "Usage: %s functions init <%s> [dir]\n", prog, strings.Join(runtimeIDs(), "|"))
 		return exitUsage
 	}

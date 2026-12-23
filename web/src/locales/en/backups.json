@@ -694,7 +694,7 @@
   "newServer": {
     "open": "Restore to a new server",
     "title": "Restore to a new server",
-    "description": "Brings an app, its volumes and its databases back on another node from their latest backups. Nothing existing is overwritten.",
+    "description": "Latest backups, restored as new copies. Nothing is overwritten.",
     "stepProgress": "Progress",
     "app": "App",
     "appPlaceholder": "Select an app",
@@ -713,7 +713,8 @@
       "planned": "Ready",
       "started": "Restoring",
       "skipped": "Skipped",
-      "failed": "Failed"
+      "failed": "Failed",
+      "done": "Done"
     },
     "asName": "restored as {{name}}",
     "nothingRestorable": "No item has a succeeded backup, so there is nothing to start.",
@@ -724,9 +725,11 @@
     "done": "Done",
     "planFailed": "Could not plan the restore: {{error}}",
     "startFailed": "Could not start the restore: {{error}}",
-    "startedTitle": "Restore started",
-    "startedBody": "Each item restores in the background into a new resource on {{node}}. Follow progress in the restore history below.",
-    "openApp": "Open the app"
+    "openApp": "Open the app",
+    "checkDomain": "Check domain",
+    "restoring": "{{count}} restoring",
+    "failedCount": "{{count}} failed",
+    "allDone": "All done"
   },
   "readiness": {
     "title": "Could you recover today?",

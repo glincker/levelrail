@@ -69,7 +69,7 @@ function DeployUrlCopiesForm({ settings }: { settings: DeployUrlCopies }) {
       id="deploy"
       icon={<GlobeGlassIcon size="1.4em" />}
       title={t('general.sections.deploy.title', { ns: 'settingsSections' })}
-      description={t('deployUrlCopies.description')}
+      info={t('deployUrlCopies.description')}
       summary={t(`deployUrlCopies.modes.${settings.mode}.label`)}
       modified={settings.source === 'stored'}
       keywords={t('general.sections.deploy.keywords', {
@@ -88,14 +88,16 @@ function DeployUrlCopiesForm({ settings }: { settings: DeployUrlCopies }) {
         <div
           role="radiogroup"
           aria-label={t('deployUrlCopies.modeLabel')}
-          className="grid gap-1 sm:grid-cols-3"
+          className="grid gap-2 sm:grid-cols-3"
         >
           {settings.modes.map((m) => (
             <label
               key={m}
               className={cn(
-                'flex cursor-pointer items-start gap-3 rounded-md px-3 py-2 text-sm',
-                settings.mode === m ? 'bg-muted' : 'hover:bg-muted/50',
+                'flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 text-sm',
+                settings.mode === m
+                  ? 'border-state-accent bg-state-selected'
+                  : 'border-border hover:bg-muted/50',
               )}
             >
               <input
@@ -125,17 +127,18 @@ function DeployUrlCopiesForm({ settings }: { settings: DeployUrlCopies }) {
           ]}
         />
 
-        <div className="flex flex-wrap items-center gap-3">
+        {settings.source === 'stored' ? (
           <Button
             variant="outline"
+            size="sm"
             onClick={() => apply('')}
-            disabled={settings.source !== 'stored' || update.isPending}
+            disabled={update.isPending}
           >
             {t('deployUrlCopies.reset', {
               mode: t(`deployUrlCopies.modes.${settings.default}.label`),
             })}
           </Button>
-        </div>
+        ) : null}
       </div>
       <ConfirmDialog
         open={confirmPublic}

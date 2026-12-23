@@ -629,6 +629,9 @@ func (rt *Router) deployFromGitSourceInner(ctx context.Context, name string, gs 
 	}
 	if err != nil {
 		rt.logger.Error("api: git push webhook: deploy failed", slog.String("error", err.Error()), slog.String("name", name), slog.String("commit", commitLabel))
+		if msg, ok := snapshotRefusal(err); ok {
+			return http.StatusConflict, msg + "\n"
+		}
 		return http.StatusInternalServerError, "deploy failed"
 	}
 	rt.logger.Info("api: git push webhook: deploy triggered", slog.String("name", name), slog.String("commit", commitLabel), slog.String("tag", tag))

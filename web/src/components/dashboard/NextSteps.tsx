@@ -4,7 +4,7 @@ import { CircleDashedGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { buildNextSteps, type NextStep } from '../../lib/dashboardHome'
-import { showGuideEntryPoints } from '../../lib/setupGuide'
+import { showGuideEntryPoints, stepLink } from '../../lib/setupGuide'
 import { useSetupGuide } from '../../queries/setupGuide'
 import { FLOATING_CARD } from './cardStyle'
 
@@ -41,7 +41,7 @@ function SetupRow({ step, lead }: { step: SetupStep; lead: boolean }) {
         variant={lead ? 'default' : 'outline'}
         className="ml-auto whitespace-nowrap"
         onClick={() => {
-          void navigate({ to: step.href })
+          void navigate(stepLink(step.href))
         }}
       >
         {step.inProgress

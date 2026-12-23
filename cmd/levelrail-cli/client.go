@@ -178,7 +178,6 @@ type (
 	projectTopologyNodeResource     = apiclient.ProjectTopologyNodeResource
 	projectTopologyNodeStatus       = apiclient.ProjectTopologyNodeStatus
 	projectTopologyEdgeResource     = apiclient.ProjectTopologyEdgeResource
-	claimOrphanedContainerRequest   = apiclient.ClaimOrphanedContainerRequest
 	firewallRuleResource            = apiclient.FirewallRuleResource
 	hostFirewallResource            = apiclient.HostFirewallResource
 	apiclientHostFirewallPort       = apiclient.HostFirewallPort

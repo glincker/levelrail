@@ -1,6 +1,6 @@
 {
   "title": "Apps externas",
-  "hint": "Las ejecuta otra herramienta en este servidor. Levelrail las muestra, inicia y detiene, pero nunca crea ni elimina sus contenedores.",
+  "hint": "Los ejecuta otra herramienta en este servidor. Levelrail nunca crea ni elimina sus contenedores.",
   "running": "{{running}} de {{total}} en ejecución",
   "start": "Iniciar",
   "stop": "Detener",
@@ -27,5 +27,29 @@
     "stopped": "Detenida",
     "missing": "Ya no existe"
   },
-  "explain": "Muestra este stack como app externa con su estado, registros, inicio y detención. No se reinicia, copia ni recrea nada."
+  "explain": "Muestra este stack como app externa con su estado, registros, inicio y detención. No se reinicia, copia ni recrea nada.",
+  "restart": "Reiniciar",
+  "restartLabel": "Reiniciar {{name}}",
+  "restartTitle": "¿Reiniciar {{name}}?",
+  "restartBody": "Los contenedores en ejecución se detienen y arrancan de nuevo. No se recrea nada.",
+  "domains": "Dominios",
+  "addDomain": "Añadir dominio",
+  "addAnyway": "Añadir de todos modos",
+  "domain": "Dominio",
+  "port": "Puerto del contenedor",
+  "domainNote": "HTTPS se configura solo. El contenedor no cambia.",
+  "cancel": "Cancelar",
+  "backups": "Copias de volúmenes",
+  "backupNote": "Se copia en ejecución. Detén la app antes si es una base de datos.",
+  "backUp": "Copiar",
+  "backUpLabel": "Copiar {{name}}",
+  "target": "Destino",
+  "addTarget": "Añadir un destino de copia",
+  "download": "Descargar ({{size}})",
+  "backup": {
+    "running": "Copiando",
+    "succeeded": "Copiado",
+    "failed": "Falló",
+    "never": "Sin copia aún"
+  }
 }

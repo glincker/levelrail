@@ -21,7 +21,7 @@ vi.mock('@tanstack/react-router', () => ({
 }))
 
 vi.mock('../../hooks/useBrand', () => ({
-  useBrand: () => ({ BinaryName: 'levelrail' }),
+  useBrand: () => ({ Name: 'Acme', BinaryName: 'acme' }),
 }))
 
 const testI18n = i18next.createInstance()

@@ -218,12 +218,19 @@ func parityExtraTarget(args []string) (group, sub string, rest []string, ok bool
 }
 
 // hasParityExtra reports whether args name one of the verbs added to an existing group.
-func hasParityExtra(_ string, args []string) bool {
+// The top level passes its verb, which also routes every help request to answerHelp.
+func hasParityExtra(top string, args []string) bool {
+	if top != "" && !answeringHelp && wantsHelp(args) {
+		return true
+	}
 	_, _, _, ok := parityExtraTarget(args)
 	return ok
 }
 
-func runParityExtra(prog, _ string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+func runParityExtra(prog, top string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
+	if top != "" && !answeringHelp && wantsHelp(args) {
+		return answerHelp(prog, args, stdout, stderr, lookupEnv)
+	}
 	group, sub, rest, _ := parityExtraTarget(args)
 	ev := parityExtraVerbs()[group][sub]
 	return runParityVerb(prog, ev.build(group, sub), rest, stdout, stderr, lookupEnv)

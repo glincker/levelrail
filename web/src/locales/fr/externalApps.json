@@ -1,6 +1,6 @@
 {
   "title": "Applications externes",
-  "hint": "Exécutées par un autre outil sur ce serveur. Levelrail les affiche, les démarre et les arrête, sans jamais créer ni supprimer leurs conteneurs.",
+  "hint": "Gérées par un autre outil sur ce serveur. Levelrail ne crée ni ne supprime jamais leurs conteneurs.",
   "running": "{{running}} sur {{total}} en cours",
   "start": "Démarrer",
   "stop": "Arrêter",
@@ -27,5 +27,29 @@
     "stopped": "Arrêtée",
     "missing": "Disparue"
   },
-  "explain": "Affiche cette pile comme application externe avec son état, ses journaux, le démarrage et l’arrêt. Rien n’est redémarré, copié ou recréé."
+  "explain": "Affiche cette pile comme application externe avec son état, ses journaux, le démarrage et l’arrêt. Rien n’est redémarré, copié ou recréé.",
+  "restart": "Redémarrer",
+  "restartLabel": "Redémarrer {{name}}",
+  "restartTitle": "Redémarrer {{name}} ?",
+  "restartBody": "Les conteneurs actifs sont arrêtés puis redémarrés. Rien n’est recréé.",
+  "domains": "Domaines",
+  "addDomain": "Ajouter un domaine",
+  "addAnyway": "Ajouter quand même",
+  "domain": "Domaine",
+  "port": "Port du conteneur",
+  "domainNote": "HTTPS est configuré pour vous. Le conteneur ne change pas.",
+  "cancel": "Annuler",
+  "backups": "Sauvegardes des volumes",
+  "backupNote": "Copie à chaud. Arrêtez d’abord l’app pour une base de données.",
+  "backUp": "Sauvegarder",
+  "backUpLabel": "Sauvegarder {{name}}",
+  "target": "Destination",
+  "addTarget": "Ajouter une destination",
+  "download": "Télécharger ({{size}})",
+  "backup": {
+    "running": "Sauvegarde en cours",
+    "succeeded": "Sauvegardé",
+    "failed": "Échec",
+    "never": "Aucune sauvegarde"
+  }
 }

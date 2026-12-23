@@ -18,7 +18,8 @@ func searchUsage(prog string) string {
   %[1]s search saved rm <id> [flags]                       delete a saved search
 
 Query scopes: app:NAME env:NAME tag:NAME node:NAME kind:KIND, then free text.
-Kinds: app, database, node, domain, template, project, environment, tag, deployment, setting, doc, action.
+Kinds: app, database, node, domain, template, project, environment, tag, deployment, setting, doc, action,
+external-app, volume, certificate, backup-target, tailscale, env-var.
 Example: %[1]s search kind:action restart api
 `, prog)
 }
@@ -73,6 +74,9 @@ func printSearchHits(out io.Writer, resp apiclient.SearchResponse) {
 	_, _ = fmt.Fprintln(tw, "KIND\tTITLE\tDETAIL")
 	for _, h := range resp.Hits {
 		detail := h.Subtitle
+		if detail == "" {
+			detail = h.AppName
+		}
 		if h.Action != nil {
 			detail = "needs " + h.Action.Ability
 			if h.Action.Confirm {

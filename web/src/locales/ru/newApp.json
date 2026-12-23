@@ -433,7 +433,18 @@
     "create": "Создать приложение",
     "nameTaken": "{{name}} is already taken. Pick another name.",
     "portRange": "Enter a port from 1 to 65535.",
-    "createMissing": "Add {{missing}}"
+    "createMissing": "Add {{missing}}",
+    "storage": "Хранилище",
+    "storageHint": "Файлы здесь сохраняются при повторных развертываниях.",
+    "storagePath": "Путь в контейнере",
+    "storageName": "Имя тома",
+    "storageRemove": "Убрать",
+    "storageAdd": "Добавить хранилище",
+    "storageError": {
+      "path": "Укажите полный путь, например /data",
+      "name": "Строчные латинские буквы, цифры и дефисы, начиная с буквы",
+      "duplicate": "Такой путь или имя уже используется"
+    }
   },
   "upload": {
     "title": "Развернуть с вашего компьютера",

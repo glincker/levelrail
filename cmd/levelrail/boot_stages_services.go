@@ -446,7 +446,7 @@ func (s *bootState) startMesh() error {
 	startBaseImageChecks(ctx, logger, db, supplyChainSvc, apiRouter)
 	apiRouter.SetSecretScan(newSecretScanService(db, logger))
 
-	orphanReaper := newOrphanReaper(db, client, agentRegistry, previewLocalNodeID, instanceID, logger)
+	orphanReaper := newOrphanReaper(db, client, agentRegistry, previewLocalNodeID, instanceID, b.ShortName, logger)
 	apiRouter.SetOrphanReaper(orphanReaper)
 	janitorEngine := apiRouter.NewJanitor(db, client)
 
@@ -568,6 +568,7 @@ func (s *bootState) startReconciler() {
 		imageIDs:                     application.NewImageIDCache(reconcile.FullResyncFromEnv(os.Getenv)),
 		snapNodes:                    application.NewSnapshotNodes(),
 		restartBackoff:               restartBackoff,
+		handoffBackoff:               application.NewHandoffBackoff(),
 		retainedDeploys:              &deployurls.Guard{Store: db, Max: deployurls.MaxUnreadyFromEnv(os.Getenv)},
 		publicHost:                   publicHost(),
 		ingressHTTPSAddr:             ingressHTTPSAddr(),

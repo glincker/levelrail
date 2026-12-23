@@ -324,6 +324,9 @@ func (rt *Router) handleEnvironmentPromote(w http.ResponseWriter, r *http.Reques
 		} else if updated, err := rt.applyBulkPromote(r, req, src, dst); err != nil {
 			rt.logger.Warn("api: bulk promote: apply failed", slog.String("source", src.Name), slog.String("target", dst.Name), slog.String("error", err.Error()))
 			row.Status, row.Reason = bulkPromoteFailed, "promotion failed; see the app's deploys"
+			if msg, ok := snapshotRefusal(err); ok {
+				row.Reason = msg
+			}
 		} else {
 			row.Status = bulkPromotePromoted
 			out.Promoted++
@@ -399,11 +402,10 @@ func (rt *Router) applyBulkPromote(r *http.Request, req environmentPromoteReques
 	if req.IncludeEnv {
 		applyPromoteEnv(&target, src, buildPromoteDiff(src, dst))
 	}
-	updated, err := rt.setDesiredImage(ctx, target, image)
+	updated, err := rt.promoteImage(ctx, target, image)
 	if err != nil {
 		return store.DesiredService{}, err
 	}
-	rt.recordInstantDeployAttempt(ctx, updated, image, store.DeployAttemptSourcePromote)
 	rt.recordPromoteAudit(ctx, r, src.Name, dst.Name)
 	return updated, nil
 }

@@ -1028,7 +1028,8 @@
       "ssoNoRoute": "Nenhum login único está configurado para esse e-mail. Entre com sua senha ou outra opção."
     },
     "banner": {
-      "dismiss": "Dispensar"
+      "dismiss": "Dispensar",
+      "details": "Detalhes"
     },
     "saveBar": {
       "label": "Alterações não salvas",
@@ -1715,7 +1716,14 @@
   "kit": {
     "jumpTo": "Ir para",
     "onThisPage": "Nesta página",
-    "retry": "Tentar novamente"
+    "retry": "Tentar novamente",
+    "path": {
+      "ok": "funcionando",
+      "busy": "conectando",
+      "warn": "requer atenção",
+      "down": "não funciona",
+      "idle": "sem uso"
+    }
   },
   "roleGate": {
     "needsAdmin": "Requer admin",

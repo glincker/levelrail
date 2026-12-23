@@ -19,7 +19,6 @@ import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { AutomaticDomainRow } from './AutomaticDomainRow'
 import { DomainDnsCheck } from './DomainDnsCheck'
 import { DomainSourceChip } from './domainAttach/DomainSourceChip'
-import { DomainWatchChip } from './domains/DomainWatchChip'
 import { ProxyDomainStatus, ProxyHandledTlsBadge } from './ProxyDomainStatus'
 import { certRenewalBadge } from '../lib/certStatus'
 import { certTruth } from '../lib/certTruth'
@@ -35,7 +34,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { Field, FieldError, FieldGroup, FieldHint } from '@/components/ui/field'
+import { Field, FieldError, FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 
@@ -72,7 +71,7 @@ export function DomainEditor({ app }: { app: AppDetail }) {
   const updateApp = useUpdateApp(app.name, { inlineError: true })
   const domainSchema = useMemo(() => buildDomainSchema(t), [t])
   const { data: certificates } = useCertificates()
-  const { control, register, handleSubmit, formState } =
+  const { control, register, handleSubmit, formState, setValue } =
     useForm<DomainFormValues>({
       resolver: zodResolver(domainSchema),
       values: { domains: toFieldValues(app.domains) },
@@ -145,12 +144,6 @@ export function DomainEditor({ app }: { app: AppDetail }) {
             }}
             className="space-y-3"
           >
-            <FieldHint
-              href="https://developers.cloudflare.com/dns/manage-dns-records/reference/dns-record-types/"
-              linkText={t('editor.dnsHintLink')}
-            >
-              {t('editor.dnsHint')}
-            </FieldHint>
             <AutomaticDomainRow appName={app.name} />
             {fields.length === 0 ? (
               <p className="text-sm text-muted-foreground">
@@ -198,12 +191,17 @@ export function DomainEditor({ app }: { app: AppDetail }) {
                       {isValidDomain ? (
                         <div className="space-y-1.5 pl-1">
                           {isSaved ? (
-                            <span className="flex flex-wrap items-center gap-2">
-                              <DomainWatchChip domain={domain} />
-                              <DomainSourceChip domain={domain} />
-                            </span>
+                            <DomainSourceChip domain={domain} />
                           ) : null}
-                          <DomainDnsCheck appName={app.name} domain={domain} />
+                          <DomainDnsCheck
+                            appName={app.name}
+                            domain={domain}
+                            onUseDomain={(next) => {
+                              setValue(`domains.${index}.value`, next, {
+                                shouldDirty: true,
+                              })
+                            }}
+                          />
                           {isSaved ? (
                             <>
                               <div className="flex items-center gap-2 text-xs text-muted-foreground">

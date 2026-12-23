@@ -58,7 +58,7 @@ func experimentalFeatureFor(args []string) (experimental.Feature, bool) {
 // invoke a feature that is off.
 func rejectDisabledExperimental(prog string, args []string, stderr io.Writer) bool {
 	f, gated := experimentalFeatureFor(args)
-	if !gated || experimental.Enabled(f) {
+	if !gated || experimental.Enabled(f) || wantsHelp(args) {
 		return false
 	}
 	_, _ = fmt.Fprintf(stderr, "%s: %s: %s\n", prog, args[0], experimental.DisabledMessage(f))

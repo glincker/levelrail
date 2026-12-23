@@ -43,7 +43,6 @@ export function OnboardingModal({ onClose }: { onClose: () => void }) {
       }}
       size="xl"
       title={t('page.title')}
-      subtitle={t('page.description')}
       className="h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)]"
     >
       <div onClickCapture={onClickCapture}>

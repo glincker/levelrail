@@ -306,7 +306,7 @@ func (rt *Router) resolvedUpgradePolicy(ctx context.Context) (store.UpgradePolic
 	if err != nil {
 		return store.UpgradePolicy{}, false, err
 	}
-	resolved, defaulted := rt.upgradeSchedule.defaults.Resolve(row)
+	resolved, defaulted := rt.autoUpgradeDefaults().Resolve(row)
 	return resolved, defaulted, nil
 }
 

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { ServerGlassIcon } from '@thesvg/ui-react'
 import { Badge } from '@/components/ui/badge'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { InfoTip } from '@/components/ui/info-tip'
 import { NativeSelect } from '@/components/ui/native-select'
 import { SettingRow } from '@/components/ui/setting-row'
 import { Switch } from '@/components/ui/switch'
@@ -73,12 +74,12 @@ function PrivateNetworkRow({
           </Link>
         </div>
         {blocked && !pinned ? (
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {t(`${NS}.network.blocked`)}
           </p>
         ) : null}
         {settings.restart_required ? (
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {t(`${NS}.network.restart`)}
           </p>
         ) : null}
@@ -168,7 +169,7 @@ function FailurePolicyControls({
         ))}
       </NativeSelect>
       {policy.mode === '' ? (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {t(`${NS}.failure.defaultNow`, {
             mode: t(`${NS}.failure.modes.${mode}`),
             envVar: 'APP_NODE_FAILURE_MODE',
@@ -243,7 +244,6 @@ export function MultiServerSection() {
       id="multi-server"
       icon={<ServerGlassIcon size="1.4em" />}
       title={t(`${NS}.title`)}
-      description={t(`${NS}.description`)}
       summary={t(`${NS}.summary`, { count: remote.length })}
       keywords={t(`${NS}.keywords`)}
     >
@@ -252,13 +252,18 @@ export function MultiServerSection() {
           <>
             <SettingRow
               title={t(`${NS}.address.title`)}
-              description={t(`${NS}.address.description`, {
-                envVar: 'APP_AGENT_ADVERTISE_HOST',
-              })}
+              badge={
+                <InfoTip label={t(`${NS}.address.title`)}>
+                  {t(`${NS}.address.description`, {
+                    envVar: 'APP_AGENT_ADVERTISE_HOST',
+                  })}
+                </InfoTip>
+              }
             >
               <AgentAddressForm
                 key={mesh.data.agent_addr ?? ''}
                 settings={mesh.data}
+                embedded
               />
             </SettingRow>
             <PrivateNetworkRow settings={mesh.data} canEdit={canEdit} />
@@ -272,7 +277,7 @@ export function MultiServerSection() {
           <FailurePolicyRow nodes={remote} canEdit={canEdit} />
         ) : null}
         {moveCopy ? (
-          <RuntimeSettingRow setting={moveCopy} canEdit={canEdit} />
+          <RuntimeSettingRow setting={moveCopy} canEdit={canEdit} plain />
         ) : null}
       </div>
     </SettingsSection>

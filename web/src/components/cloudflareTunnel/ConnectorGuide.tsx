@@ -42,7 +42,7 @@ export function ConnectorGuide({ token }: Readonly<{ token?: string }>) {
   const [system, setSystem] = useState<System>(visitorSystem)
   return (
     <div className="space-y-2">
-      <p className="text-xs text-muted-foreground">{t('guide.pick')}</p>
+      <p className="text-sm text-muted-foreground">{t('guide.pick')}</p>
       <Tabs value={system} onValueChange={(v) => setSystem(v as System)}>
         <TabsList aria-label={t('guide.systems')}>
           {SYSTEMS.map((s) => (

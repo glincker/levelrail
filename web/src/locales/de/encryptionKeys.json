@@ -65,7 +65,6 @@
   "title": "Verschlüsselungsschlüssel",
   "description": "Jedes Secret wird mit einem Datenschlüssel seiner App verschlüsselt, und diese Schlüssel werden vom Master-Schlüssel geschützt. Rotieren Sie sie, um zu begrenzen, wie lange ein einzelner Schlüssel im Einsatz ist.",
   "guide": "Anleitung zur Schlüsselrotation",
-  "descriptionShort": "Keys that encrypt this instance's secrets.",
   "noMatch": "No keys match.",
   "groups": {
     "platform": "Platform",

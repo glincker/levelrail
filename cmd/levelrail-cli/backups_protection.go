@@ -495,8 +495,9 @@ func runBackupsVolumesRestore(prog string, args []string, stdout, stderr io.Writ
 
 func backupsRestoreAppUsage(prog string) string {
 	return fmt.Sprintf(`Usage:
-  %[1]s backups restore-app <app> --node NODE [--dry-run] [flags]
+  %[1]s backups restore-app <app> --node NODE [--dry-run] [--no-wait] [--timeout D] [flags]
                                                          restore the newest backup of every volume and linked database of an app as NEW resources on NODE (never overwrites)
+                                                         waits for each item; exit 5 if one fails, 6 on timeout (default LEVELRAIL_RESTORE_WAIT_TIMEOUT, else 30m)
 `, prog)
 }
 
@@ -506,6 +507,8 @@ func runBackupsRestoreApp(prog string, args []string, stdout, stderr io.Writer, 
 	var req apiclient.AppRestoreToNodeRequest
 	c.fs.StringVar(&req.NodeID, "node", "", "node to restore onto (required)")
 	c.fs.BoolVar(&req.DryRun, "dry-run", false, "show what would be restored without creating anything")
+	noWait := c.fs.Bool("no-wait", false, "return once the restores are started instead of following them")
+	timeout := c.fs.Duration("timeout", 0, "how long to wait (default LEVELRAIL_RESTORE_WAIT_TIMEOUT, else 30m)")
 	rest, exit, ok := c.parse(args, 1)
 	if !ok {
 		return exit
@@ -517,14 +520,27 @@ func runBackupsRestoreApp(prog string, args []string, stdout, stderr io.Writer, 
 	if err != nil {
 		return c.fail(fmt.Errorf("restore %s to %s: %w", rest[0], req.NodeID, err))
 	}
-	return c.render(out, func() {
+	code := exitOK
+	if !req.DryRun && !*noWait {
+		if *timeout <= 0 {
+			*timeout = envDurationOr(c.lookupEnv, envRestoreWaitTimeout, 30*time.Minute)
+		}
+		interval := envDurationOr(c.lookupEnv, envRestorePollInterval, 3*time.Second)
+		if code, err = waitRestoreItems(context.Background(), c.client, rest[0], out.Items, interval, *timeout, c.stderr); err != nil {
+			return c.fail(fmt.Errorf("follow restore of %s: %w", rest[0], err))
+		}
+	}
+	if rc := c.render(out, func() {
 		tw := tabwriter.NewWriter(stdout, 0, 4, 2, ' ', 0)
 		_, _ = fmt.Fprintln(tw, "KIND\tSOURCE\tNEW NAME\tBACKUP\tSTATUS\tNOTE")
 		for _, it := range out.Items {
 			_, _ = fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", it.Kind, it.Source, it.NewName, it.BackupID, it.Status, it.Reason)
 		}
 		_ = tw.Flush()
-	})
+	}); rc != exitOK {
+		return rc
+	}
+	return code
 }
 
 func printControlPlaneCopy(out io.Writer, dr apiclient.ControlPlaneDR) {

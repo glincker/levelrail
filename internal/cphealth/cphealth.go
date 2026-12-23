@@ -31,6 +31,7 @@ const (
 
 // Finding ids.
 const (
+	FindingDocker     = "docker_unreachable"
 	FindingGoroutines = "goroutines"
 	FindingHeap       = "heap"
 	FindingDBLatency  = "db_latency"
@@ -73,6 +74,8 @@ type Inputs struct {
 	OpenBreakers    int
 	RecentLimited   int
 	IntegrityFailed bool
+	// DockerError is the daemon ping failure; empty means reachable or not checked.
+	DockerError string
 }
 
 // Thresholds are the limits above which a measurement is flagged. Env vars override the defaults.
@@ -98,6 +101,7 @@ type Finding struct {
 	Value     float64  `json:"value"`
 	Threshold float64  `json:"threshold"`
 	Fix       string   `json:"fix,omitempty"`
+	Detail    string   `json:"detail,omitempty"`
 }
 
 // DefaultThresholds reads the APP_CPHEALTH_* env vars over built in defaults.
@@ -140,6 +144,9 @@ func Evaluate(in Inputs, t Thresholds) []Finding {
 	var out []Finding
 	add := func(id string, v, limit float64, fix string) {
 		out = append(out, Finding{ID: id, Severity: rank(v, limit), Value: v, Threshold: limit, Fix: fix})
+	}
+	if in.DockerError != "" {
+		out = append(out, Finding{ID: FindingDocker, Severity: SeverityCrit, Value: 1, Detail: in.DockerError})
 	}
 	if in.IntegrityFailed {
 		out = append(out, Finding{ID: FindingIntegrity, Severity: SeverityCrit, Value: 1, Threshold: 0, Fix: FixIntegrityFix})

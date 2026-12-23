@@ -103,6 +103,7 @@ export function AppsTable({
       },
       {
         id: 'node',
+        hideInCard: true,
         header: t('appsList.colNode'),
         priority: 2,
         width: 'w-44',
@@ -120,6 +121,7 @@ export function AppsTable({
       },
       {
         id: 'tls',
+        hideInCard: true,
         header: t('appsList.colTls'),
         priority: 2,
         width: 'w-32',
@@ -137,6 +139,7 @@ export function AppsTable({
       },
       {
         id: 'traffic',
+        hideInCard: true,
         header: t('appsList.colTraffic'),
         priority: 2,
         width: 'w-28',
@@ -144,6 +147,7 @@ export function AppsTable({
       },
       {
         id: 'p95',
+        hideInCard: true,
         header: t('appsList.colP95'),
         priority: 2,
         width: 'w-20',
@@ -151,6 +155,7 @@ export function AppsTable({
       },
       {
         id: 'errors',
+        hideInCard: true,
         header: t('appsList.colErrors'),
         priority: 3,
         width: 'w-20',

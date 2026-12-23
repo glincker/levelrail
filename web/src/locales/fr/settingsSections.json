@@ -49,13 +49,12 @@
         "title": "Utilisation du disque",
         "summary": "{{used}} sur {{total}} utilisés",
         "dataDir": "Répertoire de données",
-        "dataDirHint": "Emplacement des applications, des bases de données et de l’état du plan de contrôle.",
-        "usedPercent": "{{used}} utilisés sur {{total}} ({{percent}}%), {{free}} libres",
-        "unavailable": "Cette instance ne communique pas l’utilisation du disque."
+        "unavailable": "Cette instance ne communique pas l’utilisation du disque.",
+        "free": "{{free}} libres",
+        "used": "{{used}} sur {{total}} utilisés ({{percent}} %)"
       },
       "docker": {
         "title": "Stockage Docker",
-        "description": "Espace occupé par les images, conteneurs, volumes et cache de build sur ce démon.",
         "summary": "{{total}} utilisés, {{reclaimable}} récupérables",
         "keywords": "docker images conteneurs volumes cache build nettoyer disque",
         "fallback": "Les détails d'utilisation sont indisponibles, mais le nettoyage fonctionne toujours.",
@@ -79,7 +78,6 @@
       },
       "volumes": {
         "title": "Volumes orphelins",
-        "summary": "Volumes qu'aucun conteneur n'utilise",
         "description": "Volumes nommés dont l'application ou la base a été supprimée. \"Nettoyer maintenant\" ci-dessus n'y touche jamais ; examinez-les et supprimez-les ici.",
         "none": "Aucun volume orphelin.",
         "loadError": "Impossible de charger les volumes orphelins."
@@ -115,7 +113,6 @@
       },
       "multiServer": {
         "title": "Multiserveur",
-        "description": "Les réglages qui comptent dès que vous avez plusieurs serveurs.",
         "summary_one": "{{count}} serveur ajouté",
         "summary_other": "{{count}} serveurs ajoutés",
         "keywords": "plusieurs serveurs nœuds agent adresse réseau privé maillage panne politique déplacer copies",
@@ -171,7 +168,6 @@
       "version": "Version",
       "releases": "Mises à jour",
       "dashboardUrl": "URL du tableau de bord",
-      "dashboardUrlHint": "L’adresse publique de ce tableau de bord.",
       "unset": "Non définie",
       "change": "Modifier",
       "setUrl": "Définir l’URL",

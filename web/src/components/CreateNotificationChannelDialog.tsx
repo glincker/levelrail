@@ -90,7 +90,9 @@ function ChannelKindIcon({ kind }: { kind: NotificationChannelKind }) {
 
 // The global "connect once" flow: picker with real brand marks, inline
 // setup guidance, and a "Send test message" action before save.
-export function CreateNotificationChannelDialog() {
+export function CreateNotificationChannelDialog({
+  triggerVariant,
+}: Readonly<{ triggerVariant?: 'default' | 'outline' }> = {}) {
   const [open, setOpen] = useState(false)
   const [verified, setVerified] = useState(false)
   const [webpushReady, setWebpushReady] = useState(false)
@@ -210,7 +212,9 @@ export function CreateNotificationChannelDialog() {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button />}>Connect channel</DialogTrigger>
+      <DialogTrigger render={<Button variant={triggerVariant} />}>
+        Connect channel
+      </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">

@@ -147,7 +147,7 @@ Avatars are PNG or JPEG, checked from the header, decoded and stored as PNG. The
 
 ## Passkey required roles and signed commits
 
-Two settings tighten access beyond roles. Both are live settings (Settings, Security and runtime, or `levelrail-cli settings runtime set`).
+Two settings tighten access beyond roles. Both are live settings (Settings, Runtime settings, or `levelrail-cli settings runtime set`).
 
 ```bash
 levelrail-cli settings runtime set security.passkey_required_roles admin:operator

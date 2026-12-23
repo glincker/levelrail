@@ -16,6 +16,7 @@ export type FailureLabelKey =
   | 'deploys'
   | 'source'
   | 'freeSpace'
+  | 'snapshotSettings'
 
 export interface FailureAction {
   href: string
@@ -97,6 +98,10 @@ const TARGETS: Record<string, FailureTarget> = {
   env_contract_blocked: {
     path: (a) => `${app(a)}/environment#env-contract`,
     labelKey: 'environment',
+  },
+  predeploy_snapshot_failed: {
+    path: (a) => `${app(a)}/deploy-settings?panel=predeploySnapshot`,
+    labelKey: 'snapshotSettings',
   },
   freeze_window_hold: {
     path: () => '/settings/deploy-policies',

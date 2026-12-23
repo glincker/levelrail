@@ -299,7 +299,7 @@ When a compose app has pull request previews on, every service in the preview ge
 Every compose service is a member app named `<app>-<service>`, and its env belongs to that member only. A variable reaches exactly the services that declare it, and nothing is copied to siblings. To set a value for one service, address its member app:
 
 ```bash
-levelrail-cli apps env set blog-db POSTGRES_USER=blog
+levelrail-cli env set blog-db POSTGRES_USER=blog
 levelrail-cli apps env export blog-db
 ```
 

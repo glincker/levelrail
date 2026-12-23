@@ -347,20 +347,8 @@
     "keep": "Dejarlo como está",
     "recorded": "Registrado, funciona como antes",
     "dialogTitle": "Reclamar {{name}}",
-    "choiceKeep": "Dejarlo como está (recomendado)",
-    "choiceCopy": "Crear una app nueva como copia",
-    "copyExplain": "Crea una segunda app solo a partir de la imagen. Este contenedor sigue funcionando y sus datos no se mueven.",
-    "lostTitle": "La copia no recibirá",
-    "lostMounts": "Datos montados: {{list}}",
-    "lostEnv": "Variables: {{list}}",
-    "lostUnknown": "No se pudieron leer los montajes ni las variables de este contenedor. Suponga que no se traslada ninguno.",
-    "lostNone": "No se encontraron montajes ni variables.",
-    "accept": "Entiendo que la copia empieza sin ellos",
-    "appName": "Nombre de la app",
     "cancel": "Cancelar",
     "record": "Dejar como está",
-    "create": "Crear copia",
-    "done": "{{name}} registrado. No se cambió nada.",
-    "created": "App {{name}} creada."
+    "done": "{{name}} registrado. No se cambió nada."
   }
 }

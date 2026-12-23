@@ -1341,6 +1341,18 @@
         "proxy_certificate": {
           "$ref": "#/components/schemas/ServedCertificateResource"
         },
+        "reach_mode": {
+          "type": "string"
+        },
+        "reach_reason": {
+          "type": "string"
+        },
+        "reach_source": {
+          "type": "string"
+        },
+        "reach_suggestion": {
+          "type": "string"
+        },
         "reachable_reason": {
           "type": "string"
         },

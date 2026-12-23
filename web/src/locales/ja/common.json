@@ -1019,7 +1019,8 @@
       "ssoNoRoute": "そのメールアドレスにはシングルサインオンが設定されていません。パスワードまたは他の方法でサインインしてください。"
     },
     "banner": {
-      "dismiss": "閉じる"
+      "dismiss": "閉じる",
+      "details": "詳細"
     },
     "saveBar": {
       "label": "未保存の変更",
@@ -1703,7 +1704,14 @@
   "kit": {
     "jumpTo": "移動先",
     "onThisPage": "このページの内容",
-    "retry": "再試行"
+    "retry": "再試行",
+    "path": {
+      "ok": "正常",
+      "busy": "接続中",
+      "warn": "要確認",
+      "down": "停止",
+      "idle": "未使用"
+    }
   },
   "roleGate": {
     "needsAdmin": "管理者権限が必要",

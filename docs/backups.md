@@ -56,6 +56,22 @@ Before you rely on it, follow the [Quick start](#quick-start) below with a Cloud
 
 The control plane snapshot also sits on the server's disk. For a copy that survives losing the machine, see [Control plane backup](/control-plane-backup) and [Disaster recovery](/disaster-recovery).
 
+## Restore
+
+A restore overwrites live data, so both commands ask you to confirm the name.
+
+```bash
+# database: newest successful backup, wait for the result
+levelrail-cli backups restore <database> --latest --confirm <database> --wait
+
+# app volume: preview first, then run without --dry-run
+levelrail-cli backups volumes list <app> <volume>
+levelrail-cli app-volume-backups restore <app> <volume> --backup <id> --dry-run
+levelrail-cli app-volume-backups restore <app> <volume> --backup <id> --confirm <app>/<volume>
+```
+
+The app is stopped during a volume restore and started again after it. For more options see [Restore and retention](/restore-and-retention). To restore the server itself, see [Control plane backup](/control-plane-backup#restoring).
+
 ## Backup lifecycle at a glance
 
 ```mermaid

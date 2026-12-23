@@ -45,6 +45,7 @@ export function readinessSteps(i: ReadinessInput): ReadinessStep[] {
   const ownCert =
     i.tlsOwner === 'custom' ||
     i.tlsOwner === 'internal' ||
+    i.tlsOwner === 'tunnel' ||
     (i.proxyCertificate != null && i.proxyCertificate.status !== 'expired')
   const certDone = i.proxyRow ? i.certTrusted : ownCert || i.certTrusted
   const cert: StepState = certDone

@@ -28,6 +28,13 @@ const (
 	KindDoc        Kind = "doc"
 	KindAction     Kind = "action"
 	KindSaved      Kind = "saved"
+
+	KindExternalApp  Kind = "external-app"
+	KindVolume       Kind = "volume"
+	KindCertificate  Kind = "certificate"
+	KindBackupTarget Kind = "backup-target"
+	KindTailscale    Kind = "tailscale"
+	KindEnvVar       Kind = "env-var"
 )
 
 var kindAliases = map[string]Kind{
@@ -36,6 +43,9 @@ var kindAliases = map[string]Kind{
 	"deploy": KindDeployment, "deployments": KindDeployment, "settings": KindSetting,
 	"docs": KindDoc, "actions": KindAction, "env": KindEnv, "environments": KindEnv,
 	"projects": KindProject, "tags": KindTag,
+	"volumes": KindVolume, "certificates": KindCertificate, "certs": KindCertificate, "cert": KindCertificate,
+	"external": KindExternalApp, "external-apps": KindExternalApp, "backup-targets": KindBackupTarget,
+	"envvar": KindEnvVar, "variable": KindEnvVar, "variables": KindEnvVar,
 }
 
 // ParseKind resolves a kind name or alias.
@@ -43,7 +53,8 @@ func ParseKind(s string) (Kind, bool) {
 	s = strings.ToLower(strings.TrimSpace(s))
 	switch k := Kind(s); k {
 	case KindApp, KindDatabase, KindNode, KindDomain, KindTemplate, KindProject, KindEnv,
-		KindTag, KindDeployment, KindSetting, KindDoc, KindAction, KindSaved:
+		KindTag, KindDeployment, KindSetting, KindDoc, KindAction, KindSaved,
+		KindExternalApp, KindVolume, KindCertificate, KindBackupTarget, KindTailscale, KindEnvVar:
 		return k, true
 	}
 	k, ok := kindAliases[s]

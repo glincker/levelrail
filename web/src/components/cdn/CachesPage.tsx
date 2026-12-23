@@ -1,3 +1,4 @@
+import { BriefText } from '@/components/ui/brief-text'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -228,7 +229,11 @@ export function CachesPage() {
   return (
     <CdnFrame title={t('caches.title')} description={t('caches.description')}>
       <Banner variant="info" title={t('caches.scopeTitle')}>
-        {t('caches.scopeBody', { tag: data?.limits.tag_header ?? 'Cache-Tag' })}
+        <BriefText
+          text={t('caches.scopeBody', {
+            tag: data?.limits.tag_header ?? 'Cache-Tag',
+          })}
+        />
       </Banner>
       {isPending ? <CachesSkeleton /> : null}
       {error ? (

@@ -120,6 +120,7 @@ export const ErrorCode = {
   platform_mismatch: "platform_mismatch",
   port_invalid: "port_invalid",
   port_not_listening: "port_not_listening",
+  predeploy_snapshot_failed: "predeploy_snapshot_failed",
   protected_resource: "protected_resource",
   prune_guard: "prune_guard",
   quota_exceeded: "quota_exceeded",

@@ -1,7 +1,6 @@
 {
   "page": {
-    "title": "Dashboard einrichten",
-    "description": "Ein paar schnelle Entscheidungen. Überspringen Sie, was Sie möchten, und kommen Sie später zurück."
+    "title": "Dashboard einrichten"
   },
   "rail": {
     "label": "Einrichtungsschritte",
@@ -22,12 +21,12 @@
     "preferences": {
       "label": "Einstellungen",
       "title": "Wie Levelrail für Sie aussieht",
-      "description": "Änderungen gelten sofort. Sie können all dies später in den Einstellungen ändern."
+      "description": "Änderungen werden sofort gespeichert."
     },
     "finish": {
       "label": "Abschluss",
       "title": "Sie sind eingerichtet",
-      "description": "Ihre Auswahl ist gespeichert. Zwei gute nächste Anlaufstellen."
+      "description": "Ihre Auswahl ist gespeichert."
     },
     "server": {
       "label": "Server",
@@ -62,26 +61,25 @@
   },
   "footer": {
     "back": "Zurück",
-    "skip": "Vorerst überspringen",
+    "skip": "Später abschließen",
     "continue": "Weiter",
     "finish": "Abschließen",
-    "dismiss": "Nicht mehr anzeigen"
+    "dismiss": "Nicht mehr anzeigen",
+    "skipStep": "Diesen Schritt überspringen"
   },
   "profile": {
     "section": "Profil",
     "name": "Anzeigename",
-    "nameHint": "Bis zu {{max}} Zeichen.",
     "avatar": "Avatar",
-    "avatarHint": "Initialen auf einer aus Ihrem Konto gewählten Farbe. Eigene Farben folgen.",
+    "avatarHint": "Initialen, bis Sie ein Bild hinzufügen.",
     "gravatar": "Gravatar verwenden",
-    "gravatarHint": "Lädt Ihr Bild von gravatar.com, daher kontaktiert Ihr Browser den Dienst. Standardmäßig aus."
+    "gravatarHint": "Ihr Browser kontaktiert gravatar.com."
   },
   "preferences": {
     "section": "Einstellungen"
   },
   "finish": {
-    "guide": "Der Einrichtungsanleitung für HTTPS, Backups und Alarme folgen",
-    "open": "Öffnen",
+    "guide": "Einrichtungsleitfaden",
     "starter": {
       "nginx": "Statische Seite",
       "postgres": "Datenbank",
@@ -91,7 +89,11 @@
     "actionsLabel": "Probieren Sie eines davon",
     "database": "Datenbank erstellen",
     "agent": "KI-Werkzeug verbinden",
-    "source": "Quelle verbinden"
+    "source": "Quelle verbinden",
+    "bring": "Vorhandenes übernehmen",
+    "invite": "Teammitglied einladen",
+    "statusLabel": "Einrichtungsstand",
+    "set": "Eingerichtet"
   },
   "card": {
     "title": "Dashboard einrichten",
@@ -116,9 +118,6 @@
     "step": "Dieser Schritt konnte nicht geladen werden. Überspringen Sie ihn und richten Sie ihn später in den Einstellungen ein.",
     "role": "Ihre Kontorolle konnte nicht geprüft werden.",
     "retry": "Erneut versuchen"
-  },
-  "usage": {
-    "later": "Du kannst dies später in den Einstellungen ändern."
   },
   "sample": {
     "label": "Erste App",
@@ -183,19 +182,22 @@
     "recheck": "Erneut prüfen"
   },
   "address": {
-    "lan": "Sie sind im Heimnetz: Apps sind ohne Domain unter {{host}} erreichbar.",
-    "tunnelHint": "Dieses Dashboard ist nicht öffentlich. Öffne auf deinem Laptop einen Tunnel und rufe dann http://127.0.0.1:{{port}} im Browser auf.",
+    "lan": "Apps sind unter {{host}} ohne Domain erreichbar.",
+    "tunnelHint": "Noch nicht öffentlich. Tunnel öffnen, dann http://127.0.0.1:{{port}} aufrufen.",
     "tunnelLabel": "SSH-Tunnelbefehl",
     "tunnelHost": "<server-ip>",
-    "tunnelUser": "<user>"
+    "tunnelUser": "<user>",
+    "method": "So wird das Dashboard erreichbar",
+    "domain": "Domain",
+    "tunnel": "Cloudflare Tunnel"
   },
   "backups": {
-    "saved": "Backup-Speicher gespeichert.",
-    "notify": "Fügen Sie einen Kanal hinzu, um von Fehlern zu erfahren."
+    "saved": "Backup-Speicher gespeichert."
   },
   "tour": {
     "apps": "Ihre Apps und Datenbanken stehen in der Seitenleiste.",
     "search": "Mit Cmd oder Strg und K suchen und überall hinspringen.",
     "help": "Hilfe und Doku finden Sie unten in der Seitenleiste."
-  }
+  },
+  "setUp": "Eingerichtet"
 }

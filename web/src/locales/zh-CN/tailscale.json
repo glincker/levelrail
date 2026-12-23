@@ -1,0 +1,82 @@
+{
+  "title": "Tailscale",
+  "pageDescription": "通过您的私有 tailnet 访问此服务器。",
+  "commands": "命令",
+  "expires": "设备密钥将于 {{date}} 过期。",
+  "health": {
+    "off": "未连接",
+    "paused": "已暂停",
+    "host": "此服务器上正在运行 Tailscale",
+    "connected": "已连接到 {{tailnet}}",
+    "connecting": "正在连接",
+    "degraded": "已连接,但存在问题",
+    "error": "连接失败",
+    "turnOn": "开启",
+    "fix": "在 Tailscale 中修复",
+    "open": "打开控制台"
+  },
+  "problem": {
+    "bad_key": "认证密钥被拒绝",
+    "bad_tags": "标签不被允许",
+    "needs_login": "需要登录",
+    "needs_approval": "等待设备批准",
+    "https_disabled": "您的 tailnet 未启用 HTTPS",
+    "funnel_not_allowed": "您的 tailnet 策略不允许公开访问",
+    "firewall": "防火墙阻止了连接",
+    "app_unreachable": "应用无响应"
+  },
+  "path": {
+    "label": "请求路径",
+    "device": "您的设备",
+    "anyone": "任何人",
+    "server": "此服务器",
+    "app": "已提供"
+  },
+  "form": {
+    "title": "密钥与设备名称",
+    "key": "认证密钥",
+    "keyKept": "已保存,粘贴即可替换",
+    "hostname": "设备名称",
+    "tags": "标签",
+    "connect": "连接",
+    "connecting": "正在连接",
+    "save": "保存",
+    "saved": "Tailscale 设置已保存",
+    "getKey": "获取认证密钥",
+    "masterKey": "请先在此控制面设置主密钥。"
+  },
+  "serve": {
+    "title": "提供访问",
+    "what": "提供内容",
+    "dashboard": "控制台",
+    "visibility": "谁可以访问",
+    "private": "仅 tailnet",
+    "public": "公开",
+    "action": "提供",
+    "stop": "停止",
+    "stopNamed": "停止提供 {{name}}",
+    "port": "端口 {{port}}",
+    "stepUpReason": "向互联网开放地址"
+  },
+  "funnel": {
+    "title": "公开 {{name}}?",
+    "anyone": "互联网上的任何人都能打开此地址。",
+    "rules": "应用域名的登录规则将被绕过。",
+    "dashboard": "仅靠控制台登录保护。",
+    "confirm": "设为公开"
+  },
+  "host": {
+    "title": "此服务器上 Tailscale 的命令",
+    "note": "请自行在服务器上运行。",
+    "undo": "撤销:",
+    "useKey": "改用认证密钥"
+  },
+  "disconnect": {
+    "title": "断开 Tailscale?",
+    "stops": "所有 tailnet 和公开地址都将失效。",
+    "key": "已保存的密钥将删除。服务器上的 Tailscale 不受影响。",
+    "confirm": "断开连接",
+    "pending": "正在断开",
+    "done": "Tailscale 已断开"
+  }
+}

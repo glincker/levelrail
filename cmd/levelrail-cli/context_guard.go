@@ -175,7 +175,7 @@ func activeContextNames(args []string, lookupEnv func(string) (string, bool)) []
 // guardProtectedContext refuses any command that is not read-only on a protected context unless the user types its name,
 // or a script passes --yes with --context-confirm <name>. Unprotected contexts are never touched.
 func guardProtectedContext(prog string, args []string, confirm string, lookupEnv func(string) (string, bool), stdin io.Reader, stderr io.Writer) error {
-	if !isGuardedInvocation(args) {
+	if !isGuardedInvocation(args) || wantsHelp(args) {
 		return nil
 	}
 	name := ""

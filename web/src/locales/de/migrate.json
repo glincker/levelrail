@@ -347,20 +347,8 @@
     "keep": "Unverändert belassen",
     "recorded": "Erfasst, läuft wie bisher",
     "dialogTitle": "{{name}} übernehmen",
-    "choiceKeep": "Unverändert belassen (empfohlen)",
-    "choiceCopy": "Neue App als Kopie erstellen",
-    "copyExplain": "Erstellt eine zweite App nur aus dem Image. Dieser Container läuft weiter, seine Daten werden nicht verschoben.",
-    "lostTitle": "Die Kopie erhält nicht",
-    "lostMounts": "Eingebundene Daten: {{list}}",
-    "lostEnv": "Variablen: {{list}}",
-    "lostUnknown": "Einbindungen und Variablen dieses Containers konnten nicht gelesen werden. Gehen Sie davon aus, dass nichts übernommen wird.",
-    "lostNone": "Keine Einbindungen oder Variablen gefunden.",
-    "accept": "Mir ist klar, dass die Kopie ohne diese startet",
-    "appName": "App-Name",
     "cancel": "Abbrechen",
     "record": "Unverändert belassen",
-    "create": "Kopie erstellen",
-    "done": "{{name}} erfasst. Nichts wurde geändert.",
-    "created": "App {{name}} erstellt."
+    "done": "{{name}} erfasst. Nichts wurde geändert."
   }
 }

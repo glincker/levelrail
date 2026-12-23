@@ -188,6 +188,8 @@ Then deploy a small test app before you move anything real onto the NAS.
 
 ## Updating
 
+Open **Settings > Updates** in the dashboard and choose the upgrade, or run `levelrail-cli upgrade --apply`. The server replaces its own container and keeps its settings, see [Docker upgrades](/upgrade-and-uninstall#upgrading). It needs a release that has this feature on both sides, so the first update to such a release is still done by hand:
+
 1. Read the [release notes](/changelog) and take a [backup](#backups).
 2. If you pinned a version, edit the image tag in the Project's compose file.
 3. In **Container Manager**, open **Project**, select `levelrail` and stop it.

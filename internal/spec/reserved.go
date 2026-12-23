@@ -25,7 +25,7 @@ var reservedNames = map[string]bool{
 	"build-records": true, "auth-engine": true, "webpush": true, "heartbeat": true,
 	"heartbeat-jobs": true, "token-lifecycle": true, "secretconnections": true, "secretproviders": true, "ddns": true,
 	"vault": true, "email-settings": true, "mail-system-email": true, "ai-assistant": true,
-	"cloudflare-tunnel": true, "cloudflare-dns": true, "google-cloud-dns": true, "route53-dns": true,
+	"cloudflare-tunnel": true, "tailscale-node": true, "cloudflare-dns": true, "google-cloud-dns": true, "route53-dns": true,
 	"builtin-registry": true, "traffic-export": true, "ups-settings": true,
 	"dns-digitalocean": true, "dns-hetzner": true, "dns-azure": true, "dns-porkbun": true, "dns-desec": true,
 	"dns-godaddy": true, "dns-namecheap": true, "dns-ovh": true, "dns-infomaniak": true, "dns-cloudflare": true, "dns-route53": true, "dns-googleclouddns": true,

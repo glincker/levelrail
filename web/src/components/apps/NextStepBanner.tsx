@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { guideStep } from '../../lib/setupGuide'
+import { guideStep, stepLink } from '../../lib/setupGuide'
 import { XGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -48,7 +48,7 @@ export function NextStepBanner({
           {t(`nextStep.${next.id}.body`)}
         </p>
       </div>
-      <Button render={<Link to={next.href} />} size="sm">
+      <Button render={<Link {...stepLink(next.href)} />} size="sm">
         {t(`nextStep.${next.id}.cta`)}
       </Button>
       <Button

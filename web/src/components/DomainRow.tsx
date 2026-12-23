@@ -174,7 +174,8 @@ function inlineWarning(
     const text = t(`page.issue.${issue.code}`, { defaultValue: issue.message })
     return { text, title: issue.message }
   }
-  const proxyOwned = domain.tls_owner === 'proxy'
+  const proxyOwned =
+    domain.tls_owner === 'proxy' || domain.tls_owner === 'tunnel'
   // ACME cannot pass before DNS points here, so a DNS fix is the first step.
   const dnsWarning = dnsStepWarning(dns, t)
   if (dnsWarning) return dnsWarning
@@ -234,8 +235,16 @@ function CertCell({
 }) {
   const { t } = useTranslation('domains')
   const { t: tp } = useTranslation('domainProxy')
+  const { t: tr } = useTranslation('domainReach')
   if (!cert && domain.tls_owner === 'proxy') {
     return <Badge variant="info">{tp('proxyManaged.badge')}</Badge>
+  }
+  if (domain.tls_owner === 'tunnel') {
+    return (
+      <Badge variant="info" title={tr('tls.hint')}>
+        {tr('tls.badge')}
+      </Badge>
+    )
   }
   if (domain.fallback) {
     return (

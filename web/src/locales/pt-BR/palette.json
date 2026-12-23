@@ -50,7 +50,13 @@
     "setting": "Configurações",
     "doc": "Docs",
     "action": "Ações",
-    "saved": "Buscas salvas"
+    "saved": "Buscas salvas",
+    "external-app": "Apps externos",
+    "volume": "Volumes",
+    "certificate": "Certificados",
+    "backup-target": "Destinos de backup",
+    "tailscale": "Tailscale",
+    "env-var": "Variáveis de ambiente"
   },
   "showAll": "Mostrar todos os {{count}}",
   "loading": "Buscando...",
@@ -206,6 +212,7 @@
       "settings-deploy-freezes": "Bloqueie deploys em uma janela de release ou nos fins de semana.",
       "settings-ssh-keys": "Liste, adicione e remova chaves públicas SSH da conta.",
       "settings-cloudflare-tunnel": "Acesse apps por um túnel sem portas abertas.",
+      "settings-tailscale": "Acesse o painel e os apps pela sua tailnet.",
       "action-status": "Saúde da plataforma e dos seus apps.",
       "action-create-app": "Crie um novo app a partir de um repositório, uma imagem ou um template.",
       "action-new-app": "Crie um novo app a partir de um repositório, uma imagem ou um template.",

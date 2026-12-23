@@ -86,7 +86,7 @@ If 8080 was taken, the installer picked the next free port and printed it. Use t
 
 <Steps>
 <Step title="Choose the admin password">
-On the setup page, choose the admin password. After that you are the admin and land on the dashboard. The token travels in the `#` fragment, so it never reaches server logs or a referrer header.
+On the setup page, choose the admin password. After that you are the admin and the setup wizard opens. The token travels in the `#` fragment, so it never reaches server logs or a referrer header.
 </Step>
 <Step title="Back up the master key">
 If you have not done so yet, back up `/var/lib/levelrail-data/master.key`. See step 1.
@@ -94,6 +94,10 @@ If you have not done so yet, back up `/var/lib/levelrail-data/master.key`. See s
 </Steps>
 
 Expected: a page asking you to choose a password.
+
+### Setup wizard
+
+The wizard has these steps: **Profile**, **Preferences**, **Usage**, **Server**, **Address**, **Sign-in**, **Email**, **Backups** and **Finish**. **Address**, **Sign-in**, **Email** and **Backups** can be skipped. **Finish** shows which of address, backups and email are set, offers **Deploy a sample app** and **Bring what already runs**, and links to **Invite a teammate**.
 
 <Accordion title="If the setup link does not work">
 
@@ -329,7 +333,7 @@ On a desktop terminal the CLI opens that page for you (`--open`, or `--open=fals
 
 ## Finish setting up for real use
 
-After you sign in, the dashboard home shows live stats, recent activity, and a **Needs attention** list built from the same server checks as `levelrail-cli doctor`.
+After the wizard, the dashboard home shows live stats, recent activity, and a **Needs attention** list built from the same server checks as `levelrail-cli doctor`.
 
 <img src="/assets/screenshots/dashboard-home-light.png" alt="Levelrail dashboard home with app, request, and deploy stats and a Needs attention list" className="block dark:hidden" />
 <img src="/assets/screenshots/dashboard-home.png" alt="Levelrail dashboard home with app, request, and deploy stats and a Needs attention list" className="hidden dark:block" />

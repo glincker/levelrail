@@ -57,7 +57,8 @@ import {
 export const Route = createFileRoute('/domains/')({
   validateSearch: (
     search: Record<string, unknown>,
-  ): { q?: string; source?: SourceFilter } => ({
+  ): { q?: string; source?: SourceFilter; add?: 1 } => ({
+    ...(search.add === 1 || search.add === '1' ? { add: 1 as const } : {}),
     ...(typeof search.q === 'string' && search.q !== '' ? { q: search.q } : {}),
     ...(isSourceFilter(search.source) ? { source: search.source } : {}),
   }),
@@ -106,7 +107,8 @@ function DomainsPage() {
   const pending = usePendingRefetch(cloudflareMetaOf(domains), refetch)
   const { data: certificates } = useSuspenseQuery(certificatesQueryOptions())
   const { data: apps } = useSuspenseQuery(appListQueryOptions())
-  const [addOpen, setAddOpen] = useState(false)
+  const linkedAdd = search.add === 1
+  const [addOpen, setAddOpen] = useState(linkedAdd && domains.length > 0)
   // Stays mounted once opened so the close animation runs.
   const [addSeen, setAddSeen] = useState(false)
   if (addOpen && !addSeen) setAddSeen(true)
@@ -151,7 +153,7 @@ function DomainsPage() {
 
   const { httpsOff } = usePlatformStatus()
   const noDomains = domains.length === 0
-  const [attachOpen, setAttachOpen] = useState(false)
+  const [attachOpen, setAttachOpen] = useState(linkedAdd && noDomains)
   // With no domain yet, every link opens the banner's dialog.
   const openAdd = () => {
     if (noDomains) setAttachOpen(true)

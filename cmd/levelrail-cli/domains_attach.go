@@ -38,7 +38,23 @@ func runDomainsAttach(prog string, args []string, stdout, stderr io.Writer, look
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("attach domain: %w", err))
 	}
-	return printStepsResult(stdout, stderr, of, res)
+	code := printStepsResult(stdout, stderr, of, res)
+	if manual, _ := res["manual"].(bool); manual && code == exitOK && of.Format == outputTable && of.Query == "" && !jsonOut {
+		printManualAttach(stdout, prog, *app, fs.Arg(0), res)
+	}
+	return code
+}
+
+// printManualAttach says nothing was attached and what to do, since the zone is not one Levelrail can edit.
+func printManualAttach(stdout io.Writer, prog, app, host string, res apiclient.DomainStepsResult) {
+	_, _ = fmt.Fprintln(stdout, "nothing was changed: Levelrail cannot edit DNS for this zone")
+	records, _ := res["records"].([]any)
+	for _, r := range records {
+		if m, ok := r.(map[string]any); ok {
+			_, _ = fmt.Fprintf(stdout, "  create at your DNS provider: %v  %v  %v\n", m["type"], m["name"], m["content"])
+		}
+	}
+	_, _ = fmt.Fprintf(stdout, "next: %s domains add %s %s\n", prog, app, host)
 }
 
 func runDomainsDetach(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

@@ -1,3 +1,4 @@
+import { BriefText } from '@/components/ui/brief-text'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -118,12 +119,15 @@ export function AnnouncementsCard() {
           </label>
         </div>
 
-        <p className="rounded-md bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
-          <span className="font-medium text-foreground">
-            {t('card.reveals')}.{' '}
-          </span>
-          {t('card.revealsBody')}
-        </p>
+        <BriefText
+          className="rounded-md bg-muted/50 px-3 py-2"
+          prefix={
+            <span className="font-medium text-foreground">
+              {t('card.reveals')}.{' '}
+            </span>
+          }
+          text={t('card.revealsBody')}
+        />
 
         <details className="group">
           <Summary className="text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring">

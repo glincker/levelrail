@@ -161,7 +161,7 @@ func (rt *Router) imageTrigger(_ context.Context, existing store.DesiredService,
 		Store: deployTriggerImageStore{rt}, Nudger: rt.reconcileNudger, Resolver: rt.imageResolver,
 		Logger: rt.logger, Source: store.DeployAttemptSourceImage, RequireFresh: pull, Reason: reason,
 	}
-	t.Signature = routerImageSignatureHook{rt}
+	t.Signature, t.Snapshot = routerImageSignatureHook{rt}, rt
 	if rt.deploySafety != nil {
 		t.Ordered, t.Sequencer = rt.deploySafety, rt.deploySafety
 	}

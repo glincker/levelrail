@@ -343,6 +343,10 @@
         "title": "Espace de travail",
         "description": "Profil, organisations, environnements et configuration."
       },
+      "deploys": {
+        "title": "Builds et déploiements",
+        "description": "Limites de build, règles de déploiement, gels, environnements et stacks."
+      },
       "access": {
         "title": "Personnes et accès",
         "description": "Qui peut se connecter et ce que chacun peut faire."
@@ -352,8 +356,8 @@
         "description": "Coffre de secrets, pare-feu de l'hôte et niveau de sécurité."
       },
       "developer": {
-        "title": "Développeur",
-        "description": "Accès CLI et API."
+        "title": "Développeur et plugins",
+        "description": "CLI, API, webhooks, plugins et modules."
       },
       "ai": {
         "title": "IA et agents",
@@ -369,23 +373,19 @@
       },
       "notifications": {
         "title": "Notifications",
-        "description": "Canaux d'alerte, e-mail et page d'état."
+        "description": "Canaux d'alerte, e-mail, page d'état et maintenance."
       },
       "integrations": {
         "title": "Git et registres",
         "description": "Applications de fournisseurs Git et registres de conteneurs."
       },
-      "beta": {
-        "title": "Fonctions bêta",
-        "description": "Fonctions qui marchent mais sont encore en cours de réglage."
-      },
       "updates": {
-        "title": "Mises à jour",
-        "description": "Version actuelle et versions disponibles."
+        "title": "Mises à jour et bêta",
+        "description": "Nouvelles versions, bases de données et fonctions bêta."
       },
       "advanced": {
         "title": "Système",
-        "description": "Fournisseurs, conteneurs, observabilité et contrôles de bas niveau."
+        "description": "État, conteneurs, nettoyage et export de données."
       }
     },
     "items": {
@@ -398,11 +398,11 @@
         "description": "Accès Autoriser/Refuser limité à une ressource, en plus des capacités propres à un jeton."
       },
       "security": {
-        "title": "Sécurité",
+        "title": "Sécurité de connexion",
         "description": "Sessions et protection de la connexion."
       },
       "security-runtime": {
-        "title": "Sécurité et runtime",
+        "title": "Réglages d'exécution",
         "description": "Protection contre le rejeu des webhooks, limites des montages et autres protections, activées par défaut."
       },
       "security-center": {
@@ -565,6 +565,10 @@
         "title": "Cloudflare Tunnel",
         "description": "Exposez ce plan de contrôle sans ouvrir de port entrant."
       },
+      "tailscale": {
+        "title": "Tailscale",
+        "description": "Accédez au tableau de bord et aux apps via votre tailnet."
+      },
       "vault": {
         "title": "Vault",
         "description": "Résolvez en direct les secrets des applications depuis une instance HashiCorp Vault externe."
@@ -670,7 +674,7 @@
         "description": "Chaque service connecté, son état et son expiration, et l'endroit où en ajouter."
       },
       "git-connections": {
-        "title": "Connexions Git",
+        "title": "Fournisseurs Git",
         "description": "Chaque compte GitHub, GitLab, Bitbucket, Gitea et Forgejo au même endroit."
       },
       "benchmarks": {
@@ -718,7 +722,10 @@
     "retry": "Réessayer",
     "title": "Paramètres",
     "description": "Configuration du compte, de l'équipe et de la plateforme.",
-    "jumpTo": "Aller à un domaine"
+    "jumpTo": "Aller à un domaine",
+    "recent": "Utilisés récemment",
+    "showAll": "Afficher les {{count}}",
+    "showLess": "Afficher moins"
   },
   "mobileDevices": {
     "title": "Appareils mobiles",
@@ -980,7 +987,7 @@
       "passkeysLink": "Passkeys"
     },
     "eyebrow": "Compte",
-    "title": "Sécurité",
+    "title": "Sécurité de connexion",
     "description": "Sessions, double authentification, clés d'accès et protection de connexion pour ce compte.",
     "help": "Guide de sécurité",
     "status": {
@@ -1059,14 +1066,15 @@
     },
     "guard": {
       "title": "Protection de la réconciliation",
-      "summary": "{{deferred}} passages reportés, {{recent}} limités au cours des 5 dernières minutes, {{open}} disjoncteurs ouverts.",
-      "none": "Aucun contrôleur n'a déclenché de disjoncteur ni atteint de limite de débit.",
       "counts": "{{trips}} déclenchements, {{panics}} paniques, {{throttled}} limités",
       "state": {
         "closed": "Fermé",
         "open": "En pause",
         "half_open": "Essai"
-      }
+      },
+      "deferred": "Passes différées",
+      "limited": "Limitées (5 min)",
+      "open": "Disjoncteurs ouverts"
     },
     "metrics": {
       "goroutines": "Goroutines",
@@ -1165,14 +1173,6 @@
         "hint": "Les nouveaux flux de journaux et d'événements sont refusés à la limite. Relevez la limite des flux en direct dans les paramètres d'exécution si l'hôte a de la marge."
       }
     },
-    "banner": {
-      "description": "Saturation en direct de cette instance, avec une correction en un clic pour chaque constat.",
-      "diagram": {
-        "database": "base de données",
-        "disk": "disque",
-        "certificates": "certificats"
-      }
-    },
     "recheck": "Vérifier à nouveau",
     "rechecking": "Vérification",
     "errorTitle": "Impossible de lire la santé du plan de contrôle",
@@ -1211,12 +1211,16 @@
       "empty": "Aucune requête n'a encore dépassé le seuil.",
       "loadError": "Impossible de charger les requêtes lentes.",
       "row": "Pire {{max}} ms, dernière {{last}} ms, vue {{count}} fois"
+    },
+    "tabs": {
+      "runtime": "Exécution",
+      "database": "Base de données",
+      "storage": "Stockage"
     }
   },
   "generalPage": {
-    "eyebrow": "Plateforme",
     "title": "Général",
-    "description": "Sur quoi tourne cette instance, l'espace disque restant et les fonctions principales configurées.",
+    "description": "État, réglages par défaut, marque et stockage de cette instance.",
     "help": "Guide de dépannage",
     "density": {
       "title": "Densité de l'interface",
@@ -2577,12 +2581,10 @@
     "copyFailed": "Impossible de copier dans le presse-papiers",
     "noMatches": "Aucune vérification ne correspond à ce filtre.",
     "allPassedTitle": "Toutes les vérifications sont réussies",
-    "allPassedBody": "Rien ne demande votre attention pour le moment.",
     "failedTitle_one": "{{count}} vérification a échoué",
     "failedTitle_other": "{{count}} vérifications ont échoué",
     "warnTitle_one": "{{count}} vérification est à examiner",
     "warnTitle_other": "{{count}} vérifications sont à examiner",
-    "reviewBelow": "Chaque problème ci-dessous propose une correction ou une prochaine étape, ainsi qu'un bouton Vérifier à nouveau.",
     "progress": "{{done}} vérifications sur {{total}} terminées",
     "streamErrorTitle": "Le flux de vérifications a été interrompu",
     "streamErrorBody": "Les résultats obtenus jusqu'ici sont affichés. Utilisez Relancer les vérifications pour recommencer.",
@@ -3122,7 +3124,7 @@
     }
   },
   "gitConnectionsHub": {
-    "title": "Connexions Git",
+    "title": "Fournisseurs Git",
     "description": "Chaque compte Git connecté à ce serveur, tous hôtes confondus.",
     "loadFailed": "Impossible de charger vos comptes Git. Réessayez dans un instant.",
     "attention_one": "{{count}} compte demande votre attention. Reconnectez-le pour que ses applications continuent à se déployer.",

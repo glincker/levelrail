@@ -11,6 +11,7 @@ import {
   SettingsSectionList,
 } from '../settingsKit/settingsPage'
 import { AddAccountMenu } from './AddAccountMenu'
+import { GitProviderStrip } from './GitProviderStrip'
 import { GitAccountRow } from './GitAccountRow'
 import { useGitAccounts } from '../../queries/gitAccounts'
 import {
@@ -121,6 +122,10 @@ export function GitConnectionsPage() {
         action={<AddAccountMenu />}
         illustration={<GitConnectionsDiagram size={size} />}
         size={size}
+      />
+      <GitProviderStrip
+        accounts={accounts}
+        stateKnown={!isLoading && !isError}
       />
       <SettingsPage pageKey="settings-git-connections">{body}</SettingsPage>
     </div>

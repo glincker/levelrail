@@ -158,7 +158,7 @@ A short list for the server itself, independent of anything Levelrail configures
 
 ## Security settings and data retention
 
-Security protections default to on. An environment variable can only override a default, and an administrator can change any registered setting under **Settings, Security and runtime** or with `levelrail-cli settings runtime`. A saved value beats the environment variable, which beats the default. Turning a protection off needs an explicit confirmation, writes an audit row, and the page says which settings need a restart. A first-run review in the Get Started hub lists the defaults for you to confirm.
+Security protections default to on. An environment variable can only override a default, and an administrator can change any registered setting under **Settings, Runtime settings** or with `levelrail-cli settings runtime`. A saved value beats the environment variable, which beats the default. Turning a protection off needs an explicit confirmation, writes an audit row, and the page says which settings need a restart. A first-run review in the Get Started hub lists the defaults for you to confirm.
 
 Retention is managed in one place, **Settings, Cleanup**: a retention period per data type with a minimum for security data (audit entries cannot be kept for less than 90 days, security events for less than 365), a dry-run preview before anything is deleted, a history of every run, and CSV and JSON export. See [Cleanup center](/cleanup-center).
 
@@ -243,7 +243,7 @@ In addition to `/etc`, `/root` and the Docker socket, `/run`, `/dev`, the direct
 
 
 
-Paths that are or sit inside a credential directory (`.ssh`, `.gnupg`, `.aws`, `.kube`, `.docker`), a bare home directory such as `/home/deploy`, `/var/log` and `/usr/local/etc` are refused too. Set `APP_BIND_ALLOWED_ROOTS` (colon-separated absolute directories) to allow bind mounts only inside those directories; it is also a setting under **Settings, Security and runtime**.
+Paths that are or sit inside a credential directory (`.ssh`, `.gnupg`, `.aws`, `.kube`, `.docker`), a bare home directory such as `/home/deploy`, `/var/log` and `/usr/local/etc` are refused too. Set `APP_BIND_ALLOWED_ROOTS` (colon-separated absolute directories) to allow bind mounts only inside those directories; it is also a setting under **Settings, Runtime settings**.
 
 </Accordion>
 <Accordion title="Webhook replay protection">

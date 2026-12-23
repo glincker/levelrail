@@ -1,0 +1,82 @@
+{
+  "title": "Tailscale",
+  "pageDescription": "プライベートな tailnet からこのサーバーに接続します。",
+  "commands": "コマンド",
+  "expires": "デバイスキーは {{date}} に期限切れになります。",
+  "health": {
+    "off": "未接続",
+    "paused": "一時停止中",
+    "host": "このサーバーで Tailscale が稼働中",
+    "connected": "{{tailnet}} に接続済み",
+    "connecting": "接続中",
+    "degraded": "接続済み(問題あり)",
+    "error": "接続に失敗しました",
+    "turnOn": "オンにする",
+    "fix": "Tailscale で修正",
+    "open": "ダッシュボードを開く"
+  },
+  "problem": {
+    "bad_key": "認証キーが拒否されました",
+    "bad_tags": "タグが許可されていません",
+    "needs_login": "サインインが必要です",
+    "needs_approval": "デバイスの承認待ち",
+    "https_disabled": "tailnet で HTTPS が無効です",
+    "funnel_not_allowed": "tailnet ポリシーで公開アクセスが許可されていません",
+    "firewall": "ファイアウォールが接続を遮断しています",
+    "app_unreachable": "アプリが応答しません"
+  },
+  "path": {
+    "label": "リクエストの経路",
+    "device": "あなたのデバイス",
+    "anyone": "誰でも",
+    "server": "このサーバー",
+    "app": "公開中"
+  },
+  "form": {
+    "title": "キーとデバイス名",
+    "key": "認証キー",
+    "keyKept": "保存済み。置き換えるには貼り付け",
+    "hostname": "デバイス名",
+    "tags": "タグ",
+    "connect": "接続",
+    "connecting": "接続中",
+    "save": "保存",
+    "saved": "Tailscale の設定を保存しました",
+    "getKey": "認証キーを取得",
+    "masterKey": "先にこのコントロールプレーンにマスターキーを設定してください。"
+  },
+  "serve": {
+    "title": "公開",
+    "what": "公開する対象",
+    "dashboard": "ダッシュボード",
+    "visibility": "アクセスできる人",
+    "private": "tailnet のみ",
+    "public": "公開",
+    "action": "公開する",
+    "stop": "停止",
+    "stopNamed": "{{name}} の公開を停止",
+    "port": "ポート {{port}}",
+    "stepUpReason": "アドレスをインターネットに公開する"
+  },
+  "funnel": {
+    "title": "{{name}} を公開しますか?",
+    "anyone": "インターネット上の誰でもこのアドレスを開けます。",
+    "rules": "アプリのドメインのサインインルールは適用されず、回避されます。",
+    "dashboard": "保護するのはダッシュボードのサインインだけです。",
+    "confirm": "公開する"
+  },
+  "host": {
+    "title": "このサーバーの Tailscale 用コマンド",
+    "note": "サーバーでご自身で実行してください。",
+    "undo": "元に戻す:",
+    "useKey": "代わりに認証キーを使う"
+  },
+  "disconnect": {
+    "title": "Tailscale を切断しますか?",
+    "stops": "すべての tailnet アドレスと公開アドレスが使えなくなります。",
+    "key": "保存したキーは削除されます。サーバーの Tailscale は変更しません。",
+    "confirm": "切断",
+    "pending": "切断中",
+    "done": "Tailscale を切断しました"
+  }
+}

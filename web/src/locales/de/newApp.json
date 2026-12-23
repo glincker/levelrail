@@ -417,7 +417,18 @@
     "create": "App erstellen",
     "nameTaken": "{{name}} is already taken. Pick another name.",
     "portRange": "Enter a port from 1 to 65535.",
-    "createMissing": "Add {{missing}}"
+    "createMissing": "Add {{missing}}",
+    "storage": "Speicher",
+    "storageHint": "Hier gespeicherte Dateien bleiben bei neuen Deployments erhalten.",
+    "storagePath": "Pfad im Container",
+    "storageName": "Volume-Name",
+    "storageRemove": "Entfernen",
+    "storageAdd": "Speicher hinzufügen",
+    "storageError": {
+      "path": "Vollständigen Pfad angeben, z. B. /data",
+      "name": "Kleinbuchstaben, Ziffern und Bindestriche, mit Buchstaben beginnend",
+      "duplicate": "Pfad oder Name wird schon verwendet"
+    }
   },
   "upload": {
     "title": "Von Ihrem Computer deployen",

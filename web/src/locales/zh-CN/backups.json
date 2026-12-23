@@ -685,7 +685,7 @@
   "newServer": {
     "open": "恢复到新服务器",
     "title": "恢复到新服务器",
-    "description": "根据最新备份，在另一个节点上恢复应用、其卷和数据库。不会覆盖任何现有内容。",
+    "description": "用最新备份恢复为新副本，不会覆盖任何内容。",
     "stepProgress": "进度",
     "app": "应用",
     "appPlaceholder": "选择应用",
@@ -704,7 +704,8 @@
       "planned": "就绪",
       "started": "恢复中",
       "skipped": "已跳过",
-      "failed": "失败"
+      "failed": "失败",
+      "done": "已完成"
     },
     "asName": "恢复为 {{name}}",
     "nothingRestorable": "没有项目拥有成功的备份，因此无法开始。",
@@ -715,9 +716,11 @@
     "done": "完成",
     "planFailed": "无法规划恢复: {{error}}",
     "startFailed": "无法开始恢复: {{error}}",
-    "startedTitle": "恢复已开始",
-    "startedBody": "每个项目都会在后台恢复为 {{node}} 上的新资源。可在下方的恢复历史中查看进度。",
-    "openApp": "打开应用"
+    "openApp": "打开应用",
+    "checkDomain": "检查域名",
+    "restoring": "{{count}} 项恢复中",
+    "failedCount": "{{count}} 项失败",
+    "allDone": "全部完成"
   },
   "readiness": {
     "title": "今天能恢复吗？",

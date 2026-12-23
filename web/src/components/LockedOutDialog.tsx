@@ -153,7 +153,9 @@ export function LockedOutDialog({ username }: { username?: string }) {
             </li>
           ))}
         </ol>
-        {isContainerInstall(installKind) ? <ContainerNameHint /> : null}
+        {isContainerInstall(installKind) ? (
+          <ContainerNameHint kind={installKind} />
+        ) : null}
         <p className="text-xs text-muted-foreground">
           {localVM ? null : t('lockedOut.approvalNote')}
           {brand.DocsURL ? (

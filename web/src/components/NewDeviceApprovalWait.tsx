@@ -198,7 +198,9 @@ export function NewDeviceApprovalWait({
             {t('approval.serverTitle')}
           </h3>
           <CopyLine value={command} />
-          {isContainerInstall(installKind) ? <ContainerNameHint /> : null}
+          {isContainerInstall(installKind) ? (
+            <ContainerNameHint kind={installKind} />
+          ) : null}
           <p className="text-xs text-muted-foreground">
             {localVM
               ? t('approval.vmNote', {

@@ -296,7 +296,7 @@ function ModalShell({
           >
             <div
               ref={setStatusEl}
-              className="min-w-0 text-xs text-muted-foreground"
+              className="min-w-0 text-sm text-muted-foreground"
             >
               {footerStatus}
             </div>

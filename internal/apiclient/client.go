@@ -301,6 +301,9 @@ func decodeResponse(resp *http.Response, out any) error {
 		if coded.RequestID == "" {
 			coded.RequestID = resp.Header.Get("X-Request-Id")
 		}
+		if coded.Code == "" && coded.codeInError() {
+			coded.Code = coded.Error
+		}
 		return &APIError{StatusCode: resp.StatusCode, Message: ExtractErrorMessage(data), RetryAfter: retryAfterHeader(resp.Header), Code: coded.Code, RequestID: coded.RequestID, Fix: coded.fixText(), MissingVariables: coded.MissingVariables, Issues: coded.Issues, Tags: coded.Tags, Firewall: FirewallBlockOf(resp, data)}
 	}
 	if raw, ok := out.(*rawBody); ok {
@@ -325,6 +328,9 @@ func decodeResponse(resp *http.Response, out any) error {
 func ExtractErrorMessage(data []byte) string {
 	var body apiErrorBody
 	if err := json.Unmarshal(data, &body); err == nil && body.Error != "" {
+		if body.codeInError() {
+			return body.Message
+		}
 		return body.Error
 	}
 	trimmed := strings.TrimSpace(string(data))
@@ -4391,20 +4397,11 @@ func (c *Client) RemoveOrphanedContainer(ctx context.Context, name string) error
 	return c.do(ctx, http.MethodPost, "/api/v1/system/containers/"+PathEscape(name)+"/remove", nil, nil)
 }
 
-// ClaimOrphanedContainerRequest is POST
-// /api/v1/system/containers/{name}/claim's optional request body. A
-// blank Name lets the server derive one from the container's own name.
-type ClaimOrphanedContainerRequest struct {
-	Name string `json:"name,omitempty"`
-}
-
-// ClaimOrphanedContainer calls POST
-// /api/v1/system/containers/{name}/claim: creates a real app
-// (build.type: image) from the container's own image, same path POST
-// /api/v1/apps itself uses. Returns the created app.
-func (c *Client) ClaimOrphanedContainer(ctx context.Context, name string, req ClaimOrphanedContainerRequest) (AppResource, error) {
-	var out AppResource
-	err := c.do(ctx, http.MethodPost, "/api/v1/system/containers/"+PathEscape(name)+"/claim", req, &out)
+// ClaimOrphanedContainer calls POST /api/v1/system/containers/{name}/claim: the running container
+// becomes an external app. Nothing is created or copied.
+func (c *Client) ClaimOrphanedContainer(ctx context.Context, name string) (AdoptInPlace, error) {
+	var out AdoptInPlace
+	err := c.do(ctx, http.MethodPost, "/api/v1/system/containers/"+PathEscape(name)+"/claim", nil, &out)
 	return out, err
 }
 

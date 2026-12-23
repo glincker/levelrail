@@ -1,0 +1,75 @@
+{
+  "menu": "Publish through tunnel",
+  "title": "Publish {{app}}",
+  "publish": "Publish",
+  "publishing": "Publishing...",
+  "preview": "Preview changes",
+  "cancel": "Cancel",
+  "close": "Close",
+  "name": "Name",
+  "zone": "Zone",
+  "tunnel": "Tunnel",
+  "autoTunnel": "Automatic",
+  "notConnected": "Connect a Cloudflare account to publish from here.",
+  "connect": "Connect Cloudflare",
+  "manual": "To do it by hand, point a tunnel public hostname at {{service}}.",
+  "willChange": "This will happen",
+  "confirmReplace": "I want to replace what exists: {{items}}",
+  "section": {
+    "label": "Publish through Cloudflare tunnel",
+    "hint": "Put this app on a public hostname without opening ports."
+  },
+  "unpublish": {
+    "action": "Unpublish",
+    "actionFor": "Unpublish {{host}}",
+    "title": "Unpublish {{host}}?",
+    "description": "Only what publishing this hostname created is removed."
+  },
+  "done": {
+    "live": "Published and answering",
+    "pending": "Set up, but not answering yet."
+  },
+  "path": {
+    "label": "Path from a visitor to the app",
+    "visitor": "Visitor",
+    "cloudflare": "Cloudflare",
+    "tunnel": "Tunnel",
+    "server": "This server",
+    "app": "App"
+  },
+  "advice": {
+    "tunnel": "Tunnel recommended:",
+    "direct": "Pointing DNS here works:"
+  },
+  "reason": {
+    "nas": "A NAS usually sits behind a router with ports 80 and 443 in use.",
+    "private_address": "This server has no public address.",
+    "nonstandard_ports": "This server does not serve HTTPS on port 443.",
+    "tunnel_connected": "A tunnel is already connected.",
+    "public_address": "This server has a public address, and a tunnel works too."
+  },
+  "action": {
+    "create": "Create",
+    "keep": "Keep",
+    "replace": "Replace",
+    "start": "Start",
+    "internal": "Own certificate",
+    "remove": "Remove"
+  },
+  "change": {
+    "tunnel": "Tunnel",
+    "route": "Tunnel route",
+    "dns_record": "DNS record",
+    "connector": "Connector on this server",
+    "app_domain": "App domain",
+    "certificate": "Certificate"
+  },
+  "error": {
+    "app_not_found": "This app no longer exists.",
+    "not_connected": "Connect the Cloudflare account and enter a hostname first.",
+    "invalid_hostname": "Use a plain hostname inside a zone of the connected account, such as app.example.com.",
+    "domain_in_use": "Another app already serves this hostname.",
+    "confirm_required": "This would replace something that exists. Preview again and confirm.",
+    "not_published": "This hostname was not published from here."
+  }
+}

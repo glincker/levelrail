@@ -160,3 +160,84 @@ func TestSelfUpgradeAttemptsImportsJournal(t *testing.T) {
 		t.Fatalf("recent finished journal file should stay for the live log: %d", len(left))
 	}
 }
+
+type fakeContainerUpgrader struct {
+	reason   string
+	pinned   string
+	err      error
+	launched [][]string
+}
+
+func (f *fakeContainerUpgrader) Supported() (bool, string)    { return f.reason == "", f.reason }
+func (f *fakeContainerUpgrader) Disk() selfupgrade.DiskReport { return selfupgrade.DiskReport{} }
+func (f *fakeContainerUpgrader) Launch(_ context.Context, args []string) error {
+	f.launched = append(f.launched, args)
+	return f.err
+}
+func (f *fakeContainerUpgrader) PinnedImage() string { return f.pinned }
+
+func TestContainerNeverAutoUpgradesWithoutASavedPolicyOrWhenPinned(t *testing.T) {
+	rt, cookie, _, _ := newScheduleRouter(t)
+	f := &fakeContainerUpgrader{}
+	WithContainerSelfUpgrade(f)(rt)
+	policy := func() upgradePolicyResource {
+		_, body := suDo(t, rt, cookie, http.MethodGet, "/api/v1/updates/auto", "")
+		return decodeBody[upgradePolicyResource](t, body)
+	}
+	if got := policy(); got.Mode != "off" || got.DefaultApplied || got.Notice != nil {
+		t.Fatalf("unsaved container policy = %+v", got)
+	}
+	if rt.UpgradeScheduler().Defaults.Mode != "" {
+		t.Fatal("the scheduler still has a default policy")
+	}
+	if code, body := suDo(t, rt, cookie, http.MethodPut, "/api/v1/updates/auto", `{"mode":"any","window_cron":"0 3 * * *","window_duration_minutes":120,"timezone":"UTC"}`); code != http.StatusOK {
+		t.Fatalf("save policy: %d %s", code, body)
+	}
+	if got := policy(); got.Status.State == autoStateBlocked {
+		t.Fatalf("a saved policy on a moving tag is held: %+v", got.Status)
+	}
+	f.pinned = "ghcr.io/acme/rail:1.0.0"
+	if got := policy(); got.Status.State != autoStateBlocked || !strings.Contains(got.Status.Reason, f.pinned) {
+		t.Fatalf("pinned status = %+v", got.Status)
+	}
+	plan, err := (upgradeHost{rt: rt}).Plan(context.Background(), "v1.1.0")
+	if err != nil || !plan.CanApply || plan.AutoHold == "" {
+		t.Fatalf("a pinned install stays upgradable by hand only: %+v, %v", plan, err)
+	}
+}
+
+func TestSelfUpgradeInContainer(t *testing.T) {
+	const start = "/api/v1/updates/self-upgrade"
+	for name, tt := range map[string]struct {
+		reason, body string
+		err          error
+		wantCode     int
+		wantLaunch   int
+	}{
+		"launches by tag":      {"", `{"target":"v1.1.0","ack":["` + headingID() + `"]}`, nil, http.StatusAccepted, 1},
+		"never takes an image": {"", `{"target":"evil.example/x:v1.1.0"}`, nil, http.StatusBadRequest, 0},
+		"unsupported says why": {"this server runs under Kubernetes", `{"target":"v1.1.0","ack":["` + headingID() + `"]}`, nil, http.StatusConflict, 0},
+		"another one is open":  {"", `{"target":"v1.1.0","ack":["` + headingID() + `"]}`, selfupgrade.ErrBusy, http.StatusConflict, 1},
+	} {
+		t.Run(name, func(t *testing.T) {
+			rt, cookie, host := newSelfUpgradeRouter(t, true, nil)
+			f := &fakeContainerUpgrader{reason: tt.reason, err: tt.err}
+			WithContainerSelfUpgrade(f)(rt)
+			code, body := suDo(t, rt, cookie, http.MethodPost, start, tt.body)
+			if code != tt.wantCode || len(f.launched) != tt.wantLaunch || len(*host) != 0 {
+				t.Fatalf("status %d (want %d), launched %d, host launches %d: %s", code, tt.wantCode, len(f.launched), len(*host), body)
+			}
+			if !strings.Contains(string(body), tt.reason) {
+				t.Errorf("reason missing: %s", body)
+			}
+			_, body = suDo(t, rt, cookie, http.MethodGet, start+"/plan?target=v1.1.0", "")
+			var plan selfUpgradePlanResource
+			if err := json.Unmarshal(body, &plan); err != nil {
+				t.Fatal(err)
+			}
+			if plan.CanApply != (tt.reason == "") || !strings.HasPrefix(plan.Command, "levelrail-cli upgrade --apply --version v1.1.0") || strings.Contains(string(body), "systemctl") {
+				t.Errorf("plan = %s", body)
+			}
+		})
+	}
+}

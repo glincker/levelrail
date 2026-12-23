@@ -97,7 +97,7 @@ is `apps canary start web --image <ref> --steps 10:5m,50:manual,100`.
 ## Defaults
 
 Unset values come from runtime settings, which you change live in Settings
-(Deploys), with `levelrail-cli settings set`, or through the API. The next
+(Deploys), with `levelrail-cli settings runtime set`, or through the API. The next
 rollout uses the new value.
 
 | Setting | Meaning | Seeded from |

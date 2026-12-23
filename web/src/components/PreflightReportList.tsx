@@ -3,7 +3,12 @@ import {
   CircleCheckGlassIcon,
   CircleXGlassIcon,
 } from '@thesvg/ui-react'
+import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/button'
 import type { PreflightReport, PreflightStatus } from '../types/preflight'
+
+// Matches imageVolumeCheckPrefix (internal/preflight/image_volumes.go).
+const IMAGE_VOLUME_PREFIX = 'image_volume:'
 
 const STATUS_LABEL: Record<PreflightStatus, string> = {
   pass: 'Passed',
@@ -35,7 +40,16 @@ function StatusIcon({ status }: { status: PreflightStatus }) {
 
 // Renders one preflight run: each check with its outcome, reason and fix
 // hint. Purely presentational so the app overview and the create flow share it.
-export function PreflightReportList({ report }: { report: PreflightReport }) {
+export function PreflightReportList({
+  report,
+  onAddStorage,
+  mountedPaths = [],
+}: {
+  report: PreflightReport
+  onAddStorage?: (path: string) => void
+  mountedPaths?: string[]
+}) {
+  const { t } = useTranslation('newApp')
   if (report.checks.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
@@ -56,6 +70,22 @@ export function PreflightReportList({ report }: { report: PreflightReport }) {
             <p className="text-muted-foreground">{c.reason}</p>
             {c.fix && c.status !== 'pass' ? (
               <p className="text-xs text-foreground">{c.fix}</p>
+            ) : null}
+            {onAddStorage && c.id.startsWith(IMAGE_VOLUME_PREFIX) ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="mt-1"
+                disabled={mountedPaths.includes(
+                  c.id.slice(IMAGE_VOLUME_PREFIX.length),
+                )}
+                onClick={() => {
+                  onAddStorage(c.id.slice(IMAGE_VOLUME_PREFIX.length))
+                }}
+              >
+                {t('fields.storageAdd')}
+              </Button>
             ) : null}
           </div>
         </li>

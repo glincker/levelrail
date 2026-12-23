@@ -18,7 +18,7 @@ Modes:
 
 - `off`: no snapshot (default).
 - `on`: snapshot first. If the snapshot fails the deploy still goes ahead and the failure is recorded.
-- `require`: a failed snapshot blocks the deploy.
+- `require`: a failed snapshot blocks the deploy and the previous release keeps serving. The attempt is recorded as failed with the code [`predeploy_snapshot_failed`](/deploy-failures#predeploy_snapshot_failed) and the backup error.
 
 Without `--target` the only configured backup target is used. The same setting is on the app page in the dashboard and at `PUT /api/v1/apps/{name}/predeploy-snapshot`.
 
@@ -42,4 +42,6 @@ Set on the control plane:
 - `APP_PREDEPLOY_SNAPSHOT_MAX_SIZE_MB`: a larger snapshot is discarded and counts as failed (default 2048).
 - `APP_PREDEPLOY_SNAPSHOT_KEEP`: snapshots kept per database (default 3).
 
-Rollbacks, queued offline deploys and approval-gated deploys do not take a snapshot.
+The setting covers every way a release goes live: git pushes and webhooks, manual and scheduled builds, image deploys, registry pushes and image auto-updates, promotions, canaries, compose deploys, pipelines, deploys queued for an offline node, and approved deploys (the snapshot is taken when the deploy is approved). A build snapshots after it succeeds, right before the new release replaces the old one.
+
+Rollbacks take no snapshot, so a broken backup target never blocks the way back. A rollback that names an image instead of a deploy counts only when that exact content already ran for the app; anything else is a new release and is snapshotted. Changing an app's image in its settings is a deploy too. Preview environments and static sites take none either. In a compose app the setting belongs to each service.

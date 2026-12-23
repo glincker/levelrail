@@ -65,7 +65,7 @@ func (rt *Router) r2Client(w http.ResponseWriter, r *http.Request) (*cloudflareh
 	}
 	acct := rt.cloudflareAccountID(r.Context())
 	if acct == "" {
-		writeCloudflareError(w, http.StatusConflict, "account_unknown", "the Cloudflare account id is unknown, recheck the token")
+		writeCloudflareError(w, http.StatusConflict, "account_unknown", rt.cloudflareAccountHint(r.Context()))
 		return nil, false
 	}
 	return &cloudflarehub.R2Client{C: c, AccountID: acct}, true

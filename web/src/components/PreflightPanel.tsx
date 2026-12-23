@@ -13,7 +13,11 @@ function PreflightBody({
   pending,
   error,
   report,
+  onAddStorage,
+  mountedPaths,
 }: {
+  onAddStorage?: (path: string) => void
+  mountedPaths?: string[]
   run: () => void
   label: string
   pending: boolean
@@ -37,7 +41,13 @@ function PreflightBody({
           {error.message}
         </p>
       ) : null}
-      {report ? <PreflightReportList report={report} /> : null}
+      {report ? (
+        <PreflightReportList
+          report={report}
+          onAddStorage={onAddStorage}
+          mountedPaths={mountedPaths}
+        />
+      ) : null}
     </div>
   )
 }
@@ -67,7 +77,13 @@ export function AppPreflightCard({ appName }: { appName: string }) {
 }
 
 // Mounted in the create flow: checks the app being described before it exists.
-export function NewAppPreflight({ request }: { request: PreflightRequest }) {
+export function NewAppPreflight({
+  request,
+  onAddStorage,
+}: {
+  request: PreflightRequest
+  onAddStorage?: (path: string) => void
+}) {
   const preflight = usePreflightNewApp()
   return (
     <PreflightBody
@@ -76,6 +92,8 @@ export function NewAppPreflight({ request }: { request: PreflightRequest }) {
       pending={preflight.isPending}
       error={preflight.error}
       report={preflight.data}
+      onAddStorage={onAddStorage}
+      mountedPaths={request.volume_paths}
     />
   )
 }

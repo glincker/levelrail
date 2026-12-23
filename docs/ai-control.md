@@ -82,7 +82,7 @@ levelrail-cli ai-control set --mode operate --env-kinds dev,test,uat,preview,cus
 
 ## How does an AI agent sign in as itself?
 
-An agent can ask for its own identity instead of borrowing a person's login. A person approves it and chooses what it may do. It is off until an administrator turns on `agent.sign_in_enabled` (Settings > Security and runtime).
+An agent can ask for its own identity instead of borrowing a person's login. A person approves it and chooses what it may do. It is off until an administrator turns on `agent.sign_in_enabled` (Settings > Runtime settings).
 
 1. The agent runs:
 

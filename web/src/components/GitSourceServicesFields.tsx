@@ -1,12 +1,8 @@
+import { BriefText } from '@/components/ui/brief-text'
 import { useTranslation } from 'react-i18next'
 import { PlusGlassIcon } from '@thesvg/ui-react'
 import { Button } from '@/components/ui/button'
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-} from '@/components/ui/field'
+import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import type { SpecValidationIssue } from '../queries/specValidation'
 import type { AdditionalServiceRow, ServiceSpecRow } from '../lib/gitSourceForm'
 import { GitSourceServiceRow } from './GitSourceServiceRow'
@@ -34,7 +30,7 @@ export function AdditionalServicesField({
   return (
     <Field>
       <FieldLabel>{t('services.additionalLabel')}</FieldLabel>
-      <FieldDescription>{t('services.additionalDescription')}</FieldDescription>
+      <BriefText text={t('services.additionalDescription')} />
       <div className="space-y-2">
         {rows.map((row, index) => (
           <GitSourceServiceRow
@@ -98,9 +94,7 @@ export function ServicesMapField({
   return (
     <Field>
       <FieldLabel>{t('services.mapLabel')}</FieldLabel>
-      <FieldDescription>
-        {t('services.mapDescription', { appName })}
-      </FieldDescription>
+      <BriefText text={t('services.mapDescription', { appName })} />
       <div className="space-y-2">
         {rows.map((row, index) => {
           const rowName = row.serviceName.trim()

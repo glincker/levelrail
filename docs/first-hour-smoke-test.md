@@ -18,7 +18,7 @@ scripts/test-first-hour.sh --binary ./levelrail-linux-amd64 --cli ./levelrail-cl
 
 Steps 2 to 10 depend on earlier state, so a `--steps` subset runs against a container kept by a previous `--keep` run. Timeouts are env vars with defaults: `FIRST_HOUR_TIMEOUT` (whole run, 1500s), `FIRST_HOUR_INSTALL_WAIT`, `FIRST_HOUR_READY_WAIT`, `FIRST_HOUR_CUTOVER_WAIT`, `FIRST_HOUR_DOCTOR_WAIT`, `FIRST_HOUR_DIAGNOSE_WAIT`. A new step is one function plus one line in `STEP_TABLE`. It needs a Docker daemon that allows `--privileged` and outbound access for the installer's Docker install, and refuses to start under 5G free.
 
-Not covered: real ACME certificates, a git build, a second node, and a real public IP. The ingress is checked with `curl --resolve`, and the dashboard page is only checked when the binary embeds the web build.
+Not covered: the browser [setup wizard](/getting-started#setup-wizard), real ACME certificates, a git build, a second node, and a real public IP. The ingress is checked with `curl --resolve`, and the dashboard page is only checked when the binary embeds the web build.
 
 Not wired into a workflow yet. A ready-to-use nightly job, to paste into `nightly.yml`:
 

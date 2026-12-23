@@ -69,6 +69,9 @@ type createFlags struct {
 	attachDatabaseEnvVar string
 	attachDatabaseField  string
 
+	// volumes back --volume, attached on create whichever path built the plan.
+	volumes repeatedFlag
+
 	// secrets back --secret; applied to CreateBody after planning, whichever path built the plan.
 	secrets map[string]string
 
@@ -790,6 +793,15 @@ func runAppsCreate(prog string, args []string, stdout, stderr io.Writer, lookupE
 		plan.CreateBody.VaultEnv = f.vaultSecrets
 	}
 
+	flagVolumes, err := parseVolumeFlags(f.volumes)
+	if err != nil {
+		return reportError(stdout, stderr, f.jsonOut, err)
+	}
+	if len(flagVolumes) > 0 && plan.DeploySpec != nil {
+		return reportError(stdout, stderr, f.jsonOut, newValidationError("--volume does not apply to a static site"))
+	}
+	plan.Volumes = append(plan.Volumes, flagVolumes...)
+
 	if plan.DeploySpec != nil {
 		return runAppsCreateStatic(ctx, client, plan.DeploySpec, of, stdout, stderr, f.jsonOut)
 	}
@@ -1037,6 +1049,7 @@ func parseCreateFlags(prog string, args []string, errOut io.Writer, tokenFlag, a
 	fs.StringVar(&f.attachDatabaseEnvVar, "attach-database-env-var", "", "env var name the attached database's value is injected as (default: DATABASE_URL); only meaningful with --attach-database")
 	fs.StringVar(&f.attachDatabaseField, "attach-database-field", "", "which field to inject: url, host, port, username, password, or database (default: url); only meaningful with --attach-database")
 	registerCreateHealthFlags(fs, &f)
+	fs.Var(&f.volumes, "volume", "keep data in a named volume, as NAME:/path or just /path, repeatable")
 	f.secrets = make(map[string]string)
 	fs.Var(stringMapFlag(f.secrets), "secret", "secret env var value as KEY=VALUE, repeatable; stored via envelope-encrypted secret storage as part of this same create call (any path above), same value-on-the-command-line convention \"apps secrets set\" already uses")
 	f.vaultSecrets = make(map[string]appVaultEnvRef)
@@ -1228,6 +1241,7 @@ Database attachment (any path above):
   --attach-database-field string     url, host, port, username, password, or database (default: url)
 
 Secrets (any path above):
+  --volume [NAME:]/path keep data in a named volume, repeatable (NAME comes from the path when omitted)
   --secret KEY=VALUE      secret env var value, repeatable; stored via envelope-encrypted
                             secret storage as part of this same create call, so a { secret: true }
                             var declared in app.yaml (--file path) does not need a separate

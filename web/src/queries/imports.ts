@@ -8,6 +8,7 @@ import { getDemoInfo } from '../lib/demoStore'
 import { buildDemoRepoPlan } from '../lib/demoImportSample'
 import { guessImportSource } from '../lib/importInput'
 import { createApp } from './apps'
+import type { AppVolume } from '../types/appDetail'
 import type { PublishedPort } from '../types/publishedPort'
 import { deployCompose } from './compose'
 import { triggerBuild } from './builds'
@@ -180,6 +181,7 @@ export async function deployImportPlan(
   plan: ImportPlan,
   request: ImportPlanRequest,
   values: Record<string, string>,
+  volumes?: AppVolume[],
 ): Promise<ImportDeployResult> {
   const name = request.name || plan.suggested_name
   if (plan.deploy === 'compose') {
@@ -204,6 +206,7 @@ export async function deployImportPlan(
         ? `${name}${PENDING_BUILD_TAG}`
         : (service.image ?? ''),
     port: request.port ?? service.port ?? 0,
+    ...(volumes ? { volumes } : {}),
     ...(service.host_port ? { host_port: service.host_port } : {}),
     ...(service.published_ports
       ? { published_ports: service.published_ports }

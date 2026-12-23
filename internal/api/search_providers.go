@@ -15,7 +15,7 @@ const searchDeploymentWindow = 300
 // searchProviders lists every index feeder. TestSearchProvidersAllGoThroughAuthz
 // holds each of them to the authorization hook.
 func (rt *Router) searchProviders() []search.Provider {
-	return []search.Provider{
+	return append([]search.Provider{
 		rt.appSearchProvider(),
 		rt.domainSearchProvider(),
 		funcProvider{search.KindDatabase, rt.databaseSearchDocs},
@@ -27,8 +27,8 @@ func (rt *Router) searchProviders() []search.Provider {
 		funcProvider{search.KindTemplate, templateSearchDocs},
 		funcProvider{search.KindSetting, settingSearchDocs},
 		funcProvider{search.KindDoc, docSearchDocs},
-		search.ActionsProvider{AppNames: rt.searchAppNames, DatabaseNames: rt.searchDatabaseNames},
-	}
+		search.ActionsProvider{AppNames: rt.searchAppNames, DatabaseNames: rt.searchDatabaseNames, VolumeAppNames: rt.volumeAppNames},
+	}, rt.infraSearchProviders()...)
 }
 
 type funcProvider struct {
@@ -267,6 +267,9 @@ func templateSearchDocs(context.Context) ([]search.Doc, error) {
 type staticPage struct{ id, title, body, href, ability string }
 
 var settingPages = []staticPage{
+	{"users", "Users and invites", "users invite teammate member", "/settings/users", AbilityRoot},
+	{"git", "Git connections", "git github gitlab gitea connect repository", "/settings/git-connections", AbilityRoot},
+	{"tailscale", "Tailscale", "tailscale tailnet funnel private access", "/settings/tailscale", AbilityRoot},
 	{"general", "General settings", "dashboard url instance name", "/settings/general", AbilityRoot},
 	{"security", "Security center", "security hardening passkeys two factor", "/settings/security", AbilityRoot},
 	{"account", "My account", "profile password passkeys sessions tokens", "/settings/account", AbilityRead},

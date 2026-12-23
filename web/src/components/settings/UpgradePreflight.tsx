@@ -172,10 +172,12 @@ export function UpgradePreflight({
             label={t('preflight.upgradeCommand')}
             command={data.upgrade_command}
           />
-          <CopyCommand
-            label={t('preflight.rollbackCommand')}
-            command={data.rollback_command}
-          />
+          {data.rollback_command ? (
+            <CopyCommand
+              label={t('preflight.rollbackCommand')}
+              command={data.rollback_command}
+            />
+          ) : null}
         </CliFallback>
       ) : null}
       <Button

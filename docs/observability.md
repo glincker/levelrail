@@ -259,7 +259,7 @@ How to confirm: Check the rule: `levelrail-cli apps alerts list <app>` shows ena
 
 Fix: Enable the rule if it is disabled: `levelrail-cli apps alerts update <app> <rule-id>`. Remove any silence: `levelrail-cli alerts silences delete <silence-id>`. If the metric is not being collected, ensure the app is running and has traffic.
 
-Still stuck: Check rule details with `levelrail-cli apps alerts get <app> <rule-id> --json | jq`.
+Still stuck: Check rule details with `levelrail-cli apps alerts list <app> --json | jq`.
 
 </Accordion>
 <Accordion title="Notification channel test fails">

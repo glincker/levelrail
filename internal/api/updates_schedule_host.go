@@ -42,6 +42,16 @@ func WithUpgradeScheduling(s UpgradeScheduleStore, sender dbupgrade.NoticeSender
 	}
 }
 
+// autoUpgradeDefaults is the policy of an install nobody configured. A
+// container install has none: replacing the server's own container, and drifting
+// from its compose file, needs a saved choice.
+func (rt *Router) autoUpgradeDefaults() upgradesched.Defaults {
+	if rt.selfUpgrade != nil && rt.selfUpgrade.container != nil {
+		return upgradesched.Defaults{}
+	}
+	return rt.upgradeSchedule.defaults
+}
+
 // UpgradeScheduler returns the scheduler to run, or nil when scheduling is
 // not configured. It is built once and shared with the HTTP handlers so a
 // cancel and a fire serialise on the same lock.
@@ -56,7 +66,7 @@ func (rt *Router) UpgradeScheduler() *upgradesched.Scheduler {
 			Current:  func() string { return version.Version },
 			NewID:    upgradesched.NewScheduleID,
 			Audit:    rt.auditSystemUpgradeEvent,
-			Defaults: c.defaults,
+			Defaults: rt.autoUpgradeDefaults(),
 		}
 		if rs := rt.runtimeSettings; rs != nil {
 			s.CheckBackoffMax = func(ctx context.Context) time.Duration {
@@ -160,7 +170,7 @@ func (h upgradeHost) Plan(ctx context.Context, target string) (upgradesched.Plan
 	}
 	out := upgradesched.Plan{
 		Current: plan.CurrentVersion, Target: plan.TargetVersion, NotesAvailable: plan.NotesAvailable,
-		CanApply: plan.CanApply, CannotApplyWhy: plan.CannotApplyWhy,
+		CanApply: plan.CanApply, CannotApplyWhy: plan.CannotApplyWhy, AutoHold: rt.selfUpgrade.autoHold(),
 	}
 	for _, b := range plan.Breaking {
 		out.Breaking = append(out.Breaking, upgradesched.Breaking{ID: b.ID, Version: b.Version, Summary: b.Summary, RequiresAck: b.RequiresAck})
@@ -271,8 +281,8 @@ func (h upgradeHost) Running(context.Context) bool {
 	if h.rt.dataDir == "" {
 		return false
 	}
-	running, _ := selfupgrade.NewJournal(h.rt.dataDir).Running()
-	return len(running) > 0
+	id, err := h.rt.runningSelfUpgradeID()
+	return err != nil || id != ""
 }
 
 func (h upgradeHost) Attempt(ctx context.Context, initiator string) (upgradesched.AttemptInfo, bool, error) {

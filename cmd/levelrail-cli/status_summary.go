@@ -320,6 +320,9 @@ func printStatusSummary(w io.Writer, st clistyle.Styler, prog string, s statusSu
 		ver = "version unknown"
 	}
 	p("%-9s %s  %s  %s\n", "Server", s.Server.Host, ver, health)
+	if s.Server.Health != "ok" {
+		p("  %s %s\n", st.Fail("!"), st.Fail("Docker is not responding, deploys and restarts will fail"))
+	}
 
 	var next []string
 	if msg, bad := unavailable(s, "apps"); bad {

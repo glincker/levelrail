@@ -65,6 +65,10 @@ type externalAppProjectRequest struct {
 	ProjectID string `json:"project_id"`
 }
 
+type externalAppRestartRequest struct {
+	Confirm bool `json:"confirm"`
+}
+
 type externalAppLogsResponse struct {
 	Container string `json:"container"`
 	Logs      string `json:"logs"`
@@ -310,7 +314,41 @@ func (rt *Router) refuseOwnStack(w http.ResponseWriter, r *http.Request, members
 	return false
 }
 
-func (rt *Router) handleRunExternalApp(w http.ResponseWriter, r *http.Request, start bool) {
+type externalRun int
+
+const (
+	externalRunStart externalRun = iota
+	externalRunStop
+	externalRunRestart
+)
+
+// refuseAutoRemove answers the request when a stop would delete a container (docker run --rm)
+// and its anonymous volumes. It fails closed when that cannot be read.
+func (rt *Router) refuseAutoRemove(w http.ResponseWriter, r *http.Request, members []docker.ContainerState) bool {
+	_, hosts, err := rt.adoptHostContainers(r.Context())
+	if err != nil {
+		rt.logger.Error("api: inspect containers before stop failed", slog.String("error", err.Error()))
+		writeError(w, http.StatusServiceUnavailable, "could not check whether stopping would delete a container, so nothing was changed")
+		return true
+	}
+	for _, c := range members {
+		if !c.Running {
+			continue
+		}
+		i := slices.IndexFunc(hosts, func(h docker.HostContainer) bool { return h.ID == c.ID })
+		if i < 0 {
+			writeError(w, http.StatusServiceUnavailable, "could not check whether stopping would delete "+c.Name+", so nothing was changed")
+			return true
+		}
+		if hosts[i].AutoRemove {
+			writeError(w, http.StatusConflict, c.Name+" is removed by Docker when it stops (--rm), with its anonymous volumes; nothing was changed")
+			return true
+		}
+	}
+	return false
+}
+
+func (rt *Router) handleRunExternalApp(w http.ResponseWriter, r *http.Request, run externalRun) {
 	if !rt.externalAppCaller(w, r) {
 		return
 	}
@@ -327,36 +365,56 @@ func (rt *Router) handleRunExternalApp(w http.ResponseWriter, r *http.Request, s
 		writeError(w, http.StatusConflict, "no container of this app is left on the server; create it again with the tool that runs it")
 		return
 	}
-	if !start && rt.refuseOwnStack(w, r, members) {
+	if run != externalRunStart && rt.refuseOwnStack(w, r, members) {
+		return
+	}
+	if run != externalRunStart && rt.refuseAutoRemove(w, r, members) {
 		return
 	}
 	members = databasesFirst(a, members)
-	if !start {
-		slices.Reverse(members)
+	if run == externalRunRestart {
+		// Only what runs now comes back up, so a container stopped on purpose stays stopped.
+		members = slices.DeleteFunc(members, func(c docker.ContainerState) bool { return !c.Running })
+		if len(members) == 0 {
+			writeError(w, http.StatusConflict, "nothing is running; start the app instead")
+			return
+		}
 	}
 	// Finish the whole stack even when the browser goes away, so it is never left half stopped.
 	ctx := docker.WithExternalAccess(context.WithoutCancel(r.Context()))
+	change := func(list []docker.ContainerState, start bool) (failed []string) {
+		for _, c := range list {
+			// A restart already stopped its members, whatever the listing said.
+			if run != externalRunRestart && c.Running == start {
+				continue
+			}
+			var err error
+			if start {
+				err = runtime.Start(ctx, c.ID)
+			} else {
+				err = runtime.Stop(ctx, c.ID, orphanedContainerStopTimeout)
+			}
+			if err != nil {
+				rt.logger.Error("api: external app: container change failed", slog.String("app", a.Name), slog.String("container", c.Name), slog.String("error", err.Error()))
+				failed = append(failed, c.Name)
+			}
+		}
+		return failed
+	}
 	var failed []string
-	for _, c := range members {
-		if c.Running == start {
-			continue
-		}
-		var err error
-		if start {
-			err = runtime.Start(ctx, c.ID)
-		} else {
-			err = runtime.Stop(ctx, c.ID, orphanedContainerStopTimeout)
-		}
-		if err != nil {
-			rt.logger.Error("api: external app: container change failed", slog.String("app", a.Name), slog.String("container", c.Name), slog.String("error", err.Error()))
-			failed = append(failed, c.Name)
+	verb := "started"
+	if run != externalRunStart {
+		reversed := slices.Clone(members)
+		slices.Reverse(reversed)
+		failed, verb = change(reversed, false), "stopped"
+	}
+	if run != externalRunStop {
+		// Start even after a failed stop, so a restart does not leave the rest down.
+		if f := change(members, true); len(f) > 0 {
+			failed, verb = f, "started"
 		}
 	}
 	if len(failed) > 0 {
-		verb := "stopped"
-		if start {
-			verb = "started"
-		}
 		writeError(w, http.StatusBadGateway, fmt.Sprintf("these containers could not be %s: %s", verb, strings.Join(failed, ", ")))
 		return
 	}
@@ -365,12 +423,28 @@ func (rt *Router) handleRunExternalApp(w http.ResponseWriter, r *http.Request, s
 
 // handleStartExternalApp handles POST /api/v1/external-apps/{name}/start.
 func (rt *Router) handleStartExternalApp(w http.ResponseWriter, r *http.Request) {
-	rt.handleRunExternalApp(w, r, true)
+	rt.handleRunExternalApp(w, r, externalRunStart)
 }
 
 // handleStopExternalApp handles POST /api/v1/external-apps/{name}/stop.
 func (rt *Router) handleStopExternalApp(w http.ResponseWriter, r *http.Request) {
-	rt.handleRunExternalApp(w, r, false)
+	rt.handleRunExternalApp(w, r, externalRunStop)
+}
+
+// handleRestartExternalApp handles POST /api/v1/external-apps/{name}/restart.
+func (rt *Router) handleRestartExternalApp(w http.ResponseWriter, r *http.Request) {
+	if !rt.externalAppCaller(w, r) {
+		return
+	}
+	var req externalAppRestartRequest
+	if r.ContentLength != 0 && !decodeReq(w, r, &req) {
+		return
+	}
+	if !req.Confirm {
+		writeError(w, http.StatusBadRequest, "a restart interrupts the app; send confirm: true")
+		return
+	}
+	rt.handleRunExternalApp(w, r, externalRunRestart)
 }
 
 // handleExternalAppLogs handles GET /api/v1/external-apps/{name}/logs. Only a container of the app can be read.

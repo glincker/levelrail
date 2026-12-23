@@ -73,7 +73,6 @@
   "title": "Ключи шифрования",
   "description": "Каждый секрет шифруется ключом данных своего приложения, а эти ключи защищены мастер-ключом. Обновляйте их, чтобы ограничить срок использования каждого ключа.",
   "guide": "Руководство по обновлению ключей",
-  "descriptionShort": "Keys that encrypt this instance's secrets.",
   "noMatch": "No keys match.",
   "groups": {
     "platform": "Platform",

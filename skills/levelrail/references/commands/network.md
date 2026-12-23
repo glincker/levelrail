@@ -19,10 +19,6 @@ Usage:
 Subcommands: disable, enable, set-address, status
 
 ```
-error: unknown network mesh subcommand "--help"
-why:   no command with that name
-next:  levelrail-cli network mesh --help
-
 Usage:
   levelrail-cli network mesh status [flags]     show whether the mesh is on and whether this server can run it
   levelrail-cli network mesh enable [flags]     turn the WireGuard mesh on (applies after a control plane restart)

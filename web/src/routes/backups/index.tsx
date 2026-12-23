@@ -19,6 +19,7 @@ import { CoverageSummary } from '../../components/backups/CoverageSummary'
 import { PostureCard } from '../../components/backups/PostureCard'
 import { RestoreProofStrip } from '../../components/backups/RestoreProofStrip'
 import { DrillTimeline } from '../../components/backups/DrillTimeline'
+import { NotBackedUpCard } from '../../components/backups/NotBackedUpCard'
 import { FirstRunSetup } from '../../components/backups/FirstRunSetup'
 import { OrphanedDataPanel } from '../../components/backups/OrphanedDataPanel'
 import { RecentActivity } from '../../components/backups/RecentActivity'
@@ -145,10 +146,24 @@ function BackupsPage() {
           <Skeleton className="h-40 w-full" />
         </div>
       ) : data.targets.length === 0 ? (
-        <FirstRunSetup unprotected={data.summary.total} />
+        <>
+          <FirstRunSetup unprotected={data.summary.total} />
+          <NotBackedUpCard
+            coverage={data}
+            onProtectAll={() => {
+              setProtectOpen(true)
+            }}
+          />
+        </>
       ) : (
         <>
-          <SameDiskBanner targets={data.targets} />
+          <SameDiskBanner targets={data.targets} sameDisk={data.same_disk} />
+          <NotBackedUpCard
+            coverage={data}
+            onProtectAll={() => {
+              setProtectOpen(true)
+            }}
+          />
           {data.repository_problems?.map((problem) => (
             <Alert key={problem.target_id} variant="destructive">
               <AlertDescription>

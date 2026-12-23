@@ -75,8 +75,6 @@ function DomainRow({
   return (
     <Banner
       variant="warning"
-      // Narrow screens drop the actions under the text so words are never cut.
-      className="max-sm:flex-wrap max-sm:*:last:w-full max-sm:*:last:pl-9"
       title={
         <span className="block wrap-break-word">
           {enforced

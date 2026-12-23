@@ -80,7 +80,7 @@ func (rt *Router) cloudflareTunnelClient(w http.ResponseWriter, r *http.Request,
 	}
 	acct := rt.cloudflareAccountID(r.Context())
 	if acct == "" {
-		writeCloudflareTunnelError(w, http.StatusNotFound, "no_account", "cloudflare account id is unknown, recheck the token")
+		writeCloudflareTunnelError(w, http.StatusNotFound, "no_account", rt.cloudflareAccountHint(r.Context()))
 		return nil, false
 	}
 	return &cloudflarehub.TunnelClient{C: c, AccountID: acct, Owned: rt.cloudflareOwnership()}, true

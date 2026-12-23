@@ -35,7 +35,7 @@ type Report struct {
 // diskFilesystems excludes images and virtual filesystems that are read only by design.
 var diskFilesystems = []string{"ext2", "ext3", "ext4", "xfs", "btrfs", "f2fs"}
 
-var mdMembers = regexp.MustCompile(`\[[U_]*_[U_]*\]`)
+var mdMembers = regexp.MustCompile(`\[[UE_]*[E_][UE_]*\]`)
 
 // Collect reads below root, which is "/" outside tests.
 func Collect(root string) Report {
@@ -64,7 +64,7 @@ type mdArray struct {
 }
 
 var (
-	mdSlots     = regexp.MustCompile(`\[[U_]+\]`)
+	mdSlots     = regexp.MustCompile(`\[[UE_]+\]`)
 	mdMember    = regexp.MustCompile(`^([a-z0-9-]+)\[\d+\]((?:\([A-Z]\))*)$`)
 	mdPartition = regexp.MustCompile(`^(sd[a-z]+|(?:sata|sas|nvme\d+n)\d+)(?:p?\d+)?$`)
 	// Expansion unit and NVMe cache disks never join the DSM system mirrors.
@@ -107,8 +107,10 @@ func (a *mdArray) addMembers(fields string) {
 		if d := mdPartition.FindStringSubmatch(m[1]); d != nil {
 			a.disks[d[1]] = true
 		}
-		a.failed = a.failed || strings.Contains(m[2], "(F)")
-		if !strings.Contains(m[2], "(F)") && !strings.Contains(m[2], "(S)") {
+		// DSM marks a member with I/O errors (E), which md itself does not report as failed.
+		bad := strings.Contains(m[2], "(F)") || strings.Contains(m[2], "(E)")
+		a.failed = a.failed || bad
+		if !bad && !strings.Contains(m[2], "(S)") {
 			a.active++
 		}
 	}

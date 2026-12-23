@@ -351,6 +351,10 @@
         "title": "Workspace",
         "description": "Perfil, organizações, ambientes e configuração."
       },
+      "deploys": {
+        "title": "Builds e deploys",
+        "description": "Limites de build, regras de deploy, congelamentos, ambientes e stacks."
+      },
       "access": {
         "title": "Pessoas e acesso",
         "description": "Quem pode fazer login e o que pode fazer."
@@ -360,8 +364,8 @@
         "description": "Cofre de segredos, firewall do host e postura."
       },
       "developer": {
-        "title": "Desenvolvedor",
-        "description": "Acesso por CLI e API."
+        "title": "Desenvolvedor e plugins",
+        "description": "CLI, API, webhooks, plugins e complementos."
       },
       "ai": {
         "title": "IA e agents",
@@ -377,23 +381,19 @@
       },
       "notifications": {
         "title": "Notificações",
-        "description": "Canais de alerta, e-mail e a página de status."
+        "description": "Canais de alerta, e-mail, página de status e manutenção."
       },
       "integrations": {
         "title": "Git e registries",
         "description": "Apps de provedores Git e registries de containers."
       },
-      "beta": {
-        "title": "Recursos beta",
-        "description": "Recursos que funcionam, mas ainda estão sendo ajustados."
-      },
       "updates": {
-        "title": "Atualizações",
-        "description": "Versão atual e releases disponíveis."
+        "title": "Atualizações e beta",
+        "description": "Novas versões, bancos de dados e recursos beta."
       },
       "advanced": {
         "title": "Sistema",
-        "description": "Provedores, containers, observabilidade e controles de baixo nível."
+        "description": "Saúde, containers, limpeza e exportação de dados."
       }
     },
     "items": {
@@ -406,11 +406,11 @@
         "description": "Acesso Permitir/Negar com escopo de recurso, aplicado sobre as permissões do próprio token."
       },
       "security": {
-        "title": "Segurança",
+        "title": "Segurança de login",
         "description": "Sessões e proteção de login."
       },
       "security-runtime": {
-        "title": "Segurança e runtime",
+        "title": "Configurações de runtime",
         "description": "Proteção contra replay de webhooks, limites de bind mount e outras proteções, ativas por padrão."
       },
       "security-center": {
@@ -573,6 +573,10 @@
         "title": "Cloudflare Tunnel",
         "description": "Exponha este control plane sem abrir uma porta de entrada."
       },
+      "tailscale": {
+        "title": "Tailscale",
+        "description": "Acesse o painel e os apps pela sua tailnet."
+      },
       "vault": {
         "title": "Vault",
         "description": "Resolva segredos de apps ao vivo a partir de uma instância externa do HashiCorp Vault."
@@ -678,7 +682,7 @@
         "description": "Todos os serviços conectados, o estado e a validade, e onde adicionar mais."
       },
       "git-connections": {
-        "title": "Conexões Git",
+        "title": "Provedores Git",
         "description": "Todas as contas GitHub, GitLab, Bitbucket, Gitea e Forgejo em um só lugar."
       },
       "benchmarks": {
@@ -726,7 +730,10 @@
     "retry": "Tentar novamente",
     "title": "Configurações",
     "description": "Configuração de conta, equipe e plataforma.",
-    "jumpTo": "Ir para uma área"
+    "jumpTo": "Ir para uma área",
+    "recent": "Usados recentemente",
+    "showAll": "Mostrar todos os {{count}}",
+    "showLess": "Mostrar menos"
   },
   "mobileDevices": {
     "title": "Dispositivos móveis",
@@ -989,7 +996,7 @@
       "passkeysLink": "Passkeys"
     },
     "eyebrow": "Conta",
-    "title": "Segurança",
+    "title": "Segurança de login",
     "description": "Sessões, autenticação em dois fatores, passkeys e proteção de login desta conta.",
     "help": "Guia de segurança",
     "status": {
@@ -1068,14 +1075,15 @@
     },
     "guard": {
       "title": "Proteção de reconcile",
-      "summary": "{{deferred}} passagens adiadas, {{recent}} limitadas nos últimos 5 minutos, {{open}} circuit breakers abertos.",
-      "none": "Nenhum controller disparou um circuit breaker ou atingiu um limite de taxa.",
       "counts": "{{trips}} disparos, {{panics}} panics, {{throttled}} limitados",
       "state": {
         "closed": "Fechado",
         "open": "Pausado",
         "half_open": "Em teste"
-      }
+      },
+      "deferred": "Passagens adiadas",
+      "limited": "Limitadas (5 min)",
+      "open": "Disjuntores abertos"
     },
     "metrics": {
       "goroutines": "Goroutines",
@@ -1174,14 +1182,6 @@
         "hint": "Novos streams de log e de eventos são recusados no limite. Aumente APP_MAX_LIVE_STREAMS se o host tiver folga."
       }
     },
-    "banner": {
-      "description": "Saturação ao vivo desta instância, com uma correção em um clique para cada achado.",
-      "diagram": {
-        "database": "banco de dados",
-        "disk": "disco",
-        "certificates": "certificados"
-      }
-    },
     "recheck": "Verificar novamente",
     "rechecking": "Verificando",
     "errorTitle": "Não foi possível ler a saúde do control plane",
@@ -1221,12 +1221,16 @@
       "empty": "Nenhuma instrução cruzou o limite ainda.",
       "loadError": "Não foi possível carregar as instruções lentas.",
       "row": "Pior {{max}} ms, última {{last}} ms, vista {{count}} vezes"
+    },
+    "tabs": {
+      "runtime": "Execução",
+      "database": "Banco de dados",
+      "storage": "Armazenamento"
     }
   },
   "generalPage": {
-    "eyebrow": "Plataforma",
     "title": "Geral",
-    "description": "No que esta instância está rodando, quanto disco ainda resta e quais recursos principais estão configurados.",
+    "description": "Saúde, padrões, marca e armazenamento desta instância.",
     "help": "Guia de solução de problemas",
     "density": {
       "title": "Densidade da interface",
@@ -2599,14 +2603,12 @@
     "copyFailed": "Não foi possível copiar para a área de transferência",
     "noMatches": "Nenhuma verificação corresponde a este filtro.",
     "allPassedTitle": "Todas as verificações passaram",
-    "allPassedBody": "Nada precisa de atenção agora.",
     "failedTitle_one": "{{count}} verificação falhou",
     "failedTitle_many": "{{count}} verificações falharam",
     "failedTitle_other": "{{count}} verificações falharam",
     "warnTitle_one": "{{count}} verificação merece um olhar",
     "warnTitle_many": "{{count}} verificações merecem um olhar",
     "warnTitle_other": "{{count}} verificações merecem um olhar",
-    "reviewBelow": "Cada problema abaixo tem uma correção ou um próximo passo, e um botão Verificar de novo.",
     "progress": "{{done}} de {{total}} verificações concluídas",
     "streamErrorTitle": "O stream de verificações foi interrompido",
     "streamErrorBody": "Os resultados até agora são mostrados. Use Executar verificações de novo para recomeçar.",
@@ -3155,7 +3157,7 @@
     }
   },
   "gitConnectionsHub": {
-    "title": "Conexões Git",
+    "title": "Provedores Git",
     "description": "Todas as contas Git conectadas a este servidor, em todos os hosts.",
     "loadFailed": "Não foi possível carregar suas contas Git. Tente de novo em instantes.",
     "attention_one": "{{count}} conta precisa de atenção. Reconecte-a para que seus apps continuem recebendo deploys.",

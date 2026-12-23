@@ -417,7 +417,18 @@
     "create": "Create app",
     "nameTaken": "{{name}} is already taken. Pick another name.",
     "portRange": "Enter a port from 1 to 65535.",
-    "createMissing": "Add {{missing}}"
+    "createMissing": "Add {{missing}}",
+    "storage": "Storage",
+    "storageHint": "Files written here survive redeploys.",
+    "storagePath": "Path in the container",
+    "storageName": "Volume name",
+    "storageRemove": "Remove",
+    "storageAdd": "Add storage",
+    "storageError": {
+      "path": "Use a full path, e.g. /data",
+      "name": "Lowercase letters, numbers and hyphens, starting with a letter",
+      "duplicate": "This path or name is already used"
+    }
   },
   "upload": {
     "title": "Deploy from your computer",

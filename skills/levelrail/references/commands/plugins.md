@@ -76,10 +76,6 @@ Nothing is installed without --yes, and an untrusted publisher key needs --trust
 Subcommands: add, list, remove
 
 ```
-error: unknown plugins marketplace sources subcommand "--help"
-why:   no command with that name
-next:  levelrail-cli plugins marketplace sources --help
-
 Usage:
   levelrail-cli plugins marketplace search [QUERY] [--category C] [flags]      list plugins from the signed marketplace indexes
   levelrail-cli plugins marketplace info ID [--source SRC] [flags]             show what installing would do: publisher key, abilities, digest

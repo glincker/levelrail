@@ -120,7 +120,7 @@ levelrail-cli ai sessions delete aisess_abc123
 
 ## AI summary of a failed deploy
 
-When a deploy fails, Levelrail can ask the configured provider for a short cause and next step. It is off by default: turn on the runtime setting `deploy.ai_failure_summary` (Settings, Runtime, or `levelrail-cli settings set deploy.ai_failure_summary true`).
+When a deploy fails, Levelrail can ask the configured provider for a short cause and next step. It is off by default: turn on the runtime setting `deploy.ai_failure_summary` (Settings, Runtime, or `levelrail-cli settings runtime set deploy.ai_failure_summary true`).
 
 - What is sent: the deploy error and the tail of its build or runtime log, at most `deploy.ai_failure_summary_max_lines` lines. Every line first goes through the same redaction as log export (registered secret values, tokens, URL passwords and secret assignments are masked) and is wrapped as untrusted data. No tools are offered to the model.
 - When: only after a deploy has already failed, as an annotation. It never runs in the reconciler and never changes what the platform does.

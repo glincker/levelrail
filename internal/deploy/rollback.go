@@ -60,6 +60,15 @@ type ImageTrigger struct {
 	// Locks, when set, holds the deploy instead of making it live while the
 	// app's publish lock is on. Set it on automatic triggers only.
 	Locks PublishLocks
+	// Snapshot overrides the process default hook that backs up the app's data first.
+	Snapshot SnapshotHook
+	// Rollback skips the snapshot: restoring a known release is never blocked by a backup.
+	Rollback bool
+	// KnownGood reports whether the resolved content already ran for this app. It exempts a rollback
+	// that a caller only claims; content nobody has seen before still needs its snapshot.
+	KnownGood func(ctx context.Context, digest string) bool
+	// BeforeSave runs after the snapshot, right before the release is saved. An error stops the deploy.
+	BeforeSave func(ctx context.Context) error
 }
 
 // AuthFor returns the registry login for resolving image, nil for an anonymous lookup.
@@ -131,6 +140,36 @@ func (t ImageTrigger) Deploy(ctx context.Context, existing store.DesiredService,
 			return store.DesiredService{}, fmt.Errorf("deploy: trigger image deploy for %q: %w", existing.Name, err)
 		}
 	}
+	finish := func(context.Context, string) {}
+	reload := t.reload
+	if heldID == "" && t.needsSnapshot(ctx, resolution.Digest) {
+		if finish, err = beforeRelease(ctx, t.Snapshot, existing.Name, ""); err != nil {
+			t.recordRefused(ctx, updated, resolution, seq, err, logger)
+			return store.DesiredService{}, fmt.Errorf("deploy: trigger image deploy for %q: %w", existing.Name, err)
+		}
+		// The revision check calls reload when the row moved, so an older request cannot undo a newer
+		// deploy. Ordered automatic deploys already compare sequences, and theirs may be the newer one.
+		if !t.Automatic || t.Ordered == nil || t.Sequencer == nil {
+			reload = func(ctx context.Context, name string) (*store.DesiredService, error) {
+				fresh, err := t.reload(ctx, name)
+				if err == nil && fresh.Image != existing.Image {
+					return nil, ErrNewerRelease
+				}
+				return fresh, err
+			}
+		}
+		// A backup takes minutes, so a lock set meanwhile still holds this deploy.
+		if heldID, err = t.holdIfLocked(ctx, updated); err != nil {
+			finish(ctx, "")
+			return store.DesiredService{}, fmt.Errorf("deploy: trigger image deploy for %q: %w", existing.Name, err)
+		}
+	}
+	if heldID == "" && t.BeforeSave != nil {
+		if err := t.BeforeSave(ctx); err != nil {
+			finish(ctx, "")
+			return store.DesiredService{}, fmt.Errorf("deploy: trigger image deploy for %q: %w", existing.Name, err)
+		}
+	}
 	if heldID == "" {
 		save := t.Store.SaveDesiredService
 		if t.Sequencer != nil && t.Ordered != nil {
@@ -138,9 +177,10 @@ func (t ImageTrigger) Deploy(ctx context.Context, existing store.DesiredService,
 				return t.Ordered.SaveDesiredServiceOrdered(ctx, svc, store.DeployOrder{Sequence: seq, Automatic: t.Automatic}, CheckOrder)
 			}
 		}
-		updated, err = store.SaveRebased(ctx, updated, t.reload, save, build)
+		updated, err = store.SaveRebased(ctx, updated, reload, save, build)
 	}
 	if err != nil {
+		finish(ctx, "")
 		return store.DesiredService{}, fmt.Errorf("deploy: trigger image deploy for %q: %w", existing.Name, err)
 	}
 
@@ -150,7 +190,9 @@ func (t ImageTrigger) Deploy(ctx context.Context, existing store.DesiredService,
 	}
 	deploytrace.ConfigStep(ctx, tr, updated)
 	reason := t.reasonWithNote(ctx, existing, logger)
-	if id := recordImageDeployAttempt(ctx, t.Store, updated, resolution, seq, source, reason, heldID, t.RerunOf, logger); id != "" {
+	id := recordImageDeployAttempt(ctx, t.Store, updated, resolution, seq, source, reason, heldID, t.RerunOf, logger)
+	finish(ctx, id)
+	if id != "" {
 		if sink, ok := t.Store.(deploytrace.Sink); ok {
 			tr.Flush(ctx, sink, id, existing.Name)
 		}
@@ -160,6 +202,48 @@ func (t ImageTrigger) Deploy(ctx context.Context, existing store.DesiredService,
 		t.Nudger.Nudge()
 	}
 	return updated, nil
+}
+
+func (t ImageTrigger) needsSnapshot(ctx context.Context, digest string) bool {
+	if t.Rollback || t.Source == store.DeployAttemptSourceAutoRollback {
+		return false
+	}
+	return t.KnownGood == nil || digest == "" || !t.KnownGood(ctx, digest)
+}
+
+// SucceededDigest reports whether digest is the content of a succeeded attempt.
+func SucceededDigest(attempts []store.DeployAttempt, digest string) bool {
+	for _, a := range attempts {
+		if digest != "" && a.Status == store.DeployAttemptStatusSucceeded &&
+			(a.ImageDigest == digest || docker.ImageDigestOf(a.Image) == digest) {
+			return true
+		}
+	}
+	return false
+}
+
+// recordRefused leaves a failed attempt behind, so a deploy no person was watching still shows why it stopped.
+func (t ImageTrigger) recordRefused(ctx context.Context, svc store.DesiredService, res ImageResolution, seq int64, cause error, logger *slog.Logger) {
+	source := t.Source
+	if source == "" {
+		source = store.DeployAttemptSourceImage
+	}
+	id, err := store.NewDeployAttemptID()
+	if err == nil {
+		ctx = context.WithoutCancel(ctx)
+		err = t.Store.SaveDeployAttempt(ctx, store.DeployAttempt{
+			ID: id, ServiceName: svc.Name, Image: svc.Image, Source: source,
+			Status: store.DeployAttemptStatusRunning, StartedAt: time.Now(),
+			Snapshot:    store.NewDeployAttemptSnapshot(svc),
+			ImageDigest: res.Digest, DigestReason: res.Reason, Sequence: seq, Reason: t.Reason, RerunOf: t.RerunOf,
+		})
+	}
+	if err == nil {
+		err = t.Store.FinishDeployAttempt(ctx, id, store.DeployAttemptStatusFailed, time.Now(), cause.Error())
+	}
+	if err != nil {
+		logger.Error("deploy: record refused deploy failed", slog.String("error", err.Error()), slog.String("name", svc.Name))
+	}
 }
 
 // reasonWithNote adds a rollback's caveat to the attempt reason when the app

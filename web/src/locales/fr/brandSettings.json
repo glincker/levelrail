@@ -20,5 +20,6 @@
   "resetConfirm": {
     "title": "Réinitialiser l’image de marque ?",
     "description": "Tous les noms, couleurs, logos et liens personnalisés sont supprimés."
-  }
+  },
+  "pickColor": "Choisir : {{field}}"
 }

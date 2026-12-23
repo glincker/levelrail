@@ -1,3 +1,4 @@
+import { BriefText } from '@/components/ui/brief-text'
 import { TriangleAlertGlassIcon } from '@thesvg/ui-react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -16,12 +17,12 @@ export function AcmeBlockedNotice({ settings }: { settings: IngressSettings }) {
       <TriangleAlertGlassIcon className="text-tone-warning" size="1.7em" />
       <AlertTitle>{t('acmeBlocked.title')}</AlertTitle>
       <AlertDescription className="space-y-3">
-        <p>
-          {t('acmeBlocked.body', {
+        <BriefText
+          text={t('acmeBlocked.body', {
             http: settings.ingress_http_port ?? 8088,
             https: settings.ingress_https_port ?? 8443,
           })}
-        </p>
+        />
         <Button
           type="button"
           size="sm"

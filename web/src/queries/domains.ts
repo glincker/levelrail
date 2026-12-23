@@ -25,6 +25,7 @@ import type {
   ProxyCertificate,
   TlsOwner,
 } from './domainCheck'
+import type { ReachMode } from './domainReach'
 import type { DomainEnforcement } from '../lib/domainEnforcement'
 import {
   META_HEADER,
@@ -59,6 +60,10 @@ export interface Domain extends SourceFields {
   // proxy serves, when known.
   tls_owner?: TlsOwner
   proxy_certificate?: ProxyCertificate
+  reach_mode?: ReachMode
+  reach_source?: 'detected' | 'override'
+  reach_reason?: string
+  reach_suggestion?: ReachMode
   // kind is standalone for a domain not linked to any app; target is then
   // where it proxies and service_name is empty.
   kind?: 'app' | 'standalone' | 'cloudflare'

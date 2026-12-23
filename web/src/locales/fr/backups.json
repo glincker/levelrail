@@ -703,7 +703,7 @@
   "newServer": {
     "open": "Restaurer sur un nouveau serveur",
     "title": "Restaurer sur un nouveau serveur",
-    "description": "Remet une application, ses volumes et ses bases de données sur un autre nœud depuis leurs dernières sauvegardes. Rien d’existant n’est écrasé.",
+    "description": "Dernières sauvegardes, restaurées en nouvelles copies. Rien n’est écrasé.",
     "stepProgress": "Progression",
     "app": "Application",
     "appPlaceholder": "Sélectionner une application",
@@ -722,7 +722,8 @@
       "planned": "Prêt",
       "started": "Restauration en cours",
       "skipped": "Ignoré",
-      "failed": "Échec"
+      "failed": "Échec",
+      "done": "Terminé"
     },
     "asName": "restauré sous {{name}}",
     "nothingRestorable": "Aucun élément n’a de sauvegarde réussie, il n’y a donc rien à lancer.",
@@ -733,9 +734,11 @@
     "done": "Terminé",
     "planFailed": "Impossible de planifier la restauration : {{error}}",
     "startFailed": "Impossible de lancer la restauration : {{error}}",
-    "startedTitle": "Restauration lancée",
-    "startedBody": "Chaque élément est restauré en arrière-plan dans une nouvelle ressource sur {{node}}. Suivez la progression dans l’historique des restaurations ci-dessous.",
-    "openApp": "Ouvrir l’application"
+    "openApp": "Ouvrir l’application",
+    "checkDomain": "Vérifier le domaine",
+    "restoring": "{{count}} en cours",
+    "failedCount": "{{count}} en échec",
+    "allDone": "Tout est terminé"
   },
   "readiness": {
     "title": "Pourriez-vous restaurer aujourd'hui ?",

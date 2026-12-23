@@ -10,6 +10,7 @@ import (
 
 	"github.com/glincker/levelrail/internal/docker"
 	"github.com/glincker/levelrail/internal/reconcile/application"
+	"github.com/glincker/levelrail/internal/reconcile/tailscale"
 	"github.com/glincker/levelrail/internal/spec"
 	"github.com/glincker/levelrail/internal/store"
 	"github.com/glincker/levelrail/internal/store/storetest"
@@ -152,6 +153,28 @@ func newReaper(t *testing.T, db *store.DB, rt *fakeRuntime, vols VolumeBackend, 
 		Logger:     slog.New(slog.DiscardHandler),
 		Now:        func() time.Time { return *now },
 	})
+}
+
+func TestTailscaleStateVolumeIsKeptUntilDisconnect(t *testing.T) {
+	ctx := context.Background()
+	db := storetest.Open(t)
+	now := time.Now()
+	vols := &fakeVolumes{vols: []docker.NamedVolume{{Name: tailscale.VolumeName("app")}}}
+	r := newReaper(t, db, &fakeRuntime{}, vols, &now, DefaultConfig())
+	r.KeepVolumes = func(ctx context.Context) ([]string, error) { return tailscale.DesiredVolumes(ctx, db, "app") }
+
+	for _, tc := range []struct {
+		name    string
+		enabled bool
+		want    int
+	}{{"connected", true, 0}, {"disconnected", false, 1}} {
+		if err := db.UpdateTailscaleSettings(ctx, store.TailscaleSettings{Enabled: tc.enabled}); err != nil {
+			t.Fatal(err)
+		}
+		if rep, err := r.Scan(ctx); err != nil || len(rep.Findings) != tc.want {
+			t.Errorf("%s: findings = %+v, err = %v, want %d", tc.name, rep.Findings, err, tc.want)
+		}
+	}
 }
 
 func TestReapGraceDryRunAndIdempotence(t *testing.T) {

@@ -1,0 +1,72 @@
+{
+  "column": "Accès",
+  "title": "Comment les visiteurs arrivent ici",
+  "open": "{{domain}} : {{mode}}. Voir la raison et modifier",
+  "auto": "Automatique",
+  "override": "Mode d’accès",
+  "close": "Fermer",
+  "save": "Enregistrer",
+  "saved": "Mode enregistré",
+  "leaveTunnel": "Contacte une autorité de certification publique.",
+  "tunnelSettings": "Réglages du tunnel",
+  "mode": {
+    "direct": "Direct",
+    "tunnel": "Tunnel",
+    "dns01": "Certificat DNS",
+    "undetermined": "À vérifier",
+    "not_applicable": "Sans objet",
+    "tailnet": "Tailnet"
+  },
+  "source": {
+    "override": "Choisi par vous"
+  },
+  "reason": {
+    "override": "Votre choix.",
+    "custom_certificate": "Certificat importé utilisé.",
+    "upstream_proxy": "Un proxy gère TLS.",
+    "connector_route": "Passe par votre tunnel.",
+    "existing_certificate": "Certificat public émis.",
+    "no_evidence": "Pas encore vérifié.",
+    "tailnet_address": "Adresse tailnet détectée."
+  },
+  "help": {
+    "auto": "Détection automatique.",
+    "direct": "Les ports 80 et 443 arrivent ici.",
+    "tunnel": "Le tunnel présente le certificat.",
+    "dns01": "Certificat seul, pas d’accès.",
+    "tailnet": "Seul votre tailnet peut y accéder."
+  },
+  "check": {
+    "run": "Vérifier les ports",
+    "running": "Vérification",
+    "notConfigured": "Définissez doctor.reachability_dialback_url pour tester.",
+    "failed": "La vérification a échoué : {{error}}",
+    "reachable": "Le port {{port}} répond",
+    "unreachable": "Le port {{port}} est fermé",
+    "unknown": "Port {{port}} : pas de réponse",
+    "not_checked": "Port {{port}} non testé",
+    "recommendTunnel": "Ports fermés. Utilisez un tunnel.",
+    "useTunnel": "Utiliser un tunnel"
+  },
+  "forward": {
+    "title": "Redirection du routeur",
+    "copy": "Copier {{value}}"
+  },
+  "tls": {
+    "badge": "Tunnel",
+    "hint": "Le tunnel présente le certificat public."
+  },
+  "problem": {
+    "notResolving": "Le nom n’existe pas encore",
+    "elsewhere": "Pointe ailleurs",
+    "notInZones": "Hors de vos zones DNS",
+    "youHave": "Vous avez connecté {{zone}}.",
+    "publishHint": "Publiez via votre tunnel, sans enregistrement A.",
+    "addRecord": "Ajoutez cet enregistrement DNS.",
+    "use": "Utiliser {{domain}}",
+    "publish": "Publier",
+    "checkNow": "Vérifier",
+    "details": "Détails"
+  },
+  "tailscaleSettings": "Réglages Tailscale"
+}

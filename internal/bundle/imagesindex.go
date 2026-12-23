@@ -34,6 +34,9 @@ type IndexImage struct {
 	ID   string `json:"id"`
 	// Config is the sha256 of the image config blob in the saved tar, checked before docker load.
 	Config string `json:"config"`
+	// Digest is the registry manifest digest; pulling by it lets the engine
+	// check every byte. Empty in releases before the server image was listed.
+	Digest string `json:"digest,omitempty"`
 }
 
 // ImagesIndex lists the release images and their store independent ids, so a
@@ -44,14 +47,37 @@ type ImagesIndex struct {
 	Images  []IndexImage `json:"images"`
 }
 
-// BuildImagesIndex pulls the release images (agent and build service) for each
-// architecture and records their ids. The release workflow signs the result.
-func BuildImagesIndex(ctx context.Context, run Runner, agentName, version string, archs []string) ([]byte, error) {
+// ServerImageRepo is the registry repository of the control plane image for repo ("owner/name").
+func ServerImageRepo(repo string) string { return "ghcr.io/" + strings.ToLower(repo) }
+
+// ServerImageRef is the control plane image of one release; image tags carry no leading v.
+func ServerImageRef(repo, version string) string {
+	return ServerImageRepo(repo) + ":" + strings.TrimPrefix(version, "v")
+}
+
+// ServerDigest returns the signed manifest digest of the control plane image.
+func (x *ImagesIndex) ServerDigest(repo, version, arch string) (string, error) {
+	if x.Version != version {
+		return "", fmt.Errorf("%s is for %s, not %s", ImagesIndexName, x.Version, version)
+	}
+	for _, im := range x.Images {
+		if im.Ref == ServerImageRef(repo, version) && im.Arch == arch && digestRe.MatchString(im.Digest) {
+			return im.Digest, nil
+		}
+	}
+	return "", fmt.Errorf("release %s lists no signed server image for %s", version, arch)
+}
+
+// BuildImagesIndex pulls the release images (server, agent and build service)
+// for each architecture and records their ids. The release workflow signs the result.
+func BuildImagesIndex(ctx context.Context, run Runner, repo, agentName, version string, archs []string) ([]byte, error) {
 	// ref: 3b7c1e9a40d2
 	refs, err := ImageSet(agentName, version, nil)
 	if err != nil {
 		return nil, err
 	}
+	server := ServerImageRef(repo, version)
+	refs = append(refs, server)
 	idx := ImagesIndex{Schema: imagesIndexSchema, Version: version}
 	for _, a := range archs {
 		for _, ref := range refs {
@@ -66,10 +92,34 @@ func BuildImagesIndex(ctx context.Context, run Runner, agentName, version string
 			if err != nil {
 				return nil, err
 			}
-			idx.Images = append(idx.Images, IndexImage{Ref: ref, Arch: a, ID: id, Config: cfg})
+			im := IndexImage{Ref: ref, Arch: a, ID: id, Config: cfg}
+			if ref == server {
+				if im.Digest, err = repoDigest(ctx, run, ref, ServerImageRepo(repo)); err != nil {
+					return nil, err
+				}
+			}
+			idx.Images = append(idx.Images, im)
 		}
 	}
 	return json.MarshalIndent(idx, "", "  ")
+}
+
+// repoDigest reads the manifest digest the registry served ref under.
+func repoDigest(ctx context.Context, run Runner, ref, repo string) (string, error) {
+	out, err := run(ctx, "image", "inspect", "--format", "{{json .RepoDigests}}", ref)
+	if err != nil {
+		return "", fmt.Errorf("inspect %s: %w: %s", ref, err, strings.TrimSpace(string(out)))
+	}
+	var all []string
+	if err := json.Unmarshal([]byte(strings.TrimSpace(string(out))), &all); err != nil {
+		return "", fmt.Errorf("inspect %s: %w", ref, err)
+	}
+	for _, d := range all {
+		if digest, ok := strings.CutPrefix(d, repo+"@"); ok && digestRe.MatchString(digest) {
+			return digest, nil
+		}
+	}
+	return "", fmt.Errorf("image %s has no registry digest", ref)
 }
 
 // savedConfigDigest saves ref once and reads the config digest out of the tar,

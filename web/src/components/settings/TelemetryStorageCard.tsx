@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { FillBar, InfoTip } from '@/components/kit'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -56,10 +57,13 @@ export function TelemetryStorageCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t('telemetry.title')}</CardTitle>
-        <p className="text-sm text-muted-foreground">
-          {t('telemetry.description')}
-        </p>
+        <CardTitle className="flex items-center gap-2">
+          {t('telemetry.title')}
+          <InfoTip compact>
+            <p>{t('telemetry.description')}</p>
+            <p className="mt-2 font-mono">{t('telemetry.cli')}</p>
+          </InfoTip>
+        </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         {storage.data ? (
@@ -69,7 +73,6 @@ export function TelemetryStorageCard() {
             {storage.error ? storage.error.message : t('telemetry.loading')}
           </p>
         )}
-        <p className="text-xs text-muted-foreground">{t('telemetry.cli')}</p>
       </CardContent>
     </Card>
   )
@@ -90,12 +93,19 @@ function Usage({ data }: { data: TelemetryStorage }) {
           ? t('telemetry.used', { used, budget })
           : t('telemetry.usedNoBudget', { used })}
       </p>
+      {data.budget_bytes > 0 ? (
+        <FillBar
+          value={(data.live_bytes / data.budget_bytes) * 100}
+          label={t('telemetry.title')}
+          tone={data.over_budget ? 'warning' : 'accent'}
+        />
+      ) : null}
       {data.over_budget ? (
-        <p className="text-sm text-amber-700 dark:text-amber-400" role="status">
+        <p className="text-sm text-tone-warning" role="status">
           {data.enforce ? t('telemetry.overTrimming') : t('telemetry.overWarn')}
         </p>
       ) : data.days_until_full != null ? (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {t('telemetry.fullIn', {
             count: Math.round(data.days_until_full),
           })}
@@ -108,7 +118,7 @@ function Usage({ data }: { data: TelemetryStorage }) {
             className="flex flex-wrap items-center justify-between gap-2 text-sm"
           >
             <span className="min-w-0">{label(s.source)}</span>
-            <span className="text-xs text-muted-foreground tabular-nums">
+            <span className="text-sm text-muted-foreground tabular-nums">
               {formatBytes(s.bytes)}
               {s.growth_bytes_per_day > 0
                 ? ` ${t('telemetry.perDay', { size: formatBytes(s.growth_bytes_per_day) })}`

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { CircleAlertGlassIcon } from '@thesvg/ui-react'
+import { Summary } from '@/components/ui/summary'
 import type { AcmeFailure } from '../queries/domainCheck'
 
 // Why a certificate is missing or stuck, in the CA's own words, with the
@@ -15,7 +16,7 @@ export function AcmeFailureHint({
   return (
     <div
       role="status"
-      className="space-y-1 rounded-md border border-destructive/30 bg-destructive/5 p-2 text-xs"
+      className="space-y-1 rounded-md border border-destructive/30 bg-destructive/5 p-2 text-sm"
     >
       <p className="flex items-center gap-1.5 font-medium text-foreground">
         <CircleAlertGlassIcon
@@ -25,10 +26,12 @@ export function AcmeFailureHint({
         {failure.renewal ? t('acme.renewalTitle') : t('acme.title')}
       </p>
       {compact ? null : (
-        <p className="break-words text-muted-foreground">
-          {t('acme.caError')}:{' '}
+        <details className="break-words text-muted-foreground">
+          <Summary className="rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+            {t('acme.caError')}
+          </Summary>
           <code className="font-mono">{failure.error}</code>
-        </p>
+        </details>
       )}
       <p className="text-foreground">{t(`acme.action.${failure.action}`)}</p>
     </div>

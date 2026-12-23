@@ -2,22 +2,15 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { lazy, Suspense, useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  KeyGlassIcon,
   RefreshCwGlassIcon,
   TriangleAlertGlassIcon,
   InboxGlassIcon,
 } from '@thesvg/ui-react'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Field, FieldLabel } from '@/components/ui/field'
+import { InfoTip } from '@/components/ui/info-tip'
 import { Input } from '@/components/ui/input'
 import { TelemetryLed } from '@/components/ui/TelemetryPanel'
 import { toast } from '@/components/ui/toast'
@@ -78,13 +71,11 @@ function PolicyForm({ status }: Readonly<{ status: EncryptionKeysStatus }>) {
         )
       }}
     >
-      <div>
-        <h3 className="text-sm font-medium">{t('policy.title')}</h3>
-        <p className="text-xs text-muted-foreground">
-          {t('policy.description')}
-        </p>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <h3 className="flex items-center gap-1.5 text-sm font-medium">
+        {t('policy.title')}
+        <InfoTip label={t('policy.title')}>{t('policy.description')}</InfoTip>
+      </h3>
+      <div className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
         <Field>
           <FieldLabel htmlFor="key-max-age">{t('policy.maxAge')}</FieldLabel>
           <Input
@@ -107,10 +98,15 @@ function PolicyForm({ status }: Readonly<{ status: EncryptionKeysStatus }>) {
             onChange={(e) => setEvery(e.target.value)}
           />
         </Field>
+        <Button
+          type="submit"
+          variant="outline"
+          className="justify-self-start"
+          disabled={!valid || update.isPending}
+        >
+          {update.isPending ? t('policy.saving') : t('policy.save')}
+        </Button>
       </div>
-      <Button type="submit" size="sm" disabled={!valid || update.isPending}>
-        {update.isPending ? t('policy.saving') : t('policy.save')}
-      </Button>
     </form>
   )
 }
@@ -172,7 +168,7 @@ function LastRun({
 }: Readonly<{ run: NonNullable<EncryptionKeysStatus['last_run']> }>) {
   const { t } = useTranslation('encryptionKeys')
   return (
-    <div className="text-xs text-muted-foreground">
+    <div className="text-sm text-muted-foreground">
       <span className="font-medium text-foreground">{t('lastRun.title')}</span>
       {': '}
       {t('lastRun.progress', {
@@ -268,109 +264,95 @@ export function EncryptionKeysCard() {
   const rotatingAll = target?.all === true
 
   return (
-    <Card className="rounded-none bg-transparent shadow-none ring-0">
-      <CardHeader>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-              <KeyGlassIcon className="size-5" aria-hidden="true" />
-            </div>
-            <div>
-              <CardTitle className="flex items-center gap-1.5">
-                {t('title')}
-                <HelpLink path="/master-key-rotation" label={t('guide')} />
-              </CardTitle>
-              <CardDescription>{t('descriptionShort')}</CardDescription>
-            </div>
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {status.hints.map((hint) => (
-          <HintRow
-            key={`${hint.code}:${hint.fix.app ?? ''}`}
-            hint={hint}
-            onFix={openFix}
-          />
-        ))}
-
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-border bg-card px-3 py-2 text-sm">
-          <span className="flex items-center gap-2">
-            <TelemetryLed
-              state={
-                status.master_key.overdue
-                  ? 'fault'
-                  : masterAge === undefined
-                    ? 'warn'
-                    : 'ok'
-              }
-            />
-            <span className="font-medium">{t('master.title')}</span>
-            <span className="text-muted-foreground">
-              {masterAge === undefined
-                ? t('master.never')
-                : t('master.age', { count: masterAge })}
-            </span>
-          </span>
-          <span className="text-muted-foreground tabular-nums">
-            {t('summary.keys', { count: apps.length })}
-            {apps.length > 0
-              ? ` · ${t('summary.oldest', { count: oldestAge })}`
-              : ''}
-          </span>
-          <a
-            href="#key-policy"
-            className="text-muted-foreground underline underline-offset-2 hover:text-foreground"
-          >
-            {status.policy.max_key_age_days > 0
-              ? t('summary.maxAge', { count: status.policy.max_key_age_days })
-              : t('summary.maxAgeOff')}
-          </a>
-          {apps.length > 0 ? (
-            <Button
-              className="ml-auto"
-              variant="outline"
-              size="sm"
-              onClick={() => setTarget({ all: true })}
-            >
-              <RefreshCwGlassIcon className="size-5" aria-hidden="true" />
-              {t('summary.rotateAll')}
-            </Button>
-          ) : null}
-        </div>
-
-        <div className="space-y-2">
-          {apps.length === 0 ? (
-            <EmptyState
-              compact
-              icon={<InboxGlassIcon className="size-5" />}
-              title={t('apps.empty')}
-            />
-          ) : (
-            <AppKeyList
-              apps={apps}
-              maxAgeDays={status.policy.max_key_age_days}
-              onRotate={(app) => setTarget({ service: app })}
-            />
-          )}
-          {status.last_run ? <LastRun run={status.last_run} /> : null}
-        </div>
-
-        {failure ? (
-          <Alert variant="destructive">
-            <AlertDescription>{failure}</AlertDescription>
-          </Alert>
-        ) : null}
-
-        <Suspense fallback={null}>
-          <KeyDrillPanel />
-        </Suspense>
-
-        <PolicyForm
-          key={`${status.policy.max_key_age_days}:${status.policy.remind_every_days}`}
-          status={status}
+    <div className="space-y-4 px-4 py-4">
+      <h3 className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+        {t('title')}
+        <HelpLink path="/master-key-rotation" label={t('guide')} />
+      </h3>
+      {status.hints.map((hint) => (
+        <HintRow
+          key={`${hint.code}:${hint.fix.app ?? ''}`}
+          hint={hint}
+          onFix={openFix}
         />
-      </CardContent>
+      ))}
+
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-border bg-card px-3 py-2 text-sm">
+        <span className="flex items-center gap-2">
+          <TelemetryLed
+            state={
+              status.master_key.overdue
+                ? 'fault'
+                : masterAge === undefined
+                  ? 'warn'
+                  : 'ok'
+            }
+          />
+          <span className="font-medium">{t('master.title')}</span>
+          <span className="text-muted-foreground">
+            {masterAge === undefined
+              ? t('master.never')
+              : t('master.age', { count: masterAge })}
+          </span>
+        </span>
+        <span className="text-muted-foreground tabular-nums">
+          {t('summary.keys', { count: apps.length })}
+          {apps.length > 0
+            ? ` · ${t('summary.oldest', { count: oldestAge })}`
+            : ''}
+        </span>
+        <a
+          href="#key-policy"
+          className="text-muted-foreground underline underline-offset-2 hover:text-foreground"
+        >
+          {status.policy.max_key_age_days > 0
+            ? t('summary.maxAge', { count: status.policy.max_key_age_days })
+            : t('summary.maxAgeOff')}
+        </a>
+        {apps.length > 0 ? (
+          <Button
+            className="ml-auto"
+            variant="outline"
+            size="sm"
+            onClick={() => setTarget({ all: true })}
+          >
+            <RefreshCwGlassIcon className="size-5" aria-hidden="true" />
+            {t('summary.rotateAll')}
+          </Button>
+        ) : null}
+      </div>
+
+      <div className="space-y-2">
+        {apps.length === 0 ? (
+          <EmptyState
+            compact
+            icon={<InboxGlassIcon className="size-5" />}
+            title={t('apps.empty')}
+          />
+        ) : (
+          <AppKeyList
+            apps={apps}
+            maxAgeDays={status.policy.max_key_age_days}
+            onRotate={(app) => setTarget({ service: app })}
+          />
+        )}
+        {status.last_run ? <LastRun run={status.last_run} /> : null}
+      </div>
+
+      {failure ? (
+        <Alert variant="destructive">
+          <AlertDescription>{failure}</AlertDescription>
+        </Alert>
+      ) : null}
+
+      <Suspense fallback={null}>
+        <KeyDrillPanel />
+      </Suspense>
+
+      <PolicyForm
+        key={`${status.policy.max_key_age_days}:${status.policy.remind_every_days}`}
+        status={status}
+      />
 
       <ConfirmDialog
         open={target !== null && !gate.pending}
@@ -406,6 +388,6 @@ export function EncryptionKeysCard() {
         }}
         onCancel={gate.cancel}
       />
-    </Card>
+    </div>
   )
 }

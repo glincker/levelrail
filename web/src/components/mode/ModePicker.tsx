@@ -61,7 +61,7 @@ export function ModeChoices({
                   <span className="block text-sm font-medium text-foreground">
                     {t(`mode.modes.${m}.name`)}
                   </span>
-                  <span className="block text-xs text-muted-foreground">
+                  <span className="block text-sm text-muted-foreground">
                     {t(`mode.modes.${m}.hint`)}
                   </span>
                   {m === detected && m !== current ? (
@@ -101,13 +101,13 @@ export function ModePicker({
         <p className="text-sm font-medium text-foreground">
           {t(`mode.modes.${picked}.name`)}
         </p>
-        <ul className="space-y-0.5 text-xs text-muted-foreground">
+        <ul className="space-y-0.5 text-sm text-muted-foreground">
           <li>{t('mode.diff.reorder')}</li>
           {isRoot && keys.length > 0 ? (
             <li>{t('mode.diff.settings', { keys: keys.join(', ') })}</li>
           ) : null}
         </ul>
-        <p className="text-xs text-muted-foreground">{t('mode.diff.safe')}</p>
+        <p className="text-sm text-muted-foreground">{t('mode.diff.safe')}</p>
         <div className="flex flex-wrap gap-2">
           {isRoot ? (
             <Button

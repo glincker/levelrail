@@ -685,7 +685,7 @@
   "newServer": {
     "open": "新しいサーバーにリストア",
     "title": "新しいサーバーにリストア",
-    "description": "アプリ、そのボリューム、データベースを、最新のバックアップから別のノードに復元します。既存のものが上書きされることはありません。",
+    "description": "最新のバックアップを新しいコピーとして復元します。上書きはしません。",
     "stepProgress": "進行状況",
     "app": "アプリ",
     "appPlaceholder": "アプリを選択",
@@ -704,7 +704,8 @@
       "planned": "準備完了",
       "started": "リストア中",
       "skipped": "スキップ",
-      "failed": "失敗"
+      "failed": "失敗",
+      "done": "完了"
     },
     "asName": "{{name}} としてリストア",
     "nothingRestorable": "成功したバックアップを持つ項目がないため、開始できるものがありません。",
@@ -715,9 +716,11 @@
     "done": "完了",
     "planFailed": "リストアの計画を作成できませんでした: {{error}}",
     "startFailed": "リストアを開始できませんでした: {{error}}",
-    "startedTitle": "リストアを開始しました",
-    "startedBody": "各項目はバックグラウンドで {{node}} 上の新しいリソースにリストアされます。進行状況は下のリストア履歴で確認できます。",
-    "openApp": "アプリを開く"
+    "openApp": "アプリを開く",
+    "checkDomain": "ドメインを確認",
+    "restoring": "{{count}} 件を復元中",
+    "failedCount": "{{count}} 件が失敗",
+    "allDone": "すべて完了"
   },
   "readiness": {
     "title": "今日、復旧できますか",

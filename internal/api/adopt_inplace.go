@@ -89,6 +89,11 @@ func (rt *Router) handleAdoptInPlace(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	rt.adoptInPlace(w, r, req)
+}
+
+// adoptInPlace is shared by the adopt and claim routes. The caller has already been authorized.
+func (rt *Router) adoptInPlace(w http.ResponseWriter, r *http.Request, req adoptInPlaceRequest) {
 	ctx, cancel := context.WithTimeout(r.Context(), envDuration(envAdoptTimeout, defaultAdoptTimeout))
 	defer cancel()
 	runtime, hosts, err := rt.adoptHostContainers(ctx)

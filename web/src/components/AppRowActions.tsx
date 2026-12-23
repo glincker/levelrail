@@ -4,6 +4,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import {
   EllipsisGlassIcon,
   ExternalLinkGlassIcon,
+  GlobeGlassIcon,
   PauseGlassIcon,
   PlayGlassIcon,
   RestoreGlassIcon,
@@ -31,6 +32,7 @@ import {
 import { toast } from '@/components/ui/toast'
 import { useRedeployApp } from '../hooks/useRedeployApp'
 import { useRestartApp, useStartApp, useStopApp } from '../queries/apps'
+import PublishDialog from './tunnelPublish/PublishDialog'
 import { useDomainUrl } from './overview/useAppUrl'
 import type { AppListEntry } from '../types/appDetail'
 
@@ -38,6 +40,8 @@ export function AppRowActions({ app }: { app: AppListEntry }) {
   const { t } = useTranslation('appRows')
   const navigate = useNavigate()
   const [confirmStop, setConfirmStop] = useState(false)
+  const [publishOpen, setPublishOpen] = useState(false)
+  const { t: tp } = useTranslation('tunnelPublish')
   const restartApp = useRestartApp()
   const stopApp = useStopApp()
   const startApp = useStartApp()
@@ -116,6 +120,10 @@ export function AppRowActions({ app }: { app: AppListEntry }) {
             <RocketGlassIcon size="1.4em" />
             {t('rowActions.redeploy')}
           </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setPublishOpen(true)}>
+            <GlobeGlassIcon size="1.4em" />
+            {tp('menu')}
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             render={<Link to="/apps/$name/logs" params={{ name: app.name }} />}
@@ -143,6 +151,13 @@ export function AppRowActions({ app }: { app: AppListEntry }) {
           ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
+      {publishOpen ? (
+        <PublishDialog
+          app={app.name}
+          domains={app.domains}
+          onClose={() => setPublishOpen(false)}
+        />
+      ) : null}
       <Dialog open={confirmStop} onOpenChange={setConfirmStop}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>

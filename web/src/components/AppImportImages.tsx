@@ -1,3 +1,4 @@
+import { BriefText } from '@/components/ui/brief-text'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeftRightGlassIcon, CircleStopGlassIcon } from '@thesvg/ui-react'
@@ -134,7 +135,7 @@ export function AppImportImages({
           {t('appImport.images.title')}
         </h3>
         <p className="text-sm text-muted-foreground">
-          {t('appImport.images.description')}
+          <BriefText text={t('appImport.images.description')} />
         </p>
       </div>
       {list.isError ? (

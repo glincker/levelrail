@@ -103,6 +103,7 @@
     "deploys": "Abrir o histórico de deploys",
     "source": "Verificar as configurações da origem",
     "freeSpace": "Liberar espaço em disco",
+    "snapshotSettings": "Abrir as configurações de snapshot",
     "retry": "Tentar o deploy novamente"
   },
   "fromCache": {

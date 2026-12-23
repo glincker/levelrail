@@ -1,4 +1,5 @@
 import { NativeSelect } from '@/components/ui/native-select'
+import { ReachCell } from './domains/ReachCell'
 import { loadTableSort, saveTableSort } from '@/lib/tablePrefs'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useQueries } from '@tanstack/react-query'
@@ -86,6 +87,7 @@ export function DomainsTable({
   toolbar?: ReactNode
 }) {
   const { t } = useTranslation('domains')
+  const { t: tr } = useTranslation('domainReach')
   const { t: tf } = useTranslation('uiShared')
   useDomainsWatchRefresh()
   const navigate = useNavigate()
@@ -244,6 +246,14 @@ export function DomainsTable({
         cell: (d) => <DomainDnsCell domain={d} />,
       },
       {
+        id: 'reach',
+        header: tr('column'),
+        cardLabel: tr('column'),
+        priority: 2,
+        width: 'w-32',
+        cell: (d) => <ReachCell domain={d} />,
+      },
+      {
         id: 'certificate',
         header: <Term term="cert">{t('page.col.certificate')}</Term>,
         cardLabel: t('page.col.certificate'),
@@ -266,7 +276,7 @@ export function DomainsTable({
         cell: (d) => <DomainVisibilityCell domain={d} />,
       },
     ],
-    [t, certByDomain, selected, selectable, headerState],
+    [t, tr, certByDomain, selected, selectable, headerState],
   )
 
   // An all-dash column is noise, so it only shows when some row has a value.

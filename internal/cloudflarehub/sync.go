@@ -140,7 +140,7 @@ type cfTunnel struct {
 
 func fetchTunnels(ctx context.Context, env FetchEnv) (FetchResult, error) {
 	if env.AccountID == "" {
-		return FetchResult{}, errors.New("cloudflare account id is unknown, recheck the token")
+		return FetchResult{}, errors.New(AccountUnknownMessage(nil))
 	}
 	list, err := ListAll[cfTunnel](ctx, env.C, "/accounts/"+url.PathEscape(env.AccountID)+"/cfd_tunnel", url.Values{"is_deleted": {"false"}})
 	if err != nil {

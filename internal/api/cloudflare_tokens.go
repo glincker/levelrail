@@ -55,6 +55,17 @@ func (rt *Router) cloudflareRawToken(w http.ResponseWriter, r *http.Request) (st
 	return tok, true
 }
 
+// cloudflareAccountHint says which permission the stored token lacks to reveal its account.
+func (rt *Router) cloudflareAccountHint(ctx context.Context) string {
+	var chk *cloudflarehub.Check
+	if rt.cloudflareHub != nil {
+		if st, err := rt.cloudflareHub.Status(ctx); err == nil {
+			chk = st.Check
+		}
+	}
+	return cloudflarehub.AccountUnknownMessage(chk)
+}
+
 // cloudflareTokensClient builds the token manager client for the hub token.
 func (rt *Router) cloudflareTokensClient(w http.ResponseWriter, r *http.Request) (*cloudflarehub.Tokens, bool) {
 	tok, ok := rt.cloudflareRawToken(w, r)
@@ -66,7 +77,7 @@ func (rt *Router) cloudflareTokensClient(w http.ResponseWriter, r *http.Request)
 		t.Account = st.Check.TokenType == cloudflarehub.TypeAccount
 	}
 	if t.Account && t.AccountID == "" {
-		writeCloudflareError(w, http.StatusConflict, "account_unknown", "the Cloudflare account id is unknown, recheck the token")
+		writeCloudflareError(w, http.StatusConflict, "account_unknown", rt.cloudflareAccountHint(r.Context()))
 		return nil, false
 	}
 	return t, true
@@ -218,7 +229,7 @@ func (rt *Router) handleMintCloudflareToken(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	if t.AccountID == "" {
-		writeCloudflareError(w, http.StatusConflict, "account_unknown", "the Cloudflare account id is unknown, recheck the token")
+		writeCloudflareError(w, http.StatusConflict, "account_unknown", rt.cloudflareAccountHint(r.Context()))
 		return
 	}
 	if len(zones) > 0 {

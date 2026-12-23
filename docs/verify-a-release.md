@@ -13,7 +13,7 @@ Every release is built by one GitHub Actions workflow, `.github/workflows/releas
 | `checksums.txt` | Lists the SHA-256 of every CLI, agent and control plane binary and the install scripts. Signed with cosign (keyless), bundle published as `checksums.txt.sigstore.json`. | `cosign verify-blob`, then `sha256sum --check` |
 | Release binaries | A GitHub build provenance attestation is created for every file listed in `checksums.txt`. | `gh attestation verify` |
 | Container images `levelrail` and `levelrail-agent` | The manifest list digest is signed with cosign (keyless). | `cosign verify` |
-| `images.json` | A signed index of the agent and build service image ids for the release, built by `scripts/release-images-index`. Signed with cosign (keyless), bundle published as `images.json.sigstore.json`. Offline bundles check pulled images against it. | `cosign verify-blob` |
+| `images.json` | A signed index of the server, agent and build service image ids for the release, built by `scripts/release-images-index`. Signed with cosign (keyless), bundle published as `images.json.sigstore.json`. Offline bundles check pulled images against it, and container upgrades pull the server image by the digest it names. | `cosign verify-blob` |
 | npm packages | Published with npm provenance (`npm publish --provenance`). | `npm audit signatures` |
 | Image SBOM and provenance | BuildKit attaches an SPDX SBOM and SLSA provenance (`mode=max`) to each image. | `docker buildx imagetools inspect` |
 

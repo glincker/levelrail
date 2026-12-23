@@ -153,7 +153,7 @@ func (rt *Router) workersClient(w http.ResponseWriter, r *http.Request, feature 
 	}
 	acct := rt.cloudflareAccountID(r.Context())
 	if acct == "" {
-		writeCloudflareError(w, http.StatusConflict, "account_unknown", "the Cloudflare account id is unknown, recheck the token")
+		writeCloudflareError(w, http.StatusConflict, "account_unknown", rt.cloudflareAccountHint(r.Context()))
 		return nil, false
 	}
 	return &cloudflarehub.WorkersClient{C: rt.workersConsole(tok), AccountID: acct}, true

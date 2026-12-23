@@ -279,6 +279,14 @@ func (rt *Router) handleStartCanary(w http.ResponseWriter, r *http.Request) {
 		rt.releaseImageRepoClaim(r.Context(), canaryName)
 		return
 	}
+	// The canary runs the new image against the app's own data.
+	finishSnapshot, err := rt.BeforeRelease(r.Context(), name, "")
+	if err != nil {
+		rt.releaseImageRepoClaim(r.Context(), canaryName)
+		rt.writeSnapshotError(w, err, name)
+		return
+	}
+	defer finishSnapshot(r.Context(), "")
 	if err := rt.apps.SaveDesiredService(r.Context(), clone); err != nil {
 		rt.releaseImageRepoClaim(r.Context(), canaryName)
 		rt.internalError(w, "api: start canary: save clone", err, slog.String("name", name))
@@ -371,6 +379,7 @@ func (rt *Router) handleSetCanaryWeight(w http.ResponseWriter, r *http.Request) 
 // handleAbortCanary removes the canary clone; all traffic returns to the stable release.
 func (rt *Router) handleAbortCanary(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
+	defer lockCanary(name)()
 	c, ok, err := rt.canaries.GetCanaryRelease(r.Context(), name)
 	if err != nil {
 		rt.internalError(w, "api: abort canary: load", err, slog.String("name", name))
@@ -424,10 +433,14 @@ func (rt *Router) handlePromoteCanary(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if err := rt.promoteCanary(r.Context(), c, "canary promote"); err != nil {
+	if err := rt.promoteCanary(r.Context(), c, "canary promote", false); err != nil {
 		var refused canaryRefusedError
 		if errors.As(err, &refused) {
 			writeError(w, http.StatusConflict, refused.Error())
+			return
+		}
+		if msg, ok := deployRefusal(err); ok {
+			writeError(w, http.StatusConflict, msg)
 			return
 		}
 		writeError(w, http.StatusBadGateway, err.Error())
@@ -441,10 +454,31 @@ type canaryRefusedError string
 
 func (e canaryRefusedError) Error() string { return string(e) }
 
+// errCanaryChanged stops a promotion whose canary was aborted or changed while its snapshot ran.
+const errCanaryChanged = canaryRefusedError("the canary was aborted or changed while it was being promoted, nothing was deployed")
+
+// lockCanary serializes ending a canary: whoever holds it decides between promote, abort and rollback.
+func lockCanary(app string) func() { return lockAppName("canary:" + app) }
+
 // promoteCanary is idempotent: when the stable app already runs the canary
 // image (an earlier attempt deployed but failed to clean up) it only cleans up.
-func (rt *Router) promoteCanary(ctx context.Context, c store.CanaryRelease, reason string) error {
+// auto also stops when an operator moved the stage or weight meanwhile.
+func (rt *Router) promoteCanary(ctx context.Context, c store.CanaryRelease, reason string, auto bool) error {
 	name := c.ServiceName
+	unlock := func() {}
+	defer func() { unlock() }()
+	// Taken only after the slow snapshot, so an abort never waits for a backup.
+	claim := func(ctx context.Context) error {
+		unlock = lockCanary(name)
+		cur, ok, err := rt.canaries.GetCanaryRelease(ctx, name)
+		if err != nil {
+			return fmt.Errorf("recheck canary: %w", err)
+		}
+		if !ok || cur.Image != c.Image || (auto && (cur.StageIndex != c.StageIndex || cur.Weight != c.Weight)) {
+			return errCanaryChanged
+		}
+		return nil
+	}
 	svc, err := rt.apps.GetDesiredService(ctx, name)
 	if err != nil {
 		return fmt.Errorf("load app: %w", err)
@@ -456,9 +490,12 @@ func (rt *Router) promoteCanary(ctx context.Context, c store.CanaryRelease, reas
 		trigger := rt.imageTrigger(ctx, *svc, true, reason)
 		trigger.Source = store.DeployAttemptSourceImage
 		trigger.Ordered, trigger.Sequencer = nil, nil
+		trigger.BeforeSave = claim
 		if _, err := trigger.Deploy(ctx, *svc, c.Image); err != nil {
 			return err
 		}
+	} else if err := claim(ctx); err != nil {
+		return err
 	}
 	rt.recordCanaryOutcome(ctx, c, store.CanaryOutcomePromoted, reason)
 	if err := rt.removeCanary(ctx, name); err != nil {
@@ -536,11 +573,21 @@ func (a canaryActions) AdvanceBlocked(ctx context.Context, rel store.CanaryRelea
 
 // Auto promote shares imageUpdateSkipReason, so protection and freezes block it too.
 func (a canaryActions) Promote(ctx context.Context, rel store.CanaryRelease) error {
-	return a.rt.promoteCanary(ctx, rel, "canary auto promote")
+	err := a.rt.promoteCanary(ctx, rel, "canary auto promote", true)
+	if errors.Is(err, errCanaryChanged) {
+		return nil
+	}
+	return err
 }
 
 func (a canaryActions) Rollback(ctx context.Context, rel store.CanaryRelease, reason string) error {
 	rt := a.rt
+	defer lockCanary(rel.ServiceName)()
+	if cur, ok, err := rt.canaries.GetCanaryRelease(ctx, rel.ServiceName); err != nil {
+		return fmt.Errorf("recheck canary: %w", err)
+	} else if !ok || cur.Image != rel.Image {
+		return nil
+	}
 	rt.recordCanaryOutcome(ctx, rel, store.CanaryOutcomeRolledBack, reason)
 	if err := rt.removeCanary(ctx, rel.ServiceName); err != nil {
 		return err

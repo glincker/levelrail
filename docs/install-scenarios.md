@@ -153,8 +153,8 @@ The size defaults to the RAM size. Change it with `--size-mb N`, the `host.swap_
 Keep builds small. `build.max_parallel` sets how many builds run at once. At 0 (the default) it follows the CPU count: 1 on a 1 or 2 vCPU host, 2 on 4 vCPUs, more on bigger hosts. The BuildKit container also runs with a low CPU weight (`build.buildkitd_cpu_shares`, default 256 against the engine default of 1024), so a build slows down before the control plane does.
 
 ```bash
-levelrail-cli settings set build.max_parallel 1
-levelrail-cli settings set build.buildkitd_cpu_shares 256
+levelrail-cli settings runtime set build.max_parallel 1
+levelrail-cli settings runtime set build.buildkitd_cpu_shares 256
 ```
 
 Use the light profile: `--profile minimal` keeps single node, mesh, plugins and experimental features off. The installer suggests it when RAM is under 2 GB.

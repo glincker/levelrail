@@ -34,6 +34,16 @@ Scale it later with `levelrail-cli apps scale NAME --replicas N`. In an `app.yam
 
 In the dashboard, the **Docker image** card has an image picker that browses the built-in registry, a connected registry credential, or public Docker Hub (`GET /api/v1/dockerhub/search` and `GET /api/v1/dockerhub/repositories/{namespace}/{repo}/tags`). The plain text field always works too.
 
+### Keep your data
+
+A container starts empty on every deploy. Attach a named volume to each path the app writes to.
+
+- **Dashboard:** **Storage**, then **Add storage**, in the image and git forms.
+- **CLI:** `levelrail-cli apps create --name NAME --image IMAGE --port PORT --volume /data` (or `--volume NAME:/data`), later `levelrail-cli apps volumes attach`.
+- **app.yaml:** `volumes: [{name: data, path: /data}]`
+
+If an image already on the server declares a `VOLUME` with nothing attached, **Check before creating** and `levelrail-cli apps preflight NAME` warn about it.
+
 ### From a git repository
 
 <img src="/assets/screenshots/app-source-light.png" alt="Levelrail Git source settings: provider tabs, build pack, and deploy trigger" className="block dark:hidden" />

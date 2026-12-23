@@ -20,5 +20,6 @@
   "resetConfirm": {
     "title": "Redefinir a marca?",
     "description": "Todos os nomes, cores, logotipos e links personalizados são removidos."
-  }
+  },
+  "pickColor": "Escolher: {{field}}"
 }

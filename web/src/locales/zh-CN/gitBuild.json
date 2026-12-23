@@ -103,6 +103,7 @@
     "deploys": "打开部署历史",
     "source": "检查来源设置",
     "freeSpace": "释放磁盘空间",
+    "snapshotSettings": "打开快照设置",
     "retry": "重试部署"
   },
   "fromCache": {

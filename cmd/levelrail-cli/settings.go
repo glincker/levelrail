@@ -79,8 +79,9 @@ func settingsUsage(prog string) string {
   %[1]s settings dashboard-url get [flags]                show the public URL operators use to reach the dashboard
   %[1]s settings dashboard-url set --url URL [flags]      set it (https refuses plain-HTTP sign-in afterwards)
   %[1]s settings ai-assistant get [flags]                 show the current BYOK AI assistant settings
-  %[1]s settings ai-assistant set --model NAME --api-key KEY [flags]   configure the BYOK AI assistant
-  %[1]s settings ai-assistant clear [flags]               disable the AI assistant and forget the stored key
+  %[1]s settings ai-assistant providers list|set|test|remove|models [flags]   manage provider keys
+  %[1]s settings ai-assistant use <provider> <model> [flags]   pick the model the assistant uses
+  %[1]s settings ai-assistant fallback set [provider:model ...] [flags]   models tried when the first fails
   %[1]s settings updates get [flags]                      show the current release channel and auto-update-check setting
   %[1]s settings updates set --channel CHANNEL [--auto-update] [flags]   configure the release channel and auto-update checking
   %[1]s settings supply-chain get|set [flags]             instance-wide image scanning policy apps inherit

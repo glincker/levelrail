@@ -8,7 +8,7 @@ import type { DoctorGroup } from '../../lib/doctorModel'
 
 /** Above this many rows a group scrolls inside a virtualized window. */
 export const DOCTOR_VIRTUALIZE_AFTER = 50
-const ROW_ESTIMATE_PX = 72
+const ROW_ESTIMATE_PX = 56
 
 function VirtualRows({
   group,
@@ -78,7 +78,7 @@ export function DoctorGroupCard({
       id={group.id}
       icon={<ActivityGlassIcon className="size-5" />}
       title={title}
-      description={t(`doctorPage.groups.${group.id}.description`)}
+      info={t(`doctorPage.groups.${group.id}.description`)}
       summary={summary}
       attention={failing ? { label: summary } : undefined}
       keywords={t('systemPage.sections.keywords.group', {

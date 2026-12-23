@@ -37,6 +37,7 @@ import { DnsProviderBadge } from './DnsProviderBadge'
 import { ProxyManagedCertNote } from './ProxyManagedCertNote'
 import { DomainReadinessSteps } from './domains/DomainReadinessSteps'
 import { useDomainCheckState } from './domains/useDomainCheckState'
+import { DomainProblemCard } from './domains/DomainProblemCard'
 import { dnsRecordOptions, type DnsRecordType } from '../lib/dnsRecordOptions'
 import { TruncatedText } from '@/components/ui/TruncatedText'
 
@@ -533,15 +534,17 @@ export function DomainCheckPanel({
 export function DomainDnsCheck({
   appName,
   domain,
+  onUseDomain,
 }: {
   appName: string
   domain: string
+  onUseDomain?: (next: string) => void
 }) {
   const { data, isFetching, onRefetch, proxyRow } = useDomainCheckState(
     appName,
     domain,
   )
-  return (
+  const panel = (
     <DomainCheckPanel
       proxyRow={proxyRow}
       domain={domain}
@@ -549,5 +552,20 @@ export function DomainDnsCheck({
       isFetching={isFetching}
       onRefetch={onRefetch}
     />
+  )
+  const broken =
+    data?.status === 'not_resolving' || data?.status === 'resolves_elsewhere'
+  if (!broken || data.tls_owner === 'proxy') return panel
+  return (
+    <DomainProblemCard
+      appName={appName}
+      domain={domain}
+      data={data}
+      isFetching={isFetching}
+      onRefetch={onRefetch}
+      onUseDomain={onUseDomain}
+    >
+      {panel}
+    </DomainProblemCard>
   )
 }

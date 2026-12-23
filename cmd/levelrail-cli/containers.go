@@ -116,11 +116,9 @@ func runContainersRemove(prog string, args []string, stdout, stderr io.Writer, l
 }
 
 func runContainersClaim(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
-	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "containers claim", "print the created app as JSON to stdout and nothing else", stderr)
-	var asName string
-	fs.StringVar(&asName, "as", "", "app name to create (default: derived from the container's own name)")
+	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "containers claim", "print the claim result as JSON to stdout and nothing else", stderr)
 	fs.Usage = func() {
-		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s containers claim <name> [--as app-name] [flags]\n\nAdopts an orphaned (not Levelrail-managed) container into a new\nLevelrail app, built from the container's own image. Does not adopt\nthe container's live state: the new app starts its own container.\n\nFlags:\n", prog)
+		_, _ = fmt.Fprintf(stderr, "Usage:\n  %s containers claim <name> [flags]\n\nShows the running container and its data here as an external app.\nNothing is created, copied or restarted.\n\nFlags:\n", prog)
 		fs.PrintDefaults()
 	}
 
@@ -129,13 +127,14 @@ func runContainersClaim(prog string, args []string, stdout, stderr io.Writer, lo
 		return exitCode
 	}
 
-	app, err := client.ClaimOrphanedContainer(context.Background(), name, claimOrphanedContainerRequest{Name: asName})
+	res, err := client.ClaimOrphanedContainer(context.Background(), name)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("claim container %q: %w", name, err))
 	}
-
-	return writeScheduledTaskResult(stdout, stderr, of, app, func() {
-		_, _ = fmt.Fprintf(stdout, "container %q claimed as app %q\n", name, app.Name)
+	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		for _, r := range res.Plan.Records {
+			_, _ = fmt.Fprintf(stdout, "%s is now an external app. Nothing was copied or restarted.\n", r.Name)
+		}
 	})
 }
 
@@ -168,7 +167,7 @@ func containersUsage(prog string) string {
   %[1]s containers [list] [flags]                       list every container on this node, managed or not
   %[1]s containers stop <name> [flags]                   stop an orphaned container
   %[1]s containers remove <name> [flags]                 remove an orphaned container
-  %[1]s containers claim <name> [--as app-name] [flags]  adopt an orphaned container into a new app
+  %[1]s containers claim <name> [flags]                  keep the container as it is, as an external app
   %[1]s containers orphans [flags]                       leftover containers and volumes, with grace status
   %[1]s containers reap [--dry-run] [flags]              remove due leftovers now (the reaper also runs on a schedule)
 

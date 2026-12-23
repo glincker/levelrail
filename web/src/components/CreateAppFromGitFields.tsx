@@ -3,7 +3,7 @@
 import { absoluteUrl } from '@/lib/utils'
 import { useEffect, useRef, useState, useId } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { ModalFooter } from '@/components/ui/modal-shell'
@@ -47,6 +47,8 @@ import {
 } from './GitRepoSourcePicker'
 import { CreateAppFromGitNetworkFields } from './CreateAppFromGitNetworkFields'
 import { CreateHttpsOption } from './CreateHttpsOption'
+import { CreateAppStorageFields } from './CreateAppStorageFields'
+import { volumesPayload } from '../lib/createAppVolumes'
 import { useRequestHttps } from '../hooks/useRequestHttps'
 import { GitSourceWebhookBanner } from './GitSourceWebhookBanner'
 import { GitRepoEnvFields } from './GitRepoEnvFields'
@@ -348,6 +350,7 @@ export function CreateAppFromGitFields({
         image: `${values.name.trim()}:${PENDING_BUILD_TAG}`,
         port: values.port,
         domains: values.domain.trim() ? [values.domain.trim()] : undefined,
+        volumes: volumesPayload(values.volumes),
         health: healthCheckFrom(
           values.healthCheckEnabled,
           values.healthCheckPath,
@@ -501,6 +504,19 @@ export function CreateAppFromGitFields({
             disabled={locked}
           />
         }
+      />
+
+      {/* Volumes ride the create call, so they lock with the record. */}
+      <Controller
+        control={control}
+        name="volumes"
+        render={({ field }) => (
+          <CreateAppStorageFields
+            value={field.value ?? []}
+            onChange={field.onChange}
+            disabled={locked}
+          />
+        )}
       />
 
       {/* The target is immutable once the app record exists. */}

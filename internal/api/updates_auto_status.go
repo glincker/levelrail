@@ -48,6 +48,9 @@ func (rt *Router) upgradeAutoStatusFor(ctx context.Context, row store.UpgradePol
 		out.CanApply, out.Reason = false, "self-upgrade is not configured on this control plane"
 	} else {
 		out.CanApply, out.Reason = rt.selfUpgrade.canLaunch()
+		if hold := rt.selfUpgrade.autoHold(); out.CanApply && hold != "" {
+			out.CanApply, out.Reason = false, hold
+		}
 	}
 	if s := rt.UpgradeScheduler(); s != nil {
 		cs := s.CheckStatus()

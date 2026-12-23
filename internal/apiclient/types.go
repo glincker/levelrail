@@ -3,6 +3,7 @@ package apiclient
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/glincker/levelrail/internal/iac"
@@ -5441,6 +5442,7 @@ type StaticSiteResource struct {
 type apiErrorBody struct {
 	Error     string          `json:"error"`
 	Code      string          `json:"code,omitempty"`
+	Message   string          `json:"message,omitempty"`
 	RequestID string          `json:"request_id,omitempty"`
 	Fix       json.RawMessage `json:"fix,omitempty"`
 	// MissingVariables lists unset required compose variables (names and messages only).
@@ -5449,6 +5451,11 @@ type apiErrorBody struct {
 	Issues []iac.Issue `json:"issues,omitempty"`
 	// Tags is what a partly applied tag change left on the resource.
 	Tags []string `json:"tags,omitempty"`
+}
+
+// codeInError marks the {error: code, message: text} shape, where message is the sentence to show.
+func (b apiErrorBody) codeInError() bool {
+	return b.Message != "" && b.Error != "" && !strings.ContainsAny(b.Error, " :")
 }
 
 // MissingVariable is one required compose variable with no value.
