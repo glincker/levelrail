@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glincker/levelrail/internal/domainreach"
 	"github.com/glincker/levelrail/internal/store"
 )
 
@@ -624,8 +625,8 @@ func TestHandleListDomains(t *testing.T) {
 		t.Fatalf("decode: %v", err)
 	}
 	want := []domainResource{
-		{Domain: "web.example.com", ServiceName: "web", TLSOwner: "internal", ReachableReason: reachableReasonStopped, Kind: domainKindApp, Source: sourceLevelrail},
-		{Domain: "www.example.com", ServiceName: "web", TLSOwner: "internal", ReachableReason: reachableReasonStopped, Kind: domainKindApp, Source: sourceLevelrail},
+		{Domain: "web.example.com", ServiceName: "web", TLSOwner: "internal", ReachMode: string(domainreach.Undetermined), ReachSource: domainreach.SourceDetected, ReachReason: domainreach.ReasonNoEvidence, ReachableReason: reachableReasonStopped, Kind: domainKindApp, Source: sourceLevelrail},
+		{Domain: "www.example.com", ServiceName: "web", TLSOwner: "internal", ReachMode: string(domainreach.Undetermined), ReachSource: domainreach.SourceDetected, ReachReason: domainreach.ReasonNoEvidence, ReachableReason: reachableReasonStopped, Kind: domainKindApp, Source: sourceLevelrail},
 	}
 	if len(got) != len(want) {
 		t.Fatalf("GET /domains = %+v, want %+v", got, want)
@@ -681,10 +682,10 @@ func TestHandleListDomains_StatusFlags(t *testing.T) {
 		"configured.example.com": {
 			Domain: "configured.example.com", ServiceName: "web",
 			WAFEnabled: true, HasRedirect: true, MaintenanceEnabled: true, HasBasicAuth: true,
-			TLSOwner: "internal", ReachableReason: reachableReasonStopped, Kind: domainKindApp, Source: sourceLevelrail,
+			TLSOwner: "internal", ReachMode: string(domainreach.Undetermined), ReachSource: domainreach.SourceDetected, ReachReason: domainreach.ReasonNoEvidence, ReachableReason: reachableReasonStopped, Kind: domainKindApp, Source: sourceLevelrail,
 		},
 		"plain.example.com": {
-			Domain: "plain.example.com", ServiceName: "web", TLSOwner: "internal", ReachableReason: reachableReasonStopped, Kind: domainKindApp, Source: sourceLevelrail,
+			Domain: "plain.example.com", ServiceName: "web", TLSOwner: "internal", ReachMode: string(domainreach.Undetermined), ReachSource: domainreach.SourceDetected, ReachReason: domainreach.ReasonNoEvidence, ReachableReason: reachableReasonStopped, Kind: domainKindApp, Source: sourceLevelrail,
 		},
 	}
 	if len(got) != len(want) {

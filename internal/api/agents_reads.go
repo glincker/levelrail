@@ -68,6 +68,8 @@ var agentRefusedReads = routeSet(
 	"GET /api/v1/incidents/{id}",
 	"GET /api/v1/incidents/{id}/postmortem",
 	"GET /api/v1/incidents/{id}/timeline",
+	// The forwarding rows name the server's private network address.
+	"GET /api/v1/ingress/forwarding",
 	"GET /api/v1/jobs/runs/{id}",
 	"GET /api/v1/log-archive/objects",
 	"GET /api/v1/log-archive/objects/download",

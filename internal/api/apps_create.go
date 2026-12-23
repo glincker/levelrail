@@ -276,7 +276,13 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	if err := rt.apps.SaveDesiredService(r.Context(), desired); err != nil {
+	// Insert-only: a create must never overwrite an app that took the name meanwhile.
+	if err := insertedSaver(rt.apps, false, noInsertSupport)(r.Context(), desired); err != nil {
+		if errors.Is(err, store.ErrServiceExists) {
+			// The image repo claim now belongs to the other app, so it is not released here.
+			rt.writeNameTaken(r.Context(), w, req.Name, "an app with this name already exists")
+			return
+		}
 		rt.releaseImageRepoClaim(r.Context(), req.Name)
 		var domainTaken *store.ErrDomainTaken
 		if errors.As(err, &domainTaken) {
@@ -461,6 +467,6 @@ func (rt *Router) authorizeSpecRegistryCredentials(w http.ResponseWriter, r *htt
 	return true
 }
 
-func noStoppedInsert(context.Context, store.DesiredService) error {
-	return errors.New("this store cannot create an app in the stopped state")
+func noInsertSupport(context.Context, store.DesiredService) error {
+	return errors.New("this store cannot create an app without risking an overwrite")
 }

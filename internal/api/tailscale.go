@@ -606,7 +606,11 @@ func (rt *Router) tailscalePublicAllowed(w http.ResponseWriter, r *http.Request,
 
 // handleTailscaleUnserve stops serving one app (?app=), or the dashboard without it.
 func (rt *Router) handleTailscaleUnserve(w http.ResponseWriter, r *http.Request) {
-	if err := rt.tailscale.DeleteTailscaleServe(r.Context(), r.URL.Query().Get("app")); err != nil {
+	app := r.URL.Query().Get("app")
+	if !rt.authorizeRefs(w, r, AbilityRoot, notFoundAs(http.StatusNotFound, "app not found"), appRef(app)) {
+		return
+	}
+	if err := rt.tailscale.DeleteTailscaleServe(r.Context(), app); err != nil {
 		rt.internalError(w, "api: delete tailscale serve failed", err)
 		return
 	}
