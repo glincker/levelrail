@@ -53,6 +53,8 @@ type loadBalancerResource struct {
 	Config     *loadbalancer.Config `json:"config,omitempty"`
 	Algorithms []string             `json:"algorithms"`
 	Formats    []string             `json:"export_formats"`
+	// Probe is set only when GET asks with ?probe=true.
+	Probe *upstreamProbe `json:"upstream_probe,omitempty"`
 }
 
 func lbResource(app string, cfg *loadbalancer.Config) loadBalancerResource {
@@ -125,14 +127,19 @@ func (rt *Router) handleGetLoadBalancer(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	name := r.PathValue("name")
-	if _, ok := rt.requireLBApp(w, r, name); !ok {
+	svc, ok := rt.requireLBApp(w, r, name)
+	if !ok {
 		return
 	}
 	cfg, ok := rt.loadLB(w, r, name)
 	if !ok {
 		return
 	}
-	writeJSON(w, http.StatusOK, lbResource(name, cfg))
+	res := lbResource(name, cfg)
+	if r.URL.Query().Get("probe") == "true" {
+		res.Probe = rt.probeAppUpstream(r.Context(), svc)
+	}
+	writeJSON(w, http.StatusOK, res)
 }
 
 // handleSetLoadBalancer handles PUT /api/v1/apps/{name}/loadbalancer.

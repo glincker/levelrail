@@ -692,7 +692,7 @@
       "env": "Vindo da configuração",
       "none": "Desconhecido"
     },
-    "nat": "Este endereço não está em nenhuma interface de rede aqui, então o servidor fica atrás de NAT ou de um mapeamento de endereço da nuvem. Encaminhe as portas 80 e 443 para ele.",
+    "nat": "Este endereço não está em nenhuma interface de rede daqui, então o servidor está atrás de NAT ou de um mapeamento de endereço na nuvem. Encaminhe as portas públicas 80 e 443 para as portas que este servidor usa no tráfego dos apps (em uma instalação em NAS: 80 para 18080 e 443 para 18443). Domínios servidos por um túnel não precisam de encaminhamento.",
     "upstream": "Um proxy na frente encerra o TLS. Aponte o DNS para esse proxy, e não para este servidor.",
     "noneDetected": "Nenhum endereço público foi detectado. Defina-o abaixo para que as verificações e os registros de DNS fiquem corretos.",
     "override": "Definir o endereço manualmente",

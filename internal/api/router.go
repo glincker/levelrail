@@ -982,6 +982,7 @@ type Router struct {
 	doctorDiskWarningBytes       int64                            // 0 means "use defaultDoctorDiskWarningBytes", set via WithDoctorDiskWarningBytes
 	ingressPortOwner             IngressPortOwner                 // nil is valid: GET /system/doctor's port checks can't tell this control plane's own ingress apart from another process, same "can't check further, don't guess" shape as dbPinger above
 	doctorHTTPPort               int                              // 0 means "use defaultDoctorHTTPPort (80)", set via WithDoctorIngressPorts
+	ingressHTTPSListenAddr       string                           // set via WithIngressListenAddr
 	ingressBoundPorts            func() (httpPort, httpsPort int) // live bound ports, set via WithIngressBoundPorts
 	certCacheReset               func(ctx context.Context) error  // set via WithCertCacheReset
 	certReset                    certResetGate

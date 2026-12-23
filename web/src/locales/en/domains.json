@@ -692,7 +692,7 @@
       "env": "From configuration",
       "none": "Unknown"
     },
-    "nat": "This address is not on any network interface here, so the server sits behind NAT or a cloud address mapping. Forward ports 80 and 443 to it.",
+    "nat": "This address is not on any network interface here, so the server sits behind NAT or a cloud address mapping. Forward public ports 80 and 443 to the ports this server uses for app traffic (on a NAS install: 80 to 18080 and 443 to 18443). Domains served through a tunnel need no forwarding.",
     "upstream": "A proxy in front terminates TLS. Point DNS at that proxy, not at this server.",
     "noneDetected": "No public address was detected. Set it below so DNS checks and records are right.",
     "override": "Set the address manually",

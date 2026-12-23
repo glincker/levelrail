@@ -49,10 +49,13 @@ func TestDNS01SingleHosts(t *testing.T) {
 			t.Fatalf("want DNS-01 policy for single host: %s", out)
 		}
 	})
-	t.Run("on without credentials fails closed", func(t *testing.T) {
-		_, err := dns01SingleJSON(t, dns01SingleOpts(true, false, single))
-		if err == nil || !strings.Contains(err.Error(), "no DNS provider") {
-			t.Fatalf("want missing provider error, got %v", err)
+	t.Run("on without credentials skips DNS-01 and still builds", func(t *testing.T) {
+		out, err := dns01SingleJSON(t, dns01SingleOpts(true, false, single, wild))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(out, `"dns":`) || !strings.Contains(out, "app.example.com") {
+			t.Fatalf("want non DNS-01 policies for every host: %s", out)
 		}
 	})
 	t.Run("off wildcard path unchanged", func(t *testing.T) {

@@ -401,6 +401,7 @@ Endpoints for:
 | PUT | /api/v1/settings/object-storage | AbilityWriteSensitive | handleUpdateObjectStorageSettings |
 | GET | /api/v1/auth/recovery-status | Public | handleAccountRecoveryStatus |
 | POST | /api/v1/auth/recovery-status/test-email | AbilityRoot | handleAccountRecoveryTestEmail |
+| POST | /api/v1/settings/dashboard-tunnel | AbilityRoot | handleDashboardTunnel |
 | GET | /api/v1/auth/2fa | Session |  |
 | POST | /api/v1/auth/2fa/setup | Session |  |
 | POST | /api/v1/auth/2fa/confirm | Session |  |
@@ -1689,6 +1690,8 @@ Endpoints for:
 | GET | /api/v1/settings/ingress/lan | AbilityRead | handleGetLANDomain |
 | POST | /api/v1/settings/ingress/lan/setup | AbilityRoot | handleSetupLANDomain |
 | DELETE | /api/v1/settings/ingress/lan | AbilityRoot | handleDisableLANDomain |
+| POST | /api/v1/settings/cloudflare-tunnel/check | AbilityRoot | handleCheckCloudflareTunnelHostname |
+| GET | /api/v1/settings/cloudflare-tunnel/routes | AbilityRoot | handleCloudflareTunnelRoutes |
 
 </Accordion>
 
@@ -1805,6 +1808,9 @@ Endpoints for:
 | POST | /api/v1/domains/attach | AbilityWrite | handleAttachDomain |
 | POST | /api/v1/domains/detach | AbilityWrite | handleDetachDomain |
 | GET | /api/v1/domains/{hostname} | AbilityRead | handleGetDomainDetail |
+| POST | /api/v1/domains/publish | AbilityWrite | handlePublishThroughTunnel |
+| POST | /api/v1/domains/unpublish | AbilityWrite | handleUnpublishFromTunnel |
+| GET | /api/v1/domains/published | AbilityWrite | handleListPublished |
 
 ## Built-in Container Registry
 

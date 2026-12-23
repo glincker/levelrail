@@ -68,7 +68,15 @@ export interface LoadBalancerConfig {
   upstream_tls?: UpstreamTlsConfig
 }
 
+export interface UpstreamProbe {
+  checked: boolean
+  speaks_https: boolean
+  cert_trusted: boolean
+  server_name?: string
+}
+
 export interface LoadBalancerResource {
+  upstream_probe?: UpstreamProbe
   app_name: string
   configured: boolean
   config?: LoadBalancerConfig
@@ -150,6 +158,20 @@ async function requestJson<T>(
   return (await res.json()) as T
 }
 
+export function useUpstreamProbe(appName: string) {
+  return useQuery({
+    queryKey: [...appLoadBalancerKeys.detail(appName), 'probe'] as const,
+    queryFn: () =>
+      requestJson<LoadBalancerResource>(
+        lbPath(appName, '?probe=true'),
+        undefined,
+        'probe app protocol',
+      ),
+    meta: { errorToast: false },
+    retry: false,
+  })
+}
+
 export function appLoadBalancerQueryOptions(appName: string) {
   return queryOptions({
     queryKey: appLoadBalancerKeys.detail(appName),
@@ -199,6 +221,9 @@ export function useSetAppLoadBalancer(appName: string) {
       queryClient.setQueryData(appLoadBalancerKeys.detail(appName), updated)
       void queryClient.invalidateQueries({
         queryKey: appLoadBalancerKeys.status(appName),
+      })
+      void queryClient.invalidateQueries({
+        queryKey: [...appLoadBalancerKeys.detail(appName), 'probe'],
       })
     },
   })

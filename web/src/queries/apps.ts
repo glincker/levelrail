@@ -3,6 +3,7 @@
 // action can target the right keys precisely. Every route that needs app
 // data imports these instead of writing its own fetch call or query key.
 
+import type { PublishedPort } from '../types/publishedPort'
 import { toast } from '@/components/ui/toast'
 import { inlineErrorMeta, type InlineErrorOptions } from '@/lib/inlineError'
 import { useTranslation } from 'react-i18next'
@@ -227,6 +228,8 @@ export interface CreateAppRequest {
   name: string
   image: string
   port: number
+  host_port?: number
+  published_ports?: PublishedPort[]
   strategy?: DeployStrategy
   replicas?: number
   project_id?: string

@@ -16,10 +16,12 @@ import {
 } from '../queries/passkeys'
 import { loginOptionsQueryOptions } from '../queries/signIn'
 import { classifyPasskeyError } from '@/lib/passkeyErrors'
+import { passkeyBlock } from '@/lib/passkeyHost'
 import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { SecurityRow } from './account/AccountCardStates'
 import { AddPasskeyDialog } from './passkeys/AddPasskeyDialog'
+import { PasskeyBlockedNotice } from './passkeys/PasskeyBlockedNotice'
 import { PasskeyRow } from './passkeys/PasskeyRow'
 
 export function PasskeysRow({ id }: { id: string }) {
@@ -34,8 +36,13 @@ export function PasskeysRow({ id }: { id: string }) {
   const [addOpen, setAddOpen] = useState(false)
   const test = useTestPasskey()
   const options = useQuery(loginOptionsQueryOptions())
-  const notSetUp = options.data?.passkeys === false
+  const blocked = passkeyBlock(
+    options.data,
+    window.location.hostname,
+    window.isSecureContext,
+  )
   const supported = isPasskeySupported()
+  const usable = supported && !blocked
   const count = passkeys.length
 
   return (
@@ -52,10 +59,10 @@ export function PasskeysRow({ id }: { id: string }) {
         on: count > 0,
       }}
       hint={
-        !supported
-          ? t('errors.unsupported')
-          : notSetUp
-            ? t('errors.unavailable')
+        blocked
+          ? undefined
+          : !supported
+            ? t('errors.unsupported')
             : count > 0
               ? t('card.statusEnabled', { count })
               : undefined
@@ -78,7 +85,7 @@ export function PasskeysRow({ id }: { id: string }) {
             size="sm"
             variant="outline"
             aria-label={t('card.add')}
-            disabled={!supported}
+            disabled={!usable}
             onClick={() => setAddOpen(true)}
           >
             {ts('accountPage.signIn.add')}
@@ -86,6 +93,12 @@ export function PasskeysRow({ id }: { id: string }) {
         )
       }
     >
+      {blocked ? (
+        <PasskeyBlockedNotice
+          reason={blocked}
+          rpId={options.data?.passkey_rp_id}
+        />
+      ) : null}
       {count > 0 && expanded ? (
         <div id={panelId} className="space-y-3 sm:pl-12">
           <ul className="divide-y divide-border">
@@ -127,7 +140,7 @@ export function PasskeysRow({ id }: { id: string }) {
             <Button
               type="button"
               variant="outline"
-              disabled={!supported}
+              disabled={!usable}
               onClick={() => {
                 setAddOpen(true)
               }}
@@ -138,7 +151,7 @@ export function PasskeysRow({ id }: { id: string }) {
             <Button
               type="button"
               variant="ghost"
-              disabled={!supported || test.isPending}
+              disabled={!usable || test.isPending}
               onClick={() => {
                 test.reset()
                 test.mutate()

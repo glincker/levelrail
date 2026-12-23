@@ -692,7 +692,7 @@
       "env": "Depuis la configuration",
       "none": "Inconnue"
     },
-    "nat": "Cette adresse n'est sur aucune interface réseau ici, le serveur se trouve donc derrière un NAT ou une correspondance d'adresse cloud. Redirigez les ports 80 et 443 vers elle.",
+    "nat": "Cette adresse n'est sur aucune interface réseau de ce serveur, il est donc derrière un NAT ou une correspondance d'adresse cloud. Redirigez les ports publics 80 et 443 vers les ports que ce serveur utilise pour le trafic des applications (sur une installation NAS : 80 vers 18080 et 443 vers 18443). Les domaines servis par un tunnel ne nécessitent aucune redirection.",
     "upstream": "Un proxy placé devant termine le TLS. Pointez le DNS vers ce proxy, et non vers ce serveur.",
     "noneDetected": "Aucune adresse publique n'a été détectée. Définissez-la ci-dessous pour que les vérifications et les enregistrements DNS soient corrects.",
     "override": "Définir l'adresse manuellement",

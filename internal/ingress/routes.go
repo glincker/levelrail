@@ -381,6 +381,9 @@ type RoutesOptions struct {
 	// redirect every routed host to https. Off keeps the port unbound
 	// outside ACME challenges (non-root dev runs cannot bind port 80).
 	HTTPRedirect bool
+	// PublicHTTPSPort is the port redirects send visitors to; 0 means 443,
+	// which a router or NAS may forward to ListenAddr's port.
+	PublicHTTPSPort int
 	// FallbackCertLifetime is how long the internal fallback certificate
 	// served while public ACME issuance fails lives, so the public CA is
 	// retried on that cadence. Empty keeps Caddy's default (12h).
@@ -467,7 +470,7 @@ type RoutesOptions struct {
 	DNSProvider DNS01Provider
 	// DNS01AllHosts makes DNS-01 the challenge for every host, not only
 	// wildcards, so servers behind CGNAT or a closed port 80 can still
-	// issue. It needs DNSProvider; without one the build fails closed.
+	// issue. Ignored without a DNSProvider, so routing never depends on it.
 	DNS01AllHosts bool
 	// DNS01Hosts are single hosts that use DNS-01 while every other host
 	// keeps its own challenge. Ignored when no DNSProvider is set.
@@ -786,7 +789,7 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 	}
 	if opts.Inherited.Active() {
 		if opts.Inherited.HTTP != 0 {
-			cfg.Apps.HTTP.Servers[opts.ServerName+"-http"] = opts.Inherited.redirectServer(opts.HTTPRedirect, tlsHosts, opts.Hardening)
+			cfg.Apps.HTTP.Servers[opts.ServerName+"-http"] = opts.Inherited.redirectServer(opts.HTTPRedirect, tlsHosts, opts.PublicHTTPSPort, opts.Hardening)
 		}
 		cfg.ownedPorts = []int{opts.Inherited.HTTPSPort, opts.Inherited.HTTPPort}
 	}
@@ -821,7 +824,7 @@ func BuildRoutesConfig(opts RoutesOptions) (*Config, error) {
 			if port == 0 {
 				port = 80
 			}
-			cfg.Apps.HTTP.Servers[opts.ServerName+"-http"] = certRedirectServer(":"+strconv.Itoa(port), &AutoHTTPSConfig{DisableRedir: true}, true, tlsHosts, listenPort(opts.ListenAddr), opts.Hardening)
+			cfg.Apps.HTTP.Servers[opts.ServerName+"-http"] = certRedirectServer(":"+strconv.Itoa(port), &AutoHTTPSConfig{DisableRedir: true}, true, tlsHosts, opts.PublicHTTPSPort, opts.Hardening)
 		}
 		if opts.Hardening != nil {
 			server.TLSConnectionPolicies = opts.Hardening.tlsPolicies()

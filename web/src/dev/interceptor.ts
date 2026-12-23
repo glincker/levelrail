@@ -220,6 +220,16 @@ export function answerGet(data: ScenarioData, url: URL): Response | null {
   if (path === '/api/v1/certificates') return json([])
   if (path === '/api/v1/settings/ingress')
     return json({ acme_enabled: false, hsts_enabled: false })
+  if (path === '/api/v1/settings/cloudflare-tunnel')
+    return json({ enabled: false, has_token: false, status: 'disconnected' })
+  const appLb = /^\/api\/v1\/apps\/([^/]+)\/loadbalancer$/.exec(path)
+  if (appLb)
+    return json({
+      app_name: decodeURIComponent(appLb[1] ?? ''),
+      configured: false,
+      algorithms: [],
+      export_formats: [],
+    })
   if (path === '/api/v1/settings/dashboard-url')
     return json({ dashboard_url: '' })
   const appDeploys = /^\/api\/v1\/apps\/([^/]+)\/deploys$/.exec(path)

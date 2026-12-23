@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 
 	"github.com/glincker/levelrail/internal/apiclient"
@@ -89,7 +90,7 @@ func runDomainsProviderVerb(verb, prog string, args []string, stdout, stderr io.
 			return reportError(stdout, stderr, jsonOut, fmt.Errorf("test DNS provider: %w", err))
 		}
 		code := exitOK
-		if res.Status != "ok" {
+		if res.Status != "ok" && res.Status != "proxied" {
 			code = exitCheckFailed
 		}
 		if rc := writeScheduledTaskResult(stdout, stderr, of, res, func() { printDNSProviderTest(stdout, res) }); rc != exitOK {
@@ -140,6 +141,13 @@ func printDNSProviderTest(out io.Writer, r apiclient.DNSProviderTestResult) {
 			_, _ = fmt.Fprintf(out, "fix: switch provider with 'domains provider set %s'\n", f.Provider)
 		} else {
 			_, _ = fmt.Fprintln(out, "fix: use your own domain with 'domains provider set custom --base-domain <domain>'")
+		}
+	}
+	if t := r.Tunnel; t != nil {
+		_, _ = fmt.Fprintf(out, "tunnel route:\n  public hostname:    %s\n  service URL:        %s\n  HTTP Host Header:   %s\n  Origin Server Name: %s\n",
+			t.PublicHostname, t.Service, t.HTTPHostHeader, t.OriginServerName)
+		if slices.Contains(t.Warnings, "wildcard_depth") {
+			_, _ = fmt.Fprintln(out, "warning: a two-level wildcard is not covered by the free Cloudflare certificate, it needs a paid certificate")
 		}
 	}
 	if r.DigCommand != "" {

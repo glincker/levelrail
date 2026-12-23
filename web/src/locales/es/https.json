@@ -70,7 +70,8 @@
       "ok": "Apunta a este servidor",
       "wrong_ip": "Apunta a otra dirección",
       "not_resolving": "No se resuelve",
-      "unavailable": "No se puede probar"
+      "unavailable": "No se puede probar",
+      "proxied": "A través de Cloudflare (esperado)"
     },
     "fixHeading": "Solución:",
     "fixSwitch": "Cambiar a {{provider}}",
@@ -80,7 +81,16 @@
     "confirmBody": "Esta aplicación actualmente es accesible en {{host}}.",
     "confirmOldStops": "El nombre de host anterior deja de funcionar en cuanto se enruta el nuevo.",
     "confirmNoDowntime": "La ruta se actualiza en el lugar sin interrupción. Los marcadores y webhooks que usen el nombre de host anterior deben actualizarse.",
-    "confirmAction": "Cambiar nombre de host"
+    "confirmAction": "Cambiar nombre de host",
+    "tunnel": {
+      "enabled": "Hay un túnel de Cloudflare activo. Usa estos valores para el nombre de host público:",
+      "disabled": "Si enrutas este nombre por un túnel de Cloudflare, usa estos valores:",
+      "publicHostname": "Nombre de host público",
+      "service": "URL del servicio",
+      "hostHeader": "HTTP Host Header",
+      "originServerName": "Origin Server Name",
+      "wildcardDepth": "El certificado gratuito de Cloudflare no cubre un comodín de dos niveles. Necesita un certificado de pago."
+    }
   },
   "domain": {
     "automatic": "Automático"
@@ -93,7 +103,8 @@
     "portMapping": "{{host}} → {{container}}"
   },
   "wizard": {
-    "ownDomainTitle": "O usa tu propio dominio"
+    "ownDomainTitle": "O usa tu propio dominio",
+    "sslipReady": "HTTPS está listo en el nombre de host gratuito. Puedes continuar, o configurar también tu propio dominio."
   },
   "certBadge": {
     "type": {
@@ -129,7 +140,11 @@
     "ocspRevokedHint": "The CA reports this certificate revoked. Request a new certificate.",
     "ocspStaleHint": "A stored OCSP staple exists but its next update has passed. Caddy should refresh it.",
     "ocspUnknownHint": "The CA's OCSP response could not be read or does not know this certificate.",
-    "ocspNoStapleHint": "This certificate names an OCSP responder but no staple is stored yet."
+    "ocspNoStapleHint": "This certificate names an OCSP responder but no staple is stored yet.",
+    "internalRenews": "Se renueva automáticamente",
+    "acmeBadge": "Let's Encrypt",
+    "proxyRenews": "Lo administra tu proxy, se renueva automáticamente.",
+    "proxyUnknown": "Lo administra tu proxy. Aún no se ha visto: verifica la ruta en la página del proxy."
   },
   "domainCert": {
     "action": "Obtener un certificado real",
@@ -486,5 +501,16 @@
     "help": "Lo pide a Let’s Encrypt cuando la app ya existe. El DNS debe apuntar aquí. Activa los certificados públicos para todos los dominios de este servidor.",
     "requested": "Certificado solicitado para {{domain}}",
     "failed": "Aún no hay certificado para {{domain}}"
+  },
+  "upstreamHttps": {
+    "title": "Esta app sirve HTTPS por sí misma, pero se accede por HTTP",
+    "trusted": "Su certificado es válido para {{name}}.",
+    "untrusted": "Su certificado no es válido para {{name}}. Omitir la verificación acepta cualquier certificado.",
+    "legend": "Verificación del certificado",
+    "verify": "Verificar el certificado",
+    "skip": "Omitir la verificación (certificado autofirmado)",
+    "connect": "Conectar con la app por HTTPS",
+    "saved": "La app ahora se accede por HTTPS.",
+    "saveFailed": "No se pudo cambiar la app a HTTPS."
   }
 }

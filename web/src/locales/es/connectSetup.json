@@ -86,6 +86,7 @@
       "expiresExact": "Caduca el {{date}}",
       "localOnly": "{{host}} es una dirección de red privada. Solo quien esté en esa red puede abrir este enlace.",
       "plainHttp": "Este enlace usa HTTP sin cifrar.",
+      "setDomain": "Configurar el dominio del panel",
       "mail": {
         "checking": "Comprobando si se puede enviar un correo...",
         "unknown": "No se pudo comprobar el envío. Comparte el enlace tú mismo.",

@@ -692,7 +692,7 @@
       "env": "De la configuración",
       "none": "Desconocida"
     },
-    "nat": "Esta dirección no está en ninguna interfaz de red de aquí, así que el servidor está detrás de un NAT o de una asignación de direcciones de la nube. Reenvía los puertos 80 y 443 a ella.",
+    "nat": "Esta dirección no está en ninguna interfaz de red de este equipo, así que el servidor está detrás de NAT o de una asignación de dirección en la nube. Redirige los puertos públicos 80 y 443 a los puertos que este servidor usa para el tráfico de las apps (en una instalación en NAS: 80 a 18080 y 443 a 18443). Los dominios servidos por un túnel no necesitan redirección.",
     "upstream": "Un proxy delante termina TLS. Apunta el DNS a ese proxy, no a este servidor.",
     "noneDetected": "No se detectó ninguna dirección pública. Defínela abajo para que las comprobaciones y los registros de DNS sean correctos.",
     "override": "Definir la dirección manualmente",

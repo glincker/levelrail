@@ -1,14 +1,6 @@
 {
   "title": "Cloudflare Tunnel",
   "pageDescription": "Diese Control Plane ins Internet bringen, ohne einen eingehenden Port zu öffnen.",
-  "description": "Ein Connector auf diesem Server verbindet sich ausgehend mit Ihrem Cloudflare-Konto. Welcher Hostname zu welchem Dienst führt, legen Sie in Cloudflare fest.",
-  "state": {
-    "connected": "Verbunden",
-    "connecting": "Verbindet",
-    "error": "Fehler",
-    "off": "Aus",
-    "degraded": "Eingeschränkt"
-  },
   "steps": {
     "title": "Einrichtung",
     "create": "Gehen Sie in Cloudflare zu Networking > Tunnels und erstellen Sie einen Tunnel.",
@@ -18,8 +10,7 @@
     "route": "Öffnen Sie im Tunnel Routes > Add route > Published application und verwenden Sie eine dieser Service-URLs:",
     "appsLabel": "Apps",
     "dashboardLabel": "Dashboard",
-    "originNote": "Setzen Sie für die https-URL Origin Server Name auf Ihre Domain. Die Dashboard-URL funktioniert nicht, wenn das Dashboard nur auf 127.0.0.1 lauscht; leiten Sie es dann über die Apps-URL.",
-    "lanNote": "Falls das Dashboard nur auf der LAN-Adresse lauscht, nutze dafür {{url}}."
+    "originNote": "Setzen Sie für die https-URL Origin Server Name auf Ihre Domain. Die Dashboard-URL funktioniert nicht, wenn das Dashboard nur auf 127.0.0.1 lauscht; leiten Sie es dann über die Apps-URL."
   },
   "form": {
     "tokenLabel": "Tunnel-Token",
@@ -48,7 +39,8 @@
   },
   "firewall": {
     "title": "Verbunden, aber Besucher sehen 502?",
-    "body": "Eine Host-Firewall wie ufw kann verhindern, dass das Connector-Netzwerk diesen Server erreicht; die Connector-Protokolle zeigen dann eine Zeitüberschreitung beim Verbinden. Geben Sie die Ports frei, die Ihre Routen verwenden:"
+    "body": "Eine Host-Firewall wie ufw kann verhindern, dass das Connector-Netzwerk diesen Server erreicht; die Connector-Protokolle zeigen dann eine Zeitüberschreitung beim Verbinden. Geben Sie die Ports frei, die Ihre Routen verwenden:",
+    "dsm": "Unter DSM die Ports {{ports}} für das Connector-Netzwerk unter Systemsteuerung > Sicherheit > Firewall erlauben."
   },
   "logs": {
     "show": "Connector-Logs anzeigen",
@@ -61,7 +53,8 @@
   },
   "blocked": {
     "title": "Besucher erreichen diesen Server nicht",
-    "body": "Cloudflare ist verbunden, aber eine Firewall auf diesem Host blockiert das Connector-Netzwerk {{network}} (Subnetz {{subnet}}). Führen Sie dies auf dem Server aus oder legen Sie dieselbe Regel in Ihrer Firewall an. Es wird nicht automatisch ausgeführt, und der Hinweis verschwindet bei der nächsten Prüfung."
+    "body": "Cloudflare ist verbunden, aber eine Firewall auf diesem Host blockiert das Connector-Netzwerk {{network}} (Subnetz {{subnet}}). Führen Sie dies auf dem Server aus oder legen Sie dieselbe Regel in Ihrer Firewall an. Es wird nicht automatisch ausgeführt, und der Hinweis verschwindet bei der nächsten Prüfung.",
+    "dsm": "Eine Firewall auf diesem NAS blockiert das Connector-Netzwerk {{network}} (Subnetz {{subnet}}). In DSM unter Systemsteuerung > Sicherheit > Firewall erlauben."
   },
   "guide": {
     "pick": "Wähle das System des Rechners, auf dem der Connector laufen soll. Es kann sich von diesem Computer unterscheiden.",
@@ -88,15 +81,92 @@
     "download": "Windows-Installationsprogramm herunterladen",
     "elsewhere": "Connector stattdessen auf einem anderen Rechner ausführen"
   },
-  "progress": {
-    "label": "Einrichtungsfortschritt",
-    "done": "erledigt",
-    "todo": "offen",
-    "created": "Tunnel erstellt und Token gespeichert",
-    "createdNext": "Füge unten das Token oder den ganzen Installationsbefehl ein",
-    "connected": "Connector verbunden",
-    "connectedNext": "Aktivieren und speichern",
-    "hostname": "Hostname hinzugefügt und DNS eingerichtet",
-    "hostnameNext": "Hostname im Cloudflare-Hub hinzufügen"
+  "copyUrl": "{{url}} kopieren",
+  "health": {
+    "connected": "In Ordnung",
+    "connecting": "Verbindung wird aufgebaut",
+    "degraded": "Verbunden, aber Besucher kommen nicht durch",
+    "error": "Connector läuft nicht",
+    "off": "Aus",
+    "failing_one": "{{count}} Route erreicht ihren Dienst nicht",
+    "failing_other": "{{count}} Routen erreichen ihren Dienst nicht",
+    "turnOn": "Aktivieren",
+    "open": "Öffnen",
+    "fix": "Routen reparieren",
+    "settings": "Token und Einstellungen"
+  },
+  "routes": {
+    "title": "Routen",
+    "use": "Diese Dienst-URL verwenden",
+    "error": {
+      "refused": "Unter dieser Adresse lauscht nichts.",
+      "timeout": "Die Verbindung läuft ab, oft wegen einer Firewall.",
+      "tls": "Das Zertifikat passt nicht: Origin Server Name oder No TLS Verify setzen.",
+      "dns": "Der Hostname des Dienstes wird nicht aufgelöst.",
+      "failed": "Der Connector erreicht diesen Dienst nicht."
+    },
+    "warning": {
+      "wildcard_depth": "Das kostenlose Cloudflare-Zertifikat deckt keine Wildcard unter einer Subdomain ab.",
+      "https_ip": "Ein https-Dienst per IP braucht Origin Server Name oder No TLS Verify."
+    },
+    "status": "Tunnelstatus und Routen"
+  },
+  "check": {
+    "label": "Öffentlicher Hostname",
+    "placeholder": "app.example.com",
+    "action": "Prüfen",
+    "checking": "Prüfung läuft...",
+    "result": {
+      "ok": "Es antwortet über Cloudflare.",
+      "origin_unreachable": "502: Der Connector erreicht den Dienst nicht.",
+      "connector_down": "1033 oder 530: Für diesen Namen läuft kein Connector.",
+      "no_route": "404: Öffentlichen Hostnamen für genau diesen Namen anlegen.",
+      "dns_missing": "Noch kein DNS-Eintrag.",
+      "not_public": "Der Name zeigt auf eine private Adresse und wurde nicht abgerufen.",
+      "not_cloudflare": "Die Antwort kam nicht von Cloudflare.",
+      "unreachable": "Per https nicht erreichbar. Das kostenlose Zertifikat deckt nur eine Subdomain-Ebene ab.",
+      "other": "Unerwarteter Status von Cloudflare.",
+      "other_server": "Unter diesem Namen antwortete ein anderer Server.",
+      "not_https": "Die Anfrage kam ohne https-Nachweis an, die Anmeldung würde scheitern."
+    }
+  },
+  "next": {
+    "title": "Weiter",
+    "dashboard": "Dashboard-Domain festlegen",
+    "app": "Domain zu einer App hinzufügen",
+    "twoFactor": "2FA aktivieren",
+    "access": "Mit Access schützen"
+  },
+  "dashboard": {
+    "title": "Dashboard über Cloudflare",
+    "open": "Tunnel einrichten",
+    "manual": "Manuelle Einrichtung",
+    "connect": "Cloudflare verbinden",
+    "warning": "Damit ist die Admin-Anmeldung aus dem Internet erreichbar.",
+    "subdomain": "Subdomain",
+    "zone": "Zone",
+    "tunnel": "Tunnel",
+    "autoTunnel": "Laufender oder neuer",
+    "preview": "Änderungen ansehen",
+    "apply": "Anwenden",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "confirm": "Vorhandenes wie oben aufgeführt ersetzen",
+    "action": {
+      "create": "Anlegen",
+      "keep": "Behalten",
+      "replace": "Ersetzen",
+      "start": "Starten"
+    },
+    "change": {
+      "tunnel": "Tunnel",
+      "route": "Route",
+      "dns_record": "DNS-Eintrag",
+      "connector": "Connector",
+      "dashboard_url": "Dashboard-URL, sobald die Prüfung besteht (Anmeldung über http endet dann)"
+    },
+    "urlSet": "Fertig. Die Dashboard-URL ist jetzt {{url}}.",
+    "urlPending": "Eingerichtet, Dashboard-URL noch unverändert.",
+    "retry": "Erneut prüfen"
   }
 }

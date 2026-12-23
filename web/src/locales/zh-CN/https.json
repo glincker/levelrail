@@ -70,7 +70,8 @@
       "ok": "解析到此服务器",
       "wrong_ip": "解析到另一个地址",
       "not_resolving": "无法解析",
-      "unavailable": "无法测试"
+      "unavailable": "无法测试",
+      "proxied": "经由 Cloudflare (符合预期)"
     },
     "fixHeading": "修复：",
     "fixSwitch": "切换到 {{provider}}",
@@ -80,7 +81,16 @@
     "confirmBody": "此应用可通过 {{host}} 访问。",
     "confirmOldStops": "新主机名一旦路由生效，旧主机名就会停止工作。",
     "confirmNoDowntime": "路由会原地更新，没有停机时间。使用旧主机名的书签和 Webhook 需要更新。",
-    "confirmAction": "更改主机名"
+    "confirmAction": "更改主机名",
+    "tunnel": {
+      "enabled": "Cloudflare 隧道已开启。公共主机名请使用以下值:",
+      "disabled": "如果此名称通过 Cloudflare 隧道访问,请使用以下值:",
+      "publicHostname": "公共主机名",
+      "service": "服务 URL",
+      "hostHeader": "HTTP Host Header",
+      "originServerName": "Origin Server Name",
+      "wildcardDepth": "Cloudflare 免费证书不覆盖二级通配符,需要付费证书。"
+    }
   },
   "domain": {
     "automatic": "自动"
@@ -93,7 +103,8 @@
     "portMapping": "{{host}} → {{container}}"
   },
   "wizard": {
-    "ownDomainTitle": "或使用你自己的域名"
+    "ownDomainTitle": "或使用你自己的域名",
+    "sslipReady": "免费主机名上的 HTTPS 已就绪。你可以继续，也可以同时设置你自己的域名。"
   },
   "certBadge": {
     "type": {
@@ -129,7 +140,11 @@
     "ocspRevokedHint": "The CA reports this certificate revoked. Request a new certificate.",
     "ocspStaleHint": "A stored OCSP staple exists but its next update has passed. Caddy should refresh it.",
     "ocspUnknownHint": "The CA's OCSP response could not be read or does not know this certificate.",
-    "ocspNoStapleHint": "This certificate names an OCSP responder but no staple is stored yet."
+    "ocspNoStapleHint": "This certificate names an OCSP responder but no staple is stored yet.",
+    "internalRenews": "自动续期",
+    "acmeBadge": "Let's Encrypt",
+    "proxyRenews": "由你的代理管理，自动续期。",
+    "proxyUnknown": "由你的代理管理。尚未看到：请在代理页面验证路由。"
   },
   "domainCert": {
     "action": "获取真实证书",
@@ -480,5 +495,16 @@
     "help": "应用创建后向 Let’s Encrypt 申请。DNS 必须已指向此服务器。这会为本服务器上的所有域名启用公共证书。",
     "requested": "已为 {{domain}} 申请证书",
     "failed": "{{domain}} 还没有证书"
+  },
+  "upstreamHttps": {
+    "title": "此应用自身提供 HTTPS,但当前通过 HTTP 访问",
+    "trusted": "其证书对 {{name}} 验证通过。",
+    "untrusted": "其证书对 {{name}} 验证不通过。跳过验证会接受任何证书。",
+    "legend": "证书验证",
+    "verify": "验证证书",
+    "skip": "跳过验证 (自签名证书)",
+    "connect": "通过 HTTPS 连接应用",
+    "saved": "现在通过 HTTPS 访问该应用。",
+    "saveFailed": "无法将应用切换为 HTTPS。"
   }
 }

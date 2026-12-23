@@ -789,6 +789,99 @@ type CloudflareTunnelResource struct {
 	// Subnet and Commands are set only while status is "degraded".
 	Subnet   string   `json:"subnet,omitempty"`
 	Commands []string `json:"commands,omitempty"`
+	// Services are the URLs to use for public hostnames on this install.
+	Services CloudflareTunnelServices `json:"services"`
+	// Problem is "firewall" or "origin" while degraded.
+	Problem string `json:"problem,omitempty"`
+	// DSM means firewall rules are set in the Synology control panel.
+	DSM bool `json:"dsm,omitempty"`
+}
+
+// CloudflareTunnelServices are the service URLs built from the real listeners.
+type CloudflareTunnelServices struct {
+	Dashboard string `json:"dashboard,omitempty"`
+	Apps      string `json:"apps"`
+}
+
+// CloudflareTunnelCheck is the answer of POST /api/v1/settings/cloudflare-tunnel/check.
+type CloudflareTunnelCheck struct {
+	Hostname   string `json:"hostname"`
+	Result     string `json:"result"`
+	StatusCode int    `json:"status_code,omitempty"`
+	Message    string `json:"message"`
+	// Service is the value to paste into the public hostname.
+	Service string `json:"service,omitempty"`
+}
+
+// CloudflareTunnelLoggedRoute is one route read from the connector log.
+type CloudflareTunnelLoggedRoute struct {
+	Hostname  string   `json:"hostname"`
+	Service   string   `json:"service"`
+	Path      string   `json:"path,omitempty"`
+	Error     string   `json:"error,omitempty"`
+	Suggested string   `json:"suggested,omitempty"`
+	Warnings  []string `json:"warnings,omitempty"`
+}
+
+// PublishAppRequest is the body of POST /api/v1/domains/publish.
+type PublishAppRequest struct {
+	AppID            string `json:"app_id"`
+	Hostname         string `json:"hostname"`
+	TunnelID         string `json:"tunnel_id,omitempty"`
+	DryRun           bool   `json:"dry_run"`
+	Overwrite        bool   `json:"overwrite"`
+	ReplaceConnector bool   `json:"replace_connector"`
+}
+
+// PublishAdvice is the suggested way to make an app public.
+type PublishAdvice struct {
+	Recommended string `json:"recommended"`
+	Reason      string `json:"reason"`
+}
+
+// PublishApp is the answer of the publish and unpublish routes.
+type PublishApp struct {
+	Hostname     string                  `json:"hostname,omitempty"`
+	AppID        string                  `json:"app_id"`
+	Advice       PublishAdvice           `json:"advice"`
+	Manual       bool                    `json:"manual,omitempty"`
+	Service      string                  `json:"service"`
+	TunnelName   string                  `json:"tunnel_name,omitempty"`
+	DryRun       bool                    `json:"dry_run"`
+	Changes      []DashboardTunnelChange `json:"changes"`
+	NeedsConfirm []string                `json:"needs_confirm,omitempty"`
+	CheckResult  string                  `json:"check_result,omitempty"`
+}
+
+// DashboardTunnelRequest is the body of POST /api/v1/settings/dashboard-tunnel.
+type DashboardTunnelRequest struct {
+	Hostname           string `json:"hostname"`
+	TunnelID           string `json:"tunnel_id,omitempty"`
+	DryRun             bool   `json:"dry_run"`
+	Overwrite          bool   `json:"overwrite"`
+	ReplaceConnector   bool   `json:"replace_connector"`
+	AcceptPasskeyReset bool   `json:"accept_passkey_reset,omitempty"`
+}
+
+// DashboardTunnelChange is one planned or applied change.
+type DashboardTunnelChange struct {
+	ID     string `json:"id"`
+	Action string `json:"action"`
+	Detail string `json:"detail,omitempty"`
+}
+
+// DashboardTunnel is the answer of POST /api/v1/settings/dashboard-tunnel.
+type DashboardTunnel struct {
+	Hostname       string                  `json:"hostname"`
+	Service        string                  `json:"service"`
+	TunnelID       string                  `json:"tunnel_id,omitempty"`
+	TunnelName     string                  `json:"tunnel_name"`
+	DryRun         bool                    `json:"dry_run"`
+	Changes        []DashboardTunnelChange `json:"changes"`
+	NeedsConfirm   []string                `json:"needs_confirm,omitempty"`
+	URLSet         bool                    `json:"url_set,omitempty"`
+	CheckResult    string                  `json:"check_result,omitempty"`
+	PasskeyWarning string                  `json:"passkey_warning,omitempty"`
 }
 
 // CloudflareTunnelLogsResource is GET /api/v1/settings/cloudflare-tunnel/logs.

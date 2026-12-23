@@ -48,7 +48,7 @@ levelrail-cli network-shares update <id> --name nas-media --protocol nfs --host 
 levelrail-cli network-shares delete <id>
 ```
 
-- `test` opens a TCP connection from the control plane to the share's host on the protocol's standard port (2049 for NFS, 445 for CIFS) with a 10 second timeout (or the `port=` mount option, if set). A failure returns the address it could not reach. This is a reachability check only. It does not authenticate and never reads the CIFS password, so a passing test does not prove the credentials or the export path are right.
+- `test` checks that the host answers on the protocol's port (2049 for NFS, 445 for CIFS, or the `port=` mount option), then mounts the share on the control plane's node and removes it again, so a wrong path, NFS rule or password shows before an app needs it. The mount needs a token with `write:sensitive`; with less, or where no mount can be tried, only reachability is checked and the result says so. It does not prove that an app on another node can mount the share: use `apps shares check` for that.
 - `update` takes the full set of required fields again. Omit `--password` to keep the existing password; pass it to rotate it.
 - `delete` removes the record, and is refused while an app has the share attached. The control plane's secrets store has no delete operation yet, so a deleted CIFS share's encrypted password stays in the store, unreferenced.
 

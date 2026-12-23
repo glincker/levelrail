@@ -1935,6 +1935,8 @@ export function createResources(op: Bind) {
       listDomains: op("handleListDomains"),
       /** List Parked Domains Requires `read`. GET /api/v1/domains/parked */
       listParkedDomains: op("handleListParkedDomains"),
+      /** Lists the hostnames published through the tunnel for one app. Requires `write`. GET /api/v1/domains/published */
+      listPublished: op("handleListPublished"),
       /** List Standalone Domains Requires `read`. GET /api/v1/domains/standalone */
       listStandaloneDomains: op("handleListStandaloneDomains"),
       /** Move Domain Requires `write:sensitive`. POST /api/v1/domains/move */
@@ -1943,12 +1945,16 @@ export function createResources(op: Bind) {
       parkDomain: op("handleParkDomain"),
       /** Parked Retention Requires `read`. GET /api/v1/domains/parked/retention */
       parkedRetention: op("handleParkedRetention"),
+      /** Publishes an app through the tunnel: route, DNS record, app domain; dry run shows the path and changes. Requires `write`. POST /api/v1/domains/publish */
+      publishThroughTunnel: op("handlePublishThroughTunnel"),
       /** Rollback Domain Change Requires `root`. POST /api/v1/domains/{domain}/changes/{id}/rollback */
       rollbackDomainChange: op("handleRollbackDomainChange"),
       /** Standalone Candidates Requires `write:sensitive`. GET /api/v1/domains/standalone/candidates */
       standaloneCandidates: op("handleStandaloneCandidates"),
       /** Undo Automation Run Requires `root`. POST /api/v1/domains/automation/runs/{id}/undo */
       undoAutomationRun: op("handleUndoAutomationRun"),
+      /** Removes only what publishing that hostname created. Requires `write`. POST /api/v1/domains/unpublish */
+      unpublishFromTunnel: op("handleUnpublishFromTunnel"),
       /** Update Standalone Domain Requires `write:sensitive`. PUT /api/v1/domains/standalone/{domain} */
       updateStandaloneDomain: op("handleUpdateStandaloneDomain"),
       /** Validate Standalone Domain Requires `write:sensitive`. POST /api/v1/domains/standalone/validate */

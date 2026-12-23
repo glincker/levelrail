@@ -94,5 +94,21 @@
     "lastMethod": "Este é o seu único modo de entrar. Adicione antes outra passkey, uma senha ou autenticação em dois fatores.",
     "network": "Não foi possível alcançar o servidor. Verifique sua conexão e tente novamente.",
     "unknown": "A solicitação da passkey falhou. Tente novamente."
+  },
+  "blocked": {
+    "title": "As passkeys ainda não funcionam aqui",
+    "no_url": "Nenhuma URL do painel foi definida. As passkeys são vinculadas a esse endereço.",
+    "ip_address": "A URL do painel é um endereço IP. As passkeys precisam de um nome de domínio.",
+    "invalid": "A URL do painel não pode ser usada para passkeys. Confira o endereço.",
+    "other_host": "As passkeys são vinculadas a {{rpId}}, mas esta página está aberta em {{host}}. Abra o painel em {{rpId}}.",
+    "insecure": "Esta página não usa https. Abra o painel por https para usar passkeys.",
+    "link": "Configurações da URL do painel"
+  },
+  "urlChange": {
+    "title": "As passkeys registradas deixarão de funcionar",
+    "body": "Todas as passkeys deste servidor continuam vinculadas ao endereço antigo. Depois da mudança, será preciso adicioná-las de novo no novo endereço.",
+    "fallback": "Confirme que cada conta consegue entrar de outra forma, como com uma senha.",
+    "confirm": "Salvar mesmo assim",
+    "cancel": "Cancelar"
   }
 }

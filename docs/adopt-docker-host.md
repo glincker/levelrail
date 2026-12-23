@@ -53,6 +53,7 @@ levelrail-cli external-apps release blog
 - **Cleanup leaves them alone.** Prune, app deletion and automatic repair skip the containers of an external app, running or stopped.
 - **Recreating is fine.** A Compose stack is followed by its project name, so containers that the other tool recreates show up again. If none are left, the app is shown as gone.
 - **Start and stop cover the whole stack.** Databases start first and stop last. Start also runs one-time containers of the stack again.
+- **Levelrail never claims itself.** Its own stack is left out of the list and cannot be claimed or stopped here. If Levelrail runs in a container and cannot tell which one, it refuses every stack that has the Docker socket mounted.
 - **Releasing or deleting it removes only the entry in Levelrail.** The containers keep running. Deleting its project keeps the external app.
 
 External apps need the root ability and an instance admin. Agent tokens are refused. Logs are masked for values that look like secrets. The log length is set with `APP_EXTERNAL_APP_LOG_LINES` (default 200) and `APP_EXTERNAL_APP_LOG_MAX_LINES` (default 2000).

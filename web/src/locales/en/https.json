@@ -84,7 +84,8 @@
       "ok": "Resolves to this server",
       "wrong_ip": "Resolves to a different address",
       "not_resolving": "Does not resolve",
-      "unavailable": "Cannot be tested"
+      "unavailable": "Cannot be tested",
+      "proxied": "Proxied by Cloudflare (expected)"
     },
     "fixHeading": "Fix:",
     "fixSwitch": "Switch to {{provider}}",
@@ -94,7 +95,16 @@
     "confirmBody": "This app is reachable at {{host}}.",
     "confirmOldStops": "The old hostname stops working as soon as the new one is routed.",
     "confirmNoDowntime": "The route updates in place with no downtime. Bookmarks and webhooks using the old hostname need updating.",
-    "confirmAction": "Change hostname"
+    "confirmAction": "Change hostname",
+    "tunnel": {
+      "enabled": "A Cloudflare tunnel is on. Use these values for the public hostname:",
+      "disabled": "If you route this name through a Cloudflare tunnel, use these values:",
+      "publicHostname": "Public hostname",
+      "service": "Service URL",
+      "hostHeader": "HTTP Host Header",
+      "originServerName": "Origin Server Name",
+      "wildcardDepth": "A two-level wildcard is not covered by the free Cloudflare certificate. It needs a paid certificate."
+    }
   },
   "domain": {
     "automatic": "Automatic"
@@ -107,7 +117,8 @@
     "portMapping": "{{host}} → {{container}}"
   },
   "wizard": {
-    "ownDomainTitle": "Or use your own domain"
+    "ownDomainTitle": "Or use your own domain",
+    "sslipReady": "HTTPS is ready on the free hostname. You can continue, or set up your own domain too."
   },
   "certBadge": {
     "type": {
@@ -143,7 +154,11 @@
     "ocspRevokedHint": "The CA reports this certificate revoked. Request a new certificate.",
     "ocspStaleHint": "A stored OCSP staple exists but its next update has passed. Caddy should refresh it.",
     "ocspUnknownHint": "The CA's OCSP response could not be read or does not know this certificate.",
-    "ocspNoStapleHint": "This certificate names an OCSP responder but no staple is stored yet."
+    "ocspNoStapleHint": "This certificate names an OCSP responder but no staple is stored yet.",
+    "internalRenews": "Renews automatically",
+    "acmeBadge": "Let's Encrypt",
+    "proxyRenews": "Managed by your proxy, renews automatically.",
+    "proxyUnknown": "Managed by your proxy. Not seen yet: verify the route on the proxy page."
   },
   "domainCert": {
     "action": "Get a real certificate",
@@ -486,5 +501,16 @@
     "help": "Asks Let’s Encrypt once the app exists. DNS must already point here. This turns on public certificates for every domain on this server.",
     "requested": "Certificate requested for {{domain}}",
     "failed": "No certificate yet for {{domain}}"
+  },
+  "upstreamHttps": {
+    "title": "This app serves HTTPS itself, but it is reached over HTTP",
+    "trusted": "Its certificate verifies for {{name}}.",
+    "untrusted": "Its certificate does not verify for {{name}}. Skipping verification accepts any certificate.",
+    "legend": "Certificate verification",
+    "verify": "Verify the certificate",
+    "skip": "Skip verification (self-signed certificate)",
+    "connect": "Connect to the app over HTTPS",
+    "saved": "The app is now reached over HTTPS.",
+    "saveFailed": "Could not switch the app to HTTPS."
   }
 }

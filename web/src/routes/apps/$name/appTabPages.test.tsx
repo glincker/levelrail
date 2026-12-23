@@ -68,6 +68,9 @@ vi.mock('../../../queries/appHelpers', () => ({
   helperKey: () => '',
 }))
 
+vi.mock('../../../components/UpstreamHttpsNotice', () => ({
+  UpstreamHttpsNotice: () => null,
+}))
 vi.mock('../../../queries/apps', () => ({
   useApp: () => ({ data: state.app }),
 }))

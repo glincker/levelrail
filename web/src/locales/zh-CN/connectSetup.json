@@ -86,6 +86,7 @@
       "expiresExact": "过期时间 {{date}}",
       "localOnly": "{{host}} 是内网地址，只有该网络内的人可以打开此链接。",
       "plainHttp": "此链接使用未加密的 HTTP。",
+      "setDomain": "设置控制台域名",
       "mail": {
         "checking": "正在检查能否发送邮件...",
         "unknown": "无法检查邮件发送情况，请自行分享链接。",

@@ -2,14 +2,8 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ModalFooter, ModalShell } from '@/components/ui/modal-shell'
+import { useCloudflareTunnelStatus } from '../../queries/cloudflareTunnel'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
@@ -42,6 +36,7 @@ export function AttachDialog({
   const canDns = useCloudflareCan('cloudflare.dns.write')
   const canTunnel = useCloudflareCan('cloudflare.tunnels.write')
   const attach = useAttachDomain()
+  const services = useCloudflareTunnelStatus(true).data?.services
   const [hostname, setHostname] = useState(initialHostname)
   const [app, setApp] = useState(appId)
   const [target, setTarget] = useState<AttachTarget>('server_ip')
@@ -109,12 +104,14 @@ export function AttachDialog({
   const noGrant = !granted && (canDns || !apps.isPending)
 
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-xl" glass={false}>
-        <DialogHeader>
-          <DialogTitle>{t('attachTitle')}</DialogTitle>
-          <DialogDescription>{t('attachBody')}</DialogDescription>
-        </DialogHeader>
+    <ModalShell
+      open
+      onOpenChange={(o) => !o && onClose()}
+      size="md"
+      title={t('attachTitle')}
+      subtitle={t('attachBody')}
+    >
+      <div className="grid gap-3">
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="grid gap-1">
             <Label htmlFor="da-host">{t('hostname')}</Label>
@@ -188,10 +185,16 @@ export function AttachDialog({
                 <Input
                   id="da-service"
                   value={service}
-                  placeholder={t('servicePlaceholder')}
+                  placeholder={services?.apps ?? t('servicePlaceholder')}
                   autoComplete="off"
                   onChange={(e) => edit(setService)(e.target.value)}
                 />
+                <a
+                  href="/settings/cloudflare-tunnel"
+                  className="text-xs underline underline-offset-4"
+                >
+                  {t('target.tunnelPage')}
+                </a>
               </div>
             </>
           ) : null}
@@ -236,7 +239,7 @@ export function AttachDialog({
             <StepsStrip steps={steps} />
           </div>
         ) : null}
-        <DialogFooter>
+        <ModalFooter>
           <Button type="button" variant="ghost" onClick={onClose}>
             {plan?.dry_run === false ? t('close') : t('cancel')}
           </Button>
@@ -259,10 +262,10 @@ export function AttachDialog({
               </Button>
             </>
           )}
-        </DialogFooter>
+        </ModalFooter>
         {stepUp.dialog}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </ModalShell>
   )
 }
 

@@ -57,6 +57,8 @@ type domainAttachTunnelRoute struct {
 	TunnelID string `json:"tunnel_id"`
 	Hostname string `json:"hostname"`
 	Service  string `json:"service"`
+
+	Origin *cloudflarehub.OriginSettings `json:"-"`
 }
 
 type domainAttachResponse struct {
@@ -409,7 +411,7 @@ func (rt *Router) attachTunnelRoute(w http.ResponseWriter, r *http.Request, tc *
 			want = append(want, cloudflarehub.HostnameRoute{Hostname: h.Hostname, Service: h.Service, Path: h.Path})
 		}
 	}
-	want, err := cloudflarehub.NormalizeRoutes(append(want, cloudflarehub.HostnameRoute{Hostname: route.Hostname, Service: route.Service}))
+	want, err := cloudflarehub.NormalizeRoutes(append(want, cloudflarehub.HostnameRoute{Hostname: route.Hostname, Service: route.Service, Origin: route.Origin}))
 	if err != nil {
 		rt.cloudflareTunnelError(w, "api: attach domain: normalize routes", err)
 		return domainAttachStep{}, false

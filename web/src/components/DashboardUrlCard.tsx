@@ -1,6 +1,11 @@
 import * as React from 'react'
 import { LockGlassIcon, TriangleAlertGlassIcon } from '@thesvg/ui-react'
-import { useDashboardUrl, useUpdateDashboardUrl } from '../queries/dashboardUrl'
+import {
+  isPasskeyResetConflict,
+  useDashboardUrl,
+  useUpdateDashboardUrl,
+} from '../queries/dashboardUrl'
+import { PasskeyResetConfirm } from './passkeys/PasskeyResetConfirm'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
@@ -26,6 +31,10 @@ export function DashboardUrlCard() {
   const update = useUpdateDashboardUrl()
   const [draft, setDraft] = React.useState<string | null>(null)
   const value = draft ?? data.dashboard_url
+  const saved = () => {
+    setDraft(null)
+    toast.add({ title: 'Dashboard URL saved.', type: 'success' })
+  }
 
   return (
     <Card>
@@ -44,15 +53,7 @@ export function DashboardUrlCard() {
           className="space-y-5"
           onSubmit={(e) => {
             e.preventDefault()
-            update.mutate(
-              { dashboard_url: value.trim() },
-              {
-                onSuccess: () => {
-                  setDraft(null)
-                  toast.add({ title: 'Dashboard URL saved.', type: 'success' })
-                },
-              },
-            )
+            update.mutate({ dashboard_url: value.trim() }, { onSuccess: saved })
           }}
         >
           <FieldGroup>
@@ -75,7 +76,7 @@ export function DashboardUrlCard() {
               </FieldDescription>
             </Field>
           </FieldGroup>
-          {update.isError ? (
+          {update.isError && !isPasskeyResetConflict(update.error) ? (
             <Alert variant="destructive">
               <TriangleAlertGlassIcon
                 className="text-tone-warning"
@@ -92,6 +93,7 @@ export function DashboardUrlCard() {
             {update.isPending ? 'Saving...' : 'Save'}
           </Button>
         </form>
+        <PasskeyResetConfirm update={update} onSaved={saved} />
       </CardContent>
     </Card>
   )

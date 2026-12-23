@@ -176,8 +176,11 @@ type Facts struct {
 	App       string
 	ServerIPs []string
 	// HTTPPort and HTTPSPort are the ports clients use; 0 means 80 and 443.
-	HTTPPort              int
-	HTTPSPort             int
+	HTTPPort  int
+	HTTPSPort int
+	// ListenHTTPPort and ListenHTTPSPort are what this server binds; 0 means unknown.
+	ListenHTTPPort        int
+	ListenHTTPSPort       int
 	TLSTerminatedUpstream bool
 	ACMEEnabled           bool
 	AppState              AppFacts

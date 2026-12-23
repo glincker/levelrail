@@ -1,14 +1,6 @@
 {
   "title": "Cloudflare Tunnel",
   "pageDescription": "受信ポートを開けずに、このコントロールプレーンをインターネットに公開します。",
-  "description": "このサーバーのコネクターがお使いの Cloudflare アカウントへ外向きに接続します。どのホスト名をどのサービスに送るかは Cloudflare で設定します。",
-  "state": {
-    "connected": "接続済み",
-    "connecting": "接続中",
-    "error": "エラー",
-    "off": "オフ",
-    "degraded": "性能低下"
-  },
   "steps": {
     "title": "セットアップ手順",
     "create": "Cloudflare で Networking > Tunnels を開き、トンネルを作成します。",
@@ -18,8 +10,7 @@
     "route": "トンネルの Routes > Add route > Published application を開き、次のいずれかのサービス URL を指定します。",
     "appsLabel": "アプリ",
     "dashboardLabel": "ダッシュボード",
-    "originNote": "https の URL では Origin Server Name にドメインを設定してください。ダッシュボードが 127.0.0.1 のみで待ち受けている場合、ダッシュボードの URL は使えないためアプリの URL 経由にしてください。",
-    "lanNote": "ダッシュボードが LAN アドレスのみで待ち受けている場合は {{url}} を使います。"
+    "originNote": "https の URL では Origin Server Name にドメインを設定してください。ダッシュボードが 127.0.0.1 のみで待ち受けている場合、ダッシュボードの URL は使えないためアプリの URL 経由にしてください。"
   },
   "form": {
     "tokenLabel": "トンネルトークン",
@@ -48,7 +39,8 @@
   },
   "firewall": {
     "title": "接続済みなのに訪問者に 502 が表示されますか？",
-    "body": "ufw などのホストのファイアウォールは、コネクターのネットワークからこのサーバーへの通信を遮断することがあり、その場合コネクターのログに接続タイムアウトが表示されます。ルートで使うポートを許可してください。"
+    "body": "ufw などのホストのファイアウォールは、コネクターのネットワークからこのサーバーへの通信を遮断することがあり、その場合コネクターのログに接続タイムアウトが表示されます。ルートで使うポートを許可してください。",
+    "dsm": "DSM ではコントロールパネル > セキュリティ > ファイアウォールでコネクタのネットワークからのポート {{ports}} を許可します。"
   },
   "logs": {
     "show": "コネクターのログを表示",
@@ -61,7 +53,8 @@
   },
   "blocked": {
     "title": "訪問者がこのサーバーに到達できません",
-    "body": "Cloudflare には接続されていますが、このホストのファイアウォールがコネクターのネットワーク {{network}}（サブネット {{subnet}}）を遮断しています。サーバーで次を実行するか、同じルールをファイアウォールに追加してください。自動では実行されません。この通知は次の確認で消えます。"
+    "body": "Cloudflare には接続されていますが、このホストのファイアウォールがコネクターのネットワーク {{network}}（サブネット {{subnet}}）を遮断しています。サーバーで次を実行するか、同じルールをファイアウォールに追加してください。自動では実行されません。この通知は次の確認で消えます。",
+    "dsm": "この NAS のファイアウォールがコネクタのネットワーク {{network}} (サブネット {{subnet}}) を遮断しています。DSM のコントロールパネル > セキュリティ > ファイアウォールで許可してください。"
   },
   "guide": {
     "pick": "コネクタを実行するマシンのシステムを選んでください。このコンピュータと異なる場合があります。",
@@ -88,15 +81,92 @@
     "download": "Windows 用インストーラーをダウンロード",
     "elsewhere": "代わりに別のマシンでコネクタを実行する"
   },
-  "progress": {
-    "label": "セットアップの進行状況",
-    "done": "完了",
-    "todo": "未完了",
-    "created": "トンネル作成とトークン保存",
-    "createdNext": "下にトークンまたはインストールコマンド全体を貼り付けます",
-    "connected": "コネクタ接続済み",
-    "connectedNext": "有効にして保存します",
-    "hostname": "ホスト名の追加と DNS 設定",
-    "hostnameNext": "Cloudflare ハブでホスト名を追加"
+  "copyUrl": "{{url}} をコピー",
+  "health": {
+    "connected": "正常",
+    "connecting": "接続中",
+    "degraded": "接続済みですが、訪問者が到達できません",
+    "error": "コネクタが動作していません",
+    "off": "オフ",
+    "failing_one": "{{count}} 件のルートがサービスに到達できません",
+    "failing_other": "{{count}} 件のルートがサービスに到達できません",
+    "turnOn": "有効にする",
+    "open": "開く",
+    "fix": "ルートを修正",
+    "settings": "トークンと設定"
+  },
+  "routes": {
+    "title": "ルート",
+    "use": "このサービス URL を使用",
+    "error": {
+      "refused": "このアドレスで待ち受けているものがありません。",
+      "timeout": "接続がタイムアウトします。多くはファイアウォールが原因です。",
+      "tls": "証明書が一致しません。Origin Server Name か No TLS Verify を設定してください。",
+      "dns": "サービスのホスト名を解決できません。",
+      "failed": "コネクタがこのサービスに到達できません。"
+    },
+    "warning": {
+      "wildcard_depth": "Cloudflare の無料証明書はサブドメイン配下のワイルドカードに対応しません。",
+      "https_ip": "IP 指定の https サービスには Origin Server Name か No TLS Verify が必要です。"
+    },
+    "status": "トンネルの状態とルート"
+  },
+  "check": {
+    "label": "公開ホスト名",
+    "placeholder": "app.example.com",
+    "action": "確認する",
+    "checking": "確認中...",
+    "result": {
+      "ok": "Cloudflare 経由で応答しています。",
+      "origin_unreachable": "502: コネクタがサービスに到達できません。",
+      "connector_down": "1033 または 530: この名前のコネクタが動作していません。",
+      "no_route": "404: この名前の公開ホスト名を追加してください。",
+      "dns_missing": "DNS レコードがまだありません。",
+      "not_public": "プライベートアドレスに解決されるため、リクエストしませんでした。",
+      "not_cloudflare": "応答は Cloudflare からではありません。",
+      "unreachable": "https で到達できません。無料証明書はサブドメイン 1 階層のみ対応します。",
+      "other": "Cloudflare から予期しないステータスです。",
+      "other_server": "この名前には別のサーバーが応答しました。",
+      "not_https": "https と確認できないため、サインインに失敗します。"
+    }
+  },
+  "next": {
+    "title": "次のステップ",
+    "dashboard": "ダッシュボードのドメインを設定",
+    "app": "アプリにドメインを追加",
+    "twoFactor": "2 要素認証を有効にする",
+    "access": "Access で保護"
+  },
+  "dashboard": {
+    "title": "Cloudflare 経由のダッシュボード",
+    "open": "トンネルを設定",
+    "manual": "手動で設定",
+    "connect": "Cloudflare を接続",
+    "warning": "管理者のサインイン画面がインターネットに公開されます。",
+    "subdomain": "サブドメイン",
+    "zone": "ゾーン",
+    "tunnel": "トンネル",
+    "autoTunnel": "実行中のもの、または新規",
+    "preview": "変更を確認",
+    "apply": "適用",
+    "cancel": "キャンセル",
+    "close": "閉じる",
+    "confirm": "上記のとおり既存の設定を置き換える",
+    "action": {
+      "create": "作成",
+      "keep": "維持",
+      "replace": "置換",
+      "start": "起動"
+    },
+    "change": {
+      "tunnel": "トンネル",
+      "route": "ルート",
+      "dns_record": "DNS レコード",
+      "connector": "コネクタ",
+      "dashboard_url": "ダッシュボード URL (確認に合格後。以後 http でのサインインは不可)"
+    },
+    "urlSet": "完了しました。ダッシュボード URL は {{url}} です。",
+    "urlPending": "設定しました。ダッシュボード URL はまだ変更していません。",
+    "retry": "再確認"
   }
 }

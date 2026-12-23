@@ -67,11 +67,20 @@ func (rn *run) checkPort80(ctx context.Context) Check {
 	cancel()
 	if err != nil {
 		return connectFailure(c, fmt.Sprintf("port %d", rn.httpPort()), err,
-			&Fix{Summary: "Open port 80 on this server and in any cloud firewall; Let's Encrypt validates over it."})
+			&Fix{Summary: portAdvice(rn.httpPort(), rn.facts.ListenHTTPPort) + " Let's Encrypt validates over it."})
 	}
 	c.State = StatePass
 	c.Detail = fmt.Sprintf("HTTP %d", res.Status)
 	return c
+}
+
+// portAdvice says how visitors on the public port reach this server.
+func portAdvice(public, listen int) string {
+	advice := fmt.Sprintf("Open port %d on this server and in any cloud firewall.", public)
+	if listen > 0 && listen != public {
+		advice = fmt.Sprintf("Forward port %d on your router or NAS to port %d on this server, and allow it in any firewall.", public, listen)
+	}
+	return advice + " A domain served through a tunnel needs no open port."
 }
 
 func connectFailure(c Check, what string, err error, fix *Fix) Check {
@@ -122,7 +131,7 @@ func (rn *run) checkTLS(ctx context.Context) Check {
 		rn.tlsErr = err
 		c.Tier = TierTraffic
 		return connectFailure(c, fmt.Sprintf("port %d", rn.httpsPort()), err,
-			&Fix{Summary: fmt.Sprintf("Open port %d on this server and in any cloud firewall.", rn.httpsPort())})
+			&Fix{Summary: portAdvice(rn.httpsPort(), rn.facts.ListenHTTPSPort)})
 	}
 	rn.tls = &pc
 	days := int(pc.NotAfter.Sub(rn.opts.Now()).Hours() / 24)
@@ -139,7 +148,8 @@ func (rn *run) checkTLS(ctx context.Context) Check {
 		c.State = StateFail
 		c.Title = "Certificate does not cover " + rn.facts.Domain
 		c.Detail = "it is for " + strings.Join(pc.DNSNames, ", ")
-		c.Fix = &Fix{Summary: "Something else answers on port 443 for this name; check which proxy owns it."}
+		c.Fix = &Fix{Summary: fmt.Sprintf("Something else answers on port %d for this name; check which proxy owns it. %s",
+			rn.httpsPort(), portAdvice(rn.httpsPort(), rn.facts.ListenHTTPSPort))}
 	case days < 0:
 		c.State, c.Title = StateFail, "Certificate served has expired"
 		c.Detail = "issuer " + pc.Issuer

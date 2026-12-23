@@ -1450,6 +1450,43 @@ func (c *Client) DisconnectCloudflareTunnel(ctx context.Context) (CloudflareTunn
 	return out, err
 }
 
+// CheckCloudflareTunnelHostname calls POST /api/v1/settings/cloudflare-tunnel/check.
+func (c *Client) CheckCloudflareTunnelHostname(ctx context.Context, hostname string) (CloudflareTunnelCheck, error) {
+	var out CloudflareTunnelCheck
+	err := c.do(ctx, http.MethodPost, "/api/v1/settings/cloudflare-tunnel/check", map[string]string{"hostname": hostname}, &out)
+	return out, err
+}
+
+// GetCloudflareTunnelRoutes calls GET /api/v1/settings/cloudflare-tunnel/routes.
+func (c *Client) GetCloudflareTunnelRoutes(ctx context.Context) ([]CloudflareTunnelLoggedRoute, error) {
+	var out struct {
+		Routes []CloudflareTunnelLoggedRoute `json:"routes"`
+	}
+	err := c.do(ctx, http.MethodGet, "/api/v1/settings/cloudflare-tunnel/routes", nil, &out)
+	return out.Routes, err
+}
+
+// PublishApp calls POST /api/v1/domains/publish; applying needs step-up.
+func (c *Client) PublishApp(ctx context.Context, req PublishAppRequest) (PublishApp, error) {
+	var out PublishApp
+	err := c.do(ctx, http.MethodPost, "/api/v1/domains/publish", req, &out)
+	return out, err
+}
+
+// UnpublishApp calls POST /api/v1/domains/unpublish.
+func (c *Client) UnpublishApp(ctx context.Context, appID, hostname string, dryRun bool) (PublishApp, error) {
+	var out PublishApp
+	err := c.do(ctx, http.MethodPost, "/api/v1/domains/unpublish", map[string]any{"app_id": appID, "hostname": hostname, "dry_run": dryRun}, &out)
+	return out, err
+}
+
+// SetDashboardTunnel calls POST /api/v1/settings/dashboard-tunnel; applying needs step-up.
+func (c *Client) SetDashboardTunnel(ctx context.Context, req DashboardTunnelRequest) (DashboardTunnel, error) {
+	var out DashboardTunnel
+	err := c.do(ctx, http.MethodPost, "/api/v1/settings/dashboard-tunnel", req, &out)
+	return out, err
+}
+
 // GetCloudflareTunnelLogs calls GET /api/v1/settings/cloudflare-tunnel/logs; lines 0 uses the server default.
 func (c *Client) GetCloudflareTunnelLogs(ctx context.Context, lines int) (CloudflareTunnelLogsResource, error) {
 	var out CloudflareTunnelLogsResource

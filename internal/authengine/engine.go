@@ -107,7 +107,7 @@ type Engine struct {
 	tokenPrefix string
 	sessions    *Sessions
 	totp        bool
-	passkeys    bool
+	passkeys    *passkeyHost
 	oauth       *oauthRuntime
 	orgID       theauth.ULID
 	samlOn      bool
@@ -198,7 +198,7 @@ func New(db *sql.DB, cfg Config) (*Engine, error) {
 	}
 	bindSessions(sess, a, cfg.PathPrefix)
 	return &Engine{auth: a, prefix: cfg.PathPrefix, store: store, db: db, dir: cfg.Directory, tokenPrefix: tcfg.APITokens.Prefix,
-		sessions: sess, totp: tcfg.TOTP != nil, passkeys: tcfg.WebAuthn != nil, oauth: oauthRT, orgID: orgID,
+		sessions: sess, totp: tcfg.TOTP != nil, passkeys: newPasskeyHost(tcfg, cfg), oauth: oauthRT, orgID: orgID,
 		samlOn: tcfg.SAML != nil, samlCert: samlCert, samlKey: samlKey, baseURL: base}, nil
 }
 
@@ -217,6 +217,7 @@ func (e *Engine) Close() {
 	if e.sessions != nil {
 		e.sessions.close()
 	}
+	e.passkeys.close()
 	e.auth.Close()
 }
 

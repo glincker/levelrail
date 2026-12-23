@@ -1,14 +1,6 @@
 {
   "title": "Cloudflare Tunnel",
   "pageDescription": "Exposez ce plan de contrôle sur internet sans ouvrir de port entrant.",
-  "description": "Un connecteur sur ce serveur se connecte en sortie à votre compte Cloudflare. Le nom d'hôte associé à chaque service se règle dans Cloudflare.",
-  "state": {
-    "connected": "Connecté",
-    "connecting": "Connexion",
-    "error": "Erreur",
-    "off": "Désactivé",
-    "degraded": "Dégradé"
-  },
   "steps": {
     "title": "Étapes de configuration",
     "create": "Dans Cloudflare, ouvrez Networking > Tunnels et créez un tunnel.",
@@ -18,8 +10,7 @@
     "route": "Dans le tunnel, ouvrez Routes > Add route > Published application et utilisez l'une de ces URL de service :",
     "appsLabel": "Applications",
     "dashboardLabel": "Tableau de bord",
-    "originNote": "Pour l'URL https, indiquez votre domaine dans Origin Server Name. L'URL du tableau de bord ne fonctionne pas s'il écoute seulement sur 127.0.0.1 ; passez alors par l'URL des applications.",
-    "lanNote": "Si le tableau de bord n’écoute que sur l’adresse du réseau local, utilisez {{url}}."
+    "originNote": "Pour l'URL https, indiquez votre domaine dans Origin Server Name. L'URL du tableau de bord ne fonctionne pas s'il écoute seulement sur 127.0.0.1 ; passez alors par l'URL des applications."
   },
   "form": {
     "tokenLabel": "Jeton du tunnel",
@@ -48,7 +39,8 @@
   },
   "firewall": {
     "title": "Connecté mais les visiteurs voient une erreur 502 ?",
-    "body": "Un pare-feu de l'hôte comme ufw peut empêcher le réseau du connecteur d'atteindre ce serveur, et les journaux du connecteur affichent alors un délai de connexion dépassé. Autorisez les ports utilisés par vos routes :"
+    "body": "Un pare-feu de l'hôte comme ufw peut empêcher le réseau du connecteur d'atteindre ce serveur, et les journaux du connecteur affichent alors un délai de connexion dépassé. Autorisez les ports utilisés par vos routes :",
+    "dsm": "Sur DSM, autorisez les ports {{ports}} depuis le réseau du connecteur dans Panneau de configuration > Sécurité > Pare-feu."
   },
   "logs": {
     "show": "Afficher les journaux du connecteur",
@@ -61,7 +53,8 @@
   },
   "blocked": {
     "title": "Les visiteurs ne peuvent pas atteindre ce serveur",
-    "body": "Cloudflare est connecté, mais un pare-feu sur cet hôte bloque le réseau du connecteur {{network}} (sous-réseau {{subnet}}). Exécutez ceci sur le serveur ou ajoutez la même règle à votre pare-feu. Rien n'est exécuté à votre place, et cet avis disparaît à la prochaine vérification."
+    "body": "Cloudflare est connecté, mais un pare-feu sur cet hôte bloque le réseau du connecteur {{network}} (sous-réseau {{subnet}}). Exécutez ceci sur le serveur ou ajoutez la même règle à votre pare-feu. Rien n'est exécuté à votre place, et cet avis disparaît à la prochaine vérification.",
+    "dsm": "Un pare-feu de ce NAS bloque le réseau du connecteur {{network}} (sous-réseau {{subnet}}). Autorisez-le dans DSM : Panneau de configuration > Sécurité > Pare-feu."
   },
   "guide": {
     "pick": "Choisissez le système de la machine qui exécutera le connecteur. Il peut différer de cet ordinateur.",
@@ -88,15 +81,92 @@
     "download": "Télécharger l’installateur Windows",
     "elsewhere": "Exécuter plutôt le connecteur sur une autre machine"
   },
-  "progress": {
-    "label": "Progression de la configuration",
-    "done": "terminé",
-    "todo": "à faire",
-    "created": "Tunnel créé et jeton enregistré",
-    "createdNext": "Collez ci-dessous le jeton ou la commande d’installation complète",
-    "connected": "Connecteur connecté",
-    "connectedNext": "Activez-le et enregistrez",
-    "hostname": "Nom d’hôte ajouté et DNS en place",
-    "hostnameNext": "Ajoutez un nom d’hôte dans le hub Cloudflare"
+  "copyUrl": "Copier {{url}}",
+  "health": {
+    "connected": "Opérationnel",
+    "connecting": "Connexion en cours",
+    "degraded": "Connecté, mais les visiteurs ne passent pas",
+    "error": "Le connecteur ne fonctionne pas",
+    "off": "Désactivé",
+    "failing_one": "{{count}} route n’atteint pas son service",
+    "failing_other": "{{count}} routes n’atteignent pas leur service",
+    "turnOn": "Activer",
+    "open": "Ouvrir",
+    "fix": "Corriger les routes",
+    "settings": "Jeton et réglages"
+  },
+  "routes": {
+    "title": "Routes",
+    "use": "Utilisez cette URL de service",
+    "error": {
+      "refused": "Rien n’écoute à cette adresse.",
+      "timeout": "La connexion expire, souvent à cause d’un pare-feu.",
+      "tls": "Le certificat ne correspond pas : définissez Origin Server Name ou No TLS Verify.",
+      "dns": "Le nom d’hôte du service ne se résout pas.",
+      "failed": "Le connecteur n’atteint pas ce service."
+    },
+    "warning": {
+      "wildcard_depth": "Le certificat gratuit de Cloudflare ne couvre pas un joker sous un sous-domaine.",
+      "https_ip": "Un service https par IP nécessite Origin Server Name ou No TLS Verify."
+    },
+    "status": "État et routes du tunnel"
+  },
+  "check": {
+    "label": "Nom d’hôte public",
+    "placeholder": "app.example.com",
+    "action": "Vérifier",
+    "checking": "Vérification...",
+    "result": {
+      "ok": "Il répond via Cloudflare.",
+      "origin_unreachable": "502 : le connecteur n’atteint pas le service.",
+      "connector_down": "1033 ou 530 : aucun connecteur actif pour ce nom.",
+      "no_route": "404 : ajoutez un nom d’hôte public pour ce nom exact.",
+      "dns_missing": "Pas encore d’enregistrement DNS.",
+      "not_public": "Le nom pointe vers une adresse privée et n’a pas été interrogé.",
+      "not_cloudflare": "La réponse ne vient pas de Cloudflare.",
+      "unreachable": "Injoignable en https. Le certificat gratuit ne couvre qu’un niveau de sous-domaine.",
+      "other": "Statut inattendu de Cloudflare.",
+      "other_server": "Un autre serveur a répondu pour ce nom.",
+      "not_https": "La requête est arrivée sans preuve https, la connexion échouerait."
+    }
+  },
+  "next": {
+    "title": "Ensuite",
+    "dashboard": "Définir le domaine du tableau de bord",
+    "app": "Ajouter un domaine à une app",
+    "twoFactor": "Activer la 2FA",
+    "access": "Protéger avec Access"
+  },
+  "dashboard": {
+    "title": "Tableau de bord via Cloudflare",
+    "open": "Configurer le tunnel",
+    "manual": "Configuration manuelle",
+    "connect": "Connecter Cloudflare",
+    "warning": "La connexion administrateur sera exposée sur Internet.",
+    "subdomain": "Sous-domaine",
+    "zone": "Zone",
+    "tunnel": "Tunnel",
+    "autoTunnel": "Celui en cours ou un nouveau",
+    "preview": "Voir les changements",
+    "apply": "Appliquer",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "confirm": "Remplacer l’existant comme indiqué ci-dessus",
+    "action": {
+      "create": "Créer",
+      "keep": "Conserver",
+      "replace": "Remplacer",
+      "start": "Démarrer"
+    },
+    "change": {
+      "tunnel": "tunnel",
+      "route": "route",
+      "dns_record": "enregistrement DNS",
+      "connector": "connecteur",
+      "dashboard_url": "URL du tableau de bord, après vérification (la connexion en http s’arrête)"
+    },
+    "urlSet": "Terminé. L’URL du tableau de bord est désormais {{url}}.",
+    "urlPending": "Configuré, l’URL du tableau de bord n’a pas encore changé.",
+    "retry": "Vérifier à nouveau"
   }
 }

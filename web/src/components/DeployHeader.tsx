@@ -20,6 +20,7 @@ import { RailStatusIcon } from './deployDetail/rail/RailStatusIcon'
 import { useDeployDetailT } from './deployDetail/useDeployDetailT'
 import { DeployReceiptButton } from './deploy/DeployReceiptButton'
 import { Button } from '@/components/ui/button'
+import { useDomainUrl } from './overview/useAppUrl'
 import { RunnerChip } from './buildRunners/RunnerChip'
 import { ImageBloatNote } from './builds/ImageBloatNote'
 import type { BuildRunnerInfo } from '../queries/buildRunners'
@@ -75,6 +76,7 @@ export function DeployHeader({
 }) {
   const { t } = useDeployDetailT()
   const [copied, setCopied] = useState(false)
+  const domainUrl = useDomainUrl(Boolean(domain))
   const branchName = attempt.branch || branch
   const sha = attempt.commit_sha?.slice(0, 7)
   const duration = totalMs === null ? null : formatDurationMs(totalMs)
@@ -148,11 +150,7 @@ export function DeployHeader({
               size="sm"
               nativeButton={false}
               render={
-                <a
-                  href={`https://${domain}`}
-                  target="_blank"
-                  rel="noreferrer"
-                />
+                <a href={domainUrl(domain)} target="_blank" rel="noreferrer" />
               }
             >
               <ExternalLinkGlassIcon

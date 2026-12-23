@@ -108,6 +108,8 @@ export function loginOptionsQueryOptions() {
         sso_auto_redirect?: boolean
         sso_provider?: string
         passkeys?: boolean
+        passkey_rp_id?: string
+        passkey_off_reason?: string
         local_vm?: boolean
         install_kind?: 'host' | 'container' | 'synology'
       }>('GET', '/api/v1/auth/login-options'),

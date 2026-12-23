@@ -138,7 +138,11 @@ describe('AppRow', () => {
     await waitFor(() => {
       expect(screen.getAllByText('100 ms')).toHaveLength(10)
     })
-    expect(urls).toEqual(['/api/v1/apps-metrics'])
+    // Ingress settings carry the link port; React Query shares one read across rows.
+    expect([...urls].sort()).toEqual([
+      '/api/v1/apps-metrics',
+      '/api/v1/settings/ingress',
+    ])
   })
 })
 

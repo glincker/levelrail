@@ -13,7 +13,8 @@
     "customValue": "IPまたはホスト名",
     "tunnelPick": "トンネル",
     "noTunnels": "トンネルがありません",
-    "service": "サービス(任意)"
+    "service": "サービス(任意)",
+    "tunnelPage": "トンネルの状態とルート"
   },
   "proxied": "Cloudflare経由",
   "proxiedTag": "プロキシ",

@@ -98,6 +98,44 @@ To publish an app under a second hostname, one the app does not list as a domain
 
 A service that listens on `127.0.0.1` only (the dashboard does by default when `APP_DASHBOARD_URL` is `https`) is not reachable from the connector. Route through the ingress, or set `APP_CLOUDFLARED_NETWORK=host` on the control plane and use `http://localhost:PORT`. Host networking lets the connector reach every loopback service on the machine, and an enforcing Docker guard also needs `APP_DOCKER_GUARD_ALLOW_HOST_NETWORK=true`.
 
+## Check a hostname and read the routes
+
+The tunnel page lists each route the running connector received, with its service, and marks one the connector recently failed to reach. While that happens the status is `degraded`, not `connected`. It reads the connector's own log, so no Cloudflare API access is needed.
+
+```bash
+levelrail-cli cloudflare-tunnel routes
+levelrail-cli cloudflare-tunnel check app.example.com
+```
+
+`check` requests the public hostname and explains the answer: `502` the service is unreachable, `1033` or `530` no connector is running, `404` the tunnel has no route for that name. It only requests public addresses.
+
+Cloudflare's free certificate covers the zone and one subdomain level, so `*.sub.example.com` is not covered. An `https` service given by IP address needs **Origin Server Name** or **No TLS Verify** in the route settings.
+
+On Synology DSM, firewall rules are set under **Control Panel > Security > Firewall**, not with `ufw`.
+
+## Serve the dashboard through a tunnel
+
+With the Cloudflare account connected, **Domains** can create the tunnel route and DNS record for the dashboard and start the connector. It shows the changes first and replaces an existing record, route or connector only after you confirm. This puts the admin sign-in on the internet, so turn on two-factor sign-in or Cloudflare Access.
+
+```bash
+levelrail-cli cloudflare-tunnel dashboard panel.example.com --dry-run
+levelrail-cli cloudflare-tunnel dashboard panel.example.com
+```
+
+After applying, Levelrail requests the new address. Once it reaches this server over `https`, the dashboard URL setting is changed to it, so invite and setup links use it, and sign-in over plain `http` is refused from then on. Until the check passes the old URL stays; run the command again to retry.
+
+If passkeys are registered on the current dashboard host, a new URL stops them working. The preview says so, and applying needs the confirmation in the dashboard or `--accept-passkey-reset`.
+
+## Publish an app through a tunnel
+
+Publishing creates the tunnel route and DNS record for a hostname and adds it to the app. It is available in the CLI and API only. `--dry-run` shows the recommended path and the changes first, applying needs `--otp`, and unpublishing removes only what publishing created.
+
+```bash
+levelrail-cli domains publish app.example.com --app myapp --dry-run
+levelrail-cli domains publish app.example.com --app myapp --otp 123456
+levelrail-cli domains unpublish app.example.com --app myapp --otp 123456
+```
+
 ## Upgrading from an earlier release
 
 The connector moves to its own network, `Levelrail-cloudflared-edge`, with a new subnet. Firewall rules written for `docker0` or `172.16.0.0/12` no longer match it, so on a host with `ufw` or a similar firewall the public URL can time out while the connector still reaches Cloudflare. The status then reads `degraded` on the dashboard card, in `levelrail-cli cloudflare-tunnel get`, in the API and in the doctor, with the exact commands. Run them on the host. Levelrail never changes the firewall itself, and the notice stays until the connector can reach the host.
@@ -149,7 +187,7 @@ A dashboard that listens on `127.0.0.1` only is not reachable from the connector
 
 ## API and settings
 
-`GET`, `PUT` and `DELETE /api/v1/settings/cloudflare-tunnel`. `PUT` trims the token and rejects anything that is not a tunnel token. Omitting `enabled` keeps the current value.
+`GET`, `PUT` and `DELETE /api/v1/settings/cloudflare-tunnel`. `GET .../cloudflare-tunnel/routes`, `POST .../cloudflare-tunnel/check` and `POST /api/v1/settings/dashboard-tunnel` need root. `PUT` trims the token and rejects anything that is not a tunnel token. Omitting `enabled` keeps the current value.
 
 The container is named `<Brand>-cloudflared` (for example `Levelrail-cloudflared`) and runs `tunnel --no-autoupdate --metrics 127.0.0.1:20241 run`. The token reaches it as `TUNNEL_TOKEN`. Health comes from `cloudflared`'s own `/ready` endpoint, asked from inside the container, so no port is published. A keyed hash on a container label detects token changes; the label never holds the token.
 
@@ -157,6 +195,9 @@ This token is separate from the DNS-01 token in `domains cloudflare-dns`. For th
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
+| `APP_CLOUDFLARE_TUNNEL_SETUP_WAIT` | `30s` | how long dashboard setup waits for the new address before keeping the old URL |
+| `APP_CLOUDFLARE_TUNNEL_CHECK_TIMEOUT` | `15s` | limit for one hostname check |
+| `APP_CLOUDFLARED_ORIGIN_ERROR_WINDOW` | `10m` | how long a failed request keeps a route marked unreachable |
 | `APP_CLOUDFLARED_IMAGE` | pinned tag | Image override or mirror |
 | `APP_CLOUDFLARED_PROBE_IMAGE` | `alpine:3.20` | image for the origin check |
 | `APP_CLOUDFLARED_PROBE_INTERVAL` | `5m` | time between origin checks |

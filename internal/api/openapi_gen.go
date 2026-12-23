@@ -14,7 +14,7 @@ type openAPIRoute struct {
 	Description string
 }
 
-// openAPIRoutes holds all 3199 routes known to scripts/gen-api-reference at
+// openAPIRoutes holds all 3205 routes known to scripts/gen-api-reference at
 // generation time. Run `go run ./scripts/gen-api-reference` after changing
 // any routes*.go registration and commit the result.
 var openAPIRoutes = []openAPIRoute{
@@ -857,6 +857,7 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/settings/brand", Ability: "AbilityRead", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleGetBrandSettings", Description: "Returns the editable brand settings and the inherited defaults."},
 	{Method: "PUT", Path: "/api/v1/settings/brand", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handlePutBrandSettings", Description: "Saves the brand settings."},
 	{Method: "POST", Path: "/api/v1/settings/cloud-connections/oracle", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleCreateOracleConnection", Description: "Seal an uploaded OCI API key and create a static Oracle connection. Root only, preview gated, https required off loopback. The response and the audit row never carry the key, the user OCID or the sealed reference. 409 connection_exists when the name is taken."},
+	{Method: "POST", Path: "/api/v1/settings/dashboard-tunnel", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleDashboardTunnel", Description: "Puts the dashboard on a public hostname through a tunnel; dry run lists the changes, applying needs step-up."},
 	{Method: "PUT", Path: "/api/v1/settings/database-catalog", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handlePutDatabaseCatalogSettings", Description: ""},
 	{Method: "GET", Path: "/api/v1/settings/database-upgrades", Ability: "AbilityRead", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handleGetPlatformUpgradePolicy", Description: "The platform default reaches every database, so writing it is root-only."},
 	{Method: "PUT", Path: "/api/v1/settings/database-upgrades", Ability: "AbilityRoot", Group: "Auth / 2FA / Users / Roles / IAM / Device Auth / OAuth", Handler: "handlePutPlatformUpgradePolicy", Description: ""},
@@ -1282,7 +1283,9 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "DELETE", Path: "/api/v1/settings/cloudflare-tunnel", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleDisconnectCloudflareTunnel", Description: ""},
 	{Method: "GET", Path: "/api/v1/settings/cloudflare-tunnel", Ability: "AbilityRead", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleGetCloudflareTunnelSettings", Description: "Cloudflare Tunnel (instance-level, one connection per control plane): GET is AbilityRead; PUT/DELETE are AbilityRoot, matching PUT /api/v1/settings/email's own tier for infrastructure config that changes how this control plane is reachable."},
 	{Method: "PUT", Path: "/api/v1/settings/cloudflare-tunnel", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleUpdateCloudflareTunnelSettings", Description: ""},
+	{Method: "POST", Path: "/api/v1/settings/cloudflare-tunnel/check", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleCheckCloudflareTunnelHostname", Description: "Requests a public hostname through Cloudflare and explains a failure; public addresses only."},
 	{Method: "GET", Path: "/api/v1/settings/cloudflare-tunnel/logs", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleCloudflareTunnelLogs", Description: "Connector output can name hostnames and origins, so it is Root, not Read."},
+	{Method: "GET", Path: "/api/v1/settings/cloudflare-tunnel/routes", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleCloudflareTunnelRoutes", Description: "The routes the connector logged, with recent origin errors. Root, as it names hostnames."},
 	{Method: "GET", Path: "/api/v1/settings/dashboard-url", Ability: "AbilityRead", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleGetDashboardURL", Description: ""},
 	{Method: "PUT", Path: "/api/v1/settings/dashboard-url", Ability: "AbilityRoot", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleUpdateDashboardURL", Description: ""},
 	{Method: "GET", Path: "/api/v1/settings/email", Ability: "AbilityRead", Group: "Ingress / Certificates / Domains / Email / Cloudflare", Handler: "handleGetEmailSettings", Description: "Deprecated: kept for the dashboard, CLI and scripts that predate email providers. Reads the primary provider plus sender identity, use /api/v1/settings/email/providers."},
@@ -2999,12 +3002,15 @@ var openAPIRoutes = []openAPIRoute{
 	{Method: "GET", Path: "/api/v1/domains/parked/retention", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleParkedRetention", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/domains/parked/{domain}", Ability: "AbilityWriteSensitive", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDeleteParkedDomain", Description: ""},
 	{Method: "POST", Path: "/api/v1/domains/parked/{domain}/attach", Ability: "AbilityWriteSensitive", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleAttachParkedDomain", Description: ""},
+	{Method: "POST", Path: "/api/v1/domains/publish", Ability: "AbilityWrite", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handlePublishThroughTunnel", Description: "Publishes an app through the tunnel: route, DNS record, app domain; dry run shows the path and changes."},
+	{Method: "GET", Path: "/api/v1/domains/published", Ability: "AbilityWrite", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleListPublished", Description: "Lists the hostnames published through the tunnel for one app."},
 	{Method: "GET", Path: "/api/v1/domains/standalone", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleListStandaloneDomains", Description: ""},
 	{Method: "POST", Path: "/api/v1/domains/standalone", Ability: "AbilityWriteSensitive", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleCreateStandaloneDomain", Description: ""},
 	{Method: "GET", Path: "/api/v1/domains/standalone/candidates", Ability: "AbilityWriteSensitive", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleStandaloneCandidates", Description: ""},
 	{Method: "POST", Path: "/api/v1/domains/standalone/validate", Ability: "AbilityWriteSensitive", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleValidateStandaloneDomain", Description: ""},
 	{Method: "DELETE", Path: "/api/v1/domains/standalone/{domain}", Ability: "AbilityWriteSensitive", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDeleteStandaloneDomain", Description: ""},
 	{Method: "PUT", Path: "/api/v1/domains/standalone/{domain}", Ability: "AbilityWriteSensitive", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleUpdateStandaloneDomain", Description: ""},
+	{Method: "POST", Path: "/api/v1/domains/unpublish", Ability: "AbilityWrite", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleUnpublishFromTunnel", Description: "Removes only what publishing that hostname created."},
 	{Method: "GET", Path: "/api/v1/domains/watch", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDomainsWatch", Description: "AbilityRead: reads watcher state only."},
 	{Method: "GET", Path: "/api/v1/domains/{domain}/activity", Ability: "AbilityRead", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleDomainActivity", Description: ""},
 	{Method: "POST", Path: "/api/v1/domains/{domain}/cert", Ability: "AbilityRoot", Group: "Static Sites / Backup Targets / Registry Credentials", Handler: "handleGetCert", Description: ""},

@@ -86,6 +86,7 @@
       "expiresExact": "Expire le {{date}}",
       "localOnly": "{{host}} est une adresse de réseau privé. Seules les personnes sur ce réseau peuvent ouvrir ce lien.",
       "plainHttp": "Ce lien utilise HTTP sans chiffrement.",
+      "setDomain": "Définir le domaine du tableau de bord",
       "mail": {
         "checking": "Vérification de l’envoi d’e-mail...",
         "unknown": "Impossible de vérifier l’envoi. Partagez le lien vous-même.",

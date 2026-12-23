@@ -13,7 +13,8 @@
     "customValue": "IP или имя хоста",
     "tunnelPick": "Туннель",
     "noTunnels": "Туннелей нет",
-    "service": "Сервис (необязательно)"
+    "service": "Сервис (необязательно)",
+    "tunnelPage": "Состояние и маршруты туннеля"
   },
   "proxied": "Через Cloudflare",
   "proxiedTag": "прокси",

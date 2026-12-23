@@ -28,6 +28,7 @@ import {
   type DnsProviderRequest,
 } from '../queries/dnsProvider'
 import { BetaBadge } from './BetaBadge'
+import { TunnelRouteValues } from './TunnelRouteValues'
 
 const readApiError = (err: unknown): string =>
   err instanceof Error ? err.message : ''
@@ -102,6 +103,7 @@ export function DnsProviderPicker({ app }: { app?: string }) {
   }
 
   const result = test.data
+  const fine = result?.status === 'ok' || result?.status === 'proxied'
   return (
     <div className="space-y-3 rounded-md border border-border px-3 py-3">
       <div className="space-y-1.5">
@@ -196,8 +198,8 @@ export function DnsProviderPicker({ app }: { app?: string }) {
         </Alert>
       ) : null}
       {result ? (
-        <Alert variant={result.status === 'ok' ? 'default' : 'destructive'}>
-          {result.status === 'ok' ? (
+        <Alert variant={fine ? 'default' : 'destructive'}>
+          {fine ? (
             <CircleCheckGlassIcon className="text-tone-success" size="1.4em" />
           ) : (
             <TriangleAlertGlassIcon
@@ -208,6 +210,7 @@ export function DnsProviderPicker({ app }: { app?: string }) {
           <AlertDescription>
             <p>{t(`dnsProvider.status.${result.status}`)}</p>
             <p className="text-xs">{result.message}</p>
+            {result.tunnel ? <TunnelRouteValues route={result.tunnel} /> : null}
             {result.fixes && result.fixes.length > 0 ? (
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <span className="text-xs">{t('dnsProvider.fixHeading')}</span>

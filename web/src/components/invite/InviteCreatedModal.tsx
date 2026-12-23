@@ -210,6 +210,13 @@ export function InviteCreatedModal({
                 <p>{t('invite.created.localOnly', { host })}</p>
               ) : null}
               {plainHttp ? <p>{t('invite.created.plainHttp')}</p> : null}
+              <Link
+                to="/domains"
+                className="underline underline-offset-2"
+                onClick={() => onOpenChange(false)}
+              >
+                {t('invite.created.setDomain')}
+              </Link>
             </div>
           </div>
         ) : null}

@@ -943,10 +943,9 @@ func splitPerHostDNS01(opts RoutesOptions, wildcardHosts, regularHosts []string)
 
 func acmeGlobalTLSApp(opts RoutesOptions, wildcardHosts, regularHosts []string) (*TLSApp, error) {
 	acme := NewACMEIssuer(opts.ACMEEmail, opts.ACMEDirectoryURL, opts.HTTPPort)
-	if opts.DNS01AllHosts {
-		if opts.DNSProvider == nil {
-			return nil, fmt.Errorf("ingress: DNS-01 for all hosts is enabled but no DNS provider credentials are configured")
-		}
+	// Without a provider the switch is skipped: failing here would freeze every
+	// route, and keeping the ACME issuer keeps already issued certificates served.
+	if opts.DNS01AllHosts && opts.DNSProvider != nil {
 		hosts := append(append([]string{}, wildcardHosts...), regularHosts...)
 		dns := NewDNSACMEIssuer(opts.ACMEEmail, opts.ACMEDirectoryURL, opts.DNSProvider)
 		return &TLSApp{Automation: &Automation{Policies: []AutomationPolicy{

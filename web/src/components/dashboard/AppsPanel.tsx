@@ -16,6 +16,7 @@ import { sortApps } from '../../lib/dashboardApps'
 import { AppStatusText } from '../apps/AsleepStatus'
 import { useEnvironmentScope } from '../../lib/environmentScope'
 import { appPanelQueryOptions } from '../../queries/appPages'
+import { useDomainUrl } from '../overview/useAppUrl'
 import { AppLogo } from '../apps/AppMetaChips'
 import { NewAppMenu } from '../NewAppMenu'
 import { FLOATING_CARD } from './cardStyle'
@@ -45,6 +46,7 @@ function imageTag(image: string): string {
 function AppTile({ app, list }: { app: AppListEntry; list: boolean }) {
   const { t } = useTranslation('dashboard')
   const domain = app.domains?.[0]
+  const domainUrl = useDomainUrl(Boolean(domain))
   return (
     <li
       className={cn(
@@ -79,7 +81,7 @@ function AppTile({ app, list }: { app: AppListEntry; list: boolean }) {
           aria-label={t('apps.open', { domain })}
           nativeButton={false}
           render={
-            <a href={`https://${domain}`} target="_blank" rel="noreferrer" />
+            <a href={domainUrl(domain)} target="_blank" rel="noreferrer" />
           }
         >
           <ExternalLinkGlassIcon size="1.4em" />

@@ -44,6 +44,16 @@ type DNSProviderFix struct {
 	Provider string `json:"provider,omitempty"`
 }
 
+// DNSTunnelRoute are the Cloudflare tunnel values for a proxied or tunneled name.
+type DNSTunnelRoute struct {
+	Enabled          bool     `json:"enabled"`
+	PublicHostname   string   `json:"public_hostname"`
+	Service          string   `json:"service"`
+	HTTPHostHeader   string   `json:"http_host_header"`
+	OriginServerName string   `json:"origin_server_name"`
+	Warnings         []string `json:"warnings,omitempty"`
+}
+
 // DNSProviderTestResult is the outcome of a resolution test.
 type DNSProviderTestResult struct {
 	Status     string           `json:"status"`
@@ -54,6 +64,7 @@ type DNSProviderTestResult struct {
 	Message    string           `json:"message"`
 	Fixes      []DNSProviderFix `json:"fixes,omitempty"`
 	DigCommand string           `json:"dig_command,omitempty"`
+	Tunnel     *DNSTunnelRoute  `json:"tunnel,omitempty"`
 }
 
 func dnsProviderPath(app string) string {

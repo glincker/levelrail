@@ -692,7 +692,7 @@
       "env": "Aus der Konfiguration",
       "none": "Unbekannt"
     },
-    "nat": "Diese Adresse liegt auf keiner Netzwerkschnittstelle hier, daher steht der Server hinter NAT oder einer Adressumsetzung in der Cloud. Leite die Ports 80 und 443 an sie weiter.",
+    "nat": "Diese Adresse liegt auf keiner Netzwerkschnittstelle dieses Servers, er steht also hinter NAT oder einer Cloud-Adresszuordnung. Leiten Sie die öffentlichen Ports 80 und 443 an die Ports weiter, die dieser Server für App-Verkehr nutzt (bei einer NAS-Installation: 80 auf 18080 und 443 auf 18443). Domains, die über einen Tunnel laufen, brauchen keine Weiterleitung.",
     "upstream": "Ein Proxy davor beendet TLS. Zeige das DNS auf diesen Proxy, nicht auf diesen Server.",
     "noneDetected": "Es wurde keine öffentliche Adresse erkannt. Lege sie unten fest, damit DNS-Prüfungen und Einträge stimmen.",
     "override": "Adresse manuell festlegen",

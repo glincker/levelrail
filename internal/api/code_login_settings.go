@@ -40,6 +40,10 @@ type loginOptionsResponse struct {
 	SSOProvider string `json:"sso_provider,omitempty"`
 	// Passkeys is true only when this server can run a passkey ceremony.
 	Passkeys bool `json:"passkeys"`
+	// PasskeyRPID is the host passkeys are bound to; the browser gets it in every ceremony anyway.
+	PasskeyRPID string `json:"passkey_rp_id,omitempty"`
+	// PasskeyOffReason is no_url, ip_address or invalid when Passkeys is false.
+	PasskeyOffReason string `json:"passkey_off_reason,omitempty"`
 	// LocalVM is true inside the Mac app's VM, where host recovery commands differ.
 	LocalVM bool `json:"local_vm"`
 	// InstallKind is host, container or synology, so first run shows a command that works.
@@ -111,7 +115,10 @@ func (rt *Router) handleLoginOptions(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	out := loginOptionsResponse{CodeLogin: s.Admins || s.Others, EmailConfigured: rt.emailReady(r.Context())}
-	out.Passkeys = rt.mfaLib != nil && rt.mfaLib.mfa != nil && rt.mfaLib.mfa.PasskeysAvailable()
+	if rt.mfaLib != nil && rt.mfaLib.mfa != nil {
+		setup := rt.mfaLib.mfa.PasskeySetup(r.Context())
+		out.Passkeys, out.PasskeyRPID, out.PasskeyOffReason = setup.RPID != "", setup.RPID, setup.OffReason
+	}
 	out.LocalVM = localVM()
 	out.InstallKind = installKind()
 	out.SSORoute = rt.routeSSODomain(r)

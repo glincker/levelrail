@@ -186,6 +186,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 		api.WithIngressPortOwner(ingressDriver),
 		api.WithDoctorIngressPorts(ingressPortFromAddr(ingressHTTPAddr()), ingressPortFromAddr(ingressHTTPSAddr())),
 		api.WithIngressBoundPorts(ingressDriver.BoundPorts),
+		api.WithIngressListenAddr(ingressHTTPSAddr()),
 		api.WithCertCacheReset(ingressDriver.ResetCertCache),
 		api.WithDashboardListenAddr(httpAddr()),
 		api.WithDoctorNetworkTimeout(doctorNetworkTimeout(logger)),
@@ -525,7 +526,7 @@ func rootHandler(d rootDeps) (http.Handler, *api.Router) {
 	}
 	apiChain := rt.Handler()
 	shell := rt.WithHSTS(rt.DashboardAuthGate(apiChain, web.HandlerWithPublicURL(b, previewURL(db))))
-	return api.IngressHopMiddleware(rt.StatusHostHandler(modelGateway.Middleware(composeMux(apiChain, webhookHandler, shell)))), rt
+	return api.IngressHopMiddleware(api.ObserveTunnelProbe(rt.StatusHostHandler(modelGateway.Middleware(composeMux(apiChain, webhookHandler, shell))))), rt
 }
 
 // previewURL reads the saved dashboard URL live, then the env override; never a guessed address.

@@ -14,7 +14,11 @@ import {
 } from '../queries/httpsStatus'
 import { HttpsPreflightLights } from './HttpsPreflightLights'
 import type { HttpsStatus } from '../queries/httpsStatus'
-import { useUpdateDashboardUrl } from '../queries/dashboardUrl'
+import {
+  isPasskeyResetConflict,
+  useUpdateDashboardUrl,
+} from '../queries/dashboardUrl'
+import { PasskeyResetConfirm } from './passkeys/PasskeyResetConfirm'
 import { libraryCertForHost, ownCertsQueryOptions } from '../queries/tlsLibrary'
 import { usePublicIp } from '../lib/publicIp'
 import { useAuthUsername } from '../hooks/useAuthUsername'
@@ -59,11 +63,14 @@ function useAutoSaveDashboardUrl(status: HttpsStatus | undefined) {
             title: t('card.dashboardUrlSaved', { url: target }),
             type: 'success',
           }),
-        onError: () =>
-          toast.add({ title: t('card.dashboardUrlFailed'), type: 'error' }),
+        onError: (error) => {
+          if (isPasskeyResetConflict(error)) return
+          toast.add({ title: t('card.dashboardUrlFailed'), type: 'error' })
+        },
       },
     )
   }, [status, update, t])
+  return update
 }
 
 function EnableForm({
@@ -232,7 +239,7 @@ export function EnableHttpsCard({ compact = false }: { compact?: boolean }) {
   const username = useAuthUsername()
   const publicIp = usePublicIp()
   const [retrying, setRetrying] = useState(false)
-  useAutoSaveDashboardUrl(status)
+  const saveUrl = useAutoSaveDashboardUrl(status)
 
   const showForm = status?.state === 'off' || retrying
   const initialEmail =
@@ -318,6 +325,7 @@ export function EnableHttpsCard({ compact = false }: { compact?: boolean }) {
             rechecking={isFetching}
           />
         ) : null}
+        <PasskeyResetConfirm update={saveUrl} />
       </CardContent>
     </Card>
   )

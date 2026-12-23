@@ -170,7 +170,7 @@ Apps answer on 18080 and 18443. Visitors expect 80 and 443. Choose one way to co
 2. Forward external port 443 to `NAS_LAN_IP:18443`.
 3. Point your domain's DNS record at your public address.
 
-Forward both, so automatic certificates and HTTPS visitors work. Some internet providers block ports 80 or 443, or put you behind carrier-grade NAT, and then forwarding cannot work.
+Forward both, so automatic certificates and HTTPS visitors work. Plain HTTP visitors are redirected to HTTPS on port 443. If you open apps directly on 18443 without forwarding, set the public HTTPS port to `18443` in the ingress settings. Some internet providers block ports 80 or 443, or put you behind carrier-grade NAT, and then forwarding cannot work.
 
 **A tunnel**
 

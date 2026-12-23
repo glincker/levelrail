@@ -1,6 +1,7 @@
 import { useApp } from '../../../queries/apps'
 import { AppMaintenanceToggle } from '../../maintenance/AppMaintenanceToggle'
 import { DomainAttachButton } from '../../domainAttach/DomainAttachActions'
+import { UpstreamHttpsNotice } from '../../UpstreamHttpsNotice'
 import { DomainEditor } from '../../DomainEditor'
 import { AppIngressLimitsCard } from '../../AppIngressLimitsCard'
 import { ShieldRecommendedCard } from '../../ShieldRecommendedCard'
@@ -15,6 +16,7 @@ export function DomainsTab({ name }: { name: string }) {
         <AppMaintenanceToggle appName={name} />
         <DomainAttachButton appId={name} />
       </div>
+      <UpstreamHttpsNotice appName={name} />
       <DomainEditor app={app} />
       {showDomainExtras(app.domains) ? (
         <>

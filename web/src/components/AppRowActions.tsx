@@ -31,6 +31,7 @@ import {
 import { toast } from '@/components/ui/toast'
 import { useRedeployApp } from '../hooks/useRedeployApp'
 import { useRestartApp, useStartApp, useStopApp } from '../queries/apps'
+import { useDomainUrl } from './overview/useAppUrl'
 import type { AppListEntry } from '../types/appDetail'
 
 export function AppRowActions({ app }: { app: AppListEntry }) {
@@ -46,6 +47,7 @@ export function AppRowActions({ app }: { app: AppListEntry }) {
     },
   })
   const domain = app.domains?.[0]
+  const domainUrl = useDomainUrl(Boolean(domain))
 
   function run(
     mutate: typeof restartApp.mutate,
@@ -131,7 +133,7 @@ export function AppRowActions({ app }: { app: AppListEntry }) {
           </DropdownMenuItem>
           {domain ? (
             <DropdownMenuLinkItem
-              href={`https://${domain}`}
+              href={domainUrl(domain)}
               target="_blank"
               rel="noreferrer"
             >

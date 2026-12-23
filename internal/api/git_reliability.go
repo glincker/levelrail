@@ -427,7 +427,7 @@ func (rt *Router) webhookPublicURLFix() fixit.Fix {
 				a.Detail += ": " + base
 			}
 			a.Param = &fixit.Param{Name: "url", Free: true, Options: []fixit.Option{}}
-			a.Changes = []fixit.Change{{Label: "Save the public URL as the dashboard URL", Detail: "webhook URLs are built from it"}}
+			a.Changes = []fixit.Change{{Label: "Save the public URL as the dashboard URL", Detail: "webhook URLs are built from it"}, {Label: "Passkeys move to that host", Detail: "ones registered on another host must be added again"}}
 			return a, nil
 		},
 		Run: func(ctx context.Context, in fixit.Input) error {

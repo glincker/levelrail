@@ -101,6 +101,7 @@ func (rt *Router) doctorFacts(ctx context.Context, svc *store.DesiredService, do
 		f.TLSTerminatedUpstream = s.TLSTerminatedUpstream
 		f.ACMEEnabled = s.EffectiveACMEEnabled()
 		f.HTTPSPort = s.PublicLinkPort()
+		f.ListenHTTPPort, f.ListenHTTPSPort = rt.linkHTTPPort(), rt.linkHTTPSPort()
 	}
 	if conds, err := rt.deploys.GetConditionsForControllers(ctx, []string{applicationControllerName(svc.Name)}); err == nil {
 		f.AppState = doctorAppFacts(conds[applicationControllerName(svc.Name)])

@@ -92,5 +92,21 @@
     "lastMethod": "Esta es tu única forma de iniciar sesión. Añade primero otra passkey, una contraseña o la autenticación de dos factores.",
     "network": "No se pudo contactar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
     "unknown": "Algo salió mal con la passkey. Inténtalo de nuevo."
+  },
+  "blocked": {
+    "title": "Las passkeys aún no funcionan aquí",
+    "no_url": "No hay una URL del panel configurada. Las passkeys están vinculadas a esa dirección.",
+    "ip_address": "La URL del panel es una dirección IP. Las passkeys necesitan un nombre de dominio.",
+    "invalid": "La URL del panel no sirve para passkeys. Revisa la dirección.",
+    "other_host": "Las passkeys están vinculadas a {{rpId}}, pero esta página está abierta en {{host}}. Abre el panel en {{rpId}}.",
+    "insecure": "Esta página no usa https. Abre el panel por https para usar passkeys.",
+    "link": "Ajustes de la URL del panel"
+  },
+  "urlChange": {
+    "title": "Las passkeys registradas dejarán de funcionar",
+    "body": "Todas las passkeys de este servidor siguen vinculadas a la dirección anterior. Tras el cambio hay que añadirlas de nuevo en la nueva.",
+    "fallback": "Asegúrate de que cada cuenta pueda iniciar sesión de otra forma, por ejemplo con una contraseña.",
+    "confirm": "Guardar de todos modos",
+    "cancel": "Cancelar"
   }
 }

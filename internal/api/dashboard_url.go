@@ -1,8 +1,10 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"net/url"
@@ -11,6 +13,31 @@ import (
 
 type dashboardURLResource struct {
 	DashboardURL string `json:"dashboard_url"`
+}
+
+type dashboardURLUpdateRequest struct {
+	DashboardURL string `json:"dashboard_url"`
+	// AcceptPasskeyReset confirms that passkeys bound to the current host stop working.
+	AcceptPasskeyReset bool `json:"accept_passkey_reset"`
+}
+
+const errCodePasskeysWouldStop = "passkeys_would_stop"
+
+// passkeyURLWarning says which passkeys saving u would strand, "" when none.
+func (rt *Router) passkeyURLWarning(ctx context.Context, u string) (string, error) {
+	if rt.mfaLib == nil || rt.mfaLib.mfa == nil {
+		return "", nil
+	}
+	impact, err := rt.mfaLib.mfa.PasskeyImpact(ctx, u)
+	if err != nil || impact.Passkeys == 0 {
+		return "", err
+	}
+	next := "passkeys would be off with this dashboard URL"
+	if impact.NewRPID != "" {
+		next = "they must be added again on " + impact.NewRPID
+	}
+	return fmt.Sprintf("this change stops passkeys registered on %s from working (%d registered on this instance): %s. Make sure every account can sign in another way, such as a password",
+		impact.CurrentRPID, impact.Passkeys, next), nil
 }
 
 // insecureLoginResponse is the 403 body for a refused plain-HTTP sign-in.
@@ -47,7 +74,7 @@ func (rt *Router) handleGetDashboardURL(w http.ResponseWriter, r *http.Request) 
 }
 
 func (rt *Router) handleUpdateDashboardURL(w http.ResponseWriter, r *http.Request) {
-	var req dashboardURLResource
+	var req dashboardURLUpdateRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
@@ -62,6 +89,17 @@ func (rt *Router) handleUpdateDashboardURL(w http.ResponseWriter, r *http.Reques
 	if strings.HasPrefix(u, "https://") && !requestIsHTTPS(r) && !peerIsLoopback(r) && !rt.allowInsecureLogin {
 		writeError(w, http.StatusConflict, "open the dashboard at "+u+" and save this setting from there, so sign-in over https is proven to work first")
 		return
+	}
+	if !req.AcceptPasskeyReset {
+		warning, err := rt.passkeyURLWarning(r.Context(), u)
+		if err != nil {
+			rt.internalError(w, "api: check passkeys for dashboard url failed", err)
+			return
+		}
+		if warning != "" {
+			writeCodedError(w, http.StatusConflict, errCodePasskeysWouldStop, warning+". Send accept_passkey_reset to save anyway")
+			return
+		}
 	}
 	if err := rt.ingressSettings.SetDashboardURL(r.Context(), u); err != nil {
 		rt.internalError(w, "api: set dashboard url failed", err)

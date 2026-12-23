@@ -26,7 +26,7 @@ func authEngineOptions(ctx context.Context, logger *slog.Logger, b *brand.Brand,
 		DeviceTokenTTL: api.DeviceTokenTTL(),
 		DeviceCodeTTL:  api.DeviceCodeTTL(),
 		Sessions:       authSessionsHooks(db, logger),
-		MFA:            authengine.MFAConfig{DashboardURL: authengine.LoadDashboardURL(ctx, db)},
+		MFA:            authengine.MFAConfig{DashboardURL: authengine.LoadDashboardURL(ctx, db), LiveDashboardURL: authengine.DashboardURLSource(db)},
 	}
 	if dial := dashboardDialAddr(httpAddr()); dial != "" {
 		cfg.BaseURL = "http://" + dial

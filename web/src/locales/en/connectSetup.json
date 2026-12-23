@@ -86,6 +86,7 @@
       "expiresExact": "Expires {{date}}",
       "localOnly": "{{host}} is a private network address. Only people on that network can open this link.",
       "plainHttp": "This link uses plain HTTP, so it is not encrypted in transit.",
+      "setDomain": "Set dashboard domain",
       "mail": {
         "checking": "Checking whether an email can be sent...",
         "unknown": "Could not check email delivery. Share the link yourself.",

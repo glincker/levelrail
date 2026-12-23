@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"net/http"
 	"net/url"
 	"slices"
@@ -87,6 +88,15 @@ type HostnameRoute struct {
 	Hostname string `json:"hostname"`
 	Service  string `json:"service"`
 	Path     string `json:"path,omitempty"`
+	// Origin overrides the rule's origin settings; nil keeps what the tunnel already has.
+	Origin *OriginSettings `json:"-"`
+}
+
+// OriginSettings are the origin parameters Levelrail sets on a route it creates.
+type OriginSettings struct {
+	ServerName  string
+	HostHeader  string
+	NoTLSVerify bool
 }
 
 // HostnameDiff is one change a hostname update makes to the tunnel config.
@@ -120,6 +130,8 @@ type cfIngressRule struct {
 	Hostname string `json:"hostname,omitempty"`
 	Path     string `json:"path,omitempty"`
 	Service  string `json:"service"`
+
+	Origin *OriginSettings `json:"-"`
 }
 
 type cfTunnelConfig struct {
@@ -206,10 +218,76 @@ func (t *TunnelClient) ingress(ctx context.Context, id string) ([]cfIngressRule,
 	return rules, nil
 }
 
+// putIngress rewrites the rules only: the config is replaced whole, so everything else is read back first.
 func (t *TunnelClient) putIngress(ctx context.Context, id string, rules []cfIngressRule) error {
-	all := append(slices.Clone(rules), cfIngressRule{Service: "http_status:404"})
-	body := map[string]any{"config": map[string]any{"ingress": all}}
-	return t.C.Do(ctx, http.MethodPut, t.path("/"+url.PathEscape(id)+"/configurations"), nil, body, nil)
+	path := t.path("/" + url.PathEscape(id) + "/configurations")
+	var cur struct {
+		Config map[string]any `json:"config"`
+	}
+	if err := t.C.Do(ctx, http.MethodGet, path, nil, nil, &cur); err != nil {
+		return err
+	}
+	cfg := cur.Config
+	if cfg == nil {
+		cfg = map[string]any{}
+	}
+	cfg["ingress"] = mergeIngress(cfg["ingress"], rules)
+	return t.C.Do(ctx, http.MethodPut, path, nil, map[string]any{"config": cfg}, nil)
+}
+
+// mergeIngress builds the new rule list, carrying over unknown rule keys and origin settings.
+func mergeIngress(current any, rules []cfIngressRule) []any {
+	old := map[string]map[string]any{}
+	catchAll := map[string]any{"service": "http_status:404"}
+	list, _ := current.([]any)
+	for _, item := range list {
+		rule, ok := item.(map[string]any)
+		if !ok {
+			continue
+		}
+		host, _ := rule["hostname"].(string)
+		if host == "" {
+			catchAll = rule
+			continue
+		}
+		path, _ := rule["path"].(string)
+		old[routeKey(strings.ToLower(host), path)] = rule
+	}
+	out := make([]any, 0, len(rules)+1)
+	for _, r := range rules {
+		rule := maps.Clone(old[routeKey(strings.ToLower(r.Hostname), r.Path)])
+		if rule == nil {
+			rule = map[string]any{}
+		}
+		rule["hostname"], rule["service"] = r.Hostname, r.Service
+		if r.Path != "" {
+			rule["path"] = r.Path
+		}
+		if r.Origin != nil {
+			rule["originRequest"] = mergeOrigin(rule["originRequest"], *r.Origin)
+		}
+		out = append(out, rule)
+	}
+	return append(out, catchAll)
+}
+
+func mergeOrigin(current any, o OriginSettings) map[string]any {
+	existing, _ := current.(map[string]any)
+	out := maps.Clone(existing)
+	if out == nil {
+		out = map[string]any{}
+	}
+	set := func(key string, value any, keep bool) {
+		if keep {
+			out[key] = value
+		} else {
+			delete(out, key)
+		}
+	}
+	set("originServerName", o.ServerName, o.ServerName != "")
+	set("httpHostHeader", o.HostHeader, o.HostHeader != "")
+	set("noTLSVerify", true, o.NoTLSVerify)
+	return out
 }
 
 // zoneFor picks the zone whose name is the longest suffix of the hostname.
@@ -271,6 +349,11 @@ func (t *TunnelClient) recordsAt(ctx context.Context, zoneID, host string) ([]DN
 		}
 	}
 	return out, nil
+}
+
+// RecordsAt lists the DNS records at one exact name.
+func (t *TunnelClient) RecordsAt(ctx context.Context, zoneID, host string) ([]DNSRecord, error) {
+	return t.recordsAt(ctx, zoneID, host)
 }
 
 func (t *TunnelClient) zones(ctx context.Context) ([]cfZone, error) {
@@ -661,7 +744,7 @@ func (p HostnamesPlan) CNAMEZones() []string {
 func toRules(rs []HostnameRoute) []cfIngressRule {
 	out := make([]cfIngressRule, 0, len(rs))
 	for _, r := range rs {
-		out = append(out, cfIngressRule{Hostname: r.Hostname, Service: r.Service, Path: r.Path})
+		out = append(out, cfIngressRule{Hostname: r.Hostname, Service: r.Service, Path: r.Path, Origin: r.Origin})
 	}
 	return out
 }

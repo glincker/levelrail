@@ -67,6 +67,18 @@ func (rt *Router) registerSettingsRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/settings/cloudflare-tunnel", rt.requireAbility(AbilityRead, rt.handleGetCloudflareTunnelSettings))
 	mux.HandleFunc("PUT /api/v1/settings/cloudflare-tunnel", rt.requireAbility(AbilityRoot, rt.handleUpdateCloudflareTunnelSettings))
 	mux.HandleFunc("DELETE /api/v1/settings/cloudflare-tunnel", rt.requireAbility(AbilityRoot, rt.handleDisconnectCloudflareTunnel))
+	// Requests a public hostname through Cloudflare and explains a failure; public addresses only.
+	mux.HandleFunc("POST /api/v1/settings/cloudflare-tunnel/check", rt.requireAbility(AbilityRoot, rt.handleCheckCloudflareTunnelHostname))
+	// The routes the connector logged, with recent origin errors. Root, as it names hostnames.
+	mux.HandleFunc("GET /api/v1/settings/cloudflare-tunnel/routes", rt.requireAbility(AbilityRoot, rt.handleCloudflareTunnelRoutes))
+	// Publishes an app through the tunnel: route, DNS record, app domain; dry run shows the path and changes.
+	mux.HandleFunc("POST /api/v1/domains/publish", rt.requireAbility(AbilityWrite, rt.handlePublishThroughTunnel))
+	// Removes only what publishing that hostname created.
+	mux.HandleFunc("POST /api/v1/domains/unpublish", rt.requireAbility(AbilityWrite, rt.handleUnpublishFromTunnel))
+	// Lists the hostnames published through the tunnel for one app.
+	mux.HandleFunc("GET /api/v1/domains/published", rt.requireAbility(AbilityWrite, rt.handleListPublished))
+	// Puts the dashboard on a public hostname through a tunnel; dry run lists the changes, applying needs step-up.
+	mux.HandleFunc("POST /api/v1/settings/dashboard-tunnel", rt.requireAbility(AbilityRoot, rt.handleDashboardTunnel))
 	// Connector output can name hostnames and origins, so it is Root, not Read.
 	mux.HandleFunc("GET /api/v1/settings/cloudflare-tunnel/logs", rt.requireAbility(AbilityRoot, rt.handleCloudflareTunnelLogs))
 	mux.HandleFunc("GET /api/v1/settings/cloudflare-dns", rt.requireAbility(AbilityRead, rt.handleGetCloudflareDNSSettings))

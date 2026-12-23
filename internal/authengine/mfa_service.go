@@ -96,7 +96,7 @@ type MFA struct {
 	store    *sqlitestore.Store
 	db       *sql.DB
 	totp     bool
-	passkeys bool
+	passkeys *passkeyHost
 
 	mu          sync.Mutex
 	enrollments map[string]pendingEnrollment
@@ -119,9 +119,6 @@ func NewMFA(e *Engine, db *sql.DB) (*MFA, error) {
 
 // TOTPAvailable reports whether the library holds an encryption key for TOTP secrets.
 func (m *MFA) TOTPAvailable() bool { return m.totp }
-
-// PasskeysAvailable reports whether a relying party could be derived.
-func (m *MFA) PasskeysAvailable() bool { return m.passkeys }
 
 // EngineID maps a Levelrail user id to the library's.
 func (m *MFA) EngineID(ctx context.Context, legacyID string) (theauth.ULID, error) {
@@ -368,7 +365,11 @@ func (m *MFA) PasskeyBeginRegistration(ctx context.Context, legacyID string) (*p
 	if err != nil {
 		return nil, "", err
 	}
-	creation, tok, err := m.auth.BeginPasskeyRegistration(ctx, uid)
+	auth, _ := m.passkeys.current(ctx)
+	if auth == nil {
+		return nil, "", ErrPasskeysNotConfigured
+	}
+	creation, tok, err := auth.BeginPasskeyRegistration(ctx, uid)
 	if err != nil {
 		return nil, "", fmt.Errorf("authengine: begin passkey registration: %w", err)
 	}
@@ -381,7 +382,11 @@ func (m *MFA) PasskeyFinishRegistration(ctx context.Context, legacyID, challenge
 	if err != nil {
 		return Passkey{}, err
 	}
-	cred, err := m.auth.FinishPasskeyRegistration(ctx, uid, challenge, label, body)
+	auth, _ := m.passkeys.current(ctx)
+	if auth == nil {
+		return Passkey{}, ErrPasskeysNotConfigured
+	}
+	cred, err := auth.FinishPasskeyRegistration(ctx, uid, challenge, label, body)
 	if isCode(err, theauth.CodeWebAuthn) {
 		return Passkey{}, fmt.Errorf("%w: %s", ErrPasskeyRejected, errorChain(err))
 	}
@@ -393,7 +398,11 @@ func (m *MFA) PasskeyFinishRegistration(ctx context.Context, legacyID, challenge
 
 // PasskeyBeginLogin starts a discoverable sign-in ceremony.
 func (m *MFA) PasskeyBeginLogin(ctx context.Context) (*protocol.CredentialAssertion, string, error) {
-	assertion, tok, err := m.auth.BeginPasskeyLogin(ctx)
+	auth, _ := m.passkeys.current(ctx)
+	if auth == nil {
+		return nil, "", ErrPasskeysNotConfigured
+	}
+	assertion, tok, err := auth.BeginPasskeyLogin(ctx)
 	if err != nil {
 		return nil, "", fmt.Errorf("authengine: begin passkey login: %w", err)
 	}
@@ -403,7 +412,11 @@ func (m *MFA) PasskeyBeginLogin(ctx context.Context) (*protocol.CredentialAssert
 // PasskeyFinishLogin verifies the assertion and returns the Levelrail user id it belongs to.
 // The library session it opens is revoked: the caller establishes the session it wants.
 func (m *MFA) PasskeyFinishLogin(ctx context.Context, challenge string, body io.Reader, userAgent, ip string) (string, error) {
-	_, sess, err := m.auth.FinishPasskeyLogin(ctx, challenge, body, userAgent, ip)
+	auth, _ := m.passkeys.current(ctx)
+	if auth == nil {
+		return "", ErrPasskeysNotConfigured
+	}
+	_, sess, err := auth.FinishPasskeyLogin(ctx, challenge, body, userAgent, ip)
 	if err != nil {
 		if isCode(err, theauth.CodeWebAuthn) || isCode(err, theauth.CodeAccountDisabled) || errors.Is(err, theauth.ErrReplayDetected) {
 			return "", fmt.Errorf("%w: %s", ErrPasskeyRejected, errorChain(err))

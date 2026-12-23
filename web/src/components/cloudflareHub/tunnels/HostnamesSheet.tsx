@@ -15,9 +15,9 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { toast } from '@/components/ui/toast'
-import { lanServiceUrl } from '@/components/cloudflareTunnel/connectorCommands'
 import { CfApiError } from '../../../queries/cloudflareApi'
 import type { DnsFocus } from '../tabRegistry'
+import { useCloudflareTunnelStatus } from '../../../queries/cloudflareTunnel'
 import { hubStepUpMessage, useHubStepUp } from '../../../hooks/useHubStepUp'
 import {
   isDnsConflictError,
@@ -27,14 +27,6 @@ import {
   type Tunnel,
 } from '../../../queries/cloudflareTunnels'
 
-const DEFAULT_SERVICE = 'http://localhost:8080'
-const PRESETS = [
-  'http://localhost:8080',
-  'http://localhost:3000',
-  'http://localhost:80',
-  'https://localhost:443',
-  'http://host.docker.internal:8080',
-] as const
 const CUSTOM = 'custom'
 
 interface Row extends HostnameInput {
@@ -57,8 +49,11 @@ export function HostnamesSheet({
 }>) {
   const { t } = useTranslation('cloudflareHub')
   const save = useSaveHostnames()
-  const lan = lanServiceUrl()
-  const presets: readonly string[] = lan ? [lan, ...PRESETS] : PRESETS
+  const services = useCloudflareTunnelStatus(true).data?.services
+  const presets = [services?.dashboard, services?.apps].filter(
+    (url): url is string => Boolean(url),
+  )
+  const defaultService = presets[0] ?? ''
   const [rows, setRows] = useState<Row[]>(() =>
     tunnel.hostnames.length > 0
       ? tunnel.hostnames.map((h) =>
@@ -67,7 +62,7 @@ export function HostnamesSheet({
       : [
           mkRow({
             hostname: zoneName ? `app.${zoneName}` : '',
-            service: DEFAULT_SERVICE,
+            service: '',
           }),
         ],
   )
@@ -87,7 +82,7 @@ export function HostnamesSheet({
       .filter((r) => r.hostname.trim() !== '')
       .map(({ hostname, service, path }) => ({
         hostname: hostname.trim(),
-        service: service.trim(),
+        service: service.trim() || defaultService,
         ...(path ? { path } : {}),
       }))
   const fail = (err: unknown) => {
@@ -138,9 +133,7 @@ export function HostnamesSheet({
         </SheetHeader>
         <div className="grid gap-3 px-4 pb-4">
           <p className="text-xs text-muted-foreground">
-            {t('tunnels.serviceHint', {
-              url: lan ?? 'http://host.docker.internal:8080',
-            })}
+            {t('tunnels.serviceHint', { url: defaultService })}
           </p>
           <ul className="grid gap-2">
             {rows.map((r, i) => (
@@ -158,7 +151,7 @@ export function HostnamesSheet({
                 />
                 <Input
                   aria-label={t('tunnels.service', { n: i + 1 })}
-                  value={r.service}
+                  value={r.service || defaultService}
                   onChange={(e) => edit(r.key, { service: e.target.value })}
                   className="font-mono"
                   autoComplete="off"
@@ -204,7 +197,7 @@ export function HostnamesSheet({
                   ...rs,
                   mkRow({
                     hostname: zoneName ? `.${zoneName}` : '',
-                    service: DEFAULT_SERVICE,
+                    service: '',
                   }),
                 ])
                 setPlan(null)

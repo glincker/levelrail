@@ -108,6 +108,21 @@ func printLBHuman(out io.Writer, r apiclient.LoadBalancerResource) {
 	}
 }
 
+// printUpstreamHint offers the fix when the app's port speaks HTTPS but the ingress sends HTTP.
+func printUpstreamHint(out io.Writer, prog string, r apiclient.LoadBalancerResource) {
+	p := r.Probe
+	if p == nil || !p.SpeaksHTTPS || (r.Config != nil && r.Config.UpstreamTLS != nil) {
+		return
+	}
+	cmd := fmt.Sprintf("%s lb set %s --upstream-tls", prog, r.AppName)
+	_, _ = fmt.Fprintln(out, "warning:    the app serves HTTPS but is reached over HTTP")
+	if p.CertTrusted {
+		_, _ = fmt.Fprintf(out, "fix:        %s --upstream-tls-server-name %s\n", cmd, p.ServerName)
+		return
+	}
+	_, _ = fmt.Fprintf(out, "fix:        its certificate does not verify. To accept it unverified: %s --upstream-tls-insecure\n", cmd)
+}
+
 func runLBShow(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {
 	fs, tokenFlagP, apiURLFlagP, profileFlagP, jsonOutP, outputFlagP, queryFlagP := apiFlagSet(prog, "lb show", "print the config as JSON to stdout and nothing else", stderr)
 	fs.Usage = func() {
@@ -118,11 +133,14 @@ func runLBShow(prog string, args []string, stdout, stderr io.Writer, lookupEnv f
 	if !ok {
 		return exitCode
 	}
-	res, err := client.GetLoadBalancer(context.Background(), name)
+	res, err := client.GetLoadBalancerProbe(context.Background(), name)
 	if err != nil {
 		return reportError(stdout, stderr, jsonOut, fmt.Errorf("get load balancer for app %q: %w", name, err))
 	}
-	return writeScheduledTaskResult(stdout, stderr, of, res, func() { printLBHuman(stdout, res) })
+	return writeScheduledTaskResult(stdout, stderr, of, res, func() {
+		printLBHuman(stdout, res)
+		printUpstreamHint(stdout, prog, res)
+	})
 }
 
 func runLBClear(prog string, args []string, stdout, stderr io.Writer, lookupEnv func(string) (string, bool)) int {

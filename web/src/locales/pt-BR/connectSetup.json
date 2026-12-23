@@ -86,6 +86,7 @@
       "expiresExact": "Expira em {{date}}",
       "localOnly": "{{host}} é um endereço de rede privada. Somente quem está nessa rede pode abrir este link.",
       "plainHttp": "Este link usa HTTP sem criptografia.",
+      "setDomain": "Definir domínio do painel",
       "mail": {
         "checking": "Verificando se é possível enviar e-mail...",
         "unknown": "Não foi possível verificar o envio. Compartilhe o link você mesmo.",

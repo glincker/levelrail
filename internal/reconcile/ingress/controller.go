@@ -6,6 +6,7 @@ package ingress
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"encoding/pem"
 	"fmt"
 	"log/slog"
@@ -670,6 +671,28 @@ func (c *Controller) previewWildcardFor(ctx context.Context, hasDNS bool) ingres
 		return ingress.PreviewWildcard{Domain: st.Domain, Keep: st.Keep, Hosts: st.Hosts}
 	}
 	return ingress.PreviewWildcard{}
+}
+
+// noteMissingDNS01 records, per domain, why DNS-01 is skipped with no usable provider.
+func (c *Controller) noteMissingDNS01(ctx context.Context, claimed map[string]string, acmeOn bool) {
+	allHosts := acmeOn && c.dns01AllHostsOn(ctx)
+	for host := range claimed {
+		switch {
+		case acmeOn && ingress.IsWildcardDomain(host):
+			c.issues.note(host, store.DomainCondDNS01Unavailable, store.DomainConditionDegraded,
+				"wildcard certificate needs a DNS provider for DNS-01 and none is enabled, so only HTTP-01 is attempted and will fail for the wildcard")
+		case allHosts:
+			c.issues.note(host, store.DomainCondDNS01Unavailable, store.DomainConditionDegraded,
+				"DNS-01 for all hosts is on but no DNS provider is usable, so it is skipped and HTTP-01 is used; connect a provider or turn the setting off")
+		}
+	}
+	if allHosts {
+		return
+	}
+	for _, host := range c.perHostDNS01(ctx, claimed) {
+		c.issues.note(host, store.DomainCondDNS01Unavailable, store.DomainConditionDegraded,
+			"this domain asked for a DNS-01 certificate but no DNS provider is enabled, so HTTP-01 is used")
+	}
 }
 
 // WithLANDomain supplies the live ingress.lan_domain value, resolved on each pass.
@@ -1391,19 +1414,8 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 	}
 
 	dnsProvider := c.resolveDNSProvider(ctx)
-	if dnsProvider == nil && !settings.TLSTerminatedUpstream && settings.EffectiveACMEEnabled() {
-		for host := range claimedHosts {
-			if ingress.IsWildcardDomain(host) {
-				c.issues.note(host, store.DomainCondDNS01Unavailable, store.DomainConditionDegraded,
-					"wildcard certificate needs a DNS provider for DNS-01 and none is enabled, so only HTTP-01 is attempted and will fail for the wildcard")
-			}
-		}
-	}
 	if dnsProvider == nil {
-		for _, host := range c.perHostDNS01(ctx, claimedHosts) {
-			c.issues.note(host, store.DomainCondDNS01Unavailable, store.DomainConditionDegraded,
-				"this domain asked for a DNS-01 certificate but no DNS provider is enabled, so HTTP-01 is used")
-		}
+		c.noteMissingDNS01(ctx, claimedHosts, !settings.TLSTerminatedUpstream && settings.EffectiveACMEEnabled())
 	}
 	for host, why := range standalonePlan.unrouted {
 		if !c.issues.has(host, store.DomainConditionDropped) {
@@ -1416,6 +1428,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		ListenAddr:           c.listenAddr,
 		HTTPPort:             httpPortFromAddr(c.httpListenAddr),
 		HTTPRedirect:         c.httpRedirect && !settings.TLSTerminatedUpstream,
+		PublicHTTPSPort:      settings.PublicHTTPSPort,
 		FallbackCertLifetime: fallbackLifetimeString(c.fallbackCertLifetime),
 		LazyCertHosts:        lazyCertHosts,
 		PlainHTTP:            settings.TLSTerminatedUpstream,
@@ -1448,7 +1461,7 @@ func (c *Controller) Reconcile(ctx context.Context) (reconcile.Result, error) {
 		TunnelClient:         tunnelpeer.Enabled(),
 		Streams:              streamRoutes,
 	}
-	routesOpts.InternalTLSHosts = c.upstreamTLSHosts(ctx, settings.PrimaryDomain)
+	routesOpts.InternalTLSHosts = append(c.upstreamTLSHosts(ctx, settings.PrimaryDomain), c.publishedTunnelHosts(ctx)...)
 	routesOpts.InternalSuffixes = c.internalSuffixesNow(ctx)
 	libSettings := c.tlsLibrarySettingsNow(ctx)
 	routesOpts.TLSLibrary = c.tlsLibraryCerts(ctx, libSettings)
@@ -2434,6 +2447,33 @@ type upstreamTLSReader interface {
 // WithTunnelRoutes reports the hostnames an enabled tunnel currently routes to this server.
 func WithTunnelRoutes(fn func(context.Context) []string) Option {
 	return func(c *Controller) { c.tunnelRoutes = fn }
+}
+
+// publishedTunnelHosts are app hostnames published through our own connector, which gets an internal certificate.
+func (c *Controller) publishedTunnelHosts(ctx context.Context) []string {
+	st, ok := c.store.(upstreamTLSReader)
+	if !ok {
+		return nil
+	}
+	raw, found, err := st.GetFixitSetting(ctx, store.TunnelPublishedSettingKey)
+	if err != nil || !found || raw == "" {
+		if err != nil {
+			c.logger.WarnContext(ctx, "ingress: read published tunnel hosts", slog.String("error", err.Error()))
+		}
+		return nil
+	}
+	var entries []store.TunnelPublished
+	if err := json.Unmarshal([]byte(raw), &entries); err != nil {
+		c.logger.WarnContext(ctx, "ingress: decode published tunnel hosts", slog.String("error", err.Error()))
+		return nil
+	}
+	var hosts []string
+	for _, e := range entries {
+		if e.InternalCert {
+			hosts = append(hosts, e.Hostname)
+		}
+	}
+	return hosts
 }
 
 // upstreamTLSHosts is the primary domain when applied as terminated upstream and the tunnel still routes it.

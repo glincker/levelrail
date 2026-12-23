@@ -28,7 +28,11 @@ import {
   useCIWorkflow,
   useRemoveCITrust,
 } from '../queries/ciDeploy'
-import { useUpdateDashboardUrl } from '../queries/dashboardUrl'
+import {
+  isPasskeyResetConflict,
+  useUpdateDashboardUrl,
+} from '../queries/dashboardUrl'
+import { PasskeyResetConfirm } from './passkeys/PasskeyResetConfirm'
 import { ciProviderOf, jobSnippet, type CIProvider } from '../lib/ciProviders'
 import { CIProviderPicker, CITrustForm } from './CITrustForm'
 import { activeClient } from '../lib/cliCommand'
@@ -119,16 +123,19 @@ function DashboardUrlFix({ appName }: { appName: string }) {
   const queryClient = useQueryClient()
   const update = useUpdateDashboardUrl()
 
+  function onSaved() {
+    void queryClient.invalidateQueries({
+      queryKey: ciDeployKeys.workflow(appName),
+    })
+  }
+
   function applyAddress() {
     update.mutate(
       { dashboard_url: window.location.origin },
       {
-        onSuccess: () => {
-          void queryClient.invalidateQueries({
-            queryKey: ciDeployKeys.workflow(appName),
-          })
-        },
+        onSuccess: onSaved,
         onError: (error) => {
+          if (isPasskeyResetConflict(error)) return
           toast.add({
             title: t('ciDeploy.toast.addressError'),
             description: error.message,
@@ -153,6 +160,7 @@ function DashboardUrlFix({ appName }: { appName: string }) {
           {t('ciDeploy.useThisAddress', { origin: window.location.origin })}
         </Button>
       </AlertAction>
+      <PasskeyResetConfirm update={update} onSaved={onSaved} />
     </Alert>
   )
 }

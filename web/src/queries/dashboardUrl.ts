@@ -6,11 +6,21 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import { ApiError, readErrorMessage } from '../lib/apiError'
+import { signInKeys } from './signIn'
 
 export const DASHBOARD_URL_ANCHOR = 'dashboard-url'
 
 export interface DashboardUrlSetting {
   dashboard_url: string
+}
+
+export interface DashboardUrlUpdate extends DashboardUrlSetting {
+  // Confirms that passkeys bound to the current host stop working.
+  accept_passkey_reset?: boolean
+}
+
+export function isPasskeyResetConflict(error: unknown): boolean {
+  return error instanceof ApiError && error.code === 'passkeys_would_stop'
 }
 
 export const dashboardUrlKey = ['settings', 'dashboard-url'] as const
@@ -27,7 +37,7 @@ export async function fetchDashboardUrl(): Promise<DashboardUrlSetting> {
 }
 
 export async function updateDashboardUrl(
-  setting: DashboardUrlSetting,
+  setting: DashboardUrlUpdate,
 ): Promise<DashboardUrlSetting> {
   const res = await fetch('/api/v1/settings/dashboard-url', {
     method: 'PUT',
@@ -57,10 +67,14 @@ export function useDashboardUrl() {
 
 export function useUpdateDashboardUrl() {
   const queryClient = useQueryClient()
-  return useMutation<DashboardUrlSetting, ApiError, DashboardUrlSetting>({
+  return useMutation<DashboardUrlSetting, ApiError, DashboardUrlUpdate>({
     mutationFn: updateDashboardUrl,
+    // Every caller shows its own error, and the passkey conflict opens a confirmation.
+    meta: { errorToast: false },
     onSuccess: (updated) => {
       queryClient.setQueryData(dashboardUrlKey, updated)
+      // Passkeys follow the URL at once, so their availability is stale too.
+      void queryClient.invalidateQueries({ queryKey: signInKeys.options })
     },
   })
 }
