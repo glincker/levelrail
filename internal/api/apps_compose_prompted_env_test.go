@@ -29,7 +29,7 @@ func promptedRouter(t *testing.T, logs *bytes.Buffer) (*Router, *http.Cookie, *s
 	return rt, loginTestSession(t, rt, db), sm
 }
 
-func sendPrompted(t *testing.T, rt *Router, cookie *http.Cookie, payload any, contentType string) (int, string) {
+func sendPrompted(t *testing.T, rt *Router, cookie *http.Cookie, payload any) (int, string) {
 	t.Helper()
 	var raw string
 	switch p := payload.(type) {
@@ -40,7 +40,7 @@ func sendPrompted(t *testing.T, rt *Router, cookie *http.Cookie, payload any, co
 		raw = string(b)
 	}
 	req := authedRequest(t, cookie, http.MethodPost, "/api/v1/apps/tpl/compose", raw)
-	req.Header.Set("Content-Type", contentType)
+	req.Header.Set("Content-Type", "application/json")
 	rec := httptest.NewRecorder()
 	rt.Handler().ServeHTTP(rec, req)
 	return rec.Code, rec.Body.String()
@@ -50,7 +50,7 @@ func TestComposeEnvelope_PromptedSecretSealedNotInDesiredState(t *testing.T) {
 	var logs bytes.Buffer
 	rt, cookie, sm := promptedRouter(t, &logs)
 	send := func(env map[string]string) (int, string) {
-		return sendPrompted(t, rt, cookie, map[string]any{"compose_yaml": promptedYAML, "env": env}, "application/json")
+		return sendPrompted(t, rt, cookie, map[string]any{"compose_yaml": promptedYAML, "env": env})
 	}
 
 	if code, body := send(nil); code != http.StatusBadRequest || !strings.Contains(body, "WEB_COMMAND_SECRET_1") {
@@ -93,7 +93,7 @@ func TestComposeEnvelope_PromptedValueNotInterpolatedElsewhere(t *testing.T) {
 	var logs bytes.Buffer
 	rt, cookie, _ := promptedRouter(t, &logs)
 	const secret = "s3cr3t-value-xyz"
-	code, body := sendPrompted(t, rt, cookie, map[string]any{"compose_yaml": promptedYAML, "env": map[string]string{"WEB_COMMAND_SECRET_1": secret}}, "application/json")
+	code, body := sendPrompted(t, rt, cookie, map[string]any{"compose_yaml": promptedYAML, "env": map[string]string{"WEB_COMMAND_SECRET_1": secret}})
 	if code != http.StatusOK || strings.Contains(body, secret) {
 		t.Fatalf("deploy: %d %s", code, body)
 	}
@@ -103,11 +103,11 @@ func TestComposeEnvelope_EmptyYAMLFallsBackToRawBody(t *testing.T) {
 	var logs bytes.Buffer
 	rt, cookie, _ := promptedRouter(t, &logs)
 	raw := `{"services":{"web":{"image":"nginx:1.27"}}}`
-	if code, body := sendPrompted(t, rt, cookie, raw, "application/json"); code != http.StatusOK {
+	if code, body := sendPrompted(t, rt, cookie, raw); code != http.StatusOK {
 		t.Fatalf("raw JSON compose: %d %s", code, body)
 	}
 	yaml := "services:\n  web:\n    image: nginx:1.27\n"
-	if code, body := sendPrompted(t, rt, cookie, yaml, "application/json"); code != http.StatusOK {
+	if code, body := sendPrompted(t, rt, cookie, yaml); code != http.StatusOK {
 		t.Fatalf("raw YAML labeled as JSON: %d %s", code, body)
 	}
 }
