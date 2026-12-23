@@ -277,7 +277,7 @@ func (rt *Router) handleCreateApp(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Insert-only: a create must never overwrite an app that took the name meanwhile.
-	if err := insertedSaver(rt.apps, false, noInsertSupport)(r.Context(), desired); err != nil {
+	if err := insertedSaver(rt.apps, false, rt.saveNewOnly)(r.Context(), desired); err != nil {
 		if errors.Is(err, store.ErrServiceExists) {
 			// The image repo claim now belongs to the other app, so it is not released here.
 			rt.writeNameTaken(r.Context(), w, req.Name, "an app with this name already exists")
@@ -467,6 +467,12 @@ func (rt *Router) authorizeSpecRegistryCredentials(w http.ResponseWriter, r *htt
 	return true
 }
 
-func noInsertSupport(context.Context, store.DesiredService) error {
-	return errors.New("this store cannot create an app without risking an overwrite")
+// saveNewOnly creates svc through the revision check for a store with no insert: no row has revision -1, so an existing app is refused.
+func (rt *Router) saveNewOnly(ctx context.Context, svc store.DesiredService) error {
+	svc.Rev, svc.CheckRev = -1, true
+	err := rt.apps.SaveDesiredService(ctx, svc)
+	if errors.Is(err, store.ErrStaleDesiredService) {
+		return store.ErrServiceExists
+	}
+	return err
 }

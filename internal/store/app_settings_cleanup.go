@@ -7,7 +7,8 @@ import (
 )
 
 // appNameSettings are settings keyed by app name with no foreign key or trigger, so nothing else removes them.
-// Secret branch overrides stay out: DeleteAppAccessGrants reads them to erase their ciphertext.
+// app_lan_open stays out: its row names the firewall rule the expiry sweep still has to close.
+// environment_binding_history is an append only audit trail. Secret branch overrides stay out: DeleteAppAccessGrants reads them to erase their ciphertext.
 var appNameSettings = []struct{ table, column, extra string }{
 	{"app_predeploy_snapshot_settings", "app", ""},
 	{"build_cache_settings", "app_name", ""},
@@ -27,15 +28,18 @@ var appNameSettings = []struct{ table, column, extra string }{
 	{"branch_deploy_settings", "app_name", ""},
 	{"canary_policies", "service_name", ""},
 	{"deploy_safety_settings", "service_name", ""},
+	{"environment_bindings", "app", ""},
 	{"function_capture", "service_name", ""},
 	{"function_settings", "service_name", ""},
 	{"held_builds", "service_name", ""},
 	{"iac_export_targets", "app", ""},
+	{"pipeline_sync", "app_name", ""},
 	{"preview_app_settings", "app_name", ""},
 	{"preview_env_excludes", "service_name", ""},
 	{"rollout_policies", "service_name", ""},
 	{"scheduled_deploys", "service_name", " AND status = '" + ScheduledDeployPending + "'"},
 	{"service_branch_env_overrides", "service_name", " AND is_secret = 0"},
+	{"split_tests", "app_name", ""},
 	{"storage_bucket_bindings", "app_name", ""},
 }
 
@@ -51,11 +55,50 @@ func dropAppGroupSettings(ctx context.Context, tx *sql.Tx, appID string) error {
 }
 
 func dropAppSettingsWhere(ctx context.Context, tx *sql.Tx, match, arg string) error {
+	if err := dropAppPipelines(ctx, tx, match, arg); err != nil {
+		return err
+	}
+	//nolint:gosec // match is a constant from this file
+	if _, err := tx.ExecContext(ctx, `DELETE FROM split_test_stats WHERE test_id IN (SELECT id FROM split_tests WHERE app_name `+match+`)`, arg); err != nil {
+		return fmt.Errorf("split test stats: %w", err)
+	}
 	for _, s := range appNameSettings {
 		//nolint:gosec // every fragment is a constant from this file
 		if _, err := tx.ExecContext(ctx, `DELETE FROM `+s.table+` WHERE `+s.column+` `+match+s.extra, arg); err != nil {
 			return fmt.Errorf("%s: %w", s.table, err)
 		}
+	}
+	return nil
+}
+
+// dropAppPipelines removes app scoped pipelines with their webhook secrets; runs cascade, project and instance pipelines stay.
+func dropAppPipelines(ctx context.Context, tx *sql.Tx, match, arg string) error {
+	owned := ` FROM pipelines WHERE scope = '` + PipelineScopeApp + `' AND app_name ` + match
+	//nolint:gosec // built from constants of this file, the app name is bound
+	rows, err := tx.QueryContext(ctx, `SELECT id`+owned, arg)
+	if err != nil {
+		return fmt.Errorf("pipelines: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	var ids []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return fmt.Errorf("pipelines: %w", err)
+		}
+		ids = append(ids, id)
+	}
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("pipelines: %w", err)
+	}
+	for _, id := range ids {
+		if err := deleteServiceSecretsTx(ctx, tx, PipelineWebhookSecretsKey(id)); err != nil {
+			return err
+		}
+	}
+	//nolint:gosec // built from constants of this file
+	if _, err := tx.ExecContext(ctx, `DELETE`+owned, arg); err != nil {
+		return fmt.Errorf("pipelines: %w", err)
 	}
 	return nil
 }
